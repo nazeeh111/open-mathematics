@@ -7,6 +7,7 @@
 #include <iostream>
 #include <map>
 #include <string>
+#include <stdexcept>
 #include <utility>
 #include <vector>
 
@@ -247,7 +248,55 @@ void selfTest() {
     std::cout << "selftest " << cases << " cases passed\n" << std::flush;
 }
 
+// Decode the canonical low-bit-first masks emitted by the odd-fold audit.
+Bits parseHex(const std::string& text, int width) {
+    if (text.size() < 3 || text.substr(0, 2) != "0x" || text.size() > 34)
+        throw std::invalid_argument("expected a hexadecimal selector");
+    Bits result = 0;
+    for (char ch : text.substr(2)) {
+        int value = ch >= '0' && ch <= '9' ? ch - '0' :
+                    ch >= 'a' && ch <= 'f' ? ch - 'a' + 10 : -1;
+        if (value < 0) throw std::invalid_argument("invalid hexadecimal digit");
+        result = (result << 4) | value;
+    }
+    if (result >> width) throw std::invalid_argument("selector exceeds width");
+    return result;
+}
+
+int verifyFoldSigns(int n, int limit) {
+    if (n < 6 || n > 126 || n % 4 != 2 || limit < 0 || limit > 40) return 2;
+    uint64_t seed;
+    std::string left, right;
+    std::map<std::string, uint64_t> counts;
+    while (std::cin >> seed) {
+        if (!(std::cin >> left >> right)) return 2;
+        Bits s = parseHex(left,n), t = parseHex(right,n);
+        std::vector<int> positions;
+        Bits partition = 0;
+        if (!(s & t & 1)) return 2;
+        for (int i = 0; i < n; ++i) {
+            int mirror = n - 1 - i;
+            if (bool(s & bit(i)) == bool(s & bit(mirror)) ||
+                bool(t & bit(i)) == bool(t & bit(mirror))) return 2;
+            if (s & bit(i)) {
+                if (!(t & bit(i))) partition |= bit(positions.size());
+                positions.push_back(i);
+            }
+        }
+        auto result = signLift(n,positions,partition,limit);
+        ++counts[result.status];
+        std::cout << seed << ' ' << left << ' ' << right << ' ' << result.status
+                  << ' ' << result.dimension << '\n';
+    }
+    if (!std::cin.eof()) return 2;
+    for (auto [status, count] : counts) std::cerr << status << ' ' << count << '\n';
+    return counts["unknown"] ? 1 : 0;
+}
+
 int main(int argc, char** argv) {
+    if (argc == 4 && std::string(argv[1]) == "--signs") {
+        return verifyFoldSigns(std::stoi(argv[2]), std::stoi(argv[3]));
+    }
     int n = argc > 1 ? std::stoi(argv[1]) : 116;
     int limit = argc > 2 ? std::stoi(argv[2]) : 24;
     if ((n != 116 && n != 148) || limit < 0 || limit > 30) {
