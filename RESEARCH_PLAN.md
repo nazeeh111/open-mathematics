@@ -131,6 +131,8 @@ The listed result folders are defaults for new work. Existing folders containing
 
 **Resolution.** Prove the implication for every allowed $n$, or give an exact sequence satisfying both premises and prove it is not an m-sequence. Ideal autocorrelation without the punctured de Bruijn condition is a different problem.
 
+**Partial result.** [Evidence and reproducible checks](problems/07-punctured-de-bruijn/) cover orders one through ten. An order-eleven counterexample requires linear complexity at least 77. The general implication remains unresolved.
+
 **Source:** [Original cited article, Section 7](https://doi.org/10.1007/s10623-026-01841-x).
 
 <a id="m08"></a>
