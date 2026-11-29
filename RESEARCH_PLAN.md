@@ -22,7 +22,7 @@ The listed result folders are defaults for new work. Existing folders containing
 | [06](#m06) | Extremal total H1 persistence | `problems/06-extremal-persistence` |
 | [07](#m07) | Golomb’s punctured de Bruijn conjecture | `problems/07-punctured-de-bruijn` |
 | [08](#m08) | Order of the universal involution group G4 | `problems/08-universal-involution-group` |
-| [09](#m09) | Complexity of 3×n map folding | [Partial · strip obstructions and uniform-seam algorithm](problems/09-map-folding/) |
+| [09](#m09) | Complexity of 3×n map folding | [Partial · quadratic strip merge and exact exponential search](problems/09-map-folding/) |
 | [10](#m10) | A new binary aperiodic Golay length | [Partial · support and construction exclusions](problems/10-golay-pairs/) |
 | [11](#m11) | Smooth nonorientable four-genus of 11n36 | `problems/11-knot-11n36` |
 | [12](#m12) | LOCC discrimination of three maximally entangled states | [Partial · rank-two first measurement and two-way protocols](problems/12-locc-triples/) |
@@ -155,7 +155,7 @@ The listed result folders are defaults for new work. Existing folders containing
 
 ### 09. Complexity of 3×n map folding
 
-**Partial results.** The unrestricted complexity remains open. A uniform horizontal seam reduces to two rows. Lean verifies counterexamples to the common-middle-order strip test and its strengthening by pairwise order propagation. [Argument, code and formal verification](problems/09-map-folding/)
+**Partial results.** The unrestricted complexity remains open. A uniform horizontal seam reduces to two rows. Unique strip topological orders admit quadratic recognition. General inputs admit a polynomial-space singly exponential search. Lean verifies counterexamples to the common-middle-order strip test and its strengthening by pairwise order propagation. [Argument, code and formal verification](problems/09-map-folding/)
 
 **Question.** Can unrestricted flat foldability of a $3\times n$ square-grid crease pattern with prescribed mountain–valley labels be recognized in polynomial time?
 

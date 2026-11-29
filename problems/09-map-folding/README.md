@@ -1,6 +1,6 @@
 # Three-row map folding — partial results
 
-**Status on 29 November 2026.** Unrestricted recognition remains unresolved in this investigation. A uniform horizontal seam gives a polynomial-time subclass. Two counterexamples identify information lost by a decomposition into overlapping two-row strips.
+**Status on 29 November 2026.** Unrestricted recognition remains unresolved in this investigation. There are polynomial-time algorithms when a horizontal seam is uniform or when both two-row strips have forced topological orders. General inputs admit a polynomial-space exact search with a singly exponential time bound. Two counterexamples identify information lost by a decomposition into overlapping strips.
 
 ## Problem and literature check
 
@@ -60,6 +60,14 @@ Every total order compares cells 0 and 3. Propagation rejects after adding $0<3$
 - One explicit family has at least $2^{n/7}$ different middle-row orders for a single assignment. Another has a unique valid order that leaves $n$ hinges simultaneously open on one side. These examples identify costs of explicit enumeration and uncompressed stacks. [Order family](algorithm.md) · [Depth and padding lemmas](hardness.md)
 - A padding reduction transfers hardness from a fixed width to larger widths. The known arbitrary-graph four-page reduction still needs gadgets realizable in a complete three-row grid with the required parity pages and all intermediate edges present. No such reduction was obtained. The polynomial recognizer for arbitrary inputs would require an additional global consistency argument or another representation. [Reduction analysis](hardness.md)
 
+### Exact search and combining two strips
+
+For arbitrary labels, inserting whole columns gives a polynomial-space exact algorithm with worst-case time $O^*(432^n)$. The proof encodes a feasible prefix by its middle-row order, its sequence of row identities, and one bit per outer layer. [Time bound and executable solver](general-bound.md)
+
+When both strip hinge graphs have unique topological orders, a full witness can be found or ruled out in $O(n^2)$ time. Outer cells then occupy monotone intervals of columns within the gaps between middle layers. Each gap has at most four cells relevant to choices in other gaps, and those shared choices form a subgraph of a path. Already at $n=3$, thirty foldable assignments have no witness with the required interval structure. [Merge theorem, implementation and census](forced-strips.md)
+
+For arbitrary prescribed strip orders, Boolean clauses characterize which shuffles avoid crossings. A six-column example needs the ternary clauses. Some feasible pairs of strip orders force arbitrarily many alternations of the two outer rows within one gap. Prescribing only mountain–valley labels leaves the strip orders free. [Shuffle constraints](shuffle-constraints.md) · [Unbounded-switch construction](gap_switches.md)
+
 ## Reproduction and formal scope
 
 From this directory run the following commands with Python 3.10+, a C++20 compiler and Lean 4.19.0. All computations are local and use the standard libraries.
@@ -67,6 +75,8 @@ From this directory run the following commands with Python 3.10+, a C++20 compil
 ```sh
 python3 strip_join.py 1 2 3 4
 python3 obstruction.py
+python3 check_merge.py
+python3 gap_switches.py
 python3 closure.py 6 --bits 001010000111101000010000110
 c++ -std=c++20 -O2 search_closure.cpp -o search_closure
 for n in 1 2 3 4 5 6; do ./search_closure "$n" all; done
@@ -74,11 +84,12 @@ cd lean
 mkdir -p .build
 lean -o .build/MapFolding.olean MapFolding.lean
 LEAN_PATH=.build lean -o .build/PropagationObstruction.olean PropagationObstruction.lean
+lean -o .build/GapMerge.olean GapMerge.lean
 LEAN_PATH=.build lean Audit.lean
 ```
 
 For lengths 1 through 5 the C++ run respectively accepts 4, 32, 252, 1948, and 14496 locally valid assignments and confirms a witness for each. At length 6 it stops at the displayed counterexample. For independent exact branching, the Python solver orders cells by decreasing successor count in the closed partial order. Strict comparisons strictly decrease that count. If this extension crosses, each valid completion must take one of the four locally allowed orders for the offending hinges. Branching over these orders adds at least one new comparison in every surviving child, so recursion is finite. The search may take exponential time.
 
-Lean proves the equivalence of the executable rank checker with the existence of a strict noncrossing total layer order, for every three-row assignment. It verifies the two strip restrictions and impossibility of a full stack for both the $3\times4$ and $3\times6$ examples. For the six-column pattern Lean also checks a 97-comparison irreflexive, transitive relation containing the input arrows, with a surviving local order for each pair and all their common consequences already present. This certificate bounds propagation from above: starting with a subset leaves at least the same options, so each newly forced comparison lies in the certificate. The Python run computes the fixed point from below. The Lean axiom audit for the checker equivalence, both impossibility proofs and the stability certificate lists only standard logical foundations (`propext`, `Classical.choice`, `Quot.sound`). The geometric characterization connecting layers to paper is taken from the cited literature. A general polynomial bound or hardness theorem remains open. [Rank checker and four-column proof](lean/MapFolding.lean) · [Six-column proof](lean/PropagationObstruction.lean)
+Lean proves the equivalence of the executable rank checker with the existence of a strict noncrossing total layer order, for every three-row assignment. It verifies the two strip restrictions and impossibility of a full stack for both the $3\times4$ and $3\times6$ examples. For the six-column pattern Lean also checks a 97-comparison irreflexive, transitive relation containing the input arrows, with a surviving local order for each pair and all their common consequences already present. This certificate bounds propagation from above: starting with a subset leaves at least the same options, so each newly forced comparison lies in the certificate. The Python run computes the fixed point from below. The Lean axiom audit for the checker equivalence, both impossibility proofs and the stability certificate lists only standard logical foundations (`propext`, `Classical.choice`, `Quot.sound`). Lean also proves the local lattice-turn lemma for two shuffled chains. The complete quadratic algorithm, its inter-gap compatibility proof, and the singly exponential bound are established in the written arguments. The geometric characterization connecting layers to paper is taken from the cited literature. A general polynomial bound or hardness theorem remains open. [Rank checker and four-column proof](lean/MapFolding.lean) · [Six-column proof](lean/PropagationObstruction.lean)
 
 Nazeeh Abdul-Hadi selected and directed this investigation and specified the input model, verification standard and publication criteria. OpenAI Codex developed the partial arguments, wrote the enumeration and verification software and drafted the research notes. This repository records partial results and makes no priority claim.

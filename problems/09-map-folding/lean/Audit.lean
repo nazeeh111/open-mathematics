@@ -1,5 +1,7 @@
 import PropagationObstruction
+import GapMerge
 #print axioms MapFolding.exists_rank_iff_validStack
 #print axioms MapFolding.stripCounterexample_no_stack
 #print axioms MapFolding.propagationObstruction_no_stack
 #print axioms MapFolding.propagationObstruction_stable
+#print axioms MapFolding.GapMerge.alternates_iff_turn
