@@ -6,6 +6,7 @@ Run the checks from this directory with Lean 4.19.0.
 lean Parameters.lean
 lean FarDecoding.lean
 lean Cycle.lean
+lean History.lean
 ```
 
 All files use only Lean's standard library. Their axiom audits report subsets of `propext`, `Classical.choice`, and `Quot.sound`. The files include executable proof examples for the floor boundary, both cases of the two-cost estimate, and decoding on a two-position database.
@@ -34,3 +35,7 @@ At the inspected upstream revision the open declaration `ComplexityTheory.P_ne_N
 ## Signed cycles
 
 [Cycle.lean](Cycle.lean) represents a cycle by an ordered list of error/sign pairs and a walk with an explicit starting bit and a repeated closing endpoint. It proves that closure and the edge equations admit precisely the two walks from the two possible starts when the parities agree, and none when they disagree. The characterization uses only `propext`; witness distinctness is axiom-free. The generating-function identities and the complexity equivalence in the [decision audit](../decision-statistics.md) are separate mathematical proofs.
+
+## Identity-transition check
+
+[History.lean](History.lean) uses a Boolean function on `Fin m` as input. It puts the value at index i in row 2i+1 and sets all even and outside rows to false. Through row 2m every adjacent pair agrees exactly when all function values are false. Each true index gives an explicit mismatched edge. Lean uses `propext` and `Quot.sound` in this audit. Compiling a 3-CNF to an evaluator of that function, measuring its bit cost and relating the result to complexity classes are justified separately in the [history audit](../succinct-histories.md).

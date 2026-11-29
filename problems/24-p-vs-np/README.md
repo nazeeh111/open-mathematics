@@ -6,6 +6,8 @@
 
 **Decision-only follow-up.** Opposite SAT answers can have identical aggregate violation moments through order half the number of variables, even on Horn paths with every variable occurring twice. On general inputs, deterministic factor-two approximation of the fixed-weight violation sum is equivalent to P=NP, including for distinct clauses of exactly three distinct variables. [Witnesses, reductions and scope](decision-statistics.md) · [Finite checks](check_decision.py)
 
+**Separation follow-up.** One exhaustive SAT decider has polynomial-size random-access circuits describing its complete computation on each input. A polynomial-time compiler correct on satisfiable inputs would decide SAT. The [hierarchy and succinct-history audit](succinct-histories.md) shows why checking a supplied circuit and asserting compactness for all machines introduce different complexity requirements.
+
 ## Decision problem and reductions
 
 Over binary strings, let P consist of languages decided by one deterministic Turing machine halting on every input of length L within C(L+1)^d steps, with fixed C,d. NP admits polynomially bounded witnesses checked by a deterministic polynomial-time verifier. Equivalently it uses nondeterministic polynomial time with an accepting path exactly on the yes instances. The question is whether every NP language is in P. For equality, one common decider suffices for 3-SAT, with ill-formed encodings rejected. For separation one NP language must defeat **every** deterministic polynomial-time decider.
