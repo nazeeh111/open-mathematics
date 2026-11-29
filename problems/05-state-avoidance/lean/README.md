@@ -27,12 +27,20 @@ distinct states away from q. The formal verification covers these pair
 arguments. The rest of the rank-three proof is in
 [the mathematical write-up](../rank-three.md).
 
+`A5.lean` checks the known five-state sharp example from
+[the reference rows](../search/results.txt). The reset word `abaababbaba`
+sends all states to 0, and explicit words from 0 reach each state. The
+word `abaabbba` avoids 0 in eight letters. Lean's kernel checks that each
+of the 255 binary words of length at most seven still hits 0 from some
+state. An induction shows that the enumeration includes every such word.
+
 Check with the pinned Lean 4.19.0 toolchain.
 
 ```sh
 lake build StateAvoidance
 lake env lean Acceptance.lean
 lake env lean AcceptanceRankThreePairs.lean
+lake env lean AcceptanceA5.lean
 ```
 
 The acceptance files state the signatures independently using the word
