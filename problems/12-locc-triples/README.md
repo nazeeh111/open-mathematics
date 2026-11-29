@@ -2,7 +2,7 @@
 
 **Partial result · 29 November 2026.** Every instance admits a two-outcome local projective measurement with both outcomes of rank two. Each outcome has probability one half for every label and preserves all three pairwise orthogonalities. The remaining task is to discriminate the conditional states. A worked example below shows that the choice of projection can determine whether this is possible, even with arbitrarily many subsequent rounds.
 
-Two families have complete finite protocols. Every triple with a [common reducing two-plane](common-plane.md) and every [product-unitary triple](product-protocol.md) is distinguishable with at most two classical messages. An [explicit irreducible product example](product-tags.md) requires communication in both directions. Another example there defeats the tag-only exclusion step and is resolved by a joint local measurement. Arbitrary triples remain open.
+Two families have complete finite protocols. Every triple with a [common reducing two-plane](common-plane.md) and every [product-unitary triple](product-protocol.md) is distinguishable with at most two classical messages. An [explicit irreducible product example](product-tags.md) requires communication in both directions. Another example there defeats the tag-only exclusion step and is resolved by a joint local measurement. A [three-effect exclusion identity and worked example](coherent-exclusion.md) give a two-message protocol outside both families, also impossible in either one-way direction. Arbitrary triples remain open.
 
 Nazeeh Abdul-Hadi specified the dimension-four, one-copy target, the resource and limiting conventions to check, and the verification and publication criteria. OpenAI Codex with GPT-6-family research and review agents performed the literature search, developed and checked the partial argument, and prepared the artifacts. The results here are partial, with no claim of priority.
 
@@ -44,6 +44,8 @@ $$
 F_i\succeq0,\quad \sum_i F_i=I_4,\quad F_iT_i=0,\quad
 \operatorname{tr}(T_j^*F_iT_k)=0\quad (\{i,j,k\}=\{1,2,3\},\ j<k).
 $$
+The last equations follow from completeness and exclusion alone: in the surviving cross overlap the other two effects each kill one label. This also gives a necessary and sufficient test for a Bob-to-Alice continuation on a two-dimensional Alice branch. [Proof and application](coherent-exclusion.md)
+
 Necessity follows by assigning each outcome to one excluded label and summing effects. Sufficiency follows by taking those effects as the measurement. Moreover each nonzero $F_i$ can be refined into rank-one effects preserving the same equations. Normalize by trace within $\ker T_i^*$ and take extreme points of the compact convex set cut out by trace one and the last complex equation. A rank-$r$ extreme point requires $r^2\le3$: otherwise a nonzero Hermitian perturbation on its support preserves the three real constraints, and both sufficiently small signs preserve positivity. Finite-dimensional convexity gives a finite decomposition. After Bob measures these rank-one effects, the surviving Alice vectors are orthogonal and Alice can read the label. Thus feasibility on both branches is sufficient for an exact protocol with two messages, Alice to Bob and Bob to Alice, with the answer at Alice. The feasibility conditions test **this continuation only**.
 
 ## Two first measurements on the same triple

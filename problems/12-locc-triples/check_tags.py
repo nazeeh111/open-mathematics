@@ -10,6 +10,31 @@ def gram_entry(left, right):
     )
 
 
+def check_coherent_exclusion():
+    """Check both Bob block triangles in coordinates (x, y / sqrt(3))."""
+    def rotated(real, imag_scaled):
+        # A diagonal amplitude with argument delta gives exp(-2 i delta).
+        modulus_squared = real**2 + 3 * imag_scaled**2
+        return ((real**2 - 3 * imag_scaled**2) / modulus_squared,
+                -2 * real * imag_scaled / modulus_squared)
+
+    def det(v, w):
+        return v[0] * w[1] - v[1] * w[0]
+
+    identity = (Q(1), Q(0))
+    b = rotated(Q(1, 2), Q(1, 2))
+    c = rotated(-Q(1, 2), Q(12, 25))
+    d = rotated(-Q(1, 2), Q(1, 2))
+    for last in (c, d):
+        points = (identity, b, last)
+        assert all(x*x + 3*y*y == 1 for x, y in points)
+        cofactors = (det(b, last), det(last, identity), det(identity, b))
+        weights = tuple(value / sum(cofactors) for value in cofactors)
+        assert all(weight > 0 for weight in weights) and sum(weights) == 1
+        for coordinate in (0, 1):
+            assert sum(w * v[coordinate] for w, v in zip(weights, points)) == 0
+
+
 def main():
     assert Q(7, 25) ** 2 + Q(24, 25) ** 2 == 1
     tags = (
@@ -50,3 +75,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+    check_coherent_exclusion()
+    print("Verified both equatorial exclusion triangles for the non-product triple.")
