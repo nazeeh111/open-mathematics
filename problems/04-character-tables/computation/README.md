@@ -9,8 +9,8 @@ A pair that survives those tests is compared by GAP's exact matrix-equivalence r
 Run with GAP 4.15.1 and SmallGrp 1.5.4 from this directory.
 
 ```sh
-gap -q -b -T search.g > /tmp/kourovka-small-order-search.csv
+gap -q -b --nointeract --quitonbreak search.g > /tmp/kourovka-small-order-search.csv
 diff -u small-order-search.csv /tmp/kourovka-small-order-search.csv
 ```
 
-The fourth CSV field counts length-two groups only at orders where the third field is positive. The full coverage and per-order counts are in [small-order-search.csv](small-order-search.csv). The [restriction-norm note](restriction-obstruction.md) gives a separate table-based obstruction valid at any order.
+The catalog replay reproduced the stored CSV byte for byte. The fourth CSV field counts length-two groups only at orders where the third field is positive. The full coverage and per-order counts are in [small-order-search.csv](small-order-search.csv). The [restriction-norm note](restriction-obstruction.md) gives a separate table-based obstruction valid at any order.

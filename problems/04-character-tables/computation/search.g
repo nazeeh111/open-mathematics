@@ -1,4 +1,4 @@
-# Run from any directory with: gap -q -b /path/to/search.g
+# Run from any directory with: gap -q -b --nointeract --quitonbreak /path/to/search.g
 # Set SearchOrders before Read(...) to select different SmallGroups orders.
 if not IsBound(SearchOrders) then
     SearchOrders := Filtered([1..383], n -> Length(Set(FactorsInt(n))) > 1);
