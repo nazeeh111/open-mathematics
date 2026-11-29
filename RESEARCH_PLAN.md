@@ -232,6 +232,8 @@ The listed result folders are defaults for new work. Existing folders containing
 
 **Resolution.** Exhibit certificates and a verifier whose lengths and running time are polynomial in the total input bit length, or establish a contrary classification under explicit complexity assumptions. Because $n$ is encoded in binary, listing all placements can be exponentially long. NP-hardness alone does not answer membership in NP.
 
+**Partial result (29 November 2026).** The [entry 14 report and verified artifacts](problems/14-pallet-loading/) give a polynomial-time algorithm when the short pallet side is less than the sum of the tile sides, an exact algorithm parameterized by normalized height, and a counterexample to independent slice counts. General binary NP membership remains open.
+
 **Source:** [TOPP 55](https://topp.openproblem.net/p55).
 
 <a id="m15"></a>

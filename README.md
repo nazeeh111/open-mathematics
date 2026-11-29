@@ -16,6 +16,8 @@ Public repository for open research in mathematics.
 
 [07 · Golomb’s punctured de Bruijn conjecture](problems/07-punctured-de-bruijn/) records verification through order ten and excludes order-eleven counterexamples of linear complexity below 77. The unrestricted conjecture remains open in this investigation.
 
+[14 · Binary pallet loading](problems/14-pallet-loading/) gives exact algorithms for thin pallets and bounded normalized height. The general NP-membership question remains open.
+
 ## Repository layout
 
 - `proofs/` for written proofs.

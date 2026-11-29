@@ -1,0 +1,87 @@
+# 14 · Binary pallet loading — partial results
+
+**General NP membership remains open in the sources checked on 29 November 2026.** We obtain a complete two-integer certificate and a polynomial-time decision algorithm on the promise $\min(A,B)<a+b$. At equality a five-by-five pallet already defeats this certificate. A second family shows why independently consistent row and column counts cannot certify unrestricted feasibility.
+
+Nazeeh Abdul-Hadi selected the binary decision problem, directed the investigation and specified its verification and publication criteria. OpenAI Codex conducted the literature search, developed the arguments and examples, wrote the software and formalization, and performed the computational checks. We make no priority claim for the restricted results.
+
+## Which problem is open?
+
+The inputs are five positive integers in binary. A placement may use arbitrary real coordinates and either orientation. Edges may touch. A packing of at least $n$ tiles gives one of exactly $n$ by deletion. Write $L$ for the total number of input bits.
+
+The Open Problems Project identifies precisely these two orientations and the compact multiplicity. Its editors flag erroneous earlier claims of hardness and membership. A February 2026 article likewise describes NP membership as unsettled for the manufacturer's problem. Searches for pallet loading, high-multiplicity packing, binary certificates and recent complexity results found no resolution of this formulation. [TOPP 55](https://topp.openproblem.net/p55) · [Column (and row) generation algorithms for the pallet loading problem](https://doi.org/10.1016/j.disopt.2025.100927)
+
+There are exact results with important additional hypotheses. The perfect-tiling criterion of de Bruijn and Klarner applies when $nab=AB$. Barnes determines optimal waste for sufficiently large pallet dimensions relative to a fixed coprime tile shape. TOPP also records a polynomial result for guillotine patterns. None supplies a uniform short witness on the full domain. [Bower and Michael, Corollary 6](https://doi.org/10.37236/1848) · [Barnes](https://doi.org/10.1016/0012-365X(79)90115-8) · [TOPP 55](https://topp.openproblem.net/p55)
+
+A recent instance-specific result certifies that 1,038 A10 sheets fit on A0 paper and that this is optimal. Its construction and upper bound concern those fixed dimensions. [Friedrich, FUN 2026](https://doi.org/10.4230/LIPIcs.FUN.2026.18)
+
+## Discretization and the explicit witness
+
+For each tile, floor both coordinates of its lower left corner, retaining its orientation. Each pair was separated on some axis, for example $x_i+w_i\le x_j$. Because $w_i$ is integral, $\lfloor x_i\rfloor+w_i\le\lfloor x_j\rfloor$. The same argument preserves pallet bounds and the other three separation alternatives. An integer packing is itself a real packing. Thus finite grid search is complete.
+
+A list of all orientations and coordinates has $O(nL)$ bits. Pairwise separation and containment require $O(n^2 L)$ bit operations with direct integer comparisons and additions (or polynomial time in the list size on a sequential tape). This gives a nondeterministic $2^{O(L)}$ time bound, and ordinary NP verification on any promise $n\le\mathrm{poly}(L)$ with a fixed polynomial. Taking $(A,B,a,b,n)=(2^t,1,1,1,2^t)$ shows exactly where the unrestricted list bound fails.
+
+## Two column counts suffice on a thin pallet
+
+Exchange the pallet axes so $B\le A$. Set $u=\lfloor B/b\rfloor$ and $v=\lfloor B/a\rfloor$. If $B<a+b$, feasibility is equivalent to the existence of nonnegative integers $p,q$ satisfying
+
+$$ ap+bq\le A,\qquad up+vq\ge n. $$
+
+**Construction.** Use $p$ columns of width $a$ with $u$ tiles per column and $q$ columns of width $b$ with $v$ rotated tiles per column. Delete any surplus. Each count needs at most $O(L)$ bits, and the two displayed comparisons take polynomial bit time.
+
+**Completeness.** Project the open interiors of the tiles onto the horizontal axis. Intervals from different orientations cannot intersect. A vertical line through such an intersection would have to accommodate disjoint open intervals of lengths $a$ and $b$. Consequently each connected component of the union of the projected open intervals contains only one orientation. It is harmless if two components meet at an endpoint in their closures.
+
+In a component of length $W$ with tile width $w$ and height $h$, at most $t=\lfloor B/h\rfloor$ intervals contain any one point. Assign the intervals, ordered by left endpoint, to tracks whose preceding interval has ended. Starting an interval when all $t$ tracks are occupied would give $t+1$ intervals containing a point just to the right of its left endpoint. Thus $t$ tracks suffice. Each track holds at most $\lfloor W/w\rfloor$ disjoint intervals of length $w$. Charge $\lfloor W/w\rfloor$ columns to this component. Their aggregate width is at most $W$, and their capacity covers the component's tiles. Summing over components gives the two inequalities, even if the original tiles were staggered.
+
+**Polynomial-time decision.** The inequalities form a two-variable integer program, so Lenstra's theorem applies directly. The included standard-library implementation counts feasible lattice points without an ILP dependency. It first checks whether $q=0$ suffices. If that fails and $v=0$, there is no solution. Otherwise, for $0\le p\le\lfloor A/a\rfloor$, the lower bound $(n-up)/v$ is positive. Restrict $p$ to the integer interval where this lower bound is at most $(A-ap)/b$. For each such $p$ the number of admissible $q$ equals
+
+$$1+\lfloor(A-ap)/b\rfloor+\lfloor(up-n)/v\rfloor.$$
+
+The count is nonnegative, so its sum detects feasibility. To sum a linear floor over $0\le i<N$, extract integer quotients of slope and offset first. For residual slope $0\le s<m$ and offset $0\le c<m$, put $sN+c=mQ+R$, $0\le R<m$. Count pairs with $1\le j\le(si+c)/m$ by summing over $j$ instead. For $s>0$ this gives $\sum_{k=0}^{Q-1}\lfloor(mk+R)/s\rfloor$ (take $k=Q-j$); when $Q=0$ or $s=0$ the sum is zero. The new modulus follows the Euclidean algorithm, giving $O(L)$ iterations. Counts, products and partial sums have $O(L)$ bits since their magnitudes are bounded by fixed powers of the input magnitudes. [Lenstra](https://doi.org/10.1287/moor.8.4.538)
+
+**The threshold matters.** For $(A,B,a,b)=(5,5,2,3)$ the column inequalities give capacity at most three. Four tiles fit, with lower-left corners and sizes $(0,0;3,2)$, $(3,0;2,3)$, $(2,3;3,2)$ and $(0,2;2,3)$. The unit square at the center is vacant. Thus replacing the strict inequality by a weak one would give a false answer.
+
+## An exact algorithm parameterized by normalized pallet height
+
+Let $g=\gcd(a,b)$. Divide all coordinates and lengths by $g$, then floor each tile's scaled coordinates. The scaled tile sides are integers, so the discretization argument still applies, and the scaled pallet sides can be rounded down. Conversely any packing in that integer pallet scales back into the original. Let $W\ge h$ be the resulting pallet dimensions. If $h=0$, no tile fits. If a normalized tile side exceeds $h$, at most one orientation fits. For a feasible orientation $(w,d)$, the track argument above applied over the whole width bounds the count by $\lfloor W/w\rfloor\lfloor h/d\rfloor$, attained by a grid.
+
+Otherwise both tile sides are at most $h$. Sweep the $W$ unit columns. At the beginning of each column store, for each of the $h$ rows, how many consecutive cells starting here are reserved by a previously started tile. There are at most $S=(h+1)^h$ states. Scan rows in order. In a free cell either leave it unused or start a tile of either orientation with its bottom edge here, provided all its rows are free and in bounds. Reserve those rows for the tile width. Skip occupied cells, then subtract one from each positive reservation to obtain the next state. A transition's weight counts the starts. Keep the greatest weight when several choices give the same transition. Future legal starts depend only on the new reservations.
+
+An integer packing gives a walk by scanning its left edges. Conversely a walk beginning with zero reservations builds a packing by induction: it starts tiles only on free rows and protects their full widths. Requiring zero reservations after column $W$ enforces the right boundary. Hence the optimum is the maximum weight of a length-$W$ walk from zero to zero. Compute this by repeated squaring with maximum and addition in place of addition and multiplication; an absent edge has weight $-\infty$. Each weight for a walk of the required lengths has $O(L)$ bits. Enumerating transitions costs at most $S3^h\,\mathrm{poly}(h,L)$, and dense powering takes $O(S^3\log(W+1))$ arithmetic operations. The total bit time is polynomial in $S$ and $L$. In particular this is a uniform polynomial-time decision method on any promise $h\log(h+1)\le C\log(L+1)$ for fixed $C$. A binary input can have exponentially large $h$, which prevents this estimate from giving a general NP upper bound.
+
+## Why two sets of slice counts do not suffice
+
+For an integer packing, count horizontal and rotated tiles intersecting the interior of each unit column, and likewise for each unit row. Each profile must respect the slice length. Its aggregate incidences must also agree with the proposed number of tiles of each orientation multiplied by the corresponding tile width or height.
+
+High-multiplicity one-dimensional bin packing with a fixed number of sizes admits polynomial algorithms on binary inputs. Applying that result to individual slices would still require a proof that their solutions can be joined into rectangles. [Goemans and Rothvoß](https://arxiv.org/abs/1307.5108)
+
+Take a $13\times7$ pallet with six $2\times5$ tiles and three $5\times2$ tiles proposed. The following lists pass all these checks. Entries are ordered by the proposed orientations.
+
+| Slice | Profiles with multiplicities | Aggregate incidences |
+| --- | --- | --- |
+| Columns | 12 copies of $(1,1)$ and one $(0,3)$ | $(12,15)$ |
+| Rows | 6 copies of $(4,1)$ and one $(6,0)$ | $(30,6)$ |
+
+Yet nine tiles are impossible. Color unit cells by $(x+y)\bmod5$, starting at $(0,0)$. The five color counts are $18,19,19,18,17$. Each tile consumes two cells of every color. Discretization extends this obstruction to real placements. Eight tiles fit in two horizontal bands containing six upright tiles and two rotated tiles.
+
+In fact the gap persists for $(13+10k)\times7$ for every nonnegative $k$. Append $k$ fully tiled $10\times7$ strips, each with five upright tiles in a band of height five and two rotated tiles in a band of height two. Concatenating the strip profiles with the original proposed profiles adds the column lists and adds row counts componentwise. The relaxed count is $9+7k$. Every strip adds exactly 14 cells of each color, so the true optimum is $8+7k$. This counterexample concerns the stated marginal conditions. Additional geometric constraints can distinguish the two situations.
+
+## A remaining certificate route
+
+Consider a certificate with polynomially many families of locations. In each family the orientation is constant, the indices range over a product of finite integer intervals, and the two coordinates are integer affine functions of the indices. Suppose a universal constant bounds the number of indices per family, and all coefficients and endpoints have polynomial bit length. Products of interval sizes give the proposed count, and coordinate extrema verify containment. For two families, overlapping interiors amount to four strict linear inequalities in the two index tuples. With integer coordinates they become weak integer inequalities. Within one family also require distinct tuples, splitting into one inequality for each choice of a differing coordinate and its sign. In fixed dimension these feasibility tests take polynomial time by Lenstra's theorem. This verifies a proposed description, including injectivity, without expanding it.
+
+The missing step is a uniform theorem supplying such descriptions (or another polynomially verifiable witness) for every YES instance. A fixed tile shape, a finite set of experiments, an explicit placement ILP, and even an exponential lower bound for a particular witness format cannot settle that step. No complexity-theoretic exclusion of NP membership follows from the obstructions here.
+
+## Reproduction
+
+The two entry points are `thin.thin_feasible(A, B, a, b, n)`, which enforces the thin-pallet promise, and `frontier.frontier_maximum(A, B, a, b)`, which accepts unrestricted dimensions and is practical for small normalized height. For example, `frontier_maximum(5, 5, 2, 3)` returns 4. From this directory run the checks below.
+
+```sh
+python3 -m unittest -v test_thin test_frontier
+python3 profile_gap.py
+```
+
+The tests compare the thin solver with a cell-mask placement search for pallet dimensions through 7 and tile dimensions through 5, check signed floor sums against direct summation, and exercise the equality counterexample and a thousand-bit count. The frontier solver is separately compared with exhaustive placements through width 7 and height 4, a scaled pinwheel instance, and large binary dimensions. The profile script checks both marginal lists, the color counts and eight explicit placements. The proofs above provide the universal statements.
+
+## Lean 4 verification scope
+
+Lean 4.19.0 with Mathlib checks that real and integer placements are equivalent for every finite family of integral side lengths with a prescribed orientation per item. The formal packing predicate uses containment and the four weak separation inequalities. Lean also checks the pairwise horizontal separation used in the thin proof and the base obstruction above: eight explicit tiles fit and nine would require 18 distinct cells of a color with only 17 cells. The impossibility theorem applies to arbitrary real coordinates. The development uses no `sorry` or problem-specific axioms. The track-counting argument, transfer algorithm, Python implementations, asymptotic time bounds and unrestricted NP question are outside the formal verification. [Lean source, dependencies and build instructions](lean/)
