@@ -1,0 +1,25 @@
+# Weight-14 commutator test for finiteness
+
+Write $G=G_4$ and let $a_0,a_1,a_2,a_3$ denote its marked involutions. For a digit word $i_1\cdots i_n$, use the left-normed commutator $[a_{i_1},\ldots,a_{i_n}]$, with a one-letter word interpreted as the generator. The test here uses only words of length 14.
+
+For any group with a generating set, the simple left-normed commutators of weight $n$ in that set normally generate $\gamma_n$. For the induction step, kill the simple commutators of weight $n$. Each simple commutator of weight $n-1$ is then central because it commutes with every generator. By the induction hypothesis these elements normally generate $\gamma_{n-1}$ in the quotient, so the entire subgroup is central and $\gamma_n=1$ there. The reverse inclusion follows from the definition of the lower central series. By the [finite residual calculation](upper.md), $\gamma_{14}(G)=1$ is equivalent to finiteness. Thus independently proving the remaining words trivial would prove finiteness, and proving any one of them nontrivial would prove infinitude.
+
+## Exact reductions
+
+For square-one $u,x$, the commutator $[u,x]=(ux)^2$ is square-one and central in $\langle u,x\rangle$, by admissibility. Hence every prefix value is square-one. An adjacent repeated letter yields $[u,x,x]=1$, or $[x,x]=1$ when it is the first pair. Also $[x,u]=[u,x]^{-1}=[u,x]$, so the first two digits can be interchanged. Permuting all four generators is an automorphism by universality. The enumeration chooses the smallest tuple for each of these symmetries, with digits assigned in order of first occurrence.
+
+The [admissible rank-three model](lower.md) in the algebra modulo the relations selected by `lower_bound.py --pairs` has order $2^{11}$. By the order of $G_3$ stated in [Kourovka Notebook 20.50](https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/11/21tkt.pdf#page=164), the marked surjection from $G_3$ to this rank-three model is an isomorphism. An identity verified in these three model generators is therefore valid under substitution of arbitrary square-one elements of $G$. This argument also covers duplicate or identity substitutions, using the universal property on marked square-one elements.
+
+The verifier uses the model in three ways.
+
+1. It discards any word with an initial commutator that is trivial in the rank-three model, testing lengths two through six when the prefix uses at most three letters. Every weight-six simple commutator in the rank-three model is trivial by its degree-five truncation. In particular a whole word supported on at most three letters can be discarded.
+2. It verifies $[u,x,y,x,y]=1$ in the exact model. Here $u$ may stand for any nonempty prefix value, since it is square-one. A block $xyxy$ starting anywhere after a nonempty prefix therefore kills the whole word.
+3. It groups weight-four prefixes with exactly three letters by both their letter set and their value in the exact model. Replacing a prefix by an equal one leaves the whole word value unchanged. The verifier compares the canonically relabeled words after that replacement, retaining only the least word. If a lesser replacement already meets a vanishing rule, the original vanishes with it.
+
+The reductions leave an exact test of **17,048** words. They discard only words known to vanish or words equivalent, up to an automorphism, to a strictly smaller canonical representative. The strict decrease guarantees that the reductions eventually reach a surviving representative or a word known to vanish.
+
+The same list has a direct description. Start with either `01203` or `0123`, and extend to length 14 with digits from `0123`. Omit equal adjacent digits and any alternating four-digit block. After `01203`, if either `1` or `2` occurs in the extension, the first such digit must be `1`. After `0123`, if either `0` or `1` occurs in the extension, the first such digit must be `0`. This follows from the model's prefix tests, which force the fourth distinct digit to occur by position five. For a prefix with four distinct digits, first-pair symmetry acts by interchanging `0` and `1` in the extension. For the `01203` prefix, the equal weight-four tests reduce the extension under the interchange of `1` and `2`, using $[u,x,y,u]=[u,y,x,u]$. Enumerating from these two starting strings independently reproduces the count and fingerprint.
+
+## Reproduction
+
+Run `python3 residual_words.py` from this directory. The verifier prints counts by reduction and a SHA-256 fingerprint of the surviving digit words in lexicographic order, with one newline per word. The successive counts are 265,721 after labeling and omission of adjacent repeats, 177,148 after first-pair symmetry, 174,076 with full support, 49,208 after the rank-three prefix test, 21,616 after the internal block test, and 17,048 after identifying equal weight-four prefixes. The final fingerprint is `11872d74db02295a00d077720e1eed37b609e733463084f303001671bbb82615`. The count is a reduction of the finiteness question. The surviving word values in $G$ remain undetermined.

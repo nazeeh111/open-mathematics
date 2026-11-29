@@ -1,0 +1,28 @@
+# Lean formalization
+
+`Universal.lean` constructs the universal group with any finite number of
+named involutions, with `G4 = Universal 4`. It uses the quotient of group
+terms by the least congruence closed under the group axioms, the named
+generator square relations, and the conditional fourth-power relation.
+The hypotheses of that conditional rule are equality derivations for the
+squares of arbitrary terms. Quotient equality recovers those derivations,
+so the rule applies to every pair of square-one elements in the quotient.
+Including the identity as a square-one element adds only automatic cases.
+Maps to the group of order two show that each named generator is nonidentity.
+
+The file verifies that every model receives a unique homomorphism taking
+the named generators to its specified elements. This map is surjective when
+the named elements generate the target. Equality of terms in the quotient
+is equivalent to equality in every model. Erasing the last generator
+retracts the group onto the subgroup on the preceding generators, as
+verified by composing the erasure with the inclusion. The construction
+leaves the order of `G4` undetermined.
+
+Run Lean 4.19.0 from this directory.
+
+```sh
+lean -o Universal.olean Universal.lean
+LEAN_PATH=. lean Verify.lean
+```
+
+The importing module also proves that every iterated left-normed commutator of the marking has square one. Its two commutator theorems use no axioms. The other printed dependencies are confined to Lean’s standard `propext` and `Quot.sound`. The quotient orders and the residual criterion are proved in the accompanying mathematical notes and Python calculations.
