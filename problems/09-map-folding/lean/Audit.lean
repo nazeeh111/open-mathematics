@@ -2,6 +2,7 @@ import PropagationObstruction
 import GapMerge
 import StreamEquality
 import UniversalOrder
+import CopyCompression
 #print axioms MapFolding.exists_rank_iff_validStack
 #print axioms MapFolding.stripCounterexample_no_stack
 #print axioms MapFolding.propagationObstruction_no_stack
@@ -12,3 +13,5 @@ import UniversalOrder
 #print axioms MapFolding.UniversalOrder.below_strict_total_order
 #print axioms MapFolding.UniversalOrder.no_same_parity_alternation
 #print axioms MapFolding.UniversalOrder.marked_order
+#print axioms MapFolding.CopyCompression.compressed_index_le_six
+#print axioms MapFolding.CopyCompression.alternates_compressed_iff

@@ -74,7 +74,11 @@ A family of fully labeled three-row maps folds exactly when two encoded sets are
 
 ### How much freedom can a fixed pattern give its marked layers?
 
-One fixed assignment on $4k^2-3$ columns realizes every permutation of $k$ designated cells in the middle row. A crossing-number argument gives a matching $\Omega(k^2)$ lower bound on the number of columns, even if the labels can vary between orders. A separate five-column assignment enforces one betweenness constraint in every fold. Two disjoint copies can be joined, but a reduction from arbitrary Betweenness still needs a way to share variable orders across many tests. [Permutation construction](universal-order.md) · [Quadratic lower bound](order-lower.md) · [Betweenness test](betweenness.md) · [Limitation on wiring tests](hardness.md#a-limitation-of-wiring-betweenness-by-physical-adjacency)
+One fixed assignment on $4k^2-3$ columns realizes every permutation of $k$ designated cells in the middle row. A crossing-number argument gives a matching $\Omega(k^2)$ lower bound on the number of columns, even if the labels can vary between orders. A separate five-column assignment enforces one betweenness constraint in every fold. A fixed spacer can synchronize the complete local states of arbitrarily many copies in a line. A reduction from arbitrary Betweenness still needs to route several independent choices into shared tests. [Permutation construction](universal-order.md) · [Quadratic lower bound](order-lower.md) · [Betweenness test](betweenness.md) · [Limitation on wiring tests](hardness.md#a-limitation-of-wiring-betweenness-by-physical-adjacency)
+
+### Propagating a three-valued choice
+
+For every $k\ge1$, a fixed $3\times(6k-1)$ pattern has exactly three full layer orders. Choosing the complete state of any one five-column block determines the entire stack. The proof uses an exhaustive two-block table, three explicit templates and a compression argument that reduces verification at all lengths to chains of at most eight blocks. A reflected two-block construction can also enforce opposite binary terminal orientations. [Synchronization theorem](synchronization.md) · [Connector census and limits](copy-search.md)
 
 ## Reproduction and formal scope
 
@@ -87,6 +91,7 @@ python3 check_merge.py
 python3 gap_switches.py
 python3 universal_order.py --check-through 6
 python3 betweenness.py
+python3 sync_chain.py
 python3 closure.py 6 --bits 001010000111101000010000110
 c++ -std=c++20 -O2 search_closure.cpp -o search_closure
 for n in 1 2 3 4 5 6; do ./search_closure "$n" all; done
@@ -97,6 +102,7 @@ LEAN_PATH=.build lean -o .build/PropagationObstruction.olean PropagationObstruct
 lean -o .build/GapMerge.olean GapMerge.lean
 lean -o .build/StreamEquality.olean StreamEquality.lean
 lean -o .build/UniversalOrder.olean UniversalOrder.lean
+lean -o .build/CopyCompression.olean CopyCompression.lean
 LEAN_PATH=.build lean Audit.lean
 ```
 
