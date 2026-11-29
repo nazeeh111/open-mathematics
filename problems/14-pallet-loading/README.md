@@ -4,6 +4,18 @@
 
 Nazeeh Abdul-Hadi selected the binary decision problem, directed the investigation and specified its verification and publication criteria. OpenAI Codex conducted the literature search, developed the arguments and examples, wrote the software and formalization, and performed the computational checks. We make no priority claim for the restricted results.
 
+## Results of the second investigation
+
+**Explicit blocks can require exponential space.** There are optimal instances on which every list of rectangular homogeneous grids and every rectangular partition of the unused area needs exponentially many entries in the input bit length. The lower bound holds for real placements. An explicit recursive packing of those very instances has only logarithmically many distinct parts in the number of vacancies. For example, a 17-part certificate packs 350,527 tiles of size $18\times19$ on a $10{,}675\times11{,}230$ pallet. All 16 unused cells must lie in different rows and columns in any optimal integer packing. [Proof, certificate and checks](separated-vacancies.md)
+
+**All additive equality tests can miss a NO instance.** The exact optimum for $3\times4$ tiles on a $14\times(12j+1)$ pallet is $14j$ for $j\ge1$. A signed covering with net count $14j+1$ stays inside the pallet and avoids the proposed holes. Testing the individual rows forces a negative count of tile starts in any putative unsigned packing. [Proof and signed witness](separated-vacancies.md#can-both-residue-tables-certify-a-packing)
+
+**A hardness reduction must use large counts.** A polynomial-bit-time transformation preserves the answer and $n$, with tile sides at most $2n$ and pallet sides at most $2n^2$. Composing a SAT reduction having only polynomial target counts with this normalization and unary encoding would give a sparse NP-complete language. By Mahaney's theorem that would imply $\mathrm P=\mathrm{NP}$. This rules out one kind of hardness construction under the usual assumption. It provides no exclusion of NP membership. [Proof, implementation and tests](normalization.md)
+
+**Why the large-pallet theorem leaves a gap.** Barnes gives an exact waste formula when both pallet dimensions are sufficiently large relative to a fixed coprime tile shape. For fixed sides this combines with the bounded-height algorithm below to give polynomial bit time: the finitely many smaller heights incur a shape-dependent constant. The following family tests a possible uniform argument in which one would use the Barnes bound whenever the count is too large to list. Let $k=2^t\ge2$, $a=k+2$, $b=k+1$, $A=ka$ and $B=(k+1)a-1$. The grid packs $k(k+1)$ tiles. Binning each lower-left coordinate by division by $b$ gives only $k$ horizontal and $k+1$ vertical bins for tile anchors, since $A<(k+1)b$ and $B<(k+2)b$. Two tiles in the same bin pair overlap, so the grid is optimal. For side $a$ the bar-packing waste bound is zero because $a\mid A$. For side $b$, both pallet residues are $b-1$, giving a bound of one vacant cell. The combined Barnes upper bound is $\lfloor(AB-1)/(ab)\rfloor=k(k+1)+k-1$. The count is exponential in the bit length while the bound is loose. The shape also attains the componentwise smallest dimensions preserving all original fitting-sum comparisons: these force $a'>b'$ by the tests of $(k+1)b'$ and $(k+1)a'$ against $B'$, and $k a'\le A'<(k+1)b'$. Thus $b'\ge k+1$, $a'\ge k+2$, $A'\ge ka'$, and $B'\ge ka'+b'$ from the fitting sum at $B$. This counterexample addresses the proposed dichotomy; its own grid has a short description. [Barnes](https://doi.org/10.1016/0012-365X(79)90115-8) · [Bar bounds](https://doi.org/10.1016/S0377-2217(00)00163-6) · [Minimum-size instances](https://doi.org/10.1016/j.ejor.2006.03.009)
+
+The full question still requires a representation theorem for every feasible input or a hardness argument powerful enough to exclude NP under explicit assumptions. The experiments distinguish flat lists, reusable subpackings, signed covers and positive packings. They supply neither universal representability by a short recursive derivation nor a computation encoded by the five integers. Nazeeh Abdul-Hadi directed this renewed investigation toward complete-resolution strategies and independent checks. Codex developed the constructions, proofs, programs and formalizations, and conducted the literature and computational checks.
+
 ## Which problem is open?
 
 The inputs are five positive integers in binary. A placement may use arbitrary real coordinates and either orientation. Edges may touch. A packing of at least $n$ tiles gives one of exactly $n$ by deletion. Write $L$ for the total number of input bits.
@@ -73,10 +85,10 @@ The missing step is a uniform theorem supplying such descriptions (or another po
 
 ## Reproduction
 
-The two entry points are `thin.thin_feasible(A, B, a, b, n)`, which enforces the thin-pallet promise, and `frontier.frontier_maximum(A, B, a, b)`, which accepts unrestricted dimensions and is practical for small normalized height. For example, `frontier_maximum(5, 5, 2, 3)` returns 4. From this directory run the checks below.
+The two entry points are `thin.thin_feasible(A, B, a, b, n)`, which enforces the thin-pallet promise, and `frontier.frontier_maximum(A, B, a, b)`, which accepts unrestricted dimensions and is practical for small normalized height. For example, `frontier_maximum(5, 5, 2, 3)` returns 4. From this directory run the checks below with Python 3.10 or later.
 
 ```sh
-python3 -m unittest -v test_thin test_frontier
+python3 -m unittest -v
 python3 profile_gap.py
 ```
 
@@ -85,3 +97,5 @@ The tests compare the thin solver with a cell-mask placement search for pallet d
 ## Lean 4 verification scope
 
 Lean 4.19.0 with Mathlib checks that real and integer placements are equivalent for every finite family of integral side lengths with a prescribed orientation per item. The formal packing predicate uses containment and the four weak separation inequalities. Lean also checks the pairwise horizontal separation used in the thin proof and the base obstruction above: eight explicit tiles fit and nine would require 18 distinct cells of a color with only 17 cells. The impossibility theorem applies to arbitrary real coordinates. The development uses no `sorry` or problem-specific axioms. The track-counting argument, transfer algorithm, Python implementations, asymptotic time bounds and unrestricted NP question are outside the formal verification. [Lean source, dependencies and build instructions](lean/)
+
+The continuation also formalizes the recursive layout family, its five-part partition, the residue table obtained from disjoint integral rectangles, and the table rigidity lemma. The real-coordinate lower bound on explicit lists and the complexity conclusions are prose proofs. [Exact formal scope](lean/)

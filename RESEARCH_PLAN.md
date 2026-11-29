@@ -27,7 +27,7 @@ The listed result folders are defaults for new work. Existing folders containing
 | [11](#m11) | Smooth nonorientable four-genus of 11n36 | `problems/11-knot-11n36` |
 | [12](#m12) | LOCC discrimination of three maximally entangled states | [Partial · rank-two first measurement and two-way protocols](problems/12-locc-triples/) |
 | [13](#m13) | Exact counting of simple polygonalizations | `problems/13-polygonalization-counting` |
-| [14](#m14) | NP membership of pallet loading | `problems/14-pallet-loading` |
+| [14](#m14) | NP membership of pallet loading | [Partial · exponential block-list lower bound](problems/14-pallet-loading/separated-vacancies.md) |
 | [15](#m15) | Two generators preserving group exponent | [Partial · abelian-by-simple groups and affine extension obstructions](problems/15-two-generator-exponent/) |
 | [16](#m16) | Hamiltonian tetrahedralizations | `problems/16-hamiltonian-tetrahedralization` |
 | [17](#m17) | Slope number at maximum degree four | `problems/17-degree-four-slopes` |
@@ -235,6 +235,8 @@ The listed result folders are defaults for new work. Existing folders containing
 **Resolution.** Exhibit certificates and a verifier whose lengths and running time are polynomial in the total input bit length, or establish a contrary classification under explicit complexity assumptions. Because $n$ is encoded in binary, listing all placements can be exponentially long. NP-hardness alone does not answer membership in NP.
 
 **Partial result (29 November 2026).** The [entry 14 report and verified artifacts](problems/14-pallet-loading/) give a polynomial-time algorithm when the short pallet side is less than the sum of the tile sides, an exact algorithm parameterized by normalized height, and a counterexample to independent slice counts. General binary NP membership remains open.
+
+The continued investigation proves an [exponential lower bound for flat block and waste lists](problems/14-pallet-loading/separated-vacancies.md), gives short recursive witnesses on that family, and establishes a [conditional barrier to reductions with polynomial tile counts](problems/14-pallet-loading/normalization.md). The unrestricted classification remains open.
 
 **Source:** [TOPP 55](https://topp.openproblem.net/p55).
 

@@ -18,7 +18,7 @@ Public repository for open research in mathematics.
 
 [07 · Golomb’s punctured de Bruijn conjecture](problems/07-punctured-de-bruijn/) records verification through order ten and excludes order-eleven counterexamples of linear complexity below 77. The unrestricted conjecture remains open in this investigation.
 
-[14 · Binary pallet loading](problems/14-pallet-loading/) gives exact algorithms for thin pallets and bounded normalized height. The general NP-membership question remains open.
+[14 · Binary pallet loading](problems/14-pallet-loading/) gives exact restricted algorithms and proves that some optimal layouts require exponentially many explicitly listed grid blocks while admitting short recursive certificates. General NP membership remains open.
 
 [16 · Hamiltonian tetrahedralizations](problems/16-hamiltonian-tetrahedralization/) proves finite bounds of 15 vertices in general and 26 for simplicial polytopes. A 157-cell Hamiltonian cycle handles one 84-vertex type that defeats every pulling apex. The general question remains open.
 

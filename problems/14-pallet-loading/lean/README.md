@@ -4,7 +4,7 @@ Run these commands in this directory with Lean 4.19.0 and Lake. The compiled
 cache is optional and avoids building the Mathlib imports locally.
 
 ```sh
-lake exe cache get Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Real.Archimedean
+lake exe cache get Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Real.Archimedean Mathlib.Tactic.Ring Mathlib.Tactic.NormNum
 lake build
 ```
 
@@ -13,7 +13,7 @@ fails to launch with a `__DATA_CONST` error, run the cache tool through Lean:
 
 ```sh
 lake build +Cache.Main
-lake env lean --run .lake/packages/mathlib/Cache/Main.lean get Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Real.Archimedean
+lake env lean --run .lake/packages/mathlib/Cache/Main.lean get Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Real.Archimedean Mathlib.Tactic.Ring Mathlib.Tactic.NormNum
 lake build
 ```
 
@@ -50,3 +50,25 @@ coordinates give a real packing.
 The generic equivalence and thin-pallet lemma can also be checked
 independently using `lean PalletLoading.lean` with the bundled `Std`
 library.
+
+## Compressed layouts and vacancy counts
+
+`DefectConstruction.separatedVacancyFamily` in the `PalletLoading` namespace
+builds a layout derivation for each exponent, with unit vacancies, homogeneous
+grids, cuts and a five-part partition. Lean checks the pointwise partition of
+a grid cell, area accounting, the size recurrences and the four divisible
+differences used to obtain the residues.
+
+`PalletLoading.residueWasteFromCoordinates` starts from a finite list of
+integral rectangles satisfying coordinate containment, one of the four pairwise
+separations, and a side equal to the modulus. It derives the residue table of
+the actual uncovered cells as a product minus additive terms.
+`PalletLoading.residueWasteOneByK` proves the table constraint for the specified
+high-class sizes, and `residueVacancyAxisSeparation` proves the modular distance
+inequality.
+
+The derivation type and the cell-list representation are separate from the
+earlier `Fits` predicate. Their end-to-end integration, identification of the
+concrete high classes, the real-coordinate block-list lower bound, the signed
+cover counterexample, count normalization, and the complexity conclusions
+are proved or checked outside Lean.
