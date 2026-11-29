@@ -1,6 +1,6 @@
 # 05 · Short words avoiding a prescribed state
 
-**Partial result, 29 November 2026.** The proposed bound holds for every complete, strongly connected, synchronizing DFA having a letter of rank at most three. Rank means the number of distinct images of the letter. Independently, an exhaustive computation verifies the bound for every alphabet on at most five states. The universal statement remains unresolved in this investigation.
+**Partial result, 29 November 2026.** The proposed bound holds for every complete, strongly connected, synchronizing DFA having a letter of rank at most three. Rank means the number of distinct images of the letter. Independently, an exhaustive computation verifies the bound for every alphabet on at most five states. The [structural continuation](resume/) also proves the bound for one-cluster letters and further classes with unbounded minimum letter rank. The universal statement remains unresolved in this investigation.
 
 ## The question and its status
 
@@ -20,7 +20,7 @@ The original Conjecture 5 includes strong connectivity. Its Table 2 records exha
 
 The rank-three proof and the finite enumeration have separate checks. Lean covers the pair lemmas, while the triple argument has a mathematical proof and an independent source review. The finite-state claim depends on the C++ run. The [review record](review.md) identifies the evidence and scope for each check.
 
-A remaining counterexample must have at least six states and minimum letter rank at least four, and must evade the short-word conditions in the rank-three note. A route to a larger theorem would need to control the cost after an early compression from four states to three. The present estimates allow that compression to leave a hard triple.
+A remaining counterexample must have at least six states and minimum letter rank at least four, and must evade the short-word conditions in the rank-three note. For the rank-reduction approach, a larger theorem would need to control the cost after an early compression from four states to three. The present estimates allow that compression to leave a hard triple.
 
 ## Contributions and AI use
 

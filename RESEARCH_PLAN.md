@@ -18,7 +18,7 @@ The listed result folders are defaults for new work. Existing folders containing
 | [02](#m02) | Binary avoidability of ABCDADC.CDADCBA | [Resolved · index 2](problems/02-formula-avoidability/) |
 | [03](#m03) | Five-cut tangram avoidance | [Resolved · t(5) = 5](problems/03-five-cut-tangrams/) |
 | [04](#m04) | Character tables and derived length | [Partial · minimum order at least 65536](problems/04-character-tables/) |
-| [05](#m05) | The 2n−2 state-avoidance bound | [Partial · rank at most three and all alphabets through five states](problems/05-state-avoidance/) |
+| [05](#m05) | The 2n−2 state-avoidance bound | [Partial · one-cluster, rank-three and outer-cycle results; all alphabets through five states](problems/05-state-avoidance/) |
 | [06](#m06) | Extremal total H1 persistence | `problems/06-extremal-persistence` |
 | [07](#m07) | Golomb’s punctured de Bruijn conjecture | `problems/07-punctured-de-bruijn` |
 | [08](#m08) | Order of the universal involution group G4 | `problems/08-universal-involution-group` |
