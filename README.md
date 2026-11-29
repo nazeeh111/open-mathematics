@@ -16,7 +16,7 @@ Public repository for open research in mathematics.
 
 [06 · Extremal total first-homology persistence](problems/06-extremal-persistence/) disproves Beers–Botnan Conjecture 34 with two explicit filtrations on twelve vertices. The [paper](problems/06-extremal-persistence/paper.pdf) gives the field-independent comparison of 520 with 519.
 
-[07 · Golomb’s punctured de Bruijn conjecture](problems/07-punctured-de-bruijn/) records verification through order ten and excludes order-eleven counterexamples of linear complexity below 77. The unrestricted conjecture remains open in this investigation.
+[07 · Golomb’s punctured de Bruijn conjecture](problems/07-punctured-de-bruijn/) records verification through order ten and excludes order-eleven counterexamples of linear complexity below 77. The unrestricted conjecture remains open in this investigation. The [structural results](problems/07-punctured-de-bruijn/#structural-results-from-the-resumed-investigation) exclude single cross-join counterexamples and settle the quadratic-filter case at power-of-two orders.
 
 [14 · Binary pallet loading](problems/14-pallet-loading/) gives exact restricted algorithms and proves that some optimal layouts require exponentially many explicitly listed grid blocks while admitting short recursive certificates. General NP membership remains open.
 
