@@ -5,7 +5,7 @@ from random import Random
 from count import count_by_permutations, crosses, orientation
 from near_hull import boundary_and_interior
 from verify_algebraic import turning_number
-from verify_spoke_dp import count_notches, incircle
+from verify_spoke_dp import count_notches, incircle, locally_delaunay
 
 
 def parses(points, order):
@@ -38,7 +38,42 @@ def counts(points):
     return inside_only, joint
 
 
+def empty_triangle_witness():
+    points = ((3,183),(114,68),(87,90),(77,130),(147,61),(118,9),(65,198),(27,163))
+    word = (0,5,2,4,7,3,1,6)
+    triangles = ((0,7,6),(0,5,7),(5,2,7),(2,4,7),(7,3,6),(3,1,6))
+    edges = list(pairwise(word + word[:1]))
+    assert tuple(points.index(v) for v in boundary_and_interior(points)[0]) == (0,5,4,6)
+    assert all(orientation(*t) for t in combinations(points,3))
+    assert all(incircle(*t) for t in combinations(points,4))
+    assert turning_number(points, edges) == 1
+    assert sum(crosses(points,e,f) for e,f in combinations(edges,2)) == 4
+
+    def check_parse(order, faces, outside=None):
+        if len(order) == 2:
+            assert not faces
+            return
+        a, b = order[0], order[-1]
+        root, *remaining = faces
+        u, k, v = root
+        assert (a,b) == (u,v)
+        oriented_edges = tuple(pairwise(root + root[:1]))
+        assert orientation(*(points[z] for z in root)) > 0
+        assert not any(all(orientation(points[i],points[j],x)>0 for i,j in oriented_edges)
+                       for x in points)
+        if outside is not None:
+            assert locally_delaunay(points[a],points[b],points[outside],points[k])
+        split = order.index(k)
+        assert 0 < split < len(order)-1
+        check_parse(order[:split+1], remaining[:split-1], b)
+        check_parse(order[split:], remaining[split-1:], a)
+
+    check_parse(word, triangles)
+    print("Eight-point fixture: six empty positive triangles, four boundary crossings.")
+
+
 if __name__ == '__main__':
+    empty_triangle_witness()
     points = ((24,21),(37,27),(18,16),(48,46),(39,6),(38,29))
     order = (2,5,1,0,4,3)
     edges = list(pairwise(order + order[:1]))
