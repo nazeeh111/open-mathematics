@@ -89,7 +89,7 @@ The listed result folders are defaults for new work. Existing folders containing
 
 **Scope and resolution.** Equality is up to a valid correspondence of conjugacy-class columns and irreducible-character rows, not merely equal character degrees. A construction must identify the groups, verify their derived lengths, and certify the table correspondence. Otherwise, a universal impossibility proof resolves the question.
 
-**Partial investigation:** [Order ≥ 8192, minimal-witness reductions and verification scope](problems/04-character-tables/). A [character-row obstruction](problems/04-character-tables/graded-obstruction.md) excludes the degree-one-generated graded Lazard family. The exact question remains unresolved here.
+**Partial investigation:** [Order ≥ 8192, minimal-witness reductions and verification scope](problems/04-character-tables/). A [character-row obstruction](problems/04-character-tables/graded-obstruction.md) excludes the degree-one-generated graded Lazard family. The [mixed-order reduction](problems/04-character-tables/mixed-fusion.md) supplies an orbit condition and a verified consecutive-length control. The exact question remains unresolved here.
 
 **Source:** [Kourovka Notebook, problem 20.55](https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/11/21tkt.pdf#page=165).
 
