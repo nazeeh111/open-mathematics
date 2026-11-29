@@ -2,7 +2,9 @@
 
 **Partial result · 29 November 2026.** Every instance admits a two-outcome local projective measurement with both outcomes of rank two. Each outcome has probability one half for every label and preserves all three pairwise orthogonalities. The remaining task is to discriminate the conditional states. A worked example below shows that the choice of projection can determine whether this is possible, even with arbitrarily many subsequent rounds.
 
-Nazeeh Abdul-Hadi specified the dimension-four, one-copy target, the resource and limiting conventions to check, and the verification and publication criteria. OpenAI Codex with GPT-6-family research and review agents performed the literature search, developed and checked the partial argument, and prepared the artifacts. This record makes no claim of priority for the first-move lemma.
+Two families have complete finite protocols. Every triple with a [common reducing two-plane](common-plane.md) and every [product-unitary triple](product-protocol.md) is distinguishable with at most two classical messages. An [explicit irreducible product example](product-tags.md) requires communication in both directions. Another example there defeats the tag-only exclusion step and is resolved by a joint local measurement. Arbitrary triples remain open.
+
+Nazeeh Abdul-Hadi specified the dimension-four, one-copy target, the resource and limiting conventions to check, and the verification and publication criteria. OpenAI Codex with GPT-6-family research and review agents performed the literature search, developed and checked the partial argument, and prepared the artifacts. The results here are partial, with no claim of priority.
 
 ## Status check
 

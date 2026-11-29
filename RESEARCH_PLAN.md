@@ -25,7 +25,7 @@ The listed result folders are defaults for new work. Existing folders containing
 | [09](#m09) | Complexity of 3×n map folding | [Partial · strip obstructions and uniform-seam algorithm](problems/09-map-folding/) |
 | [10](#m10) | A new binary aperiodic Golay length | [Partial · support and construction exclusions](problems/10-golay-pairs/) |
 | [11](#m11) | Smooth nonorientable four-genus of 11n36 | `problems/11-knot-11n36` |
-| [12](#m12) | LOCC discrimination of three maximally entangled states | [Partial · rank-two first measurement](problems/12-locc-triples/) |
+| [12](#m12) | LOCC discrimination of three maximally entangled states | [Partial · rank-two first measurement and two-way protocols](problems/12-locc-triples/) |
 | [13](#m13) | Exact counting of simple polygonalizations | `problems/13-polygonalization-counting` |
 | [14](#m14) | NP membership of pallet loading | `problems/14-pallet-loading` |
 | [15](#m15) | Two generators preserving group exponent | [Partial · structural reductions and pairs through order 511](problems/15-two-generator-exponent/) |
@@ -204,7 +204,7 @@ The listed result folders are defaults for new work. Existing folders containing
 
 **Resolution and convention.** A universal protocol or a rigorous counterexample must address arbitrary triples and exact discrimination. The cited paper describes full operational LOCC but does not specify a finite-round, infinite-round or topological-closure convention. The final theorem must make its round and limiting scope explicit. An impossibility result for a restricted number of rounds cannot silently become impossibility for full LOCC. One-way, generalized-Bell-only, PPT, separable and asymptotic results are not interchangeable with the target.
 
-**Partial result.** Every triple admits an exact binary rank-two projective first measurement preserving orthogonality. Perfect discrimination on both branches remains open. [Argument, branch checks and Lean scope](problems/12-locc-triples/).
+**Partial result.** Every triple admits an orthogonality-preserving rank-two first measurement. Two classical messages suffice for every common-plane triple and every product-unitary triple, including an explicit irreducible example requiring feedback. The unrestricted case remains open. [Argument, branch checks and Lean scope](problems/12-locc-triples/).
 
 **Sources:** [Nathanson, journal article](https://doi.org/10.1103/PhysRevA.88.062316); [full text, Sections I–II](https://arxiv.org/html/1310.4220v3).
 

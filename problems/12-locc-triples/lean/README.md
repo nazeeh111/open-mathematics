@@ -7,6 +7,7 @@ standard library. The `lean-toolchain` file selects that version for Elan users.
 build_dir="$(mktemp -d)"
 lean -o "$build_dir/HermitianCoordinates.olean" HermitianCoordinates.lean
 lean -o "$build_dir/Clifford.olean" Clifford.lean
+lean -o "$build_dir/FlagExample.olean" FlagExample.lean
 LEAN_PATH="$build_dir" lean Acceptance.lean
 ```
 
@@ -21,5 +22,9 @@ arrays over a scalar type with involutive negation and fixed zero. The square
 array uses one scalar per ordered pair. The arithmetic lemmas identify the
 first ranks with more than three and seven scalar coordinates.
 
-The certificate covers these matrix identities and the coordinate count.
+`FlagExample.lean` checks the weight normalization, the scaled Gram product
+for the coefficient vector of `v = n₁ + n₂`, and the resulting weighted
+reconstruction after clearing denominators. It also checks the strict
+rational perturbation gap `3/25 < 1/4`.
+
 The real linear algebra and LOCC arguments are in the mathematical writeup.
