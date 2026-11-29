@@ -48,6 +48,10 @@ Two summaries give a conflicting endpoint for the finite search. [Eliahou’s Ar
 
 [Agreement patterns and disjoint-support sign lifting](selector-search.md) gives an exact reduction for all lengths twice an odd integer. It excludes palindromic first-half agreement patterns at all such lengths greater than two. It also tests bounded families at 106, 122 and 130 without prescribing either binary row. Lean checks supporting arithmetic. The full existence question is unchanged.
 
+## A construction that descends at every length
+
+A quaternary complementary pair can be encoded by replacing each entry with two binary signs. [The Gray-interleaving argument](gray-projection.md) proves that this conversion gives a binary complementary pair of length 2m only when a binary pair can also be constructed at length m. Equivalently, a binary complementary array pair with two rows and m columns exists exactly when m is a binary Golay length. This rules out the specified conversion as a source of the smallest outside-family length.
+
 ## Halving known products
 
 A Golay pair of even length supplies four binary rows of half the length by taking the even and odd entries of both rows. The even-lag equations give a complementary quadruple of these shorter rows. Two of them, or one of them with a different mate, might have produced a new binary Golay length.
