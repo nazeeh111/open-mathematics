@@ -1,0 +1,33 @@
+# 13 · Counting simple polygonalizations
+
+**Partial research record, 29 November 2026.** The exact polynomial-time question remains open in the sources checked. This investigation establishes neither a polynomial-time algorithm nor a hardness reduction.
+
+## Problem and scope
+
+The input is a finite set of distinct points with binary rational coordinates (signed numerator, positive denominator). Labels identify points and impose an arbitrary total order. Count straight-line simple closed polygonal curves using every point exactly once as a listed vertex. Identify rotations and reversals of the vertex list. Keep different edge sets distinct even when the point configuration has a symmetry. Allow straight angles, forbid overlap, backtracking, and intersection of nonincident edges. Return zero for fewer than three points. These conventions include no-three-collinear inputs and assign zero to wholly collinear inputs. Integer coordinates suffice for the same bit-complexity classification on rationals: scale both axes by the product of all denominators, whose bit length is at most their total bit length.
+
+This is the geometric object in [TOPP 16](https://topp.openproblem.net/p16). That statement does not specify a bit model. A polynomial-time upper bound here would answer the binary-rational version. A combinatorial algorithm using polynomially many exact orientation comparisons and polynomial auxiliary work would also apply in the usual real-coordinate comparison setting. A bit-model lower bound would require specifying its reduction and complexity assumption.
+
+## Status check
+
+Searched for simple polygonalizations, polygonizations and non-crossing Hamiltonian cycles in conjunction with exact counting, polynomial time and #P-hardness, including a 2026-specific search. TOPP's current entry labels the question open. Marx and Miltzow give a separator-based subexponential algorithm. Eppstein gives an output-polynomial listing algorithm and explicitly asks about #P-completeness. Listing time polynomial in the number of polygons can be exponential in the input length. No later resolution surfaced in the search. [TOPP and bibliography](https://topp.openproblem.net/p16) · [Marx and Miltzow](https://doi.org/10.4230/LIPIcs.SoCG.2016.52) · [Eppstein](https://doi.org/10.1007/s00453-024-01255-y).
+
+## Exact baseline and upper classification
+
+For n ≥ 3, guess a sequence of n labels in fixed-width binary fields. Reject invalid labels, repetitions, any start other than the least label, and any sequence whose second label exceeds its last. Each unoriented Hamiltonian cycle has exactly one such spelling: rooting fixes rotation, and reversing the cycle interchanges two distinct neighbors. Test each pair of closed segments for intersection, allowing incident pairs to meet exactly at their shared endpoint. Orientation signs and coordinate interval comparisons implement these tests exactly, including collinearity, in polynomial bit time. The valid certificates are therefore in bijection with the requested polygons, proving membership in #P. Exhaustive iteration is an exact factorial-time baseline. The answer has O(n log n) bits by the factorial bound.
+
+## Attempt to aggregate over triangulations
+
+One possible counting scheme sums the Hamiltonian-cycle count of every straight-line triangulation of the input. It counts each cycle once for every triangulation that contains it. On the general-position input (0,0), (6,0), (5,5), (0,4), (2,1), the four simple cycles have support multiplicities 2, 1, 2 and 3 in lexicographic order of canonical representatives. Thus contributions already differ within a single input. A scheme based on a common number of supporting triangulations per cycle fails here. A weighted scheme would still need a way to aggregate the cycle-dependent weights efficiently.
+
+Run `python3 triangulations.py` in this directory to reproduce all four rows. The script independently visits every edge subset and retains maximal crossing-free subsets, precisely the triangulations of this general-position instance. It then enumerates the canonical cycles and tests containment directly.
+
+## Algorithm, hardness and verification
+
+- [Path-state analysis](algorithm.md) gives an exact recurrence and an eight-point example where two prefixes agree on their used vertices, boundary edges and immediate visibility, yet admit different numbers of completions. Run `python3 count.py` to check the witness and `python3 count.py points.json --cross-check` to compare both counters on an integer point set. [Implementation](count.py).
+- [Hardness investigation](hardness.md) proves a two-query identity for moving a probe across an edge. At a hull edge it recovers a constrained count on the augmented point set. The worked example shows why this does not immediately implement a prescribed-edge oracle on the original set. Positivity also obstructs parsimonious reductions from #SAT on general-position inputs.
+- [Lean 4 verification](lean/README.md) checks the reversal normalization for rooted orders. The geometry, running time, and reduction arguments are outside that formalization.
+
+Nazeeh Abdul-Hadi selected TOPP 16, specified the required complexity classification and verification standards, and directed preservation of partial work. OpenAI Codex developed the arguments, implemented the checks and prepared this record. No new resolution or claim of priority is made.
+
+The remaining question is whether all completion counts can be aggregated with polynomially many bit operations, or whether an unweighted polygonalization oracle can recover a hard count via a polynomial-time reduction. The examples here exclude specific shortcuts on those two routes.
