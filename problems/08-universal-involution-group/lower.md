@@ -7,9 +7,9 @@ For each degree $d$, expand $u^4$ with $u=\sum_w t_w w$ over that word basis. Tr
 Filter $H$ by its intersections with the subgroups $1+(A/J)_{\ge d}$. For each $d$, the associated factor embeds by the leading term in the additive group $(A/J)_d$. Where $a,b$ are degree-$m$ and degree-$n$ leading terms, the leading degree-$m+n$ component of a commutator is $ab+ba$. The degree-$2m$ component of the square of an element with degree-$m$ leading term $a$ is $a^2$. These formulas also apply when the resulting component is zero. Closure under these two operations and addition therefore produces subspaces of the associated factors of $H$.
 
 [The verifier](lower_bound.py) performs Gaussian elimination over $\mathbb F_2$. The fourth-power ideal has degree dimensions $0,0,0,11,135$. Starting with the four letters and using the bracket and square operations gives independent classes of dimensions $4,6,8,13,7$ in the successive factors. The resulting lower bound is
-\[
+$$
   |H|\ge 2^{4+6+8+13+7}=2^{38}.
-\]
+$$
 
 To reproduce the calculation, run `python3 lower_bound.py` in this directory. Each Boolean coefficient is obtained by grouping ordered quadruples of words by their support. The ideal is closed under multiplication on either side by a generator, with degree always increasing. Each pivot added to the initial ideal basis in a given degree gives one independent class modulo the ideal in that degree. This establishes a lower bound from the computed subspaces. It leaves the size of the free involution-generated exponent-four quotient and the order of $G_4$ undetermined.
 
@@ -26,9 +26,9 @@ To certify the count, write the final stored units in pivot order as $s_1,\ldots
 The verifier's `--pairs` mode uses the same algebra $A$ but a smaller homogeneous ideal $J'$ chosen for fourth powers of products of involutions. Given an involution $1+u$ in $1+(A/J')$, write $u_1,u_2$ for the components in degrees one and two. The relations of $J'$ start in degree four, so $u^2=0$ implies $u_1^2=0$ and $u_1u_2+u_2u_1=0$ in $A$. The coefficients of $X_iX_j$ for $i\ne j$ in $u_1^2$ show that $u_1$ is zero or a single letter. If $u_1=X_i$, the degree-two vectors commuting with $X_i$ are spanned by the vectors $X_iX_j+X_jX_i$ for $j\ne i$. Indeed, words containing neither $X_i$ produce distinct uncanceled degree-three words, while $X_iX_j$ and $X_jX_i$ contribute the same word $X_iX_jX_i$. If $u_1=0$, the verifier allows every degree-two vector.
 
 For two such involutions with linear components $X,Y$ and degree-two components $D_1,D_2$, their product is $1+w$ with linear and degree-two components $L=X+Y$ and $D=D_1+D_2+XY$. The fourth power of $w$ has degree-four component $L^4$ and degree-five component
-\[
+$$
   L^2(LD+DL)+(LD+DL)L^2.
-\]
+$$
 The verifier imposes the Boolean coefficients of $L^4$ with support of size at most two, since $L$ can only be a sum of at most two letters. It imposes the displayed degree-five expression at $D=XY$ and on each basis vector for $D_1$ and $D_2$ at fixed $X,Y$. The expression is linear in $D$, so these vectors suffice. All components of $w^4$ therefore vanish in $A/J'$, and the product of every pair of involutions in the full unit group $1+(A/J')$ has fourth power $1$. The displayed generators have order two.
 
 The ideal dimensions are $0,0,0,6,48$. The leading-component dimensions $4,6,8,18,24$ give $|G_4|\ge 2^{60}$. The exact collection procedure above gives the order $2^{60}$ in this model and subgroup orders $2^3$ and $2^{11}$ for two and three distinguished generators. The degree truncation makes $u^8=0$ for every positive-degree part $u$, so the inverse routine computes seventh powers in both models. Run `python3 lower_bound.py --pairs` to reproduce these values.
