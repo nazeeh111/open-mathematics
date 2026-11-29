@@ -16,7 +16,7 @@ The listed result folders are defaults for new work. Existing folders containing
 | --- | --- | --- |
 | [01](#m01) | Minimum base for relation algebra 61_65 | [Resolved · 21-point representation](problems/01-relation-algebra-61-65/) |
 | [02](#m02) | Binary avoidability of ABCDADC.CDADCBA | [Resolved · index 2](problems/02-formula-avoidability/) |
-| [03](#m03) | Five-cut tangram avoidance | `problems/03-five-cut-tangrams` |
+| [03](#m03) | Five-cut tangram avoidance | [Resolved · t(5) = 5](problems/03-five-cut-tangrams/) |
 | [04](#m04) | Character tables and derived length | `problems/04-character-tables` |
 | [05](#m05) | The 2n−2 state-avoidance bound | [Partial · rank at most three and all alphabets through five states](problems/05-state-avoidance/) |
 | [06](#m06) | Extremal total H1 persistence | `problems/06-extremal-persistence` |
@@ -70,6 +70,8 @@ The listed result folders are defaults for new work. Existing folders containing
 ### 03. Five-cut tangram avoidance
 
 **Result folder:** `problems/03-five-cut-tangrams`.
+
+**Result (29 November 2026).** [The exact value is $t(5)=5$](problems/03-five-cut-tangrams/). Length 32 forces a five-cut tangram on four letters. A 256-uniform code gives an infinite five-letter avoiding word. [Paper](problems/03-five-cut-tangrams/paper.pdf) · [Reproduction](problems/03-five-cut-tangrams/verify.sh) · [Lean scope](problems/03-five-cut-tangrams/lean/)
 
 **Question.** Determine $t(5)$, the smallest alphabet size admitting an infinite word with no factor that is a tangram of cut number at most five, under Ochem–Pierron's definitions.
 

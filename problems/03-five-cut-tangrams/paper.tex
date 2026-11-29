@@ -1,0 +1,205 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Five letters suffice and are necessary for five-cut tangram avoidance},pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Five letters suffice and are necessary for five-cut tangram avoidance}
+\author{Nazeeh Abdul-Hadi}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We prove that the least alphabet size of an infinite word avoiding every tangram of cut number at most five is $t(5)=5$. Over four letters, length 32 already forces such a factor, and the threshold is sharp. Over five letters we give a uniform encoding of an infinite word on eleven letters. A window of length 19 decodes both its position modulo 256 and one source symbol. This bounds every possible obstruction by length 180, where an exhaustive computation on 110 ordered pairs of blocks completes the proof.
+\end{abstract}
+
+\paragraph{Contributions and software.}
+Nazeeh Abdul-Hadi developed the autonomous research framework used here, selected Ochem and Pierron's five-cut question, directed the investigation, and specified the proof, independent replay and formal-verification requirements. Within that framework OpenAI Codex devised the arguments, searched for the codewords, implemented the certificate checks and Lean formalization, and drafted this manuscript. The proof uses finite computations in Python and C++. The verification scope is given in Section~\ref{sec:replay}.
+
+\section{The problem}
+A factor is a contiguous subword. A nonempty word is a tangram if every letter occurs an even number of times. Its cut number is the minimum $k$ for which it is a concatenation of $k+1$ nonempty pieces that can be permuted into two lists with identical concatenations. Pieces retain their internal order. Write $t(k)$ for the least alphabet size supporting an infinite word with no factor of cut number at most $k$.
+
+D\k{e}bski et al.\ introduced this parameter and proved $t(k)\le k+1$ for $k\ge4$ \cite{dg}. Ochem and Pierron proved $t(3)=t(4)=4$ and explicitly left $4\le t(5)\le6$ in their concluding remarks \cite{op}. Their four-letter construction contains the five-cut factor $012130212321$. To decide whether four letters suffice one must rule out other possible infinite words as well.
+\begin{theorem}\label{main}
+Every four-letter word of length 32 contains a tangram of cut number at most five. There is an infinite five-letter word avoiding all such tangrams. Consequently $t(5)=5$.
+\end{theorem}
+
+\section{A finite obstruction on four letters}
+Relabel a finite word by replacing its letters, in order of first appearance, with $0,1,2,3$. This operation preserves cut witnesses in both directions. The lower certificate is a dictionary of 955 canonical factors. Each entry includes cut positions and two ordered lists of indices into the resulting pieces. For every entry the cut positions are strictly internal and increasing, there are at most five of them, the two lists together use all pieces exactly once, and the two resulting strings coincide. For example, $01|0|2|12$ yields $012$ from the first and third pieces and again from the second and fourth.
+
+Starting with the empty word, append each already used symbol and, if available, the least unused symbol. Discard a child whenever any canonicalized suffix belongs to the checked dictionary. Every canonical word avoiding the dictionary has exactly one parent and reaches this traversal, by induction on length. Table~\ref{tab:counts} gives the complete layer sizes. In particular the computation establishes a universal obstruction even if the dictionary omits other forbidden words.
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrrrrrr}
+\toprule
+Length&0&1&2&3&4&5&6&7\\
+Survivors&1&1&1&2&4&11&26&64\\
+\midrule
+Length&8&9&10&11&12&13&14&15\\
+Survivors&128&260&410&663&728&800&448&238\\
+\midrule
+Length&16&17&18&19&20&21&22&23\\
+Survivors&20&16&16&16&16&16&16&16\\
+\midrule
+Length&24--31&&32\\
+Survivors&16 each&&0\\
+\bottomrule
+\end{tabular}
+\caption{Words avoiding the certified dictionary, up to letter permutations.}\label{tab:counts}
+\end{table}
+
+For sharpness take $0102032123031213010203212303121$.
+The paired-block test below, applied to all its factors, finds none with a partition into at most five pairs. Thus this word survives the original cut condition as well. The lower bound in Theorem~\ref{main} follows already from the empty layer, since every infinite word has a prefix of length 32 and every smaller alphabet embeds into a four-letter alphabet.
+
+\section{From cuts to repeated blocks}
+\begin{lemma}[Common refinement, cf.\ {\cite[Lemma 1]{dg}}]\label{pairs}
+A word admitting a witness with at most $k$ cuts can be tiled by $2s$ nonempty blocks, partitioned into $s\le k$ pairs of identical blocks.
+\end{lemma}
+\begin{proof}
+Write the two equal rearranged words on top of one another. If their presentations have $a$ and $b$ pieces, the union of their internal boundaries has at most $(a-1)+(b-1)$ elements. The common refinement therefore has $s\le a+b-1\le k$ intervals, each contributing the same block in both rows. Returning the refined pieces to their original positions gives the tiling.
+\end{proof}
+We use only this implication. In any such tiling with $s\le5$, a longest paired block of length $r$ satisfies $|w|\le10r$. Its copies start at a positive distance at most $|w|-r\le9r$.
+
+\section{A synchronizing code over five letters}
+By Dejean's theorem on eleven letters \cite{mo,dg}, there is an infinite source word $D$ such that equal length-$t$ factors at distinct starts have start distance at least $10t$. Indeed a smaller distance $d$ produces a factor of period $d$ and exponent $(d+t)/d>11/10$. One may pass from arbitrarily long finite words to an infinite one by choosing, at each step, a one-letter extension admitting arbitrarily long continuations. Consecutive letters of $D$ are distinct.
+
+Let $h(i)=C_i$ for the eleven length-256 words in the appendix. Positions and offsets begin at zero. We use the following two finite properties.
+\begin{enumerate}
+\item In every $C_a C_b$ with $a\ne b$, label each 19-letter window starting at offset $u\in\{0,\ldots,255\}$ by
+\[
+ (u,a)\quad\text{if }u<250,\qquad (u,b)\quad\text{if }u\ge250.
+\]
+Equal window strings have equal labels.
+\item No factor of length at most 180 in any such $C_a C_b$ can be tiled by at most five pairs of equal blocks.
+\end{enumerate}
+Section~\ref{sec:replay} gives the exhaustive checks. The first property concerns all seams between unequal source letters, including those at which the decoded letter lies to the right of the seam.
+
+\begin{lemma}\label{transfer}
+If a factor of length $r\ge19$ occurs twice in $h(D)$, the distance between its starts is greater than $9r$.
+\end{lemma}
+\begin{proof}
+Sample a 19-letter window at relative offsets $0,256,\ldots,256(t-1)$ inside each copy, where $t=1+\lfloor(r-19)/256\rfloor$. The first pair of windows has the same label, hence the two occurrences have the same phase. Their start distance is $256d$ with $d>0$. All sampled windows in either occurrence share that phase. They therefore decode consecutive source letters, always choosing the block at the start of the window or always choosing its successor. Corresponding labels agree. The two decoded length-$t$ factors in $D$ start $d$ letters apart, so $d\ge10t$. Since $r\le256t+18$ and $t\ge1$,
+\[
+  9r\le2304t+162<2560t\le256d .
+\]
+\end{proof}
+\begin{proof}[Proof of the upper bound in Theorem~\ref{main}]
+If a factor admits five or fewer cuts, take a longest block in the paired tiling of Lemma~\ref{pairs}. Its copies start at distance at most $9r$, so Lemma~\ref{transfer} gives $r\le18$. The whole factor has length at most 180. It fits within two consecutive blocks because $180<256$. Their letters in $D$ differ, so the second finite property excludes this factor. Thus $h(D)$ gives the required infinite word.
+\end{proof}
+
+\section{Replaying the finite checks}\label{sec:replay}
+For the window test, enumerate all $11\cdot10\cdot256=28160$ occurrences and use the window string as a dictionary key. Store its first label and compare all later labels. For the tiling test, enumerate every interval of length at most 180 in each of the 110 concatenations. Intervals with odd letter multiplicity can be skipped. The following recursion suffices on all remaining intervals.
+\begin{enumerate}
+\item Maintain the sorted list of uncovered intervals and the remaining pair budget $k$, initially five. Accept an empty remainder. Reject a nonempty one when $k=0$.
+\item Let $p$ be the first uncovered position. For each length $j\ge1$ and position $q\ge p+j$, try the intervals $[p,p+j)$ and $[q,q+j)$ if each is entirely uncovered and their strings are equal.
+\item Remove the two intervals and recur with $k-1$. Accept if any recursive call accepts.
+\end{enumerate}
+In every feasible tiling the leftmost uncovered position begins some tile, and its mate occurs later. This proves completeness by induction on the budget. For speed the implementation precomputes longest common prefixes and the greatest length $M$ of any two disjoint equal substrings in the tested factor. A remainder of size $m$ needs $m\le2kM$. At its first tile one can begin with $j\ge m/2-(k-1)M$. A remainder with more than $2k$ connected components cannot be covered. These tests only prune impossible branches.
+
+The repository contains the literal codewords, the cut dictionary, replay programs, and generators \cite{artifact}. An independent upper checker scans left to right, at each boundary opening a pair of a chosen length or closing an open pair by matching its stored string. Both implementations reject all 243,389 parity-even factor occurrences tested across the 110 joins. The independent decoder also checks every fixed phase label directly.
+
+The generator for the lower dictionary searches for paired tilings, then converts each retained obstruction into a direct witness. Its search heuristics play no role in the lower certificate replay. Likewise the upper replay starts from the printed codebook and has no randomness.
+\paragraph{An elementary alternative to the source theorem.}
+The repository also gives twenty codewords of length 256. Their length-22 windows decode the left symbol at phases 0--247 and the right symbol at phases 248--255. The same two finite checks pass on all $20\cdot19=380$ joins through length 210. A source with separation $10t$ now suffices by elementary counting. Let $a_n$ count separated words of length $n$ on twenty letters, with $a_0=1$. Any newly forbidden repetition in a one-letter extension ends in a suffix of length $t$. For $t=1$ there are at most nine forbidden final symbols. For $t\ge2$ the length-$(t-1)$ prefixes of the two copies already lie in the safe prefix, so their distance $d$ satisfies $10(t-1)\le d<10t$. For each of these ten distances the prefix obtained by deleting the last $t$ letters determines the suffix, since $d\ge t$. Thus
+\[
+ a_n\ge11a_{n-1}-10\sum_{j=0}^{n-2} a_j.
+\]
+Inductively $a_n\ge4a_{n-1}$, since the earlier inequalities give $3\sum_{j=0}^{n-2}a_j\le a_{n-1}$ by telescoping. Finite branching yields an infinite separated source. In Lemma~\ref{transfer} replace 19 by 22 and 18 by 21. The bound $9(256t+21)<2560t$ still holds, so the upper proof reduces to the verified cutoff $10\cdot21=210$.
+
+\paragraph{Formal verification.}
+Lean 4.19.0 checks every four-letter word of length 32 against the direct cut definition and derives the infinite lower bound. It also checks the elementary source existence theorem, the common refinement of a cut witness, and the transfer from local code properties to infinite avoidance. The concrete local paired-factor exclusion is verified externally in C++. An end-to-end kernel proof of $t(5)=5$ remains open in this version.
+
+\begin{thebibliography}{9}
+\bibitem{dg} M. D\k{e}bski, J. Grytczuk, B. Pawlik, J. Przyby\l o and M. \'Sleszy\'nska-Nowak, Words avoiding tangrams, \emph{Ann. Comb.} \textbf{29} (2025), 905--920. \href{https://doi.org/10.1007/s00026-024-00736-9}{doi:10.1007/s00026-024-00736-9}.
+\bibitem{op} P. Ochem and T. Pierron, 4-tangrams are 4-avoidable, \emph{Discrete Math. Theor. Comput. Sci.} \textbf{27}, no.~3 (2025), article 1. \href{https://doi.org/10.46298/dmtcs.15310}{doi:10.46298/dmtcs.15310}.
+\bibitem{mo} J. Moulin Ollagnier, Proof of Dejean's conjecture for alphabets with 5, 6, 7, 8, 9, 10 and 11 letters, \emph{Theoret. Comput. Sci.} \textbf{95} (1992), 187--205. \href{https://doi.org/10.1016/0304-3975(92)90264-G}{doi:10.1016/0304-3975(92)90264-G}.
+\bibitem{artifact} N. Abdul-Hadi, Five-cut tangram avoidance, research artifacts and verification code (2026). \href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/03-five-cut-tangrams}{GitHub repository, problem 03}.
+\end{thebibliography}
+
+\clearpage\appendix
+\section{The eleven images}
+Read each group of four lines as a single word. The group labels are the source alphabet.\par\medskip
+\begingroup\small
+\noindent $C_{0}$\nopagebreak
+\begin{verbatim}
+0123402130120410213104302340431324204323104320212042430201040304
+2140412312420210320401323130312420321232412132120124021310201023
+4142010431303243034102413141214314024101410243412101420324201404
+3101213410142410130214121021310410240140230141202142134102040324
+\end{verbatim}
+\noindent $C_{1}$\nopagebreak
+\begin{verbatim}
+0123402142404243024124231243012423040121014010312421301341231034
+3234124342404241423240434231040130323013432132024303230312324323
+0131432314043404204014024230214201020413230324203140342013401040
+2134201234134301340213142310432431432434031230204020310124313231
+\end{verbatim}
+\noindent $C_{2}$\nopagebreak
+\begin{verbatim}
+0123402140143132310121410123130132041403042310203201241014341204
+2021024134140141312431301324132032143240314202141324143104010431
+4124104032402421404241310434132303102412314240104030212032341423
+0123214123201314243141210304201024031232032134313213031214323132
+\end{verbatim}
+\noindent $C_{3}$\nopagebreak
+\begin{verbatim}
+0123402102430320342124320241321401202304024142024143010424041203
+4232023410234240431402320401340241420302034320143032401310201402
+3031030432021421312401434241040342304321043101321204142140320401
+0431402134123210423101321314130420403214324030401213104102043242
+\end{verbatim}
+\noindent $C_{4}$\nopagebreak
+\begin{verbatim}
+0123402102420243202102432310214342124303412401031024012101423424
+0242142031202401321303130420431401023031034032341040241301341032
+1403401034021343020402143042021240103424021232031403404103421431
+0140240301303210410314202421013421232402012420131423430321424342
+\end{verbatim}
+\noindent $C_{5}$\nopagebreak
+\begin{verbatim}
+0123402141043010240434130210131024232120434132140343140323014130
+2014304212404234013101401214041232101243202312034020434201432042
+4342404120243210302031424324043143034214131410414342140124134101
+4102414303130240213202131243121302312302040302313420102014320412
+\end{verbatim}
+\clearpage
+\noindent $C_{6}$\nopagebreak
+\begin{verbatim}
+0123402101410231204101342124231410143020131013431214043401420130
+3413121310124120312104241321242013423213242041230324021340413120
+4121013024043413403414214014123121021312420141324020102302102042
+0143421014124143040140434243401343123103141303421243204132143141
+\end{verbatim}
+\noindent $C_{7}$\nopagebreak
+\begin{verbatim}
+0123402103104123121021321240131410240104031014123130341324310430
+2420132143121012434201430230313201420123120121412342412404131014
+1203421314130234241424320402142402301042414201241432143130414213
+4302143213203040314342103010321043230132423123431031242342103042
+\end{verbatim}
+\noindent $C_{8}$\nopagebreak
+\begin{verbatim}
+0123402141013412140141241431201040210340313020301034020103414012
+1302412101230121012341032314243041230240201423141041320343241314
+0231423210313431303141210301413032043020140340423040123420234103
+2430234212342021413142404231230403041043421404310141012101310242
+\end{verbatim}
+\noindent $C_{9}$\nopagebreak
+\begin{verbatim}
+0123402142402414321424012413123130414320340130324314301342010343
+0131410434213234030201323412101240320312041302303431021310430320
+3014302423424132420243213432434023142131213043414342341304030120
+1314121302143141234313031241231421030230123024342103040120104131
+\end{verbatim}
+\noindent $C_{10}$\nopagebreak
+\begin{verbatim}
+0123402140431202430421323421041340210304310131234203421030143124
+0102043421232023420232130324010204030424301242320234232021030432
+3023240124323042314202304032301231423121023143423024143420232401
+3402324312024034241423040241401324231324201412430132341014103042
+\end{verbatim}
+\endgroup
+\end{document}
