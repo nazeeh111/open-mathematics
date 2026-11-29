@@ -42,6 +42,14 @@ The paths $0,1,2,5$ and $0,2,1,5$ are simple and leave vertices $3,4$ unused. Ed
 
 To put the combined point set in general position, replace $(x,y)$ by $(x,Dy+x^2)$, where $D=1+(6k)^3$. Each new triple orientation is $D$ times the old integer orientation plus the product of the three signed differences of its $x$ coordinates. That product is nonzero and smaller than $D$ in absolute value. Every nonzero orientation keeps its sign and every collinear triple becomes noncollinear. Within each strip the relevant crossing and noncrossing tests already hold with strict signs for the disjoint edges. The transformation preserves those tests and horizontal strip separation. Thus all $2^k$ prefixes are reachable and have distinct $B$ under this perturbation, with $O(k\log k)$ input bits. This is a lower bound for the explicit conflict states, without asserting that they all have different completion counts.
 
+### All of these prefixes have zero completions
+
+In the perturbed construction every point lies on or above the parabola $Y=x^2$. The points labeled 2 and 3 in the first strip lie on it. The tangent at each of their abscissas strictly separates that point from every other point, so both are exposed vertices on the lower hull. The unique leftmost point $s=0$ and unique rightmost point $t=6k-1$ are also exposed. These four occur in hull order $s,2,3,t$.
+
+Every simple spanning polygon visits hull vertices in their cyclic order, up to reversal. Indeed, two disjoint polygonal subpaths joining alternating boundary points of the convex hull would intersect by the Jordan curve theorem (one may enlarge the hull slightly between the four selected points so the path interiors lie in the disk interior). Applied to four vertices, any other cyclic order would give two such disjoint subpaths.
+
+Every displayed strip prefix begins at $s$, visits 2, and ends at $t$ with 3 still unused. Closing it would put the four vertices in order $s,2,t,3$, violating the hull condition. Thus **every one of the exponentially many conflict sets constructed above has completion count zero**. Tracking hull order permits a counter to discard this entire family. The fixed-unused-set construction consequently provides no lower bound on the number of different completion counts after hull-order pruning.
+
 ## Reproduce
 
 Run `python3 count.py` in this directory with Python 3.10 or newer. The check verifies both prefixes and independently compares permutation enumeration with the recurrence on the full example. Both give 125 polygonalizations. It also checks convex, interior-point and collinear inputs and verifies the strip construction for $k=4$. Supply a JSON file of integer coordinate pairs as an argument to count another point set and add `--cross-check` to run the permutation count as well.
