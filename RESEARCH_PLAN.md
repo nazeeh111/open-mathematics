@@ -14,7 +14,7 @@ The listed result folders are defaults for new work. Existing folders containing
 
 | ID | Research target | Default result folder |
 | --- | --- | --- |
-| [01](#m01) | Minimum base for relation algebra 61_65 | `problems/01-relation-algebra-61-65` |
+| [01](#m01) | Minimum base for relation algebra 61_65 | [Resolved · 21-point representation](problems/01-relation-algebra-61-65/) |
 | [02](#m02) | Binary avoidability of ABCDADC.CDADCBA | `problems/02-formula-avoidability` |
 | [03](#m03) | Five-cut tangram avoidance | `problems/03-five-cut-tangrams` |
 | [04](#m04) | Character tables and derived length | `problems/04-character-tables` |
@@ -42,6 +42,8 @@ The listed result folders are defaults for new work. Existing folders containing
 ### 01. Minimum base for relation algebra 61_65
 
 **Result folder:** `problems/01-relation-algebra-61-65`.
+
+**Result (29 November 2026).** A [21-point representation](problems/01-relation-algebra-61-65/) answers Question 7.2 negatively. The exact minimum remains undetermined here. [Paper](problems/01-relation-algebra-61-65/paper.pdf) · [Lean proof](problems/01-relation-algebra-61-65/lean/RelationAlgebra6165.lean)
 
 **Question.** Is 27 the smallest possible base size for a representation of the relation algebra $61_{65}$, as asked in Atkins's Question 7.2?
 
