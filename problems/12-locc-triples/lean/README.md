@@ -8,6 +8,7 @@ build_dir="$(mktemp -d)"
 lean -o "$build_dir/HermitianCoordinates.olean" HermitianCoordinates.lean
 lean -o "$build_dir/Clifford.olean" Clifford.lean
 lean -o "$build_dir/FlagExample.olean" FlagExample.lean
+lean -o "$build_dir/BlockDilation.olean" BlockDilation.lean
 LEAN_PATH="$build_dir" lean Acceptance.lean
 ```
 
@@ -27,4 +28,10 @@ for the coefficient vector of `v = n₁ + n₂`, and the resulting weighted
 reconstruction after clearing denominators. It also checks the strict
 rational perturbation gap `3/25 < 1/4`.
 
-The real linear algebra and LOCC arguments are in the mathematical writeup.
+`BlockDilation.lean` proves the symbolic block identity used to replace
+two cross-product Hermiticity conditions with commutativity of Hermitian
+dilations. Its hypotheses state the zero and adjoint laws for the block
+entries. The acceptance module also checks integer matrix examples.
+
+The geometric dimension count and LOCC arguments are in the mathematical
+writeups.
