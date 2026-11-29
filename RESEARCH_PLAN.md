@@ -262,6 +262,8 @@ The listed result folders are defaults for new work. Existing folders containing
 
 **Definitions and resolution.** There are no Steiner points. Dual vertices represent tetrahedra; two are adjacent when they share a triangular face. The target is a path, not necessarily a cycle. A positive proof must provide or establish existence of an appropriate tetrahedralization for every polytope. A negative example must exclude every allowed tetrahedralization of its polytope, not merely exhibit one unsuitable triangulation.
 
+**Partial result.** [Proofs and reproducible certificates](problems/16-hamiltonian-tetrahedralization/) cover every convex 3-polytope through 15 vertices and every simplicial one through 26. A [157-cell Hamiltonian cycle](problems/16-hamiltonian-tetrahedralization/gluing/) works on every realization of the specified 84-vertex obstruction to pulling. The unrestricted question remains open here.
+
 **Source:** [TOPP 29](https://topp.openproblem.net/p29).
 
 <a id="m17"></a>

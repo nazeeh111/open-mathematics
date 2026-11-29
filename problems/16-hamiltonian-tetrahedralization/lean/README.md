@@ -1,0 +1,42 @@
+# Cone duals and the moment-curve subfamily
+
+## The 157-tetrahedron cycle on the 84-vertex realization
+
+Run `lean Cycle84.lean` from this directory with Lean 4.19.0. At elaboration the file reads the [published cycle](../gluing/cycle.json) into a closed Lean list. It serializes that list back to the original spelling and compares all 2,728 bytes, including the trailing line feed. The input's SHA-256 is `83b70434a73db735e7c134b6dcca7fbb29ed49379cce195d2c64ebfaf4134ef2`.
+
+The kernel checks the following three properties of the elaborated list by reduction and a list induction. It has exactly 157 entries, each a strictly increasing list of four labels below 84. Every tetrahedron occurs once. Each consecutive pair, including the wrap from last to first, shares exactly three vertices. The separate [exact integer verifier](../hard-search/verify.py) establishes that these tetrahedra have the listed geometric incidences and cover the supplied hull. The file read and byte round-trip bind the Lean object to the artifact at compilation time. The kernel propositions concern the concrete list embedded by the elaborator.
+
+## A formal bridge for pulling certificates
+
+Run `lean ConeBridge.lean` with Lean 4.19.0. Let a family of base cells be specified by its vertex memberships, and take an apex outside every base cell. The cone over each cell adds precisely that apex to its vertex set. For every pair of distinct cell indices, `cone_face_iff_base_edge` proves that their cones have exactly three common vertices if and only if their bases have exactly two. Consequently `spanning_order_iff` proves that the very same ordering is a Hamiltonian path on one side if and only if it is one on the other. Both audits report only `propext`, `Classical.choice`, and `Quot.sound`.
+
+For base triangles of a geometric simplicial complex, two shared vertices give a shared edge. For their full-dimensional cone tetrahedra in a geometric simplicial complex, three shared vertices give a shared triangular face. This is the interface to a pulling certificate. The Lean code establishes the incidence and order equivalences for arbitrary input families. The geometric construction must separately supply the base triangles, identify the apex, and establish that the cones form a tetrahedralization.
+
+## The moment-curve subfamily
+
+For every integer $N\ge3$ and every strictly increasing sequence of real numbers $t_0,\ldots,t_N$, let $p_j=(t_j,t_j^2,t_j^3)$. The convex hull admits a vertex-only tetrahedralization whose entire face-adjacency dual is a path. Its tetrahedra in path order are
+
+$$
+[ p_0,p_j,p_{j+1},p_N ],\qquad 1\le j\le N-2.
+$$
+
+### Geometric argument
+
+Every listed point is a vertex because the affine functional $y-2t_jx+t_j^2$ is zero at $p_j$ and strictly positive at all the other samples. A plane restricts to a polynomial of degree at most three on the curve. Four distinct samples cannot lie on a common plane, since then its nonzero affine equation would restrict to a polynomial with four distinct roots. Thus the hull is full-dimensional, and each facet is triangular. Three distinct samples are noncollinear by their projections to the parabola.
+
+For a triangle with indices $0<a<b<c\le N$, choose the plane functional whose restriction to the curve equals
+$(t-t_a)(t-t_b)(t-t_c)$. Expanding gives an affine functional in $x,y,z$. Its value at $p_0$ is strictly negative, so the triangle is a facet exactly when every sampled value is nonpositive. The intervals of strict positivity are $(t_a,t_b)$ and $(t_c,\infty)$. Both contain no sample exactly when $b=a+1$ and $c=N$. This proves that the triangles opposite $p_0$ in the displayed tetrahedra are precisely all the facets avoiding $p_0$.
+
+Coning $p_0$ to these facets covers the hull. Indeed, a ray from $p_0$ through an interior point reaches a unique last hull point on at least one facet. No facet plane through $p_0$ can contain that last point, because it would then also contain the interior point. The closed union of the cones consequently contains the closure of the interior, which is the hull. On a ray that meets a facet avoiding $p_0$, the intersection with that facet is the last point of the hull on the ray, by its supporting plane. Therefore the intersection of two cones is the cone on the common face of their base facets together with the apex. The cones form a face-to-face tetrahedralization. Two distinct tetrahedra share $p_0,p_N$, and have a third common vertex exactly when their indices differ by one. This proves the stated path claim, including the single-tetrahedron case $N=3$.
+
+### Lean 4 scope
+
+Run from this directory with the toolchain pinned in `lean-toolchain`:
+
+```sh
+lean MomentCurve.lean
+```
+
+The file depends only on the Lean standard library. For integer samples $t_j=j$, `supporting_triples` proves the nonpositive-side classification for every strictly increasing positive root triple in range. Set $m=N-2$. For the explicitly defined tetrahedron vertex sets, `four_distinct` proves the four labels are strictly ordered, `face_iff_consecutive` proves the exact equivalence between sharing three distinct vertex labels and having consecutive indices, and `dual_path` proves the existence of a bijective Hamiltonian ordering for arbitrary $m$. Each printed theorem uses only the standard axioms `propext`, `Classical.choice`, and `Quot.sound`.
+
+The connection between the cubic and the supporting plane, the convex-hull and coning arguments, and the extension to arbitrary real parameter samples are proved above in prose. The formal theorems concern the polynomial sign and explicit combinatorial complex. General convex 3-polytopes remain outside this subfamily. This artifact supplies an explicit verification example without a novelty claim.

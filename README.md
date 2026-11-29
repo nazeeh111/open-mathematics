@@ -20,6 +20,8 @@ Public repository for open research in mathematics.
 
 [14 · Binary pallet loading](problems/14-pallet-loading/) gives exact algorithms for thin pallets and bounded normalized height. The general NP-membership question remains open.
 
+[16 · Hamiltonian tetrahedralizations](problems/16-hamiltonian-tetrahedralization/) proves finite bounds of 15 vertices in general and 26 for simplicial polytopes. A 157-cell Hamiltonian cycle handles one 84-vertex type that defeats every pulling apex. The general question remains open.
+
 ## Repository layout
 
 - `proofs/` for written proofs.
