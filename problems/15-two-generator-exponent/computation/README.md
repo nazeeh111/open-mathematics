@@ -15,3 +15,5 @@ gap -q -b --quitonbreak verify.g
 ```
 
 The search first tries pairs whose elements and product already witness the full exponent. If this fails, it examines all unordered pairs of elements, including repeated entries for cyclic subgroups. Every recorded witness undergoes the explicit subgroup check. This finite computation answers only the stated bounded case.
+
+The additional scripts [small-crowns.g](small-crowns.g) and [quotient162.g](quotient162.g) check the local data for the [order bound](../crown-order.md) and count all pairs in the [prescribed-lift example](../spread-quotients.md), respectively. Run each in a fresh GAP process with `gap -q -b --quitonbreak` followed by its filename.
