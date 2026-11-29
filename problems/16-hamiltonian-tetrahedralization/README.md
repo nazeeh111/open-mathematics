@@ -15,6 +15,12 @@
 
 The numerical bounds are success ranges, without a claim that the next order fails. For the 84-vertex result the four copies use one specified 38-node graph and specified attachment maps. Its two path constructions provide no reason to exclude other tetrahedralizations of a different candidate.
 
+## How far pulling can fall short
+
+For each k ≥ 4 we construct a simplicial type on 21k+2 vertices. Every realization has a tetrahedralization with a Hamiltonian cycle. Covering the dual of **any** pulling tetrahedralization of the same realization requires at least ⌈(k−1)/2⌉ disjoint paths. The proof gives a triangular attachment that can extend any host path, with a choice of two cycles in the attachment. [Family, reduction and generator](gluing/family.md)
+
+Every simplicial convex 3-polytope with at least five vertices admits a tetrahedralization with a planar, 2-connected dual. Fleischner's theorem then gives a cyclic ordering of its cells using transitions of face-adjacency distance at most two. Such cells always share at least an edge: across a two-step transition they contain two faces of the middle tetrahedron, whose intersection is an edge. The 84-vertex example has 48 pulling apices with 2-connected duals and no face-adjacent spanning path. A seven-vertex example also prevents splitting a prescribed repeated visit by a single incident flip. [Proof and finite test](obstruction/bridges.md) · [Local obstruction](obstruction/jump.md)
+
 ## Verification scope and remaining question
 
 Lean 4.19.0 also reads the published 157-cell cycle and checks cell validity, distinctness, every face adjacency and closure. The kernel independently checks the exact adjacency and spanning-order equivalences for abstract cones, and the integer-sample cubic sign classification and dual path for the explicitly indexed moment-curve family at every size. The [Lean sources and axiom audit](lean/) use no `sorry` or added axioms. The real geometric arguments, graph enumeration completeness, finite computations, and universal conjecture lie outside that formal verification. The 15-vertex bound relies on plantri's isomorph-free enumeration. The 26-vertex bound relies on published cubic graph results and certificate readback.

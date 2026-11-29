@@ -40,3 +40,8 @@ lean MomentCurve.lean
 The file depends only on the Lean standard library. For integer samples $t_j=j$, `supporting_triples` proves the nonpositive-side classification for every strictly increasing positive root triple in range. Set $m=N-2$. For the explicitly defined tetrahedron vertex sets, `four_distinct` proves the four labels are strictly ordered, `face_iff_consecutive` proves the exact equivalence between sharing three distinct vertex labels and having consecutive indices, and `dual_path` proves the existence of a bijective Hamiltonian ordering for arbitrary $m$. Each printed theorem uses only the standard axioms `propext`, `Classical.choice`, and `Quot.sound`.
 
 The connection between the cubic and the supporting plane, the convex-hull and coning arguments, and the extension to arbitrary real parameter samples are proved above in prose. The formal theorems concern the polynomial sign and explicit combinatorial complex. General convex 3-polytopes remain outside this subfamily. This artifact supplies an explicit verification example without a novelty claim.
+
+
+## Counting endpoints of a path cover
+
+Run `lean PathCover.lean`. The theorem `PathCover.endpoint_bound` proves that if each of k pairwise disjoint regions contains an endpoint of one of p nonempty paths, then k ≤ 2p. It allows the two endpoints of a singleton path to coincide. The [fragment argument](../gluing/family.md) proves that the required endpoints exist for the pulling duals in this family. Lean checks the counting implication using only `propext`, `Classical.choice` and `Quot.sound`.
