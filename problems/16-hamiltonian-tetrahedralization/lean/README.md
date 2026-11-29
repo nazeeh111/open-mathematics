@@ -45,3 +45,7 @@ The connection between the cubic and the supporting plane, the convex-hull and c
 ## Counting endpoints of a path cover
 
 Run `lean PathCover.lean`. The theorem `PathCover.endpoint_bound` proves that if each of k pairwise disjoint regions contains an endpoint of one of p nonempty paths, then k ≤ 2p. It allows the two endpoints of a singleton path to coincide. The [fragment argument](../gluing/family.md) proves that the required endpoints exist for the pulling duals in this family. Lean checks the counting implication using only `propext`, `Classical.choice` and `Quot.sound`.
+
+## Two exact failures of local degree-four restoration
+
+Run `lean DegreeFour.lean`. For the two cell lists in [the local obstruction](../degree4/), the kernel checks that cells use four distinct labels and proves nonexistence of any permutation in which every consecutive pair shares a face. The general search specification is proved in both directions. The label check has no axioms; the specification and the two negative theorems use only `propext`, `Classical.choice` and `Quot.sound`. Exact tiling geometry and the exhaustiveness of the two lists with the frozen cells are supplied by the separate integer-coordinate verifier.
