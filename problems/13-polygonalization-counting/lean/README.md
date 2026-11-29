@@ -17,3 +17,18 @@ enumeration that lists each permutation of the supplied non-root labels
 exactly once. It derives reversal closure from that completeness condition.
 The geometric simplicity test is represented by the abstract reversal-invariant
 predicate. The verified result is the orientation normalization.
+
+## Endpoint embedding counts
+
+Run `lean EndpointEmbeddings.lean` from this directory with the same toolchain.
+The file formalizes the recurrence used by the near-line and near-hull
+algorithms. Positions are zero-based and slot lists are stored in reverse
+order. For a nonempty list of positions of length `m`, use the entry ending
+at `m - 1` to pin the last slot. The first slot is pinned to zero.
+
+`mem_embeddings` proves that the explicit list contains precisely the legal
+assignments, and `embeddings_nodup` proves that each occurs once.
+`length_initial` and `length_step` derive the base row and transition from that
+list's length. At a matching position, an adjacent transition uses the single
+preceding entry, and a long-run transition sums all earlier entries. This
+verification covers the combinatorial multiplicity of a fixed signature.

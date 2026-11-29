@@ -220,7 +220,7 @@ The listed result folders are defaults for new work. Existing folders containing
 
 **Resolution and convention.** A positive result needs an exact polynomial-time counting algorithm; a negative classification needs counting hardness with explicit assumptions and reductions. TOPP does not fully specify coordinate encoding, machine model or collinearity assumptions. The theorem must state these, its counting normalization, and why its scope answers TOPP 16. Approximation, a special-case algorithm or faster exponential counting is partial.
 
-**Research status.** [Partial results and reproducible checks](problems/13-polygonalization-counting/README.md). The general complexity classification remains open.
+**Research status.** [Partial results and reproducible checks](problems/13-polygonalization-counting/README.md). Exact fixed-parameter counting is established for both the number of interior points and the number off a most populated line. The general complexity classification remains open.
 
 **Source:** [TOPP 16](https://topp.openproblem.net/p16).
 
