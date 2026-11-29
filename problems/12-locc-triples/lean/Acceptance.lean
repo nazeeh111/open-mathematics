@@ -2,6 +2,7 @@ import HermitianCoordinates
 import Clifford
 import FlagExample
 import BlockDilation
+import FeedbackCenter
 
 #print axioms LOCC.encode_decode
 #print axioms LOCC.decode_encode
@@ -53,3 +54,13 @@ example : multiply (dilation transpose diagonal) (dilation transpose shift) ≠
   omega
 
 end BlockDilationAcceptance
+
+#print axioms LOCC.FeedbackCenter.encoding_unitary_scaled
+#print axioms LOCC.FeedbackCenter.effect_hermitian
+#print axioms LOCC.FeedbackCenter.complement_hermitian
+#print axioms LOCC.FeedbackCenter.tag_involution
+#print axioms LOCC.FeedbackCenter.tag_commutes
+#print axioms LOCC.FeedbackCenter.tag_conjugates_effect
+#print axioms LOCC.FeedbackCenter.effect_orthogonality_traces
+#print axioms LOCC.FeedbackCenter.complement_orthogonality_traces
+#print axioms LOCC.FeedbackCenter.schur_positive_minors

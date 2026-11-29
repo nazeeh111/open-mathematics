@@ -6,6 +6,8 @@ Two families have complete finite protocols. Every triple with a [common reducin
 
 **Limit of the first-move strategy.** A [dimension bound and support classification](binary-projective-limit.md) prove that on a nonempty open set neither party can start with any projective measurement on the four-dimensional input and achieve perfect discrimination after one reply. Even limiting success stays strictly below one within that class for each such triple. The proof is nonconstructive and leaves general POVMs and additional rounds open.
 
+**General first measurements can succeed where projectors fail.** A [certified two-message protocol](feedback-interior.md) works throughout an explicit neighborhood of a rational triple. A nonempty open subset admits no projective-first protocol with one reply in either direction. The root and weight certificates use exact rational bounds; a separate product-detector certificate checks strict interior feasibility for separable discrimination at the center.
+
 An [unrestricted entanglement-detector test](detector-test.md) reduces each fixed Schmidt partial-sum search to bounded auxiliary dimension. A strict violation would exclude separable measurements. The searches so far have produced no dimension-four witness.
 
 Nazeeh Abdul-Hadi specified the dimension-four, one-copy target, the resource and limiting conventions to check, and the verification and publication criteria. OpenAI Codex with GPT-6-family research and review agents performed the literature search, developed and checked the partial argument, and prepared the artifacts. The results here are partial, with no claim of priority.

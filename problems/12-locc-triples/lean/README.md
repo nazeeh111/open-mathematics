@@ -9,6 +9,7 @@ lean -o "$build_dir/HermitianCoordinates.olean" HermitianCoordinates.lean
 lean -o "$build_dir/Clifford.olean" Clifford.lean
 lean -o "$build_dir/FlagExample.olean" FlagExample.lean
 lean -o "$build_dir/BlockDilation.olean" BlockDilation.lean
+LEAN_PATH="$build_dir" lean -o "$build_dir/FeedbackCenter.olean" FeedbackCenter.lean
 LEAN_PATH="$build_dir" lean Acceptance.lean
 ```
 
@@ -32,6 +33,12 @@ rational perturbation gap `3/25 < 1/4`.
 two cross-product Hermiticity conditions with commutativity of Hermitian
 dilations. Its hypotheses state the zero and adjoint laws for the block
 entries. The acceptance module also checks integer matrix examples.
+
+`FeedbackCenter.lean` checks the feedback center's two complementary effects
+using scaled Gaussian-integer matrices. It verifies Hermiticity, the zero
+orthogonality traces, the tag-sign conjugation and commutation identities,
+and the positive leading Schur minors. The rank-one Bob POVM at this center
+is certified separately by the rational root verifier.
 
 The geometric dimension count and LOCC arguments are in the mathematical
 writeups.
