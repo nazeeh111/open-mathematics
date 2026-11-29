@@ -10,6 +10,8 @@ Public repository for open research in mathematics.
 
 [02 · Binary avoidability of ABCDADC.CDADCBA](problems/02-formula-avoidability/) establishes avoidability index 2. The [paper](problems/02-formula-avoidability/paper.pdf) constructs the word and proves avoidance by finite descent. Two implementations reproduce the result. Lean checks the supporting lemmas and a sharp local obstruction.
 
+[06 · Extremal total first-homology persistence](problems/06-extremal-persistence/) disproves Beers–Botnan Conjecture 34 with two explicit filtrations on twelve vertices. The [paper](problems/06-extremal-persistence/paper.pdf) gives the field-independent comparison of 520 with 519.
+
 ## Repository layout
 
 - `proofs/` for written proofs.
