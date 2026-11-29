@@ -72,6 +72,10 @@ For arbitrary prescribed strip orders, Boolean clauses characterize which shuffl
 
 A family of fully labeled three-row maps folds exactly when two encoded sets are disjoint. Any bounded-error algorithm using $p$ left-to-right passes needs $\Omega(n/p)$ bits of state. In particular a constant number of passes requires linear memory even with a uniform seam. A deterministic algorithm can buffer the input and enumerate succinct layer certificates using $O(n)$ total working bits and $O^*(432^n)$ time. These results settle the one-pass space cost while leaving polynomial-time random-access recognition open. [Reduction and lower bound](streaming.md) · [Linear-bit upper bound](succinct.md)
 
+### How much freedom can a fixed pattern give its marked layers?
+
+One fixed assignment on $4k^2-3$ columns realizes every permutation of $k$ designated cells in the middle row. A crossing-number argument gives a matching $\Omega(k^2)$ lower bound on the number of columns, even if the labels can vary between orders. A separate five-column assignment enforces one betweenness constraint in every fold. Two disjoint copies can be joined, but a reduction from arbitrary Betweenness still needs a way to share variable orders across many tests. [Permutation construction](universal-order.md) · [Quadratic lower bound](order-lower.md) · [Betweenness test](betweenness.md) · [Limitation on wiring tests](hardness.md#a-limitation-of-wiring-betweenness-by-physical-adjacency)
+
 ## Reproduction and formal scope
 
 From this directory run the following commands with Python 3.10+, a C++20 compiler and Lean 4.19.0. All computations are local and use the standard libraries.
@@ -81,6 +85,8 @@ python3 strip_join.py 1 2 3 4
 python3 obstruction.py
 python3 check_merge.py
 python3 gap_switches.py
+python3 universal_order.py --check-through 6
+python3 betweenness.py
 python3 closure.py 6 --bits 001010000111101000010000110
 c++ -std=c++20 -O2 search_closure.cpp -o search_closure
 for n in 1 2 3 4 5 6; do ./search_closure "$n" all; done
@@ -90,6 +96,7 @@ lean -o .build/MapFolding.olean MapFolding.lean
 LEAN_PATH=.build lean -o .build/PropagationObstruction.olean PropagationObstruction.lean
 lean -o .build/GapMerge.olean GapMerge.lean
 lean -o .build/StreamEquality.olean StreamEquality.lean
+lean -o .build/UniversalOrder.olean UniversalOrder.lean
 LEAN_PATH=.build lean Audit.lean
 ```
 

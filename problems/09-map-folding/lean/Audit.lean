@@ -1,6 +1,7 @@
 import PropagationObstruction
 import GapMerge
 import StreamEquality
+import UniversalOrder
 #print axioms MapFolding.exists_rank_iff_validStack
 #print axioms MapFolding.stripCounterexample_no_stack
 #print axioms MapFolding.propagationObstruction_no_stack
@@ -8,3 +9,6 @@ import StreamEquality
 #print axioms MapFolding.GapMerge.alternates_iff_turn
 #print axioms MapFolding.StreamEquality.one_pass_configurations
 #print axioms MapFolding.StreamEquality.multi_pass_memory
+#print axioms MapFolding.UniversalOrder.below_strict_total_order
+#print axioms MapFolding.UniversalOrder.no_same_parity_alternation
+#print axioms MapFolding.UniversalOrder.marked_order
