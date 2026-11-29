@@ -24,6 +24,8 @@ Public repository for open research in mathematics.
 
 [10 · Binary aperiodic Golay lengths](problems/10-golay-pairs/) excludes lengths 116 and 148. The [paper](problems/10-golay-pairs/paper.pdf) and two exact searches establish the finite result. The all-length conjecture remains open.
 
+[24 · P versus NP](problems/24-p-vs-np/) remains open. A parameter audit bounds the address width and database length needed by an auxiliary retrieval scheme used in subexponential SAT counting.
+
 ## Repository layout
 
 - `proofs/` for written proofs.

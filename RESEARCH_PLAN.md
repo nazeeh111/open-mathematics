@@ -10,7 +10,7 @@ The listed result folders are defaults for new work. Existing folders containing
 
 ## Mathematics — nazeeh111/open-mathematics
 
-**Research IDs:** 01–19, 21–23. Goal 20 is the later methods project, not a twentieth conjecture. Status at setup remains whatever existing evidence supports; an unstarted target is a plan, not a result.
+**Research IDs:** 01–19, 21–24. Goal 20 is the later methods project, not a twentieth conjecture. Status at setup remains whatever existing evidence supports; an unstarted target is a plan, not a result.
 
 | ID | Research target | Default result folder |
 | --- | --- | --- |
@@ -36,6 +36,7 @@ The listed result folders are defaults for new work. Existing folders containing
 | [21](#m21) | Hebbian learning stability | `problems/21-hebbian-learning-stability` |
 | [22](#m22) | Multi-unit prophet inequality | — |
 | [23](#m23) | Polynomial-time proper learning of decision trees | — |
+| [24](#m24) | P versus NP | [Open · robust retrieval bounds](problems/24-p-vs-np/) |
 
 <a id="m01"></a>
 
@@ -371,3 +372,13 @@ Given membership-query access to any Boolean function on n variables representab
 
 Recheck open status and novelty. Develop a proof of correctness, error, query and runtime bounds or a rigorous reduction. Deliver reproducible implementation/tests where relevant, Lean 4 verification with exact scope and gaps, referenced LaTeX paper/PDF for a new result, and clearly labeled partial results at the budget limit. Save in nazeeh111/open-mathematics, update the index, commit and push; link verified results from my existing portfolio.
 ```
+
+<a id="m24"></a>
+
+### 24. P versus NP
+
+Determine whether every language accepted in nondeterministic polynomial time has a deterministic polynomial-time decider in the standard Turing-machine model. Either a uniform polynomial-time algorithm for an NP-complete language or a proof that some NP language has no such decider resolves the target. For an algorithm, all bit operations, reductions and parameter dependencies must fit a single worst-case polynomial. Audit each formalization against the machine statement.
+
+**Research status (29 November 2026).** The problem remains open. The [investigation](problems/24-p-vs-np/) gives width and database-length bounds for the robust retrieval primitive appearing in a subexponential SAT algorithm. The [Lean checks](problems/24-p-vs-np/lean/) cover the injectivity step and explicit parameter arithmetic.
+
+[Cook's official statement](https://www.claymath.org/wp-content/uploads/2022/06/pvsnp.pdf) · [Mazor–Pass, ECCC TR26-347](https://eccc.weizmann.ac.il/report/2026/347/)
