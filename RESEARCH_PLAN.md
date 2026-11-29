@@ -1,0 +1,294 @@
+# Research source plan
+
+Prepared 29 November 2026. Companion to `Research_Goals_Complete.md`.
+
+This file supplies the descriptions, exact targets, binding definitions, resolution criteria and primary references. It is reference material for the goals, not another research task. Goal 00 stores the relevant section in each repository as `RESEARCH_PLAN.md`.
+
+**Provenance:** These targets and source links are carried forward from the supplied research goals. This is a statement-and-scope plan, not a new verification that every problem remains open. Each executable goal requires a current status check. The extra primary-source checks in this revision concern only the conventions for mathematics 12 and 13. A lack of a found solution would not establish that nobody else is working on a problem.
+
+The listed result folders are defaults for new work. Existing folders containing the same investigation should be preserved and linked instead. Setup only stores the plans/goals and indexes; it need not create empty research folders.
+
+## Mathematics — nazeeh111/open-mathematics
+
+**Research IDs:** 01–19. Goal 20 is the later methods project, not a twentieth conjecture. Status at setup remains whatever existing evidence supports; an unstarted target is a plan, not a result.
+
+| ID | Research target | Default result folder |
+| --- | --- | --- |
+| [01](#m01) | Minimum base for relation algebra 61_65 | `problems/01-relation-algebra-61-65` |
+| [02](#m02) | Binary avoidability of ABCDADC.CDADCBA | `problems/02-formula-avoidability` |
+| [03](#m03) | Five-cut tangram avoidance | `problems/03-five-cut-tangrams` |
+| [04](#m04) | Character tables and derived length | `problems/04-character-tables` |
+| [05](#m05) | The 2n−2 state-avoidance bound | `problems/05-state-avoidance` |
+| [06](#m06) | Extremal total H1 persistence | `problems/06-extremal-persistence` |
+| [07](#m07) | Golomb’s punctured de Bruijn conjecture | `problems/07-punctured-de-bruijn` |
+| [08](#m08) | Order of the universal involution group G4 | `problems/08-universal-involution-group` |
+| [09](#m09) | Complexity of 3×n map folding | `problems/09-map-folding` |
+| [10](#m10) | A new binary aperiodic Golay length | `problems/10-golay-pairs` |
+| [11](#m11) | Smooth nonorientable four-genus of 11n36 | `problems/11-knot-11n36` |
+| [12](#m12) | LOCC discrimination of three maximally entangled states | `problems/12-locc-triples` |
+| [13](#m13) | Exact counting of simple polygonalizations | `problems/13-polygonalization-counting` |
+| [14](#m14) | NP membership of pallet loading | `problems/14-pallet-loading` |
+| [15](#m15) | Two generators preserving group exponent | `problems/15-two-generator-exponent` |
+| [16](#m16) | Hamiltonian tetrahedralizations | `problems/16-hamiltonian-tetrahedralization` |
+| [17](#m17) | Slope number at maximum degree four | `problems/17-degree-four-slopes` |
+| [18](#m18) | Qubit minimum-output-entropy additivity | `problems/18-qubit-entropy-additivity` |
+| [19](#m19) | Efficient convex tiles for the integer lattice | `problems/19-integer-lattice-tiles` |
+
+<a id="m01"></a>
+
+### 01. Minimum base for relation algebra 61_65
+
+**Result folder:** `problems/01-relation-algebra-61-65`.
+
+**Question.** Is 27 the smallest possible base size for a representation of the relation algebra $61_{65}$, as asked in Atkins's Question 7.2?
+
+**Scope and resolution.** A representation on fewer than 27 points, verified against the complete relation-algebra multiplication table, gives a negative answer. A positive answer must exclude every representation on every smaller base. Searching only a preferred construction family cannot establish that lower bound. The 27-point construction is the comparison instance identified in the supplied plan.
+
+**Source:** [Atkins, Question 7.2, specified version](https://arxiv.org/html/2605.14190v1#S7).
+
+<a id="m02"></a>
+
+### 02. Binary avoidability of ABCDADC.CDADCBA
+
+**Result folder:** `problems/02-formula-avoidability`.
+
+**Question.** Does the formula `ABCDADC.CDADCBA` have avoidability index 2 or 3?
+
+**Definitions.** The dot separates fragments. An occurrence uses one consistent non-erasing morphism on the variables across both fragments; it is not a separate substitution for each fragment. Avoidance concerns factors of an infinite word.
+
+**Resolution.** Construct an infinite binary word avoiding the formula and prove avoidance, or prove that no such binary word exists. The supplied plan identifies a known ternary upper bound. An arbitrarily long-looking finite prefix alone does not settle infinite avoidance; a finite exhaustive certificate needs a sound argument connecting it to the infinite statement.
+
+**Source:** [Ochem–Rosenfeld, original article](https://doi.org/10.37236/9593).
+
+<a id="m03"></a>
+
+### 03. Five-cut tangram avoidance
+
+**Result folder:** `problems/03-five-cut-tangrams`.
+
+**Question.** Determine $t(5)$, the smallest alphabet size admitting an infinite word with no factor that is a tangram of cut number at most five, under Ochem–Pierron's definitions.
+
+**Scope and resolution.** Preserve the source's definitions of tangram, cut and occurrence. The bound carried forward from the supplied plan is $4\le t(5)\le6$. A resolution establishes matching upper and lower bounds for one value. Avoidance of tangrams with exactly five cuts is a weaker target; finite prefixes alone do not prove an infinite construction.
+
+**Source:** [Ochem–Pierron, original paper](https://dmtcs.episciences.org/articles/16023/download).
+
+<a id="m04"></a>
+
+### 04. Character tables and derived length
+
+**Result folder:** `problems/04-character-tables`.
+
+**Question.** Kourovka 20.55 asks whether finite solvable groups of derived lengths exactly 2 and 4 can have identical ordinary complex character tables.
+
+**Scope and resolution.** Equality is up to a valid correspondence of conjugacy-class columns and irreducible-character rows, not merely equal character degrees. A construction must identify the groups, verify their derived lengths, and certify the table correspondence. Otherwise, a universal impossibility proof resolves the question.
+
+**Source:** [Kourovka Notebook, problem 20.55](https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/11/21tkt.pdf#page=165).
+
+<a id="m05"></a>
+
+### 05. The 2n−2 state-avoidance bound
+
+**Result folder:** `problems/05-state-avoidance`.
+
+**Question.** In every complete, strongly connected, synchronizing deterministic finite automaton with state set $Q$, $|Q|=n\ge2$, does each state $q$ admit a word $w$ such that $|w|\le2n-2$ and $q\notin\delta(Q,w)$?
+
+**Scope and resolution.** All three automaton hypotheses are binding. A counterexample must verify them and certify that no word within the bound avoids the chosen state. The source-plan correction preserves strong connectivity from the original Conjecture 5; the cited survey's Conjecture 2 must not silently replace that formulation.
+
+**Sources:** [Original Kisielewicz–Kowalski–Szykuła paper](https://jakubkowalski.tech/Publications/Kisielewicz2016ExperimentsWith.pdf); [later survey, Section 2.2](https://arxiv.org/html/2608.24245v2#S2.SS2).
+
+<a id="m06"></a>
+
+### 06. Extremal total H1 persistence
+
+**Result folder:** `problems/06-extremal-persistence`.
+
+**Question.** Do the extremal filtrations specified in Section 7 of Beers–Botnan globally maximize total first-homology persistence among all graph filtrations from the empty graph on $n$ vertices to $K_n$ that add exactly one edge at each step, after taking flag complexes?
+
+**Binding conventions.** Use the source's coefficient field, edge-count indexing and definition of total persistence. The target is SoCG Conjecture 34, corresponding to arXiv Conjecture 2. A result about nearby Conjecture 3 is not a resolution of this target.
+
+**Resolution.** A proof covers all allowed filtrations and all applicable $n$. A counterexample supplies an allowed filtration with rigorously computed persistence exceeding the proposed extremum. Results for a restricted filtration class remain partial.
+
+**Source:** [Beers–Botnan, SoCG 2025 paper](https://doi.org/10.4230/LIPIcs.SoCG.2025.14).
+
+<a id="m07"></a>
+
+### 07. Golomb’s punctured de Bruijn conjecture
+
+**Result folder:** `problems/07-punctured-de-bruijn`.
+
+**Question.** For $n\ge1$, must every cyclic punctured binary de Bruijn sequence of length $2^n-1$ with ideal nonzero-shift periodic autocorrelation be an m-sequence, under the source's Section 7 conventions?
+
+**Definitions.** Every nonzero binary word of length $n$ occurs exactly once as a cyclic window. Under $0\mapsto+1,\ 1\mapsto-1$, every nonzero-shift periodic autocorrelation equals $-1$. Preserve the source's m-sequence and equivalence conventions.
+
+**Resolution.** Prove the implication for every allowed $n$, or give an exact sequence satisfying both premises and prove it is not an m-sequence. Ideal autocorrelation without the punctured de Bruijn condition is a different problem.
+
+**Source:** [Original cited article, Section 7](https://doi.org/10.1007/s10623-026-01841-x).
+
+<a id="m08"></a>
+
+### 08. Order of the universal involution group G4
+
+**Result folder:** `problems/08-universal-involution-group`.
+
+**Question.** Determine the order of the universal group $G_4$ generated by four involutions and satisfying $(xy)^4=1$ for every pair of involutions $x,y$ in the group, as specified in Kourovka 20.50.
+
+**Scope and resolution.** Finiteness is not assumed: an exact finite order or a proof of infinitude resolves the target. The relation applies to all involutions, not just the four listed generators. A representation, finite quotient or presentation imposing only generator-pair relations does not by itself determine the universal group. Computational certificates must justify the universal upper and lower bounds they claim.
+
+**Source:** [Kourovka Notebook, problem 20.50](https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/11/21tkt.pdf#page=164).
+
+<a id="m09"></a>
+
+### 09. Complexity of 3×n map folding
+
+**Result folder:** `problems/09-map-folding`.
+
+**Question.** Can unrestricted flat foldability of a $3\times n$ square-grid crease pattern with prescribed mountain–valley labels be recognized in polynomial time?
+
+**Scope and resolution.** Use the cited source's input and geometric folding model. Recognition of a sequence of simple folds is not the same question. A positive result needs a correct algorithm and polynomial complexity in the encoded input. A negative complexity classification must actually exclude such an algorithm under stated assumptions; improved exponential algorithms or restricted crease patterns remain partial.
+
+**Source:** [Cited Edmonds/map-folding problem record](https://ics.uci.edu/~eppstein/pubs/ACM-UCI-2026.pdf).
+
+<a id="m10"></a>
+
+### 10. A new binary aperiodic Golay length
+
+**Result folder:** `problems/10-golay-pairs`.
+
+**Question.** Does any binary aperiodic Golay complementary pair have positive length outside
+$$
+\{2^a10^b26^c:a,b,c\in\mathbb Z_{\ge0}\}?
+$$
+
+**Definitions and resolution.** A pair $u,v\in\{-1,+1\}^N$ is complementary when the sum of their aperiodic autocorrelations is zero at every nonzero lag. An exact pair at a length outside the displayed family resolves existence positively; a universal exclusion resolves it negatively. Periodic or nonbinary pairs are different objects. Exhaustive exclusion of finitely many lengths is partial.
+
+**Source:** [Cited Golay-pair paper](https://arxiv.org/abs/1602.03722).
+
+<a id="m11"></a>
+
+### 11. Smooth nonorientable four-genus of 11n36
+
+**Result folder:** `problems/11-knot-11n36`.
+
+**Question.** Is the smooth nonorientable four-genus of knot $11n36$ equal to 1 or 2?
+
+**Resolution.** Construct a smooth properly embedded Möbius band in $B^4$ whose boundary is that knot, or prove that none exists. Preserve the smooth category and the source's knot identification. A topological surface without the required smoothness, or a search exhausting only a selected family of band moves, does not establish the requested result.
+
+**Source:** [Cited knot-genus paper](https://arxiv.org/html/2611.04243v1).
+
+<a id="m12"></a>
+
+### 12. LOCC discrimination of three maximally entangled states
+
+**Result folder:** `problems/12-locc-triples`.
+
+**Question.** Is every triple of mutually orthogonal maximally entangled pure states in $\mathbb C^4\otimes\mathbb C^4$ perfectly distinguishable from one copy by unrestricted two-way LOCC, without additional shared entanglement?
+
+**Resolution and convention.** A universal protocol or a rigorous counterexample must address arbitrary triples and exact discrimination. The cited paper describes full operational LOCC but does not specify a finite-round, infinite-round or topological-closure convention. The final theorem must make its round and limiting scope explicit. An impossibility result for a restricted number of rounds cannot silently become impossibility for full LOCC. One-way, generalized-Bell-only, PPT, separable and asymptotic results are not interchangeable with the target.
+
+**Sources:** [Nathanson, journal article](https://doi.org/10.1103/PhysRevA.88.062316); [full text, Sections I–II](https://arxiv.org/html/1310.4220v3).
+
+<a id="m13"></a>
+
+### 13. Exact counting of simple polygonalizations
+
+**Result folder:** `problems/13-polygonalization-counting`.
+
+**Question.** Can the number of simple polygonalizations of a planar point set be computed exactly in polynomial time, as asked in TOPP 16?
+
+**Object.** A polygonalization is a simple polygon using exactly the supplied points as vertices, equivalently a noncrossing Hamilton cycle on that point set.
+
+**Resolution and convention.** A positive result needs an exact polynomial-time counting algorithm; a negative classification needs counting hardness with explicit assumptions and reductions. TOPP does not fully specify coordinate encoding, machine model or collinearity assumptions. The theorem must state these, its counting normalization, and why its scope answers TOPP 16. Approximation, a special-case algorithm or faster exponential counting is partial.
+
+**Source:** [TOPP 16](https://topp.openproblem.net/p16).
+
+<a id="m14"></a>
+
+### 14. NP membership of pallet loading
+
+**Result folder:** `problems/14-pallet-loading`.
+
+**Question.** Is the following pallet-loading decision problem in NP? Given positive binary-encoded integers $A,B,a,b,n$, can $n$ identical axis-aligned $a\times b$ rectangles fit in an $A\times B$ rectangle without interior overlap, allowing each rectangle a 90-degree rotation?
+
+**Resolution.** Exhibit certificates and a verifier whose lengths and running time are polynomial in the total input bit length, or establish a contrary classification under explicit complexity assumptions. Because $n$ is encoded in binary, listing all placements can be exponentially long. NP-hardness alone does not answer membership in NP.
+
+**Source:** [TOPP 55](https://topp.openproblem.net/p55).
+
+<a id="m15"></a>
+
+### 15. Two generators preserving group exponent
+
+**Result folder:** `problems/15-two-generator-exponent`.
+
+**Question.** Does every finite group $G$ contain a subgroup generated by at most two elements with exponent equal to $\exp(G)$, as asked in Kourovka 20.49?
+
+**Scope and resolution.** The target includes all finite groups, not only solvable groups. Exponent is the least common multiple of element orders, not group order. A counterexample must establish that every subgroup generated by at most two elements has smaller exponent; otherwise a universal proof resolves the question.
+
+**Source:** [Kourovka Notebook, problem 20.49](https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/11/21tkt.pdf#page=164).
+
+<a id="m16"></a>
+
+### 16. Hamiltonian tetrahedralizations
+
+**Result folder:** `problems/16-hamiltonian-tetrahedralization`.
+
+**Question.** Does every convex three-dimensional polytope admit a tetrahedralization using only its vertices whose face-adjacency dual graph has a Hamiltonian path?
+
+**Definitions and resolution.** There are no Steiner points. Dual vertices represent tetrahedra; two are adjacent when they share a triangular face. The target is a path, not necessarily a cycle. A positive proof must provide or establish existence of an appropriate tetrahedralization for every polytope. A negative example must exclude every allowed tetrahedralization of its polytope, not merely exhibit one unsuitable triangulation.
+
+**Source:** [TOPP 29](https://topp.openproblem.net/p29).
+
+<a id="m17"></a>
+
+### 17. Slope number at maximum degree four
+
+**Result folder:** `problems/17-degree-four-slopes`.
+
+**Question.** Is there an absolute constant $C$ such that every finite simple graph of maximum degree at most four has a straight-line drawing using at most $C$ slopes?
+
+**Drawing conventions.** Vertices are distinct; no edge passes through a nonincident vertex; edge crossings are allowed. The bound is universal, but the actual slope set may depend on the graph.
+
+**Resolution.** Prove such a bound, or construct a graph family whose required number of slopes is unbounded. Planar-only drawings or a requirement to use one fixed universal slope set would change the question.
+
+**Source:** [Original cited slope-number paper](https://domotorp.web.elte.hu/cikkek/slope_new_final.pdf).
+
+<a id="m18"></a>
+
+### 18. Qubit minimum-output-entropy additivity
+
+**Result folder:** `problems/18-qubit-entropy-additivity`.
+
+**Question.** For every qubit-to-qubit completely positive trace-preserving map $\Phi$, including nonunital maps, and every finite-dimensional channel $\Omega$, is
+$$
+S_{\min}(\Phi\otimes\Omega)=S_{\min}(\Phi)+S_{\min}(\Omega),
+\qquad S_{\min}(\Lambda)=\min_\rho S(\Lambda(\rho))?
+$$
+Here $S$ is von Neumann entropy.
+
+**Resolution.** A proof covers arbitrary finite-dimensional partners. A counterexample supplies valid finite channels and an input giving a rigorously certified strict violation, including valid bounds for the individual minimum-output entropies. Heuristic individual minima do not certify a violation. Two-qubit-only, unital-only or Rényi-entropy results address narrower or different questions.
+
+**Source:** [QIQC open-problem record](https://qiqc-op.com/problem/op_eba8dda5ff69d0f2/).
+
+<a id="m19"></a>
+
+### 19. Efficient convex tiles for the integer lattice
+
+**Result folder:** `problems/19-integer-lattice-tiles`.
+
+**Question.** Do convex bodies $K_n$ tile $\mathbb R^n$ by translations in the fixed lattice $\mathbb Z^n$, with disjoint interiors, while
+$$
+\frac{\operatorname{area}(\partial K_n)}
+{\operatorname{area}(\partial B_n)}\longrightarrow\sqrt2,
+$$
+where $B_n$ is a Euclidean ball of the same volume as $K_n$?
+
+**Scope and resolution.** Preserve convexity, Euclidean boundary area and the fixed integer lattice in every dimension. The varying-lattice result identified in the supplied plan does not settle Novaga–Song Question 16. A resolution is such an asymptotic family with proof, or a proof that no such family exists.
+
+**Source:** [Novaga–Song, Question 16](https://arxiv.org/html/2611.34898v1).
+
+<a id="m20"></a>
+
+### 20. Research engine
+
+**Purpose.** Turn a demonstrated recurring bottleneck from the actual investigations, including failures, into a small reusable algorithm for a defined problem class. The engine is evaluated against direct Codex use at comparable resources and against removal of its distinctive algorithm.
+
+**Evidence.** Held-out prospective results are distinct from retrospective replay of earlier work. A supported benefit, a limitation or a negative result is a legitimate methods outcome. Earlier discoveries retain their actual provenance; building the engine later does not make it their original discoverer. The executable goal specifies code, evaluation, Lean scope, paper/PDF and publication outputs.
