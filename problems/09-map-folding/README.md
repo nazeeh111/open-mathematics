@@ -1,0 +1,83 @@
+# Three-row map folding — partial results
+
+**Status on 29 November 2026.** Unrestricted recognition remains unresolved in this investigation. A uniform horizontal seam gives a polynomial-time subclass. Two counterexamples identify information lost by a decomposition into overlapping two-row strips.
+
+## Problem and literature check
+
+The input consists of three rows of $n\ge1$ unit squares with one mountain or valley label on each of the $5n-3$ internal unit segments. Every crease folds through 180 degrees. The question is existence of a static flat state with no self-crossing. Eppstein explicitly identified the three-row case as open in the 26 October 2026 ACM at UCI talk. Searches on 29 November for three-row and fixed-width map folding, prescribed-MV recognition and four-page embedding found no subsequent exact resolution. [Eppstein, *Computational Complexities of Folding*, slide “Grid dimension is the wrong parameter”](https://ics.uci.edu/~eppstein/pubs/ACM-UCI-2026.pdf)
+
+Morgan's thesis gives an $O(n^9)$ algorithm for two rows and a general algorithm parameterized by the entropy of the order constraints. Simple-fold recognition has polynomial algorithms, while upward book embedding with four arbitrary matching pages is NP-hard. Neither result settles this fixed grid with its prescribed pages. Research on random locally foldable assignments estimates probabilities of global foldability. [Morgan, §§1.1.3, 4 and 6](https://erikdemaine.org/theses/tmorgan.pdf) · [Arkin et al.](https://erikdemaine.org/papers/MapFolding/) · [Akitaya et al.](https://arxiv.org/abs/1708.06730) · [Hull, Michelen and Yap](https://arxiv.org/abs/2502.04279)
+
+### The layer-order model
+
+Number cells from zero in row-major order and fix the orientation of the first square. All cells cover the same square. A crease prescribes a lower and an upper cell. On an eastward or downward step from a cell of even checkerboard parity, a mountain places that cell below its neighbor and a valley above. Odd parity reverses the rule. Hinges between columns occupy two opposite sides of the folded square, alternating with column parity. Hinges between rows occupy the other two sides. Each side is a matching.
+
+A total order realizes the assignment precisely when it respects the directed hinges and no two intervals on the same side have alternating endpoints. This is the geometric characterization used throughout. Morgan gives the quadratic verifier and the resulting NP upper bound. [Morgan, §1.1.3](https://erikdemaine.org/theses/tmorgan.pdf#page=10)
+
+## What the two strips lose
+
+Test the upper and lower two-row strips, asking additionally for witnesses that induce **the same total order on the middle row**. Every full folding passes by restriction. The converse first fails at $n=4$.
+
+| Columns | Foldable labelings | Pass the strip test | False positives |
+| ---: | ---: | ---: | ---: |
+| 1 | 4 | 4 | 0 |
+| 2 | 32 | 32 | 0 |
+| 3 | 252 | 252 | 0 |
+| 4 | 1,948 | 1,952 | 4 |
+
+Here is one of the four. Between successive columns, read the hinge labels from left to right separately for each row. The three strings are **VMM, MVM, MMV**. Between successive rows, the two left-to-right strings are **MMMV, VMMM**. Consecutive cells in the following sequence share a directed hinge, so all twelve ranks are forced:
+
+```text
+2  3  7  11  10  6  5  1  0  4  8  9
+```
+
+Deleting the bottom row gives a valid upper strip order. Deleting the top row gives a valid lower strip order. Both give middle order $7,6,5,4$. In the full sequence $2<10<1<9$. The hinges $(2,1)$ and $(10,9)$ both lie between columns 1 and 2, hence on the same side. They cross. The Lean proof checks both restrictions and excludes every possible full order.
+
+The census generates all noncrossing orders by appending a cell at a time. The first endpoint of a hinge pushes its partner onto that side's stack. The second endpoint must close the most recently opened hinge on that side, since closing an older one creates an alternation. Conversely, any alternation violates this rule at its first closing endpoint. Enumerating all successful permutations therefore covers every feasible labeling via its adjacent-cell comparisons. Grouping strip orders by the middle permutation computes the “Pass the strip test” counts. [Census implementation](strip_join.py)
+
+## Propagating every comparison on four endpoints
+
+First reject any violation of Maekawa’s local condition (each interior vertex has one or three mountain creases). Start the order propagation with the hinge directions. Take transitive closure. For two same-side directed hinges $(a,b),(c,d)$, the only allowed relative orders are $abcd,cdab,acdb,cabd$. Discard orders incompatible with known comparisons and add every comparison common to the survivors. Reject a cycle or an empty list and repeat to a fixed point. Every addition holds in every valid completion. At most $\binom{3n}{2}$ comparisons can be added before termination or contradiction in an acyclic run. Each round takes polynomial time. This implements local order reasoning of the kind proposed in Morgan §6.1.
+
+The fixed point accepts an unfoldable $3\times6$ instance, **even when combined with the shared-middle-order strip test**. Its labels are encoded below, with 0 for mountain and 1 for valley. Visit cells in row-major order, recording first the east hinge and then the south hinge whenever present.
+
+```text
+001010000111101000010000110
+```
+
+Propagation stops with 97 strict comparisons. Each strip admits six valid orders, with exactly one common middle permutation. One pair of witnesses, in original cell IDs, is
+
+```text
+upper    9 10  4  5 11  3  0  6  7  1  2  8
+lower    9 15 16 10 11 17 14  6 12 13  7  8
+```
+
+Every total order compares cells 0 and 3. Propagation rejects after adding $0<3$ and rejects after adding $3<0$. Soundness in both branches proves unfoldability. A second check enumerates all topological orders, pruning as soon as all four endpoints of a crossing have appeared. It finds zero valid full orders. Exhaustive enumeration gives no false positive for propagation for $1\le n\le5$, so six is the smallest length for this propagation test preceded by the local check, with or without the strip filter. The C++ search tries every locally admissible labeling at these lengths. Each elementary four-cell block must have odd mountain count by Maekawa. Choosing every between-row label and the top row's between-column labels freely determines each lower row's between-column labels in turn. These $3n-1$ free bits cover all locally admissible assignments. [C++ search](search_closure.cpp) · [Propagation and exact branching](closure.py) · [Two-branch and independent order checks](obstruction.py)
+
+## Positive results and limits
+
+- A locally valid assignment with a uniform label on either horizontal seam reduces exactly to its other two rows. Its complexity is $O(n^9)$, by Morgan. Boundary deletion also yields a linear preprocessing scan. Requiring all columns to be consecutive blocks in the layer order gives a subclass recognizable and constructible in $O(n)$. [Algorithm and proofs](algorithm.md)
+- One explicit family has at least $2^{n/7}$ different middle-row orders for a single assignment. Another has a unique valid order that leaves $n$ hinges simultaneously open on one side. These examples identify costs of explicit enumeration and uncompressed stacks. [Order family](algorithm.md) · [Depth and padding lemmas](hardness.md)
+- A padding reduction transfers hardness from a fixed width to larger widths. The known arbitrary-graph four-page reduction still needs gadgets realizable in a complete three-row grid with the required parity pages and all intermediate edges present. No such reduction was obtained. The polynomial recognizer for arbitrary inputs would require an additional global consistency argument or another representation. [Reduction analysis](hardness.md)
+
+## Reproduction and formal scope
+
+From this directory run the following commands with Python 3.10+, a C++20 compiler and Lean 4.19.0. All computations are local and use the standard libraries.
+
+```sh
+python3 strip_join.py 1 2 3 4
+python3 obstruction.py
+python3 closure.py 6 --bits 001010000111101000010000110
+c++ -std=c++20 -O2 search_closure.cpp -o search_closure
+for n in 1 2 3 4 5 6; do ./search_closure "$n" all; done
+cd lean
+mkdir -p .build
+lean -o .build/MapFolding.olean MapFolding.lean
+LEAN_PATH=.build lean PropagationObstruction.lean
+```
+
+For lengths 1 through 5 the C++ run respectively accepts 4, 32, 252, 1948, and 14496 locally valid assignments and confirms a witness for each. At length 6 it stops at the displayed counterexample. For independent exact branching, the Python solver orders cells by decreasing successor count in the closed partial order. Strict comparisons strictly decrease that count. If this extension crosses, each valid completion must take one of the four locally allowed orders for the offending hinges. Branching over these orders adds at least one new comparison in every surviving child, so recursion is finite. The search may take exponential time.
+
+Lean proves the equivalence of the executable rank checker with the existence of a strict noncrossing total layer order, for every three-row assignment. It verifies the two strip restrictions and impossibility of a full stack for both the $3\times4$ and $3\times6$ examples. For the six-column pattern Lean also checks a 97-comparison irreflexive, transitive relation containing the input arrows, with a surviving local order for each pair and all their common consequences already present. This certificate bounds propagation from above: starting with a subset leaves at least the same options, so each newly forced comparison lies in the certificate. The Python run computes the fixed point from below. The geometric characterization connecting layers to paper is taken from the cited literature. A general polynomial bound or hardness theorem remains open. [Rank checker and four-column proof](lean/MapFolding.lean) · [Six-column proof](lean/PropagationObstruction.lean)
+
+Nazeeh Abdul-Hadi selected and directed this investigation and specified the input model, verification standard and publication criteria. OpenAI Codex developed the partial arguments, wrote the enumeration and verification software and drafted the research notes. This repository records partial results and makes no priority claim.
