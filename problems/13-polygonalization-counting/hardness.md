@@ -127,3 +127,17 @@ for points, delta, expected in fixtures:
     assert tuple(map(count_by_residual_conflicts, queries)) == (12,33,39,37)
     assert sum(has_edge(c,"0","1") for c in cycles(p)) == expected
 ```
+
+## A single common weight suffices for a hardness reduction
+
+For a marked edge set $M$ on the input points, consider the polynomial
+$$
+Z_{S,M}(t)=\sum_{C} t^{|E(C)\cap M|},
+$$
+summing over the ordinary undirected simple spanning polygons. This identifies a weaker simulation target than assigning independent weights to all marked edges.
+
+Take the polynomially encoded integer point sets of [Itai, Papadimitriou and Szwarcfiter's grid-graph Hamiltonicity problem](https://doi.org/10.1137/0211056) and mark all unit-distance pairs. Its induced grid graph is Hamiltonian exactly when $[t^n]Z_{S,M}(t)>0$: a tour counted in degree $n$ uses only grid edges, and distinct unit lattice edges with disjoint endpoints cannot intersect. The degree is at most $n$. The $n$th forward difference starting at 1, divided by $n!$, gives this coefficient from the positive integer evaluations $1,2,\ldots,n+1$. The arithmetic costs polynomial bit time since every value is bounded by $n!(n+1)^n$. Thus exact evaluation with one common, polynomially bounded positive weight on marked unit edges is NP-hard under polynomial-time Turing reductions. If these evaluations could be computed with polynomially many polynomial-size ordinary polygonalization queries and polynomial additional bit work, a polynomial TOPP counter on rational inputs allowing collinearity would imply $P=NP$.
+
+A related source is [Akitaya et al., Theorem 14](https://doi.org/10.4230/LIPIcs.SoCG.2019.9): deciding whether specified pairwise disjoint segments occur together in a simple polygonalization is NP-complete, even with four slopes. Mark those segments and take the coefficient in degree $|M|$ to test their joint occurrence in the source problem's coordinate model.
+
+Both arguments stop at the same missing operation: evaluation at $t>1$. TOPP supplies $Z_{S,M}(1)$, which discards the markings. The one-chain interpolation proved above weights missing edges within one small exposed chain. The unit edges of a grid graph can lie throughout the interior. The rank obstruction for recovering a mixed multivariate coefficient does not apply to this univariate top-degree extraction. No construction here realizes the required common weight on an arbitrary grid.
