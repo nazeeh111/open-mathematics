@@ -30,9 +30,9 @@ def main():
     parser.add_argument('codebook', type=Path)
     args = parser.parse_args()
     words = args.codebook.read_text().splitlines()
-    profiles = {11: (19, 250), 20: (22, 248)}
+    profiles = {11: (19, 250), 17: (19, 250), 20: (22, 248)}
     if len(words) not in profiles or len(set(words)) != len(words):
-        raise SystemExit('Expected a certified codebook of 11 or 20 distinct words')
+        raise SystemExit('Expected a certified codebook of 11, 17 or 20 distinct words')
     if any(len(w) != 256 or set(w) - set('01234') for w in words):
         raise SystemExit('Every codeword must have 256 letters on alphabet 01234')
     width, switch = profiles[len(words)]

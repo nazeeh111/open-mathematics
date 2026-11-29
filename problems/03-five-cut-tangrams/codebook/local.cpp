@@ -1,64 +1,110 @@
-// Enumerate all parity-even factors and try tiling them by <=5 identical block pairs.
+// Exhaustively test every factor through the requested length in a uniform code.
 #include <algorithm>
 #include <fstream>
 #include <iostream>
+#include <set>
 #include <string>
 #include <vector>
-using namespace std;
-using Table=vector<vector<int>>;
-struct Interval{int a,b;};
 
-bool cover(const vector<Interval>& todo,int size,int pairs,int longest,const Table& lcp) {
-    if(size==0) return true;
-    if(!pairs || (int)todo.size()>2*pairs || size>2*pairs*longest) return false;
-    auto first=todo.front();
-    int minlen=max(1,size/2-(pairs-1)*longest);
-    for(auto gap:todo) for(int q=max(first.a+minlen,gap.a);q+minlen<=gap.b;++q) {
-        int cap=min({first.b-first.a,q-first.a,gap.b-q,lcp[first.a][q]});
-        for(int n=minlen;n<=cap;++n){
-            vector<Interval> after;
-            for(auto g:todo) {
-                if(g.a==first.a) g.a+=n;
-                if(g.a<=q && q<g.b) {
-                    if(g.a<q) after.push_back({g.a,q});
-                    g.a=q+n;
+using std::max;
+using std::min;
+using std::string;
+using std::vector;
+
+using Table = vector<vector<int>>;
+struct Interval {
+    int begin;
+    int end;
+};
+
+bool has_cover(const vector<Interval>& uncovered, int size, int budget,
+               int max_repeat, const Table& common_prefix) {
+    if (size == 0) return true;
+    if (budget == 0 || uncovered.size() > static_cast<size_t>(2 * budget)
+        || size > 2 * budget * max_repeat) return false;
+
+    const Interval first = uncovered.front();
+    const int min_length = max(1, size / 2 - (budget - 1) * max_repeat);
+    for (const Interval gap : uncovered) {
+        for (int q = max(first.begin + min_length, gap.begin); q + min_length <= gap.end; ++q) {
+            const int cap = min({first.end - first.begin, q - first.begin,
+                                 gap.end - q, common_prefix[first.begin][q]});
+            for (int length = min_length; length <= cap; ++length) {
+                vector<Interval> rest;
+                for (Interval piece : uncovered) {
+                    if (piece.begin == first.begin) piece.begin += length;
+                    if (piece.begin <= q && q < piece.end) {
+                        if (piece.begin < q) rest.push_back({piece.begin, q});
+                        piece.begin = q + length;
+                    }
+                    if (piece.begin < piece.end) rest.push_back(piece);
                 }
-                if(g.a<g.b) after.push_back(g);
+                if (has_cover(rest, size - 2 * length, budget - 1, max_repeat, common_prefix))
+                    return true;
             }
-            if(cover(after,size-2*n,pairs-1,longest,lcp)) return true;
         }
     }
     return false;
 }
-bool check(const string& w,int cutoff){
-    int n=w.size();
-    Table lcp(n+1,vector<int>(n+1)), longest=lcp;
-    vector<int> parity(n+1);
-    for(int j=n-1;j>=0;--j) for(int k=j+1;k<n;++k){
-        if(w[j]!=w[k]) continue;
-        lcp[j][k]=1+lcp[j+1][k+1];
-        for(int r=1;r<=min(lcp[j][k],k-j);++r)
-            longest[j][k+r]=max(longest[j][k+r],r);
+
+bool avoids_pairs(const string& word, int cutoff) {
+    const int size = static_cast<int>(word.size());
+    Table common_prefix(size + 1, vector<int>(size + 1));
+    Table longest = common_prefix;
+    for (int i = size - 1; i >= 0; --i) {
+        for (int j = i + 1; j < size; ++j) {
+            if (word[i] != word[j]) continue;
+            common_prefix[i][j] = 1 + common_prefix[i + 1][j + 1];
+            for (int k = 1; k <= min(common_prefix[i][j], j - i); ++k)
+                longest[i][j + k] = max(longest[i][j + k], k);
+        }
     }
-    for(int j=0;j<n;++j) parity[j+1]=parity[j]^(1<<(w[j]-'0'));
-    for(int len=2;len<=min(n,cutoff);++len) for(int a=0;a+len<=n;++a){
-        int b=a+len;
-        int r=longest[a][b]=max({longest[a][b],longest[a+1][b],longest[a][b-1]});
-        if(parity[a]==parity[b] && len<=10*r && cover({{a,b}},len,5,r,lcp)){
-            cerr<<"paired factor at "<<a<<" length "<<len<<" "<<w.substr(a,len)<<endl;
-            return false;
+    vector<int> parity(size + 1);
+    for (int i = 0; i < size; ++i) parity[i + 1] = parity[i] ^ (1 << (word[i] - '0'));
+
+    for (int length = 2; length <= min(size, cutoff); ++length) {
+        for (int i = 0; i + length <= size; ++i) {
+            const int j = i + length;
+            // Every contained match either spans this interval or is in a child.
+            int& repeat = longest[i][j];
+            repeat = max({repeat, longest[i + 1][j], longest[i][j - 1]});
+            if (parity[i] == parity[j] && length <= 10 * repeat
+                && has_cover({{i, j}}, length, 5, repeat, common_prefix)) {
+                std::cerr << "Paired factor at " << i << " of length " << length
+                          << ": " << word.substr(i, length) << '\n';
+                return false;
+            }
         }
     }
     return true;
 }
-int main(int argc,char**argv){
-    if(argc!=3)return 2;
-    ifstream in(argv[1]);vector<string> words;string w;
-    while(in>>w) words.push_back(w);
-    int cutoff=stoi(argv[2]), checked=0;
-    for(int i=0;i<(int)words.size();++i) for(int j=0;j<(int)words.size();++j) if(i!=j){
-        if(!check(words[i]+words[j],cutoff)){cerr<<"blocks "<<i<<" "<<j<<endl;return 1;}
-        ++checked;
+
+int main(int argc, char** argv) {
+    if (argc != 3) {
+        std::cerr << "Usage: local CODEBOOK MAX_LENGTH\n";
+        return 2;
     }
-    cout<<checked<<" ordered distinct block pairs passed through length "<<cutoff<<endl;
+    std::ifstream input(argv[1]);
+    vector<string> words;
+    for (string word; input >> word;) words.push_back(word);
+    const bool valid_size = words.size() == 11 || words.size() == 17 || words.size() == 20;
+    if (!valid_size || std::set<string>(words.begin(), words.end()).size() != words.size()
+        || std::any_of(words.begin(), words.end(), [](const string& w) {
+            return w.size() != 256 || w.find_first_not_of("01234") != string::npos;
+        })) {
+        std::cerr << "Expected 11, 17 or 20 distinct 256-letter codewords on 01234\n";
+        return 2;
+    }
+    const int cutoff = std::stoi(argv[2]);
+    if (cutoff < 1 || cutoff > 512) return 2;
+    int checked = 0;
+    for (const string& first : words) {
+        for (const string& second : words) {
+            if (first == second) continue;
+            if (!avoids_pairs(first + second, cutoff)) return 1;
+            ++checked;
+        }
+    }
+    std::cout << checked << " ordered distinct block pairs passed through length "
+              << cutoff << '\n';
 }

@@ -1,74 +1,33 @@
-# Direct five-cut obstruction in Lean
+# Lean proof of t(5) = 5
 
-The proof follows the direct Ochem–Pierron cut-and-rearrange definition.
-`CutWitness w k` supplies nonempty contiguous pieces of `w`, at most `k + 1`
-pieces, and a multiplicity-preserving permutation into two groups whose
-concatenations are equal and nonempty.
+[ExactAudit.lean](ExactAudit.lean) states the result with the infinite-word quantifiers. There exists a word on `Fin 5` whose every prefix avoids every factor with a direct cut witness at budget five. For each natural `q < 5`, no word on `Fin q` has this property. [Exact.lean](Exact.lean) proves that five is least. [Sharpness.lean](Sharpness.lean) separately proves existence of a four-letter avoiding word of length 31.
 
-Run with Lean 4.19.0:
+## Reproduce
 
-```sh
-python3 generate_witnesses.py
-python3 generate_tree.py
-mkdir -p build
-nstack-extra lean -o build/Cuts.olean Cuts.lean
-LEAN_PATH=build nstack-extra lean -o build/Witnesses.olean Witnesses.lean
-LEAN_PATH=build nstack-extra lean -o build/Tree.olean Tree.lean
-LEAN_PATH=build nstack-extra lean Acceptance.lean
-```
-
-`Witnesses.lean` checks all 955 concrete witnesses from
-`../lower/obstructions.tsv` by ordinary kernel reduction (`decide`).
-`Tree.lean` contains 4045 survivor-node lemmas. Each lemma works over an
-arbitrary alphabet covered by four named letters. At a branch introducing
-an unused letter, parameter swapping identifies the next canonical node.
-Thus the generators and their normalization computations are outside the
-trusted base: Lean independently checks every branch, permutation, cut,
-and invocation of a child theorem.
-
-`Acceptance.lean` states the finite obstruction at length 32 for `Fin 4`,
-and its consequence that no infinite four-letter word avoids tangrams with
-at most five cuts. `#print axioms` audits the resulting theorem.
-
-No `sorry`, `native_decide`, external search axioms, or imported mathematical
-pattern characterization is used. The standard Lean axioms may occur.
-
-## Elementary source for the morphism
-
-These modules prove that every alphabet of size at least 17 supports an infinite
-word whose equal length-(t) factors start at distance at least (10t).
-`SourceDistance.lean` states the `Fin 20` instance in the indexed form used by
-the morphism. The [counting proof](../entropy/README.md) explains the injection
-checked by Lean.
+Use Lean 4.19.0, pinned in [lean-toolchain](lean-toolchain), Python 3 and the Lean standard library. From this directory run
 
 ```sh
-mkdir -p build
-nstack-extra lean -o build/Source.olean Source.lean
-LEAN_PATH=build nstack-extra lean -o build/SourceCount.olean SourceCount.lean
-LEAN_PATH=build nstack-extra lean -o build/Upper.olean Upper.lean
-LEAN_PATH=build nstack-extra lean -o build/SourceDistance.olean SourceDistance.lean
+python3 replay.py ExactAudit Sharpness
 ```
 
-Verification completed November 29, 2026: both full generated modules and
-`Acceptance.lean` checked successfully. The final lower-bound theorems use
-only `propext`, `Classical.choice`, and `Quot.sound`.
+The driver calls `lean` or, where configured, `nstack-extra lean`. It builds the local import graph from source, writes object files and logs to `build/replay/`, and prints the final axiom audits. Set `--jobs 1` to run one Lean process at a time. The full certificate build is computationally substantial. The [C++ and Python replay](../verify.sh) gives a faster independent check.
 
-`LocalCheck.lean` provides the upper-bound local rejection interface:
-`pairedSearch_reject` turns a false Boolean exact-cover search result into
-absence of `Upper.PairedFactor`. Candidate completeness and search
-completeness are proved generically. Its unrestricted enumeration is a
-reference checker; large concrete workloads may require certified pruning.
+The audited theorem has the following dependencies.
 
-## Infinite upper proof and the local computation
-
-The 17-word concrete decoder has width 19. With the established source existence theorem, `Window17Acceptance.five_letter_upper` (in namespace `Tangrams.ConcreteWindow17`) requires just the finite local condition for the 17-word codebook. That condition was verified in C++. The preprint also proves the upper bound with eleven words and the classical eleven-letter source theorem.
-
-With the earlier modules in `build`, run from this directory:
-
-```sh
-for m in Refinement Window17Data Window17 WindowAlphabet Window17Acceptance; do
-  LEAN_PATH=build nstack-extra lean -o "build/$m.olean" "$m.lean" || exit 1
-done
+```text
+'Tangrams.Audit.five_cut_alphabet' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
-Standard Lean 4.19.0 installed through elan can replace `nstack-extra lean` with `lean` in every command.
+## What the kernel checks
+
+- [Cuts](Cuts.lean), [Witnesses](Witnesses.lean), [Tree](Tree.lean) and [Acceptance](Acceptance.lean) implement the direct cut definition, validate 955 literal witnesses and exhaust the canonical four-letter tree. The 4,045 node lemmas use four named covering letters. The proof handles a new letter by permuting the parameters and checks all four choices at each node.
+- [SourceCount](SourceCount.lean) proves growth and existence of an infinite separated source on every alphabet of size at least seventeen. [SourceDistance](SourceDistance.lean) expresses the separation property on indexed infinite words.
+- [Refinement](Refinement.lean) translates every direct cut witness into an actual tiling by disjoint paired blocks. [Upper](Upper.lean) proves the window sampling and distance transfer. [Window17](Window17.lean) verifies the concrete phase decoder. [Window17Acceptance](Window17Acceptance.lean) connects the five-letter output alphabet to the direct infinite-word definition.
+- [Repeat17](Repeat17.lean) limits match length in a short factor. [RangeCoverConcrete](RangeCoverConcrete.lean) certifies the endpoint-parity enumeration. [MaskIndexData](MaskIndexData.lean) checks the packed lookup tables against the literal codebook. [Rectangles](Rectangles.lean) and [BoxTree](BoxTree.lean) justify excluding many intervals with one calculation. The [per-letter certificates](BoxRows/) collectively cover 151,833 eligible intervals in 272 ordered joins.
+- [WeightedResidual](WeightedResidual.lean) proves that a separating position-weight assignment excludes every tiling with at most five pairs. The [integer certificates](certificates/residual-weights.tsv) discharge all 179 remaining distinct strings. [WeightDispatch](WeightDispatch.lean) verifies that all 241 residual occurrences are among those checked strings.
+
+## Regenerate certificates
+
+The checked-in Lean files suffice for replay. With a C++17 compiler available, run `./regenerate.sh` to regenerate the proposed dictionaries, cut witnesses, interval families and residual data. The scripts are outside the proof’s trusted base. [Residual data and provenance](certificates/README.md)
+
+The eleven-letter source theorem used in the short mathematical proof is unnecessary for the formal proof. The formal route uses the seventeen-letter elementary construction throughout.

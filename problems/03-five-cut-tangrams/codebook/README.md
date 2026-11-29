@@ -6,7 +6,7 @@ The main proof uses the eleven words in [candidate.txt](candidate.txt). Each lin
 
 ## Discovery
 
-The search generated return words to the prefix 01234021, each of length 256. It tried letters in shuffled order, backed up at dead ends and retained each word that passed a bounded suffix test at both joins with every previously retained word. The cutoff during discovery was 56. The final proof checks the saved result through the larger derived cutoff of 180. Run from this directory using the same C++ standard library to reproduce the search order. Different implementations of `std::shuffle` may give different streams.
+The search generated return words to the prefix 01234021, each of length 256. It tried letters in shuffled order, backed up at dead ends and retained each word that passed a bounded suffix test at both joins with every previously retained word. The cutoff during discovery was 56. The final proof checks the saved result through the larger derived cutoff of 180. Run from this directory with the same C++ standard library to reproduce the search order. The recorded run used Apple clang 21.0.0 (clang-2100.4.1.1) with libc++ on arm64. Different implementations of `std::shuffle` may give different streams.
 
 ```sh
 mkdir -p ../.verify
@@ -27,4 +27,17 @@ python3 anchor.py codewords.txt
 
 Expected outputs include width 22 and 380 ordered block pairs passed. This version gives a second proof of upper existence using elementary counting in place of the eleven-letter source theorem.
 
-The formal development uses [source17.txt](source17.txt). This selects the first eleven codewords together with zero-based entries 12, 15, 16, 17, 18 and 20 from the same generator run with a target of 21 words. It preserves the width-19 phase rule and the length-180 cutoff. Running the local verifier on this file checks 272 distinct joins. The elementary counting proof supplies the seventeen-letter source.
+
+## Seventeen-word construction used in Lean
+
+[source17.txt](source17.txt) selects zero-based rows 0–10, 12, 15, 16, 17, 18 and 20 of the same seeded search continued to 21 accepted words. It has the same phase switch at 250 and the same length-180 cutoff as the eleven-word construction. It works with the elementary seventeen-letter source proved in Lean. The checker exhausts 272 distinct ordered joins.
+
+```sh
+../.verify/search 256 56 21 957 01234021 > ../.verify/first21.txt
+python3 - <<'CHECK'
+from pathlib import Path
+words = Path('../.verify/first21.txt').read_text().splitlines()
+indices = [*range(11), 12, 15, 16, 17, 18, 20]
+assert [words[i] for i in indices] == Path('source17.txt').read_text().splitlines()
+CHECK
+```

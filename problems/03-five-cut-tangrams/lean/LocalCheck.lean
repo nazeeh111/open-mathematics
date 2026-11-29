@@ -337,3 +337,24 @@ theorem fastSearch_reject {α : Type} [DecidableEq α]
   have yes := leftSearch_complete _ tiles 5 cap budget available capacity cover.symm
   simp_all
 end Tangrams.Upper
+
+namespace Tangrams.Upper
+
+theorem pairedFactor_transfer {α β : Type} {word : Nat → α} {other : Nat → β}
+    {start offset length : Nat} (map : α → β)
+    (same : ∀ j < length, other (offset + j) = map (word (start + j)))
+    (paired : PairedFactor word start length) :
+    PairedFactor other offset length := by
+  obtain ⟨tiles, hb, hp, hv⟩ := paired
+  refine ⟨tiles, hb, hp, ?_⟩
+  intro tile ht
+  obtain ⟨positive, ordered, inside, equal⟩ := hv tile ht
+  refine ⟨positive, ordered, inside, ?_⟩
+  intro j hj
+  have hf : tile.first + j < length := by omega
+  have hs : tile.second + j < length := by omega
+  rw [Nat.add_assoc, Nat.add_assoc, same _ hf, same _ hs]
+  have he := equal j hj
+  simpa only [Nat.add_assoc] using congrArg map he
+
+end Tangrams.Upper
