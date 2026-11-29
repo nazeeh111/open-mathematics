@@ -2,12 +2,14 @@
 
 import argparse
 from functools import cache
-from itertools import combinations, pairwise, permutations
+from itertools import combinations, pairwise, permutations, product
 import json
 
 
 POINTS = ((0, 5), (1, 0), (2, 1), (3, 6), (4, 7), (5, 3), (5, 5), (10, 0))
 PREFIXES = ((0, 3, 2, 4, 7, 6), (0, 3, 4, 2, 7, 6))
+STRIP_POINTS = ((0, 5), (1, 5), (2, 0), (3, 0), (4, 4), (5, 4))
+STRIP_PREFIXES = ((0, 1, 2, 5), (0, 2, 1, 5))
 
 
 def orientation(a, b, c):
@@ -100,6 +102,26 @@ def count_by_residual_conflicts(points):
     return oriented // 2
 
 
+def verify_strip_family(blocks):
+    scale = 1 + (6 * blocks) ** 3
+    translated = (
+        (6 * block + x, y) for block in range(blocks) for x, y in STRIP_POINTS
+    )
+    points = tuple((x, scale * y + x ** 2) for x, y in translated)
+    assert all(orientation(*triple) != 0 for triple in combinations(points, 3))
+
+    for choices in product((0, 1), repeat=blocks):
+        prefix = tuple(
+            6 * block + vertex
+            for block, choice in enumerate(choices)
+            for vertex in STRIP_PREFIXES[choice]
+        )
+        assert is_simple(points, prefix)
+        for block, choice in enumerate(choices):
+            signal = (6 * block + 3, 6 * block + 4)
+            assert any(crosses(points, edge, signal) for edge in pairwise(prefix)) == (choice == 0)
+
+
 def verify():
     validate(POINTS)
     assert all(orientation(*triple) != 0 for triple in combinations(POINTS, 3))
@@ -132,8 +154,10 @@ def verify():
     )
     for points, expected in examples:
         assert count_by_residual_conflicts(points) == count_by_permutations(points) == expected
+    verify_strip_family(4)
     print(f"Witness completions: {completions}")
     print(f"Witness polygonalizations: {examples[-1][1]}")
+    print("Verified all 16 prefix states with the same endpoints and unused set")
 
 
 def main():

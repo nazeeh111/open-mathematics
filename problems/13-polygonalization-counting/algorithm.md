@@ -30,6 +30,18 @@ The simple prefixes $0,3,2,4,7,6$ and $0,3,4,2,7,6$ use the same points, share t
 
 This rules out a completion-count state consisting solely of the visited set, the first and last edges, and the visible unused vertices from both endpoints. The full conflict state retains the status of edge $(5,1)$.
 
+## Exponentially many conflict sets for one unused set
+
+For each $k\ge1$, there is a general-position integer input with $6k$ points on which the recurrence reaches at least $2^k$ distinct conflict sets $B$ with $s,t,R$ fixed. Use the following strip of six points labeled $0$ through $5$.
+
+~~~text
+(0, 5), (1, 5), (2, 0), (3, 0), (4, 4), (5, 4)
+~~~
+
+The paths $0,1,2,5$ and $0,2,1,5$ are simple and leave vertices $3,4$ unused. Edge $(3,4)$ crosses $(2,5)$ of the first path and crosses no edge of the second. These checks follow from the integer orientation test. Use $k$ copies translated by $(6i,0)$ for $0\le i<k$. Concatenate any choice of local path in every strip, joining vertex $5$ of one strip to vertex $0$ of the next. The interior of each joining edge lies in the open vertical gap between the strips. Consequently all resulting prefixes are simple, share both endpoints and have the same unused set. The $k$ within-strip edges $(3,4)$ record the $k$ choices in the conflict set.
+
+To put the combined point set in general position, replace $(x,y)$ by $(x,Dy+x^2)$, where $D=1+(6k)^3$. Each new triple orientation is $D$ times the old integer orientation plus the product of the three signed differences of its $x$ coordinates. That product is nonzero and smaller than $D$ in absolute value. Every nonzero orientation keeps its sign and every collinear triple becomes noncollinear. Within each strip the relevant crossing and noncrossing tests already hold with strict signs for the disjoint edges. The transformation preserves those tests and horizontal strip separation. Thus all $2^k$ prefixes are reachable and have distinct $B$ under this perturbation, with $O(k\log k)$ input bits. This is a lower bound for the explicit conflict states, without asserting that they all have different completion counts.
+
 ## Reproduce
 
-Run `python3 count.py` in this directory with Python 3.10 or newer. The check verifies both prefixes and independently compares permutation enumeration with the recurrence on the full example. Both give 125 polygonalizations. It also checks convex, interior-point and collinear inputs. Supply a JSON file of integer coordinate pairs as an argument to count another point set and add `--cross-check` to run the permutation count as well.
+Run `python3 count.py` in this directory with Python 3.10 or newer. The check verifies both prefixes and independently compares permutation enumeration with the recurrence on the full example. Both give 125 polygonalizations. It also checks convex, interior-point and collinear inputs and verifies the strip construction for $k=4$. Supply a JSON file of integer coordinate pairs as an argument to count another point set and add `--cross-check` to run the permutation count as well.
