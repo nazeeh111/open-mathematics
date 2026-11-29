@@ -15,7 +15,7 @@ The listed result folders are defaults for new work. Existing folders containing
 | ID | Research target | Default result folder |
 | --- | --- | --- |
 | [01](#m01) | Minimum base for relation algebra 61_65 | [Resolved · 21-point representation](problems/01-relation-algebra-61-65/) |
-| [02](#m02) | Binary avoidability of ABCDADC.CDADCBA | `problems/02-formula-avoidability` |
+| [02](#m02) | Binary avoidability of ABCDADC.CDADCBA | [Resolved · index 2](problems/02-formula-avoidability/) |
 | [03](#m03) | Five-cut tangram avoidance | `problems/03-five-cut-tangrams` |
 | [04](#m04) | Character tables and derived length | `problems/04-character-tables` |
 | [05](#m05) | The 2n−2 state-avoidance bound | `problems/05-state-avoidance` |
@@ -55,7 +55,7 @@ The listed result folders are defaults for new work. Existing folders containing
 
 ### 02. Binary avoidability of ABCDADC.CDADCBA
 
-**Result folder:** `problems/02-formula-avoidability`.
+**Result (29 November 2026).** The [explicit binary morphic word](problems/02-formula-avoidability/) avoids both fragments under every shared non-erasing substitution. Two finite descent computations establish index 2. [Paper](problems/02-formula-avoidability/paper.pdf) · [Certificate replay](problems/02-formula-avoidability/checker/) · [Lean scope](problems/02-formula-avoidability/lean/)
 
 **Question.** Does the formula `ABCDADC.CDADCBA` have avoidability index 2 or 3?
 

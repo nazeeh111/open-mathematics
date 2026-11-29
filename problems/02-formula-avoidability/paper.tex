@@ -1,0 +1,302 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue,
+pdftitle={Binary avoidability of ABCDADC.CDADCBA},pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathcal F}
+\newcommand{\fac}{\operatorname{Fac}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\word}[1]{\mathtt{#1}}
+\title{Binary avoidability of \texorpdfstring{$\word{ABCDADC.CDADCBA}$}{ABCDADC.CDADCBA}}
+\author{Nazeeh Abdul-Hadi}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Ochem and Rosenfeld exhibited a ternary word avoiding
+$\word{ABCDADC.CDADCBA}$ and suggested that two letters suffice.
+We give an explicit binary morphic word establishing that the avoidability
+index is two. A finite computer-assisted descent treats all occurrences
+under a single non-erasing substitution. Two implementations exhaust
+the descent using different factor dictionaries and different pruning
+rules. We also give a sharp local restriction: every binary avoiding
+word of length 50 contains three consecutive equal letters.
+\end{abstract}
+
+\section{The word and the index}
+A factor is a contiguous finite subword. Write $\F$ for the pair of fragments
+$\word{ABCDADC}$ and $\word{CDADCBA}$. An occurrence in a word $w$
+consists of four nonempty words $a,b,c,d$ such that, with $m=cdadc$,
+both $abm$ and $mba$ are factors of $w$. The two positions are independent
+and may overlap. In particular $mba$ uses the same $b$ as $abm$, with
+its letters in the same order. The avoidability index is the least
+alphabet size of an infinite word with no such occurrence.
+
+Ochem and Rosenfeld proved ternary avoidability for exactly these
+fragments and suggested binary avoidability immediately before their
+Theorem~25 \cite{or}. We use their five-letter source word $b_5$.
+Define morphisms $f$ and $h$ by their letter images.
+\[
+\begin{array}{c|ccccc}
+x&0&1&2&3&4\\ \hline
+ f(x)&01&23&4&21&0\\
+ h(x)&0000&1011&0011&1101&10
+\end{array}
+\]
+The iterates $f^n(0)$ are nested prefixes of unbounded length:
+$f^{n+1}(0)=f^n(0)f^n(1)$ and $f$ is non-erasing. Hence their limit
+$b_5$ exists, satisfies $f(b_5)=b_5$, and defines an infinite binary word
+$w=h(b_5)$. For example, $f^3(0)=0123421$ supplies the prefix of $w$
+with successive blocks $0000,1011,0011,1101,10,0011,1011$.
+
+\begin{theorem}\label{thm:main}
+The word $h(b_5)$ avoids $\F$. Consequently $\lambda(\F)=2$.
+\end{theorem}
+The lower bound follows by sending every variable to the single letter
+of the unary alphabet. Sections~\ref{sec:data}--\ref{sec:closure} prove the
+upper bound. Our method belongs to Cassaigne's inverse-morphism approach
+\cite{cassaigne}. A recent application uses a different binary image of
+$b_5$ for a tournament formula \cite{hughes}.
+
+\section{Factor dictionaries and recognizable cuts}\label{sec:data}
+For a morphism $\mu$ equal to $h$ or $f$, regard $\mu(b_5)$ as a
+concatenation of the marked blocks $\mu(x)$, $x$ running through $b_5$.
+A cut is a boundary between blocks, including the initial boundary.
+All local computations below use the full factor language.
+
+\begin{lemma}\label{lem:cover}
+Let $q$ be a non-erasing morphism on the source alphabet and let $k\ge1$.
+Take $n$ so that $\min_x |q(f^n(x))|\ge k-1$. All length-$k$ factors
+of $q(b_5)$ occur in the nine words $q(f^n(xy))$ with
+\[
+xy\in\{01,04,10,12,21,23,30,34,42\}.
+\]
+Every factor of one of these words belongs to $q(b_5)$. The same cover
+gives the marks of the natural $q$-blocks inside each window.
+\end{lemma}
+\begin{proof}
+All five letters occur in $f^3(0)$. Start the pair set with the internal
+pairs of the five $f$-images, then repeatedly add the last letter of
+$f(x)$ followed by the first letter of $f(y)$ for every known pair
+$xy$. Iterating to equality gives the displayed set. Each addition occurs
+in the fixed point, and induction on the generating prefixes accounts for
+every pair in it. Now write $q(b_5)$ in blocks $q(f^n(x))$. A length-$k$
+interval meeting three such blocks would contain the entire middle block
+and at least two further symbols. Each pair in the cover actually occurs,
+with its marking inherited from the same decomposition.
+The required $n$ exists since every $f^3$-image has length at least two.
+\end{proof}
+
+For a window of $W$ symbols, record every cut at offsets $0,\dots,W-1$.
+Comparing the marked windows of Lemma~\ref{lem:cover} gives the following
+finite facts. Here $t$ is the minimum image length for the long case.
+The first trim is the prefix before the first cut in the initial window.
+The last trim is the suffix after the last cut in the final window,
+including the symbol at that cut.
+\[
+\begin{array}{lrrrrrr}
+\toprule
+\mu & W & t & \#\text{ windows} &\#\text{first trims}&\#\text{last trims}
+   &\#\text{ factors of lengths }1,\dots,t-1\\
+\midrule
+ h &10&10&48&9&13&194\\
+ f &3&4&13&3&6&27\\
+\bottomrule
+\end{array}
+\]
+For each window its cut list is nonempty and independent of its
+occurrence. The maximum first and last trim lengths are respectively
+3 and 4 for $h$, and 1 and 2 for $f$. These assertions can be checked
+by sliding one position at a time over the marked cover. For example, the
+$f$-window $012$ starts at a cut, with its next cut at offset two.
+The prefix $01$ decodes to the single source letter 0.
+
+\begin{lemma}\label{lem:cuts}
+If a variable image $u$ has length at least $t$, there are words
+$\ell,v,r$ such that $u=\ell\mu(v)r$, where $v$ is nonempty, $r$ is
+nonempty and $|v|<|u|$. The same $\ell,v,r$ work at every occurrence
+of $u$ in the naturally marked word.
+\end{lemma}
+\begin{proof}
+Choose the first cut in the first window and the last cut in the last
+window. The trim bounds give $|\ell|+|r|<t$, so the intervening interval
+is a nonempty union of whole blocks. The cut lists agree throughout it:
+sliding the width-$W$ window by one position covers every interior
+offset. The five codewords are distinct for each $\mu$, so their list
+and hence $v$ are determined. The omitted right endpoint in the profile
+ensures $|r|\ge1$. Non-erasure yields $|v|\le|\mu(v)|<|u|$.
+\end{proof}
+
+\section{Finite descent}\label{sec:closure}
+A state specifies a level and a set of fragments over literal symbols and
+live variables. The binary level reads in $w$ with $\mu=h$. The source
+level reads in $b_5=f(b_5)$ with $\mu=f$. A realization assigns a
+nonempty word to every live variable, simultaneously in every fragment,
+and makes every instantiated fragment a factor of the level word.
+The root at the binary level consists of the two fragments of $\F$.
+
+\paragraph{Freezing a short variable.}
+For each live $X$ and each factor $u$ with $1\le |u|<t$, replace every
+$X$ by the literal $u$. Discard the result if any new literal run is
+absent from the factor dictionary. A fully literal fragment present in
+the dictionary can be removed because its position is independent of
+the other fragments. Any realization with a short variable survives its
+own choice of $X,u$.
+
+\paragraph{Undoing the morphism.}
+For every live $X$ choose its first and last trims $\ell_X,r_X$ from
+the two finite lists. Use the same pair at every copy of $X$.
+In a fragment containing $X s Y$ with literal region $s$ between
+successive variables, enumerate every source factor $z$ satisfying
+\[
+                 \mu(z)=r_X s\ell_Y .
+\]
+Allow $z=\eps$ for an empty intervening word. At an initial segment
+$sY$, decode $s\ell_Y$ after prepending any proper prefix of a codeword,
+including the empty prefix. At a final segment $Xs$, decode $r_Xs$
+after appending any proper suffix of a codeword, including the empty
+suffix. These pads extend the fragment to the enclosing source-block
+boundaries. Reassemble the fragments from the decoded literals and their
+live variables, take all combinations of decoding choices, and put the
+new states at the source level. Decoding a nonempty literal $v$ is finite:
+a source preimage has length between
+$\lceil |v|/\max_x|\mu(x)|\rceil$ and
+$\lfloor |v|/\min_x|\mu(x)|\rfloor$.
+
+In any realization with all variables long, Lemma~\ref{lem:cuts} supplies
+one simultaneous trim assignment. Reading the actual source blocks
+between the trimmed variables gives one of the enumerated transitions,
+including the boundary pads. Assigning to $X$ its decoded word $v_X$
+therefore realizes a successor. Every resulting $v_X$ is shorter than
+the corresponding previous image. The enumeration may try incompatible
+trim combinations. Only inclusion of every actual transition is needed.
+
+\paragraph{Context test.}
+The C++ checker keeps a domain for the first and last symbol of each
+live image. Each seam $X s Y$ permits only pairs $(i,j)$ such that
+$i s j$ is a factor, where $i$ is the last symbol of $X$ and $j$ the
+first of $Y$. The outer seams test $s j$ and $i s$. Intersect the
+domains with supported symbols repeatedly. An empty domain rules out
+a realization, since the endpoints of any actual assignment survive
+each intersection. The Python program uses a different necessary
+condition: at each copy of a given variable its fixed left and right
+contexts must allow a common short value, or common windows at its two
+ends. Testing these conditions can reduce the number of states while
+preserving every realization.
+
+\begin{proposition}[finite computation]\label{prop:finite}
+Beginning at the root, the C++ enumeration closes after 770,181 distinct
+states, with 45,352 at the binary level and 724,829 at the source level.
+No successor is a satisfied state with zero live variables.
+\end{proposition}
+\begin{proof}[Computation and reproduction]
+Use a queue initially containing the root and a set of visited states.
+On removing a state, generate all the freezes and all the decodings
+above. Reject incompatible states, sort fragments, remove duplicates,
+and enqueue each previously unseen state. Reaching the empty state is
+an error. A run stopped at a nonempty queue is inconclusive.
+From the accompanying artifact's \texttt{checker} directory, run
+\begin{verbatim}
+c++ -std=c++17 -O3 verify.cpp -o verify
+./verify 1000000 states.txt --context
+\end{verbatim}
+The queue empties and the sorted state file has SHA-256
+\begin{center}\small\ttfamily
+48f3bf05503d001f958db7fd42af9201\\[-1pt]
+359c94a58905ef7a27c93132ec9ec282
+\end{center}
+An independent enumeration in Python computes each source factor set by
+closing factors of a sufficiently long generating prefix under taking
+factors of their images. This gives all factors by induction on the
+generating prefixes: a length-$k$ factor intersects at most $k$ nonempty
+images, and its parent interval can be extended to length $k$ in any
+prefix of at least that length. Conversely every inserted factor occurs
+in $b_5$. The Python implementation closes at 452,836 states with its
+own context filter. A third run of the C++ enumerator omitting the context test closes
+at 8,603,060 states. Both implementations and their smaller state archives accompany
+this paper \cite{artifact}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Suppose the root were realized. Among realizations of reachable states
+choose one minimizing the sum of the lengths of the live variable
+images. Its state has a live variable by Proposition~\ref{prop:finite}.
+Freezing a short variable removes its positive contribution. If every
+variable is long, undoing the morphism strictly decreases every
+contribution, by Lemma~\ref{lem:cuts}. In either case a realized state
+of smaller sum is reachable. This contradiction proves avoidance. The
+unary observation gives equality of the index.
+\end{proof}
+
+\section{A local obstruction and a reflected construction}
+The binary solution must contain short runs. More precisely, every
+length-50 binary word either contains $000$ or $111$, or contains both
+fragments of $\F$ under a single substitution. A finite tree proves
+the assertion. Start at the empty word and branch on each next bit.
+Close a branch as soon as either forbidden triple or a witnessed formula
+occurs. A new formula occurrence must have at least one of its two
+fragments ending at the last bit. Enumerating all positive image lengths
+and testing the counterpart with the same images covers both choices.
+There are two surviving words of length 49 up to complement, and no
+survivor of length 50. For sharpness, one survivor is
+\begin{center}\small\ttfamily
+0010011001011001100110101001001100101100110110100
+\end{center}
+The supplied Lean certificate checks the universal length-50 assertion.
+
+There is a second binary coding with the same avoidance property.
+Let $\pi$ exchange 3 and 4 and fix the other source letters. Write
+$\theta(u)=\pi(u^{R})$, where $R$ reverses a word. For $g=f^3$ the five
+images are $0123421,0423,01,0421,0123$. Checking each letter gives
+$g(x)0=0\theta(g(\pi(x)))$, hence
+$g(u)0=0\theta(g(\theta(u)))$ by concatenation.
+Starting with $P=0$, the operation $P\mapsto g(P)0$ gives arbitrarily
+long prefixes of $b_5$ fixed by $\theta$: every $g$-image begins in 0.
+Thus its factor language is invariant under $\theta$. The code
+$h'(x)=h(\pi(x))^R$ has images $0000,1101,1100,01,1011$.
+Its binary factor language is the reflection of that of $w$. Reversing
+the four variable images interchanges the two fragment requirements,
+so $h'(b_5)$ also avoids $\F$.
+
+\paragraph{Verification scope.}
+Lean 4.19.0 checks the shared-substitution semantics, the reduction
+from occurrences in either coded limit to occurrences in a common
+finite iterate, and a well-founded descent principle for realized states.
+It also checks the local length-50 obstruction. The concrete graph
+closure and its application to this word are computer-assisted steps
+implemented outside Lean. The main theorem currently has no end-to-end
+Lean proof. The archive identifies the imports, commands and axiom audits.
+
+\paragraph{Contributions and use of AI.}
+Nazeeh Abdul-Hadi selected the research problem, specified the
+shared-morphism criterion and the standards for provenance and
+verification, and directed the investigation through his Stack+ research
+workflow. OpenAI Codex and its delegated agents selected and searched
+candidate morphisms, found the binary coding, developed the descent
+argument and reflection proof, wrote and ran the Python and C++
+implementations, produced the Lean formalizations, and drafted the
+manuscript. The two programs provide separate implementations of a
+common mathematical method. Both were AI-assisted. Cassaigne's method,
+the five-letter source word and the prior ternary bound are credited
+to their respective sources.
+
+\begin{thebibliography}{9}
+\bibitem{cassaigne} J. Cassaigne, An algorithm to test if a given circular
+HD0L-language avoids a pattern, \emph{IFIP Congress}, vol.~1 (1994),
+459--464.
+\bibitem{or} P. Ochem and M. Rosenfeld, Avoidability of palindrome
+patterns, \emph{Electron. J. Combin.} \textbf{28} (2021), no.~1, P1.4.
+\href{https://doi.org/10.37236/9593}{doi:10.37236/9593}.
+\bibitem{hughes} T. B. Hughes, The transitive tournament on five letters
+can be dodged, \emph{Math Discoveries}, 2026.
+\href{https://mathdiscoveries.org/results/transitive-tournament-five}{Project report and verification materials}.
+\bibitem{artifact} N. Abdul-Hadi, Binary avoidability of
+$\word{ABCDADC.CDADCBA}$, accompanying programs, certificates and Lean
+sources (2026).
+\href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/02-formula-avoidability}{Open Mathematics, problem 02}.
+\end{thebibliography}
+\end{document}
