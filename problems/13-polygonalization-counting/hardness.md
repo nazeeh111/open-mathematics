@@ -92,3 +92,38 @@ Necessity follows from simplicity and the [cyclic order of boundary vertices](ne
 This criterion limits a direct transfer of [Eppstein's triangulation hardness reduction, §4.1 and Lemma 8](https://doi.org/10.4230/LIPIcs.SoCG.2019.33). There the prescribed boundary and holes of a polygon prevent vertices in separate gadgets from seeing one another. For TOPP 16 in general position, every pair incident to an interior vertex is an available edge of at least one solution. Adding further points in general position cannot make an existing interior vertex cease to be interior. A construction that needs such an edge to become individually impossible therefore requires a different mechanism. Simultaneous edge restrictions, collinear blockers, and reductions that separate contributions by multiplicity remain possibilities.
 
 Run `python3 -B verify_edge_support.py` to compare the predicted union of edges with the union obtained by listing all simple cycles on each of the 466 subsets of a three-by-three grid of size at least three (wholly collinear sets have empty support).
+
+### A single collinear blocker and its two perturbations lose the original edge count
+
+Consider querying the unrestricted count on a general-position set $S$, on $S$ with the midpoint of edge $01$ added, and with that midpoint displaced slightly to either side. On the following two inputs the four answers, in that order, are **12, 33, 39, 37**. The number of original polygons using edge $01$ is **5** on the first input and **4** on the second. Thus even with the collinear query these four numbers alone do not determine the original edge count.
+
+The verifier below gives the unscaled points in label order. It scales coordinates by 2000 before adding the probes. The positive probe lies on point 2's side of line $01$ in both examples. All other lines spanned by original points have the same strict side for the midpoint and the two displaced probes. Each original hull has four vertices and edge $01$ has one interior endpoint. The claim is about recovering a count from this particular oracle transcript; a reduction may exploit the input coordinates or choose other queries.
+
+Run the following Python from the problem folder.
+
+```python
+from itertools import combinations
+from count import count_by_residual_conflicts, orientation
+from near_hull import boundary_and_interior
+from verify_probe import cycles, has_edge
+
+fixtures = [
+    ([(0,7),(3,7),(4,4),(10,8),(1,6),(2,3)], (0,-3), 5),
+    ([(7,8),(3,4),(5,4),(1,5),(8,0),(8,8)], (4,-4), 4),
+]
+for points, delta, expected in fixtures:
+    p = tuple((2000*x, 2000*y) for x,y in points)
+    hull, interior = boundary_and_interior(p)
+    assert len(hull) == 4 and sum(v in interior for v in p[:2]) == 1
+    q = tuple((x+y)//2 for x,y in zip(p[0],p[1]))
+    plus = tuple(x+d for x,d in zip(q,delta))
+    minus = tuple(x-d for x,d in zip(q,delta))
+    assert orientation(*p[:2],plus) * orientation(*p[:2],p[2]) > 0
+    for i,j in combinations(range(len(p)),2):
+        if (i,j) != (0,1):
+            assert all(orientation(p[i],p[j],q)*orientation(p[i],p[j],v) > 0
+                       for v in (plus,minus))
+    queries = (p,p+(q,),p+(plus,),p+(minus,))
+    assert tuple(map(count_by_residual_conflicts, queries)) == (12,33,39,37)
+    assert sum(has_edge(c,"0","1") for c in cycles(p)) == expected
+```
