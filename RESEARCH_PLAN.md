@@ -10,7 +10,7 @@ The listed result folders are defaults for new work. Existing folders containing
 
 ## Mathematics — nazeeh111/open-mathematics
 
-**Research IDs:** 01–19. Goal 20 is the later methods project, not a twentieth conjecture. Status at setup remains whatever existing evidence supports; an unstarted target is a plan, not a result.
+**Research IDs:** 01–19, 21–23. Goal 20 is the later methods project, not a twentieth conjecture. Status at setup remains whatever existing evidence supports; an unstarted target is a plan, not a result.
 
 | ID | Research target | Default result folder |
 | --- | --- | --- |
@@ -33,6 +33,9 @@ The listed result folders are defaults for new work. Existing folders containing
 | [17](#m17) | Slope number at maximum degree four | `problems/17-degree-four-slopes` |
 | [18](#m18) | Qubit minimum-output-entropy additivity | `problems/18-qubit-entropy-additivity` |
 | [19](#m19) | Efficient convex tiles for the integer lattice | `problems/19-integer-lattice-tiles` |
+| [21](#m21) | Hebbian learning stability | `problems/21-hebbian-learning-stability` |
+| [22](#m22) | Multi-unit prophet inequality | — |
+| [23](#m23) | Polynomial-time proper learning of decision trees | — |
 
 <a id="m01"></a>
 
@@ -298,3 +301,47 @@ where $B_n$ is a Euclidean ball of the same volume as $K_n$?
 **Purpose.** Turn a demonstrated recurring bottleneck from the actual investigations, including failures, into a small reusable algorithm for a defined problem class. The engine is evaluated against direct Codex use at comparable resources and against removal of its distinctive algorithm.
 
 **Evidence.** Held-out prospective results are distinct from retrospective replay of earlier work. A supported benefit, a limitation or a negative result is a legitimate methods outcome. Earlier discoveries retain their actual provenance; building the engine later does not make it their original discoverer. The executable goal specifies code, evaluation, Lean scope, paper/PDF and publication outputs.
+
+<a id="m21"></a>
+
+### 21. Hebbian learning stability
+
+**Source links:** <https://arxiv.org/html/2601.13170v1> · <https://lefttosolve.com/p/aist-hebbian-antihebbian-global-stability>
+
+```text
+/goal Prove or refute the general-timescale convergence conjecture in Lipshutz and Lipshutz, Section 7: https://arxiv.org/html/2601.13170v1.
+
+Extend Theorem 1's almost-everywhere convergence to the principal-subspace equilibrium set from tau=1/2 to every 0<tau<=1/2, preserving the original ODE, initial-condition domain and spectral-gap hypothesis. A single exceptional trajectory does not refute an almost-everywhere claim; establish a positive-measure set of failures or another rigorous contradiction to the exact statement. Independently audit Section 5's gradient and dissipation identities and the endpoint proof before extending them. Recheck novelty and https://lefttosolve.com/p/aist-hebbian-antihebbian-global-stability before starting.
+
+Work in nazeeh111/open-mathematics under problems/21-hebbian-learning-stability. Deliver a rigorous resolution, independently checked evidence, and pursue Lean 4 verification without sorry or unsupported axioms. For a resolution, write a LaTeX research paper and compiled PDF. Update the source plan and index, disclose actual human/AI contributions and verification gaps, commit and push, and link verified results from nazeeh111.github.io. Stop at a verified resolution, prior resolution, budget limit or exhaustion of credible approaches; label partial work accurately.
+```
+
+<a id="m22"></a>
+
+### 22. Multi-unit prophet inequality
+
+**Source links:** <https://ordos-problems.github.io/api/problems.json> · <https://arxiv.org/html/2205.00588> · <https://www.evidencepress.org/releases/iid-multiunit-prophet-limits/>
+
+```text
+/goal Resolve ORdős Problem 58: is the optimal worst-case k-unit IID prophet ratio nonincreasing in the arrival horizon T for every fixed integer k>=1 and T>=k?
+
+For known IID nonnegative values with finite positive mean, define val(k,T) as the infimum over laws of the ratio of optimal expected irrevocable online reward (at most k selections) to expected sum of the k largest of T draws. Prove val(k,T+1)<=val(k,T) universally or certify a finite violation. Use Jiang–Ma–Zhang's exact finite-horizon characterization, not a particular policy, discretized LP without error bounds, fluid benchmark or asymptotic limit. Investigate adjacent-horizon couplings and certified primal/dual bounds.
+
+Sources: https://ordos-problems.github.io/api/problems.json (ORDOS-058); https://arxiv.org/html/2205.00588; https://www.evidencepress.org/releases/iid-multiunit-prophet-limits/.
+
+Recheck exact novelty before work and publication. Deliver a rigorous argument, reproducible certificates, Lean 4 verification of the exact result where feasible with gaps explicit, and a referenced LaTeX paper/PDF. Respect the research budget; preserve labeled partial progress. Save in nazeeh111/open-mathematics, update its index, commit and push; link verified results from my existing portfolio.
+```
+
+<a id="m23"></a>
+
+### 23. Polynomial-time proper learning of decision trees
+
+**Source links:** <https://arxiv.org/html/2206.14431> · <https://arxiv.org/abs/2109.00637> · <https://arxiv.org/html/2409.13096> · <https://arxiv.org/abs/2605.12983>
+
+```text
+/goal Resolve Open Problem 1 of Blanc–Lange–Qiao–Tan (COLT 2022): https://arxiv.org/html/2206.14431.
+
+Given membership-query access to any Boolean function on n variables representable by a decision tree with at most s leaves, construct a randomized algorithm running in poly(n,s,1/epsilon) time that outputs a decision tree with uniform-distribution error at most epsilon with probability at least 2/3, or establish an applicable hardness barrier under explicit complexity assumptions. Allow weakly proper output; do not substitute an improper hypothesis, distribution-free hardness, or restricted target class. Compare the almost-polynomial baseline https://arxiv.org/abs/2109.00637 and uniform-distribution limitations of https://arxiv.org/html/2409.13096; recheck recent work including https://arxiv.org/abs/2605.12983.
+
+Recheck open status and novelty. Develop a proof of correctness, error, query and runtime bounds or a rigorous reduction. Deliver reproducible implementation/tests where relevant, Lean 4 verification with exact scope and gaps, referenced LaTeX paper/PDF for a new result, and clearly labeled partial results at the budget limit. Save in nazeeh111/open-mathematics, update the index, commit and push; link verified results from my existing portfolio.
+```
