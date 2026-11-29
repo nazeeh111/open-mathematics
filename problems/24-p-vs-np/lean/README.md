@@ -1,13 +1,14 @@
 # Lean checks for geographic information retrieval
 
-Run both checks from this directory with Lean 4.19.0.
+Run the checks from this directory with Lean 4.19.0.
 
 ```sh
 lean Parameters.lean
 lean FarDecoding.lean
+lean Cycle.lean
 ```
 
-Both files use only Lean's standard library. Their axiom audits report subsets of `propext`, `Classical.choice`, and `Quot.sound`. The files include executable proof examples for the floor boundary, both cases of the two-cost estimate, and decoding on a two-position database.
+All files use only Lean's standard library. Their axiom audits report subsets of `propext`, `Classical.choice`, and `Quot.sound`. The files include executable proof examples for the floor boundary, both cases of the two-cost estimate, and decoding on a two-position database.
 
 ## Parameter costs
 
@@ -25,7 +26,11 @@ In [Mazor and Pass, Theorem 8 and §5.1](https://eccc.weizmann.ac.il/report/2026
 
 The polynomial-bound theorems quantify over natural numbers and the abstract decoding theorem quantifies over functions. A machine-level P versus NP statement can use Mathlib's `Turing.TM2ComputableInPolyTime`, which bundles an encoded deterministic machine, a polynomial over the naturals, and a proof of correct output within that polynomial evaluated at the encoded input length. [Mathlib v4.19.0, TMComputable.lean](https://github.com/leanprover-community/mathlib4/blob/v4.19.0/Mathlib/Computability/TMComputable.lean#L181-L192).
 
-The separate Formal Conjectures project defines decision problems as `List Bool → Bool`. Its `ComplexityTheory.P` is the set of polynomial-time such functions under the canonical bitstring encodings. Its `ComplexityTheory.NP` is the set of functions with a polynomial-time Boolean verifier on pairs of bitstrings and an existential certificate bounded in length by a polynomial in the input length, with acceptance equivalent to having an accepting certificate. Those classes identify the interface for a machine-level complexity claim and are outside the imports of these two checks. [FormalConjecturesForMathlib.Computability.Complexity](https://google-deepmind.github.io/formal-conjectures/src/FormalConjecturesForMathlib/Computability/Complexity/).
+The separate Formal Conjectures project defines decision problems as `List Bool → Bool`. Its `ComplexityTheory.P` is the set of polynomial-time such functions under the canonical bitstring encodings. Its `ComplexityTheory.NP` is the set of functions with a polynomial-time Boolean verifier on pairs of bitstrings and an existential certificate bounded in length by a polynomial in the input length, with acceptance equivalent to having an accepting certificate. Those classes identify the interface for a machine-level complexity claim and are outside the imports of these checks. [FormalConjecturesForMathlib.Computability.Complexity](https://google-deepmind.github.io/formal-conjectures/src/FormalConjecturesForMathlib/Computability/Complexity/).
 
 
-At the inspected upstream revision the open declaration `ComplexityTheory.P_ne_NP` uses an admission. Neither local file imports it. Proving `P = NP ∨ P ≠ NP` by excluded middle would also leave the requested choice unresolved. [Pinned declaration](https://github.com/google-deepmind/formal-conjectures/blob/d0fda0934a9d758a213534fe0c14936c4386f777/FormalConjectures/Millennium/PvsNP.lean)
+At the inspected upstream revision the open declaration `ComplexityTheory.P_ne_NP` uses an admission. The local files do not import it. Proving `P = NP ∨ P ≠ NP` by excluded middle would also leave the requested choice unresolved. [Pinned declaration](https://github.com/google-deepmind/formal-conjectures/blob/d0fda0934a9d758a213534fe0c14936c4386f777/FormalConjectures/Millennium/PvsNP.lean)
+
+## Signed cycles
+
+[Cycle.lean](Cycle.lean) represents a cycle by an ordered list of error/sign pairs and a walk with an explicit starting bit and a repeated closing endpoint. It proves that closure and the edge equations admit precisely the two walks from the two possible starts when the parities agree, and none when they disagree. The characterization uses only `propext`; witness distinctness is axiom-free. The generating-function identities and the complexity equivalence in the [decision audit](../decision-statistics.md) are separate mathematical proofs.

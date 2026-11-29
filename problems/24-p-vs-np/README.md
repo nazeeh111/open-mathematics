@@ -4,6 +4,8 @@
 
 **What was established here.** In the exact binary robust information retrieval (RIR) model of Mazor–Pass, a hint occupying at most a fraction δ of a database of B bits requires address width Ω(δ⁻² log(1/δ)) and database length exp(Ω(δ⁻¹ log(1/δ))) as δ tends to zero. The width order is attained by their construction. These are restrictions on an auxiliary data structure. Whether SAT has a deterministic polynomial-time decider remains unresolved. [Proof, hypotheses and checks](retrieval.md) · [Lean scope](lean/)
 
+**Decision-only follow-up.** Opposite SAT answers can have identical aggregate violation moments through order half the number of variables, even on Horn paths with every variable occurring twice. On general inputs, deterministic factor-two approximation of the fixed-weight violation sum is equivalent to P=NP, including for distinct clauses of exactly three distinct variables. [Witnesses, reductions and scope](decision-statistics.md) · [Finite checks](check_decision.py)
+
 ## Decision problem and reductions
 
 Over binary strings, let P consist of languages decided by one deterministic Turing machine halting on every input of length L within C(L+1)^d steps, with fixed C,d. NP admits polynomially bounded witnesses checked by a deterministic polynomial-time verifier. Equivalently it uses nondeterministic polynomial time with an accepting path exactly on the yes instances. The question is whether every NP language is in P. For equality, one common decider suffices for 3-SAT, with ill-formed encodings rejected. For separation one NP language must defeat **every** deterministic polynomial-time decider.
