@@ -22,7 +22,7 @@ python3 joins.py
 
 The first calculation enumerates all triangle boundaries as signed integer rows in the edge basis, applies unit-pivot elimination and checks that the residual vanishes. Each pivot survives passage to every field. Together with the component counts this gives the degree-one Betti number for each snapshot independently of the join formula. The empty and complete graphs both contribute zero. The search script enumerates partition sizes and clique-growth schedules. The disproof needs only the exhibited pair.
 
-The [Lean files](lean/) check concrete edge orders and arithmetic; see [verification scope](lean/README.md) for commands and the boundary of the formal result. Compile the standalone manuscript with `tectonic paper.tex` or a standard PDFLaTeX installation.
+The [Lean files](lean/) kernel-check both complete signed boundary traces and the strict score comparison; see [verification scope](lean/README.md) for commands and the boundary of the formal result. Compile the standalone manuscript with `tectonic paper.tex` or a standard PDFLaTeX installation.
 
 ## Source and status check
 
