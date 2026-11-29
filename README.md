@@ -22,6 +22,8 @@ Public repository for open research in mathematics.
 
 [16 · Hamiltonian tetrahedralizations](problems/16-hamiltonian-tetrahedralization/) proves finite bounds of 15 vertices in general and 26 for simplicial polytopes. A 157-cell Hamiltonian cycle handles one 84-vertex type that defeats every pulling apex. The general question remains open.
 
+[10 · Binary aperiodic Golay lengths](problems/10-golay-pairs/) excludes lengths 116 and 148. The [paper](problems/10-golay-pairs/paper.pdf) and two exact searches establish the finite result. The all-length conjecture remains open.
+
 ## Repository layout
 
 - `proofs/` for written proofs.

@@ -1,6 +1,34 @@
-# 10 · Binary aperiodic Golay lengths — partial result
+# 10 · Binary aperiodic Golay lengths
 
-**The existence question remains unresolved here.** At length 106, no binary mate exists for any affine ordering of either row of the four periodic pairs of Wu and Peng, including alternating sign changes. The search below allows the mate to range over every binary sequence. A separate necessary condition excludes a row with an order-13 multiplier symmetry on even one parity layer. These restrictions leave other rows at 106 and infinitely many other lengths untreated.
+**No binary aperiodic Golay pair exists at length 116 or 148.** These finite exclusions leave the general length conjecture open. Nazeeh Abdul-Hadi developed the research framework, selected and directed the investigation, and set the verification requirements. OpenAI Codex developed the reduction, carried out the searches, and drafted the manuscript.
+
+[Read the paper](paper.pdf) · [LaTeX source](paper.tex) · [Portfolio entry](https://nazeeh111.github.io/research/golay-lengths/)
+
+## Proof and reproduction
+
+The proof compares agreement with a second row before and after reversing it. A polynomial identity over the two-element field forces either descent to half the length or one of two explicit support templates. The shorter lengths 58 and 74 were previously excluded. Independent implementations solve for the possible partitions of each template, then test all feasible sign choices. The search covers all binary rows at both target lengths. At 106 the results further below cover restricted families.
+
+| Length | Normalized templates | Partitions needing sign tests | Rejected by sign parity | Rejected by exact lag |
+| ---: | ---: | ---: | ---: | ---: |
+| 116 | 32,768 | 90 | 89 | 1 |
+| 148 | 524,288 | 667 | 666 | 1 |
+
+Run these commands from this folder with Python 3.10+ and a C++17 compiler supporting unsigned 128-bit integers. The shared library accelerates the Python lag-parity formulation. Omitting `--library ./search4p_filter.local.so` uses pure Python. The independent C++ program solves the ordinary polynomial-product equations.
+
+```sh
+c++ -std=c++17 -O3 -shared -fPIC search4p_filter.cpp -o search4p_filter.local.so
+python3 search4p.py --library ./search4p_filter.local.so 5 13 29 37
+c++ -std=c++17 -O3 check4p.cpp -o check4p.local
+./check4p.local 116
+./check4p.local 148
+(cd lean && lean -DwarningAsError=true SelectorIdentity.lean)
+(cd lean && lean -DwarningAsError=true Length116.lean)
+tectonic paper.tex
+```
+
+The runs at primes 5 and 13 are controls. They recover the known primitive length-20 class and verify a regular length-52 pair. Both production runs close all residual sign cases. The manuscript gives the hypotheses and proof for the template reduction. [Published smaller-length classification](https://www.norbertwiener.umd.edu/crowds/documents/borwein_ferguson.pdf)
+
+[SelectorIdentity.lean](lean/SelectorIdentity.lean) checks the signed-norm-to-selector polynomial identity under its mirror and norm hypotheses. [Length116.lean](lean/Length116.lean) checks the order of 2 modulo 29 and lag regrouping for two length-116 compressions. These proofs use standard Lean 4.19.0 foundations. The complete template derivation, exhaustive enumeration, and full finite nonexistence theorems remain outside the Lean proof. The manuscript discloses material AI use in line with [arXiv’s moderation policy](https://info.arxiv.org/help/moderation/index.html).
 
 ## Status checked 29 November 2026
 
