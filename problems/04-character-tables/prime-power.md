@@ -1,0 +1,36 @@
+# Prime-power obstruction
+
+**If a finite $p$-group $H$ of derived length four has the ordinary table of a metabelian group, then $p^5$ divides $|H:H'|$ and $|H|\ge p^{15}$.** At the only possible boundary order 32768, the finite conjugation-image test below excludes every candidate. Together with the [mixed-order minimum reduction](mixed-fusion.md), this gives the universal bound **65536**. This leaves existence unresolved.
+
+Write $N=H'$. For every $\theta\in\operatorname{Irr}(N)$ with degree $d$ and $H$-orbit size $t$, the [Clifford calculation](computation/restriction-obstruction.md) gives $t d^2\mid |H:N|$. Indeed the same quantity on the metabelian side is a conjugacy orbit size for the action on the linear characters of its derived group. The correspondence preserves it via the squared restriction norm.
+
+An $H$-invariant irreducible character of $N$ must be linear. Its kernel $K$ is normal in $H$. The group $N/K$ has a faithful irreducible complex representation, so its center embeds into the scalars and is cyclic. But $N/K$ is the derived subgroup of the $p$-group $H/K$. Burnside's lemma on cyclic centers of derived subgroups therefore makes $N/K$ cyclic. [Schneider, Lemma 5.1](https://arxiv.org/pdf/math/0301078)
+
+Some irreducible $\theta$ of $N$ detects $N''=H'''$ since the regular representation is faithful. Its degree is at least $p^2$: a degree-$p$ irreducible of a finite $p$-group is monomial, and its permutation image on $p$ basis lines is cyclic, with abelian diagonal kernel. Thus every degree-one or degree-$p$ representation kills $N''$. Degrees are $p$-powers. For this $\theta$, the preceding paragraph gives $p\mid t$, proving $p^5\mid |H:N|$. This argument also excludes *any* nonlinear constituent with orbit size one in this particular normal subgroup, regardless of its degree.
+
+Hall's lower bounds give $|H':H''|\ge p^3$ and $|H'':H'''|\ge p^5$. Blackburn proved that at equality in the first bound the second derived subgroup is abelian. Here $H''$ is nonabelian, so $|H':H''|\ge p^4$. Counting also the nontrivial group $H'''$ gives the asserted exponent $5+4+5+1=15$. [Blackburn, *The derived group of a 2-group*](https://doi.org/10.1017/S0305004100066536) · [Schneider's statement of Blackburn's result, introduction](https://arxiv.org/pdf/math/0301078) · [Hall bound](https://arxiv.org/abs/math/0510223)
+
+There is an independent check at the former boundary. Evans-Riley established that every length-four group of order 8192 has first lower-central factor of order eight. Its abelianization therefore already fails the row test. The present argument excludes order 16384 as well and applies at every prime. [Evans-Riley, thesis summary](https://doi.org/10.1017/S0004972700019791)
+
+At order 32768 a witness would have to be a pair of 2-groups with derived factors of the longer group of orders $32,16,32,2$. For every constituent on $H'$ detecting $H'''$, the degree and orbit size must be exactly four and two: $t d^2$ divides 32. These are necessary tests for a construction at the boundary.
+
+## Excluding 32768 by conjugation on the second derived subgroup
+
+Suppose such a pair exists at order 32768, now the smallest possible order. Use $N=H'$, $D=H''$, and write $z$ for the unique nonidentity element of $H'''$. The orders above give $|D|=64$ and $D'=\langle z\rangle$. By minimality every nontrivial normal subgroup of $H$ contains $z$. We will exhaust the possibilities for the image of $H$ in $\operatorname{Aut}(D)$.
+
+1. Take any irreducible $\varphi$ of $D$ detecting $z$. It lies under some $\theta$ of $N$ of degree four and $H$-orbit size two. It is nonlinear, and the same cyclic-center argument applied to $D=N'$ says it has nontrivial $N$-orbit. Clifford theory on $N$ now forces $\varphi(1)=2$ and $N$-orbit size two. Its $H$-orbit has size at most four, since it is contained in the restrictions of the two conjugates of $\theta$.
+2. For $x\notin Z(D)$, some conjugate in $D$ is $xz$, so $\varphi(x)=0$. On the center it is twice a linear character $\lambda$ taking $z$ to $-1$. Its row norm gives $|D:Z(D)|=4$. Conversely, every such $\lambda$ occurs by induction and determines $\varphi$ uniquely by these values. The eight such central characters therefore have the same permutation action as the eight irreducibles above $z$.
+3. Let $J$ be the conjugation image of $H$ on $D$, let $K=J'$, and let $I=\operatorname{Inn}(D)$. Taking derived subgroups under the surjection gives $J''=I$, $|K:I|\mid16$, and $|J:K|\mid32$. Up to conjugacy $J$ lies in a Sylow 2-subgroup $S$ of $\operatorname{Aut}(D)$. Necessarily $I\le S''$. Among the 31 groups of order 64 with the required derived order and center index, this leaves Small Groups IDs 57, 193, 261 and 262. In all four, the abelian center requires at least three generators.
+4. For any one $H$-orbit of the eight central characters, the intersection of their kernels in the center is normal in $H$ and misses $z$. Minimality makes the intersection trivial. The orbit thus generates the dual of the center, so it has at least three members. Being of 2-power size at most four, it has four. The permutation group on this orbit is a nonabelian 2-subgroup of $S_4$: its derived subgroup acts nontrivially since the $N$-orbits have size two. It must be dihedral of order eight. Since this one orbit separates points, acting trivially on it is equivalent to acting trivially on the whole center. Thus the image of $J$ on all eight characters is nonabelian of order eight.
+5. Enumerate the subgroups $W$ of the action image of $S$ on the eight characters with these necessary properties, up to conjugacy. For each such $W$ let $U$ be its preimage in $S$. It must contain a conjugate of $J$. In particular $I\le U''$. Enumerate subgroups of $U'/I$ of order dividing 16 and take their preimages as candidates for $K$; require $K'=I$ and image of order two on the center. Since $J$ normalizes $K$, enumerate abelian subgroups of $N_U(K)/K$ of order dividing 32. For each preimage test that its image on the center is $W$ and that its derived subgroup is $K$. Subgroup conjugacy at each step lifts through its surjection, preserving all preceding constraints. This exhausts all possible conjugation images.
+
+The [GAP script](computation/boundary-aut.g) performs the finite steps using GAP 4.15.1 and SmallGrp 1.5.4. Run it with `gap -q -b --nointeract --quitonbreak computation/boundary-aut.g` from the problem folder. The following counts are subgroup conjugacy-class representatives after the indicated filters.
+
+| SmallGroup(64, ID) | Center images tested | Candidates for K | Extension candidates tested | Valid J |
+|---:|---:|---:|---:|---:|
+| 57 | 2 | 0 | 0 | 0 |
+| 193 | 1 | 0 | 0 | 0 |
+| 261 | 1 | 56 | 64 | 0 |
+| 262 | 1 | 56 | 64 | 0 |
+
+**Conclusion.** Order 32768 is impossible. A smallest witness of pure 2-power order must have order at least **65536**. A smallest witness of odd prime-power order has order at least $3^{15}$, and the mixed-order minimum bound is 458752. Hence every pair asked for in 20.55 has common order at least **65536**. The order-32768 exclusion uses GAP's Small Groups library and automorphism and subgroup calculations; it has not been checked in Lean.

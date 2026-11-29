@@ -17,7 +17,7 @@ The listed result folders are defaults for new work. Existing folders containing
 | [01](#m01) | Minimum base for relation algebra 61_65 | [Resolved · 21-point representation](problems/01-relation-algebra-61-65/) |
 | [02](#m02) | Binary avoidability of ABCDADC.CDADCBA | [Resolved · index 2](problems/02-formula-avoidability/) |
 | [03](#m03) | Five-cut tangram avoidance | [Resolved · t(5) = 5](problems/03-five-cut-tangrams/) |
-| [04](#m04) | Character tables and derived length | `problems/04-character-tables` |
+| [04](#m04) | Character tables and derived length | [Partial · minimum order at least 65536](problems/04-character-tables/) |
 | [05](#m05) | The 2n−2 state-avoidance bound | [Partial · rank at most three and all alphabets through five states](problems/05-state-avoidance/) |
 | [06](#m06) | Extremal total H1 persistence | `problems/06-extremal-persistence` |
 | [07](#m07) | Golomb’s punctured de Bruijn conjecture | `problems/07-punctured-de-bruijn` |
@@ -90,7 +90,7 @@ The listed result folders are defaults for new work. Existing folders containing
 
 **Scope and resolution.** Equality is up to a valid correspondence of conjugacy-class columns and irreducible-character rows, not merely equal character degrees. A construction must identify the groups, verify their derived lengths, and certify the table correspondence. Otherwise, a universal impossibility proof resolves the question.
 
-**Partial investigation:** [Order ≥ 8192, minimal-witness reductions and verification scope](problems/04-character-tables/). A [character-row obstruction](problems/04-character-tables/graded-obstruction.md) excludes the degree-one-generated graded Lazard family. The [mixed-order reduction](problems/04-character-tables/mixed-fusion.md) supplies an orbit condition and a verified consecutive-length control. The exact question remains unresolved here.
+**Partial investigation:** [Order ≥ 65536 and the finite conjugation-image exclusion](problems/04-character-tables/prime-power.md). A [character-row obstruction](problems/04-character-tables/graded-obstruction.md) excludes the degree-one-generated graded Lazard family. The [mixed-order reduction](problems/04-character-tables/mixed-fusion.md) supplies an orbit condition and a verified consecutive-length control. The exact question remains unresolved here.
 
 **Source:** [Kourovka Notebook, problem 20.55](https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/11/21tkt.pdf#page=165).
 
