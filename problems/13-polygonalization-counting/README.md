@@ -8,6 +8,14 @@ There are exact algorithms with bit running time $2^{O((k+1)\log(k+2))}L^{O(1)}$
 
 Run `python3 -B near_line.py` and `python3 -B near_hull.py` to reproduce the checks. Each script accepts a JSON array of distinct integer coordinate pairs as an input file. The proofs apply to binary rational coordinates by exact scaling. Independent review checked the geometric invariance arguments, including boundary and collinearity cases. Lean verifies the shared endpoint-placement recurrence, including exact enumeration without duplicate embeddings, and reversal normalization. The geometric compression and fixed-parameter time bounds have written proofs. All three counters also agreed on every one of the 512 subsets of a 3-by-3 integer grid.
 
+## Unrestricted approaches checked on resumption
+
+A two-sided triangulation test counts each general-position polygon once when evaluated on matching boundary orders. Its two interval recursions need the same unknown order; the one-sided version overcounts even after imposing hull order. On a six-point example it gives 44 parses for 24 polygons. The proof identifies exactly where the polynomial algorithm for optional triangular notches uses extra structure. [Two-sided test and verifier](two-sided.md) · [Notch counting](spoke-count.md).
+
+Expanding several hull sites simultaneously yields a leading coefficient accessible through polynomially many ordinary polygon counts. That coefficient counts weighted noncrossing assignments, which the notch algorithm computes in polynomial time independently of the oracle. Interior line clusters give a different weighted sector with obligatory bridges. [Simultaneous expansion](diagonal.md) · [Interior line clusters](line-ports.md).
+
+A reflection recovers a prescribed hull-edge count modulo two; rotational examples show how a fixed polygon can enter the same copy repeatedly. A separate algebraic argument rules out an exact four-terminal planar matchgate for crossing exclusion, even with independent invertible binary basis changes. These restrict specific reductions and local algorithms. [Symmetry proof and tests](symmetry.md) · [Matchgate obstruction](algebraic.md).
+
 ## Problem and scope
 
 The input is a finite set of distinct points with binary rational coordinates (signed numerator, positive denominator). Labels identify points and impose an arbitrary total order. Count straight-line simple closed polygonal curves using every point exactly once as a listed vertex. Identify rotations and reversals of the vertex list. Keep different edge sets distinct even when the point configuration has a symmetry. Allow straight angles, forbid overlap, backtracking, and intersection of nonincident edges. Return zero for fewer than three points. These conventions include no-three-collinear inputs and assign zero to wholly collinear inputs. Integer coordinates suffice for the same bit-complexity classification on rationals: scale both axes by the product of all denominators, whose bit length is at most their total bit length.
@@ -32,7 +40,7 @@ Run `python3 triangulations.py` in this directory to reproduce all four rows. Th
 
 - [Path-state analysis](algorithm.md) gives an exact recurrence and an eight-point example where two prefixes agree on their used vertices, boundary edges and immediate visibility, yet admit different numbers of completions. Run `python3 count.py` to check the witness and `python3 count.py points.json --cross-check` to compare both counters on an integer point set. [Implementation](count.py).
 - [Hardness investigation](hardness.md) proves a two-query identity for moving a probe across an edge. At a hull edge it recovers a constrained count on the augmented point set. The worked example shows why this does not immediately implement a prescribed-edge oracle on the original set. Positivity also obstructs parsimonious reductions from #SAT on general-position inputs.
-- [Lean 4 verification](lean/README.md) checks reversal normalization for rooted orders and the shared endpoint-placement recurrence. The geometry, running time, and reduction arguments are outside that formalization.
+- [Lean 4 verification](lean/README.md) checks reversal normalization for rooted orders, the endpoint-placement recurrence, and parity of the fixed sublist under an involution. The geometry, running time, and reduction arguments are outside that formalization.
 
 Nazeeh Abdul-Hadi selected TOPP 16, specified the required complexity classification and verification standards, and directed preservation of partial work. OpenAI Codex developed the arguments, implemented the checks and prepared this record. No new resolution or claim of priority is made.
 

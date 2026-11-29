@@ -32,3 +32,16 @@ assignments, and `embeddings_nodup` proves that each occurs once.
 list's length. At a matching position, an adjacent transition uses the single
 preceding entry, and a long-run transition sums all earlier entries. This
 verification covers the combinatorial multiplicity of a fixed signature.
+
+## Reflection parity
+
+Run `lean ReflectionParity.lean` from this directory with Lean 4.19.0.
+`length_mod_two_eq_fixed` proves that a duplicate-free enumeration closed
+under an involution has the same length modulo two as its fixed sublist.
+The proof recursively removes a fixed object or a pair of distinct partners.
+`selected_reversing_lifts` represents the two directions by a Boolean and
+proves that an action that reverses both directions on each fixed object
+yields exactly one lift after selecting a preferred direction. This
+formalizes the counting step in [the reflection method](../symmetry.md).
+The geometric identification of fixed cycles with one-sided paths is proved
+in the linked note.
