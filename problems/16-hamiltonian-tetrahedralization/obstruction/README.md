@@ -2,6 +2,8 @@
 
 **Partial result.** Every convex 3-polytope has a vertex tetrahedralization with at most two degree-one vertices in its face-adjacency dual graph. Thus a counterexample cannot be certified solely by proving that every tetrahedralization has at least three leaves. The bound is sharp, as the triangular prism shows. These statements leave open the existence of a Hamiltonian path.
 
+For simplicial polytopes a stronger conclusion holds. Starting from any vertex tetrahedralization, convex two-to-three flips can eliminate every bridge from the dual. [Bridge elimination proof](bridges.md)
+
 ## Proof of the leaf bound
 
 Call a polytope vertex *simple* if it has three polytope-edge neighbors. A leaf tetrahedron has exactly three boundary triangles, with one vertex $x$ common to the three. In the triangulated link of $x$, the triangle representing the tetrahedron has all three edges on the boundary. The link is a triangulated disk (intersect the star with a plane cutting off a small neighborhood of $x$), and its triangles are connected by edge adjacencies (perturb a connecting arc to avoid the finitely many vertices). Thus this triangle is the entire link. Every polytope edge at $x$ belongs to the triangulation, so its degree is at most three. Its degree is at least three by full dimension. The leaf tetrahedron therefore consists of $x$ and its three polytope-edge neighbors.
