@@ -32,16 +32,26 @@ XOR elimination certificate by kernel reduction and proves that the twenty
 binary coefficients all vanish. The statement concerns the specified
 equations on basis triples.
 
+`MixedLieWeights.lean` proves the abstract degree-four Lie consequences of
+the distinct-weight and polarized repeated-weight identities. It works with
+Mathlib Lie rings and an additive weight group with no nonzero
+element killed by doubling. It assumes zero-weight vanishing and
+compatibility of homogeneous weights with brackets. When the homogeneous
+elements generate the Lie ring additively, the fourth lower central term
+is zero and every pair of commutators brackets to zero. The proof needs additive cancellation of doubling in
+the Lie ring, so it also applies in characteristic three. Deriving the two
+identities from the group fusion hypothesis remains outside this Lean file.
+
 The Lake project pins Lean 4.19.0 and Mathlib v4.19.0.
-Build all three files from this directory with an Elan-managed toolchain:
+Build the Lean files from this directory with an Elan-managed toolchain:
 
 ```sh
-lake exe cache get Mathlib.Algebra.Group.Conj Mathlib.Data.Complex.Basic Mathlib.GroupTheory.Solvable Mathlib.RepresentationTheory.Character
+lake exe cache get Mathlib.Algebra.Group.Conj Mathlib.Algebra.Lie.Nilpotent Mathlib.Data.Complex.Basic Mathlib.GroupTheory.Solvable Mathlib.RepresentationTheory.Character
 lake build
 ```
 
 The first command fetches precompiled Mathlib dependencies. The build reports
-the axioms used by the problem definition and the shear-lift theorem. The
+the axioms used by the problem definition, the shear-lift theorem, and the weight argument. The
 support and shear-lift results can also be checked with Lean 4.19.0 alone:
 
 ```sh
@@ -54,6 +64,6 @@ same cache tool through Lean:
 
 ```sh
 lake build mathlib/Cache.Main
-lake env lean --run .lake/packages/mathlib/Cache/Main.lean get Mathlib.Algebra.Group.Conj Mathlib.Data.Complex.Basic Mathlib.GroupTheory.Solvable Mathlib.RepresentationTheory.Character
+lake env lean --run .lake/packages/mathlib/Cache/Main.lean get Mathlib.Algebra.Group.Conj Mathlib.Algebra.Lie.Nilpotent Mathlib.Data.Complex.Basic Mathlib.GroupTheory.Solvable Mathlib.RepresentationTheory.Character
 lake build
 ```

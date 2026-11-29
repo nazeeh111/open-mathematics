@@ -90,7 +90,7 @@ The listed result folders are defaults for new work. Existing folders containing
 
 **Scope and resolution.** Equality is up to a valid correspondence of conjugacy-class columns and irreducible-character rows, not merely equal character degrees. A construction must identify the groups, verify their derived lengths, and certify the table correspondence. Otherwise, a universal impossibility proof resolves the question.
 
-**Partial investigation:** [Order ≥ 65536 and the finite conjugation-image exclusion](problems/04-character-tables/prime-power.md). A [character-row obstruction](problems/04-character-tables/graded-obstruction.md) excludes the degree-one-generated graded Lazard family. The [mixed-order reduction](problems/04-character-tables/mixed-fusion.md) supplies an orbit condition and a verified consecutive-length control. The exact question remains unresolved here.
+**Partial investigation:** [Order ≥ 65536 and the finite conjugation-image exclusion](problems/04-character-tables/prime-power.md). A [character-row obstruction](problems/04-character-tables/graded-obstruction.md) excludes the degree-one-generated graded Lazard family. The [mixed-order theorem](problems/04-character-tables/mixed-large-prime.md) excludes odd kernel primes for a smallest mixed witness and gives a mixed minimum of at least 3,670,016. The exact question remains unresolved here.
 
 **Source:** [Kourovka Notebook, problem 20.55](https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/11/21tkt.pdf#page=165).
 
