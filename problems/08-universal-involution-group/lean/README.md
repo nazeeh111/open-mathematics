@@ -25,4 +25,4 @@ lean -o Universal.olean Universal.lean
 LEAN_PATH=. lean Verify.lean
 ```
 
-The importing module also proves that every iterated left-normed commutator of the marking has square one. Its two commutator theorems use no axioms. The other printed dependencies are confined to Lean’s standard `propext` and `Quot.sound`. The quotient orders and the residual criterion are proved in the accompanying mathematical notes and Python calculations.
+The importing module also proves that every iterated left-normed commutator of the marking has square one. The square-one theorems use no axioms. It also checks that the commutator of two square-one inputs is symmetric and commutes with its last input, using only `propext`. The other printed dependencies are confined to Lean’s standard `propext` and `Quot.sound`. The quotient orders and the residual criterion are proved in the accompanying mathematical notes and Python calculations.

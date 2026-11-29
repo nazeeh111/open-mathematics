@@ -147,7 +147,7 @@ The listed result folders are defaults for new work. Existing folders containing
 
 **Scope and resolution.** Finiteness is not assumed: an exact finite order or a proof of infinitude resolves the target. The relation applies to all involutions, not just the four listed generators. A representation, finite quotient or presentation imposing only generator-pair relations does not by itself determine the universal group. Computational certificates must justify the universal upper and lower bounds they claim.
 
-**Partial result (29 November 2026).** The largest quotient of nilpotency class at most seven has order $2^{164}$. Finiteness and the order of the full group remain open. [Proofs, computational certificates and Lean verification](problems/08-universal-involution-group/).
+**Partial result (29 November 2026).** The largest quotient of nilpotency class at most seven has order $2^{164}$. Finiteness reduces to 15,922 commutator tests. The exact order of the full group remains open. [Proofs, computational certificates and Lean verification](problems/08-universal-involution-group/).
 
 **Source:** [Kourovka Notebook, problem 20.50](https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/11/21tkt.pdf#page=164).
 

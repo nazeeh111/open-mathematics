@@ -23,3 +23,23 @@ The same list has a direct description. Start with either `01203` or `0123`, and
 ## Reproduction
 
 Run `python3 residual_words.py` from this directory. The verifier prints counts by reduction and a SHA-256 fingerprint of the surviving digit words in lexicographic order, with one newline per word. The successive counts are 265,721 after labeling and omission of adjacent repeats, 177,148 after first-pair symmetry, 174,076 with full support, 49,208 after the rank-three prefix test, 21,616 after the internal block test, and 17,048 after identifying equal weight-four prefixes. The final fingerprint is `11872d74db02295a00d077720e1eed37b609e733463084f303001671bbb82615`. The count is a reduction of the finiteness question. The surviving word values in $G$ remain undetermined.
+
+## Further reductions in the universal group
+
+Of the 17,048 words above, **1,126 vanish in the universal group** by additional three-involution identities. The remaining **15,922** still give a necessary and sufficient test for finiteness. Their values remain unknown.
+
+For a direct example, take arbitrary involutions $a,b,c,d$ and put $B=[b,a]$, $C=[c,a]$, $D=[d,a]$. In the exact rank-three group the identity
+$$
+[[[u,a],v],a]=[[u,a],[v,a]]
+$$
+holds. It transfers to any three square-one elements by universality. Successive applications and symmetry of the first commutator give
+$$
+[a,b,c,a,d,a,b,a,c,a]=[B,C,D,B,C]=1.
+$$
+The last group has at most three square-one generators and class at most four. This kills every extension of the prefix 0120301020 regardless of the length of the extension.
+
+The [tree calculation](tree_reduction.py) stores a bracket as an unordered pair since the commutator of two square-one elements equals its inverse. It applies the displayed rank-three identity in both directions. For a node with several such expressions, the calculation records its possible decompositions into brackets of at most three distinct subexpressions. All subexpressions are square-one. A decomposition on one, two or three such inputs vanishes when its number of leaves exceeds one, two or four, respectively. This follows from the nilpotency class bound, since bracketing elements of weights $i,j$ yields weight at least $i+j$.
+
+Two other checks use centralizers. A bracket commutes with both its inputs, and any element commuting with both inputs commutes with their bracket. Also, if $[s,v]=1$, then $[[s,t],v]=1$ if and only if $[[v,t],s]=1$. To verify the forward implication, the [rank-three checker](tree_models.py) starts in the order-2048 model and closes the identity under conjugation by the marking and left multiplication by the two hypothesized relators. It reaches the conclusion word. Every element reached belongs to the normal closure of the hypotheses, so the implication holds for every square-one substitution. Interchanging $s$ and $v$ gives the converse. The same checker tests the displayed unconditional identity and all 243 weight-five marking commutators for the class bound.
+
+Run `python3 tree_reduction.py`. The input digest agrees with the 17,048-word list above. The first pass proves 712 word values zero. Testing centrality of the remaining prefixes and final brackets brings the total to 1,126. The SHA-256 of the 15,922 remaining digit words, sorted with one newline after each, is `10daa565fdd7efdf40c947dfe0895c9ad345bac793d54d47e78275bcd09c9910`. The reduction makes no assertion of independence among the remaining tests.
