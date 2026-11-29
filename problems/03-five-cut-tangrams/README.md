@@ -2,9 +2,11 @@
 
 **The exact value is t(5) = 5.** Every word of length 32 on four letters contains a factor of cut number at most five. A uniform encoding of an infinite eleven-letter Dejean word gives an infinite avoiding word on five letters.
 
-[Paper (PDF)](paper.pdf) · [Standalone LaTeX](paper.tex) · [Status and contributions](STATUS.md) · [Lean verification](lean/README.md)
+[Paper (PDF)](paper.pdf) · [Standalone LaTeX](paper.tex) · [Status and contributions](STATUS.md) · [Lean proof and replay](lean/README.md)
 
 Nazeeh Abdul-Hadi developed the autonomous research framework, selected the problem, directed the investigation, and set the proof and independent verification requirements. OpenAI Codex developed the argument, found the codebook, implemented the computations and formalization, and drafted the manuscript.
+
+Lean 4.19.0 checks the exact finite-alphabet theorem from the direct cut definition. It constructs an infinite avoiding word over five letters and excludes every smaller alphabet. It also checks that the length-32 threshold on four letters is sharp. The [acceptance theorem](lean/ExactAudit.lean) uses only propositional extensionality, classical choice and quotient soundness.
 
 ## Replay the proof
 
@@ -20,4 +22,4 @@ The [upper codebook](codebook/candidate.txt) consists of eleven words of length 
 
 [Codeword discovery and second construction](codebook/README.md) · [Elementary source counting proof](entropy/) · [Obstruction to using a five-letter Dejean word directly](upper/) · [Alternative pattern estimates](four/)
 
-To compile the manuscript, run `tectonic paper.tex` or run `pdflatex paper.tex` twice. All eleven codewords are printed in the appendix.
+To compile the manuscript, run `tectonic paper.tex` or run `pdflatex paper.tex` twice. All seventeen codewords of the kernel-checked construction are printed in the appendix. The first eleven also support the shorter proof from Dejean’s theorem.
