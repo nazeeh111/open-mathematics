@@ -8,6 +8,8 @@
 
 **Separation follow-up.** One exhaustive SAT decider has polynomial-size random-access circuits describing its complete computation on each input. A polynomial-time compiler correct on satisfiable inputs would decide SAT. The [hierarchy and succinct-history audit](succinct-histories.md) shows why checking a supplied circuit and asserting compactness for all machines introduce different complexity requirements.
 
+**Direct retrieval.** On a degree-three expander request graph, short-distance access and small coordinate buckets force many distinct hints, even for nonlinear schemes with unrestricted computation. At the polynomial parameter scale there must be exponentially many hint values. This covers direct geographic retrieval and the weaker task of returning each edge clause's truth value. [Cut bound and proof](direct-retrieval.md)
+
 ## Decision problem and reductions
 
 Over binary strings, let P consist of languages decided by one deterministic Turing machine halting on every input of length L within C(L+1)^d steps, with fixed C,d. NP admits polynomially bounded witnesses checked by a deterministic polynomial-time verifier. Equivalently it uses nondeterministic polynomial time with an accepting path exactly on the yes instances. The question is whether every NP language is in P. For equality, one common decider suffices for 3-SAT, with ill-formed encodings rejected. For separation one NP language must defeat **every** deterministic polynomial-time decider.
