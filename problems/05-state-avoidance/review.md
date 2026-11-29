@@ -1,0 +1,8 @@
+# Verification record
+
+The review used fresh-context Codex workers and Stack+ snapshots of the project sources. Packet IDs below identify the frozen local reviews. The result files linked here can be read and replayed directly from the repository.
+
+- Packet `9da4cca73a1e338fcd85d42df415e8cb37653aa4f20ba5b627091d0a63bdfb80` covered [the finite checker](finite/paths.cpp), its counts, and the original Lean pair and rank-two interfaces. The reviewer checked suffix trimming, subset containment shortcuts, symmetry reduction and branching over alphabets. It flagged that 66 positive-control survivors count search branches and do not establish 66 distinct automata. The [finite search report](finite/) uses that interpretation.
+- Packet `a45faaec6fe9aba9ccab675bf718d485e6f61a70e02cf4ed678a656f19381f70` covered the rank-three argument. The reviewer checked the pair equality case, the common exceptional state, exhaustion of the triples, uniqueness of the hard pair, the n=4 endpoint and the published avoid-or-compress lemma.
+- The lead independently compiled and replayed the finite checker, and built Lean and ran both consumer acceptance files. The checks reported exactly the expected standard axioms for the proved interfaces. See the [Lean verification scope](lean/) and [finite run counts](finite/counts.txt).
+- Packet `809437b91de103e35dc023969b12236f041e1f166820074e3aba5d33d337d06b` covered the self-contained affine argument, short low-rank word consequences and the two approaches tested on the published family. The reviewer checked the stationary equations and the inverse image of q₁ under bba against the primary source. The polynomial and dimension estimates matched the stated restricted claims.
