@@ -1,5 +1,4 @@
 import MapFolding
-import Std.Tactic.BVDecide
 
 namespace MapFolding
 
@@ -23,10 +22,9 @@ theorem propagationObstruction_restrictions :
     ValidRestriction propagationObstruction obstructionRank 2 := by
   exact ⟨restriction_of_check _ _ _ (by decide), restriction_of_check _ _ _ (by decide)⟩
 
-set_option maxHeartbeats 3000000 in
 /-- The relevant directions and same-side constraints are inconsistent. -/
 private theorem constraints_unsat
-    {r1 r2 r3 r4 r5 r6 r7 r8 r10 r11 r12 r13 r14 r15 r16 r17 : BitVec 5}
+    {r1 r2 r3 r4 r5 r6 r7 r8 r10 r11 r12 r13 r14 r15 r16 r17 : Nat}
     (edge_1_2 : r1 < r2)
     (edge_2_8 : r2 < r8)
     (edge_3_2 : r3 < r2)
@@ -46,10 +44,6 @@ private theorem constraints_unsat
     (edge_15_16 : r15 < r16)
     (edge_16_10 : r16 < r10)
     (edge_16_17 : r16 < r17)
-    (distinct_2_6 : r2 ≠ r6)
-    (distinct_2_7 : r2 ≠ r7)
-    (distinct_2_14 : r2 ≠ r14)
-    (distinct_2_15 : r2 ≠ r15)
     (distinct_3_6 : r3 ≠ r6)
     (distinct_3_7 : r3 ≠ r7)
     (distinct_3_8 : r3 ≠ r8)
@@ -91,17 +85,44 @@ private theorem constraints_unsat
     (side_7 : ¬ ((r15 < r16 ∧ r16 < r14 ∧ r14 < r17) ∨
         (r16 < r15 ∧ r15 < r17 ∧ r17 < r14)))
     : False := by
-  bv_decide
+  -- Each step uses the directed inequalities and a single same-side hinge pair.
+  rcases Nat.lt_trichotomy r3 r7 with branch | eq | branch
+  · have forced_3_6 : r3 < r6 := by
+      clear side_1 side_2 side_3 side_4 side_5 side_6 side_7
+      omega
+    have forced_14_3 : r14 < r3 := by
+      clear side_0 side_2 side_3 side_4 side_5 side_6 side_7
+      omega
+    have forced_14_4 : r14 < r4 := by
+      clear side_0 side_1 side_2 side_4 side_5 side_6 side_7
+      omega
+    have forced_16_14 : r16 < r14 := by
+      clear side_0 side_1 side_2 side_3 side_4 side_5 side_7
+      omega
+    clear side_0 side_1 side_2 side_3 side_4 side_5 side_6
+    omega
+  · exact distinct_3_7 eq
+  · have forced_7_4 : r7 < r4 := by
+      clear side_0 side_1 side_3 side_4 side_5 side_6 side_7
+      omega
+    have forced_16_7 : r16 < r7 := by
+      clear side_0 side_1 side_2 side_3 side_4 side_6 side_7
+      omega
+    have forced_16_6 : r16 < r6 := by
+      clear side_0 side_1 side_2 side_3 side_5 side_6 side_7
+      omega
+    have forced_14_16 : r14 < r16 := by
+      clear side_0 side_1 side_2 side_3 side_4 side_5 side_6
+      omega
+    clear side_0 side_1 side_2 side_3 side_4 side_5 side_7
+    omega
 
 theorem propagationObstruction_no_stack :
     ¬ ∃ below, ValidStack propagationObstruction below := by
   intro existsStack
   obtain ⟨rank, accepted⟩ := (exists_rank_iff_validStack _).mpr existsStack
   have order := (check_iff _ _).mp accepted
-  let b (c : Cell 6) : BitVec 5 := BitVec.ofNatLT (rank c).val (by
-    have := (rank c).isLt
-    change _ < 32
-    omega)
+  let b (c : Cell 6) : Nat := (rank c).val
   have convert (x y : Cell 6) : b x < b y ↔ rank x < rank y := Iff.rfl
   have neq (x y : Cell 6) (h : x ≠ y) : b x ≠ b y := by
     intro equal
@@ -132,10 +153,6 @@ theorem propagationObstruction_no_stack :
   · exact (convert _ _).mpr (order.2.2.2.1 (.inr (2, 3)))
   · exact (convert _ _).mpr (order.2.2.2.1 (.inl (1, 4)))
   · exact (convert _ _).mpr (order.2.2.2.1 (.inr (2, 4)))
-  · exact neq (0, 2) (1, 0) (by decide)
-  · exact neq (0, 2) (1, 1) (by decide)
-  · exact neq (0, 2) (2, 2) (by decide)
-  · exact neq (0, 2) (2, 3) (by decide)
   · exact neq (0, 3) (1, 0) (by decide)
   · exact neq (0, 3) (1, 1) (by decide)
   · exact neq (0, 3) (1, 2) (by decide)
