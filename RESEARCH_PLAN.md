@@ -155,9 +155,11 @@ The listed result folders are defaults for new work. Existing folders containing
 **Result folder:** `problems/10-golay-pairs`.
 
 **Question.** Does any binary aperiodic Golay complementary pair have positive length outside
-$$
+
+```math
 \{2^a10^b26^c:a,b,c\in\mathbb Z_{\ge0}\}?
-$$
+```
+
 
 **Definitions and resolution.** A pair $u,v\in\{-1,+1\}^N$ is complementary when the sum of their aperiodic autocorrelations is zero at every nonzero lag. An exact pair at a length outside the displayed family resolves existence positively; a universal exclusion resolves it negatively. Periodic or nonbinary pairs are different objects. Exhaustive exclusion of finitely many lengths is partial.
 
@@ -258,10 +260,12 @@ $$
 **Result folder:** `problems/18-qubit-entropy-additivity`.
 
 **Question.** For every qubit-to-qubit completely positive trace-preserving map $\Phi$, including nonunital maps, and every finite-dimensional channel $\Omega$, is
-$$
+
+```math
 S_{\min}(\Phi\otimes\Omega)=S_{\min}(\Phi)+S_{\min}(\Omega),
 \qquad S_{\min}(\Lambda)=\min_\rho S(\Lambda(\rho))?
-$$
+```
+
 Here $S$ is von Neumann entropy.
 
 **Resolution.** A proof covers arbitrary finite-dimensional partners. A counterexample supplies valid finite channels and an input giving a rigorously certified strict violation, including valid bounds for the individual minimum-output entropies. Heuristic individual minima do not certify a violation. Two-qubit-only, unital-only or Rényi-entropy results address narrower or different questions.
@@ -275,10 +279,12 @@ Here $S$ is von Neumann entropy.
 **Result folder:** `problems/19-integer-lattice-tiles`.
 
 **Question.** Do convex bodies $K_n$ tile $\mathbb R^n$ by translations in the fixed lattice $\mathbb Z^n$, with disjoint interiors, while
-$$
+
+```math
 \frac{\operatorname{area}(\partial K_n)}
 {\operatorname{area}(\partial B_n)}\longrightarrow\sqrt2,
-$$
+```
+
 where $B_n$ is a Euclidean ball of the same volume as $K_n$?
 
 **Scope and resolution.** Preserve convexity, Euclidean boundary area and the fixed integer lattice in every dimension. The varying-lattice result identified in the supplied plan does not settle Novaga–Song Question 16. A resolution is such an asymptotic family with proof, or a proof that no such family exists.
