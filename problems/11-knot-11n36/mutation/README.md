@@ -1,0 +1,5 @@
+# Visible cuts of the diagram carrying the mutant band
+
+Run `python visible.py` with SnapPy 3.3.2, Spherogram 2.4.1 and NetworkX 3.7. In the 11n44 diagram the script enumerates connected four-edge partitions up to exchanging sides, omitting a one-crossing side. It tries the three double transpositions of the terminal strands and the allowed planar reconnections, screening matches by numerical SnapPy isometry extending to the link. Five partitions are tested. Both recognized reconnections to 11n36 occur on the set of crossings 0 through 4. See [the signed diagram replay](../concordance/replay.py) for a combinatorial verification of a matching mutation.
+
+The four crossing edges of that cut are PD strands 7, 10, 12 and 21. The published band's feet are on strand 4, with both endpoints inside, and strand 18, with both endpoints outside. Assigning the new band crossing to either side changes the cut length from four to six. Any sphere realizing this displayed cut therefore intersects the band. The [Lean checker](../lean/VisibleCut.lean) verifies these two counts on the fixed graph. Other isotopies of the knot or band are unrestricted.

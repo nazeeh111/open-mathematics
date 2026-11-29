@@ -1,0 +1,29 @@
+#!/bin/sh
+# Quick proof certificates. Long enumerations have their own replay commands.
+set -eu
+cd "$(dirname "$0")"
+check_python=${PYTHON:-python3}
+"$check_python" topological/check.py
+"$check_python" upper/check.py
+"$check_python" cover/check_mutant_filling.py
+"$check_python" concordance/replay.py
+"$check_python" concordance/ribbon_minimal.py
+"$check_python" surgery/diagram.py
+"$check_python" surgery/torsion.py
+"$check_python" surgery/graph_torsion.py
+"$check_python" surgery/irreducible.py
+"$check_python" torsion_candidates/check.py
+mkdir -p .work/lean
+cd lean
+run_lean() {
+    if command -v lean >/dev/null 2>&1; then
+        lean "$@"
+    else
+        nstack-extra lean "$@"
+    fi
+}
+for module in VisibleCut Alexander Ribbon CapOrder; do
+    run_lean -DwarningAsError=true -o "../.work/lean/$module.olean" "$module.lean"
+done
+export LEAN_PATH=../.work/lean
+run_lean -DwarningAsError=true Check.lean

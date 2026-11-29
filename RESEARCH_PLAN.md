@@ -24,7 +24,7 @@ The listed result folders are defaults for new work. Existing folders containing
 | [08](#m08) | Order of the universal involution group G4 | `problems/08-universal-involution-group` |
 | [09](#m09) | Complexity of 3×n map folding | [Partial · quadratic strip merge and exact exponential search](problems/09-map-folding/) |
 | [10](#m10) | A new binary aperiodic Golay length | [Finite result · 116 and 148 excluded](problems/10-golay-pairs/) |
-| [11](#m11) | Smooth nonorientable four-genus of 11n36 | `problems/11-knot-11n36` |
+| [11](#m11) | Smooth nonorientable four-genus of 11n36 | [Partial · locally flat genus 1, smooth genus 1 or 2](problems/11-knot-11n36/) |
 | [12](#m12) | LOCC discrimination of three maximally entangled states | [Partial · rank-two first measurement and two-way protocols](problems/12-locc-triples/) |
 | [13](#m13) | Exact counting of simple polygonalizations | `problems/13-polygonalization-counting` |
 | [14](#m14) | NP membership of pallet loading | [Partial · exponential block-list lower bound](problems/14-pallet-loading/separated-vacancies.md) |
