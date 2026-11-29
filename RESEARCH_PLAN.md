@@ -23,7 +23,7 @@ The listed result folders are defaults for new work. Existing folders containing
 | [07](#m07) | Golomb’s punctured de Bruijn conjecture | `problems/07-punctured-de-bruijn` |
 | [08](#m08) | Order of the universal involution group G4 | `problems/08-universal-involution-group` |
 | [09](#m09) | Complexity of 3×n map folding | `problems/09-map-folding` |
-| [10](#m10) | A new binary aperiodic Golay length | `problems/10-golay-pairs` |
+| [10](#m10) | A new binary aperiodic Golay length | [Partial · length-106 exclusions](problems/10-golay-pairs/) |
 | [11](#m11) | Smooth nonorientable four-genus of 11n36 | `problems/11-knot-11n36` |
 | [12](#m12) | LOCC discrimination of three maximally entangled states | `problems/12-locc-triples` |
 | [13](#m13) | Exact counting of simple polygonalizations | `problems/13-polygonalization-counting` |
@@ -171,6 +171,8 @@ The listed result folders are defaults for new work. Existing folders containing
 
 
 **Definitions and resolution.** A pair $u,v\in\{-1,+1\}^N$ is complementary when the sum of their aperiodic autocorrelations is zero at every nonzero lag. An exact pair at a length outside the displayed family resolves existence positively; a universal exclusion resolves it negatively. Periodic or nonbinary pairs are different objects. Exhaustive exclusion of finitely many lengths is partial.
+
+**Partial result:** [Length-106 restrictions and reproducible search](problems/10-golay-pairs/). The general length question remains open in this investigation.
 
 **Source:** [Cited Golay-pair paper](https://arxiv.org/abs/1602.03722).
 

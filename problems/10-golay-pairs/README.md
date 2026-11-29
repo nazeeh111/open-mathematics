@@ -1,0 +1,51 @@
+# 10 · Binary aperiodic Golay lengths — partial result
+
+**The existence question remains unresolved here.** At length 106, no binary mate exists for any affine ordering of either row of the four periodic pairs of Wu and Peng, including alternating sign changes. The search below allows the mate to range over every binary sequence. A separate necessary condition excludes a row with an order-13 multiplier symmetry on even one parity layer. These restrictions leave other rows at 106 and infinitely many other lengths untreated.
+
+## Status checked 29 November 2026
+
+The [research plan](../../RESEARCH_PLAN.md#m10) asks for a binary pair at positive length outside the products of 2, 10 and 26, or a universal proof of exclusion. Schmidt describes the known family and the finite exclusion in §5 of [Sequences with small correlation](https://arxiv.org/abs/1602.03722). Borwein and Ferguson carried out the [search through length 100](https://www.norbertwiener.umd.edu/crowds/documents/borwein_ferguson.pdf). Jedwab identifies 106 as the first open length in [What can be used instead of a Barker sequence?](https://www.sfu.ca/~jed/Papers/Jedwab.%20Barker%20Sequence%20Alternatives.%202008.pdf).
+
+Searches for binary Golay lengths, aperiodic length 106, recent constructions and a proof of the length conjecture located no resolution of the exact question. The [length-90 construction](https://arxiv.org/abs/2408.15611) and the four [length-106 constructions of Wu and Peng, Theorem 1](https://hexagonmath.org/pdf/2611.01342v1) use periodic correlations. For a row of length n write C(k) for its ordinary, nonwrapping autocorrelation. At lag k between 1 and n−1 the periodic sum is C(k)+C(n−k). Cancellation of this sum allows its two terms to be nonzero. Since 106 has prime divisor 53, a successful aperiodic lift here would settle entry 10.
+
+## An arithmetic restriction on every possible row at 106
+
+For a binary row x put X(z) = Σ xⱼ zʲ. The Laurent product X(z)X(1/z) has constant coefficient n and coefficients Cₓ(k) at both exponents ±k. Thus complementarity gives |X(z)|²+|Y(z)|²=2n everywhere on the unit circle. At z=1 and z=−1 the two row values are even integers and their squares sum to 212. Dividing both by 2 reduces this to the squares summing to 53. Checking 0² through 7² gives only 2²+7². Hence each of the two evaluations gives absolute row values 4 and 14 in some order.
+
+Write E and O for the sums of the 53 even-indexed and 53 odd-indexed entries of one row. Both sums are odd. If |X(1)|=|X(−1)| then E+O=±(E−O), forcing O=0 or E=0. Consequently the two evaluations of this same row have absolute values 4 and 14. Taking half their sum and half their difference proves **{|E|,|O|}={5,9}**. This applies to either row, with no hypotheses on the mate beyond binary complementarity.
+
+For either parity layer write its index as t in the field of 53 elements. Suppose its signs are invariant under t ↦ c+u(t−c), for any center c and any element u of order 13. Every noncentral orbit has size 13, so the layer sum is congruent to its central sign modulo 13. None of ±5, ±9 is congruent to ±1 modulo 13. This rules out the entire symmetry class, including different centers in different layers and arbitrary signs on the other layer. It also rules out invariance under a group containing such a multiplier. A count sharpens this restriction. Negate a layer for counting purposes so its sum is positive. The number of negative signs is 22 for sum 9 and 24 for sum 5. For a multiplier of order h dividing 52 this count must be 0 or 1 modulo h, according to the central sign. Thus h divides 22 or 21 in the first case, and 24 or 23 in the second. The layer of magnitude 9 permits only h=1,2, and the layer of magnitude 5 permits only h=1,2,4. Even after fixing E=9 and O=5 there are binomial(53,22)·binomial(53,24) possible first rows before other constraints.
+
+The same evaluation gives an infinite restricted exclusion. Let n=2p for an odd prime p≥7. Suppose each of the two parity layers of one row is constant on the translated quadratic residues and on the translated nonresidues modulo p, allowing an independent center and central sign. Each layer sum then has absolute value in {1,p−2,p}. The bound at ±1 gives |E|+|O|=max(|E+O|,|E−O|)≤2√p. A large layer would give at least p−1>2√p. Both layer sums must therefore have magnitude 1. At one of ±1 this row vanishes, so the mate has integer value with square 4p, impossible for prime p. This excludes every binary mate for this construction at every such prime. The hypothesis that both layers have the indicated symmetry is essential to the argument.
+
+## Fixed-row search and proof of coverage
+
+The input for each published pair is a 106-bit mask defining A(j)=1−2 bit(j). The paper defines B(23j+h)=ε(−1)ʲ A(j), indices modulo 106. For each mask [search.cpp](search.cpp) tests A(si+t) for each unit s in [1,52] and all 106 offsets t. There are 26 steps per mask and 11,024 indexed searches in total. Units in [54,105] follow by reversing a length-106 row, with the offset adjusted. Reversing preserves every aperiodic autocorrelation. Negation preserves it too, and alternation multiplies the correlation at lag k by (−1)ᵏ, so alternating both rows preserves existence of a mate. Every unit modulo 106 is odd. Substituting the inverse affine map in the formula for B therefore expresses every affine ordering of B as a signed alternating affine ordering of A. The search covers those rows as well.
+
+For fixed x, set T(k)=−Cₓ(k). Normalize y₀=1 by global negation. At depth d fill indices d and r=n−1−d with all possible signs. For k=r the contributing index pairs are exactly (i,i+r) with 0≤i≤d. Both endpoints of each product are assigned. A mismatch with T(r) rules out every completion of that branch. Otherwise descend until all indices are assigned and check every positive lag. Induction on the number of remaining coordinates proves exhaustive coverage. The program first compares its decisions for every binary row through length eight with direct enumeration of every possible mate. For each of the four published masks it then reports 2,756 tested orderings and zero mates.
+
+There is also a short independent obstruction for each of the eight original row orderings. [spectral.py](spectral.py) evaluates the row polynomial at a rational point on the unit circle using Gaussian integer arithmetic. In published order, the floors of the two squared norms are (215,320), (228,218), (362,577) and (256,402). Each exceeds 212, whereas a mate would make the two nonnegative squared norms sum to 212.
+
+## Where a roots-of-unity descent stops
+
+[roots.py](roots.py) gives two rows of 32 signed residue sums. Their cyclic autocorrelations add to 212 at zero and zero at every other residue. Taking the discrete Fourier transform of that autocorrelation identity gives |X(z)|²+|Y(z)|²=212 at **every 32nd root of unity**. Each residue sum has the parity and magnitude required to fill its class with signs at length 106, and the script constructs the corresponding binary rows. This is an exact feasibility witness for that relaxation. Its displayed lift has combined aperiodic lag-one correlation 82.
+
+In fact, no arrangement of the signs within these particular residue classes can give a pair. Write Dⱼ=xⱼyⱼ. At lag k the summand xᵢxᵢ₊ₖ+yᵢyᵢ₊ₖ is nonzero precisely when DᵢDᵢ₊ₖ=1. Cancellation forces the number of nonzero summands to be even, since each equals ±2. Hence the product of DᵢDᵢ₊ₖ over i=0,…,n−k−1 is (−1)ⁿ⁻ᵏ. Dividing the identities at k and k+1 (using the empty product at n) gives DₖDₙ₋₁₋ₖ=−1 for 1≤k<n. Reflection gives the same rule at k=0. For n>1 this is Golay’s mirror rule, proved in [Borwein and Ferguson, Proposition 2.1(ii)](https://www.norbertwiener.umd.edu/crowds/documents/borwein_ferguson.pdf).
+
+Reflection about index 105/2 interchanges residue classes 16 and 25 modulo 32. In class 16 the row sums are 3 and −3 on three positions, forcing D=−1 throughout. In class 25 the sums are −1 and 3, forcing just one positive product. The mirror rule requires three. Thus a proof or search using these root conditions alone loses a constraint that already decides the fate of this entire branch.
+
+## Reproduction and scope
+
+Run from this folder with Clang or GCC (unsigned 128-bit integer support), Python 3, and Lean 4.19.0.
+
+```sh
+c++ -std=c++17 -O3 search.cpp -o search.local
+./search.local
+python3 spectral.py
+python3 roots.py
+(cd lean && lean Golay.lean)
+```
+
+[Golay.lean](lean/Golay.lean) states the full question as a proposition and verifies the inverse affine index, a failing lag of each raw pair, and the pruning lemma for every row length. It also checks the arithmetic restriction on layer sums given the two spectral identities, the layer-sum equations and parity. The deduction of those hypotheses from complementarity is proved above. Its kernel proofs use standard Lean foundations. The reported axiom dependencies are propext, Quot.sound and, for the layer arithmetic, Classical.choice. The C++ branch enumeration and spectral arithmetic run separately. An unrestricted search at 106 would have to cover rows beyond these affine orbits. An all-length nonexistence proof would additionally need a uniform restriction or a complete descent to the generating lengths.
+
+Nazeeh Abdul-Hadi selected the problem, directed the investigation and specified the exact verification and publication criteria. OpenAI Codex conducted the literature check, developed the partial arguments, wrote and executed the search and formalization, and drafted this record. The four periodic constructions belong to Wu and Peng.
