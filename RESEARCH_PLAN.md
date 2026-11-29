@@ -156,7 +156,7 @@ The listed result folders are defaults for new work. Existing folders containing
 
 ### 09. Complexity of 3×n map folding
 
-**Partial results.** The unrestricted complexity remains open. A uniform horizontal seam reduces to two rows. Unique strip topological orders admit quadratic recognition. General inputs admit a polynomial-space singly exponential search. Lean verifies counterexamples to the common-middle-order strip test and its strengthening by pairwise order propagation. [Argument, code and formal verification](problems/09-map-folding/)
+**Partial results.** The unrestricted complexity remains open. A uniform horizontal seam reduces to two rows. Unique strip topological orders admit quadratic recognition. Exact search uses linear working bits and singly exponential time. A disjointness reduction proves a matching one-pass space lower bound, including for bounded-error algorithms. Lean verifies counterexamples to the common-middle-order strip test and its strengthening by pairwise order propagation. [Argument, code and formal verification](problems/09-map-folding/)
 
 **Question.** Can unrestricted flat foldability of a $3\times n$ square-grid crease pattern with prescribed mountain–valley labels be recognized in polynomial time?
 

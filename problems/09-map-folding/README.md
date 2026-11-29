@@ -68,6 +68,10 @@ When both strip hinge graphs have unique topological orders, a full witness can 
 
 For arbitrary prescribed strip orders, Boolean clauses characterize which shuffles avoid crossings. A six-column example needs the ternary clauses. Some feasible pairs of strip orders force arbitrarily many alternations of the two outer rows within one gap. Prescribing only mountain–valley labels leaves the strip orders free. [Shuffle constraints](shuffle-constraints.md) · [Unbounded-switch construction](gap_switches.md)
 
+### Tight one-pass memory bound
+
+A family of fully labeled three-row maps folds exactly when two encoded sets are disjoint. Any bounded-error algorithm using $p$ left-to-right passes needs $\Omega(n/p)$ bits of state. In particular a constant number of passes requires linear memory even with a uniform seam. A deterministic algorithm can buffer the input and enumerate succinct layer certificates using $O(n)$ total working bits and $O^*(432^n)$ time. These results settle the one-pass space cost while leaving polynomial-time random-access recognition open. [Reduction and lower bound](streaming.md) · [Linear-bit upper bound](succinct.md)
+
 ## Reproduction and formal scope
 
 From this directory run the following commands with Python 3.10+, a C++20 compiler and Lean 4.19.0. All computations are local and use the standard libraries.
@@ -85,6 +89,7 @@ mkdir -p .build
 lean -o .build/MapFolding.olean MapFolding.lean
 LEAN_PATH=.build lean -o .build/PropagationObstruction.olean PropagationObstruction.lean
 lean -o .build/GapMerge.olean GapMerge.lean
+lean -o .build/StreamEquality.olean StreamEquality.lean
 LEAN_PATH=.build lean Audit.lean
 ```
 

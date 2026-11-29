@@ -1,7 +1,10 @@
 import PropagationObstruction
 import GapMerge
+import StreamEquality
 #print axioms MapFolding.exists_rank_iff_validStack
 #print axioms MapFolding.stripCounterexample_no_stack
 #print axioms MapFolding.propagationObstruction_no_stack
 #print axioms MapFolding.propagationObstruction_stable
 #print axioms MapFolding.GapMerge.alternates_iff_turn
+#print axioms MapFolding.StreamEquality.one_pass_configurations
+#print axioms MapFolding.StreamEquality.multi_pass_memory
