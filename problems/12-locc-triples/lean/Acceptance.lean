@@ -5,6 +5,7 @@ import BlockDilation
 import FeedbackCenter
 import CommonLine
 import HollowExtension
+import ProjectiveBranches
 
 #print axioms LOCC.encode_decode
 #print axioms LOCC.decode_encode
@@ -79,3 +80,11 @@ end BlockDilationAcceptance
 #print axioms LOCC.HollowExtension.quaternion_compressions
 #print axioms LOCC.HollowExtension.phase_fixes_own_cross_form
 #print axioms LOCC.HollowExtension.phased_third_cross_form
+
+#print axioms LOCC.ProjectiveBranches.sign_reversed_of_complement
+#print axioms LOCC.ProjectiveBranches.anticommutes_of_complement
+#print axioms LOCC.ProjectiveBranches.complement_of_anticommutes
+#print axioms LOCC.ProjectiveBranches.sign_squares_to_one
+#print axioms LOCC.ProjectiveBranches.pauli_swaps_halves
+#print axioms LOCC.ProjectiveBranches.pauli_anticommutes_with_sign
+#print axioms LOCC.ProjectiveBranches.sign_commutes_with_itself_at_00

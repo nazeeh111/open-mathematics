@@ -10,6 +10,10 @@ Two families have complete finite protocols. Every triple with a [common reducin
 
 **General first measurements can succeed where projectors fail.** A [certified two-message protocol](feedback-interior.md) works throughout an explicit neighborhood of a rational triple. A nonempty open subset admits no projective-first protocol with one reply in either direction. The root and weight certificates use exact rational bounds; a separate product-detector certificate checks strict interior feasibility for separable discrimination at the center.
 
+An [explicit irreducible triple with simple relative spectra](feedback-chart/) certifies this separation at the same specified input. A general first measurement and one reply suffice, while neither party can start projectively and finish with one reply. Exact interval and covering certificates establish both conclusions throughout a stated neighborhood.
+
+For every triple, [two fixed binary local measurements](independent-compression.md) preserve orthogonality and label probabilities on every joint outcome while reducing the local supports to at most $2\times3$. With an adaptive reply the supports can be reduced to $2\times2$. A separate [common flag theorem](common-flag.md) identifies orthogonal input rays whose images under all three encodings lie in complementary output planes. These reductions leave the discrimination of the conditional triples open.
+
 An [unrestricted entanglement-detector test](detector-test.md) reduces each fixed Schmidt partial-sum search to bounded auxiliary dimension. A strict violation would exclude separable measurements. The searches so far have produced no dimension-four witness.
 
 Nazeeh Abdul-Hadi specified the dimension-four, one-copy target, the resource and limiting conventions to check, and the verification and publication criteria. OpenAI Codex with GPT-6-family research and review agents performed the literature search, developed and checked the partial argument, and prepared the artifacts. The results here are partial, with no claim of priority.
