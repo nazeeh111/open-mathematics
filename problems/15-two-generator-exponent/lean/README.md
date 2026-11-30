@@ -87,3 +87,9 @@ In the pinned mathlib project run `lake exe cache get Mathlib.GroupTheory.Expone
 ## Transvection interpolation over the field of thirteen elements
 
 [TransvectionInterpolation.lean](TransvectionInterpolation.lean) proves that a polynomial of degree at most ten which is nonzero at zero is also nonzero at a nonzero field input. It verifies the weighted sums through degree thirteen and the geometric-sum coefficients used in the [polynomial lift obstruction](../computation/psl2-13/polynomial-model/interpolation.md). In the pinned mathlib project obtain the caches for `Mathlib.Algebra.Polynomial.Roots` and `Mathlib.Algebra.Field.ZMod`, then run `lake env lean /absolute/path/to/TransvectionInterpolation.lean`. The new group-extension theorems are written proofs.
+
+## Six-dimensional Jordan determinant norm
+
+[AlternatingNorm.lean](AlternatingNorm.lean) checks both signs of the cyclic determinant norm over the field with 13 elements. The lower Jordan block has ones on the diagonal and first subdiagonal. For the prefix through power $k-1$, the first three determinant columns are the first three standard basis vectors, and the last three columns are that prefix applied to the same vectors. The sum of the thirteen six-by-six determinants is **7**. Negating all three moving columns changes the sum to **6**, the convention in [the independent Python check](../computation/psl2-13/alternating-norm/verify.py).
+
+The kernel verifies the Jordan row recurrence, the prefix-sum recurrence and the two finite sums using mathlib's matrix determinant. Both axiom audits list `propext`, `Classical.choice` and `Quot.sound`. This calculation establishes a nonzero norm on the specified input. In the pinned mathlib project, run `lake exe cache get Mathlib.LinearAlgebra.Matrix.Determinant.Basic Mathlib.Data.ZMod.Basic`, then `lake env lean /absolute/path/to/AlternatingNorm.lean` using the file's actual path.

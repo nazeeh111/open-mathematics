@@ -1,6 +1,6 @@
 # A conditional characteristic-13 route
 
-This folder verifies the representation and complement conditions for a possible counterexample. **It contains no extension witness and does not decide existence.**
+This folder verifies the representation and complement conditions for a possible counterexample. The [alternating-column theorem](../../alternating-column-obstruction.md) now excludes this construction for every abelian 13-kernel.
 
 Put k=F13, S=PSL2(13), U=Sym^10(k²), and V=U^11, identified with 11-by-11 matrices whose columns belong to U. Let C=V⋊S. The degree is even, so the SL2 action factors through S. The eleven-dimensional symmetric power is absolutely irreducible. Indeed in a nonzero invariant subspace choose a homogeneous polynomial of highest occurring $Y$-degree $j$. Interpolating its translates under $Y\mapsto Y+uX$ at $u\in\mathbf F_{13}$ yields the coefficient of $u^j$, a nonzero multiple of $X^{10}$. Interpolating $(X+uY)^{10}$ then gives every degree-ten monomial since all its binomial coefficients are nonzero in characteristic thirteen. This argument also works after scalar extension. The endomorphism field over $k$ is consequently $k$. Nontriviality and simplicity of S make the action faithful.
 
@@ -29,17 +29,17 @@ Now suppose an extension E→C by an elementary abelian 13-group M has all lifts
 
 A two-generated full-exponent subgroup of E would project onto S because it supplies 3 and 7, and its element of order 169 would project to an invertible translation by hypothesis. Its two-generated image in C would contradict the preceding argument. Therefore such an E really would answer the original question negatively.
 
-## Nonsplit obstruction remains
+## Necessary conditions before the alternating-column obstruction
 
 The [coset-norm lemma](../../coset-norms.md) excludes a split elementary-kernel extension. For a nonsplit one it forces all base norm operators to vanish, hence makes the thirteenth power F(v) independent of the chosen lift of v. One further reduction is immediate: F takes values in M^V. Indeed conjugation by any lift of another translation leaves v unchanged, and lift independence makes its action fix F(v). Moreover F is S-equivariant and F(av)=aF(v) for a∈F13, by taking powers of one lift.
 
-The remaining problem is realizing such a power statistic with F zero on singular matrices and nonzero somewhere invertible. The existing augmentation argument gives class at most thirteen for the full preimage of V. Class below thirteen is regular and cannot separate rank-one generators from a full-rank translation. Thus the proposed elementary nonsplit construction must have class exactly thirteen. The computations here establish the conditional route, not its realization.
+The earlier search sought to realize such a power statistic with F zero on singular matrices and nonzero somewhere invertible. The existing augmentation argument gives class at most thirteen for the full preimage of V. Class below thirteen is regular and cannot separate rank-one generators from a full-rank translation. Thus the proposed elementary nonsplit construction must have class exactly thirteen. The computations here establish the conditional route, not its realization.
 
 The [splitting-automorphism class bound](../../coset-norms.md#a-deeper-necessary-sylow-layer) shows that any such full Sylow preimage must have class at least 25 and that the elementary kernel has dimension at least 14.
 
 The [determinant law and layer bounds](determinant-law.md) strengthen the elementary-kernel dimension bound to **2,052**. The thirteenth-power function must factor as the determinant times a homogeneous quadratic.
 
-The extension over the linear complement always splits. The extension class restricted to $S$ restricts trivially to its Sylow subgroup of order thirteen, since the bad-power law gives an order-thirteen lift of its generator. Corestriction composed with restriction acts by $[S:C_{13}]=84$, a unit in characteristic thirteen, on $H^2(S,M)$. Thus the class on $S$ is zero. The unsolved splitting issue is over the full affine group.
+The extension over the linear complement always splits. The extension class restricted to $S$ restricts trivially to its Sylow subgroup of order thirteen, since the bad-power law gives an order-thirteen lift of its generator. Corestriction composed with restriction acts by $[S:C_{13}]=84$, a unit in characteristic thirteen, on $H^2(S,M)$. Thus the class on $S$ is zero. The local alternating-column theorem also handles extensions without a section over the affine group.
 
 An [explicit base realization](polynomial-model/README.md) attains a determinant-times-quadratic power function. Its bad lifts prevent it from giving a counterexample. An [interpolation argument](polynomial-model/interpolation.md) also rules out lower-degree corrections linear in the translation parameter for the specified scalar lifts.
 
@@ -67,4 +67,4 @@ In the second case put $N=K[13^{b-1}]$. The kernel of $E/N\to C$ is elementary a
 
 The [general affine extension theorem](../../abelian-kernel-crowns.md) gives the base-splitting result for arbitrary modules satisfying the Sylow exponent condition, and the exact translation-support criterion for semisimple modules.
 
-The [bounded realization theorem](bounded-realization.md) reduces the elementary-kernel construction to twelve explicit linear systems. The [module matrices](output-modules/README.md) and [equation oracle](voltage-system/README.md) include standalone replay instructions. Consistency is open.
+The [bounded realization theorem](bounded-realization.md) reduces the elementary-kernel construction to twelve explicit linear systems. The [module matrices](output-modules/README.md) and [equation oracle](voltage-system/README.md) include standalone replay instructions. The [alternating-column argument](../../alternating-column-obstruction.md) proves that every normalized system is inconsistent.

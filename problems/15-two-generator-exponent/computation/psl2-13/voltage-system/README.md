@@ -1,6 +1,6 @@
 # A matrix-entry oracle for the bounded characteristic-13 voltage system
 
-The [oracle](oracle.py) computes individual equations, coefficient entries and horizontal words for the [bounded polynomial realization](../bounded-realization.md). It handles the twelve [exported output modules](../output-modules/README.md) and custom generator matrices. It never constructs a grid of 13¹²¹ points or expands a general dense degree-thirteen polynomial. This is an exact way to access the finite systems. Their consistency has not been determined.
+The [oracle](oracle.py) computes individual equations, coefficient entries and horizontal words for the [bounded polynomial realization](../bounded-realization.md). It handles the twelve [exported output modules](../output-modules/README.md) and custom generator matrices. It never constructs a grid of 13¹²¹ points or expands a general dense degree-thirteen polynomial. This is an exact way to access the finite systems. The [alternating-column theorem](../../../alternating-column-obstruction.md) proves all normalized systems inconsistent.
 
 ### A first query
 
@@ -59,3 +59,5 @@ python3 -B verify.py | diff -u verified.txt -
 ```
 
 The [checks](verify.py) validate all twelve named modules and compare the row oracle with direct numerical composition on a three-dimensional output. These comparisons include conjugated kernel norms with nonzero values, bad powers, a complement relation and the target. In the optional identity-lift presentation the scalar [polynomial model](../polynomial-model/README.md) produces bad displacement 8, also obtained by direct determinant evaluation along the actual orbit. Zero voltages satisfy the checked homogeneous rows and fail the inhomogeneous target. A one-coordinate cyclic example verifies an explicit monomial coefficient. These checks establish the tested oracle behavior, without solving any target branch.
+
+The [column-weight calculation](column_weights.py) replays the primitive and coefficient counts preceding the obstruction. Run `python3 -B column_weights.py --test` and compare with [the recorded output](column-weights.txt).
