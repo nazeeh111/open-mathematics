@@ -76,3 +76,22 @@ python3 -B linear_rows.py --focused 250000 --seed 2049011 --binary > focused.bin
 The reducer stops at the first of 250,000 rows, a 128 MiB pivot-coefficient storage limit, intermediate support above 16,384, a 120-second elimination limit, or target membership on a periodic check. An interrupted row is excluded from the claimed prefix. Replay the recorded prefix by passing its length as the numeric argument. An out-of-span verdict concerns only the consumed prefix and the certified even relations.
 
 The [focused run](focused-scan.txt) accepted 63,484 rows and reached rank 52,272. It stored 5,676,100 coefficients. The following row reached intermediate support 16,625 and triggered the fill guard before insertion. The target remains outside the accepted span. On the first 3,000 rows, the native and Python reducers independently obtained rank 2,808, 88,539 stored coefficients, maximum support 122 and the same target verdict. The complete 250,000-row binary stream has SHA-256 `82acc666bb10d827e658ab460660d46007507d5494bba4695c78dfead7e3874a`.
+
+### Exhausting words supported on the prime subfield
+
+Take the subgroup S = Mat₂(F₂) ⋊ SL₂(F₂) inside the affine quotient, using the standard prime subfield of F₄. It contains the target translation by the identity matrix. The subgroup has 96 elements, of which 58 are bad. We restrict both the quotient element q and all regular kernel-generator indices to S. In the field model above this permits an exact finite calculation even though words can have arbitrary length.
+
+Fix q and write N(w) for its projected norm evaluated on w. Let Nᵢ = N(xᵢ) and Cᵢⱼ = N(xᵢxⱼ) − Nᵢ − Nⱼ. For a word with successive letters xᵢₚ raised to signed integer powers sₚ, its norm is
+
+$$
+\sum_p \left(s_p N_{i_p}+\binom{s_p}{2} C_{i_p i_p}\right)
++ \sum_{p<r} s_p s_r C_{i_p i_r}.
+$$
+
+Indeed, the chronological formula in the oracle has linear generator coordinates and pairwise products in its oriented coordinates. The contribution using just position p is a linear term in sₚ and a quadratic term from its four translates. The value at sₚ = 2 minus twice its value at 1 is twice the quadratic coefficient. Cross terms use exactly two distinct positions and have coefficient Cᵢⱼ in their order of occurrence. This proves the identity over the integers before projection, including negative powers. Conjugating a norm adds a shear bilinear in its abelianization and that of the conjugating word. Thus single letters, all ordered pairs including repeats, and elementary shears span the restricted laws. Conjugation by S sends q and the generator indices to other permitted elements.
+
+The [enumerator](subfield.py) computes their span over GF(4). The target and every row are in the full first block modulo the globally certified even relations. A nonmembership from this restricted calculation rules out any expression using only those relations and subgroup-supported laws. Relations involving indices outside S are needed to decide the full question.
+
+The [recorded run](subfield.txt) checks 1,074,624 rows and finds rank 2,312. A functional supported on 1,589 columns kills this span and pairs to one with the target. Its extension by zero fails on the first external focused row. More generally, allow any detector supported on the 3,922 subgroup-pair coordinates and high slots together. After restricting the first 14 focused rows to those coordinates and adjoining them, the rank reaches 2,324 and the restricted target belongs to that image. Hence **every global detector must use a column outside those 3,922**. The restricted membership statement uses projection to that support; the full target remains unresolved. Replay from this directory with `python3 -B subfield.py | diff -u subfield.txt -`.
+
+The [sparse elimination replay](peel.md) also reduces the entire 250,000-row focused sample to an equivalent 87,735-equation affine system. Its solvability is open.
