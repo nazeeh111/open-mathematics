@@ -24,6 +24,8 @@ A six-point polygon imposes contradictory cyclic inequalities on the heights in 
 
 Simultaneous inward and outward mutations at marked hull edges realize a Boolean generating polynomial in which every edge pattern can occur. This rules out bounded-order additive formulas. Output-polynomial enumeration independently rules out NP-hard decision reductions that use only polynomially capped answers unless P = NP. [Hull mutations](hull-mutations.md) · [Threshold argument](hardness.md#a-polynomial-baseline-cannot-hide-the-decision-bit).
 
+The pointed pseudotriangulation polytope covers every general-position polygon. Each polygon determines a recognizable labeled face. Two six-point examples have identical face counts in every dimension but 12 and 13 polygonalizations. [Polyhedral characterization and verifier](pseudotriangulation.md).
+
 ## Problem and scope
 
 The input is a finite set of distinct points with binary rational coordinates (signed numerator, positive denominator). Labels identify points and impose an arbitrary total order. Count straight-line simple closed polygonal curves using every point exactly once as a listed vertex. Identify rotations and reversals of the vertex list. Keep different edge sets distinct even when the point configuration has a symmetry. Allow straight angles, forbid overlap, backtracking, and intersection of nonincident edges. Return zero for fewer than three points. These conventions include no-three-collinear inputs and assign zero to wholly collinear inputs. Integer coordinates suffice for the same bit-complexity classification on rationals: scale both axes by the product of all denominators, whose bit length is at most their total bit length.
