@@ -16,6 +16,7 @@ Eliminate these polynomials as rows over $\mathbb F_2$ with columns for the cons
 | ---: | ---: | ---: | ---: | ---: |
 | 106 | 94 | 6 | 2 | 8 |
 | 122 | 128 | 4 | 2 | 8 |
+| 130 | 78 | 14 | 0 | 0 |
 
 At length 106 all eight assignments for either remaining pair have sparse correlation $-40$ at lag four. At 122 the corresponding value is $-48$. This independently checks the sign exclusions in the exhaustive finite results. The polynomial test also recovers signs for all four parity survivors in the length-10 control. It makes no claim about lengths omitted from the search.
 
@@ -24,5 +25,6 @@ Run from this directory:
 ~~~sh
 python3 signs_mod8.py 106 < certificates/106-selectors.tsv
 python3 signs_mod8.py 122 < certificates/122-selectors.tsv
+python3 signs_mod8.py 130 < certificates/130-selectors.tsv
 python3 folded_lift.py 5 | python3 signs_mod8.py 10
 ~~~

@@ -249,37 +249,42 @@ void selfTest() {
 }
 
 // Decode the canonical low-bit-first masks emitted by the odd-fold audit.
-Bits parseHex(const std::string& text, int width) {
-    if (text.size() < 3 || text.substr(0, 2) != "0x" || text.size() > 34)
+std::vector<bool> parseHex(const std::string& text, int width) {
+    if (text.size() < 3 || text.substr(0, 2) != "0x" ||
+        text.size() - 2 > size_t((width + 3) / 4))
         throw std::invalid_argument("expected a hexadecimal selector");
-    Bits result = 0;
-    for (char ch : text.substr(2)) {
-        int value = ch >= '0' && ch <= '9' ? ch - '0' :
+    std::vector<bool> result(width);
+    int offset = 0;
+    for (auto pos = text.size(); pos > 2; --pos) {
+        char ch = text[pos - 1];
+        int digit = ch >= '0' && ch <= '9' ? ch - '0' :
                     ch >= 'a' && ch <= 'f' ? ch - 'a' + 10 : -1;
-        if (value < 0) throw std::invalid_argument("invalid hexadecimal digit");
-        result = (result << 4) | value;
+        if (digit < 0) throw std::invalid_argument("invalid hexadecimal digit");
+        for (int j = 0; j < 4; ++j, ++offset) {
+            if (!(digit & (1 << j))) continue;
+            if (offset >= width) throw std::invalid_argument("selector exceeds width");
+            result[offset] = true;
+        }
     }
-    if (result >> width) throw std::invalid_argument("selector exceeds width");
     return result;
 }
 
 int verifyFoldSigns(int n, int limit) {
-    if (n < 6 || n > 126 || n % 4 != 2 || limit < 0 || limit > 40) return 2;
+    if (n < 6 || n > 130 || n % 4 != 2 || limit < 0 || limit > 40) return 2;
     uint64_t seed;
     std::string left, right;
     std::map<std::string, uint64_t> counts;
     while (std::cin >> seed) {
         if (!(std::cin >> left >> right)) return 2;
-        Bits s = parseHex(left,n), t = parseHex(right,n);
+        auto s = parseHex(left,n), t = parseHex(right,n);
         std::vector<int> positions;
         Bits partition = 0;
-        if (!(s & t & 1)) return 2;
+        if (!s[0] || !t[0]) return 2;
         for (int i = 0; i < n; ++i) {
             int mirror = n - 1 - i;
-            if (bool(s & bit(i)) == bool(s & bit(mirror)) ||
-                bool(t & bit(i)) == bool(t & bit(mirror))) return 2;
-            if (s & bit(i)) {
-                if (!(t & bit(i))) partition |= bit(positions.size());
+            if (s[i] == s[mirror] || t[i] == t[mirror]) return 2;
+            if (s[i]) {
+                if (!t[i]) partition |= bit(positions.size());
                 positions.push_back(i);
             }
         }

@@ -48,10 +48,10 @@ def parity_certificate(s, t, n=106):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--length", type=int, choices=(106, 122), default=106)
+    parser.add_argument("--length", type=int, choices=(106, 122, 130), default=106)
     parser.add_argument("--input", type=Path, help="alternative TSV, requires --sha256")
     parser.add_argument("--sha256", help="exact digest of alternative TSV")
-    parser.add_argument("--output", type=Path, help="alternative generated module for 122")
+    parser.add_argument("--output", type=Path, help="alternative generated module for length 122 or 130")
     args = parser.parse_args()
     n = args.length
     if bool(args.input) != bool(args.sha256):

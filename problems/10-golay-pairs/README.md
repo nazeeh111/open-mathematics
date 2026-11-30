@@ -1,10 +1,10 @@
 # 10 · Binary aperiodic Golay lengths
 
-**No binary aperiodic Golay pair exists at length 106, 116, 122 or 148. Every positive length through 129 is now classified.** The general length conjecture remains open. Nazeeh Abdul-Hadi developed the research framework, selected and directed the investigation, and set the verification requirements. OpenAI Codex developed the reduction, carried out the searches, and drafted the manuscript.
+**No binary aperiodic Golay pair exists at length 106, 116, 122, 130 or 148. Every positive length through 135 is now classified.** The general length conjecture remains open. Nazeeh Abdul-Hadi developed the research framework, selected and directed the investigation, and set the verification requirements. OpenAI Codex developed the reduction, carried out the searches, and drafted the manuscript.
 
 [Read the paper](paper.pdf) · [LaTeX source](paper.tex) · [Portfolio entry](https://nazeeh111.github.io/research/golay-lengths/)
 
-## Exhaustive proofs at lengths 106 and 122
+## Exhaustive proofs at lengths 106, 122 and 130
 
 Folding an agreement pattern across its two halves turns a necessary polynomial constraint into an affine system. At each length two implementations checked the entire fold space. They produced identical lists of pairs surviving the ordinary polynomial identity, and two integer sign tests rejected every pair.
 
@@ -12,10 +12,13 @@ Folding an agreement pattern across its two halves turns a necessary polynomial 
 | ---: | ---: | ---: | ---: | ---: | ---: |
 | 106 | 67,108,864 | 67,090,408 | 102 | 94 | 8 |
 | 122 | 1,073,741,824 | 1,073,718,420 | 134 | 128 | 6 |
+| 130 | 4,294,967,296 | 2,977,223,092 | 92 | 78 | 14 |
 
 At 122, one implementation enumerated all folds separately. The other retained one fold per reciprocal pair and restored both orientations. The final six sign spaces had dimensions 2, 2, 21, 21, 28 and 28. All assignments failed. [Fold proof and reproduction](odd-fold.md) · [Length-106 list](certificates/106-selectors.tsv) · [Length-122 list](certificates/122-selectors.tsv)
 
-Combining these results with length 116 and the published smaller-length and prime-factor restrictions classifies every positive length through 129. Length 130 is the next outside-family candidate. The odd-fold method independently reproduced the known exclusions at 58, 74 and 82.
+At 130, which has composite half-length 65, exactly 2,977,309,629 folds were invertible. The two complete searches agreed on all 92 ordered selector pairs. Seventy-eight fail linear parity and the other 14 fail modulo eight. All 92 sign exclusions have Lean proofs. The exhaustive fold coverage is verified by executable arithmetic outside Lean. [Length-130 proof and replay](length130/README.md) · [Canonical selector table](certificates/130-selectors.tsv) · [Run record](certificates/130-run.json) · [Original shard outputs](certificates/130-checkpoints.tar.gz)
+
+Combining these results with length 116 and the published smaller-length and prime-factor restrictions classifies every positive length through 135. Length 136 is the next outside-family candidate. Its [shorter reciprocal selector factor](even-factors.md#a-bounded-result-at-length-136) must have degree at least 25. The odd-fold method independently reproduced the known exclusions at 58, 74 and 82.
 
 [The quadratic sign test](quadratic-signs.md) reduces the remaining integer enumeration to eight assignments per surviving pattern at 106 and 122.
 
@@ -63,21 +66,23 @@ Two summaries give a conflicting endpoint for the finite search. [Eliahou’s Ar
 
 ## Search over both rows
 
-[SignParity.lean](lean/SignParity.lean) and [SignParity122.lean](lean/SignParity122.lean) give positive-lag contradictions for 94 of the 102 surviving selector pairs at length 106 and 128 of the 134 at length 122. The remaining eight and six sign spaces respectively are excluded by the integer search. Lean checks four archived records per batch, then combines those proofs for the entire table. The two modules preserve the same ordered masks and lag combinations as the [initial four-length release](https://github.com/nazeeh111/open-mathematics/tree/4ed78e8294a2b0bf1bd701e51e849e73682ba211/problems/10-golay-pairs).
+Lean reads the three archived TSV files and proves that no binary aperiodic pair has any of their listed selectors. The theorem covers all 102, 134 and 92 records, respectively. At lengths 106 and 122, the two hardest orientations require an integer lag-four contradiction. At length 130 the two low bits of the sign equations suffice. The all-length selector identity is also formalized. The deduction of the complete normalized fold search from that identity and the exhaustive computation of the three lists remain outside Lean. [Length-106 and length-122 archive theorems](lean/EarlierSignArchives.lean) · [Length-130 archive theorem](lean/AllSigns130.lean)
 
-To regenerate and check the certificates using the pinned Lean toolchain, run
+To regenerate and kernel-check all sign certificates with the pinned Lean toolchain, run from this problem directory:
 
-```sh
+~~~sh
 cd lean
 python3 generate_sign_parity.py
 python3 generate_sign_parity.py --length 122
-lean -o Golay.olean Golay.lean
-LEAN_PATH=. lean -o Mirror.olean Mirror.lean
-lean -o SelectorIdentity.olean SelectorIdentity.lean
-LEAN_PATH=. lean -o FromGolay.olean FromGolay.lean
-LEAN_PATH=. lean -j1 -DwarningAsError=true -o SignParity.olean SignParity.lean
-LEAN_PATH=. lean -j1 -DwarningAsError=true SignParity122.lean
-```
+python3 generate_sign_parity.py --length 130
+python3 generate_quadratic_signs.py ../certificates/130-selectors.tsv > QuadraticSigns130.lean
+python3 generate_earlier_signs.py 106 ../certificates/106-selectors.tsv > EarlierSigns106.lean
+python3 generate_earlier_signs.py 122 ../certificates/122-selectors.tsv > EarlierSigns122.lean
+for module in Golay Mirror SelectorIdentity FromGolay SignParity SignParity122 SignParity130 QuadraticSigns MajoritySigns EarlierSigns106 EarlierSigns122 QuadraticSigns130 SignArchive EarlierSignArchives AllSigns130
+do
+  LEAN_PATH=. lean -j1 -s 65536 -DwarningAsError=true -o "$module.olean" "./$module.lean" || exit 1
+done
+~~~
 
 [Agreement patterns and disjoint-support sign lifting](selector-search.md) gives an exact reduction for all lengths twice an odd integer. It excludes palindromic first-half agreement patterns at all such lengths greater than two. It also tests bounded families at 106, 122 and 130 without prescribing either binary row. Lean checks supporting arithmetic. The full existence question is unchanged.
 
@@ -93,7 +98,7 @@ For a pair of length $2^a p$ with odd prime $p\ne5$, some normalized rotation pa
 
 ## Interleaving published base sequences
 
-[base_interleave.py](base_interleave.py) tests four-row interleavings from 38 published base-sequence witnesses. It checks the input correlations and all output lags for any candidate. The length-10 control recovers 24 pairs. Signed permutations, reversals and alternations of the specified source records produced no witness at 122, 130 or 146. Only the exhaustive fold calculation above rules out all pairs at 122. [Source records, Section 2 and Tables 4 and 6](https://arxiv.org/abs/1003.1454)
+[base_interleave.py](base_interleave.py) tests four-row interleavings from 38 published base-sequence witnesses. It checks the input correlations and all output lags for any candidate. The length-10 control recovers 24 pairs. Signed permutations, reversals and alternations of the specified source records produced no witness at 122, 130 or 146. The exhaustive fold calculations above cover all pairs at 122 and 130. [Source records, Section 2 and Tables 4 and 6](https://arxiv.org/abs/1003.1454)
 
 ## Halving known products
 
