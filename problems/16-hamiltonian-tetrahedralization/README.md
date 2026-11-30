@@ -19,6 +19,10 @@
 
 The numerical bounds are success ranges, without a claim that the next order fails. For the 84-vertex result the four copies use one specified 38-node graph and specified attachment maps. Its path constructions provide no reason to exclude other tetrahedralizations of a different candidate.
 
+## How many vertices must meet a Hamiltonian mesh?
+
+In a [346-vertex simplicial polytope](simple/two-hit.md), **no pair of vertices meets every tetrahedron of any Hamiltonian mesh**, even allowing nonregular triangulations. The proof uses a single separating cycle on the boundary of any two-owner mesh. The same polytope has an exact regular 669-cell Hamiltonian cycle. A [different family](simple/sparse-weights.md) requires unboundedly many nonzero lifting heights modulo an affine function to realize a regular Hamiltonian triangulation. On the 84-point obstruction two negative weights already give the verified 161-cell path.
+
 ## How far pulling can fall short
 
 For each k ≥ 4 we construct a simplicial type on 21k+2 vertices. Every realization has a tetrahedralization with a Hamiltonian cycle. Covering the dual of **any** pulling tetrahedralization of the same realization requires at least ⌈(k−1)/2⌉ disjoint paths. The proof gives a triangular attachment that can extend any host path, with a choice of two cycles in the attachment. [Family, reduction and generator](gluing/family.md)

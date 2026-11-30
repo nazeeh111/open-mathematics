@@ -88,3 +88,8 @@ The same file proves `ForestColor.cycle_free_coloring_extends_with_shade` for a 
 ## Trimming a spanning trail
 
 Run `lean TrailEnds.lean`. The theorem `TrailEnds.spanning_trail_with_unique_ends` extracts a contiguous spanning subwalk with distinct ends each occurring once, retaining adjacency and undirected edge simplicity, when at least two distinct vertices are required. The axiom audit reports `propext`, `Classical.choice` and `Quot.sound`. This is the endpoint-normalization step of the [exact common-apex criterion](../simple/trails.md).
+
+
+## The regular 161-cell path
+
+Run `lean TwoWeights84.lean` here. Seven axiom-free kernel theorems check both pole assignments, the switched cell pair, recovery of the 161-cell set, the path adjacency and strict lower support against every off-cell vertex for the two-height lift. The [geometric argument](../simple/sparse-weights.md) identifies the resulting regular tetrahedralization. The unbounded sparse-weight and two-owner obstructions are separate prose proofs.
