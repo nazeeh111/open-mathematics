@@ -41,6 +41,10 @@ The minimum number of disjoint paths covering all tetrahedra changes by at most 
 
 Every simplicial convex 3-polytope admits a pulling tetrahedralization covered by even cycles and at most one path. For polytopes with at most two nontriangular facets, a spanning collection of cycles and at most one path also exists. In the flat annular case the construction gives a Hamiltonian path. [Spanning factors and the connectivity gap](factors/)
 
+## Exact distance from a tree triangulation
+
+If an initial tetrahedralization of a simplicial convex polytope has a tree dual with m cells and diameter d in edges, exactly m−1−d flips suffice and are necessary to reach a Hamiltonian path. The cycle distance is m−1 for m≥2. A prescribed pair of boundary facets can serve as entry and exit, with an exact distance depending on their initial cells. An unbounded subdivided-claw family starts with minimum path-cover number two and requires L flips before any strict improvement, even though an optimal route never increases the cover number. [Proof, qualified boundary moves and checks](descent/tree.md)
+
 ## Verification scope and remaining question
 
 Lean 4.19.0 also reads the published 157-cell cycle and checks cell validity, distinctness, every face adjacency and closure. The kernel independently checks the exact adjacency and spanning-order equivalences for abstract cones, and the integer-sample cubic sign classification and dual path for the explicitly indexed moment-curve family at every size. The [Lean sources and axiom audit](lean/) use no `sorry` or added axioms. The real geometric arguments, graph enumeration completeness, finite computations, and universal conjecture lie outside that formal verification. The 15-vertex bound relies on plantri's isomorph-free enumeration. The 26-vertex bound relies on published cubic graph results and certificate readback.
