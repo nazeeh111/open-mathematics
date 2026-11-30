@@ -4,6 +4,9 @@ import StreamEquality
 import UniversalOrder
 import CopyCompression
 import AlternatingSeam
+import MidpointMatching
+import ColumnLogic
+import ClauseBank
 import RegisterCopy
 import LongitudinalCode
 import MinimalFactors
@@ -49,3 +52,16 @@ import StripCuts
 #print axioms MapFolding.RegisterCopy.full_enumeration
 #print axioms MapFolding.RegisterCopy.exact_copy_counts
 #print axioms MapFolding.RegisterCopy.recorded_stacks_are_valid
+
+#print axioms MapFolding.ColumnLogic.width_four_relation
+#print axioms MapFolding.ColumnLogic.gate_readout_iff
+#print axioms MapFolding.ColumnLogic.compound_restrictions
+#print axioms MapFolding.ColumnLogic.compound_positive
+#print axioms MapFolding.ColumnLogic.compound_forbidden_from_projections
+
+#print axioms MapFolding.ClauseBank.typeTwo_certificate
+#print axioms MapFolding.ClauseBank.typeOne_certificate
+#print axioms MapFolding.ClauseBank.fanout_certificate
+#print axioms MapFolding.ClauseBank.fanout_core_states
+
+#print axioms MapFolding.MidpointMatching.matching_iff_coloring
