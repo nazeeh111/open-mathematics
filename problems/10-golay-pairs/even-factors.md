@@ -29,3 +29,5 @@ The normalized selector pair is $S=gP$, $T'=aQ$ (complement $T$ to set its const
 python3 even_factors.py 16 --direct-check
 python3 even_factors.py 136 --estimate
 ~~~
+
+The two signed subpartitions come from the classical penultimate and antepenultimate reductions of Eliahou, Kervaire and Saffari. The reciprocal step uses polynomial gcds over the binary field. This note supplies the assignment bound and executable enumeration without claiming priority for the algebraic factorization. [Eliahou, Kervaire and Saffari](https://doi.org/10.1016/0196-8858(91)90014-A) · [Jedwab and Parker](https://www.sfu.ca/~jed/Papers/Jedwab%20Parker.%20Golay%20Barker.%202009.pdf).
