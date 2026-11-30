@@ -66,3 +66,8 @@ Run `lean FlipCover.lean`. The theorem `FlipCover.successiveJoins` proves that w
 ## Choosing a rim triangulation with prescribed contacts
 
 Run `lean BipyramidPorts.lean`. The theorem `BipyramidPorts.gridRoute` constructs a monotone unit-step grid walk avoiding a forbidden antichain or meeting exactly one forbidden node along two consecutive collinear steps, for the rectangle sizes in the [prescribed-facet proof](../descent/prescribed-bipyramid.md). The axiom audit reports only `propext`, `Classical.choice` and `Quot.sound`. Showing that the geometry produces an antichain, filling the local cavity, and lifting the path are proved in prose and checked on the finite coordinate fixtures.
+
+
+## Hamiltonian placing orders on 84 vertices
+
+Run `lean Placing84.lean` here. On the [two placing certificates](../hard-search/placing.md), nine kernel-checked theorems verify both permutations, valid labeled cells and counts, distinctness, all consecutive adjacencies and monotone birth stages for the 266-cell certificate. The two distinctness conclusions use `propext` and `Quot.sound`. The other seven report no axioms. The file additionally replays both placing constructions by executable integer determinant checks and compares the resulting cells and boundary facets. The geometric interpretation of placement and the completeness of the negative searches are proved separately in prose.
