@@ -49,3 +49,7 @@ Run `lean PathCover.lean`. The theorem `PathCover.endpoint_bound` proves that if
 ## Two exact failures of local degree-four restoration
 
 Run `lean DegreeFour.lean`. For the two cell lists in [the local obstruction](../degree4/), the kernel checks that cells use four distinct labels and proves nonexistence of any permutation in which every consecutive pair shares a face. The general search specification is proved in both directions. The label check has no axioms; the specification and the two negative theorems use only `propext`, `Classical.choice` and `Quot.sound`. Exact tiling geometry and the exhaustiveness of the two lists with the frozen cells are supplied by the separate integer-coordinate verifier.
+
+## Transferring a cyclic order across one cell
+
+Run `lean Specialization.lean`. The theorems `Specialization.open_at`, `Specialization.delete_one` and `Specialization.attach_one` construct a rotation of a spanning cycle, a spanning path after a specified vertex is deleted with survivor edges retained, and a spanning path after adding one adjacent vertex to a cycle. They use only `propext`, `Classical.choice` and `Quot.sound`. The [specialization theorem](../specialization/) supplies the geometric conditions under which the dual change has this form.

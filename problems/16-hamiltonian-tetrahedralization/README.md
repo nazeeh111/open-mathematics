@@ -1,6 +1,6 @@
 # 16 · Hamiltonian tetrahedralizations
 
-**Partial result, 29 November 2026.** Every convex 3-polytope on at most **15 vertices**, and every simplicial convex 3-polytope on at most **26 vertices**, admits a vertex-only tetrahedralization with a Hamiltonian path in its face-adjacency dual. Both bounds are computer-assisted. We also give a **157-tetrahedron Hamiltonian cycle** for every convex realization of a particular 84-vertex combinatorial type that defeats all pulling apices. The universal question remains open in this investigation. The [literature audit](literature.md) distinguishes the earlier results allowing Steiner points, assuming general position, or excluding only pulling. [The Open Problems Project, problem 29](https://topp.openproblem.net/p29)
+**Partial result, 29 November 2026.** Every convex 3-polytope on at most **15 vertices**, and every convex 3-polytope on at most **26 vertices** with at most one nontriangular facet, admits a vertex-only tetrahedralization with a Hamiltonian path in its face-adjacency dual. Both bounds are computer-assisted. We also give a **157-tetrahedron Hamiltonian cycle** for every convex realization of a particular 84-vertex combinatorial type that defeats all pulling apices. The universal question remains open in this investigation. The [literature audit](literature.md) distinguishes the earlier results allowing Steiner points, assuming general position, or excluding only pulling. [The Open Problems Project, problem 29](https://topp.openproblem.net/p29)
 
 ## Arguments and reproducible artifacts
 
@@ -24,6 +24,12 @@ Every simplicial convex 3-polytope with at least five vertices admits a tetrahed
 ## What degree-four insertion can force
 
 An explicit insertion on nine vertices requires discarding at least two cells of the old Hamiltonian tetrahedralization. Keeping all old cells outside its two visible supporting cells also fails, even if both supports can be retriangulated arbitrarily. Two explicit replacement paths work once the middle cell is freed. The positive reduction covers a shared supporting tip, and a degree-at-most-five deletion admitting a dual Hamiltonian cycle suffices in every realization. [Nine-point obstruction and exhaustive checker](degree4/) · [Shared-tip proof](degree4/same-tip.md) · [Low-degree reduction](degree4/low-degree.md)
+
+## Perturbations and the extended 26-vertex bound
+
+For an arbitrary convex 3-polytope, a nearby uniform triangulation specializes to a face-to-face tetrahedralization after its flat cells are deleted exactly when every flat cell is on a supporting facet. Every original triangulation occurs this way. The choices over a fixed original triangulation separate by facet; at a quadrilateral facet, a diagonal mismatch adds precisely one degree-two dual vertex. A single such cell can change whether a Hamiltonian path exists. [Proof and exact examples](specialization/) · [Rational realizations and boundary lifts](specialization/realizations.md)
+
+The 26-vertex bound now includes **one polygonal facet of arbitrary size**, and also polytopes whose nontriangular facets are all quadrilaterals meeting at one vertex. The remaining facets in either class are triangular. For each of McKay's 83,870 cubic exceptions, the independent verifier checks a set of successful pulling apices with no common open neighbor in the triangulated boundary. This gives an apex that works on the actual polygonal hull. The corpus contains 315,849 face-and-path witnesses. [Single polygon and certificates](specialization/catalogue/) · [Quadrilaterals at a common vertex](specialization/quadrilateral-star.md)
 
 ## Verification scope and remaining question
 
