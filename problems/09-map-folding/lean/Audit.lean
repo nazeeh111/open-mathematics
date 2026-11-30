@@ -4,6 +4,7 @@ import StreamEquality
 import UniversalOrder
 import CopyCompression
 import AlternatingSeam
+import MinimalFactors
 import RunGluing
 import CutExtrema
 import StripCuts
@@ -32,3 +33,8 @@ import StripCuts
 #print axioms MapFolding.RunGluing.no_alternation_of_separated_blocks
 #print axioms MapFolding.RunGluing.left_summary_injective
 #print axioms MapFolding.RunGluing.right_summary_injective
+
+#print axioms MapFolding.MinimalFactors.no_north_after_zero
+#print axioms MapFolding.MinimalFactors.flipped_reverse_not_prefix
+#print axioms MapFolding.MinimalFactors.shortest_bad_prefix
+#print axioms MapFolding.MinimalFactors.retained_seed_injective

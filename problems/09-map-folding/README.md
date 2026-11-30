@@ -4,6 +4,8 @@
 
 At a physical midpoint cut, some foldable inputs force linearly many switches between the two halves in every valid layer order. This holds even with a uniform seam. A compact description of a gluing proves the lower bound by exchanging halves of equality instances. [Proof, construction and checks](run-gluing.md)
 
+There are exponentially many distinct minimal forbidden contiguous column patterns at a single width, even with a uniform seam. The explicit family rules out a polynomial-size catalogue of literal forbidden factors. [Construction and verification](minimal-factors.md)
+
 ## Problem and literature check
 
 The input consists of three rows of $n\ge1$ unit squares with one mountain or valley label on each of the $5n-3$ internal unit segments. Every crease folds through 180 degrees. The question is existence of a static flat state with no self-crossing. Eppstein explicitly identified the three-row case as open in the 26 October 2026 ACM at UCI talk. Searches on 29 November for three-row and fixed-width map folding, prescribed-MV recognition and four-page embedding found no subsequent exact resolution. [Eppstein, *Computational Complexities of Folding*, slide “Grid dimension is the wrong parameter”](https://ics.uci.edu/~eppstein/pubs/ACM-UCI-2026.pdf)
@@ -128,6 +130,7 @@ lean -o .build/AlternatingSeam.olean AlternatingSeam.lean
 lean -o .build/StripCuts.olean StripCuts.lean
 lean -o .build/CutExtrema.olean CutExtrema.lean
 lean -o .build/RunGluing.olean RunGluing.lean
+lean -o .build/MinimalFactors.olean MinimalFactors.lean
 LEAN_PATH=.build lean Audit.lean
 ```
 
