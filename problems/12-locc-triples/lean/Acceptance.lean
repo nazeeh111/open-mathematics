@@ -3,6 +3,8 @@ import Clifford
 import FlagExample
 import BlockDilation
 import FeedbackCenter
+import CommonLine
+import HollowExtension
 
 #print axioms LOCC.encode_decode
 #print axioms LOCC.decode_encode
@@ -64,3 +66,16 @@ end BlockDilationAcceptance
 #print axioms LOCC.FeedbackCenter.effect_orthogonality_traces
 #print axioms LOCC.FeedbackCenter.complement_orthogonality_traces
 #print axioms LOCC.FeedbackCenter.schur_positive_minors
+
+#print axioms LOCC.CommonLine.singleton_column
+#print axioms LOCC.CommonLine.overlap_ne_one_of_inner_zero
+#print axioms LOCC.CommonLine.endpoint_difference
+
+#print axioms LOCC.HollowExtension.cross_product_of_equal_cofactors
+#print axioms LOCC.HollowExtension.phaseBlock_symmetric
+#print axioms LOCC.HollowExtension.symmetric_of_equal_cofactors_pivot12
+#print axioms LOCC.HollowExtension.symmetric_of_equal_cofactors_pivot13
+#print axioms LOCC.HollowExtension.quaternion_product_sign
+#print axioms LOCC.HollowExtension.quaternion_compressions
+#print axioms LOCC.HollowExtension.phase_fixes_own_cross_form
+#print axioms LOCC.HollowExtension.phased_third_cross_form

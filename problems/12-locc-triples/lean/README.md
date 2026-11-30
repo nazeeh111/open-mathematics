@@ -10,6 +10,8 @@ lean -o "$build_dir/Clifford.olean" Clifford.lean
 lean -o "$build_dir/FlagExample.olean" FlagExample.lean
 lean -o "$build_dir/BlockDilation.olean" BlockDilation.lean
 LEAN_PATH="$build_dir" lean -o "$build_dir/FeedbackCenter.olean" FeedbackCenter.lean
+lean -o "$build_dir/CommonLine.olean" CommonLine.lean
+LEAN_PATH="$build_dir" lean -o "$build_dir/HollowExtension.olean" HollowExtension.lean
 LEAN_PATH="$build_dir" lean Acceptance.lean
 ```
 
@@ -39,6 +41,19 @@ using scaled Gaussian-integer matrices. It verifies Hermiticity, the zero
 orthogonality traces, the tag-sign conjugation and commutation identities,
 and the positive leading Schur minors. The rank-one Bob POVM at this center
 is certified separately by the rational root verifier.
+
+`CommonLine.lean` checks the singleton-column step for nonempty three-by-three
+Boolean supports with no pair of distinct rows or columns overlapping in
+exactly one position. It derives the latter property from a zero inner
+product under explicit scalar multiplication and conjugation laws. It also
+checks the integer difference-of-squares identity used for the endpoints.
+
+`HollowExtension.lean` derives the qutrit cross-product relation from the
+cofactor equality. It proves that matching either first-row/column pair
+by a diagonal phase gives a symmetric matrix when that pivot admits
+multiplicative cancellation. It also checks the quaternion signs and
+compressed cross forms, including the symbolic changes under the diagonal
+phase factors over Gaussian integers.
 
 The geometric dimension count and LOCC arguments are in the mathematical
 writeups.
