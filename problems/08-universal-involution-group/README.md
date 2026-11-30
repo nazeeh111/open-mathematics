@@ -13,6 +13,8 @@
 | $G/\gamma_{11}(G)$ | Largest finite image, of order between $2^{248}$ and $2^{268}$. A further orbit of true involution-pair relations lowers the class-ten cover bound from $2^{280}$ to $2^{268}$. | [Finite-image proof](finite-images.md) · [ANUPQ certificate](pquot_refined_upper.g) |
 | $G/N'$ for $N=\langle a^G\rangle$ | Exact order $2^{111}$ and class eight. The split abelian kernel over $G_3$ has binary dimension 100. | [Dihedral norm calculation and true involution lifts](first-residual-module.md) |
 
+For the normal closure $N$ of one mark, set $R_0=N'$ and $R_{i+1}=[R_i,G]$. The exact quotient orders for $i=0,1,2,3,4$ are $2^{111},2^{150},2^{168},2^{188},2^{221}$. At $i=7$ the kernel is the finite residual. The order-$2^{150}$ quotient satisfies the full pair law and has class nine. [Proof, bounds for the remaining terms and GAP verification](central-marked-kernel.md)
+
 Here $\gamma_1(G)=G$ and $\gamma_{i+1}(G)=[\gamma_i(G),G]$. The metabelian quotient has order $2^{21}$, and the quotient detected by deleting one generator at a time has order $2^{30}$. The class-four quotient also has an independent commutator proof. [Retraction arguments](retractions.md) · [Class-four proof](class-four.md)
 
 ## What separates the finite and infinite cases
@@ -61,5 +63,7 @@ gap -q -b -T -c 'G4Method:="anupq";; G4Class:=13;; G4ExpectedLogOrder:=280;; G4T
 The expected output includes 31,728 relators, completion at class ten and order $2^{280}$, and zero nonidentity depth-two values among 256 parity substitutions. Run the same GAP installation with `Read("pquot_refined_upper.g");` for the improved $2^{268}$ bound. Completion here concerns the 2-quotient of the covering presentation. Whether $G$ has a nontrivial finite residual remains the missing step.
 
 The [Lean 4.19.0 development](lean/README.md) constructs the universal group, proves its mapping property and split erasure, and verifies square-one commutator and residual-word identities. It also checks the partial-conjugation automorphisms used in the single-normal-closure proof. It proves the abelian-normal-closure step used for a vanishing residual word. The formalization contains no admissions or unproved problem-specific axioms. The numerical orders and the full finiteness equivalences use the accompanying mathematical proofs and computations.
+
+Additional class-ten checks cover [rank-three changes of marking](rank-three-marking-maps.md), [pairs of lifts above the fifth lower central subgroup](fibre5.md), [local subgroups with commuting marks](local_restrictions.md) and [quotients with one central involution](monolith.md).
 
 Nazeeh Abdul-Hadi selected Kourovka 20.50, specified the all-involutions scope and the required distinction between the universal group and a quotient, and directed the reproducibility and verification criteria. OpenAI Codex developed the partial mathematical arguments, wrote and ran the Python, GAP and Lean artifacts, and performed the literature and independent proof checks. The rank-three order and sandwich-group computation are prior results. This repository record makes no claim of research priority.
