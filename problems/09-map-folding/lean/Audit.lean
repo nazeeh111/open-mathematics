@@ -4,6 +4,7 @@ import StreamEquality
 import UniversalOrder
 import CopyCompression
 import AlternatingSeam
+import LongitudinalCode
 import MinimalFactors
 import RunGluing
 import CutExtrema
@@ -38,3 +39,7 @@ import StripCuts
 #print axioms MapFolding.MinimalFactors.flipped_reverse_not_prefix
 #print axioms MapFolding.MinimalFactors.shortest_bad_prefix
 #print axioms MapFolding.MinimalFactors.retained_seed_injective
+
+#print axioms MapFolding.LongitudinalCode.active_mate_unique
+#print axioms MapFolding.LongitudinalCode.two_page_mate_unique
+#print axioms MapFolding.LongitudinalCode.row_path_unique

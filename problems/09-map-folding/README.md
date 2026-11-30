@@ -1,6 +1,6 @@
 # Three-row map folding — partial results
 
-**Status on 29 November 2026.** Unrestricted recognition remains unresolved in this investigation. There are polynomial-time algorithms when a horizontal seam is uniform or when both two-row strips have forced topological orders. General inputs admit a polynomial-space exact search in $(729/4)^{n+o(n)}$ time. Two counterexamples identify information lost by a decomposition into overlapping strips.
+**Status on 29 November 2026.** Unrestricted recognition remains unresolved in this investigation. There are polynomial-time algorithms when a horizontal seam is uniform or when both two-row strips have forced topological orders. General inputs admit an exact search in $O^*(45.845^n)$ time and $O(n)$ working bits by encoding the three longitudinal paths. [Proof, numerical source and independent elementary bound](longitudinal-code.md) Two counterexamples identify information lost by a decomposition into overlapping strips.
 
 At a physical midpoint cut, some foldable inputs force linearly many switches between the two halves in every valid layer order. This holds even with a uniform seam. A compact description of a gluing proves the lower bound by exchanging halves of equality instances. [Proof, construction and checks](run-gluing.md)
 
@@ -104,6 +104,8 @@ python3 obstruction.py
 python3 check_merge.py
 python3 cut_merge.py 1 2 3 4
 python3 run_gluing.py
+python3 longitudinal_code.py --census
+python3 hamiltonian_trace.py
 python3 ac_fixture.py
 python3 cut_extrema.py
 python3 pair_solver.py 6 001010000111101000010000110
@@ -131,6 +133,7 @@ lean -o .build/StripCuts.olean StripCuts.lean
 lean -o .build/CutExtrema.olean CutExtrema.lean
 lean -o .build/RunGluing.olean RunGluing.lean
 lean -o .build/MinimalFactors.olean MinimalFactors.lean
+lean -o .build/LongitudinalCode.olean LongitudinalCode.lean
 LEAN_PATH=.build lean Audit.lean
 ```
 
