@@ -131,4 +131,4 @@ Run `python3 low_degree.py` with Python 3.10 or later. It uses only the
 standard library and finishes the finite case checks without a search
 budget, length cutoff, heuristic or raw fold enumeration. The script
 prints every excluded filter, its graph size, the exact norm/prime lists
-and the positive-control result. No files in `.golay-publish` were edited.
+and the positive-control result.
