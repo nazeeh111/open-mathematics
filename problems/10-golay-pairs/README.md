@@ -79,6 +79,8 @@ A quaternary complementary pair can be encoded by replacing each entry with two 
 
 For a pair of length $2^a p$ with odd prime $p\ne5$, some normalized rotation parameter must have a denominator containing a prime $r\equiv1\pmod4$ absent from the length. In particular a lattice construction with only dyadic parameters cannot produce such a pair. The length-26 seed demonstrates why the denominator hypothesis matters. [Proof and exact controls](lattice-restriction.md)
 
+[An odd denominator occurring at one stage](single-denominator.md) forces reflected stage parameters modulo its odd prime factors. At every length with odd part 65, the only possible isolated non-dyadic parameter is $\pm1/5$.
+
 ## Interleaving published base sequences
 
 [base_interleave.py](base_interleave.py) tests four-row interleavings from 38 published base-sequence witnesses. It checks the input correlations and all output lags for any candidate. The length-10 control recovers 24 pairs. Signed permutations, reversals and alternations of the specified source records produced no witness at 122, 130 or 146. Only the exhaustive fold calculation above rules out all pairs at 122. [Source records, Section 2 and Tables 4 and 6](https://arxiv.org/abs/1003.1454)
