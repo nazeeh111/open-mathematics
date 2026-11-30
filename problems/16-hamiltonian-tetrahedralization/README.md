@@ -51,6 +51,8 @@ A simplicial polytope with at least five vertices admits a Hamiltonian dual cycl
 
 Every convex realization of a bipyramid with at least five rim vertices supports a Hamiltonian tetrahedral path between any two specified boundary facets. Its rim can be skew. The concurrent octahedron shows why six-vertex realizations need a qualification for prescribed endpoints. [Boundary-contact theorem](descent/prescribed-bipyramid.md)
 
+Even for simplicial polytopes with 4-connected boundary graphs, every pulling tetrahedralization can require an unbounded number of paths to cover its dual. The [fragment construction](factors/prime-pulling.md) gives a lower bound of ⌈k/2⌉ paths on 154k+2 vertices.
+
 ## Verification scope and remaining question
 
 Lean 4.19.0 also reads the published 157-cell cycle and checks cell validity, distinctness, every face adjacency and closure. The kernel independently checks the exact adjacency and spanning-order equivalences for abstract cones, and the integer-sample cubic sign classification and dual path for the explicitly indexed moment-curve family at every size. The [Lean sources and axiom audit](lean/) use no `sorry` or added axioms. The real geometric arguments, graph enumeration completeness, finite computations, and universal conjecture lie outside that formal verification. The 15-vertex bound relies on plantri's isomorph-free enumeration. The 26-vertex bound relies on published cubic graph results and certificate readback.
