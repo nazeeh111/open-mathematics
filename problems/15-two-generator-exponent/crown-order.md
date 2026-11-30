@@ -1,5 +1,7 @@
 # All groups of order at most 172,032 have a full-exponent pair
 
+The [stronger order sieve](order-sieve.md) extends this bound through 3,932,159. The original argument below supplies its small-module and matrix-rank reductions.
+
 Suppose there is a counterexample, and let G have the least possible order. Every proper subgroup has smaller exponent. The following argument gives |G| > 172,032. It bounds the order of a least counterexample by studying one quotient. It does not require a catalog of all groups up to that order.
 
 ### The critical affine quotient

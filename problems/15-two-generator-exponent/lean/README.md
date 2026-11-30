@@ -69,3 +69,11 @@ In the pinned mathlib project run `lake exe cache get Mathlib.GroupTheory.Expone
 ## Recovery modulo a square-zero ideal
 
 [PowerValueAlgebra.lean](PowerValueAlgebra.lean) verifies the unit recovery used in the [three-component criterion](../power-value-algebra.md) for any ring and subset closed under right multiplication. A lift of the identity modulo a square-zero kernel has a right inverse, forcing the subset to be the whole ring. In the pinned mathlib project run `lake env lean /absolute/path/to/PowerValueAlgebra.lean`. The identification of the 19-dimensional value algebra is verified separately by the finite checker.
+
+## Deleting colors in a lower central quotient
+
+[ErasureProjection.lean](ErasureProjection.lean) verifies the additive projection step of the [crown kernel theorem](../crown-kernel-obstructions.md). A product of complementary commuting erasures fixes a vector annihilated by every erasure. The product vanishes when fixed vectors of the erasures cover a generating set. Run `lake env lean /absolute/path/to/ErasureProjection.lean` in the pinned mathlib project. The passage from free words to lower central quotients and the group-order sieve are written proofs.
+
+## Invariant quadratic functions
+
+[InvariantQuadratic.lean](InvariantQuadratic.lean) verifies that a quadratic function constant on nonzero inputs must vanish when the input contains three independent binary vectors. It also checks the numerical parabolic orders used in the [order-128 exclusions](../order-128-kernels.md). Run `lake env lean /absolute/path/to/InvariantQuadratic.lean` in the pinned mathlib project. The group representation and catalog identifications are separate written and GAP arguments.

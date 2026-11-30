@@ -4,7 +4,7 @@
 
 A separate [lifting theorem](spread-quotients.md) proves the original assertion when $G$ has an abelian normal subgroup and every nonidentity element of its quotient belongs to a generating pair. This includes all nonabelian simple quotients. Prescribing the quotient pair is possible for the nonsoluble quotients in this class. An explicit group of order 162 shows where this stronger requirement fails.
 
-**Every group of order at most 172,032 satisfies the assertion.** The [order bound](crown-order.md) compares the possible affine quotients of a least counterexample. The catalog computation below supplies explicit pairs through order 511. A least counterexample has no normal Sylow subgroup. In a separate construction, every finite abelian extension of the three-generator affine group $Q=\mathrm{Mat}_2(\mathbf F_4)\rtimes\mathrm{SL}_2(4)$ has a proper subgroup of index sixteen of the same exponent. The index-sixteen conclusion does not bound the number of generators of that subgroup.
+**Every group of order at most 3,932,159 satisfies the assertion.** Below $2^{25}$ a counterexample must have order divisible by 3,932,160 or 11,010,048, leaving eleven possible orders. The [order sieve](order-sieve.md) also proves the assertion at arbitrary order when the Sylow sectional ranks are at most seven at two and eight at odd primes. The catalog computation below supplies explicit pairs through order 511. A least counterexample has no normal Sylow subgroup. In a separate construction, every finite abelian extension of the three-generator affine group $Q=\mathrm{Mat}_2(\mathbf F_4)\rtimes\mathrm{SL}_2(4)$ has a proper subgroup of index sixteen of the same exponent. The index-sixteen conclusion does not bound the number of generators of that subgroup.
 
 ## Status checked on 29 November 2026
 
@@ -12,6 +12,7 @@ Andrea Lucchini's question allows the subgroup to equal the ambient group. The e
 
 ## Arguments and reproduction
 
+- [Critical crown kernels](crown-kernel-obstructions.md). The base Sylow subgroup has class at least the crown multiplicity, and the complement must appear in an outer action on the Sylow kernel. The [order-128 exclusions](order-128-kernels.md) include a norm identity for quaternionic and dihedral factors. A [Heisenberg extension argument](small-central-quotient.md) treats elementary kernel centers of arbitrary rank when the central quotient has order at most four.
 - [Derived subgroups of Sylow subgroups](derived-rank.md). Sectional rank at most three for the derived subgroup at every prime also suffices. If the critical derived group has sectional rank exactly four, its affine quotient is forced to be the group $Q$ below.
 - [Sylow element-order criterion](sylow-orders.md). If the elements below the maximum order form a subgroup in every nontrivial Sylow subgroup, a full-exponent pair exists. The criterion also allows each individual Sylow subgroup to have nilpotency class at most three. In particular, it covers every finite group whose Sylow subgroups all have class at most three.
 - [A norm obstruction in characteristic $p$](coset-norms.md). If each lift over a specified linear coset has order dividing $p$, a split elementary extension cannot raise the order of a base translation to $p^2$ under the stated cyclic-norm hypothesis. The nonsplit boundary example explains the role of the splitting.
