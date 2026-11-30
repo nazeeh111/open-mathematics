@@ -34,7 +34,7 @@ tectonic paper.tex
 
 The runs at primes 5 and 13 are controls. They recover the known primitive length-20 class and verify a regular length-52 pair. Both production runs close all residual sign cases. The manuscript gives the hypotheses and proof for the template reduction. [Published smaller-length classification](https://www.norbertwiener.umd.edu/crowds/documents/borwein_ferguson.pdf)
 
-[Mirror.lean](lean/Mirror.lean) proves the all-length mirror and evenness rules from the exact binary complementarity predicate. [OddFold.lean](lean/OddFold.lean) verifies the central-bit calculation in the cubic lift. [SelectorIdentity.lean](lean/SelectorIdentity.lean) checks the signed-norm-to-selector polynomial identity under its mirror and norm hypotheses. [Length116.lean](lean/Length116.lean) checks the order of 2 modulo 29 and lag regrouping for two length-116 compressions. These proofs use standard Lean 4.19.0 foundations. The complete template derivation, exhaustive enumeration, and full finite nonexistence theorems remain outside the Lean proof. The manuscript discloses material AI use in line with [arXiv’s moderation policy](https://info.arxiv.org/help/moderation/index.html).
+[Mirror.lean](lean/Mirror.lean) proves the all-length mirror and evenness rules from the exact binary complementarity predicate. [OddFold.lean](lean/OddFold.lean) verifies the central-bit calculation in the cubic lift. [FromGolay.lean](lean/FromGolay.lean) now proves the ordinary selector polynomial identity directly from the original binary and complementary hypotheses at every length greater than one, building on [SelectorIdentity.lean](lean/SelectorIdentity.lean). [Length116.lean](lean/Length116.lean) checks the order of 2 modulo 29 and lag regrouping for two length-116 compressions. These proofs use standard Lean 4.19.0 foundations. The complete template derivation, exhaustive enumeration, and full finite nonexistence theorems remain outside the Lean proof. The manuscript discloses material AI use in line with [arXiv’s moderation policy](https://info.arxiv.org/help/moderation/index.html).
 
 ## Status checked 29 November 2026
 
@@ -51,6 +51,10 @@ Two summaries give a conflicting endpoint for the finite search. [Eliahou’s Ar
 ## A construction that descends at every length
 
 A quaternary complementary pair can be encoded by replacing each entry with two binary signs. [The Gray-interleaving argument](gray-projection.md) proves that this conversion gives a binary complementary pair of length 2m only when a binary pair can also be constructed at length m. Equivalently, a binary complementary array pair with two rows and m columns exists exactly when m is a binary Golay length. This rules out the specified conversion as a source of the smallest outside-family length.
+
+## A restriction on rational lattice constructions
+
+For a pair of length $2^a p$ with odd prime $p\ne5$, some normalized rotation parameter must have a denominator containing a prime $r\equiv1\pmod4$ absent from the length. In particular a lattice construction with only dyadic parameters cannot produce such a pair. The length-26 seed demonstrates why the denominator hypothesis matters. [Proof and exact controls](lattice-restriction.md)
 
 ## Halving known products
 

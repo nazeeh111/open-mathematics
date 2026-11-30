@@ -56,6 +56,7 @@ python3 fold_signs.py 53 --walsh < certificates/106-selectors.tsv
 c++ -O3 -std=c++17 check4p.cpp -o .fold-run/check_signs
 .fold-run/check_signs --signs 106 30 < certificates/106-selectors.tsv
 (cd lean && lean -o Golay.olean Golay.lean && LEAN_PATH=. lean -DwarningAsError=true Mirror.lean)
+(cd lean && LEAN_PATH=. lean -o Mirror.olean Mirror.lean && lean -o SelectorIdentity.olean SelectorIdentity.lean && LEAN_PATH=. lean -DwarningAsError=true FromGolay.lean)
 (cd lean && lean -DwarningAsError=true OddFold.lean)
 ```
 
