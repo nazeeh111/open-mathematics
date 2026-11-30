@@ -7,6 +7,7 @@ import CommonLine
 import HollowExtension
 import ProjectiveBranches
 import QubitContinuation
+import DetectorWeights
 
 #print axioms LOCC.encode_decode
 #print axioms LOCC.decode_encode
@@ -92,3 +93,10 @@ end BlockDilationAcceptance
 
 #print axioms LOCC.QubitContinuation.spectral_projections_of_preserved_effect
 #print axioms LOCC.QubitContinuation.preserved_effect_of_spectral_projections
+
+#print axioms LOCC.DetectorWeights.weighted_sum_le_threshold
+#print axioms LOCC.DetectorWeights.budget_bound
+#print axioms LOCC.DetectorWeights.fractional_prefix_bound
+
+open LOCC.DetectorWeights in
+example : weightedSum [(5, 7), (2, 4), (0, 2)] = 5 * 7 + 2 * 4 := by decide

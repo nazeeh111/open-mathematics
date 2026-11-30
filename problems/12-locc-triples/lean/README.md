@@ -14,6 +14,7 @@ lean -o "$build_dir/CommonLine.olean" CommonLine.lean
 LEAN_PATH="$build_dir" lean -o "$build_dir/HollowExtension.olean" HollowExtension.lean
 LEAN_PATH="$build_dir" lean -o "$build_dir/ProjectiveBranches.olean" ProjectiveBranches.lean
 lean -o "$build_dir/QubitContinuation.olean" QubitContinuation.lean
+lean -o "$build_dir/DetectorWeights.olean" DetectorWeights.lean
 LEAN_PATH="$build_dir" lean Acceptance.lean
 ```
 
@@ -69,6 +70,13 @@ It assumes the two-eigenvalue effect decomposition and cancellation
 by the nonzero spectral gap. It also proves preservation for every
 weighted combination of the two projections once both preserve the
 overlap.
+
+`DetectorWeights.lean` proves the capped-weight inequality used in the
+fractional Schmidt partial-sum bound. With a threshold separating the
+upper and lower eigenvalues, it bounds the weighted sum by the scaled
+upper sum plus the remainder times the threshold. The proof works on
+integer-scaled data, covering rational data after denominator clearing.
+The spectral reduction producing these weights is in the writeup.
 
 The geometric dimension count and LOCC arguments are in the mathematical
 writeups.

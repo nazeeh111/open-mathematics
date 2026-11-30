@@ -6,6 +6,10 @@
 
 Two families have complete finite protocols. Every triple with a [common reducing two-plane](common-plane.md) and every [product-unitary triple](product-protocol.md) is distinguishable with at most two classical messages. An [explicit irreducible product example](product-tags.md) requires communication in both directions. Another example there defeats the tag-only exclusion step and is resolved by a joint local measurement. A [three-effect exclusion identity and worked example](coherent-exclusion.md) give a two-message protocol outside both families, also impossible in either one-way direction. Arbitrary triples remain open.
 
+Two further classes admit finite protocols. [Common real encodings](real-triples.md) need at most two messages, and one message suffices when their real determinants have mixed signs. A finite linear-algebra test recognizes this class up to label phases. [Jointly monomial encodings](monomial.md) also need at most two messages, with one message sufficient for every irreducible member. The monomial example in the proof shows that two messages are sometimes necessary.
+
+For a rank-two projective first measurement commuting with a relative unitary, a [two-qubit trace bound](spectral-first.md) gives an exact continuation criterion. Any nonzero mass of the third conditional state in the shared two-qubit support forces an explicit positive error, even for separable continuations.
+
 **Limit of the first-move strategy.** A [dimension bound and support classification](binary-projective-limit.md) prove that on a nonempty open set neither party can start with any projective measurement on the four-dimensional input and achieve perfect discrimination after one reply. Even limiting success stays strictly below one within that class for each such triple. The proof is nonconstructive and leaves general POVMs and additional rounds open.
 
 **General first measurements can succeed where projectors fail.** A [certified two-message protocol](feedback-interior.md) works throughout an explicit neighborhood of a rational triple. A nonempty open subset admits no projective-first protocol with one reply in either direction. The root and weight certificates use exact rational bounds; a separate product-detector certificate checks strict interior feasibility for separable discrimination at the center.
@@ -20,7 +24,7 @@ The same [explicit triple has an exact three-message projective-first protocol](
 
 The [Breuer–Hall positive-map calculation](breuer-hall.md) shows that the canonical perfect PPT measurement passes this entire unfiltered family on either side, for all triples. This rules out that proposed strengthening of the PPT test as an unrestricted counterexample strategy.
 
-An [unrestricted entanglement-detector test](detector-test.md) reduces each fixed Schmidt partial-sum search to bounded auxiliary dimension. A strict violation would exclude separable measurements. The searches so far have produced no dimension-four witness.
+The [pure-state detector inequalities](detector-bound.md) hold at every Schmidt index and all auxiliary dimensions for any $m\le d$ orthogonal maximally entangled states in local dimension $d$. This analytic bound closes the [earlier detector search](detector-test.md) for an unrestricted counterexample.
 
 Nazeeh Abdul-Hadi specified the dimension-four, one-copy target, the resource and limiting conventions to check, and the verification and publication criteria. OpenAI Codex with GPT-6-family research and review agents performed the literature search, developed and checked the partial argument, and prepared the artifacts. The results here are partial, with no claim of priority.
 
