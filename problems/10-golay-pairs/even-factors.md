@@ -31,3 +31,5 @@ python3 even_factors.py 136 --estimate
 ~~~
 
 The two signed subpartitions come from the classical penultimate and antepenultimate reductions of Eliahou, Kervaire and Saffari. The reciprocal step uses polynomial gcds over the binary field. This note supplies the assignment bound and executable enumeration without claiming priority for the algebraic factorization. [Eliahou, Kervaire and Saffari](https://doi.org/10.1016/0196-8858(91)90014-A) · [Jedwab and Parker](https://www.sfu.ca/~jed/Papers/Jedwab%20Parker.%20Golay%20Barker.%202009.pdf).
+
+At lengths $8k$ with $k$ odd, a selector of period eight gives [descent to half the length](period-eight.md). This excludes that class at the next candidate, 136.
