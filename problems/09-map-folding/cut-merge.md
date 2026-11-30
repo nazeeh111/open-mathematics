@@ -22,6 +22,42 @@ On a remaining induced graph of $m$ vertices, remove a balanced separator of at 
 
 The planar graph can contain large grid subgraphs. For $n=k^2$, trace $k$ full sweeps of $k$ lanes in alternately increasing and decreasing lane order. Treat each lane crossing as a C cell and form its layer order by lane, reversing physical index order in every other lane. This is a valid stamp folding by the [unit-step construction](universal-order.md#constructing-the-stack). Each pair of neighboring lanes in each sweep supplies a physical edge; consecutive sweeps within each lane supply layer-order edges. These give a $k\times k$ grid. A valid $B,C$ strip is obtained by placing a reversed copy of this C order as a separate B block followed by C, so that all transverse hinges nest. This example explains why the physical width alone does not imply a constant treewidth for this graph. It gives no lower bound for all algorithms on the resulting constraint problem.
 
+## Local support for a cut
+
+Before separator search, the implementation deletes a cut value when some neighboring variable has no compatible surviving cut. It repeats until a domain empties or no further deletion is possible. Each deletion is sound because any complete assignment would supply a supporting neighbor value. The queue processes a polynomial number of updates since every domain shrink deletes at least one of at most $n(2n+1)$ values.
+
+A surviving value can still be impossible. In the [six-column fixture](ac_fixture.py), the two prescribed orders are
+
+```text
+upper   5  2  1  0  3  4 10  9  6  7  8 11
+lower  17 14 15 16 10  9  6 12 13  7  8 11
+```
+
+Cuts count the upper-strip cells below an inserted lower cell. All cuts from 0 through 6 survive for cell 17. Exactly 0, 1, 2, 3, 4 and 6 occur in full merges. Suppose cell 17 used cut 5. Cells 14, 15 and 16 would all have to use cut 5 or 6, in nondecreasing order. Cell 13 is at cut 9. The odd-side hinge $(13,14)$ would cross $(3,4)$ if 14 used cut 5, so all three must use cut 6. But then the even-side hinge $(16,17)$ would cross $(4,5)$, whose active cuts include 5 and exclude 6.
+
+To reproduce the comparison, run `python3 ac_fixture.py`. The direct oracle enumerates the 210 nondecreasing quadruples of early cuts from 0 through 6. The last two cuts are both forced to 9. It checks every merged order against all four pages. This refutes greedy commitment to an arbitrary surviving cut. Whether nonempty domains always imply the existence of *some* solution remains unresolved.
+
+### Restricting every cut to its least or greatest surviving value
+
+With only two choices per cell, every forbidden pair of choices is a binary clause and the remaining merge problem can be decided by 2-SAT. This restriction loses valid merges even when applied *after* pruning. A nine-column example has the following prescribed orders.
+
+```text
+upper   0  6  7 16 17  8 15  1  4 13 10 11 12  3  2  9 14  5
+lower  24 26 25 16 17 15 22 13 10 11 12 21 20 19 18  9 14 23
+```
+
+In physical column order, the surviving domains are the inclusive intervals $[13,15], [13,15], [13,15], [13,14], [8,9], [17,18], [0,2], [0,3], [0,3]$. The cuts $(13,13,13,13,9,17,2,2,2)$ give a full noncrossing stack. Suppose instead each variable uses an endpoint of its domain. The table lists every compatible pair of endpoints along five consecutive physical hinges, obtained by comparing the upper-strip active sets on the relevant page and applying the adjacent layer-order inequality when present.
+
+| Columns | Compatible pairs of extremal cuts |
+| --- | --- |
+| 2, 3 | (13,13), (15,13) |
+| 3, 4 | (13,9), (14,8) |
+| 4, 5 | (8,18), (9,17) |
+| 5, 6 | (17,2), (18,0) |
+| 6, 7 | (0,0) |
+
+Column 3 is forced to cut 13, forcing cuts 9, 17 and 2 at columns 4 through 6. The last hinge instead forces cut 0 at column 6. The [fixture](cut_extrema.py) computes the domains, verifies the exhibited witness, and also checks all 512 choices of extrema directly against the full-stack criterion. It concerns these two strip witnesses. It leaves open algorithms that represent the interior domain values or choose different strip witnesses for the same mountain–valley labels.
+
 ## Check
 
 Run `python3 cut_merge.py 1 2 3 4`. The check enumerates all full orders independently and compares their projections with every pair of valid strip orders that agrees on the middle row. The numbers of merging/nonmerging pairs at those four lengths are $4/0$, $32/0$, $600/0$ and $6432/32$. Every returned stack is verified against the independent enumeration.

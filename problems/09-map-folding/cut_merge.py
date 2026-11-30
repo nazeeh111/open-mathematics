@@ -1,5 +1,5 @@
 """Merge two valid, prescribed strip orders using cuts and balanced separators."""
-from collections import defaultdict
+from collections import defaultdict, deque
 from itertools import combinations, product
 from math import isqrt
 
@@ -51,8 +51,23 @@ def check_order(order, vertices, edges):
             pages[s].append((lo,hi))
 
 
-def merge(n, upper, lower):
-    """Input cells are zero-based row-major IDs; orders list layers bottom to top."""
+def prune_domains(domains, graph, compatible):
+    """Enforce arc consistency in place. Every solution survives each deletion."""
+    pending = deque((v,w) for v in domains for w in graph[v])
+    while pending:
+        v,w = pending.popleft()
+        supported = [x for x in domains[v] if any(compatible(v,x,w,y) for y in domains[w])]
+        if len(supported) == len(domains[v]):
+            continue
+        domains[v] = supported
+        if not supported:
+            return False
+        pending.extend((u,v) for u in graph[v] if u != w)
+    return True
+
+
+def cut_constraints(n, upper, lower):
+    """Build the binary cut problem, or return None for disagreeing middle orders."""
     if n < 1:
         raise ValueError('expected a positive column count')
     edges = list(hinges(3,n))
@@ -99,6 +114,16 @@ def merge(n, upper, lower):
             return face[cv] == face[cw]
         return True
 
+    return domains, chain, graph, compatible
+
+
+def merge(n, upper, lower):
+    """Input cells are zero-based row-major IDs; orders list layers bottom to top."""
+    constraints = cut_constraints(n,upper,lower)
+    if constraints is None:
+        return None
+    domains,chain,graph,compatible = constraints
+
     def solve(tree,boundary):
         sep,children = tree
         for choice in product(*(domains[v] for v in sep)):
@@ -118,6 +143,8 @@ def merge(n, upper, lower):
                     return result
         return None
 
+    if not prune_domains(domains,graph,compatible):
+        return None
     cuts = solve(decompose(set(range(n)),graph),{})
     if cuts is None:
         return None

@@ -99,6 +99,8 @@ python3 strip_join.py 1 2 3 4
 python3 obstruction.py
 python3 check_merge.py
 python3 cut_merge.py 1 2 3 4
+python3 ac_fixture.py
+python3 cut_extrema.py
 python3 pair_solver.py 6 001010000111101000010000110
 python3 page_compression.py
 python3 gap_switches.py
@@ -121,6 +123,7 @@ lean -o .build/UniversalOrder.olean UniversalOrder.lean
 lean -o .build/CopyCompression.olean CopyCompression.lean
 lean -o .build/AlternatingSeam.olean AlternatingSeam.lean
 lean -o .build/StripCuts.olean StripCuts.lean
+lean -o .build/CutExtrema.olean CutExtrema.lean
 LEAN_PATH=.build lean Audit.lean
 ```
 
@@ -129,3 +132,5 @@ For lengths 1 through 5 the C++ run respectively accepts 4, 32, 252, 1948, and 1
 Lean proves the equivalence of the executable rank checker with the existence of a strict noncrossing total layer order, for every three-row assignment. It verifies the two strip restrictions and impossibility of a full stack for both the $3\times4$ and $3\times6$ examples. For the six-column pattern Lean also checks a 97-comparison irreflexive, transitive relation containing the input arrows, with a surviving local order for each pair and all their common consequences already present. This certificate bounds propagation from above: starting with a subset leaves at least the same options, so each newly forced comparison lies in the certificate. The Python run computes the fixed point from below. The Lean axiom audit for the checker equivalence, both impossibility proofs and the stability certificate lists only standard logical foundations (`propext`, `Classical.choice`, `Quot.sound`). Lean also proves the local lattice-turn lemma for two shuffled chains. The complete quadratic algorithm, its inter-gap compatibility proof, and the singly exponential bound are established in the written arguments. The geometric characterization connecting layers to paper is taken from the cited literature. A general polynomial bound or hardness theorem remains open. [Rank checker and four-column proof](lean/MapFolding.lean) · [Six-column proof](lean/PropagationObstruction.lean)
 
 Nazeeh Abdul-Hadi selected and directed this investigation and specified the input model, verification standard and publication criteria. OpenAI Codex developed the partial arguments, wrote the enumeration and verification software and drafted the research notes. This repository records partial results and makes no priority claim.
+
+For a prescribed pair of nine-column strip orders, some interior cut is necessary even after arc-consistency pruning. Lean separately computes the surviving domains, checks the full witness, and rules out assignments using only their extrema. [Argument and reproduction](cut-merge.md#restricting-every-cut-to-its-least-or-greatest-surviving-value) · [Lean certificate](lean/CutExtrema.lean)
