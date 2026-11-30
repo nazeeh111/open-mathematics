@@ -65,3 +65,7 @@ In the pinned mathlib project run `lake exe cache get Mathlib.GroupTheory.Expone
 ## Twisted conjugation and right periods
 
 [TwistedPeriods.lean](TwistedPeriods.lean) proves that if a function is invariant under twisted conjugation by two automorphisms $A,B$, every $B(x)A(x)^{-1}$ and the subgroup these elements generate act by right periods. In the pinned mathlib project run `lake env lean /absolute/path/to/TwistedPeriods.lean`. The period identity reports `propext` and `Quot.sound`; the closure corollary also reports `Classical.choice`. The deduction for determinant fibers and the dimension computations are in the [group argument](../good-power-inputs.md).
+
+## Recovery modulo a square-zero ideal
+
+[PowerValueAlgebra.lean](PowerValueAlgebra.lean) verifies the unit recovery used in the [three-component criterion](../power-value-algebra.md) for any ring and subset closed under right multiplication. A lift of the identity modulo a square-zero kernel has a right inverse, forcing the subset to be the whole ring. In the pinned mathlib project run `lake env lean /absolute/path/to/PowerValueAlgebra.lean`. The identification of the 19-dimensional value algebra is verified separately by the finite checker.

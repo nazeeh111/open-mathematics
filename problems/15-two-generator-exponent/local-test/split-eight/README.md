@@ -36,3 +36,8 @@ Run all three independent checks with `python3 verify.py`. To regenerate the art
 For the universal regular action of the 15360-element crown, the scaled relation group has $15360\cdot15361/2=117972480$ coordinates over $\mathbb Z/4$. At kernel exponent four one can kill the linear norm span and work with the square tensors of an 82-dimensional quotient. At exponent eight an order-four norm with binary orbit sum $l$ has additional low pair coordinates $l_i l_j$. A combination cancelling its generator coordinates may retain these pair coordinates. The exponent-four mixed certificate has not been lifted through this additional condition. The [even-relation and character tests](covers/README.md) reduce the remaining target membership problem to six principal components with a combined 1188892 coordinates, grouped into two Frobenius orbits. Their membership remains undecided.
 
 For the first remaining block the [field-linear oracle and bounded scan](block001/README.md) give a replayable sparse system over the four-element field. The full membership verdict remains open.
+
+
+## Global good powers and restricted actions
+
+The [value algebra](../../power-value-algebra.md) identifies the 19 binary output coordinates and reduces the regular decision to two short words. The [cyclic generating family classification](../../invariant-cyclic-generators.md) gives the range of applicability of the [affine](affine256/README.md), [line](lines80/README.md) and [mixed-orbit](mixed-cyclic/README.md) certificates. The [order-ten normalizer model](five-cosets/README.md) admits a separating character on its 512-point orbit, including the tested global parity constraints.
