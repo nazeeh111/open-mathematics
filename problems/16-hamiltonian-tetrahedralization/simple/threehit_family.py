@@ -24,6 +24,15 @@ def build(m):
     assert n == 3 * m - 4 and len(core) == 2 * n - 4
     edges = Counter(edge for face in core for edge in combinations(face, 2))
     assert set(edges.values()) == {2}
+    # The fourth color defeats the local monochromatic-rim argument.
+    colors = {}
+    for v in range(n):
+        earlier_colors = [colors[u] for u, w in edges if w == v]
+        assert len(set(earlier_colors)) == len(earlier_colors) <= 3
+        colors[v] = min(set(range(4)) - set(earlier_colors))
+    assert all(colors[a] != colors[b] for a, b in edges)
+    assert all(len({colors[i] for i, j in combinations(face, 2)}) == 2
+               for face in core)
     degrees = Counter(v for edge in edges for v in edge)
     assert all(degrees[v] >= 6 for v in range(m))
     assert all(degrees[v] == 3 for v in range(m, n))

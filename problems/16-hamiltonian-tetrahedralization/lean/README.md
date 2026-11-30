@@ -98,3 +98,8 @@ Run `lean TwoWeights84.lean` here. Seven axiom-free kernel theorems check both p
 ## Three-owner counting
 
 Run `lean ThreeOwners.lean`. It verifies the four-transition bound for compressed cyclic three-color words without an alternating pair of owners, and the arithmetic of the [patch and path-cover bounds](../simple/three-hit.md). The four audited theorems depend only on `propext` and `Quot.sound`. The star-complement lemma and the geometric construction have separate written proofs.
+
+
+## The 175-cell two-pole path
+
+Run `lean Interface84.lean` here with Lean 4.19.0. It imports the [saved path and poles](../simple/interface84.json) and [integer coordinates and facets](../hard-instance/polytope.json). The kernel verifies the 175 distinct nondegenerate cells, 174 steps sharing a triangle, uniqueness of the hitting pair even among arbitrary natural-number labels, and the two numerical thresholds on opposite sides of one. It proves their weak inequalities incompatible for a positive rational ratio. The audits use at most `propext`, `Classical.choice` and `Quot.sound`. The [written argument](../simple/interface84.md) supplies the real-height support inequalities, and the independent integer checker verifies mesh coverage and pairwise intersections. The membrane characterization and the universal question have no Lean proof in this artifact.
