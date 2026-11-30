@@ -6,6 +6,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 #if defined(__aarch64__) && defined(__ARM_FEATURE_CRYPTO)
 #include <arm_neon.h>
@@ -16,14 +17,15 @@ using Bits = __uint128_t;
 using Poly = std::array<Word, 4>;
 using Residue = std::array<Word, 3>;
 
+// Odd p <= 63 keeps 2p coefficients in 128 bits, degree 4p-2 in
+// four limbs, degree < 3p in three limbs, and p/2 variables in 32 bits.
+static constexpr int MaxHalfLength = 63;
+static constexpr int MaxVariables = MaxHalfLength / 2;
+static constexpr int MaxResidueBits = 3 * MaxHalfLength;
+
 static Bits bit(int i) { return Bits(1) << i; }
 
 static int degree(Word x) { return 63 - __builtin_clzll(x); }
-static int degree(Bits x) {
-    Word hi = x >> 64;
-    return hi ? 64 + degree(hi) : (x ? degree(Word(x)) : -1);
-}
-
 static Bits clmul(Word a, Word b) {
 #if defined(__aarch64__) && defined(__ARM_FEATURE_CRYPTO)
     return vmull_p64(a, b);
@@ -54,10 +56,13 @@ static unsigned bitParity(Bits a) {
     return __builtin_parityll(Word(a) ^ Word(a >> 64));
 }
 
-static Bits tryInverse(Bits a, Bits modulus) {
-    Bits b = modulus, u = 1, v = 0;
+static Word tryInverse(Word a, Word modulus) {
+    Word b = modulus, u = 1, v = 0;
     int da = degree(a), db = degree(b);
-    while (a && a != 1) {
+    // With q = degree(modulus), degree(u) <= q - degree(b) and
+    // degree(v) <= q - degree(a). Cancelling the leading term
+    // therefore keeps both tracked coefficients inside one word.
+    while (a != 1) {
         if (da < db) {
             std::swap(a, b);
             std::swap(da, db);
@@ -66,11 +71,9 @@ static Bits tryInverse(Bits a, Bits modulus) {
         int shift = da - db;
         a ^= b << shift;
         u ^= v << shift;
+        if (a == 0) return 0;
         da = degree(a);
     }
-    if (!a) return 0;
-    for (int du = degree(u); du >= degree(modulus); du = degree(u))
-        u ^= modulus << (du - degree(modulus));
     return u;
 }
 
@@ -99,14 +102,15 @@ static std::string hex(Bits value) {
 struct Counts {
     Word folds = 0, noninvertible = 0, inconsistent = 0, affine = 0;
     Word lifted = 0, rejected = 0, feasible = 0, unknown = 0;
-    std::array<Word, 27> consistentDimension{};
+    Word orbitSkipped = 0, expanded = 0;
+    std::array<Word, MaxVariables + 1> consistentDimension{};
 };
 
 struct Evaluator {
     int p, n, m;
     Word halfMask;
     Bits ones, center;
-    std::array<Bits, 26> ds{};
+    std::array<Bits, MaxVariables> ds{};
 
     explicit Evaluator(int prime)
         : p(prime), n(2 * p), m(p / 2), halfMask(bit(p) - 1),
@@ -129,7 +133,18 @@ struct Evaluator {
         Word high = reflect((~fold ^ 1) & ((Word(1) << m) - 1), m);
         return selector(fold, 1 | (high << (m + 1)));
     }
-    Bits peer(Bits inv) const {
+    Bits peer(Bits s, Word foldInverse) const {
+        // S times its inverse modulo K is 1 mod K, so squaring gives
+        // S^2 (foldInverse)^2 = 1 mod K^2. Thus lift the inverse of S
+        // with one ordinary product followed by folding at degree n.
+        const Bits square = clmul(foldInverse, foldInverse);
+        const auto raw = product(s, square);
+        const int word = n / 64, offset = n % 64;
+        const Bits low = Bits(raw[0]) | (Bits(raw[1]) << 64);
+        const Bits high = (Bits(raw[word]) >> offset) |
+                          (Bits(raw[word + 1]) << (64 - offset)) |
+                          (word == 1 ? Bits(raw[3]) << (128 - offset) : 0);
+        const Bits inv = (low ^ high) & ones;
         // Multiply by x^(n-1) modulo x^n+1, then fix t_0=1 modulo J_n.
         Bits t = (inv >> 1) | ((inv & 1) << (n - 1));
         return (t & 1) ? t : (t ^ ones);
@@ -169,11 +184,12 @@ struct Evaluator {
         return {raw[0], raw[1], raw[2]};
     }
 
-    std::vector<std::pair<Bits, Bits>> evaluate(Word seed, Counts& count, bool audit = false) const {
+    std::vector<std::pair<Bits, Bits>> evaluate(Word seed, Counts& count, bool audit, bool orbits) const {
         ++count.folds;
         const Word d = foldFor(seed);
-        const Bits s0 = baseSelector(d);
-        const Bits inv = tryInverse(s0, ones);
+        // K and J_n have the same irreducible factors. A unit modulo K
+        // is exactly what is needed for the normalized peer modulo J_n.
+        const Word inv = tryInverse(d, halfMask + 2);
         if (!inv) {
             ++count.noninvertible;
             return {};
@@ -182,16 +198,23 @@ struct Evaluator {
         // K b then T changes by K c, with c = b (T_0 / S_0) modulo Phi.
         // The two lifted representatives differ by J_n, so c(0)=0
         // uniquely normalizes the representative.
-        const Bits t0 = peer(inv);
-        const Word e = fold(t0);
-        const Bits multiplyBy = clmul(fold(inv), e);
+        const Word e = rotate(inv, p - 1);
+        // The ordinary equation and intersection are symmetric in S and T.
+        // Every normalized T with this D has the same fold E.
+        if (orbits && d > e) {
+            ++count.orbitSkipped;
+            return {};
+        }
+        const Bits s0 = baseSelector(d);
+        const Bits t0 = peer(s0, inv);
+        const Bits multiplyBy = clmul(inv, e);
         const Word multiplier = (multiplyBy ^ (multiplyBy >> p)) & halfMask;
 
         Residue rhs = project(defect(s0, t0));
-        std::array<Residue, 159> pivots;
-        std::array<std::uint32_t, 159> pivMasks{};
-        std::array<std::uint32_t, 26> kernel;
-        std::array<Bits, 26> dt;
+        std::array<Residue, MaxResidueBits> pivots;
+        std::array<std::uint32_t, MaxResidueBits> pivMasks{};
+        std::array<std::uint32_t, MaxVariables> kernel;
+        std::array<Bits, MaxVariables> dt;
         int dimension = 0;
 
         auto eliminate = [&](Residue row, std::uint32_t& mask, bool insert) {
@@ -249,7 +272,7 @@ struct Evaluator {
         };
         auto change = translate(particular);
         Bits s = s0 ^ change.first, t = t0 ^ change.second;
-        std::array<std::pair<Bits, Bits>, 26> generators;
+        std::array<std::pair<Bits, Bits>, MaxVariables> generators;
         for (int i = 0; i < dimension; ++i) generators[i] = translate(kernel[i]);
         std::vector<std::pair<Bits, Bits>> solutions;
         for (Word i = 0; i < (Word(1) << dimension); ++i) {
@@ -276,21 +299,38 @@ struct Evaluator {
 };
 
 int main(int argc, char** argv) {
-    if (argc < 4 || argc > 5) {
-        std::cerr << "Usage: folded_cyclic half-length begin-seed end-seed [--emit]\n";
+    if (argc < 4 || argc > 6) {
+        std::cerr << "Usage: folded_cyclic half-length begin-seed end-seed [--emit] [--orbits]\n";
         return 2;
     }
     int p = std::stoi(argv[1]);
     Word begin = std::stoull(argv[2]), end = std::stoull(argv[3]);
-    bool emit = argc == 5 && std::string(argv[4]) == "--emit";
-    if ((p < 3 || p > 53 || !(p & 1)) || begin > end || end > (Word(1) << (p / 2)) ||
-        (argc == 5 && !emit)) return 2;
+    bool emit = false, orbits = false;
+    for (int i = 4; i < argc; ++i) {
+        const std::string option = argv[i];
+        if (option == "--emit" && !emit) emit = true;
+        else if (option == "--orbits" && !orbits) orbits = true;
+        else return 2;
+    }
+    if (p < 3 || p > MaxHalfLength || !(p & 1) ||
+        begin > end || end > (Word(1) << (p / 2))) return 2;
     Evaluator evaluator(p);
     Counts counts;
-    for (Word seed = begin; seed < end; ++seed)
-        for (const auto& [s, t] : evaluator.evaluate(seed, counts, emit))
+    for (Word seed = begin; seed < end; ++seed) {
+        for (const auto& [s, t] : evaluator.evaluate(seed, counts, emit, orbits)) {
             if (emit) std::cout << "solution " << seed << ' ' << hex(s)
                                 << ' ' << hex(t) << '\n';
+            if (orbits && evaluator.fold(s) != evaluator.fold(t)) {
+                const Word d = evaluator.fold(t);
+                const Word opposite = d & ((Word(1) << evaluator.m) - 1);
+                if (evaluator.foldFor(opposite) != d || evaluator.defect(t, s) != Poly{})
+                    throw std::logic_error("invalid reverse orientation");
+                ++counts.expanded;
+                if (emit) std::cout << "solution " << opposite << ' ' << hex(t)
+                                    << ' ' << hex(s) << '\n';
+            }
+        }
+    }
     std::cout << "range " << p << ' ' << begin << ' ' << end << '\n'
               << "folds " << counts.folds << '\n'
               << "noninvertible " << counts.noninvertible << '\n'
@@ -300,6 +340,8 @@ int main(int argc, char** argv) {
               << "rejected " << counts.rejected << '\n'
               << "feasible " << counts.feasible << '\n'
               << "unknown " << counts.unknown << '\n';
+    if (orbits) std::cout << "orbit_skipped " << counts.orbitSkipped << '\n'
+                          << "expanded " << counts.expanded << '\n';
     for (int d = 0; d <= p / 2; ++d)
         if (counts.consistentDimension[d])
             std::cout << "affine_dimension " << d << ' ' << counts.consistentDimension[d] << '\n';

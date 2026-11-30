@@ -61,3 +61,23 @@ c++ -O3 -std=c++17 check4p.cpp -o .fold-run/check_signs
 ```
 
 The reference implementation was compared with direct enumeration of full selectors at small prime and composite half-lengths, including 5, 9, 13 and 15. At full lengths 58, 74 and 82, the method found respectively 64, 86 and 76 parity-feasible pairs; all three sign searches recovered the published exclusions. These controls interpret autocorrelations without wraparound.
+
+## Length 122 and reciprocal folds
+
+There are 1,073,741,824 fold seeds. The raw ordinary-product search processed every one. The cyclic search used the involution exchanging S and T. For a unit fold D, its partner has fold E equal to h/D modulo K. The only fixed unit fold has just the central bit set, since K is squarefree and squaring is injective. When D and E differ the cyclic program evaluates the smaller folded bit mask and emits both normalized orientations. There is one nonunit, one fixed fold (its cubic system is inconsistent), and 536,870,911 two-element orbits. Raw and expanded orbit totals agree at all stages.
+
+The raw run had 418,422,151 inconsistent cubic systems, 655,319,672 consistent systems, and 1,073,718,420 full-selector assignments. Ordinary polynomial multiplication rejected 1,073,718,286 assignments. The two implementations agree on each of the 134 remaining pairs. Of these, 128 fail sign parity. The other six fail direct sign enumeration at normalized dimensions 2, 2, 21, 21, 28 and 28. The independent character solver rejects all 134. [Canonical list](certificates/122-selectors.tsv) · [Run summary](certificates/122-run.json)
+
+Using the binaries compiled above, the complete ranges can be replayed as follows. The recorded run used 64 contiguous half-open shards of width 16,777,216 for each program. Both layouts give the same sorted TSV. Original length-106 source pins are preserved in [its run manifest](certificates/106-run.json) and [its research revision](https://github.com/nazeeh111/open-mathematics/tree/87eda80dcdbed93cb9ad92ad5873e0aefd7c95b4/problems/10-golay-pairs).
+
+```sh
+mkdir -p .fold-run/122-replay-product .fold-run/122-replay-cyclic
+.fold-run/fold_search 61 0 1073741824 --emit > .fold-run/122-replay-product/0-1073741824.jsonl
+.fold-run/folded_cyclic 61 0 1073741824 --orbits --emit > .fold-run/122-replay-cyclic/0-1073741824.log
+python3 audit_folds.py 61 --orbits --product .fold-run/122-replay-product --cyclic .fold-run/122-replay-cyclic > .fold-run/122-replayed.tsv
+cmp .fold-run/122-replayed.tsv certificates/122-selectors.tsv
+python3 fold_signs.py 61 --walsh < certificates/122-selectors.tsv
+.fold-run/check_signs --signs 122 30 < certificates/122-selectors.tsv
+```
+
+The length-122 canonical SHA-256 is `03d6fecfe3711b6fcac8729eae243eafa97ca6bb3f6f69846017a994ab2648c0`.

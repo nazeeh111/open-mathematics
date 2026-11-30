@@ -2,6 +2,8 @@
 
 **Scope.** This gives necessary conditions for all binary aperiodic pairs of length 2m with m odd, and an exact decision procedure for any specified agreement pattern. The computations below test a restricted set of patterns. The length conjecture remains open in this investigation.
 
+The later [odd-fold calculation](odd-fold.md) covers every agreement pattern at lengths 106 and 122. The four-change threshold below describes only the earlier search.
+
 ## From two binary rows to disjoint signed supports
 
 For a row X write X(z) for its coefficient polynomial, and write X† for X(1/z). The autocorrelation sum of a complementary pair is the constant Laurent polynomial XX†+YY†=4m. Split the rows into P=(X+Y)/2 and Q=(X−Y)/2. P and Q are signed on disjoint supports. Golay's mirror rule says that the agreement set S (the support of P) contains one index from each pair {i,2m−1−i}. Reverse Q within the original length, calling the result R. Now P and R are both signed on S and PP†+RR†=2m. Split again into A=(P+R)/2 and B=(P−R)/2. Their supports partition S, and AA†+BB†=m. Conversely these steps can be reversed for any disjoint signed A,B with this norm and with union S satisfying the mirror rule. The reconstructed rows are binary and their autocorrelations sum to 4m at zero and zero at every other lag. The search checks this last statement directly before emitting a witness.

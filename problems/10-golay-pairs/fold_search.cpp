@@ -1,4 +1,4 @@
-// Exact fold lift, n=2p, for p=5,13,29,53. C++17, unsigned __int128.
+// Exact fold lift, n=2p, for p=5,13,29,53,61. C++17, unsigned __int128.
 // Shards enumerate fold seeds [start,end); no symmetry quotient is taken.
 // ARM build: c++ -O3 -std=c++17 -march=armv8-a+crypto fold_search.cpp -o fold_search.local
 #include <array>
@@ -8,10 +8,23 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #if defined(__aarch64__) && defined(__ARM_FEATURE_CRYPTO)
 #include <arm_neon.h>
 #define FOLD_PMULL 1
 #endif
+
+// A selector uses at most 122 bits; its ordinary product uses at most 243.
+// Fold words and Gaussian rows use at most 61 bits; variable combinations use 30.
+constexpr int kMaxHalfLength = 61;
+constexpr int kMaxVariables = kMaxHalfLength / 2;
+constexpr int kFoldWordBits = 64;
+constexpr int kCombinationBits = 32;
+constexpr std::array<int, 5> kSupportedHalfLengths{5, 13, 29, 53, 61};
+static_assert(2 * kMaxHalfLength < 128);
+static_assert(4 * kMaxHalfLength <= 256);
+static_assert(kMaxHalfLength < kFoldWordBits);
+static_assert(kMaxVariables < kCombinationBits);
 
 using U128 = __uint128_t;
 struct Wide { U128 low = 0, high = 0; };
@@ -80,6 +93,10 @@ U128 inverse(U128 a, U128 modulus) {
             std::swap(a, b); std::swap(u, v); shift = -shift;
         }
         a ^= b << shift;
+        // Extended Euclid keeps coefficient degrees at most deg(modulus).
+        // Check this bound before the shift, including at the largest length.
+        if (v && degree(v) + shift >= 128)
+            throw std::runtime_error("inverse coefficient exceeds storage");
         u ^= v << shift;
     }
     return 0;
@@ -92,7 +109,7 @@ uint64_t rotate(uint64_t value, int count, int p) {
 struct Case {
     int p, n, h;
     U128 j, top, s, t, multiplier;
-    std::array<U128, 26> ds{}, dt{};
+    std::array<U128, kMaxVariables> ds{}, dt{};
     bool valid;
 
     Case(int prime, uint64_t seed) : p(prime), n(2 * p), h(p / 2),
@@ -151,16 +168,16 @@ struct Case {
 struct Stats {
     uint64_t folds = 0, nonunit = 0, rejected = 0, feasible = 0;
     uint64_t candidates = 0, exact = 0, nonexact = 0;
-    std::array<uint64_t, 27> kernel{}, acceptedKernel{};
+    std::array<uint64_t, kMaxVariables + 1> kernel{}, acceptedKernel{};
 };
 
 void runFold(int p, uint64_t seed, bool emit, bool details, Stats& stats) {
     ++stats.folds;
     Case current(p, seed);
     if (!current.valid) { ++stats.nonunit; return; }
-    std::array<uint64_t, 64> pivots{};
-    std::array<uint32_t, 64> combinations{};
-    std::array<uint32_t, 26> kernel{};
+    std::array<uint64_t, kFoldWordBits> pivots{};
+    std::array<uint32_t, kFoldWordBits> combinations{};
+    std::array<uint32_t, kMaxVariables> kernel{};
     int dimension = 0;
     uint64_t rhs = current.compressed(current.defect(current.s, current.t));
     for (int i = 0; i < current.h; ++i) {
@@ -201,7 +218,7 @@ void runFold(int p, uint64_t seed, bool emit, bool details, Stats& stats) {
     for (int i = 0; i < current.h; ++i) {
         if ((solution >> i) & 1) { a ^= current.ds[i]; b ^= current.dt[i]; }
     }
-    std::array<U128, 26> da{}, db{};
+    std::array<U128, kMaxVariables> da{}, db{};
     for (int i = 0; i < dimension; ++i) {
         for (int k = 0; k < current.h; ++k) {
             if ((kernel[i] >> k) & 1) { da[i] ^= current.ds[k]; db[i] ^= current.dt[k]; }
@@ -226,7 +243,7 @@ void selfTest() {
         if (multiply64(a, b) != portable64(a, b))
             throw std::runtime_error("carryless multiplication test failed");
     }
-    for (int p : {5, 13, 29, 53}) {
+    for (int p : kSupportedHalfLengths) {
         for (int i = 0; i < 100; ++i) {
             uint64_t seed = random() & ((uint64_t(1) << (p / 2)) - 1);
             Case current(p, seed);
@@ -269,8 +286,11 @@ int main(int argc, char** argv) {
         else if (argument == "--details") details = true;
         else throw std::runtime_error("unknown option");
     }
-    if ((p != 5 && p != 13 && p != 29 && p != 53) || start > end ||
-        end > (uint64_t(1) << (p / 2))) throw std::runtime_error("invalid shard");
+    bool supported = false;
+    for (int allowed : kSupportedHalfLengths) supported |= p == allowed;
+    // Validate p before shifting: an invalid caller value must not reach a shift.
+    if (!supported || start > end || end > (uint64_t(1) << (p / 2)))
+        throw std::runtime_error("invalid shard");
     selfTest();
     Stats stats;
     auto begin = std::chrono::steady_clock::now();
@@ -289,7 +309,7 @@ int main(int argc, char** argv) {
 #endif
               << ",\"kernel_dimensions\":{";
     bool comma = false;
-    for (int i = 0; i <= 26; ++i) if (stats.kernel[i]) {
+    for (int i = 0; i <= kMaxVariables; ++i) if (stats.kernel[i]) {
         if (comma) std::cout << ',';
         std::cout << '\"' << i << "\":" << stats.kernel[i]; comma = true;
     }
