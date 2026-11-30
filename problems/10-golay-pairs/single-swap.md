@@ -28,7 +28,7 @@ Reciprocity of $F$ identifies this as vanishing of the coefficient of $z^{i+w}$ 
 $$
  F^2+z^w=(1+z)^2(1+z^d)^2\quad\text{divides}\quad 1+z^{4d}=(1+z^d)^4.
 $$
-Multiplication by the quotient, of degree $4d-2w$, gives $[z^k](1+z^{4d})H=0$ for $4d\le k<j$, which proves the claim.
+Multiplication by the quotient, of degree $4d-2w$, gives $[z^k]\big((1+z^{4d})H\big)=0$ for $4d\le k<j$, which proves the claim.
 
 For $d=1$ there is a [full classification including the signs](near-interval.md). For the next displacement $d=3$, the theorem forces a prefix of period 12 and leaves its sign equations to be solved.
 
