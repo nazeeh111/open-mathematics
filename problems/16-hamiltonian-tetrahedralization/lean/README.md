@@ -71,3 +71,8 @@ Run `lean BipyramidPorts.lean`. The theorem `BipyramidPorts.gridRoute` construct
 ## Hamiltonian placing orders on 84 vertices
 
 Run `lean Placing84.lean` here. On the [two placing certificates](../hard-search/placing.md), nine kernel-checked theorems verify both permutations, valid labeled cells and counts, distinctness, all consecutive adjacencies and monotone birth stages for the 266-cell certificate. The two distinctness conclusions use `propext` and `Quot.sound`. The other seven report no axioms. The file additionally replays both placing constructions by executable integer determinant checks and compares the resulting cells and boundary facets. The geometric interpretation of placement and the completeness of the negative searches are proved separately in prose.
+
+
+## A 14-vertex obstruction to chronological placing
+
+Run `lean CapObstruction14.lean`. Six kernel theorems compute general position, the boundary and all last-vertex and penultimate-vertex cap data used in the [two-deletion proof](../hard-search/interval.md). The axiom reports are empty. The proof that these cap conditions exclude every chronological placing path and the larger two-ended search have separate mathematical and computational justifications.

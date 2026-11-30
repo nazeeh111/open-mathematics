@@ -10,10 +10,9 @@ from pathlib import Path
 from search import Geometry
 
 
-def chronological_mesh(points, facets, target=None):
+def cap_geometry(points, facets):
     geometry = Geometry(points)
     all_vertices = (1 << len(points))-1
-    failed = set()
     if len(points) < 4 or any(geometry.side((i,j,k), l) == 0
                               for i,j,k,l in combinations(range(len(points)),4)):
         raise ValueError("expected a full-dimensional input with no four coplanar vertices")
@@ -21,6 +20,39 @@ def chronological_mesh(points, facets, target=None):
     @lru_cache(None)
     def positive(face):
         return sum(1 << i for i in range(len(points)) if geometry.side(face,i) > 0)
+
+    boundary = frozenset(tuple(sorted(f)) for f in facets)
+    if len(boundary) != 2*len(points)-4 or set().union(*boundary) != set(range(len(points))):
+        raise ValueError("incomplete simplicial boundary")
+    for facet in boundary:
+        outside = all_vertices ^ sum(1 << i for i in facet)
+        if positive(facet) not in (0, outside):
+            raise ValueError("boundary triangle lacks a supporting plane")
+
+    @lru_cache(None)
+    def delete(left, boundary, v):
+        incident = [f for f in boundary if v in f]
+        rim = sorted(set().union(*incident)-{v})
+        remainder = left ^ (1 << v)
+        cap = []
+        for f in combinations(rim,3):
+            same_side = positive(f)
+            if not (same_side >> v & 1):
+                same_side = all_vertices ^ same_side ^ sum(1 << i for i in f)
+            if not same_side & remainder:
+                cap.append(f)
+        if len(cap) != len(rim)-2:
+            raise ValueError("uniform convex input or boundary assumption failed")
+        adjacent = {f:[g for g in cap if g != f and len(set(f)&set(g))==2]
+                    for f in cap}
+        return remainder, (boundary-set(incident))|frozenset(cap), adjacent
+
+    return all_vertices, boundary, delete
+
+
+def chronological_mesh(points, facets, target=None):
+    all_vertices, boundary, delete = cap_geometry(points, facets)
+    failed = set()
 
     def recurse(left, boundary, target):
         if left.bit_count() == 4:
@@ -31,20 +63,8 @@ def chronological_mesh(points, facets, target=None):
             return None
         candidates = target if target is not None else range(len(points))
         for v in candidates:
-            incident = [f for f in boundary if v in f]
-            rim = sorted(set().union(*incident)-{v})
-            remainder = left ^ (1 << v)
-            cap = []
-            for f in combinations(rim,3):
-                same_side = positive(f)
-                if not (same_side >> v & 1):
-                    same_side = all_vertices ^ same_side ^ sum(1 << i for i in f)
-                if not same_side & remainder:
-                    cap.append(f)
-            if len(cap) != len(rim)-2:
-                raise ValueError("uniform convex input or boundary assumption failed")
-            adjacent = {f:[g for g in cap if g != f and len(set(f)&set(g))==2]
-                        for f in cap}
+            remainder, previous, adjacent = delete(left, boundary, v)
+            cap = list(adjacent)
             if any(len(row)>2 for row in adjacent.values()):
                 continue
             ends = [f for f in cap if len(adjacent[f])<=1]
@@ -56,7 +76,7 @@ def chronological_mesh(points, facets, target=None):
                     next_face, = [g for g in adjacent[last_to_first[-1]]
                                   if g not in last_to_first[-2:]]
                     last_to_first.append(next_face)
-                result = recurse(remainder, (boundary-set(incident))|set(cap), last_to_first[-1])
+                result = recurse(remainder, previous, last_to_first[-1])
                 if result is not None:
                     order,cells = result
                     order.append(v)
@@ -65,13 +85,6 @@ def chronological_mesh(points, facets, target=None):
         failed.add(state)
         return None
 
-    boundary = {tuple(sorted(f)) for f in facets}
-    if len(boundary) != 2*len(points)-4 or set().union(*boundary) != set(range(len(points))):
-        raise ValueError("incomplete simplicial boundary")
-    for facet in boundary:
-        outside = all_vertices ^ sum(1 << i for i in facet)
-        if positive(facet) not in (0, outside):
-            raise ValueError("boundary triangle lacks a supporting plane")
     if target is not None and target not in boundary:
         raise ValueError("prescribed triangle must be a boundary facet")
     return recurse(all_vertices, boundary, target), len(failed)
