@@ -4,6 +4,8 @@
 
 On this eligible subset, specialization is onto all vertex tetrahedralizations of P. For each old tetrahedralization the inverse choices are independent fillings of thin regions on its polygonal facets. If every facet of P is triangular or quadrilateral, specialization is a **bijection on the eligible subset**, with an explicit change to the dual graph below. In particular it is defined on every nearby tetrahedralization when all coplanar quadruples of P lie in supporting facets. Specialization need not preserve a Hamiltonian path.
 
+The [exact rational enumeration tool](replay.md) implements the filter, deduplication and dual-path test. On the cube it rejects 54 of 128 nearby triangulations and recovers all 74 original cell lists, matching direct enumeration.
+
 The result holds for a particular labeled realization, and the nearby polytope can vary in any direction within the uniform configurations. “Sufficiently small” can be made simultaneous over all triangulations: there are finitely many lists of tetrahedra and finitely many possible strict orientation signs. Statements about limits below may equivalently be proved by contradiction on a sequence approaching P, passing to a subsequence with the same list and signs.
 
 ## From the perturbation to the original hull
