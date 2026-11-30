@@ -1,0 +1,7 @@
+# Rank-four gate on one outer cycle
+
+Use the model and notation of the [boundary proof](boundary.md). In the binary, strongly connected, synchronizing case the bound 2m holds for the fixed target, irrespective of q-fiber size. Here are the remaining density cases.
+
+After the first gate, any phase that avoids or reaches the live pair finishes within the budget as shown in the boundary proof. Otherwise every phase reads one or two q entries, and exactly 3f−m phases read two. At least one phase must change the full image or it could never shrink. For f≤(m−2)/2, that change costs at most m and leaves a triple. At least m−2f phases avoid from this triple by the union bound on its two q-fibers. The first such block costs at most 2f+1. Including the initial letter gives at most 2m. For odd m=2f+1 with f≥3, the first double phase costs at most 2m−3f+1 and the direct avoiding block still costs at most 2f+1, for a total at most 2m−f+3. The remaining small odd m≤5 are covered by the original binary finite verification (or the exact shared-cycle search).
+
+For f≥(m+2)/2, a first double phase costs at most 2m−3f+1 and leaves a triple. Its two outer positions are both colored q in at least 2f−m phases, so a block of cost at most 2m−2f+1 reaches the pair. The pair can avoid in at most f+1 steps. The total cost including the initial gate is at most 4m−4f+4≤2m. The two boundary densities are handled in the linked argument.

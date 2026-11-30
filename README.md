@@ -12,7 +12,7 @@ Public repository for open research in mathematics.
 
 [03 · Five-cut tangram avoidance](problems/03-five-cut-tangrams/) establishes $t(5)=5$ by a sharp four-letter obstruction and an infinite five-letter encoding. [Paper](problems/03-five-cut-tangrams/paper.pdf) · [Certificate replay](problems/03-five-cut-tangrams/verify.sh) · [Kernel-checked theorem](problems/03-five-cut-tangrams/lean/ExactAudit.lean)
 
-[05 · The 2n−2 state-avoidance bound](problems/05-state-avoidance/) remains open. The bound holds for a letter of rank at most three, a one-cluster letter, and further [structural classes](problems/05-state-avoidance/resume/). An exhaustive computation covers every alphabet on up to five states.
+[05 · Superlinear state avoidance](problems/05-state-avoidance/) disproves the 2n−2 bound. A 20,481-state binary automaton requires at least 43,531 letters to avoid its target. Lean checks the exact disproof. [Paper](problems/05-state-avoidance/paper.pdf)
 
 [06 · Extremal total first-homology persistence](problems/06-extremal-persistence/) disproves Beers–Botnan Conjecture 34 with two explicit filtrations on twelve vertices. The [paper](problems/06-extremal-persistence/paper.pdf) gives the field-independent comparison of 520 with 519.
 

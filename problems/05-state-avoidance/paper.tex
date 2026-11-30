@@ -1,0 +1,279 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Superlinear state avoidance in binary synchronizing automata},pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\res}[2]{[#1]_{#2}}
+\newcommand{\bit}{\operatorname{bit}}
+\title{Superlinear state avoidance in binary synchronizing automata}
+\author{Nazeeh Abdul-Hadi}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\noindent\textbf{Contributions and tool use.}
+Nazeeh Abdul-Hadi developed the autonomous research framework, selected the
+precise conjecture and directed the investigation, including the decision to
+test constructions against both strong connectivity and synchronization.
+He specified the requirements for independent checks, reproducible artifacts
+and Lean verification. Within that framework, OpenAI Codex developed the
+construction and proof, wrote the verification programs and Lean modules,
+and drafted the manuscript. Separate Codex sessions checked the arguments.
+\begin{abstract}
+We construct a complete, strongly connected, synchronizing binary automaton
+on 20,481 states with a state that requires an avoiding word of length at least
+43,531. This exceeds the conjectured bound of 40,960. An explicit infinite
+family has single-state avoiding threshold $\Omega(n\log n)$ along its state
+counts. The two letters rotate two cycles and read a designated portion of one
+cycle. A bit constraint supplies an initial state that reaches the target for
+each sufficiently short word. The lower bound follows from the transition
+rule without enumerating words.
+\end{abstract}
+
+\section{The problem}
+
+Write $Qw=\{xw:x\in Q\}$ for the full image of a word, with transitions
+applied from left to right. A word \emph{avoids} $q$ if $q\notin Qw$.
+In a strongly connected synchronizing automaton with at least two states,
+a reset word followed by a path to a state other than $q$ avoids $q$.
+The issue is the length of the shortest such word.
+
+Kisielewicz, Kowalski and Szyku\l a conjectured that every state of a
+strongly connected synchronizing $n$-state automaton can be avoided in at
+most $2n-2$ letters \cite[Conjecture~5]{KKS}. Szyku\l a obtained the
+upper bound $(n-2)(n-1)+2$ \cite[Corollary~5]{Szy18}.
+Ferens, Szyku\l a and Vorel constructed binary examples attaining
+$2n-3$ for all $n\ge7$ and asked whether a linear bound suffices
+\cite[Theorem~4 and Section~5]{FSV}. The November 2026 revision of
+Szyku\l a's survey lists the avoiding-threshold conjecture in
+Section~2.2 \cite{Szy26}.
+
+\begin{theorem}\label{thm:main}
+There is a complete, strongly connected, synchronizing binary automaton on
+$n=20{,}481$ states and a state $q$ such that every word avoiding $q$ has
+length at least $43{,}531>2n-2=40{,}960$.
+\end{theorem}
+
+\begin{theorem}\label{thm:family}
+For infinitely many $n$, a complete, strongly connected, synchronizing binary
+automaton on $n$ states has a state of avoidance distance $\Omega(n\log n)$.
+\end{theorem}
+
+The argument has two parts. First we bound how many uses of a particular
+range of positions can fit in a short word. Then, for each putative last
+use, we choose one initial trajectory that survives the previous uses and
+arrives at $q$. The initial trajectory may depend on the word, as the
+definition of $q\in Qw$ permits.
+
+\section{Two cycles and a gate}
+
+For positive $d$ let $\res{x}{d}$ denote the least nonnegative residue.
+Fix $K\ge2$ and a multiple $m$ of $2^K$ satisfying
+\begin{equation}\label{eq:size}
+ m\ \ge\ 2^K 3^{K-1}.
+\end{equation}
+Set $D=20m$ and $T=D-2m$. For $j\ge0$ put
+$\bit_{K-1}(j)=\res{\lfloor j/2^{K-1}\rfloor}{2}$.
+There are two cycles of states $O_i,G_i$, indexed modulo $D$,
+and one additional state $q$. The clock letter $b$ fixes $q$ and increments
+both indices. The gate letter $a$ is given by Table~\ref{tab:gate}.
+All occurrences of $i$ in interval tests use $0\le i<D$. The $m$ states
+$O_0,\ldots,O_{m-1}$ will be called the outer anchors.
+\begin{table}[ht]
+\centering
+\begin{tabular}{lll}
+\toprule
+Input & Condition & Output under $a$\\
+\midrule
+$q$ & always & $G_0$\\
+$G_i$ & $i=T$ & $O_0$\\
+$G_i$ & $i\ne T$ & $q$\\
+$O_i$ & $i\notin[T,T+m)$ & $O_{\res{i}{m}}$\\
+$O_{T+j}$ & $0\le j<m$, $\bit_{K-1}(j)=0$ & $q$\\
+$O_{T+j}$ & $0\le j<m$, $\bit_{K-1}(j)=1$ & $O_{\res{2j}{m}}$\\
+\bottomrule
+\end{tabular}
+\caption{Complete gate transition. Only the interval $[T,T+m)$
+tests a bit.}\label{tab:gate}
+\end{table}
+
+\begin{lemma}\label{lem:sc}
+The automaton is strongly connected and synchronizing.
+\end{lemma}
+\begin{proof}
+Every $O_i$ can rotate to $O_T$ and use $a$ to reach $q$.
+Every $G_i$ can rotate to $G_0$ and use $a$ to reach $q$.
+From $q$, letter $a$ reaches $G_0$, and $b^T a$ then reaches $O_0$.
+Rotations reach every point of either cycle.
+
+Let $B=b^T a$, $C=b^{T+1}a$, and $U=\{q,G_0,O_0\}$.
+The block $B$ cycles the three elements of $U$ in that order.
+After an initial $a$, every state lies in $U$ or at an outer anchor $O_j$.
+While successive $B$'s leave a trajectory outside $U$, they double its
+index modulo $m$. After $K$ doublings the index is divisible by $2^K$,
+since $2^K\mid m$. One further $B$ sends it to $q$. Thus $aB^{K+1}$
+maps into $U$. Directly from the table, $UC=\{q,G_0\}$,
+$\{q,G_0\}B=\{G_0,O_0\}$ and $\{G_0,O_0\}C=\{q\}$.
+Here $\bit_{K-1}(1)=0$ since $K\ge2$. Hence $aB^{K+1}CBC$ resets.
+\end{proof}
+
+\section{The cost of reading the designated interval}
+
+A word with at least one gate is an initial clock run and gate, followed
+by blocks $b^t a$ and a trailing clock run. The initial clock run permutes
+$Q$. The first gate has full image
+\[
+ R=\{q,G_0\}\cup\{O_j:0\le j<m\}.
+\]
+Indeed, the inputs $O_j$ outside the designated interval supply every
+outer anchor, $G_0$ supplies $q$, and $q$ supplies $G_0$.
+Trailing clocks preserve the presence of $q$.
+
+For every subsequent block, let $u=\res{t}{D}$. An outer anchor can read
+the interval only if
+\begin{equation}\label{eq:long}
+ T-m+1\ \le\ u\ \le\ T+m-1.
+\end{equation}
+Indeed its position is $\res{u+j}{D}$ for some $0\le j<m$, and
+$[T,T+m)$ lies more than $m-1$ positions from either end of the cycle.
+Call a block satisfying \eqref{eq:long} \emph{expensive}. It costs at least
+$T-m+2=D-3m+2$ letters. Every other block rotates the outer anchors by
+$\res{t}{m}$: reduction modulo $D$ has no effect modulo $m$.
+A block with $u=T$ is \emph{active}. At an active block all outer anchors
+read the designated interval. At any other block, $G_0$ goes to $q$.
+Every block sends $q$ to $G_0$.
+
+\section{A trajectory for the last active block}
+
+Consider any sequence of blocks after the initial gate, ending with an
+active block and containing at most $K$ expensive blocks in total. Start
+a hypothetical trajectory at $O_x$, $0\le x<m$. On encountering the
+designated interval at $T+j$, continue to $O_{\res{2j}{m}}$ regardless of
+the bit. Everywhere else follow the actual outer rule. We shall choose $x$
+so that this trajectory obeys the actual rule up to the last block and
+then goes to $q$.
+
+\begin{lemma}\label{lem:interval}
+There is an interval of at least $2^K$ consecutive starting integers $x$
+on which the list of earlier blocks reading the designated interval is
+constant. If there are $s$ such earlier reads, the query indices at those
+reads and at the final active block have the form
+\begin{equation}\label{eq:affine}
+ \res{2^i x+c_i}{m},\qquad i=0,\ldots,s,
+\end{equation}
+for constants $c_i$ independent of $x$ in that interval.
+\end{lemma}
+\begin{proof}
+Begin with an interval of $2^K3^{K-1}$ starts. After processing $e$ earlier
+expensive blocks retain an interval of length $2^K3^{K-1-e}$, with the
+same history of reads. On a fixed history with $s$ reads the current
+anchor index has the form $\res{2^s x+c}{m}$. This is initially true
+with $s=0$. A rotation adds a constant; a read doubles the shifted
+index. Since $T$ is a multiple of $m$, subtracting $T$ in a query only
+changes this formula by a multiple of $m$.
+
+At the next expensive block, the anchors that read the designated
+interval form an interval of the cyclically ordered anchor indices.
+The clock shift is absorbed into the constant of the affine expression
+(or equivalently into the endpoints of the test). As $x$ runs over the
+retained interval, the unreduced affine coordinate advances through
+a span strictly smaller than $m$: its span is at most
+\[
+ 2^s\bigl(2^K3^{K-1-e}-1\bigr)< m,
+ \qquad s\le e.
+\]
+Membership in any fixed cyclic interval therefore changes at most twice.
+Divide the retained interval into three consecutive equal pieces. If every
+piece had nonconstant membership, there would be at least three changes
+within the interval. Keep one piece of constant membership and apply its
+appropriate update. This division is only needed for the at most $K-1$
+expensive blocks preceding the last. The last block reads all anchors.
+The affine exponent increases precisely at each earlier read, giving
+\eqref{eq:affine}.
+\end{proof}
+
+\begin{lemma}\label{lem:bits}
+For any constants in \eqref{eq:affine}, a starting integer in the retained
+interval has bit $K-1$ equal to one at each earlier query and zero at the
+last query.
+\end{lemma}
+\begin{proof}
+Reduction modulo $m$ leaves the low $K$ bits unchanged. The interval
+contains representatives of all residues modulo $2^K$. For exponent $i$,
+bit $K-1$ of $2^i x+c_i$ depends only on $x$ modulo $2^{K-i}$.
+With the lower bits fixed, toggling bit $K-1-i$ of $x$ toggles that
+output bit, including when the addition produces a carry. Assign any
+unused low bits first, then process $i=s,s-1,\ldots,0$.
+Each assignment preserves all previously prescribed output bits. This
+constructs the required residue of $x$.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:main} and~\ref{thm:family}]
+After the initial gate the full image contains $q$ and $G_0$. We prove
+that both remain present after every subsequent gate as long as at most
+$K$ expensive blocks have occurred. A preceding $q$ always supplies
+$G_0$. At a nonactive block the preceding $G_0$ supplies $q$. For an
+active block, apply Lemmas~\ref{lem:interval} and~\ref{lem:bits} to the
+entire sequence since the initial gate. The chosen $O_x$ was in $R$;
+its actual trajectory stays on outer anchors at every earlier read and
+goes to $q$ at this block. This argument can choose a different $x$
+for each active block. Induction proves the assertion.
+
+Thus an avoiding word has an initial gate and at least $K+1$ subsequent
+expensive blocks. Its length is at least
+\begin{equation}\label{eq:lower}
+ 1+(K+1)(D-3m+2).
+\end{equation}
+For $K=4$, $m=512$ satisfies \eqref{eq:size} since $16\cdot27=432$.
+Then $D=10{,}240$, the state count is $2D+1=20{,}481$, and
+\eqref{eq:lower} gives $1+5\cdot8{,}706=43{,}531$.
+
+For every $K\ge2$ take $m=2^K3^{K-1}$ and $D=20m$.
+The number of states is $n_K=40m+1$, and $K$ is of order $\log n_K$.
+Every expensive block costs at least $17m+2$. Equation~\eqref{eq:lower}
+gives the claimed $\Omega(n_K\log n_K)$ lower bound along this sequence.
+In fact the order is exact for these examples: the reset word of
+Lemma~\ref{lem:sc}, followed by $a$, avoids $q$ in
+$(K+4)T+K+8=O(n_K\log n_K)$ letters. In the numerical instance this
+gives the explicit upper bound $73{,}740$.
+\end{proof}
+
+\section{Reproducibility}
+The transition rule in Table~\ref{tab:gate} determines every entry from
+$K$ and $m$. The accompanying checker independently builds both transition
+rows, checks reachability in both directions, applies a reset word, and
+compares compressed block actions against actual transitions at every
+phase. Lean~4.19.0 checks Theorem~\ref{thm:main} from the binary transition
+table, including reachability, a reset word, and the lower bound for
+arbitrary words. An independent acceptance module unfolds the exact
+conjecture and checks its negation. Its axiom audit lists propositional
+extensionality, classical choice and quotient soundness.
+Theorem~\ref{thm:family} is proved above for variable $K$. The exact
+shortest avoiding length of the displayed state remains undetermined.
+The source, verifier and Lean~4.19.0 files are available in the
+\href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/05-state-avoidance}{research repository}.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{KKS}
+A.~Kisielewicz, J.~Kowalski and M.~Szyku\l a,
+\emph{Experiments with synchronizing automata}.
+Implementation and Application of Automata (CIAA), LNCS 9705 (2016), 176--188.
+\href{https://doi.org/10.1007/978-3-319-40946-7_15}{doi:10.1007/978-3-319-40946-7\_15}.
+\bibitem{Szy18}
+M.~Szyku\l a, \emph{Improving the upper bound on the length of the shortest
+reset words}. STACS 2018, LIPIcs 96, 56:1--56:13.
+\href{https://doi.org/10.4230/LIPIcs.STACS.2018.56}{doi:10.4230/LIPIcs.STACS.2018.56}.
+\bibitem{FSV}
+R.~Ferens, M.~Szyku\l a and V.~Vorel, \emph{Lower bounds on avoiding
+thresholds}. MFCS 2021, LIPIcs 202, 46:1--46:14.
+\href{https://doi.org/10.4230/LIPIcs.MFCS.2021.46}{doi:10.4230/LIPIcs.MFCS.2021.46}.
+\bibitem{Szy26}
+M.~Szyku\l a, \emph{Synchronizing automata: Open problems}.
+EPTCS 451 (2026), 33--47.
+\href{https://arxiv.org/abs/2608.24245v2}{arXiv:2608.24245v2}.
+\end{thebibliography}
+\end{document}
