@@ -53,7 +53,7 @@ Every convex realization of a bipyramid with at least five rim vertices supports
 
 Even for simplicial polytopes with 4-connected boundary graphs, every pulling tetrahedralization can require an unbounded number of paths to cover its dual. The [fragment construction](factors/prime-pulling.md) gives a lower bound of ⌈k/2⌉ paths on 154k+2 vertices.
 
-In a [chain of m concurrent octahedra](gluing/octahedral-chain.md) between two tetrahedral caps, the minimum number of separating ring triangles omitted by a Hamiltonian mesh is exactly ⌊(m+1)/2⌋. The lower bound allows arbitrary triangulations of every chamber. An explicit alternating construction attains it.
+In a [chain of m concurrent octahedra](gluing/octahedral-chain.md) between two tetrahedral caps, the minimum number of separating ring triangles omitted by a Hamiltonian mesh is exactly ⌊(m+1)/2⌋. The lower bound allows arbitrary triangulations of every chamber. An explicit alternating construction attains it. At every sufficiently close uniform perturbation, allowing at most B omitted rings forces exactly max(0,m−2B) collapsing cells at minimum.
 
 ## Verification scope and remaining question
 

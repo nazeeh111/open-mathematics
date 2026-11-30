@@ -13,7 +13,7 @@ PAIR = [(0,1,2,3), (0,1,3,5), (0,3,5,7), (0,5,6,7), (0,4,5,6),
         (0,4,6,8), (0,2,4,8), (2,3,4,8), (0,2,3,8), (0,3,7,8), (0,6,7,8)]
 
 
-def chain(m):
+def geometry(m):
     if m < 1:
         raise ValueError("expected at least one octahedron")
     points, facets = [], []
@@ -33,6 +33,12 @@ def chain(m):
     for start, pole in [(0, bottom), (3*m, top)]:
         facets.extend((pole, a, b) for a,b in combinations(range(start,start+3),2))
 
+    return points, facets
+
+
+def ordered_cells(m):
+    bottom = 3*(m+1)
+    top = bottom+1
     path = [(bottom,0,1,2)]
     for j in range(0, m-1, 2):
         path.extend(tuple(3*j+i for i in cell) for cell in PAIR)
@@ -42,6 +48,12 @@ def chain(m):
         a,b,c,u,v,w = range(3*(m-1),3*(m+1))
         path.extend([(a,u,b,c),(a,u,c,v),(a,top,u,v),
                      (a,top,v,w),(a,top,w,u),(a,u,w,b)])
+    return path
+
+
+def chain(m):
+    points, facets = geometry(m)
+    path = ordered_cells(m)
     report = check(points, facets, path)
     counts = Counter(tuple(sorted(f)) for cell in path for f in combinations(cell,3))
     missing = [j for j in range(m+1) if counts[tuple(range(3*j,3*j+3))] == 0]
