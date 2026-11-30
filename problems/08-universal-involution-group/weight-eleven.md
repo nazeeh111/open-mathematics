@@ -1,0 +1,11 @@
+# A sufficient list of 797 ordinary word tests
+
+The [2-quotient calculation](pquot_upper.g) identifies $\gamma_{11}(G)$ with the finite residual. Simple left-normed commutators of weight eleven in the four marks normally generate this subgroup. The [earlier argument](residual_words.md) proves normal generation for every weight. Finiteness is therefore equivalent to vanishing of all these commutators.
+
+The same rank-three identities used on weight fourteen give 836 starting representatives at weight eleven. The successive counts are 9,842 after relabeling and removal of adjacent repeats, 6,562 after first-pair symmetry, 6,178 with all four letters, 1,823 after rank-three prefix checks, 1,060 after the internal block check, and 836 after equal weight-four prefixes. The tree checks prove 36 more zero, leaving 800.
+
+The [test-basis verifier](test_basis.py) uses the [Hall–Witt implications](hall_witt.md) and known bracket equalities. If a child node vanishes, so does its bracket with any node. Among the three cyclic Hall–Witt terms, vanishing of two implies vanishing of the third. Vanishing also transfers under marking permutations. For this last rule the verifier chooses a certified bracket expression at each node and encodes it in postfix notation after sorting the two children of each bracket. The minimum encoding across the 24 marking permutations matches only expressions related by a permutation and swaps at commutative brackets. These matches transfer zero tests; they do not assert the expressions have equal nonzero values.
+
+The verifier first closes the unconditional zero tests. It then traverses undecided roots in each of two orders, retaining a test only if its vanishing would supply a new premise. Finally, it restarts the implication calculation with the selected tests as hypotheses and checks that every one of the 800 roots follows. With rotation depth ten the smaller list has 797 entries. Thus the three omitted tests are consequences if the retained tests vanish. Their individual values have not been settled.
+
+Run `python3 test_basis.py --weight 11 --depth 10 --list`. The sorted 797 digit words, with one newline after each, have SHA-256 digest `beeb8963b1c09b31ec2e61b533a09989459e698f41a3379033dd4a357e52c2d9`. No minimality is claimed for the list.

@@ -1,4 +1,4 @@
-import Universal
+import Residual
 
 open UniversalInvolutionGroup
 
@@ -73,6 +73,9 @@ example (x : Universal 3) : eraseLast 3 (includePrefix 3 x) = x := erase_include
 #print axioms commutator_commutes_with_last
 #print axioms commutator_square_one
 #print axioms iterated_commutator_square_one
+#print axioms markedResidualWord_square_one
+#print axioms residualWord_normal_closure_abelian
+#print axioms GroupLaws.closure_conjugation
 #print axioms canonical
 #print axioms unique_lift
 #print axioms lift_surjective

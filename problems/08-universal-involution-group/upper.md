@@ -1,5 +1,7 @@
 # Conditional upper bound and the finite residual
 
+A [subsequent explicit 2-quotient calculation](pquot_upper.g) improves the numerical finite-image bound to $2^{280}$ and identifies the finite residual as $\gamma_{11}(G)$. The sandwich-group comparison below remains an independent upper bound.
+
 Write $G=G_4$, and use $\gamma_1(H)=H$ and $\gamma_{i+1}(H)=[\gamma_i(H),H]$. The [21st Kourovka Notebook, problems 18.58 and 20.50](https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/11/21tkt.pdf#page=164) records the order $2^{11}$ in rank three and notes that the formerly published general finiteness claim was erroneous.
 
 ## The nilpotent quotient controls every finite image

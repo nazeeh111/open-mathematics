@@ -22,7 +22,16 @@ Run Lean 4.19.0 from this directory.
 
 ```sh
 lean -o Universal.olean Universal.lean
+LEAN_PATH=. lean -o Residual.olean Residual.lean
 LEAN_PATH=. lean Verify.lean
 ```
 
 The importing module also proves that every iterated left-normed commutator of the marking has square one. The square-one theorems use no axioms. It also checks that the commutator of two square-one inputs is symmetric and commutes with its last input, using only `propext`. The other printed dependencies are confined to Lean’s standard `propext` and `Quot.sound`. The quotient orders and the residual criterion are proved in the accompanying mathematical notes and Python calculations.
+
+`Residual.lean` defines the recursively nested residual word using a list of
+arbitrary conjugators and proves that each value at a marked generator is
+square-one. In an abstract group, if all one-step extensions of a word value
+vanish, then any two elements of the normal closure of that value commute.
+The closure includes conjugates, products and inverses, and the file verifies
+its stability under conjugation. This step uses the group laws alone, so it
+applies in the quotients used in the residual argument.

@@ -109,8 +109,8 @@ class Terms:
         return False
 
 
-def candidates(prefix):
-    if len(prefix) == 14:
+def candidates(prefix, weight=14):
+    if len(prefix) == weight:
         yield prefix
         return
     swap = (1, 2) if prefix.startswith("01203") else (0, 1)
@@ -120,7 +120,7 @@ def candidates(prefix):
             continue
         if c == str(swap[1]) and str(swap[0]) not in tail:
             continue
-        yield from candidates(prefix + c)
+        yield from candidates(prefix + c, weight)
 
 
 def main():

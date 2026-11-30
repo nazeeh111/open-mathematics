@@ -1,0 +1,17 @@
+# Four-coordinate parity modules and class ten
+
+Take the dimension-100 module $V$ and the rank-three group $H$ from the [class-nine construction](bilinear_residual.md). This experiment uses output $W=\mathbb F_2[H/K]$ for $H/K\cong C_2^2$. It allows any $H$-equivariant bilinear map $f:V\times V\to W$, with the split action $h(v,z)=(hv,hz)$ on the lifted vector group. The three kernels in the abelianization, up to permuting the marked generators, are lines of weights one, two and three.
+
+For coset representatives $t_p$, an equivariant form is specified by its $K$-invariant coordinate $f_0$. Put $\lambda_p(v)=f_0(t_pe,v)$, where $e$ is the cyclic vector. If $g=kt_p$ then
+$$
+ f_0(ge,v)=\lambda_p(k^{-1}v).
+$$
+The verifier uses four symbolic functionals on $V$ and imposes its relations in the first argument. It suffices to test those relations against $t_pe$ for each $p$, because the relation span is $K$-stable and the second argument is spanned by the $K$-translates of these four vectors. The remaining coordinates of $f$ are the translates of $f_0$. The verifier also tests the condition $f(e,e)=0$ for the first marked involution.
+
+Let $L$ be the generated lifted subgroup. Its image $V\rtimes H$ has class eight, so $\gamma_9(L)$ lies in $W$. Each member of $\gamma_8(L)$ projects to $I^7V$, where $I$ is the augmentation ideal and $I^8V=0$. Commuting such a lift with the first marker gives the $W$-valued skew $f(w,e)+f(e,w)$ for $w\in I^7V$. Its subsequent commutator with any complementary marker is obtained by applying the corresponding augmentation difference on $W$. These are the first tested values.
+
+There is a second possible source of degree-ten values. Commuting a lift $(w,z)$ of $w\in I^7V$ with two successive complementary markers gives a product of two augmentation differences on $z$. On $W=\mathbb F_2[C_2^2]$ this product is zero when the two cosets are dependent, and otherwise is the full group sum. The latter sends $z$ to the constant vector with entry $\operatorname{tr}(z)$, where $\operatorname{tr}$ is the sum of its four coordinates.
+
+To test this trace, project the extension to its scalar quotient through $\operatorname{tr}:W\to\mathbb F_2$. The traced form $F=\operatorname{tr}\circ f$ is $H$-invariant, so $F(u,v)=\lambda(u^*v)$ in the quotient algebra $V$, as in the class-nine construction. A weight-seven simple marked commutator projects to $(u,1)$ with $u\in I^6V$. Its commutator with a complementary marker $h$ has trace $F(u,(1+h)u)=0$, since $I^6V\cdot I^7V=0$ and inversion preserves these ideals. Its commutator with the first marker has trace $F(u,e)+F(e,u)$. The verifier tests these latter values on $I^6V$. When both tests vanish, the trace of every lift in $\gamma_8(L)$ vanishes. Indeed the weight-eight simple marked commutators and their conjugates generate that subgroup. Conjugation by $H$ preserves trace, conjugation by a vector changes it by the trace of a skew value on $I^7V$, and the first test forces such a skew value to be $H$-fixed and hence to have trace zero. Products also preserve vanishing trace because $F(I^7V,I^7V)=0$.
+
+The [verifier](rank_two_parity.py) computes invariant scalar-form dimensions 232, 223 and 221 for the three kernels. Both degree-ten ranks vanish under $K$-invariance alone for each choice. The marker equations leave the ranks unchanged. No pair-law equations are needed for this obstruction. It rules out a class-ten witness in the specified split four-coordinate bilinear family, while leaving other central-layer actions, cocycles and extensions open.
