@@ -18,6 +18,7 @@ lean -o "$build_dir/DetectorWeights.olean" DetectorWeights.lean
 lean -o "$build_dir/SpinDetector.olean" SpinDetector.lean
 LEAN_PATH="$build_dir" lean -o "$build_dir/MatchingExtension.olean" MatchingExtension.lean
 lean -o "$build_dir/SpinGram.olean" SpinGram.lean
+LEAN_PATH="$build_dir" lean -o "$build_dir/BellTagWeights.olean" BellTagWeights.lean
 LEAN_PATH="$build_dir" lean Acceptance.lean
 ```
 
@@ -112,3 +113,10 @@ writeups.
 
 The [optional mathlib certificates](mathlib/) check the real Gram cubic
 crossing, quaternionic Schur determinant identity, and Moore Gram cubic.
+
+`BellTagWeights.lean` checks which label weight vanishes for every pair
+of nonzero Bloch components, and that all surviving labels force an axis.
+The scalar checks are over integers, hence also over rational data by
+homogeneity. It also checks the coordinate-plane invariance test for a
+conjugate-Hodge-fixed skew form and that its antilinear square is the
+negative squared norm times the identity, over Gaussian-integer entries.

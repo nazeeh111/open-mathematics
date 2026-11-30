@@ -24,3 +24,16 @@ for arbitrary real quaternionic entries and identifies it with the
 Moore cubic multiplied by its pivot. It also proves that the Moore
 cubic vanishes for three arbitrary two-component quaternionic columns
 over the reals, by normalizing the resulting coordinate polynomial.
+
+`TreeVariance.lean` proves the finite conditional variance identity in a
+real inner-product space. It telescopes the identity on finite
+martingale trees with arbitrary finite branching, including prefixes obtained by stopping at arbitrary
+nodes. A uniform bound on stopped terminal energies then bounds the
+expected sum of squared increments. The LOCC-to-martingale reduction
+and the concrete overlap-to-Alice estimate are in the mathematical writeup.
+The tree certificate propagates any such edgewise increment bound.
+
+```sh
+lake build Mathlib.Analysis.InnerProductSpace.Basic Mathlib.Tactic.Ring
+lake env lean "$(dirname "$certificate")/TreeVariance.lean"
+```

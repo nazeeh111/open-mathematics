@@ -11,6 +11,7 @@ import DetectorWeights
 import SpinDetector
 import MatchingExtension
 import SpinGram
+import BellTagWeights
 
 #print axioms LOCC.encode_decode
 #print axioms LOCC.decode_encode
@@ -124,3 +125,8 @@ example : weightedSum [(5, 7), (2, 4), (0, 2)] = 5 * 7 + 2 * 4 := by decide
 #print axioms LOCC.SpinGram.cubic_of_zero_pair_minors
 #print axioms LOCC.SpinGram.cubic_negative_of_positive_diagonal
 #print axioms LOCC.SpinGram.imaginary_gram_cycle_real
+
+#print axioms LOCC.BellTagWeights.vanished_weights_of_two_components
+#print axioms LOCC.BellTagWeights.axis_of_nonzero_weights
+#print axioms LOCC.BellTagWeights.hodge_preserves_coordinate_plane_iff
+#print axioms LOCC.BellTagWeights.hodge_square
