@@ -35,3 +35,10 @@ all single-band targets and the exclusion of satellite, composite and
 torus knots as possible integral surgery sources. Both restrictions
 apply under the corresponding band hypotheses. They leave the general
 smooth embedding question open.
+
+A fresh review replayed the 19-crossing target's exact complement
+certificate and independently enumerated the ten level diagram signatures.
+It checked the linking-number framing parameter, the twisted-homology
+obstruction to disjoint disks, and the order-two branched-cover
+construction. The smooth Floer obstruction for the exceptional link
+also has explicit covering-knot triangulation paths.

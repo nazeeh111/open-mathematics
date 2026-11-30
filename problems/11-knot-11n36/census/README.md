@@ -48,8 +48,13 @@ python scan19.py unmatched-18.jsonl .work/plausibly_slice.csv.bz2 \
 
 This screens the full status table by determinant and numerical volume, then tests each shortlisted pair separately for a meridian-preserving isometry. Omit the optional flag to compare only the known-slice and unknown rows.
 
-The numerical identification of the 19-crossing target is supporting
-evidence for the named smooth-disk question. The separate locally flat
-argument for 11n36 uses an exact Reidemeister identification with the
-Conway knot and an independent integer Alexander minor. No smooth
-conclusion depends on accepting the numerical identification.
+An independent **combinatorial certificate** identifies this particular
+19-crossing target up to mirror. Run `python move_check.py` with Regina
+7.4.1 and Spherogram 2.4.1. The program builds the two ideal knot
+complements from the planar diagrams and checks every edge, axis and
+intermediate signature in the [move list](move-paths.json). Five moves
+on the band side and seven on the census side reach the same
+21-tetrahedron triangulation. The knot-complement theorem identifies the
+knots; reflection leaves the disk question invariant. The separate
+numerical comparisons above still have the stated scope.
+[Gordon and Luecke](https://doi.org/10.1090/S0273-0979-1989-15706-6)

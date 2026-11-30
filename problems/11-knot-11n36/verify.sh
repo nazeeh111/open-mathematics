@@ -5,6 +5,8 @@ cd "$(dirname "$0")"
 check_python=${PYTHON:-python3}
 "$check_python" topological/check.py
 "$check_python" upper/check.py
+"$check_python" census/move_check.py
+"$check_python" caps/lift_tau.py
 "$check_python" cover/check_mutant_filling.py
 "$check_python" concordance/replay.py
 "$check_python" concordance/ribbon_minimal.py

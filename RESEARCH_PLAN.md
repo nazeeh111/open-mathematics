@@ -191,6 +191,8 @@ The listed result folders are defaults for new work. Existing folders containing
 
 **Question.** Is the smooth nonorientable four-genus of knot $11n36$ equal to 1 or 2?
 
+**Progress.** A band to 19nh_000055346 is certified up to mirror by an exact knot-complement calculation. The smooth genus remains open. [Construction and cap tests](problems/11-knot-11n36/caps/level-search.md).
+
 **Resolution.** Construct a smooth properly embedded Möbius band in $B^4$ whose boundary is that knot, or prove that none exists. Preserve the smooth category and the source's knot identification. A topological surface without the required smoothness, or a search exhausting only a selected family of band moves, does not establish the requested result.
 
 **Source:** [Cited knot-genus paper](https://arxiv.org/html/2611.04243v1).

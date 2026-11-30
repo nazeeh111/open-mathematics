@@ -54,3 +54,5 @@ sum of two stevedores as controls. [Run record](result.txt)
 Failure of the attempted simplifications supplies no obstruction to a
 smooth disk. Smooth sliceness of the 19-crossing target is recorded as
 unknown in the [census comparison](../census/).
+
+An [all-framing search on ten diagrams](level-search.md) further reduces the possible first saddles for a minimal ribbon presentation of the 19-crossing target.
