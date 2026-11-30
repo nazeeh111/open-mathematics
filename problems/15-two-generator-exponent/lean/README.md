@@ -82,3 +82,8 @@ In the pinned mathlib project run `lake exe cache get Mathlib.GroupTheory.Expone
 ## Quotient descent at a maximal prime power
 
 [KernelDescent.lean](KernelDescent.lean) proves that an element of order $p^{n+1}$ keeps that order under a homomorphism if its $p^n$-th power misses the kernel. The quotient version applies directly to the central-subgroup descent in the [order-256 kernel proof](../order-256-kernels.md). Run `lake env lean /absolute/path/to/KernelDescent.lean` in the pinned mathlib project. The classification and group case analysis are outside this lemma.
+
+
+## Transvection interpolation over the field of thirteen elements
+
+[TransvectionInterpolation.lean](TransvectionInterpolation.lean) proves that a polynomial of degree at most ten which is nonzero at zero is also nonzero at a nonzero field input. It verifies the weighted sums through degree thirteen and the geometric-sum coefficients used in the [polynomial lift obstruction](../computation/psl2-13/polynomial-model/interpolation.md). In the pinned mathlib project obtain the caches for `Mathlib.Algebra.Polynomial.Roots` and `Mathlib.Algebra.Field.ZMod`, then run `lake env lean /absolute/path/to/TransvectionInterpolation.lean`. The new group-extension theorems are written proofs.
