@@ -8,6 +8,7 @@ import HollowExtension
 import ProjectiveBranches
 import QubitContinuation
 import DetectorWeights
+import SpinDetector
 
 #print axioms LOCC.encode_decode
 #print axioms LOCC.decode_encode
@@ -100,3 +101,8 @@ end BlockDilationAcceptance
 
 open LOCC.DetectorWeights in
 example : weightedSum [(5, 7), (2, 4), (0, 2)] = 5 * 7 + 2 * 4 := by decide
+
+#print axioms LOCC.SpinDetector.scaled_square_identity
+#print axioms LOCC.SpinDetector.positive_of_minors
+#print axioms LOCC.SpinDetector.fixture_positive_minors
+#print axioms LOCC.SpinDetector.fixture_positive_forms

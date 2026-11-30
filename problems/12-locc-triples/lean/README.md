@@ -15,6 +15,7 @@ LEAN_PATH="$build_dir" lean -o "$build_dir/HollowExtension.olean" HollowExtensio
 LEAN_PATH="$build_dir" lean -o "$build_dir/ProjectiveBranches.olean" ProjectiveBranches.lean
 lean -o "$build_dir/QubitContinuation.olean" QubitContinuation.lean
 lean -o "$build_dir/DetectorWeights.olean" DetectorWeights.lean
+lean -o "$build_dir/SpinDetector.olean" SpinDetector.lean
 LEAN_PATH="$build_dir" lean Acceptance.lean
 ```
 
@@ -77,6 +78,13 @@ upper and lower eigenvalues, it bounds the weighted sum by the scaled
 upper sum plus the remainder times the threshold. The proof works on
 integer-scaled data, covering rational data after denominator clearing.
 The spectral reduction producing these weights is in the writeup.
+
+`SpinDetector.lean` verifies the strictly positive principal minors of
+both rational two-by-two restricted margins from the quaternionic branch
+fixture. It clears the common positive denominator and proves, by completing
+the square, that both forms are positive on nonzero integer coordinates.
+The same identity applies over the reals. The quaternionic restrictions
+and construction of the two margin matrices are checked by the Python fixture.
 
 The geometric dimension count and LOCC arguments are in the mathematical
 writeups.
