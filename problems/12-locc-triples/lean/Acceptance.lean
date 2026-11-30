@@ -9,6 +9,8 @@ import ProjectiveBranches
 import QubitContinuation
 import DetectorWeights
 import SpinDetector
+import MatchingExtension
+import SpinGram
 
 #print axioms LOCC.encode_decode
 #print axioms LOCC.decode_encode
@@ -106,3 +108,19 @@ example : weightedSum [(5, 7), (2, 4), (0, 2)] = 5 * 7 + 2 * 4 := by decide
 #print axioms LOCC.SpinDetector.positive_of_minors
 #print axioms LOCC.SpinDetector.fixture_positive_minors
 #print axioms LOCC.SpinDetector.fixture_positive_forms
+
+#print axioms LOCC.MatchingExtension.opposite_pairs_do_not_cancel
+#print axioms LOCC.MatchingExtension.occupied_cell_amplitudes_zero
+#print axioms LOCC.MatchingExtension.rational_matching_signs
+#print axioms LOCC.MatchingExtension.graph_numerator_entries
+#print axioms LOCC.MatchingExtension.graph_margin_minors
+#print axioms LOCC.MatchingExtension.graph_margin_positive
+
+#print axioms LOCC.MatchingExtension.gaussian_parallelogram
+#print axioms LOCC.MatchingExtension.difference_norm_eq
+#print axioms LOCC.MatchingExtension.twice_cross_mass_le_squared_mass
+#print axioms LOCC.MatchingExtension.normalized_cross_mass_le_two
+
+#print axioms LOCC.SpinGram.cubic_of_zero_pair_minors
+#print axioms LOCC.SpinGram.cubic_negative_of_positive_diagonal
+#print axioms LOCC.SpinGram.imaginary_gram_cycle_real

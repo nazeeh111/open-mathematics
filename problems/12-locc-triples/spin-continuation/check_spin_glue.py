@@ -1,8 +1,9 @@
-"""Certify a nonquaternionic projective-first protocol on the spin fixture."""
+"""Certify the nonquaternionic projective-first protocols on the named fixtures."""
 
+from argparse import ArgumentParser
 from fractions import Fraction as Q
 from itertools import combinations
-from math import isqrt
+from math import floor, isqrt
 from pathlib import Path
 from runpy import run_path
 import json
@@ -32,6 +33,10 @@ from instance import adjoint, conjugate, mul, scale
 SCALE = 10**12
 PAIRS = tuple(combinations(range(3), 2))
 UPPER = tuple(combinations(range(4), 2))
+FIXTURES = {
+    "spin": ("spin-fixture.py", "spin_glue_rational.json"),
+    "imprimitive": ("check_imprimitive_graph.py", "imprimitive_glue_rational.json"),
+}
 
 
 def complex_encoding(quaternion_matrix):
@@ -105,8 +110,9 @@ def kramers_conjugate(matrix):
     return product(product(unitary, conjugated), adjoint(unitary))
 
 
-def gate_fixture():
-    fixture = run_path(str(HERE.parent / "spin-fixture.py"))
+def gate_fixture(name="spin"):
+    encoding_file, _ = FIXTURES[name]
+    fixture = run_path(str(HERE.parent / encoding_file))
     gates = tuple(map(complex_encoding, fixture["fixture_encodings"]()))
     assert all(product(gate, adjoint(gate)) == gates[0] for gate in gates)
     assert all(kramers_conjugate(gate) == gate for gate in gates)
@@ -229,11 +235,17 @@ def certify(gates, frame, metric, seed):
 def main():
     if not __debug__:
         raise RuntimeError("certificate verification requires assertions")
-    seed = json.loads((HERE / "spin_glue_rational.json").read_text())
-    gates = gate_fixture()
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("fixture", nargs="?", choices=FIXTURES, default="spin")
+    name = parser.parse_args().fixture
+    _, seed_file = FIXTURES[name]
+    seed = json.loads((HERE / seed_file).read_text())
+    gates = gate_fixture(name)
     frame, metric = get_plane(gates, seed)
     margin = certify(tuple(map(lift, gates)), frame, metric, seed)
-    print(f"Verified ten positive-definite effects and completeness (minimum weight > {float(margin):.6g}).")
+    displayed = floor(margin * 10**8)
+    print("Verified ten positive-definite effects and completeness "
+          f"(minimum weight > {displayed / 10**8:.8f}).")
     print("Kramers conjugation supplies the complementary Alice branch.")
 
 

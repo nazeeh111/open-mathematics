@@ -12,7 +12,7 @@ These five matrices square to $I$ and anticommute in pairs. A quaternionic line 
 $$
 \frac{3+\|N\|}{4}.
 $$
-If $\|N\|>1$, the branch has a positive error gap even under separable measurements. If $\|N\|\le1$, every partial-sum inequality in the pure-state detector test holds for all choices of detectors and priors. This latter condition alone gives no discrimination protocol.
+If $\|N\|>1$, the branch has a positive error gap even under separable measurements. If $\|N\|\le1$, every partial-sum inequality in the pure-state detector test holds for all choices of detectors and priors. A [binary-filter construction](spin-completion.md) proves that this same threshold suffices for exact finite LOCC; above it the [first-index PPT obstruction](branch-detector.md) excludes even PPT discrimination.
 
 ## The detector and the error gap
 

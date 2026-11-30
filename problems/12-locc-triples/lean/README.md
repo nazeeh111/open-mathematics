@@ -16,6 +16,8 @@ LEAN_PATH="$build_dir" lean -o "$build_dir/ProjectiveBranches.olean" ProjectiveB
 lean -o "$build_dir/QubitContinuation.olean" QubitContinuation.lean
 lean -o "$build_dir/DetectorWeights.olean" DetectorWeights.lean
 lean -o "$build_dir/SpinDetector.olean" SpinDetector.lean
+LEAN_PATH="$build_dir" lean -o "$build_dir/MatchingExtension.olean" MatchingExtension.lean
+lean -o "$build_dir/SpinGram.olean" SpinGram.lean
 LEAN_PATH="$build_dir" lean Acceptance.lean
 ```
 
@@ -86,5 +88,27 @@ the square, that both forms are positive on nonzero integer coordinates.
 The same identity applies over the reals. The quaternionic restrictions
 and construction of the two margin matrices are checked by the Python fixture.
 
+`MatchingExtension.lean` proves that the two cell amplitudes vanish
+under the two overlap equations when the cycle phases are neither equal
+nor opposite. It checks the example with phase `(3+4i)/5` for all four
+sign choices. It also verifies the exact positive Sylvester minors of
+the imprimitive-graph fixture after subtraction of `(6/5) I`, and
+positivity on nonzero integer coordinates with the common denominator
+cleared. It checks the squared-norm parallelogram over Gaussian integers
+and the finite cross-mass bound of two at total squared mass four, using
+integer-scaled real amplitudes. The compression and graph reductions are
+in the writeups.
+
+`SpinGram.lean` checks the quaternionic Gram cubic at the rank-one
+endpoint. Its three vanishing pair minors give `D = −2g₀g₁g₂`,
+strictly negative for positive diagonals. It also verifies that the
+imaginary Gram cycle `Re(a c conj(b))` is the negative determinant
+of the three imaginary coordinate vectors. These are polynomial
+identities on integer-scaled data. The rank and crossing arguments
+are in the writeup.
+
 The geometric dimension count and LOCC arguments are in the mathematical
 writeups.
+
+The [optional mathlib certificates](mathlib/) check the real Gram cubic
+crossing, quaternionic Schur determinant identity, and Moore Gram cubic.
