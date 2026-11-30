@@ -2,6 +2,8 @@
 
 **Theorem.** Let $p\ge2$. A binary aperiodic Golay pair of length $2p$ whose agreement set is $S=\{0,1,\ldots,p-2\}\cup\{p\}$ exists exactly for $p=2,5,13$. Thus the only lengths are **4, 10 and 26**. Reversing one row interchanges the two agreement selectors, so the same conclusion holds for the second selector.
 
+Eliahou, Kervaire and Saffari's gap-number-one theorem already identifies 10 and 26 as the nontrivial lengths in this setting. The common support here has a single internal zero; at length four it is the regular dilation of a two-entry support. We give an independent proof for the stated index set and direct witnesses, without a priority claim. [Eliahou, Kervaire and Saffari, Theorem 4.8](https://doi.org/10.1016/0196-8858(91)90014-A) · [Jedwab and Parker, §5](https://www.sfu.ca/~jed/Papers/Jedwab%20Parker.%20Golay%20Barker.%202009.pdf)
+
 Borwein and Ferguson identified this near-interval pattern and its partition for the length-10 and length-26 seeds. They reported computational tests on prime half-lengths congruent to one modulo four up to 500. The proof below works for arbitrary half-length. [Borwein and Ferguson, §§6, 8](https://www.norbertwiener.umd.edu/crowds/documents/borwein_ferguson.pdf)
 
 ## The sign partition has period four

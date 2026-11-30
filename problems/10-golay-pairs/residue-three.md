@@ -45,3 +45,5 @@ $$
 where the second equality uses $J_{N-1}+y^{M-1}=(1+y^M)J_{M-1}$. This time $u^2\equiv y^{M-1}\pmod{J_M}$, which by the same derivative argument requires $M=2$. We conclude $N=2$ or 4, giving $n=4$ or 10.
 
 At length four the rows `+++-`, `+-++` have agreement positions $0,2$. At length ten the [centered alternating example](near-alternating.md) has agreement positions $0,2,5,6,8$. Both omit residue one. Their positive-lag autocorrelations cancel. The theorem does not decide the full length conjecture.
+
+Earlier work gives the length-ten example by interleaving two ternary sequences in different residues modulo three. Jedwab and Parker describe the polynomials and attribute the construction to Eliahou, Kervaire and Saffari. [Jedwab and Parker, pp. 6–7](https://www.sfu.ca/~jed/Papers/Jedwab%20Parker.%20Golay%20Barker.%202009.pdf) · [Eliahou, Kervaire and Saffari](https://doi.org/10.1016/0196-8858(91)90014-A).
