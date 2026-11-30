@@ -50,9 +50,9 @@ def build_rotations(terms, roots, depth):
     return visited, cycles
 
 
-def prepare(depth, *, report=False, weight=14):
+def prepare(depth, *, report=False, weight=14, admissible_guards=False):
     """Build the finite implication graph before any Hall–Witt propagation."""
-    terms = Terms()
+    terms = Terms(admissible_guards=admissible_guards)
 
     @cache
     def prefix_value(word):

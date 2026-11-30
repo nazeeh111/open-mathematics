@@ -150,7 +150,7 @@ The listed result folders are defaults for new work. Existing folders containing
 
 **Scope and resolution.** Finiteness is not assumed: an exact finite order or a proof of infinitude resolves the target. The relation applies to all involutions, not just the four listed generators. A representation, finite quotient or presentation imposing only generator-pair relations does not by itself determine the universal group. Computational certificates must justify the universal upper and lower bounds they claim.
 
-**Partial result (29 November 2026).** The largest class-eight quotient has order $2^{224}$. An admissible class-nine witness and a class-ten finite-image bound give $2^{248}\le |G_4|\le2^{280}$ if $G_4$ is finite. Finiteness is equivalent to abelianity of two specified normal closures; their status remains open. [Proofs, computational certificates and Lean verification](problems/08-universal-involution-group/).
+**Partial result (29 November 2026).** The largest class-eight quotient has order $2^{224}$. An admissible class-nine witness and a class-ten finite-image bound give $2^{248}\le |G_4|\le2^{268}$ if $G_4$ is finite. Finiteness is equivalent to abelianity of the normal closure of $[a,b,c,d,a]$. This remains open. [Proofs, computational certificates and Lean verification](problems/08-universal-involution-group/).
 
 **Source:** [Kourovka Notebook, problem 20.50](https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/11/21tkt.pdf#page=164).
 

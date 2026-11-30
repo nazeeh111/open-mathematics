@@ -1,4 +1,4 @@
-import Residual
+import PartialConjugation
 
 open UniversalInvolutionGroup
 
@@ -84,3 +84,7 @@ example (x : Universal 3) : eraseLast 3 (includePrefix 3 x) = x := erase_include
 #print axioms erase_include
 
 end InvolutionVerification
+
+#print axioms UniversalInvolutionGroup.partialConjugation_mul
+#print axioms UniversalInvolutionGroup.partialConjugation_bijective
+#print axioms UniversalInvolutionGroup.partialConjugationSingle_involutive

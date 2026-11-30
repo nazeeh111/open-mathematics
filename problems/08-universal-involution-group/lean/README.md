@@ -23,6 +23,7 @@ Run Lean 4.19.0 from this directory.
 ```sh
 lean -o Universal.olean Universal.lean
 LEAN_PATH=. lean -o Residual.olean Residual.lean
+LEAN_PATH=. lean -o PartialConjugation.olean PartialConjugation.lean
 LEAN_PATH=. lean Verify.lean
 ```
 
@@ -35,3 +36,9 @@ vanish, then any two elements of the normal closure of that value commute.
 The closure includes conjugates, products and inverses, and the file verifies
 its stability under conjugation. This step uses the group laws alone, so it
 applies in the quotients used in the residual argument.
+
+`PartialConjugation.lean` uses the universal lifting property to conjugate any
+subset of the marks by one fixed, untouched mark. The lift preserves the
+group operations and its composite with itself is the identity. The
+single-mark specialization is the automorphism used in the finite-index
+argument.

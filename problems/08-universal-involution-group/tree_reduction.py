@@ -1,13 +1,15 @@
 """Normalize commutators using equalities checked in the universal rank-three model."""
 
 from functools import cache
+from itertools import combinations
 from hashlib import sha256
 
 from tree_models import check_three_generator_rules
 
 
 class Terms:
-    def __init__(self):
+    def __init__(self, admissible_guards=False):
+        self.admissible_guards = admissible_guards
         self.splits = [()] * 5  # 0 = identity, 1..4 = marked involutions
         self.known = {}
         check_three_generator_rules()
@@ -43,6 +45,12 @@ class Terms:
                     if s == q or (self.commutes(s, q) and self.commutes(t, q)):
                         value = 0
                         break
+                    # In an admissible group, two commuting inputs and a
+                    # third involution generate a group of class at most three.
+                    # The cyclic Hall-Witt identity then gives exact equality.
+                    if self.admissible_guards and self.commutes(s, q):
+                        rotated = self.bracket(q, t)
+                        pending.append(tuple(sorted((rotated, s))))
                     # [[s,t],[s,v]] = [[[t,s],v],s].
                     for u, v in self.oriented(self.splits[q]):
                         if u == s:
@@ -76,13 +84,40 @@ class Terms:
         for a, n in self.covers(left).items():
             for b, m in self.covers(right).items():
                 atoms = a | b
-                if len(atoms) <= 3:
+                if len(atoms) <= (5 if self.admissible_guards else 3):
                     yield atoms, n + m
 
+    @cache
+    def guarded_bound(self, atoms):
+        # Any split into two mutually commuting components kills a mixed tree.
+        labels = sorted(atoms)
+        size = len(labels)
+        if size <= 2:
+            return size
+        missing = [(x,y) for x,y in combinations(labels,2) if not self.commutes(x,y)]
+        component = {labels[0]}
+        for _ in labels:
+            for x,y in missing:
+                if x in component or y in component:
+                    component.update((x,y))
+        if len(component) < size:
+            return 0
+        # A path (or a cycle of length at least five) has only paths
+        # on connected supports of at most four distinct markings.
+        degrees = {x: sum(x in edge for edge in missing) for x in labels}
+        if max(degrees.values()) <= 2 and (len(missing) < size or size >= 5):
+            return 3
+        # All but one input generate an elementary abelian subgroup.
+        if any(all(z in edge for edge in missing) for z in labels):
+            return size
+        if size == 4 and len(missing) <= 4:
+            return 5  # Two commuting pairs, disjoint or sharing an input.
+        return 4 if size == 3 else float("inf")
+
     def exceeds_class(self, left, right):
-        return any(
-            n > (0, 1, 2, 4)[len(atoms)] for atoms, n in self.combine(left, right)
-        )
+        if not self.admissible_guards:
+            return any(n > (0,1,2,4)[len(atoms)] for atoms,n in self.combine(left,right))
+        return any(n > self.guarded_bound(atoms) for atoms,n in self.combine(left,right))
 
     @cache
     def commutes(self, x, y):

@@ -65,8 +65,9 @@ def main():
         "--list", action="store_true", help="print the sufficient tests"
     )
     parser.add_argument("--weight", type=int, choices=(11,14), default=11)
+    parser.add_argument("--pair-guards", action="store_true", help="use the commuting-subgroup consequences of the all-involutions law")
     args = parser.parse_args()
-    terms, values, survivors, rules, seeds = prepare(args.depth, weight=args.weight)
+    terms, values, survivors, rules, seeds = prepare(args.depth, weight=args.weight, admissible_guards=args.pair_guards)
     print("Word weight and input count:", args.weight, len(values))
     print("Survivors after tree tests:", len(survivors))
     rules.update(symmetry_links(terms.splits))
