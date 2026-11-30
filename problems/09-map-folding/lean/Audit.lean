@@ -1,3 +1,5 @@
+import ResetSplice
+import AsymmetricCapped
 import CappedMirror
 import CheckGuardLRAT
 import PropagationObstruction
@@ -74,3 +76,13 @@ import StripCuts
 #print axioms MapFolding.CappedMirror.witness_readouts
 #print axioms MapFolding.CappedMirror.witnesses_valid
 #print axioms MapFolding.CheckGuardLRAT.accepted_unsat
+
+#print axioms MapFolding.AsymmetricCapped.label_fixtures
+#print axioms MapFolding.AsymmetricCapped.reset_witnesses
+#print axioms MapFolding.AsymmetricCapped.filter_witnesses
+
+#print axioms MapFolding.ResetSplice.splice_directed
+#print axioms MapFolding.ResetSplice.splice_noncrossing
+#print axioms MapFolding.ResetSplice.terminalSeams_noncrossing
+#print axioms MapFolding.ResetSplice.terminalSeam_avoids_incoming
+#print axioms MapFolding.ResetSplice.terminalSeam_noncrossing_with_private

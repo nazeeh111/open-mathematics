@@ -90,14 +90,14 @@ def guarded_bank(frames, *, double_cap=False, phase=0):
     return width, labels, marks
 
 
-def clauses_for(frames, start, shift=0, *, double_cap=False, phase=0):
+def clauses_for(frames, start, shift=0, *, double_cap=False, phase=0, bank_builder=guarded_bank):
     """Return live clauses, central-seam clauses, and readout pairs.
 
     A vertex is (paired slice, 2*row+arm). The latest slice of a live
     clause must meet start, so previously checked clauses need no replay.
     A clause is represented by the list of strict comparisons in it.
     """
-    width, labels, marks = guarded_bank(frames, double_cap=double_cap, phase=phase)
+    width, labels, marks = bank_builder(frames, double_cap=double_cap, phase=phase)
     half = width // 2
 
     def vertex(cell):
