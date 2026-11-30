@@ -42,17 +42,24 @@ is zero and every pair of commutators brackets to zero. The proof needs additive
 the Lie ring, so it also applies in characteristic three. Deriving the two
 identities from the group fusion hypothesis remains outside this Lean file.
 
+`LangFusion.lean` proves that the map $n \mapsto c(n)n^{-1}$ is
+surjective for a fixed-point-free automorphism $c$ of a finite group. If
+$u$ commutes with $c(u)$ and each conjugate of $u$ is realized by an
+automorphism commuting with $c$, then the two normal closures of
+$u$ and $c(u)$ centralize each other. This formalizes the Lang step in
+the binary mixed-order argument.
+
 The Lake project pins Lean 4.19.0 and Mathlib v4.19.0.
 Build the Lean files from this directory with an Elan-managed toolchain:
 
 ```sh
-lake exe cache get Mathlib.Algebra.Group.Conj Mathlib.Algebra.Lie.Nilpotent Mathlib.Data.Complex.Basic Mathlib.GroupTheory.Solvable Mathlib.RepresentationTheory.Character
+lake exe cache get Mathlib.Algebra.Group.Conj Mathlib.Algebra.Lie.Nilpotent Mathlib.Data.Complex.Basic Mathlib.GroupTheory.FixedPointFree Mathlib.GroupTheory.Solvable Mathlib.GroupTheory.Subgroup.Centralizer Mathlib.RepresentationTheory.Character
 lake build
 ```
 
 The first command fetches precompiled Mathlib dependencies. The build reports
-the axioms used by the problem definition, the shear-lift theorem, and the weight argument. The
-support and shear-lift results can also be checked with Lean 4.19.0 alone:
+the axioms used by the problem definition, the shear-lift theorem, the
+weight argument, and the Lang fusion argument. The support and shear-lift results can also be checked with Lean 4.19.0 alone:
 
 ```sh
 lean ClassSupport.lean
@@ -64,6 +71,6 @@ same cache tool through Lean:
 
 ```sh
 lake build mathlib/Cache.Main
-lake env lean --run .lake/packages/mathlib/Cache/Main.lean get Mathlib.Algebra.Group.Conj Mathlib.Algebra.Lie.Nilpotent Mathlib.Data.Complex.Basic Mathlib.GroupTheory.Solvable Mathlib.RepresentationTheory.Character
+lake env lean --run .lake/packages/mathlib/Cache/Main.lean get Mathlib.Algebra.Group.Conj Mathlib.Algebra.Lie.Nilpotent Mathlib.Data.Complex.Basic Mathlib.GroupTheory.FixedPointFree Mathlib.GroupTheory.Solvable Mathlib.GroupTheory.Subgroup.Centralizer Mathlib.RepresentationTheory.Character
 lake build
 ```
