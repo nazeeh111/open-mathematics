@@ -62,3 +62,7 @@ Run `lean LineCover.lean`. It constructs alternating matching edges in disjoint 
 ## Rejoining the six endpoints exposed by a flip
 
 Run `lean FlipCover.lean`. The theorem `FlipCover.successiveJoins` proves that when six endpoint slots belong to components of capacity two, two slots on the first side can join different components and two on the other side still join different components after that merge. It uses only `propext`, `Classical.choice`, and `Quot.sound`. The tetrahedral correspondence, other local cases, and full [flip inequality](../factors/flip-distance.md) are proved in prose.
+
+## Choosing a rim triangulation with prescribed contacts
+
+Run `lean BipyramidPorts.lean`. The theorem `BipyramidPorts.gridRoute` constructs a monotone unit-step grid walk avoiding a forbidden antichain or meeting exactly one forbidden node along two consecutive collinear steps, for the rectangle sizes in the [prescribed-facet proof](../descent/prescribed-bipyramid.md). The axiom audit reports only `propext`, `Classical.choice` and `Quot.sound`. Showing that the geometry produces an antichain, filling the local cavity, and lifting the path are proved in prose and checked on the finite coordinate fixtures.

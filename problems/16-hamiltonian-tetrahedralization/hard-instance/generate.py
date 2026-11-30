@@ -67,7 +67,7 @@ def incidence(facets):
 def barycentric_embedding(facets, edges):
     outer = facets[0]
     positions = dict(zip(outer, [(F(0),F(0)), (F(1),F(0)), (F(0),F(1))]))
-    interior = sorted(set(range(84)) - set(outer))
+    interior = sorted(set().union(*facets) - set(outer))
     neighbors = defaultdict(list)
     for u,v in edges:
         neighbors[u].append(v)
@@ -117,7 +117,7 @@ def lift(facets, edges, xy):
             else:
                 planes[j] = plane
                 queue.append(j)
-    assert len(planes) == 163
+    assert len(planes) == len(facets)-1
     heights = {}
     for i,(gx,gy,h) in planes.items():
         for v in facets[i]:
@@ -126,7 +126,7 @@ def lift(facets, edges, xy):
             heights[v] = value
     h0,h1,h2 = (heights[v] for v in facets[0])
     return [(x,y,heights[i]-h0-(h1-h0)*x-(h2-h0)*y)
-            for i in range(84) for x,y in [xy[i]]]
+            for i in range(len(xy)) for x,y in [xy[i]]]
 
 
 def orient(a,b,c,d):

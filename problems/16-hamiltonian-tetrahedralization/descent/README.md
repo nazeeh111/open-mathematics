@@ -24,3 +24,6 @@ Each operation preserves the outer faces of the local bipyramid, so it can be pe
 | 3 | 164 | 9 |
 
 The [tree-dual distance formula](tree.md) gives the optimal distance for arbitrary tree shapes and for specified entrance and exit facets. The subdivided claw above also controls the path-cover number at every intermediate move.
+
+
+For more than one independent dual cycle, a sufficient condition is that no tetrahedron contains two interior edges. The [interior-edge argument](interior-edges.md) reduces this case to [bipyramid assembly](bipyramids.md). An individual bipyramid also admits [prescribed boundary contacts](prescribed-bipyramid.md), with an exact octahedral exception.

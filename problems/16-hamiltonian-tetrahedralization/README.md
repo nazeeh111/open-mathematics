@@ -45,6 +45,12 @@ Every simplicial convex 3-polytope admits a pulling tetrahedralization covered b
 
 If an initial tetrahedralization of a simplicial convex polytope has a tree dual with m cells and diameter d in edges, exactly m−1−d flips suffice and are necessary to reach a Hamiltonian path. The cycle distance is m−1 for m≥2. A prescribed pair of boundary facets can serve as entry and exit, with an exact distance depending on their initial cells. An unbounded subdivided-claw family starts with minimum path-cover number two and requires L flips before any strict improvement, even though an optimal route never increases the cover number. [Proof, qualified boundary moves and checks](descent/tree.md)
 
+## An interior-edge condition for a Hamiltonian cycle
+
+A simplicial polytope with at least five vertices admits a Hamiltonian dual cycle if it has a vertex tetrahedralization in which each cell contains at most one interior edge. The circular stars of those edges are disjoint in the dual, and cutting along the remaining bridge triangles produces a tree of tetrahedra and bipyramids. These pieces can be reassembled with a spanning cycle in every convex realization of that type. For arbitrary convex polytopes, a triangulation with at most two interior edges suffices for a Hamiltonian path. Thus a counterexample on n vertices would need at least n cells in every vertex tetrahedralization. [Decomposition and geometric proof](descent/interior-edges.md)
+
+Every convex realization of a bipyramid with at least five rim vertices supports a Hamiltonian tetrahedral path between any two specified boundary facets. Its rim can be skew. The concurrent octahedron shows why six-vertex realizations need a qualification for prescribed endpoints. [Boundary-contact theorem](descent/prescribed-bipyramid.md)
+
 ## Verification scope and remaining question
 
 Lean 4.19.0 also reads the published 157-cell cycle and checks cell validity, distinctness, every face adjacency and closure. The kernel independently checks the exact adjacency and spanning-order equivalences for abstract cones, and the integer-sample cubic sign classification and dual path for the explicitly indexed moment-curve family at every size. The [Lean sources and axiom audit](lean/) use no `sorry` or added axioms. The real geometric arguments, graph enumeration completeness, finite computations, and universal conjecture lie outside that formal verification. The 15-vertex bound relies on plantri's isomorph-free enumeration. The 26-vertex bound relies on published cubic graph results and certificate readback.
