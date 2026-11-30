@@ -16,6 +16,14 @@ Expanding several hull sites simultaneously yields a leading coefficient accessi
 
 A reflection recovers a prescribed hull-edge count modulo two; rotational examples show how a fixed polygon can enter the same copy repeatedly. A separate algebraic argument rules out an exact four-terminal planar matchgate for crossing exclusion, even with independent invertible binary basis changes. These restrict specific reductions and local algorithms. [Symmetry proof and tests](symmetry.md) · [Matchgate obstruction](algebraic.md).
 
+## Global cancellation and changes of geometry
+
+A relative Euler-characteristic identity gives unit total weight to each polygon across its compatible convex subdivisions. Explicit evaluation can require exponentially many contributing triangulations. Computing the sum on abstract boundary intervals with only local convexity and emptiness tests gives 172 instead of 140 on eight points. Fixed signed weights on directed ears also fail to normalize deletion. [Euler identity and local test](euler.md) · [Ear certificate](ear-weights.md).
+
+A six-point polygon imposes contradictory cyclic inequalities on the heights in a regular triangulation. A 20-point construction preserves such an obstruction in every affine chart. Even querying every chart on a fixed point set fails a termwise linear prescribed-edge filter, and straight chords in root covers fail to recover the expected winding residues at primes two and three. [Regular-lifting proof](regular.md) · [Projective charts](projective.md) · [Branched covers](cover.md).
+
+Simultaneous inward and outward mutations at marked hull edges realize a Boolean generating polynomial in which every edge pattern can occur. This rules out bounded-order additive formulas. Output-polynomial enumeration independently rules out NP-hard decision reductions that use only polynomially capped answers unless P = NP. [Hull mutations](hull-mutations.md) · [Threshold argument](hardness.md#a-polynomial-baseline-cannot-hide-the-decision-bit).
+
 ## Problem and scope
 
 The input is a finite set of distinct points with binary rational coordinates (signed numerator, positive denominator). Labels identify points and impose an arbitrary total order. Count straight-line simple closed polygonal curves using every point exactly once as a listed vertex. Identify rotations and reversals of the vertex list. Keep different edge sets distinct even when the point configuration has a symmetry. Allow straight angles, forbid overlap, backtracking, and intersection of nonincident edges. Return zero for fewer than three points. These conventions include no-three-collinear inputs and assign zero to wholly collinear inputs. Integer coordinates suffice for the same bit-complexity classification on rationals: scale both axes by the product of all denominators, whose bit length is at most their total bit length.

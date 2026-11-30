@@ -45,3 +45,14 @@ yields exactly one lift after selecting a preferred direction. This
 formalizes the counting step in [the reflection method](../symmetry.md).
 The geometric identification of fixed cycles with one-sided paths is proved
 in the linked note.
+
+## Regular lifting obstruction
+
+Run `lean RegularSupport.lean` from this directory with Lean 4.19.0.
+`no_simultaneous_exposure` proves that no integer heights on the six
+specified points admit lower supporting affine planes with integer
+coefficients that strictly expose all three edges
+`a0–b1`, `a1–b2`, and `a2–b0`. The proof uses equal weighted base
+points on the two diagonals of each trapezoid to derive three incompatible
+strict height inequalities. The rational case follows by multiplying the
+six heights and all three planes by a single positive common denominator.
