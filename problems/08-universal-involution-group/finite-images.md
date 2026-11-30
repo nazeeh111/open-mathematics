@@ -1,5 +1,7 @@
 # A finite-image bound of $2^{268}$
 
+The refined upper cover below has since been checked on all its involution pairs, giving the [exact largest finite image](maximal-finite-image.md).
+
 There is a marked finitely presented group $F$ on four involutions with a surjection $F\to G_4$ whose largest finite 2-group quotient $U$ has order $2^{280}$ and exponent-two central class ten. The true-word check below produces a smaller cover $U'$ of order $2^{268}$. Every finite image of $G_4$ has order dividing $2^{268}$, and its finite residual is $\gamma_{11}(G_4)$.
 
 **Presentation.** The [GAP script](pquot_upper.g) constructs 31,728 relators. The marks and their conjugates have square one. For any two square-one elements $u,v$ in the universal group, $[u,v]=(uv)^2$ has square one by the pair law. Iteration builds 253 square-one witnesses. The script imposes only squares of known square-one words and fourth powers of products of such words. One additional family uses the rank-three word $12123121323$, whose square-one property is independently checked in the [class-eight verifier](class8_lifted_upper.py). Replacing an inverse marking letter with the positive letter is valid in $G_4$. The weight cutoffs omit relations and do not introduce any. These facts establish the direction $F\to G_4$ without assuming finiteness.

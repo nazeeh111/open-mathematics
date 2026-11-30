@@ -1,4 +1,5 @@
 import PartialConjugation
+import GapKernel
 
 open UniversalInvolutionGroup
 
@@ -88,3 +89,10 @@ end InvolutionVerification
 #print axioms UniversalInvolutionGroup.partialConjugation_mul
 #print axioms UniversalInvolutionGroup.partialConjugation_bijective
 #print axioms UniversalInvolutionGroup.partialConjugationSingle_involutive
+
+#print axioms GapKernel.quotientCertificate
+#print axioms GapKernel.nonzero_projection_forces_top
+
+#print axioms UniversalInvolutionGroup.GroupLaws.fourth_product_eq_comm_square
+#print axioms UniversalInvolutionGroup.GroupLaws.fourth_eq_of_square_tail
+#print axioms UniversalInvolutionGroup.GroupLaws.fourth_pair_eq_of_comm_tail

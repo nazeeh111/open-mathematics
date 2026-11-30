@@ -24,6 +24,7 @@ Run Lean 4.19.0 from this directory.
 lean -o Universal.olean Universal.lean
 LEAN_PATH=. lean -o Residual.olean Residual.lean
 LEAN_PATH=. lean -o PartialConjugation.olean PartialConjugation.lean
+lean -o GapKernel.olean GapKernel.lean
 LEAN_PATH=. lean Verify.lean
 ```
 
@@ -42,3 +43,21 @@ subset of the marks by one fixed, untouched mark. The lift preserves the
 group operations and its composite with itself is the identity. The
 single-mark specialization is the automorphism used in the finite-index
 argument.
+
+
+`GapKernel.lean` checks the finite linear calculation on the packed
+coordinates printed by `residual_module_action.g`. The projected permutation
+actions generate 95 by XOR from every nonzero projected vector. The second
+partial conjugation has difference 2048 on every lift of 95, and the
+marked permutations of 2048 contain all twelve top basis vectors. The
+combined theorem works for an arbitrary predicate closed under XOR and the
+three specified actions. Lean verifies the numeric inference. The
+identification of the coordinates and maps with the group-theoretic kernel
+comes from the GAP calculation.
+
+The group-law lemmas in `Residual.lean` also verify the fourth-power
+comparison used in the same-parity calculation. For square-one inputs,
+the fourth power of their product is the square of their commutator.
+If a second square is the first square times a commuting square-one
+tail, the fourth powers agree. The paired version states these
+hypotheses directly for two commutators of square-one inputs.

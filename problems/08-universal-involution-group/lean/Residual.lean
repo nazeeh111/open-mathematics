@@ -147,6 +147,42 @@ theorem comm_eq_square {x y : A} (hx : square G.mul x = G.one)
   unfold comm square
   rw [G.inverse_unique hx, G.inverse_unique hy, G.assoc]
 
+/-- The square of a product of commuting elements factors into their squares. -/
+theorem square_mul_of_commutes {x y : A} (h : G.Commutes x y) :
+    square G.mul (x * y) = square G.mul x * square G.mul y := by
+  unfold Commutes at h
+  unfold square
+  calc
+    (x * y) * (x * y) = x * (y * x) * y := by simp only [G.assoc]
+    _ = x * (x * y) * y := by rw [h]
+    _ = (x * x) * (y * y) := by simp only [G.assoc]
+
+/-- This identity uses the two square-one hypotheses and the group laws. -/
+theorem fourth_product_eq_comm_square {x y : A} (hx : square G.mul x = G.one)
+    (hy : square G.mul y = G.one) :
+    fourth G.mul (x * y) = square G.mul (G.comm x y) :=
+  congrArg (square G.mul) (G.comm_eq_square hx hy).symm
+
+/-- A square-one tail changes the square but preserves the fourth power
+if it commutes with the original square. -/
+theorem fourth_eq_of_square_tail {x y t : A}
+    (hs : square G.mul y = square G.mul x * t)
+    (hc : G.Commutes (square G.mul x) t) (ht : square G.mul t = G.one) :
+    fourth G.mul y = fourth G.mul x := by
+  unfold fourth
+  rw [hs, G.square_mul_of_commutes hc, ht, G.mulOne]
+
+/-- The same tail comparison directly in terms of two square-one pairs. -/
+theorem fourth_pair_eq_of_comm_tail {x y x' y' t : A}
+    (hx : square G.mul x = G.one) (hy : square G.mul y = G.one)
+    (hx' : square G.mul x' = G.one) (hy' : square G.mul y' = G.one)
+    (hs : G.comm x' y' = G.comm x y * t)
+    (hc : G.Commutes (G.comm x y) t) (ht : square G.mul t = G.one) :
+    fourth G.mul (x' * y') = fourth G.mul (x * y) := by
+  apply G.fourth_eq_of_square_tail _ _ ht
+  · simpa only [G.comm_eq_square hx hy, G.comm_eq_square hx' hy'] using hs
+  · simpa only [G.comm_eq_square hx hy] using hc
+
 end GroupLaws
 
 /-- Each entry of the list is an independent conjugator. -/
