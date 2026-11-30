@@ -7,7 +7,7 @@ The calculations here concern extensions of the two specified crowns under the n
 | Mat₂(𝔽₄) ⋊ SL₂(𝔽₄) | at least 256 | at least 3,932,160 |
 | Mat₃(𝔽₂) ⋊ GL₃(𝔽₂) | at least 128 | at least 11,010,048 |
 
-These are lower bounds for the specified quotients, and neither asserts existence at the boundary. The [subsequent order-256 exclusions](../order-256-kernels.md) strengthen the first divisor to 7,864,320.
+These are lower bounds for the specified quotients, and neither asserts existence at the boundary. The [subsequent order-256 exclusions](../order-256-kernels.md) strengthen the first divisor to 7,864,320. The [rank-three order-128 exclusions](kernel-128-gl3/README.md) strengthen the second to 22,020,096.
 
 ## Reduction to a Sylow subgroup of the kernel
 
