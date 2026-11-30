@@ -21,6 +21,8 @@ Combining these results with length 116 and the published smaller-length and pri
 
 For the [near-interval agreement set](near-interval.md), the only lengths $2p$ with $p\ge2$ are **4, 10 and 26**. The proof works at every half-length and explicit pairs realize each exception.
 
+A [centered swap from the alternating agreement set](near-alternating.md) occurs only at lengths 4 and 10 for half-length at least two. Moving any one even index to its reflection requires the half-length minus one to be a square.
+
 ## Lengths 116 and 148
 
 The proof compares agreement with a second row before and after reversing it. A polynomial identity over the two-element field forces either descent to half the length or one of two explicit support templates. The shorter lengths 58 and 74 were previously excluded. Independent implementations solve for the possible partitions of each template, then test all feasible sign choices. The search covers all binary rows at both target lengths.
