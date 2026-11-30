@@ -36,3 +36,5 @@ The [coset-norm lemma](../../coset-norms.md) excludes a split elementary-kernel 
 The remaining problem is realizing such a power statistic with F zero on singular matrices and nonzero somewhere invertible. The existing augmentation argument gives class at most thirteen for the full preimage of V. Class below thirteen is regular and cannot separate rank-one generators from a full-rank translation. Thus the proposed elementary nonsplit construction must have class exactly thirteen. The computations here establish the conditional route, not its realization.
 
 The [splitting-automorphism class bound](../../coset-norms.md#a-deeper-necessary-sylow-layer) shows that any such full Sylow preimage must have class at least 25 and that the elementary kernel has dimension at least 14.
+
+The [determinant law and layer bounds](determinant-law.md) strengthen the elementary-kernel dimension bound to **2,052**. The thirteenth-power function must factor as the determinant times a homogeneous quadratic.

@@ -37,3 +37,5 @@ $$
  B^{13}\subseteq\gamma_{25}(P).
 $$
 The same containment holds for every transvection of the complement. The base-by-transvection quotient has class at most 11, since the eleventh power of $h-1$ annihilates each copy of the degree-ten symmetric power. Thus $\gamma_{12}(P)$ lies in the elementary kernel $M$. A separating lift forces $\gamma_{25}(P)\ne1$, so the fourteen lower central factors from weight 12 through weight 25 give $\dim_{\mathbf F_{13}} M\ge14$. This uses the larger Sylow group $P$; the base preimage itself must still have class exactly 13. [Khukhro, Theorem 2](https://doi.org/10.1070/SM1983v044n02ABEH000963) · [The characteristic-13 crown and its rank test](computation/psl2-13/README.md)
+
+For square matrices over a prime field, the [collection and determinant argument](computation/psl2-13/determinant-law.md) identifies a polynomial restriction on every separating power. In characteristic 13 it raises the dimension bound on $M$ to 2,052.
