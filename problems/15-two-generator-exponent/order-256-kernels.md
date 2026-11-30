@@ -37,3 +37,5 @@ For each nonzero rank-one $v$ choose rank-one $w$ with $\lambda(\det(v+w))=1$: u
 The kernel of $L:V\to A^*$ contains a natural column submodule, since $V$ is the sum of two simple four-dimensional modules and $\dim A=4$. In matrix coordinates all nonzero elements of such a summand have rank one. On this submodule the conjugations fix $\Omega_1(Z)$ pointwise, and on any element of order four in $Z$ act by multiplying it by the same $c$-bit $P_vr$. This bit is additive in $v$ by composition, since $D_vr=0$ and inner automorphisms fix $Z$. Inversion of the element $z_0$ constructed above forces it to be one at every nonzero vector of that column. No binary linear function has this property on a space of dimension four. This excludes 56085 and finishes all 24 cases.
 
 The proofs use constructive GAP checks on finite 2-groups and written group arguments. No extension at the next kernel order is asserted to exist.
+
+At order 512 the [structural enumeration and orthogonal-group checks](computation/kernel-512/README.md) exclude both extraspecial types. Other kernel candidates remain.

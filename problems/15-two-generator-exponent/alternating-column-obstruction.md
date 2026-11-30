@@ -4,6 +4,8 @@
 
 Equivalently, the theorem covers every semisimple $\mathbf F_p S$-module with no Steinberg summand. The defining-characteristic simple modules of $\mathrm{SL}_2(p)$ are the symmetric powers of degrees zero through $p-1$. The even degrees descend to $S$, and degree $p-1$ is Steinberg. [Braun and Nebe, Fact 3.1](https://doi.org/10.1007/s13366-024-00763-w)
 
+The [module lifting theorem](affine-module-lifting.md) extends this result to Steinberg summands, further indecomposable modules and nonabelian kernels.
+
 The proof uses only one unipotent element to rule out rank separation. It leaves the question for arbitrary finite groups open.
 
 ## An alternating form detected by an affine cyclic sum
