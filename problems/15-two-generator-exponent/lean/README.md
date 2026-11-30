@@ -77,3 +77,8 @@ In the pinned mathlib project run `lake exe cache get Mathlib.GroupTheory.Expone
 ## Invariant quadratic functions
 
 [InvariantQuadratic.lean](InvariantQuadratic.lean) verifies that a quadratic function constant on nonzero inputs must vanish when the input contains three independent binary vectors. It also checks the numerical parabolic orders used in the [order-128 exclusions](../order-128-kernels.md). Run `lake env lean /absolute/path/to/InvariantQuadratic.lean` in the pinned mathlib project. The group representation and catalog identifications are separate written and GAP arguments.
+
+
+## Quotient descent at a maximal prime power
+
+[KernelDescent.lean](KernelDescent.lean) proves that an element of order $p^{n+1}$ keeps that order under a homomorphism if its $p^n$-th power misses the kernel. The quotient version applies directly to the central-subgroup descent in the [order-256 kernel proof](../order-256-kernels.md). Run `lake env lean /absolute/path/to/KernelDescent.lean` in the pinned mathlib project. The classification and group case analysis are outside this lemma.
