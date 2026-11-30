@@ -37,3 +37,6 @@ The tree certificate propagates any such edgewise increment bound.
 lake build Mathlib.Analysis.InnerProductSpace.Basic Mathlib.Tactic.Ring
 lake env lean "$(dirname "$certificate")/TreeVariance.lean"
 ```
+
+
+`PencilScore.lean` proves the oriented pair cancellation and three-vector energy identity used in the [quartic continuation test](../../pencil-score.md). Run `lake env lean "$(dirname "$certificate")/PencilScore.lean"` from the same mathlib checkout.
