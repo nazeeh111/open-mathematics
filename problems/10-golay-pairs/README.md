@@ -19,6 +19,8 @@ Combining these results with length 116 and the published smaller-length and pri
 
 [The quadratic sign test](quadratic-signs.md) reduces the remaining integer enumeration to eight assignments per surviving pattern at 106 and 122.
 
+For the [near-interval agreement set](near-interval.md) at length $2p$, $p=4q+1$, the half-length must have the form $(a^2+1)^2+b^2$. This gives a sign obstruction independent of search size.
+
 ## Lengths 116 and 148
 
 The proof compares agreement with a second row before and after reversing it. A polynomial identity over the two-element field forces either descent to half the length or one of two explicit support templates. The shorter lengths 58 and 74 were previously excluded. Independent implementations solve for the possible partitions of each template, then test all feasible sign choices. The search covers all binary rows at both target lengths.
