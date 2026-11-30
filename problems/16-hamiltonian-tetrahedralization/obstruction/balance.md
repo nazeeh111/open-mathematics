@@ -1,0 +1,31 @@
+# A joint decision test for a realized polytope
+
+Given the distinct extreme vertices of a full-dimensional convex polytope in three dimensions, [balance.py](balance.py) asks whether **some vertex tetrahedralization has a Hamiltonian dual path**. It chooses the cells and path simultaneously. Rational coordinates are converted to common-scale integers. Coplanarities, interior and supporting, are allowed. An optional cell cap or endpoint restriction changes the question explicitly.
+
+## Which selections are triangulations?
+
+Index one Boolean by each affinely independent four-subset. For each sorted noncollinear triple f, partition its possible tetrahedral owners by which open side contains the fourth vertex. If both sides exist, require zero owners on both sides or one owner on each. If f is supporting, require at most one owner. Choose any actual hull edge e and incident facet F. Across all triangles in F containing e, require exactly one selected owner in total. Extremality implies that the only input vertices on e are its endpoints. The code derives the facets from supporting triples and recognizes an edge as the intersection of two facets in exactly two labels. It checks extremality by taking the intersection of the supporting facets incident to each vertex.
+
+These signed equations are a specialization of the interior cocircuit equations for the universal polytope of triangulations. The edge condition is one nonhomogeneous normalization valid for every triangulation, even when F is polygonal. The integral characterization is established in the literature. [De Loera, Hoşten, Santos and Sturmfels, *The Polytope of All Triangulations of a Point Configuration*, Theorem 1.1](https://ems.press/content/serial-article-files/25804)
+
+Here is also a geometric justification. Inside P count containing tetrahedra at generic points away from all face planes. Along a generic segment the multiplicity can change only on crossing a triangular face. At interior crossings, the change contributed by each triangle containing the crossing point is its signed owner imbalance, hence zero. Even if several face planes coincide, each triangle's contributions cancel separately. Segments may be perturbed to avoid all face edges and intersections of distinct planes. Near the midpoint of e choose a nearby generic point inside F. In a sufficiently small neighborhood of the midpoint the only boundary triangles in F that can cover it are based on e, and all such triangles cover the points of F sufficiently close to that midpoint on its inward side. Move the chosen point slightly into P: for a generic boundary point only tetrahedra with a triangular face covering it can contribute. Thus the interior multiplicity is the anchor count, namely one. Closedness now gives coverage and the interiors are pairwise disjoint.
+
+For conformity, fix a point z shared by cells. Choose a ball about z small enough to miss every cell and cell face not containing z. Inside the ball and the interior of P connect interior points of any two incident cells by a generic polygonal arc missing all tetrahedral edges. At each crossing the exact face in the first cell has an opposite owner and the interiors on its two sides are unique. The second cell thus shares this very face, and it contains z. The minimal face containing z in its relative interior has the same vertex labels on either side. Propagating along the arc shows that for any two cells, every point of their intersection belongs to the convex hull of their common labels. The reverse inclusion is immediate. This closes the possible nonconforming-contact gap under degeneracy.
+
+## Which selections have a spanning path?
+
+An interior triangle gets a transition bit, usable only when it is present. Every selected tetrahedron has exactly two incident transitions counting its designated endpoint slots. There is exactly one start and one finish. They may coincide on the one-cell mesh. Specifying an endpoint triangle restricts its slot to cells owning that supporting triangle. For example, two prescribed triangles in a polygonal facet must be compatible if both are to be used.
+
+These degrees initially permit a path and disjoint cycles. Read the connected components in a candidate model. For each extraneous cycle forbid the conjunction of its selected tetrahedra and the triangle transitions on that cycle. Keeping all of those would saturate its cells and leave a cycle in any future solution, regardless of which other cells are selected. Keeping all face bits alone could assign different owners and would be an invalid cut. Thus no Hamiltonian solution is discarded, and each rejected model is excluded permanently. There are finitely many models. A returned path gives a complete positive witness. An unrestricted UNSAT result concerns all vertex tetrahedralizations of the one input configuration. A solver timeout is reported as UNKNOWN. The program does not export a separately checkable UNSAT proof trace.
+
+## Reproduction and controls
+
+The command uses Python and z3-solver (tested with 4.15.3.0). Input is a JSON array of coordinate triples, or an object with a `points` or `vertices` field. Integers and quoted rational numbers are accepted. Run here:
+
+```sh
+python3 balance.py prism.json
+python3 check_balance.py
+python3 bounded_claw.py
+```
+
+The checker compares positive cell sets with independent exact enumeration on the unit cube, a rational rescaling, the triangular prism, the concurrent octahedron, the tetrahedron and the capped tetrahedron. It checks the impossible opposite-facet contacts of the concurrent octahedron, and the common endpoint convention on a single tetrahedron. The eight-vertex capped tetrahedron first admits a Hamiltonian mesh at seven cells. The 13-point three-arm polytope first admits one at 13 cells. In both cases the searches at the next smaller cell cap are UNSAT. The latter conclusion also has a solver-independent exhaustive check of every mesh with at most two interior edges, the general [minimum-size proof](../descent/minimum-size.md), and a verified 13-cell witness. The unrestricted polytope question remains open. This encoding and these solver runs are outside the project's Lean verification scope.

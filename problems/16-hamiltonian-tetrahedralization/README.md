@@ -47,6 +47,10 @@ Every simplicial convex 3-polytope admits a pulling tetrahedralization covered b
 
 If an initial tetrahedralization of a simplicial convex polytope has a tree dual with m cells and diameter d in edges, exactly m−1−d flips suffice and are necessary to reach a Hamiltonian path. The cycle distance is m−1 for m≥2. A prescribed pair of boundary facets can serve as entry and exit, with an exact distance depending on their initial cells. An unbounded subdivided-claw family starts with minimum path-cover number two and requires L flips before any strict improvement, even though an optimal route never increases the cover number. [Proof, qualified boundary moves and checks](descent/tree.md)
 
+## Exact minimum number of cells on stacked polytopes
+
+For any simplicial stacked polytope with m cells in the stacking triangulation and stacking-tree diameter d, the minimum number of tetrahedra over **all** Hamiltonian vertex meshes is 2m−1−d. The proof doubles two triangulated balls to apply Walkup's 3-sphere edge bound. Balanced stacking trees require 2n−Θ(log n) cells at optimum. A [joint solver](obstruction/balance.md) chooses the triangulation and path on rational coordinates and verifies the 13-cell minimum on the three-arm fixture. [Size theorem, prescribed ends and worst case](descent/minimum-size.md)
+
 ## An interior-edge condition for a Hamiltonian cycle
 
 A simplicial polytope with at least five vertices admits a Hamiltonian dual cycle if it has a vertex tetrahedralization in which each cell contains at most one interior edge. The circular stars of those edges are disjoint in the dual, and cutting along the remaining bridge triangles produces a tree of tetrahedra and bipyramids. These pieces can be reassembled with a spanning cycle in every convex realization of that type. For arbitrary convex polytopes, a triangulation with at most two interior edges suffices for a Hamiltonian path. Thus a counterexample on n vertices would need at least n cells in every vertex tetrahedralization. [Decomposition and geometric proof](descent/interior-edges.md)
