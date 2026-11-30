@@ -1,36 +1,55 @@
-# A near-interval agreement support
+# Classification for the near-interval agreement set
 
-At lengths $2p$ with $p=4q+1$, two of the largest residual sign spaces in the searches have, up to exchanging the two selectors, the agreement set
-$$
- S=\{0,1,\ldots,p-2\}\cup\{p\}.
-$$
-The following restriction holds for this set at every $q\ge1$. There must be integers $a,b$ of the same parity as $q$ such that
-$$
-                       p=(a^2+1)^2+b^2.
-$$
-In particular the number of possible such half-lengths at most $X$ is $O(X^{3/4})$: there are $O(X^{1/4})$ choices for $|a|$ and $O(X^{1/2})$ for $|b|$. This is a restriction on the specified agreement support.
+**Theorem.** Let $p\ge2$. A binary aperiodic Golay pair of length $2p$ whose agreement set is $S=\{0,1,\ldots,p-2\}\cup\{p\}$ exists exactly for $p=2,5,13$. Thus the only lengths are **4, 10 and 26**. Reversing one row interchanges the two agreement selectors, so the same conclusion holds for the second selector.
 
-## Determining the partition
+Borwein and Ferguson identified this near-interval pattern and its partition for the length-10 and length-26 seeds. They reported computational tests on prime half-lengths congruent to one modulo four up to 500. The proof below works for arbitrary half-length. [Borwein and Ferguson, §§6, 8](https://www.norbertwiener.umd.edu/crowds/documents/borwein_ferguson.pdf)
 
-Use the [two normalized selectors](odd-fold.md) $S,T$ at length $n=2p$. Put $F=1+z^4+\cdots+z^{4(q-1)}$ and set
-$$
- V=(1+z+z^2)F,\qquad U=z^3 F+z^{4q+1}.
-$$
-These indicators partition $S$. Over $\mathbb F_2$, they satisfy $UU^\dagger+VV^\dagger=1$, where the dagger replaces $z$ by $z^{-1}$. Indeed the left side is
-$$
- 1+(z^2+z^{-2})FF^\dagger+z^{4q-2}F^\dagger+z^{-4q+2}F.
-$$
-Use $(1+z^4)F=1+z^{4q}$ and $F=z^{4(q-1)}F^\dagger$ to cancel the last three terms. Thus $T_0=V+U^*$ (star denotes reversal in width $n$) obeys $ST_0+J_nV=z^{n-1}$ by expansion, using $S+S^*=J_n$. In particular $S$ is invertible modulo $J_n$ because $z$ is a unit there. Any selector $T$ for a complementary pair must obey the same product congruence. Both $T$ and $T_0$ have degree at most $n-1$ and constant coefficient one after normalization, hence must agree. The signed sparse rows therefore occupy exactly $U,V$.
+## The sign partition has period four
 
-## Four residue classes
+Apply the signed-row reduction from [the paper](paper.pdf). The two rows $P=(X+Y)/2$ and $R=((X-Y)/2)^*$ have common support $S$ and are complementary; star reverses in width $2p$. At an occupied position let $h_i$ be zero when their signs agree and one otherwise. Negate $R$ if necessary to set $h_0=0$. For the edges $(i,i+k)$ lying in $S$, exactly those with equal $h$ can contribute to the sum of the two autocorrelations. Each contributes $\pm2$, so their number is even. In particular the sum of $h_i+h_{i+k}$ over the edges equals the number of edges modulo two.
 
-Write the signed rows on these supports as
+Assume $p\ge4$, and set $m=p-2$. The single edges at lags $p,p-1$ give $h_p=1,h_1=0$. At lag one the interval $[0,m]$ gives $h_m=m\bmod2$. At lag $p-2$ there are two edges, giving $h_2=1+h_m$ modulo two. At lags $2\le k\le m+1$ the edges come from the interval $[0,m]$ and the one additional edge $(p-k,p)$. Subtracting the equations at $k$ and $k+1$ gives
 $$
- X=z^3 D(y)+\epsilon z^{4q+1},\qquad
- Y=A(y)+zB(y)+z^2 C(y),\qquad y=z^4,
+ h_{m-j}=1+h_j+h_{j+1}+h_{j+2}\quad(0\le j\le m-2),\qquad j=m-k.
 $$
-where $A,B,C,D$ are binary polynomials of length $q$ and $\epsilon=\pm1$. Their norm $XX^\dagger+YY^\dagger$ is the constant $p$. The powers congruent to $1$ modulo four give $BA^\dagger+CB^\dagger=0$. Multiplication by its reciprocal identity gives $AA^\dagger=CC^\dagger$ by cancelling the nonzero factor $BB^\dagger$ (equivalently take norms on both sides of $BA^\dagger=-CB^\dagger$).
+Insert this expression for the reflected terms at $j,j+1,j+2$ into its reflected version at $m-j-2$. The result is $h_{j+4}=h_j$ for $0\le j\le m-4$.
 
-Let $a,b,c,d$ denote the values of $A,B,C,D$ at one. In particular $c^2=a^2$. The residue-two part at $y=1$ gives $2ac+2\epsilon d=0$. The residue-zero part there gives $a^2+b^2+c^2+d^2+1=p$. Substitution proves the stated restriction. Both $a,b$ are sums of $q$ signs.
+For $p\equiv0\pmod4$, $h_m=h_2$ contradicts $h_2=1+h_m$. For $p\equiv3\pmod4$, $h_m=h_1=0$ contradicts $h_m=1$; at $p=3$ the single-edge equations likewise give $h_0=h_1$ while the edge at lag one gives $h_0\ne h_1$. If $p=4q+1$, the repeating low block is $0001$ since $h_m=h_3=1$ (at $p=5$ use $m=3$ directly). If $p=4q+2\ge6$, it is $0011$: use the displayed equation at $j=2$, where $h_{m-2}=h_2=1$, $h_4=h_0=0$.
 
-For example, $p=61$ would require a representation of 61 as the sum of the squares of 5 and 6, the only possible magnitudes, and neither 5 nor 6 is one more than the square of an odd integer. In contrast, $p=53$ passes with $|a|=1,|b|=7$ and $p=65$ passes with $a=0,|b|=8$. The remaining sign checks at those lengths involve further lag information.
+The disjoint signed rows $(P+R)/2$ and $(P-R)/2$ occupy the zero and one positions of $h$ respectively. The sum of their polynomial norms is $p$, where the norm of $F$ means $FF^\dagger$ with $F^\dagger(z)=F(z^{-1})$.
+
+## Half-length congruent to two modulo four
+
+For $p=4q+2$, $q\ge1$, the rows have the form $A(y)+zB(y)$ and $z^2(C(y)+zD(y))$ with $y=z^4$. The binary polynomials $A,C$ have length $q+1$, and $B,D$ have length $q$. The powers congruent to one modulo four give $BA^\dagger+DC^\dagger=0$. Factor $A=gU,C=gV$ with relatively prime $U,V$ over the rationals. They have the same degree and nonzero endpoints. Reversing $B,D$ in their common width gives $B^*U+D^*V=0$, hence $B^*=hV,D^*=-hU$ for a polynomial $h$. In particular $\deg g=1+\deg h$. Both have nonzero constant coefficients.
+
+The residue-zero norm factors as $(gg^\dagger+hh^\dagger)(UU^\dagger+VV^\dagger)=p$. A product equal to a nonzero constant in the Laurent polynomial ring has monomial factors, and invariance under inversion forces each factor to be constant. But the coefficient at lag $\deg g>0$ in the first factor is the nonzero endpoint product of $g$. This excludes the case.
+
+## Half-length congruent to one modulo four
+
+For $p=4q+1$ the rows, in the opposite order, are
+$$
+ z^3D(y)+z^{4q+1},\qquad A(y)+zB(y)+z^2 C(y).
+$$
+The sign at the singleton was normalized to $+1$ by negating its row. All four polynomials are binary of length $q$. In the remaining proof star denotes reversal in width $q$, and $J=1+y+\cdots+y^{q-1}$. The residue classes one, zero and two of the norm identity give, respectively,
+$$
+ BA^*+CB^*=0,\qquad AA^*+BB^*+CC^*+DD^*=4q y^{q-1},\qquad
+ A C^*+y C A^*=-(D+y^qD^*).
+$$
+
+Write $A=J-2a$, and similarly for the other three polynomials. Reducing the first identity modulo four, cancelling $2J$, and working over $\mathbb F_2$ gives $c=J+a^*+b+b^*$. The second identity in the same manner gives $d+d^*=b+b^*$. The left side of the third is consequently congruent modulo four to
+$$
+ -(1+y)J^2-2(1+y)J(b+b^*).
+$$
+For $0\le i<q$, the coefficient of $(1+y)J^2$ is $2i+1$, and $(1+y)J\equiv1+y^q\pmod2$. The third identity thus forces $D_i=(-1)^i B_i B_{q-1-i}$. In particular $D_iD_{q-1-i}=(-1)^{q-1}$. By the bit relation $d+d^*=b+b^*$, also $B_iB_{q-1-i}=(-1)^{q-1}$. Therefore $D$ alternates and $|D(-1)|=q$. At $y=-1$ the residue-zero norm gives $q^2\le4q$, hence $q\le4$.
+
+If $q$ is even, $B$ is antisymmetric and $D$ alternates, so $B(1)=D(1)=0$. The third identity at one gives $A(1)C(1)=0$. From the first identity, taking norms and cancelling $BB^\dagger$ gives $AA^\dagger=CC^\dagger$, so both sums vanish. This contradicts the residue-zero norm at one. Thus $q$ is 1 or 3.
+
+## Witnesses and exact check
+
+The following binary rows use signs in increasing index order. The verifier checks the agreement set and every positive lag directly.
+
+- 4: `+++-` and `+-++`.
+- 10: `--++-+-+--` and `--+++++-++`.
+- 26: `---++---+-++-+-+-++--+----` and `---++---+-+++++-+--++-++++`.
+
+[Reproduce the witness checks](near_interval.py).

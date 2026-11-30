@@ -19,7 +19,7 @@ Combining these results with length 116 and the published smaller-length and pri
 
 [The quadratic sign test](quadratic-signs.md) reduces the remaining integer enumeration to eight assignments per surviving pattern at 106 and 122.
 
-For the [near-interval agreement set](near-interval.md) at length $2p$, $p=4q+1$, the half-length must have the form $(a^2+1)^2+b^2$. This gives a sign obstruction independent of search size.
+For the [near-interval agreement set](near-interval.md), the only lengths $2p$ with $p\ge2$ are **4, 10 and 26**. The proof works at every half-length and explicit pairs realize each exception.
 
 ## Lengths 116 and 148
 
