@@ -6,6 +6,8 @@ The argument establishes the existence asked for in entry 16 on the full class o
 
 The [one-exception theorem](one-high.md) extends existence to any convex 3-polytope with just one vertex of degree greater than three, of arbitrary degree.
 
+The [spanning-trail criterion](trails.md) characterizes every fixed apex on arbitrary convex polytopes with free endpoints.
+
 ## A disk criterion with prescribed contacts
 
 Fix a vertex v of any convex 3-polytope. The facets avoiding it form a closed polygonal disk D on the sphere. Indeed, the facets through v form the disk bounded by their outer chains between consecutive neighbors of v. Different such facets intersect only in v or a common edge incident to v. The complementary closed disk has the same simple boundary, called the rim below. Choose two distinct rim edges e and f. A path is to begin and finish in base triangles incident to e and f respectively. Coning these two triangles to v gives the endpoint cells.
