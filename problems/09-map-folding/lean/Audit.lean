@@ -4,6 +4,7 @@ import StreamEquality
 import UniversalOrder
 import CopyCompression
 import AlternatingSeam
+import StripCuts
 #print axioms MapFolding.exists_rank_iff_validStack
 #print axioms MapFolding.stripCounterexample_no_stack
 #print axioms MapFolding.propagationObstruction_no_stack
@@ -18,3 +19,5 @@ import AlternatingSeam
 #print axioms MapFolding.CopyCompression.alternates_compressed_iff
 #print axioms MapFolding.AlternatingSeam.append_valid
 #print axioms MapFolding.AlternatingSeam.restrict_valid
+#print axioms MapFolding.StripCuts.no_page_crossings_iff_same_set
+#print axioms MapFolding.StripCuts.insertionRank_increasing_iff

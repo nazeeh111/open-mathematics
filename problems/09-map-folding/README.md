@@ -1,6 +1,6 @@
 # Three-row map folding — partial results
 
-**Status on 29 November 2026.** Unrestricted recognition remains unresolved in this investigation. There are polynomial-time algorithms when a horizontal seam is uniform or when both two-row strips have forced topological orders. General inputs admit a polynomial-space exact search with a singly exponential time bound. Two counterexamples identify information lost by a decomposition into overlapping strips.
+**Status on 29 November 2026.** Unrestricted recognition remains unresolved in this investigation. There are polynomial-time algorithms when a horizontal seam is uniform or when both two-row strips have forced topological orders. General inputs admit a polynomial-space exact search in $(729/4)^{n+o(n)}$ time. Two counterexamples identify information lost by a decomposition into overlapping strips.
 
 ## Problem and literature check
 
@@ -84,6 +84,12 @@ For every $k\ge1$, a fixed $3\times(6k-1)$ pattern has exactly three full layer 
 
 A seam is universally removable exactly when its mountain–valley labels are constant or strictly alternating. Every other seam spelling has a locally valid completion for which both two-row strips fold separately but the full grid contains a directed cycle. A five-stamp counterexample also rules out implementing a maximum crease-width bound in general merely by adding two rows at the same columns and preserving precisely the allowed row orders. [Deletion theorem](seam-deletion.md) · [Capacity obstruction and its limits](capacity.md)
 
+### General paired-strip algorithm and failed shortcuts
+
+For any two prescribed valid strip orders, choosing the cuts where the third row is inserted yields a binary constraint problem on a planar graph. Balanced separators give an exact $2^{O(\sqrt n\log n)}$ merge algorithm. Enumerating compatible strip-order pairs and counting their transverse opening and closing runs gives $(729/4)^{n+o(n)}$ time and polynomial space for unrestricted recognition. [Merge criterion and proof](cut-merge.md) · [General bound and executable solver](pair-bound.md)
+
+Testing both directions of every undecided cell comparison and retaining their shared consequences is still insufficient at thirteen columns. Separately, a foldable three-column example has no upward two-page embedding under any reassignment of its hinges, which rules out a direct application of the two-page book-embedding algorithm. [Comparison obstruction](split-closure.md) · [Page obstructions](page-compression.md)
+
 ## Reproduction and formal scope
 
 From this directory run the following commands with Python 3.10+, a C++20 compiler and Lean 4.19.0. All computations are local and use the standard libraries.
@@ -92,6 +98,9 @@ From this directory run the following commands with Python 3.10+, a C++20 compil
 python3 strip_join.py 1 2 3 4
 python3 obstruction.py
 python3 check_merge.py
+python3 cut_merge.py 1 2 3 4
+python3 pair_solver.py 6 001010000111101000010000110
+python3 page_compression.py
 python3 gap_switches.py
 python3 universal_order.py --check-through 6
 python3 betweenness.py
@@ -100,6 +109,7 @@ python3 seam_deletion.py --check-through 8
 python3 capacity_filter.py
 python3 closure.py 6 --bits 001010000111101000010000110
 c++ -std=c++20 -O2 search_closure.cpp -o search_closure
+./search_closure 13 --probe 10001001011010011000010110110101001001001000010101000101101101 0 9
 for n in 1 2 3 4 5 6; do ./search_closure "$n" all; done
 cd lean
 mkdir -p .build
@@ -110,6 +120,7 @@ lean -o .build/StreamEquality.olean StreamEquality.lean
 lean -o .build/UniversalOrder.olean UniversalOrder.lean
 lean -o .build/CopyCompression.olean CopyCompression.lean
 lean -o .build/AlternatingSeam.olean AlternatingSeam.lean
+lean -o .build/StripCuts.olean StripCuts.lean
 LEAN_PATH=.build lean Audit.lean
 ```
 
