@@ -241,6 +241,8 @@ The listed result folders are defaults for new work. Existing folders containing
 
 The continued investigation proves an [exponential lower bound for flat block and waste lists](problems/14-pallet-loading/separated-vacancies.md), gives short recursive witnesses on that family, and establishes a [conditional barrier to reductions with polynomial tile counts](problems/14-pallet-loading/normalization.md). The unrestricted classification remains open.
 
+A subsequent [width-period theorem](problems/14-pallet-loading/phase-peeling.md) gives NP certificates for polynomial normalized short side, independently of the long side. The [fractional gap](problems/14-pallet-loading/fractional-gap.md) and [succinct verification results](problems/14-pallet-loading/succinct-verification.md) test alternative approaches to the unrestricted question. A [boundary-word theorem and verified surface](problems/14-pallet-loading/tile-group.md) distinguish the exact positive equation from its group and stable relaxations.
+
 **Source:** [TOPP 55](https://topp.openproblem.net/p55).
 
 <a id="m15"></a>

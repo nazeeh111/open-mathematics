@@ -20,7 +20,7 @@ Public repository for open research in mathematics.
 
 [11 · Möbius bands for 11n36](problems/11-knot-11n36/) verifies a locally flat Möbius band and a smooth punctured Klein bottle. The smooth nonorientable four-genus remains 1 or 2.
 
-[14 · Binary pallet loading](problems/14-pallet-loading/) gives exact restricted algorithms and proves that some optimal layouts require exponentially many explicitly listed grid blocks while admitting short recursive certificates. General NP membership remains open.
+[14 · Binary pallet loading](problems/14-pallet-loading/) gives exact restricted algorithms and proves that some optimal layouts require exponentially many explicitly listed grid blocks while admitting short recursive certificates. A width-period theorem gives NP certificates for polynomial normalized short side. General NP membership remains open.
 
 [16 · Hamiltonian tetrahedralizations](problems/16-hamiltonian-tetrahedralization/) proves finite bounds of 15 vertices in general and 26 for polytopes with at most one nontriangular facet. A 157-cell Hamiltonian cycle handles one 84-vertex type that defeats every pulling apex. The general question remains open.
 

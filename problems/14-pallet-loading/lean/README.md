@@ -4,7 +4,7 @@ Run these commands in this directory with Lean 4.19.0 and Lake. The compiled
 cache is optional and avoids building the Mathlib imports locally.
 
 ```sh
-lake exe cache get Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Real.Archimedean Mathlib.Tactic.Ring Mathlib.Tactic.NormNum
+lake exe cache get Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Real.Archimedean Mathlib.Tactic.Ring Mathlib.Tactic.NormNum Mathlib.Data.Nat.GCD.Basic
 lake build
 ```
 
@@ -13,7 +13,7 @@ fails to launch with a `__DATA_CONST` error, run the cache tool through Lean:
 
 ```sh
 lake build +Cache.Main
-lake env lean --run .lake/packages/mathlib/Cache/Main.lean get Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Real.Archimedean Mathlib.Tactic.Ring Mathlib.Tactic.NormNum
+lake env lean --run .lake/packages/mathlib/Cache/Main.lean get Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Real.Archimedean Mathlib.Tactic.Ring Mathlib.Tactic.NormNum Mathlib.Data.Nat.GCD.Basic
 lake build
 ```
 
@@ -72,3 +72,25 @@ earlier `Fits` predicate. Their end-to-end integration, identification of the
 concrete high classes, the real-coordinate block-list lower bound, the signed
 cover counterexample, count normalization, and the complexity conclusions
 are proved or checked outside Lean.
+
+## Width reduction and fractional packing
+
+`PalletLoading.phaseWordsOfEqualHeightGap` checks the local word-equivalence
+step for a full-column cut. The equivalence permits insertion and deletion of
+homogeneous phase blocks. The normal-form, connection and width-period
+theorems are written proofs.
+
+`PalletLoading.FractionalPeriod` verifies the seed placements, their total
+quarter-weight and the capacity bound on all 704 cells, with kernel reduction.
+It proves the row-profile arithmetic and final mod-four obstruction for the
+integer case. It also proves induction over a phase-dependent transition if
+two checkpoint states agree. The equality of the actual finite frontier sets
+is checked by Python. The LP's fractional row-flow decomposition, its
+aggregate residue arguments and the unrestricted complexity question are
+outside these Lean theorems.
+
+`PositiveBoundary.lean` proves exact counts for positive commutator factors
+in arbitrary groups, the complementary count for two finite-order generators
+and padding by blocks giving the identity. The Chinese remainder decomposition,
+winding-number necessity, topology of the stable surface, and comparison
+with geometric feasibility are outside these Lean statements.
