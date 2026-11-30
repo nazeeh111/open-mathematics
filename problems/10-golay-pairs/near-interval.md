@@ -57,3 +57,5 @@ The following binary rows use signs in increasing index order. The verifier chec
 [Reproduce the witness checks](near_interval.py).
 
 For a swap at any odd distance $d$, the [period bound for the sign partition](single-swap.md) applies to the unchanged prefix.
+
+[NearInterval.lean](lean/NearInterval.lean) proves the period-four partition directly from the binary and aperiodic-complementarity predicates on the specified agreement set. It also verifies the $p=3$ exclusion, the odd-case conclusion from the displayed scalar identities and coefficient congruence, and all three binary witnesses. Extracting the residue-class polynomial identities and the unequal-degree factorization in the even case remain parts of the written proof. After building FromGolay as in the problem README, run `LEAN_PATH=. lean -DwarningAsError=true NearInterval.lean` from the Lean directory.
