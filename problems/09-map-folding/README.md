@@ -10,6 +10,8 @@ Four independent bits can be read from layer comparisons at both ends of a strip
 
 Fixed MV labels can enforce arbitrarily many independent three-literal clauses on single-column layer comparisons. With one additional permutation matching comparison bits across the midpoint, recognition is NP-complete even for a fixed crease pattern at each constructed width. The MV-only problem still needs a way to impose that matching. [Physical constructions, proof and reduction](column-logic.md)
 
+A fully labeled grid can copy an unbounded number of independent choices. For every $k$, a grid of width $26k+4$ forces exact agreement on $k$ seven-state registers between its halves and admits all $7^k$ choices. For even $k$, the same choices can be read on any number of consecutive passes. Seven LRAT-checked obligations certify the induction used to exclude mismatches. [Construction, proof and replay instructions](mirror-register.md)
+
 ## Problem and literature check
 
 The input consists of three rows of $n\ge1$ unit squares with one mountain or valley label on each of the $5n-3$ internal unit segments. Every crease folds through 180 degrees. The question is existence of a static flat state with no self-crossing. Eppstein explicitly identified the three-row case as open in the 26 October 2026 ACM at UCI talk. Searches on 29 November for three-row and fixed-width map folding, prescribed-MV recognition and four-page embedding found no subsequent exact resolution. [Eppstein, *Computational Complexities of Folding*, slide “Grid dimension is the wrong parameter”](https://ics.uci.edu/~eppstein/pubs/ACM-UCI-2026.pdf)
@@ -153,6 +155,8 @@ lean -o .build/RegisterCopy.olean RegisterCopy.lean
 LEAN_PATH=.build lean -o .build/ColumnLogic.olean ColumnLogic.lean
 LEAN_PATH=.build lean -o .build/ClauseBank.olean ClauseBank.lean
 lean -o .build/MidpointMatching.olean MidpointMatching.lean
+LEAN_PATH=.build lean -o .build/CappedMirror.olean CappedMirror.lean
+lean -o .build/CheckGuardLRAT.olean CheckGuardLRAT.lean
 LEAN_PATH=.build lean Audit.lean
 ```
 

@@ -1,3 +1,5 @@
+import CappedMirror
+import CheckGuardLRAT
 import PropagationObstruction
 import GapMerge
 import StreamEquality
@@ -65,3 +67,10 @@ import StripCuts
 #print axioms MapFolding.ClauseBank.fanout_core_states
 
 #print axioms MapFolding.MidpointMatching.matching_iff_coloring
+
+#print axioms MapFolding.CappedMirror.complete_labels
+#print axioms MapFolding.CappedMirror.half_projections_valid
+#print axioms MapFolding.CappedMirror.half_boundary_exposed
+#print axioms MapFolding.CappedMirror.witness_readouts
+#print axioms MapFolding.CappedMirror.witnesses_valid
+#print axioms MapFolding.CheckGuardLRAT.accepted_unsat
