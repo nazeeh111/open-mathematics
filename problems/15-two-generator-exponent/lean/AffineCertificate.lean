@@ -144,6 +144,16 @@ theorem no_detecting_cochain {α β} (rows : List α) (edges : List β)
 
 theorem five_cycle : subgroup = [65, 22, 106, 169, 148] ∧ mm 22 148 = ident := by decide
 theorem coset_count : representatives.size = 12 := by decide
+/-- Conjugation by matrix 22 fixes precisely its centralizer. The first
+count ranges over all additive-base indices and the second over SL₂(4). -/
+theorem commuting_matrices_count :
+    ((List.range 256).filter (fun a => mm 22 a == mm a 22)).length = 16 := by decide
+
+theorem commuting_special_linear_count :
+    ((List.range 256).filter (fun h => det h == 1 && mm 22 h == mm h 22)).length = 5 := by decide
+
+#print axioms commuting_matrices_count
+#print axioms commuting_special_linear_count
 #print axioms coset_count
 
 end AffineCertificate

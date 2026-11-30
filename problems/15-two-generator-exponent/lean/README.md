@@ -55,3 +55,9 @@ lake env lean "$src/SplitKernelPowers.lean"
 ```
 
 The proofs concern the group equations. The subsequent quotient-space argument and the action of the affine group are written mathematics.
+
+## Odd-order coinvariant transfer
+
+[CoinvariantTransfer.lean](CoinvariantTransfer.lean) proves the telescoping formula for arbitrary period $n$ and membership of $nd$ in any stable additive subgroup containing $j$, provided $d=j+v-\tau(v)$, $d$ is fixed and $\tau^n(v)=v$. For $\tau^5=1$ on an abelian group killed by four, the file proves an equivalence in the actual quotient by the image of $1-\tau$: a fixed target maps into the image of the relation subgroup precisely when the target already belongs to that subgroup. The numerical orbit-count expression evaluates to 23,597,088. Using the same order-five matrix 22, [AffineCertificate.lean](AffineCertificate.lean) kernel-checks that 16 of the 256 matrices commute with it and five of those commuting matrices have determinant one. Each count has axiom audit `[propext]`. The group indices are pairs of these two kinds, giving 80 fixed indices as in [the written argument](../split-power-scaling.md). Neither the transfer nor the count determines membership for the specific target.
+
+In the pinned mathlib project run `lake exe cache get Mathlib.GroupTheory.Exponent Mathlib.GroupTheory.QuotientGroup.Basic`, then `lake env lean /absolute/path/to/CoinvariantTransfer.lean` using the file's actual path. The three printed axiom audits report `propext`, `Classical.choice`, and `Quot.sound`.

@@ -5,7 +5,7 @@ import json,sys
 import permutation as pm
 from sylow import I,setup,mul,rank_two
 
-def run(size):
+def run(size, export=False):
     _,gens=setup(size);e=(0,I);G=[e];idx={e:0}
     for x in G:
         for g in gens:
@@ -88,6 +88,7 @@ def run(size):
     def evaluate(row):
         a,b=row
         return ((a&f).bit_count()+2*((b&f).bit_count()+(a&h).bit_count()))%4
+    if export:return [v for _,v in sorted(evens.items())]
     assert evaluate(target)==2
     assert not any(evaluate(v) for v in units.values())
     assert not any(evaluate((0,v)) for v in evens.values())

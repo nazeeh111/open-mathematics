@@ -1,0 +1,17 @@
+# A symmetry-restricted search for a detecting character
+
+At exponent eight, the full regular-orbit test has 117972480 coordinates over $\mathbb Z/4$. We tested whether its target could be detected by a character invariant under all index permutations
+
+$$
+(A,h)\longmapsto(sAc,sht),\quad s,t\in\mathrm{SL}_2(4),\quad c\in\mathrm{GL}_2(4).
+$$
+
+These 648000 permutations preserve the family of bad-norm relations. In fact the permutation intertwines left multiplication by $(B,k)$ with left multiplication by $(sBc,sks^{-1})$, which preserves the rank condition. Conjugating kernel words by regular kernel generators is preserved as well. The choice of an invariant character is an additional restriction. The resulting calculation rules out this character search and leaves the unrestricted membership question undecided.
+
+The singleton coefficients $a_i$ of an invariant character depend only on the rank of the first matrix coordinate, so there are three. For an ordered pair of kernel generator indices $(A,h),(B,k)$, right multiplication by $t$ allows us to keep only $d=kh^{-1}$. Simultaneous column transformations keep just the column span of the four-by-two stack of $A$ above $B$. Two stacks with equal image are related by an invertible change on their two-dimensional domain. There are 443 subspaces of dimensions zero through two in the four-dimensional space over $\mathbb F_4$. The remaining left action transforms the span by the simultaneous action of $s$ on both its two-dimensional blocks and sends $d$ to $sds^{-1}$. There are 544 ordered-pair orbits. The alternating commutator coefficients vanish on equal indices and change sign under interchanging the indices. This gives 328 off-diagonal signed orbit variables. Among them 115 have $b=-b$ and are parametrized by $2u$.
+
+The eighth-power character evaluation on a signed word is derived in the [exponent-eight model note](../README.md). The search imposes singleton and doubled-singleton evaluations, mixed evaluations obtained by subtracting two singleton rows from a two-letter evaluation, commutator-word evaluations, and conjugation increments. These are all consequences of genuine bad-power laws. A sum of seventeen such rows agrees exactly modulo four with the target evaluation on every invariant assignment. Thus any invariant character killing the bad relations also kills the target.
+
+Run `python3 verify_invariant.py` to replay the certificate. This verifier reconstructs the chronological signed letters, minimizes each encountered pair directly under the matrix transformations, treats self-negative orbits as even variables, and checks the final equality. Run `python3 test.py` to reproduce the orbit count and the certificate search. The JSON records the row multipliers, row types, bad-element index, and two generator indices in the same breadth-first ordering as the parent test.
+
+We also restricted the column action to determinant one, giving 216000 index permutations. The 1416 ordered-pair orbits now give 852 off-diagonal signed variables, including 293 self-negative ones. The singleton coefficients distinguish the three nonzero determinants, giving five possible coefficients in total. A separate 101-row identity again kills the target for invariant characters. Reproduce it with `python3 test.py --special-columns` and independently replay it with `python3 verify_invariant.py --special-columns`. Both symmetry conclusions impose invariance on the entire character, including its odd coordinate values.
