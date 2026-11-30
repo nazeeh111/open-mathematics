@@ -76,3 +76,8 @@ Run `lean Placing84.lean` here. On the [two placing certificates](../hard-search
 ## A 14-vertex obstruction to chronological placing
 
 Run `lean CapObstruction14.lean`. Six kernel theorems compute general position, the boundary and all last-vertex and penultimate-vertex cap data used in the [two-deletion proof](../hard-search/interval.md). The axiom reports are empty. The proof that these cap conditions exclude every chronological placing path and the larger two-ended search have separate mathematical and computational justifications.
+
+
+## Extending the forest coloring for simple polytopes
+
+Run `lean ForestColor.lean`. The theorem `ForestColor.cycle_free_coloring_extends` extends an acyclic red-blue coloring of an ordered prefix when each additional vertex has at most three earlier neighbors. It preserves prefix colors and excludes monochromatic simple cycles in a symmetric adjacency relation. The audit uses only `propext`, `Classical.choice` and `Quot.sound`. This proves the combinatorial coloring step of the [simple-polytope construction](../simple/). Its other combinatorial and geometric steps are proved in prose.
