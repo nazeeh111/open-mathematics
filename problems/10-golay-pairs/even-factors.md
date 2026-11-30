@@ -1,0 +1,31 @@
+# Reciprocal factors at every length divisible by four
+
+For $4\mid n$, the entire selector parity test reduces to factorizations of $J_n=1+z+\cdots+z^{n-1}$ over $\mathbb F_2$. For each unordered reciprocal factorization there are at most $2^{\lfloor(n-1)/4\rfloor}$ short strings to try. For each such string the other unknowns satisfy only linear equations. Emitting all their solutions can take additional time. Signs on the resulting partitions must still satisfy the integer autocorrelations.
+
+## From a partition to factors
+
+Write $U,V$ for the two disjoint parts of the agreement selector $S$ in [the signed-row reduction](paper.pdf). The four supports $U,V,U^*,V^*$ partition the full index interval; these stars use width $n$. Work over $\mathbb F_2$ throughout. The reduced norm equation is $UU^\dagger=VV^\dagger$ because $n/2$ is even. Neither part is empty. Normalize $S$ to contain zero and order the two parts so $U$ contains zero. Write $V=z^s V_0$ with $s>0$ and $V_0(0)=1$. The outer lags of the norm equality force $U,V_0$ to have the same degree. Remove their monic gcd $g$ and write $U=ga$, $V_0=gb$. The coprime polynomials $a,b$ have equal degrees and unit endpoints. They satisfy $aa^*=bb^*$ with the common unpadded reversal, so $a\mid b^*$ and $a=b^*$.
+
+Now pad $a$ with $s$ trailing zeros, and pad $g$ with $n-1-\deg S>0$ trailing zeros. From here on, every reversal retains the selected padded width. The four disjoint supports become
+$$
+                ga,\quad ga^*,\quad g^*a,\quad g^*a^* .
+$$
+Consequently $J_n=PQ$ with $P=a+a^*$ and $Q=g+g^*$. These are reciprocal polynomial factors with even weight and unit endpoints. Each padded input has constant coefficient one and highest coefficient zero.
+
+## From factors to all parity partitions
+
+Conversely, take any such factorization with $d=\deg P$, $e=\deg Q$. For fixed $a$ in width $d+1$ satisfying $a+a^*=P$, let $T=a^*Q$. Since $T+T^*=J_n$, this is a mirror selector. Find $g$ of width $e+1$ satisfying $g(0)=1$, $g+g^*=Q$ and
+$$
+ (ga)_i=0\text{ if }T_i=1,\qquad
+ (ga^*)_i=0\text{ if }T_i=0 .
+$$
+These are binary linear equations. They are necessary because $ga$ and $ga^*$ must be on opposite sides of $T$. They are sufficient: reversing gives $g^*a^*$ supported on $T$ and $g^*a$ on its complement. The two terms on $T$ sum to $a^*(g+g^*)=T$, and the two terms on its complement sum to $a(g+g^*)=T^*$. Thus exactly one term is one at each position. The first two terms have equal Laurent norms, as required. These products are binary polynomial products; no assumption about uniqueness of representations as ordinary index sums is made.
+
+The normalized selector pair is $S=gP$, $T'=aQ$ (complement $T$ to set its constant bit). Interchanging $a,g$ transposes the four products and exchanges $S,T'$. It therefore suffices to put the shorter factor first, restoring both orders and removing duplicates. Its degree is at most $\lfloor(n-1)/2\rfloor$, and fixing the constant bit leaves $\lfloor d/2\rfloor$ free bits in $a$. This proves the assignment bound.
+
+[The reference implementation](even_factors.py) factors the squarefree odd part by Berlekamp's method, enumerates reciprocal factor pairs and solves the linear systems for the longer factor. Direct comparison of every ordered normalized selector pair at lengths 4, 8, 12, 16 and 20 gives 2, 6, 26, 52 and 126 parity pairs respectively. At length 136 there are 243 factor pairs and 240,976,298,421 short assignments before further filtering; this is a count of the search space.
+
+~~~sh
+python3 even_factors.py 16 --direct-check
+python3 even_factors.py 136 --estimate
+~~~
