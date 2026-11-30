@@ -57,3 +57,8 @@ Run `lean Specialization.lean`. The theorems `Specialization.open_at`, `Speciali
 ## Counting clusters served by a line
 
 Run `lean LineCover.lean`. It constructs alternating matching edges in disjoint ordered path and cycle components and proves the bound of three vertices per available matching edge. For components of two vertices it proves the sharper factor two. It then checks the combination giving at most 15 clusters per line. The axioms reported are `propext` and `Quot.sound`. Component decomposition, geometric separation estimates and the exclusion of five independent secants are justified in the [geometric proof](../transversals/clusters.md).
+
+
+## Rejoining the six endpoints exposed by a flip
+
+Run `lean FlipCover.lean`. The theorem `FlipCover.successiveJoins` proves that when six endpoint slots belong to components of capacity two, two slots on the first side can join different components and two on the other side still join different components after that merge. It uses only `propext`, `Classical.choice`, and `Quot.sound`. The tetrahedral correspondence, other local cases, and full [flip inequality](../factors/flip-distance.md) are proved in prose.

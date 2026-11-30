@@ -35,6 +35,12 @@ The 26-vertex bound now includes **one polygonal facet of arbitrary size**, and 
 
 A vertex truncation preserves a Hamiltonian cycle under an even-run condition on the incident cells, and every realization of a rim-truncated bipyramid has a pulling Hamiltonian cycle. Straight-line traversal faces a global obstruction: there are general-position examples on 45k+5 vertices where every tetrahedralization needs more than k lines to meet every cell interior, yet an explicit tetrahedralization has a Hamiltonian cycle. [Arguments, exhaustive tests and rational construction](transversals/)
 
+## What one flip can repair
+
+The minimum number of disjoint paths covering all tetrahedra changes by at most one under a vertex-preserving 2↔3 flip. On the 84-vertex integer example, exactly **one flip** suffices: pulling at vertex 10 and flipping across {10,58,62} produces a verified 161-cell Hamiltonian path. On the 21k+2-vertex family, any flip sequence from any pulling to any Hamiltonian tetrahedralization needs at least ⌈(k−1)/2⌉−1 flips. [Exact 84-vertex repair](factors/one-flip.md) · [Flip distance proof](factors/flip-distance.md)
+
+Every simplicial convex 3-polytope admits a pulling tetrahedralization covered by even cycles and at most one path. For polytopes with at most two nontriangular facets, a spanning collection of cycles and at most one path also exists. In the flat annular case the construction gives a Hamiltonian path. [Spanning factors and the connectivity gap](factors/)
+
 ## Verification scope and remaining question
 
 Lean 4.19.0 also reads the published 157-cell cycle and checks cell validity, distinctness, every face adjacency and closure. The kernel independently checks the exact adjacency and spanning-order equivalences for abstract cones, and the integer-sample cubic sign classification and dual path for the explicitly indexed moment-curve family at every size. The [Lean sources and axiom audit](lean/) use no `sorry` or added axioms. The real geometric arguments, graph enumeration completeness, finite computations, and universal conjecture lie outside that formal verification. The 15-vertex bound relies on plantri's isomorph-free enumeration. The 26-vertex bound relies on published cubic graph results and certificate readback.
