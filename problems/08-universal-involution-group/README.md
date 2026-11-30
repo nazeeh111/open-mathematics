@@ -19,6 +19,8 @@ Here $\gamma_1(G)=G$ and $\gamma_{i+1}(G)=[\gamma_i(G),G]$. The metabelian quoti
 
 The intersection of the kernels of all finite images is $D=\gamma_{11}(G)$. It has finite index and is finitely generated and perfect. Every finite image is a 2-group by the Engel argument. The ANUPQ computation with class bound 13 exhausts the exponent-two lower central series of the cover at class ten. Since the exponent-two series agrees with the lower central series in $G$, its degree-eleven term is already stable. Thus $G$ is finite exactly when $D=1$. [Upper argument](upper.md) · [Reproducible presentation](pquot_upper.g)
 
+Nine distinct conjugates of $s$ under $\gamma_5(G_4)$ would certify infinitude. If the orbit is finite, it has size at most eight and the full group is finite. [Conjugacy orbit and fifth-term calculation](fifth-term-pairing.md)
+
 The shorter-marking alternatives include tests on commutators of weights two and three. [Derived-subgroup tests](derived-normal-closures.md)
 
 The earlier two-normal-closure criterion uses the marked word $v_0=a$, $v_{j+1}=[v_j,v_j^{g_{j+1}}]$. The normal closure of its depth-two values is $D$. Alternatively, an explicit list of 311 weight-eleven marking commutators suffices: simultaneous vanishing proves finiteness, and nonvanishing of any one proves infinitude. [Residual words](residual-law.md) · [Two normal closures](two-tests.md) · [Fixed word list and checksum](weight-eleven.md)
