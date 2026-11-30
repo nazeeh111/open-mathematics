@@ -4,6 +4,8 @@ Let P be a convex 3-polytope in which exactly three edges meet at each vertex. T
 
 The argument establishes the existence asked for in entry 16 on the full class of simple polytopes. The same argument supplies a criterion on a disk for other polytopes. For arbitrary vertex degrees the needed forest coloring need not exist. In particular there are simplicial examples for which every single-apex tetrahedralization fails. [Universal question](https://topp.openproblem.net/p29) · [Published single-apex obstruction](https://arxiv.org/abs/1210.5484)
 
+The [one-exception theorem](one-high.md) extends existence to any convex 3-polytope with just one vertex of degree greater than three, of arbitrary degree.
+
 ## A disk criterion with prescribed contacts
 
 Fix a vertex v of any convex 3-polytope. The facets avoiding it form a closed polygonal disk D on the sphere. Indeed, the facets through v form the disk bounded by their outer chains between consecutive neighbors of v. Different such facets intersect only in v or a common edge incident to v. The complementary closed disk has the same simple boundary, called the rim below. Choose two distinct rim edges e and f. A path is to begin and finish in base triangles incident to e and f respectively. Coning these two triangles to v gives the endpoint cells.

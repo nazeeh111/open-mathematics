@@ -194,8 +194,7 @@ def color_rim(rim_edges, sides):
     return None
 
 
-def construct(facets, apex=None, contact=None):
-    """Return the apex and ordered tetrahedra of a simple convex 3-polytope."""
+def incidence(facets):
     owners = defaultdict(list)
     incident = defaultdict(set)
     for i, facet in enumerate(facets):
@@ -207,24 +206,14 @@ def construct(facets, apex=None, contact=None):
         for side in perimeter(facet):
             owners[side].append(i)
     require(
-        incident and all(len(ids) == 3 for ids in incident.values()),
-        "expected a simple 3-polytope",
-    )
-    require(
         all(len(ids) == 2 for ids in owners.values()),
         "expected two facets at every edge",
     )
 
-    require(
-        contact is None or (apex is None and 0 <= contact < len(facets)),
-        "contact requires a valid facet index and a free apex",
-    )
-    if apex is None:
-        apex, c = select_apex(owners, incident, contact)
-        red = set(facets[c])
-    else:
-        require(apex in incident, "unknown apex")
-        red = None
+    return owners, incident
+
+
+def disk_at(facets, owners, incident, apex):
     disk = [facet for facet in facets if apex not in facet]
     rim_edges = [
         side for side, ids in owners.items() if len(set(ids) & incident[apex]) == 1
@@ -235,11 +224,10 @@ def construct(facets, apex=None, contact=None):
         if apex not in (u, v):
             neighbors[u].add(v)
             neighbors[v].add(u)
-    if red is None:
-        red = color_rim(rim_edges, owners)
-        if red is None:
-            return None
-    color = color_disk(neighbors, rim, red)
+    return disk, rim_edges, rim, neighbors
+
+
+def assemble(apex, disk, rim_edges, color):
     rim_ports = [side for side in rim_edges if color[side[0]] != color[side[1]]]
     require(len(rim_ports) == 2, "expected exactly two bichromatic rim edges")
 
@@ -268,6 +256,32 @@ def construct(facets, apex=None, contact=None):
             for triangle in order_triangles(triangles, rim_ports, color)
         ],
     }
+
+
+def construct(facets, apex=None, contact=None):
+    """Return an apex and an ordered tetrahedralization for a simple polytope."""
+    owners, incident = incidence(facets)
+    require(
+        incident and all(len(ids) == 3 for ids in incident.values()),
+        "expected a simple 3-polytope",
+    )
+    require(
+        contact is None or (apex is None and 0 <= contact < len(facets)),
+        "contact requires a valid facet index and a free apex",
+    )
+    if apex is None:
+        apex, c = select_apex(owners, incident, contact)
+        red = set(facets[c])
+    else:
+        require(apex in incident, "unknown apex")
+        red = None
+    disk, rim_edges, rim, neighbors = disk_at(facets, owners, incident, apex)
+    if red is None:
+        red = color_rim(rim_edges, owners)
+        if red is None:
+            return None
+    color = color_disk(neighbors, rim, red)
+    return assemble(apex, disk, rim_edges, color)
 
 
 def main():

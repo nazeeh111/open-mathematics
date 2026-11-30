@@ -217,16 +217,12 @@ def CycleFreeColoring (adj : Nat → Nat → Prop) (color : Nat → Bool)
   ∀ {length : Nat} (vertices : Fin length → Nat), IsSimpleCycle adj vertices →
     (∀ i, vertices i < total) → ∀ shade, ¬ (∀ i, color (vertices i) = shade)
 
-/-- Any forest coloring of the prefix extends when each new vertex has at most
-    three earlier neighbors. The hypothesis and conclusion use simple cycles. -/
-theorem cycle_free_coloring_extends {adj : Nat → Nat → Prop}
-    (symmetric : ∀ a b, adj a b → adj b a) (cut extra : Nat)
-    (precolor : Nat → Bool) (forest : CycleFreeColoring adj precolor cut)
-    (degree : ∀ v, cut ≤ v → v < cut + extra → AtMostThreeEarlier adj v) :
-    ∃ color : Nat → Bool, (∀ v, v < cut → color v = precolor v) ∧
-      CycleFreeColoring adj color (cut + extra) := by
-  obtain ⟨color, preserve, good⟩ := greedy_extension adj cut extra precolor degree
-  refine ⟨color, preserve, ?_⟩
+private theorem cycle_free_of_admissible_extension {adj : Nat → Nat → Prop}
+    (symmetric : ∀ a b, adj a b → adj b a) {cut total : Nat}
+    {precolor color : Nat → Bool} (forest : CycleFreeColoring adj precolor cut)
+    (preserve : ∀ v, v < cut → color v = precolor v)
+    (good : ∀ v, cut ≤ v → v < total → Admissible adj color v (color v)) :
+    CycleFreeColoring adj color total := by
   intro length vertices cycle bounded shade mono
   have core := simple_cycle_is_core symmetric cycle mono
   have inPrefix := core_stays_in_prefix good (fun v hv => by
@@ -236,5 +232,39 @@ theorem cycle_free_coloring_extends {adj : Nat → Nat → Prop}
     inPrefix _ (List.mem_ofFn.mpr ⟨i, rfl⟩)
   exact forest vertices cycle allInPrefix shade
     (fun i => (preserve _ (allInPrefix i)).symm.trans (mono i))
+
+/-- Any forest coloring of the prefix extends when each new vertex has at most
+    three earlier neighbors. The hypothesis and conclusion use simple cycles. -/
+theorem cycle_free_coloring_extends {adj : Nat → Nat → Prop}
+    (symmetric : ∀ a b, adj a b → adj b a) (cut extra : Nat)
+    (precolor : Nat → Bool) (forest : CycleFreeColoring adj precolor cut)
+    (degree : ∀ v, cut ≤ v → v < cut + extra → AtMostThreeEarlier adj v) :
+    ∃ color : Nat → Bool, (∀ v, v < cut → color v = precolor v) ∧
+      CycleFreeColoring adj color (cut + extra) := by
+  obtain ⟨color, preserve, good⟩ := greedy_extension adj cut extra precolor degree
+  exact ⟨color, preserve, cycle_free_of_admissible_extension symmetric forest preserve good⟩
+
+/-- Give the first added vertex any prescribed admissible shade, then extend over
+    `extra` further vertices with at most three earlier neighbors each. -/
+theorem cycle_free_coloring_extends_with_shade {adj : Nat → Nat → Prop}
+    (symmetric : ∀ a b, adj a b → adj b a) (cut extra : Nat)
+    (precolor : Nat → Bool) (forest : CycleFreeColoring adj precolor cut)
+    (shade : Bool) (admissible : Admissible adj precolor cut shade)
+    (degree : ∀ v, cut + 1 ≤ v → v < cut + 1 + extra → AtMostThreeEarlier adj v) :
+    ∃ color : Nat → Bool, (∀ v, v < cut → color v = precolor v) ∧
+      color cut = shade ∧ CycleFreeColoring adj color (cut + 1 + extra) := by
+  let assigned (v : Nat) := if v = cut then shade else precolor v
+  obtain ⟨color, preserve, good⟩ := greedy_extension adj (cut + 1) extra assigned degree
+  have preservePrefix (v : Nat) (hv : v < cut) : color v = precolor v :=
+    (preserve v (by omega)).trans (if_neg (Nat.ne_of_lt hv))
+  have chosen : color cut = shade := (preserve cut (by omega)).trans (if_pos rfl)
+  refine ⟨color, preservePrefix, chosen, cycle_free_of_admissible_extension symmetric forest preservePrefix ?_⟩
+  intro v lo hi
+  by_cases special : v = cut
+  · subst v
+    intro a b ha hb ca cb
+    exact admissible a b ha hb ((preservePrefix a ha.1).symm.trans (ca.trans chosen))
+      ((preservePrefix b hb.1).symm.trans (cb.trans chosen))
+  · exact good v (by omega) hi
 
 end ForestColor

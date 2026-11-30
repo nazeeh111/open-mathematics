@@ -104,7 +104,7 @@ def rotation_faces(rotation):
                 visited.add((u, v))
                 face.append(u)
                 around = rotation[v - 1]
-                u, v = v, around[(around.index(u) + 1) % 3]
+                u, v = v, around[(around.index(u) + 1) % len(around)]
             assert (u, v) == (a, b)
             polygons.append(face)
     return polygons

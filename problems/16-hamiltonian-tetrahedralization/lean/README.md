@@ -81,3 +81,5 @@ Run `lean CapObstruction14.lean`. Six kernel theorems compute general position, 
 ## Extending the forest coloring for simple polytopes
 
 Run `lean ForestColor.lean`. The theorem `ForestColor.cycle_free_coloring_extends` extends an acyclic red-blue coloring of an ordered prefix when each additional vertex has at most three earlier neighbors. It preserves prefix colors and excludes monochromatic simple cycles in a symmetric adjacency relation. The audit uses only `propext`, `Classical.choice` and `Quot.sound`. This proves the combinatorial coloring step of the [simple-polytope construction](../simple/). Its other combinatorial and geometric steps are proved in prose.
+
+The same file proves `ForestColor.cycle_free_coloring_extends_with_shade` for a first added vertex of unrestricted degree whose assigned color occurs at most once among its earlier neighbors. The other added vertices obey the original three-neighbor bound. This proves the extension step of the [one-exception theorem](../simple/one-high.md), with the same Lean axiom report.
