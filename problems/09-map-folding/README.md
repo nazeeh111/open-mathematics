@@ -6,6 +6,8 @@ At a physical midpoint cut, some foldable inputs force linearly many switches be
 
 There are exponentially many distinct minimal forbidden contiguous column patterns at a single width, even with a uniform seam. The explicit family rules out a polynomial-size catalogue of literal forbidden factors. [Construction and verification](minimal-factors.md)
 
+Four independent bits can be read from layer comparisons at both ends of a strip with an arbitrarily long spacer. All sixteen choices occur and every fold agrees at the ends. The construction supplies fixed-capacity copying; routing an unbounded collection of choices into shared tests remains open. [Proof and reproducible constructions](register-copy.md)
+
 ## Problem and literature check
 
 The input consists of three rows of $n\ge1$ unit squares with one mountain or valley label on each of the $5n-3$ internal unit segments. Every crease folds through 180 degrees. The question is existence of a static flat state with no self-crossing. Eppstein explicitly identified the three-row case as open in the 26 October 2026 ACM at UCI talk. Searches on 29 November for three-row and fixed-width map folding, prescribed-MV recognition and four-page embedding found no subsequent exact resolution. [Eppstein, *Computational Complexities of Folding*, slide “Grid dimension is the wrong parameter”](https://ics.uci.edu/~eppstein/pubs/ACM-UCI-2026.pdf)
@@ -106,6 +108,13 @@ python3 cut_merge.py 1 2 3 4
 python3 run_gluing.py
 python3 longitudinal_code.py --census
 python3 hamiltonian_trace.py
+python3 register_copy.py
+python3 register_distance.py
+python3 mirror_shell.py
+python3 register_four_distance.py --base-only
+mkdir -p lean/.build
+c++ -O3 -std=c++17 register_four_cutoff.cpp -o lean/.build/register_four_cutoff
+python3 register_four_distance.py --cutoff-data | lean/.build/register_four_cutoff
 python3 ac_fixture.py
 python3 cut_extrema.py
 python3 pair_solver.py 6 001010000111101000010000110
@@ -134,6 +143,7 @@ lean -o .build/CutExtrema.olean CutExtrema.lean
 lean -o .build/RunGluing.olean RunGluing.lean
 lean -o .build/MinimalFactors.olean MinimalFactors.lean
 lean -o .build/LongitudinalCode.olean LongitudinalCode.lean
+lean -o .build/RegisterCopy.olean RegisterCopy.lean
 LEAN_PATH=.build lean Audit.lean
 ```
 

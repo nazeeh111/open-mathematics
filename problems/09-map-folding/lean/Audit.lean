@@ -4,6 +4,7 @@ import StreamEquality
 import UniversalOrder
 import CopyCompression
 import AlternatingSeam
+import RegisterCopy
 import LongitudinalCode
 import MinimalFactors
 import RunGluing
@@ -43,3 +44,8 @@ import StripCuts
 #print axioms MapFolding.LongitudinalCode.active_mate_unique
 #print axioms MapFolding.LongitudinalCode.two_page_mate_unique
 #print axioms MapFolding.LongitudinalCode.row_path_unique
+
+#print axioms MapFolding.RegisterCopy.local_four_states
+#print axioms MapFolding.RegisterCopy.full_enumeration
+#print axioms MapFolding.RegisterCopy.exact_copy_counts
+#print axioms MapFolding.RegisterCopy.recorded_stacks_are_valid
