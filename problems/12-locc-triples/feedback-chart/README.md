@@ -4,6 +4,8 @@
 
 All of these conclusions persist for every orthogonal unitary triple within $10^{-12}$ of the specified encodings in each real and imaginary entry coordinate. The center is irreducible, does not admit a common factorization into tensor products of two qubit gates, and belongs to the strict [spectral chart](../spectral-reduction.md). This gives an explicit separating example; the center of the [earlier neighborhood](../feedback-interior.md) itself admitted a projective protocol. A private ancilla implementing the general first POVM is allowed. The restriction concerns the effects induced on the input.
 
+With a projective first measurement, exactly three messages suffice on the same input and within a smaller certified neighborhood of radius $10^{-15}$ per real and imaginary entry coordinate. [Three-message protocol and certificates](projective-continuation/)
+
 ## Input and verification
 
 The defining data are the integers at the start of [instance.py](instance.py). They give a skew-Hermitian $K$ with denominator $10^8$ and $R=(I-K)(I+K)^{-1}$. With $P_0=\operatorname{diag}(1,-1,0,0)$, $P_1=\operatorname{diag}(0,0,1,-1)$, write $(A,B;C,D)=[\operatorname{tr}(P_aRP_bR^*)]_{a,b=0,1}$. Set

@@ -6,6 +6,7 @@ import FeedbackCenter
 import CommonLine
 import HollowExtension
 import ProjectiveBranches
+import QubitContinuation
 
 #print axioms LOCC.encode_decode
 #print axioms LOCC.decode_encode
@@ -88,3 +89,6 @@ end BlockDilationAcceptance
 #print axioms LOCC.ProjectiveBranches.pauli_swaps_halves
 #print axioms LOCC.ProjectiveBranches.pauli_anticommutes_with_sign
 #print axioms LOCC.ProjectiveBranches.sign_commutes_with_itself_at_00
+
+#print axioms LOCC.QubitContinuation.spectral_projections_of_preserved_effect
+#print axioms LOCC.QubitContinuation.preserved_effect_of_spectral_projections

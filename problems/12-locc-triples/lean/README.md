@@ -13,6 +13,7 @@ LEAN_PATH="$build_dir" lean -o "$build_dir/FeedbackCenter.olean" FeedbackCenter.
 lean -o "$build_dir/CommonLine.olean" CommonLine.lean
 LEAN_PATH="$build_dir" lean -o "$build_dir/HollowExtension.olean" HollowExtension.lean
 LEAN_PATH="$build_dir" lean -o "$build_dir/ProjectiveBranches.olean" ProjectiveBranches.lean
+lean -o "$build_dir/QubitContinuation.olean" QubitContinuation.lean
 LEAN_PATH="$build_dir" lean Acceptance.lean
 ```
 
@@ -61,6 +62,13 @@ operator from conjugation of a projector to its complement. It proves the
 converse under cancellation of doubling and that the sign squares to one
 for complementary orthogonal idempotents. Exact Pauli examples check a
 swap and anticommutation and distinguish commuting from anticommuting.
+
+`QubitContinuation.lean` verifies the linear overlap argument behind
+replacing a nonscalar qubit effect by its two spectral projections.
+It assumes the two-eigenvalue effect decomposition and cancellation
+by the nonzero spectral gap. It also proves preservation for every
+weighted combination of the two projections once both preserve the
+overlap.
 
 The geometric dimension count and LOCC arguments are in the mathematical
 writeups.

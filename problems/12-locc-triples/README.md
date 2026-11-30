@@ -14,6 +14,12 @@ An [explicit irreducible triple with simple relative spectra](feedback-chart/) c
 
 For every triple, [two fixed binary local measurements](independent-compression.md) preserve orthogonality and label probabilities on every joint outcome while reducing the local supports to at most $2\times3$. With an adaptive reply the supports can be reduced to $2\times2$. A separate [common flag theorem](common-flag.md) identifies orthogonal input rays whose images under all three encodings lie in complementary output planes. These reductions leave the discrimination of the conditional triples open.
 
+The same [explicit triple has an exact three-message projective-first protocol](feedback-chart/projective-continuation/). Three messages are optimal under the projective-first restriction, while a general first measurement needs exactly two. The separation in these exact message counts holds throughout a certified neighborhood of the triple.
+
+**How many messages can help after compressing Alice to a qubit?** Every exact finite-round continuation then reduces to Bob sending one measurement outcome, Alice sending one projective outcome, and Bob reading the label. The [proof and finite convex feasibility test](qubit-continuation.md) apply to all rank-at-most-two first effects and to a fixed countably branching protocol that recovers the correct label almost surely from the full transcript. The criterion leaves open whether every original triple admits a successful first measurement of this kind.
+
+The [Breuer–Hall positive-map calculation](breuer-hall.md) shows that the canonical perfect PPT measurement passes this entire unfiltered family on either side, for all triples. This rules out that proposed strengthening of the PPT test as an unrestricted counterexample strategy.
+
 An [unrestricted entanglement-detector test](detector-test.md) reduces each fixed Schmidt partial-sum search to bounded auxiliary dimension. A strict violation would exclude separable measurements. The searches so far have produced no dimension-four witness.
 
 Nazeeh Abdul-Hadi specified the dimension-four, one-copy target, the resource and limiting conventions to check, and the verification and publication criteria. OpenAI Codex with GPT-6-family research and review agents performed the literature search, developed and checked the partial argument, and prepared the artifacts. The results here are partial, with no claim of priority.
