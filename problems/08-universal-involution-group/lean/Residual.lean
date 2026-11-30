@@ -183,7 +183,46 @@ theorem fourth_pair_eq_of_comm_tail {x y x' y' t : A}
   · simpa only [G.comm_eq_square hx hy, G.comm_eq_square hx' hy'] using hs
   · simpa only [G.comm_eq_square hx hy] using hc
 
+/-- A square-one conjugator gives the fourth-power formula for the
+commutator of a square-one element and its conjugate. -/
+theorem comm_self_conj_eq_fourth {x g : A} (hx : square G.mul x = G.one)
+    (hg : square G.mul g = G.one) :
+    G.comm x (G.conj x g) = fourth G.mul (x * g) := by
+  rw [G.comm_eq_square hx (G.conj_square_one hx g)]
+  unfold fourth
+  apply congrArg (square G.mul)
+  unfold conj square
+  rw [G.inverse_unique hg, G.assoc]
+
 end GroupLaws
+
+/-- An involution commutes with its conjugate by an involution. -/
+theorem Model.commutes_self_conj_of_square_one (M : Model n A) {x g : A}
+    (hx : square M.mul x = M.one) (hg : square M.mul g = M.one) :
+    M.groupLaws.Commutes x (M.groupLaws.conj x g) :=
+  M.groupLaws.comm_eq_one_iff.mp
+    ((M.groupLaws.comm_self_conj_eq_fourth hx hg).trans (M.pair x g hx hg))
+
+/-- Conjugating a square-one element by two commuting square-one elements
+gives a commuting pair. -/
+theorem Model.conjugates_commute_of_commuting_square_one (M : Model n A)
+    {x e f : A} (hx : square M.mul x = M.one)
+    (he : square M.mul e = M.one) (hf : square M.mul f = M.one)
+    (hef : M.groupLaws.Commutes e f) :
+    M.groupLaws.Commutes (M.groupLaws.conj x e) (M.groupLaws.conj x f) := by
+  let G := M.groupLaws
+  have hfe : G.Commutes f e := hef.symm
+  have hs : square G.mul (G.mul f e) = G.one := by
+    rw [G.square_mul_of_commutes hfe]
+    change M.mul (square M.mul f) (square M.mul e) = M.one
+    rw [hf, he, M.mulOne]
+  have hc := G.commutes_conj (M.commutes_self_conj_of_square_one hx hs) e
+  change G.Commutes (G.conj x e) (G.conj (G.conj x (G.mul f e)) e) at hc
+  have hcancel : G.mul (G.mul f e) e = f := by
+    rw [G.assoc]
+    change M.mul f (square M.mul e) = f
+    rw [he, M.mulOne]
+  rwa [G.conj_comp, hcancel] at hc
 
 /-- Each entry of the list is an independent conjugator. -/
 def residualWord (G : GroupLaws A) (a : A) (conjugators : List A) : A :=

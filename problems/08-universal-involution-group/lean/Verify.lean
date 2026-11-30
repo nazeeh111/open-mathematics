@@ -1,5 +1,6 @@
 import PartialConjugation
 import GapKernel
+import Ramsey
 
 open UniversalInvolutionGroup
 
@@ -96,3 +97,8 @@ end InvolutionVerification
 #print axioms UniversalInvolutionGroup.GroupLaws.fourth_product_eq_comm_square
 #print axioms UniversalInvolutionGroup.GroupLaws.fourth_eq_of_square_tail
 #print axioms UniversalInvolutionGroup.GroupLaws.fourth_pair_eq_of_comm_tail
+
+#print axioms UniversalInvolutionGroup.GroupLaws.comm_self_conj_eq_fourth
+#print axioms UniversalInvolutionGroup.Model.conjugates_commute_of_commuting_square_one
+
+#print axioms UniversalInvolutionGroup.GroupLaws.four_vertices_common_bracket

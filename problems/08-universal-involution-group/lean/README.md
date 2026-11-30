@@ -25,6 +25,7 @@ lean -o Universal.olean Universal.lean
 LEAN_PATH=. lean -o Residual.olean Residual.lean
 LEAN_PATH=. lean -o PartialConjugation.olean PartialConjugation.lean
 lean -o GapKernel.olean GapKernel.lean
+LEAN_PATH=. lean -o Ramsey.olean Ramsey.lean
 LEAN_PATH=. lean Verify.lean
 ```
 
@@ -61,3 +62,11 @@ the fourth power of their product is the square of their commutator.
 If a second square is the first square times a commuting square-one
 tail, the fourth powers agree. The paired version states these
 hypotheses directly for two commutators of square-one inputs.
+
+
+`Residual.lean` verifies that conjugating one square-one element by two
+commuting square-one elements gives a commuting pair. `Ramsey.lean`
+checks the four-vertex collection under explicit common-commutator
+hypotheses. The four-fold product is square-one, has the common
+commutator with each inside vertex, and commutes with any outside
+element that has the same commutator with all four vertices.
