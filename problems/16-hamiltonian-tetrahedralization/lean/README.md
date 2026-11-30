@@ -93,3 +93,8 @@ Run `lean TrailEnds.lean`. The theorem `TrailEnds.spanning_trail_with_unique_end
 ## The regular 161-cell path
 
 Run `lean TwoWeights84.lean` here. Seven axiom-free kernel theorems check both pole assignments, the switched cell pair, recovery of the 161-cell set, the path adjacency and strict lower support against every off-cell vertex for the two-height lift. The [geometric argument](../simple/sparse-weights.md) identifies the resulting regular tetrahedralization. The unbounded sparse-weight and two-owner obstructions are separate prose proofs.
+
+
+## Three-owner counting
+
+Run `lean ThreeOwners.lean`. It verifies the four-transition bound for compressed cyclic three-color words without an alternating pair of owners, and the arithmetic of the [patch and path-cover bounds](../simple/three-hit.md). The four audited theorems depend only on `propext` and `Quot.sound`. The star-complement lemma and the geometric construction have separate written proofs.

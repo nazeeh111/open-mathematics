@@ -21,9 +21,9 @@ def restore(facets, cycle, face, tip):
     facets.update(face - {v} | {tip} for v in face)
 
 
-def build(n):
-    if n < 10:
-        raise ValueError("at least ten original vertices required")
+def stack_chain(n):
+    if n < 5:
+        raise ValueError("at least five vertices required for the stack chain")
 
     # Seed with the first two tetrahedra of a stack chain, triangulated
     # instead around the edge joining the two tips of that bipyramid.
@@ -35,7 +35,10 @@ def build(n):
     for tip in range(5, n):
         restore(facets, cycle, frozenset(front), tip)
         front = (*front[1:], tip)
+    return facets, cycle
 
+
+def protect_facets(n, facets, cycle):
     original_facets = sorted(tuple(sorted(face)) for face in facets)
     next_vertex = n
     seams = []
@@ -115,6 +118,12 @@ def build(n):
     assert len(block_ids) == next_vertex - n
     assert all(len({block_ids[v] for v in face if v >= n}) <= 1 for face in facets)
     return facets, cycle, blocks
+
+
+def build(n):
+    if n < 10:
+        raise ValueError("at least ten original vertices required")
+    return protect_facets(n, *stack_chain(n))
 
 
 def main():

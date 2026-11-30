@@ -21,6 +21,8 @@ The numerical bounds are success ranges, without a claim that the next order fai
 
 ## How many vertices must meet a Hamiltonian mesh?
 
+A [2,840-vertex simplicial polytope](simple/three-hit.md) admits a regular 5,541-cell Hamiltonian dual cycle, while **every** Hamiltonian mesh of it needs at least four vertices to meet all cells. The geometric and planar-link counting argument covers nonregular meshes as well.
+
 In a [346-vertex simplicial polytope](simple/two-hit.md), **no pair of vertices meets every tetrahedron of any Hamiltonian mesh**, even allowing nonregular triangulations. The proof uses a single separating cycle on the boundary of any two-owner mesh. The same polytope has an exact regular 669-cell Hamiltonian cycle. A [different family](simple/sparse-weights.md) requires unboundedly many nonzero lifting heights modulo an affine function to realize a regular Hamiltonian triangulation. On the 84-point obstruction two negative weights already give the verified 161-cell path.
 
 ## How far pulling can fall short
