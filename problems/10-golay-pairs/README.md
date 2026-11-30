@@ -53,7 +53,7 @@ Two summaries give a conflicting endpoint for the finite search. [Eliahou’s Ar
 
 ## Search over both rows
 
-[SignParity.lean](lean/SignParity.lean) and [SignParity122.lean](lean/SignParity122.lean) give positive-lag contradictions for 94 of the 102 surviving selector pairs at length 106 and 128 of the 134 at length 122. The remaining eight and six sign spaces respectively are excluded by the integer search.
+[SignParity.lean](lean/SignParity.lean) and [SignParity122.lean](lean/SignParity122.lean) give positive-lag contradictions for 94 of the 102 surviving selector pairs at length 106 and 128 of the 134 at length 122. The remaining eight and six sign spaces respectively are excluded by the integer search. Lean checks four archived records per batch, then combines those proofs for the entire table. The two modules preserve the same ordered masks and lag combinations as the [initial four-length release](https://github.com/nazeeh111/open-mathematics/tree/4ed78e8294a2b0bf1bd701e51e849e73682ba211/problems/10-golay-pairs).
 
 To regenerate and check the certificates using the pinned Lean toolchain, run
 
@@ -65,8 +65,8 @@ lean -o Golay.olean Golay.lean
 LEAN_PATH=. lean -o Mirror.olean Mirror.lean
 lean -o SelectorIdentity.olean SelectorIdentity.lean
 LEAN_PATH=. lean -o FromGolay.olean FromGolay.lean
-LEAN_PATH=. lean -DwarningAsError=true -o SignParity.olean SignParity.lean
-LEAN_PATH=. lean -DwarningAsError=true SignParity122.lean
+LEAN_PATH=. lean -j1 -DwarningAsError=true -o SignParity.olean SignParity.lean
+LEAN_PATH=. lean -j1 -DwarningAsError=true SignParity122.lean
 ```
 
 [Agreement patterns and disjoint-support sign lifting](selector-search.md) gives an exact reduction for all lengths twice an odd integer. It excludes palindromic first-half agreement patterns at all such lengths greater than two. It also tests bounded families at 106, 122 and 130 without prescribing either binary row. Lean checks supporting arithmetic. The full existence question is unchanged.

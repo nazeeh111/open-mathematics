@@ -9,8 +9,8 @@ From this directory, with lean-toolchain selected:
     LEAN_PATH=. lean -o Mirror.olean Mirror.lean
     lean -o SelectorIdentity.olean SelectorIdentity.lean
     LEAN_PATH=. lean -o FromGolay.olean FromGolay.lean
-    LEAN_PATH=. lean -DwarningAsError=true -o SignParity.olean SignParity.lean
-    LEAN_PATH=. lean -DwarningAsError=true SignParity122.lean
+    LEAN_PATH=. lean -j1 -DwarningAsError=true -o SignParity.olean SignParity.lean
+    LEAN_PATH=. lean -j1 -DwarningAsError=true SignParity122.lean
 """
 from pathlib import Path
 import argparse
@@ -83,12 +83,33 @@ def main():
     else:
         file = args.output or HERE / f"SignParity{n}.lean"
         before = "import SignParity\n\nnamespace SignParity\n\n"
-    text = [START, '', f'def cases{n} : List (Nat × Nat × List Nat) := [']
-    text.append(',\n'.join(f'  ({s}, {t}, {ks})' for s, t, ks in entries))
-    text.extend([']', '', 'set_option maxRecDepth 20000 in',
-                 'set_option maxHeartbeats 0 in',
-                 f'theorem certificates{n} : cases{n}.all (fun (s,t,ks) =>',
-                 f'    certified {n} (s ^^^ (s &&& t)) (s &&& t) ks) = true := by decide',
+    # Limit both the size of each reducible term and the number elaborated
+    # concurrently. The aggregate proof reuses opaque kernel-checked facts.
+    check = f"check{n}"
+    batches = []
+    proofs = []
+    text = [START, "", "set_option Elab.async false", "",
+            f"private def {check} : Nat × Nat × List Nat → Bool := fun (s,t,ks) =>",
+            f"  certified {n} (s ^^^ (s &&& t)) (s &&& t) ks", ""]
+    for start in range(0, len(entries), 4):
+        name = f"batch{n}_{start // 4}"
+        proof = name + "_ok"
+        batches.append(name)
+        proofs.append(proof)
+        rows = entries[start:start + 4]
+        text.extend([f"private def {name} : List (Nat × Nat × List Nat) := [",
+                     ",\n".join(f"  ({s}, {t}, {ks})" for s,t,ks in rows),
+                     "]", "", "set_option maxRecDepth 20000 in",
+                     "set_option maxHeartbeats 0 in",
+                     f"private theorem {proof} : {name}.all {check} = true := by decide", ""])
+    text.extend([f"def cases{n} : List (Nat × Nat × List Nat) :=",
+                 "  " + " ++\n  ".join(batches), "",
+                 f"theorem certificates{n} : cases{n}.all (fun (s,t,ks) =>",
+                 f"    certified {n} (s ^^^ (s &&& t)) (s &&& t) ks) = true := by",
+                 f"  change cases{n}.all {check} = true",
+                 f"  simp only [cases{n}, List.all_append,",
+                 "    " + ",\n    ".join(", ".join(proofs[i:i+4]) for i in range(0,len(proofs),4))
+                 + ", Bool.and_self]",
                  '', f'theorem excluded{n} (s t : Nat) (ks : List Nat)',
                  f'    (h : (s,t,ks) ∈ cases{n}) (x : Bits) :',
                  f'    ¬Golay.complementary {n} (sparse (s ^^^ (s &&& t)) 0 x)',
