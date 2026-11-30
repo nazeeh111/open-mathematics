@@ -42,3 +42,34 @@ $$
 For a direct noncrossing check, the endpoint ranks of the even-indexed creases are ([0,3],[1,2],[4,5]) in the first order and ([0,5],[1,4],[2,3]) in the second order. The odd-indexed creases are ([2,3],[1,4],[5,6]) in the first order and ([4,5],[1,2],[3,6]) in the second order. All intervals of a given parity are disjoint or nested. The shift of parity for alternate blocks leaves the check unchanged.
 
 Concatenate the chosen local orders in increasing block order. The boundary creases have consecutive endpoint ranks since each local order begins at its first input column and ends at its last. Lift each column to its three-cell block using the alternating internal order, as in the construction above. Each choice gives a valid folded state, and the permutation of its middle-row cells records every choice. Thus the number of distinct middle-row orders for one assignment is at least $2^{n/7}$ along these widths. In particular, an approach that explicitly lists every feasible middle-row order can take exponential time even on the column-contiguous subclass, whose existence problem is linear. This count leaves open whether a polynomial-size symbolic representation suffices for arbitrary inputs.
+
+## A forced monotone middle row still permits noncanonical outer runs
+
+Let $B_0<\cdots<B_4$. In each outer row record a minus when its cell is below the matching middle cell, and a plus when above. Consider signs `--+--` for $A$ and `+---+` for $C$. A candidate construction places each maximal minus run in the gap before its first middle partner, and each plus run in the gap after its last middle partner, in decreasing column order within a run. Where two runs meet in a gap, the outer cells closing their transverse hinges precede those opening theirs. This gives individually valid strip orders
+
+~~~text
+A1 A0 B0 B1 B2 A2 A4 A3 B3 B4
+B0 C0 C3 C2 C1 B1 B2 B3 B4 C4
+~~~
+
+Their middle gaps force $A_1<C_3<A_2<C_4$. The odd-side hinges $(A_1,A_2)$ and $(C_3,C_4)$ therefore cross in every merge. Nevertheless the same local hinge directions admit the stack below. In particular, choosing a canonical outer-run placement can lose a fold even when the labels already determine the middle order.
+
+~~~text
+C3 A1 A0 C2 B0 C0 C1 B1 B2 A2 A4 A3 B3 B4 C4
+~~~
+
+Reproduce the comparison from the problem folder:
+
+~~~python
+from cut_merge import check_order, merge
+from strip_join import hinges, signature
+u = (1,0,5,6,7,2,4,3,8,9)
+v = (5,10,13,12,11,6,7,8,9,14)
+w = (13,1,0,12,5,10,11,6,7,2,4,3,8,9,14)
+edges = list(hinges(3,5))
+check_order(w,range(15),edges)
+for local in (u,v):
+    visible = [e for e in edges if e[0] in local and e[1] in local]
+    assert signature(w,visible) == signature(local,visible)
+assert merge(5,u,v) is None
+~~~

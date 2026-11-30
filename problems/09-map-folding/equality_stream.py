@@ -21,7 +21,7 @@ def column_records(word):
         yield top, middle, 1-middle, seam, 0
 
 
-def encode(u, v, tail=None):
+def encode(u, v, tail=None, *, midpoint=False):
     if len(u) != len(v) or set(u+v) - {'N','S'}:
         raise ValueError('expected two equal-length N/S strings')
     m = len(u)
@@ -30,11 +30,24 @@ def encode(u, v, tail=None):
     if tail < 2*m+1:
         raise ValueError('the proved family requires tail length at least 2m+1')
     word = u+'E'+v+'W'+'N'*tail
-    return encode_word(word)
+    records = list(column_records(word))
+    if midpoint:
+        # Left padding on the two-row map, followed by the uniform third row.
+        cut = m + 1
+        added = len(records) - 2*cut
+        first_seam = records[0][0]
+        first = (first_seam ^ (added % 2), 0)
+        padding = [(0,0,1,first_seam ^ (remaining % 2),0)
+                   for remaining in reversed(range(added))]
+        records = [first, *padding, *records[1:]]
+    return encode_records(records)
 
 
 def encode_word(word):
-    records = list(column_records(word))
+    return encode_records(list(column_records(word)))
+
+
+def encode_records(records):
     n = len(records)
     labels = {}
     for c,record in enumerate(records):
@@ -87,7 +100,10 @@ if __name__ == '__main__':
     parser.add_argument('--check', metavar='CADICAL', help='path to the SAT executable')
     parser.add_argument('--disjointness', action='store_true', help='use the set-disjointness family on binary words')
     parser.add_argument('--max-length', type=int, default=2)
+    parser.add_argument('--midpoint', action='store_true', help='pad equality inputs so the designated cut is the midpoint')
     args = parser.parse_args()
+    if args.midpoint and args.disjointness:
+        parser.error('--midpoint applies to the equality construction')
     if args.check:
         if args.words or args.max_length < 0:
             parser.error('use --check with a nonnegative maximum and no word arguments')
@@ -96,7 +112,7 @@ if __name__ == '__main__':
             words = [''.join(x) for x in product(alphabet, repeat=m)]
             accepted = 0
             for u,v in product(words, repeat=2):
-                n,bits = disjointness(u,v) if args.disjointness else encode(u,v)
+                n,bits = disjointness(u,v) if args.disjointness else encode(u,v,midpoint=args.midpoint)
                 actual = sat_check(args.check,n,bits)
                 wanted = all(a != b or a == '0' for a,b in zip(u,v)) if args.disjointness else u == v[::-1]
                 if actual != wanted:
@@ -104,7 +120,7 @@ if __name__ == '__main__':
                 accepted += actual
             print(f'm={m}, n={n}: {accepted} yes, {4**m-accepted} no', flush=True)
     elif len(args.words) == 2:
-        n,bits = disjointness(*args.words) if args.disjointness else encode(*args.words)
+        n,bits = disjointness(*args.words) if args.disjointness else encode(*args.words,midpoint=args.midpoint)
         print(n,bits)
     else:
         parser.error('supply two words or --check CADICAL')
