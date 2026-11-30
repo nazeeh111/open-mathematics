@@ -53,3 +53,5 @@ The following binary rows use signs in increasing index order. The verifier chec
 - 26: `---++---+-++-+-+-++--+----` and `---++---+-+++++-+--++-++++`.
 
 [Reproduce the witness checks](near_interval.py).
+
+For a swap at any odd distance $d$, the [period bound for the sign partition](single-swap.md) applies to the unchanged prefix.
