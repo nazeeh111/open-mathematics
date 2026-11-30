@@ -53,3 +53,7 @@ Run `lean DegreeFour.lean`. For the two cell lists in [the local obstruction](..
 ## Transferring a cyclic order across one cell
 
 Run `lean Specialization.lean`. The theorems `Specialization.open_at`, `Specialization.delete_one` and `Specialization.attach_one` construct a rotation of a spanning cycle, a spanning path after a specified vertex is deleted with survivor edges retained, and a spanning path after adding one adjacent vertex to a cycle. They use only `propext`, `Classical.choice` and `Quot.sound`. The [specialization theorem](../specialization/) supplies the geometric conditions under which the dual change has this form.
+
+## Counting clusters served by a line
+
+Run `lean LineCover.lean`. It constructs alternating matching edges in disjoint ordered path and cycle components and proves the bound of three vertices per available matching edge. For components of two vertices it proves the sharper factor two. It then checks the combination giving at most 15 clusters per line. The axioms reported are `propext` and `Quot.sound`. Component decomposition, geometric separation estimates and the exclusion of five independent secants are justified in the [geometric proof](../transversals/clusters.md).

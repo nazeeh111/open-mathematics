@@ -31,6 +31,10 @@ For an arbitrary convex 3-polytope, a nearby uniform triangulation specializes t
 
 The 26-vertex bound now includes **one polygonal facet of arbitrary size**, and also polytopes whose nontriangular facets are all quadrilaterals meeting at one vertex. The remaining facets in either class are triangular. For each of McKay's 83,870 cubic exceptions, the independent verifier checks a set of successful pulling apices with no common open neighbor in the triangulated boundary. This gives an apex that works on the actual polygonal hull. The corpus contains 315,849 face-and-path witnesses. [Single polygon and certificates](specialization/catalogue/) · [Quadrilaterals at a common vertex](specialization/quadrilateral-star.md)
 
+## Straight traversals and a truncation rule
+
+A vertex truncation preserves a Hamiltonian cycle under an even-run condition on the incident cells, and every realization of a rim-truncated bipyramid has a pulling Hamiltonian cycle. Straight-line traversal faces a global obstruction: there are general-position examples on 45k+5 vertices where every tetrahedralization needs more than k lines to meet every cell interior, yet an explicit tetrahedralization has a Hamiltonian cycle. [Arguments, exhaustive tests and rational construction](transversals/)
+
 ## Verification scope and remaining question
 
 Lean 4.19.0 also reads the published 157-cell cycle and checks cell validity, distinctness, every face adjacency and closure. The kernel independently checks the exact adjacency and spanning-order equivalences for abstract cones, and the integer-sample cubic sign classification and dual path for the explicitly indexed moment-curve family at every size. The [Lean sources and axiom audit](lean/) use no `sorry` or added axioms. The real geometric arguments, graph enumeration completeness, finite computations, and universal conjecture lie outside that formal verification. The 15-vertex bound relies on plantri's isomorph-free enumeration. The 26-vertex bound relies on published cubic graph results and certificate readback.
