@@ -25,7 +25,7 @@ Nine distinct conjugates of $s$ under $\gamma_5(G_4)$ would certify infinitude. 
 
 The shorter-marking alternatives include tests on commutators of weights two and three. [Derived-subgroup tests](derived-normal-closures.md)
 
-The earlier two-normal-closure criterion uses the marked word $v_0=a$, $v_{j+1}=[v_j,v_j^{g_{j+1}}]$. The normal closure of its depth-two values is $D$. Alternatively, an explicit list of 311 weight-eleven marking commutators suffices: simultaneous vanishing proves finiteness, and nonvanishing of any one proves infinitude. [Residual words](residual-law.md) · [Two normal closures](two-tests.md) · [Fixed word list and checksum](weight-eleven.md)
+The earlier two-normal-closure criterion uses the marked word $v_0=a$, $v_{j+1}=[v_j,v_j^{g_{j+1}}]$. The normal closure of its depth-two values is $D$. Alternatively, an explicit list of 247 weight-eleven marking commutators suffices: simultaneous vanishing proves finiteness, and nonvanishing of any one proves infinitude. [Residual words](residual-law.md) · [Two normal closures](two-tests.md) · [The 247 words](weight-eleven-tests.txt) · [Proof and checksum](local_tree_probe.md)
 
 Infinitude would force an order-eight element in $D$, and an infinite, finitely generated, nonabelian simple quotient of $D$ containing a left 3-Engel involution. Each maximal proper normal subgroup of $D$ would be normal in $G$. [Normal-closure argument](normal_closure.md) · [Simple quotients](simple-quotients.md)
 

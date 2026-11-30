@@ -1,5 +1,8 @@
 # A sufficient list of 797 ordinary word tests
 
+The current [247-word list](weight-eleven-tests.txt) uses [exact local normal forms](local_tree_probe.md). The earlier bounds below give the inputs to that reduction.
+
+
 The [2-quotient calculation](pquot_upper.g) identifies $\gamma_{11}(G)$ with the finite residual. Simple left-normed commutators of weight eleven in the four marks normally generate this subgroup. The [earlier argument](residual_words.md) proves normal generation for every weight. Finiteness is therefore equivalent to vanishing of all these commutators.
 
 The same rank-three identities used on weight fourteen give 836 starting representatives at weight eleven. The successive counts are 9,842 after relabeling and removal of adjacent repeats, 6,562 after first-pair symmetry, 6,178 with all four letters, 1,823 after rank-three prefix checks, 1,060 after the internal block check, and 836 after equal weight-four prefixes. The tree checks prove 36 more zero, leaving 800.
