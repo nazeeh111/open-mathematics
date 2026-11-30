@@ -7,6 +7,7 @@ check_python=${PYTHON:-python3}
 "$check_python" upper/check.py
 "$check_python" census/move_check.py
 "$check_python" caps/lift_tau.py
+"$check_python" lean/lift_data.py
 "$check_python" cover/check_mutant_filling.py
 "$check_python" concordance/replay.py
 "$check_python" concordance/ribbon_minimal.py
@@ -24,8 +25,8 @@ run_lean() {
         nstack-extra lean "$@"
     fi
 }
-for module in VisibleCut Alexander Ribbon CapOrder; do
+export LEAN_PATH=../.work/lean
+for module in VisibleCut Alexander Ribbon CapOrder LiftData LiftFiltration; do
     run_lean -DwarningAsError=true -o "../.work/lean/$module.olean" "$module.lean"
 done
-export LEAN_PATH=../.work/lean
 run_lean -DwarningAsError=true Check.lean

@@ -2,6 +2,7 @@ import VisibleCut
 import Alexander
 import Ribbon
 import CapOrder
+import LiftFiltration
 
 example : VisibleCut.crossCount VisibleCut.mutatedTangle VisibleCut.edges = 4 :=
   VisibleCut.originalCut
@@ -28,3 +29,10 @@ example (d q t : Nat) (hq : 0 < q) (hqd : q ∣ d)
   CapOrder.divisors67 d (CapOrder.doubleTargetDividesSource d q t 67 hq hqd h ht)
 #print axioms CapOrder.doubleTargetDividesSource
 #print axioms CapOrder.divisors67
+
+example : LiftFiltration.imageDimension 0 = 0 ∧ LiftFiltration.imageDimension 1 = 1 :=
+  LiftFiltration.firstNonzeroBetweenCuts
+#print axioms LiftFiltration.squareZero
+#print axioms LiftFiltration.filtered
+#print axioms LiftFiltration.total
+#print axioms LiftFiltration.firstNonzeroBetweenCuts

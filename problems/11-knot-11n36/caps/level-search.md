@@ -117,8 +117,15 @@ disk in a rational homology ball has $\tau=0$. This rules out simultaneous
 The remaining 20 first-band records have an unknot component and a
 component isotopic up to mirror to Kinoshita–Terasaka. The [component checker](remaining_components.py) reduces all 17 distinct nontrivial component diagrams by Reidemeister moves, first to a common 12-crossing diagram and then to the diagram signature of K11n42. Both knot types are ribbon;
 the open requirement in this construction is disjointness of the two
-disks. The census identification of the boundary knot itself and the
-covering-knot obstruction above have independent move certificates.
+disks. The [KT–unknot search](kt_pair/) tests both a band to a three-component
+unlink and a band giving a split union of Kinoshita–Terasaka with two
+unknots. Either would supply the required disjoint disks. Both endpoints
+were recovered on positive controls; neither occurred in the target runs.
+SnapPy numerically matches the twenty meridionally marked exteriors.
+Twists along the unknot give a further homology-ball sliceness test.
+The six slopes tested have vanishing knot Floer $\tau$ and the Seifert
+matrix argument gives Alexander polynomial one for every integer twist.
+[Twist calculation and scope](twist_pair/)
 
 ## Second saddles
 

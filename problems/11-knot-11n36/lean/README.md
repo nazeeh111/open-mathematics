@@ -7,6 +7,8 @@ lean -DwarningAsError=true -o VisibleCut.olean VisibleCut.lean
 lean -DwarningAsError=true -o Alexander.olean Alexander.lean
 lean -DwarningAsError=true -o Ribbon.olean Ribbon.lean
 lean -DwarningAsError=true -o CapOrder.olean CapOrder.lean
+lean -DwarningAsError=true -o LiftData.olean LiftData.lean
+LEAN_PATH=. lean -DwarningAsError=true -o LiftFiltration.olean LiftFiltration.lean
 LEAN_PATH=. lean -DwarningAsError=true Check.lean
 ```
 
@@ -30,3 +32,29 @@ results under the terms searched. The decisive gap is mathematical:
 the supplied disk theorem has a locally flat conclusion, and the Conway
 target has a smooth nonsliceness theorem. A formal smooth proof cannot
 be obtained by strengthening the cap hypothesis at this step.
+
+## Floer filtration of the covering knot
+
+The [exporter](lift_data.py) reads the explicit 26-crossing covering-knot
+PD and verifies [the generator table](LiftData.lean) against
+knot-floer-homology 1.2.2. It keeps the vertical differential over
+$\mathbb F_2$ by selecting terms that lower Maslov grading by one. The
+[Lean computation](LiftFiltration.lean) checks that this differential
+squares to zero and respects the Alexander filtration. Sparse column
+elimination gives rank 31 on 63 generators.
+
+For $F_a$ spanned by generators of Alexander degree at most $a$ and
+$B=\operatorname{im} d$, the inclusion-induced homology image has
+dimension $\dim F_a-\operatorname{rank}(d|F_a)-\dim(B\cap F_a)$, with
+$\dim(B\cap F_a)=\dim B-\operatorname{rank}(\pi_{C/F_a}d)$. The four
+quantities computed are $(43,16,31,4)$ at $a=0$ and $(59,27,31,0)$
+at $a=1$. Thus the image dimensions are zero and one. The integral
+filtration is nested, so the first nonzero homology image occurs at
+Alexander grading one, the definition of $\tau$ for the chosen PD.
+Reflection changes the sign and preserves nonvanishing.
+
+Lean checks these concrete eliminations and dimension values. The
+identification of the generator table with the covering knot, the Floer
+interpretation of its vertical complex, and the smooth homology-ball
+genus inequality are supplied by the external computations and cited
+theorems. There is still no formal proof of the smooth genus of 11n36.

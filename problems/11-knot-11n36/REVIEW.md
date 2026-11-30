@@ -42,3 +42,10 @@ It checked the linking-number framing parameter, the twisted-homology
 obstruction to disjoint disks, and the order-two branched-cover
 construction. The smooth Floer obstruction for the exceptional link
 also has explicit covering-knot triangulation paths.
+
+Independent replay also verified the two branch components as unknots,
+the primitive fillings, the exact 37/29-move covering-knot identification
+and the nonzero Floer invariant. After compiling the Lean generator-table
+dependency, the reviewer reproduced the zero and one filtration-image
+dimensions. This eliminates the exceptional all-unknot first-band record
+in the smooth category.
