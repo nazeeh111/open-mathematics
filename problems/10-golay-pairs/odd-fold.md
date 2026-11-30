@@ -81,3 +81,13 @@ python3 fold_signs.py 61 --walsh < certificates/122-selectors.tsv
 ```
 
 The length-122 canonical SHA-256 is `03d6fecfe3711b6fcac8729eae243eafa97ca6bb3f6f69846017a994ab2648c0`.
+
+## Counting unit folds at any odd half-length
+
+Let $p>1$ be odd. For every divisor $d>1$ of $p$, let $e_d$ be the least positive integer with $2^{e_d}\equiv1$ or $-1\pmod d$. The exact number of invertible normalized folds is
+$$
+ \prod_{d\mid p,\ d>1}(2^{e_d}-1)^{\varphi(d)/(2e_d)} .
+$$
+To see this, divide a fold by $z^{(p-1)/2}$ modulo $1+z^p$. The resulting vector is fixed by inversion and has value one at $z=1$. Conversely every such vector gives a fold: the nonconstant exponents occur in opposite pairs, so the constraint at one prescribes the middle bit. On the primitive $d$-th roots the Frobenius and inversion permutations act on exponents by multiplication by $2$ and $-1$. Their orbit has $2e_d$ elements, and choosing a value on one root determines the values on the orbit. It is an arbitrary element of the field with $2^{e_d}$ elements: when $2^{e_d}=-1$ the inversion equation identifies this Frobenius conjugate with the original value, and when $2^{e_d}=1$ the separate inverse-root orbit is prescribed by the first. Distinct orbits are independent by the Chinese remainder theorem. A unit requires a nonzero value on each, giving the formula. The reciprocal-fold search needs just one representative per pair, with a single fixed unit fold.
+
+At $p=65$, the three nontrivial divisors are 5, 13 and 65, with $e_d=2,6,6$ and orbit counts 1, 1 and 4. This predicts $3\cdot63^5$ units and 1,317,657,667 nonunits in the full space of $2^{32}$ folds.
