@@ -40,6 +40,23 @@ For fixed x,y a true implication costs zero violations for either guard setting.
 
 The path construction excludes an estimator based solely on proper-slot responses as an exact decision statistic on the original formulas. The amplified decision reduction can change those responses. A polynomial-time approximation on *every amplified input* would already settle the positive branch of Clay's question. Neither a fixed-order moment method nor the subexponential counting estimate supplies that guarantee. The negative branch still requires a lower bound on all polynomial-time deciders for some NP language.
 
+## Testing the uniform subexponential theorem as a decision subroutine
+
+The Anthropic formalization has a stronger uniformity guarantee than merely one algorithm per fixed width. Its `MainTheorem` chooses one finite-alphabet deterministic machine and one constant before choosing k and the formula. Write m for clause count, n for occurring variables and lg for base-two logarithms. On the specified encoding, for k≥1, n≥4, m≥2, width at most k, all variables occurring and distinct written clauses, it bounds the log running time by a constant times
+
+$$E=\min\{km/\sqrt{\lg m},\; k^2 n\lg\lg n/\sqrt{\lg n}\}.$$
+
+The authors separate the definition of the statement from its proofs. We inspected the statement and the documented proof scope; the external proof build was not repeated here. At k=3 and m=n, the displayed E grows as n/√lg n. Sparse instances with these parameters have conventional bit length polynomial in n. Their actual runtime might be smaller; this expression alone cannot establish a polynomial bound. [Pinned formal statement](https://github.com/anthropics/formal-math/blob/db8472ee0fe3ebea21765160a6e3a04f5eaba4c5/eth/MainResults.lean) · [Authors' verification instructions](https://github.com/anthropics/formal-math/blob/db8472ee0fe3ebea21765160a6e3a04f5eaba4c5/eth/README.md)
+
+**Compression test.** Suppose a proposed polynomial-time 3-SAT decision reduction on input bit length L uses only decision queries on such formulas, each satisfying E≤A lg L for one fixed A. Then every query can be rewritten as 3-SAT of length at most exp(O(√lg L)), even if k varies. Here and below constants are independent of the query and L.
+
+* In the clause-count branch, lg m≤m and k≥1 give m≤(A lg L)². Thus km=O(lg L √lg lg L), and n≤km since all variables occur. The explicit query can be written in polylogarithmic length after dense renaming.
+* In the variable-count branch, take square roots and multiply by lg(2n+1). Since lg lg n≥1, the result is k lg(2n+1)≤O(√lg L): the additional factor (lg n)^(1/4) lg(2n+1)/√n is bounded for n≥4. There are at most (2n+1)^k different written clauses, by padding their ordered literal lists with a fresh terminator symbol to length k. Hence m≤exp(O(√lg L)). The same inequalities bound k and n by exp(O(√lg L)), so the whole query has that length bound in a dense explicit encoding.
+
+In both branches ordinary Boolean circuit evaluation followed by the gate-variable width-three reduction costs a fixed polynomial in compact query length, which preserves exp(O(√lg L)). For all sufficiently large L the resulting length is at most √L. This lets one **eliminate the decision oracle by recursion**. At a node of length s let local work and the number of queries each be at most s^c for a fixed c≥1, absorbing normalization and ordinary machine bookkeeping. For large s each child has length at most √s, so T(s)≤s^c(1+max_{t≤√s}T(t)). Induction gives T(s)≤K s^(2c+2): the recursive term costs at most K s^(2c+1), leaving room for the local work. Fix K to cover the finite base sizes by exhaustive decision. Strict length decrease gives termination. This argument also works for adaptive decision queries along the correct computation path. It does not simulate calls that use the numerical model count.
+
+Consequently the missing step in this proposal is a uniform reduction with those query-size guarantees. If found, that reduction would itself yield P=NP, independently of the recent counting algorithm. We have no such reduction and no proof excluding one.
+
 ## Verification and provenance
 
 Codex derived and independently challenged the transfer-matrix and amplification arguments in the research scope set by Nazeeh Abdul-Hadi. No novelty claim is made. Run `python3 check_decision.py` for direct clause enumeration independent of the transfer matrices. The finite checks include SAT counts, occurrences, moments, multivariate specializations, cycle signs and an amplified yes/no pair. Lean 4.19.0 verifies the signed cycle witness lemma. The path determinant, complexity reductions and Stockmeyer theorem are outside that Lean check.
