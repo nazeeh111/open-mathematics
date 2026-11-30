@@ -44,3 +44,5 @@ At the inspected upstream revision the open declaration `ComplexityTheory.P_ne_N
 ## Independent bits across a cut
 
 [GeographicCut.lean](GeographicCut.lean) checks that exact decoding of each of s independent Boolean target bits with fixed reader-side data yields at least 2^s distinct attained hints. The proof produces an injection into the hint type and derives cardinality and fixed-bit-budget bounds. The argument selecting the cut and the extension to variable-length encodings are in the [geometric proof](../direct-retrieval.md).
+
+The theorem `pinned_sat_iff` in the same file proves that the pinned graph clauses admit an assignment exactly when each edge has a free endpoint. Its reverse implication constructs that assignment by complementing the pin bits.

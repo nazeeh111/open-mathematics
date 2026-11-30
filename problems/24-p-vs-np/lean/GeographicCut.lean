@@ -106,8 +106,32 @@ example (hint : (Fin 1 → Bool) → Fin 1) (decode : Fin 1 → Unit → Fin 1 �
   have bound := hint_range_lower_bound (fun _ => ()) hint decode exactRecovery
   omega
 
+/-- A vertex bit says whether the vertex is pinned to false. The edge clauses
+require a true endpoint on every edge. -/
+theorem pinned_sat_iff {V : Type} (edge : V → V → Prop) (pin : V → Bool) :
+    (∃ x : V → Bool, (∀ v, pin v = true → x v = false) ∧
+      ∀ u v, edge u v → x u = true ∨ x v = true) ↔
+    ∀ u v, edge u v → pin u = false ∨ pin v = false := by
+  constructor
+  · rintro ⟨x, fixed, cover⟩ u v huv
+    have free (i : V) (hi : x i = true) : pin i = false := by
+      cases hp : pin i with
+      | false => rfl
+      | true => simp [fixed i hp] at hi
+    exact (cover u v huv).imp (free u) (free v)
+  · intro independent
+    refine ⟨fun i => !(pin i), ?_, ?_⟩
+    · intro i hi
+      simp [hi]
+    · intro u v huv
+      rcases independent u v huv with hu | hv
+      · exact Or.inl (by simp [hu])
+      · exact Or.inr (by simp [hv])
+
 end GeographicCut
 
 #print axioms GeographicCut.distinct_attainable_hints
 #print axioms GeographicCut.hint_range_lower_bound
 #print axioms GeographicCut.hint_bit_budget
+
+#print axioms GeographicCut.pinned_sat_iff
