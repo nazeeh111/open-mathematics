@@ -17,6 +17,8 @@ At 122, one implementation enumerated all folds separately. The other retained o
 
 Combining these results with length 116 and the published smaller-length and prime-factor restrictions classifies every positive length through 129. Length 130 is the next outside-family candidate. The odd-fold method independently reproduced the known exclusions at 58, 74 and 82.
 
+[The quadratic sign test](quadratic-signs.md) reduces the remaining integer enumeration to eight assignments per surviving pattern at 106 and 122.
+
 ## Lengths 116 and 148
 
 The proof compares agreement with a second row before and after reversing it. A polynomial identity over the two-element field forces either descent to half the length or one of two explicit support templates. The shorter lengths 58 and 74 were previously excluded. Independent implementations solve for the possible partitions of each template, then test all feasible sign choices. The search covers all binary rows at both target lengths.
