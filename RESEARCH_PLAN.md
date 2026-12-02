@@ -390,6 +390,8 @@ Recheck exact novelty before work and publication. Deliver a rigorous argument, 
 
 ### 23. Polynomial-time proper learning of decision trees
 
+[Certified cell-search consequence](problems/23-decision-tree-learning/cell-search.pdf). A general Boolean learner would give a polynomial construction of high-coverage, one-sided clause-search trees on explicit hitting partitions with short exact trees. Known exact automatability hardness leaves this promise unresolved.
+
 [Common-tree projection study](problems/23-decision-tree-learning/diagonal-projections.pdf). A tolerant estimator with any fixed multiplicative leaf-budget slack would suffice for general weakly proper learning. Separate local size verdicts fail even with that slack at constant error.
 
 [Fourier compilation bound](problems/23-decision-tree-learning/fourier-compilation.pdf). Degree and explicit Fourier list length alone cannot bound ordinary tree size polynomially at constant uniform error.
