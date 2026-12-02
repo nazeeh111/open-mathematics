@@ -1,0 +1,37 @@
+# A Hamiltonian cone can cost nearly twice the optimum even when a cone is the unique minimum mesh
+
+Consider simplicial convex polytopes for which some pulling apex gives a Hamiltonian path. Compare the least cell count **among their Hamiltonian pulling meshes** with the least cell count **among all their Hamiltonian vertex meshes**. The supremum of the ratio is two even under these additional restrictions:
+
+* There is a unique minimum-size vertex tetrahedralization and it is a pulling mesh.
+* That minimum mesh has no Hamiltonian path. A Hamiltonian mesh needs just one more tetrahedron.
+* These assertions and the bounds on the ratio hold in every realization of each constructed boundary type.
+
+The upper estimate is elementary. A cone from a vertex of degree $d$ on a simplicial hull has $2n-4-d\le2n-7$ cells, while every mesh has at least $n-3$. We give the lower bound with a successful pulling apex explicitly identified. The unrestricted existence question remains open.
+
+## The modified strip
+
+Start with the [23-vertex seed](minimum-family.md). Replace its two-column boundary strip on poles 7 and 0, with rim $1,3,6$, by a strip of even length $m\ge2$, retaining 3 as its first internal rim vertex. All additional labels are fresh. For each of the $m$ resulting rim sides $ab$, in order, stack a new vertex $z_i$ on the triangular face $0ab$. The two triangles $7ab,z_iab$ now form one column. Replace it by $L+1$ columns with the same poles $7,z_i$ and end labels $a,b$, inserting $L$ private rim vertices. Use an even $L>4(m+7)$. Each operation replaces a triangulated disk by one with the same boundary and fresh interior labels. In the single-column expansion the old internal edge $ab$ disappears. The resulting simplicial sphere admits a convex realization by Steinitz's theorem. It has
+$$n=23+(m-2)+m+mL=21+2m+mL.$$
+Vertex 7 retains its old neighbors, gains the $m-2$ initial rim labels and all $mL$ private labels, and misses the $m$ stack vertices. Its cone has $r=m+7$ interior edges and $n-3+r$ cells.
+
+## Why the minimum cone is forced
+
+Fix a mesh with at most $r$ interior edges. In a final strip, two consecutive private rim vertices $u,v$ have only 7 and $z_i$ as common neighbors on the boundary. If neither is incident with an interior mesh edge, the boundary triangle $7uv$ must have fourth vertex $z_i$. Thus if $7z_i$ were absent, at least one endpoint of each of $L/2$ disjoint consecutive private pairs would have to meet an interior edge. There are only $2r$ interior-edge endpoints counted with multiplicity. The strict inequality $L/2>2r$ forces $7z_i$ in every strip.
+
+Collapse the private labels in each sector to its left rim endpoint, then contract its stacked tip $z_i$ to that same endpoint. Finally collapse all extra labels of the initial strip to 3. These vertex maps send boundary edges to boundary edges or points and push the boundary triangle sum mod two onto the seed boundary. Indeed, along a contracted rim path the two rows retain one triangle each for every surviving rim step. In a stacked triangle $0ab$ exactly one of its three replacement triangles survives after $z_i\mapsto a$. The image of the tetrahedron chain therefore fills the seed fundamental cycle. Each of the $m$ forced edges maps to a boundary edge at 7; at most seven pairs remain to achieve this filling. The [unique seven-pair cover](minimum_seed.md) forces all seven old spokes from 7 to $0,2,5,10,19,20,22$. No new label maps to one of these endpoints or to 7. Hence each spoke itself belongs to the original mesh. The available interior-edge budget is exhausted.
+
+Removing 7 leaves no four-clique in this augmented graph. A private vertex has only $z_i$ and its two nonadjacent rim neighbors left. A stack vertex in a clique avoiding the private vertices has only $0,a,b$ left, and $ab$ has been deleted. Each new initial rim label, once stack and private vertices are omitted, has only 0 as a neighbor other than 7. The remaining old graph had no four-clique avoiding 7. Consequently each boundary triangle missing 7 forces its cone cell with 7. The cone fills the entire hull and is the unique minimum mesh.
+
+In its dual, each old strip cell has been replaced, as part of the old two-cell stretch, by a connected region with only the original two end contacts to the rest. In a sector the two end cells are $70z_i a$ and $70z_i b$. Both attach to the new interior chain $7z_iuv$ on successive rim steps. The end cells also share a face with one another. Deleting the two nodes on unchanged base facets 12 and 23 therefore still leaves four components, as in the [seed cut certificate](minimum_seed.md). The minimum mesh has no Hamiltonian path.
+
+## The optimal path and the cost of pulling
+
+Replace the five unchanged tetrahedra about $7,10$ by the six-cell [pentagonal repair](seed-repair.md). The chamber remains convex in every realization: its true boundary triangles and its rim-to-7 edges used in the chamber proof are unchanged. The repaired seed path traverses both old strip cells consecutively from one end to the other. Substitute the following traversal of the new strip. In each sector start at $70z_i a$, traverse all chain cells $7z_iuv$ in rim order, then exit at $70z_i b$. The two cells on opposite sides of a sector join are $70z_i b$ and $70z_{i+1}b$, so their common triangle is $70b$. This constructs a Hamiltonian path through $n+m+5$ tetrahedra. The minimum-mesh obstruction proves this is the exact Hamiltonian optimum.
+
+Vertex 4 still supplies a Hamiltonian pulling. It is outside the modified patches. Start with its [certified seed path](seven_edges.py). Each even length increase of a column lifts the path by the [local strip substitutions](../factors/strip-cones.md), since 4 is outside both rows. Stacking on a triangle avoiding 4 replaces its dual node by three mutually adjacent nodes, one for each old side contact. Visit all three starting and ending at the required contacts; an unspecified endpoint contact can be chosen freely. This proves existence for the initial stretch, every stack, and every final even length increase.
+
+Every vertex other than 7 has degree at most $\max(3+L,3+2m,9)=3+L$. Each $z_i$ has degree $3+L$, vertex 0 has degree $5+(m-2)+m=3+2m$, and private final rim vertices have degree four. Other old vertices had degree at most seven and gain at most two neighbors from stacking; subdivision of a rim edge replaces its neighbor at either endpoint. The new initial rim vertices likewise gain at most two stack neighbors. Every successful cone therefore uses at least $2n-7-L$ cells. With $L=8(m+7)^2$ and even $m\to\infty$ the ratio of this lower bound to $n+m+5$ tends to two. The bounds apply to each convex realization and the numerator is always finite by the vertex-4 construction.
+
+[Executable incidence and path checks](pulling_ratio.py) · [Related unrestricted cell-count approximation results of Chin, Fung and Wang](https://doi.org/10.1007/s00454-001-0045-8). Their vertex-edge chains also force a main diagonal in small tetrahedralizations. Here boundary-triangle incidences suffice to force all designated diagonals, with the two optima and a surviving Hamiltonian cone checked separately.
+
+Nazeeh Abdul-Hadi selected the unrestricted problem and the all-mesh exclusion requirement. OpenAI Codex designed this family and supplied the geometric argument and computational witnesses. The full family and ratio limit are outside Lean.
