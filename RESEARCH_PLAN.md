@@ -34,7 +34,7 @@ The listed result folders are defaults for new work. Existing folders containing
 | [18](#m18) | Qubit minimum-output-entropy additivity | `problems/18-qubit-entropy-additivity` |
 | [19](#m19) | Efficient convex tiles for the integer lattice | [Proof and verification](problems/19-integer-lattice-tiles/) |
 | [21](#m21) | Hebbian learning stability | `problems/21-hebbian-learning-stability` |
-| [22](#m22) | Multi-unit prophet inequality | [Partial · certified two-choice comparison](problems/22-multi-unit-prophet-inequality/) |
+| [22](#m22) | Multi-unit prophet inequality | [Partial · adjacent-horizon results](problems/22-multi-unit-prophet-inequality/) |
 | [23](#m23) | Polynomial-time proper learning of decision trees | [Partial result and checks](problems/23-decision-tree-learning/) |
 | [24](#m24) | P versus NP | [Open · robust retrieval bounds](problems/24-p-vs-np/) |
 | [25](#m25) | AME(8,6) on eight six-level systems | — |
@@ -374,7 +374,7 @@ Work in nazeeh111/open-mathematics under problems/21-hebbian-learning-stability.
 
 ### 22. Multi-unit prophet inequality
 
-**Partial result (2 December 2026).** Two choices at four draws have a strictly lower worst-case ratio than at three draws. [Paper and certificates](problems/22-multi-unit-prophet-inequality/). The all-horizon conjecture remains open here.
+**Partial result (2 December 2026).** Strict decrease holds for one choice at every horizon and for every capacity from $k$ through $k+2$ draws. A one-sided bound controls every other pair. [Proofs and certificates](problems/22-multi-unit-prophet-inequality/). The general conjecture remains open here.
 
 **Source links:** <https://ordos-problems.github.io/api/problems.json> · <https://arxiv.org/html/2205.00588> · <https://www.evidencepress.org/releases/iid-multiunit-prophet-limits/>
 

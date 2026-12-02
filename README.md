@@ -34,7 +34,7 @@ Public repository for open research in mathematics.
 
 [17 · Slope number at maximum degree four](problems/17-degree-four-slopes/) gives a twelve-vertex 4-regular graph with slope number exactly six. Existence of an absolute bound remains open. A [single rational palette suffices at bounded treewidth](problems/17-degree-four-slopes/tree-partitions.md), and [48 slopes suffice for two commuting generators](problems/17-degree-four-slopes/commuting-factors.md).
 
-[22 · Multi-unit prophet inequality](problems/22-multi-unit-prophet-inequality/) certifies a strict drop in the optimal worst-case two-choice ratio from three draws to four. The general adjacent-horizon question remains open.
+[22 · Multi-unit prophet inequality](problems/22-multi-unit-prophet-inequality/) proves strict decrease for one choice at every horizon and for every capacity from $k$ through $k+2$ draws. The general adjacent-horizon question remains open.
 
 [23 · Proper learning of decision trees](problems/23-decision-tree-learning/) gives the exact leaf-budget tradeoff for translation-equivariant parity extensions and an oracle algorithm for recovering a sparse character under approximate symmetry. The unrestricted learning question remains open. [Parity extensions](problems/23-decision-tree-learning/paper.pdf) · [Influence-ranking lower bound](problems/23-decision-tree-learning/adaptive-greediness.pdf) · [Joint-query learner and its runtime limit](problems/23-decision-tree-learning/joint-queries.pdf) · [Low-overlap learner and exact-certificate query bound](problems/23-decision-tree-learning/support-overlap.md) · [Reduction for arbitrary targets](problems/23-decision-tree-learning/address-mask.pdf)
 
