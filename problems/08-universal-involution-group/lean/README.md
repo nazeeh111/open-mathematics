@@ -86,3 +86,5 @@ element that has the same commutator with all four vertices.
 The same module verifies that an element of the second upper central term commutes with every commutator, the group-law step in the central extension obstruction.
 
 `AdjacentCentralizer.lean` verifies the commuting rows used in the adjacent-pair calculation. For square-one $t,x,z,d$ with $t$ commuting with $x,z$, the commutator $[d,t]$ centralizes $[d,x]$, $[d,z]$, their commutator, and $[d,[x,z]]$. It also checks the graded Jacobi calculation in an abstract characteristic-two bracket algebra. Relating that algebra to the lower central series and establishing class five remain mathematical steps. GAP independently verifies the full adjacent implication and the marked descent.
+
+`DihedralOrbit.lean` verifies the two finite dihedral-module quotients, the norm identities, and fourth and eighth powers by direct finite computation. The identification of the coordinates with sections of the genuine marked subgroup and the corrected-mark automorphism are proved in the accompanying mathematical argument.

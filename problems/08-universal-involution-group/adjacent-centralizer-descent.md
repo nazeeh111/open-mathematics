@@ -4,7 +4,7 @@ In $G_4$ let $Y=[a,b,c]$, $v=[Y,d,a,d]$ and $S=\langle v,a,c,b\rangle$. Write $B
 $$
 \ker(S\to B_0)=\langle [v,c,b,c],[v,b,c,b]\rangle\le Z(S).
 $$
-This kernel is elementary abelian of rank at most two. In particular $|S|$ is $2^{16}$, $2^{17}$ or $2^{18}$. A nonidentity value of either displayed word in $G_4$ would certify infinitude. Triviality of both would settle the order of $S$; the other universal-group equations would still require proof.
+This kernel is elementary abelian of rank at most two. In particular $|S|$ is $2^{16}$, $2^{17}$ or $2^{18}$. A nonidentity value of either displayed word in $G_4$ would certify infinitude. A [corrected interchange of the original marks](balanced-mark-swap.md) exchanges the two words and fixes $v$, so they vanish together in $G_4$. Triviality of both would settle the order of $S$; the other universal-group equations would still require proof.
 
 There is also an obstruction to a proposed construction of an infinite example. The previously specified [finite marked amalgam](finite-amalgam.md) admits **no admissible completion faithful on its selected right factor**, including infinite completions. Of the sixteen local marked central double covers preserving $w=[v,c,b,c]$, only two pass the necessary relations below.
 
