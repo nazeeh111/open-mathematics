@@ -29,3 +29,5 @@ Run `lake env lean BoundaryGluing.lean`. All three axiom audits list only `prope
 `PairWiring.lean` starts with an arbitrary permutation of the leaves of two-leaf blocks. For every set of blocks, its twice-as-many wired leaves land in its neighboring blocks, each of capacity two. Hall's theorem therefore gives a bijection of blocks, each joined by an original wire. The theorem `domination` shows that duplicating this bijection preserves each feasible red–blue demand. The same bijection works for every finite family of demands and every assignment of nonnegative weights in an ordered additive commutative monoid. This includes natural, integer, rational and real weights.
 
 Run `lake env lean PairWiring.lean`. Both printed axiom lists contain only `propext`, `Classical.choice` and `Quot.sound`. This proof supplies the single-level alignment step directly from the leaf permutation. Iterating it for nested color rewards still requires the weight expansion and collapse argument in the research note.
+
+[Order-eight quadrant formalization](Quadrant.md) gives the fixed-participant-set theorem and the 268/260 bound from the classified local counts.

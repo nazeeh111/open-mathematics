@@ -1,0 +1,217 @@
+"""Generate or run an exact finite decision problem for a stable-matching threshold."""
+import argparse
+from itertools import permutations
+import json
+from math import factorial
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+
+def any_of(values):
+    values = list(values)
+    if not values:
+        return 'false'
+    if len(values) == 1:
+        return values[0]
+    return '(or ' + ' '.join(values) + ')'
+
+
+def bv(number, width):
+    return f'(_ bv{number} {width})'
+
+
+def xor_path(n):
+    if n & (n - 1):
+        raise ValueError("the XOR control requires a power of two")
+    current = list(range(n))
+    result = []
+    for t in range(n - 1):
+        delta = t ^ (t + 1)
+        for i in range(n):
+            j = i ^ delta
+            if i < j:
+                current[i], current[j] = current[j], current[i]
+                result.append(tuple(current))
+    return result
+
+
+def generate(out, n, target, control, extremal=False):
+    steps = n * (n - 1) // 2
+    rank_bits = max(1, (n - 1).bit_length())
+    bits = target.bit_length()
+    sort = f'(_ BitVec {bits})'
+    one = bv(1, bits)
+    limit = bv(target, bits)
+    names = []
+
+    def emit(line):
+        out.write(line + '\n')
+
+    def bind(name, typ, value):
+        emit(f'(declare-const {name} {typ})')
+        emit(f'(assert (= {name} {value}))')
+        return name
+
+    emit('(set-logic QF_BV)')
+    emit('(set-option :produce-models true)')
+    previous = [bv(i, rank_bits) for i in range(n)]
+    history = [previous]
+    counts = [one] * (1 << n)
+    pinned = xor_path(n) if control else []
+    for t in range(steps):
+        row = [f'p_{t}_{i}' for i in range(n)]
+        names.extend(row)
+        change = []
+        for i, value in enumerate(row):
+            emit(f'(declare-const {value} (_ BitVec {rank_bits}))')
+            if n < 1 << rank_bits:
+                emit(f'(assert (bvult {value} {bv(n, rank_bits)}))')
+            changed = bind(f'change_{t}_{i}', 'Bool', f'(distinct {value} {previous[i]})')
+            change.append(changed)
+            for old in history[:-1]:
+                emit(f'(assert (=> {changed} (distinct {value} {old[i]})))')
+            if control:
+                emit(f'(assert (= {value} {bv(pinned[t][i], rank_bits)}))')
+        emit('(assert (distinct ' + ' '.join(row) + '))')
+        active = bind(f'active_{t}', 'Bool', any_of(change))
+        if t:
+            emit(f'(assert (=> {active} active_{t-1}))')
+        else:
+            # Every nontrivial maximal chain can start with one cycle in this form.
+            starts = [f'(not {active})']
+            for size in range(2, n + 1):
+                first = [(i + 1) % size if i < size else i for i in range(n)]
+                starts.append('(and ' + ' '.join(f'(= {v} {bv(x,rank_bits)})'
+                                                  for v, x in zip(row, first)) + ')')
+            emit('(assert ' + any_of(starts) + ')')
+
+        # Lookup counts[S minus moved men] for every fixed S using n mask passes.
+        restricted = counts[:]
+        for i in range(n):
+            bit = 1 << i
+            for s in range(1 << n):
+                if s & bit and restricted[s] != restricted[s ^ bit]:
+                    expr = f'(ite {change[i]} {restricted[s ^ bit]} {restricted[s]})'
+                    restricted[s] = bind(f'restrict_{t}_{i}_{s}', sort, expr)
+        updated = [one] * (1 << n)
+        for s in range(1 << n):
+            if s.bit_count() < 2:
+                continue
+            outside = any_of(change[i] for i in range(n) if not (s >> i & 1))
+            allow = f'(and {active} (not {outside}))'
+            a, b = restricted[s], counts[s]
+            # Both operands are capped; the subtraction cannot underflow.
+            capped = f'(ite (bvule {a} (bvsub {limit} {b})) (bvadd {a} {b}) {limit})'
+            updated[s] = bind(f'count_{t}_{s}', sort, f'(ite {allow} {capped} {a})')
+        counts = updated
+        previous = row
+        history.append(row)
+    if extremal:
+        # It suffices to represent a normalized profile attaining the global maximum.
+        # A used chord can refer to any row in the entire history, in either direction.
+        for i in range(n):
+            for w in range(n):
+                used = any_of(f'(= {r[i]} {bv(w,rank_bits)})' for r in history)
+                bind(f'used_{i}_{w}', 'Bool', used)
+        for side in ('initial','final'):
+            positions = [f'{side}_topo_{i}' for i in range(n)]
+            for pos in positions:
+                emit(f'(declare-const {pos} (_ BitVec {rank_bits}))')
+            for i in range(n):
+                for j in range(n):
+                    if i == j:
+                        continue
+                    occupied = f'used_{i}_{j}' if side=='initial' else any_of(
+                        f'(and (= {previous[j]} {bv(w,rank_bits)}) used_{i}_{w})'
+                        for w in range(n))
+                    emit(f'(assert (or {occupied} (bvult {positions[i]} {positions[j]})))')
+        for t in range(steps):
+            for i in range(n):
+                for j in range(n):
+                    if i == j:
+                        continue
+                    old_partner_used = any_of(
+                        f'(and (= {history[t][j]} {bv(w,rank_bits)}) used_{i}_{w})'
+                        for w in range(n))
+                    emit(f'(assert (=> (and change_{t}_{i} change_{t}_{j}) {old_partner_used}))')
+    emit(f'(assert (= {counts[-1]} {limit}))')
+    return names
+
+
+def certify(n, rows, target):
+    path = [tuple(range(n)), *rows]
+    men, women = [], []
+    for i in range(n):
+        visited = list(dict.fromkeys(p[i] for p in path))
+        men.append(visited + sorted(set(range(n)) - set(visited)))
+    for w in range(n):
+        visited = list(dict.fromkeys(p.index(w) for p in path))[::-1]
+        women.append(visited + sorted(set(range(n)) - set(visited)))
+    matches = []
+    for p in permutations(range(n)):
+        if all(women[w].index(p.index(w)) < women[w].index(i)
+               for i in range(n) for w in men[i][:men[i].index(p[i])]):
+            matches.append(p)
+    if len(matches) < target or len(set(matches)) != len(matches):
+        raise ValueError("independent blocking-pair certificate failed")
+    return dict(men=men, women=women, stable_matchings=matches)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('size', type=int)
+    parser.add_argument('threshold', type=int)
+    parser.add_argument('--z3', help='run this Z3 executable; otherwise print SMT-LIB')
+    parser.add_argument('--seconds', type=int, default=120)
+    parser.add_argument('--xor-control', action='store_true')
+    parser.add_argument('--extremal', action='store_true', help='add endpoint and rotation support necessary conditions for a maximizer')
+    parser.add_argument('--certificate', type=Path)
+    args = parser.parse_args()
+    n, target = args.size, args.threshold
+    if n < 1 or target < 1 or args.seconds < 1:
+        parser.error('size, threshold and seconds must be positive')
+    if not args.z3:
+        generate(sys.stdout, n, target, args.xor_control, args.extremal)
+        print('(check-sat)')
+        return
+    proc = subprocess.Popen([args.z3, '-in', '-smt2'], stdin=subprocess.PIPE,
+                            stdout=subprocess.PIPE, text=True)
+    with proc.stdin as out:
+        out.write(f'(set-option :timeout {1000*args.seconds})\n')
+        names = generate(out, n, target, args.xor_control, args.extremal)
+        out.write('(check-sat)\n')
+        out.flush()
+        result = proc.stdout.readline().strip()
+        print(result, flush=True)
+        if result == 'sat':
+            rows = []
+            if names:
+                out.write('(get-value (' + ' '.join(names) + '))\n')
+                out.write('(exit)\n')
+                out.flush()
+                raw = proc.stdout.read()
+                def integer(v):
+                    return int(v[2:], 2 if v.startswith('#b') else 16)
+                pairs = re.findall(r'\((p_\d+_\d+)\s+(#[bx][a-fA-F0-9]+)\)', raw)
+                assignment = {v: integer(x) for v, x in pairs}
+                values = [assignment[v] for v in names]
+                rows = [tuple(values[i:i+n]) for i in range(0,len(values),n)]
+            witness = certify(n, rows, target)
+            print('directly verified stable matchings:', len(witness['stable_matchings']),
+                  'among', factorial(n), 'bijections')
+            if args.certificate:
+                args.certificate.write_text(json.dumps(witness) + '\n')
+        elif result == 'unknown':
+            out.write('(get-info :reason-unknown)\n')
+            out.flush()
+            print(proc.stdout.readline().strip())
+        elif result != 'unsat':
+            raise RuntimeError(result or 'solver closed before reporting status')
+    if proc.wait() != 0:
+        raise RuntimeError("solver returned an error")
+
+
+if __name__ == '__main__':
+    main()

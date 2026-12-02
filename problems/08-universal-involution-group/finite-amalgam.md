@@ -38,3 +38,5 @@ To reconstruct the choice of a double cover from the right upper group, run the 
     gap -q -b -T -K 768m -c 'FAOutput:="/tmp/g4-amalgam-factors.g";; Read("build_finite_amalgam.g"); ForceQuitGap(0);'
 
 This construction isolates a possible route to infinitude. It neither constructs an admissible completion nor proves that every infinite $G_4$ must contain these particular marked factors.
+
+If the defect survives with finite conjugacy class, it lies in $Z_{782}$ of the generated subgroup and its conjugacy class size divides $2^{136}$. There must also be a non-split central double cover inside a section of the finite residual. [Finite-orbit argument and its limits](finite-orbit-bound.md)
