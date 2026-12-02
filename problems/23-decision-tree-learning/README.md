@@ -8,6 +8,14 @@
 
 A [blockwise reduction](tolerant-blocks.md) shows that a polynomial-time tolerant tester with any fixed constant enlargement of the leaf budget suffices for unrestricted weakly proper learning. The note proves that polynomially many separate exact-fit verdicts on signed logarithmic-width projections cannot implement such a tester, even at constant error. Constructing the tester remains open.
 
+## Tolerant testing with constant leaf-budget slack
+
+The [revised projection paper](diagonal-projections.pdf) ([LaTeX](diagonal-projections.tex)) gives a sufficient condition for the full learning problem. A polynomial-time tolerant tester may allow any fixed constant factor more leaves on its rejection side. If it distinguishes targets close to b-leaf trees from targets far from trees of that enlarged size, optimizing a constant number of levels at each step produces an ordinary tree of polynomial size in polynomial time. Even a constant-factor estimate of the minimum of uniform error plus a given per-leaf penalty would suffice. The needed estimator remains unknown. It would suffice to supply it only for restrictions of targets with a known outer leaf bound.
+
+The [compiler](code/bicriteria_compiler.py) implements both estimator and tester interfaces. The [tests](code/test_bicriteria_compiler.py) use exact finite optimizers and check 512 configurations of three-bit realizable targets with estimates at opposite permitted endpoints. A [Lean counting certificate](lean/MacroBudget.lean) verifies contraction of the total remaining budget after accounting for node mass. The proof of the error recurrence and the reduction are in the paper.
+
+A hidden address selecting a parity of grouped data bits defeats separate projection verdicts even with any fixed leaf-budget factor at constant uniform error. Equal colors within a group cancel in pairs after projection. Globally the selected parity remains fair until its bits have been fixed. [Finite checks](code/test_grouped_address.py)
+
 ## Common and separate fits on projected truth tables
 
 A [projection study](diagonal-projections.pdf) ([LaTeX](diagonal-projections.tex)) reduces uniform learning to a finite search for one common tree. Randomly identify the original coordinates with signed literals on a logarithmic number of bits and query the resulting truth tables. With high probability, every bounded-size tree consistent with all tables approximates the target. The number of queries and stored labels is polynomial in the original parameters and the proposed output budget. Finding that common tree efficiently remains open.
@@ -79,7 +87,7 @@ Section 4 identifies a separate sufficient condition on the algorithmic side. Su
 From this directory run the following commands with Python 3.10 or newer and Tectonic. The PDF is also buildable from the single LaTeX source with two standard LaTeX passes.
 
 ```sh
-(cd code && python3 -B -m unittest -v test_coset_fourier frontier deferred_greedy test_orbit_learner test_overlap test_overlap_bounds test_address_mask test_nae_compilation test_diagonal_panels)
+(cd code && python3 -B -m unittest -v test_coset_fourier frontier deferred_greedy test_orbit_learner test_overlap test_overlap_bounds test_address_mask test_nae_compilation test_diagonal_panels test_bicriteria_compiler test_grouped_address)
 tectonic paper.tex
 tectonic adaptive-greediness.tex
 tectonic joint-queries.tex

@@ -93,3 +93,10 @@ DiagonalPanels.lean proves that a shallow addressing leaf retains enough unqueri
 
     nstack-extra lean -o "$build_dir/DiagonalPanels.olean" DiagonalPanels.lean
     LEAN_PATH="$build_dir" nstack-extra lean DiagonalPanelsAcceptance.lean
+
+## Budget growth across several levels
+
+MacroBudget.lean proves finite iteration bounds for grouped splits: if allocations sum to at most the parent budget and continuing children have a common depth, their mass-weighted total shrinks whenever the size-slack factor is less than the number of cells at that depth. The integer-slack half-decay case suffices after rounding a constant upward. MacroBudgetAcceptance.lean checks two rounds and tight count examples. These lemmas do not implement a tolerant tester or formalize the full learning reduction.
+
+    nstack-extra lean -o "$build_dir/MacroBudget.olean" MacroBudget.lean
+    LEAN_PATH="$build_dir" nstack-extra lean MacroBudgetAcceptance.lean
