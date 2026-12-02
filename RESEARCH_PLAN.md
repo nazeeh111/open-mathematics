@@ -606,6 +606,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 [Cubic completion and perfect matchings](problems/star-chromatic-index/cubic-completion.md). It suffices to solve connected cubic graphs with a perfect matching. A narrower equivalent family has at most one bridge and a specified end component whenever it has a bridge.
 
+[Extending a fixed cycle factor](problems/star-chromatic-index/factor-extension.md). Fixed three- and four-color factors can need eight and nine total colors. On Petersen every four-color factor reaches a six-color extension in at most three single-edge changes.
+
 <a id="apn-ccz"></a>
 
 ### APN family and CCZ-equivalence to permutations
