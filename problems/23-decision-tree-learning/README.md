@@ -18,6 +18,10 @@ The reduction works for every original target. Two independent encoded lookups m
 
 [Mask and recovery driver](code/address_mask.py) · [Tests](code/test_address_mask.py) · [Lean certificate](lean/AddressMask.lean). Five tests check matrix distance, rank after restrictions, address transformations and the tree decoder. A seeded 16-row, 128-column matrix has minimum row-combination weight 36 against the required 19. The recovery driver accepts a learner as an argument. Its end-to-end toy test uses exhaustive lookup. The deterministic matrix construction and the full learning equivalence have written proofs.
 
+## Proper learning of hidden linear sketches
+
+The [linear-sketch proof](linear-sketch.md) gives a membership-query learner with ordinary coordinate-tree output and time polynomial in the dimension, target size, inverse error and 2^k, where k is the hidden sketch rank. It also gives polynomial-size predictors for correlated affine encodings of the edge-indicator hardness construction, with separate bounds for repeated unpadded factors and a single padded factor. Addressing functions require large sketch rank even to approximate.
+
 ## Testing the edge-indicator hardness construction on uniform bits
 
 The [edge-encoding analysis](uniform-edge.md) shows why biasing vertex flags can make edges frequent enough to sample yet destroy the small-tree YES promise. It gives exact and approximate leaf bounds for independent XOR copies, and a density test for a class of attempted reductions. The full uniform-distribution hardness question remains open.
