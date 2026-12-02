@@ -10,6 +10,8 @@ The seven-to-six reduction received a separate review of the probability bounds,
 
 The Bell-code review independently recovered the tangent loss counts, curvature signs and conditional Pauli-orbit obstruction. A separate read-through confirmed the Eisenstein-integer norm replay, the per-cut scaling and the integer overflow bounds for the rounded tensor. The two endpoint conventions in the phase derivations differ by interchanging all four pairs. The construction note records the conversion.
 
+An independent reviewer checked the rank-five symmetry bound by reducing projective commutators to an isotropic additive code and counting its two lowest nontrivial dual weights. It also checked the involution criterion, the parity bound, both exterior-square projection cases and the signed-graph kernel argument. It also checked the Smith invariant count and the 40-feature bound, the entropy extension to arbitrary real magnitude factors, and the complement-graph proof for independent cube-root edge gates. The positive control is reproduced by the wedge search script.
+
 For reproduction, run these commands from the problem directory with Python 3 (ordinary mode, with assertions enabled).
 
 ```sh
@@ -20,6 +22,10 @@ python3 bell_constraints.py
 python3 bell_tangent.py
 python3 bell_curvature.py
 python3 bell_moment.py
+python3 five_check_code.py
+python3 ternary_edges.py
+python3 parity_probability.py
+python3 wedge_search.py
 python3 support.py
 python3 sector_purity.py
 python3 split_purity.py

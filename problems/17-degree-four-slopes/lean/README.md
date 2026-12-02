@@ -76,3 +76,7 @@ LEAN_PATH="$cover_build" lean ParityProjection.lean
 With the same pinned mathlib environment as `ApollonianRows.lean`, run `lake env lean /absolute/path/to/TwoPort.lean` and `lake env lean /absolute/path/to/CliqueFlow.lean`. Both use Lean 4.19.0 and mathlib commit `c44e0c8ee63ca166450922a373c7409c5d26b00b`.
 
 `TwoPort.lean` verifies the translation and scale aligning the two terminal lines, the common scaling of child displacements, and affine segment-parameter preservation. `CliqueFlow.lean` verifies the circulation port identities, within-clique displacements and the finite linear-form avoidance lemma. The global generic choice, graph decomposition, matching argument and the 8- and 14-slope conclusions have written proofs. Neither these formal checks nor the rational examples settle the unbounded component-size case.
+
+## Sharp six-terminal prism
+
+In the same pinned mathlib environment run `lake env lean /absolute/path/to/TriangularPrism.lean`. The kernel checks degree three at each vertex, the prescribed-direction rigidity equivalence, its determinant interpretation, and absence of collinear reference triples. The reported axioms are propext, Classical.choice and Quot.sound or a subset. The general stress bound and the permutation-chain redraw have written proofs.

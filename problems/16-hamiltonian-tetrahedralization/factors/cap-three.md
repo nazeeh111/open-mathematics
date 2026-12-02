@@ -39,4 +39,6 @@ python3 factors/cap-three.py | /tmp/cap-three
 
 The result is `368 templates, 38713 expanded graphs, 224666 caps passed`. The counts include repeated labeled graphs and caps. The reduction proves coverage for arbitrarily long runs. The tabulation and global theorem are outside the Lean verification.
 
+A stronger two-cycle attachment criterion has [explicit limitations](cap-cycle-limit.md), including a minimum-rank-three type with no cyclic pulling cone.
+
 Nazeeh Abdul-Hadi chose the universal tetrahedralization question and required all-mesh exclusion for a counterexample. OpenAI Codex developed the three-circle template generator, anchored lifting proof and enumeration.
