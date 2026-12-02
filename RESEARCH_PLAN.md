@@ -586,6 +586,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 [A limit of Tait refinements](problems/star-chromatic-index/tait-refinement.md). A ten-vertex cubic graph admits five star colors but needs seven when the coloring refines any proper three-edge-coloring.
 
+[Matching and cycle palettes](problems/star-chromatic-index/matching-palettes.md). Petersen and K₃,₃ require different six-color splits. The connected two-edge sum admits two splits.
+
 <a id="apn-ccz"></a>
 
 ### APN family and CCZ-equivalence to permutations
