@@ -4,8 +4,13 @@ from fractions import Fraction
 from functools import cache
 import random
 import unittest
+from overlap import Leaf
 
 from bicriteria_compiler import Restriction, compile_from_tester, compile_from_value, compile_tree, compiler_parameters
+
+
+def leaf_count(tree):
+    return 1 if isinstance(tree, Leaf) else leaf_count(tree.zero) + leaf_count(tree.one)
 
 
 def exact_error_estimator(n, oracle):
@@ -44,7 +49,7 @@ class BicriteriaCompilerTests(unittest.TestCase):
         self.assertEqual(estimate(Restriction(), 4), 0)
         tree = compile_tree(3, target, estimate, 4, Fraction(1, 2), exact=True)
         self.assertEqual([tree(x) for x in range(8)], [target(x) for x in range(8)])
-        self.assertEqual(tree.leaves(), 4)
+        self.assertEqual(leaf_count(tree), 4)
 
     def test_optimistic_estimator_expands_with_slack_budget(self):
         def parity(point):
@@ -63,7 +68,7 @@ class BicriteriaCompilerTests(unittest.TestCase):
                             slack=2, factor=2, exact=True)
         self.assertIn((2, 1), requests)
         self.assertEqual([tree(x) for x in range(8)], [parity(x) for x in range(8)])
-        self.assertEqual(tree.leaves(), 8)
+        self.assertEqual(leaf_count(tree), 8)
 
     def test_tester_adapter_with_unpromised_acceptances(self):
         def target(point):
@@ -129,7 +134,7 @@ class BicriteriaCompilerTests(unittest.TestCase):
         tree = compile_tree(1, target, exact_error_estimator(1, target), 2, 1,
                             rng=random.Random(197))
         self.assertEqual((tree(0), tree(1)), (-1, 1))
-        self.assertEqual(tree.leaves(), 2)
+        self.assertEqual(leaf_count(tree), 2)
 
 
 if __name__ == "__main__":

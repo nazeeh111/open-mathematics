@@ -2,30 +2,16 @@
 
 from dataclasses import dataclass
 from fractions import Fraction
-from functools import cache
 import math
 import random
 
-from orbit_learner import Tree
+from tester_blocks import build_dt
 
 
 @dataclass(frozen=True)
 class Restriction:
     fixed: int = 0
     ones: int = 0
-
-    def child(self, bit, value):
-        coordinate = 1 << bit
-        return Restriction(self.fixed | coordinate, self.ones | (coordinate if value else 0))
-
-
-@dataclass(frozen=True)
-class _Prefix:
-    bit: int = -1
-    label: int = 1
-    budget: int = 0
-    zero: object = None
-    one: object = None
 
 
 def _ceiling_log2(value):
@@ -73,8 +59,8 @@ def compile_tree(n, oracle, estimator, size, epsilon, slack=1, factor=1,
     log_bound = _ceiling_log2(2 * slots / Fraction(failure))
     samples = 0 if exact else math.ceil(log_bound / (2 * accuracy**2))
 
-    @cache
-    def label_and_loss(restriction):
+    def label_and_loss(mask, point):
+        restriction = Restriction(mask, point)
         if restriction.fixed == full:
             return oracle(restriction.ones), Fraction(0)
         if exact:
@@ -94,57 +80,14 @@ def compile_tree(n, oracle, estimator, size, epsilon, slack=1, factor=1,
             p = Fraction(positives, samples)
         return (1 if p >= Fraction(1, 2) else -1), min(p, 1 - p)
 
-    @cache
-    def estimated_error(restriction, budget):
-        return Fraction(estimator(restriction, budget))
+    def estimated_error(mask, point, budget):
+        return Fraction(estimator(Restriction(mask, point), budget))
 
-    def compile_macro(root, budget, rounds_left):
-        if rounds_left == 0:
-            return Tree(label=1)
+    # The existing planner uses integer expansion. Rounding up preserves the
+    # lower endpoint since permitting additional leaves can only improve fit.
+    return build_dt(n, size, depth, rounds, math.ceil(slack), label_and_loss,
+                    estimated_error)
 
-        @cache
-        def plan(restriction, remaining, allowance):
-            label, value = label_and_loss(restriction)
-            best = _Prefix(label=label)
-            if restriction.fixed == full:
-                return value, best
-            if remaining == 0:
-                for child_budget in range(1, allowance + 1):
-                    active = estimated_error(restriction, child_budget)
-                    if active < value:
-                        value, best = active, _Prefix(budget=child_budget)
-                return value, best
-            if allowance == 1:
-                return value, best
-            free = full ^ restriction.fixed
-            while free:
-                low = free & -free
-                bit = low.bit_length() - 1
-                free ^= low
-                left = restriction.child(bit, 0)
-                right = restriction.child(bit, 1)
-                for split in range(1, allowance):
-                    left_value, left_plan = plan(left, remaining - 1, split)
-                    right_value, right_plan = plan(right, remaining - 1, allowance - split)
-                    score = (left_value + right_value) / 2
-                    if score < value:
-                        value = score
-                        best = _Prefix(bit=bit, zero=left_plan, one=right_plan)
-            return value, best
-
-        def expand(restriction, prefix):
-            if prefix.bit >= 0:
-                return Tree(bit=prefix.bit,
-                            zero=expand(restriction.child(prefix.bit, 0), prefix.zero),
-                            one=expand(restriction.child(prefix.bit, 1), prefix.one))
-            if prefix.budget:
-                return compile_macro(restriction, math.floor(slack * prefix.budget), rounds_left - 1)
-            return Tree(label=prefix.label)
-
-        _, prefix = plan(root, depth, budget)
-        return expand(root, prefix)
-
-    return compile_macro(Restriction(), size, rounds)
 
 def compile_from_tester(n, oracle, tester, size, epsilon, slack=1, factor=1,
                         failure=Fraction(1, 3), rng=None, *, exact_labels=False):
@@ -161,7 +104,7 @@ def compile_from_tester(n, oracle, tester, size, epsilon, slack=1, factor=1,
     factor = Fraction(factor)
     slack = Fraction(slack)
     grid_steps = math.ceil(factor / (2 * accuracy))
-    max_budget = math.ceil(size * slack**rounds)
+    max_budget = size * math.ceil(slack)**rounds
     macro_nodes = 1 << (depth * rounds)
     max_estimates = macro_nodes * (2 * n + 1)**depth * max_budget
     per_test = Fraction(failure) / (2 * max_estimates * grid_steps)

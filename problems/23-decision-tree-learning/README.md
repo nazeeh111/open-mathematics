@@ -6,15 +6,9 @@
 
 ## Learning from tolerant tests
 
-A [blockwise reduction](tolerant-blocks.md) shows that a polynomial-time tolerant tester with any fixed constant enlargement of the leaf budget suffices for unrestricted weakly proper learning. The note proves that polynomially many separate exact-fit verdicts on signed logarithmic-width projections cannot implement such a tester, even at constant error. Constructing the tester remains open.
+The [blockwise reduction](tolerant-blocks.md), now included in the [revised projection paper](diagonal-projections.pdf) ([LaTeX](diagonal-projections.tex)), shows that a polynomial-time tolerant tester with any fixed constant enlargement of the leaf budget suffices for unrestricted weakly proper learning. The revised paper also gives a value-only condition: a constant-factor estimate of the minimum of uniform error plus a given per-leaf penalty would suffice. This estimate is needed only on restrictions of targets with a known outer leaf bound. A polynomial-time estimator remains open.
 
-## Tolerant testing with constant leaf-budget slack
-
-The [revised projection paper](diagonal-projections.pdf) ([LaTeX](diagonal-projections.tex)) gives a sufficient condition for the full learning problem. A polynomial-time tolerant tester may allow any fixed constant factor more leaves on its rejection side. If it distinguishes targets close to b-leaf trees from targets far from trees of that enlarged size, optimizing a constant number of levels at each step produces an ordinary tree of polynomial size in polynomial time. Even a constant-factor estimate of the minimum of uniform error plus a given per-leaf penalty would suffice. The needed estimator remains unknown. It would suffice to supply it only for restrictions of targets with a known outer leaf bound.
-
-The [compiler](code/bicriteria_compiler.py) implements both estimator and tester interfaces. The [tests](code/test_bicriteria_compiler.py) use exact finite optimizers and check 512 configurations of three-bit realizable targets with estimates at opposite permitted endpoints. A [Lean counting certificate](lean/MacroBudget.lean) verifies contraction of the total remaining budget after accounting for node mass. The proof of the error recurrence and the reduction are in the paper.
-
-A hidden address selecting a parity of grouped data bits defeats separate projection verdicts even with any fixed leaf-budget factor at constant uniform error. Equal colors within a group cancel in pairs after projection. Globally the selected parity remains fair until its bits have been fixed. [Finite checks](code/test_grouped_address.py)
+The [compiler interfaces](code/bicriteria_compiler.py) adapt tester verdicts or penalized-risk values to the [existing prefix planner](code/tester_blocks.py), including sampling and confidence allocation. The [tests](code/test_bicriteria_compiler.py) include 512 three-bit configurations with estimates at opposite permitted endpoints. [Lean](lean/MacroBudget.lean) checks the finite budget accounting. The new grouped-parity construction in the paper gives an alternative proof that separate local size verdicts cannot implement the tester, even at constant uniform error and with any fixed size factor. [Finite checks](code/test_grouped_address.py)
 
 ## Common and separate fits on projected truth tables
 
