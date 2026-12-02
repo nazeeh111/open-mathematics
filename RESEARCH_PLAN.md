@@ -35,7 +35,7 @@ The listed result folders are defaults for new work. Existing folders containing
 | [19](#m19) | Efficient convex tiles for the integer lattice | `problems/19-integer-lattice-tiles` |
 | [21](#m21) | Hebbian learning stability | `problems/21-hebbian-learning-stability` |
 | [22](#m22) | Multi-unit prophet inequality | — |
-| [23](#m23) | Polynomial-time proper learning of decision trees | — |
+| [23](#m23) | Polynomial-time proper learning of decision trees | [Partial result and checks](problems/23-decision-tree-learning/) |
 | [24](#m24) | P versus NP | [Open · robust retrieval bounds](problems/24-p-vs-np/) |
 
 Unnumbered target from attachment board #24 · [Star chromatic index of subcubic multigraphs](#star-chromatic-index).
@@ -372,6 +372,8 @@ Recheck exact novelty before work and publication. Deliver a rigorous argument, 
 <a id="m23"></a>
 
 ### 23. Polynomial-time proper learning of decision trees
+
+[Verified partial result](problems/23-decision-tree-learning/) · [Paper](problems/23-decision-tree-learning/paper.pdf). The exact frontier for equivariant extensions limits one coding reduction strategy. The general question remains open.
 
 **Source links:** <https://arxiv.org/html/2206.14431> · <https://arxiv.org/abs/2109.00637> · <https://arxiv.org/html/2409.13096> · <https://arxiv.org/abs/2605.12983>
 

@@ -32,6 +32,8 @@ Public repository for open research in mathematics.
 
 [17 · Slope number at maximum degree four](problems/17-degree-four-slopes/) gives a twelve-vertex 4-regular graph with slope number exactly six. Existence of an absolute bound remains open.
 
+[23 · Proper learning of decision trees](problems/23-decision-tree-learning/) gives the exact leaf-budget tradeoff for translation-equivariant parity extensions and an oracle algorithm for recovering a sparse character under approximate symmetry. The unrestricted learning question remains open. [Paper](problems/23-decision-tree-learning/paper.pdf)
+
 ## Repository layout
 
 - `proofs/` for written proofs.

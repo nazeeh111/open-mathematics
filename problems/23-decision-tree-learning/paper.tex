@@ -1,0 +1,274 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\E}{\mathbb E}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\pc}{\operatorname{pop}}
+\newcommand{\corr}{\operatorname{corr}}
+\title{Small decision trees and parity extensions on the uniform cube}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\begin{document}
+\maketitle
+\noindent\textbf{Contribution.} Nazeeh Abdul-Hadi selected the Blanc--Lange--Qiao--Tan
+problem, specified the uniform membership-query model and weakly proper output,
+and directed the comparison with coding-theoretic hardness and its verification.
+Codex developed the arguments, drafted the text and implemented the checks.
+
+\begin{abstract}
+A linear character on a subspace has many sign-valued completions to the
+Boolean cube. We determine the largest correlation attainable by a tree with a
+given leaf budget over completions that respect the character under translations.
+The answer depends only on the minimum Hamming weight in the dual affine coset
+and a binary digit count. For approximate translation symmetry, proximity to a
+small tree forces a heavy, low-weight Fourier coefficient in that same coset.
+Membership queries recover a low-weight representative in polynomial time
+without a tree learner. This limits a proposed way to transport coding
+hardness to the uniform cube. The general proper learning problem remains open
+in this investigation.
+\end{abstract}
+
+\section{The question and the model}
+The target in Open Problem 1 of \cite{open} is an arbitrary Boolean function
+computable by an ordinary coordinate decision tree with at most $s$ leaves.
+The learner can query any input. It must return an ordinary tree with error at
+most $\varepsilon$ under uniform inputs with probability at least $2/3$ in
+time polynomial in $n,s,1/\varepsilon$. The output may have more than $s$
+leaves. Sign labels and bit labels are equivalent. We suppress repeated
+queries on a path by retaining the consistent child.
+
+The strongly proper, agnostic algorithm of \cite{almost,open} achieves
+$\widetilde O(n^2)(s/\varepsilon)^{O(\log((\log s)/\varepsilon))}$ time
+in the nontrivial parameter range. Even at fixed accuracy the exponent grows.
+The coding reduction of \cite{coding} works with random labeled examples on
+a constructed distribution. Its span and block parity operations retain
+subspace structure. Section 3 of that paper poses uniform hardness via noisy
+parity as a direction. Distribution-free query hardness with a restriction
+on output size \cite{super} also leaves the uniform model unresolved.
+The product-space greedy bound of \cite{product} is exponential in
+$O(\Delta_{\rm opt}D_{\rm opt}\log(e/\varepsilon))$, with average and
+maximum depths as parameters. Even when both depths are $\log_2 s$, that size
+guarantee alone is superpolynomial at fixed error. These are comparisons of
+guarantees, not lower bounds on the algorithms. We found no primary source
+settling the unrestricted question in the literature checked on 2 December 2026.
+
+\section{Character extensions and leaf counts}
+Write $\chi_b(x)=(-1)^{b\cdot x}$ on $V=\F^n$, with uniform expectations.
+Fix a linear subspace $W$ and a character $\chi_a$ on $W$. Its extensions
+as characters of $V$ are indexed by $C=a+W^\perp$.
+An equivariant sign function satisfies
+$f(x+w)=f(x)\chi_a(w)$ for all $x\in V,w\in W$. If we require agreement
+with $\chi_a$ on $W$, impose $f(0)=1$. All extremizers used below do so.
+Put $k=\min_{b\in C}\wt(b)$ and let $\pc(m)$ count the ones in the ordinary
+binary expansion of a nonnegative integer, with $\pc(0)=0$.
+
+\begin{theorem}\label{front}
+For integers $s\ge1$ and $k\ge1$, the maximum of $\E[fT]$ over equivariant sign
+functions $f$ and ordinary trees $T$ of at most $s$ leaves is $t/2^k$, where
+\[
+ t=\max\{j\in\{0,2,\ldots,2^k\}:j+\pc(2^k-j)\le s\}.
+\]
+The corresponding minimum error is $(1-t/2^k)/2$. When $k=0$, the
+maximum correlation is one. In particular the smallest exact tree over
+equivariant completions has $2^k$ leaves.
+\end{theorem}
+\begin{proof}
+Fourier expansion uses $\widehat f(b)=\E_x f(x)\chi_b(x)$. Translating
+by $w$ gives $\widehat f(b)=\chi_{a+b}(w)\widehat f(b)$, so the support
+lies in $C$. A leaf at depth $d$ fixes $d$ distinct coordinates. Its
+indicator is a product of $d$ factors $(1\pm\chi_{e_i})/2$, hence every
+frequency in it has weight at most $d$. A leaf at depth less than $k$
+therefore contributes zero to the correlation.
+
+Cut the tree at depth $k$. Write $j$ for the number of its leaves at
+that depth, including any new leaves made by the cut. They occur in
+sibling pairs. Their total mass is $j/2^k$ and bounds the entire
+correlation from above, even if their original subtrees continue.
+Measure the remaining mass in units of $2^{-k}$. Each shallower leaf
+accounts for a power of two, and these powers sum to $2^k-j$. Combining
+equal powers in pairs proves that at least $\pc(2^k-j)$ such leaves are
+needed. Truncation can only decrease the leaf count.
+
+For attainment take any $b\in C$ of weight $k$ and $f=\chi_b$.
+Order its support coordinates, indexing their assignments as the integers
+$0,\ldots,2^k-1$ in binary. Use singleton leaves for $[0,t)$ and maximal
+aligned dyadic blocks partitioning $[t,2^k)$. To see the block count, take
+the set powers in the binary expansion of $2^k-t$ from largest to smallest,
+laying each block immediately left of the previous right boundary, starting
+at $2^k$. Each boundary is divisible by the next block length. These prefix
+cells tile the cube, so their trie is a full binary tree. Because $t$ is
+even, every complement block has size at least two and zero mean parity.
+Label the singletons correctly and give each block any constant sign.
+This realizes $t/2^k$. For $k=0$ take the constant character.
+\end{proof}
+
+For example, when $k=3$ and $s=5$, the optimum is $4/8$. The four remaining
+assignments form one depth-one leaf. With four leaves the optimum drops to
+$2/8$. Shallow-leaf cancellation for parity and the resulting simpler
+$s/2^k$ bound appear in \cite[Lemma 3.7]{ck}. The digit count accounts for
+the leaves spent outside the depth-$k$ frontier.
+
+\section{Recovery under approximate symmetry}
+For arbitrary $f:V\to\{-1,1\}$ let
+\[
+ \eta=\Pr_{x\in V,w\in W}[f(x+w)\ne f(x)\chi_a(w)],
+ \qquad h(x)=\E_{w\in W}\chi_a(w)f(x+w).
+\]
+Here $x,w$ are independent and uniform. Then $|h|\le1$ and
+$\widehat h(b)=\mathbf1_C(b)\widehat f(b)$ by character orthogonality.
+Since $f$ is a sign, $|f-h|=1-fh$ pointwise, so $\E|f-h|=2\eta$.
+The upper-bound proof of Theorem~\ref{front} applies unchanged to $h$;
+in particular $\E[fT]\le t/2^k+2\eta$ for $k\ge1$.
+
+\begin{theorem}\label{extract}
+If $f$ is within uniform error $\delta$ of a tree $T$ with at most $s$
+leaves and $\alpha=1-2\delta-2\eta>0$, some $b\in C$ satisfies
+\[
+ |\widehat f(b)|\ge\alpha/s,\qquad
+ \wt(b)\le\lfloor\log_2(s/\alpha)\rfloor .
+\]
+\end{theorem}
+\begin{proof}
+$\E[hT]\ge\E[fT]-\E|h-f|\ge\alpha$. One signed leaf contribution
+$\E[h T\mathbf1_L]$ is at least $\alpha/s$.
+Since the leaf has mass $2^{-d}$, this gives $2^{-d}\ge\alpha/s$.
+The indicator expansion from the proof above has $2^d$ terms, each
+of magnitude $2^{-d}$. The absolute contribution is at most the largest
+$|\widehat h(b)|$ among subsets of its queried coordinates. A maximizing
+coefficient is nonzero, lies in $C$, equals $\widehat f(b)$ there and
+has weight at most $d$. Both bounds use the same leaf.
+\end{proof}
+
+\paragraph{Constructive search.}
+Given a basis of $W$, the label on that basis, a failure probability $0<\beta<1$, and a promised lower bound
+$0<\alpha_0\le\alpha$, set $\tau=\alpha_0/s$. Gaussian elimination gives
+an offset and basis for $C$. The Kushilevitz--Mansour prefix search
+\cite{km} can list all coefficients of magnitude at least $\tau$.
+For clarity, the implementation searches only $C$. Modulate $f$ by
+$\chi_a$ to obtain $g$. Let $b_1,\ldots,b_r$ be a basis of $W^\perp$
+and choose $u_i$ with $u_i\cdot b_j=\mathbf1_{i=j}$.
+For prefix $p$ of length $d$, take independent uniform $x\in V$,
+$z\in\F^d$, $w\in W$, set $v=w+\sum_{i\le d}z_i u_i$, and sample
+\[
+                 g(x)g(x+v)(-1)^{p\cdot z}.
+\]
+Averaging over $x$ pairs equal Fourier frequencies. Averaging over $w$
+retains $W^\perp$; averaging over $z$ selects basis coefficients with
+prefix $p$. The expectation is their total squared Fourier mass.
+
+Start at the empty prefix and estimate both children of every retained
+prefix, down to depth $r$. If $r=0$, estimate the empty prefix itself.
+Retain estimates at least $\tau^2/2$ and abort if a level retains more
+than $B=\lfloor4/\tau^2\rfloor$ prefixes. Hence at most
+$M=\max(1,2rB)$ estimates are attempted. Each uses
+$\lceil32\tau^{-4}\ln(2M/\beta)\rceil$ independent samples. Conditional
+on previous choices, Hoeffding's inequality gives failure probability
+at most $\beta/M$ for additive error $\tau^2/4$. With probability
+at least $1-\beta$, Parseval prevents abort, all coefficients of magnitude
+at least $\tau$ survive, and every listed coefficient has magnitude at
+least $\tau/2$. Return the least-weight listed vector after restoring the
+offset. It has weight at most $\lfloor\log_2(s/\alpha_0)\rfloor$.
+The existence bound $\alpha/s$ applies to the guaranteed witness in the
+list; selecting by weight alone guarantees magnitude $\tau/2$.
+The number of queries is at most twice the sample count times $M$. With
+bit vectors, elementary elimination costs $O(n^3)$ bit operations and
+each sample costs $O(n^2)$ plus oracle access and counter arithmetic.
+The bounds are polynomial in $n,s,1/\alpha_0,\log(1/\beta)$.
+
+\section{What the reduction would have to evade}
+For a binary matrix $H$ and syndrome $y$, take $W$ to be the row span
+and assign the sign $(-1)^{y_i}$ to row $i$. First check consistency of
+these labels by elimination. If consistent, $C=\{b:Hb=y\}$. Suppose a
+reduction can simulate coherent ambient queries to $f$ in polynomial
+time and promises the hypotheses of Theorem~\ref{extract} on yes inputs
+with known bounds. On such inputs the search returns a solution of weight
+at most $\lfloor\log_2(s/\alpha_0)\rfloor$ with probability $2/3$.
+If every no-instance lacks a solution of that weight, verifying $Hb=y$ and the
+weight rejects every no input, including ones violating the promises
+about $f$. Thus this proposed reduction already gives a randomized
+syndrome-gap algorithm at the stated parameter cost. For instance, an
+assumed absence of a randomized fixed-parameter algorithm for a gap
+with yes weight $\le k_0$ and no weight $>c k_0$ rules out this type of
+construction if $s/\alpha_0\le2^{c k_0}$ and simulation takes
+fixed-parameter time. This implication constrains the construction alone.
+
+Two other operations illustrate the distinction. A subspace of codimension
+$r'$ has uniform mass $2^{-r'}$. Replacing coordinates by disjoint block
+parities is a linear surjection, so the preimage retains that codimension.
+Testing error supported there loses a factor $2^{r'}$. If
+$r'=O(\log n)$, all $2^{r'}$ solutions in the affine dual coset can already
+be enumerated. Parametrizing the subspace by a basis does give uniform
+independent bits, but a linear label pulls back to an explicit parity whose
+support weight can be read by elimination in the new coordinates.
+
+\paragraph{A sufficient intermediate output for the positive direction.}
+Suppose one could recover a list of restrictions and labels which are actual
+leaves of a single reduced realizing tree and cover uniform mass at least
+$1-\varepsilon$. There is a polynomial-time compiler for this particular
+list. In a nonempty list, if a restriction is empty it is the only surviving
+leaf and supplies the label. Otherwise there is a coordinate fixed by every
+listed restriction: take the root of the hidden tree after conditioning
+on all queries so far and suppressing fixed queries. Query any common
+coordinate, filter inconsistent leaves and delete that literal from the
+survivors. Restricting the hidden tree preserves each consistent listed
+leaf with its tested coordinates restricted in just this way. An empty
+list can be labeled arbitrarily. Each internal query deletes a literal
+and never duplicates a listed restriction, so the total internal node count
+is at most the total input literal count. The compiled tree is correct on
+the covered mass. A realizing $s$-leaf tree has such a list of width
+$\lceil\log_2(s/\varepsilon)\rceil$ after dropping deeper leaves, since
+each dropped leaf has mass below $\varepsilon/s$. This observation uses
+hidden leaf identity; it supplies no algorithm to discover that list
+from membership queries. Arbitrary disjoint subcubes need not have any
+common tested coordinate.
+
+The positive direction still needs a way to choose and combine splits
+for a general target. Even when $W=0$, Theorem~\ref{extract} only produces
+a correlated parity. Expanding this one parity into a tree takes at most
+$s/\alpha_0$ leaves, but its advantage can be small. Repeating with
+reweighted examples changes the distribution in the theorem, and
+intersecting many parity trees can multiply their sizes. We have no
+polynomial bound for that step. The results also leave open reductions
+whose extensions have large translation defect or whose soundness is
+unrelated to a sparse syndrome witness.
+
+\paragraph{Verification and priority.}
+The companion repository includes exhaustive small-cube checks, an
+independent frontier recurrence, a sampled query implementation and
+Lean~4 proofs of capped-tree coverage, the binary digit lower bound, and the scaled leaf-counting implication used in
+Theorem~\ref{extract}. The Fourier identities, concentration argument and
+attaining construction are proved here on paper. We claim no priority
+for Fourier projection, the heavy-coefficient algorithm, or parity
+cancellation. The specific frontier formula and the simultaneous recovery
+bounds are supplied with proofs; the literature search did not establish
+priority for either formulation.
+
+\begin{thebibliography}{9}
+\bibitem{open} G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Open problem: Properly learning decision trees in polynomial time? COLT, 2022.
+\href{https://arxiv.org/abs/2206.14431}{arXiv:2206.14431}.
+\bibitem{almost} G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Properly learning decision trees in almost polynomial time. FOCS 2021.
+\href{https://arxiv.org/abs/2109.00637}{arXiv:2109.00637}.
+\bibitem{coding} C.~Koch, C.~Strassle and L.-Y.~Tan.
+Fast decision tree learning solves hard coding-theoretic problems.
+\href{https://arxiv.org/abs/2409.13096}{arXiv:2409.13096}.
+\bibitem{super} C.~Koch, C.~Strassle and L.-Y.~Tan.
+Superconstant inapproximability of decision tree learning. COLT, 2024.
+\href{https://proceedings.mlr.press/v247/koch24a.html}{PMLR 247}.
+\bibitem{product} A.~Soltani Moakhar, F.~Ghahremani, K.~Banihashem and
+M.~Hajiaghayi. Decision tree learning on product spaces.
+\href{https://arxiv.org/abs/2605.12983v2}{arXiv:2605.12983v2}.
+\bibitem{ck} R.~Chen and V.~Kabanets.
+\href{https://www2.cs.sfu.ca/~kabanets/papers/linsize-eccc.pdf}{Correlation bounds and \#SAT algorithms for small linear-size circuits}.
+Theoretical Computer Science 654, 2016.
+\bibitem{km} E.~Kushilevitz and Y.~Mansour.
+Learning decision trees using the Fourier spectrum.
+SIAM J. Comput. 22 (1993), 1331--1348.
+\href{https://doi.org/10.1137/0222080}{doi:10.1137/0222080}.
+\end{thebibliography}
+\end{document}
