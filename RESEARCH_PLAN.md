@@ -602,6 +602,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 [Triangle expansion](problems/star-chromatic-index/triangle-expansion.md). A five-color neighborhood in a star coloring of the contraction suffices for six after expansion at three distinct terminals.
 
+[Common-neighbor reductions](problems/star-chromatic-index/common-neighbors.md). A minimum-order counterexample contains neither a diamond nor K₂,₃ as a subgraph.
+
 <a id="apn-ccz"></a>
 
 ### APN family and CCZ-equivalence to permutations
