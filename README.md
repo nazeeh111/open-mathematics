@@ -30,6 +30,8 @@ Public repository for open research in mathematics.
 
 [Star chromatic index of subcubic multigraphs](problems/star-chromatic-index/) · Open. A bounded diagnostic tests the coloring constraints on known examples and small multigraphs.
 
+[17 · Slope number at maximum degree four](problems/17-degree-four-slopes/) gives a twelve-vertex 4-regular graph with slope number exactly six. Existence of an absolute bound remains open.
+
 ## Repository layout
 
 - `proofs/` for written proofs.

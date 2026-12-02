@@ -1,0 +1,65 @@
+# Degree-four graphs and the number of slopes
+
+**Partial result, 2 December 2026.** There is a twelve-vertex simple 4-regular graph with slope number exactly six. Consequently any absolute bound in entry 17 must be at least six. The existence of such a bound remains open in this investigation.
+
+## The graph
+
+Let H consist of the complete bipartite graph between {0,1,5,6} and {2,3,4}, with the two additional edges 01 and 56. Take G to be the disjoint union of H and a complete graph on five vertices. Both components are 4-regular. It matters that a drawing of their union has one palette shared by both components.
+
+In a drawing of the complete component no three vertices can be collinear. Otherwise the segment between the outer two contains the middle vertex. Each direction therefore covers at most two of its ten edges. If G uses at most five directions, the complete component uses all five. Jamison's equality theorem then makes its points an invertible affine image of a regular pentagon. Applying the inverse affine map to the entire drawing preserves crossings, distinctness, betweenness, and parallelism. This confines H to the five pentagon directions. [Jamison, *Few slopes without collinearity* (1986)](https://doi.org/10.1016/0012-365X(86)90012-9)
+
+## Why H cannot use those five directions
+
+Write f = (1+√5)/2. Use coordinates in which the direction vectors are
+
+    (1,0), (0,1), (−1,f), (−f,f), (−f,1).
+
+Indeed the map T(x,y) = (−y,x+fy) sends each listed vector to the next and the last to (−1,0). It is linearly conjugate over the reals to rotation by 36 degrees, up to the choice of orientation, since its eigenvalues are exp(±iπ/5). These are the five unoriented directions of an affine regular pentagon: the consecutive side vectors may be chosen as the even powers of T applied to (1,0), and the diagonals are sums of consecutive side vectors. The identity I+T²=fT puts those diagonals in the same palette. Powers of T permute the five directions transitively. A power of T, translation and a nonzero scalar dilation thus place vertex 0 at (0,0) and vertex 1 at (1,0).
+
+Each of 2,3,4 completes a triangle on 01. Its position is the intersection of two nonhorizontal lines of different palette directions, one through each endpoint. This gives twelve points. Enumerate the unordered triples of distinct such points and retain those giving a valid drawing of the five vertices and their seven prescribed edges. There are 86 triples.
+
+For each triple, a prospective vertex 5 must see all three points in palette directions. At most two can lie on one line through 5, since two on the same ray would place the nearer one on an edge to the farther one. Thus intersections of lines of distinct directions through pairs of the triple exhaust the possibilities, including cases with two opposite rays. Retain the positions individually valid with the five vertices already placed. Vertex 6 has the same choices before the final edge is imposed.
+
+| Individually valid positions | Number of triples |
+| ---: | ---: |
+| 0 | 40 |
+| 1 | 28 |
+| 2 | 18 |
+
+For each of the last eighteen triples, the only possible pair puts one endpoint on an edge from the other endpoint to the triple. This exhausts the normalized drawings.
+
+The finite calculation uses the ring of pairs of integers representing a+b f, with f²=f+1. For lines through p,q in different directions d,e, their intersection is p+d det(q−p,e)/det(d,e). The ten direction determinants are units in this ring. Test a third point for collinearity by its determinant and for interior membership by comparing a nonconstant coordinate with both endpoints. All tests include both newly drawn edges and previously drawn edges. The [exhaustive search](palette/search.py) implements the labeled version of this argument.
+
+## A drawing with six slopes
+
+Adjoin direction (1,1) to the displayed five. In order 0 through 6 the following coordinates draw H:
+
+    (0,0), (1,0), (f−1,f−2), (f−1,f−1),
+    (−f,f), (−2,2f−1), (−1,2f−1).
+
+Use the pentagon constructed above for the complete component. Translate its bounding box clear of that of H. Every edge stays in its own box. The exact coordinate checks and the obstruction together establish equality for G.
+
+## Why the union matters
+
+Each component by itself admits a drawing with at most five slopes. For H, put its four-vertex side in the even positions 0,2,4,6 of a regular octagon, and its three common neighbors in positions 1,3,5. Use the matching edges joining positions 0 to 2 and 4 to 6. A chord between indices i and j has direction π/2+(i+j)π/8 modulo π, by subtracting the two unit-circle coordinates. The bipartite edges use the four odd residues of i+j modulo eight. The matching edges both use residue two. No three vertices on the circle are collinear. Thus taking the larger of the two componentwise slope counts can underestimate the number needed for their union.
+
+## Reproduction
+
+From this folder, run the following with Python 3.9 or later, using its standard library.
+
+```sh
+python3 palette/search.py --witness
+python3 palette/search.py --scan 7
+python3 independent.py
+python3 lift.py
+```
+
+The first command checks the labeled tree, the unordered table, and the six-direction drawing including cross-component incidences. The second reproduces the search that found H. The [independent implementation](independent.py) uses a different affine chart and delays all segment-interior tests until the end. It enumerates 220 triples, obtains 1,528 direction-compatible placements and rejects every one on incidence. The final command checks the separate double-cover calculation in the research notes.
+
+## Status, scope and credit
+
+The dated literature recheck found the degree-three upper bound, the degree-five unboundedness construction, and an explicit statement that degree four remains open. The planar bounded-degree theorem applies only to planar inputs. Targeted searches for a later resolution, including 2024–2026 and arXiv, identified none. A separate search for six-slope lower bounds and the seven-vertex component found no priority evidence sufficient for a first-result claim. [Mukkamala and Pálvölgyi](https://domotorp.web.elte.hu/cikkek/slope_new_final.pdf) · [Pach and Pálvölgyi](https://www.combinatorics.org/ojs/index.php/eljc/article/view/v13i1n1) · [Pilatte, introduction](https://jocg.org/index.php/jocg/article/download/3104/2840/8452) · [Keszegh, Pach and Pálvölgyi](https://doi.org/10.1137/100815001)
+
+Nazeeh Abdul-Hadi selected the problem, specified the drawing conventions, and set the verification and publication criteria. OpenAI Codex agents developed the obstruction search, found and checked the coordinates, and drafted the argument and code. The classification of five-point equality cases is Jamison's. No claim of historical priority is made for the example.
+
+The [independent checks](review.md) record the incidence case that changed the verification. The [research notes](routes.md) give the remaining mathematical gap and an ordered-field reformulation for further work. The [Lean verification record](lean/README.md) identifies the checked statements. The full boundedness question has no Lean proof here.

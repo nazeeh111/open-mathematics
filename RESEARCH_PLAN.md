@@ -289,6 +289,8 @@ A subsequent [width-period theorem](problems/14-pallet-loading/phase-peeling.md)
 
 **Resolution.** Prove such a bound, or construct a graph family whose required number of slopes is unbounded. Planar-only drawings or a requirement to use one fixed universal slope set would change the question.
 
+**Partial result (2 December 2026).** A [twelve-vertex 4-regular graph](problems/17-degree-four-slopes/) requires exactly six slopes. The existence of an absolute bound remains open.
+
 **Source:** [Original cited slope-number paper](https://domotorp.web.elte.hu/cikkek/slope_new_final.pdf).
 
 <a id="m18"></a>
