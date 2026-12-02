@@ -1,0 +1,115 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\DeclareMathOperator{\Var}{Var}
+\title{A strict surface-area gap for convex integer lattice tiles}
+\author{Nazeeh Abdul-Hadi}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For convex bodies whose translates by the standard integer lattice tile Euclidean space, the lower limit of the surface-area ratio to the ball of equal volume is at least $1.41912764\ldots$. This answers Question~16 of Novaga and Song negatively. The fixed lattice forces an exponential bound on the mass of a fundamental domain under a translated Gaussian. Applying it to the posterior law of a uniform point observed in Gaussian noise gives a strict finite-dimensional improvement in entropy power. Concavity transfers this improvement to small noise, where the Gaussian perimeter comparison of Novaga and Song detects it.
+\end{abstract}
+\paragraph{Contributions and tool use.}
+Nazeeh Abdul-Hadi selected the precise question, required that the standard integer lattice be retained, and set the criteria for a reproducible proof and formal verification. OpenAI Codex developed the mathematical argument, drafted the manuscript, implemented the checks and performed separate proof audits. The accompanying Lean~4 verification covers selected lemmas; the full theorem is proved below.
+
+\section{The fixed-lattice question}
+Write $S(K)=\mathcal H^{n-1}(\partial K)$, and let $b_n$ denote the surface area of the Euclidean ball of volume one in $\R^n$. A convex body $K$ is an integer tile if the sets $K+z$, $z\in\Z^n$, cover $\R^n$ and have pairwise disjoint interiors. Its boundary is null. Integrating the almost-everywhere tiling identity on the unit cube gives $|K|=1$.
+
+Novaga and Song proved that allowing the translation lattice to vary gives asymptotically optimal ratio $\sqrt2$, and asked whether the standard integer lattice attains the same limit~\cite[Theorem~1 and Question~16]{NS}. Naor and Regev asked the weaker question of order $\sqrt n$ for the surface area~\cite[Question~2]{NR}. Our estimate leaves the order question open.
+
+\begin{theorem}\label{th:main}
+Put $v=(2\pi e)^{-1}$ and $q=\Prob\{|G|\le 1/2\}$ for $G\sim N(0,v/2)$. For any sequence of convex integer tiles $K_n\subset\R^n$,
+\[
+ \liminf_{n\to\infty}\frac{S(K_n)}{b_n}
+ \ \ge\ \sqrt{2(1-2\log q)}\ >\ \sqrt2 .
+\]
+\end{theorem}
+
+\section{A finite-dimensional entropy-power estimate}
+All logarithms are natural. Write $h(W)=-\int p\log p$ for the differential entropy of a vector with density $p$. Let $X$ be uniform on a bounded measurable fundamental domain $K$ for $\Z^n$, up to null sets. For an independent standard Gaussian $Z$ in $\R^n$ put
+\[
+ Y_t=X+\sqrt t Z,\qquad N(t)=v\exp(2h(Y_t)/n),\qquad N(0)=v .
+\]
+
+\begin{lemma}\label{lem:mass}
+For any $a\in\R^n$ and $\beta>0$, the mass of $K$ under $N(a,\beta I_n)$ is at most $\Prob\{|N(0,\beta)|\le1/2\}^n$.
+\end{lemma}
+\begin{proof}
+Partition $K-a$ by the integer translates of $C=[-1/2,1/2)^n$. Translating each piece back to $C$ partitions $C$ up to null sets. In each residue class the representative in $C$ has the least Euclidean norm, by coordinatewise comparison. Folding thus increases the integral of the centered Gaussian density, and its integral over $C$ factors.
+\end{proof}
+
+\begin{lemma}\label{lem:power}
+For $0\le s\le v$, one has $N(s)\ge v+(1-2\log q)s$.
+\end{lemma}
+\begin{proof}
+Costa's theorem gives concavity of $N$ on $[0,\infty)$~\cite{Costa}. The input has finite entropy and bounded support. At $t>0$ the density $p_t$ is positive and smooth; de Bruijn's identity gives
+\[
+ N'(t)=N(t)J(t)/n,\qquad J(t)=\E\|\nabla\log p_t(Y_t)\|^2 .
+\]
+See also~\cite{Rioul}. Since conditioning on $X$ gives $h(Y_t)\ge h(\sqrt t Z)$, we have $N(t)\ge t$. The tangent at $t$ majorizes $N(T)$ for $T>t$; sending $T$ to infinity shows $N'(t)\ge1$. In particular $N(v)\ge2v$ by concavity and continuity at zero.
+
+Write $m_t(y)=\E[X\mid Y_t=y]$. Differentiating the Gaussian convolution yields $\nabla\log p_t(y)=(m_t(y)-y)/t$. Orthogonal projection onto the functions of $Y_t$ in $L^2$ now gives
+\begin{equation}\label{eq:error}
+ \frac1n\E\|X-m_t(Y_t)\|^2=t-t^2J(t)/n\le t-\frac{t^2}{N(t)} .
+\end{equation}
+Indeed the total squared error of the estimator $Y_t$ is $nt$, and its excess over the posterior mean estimator is $t^2J(t)$.
+
+Set $R=N(v)/v\ge2$ and $\beta=v/2$. Given $Y_v=y$, compare the posterior on $K$ with $N(m_v(y),\beta I_n)$ conditioned on $K$. Nonnegativity of relative entropy bounds posterior entropy by the expected negative log density of this reference. Its log normalization contributes at most $n\log q$ by Lemma~\ref{lem:mass}. Averaging and using~\eqref{eq:error} gives
+\begin{align*}
+ \frac{h(X\mid Y_v)}n
+ &\le \tfrac12\log(2\pi\beta)
+ +\frac{\E\|X-m_v(Y_v)\|^2}{2n\beta}+\log q\\
+ &\le \tfrac12\log(2\pi\beta)+1-1/R+\log q .
+\end{align*}
+On the other hand $h(X)=0$ and the entropy chain rule gives $h(X\mid Y_v)/n=\tfrac12\log(v/N(v))=-\tfrac12\log R$. Hence
+\[
+ -\log q\ \le\ \tfrac12\log(R/2)+\tfrac12-1/R .
+\]
+The expression on the right vanishes at $2$ and has derivative $1/(2R)+1/R^2\le1/2$ for $R\ge2$. Thus $R\ge2-2\log q$. The chord between $0$ and $v$ gives the assertion.
+\end{proof}
+
+\section{From entropy growth to surface area}
+We use the comparison of Novaga and Song before their rearrangement to a ball. In their notation $m(u)$ is the mean of the distribution with distribution function $\Phi^{\exp u}$, where $\Phi$ is the standard Gaussian distribution function. It is nonnegative and increasing on $[0,\infty)$, and $m(u)/\sqrt{2u}\to1$ as $u\to\infty$~\cite[\S2.4, proof of Proposition~8]{NS}. For a convex tile and $s>0$, their Proposition~3, equation~(9), gives
+\begin{equation}\label{eq:ns}
+ S(K)\ \ge\ \sqrt{2/s}\ \E m(L),\qquad L=-\log p_s(Y_s).
+\end{equation}
+The variance parameter here is $s$, so the smoothing standard deviation in that comparison is $\sqrt s$.
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Fix $0<s<v$ and write $c=1-2\log q$. The convolution $p_s$ of the indicator of a convex set with a Gaussian is log-concave by the Pr\'ekopa theorem~\cite{Prekopa}. It is bounded by one. The varentropy bound of Fradelizi, Madiman and Wang gives $\Var(L)\le n$~\cite[Theorem~2.3]{FMW}. By Lemma~\ref{lem:power} its mean satisfies
+\[
+ \E L=h(Y_s)\ge n H_s,\qquad H_s=\tfrac12\log(1+cs/v)>0 .
+\]
+For $0<\delta<H_s$, Chebyshev gives $\Prob\{L<n(H_s-\delta)\}\le 1/(n\delta^2)$. Monotonicity, nonnegativity and the above asymptotics of $m$ imply
+\[
+ \liminf_{n\to\infty} \frac{\E m(L)}{\sqrt n}\ge\sqrt{2(H_s-\delta)} .
+\]
+Let $\delta$ decrease to zero. The ball has radius $r_n=\Gamma(1+n/2)^{1/n}/\sqrt\pi$ and $b_n=n/r_n$, hence $b_n^2/n\to1/v$ by Stirling's formula. Applying~\eqref{eq:ns} gives
+\[
+ \liminf_{n\to\infty}\frac{S(K_n)}{b_n}
+ \ \ge\ \sqrt{\frac{2v}{s}\log(1+cs/v)} .
+\]
+Finally let $s\downarrow0$. The right side tends to $\sqrt{2c}$, and $q<1$ makes the inequality against $\sqrt2$ strict.
+\end{proof}
+
+\paragraph{Scope.}
+The Gaussian mass in Lemma~\ref{lem:mass} depends on the Euclidean geometry of the specified lattice. A general determinant-one change of basis also changes the Gaussian covariance. This is the step that distinguishes the fixed-lattice result from the varying-lattice optimum. We do not identify the optimal constant for the fixed lattice.
+
+\begin{thebibliography}{9}
+\bibitem{Costa} M.~H.~M. Costa, \emph{A new entropy power inequality}, IEEE Trans. Inform. Theory 31 (1985), 751--760. \href{https://doi.org/10.1109/TIT.1985.1057105}{doi:10.1109/TIT.1985.1057105}.
+\bibitem{FMW} M. Fradelizi, M. Madiman and L. Wang, \emph{Optimal concentration of information content for log-concave densities}, in High Dimensional Probability VII, Progr. Probab. 71 (2016), 45--60. \href{https://arxiv.org/abs/1508.04093}{arXiv:1508.04093}.
+\bibitem{NR} A. Naor and O. Regev, \emph{An integer parallelotope with small surface area}, J. Funct. Anal. 285 (2023), 110122. \href{https://arxiv.org/abs/2301.02862}{arXiv:2301.02862}.
+\bibitem{NS} M. Novaga and L. Song, \emph{Asymptotic isoperimetry for parallelohedra}, \href{https://arxiv.org/abs/2611.34898v1}{arXiv:2611.34898v1} (2026).
+\bibitem{Prekopa} A. Pr\'ekopa, \emph{On logarithmic concave measures and functions}, Acta Sci. Math. (Szeged) 34 (1973), 335--343.
+\bibitem{Rioul} O. Rioul, \emph{Information theoretic proofs of entropy power inequalities}, IEEE Trans. Inform. Theory 57 (2011), 33--55. \href{https://arxiv.org/abs/0704.1751}{arXiv:0704.1751}.
+\end{thebibliography}
+\end{document}

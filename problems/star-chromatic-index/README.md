@@ -31,3 +31,5 @@ Lean 4.19.0 checks [Pilot.lean](Pilot.lean) with `lean Pilot.lean`. The kernel p
 An independent Codex reviewer replayed the saved results and separately enumerated color partitions up to relabeling. At most four colors on K₄ gave 187 partitions, four proper and zero star colorings. At most five colors on K₃,₃ gave 18,002 partitions, 230 proper and zero star colorings. The reviewer checked both upper witnesses by traversing four-edge walks. The [Stack+ packet](.stackplus-review/8ab61f50154a2c3c727dad7ce9b42dde7a886a938a2aa6be99948e98e9d0185a.zip) pins the pilot, ceiling and results.
 
 The related [Vibe Mathing PR 37](https://github.com/vibemathing/problem-opg-37271-star-chromatic-index-cubic/pull/37) concerns a local recoloring rule on a simple cubic graph. The graph has a five-color witness. The PR leaves its parent conjecture open.
+
+A [follow-up structural attempt](parallel-replacement.md) gives an exact boundary test for restoring a doubled edge with two prescribed stubs and a fixed-exterior obstruction even with free stubs. A global recoloring passes on the same example.

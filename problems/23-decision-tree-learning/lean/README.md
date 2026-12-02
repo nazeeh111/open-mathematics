@@ -1,0 +1,56 @@
+# Leaf extraction certificate
+
+`LeafExtraction.lean` proves the finite counting step in the Fourier leaf
+extraction argument. It works over nonnegative integers scaled by a common
+positive denominator `scale`. The normalized correlation threshold is
+`alpha / scale`, and each leaf stores its depth, its scaled contribution, and
+a list of scaled Fourier coefficient magnitudes.
+
+For a leaf of depth `d`, the theorem assumes that its contribution is at most
+its uniform mass `2⁻ᵈ`, there are at most `2ᵈ` terms, and the sum of their
+magnitudes bounds the contribution multiplied by `2ᵈ`. If the sum of the leaf
+contributions reaches the correlation threshold and there are at most `size`
+leaves, the theorem returns a leaf and one of its terms. Both magnitudes are
+at least `alpha / (scale * size)`, and `2ᵈ ≤ scale * size / alpha`. Lean
+checks these conclusions after clearing denominators.
+
+For the application on the uniform Boolean cube, use the absolute value of
+the signed correlation on each leaf as its nonnegative contribution. The
+leaf indicator's Fourier expansion supplies the term count and triangle
+bound. The expansion and the passage from global correlation to the sum of
+leaf contributions are assumptions of this certificate's application. This
+certificate covers rational data, including all the correlations of Boolean
+functions on the finite cube.
+
+Run from this directory. Lean 4.19.0 uses only its bundled library.
+
+```sh
+build_dir="$(mktemp -d)"
+nstack-extra lean -o "$build_dir/LeafExtraction.olean" LeafExtraction.lean
+LEAN_PATH="$build_dir" nstack-extra lean Acceptance.lean
+```
+
+`Acceptance.lean` imports the proof, checks a fixture that excludes a deeper
+leaf and a coefficient below threshold, and checks a depth-zero equality
+case. Its axiom report lists only `propext` and `Quot.sound`.
+
+## Capped frontier certificate
+
+`Frontier.lean` defines finite full binary tree shapes and their cells at a
+nonnegative depth cap `k`. A leaf at depth `d < k` covers `2^(k - d)`
+cells. Every node at depth `k` contributes one frontier cell, including
+leaves at exactly that depth. The coverage theorem proves that the shallow
+cells and frontier cells sum to `2^k`. The popcount theorem bounds the
+number of shallow leaves below by the number of ones in the binary
+expansion of `2^k - frontierCount`. The proof uses the fact that adding
+a power of two increases the popcount by at most one, including when a
+carry propagates.
+
+```sh
+nstack-extra lean -o "$build_dir/Frontier.olean" Frontier.lean
+LEAN_PATH="$build_dir" nstack-extra lean FrontierAcceptance.lean
+```
+
+`FrontierAcceptance.lean` checks a tight example, a binary carry, and the
+depth-zero convention. The two frontier theorems use only `propext`
+and `Quot.sound`.

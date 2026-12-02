@@ -26,6 +26,8 @@ Public repository for open research in mathematics.
 
 [10 · Binary aperiodic Golay lengths](problems/10-golay-pairs/) excludes lengths 106, 116, 122, 130, 136 and 148. The [paper](problems/10-golay-pairs/paper.pdf) and exact searches establish the length classification through 145. A [companion paper](problems/10-golay-pairs/filter-descent.pdf) proves a lower bound of nine on the effective modular factor degrees of a smallest counterexample. The all-length conjecture remains open.
 
+[19 · Convex integer lattice tiles](problems/19-integer-lattice-tiles/) answers Novaga–Song Question 16 negatively. Every sequence has limiting inferior of the surface-area ratio at least $1.41912764\ldots>\sqrt2$. [Paper](problems/19-integer-lattice-tiles/paper.pdf) · [LaTeX](problems/19-integer-lattice-tiles/paper.tex)
+
 [24 · P versus NP](problems/24-p-vs-np/) remains open. A parameter audit bounds the address width and database length needed by an auxiliary retrieval scheme used in subexponential SAT counting.
 
 [Star chromatic index of subcubic multigraphs](problems/star-chromatic-index/) · Open. A bounded diagnostic tests the coloring constraints on known examples and small multigraphs.
@@ -33,6 +35,8 @@ Public repository for open research in mathematics.
 [17 · Slope number at maximum degree four](problems/17-degree-four-slopes/) gives a twelve-vertex 4-regular graph with slope number exactly six. Existence of an absolute bound remains open.
 
 [22 · Multi-unit prophet inequality](problems/22-multi-unit-prophet-inequality/) certifies a strict drop in the optimal worst-case two-choice ratio from three draws to four. The general adjacent-horizon question remains open.
+
+[23 · Proper learning of decision trees](problems/23-decision-tree-learning/) gives the exact leaf-budget tradeoff for translation-equivariant parity extensions and an oracle algorithm for recovering a sparse character under approximate symmetry. The unrestricted learning question remains open. [Paper](problems/23-decision-tree-learning/paper.pdf)
 
 ## Repository layout
 
