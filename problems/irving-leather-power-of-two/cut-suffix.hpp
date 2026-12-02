@@ -18,7 +18,8 @@ class SuffixBound {
     std::vector<Action> actions;
     std::unordered_map<std::string,int> cache;
     int units;
-    int score_floor, used_limit;
+    int score_floor, used_limit, outside_factors;
+    std::unordered_map<Bits,bool> factor_cache;
 
     static Bits step(Bits seen,const Action &a) {
         Bits next=0;
@@ -28,7 +29,7 @@ class SuffixBound {
     }
 
 public:
-    explicit SuffixBound(int unit_count, int floor=38,int max_used=36): units((1<<unit_count)-1), score_floor(floor), used_limit(max_used) {
+    explicit SuffixBound(int unit_count, int floor=38,int max_used=36, int factors=0): units((1<<unit_count)-1), score_floor(floor), used_limit(max_used), outside_factors(factors) {
         std::array<int,6> p{0,1,2,3,4,5};
         do {
             Bits edges=0; int moved=0;
@@ -44,6 +45,35 @@ public:
         }while(std::next_permutation(p.begin(),p.end()));
     }
 
+    // An inherited factor leaves four edges inside a six-person triple.
+    // The min-cut of the bipartite graph with row/column capacity f must
+    // therefore admit 4f distinct unused edges. Column relabeling is harmless.
+    bool factor_room(Bits used) {
+        if (!outside_factors) return true;
+        const int edges = 36 - __builtin_popcountll(used);
+        if (edges < 4 * outside_factors) return false;
+        // At most four unvisited edges per vertex remain after the central cut.
+        // Four matchings cover them, so the largest f cover at least ceil(fE/4).
+        if (outside_factors >= 4 || outside_factors * edges > 4 * (4 * outside_factors - 1))
+            return true;
+        auto old = factor_cache.find(used);
+        if (old != factor_cache.end()) return old->second;
+        for (int subset = 1; subset < 64; ++subset) {
+            int need = outside_factors * (__builtin_popcount(static_cast<unsigned>(subset)) - 2);
+            if (need <= 0) continue;
+            int capacity = 0;
+            for (int j = 0; j < 6; ++j) {
+                int available = 0;
+                for (int i = 0; i < 6; ++i)
+                    if ((subset & (1 << i)) && !(used & (Bits{1} << (6*i+j)))) ++available;
+                capacity += std::min(outside_factors, available);
+                if (capacity >= need) break;
+            }
+            if (capacity < need) return factor_cache[used] = false;
+        }
+        return factor_cache[used] = true;
+    }
+
     int compute(Bits used,const Weights &w,const Causes &causal) {
         std::array<int,64> union_cause{};
         std::array<bool,64> first{};
@@ -52,7 +82,7 @@ public:
         std::array<int,64> possible{};
         for(const auto &p:actions) if(!(p.edges & used)) {
             ++possible[p.moved];
-            if(p.cycle && __builtin_popcountll(used | p.edges)<=used_limit && union_cause[p.moved]==units) {
+            if(p.cycle && __builtin_popcountll(used | p.edges)<=used_limit && union_cause[p.moved]==units && factor_room(used | p.edges)) {
                 first[p.moved]=true;
                 choices.push_back(&p);
             }

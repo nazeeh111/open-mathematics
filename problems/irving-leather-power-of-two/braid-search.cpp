@@ -145,6 +145,17 @@ void printTrace(int value,const Word &w,std::string tag) {
 }
 
 int main(int argc,char **argv) {
+    std::ofstream exported;
+    if(argc>=3 && std::string(argv[argc-2])=="--export") {
+        exported.exceptions(std::ios::badbit | std::ios::failbit);
+        exported.open(argv[argc-1]); argc-=2;
+    }
+    auto exportHistory=[&](const Word &w) {
+        if(!exported.is_open())return;
+        exported<<"history "<<w.size();
+        for(int x:w)exported<<" "<<x;
+        exported<<'\n';
+    };
     std::ifstream input("latin-maximizers.txt");assert(input);
     std::map<int,std::vector<Word>,std::greater<int>> seeds;
     std::string line;int value=0;
@@ -158,7 +169,7 @@ int main(int argc,char **argv) {
         int radius=argc>2?std::atoi(argv[2]):4;
         std::set<Word> seen,original;
         std::vector<Word> frontier;
-        for(const auto &[v,batch]:seeds)if(argc<4 || v==std::atoi(argv[3]))for(const Word &w:batch){seen.insert(w);original.insert(w);frontier.push_back(w);}
+        for(const auto &[v,batch]:seeds)if(argc<4 || v==std::atoi(argv[3]))for(const Word &w:batch){seen.insert(w);original.insert(w);frontier.push_back(w);exportHistory(w);}
         int best=0,total=0,outside=0;Word witness{}, outsideWord{};
         for(int d=1;d<=radius;++d){
             std::vector<Word> next;int repaired=0;
@@ -170,7 +181,7 @@ int main(int argc,char **argv) {
                     if(!seen.insert(v).second)return;
                     next.push_back(v);
                     if(!defect){
-                        ++repaired;Trace check(v);assert(check.defect==0);
+                        ++repaired;Trace check(v);assert(check.defect==0);exportHistory(v);
                         int score=check.score();
                         if(score>best){best=score;witness=v;}
                         if(score>outside && !check.complementary()){outside=score;outsideWord=v;}
@@ -193,7 +204,7 @@ int main(int argc,char **argv) {
         std::vector<Link> history;std::deque<Pending> queue;int bestId=-1,outsideId=-1;
         for(const auto &[score,batch]:seeds) for(int i=0;i<(int)batch.size();++i) {
             const Word &w=batch[i];int id=history.size();history.push_back({-1,score,i+1,{}});
-            visited.insert(w);original.insert(w);saturated.insert(w);queue.push_back({w,0,id});
+            visited.insert(w);original.insert(w);saturated.insert(w);queue.push_back({w,0,id});exportHistory(w);
         }
         int expanded=0,best=0,depth=0,outside=0;Word witness{},outsideWord{};
         while(!queue.empty() && expanded<cap) {
@@ -207,7 +218,7 @@ int main(int argc,char **argv) {
                 queue.push_back({next,depth+1,id});
                 if(!defect){
                     Trace result(next);assert(result.defect==0);
-                    saturated.insert(next);int v=result.score();
+                    saturated.insert(next);exportHistory(next);int v=result.score();
                     if(v>best && !original.count(next)){best=v;witness=next;bestId=id;}
                     if(v>outside && !result.complementary()){outside=v;outsideWord=next;outsideId=id;}
                 }
