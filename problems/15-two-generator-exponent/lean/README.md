@@ -81,7 +81,7 @@ In the pinned mathlib project run `lake exe cache get Mathlib.GroupTheory.Expone
 
 ## Quotient descent at a maximal prime power
 
-[KernelDescent.lean](KernelDescent.lean) proves that an element of order $p^{n+1}$ keeps that order under a homomorphism if its $p^n$-th power misses the kernel. The quotient version applies directly to the central-subgroup descent in the [order-256 kernel proof](../order-256-kernels.md). Run `lake env lean /absolute/path/to/KernelDescent.lean` in the pinned mathlib project. The classification and group case analysis are outside this lemma.
+[KernelDescent.lean](KernelDescent.lean) proves that an element of order $p^{n+1}$ keeps that order under a homomorphism if its $p^n$-th power misses the kernel. The quotient version applies directly to the central-subgroup descent in the [order-256 kernel proof](../order-256-kernels.md). Run `lake env lean /absolute/path/to/KernelDescent.lean` in the pinned mathlib project. For the arbitrary-exponent reduction, `maximal_order_of_quotient_order_sq` proves that if $x^p$ belongs to a subgroup $K$, the normal subgroup $L$ contains all elements of $K$ killed by $p^{b-2}$, $x^{p^b}=1$, and $xL$ has order $p^2$, then $x$ has order $p^b$ (for $b\ge2$). The classification and group case analysis are outside these lemmas.
 
 
 ## Transvection interpolation over the field of thirteen elements
