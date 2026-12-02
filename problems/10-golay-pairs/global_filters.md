@@ -1,5 +1,7 @@
 # Uniform odd-prime filter classification through degree eight
 
+The [degree-nine extension](degree9-filters.md) raises the lower bound on both effective degrees to ten at every odd prime divisor of a smallest outside-family length.
+
 This is a classification of finite **binary-word filter languages**, not a classification of true Golay pairs. For an odd prime p with a root λ²=−1, use ordinary polynomial reversal W* at its own degree, normalize W(0)=1, and ask whether
 
     A W* = λ B W   in F_p[z]

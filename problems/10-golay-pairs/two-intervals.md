@@ -87,3 +87,7 @@ Every vertex has even degree across the selected edges. Each lag must have half 
 Here is a finite verification of the counts and incidences that covers all $y$. Represent a vertex by $jy+t$, $0\le t<y$. Its color or absence is determined by $j$, whether $t=0$, and the parity of $t$, by the first-half formula and the mirror rule on the final run. The range $0\le jy+t\le9y$ suffices. For a selected lag $ay+b$, $|b|\le2$, the neighbor's block index and whether its residue is zero are fixed by $j,t$ in each of the five boundary classes $t=0,1,2,y-2,y-1$. On $3\le t\le y-3$ they depend only on $j$ and the parity of $t$. The same holds for negative lags. For odd $y\ge9$ both interior parities occur, and replacing $y$ by $y+2$ adds one site of each interior type per complete block. Thus the incidence parity for each site type stays fixed, and each edge count is affine in $(y-9)/2$. Checking $y=9,11$ determines all these affine counts and every incidence parity. The smaller values $3,5,7$ are checked directly by the same program. [Executable verification](two_intervals.py)
 
 The [integer endpoint theorem](two-interval-endpoints.md) constrains the first and last signed blocks for every $m=4ky+1$. A full sign classification of the remaining blocks is open.
+
+The [sign classification for $m=4ky+1$ and $1\le k\le6$](two-interval-rigidity.md) handles every odd gap in those six families.
+
+For every fixed $k$, [the general bound on gap width](two-interval-operator.md) leaves only finitely many possible odd $y$. It gives $y\log y=O(m)$ for this agreement shape.
