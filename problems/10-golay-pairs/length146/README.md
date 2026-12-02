@@ -1,5 +1,21 @@
 # Fold search at length 146
 
+## Complete search result
+
+**No binary aperiodic Golay pair exists at length 146.** The complete GPU enumeration visited all 34,092,088,321 reciprocal-fold representatives in 4,065 disjoint shards. The affine equations were inconsistent in 13,285,026,005 cases. The remaining 20,807,062,316 systems produced 34,091,868,583 cubic lifts. After the ordinary-product test, 71 fibers yielded 72 unordered selector pairs. Restoring the swaps gave 144 ordered cases. Sign parity rejected 140 and the modulo-eight test rejected the other 4. All reported positive fibers and their swaps were re-inverted and enumerated with arbitrary-width polynomials. Lean 4 checked the signed-row exclusions in both orientations for every archived mask pair. [Kernel receipt](../certificates/146-kernel-receipt.json)
+
+The separately compiled CPU scan matched all ranks, lift counts and masks on 228 ascending shards (1,912,602,624 orbit indices). Three additional disjoint checks covered 17,562,625 high indices, including both prescribed nonempty control ranges and the last short shard. Every sign status and the complete index coverage were replayed from the packed checkpoint archive. The GPU supplied the full enumeration. [Full receipt](../certificates/146-run.json) · [Ordered selector table](../certificates/146-selectors.tsv) · [Original GPU and CPU records](../certificates/146-checkpoints.tar.gz) · [Lean sign replay](sign-replay.md)
+
+From this directory the portable replay uses the archived input table and Python's arbitrary-width integer arithmetic. It reads the original records and rechecks the certified count and every retained fiber. A fresh exhaustive GPU calculation is separately available from the coordinator.
+
+~~~sh
+mkdir -p .run
+python3 metal_archive.py ../certificates/146-checkpoints.tar.gz --selectors .run/replayed.tsv --receipt .run/replayed.json
+cmp .run/replayed.tsv ../certificates/146-selectors.tsv
+cmp .run/replayed.json ../certificates/146-run.json
+~~~
+
+
 A binary aperiodic pair at length $146=2\cdot73$ would give two normalized agreement selectors $S,T$ as in the [odd-fold argument](../odd-fold.md). Write $B=z^{73}$, $K=1+B$, $H=1+\cdots+z^{72}$, $J=KH$, $h=z^{145}$. Normalize both selector constants to one. For a fixed mirror selector $S$ its possible partner is the normalized representative of $h/S$ modulo $J$. The fold $D=S\bmod K$ is a palindrome in width 73 with central bit one. The search tests the ordinary polynomial identity $F=ST+J(S\cap T)+h=0$ and then tests the integer signs of every surviving pair.
 
 ## One index for each pair of reciprocal folds
@@ -64,3 +80,17 @@ lean -DwarningAsError=true -o .run/FoldMiddle.olean FoldMiddle.lean
 lean -DwarningAsError=true -o .run/FoldLow.olean FoldLow.lean
 LEAN_PATH=.run lean -DwarningAsError=true FoldCubic.lean
 ~~~
+
+## Independent Metal and ordinary-product checks
+
+[review_metal.py](review_metal.py) compiles the Metal kernel body as a Clang two-lane vector program with address and undefined-behavior sanitizers. It retains the unsigned carryless products, 73-bit shifts and wrap, affine equations, output sentinel and Gray lift iteration. It compares 1,024 products against arbitrary-width arithmetic and checks 106 entire fibers, each with both a normal and a deliberately zero maximum kernel dimension. The latter forces the deferred-fiber branch. This comparison checks the arithmetic independently of Metal execution. [Source-pinned receipt](review-metal.json)
+
+[metal_candidates.py](metal_candidates.py) inverts the selector for every basis change with arbitrary-width ordinary polynomial arithmetic in each reported or deferred fiber and its swap. It compares the entire solution set with the native processor, checks every lag condition and obtains sign certificates from the separate kernel-replay generator. [metal_archive.py](metal_archive.py) checks disjoint GPU ranges, all reported dimensions, mandatory deferred indices, emitted masks, sign summaries and source hashes. For each overlapping CPU range, it compares the full dimension histogram, rejection/lift totals and ordered masks. [high_controls.py](high_controls.py) adds three disjoint CPU replications spanning the two known nonempty high-index fibers and the final short shard. All three use the source-pinned CPU binary and table.
+
+~~~sh
+python3 review_metal.py metal/fold146.metal .run/full/crt73.tsv
+python3 high_controls.py .run/full .run/high-cpu
+python3 metal_archive.py .run/metal-full --cpu-dir .run/full --spot .run/high-cpu --cpu-binary .run/full/folded73 --pack .run/146-metal-checkpoints.tar.gz --selectors .run/146-selectors.tsv --receipt .run/146-run.json
+~~~
+
+The [affine-lift formalization](affine-verification.md) proves closure of inverse variations, the common multiplier, the cubic second-difference theorem and uniqueness of normalized inverses using the ordinary polynomial ring over the field of two elements.

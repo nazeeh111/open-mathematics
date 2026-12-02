@@ -4,6 +4,7 @@
 #include <iostream>
 #include <map>
 #include <set>
+#include <string>
 #include <vector>
 
 constexpr int n = 8;
@@ -65,7 +66,9 @@ std::set<Table> trades(const Table &rank) {
     return result;
 }
 
-int main() {
+int main(int argc, char **argv) {
+    const bool emitTables = argc == 2 && std::string(argv[1]) == "--tables";
+    if (argc != 1 && !emitTables) return 1;
     Row identity{0,1,2,3,4,5,6,7}, order = identity;
     std::vector<Row> automorphisms;
     do {
@@ -83,6 +86,11 @@ int main() {
     int best = 0;
     Table witness{};
     auto score = [&](const Table &r, std::map<int,int> &histogram) {
+        if (emitTables) {
+            for (const Row &row : r) for (int rank : row) std::cout << rank;
+            std::cout << '\n';
+            return 0;
+        }
         int value = Counter(r).count();
         ++histogram[value];
         if (value > best) { best = value; witness = r; }
@@ -111,6 +119,7 @@ int main() {
         second.insert(adjacent.begin(), adjacent.end());
     }
     for (const Table &r : second) score(r,radius2);
+    if (emitTables) return 0;
     auto report = [](const char *name,const std::map<int,int> &histogram) {
         int total = 0;
         for (auto [value,freq] : histogram) total += freq;

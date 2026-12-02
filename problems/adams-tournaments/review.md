@@ -13,3 +13,7 @@ Independent review checked the arc-transitive mixed extension at every length, t
 Independent review confirmed both score-preserving triangle-switch identities and replayed all 2,560 directed-triangle choices in the 1,024 labeled tournaments of order five.
 
 The order-ten reviewer independently compiled the checker, inspected the canonical base generation and minimum-degree reduction, and reproduced all 15,581,512 incident descents. Neither fallback branch was reached. The order-ten result is a C++ exhaustion with a written coverage argument.
+
+Independent review checked the arbitrary-incidence degree-three injection, including its strictness terms, the order-22 direct recount, and the critical-point argument for proportional chain growth against Pemantle–Wilson Theorem 3.5. The finite Paley substitution code also matched 609 independent uncompressed boundary recounts.
+
+The full order-eleven run and final-source replay agreed. A separate reviewer audited the two-vertex coverage and the disjoint-path reuse, checked every used accelerated matrix against direct depth-first search in the complete order-ten control, and repeated the direct comparison on a stride-4096 order-eleven sample (6,378 surviving extensions). The same reviewer replayed the order-35 unique-minimum certificate. These finite exclusions and pivot obstructions do not settle the unrestricted tournament statement.

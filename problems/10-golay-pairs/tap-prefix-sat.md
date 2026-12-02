@@ -27,7 +27,7 @@ The default test triangle is spanned by homogeneous triples ((700011,1900017,610
 
 ## Certified subregions
 
-The archived set contains 479 contradictions. Replaying the coefficient equations, then taking the exact union of their spacing regions, gives the following percentages of the area of the open triangle. The percentages measure spacing ratios. Each coefficient family still has uncovered points.
+The archived set contains 479 contradictions. Replaying the coefficient equations, then taking the exact union of their spacing regions, gives the following percentages of the area of the open triangle. The percentages measure spacing ratios. Each family has uncovered points in this initial archive. The supplementary certificates below extend its coverage.
 
 | Side of the second tap | Absolute second lift parameter | Excluded area |
 | --- | ---: | ---: |
@@ -44,3 +44,31 @@ gzip -dc certificates/unpaired-guards.jsonl.gz > .fold-run/sparse/replay-guards.
 python3 tap_guard_verify.py .fold-run/sparse/replay-guards.jsonl > .fold-run/sparse/replay-coverage.json
 cmp .fold-run/sparse/replay-coverage.json certificates/unpaired-guard-coverage.json
 ~~~
+
+## Exclusion for both placements when the second lift has magnitude two
+
+For either placement of the second tap, neither field root admits a positive binary word when $|h|=2$. On the left the additional 77 guard records are combined with the prefix obstruction $d-2t<r$ proved for every feasible word in [the left-tap argument](unpaired-left.md). Thus the half-plane $d-2t>r$ and its boundary $d-2t=r$ can be removed before the geometric union. On the right 218 additional records suffice on their own together with the original archive. After restriction to the relevant sign orbits, 117 contradictions on the left and 300 on the right are replayed. Every one of the sixteen resulting regions covers the entire open spacing triangle, including all rational lines and individual interior points. The [left receipt](certificates/unpaired-left-two.json) and [right receipt](certificates/unpaired-right-two.json) list the cases separately.
+
+~~~sh
+python3 unpaired_branch_audit.py left 2 certificates/unpaired-guards.jsonl.gz certificates/unpaired-left-two.jsonl.gz
+python3 unpaired_branch_audit.py right 2 certificates/unpaired-guards.jsonl.gz certificates/unpaired-right-two.jsonl.gz
+~~~
+
+Independently, fix coprime positive integers $a<b$ and set $r=as$, $t=bs$. For $(a,b)$ equal to $(1,2),(1,3),(2,3),(1,4),(1,5)$, both placements and all coefficients are excluded at every positive scale. The [projected proof archive](certificates/unpaired-fixed-ratios.json.gz) supplies coefficient contradictions whose affine guards restrict to intervals and points in $0<s/d<1/(2b)$. The verifier checks each contradiction and covers every interval between critical values, as well as each interior critical value itself. For example, the following command checks the full ray $t=3r$.
+
+~~~sh
+python3 tap_fixed_ratio.py 1 3 certificates/unpaired-fixed-ratios.json.gz
+~~~
+
+## Classification of all asymmetric spacings
+
+With $|h|=1$, the right placement has no positive modular word. The left placement has precisely one possible spacing, $(r,t,d)=(3s,4s,9s)$, where $s$ is a positive integer. Two normalized triples $(c,h,\lambda)$ survive there, $(-2,-1,3)$ and $(2,-1,2)$. The [left receipt](certificates/unpaired-left-one.json) checks 943 records and the [right receipt](certificates/unpaired-right-one.json) checks 729. The geometric test includes the independently proved large-gap restrictions in [the left-tap proof](unpaired-left.md); on the left it also inserts the two equations $3r=d$, $9t=4d$ solely for the indicated coefficient cases. Every other point must satisfy a certified exclusion. Together with the magnitude-two receipts above this covers all 32 normalized cases.
+
+For the first exceptional case put $x=z^s$. In ascending exponent order the factor and cofactor of $W(x)$ over the field of five have coefficients $(1,2,0,4,2)$ and $(1,3,4,1,2,4)$. In the second case the corresponding coefficient lists are $(1,3,0,1,2)$ and $(1,2,4,4,2,1)$. The first cofactor is antireciprocal and the second reciprocal. Substituting $x=z^s$, cancelling the cofactor in the ordinary polynomial equation, and adjusting the root sign in the antireciprocal case leaves the dilated quartic in both cases. The [quartic block argument](reflected-five-equal.md) gives an actual binary Golay pair of length $n/10$ for a binary Golay input of length $n$. The degree-nine filters have binary length-ten words at $s=1$; repeating each individual sign column $s$ times gives a modular word for the dilation.
+
+~~~sh
+python3 unpaired_branch_audit.py left 1 certificates/unpaired-guards.jsonl.gz certificates/unpaired-left-one.jsonl.gz
+python3 unpaired_branch_audit.py right 1 certificates/unpaired-guards.jsonl.gz certificates/unpaired-right-one.jsonl.gz
+~~~
+
+The [arbitrary-degree sparse-filter theorem](sparse-filters.md) forces the prime to be five whenever there are four occupied terms. The [reflected interior](reflected-five-equal.md), [midpoint](midpoint-strips.md), and asymmetric cases now give the same $n/10$ descent. Consequently both modular factor orientations of a *smallest* outside-family Golay pair have at least five nonzero terms at every odd prime dividing its length.

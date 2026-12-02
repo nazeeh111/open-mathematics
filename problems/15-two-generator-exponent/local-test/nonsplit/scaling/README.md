@@ -1,5 +1,7 @@
 # Sparse power rows for the nonsplit class-two construction
 
+The later [global separating certificate](fixed-parity/README.md) proves that the distinguished target survives the full bad-power relation span. The calculations below record the intermediate reduction.
+
 The [oracle](oracle.py) maps any signed word with fourth power trivial in the affine quotient to its exact normalized eighth-power row. It represents 253,789,185 possible scalar coordinates by lists of nonzero entries. It performs no global elimination.
 
 Let Q=Mat₂(F₄)⋊SL₂(4). Map F=〈x〉*〈a | a³=1〉*〈d | d⁵=1〉 onto Q with x the identity-matrix translation and a,d in the linear complement. In the [existing field encoding](../../sylow.py) these images are (65,65), (0,45) and (0,47). Here 45 is the specified order-three generator and 47 is the product of the upper transvection with that generator. The graph construction checks that their images generate all 15,360 elements. Write R for the kernel. In an extension by a 2-group, order-three and order-five representatives can be chosen over their cyclic images. The map from F imposes these two torsion relations without needing a simultaneous section on the whole linear complement.

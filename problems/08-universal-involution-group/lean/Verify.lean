@@ -114,3 +114,7 @@ end InvolutionVerification
 #print axioms UniversalInvolutionGroup.GroupLaws.triple_product_one
 
 #print axioms UniversalInvolutionGroup.GroupLaws.perfect_centralizes_upper
+
+#print axioms UniversalInvolutionGroup.GroupLaws.second_center_commutes_bracket
+
+#print axioms UniversalInvolutionGroup.GroupLaws.comm_conj_eq_comm_bracket

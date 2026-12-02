@@ -4,6 +4,10 @@
 
 **What remains to prove.** Every simple irreducible triple admits a rank-two first projection $P$ that preserves orthogonality and makes the three Bob support planes invariant under a common antiunitary squaring to $-I$. The other input classes already have finite protocols. Writing $Q_i=U_iPU_i^*$, this first measurement has a perfect continuation on both outcomes exactly when $\|Q_0+Q_1+Q_2\|_{\rm op}\le2$. Whether one can always choose such a $P$ with this inequality is open. An exterior-square pencil proves existence of the geometric split and gives a rational interval certificate of strict success on a neighborhood. [Reduction and remaining inequality](pencil-reduction.md) · [Certified example](feedback-chart/pencil/) · [Quartic continuation test and limits of node searches](pencil-score.md) · [Fourteen critical parameters](pencil-polar.md)
 
+[Compression to the solved qutrit problem](qutrit-compression.md) fails on a dense relatively open set of simple irreducible inputs, even approximately on a single arbitrarily rare product outcome. This set includes a certified neighborhood with a two-message discrimination protocol.
+
+A [conditional Gram matrix obstruction](gram-certificates.md) rules out a positive LOCC error certificate from every quadratic or positively homogeneous function of the conditional overlaps satisfying the local concavity test.
+
 **When the first measurement leaves a qubit.** For any fixed orthogonal pure-state ensemble on a qubit and a qudit, arbitrarily small LOCC error implies an exact protocol with at most two messages. The proof bounds the two-message error by a constant times the fourth root of the error of the original protocol, uniformly in its round count. For the quaternionic branches above the spectral threshold is also exact for PPT measurements. A binary filter followed by an Alice basis measurement attains perfect LOCC success at or below the threshold. [Closure theorem](qubit-closure.md) · [Threshold proof](spin-completion.md) · [Explicit filters](spin-transition.md)
 
 | Question | Result and evidence |
@@ -31,7 +35,7 @@ The target quantifies over all orthogonal triples of pure maximally entangled st
 - Lim gives a one-copy, two-message protocol in all sufficiently large dimensions. The bound involves unevaluated constants, and the discussion explicitly leaves smaller dimensions unresolved. [Lim, Theorem 1 and discussion](https://arxiv.org/html/2610.04288v1)
 - Liu, Chen and Chen discuss assistance for a two-qubit input and give a two-round construction. The accessible publisher preview specifies a nonmaximally entangled auxiliary pair in Section 3. Tensoring a target with that pair gives a nonuniform marginal, outside the present maximal-entanglement hypothesis. The full hypotheses of their Theorem 1 were inaccessible in this check. [Publisher record and section preview](https://doi.org/10.1016/j.aop.2026.170432)
 
-Searches included “three orthogonal maximally entangled states C4 C4 two-way LOCC”, “ququad triple one copy”, and work appearing after Lim's October preprint through 29 November 2026. No existing resolution of the exact dimension-four problem was located.
+Searches included “three orthogonal maximally entangled states C4 C4 two-way LOCC”, “ququad triple one copy”, and work appearing after Lim's October preprint through 2 December 2026. No existing resolution of the exact dimension-four problem was located.
 
 ## A universal binary projective first measurement
 
