@@ -25,3 +25,5 @@ Run `python3 feedback-chart/pencil/check_node_feedback.py` and `python3 check_ze
 - On the second input, fix the first ray coordinate to one and use the six real coordinates of the remaining three complex entries. The checker verifies a contraction on a box of radius $10^{-8}$ for the six real and imaginary overlap equations. The derivative variation estimate uses that each Hessian entry has magnitude at most two for a unitary relative. The preconditioner is the inverse of the midpoint Jacobian. Its fixed point gives an exact hollow ray, and [hollow-ray completion](hollow-ray.md) supplies a projective one-way protocol. Transpose symmetry again gives both directions.
 
 The component theorem is a written argument. The numerical constants and exact examples are checked in Python; the unrestricted existence question remains outside the Lean verification.
+
+The [kernel orientation calculation](kernel-parity.md) shows that the parity guaranteed by the degree-nine kernel maps can lie entirely on an unsuccessful component.
