@@ -596,6 +596,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 [Two-edge cuts](problems/star-chromatic-index/two-edge-cut.md). A minimum counterexample cut with smaller non-triple capped shores requires both shores to have star index six. Cubic examples show why arbitrary six-colorings need interior recoloring.
 
+[Doubled edges on short cycles](problems/star-chromatic-index/short-doubled-cycles.md). No minimum-order counterexample has a doubled edge on a triangle, square or pentagon. A fixed-exterior obstruction occurs on a six-cycle.
+
 <a id="apn-ccz"></a>
 
 ### APN family and CCZ-equivalence to permutations
