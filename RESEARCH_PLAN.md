@@ -598,6 +598,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 [Doubled edges on short cycles](problems/star-chromatic-index/short-doubled-cycles.md). No minimum-order counterexample has a doubled edge on a triangle, square or pentagon. A fixed-exterior obstruction occurs on a six-cycle.
 
+[Triangle expansion](problems/star-chromatic-index/triangle-expansion.md). A five-color neighborhood in a star coloring of the contraction suffices for six after expansion at three distinct terminals.
+
 <a id="apn-ccz"></a>
 
 ### APN family and CCZ-equivalence to permutations
