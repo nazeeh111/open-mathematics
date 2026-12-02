@@ -610,6 +610,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 [Extending a fixed cycle factor](problems/star-chromatic-index/factor-extension.md). Fixed three- and four-color factors can need eight and nine total colors. On Petersen every four-color factor reaches a six-color extension in at most three single-edge changes.
 
+[Square subdivision](problems/star-chromatic-index/square-subdivision.md). Subdividing a triangle edge preserves six-colorability with at most two spoke changes, a sharp bound. A minimum counterexample has no square through a degree-two vertex.
+
 <a id="apn-ccz"></a>
 
 ### APN family and CCZ-equivalence to permutations
