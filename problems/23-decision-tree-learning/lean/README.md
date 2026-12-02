@@ -113,3 +113,5 @@ IndexedLabels.lean proves that toggling one designated coordinate in selected bl
 Run `nstack-extra lean OverlapSoundness.lean` with the pinned toolchain. The theorems multiply local integer likelihood bounds, sum dominated weights over an event, and bound the abstention count after edge deletion by the three exception counts. The freezing lemma bounds finite pair disagreements for the coordinate sampler. The Fourier identities and sampling guarantee have written proofs. The cover gap, adaptive sampling construction, pigeonhole totality argument and fixed-parameter time bound are proved in the accompanying paper.
 
 Run `nstack-extra lean RandomSplit.lean` to verify the finite mass comparison for random gate and payload splits. The comparisons of Fourier scores and the subtree concentration bound are proved in the influence-ranking paper.
+
+Run `nstack-extra lean Lookahead.lean` for the integer squared-bias identity and its iteration over a completed fair walk. The linear-code masking, adaptive-tree comparison and hidden-address learner are proved in Section 6 of the influence-ranking paper.
