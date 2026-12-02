@@ -9,6 +9,7 @@ from itertools import permutations, product
 from typing import NamedTuple
 
 from closure import maekawa
+from orientation_profiles import universal_order
 from run_kernel import reduce_run
 from strip_join import hinges, orders
 from succinct import input_valid, lower_is_first
@@ -221,6 +222,9 @@ def solve(n, bits):
     reduction = reduce_run(n, bits)
     if not maekawa(n, bits):
         return None
+    by_profile = universal_order(n, bits)
+    if by_profile is not None:
+        return by_profile
     whole = reduction.whole_order()
     if whole is not None:
         return whole
