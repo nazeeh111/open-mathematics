@@ -62,3 +62,16 @@ python3 six_tap_charts.py certificates/six-tap-29-cores.json certificates/six-ta
 ~~~
 
 The unrestricted length conjecture and existence at length 164 remain open.
+
+## Additional restriction at 17
+
+At $p=17$ a Golay-compatible six-term filter must have **degree at least 28 after dividing its exponents by their common spacing**. Write the original support as $0,i,j,k,l,d$. If its exponents have a common divisor $g$, grouping the two binary words by their index modulo $g$ gives ordinary modular words for the compressed filter in every nonempty residue class. Simultaneously negating both sign rows preserves the equation. A positive word can be repeated as often as required. Thus an impossibility for the normalized positive word excludes arbitrary common dilations. The Gaussian short-lift screen is applied to the original Golay input; the decimated rows need only satisfy the modular equation. If a decimated channel begins with opposite signs, change the sign of the second row and change the selected root. Equivalently, retain the channel containing index zero, whose normalized signs are already $(1,1)$.
+
+For each degree $5\le d\le27$, enumerate all four distinct interior exponents with gcd one together with $d$. Identify the ordered shell shape and use all admissible **raw** coefficients for that shape. The input generator gives 11,872 coefficient lists across the shapes; it applies the shell conditions at every delay and the short-lift test. It retains each actual left/right placement. For each support and coefficient list, the prefix search starts at $(1,1)$. At the next unfilled index $j$ compute the residual $c$ using only earlier positions and zeros outside the word. The missing contribution is $4(A_j-B_j)$ modulo 17. For $c=0$ there are two equal choices. For $c=\pm8$ there is one opposite choice, and any other value kills the branch. The program attempts to reach $3d+2$ positions. It records the entire filter for separate checking if the branch reaches that target or if the search exceeds 40,000 nodes. An actual finite word would extend to the target by repetition.
+
+This gives 18,572,384 support/coefficient inputs. Of these, 8,578 are passed to the [cluster and direct-prefix proofs](six-tap-17-clusters.md). Every one is excluded, so no threshold is used as a negative decision. The [compressed native transcript](certificates/six-degree17-capped.log.gz) lists the per-degree totals and the exact inputs sent for separate proof.
+
+~~~sh
+python3 six_tap_degree17.py .fold-run/six-degree17
+python3 six_tap_clusters.py
+~~~
