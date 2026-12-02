@@ -35,3 +35,24 @@ theorem eventBound (atoms : List (Nat × Nat)) (factor : Nat)
     exact Nat.add_le_add head tail
 
 end OverlapSoundness
+
+namespace OverlapSoundness
+
+/-- On each sample, survival is guaranteed unless the selector was invalid,
+disagreed with the tree, or returned a deleted witness. -/
+theorem deletionCount {α : Type} (samples : List α)
+    (abstains invalid disagrees deleted : α → Bool)
+    (cause : ∀ x ∈ samples, abstains x = true →
+      invalid x = true ∨ disagrees x = true ∨ deleted x = true) :
+    samples.countP abstains ≤ samples.countP invalid +
+      samples.countP disagrees + samples.countP deleted := by
+  induction samples with
+  | nil => simp
+  | cons x xs ih =>
+    have tail := ih (fun y hy => cause y (by simp [hy]))
+    have head := cause x (by simp)
+    cases ha : abstains x <;> cases hi : invalid x <;>
+      cases hs : disagrees x <;> cases hd : deleted x <;>
+      simp_all [List.countP_cons] <;> omega
+
+end OverlapSoundness

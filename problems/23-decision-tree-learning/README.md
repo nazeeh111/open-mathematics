@@ -4,11 +4,13 @@
 
 [Read the paper](paper.pdf) · [LaTeX source](paper.tex) · [Lean verification scope](lean/README.md)
 
+The July 2026 testable proper learner runs in $(n/\varepsilon)^{O(\log(s/\varepsilon))}$ time and uses the almost-polynomial uniform learner as an ingredient. [Bun, Desai and Ferreira Pinto Jr., Theorems 4.13–4.15](https://arxiv.org/html/2607.15645v1#S4.SS3.SSS3).
+
 ## Conditional hardness for overlapping search
 
-The [overlapping-search paper](overlapping-search.pdf) ([LaTeX](overlapping-search.tex)) gives a deterministic reduction from multicolored Clique. Assuming no bounded-error randomized fixed-parameter algorithm for Clique, even inverse-polynomial uniform error is hard for searching an explicit cover with a promised short exact tree. Every input has a witness. Several witnesses can be valid on the same input, and the construction supplies no membership oracle for a single-valued short-tree selector. The Boolean learning question remains open.
+The [overlapping-search paper](overlapping-search.pdf) ([LaTeX](overlapping-search.tex)) gives a deterministic reduction from multicolored Clique. Assuming no bounded-error randomized fixed-parameter algorithm for Clique, even inverse-polynomial uniform error is hard for searching an explicit cover with a promised short exact tree. Every input has a witness. Several witnesses can be valid on the same input, and the construction supplies no membership oracle for a single-valued short-tree selector. Section 6 shows that efficiently sampling any sufficiently accurate short-tree selection rule on these YES instances would itself find a clique. The same obstruction covers approximate public simulation of its indexed-parity encoding. The Boolean learning question remains open.
 
-[Cover and decoder constructors](code/overlap_gadget.py) · [Adaptive sampling check](code/test_overlap_tilt.py) · [Lean transcript inequalities](lean/OverlapSoundness.lean). Run `python3 -B -m unittest -v test_overlap_gadget test_overlap_tilt test_overlap_totality` in the code directory and `nstack-extra lean OverlapSoundness.lean` in the lean directory. The parameterized reduction and probability bounds are proved in the paper.
+[Cover and decoder constructors](code/overlap_gadget.py) · [Adaptive sampling check](code/test_overlap_tilt.py) · [Lean transcript inequalities](lean/OverlapSoundness.lean). Run `python3 -B -m unittest -v test_overlap_gadget test_overlap_tilt test_overlap_totality test_selector_extraction` in the code directory and `nstack-extra lean OverlapSoundness.lean` in the lean directory. The parameterized reduction and probability bounds are proved in the paper.
 
 ## A necessary consequence for explicit partition search
 

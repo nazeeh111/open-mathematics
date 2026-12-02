@@ -110,4 +110,4 @@ IndexedLabels.lean proves that toggling one designated coordinate in selected bl
 
 ## Overlapping search transcripts
 
-Run `nstack-extra lean OverlapSoundness.lean` with the pinned toolchain. The two theorems multiply local integer likelihood bounds and sum dominated weights over an event. The cover gap, adaptive sampling construction, pigeonhole totality argument and fixed-parameter time bound are proved in the accompanying paper.
+Run `nstack-extra lean OverlapSoundness.lean` with the pinned toolchain. The theorems multiply local integer likelihood bounds, sum dominated weights over an event, and bound the abstention count after edge deletion by the three exception counts. The cover gap, adaptive sampling construction, pigeonhole totality argument and fixed-parameter time bound are proved in the accompanying paper.

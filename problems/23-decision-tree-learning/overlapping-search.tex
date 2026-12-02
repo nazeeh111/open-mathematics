@@ -20,7 +20,7 @@ all but an inverse-polynomial fraction of uniform inputs is computationally
 hard, assuming randomized multicolored Clique has no fixed-parameter
 algorithm. The subcubes cover every input and can overlap. The reduction gives the missing
 uniform soundness for a relational version of the proof-search approach.
-Transferring the hardness to a single-valued Boolean target remains open.
+Moreover, merely sampling a valid selector that agrees sufficiently well with a short tree would already give a randomized fixed-parameter Clique algorithm. Transferring hardness to Boolean learning remains open.
 \end{abstract}
 \section{The search problem}
 A list of subcubes of a Boolean cube is given explicitly as conjunctions
@@ -188,12 +188,113 @@ of $k$. Accept exactly when a verified output has error at most $1/N$.
 The construction is deterministic, and only YES search can err. This gives the prohibited randomized fixed-parameter
 algorithm.
 
+\section{Why evaluating a short-tree selector would already find a clique}
+Call an edge \emph{extendible} if it belongs to at least one multicolored
+$k$-clique of the given graph $G$. Fix the construction and all size
+parameters for $G$, including $N$. For this argument alone delete every
+extendible edge. The resulting graph $G^-$ has no multicolored clique.
+The proof of the missed-fraction guarantee applies to every list of at
+most $H$ surviving edges. Keep deleted row blocks as independent raw
+bits with empty cover rows. Hashes, bad masks, columns, pigeon blocks
+and the validity of every surviving witness are unchanged. Empty rows do
+not affect the missed-fraction bound. Hence Section~4's NO estimate
+applies on the original input cube.
+
+Let $S(z)$ be any selection rule on uniform inputs, possibly randomized.
+Let $T$ be a deterministic $L$-leaf tree. Write $\theta$ for the probability
+that $S$ fails to return a valid witness and $\eta=\Pr[S(z)\ne T(z)]$,
+including any evaluator randomness. Write $v$ for the probability that
+$S$ returns a valid original witness on an extendible row. Convert $T$
+to a certified predictor for $G^-$ by abstaining on deleted labels and
+verifying surviving labels at their leaves. With
+$L'=L(1+\max(\ell_r+\ell_c,2\log_2 P))$, its abstention probability is
+at most $\theta+\eta+v$. Indeed, whenever $S$ is valid, agrees with
+$T$, and names a surviving or pigeon witness, the verifier accepts. Thus
+\[
+        v \ \ge\ p/2-L'2^{-D}-\theta-\eta.                 \tag{1}
+\]
+This subtraction counts the disagreement event just once. Neither the
+inequality nor its proof requires $S$ to select from one particular clique.
+
+Suppose an FPT evaluator on uniform inputs supplies such outputs for every
+YES graph, with $L\le F(k,a)N^c$ for computable $F$ and an exponent $c$
+independent of $k,a$. Suppose the construction works for arbitrarily large
+fixed $a$, with $\theta+\eta\le p(k,a)/8$ at sufficiently large,
+computably bounded instance sizes. In particular an exact, always-valid
+selector represented by a tree of that size qualifies. Choose $a>c+3$.
+For all $N$ above another computable threshold, (1) gives $v\ge p(k,a)/4$.
+Only a sample of the reported edge is needed; the approximating tree is
+never supplied to the algorithm.
+
+Run the evaluator on a fresh uniform input. If it returns an original
+edge, keep its two endpoints, drop their parts, and restrict every
+remaining part to their common neighbors. Continue with the new graph.
+An extendible edge leaves a YES instance with two fewer parts. Solve
+subthreshold residual instances by exhaustive search, handle at most
+two remaining parts directly, and verify the assembled clique in the
+original graph. The probability of success on YES is bounded below by
+a positive computable function of $k$: multiply the stage bounds
+$p(j,a)/4$ for $j=k,k-2,\ldots$ above the base cases. Independent
+restarts amplify this to $2/3$ in FPT time. NO instances cannot pass
+verification. Polynomial or FPT timeouts suffice even if the selector's
+validity and approximation guarantees apply only on YES. This contradicts
+the same Clique assumption. Deleting the extendible edges is an analytical
+device; the evaluator never has to identify deletions.
+
+\paragraph{Even approximate indexed-parity simulation is excluded.}
+This implication also works when compactness is promised only for a
+Boolean encoding. Let $M_0$ be the number of witness labels and $S(x)$ any
+always-valid selector. Give each label a separate $w$-bit block and
+let $E(x,y)$ be the parity of block $S(x)$. Suppose $w\ge\log_2 N$ and
+the encoded input length is FPT-bounded and a uniform FPT algorithm can evaluate $B(G,x,y)$ from the graph, with absolute polynomial exponents and no clique advice. On YES, suppose the public circuit $B$ differs
+from $E$ on at most $1/N$ of uniform inputs, and some $L$-leaf Boolean
+tree differs from $B$ on at most $1/N$. Suppose again
+$L\le F(k,a)N^c$ with uniform exponent $c$. Then evaluating $B$ alone
+already gives the forbidden Clique algorithm.
+
+Here are the two distinct uses of the code. First, on a uniform $x$,
+read each binary digit of $S(x)$ by taking the XOR of $B(x,y)$ and
+$B(x,y\oplus d)$ for a fresh uniform mask $y$. The fixed shift $d$
+toggles one designated bit in precisely the blocks whose index has
+that digit set. Each query has a uniform marginal, so the whole label
+is recovered except with probability at most
+$2\lceil\log_2 M_0\rceil/N$.
+
+Second, a small ordinary tree for the labels \emph{exists}; it need not
+be found. For clarity, the list argument of \cite{cell} applies as
+follows. The Boolean tree has error at most $2/N$ against $E$.
+Truncate it at $d_0=\lceil\log_2(LN)\rceil$ after eliminating repeated
+tests, increasing error by at most $1/N$. Along a uniform path list
+the fully read parity blocks. When the true block is absent, toggling
+its first unread bit pairs opposite target labels on the same leaf
+for each fixed $x$. Thus the list misses $S(x)$ with probability at most
+$6/N$ and has size at most $K=\max(1,\lfloor d_0/w\rfloor)$.
+Fix the first mask randomly once. At each resulting leaf index its
+candidates by $r=\lceil\log_2 K\rceil$ binary digits. Use two
+evaluations of the original Boolean tree per digit, with a fresh
+uniform mask and a shift specific to the candidate list at that leaf.
+These masks are sampled independently of the first-stage mask. Given
+$x$ and the selected leaf, both masks for a digit are uniform; averaging
+over $x$ bounds the probability of any such evaluation disagreeing with
+$E$ by $2/N$ per call. If the list contains the label and every call
+agrees, its candidate code is recovered. Empty lists and invalid
+codes may return an arbitrary label. Some fixed masks therefore give
+an ordinary label tree of error at most $(6+4r)/N$ and size at most
+$L^{1+2r}$ by unfolding the restricted trees. For $N$ above a computable
+parameter threshold, $r$ is bounded in terms of $c$ alone. Apply (1)
+to the true selector with this tree, choosing $a$ above its resulting
+uniform exponent plus three. The public decoder then returns an
+extendible edge with probability at least $p/4$ for all sufficiently
+large $N$, since $M_0\le F_0(k,a)N^{c_0}$ by construction.
+This rules out even approximate public simulation of this code with
+the stated YES guarantees. It leaves reductions that use the learned
+tree structure without granting pointwise access to witness labels.
+
 \paragraph{Scope.}
 The reduction gives uniform-error soundness even for one-sided partial
 search with a short exact witness in YES. Every input has a witness. Intersecting subcubes in YES can
 give several correct labels. A Boolean learner requires membership answers
-from one function represented by a small tree. The reduction has no
-polynomial-time oracle for such a selection rule. The fixed-priority
+from one function represented by a small tree. The preceding section rules out a uniform FPT evaluator for a selection rule meeting its quantitative small-tree and validity assumptions, unless the Clique assumption fails. The fixed-priority
 counterexample in \cite{cell} also shows why a canonical order requires
 its own YES argument. The unrestricted Boolean learning problem of
 Blanc, Lange, Qiao and Tan \cite{open} remains open.
@@ -201,7 +302,7 @@ Blanc, Lange, Qiao and Tan \cite{open} remains open.
 \paragraph{Verification.}
 The reference tests check the total pigeonhole cover and its collision-free transcript probabilities, enumerate small projected masks, verify a Boolean
 linear map under pins, and compare the conditioned and uniform laws
-on a finite adaptive tree. Lean~4 checks multiplication of integer likelihood bounds and aggregation over transcript events. The cover construction, conditional
+on a finite adaptive tree. Lean~4 checks multiplication of integer likelihood bounds and aggregation over transcript events, as well as the three-event deletion count. Finite checks also compare witness validity after deleting extendible edges and exhaustively test the recursive common-neighbor step on small graphs. The cover construction, conditional
 sampling invariant and complexity reduction have written proofs.
 Priority for this formulation of relational search hardness is unestablished.
 \begin{thebibliography}{9}
