@@ -32,7 +32,7 @@ Public repository for open research in mathematics.
 
 [Star chromatic index of subcubic multigraphs](problems/star-chromatic-index/) · Open. A bounded diagnostic tests the coloring constraints on known examples and small multigraphs.
 
-[17 · Slope number at maximum degree four](problems/17-degree-four-slopes/) gives a twelve-vertex 4-regular graph with slope number exactly six. Existence of an absolute bound remains open.
+[17 · Slope number at maximum degree four](problems/17-degree-four-slopes/) gives a twelve-vertex 4-regular graph with slope number exactly six. Existence of an absolute bound remains open. A [single rational palette suffices at bounded treewidth](problems/17-degree-four-slopes/tree-partitions.md), and [48 slopes suffice for two commuting generators](problems/17-degree-four-slopes/commuting-factors.md).
 
 [23 · Proper learning of decision trees](problems/23-decision-tree-learning/) gives the exact leaf-budget tradeoff for translation-equivariant parity extensions and an oracle algorithm for recovering a sparse character under approximate symmetry. The unrestricted learning question remains open. [Parity extensions](problems/23-decision-tree-learning/paper.pdf) · [Fixed-error lower bound for adaptive influence rankings](problems/23-decision-tree-learning/adaptive-greediness.pdf)
 
