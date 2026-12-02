@@ -93,3 +93,7 @@ lean RationalPuncturedJoin.lean
 ```
 
 PuncturedPentagon checks the complete normalized enumeration for the seven-vertex graph with only one extra matching edge. It includes the nonincident-point tests for both final vertices. RationalPuncturedJoin checks the positive twelve-vertex quartic witness, its graph and all segment incidences. The five-point classification, reduction to the normalized search, and the theorem for arbitrary connected graphs with a spare incidence have written proofs.
+
+## Parameter transfer
+
+In the same pinned mathlib 4.19.0 environment as TriangularPrism, run `lake env lean /absolute/path/to/PaletteTransfer.lean`. The file proves the signed-width identities, parallel-connector transmission and the equation forced by closing the chain. The proper realizations, degree over Q(φ), determinant bounds and the unlabeled rational redraw are established in the written arguments. The full boundedness question remains open.

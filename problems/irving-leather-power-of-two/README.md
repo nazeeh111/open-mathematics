@@ -8,6 +8,12 @@
 
 [Four-block extremal argument](splice.md) · [Recursive theorem](recursive.md) · [Eight-person block extension](paired-boundary.md) · [Independent review](review.md)
 
+**Fixing seven men's rankings also gives exactly 268.** Seven men use their canonical XOR rankings. The eighth man and all eight women have arbitrary complete strict lists. Two finite searches gave the same maximum. More generally, the same bound applies if only the stable-partner lists of those seven men embed in the canonical rankings. For any order, the one-sided common-circle class instead has sharp maximum F_(n+1).
+
+[Seven fixed lists](fixed-xor-seven.md) · [Stable-list test](xor-subsequence.md) · [Exact Fibonacci maximum](circular-forest.md) · [Two exceptions to circular order](circular-exceptions.md)
+
+**For unrestricted order-eight profiles the certified interval is 268 through 394.** The [cost and rotation-width proof](sparse-upper.md) bounds profiles with at most 51 stable pairs by 265. The [width-three check](sparse-width3.md) gives 268, so an excess witness needs normalized width four. The four-cut convolution has a [separate Lean verification](lean/FourCut.md).
+
 ## Exact question and status
 
 Write M(n) for the maximum over all complete strict profiles on n participants per side. The question is M(2^k)=a_k, where a_0=1, a_1=2, and a_(k+2)=3a_(k+1)^2−2a_k^4. Irving and Leather constructed the lower bound. The maxima M(1)=1, M(2)=2 and M(4)=10 are known. The first unresolved power requires either an upper bound of 268 for every order-eight profile or a single profile with at least 269 distinct stable matchings. Larger powers are separate finite targets. An asymptotic exponential bound and a result at a different size each require an additional argument to settle these equalities.
@@ -24,6 +30,7 @@ The exact root was rechecked before this investigation. Its R2 lower-bound step 
 | Order-eight profiles with at most nine rotations of length two | At most 265 | [Rotation bound](upper.md) |
 | All order-eight complementary-rank Latin profiles | Maximum 268; connected first half has maximum 250 | [Finite proof](latin-half.md) |
 | Opposite home/away group priorities with arbitrary quadrant rankings | Maximum 268; at most 249 when the groups are not four on every side | [Sharp cut](quadrant-cut.md) |
+| One entire shore arbitrary, other shore fixed to any of the 38 high-count Latin tables | Six exact maxima of 268 and 32 of 254 | [Fixed-side solver](fixed-xor-sides.md) |
 | Order-eight profiles with at most 44 stable pairs | At most 261 by the finite-degree bound | [Calculation](cut-ranges.md) |
 | Four incomparable swaps with preceding and succeeding components of size at most six | At most 268 | [Boundary computation](cut-six.md) |
 | Profiles retaining seven ordered rounds of an XOR seed or a one-trade neighbor | Maximum 268; noncomplementary maximum 248 over 435 chain classes | [Gap search](gap-trade.md) |
@@ -42,6 +49,8 @@ The [order-eight certificate](schedules/best.json) contains both sides' complete
 ## Where the upper-bound argument stops
 
 The recursive proof controls the number of ways agents in a subset can advance through the schedule. Even a convex combination of canonical boundaries fails to bound every Latin profile on every subset. In the [eight-person example](boundary-obstruction.txt), men 0, 1 and 2 exchange among themselves in each of the first two transitions. Stopping before both, after the first, or after both gives at least three choices on those three men alone. A canonical boundary gives at most two on any triple, under every labeling. The example has 35 stable matchings by [direct enumeration](boundary-obstruction.py). It disproves this proposed intermediate domination property. It leaves the conjectured maximum intact.
+
+A global maximizer with collision-free compressed stable ranks on either shore must be saturated and have complementary ranks. The [synchronization proof and Lean scope](lean/Synchronized.md) give this implication at every order. At order eight, its contrapositive means a global maximizer exceeding 268 would have rank collisions on both shores. The [endpoint degree restriction](endpoint-degrees.md) gives additional conditions on an extremal support graph.
 
 The [common-round reduction](common-rounds.md) transfers the Latin bound to profiles whose stable pairs are covered by disjoint stable matchings. The [finite decision encoding](history-decision.md) also covers cases without disjoint rounds.
 
