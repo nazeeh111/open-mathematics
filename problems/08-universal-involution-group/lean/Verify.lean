@@ -2,6 +2,7 @@ import PartialConjugation
 import GapKernel
 import Ramsey
 import MarkedCenter
+import AdjacentCentralizer
 import OrbitProduct
 import TripleProduct
 import PerfectCentralizer
@@ -118,3 +119,7 @@ end InvolutionVerification
 #print axioms UniversalInvolutionGroup.GroupLaws.second_center_commutes_bracket
 
 #print axioms UniversalInvolutionGroup.GroupLaws.comm_conj_eq_comm_bracket
+
+#print axioms UniversalInvolutionGroup.Model.adjacent_commutator_centralizer
+
+#print axioms UniversalInvolutionGroup.CharacteristicTwoBracket.adjacent_left_normed_jacobi
