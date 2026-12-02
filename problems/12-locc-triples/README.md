@@ -20,6 +20,8 @@
 
 Nazeeh Abdul-Hadi specified the dimension-four, one-copy target, the resource and limiting conventions to check, and the verification and publication criteria. OpenAI Codex with GPT-6-family research and review agents performed the literature search, developed and checked the partial argument, and prepared the artifacts. The results here are partial, with no claim of priority.
 
+The [separable detector-cone test](separable-detector-cone.md) reduces a proposed unrestricted obstruction to three two-by-two matrix inequalities and bounds the discrimination error from its witness margin.
+
 ## Status check
 
 The target quantifies over all orthogonal triples of pure maximally entangled states. The parties know the triple, may consume the input and have no other shared entanglement. Success means the correct label with probability one on **each** input.
