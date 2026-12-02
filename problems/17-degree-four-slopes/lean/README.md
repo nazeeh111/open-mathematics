@@ -70,3 +70,9 @@ LEAN_PATH="$cover_build" lean ParityProjection.lean
 `ParityCover.lean` proves the matching boundary size and its behavior under symmetric differences. `ParityProjection.lean` verifies injectivity and the exact normal-coordinate test for the four basic integer directions and combines it with the boundary count. General real palettes use the domination inequality in the written proof.
 
 `ApollonianRows.lean` uses Lean 4.19.0 and mathlib v4.19.0, commit `c44e0c8ee63ca166450922a373c7409c5d26b00b`. In a Lake project with that mathlib revision and the imported modules built, run `lake env lean /absolute/path/to/ApollonianRows.lean`. Its field theorem gives the two possible completions of three fixed rows under the Gram constraints in characteristic different from two. The relative-matrix theorem recovers equality or a single Descartes reflection. The cover assembly, group expansion input, girth argument and passage to all base graphs are in the written proof. The original slope-number dichotomy remains open.
+
+## Matching and two-terminal assembly
+
+With the same pinned mathlib environment as `ApollonianRows.lean`, run `lake env lean /absolute/path/to/TwoPort.lean` and `lake env lean /absolute/path/to/CliqueFlow.lean`. Both use Lean 4.19.0 and mathlib commit `c44e0c8ee63ca166450922a373c7409c5d26b00b`.
+
+`TwoPort.lean` verifies the translation and scale aligning the two terminal lines, the common scaling of child displacements, and affine segment-parameter preservation. `CliqueFlow.lean` verifies the circulation port identities, within-clique displacements and the finite linear-form avoidance lemma. The global generic choice, graph decomposition, matching argument and the 8- and 14-slope conclusions have written proofs. Neither these formal checks nor the rational examples settle the unbounded component-size case.

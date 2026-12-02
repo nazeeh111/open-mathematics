@@ -50,3 +50,7 @@ The [joint treewidth and growth reduction](growth.md) permits removal of all com
 ## High-girth covers and the remaining quotient problem
 
 The [four-slope cover theorem](four-slope-covers.md) constructs high-girth expanders over every fixed connected 4-regular base. A slope lower bound inherited by all such covers cannot exceed four. The [section and centroid tests](cover-descent.md) explain why those constructions give no bounded-slope drawing of the quotient. The degree-four question continues to concern the graph itself.
+
+## Testing a matching extension on the graph itself
+
+The [matching reduction](matching-reduction.md) now gives an exact equivalence for connected inputs, including graphs that originally have no perfect matching. It also gives explicit sufficient and necessary classes for the disconnected question. The [circulation construction](clique-matching.md) solves the case of subcubic components on at most four vertices. An unrestricted bound must accommodate larger subcubic components and, for disjoint inputs, palette compatibility.

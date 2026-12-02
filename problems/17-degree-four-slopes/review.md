@@ -13,3 +13,9 @@ An independent Codex reviewer checked the grid projection, the count of displace
 ## Finite covers
 
 A separate Codex reviewer checked the projection and matching argument, girth doubling, and the matching and affine-averaging issues in descending to the quotient. For the expansion result the audit checked that the cited theorem uses edge expansion, hence allows bipartite Cayley graphs; the finite group is the actual congruence image. For the common cover the reviewer checked left translation of edges inside the parity-mask group law, inverse row labels for right Cayley steps, and preservation of the bipartition sign. The expansion constant is uniform for each fixed list of base graphs. The numerical replays check finite examples and their drawings.
+
+## Matching reduction and clique circulations
+
+An independent Codex review initially found a clearance gap in a proposed construction using narrow angular corridors. The final proof uses independently chosen connector directions for a finite collection of pieces and a local test at every substitution. The reviewer checked the same-color socket incidences, the cactus path substitutions, subdivision of parallel paths, articulation rotations, Tutte's matching cases and the lone odd-component repair. Replays include the 22-vertex example where removing two vertices leaves four odd components.
+
+For the clique expansion, independent review checked the circulation separation, the degree-two polynomial exclusions, and the count of auxiliary directions. Each expanded port has only one external incidence, so a single socket color per parameter set reduces the general thirty-direction allowance to six here. The full finite-parameter choices and decompositions are in the written arguments.
