@@ -28,7 +28,9 @@ If every column is ordered $A<B<C$ or $C<B<A$, all locally valid longitudinal co
 
 For a run of identically oriented columns bracketed by opposite orientations, cancellation in the middle-row direction word gives an explicit sufficient folding condition. [Construction and limits of erasure](two-cap-reduction.md)
 
-A polynomial-size signed linear program gives a necessary test on unrestricted inputs. It excludes grids that pass four-endpoint propagation, including one that survives branching on both directions of every unresolved comparison. On a foldable seven-column grid, it admits a half-integral point outside the convex hull of every valid layer order. Whether its feasibility decides unrestricted folding remains open. [Proof, certificates and Lean scope](signed-lp.md)
+A fully labeled thirteen-column grid has a half-integral solution to the signed comparison LP and two genuine strip folds that agree on the middle order, but no full fold. The failure extends to every larger width. Representing all fold comparisons exactly can require exponentially many inequalities in the square root of the grid width. [Counterexamples, certificates and polyhedral bound](signed-lp.md)
+
+If the fractional comparisons arise from ordered groups of tied cells, a checkerboard tie-break always constructs a valid stack. Searching four noncrossing matchings on at most $k$ groups gives a decision algorithm for these certificates in $81^k$ times a polynomial in the input size and $k$. [Rounding theorem, Lean scope and algorithm](weak-order.md)
 
 ## Problem and literature check
 
@@ -159,6 +161,8 @@ cd lean
 mkdir -p .build
 lean -o .build/MapFolding.olean MapFolding.lean
 LEAN_PATH=.build lean -o .build/PropagationObstruction.olean PropagationObstruction.lean
+lean -o .build/WeakOrderLift.olean WeakOrderLift.lean
+LEAN_PATH=.build lean -o .build/WeakOrderGrid.olean WeakOrderGrid.lean
 lean -o .build/SignedHinges.olean SignedHinges.lean
 lean -o .build/GapMerge.olean GapMerge.lean
 lean -o .build/StreamEquality.olean StreamEquality.lean
