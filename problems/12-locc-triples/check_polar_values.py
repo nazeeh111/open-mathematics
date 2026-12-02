@@ -39,13 +39,14 @@ def divide_linear(poly, root):
 
 
 def classify(rotations, brackets):
+    results = []
     import sys
     from pathlib import Path
     sys.path.insert(0,str(Path(__file__).resolve().parent/'feedback-chart'/'pencil'))
     from check_endpoint import Interval, interval, inverse, solve, sqrt_enclosure
     from check_pair_nodes import squared_score
-    from check_empty_slice import RADICAND
-    radical=sqrt_enclosure(interval(RADICAND))
+    radicand = next(x.radical for m in rotations for row in m for x in row if x.b)
+    radical=sqrt_enclosure(interval(radicand))
     def enclose(x):
         return interval(x.a)+x.b*radical
     samples = []
@@ -83,13 +84,14 @@ def classify(rotations, brackets):
             score=squared_score(rotations_side,v,0,1)
             assert score.hi<1 or score.lo>1
             verdicts.append(score.hi<1)
+        results.append(tuple(verdicts))
         print(f"t near {float(left):.9f}: Alice/Bob success {tuple(verdicts)}")
+    return results
 
 
-def main():
+def census(rotations, expected_count):
     if not __debug__:
         raise RuntimeError("verification requires assertions")
-    rotations = [diagonal((ONE,) * 6)] + [exterior_rotation(*s) for s in special_chart()]
     # Each coefficient of r^j has t-degree at most 6-j. The binary quartic
     # discriminant has degree six and weight twelve, hence t-degree at most 24.
     poly = interpolate([discriminant(rotations,t) for t in range(25)])
@@ -120,7 +122,7 @@ def main():
     print("Sturm variations at -infinity, -1, +1, +infinity:",
           [variations(x) for x in ('-',-1,1,'+')])
     assert len(poly)==15 and len(seq[-1])==1
-    assert variations('-')-variations('+')==6
+    assert variations('-')-variations('+')==expected_count
     def sign_at(x):
         value = ZERO
         for coeff in reversed(poly):
@@ -151,9 +153,10 @@ def main():
                 else:
                     right=middle
             brackets.append((left,right))
-    assert len(brackets)==6
-    classify(rotations,brackets)
+    assert len(brackets)==expected_count
+    return classify(rotations,brackets)
 
 
 if __name__ == '__main__':
-    main()
+    rotations = [diagonal((ONE,) * 6)] + [exterior_rotation(*s) for s in special_chart()]
+    assert census(rotations, 6) == [(False, False)] + [(True, True)]*4 + [(False, False)]

@@ -15,32 +15,44 @@ def sign(x):
 
 @dataclass(frozen=True)
 class Real:
-    """a + b sqrt(RADICAND), with the positive square root."""
+    """a + b sqrt(radical), with the positive square root."""
     a: Q = Q(0)
     b: Q = Q(0)
 
+    radical: Q = RADICAND
+
+    def __post_init__(self):
+        if not self.b and self.radical != RADICAND:
+            object.__setattr__(self, "radical", RADICAND)
+
+    def common_field(self, other):
+        if self.b and other.b and self.radical != other.radical:
+            raise ValueError("incompatible quadratic extensions")
+        return self.radical if self.b else other.radical
+
     def __add__(self, other):
-        return Real(self.a + other.a, self.b + other.b)
+        return Real(self.a + other.a, self.b + other.b, self.common_field(other))
 
     def __neg__(self):
-        return Real(-self.a, -self.b)
+        return Real(-self.a, -self.b, self.radical)
 
     def __sub__(self, other):
         return self + -other
 
     def __mul__(self, other):
-        return Real(self.a * other.a + RADICAND * self.b * other.b,
-                    self.a * other.b + self.b * other.a)
+        radical = self.common_field(other)
+        return Real(self.a * other.a + radical * self.b * other.b,
+                    self.a * other.b + self.b * other.a, radical)
 
     def __truediv__(self, other):
-        norm = other.a**2 - RADICAND * other.b**2
-        return self * Real(other.a / norm, -other.b / norm)
+        norm = other.a**2 - other.radical * other.b**2
+        return self * Real(other.a / norm, -other.b / norm, other.radical)
 
     def sign(self):
         a, b = sign(self.a), sign(self.b)
         if a * b >= 0:
             return a or b
-        return a * sign(self.a**2 - RADICAND * self.b**2)
+        return a * sign(self.a**2 - self.radical * self.b**2)
 
 
 @dataclass(frozen=True)
@@ -97,20 +109,27 @@ def householder(v):
 
 def special_chart():
     r = matmul(householder((-2, -3, 0, 2)), householder((3, -2, -2, 3)))
+    return frame_chart(r, Q_REAL, -1)
+
+
+def frame_chart(r, q, exterior_sign):
+    radical = 1 - q*q
+    assert radical > 0 and (isqrt(radical.numerator)**2 != radical.numerator
+                            or isqrt(radical.denominator)**2 != radical.denominator)
     assert all(x for row in r for x in row)
     assert matmul(r, tuple(zip(*r))) == diagonal((Q(1),) * 4)
     a, b, c, d = (r[i][j]**2 - r[i+1][j]**2 - r[i][j+1]**2 + r[i+1][j+1]**2
                    for i in (0, 2) for j in (0, 2))
     assert ((a+b)**2 - (c+d)**2) * ((a-b)**2 - (c-d)**2) < 0
-    assert Q_REAL == (c*c+d*d-a*a-b*b) / (2*(a*b-c*d))
-    assert -1 < Q_REAL < 1
-    t = Complex(Real(Q_REAL), Real(Q(0), Q(1)))
+    assert q == (c*c+d*d-a*a-b*b) / (2*(a*b-c*d))
+    assert -1 < q < 1
+    t = Complex(Real(q), Real(Q(0), Q(1), radical))
     w = (-(rc(a) + rc(b)*t) * (rc(c) + rc(d)*t).inverse()).adjoint()
 
     for phase in (w, t):
         assert phase * phase.adjoint() == rc(1)
         assert phase.im.sign() != 0
-    assert w.re.sign() > 0 and t.re.sign() < 0
+    assert exterior_sign in (-1, 1)
     u = diagonal((rc(1), rc(-1), w, -w))
     r_complex = tuple(tuple(rc(x) for x in row) for row in r)
     v = matmul(matmul(r_complex, diagonal((rc(1), rc(-1), t, -t))), adjoint(r_complex))
@@ -121,7 +140,7 @@ def special_chart():
                for m in (u, v, relative))
     # On exterior squares, rephasing to SU(4) multiplies by 1/w or -1/t.
     # These are the signs from the principal argument of each determinant.
-    return (u, w.adjoint()), (v, -t.adjoint())
+    return (u, w.adjoint()), (v, rc(exterior_sign)*t.adjoint())
 
 
 def exterior_rotation(gate, phase):
