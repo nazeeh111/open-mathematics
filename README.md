@@ -32,6 +32,8 @@ Public repository for open research in mathematics.
 
 [Irving–Leather power-of-two conjecture](problems/irving-leather-power-of-two/) · Open. The conjectured maximum holds for recursively split schedules at all powers of two. The order-eight record includes a rotation bound and complete rankings with 268 verified stable matchings.
 
+[APN family and CCZ-equivalence to permutations](problems/apn-ccz/) · Verified prior written resolution. Zz-Crypt’s Moore-determinant and Walsh-space argument, combined with the known cases, excludes every affine permutation certificate in positive even dimension.
+
 [Star chromatic index of subcubic multigraphs](problems/star-chromatic-index/) · Open. A bounded diagnostic tests the coloring constraints on known examples and small multigraphs.
 
 [17 · Slope number at maximum degree four](problems/17-degree-four-slopes/) gives a twelve-vertex 4-regular graph with slope number exactly six. Existence of an absolute bound remains open. A [single rational palette suffices at bounded treewidth](problems/17-degree-four-slopes/tree-partitions.md), and [48 slopes suffice for two commuting generators](problems/17-degree-four-slopes/commuting-factors.md). [Polynomial growth and the remaining components](problems/17-degree-four-slopes/growth.md)

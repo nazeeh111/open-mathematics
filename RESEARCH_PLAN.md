@@ -602,6 +602,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 **Sources:** [Source paper](https://arxiv.org/abs/2611.10269) · [Problem statement](https://lefttosolve.com/p/aist-apn-x3-trace-ccz-permutation).
 
+**Verified prior written resolution, 2 December 2026.** [Proof and verification record](problems/apn-ccz/). Zz-Crypt’s 30 November Moore-moment and Walsh-space argument covers the remaining odd half-dimensions. Together with the prior small and doubly even cases it proves the exact assertion. The tracker still lists the universal Lean target as open.
+
 <a id="adams-tournaments"></a>
 
 ### Ádám’s conjecture for tournaments
