@@ -9,3 +9,7 @@ A separate review examined the universal module criterion, order-nine module enu
 The reviewer also checked the equality-pattern elimination and fixed-length error bound for doubly regular tournaments. Independent path enumeration at Paley orders 7, 11 and 19 agreed with the symbolic differences through length seven.
 
 Independent review checked the arc-transitive mixed extension at every length, the deleted-base counterexample, the equal-block telescoping identities, the spectral subspaces, and the regularized unequal-block comparison. The reviewer directly reproduced the pivot fixtures and checked the search's gradient complexity and limited scope. The eight-vertex fixture has a strongly connected but path-unbalanced deleted base. It obstructs the unrestricted prescribed-pivot argument.
+
+Independent review confirmed both score-preserving triangle-switch identities and replayed all 2,560 directed-triangle choices in the 1,024 labeled tournaments of order five.
+
+The order-ten reviewer independently compiled the checker, inspected the canonical base generation and minimum-degree reduction, and reproduced all 15,581,512 incident descents. Neither fallback branch was reached. The order-ten result is a C++ exhaustion with a written coverage argument.
