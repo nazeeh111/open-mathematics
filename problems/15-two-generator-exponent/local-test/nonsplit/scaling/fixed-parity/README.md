@@ -24,7 +24,7 @@ The [checker](verify.cpp) reconstructs the field of four elements, the affine gr
 
 For a signed word ending at a bad quotient element $q$, its fourth-power chain is the sum of four translates of its path. If $q$ has order four, the square $q^2$ is a rank-one translation. In a plane containing that translation, the odd entries in every edge orbit come in pairs. In any other plane the translation exchanges two orbits with the same coefficient, whose quadratic contributions cancel. As a result the value on the fourth-power chain is a linear function of the original path. For a short bad element the fourth-power chain is even and only the linear term contributes.
 
-For each bad image the checker computes the costs of all directed generator steps, integrates them along a spanning tree and checks the potential differences on every edge. Therefore all paths to the same image have the same cost. A direct evaluation on one path per image and on the distinguished target completes the check. The homomorphism on the full even-coordinate subgroup is equation (1) of the paper.
+For each bad image the checker computes the costs of all directed generator steps, integrates them along a spanning tree and checks the potential differences on every edge. Therefore all paths to the same image have the same cost. A direct evaluation on one path per image and on the distinguished target completes the check. The paper turns this formula into three actual permutations by assigning each edge a label in a class-two group. An independent [Python implementation](example.py) evaluates the permutations on demand. Run `python3 example.py x --repeat 8` to see the origin move four units in its scalar coordinate, or `python3 example.py --self-test` to check signed words and inverses.
 
 ## Reconstruct the search output
 
@@ -36,3 +36,7 @@ cmp labels.txt regenerated.txt
 ```
 
 The exhaustive replay above reads only the published labels. Its verdict is independent of how they were found.
+
+## A smaller permutation action
+
+The [degree computation](degree_bound.py) gives a second realization of the counterexample on $15{,}360\cdot 2^{5468}$ points. In the label group $T$, commutation of two labels is determined by the alternating polarization $L+L^{\mathsf T}$. Its binary rank is 10,930 across the 180 independent edge blocks. A maximal totally isotropic space $U$ has codimension 5,465. For each vector $u$ of a basis of $U$, choose the lift $(u,2L(u,u))$. These lifts are involutions, commute, and span a subgroup meeting the scalar subgroup $\{0\}\times\mathbf Z/8$ trivially. Use left cosets of this subgroup in place of each $T$ fiber. Right multiplication induces the permutations on cosets. All bad eighth powers still fix every point and the scalar four still moves the identity coset. Run `python3 -B degree_bound.py --blocks` for the ranks and the checked isotropic bases.

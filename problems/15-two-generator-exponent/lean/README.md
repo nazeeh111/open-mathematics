@@ -1,5 +1,28 @@
 # Lean verification scope
 
+## Exponent-240 counterexample
+
+[RestrictedCertificate.lean](RestrictedCertificate.lean) independently replays the [two-line certificate](../local-test/nonsplit/scaling/fixed-parity/labels.txt) in Lean 4.19.0. It reconstructs the group, verifies the fivefold symmetry of both coefficient tables and checks every edge of 360 order-four and 63 order-two quotient graphs. The identity case is immediate. The target value is two modulo four. This is a native executable replay.
+
+Compile from this directory with Lean 4.19 on PATH.
+
+```sh
+lean -c RestrictedCertificate.c RestrictedCertificate.lean
+leanc -O3 -o RestrictedCertificate RestrictedCertificate.c
+./RestrictedCertificate ../local-test/nonsplit/scaling/fixed-parity/labels.txt
+```
+
+On macOS the bundled linker may require `-Wl,-no_data_const` on the `leanc` command. For the formal proofs use mathlib v4.19.0, revision `c44e0c8ee63ca166450922a373c7409c5d26b00b`.
+
+- [AffineRank.lean](AffineRank.lean) proves that no pair generates the concrete encoded affine quotient. Its axiom audit includes `Lean.ofReduceBool` from `bv_decide` in addition to `propext`, `Classical.choice` and `Quot.sound`.
+- [PlaneReduction.lean](PlaneReduction.lean) gives the algebraic evaluation and transfer identities. [VoltageGroup.lean](VoltageGroup.lean) treats the label group and fiber permutations.
+- [ExponentObstruction.lean](ExponentObstruction.lean) proves the subgroup and exponent deduction from the power and image laws.
+- [FiniteTensorGroup.lean](FiniteTensorGroup.lean) and [PowerSeparation.lean](PowerSeparation.lean) verify the alternate tensor-group and normal-closure construction used to find the example.
+
+The native certificate replay has not been connected inside Lean's kernel to the concrete permutations and every hypothesis of the exponent theorem. The identification of the encoded linear group with the alternating group used in the final deduction is also part of the written proof. No file introduces a problem-specific axiom or uses `sorry`.
+
+## Earlier supporting lemmas
+
 From this folder, run `lean Exponent.lean` with the version in `lean-toolchain`. Only the Lean standard library is required. The two printed axiom audits should report `[propext]` for `witness_prod` and no axioms for `witness_of_generator_powers`.
 
 For group operations, a word in two letters evaluates to an element of the generated subgroup. Conversely the evaluations contain both generators and the identity, and are closed under products and inverses by the word constructors. This identifies the word image with the generated subgroup. A positive power kills all elements of a finite group exactly when it is divisible by the least common multiple of their orders. Thus the formal predicate `Witness` expresses equality of subgroup and ambient exponents. Its reverse implication about annihilating powers holds automatically because every evaluation is an ambient element.
@@ -113,3 +136,27 @@ The file also proves a four-cycle version. Writing $a_0$ for the fixed basis vec
 ## Orbit-pair parity
 
 [OrbitPairParity.lean](OrbitPairParity.lean) counts unordered pairs as two-element subsets of each finite edge orbit. If a row has $2k$ supported edges in an orbit, its pair count has parity $k$. Lean interchanges the row and pair sums, proving that zero off-diagonal entries force the total half-weight to vanish modulo two. It also verifies the sum over a finite family of orbits with arbitrary binary character coefficients and row multiplicities. The identification of the edge supports and character in the group-theoretic application is in [the determinant obstruction](../square-span-obstruction.md). Replay with `lake env lean /absolute/path/to/OrbitPairParity.lean` in the pinned mathlib project. The scalar parity lemma uses `propext` and `Quot.sound`; the finite-family proofs also use `Classical.choice`.
+
+## Translation of binary edge moments
+
+[EdgeMoments.lean](EdgeMoments.lean) proves that adding independent constants to two binary coordinate functions preserves their weighted product sum when the total weight and both first moments vanish. For three coordinates it proves the cubic version under vanishing total weight, first moments and pair moments. The results apply to arbitrary finite support and weights in $\mathbf F_2$. Replay with `lake env lean /absolute/path/to/EdgeMoments.lean` in the pinned mathlib project. Applying the identities requires checking the stated lower moments for the particular edge data.
+
+## From the extension power laws to the exponent obstruction
+
+[ExponentObstruction.lean](ExponentObstruction.lean) uses mathlib groups, subgroup closure, element orders and group exponents. It proves that a group of exponent 240 contains elements of orders 16, 3 and 5. It proves inside mathlib's $A_5$ that a subgroup containing elements of orders three and five equals the whole group: a proper subgroup would have index at most four, giving the simple group of order sixty a faithful action on at most four points. The file also proves over any field that the determinant-one left translates of an invertible two-by-two matrix generate the additive matrix group.
+
+The group-theoretic deduction is formalized as an implication. Its hypotheses specify the maps to the affine and alternating quotients, the kernel and bad-lift power bounds, a surviving good eighth power, normal generation by good translations, and the affine quotient's three-generator lower bound. Under these conditions it proves the full exponent and excludes every pair-generated subgroup of that exponent. The concrete certified extension, its identification with these maps and the three-generator proof are established separately. The kernel does not receive the numerical certificate as an axiom.
+
+In the pinned mathlib project run `lake exe cache get Mathlib.GroupTheory.Exponent Mathlib.GroupTheory.IndexNormal Mathlib.GroupTheory.SpecificGroups.Alternating Mathlib.LinearAlgebra.Matrix.Determinant.Basic Mathlib.Data.Matrix.Notation`, then `lake env lean /absolute/path/to/ExponentObstruction.lean` using the actual path.
+
+## Edge labels, square evaluation and plane reduction
+
+[PlaneReduction.lean](PlaneReduction.lean) constructs the manuscript's edge-label group for a binary bilinear form, proves that every label has eighth power one, and proves the square formula for an ordered product of path labels. A separate finite-set theorem identifies the diagonal on each oriented pair family with the binomial coefficient of the support size. It gives the four-translates formula for a repeated quotient word, cancellation of equal costs on exchanged plane cosets, and the fixed-plane identity for signed integral coefficients on paired edges. It also proves telescoping of a checked gradient along an arbitrary word and transport of pointwise fixing from one fiber to a conjugate fiber. These are general kernel theorems. The assignment of the concrete planes, the certificate digits, and the exhaustive checks on the constructed graph are supplied by the standalone verifiers.
+
+In the pinned mathlib project, set `src` to the absolute path of the problem's `lean` folder, then run:
+
+```sh
+mkdir -p .lake/build/lib/lean
+lake env lean -R "$src" -o .lake/build/lib/lean/OrbitPairParity.olean "$src/OrbitPairParity.lean"
+lake env lean "$src/PlaneReduction.lean"
+```

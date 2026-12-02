@@ -22,6 +22,8 @@ Public repository for open research in mathematics.
 
 [14 · Binary pallet loading](problems/14-pallet-loading/) gives exact restricted algorithms and proves that some optimal layouts require exponentially many explicitly listed grid blocks while admitting short recursive certificates. A width-period theorem gives NP certificates for polynomial normalized short side. General NP membership remains open.
 
+[15 · Two generators preserving the exponent](problems/15-two-generator-exponent/) answers Kourovka 20.49 negatively. A finite group of exponent 240 has no two-generated subgroup of exponent 240. [Paper](problems/15-two-generator-exponent/paper.pdf) · [Exact certificate](problems/15-two-generator-exponent/local-test/nonsplit/scaling/fixed-parity/README.md)
+
 [16 · Hamiltonian tetrahedralizations](problems/16-hamiltonian-tetrahedralization/) proves finite bounds of 15 vertices in general and 26 for polytopes with at most one nontriangular facet. A 157-cell Hamiltonian cycle handles one 84-vertex type that defeats every pulling apex. The general question remains open.
 
 [10 · Binary aperiodic Golay lengths](problems/10-golay-pairs/) excludes lengths 106, 116, 122, 130, 136, 146 and 148. The [paper](problems/10-golay-pairs/paper.pdf) and exact searches establish the length classification through 163. A [companion paper](problems/10-golay-pairs/filter-descent.pdf) proves that the reduced modular factors of a smallest counterexample have effective degree at least ten and at least five nonzero terms. The all-length conjecture remains open.
