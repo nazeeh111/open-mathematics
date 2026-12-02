@@ -1,6 +1,6 @@
-# A finite amalgam with no finite admissible completion
+# A finite amalgam with no admissible completion
 
-Here an admissible group satisfies $(xy)^4=1$ for every two square-one elements. There are two explicit finite admissible 2-groups $A,B$ of orders $2^{31}$ and $2^{17}$ with a specified common subgroup $I$ of order 128. They embed over $I$ in a finite 2-group. They have **no finite admissible completion**. An admissible completion faithful on $B$ would prove that $G_4$ is infinite. The existence of such a completion remains open.
+Here an admissible group satisfies $(xy)^4=1$ for every two square-one elements. There are two explicit finite admissible 2-groups $A,B$ of orders $2^{31}$ and $2^{17}$ with a specified common subgroup $I$ of order 128. They embed over $I$ in a finite 2-group. They have **no admissible completion faithful on $B$**, of any order. An explicit square-one conjugate of $v$ in $B$ violates a necessary commutation implication. [Proof of the obstruction](adjacent-centralizer-descent.md)
 
 ## The marked factors
 
@@ -37,7 +37,7 @@ To reconstruct the choice of a double cover from the right upper group, run the 
 
     gap -q -b -T -K 768m -c 'FAOutput:="/tmp/g4-amalgam-factors.g";; Read("build_finite_amalgam.g"); ForceQuitGap(0);'
 
-This construction isolates a possible route to infinitude. It neither constructs an admissible completion nor proves that every infinite $G_4$ must contain these particular marked factors.
+The later centralizer test excludes this choice of right factor as a route to infinitude. It neither constructs an admissible completion nor proves that every infinite $G_4$ must contain these particular marked factors.
 
 If the defect survives with finite conjugacy class, it lies in $Z_{782}$ of the generated subgroup and its conjugacy class size divides $2^{136}$. There must also be a non-split central double cover inside a section of the finite residual. [Finite-orbit argument and its limits](finite-orbit-bound.md)
 

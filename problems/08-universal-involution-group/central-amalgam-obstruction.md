@@ -33,7 +33,7 @@ Run GAP with ANUPQ from the problem directory.
 
     gap -q -b -T -K 768m -c 'Read("central_amalgam_obstruction.g"); ForceQuitGap(0);'
 
-These restrictions leave the existence of an admissible completion, and the order of $G_4$, open.
+A [subsequent centralizer calculation](adjacent-centralizer-descent.md) rules out every admissible completion faithful on the selected right factor. The order of $G_4$ is open.
 
 ## Which local double covers pass the central-extension test?
 

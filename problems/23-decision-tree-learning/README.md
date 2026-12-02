@@ -4,6 +4,14 @@
 
 [Read the paper](paper.pdf) · [LaTeX source](paper.tex) · [Lean verification scope](lean/README.md)
 
+The July 2026 testable proper learner runs in $(n/\varepsilon)^{O(\log(s/\varepsilon))}$ time and uses the almost-polynomial uniform learner as an ingredient. [Bun, Desai and Ferreira Pinto Jr., Theorems 4.13–4.15](https://arxiv.org/html/2607.15645v1#S4.SS3.SSS3).
+
+## Conditional hardness for overlapping search
+
+The [overlapping-search paper](overlapping-search.pdf) ([LaTeX](overlapping-search.tex)) gives a deterministic reduction from multicolored Clique. Assuming no bounded-error randomized fixed-parameter algorithm for Clique, even inverse-polynomial uniform error is hard for searching an explicit cover with a promised short exact tree. Every input has a witness. Several witnesses can be valid on the same input, and the construction supplies no membership oracle for a single-valued short-tree selector. Section 6 shows that efficiently sampling any sufficiently accurate short-tree selection rule on these YES instances would itself find a clique. The same obstruction covers approximate public simulation of its indexed-parity encoding. Section 7 treats a structural decoder that must report an edge whose coordinates its tree tests. Noisy influences sample a coordinate from any group that every accurate tree must test. At inverse-polylogarithmic error this already gives fixed-parameter Clique for such encodings. The Boolean learning question remains open.
+
+[Cover and decoder constructors](code/overlap_gadget.py) · [Coordinate sampler](code/structural_coordinate.py) · [Exact three-bit checks](code/test_structural_coordinate.py) · [Adaptive sampling check](code/test_overlap_tilt.py) · [Lean transcript inequalities](lean/OverlapSoundness.lean). Run `python3 -B -m unittest -v test_overlap_gadget test_overlap_tilt test_overlap_totality test_selector_extraction test_structural_coordinate` in the code directory and `nstack-extra lean OverlapSoundness.lean` in the lean directory. The parameterized reduction and probability bounds are proved in the paper.
+
 ## A necessary consequence for explicit partition search
 
 The [cell-search paper](cell-search.pdf) ([LaTeX](cell-search.tex)) shows that a polynomial-time learner for Boolean-output trees would also properly learn trees with many output labels. The decoder uses disjoint parity blocks and returns one ordinary tree. The Boolean learner is a prerequisite of the reduction. It also proves that choosing the first valid row–column position in an instance-independent order can require superpolynomial leaf count at inverse-polynomial uniform error, even with a singleton hitting set. A random independent order has the same obstruction. The paper checks a direct Boolean coloring of the Mertz–Pitassi–Wei proof-search witnesses. Compatible colors on a total cover give a tree of at most four whole-block queries, which can already be learned in polynomial time.

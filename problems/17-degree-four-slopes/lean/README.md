@@ -80,3 +80,20 @@ With the same pinned mathlib environment as `ApollonianRows.lean`, run `lake env
 ## Sharp six-terminal prism
 
 In the same pinned mathlib environment run `lake env lean /absolute/path/to/TriangularPrism.lean`. The kernel checks degree three at each vertex, the prescribed-direction rigidity equivalence, its determinant interpretation, and absence of collinear reference triples. The reported axioms are propext, Classical.choice and Quot.sound or a subset. The general stress bound and the permutation-chain redraw have written proofs.
+
+## Connected five-palette pin
+
+Lean 4.19.0 and its bundled standard library suffice. Compile the existing PentagonSearch module into a temporary import directory, then run the punctured and rational checks from this directory.
+
+```sh
+build=$(mktemp -d)
+lean -o "$build/PentagonSearch.olean" PentagonSearch.lean
+LEAN_PATH="$build" lean PuncturedPentagon.lean
+lean RationalPuncturedJoin.lean
+```
+
+PuncturedPentagon checks the complete normalized enumeration for the seven-vertex graph with only one extra matching edge. It includes the nonincident-point tests for both final vertices. RationalPuncturedJoin checks the positive twelve-vertex quartic witness, its graph and all segment incidences. The five-point classification, reduction to the normalized search, and the theorem for arbitrary connected graphs with a spare incidence have written proofs.
+
+## Parameter transfer
+
+In the same pinned mathlib 4.19.0 environment as TriangularPrism, run `lake env lean /absolute/path/to/PaletteTransfer.lean`. The file proves the signed-width identities, parallel-connector transmission and the equation forced by closing the chain. The proper realizations, degree over Q(φ), determinant bounds and the unlabeled rational redraw are established in the written arguments. The full boundedness question remains open.
