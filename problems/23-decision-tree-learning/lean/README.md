@@ -86,3 +86,10 @@ NAEPotential.lean checks the 27 fixed-point corners with lower-side weight 7/5. 
 
     nstack-extra lean -o "$build_dir/NAEPotential.olean" NAEPotential.lean
     LEAN_PATH="$build_dir" nstack-extra lean NAEPotentialAcceptance.lean
+
+## Addressing under coordinate identifications
+
+DiagonalPanels.lean proves that a shallow addressing leaf retains enough unqueried data to force conditional error at least 1/4. The finite hypotheses account for fair unresolved bits and leaf masses. The aggregate bound is (1−s/(2N))/4. The separate acceptance file checks the zero-pin and tight counting cases. The matching and projection-coverage arguments are outside this Lean module.
+
+    nstack-extra lean -o "$build_dir/DiagonalPanels.olean" DiagonalPanels.lean
+    LEAN_PATH="$build_dir" nstack-extra lean DiagonalPanelsAcceptance.lean

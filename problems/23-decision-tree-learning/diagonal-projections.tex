@@ -1,0 +1,211 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Common and separate tree fits on Boolean coordinate projections}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\begin{document}
+\maketitle
+\noindent\textbf{Contribution.} Nazeeh Abdul-Hadi selected the uniform
+membership-query problem, specified ordinary tree output and directed
+the investigation and verification. Codex developed the arguments,
+drafted the manuscript and implemented the checks.
+
+\begin{abstract}
+A natural way to search for a small decision tree is to identify
+coordinates with signed literals on a logarithmic number of variables,
+where exhaustive truth-table optimization is affordable. We distinguish
+two ways to use these tables. A polynomial number suffice to certify the
+uniform accuracy of any single bounded-size tree consistent across all
+of them. In contrast, even polynomially many prescribed projections
+can each have an exact small tree while the original function is far
+from every tree at that same budget. The latter statement holds for
+arbitrary signed identifications at inverse-polynomial error, and for
+independent uniform identifications at constant error. Constructing the
+common tree in polynomial time remains unresolved.
+\end{abstract}
+
+\section{One hypothesis across all the tables}
+All counting parameters are integers, with $m\ge1$. Write $[n]=\{1,\ldots,n\}$. A projection to $m$ bits, called a panel,
+has $h:[n]\to[m]$ and $\sigma\in\{0,1\}^n$. The row indexed by
+$z\in\{0,1\}^m$ represents $x_i=z_{h(i)}\oplus\sigma_i$ and is
+labeled by $f(x)$. Thus a full table uses at most $2^m$ membership
+queries. Under such a substitution a small ordinary decision tree
+restricts to one with at most as many leaves, by replacing each
+literal and suppressing redundant queries. The minimum exact size of
+a tree for the local table can be computed in $O(m3^m)$ elementary
+operations: for each partial assignment, return one if its subtable
+is constant, otherwise minimize the sum of the two child costs over all
+free coordinates. Constancy can be propagated from the bottom up.
+
+\begin{theorem}\label{common}
+Let $n,s,S\ge1$, $0<\epsilon,\beta<1$ and put
+$w=\min(n,\lceil\log_2(sS/\epsilon)\rceil)$. A nonadaptive random
+collection of membership queries, polynomial in $n,s,S,1/\epsilon$ and $\log(1/\beta)$ and arranged in
+width-$w$ panels, has the following simultaneous guarantee with
+probability at least $1-\beta$. For every target of at most $s$ leaves
+and every ordinary tree of at most $S$ leaves, agreement on all the
+rows implies uniform error at most $\epsilon$. For $w<n$, one can use
+\[
+ L=\left\lceil e^w(w\ln n+\ln(1/\beta))\right\rceil
+\]
+independent uniform colorings with arbitrary signs. For $w=n$ one
+identity panel suffices.
+\end{theorem}
+\begin{proof}
+For a specified $w$-subset of coordinates a random coloring by $w$
+colors is injective with probability $w!/w^w\ge e^{-w}$. The stated
+sample size and a union bound over at most $n^w$ subsets ensure that
+each such subset is injectively colored somewhere. Smaller subsets
+inherit the property by extension. On an injectively colored subset
+every assignment occurs in its panel, for any fixed signs. This is
+the usual perfect-hash-family argument; perfect hashing also appears
+in membership-query learning of bounded-depth trees \cite{exact}.
+
+Suppress repeated queries along paths of both trees. Partition their
+disagreement into nonempty intersections of oppositely labeled leaves.
+Each intersection fixes a set of coordinates and there are at most
+$sS$ intersections. One fixing at most $w$ coordinates would have a
+row in some panel, contradicting agreement. When $w<n$ the remaining
+intersections have total mass at most $sS2^{-w}\le\epsilon$.
+For $w=n$ the full cube was checked.
+\end{proof}
+
+This gives a finite synthesis task for the original open problem
+\cite{open}: given the original feature names, the panels and their
+label tables, find one consistency witness of at most $S$ leaves.
+The target certifies feasibility for $S\ge s$. If a fitting algorithm
+worked in polynomial time for a known polynomial budget
+$S=\mathrm{poly}(n,s,1/\epsilon)$ on these realizable inputs, composing
+it with the theorem would give the requested learner. Indeed $L2^w$
+and the time to construct the query vectors are polynomial. Ordinary
+uniform samples also admit consistency guarantees; the point here is
+the explicit truth-table structure of the instances. The theorem
+itself gives no efficient search algorithm. A tree that memorizes
+all queried rows may exceed the same $S$ used to choose the panels.
+
+\section{What separate fits miss}
+Let $N=2^d$, take $d$ address bits and $N$ data bits, and write
+$f_\pi(a,y)=y_{\pi(a)}$ for a permutation of the $N$ data locations.
+The canonical realizing tree has $2N$ leaves.
+
+\begin{lemma}\label{shallow}
+Every tree of at most $s\le2N$ leaves has uniform error at least
+$(1-s/(2N))/4$ for $f_\pi$. At $s=2N-1$ the error is at least $1/(4N)$.
+\end{lemma}
+\begin{proof}
+At a leaf of depth at most $d$, suppose $d-t$ address bits were
+queried. At most $t$ data bits are fixed and $2^t$ addresses are
+equally probable. Since $2t\le2^t$, at least half of the possible
+addresses select an independent fair data bit. The conditional error
+is at least $1/4$. Every deeper leaf has mass at most $1/(2N)$,
+so the stated fraction of mass is shallow. When $s<2N$ there is at
+least one shallow leaf, of mass at least $1/N$, giving the second bound.
+\end{proof}
+
+\begin{theorem}\label{arbitrary}
+Fix $q$ panels chosen independently of the hidden permutation, each on
+at most $m$ variables, with arbitrary colorings and signs. If $N\ge8m$,
+then for uniform $\pi$, except with probability at most
+\[
+       q\exp\!\left(-\lfloor N/4\rfloor/(4m)\right),
+\]
+every projected table of $f_\pi$ has an exact tree with at most
+$2N-1$ leaves.
+\end{theorem}
+\begin{proof}
+Consider one panel. If address bits use fewer than $d$ distinct colors,
+read those colors and then the selected data literal. This costs at most
+$2^d=N$ leaves. Otherwise use the canonical address tree, with
+one data literal below each address. For each sibling pair of addresses
+at the final address test, if the two selected data literals are
+identical (including sign), the same data query suffices without that
+last address split. Even one such pair decreases the canonical size
+by at least two leaves. Restrictions or repeated queries can only
+reduce it further.
+
+Under random $\pi$ these sibling pairs give a uniform random matching
+of the data locations. Expose the first $\lfloor N/4\rfloor$ pairs in
+a fixed order. Whatever the exact earlier pairs, the next pair is
+uniform without replacement from the $R\ge N/2$ remaining locations.
+With at most $2m$ signed-literal types, of counts $r_j$, the probability
+of equality is
+\[
+    \frac{\sum_j r_j(r_j-1)}{R(R-1)}
+    \ \ge\ \frac{R/(2m)-1}{R-1}\ \ge\ \frac1{4m}.
+\]
+Multiply the conditional upper bounds on missing a match and sum the
+failure probabilities over panels.
+\end{proof}
+
+In particular let $s=2N-1$ and $\epsilon=1/(8N)$. No polynomial
+collection ($q=\mathrm{poly}(n,s,1/\epsilon)$) of width $O(\log(s/\epsilon))$ separate exact-fit verdicts
+is a sound gap test: for large $N$ there exists a single permutation
+on which every verdict accepts, while Lemma~\ref{shallow} gives global
+error greater than $\epsilon$. The statement also excludes adaptive
+randomized tests that receive \emph{only} the yes/no verdict at this
+fixed budget on each panel. Fix their coins and follow the all-yes
+transcript, exactly the transcript of a constant yes-instance.
+The union bound along this fixed sequence couples it to the random
+permutation except with the stated probability. Averaging over the
+coins shows that constant completeness and soundness separated by a
+constant gap are impossible. An algorithm inspecting table labels,
+actual local trees or multiple size thresholds has additional
+information. The addressing witness itself has $2N$ leaves, only one above this fixed budget. This verdict obstruction alone gives no superpolynomial gap in permissible output size.
+
+\paragraph{Uniform colorings at constant accuracy.}
+There is a second regime where no hidden permutation is necessary.
+Fix an integer $C\ge1$, use independently sampled uniform colors on
+$m=Cd$ variables for each original coordinate, and set
+$s=2N-\lfloor N/(2C)\rfloor$. For $N\ge4C$, Lemma~\ref{shallow}
+gives global error at least $1/(32C)$. If all $d$ address colors are
+distinct, the number of data locations landing on an address color
+is binomial with mean $N/C$. At each such address leaf the selected
+data literal is already determined, saving one leaf. A multiplicative
+Chernoff bound gives probability at most $e^{-N/(8C)}$ that fewer
+than $\lfloor N/(2C)\rfloor$ savings are available. Repeated
+address colors were already handled. Thus even polynomially many
+of these separate fits typically have zero error at that budget.
+This constant-accuracy statement concerns uniform random colorings;
+Theorem~\ref{arbitrary} allows arbitrary prechosen ones at the
+smaller accuracy parameter.
+
+\section{Remaining search problem}
+The separate verdict construction leaves one target-independent panel
+family available for checking a \emph{proposed} common tree, and removes
+a shortcut that would infer a common fit from independently small
+trees. It does not rule out an algorithm that uses correspondence
+between the original variables across panels. The tolerant-testing
+route to proper learning in \cite{reconstruction} motivates trying local
+fit statistics; the above verdicts do not meet its tester hypothesis.
+Neither the almost-polynomial bound \cite{almost} nor the status of the
+unrestricted polynomial-time question changes here.
+
+\paragraph{Verification.}
+Python tests check restrictions of the address function, signed panel
+trees, a small distinction between common and separate optima, and
+coverage under injective colorings. The Lean~4 certificate proves
+the finite shallow- and deep-leaf counts under explicit counting
+hypotheses. The random matching, perfect hashing and probability bounds
+are proved in the text. We establish no priority for the perfect-hash
+method; the specific permutation obstruction is supplied with its proof.
+
+\begin{thebibliography}{4}
+\raggedright
+\bibitem{open} G. Blanc, J. Lange, M. Qiao and L.-Y. Tan.
+Open problem: Properly learning decision trees in polynomial time?
+COLT 2022. \href{https://arxiv.org/abs/2206.14431}{arXiv:2206.14431}.
+\bibitem{almost} G. Blanc, J. Lange, M. Qiao and L.-Y. Tan.
+Properly learning decision trees in almost polynomial time. FOCS 2021.
+\href{https://arxiv.org/abs/2109.00637}{arXiv:2109.00637}.
+\bibitem{exact} N. H. Bshouty and C. A. Haddad-Zaknoon.
+Adaptive exact learning of decision trees from membership queries.
+ALT 2019. \href{https://proceedings.mlr.press/v98/bshouty19a.html}{PMLR 98}.
+\bibitem{reconstruction} G. Blanc, J. Lange and L.-Y. Tan.
+Reconstructing decision trees. ICALP 2022.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2022.24}{doi:10.4230/LIPIcs.ICALP.2022.24}.
+\end{thebibliography}
+\end{document}

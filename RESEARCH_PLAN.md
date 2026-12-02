@@ -390,6 +390,8 @@ Recheck exact novelty before work and publication. Deliver a rigorous argument, 
 
 ### 23. Polynomial-time proper learning of decision trees
 
+[Common-tree projection study](problems/23-decision-tree-learning/diagonal-projections.pdf). Complete small tables certify one shared hypothesis; their separate size tests can all accept an inaccurate global budget.
+
 [Fourier compilation bound](problems/23-decision-tree-learning/fourier-compilation.pdf). Degree and explicit Fourier list length alone cannot bound ordinary tree size polynomially at constant uniform error.
 
 [Verified partial result](problems/23-decision-tree-learning/) · [Paper](problems/23-decision-tree-learning/paper.pdf). The exact frontier for equivariant extensions limits one coding reduction strategy. A [second paper](problems/23-decision-tree-learning/adaptive-greediness.pdf) rules out the early-wide, late-narrow influence schedule at fixed error. A [joint-query algorithm](problems/23-decision-tree-learning/joint-queries.pdf) learns the hidden-variable family witnessing that bound, with a superpolynomial search on addressing functions. An [address-mask reduction](problems/23-decision-tree-learning/address-mask.pdf) proves that learning with persistent relevance and distinguishable coordinate pairs already suffices for arbitrary targets. The general question remains open.
