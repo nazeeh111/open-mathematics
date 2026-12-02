@@ -219,6 +219,11 @@ def verify(n, bits, code):
 def solve(n, bits):
     """Return a valid full layer order or None if the assignment is infeasible."""
     reduction = reduce_run(n, bits)
+    if not maekawa(n, bits):
+        return None
+    whole = reduction.whole_order()
+    if whole is not None:
+        return whole
     n, bits = reduction.width, reduction.labels
     arcs = tuple(directed_hinges(n, bits))
     if reduction.use_forced_order():

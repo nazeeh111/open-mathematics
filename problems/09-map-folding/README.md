@@ -22,7 +22,7 @@ The readouts of three consecutive passes also give an exponential lower bound on
 
 An isolated-pin family at arbitrary width has a linear-time test and witness construction. All pins must name the same outer row, and the boundaries between adjacent ordinary columns must form one interval or be absent. Opposite terminal choices give minimal unfoldable inputs of every odd width at least five, with one exceptional label on each seam, an acyclic hinge graph and a common middle-row order in the two strips. [Classification, construction and Lean lemmas](pin-language.md)
 
-An unrestricted input with $k$ columns outside a longest straight run reduces in linear time to an equivalent input of width at most $4k+3$. This gives fixed-parameter recognition in $k$ and a polynomial-time algorithm when $k=O(\log n)$. [Reduction, witness lift and implementation](run-kernel.md)
+An unrestricted input with $k$ columns outside a longest interval where each row has a fixed longitudinal direction reduces in linear time to width at most $13k+29$, after checking local parity. A run with a forced total order has the sharper $4k+3$ bound when $k$ counts its outside columns. This gives fixed-parameter recognition and polynomial time for $k=O(\log n)$. [General reduction](monotone-kernel.md) · [Forced-order case](run-kernel.md)
 
 ## Problem and literature check
 
@@ -170,6 +170,7 @@ lean -o .build/MidpointMatching.olean MidpointMatching.lean
 LEAN_PATH=.build lean -o .build/CappedMirror.olean CappedMirror.lean
 lean -o .build/CheckGuardLRAT.olean CheckGuardLRAT.lean
 lean -o .build/RunKernel.olean RunKernel.lean
+LEAN_PATH=.build lean -o .build/MonotonePackets.olean MonotonePackets.lean
 lean -o .build/RemotePin.olean RemotePin.lean
 LEAN_PATH=.build lean -o .build/PhysicalRemotePin.olean PhysicalRemotePin.lean
 lean -o .build/ReadoutGrammar.olean ReadoutGrammar.lean

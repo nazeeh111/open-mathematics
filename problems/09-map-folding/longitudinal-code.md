@@ -2,7 +2,7 @@
 
 For a fully mountain–valley labeled $3\times n$ square grid in the static model, there is a deterministic $O^*(45.845^n)$-time algorithm using $O(n)$ working bits. Here $O^*$ hides factors polynomial in $n$. The sharper constant uses a published counting bound on open meandric systems. We give a separate elementary proof of $O^*(50.244^n)$ for the same search. Both bounds apply to the original labels without prescribed strip orders. Neither decides whether polynomial-time recognition exists.
 
-Before enumerating codes, the recognizer now shortens a forced monotone run and can enumerate the outside cells directly when their placement count is small. [Kernel theorem and exact running time](run-kernel.md)
+Before enumerating codes, the recognizer shortens a long interval with fixed longitudinal directions. For a forced-order run it can also enumerate the outside cells directly. [General kernel](monotone-kernel.md) · [Forced-order search](run-kernel.md)
 
 ## Encoding and decoding
 
