@@ -2,6 +2,8 @@
 
 **Theorem (computer-assisted).** Let $P$ be a convex simplicial 3-polytope with $n$ vertices. If $P$ has a vertex-only tetrahedralization with at most $n+1$ tetrahedra, then it has a vertex-only tetrahedralization whose face-adjacency dual admits a Hamiltonian path. The two tetrahedralizations may differ. Every simplicial counterexample must therefore require at least $n+2$ tetrahedra in **every** vertex tetrahedralization. No generic-position assumption is needed.
 
+The [six-edge theorem](six-edges.md) strengthens this bound and settles the five-edge cases discussed below.
+
 ## A bridgeless chamber
 
 Write $r$ for the number of interior mesh edges. Counting faces and applying Euler's formula gives $t=n-3+r$, and $r$ is also the cycle rank of the connected mesh dual. Suppose first that this dual has no bridges. A single tetrahedron and a dual consisting of a single cycle both have Hamiltonian boundary duals by the [cactus theorem](cactus.md). Otherwise $r\ge2$. The [strip reduction](strip-kernel.md) replaces each long run of degree-two tetrahedra by two or three cells according to parity. It preserves the existence of a Hamiltonian cycle through the boundary triangles. Its output is an abstract tetrahedral ball with the same $r$ interior edges, all vertices on the boundary, and at most $14(r-1)$ boundary triangles. Under our hypothesis $r\le4$, this is at most 42 triangles.

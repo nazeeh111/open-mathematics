@@ -1,0 +1,35 @@
+# Six interior edges guarantee a Hamiltonian boundary cycle
+
+**Theorem.** Suppose a simplicial convex 3-polytope $P$ on $n$ vertices has a vertex-only tetrahedralization with at most $n+3$ tetrahedra. Then its triangular facets admit a Hamiltonian cycle under edge adjacency. In particular, some vertex-only tetrahedralization of $P$ has a Hamiltonian path under face adjacency. These assertions hold in every convex realization admitting the hypothesized mesh. The boundary-cycle assertion fails at $n+4$ tetrahedra.
+
+Writing $i$ for the number of interior mesh edges, the hypothesis is $i\le6$, by the ball count $t=n-3+i$. Every simplicial counterexample to the unrestricted tetrahedralization conjecture would therefore require at least $n+4$ tetrahedra in **every** vertex-only mesh. In particular every vertex of such a counterexample has degree at most $n-8$: pulling from a vertex of degree $d$ uses $n-1-d$ interior edges.
+
+## A connected dual without bridges
+
+A single tetrahedron and a single interior-edge ring have Hamiltonian boundary cycles by the [cactus construction](cactus.md). Otherwise write $r$ for the dual cycle rank, equal to the number of interior edges. The [chord-shortening lemma](chord-shortening.md) gives a simplicial sphere with at most $10(r-1)-2b_4$ triangles, where $b_4$ is the number of degree-four dual nodes. Any Hamiltonian boundary cycle there lifts to the original chamber. The shortened sphere has a mod-two filling in its clique complex after adding at most $r$ edges. This chain condition survives removal of degree-three vertices, and a Hamiltonian cycle in the reduced boundary dual lifts through these removals.
+
+When the shortened sphere has at most 48 triangles, the [six-edge catalogue exclusion](../catalogue/five-budget.md) guarantees a Hamiltonian boundary cycle. Indeed the reduced non-Hamiltonian cubic polyhedral graphs in this range are exactly McKay's 83,870 triangle-free records. For each record, exact integer inequalities exclude every set of six or fewer added primal edges completing all boundary triangles to four-cliques. A filling would require such a completion. Once the reduced graph is Hamiltonian, lift first through the degree-three removals, then through the strip replacements. Catalogue completeness is an external dependency. [McKay's catalogue](https://users.cecs.anu.edu.au/~bdm/data/planegraphs.html)
+
+For $r\le5$ the bound is at most 40. For $r=6$ at most 50 triangles remain, with even order. Order 50 forces equality throughout the count. Explicitly, if $b_3$ counts degree-three nodes, $m$ counts links after suppressing the degree-two nodes and $z$ counts links with no suppressed cell, then the bound was
+$$
+ |S|\le b_3+4(m-z)\le 10(r-1)-2b_4.
+$$
+Here $|S|$ counts boundary triangles. Equality at 50 forces $b_4=0$, $2z=b_3$, and every nonempty run to contribute two columns after shortening. Every degree-three node has at least one direct branch neighbor, so $2z=b_3$ makes these neighbors disjoint pairs. Every nonempty original run has length at least two. The [paired-branch theorem](window-tree.md) now gives a Hamiltonian cycle on the original boundary. Its construction deletes dual edges across a primal forest and joins circuits through the remaining two-row strips. This settles every bridgeless chamber of rank at most six.
+
+## A tree of chambers
+
+Cut at all bridges. Each cut is a full triangular section because its three sides are true hull edges, and the convex chambers have simplicial boundary. Their cycle ranks add to $i$. A cactus chamber permits a boundary cycle through any prescribed pair of sides at a facet. A noncactus chamber of rank two has the same property. [Section and gluing proof](cactus.md#bridge-cuts) · [Rank-two contact proof](theta-ports.md)
+
+If at most one chamber has rank greater than two, root the chamber tree at that chamber, or at any chamber if all ranks are smaller. Choose its cycle by the preceding argument. At every attachment choose the child's cycle to use the two sides used by the parent at the interface. Removing the interface triangle on each side gives two paths which join across those sides into one boundary cycle. Iterating recovers all facets of $P$. The same argument works with unbounded total rank if at most one chamber is neither cactus nor of rank at most two, provided that exceptional chamber has rank at most six.
+
+If two chambers have ranks greater than two, each has rank three and all other chambers are single tetrahedra. The [rank-three contact lemma](two-three.md) shows that every boundary edge can be used, so every attachment facet admits at least two of the three possible contact pairs. A corridor of single tetrahedra transports the three possible omitted sides bijectively. The two allowed sets must intersect after this transport. Splice through the corridor, then add the off-corridor tetrahedra using their prescribed-contact cycles. This gives the claimed cycle in every case. Finally [facet deletion and coning](../facet-path.md) gives a positive-volume vertex-only tetrahedralization of the original $P$ with a Hamiltonian path.
+
+On an arbitrary convex hull the same argument gives a Hamiltonian cycle on the boundary *triangles of the mesh*. If at most three vertices are incompatible cone apices because of polygonal facets, a Hamiltonian tetrahedralization follows. This includes any hull with just one quadrilateral and otherwise triangular facets. [Polygonal-facet proof](polygonal-six.md)
+
+## Sharpness and verification scope
+
+A verified 23-vertex simplicial type has a non-Hamiltonian boundary dual and an exact minimum of seven interior edges over all vertex meshes in every realization. Its 27-cell cone witnesses the failure at $n+4$. A different cone has a verified 35-cell Hamiltonian path. Thus **seven is the exact minimum** number of interior edges in any vertex tetrahedralization of any simplicial convex 3-polytope with a non-Hamiltonian boundary dual. For every $k\ge0$ there is even a $(23+2k)$-vertex type attaining this exact minimum seven in every convex realization, with an explicit $(38+4k)$-cell Hamiltonian cone. [Unbounded sharp family and path checker](../catalogue/seven-family.md)
+
+The unrestricted tetrahedralization question remains open, including on simplicial hulls. [Sharp example and checker](../catalogue/aedge16.md#a-seven-edge-example)
+
+Nazeeh Abdul-Hadi selected the unrestricted vertex-only problem and specified the all-mesh counterexample and verification requirements. OpenAI Codex developed the reductions, certificate algorithms, gluing proof and their implementations. Lean 4 checks strip parity for every positive length and the [general capacity inequality excluding an apex cover](../lean/FacetBudget.lean). The geometric and topological reductions, enumeration completeness and full six-edge theorem are outside that formal proof. The [catalogue instructions](../catalogue/five-budget.md) reproduce the finite exclusions, and the [strip tests](strip-cones.md) check the local substitutions independently.
