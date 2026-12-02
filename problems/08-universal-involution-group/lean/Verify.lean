@@ -2,6 +2,7 @@ import PartialConjugation
 import GapKernel
 import Ramsey
 import MarkedCenter
+import DihedralOrbit
 import AdjacentCentralizer
 import OrbitProduct
 import TripleProduct
@@ -123,3 +124,8 @@ end InvolutionVerification
 #print axioms UniversalInvolutionGroup.Model.adjacent_commutator_centralizer
 
 #print axioms UniversalInvolutionGroup.CharacteristicTwoBracket.adjacent_left_normed_jacobi
+
+#print axioms DihedralOrbit.named_norms
+#print axioms DihedralOrbit.orbit_is_coset
+#print axioms DihedralOrbit.dimensions_and_orbit
+#print axioms DihedralOrbit.norm_classification

@@ -216,6 +216,9 @@ def run(refine=None):
                                     (b, cross["exhausted"](a)), y
                                 ),
                             )
+                            if hasattr(restriction[left_budget], "for_pair"):
+                                x = restriction[left_budget].for_pair(a, b, x)
+                                y = restriction[right_budget].for_pair(b, a, y)
                         best = max(best, 16 + x + y + sparse["mixed_term"](a, b))
             return best
 

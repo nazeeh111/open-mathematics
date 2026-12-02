@@ -49,7 +49,7 @@ There is also a sufficient condition of unbounded rank. When all branch cells be
 
 ## Scope and replay
 
-The argument applies to simplicial hulls without a generic-position assumption. The unrestricted convex-polytope conjecture remains unresolved, including at larger interior-edge counts on simplicial hulls. Nazeeh Abdul-Hadi selected the universal question, required exclusion of every allowed mesh for a counterexample, and specified reproducible and formal checks. OpenAI Codex developed the case reductions, candidate searches, proofs and implementations.
+The argument applies to simplicial hulls without a generic-position assumption. The [one-quadrilateral extension](one-quad-seven.md) gives the same mesh-size guarantee when exactly one facet is a quadrilateral and the rest are triangles. The unrestricted convex-polytope conjecture remains unresolved, including at larger interior-edge counts on simplicial hulls. Nazeeh Abdul-Hadi selected the universal question, required exclusion of every allowed mesh for a counterexample, and specified reproducible and formal checks. OpenAI Codex developed the case reductions, candidate searches, proofs and implementations.
 
 Each linked proof supplies its own replay instructions. Catalogue completeness is external. Lean checks the local tetrahedron table, the deficit arithmetic, the [one- and two-center contact closures](../lean/StarContacts.lean), the earlier strip recurrence and the gain inequality; the complete geometry, case classification and seven-edge theorem are outside Lean. The [fixed-coordinate shortening lemma](geometric-kernel.md) and [exact cell-dual contraction](cell-path-kernel.md) also give smaller tests for larger ranks, independently of the seven-edge conclusion.
 

@@ -98,7 +98,7 @@ void examine(vector<Face> triangles, const vector<Strip> &strips,
   });
   for (int cap : caps) {
     checks++;
-    bool found = false;
+    int successes = 0;
     for (int v : apices) {
       Mask live = (bit(n) - 1) ^ at_vertex[v];
       int start = cap;
@@ -111,11 +111,11 @@ void examine(vector<Face> triangles, const vector<Strip> &strips,
         start = on_edge[0] == cap ? on_edge[1] : on_edge[0];
       }
       if ((live & bit(start)) && has_path_from(adj, start, live ^ bit(start))) {
-        found = true;
-        break;
+        if (++successes == 3)
+          break;
       }
     }
-    if (!found) {
+    if (successes < 3) {
       cerr << "FAIL cap " << cap << " expansion ";
       for (int l : counts)
         cerr << l << ' ';
@@ -157,5 +157,5 @@ int main() {
   if (!cin.eof() || templates != 368)
     throw runtime_error("incomplete template stream");
   cout << templates << " templates, " << records << " expanded graphs, "
-       << checks << " caps passed\n";
+       << checks << " caps passed at three distinct apices\n";
 }

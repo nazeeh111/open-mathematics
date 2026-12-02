@@ -28,7 +28,7 @@ Exceptional splits may occur at adaptively chosen nodes. The conclusion
 survives an additive tolerance of order $1/h$ in comparing influences.
 This rules out the early-wide, late-narrow influence schedule suggested
 in Section~3 of the COLT 2022 open-problem article. We also prove a superpolynomial lower bound for pruning polynomially many locally randomized trees whose split probabilities respect ordinary or near-unit noisy-influence scores. The unrestricted
-polynomial-time learning problem remains open in this investigation.
+polynomial-time learning problem remains open in this investigation. On a coded addressing family, optimizing adaptive impurity lookahead of nearly half the logarithm of the target size also fails; paired membership queries instead recover the hidden function exactly.
 \end{abstract}
 
 \section{Split policies and the learning question}
@@ -327,12 +327,126 @@ $(3/4-L2^{-d})(1-d/2^R)/2$. Polynomial-size prunings fail at constant
 error even on this addressing example. Maximum-influence splitting
 need not follow the proportional law used in this last calculation.
 
+\section{Optimizing a whole lookahead subtree}
+A different approach scores a split by the best purity attainable
+after several further adaptive queries. We use the coded addressing
+construction of Blanc, Lange, Qiao and Tan \cite{smoothed}. Their
+one-step lower bound also treats smoothed product inputs. Here we work
+on the uniform cube and compare entire lookahead trees, including
+their optimal adaptive continuations. Lookahead variants of decision
+tree induction are discussed, for example, by Esmeir and Markovitch
+\cite{lookahead}.
+
+Let $A$ have $d$ binary rows and $r$ columns, full row rank over
+$\mathbb F_2$, and minimum nonzero rowspace weight $b$. Set
+$M=2^d$. The target on $r$ raw address bits $x$ and $M$ memory signs $y$
+is $F(x,y)=y_{Ax}$. Reading all address bits first gives a tree with
+at most $s=2^{r+1}$ leaves. At a restriction, score a prefix tree by the
+uniform expected value of $\Phi(\mathbb E[F\mid\text{leaf}])$.
+Maximize the score over all trees of depth at most the current horizon
+$h$, and use the root of a maximizer as the next split. Stopping early
+is allowed. Negative entropy and squared sign mean are examples of
+strictly convex $\Phi$.
+
+\begin{theorem}
+Suppose every horizon is between $1$ and $b-1$. If at least $h$ memory
+bits remain free and only memory has been fixed, every score-maximizing
+prefix for strictly convex $\Phi$ uses a memory root. For squared mean
+the optimal score with a nonmemory root is smaller by at least $1/M^2$.
+For any terminal score function $\Phi$, including the negative majority
+error, no minimum-leaf maximizer uses an address root. For this last
+claim a constant prefix may be optimal.
+\end{theorem}
+\begin{proof}
+Fixing fewer than $b$ address coordinates leaves $Ax$ uniform:
+otherwise a nonzero row combination vanishes on all remaining
+columns. Each adaptive leaf is a subcube, so its address remains
+uniform even after conditioning on the observed memory bits. If the
+signed sum of the previously fixed memory values is $z$, the leaf
+mean is $(z+S)/M$, where $S$ is the sum of new memory answers.
+One can generate these answers as successive steps of a fair sign
+walk, with independent coins for raw address queries. On any path
+using fewer than $h$ memory queries, complete the walk with fresh
+independent steps through time $h$. Conditional strict Jensen
+improves the expected terminal score on that event. The completed
+walk has exactly the law of $h$ distinct memory queries. In particular
+a nonmemory root wastes at least one step on every path. For squared
+mean, orthogonality of the successive fair increments gives score
+$(z^2+\mathbb E[\#\text{ new memory queries}])/M^2$.
+This also proves the additive gap.
+
+For the minimum-leaf assertion compare the two subtrees of an
+address root. Remove the root and keep the better subtree without
+fixing the address bit. After removing repeated tests, no descendant
+queries that bit. Each former conditional leaf has the same mass
+relative to its subtree and the same mean when the address bit is
+freed, by the uniform-address property. The retained subtree attains
+at least the old score and has fewer leaves.
+\end{proof}
+
+For sufficiently large $d$ choose $r=d^3$. Independent fair entries
+give, for each nonzero row combination, a binomial weight of mean $r/2$.
+Hoeffding and a union bound give probability at most
+$2^d\exp(-2d)$ that some weight is at most $r/2-d^2$.
+Thus a matrix of distance greater than $r/2-d^2$ exists and can
+be obtained by testing the weights of all $2^d-1$ combinations.
+For horizons up to $\lfloor r/2-d^2\rfloor$, the theorem forces
+memory queries until at least $M/4$ steps or stopping. On earlier leaves
+the conditional sign bias is at most $1/4$. The mass reaching depth
+$M/4$ in an $L$-leaf tree is at most $L2^{-M/4}$. Consequently
+\[
+ \Pr[H\ne F]\ \ge\ \tfrac38(1-L2^{-M/4}).
+\]
+The horizon here is $(1/2-o(1))\log_2 s$, and $M/r\to\infty$.
+Even a globally optimal adaptive lookahead at every step can therefore
+require superpolynomially many output leaves. The squared-mean
+conclusion permits additive suboptimality strictly below $1/M^2$ at
+each chosen root. The bound concerns terminal purity and the stated
+tie rules; coupled membership queries supply different information.
+
+\paragraph{Exact recovery by paired membership queries.}
+The same family has a deterministic proper learner even with arbitrary
+hidden roles of the coordinates, an affine offset, an unknown permutation
+of memory locations, irrelevant coordinates, and a different sign at each
+address. In bits the target is $f(z)=\sigma_a\mathbin\oplus z_{j(a)}$,
+where $a$ is the hidden affine address and the memory indices $j(a)$
+are distinct and disjoint from the address coordinates. Let $s_*$ be
+any supplied bound on the minimum ordinary leaf count.
+
+At anchor zero, try each coordinate $j$ with $f(0)\ne f(e_j)$.
+For each such candidate put $D_j(u)=f(u)\oplus f(u\oplus e_j)$ and
+$R_j=\{i\ne j:D_j(e_i)=0\}$. The actual selected memory index is
+among the candidates. For that index $D_j$ is exactly the indicator
+of its address fiber. Consequently $R_j$ is precisely the set of
+nonzero address columns. If there are $\ell$ such columns, some binary
+linear form of the address has parity support of size at least
+$\ell/2$: a uniform form touches each nonzero column with probability
+one half. Fix the distinct memory coordinates so that their signed
+outputs give this form at every address. The restricted target is
+that parity up to an additive constant, so $s_*\ge2^{\ell/2}$.
+This bound holds without knowing the presented matrix or its distance.
+
+Discard candidates with $2^{|R_j|}>s_*^2$. For each survivor enumerate
+all assignments to $R_j$. On the complement query the all-zero vector
+and then coordinate-index masks encoding distinct nonzero indices.
+The baseline gives the output sign and the differences give a candidate
+literal index. Discard malformed candidates. Otherwise branch on
+$R_j$ and then on that literal, obtaining at most $2s_*^2$ leaves.
+The true candidate is exact. For two nonequivalent candidate trees,
+intersect oppositely labeled leaf paths to find a disagreeing assignment.
+Its membership answer eliminates at least one candidate. Repeat until
+the survivors agree. This uses $O(n^2+ns_*^2\log(2n))$ queries and
+polynomial time, since at most $n$ candidates of polynomial size
+are compared. The learner exploits the addressing promise. A general
+tree need not have a terminal coordinate whose flip indicator is an
+address fiber.
+
 \paragraph{Verification and antecedents.}
 The gate, parity and tribes ingredients come from the greedy lower-bound
 literature \cite{blt}. The adaptive exceptional-node count and the use
 of unopened fallback tribes give the stated extension. A targeted search
 found no identical bound; priority for the extension is unestablished.
-Companion Python tests check exact influences on small restrictions, derivative mean degrees and addressed-parity scores. A separate Lean lemma verifies the cross-multiplication bound for the gate and payload selection masses. The random-tree concentration arguments have written proofs.
+Companion Python tests check exact influences on small restrictions, derivative mean degrees and addressed-parity scores. A separate Lean lemma verifies the cross-multiplication bound for the gate and payload selection masses. Lean also checks the squared-bias identity for a completed fair walk. Separate tests exercise exact horizon optimization and recovery under hidden signed addressing. The random-tree concentration, code masking and exact learner have written proofs.
 The Lean certificate covers the rank-to-query count, summation across
 layers and counting by mass under supplied finite hypotheses. The
 Boolean construction, transcript independence and the complete uniform
@@ -354,6 +468,11 @@ Fast decision tree learning solves hard coding-theoretic problems.
 \href{https://arxiv.org/abs/2409.13096}{arXiv:2409.13096}.
 \bibitem{coord} N. Abdul-Hadi. Hardness of high-coverage decision-tree search with overlapping witnesses, Section~7.
 \href{https://github.com/nazeeh111/open-mathematics/blob/c5a22abf3bfc7d260c45b8b935f161f546448203/problems/23-decision-tree-learning/overlapping-search.pdf}{Manuscript}, 2026.
+\bibitem{smoothed} G. Blanc, J. Lange, M. Qiao and L.-Y. Tan.
+Decision tree heuristics can fail, even in the smoothed setting.
+\href{https://arxiv.org/abs/2107.00819}{arXiv:2107.00819}.
+\bibitem{lookahead} S. Esmeir and S. Markovitch. Anytime learning of decision trees.
+\href{https://www.jmlr.org/papers/volume8/esmeir07a/esmeir07a.pdf}{JMLR 8 (2007), 891--933}.
 \bibitem{product} A. Soltani Moakhar, F. Ghahremani, K. Banihashem and
 M. Hajiaghayi. Decision tree learning on product spaces.
 \href{https://arxiv.org/abs/2605.12983v2}{arXiv:2605.12983v2}.
