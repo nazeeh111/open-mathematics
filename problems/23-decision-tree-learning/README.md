@@ -12,6 +12,10 @@ The reduction works for every original target. Two independent encoded lookups m
 
 [Mask and recovery driver](code/address_mask.py) · [Tests](code/test_address_mask.py) · [Lean certificate](lean/AddressMask.lean). Five tests check matrix distance, rank after restrictions, address transformations and the tree decoder. A seeded 16-row, 128-column matrix has minimum row-combination weight 36 against the required 19. The recovery driver accepts a learner as an argument. Its end-to-end toy test uses exhaustive lookup. The deterministic matrix construction and the full learning equivalence have written proofs.
 
+## Approximate certificates and learning from path hints
+
+The [path-advice note](path-advice.md) gives a membership-query algorithm for finding an approximately monochromatic subcube around an input and bounds its width using the input's certificate size and the target's leaf count. A second algorithm compiles unordered, partially corrupted training hints into an ordinary tree if most hints contain paths of one accurate comparator. On the XOR of r majority-of-three blocks, the local certificate procedure omits required path coordinates or disagrees in label with every comparator on a fraction at least (1−(3/4)^r)/2. These results leave the unrestricted proper-learning question open.
+
 ## Learning by testing which variables survive a split
 
 The [support-overlap analysis](support-overlap.md) gives an ordinary-tree learner when every restriction admits a split with at most k shared relevant variables, or has at most k variables left. The tree has at most (max(n−k,0)+1)2^k leaves. Two independent addressing functions combined by XOR show why this does not give a polynomial bound for every small tree. The same note gives the exact worst-case success probability for recovering a high-coverage collection of exact monochromatic subcubes of a hidden point function. This identifies a query obstruction in the leaf-discovery route of the first paper.
