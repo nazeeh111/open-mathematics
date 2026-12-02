@@ -36,6 +36,25 @@ python3 paired_clause.py --lrat-checker lean/.build/check-guard-lrat \
 
 Pass `--variant wire` for the wire or `--variant seams` for both unmirrored joins. Pass `--solver PATH` to choose a CaDiCaL executable. The optional certificate directory retains the exclusion formulas, LRAT proofs, and JSON records of the checked witness orders.
 
+## Testing the predicate on the opposite arm
+
+A 26-column predicate can constrain its own two readouts. To use it in the midpoint reduction one would like it to constrain the two triples on the opposite arm. The following 56-column family tests that step directly. Keep the entire left half of the ordinary two-frame capped mirror. On the right keep the two outer cap columns and replace the remaining 26 columns by a reflected pair of type-2 frames. The table gives the internal construction of that pair *before* reflection. For the last two cores also reflect the second frame across the rows and reverse its rank arrows. In each row try every direction assignment on the three center hinges and the three hinges between the replacement and its outer cap. Exactly four of the 64 assignments satisfy Maekawa parity at all grid vertices.
+
+| Right core | Second frame before reflection of the complete pair | Inner three signs before reflection | Full left projection | Empty projection |
+| --- | --- | --- | ---: | ---: |
+| 0 | Unchanged | $(-,+,-)$ | 2 | 2 |
+| 1 | Unchanged | $(+,-,+)$ | 3 | 1 |
+| 2 | Rows and ranks reversed | $(+,+,+)$ | 2 | 2 |
+| 3 | Rows and ranks reversed | $(-,-,-)$ | 3 | 1 |
+
+For each of the ten foldable assignments the left projection is exactly $D\times D$. The left arm itself excludes words outside $D$ by restriction to each oriented clause frame. For every one of the remaining 49 pairs an explicit permutation of all 168 cells respects every hinge direction and has no alternating same-page intervals. For the other six assignments the complete total-order formula is unsatisfiable even with no constraints on readouts. Its 1,572,321 clauses were replayed against a CaDiCaL proof using the proved Lean LRAT checker. Thus none of these replacements imposes a nonempty proper relation on the two left input triples. The test fixes the caps and the four indicated cores.
+
+Run the [verifier](mirrored_predicates.py) from this directory with the same solver and checker used above. It generates all 16 assignments, reads the [490 folding orders](mirrored_predicate_orders.json.gz), and verifies the six exclusions.
+
+~~~sh
+python3 mirrored_predicates.py --solver /path/to/cadical --lrat-checker /path/to/check-guard-lrat
+~~~
+
 ## A restriction on using exposed row ends
 
 Consider a proposed adapter of width at least two whose three first-column cells are exposed on their missing longitudinal page, and whose three last-column cells are exposed on their own missing longitudinal page. Exposure means the rank of a terminal lies strictly inside no hinge interval on that page. Draw the longitudinal hinges as noncrossing semicircles in the two opposite half-planes bounded by the rank line. Ignoring transverse hinges gives three vertex-disjoint row paths. Extend each terminal by a perpendicular ray into its missing half-plane. Exposure ensures the ray meets no row hinge. Truncating the rays at a sufficiently large enclosing rectangle gives three disjoint arcs joining pairs of points on its boundary. Their endpoint pairs cannot alternate in the cyclic boundary order.
