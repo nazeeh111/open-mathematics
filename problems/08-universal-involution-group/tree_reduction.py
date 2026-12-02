@@ -8,8 +8,10 @@ from tree_models import check_three_generator_rules
 
 
 class Terms:
-    def __init__(self, admissible_guards=False):
-        self.admissible_guards = admissible_guards
+    def __init__(self, admissible_guards=False, class_six_guard=False):
+        self.admissible_guards = admissible_guards or class_six_guard
+        self.class_six_guard = class_six_guard
+        self.weights = [0, 1, 1, 1, 1] if class_six_guard else None
         self.splits = [()] * 5  # 0 = identity, 1..4 = marked involutions
         self.known = {}
         check_three_generator_rules()
@@ -28,6 +30,7 @@ class Terms:
         pending = [key]
         seen = set()
         value = None
+        weight = self.weights[x] + self.weights[y] if self.class_six_guard else None
         while pending:
             pair = pending.pop()
             if pair in seen:
@@ -37,6 +40,8 @@ class Terms:
                 value = self.known[pair]
                 break
             a, b = pair
+            if self.class_six_guard and a:
+                assert self.weights[a] + self.weights[b] == weight
             if a == 0 or a == b or self.exceeds_class(a, b):
                 value = 0
                 break
@@ -68,6 +73,10 @@ class Terms:
         if value is None:
             value = len(self.splits)
             self.splits.append(tuple(sorted(seen)))
+            if self.class_six_guard:
+                self.weights.append(weight)
+        if self.class_six_guard and value:
+            assert self.weights[value] == weight
         for pair in seen:
             self.known[pair] = value
         return value
@@ -88,7 +97,7 @@ class Terms:
                     yield atoms, n + m
 
     @cache
-    def guarded_bound(self, atoms):
+    def guarded_bound(self, atoms, try_class_six=False):
         # Any split into two mutually commuting components kills a mixed tree.
         labels = sorted(atoms)
         size = len(labels)
@@ -112,12 +121,35 @@ class Terms:
             return size
         if size == 4 and len(missing) <= 4:
             return 5  # Two commuting pairs, disjoint or sharing an input.
+        if size == 4 and try_class_six:
+            # A commuting pair and one vanishing cyclic triple bracket
+            # make the marked triple class two. Omit the fourth atom so
+            # the proof of this premise is a smaller bracket problem.
+            noncommuting = set(missing)
+            cover_weight = sum(self.weights[node] for node in labels)
+            for u, v in combinations(labels, 2):
+                if (u, v) in noncommuting:
+                    continue
+                for w in labels:
+                    if w == u or w == v:
+                        continue
+                    assert self.weights[u] + self.weights[v] + self.weights[w] < cover_weight
+                    if self.commutes(self.bracket(u, w), v):
+                        return 6
         return 4 if size == 3 else float("inf")
 
     def exceeds_class(self, left, right):
         if not self.admissible_guards:
             return any(n > (0,1,2,4)[len(atoms)] for atoms,n in self.combine(left,right))
-        return any(n > self.guarded_bound(atoms) for atoms,n in self.combine(left,right))
+        for atoms, n in self.combine(left, right):
+            try_class_six = self.class_six_guard and len(atoms) == 4 and n > 6
+            if try_class_six:
+                assert sum(self.weights[node] for node in atoms) <= (
+                    self.weights[left] + self.weights[right]
+                )
+            if n > self.guarded_bound(atoms, try_class_six):
+                return True
+        return False
 
     @cache
     def commutes(self, x, y):

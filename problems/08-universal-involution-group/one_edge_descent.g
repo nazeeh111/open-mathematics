@@ -73,6 +73,8 @@ edgeAffineScan := function(group, fibreCap)
     return rec(defects:=defects, complete:=scanned=Length(invtors));
 end;;
 
+# A specialized finite local calculation may reuse the cover and scan.
+if not IsBound(edgeDefineOnly) or not edgeDefineOnly then
 edgeDefectCut:=fail;;
 edgeCandidate:=hFinal;;
 edgeCandidateMarks:=hFinalMarks;;
@@ -106,4 +108,5 @@ if edgeScan.complete and IsEmpty(edgeScan.defects) then
     fi;
     Print("Exact one-edge maximal finite admissible image: order 2^53, class 7; ",
           "marked witness order ", Order(edgeWitnessValue),"\n");
+fi;
 fi;

@@ -103,6 +103,7 @@ def main():
     parser.add_argument("--depth", type=int, default=10)
     parser.add_argument("--passes", type=int, default=6)
     parser.add_argument("--list", action="store_true")
+    parser.add_argument("--class-six-guard", action="store_true")
     options = parser.parse_args()
     words = sorted(set(re.findall(r"(?m)^[0-3]{11}$", options.words.read_text())))
     assert len(words) == 311
@@ -111,7 +112,7 @@ def main():
     )
     four = tables(options.tables)
     three = LocalThree()
-    terms = Terms(admissible_guards=True)
+    terms = Terms(admissible_guards=True, class_six_guard=options.class_six_guard)
 
     @cache
     def prefix(word):
