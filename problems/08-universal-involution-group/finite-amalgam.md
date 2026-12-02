@@ -40,3 +40,5 @@ To reconstruct the choice of a double cover from the right upper group, run the 
 This construction isolates a possible route to infinitude. It neither constructs an admissible completion nor proves that every infinite $G_4$ must contain these particular marked factors.
 
 If the defect survives with finite conjugacy class, it lies in $Z_{782}$ of the generated subgroup and its conjugacy class size divides $2^{136}$. There must also be a non-split central double cover inside a section of the finite residual. [Finite-orbit argument and its limits](finite-orbit-bound.md)
+
+The ordinary completion can preserve both factors with the defect central. Even then the original marks $b,d$ have product of order eight. No central extension of $M$ admits a compatible lift preserving the defect. [Proof and centralizer calculation](central-amalgam-obstruction.md)

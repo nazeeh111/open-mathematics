@@ -82,3 +82,5 @@ element that has the same commutator with all four vertices.
 `TripleProduct.lean` proves the three-square-one-element implication used in the order-four subgroup test.
 
 `PerfectCentralizer.lean` proves that a normal perfect subgroup centralizes every finite upper central term, by induction directly from the group laws. This supplies the converse implication in the finite-orbit test.
+
+The same module verifies that an element of the second upper central term commutes with every commutator, the group-law step in the central extension obstruction.

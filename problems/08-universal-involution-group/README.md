@@ -12,6 +12,8 @@ The first equation asks whether a particular three-generator subgroup has order 
 
 Two explicit finite admissible groups of orders $2^{31}$ and $2^{17}$ share a subgroup of order 128. They embed with that intersection in a finite 2-group, but no finite admissible group can preserve the right factor. Constructing an admissible completion faithful on that factor would prove infinitude. If its surviving defect has finite conjugacy class, it must lie in the 782nd upper central term. [Finite-orbit proof](finite-orbit-bound.md) [Marked groups, proof and checks](finite-amalgam.md)
 
+Any admissible completion faithful on the right factor would force at least 128 conjugates of $q$ in the universal group, compared with 32 in the maximal finite image. [Central extension obstruction](central-amalgam-obstruction.md)
+
 ## Order calculations
 
 | Object | Established result | Evidence |
