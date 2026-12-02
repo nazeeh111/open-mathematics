@@ -7,8 +7,11 @@
 | One selection, every horizon | $v_{1,T+1}<v_{1,T}$ | [Scalar recurrence and balancing proof](single-unit.md) |
 | Every capacity, from $k$ to $k+1$ draws | $v_{k,k+1}<v_{k,k}=1$ | [Three-atom argument](coupling/README.md#endpoint-pairs) |
 | Every capacity, from $k+1$ to $k+2$ draws | $v_{k,k+2}<v_{k,k+1}$ | [Large capacities](near-capacity/README.md) · [Finite certificates](near-capacity/finite/README.md) · [Two-choice pilot](paper.pdf) |
+| Two selections, from two through seven draws | $v_{2,T+1}<v_{2,T}$ for $2\le T\le6$ | [Exact word game](ordered-cuts/README.md) · [Five-to-four transfer](ordered-cuts/five-to-four/README.md) · [Rational intervals](ordered-cuts/six-and-seven/README.md) |
 
-Here $v_{k,T}=\mathrm{val}(k,T)$. For every other adjacent pair the [thinning theorem](thinning.md) bounds any increase by $(k+1)/(2(T+1)^2)$. Its positive error term leaves the sign open for $k\ge2$, $T\ge k+2$. [Research note (PDF)](adjacent-horizons.pdf) · [LaTeX](adjacent-horizons.tex) · [Verification scope and remaining question](adjacent-review.md)
+Here $v_{k,T}=\mathrm{val}(k,T)$. For every other adjacent pair the [thinning theorem](thinning.md) bounds any increase by $(k+1)/(2(T+1)^2)$. The unresolved range here consists of $k=2$, $T\ge7$ and $k\ge3$, $T\ge k+2$. [Research note (PDF)](adjacent-horizons.pdf) · [LaTeX](adjacent-horizons.tex) · [Verification scope and remaining question](adjacent-review.md)
+
+The [companion paper](ordered-cuts/word-game.pdf) gives an exact rectangular recursion and dual for all capacities. Its [review and replay record](ordered-cuts/review.md) distinguishes the certified finite decreases from an obstruction to one projection method. [LaTeX source](ordered-cuts/word-game.tex)
 
 The [one-rejection decision recurrence](one-rejection/recurrence.md) uses one scalar per time step. A separate [one-rejection characterization and rational certificate](one-rejection/README.md) places $v_{2,3}$ in $[0.9336531698,0.9336531699)$. A [compact finite-dimensional adversary](compact.md) gives an exact real-algebraic decision procedure for each specified pair. [Coupling obstructions](coupling/README.md) explain why optimizing independent thinning or matching prophet layers on individual laws falls short.
 
