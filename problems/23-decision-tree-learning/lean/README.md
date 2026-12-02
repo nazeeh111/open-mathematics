@@ -54,3 +54,12 @@ LEAN_PATH="$build_dir" nstack-extra lean FrontierAcceptance.lean
 `FrontierAcceptance.lean` checks a tight example, a binary carry, and the
 depth-zero convention. The two frontier theorems use only `propext`
 and `Quot.sound`.
+
+## Adaptive influence rankings
+
+`GreedyGate.lean` abstracts a query's adjusted score, the common larger score of residual data bits in each block and the budget of exceptional layers. Lean derives the number of data queries forced on a path and the resulting count from disjoint equal-mass bounds. The hypotheses about influences, disjoint coordinates and the distribution of transcripts are supplied by the paper. The acceptance file imports the proof at Lean 4.19.0.
+
+```sh
+nstack-extra lean -o "$build_dir/GreedyGate.olean" GreedyGate.lean
+LEAN_PATH="$build_dir" nstack-extra lean GreedyAcceptance.lean
+```
