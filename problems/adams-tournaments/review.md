@@ -23,3 +23,7 @@ Independent review checked the one-vertex separator comparison, the split-variab
 The reviewer separately checked the combined separator injection (including disjoint one-pivot output classes), the three residual size pairs, and the minimum-cut twin moves and oriented line graph used to bound arc connectivity.
 
 An independent reader checked the additional-mark injection for every two-vertex separator, including the two-vertex exterior path, the alternate mark, the preference on singleton insertion, and exhaustion under duality. A direct finite check on 576 tournaments exercised all six branches and 448 exceptional marks. The full all-order separator theorem has a written proof, with selected recovery steps verified in Lean.
+
+Independent review checked the constrained minimum-cut argument, the matching estimate and the two possible five-fork orientations. A clean rebuild reproduced both orientations and all 1,043,710 elementary-pattern/orientation cases, with larger run counts excluded in the proof. The module-size proof was reviewed independently, including the distinguished slot and the strict inverse-multiplicity bound at the borderline.
+
+The reviewer also checked the six-cycle cut orientation and twin move and recounted the six-terminal core directly. For regular tournaments an independent subset path count matched all six order-13 carousel endpoint comparisons; direct short-cycle counts confirmed the length-six sign reversal. The larger regular searches remain finite computations.

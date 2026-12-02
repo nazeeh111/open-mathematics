@@ -15,3 +15,5 @@ For four exceptional arcs the bipartite graph must be connected: otherwise some 
 **Corollary using the two-vertex theorem.** A minimum cut of size four must isolate a vertex in a smallest counterexample. In the extended star, deleting its center and the neighbor incident with its extended leaf removes every exceptional arc. These two vertices lie on opposite shores, so two nonsingleton shores both survive, contradicting [strong 3-connectivity](separator-two-complete.md).
 
 The [finite path-pattern comparison](fork-pattern.md) independently shows which two exceptional arcs suffice for descent in any proper strong extension of the five-vertex fork core.
+
+The [cut-size and matching bound](minimum-cut-ratio.md) and [five-edge certificate](five-fork.md) exclude every directed cut with at most five backward arcs and two nonsingleton shores in a strong counterexample.
