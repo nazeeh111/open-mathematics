@@ -62,6 +62,22 @@ def checkAxis (i : Nat) : Bool :=
   let f:=factor i
   recurrence i 511 && residueSupport i 8 && orbit9 f (rem9 (step i 1) f) 511 1 0
 
+private def weightParity (x : Nat) : Bool :=
+  let x:=x ^^^ (x>>>64)
+  let x:=x ^^^ (x>>>32)
+  let x:=x ^^^ (x>>>16)
+  let x:=x ^^^ (x>>>8)
+  let x:=x ^^^ (x>>>4)
+  let x:=x ^^^ (x>>>2)
+  (x ^^^ (x>>>1)).testBit 0
+
+theorem constant_coordinate : ∀ j : Fin 4, weightParity (entry j.val 0).1=false := by decide +kernel
+
+theorem zero_exponents :
+    ((((2^73-1) ^^^ (entry 0 0).1 ^^^ (entry 1 0).1 ^^^ (entry 2 0).1 ^^^ (entry 3 0).1) = 1<<<36) ∧
+    ((((2^73-1) ^^^ (entry 0 0).2 ^^^ (entry 1 0).2 ^^^ (entry 2 0).2 ^^^ (entry 3 0).2) = 1<<<37))) := by
+  decide +kernel
+
 theorem all_axes : (checkAxis 0 && checkAxis 1 && checkAxis 2 && checkAxis 3)=true := by decide +kernel
 
 #print axioms all_axes

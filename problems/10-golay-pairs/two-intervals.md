@@ -91,3 +91,5 @@ The [integer endpoint theorem](two-interval-endpoints.md) constrains the first a
 The [sign classification for $m=4ky+1$ and $1\le k\le6$](two-interval-rigidity.md) handles every odd gap in those six families.
 
 For every fixed $k$, [the general bound on gap width](two-interval-operator.md) leaves only finitely many possible odd $y$. It gives $y\log y=O(m)$ for this agreement shape.
+
+A [contiguous internal gap of three](two-interval-three.md) is excluded at every length for this two-interval support.
