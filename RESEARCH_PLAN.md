@@ -603,3 +603,5 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 **Scope and resolution.** A tournament has exactly one directed edge between each pair of distinct vertices. Count cycles of all lengths once up to cyclic rotation. A counterexample must preserve or increase the total under every single-edge reversal. Thomassen’s disproof for general oriented graphs concerns a wider class.
 
 **Sources:** [Open Problem Garden](https://www.openproblemgarden.org/op/adams_conjecture) · [Tournament target](https://lefttosolve.com/p/opg-adams-conjecture) · [Thomassen on oriented graphs](https://doi.org/10.1016/j.jctb.2023.01.005).
+
+**Partial results.** [Problem folder and reproducible checks](problems/adams-tournaments/). The unrestricted tournament question remains open.

@@ -36,6 +36,8 @@ Public repository for open research in mathematics.
 
 [23 · Proper learning of decision trees](problems/23-decision-tree-learning/) gives the exact leaf-budget tradeoff for translation-equivariant parity extensions and an oracle algorithm for recovering a sparse character under approximate symmetry. The unrestricted learning question remains open. [Parity extensions](problems/23-decision-tree-learning/paper.pdf) · [Influence-ranking lower bound](problems/23-decision-tree-learning/adaptive-greediness.pdf) · [Joint-query learner and its runtime limit](problems/23-decision-tree-learning/joint-queries.pdf) · [Low-overlap learner and exact-certificate query bound](problems/23-decision-tree-learning/support-overlap.md) · [Reduction for arbitrary targets](problems/23-decision-tree-learning/address-mask.pdf) · [Approximate certificates and path hints](problems/23-decision-tree-learning/path-advice.md)
 
+[Ádám’s conjecture for tournaments](problems/adams-tournaments/) remains open. Partial proofs cover two transitive parts and deletion of three vertices. Exact searches cover all tournaments through order nine and cyclic Cayley tournaments through order 19.
+
 ## Repository layout
 
 - `proofs/` for written proofs.
