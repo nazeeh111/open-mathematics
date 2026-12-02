@@ -4,6 +4,7 @@ import Ramsey
 import MarkedCenter
 import OrbitProduct
 import TripleProduct
+import PerfectCentralizer
 
 open UniversalInvolutionGroup
 
@@ -111,3 +112,5 @@ end InvolutionVerification
 #print axioms UniversalInvolutionGroup.GroupLaws.orbit_product
 
 #print axioms UniversalInvolutionGroup.GroupLaws.triple_product_one
+
+#print axioms UniversalInvolutionGroup.GroupLaws.perfect_centralizes_upper
