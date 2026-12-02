@@ -32,3 +32,5 @@ in the normalized frame. An eigenvector can be selected by linear algebra in eac
 | $-133/320$ | 0 | 0 | below 0.60 |
 
 In both cases the residual polynomial has degree fourteen and is squarefree. The first Sturm count gives two simple real roots below $-1$; both have supercritical scores in both directions. The second Sturm count gives zero real roots on the entire line. For each input a rational sign bracket finds a real compression eigenline at a forced node. The verifier also brackets the missing overlap directly and bounds the squared score throughout the bracket, whose nonzero area excludes parallelity of the third pull. Thus both inputs have one-copy protocols without auxiliary entanglement. These examples refute unconditional positivity of the residual count. They leave the combined test and unrestricted question open. The new node reduction is a written proof with exact Python examples; it is outside the current Lean verification.
+
+The [real normalization](real-pencil-components.md) further reduces the generic search and determines the one-way status of both examples.

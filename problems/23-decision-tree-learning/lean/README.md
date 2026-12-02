@@ -54,3 +54,28 @@ LEAN_PATH="$build_dir" nstack-extra lean FrontierAcceptance.lean
 `FrontierAcceptance.lean` checks a tight example, a binary carry, and the
 depth-zero convention. The two frontier theorems use only `propext`
 and `Quot.sound`.
+
+## Adaptive influence rankings
+
+`GreedyGate.lean` abstracts a query's adjusted score, the common larger score of residual data bits in each block and the budget of exceptional layers. Lean derives the number of data queries forced on a path and the resulting count from disjoint equal-mass bounds. The hypotheses about influences, disjoint coordinates and the distribution of transcripts are supplied by the paper. The acceptance file imports the proof at Lean 4.19.0.
+
+```sh
+nstack-extra lean -o "$build_dir/GreedyGate.olean" GreedyGate.lean
+LEAN_PATH="$build_dir" nstack-extra lean GreedyAcceptance.lean
+```
+
+## Accumulated symmetry defects
+
+`OrbitLearning.lean` shows that the number of disagreements under a composition of permutations preserving a finite sample is bounded by the sum of the individual disagreement counts. Its separate acceptance file checks a tight example and a noncommuting pair. The learning algorithm, normalization coupling and runtime analysis have written proofs in the joint-query paper.
+
+```sh
+nstack-extra lean -o "$build_dir/OrbitLearning.olean" OrbitLearning.lean
+LEAN_PATH="$build_dir" nstack-extra lean OrbitAcceptance.lean
+```
+
+## Uniform lookup disagreement
+
+AddressMask.lean counts how often a mask difference changes a label when an untouched selector ranges uniformly over its addresses. If t of M data positions changed, the disagreement count is t or M−t, multiplied by the common fiber size for encoded selectors. The equal-fiber hypothesis comes from matrix resilience in the written proof. The certificate does not formalize that linear-algebra argument, the address-only transformations or the full learner reduction.
+
+    nstack-extra lean -o "$build_dir/AddressMask.olean" AddressMask.lean
+    LEAN_PATH="$build_dir" nstack-extra lean AddressMaskAcceptance.lean

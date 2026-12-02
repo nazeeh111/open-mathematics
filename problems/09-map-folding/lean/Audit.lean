@@ -1,3 +1,4 @@
+import ReadoutGrammar
 import MatchingRigidity
 import ResetSplice
 import AsymmetricCapped
@@ -92,3 +93,9 @@ import StripCuts
 #print axioms MapFolding.MatchingRigidity.perfect_page_one_extension
 #print axioms MapFolding.MatchingRigidity.even_page_pair_unique
 #print axioms MapFolding.MatchingRigidity.four_exposed_row_blocks
+
+#print axioms MapFolding.ReadoutGrammar.heavy_subtree_of_three_passes
+#print axioms MapFolding.ReadoutGrammar.subtree_yield_factor
+#print axioms MapFolding.ReadoutGrammar.one_copy_survives
+#print axioms MapFolding.ReadoutGrammar.exterior_determines_word
+#print axioms MapFolding.ReadoutGrammar.equal_length_substitution_unique

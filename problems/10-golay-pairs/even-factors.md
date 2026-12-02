@@ -32,13 +32,13 @@ python3 even_factors.py 136 --estimate
 
 The two signed subpartitions come from the classical penultimate and antepenultimate reductions of Eliahou, Kervaire and Saffari. The reciprocal step uses polynomial gcds over the binary field. This note supplies the assignment bound and executable enumeration without claiming priority for the algebraic factorization. [Eliahou, Kervaire and Saffari](https://doi.org/10.1016/0196-8858(91)90014-A) · [Jedwab and Parker](https://www.sfu.ca/~jed/Papers/Jedwab%20Parker.%20Golay%20Barker.%202009.pdf).
 
-At lengths $8k$ with $k$ odd, a selector of period eight gives [descent to half the length](period-eight.md). This excludes that class at the next candidate, 136.
+At lengths $8k$ with $k$ odd, a selector of period eight gives [descent to half the length](period-eight.md). This excludes that class at length 136.
 
 ## A bounded result at length 136
 
 At length 136 both factors in any candidate must have degree **at least 25**. To check this, the [bounded search](short_factors_136.py) visits each reciprocal factorization with shorter degree at most 24. For every short assignment it forms the normalized agreement mask $aQ$. A regular mask would descend to length 68; a period-eight mask does so by the preceding result. The published classification excludes 68. For every other fixed mask the program directly solves all lag-parity equations for the partition of its support, fixing the sign-part label at index zero. This includes every partner allowed by the original factorization. The same descent tests apply to the recovered second selector. All remaining sign spaces are checked by the [modulo-eight sign test](quadratic-signs.md).
 
-There are 36 factor choices and 16,821 short assignments in the stated range. The first selector descends in 132 cases and 7,515 have no parity partition. The other 9,174 assignments give 145,403 ordered partitions counted with possible repetitions across factorizations. In 13,743 the partner descends, 129,560 fail sign parity, and the remaining 2,100 fail the second-bit equations. No case in this range remains undecided. The unrestricted existence question at 136 is still open. The complete factor method before this bounded search has 240,976,298,421 short assignments.
+There are 36 factor choices and 16,821 short assignments in the stated range. The first selector descends in 132 cases and 7,515 have no parity partition. The other 9,174 assignments give 145,403 ordered partitions counted with possible repetitions across factorizations. In 13,743 the partner descends, 129,560 fail sign parity, and the remaining 2,100 fail the second-bit equations. No case in this range remains undecided. The subsequent [full enumeration](length136/README.md) excludes the remaining cases at 136. The complete factor method before this bounded search has 240,976,298,421 short assignments.
 
 Run `python3 short_factors_136.py` from the problem folder to reproduce the counts.
 

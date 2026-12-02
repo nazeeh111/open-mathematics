@@ -29,6 +29,8 @@ The exact search in this folder branches from two known neighbors with distinct 
 
 The squares of cycles, another natural degree-four candidate, have bounded bandwidth. Label the vertices in cyclic order by the increasing odd integers up to n followed by the decreasing even integers up to n. Every cyclic step changes the label by at most two, so every edge of the square changes it by at most four. The bounded-bandwidth theorem therefore supplies an absolute slope bound for this whole family. [Dujmović, Suderman and Wood, section 4.1](https://arxiv.org/pdf/math/0606446)
 
+The [tree-partition drawing](tree-partitions.md) strengthens the cutwidth observation: this whole bounded-seed search class has bounded slope number, regardless of order. The [commuting-generator drawing](commuting-factors.md) covers another class with unbounded treewidth. The [six-direction classification](six-directions.md) describes which additional constraints the existing obstruction can impose.
+
 For an unboundedness proof one still needs obstructions at arbitrarily large palette sizes. For a boundedness proof one still needs a placement argument uniform in graph order.
 
 ## An explicit obstruction to splitting vertices near a pentagon

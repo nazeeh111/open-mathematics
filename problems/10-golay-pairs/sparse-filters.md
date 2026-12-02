@@ -65,3 +65,5 @@ For a strip $v=(a,b,c)$ define the two-entry signatures $H(v)$ and $T(v)$ by app
 Run `python3 sparse_strips.py 3`. For each of the two roots at 13, all 20 nonzero-coefficient field lifts lose every fully occupied strip. At 17 all 24 do. At 5, ten candidates per root retain fully occupied strips. Survival is only a necessary condition. The [exact program](sparse_strips.py) computes all intersections by forward and reverse graph reachability.
 
 For the remaining shape, [the midpoint argument](midpoint-strips.md) eliminates 13 and 17. Together the three shape classes establish the stated four-tap restriction.
+
+The [reflected-tap classification](reflected-five-equal.md) and [midpoint classification](midpoint-strips.md) further show that each surviving Golay word in either class descends by a factor ten, including arbitrary dilations. [Asymmetric spacing certificates](tap-prefix-sat.md) cover only part of the remaining two-dimensional spacing domain.

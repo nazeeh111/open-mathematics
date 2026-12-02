@@ -1,0 +1,230 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\defect}{\operatorname{def}}
+\title{Small-tree learning with persistent relevance and distinguishable coordinate pairs}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\begin{document}
+\maketitle
+\noindent\textbf{Contribution.} Nazeeh Abdul-Hadi selected the uniform
+membership-query problem, specified the weakly proper output requirement,
+and directed the comparison and verification of candidate reductions.
+Codex devised the reduction, drafted the note and implemented its checks.
+
+\begin{abstract}
+We reduce learning arbitrary small Boolean decision trees to learning
+trees whose coordinates remain relevant and whose pairs remain
+distinguishable after every restriction of logarithmic size.
+One-coordinate flips, double flips and transpositions each have
+inverse-linear probability of changing the target. Two independent
+encoded address lookups enforce these promises for every input target.
+The reduction simulates one membership query with one original query,
+preserves uniform error under randomized decoding, and expands the
+learned ordinary tree by at most a factor four when decoding. Thus
+a polynomial-time weakly proper learner for the promised class suffices
+for the unrestricted problem. This equivalence supplies neither that
+learner nor an independent complexity assumption implying hardness.
+\end{abstract}
+
+\section{The promise}
+An ordinary decision tree may use any variable at an internal node.
+Size is leaf count. For a restriction $\rho$ to specified coordinate
+values, give the free bits the independent uniform distribution. For
+a transformation $g$ acting on free coordinates only write
+$\defect_\rho(g)=\Pr[F(X)\ne F(gX)\mid\rho]$. In dimension $N$,
+require the following promise for every restriction fixing at most
+$\lfloor\log_2 N\rfloor$ coordinates:
+\begin{itemize}
+\item Each single-bit flip and each simultaneous flip of two distinct
+free bits has defect at least $1/N$.
+\item Each transposition of two distinct free coordinates has defect at
+least $1/(2N)$.
+\end{itemize}
+In particular every free variable is relevant. The two single-flip
+signatures of a pair disagree with the double-flip probability, by a
+change of uniform variable. A tolerance below these bounds in testing a swap
+or comparing flip signatures therefore cannot expose a symmetry at
+these depths.
+
+\begin{theorem}\label{reduce}
+Suppose a randomized membership-query learner, given the dimension, leaf budget
+$S$ and error parameter $0<e\le1$, returns an ordinary tree of uniform error
+at most $e$ with probability $2/3$ on every target of at most $S$ leaves satisfying
+the promise. If it runs in $\mathrm{poly}(N,S,1/e)$ time, arbitrary
+targets on $n$ bits with at most $s$ leaves are weakly properly learnable in
+$\mathrm{poly}(n,s,1/\epsilon)$ time at uniform error $0<\epsilon\le1$ and
+success probability at least $2/3$. The converse is immediate by inclusion.
+\end{theorem}
+
+\section{Uniform address bits after restrictions}
+Let $d=\max(16,\lceil\log_2\max(1,n)\rceil)$, $M=2^d$, and $L=8d$.
+Use a $d$-by-$L$ binary matrix $H$ with distinct nonzero columns such
+that every nonzero row combination has weight at least $d+3$.
+The linear map $A\mapsto HA$ takes the uniform distribution to the
+uniform distribution on $\F^d$ even after any $d+2$ coordinates of
+$A$ are fixed. Otherwise a nonzero row combination would vanish on
+all free columns, contradicting the weight bound. This is the standard
+linear-code construction of resilient functions \cite{resilient}.
+
+For completeness, $H$ can be constructed in polynomial time in $M$.
+Start with independent uniform columns. Count a bad event for each zero
+column, equal column pair, and nonzero row combination of weight at most
+$d+2$. The expected number of events is bounded by
+\[
+ \frac{L+\binom L2}{M}+(M-1)\exp\!\left(-\frac{(3d-2)^2}{4d}\right)<1/2.
+\]
+The weight has the binomial distribution with mean $4d$; the bound
+uses Hoeffding's inequality. At $d=16$ the first term is below $0.13$
+and decreases thereafter; the second is at most
+$\exp((\ln2-2)d)$ for $d\ge16$.
+For a deterministic construction, fix columns successively so that the
+conditional expected bad-event count never increases. Try all $M$
+possible next columns, summing conditional binomial tails for $M-1$
+row combinations and the elementary collision probabilities. Their
+denominators and numerators have polynomial bit length. Averaging
+guarantees an admissible choice at each step. Alternatively, accept
+a random matrix only after explicitly checking its columns and all
+row combinations. A cap of $k$ independent trials has failure probability
+at most $2^{-k}$.
+
+\section{The two-address mask}
+Pad the original data to $M$ bits $x_i$, indexed by $i\in\F^d$; the
+old function $f$ ignores the padding. Introduce two independent raw
+address blocks $A,B\in\F^L$. In bit labels put
+\[
+             F(x,A,B)=f(x_{[n]})\oplus x_{HA}\oplus x_{HB}.
+\]
+There are $N=M+2L$ coordinates, with $\lfloor\log_2 N\rfloor=d$.
+After reading the raw addresses a tree can query the two selected bits
+and then use a realizing tree for $f$. Hence $S=4M^{16}s$ suffices.
+Coincident or repeated queries can be simplified. To answer a query,
+compute the two addresses and call the original oracle once. The
+computation uses $O(n+\mathrm{poly}(d))$ bit operations, with explicit
+query vectors.
+
+\begin{lemma}
+On any restriction fixing at most $d$ bits, every single or double flip
+has defect at least $1/M$ and every transposition has defect at least
+$1/(2M)$.
+\end{lemma}
+\begin{proof}
+First suppose the move involves a data coordinate. A flip changes its
+designated bits on every input. A transposition acts nontrivially when
+the two bits differ, an event of conditional probability $1/2$ since
+the moved coordinates are free. Condition on a nontrivial move.
+The set $D$ of changed data positions has size one or two.
+At most one address block was involved, so choose an untouched block
+and condition on all bits outside it, consistently with the preceding
+conditions. Its decoded address $J$ remains uniform by resilience,
+including any earlier restrictions on this block. All terms in the
+output difference except the lookup at $J$ are now fixed. The remaining
+term is $\mathbf{1}_{J\in D}$. The disagreement probability is either
+$|D|/M$ or $1-|D|/M$, each at least $1/M$.
+
+Now suppose only raw address coordinates move. Condition on their
+values and, in the swap case, on their being unequal. The total number
+of fixed raw coordinates is at most $d+2$, so the two old decoded addresses
+$U,V$ are still independent and uniform. Within a changed block the
+new address is the old address plus a fixed nonzero vector: a single
+column for a single flip, or a sum of two distinct columns for two
+flips in that block. For an active swap the two differing bits both
+flip. If only one block changes, its two selected indices are distinct.
+If both change, the four selected indices are
+$U,U+\Delta,V,V+\Delta'$. Cross-block coincidences have total
+probability at most $4/M$. At most $d$ data bits were fixed earlier.
+By a union bound, with probability at least $1-(4+4d)/M\ge1/2$ all
+indices from changed blocks are distinct and avoid the fixed data.
+For any such choice the XOR difference of their data labels is fair.
+The original function cancels identically. This gives disagreement
+probability at least $1/4$ conditional on an active move. Multiplying
+by $1/2$ for a swap still exceeds the required bound.
+\end{proof}
+
+\section{Decoding a proper learner}
+Use the deterministic matrix construction for the reduction in
+Theorem~\ref{reduce}. Run the promised learner with $e=\epsilon/16$.
+From its explicit tree $T$, fix both raw addresses and all dummy data
+bits to independent uniform constants. The two lookup indices are then
+known. Correct the restricted tree's labels by XOR with the selected
+data bits. One implementation queries up to two original bits first,
+then attaches a copy of the appropriately restricted tree with the
+correct output signs. A selected dummy bit is constant and identical
+indices cancel. The result is an ordinary tree on the original $n$
+bits with at most $4|T|$ leaves.
+
+For a successful $T$, the mean sectional error over these random
+constants equals its full uniform error: the mask cancels exactly, and
+uniform original inputs together with the constants regenerate the
+uniform full input. Markov's inequality bounds the chance of sectional
+error greater than $\epsilon/4$ by $1/4$. A fresh learner run and
+decoding therefore give a tree of error at most $\epsilon/4$ with
+probability at least $1/2$. Run four independent trials. With probability
+at least $15/16$, one candidate has that accuracy. On a fresh common
+uniform validation sample estimate all four errors within $\epsilon/4$
+simultaneously. By Hoeffding and a union bound,
+$\lceil 8\epsilon^{-2}\ln 128\rceil$ labels suffice with failure
+probability at most $1/16$. Return a tree of least estimated error.
+On success its error is at most $3\epsilon/4$. The combined success
+probability exceeds $2/3$. If a promised learner uses $Q$ queries
+and time $T_0$, the reduction uses at most $4Q$ simulated queries plus
+the validation sample. Matrix construction, query simulation, tree
+restriction and evaluating the four polynomial-size trees on the sample
+all have polynomial cost. This proves the theorem.
+
+\section{Implications}
+The reduction preserves the main features of the COLT question
+\cite{open}: arbitrary membership queries, uniform approximation and
+an ordinary output tree with polynomial writing time. It shows that
+the joint-query learner of \cite{joint} can encounter singleton blocks
+in \emph{every} restriction through logarithmic depth on a class
+already sufficient for the full problem. On restrictions through depth
+$d-1$, both children of every split retain all unqueried coordinates.
+Consequently counting the variables relevant in both children gives the
+same score for every possible split. These statements describe the
+information in particular tests. Query algorithms can still use score
+magnitudes, larger transformations, deeper restrictions, or other
+information about the function.
+
+The almost-polynomial proper algorithm \cite{almost} also works under
+this promise. An ordinary polynomial-parameter black-box reduction from
+an exponentially hard decision problem to a size-$s$ versus far-from-small
+gap, with efficiently simulated membership queries and an inverse-polynomial additive error gap, would already yield a quasipolynomial source algorithm by substituting
+that learner and validating its error. This matters when choosing a
+candidate independent hardness assumption. The coding reduction
+\cite{coding} uses a constructed distribution; our address map instead
+transforms one uniform learning instance into another. It introduces no
+assumption that implies computational hardness. We found no earlier
+statement of this specific reduction in the sources checked and make
+no claim of priority for resilient functions or address lookups.
+
+\paragraph{Verification.}
+The repository includes executable mask and tree-decoding checks and a
+Lean~4 certificate for the finite disagreement count at a uniform
+untouched address. Matrix resilience, the address-only collision estimate,
+and the learning reduction are proved above. These scopes do not include
+a machine proof of the full theorem.
+
+\begin{thebibliography}{6}
+\bibitem{open} G. Blanc, J. Lange, M. Qiao and L.-Y. Tan.
+Open problem: Properly learning decision trees in polynomial time? COLT, 2022.
+\href{https://arxiv.org/abs/2206.14431}{arXiv:2206.14431}.
+\bibitem{almost} G. Blanc, J. Lange, M. Qiao and L.-Y. Tan.
+Properly learning decision trees in almost polynomial time. FOCS 2021.
+\href{https://arxiv.org/abs/2109.00637}{arXiv:2109.00637}.
+\bibitem{coding} C. Koch, C. Strassle and L.-Y. Tan.
+Fast decision tree learning solves hard coding-theoretic problems.
+\href{https://arxiv.org/abs/2409.13096}{arXiv:2409.13096}.
+\bibitem{joint} N. Abdul-Hadi. Joint queries and proper learning with
+interchangeable variables. Research note, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/a7f7bac1cba0e8f36543f935c521d1dd8690a79e/problems/23-decision-tree-learning/joint-queries.pdf}{Manuscript}.
+\bibitem{resilient} B. Chor, O. Goldreich, J. H{\aa}stad, J. Friedman,
+S. Rudich and R. Smolensky. The bit extraction problem or $t$-resilient
+functions. FOCS, 1985.
+\href{https://bpb-us-w2.wpmucdn.com/u.osu.edu/dist/7/36891/files/2020/10/ChoretalIEEE1985BitExtractiont-ResilientFunctions.pdf}{Conference paper}.
+\end{thebibliography}
+\end{document}

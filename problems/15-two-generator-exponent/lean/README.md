@@ -97,3 +97,9 @@ The kernel verifies the Jordan row recurrence, the prefix-sum recurrence and the
 ## Disjoint variable blocks and interpolation
 
 Run `lean SteinbergInterpolation.lean` in this directory with Lean 4.19.0. It requires only the standard library. The kernel proves that a monomial meeting each of $p$ pairwise disjoint variable blocks has total degree at least $p$, counting repeated factors with multiplicity. It follows that a coefficient array of degree below $p$ vanishes if, for each block, all monomials avoiding that block have zero coefficient. The proofs hold for every number of blocks and both axiom audits list `propext`, `Classical.choice` and `Quot.sound`. Turning pointwise vanishing into coefficient vanishing over the finite field is a separate interpolation step.
+
+## Central-coordinate scaling
+
+[NonsplitScaling.lean](NonsplitScaling.lean) proves $2\binom{s}{2}=s(s-1)$ for natural $s$ and checks the integral cross-term factorization for even $s$ and natural coordinate representatives. For every positive multiple of four $s$ and all $c,g\in\mathbb Z/4$, the kernel proves $2c+(s-1)g=-(2c+g)$. This verifies the coordinate sign change between the exponent-eight scale and higher scales. The construction of the groups and the comparison of their relation subgroups remain in the written argument.
+
+From the pinned mathlib project, run `lake exe cache get Mathlib.Data.Nat.Choose.Basic Mathlib.Data.ZMod.Basic`, then `lake env lean /absolute/path/to/NonsplitScaling.lean` with the source file's actual path. All three axiom audits report `propext`, `Classical.choice` and `Quot.sound`.

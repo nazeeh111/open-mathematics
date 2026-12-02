@@ -70,7 +70,9 @@ def left_ports():
 def check_positive(labels, orders):
     arcs, pairs = problem(56, labels)
     ports = left_ports()
-    seen = set()
+    right_ports = [(55 - c, 167 - c) for c in (6, 7, 10, 19, 20, 23)]
+    neighbors = {}
+    left_words = set()
     for order in orders:
         assert sorted(order) == list(range(168))
         rank = {cell: i for i, cell in enumerate(order)}
@@ -82,11 +84,28 @@ def check_positive(labels, orders):
             )
             for a, b, c, d in pairs
         )
-        seen.add("".join(str(int(rank[a] < rank[b])) for a, b in ports))
-    assert seen == {f"{a:03b}{b:03b}" for a, b in product(range(7), repeat=2)}
+        left = "".join(str(int(rank[a] < rank[b])) for a, b in ports)
+        right = "".join(str(int(rank[a] < rank[b])) for a, b in right_ports)
+        left_words.add(left)
+        # Tag each word by its arm: even an identical bit string denotes
+        # two separate vertices when it occurs on opposite sides.
+        u, v = ("left", left), ("right", right)
+        neighbors.setdefault(u, set()).add(v)
+        neighbors.setdefault(v, set()).add(u)
+    assert left_words == {f"{a:03b}{b:03b}" for a, b in product(range(7), repeat=2)}
+
+    start = next(iter(neighbors))
+    stack, reached = [start], {start}
+    while stack:
+        for vertex in neighbors[stack.pop()] - reached:
+            reached.add(vertex)
+            stack.append(vertex)
+    return all(("left", word) in reached for word in left_words)
 
 
 def main():
+    if not __debug__:
+        raise RuntimeError("verification requires Python assertions; run without -O")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--solver", required=True)
     parser.add_argument("--lrat-checker", required=True)
@@ -107,8 +126,8 @@ def main():
         proof = Path(directory) / "grid.lrat"
         for key, labels in fixtures.items():
             if key in positive:
-                check_positive(labels, positive[key])
-                print(key, "all 49 input pairs checked", flush=True)
+                assert check_positive(labels, positive[key])
+                print(key, "all 49 left states connected through witnessed right readouts", flush=True)
             else:
                 encoding = OrderCNF(56, problem(56, labels)[0])
                 encoding.write(formula, [])

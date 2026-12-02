@@ -4,7 +4,35 @@
 
 [Read the paper](paper.pdf) · [LaTeX source](paper.tex) · [Lean verification scope](lean/README.md)
 
-## What the paper proves
+## Reducing the general problem to targets with persistent relevance
+
+The [address-mask paper](address-mask.pdf) ([LaTeX](address-mask.tex)) shows that a polynomial-time learner for the following promised targets would solve the original problem. In dimension N, fix any floor(log₂ N) or fewer bits. Every free bit still has influence at least 1/N, every double flip changes the target with probability at least 1/N, and every swap of distinct free coordinates changes it with probability at least 1/(2N).
+
+The reduction works for every original target. Two independent encoded lookups mask the labels. A membership query to the masked target needs one original query. Restricting a learned tree and removing the mask multiplies its leaf count by at most four. The paper proves the success and runtime bounds. The existence of a polynomial-time learner for this promised class remains open.
+
+[Mask and recovery driver](code/address_mask.py) · [Tests](code/test_address_mask.py) · [Lean certificate](lean/AddressMask.lean). Five tests check matrix distance, rank after restrictions, address transformations and the tree decoder. A seeded 16-row, 128-column matrix has minimum row-combination weight 36 against the required 19. The recovery driver accepts a learner as an argument. Its end-to-end toy test uses exhaustive lookup. The deterministic matrix construction and the full learning equivalence have written proofs.
+
+## Learning by testing which variables survive a split
+
+The [support-overlap analysis](support-overlap.md) gives an ordinary-tree learner when every restriction admits a split with at most k shared relevant variables, or has at most k variables left. The tree has at most (max(n−k,0)+1)2^k leaves. Two independent addressing functions combined by XOR show why this does not give a polynomial bound for every small tree. The same note gives the exact worst-case success probability for recovering a high-coverage collection of exact monochromatic subcubes of a hidden point function. This identifies a query obstruction in the leaf-discovery route of the first paper.
+
+[Python learner](code/overlap.py) · [Tests](code/test_overlap.py) · [Lean protocol bound](lean/CertificateSearch.lean)
+
+## An ordinary-tree learner using joint queries
+
+The [joint-query paper](joint-queries.pdf) ([LaTeX](joint-queries.tex)) gives a constructive response to the influence lower bound below. It finds groups of coordinates by testing paired flips and swaps, then searches over block parities and counts. Its output is an ordinary tree. Given any s-leaf target, the proof bounds its uniform error by ε and its size by 9s/4 on the success event. The time bound has an additional factor R equal to the number of possible block states.
+
+For every hidden coordinate permutation of the gated-parity family below, R is polynomial in the minimum realizing tree size. The method needs no gate order or block labels. On addressing functions, its implemented recurrence visits superpolynomially many states despite the existence of a linear-size tree. Thus this approach overcomes the specific influence-ranking obstruction and leaves the unrestricted runtime question open.
+
+[Implementation](code/orbit_learner.py) · [Tests](code/test_orbit_learner.py) · [Lean defect bound](lean/OrbitLearning.lean). The public entry point is `learn_from_queries(n, oracle, epsilon, size)`. The oracle receives an integer encoding an n-bit input and returns −1 or +1. The returned tree supports `tree(x)` and `tree.leaves()`. Five tests cover exact and sampled optimization, including a 192-case comparison against unrestricted optimal trees and an end-to-end call without a supplied partition.
+
+## A fixed-error obstruction to adaptive influence rankings
+
+A second [paper](adaptive-greediness.pdf) ([LaTeX](adaptive-greediness.tex)) tests the split schedule suggested in Section 3 of the COLT open problem. There is an explicit family with trees of size at most exp(O(h log log h)). At error 1/32, allowing arbitrary splits for the first O(log s / log log s) levels and then selecting only from a constant number of top-influence variables requires exp(Ω(h²)) output leaves. The theorem even permits adaptively placed exceptions and additive tolerance 1/(128h) in ranking. Consequently every polynomial-size accurate tree for the family has a path with more than h/2 splits outside the top h/2. The joint-query paper above learns this particular family efficiently. A polynomial-time method for arbitrary targets remains open.
+
+The proof counts queries into previously untouched fallback conjunctions. The first query into such a conjunction competes with a separate parity block in each layer whose gate has not yet been touched. Six [Python tests](code/deferred_greedy.py) check components and small cases, including 2,448 exact influence comparisons for fresh fallback tribes. The [Lean file](lean/GreedyGate.lean) formalizes the finite counting arguments under explicit hypotheses. The probability and Boolean influence arguments are given in the paper. The gated-parity and tribes constructions build on [Blanc, Lange and Tan](https://arxiv.org/abs/1911.07375). Priority for the adaptive extension is unestablished.
+
+## Parity extensions and coding hardness
 
 A character on a binary subspace can extend to many functions on the cube. Among extensions that respect the character under every subspace translation, the minimum possible exact tree size is two raised to the minimum Hamming weight of a character extension. Theorem 1 gives the exact best uniform approximation at every smaller leaf budget. The binary digit count in its formula charges the leaves spent covering inputs where the predictor has zero correlation. For minimum weight three, a four-leaf tree can agree on at most five eighths of inputs. Five leaves can reach three quarters.
 
@@ -17,11 +45,14 @@ Section 4 identifies a separate sufficient condition on the algorithmic side. Su
 From this directory run the following commands with Python 3.10 or newer and Tectonic. The PDF is also buildable from the single LaTeX source with two standard LaTeX passes.
 
 ```sh
-(cd code && python3 -B -m unittest -v test_coset_fourier frontier)
+(cd code && python3 -B -m unittest -v test_coset_fourier frontier deferred_greedy test_orbit_learner test_overlap test_overlap_bounds test_address_mask)
 tectonic paper.tex
+tectonic adaptive-greediness.tex
+tectonic joint-queries.tex
+tectonic address-mask.tex
 ```
 
-The seven tests include 56,326 positive-α cases across dimensions zero through three, every function, subspace character and nonredundant leaf budget there. A separate optimum-tree recurrence checks the frontier formula for all budgets through ten-bit parity and for every positive-minimum-weight affine coset through three variables, maximizing over all equivariant completions up to overall sign. Seeded oracle tests and exact estimator checks exercise the constructive algorithm. Its returned list contains every coefficient at the target threshold on the confidence event. It may also contain coefficients down to half that threshold.
+The seven parity-extension tests include 56,326 positive-α cases across dimensions zero through three, every function, subspace character and nonredundant leaf budget there. A separate optimum-tree recurrence checks the frontier formula for all budgets through ten-bit parity and for every positive-minimum-weight affine coset through three variables, maximizing over all equivariant completions up to overall sign. Seeded oracle tests and exact estimator checks exercise the constructive algorithm. Its returned list contains every coefficient at the target threshold on the confidence event. It may also contain coefficients down to half that threshold.
 
 [Lean 4.19 replay instructions](lean/README.md) cover the leaf extraction counting argument, capped-tree coverage and the popcount lower bound. The Fourier identities, probability estimates, extremal construction and learning problem are outside the machine proof.
 

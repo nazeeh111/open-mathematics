@@ -99,3 +99,5 @@ Let $n=314{,}726$, take the computed quotient map $H:k^n\to k^3$ on doubled coor
 The [sparse row oracle](local-test/split-eight/block001/README.md) puts the target at columns 0 and 212 with coefficient one at each. A deterministic run processed 63,484 relations and reached rank 52,272 before the next row exceeded its fill limit. The target is outside this particular span; this gives no verdict for the full block. The other representative still requires its own membership test.
 
 The [kernel-input theorem](good-power-inputs.md) reduces the good powers to quadratic functions on 13 binary variables per determinant and proves that any split class-two witness over this quotient can be realized with an exponent-eight kernel on at most 8,192 generators.
+
+A [free presentation argument](nonsplit-power-scaling.md) establishes the exponent equivalence for arbitrary class-two kernel extensions.

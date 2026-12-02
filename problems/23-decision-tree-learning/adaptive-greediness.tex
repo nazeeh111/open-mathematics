@@ -1,0 +1,228 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Inf}{\operatorname{Inf}}
+\newcommand{\rank}{\operatorname{rank}}
+\title{A limit on adaptive influence rankings for decision-tree learning}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\begin{document}
+\maketitle
+\noindent\textbf{Contribution.} Nazeeh Abdul-Hadi selected the uniform
+membership-query problem of Blanc, Lange, Qiao and Tan, specified the
+weakly proper output requirement and directed the investigation and its
+verification. Codex developed this argument, drafted the manuscript and
+implemented the checks.
+
+\begin{abstract}
+Can a proper learner explore many influential splits near the root and
+then use a constant number of choices below? We construct an explicit
+family on $O(h^2)$ bits with decision trees of size
+$2^{O(h\log\log h)}$. Any tree of uniform error at most $1/32$ has
+at least $2^{\Omega(h^2)}$ leaves if, on each path, all but $h/2$
+splits choose one of the $h/2$ most influential remaining variables.
+Exceptional splits may occur at adaptively chosen nodes. The conclusion
+survives an additive tolerance of order $1/h$ in comparing influences.
+This rules out the early-wide, late-narrow influence schedule suggested
+in Section~3 of the COLT 2022 open-problem article. The unrestricted
+polynomial-time learning problem remains open in this investigation.
+\end{abstract}
+
+\section{Split policies and the learning question}
+For a restriction $\rho$, let $f_\rho$ be the target on the remaining
+uniform independent bits. The flip influence of a free coordinate $i$ is
+$\Inf_i(f_\rho)=\Pr[f_\rho(X)\ne f_\rho(X^{\oplus i})]$. Define
+\[
+ \rank_\lambda(i;\rho)=1+\#\{j:\Inf_j(f_\rho)>\Inf_i(f_\rho)+\lambda\}.
+\]
+Ties are allowed. Resampling a coordinate instead of flipping it halves every influence, preserving exact ranks and halving the corresponding tolerance. All trees below query ordinary coordinates, with no
+repeated coordinate on any path. A tree may choose its splits with
+arbitrary information about the target, search different candidates and
+stop at any leaves. Our lower bound is on the final tree under a
+restriction on its splits. It applies regardless of the cost of choosing
+them.
+
+Blanc, Lange, Qiao and Tan \cite{blqt} give a strongly proper uniform
+membership-query algorithm in almost polynomial time. They ask in
+\cite[Section 3]{open} whether trying a polylogarithmic number of influential
+variables at early levels and a constant number at later levels suffices.
+Blanc, Lange and Tan \cite[Section 6.2]{blt} already show a
+constant-error lower bound when the most influential variable must be
+queried at every node. Their constructions combine gated parities and a
+low-influence fallback function. Our proof uses the same principles,
+with a different rare gate and an argument to account for arbitrary
+exceptional splits. In particular a single terminal fallback bit would
+allow the learner to read it during an unrestricted prefix. We instead
+count the first query into a previously untouched fallback conjunction.
+
+\begin{theorem}\label{main}
+Let $h\ge 2$ be a power of two and $w=\log_2 h+3$. There is an explicit
+function $f_h$ on $n=h^2+12hw$ bits with a realizing tree of at most
+$s_h=2^{O(h\log w)}$ leaves. Let $H,K$ be integers with
+$0\le H\le h/2$ and $1\le K\le h/2$, and set $\lambda=1/(128h)$.
+Every tree $T$ of uniform error at most $1/32$ satisfying
+\[
+ \#\{\text{nodes of rank greater than }K\text{ on the path}\}\le H
+ \qquad\text{on every root-to-leaf path}
+\]
+has at least $(3/8)2^{(h-H)(h-K+1)}$ leaves. Here all ranks are
+$\rank_\lambda$ relative to $f_h$ and the current path restriction.
+\end{theorem}
+
+\section{Construction}
+All coordinates are independent fair bits. There are $h$ ordered layers.
+Layer $j$ has a gate $G_j$ which is an OR of four disjoint width-$w$
+conjunctions, and a block $Y_j$ of $h$ parity bits. If any gate is active,
+output the parity of the block belonging to the first active gate.
+If no gate is active, output an OR of $8h$ further disjoint width-$w$
+conjunctions on fresh bits. Call these last conjunctions fallback tribes.
+Write $u=2^{-w}=1/(8h)$ and $p=1-(1-u)^4$. Thus $p\ge 4u-6u^2\ge3u$.
+Write $E$ for the event that every gate is inactive. A union bound over
+the $4h$ gate conjunctions gives $\Pr(E)\ge1-4hu=1/2$.
+
+A width-$w$ conjunction can be read with one true leaf and $w$ false
+leaves. Evaluating the four conjunctions in order gives $w^4$ leaves
+leading to the next layer and $1+w+w^2+w^3$ leaves leading to a parity
+tree with $2^h$ leaves. Similarly, the fallback can be evaluated with
+$\sum_{j=0}^{8h}w^j$ leaves. In particular an explicit allowed size
+parameter is
+\[
+ s_h=w^{4h}\sum_{j=0}^{8h}w^j+
+      2^h(1+w+w^2+w^3)\sum_{j=0}^{h-1}w^{4j}.
+\]
+This gives the claimed logarithmic bound and $n=h^2+12hw$.
+
+\section{Proof of Theorem~\ref{main}}
+Mark every node where the chosen variable has rank greater than $K$ as
+exceptional. This marking depends only on the node and the target. Let
+$F$ denote the event that at some nonexceptional node the tree makes its
+first query into some previously untouched fallback tribe. Use the first such node
+on a path. Before it, each opened fallback tribe cost one exceptional
+split. A path without $F$ opens at most $H$ tribes.
+
+\paragraph{A fresh fallback tribe is needed.}
+Work conditionally on $E$. Reveal all nonfallback bits for the analysis,
+and reveal an entire fallback tribe when the tree makes its first query
+there. Stop this exposure just before the node witnessing $F$, or at the
+leaf if there is no such node. The tree itself still sees only its queried
+bits. Each opened tribe was selected before any of its contents were
+exposed and has probability $u$ of being true given the earlier exposure.
+There are at most $H$ openings before the stopping time. Thus the
+conditional probability of exposing any true tribe is at most $Hu$.
+Given each stopped transcript at a leaf, unopened tribes still consist
+of independent fair bits, since the decisions to reveal and stop only
+used already exposed information. If all exposed tribes are false, the
+target is an OR of $m$ unopened tribes, where $7h\le m\le8h$. Its
+false probability is at least $(1-1/(8h))^{8h}\ge1/4$ (the sequence
+$(1-1/b)^b$ increases for $b\ge2$), and its true probability is at
+least $1-e^{-7/8}>1/4$. Every leaf label then has conditional error
+at least $1/4$. Consequently
+\[
+ \Pr[T\ne f_h]\ \ge\ \frac{\Pr(E)}4(\Pr[\neg F\mid E]-Hu).
+\]
+At error $1/32$, $\Pr[F\mid E]\ge 1-Hu-1/4\ge5/8$.
+
+\paragraph{The influence margin along typical paths.}
+Call a path good up to the witnessing node if every restriction along
+it up to and including that node has $\Pr[E\mid\rho]\ge1/8$.
+In the whole tree the first nodes failing this test have disjoint
+cylinders; summing $\Pr(\rho)\Pr(E\mid\rho)$ there shows that at most
+$1/8$ unconditional mass lies both in $E$ and on paths ever failing.
+Conditionally on $E$, the probability of failure is at most $1/4$.
+The first witnessing nodes with good prefixes therefore carry
+conditional mass at least $3/8$.
+
+Fix one such node and its prefix. Spoil a layer if its first gate query
+before this node was exceptional. At most $H$ layers are spoiled. For
+each remaining layer $j$, consider its first gate query before the node,
+or the node itself if there was none. At this earlier or equal node the
+chosen coordinate is nonexceptional, all gate bits of layer $j$ are free,
+and $q=\Pr[\text{reach layer }j\mid\rho]\ge\Pr[E\mid\rho]\ge1/8$.
+Every still-free bit of $Y_j$ has influence exactly $qp$. Indeed, its
+flip changes the output exactly when layer $j$ is reached and active;
+under a coordinate restriction, the untouched gate is independent of
+the earlier layers.
+
+If the chosen bit is in gate $j$, it can affect that gate only if its
+other $w-1$ conjunction bits are one. Hence its influence is at most
+$q\,2u$. At the witnessing node the chosen bit lies instead in a wholly
+unopened fallback tribe. Its influence is at most
+$\Pr[E\mid\rho]\,2u\le q\,2u$ for the same reason, using independence
+across remaining coordinates. These influences refer to the uniform
+cube under the path restriction. The conditioning on $E$ is used to
+count paths, never to define a split score. The difference is at least
+$q(p-2u)\ge u/8=1/(64h)>\lambda$. Rank at most $K$ thus leaves at
+most $K-1$ unqueried parity bits in the layer. Summing over the disjoint
+unspoiled layers shows that at least $D=(h-H)(h-K+1)$ distinct parity
+bits have already been queried by the witnessing node.
+
+Conditionally on $E$, the parity-block coordinates remain independent
+and uniform, so the cylinder of each such node has probability at most
+$2^{-D}$. The first witnessing nodes form an antichain. Since the good
+ones together carry conditional mass at least $3/8$, there are at least
+$(3/8)2^D$ of them. Each has a different descendant leaf. This proves
+the theorem.
+
+\section{Consequences and limits}
+\begin{corollary}
+An arbitrary prefix of $O(\log s_h/\log\log s_h)$ levels followed only
+by constant-rank splits requires $2^{\Omega(h^2)}$ output leaves, even
+at fixed error $1/32$. More generally every polynomial-size tree
+achieving that error on this family has a path with more than $h/2$
+splits of rank greater than $h/2$, for all sufficiently large $h$.
+\end{corollary}
+Indeed $\log s_h/\log\log s_h=O(h\log w/\log h)=o(h)$, while
+$\log(n s_h)=O(h\log w)$. Apply the theorem, taking $H=K=h/2$ for the
+second assertion. One may pad the input to $n'=s_h$ with irrelevant bits: these have zero influence and can be included among the revealed nonfallback bits. The bound still exceeds every polynomial in the padded dimension. Along that path the product of the split ranks is at
+least $(h/2)^{h/2}$, superpolynomial in $n s_h$. This obstructs a proof
+of polynomial time based on a polynomial bound for this product on
+\emph{every} path. The product itself need not measure the cost of a
+search that prunes or reuses states. If empirical estimates of each
+influence are within $\lambda/2$ of their true values, choosing among the
+top $K$ estimated scores also satisfies the tolerant rank condition.
+The lower bound concerns each qualifying tree, even if a randomized
+learner chooses it.
+
+Open Problem 1 allows any splitting criterion and imposes no rank
+condition. The construction has an explicit small tree which first reads
+the gate bits, so the theorem gives no general computational hardness
+result. The almost-polynomial baseline \cite{blqt}, the distributional
+limitations of the coding reduction \cite{coding}, and the depth-dependent
+product-space result \cite{product} remain consistent with this bound.
+The question now left by this experiment is how to identify sufficiently
+many low-ranked gate coordinates on the same path without enumerating
+candidate sequences.
+
+\paragraph{Verification and antecedents.}
+The gate, parity and tribes ingredients come from the greedy lower-bound
+literature \cite{blt}. The adaptive exceptional-node count and the use
+of unopened fallback tribes give the stated extension. A targeted search
+found no identical bound; priority for the extension is unestablished.
+Companion Python tests check exact influences on small restrictions.
+The Lean certificate covers the rank-to-query count, summation across
+layers and counting by mass under supplied finite hypotheses. The
+Boolean construction, transcript independence and the complete uniform
+lower bound are justified by the proof above.
+
+\begin{thebibliography}{5}
+\bibitem{open} G. Blanc, J. Lange, M. Qiao and L.-Y. Tan.
+Open problem: Properly learning decision trees in polynomial time?
+COLT, 2022. \href{https://arxiv.org/abs/2206.14431}{arXiv:2206.14431}.
+\bibitem{blqt} G. Blanc, J. Lange, M. Qiao and L.-Y. Tan.
+Properly learning decision trees in almost polynomial time. FOCS 2021.
+\href{https://arxiv.org/abs/2109.00637}{arXiv:2109.00637}.
+\bibitem{blt} G. Blanc, J. Lange and L.-Y. Tan.
+Top-down induction of decision trees: Rigorous guarantees and inherent
+limitations. ITCS, 2020.
+\href{https://arxiv.org/abs/1911.07375}{arXiv:1911.07375}.
+\bibitem{coding} C. Koch, C. Strassle and L.-Y. Tan.
+Fast decision tree learning solves hard coding-theoretic problems.
+\href{https://arxiv.org/abs/2409.13096}{arXiv:2409.13096}.
+\bibitem{product} A. Soltani Moakhar, F. Ghahremani, K. Banihashem and
+M. Hajiaghayi. Decision tree learning on product spaces.
+\href{https://arxiv.org/abs/2605.12983v2}{arXiv:2605.12983v2}.
+\end{thebibliography}
+\end{document}
