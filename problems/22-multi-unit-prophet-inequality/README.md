@@ -15,6 +15,8 @@ The [companion paper](ordered-cuts/word-game.pdf) gives an exact rectangular rec
 
 The [one-rejection decision recurrence](one-rejection/recurrence.md) uses one scalar per time step. A separate [one-rejection characterization and rational certificate](one-rejection/README.md) places $v_{2,3}$ in $[0.9336531698,0.9336531699)$. A [compact finite-dimensional adversary](compact.md) gives an exact real-algebraic decision procedure for each specified pair. [Coupling obstructions](coupling/README.md) explain why optimizing independent thinning or matching prophet layers on individual laws falls short.
 
+For every $k<T$, the [extremal-law analysis](extremal/README.md) shows that the infimum is unattained by ordinary laws. In the compact model, every optimizer has a positive escaped mean and the same mass at zero. The [one-choice result](extremal/single-unit-transfer/README.md) proves that each short-horizon compact optimizer itself has a strictly smaller ratio at the next horizon. The corresponding [multiple-choice error bound](extremal/increment.md) remains open. [Verification](extremal/review.md)
+
 OpenAI Codex developed the mathematical arguments, generated the certificates, drafted the note and performed separate internal reviews. The Lean files cover specified steps. External peer review and a formal proof of the unrestricted conjecture remain outstanding.
 
 ## Earlier two-choice pilot
