@@ -100,3 +100,10 @@ MacroBudget.lean proves finite iteration bounds for grouped splits: if allocatio
 
     nstack-extra lean -o "$build_dir/MacroBudget.olean" MacroBudget.lean
     LEAN_PATH="$build_dir" nstack-extra lean MacroBudgetAcceptance.lean
+
+## Decoding an index via disjoint parity blocks
+
+IndexedLabels.lean proves that toggling one designated coordinate in selected blocks flips the indexed parity precisely when its label lies in that group. It also proves the finite disagreement count under a target-negating, sample-preserving pairing, including the missing-bit application. Its acceptance module tests a permuted finite mask sample and included/excluded labels. The complete learning, decoding complexity and clause-search statements are proved in the manuscript.
+
+    nstack-extra lean -o "$build_dir/IndexedLabels.olean" IndexedLabels.lean
+    LEAN_PATH="$build_dir" nstack-extra lean IndexedLabelsAcceptance.lean

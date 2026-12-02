@@ -1,3 +1,6 @@
+import SignedGapNoFold
+import WeakOrderGrid
+import WeakOrderLift
 import SignedHinges
 import MonotonePackets
 import RunKernel
@@ -127,3 +130,20 @@ import StripCuts
 #print axioms MapFolding.SignedHinges.signed_zero_iff_noncrossing
 #print axioms MapFolding.SignedHinges.scaled_local_hull
 #print axioms MapFolding.SignedHinges.first_rank_same_side_of_last_hinge
+
+#print axioms MapFolding.WeakOrderLift.transport_of_signed
+#print axioms MapFolding.WeakOrderLift.tied_checkerboard_coordinate_parities
+#print axioms MapFolding.WeakOrderLift.refined_strict_total_order
+#print axioms MapFolding.WeakOrderLift.refined_noncrossing
+#print axioms MapFolding.WeakOrderGrid.weak_certificate_valid_stack
+#print axioms MapFolding.WeakOrderGrid.weak_certificate_has_rank
+
+#print axioms MapFolding.OrderCNF.verify_no_valid_stack
+#print axioms MapFolding.SignedGapWitness.labels_roundtrip
+#print axioms MapFolding.SignedGapWitness.maekawa
+#print axioms MapFolding.SignedGapWitness.lp_feasible
+#print axioms MapFolding.SignedGapWitness.upper_strip_valid
+#print axioms MapFolding.SignedGapWitness.lower_strip_valid
+#print axioms MapFolding.SignedGapWitness.same_middle
+#print axioms MapFolding.SignedGapNoFold.no_fold
+#print axioms MapFolding.SignedGapNoFold.decision_counterexample

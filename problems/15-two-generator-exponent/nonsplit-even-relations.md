@@ -1,5 +1,7 @@
 # The binary space containing the nonsplit exponent-eight target
 
+The later [global separating certificate](local-test/nonsplit/scaling/fixed-parity/README.md) proves that the distinguished target survives the full bad-power relation span. The calculations below record the intermediate reduction.
+
 Use the [nonsplit class-two test](nonsplit-power-scaling.md). Write $R$ for its free relation group, $K$ for the universal class-two kernel of exponent eight before imposing bad powers, $D=D_3$ for the scaled module, and $U=R/[R,R]R^2$. Let $J\le D$ be the additive span of all bad eighth-power rows. The target $x^8$ lies in $2D$. Although $D$ has 253,789,185 coordinates modulo four, it suffices to compute the images of the even relations in a binary space of dimension exactly 6,441 before imposing the additional relations below. The single-subgroup relations below reduce this space further to dimension **941**, with a nonzero target. This bounds the space in which to compare outputs. Finding the needed dependencies among the input rows is a separate computation.
 
 ## Natural even coordinates

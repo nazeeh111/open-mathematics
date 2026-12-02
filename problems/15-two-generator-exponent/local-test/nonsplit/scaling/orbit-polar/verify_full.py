@@ -16,7 +16,7 @@ def square_planes(sl, matrices, family="image"):
     assert len(image)==len(kernel)==5 and not set(image)&set(kernel)
     return {"image":image,"kernel":kernel,"both":image+kernel}[family]
 
-def main():
+def certificate_records():
     if not __debug__:
         raise RuntimeError("Enable assertions")
     cert=json.loads((HERE/"full-weights.json").read_text())
@@ -47,10 +47,15 @@ def main():
             v=u
         assert v==identity
         return {k:n for k,n in cnt.items() if n}
-    planes=square_planes(sl,m)
     C=[chain(w) for w in cert['seeds']]
     records=[(k,(a,h),C[j]) for k,j,a,h in cert['sum']]
     records.append((-1,identity,chain('x',True)))
+    return cert, sl, m, mul, records
+
+
+def main():
+    cert, sl, m, mul, records = certificate_records()
+    planes = square_planes(sl, m)
     raw=Counter()
     for k,g,c in records:
         for (v,t),n in c.items():

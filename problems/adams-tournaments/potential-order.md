@@ -1,6 +1,6 @@
 # Acyclicity of the arcs with nondecreasing reversal cost
 
-For an arc u → v, call its change the total simple directed cycle count after reversal minus its original value. Let W contain exactly the arcs with change at least zero. A strict vertex ordering agreeing with all arcs of W exists if and only if W is acyclic. Equivalently, every directed cycle of the original tournament contains a strictly decreasing arc. This is a sufficient condition for Ádám's tournament conjecture. The arguments below verify it in a class of unbounded order and in several finite searches. They leave its general validity open.
+For an arc u → v, call its change the total simple directed cycle count after reversal minus its original value. Let W contain exactly the arcs with change at least zero. A strict vertex ordering agreeing with all arcs of W exists if and only if W is acyclic. Equivalently, every directed cycle of the original tournament contains a strictly decreasing arc. This is a sufficient condition for Ádám's tournament conjecture. The arguments below verify it in a class of unbounded order and in several finite searches. Subsequent [counterexamples](score-basin-harden.md) disprove the ordering property, even in prime, 3-strong tournaments where every arc has a shortcut. The unrestricted Ádám conjecture remains open.
 
 ## One vertex away from a transitive tournament
 

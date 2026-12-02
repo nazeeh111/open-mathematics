@@ -28,13 +28,17 @@ If every column is ordered $A<B<C$ or $C<B<A$, all locally valid longitudinal co
 
 For a run of identically oriented columns bracketed by opposite orientations, cancellation in the middle-row direction word gives an explicit sufficient folding condition. [Construction and limits of erasure](two-cap-reduction.md)
 
-A polynomial-size signed linear program gives a necessary test on unrestricted inputs. It excludes grids that pass four-endpoint propagation, including one that survives branching on both directions of every unresolved comparison. On a foldable seven-column grid, it admits a half-integral point outside the convex hull of every valid layer order. Whether its feasibility decides unrestricted folding remains open. [Proof, certificates and Lean scope](signed-lp.md)
+A fully labeled thirteen-column grid has a half-integral solution to the signed comparison LP and two genuine strip folds that agree on the middle order, but no full fold. The failure extends to every larger width. Representing all fold comparisons exactly can require exponentially many inequalities in the square root of the grid width. The polytope of signed crossings over hinge-respecting orders can have extension complexity exponential in the width, and its weighted optimization problem is NP-hard. [Scope of the optimization bound](signed-pricing.md) [Counterexamples, certificates and polyhedral bound](signed-lp.md)
+
+If the fractional comparisons arise from ordered groups of tied cells, a checkerboard tie-break always constructs a valid stack. Searching four noncrossing matchings on at most $k$ groups gives a decision algorithm for these certificates in $81^k$ times a polynomial in the input size and $k$. [Rounding theorem, Lean scope and algorithm](weak-order.md)
 
 ## Problem and literature check
 
 The input consists of three rows of $n\ge1$ unit squares with one mountain or valley label on each of the $5n-3$ internal unit segments. Every crease folds through 180 degrees. The question is existence of a static flat state with no self-crossing. Eppstein explicitly identified the three-row case as open in the 26 October 2026 ACM at UCI talk. Searches on 29 November and 2 December for three-row and fixed-width map folding, prescribed-MV recognition and four-page embedding found no subsequent exact resolution. [Eppstein, *Computational Complexities of Folding*, slide “Grid dimension is the wrong parameter”](https://ics.uci.edu/~eppstein/pubs/ACM-UCI-2026.pdf)
 
 Morgan's thesis gives an $O(n^9)$ algorithm for two rows and a general algorithm parameterized by the entropy of the order constraints. Simple-fold recognition has polynomial algorithms, while upward book embedding with four arbitrary matching pages is NP-hard. Neither result settles this fixed grid with its prescribed pages. Research on random locally foldable assignments estimates probabilities of global foldability. [Morgan, §§1.1.3, 4 and 6](https://erikdemaine.org/theses/tmorgan.pdf) · [Arkin et al.](https://erikdemaine.org/papers/MapFolding/) · [Akitaya et al.](https://arxiv.org/abs/1708.06730) · [Hull, Michelen and Yap](https://arxiv.org/abs/2502.04279)
+
+Da Lozzo, Frati and Rutter also proved NP-completeness for upward book embedding with two prescribed pages on general digraphs. Their algorithm for a prescribed planar embedding and their hardness reduction use a different input from the four fixed parity matchings of a rectangular grid. [SoCG 2026, *Upward Book Embeddings of Partitioned Digraphs*](https://doi.org/10.4230/LIPIcs.SoCG.2026.36)
 
 ### The layer-order model
 
@@ -159,6 +163,11 @@ cd lean
 mkdir -p .build
 lean -o .build/MapFolding.olean MapFolding.lean
 LEAN_PATH=.build lean -o .build/PropagationObstruction.olean PropagationObstruction.lean
+LEAN_PATH=.build lean -o .build/OrderCNF.olean OrderCNF.lean
+LEAN_PATH=.build lean -o .build/SignedGapWitness.olean SignedGapWitness.lean
+LEAN_PATH=.build lean -o .build/SignedGapNoFold.olean SignedGapNoFold.lean
+lean -o .build/WeakOrderLift.olean WeakOrderLift.lean
+LEAN_PATH=.build lean -o .build/WeakOrderGrid.olean WeakOrderGrid.lean
 lean -o .build/SignedHinges.olean SignedHinges.lean
 lean -o .build/GapMerge.olean GapMerge.lean
 lean -o .build/StreamEquality.olean StreamEquality.lean

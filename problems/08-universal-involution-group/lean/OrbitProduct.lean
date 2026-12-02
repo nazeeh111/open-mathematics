@@ -16,4 +16,20 @@ theorem orbit_product (G : GroupLaws A) (q b c : A) (hb : square G.mul b = G.one
   change G.mul (G.inv (G.mul (G.conj b q) b)) (G.conj (G.mul (G.conj b q) b) c) = _
   rw [G.inv_mul, ib, iq, G.conj_mul, G.conj_comp]
 
+/-- When q commutes with v, the lifted commutator can be written with two
+weight-seven inputs in the application to the marked right factor. -/
+theorem comm_conj_eq_comm_bracket (G : GroupLaws A) (q v b : A)
+    (h : G.Commutes q v) :
+    G.comm q (G.conj v b) = G.comm q (G.comm v b) := by
+  have hq : G.conj q v = q := by
+    unfold conj
+    unfold Commutes at h
+    rw [h, ← G.assoc, G.invMul, G.oneMul]
+  have hv : G.mul v (G.comm v b) = G.conj v b := by
+    unfold comm conj
+    rw [← G.assoc, G.mulInv, G.oneMul]
+  change G.mul (G.inv q) (G.conj q (G.conj v b)) =
+    G.mul (G.inv q) (G.conj q (G.comm v b))
+  rw [← hv, ← G.conj_comp, hq]
+
 end UniversalInvolutionGroup.GroupLaws

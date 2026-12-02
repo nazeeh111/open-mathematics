@@ -1,0 +1,393 @@
+\documentclass[10pt]{article}
+\usepackage[margin=.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{From proper Boolean tree learning to certified subcube search}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\begin{document}
+\maketitle
+\noindent\textbf{Contribution.} Nazeeh Abdul-Hadi selected the uniform
+membership-query question, specified ordinary tree output, and directed the
+investigation of possible hardness transfers and their verification. Codex
+developed the reductions and proofs, drafted the text and implemented the checks.
+
+\begin{abstract}
+A polynomial-time weakly proper learner for Boolean decision trees would
+also properly learn trees with a growing output alphabet. We encode each
+label by the parity of a separate block of fresh bits. One path of the
+binary hypothesis then provides a constant-length candidate list on most
+uniform inputs. Paired mask evaluations recover the label and compile into
+a single polynomial-size ordinary tree. For an explicit disjoint subcube
+partition with a short identifying tree this yields a certified partial
+search tree, with inverse-polynomial abstention allowed. Exact tree-like
+resolution hardness does not establish hardness of this partial search
+task. Fixed priorities for selecting row--column witnesses can require superpolynomial trees even on a one-element hitting-set instance. We also exhibit a constant-error obstruction to estimating a
+leaf-penalized learning objective by arbitrary labeled subcube partitions.
+\end{abstract}
+
+\section{Simulating many labels with one binary learner}
+
+Write $[m]=\{0,\ldots,m-1\}$. Ordinary decision trees test one coordinate
+per internal node. A weakly proper learner may use more leaves than the
+target, subject to its runtime. All errors below are uniform. The open
+problem of Blanc, Lange, Qiao and Tan \cite{open} concerns Boolean labels.
+Bitwise learning of a label's binary encoding would give multiple trees:
+directly composing $\lceil\log_2 m\rceil$ trees of polynomial size need
+not have polynomial size.
+
+\begin{theorem}\label{multi}
+Suppose a randomized polynomial-time Boolean membership-query learner
+returns an ordinary tree of error at most $\eta$ with probability $2/3$
+for every target with at most its input leaf budget. Then for every
+$g:\{0,1\}^n\to[m]$ with an $s$-leaf realizing tree there is a randomized
+algorithm with label queries to $g$ that returns one ordinary $[m]$-labeled
+tree of error at most $\epsilon$, with probability at least $2/3$ in
+time $\mathrm{poly}(n,m,s,1/\epsilon)$. Conversely $m=2$ is the Boolean task.
+\end{theorem}
+
+\begin{proof}
+The case $m=1$ is immediate. Assume $m\ge2$ and $0<\epsilon<1$.
+Let $b=\lceil\log_2 m\rceil$,
+$\eta=\epsilon/[16(4+4b)]$, and
+$w=\lceil\log_2(n+m+s+\lceil1/\epsilon\rceil+2)\rceil$.
+Introduce $m$ disjoint blocks $Y_j$ of $w$ uniform bits and let
+\[
+       F(x,Y)=(-1)^{\bigoplus_{i=1}^{w}Y_{g(x),i}}.
+\]
+One query to $F$ costs one query to $g$ and elementary indexing and
+parity operations. A realizing tree for $g$ followed at each leaf by
+the selected parity has at most $s2^w$ leaves. Run the Boolean learner
+with this budget and error $\eta$. In the following analysis fix a
+successful returned tree with $L$ leaves.
+
+Remove repeated tests on each path and truncate at
+$D=\lceil\log_2(L/\eta)\rceil$, labeling new leaves arbitrarily. The
+removed deep leaves have mass at most $L2^{-D}\le\eta$, so the resulting
+tree $H$ has error at most $2\eta$. Sample a uniform mask $Y^0$ and
+run $H(x,Y^0)$, recording the set $J$ of blocks fully read on its path.
+The record is a function of the reached leaf. Conditional on fixed $x$
+and a reachable leaf in the random-mask experiment, if the block
+$g(x)$ was not fully read then one of its bits is still fair and
+independent of all pinned mask bits. Every such leaf errs with probability
+$1/2$. Hence, under independent uniform $x,Y^0$,
+\[
+                 \Pr[g(x)\notin J]\le4\eta.
+\]
+The list size is at most $\min(m,\lfloor D/w\rfloor)$. Importantly,
+$D/w$ is bounded by a constant depending only on the polynomial of the
+hypothetical learner. To see this, let $P=n+m+s+\lceil1/\epsilon\rceil+2$.
+The encoded dimension, the encoded leaf budget and $1/\eta$ are each
+polynomial in $P$, hence $L\le\mathrm{poly}(P)$, while $w\ge\log_2 P$.
+
+For each nonempty list choose distinct binary codes of length
+$r=\lceil\log_2\max(2,|J|)\rceil$ for its members. For each code
+position draw a fresh uniform mask $Y$. Form $Y'$ by toggling the
+first coordinate of the blocks whose list members have a one at this
+position. If $g(x)\in J$, the two correct Boolean signs at masks
+$Y,Y'$ differ precisely for a one in its code. Use the signs returned
+by $H$ and decode; an invalid code or an empty list gives a fixed default.
+Masks may be drawn separately for each first-stage leaf, before
+evaluating any $x$. Conditional on $x$ and the whole first-stage seed,
+both new masks are marginally uniform: the translation is fixed and
+uses fresh randomness. Thus, averaging over $x$ as well, each of these
+hypothesis evaluations costs at most $2\eta$ in error probability.
+For positions unused by a short list simply skip evaluation; extending
+those random masks arbitrarily to all inputs yields the same upper bound.
+Using $r\le b$, the decoded tree's expected uniform error over the seeds
+is at most $(4+4b)\eta=\epsilon/16$.
+
+With the seeds fixed this computation is an explicit ordinary tree.
+First restrict the mask tests along the list-producing paths; below
+each resulting leaf attach the required restricted copies of $H$,
+unfolding the paired evaluations and suppressing fixed queries.
+If $r_{\max}=\lceil\log_2\max(2,\min(m,\lfloor D/w\rfloor))\rceil$,
+the leaf count is at most $L^{1+2r_{\max}}$. Since $r_{\max}=O(1)$,
+constructing the tree takes polynomial time. The size bound also holds
+on unsuccessful trials because the Boolean learner runs in polynomial
+time. The mask width and accuracy do not require knowing its polynomial
+exponent.
+
+Markov's inequality makes a successful binary trial yield a decoded
+tree of error at most $\epsilon/4$ with conditional probability at
+least $3/4$. Four independent trials therefore include such a candidate
+with probability at least $15/16$. Validate all four candidates on
+$\lceil 8\epsilon^{-2}\ln128\rceil$ independent uniform labeled
+examples and return one of least empirical error. Hoeffding's inequality
+and a union bound give simultaneous accuracy $\epsilon/4$ for these
+estimates with probability at least $15/16$. The final error is then
+at most $3\epsilon/4$ on the intersection event. Beyond the four
+Boolean learner runs and their simulated queries, only this validation
+sample uses the label oracle.
+\end{proof}
+
+\paragraph{Large or unnamed alphabets.}
+When labels have efficient equality and explicit encodings, polynomial
+dependence on the number of \emph{possible} labels is unnecessary.
+First sample $\lceil(4s/\epsilon)\ln(8s)\rceil$ uniform labeled examples.
+With probability at least $7/8$, every label with mass at least
+$\epsilon/(4s)$ is present. There are at most $s$ used labels.
+Map all unseen labels to one observed label, use the observed dictionary
+as the alphabet, and run the preceding algorithm to accuracy
+$\epsilon/2$. The mapped function still has an exact $s$-leaf tree.
+On the good dictionary event the map changes at most $\epsilon/4$ mass.
+The proof above gives success at least $7/8$ for the second stage;
+the two failure bounds sum to at most $1/4$. Time additionally accounts
+for reading and comparing the labels.
+
+\section{An offline search consequence and its limits}
+Consider an explicit partition $\mathcal C=(C_1,\ldots,C_m)$ of the
+cube into nonempty subcubes given by fixed coordinates and bit values.
+An identifying tree reaches the index of the containing cell on every
+assignment. A partial identifying tree may also output $\bot$.
+Every other output must be verifiable from the literals fixed on its
+path. The abstention mass of an explicit reduced partial tree is
+computable by summing the masses $2^{-d}$ of its abstaining leaves.
+
+\begin{corollary}\label{partition}
+If the Boolean learner of Theorem~\ref{multi} exists, the following
+explicit-input search is solvable in randomized polynomial time.
+Given $\mathcal C$, $s$, and $\epsilon$, promised an identifying tree
+of at most $s$ leaves, return a certified partial identifying tree
+with abstention mass at most $\epsilon$ with probability at least $2/3$.
+\end{corollary}
+\begin{proof}
+Simulate a label query by finding the unique matching cell in the
+input list. Apply Theorem~\ref{multi}. At each output leaf predicting
+$j$, check the defining literals of $C_j$. Discard already fixed
+literals, abstain on any contradiction and output $j$ once every
+literal is verified. Checking a conjunction adds at most $n+1$ leaves
+per old leaf. Correct predictions always pass and incorrect ones
+always abstain. The construction is polynomial in the explicit input
+size, $s$ and $1/\epsilon$.
+\end{proof}
+
+Complementing each cell's defining conjunction yields a CNF clause.
+The result is an unsatisfiable hitting CNF: each assignment falsifies
+exactly one clause. The usual clause-search interpretation of tree-like
+resolution relates short exact identifying trees to short refutations;
+see \cite{hitting}. Conversely an exact tree-like refutation gives a
+clause-search tree by following the child falsified at each resolution
+pivot. There are earlier, distinct connections between learnability
+and automatability \cite{abfkp}.
+
+Corollary~\ref{partition} is a reduction from a search problem with
+an explicit input and an efficiently checkable output. A lower bound
+for this \emph{partial}, uniform-coverage search with the stated short-tree
+promise would transfer to the original Boolean problem. Known hardness
+of exact tree-like proof search on general CNFs does not give that premise.
+For example, guard any hitting partition behind $k$ fresh bits all
+equal to one, and add one side cell for each possible first zero.
+This remains a partition. A $k+1$-leaf tree certifies the side cells
+and abstains on mass $2^{-k}$. An exact tree still restricts to an
+exact identifying tree for the original partition on the all-ones
+subcube. This example shows the gap in a one-shot inference from
+coverage to exact proof size. It does not rule out algorithms that
+relearn on selected restrictions.
+
+\paragraph{Testing the row-and-column hardness construction.}
+In the hitting-set construction of Mertz, Pitassi and Wei
+\cite[Definitions 7--8 and Section 3.2]{mpw}, a violated axiom is
+witnessed by specifying one full row block and one full column block.
+Even after redundant encoding each block has $O(\log n)$ bits.
+Consider assigning each axiom a Boolean color and requiring every
+violated axiom to give the target label. On a covered cube this
+makes each witness a monochromatic certificate. Three witnesses on
+pairwise block-disjoint pairs already force a common color everywhere
+on the cover: they can hold simultaneously and every witness is
+disjoint from at least one of the three.
+
+Even without three such pairs, a two-color witness cover on known
+blocks gives depth at most four in whole-block queries. This is the
+usual certificate-complexity product argument \cite{cert}. At each
+stage query the free blocks of a surviving zero witness. Every
+surviving one witness must previously have conflicted with this zero
+witness on a free block, so it has lost at least one free block.
+Stop when one color is absent or a witness is completely read. Two
+rounds suffice, since each one witness started with at most two blocks.
+The argument gives an extension on uncovered points when opposite
+witnesses are incompatible. It does not impose any preassigned
+labels there.
+
+This conclusion also gives an agnostic polynomial-time test of the
+proposed YES encoding, even when the colors are hidden. With $N$
+known blocks of alphabet size at most $q$, fit a depth-four
+block tree on independent uniform examples. Recursively minimize
+the sum of empirical mistakes over a majority leaf and all possible
+block queries with the remaining depth reduced by one.
+The recursion takes $O((1+Nq)^4)$ subproblems, each using polynomial
+work. A full $q$-ary layout has at most $1+q+q^2+q^3+q^4$ positions,
+each with at most $N+2$ choices. Hoeffding's inequality and a union
+bound therefore give error within $e$ of the best such tree with
+probability $1-\delta$ from
+$O((q^4\log(N+2)+\log(1/\delta))/e^2)$ examples for $q\ge2$.
+Reading the actual bits of each selected block gives an ordinary
+tree with at most $q^4$ leaves when $q$ bounds the number of raw
+bit strings per block. Thus this particular way of turning the
+proof-search relation into a Boolean target already admits efficient
+learning, even for a target close to a compatible coloring of a
+total cover. A rule that selects one witness among conflicting
+colors need not grant these certificates and needs a separate YES
+size proof.
+
+
+\subsection{Choosing the first valid pair can destroy YES completeness}
+In the same construction, order the $nm$ row--column positions before
+seeing the hitting-set family. Select the first valid intersection.
+For each such order there is a family of $n$ distinct sets with a
+one-element hitting set for which even an inverse-polynomial-error
+tree for the selected position has superpolynomial size.
+
+Use powers of two $m,n$ with $n=m^k$, $k$ growing and
+$k\le (\log_2 m)/4$ in the parameter range of \cite{mpw}.
+Let $P$ be the shortest order prefix containing $k$ distinct columns
+$J$. In each such column $j$ pick a representative position
+$(i_j,j)\in P$. Choose a row $h$ outside these representative rows.
+The family consists of the $n$ sets $\{h,i\}$ for $i\in[n]$,
+including the singleton for $i=h$. Write $i$ for the satellite of a
+set. Enumerate the sets so that the probability of a uniform raw
+column decoding to a satellite among $B=\{h\}\cup\{i_j:j\in J\}$
+is at most $|B|/n$. Assign the least likely decoded symbols to these
+satellites. The ordinary witness-search tree reads row $h$, chooses
+any column where its row string is one, and reads that column to
+certify the corresponding clause. Dual universality supplies such a
+column. This tree has at most $m^6 n^6$ leaves.
+
+Let $g$ be the bit indicating whether the selected position belongs
+to $P$. Equivalently, $g=1$ iff some position in $P$ is valid. On
+the row event $G$, row $h$ has zeros throughout $J$ and every
+representative row has ones at its designated positions. Universality
+allows the required pattern on at most $k$ columns for each row.
+Surjectivity and the $6\log_2 m$ raw bits per row give each specified
+pattern probability at least $m^{-6}$. Independence gives
+$\Pr(G)\ge m^{-6(k+1)}$. With probability at least
+$1-k(k+1)/n\ge1/2$ all $k$ column satellites avoid $B$.
+Conditional on those column values and $G$, force each of their at
+most $k$ satellite rows to have zero at every column selecting it.
+These rows are fresh even if some satellites repeat. The additional
+cost in probability is at most a factor $m^{6k}$. Both rows in
+each selected set now have zero there, so
+\[
+  \Pr(G, g=0)\ \ge\ \tfrac12 m^{-6(2k+1)}
+  \ \ge\ \tfrac12 n^{-18}.
+\]
+
+Fix any row assignment in $G$ and restrict an $L$-leaf predictor
+to it. Set $D=k(2\log_2 n+1)$. On a leaf of depth below $D$, some
+column $j\in J$ has at most $2\log_2 n$ raw bits pinned. Definition~8
+of \cite{mpw} guarantees a completion decoding to the satellite
+$i_j$. Its conditional probability under the uniform raw bits is
+at least $n^{-6}$. It makes $g=1$. Thus on each such leaf the error
+mass is at least $n^{-6}$ times its true-negative-label mass
+(the mass with $g=0$, irrespective of the prediction). Deep leaves
+have total mass at most $L2^{-D}$ after redundant tests are removed.
+Averaging over row assignments yields
+\[
+  \Pr[T\ne g]\ \ge\ n^{-6}(\tfrac12 n^{-18}-L2^{-D}).
+\]
+At error $1/(4n^{24})$ this requires $L\ge 2^D/(4n^{18})$.
+Relabeling the leaves of a position predictor by membership in $P$
+can only lower its error. The same bound applies to the selector.
+
+The conclusion extends to a random order independent of the
+instance. Draw $h$ and the enumeration independently and uniformly.
+For each fixed order, $h$ avoids the representatives with probability
+at least $1-k/n$. Conditional on this, the expected decoded mass
+of $B$ is $|B|/n$, so except with probability $2k(k+1)/n$ it is
+at most $1/(2k)$. This still gives the factor $1/2$ above. Averaging
+gives one instance defeating a $1-O(k^2/n)$ fraction of orders.
+The priority here is on positions, not on the raw encodings of
+individual clauses. An instance-dependent order can put $h$ first
+on this family. The result excludes these fixed priorities as a
+general way to inherit a short YES tree. It gives no hardness of
+constructing a suitable selector from the instance.
+
+\section{Why ignoring tree structure misprices the learning objective}
+The associated value-estimation route \cite{value} asks for a constant-factor
+estimate of $J_\mu(f)=\min_T(\Pr[T\ne f]+\mu|T|)$. A natural cheaper
+surrogate minimizes the same expression over \emph{arbitrary} labeled
+subcube partitions, charging $\mu$ per cell. Exact tree and partition
+sizes can differ substantially \cite{savicky}. Here the surrogate tends
+to zero while the tree objective stays bounded away from zero, with
+$\mu^{-1}$ polynomial in a valid target leaf budget.
+
+For three input bits let $u$ be positive only at binary integers 3 and 4.
+They are antipodal. The negative pairs $\{0,1\},\{2,6\},\{5,7\}$
+and the two positive singletons form a monochromatic five-cell
+partition. Querying any first bit leaves one positive point in each
+two-bit subcube; its singleton indicator needs three leaves there.
+Thus six leaves are necessary and sufficient for exact computation.
+Let $u^{\oplus k}$ denote the XOR on disjoint copies (using positive
+as the bit one). It has an exact tree of at most $6^k$ leaves and an
+exact labeled partition with $5^k$ cells.
+
+On every leaf, different blocks remain independent. An unresolved
+block has conditional absolute sign bias at most $1/2$, by inspecting
+the zero-, one- and two-pin cases. An unresolved XOR leaf therefore
+has conditional prediction error at least $1/4$. To resolve a block
+at least two bits must be read. No matter how the second coordinate
+is selected, given the first answer exactly one of its two possible
+values remains compatible with a positive point, requiring a third
+query. The number of such surviving blocks on completing all second
+queries is distributed as $\operatorname{Binomial}(k,1/2)$, even
+under adaptive interleaving. Formally preassign an independent fair
+coin to each block, and at its second query return the unique
+positive-compatible response if and only if the coin is one. Fill
+all other fresh bits uniformly. This generates the uniform input
+law in query order. Continue a stopped path if necessary solely to
+define all second responses.
+
+Put $D=\lceil12k/5\rceil$ and $\mu=2^{-D}$. Every resolved leaf requires at least $2k$ queries plus one for each surviving block. At a resolved leaf of depth strictly less than $D$, fewer than $2k/5$ blocks can have survived. Thus the probability
+of reaching any such leaf is at most $e^{-k/50}$ by Hoeffding's
+inequality. In a tree with $L$ leaves the total mass of leaves at
+depth at least $D$ is at most $L2^{-D}$. Consequently
+\[
+ \Pr[T\ne u^{\oplus k}]+\mu L
+ \ \ge\ (1-e^{-k/50})/4+(3/4)\mu L.
+\]
+Meanwhile the partition objective is at most $\mu5^k\to0$ since
+$\log_2 5<12/5$. Here $\mu^{-1}\le 2\cdot6^k$, so this occurs even at inverse-polynomial penalty in the supplied exact leaf bound. The bound also rules out a fractional relaxation
+whose feasible set contains these exact labeled partitions at this
+price. It does not rule out an estimator that uses the constraints
+of recursive coordinate splitting.
+
+\paragraph{Verification and scope.}
+The companion code implements the encoding, decoding, amplification
+and cell checks, with a supplied Boolean learner as a parameter.
+Lean~4 verifies the indexed parity translation identity and the
+equal-error pairing when a true bit is unqueried, under the stated
+finite-sample hypotheses. Finite tests check the partition example
+and the adaptive resolution-by-depth count through three XOR blocks.
+For fixed position priorities, separate Lean lemmas verify the shallow-block pigeonhole step and integer mass aggregation under their local hypotheses. Finite checks exercise repeated representatives and an unbalanced surjection. The universality, random-order averaging and asymptotic bound have written proofs. The polynomial runtime implication, probabilistic arguments and
+proof-search promise are proved in the text. No independently
+established hardness assumption matching Corollary~\ref{partition}
+or unconditional polynomial-time learner is obtained here. Priority
+for the specific decoding and cost estimates is unestablished.
+
+\begin{thebibliography}{6}
+\bibitem{open} G. Blanc, J. Lange, M. Qiao and L.-Y. Tan.
+Open problem: Properly learning decision trees in polynomial time?
+COLT 2022. \href{https://arxiv.org/abs/2206.14431}{arXiv:2206.14431}.
+\bibitem{hitting} Y. Filmus, E. A. Hirsch, A. Riazanov, A. Smal
+and M. Vinyals. Proving unsatisfiability with hitting formulas.
+ITCS 2024. \href{https://doi.org/10.4230/LIPIcs.ITCS.2024.48}{Conference paper}.
+\bibitem{abfkp} M. Alekhnovich, M. Braverman, V. Feldman,
+A. R. Klivans and T. Pitassi. The complexity of properly learning
+simple concept classes. \href{https://www.cs.toronto.edu/~mbraverm/Papers/ABFKP_Proper_Hardness_08.pdf}{Paper}.
+\bibitem{value} N. Abdul-Hadi. Tolerant size estimates and common tree
+fits on Boolean coordinate projections. 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/8b4b77b4f89c28541bcf9a5c46a210d98ec6155b/problems/23-decision-tree-learning/diagonal-projections.pdf}{Manuscript and checks}.
+\bibitem{savicky} P. Savick\'y. On determinism versus unambiguous nondeterminism
+for decision trees. ECCC TR02-009, 2002.
+\href{https://eccc.weizmann.ac.il/report/2002/009/}{Report}.
+\bibitem{mpw} I. Mertz, T. Pitassi and Y. Wei.
+Short proofs are hard to find. ICALP 2019.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2019.84}{Conference paper}.
+\bibitem{cert} H. Buhrman and R. de Wolf.
+Complexity measures and decision tree complexity: a survey.
+Theoretical Computer Science 288 (2002), 21--43.
+\href{https://homepages.cwi.nl/~rdewolf/publ/qc/dectree.pdf}{Survey}.
+\end{thebibliography}
+\end{document}

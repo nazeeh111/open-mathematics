@@ -2,6 +2,8 @@
 
 Length $164=4\cdot41$ is an outside-family candidate. The analysis below identifies an exhaustive search domain. Existence at 164 remains undecided. At 41 the order of 2 is 20, since $2^{10}\equiv-1\pmod{41}$ and $2^4\not\equiv1$. Consequently $\Phi=J_{41}$ splits over $\mathbb F_2$ into two reciprocal irreducible factors $f,g$ of degree 20 (coefficient masks $\mathtt{17ce7d}$ and $\mathtt{1b4e5b}$). The half-length 82 was excluded by Borwein and Ferguson. [Classification below 100, Section 7](https://www.norbertwiener.umd.edu/crowds/documents/borwein_ferguson.pdf)
 
+The [quaternary column argument](../quaternary-rank.md) excludes each filter support of at most five terms at 41. The exact [short-lift check of all 504 six-term classes](../certificates/41-six-term-lifts.json) forces at least seven occupied terms in both modular factor orientations. Larger supports remain possible.
+
 ## Valuation coverage
 
 Use the normalized mirror agreement selectors $S,T$ and $V=S\cap T$. Write $J_k=1+\dots+z^{k-1}$. At $4p$ with $p$ odd, their ordinary polynomial identity is $ST=J_{4p}V$ over $\mathbb F_2$. The signed sparse subpartitions with support $S\setminus T$ and $V$ have combined constant norm $2p$. At one, their squared sums consequently add to 2 modulo 4, so both sums are odd. This makes $V(1)=1$ in the binary field. Each selector has even weight $2p$, and $J_{4p}=(1+z)^3\Phi^4$ with $\Phi=J_p$. The two selector orders at $1+z$ therefore sum exactly to three and both are positive. One is one and the other is two. Reversing the second binary row exchanges the selectors. The independent constant-bit normalizations are obtained by alternation and sign change of the rows. [Selector reduction](../paper.pdf)

@@ -51,3 +51,5 @@ A [follow-up structural attempt](parallel-replacement.md) gives an exact boundar
 [Cubic completion and perfect matchings](cubic-completion.md) reduces the full conjecture to connected cubic multigraphs with a perfect matching and identifies a sufficient one-bridge family. Lean checks the separate unrestricted cubic equivalence.
 
 [Extending a precolored cycle factor](factor-extension.md) gives the exact matching constraints when colors may be reused, two sharp lower bounds and a three-move repair bound for the Petersen pentagons.
+
+[Square subdivision](square-subdivision.md) excludes a degree-two vertex on a square in a smallest counterexample and gives a sharp two-spoke bound for restoring that configuration.

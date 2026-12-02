@@ -2,7 +2,7 @@
 
 Let $Q=\mathrm{Mat}_2(\mathbf F_4)\rtimes\mathrm{SL}_2(4)$. Call an invertible pure translation good and any other 2-element bad, including the identity. Seek a finite extension of $Q$ by a 2-group $K$ of class at most two, with every maximal-order 2-element over a good translation. Such an extension would answer Kourovka 20.49 negatively by the [rank criterion](extension-test.md).
 
-**Theorem.** Existence of such an extension at any prescribed kernel exponent $2^b$, $b\ge3$, is equivalent to existence at kernel exponent eight. This applies to arbitrary extensions. One target membership in a finite module over $\mathbb Z/4$ decides all these exponents. The membership verdict remains open. Together with the separate [exponent-four construction](local-test/nonsplit/README.md), this leaves two bounded-exponent cases for this approach. Kernel exponent at most two is impossible since bad elements of order four already occur in $Q$.
+**Theorem.** Existence of such an extension at any prescribed kernel exponent $2^b$, $b\ge3$, is equivalent to existence at kernel exponent eight. This applies to arbitrary extensions. One target membership in a finite module over $\mathbb Z/4$ decides all these exponents. The [separating certificate](local-test/nonsplit/scaling/fixed-parity/README.md) now proves nonmembership at exponent eight. Together with the separate [exponent-four construction](local-test/nonsplit/README.md), this describes the two bounded-exponent tests. Kernel exponent at most two is impossible since bad elements of order four already occur in $Q$.
 
 ## A restriction on the kernel commutators
 

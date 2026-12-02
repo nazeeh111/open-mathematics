@@ -41,4 +41,4 @@ python3 degree9_languages.py
 python3 degree9_prime_control.py --prime 5 13
 ~~~
 
-The degree-five control requires exact agreement with the archived full candidate hash, the prime exceptions, the Gaussian state and residual statistics, and all admitted filters and shortest lengths. The degree-nine work uses executable exact arithmetic outside Lean.
+The degree-five control requires exact agreement with the archived full candidate hash, the prime exceptions, the Gaussian state and residual statistics, and all admitted filters and shortest lengths. The all-prime enumeration and the treatment of arbitrary dilations use executable exact arithmetic and mathematical arguments outside Lean. For all sixteen listed filters at both roots, [Lean checks the original-row descent theorem](lean/degree-nine-verification.md), yielding a binary Golay pair of length $n/20$.
