@@ -55,3 +55,9 @@ Run the following with Python 3.10 or later from this folder. The first command 
 python3 two_interval_rigidity.py 1 2 3 4 5 6 > two-interval-rigidity.local.jsonl
 cmp two-interval-rigidity.local.jsonl certificates/two-interval-rigidity.jsonl
 ~~~
+
+A second [finite sign verifier](two_interval_crosscheck.py) derives the equations directly from the same-color edges at each physical lag. It differences adjacent same-parity lag rows before relabelling, pivots on the lowest occupied column in reversed channel order, and checks each reconstructed assignment by integer edge counts. The [independent replay](certificates/two-interval-crosscheck.txt) reproduced all 162 dimensions and rejected all 7,824 assignments. Its inputs are the gap and dimension lists from the receipt. The affine transfer above supplies coverage of gaps omitted from those lists.
+
+~~~sh
+python3 two_interval_crosscheck.py
+~~~
