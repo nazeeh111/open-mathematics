@@ -26,6 +26,8 @@ Public repository for open research in mathematics.
 
 [10 · Binary aperiodic Golay lengths](problems/10-golay-pairs/) excludes lengths 106, 116, 122, 130, 136 and 148. The [paper](problems/10-golay-pairs/paper.pdf) and exact searches establish the length classification through 145. A [companion paper](problems/10-golay-pairs/filter-descent.pdf) proves a lower bound of nine on the effective modular factor degrees of a smallest counterexample. The all-length conjecture remains open.
 
+[19 · Convex integer lattice tiles](problems/19-integer-lattice-tiles/) answers Novaga–Song Question 16 negatively. Every sequence has limiting inferior of the surface-area ratio at least $1.41912764\ldots>\sqrt2$. [Paper](problems/19-integer-lattice-tiles/paper.pdf) · [LaTeX](problems/19-integer-lattice-tiles/paper.tex)
+
 [24 · P versus NP](problems/24-p-vs-np/) remains open. A parameter audit bounds the address width and database length needed by an auxiliary retrieval scheme used in subexponential SAT counting.
 
 [Star chromatic index of subcubic multigraphs](problems/star-chromatic-index/) · Open. A bounded diagnostic tests the coloring constraints on known examples and small multigraphs.

@@ -32,7 +32,7 @@ The listed result folders are defaults for new work. Existing folders containing
 | [16](#m16) | Hamiltonian tetrahedralizations | `problems/16-hamiltonian-tetrahedralization` |
 | [17](#m17) | Slope number at maximum degree four | `problems/17-degree-four-slopes` |
 | [18](#m18) | Qubit minimum-output-entropy additivity | `problems/18-qubit-entropy-additivity` |
-| [19](#m19) | Efficient convex tiles for the integer lattice | `problems/19-integer-lattice-tiles` |
+| [19](#m19) | Efficient convex tiles for the integer lattice | [Proof and verification](problems/19-integer-lattice-tiles/) |
 | [21](#m21) | Hebbian learning stability | `problems/21-hebbian-learning-stability` |
 | [22](#m22) | Multi-unit prophet inequality | — |
 | [23](#m23) | Polynomial-time proper learning of decision trees | — |
@@ -316,7 +316,7 @@ Here $S$ is von Neumann entropy.
 
 ### 19. Efficient convex tiles for the integer lattice
 
-**Result folder:** `problems/19-integer-lattice-tiles`.
+**Result (December 2, 2026).** The answer is negative. The [proof](problems/19-integer-lattice-tiles/paper.pdf) gives an explicit lower bound of $1.41912764\ldots$ for the limiting inferior of the surface-area ratio. [Source, reproduction and verification scope](problems/19-integer-lattice-tiles/).
 
 **Question.** Do convex bodies $K_n$ tile $\mathbb R^n$ by translations in the fixed lattice $\mathbb Z^n$, with disjoint interiors, while
 

@@ -1,0 +1,11 @@
+# How much of an integer tile fits in a ball?
+
+Let $K$ be a measurable volume-one fundamental domain of $\mathbb Z^n$, up to null sets. A convex body tiling with disjoint interiors satisfies this condition because its boundary has measure zero. For every radius $r$,
+$$
+ \sup_{K,a}|K\cap B(a,r)|=|[-1/2,1/2]^n\cap B(0,r)|.
+$$
+Indeed, reduce $x-a$ coordinatewise to $u\in[-1/2,1/2)^n$ modulo integers. This decreases the Euclidean norm and preserves the distribution of volume on a fundamental domain: partition $K-a$ by the translates of the half-open cube and translate the pieces back. They partition the cube up to null sets. The asserted upper bound follows, and the centered cube attains equality.
+
+For independent uniform $U_i$ on $[-1/2,1/2]$, the right side equals $\Pr(\sum_i U_i^2\le r^2)$. The mean square per coordinate is $1/12$, and $0\le U_i^2\le1/4$. Hoeffding's inequality gives the upper bound $\exp[-32n(1/12-r^2/n)^2]$ whenever $r^2/n<1/12$. Write $r_n$ for the radius of a Euclidean ball of volume one. Stirling's formula gives $r_n^2/n\to1/(2\pi e)$. For each fixed $0<\alpha<\sqrt{\pi e/6}$ there is therefore $c_\alpha>0$ such that every ball of radius $\alpha r_n$ meets at most $e^{-c_\alpha n}$ of the volume of any fixed-lattice tile for all sufficiently large $n$. A union of $e^{o(n)}$ such balls still meets a vanishing fraction. For $\alpha>\sqrt{\pi e/6}$ the cube itself has overlap tending to one by the law of large numbers.
+
+This rules out a direct transfer of a construction requiring substantial concentration inside a single ball of radius $(1+o(1))r_n$ in the original coordinates. Surface area alone does not provide that concentration. For example take volume-one varying-lattice sharp tiles $P_{n-1}$ supplied by Novaga–Song and form $Q_n=n^{-1/(n-1)}P_{n-1}\times[-n/2,n/2]$. The two bases contribute $2/n$ and the sides contribute $n^{1/(n-1)}S(P_{n-1})$. The sharp asymptotic ratio persists, yet the fraction in any ball of radius $\alpha r_n$ is at most $2\alpha r_n/n\to0$. This example tests only the implication to positive volume concentration. It leaves open whether an exponential-overlap obstruction could force a perimeter gap. [Novaga–Song, Theorem 1](https://arxiv.org/html/2611.34898v1#S1)
