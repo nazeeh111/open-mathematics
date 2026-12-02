@@ -582,6 +582,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 [Bridge gluing and doubled segments](problems/star-chromatic-index/bridges.md) excludes non-pendant bridges in a minimum-order counterexample. The nonseparating case remains open.
 
+[A limit of Tait refinements](problems/star-chromatic-index/tait-refinement.md). A ten-vertex cubic graph admits five star colors but needs seven when the coloring refines any proper three-edge-coloring.
+
 <a id="apn-ccz"></a>
 
 ### APN family and CCZ-equivalence to permutations
