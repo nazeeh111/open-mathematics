@@ -26,6 +26,10 @@ An unrestricted input with $k$ columns outside a longest interval where each row
 
 If every column is ordered $A<B<C$ or $C<B<A$, all locally valid longitudinal completions fold exactly for the orientation profiles whose changes occupy one interval (possibly empty). Those inputs have a linear-time witness construction. Every other profile admits an explicit acyclic nonfoldable completion. [Universal orientation theorem](orientation-profiles.md)
 
+For a run of identically oriented columns bracketed by opposite orientations, cancellation in the middle-row direction word gives an explicit sufficient folding condition. [Construction and limits of erasure](two-cap-reduction.md)
+
+A polynomial-size signed linear program gives a necessary test on unrestricted inputs. It excludes two grids that pass four-endpoint propagation. On a foldable seven-column grid, it admits a half-integral point outside the convex hull of every valid layer order. Whether its feasibility decides unrestricted folding remains open. [Proof, certificates and Lean scope](signed-lp.md)
+
 ## Problem and literature check
 
 The input consists of three rows of $n\ge1$ unit squares with one mountain or valley label on each of the $5n-3$ internal unit segments. Every crease folds through 180 degrees. The question is existence of a static flat state with no self-crossing. Eppstein explicitly identified the three-row case as open in the 26 October 2026 ACM at UCI talk. Searches on 29 November and 2 December for three-row and fixed-width map folding, prescribed-MV recognition and four-page embedding found no subsequent exact resolution. [Eppstein, *Computational Complexities of Folding*, slide “Grid dimension is the wrong parameter”](https://ics.uci.edu/~eppstein/pubs/ACM-UCI-2026.pdf)
@@ -155,6 +159,7 @@ cd lean
 mkdir -p .build
 lean -o .build/MapFolding.olean MapFolding.lean
 LEAN_PATH=.build lean -o .build/PropagationObstruction.olean PropagationObstruction.lean
+lean -o .build/SignedHinges.olean SignedHinges.lean
 lean -o .build/GapMerge.olean GapMerge.lean
 lean -o .build/StreamEquality.olean StreamEquality.lean
 lean -o .build/UniversalOrder.olean UniversalOrder.lean

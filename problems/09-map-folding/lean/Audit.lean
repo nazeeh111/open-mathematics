@@ -1,3 +1,4 @@
+import SignedHinges
 import MonotonePackets
 import RunKernel
 import PhysicalRemotePin
@@ -122,3 +123,7 @@ import StripCuts
 #print axioms MapFolding.MonotonePackets.distant_separation_rules_out_overlap
 #print axioms MapFolding.MonotonePackets.clean_four_window
 #print axioms MapFolding.MonotonePackets.clean_two_window
+
+#print axioms MapFolding.SignedHinges.signed_zero_iff_noncrossing
+#print axioms MapFolding.SignedHinges.scaled_local_hull
+#print axioms MapFolding.SignedHinges.first_rank_same_side_of_last_hinge
