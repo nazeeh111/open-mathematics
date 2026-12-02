@@ -1,0 +1,7 @@
+# A cut vertex and paths through the apex
+
+Run `lean CutVertex.lean` with Lean 4.19.0. The base vertices have type V. The apex x is external to that type. E is the base arc relation and O and I encode the outgoing and incoming neighborhoods of x. The Boolean side function marks A by true and B by false. The hypotheses on E say all cross edges point from A into B.
+
+For an arc x → a with a in A, a gained cycle after reversal has the unique form x,w,a → x, where the entire base suffix, including a, is a simple directed word of at least two vertices starting in O. The theorem `stay` inducts backwards along that word to show all its vertices lie in A. The gained-word filter therefore sits inside U and omits its singleton a. For losses record only the nonempty base word between a and x along a return path. Every B path ending in I yields such a word. The proof `B_in_lost` checks both the first edge from a and that a does not occur inside that word.
+
+The kernel proves `bounds` over any candidate list containing the singleton a. It shows the gained count is strictly below U and the lost count is at least the eligible B-path count. Its axiom report contains `propext`, `Classical.choice` and `Quot.sound`. For the graph application take every nonempty distinct-vertex word once. Rooting at x gives exactly one word per affected cycle up to rotation, and the reverse tournament supplies the companion inequality. Those identifications, the strong-component partition and the choice of side giving strict descent remain in [the written proof](../cut-vertex.md).
