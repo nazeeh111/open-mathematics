@@ -10,9 +10,11 @@ Suppose a smallest length outside the known family supports a pair. At every odd
 
 [Lean descent theorems and replay](lean/filter-verification.md) · [Companion paper](filter-descent.pdf) · [LaTeX](filter-descent.tex) · [All-prime classification and reproduction](global_filters.md) · [Seed factor orders](block-factor-orders.md) · [Prime-five integer norms](p5-filter-study.md) · [Prime-thirteen block languages](p13_filters.md) · [Sparse filters at arbitrary degree](sparse-filters.md)
 
-At every odd prime other than five, each filter must also have at least five nonzero coefficients, whatever its degree or the spacing of those coefficients. A length-ten pair attains four at five.
+At every odd prime other than five, each filter must also have at least five nonzero coefficients, whatever its degree or the spacing of those coefficients. A length-ten pair attains four at five. If four terms include reflected interior taps or a midpoint tap, any Golay input descends from length $n$ to $n/10$, at arbitrary spacings. [Reflected taps](reflected-five.md) · [Midpoint taps](midpoint-strips.md). The asymmetric cases have [verified regional exclusions](tap-prefix-sat.md) and separate bounds for [two early taps](unpaired-left.md) and [one early and one late tap](unpaired-right.md).
 
 The [dyadic moment argument](dyadic-moments.md) also constrains agreement masks at lengths divisible by powers of two. The [primitive selector count](primitive-selectors.md) and [eightfold reduction](eightfold.md) give finite search domains at length 136.
+
+[Binary outputs of ternary complementary products](ternary-product.md) require equal factor supports after specified shifts and reversals. Symmetric supports give descent to two smaller binary lengths when the half-weights exceed one. A weight-ten factor gives descent by ten.
 
 ## Exhaustive proofs at lengths 106, 122 and 130
 
@@ -28,7 +30,7 @@ At 122, one implementation enumerated all folds separately. The other retained o
 
 At 130, which has composite half-length 65, exactly 2,977,309,629 folds were invertible. The two complete searches agreed on all 92 ordered selector pairs. Seventy-eight fail linear parity and the other 14 fail modulo eight. All 92 sign exclusions have Lean proofs. The exhaustive fold coverage is verified by executable arithmetic outside Lean. [Length-130 proof and replay](length130/README.md) · [Canonical selector table](certificates/130-selectors.tsv) · [Run record](certificates/130-run.json) · [Original shard outputs](certificates/130-checkpoints.tar.gz)
 
-At 136, the reciprocal-factor search covered 69,524,783,104 primitive assignments. After descent tests and exchanging the two agreement selectors, it left 18,854 sign cases. Parity rejects 18,496 and the modulo-eight equations reject the remaining 358. This computational proof and the earlier exclusions classify every length through 145. The next outside-family candidate is 146. [Length-136 proof and replay](length136/README.md) · [Canonical signs](certificates/136-signs.tsv)
+At 136, the reciprocal-factor search covered 69,524,783,104 primitive assignments. After descent tests and exchanging the two agreement selectors, it left 18,854 sign cases. Parity rejects 18,496 and the modulo-eight equations reject the remaining 358. The Lean kernel checked all 18,854 sign exclusions in both orders. The factor enumeration and comparison of table entries with theorem inputs use external code. [Kernel receipt and replay](lean/length136-verification.md). This proof and the earlier exclusions classify every length through 145. The next outside-family candidate is 146. [Length-136 proof and replay](length136/README.md) · [Canonical signs](certificates/136-signs.tsv)
 
 The odd-fold method independently reproduced the known exclusions at 58, 74 and 82.
 
@@ -66,7 +68,7 @@ The runs at primes 5 and 13 are controls. They recover the known primitive lengt
 
 [Mirror.lean](lean/Mirror.lean) proves the all-length mirror and evenness rules from the exact binary complementarity predicate. [OddFold.lean](lean/OddFold.lean) verifies the central-bit calculation in the cubic lift. [FromGolay.lean](lean/FromGolay.lean) now proves the ordinary selector polynomial identity directly from the original binary and complementary hypotheses at every length greater than one, building on [SelectorIdentity.lean](lean/SelectorIdentity.lean). [Length116.lean](lean/Length116.lean) checks the order of 2 modulo 29 and lag regrouping for two length-116 compressions. These proofs use standard Lean 4.19.0 foundations. The complete template derivation, exhaustive enumeration, and full finite nonexistence theorems remain outside the Lean proof. The manuscript discloses material AI use in line with [arXiv’s moderation policy](https://info.arxiv.org/help/moderation/index.html).
 
-## Status checked 29 November 2026
+## Status checked 2 December 2026
 
 The [research plan](../../RESEARCH_PLAN.md#m10) asks for a binary pair at positive length outside the products of 2, 10 and 26, or a universal proof of exclusion. Schmidt describes the known family and the finite exclusion in §5 of [Sequences with small correlation](https://arxiv.org/abs/1602.03722). Borwein and Ferguson carried out the [search through length 100](https://www.norbertwiener.umd.edu/crowds/documents/borwein_ferguson.pdf). Jedwab identifies 106 as the first open length in [What can be used instead of a Barker sequence?](https://www.sfu.ca/~jed/Papers/Jedwab.%20Barker%20Sequence%20Alternatives.%202008.pdf).
 
