@@ -42,3 +42,7 @@ Label the five base points 0 through 4 in cyclic order. Give each vertex two cop
     det(Pⱼ−Pᵢ, qᵢ−sᵢⱼ qⱼ) = 0
 
 with sᵢⱼ = −1 for the three sheet exchanges and +1 otherwise. These ten equations have trivial kernel. To check this, use the invertible complex-linear change from planar coordinates (x,y) to (x+iy,x−iy), so Pᵢ=(ζⁱ,ζ⁻ⁱ) for a primitive fifth root ζ. The matrix has coefficients in the cyclotomic integer ring. The substitution ζ ↦ 3 in the field of eleven elements is a ring homomorphism since 3 has multiplicative order five. In lexicographic edge order put (Yⱼ−Yᵢ,Xᵢ−Xⱼ) in the two columns of i and its multiple by −sᵢⱼ in the two columns of j. The determinant reduces to 2 modulo 11, as reproduced by running `python3 lift.py`. Thus it is nonzero in characteristic zero. All qᵢ vanish, contradicting the distinctness of the two copies. This obstruction concerns perturbations near the specified base placement. A different placement of the same covering graph is still available to a proposed general theorem.
+
+## What remains after the growth reduction
+
+The [joint treewidth and growth reduction](growth.md) permits removal of all components below either fixed threshold, including disconnected mixtures. An expander-based proof faces the [incident length-ratio obstruction](expander-ratios.md): a finite slope count does not itself bound the number of local ratios. A method using only bounded rigid pieces joined at two shared vertices has bounded cutwidth and cannot produce the needed expander family.

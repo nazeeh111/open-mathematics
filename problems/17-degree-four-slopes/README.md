@@ -2,11 +2,17 @@
 
 **Partial result, 2 December 2026.** There is a twelve-vertex simple 4-regular graph with slope number exactly six. Consequently any absolute bound in entry 17 must be at least six. The existence of such a bound remains open in this investigation.
 
+## Reducing the unrestricted question
+
+Fix any treewidth threshold T and growth exponent R ≥ 2. Boundedness for the whole class is equivalent to boundedness for **unions of 4-regular components that each exceed both thresholds**: each has treewidth greater than T and contains a radius-r ball larger than rᴿ for some integer r ≥ 2. A strong-grid embedding theorem of Krauthgamer and Lee and a fixed algebraic projection give one palette for every discarded slow-growing component. [Growth theorem and reduction](growth.md)
+
+For an expander family there is a further obstruction: a drawing algorithm using boundedly many slopes must use at least order log log n distinct length ratios between incident edges on n vertices, for fixed degree and expansion bounds. This holds even if the numerical slopes and ratios are chosen anew for every graph. A finite averaging proof gives an explicit order bound when both counts are prescribed. [Expander argument and limits of local rigidity](expander-ratios.md)
+
 ## Upper bounds and the six-direction case
 
 Graphs of maximum degree four and treewidth at most k all admit drawings from **one fixed set of at most 14·[29(k+1)]² + 58(k+1) − 3 rational slopes**. Coordinates are explicit for every bag of a tree-partition. This rules out every bounded-treewidth family as an unboundedness witness, including the entire search class that produced the example below. [Construction, proof and replay](tree-partitions.md)
 
-Every connected abelian Cayley graph of maximum degree four or less has a drawing with **at most 48 slopes** even when treewidth grows. For two commuting cycle permutations the construction uses rational character coordinates. Its palette may depend on the graph. [Character coordinates and rational projection](commuting-factors.md)
+Every connected abelian Cayley graph of maximum degree four or less has a drawing with **at most 48 slopes** even when treewidth grows. For two commuting cycle permutations the construction uses rational character coordinates. Its palette may depend on the graph. [Character coordinates and rational projection](commuting-factors.md) A second construction gives **one fixed algebraic palette of at most 146,400 directions for arbitrary disjoint unions** of these graphs. [Common palette construction](common-abelian.md)
 
 The twelve-vertex example draws with **every six-direction palette that can draw its complete component**. These palettes have just two forms up to linear change: the five pentagon directions plus one arbitrary direction, or a particular set of six rational slopes. A one-parameter drawing checks the whole pentagon case. [Classification and parameter test](six-directions.md)
 
@@ -62,16 +68,18 @@ python3 independent.py
 python3 lift.py
 python3 tree_palette.py
 python3 abelian_drawing.py
+python3 common_abelian.py
+python3 frame_average.py
 python3 palette/pentagon_extension.py
 python3 palette/rational_six.py --witness
 ```
 
-The first command checks the labeled tree, the unordered table, and the six-direction drawing including cross-component incidences. The second reproduces the search that found H. The [independent implementation](independent.py) uses a different affine chart and delays all segment-interior tests until the end. It enumerates 220 triples, obtains 1,528 direction-compatible placements and rejects every one on incidence. The fourth command checks the double-cover calculation. The last four check the tree-partition construction, the commuting-generator construction, and both six-palette cases.
+The first command checks the labeled tree, the unordered table, and the six-direction drawing including cross-component incidences. The second reproduces the search that found H. The [independent implementation](independent.py) uses a different affine chart and delays all segment-interior tests until the end. It enumerates 220 triples, obtains 1,528 direction-compatible placements and rejects every one on incidence. The fourth command checks the double-cover calculation. The remaining commands test the tree-partition and abelian constructions, the expander averaging identity, and both six-palette cases.
 
 ## Status, scope and credit
 
 The dated literature recheck found the degree-three upper bound, the degree-five unboundedness construction, and an explicit statement that degree four remains open. The planar bounded-degree theorem applies only to planar inputs. Targeted searches for a later resolution, including 2024–2026 and arXiv, identified none. A separate search for six-slope lower bounds and the seven-vertex component found no priority evidence sufficient for a first-result claim. [Mukkamala and Pálvölgyi](https://domotorp.web.elte.hu/cikkek/slope_new_final.pdf) · [Pach and Pálvölgyi](https://www.combinatorics.org/ojs/index.php/eljc/article/view/v13i1n1) · [Pilatte, introduction](https://jocg.org/index.php/jocg/article/download/3104/2840/8452) · [Keszegh, Pach and Pálvölgyi](https://doi.org/10.1137/100815001)
 
-Nazeeh Abdul-Hadi selected the problem, specified the drawing conventions, and set the verification and publication criteria. OpenAI Codex agents developed the obstruction search, found and checked the coordinates, devised the tree-partition and commuting-generator constructions, and drafted the proofs and code. The treewidth application uses the cited tree-partition theorem of Distel, Kaul, Kaul and Wood. The classification of five-point equality cases is Jamison's. No claim of historical priority is made for the example.
+Nazeeh Abdul-Hadi selected the problem, specified the drawing conventions, and set the verification and publication criteria. OpenAI Codex agents developed the obstruction search, found and checked the coordinates, devised the tree-partition and commuting-generator constructions, and drafted the proofs and code. The continuation used Codex to develop the fixed-palette projection and lattice folding, and to prove the incident-ratio obstruction; the group averaging argument is an application of uniform amenability. The treewidth application uses the cited tree-partition theorem of Distel, Kaul, Kaul and Wood. The classification of five-point equality cases is Jamison's. No claim of historical priority is made for the example.
 
 The [independent checks](review.md) record the incidence case that changed the verification. The [research notes](routes.md) give the remaining mathematical gap and an ordered-field reformulation for further work. The [Lean verification record](lean/README.md) identifies the checked statements. The full boundedness question has no Lean proof here.

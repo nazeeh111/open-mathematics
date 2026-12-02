@@ -38,3 +38,5 @@ python3 -B verify.py | diff -u verified.txt -
 ```
 
 The [verifier](verify.py) reconstructs signed words in the original free product from the output chords, checks all positive cyclic relators at every vertex, and compares the normalized rows with a separate pair-position count on the full walks y⁸ and y¹⁶. It also checks inverse rows and the sign change between exponents eight and sixteen. The hundred-word sample and its seed are fixed. [Recorded results](verified.txt)
+
+The [even-relation theorem](../../../nonsplit-even-relations.md) gives a verified 941-dimensional residual projection and identifies the remaining cross-subgroup dependencies.

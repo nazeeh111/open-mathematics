@@ -115,3 +115,7 @@ Run `lean GirthDisk.lean` with Lean 4.19.0. The two disk theorems prove the boun
 ## Irrational planar incidences
 
 Run `lean PerlesField.lean` with Lean 4.19.0. It derives the quadratic equation forced by the normalized Perles incidences and excludes rational solutions with arbitrary signed numerators and positive denominators. The normalized ring calculation has an empty axiom audit and the integer theorems use only `propext` and `Quot.sound`. The projective normalization, polytope construction, signed-circuit solver and Hamiltonian path verifications are supplied by the [written proof and exact checkers](../specialization/irrational/).
+
+## Parity on the dual graph during vertex insertion
+
+Run `lean CollapsibleFill.lean` under Lean 4.19. It proves the triangle base case, the two-link extension with actual connected spanning edge selections, and the resulting cone-over-a-tree parity theorem. The axiom audits list only `propext`, `Quot.sound` and `Classical.choice`. The use of these subgraphs in geometric insertion, the contraction of the old dual, and the distinction between a spanning trail and a Hamiltonian path are in the [written proof](../factors/collapsible.md).

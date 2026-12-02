@@ -1,6 +1,6 @@
 # The elementary relation kernel in the nonsplit construction
 
-For the specified three-generator presentation map onto the affine group Q, the kernel dimension after imposing the necessary fourth-power laws satisfies **161 ≤ dim W ≤ 629**. This bounds the input to a possible class-two calculation. It does not determine whether a fourth power survives after imposing the corresponding laws in a nonabelian kernel.
+For the specified three-generator presentation map onto the affine group Q, the kernel dimension after imposing the necessary fourth-power laws is **173**, as shown by the [exact transfer calculation](scaling/elementary/README.md). The earlier argument below gives the bounds 161 through 629. This bounds the input to a possible class-two calculation. It does not determine whether a fourth power survives after imposing the corresponding laws in a nonabelian kernel.
 
 Write Q=V⋊S with V=Mat₂(F₄) additive and S=SL₂(4). Map the free group F on X,A,B onto Q by sending X to translation by the identity matrix, and A,B to the generators of S with respective orders 2,3 and product order 5 used in [the group implementation](../sylow.py). Write R for its kernel and U=R/[R,R]R² for its elementary abelianization. Every group here uses the same three chosen lifts. In F/[R,R]R² impose w⁴=1 for every word whose image is a bad 2-element, meaning a 2-element outside the invertible base. Let W be the resulting kernel above Q. All dimensions below are over F₂.
 

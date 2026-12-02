@@ -1,3 +1,5 @@
+import PhysicalRemotePin
+import RemotePin
 import ReadoutGrammar
 import MatchingRigidity
 import ResetSplice
@@ -99,3 +101,12 @@ import StripCuts
 #print axioms MapFolding.ReadoutGrammar.one_copy_survives
 #print axioms MapFolding.ReadoutGrammar.exterior_determines_word
 #print axioms MapFolding.ReadoutGrammar.equal_length_substitution_unique
+
+#print axioms MapFolding.RemotePin.regular_run_constant
+#print axioms MapFolding.RemotePin.remote_pins_contradict
+#print axioms MapFolding.RemotePin.comparable_nesting
+#print axioms MapFolding.RemotePin.valley_pages_contradict
+#print axioms MapFolding.RemotePin.bracketed_pins_contradict
+
+#print axioms MapFolding.PhysicalRemotePin.no_valid_stack
+#print axioms MapFolding.PhysicalRemotePin.no_rank_certificate

@@ -28,6 +28,7 @@ lean -o GapKernel.olean GapKernel.lean
 LEAN_PATH=. lean -o Ramsey.olean Ramsey.lean
 LEAN_PATH=. lean -o MarkedCenter.olean MarkedCenter.lean
 LEAN_PATH=. lean -o OrbitProduct.olean OrbitProduct.lean
+LEAN_PATH=. lean -o TripleProduct.olean TripleProduct.lean
 LEAN_PATH=. lean Verify.lean
 ```
 
@@ -76,3 +77,5 @@ element that has the same commutator with all four vertices.
 `MarkedCenter.lean` verifies the marking test used when passing up the upper central series. In any surjective group image of the universal group, an element whose commutator with every marking image is trivial commutes with every element. This allows application to quotients even if the pair law has not been proved there. The six-equation computation and the numerical finite-image order are outside this formalization.
 
 `OrbitProduct.lean` verifies the four-conjugate expansion of the first obstruction in an arbitrary group with a square-one middle input. In the application the conjugates commute, so their product is independent of ordering.
+
+`TripleProduct.lean` proves the three-square-one-element implication used in the order-four subgroup test.

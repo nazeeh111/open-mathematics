@@ -3,6 +3,7 @@ import GapKernel
 import Ramsey
 import MarkedCenter
 import OrbitProduct
+import TripleProduct
 
 open UniversalInvolutionGroup
 
@@ -108,3 +109,5 @@ end InvolutionVerification
 #print axioms UniversalInvolutionGroup.center_of_marked_commutators
 
 #print axioms UniversalInvolutionGroup.GroupLaws.orbit_product
+
+#print axioms UniversalInvolutionGroup.GroupLaws.triple_product_one

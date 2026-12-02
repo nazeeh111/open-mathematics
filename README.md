@@ -30,13 +30,17 @@ Public repository for open research in mathematics.
 
 [24 · P versus NP](problems/24-p-vs-np/) remains open. A parameter audit bounds the address width and database length needed by an auxiliary retrieval scheme used in subexponential SAT counting.
 
+[Irving–Leather power-of-two conjecture](problems/irving-leather-power-of-two/) · Open. The conjectured maximum holds for recursively split schedules at all powers of two. The order-eight record includes a rotation bound and complete rankings with 268 verified stable matchings.
+
 [Star chromatic index of subcubic multigraphs](problems/star-chromatic-index/) · Open. A bounded diagnostic tests the coloring constraints on known examples and small multigraphs.
 
-[17 · Slope number at maximum degree four](problems/17-degree-four-slopes/) gives a twelve-vertex 4-regular graph with slope number exactly six. Existence of an absolute bound remains open. A [single rational palette suffices at bounded treewidth](problems/17-degree-four-slopes/tree-partitions.md), and [48 slopes suffice for two commuting generators](problems/17-degree-four-slopes/commuting-factors.md).
+[17 · Slope number at maximum degree four](problems/17-degree-four-slopes/) gives a twelve-vertex 4-regular graph with slope number exactly six. Existence of an absolute bound remains open. A [single rational palette suffices at bounded treewidth](problems/17-degree-four-slopes/tree-partitions.md), and [48 slopes suffice for two commuting generators](problems/17-degree-four-slopes/commuting-factors.md). [Polynomial growth and the remaining components](problems/17-degree-four-slopes/growth.md)
 
 [22 · Multi-unit prophet inequality](problems/22-multi-unit-prophet-inequality/) proves strict decrease for one choice at every horizon and for every capacity from $k$ through $k+2$ draws. The general adjacent-horizon question remains open.
 
-[23 · Proper learning of decision trees](problems/23-decision-tree-learning/) gives the exact leaf-budget tradeoff for translation-equivariant parity extensions and an oracle algorithm for recovering a sparse character under approximate symmetry. The unrestricted learning question remains open. [Parity extensions](problems/23-decision-tree-learning/paper.pdf) · [Influence-ranking lower bound](problems/23-decision-tree-learning/adaptive-greediness.pdf) · [Joint-query learner and its runtime limit](problems/23-decision-tree-learning/joint-queries.pdf) · [Low-overlap learner and exact-certificate query bound](problems/23-decision-tree-learning/support-overlap.md) · [Reduction for arbitrary targets](problems/23-decision-tree-learning/address-mask.pdf)
+[23 · Proper learning of decision trees](problems/23-decision-tree-learning/) gives the exact leaf-budget tradeoff for translation-equivariant parity extensions and an oracle algorithm for recovering a sparse character under approximate symmetry. The unrestricted learning question remains open. [Parity extensions](problems/23-decision-tree-learning/paper.pdf) · [Influence-ranking lower bound](problems/23-decision-tree-learning/adaptive-greediness.pdf) · [Joint-query learner and its runtime limit](problems/23-decision-tree-learning/joint-queries.pdf) · [Low-overlap learner and exact-certificate query bound](problems/23-decision-tree-learning/support-overlap.md) · [Reduction for arbitrary targets](problems/23-decision-tree-learning/address-mask.pdf) · [Approximate certificates and path hints](problems/23-decision-tree-learning/path-advice.md) · [XOR padding and uniform-error cost](problems/23-decision-tree-learning/xor-transfer.md)
+
+[Ádám’s conjecture for tournaments](problems/adams-tournaments/) remains open. Partial proofs cover two transitive parts and deletion of three vertices. Exact searches cover all tournaments through order nine and cyclic Cayley tournaments through order 19.
 
 ## Repository layout
 

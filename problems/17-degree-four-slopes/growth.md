@@ -1,0 +1,45 @@
+# A reduction by metric growth and treewidth
+
+Fix any integers T and R at least two. **Entry 17 has a positive answer if and only if it has a positive answer for disjoint unions of 4-regular components satisfying both of the following conditions.**
+
+- Each component has treewidth greater than T.
+- In each component there is a vertex v and an integer r ≥ 2 for which the radius-r graph-distance ball has more than rᴿ vertices.
+
+The vertices and radii may be different in different components. This reduction applies separately for every fixed pair T,R. In particular a proposed unbounded family cannot work merely by putting high-treewidth, slow-growing components next to fast-growing components of bounded treewidth. The proof requires a common palette across all the discarded components.
+
+## Polynomial growth and edge displacements
+
+For any class of finite simple graphs the following three conditions are equivalent.
+
+1. Some finite ρ bounds all ball sizes by |B(v,r)| ≤ r^ρ for every integer r ≥ 2.
+2. Some integer m suffices to draw each graph properly in the plane with at most m distinct edge displacement vectors up to sign. Both length and direction count, and the vectors may depend on the graph.
+3. One finite set of real algebraic planar vectors supplies all the edge displacements up to sign in proper drawings of every member.
+
+**Proof.** Given a drawing as in condition 2, a walk of at most r steps has displacement equal to an integer combination of the m vectors with coefficients between −r and r. Distinct vertices have distinct positions. Thus a ball contains at most (2r+1)ᵐ ≤ r³ᵐ vertices for r ≥ 2. Also condition 3 implies condition 2 directly.
+
+For the remaining implication use the theorem of Krauthgamer and Lee. Bounded ρ gives a fixed integer d ≥ 1 such that each connected graph in question embeds as a subgraph of the integer lattice in d dimensions with edges joining points at maximum-coordinate distance one. Apply the theorem to individual components and translate the finitely many integer images into separate boxes. Every edge vector is a nonzero member of {−1,0,1}ᵈ. On a coordinate where its displacement has magnitude one, an interior point lies strictly between consecutive integers. Hence no such edge contains a third lattice point. [Krauthgamer and Lee, *The intrinsic dimensionality of graphs*](https://doi.org/10.1007/s00493-007-2183-y)
+
+A single projection works for the entire lattice. Let α be the positive real root of X^(d²)−2, irreducible by Eisenstein at 2. Send the ith standard basis vector, indexed from zero, to
+
+$$
+ (\alpha^i,\alpha^{di}) .
+$$
+
+The first projected coordinate is injective on rational vectors by the algebraic degree of α. For two independent rational vectors u,v the determinant polynomial of their projections has coefficient uᵢvⱼ−vᵢuⱼ at exponent i+dj. All these exponents are distinct and less than d². Some coefficient is nonzero, so evaluation at α preserves independence. A third point off an edge line therefore stays off it. A third point on the line outside an edge stays outside by linearity and injectivity on the line. This proves condition 3 with at most (3ᵈ−1)/2 vectors up to sign.
+
+The grid embedding in this proof is the result of Krauthgamer and Lee. The algebraic projection is the additional step needed for this drawing model. No historical priority is asserted. A fixed finite set of rational planar displacements would have a common denominator, giving at most quadratically many possible points in a graph ball of radius r. The field of the common projection thus matters for this stronger statement.
+
+## Proof of the reduction
+
+By the [regularization argument](lean/SlopeReduction.lean) it suffices to bound all finite 4-regular graphs. For a given such graph G, keep the components meeting both displayed conditions and call their union H. The discarded components of treewidth at most T have one common palette by the [tree-partition construction](tree-partitions.md). All other discarded components satisfy condition 1 with exponent R; by condition 3 they too have one common palette. Place a drawing of H and drawings of the discarded components in disjoint bounding boxes by translation. Writing M(T), N(R) for the sizes of the two common palettes gives
+
+$$
+ \operatorname{sn}(H)\leq\operatorname{sn}(G)
+ \leq\operatorname{sn}(H)+M(T)+N(R).
+$$
+
+This proves both directions. In a family with unbounded slope number, thresholds T and R can therefore tend to infinity by selecting a subsequence and discarding components anew at each step. The reduced graphs are still allowed to be disconnected. The twelve-vertex example demonstrates why passing to their individual components would require another argument.
+
+There is one direct way to join components. If each has a vertex of degree at most three, attach one such vertex per component to a distinct vertex of a fresh path. The connected supergraph has maximum degree at most four. Any bound on connected inputs therefore transfers unchanged to all mixtures of these deficient components. A saturated 4-regular component uses all four incidences at each vertex and cannot occur as a proper subgraph of a connected degree-four host. Subdivision frees a port, but the two segment directions no longer determine the endpoint direction: their length ratio also enters. More precisely, in any finite valid placement of a replacement gadget with a leaf terminal, sliding that terminal slightly along its incident line preserves its edge direction and all existing strict point–segment separations. If the other terminal is off that line, the direction between terminals varies continuously. This limits recovery by that particular port construction.
+
+The reduction provides neither an absolute slope bound for the retained graphs nor a sequence of them with unbounded slope number.
