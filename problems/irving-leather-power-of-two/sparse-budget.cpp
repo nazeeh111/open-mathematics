@@ -12,6 +12,7 @@ using namespace std;
 int card(int m) { return __builtin_popcount((unsigned)m); }
 const int pairs[] = {3, 5, 9, 6, 10, 12};
 int triple_cap=38;
+bool condition_full=false;
 int conditional_triple[7][7][7];
 int cost_triple[25][7][7][7];
 void set_cost_caps(const char *path) {
@@ -122,6 +123,38 @@ void evaluate_prefix() {
       full_count[r] += completion_cap[r][live];
     full_count[r] = min(full_count[r], market_cap[8][prefix_cost + r]);
   }
+  if (condition_full) {
+    // All prefix ideals see one and the same first suffix rotation.
+    // An included first move forces its whole support to change partner.
+    int conditioned[49]{};
+    std::fill(conditioned,conditioned+budget_limit+1,static_cast<int>(ideals.size()));
+    for (int x=1;x<256;++x) {
+      int step_cost=card(x);
+      if(!single_cycle[x] || card(domains[x])<3 || step_cost>budget_limit) continue;
+      int score[49]{};
+      for (auto [live, unused_support] : ideals) {
+        int terminal[9]{};
+        bool allow=(x&~live)==0;
+        if (allow) {
+          int other=live^x;
+          for(int q=other;;q=(q-1)&other) {
+            terminal[card(x|q)]+=fresh_permutations[x|q];
+            if(!q) break;
+          }
+          for(int k=1;k<=8;++k) terminal[k]+=terminal[k-1];
+        }
+        for(int c=step_cost;c<=budget_limit;++c) {
+          score[c]+=completion_cap[c-step_cost][live&~x];
+          if(allow) score[c]+=std::min(terminal[std::min(c,8)],
+                                       market_cap[card(live)][c-step_cost]);
+        }
+      }
+      for(int c=step_cost;c<=budget_limit;++c)
+        conditioned[c]=std::max(conditioned[c],score[c]);
+    }
+    for(int c=0;c<=budget_limit;++c)
+      full_count[c]=std::min(full_count[c],conditioned[c]);
+  }
   // Maximize triple contributions with disjoint participants and additive
   // costs.
   memset(triple_value, -1, sizeof triple_value);
@@ -184,11 +217,12 @@ void evaluate_prefix() {
 }
 int main(int argc,char **argv) {
   if(argc>=2) triple_cap=std::atoi(argv[1]);
-  if(triple_cap<1 || triple_cap>38 || argc>4) return 2;
+  if(triple_cap<1 || triple_cap>38 || argc>5) return 2;
   if(argc>=3) set_triple_caps(argv[2]);
   else for(auto &a:conditional_triple) for(auto &b:a) for(int &x:b) x=38;
-  if(argc==4) set_cost_caps(argv[3]);
+  if(argc>=4 && std::string(argv[3])!="-") set_cost_caps(argv[3]);
   else for(auto &u:cost_triple) for(auto &a:u) for(auto &b:a) for(int &v:b) v=38;
+  condition_full=argc==5 && std::string(argv[4])=="first";
   for (auto &row : market_cap)
     for (int &x : row)
       cin >> x;

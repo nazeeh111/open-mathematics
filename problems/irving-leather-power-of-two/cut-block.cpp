@@ -15,7 +15,7 @@ struct Move { std::vector<int> cycle; int men, units; };
 struct Ideal { unsigned steps; int units; };
 
 class Enumeration {
-    int n, pairs;
+    int n, pairs, used_limit;
     bool proper_only;
     SuffixBound suffix;
     std::vector<Move> moves;
@@ -76,7 +76,7 @@ class Enumeration {
                 newly |= std::uint64_t{1} << (n*previous + who[i]);
                 previous = i;
             }
-            if (used & newly) continue;
+            if ((used & newly) || __builtin_popcountll(used | newly)>used_limit) continue;
             // Keep the lexicographically least ordering of independent exchanges.
             bool canonical = true;
             for (auto it = history.rbegin(); it != history.rend(); ++it) {
@@ -106,7 +106,7 @@ class Enumeration {
     }
 
 public:
-    Enumeration(int size,int complete_pairs,bool restricted): n(size), pairs(complete_pairs), proper_only(restricted), suffix(size-complete_pairs) {
+    Enumeration(int size,int complete_pairs,bool restricted,int score_floor=38,int max_cost=36): n(size), pairs(complete_pairs), used_limit(size+2*complete_pairs+max_cost), proper_only(restricted), suffix(size-complete_pairs,score_floor,used_limit) {
         if (n < 1 || n > 6 || pairs < 0 || 2*pairs > n || n-pairs > 4 || (proper_only && n != 6))
             throw std::invalid_argument("unsupported component");
         for (int mask=1; mask < (1<<n); ++mask) {
@@ -139,6 +139,8 @@ public:
     }
 };
 int main(int argc,char **argv) {
-    if (argc!=3 && argc!=4) return 2;
-    Enumeration(std::atoi(argv[1]),std::atoi(argv[2]), argc==4).run();
+    if (argc<3 || argc>6) return 2;
+    int score_floor = argc>=5 ? std::atoi(argv[4]) : 38;
+    if(score_floor<0 || score_floor>38) return 2;
+    Enumeration(std::atoi(argv[1]),std::atoi(argv[2]), argc>=4,score_floor,argc==6 ? std::atoi(argv[5]) : 36).run();
 }

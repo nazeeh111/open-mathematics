@@ -97,3 +97,7 @@ PuncturedPentagon checks the complete normalized enumeration for the seven-verte
 ## Parameter transfer
 
 In the same pinned mathlib 4.19.0 environment as TriangularPrism, run `lake env lean /absolute/path/to/PaletteTransfer.lean`. The file proves the signed-width identities, parallel-connector transmission and the equation forced by closing the chain. The proper realizations, degree over Q(φ), determinant bounds and the unlabeled rational redraw are established in the written arguments. The full boundedness question remains open.
+
+## Cyclic directions and the bipartite example
+
+Using the same pinned mathlib 4.19.0 environment, run `lake env lean /absolute/path/to/CyclicDirections.lean`. The file checks the even and odd index classes, sums modulo 2m, and the composition of two odd reflections. Its finite computations check the octagon labels for K₄,₄ and the shared decagon palette. HarmonicCrownWall checks the normalized t=0 anchor case; it does not cover the other 19 exceptional values or the open intervals. The convex-hull and Fourier proofs and the full harmonic crown exclusion are described in [the proof and exact replay](../bipartite-palettes.md).

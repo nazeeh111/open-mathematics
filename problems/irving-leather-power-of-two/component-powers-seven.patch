@@ -1,0 +1,63 @@
+--- sparse-width3.cpp
++++ component-powers-seven.cpp
+@@ -27,7 +27,7 @@
+   std::array<std::array<std::vector<std::pair<int, std::uint64_t>>, MAXN>, MAXN>
+       covered;
+   Bits chainmask[3]{};
+-  int cap6[29][29]{};
++  int fiberCap[29][29]{};
+   std::array<std::vector<std::uint64_t>, MAXN> fibers;
+   static int bit_count(std::uint64_t x) { return __builtin_popcountll(x); }
+   static bool has(Bits x, int i) { return x & (Bits{1} << i); }
+@@ -113,12 +113,12 @@
+       int c = chain[i];
+       int b = bit_count(s.inc[i] & chainmask[(c + 1) % 3]);
+       int d = bit_count(s.inc[i] & chainmask[(c + 2) % 3]);
+-      if ((b + 1) * (d + 1) <= cap6[b][d])
++      if ((b + 1) * (d + 1) <= fiberCap[b][d])
+         continue;
+       int available = 0;
+       for (size_t w = 0; w < s.tuples.size(); ++w)
+         available += bit_count(s.tuples[w] & fibers[i][w]);
+-      excess[c] += std::max(0, available - cap6[b][d]);
++      excess[c] += std::max(0, available - fiberCap[b][d]);
+       if (count - excess[c] <= cutoff)
+         return true;
+     }
+@@ -189,19 +189,10 @@
+       root.inc[i] = ((Bits{1} << n) - 1) & ~chainmask[chain[i]];
+     for (int a = 0; a <= 28; ++a)
+       for (int b = 0; b <= 28; ++b) {
+-        int best = 0;
+-        for (int u = 0; u <= a; ++u)
+-          for (int v = 0; v <= b && u + v <= 15; ++v) {
+-            // Each row has at most five incomparable entries (a 1x6 box would
+-            // require 7 men). Each pair of successive rows overlaps in at most
+-            // two entries; every incomparable column's row indices form an
+-            // interval, so total row lengths are at most v+2(u-1).
+-            int area =
+-                std::min({u * v, 5 * u, 5 * v, v + 2 * std::max(0, u - 1),
+-                          u + 2 * std::max(0, v - 1)});
+-            best = std::max(best, 1 + u + v + area);
+-          }
+-        cap6[a][b] = best;
++        // Fixing a rotation leaves at most five active men. Their market
++        // has at most 16 stable matchings. The unconstrained tuple count
++        // for the other two chains supplies the second bound.
++        fiberCap[a][b] = std::min(16, (a + 1) * (b + 1));
+       }
+     for (int t = 0; t < k; ++t) {
+       std::vector<int> v;
+@@ -236,10 +227,10 @@
+         d.push_back(x);
+         cost += h[x];
+       }
+-      if (cost <= 8 || !ok)
++      if (cost <= 7 || !ok)
+         continue;
+       for (int x : d)
+-        if (x && cost - h[x] + h[x - 1] > 8)
++        if (x && cost - h[x] + h[x - 1] > 7)
+           ok = false;
+       if (ok)
+         build_boxes(d, 0, off);

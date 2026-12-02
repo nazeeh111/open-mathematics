@@ -1,6 +1,6 @@
 # An end tetrahedron at a prescribed facet of a rank-three chamber
 
-**Theorem.** Suppose a simplicial convex 3-polytope admits a vertex-only tetrahedralization with three interior edges and a bridgeless face-adjacency dual. For every specified facet $F$, there is a vertex $v$ such that the pulling tetrahedralization from $v$ has a Hamiltonian path whose first tetrahedron contains $F$. The construction works in every convex realization admitting the hypothesized mesh.
+**Theorem.** Suppose a simplicial convex 3-polytope admits a vertex-only tetrahedralization with three interior edges and a bridgeless face-adjacency dual. For every specified facet $F$, there are at least three distinct choices of vertex $v$ for which the pulling tetrahedralization from $v$ has a Hamiltonian path whose first tetrahedron contains $F$. The construction works in every convex realization admitting the hypothesized mesh.
 
 If $v$ avoids $F$, the first cone tetrahedron must have base $F$. If $v\in F$, let $B$ be the unique other boundary facet sharing the edge $F\setminus\{v\}$. Then $B$ avoids $v$, and the cone from $v$ on $B$ contains $F$. We therefore seek a spanning path of the boundary triangles avoiding $v$, starting at $F$ or $B$ respectively. The [cone construction](../facet-path.md) gives positive-volume tetrahedra in every case.
 
@@ -26,6 +26,8 @@ The [cone path substitution](strip-cones.md) lengthens a column by two when both
 
 There is one additional endpoint condition. When the apex is outside $F$, its protected base triangle must remain the endpoint. When the apex is in $F$, keep a formal incoming edge from $F$ to $B$ at the starting node. If a column substitution acts on $B$, prescribe this incoming contact exactly as an external path edge, then remove the formal edge after substitution. The contact is on the boundary of the replaced column because $F$ itself is protected. The local substitutions honor it: without a rung follow each row in order, and with a rung choose the spanning three-column path between the indicated ends of its two rows. For a pole apex, a contact across the rung of $F$ is already in the protected column. These operations give a path starting at the face opposite the apex across the same cap side. Thus any anchored path in the tested boundary lifts.
 
+To see that different successful apices can lift to different original vertices, fix an injection on each expanding subrun. For length $k$ increasing to $l>k$, its rim labels $r_0,r_1$ go to the first two labels and $r_j$ for $2\le j\le k$ goes to position $j+l-k$. Here $k\ge3$. For an apex at the first two labels insert the new columns in the last column; for an apex at any of the other labels insert them in the first. Each insertion column avoids that apex. These choices can depend on the apex while realizing the same designated image for it. Endpoints of subruns and protected column positions are fixed consistently, so this is one injection of candidate apex labels. For a pole insert in a surviving row, and for an external apex use any full column. This proves the lower bound on distinct successes after expansion.
+
 ## Verification
 
 The [checker](cap-three.cpp) reconstructs actual boundary-edge adjacencies for each expansion. For each cap it tries the available apex vertices, deletes the incident triangle nodes, and tests for a spanning simple path from the required initial node. Its depth-first search only discards a prefix if some unvisited vertex has degree zero in the remaining graph or more than one unvisited vertex must be an endpoint. A successful branch visits every remaining node and retains adjacency at every step.
@@ -37,7 +39,7 @@ c++ -O3 -std=c++20 factors/cap-three.cpp -o /tmp/cap-three
 python3 factors/cap-three.py | /tmp/cap-three
 ```
 
-The result is `368 templates, 38713 expanded graphs, 224666 caps passed`. The counts include repeated labeled graphs and caps. The reduction proves coverage for arbitrarily long runs. The tabulation and global theorem are outside the Lean verification.
+The checker requires three distinct successful apices at every cap. The result is `368 templates, 38713 expanded graphs, 224666 caps passed at three distinct apices`. The counts include repeated labeled graphs and caps. The reduction proves coverage for arbitrarily long runs. The tabulation and global theorem are outside the Lean verification.
 
 A stronger two-cycle attachment criterion has [explicit limitations](cap-cycle-limit.md), including a minimum-rank-three type with no cyclic pulling cone.
 

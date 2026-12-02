@@ -12,7 +12,13 @@
 
 [Seven fixed lists](fixed-xor-seven.md) · [Stable-list test](xor-subsequence.md) · [Exact Fibonacci maximum](circular-forest.md) · [Two exceptions to circular order](circular-exceptions.md)
 
-**For unrestricted order-eight profiles the certified interval is 268 through 394.** The [cost and rotation-width proof](sparse-upper.md) bounds profiles with at most 51 stable pairs by 265. The [width-three check](sparse-width3.md) gives 268, so an excess witness needs normalized width four. The four-cut convolution has a [separate Lean verification](lean/FourCut.md).
+**The unrestricted order-eight maximum lies between 268 and 311.** The [first-rotation calculation](refined-four.md) gives at most 268 matchings when at most 59 stable pairs occur. An excess witness therefore needs at least 60 stable pairs and [normalized rotation width four](sparse-width3.md). The [earlier unrestricted bound](sparse-upper.md) gives the normalization and initial estimates. Lean verifies the [cut identity](lean/FourCut.md) and [missing-factor arithmetic](lean/MissingFactors.md).
+
+With [six fixed men's lists](fixed-six.md), the maximum is 268 for all seven choices of the free pair's XOR difference if there are at least 26 rotations.
+
+At size sixteen, stable-pair graph components of at most eleven men give at most 195,024 stable matchings, below the construction’s 195,472. At every power of two from sixteen onward, components of at most nine men give strictly fewer than the conjectured maximum. [Component proof and replay](component-powers.md)
+
+A [braid search](braid-search.md) exhausts six local replacements from each maximizing Latin representative. It includes complete rankings and direct matching lists for two further profiles.
 
 ## Exact question and status
 

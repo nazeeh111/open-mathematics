@@ -106,3 +106,14 @@ The same file constructs the binary labels at all eight sites and checks
 by kernel reduction that the 32 words are distinct, closed under binary
 addition, and pairwise orthogonal for the symplectic form. The weight
 counts at 0, 6 and 8 are 1, 28 and 3.
+
+## Odd-dimensional spectral gap
+
+`OddSpectrum.lean` proves that in odd dimension, real sine and cosine
+coordinates on the unit circle with zero sine sum have squared cosine
+sum at least one. The proof uses the parity of the integer sine-sign sum.
+When the cosines also sum to zero, expanding the squared spectral values
+proves the two-weight purity lower bound. The file also proves the
+pointwise eigenvalue upper bound for a nonnegative cosine coefficient.
+The spectral formula for two orthogonal maximally entangled vectors is
+derived in [the mathematical argument](../five-channels.md).

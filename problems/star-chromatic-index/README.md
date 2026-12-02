@@ -57,3 +57,5 @@ A [follow-up structural attempt](parallel-replacement.md) gives an exact boundar
 [One-bridge ports](pendant-repair.md) sharpens the cubic reduction and gives a bridgeless 87-vertex block in which extending a prescribed coloring to the bridge requires exactly two two-color moves.
 
 [Square factors and parallel pairs](square-factor.md) proves a sharp five-color bound for a spanning square factor and a six-color bound when disjoint squares and doubled pairs cover every cubic vertex.
+
+[Matching contractions and covers](contraction-covers.md) characterizes the one-color matching strategy for a simple contraction. All splittings of K₅ work, but a specified K₅ coloring template can fail on every choice of base colors in arbitrarily large girth.
