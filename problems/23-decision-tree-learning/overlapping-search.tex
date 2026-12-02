@@ -1,0 +1,219 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\title{Hardness of high-coverage decision-tree search with overlapping witnesses}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\begin{document}
+\maketitle
+\noindent\textbf{Contribution.} Nazeeh Abdul-Hadi selected the uniform
+membership-query learning problem, specified ordinary tree output and directed
+the investigation of proof-search reductions. Codex developed this reduction,
+drafted the proof and implemented the finite checks.
+\begin{abstract}
+Given explicit subcubes, suppose a short tree can identify a containing subcube
+on every input. We show that producing a polynomial-size tree doing so on
+all but an inverse-polynomial fraction of uniform inputs is computationally
+hard, assuming randomized multicolored Clique has no fixed-parameter
+algorithm. The subcubes cover every input and can overlap. The reduction gives the missing
+uniform soundness for a relational version of the proof-search approach.
+Transferring the hardness to a single-valued Boolean target remains open.
+\end{abstract}
+\section{The search problem}
+A list of subcubes of a Boolean cube is given explicitly as conjunctions
+of literals. A correct output on $z$ is any index of a subcube containing
+$z$. A tree may also abstain. Its error is the uniform mass of abstentions
+and incorrect indices. In a certified tree each nonabstaining path fixes
+every literal of its reported conjunction. On hitting partitions the index
+is unique, and a general Boolean weakly proper learner would give a search
+algorithm by the indexed parity reduction \cite{cell}. Here an input may
+admit many indices.
+\begin{theorem}
+Assume that no randomized algorithm with success probability $2/3$ solves
+multicolored Clique in time $f(k)N^{O(1)}$ for any computable $f$, on
+length-$N$ instances with $k$ parts. There is no randomized polynomial-time
+algorithm that, given the list, $s$ and $1/\epsilon$, outputs with probability
+$2/3$ an ordinary tree of error at most $\epsilon$ whenever there exists an
+$s$-leaf exact search tree. The conclusion holds with an exact certified
+tree in the promise and polynomially many leaves allowed in the output.
+\end{theorem}
+The assumption concerns explicit graphs and is independent of learning.
+The reduction uses the row--column proof-search idea of Mertz, Pitassi and
+Wei \cite{mpw}. Their worst-case proof-size gap alone does not give a uniform coverage gap. Alekhnovich et al.\ already connected clause search and proper learning under distributions induced by the search problem \cite{abfkp}. Here coverage is measured on the uniform raw cube.
+
+\section{A cover gap with a lower bound on missed mass}
+Let $g=\binom{k}{2}$, $k\ge2$, and let $H\ge g$ be a parameter chosen
+below. Rows are graph edges joining distinct parts. Encode vertices by distinct binary vectors of length
+$d=\lceil\log_2(\max(2,|V|))\rceil$. Put
+$r=\lceil\log_2(16H^2)\rceil$ and $q=2^r$.
+Use all binary $r$-by-$d$ Toeplitz matrices (constant on diagonals)
+as hashes into $[q]$. There are $M=2^{d+r-1}=O(Nq)$.
+For a fixed nonzero input difference $z$, its $r$ output parities are
+independent under a uniform choice of diagonals: writing matrix
+entries as $s_{i-j}$, the smallest nonzero index $j$ in $z$ gives a
+new largest diagonal index $i-j$ on each successive row. Thus a
+pair of distinct vertices collides in exactly $1/q$ of the hashes.
+
+An edge type records its ordered part pair and its two hash values,
+with $t=gq^2$ possible types. Call a type mask bad if it contains no complete set of $g$ edge types induced by an assignment of one hash value per part. For
+each hash add one universe element for each bad mask. An edge covers
+the element iff its type under this hash lies outside the mask.
+Enumerating every mask and testing every hash-value assignment costs
+a function of $k,H$ per hash. The empty mask is bad.
+
+A clique's $g$ edges cover the universe for every choice of hashes.
+On a NO graph fix at most $H$ edges. A random hash is injective on their
+at most $2H$ endpoints with probability at least $7/8$ by a union bound.
+Under an injective hash their type mask is bad: a realizing assignment
+would lift to a real clique among the selected edges, since an endpoint
+of a specified part and hash has at most one original vertex in the list.
+The element for this mask is missed. For each fixed edge list at least $7M/8$ hashes are injective
+on its endpoints. Since the entire family is used, the bound holds for
+all lists simultaneously. Hence every list of at most $H$ rows misses
+a fraction at least $\beta=2^{-t}/2$ of the universe. Its size $u$ is
+at most $M2^t$. This direct hashing argument supplies a quantitative
+version of the small-universe cover gap needed here.
+
+\section{Uniform raw bits and exact YES trees}
+Fix an integer $a\ge2$ independent of $k$ and put $H=(a+1)g$.
+Take $Q$ a power of two at least $2g(a+1)$ and less than $4g(a+1)$.
+Index columns by all $g$-subsets of $[Q]$. On the uniform raw cube a
+row decodes to a symbol in $[Q]$ and a column to a universe element.
+Position $(i,J)$ is valid iff the symbol of row $i$ belongs to $J$
+and row $i$ covers the element of column $J$. List one subcube for
+each valid pair of complete raw assignments to the two blocks, fixing
+just these blocks. Finding a valid raw witness is exactly the search
+problem on this explicit list.
+
+For a decoded $r$-bit symbol and pin threshold $b$, use a binary linear
+map from $\ell=8(b+r)$ independent bits onto $r$ bits such that every
+nonzero output linear form has raw weight greater than $b$. Such a map
+keeps the output uniform after any at most $b$ raw bits are fixed.
+Indeed the unrestricted columns still span all $r$ coordinates.
+Construct the matrix one row at a time. Avoid every Hamming
+ball of radius $b$ around a vector in the span of the earlier rows.
+The forbidden union has size at most
+$2^r 2^{\ell H_2(1/8)}<2^\ell$, by the binary entropy bound.
+Every new nonzero combination retains weight greater than $b$.
+Exhaustive scanning takes $2^{O(b+r)}$ time.
+Share each verified matrix across all blocks of its kind, with independent
+raw bits in different blocks.
+
+Use $b_r=\lceil\log_2(N)/g\rceil$ and $r_r=\log_2 Q$ for rows.
+Use $b_c=\lceil\log_2 N\rceil$ and $r_c=\max(1,\lceil\log_2 u\rceil)$
+for columns. Reduce the column symbol modulo $u$. Every universe element
+then has probability at least $1/(2u)$, including after $b_c$ pins.
+Write $\ell_r,\ell_c$ for the raw lengths.
+In YES, read the $g$ clique rows in full and choose a column containing
+all their symbols. Read that column in full and return a clique row covering
+its decoded element, together with the raw assignments. This certified
+tree has at most $s=2^{g\ell_r+\ell_c}$ leaves.
+
+For totality add $P+1$ fresh pigeon blocks of $\log_2 P$ bits each,
+where $P$ is the least power of two at least $N$. For every two distinct
+pigeons and every hole list the subcube fixing both blocks to that hole.
+The pigeonhole principle now gives a witness on every input, including
+in NO. There are $O(P^3)$ additional subcubes. The YES tree can keep
+reporting the original witnesses.
+
+\section{Uniform failure of small certified trees in NO}
+Assume the missed-fraction guarantee. Stop a tree after
+$D=\lfloor a\log_2 N\rfloor$ distinct bit queries or at a leaf,
+suppressing repeated queries. Compare two sampling procedures. The first
+is uniform. In the second, give fresh fair answers to queries on a
+block until its $b_r$-th or $b_c$-th bit is read, respectively. At that moment
+call the block active and sample \emph{all} its remaining bits under the
+following condition. A newly active row must have its symbol outside
+the union of the index sets of earlier active columns. A newly active
+column must decode to an element missed by all earlier active rows.
+Use the stored values for subsequent queries on active blocks.
+At most $ag$ rows and $a$ columns become active by the cutoff.
+The row condition has probability at least $1/2$, since the union
+has size at most $ag$. The column condition has probability at least
+$\beta/2$. These conditional estimates hold given the full augmented
+history: inactive blocks have only their already revealed bits fixed.
+The conditions refer only to earlier active block identities.
+
+On the augmented transcript (including stored raw completions), the uniform
+procedure can likewise sample the remaining bits on activation without a
+condition. Every second-procedure transcript has probability at most
+$1/p$ times its uniform probability, where
+\[
+ p=2^{-ag}(\beta/2)^a.
+\]
+This follows by multiplying conditional likelihood ratios at activations.
+Projecting away the stored values preserves this inequality for events.
+Every pair of active blocks is invalid, by the later activation's condition.
+Handle the added pigeon blocks independently in the same procedure.
+On its first query sample the entire pigeon value uniformly among holes
+not used by earlier queried pigeons, then reveal only requested bits.
+By depth $D$ there are at most $D$ such samples. Their joint cost factor
+in the lower bound on uniform mass is at least
+$\prod_{j=0}^{D-1}(1-j/P)\ge1-D^2/P\ge1/2$ for all sufficiently large $N$.
+The uniform reference process also stores whole pigeons on first query.
+Hence use $p/2$ in place of $p$ for the combined transcript. No fully
+read pigeons can collide. An original certified witness would fix
+both its complete raw blocks and hence activate both. Thus the second procedure always reaches depth $D$ or abstains before
+it. Under uniform bits this event has probability at least $p/2$.
+The depth-$D$ frontier of an $L$-leaf tree has at most $L$ nodes, each
+of mass $2^{-D}$. Uniform abstention is therefore at least
+$p/2-L2^{-D}$.
+
+\section{Completing the complexity reduction}
+For fixed $a$, the explicit list length, raw dimension, $s$ and construction
+time are at most $F(k,a)N^{c_0}$ for an absolute $c_0$ independent of
+$a,k$. Indeed $u\le 2^t O(Nq)$,
+$g\ell_r=8\log_2 N+O_{k,a}(1)$ up to rounding, and
+$\ell_c\le 16\log_2 N+O_{k,a}(1)$.
+Enumerating block-pair assignments takes $2^{\ell_r+\ell_c}$ per
+position. All parameter factors here are computable.
+Run a proposed algorithm at $\epsilon=1/N$, with a polynomial timeout.
+Verify the reported subcube at each leaf by testing its remaining literals
+and abstaining on failure. This adds at most $1+\max(\ell_r+\ell_c,2\log_2 P)$ leaves
+per leaf and preserves the success mass of the original tree.
+Reject malformed or over-time outputs and compute certified coverage exactly
+from the leaf depths. Independent repetitions and this coverage check amplify
+YES success to at least $11/12$ using a constant number of runs.
+
+The polynomial time bound of the proposed algorithm therefore bounds every
+verified output by $F'(k,a)N^c$ leaves, with $c$ independent of $a,k$.
+Choose $a>c+3$ once. For $N$ exceeding a computable function of $k$,
+$p/2-F'(k,a)N^c2^{-D}>1/N$. Every certified output fails validation in
+NO. For the finitely bounded smaller sizes,
+exhaustive clique search takes time bounded by a computable function
+of $k$. Accept exactly when a verified output has error at most $1/N$.
+The construction is deterministic, and only YES search can err. This gives the prohibited randomized fixed-parameter
+algorithm.
+
+\paragraph{Scope.}
+The reduction gives uniform-error soundness even for one-sided partial
+search with a short exact witness in YES. Every input has a witness. Intersecting subcubes in YES can
+give several correct labels. A Boolean learner requires membership answers
+from one function represented by a small tree. The reduction has no
+polynomial-time oracle for such a selection rule. The fixed-priority
+counterexample in \cite{cell} also shows why a canonical order requires
+its own YES argument. The unrestricted Boolean learning problem of
+Blanc, Lange, Qiao and Tan \cite{open} remains open.
+
+\paragraph{Verification.}
+The reference tests check the total pigeonhole cover and its collision-free transcript probabilities, enumerate small projected masks, verify a Boolean
+linear map under pins, and compare the conditioned and uniform laws
+on a finite adaptive tree. Lean~4 checks multiplication of integer likelihood bounds and aggregation over transcript events. The cover construction, conditional
+sampling invariant and complexity reduction have written proofs.
+Priority for this formulation of relational search hardness is unestablished.
+\begin{thebibliography}{9}
+\bibitem{open} G. Blanc, J. Lange, M. Qiao and L.-Y. Tan.
+Open problem: Properly learning decision trees in polynomial time? COLT 2022.
+\href{https://arxiv.org/abs/2206.14431}{Paper}.
+\bibitem{mpw} I. Mertz, T. Pitassi and Y. Wei. Short proofs are hard to find.
+ICALP 2019. \href{https://doi.org/10.4230/LIPIcs.ICALP.2019.84}{Paper}.
+\bibitem{abfkp} M. Alekhnovich, M. Braverman, V. Feldman, A. R. Klivans and T. Pitassi.
+The complexity of properly learning simple concept classes.
+\href{https://www.cs.toronto.edu/~mbraverm/Papers/ABFKP_Proper_Hardness_08.pdf}{Paper}.
+\bibitem{cell} N. Abdul-Hadi. From proper Boolean tree learning to certified subcube search.
+\href{https://github.com/nazeeh111/open-mathematics/blob/a2cb40b6e409550cbb9e1446d39b2aeb9d4a4ba1/problems/23-decision-tree-learning/cell-search.pdf}{Manuscript and checks}, 2026.
+\end{thebibliography}
+\end{document}
