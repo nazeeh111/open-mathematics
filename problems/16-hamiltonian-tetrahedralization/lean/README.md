@@ -103,3 +103,7 @@ Run `lean ThreeOwners.lean`. It verifies the four-transition bound for compresse
 ## The 175-cell two-pole path
 
 Run `lean Interface84.lean` here with Lean 4.19.0. It imports the [saved path and poles](../simple/interface84.json) and [integer coordinates and facets](../hard-instance/polytope.json). The kernel verifies the 175 distinct nondegenerate cells, 174 steps sharing a triangle, uniqueness of the hitting pair even among arbitrary natural-number labels, and the two numerical thresholds on opposite sides of one. It proves their weak inequalities incompatible for a positive rational ratio. The audits use at most `propext`, `Classical.choice` and `Quot.sound`. The [written argument](../simple/interface84.md) supplies the real-height support inequalities, and the independent integer checker verifies mesh coverage and pairwise intersections. The membrane characterization and the universal question have no Lean proof in this artifact.
+
+## Counting omitted triangular sections
+
+Run `lean SectionCount.lean` with Lean 4.19.0. The seven audited results prove the vertex and edge count identities for the comparison sphere, aggregation of regional bounds, crossing parity and the conditional path and cycle cell bounds. They use only `propext` and `Quot.sound`. The geometric construction, lower bound theorem and its equality case are supplied in the [section argument](../descent/section-count.md). The arbitrary-rim minimum formula has a written proof and exhaustive numerical checks.
