@@ -2,6 +2,8 @@
 
 **Partial result, 2 December 2026.** The largest finite image of $G=G_4$ has exact order $2^{268}$ and nilpotency class ten. Every pair of involutions in this finite group has product of order dividing four. Every finite image of $G$ factors through it. Thus the order of $G$ is **either $2^{268}$ or countably infinite**. The remaining question is whether its finite residual $D=\gamma_{11}(G)$ is trivial. [Proof and computational certificates](maximal-finite-image.md)
 
+Two explicit subgroups of $G_4$ are finite in either case, of orders at most $2^{20}$ and $2^{18}$. The whole group is finite exactly when their orders are 2 and 4, respectively. Equivalently, their binary character spaces must have dimensions one and two. [Subgroups, proof and verifier](two-subgroup-orders.md)
+
 The open step reduces to [six ordinary word equalities](hypercentral-equalities.md). They all hold in the finite image. If they hold in $G_4$, it is finite; failure of any one in $G_4$ proves infinitude.
 
 The first equation asks whether a particular three-generator subgroup has order 32 or 64. Order 64 would certify infinitude. Three distinct conjugates of $q=[a,b,c,d,a,d,c]$ under the subgroup on $a,b,c$ would also certify infinitude. [Binary module and eight remaining kernels](first-obstruction-module.md) At most 5,328 prescribed substitutions of the six defects normally generate the entire finite residual. If the group is infinite, at least one of the six defects has infinitely many conjugates inside the residual. [Order-32 test](first-obstruction.md) · [Ordinary normal generators](residual-normal-generators.md)
