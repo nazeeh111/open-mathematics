@@ -30,3 +30,5 @@ Run both GAP scripts from this directory with GAP 4.15.1 and SmallGrp.
 The bounded construction outputs 415 nonabelian presentations before general isomorphism deduplication. It constructs 294 stationary presentations, 17 and 102 from the two central quadratic cases, and two extraspecial presentations. Compare the bounded output with the recorded `enumerate.txt`. To run the optional automorphism filters and deduplicate their survivors, start GAP with `KERNEL512_FILTER := true;;` and read `enumerate.g`. Those filters leave candidates and do not establish existence or exclusion at kernel order 512.
 
 At the exact order 7,864,320 the [moving Frattini obstruction](moving-obstruction.md) eliminates all 119 presentations from the two central quadratic lists. The [stationary exclusions](stationary-obstruction.md) leave seven presentations at that order.
+
+The [maximal-lift test](maximal-action.md) reduces these seven to one kernel, the direct product of an elementary group of order sixteen and SmallGroup(32,48).
