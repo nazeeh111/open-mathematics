@@ -107,3 +107,7 @@ Run `lean Interface84.lean` here with Lean 4.19.0. It imports the [saved path an
 ## Counting omitted triangular sections
 
 Run `lean SectionCount.lean` with Lean 4.19.0. The seven audited results prove the vertex and edge count identities for the comparison sphere, aggregation of regional bounds, crossing parity and the conditional path and cycle cell bounds. They use only `propext` and `Quot.sound`. The geometric construction, lower bound theorem and its equality case are supplied in the [section argument](../descent/section-count.md). The arbitrary-rim minimum formula has a written proof and exhaustive numerical checks.
+
+## Disk counts for triangle-free skeletons
+
+Run `lean GirthDisk.lean` with Lean 4.19.0. The two disk theorems prove the bounds on surviving interior vertices and rim chords from the stated edge counts. A third theorem bounds the ordered face-size triples of positive curvature. The axiom audits report only `propext`, `Quot.sound`, and for the curvature proof `Classical.choice`. The [geometric proof](../simple/girth.md) supplies the incidence inequalities, coloring and Hamiltonian construction.
