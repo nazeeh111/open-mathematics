@@ -12,6 +12,8 @@ Suppose a smallest length outside the known family supports a pair. At every odd
 
 Both factor orientations must also have **at least five nonzero coefficients** at every odd prime divisor of a smallest outside-family length. Any four-term filter of a binary Golay pair forces the prime to be five and gives a smaller binary pair at $n/10$. The proof covers arbitrary degrees and spacings. [Reflected taps](reflected-five-equal.md) · [Midpoint taps](midpoint-strips.md) · [Asymmetric spacings, certificates and the two quartic reductions](tap-prefix-sat.md). For a Golay input at any odd prime other than five, [orthogonality forces at least six occupied terms](quaternary-rank.md). A [six-term filter](six-tap-primes.md) can occur only at the primes 5, 13 and 17. At every other odd prime, including 41 in the remaining length-164 cases, each factor must have at least seven terms.
 
+At the exceptional prime 17, a six-term filter must have degree at least 28 after dividing the exponents by their common spacing. The [degree-through-27 replay](six-tap-primes.md) covers 18,572,384 support and coefficient inputs. [Aligned trinomial clusters](six-tap-17-clusters.md) are excluded at arbitrary spacing.
+
 At length 164, the [two-sided cyclotomic branch](length164/README.md) reduces to 310 nonregular half-row pairs. All 310 fail sign parity. The other factor valuations remain open.
 
 The [dyadic moment argument](dyadic-moments.md) also constrains agreement masks at lengths divisible by powers of two. The [primitive selector count](primitive-selectors.md) and [eightfold reduction](eightfold.md) give finite search domains at length 136.
