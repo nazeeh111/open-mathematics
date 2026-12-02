@@ -2,7 +2,7 @@
 
 The [orbit-pair construction](../../../../square-span-obstruction.md) gives a character killing the bad eighth powers supported over each Sylow 2-subgroup and detecting the good target there. Its polarization prevents it from being invariant on the full relation module under that Sylow subgroup. This limits an attempted transfer of this family of characters to the global problem.
 
-Let $P$ be a Sylow 2-subgroup of $Q$ and $B$ its plane of translation squares: the order-sixteen group of matrices whose columns lie in the common fixed line of the linear part of $P$. Use the graph with central vertices $Q$, the two right-coset vertex sets $Q/C_3,Q/C_5$, a positive directed $x$-edge at each group vertex, and spokes from each group vertex to its two cosets. The integral cycle lattice is the abelianization of the relation group $R$; every binary cycle lifts integrally. The action of $Q$ is by left multiplication, preserving labels and orientations.
+Let $P$ be a Sylow 2-subgroup of $Q$ and $B$ its plane of translation squares: the order-sixteen group of matrices whose columns lie in the common fixed line of the linear part of $P$. Use the graph with central vertices $Q$, the two coset vertex sets $Q/C_3,Q/C_5$, a positive directed $x$-edge at each group vertex, and spokes from each group vertex to its two cosets. The integral cycle lattice is the abelianization of the relation group $R$; every binary cycle lifts integrally. The action of $Q$ is by left multiplication, preserving labels and orientations.
 
 Let $c_O$ be a binary weight on each $B$-orbit of edges, representing the Heisenberg functional $\chi$ on binary cycles with $\chi(x^2)=1$. On an integral cycle $A$ with binary residue $a$ the orbit-pair evaluation is
 $$
@@ -25,3 +25,20 @@ For distinct lines $L,M$ of $\mathbf F_4^2$, let $A=A_L+A_M$ be the columnwise d
 For the twenty ordered pairs $(L,M)$ the [eleven listed words](canonical-sum.json) all have bad order-four images. For every one of the twenty gauges, the sum of the eleven corresponding eighth-power character values is two, equal to the value on $x^8$. Thus any linear combination of these gauges that kills the eleven powers kills the target too. This includes summing one chosen complementary-line gauge per plane.
 
 From this directory run `python3 -B verify.py` and `python3 -B canonical.py`. The second verifier traverses every signed word on the actual directed $x$ edges and computes its orbit counts. The two calculations constrain the orbit-weight transfer construction; the unrestricted class-two extension problem is open.
+
+
+## Unrestricted weights on the five common-image planes
+
+**No sum of orbit-pair characters on these five planes detects the target while killing the bad eighth powers.** This statement permits arbitrary, independently chosen coefficients $c_{B,O}\in\mathbb Z/4$ for every edge orbit $O$ of every common-image plane $B$. It includes the compatibility conditions that one might try to obtain by choosing different gauges or coset representatives for an odd-index transfer.
+
+For a word $w$ of horizontal order dividing four, let $A_e$ be the signed coefficient of edge $e$ in the cycle of $w^4$, and let $d_O$ count the distinct edges in $O$ whose coefficients are odd. Its row consists of
+$$
+r_{B,O}(w)=\sum_{e\in O} A_e-d_O(d_O-1)\pmod4 .
+$$
+Dotting this row with $c_{B,O}$ gives the proposed sum of orbit-pair evaluations. There are $46{,}080/16=2{,}880$ edge orbits per plane and 14,400 coordinates in total. This family includes arbitrary mod-four orbit weights even when they do not represent the Heisenberg class.
+
+In the [certificate](full-weights.json), `seeds` contains 115 signed words of horizontal order **exactly four**. Each record `[k,j,A,h]` in `sum` contributes $k$ times the row of the conjugate of seed $j$ by any word mapping to $(A,h)$. Its integral cycle is the left translate of the seed's integral cycle, since the two conjugating paths cancel, including their signs. The sum of all 10,463 terms equals the target row of $x^8$ in every one of the 14,400 coordinates. The search used packed mod-four Gaussian elimination and closed the rows under generator translations. Correctness of this equality depends only on the listed terms.
+
+Run `python3 -B verify_full.py` to reconstruct both sides directly. The [verifier](verify_full.py) checks every seed's order, walks its fourth power on the Bass–Serre graph, translates the resulting signed edge counts, and evaluates the orbit formula separately on each term before summation. It also checks an explicit discrepancy before grouping: in the sum minus the target, the ungrouped linear coefficient of the $a$-spoke at $(A,h)=(0,20)$ is **one modulo four**. Therefore this certificate does not give the full-coordinate cancellation required to settle the group extension problem. [Recorded replay](full-weights.txt)
+
+The five common-kernel planes are a distinct family, obtained by transposing the matrices defining the common-image planes. The verification routine supports both families through `square_planes`. Running `python3 -B verify_full.py --kernel` evaluates the same terms on the five common-kernel families of edge orbits. Their respective numbers of nonzero residual coordinates are 2,146, 2,206, 2,149, 2,179 and 2,191, so the same terms fail in each of those five systems. [Common-kernel check](full-kernel-check.txt)
