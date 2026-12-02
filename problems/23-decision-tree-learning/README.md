@@ -18,6 +18,10 @@ The reduction works for every original target. Two independent encoded lookups m
 
 [Mask and recovery driver](code/address_mask.py) · [Tests](code/test_address_mask.py) · [Lean certificate](lean/AddressMask.lean). Five tests check matrix distance, rank after restrictions, address transformations and the tree decoder. A seeded 16-row, 128-column matrix has minimum row-combination weight 36 against the required 19. The recovery driver accepts a learner as an argument. Its end-to-end toy test uses exhaustive lookup. The deterministic matrix construction and the full learning equivalence have written proofs.
 
+## Testing the edge-indicator hardness construction on uniform bits
+
+The [edge-encoding analysis](uniform-edge.md) shows why biasing vertex flags can make edges frequent enough to sample yet destroy the small-tree YES promise. It gives exact and approximate leaf bounds for independent XOR copies, and a density test for a class of attempted reductions. The full uniform-distribution hardness question remains open.
+
 ## Uniform-error cost of XOR padding
 
 The [XOR transfer note](xor-transfer.md) analyzes a transformation that can be applied to any target. It bounds the error and size of a tree decoded after removing known XOR factors. For a fixed Boolean function repeated on independent uniform blocks, the asymptotic base-two logarithm of the approximate XOR tree size per block equals the minimum average depth of an exact tree for one block. For majority of three the rate is 5/2. The note states the numerical soundness condition a computational hardness reduction would still need to establish.
