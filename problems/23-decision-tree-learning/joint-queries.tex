@@ -1,0 +1,261 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Joint queries and proper learning with interchangeable variables}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\begin{document}
+\maketitle
+\noindent\textbf{Contribution.} Nazeeh Abdul-Hadi selected the uniform
+membership-query problem, required ordinary decision-tree output, and
+directed the comparison of algorithmic and hardness approaches and their
+verification. Codex developed the argument, drafted the text and
+implemented the checks.
+
+\begin{abstract}
+We give a proper learner whose search time depends on groups it detects
+by querying pairs of coordinates. Some groups enter the dynamic program
+through parity; others enter through counts of zeros and ones. Estimating
+loss after randomizing within groups permits approximate symmetries.
+A normalization argument couples a realizing tree to the dynamic program
+while controlling its expanded leaf count. The algorithm runs in
+polynomial time on hidden coordinate permutations of a family that
+requires superpolynomial trees under adaptive influence-ranking
+constraints. Addressing functions expose its remaining runtime gap on
+the unrestricted problem.
+\end{abstract}
+
+\section{A data-dependent bound}
+The oracle is a sign function $f$ on the uniform $n$-bit cube,
+represented by some ordinary tree with at most $s$ leaves; $s\ge1$
+and $0<\epsilon\le1$. A partition has parity blocks and exchangeable
+blocks. The group $\Gamma$ flips any even number of coordinates in
+each parity block and permutes coordinates within each exchangeable
+block, independently. Let
+\[
+ \eta=\Pr_{X,\gamma}[f(X)\ne f(\gamma X)],\qquad
+ R=3^{b}\prod_{\text{exchangeable }B}\binom{|B|+2}{2},
+\]
+where $b$ counts parity blocks and $\gamma$ is uniform in $\Gamma$.
+The block labels specify how to search; the returned tree tests individual
+bits throughout.
+
+\begin{theorem}\label{alg}
+There is an algorithm with membership queries that finds a partition
+and returns an ordinary tree of uniform error at most $\epsilon$ with
+probability at least $1-\beta$, for $0<\beta<1$. It makes
+\[
+ O\left((1+n^2)m+
+ R\epsilon^{-2}\log(2R/\beta)\right),\qquad
+ m=O\left((1+n^2)\epsilon^{-1}\log((2+n)/\beta)\right)
+\]
+queries, and uses $R\,\mathrm{poly}(n,s,1/\epsilon,\log(1/\beta))$
+time. Always the output has at most $4s/\epsilon$ leaves; on the same
+success event it has at most $9s/4$ leaves under the constants below.
+The parameter $R$ is computed from the observed symmetries before the
+search. It may be exponential in $n$.
+\end{theorem}
+
+\paragraph{Finding the partition.}
+Use $m$ independent uniform probes $x$ and record $f(x)$, the values
+$f(x^{\oplus i})$, and those obtained by swapping each pair $i,j$.
+Test whether the two single-flip signatures agree on all probes, and
+whether each swap preserves the original label on every probe. A
+signature comparison measures the defect of flipping both bits,
+by changing variables $x\mapsto x^{\oplus i}$. Set
+$\tau=\epsilon/[16(2n^2+n+1)]$.
+A union bound over at most $n^2$ tests shows that, except with probability
+$\beta/2$, every accepted generator has defect at most $\tau$.
+For example $m=\lceil \tau^{-1}\ln(2(1+n^2)/\beta)\rceil$ suffices.
+True identities always pass.
+
+For each size cutoff $t=2,\ldots,n+1$, take full equal-signature classes
+of size at least $t$ as parity blocks. On remaining coordinates take
+connected components of the accepted swap graph. Use a cutoff minimizing
+$R$, reusing the same probes. A spanning tree of accepted pair flips in
+a parity block generates every even flip in at most $|B|-1$ moves: cancel
+prescribed leaf bits successively from the outside in. A swap of any
+two vertices in a swap component is realized by going along the joining
+path and back, omitting the last edge on the return. This costs at most
+$2|B|-3$ moves for $|B|\ge2$; at most $|B|-1$ arbitrary swaps suffice
+for a permutation. Summed across blocks, any $\gamma$ takes at most
+$2n^2+n$ accepted moves. The defect of a product is at most the sum of
+the defects because all intermediate maps preserve the uniform measure.
+Hence $\eta\le\epsilon/16$ simultaneously for every cutoff. A component
+need not be a clique in the observed swap graph.
+
+\section{Normalization with a size penalty}
+Write $L_\Gamma(A)=\Pr[A(X)\ne f(\gamma X)]$ for an ordinary tree.
+Then $|\Pr[A(X)\ne f(X)]-L_\Gamma(A)|\le\eta$ simultaneously for all
+trees. Consider virtual policies that may ask for the parity of a whole
+previously unread parity block, or read the next bit in a fixed order
+in an exchangeable block. Expand a virtual parity test into its full
+ordinary tree, duplicating its successors as needed. Denote the resulting
+leaf count by $|A|$.
+
+\begin{lemma}\label{normal}
+For any ordinary reduced tree $T$ and $\lambda>0$, a virtual policy has
+$L_\Gamma(A)+\lambda |A|\le L_\Gamma(T)+\lambda |T|$.
+\end{lemma}
+\begin{proof}
+Run $T$ on a simulated input $Z$, using a fresh uniform input $X$ for
+the virtual policy. When $T$ asks a new coordinate in an exchangeable
+block, give it the next bit of that block of $X$ in fixed order. For
+a parity block, supply independent fair coins for the first $|B|-1$
+distinct coordinates requested there. Only at the last coordinate query
+the block parity in $X$, choosing the answer to make the two parities
+agree. After $T$ stops, fill out $Z$ with the same rules in any fixed
+remaining order. Exchangeable blocks have the same weights in $X,Z$;
+parity blocks have the same parities. At every step the next supplied
+bit is fair conditional on the previous supplied answers. In particular
+a block parity used at its last step is fresh and uniform. Thus $Z$ is
+uniform, even with adaptive query order.
+
+Given $X,Z$, the label drawn uniformly from the orbit of $X$ has the
+same distribution as a fresh label from the orbit of $Z$. The expected
+smoothed loss is exactly $L_\Gamma(T)$. On each run the expanded depth
+of the virtual policy is at most the number of queries $T$ made:
+completed blocks charge their full widths and incomplete parity blocks
+charge zero. In any reduced ordinary tree of depth $D(X)$ on a uniform
+input, $\mathbb E\,2^{D(X)}$ equals its number of leaves, since a leaf
+of depth $d$ has probability $2^{-d}$. Averaging over the simulation
+coins gives expected leaf count at most $|T|$. Fix the coins for the
+combined objective. No access to $T$ is needed in the algorithm.
+\end{proof}
+
+A size penalty matters even for a single two-bit parity. With three
+ordinary leaves one can predict it with error $1/4$, whereas a policy
+that either reads the whole block or stops needs four leaves for any
+error below $1/2$. The lemma compares penalized optima and allows the
+small size increase in Theorem~\ref{alg}.
+
+\paragraph{Optimization.}
+A parity block has states unread, zero and one. An exchangeable block
+records $(a,c)$, the number seen and number of ones, $0\le c\le a\le|B|$.
+The state determines expanded depth $d$. Future bit or parity outcomes
+are fair under the original uniform input. Although a policy can remember
+a more detailed history, conditional on that history the smoothed label
+distribution is determined by the state: randomizing a completed input
+within its orbit removes the dependence on order and on bit identities.
+
+Estimate the positive-label probability at each visited state using fresh
+queries. For a parity block sample uniform bits consistent with the
+observed parity, or unrestricted bits if unread. For an exchangeable
+block draw $v=c+\mathrm{Binomial}(|B|-a,1/2)$, then choose $v$ one
+positions uniformly. Combine the blocks and query $f$. With
+$O(\epsilon^{-2}\ln(2R/\beta))$ samples per state, Hoeffding's inequality
+and a conditional union bound give simultaneous accuracy $\zeta=\epsilon/8$
+with failure probability at most $\beta/2$.
+
+Use $\lambda=\epsilon/(4s)$. The terminal costs for the two signs are
+their estimated conditional losses plus $\lambda2^d$. A query gives
+the average of its two successor costs; depth increases by the parity
+width or by one for an exchangeable bit. Minimize over stops and queries
+in reverse order. This accounts for the full expanded leaf count, even
+though the search stores just one record per state. A query reaching
+depth $d'>d$ with $\lambda2^{d'}>1$ can be omitted in both the exact
+and empirical recurrences: its penalty increase exceeds $1/2$, while
+a majority stop has loss at most $1/2$.
+
+The true and estimated objective differ by at most $\zeta$ for any
+virtual policy because terminal masses sum to one. Against a realizing
+tree, Lemma~\ref{normal} bounds the true optimum by $\eta+\lambda s$.
+Thus the learned policy has true smoothed objective at most
+$\eta+\lambda s+2\zeta\le9\epsilon/16$. This bounds the expanded size
+by $9s/4$ and the original error by $10\epsilon/16$. Even if estimation
+fails, the empirical optimum is at most $1/2+\lambda$ by stopping at
+the root. Nonnegative empirical losses then give the deterministic
+size bound in the theorem. Each state has at most $n$ transitions;
+sampling, recording probabilities and emitting the expanded tree take
+the stated polynomial overhead. Accuracy comparisons can use rational
+counts and penalties.
+
+\section{Testing the method against an influence lower bound}
+Consider a hidden permutation of the following family \cite{rank}.
+For $h\ge2$ a power of two let $w=\log_2 h+3$. Each of $h$ layers has
+a width-$h$ parity block and an activation gate, the OR of four disjoint
+width-$w$ conjunctions. Output the first activated parity. With no active
+layer, output the OR of $8h$ further disjoint width-$w$ conjunctions.
+The family has $n=h^2+12hw$ inputs. The cited lower bound shows that
+constant uniform error $1/32$ forces superpolynomial tree size for the
+proposed early-wide, late-narrow influence schedule of \cite{open}.
+
+\begin{theorem}
+The permuted family is properly learnable by Theorem~\ref{alg} in time polynomial in $n$, $s$, $1/\epsilon$ and $\log(1/\beta)$. The algorithm receives neither the gate order nor the partition or $h$.
+\end{theorem}
+\begin{proof}
+Try cutoff $h$ in the analysis. All coordinates of each true parity block
+have identical signatures, so every such block is contained in a retained
+class. The number of retained classes is at most $n/h=h+12w$. Surviving
+coordinates from each original conjunction form a true swap clique.
+They therefore lie within a single fitted exchangeable block, even when
+a false accepted edge merges several cliques. Write $B(a)=\binom{a+2}{2}$.
+The inequality $B(a+b)\le B(a)B(b)$ follows by splitting a partial
+assignment on $a+b$ coordinates into partial assignments on the two
+parts and adding their counts. Hence
+\[
+ R\le 3^{h+12w}B(w)^{12h}.
+\]
+This is a deterministic bound regardless of sampled false positives.
+The true minimum size is at least $w^{8h}$. Indeed, fix all gates false,
+then assign exactly one zero in each fallback conjunction, choosing its
+position independently. A zero leaf must fix a zero in every conjunction
+to certify a false output. No two of these assignments with different
+zero positions can reach the same leaf. There are $w^{8h}$ of them.
+Thus the displayed state count is polynomial even in the minimum leaf
+size, and minimizing over cutoffs can only improve it.
+\end{proof}
+
+\paragraph{The obstruction to a general guarantee.}
+Let $f(a,y)=y_a$ with $d\ge3$ address bits and $2^d$ data bits. A tree
+with $2^{d+1}$ leaves computes it. For distinct data bits, double-flip defect is $2^{1-d}$
+and swap defect is $2^{-d}$. For two address bits these defects are $1/2$
+and $1/4$, respectively: a changed address selects an independent
+data label. For a mixed pair the influences differ by $1/2-2^{-d}$.
+The double-flip defect bounds that difference from above by comparing
+the two flip indicators at the same point. For a swap of defect $v$,
+the difference is at most $2v$, by comparing the two endpoints of an
+edge for $f$ with those for the permuted function. Hence for $dge3$
+every pair test has defect at least $2^{-d}$. On the successful
+discovery event all groups are singletons. The nominal state count is
+$3^n$. Even the implemented depth cutoff keeps all subsets of queried
+bits up to depth $\lfloor\log_2 s\rfloor$ when $s=2^{d+1}$. The
+recurrence tries every free bit without data-dependent pruning, so it
+visits at least $\binom{n}{\lfloor\log_2 s\rfloor}$ states. Theorem~\ref{alg} supplies no unrestricted
+polynomial runtime. Detecting structure that appears only after queries,
+while controlling the total search across restrictions, remains necessary
+for an extension of this method.
+
+\paragraph{Context, verification and scope.}
+Blanc, Lange, Qiao and Tan's algorithm \cite{almost} gives an
+almost-polynomial guarantee on all targets. Blais, Weinstein and Yoshida
+\cite{partial} study testing and sampling partially symmetric functions.
+Here the objective is an explicit ordinary tree, with costs for expanding
+parity blocks. We establish no priority for symmetry testing or dynamic
+programming over counts. The implementation includes a sampled oracle
+mode and an exact finite reference mode. The Lean proof covers accumulation
+of defects under sample-preserving permutations. Normalization, the
+statistical guarantee, and the family analysis are proved here on paper.
+The original open problem requires polynomial time on \emph{every}
+target or an applicable hardness assumption. Neither follows from this
+parameterized result.
+
+\begin{thebibliography}{5}
+\bibitem{open} G. Blanc, J. Lange, M. Qiao and L.-Y. Tan.
+Open problem: Properly learning decision trees in polynomial time?
+COLT, 2022. \href{https://arxiv.org/abs/2206.14431}{arXiv:2206.14431}.
+\bibitem{almost} G. Blanc, J. Lange, M. Qiao and L.-Y. Tan.
+Properly learning decision trees in almost polynomial time. FOCS 2021.
+\href{https://arxiv.org/abs/2109.00637}{arXiv:2109.00637}.
+\bibitem{partial} E. Blais, A. Weinstein and Y. Yoshida.
+Partially symmetric functions are efficiently isomorphism testable.
+SIAM J. Comput. (2015).
+\href{https://doi.org/10.1137/140971877}{doi:10.1137/140971877}.
+\bibitem{rank} N. Abdul-Hadi. A limit on adaptive influence rankings for
+decision-tree learning (research note, 2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/f5a2ff4069b271524c6cbfe344d482b8f586f822/problems/23-decision-tree-learning/adaptive-greediness.pdf}{Manuscript and verification}.
+\end{thebibliography}
+\end{document}

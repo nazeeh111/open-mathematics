@@ -4,9 +4,17 @@
 
 [Read the paper](paper.pdf) · [LaTeX source](paper.tex) · [Lean verification scope](lean/README.md)
 
+## An ordinary-tree learner using joint queries
+
+The [joint-query paper](joint-queries.pdf) ([LaTeX](joint-queries.tex)) gives a constructive response to the influence lower bound below. It finds groups of coordinates by testing paired flips and swaps, then searches over block parities and counts. Its output is an ordinary tree. Given any s-leaf target, the proof bounds its uniform error by ε and its size by 9s/4 on the success event. The time bound has an additional factor R equal to the number of possible block states.
+
+For every hidden coordinate permutation of the gated-parity family below, R is polynomial in the minimum realizing tree size. The method needs no gate order or block labels. On addressing functions, its implemented recurrence visits superpolynomially many states despite the existence of a linear-size tree. Thus this approach overcomes the specific influence-ranking obstruction and leaves the unrestricted runtime question open.
+
+[Implementation](code/orbit_learner.py) · [Tests](code/test_orbit_learner.py) · [Lean defect bound](lean/OrbitLearning.lean). The public entry point is `learn_from_queries(n, oracle, epsilon, size)`. The oracle receives an integer encoding an n-bit input and returns −1 or +1. The returned tree supports `tree(x)` and `tree.leaves()`. Five tests cover exact and sampled optimization, including a 192-case comparison against unrestricted optimal trees and an end-to-end call without a supplied partition.
+
 ## A fixed-error obstruction to adaptive influence rankings
 
-A second [paper](adaptive-greediness.pdf) ([LaTeX](adaptive-greediness.tex)) tests the split schedule suggested in Section 3 of the COLT open problem. There is an explicit family with trees of size at most exp(O(h log log h)). At error 1/32, allowing arbitrary splits for the first O(log s / log log s) levels and then selecting only from a constant number of top-influence variables requires exp(Ω(h²)) output leaves. The theorem even permits adaptively placed exceptions and additive tolerance 1/(128h) in ranking. Consequently every polynomial-size accurate tree for the family has a path with more than h/2 splits outside the top h/2. Finding those low-ranked splits efficiently remains open.
+A second [paper](adaptive-greediness.pdf) ([LaTeX](adaptive-greediness.tex)) tests the split schedule suggested in Section 3 of the COLT open problem. There is an explicit family with trees of size at most exp(O(h log log h)). At error 1/32, allowing arbitrary splits for the first O(log s / log log s) levels and then selecting only from a constant number of top-influence variables requires exp(Ω(h²)) output leaves. The theorem even permits adaptively placed exceptions and additive tolerance 1/(128h) in ranking. Consequently every polynomial-size accurate tree for the family has a path with more than h/2 splits outside the top h/2. The joint-query paper above learns this particular family efficiently. A polynomial-time method for arbitrary targets remains open.
 
 The proof counts queries into previously untouched fallback conjunctions. The first query into such a conjunction competes with a separate parity block in each layer whose gate has not yet been touched. Six [Python tests](code/deferred_greedy.py) check components and small cases, including 2,448 exact influence comparisons for fresh fallback tribes. The [Lean file](lean/GreedyGate.lean) formalizes the finite counting arguments under explicit hypotheses. The probability and Boolean influence arguments are given in the paper. The gated-parity and tribes constructions build on [Blanc, Lange and Tan](https://arxiv.org/abs/1911.07375). Priority for the adaptive extension is unestablished.
 
@@ -23,9 +31,10 @@ Section 4 identifies a separate sufficient condition on the algorithmic side. Su
 From this directory run the following commands with Python 3.10 or newer and Tectonic. The PDF is also buildable from the single LaTeX source with two standard LaTeX passes.
 
 ```sh
-(cd code && python3 -B -m unittest -v test_coset_fourier frontier deferred_greedy)
+(cd code && python3 -B -m unittest -v test_coset_fourier frontier deferred_greedy test_orbit_learner)
 tectonic paper.tex
 tectonic adaptive-greediness.tex
+tectonic joint-queries.tex
 ```
 
 The seven parity-extension tests include 56,326 positive-α cases across dimensions zero through three, every function, subspace character and nonredundant leaf budget there. A separate optimum-tree recurrence checks the frontier formula for all budgets through ten-bit parity and for every positive-minimum-weight affine coset through three variables, maximizing over all equivariant completions up to overall sign. Seeded oracle tests and exact estimator checks exercise the constructive algorithm. Its returned list contains every coefficient at the target threshold on the confidence event. It may also contain coefficients down to half that threshold.

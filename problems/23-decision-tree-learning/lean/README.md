@@ -63,3 +63,12 @@ and `Quot.sound`.
 nstack-extra lean -o "$build_dir/GreedyGate.olean" GreedyGate.lean
 LEAN_PATH="$build_dir" nstack-extra lean GreedyAcceptance.lean
 ```
+
+## Accumulated symmetry defects
+
+`OrbitLearning.lean` shows that the number of disagreements under a composition of permutations preserving a finite sample is bounded by the sum of the individual disagreement counts. Its separate acceptance file checks a tight example and a noncommuting pair. The learning algorithm, normalization coupling and runtime analysis have written proofs in the joint-query paper.
+
+```sh
+nstack-extra lean -o "$build_dir/OrbitLearning.olean" OrbitLearning.lean
+LEAN_PATH="$build_dir" nstack-extra lean OrbitAcceptance.lean
+```
