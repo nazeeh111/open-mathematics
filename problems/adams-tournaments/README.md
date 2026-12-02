@@ -24,6 +24,8 @@ c++ -O3 -std=c++17 tournament_check.cpp -o check.local
 diff -u bounded.txt replay.local
 ```
 
+The [Lean Paley-seven check](lean/module-seven.md) verifies the finite module profile and internal cycle comparisons for one instance of the module theorem.
+
 The [circulant calculation](circulants.md) uses a separate subset recurrence and records the extremal changes. [Lean verification](lean/README.md) documents its scope and trust assumptions.
 
 ## A failed averaging argument
@@ -31,6 +33,16 @@ The [circulant calculation](circulants.md) uses a separate subset recurrence and
 Choose a directed triangle uniformly and reverse one of its three edges uniformly. This always reduces the *expected* triangle count by exactly one. Indeed, for an edge u → v the triangle-count change is outdegree(u) − outdegree(v) − 1: the old and new triangles correspond to the two opposite kinds of two-edge paths between its endpoints. Summing around any triangle cancels the degrees.
 
 For the total count this averaging argument fails. The [nine-vertex fixture and independent cycle enumerator](triangle_drift.py) give 198 cycles and 14 triangles. Across the 42 equiprobable triangle-edge choices the sum of changes is +162, so the mean is +27/7. Reversing 1 → 4 nevertheless destroys a net 122 cycles. Run `python3 triangle_drift.py` to reproduce the [counts](triangle-drift.txt). Thus even a distribution that guarantees an expected triangle decrease can increase the expected total.
+
+## Substitution and the search for a counterexample
+
+A module is a vertex set whose members have identical relations to each outside vertex. Any tournament containing a nontransitive module of order at most nine has a single internal reversal that strictly decreases the number of triangles and weakly decreases every other length count, regardless of the number or orientation of the outside vertices. The proof combines a structural reduction with exact profile comparisons on 332 remaining rooted types. [Coverage proof, program and transcript](module-bound.md)
+
+For any module size, an edge works strictly in every surrounding tournament precisely when it decreases the internal total and never increases the number of ordered tuples of disjoint paths for any tuple size. Two transitive exterior chains suffice to test the necessity of each inequality. [Proof of the criterion](universal-module.md)
+
+Even when a quotient edge gives a decrease, expanding a single quotient vertex to a chain can turn that same edge into an increase. The explicit five-vertex example changes sign when a single vertex is doubled. In the other direction, a module of arbitrary internal orientation forces descent once it is sufficiently large relative to a fixed exterior and its contracted vertex lies on a directed triangle. The proof selects an exterior edge using a maximum matching. [Substitution formulas and matching bounds](transitive-substitution.md)
+
+[Paley examples](paley.md) test arc-transitive tournaments, for which one exact comparison decides every edge. At orders 23 and 27 each edge reversal decreases every length count. At order 27 it removes a net 639,984,868,537,710,205 cycles. The same note proves that each edge in a doubly regular tournament decreases the count at any fixed length once the order is sufficiently large as a function of that length. This estimate leaves the longest cycles uncontrolled.
 
 ## Remaining question
 
