@@ -31,3 +31,5 @@ Otherwise continue until two successive stages have the same order. Indeed the i
 At $i=2$ the kernel before imposing laws is the regular module $kS$ for $k=\mathbf F_p$. The second law kills the span of all translates of Sylow $p$-subgroup sums. In the resulting quotient every $p$-element has order at most $p$, so the other laws add nothing at this stage. The [replay and ranks](prime-square-descent.md#a-finite-module-check) therefore compute this entire first kernel, of dimension 432 for $p=13$. The [derived-subgroup obstruction](prime-square-descent.md) also proves that every stage with metabelian kernel has $x^p=1$. The possibility of survival in deeper stages is open.
 
 Nazeeh Abdul-Hadi specified the research problem and verification criteria. OpenAI Codex developed the reduction. The stopping rule is a written proof. The GAP replay computes the elementary stage.
+
+The [layer bounds](prime-square-layers.md) compute the first kernel for every prime and exclude witnesses through level $p$.
