@@ -46,7 +46,10 @@ The output counts those records admitting a cover.
 ```sh
 curl -fsSLO 'https://users.cecs.anu.edu.au/~bdm/data/nonham{38,40,42}m4.pc'
 python3 edge_budget.py . 4 38 40 42
+python3 edge_budget.py . 5 38 40 42
 ```
+
+The budget-five replay also returns zero at all three orders. Consequently the same exclusion holds for a five-edge mesh when its boundary reduces to at most 42 triangles. The general rank-five strip bound is 56 triangles.
 
 For a cubic polyhedral graph, contracting a facial triangle with distinct
 external neighbors preserves the existence of a Hamiltonian cycle in
