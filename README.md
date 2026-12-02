@@ -40,6 +40,8 @@ Public repository for open research in mathematics.
 
 [Ádám’s conjecture for tournaments](problems/adams-tournaments/) remains open. Partial proofs cover two transitive parts and deletion of three vertices. Exact searches cover all tournaments through order nine and cyclic Cayley tournaments through order 19. Every nontransitive module through order nine also supplies a decreasing edge in any surrounding tournament. [Module criterion](problems/adams-tournaments/universal-module.md)
 
+[25 · Eight six-level parties](problems/25-ame-8-6/) remains open. An explicit normalized tensor attains 28 of 35 perfect cut pairs. Every solution requires at least 1,656 nonzero amplitudes in every product basis.
+
 ## Repository layout
 
 - `proofs/` for written proofs.

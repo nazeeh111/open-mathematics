@@ -1,0 +1,23 @@
+# Verification record · 2 December 2026
+
+The target in entry 25 is unrestricted complex AME(8,6). A solution must meet all 35 square flattening tests. Complementary orientations give the other 35 marginal identities. All results in this folder are partial.
+
+A separate GPT-6.1 Sol reviewer started without the construction chat history. It reconstructed the support proof using Stack+ review packets, checked the event partition and the forbidden orthogonal mate, and accepted the 1,656 bound. It checked both candidate rank histograms and mean purities, the controlled-phase argument, the repair bounds, and both conditional stabilizer restrictions. The scope of the published 56-oriented-cut product optimum is recorded in the candidate note.
+
+The reviewer independently derived the three-copy block dimensions and contraction rules and replayed ordinary positivity, partial transpose and the 44,442 kernel rows. Its suggested regression checks for the expected rejection patterns were added to the scripts. It also derived the split two-copy transforms and verified both the dual upper bound and the primal relaxation value of 3/16. This review used AI and is separate from external peer review. The four-copy cyclic calculation has an additional direct Fourier-sum check in its construction run.
+
+For reproduction, run these commands from the problem directory with Python 3 (ordinary mode, with assertions enabled).
+
+```sh
+python3 candidate.py
+python3 support.py
+python3 sector_purity.py
+python3 split_purity.py
+python3 enumerator.py
+python3 enumerator_three.py
+python3 enumerator_kernel.py
+python3 ppt_three.py
+python3 four_cycle.py
+```
+
+The finite checks and the [Lean development](lean/README.md) certify the stated computations at their documented scopes. The remaining gap is the simultaneous realization of all cut equations by a single complex amplitude tensor, or a proof of its impossibility. A candidate extending the present construction must repair all seven failing complementary pairs. A nonexistence argument using permutation moments needs constraints beyond the feasible systems exhibited here.

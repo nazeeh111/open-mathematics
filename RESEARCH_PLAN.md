@@ -37,7 +37,7 @@ The listed result folders are defaults for new work. Existing folders containing
 | [22](#m22) | Multi-unit prophet inequality | — |
 | [23](#m23) | Polynomial-time proper learning of decision trees | [Partial result and checks](problems/23-decision-tree-learning/) |
 | [24](#m24) | P versus NP | [Open · robust retrieval bounds](problems/24-p-vs-np/) |
-| [25](#m25) | AME(8,6) on eight six-level systems | — |
+| [25](#m25) | AME(8,6) on eight six-level systems | [Partial · 28 perfect cut pairs and a support bound](problems/25-ame-8-6/) |
 | [26](#m26) | Rational 4×4 matrix multiplication in at most 47 products | — |
 | [27](#m27) | Alon–Jaeger–Tarsi nowhere-zero vector conjecture | — |
 | [28](#m28) | Catch-Up optimal draw | — |
@@ -421,6 +421,8 @@ Determine whether every language accepted in nondeterministic polynomial time ha
 **Question.** Does there exist a unit vector $\psi\in(\mathbb C^6)^{\otimes8}$ such that $\operatorname{Tr}_{S^c}(|\psi\rangle\langle\psi|)=I_{1296}/1296$ for every four-element subset $S$ of the parties?
 
 **Scope and resolution.** An existence proof must establish normalization and every marginal identity exactly. An impossibility proof must apply to arbitrary pure states, including states outside the graph-state and stabilizer classes.
+
+**Partial results (2 December 2026).** A [normalized tensor](problems/25-ame-8-6/candidate.md) has 28 of 35 perfect complementary cut pairs. Any solution has [bit–trit Schmidt rank at least six](problems/25-ame-8-6/split_purity.md) in every local splitting and requires [at least 1,656 product-basis amplitudes](problems/25-ame-8-6/support.md). [Research and verification](problems/25-ame-8-6/).
 
 **Sources:** [Problem statement](https://lefttosolve.com/p/OpenQuantumProblem35.ame_8_6_open) · [Stabilizer and graph-state results](https://arxiv.org/abs/2603.18193v3).
 
