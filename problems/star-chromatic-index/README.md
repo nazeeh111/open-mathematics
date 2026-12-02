@@ -53,3 +53,5 @@ A [follow-up structural attempt](parallel-replacement.md) gives an exact boundar
 [Extending a precolored cycle factor](factor-extension.md) gives the exact matching constraints when colors may be reused, two sharp lower bounds and a three-move repair bound for the Petersen pentagons.
 
 [Square subdivision](square-subdivision.md) excludes a degree-two vertex on a square in a smallest counterexample and gives a sharp two-spoke bound for restoring that configuration.
+
+[One-bridge ports](pendant-repair.md) sharpens the cubic reduction and gives a bridgeless 87-vertex block in which extending a prescribed coloring to the bridge requires exactly two two-color moves.

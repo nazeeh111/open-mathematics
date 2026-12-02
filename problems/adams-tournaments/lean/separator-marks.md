@@ -1,0 +1,7 @@
+# The exceptional mark at a two-vertex separator
+
+Run `lean SeparatorMarks.lean` under Lean 4.19.0. Compare marked outputs by recording the full B-run just before x and the full B-run just before y. Equal marked cycles have equal ordered projections because the labels x and y fix these positions even after cyclic rotation.
+
+The exceptional projection has the form (middle followed by b₁, singleton b₀), with arbitrary middle. In a competing normal split the first run followed by the second must be a directed path. The theorem `noSplit` derives the forbidden arc b₁ → b₀ from the list of consecutive edges. In a competing normal insertion the run before x must be a singleton selected from Iₓ and the run before y is the retained path. The function `preferred` scans an ordered list for a missed vertex outside Iᵧ first. Given a witness in Iₓ outside {b₀,b₁}, `noInsertion` proves this selection cannot produce the exceptional projection. In the tournament proof |Iₓ| ≥ 3 supplies such a witness. Neither comparison depends on a bound on the number of vertices or on the two path lengths.
+
+The kernel reports `propext` for `noSplit` and `propext, Quot.sound` for `noInsertion`. The interpretation of runs in marked cycles, existence and eligibility of the constructions, injectivity within each ordinary case, and deduction of descent across the separator are in [the combinatorial proof](../separator-two-complete.md).

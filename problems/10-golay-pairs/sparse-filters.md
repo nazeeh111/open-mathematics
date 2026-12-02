@@ -67,3 +67,5 @@ Run `python3 sparse_strips.py 3`. For each of the two roots at 13, all 20 nonzer
 For the remaining shape, [the midpoint argument](midpoint-strips.md) eliminates 13 and 17. Together the three shape classes establish the stated four-tap restriction.
 
 The [reflected-tap classification](reflected-five-equal.md) and [midpoint classification](midpoint-strips.md) further show that each surviving Golay word in either class descends by a factor ten, including arbitrary dilations. The [asymmetric spacing certificates](tap-prefix-sat.md) cover the remaining domain, with two dilated quartic reductions at the spacing ratio $3:4:9$. Thus every four-term Golay filter descends by ten at five. Both factor orientations of a least outside-family pair have at least five occupied coefficients at every odd prime divisor.
+
+The [orthogonal quaternary column theorem](quaternary-rank.md) strengthens the support bound for Golay inputs to six at every odd prime other than five. At 41 the short-lift bound gives seven.

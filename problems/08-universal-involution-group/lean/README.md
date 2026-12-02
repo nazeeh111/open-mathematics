@@ -84,3 +84,5 @@ element that has the same commutator with all four vertices.
 `PerfectCentralizer.lean` proves that a normal perfect subgroup centralizes every finite upper central term, by induction directly from the group laws. This supplies the converse implication in the finite-orbit test.
 
 The same module verifies that an element of the second upper central term commutes with every commutator, the group-law step in the central extension obstruction.
+
+`AdjacentCentralizer.lean` verifies the commuting rows used in the adjacent-pair calculation. For square-one $t,x,z,d$ with $t$ commuting with $x,z$, the commutator $[d,t]$ centralizes $[d,x]$, $[d,z]$, their commutator, and $[d,[x,z]]$. It also checks the graded Jacobi calculation in an abstract characteristic-two bracket algebra. Relating that algebra to the lower central series and establishing class five remain mathematical steps. GAP independently verifies the full adjacent implication and the marked descent.

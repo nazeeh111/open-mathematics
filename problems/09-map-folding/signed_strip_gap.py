@@ -2,9 +2,7 @@
 
 import argparse
 from base64 import b85decode
-from collections import defaultdict
 from fractions import Fraction
-from functools import cache
 import gzip
 import json
 from pathlib import Path
@@ -12,8 +10,9 @@ import subprocess
 import tempfile
 
 from asymmetric_capped import OrderCNF
-from closure import close, maekawa, problem
+from closure import maekawa, problem
 from longitudinal_code import valid_order
+from signed_order_bound import verify_order_cut
 from signed_lp import dimensions, verify_witness
 
 
@@ -34,36 +33,6 @@ def check_strip(width, order, offset, arcs):
     return tuple(cell for cell in order if cell in middle)
 
 
-def verify_order_cut(width, arcs, pairs, weights):
-    """Minimize a weighted sum of signed crossings on the closure's extensions."""
-    reach = close(width, arcs, pairs)
-    assert reach is not None
-    cells = range(3 * width)
-    prior = [sum(1 << u for u in cells if (reach[u] >> v) & 1) for v in cells]
-    # Appending v contributes x_uv = 1 for exactly the u already in the prefix.
-    terms = [defaultdict(int) for _ in cells]
-    for pair_id, weight in weights.items():
-        a, b, c, d = pairs[int(pair_id)]
-        terms[c][a] += weight
-        terms[c][b] -= weight
-        terms[d][a] -= weight
-        terms[d][b] += weight
-    changes = [[(1 << u, w) for u, w in row.items() if w] for row in terms]
-    full = (1 << len(cells)) - 1
-
-    @cache
-    def minimum(prefix):
-        if prefix == full:
-            return 0
-        return min(
-            sum(w for mask, w in changes[v] if mask & prefix) + minimum(prefix | (1 << v))
-            for v in cells if not (prefix >> v) & 1 and not prior[v] & ~prefix
-        )
-
-    assert minimum(0) == 1 and minimum.cache_info().currsize == 9483
-    print("Verified a signed sum of at least one on every extension of the closure.")
-
-
 def verify(data, checker=None):
     labels = data["labels"]
     width = dimensions(labels)
@@ -81,7 +50,7 @@ def verify(data, checker=None):
     assert upper_middle == lower_middle
     print("Verified exact half-integral comparisons and two folds with the same middle order.")
 
-    verify_order_cut(width, arcs, pairs, data["pair_weights"])
+    verify_order_cut(width, arcs, pairs, data["pair_weights"], 3, 1, 9483)
 
     if checker:
         scratch = HERE / "lean" / ".build"

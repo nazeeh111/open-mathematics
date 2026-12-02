@@ -1,5 +1,7 @@
 # The binary module of marked conjugates
 
+The [centralizer descent](adjacent-centralizer-descent.md) sharpens the upper bound for the genuine right subgroup from $2^{25}$ to $2^{18}$. In the smaller upper group $q$ has module rank three, so its actual rank is two or three.
+
 Let $F=\langle a,b,c\rangle$ and $q=[a,b,c,d,a,d,c]$. The subgroup $V=\langle q^F\rangle$ of ordinary $G_4$ is elementary abelian. Its rank is between two and five after the substitution test below. Rank at least four would force the [first equation](first-obstruction.md) to fail and certify infinitude. Rank at least three already distinguishes $G_4$ from its maximal finite image.
 
 Indeed $q$ commutes with $c$ by the involution law, and with $a$ by the [class-two triple calculation](class-two-triple.md). The subgroup $\langle q,a,c,b\rangle$ is therefore an image of the exact finite [adjacent-pair group](matching-adjacent.md) of order $2^{18}$. In that group, with marks $Q,A,C,B$, the normal closure $E$ of $Q$ is elementary abelian of rank seven. Its complement $\langle A,C,B\rangle$ is the full rank-three group of order $2^{11}$. These assertions follow from the verifier below, or for the trivial intersection by deletion of $Q$. Thus $V$ is an actual quotient of $E$ as a binary $F$-module. Its image in the exact maximal finite image $M$ has rank two.
