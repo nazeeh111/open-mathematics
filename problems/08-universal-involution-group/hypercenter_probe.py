@@ -98,6 +98,8 @@ def main():
     parser.add_argument("--proved-equations", type=Path)
     parser.add_argument("--check-subset", type=Path, help="only assume these candidate equations on the constructed graph")
     parser.add_argument("--class-two-template", action="store_true")
+    parser.add_argument("--module-zeros", action="store_true",
+                        help="use both ordinary zero tails proved in first-obstruction-module.md")
     parser.add_argument("--class-two-table", type=Path)
     parser.add_argument("--coordinates", type=Path)
     args = parser.parse_args()
@@ -203,6 +205,11 @@ def main():
         explored = set(explored) | tail_roots
 
     seeds = {0}
+    if args.module_zeros:
+        # q=[a,b,c,d,a,d,c]. Both tails vanish in the ordinary group.
+        for word in ("0123032102", "01230321201"):
+            for permutation in relabelings:
+                seeds.add(value(tuple(permutation[int(digit)] for digit in word)))
 
     if args.class_two_table and not args.class_two_template:
         parser.error("--class-two-table requires --class-two-template")
