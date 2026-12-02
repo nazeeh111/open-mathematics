@@ -77,8 +77,7 @@ determinant exception, the complete candidate-prime list is
 For each candidate and both roots of minus one, the program solves
 all 128 prefix systems over the finite field. At the exceptional prime
 five it independently checks every singular system by brute force on
-all `5^3` possible interior vectors. All 32 singular prefixes are
-inconsistent at each root; no free family is omitted.
+all `5^3` possible interior vectors. The determinant norm is divisible by five in 32 prefixes. For each fixed root, 16 of these systems are singular and inconsistent; the other 16 are nonsingular and have one solution.
 
 ## Complete finite languages, without a length cutoff
 

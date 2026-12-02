@@ -41,3 +41,5 @@ At length 136 both factors in any candidate must have degree **at least 25**. To
 There are 36 factor choices and 16,821 short assignments in the stated range. The first selector descends in 132 cases and 7,515 have no parity partition. The other 9,174 assignments give 145,403 ordered partitions counted with possible repetitions across factorizations. In 13,743 the partner descends, 129,560 fail sign parity, and the remaining 2,100 fail the second-bit equations. No case in this range remains undecided. The unrestricted existence question at 136 is still open. The complete factor method before this bounded search has 240,976,298,421 short assignments.
 
 Run `python3 short_factors_136.py` from the problem folder to reproduce the counts.
+
+The [primitive-factor search through degree 56](length136/README.md) strengthens this bounded result.

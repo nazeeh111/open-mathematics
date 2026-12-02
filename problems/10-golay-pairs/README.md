@@ -1,8 +1,18 @@
 # 10 · Binary aperiodic Golay lengths
 
-**No binary aperiodic Golay pair exists at length 106, 116, 122, 130 or 148. Every positive length through 135 is now classified.** The general length conjecture remains open. Nazeeh Abdul-Hadi developed the research framework, selected and directed the investigation, and set the verification requirements. OpenAI Codex developed the reduction, carried out the searches, and drafted the manuscript.
+**No binary aperiodic Golay pair exists at length 106, 116, 122, 130, 136 or 148. Every positive length through 145 is now classified.** The general length conjecture remains open. Nazeeh Abdul-Hadi developed the research framework, selected and directed the investigation, and set the verification requirements. OpenAI Codex developed the reduction, carried out the searches, and drafted the manuscript.
 
 [Read the paper](paper.pdf) · [LaTeX source](paper.tex) · [Portfolio entry](https://nazeeh111.github.io/research/golay-lengths/)
+
+## A necessary condition at every odd prime
+
+Suppose a smallest length outside the known family supports a pair. At every odd prime divisor, both the common polynomial factor and its complementary quotient must have **effective degree at least nine**. Effective degree is measured after cancelling reciprocal factors and dividing the occupied exponents by their common spacing. The proof classifies the finite binary languages through degree eight across all odd primes, then uses ordinary integer autocorrelations to exclude each language or descend to a smaller Golay pair.
+
+[Lean descent theorems and replay](lean/filter-verification.md) · [Companion paper](filter-descent.pdf) · [LaTeX](filter-descent.tex) · [All-prime classification and reproduction](global_filters.md) · [Seed factor orders](block-factor-orders.md) · [Prime-five integer norms](p5-filter-study.md) · [Prime-thirteen block languages](p13_filters.md) · [Sparse filters at arbitrary degree](sparse-filters.md)
+
+At every odd prime other than five, each filter must also have at least five nonzero coefficients, whatever its degree or the spacing of those coefficients. A length-ten pair attains four at five.
+
+The [dyadic moment argument](dyadic-moments.md) also constrains agreement masks at lengths divisible by powers of two. The [primitive selector count](primitive-selectors.md) and [eightfold reduction](eightfold.md) give finite search domains at length 136.
 
 ## Exhaustive proofs at lengths 106, 122 and 130
 
@@ -18,7 +28,9 @@ At 122, one implementation enumerated all folds separately. The other retained o
 
 At 130, which has composite half-length 65, exactly 2,977,309,629 folds were invertible. The two complete searches agreed on all 92 ordered selector pairs. Seventy-eight fail linear parity and the other 14 fail modulo eight. All 92 sign exclusions have Lean proofs. The exhaustive fold coverage is verified by executable arithmetic outside Lean. [Length-130 proof and replay](length130/README.md) · [Canonical selector table](certificates/130-selectors.tsv) · [Run record](certificates/130-run.json) · [Original shard outputs](certificates/130-checkpoints.tar.gz)
 
-Combining these results with length 116 and the published smaller-length and prime-factor restrictions classifies every positive length through 135. Length 136 is the next outside-family candidate. Its [shorter reciprocal selector factor](even-factors.md#a-bounded-result-at-length-136) must have degree at least 25. The odd-fold method independently reproduced the known exclusions at 58, 74 and 82.
+At 136, the reciprocal-factor search covered 69,524,783,104 primitive assignments. After descent tests and exchanging the two agreement selectors, it left 18,854 sign cases. Parity rejects 18,496 and the modulo-eight equations reject the remaining 358. This computational proof and the earlier exclusions classify every length through 145. The next outside-family candidate is 146. [Length-136 proof and replay](length136/README.md) · [Canonical signs](certificates/136-signs.tsv)
+
+The odd-fold method independently reproduced the known exclusions at 58, 74 and 82.
 
 [The quadratic sign test](quadratic-signs.md) reduces the remaining integer enumeration to eight assignments per surviving pattern at 106 and 122.
 
@@ -57,6 +69,8 @@ The runs at primes 5 and 13 are controls. They recover the known primitive lengt
 ## Status checked 29 November 2026
 
 The [research plan](../../RESEARCH_PLAN.md#m10) asks for a binary pair at positive length outside the products of 2, 10 and 26, or a universal proof of exclusion. Schmidt describes the known family and the finite exclusion in §5 of [Sequences with small correlation](https://arxiv.org/abs/1602.03722). Borwein and Ferguson carried out the [search through length 100](https://www.norbertwiener.umd.edu/crowds/documents/borwein_ferguson.pdf). Jedwab identifies 106 as the first open length in [What can be used instead of a Barker sequence?](https://www.sfu.ca/~jed/Papers/Jedwab.%20Barker%20Sequence%20Alternatives.%202008.pdf).
+
+A 2 December 2026 status check found no all-length resolution. Wang constructs binary pairs from known seeds, and the December half-compression result treats periodic pairs and the row sums of classical aperiodic pairs. [Wang](https://arxiv.org/abs/2606.17651) · [Half-compressions and joint realization](https://hexagonmath.org/2612.00077v1)
 
 Searches for binary Golay lengths, aperiodic length 106, recent constructions and a proof of the length conjecture located no resolution of the exact question. The [length-90 construction](https://arxiv.org/abs/2408.15611) and the four [length-106 constructions of Wu and Peng, Theorem 1](https://hexagonmath.org/pdf/2611.01342v1) use periodic correlations. For a row of length n write C(k) for its ordinary, nonwrapping autocorrelation. At lag k between 1 and n−1 the periodic sum is C(k)+C(n−k). Cancellation of this sum allows its two terms to be nonzero. The exhaustive aperiodic exclusion at 106 is consistent with the periodic examples.
 
