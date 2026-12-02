@@ -22,6 +22,8 @@ The readouts of three consecutive passes also give an exponential lower bound on
 
 An isolated-pin family at arbitrary width has a linear-time test and witness construction. All pins must name the same outer row, and the boundaries between adjacent ordinary columns must form one interval or be absent. Opposite terminal choices give minimal unfoldable inputs of every odd width at least five, with one exceptional label on each seam, an acyclic hinge graph and a common middle-row order in the two strips. [Classification, construction and Lean lemmas](pin-language.md)
 
+An unrestricted input with $k$ columns outside a longest straight run reduces in linear time to an equivalent input of width at most $4k+3$. This gives fixed-parameter recognition in $k$ and a polynomial-time algorithm when $k=O(\log n)$. [Reduction, witness lift and implementation](run-kernel.md)
+
 ## Problem and literature check
 
 The input consists of three rows of $n\ge1$ unit squares with one mountain or valley label on each of the $5n-3$ internal unit segments. Every crease folds through 180 degrees. The question is existence of a static flat state with no self-crossing. Eppstein explicitly identified the three-row case as open in the 26 October 2026 ACM at UCI talk. Searches on 29 November and 2 December for three-row and fixed-width map folding, prescribed-MV recognition and four-page embedding found no subsequent exact resolution. [Eppstein, *Computational Complexities of Folding*, slide “Grid dimension is the wrong parameter”](https://ics.uci.edu/~eppstein/pubs/ACM-UCI-2026.pdf)
@@ -167,6 +169,7 @@ LEAN_PATH=.build lean -o .build/ClauseBank.olean ClauseBank.lean
 lean -o .build/MidpointMatching.olean MidpointMatching.lean
 LEAN_PATH=.build lean -o .build/CappedMirror.olean CappedMirror.lean
 lean -o .build/CheckGuardLRAT.olean CheckGuardLRAT.lean
+lean -o .build/RunKernel.olean RunKernel.lean
 lean -o .build/RemotePin.olean RemotePin.lean
 LEAN_PATH=.build lean -o .build/PhysicalRemotePin.olean PhysicalRemotePin.lean
 lean -o .build/ReadoutGrammar.olean ReadoutGrammar.lean
