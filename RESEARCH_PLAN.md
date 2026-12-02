@@ -592,6 +592,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 [Matching and cycle palettes](problems/star-chromatic-index/matching-palettes.md). Petersen and K₃,₃ require different six-color splits. The connected two-edge sum admits two splits.
 
+[Two-edge cuts](problems/star-chromatic-index/two-edge-cut.md). A minimum counterexample cut with smaller non-triple capped shores requires both shores to have star index six. Cubic examples show why arbitrary six-colorings need interior recoloring.
+
 <a id="apn-ccz"></a>
 
 ### APN family and CCZ-equivalence to permutations

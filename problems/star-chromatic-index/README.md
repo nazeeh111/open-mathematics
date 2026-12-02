@@ -39,3 +39,5 @@ A [follow-up structural attempt](parallel-replacement.md) gives an exact boundar
 [A limit of Tait refinements](tait-refinement.md) gives a ten-vertex simple cubic graph with a star five-edge-coloring for which every star coloring refining any Tait coloring requires at least seven colors. A seven-color refinement attains the bound.
 
 [Matching and cycle palettes](matching-palettes.md) gives an exact extension criterion and classifies all six-color splits on Petersen, K₃,₃ and their connected two-edge sum.
+
+[Two-edge cuts](two-edge-cut.md) characterizes the obstruction to gluing with the cap color and handles cuts with a five-colorable capped shore when neither cap lies in a triple edge. A pair of simple bridgeless cubic shores fails all 25,920 choices of relative permutation and seam colors for fixed interiors.
