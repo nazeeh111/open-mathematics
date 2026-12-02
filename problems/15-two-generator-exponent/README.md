@@ -33,3 +33,5 @@ Andrea Lucchini's question allows the subgroup to equal the ambient group. The e
 Nazeeh Abdul-Hadi selected the problem and specified the verification and publication criteria. OpenAI Codex developed the partial arguments, searched the literature and produced the GAP and Lean artifacts. The normal Sylow argument received a separate AI proof check. No mathematical priority or independent human verification is claimed.
 
 [Prime-square descent](prime-square-descent.md) excludes metabelian normal $p$-subgroups in the stated simple-quotient case. The editors’ problem listing was rechecked on 2 December 2026.
+
+[Finite prime-square decision procedure](prime-square-tower.md). The elementary stage is computed; deeper stages remain open.
