@@ -4,6 +4,8 @@
 
 **What remains to prove.** Every simple irreducible triple admits a rank-two first projection $P$ that preserves orthogonality and makes the three Bob support planes invariant under a common antiunitary squaring to $-I$. The other input classes already have finite protocols. Writing $Q_i=U_iPU_i^*$, this first measurement has a perfect continuation on both outcomes exactly when $\|Q_0+Q_1+Q_2\|_{\rm op}\le2$. Whether one can always choose such a $P$ with this inequality is open. An exterior-square pencil proves existence of the geometric split and gives a rational interval certificate of strict success on a neighborhood. [Reduction and remaining inequality](pencil-reduction.md) · [Certified example](feedback-chart/pencil/) · [Quartic continuation test and limits of node searches](pencil-score.md) · [Fourteen critical parameters](pencil-polar.md)
 
+A [primitive quaternionic family](spin-interpolation.md) has an exact three-message protocol across its full interpolation and an algebraic threshold for one-way discrimination.
+
 [Aligning three local tags](imprimitive-tags.md) gives an irreducible rational triple with minimum message count two, even though starts on lines of either shared gate symmetry have a strict error gap. [Four rank-two effects](spin-continuation/README.md#four-rank-two-first-outcomes-under-general-complex-perturbations) give three-message protocols near two other triples, including perturbations that break their symmetries.
 
 [Compression to the solved qutrit problem](qutrit-compression.md) fails on a dense relatively open set of simple irreducible inputs, even approximately on a single arbitrarily rare product outcome. This set includes a certified neighborhood with a two-message discrimination protocol.
