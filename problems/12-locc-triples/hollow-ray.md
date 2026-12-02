@@ -47,3 +47,5 @@ Within an equal-phase group, a real orthogonal basis change preserves both relat
 The theorem turns the one-way test into feasibility of six real quadratic equations in a single projective vector. Failure in both directions is necessary for an unrestricted counterexample. The proof uses unitarity of the original encodings; it does not supply a Bob reply on an arbitrary nonunitarily filtered branch.
 
 Run `python3 complete_hollow_basis.py` with NumPy for numerical constructions from a supplied hollow ray. The fixtures exercise the row-phase symmetrization, a rotation within a repeated-phase block, and a change to a non-coordinate starting ray. The program checks all conditional inner products against its stated tolerance. Exactness follows from the proof rather than that tolerance. The [Lean audit](lean/) records the cofactor identities and quaternion compression signs verified in Lean 4.19.0.
+
+On a dense strict chart the [eight-idempotent sign test](hollow-section.md) classifies the entire one-way measurement: either there is no hollow ray, or there are exactly two disjoint hollow bases.
