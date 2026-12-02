@@ -24,7 +24,7 @@ a single polynomial-size ordinary tree. For an explicit disjoint subcube
 partition with a short identifying tree this yields a certified partial
 search tree, with inverse-polynomial abstention allowed. Exact tree-like
 resolution hardness does not establish hardness of this partial search
-task. We also exhibit a constant-error obstruction to estimating a
+task. Fixed priorities for selecting row--column witnesses can require superpolynomial trees even on a one-element hitting-set instance. We also exhibit a constant-error obstruction to estimating a
 leaf-penalized learning objective by arbitrary labeled subcube partitions.
 \end{abstract}
 
@@ -232,6 +232,78 @@ total cover. A rule that selects one witness among conflicting
 colors need not grant these certificates and needs a separate YES
 size proof.
 
+
+\subsection{Choosing the first valid pair can destroy YES completeness}
+In the same construction, order the $nm$ row--column positions before
+seeing the hitting-set family. Select the first valid intersection.
+For each such order there is a family of $n$ distinct sets with a
+one-element hitting set for which even an inverse-polynomial-error
+tree for the selected position has superpolynomial size.
+
+Use powers of two $m,n$ with $n=m^k$, $k$ growing and
+$k\le (\log_2 m)/4$ in the parameter range of \cite{mpw}.
+Let $P$ be the shortest order prefix containing $k$ distinct columns
+$J$. In each such column $j$ pick a representative position
+$(i_j,j)\in P$. Choose a row $h$ outside these representative rows.
+The family consists of the $n$ sets $\{h,i\}$ for $i\in[n]$,
+including the singleton for $i=h$. Write $i$ for the satellite of a
+set. Enumerate the sets so that the probability of a uniform raw
+column decoding to a satellite among $B=\{h\}\cup\{i_j:j\in J\}$
+is at most $|B|/n$. Assign the least likely decoded symbols to these
+satellites. The ordinary witness-search tree reads row $h$, chooses
+any column where its row string is one, and reads that column to
+certify the corresponding clause. Dual universality supplies such a
+column. This tree has at most $m^6 n^6$ leaves.
+
+Let $g$ be the bit indicating whether the selected position belongs
+to $P$. Equivalently, $g=1$ iff some position in $P$ is valid. On
+the row event $G$, row $h$ has zeros throughout $J$ and every
+representative row has ones at its designated positions. Universality
+allows the required pattern on at most $k$ columns for each row.
+Surjectivity and the $6\log_2 m$ raw bits per row give each specified
+pattern probability at least $m^{-6}$. Independence gives
+$\Pr(G)\ge m^{-6(k+1)}$. With probability at least
+$1-k(k+1)/n\ge1/2$ all $k$ column satellites avoid $B$.
+Conditional on those column values and $G$, force each of their at
+most $k$ satellite rows to have zero at every column selecting it.
+These rows are fresh even if some satellites repeat. The additional
+cost in probability is at most a factor $m^{6k}$. Both rows in
+each selected set now have zero there, so
+\[
+  \Pr(G, g=0)\ \ge\ \tfrac12 m^{-6(2k+1)}
+  \ \ge\ \tfrac12 n^{-18}.
+\]
+
+Fix any row assignment in $G$ and restrict an $L$-leaf predictor
+to it. Set $D=k(2\log_2 n+1)$. On a leaf of depth below $D$, some
+column $j\in J$ has at most $2\log_2 n$ raw bits pinned. Definition~8
+of \cite{mpw} guarantees a completion decoding to the satellite
+$i_j$. Its conditional probability under the uniform raw bits is
+at least $n^{-6}$. It makes $g=1$. Thus on each such leaf the error
+mass is at least $n^{-6}$ times its true-negative-label mass
+(the mass with $g=0$, irrespective of the prediction). Deep leaves
+have total mass at most $L2^{-D}$ after redundant tests are removed.
+Averaging over row assignments yields
+\[
+  \Pr[T\ne g]\ \ge\ n^{-6}(\tfrac12 n^{-18}-L2^{-D}).
+\]
+At error $1/(4n^{24})$ this requires $L\ge 2^D/(4n^{18})$.
+Relabeling the leaves of a position predictor by membership in $P$
+can only lower its error. The same bound applies to the selector.
+
+The conclusion extends to a random order independent of the
+instance. Draw $h$ and the enumeration independently and uniformly.
+For each fixed order, $h$ avoids the representatives with probability
+at least $1-k/n$. Conditional on this, the expected decoded mass
+of $B$ is $|B|/n$, so except with probability $2k(k+1)/n$ it is
+at most $1/(2k)$. This still gives the factor $1/2$ above. Averaging
+gives one instance defeating a $1-O(k^2/n)$ fraction of orders.
+The priority here is on positions, not on the raw encodings of
+individual clauses. An instance-dependent order can put $h$ first
+on this family. The result excludes these fixed priorities as a
+general way to inherit a short YES tree. It gives no hardness of
+constructing a suitable selector from the instance.
+
 \section{Why ignoring tree structure misprices the learning objective}
 The associated value-estimation route \cite{value} asks for a constant-factor
 estimate of $J_\mu(f)=\min_T(\Pr[T\ne f]+\mu|T|)$. A natural cheaper
@@ -288,7 +360,7 @@ Lean~4 verifies the indexed parity translation identity and the
 equal-error pairing when a true bit is unqueried, under the stated
 finite-sample hypotheses. Finite tests check the partition example
 and the adaptive resolution-by-depth count through three XOR blocks.
-The polynomial runtime implication, probabilistic arguments and
+For fixed position priorities, separate Lean lemmas verify the shallow-block pigeonhole step and integer mass aggregation under their local hypotheses. Finite checks exercise repeated representatives and an unbalanced surjection. The universality, random-order averaging and asymptotic bound have written proofs. The polynomial runtime implication, probabilistic arguments and
 proof-search promise are proved in the text. No independently
 established hardness assumption matching Corollary~\ref{partition}
 or unconditional polynomial-time learner is obtained here. Priority

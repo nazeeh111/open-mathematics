@@ -6,13 +6,13 @@
 
 ## A necessary consequence for explicit partition search
 
-The [cell-search paper](cell-search.pdf) ([LaTeX](cell-search.tex)) shows that a polynomial-time learner for Boolean-output trees would also properly learn trees with many output labels. The decoder uses disjoint parity blocks and returns one ordinary tree. The Boolean learner is a prerequisite of the reduction. The paper also checks a direct Boolean coloring of the Mertz–Pitassi–Wei proof-search witnesses. Compatible colors on a total cover give a tree of at most four whole-block queries, which can already be learned in polynomial time.
+The [cell-search paper](cell-search.pdf) ([LaTeX](cell-search.tex)) shows that a polynomial-time learner for Boolean-output trees would also properly learn trees with many output labels. The decoder uses disjoint parity blocks and returns one ordinary tree. The Boolean learner is a prerequisite of the reduction. It also proves that choosing the first valid row–column position in an instance-independent order can require superpolynomial leaf count at inverse-polynomial uniform error, even with a singleton hitting set. A random independent order has the same obstruction. The paper checks a direct Boolean coloring of the Mertz–Pitassi–Wei proof-search witnesses. Compatible colors on a total cover give a tree of at most four whole-block queries, which can already be learned in polynomial time.
 
 Applied to an explicitly listed disjoint cover of the cube promised to have a short identifying tree, the reduction would find a polynomial-size tree that certifies the correct cell or abstains, with abstention mass at most ε. Equivalently, on an unsatisfiable hitting CNF it certifies a violated clause on that mass of inputs outside the abstentions. Exact tree-like proof-search hardness does not establish a lower bound for this partial guarantee.
 
 The paper also checks a candidate estimator of error plus a per-leaf charge. Five subcubes suffice for a three-bit antipodal predicate, while an exact tree needs six leaves. On independent XOR copies, the arbitrary-partition value tends to zero while the ordinary-tree value stays bounded below at uniform error and inverse-polynomial leaf price. Any successful estimator needs additional information about hierarchical splits.
 
-[Encoder, decoder and cell verification](code/indexed_labels.py) · [Indexed-label tests](code/test_indexed_labels.py) · [Witness-color checks](code/test_witness_colors.py) · [Partition-cost checks](code/test_partition_penalty.py) · [Lean pairing proof](lean/IndexedLabels.lean). The binary learner passed to the tested reduction is a finite fixture. The algorithm, probability bounds and proof-search implication appear in the paper.
+[Encoder, decoder and cell verification](code/indexed_labels.py) · [Indexed-label tests](code/test_indexed_labels.py) · [Priority-selector tests](code/test_priority_witness.py) · [Lean counting lemmas](lean/PriorityWitness.lean) · [Witness-color checks](code/test_witness_colors.py) · [Partition-cost checks](code/test_partition_penalty.py) · [Lean pairing proof](lean/IndexedLabels.lean). The binary learner passed to the tested reduction is a finite fixture. The algorithm, probability bounds and proof-search implication appear in the paper.
 
 ## Learning from tolerant tests
 
@@ -91,7 +91,7 @@ Section 4 identifies a separate sufficient condition on the algorithmic side. Su
 From this directory run the following commands with Python 3.10 or newer and Tectonic. The PDF is also buildable from the single LaTeX source with two standard LaTeX passes.
 
 ```sh
-(cd code && python3 -B -m unittest -v test_coset_fourier frontier deferred_greedy test_orbit_learner test_overlap test_overlap_bounds test_address_mask test_nae_compilation test_diagonal_panels test_bicriteria_compiler test_grouped_address test_indexed_labels test_partition_penalty test_witness_colors)
+(cd code && python3 -B -m unittest -v test_coset_fourier frontier deferred_greedy test_orbit_learner test_overlap test_overlap_bounds test_address_mask test_nae_compilation test_diagonal_panels test_bicriteria_compiler test_grouped_address test_indexed_labels test_partition_penalty test_witness_colors test_priority_witness)
 tectonic paper.tex
 tectonic adaptive-greediness.tex
 tectonic joint-queries.tex
