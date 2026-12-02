@@ -53,7 +53,7 @@ def xor_path(n, ordered=False):
     return result
 
 
-def generate(out, n, target, control, extremal=False, ordered=False):
+def generate(out, n, target, control, extremal=False, ordered=False, four_cut=False):
     steps = n * (n - 1) // 2
     rank_bits = max(1, (n - 1).bit_length())
     bits = target.bit_length()
@@ -105,7 +105,7 @@ def generate(out, n, target, control, extremal=False, ordered=False):
                 emit(f'(assert (or (not {active}) {blocked} (bvule {earlier} {mask})))')
         if t:
             emit(f'(assert (=> {active} active_{t-1}))')
-        else:
+        elif not four_cut:
             # Every nontrivial maximal chain can start with one cycle in this form.
             starts = [f'(not {active})']
             for size in range(2, n + 1):
@@ -135,6 +135,27 @@ def generate(out, n, target, control, extremal=False, ordered=False):
         counts = updated
         previous = row
         history.append(row)
+    if four_cut:
+        # Width four supplies a convex block of four swaps. Reversing a
+        # normalized history lets the shorter segment come first.
+        slots = []
+        for start in range((steps-4)//2+1):
+            checks = []
+            for pair in range(4):
+                t = start+pair
+                for i in range(8):
+                    previous_owner = i^1 if i//2==pair else i
+                    checks.append(f'(= {history[t+1][i]} {history[t][previous_owner]})')
+            slots.append('(and ' + ' '.join(checks) + ')')
+        emit('(assert ' + any_of(slots) + ')')
+        if target > 268:
+            # The sparse certificate gives at most 265 for at most 51 stable pairs.
+            changes = [f'(ite change_{t}_{i} {bv(1,8)} {bv(0,8)})'
+                       for t in range(steps) for i in range(n)]
+            while len(changes)>1:
+                changes = [f'(bvadd {changes[j]} {changes[j+1]})' if j+1<len(changes)
+                           else changes[j] for j in range(0,len(changes),2)]
+            emit(f'(assert (bvuge {changes[0]} {bv(44,8)}))')
     if extremal:
         # It suffices to represent a normalized profile attaining the global maximum.
         # A used chord can refer to any row in the entire history, in either direction.
@@ -193,6 +214,7 @@ def main():
     parser.add_argument('--z3', help='run this Z3 executable; otherwise print SMT-LIB')
     parser.add_argument('--seconds', type=int, default=120)
     parser.add_argument('--xor-control', action='store_true')
+    parser.add_argument('--four-cut', action='store_true', help='use the proved width-four necessity at order eight above 268')
     parser.add_argument('--ordered-events', action='store_true', help='choose the least commuting order of move supports')
     parser.add_argument('--extremal', action='store_true', help='add endpoint and rotation support necessary conditions for a maximizer')
     parser.add_argument('--certificate', type=Path)
@@ -200,15 +222,17 @@ def main():
     n, target = args.size, args.threshold
     if n < 1 or target < 1 or args.seconds < 1:
         parser.error('size, threshold and seconds must be positive')
+    if args.four_cut and (n!=8 or (target<=268 and not args.xor_control) or args.ordered_events):
+        parser.error('the four-cut reduction applies at order eight above 268 or to the pinned XOR control; whole-path ordering is incompatible')
     if not args.z3:
-        generate(sys.stdout, n, target, args.xor_control, args.extremal, args.ordered_events)
+        generate(sys.stdout, n, target, args.xor_control, args.extremal, args.ordered_events, args.four_cut)
         print('(check-sat)')
         return
     proc = subprocess.Popen([args.z3, '-in', '-smt2'], stdin=subprocess.PIPE,
                             stdout=subprocess.PIPE, text=True)
     with proc.stdin as out:
         out.write(f'(set-option :timeout {1000*args.seconds})\n')
-        names = generate(out, n, target, args.xor_control, args.extremal, args.ordered_events)
+        names = generate(out, n, target, args.xor_control, args.extremal, args.ordered_events, args.four_cut)
         out.write('(check-sat)\n')
         out.flush()
         result = proc.stdout.readline().strip()

@@ -12,7 +12,9 @@
 
 [Seven fixed lists](fixed-xor-seven.md) · [Stable-list test](xor-subsequence.md) · [Exact Fibonacci maximum](circular-forest.md) · [Two exceptions to circular order](circular-exceptions.md)
 
-**For unrestricted order-eight profiles the certified interval is 268 through 394.** The [cost and rotation-width proof](sparse-upper.md) bounds profiles with at most 51 stable pairs by 265. The [width-three check](sparse-width3.md) gives 268, so an excess witness needs normalized width four. The four-cut convolution has a [separate Lean verification](lean/FourCut.md).
+**The unrestricted order-eight maximum lies between 268 and 316.** The [four-swap cut calculation](balanced-four.md) gives at most 261 matchings when at most 57 stable pairs occur. An excess witness therefore needs at least 58 stable pairs and [normalized rotation width four](sparse-width3.md). The [earlier unrestricted bound](sparse-upper.md) gives the normalization and initial estimates. Lean verifies the [cut identity](lean/FourCut.md) and [missing-factor arithmetic](lean/MissingFactors.md).
+
+With [six fixed men's lists](fixed-six.md), the maximum is 268 for all seven choices of the free pair's XOR difference if there are at least 26 rotations.
 
 ## Exact question and status
 

@@ -64,7 +64,8 @@ bool balanced(vector<Term> terms, int facetCount, int edgeCount, int budget,
     return false;
 }
 
-bool excluded(const vector<Triple> &rotation, int budget, ostream *certificate) {
+bool excluded(const vector<Triple> &rotation, int budget, ostream *certificate,
+              bool bridgeless) {
     int sides = rotation.size(), size = 0;
     vector<Triple> facets(sides, {-1, -1, -1});
     for (int i = 0; i < sides; ++i)
@@ -100,6 +101,17 @@ bool excluded(const vector<Triple> &rotation, int budget, ostream *certificate) 
         for (int b = a + 1; b < size; ++b)
             if (pair[a][b] < 0)
                 pair[a][b] = pair[b][a] = ++edgeCount;
+    // At each boundary side, record the opposite vertices of its two true
+    // boundary triangles. A third common hull neighbor forms a separating disk
+    // if its triangle occurs in a tetrahedralization.
+    vector<vector<uint32_t>> boundaryTips(size, vector<uint32_t>(size));
+    if (bridgeless)
+        for (auto f : facets)
+            for (int j = 0; j < 3; ++j) {
+                int a = f[j], b = f[(j + 1) % 3], c = f[(j + 2) % 3];
+                boundaryTips[a][b] |= uint32_t(1) << c;
+                boundaryTips[b][a] |= uint32_t(1) << c;
+            }
     vector<Term> terms;
     int count = 0;
     for (auto f : facets) {
@@ -108,6 +120,17 @@ bool excluded(const vector<Triple> &rotation, int budget, ostream *certificate) 
         for (int x = 0; x < size; ++x) {
             if (find(f.begin(), f.end(), x) != f.end())
                 continue;
+            if (bridgeless) {
+                bool separating = false;
+                for (int j = 0; j < 3; ++j) {
+                    int a = f[j], b = f[(j + 1) % 3];
+                    if (!pair[a][x] && !pair[b][x] &&
+                        !(boundaryTips[a][b] & (uint32_t(1) << x)))
+                        separating = true;
+                }
+                if (separating)
+                    continue;
+            }
             Triple missing{};
             int n = 0;
             for (int v : f)
@@ -172,8 +195,11 @@ bool excluded(const vector<Triple> &rotation, int budget, ostream *certificate) 
 }
 
 int main(int argc, char **argv) {
+    bool bridgeless = argc > 1 && string(argv[argc - 1]) == "--bridgeless";
+    if (bridgeless)
+        --argc;
     if (argc != 3 && argc != 4) {
-        cerr << "usage: fast_budget INPUT.pc BUDGET [WEIGHTS.txt]\n";
+        cerr << "usage: fast_budget INPUT.pc BUDGET [WEIGHTS.txt] [--bridgeless]\n";
         return 1;
     }
     ofstream certificate;
@@ -192,7 +218,7 @@ int main(int argc, char **argv) {
         throw runtime_error("unsupported budget");
     int n;
     while ((n = in.get()) != EOF) {
-        if (n < 4 || n > 48)
+        if (n < 4 || n > 50)
             throw runtime_error("wrong order");
         vector<Triple> rotation(n);
         for (auto &r : rotation) {
@@ -205,7 +231,7 @@ int main(int argc, char **argv) {
                 throw runtime_error("bad terminator");
         }
         ++total;
-        if (!excluded(rotation, budget, argc == 4 ? &certificate : nullptr)) {
+        if (!excluded(rotation, budget, argc == 4 ? &certificate : nullptr, bridgeless)) {
             ++pending;
             cout << "inconclusive " << total << "\n";
         }

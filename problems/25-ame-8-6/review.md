@@ -12,6 +12,8 @@ The Bell-code review independently recovered the tangent loss counts, curvature 
 
 An independent reviewer checked the rank-five symmetry bound by reducing projective commutators to an isotropic additive code and counting its two lowest nontrivial dual weights. It also checked the involution criterion, the parity bound, both exterior-square projection cases and the signed-graph kernel argument. It also checked the Smith invariant count and the 40-feature bound, the entropy extension to arbitrary real magnitude factors, and the complement-graph proof for independent cube-root edge gates. The positive control is reproduced by the wedge search script.
 
+The rank-five follow-up received separate reviews of the odd-spectrum argument, the 817 graph records, the deficiency-count reduction, and the six candidate center cases. Direct byte inspection confirmed the purity table uses tab separators. An independent run checked the rounded tensor norm and all 35 exact cut purities. The [near-tensor certificate](five_near.md), [rank test](five_ranks.md), and [catalogue audit](five-catalogue.md) give their replay commands and input provenance.
+
 For reproduction, run these commands from the problem directory with Python 3 (ordinary mode, with assertions enabled).
 
 ```sh
@@ -23,6 +25,11 @@ python3 bell_tangent.py
 python3 bell_curvature.py
 python3 bell_moment.py
 python3 five_check_code.py
+python3 five_channels.py
+python3 five_glue.py
+python3 five_lp.py
+python3 five_fourier.py
+python3 rank_filter.py
 python3 ternary_edges.py
 python3 parity_probability.py
 python3 wedge_search.py

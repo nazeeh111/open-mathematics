@@ -37,3 +37,5 @@ Run `lake env lean PairWiring.lean`. Both printed axiom lists contain only `prop
 [Compressed-rank synchronization](Synchronized.md) records the kernel-checked chronological rank and endpoint-degree implications and their combinatorial hypotheses.
 
 [The four-swap cut identity](FourCut.md) verifies the cardinality and support arithmetic of the unrestricted upper-bound argument.
+
+[Missing-factor arithmetic](MissingFactors.md) proves the opposite-bin equalities, triple totals and exact capacity test.

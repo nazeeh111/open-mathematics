@@ -27,7 +27,7 @@ splits choose one of the $h/2$ most influential remaining variables.
 Exceptional splits may occur at adaptively chosen nodes. The conclusion
 survives an additive tolerance of order $1/h$ in comparing influences.
 This rules out the early-wide, late-narrow influence schedule suggested
-in Section~3 of the COLT 2022 open-problem article. The unrestricted
+in Section~3 of the COLT 2022 open-problem article. We also prove a superpolynomial lower bound for pruning polynomially many locally randomized trees whose split probabilities respect ordinary or near-unit noisy-influence scores. The unrestricted
 polynomial-time learning problem remains open in this investigation.
 \end{abstract}
 
@@ -196,12 +196,143 @@ The question now left by this experiment is how to identify sufficiently
 many low-ranked gate coordinates on the same path without enumerating
 candidate sequences.
 
+\section{Randomizing the split and pruning the resulting tree}
+At each restriction write $F$ for the target in sign notation. Consider
+scores $I_i(t)=\sum_{A\ni i}t^{|A|}\widehat F(A)^2$ on the free
+coordinates. At $t=1$ this is the flip influence. Say a split law
+respects the scores when $I_i(t)<I_j(t)$ implies
+$\Pr[\text{split }i]\le\Pr[\text{split }j]$. Equal scores impose no
+condition. This includes proportional sampling, increasing powers of
+scores, and always choosing a maximizer. The rule may depend on its
+path history. We consider full proposals with fresh node randomness
+and independent continuations conditional on the prefix tree; any
+pruning and leaf relabeling may then be chosen after seeing the proposal.
+This model does not allow recombining independently chosen splits at each
+node after inspecting their continuations.
+
+\begin{theorem}
+On the gate family above, let each split respect the scores for some
+$t\in[1-1/(4h),1]$ chosen locally. Put
+$D=\lfloor h^2/(65536w)\rfloor$. For all sufficiently large $h$,
+except with probability $\exp(-\Omega(2^{h/16}))$, every pruning
+of uniform error at most $1/32$ has more than $2^{D-3}$ leaves.
+This holds simultaneously over polynomially many proposals by a union
+bound. In particular it covers using the proportional noisy-influence
+coordinate sampler recursively with its population weights and the
+global supplied budget $s_h$.
+\end{theorem}
+\begin{proof}
+We first check the comparison at nonunit $t$. Write $Q$ for the
+conditional probability of reaching a layer with untouched gate and
+suppose $Q\ge1/8$. For a free payload coordinate $i$, the sign derivative
+$(F(x)-F(x^{\oplus i}))/2$ factors, up to sign, as the remaining
+payload parity (including $i$), the indicator of reaching the layer,
+and its gate. The factors have disjoint free variables. Normalize
+the squared Fourier coefficients of the derivative to sum to one.
+Their expected degree is at most $h+w\ln(1/Q)+w$.
+Indeed, degrees add for disjoint products. A surviving false-tribe
+indicator $1-\mathrm{AND}_b$ with $1\le b\le w$ contributes
+$b2^{-b}/(2(1-2^{-b}))\le -w\ln(1-2^{-b})$, using the sum of
+squared first derivatives divided by the indicator's mean.
+The product of these means is $Q$. The fresh OR gate contributes
+at most $(4w)(2u)/(4p)\le w$: any bit flips the gate on mass at
+most $2u$. The parity contributes at most $h$.
+By $t^j\ge1-j(1-t)$ the noisy score retains more than two thirds
+of $Qp$ for sufficiently large $h$. A fresh gate bit scores at most
+$2Qu$, and an untouched fallback bit at most $2u\Pr(E\mid\rho)$,
+since noise only decreases scores. Thus the same strict comparisons
+with free payload bits hold as long as $\Pr(E\mid\rho)\ge1/8$.
+
+Stop counting at the first path restriction with $\Pr(E\mid\rho)<1/8$,
+at depth $D$, or when the count reaches $h/4$. Count a layer's
+first gate query if at least $h/2$ of its payload bits are still free,
+and count each fallback tribe's first query. Before stopping, the
+probability of a counted gate opening is at most $8w/h$. In each
+eligible layer the mass of its $4w$ gate coordinates is at most
+$8w/h$ times the probability assigned to its free payload bits.
+Those payload sets are disjoint. Fewer than $2D/h$ layers have
+lost more than half their payloads. Every other layer with a touched
+gate has already contributed to the count. Hence at least $h/2$
+layers have intact gates and at least $h/2$ free payload bits each.
+Their scores all exceed those of every unopened fallback bit. The
+$8hw$ possible fresh fallback coordinates have combined probability
+at most $32w/h$. The expected count increase per step is at most $40w/h$.
+
+At depth $h/16$ the count is at most $h/16$. Given any prefix of this
+length, the probability (over its continuation and a uniform completing
+input) of reaching the counting threshold before stopping for another
+reason is at most $(40Dw/h)/(3h/16)<1/64$ by Markov's inequality.
+Prefixes already stopped cannot contribute. Conditional on the entire
+top tree the fractions of successful inputs in the $2^{h/16}$ subtrees
+are independent numbers in $[0,1]$ with these expectation bounds.
+Each prefix has mass $2^{-h/16}$. Hoeffding gives the stated exceptional
+probability for the global threshold-hit mass to exceed $1/32$.
+Threshold attainment at the cutoff may be counted as a hit.
+
+Fix a proposal outside this event and any pruning with $L$ leaves.
+Condition on $E$. The mass of paths ever encountering a low conditional
+probability of $E$ is at most $1/4$ by the first-node argument above.
+Threshold hits have conditional mass at most $1/16$, and paths of
+the pruning reaching depth $D$ have conditional mass at most
+$2L2^{-D}$. Reveal whole fallback tribes when first opened, stopping
+also at these exceptional events. The probability of exposing a true
+tribe in the first $h/4$ openings is at most $(h/4)u=1/32$.
+On all remaining paths the pruning stops with fewer than $h/4$
+fallback tribes opened, all false. After revealing nonfallback
+inputs and these opened tribes, every unopened tribe remains uniform:
+the stopping conditions use only the exposed transcript. Either
+output then has conditional error at least $1/4$ by the earlier OR
+calculation. The unconditional error is at least
+$\frac18(1-1/4-1/16-1/32-2L2^{-D})$.
+For $L\le2^{D-3}$ this exceeds $1/32$.
+\end{proof}
+
+The same proof allows estimated scores with fresh randomness. For
+large $h$ the noisy payload score exceeds $(2/3)Qp$, with $p/u\to4$.
+Thus the needed gate and fallback comparisons have margin greater than
+$1/(256h)$ on the stopped process. If every score at a node is estimated
+within $1/(1024h)$ except with conditional probability at most $w/h$,
+the conditional opening hazard increases to at most $41w/h$.
+With the same $D$, the prefix Markov bound remains below $1/64$.
+Clipping estimates to zero and drawing proportionally preserves the
+required comparisons on the good event (with uniform tie handling at
+zero). Uniform correlated pairs and a union bound estimate all scores
+to this precision with polynomially many membership queries \cite{coord}.
+The result is about single-split proposals; searching several child
+restrictions before committing to a split uses other information.
+
+\paragraph{A smaller example for proportional sampling.}
+Let $b$ address bits select one of $2^b$ disjoint $b$-bit parities.
+This has a tree of $2^{2b}$ leaves. Suppose the split probabilities
+are proportional to $I_i(t)$ with $t\ge1-1/(2b)$. Take
+$d=\lfloor b\ln b/256\rfloor$ and $R=\lceil\sqrt b\rceil$.
+At depth below $d$ with $r\ge R$ free address bits, at least $2^r-d$
+of the possible payload blocks remain untouched. Each bit of each
+such block has flip influence $2^{-r}$. The restricted function has
+degree at most $2b$ by its addressed parity expansion. Hence its
+noisy score on each such bit is at least $t^{2b}2^{-r}\ge2^{-r}/4$.
+Total payload score is at least $b/8$, and total address score at most
+$r$. The next split reads an address with probability at most $8r/b$.
+Until $r$ falls to $R$, the quantity $\sum_{j=r+1}^b 1/j$ thus gains
+at most $8/b$ in conditional expectation per step. At depth
+$\lfloor b/4\rfloor$ at least $3b/4$ addresses remain free; the
+additional harmonic gain needed is at least $(\ln b)/2-O(1)$.
+Markov gives hit probability less than $1/8$ eventually, uniformly
+over such prefixes. The same conditional Hoeffding argument bounds
+the full proposal's threshold-hit mass by $1/4$ except with probability
+$\exp(-\Omega(2^{\lfloor b/4\rfloor}))$. Outside the deep or hit paths
+the absolute leaf bias is at most $d/2^R$, since all untouched
+payloads have mean zero. Every $L$-leaf pruning then has error at least
+$(3/4-L2^{-d})(1-d/2^R)/2$. Polynomial-size prunings fail at constant
+error even on this addressing example. Maximum-influence splitting
+need not follow the proportional law used in this last calculation.
+
 \paragraph{Verification and antecedents.}
 The gate, parity and tribes ingredients come from the greedy lower-bound
 literature \cite{blt}. The adaptive exceptional-node count and the use
 of unopened fallback tribes give the stated extension. A targeted search
 found no identical bound; priority for the extension is unestablished.
-Companion Python tests check exact influences on small restrictions.
+Companion Python tests check exact influences on small restrictions, derivative mean degrees and addressed-parity scores. A separate Lean lemma verifies the cross-multiplication bound for the gate and payload selection masses. The random-tree concentration arguments have written proofs.
 The Lean certificate covers the rank-to-query count, summation across
 layers and counting by mass under supplied finite hypotheses. The
 Boolean construction, transcript independence and the complete uniform
@@ -221,6 +352,8 @@ limitations. ITCS, 2020.
 \bibitem{coding} C. Koch, C. Strassle and L.-Y. Tan.
 Fast decision tree learning solves hard coding-theoretic problems.
 \href{https://arxiv.org/abs/2409.13096}{arXiv:2409.13096}.
+\bibitem{coord} N. Abdul-Hadi. Hardness of high-coverage decision-tree search with overlapping witnesses, Section~7.
+\href{https://github.com/nazeeh111/open-mathematics/blob/c5a22abf3bfc7d260c45b8b935f161f546448203/problems/23-decision-tree-learning/overlapping-search.pdf}{Manuscript}, 2026.
 \bibitem{product} A. Soltani Moakhar, F. Ghahremani, K. Banihashem and
 M. Hajiaghayi. Decision tree learning on product spaces.
 \href{https://arxiv.org/abs/2605.12983v2}{arXiv:2605.12983v2}.

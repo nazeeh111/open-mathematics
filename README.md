@@ -32,7 +32,7 @@ Public repository for open research in mathematics.
 
 [24 · P versus NP](problems/24-p-vs-np/) remains open. A parameter audit bounds the address width and database length needed by an auxiliary retrieval scheme used in subexponential SAT counting.
 
-[Irving–Leather power-of-two conjecture](problems/irving-leather-power-of-two/) · Open. The conjectured maximum holds for recursively split schedules at all powers of two. At order eight a complete enumeration establishes 268 for complementary-rank Latin profiles, and the unrestricted upper bound remains open.
+[Irving–Leather power-of-two conjecture](problems/irving-leather-power-of-two/) · Open. The conjectured maximum holds for recursively split schedules at all powers of two. At order eight a complete enumeration establishes 268 for complementary-rank Latin profiles, and the unrestricted maximum lies between 268 and 316.
 
 [APN family and CCZ-equivalence to permutations](problems/apn-ccz/) · Verified prior written resolution. Zz-Crypt’s Moore-determinant and Walsh-space argument, combined with the known cases, excludes every affine permutation certificate in positive even dimension.
 
@@ -46,7 +46,7 @@ Public repository for open research in mathematics.
 
 [Ádám’s conjecture for tournaments](problems/adams-tournaments/) remains open. Partial proofs cover two transitive parts and deletion of three vertices. Exact searches cover [all tournaments through order eleven](problems/adams-tournaments/eleven-degree-full.md) and cyclic Cayley tournaments through order 19. Every nontransitive module through order nine also supplies a decreasing edge in any surrounding tournament. [Module criterion](problems/adams-tournaments/universal-module.md) · [One-vertex extensions](problems/adams-tournaments/pivot-cut.md) · [Two-vertex separators](problems/adams-tournaments/separator-two-complete.md) · [Five-edge cuts](problems/adams-tournaments/minimum-cut-ratio.md) · [Ordering counterexamples](problems/adams-tournaments/score-basin-harden.md)
 
-[25 · Eight six-level parties](problems/25-ame-8-6/) remains open. An explicit normalized tensor attains 28 of 35 perfect cut pairs. A [second tensor](problems/25-ame-8-6/bell-exact.md) has purity below $1/800$ on every four-site subset. Every solution requires at least 1,656 nonzero amplitudes in every product basis and has [at most five independent commuting projective product involutions](problems/25-ame-8-6/binary-symmetries.md).
+[25 · Eight six-level parties](problems/25-ame-8-6/) remains open. An explicit normalized tensor attains 28 of 35 perfect cut pairs. An [exact tensor with five binary symmetries](problems/25-ame-8-6/five_near.md) has purity below $1/832$ on every four-site subset. Every solution requires at least 1,656 nonzero amplitudes in every product basis and has [at most five independent commuting projective product involutions](problems/25-ame-8-6/binary-symmetries.md).
 
 ## Repository layout
 
