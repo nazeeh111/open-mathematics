@@ -45,3 +45,9 @@ A [follow-up structural attempt](parallel-replacement.md) gives an exact boundar
 [Doubled edges on short cycles](short-doubled-cycles.md) excludes a doubled edge on a simple cycle of length at most five in a smallest counterexample and characterizes the failure of the shorter-path extension.
 
 [Triangle expansion](triangle-expansion.md) restores a triangle with six colors when its contraction has a locally missing color. A simple cubic example requires exterior recoloring from a prescribed six-coloring.
+
+[Common-neighbor reductions](common-neighbors.md) exclude diamonds and K₂,₃ from any minimum-order counterexample by extensions from smaller six-colored graphs.
+
+[Cubic completion and perfect matchings](cubic-completion.md) reduces the full conjecture to connected cubic multigraphs with a perfect matching and identifies a sufficient one-bridge family. Lean checks the separate unrestricted cubic equivalence.
+
+[Extending a precolored cycle factor](factor-extension.md) gives the exact matching constraints when colors may be reused, two sharp lower bounds and a three-move repair bound for the Petersen pentagons.

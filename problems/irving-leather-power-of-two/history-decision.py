@@ -22,22 +22,38 @@ def bv(number, width):
     return f'(_ bv{number} {width})'
 
 
-def xor_path(n):
+def xor_path(n, ordered=False):
     if n & (n - 1):
         raise ValueError("the XOR control requires a power of two")
-    current = list(range(n))
-    result = []
+    swaps = []
     for t in range(n - 1):
         delta = t ^ (t + 1)
         for i in range(n):
             j = i ^ delta
             if i < j:
-                current[i], current[j] = current[j], current[i]
-                result.append(tuple(current))
+                event = (1 << i | 1 << j, i, j)
+                swaps.append(event)
+    if ordered:
+        # Choose the least enabled event at each position of the support order.
+        remaining, swaps = swaps, []
+        while remaining:
+            touched = 0
+            enabled = []
+            for pos, event in enumerate(remaining):
+                if not touched & event[0]:
+                    enabled.append((event[0], pos))
+                touched |= event[0]
+            _, first = min(enabled)
+            swaps.append(remaining.pop(first))
+    current = list(range(n))
+    result = []
+    for _, i, j in swaps:
+        current[i], current[j] = current[j], current[i]
+        result.append(tuple(current))
     return result
 
 
-def generate(out, n, target, control, extremal=False):
+def generate(out, n, target, control, extremal=False, ordered=False):
     steps = n * (n - 1) // 2
     rank_bits = max(1, (n - 1).bit_length())
     bits = target.bit_length()
@@ -59,7 +75,7 @@ def generate(out, n, target, control, extremal=False):
     previous = [bv(i, rank_bits) for i in range(n)]
     history = [previous]
     counts = [one] * (1 << n)
-    pinned = xor_path(n) if control else []
+    pinned = xor_path(n, ordered) if control else []
     for t in range(steps):
         row = [f'p_{t}_{i}' for i in range(n)]
         names.extend(row)
@@ -76,6 +92,17 @@ def generate(out, n, target, control, extremal=False):
                 emit(f'(assert (= {value} {bv(pinned[t][i], rank_bits)}))')
         emit('(assert (distinct ' + ' '.join(row) + '))')
         active = bind(f'active_{t}', 'Bool', any_of(change))
+        if ordered:
+            mask_expr = bv(0,n)
+            for i in range(n):
+                mask_expr = f'(bvor {mask_expr} (ite {change[i]} {bv(1<<i,n)} {bv(0,n)}))'
+            mask = bind(f'moved_{t}', f'(_ BitVec {n})', mask_expr)
+            blocked = 'false'
+            for j in reversed(range(t)):
+                earlier = f'moved_{j}'
+                clash = f'(distinct (bvand {mask} {earlier}) {bv(0,n)})'
+                blocked = bind(f'clash_{t}_{j}', 'Bool', f'(or {blocked} {clash})')
+                emit(f'(assert (or (not {active}) {blocked} (bvule {earlier} {mask})))')
         if t:
             emit(f'(assert (=> {active} active_{t-1}))')
         else:
@@ -166,6 +193,7 @@ def main():
     parser.add_argument('--z3', help='run this Z3 executable; otherwise print SMT-LIB')
     parser.add_argument('--seconds', type=int, default=120)
     parser.add_argument('--xor-control', action='store_true')
+    parser.add_argument('--ordered-events', action='store_true', help='choose the least commuting order of move supports')
     parser.add_argument('--extremal', action='store_true', help='add endpoint and rotation support necessary conditions for a maximizer')
     parser.add_argument('--certificate', type=Path)
     args = parser.parse_args()
@@ -173,14 +201,14 @@ def main():
     if n < 1 or target < 1 or args.seconds < 1:
         parser.error('size, threshold and seconds must be positive')
     if not args.z3:
-        generate(sys.stdout, n, target, args.xor_control, args.extremal)
+        generate(sys.stdout, n, target, args.xor_control, args.extremal, args.ordered_events)
         print('(check-sat)')
         return
     proc = subprocess.Popen([args.z3, '-in', '-smt2'], stdin=subprocess.PIPE,
                             stdout=subprocess.PIPE, text=True)
     with proc.stdin as out:
         out.write(f'(set-option :timeout {1000*args.seconds})\n')
-        names = generate(out, n, target, args.xor_control, args.extremal)
+        names = generate(out, n, target, args.xor_control, args.extremal, args.ordered_events)
         out.write('(check-sat)\n')
         out.flush()
         result = proc.stdout.readline().strip()

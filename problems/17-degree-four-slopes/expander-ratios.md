@@ -60,3 +60,5 @@ In particular, suppose every pair of incident edges has a bounded-size rigid pat
 Overlaps in a single vertex do allow independent scales. For example the triangles of the line graph of a cubic graph share one vertex per original edge. A fixed palette gives only finitely many shapes up to scale for each triangle, but agreement at a shared point alone does not bound the ratio of the two scales. A proof transferring the expander obstruction to slope number must supply some additional relation or a different mechanism.
 
 The exact small-box replay in `frame_average.py` checks the side of composition, coefficient update, boundary loss, and the effect of parameter collisions. The proof gives the stated bound for arbitrary real parameters and graph sizes.
+
+The rigid-patch cut argument assumes rigidity of every vertex in each patch. A [chain with rigid terminals and flexible interiors](rigid-terminals.md) shows that terminal rigidity alone permits unboundedly many unused incidences, even in a proper degree-four drawing.

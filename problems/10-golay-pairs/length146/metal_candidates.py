@@ -1,6 +1,7 @@
 """Independently reconstruct every positive or deferred length-146 GPU fiber."""
 import argparse
 from collections import Counter
+from functools import lru_cache
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -20,6 +21,11 @@ def store_record(path,result):
     with NamedTemporaryFile(mode='w',dir=path.parent,prefix=path.name+'.',delete=False) as tmp:
         tmp.write(json.dumps(result,sort_keys=True)+'\n')
     Path(tmp.name).replace(path)
+
+
+@lru_cache(maxsize=None)
+def independent_sign_proof(a,b):
+    return generate(146,a,b)[0]
 
 
 def verify_candidate(orbit,dimension,count,rows,maps,binary,table):
@@ -43,7 +49,7 @@ def verify_candidate(orbit,dimension,count,rows,maps,binary,table):
     signs=[];positive=[]
     for seed,s,t in sorted(ordered):
         kind,extra=classify(146,s,t,12)
-        proof,_,_=generate(146,*sorted((s,t)))
+        proof=independent_sign_proof(*sorted((s,t)))
         alternate='cert-'+proof
         if proof=='witness' or kind not in ('parity','mod8','exact'):
             alternate,_,xy=decide(73,seed,s,t,walsh=True)

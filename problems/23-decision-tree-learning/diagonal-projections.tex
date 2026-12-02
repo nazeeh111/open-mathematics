@@ -4,7 +4,7 @@
 \usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
-\title{Common and separate tree fits on Boolean coordinate projections}
+\title{Tolerant size estimates and common tree fits on Boolean coordinate projections}
 \author{Nazeeh Abdul-Hadi}
 \date{}
 \begin{document}
@@ -15,18 +15,140 @@ the investigation and verification. Codex developed the arguments,
 drafted the manuscript and implemented the checks.
 
 \begin{abstract}
-A natural way to search for a small decision tree is to identify
-coordinates with signed literals on a logarithmic number of variables,
-where exhaustive truth-table optimization is affordable. We distinguish
-two ways to use these tables. A polynomial number suffice to certify the
-uniform accuracy of any single bounded-size tree consistent across all
-of them. In contrast, even polynomially many prescribed projections
-can each have an exact small tree while the original function is far
-from every tree at that same budget. The latter statement holds for
-arbitrary signed identifications at inverse-polynomial error, and for
-independent uniform identifications at constant error. Constructing the
-common tree in polynomial time remains unresolved.
+Polynomial-time tolerant estimation of decision-tree error would imply
+polynomial-time weakly proper learning even if the estimator allowed
+any fixed constant factor more leaves. The reduction optimizes a
+constant number of levels at a time, so budgets can grow at individual
+nodes while their uniform mass-weighted sum contracts.
+We examine signed coordinate identifications as a possible source of
+such estimates. Polynomially many logarithmic-width truth tables can
+certify a single bounded-size tree fitted to all of them. Separate
+fixed-budget fit verdicts fail even with any prescribed constant size
+slack and constant uniform error: an address selecting a hidden group
+parity has small exact trees on the projections while small trees on
+the original cube have large error. No efficient general estimator or
+common-tree fitting algorithm follows from these results.
 \end{abstract}
+
+\section{A sufficient estimator with constant size slack}\label{sec:compiler}
+
+The following gives a finite search criterion, allowing slack
+in the size guarantee of a tolerant tester. Write $\mathrm{opt}_b(g)$ for
+the minimum uniform error of any ordinary tree with at most $b$ leaves.
+All restrictions receive their own uniform distribution on free bits.
+
+\begin{theorem}\label{compile}
+Fix constants $\lambda,c\ge1$. Suppose that, given uniform-cube membership
+queries to any $g$, an integer $b\ge1$, and $\gamma,\delta>0$, an estimator
+returns a number $E(g,b)$ such that, with probability at least $1-\delta$,
+\[
+ \mathrm{opt}_{\lfloor\lambda b\rfloor}(g)\le E(g,b)
+       \le c\,\mathrm{opt}_b(g)+\gamma .
+\]
+Suppose the estimator takes time polynomial in the dimension, $b$,
+$1/\gamma$, and $\log(1/\delta)$. Then the unrestricted realizable
+uniform membership-query problem has a polynomial-time weakly proper
+learner with success probability at least $2/3$.
+\end{theorem}
+
+The constant-slack reduction is also recorded in the project note \cite{blocks}. It extends the same-size tolerant-testing route of
+\cite[Theorem 3]{reconstruction}. In the present reduction the learner
+can use more than $s$ output leaves. The estimator may use a size slack
+larger than two. Both constants may be rounded upward before running the reduction.
+
+In fact the estimator need only meet its guarantee on restrictions of
+targets with a known outer bound $s$ on their exact size, and may take
+time polynomial in $s$ as well. Restriction cannot increase the size
+of a realizing tree. For $b\ge s$ the value zero is then a valid answer.
+
+\begin{proof}
+Put $h=\lceil\log_2(2\lambda)\rceil$, $M=2^h$,
+$D=\lceil\log_2(4s/\epsilon)\rceil$, and
+$\gamma=\epsilon/(12D c^D)$, with $0<\epsilon<1$. Begin with an
+unfinished root of budget $s$. At an unfinished node with target
+restriction $g$ and integer budget $B$, try every coordinate-tree prefix
+of depth at most $h$ on the remaining bits. Suppress repeated tests.
+A prefix has two kinds of leaves. A stopped leaf can occur at any depth
+and specifies an output sign. A continuing leaf must be at depth exactly
+$h$ and receives an integer $b_j\ge1$. Require the number of stopped
+leaves plus $\sum_j b_j$ to be at most $B$. The constant predictors are
+always candidates. Exhaustion of free bits permits a stop.
+
+Use the sum of conditional scores weighted by prefix leaf masses.
+For a stopped leaf use its sign's empirical error estimated to additive
+accuracy $\gamma$. For a continuing leaf use the estimator at budget
+$b_j$ on that leaf's restriction. Choose a prefix of minimum score.
+Commit its stopped leaves and give its continuing leaves new budgets
+$\lfloor\lambda b_j\rfloor$. After $D$ rounds, label any unfinished
+leaves arbitrarily.
+
+Condition on accuracy of all oracle and sampling calls. For the chosen
+prefix, the true weighted sum of stopped errors and continuing
+$\mathrm{opt}_{\lfloor\lambda b_j\rfloor}$ is at most its score plus
+$\gamma$. For comparison, take an optimal $B$-leaf-budget tree for $g$
+and expose its first $h$ levels. Stop where the tree stops. Charge the
+number of leaves in each remaining subtree to its continuing leaf.
+This is a feasible prefix and allocation. Its score is at most
+$c\,\mathrm{opt}_B(g)+\gamma$: the exact stopped errors and the errors
+of the comparison subtrees average to $\mathrm{opt}_B(g)$, and the
+individual additive errors average to at most $\gamma$. Consequently
+the true sum for the chosen prefix is at most
+$c\,\mathrm{opt}_B(g)+2\gamma$.
+
+Let $A_j$ be the global error already committed plus the mass-weighted
+$\mathrm{opt}$ at the budgets of all unfinished nodes after $j$ rounds.
+Then $A_0=0$ by realizability and $A_{j+1}\le cA_j+2\gamma$.
+Thus $A_D\le 2\gamma D c^D\le\epsilon/6$. Independently, if $W_j$ is the
+mass-weighted sum of unfinished budgets, $W_0=s$ and
+$W_{j+1}\le(\lambda/M) W_j$. All continuing children have the same
+relative mass $1/M$; stopped leaves incur no further budget. Since each
+unfinished budget is at least one, the residual mass is at most
+$s2^{-D}\le\epsilon/4$. The final error is less than $\epsilon$.
+
+The ordinary output depth is at most $hD$, so the tree has at most
+$2^{hD}$ leaves and can be written in polynomial time for fixed
+$\lambda$. Individual budgets may grow, but stay at most
+$B_{\max}=\lceil s\lambda^D\rceil$. For example there are at most
+$2^{hD+1}$ nodes to process and at most
+$(n+B_{\max}+4)^{2M}$ labeled, budgeted prefixes per node, by encoding
+them in the positions of a complete depth-$h$ tree. Each score needs
+at most $M$ leaf estimates. These bounds and $1/\gamma$ are polynomial
+in $n,s,1/\epsilon$ for fixed $\lambda,c$.
+Use independent uniform membership samples within each stopped
+restriction; $O(\gamma^{-2}\log(1/\delta))$ suffice per estimate.
+Divide total failure probability $1/3$ among a polynomial upper bound
+on all calls, using fresh randomness conditional on the prior transcript.
+A union bound proves the stated success probability.
+\end{proof}
+
+\paragraph{Tester formulation.}
+It suffices to have a polynomial-time tester accepting when
+$\mathrm{opt}_b(g)\le t$ and rejecting when
+$\mathrm{opt}_{\lfloor\lambda b\rfloor}(g)>ct$. Amplify promised
+outcomes and test positive grid points of spacing at most $\gamma/c$
+up to $1/2$, using an automatic acceptance at $1/2$. Return $c$ times
+the smallest accepted threshold. On the joint success event, acceptance
+gives the lower inequality and the first grid point at or above
+$\mathrm{opt}_b(g)$ gives the upper one. No monotonicity is needed in the
+unpromised gap. This is a sufficient condition, not a construction of
+the required general tester. Known parameterized reconstruction testers
+allow much larger output-size slack \cite{reconstruction}.
+
+\paragraph{A value-only alternative.}
+Leaf penalties are standard in empirical tree optimization, for example in \cite{osdt}. Here it would suffice to approximate the uniform-cube value
+\[
+ J_\mu(g)=\min_T\bigl(\Pr[g\ne T]+\mu |T|\bigr)
+\]
+within any fixed factor $A\ge1$, using queries and polynomial time in
+$n,s,1/\mu$ and the log inverse failure probability. It suffices to
+consider the same outer promise as above. Assume
+$J_\mu\le\widehat J_\mu\le A J_\mu$; a two-sided multiplicative estimate
+can be rescaled. For a positive test threshold $t$, set $\mu=t/b$ and
+accept if $\widehat J_\mu\le 2At$. If $\mathrm{opt}_b\le t$, a
+witness gives $J_\mu\le2t$. Conversely acceptance implies $J_\mu\le2At$.
+A minimizing tree then has both error at most $2At$ and at most
+$\lfloor2Ab\rfloor$ leaves. This gives the required tester with
+$\lambda=c=2A$ using only a value estimate.
 
 \section{One hypothesis across all the tables}
 All counting parameters are integers, with $m\ge1$. Write $[n]=\{1,\ldots,n\}$. A projection to $m$ bits, called a panel,
@@ -173,6 +295,97 @@ This constant-accuracy statement concerns uniform random colorings;
 Theorem~\ref{arbitrary} allows arbitrary prechosen ones at the
 smaller accuracy parameter.
 
+\section{Separate verdicts also fail with any fixed size slack}
+The preceding one-lookup witness leaves a one-leaf gap for arbitrary
+charts. Here a lookup selects a parity of several data bits, yielding
+a fixed-error obstruction even to the tester formulation of
+Theorem~\ref{compile} when only separate fixed-budget verdicts are used.
+
+\begin{theorem}\label{factor}
+Fix $K\ge1$ and $C>0$. For arbitrarily large $d$ there is a family on
+$n=d+d2^d$ bits and a budget $s=\lfloor 2^{2d}/(2K)\rfloor$ for
+which every family member has uniform error at least $1/8$ against
+all trees of at most $\lfloor K s\rfloor$ leaves. For any prescribed
+polynomial number of panels of width at most $Cd$, some family member
+has an exact local tree of at most $s$ leaves on \emph{every} panel.
+The same all-yes transcript argument applies to adaptive tests reading
+only separate size-$s$ yes/no verdicts. Here $d=\Theta(\log s)$ for
+fixed $K$.
+\end{theorem}
+\begin{proof}
+Let $N=2^d$, $t=d$, and $B=N2^t$. Randomly permute $Nt$ data
+coordinates into $N$ ordered groups of $t$. On address $a$ output the
+parity of group $a$. Reading the address then its group gives $B$ leaves.
+At a leaf of depth less than $d+t$, let $q$ address bits remain free.
+There are at most $t+q-1$ fixed data bits. If $q=0$ the selected parity
+still has a free bit. If $q\ge1$, then $t+q-1\le t2^{q-1}$, so at
+most half of the $2^q$ reachable groups are fully fixed. The other
+groups give a fair parity. Every such leaf has conditional error at
+least $1/4$. At most $\lfloor Ks\rfloor$ deeper leaves cover at most
+$\lfloor Ks\rfloor/B\le1/2$ total mass, proving the error claim.
+
+Fix any signed panel with $m\le Cd$ colors. First read the distinct
+address colors. Each feasible address occurs at most once in that
+tree. For its selected group, a pair of identical colors cancels in
+parity up to a constant sign, regardless of the signs on the two
+literals. Put $\eta=1/(16K)$ and choose a fixed integer $r$ with
+$4^{-r}\le1/(8K)$. Split the $t$ positions of each data group into
+$r$ consecutive runs, of lengths at least $\lfloor t/r\rfloor$.
+Call a group good if every run contains two positions of the same color.
+Because the pairs occupy disjoint positions, at most $t-2r$ raw
+variables are needed in a good group's parity tree; this remains true
+if different pairs use the same color. Its subtree uses at most
+$2^t4^{-r}$ leaves.
+
+Expose the first $N-\lfloor\eta N\rfloor$ groups. At the start of each
+exposure at least $\eta Nt$ data locations remain. Given the entire
+past, each fixed run of length $b$ is a uniform sample without
+replacement from these $R$ remaining locations. For independent
+sampling with replacement the probability of distinct colors is
+at most $(m)_b/m^b\le e^{-b(b-1)/(2m)}$ (zero if $b>m$).
+Indeed this probability is $b!$ times the elementary symmetric sum
+of the color probabilities, maximized by uniform probabilities:
+pairwise averaging increases that sum or leaves it unchanged.
+Conditioning on distinct \emph{locations} gives the without-replacement
+law and costs a factor at most
+$(1-\binom b2/R)^{-1}$ for large $d$. Since $r,C,K$ are fixed,
+a union bound over the runs makes the conditional probability of a
+bad group at most $\eta/8$ for all sufficiently large $d$.
+
+For any specified $j$ inspected groups, the probability all are bad
+is at most $(\eta/8)^j$ by conditional expectation. At
+$j=\lceil\eta N\rceil$, a union bound yields at most
+$\binom Nj(\eta/8)^j\le(e/8)^j$. Except on that event, including the
+uninspected groups leaves at most $2\eta N$ bad groups. Thus the
+whole table admits an ordinary tree with at most
+\[
+     N2^t(2\eta+4^{-r})\le B/(4K)\le s
+\]
+leaves for sufficiently large $d$. The tail bound is exponentially
+small in $N$. Taking a union bound over polynomially many panels and
+then fixing the permutation proves the claim.
+\end{proof}
+The overhead factor $K$ here is fixed before constructing the family.
+The true trees used to define the witnesses have $B=O_K(s)$ leaves;
+the theorem gives no superpolynomial size gap. It rules out extracting
+the sufficient tolerant tester solely from these separate verdicts.
+It places no such restriction on a learner combining labels from
+different panels. Moreover, taking $\mu=1/(8Ks)$, every separate
+panel has $J_\mu\le1/(8K)$ while the global $J_\mu\ge1/8$. Thus the
+maximum of the separate penalized values can underestimate the global
+one by any fixed factor.
+
+\paragraph{A finite root-choice check.}
+In three bits, take the function positive precisely on integers
+$0,3,4$ (bit zero least significant). Forcing the first tested bit to
+be $0,1,2$ respectively gives exact minimum leaf counts $5,5,7$.
+Nevertheless, in every signed projection onto at most two colors, the
+color of bit two minimizes the forced-root cost among the present
+colors. The companion exhaustive test checks all $4^3$ maps to signed
+literals on two colors. Thus selecting a split by unanimous local
+optimality can already spend extra global leaves. This finite example
+concerns exact optimality only.
+
 \section{Remaining search problem}
 The separate verdict construction leaves one target-independent panel
 family available for checking a \emph{proposed} common tree, and removes
@@ -189,7 +402,7 @@ Python tests check restrictions of the address function, signed panel
 trees, a small distinction between common and separate optima, and
 coverage under injective colorings. The Lean~4 certificate proves
 the finite shallow- and deep-leaf counts under explicit counting
-hypotheses. The random matching, perfect hashing and probability bounds
+hypotheses. Further checks exercise the macro-prefix search and the grouped address construction. Lean also checks the finite frontier-budget contraction. The random matching, perfect hashing and probability bounds
 are proved in the text. We establish no priority for the perfect-hash
 method; the specific permutation obstruction is supplied with its proof.
 
@@ -207,5 +420,11 @@ ALT 2019. \href{https://proceedings.mlr.press/v98/bshouty19a.html}{PMLR 98}.
 \bibitem{reconstruction} G. Blanc, J. Lange and L.-Y. Tan.
 Reconstructing decision trees. ICALP 2022.
 \href{https://doi.org/10.4230/LIPIcs.ICALP.2022.24}{doi:10.4230/LIPIcs.ICALP.2022.24}.
+\bibitem{osdt} X. Hu, C. Rudin and M. Seltzer.
+Optimal sparse decision trees. NeurIPS 2019.
+\href{https://www.andrew.cmu.edu/user/xiyanghu/assets/pdf/OSDT_NIPS.pdf}{Paper}.
+\bibitem{blocks} N. Abdul-Hadi. Learning from a tolerant tester with
+constant slack in tree size. Project note, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/3e553c423e0ea6c9b6dd9870043de46d4fe61ecf/problems/23-decision-tree-learning/tolerant-blocks.md}{Proof and initial implementation}.
 \end{thebibliography}
 \end{document}

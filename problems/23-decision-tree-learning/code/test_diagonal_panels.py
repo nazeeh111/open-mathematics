@@ -72,6 +72,23 @@ class DiagonalPanelTests(unittest.TestCase):
         identity, = acquire(3, 4, 4, Fraction(1, 8), Fraction(1, 8), target)
         self.assertEqual(identity.coordinates, ((0, 0), (1, 0), (2, 0)))
 
+    def test_unanimous_local_root_can_waste_global_leaves(self):
+        def costs(rows, width):
+            result = []
+            for bit in range(width):
+                subtrees = [tuple(row for row in rows if row[0] >> bit & 1 == b)
+                            for b in (0, 1)]
+                result.append(sum(optimum_mistakes(part, width, len(part)).index(0) + 1
+                                  for part in subtrees))
+            return result
+
+        target = lambda x: int(x in (0, 3, 4))
+        self.assertEqual(costs([(x, target(x)) for x in range(8)], 3), [5, 5, 7])
+        for panel in product(tuple(product(range(2), (0, 1))), repeat=3):
+            local = [(z, target(panel_point(panel, z))) for z in range(4)]
+            root_costs = costs(local, 2)
+            self.assertEqual(root_costs[panel[2][0]], min(root_costs[c] for c, _ in panel))
+
     def test_all_shallow_restrictions(self):
         checked = 0
         for depth in range(1, 3):

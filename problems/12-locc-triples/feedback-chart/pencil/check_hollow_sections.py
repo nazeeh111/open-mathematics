@@ -49,19 +49,19 @@ def inverse_center(matrix):
              for z in row[n:]] for row in a]
 
 
-def ray(data):
+def ray(data,radius=RADIUS):
     pivot, free = data
     assert pivot in range(4) and len(free)==3
     center = [tuple(map(Q,z)) for z in free]
     center.insert(pivot,ONE)
-    box = [(interval(a,0 if i==pivot else RADIUS),interval(b,0 if i==pivot else RADIUS))
+    box = [(interval(a,0 if i==pivot else radius),interval(b,0 if i==pivot else radius))
            for i,(a,b) in enumerate(center)]
     return center,box,[i for i in range(4) if i!=pivot]
 
 
-def certify(relatives, record):
-    x,xb,ix = ray(record[0])
-    y,yb,iy = ray(record[1])
+def certify(relatives, record,radius=RADIUS):
+    x,xb,ix = ray(record[0],radius)
+    y,yb,iy = ray(record[1],radius)
     f,jac = [],[]
     for m in relatives:
         mx = [csum(mul(a,b) for a,b in zip(row,x)) for row in m]
@@ -76,8 +76,8 @@ def certify(relatives, record):
         for j,col in enumerate(zip(*jac)):
             u,v = csum(mul(a,b) for a,b in zip(row,col))
             slope += (u-int(i==j)).bound()+v.bound()
-        slope += 72*RADIUS*sum(abs(a)+abs(b) for a,b in row)
-        assert slope < 1 and shift + slope*RADIUS < RADIUS
+        slope += 72*radius*sum(abs(a)+abs(b) for a,b in row)
+        assert slope < 1 and shift + slope*radius < radius
     return xb,yb
 
 

@@ -6,7 +6,9 @@
 
 ## Learning from tolerant tests
 
-A [blockwise reduction](tolerant-blocks.md) shows that a polynomial-time tolerant tester with any fixed constant enlargement of the leaf budget suffices for unrestricted weakly proper learning. The note proves that polynomially many separate exact-fit verdicts on signed logarithmic-width projections cannot implement such a tester, even at constant error. Constructing the tester remains open.
+The [blockwise reduction](tolerant-blocks.md), now included in the [revised projection paper](diagonal-projections.pdf) ([LaTeX](diagonal-projections.tex)), shows that a polynomial-time tolerant tester with any fixed constant enlargement of the leaf budget suffices for unrestricted weakly proper learning. The revised paper also gives a value-only condition: a constant-factor estimate of the minimum of uniform error plus a given per-leaf penalty would suffice. This estimate is needed only on restrictions of targets with a known outer leaf bound. A polynomial-time estimator remains open.
+
+The [compiler interfaces](code/bicriteria_compiler.py) adapt tester verdicts or penalized-risk values to the [existing prefix planner](code/tester_blocks.py), including sampling and confidence allocation. The [tests](code/test_bicriteria_compiler.py) include 512 three-bit configurations with estimates at opposite permitted endpoints. [Lean](lean/MacroBudget.lean) checks the finite budget accounting. The new grouped-parity construction in the paper gives an alternative proof that separate local size verdicts cannot implement the tester, even at constant uniform error and with any fixed size factor. [Finite checks](code/test_grouped_address.py)
 
 ## Common and separate fits on projected truth tables
 
@@ -79,7 +81,7 @@ Section 4 identifies a separate sufficient condition on the algorithmic side. Su
 From this directory run the following commands with Python 3.10 or newer and Tectonic. The PDF is also buildable from the single LaTeX source with two standard LaTeX passes.
 
 ```sh
-(cd code && python3 -B -m unittest -v test_coset_fourier frontier deferred_greedy test_orbit_learner test_overlap test_overlap_bounds test_address_mask test_nae_compilation test_diagonal_panels)
+(cd code && python3 -B -m unittest -v test_coset_fourier frontier deferred_greedy test_orbit_learner test_overlap test_overlap_bounds test_address_mask test_nae_compilation test_diagonal_panels test_bicriteria_compiler test_grouped_address)
 tectonic paper.tex
 tectonic adaptive-greediness.tex
 tectonic joint-queries.tex

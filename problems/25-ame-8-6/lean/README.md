@@ -56,3 +56,20 @@ of `3/16`. The real-valued theorem `sectorBound` takes the 33 row inequalities
 as hypotheses and concludes that the coordinate for sector purity is at most
 `3/16`. The derivation of those inequalities from a six-level AME tensor is
 given separately in the mathematical write-up.
+
+## Bell phase tangent check
+
+`BellTangent.lean` rebuilds the balanced cuts, displacement bases and
+character matrices from the binary and ternary Bell phase weights. Among
+the 28 cuts where both frequency maps are invertible, a nonzero binary
+mode fails on at least 12 cuts and a nonzero ternary mode fails on at
+least six. Each minimum is attained. The two exact counts agree with
+[the Python frequency audit](../bell_tangent.py).
+
+The theorem `productCutBound` gives the corresponding cardinality result
+for intersecting the survival sets. If one factor fails on at least six
+of the 28 cuts, the product preserves at most 22. The interpretation of
+the modular frequency tests as Fourier-linearized phase equations is
+the mathematical bridge. The finite checks use `native_decide` and depend
+on `Lean.ofReduceBool` and `propext`. The cardinality theorem uses only
+`propext`, `Classical.choice`, and `Quot.sound`.
