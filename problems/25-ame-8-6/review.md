@@ -6,10 +6,14 @@ A separate GPT-6.1 Sol reviewer started without the construction chat history. I
 
 The reviewer independently derived the three-copy block dimensions and contraction rules and replayed ordinary positivity, partial transpose and the 44,442 kernel rows. Its suggested regression checks for the expected rejection patterns were added to the scripts. It also derived the split two-copy transforms and verified both the dual upper bound and the primal relaxation value of 3/16. This review used AI and is separate from external peer review. The four-copy cyclic calculation has an additional direct Fourier-sum check in its construction run.
 
+The seven-to-six reduction received a separate review of the probability bounds, compressed singular values, frame dependencies and determinant invariant. Replay confirmed the modular ranks and the component check over all 70 alignment patterns.
+
 For reproduction, run these commands from the problem directory with Python 3 (ordinary mode, with assertions enabled).
 
 ```sh
 python3 candidate.py
+python3 seven_projection.py
+python3 rs_kernel_probe.py
 python3 support.py
 python3 sector_purity.py
 python3 split_purity.py
