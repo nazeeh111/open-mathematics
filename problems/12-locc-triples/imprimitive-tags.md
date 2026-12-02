@@ -5,7 +5,7 @@ $$
  B=(3+4\mathbf i)/5,\quad C=(-2+\mathbf i+2\mathbf k)/3,\quad
  D=(2\mathbf i-\mathbf j+2\mathbf k)/3
 $$
-in the [quaternion coordinates](imprimitive-graph.md), the minimum classical message count is **two**. Either party can start. Every strategy starting on a quaternionic line of any shared gate-compatible Kramers symmetry has a positive error gap on this input, even allowing an unrestricted continuation. The protocol below starts with a different two-plane. Its strict tests also apply on a relatively open neighborhood within the imprimitive family.
+in the [quaternion coordinates](imprimitive-graph.md), the minimum classical message count is **two**. Either party can start. Every strategy starting on a quaternionic line of any shared gate-compatible Kramers symmetry has a positive error gap on this input, even allowing an unrestricted LOCC continuation. The protocol below starts with a different two-plane. Its strict tests also apply on a relatively open neighborhood within the imprimitive family.
 
 ## A first measurement with explicit directions
 
