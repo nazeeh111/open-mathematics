@@ -126,6 +126,19 @@ def main():
         for coeff in reversed(poly):
             value = value*Real(Q(x)) + coeff
         return value.sign()
+    assert sign_at(-1) != 0 and sign_at(1) != 0
+    # The r^4 coefficient has degree at most two in t. Coprimality
+    # excludes all collisions at the projection center, even complex ones.
+    leading_samples = []
+    for t in range(3):
+        row = interpolate([pencil_value(rotations,(r,r+t,1)) for r in range(5)])
+        leading_samples.append((row + [ZERO]*5)[4])
+    first, second = poly, interpolate(leading_samples)
+    while second:
+        rem = negative_remainder(first, second)
+        first, second = second, [x/rem[-1] for x in rem] if rem else []
+    assert len(first) == 1
+    print("All fourteen complex residual values avoid the center and the three forced fibers.")
     brackets = []
     grid = [Q(i,16) for i in range(-512,513)]
     for left,right in zip(grid,grid[1:]):
