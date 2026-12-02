@@ -1,3 +1,4 @@
+import MatchingRigidity
 import ResetSplice
 import AsymmetricCapped
 import CappedMirror
@@ -86,3 +87,8 @@ import StripCuts
 #print axioms MapFolding.ResetSplice.terminalSeams_noncrossing
 #print axioms MapFolding.ResetSplice.terminalSeam_avoids_incoming
 #print axioms MapFolding.ResetSplice.terminalSeam_noncrossing_with_private
+
+#print axioms MapFolding.MatchingRigidity.perfect_page_no_swap
+#print axioms MapFolding.MatchingRigidity.perfect_page_one_extension
+#print axioms MapFolding.MatchingRigidity.even_page_pair_unique
+#print axioms MapFolding.MatchingRigidity.four_exposed_row_blocks
