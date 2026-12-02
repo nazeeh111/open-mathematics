@@ -73,3 +73,36 @@ the modular frequency tests as Fourier-linearized phase equations is
 the mathematical bridge. The finite checks use `native_decide` and depend
 on `Lean.ofReduceBool` and `propext`. The cardinality theorem uses only
 `propext`, `Classical.choice`, and `Quot.sound`.
+
+## Even-total moment obstruction
+
+`ParityMoment.lean` proves that a nonnegative mass supported on totals
+0, 2, 4, 6 and 8 cannot have the first four factorial moments
+`8p, 56p^2, 336p^3, 1680p^4` at bias `p = 1/3` or `p = 1/6`.
+The test polynomial `x(x-2)(x-4)(x-6)` is nonnegative at each
+allowed total. Expanding it in falling factorials forces its expectation
+to be `−16/27` or `−127/27`, respectively. The theorem takes the moment
+equations directly as hypotheses.
+
+## Ternary edge-word obstruction
+
+`TernaryEdges.lean` enumerates all 27 words in `Fin 3 × Fin 3 × Fin 3`.
+Its search chooses each next word and keeps only candidates whose
+differences from the chosen word contain residues 1 and 2. Lean proves
+that any pairwise-compatible list would be found by this search and checks
+by kernel reduction that the search fails at length five. Taking a
+five-word prefix rules out six words. The reduction from Hadamard edge
+tables to the word condition is given in [the edge argument](../ternary-edges.md).
+
+## Binary symmetry count
+
+`SymmetryCount.lean` derives the size bound 48 from the four stated real
+inequalities and the size identity. It derives rank at most five when
+the size is a power of two. The rank theorem takes these identities and
+inequalities as hypotheses. Their derivation from the symmetry assumptions
+is in [the mathematical argument](../binary-symmetries.md).
+
+The same file constructs the binary labels at all eight sites and checks
+by kernel reduction that the 32 words are distinct, closed under binary
+addition, and pairwise orthogonal for the symplectic form. The weight
+counts at 0, 6 and 8 are 1, 28 and 3.

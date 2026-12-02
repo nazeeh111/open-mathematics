@@ -44,7 +44,7 @@ Public repository for open research in mathematics.
 
 [Ádám’s conjecture for tournaments](problems/adams-tournaments/) remains open. Partial proofs cover two transitive parts and deletion of three vertices. Exact searches cover [all tournaments through order eleven](problems/adams-tournaments/eleven-degree-full.md) and cyclic Cayley tournaments through order 19. Every nontransitive module through order nine also supplies a decreasing edge in any surrounding tournament. [Module criterion](problems/adams-tournaments/universal-module.md) · [One-vertex extensions](problems/adams-tournaments/pivot-cut.md) · [Cut vertices](problems/adams-tournaments/cut-vertex.md) · [Ordering counterexamples](problems/adams-tournaments/score-basin-harden.md)
 
-[25 · Eight six-level parties](problems/25-ame-8-6/) remains open. An explicit normalized tensor attains 28 of 35 perfect cut pairs. A [second tensor](problems/25-ame-8-6/bell-exact.md) has purity below $1/800$ on every four-site subset. Every solution requires at least 1,656 nonzero amplitudes in every product basis.
+[25 · Eight six-level parties](problems/25-ame-8-6/) remains open. An explicit normalized tensor attains 28 of 35 perfect cut pairs. A [second tensor](problems/25-ame-8-6/bell-exact.md) has purity below $1/800$ on every four-site subset. Every solution requires at least 1,656 nonzero amplitudes in every product basis and has [at most five independent commuting projective product involutions](problems/25-ame-8-6/binary-symmetries.md).
 
 ## Repository layout
 
