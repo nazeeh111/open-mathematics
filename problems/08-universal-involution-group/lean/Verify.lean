@@ -1,6 +1,7 @@
 import PartialConjugation
 import GapKernel
 import Ramsey
+import MarkedCenter
 
 open UniversalInvolutionGroup
 
@@ -102,3 +103,5 @@ end InvolutionVerification
 #print axioms UniversalInvolutionGroup.Model.conjugates_commute_of_commuting_square_one
 
 #print axioms UniversalInvolutionGroup.GroupLaws.four_vertices_common_bracket
+
+#print axioms UniversalInvolutionGroup.center_of_marked_commutators

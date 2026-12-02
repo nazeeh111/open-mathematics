@@ -26,6 +26,7 @@ LEAN_PATH=. lean -o Residual.olean Residual.lean
 LEAN_PATH=. lean -o PartialConjugation.olean PartialConjugation.lean
 lean -o GapKernel.olean GapKernel.lean
 LEAN_PATH=. lean -o Ramsey.olean Ramsey.lean
+LEAN_PATH=. lean -o MarkedCenter.olean MarkedCenter.lean
 LEAN_PATH=. lean Verify.lean
 ```
 
@@ -70,3 +71,5 @@ checks the four-vertex collection under explicit common-commutator
 hypotheses. The four-fold product is square-one, has the common
 commutator with each inside vertex, and commutes with any outside
 element that has the same commutator with all four vertices.
+
+`MarkedCenter.lean` verifies the marking test used when passing up the upper central series. In any surjective group image of the universal group, an element whose commutator with every marking image is trivial commutes with every element. This allows application to quotients even if the pair law has not been proved there. The six-equation computation and the numerical finite-image order are outside this formalization.

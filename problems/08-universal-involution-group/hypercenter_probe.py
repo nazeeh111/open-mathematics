@@ -96,6 +96,7 @@ def main():
     parser.add_argument("--rotated-centers", action="store_true")
     parser.add_argument("--equations", type=Path)
     parser.add_argument("--proved-equations", type=Path)
+    parser.add_argument("--check-subset", type=Path, help="only assume these candidate equations on the constructed graph")
     parser.add_argument("--class-two-template", action="store_true")
     parser.add_argument("--class-two-table", type=Path)
     parser.add_argument("--coordinates", type=Path)
@@ -346,6 +347,15 @@ def main():
                     return known
 
         retained = list(range(len(equations)))
+        if args.check_subset:
+            requested = [line for line in args.check_subset.read_text().splitlines() if " = " in line]
+            if not requested or not set(requested) <= set(equations):
+                raise ValueError("Subset must name candidate equations from the input")
+            selected = [equations.index(line) for line in requested]
+            if value(s) not in replay(selected):
+                raise ValueError("Selected equations failed to close s")
+            print("Verified conditional closure of s from", len(selected), "selected equations.")
+            return
         full = replay(retained)
         print("Prefixes of s with all equations:",
               [i for i in range(1, len(s)+1) if value(s[:i]) in full])
