@@ -1,6 +1,6 @@
 # Ádám’s conjecture for tournaments
 
-**Partial results, 2 December 2026.** Every nontransitive tournament on at most ten vertices has a cycle-reducing reversal. The same conclusion holds at arbitrary order if the vertices split into two transitive sets, if deleting at most three vertices leaves a transitive tournament, or if the tournament is round. The structural proofs produce a strict decrease for triangles and a weak decrease separately at each greater length. For cyclic Cayley tournaments the exact computation reaches order 19.
+**Partial results, 2 December 2026.** Every nontransitive tournament on at most eleven vertices has a cycle-reducing reversal. The same conclusion holds at arbitrary order if the vertices split into two transitive sets, if deleting at most three vertices leaves a transitive tournament, or if the tournament is round. The structural proofs produce a strict decrease for triangles and a weak decrease separately at each greater length. For cyclic Cayley tournaments the exact computation reaches order 19.
 
 The unrestricted question remains unresolved in this investigation. The status check found the tournament statement listed as open. Thomassen's Theorem 1 gives counterexamples among oriented graphs. His construction leaves pairs nonadjacent, and his introduction explicitly singles out the tournament restriction. Adding the missing edges changes the cycle and reversal counts. [Open Problem Garden](https://www.openproblemgarden.org/op/adams_conjecture) · [Left to Solve, exact statement](https://lefttosolve.com/p/opg-adams-conjecture) · [Thomassen (2023)](https://doi.org/10.1016/j.jctb.2023.01.005)
 
@@ -32,6 +32,16 @@ The [circulant calculation](circulants.md) uses a separate subset recurrence and
 
 The [one-vertex extension check](order-ten.md) starts from all 191,536 nine-vertex isomorphism types and adds a vertex of positive minimum outdegree in every possible way. In all 15,581,512 retained encodings some incident reversal gave strict descent. Sinks are covered by strong-component reduction to smaller orders. Thus every nontransitive tournament through ten vertices satisfies the original all-length statement.
 
+## Unrestricted order eleven
+
+The [double-extension census](eleven-degree-full.md) covers all order-eleven tournaments that survive strong-component, degree, and shortcut reductions. All 30,061,247 surviving encodings had a strictly decreasing incident reversal at the final vertex. An [independent score-sequence enumeration](eleven-degree.md) also shows that every edge of every regular eleven-vertex tournament decreases the count when reversed.
+
+## Where the minimum-degree rule holds and fails
+
+At positive minimum outdegree at most three, some outgoing reversal strictly decreases the total at every order. The cyclic degree-three case uses an injection on paths with disjoint exterior runs. [Proof](minimum-neighborhood.md) · [Lean scope](lean/degree-three.md)
+
+At degree four, the [sum of the outgoing changes can already be positive](minimum-neighborhood-four.md), even though individual outgoing edges still decrease in that example. At order 20 the prescribed-pivot rule fails: a minimum-outdegree vertex of degree seven has no decreasing incident reversal. The full edge census still finds 73 decreasing reversals elsewhere. The failure can also occur at a unique minimum-outdegree vertex with all incident changes strictly positive. [Construction and edge certificates](min-pivot-search.md) · [Independent order-20 count](minimum-neighborhood-obstruction.md)
+
 ## A failed averaging argument
 
 Choose a directed triangle uniformly and reverse one of its three edges uniformly. This always reduces the *expected* triangle count by exactly one. Indeed, for an edge u → v the triangle-count change is outdegree(u) − outdegree(v) − 1: the old and new triangles correspond to the two opposite kinds of two-edge paths between its endpoints. Summing around any triangle cancels the degrees.
@@ -48,6 +58,8 @@ Even when a quotient edge gives a decrease, expanding a single quotient vertex t
 
 [Paley examples](paley.md) test arc-transitive tournaments, for which one exact comparison decides every edge. At orders 23 and 27 each edge reversal decreases every length count. At order 27 it removes a net 639,984,868,537,710,205 cycles. The same note proves that each edge in a doubly regular tournament decreases the count at any fixed length once the order is sufficiently large as a function of that length. This estimate leaves the longest cycles uncontrolled.
 
+For any fixed nontransitive quotient with transitive blocks whose sizes grow along a fixed positive integer ray, some boundary reversal eventually decreases the total. The proof compares two exponential generating functions at their common smooth pole. For a regular quotient and equal growing blocks, every boundary representative eventually decreases it. [Asymptotic theorem](chain-rays.md) · [Exact finite search on Paley substitutions](paley-chains.md)
+
 ## Tests on a vertex deletion and on three cyclic blocks
 
 Deleting a vertex turns all its incident reversal comparisons into single-vertex moves across a cut whose weights count simple paths. If the deletion leaves an arc-transitive base and the new vertex has both an in-neighbor and an out-neighbor, one incident reversal strictly decreases the count at every feasible length. The [cut proof and counter-tests](pivot-cut.md) include an eight-vertex strong tournament where a specified cyclic vertex has no decreasing incident edge. [Lean verification scope](lean/pivot-cut.md)
@@ -62,6 +74,6 @@ A counterexample must increase its total cycle count by at least three whenever 
 
 ## Remaining question
 
-A smallest counterexample would have at least eleven vertices. At order ten the stronger prescribed choice of any positive minimum-outdegree vertex always gives an incident descent. Whether that minimum-degree choice continues to work is open here. Every vertex in it would have cyclic in- and out-neighborhoods, by the transitive-neighborhood argument and its edge-reversed dual. The missing step is to compare paths in opposite directions when every candidate edge has competing shortcuts. The seven-vertex example already requires a different comparison from the length-preserving injection. None of the finite enumerations bounds the order of a smallest counterexample.
+A smallest counterexample would have at least twelve vertices, with all indegrees and outdegrees at least four. The bounded minimum-degree result at order ten has a counterexample at order twenty as a prescribed-pivot rule. Every vertex in it would have cyclic in- and out-neighborhoods, by the transitive-neighborhood argument and its edge-reversed dual. The missing step is to compare paths in opposite directions when every candidate edge has competing shortcuts. The seven-vertex example already requires a different comparison from the length-preserving injection. None of the finite enumerations bounds the order of a smallest counterexample.
 
 Nazeeh Abdul-Hadi specified the research question, cycle convention and verification requirements. Codex developed the partial arguments and implementations and ran the checks.
