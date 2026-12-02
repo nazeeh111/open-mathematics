@@ -8,6 +8,8 @@ For connected inputs, the existence of a universal bound is equivalent to the sa
 
 There is a positive case on the original vertices: **14 fixed slopes suffice** if deleting a matching leaves components of size at most four. The matching can connect the components arbitrarily. For a clique expansion of a 4-edge-connected quartic multigraph the construction uses only eight slopes. [Circulation construction and exact drawings](clique-matching.md)
 
+A [flexible frame with rigid terminals](rigid-terminals.md) shows why extending an already labeled drawing is a stronger requirement. One fixed finite set of prescribed frame directions can force arbitrarily many extra matching directions. The reversing examples admit a bounded palette when all edges may be redrawn.
+
 ## High-girth expanding covers with exactly four slopes
 
 Every fixed finite list of connected 4-regular graphs has **common Cayley covers** of unbounded order and logarithmic girth. The covers form an expander family and each accepts **any four prescribed directions**. The expansion lower bound can depend on the list. The proof combines binary parity covers with four-reflection congruence graphs and checks that the combined drawing preserves the covering projections. Thus expansion and increasing girth together cannot force a fifth slope. [Theorem, references and exact constructions](four-slope-covers.md)
