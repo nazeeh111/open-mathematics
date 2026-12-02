@@ -1,6 +1,6 @@
 # One remaining kernel at order 7,864,320
 
-Of the [seven stationary presentations](stationary-obstruction.md), only $K=C_2^4\times\mathrm{SmallGroup}(32,48)$ survives at this order. This identifies a necessary kernel. Existence of an extension satisfying the exponent condition is open.
+Of the [seven stationary presentations](stationary-obstruction.md), only $K=C_2^4\times\mathrm{SmallGroup}(32,48)$ survives at this order. This identifies a necessary kernel. The [subsequent exclusion](../../first-order-exclusion.md) rules out this last case.
 
 ## The five extraspecial-factor cases
 

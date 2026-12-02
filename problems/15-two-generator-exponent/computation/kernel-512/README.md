@@ -32,3 +32,5 @@ The bounded construction outputs 415 nonabelian presentations before general iso
 At the exact order 7,864,320 the [moving Frattini obstruction](moving-obstruction.md) eliminates all 119 presentations from the two central quadratic lists. The [stationary exclusions](stationary-obstruction.md) leave seven presentations at that order.
 
 The [maximal-lift test](maximal-action.md) reduces these seven to one kernel, the direct product of an elementary group of order sixteen and SmallGroup(32,48).
+
+The [final kernel exclusion](../../first-order-exclusion.md) completes the argument at order 7,864,320.
