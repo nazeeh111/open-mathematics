@@ -38,3 +38,7 @@ python3 history-decision.py 8 269 --z3 z3 --seconds 90 --extremal
 Z3 4.15.5 found ten stable matchings at order four and returned unsatisfiable for eleven. The pinned XOR control at order eight returned satisfiable and direct enumeration of all 40,320 bijections confirmed 268. The size-four replay also has an [independent exhaustive proof](size-four.md).
 
 Both unrestricted order-eight searches for 269, with and without the extremal constraints, returned `unknown` with reason `timeout` at 90 seconds on the reported run. They supplied neither a witness nor an unsatisfiability certificate.
+
+The optional `--ordered-events` constraint selects the lexicographically least ordering of support masks among commuting events. A later support that could move ahead of an earlier larger one must encounter an intersecting support in between or at that earlier event. Applying these comparisons cannot remove every representative: reorder a single-rotation maximal chain by sorting its independent events. The canonical first cycle uses the lowest labels, hence any nonempty disjoint support has larger numerical mask and cannot replace it in first position. The combined XOR, extremal and ordering control again gives exactly 268 by direct enumeration.
+
+With both extremal and event-order constraints the 120-second search for 269 also returned `unknown` with reason `timeout`.
