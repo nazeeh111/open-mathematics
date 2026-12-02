@@ -39,3 +39,5 @@ Run `lake env lean PairWiring.lean`. Both printed axiom lists contain only `prop
 [The four-swap cut identity](FourCut.md) verifies the cardinality and support arithmetic of the unrestricted upper-bound argument.
 
 [Missing-factor arithmetic](MissingFactors.md) proves the opposite-bin equalities, triple totals and exact capacity test.
+
+[Higher-power component bounds](ComponentPowers.md) verifies the recurrence and component-product inequalities for every power from sixteen onward.
