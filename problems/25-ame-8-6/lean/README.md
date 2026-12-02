@@ -45,3 +45,14 @@ unit modulus because their exponents are purely imaginary.
 
 The finite minor checks use kernel reduction and depend on `propext`. The normalization theorem uses
 `propext`, `Classical.choice`, and `Quot.sound`.
+
+## Split-sector purity bound
+
+`SplitPurity.lean` verifies the affine certificate for the 33 active rows
+exported from [split_purity.py](../split_purity.py). The rational arithmetic
+checks prove nonnegativity of the weights, cancellation of the 49 other
+coordinates, a coefficient of `-1` at the target coordinate, and a constant
+of `3/16`. The real-valued theorem `sectorBound` takes the 33 row inequalities
+as hypotheses and concludes that the coordinate for sector purity is at most
+`3/16`. The derivation of those inequalities from a six-level AME tensor is
+given separately in the mathematical write-up.
