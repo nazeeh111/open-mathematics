@@ -37,3 +37,5 @@ A [follow-up structural attempt](parallel-replacement.md) gives an exact boundar
 [Bridge gluing and doubled segments](bridges.md) proves that two independently colored pendant pieces can always be joined at a bridge or a doubled segment. A ten-vertex test distinguishes recoloring from extension after deleting one parallel copy.
 
 [A limit of Tait refinements](tait-refinement.md) gives a ten-vertex simple cubic graph with a star five-edge-coloring for which every star coloring refining any Tait coloring requires at least seven colors. A seven-color refinement attains the bound.
+
+[Matching and cycle palettes](matching-palettes.md) gives an exact extension criterion and classifies all six-color splits on Petersen, K₃,₃ and their connected two-edge sum.

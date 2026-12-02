@@ -39,3 +39,5 @@ Nazeeh Abdul-Hadi selected the problem and specified the verification and public
 [Class-two kernels without a splitting assumption](nonsplit-power-scaling.md). A single exponent-eight test covers every kernel exponent at least eight. Membership remains open.
 
 The [binary relation calculation](nonsplit-even-relations.md) gives an elementary quotient of dimension 113 and a residual space of dimension 941. The target survives the relations from each individual cyclic subgroup.
+
+[Three-subgroup obstruction](mixed-subgroup-obstruction.md). A seven-dimensional projection detects the target after all dependencies involving at most three distinct rank-one squares.

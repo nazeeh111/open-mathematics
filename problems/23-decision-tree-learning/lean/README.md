@@ -79,3 +79,10 @@ AddressMask.lean counts how often a mask difference changes a label when an unto
 
     nstack-extra lean -o "$build_dir/AddressMask.olean" AddressMask.lean
     LEAN_PATH="$build_dir" nstack-extra lean AddressMaskAcceptance.lean
+
+## Iterated not-all-equal
+
+NAEPotential.lean checks the 27 fixed-point corners with lower-side weight 7/5. It proves the non-strict bound at 21/10, strictness off the center at 41/20, and the equality cases for 21/10. The imported acceptance module checks concrete values and prints axiom dependencies. The three corner theorems use no axioms. The interpolation, limiting, and leaf-count arguments are on paper.
+
+    nstack-extra lean -o "$build_dir/NAEPotential.olean" NAEPotential.lean
+    LEAN_PATH="$build_dir" nstack-extra lean NAEPotentialAcceptance.lean

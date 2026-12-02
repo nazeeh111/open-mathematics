@@ -1,0 +1,208 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\title{A uniform-error obstruction to compiling Fourier expansions into decision trees}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\begin{document}
+\maketitle
+\noindent\textbf{Contribution.} Nazeeh Abdul-Hadi selected the proper
+learning problem, specified the admissible output and directed the
+verification. Codex developed the uniform-error argument, drafted the
+manuscript and implemented the checks.
+
+\begin{abstract}
+A decision tree with $s$ leaves can be approximated by a Boolean
+function of degree $O(\log(s/\epsilon))$ with polynomially many
+Fourier coefficients. We show that these two numerical bounds alone
+cannot justify a polynomial-size tree compiler. On uniformly random
+bits, the depth-$k$ iterated ternary not-all-equal function requires
+$\exp(\Omega(\lambda^k))$ leaves for any fixed error below $1/3$ and
+any fixed $2<\lambda<3/\sqrt2$. Its exact degree is $2^k$ and its
+entire Fourier expansion has bit length $\exp(O(2^k))$. The lower
+bound follows from an asymmetric potential controlling the bias of
+every coordinate restriction. It limits a representation-based route
+to proper learning; it does not give hardness under a small-tree
+target promise.
+\end{abstract}
+
+\section{The proposed compilation step}
+In the uniform membership-query problem of Blanc, Lange, Qiao and
+Tan \cite{open}, the hypothesis must be an explicit ordinary tree.
+Fourier methods already give improper learners \cite{km}. To see why
+exact degree and sparsity are tempting parameters, for $0<\epsilon\le1$ remove repeated queries and truncate a realizing
+$s$-leaf tree at depth $d=\lceil\log_2(s/\epsilon)\rceil$. The
+discarded deeper leaves together have mass at most $s2^{-d}$.
+The truncated tree has at most $s$ leaves; each leaf indicator is
+a product of at most $d$ literals and has at most $2^d$ Walsh terms.
+Thus the truncated Boolean function has degree at most $d$ and at
+most $s2^d$ terms. This is an existence argument: it does not recover
+the truncated tree or its coefficients from the membership oracle.
+
+Consider the even more favorable input of an \emph{exact} list of all
+Walsh coefficients of a Boolean function. Could one always output an
+accurate tree with size polynomial in the list length and in exponential
+degree? We give a negative answer even at constant uniform error.
+Throughout, the distribution on input coordinates is independent and
+uniform. The predicate and its probabilities use $0,1$ outputs; the
+Walsh characters use sign coordinates.
+
+Let $f_0$ be one input bit and let $f_{k+1}$ apply ternary
+not-all-equal to three disjoint copies of $f_k$. This is the classical
+iterated degree-two example of Nisan and Szegedy \cite{ns}. Their
+worst-case exact query separation does not by itself give a
+constant-error uniform leaf lower bound.
+
+\begin{theorem}\label{main}
+For every fixed $0\le\epsilon<1/3$ and $2<\lambda<3/\sqrt2$,
+every ordinary decision tree of uniform error at most $\epsilon$
+for $f_k$ has at least $2^{\Omega_{\epsilon,\lambda}(\lambda^k)}$
+leaves. The exact degree is $2^k$ on $3^k$ variables, and the
+explicit Fourier list can be encoded in $\exp(O(2^k))$ bits.
+\end{theorem}
+
+\section{Controlling every restricted bias}
+For independent child bits with respective means $x,y,z$, the gate
+outputs one with probability
+\[
+ F(x,y,z)=1-xyz-(1-x)(1-y)(1-z)=x+y+z-xy-xz-yz.
+\]
+The unrestricted means $p_k$ satisfy $p_0=1/2$ and
+$p_{k+1}=3p_k(1-p_k)$. Put $p_*=2/3$. If $t=p_k-p_*$, the deviation
+two levels later is $t(1-18t^2-27t^3)$. On $0<|t|\le1/6$ the
+factor is positive and strictly below one. Applied to the even
+subsequence starting at $t=-1/6$, this gives convergence to zero
+by continuity; the odd subsequence follows by the one-step formula.
+In particular $p_k\to p_*$.
+
+For $0<p<1$ and $r=\sqrt2$ define
+\[
+ V_p(q)=
+ \begin{cases}
+ r(p-q)/p, &q\le p,\\
+ (q-p)/(1-p), &q\ge p.
+ \end{cases}
+\]
+It costs $r$ to force a zero and one to force a one in this potential.
+The choice reflects the different ways in which the gate can become
+constant.
+
+\begin{lemma}\label{step}
+At $p=p_*$ and for all $x,y,z\in[0,1]$,
+\[
+ (3/\sqrt2)V_p(F(x,y,z))\le V_p(x)+V_p(y)+V_p(z).
+\]
+For each fixed $\lambda<3/\sqrt2$ the corresponding inequality
+with $\lambda V_{p_{k+1}}$ on the left and $V_{p_k}$ on the right
+holds at every sufficiently large level.
+\end{lemma}
+\begin{proof}
+Cut each input interval at $p$. On each of the eight boxes,
+the left side minus the right side is separately convex:
+$F$ is affine in one input at a time, $V$ is convex, and the input
+terms are affine within each box. Its maximum is attained at a corner,
+by successive one-dimensional interpolation. At $p=p_*$ the following
+table gives all cases up to permutation. In the last column the numerator
+is the sum of the three input potentials and the denominator is the
+output potential.
+\[
+\begin{array}{c|c|c}
+(x,y,z)&F(x,y,z)&\text{ratio}\\\hline
+(0,0,0)&0&3\\
+(0,0,p)&p&\text{zero denominator}\\
+(0,0,1)&1&2r+1\\
+(0,p,p)&8/9&3r/2\\
+(0,p,1)&1&r+1\\
+(0,1,1)&1&r+2\\
+(p,p,p)&p&\text{both zero}\\
+(p,p,1)&5/9&6/r\\
+(p,1,1)&1/3&4/r\\
+(1,1,1)&0&3/r
+\end{array}
+\]
+The smallest finite ratio is $3/\sqrt2$. For smaller $\lambda$,
+every noncentral corner inequality is strict at $p_*$. These finitely
+many differences vary continuously with the input center $p$ and
+output center $3p(1-p)$. The central corner maps exactly to the new
+center, so both sides there remain zero. Convergence of $p_k$ and
+the same separate convexity argument prove the eventual statement.
+\end{proof}
+
+For a restriction $\rho$ fixing $t$ input bits, write
+$q_\rho=\Pr[f_k=1\mid\rho]$. Fix $K$ from Lemma~\ref{step}.
+At level $K$ the potential is at most $r t$: it vanishes when $t=0$
+and never exceeds $r$. The three child restrictions fix numbers of
+bits summing to $t$, and their outputs remain independent. Induction
+therefore gives for $k\ge K$
+\[
+ |q_\rho-p_k|\le V_{p_k}(q_\rho)\le r\lambda^{K-k}t. \tag{1}
+\]
+The bound is uniform over the locations and values fixed by $\rho$.
+
+\section{From bias to explicit tree size}
+Remove repeated queries from each path. Let $D$ be the depth of the leaf
+reached on a uniform input. At a leaf of mean $q$, every constant label
+has conditional error at least
+$\min(q,1-q)\ge\min(p_k,1-p_k)-|q-p_k|$.
+Averaging (1) gives
+\[
+ \E D\ \ge\ \frac{\lambda^{k-K}}{r}
+             \bigl(\min(p_k,1-p_k)-\epsilon\bigr).
+\]
+The parenthesis is bounded away from zero for large $k$.
+A leaf of depth $d$ has mass $2^{-d}$, so the entropy in bits of the
+reached leaf is $\E D\le\log_2(\#\text{leaves})$. This proves the
+uniform-error lower bound.
+
+The real multilinear degree doubles at each level. Indeed each
+product of two disjoint child functions has a nonzero monomial
+of doubled degree involving both child blocks, and none of the other
+summands has that same monomial. The affine change to sign coordinates
+preserves degree. If the Walsh support has size $m_k$, expanding $F$
+gives $m_{k+1}\le 3m_k+3m_k^2\le6m_k^2$ and $m_0=2$.
+Thus $\log m_k=O(2^k)$. Each coefficient is an integer divided by
+$2^{3^k}$ of magnitude at most one. Its signed numerator and a full
+frequency mask take $O(3^k)$ bits per term. These estimates give
+the claimed list length and complete the proof of Theorem~\ref{main}.
+
+\paragraph{Implication for learning.}
+For instance, take $\lambda=41/20$ and $\epsilon=1/16$. The ratio
+$(\lambda/2)^k$ diverges. Consequently even the output length of a
+generic compiler can exceed every polynomial in the Fourier input
+length, $n$, and $2^{\deg f}$. The separation also holds for sign-valued
+targets by replacing $f$ by $1-2f$. An algorithm that uses the
+additional promise of an $s$-leaf realization can still spend time
+polynomial in $s$. For this family $s$ must already be at least the
+approximation lower bound. The almost-polynomial learner \cite{almost}
+and the unrestricted open question are consistent with the theorem.
+
+\paragraph{Verification and background.}
+The construction and its exact degree are classical. The proof above
+uses uniform conditional means to handle approximate prediction; we
+have not established priority for this quantitative bound. The repository
+includes an exact finite computation of the smallest and largest
+conditional means at prescribed pin budgets and an independent enumeration
+of small restrictions. A Lean~4 certificate uses the rational potential
+with $r=7/5$ and checks all corners at $p=2/3$, including slack at
+$\lambda=41/20$. The limiting, interpolation and leaf-entropy arguments
+for the stated theorem are given here on paper.
+
+\begin{thebibliography}{4}
+\bibitem{open} G. Blanc, J. Lange, M. Qiao and L.-Y. Tan.
+Open problem: Properly learning decision trees in polynomial time?
+COLT, 2022. \href{https://arxiv.org/abs/2206.14431}{arXiv:2206.14431}.
+\bibitem{almost} G. Blanc, J. Lange, M. Qiao and L.-Y. Tan.
+Properly learning decision trees in almost polynomial time. FOCS 2021.
+\href{https://arxiv.org/abs/2109.00637}{arXiv:2109.00637}.
+\bibitem{km} E. Kushilevitz and Y. Mansour.
+Learning decision trees using the Fourier spectrum. SIAM J. Comput.
+22 (1993). \href{https://doi.org/10.1137/0222080}{doi:10.1137/0222080}.
+\bibitem{ns} N. Nisan and M. Szegedy. On the degree of Boolean functions
+as real polynomials. Comput. Complexity 4 (1994), 301--313.
+\href{https://web.vu.lt/mif/s.jukna/boolean/Nisan-Szegedy.pdf}{Paper}.
+\end{thebibliography}
+\end{document}
