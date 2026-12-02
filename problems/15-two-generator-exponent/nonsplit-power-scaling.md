@@ -43,3 +43,5 @@ There is also a shorter generating list for each bad horizontal element. Fix a w
 The [sparse calculation](local-test/nonsplit/scaling/README.md) works with individual word rows. Lean checks the integer scaling factor and its sign change modulo four. The full normal-span identification is a written group-theoretic proof. [Lean source](lean/NonsplitScaling.lean)
 
 Nazeeh Abdul-Hadi selected the question and set the verification and publication requirements. OpenAI Codex developed the nonsplit reduction and reproducibility checks.
+
+The [binary dependency calculation](nonsplit-even-relations.md) reduces the target comparison to a space of dimension 941 after all single-subgroup tests. Mixed dependencies remain open.
