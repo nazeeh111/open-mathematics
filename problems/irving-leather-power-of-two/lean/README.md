@@ -31,3 +31,5 @@ Run `lake env lean BoundaryGluing.lean`. All three axiom audits list only `prope
 Run `lake env lean PairWiring.lean`. Both printed axiom lists contain only `propext`, `Classical.choice` and `Quot.sound`. This proof supplies the single-level alignment step directly from the leaf permutation. Iterating it for nested color rewards still requires the weight expansion and collapse argument in the research note.
 
 [Order-eight quadrant formalization](Quadrant.md) gives the fixed-participant-set theorem and the 268/260 bound from the classified local counts.
+
+[External size-four proof and independent exact replay](ExternalFour.md) records the separate Lean 4.33.1 kernel verification of the unrestricted equality M(4)=10 and its axiom audit.

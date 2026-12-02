@@ -37,7 +37,7 @@ The exact root was rechecked before this investigation. Its R2 lower-bound step 
 
 The [order-eight certificate](schedules/best.json) contains both sides' complete rankings and every one of its 268 distinct stable matchings. The [independent checker](schedules/verify.py) enumerates all 40,320 bijections. The count meets the conjectured value.
 
-[Lean 4 verification](lean/README.md) covers the unrestricted equalities at sizes one and two, ten distinct stable matchings at size four, and algebraic and wiring steps of the recursive theorem. Lean also checks fixed matched-participant sets in unbalanced markets and the final arithmetic of the [balanced-cut theorem](lean/Quadrant.md). The finite size-four upper bound uses a mathematical reduction plus exhaustive Python. The complete recursive extremal argument is written in mathematics. The full upstream all-k declaration remains unproved.
+[Lean 4 verification](lean/README.md) covers the unrestricted equalities at sizes one and two, ten distinct stable matchings at size four, and algebraic and wiring steps of the recursive theorem. Lean also checks fixed matched-participant sets in unbalanced markets and the final arithmetic of the [balanced-cut theorem](lean/Quadrant.md). An [independent local replay of the external proof](lean/ExternalFour.md) verified the unrestricted equality M(4)=10 in Lean 4.33.1 and printed only standard axioms. The finite size-four upper bound also has a separate Python enumeration. The complete recursive extremal argument is written in mathematics. The full upstream all-k declaration remains unproved.
 
 ## Where the upper-bound argument stops
 
