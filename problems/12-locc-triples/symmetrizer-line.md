@@ -1,0 +1,48 @@
+# A six-equation sign test for one-way discrimination
+
+The [two hollowing bases](hollow-section.md) can generically be found without solving for twenty projective points. A six-by-eight linear system gives a projective line of two-by-two-by-two tensors. The sign of a binary quadratic discriminant on this line decides whether a given party can initiate a perfect one-way protocol. In the negative case, turning the two nonorthogonal bases directly into product measurement outcomes fails even for a single accepting effect. Neither fact excludes protocols using other measurements and feedback.
+
+## Three matrix pencils and their secant
+
+Normalize the encodings to $I,W,V$, and write $H=W^*V$. For a simple relative $U$ let
+$$
+ \mathcal S_U=\{S:S^T=S,\ U^TS+SU=0\}.
+$$
+In a unitary eigenbasis the four eigenvalues come in two distinct opposite pairs. A form in these coordinates has only the two off-diagonal swap blocks, one per pair, with arbitrary complex coefficients. Thus $\dim_{\mathbb C}\mathcal S_U=2$. The inverse of an invertible form for $W$ belongs to $\mathcal S_{W^T}$ and conversely. Define the linear map to skew matrices by
+$$
+ \mathcal S_{W^T}\otimes\mathcal S_V\otimes\mathcal S_H
+ \longrightarrow \Lambda^2\mathbb C^4,\qquad
+ K\otimes S\otimes T\longmapsto SKT-TKS .
+$$
+
+On a dense open subset of the strict chart its kernel has dimension two. Its projectivization contains exactly two decomposable tensors. These are the two resolutions from the hollow-section theorem in different coordinates.
+
+To see this, work in a similarity basis of a resolution. Every relative matrix $A$ and its inverse have zero diagonal. Assume all off-diagonal entries are nonzero, a generic condition verified below. The zero diagonal of the inverse says the three-by-three principal minors vanish. Thus, for every triangle of indices, the product of $-A_{ij}/A_{ji}$ around the triangle is one. These ratios determine nonzero $d_i$, up to a common scalar, with $d_j/d_i=-A_{ij}/A_{ji}$. The diagonal form $D=\operatorname{diag}(d_i)$ satisfies $A^TD+DA=0$. Transforming the three diagonal forms back by congruence gives invertible forms $K^{-1},S,T$. They obey $SKT=TKS$ because they were diagonal in one basis.
+
+The two resolutions give different projective tensor points. Indeed the common congruence basis diagonalizes $KS$ and $KT$ by similarity. If their joint eigenspaces are lines, those lines determine the resolution. If a joint eigenspace has dimension at least two, its restriction of $K^{-1}$ in this diagonal basis is nondegenerate. Complex orthogonal changes of basis in that space keep all three forms diagonal by congruence and yield infinitely many hollow idempotents: a relative matrix skew with respect to an invertible diagonal form has zero diagonal. This contradicts the finite eight-idempotent section. This argument uses simple *joint* eigenspaces and requires no separate simple-spectrum assumption on $KS$ alone.
+
+For genericity of the off-diagonal hypothesis, the [interval checker](feedback-chart/pencil/check_hollow_sections.py) verifies it on both physical bases of the all-elliptic input, in both directions, exhausting the possible orthogonal pairs. Vanishing of a matrix entry between two lines in a formal resolution is the equation $P_a A P_b=0$ for its idempotents. Existence of such a vanishing in a valid partition is closed on the finite ordered-root cover used in the hollow-section proof. Its exclusion is open and persists near the verified simple roots; the dual direction at the witness supplies the other chart sheet. The same rational-chart norm argument therefore makes the exclusion dense.
+
+Independently, [check_symmetrizer_line.py](check_symmetrizer_line.py) verifies rank six and a nonzero Cayley hyperdeterminant at a kernel vector by exact modular specialization on both sheets in both directions. These are rational nonvanishing tests: use the linear equations for the three form spaces in arbitrary complex bases, then their tensor kernel. Nonvanishing of the hyperdeterminant somewhere on the kernel is invariant under basis change of the pencils. Thus these requirements hold densely as well. The two tensors already constructed span the kernel, and the nonzero hyperdeterminant forces their two factors in *each* pencil to be independent (otherwise a flattening has rank one throughout the line). By three independent changes of basis the line becomes the span of $e_{000},e_{111}$, whose only product points are the endpoints. The modular calculation certifies no real sign.
+
+## Reading the real sign
+
+For each form pencil, normalize its two disjoint swap blocks in a unitary eigenbasis and denote the resulting forms in the original basis by $E_1,E_2$. Use the real coordinates spanned by $E_1+E_2$ and $i(E_1-E_2)$. Their nonzero real linear combinations are proportional to symmetric unitaries. In these coordinates ordinary conjugation of a projective invertible form gives $(S^*)^{-1}$: in the swap-block coefficients it exchanges and conjugates the two coefficients up to scale. This also applies in the inverse pencil.
+
+Taking the adjoint of a resolution exchanges its similarity basis $X$ with $X^{-*}$. Under this operation each of the three forms changes projectively to its inverse adjoint, as is seen by writing it as $X^{-T}DX^{-1}$ and using uniqueness of the diagonal form. Thus the kernel line is real in the specified coordinates. Its two product points are both real when one-way discrimination succeeds; conjugation exchanges them when it fails. In the first case adjoint preserves each resolution, and in the second it exchanges the two. This uses the zero-or-eight theorem.
+
+Take a real kernel vector with slices $A,B$ and compute the discriminant of $\det(A+zB)$ as a binary quadratic, including its leading and constant coefficients. Test another vector on the line if the result is zero. For a sum of two pure tensors the discriminant equals the product of the three squared two-by-two factor determinants times the square of the product of the two scalar coefficients. This follows by expanding the determinant of a sum of two rank-one matrices and then the discriminant of the resulting product of two linear forms. [Lean identities](lean/mathlib/SecantTensor.lean)
+
+For two real endpoints all three factors can be chosen real, giving **positive sign** away from the endpoints. For conjugate endpoints one can take conjugate factor vectors and conjugate scalar coefficients. Each of the three factor determinants is then nonzero and purely imaginary, so their squared product gives **negative sign**. These signs decide the original one-way question on the generic locus. Equivalently one may assemble the linear system directly in these real coordinates, stacking the real and imaginary parts of the skew entries. It has real rank six there. At a simple-spectrum input local unitary eigenvectors can be chosen continuously; the vanishing of all real seven-row minors persists by density even at points where the rank drops. Exceptional inputs still admit the original [hollow-ray test](hollow-ray.md).
+
+[check_secant_sign.py](feedback-chart/pencil/check_secant_sign.py) constructs the two real swap-block generators by rational enclosures of the eigenvalues and spectral projections. A numerical pivot choice proposes six rows and columns; rational interval elimination proves invertibility and bounds the selected kernel vector. The independently known feedback-required fixture has discriminant in $(-0.028766,-0.028764)$; the all-elliptic one-way fixture gives $(0.0020366,0.0020368)$. The magnitudes depend on the chosen bases and kernel scaling.
+
+## Why the oblique basis vectors do not give a POVM directly
+
+On the generic feedback side, denote the two resolutions by $P_a$ and $P_a^*$. Normalize the desired label to $I$. The vectors $g_a=\operatorname{vec}P_a$, $h_a=\operatorname{vec}P_a^*$ are product detectors for this label: their inner products with the other labels vanish by the formal hollow equations, and their inner product with $\operatorname{vec}I$ is one. They exhaust the product directions in the union of their two linear spans because rank in either similar diagonal algebra is the number of nonzero diagonal entries.
+
+In fact there is a quantitative gap. Let $M\preceq I$ be any positive combination of those eight product projectors. Adjoint on vectorized matrices is antiunitary, fixes $\operatorname{vec}I/2$, and exchanges each pair of atoms. Average the effect with its adjoint-conjugate. The acceptance probability is unchanged, and the two weights on each pair now have a common value $r_a$. The matrix with columns $\sqrt{r_a}g_a,\sqrt{r_a}h_a$ is a contraction since its product with its adjoint is the averaged effect. Apply it to the unit coefficient vector supported equally on the two columns of pair $a$. Since $g_a^*h_a=1$, this gives $r_a(1+\|P_a\|_{\rm F}^2)\le1$. Thus
+$$
+ \langle\Phi_4,M\Phi_4\rangle\le \frac12\sum_{a=1}^4 (1+\|P_a\|_{\rm F}^2)^{-1}<1 .
+$$
+Each rank-one idempotent has squared Frobenius norm at least one, with equality only for an orthogonal projector. This inequality needs no uniqueness assumption about other resolutions. The twelve trace-zero atoms can be included in the test: deleting them preserves acceptance probability and only reduces the effect. On the [exact feedback example](real-pencil-components.md) the checker proves the right side is less than $0.94$. Consequently even limits of accepting effects supported on this full twenty-point construction have a positive gap. Normalizing any designated label by a local unitary gives the same bound. General product detectors for that label form a larger continuous set, and other first measurements remain available.

@@ -43,3 +43,5 @@ A [follow-up structural attempt](parallel-replacement.md) gives an exact boundar
 [Two-edge cuts](two-edge-cut.md) characterizes the obstruction to gluing with the cap color and handles cuts with a five-colorable capped shore when neither cap lies in a triple edge. A pair of simple bridgeless cubic shores fails all 25,920 choices of relative permutation and seam colors for fixed interiors.
 
 [Doubled edges on short cycles](short-doubled-cycles.md) excludes a doubled edge on a simple cycle of length at most five in a smallest counterexample and characterizes the failure of the shorter-path extension.
+
+[Triangle expansion](triangle-expansion.md) restores a triangle with six colors when its contraction has a locally missing color. A simple cubic example requires exterior recoloring from a prescribed six-coloring.

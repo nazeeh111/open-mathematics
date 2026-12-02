@@ -263,6 +263,40 @@ theorem marked_ring_exists (m : Fin 5) (b c : Expr) :
   exact ⟨x,y,z,ok.1.1.1,grammar_closure b y ok.1.1.2,
     grammar_closure c z ok.1.2,ok.2⟩
 
+/-- All port patterns of a strip after appending one elementary column.
+Only the nine pairings in `states` are possible output codes. -/
+def appendColumn (left : List Nat) : List Nat :=
+  (List.range states.length).filter fun target =>
+    left.any fun x => (codes .A).any fun y => seriesOK x y target
+
+/-- Exact unmarked signatures indexed by the number of columns after the first. -/
+def stripSignature : Nat → List Nat
+  | 0 => codes .A
+  | n + 1 => appendColumn (stripSignature n)
+
+theorem strip_two : appendColumn (codes .A) = codes .B := by decide
+theorem strip_three : appendColumn (codes .B) = stronger .A := by decide
+theorem strip_four : appendColumn (stronger .A) = codes .B := by decide
+
+/-- Every positive even length and every odd length at least three have
+exactly the two- and three-column signatures, respectively. -/
+theorem strip_parity (k : Nat) :
+    stripSignature (2*k+1) = codes .B ∧
+    stripSignature (2*k+2) = stronger .A := by
+  induction k with
+  | zero =>
+    constructor
+    · exact strip_two
+    · exact (congrArg appendColumn strip_two).trans strip_three
+  | succ k ih =>
+    have evenStep : stripSignature (2*(k+1)+1) = codes .B := by
+      rw [show 2*(k+1)+1 = (2*k+2)+1 by omega, stripSignature, ih.2, strip_four]
+    constructor
+    · exact evenStep
+    · rw [show 2*(k+1)+2 = (2*(k+1)+1)+1 by omega, stripSignature, evenStep, strip_three]
+
+#print axioms strip_parity
+
 #print axioms series_table
 #print axioms transpose_table
 #print axioms unmarked_table
