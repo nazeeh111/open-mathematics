@@ -28,7 +28,7 @@ If every column is ordered $A<B<C$ or $C<B<A$, all locally valid longitudinal co
 
 For a run of identically oriented columns bracketed by opposite orientations, cancellation in the middle-row direction word gives an explicit sufficient folding condition. [Construction and limits of erasure](two-cap-reduction.md)
 
-A polynomial-size signed linear program gives a necessary test on unrestricted inputs. It excludes two grids that pass four-endpoint propagation. On a foldable seven-column grid, it admits a half-integral point outside the convex hull of every valid layer order. Whether its feasibility decides unrestricted folding remains open. [Proof, certificates and Lean scope](signed-lp.md)
+A polynomial-size signed linear program gives a necessary test on unrestricted inputs. It excludes grids that pass four-endpoint propagation, including one that survives branching on both directions of every unresolved comparison. On a foldable seven-column grid, it admits a half-integral point outside the convex hull of every valid layer order. Whether its feasibility decides unrestricted folding remains open. [Proof, certificates and Lean scope](signed-lp.md)
 
 ## Problem and literature check
 

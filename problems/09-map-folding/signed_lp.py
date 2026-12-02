@@ -17,6 +17,9 @@ SEED_OBSTRUCTIONS = (
 EXCLUSIONS = Path(__file__).with_name("signed_lp_exclusions.json")
 
 
+SPLIT_OBSTRUCTION = "10001001011010011000010110110101001001001000010101000101101101"
+
+
 def dimensions(labels):
     width, extra = divmod(len(labels) + 3, 5)
     if extra or not width or set(labels) - {"0", "1"}:
@@ -142,7 +145,7 @@ def verify_exclusions():
     y >= 0, y^T A = 0, y^T b = -1 on an infeasible core.
     """
     certificates = json.loads(EXCLUSIONS.read_text())
-    if tuple(entry["labels"] for entry in certificates) != SEED_OBSTRUCTIONS:
+    if tuple(entry["labels"] for entry in certificates) != (*SEED_OBSTRUCTIONS, SPLIT_OBSTRUCTION):
         raise ValueError("unexpected exclusion fixtures")
     for certificate in certificates:
         labels = certificate["labels"]
