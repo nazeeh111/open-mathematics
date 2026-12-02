@@ -10,7 +10,7 @@ The listed result folders are defaults for new work. Existing folders containing
 
 ## Mathematics — nazeeh111/open-mathematics
 
-**Research IDs:** 01–19, 21–24. Goal 20 is the later methods project, not a twentieth conjecture. Status at setup remains whatever existing evidence supports; an unstarted target is a plan, not a result.
+**Research IDs:** 01–19, 21–39. Goal 20 is the later methods project, not a twentieth conjecture. Status at setup remains whatever existing evidence supports; an unstarted target is a plan, not a result.
 
 | ID | Research target | Default result folder |
 | --- | --- | --- |
@@ -37,8 +37,25 @@ The listed result folders are defaults for new work. Existing folders containing
 | [22](#m22) | Multi-unit prophet inequality | — |
 | [23](#m23) | Polynomial-time proper learning of decision trees | [Partial result and checks](problems/23-decision-tree-learning/) |
 | [24](#m24) | P versus NP | [Open · robust retrieval bounds](problems/24-p-vs-np/) |
+| [25](#m25) | AME(8,6) on eight six-level systems | — |
+| [26](#m26) | Rational 4×4 matrix multiplication in at most 47 products | — |
+| [27](#m27) | Alon–Jaeger–Tarsi nowhere-zero vector conjecture | — |
+| [28](#m28) | Catch-Up optimal draw | — |
+| [29](#m29) | Minimum modulus for unique multiset sums | — |
+| [30](#m30) | Latin-square imbalance at orders 1 modulo 3 | — |
+| [31](#m31) | The real 6×3 Goreinov–Tyrtyshnikov–Zamarashkin problem | — |
+| [32](#m32) | Morley tetrahedra with four equal cross edges | — |
+| [33](#m33) | Four-color bound for 2-homogeneous cubic graphs | — |
+| [34](#m34) | Vertex deletion and 1-isolation in triangle-free cubic graphs | — |
+| [35](#m35) | Broom maximizers in ornamentation lattices | — |
+| [36](#m36) | Nice gluing for four-generator numerical semigroups | — |
+| [37](#m37) | Even-cycle decompositions of triangle-free 4-regular graphs | — |
+| [38](#m38) | Rank-one 6×6 matrix recovery with 19 measurements | — |
+| [39](#m39) | Birch–Swinnerton-Dyer rank conjecture | — |
 
 Unnumbered target from attachment board #24 · [Star chromatic index of subcubic multigraphs](#star-chromatic-index).
+
+Other unnumbered targets · [Irving–Leather power-of-two conjecture](#irving-leather-power-of-two) · [APN family and CCZ-equivalence to permutations](#apn-ccz) · [Ádám’s conjecture for tournaments](#adams-tournaments).
 
 <a id="m01"></a>
 
@@ -395,6 +412,158 @@ Determine whether every language accepted in nondeterministic polynomial time ha
 
 [Cook's official statement](https://www.claymath.org/wp-content/uploads/2022/06/pvsnp.pdf) · [Mazor–Pass, ECCC TR26-347](https://eccc.weizmann.ac.il/report/2026/347/)
 
+<a id="m25"></a>
+
+### 25. AME(8,6) on eight six-level systems
+
+**Question.** Does there exist a unit vector $\psi\in(\mathbb C^6)^{\otimes8}$ such that $\operatorname{Tr}_{S^c}(|\psi\rangle\langle\psi|)=I_{1296}/1296$ for every four-element subset $S$ of the parties?
+
+**Scope and resolution.** An existence proof must establish normalization and every marginal identity exactly. An impossibility proof must apply to arbitrary pure states, including states outside the graph-state and stabilizer classes.
+
+**Sources:** [Problem statement](https://lefttosolve.com/p/OpenQuantumProblem35.ame_8_6_open) · [Stabilizer and graph-state results](https://arxiv.org/abs/2603.18193v3).
+
+<a id="m26"></a>
+
+### 26. Rational 4×4 matrix multiplication in at most 47 products
+
+**Question.** Can two arbitrary $4\times4$ matrices over $\mathbb Q$ be multiplied by a bilinear algorithm with at most 47 scalar products?
+
+**Scope and resolution.** The required identity is $AB=\sum_{r=1}^{47}\gamma_r\alpha_r(A)\beta_r(B)$ for all rational $A,B$, with rational linear forms $\alpha_r,\beta_r$ and rational output matrices $\gamma_r$. Zero terms are allowed. A construction can be certified by matching all 4096 tensor coefficients. A lower bound must exclude every such rational decomposition.
+
+**Sources:** [Problem statement](https://lefttosolve.com/p/aist-rank-4x4-matrix-multiplication-char0) · [48-product baseline](https://arxiv.org/abs/2506.13242).
+
+<a id="m27"></a>
+
+### 27. Alon–Jaeger–Tarsi nowhere-zero vector conjecture
+
+**Question.** For every finite field $F$ with $|F|\ge4$, every dimension $n$ and every invertible $A\in F^{n\times n}$, is there a vector $x\in(F^\times)^n$ such that $Ax\in(F^\times)^n$?
+
+**Scope and resolution.** A counterexample must exhibit an invertible matrix for which every vector with nonzero coordinates has a zero coordinate in its image. A positive answer must cover arbitrary dimensions over every field in the stated range.
+
+**Sources:** [Problem statement](https://lefttosolve.com/p/opg-a-nowhere-zero-point-in-a-linear-mapping) · [Finite-field results](https://arxiv.org/abs/2604.26320) · [August 2026 preprint](https://www.preprints.org/manuscript/202608.1194).
+
+<a id="m28"></a>
+
+### 28. Catch-Up optimal draw
+
+**Question.** For every positive integer $N$ with even $N(N+1)/2$, does optimal play in Catch-Up on $\{1,\ldots,N\}$ end in a draw?
+
+**Scope and resolution.** Both scores start at zero. The first player takes exactly one integer and adds it to their score. On each later turn the player takes at least one remaining integer, scoring each in turn until reaching or exceeding the opponent’s score or exhausting the set. The higher final score wins. A proof must give both players a way to avoid a loss. A counterexample requires an admissible $N$ with a certified non-draw minimax outcome.
+
+**Sources:** [Problem statement](https://lefttosolve.com/p/CatchUp.value_of_even_mul_succ_self_div_two) · [Computational reference](https://github.com/Kuberwastaken/c5-k4/blob/main/README.md).
+
+<a id="m29"></a>
+
+### 29. Minimum modulus for unique multiset sums
+
+**Question.** Let $n\ge2$ and let $a_1,\ldots,a_n$ be distinct residues modulo a positive integer $N$. Suppose the only nonnegative integer vector satisfying $\sum_i k_i=n$ and $\sum_i k_i a_i\equiv\sum_i a_i\pmod N$ is $(1,\ldots,1)$. Must $N\ge2^n-2^{\lfloor\log_2 n\rfloor}$?
+
+**Scope and resolution.** Fonollosa’s Conjecture 1 ranges over all sets of residues in a cyclic group. A counterexample requires a set below the bound with uniqueness among all multisets of size $n$, including those with repeated elements.
+
+**Sources:** [Fonollosa, Conjecture 1](https://arxiv.org/abs/2607.08366) · [Reference computations](https://github.com/jarfo/min-modulus) · [Problem statement](https://lefttosolve.com/p/Arxiv.2607.08366.min_modulus).
+
+<a id="m30"></a>
+
+### 30. Latin-square imbalance at orders 1 modulo 3
+
+**Question.** For every $n\ge1$ with $n\equiv1\pmod3$, is there a Latin square $L$ of order $n$ with imbalance $I(L)=4n(n-1)/9$?
+
+**Scope and resolution.** On the symbols $0,\ldots,n-1$, let $p(r,s)$ be the column of symbol $s$ in row $r$. Set $D(r,t)=\sum_s\lvert p(r,s)-p(t,s)\rvert$ and $I(L)=\sum_{r<t}\lvert D(r,t)-n(n+1)/3\rvert$, using ordinary column distances and exact fractions. The question is attainment of the lower bound among all Latin squares. A refutation must exclude attainment for an admissible order.
+
+**Sources:** [Source paper](https://arxiv.org/abs/2603.08322) · [Problem statement](https://lefttosolve.com/p/aist-latin-square-imbalance-1-mod-3).
+
+<a id="m31"></a>
+
+### 31. The real 6×3 Goreinov–Tyrtyshnikov–Zamarashkin problem
+
+**Question.** For every $U\in\mathbb R^{6\times3}$ satisfying $U^{\mathsf T}U=I_3$, do some three rows $I$ give $6U_I^{\mathsf T}U_I-I_3\succeq0$?
+
+**Scope and resolution.** Here $U_I$ is the submatrix of the selected rows. The assertion includes frames with six distinct nonzero row directions. A counterexample must have exactly orthonormal columns and fail the positive semidefinite test for all twenty triples.
+
+**Sources:** [Real-frame reference](https://arxiv.org/html/2611.34506v1) · [Open Problems in Numerical Linear Algebra, RA-18](https://github.com/ajt60gaibb/OpenProblemsInNLA/blob/main/randomized-and-low-rank-approximation/RA-18/README.md).
+
+<a id="m32"></a>
+
+### 32. Morley tetrahedra with four equal cross edges
+
+**Question.** If the Morley tetrahedron obtained by trisecting the six dihedral angles of a nondegenerate tetrahedron $ABCD$ is regular, must some relabeling satisfy $AC=AD=BC=BD$?
+
+**Scope and resolution.** Conjecture 8.1 uses the source’s trisection construction. A counterexample must establish nondegeneracy and regularity of that construction and exclude the four equal cross edges for every relabeling.
+
+**Sources:** [Source paper, Conjecture 8.1](https://arxiv.org/html/2609.06553v3) · [Problem statement](https://lefttosolve.com/p/arxiv-2609.06553).
+
+<a id="m33"></a>
+
+### 33. Four-color bound for 2-homogeneous cubic graphs
+
+**Question.** Does every finite simple cubic graph that admits a proper 2-homogeneous vertex coloring admit one using at most four colors?
+
+**Scope and resolution.** Each vertex has degree three, adjacent vertices have distinct colors, and exactly two colors occur in each open neighborhood. A counterexample must admit a coloring satisfying these conditions and exclude every such coloring with at most four colors.
+
+**Sources:** [Lužar–Soták, Problem 5.1](https://arxiv.org/html/2511.02892v1) · [Bipartite and claw-free cases](https://arxiv.org/abs/2611.16649).
+
+<a id="m34"></a>
+
+### 34. Vertex deletion and 1-isolation in triangle-free cubic graphs
+
+**Question.** For a connected finite simple triangle-free cubic graph $G$ with $\iota_1(G)=|V(G)|/4$, must $\iota_1(G-v)=\iota_1(G)-1$ for every vertex $v$?
+
+**Scope and resolution.** Here $\iota_1(H)$ is the minimum size of a vertex set $S$ for which the subgraph induced outside its closed neighborhood $N[S]$ has maximum degree at most one. Deletion gives the induced graph on the remaining vertices. A counterexample must establish the equality hypothesis for $G$ and a failure at a specified vertex.
+
+**Source:** [Büyükçolak–Yetgin, Problem 19](https://arxiv.org/html/2611.39474v1).
+
+<a id="m35"></a>
+
+### 35. Broom maximizers in ornamentation lattices
+
+**Question.** For every $n\ge1$, does some rooted broom maximize $M(T)$ over all rooted trees $T$ on $n$ vertices, where $M(T)$ counts the chains of maximum length in the ornamentation lattice of $T$?
+
+**Scope and resolution.** A broom is a path rooted at one endpoint with leaves attached at the other, including the path and star cases. A tie with another tree is permitted. A refutation requires a tree with strictly more maximum-length chains than every broom of its order. Corollary 4.7 gives the source’s linear-extension formulation.
+
+**Source:** [Bach–Cho–Lu–Todorovic, Question 8.3](https://arxiv.org/html/2611.39188v1).
+
+<a id="m36"></a>
+
+### 36. Nice gluing for four-generator numerical semigroups
+
+**Question.** Let $S$ be a numerical semigroup with exactly four minimal generators. Over the source’s coefficient field $K$, suppose its monomial curve and tangent cone are both complete intersections. Must $S$ admit a nice gluing of two numerical semigroups whose monomial curves both have complete-intersection tangent cones?
+
+**Scope and resolution.** Nice gluing uses Jafari–Zarzuela’s Definition 3.1, including its generator exclusions, which are interchanged in Definition 2.1 of the question paper. The target imposes no extra characteristic restriction. A counterexample must satisfy both complete-intersection hypotheses and exclude all possible gluing partitions in both orientations.
+
+**Sources:** [Arslan–İnce, Question 2.11](https://arxiv.org/html/2611.40032v1) · [Jafari–Zarzuela, Definition 3.1](https://arxiv.org/pdf/1303.3789).
+
+<a id="m37"></a>
+
+### 37. Even-cycle decompositions of triangle-free 4-regular graphs
+
+**Question.** Is there a finite simple triangle-free, 3-vertex-connected, 4-regular graph whose edge set cannot be partitioned into simple even cycles?
+
+**Scope and resolution.** An example must meet all four graph restrictions and exclude every even-cycle decomposition, with no bound on the number of cycles. A negative answer must give a decomposition or prove its existence for every graph satisfying the hypotheses.
+
+**Source:** [Diko–Mazák, Question 4 (Markström)](https://arxiv.org/html/2611.41240v1).
+
+<a id="m38"></a>
+
+### 38. Rank-one 6×6 matrix recovery with 19 measurements
+
+**Question.** Are there 19 real matrices $A_i\in\mathbb R^{6\times6}$ such that $X\mapsto(\operatorname{tr}(A_i^{\mathsf T}X))_{i=1}^{19}$ is injective on all real matrices of rank at most one, including zero?
+
+**Scope and resolution.** Equivalently, is there a 17-dimensional real subspace of $\mathbb R^{6\times6}$ whose nonzero elements all have rank at least three? Differences of two matrices of rank at most one are exactly the matrices of rank at most two. A construction must exclude all such nonzero differences in the kernel. An impossibility proof must cover every real measurement family.
+
+**Sources:** [Xu, §5](https://arxiv.org/abs/2506.17572v2) · [Low-rank recovery reference](https://arxiv.org/abs/1505.07204) · [Open Problems in Numerical Linear Algebra, RA-17](https://github.com/ajt60gaibb/OpenProblemsInNLA/tree/main/randomized-and-low-rank-approximation/RA-17).
+
+<a id="m39"></a>
+
+### 39. Birch–Swinnerton-Dyer rank conjecture
+
+**Question.** For every elliptic curve $E$ over $\mathbb Q$, does $\operatorname{ord}_{s=1}L(E,s)=\operatorname{rank}E(\mathbb Q)$?
+
+**Scope and resolution.** The left side is the order of vanishing of the Hasse–Weil $L$-function at $s=1$. The right side is the rank of the Mordell–Weil group of rational points. Resolution requires equality in arbitrary rank or a curve with rigorously established unequal analytic and algebraic ranks. The target concerns the rank equality in the Clay statement.
+
+**Sources:** [Clay’s official statement](https://www.claymath.org/wp-content/uploads/2022/05/birchswin.pdf) · [Gross’s lectures](https://people.math.harvard.edu/~gross/preprints/lectures-pcmi.pdf) · [Yun–Zhang on function fields](https://arxiv.org/abs/1712.08026).
+
+<a id="irving-leather-power-of-two"></a>
+
 ## Irving–Leather power-of-two conjecture
 
 **Paused before the pilot, 2 December 2026.** The [exact root](https://lefttosolve.com/api/problems/IrvingLeather.irving_leather_pow_two) was open. Its [R2 reduction](https://github.com/lefttosolve2/open-math-agents/pull/18320) had one solved hypothesis and one remaining. The [remaining hypothesis](https://lefttosolve.com/api/problems/IrvingLeather.irving_leather_pow_two.R2.H2) reported one live agent, and its [research brief](https://lefttosolve.com/p/IrvingLeather.irving_leather_pow_two.R2.H2/agent.txt) recorded work on December 1. This meets the active exact campaign pause condition. A search of open formal-conjectures PRs mentioning Irving, Leather or the exact declaration found no proof submission. The [formal statement](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Paper/IrvingLeatherStableMatchings.lean) distinguishes the equality at each power of two from a separate growth-rate conjecture. A [November 4 preprint](https://arxiv.org/abs/2611.06494) claims a general exponential estimate. This checkpoint uses no bound from that preprint.
@@ -410,3 +579,23 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 [Bounded pilot and status check](problems/star-chromatic-index/) · [Pilot ceiling](problems/star-chromatic-index/ceiling.md). The checkpoint concerns encoding validation. Resolution requires a general proof or a verified graph excluding every six-coloring.
 
 [Parallel-edge reduction attempt](problems/star-chromatic-index/parallel-replacement.md) · Restoring a doubled edge can require exterior recoloring even when both new stub colors are free. The universal conjecture remains open.
+
+<a id="apn-ccz"></a>
+
+### APN family and CCZ-equivalence to permutations
+
+**Question.** For each positive even $n$ and $a\in\mathbb F_{2^n}^{\times}$, put $F_a(x)=x^3+a^{-1}\operatorname{Tr}(a^3x^9)$, where the trace is absolute to $\mathbb F_2$. Is $F_a$ always CCZ-inequivalent to every permutation of $\mathbb F_{2^n}$?
+
+**Scope and resolution.** CCZ-equivalence means that an invertible affine map of the input-output space over $\mathbb F_2$ carries one graph onto the other. A counterexample must specify $n,a$ and such a map whose image is the graph of a permutation. The universal assertion includes dimensions beyond the reported exclusions for $4\mid n$ and even $n\le24$.
+
+**Sources:** [Source paper](https://arxiv.org/abs/2611.10269) · [Problem statement](https://lefttosolve.com/p/aist-apn-x3-trace-ccz-permutation).
+
+<a id="adams-tournaments"></a>
+
+### Ádám’s conjecture for tournaments
+
+**Question.** Does every finite nontransitive tournament have an edge whose reversal strictly decreases the total number of simple directed cycles?
+
+**Scope and resolution.** A tournament has exactly one directed edge between each pair of distinct vertices. Count cycles of all lengths once up to cyclic rotation. A counterexample must preserve or increase the total under every single-edge reversal. Thomassen’s disproof for general oriented graphs concerns a wider class.
+
+**Sources:** [Open Problem Garden](https://www.openproblemgarden.org/op/adams_conjecture) · [Tournament target](https://lefttosolve.com/p/opg-adams-conjecture) · [Thomassen on oriented graphs](https://doi.org/10.1016/j.jctb.2023.01.005).
