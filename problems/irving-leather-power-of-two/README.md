@@ -2,6 +2,10 @@
 
 **Partial result, 2 December 2026.** For complete strict preferences the unrestricted equality remains open. For every k the maximum **within recursively split Latin schedules** is exactly a_k. At eight people per side this gives 268. The proof permits independent partitions in the four quadrants at every depth and cycles of arbitrary length at the joins. A finite extension permits any eight-person blocks whose transitions are paired exchanges.
 
+**At order eight, the maximum over all Latin profiles is 268.** In this class the two one-based ranks of every pair sum to nine. A meet-in-the-middle enumeration over 194 graph classes covers every ordered Latin square. When the graph formed by the first four rounds is connected, the sharp maximum is 250. A separate argument allows arbitrary independent rankings inside four quadrants of size four and again gives a sharp bound of 268. The unrestricted upper bound remains open.
+
+[Complete Latin enumeration](latin-half.md) · [Connected case](latin-connected.md) · [Balanced-cut proof](quadrant-cut.md) · [Unrestricted threshold decision](history-decision.md)
+
 [Four-block extremal argument](splice.md) · [Recursive theorem](recursive.md) · [Eight-person block extension](paired-boundary.md) · [Independent review](review.md)
 
 ## Exact question and status
@@ -18,6 +22,11 @@ The exact root was rechecked before this investigation. Its R2 lower-bound step 
 |---|---:|---|
 | All order-four profiles, through normalized rotation histories | Maximum 10; 1,859 histories checked against direct enumeration | [Argument and complete witness](size-four.md) |
 | Order-eight profiles with at most nine rotations of length two | At most 265 | [Rotation bound](upper.md) |
+| All order-eight complementary-rank Latin profiles | Maximum 268; connected first half has maximum 250 | [Finite proof](latin-half.md) |
+| Opposite home/away group priorities with arbitrary quadrant rankings | Maximum 268, or at most 260 with a subextremal quadrant | [Sharp cut](quadrant-cut.md) |
+| Order-eight profiles with at most 44 stable pairs | At most 261 by the finite-degree bound | [Calculation](cut-ranges.md) |
+| Four incomparable swaps with preceding and succeeding components of size at most six | At most 268 | [Boundary computation](cut-six.md) |
+| Profiles retaining seven ordered rounds of the canonical XOR construction | Maximum 268 for each deleted round | [Gap search](gap-search.md) |
 | All order-eight Latin schedules with only paired transitions | Maximum 268; 24,576 schedules after normalizing the first transition | [Boundary certificate](paired-boundary.md) |
 | Order-eight Latin schedules with one length-eight cycle at the middle transition | At most 200 | [Three-transition bound](schedules/middle-cycle.md) |
 | Order-eight ordered XOR schedules within two intercalate trades | Maximum 268; 145,668 distinct normalized tables after two successive trades, including returns | [Enumeration](schedules/README.md) |
@@ -27,10 +36,12 @@ The exact root was rechecked before this investigation. Its R2 lower-bound step 
 
 The [order-eight certificate](schedules/best.json) contains both sides' complete rankings and every one of its 268 distinct stable matchings. The [independent checker](schedules/verify.py) enumerates all 40,320 bijections. The count meets the conjectured value.
 
-[Lean 4 verification](lean/README.md) covers the unrestricted equalities at sizes one and two, ten distinct stable matchings at size four, and algebraic and wiring steps of the restricted theorem. The finite size-four upper bound uses a mathematical reduction plus exhaustive Python. The complete recursive extremal argument is written in mathematics. The full upstream all-k declaration remains unproved.
+[Lean 4 verification](lean/README.md) covers the unrestricted equalities at sizes one and two, ten distinct stable matchings at size four, and algebraic and wiring steps of the recursive theorem. Lean also checks fixed matched-participant sets in unbalanced markets and the final arithmetic of the [balanced-cut theorem](lean/Quadrant.md). The finite size-four upper bound uses a mathematical reduction plus exhaustive Python. The complete recursive extremal argument is written in mathematics. The full upstream all-k declaration remains unproved.
 
 ## Where the upper-bound argument stops
 
 The recursive proof controls the number of ways agents in a subset can advance through the schedule. Even a convex combination of canonical boundaries fails to bound every Latin profile on every subset. In the [eight-person example](boundary-obstruction.txt), men 0, 1 and 2 exchange among themselves in each of the first two transitions. Stopping before both, after the first, or after both gives at least three choices on those three men alone. A canonical boundary gives at most two on any triple, under every labeling. The example has 35 stable matchings by [direct enumeration](boundary-obstruction.py). It disproves this proposed intermediate domination property. It leaves the conjectured maximum intact.
 
-A general upper bound must handle profiles outside the recursive structure, including normalized chains of unsynchronized rotations. The order-eight rotation bound still permits profiles with ten or more swaps, and a local search around an attaining profile cannot exclude a distant witness. No claim of priority is made for the restricted results. Codex assisted with the mathematical arguments, code, computations and independent agent review.
+The [common-round reduction](common-rounds.md) transfers the Latin bound to profiles whose stable pairs are covered by disjoint stable matchings. The [finite decision encoding](history-decision.md) also covers cases without disjoint rounds.
+
+A general upper bound must handle profiles outside the recursive structure, including normalized chains of unsynchronized rotations. The [asynchronous half-history bound](async-envelope.md) still leaves 104 and 256 candidate endpoint pairs in two tested connected graphs. The order-eight rotation bound still permits profiles with ten or more swaps, and a local search around an attaining profile cannot exclude a distant witness. No claim of priority is made for the restricted results. Codex assisted with the mathematical arguments, code, computations and independent agent review.
