@@ -1,0 +1,38 @@
+# Certificate for the exponent-240 counterexample
+
+The two lines of [labels.txt](labels.txt) specify a character that vanishes on every bad eighth power and takes value two on the distinguished eighth power. The [paper](../../../../paper.pdf) constructs the finite group and proves why this character rules out every two-generated subgroup of exponent 240.
+
+## Replay
+
+Compile and run the standalone checker from this directory. It needs a C++17 compiler and its standard library.
+
+```sh
+c++ -std=c++17 -O2 -Wall -Wextra -pedantic verify.cpp -o verify
+./verify labels.txt
+```
+
+Expected output:
+
+```text
+3600 order-four images and 316 short bad images verified, including every kernel twist.
+Target x^8 has value 2 modulo four.
+```
+
+The [checker](verify.cpp) reconstructs the field of four elements, the affine group of order 15,360 and its ten matrix planes. The first data line contains 46,080 digits modulo four, one per graph edge. The second contains 1,800 binary coefficients indexed by plane, linear part and edge type. The SHA-256 of the two-line file is `bce48f424b459933e002f0b6f2b13f5e875443dd1eda59b70d69880f330a1df7`.
+
+## Why this covers all lifts
+
+For a signed word ending at a bad quotient element $q$, its fourth-power chain is the sum of four translates of its path. If $q$ has order four, the square $q^2$ is a rank-one translation. In a plane containing that translation, the odd entries in every edge orbit come in pairs. In any other plane the translation exchanges two orbits with the same coefficient, whose quadratic contributions cancel. As a result the value on the fourth-power chain is a linear function of the original path. For a short bad element the fourth-power chain is even and only the linear term contributes.
+
+For each bad image the checker computes the costs of all directed generator steps, integrates them along a spanning tree and checks the potential differences on every edge. Therefore all paths to the same image have the same cost. A direct evaluation on one path per image and on the distinguished target completes the check. The homomorphism on the full even-coordinate subgroup is equation (1) of the paper.
+
+## Reconstruct the search output
+
+The [deterministic search](derive.py) uses the [seven parity cochains](../parity/README.md) and 6,500 sampled equations to produce the labels. Run from this directory in the repository:
+
+```sh
+python3 -B derive.py > regenerated.txt
+cmp labels.txt regenerated.txt
+```
+
+The exhaustive replay above reads only the published labels. Its verdict is independent of how they were found.
