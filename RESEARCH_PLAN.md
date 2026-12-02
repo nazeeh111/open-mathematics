@@ -390,7 +390,7 @@ Recheck exact novelty before work and publication. Deliver a rigorous argument, 
 
 ### 23. Polynomial-time proper learning of decision trees
 
-[Verified partial result](problems/23-decision-tree-learning/) · [Paper](problems/23-decision-tree-learning/paper.pdf). The exact frontier for equivariant extensions limits one coding reduction strategy. A [second paper](problems/23-decision-tree-learning/adaptive-greediness.pdf) rules out the early-wide, late-narrow influence schedule at fixed error. A [joint-query algorithm](problems/23-decision-tree-learning/joint-queries.pdf) learns the hidden-variable family witnessing that bound, with a superpolynomial search on addressing functions. The general question remains open.
+[Verified partial result](problems/23-decision-tree-learning/) · [Paper](problems/23-decision-tree-learning/paper.pdf). The exact frontier for equivariant extensions limits one coding reduction strategy. A [second paper](problems/23-decision-tree-learning/adaptive-greediness.pdf) rules out the early-wide, late-narrow influence schedule at fixed error. A [joint-query algorithm](problems/23-decision-tree-learning/joint-queries.pdf) learns the hidden-variable family witnessing that bound, with a superpolynomial search on addressing functions. An [address-mask reduction](problems/23-decision-tree-learning/address-mask.pdf) proves that learning with persistent relevance and distinguishable coordinate pairs already suffices for arbitrary targets. The general question remains open.
 
 **Source links:** <https://arxiv.org/html/2206.14431> · <https://arxiv.org/abs/2109.00637> · <https://arxiv.org/html/2409.13096> · <https://arxiv.org/abs/2605.12983>
 

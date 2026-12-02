@@ -72,3 +72,10 @@ LEAN_PATH="$build_dir" nstack-extra lean GreedyAcceptance.lean
 nstack-extra lean -o "$build_dir/OrbitLearning.olean" OrbitLearning.lean
 LEAN_PATH="$build_dir" nstack-extra lean OrbitAcceptance.lean
 ```
+
+## Uniform lookup disagreement
+
+AddressMask.lean counts how often a mask difference changes a label when an untouched selector ranges uniformly over its addresses. If t of M data positions changed, the disagreement count is t or M−t, multiplied by the common fiber size for encoded selectors. The equal-fiber hypothesis comes from matrix resilience in the written proof. The certificate does not formalize that linear-algebra argument, the address-only transformations or the full learner reduction.
+
+    nstack-extra lean -o "$build_dir/AddressMask.olean" AddressMask.lean
+    LEAN_PATH="$build_dir" nstack-extra lean AddressMaskAcceptance.lean

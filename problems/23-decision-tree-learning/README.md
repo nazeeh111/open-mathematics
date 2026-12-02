@@ -4,6 +4,14 @@
 
 [Read the paper](paper.pdf) · [LaTeX source](paper.tex) · [Lean verification scope](lean/README.md)
 
+## Reducing the general problem to targets with persistent relevance
+
+The [address-mask paper](address-mask.pdf) ([LaTeX](address-mask.tex)) shows that a polynomial-time learner for the following promised targets would solve the original problem. In dimension N, fix any floor(log₂ N) or fewer bits. Every free bit still has influence at least 1/N, every double flip changes the target with probability at least 1/N, and every swap of distinct free coordinates changes it with probability at least 1/(2N).
+
+The reduction works for every original target. Two independent encoded lookups mask the labels. A membership query to the masked target needs one original query. Restricting a learned tree and removing the mask multiplies its leaf count by at most four. The paper proves the success and runtime bounds. The existence of a polynomial-time learner for this promised class remains open.
+
+[Mask and recovery driver](code/address_mask.py) · [Tests](code/test_address_mask.py) · [Lean certificate](lean/AddressMask.lean). Five tests check matrix distance, rank after restrictions, address transformations and the tree decoder. A seeded 16-row, 128-column matrix has minimum row-combination weight 36 against the required 19. The recovery driver accepts a learner as an argument. Its end-to-end toy test uses exhaustive lookup. The deterministic matrix construction and the full learning equivalence have written proofs.
+
 ## An ordinary-tree learner using joint queries
 
 The [joint-query paper](joint-queries.pdf) ([LaTeX](joint-queries.tex)) gives a constructive response to the influence lower bound below. It finds groups of coordinates by testing paired flips and swaps, then searches over block parities and counts. Its output is an ordinary tree. Given any s-leaf target, the proof bounds its uniform error by ε and its size by 9s/4 on the success event. The time bound has an additional factor R equal to the number of possible block states.
@@ -31,10 +39,11 @@ Section 4 identifies a separate sufficient condition on the algorithmic side. Su
 From this directory run the following commands with Python 3.10 or newer and Tectonic. The PDF is also buildable from the single LaTeX source with two standard LaTeX passes.
 
 ```sh
-(cd code && python3 -B -m unittest -v test_coset_fourier frontier deferred_greedy test_orbit_learner)
+(cd code && python3 -B -m unittest -v test_coset_fourier frontier deferred_greedy test_orbit_learner test_address_mask)
 tectonic paper.tex
 tectonic adaptive-greediness.tex
 tectonic joint-queries.tex
+tectonic address-mask.tex
 ```
 
 The seven parity-extension tests include 56,326 positive-α cases across dimensions zero through three, every function, subspace character and nonredundant leaf budget there. A separate optimum-tree recurrence checks the frontier formula for all budgets through ten-bit parity and for every positive-minimum-weight affine coset through three variables, maximizing over all equivariant completions up to overall sign. Seeded oracle tests and exact estimator checks exercise the constructive algorithm. Its returned list contains every coefficient at the target threshold on the confidence event. It may also contain coefficients down to half that threshold.
