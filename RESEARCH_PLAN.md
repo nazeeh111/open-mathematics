@@ -620,6 +620,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 [Matching contractions and covers](problems/star-chromatic-index/contraction-covers.md) gives the exact paired-trail test, a verified K₅ base case and a two-sheet obstruction persisting at arbitrarily large girth.
 
+[Contraction repairs](problems/star-chromatic-index/contraction-repair.md) gives a sharp three-edge correction on K₅ splittings. A family with 2k layers requires exactly k individual contraction exchanges.
+
 <a id="apn-ccz"></a>
 
 ### APN family and CCZ-equivalence to permutations
