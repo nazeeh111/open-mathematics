@@ -604,6 +604,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 [Common-neighbor reductions](problems/star-chromatic-index/common-neighbors.md). A minimum-order counterexample contains neither a diamond nor K₂,₃ as a subgraph.
 
+[Cubic completion and perfect matchings](problems/star-chromatic-index/cubic-completion.md). It suffices to solve connected cubic graphs with a perfect matching. A narrower equivalent family has at most one bridge and a specified end component whenever it has a bridge.
+
 <a id="apn-ccz"></a>
 
 ### APN family and CCZ-equivalence to permutations
