@@ -1,0 +1,17 @@
+# Which internal reversals work in every surrounding tournament?
+
+Fix a nonempty tournament H of order m and an arc e in H. Write Δ for the value after reversing e minus the original value. Write C for the total simple directed cycle count. Let h(j) count ordered lists of j nonempty, mutually vertex-disjoint directed paths in H. A one-vertex path is allowed. Vertices may be unused.
+
+**Criterion.** The reversal strictly reduces C in every finite tournament containing H as a module if and only if ΔC(H) < 0 and Δh(j) ≤ 0 for every j from 1 through m. Here a module means that each vertex outside H either beats every vertex of H or loses to every vertex of H. The tournament H itself is an allowed ambient tournament.
+
+**Sufficiency.** In the complement of H let b(j) count ordered lists of j disjoint nonempty directed paths, each starting at a vertex beaten by H and ending at a vertex that beats H. A mixed cycle consists of alternating internal and external paths. Choosing its first internal run orders both lists. Each cycle with j internal runs has exactly j such choices, including when the cycle has symmetries, since its vertices are distinct and labeled. Conversely every pair of lists of the indicated types closes up, by uniform incidence at the module boundary. The mixed cycle count is therefore the sum of h(j)b(j)/j. The external tournament and all b(j) are unchanged by the reversal. Adding the internal cycles gives the assertion.
+
+**Necessity.** Taking the ambient tournament equal to H forces ΔC(H) < 0. Fix any k with Δh(k) > 0. Add two transitive chains B and D, of sizes t and k respectively. Direct all edges H → B → D → H. An external path eligible for b(j) uses a nonempty increasing sequence from B followed by a nonempty increasing sequence from D. Thus b(j) = F(t,j) F(k,j), where F(s,j) counts assignments of s chain vertices to j named paths or to an unused class, with each named path nonempty. The assignment uniquely orders each sequence. Inclusion-exclusion gives
+
+$$F(s,j)=\sum_{i=0}^j(-1)^i {j\choose i}(j+1-i)^s.$$
+
+There are no terms with j > k. For fixed j, the leading term in F(t,j) is (j+1) to the power t. Also F(k,k)=k!. Divide the total cycle change by (k+1) to the power t and take the limit. The limit is Δh(k) k!/k > 0. Some finite ambient tournament therefore has an increase. This proves the converse separately for every profile coordinate, without assuming arbitrary realizability of external path counts.
+
+**Application and boundary.** The [module computation](module-bound.md) certifies a single ambient-independent reversal for any nontransitive module of order at most nine. A smallest counterexample cannot contain any such set. The criterion itself holds at every order. It does not prove that an edge meeting the inequalities exists in every nontransitive H. A positive profile coordinate only obstructs that *particular* edge from working in all surrounding tournaments. The surrounding tournament constructed above can have different decreasing edges.
+
+For an independent small calculation, run `python3 module_profiles.py`. It counts paths on the Paley tournament of order seven by listing distinct vertex words. Every backward step forces a cut between two paths, and any forward step can optionally be cut. The resulting [profile changes](module-profile-seven.txt) are all nonpositive for the arc 0 → 1 despite the two-edge shortcut on every arc.

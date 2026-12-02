@@ -1,3 +1,4 @@
+import RunKernel
 import PhysicalRemotePin
 import RemotePin
 import ReadoutGrammar
@@ -110,3 +111,8 @@ import StripCuts
 
 #print axioms MapFolding.PhysicalRemotePin.no_valid_stack
 #print axioms MapFolding.PhysicalRemotePin.no_rank_certificate
+
+#print axioms MapFolding.RunKernel.shortcut_noncrossing
+#print axioms MapFolding.RunKernel.dirty_budget
+#print axioms MapFolding.RunKernel.clean_interior_exists
+#print axioms MapFolding.RunKernel.reaches_kernel
