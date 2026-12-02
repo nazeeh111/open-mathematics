@@ -1,6 +1,6 @@
 # Every group of order below 7,864,320 has a full-exponent pair
 
-The [stronger divisibility theorem](order-divisibility.md) leaves only multiples of 7,864,320 below 132,120,576. After the [first-order exclusion](first-order-exclusion.md), three orders below $2^{25}$ survive: 15,728,640, 23,592,960 and 31,457,280.
+The [stronger divisibility theorem](order-divisibility.md) leaves only multiples of 7,864,320 below 132,120,576. The [odd-kernel descent](odd-kernel-descent.md) leaves just 15,728,640 and 31,457,280 below $2^{25}$.
 
 The earlier kernel-only sieve proved below gives the same initial interval and an intermediate alternative divisor of 22,020,096. The index-eight argument in the stronger theorem eliminates that branch.
 

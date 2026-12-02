@@ -1,6 +1,6 @@
 # Every finite group of order at most 15,728,639 has a full-exponent pair
 
-The [divisibility theorem](order-divisibility.md) reduces the entire interval to one order, 7,864,320. At that order the [kernel analysis](computation/kernel-512/maximal-action.md) leaves $K=C_2^4\times\mathrm{SmallGroup}(32,48)$. We exclude this last case. Below $2^{25}$ the remaining possible orders are 15,728,640, 23,592,960 and 31,457,280. The universal question remains open.
+The [divisibility theorem](order-divisibility.md) reduces the entire interval to one order, 7,864,320. At that order the [kernel analysis](computation/kernel-512/maximal-action.md) leaves $K=C_2^4\times\mathrm{SmallGroup}(32,48)$. We exclude this last case. The [odd-kernel descent](odd-kernel-descent.md) leaves only 15,728,640 and 31,457,280 below $2^{25}$. The universal question remains open.
 
 Suppose $G$ were a counterexample at the specified order. It maps onto $Q=V\rtimes S$, where $V=\mathrm{Mat}_2(\mathbf F_4)$ and $S=\mathrm{SL}_2(4)$ acts on the left. Every 2-element of order eight projects to an invertible translation, at least one exists, and every bad 2-element (over any other image) has order at most four. Write $Z=Z(K)$, $H=\Omega_1(Z)$, and $c=K'=\Phi(K)=Z^2$; also use $c$ for the nonidentity element of this central line. Here $Z=C_4\times C_2^5$, $T=K/H$ is elementary of dimension three and $Z/H=\langle r\rangle$ is a line. [GAP structure check](computation/kernel-512/last-kernel.g)
 
