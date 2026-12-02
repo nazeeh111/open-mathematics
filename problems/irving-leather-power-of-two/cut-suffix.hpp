@@ -18,6 +18,7 @@ class SuffixBound {
     std::vector<Action> actions;
     std::unordered_map<std::string,int> cache;
     int units;
+    int score_floor, used_limit;
 
     static Bits step(Bits seen,const Action &a) {
         Bits next=0;
@@ -27,7 +28,7 @@ class SuffixBound {
     }
 
 public:
-    explicit SuffixBound(int unit_count): units((1<<unit_count)-1) {
+    explicit SuffixBound(int unit_count, int floor=38,int max_used=36): units((1<<unit_count)-1), score_floor(floor), used_limit(max_used) {
         std::array<int,6> p{0,1,2,3,4,5};
         do {
             Bits edges=0; int moved=0;
@@ -51,12 +52,12 @@ public:
         std::array<int,64> possible{};
         for(const auto &p:actions) if(!(p.edges & used)) {
             ++possible[p.moved];
-            if(p.cycle && union_cause[p.moved]==units) {
+            if(p.cycle && __builtin_popcountll(used | p.edges)<=used_limit && union_cause[p.moved]==units) {
                 first[p.moved]=true;
                 choices.push_back(&p);
             }
         }
-        int best=std::max(38,std::accumulate(w.begin(),w.end(),0));
+        int best=std::max(score_floor,std::accumulate(w.begin(),w.end(),0));
         if(choices.empty()) return best;
         for(int i=0;i<6;++i) for(int m=0;m<64;++m)
             if(m & (1<<i)) first[m] |= first[m^(1<<i)];
