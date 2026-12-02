@@ -23,7 +23,7 @@ recurrence. A language consisting of concatenations of four signed
 blocks gives an inverse to composition when the two associated
 polynomial columns have constant diagonal Gram entries and zero
 off-diagonal entries. An exact Gaussian first-residual test reduces all odd primes to a
-finite candidate list through filter degree eight. Only the fields of
+finite candidate list through filter degree nine. Only the fields of
 five and thirteen admit primitive filters of these degrees with
 nonempty binary languages. The result yields inverse length factors 10 and 20
 over the field of five and 26 over the field of thirteen, with a
@@ -32,8 +32,8 @@ exact criterion in terms of complementary arrays. The published
 length-20 and length-26 seeds also give verified block languages in
 both their common-factor and coprime-quotient orientations. In a
 least counterexample to the length conjecture, every odd-prime filter
-has degree at least nine after reciprocal cancellation and exponent
-compression. At arbitrary degree, a filter admitting a positive binary word has at least four nonzero terms. Exactly four can occur only over the field of five, where the bound is attained. For reflected interior terms, or an interior term at the midpoint, every complementary word yields a pair at one tenth of its length.
+has degree at least ten after reciprocal cancellation and exponent
+compression. At arbitrary degree, a filter admitting a positive binary word has at least four nonzero terms. Exactly four can occur only over the field of five, where the bound is attained. For every four-term filter, a complementary word yields a pair at one tenth of its length. Thus both factor orientations of a least counterexample have at least five nonzero terms.
 \end{abstract}
 
 \noindent\textbf{Research contributions.} Nazeeh Abdul-Hadi developed
@@ -100,9 +100,10 @@ case $W\mid A$, so a positive-length word has at least $d+1$
 letters. For all filters, taking the norm of~\eqref{eq:recurrence}
 and cancelling the nonzero norm of $W$ gives
 $AA^\dagger+BB^\dagger=0$ over $\Fp$. Its constant coefficient is $2n$,
-so any nonempty word has length divisible by $p$. This also justifies
-prefix coverage for every filter of degree at most eight over
-$\mathbb F_{13}$.
+so any nonempty word has length divisible by $p$. More generally,
+concatenating arbitrarily many copies of a positive word multiplies
+both sides of~\eqref{eq:recurrence} by the same geometric sum and
+provides a binary prefix of any required width.
 
 Each affine solution, including those from singular systems, enters a
 deterministic automaton. A state stores the last $d$ sign pairs, with
@@ -178,6 +179,17 @@ runs the finite recurrence on the primitive remainder. For every
 admission the recovered shortest word is checked in the original
 uncancelled equation. The exact counts are in Table~\ref{tab:allprime}.
 
+At degree nine the acceptance test uses an alternative state. After reading
+$j$ columns, record the contributions already made to the next $e$
+coefficients, where $e$ is the degree of the primitive quotient. A letter
+is allowed when its first contribution cancels the first stored residue.
+Drop that residue and add the remaining contributions to the shifted state.
+Terminal padding succeeds exactly when this vector is zero, hence a
+nonempty return to zero is a positive word. Across all degree-nine
+candidates the program visited 16,807,924 such states before finding
+a shortest return or exhausting its search. Independent checks in the
+two admitted fields use the original sign-history automaton.
+
 \begin{table}[htbp]
 \centering
 \small
@@ -193,6 +205,7 @@ $d$ & Gaussian lifts & Exception pairs & Residual primes & Candidates & Admitted
 6 & 998 & 1,408 & 92 & 4,488 & 68 & 4\\
 7 & 3,962 & 8,096 & 306 & 22,272 & 140 & 4\\
 8 & 16,046 & 37,696 & 1,207 & 102,668 & 364 & 12\\
+9 & 63,746 & 178,720 & 4,809 & 464,436 & 744 & 16\\
 \bottomrule
 \end{tabular}
 \caption{All-prime enumeration. Exception pairs count an original
@@ -203,14 +216,15 @@ filter with one root fixed for that prime.}
 \label{tab:allprime}
 \end{table}
 
-\begin{theorem}[All odd primes through degree eight]\label{th:global}
-Let $W$ have degree at most eight in~\eqref{eq:recurrence}, over a field
+\begin{theorem}[All odd primes through degree nine]\label{th:global}
+Let $W$ have degree at most nine in~\eqref{eq:recurrence}, over a field
 of odd prime order. If it admits a nonempty binary word, then the
 prime is five or thirteen. After removal of any common reciprocal
 factor, the primitive filters are exactly those classified in
 Section~\ref{sec:fields}. In particular there are twelve admitted
 primitive filters of degree eight, eight from the field of five
-and four from the field of thirteen.
+and four from the field of thirteen. All sixteen admitted primitive
+degree-nine filters are over the field of five.
 \end{theorem}
 \begin{proof}
 The constant case is impossible since neither root is a sign.
@@ -218,10 +232,14 @@ For positive degree, the coverage argument reduces the claim to
 the finite enumeration in Table~\ref{tab:allprime}. The primitive
 filter lists agree coefficient by coefficient with the separate
 fixed-field enumerations. Every primitive admission has length at
-least ten. A nonprimitive word has the same length after cancellation,
-so in the original degree range it has all the required prefix
-letters as well. This justifies the counts for nonprimitive filters
-in the table.
+least ten. As a cross-check at degree nine, multiply each lower-degree
+admitted primitive filter by each normalized reciprocal or
+anti-reciprocal factor of the required degree. The result is exactly the
+728 admitted nonprimitive filters: 400, 240, 40, 24 and 16 from
+field-five primitive degrees four through eight, and eight from
+field-thirteen degree eight. The primitive quotient is unique, since
+the common factor with reversal of each such product is precisely
+the restoring factor, up to scale.
 \end{proof}
 
 \subsection{A bound in terms of the number of nonzero terms}
@@ -635,6 +653,173 @@ After cancellation apply the quartic block descent and projection
 from Theorem~\ref{th:reflected} to obtain the length $n/10$.
 \end{proof}
 
+\subsection{The unpaired interior terms}
+\begin{proposition}\label{prop:unpaired}
+Normalize as in Theorem~\ref{th:four}. Suppose the two interior
+exponents are neither reflections of one another nor equal to the
+midpoint. After reflecting the filter if required, the only filters
+admitting nonempty binary words are dilations of
+\[
+ 1+2z^3+3z^4+2z^9,\qquad
+ 1+3z^3+3z^4+3z^9\quad\text{over }\mathbb F_5 .
+\]
+Every complementary word for either filter or a dilation yields
+a binary Golay pair of length $n/10$.
+\end{proposition}
+
+\begin{proof}
+Theorem~\ref{th:four} gives $p=5$. Write the smaller interior
+exponent as $r$ and the second as $t$ or $d-t$, with $0<r<t<d/2$.
+The coefficient lifts above give $w_r=2h$, $h=\pm1$, and
+$w_t=2\ell$ in the first case or $w_{d-t}=-2\lambda\ell$
+in the second, where $\ell\in\{-2,-1,1,2\}$. Put $\lambda=2\sigma$,
+$\sigma=\pm1$. We give the two elementary exclusions needed in the
+first case, followed by the finite proof for all remaining spacings.
+
+\paragraph{A long terminal gap.}
+Suppose $w_t=2\ell$. Put $m=t-r$, $q=d-2t$, $K=t+q$. With
+$U=(A+B)/2$, $V=(A-B)/2$, the coefficient condition is
+\[
+ E_j+\lambda F_j=0,\quad
+ E_j=U_{j-d}+hA_{j-d+r}+\ell A_{j-d+t},\quad
+ F_j=V_j-hB_{j-r}-\ell B_{j-t}
+ \pmod5 .
+\]
+For $j<K$ the first coordinate is zero and $|F_j|\le4$, so $F_j=0$
+over the integers. Thus $A_j=B_j$ for $0\le j<r$ and $A_j=-B_j$,
+$B_j=-hB_{j-r}$ for $r\le j<t$. If $\ell=2\epsilon$, then on
+$t\le j<K$ one must have $B_j=hB_{j-r}=-\epsilon B_{j-t}$
+because the two inputs of unequal sizes must cancel to a sign.
+If $q>r$, evaluating both expressions at $r+t$ gives opposite signs.
+For $q=r$ the six delays specialize to $0,r,t,r+t,2t,r+2t$.
+At all nonnegative indices $ir+jt$ with $|i|,|j|\le5$ impose the
+six-letter coefficient relation, with zero before the origin and
+both signs one at the origin. The queried labels have coordinate
+differences of absolute value at most twelve. Their weak order
+is therefore constant between consecutive reduced fractions
+$r/t\in(0,1)$ with denominator at most twelve. Testing every such
+point and each intervening mediant by exhaustive domain propagation
+and branching gives no solution for $|\ell|=2$
+(\texttt{unpaired\_left.py}). This excludes $q\ge r$ at that magnitude.
+
+Now suppose $|\ell|=1,\ q\ge r,\ t>2r$. In $t\le j<K$ the
+two unit inputs must cancel, giving $B_{i+m}=-\ell hB_i$
+for $0\le i<q$. At $j=K+k$, $0\le k<m$, the sole real input
+is $\ell A_k$. The two unit contributions $hB_{m+q+k}$
+and $\ell B_{q+k}$ cannot cancel: the remaining term
+$\lambda\ell A_k$ would give $V_j=\pm2$. Thus
+$B_{i+m}=\ell hB_i$ for $q\le i<q+m$.
+Extend the first $m$ signs of $B$ to $C$ on all integers by
+$C_{i+m}=\alpha C_i$, $\alpha=-\ell h$. Then $B=C$ on $[0,q+m)$
+and $B=-C$ on $[q+m,q+2m)$. For $0\le i<m$ the earlier recurrence
+at $i+r<t$ gives $C_{i+r}=\beta C_i$, $\beta=-h$, since $q\ge r$.
+This holds for all integers by the signed $m$-shift. Hence
+$C_{i+t}=\ell C_i$.
+
+For $0\le k<m-r$ we have $B_{K+k}=-C_{K+k}$ and
+\[
+ V_{K+k}\equiv2C_{K+k}+2\sigma\ell A_k\pmod5.
+\]
+If $\sigma\ell A_k=C_{K+k}$ this gives the nonzero value
+$V_{K+k}=B_{K+k}$, impossible. Consequently $C_{K+k}=-\sigma\ell A_k$.
+The ratio $C_{K+k}/C_k$ has period $r$, while $A_k/C_k$ has opposite
+values at $0,r$. Therefore $m\le2r$. Set $g=\gcd(r,m)$.
+The two signed shifts imply a signed $g$-shift by B\'ezout.
+Since $m-r\ge g$ and $A_k=C_k$ on $0\le k<g$, the last
+identity extends therefrom to $C_{K+k}=-\sigma\ell C_k$
+for all $k$. It follows that $C_{q+k}=-\sigma C_k$.
+Split the original word into channels modulo $\gcd(r,t,d)$,
+taking its first channel and repeating before splitting to supply
+every required sign. Repeating the preceding argument in the resulting coprime spacings, the three
+signed shifts give $C_i=\delta^i$ for a sign $\delta$.
+Modulating by $\delta^i$ now gives $C_i=1$, $h=-1$, $\ell=1$
+and $\sigma=-1$.
+
+Here $r<m\le2r$. At $K+k$, $0\le k<m$, the two delayed $B$ terms
+give $V_{K+k}\equiv2-2A_k$. Thus $B_{K+k}=1$ for $r\le k<m$.
+Choose $2r-m\le u<r$ and put $j=d-r+u$. Then $E_j=-2$,
+$B_{j-r}=1$ by this new interval and $B_{j-t}=-1$ by
+$B=-C$ on $[q+m,q+2m)$. Since $V_j\equiv hB_{j-r}+\ell B_{j-t}
++\lambda E_j$, we obtain $V_j=2\bmod5$, impossible. This excludes
+the stated region for $|\ell|=1$.
+
+\paragraph{Finite proof over the spacing triangle.}
+Write $x=r/d,y=t/d$. A record specifies finitely many triples
+$(i,j,k)$ and imposes the coefficient equations at $ir+jt+kd$.
+There are six delayed sites for each equation. A negative site
+has two zero entries, the origin has entries $(1,1)$, and every
+positive site has two sign bits. Repeating a hypothetical positive
+word supplies all of the latter signs. Each record retains the
+sign of the affine form $ix+jy+k$ for every used site, after subtracting
+its delay. Sites that share a positive variable in the record
+also retain their difference as a required zero form. Extra coincidences
+in an actual word impose further equalities and preserve the exclusion.
+
+Each equation is a sum of weighted signs modulo five. Divide its
+variables into two groups. For every assignment in each group, a
+clause requires the implied residue (or complementary residue on
+the second side); impose at most one common selected residue.
+Unattainable group residues forbid the associated assignment.
+This gives exactly the modular equation. On small equations one
+can instead forbid all violating assignments directly. CaDiCaL~2.1.2 returns an LRAT clause proof of contradiction. The independent checker
+starts with the empty clause and checks its cited derivations:
+under the negation of each derived clause the earlier clauses
+force a conflict by unit propagation. Input clauses belong to
+the recorded coefficient equations. A sign character on triples
+transports a contradiction if it is one on each occurrence of the
+origin and gives equal signs to all occurrences sharing a variable.
+Multiplying both row signs by this character multiplies each
+equation by a common sign. On filter coefficients it changes
+$(h,\ell,\lambda)$ by the character signs at $r,t,d$ respectively.
+
+The union of these records is verified over the entire open triangle
+$0<x<y<1/2$. Clip each conjunction of sign conditions with exact
+rational arithmetic, retaining strict boundary flags and possible
+segments or points. Cut the $x$-axis at all vertices and boundary
+segment crossings. Within an open strip the vertical interval
+endpoints are affine and their order and endpoint flags are fixed.
+Test the midpoint vertical line, including individual interval
+endpoints, and test every critical vertical line separately.
+Add the two proved regions above and, only in the two cases below,
+the indicated exceptional singleton. The archived records and this
+pointwise sweep cover the triangle for each of the 32 choices
+(\texttt{unpaired\_branch\_audit.py}). For the second tap at $t$
+the verifier checks 943 records at $|\ell|=1$ and 117 at $|\ell|=2$.
+For the second tap at $d-t$ it checks 729 and 300 respectively.
+Details of the proof search
+and its independent replay accompany the records~\cite{unpaired}.
+
+The only exceptional configurations have $(r,t,d)=(3k,4k,9k)$,
+$\ell=-1$ and $(h,\lambda)=(1,2)$ or $(-1,3)$.
+For $k=1$ the filters factor, in ascending coefficient order, as
+\[
+\begin{array}{c|c|c}
+ (h,\lambda)&\text{reciprocal or anti-reciprocal factor}&
+                 \text{primitive quartic}\\ \hline
+ (1,2)&(1,2,4,4,2,1)&(1,3,0,1,2)\\
+ (-1,3)&(1,3,4,1,2,4)&(1,2,0,4,2)
+\end{array}
+\]
+Direct multiplication verifies both entries. The factors cancel,
+with a root sign change in the second case. The quartics occur in
+the admitted field-five list, so they have positive words, and
+their four-block descent gives a smaller pair at $n/10$. Dilation
+follows by Theorem~\ref{th:dilation} and array projection, as
+for the midpoint case.
+\end{proof}
+
+\begin{theorem}\label{th:fourdescent}
+For any four-term filter in~\eqref{eq:recurrence} over an odd prime
+field, a binary complementary word of length $n$ forces $p=5$ and
+gives a binary Golay pair of length $n/10$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{th:four} gives the prime.
+Theorem~\ref{th:reflected}, Proposition~\ref{prop:midpoint}, and
+Proposition~\ref{prop:unpaired} exhaust the relative positions of the
+two interior exponents after reflection.
+\end{proof}
+
 \section{From blocks to inverse composition}
 For a polynomial column $u$ with two real components, its dagger
 transposes the column and replaces $z$ by $z^{-1}$. Suppose the
@@ -756,6 +941,42 @@ complementarity. By Theorem~\ref{th:dilation} and the array
 criterion, the exact complementary-word lengths are $20m$ with
 $m$ a binary Golay length. 
 
+The sixteen degree-nine filters have a common description. For each
+admitted field-five quartic $U$ of unit constant coefficient, and
+$\mu\in\{2,3\}$, they are exactly
+\[
+ W(z)=U(z^2)+\mu zU^*(z^2).
+\]
+The equality here is a comparison of the complete coefficient lists.
+For each filter at root two, the four shortest words have length 20.
+Comparison with their concatenation trie checks between 312 and 586
+reachable product states and proves equality of languages. The four
+words are $\pm u\pm v$, and their exact Laurent Gram matrix is
+$20I_2$. Thus the complementary-word lengths are precisely $20m$
+for binary Golay lengths $m$. Root three follows by negating the
+second row. Theorem~\ref{th:dilation} applies for every exponent
+dilation.
+
+In fact each whole language is the interleaving of a quartic language.
+Take a quartic word $(E,F)$ at root $\mu^{-1}$. Coprimality gives
+$E=UC$ and $F=\mu U^*C$ in the field. With a target root $\lambda$
+form the binary rows
+\[
+ A=E(z^2)+zF(z^2),\qquad
+ B=(\mu/\lambda)\bigl(E(z^2)-zF(z^2)\bigr).
+\]
+Here $\mu/\lambda$ is a sign. The identity $W^*=\mu W(-z)$ gives
+$AW^*=\lambda BW$. The four quartic shortest blocks give four
+distinct shortest blocks of $W$, since $E,F$ are recovered from the
+even and odd positions of $A$. Both languages are concatenations of
+their respective shortest blocks, so every word of $W$ arises uniquely
+this way. In particular its agreement signs alternate throughout.
+Direct comparison identifies every shortest block as a doubling
+of a length-ten seed in Borwein and Ferguson's list~\cite[Theorem~1.2]{bf}.
+Over the integers the norm of the output is
+$2(EE^\dagger+FF^\dagger)(z^2)$, so the factor two in this decoding
+and the factor ten in quartic decoding give the factor twenty.
+
 \paragraph{Field of thirteen.}
 The four degree-eight filters at root 5, in ascending coefficient
 order, are
@@ -811,15 +1032,22 @@ the same projection, composing the two dilation factors.
 Suppose $n$ is the least binary Golay length outside the multiplicative
 semigroup generated by $2,10,26$. For each odd prime $p$ dividing $n$,
 every reciprocal filter obtained from either factor orientation of a
-length-$n$ pair has compressed degree at least nine after cancelling
-its common reciprocal factor.
+length-$n$ pair has compressed degree at least ten after cancelling
+its common reciprocal factor. Each orientation also has at least five
+nonzero terms, both before and after reciprocal cancellation and
+exponent compression.
 \end{proposition}
 \begin{proof}
-If the compressed degree is at most eight, Theorem~\ref{th:global}
+If the compressed degree is at most nine, Theorem~\ref{th:global}
 restricts the prime to five or thirteen. The classifications above
 either exclude the word or recover a binary Golay pair at the smaller
 length $n/L$ for an $L\in\{10,20,26\}$. By minimality, $n/L$ belongs
 to the semigroup, and so does $L$, contradicting the choice of $n$.
+Theorem~\ref{th:four} excludes fewer than four terms.
+For exactly four, Theorem~\ref{th:fourdescent} recovers $n/10$,
+again contradicting minimality. This argument applies to the
+original and the cancelled equations. Exponent compression preserves
+the number of nonzero terms.
 \end{proof}
 
 \section{The seed orientations and the full gcd}
@@ -917,7 +1145,7 @@ This constructs the required smaller Golay pair.
 The companion repository includes \texttt{global\_filters.py},
 \texttt{p5\_filter\_study.py},
 \texttt{p13\_filters.py}, and \texttt{seed\_filters.py} to replay
-the degree-eight classifications and the seed checks with Python 3.10
+the classifications through degree eight and the seed checks with Python 3.10
 or later. The scripts check all affine solutions, reachable states
 and integer Laurent Gram coefficients in exact arithmetic. Capped or interrupted enumerations are reported as incomplete.
 \begin{samepage}
@@ -925,9 +1153,21 @@ and integer Laurent Gram coefficients in exact arithmetic. Capped or interrupted
 \nopagebreak
 \begin{verbatim}
 python3 global_filters.py --degrees 1 2 3 4 5 6 7 8 --seconds-cap 600
+python3 degree9_filters.py --output degree9-filters.results.json
+python3 degree9_languages.py
+python3 degree9_prime_control.py --prime 5 13
 \end{verbatim}
 \end{samepage}
-The archived runs give per-degree candidate hashes and complete
+At degree nine, every one of the $131{,}072$ original prefixes is processed
+before its matrix is discarded. Equal Gaussian lifts share only the
+exact first-residual enumeration. This visits 2,372,934 Gaussian history
+states, and the largest stripped residual norm is 10,169,933,765.
+The independent fixed-prime program solves every original prefix over its
+own field and checks the raw admissions and shortest lengths against the
+all-prime calculation. Over the fields of five and thirteen the two
+direct runs give respectively 60,130 and 63,166 prefix candidates,
+with 736 and eight admitted; the eight field-thirteen filters are
+all reciprocal inflations. The archived runs give per-degree candidate hashes and complete
 admitted filter lists. The field-five prefix sets through degree four are independently compared with a Gaussian-prefix
 calculation. The field-thirteen program checks singular-system ranks
 and consistency by an independent elimination order. The dilation
@@ -952,7 +1192,12 @@ The local Gaussian enumeration in the four-term theorem runs with
 \texttt{python3 four\_taps.py}, the midpoint calculation with
 \texttt{python3 midpoint\_strips.py}, and the reflected test with
 \texttt{python3 sparse\_strips.py 3}. These finite computations and
-the general-spacing argument are external to Lean.
+the general-spacing argument are external to Lean. For the unpaired
+terms the repository supplies the four sign-condition archives, the
+shared archive, and the exact replay commands in the verification
+note~\cite{unpaired}. These run the boundary computation and the
+CaDiCaL/Python unit-propagation and rational-geometry checks; the
+two exceptional filters are verified by direct field multiplication.
 
 The exact Python calculations establish the exhaustive prefix and
 prime enumerations and the language claims in the other degree
@@ -1015,6 +1260,11 @@ degrees, companion note, 2026.
 L. de Moura and S. Ullrich, The Lean 4 theorem prover and programming
 language, \emph{Proc. CADE 28}, LNCS 12699, Springer, 2021, 625--635.
 \href{https://doi.org/10.1007/978-3-030-79876-5_37}{DOI}.
+
+\bibitem{unpaired}
+N. Abdul-Hadi, Finite coefficient tests for two unpaired inner taps,
+verification note, code and certificates (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/main/problems/10-golay-pairs/tap-prefix-sat.md}{Replay}.
 
 \bibitem{repo}
 N. Abdul-Hadi, Open Mathematics, problem 10.

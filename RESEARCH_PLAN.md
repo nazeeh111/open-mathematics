@@ -23,7 +23,7 @@ The listed result folders are defaults for new work. Existing folders containing
 | [07](#m07) | Golomb’s punctured de Bruijn conjecture | `problems/07-punctured-de-bruijn` |
 | [08](#m08) | Order of the universal involution group G4 | `problems/08-universal-involution-group` |
 | [09](#m09) | Complexity of 3×n map folding | [Partial · exact exponential search and independently selected resets](problems/09-map-folding/) |
-| [10](#m10) | A new binary aperiodic Golay length | [Finite result · classified through 145](problems/10-golay-pairs/) |
+| [10](#m10) | A new binary aperiodic Golay length | [Finite result · classified through 163](problems/10-golay-pairs/) |
 | [11](#m11) | Smooth nonorientable four-genus of 11n36 | [Partial · locally flat genus 1, smooth genus 1 or 2](problems/11-knot-11n36/) |
 | [12](#m12) | LOCC discrimination of three maximally entangled states | [Partial · exact two- and three-message protocols](problems/12-locc-triples/) |
 | [13](#m13) | Exact counting of simple polygonalizations | `problems/13-polygonalization-counting` |
@@ -200,7 +200,7 @@ Other unnumbered targets · [Irving–Leather power-of-two conjecture](#irving-l
 
 **Definitions and resolution.** A pair $u,v\in\{-1,+1\}^N$ is complementary when the sum of their aperiodic autocorrelations is zero at every nonzero lag. An exact pair at a length outside the displayed family resolves existence positively; a universal exclusion resolves it negatively. Periodic or nonbinary pairs are different objects. Exhaustive exclusion of finitely many lengths is partial.
 
-**Finite result.** No binary aperiodic Golay pair exists at length 106, 116, 122, 130, 136 or 148. All lengths through 145 are classified. [Proof](problems/10-golay-pairs/paper.pdf) · [Reproducible searches](problems/10-golay-pairs/). Lean checked all 18,854 archived length-136 sign exclusions in both orders. [Formal scope](problems/10-golay-pairs/lean/length136-verification.md). At every odd prime divisor of a smallest outside-family length, both reduced and compressed filter degrees are at least nine. [Companion proof](problems/10-golay-pairs/filter-descent.pdf) · [Exact filter search](problems/10-golay-pairs/global_filters.md). The general length question remains open.
+**Finite result.** No binary aperiodic Golay pair exists at length 106, 116, 122, 130, 136, 146 or 148. All lengths through 163 are classified. [Proof](problems/10-golay-pairs/paper.pdf) · [Reproducible searches](problems/10-golay-pairs/). Lean checked all 18,854 archived length-136 sign exclusions in both orders. [Formal scope](problems/10-golay-pairs/lean/length136-verification.md). At every odd prime divisor of a smallest outside-family length, both reduced and compressed filter degrees are at least ten, and both filters have at least five nonzero terms. [Companion proof](problems/10-golay-pairs/filter-descent.pdf) · [Exact filter search](problems/10-golay-pairs/global_filters.md). The complete length-146 computation covered 34,092,088,321 fold classes and rejected 144 ordered sign cases. Lean checked each archived sign case in both orders. [Length-146 kernel receipt](problems/10-golay-pairs/certificates/146-kernel-receipt.json) · [Length-146 receipt](problems/10-golay-pairs/certificates/146-run.json). The next unsettled candidate is 164. The general length question remains open.
 
 **Source:** [Cited Golay-pair paper](https://arxiv.org/abs/1602.03722).
 
