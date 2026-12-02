@@ -35,3 +35,5 @@ Nazeeh Abdul-Hadi selected the problem and specified the verification and public
 [Prime-square descent](prime-square-descent.md) excludes metabelian normal $p$-subgroups in the stated simple-quotient case. The editors’ problem listing was rechecked on 2 December 2026.
 
 [Finite prime-square decision procedure](prime-square-tower.md). The elementary stage is computed; deeper stages remain open.
+
+[Class-two kernels without a splitting assumption](nonsplit-power-scaling.md). A single exponent-eight test covers every kernel exponent at least eight. Membership remains open.
