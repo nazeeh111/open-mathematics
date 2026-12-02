@@ -229,4 +229,107 @@ def physicalAssignment (n : Nat) (labels : Array Char) : Assignment n where
   verticalMountain := fun (row, col) =>
     labels[row.val * (2 * n - 1) + (if row.val < 2 then 2 * col.val else col.val)]? == some '0'
 
+/-! A list-based reverse unit propagation checker for proofs reduced in the kernel. -/
+
+private def agrees (a : Nat → Bool) (l : Literal Nat) : Bool := a l.1 == l.2
+
+private def flip (l : Literal Nat) : Literal Nat := (l.1, !l.2)
+
+private def rup (db : CNF Nat) (knownFalse : CNF.Clause Nat) : List Nat → Bool
+  | [] => false
+  | id :: rest =>
+    match db[id]? with
+    | none => false
+    | some c =>
+      match c.filter (fun l => !knownFalse.contains l) with
+      | [] => true
+      | [l] => rup db (flip l :: knownFalse) rest
+      | _ => false
+
+private theorem rup_sound (a : Nat → Bool) (db : CNF Nat) (knownFalse : CNF.Clause Nat)
+    (hints : List Nat) (sat : ∀ c ∈ db, c.eval a = true)
+    (falses : ∀ l ∈ knownFalse, agrees a l = false) :
+    rup db knownFalse hints = true → False := by
+  induction hints generalizing knownFalse with
+  | nil => simp [rup]
+  | cons id rest ih =>
+    intro step
+    unfold rup at step
+    split at step
+    next => contradiction
+    next c hc =>
+      have ⟨l, hl, agreesTrue⟩ := List.any_eq_true.mp (sat c (List.mem_of_getElem? hc))
+      have present : l ∈ c.filter (fun l => !knownFalse.contains l) := by
+        apply List.mem_filter.mpr
+        refine ⟨hl, ?_⟩
+        simp only [Bool.not_eq_true', List.contains_eq_mem, decide_eq_false_iff_not]
+        intro hf
+        have := falses l hf
+        unfold agrees at this
+        simp_all
+      split at step
+      next he => rw [he] at present; exact List.not_mem_nil present
+      next singleton he =>
+        have eql : l = singleton := by rw [he] at present; exact List.mem_singleton.mp present
+        subst singleton
+        apply ih (flip l :: knownFalse) _ step
+        intro x hx
+        rcases List.mem_cons.mp hx with h | h
+        · subst x
+          rcases l with ⟨i, sign⟩
+          cases sign <;> simp_all [agrees, flip]
+        · exact falses _ h
+      next => contradiction
+
+private def fromDimacs (l : Int) : Literal Nat := (l.natAbs - 1, l > 0)
+
+/-- Check a sequence of reverse-unit-propagation steps, ending with an empty clause. -/
+def checkRup (db : CNF Nat) : List (List Int × List Nat) → Bool
+  | [] => false
+  | (clause, hints) :: rest =>
+    let c := clause.map fromDimacs
+    rup db c hints && (c.isEmpty || checkRup (c :: db) rest)
+
+private theorem checkRup_sound (a : Nat → Bool) (db : CNF Nat)
+    (steps : List (List Int × List Nat)) (sat : ∀ c ∈ db, c.eval a = true) :
+    checkRup db steps = true → False := by
+  induction steps generalizing db with
+  | nil => simp [checkRup]
+  | cons step steps ih =>
+    rcases step with ⟨clause, hints⟩
+    intro h
+    simp only [checkRup, Bool.and_eq_true, Bool.or_eq_true] at h
+    have cSat : CNF.Clause.eval a (clause.map fromDimacs) = true := by
+      cases he : CNF.Clause.eval a (clause.map fromDimacs) with
+      | true => rfl
+      | false =>
+        exfalso
+        apply rup_sound a db (clause.map fromDimacs) hints sat _ h.1
+        intro l hl
+        cases hv : agrees a l with
+        | false => rfl
+        | true =>
+          have : CNF.Clause.eval a (clause.map fromDimacs) = true :=
+            List.any_eq_true.mpr ⟨l, hl, hv⟩
+          simp_all
+    rcases h.2 with empty | next
+    · rw [List.isEmpty_iff] at empty
+      simp [empty] at cSat
+    · apply ih _ _ next
+      intro c hc
+      rcases List.mem_cons.mp hc with rfl | hc
+      · exact cSat
+      · exact sat _ hc
+
+theorem checkRup_unsat (f : CNF Nat) (steps)
+    (h : checkRup f.reverse steps = true) : f.Unsat := by
+  intro a
+  cases he : CNF.eval a f with
+  | false => rfl
+  | true =>
+    exfalso
+    apply checkRup_sound a _ steps _ h
+    intro c hc
+    exact List.all_eq_true.mp he c (List.mem_reverse.mp hc)
+
 end MapFolding.OrderCNF
