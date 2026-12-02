@@ -306,7 +306,7 @@ A subsequent [width-period theorem](problems/14-pallet-loading/phase-peeling.md)
 
 **Resolution.** Prove such a bound, or construct a graph family whose required number of slopes is unbounded. Planar-only drawings or a requirement to use one fixed universal slope set would change the question.
 
-**Partial result (2 December 2026).** A [twelve-vertex 4-regular graph](problems/17-degree-four-slopes/) requires exactly six slopes. The existence of an absolute bound remains open. A [single rational palette suffices at bounded treewidth](problems/17-degree-four-slopes/tree-partitions.md), and [48 slopes suffice for two commuting generators](problems/17-degree-four-slopes/commuting-factors.md). [Polynomial growth and the remaining components](problems/17-degree-four-slopes/growth.md)
+**Partial result (2 December 2026).** A [twelve-vertex 4-regular graph](problems/17-degree-four-slopes/) requires exactly six slopes. The existence of an absolute bound remains open. A [single rational palette suffices at bounded treewidth](problems/17-degree-four-slopes/tree-partitions.md), and [48 slopes suffice for two commuting generators](problems/17-degree-four-slopes/commuting-factors.md). [Polynomial growth and the remaining components](problems/17-degree-four-slopes/growth.md) [High-girth expanding covers with four prescribed directions](problems/17-degree-four-slopes/four-slope-covers.md).
 
 **Source:** [Original cited slope-number paper](https://domotorp.web.elte.hu/cikkek/slope_new_final.pdf).
 
