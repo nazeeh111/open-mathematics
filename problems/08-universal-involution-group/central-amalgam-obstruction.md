@@ -34,3 +34,25 @@ Run GAP with ANUPQ from the problem directory.
     gap -q -b -T -K 768m -c 'Read("central_amalgam_obstruction.g"); ForceQuitGap(0);'
 
 These restrictions leave the existence of an admissible completion, and the order of $G_4$, open.
+
+## Which local double covers pass the central-extension test?
+
+Exactly eight of the sixteen marked double covers preserving $w$ have abelian normal closure of $v$. The other eight cannot embed compatibly in a central extension of $M$. They also impose a lower bound of **14** on the class of any ordinary nilpotent completion in which $v$ equals the word $[a,b,c,d,a,d]$.
+
+Here are the calculation and the proof. In the [right upper group](first-obstruction-module.md) $R$, put $V=\langle v^R\rangle$ and $K=\ker(R\to B_0)$. The [GAP verifier](orbit_cover_pairing.g) computes $|V|=2^{14}$ and $V'\cong C_2^2$ inside $Z(V)\cap K$. Put $L=K/[K,R]$, of dimension five over $\mathbb F_2$. The image of $V'$ in $L$ is a line $\ell$, independent of the image of $w$. Hence among the sixteen linear functionals on $L$ taking value one on $w$, eight kill $\ell$ and eight take value one there. Each functional gives one of the [admissible marked double covers](finite-amalgam.md).
+
+In each of these covers the image of $V$ has order 64. Indeed its image in $B_0$ is elementary abelian of order 32, and $w\in V$ generates the covering kernel. In the eight abelian cases the image of $V$ is elementary abelian since its conjugate generators are involutions. In each of the other eight cases the commutator pairing on the five-dimensional image in $B_0$ takes values in $\langle w\rangle$. An ordered basis with square-one lifts is
+$$
+v,\quad [v,c],\quad [v,b],\quad [v,c,b],\quad [v,b,c].
+$$
+The nonzero entries above the diagonal are $(1,4),(1,5),(2,3)$. The calculation takes place in $R/[K,R]$, so the same table applies to all eight functionals retaining $\ell$. In particular
+$$
+[[v,c],[v,b]]=w\ne1.
+$$
+The supplied right factor is among these eight. Its original witness $[q,v^b]$ equals $[q,[v,b]]$ because $q=[v,c]$ commutes with $v$. Lean [checks that identity](lean/OrbitProduct.lean) from the group laws.
+
+If $v$ is the genuine weight-six word in a completion $T$, both inputs of the displayed nontrivial bracket belong to $\gamma_7(T)$. Their commutator lies in $\gamma_{14}(T)$, proving the class bound. For a central extension $p:U\to M$ the obstruction works even with arbitrary lifts of the four **local** marks. Since $M$ has class ten, $U$ has class at most eleven. Surjectivity gives $p(\gamma_6(U))=\gamma_6(M)$, so $p^{-1}(\gamma_6(M))=\gamma_6(U)\ker p$ is abelian, using $[\gamma_6(U),\gamma_6(U)]\le\gamma_{12}(U)=1$. Every lift of every conjugate of $v$ lies there. Thus retaining $\ell$ precludes a compatible embedding. Whether the other eight covers extend over $M$ is undetermined by this calculation. Neither case decides whether $w$ survives in $G_4$.
+
+To reproduce the pairing and counts from the local group construction, run GAP with ANUPQ in this directory.
+
+    gap -q -b -T -K 768m -c 'Read("orbit_cover_pairing.g"); ForceQuitGap(0);'
