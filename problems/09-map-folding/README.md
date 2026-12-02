@@ -14,7 +14,7 @@ A fully labeled grid can copy an unbounded number of independent choices. For ev
 
 The labels also support independently selected resets. In any chosen subset of odd-numbered frames of an even-length bank, the right readout replaces $(x,y,z)$ by $(x,y,0)$ while every other comparison is copied. All legal inputs still occur. [Exact theorem, witnesses and replay](programmable-resets.md)
 
-Two consecutive clause frames can also impose a joint condition on their two triples. One 26-column map admits exactly the 40 pairs satisfying $(b\ne c)\lor(v\ne w)$, where $(a,b,c)$ and $(u,v,w)$ are its readouts. Both triples retain all seven individual states. [Exact relations and folding witnesses](paired-clause.md)
+Two consecutive clause frames can also impose a joint condition on their two triples. One 26-column map admits exactly the 40 pairs satisfying $(b\ne c)\lor(v\ne w)$, where $(a,b,c)$ and $(u,v,w)$ are its readouts. Both triples retain all seven individual states. [Exact relations and folding witnesses](paired-clause.md) In a separate test of 144 symmetric caps on two predicate cores, every cap either loses a required input or allows the copied parity bits to disagree. [Cap census](paired-clause.md#trying-symmetric-exterior-caps)
 
 At even widths, a partial order whose every linear extension is a valid fold has exactly one extension on the cells. A family of width $n=8t$ requires at least $2^{n/4}$ partial orders to represent all folds, even with auxiliary elements. [Swap criterion, lower bound and explicit construction](poset-cover.md)
 
