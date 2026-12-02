@@ -46,3 +46,7 @@ with sᵢⱼ = −1 for the three sheet exchanges and +1 otherwise. These ten eq
 ## What remains after the growth reduction
 
 The [joint treewidth and growth reduction](growth.md) permits removal of all components below either fixed threshold, including disconnected mixtures. An expander-based proof faces the [incident length-ratio obstruction](expander-ratios.md): a finite slope count does not itself bound the number of local ratios. A method using only bounded rigid pieces joined at two shared vertices has bounded cutwidth and cannot produce the needed expander family.
+
+## High-girth covers and the remaining quotient problem
+
+The [four-slope cover theorem](four-slope-covers.md) constructs high-girth expanders over every fixed connected 4-regular base. A slope lower bound inherited by all such covers cannot exceed four. The [section and centroid tests](cover-descent.md) explain why those constructions give no bounded-slope drawing of the quotient. The degree-four question continues to concern the graph itself.

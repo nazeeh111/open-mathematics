@@ -2,6 +2,8 @@
 
 For a fully mountain–valley labeled $3\times n$ square grid in the static model, there is a deterministic $O^*(45.845^n)$-time algorithm using $O(n)$ working bits. Here $O^*$ hides factors polynomial in $n$. The sharper constant uses a published counting bound on open meandric systems. We give a separate elementary proof of $O^*(50.244^n)$ for the same search. Both bounds apply to the original labels without prescribed strip orders. Neither decides whether polynomial-time recognition exists.
 
+Before enumerating codes, the recognizer shortens a long interval with fixed longitudinal directions. For a forced-order run it can also enumerate the outside cells directly. [General kernel](monotone-kernel.md) · [Forced-order search](run-kernel.md)
+
 ## Encoding and decoding
 
 For $n\ge2$, the longitudinal hinges, those joining consecutive columns in each row, form three disjoint paths. They lie on two pages, with page $j\bmod2$ for a hinge from column $j$ to $j+1$. Use ranks $0,\ldots,3n-1$ from bottom to top. Guess six pairwise distinct ranks for the six *named* path endpoints (column 0 and column $n-1$ in each of the three rows). An endpoint has a single longitudinal incidence whose page is known from its column. Guess its opening/closing bit, or use the given direction. All other ranks have one incidence on each longitudinal page. At each such rank record two bits, specifying independently whether that rank opens or closes a hinge on each page. For $n=1$ simply test the six cell orders.

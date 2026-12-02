@@ -22,6 +22,10 @@ The readouts of three consecutive passes also give an exponential lower bound on
 
 An isolated-pin family at arbitrary width has a linear-time test and witness construction. All pins must name the same outer row, and the boundaries between adjacent ordinary columns must form one interval or be absent. Opposite terminal choices give minimal unfoldable inputs of every odd width at least five, with one exceptional label on each seam, an acyclic hinge graph and a common middle-row order in the two strips. [Classification, construction and Lean lemmas](pin-language.md)
 
+An unrestricted input with $k$ columns outside a longest interval where each row has a fixed longitudinal direction reduces in linear time to width at most $13k+29$, after checking local parity. A run with a forced total order has the sharper $4k+3$ bound when $k$ counts its outside columns. This gives fixed-parameter recognition and polynomial time for $k=O(\log n)$. [General reduction](monotone-kernel.md) · [Forced-order case](run-kernel.md)
+
+If every column is ordered $A<B<C$ or $C<B<A$, all locally valid longitudinal completions fold exactly for the orientation profiles whose changes occupy one interval (possibly empty). Those inputs have a linear-time witness construction. Every other profile admits an explicit acyclic nonfoldable completion. [Universal orientation theorem](orientation-profiles.md)
+
 ## Problem and literature check
 
 The input consists of three rows of $n\ge1$ unit squares with one mountain or valley label on each of the $5n-3$ internal unit segments. Every crease folds through 180 degrees. The question is existence of a static flat state with no self-crossing. Eppstein explicitly identified the three-row case as open in the 26 October 2026 ACM at UCI talk. Searches on 29 November and 2 December for three-row and fixed-width map folding, prescribed-MV recognition and four-page embedding found no subsequent exact resolution. [Eppstein, *Computational Complexities of Folding*, slide “Grid dimension is the wrong parameter”](https://ics.uci.edu/~eppstein/pubs/ACM-UCI-2026.pdf)
@@ -167,6 +171,8 @@ LEAN_PATH=.build lean -o .build/ClauseBank.olean ClauseBank.lean
 lean -o .build/MidpointMatching.olean MidpointMatching.lean
 LEAN_PATH=.build lean -o .build/CappedMirror.olean CappedMirror.lean
 lean -o .build/CheckGuardLRAT.olean CheckGuardLRAT.lean
+lean -o .build/RunKernel.olean RunKernel.lean
+LEAN_PATH=.build lean -o .build/MonotonePackets.olean MonotonePackets.lean
 lean -o .build/RemotePin.olean RemotePin.lean
 LEAN_PATH=.build lean -o .build/PhysicalRemotePin.olean PhysicalRemotePin.lean
 lean -o .build/ReadoutGrammar.olean ReadoutGrammar.lean

@@ -1,0 +1,9 @@
+# A decreasing reversal inside a Paley-seven module
+
+Run `lean ModuleSeven.lean` using Lean 4.19.0. The two orientations differ precisely at the arc from 0 to 1. The original arcs have increments 1, 2 or 4 modulo seven.
+
+A tuple of k disjoint, nonempty directed paths occupying s vertices determines its distinct-vertex word of length s by concatenation and its k−1 cuts by path boundaries. Conversely the word and cuts recover the tuple if every uncut pair is an arc. The recursion `words` chooses each vertex once and removes it before continuing. For fixed word and k, `splits` counts precisely these cut patterns by deciding whether to cut the first pair, and admits a join only for an arc. Thus `profileWeak` covers every relevant pair (s,k), including the empty tuple, through seven occupied vertices.
+
+A cycle has exactly one rotation starting with its least vertex. The predicate `isCycle` checks that condition, each consecutive pair and the closing arc. Lean compares all lengths through seven and certifies a strict drop at length three. For an ambient tournament in which these seven vertices form a module, fixing the external word, the occupied gaps and the internal size gives a mixed-cycle count equal to the corresponding profile entry. Module incidence makes the boundary conditions independent of the individual internal vertices. Hence mixed-cycle counts weakly decrease length by length, and the internal strict triangle loss yields a strict decrease in total. This correspondence to arbitrary surrounding tournaments is a written argument. See [the general module counting argument](../module-bound.md).
+
+The checked file reports `Lean.ofReduceBool` for the profile comparison, `propext` and `Lean.ofReduceBool` for the internal cycle comparison, and `propext` for the kernel-reduced strict triangle comparison. Compiled evaluation is trusted for the two simultaneous finite comparisons.

@@ -9,6 +9,8 @@ from itertools import permutations, product
 from typing import NamedTuple
 
 from closure import maekawa
+from orientation_profiles import universal_order
+from run_kernel import reduce_run
 from strip_join import hinges, orders
 from succinct import input_valid, lower_is_first
 
@@ -217,13 +219,26 @@ def verify(n, bits, code):
 
 def solve(n, bits):
     """Return a valid full layer order or None if the assignment is infeasible."""
-    if not input_valid(n, bits):
-        raise ValueError('expected 5n-3 binary labels and n >= 1')
+    reduction = reduce_run(n, bits)
+    if not maekawa(n, bits):
+        return None
+    by_profile = universal_order(n, bits)
+    if by_profile is not None:
+        return by_profile
+    whole = reduction.whole_order()
+    if whole is not None:
+        return whole
+    n, bits = reduction.width, reduction.labels
     arcs = tuple(directed_hinges(n, bits))
+    if reduction.use_forced_order():
+        for order in reduction.orders_extending_run():
+            if valid_order(order, arcs):
+                return reduction.lift(order)
+        return None
     for code in codes(n, bits):
         order = decode(n, code)
         if order is not None and valid_order(order, arcs):
-            return order
+            return reduction.lift(order)
     return None
 
 

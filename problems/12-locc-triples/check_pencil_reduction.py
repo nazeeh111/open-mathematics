@@ -167,7 +167,7 @@ def evaluate_tests(rotations):
     return tests
 
 
-def main():
+def chart_matrices():
     assert PRIME % 4 == 3
     assert all(PRIME % divisor for divisor in range(2, isqrt(PRIME) + 1))
     path = Path(__file__).parent / 'feedback-chart' / 'instance.py'
@@ -184,13 +184,18 @@ def main():
         candidate = pow(-radicand % PRIME, (PRIME + 1) // 4, PRIME)
         square_root = (0, candidate)
     assert multiply(square_root, square_root) == (radicand, 0)
-    norm = ONE
     for sheet in (-1, 1):
         root = multiply((sheet % PRIME, 0), square_root)
         matrices = [[[add(gaussian(a), multiply(root, gaussian(b))) for a, b in row]
                      for row in matrix] for matrix in encodings]
         w = matrices[1][2][2]
         t = add(q_mod, root)
+        yield sheet, matrices, w, t
+
+
+def main():
+    norm = ONE
+    for sheet, matrices, w, t in chart_matrices():
         rotations = [lift(matrices[0], ONE), lift(matrices[1], w), lift(matrices[2], t)]
         tests = evaluate_tests(rotations)
         sheet_product = ONE

@@ -1,5 +1,5 @@
 # Compare replacements of q=[Y,d,a,d,c] to the H-orbit of q, H=<Y,c,a>.
-Read("class_two_triple.g");;
+if not IsBound(cfMarks) then Read("class_two_triple.g"); fi;
 Read("first_obstruction_triples.g");;
 emMarks := cfMarks{[1,2,3]};;
 emD := cfMarks[4];;

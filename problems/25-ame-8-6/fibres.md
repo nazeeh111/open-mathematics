@@ -1,0 +1,48 @@
+# Parity obstruction for conditional qubit stabilizer states
+
+Identify each six-dimensional site with a qutrit and a qubit. Expand a normalized state as
+$$
+ |\Psi\rangle=\sum_{t\in\{0,1,2\}^8} c_t |t\rangle\otimes |s_t\rangle,
+ \qquad p_t=|c_t|^2,
+$$
+with a normalized eight-qubit state for each nonzero branch. If every such state is a pure qubit stabilizer state and every $p_t$ is rational with odd denominator in lowest terms, then $\Psi$ cannot be AME(8,6). In particular this excludes a uniform superposition over any odd number of ternary strings with arbitrary phases and arbitrary pure stabilizer branches. The local identification can vary by site.
+
+## Proof
+
+For any four-site set $A$, tracing the qutrits from the AME marginal on $A$ would give a maximally mixed four-qubit state. Equivalently, for each nonidentity Hermitian Pauli string $P$ supported in $A$,
+$$
+ \sum_t p_t \langle s_t|P|s_t\rangle=0.
+$$
+Take one representative for each of the 35 unordered four-versus-four bipartitions. Multiply by a common odd denominator $D$ of the probabilities, sum the equations over all representative sets and their nonidentity strings, and reduce modulo two. A stabilizer expectation is $0$, $1$, or $-1$, with a nonzero value exactly when the Pauli occurs in the stabilizer up to sign. If $d_t(A)$ is the dimension of the stabilizer subgroup supported in $A$, the sum of these expectations for branch $t$ and cut $A$ thus contributes $2^{d_t(A)}-1$ modulo two.
+
+Every pure qubit stabilizer state is equivalent to a graph state under single-qubit Clifford operations, which preserve all support counts. For the graph with binary symmetric adjacency matrix $G$, the unsigned stabilizer consists of the strings represented by $(x,Gx)$. Such a string is supported in $A$ precisely when $x_{\bar A}=0$ and $G_{\bar A,A}x_A=0$. Thus the cut contributes one modulo two exactly when the cross matrix is singular. [Van den Nest, Dehaene, and De Moor, section III](https://arxiv.org/abs/quant-ph/0308151).
+
+The number of nonsingular cuts is even. Over $\mathbb F_2$, each cross determinant sums perfect matching indicators because the determinant signs disappear. Each perfect matching of the graph crosses exactly eight unordered four-versus-four cuts, by assigning one endpoint per edge to either side and identifying complementary assignments. Therefore the sum of the 35 cross determinants vanishes in $\mathbb F_2$, and each branch has an odd number of singular cuts.
+
+The summed Pauli equations now give $0\equiv\sum_t Dp_t=D\equiv1\pmod 2$, a contradiction.
+
+The same proof works for $2m$ sites with $m>1$ whenever $\frac12\binom{2m}{m}$ is odd. Each perfect matching crosses $2^{m-1}$ unordered cuts.
+
+## Exact diagnostic
+
+For an odd, uniform family of $M$ pure stabilizer branches, at least one Pauli on a representative cut has an odd signed sum and hence an expectation of magnitude at least $1/M$ in the corresponding four-qubit marginal. By Pauli orthogonality that marginal has purity at least $\frac1{16}(1+M^{-2})$. The theorem applies only under the stabilizer and probability hypotheses above.
+
+## Block equations for testing other conditional states
+
+For any balanced cut $A\mid B$, let $F_{u,v}$ be the $16\times16$ coefficient matrix of $c_{(u,v)}s_{(u,v)}$, with $u$ and $v$ the ternary strings on $A$ and $B$. Missing strings give zero blocks. The exact AME criterion is
+$$
+ \sum_v F_{u,v}F_{u',v}^{\dagger}=\frac{\delta_{u,u'}}{1296}I_{16}
+$$
+for every $u,u'$ and one orientation of each of the 35 cuts. The diagonal conditions require both $\sum_v p_{(u,v)}=1/81$ and a maximally mixed four-qubit marginal for the normalized mixture conditioned on $u$. The off-diagonal conditions test interference between different ternary rows. These conditions follow by flattening the full tensor and taking its Gram matrix, which also proves sufficiency.
+
+## Reversing the roles of the bits and trits
+
+There is a complementary obstruction for arbitrary bit-controlled changes of basis within a single qutrit stabilizer basis. Suppose the normalized conditional eight-qutrit states, labeled by the eight bits, are joint eigenstates of one fixed maximal qutrit Pauli stabilizer subgroup. Suppose all nonzero bit-string probabilities are rational with denominators coprime to three. This includes uniform weights on all 256 bit strings. The global six-level tensor cannot be AME.
+
+First, no pure eight-qutrit state can have all four-site marginals maximally mixed. Indeed let $F_i$ swap the two copies of site $i$. The product $\prod_i(I-F_i)$ is positive semidefinite, since the factors are commuting positive operators. Its expectation on two copies would be
+$$
+\sum_{s=0}^8(-1)^s\binom8s 3^{-\min(s,8-s)}=-32/81.
+$$
+Here the swap on any subset has expectation equal to its purity, and purity agrees on complementary subsets of a pure state.
+
+Consequently a joint stabilizer eigenstate has some nonidentity Pauli supported on at most four sites in its stabilizer, up to phase: its rank-one projector is the character-weighted group average, and tracing out sites kills every term acting nontrivially on them. Fix such a Pauli $P$, choosing its phase so $P^3=I$. All the branches are eigenstates of this same $P$. The global AME equations would require the convex combination of their eigenvalues to vanish, after tracing out the bits. The three eigenvalues are $1,\omega,\omega^2$; a convex combination vanishes exactly when the three total weights are each $1/3$. No sum of the assumed rational probabilities can have reduced denominator three. This argument allows arbitrary phases on the branches and all eight bits may control the choice of basis eigenvector.

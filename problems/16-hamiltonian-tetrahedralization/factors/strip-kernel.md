@@ -1,0 +1,47 @@
+# Shortening runs of boundary triangles
+
+Let a simplicial convex 3-polytope have a vertex-only tetrahedralization whose face-adjacency dual $D$ is connected and bridgeless. Write $i$ for the number of interior mesh edges. If $D$ is a single cycle, the piece is a polygonal bipyramid with a Hamiltonian boundary dual. Otherwise, for $i\ge2$, the following reduction decides whether the **triangular facets of the polytope** admit a Hamiltonian cycle under edge adjacency. An affirmative answer gives the [vertex-only tetrahedralization sought in entry 16](../facet-path.md). A negative answer concerns only the boundary test.
+
+There is an equivalent cubic boundary graph with at most $14(i-1)$ vertices. Its cycle-existence answer is identical to that on the original hull, independently of the lengths of the runs. For prescribed contacts at one specified facet the bound is $14(i-1)+8$. Here the reduced object can itself be taken as the facet graph of a simplicial sphere. The proof does not need the reduced mesh to be a geometric subcomplex of the given realization.
+
+## The patches and their outside edges
+
+The [link-cycle basis](three-edges.md) has one cycle per interior mesh edge and spans the binary cycle space of $D$. Every nonbridge dual adjacency lies in at least one such cycle. In particular, at a tetrahedron of dual degree two, its two interior faces lie on one and the same link cycle. Their common edge $pq$ is interior, and the other two tetrahedron faces are triangles on the actual hull. The axis $pq$ is unique because two distinct interior edges would require at least three distinct interior faces. Two consecutive degree-two nodes have the same axis, as either link cycle must continue at the other node.
+
+Suppress the maximal paths whose internal nodes have degree two and whose ends have degree three or four. Retain a separate link for each such path, including a direct branch adjacency with no intervening degree-two nodes and a link returning to the same branch node. For a nonempty run, list its cells in order as
+$$
+ pq r_0 r_1,\;pq r_1r_2,\;\ldots,\;pq r_{l-1}r_l .
+$$
+These are successive sectors in the simplicial circle linking $pq$. The run cannot be the whole circle, because a two-regular connected component here would already have been treated. Hence the displayed rim vertices are distinct even when the suppressed link returns to the same branch tetrahedron.
+
+The two exterior triangles at column $j$ are $pr_{j-1}r_j$ and $qr_{j-1}r_j$. They meet on the rim side. Successive columns join in each of the two rows. Every intermediate rim vertex $r_j$ is private to its two adjacent cells: its two link triangles form a disk, and the four remaining link sides are already on its boundary in the full vertex link. The triangle adjacency graph of that link is connected, so no other tetrahedron contains $r_j$. The resulting rectangular patch has four distinct side edges at its ends, $pr_0,pr_l,qr_0,qr_l$. All other boundary sides of its triangles are paired inside the patch. Ordinary hull-edge incidence gives the exterior neighbor at each end, including edges that go directly into a different long patch. A degree-three branch cell contributes one boundary facet and a degree-four branch cell contributes none. To make the reduction, retain actual hull-edge adjacencies at these four ends and between the singleton facets. The suppressed **tetrahedron** graph alone does not specify which **boundary facets** meet. In particular no fictitious boundary node should be inserted for a degree-four cell or an empty link.
+
+## What length changes preserve
+
+Number the four external edges $0,1,2,3$ in the order above. Restricting a Hamiltonian boundary cycle to this patch gives paths covering its triangles and pairing its selected ends. There is at least one triangle outside a proper patch because its four distinct boundary edges each have an exterior side. No proper closed component is therefore allowed. Conversely one can substitute any path system with exactly the same pairing into the unchanged exterior of a cycle. The [four-port calculation](tree-ports.md) gives the following **exact** possible pairings.
+
+| Columns | One path | Two paths |
+| --- | --- | --- |
+| One | 02, 03, 12, 13 | 01 with 23 |
+| Positive even | 01, 02, 13, 23 | 01 with 23, or 02 with 13 |
+| Odd, at least three | 02, 03, 12, 13 | 01 with 23, or 02 with 13 |
+
+For example these rows follow by taking the one-column signature in [tree-ports.py](tree-ports.py), joining a further column in series, then checking that the second and third signatures alternate under the same join. These are unsigned undirected terminal pairs. Both outside adjacencies at each terminal triangle of a one-column patch are still separate possible contacts.
+
+Replace every positive even run by two columns and every odd run of length at least three by three columns; leave single columns alone. Each replacement longer than one column retains at least one private intermediate rim vertex. Build the shorter boundary disk with fresh intermediate labels and the same four boundary edges, omitting the old private vertices. Every new nonboundary edge has a private endpoint. Thus no edge or triangle of this patch can coincide with one in its complement, and the replaced triangulated sphere is still simplicial. Distinct replacements can be performed in any order. This argument does not identify distinct exterior ports even when their neighbors happen to belong to the same tetrahedron or patch.
+
+The shortened sphere also bounds an abstract tetrahedral ball with the same number of interior edges. The old run is the join of the segment $pq$ and the rim path $r_0,\dots,r_l$. It meets the remaining mesh precisely in the two end triangles $pqr_0,pqr_l$ and their subfaces. Indeed, every intermediate rim vertex is private, and for a run being shortened there is no simplex in the run containing both end rim vertices. The new join agrees on this attaching disk. Subdividing or unsubdividing the rim path induces a homeomorphism of the joins fixing the end triangles, so the replacement preserves the ball. Each intermediate rim vertex is a boundary vertex, and the replaced fan has the same single interior axis $pq$. All retained edges have the same boundary or interior status. This gives a mesh on the shortened sphere to which the [four-edge catalogue exclusion](../catalogue/edge-budget.md) applies, regardless of its geometric realization.
+
+If the specified facet is in a run, keep its exact column, marking the same triangle and two of its three sides. Compress the subruns strictly before and after it independently, without changing the pairing allowed at the marked column. An odd run now uses at most seven columns and an even run at most six: the two remaining lengths have the same parity in the former case and opposite parities in the latter. This adds at most four columns to the unmarked bound. The entire marked run can be constructed as one disk with its original four exterior sides, retaining the distinction and order of its internal joins. All outside identifications and the unused edge at the marked facet are preserved. A marked facet that belongs to a branch cell only needs its original three side labels.
+
+## Counting the reduced size
+
+Let $b_3,b_4$ count degree-three and degree-four branch cells and let $m$ count suppressed links. Dual cycle rank is $i$ by the ball incidence count, so $b_3+2b_4=2i-2$ and $2m=3b_3+4b_4$. At each degree-three cell, all three interior faces require interior mesh edges, since their dual edges are nonbridges. One edge alone cannot cover three faces. Two opposite interior edges would cover all four faces and conflict with the exterior face. Thus two adjacent interior edges coexist in a triangular face at this cell. The other cell at that face has at least three internal faces as well. In consequence, if $z$ counts direct links of zero length in the suppressed graph, $2z\ge b_3$. Direct links do not supply boundary ladders.
+
+The exact reduction has at most $b_3+6(m-z)\le 7b_3+12b_4=14(i-1)-2b_4$ boundary facets. An abstract one-way sufficient test can instead replace any odd run by one column, since the one-column signature is a subset of that of every odd run. This gives at most $b_3+4(m-z)\le 5b_3+8b_4=10(i-1)-2b_4$ boundary-graph vertices. This smaller test may lose cycles, and when it inserts a direct rim edge $r_0r_l$ that edge may already occur elsewhere. Applying polyhedral graph catalogue bounds to this smaller graph requires verifying that the resulting graph is still polyhedral. No such additional test is necessary for the exact two/three-column reduction.
+
+## Replay
+
+Run `python3 factors/strip_kernel.py` from the problem directory. The three fixtures compress from 32, 36 and 78 boundary triangles to 12, 20 and 42 respectively. The last attains the rank-four bound. The script checks the interior-edge set and finds spanning boundary cycles before and after each reduction. Lean 4.19.0 checks the pairing recurrence for **every** positive length in `CactusPorts.strip_parity`. The correspondence between these codes and the geometric boundary is proved above. [Fixture checker](strip_kernel.py) · [Lean source](../lean/CactusPorts.lean)
+
+Nazeeh Abdul-Hadi selected the unrestricted vertex-only existence question and the all-mesh counterexample standard. OpenAI Codex derived the strip bounds and checked the finite path-system recurrence. The unrestricted conjecture remains open.

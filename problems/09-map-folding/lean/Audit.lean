@@ -1,3 +1,5 @@
+import MonotonePackets
+import RunKernel
 import PhysicalRemotePin
 import RemotePin
 import ReadoutGrammar
@@ -110,3 +112,13 @@ import StripCuts
 
 #print axioms MapFolding.PhysicalRemotePin.no_valid_stack
 #print axioms MapFolding.PhysicalRemotePin.no_rank_certificate
+
+#print axioms MapFolding.RunKernel.shortcut_noncrossing
+#print axioms MapFolding.RunKernel.dirty_budget
+#print axioms MapFolding.RunKernel.clean_interior_exists
+#print axioms MapFolding.RunKernel.reaches_kernel
+
+#print axioms MapFolding.MonotonePackets.two_gaps_cannot_both_contain_chain
+#print axioms MapFolding.MonotonePackets.distant_separation_rules_out_overlap
+#print axioms MapFolding.MonotonePackets.clean_four_window
+#print axioms MapFolding.MonotonePackets.clean_two_window

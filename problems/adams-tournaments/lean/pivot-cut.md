@@ -1,0 +1,7 @@
+# Formal cut comparison
+
+Run `lean PivotCut.lean` under Lean 4.19.0. Here `cut P x y` sums natural-number matrix entries over the product of two vertex lists. Given row/column balance on the combined lists and a constant unordered-pair sum b across the cut, `product_formula` proves that twice the cut equals |x||y|b. Its proof sums vertex balances, cancels the internal square by transposition, and sums the pair identity. No division or parity assumption is needed.
+
+The theorem `cut_flip` moves any chosen vertex (listed first) from the smaller nonempty side to the larger. It transfers the balance hypothesis to the moved partition, uses the pair sums on the newly separated pairs, and proves the new cut is strictly smaller for positive b. If the in-neighbor side is smaller, apply the theorem to the transpose matrix with the two sides exchanged.
+
+For the cycle application take P to count simple paths of one specified length in the base. Each cycle through the apex becomes one such path from its out-neighbors to its in-neighbors, rooted uniquely by the apex. All other cycles persist. Arc transitivity supplies balance and constant positive pair sums separately at every length, so the same smaller-side move works for all lengths. The graph correspondence, the symmetry hypotheses and their positivity are proved in [the combinatorial argument](../pivot-cut.md). Lean checks the finite-sum identity and the strict cut comparison with kernel axioms `propext` and `Quot.sound`.

@@ -29,6 +29,7 @@ LEAN_PATH=. lean -o Ramsey.olean Ramsey.lean
 LEAN_PATH=. lean -o MarkedCenter.olean MarkedCenter.lean
 LEAN_PATH=. lean -o OrbitProduct.olean OrbitProduct.lean
 LEAN_PATH=. lean -o TripleProduct.olean TripleProduct.lean
+LEAN_PATH=. lean -o PerfectCentralizer.olean PerfectCentralizer.lean
 LEAN_PATH=. lean Verify.lean
 ```
 
@@ -79,3 +80,5 @@ element that has the same commutator with all four vertices.
 `OrbitProduct.lean` verifies the four-conjugate expansion of the first obstruction in an arbitrary group with a square-one middle input. In the application the conjugates commute, so their product is independent of ordering.
 
 `TripleProduct.lean` proves the three-square-one-element implication used in the order-four subgroup test.
+
+`PerfectCentralizer.lean` proves that a normal perfect subgroup centralizes every finite upper central term, by induction directly from the group laws. This supplies the converse implication in the finite-orbit test.

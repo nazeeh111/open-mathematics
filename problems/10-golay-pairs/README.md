@@ -36,6 +36,8 @@ The odd-fold method independently reproduced the known exclusions at 58, 74 and 
 
 [The quadratic sign test](quadratic-signs.md) reduces the remaining integer enumeration to eight assignments per surviving pattern at 106 and 122.
 
+For [two runs of agreement](two-intervals.md) and odd half-length $m$, a gap of $y$ positions passes the selector identity exactly when $y$ is odd and $4y$ divides $m-1$. At even half-length the partner selectors have an explicit periodic description.
+
 For the [near-interval agreement set](near-interval.md), the only lengths $2p$ with $p\ge2$ are **4, 10 and 26**. The proof works at every half-length and explicit pairs realize each exception.
 
 A [centered swap from the alternating agreement set](near-alternating.md) occurs only at lengths 4 and 10 for half-length at least two. Moving any one even index to its reflection requires the half-length minus one to be a square.

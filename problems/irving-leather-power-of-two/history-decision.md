@@ -1,0 +1,40 @@
+# An unrestricted finite threshold decision
+
+For a fixed order n and positive threshold K, the [SMT-LIB generator](history-decision.py) produces a satisfiable formula exactly when some complete strict profile has at least K stable matchings. This applies to all profiles at the specified order. Solver timeouts leave the decision open.
+
+## Histories and counting
+
+Relabel the initial matching to the identity. A history is a sequence of permutations. Each participant may keep a partner for successive steps and may never return to one after leaving. A nonempty step changes at least two men. There are at most floor(n(n−1)/2) such steps because each changed man consumes a previously unused pair. Pad the sequence at the end with identical rows. A maximal chain of any profile gives such a history of single cycles, visiting all its stable pairs. Normalizing the history ranks encountered partners forward for men and backward for women and puts unencountered partners last. This preserves every original stable matching. The normalized count for single cycles equals the number of ideals of events ordered by successive occurrences of a shared man. [Ghorbani and Mnich, Propositions 2.5 and 3.5](https://arxiv.org/html/2611.06494v1)
+
+The formula also allows several disjoint cycles to move as a single event. Its ideal count still gives a lower bound for an actual profile. In fact any ideal can be moved to the start of the history by interchanging consecutive independent events. An adjacent interchange of disjoint male supports operates on disjoint current partners and preserves everyone's partner order. The matching after the ideal is stable with the normalized lists: any previously visited woman preferred by a man has already moved on to a partner she prefers. Unvisited pairs rank below the assigned pairs. Different ideals give different matchings because their restrictions to each man's events are prefixes and that man's successive partners are distinct. This proves soundness of satisfiability. Completeness follows by choosing a maximal chain of single rotations. Relabeling a single initial cycle gives the first-step symmetry used by the formula.
+
+Let B(S) count upward-closed sets of events whose moved men all belong to S. Initially B(S)=1. Appending a nonempty event on T gives
+
+    B_new(S) = B_old(S minus T) + 1[T contained in S] B_old(S).
+
+An upward set omitting the last event must avoid earlier events touching T. Any earlier upward set can include the last event if its support is permitted. Thus B(full) counts all upward sets and, by complementation, all ideals. Empty padding leaves the array unchanged. All entries may be capped at K throughout because all updates are nonnegative additions. Bit-vector subtraction in the overflow guard is from K down to a value already bounded by K.
+
+## Two conditions for an extremal history
+
+With `--extremal` the decision may select a normalized market attaining the global maximum. Two additional restrictions hold for such a market.
+
+1. At either endpoint, identify each woman by her current partner. Direct an edge from i to j if man i never visited j's woman. This directed graph is acyclic. Otherwise prepend or append the cycle to the history (use the inverse step to prepend it). Its new pairs have never been visited. The new normalized market preserves at least as many matchings as before, through ideals excluding the last appended event or including the first prepended event. It also realizes the new endpoint containing an unused pair, strictly increasing the count. The formula expresses acyclicity by a topological rank at each endpoint.
+2. For every single rotation on men C, **every pair in C times their current women has been visited**. Label the participating men cyclically so each receives the next man's partner. If man 0 never visited woman j of that cycle, j is neither 0 nor 1. Replace the single cycle by two cycles, first (0,j,j+1,…,last), then (0,1,…,j−1). The intermediate assignment contains the new pair (0,j); other men only change to their intended partners, and the second cycle restores the original exit assignment. This gives a no-return history. Each old ideal lifts by selecting both replacement events or neither. Their supports are contained in the old support, so no required predecessor of a selected event is lost, and the lifted assignments reproduce the old matchings. The intermediate matching is additional. This contradicts maximality. The solver may therefore impose the full rectangle condition at every event since a maximizing profile has a representative consisting of single rotations.
+
+Endpoint and rectangle constraints restrict the search to possible maximizers. A positive threshold has a witness exactly when the maximum meets the threshold, so the strengthened decision is equivalent. These arguments alone do not bound that maximum by a_k.
+
+## Replay
+
+Supply the path to a Z3 executable. Omitting `--z3` writes the entire self-contained QF_BV problem to standard output. A satisfiable run independently reconstructs complete strict rankings, enumerates every bijection, and checks for blocking pairs. With `--certificate FILE` it writes the rankings and all distinct stable matchings as JSON.
+
+```sh
+python3 history-decision.py 4 10 --z3 z3
+python3 history-decision.py 4 11 --z3 z3
+python3 history-decision.py 8 268 --xor-control --z3 z3
+python3 history-decision.py 8 269 --z3 z3 --seconds 90
+python3 history-decision.py 8 269 --z3 z3 --seconds 90 --extremal
+```
+
+Z3 4.15.5 found ten stable matchings at order four and returned unsatisfiable for eleven. The pinned XOR control at order eight returned satisfiable and direct enumeration of all 40,320 bijections confirmed 268. The size-four replay also has an [independent exhaustive proof](size-four.md).
+
+Both unrestricted order-eight searches for 269, with and without the extremal constraints, returned `unknown` with reason `timeout` at 90 seconds on the reported run. They supplied neither a witness nor an unsatisfiability certificate.
