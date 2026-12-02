@@ -87,9 +87,9 @@ Thus invertible inputs have the following exact alternatives for this route:
 | --- | --- |
 | It includes 1 between its two eigenvalues, allowing equality | A one-way projective protocol exists. |
 | Its smaller eigenvalue exceeds 1 | No graph effect exists, and no Alice-first one-way protocol exists. |
-| Its larger eigenvalue is below 1 | The four-effect two-message protocol exists, but no Alice-first one-way protocol exists. |
+| Its larger eigenvalue is below 1 | Impossible by the graph norm inequality. |
 
-The last row is a conditional possibility of the exact criterion. We have not proved that an imprimitive input can realize it, nor proved the tempting inequality $\lambda_{\max}\ge1$ for all such inputs. Numerical absence of examples does not establish that inequality. In particular this note makes no universal assertion that one-way and graph feasibility coincide in the invertible case.
+The [graph norm inequality](imprimitive-norm.md) excludes the last row for every invertible $M_0$. In particular, when $W$ has simple spectrum, feasibility of an isotropic graph effect is equivalent to feasibility of a hollow ray.
 
 **Singular matrices.** Let $M_0^+$ be its real Moore–Penrose inverse. Restrict $u$ to
 $$
