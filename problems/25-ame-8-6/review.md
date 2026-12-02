@@ -8,12 +8,18 @@ The reviewer independently derived the three-copy block dimensions and contracti
 
 The seven-to-six reduction received a separate review of the probability bounds, compressed singular values, frame dependencies and determinant invariant. Replay confirmed the modular ranks and the component check over all 70 alignment patterns.
 
+The Bell-code review independently recovered the tangent loss counts, curvature signs and conditional Pauli-orbit obstruction. A separate read-through confirmed the Eisenstein-integer norm replay, the per-cut scaling and the integer overflow bounds for the rounded tensor. The two endpoint conventions in the phase derivations differ by interchanging all four pairs. The construction note records the conversion.
+
 For reproduction, run these commands from the problem directory with Python 3 (ordinary mode, with assertions enabled).
 
 ```sh
 python3 candidate.py
 python3 seven_projection.py
 python3 rs_kernel_probe.py
+python3 bell_constraints.py
+python3 bell_tangent.py
+python3 bell_curvature.py
+python3 bell_moment.py
 python3 support.py
 python3 sector_purity.py
 python3 split_purity.py

@@ -424,7 +424,7 @@ Determine whether every language accepted in nondeterministic polynomial time ha
 
 **Scope and resolution.** An existence proof must establish normalization and every marginal identity exactly. An impossibility proof must apply to arbitrary pure states, including states outside the graph-state and stabilizer classes.
 
-**Partial results (2 December 2026).** A [normalized tensor](problems/25-ame-8-6/candidate.md) has 28 of 35 perfect complementary cut pairs. Any solution has [bit–trit Schmidt rank at least six](problems/25-ame-8-6/split_purity.md) in every local splitting and requires [at least 1,656 product-basis amplitudes](problems/25-ame-8-6/support.md). [Dimension-reduction tests](problems/25-ame-8-6/seven-projection.md) exclude all local orthogonal projections of seven-level AME parents. [Research and verification](problems/25-ame-8-6/).
+**Partial results (2 December 2026).** A [normalized tensor](problems/25-ame-8-6/candidate.md) has 28 of 35 perfect complementary cut pairs. Any solution has [bit–trit Schmidt rank at least six](problems/25-ame-8-6/split_purity.md) in every local splitting and requires [at least 1,656 product-basis amplitudes](problems/25-ame-8-6/support.md). A different [explicit tensor](problems/25-ame-8-6/bell-exact.md) has purity below $1/800$ on all 70 reductions, with three complementary pairs perfect. [Dimension-reduction tests](problems/25-ame-8-6/seven-projection.md) exclude all local orthogonal projections of seven-level AME parents. [Research and verification](problems/25-ame-8-6/).
 
 **Sources:** [Problem statement](https://lefttosolve.com/p/OpenQuantumProblem35.ame_8_6_open) · [Stabilizer and graph-state results](https://arxiv.org/abs/2603.18193v3).
 
