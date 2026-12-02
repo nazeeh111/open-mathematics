@@ -56,3 +56,20 @@ theorem deletionCount {α : Type} (samples : List α)
       simp_all [List.countP_cons] <;> omega
 
 end OverlapSoundness
+
+namespace OverlapSoundness
+
+/-- Apply on a finite joint sample of (X,X') with the three label
+functions B(X), B(X') and T(X'). Product-uniform sampling and the
+identification with frozen trees are established in the paper. -/
+theorem freezingCount {α : Type} (pairs : List α) (b bResampled tResampled : α → Bool) :
+    pairs.countP (fun z => b z != tResampled z) ≤
+      pairs.countP (fun z => b z != bResampled z) +
+      pairs.countP (fun z => bResampled z != tResampled z) := by
+  induction pairs with
+  | nil => simp
+  | cons z zs ih =>
+    cases h : b z <;> cases h' : bResampled z <;> cases ht : tResampled z <;>
+      simp [List.countP_cons, h, h', ht] at * <;> omega
+
+end OverlapSoundness

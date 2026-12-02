@@ -290,6 +290,75 @@ This rules out even approximate public simulation of this code with
 the stated YES guarantees. It leaves reductions that use the learned
 tree structure without granting pointwise access to witness labels.
 
+\section{Testing whether a hidden group of coordinates is unavoidable}
+There is a second limitation on reductions that read the variables of a
+learned tree. Let a public Boolean membership oracle $B$ on $d$ uniform
+bits be $\delta$-close to some $s$-leaf tree $T$. Call a hidden group
+$U$ unavoidable at error $e$ and budget $s$ if every tree with at most
+$s$ leaves that avoids testing $U$ has error greater than $e$ against $B$.
+Assume $0<e\le1/2$ and $\delta\le e/16$. Without knowing $U$ or $T$,
+one can sample a coordinate in $U$ with probability at least
+$e/(10D)$, where $D=\lceil\log_2(16s/e)\rceil$, in time polynomial
+in $d,1/e,\log s$. The same sampling distribution works for all
+unavoidable groups individually. The argument uses standard noisy
+influences, related to those in \cite{blqt}.
+
+To see the source of the signal, let $X'$ be obtained from a uniform $X$
+by independently redrawing the bits in $U$. Freezing those bits of $T$
+to the redrawn values gives a tree of at most $s$ leaves. Its error,
+averaged over the frozen values, is at most
+$\Pr[B(X)\ne B(X')]+\delta$. Unavoidability forces this average above $e$.
+Represent labels by signs. In the uniform parity basis,
+$\mathbb{E}[B(X)B(X')]$ is the sum of squared coefficients supported
+outside $U$. Thus the squared Fourier mass of sets meeting $U$ exceeds
+$2(e-\delta)$. Truncating $T$ at depth $D$ changes its output on at most
+$s2^{-D}\le e/16$ of inputs and gives a function of degree at most $D$.
+By Parseval the squared Fourier mass of $B$ above degree $D$ is at most
+$4(\delta+e/16)$. The mass of sets of degree at most $D$ meeting $U$
+therefore exceeds $11e/8$.
+
+Take $t=1-1/(2D)$ and sample $X,Y$ coordinatewise $t$-correlated with
+uniform marginals (flip each bit of $X$ independently with probability
+$(1-t)/2$). Write $\Delta_i B(x)=(B(x)-B(x^{\oplus i}))/2$ and set
+\[
+ w_i=\mathbb E[\Delta_i B(X)\Delta_i B(Y)]
+     =\sum_{A\ni i}t^{|A|}\widehat B(A)^2.
+\]
+Since $t^D\ge1/2$, the sum over $U$ exceeds $11e/16$. Over all
+coordinates it is at most $2D$, by Parseval and
+$j t^j\le\sum_{l=0}^{j-1}t^l\le1/(1-t)$. Estimate all weights on the
+same $O(d^2 e^{-2}\log(2d))$ pairs by individual bit flips. Hoeffding
+and a union bound give additive error at most $e/(16d)$ everywhere
+with probability at least $3/4$. Clip negative estimates to zero and
+sample proportional to the results, with an arbitrary output for zero
+sum. On the good event the numerator is at least $10e/16$ and the
+denominator at most $2D+e/16$, yielding the stated unconditional
+probability. This costs $O(d^3 e^{-2}\log(2d))$ membership queries.
+Fresh random bits can implement the rational sampling probabilities
+in expected polynomial time; truncating rejection sampling with a
+fixed extra failure probability only changes the absolute constant.
+
+For example, suppose an FPT Boolean encoding of each YES $k$-partite
+graph enjoys this promise, where $U$ consists of coordinate blocks for
+extendible edges. Given a coordinate, its edge or its status as an
+auxiliary coordinate must be efficiently identifiable. This unavoidability
+is a necessary condition for a decoder required to return an extendible
+edge from among the tested variables of \emph{every} accurate $s$-leaf
+tree. If $s\le F(k)N^c$ and
+$1/e\le F(k)(1+\log N)^{h(k)}$, such an encoding itself yields
+randomized FPT Clique. Apply the sampler afresh to the graph on common
+neighbors after each guessed edge. The promises are needed for each
+rebuilt YES encoding, not for restrictions of the initial oracle.
+At most $k/2$ successful guesses suffice and the final clique is
+verified. Products of the reciprocal success probabilities are bounded
+by $F_1(k)(1+\log N)^{h_1(k)}\le F_2(k)N$ for computable parameter
+functions. The polynomial cost of evaluating the oracles and estimating
+weights has an absolute exponent, so repetitions take FPT time.
+If instead $1/e\le F(k)N^\alpha$ for fixed $\alpha>0$, the same calculation
+only gives $F_3(k)N^{\alpha\lfloor k/2\rfloor+O(1)}$ time. That bound
+does not imply FPT. Structural decoders that infer edges outside the
+tested coordinates are also outside this argument.
+
 \paragraph{Scope.}
 The reduction gives uniform-error soundness even for one-sided partial
 search with a short exact witness in YES. Every input has a witness. Intersecting subcubes in YES can
@@ -302,13 +371,16 @@ Blanc, Lange, Qiao and Tan \cite{open} remains open.
 \paragraph{Verification.}
 The reference tests check the total pigeonhole cover and its collision-free transcript probabilities, enumerate small projected masks, verify a Boolean
 linear map under pins, and compare the conditioned and uniform laws
-on a finite adaptive tree. Lean~4 checks multiplication of integer likelihood bounds and aggregation over transcript events, as well as the three-event deletion count. Finite checks also compare witness validity after deleting extendible edges and exhaustively test the recursive common-neighbor step on small graphs. The cover construction, conditional
+on a finite adaptive tree. Lean~4 checks multiplication of integer likelihood bounds and aggregation over transcript events, as well as the three-event deletion count and the finite pair inequality for freezing coordinates. Finite checks also compare witness validity after deleting extendible edges and exhaustively test the recursive common-neighbor step on small graphs. The noisy derivative and group-resampling identities are checked exactly on all three-bit truth tables; their general proofs use the parity expansion above. The cover construction, conditional
 sampling invariant and complexity reduction have written proofs.
 Priority for this formulation of relational search hardness is unestablished.
 \begin{thebibliography}{9}
 \bibitem{open} G. Blanc, J. Lange, M. Qiao and L.-Y. Tan.
 Open problem: Properly learning decision trees in polynomial time? COLT 2022.
 \href{https://arxiv.org/abs/2206.14431}{Paper}.
+\bibitem{blqt} G. Blanc, J. Lange, M. Qiao and L.-Y. Tan.
+Properly learning decision trees in almost polynomial time.
+\href{https://arxiv.org/abs/2109.00637}{Paper}, FOCS 2021.
 \bibitem{mpw} I. Mertz, T. Pitassi and Y. Wei. Short proofs are hard to find.
 ICALP 2019. \href{https://doi.org/10.4230/LIPIcs.ICALP.2019.84}{Paper}.
 \bibitem{abfkp} M. Alekhnovich, M. Braverman, V. Feldman, A. R. Klivans and T. Pitassi.
