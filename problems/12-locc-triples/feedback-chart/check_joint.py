@@ -124,7 +124,7 @@ def padded_ray(x, chart):
 
 
 class Equations:
-    def __init__(self, unitaries, data):
+    def __init__(self, unitaries, data, branch_sizes=(6,7)):
         self.unitaries = unitaries
         self.branches = data["branches"]
         self.pivots = data["pivots"]
@@ -133,7 +133,7 @@ class Equations:
         start = 15
         assert [branch["sign"] for branch in self.branches] == [1, -1] or [
             branch["sign"] for branch in self.branches] == [-1, 1]
-        assert sorted(len(branch["charts"]) for branch in self.branches) == [6, 7]
+        assert sorted(len(branch["charts"]) for branch in self.branches) == list(branch_sizes)
         for branch in self.branches:
             charts, rows = branch["charts"], branch["rows"]
             assert all(0 <= chart < 4 for chart in charts)
@@ -269,18 +269,12 @@ def displacement_bound(inverse, inverse_scale, residual):
                for row in inverse)
 
 
-def main():
-    if not __debug__:
-        raise RuntimeError("certificate verification requires assertions")
-    data = json.loads(Path(__file__).with_name("coupled_seed.json").read_text())
-    centers, error = encodings()
-    unitaries = [tuple(tuple(tuple(interval(value, error + INPUT_RADIUS) for value in entry)
-                             for entry in row) for row in matrix) for matrix in centers]
-    eq = Equations(unitaries, data)
+def verify_seed(unitaries, data, radius, branch_sizes=(6,7), scale=10**11):
+    eq = Equations(unitaries, data, branch_sizes)
     assert all(type(value) is int for value in data["x"])
     x = [Q(value, 10**14) for value in data["x"]]
     active = set(eq.pivots)
-    box = [interval(center, RADIUS if i in active else 0) for i, center in enumerate(x)]
+    box = [interval(center, radius if i in active else 0) for i, center in enumerate(x)]
     h = hermitian(box[:15], True)
     norm_squared = sum(re.bound()**2 + im.bound()**2 for row in h for re, im in row)
     assert norm_squared < 1
@@ -288,12 +282,12 @@ def main():
                for act in [box[start+6]])
     residual, _ = eq.evaluate(list(map(interval, x)))
     _, jacobian = eq.evaluate(box, jacobian=True)
-    inverse_scale = 10**11
+    inverse_scale = scale
     inverse = preconditioner(jacobian, inverse_scale)
     contraction = contraction_bound(inverse, inverse_scale, jacobian)
     displacement = displacement_bound(inverse, inverse_scale, residual)
     assert contraction < 1
-    assert displacement + contraction * RADIUS < RADIUS
+    assert displacement + contraction * radius < radius
 
     # A root from Banach's theorem, and invertible K and J from ||I-KJ||<1.
     # On each branch both the weighted projector sum and I lie in the trace
@@ -304,6 +298,17 @@ def main():
         scale_minor = 10**12
         approx_inverse = preconditioner(minor, scale_minor)
         assert contraction_bound(approx_inverse, scale_minor, minor) < 1
+    return contraction, displacement
+
+
+def main():
+    if not __debug__:
+        raise RuntimeError("certificate verification requires assertions")
+    data = json.loads(Path(__file__).with_name("coupled_seed.json").read_text())
+    centers, error = encodings()
+    unitaries = [tuple(tuple(tuple(interval(value, error + INPUT_RADIUS) for value in entry)
+                             for entry in row) for row in matrix) for matrix in centers]
+    contraction,displacement = verify_seed(unitaries,data,RADIUS)
     print(f"Verified a joint root. Contraction and displacement bounds approximately "
           f"{float(contraction):.4g} and {float(displacement):.4g}.")
     print("The same checks cover orthogonal unitary inputs within 10^-12 per real entry coordinate.")
