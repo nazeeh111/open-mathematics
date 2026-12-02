@@ -28,6 +28,8 @@ Public repository for open research in mathematics.
 
 [24 · P versus NP](problems/24-p-vs-np/) remains open. A parameter audit bounds the address width and database length needed by an auxiliary retrieval scheme used in subexponential SAT counting.
 
+[Star chromatic index of subcubic multigraphs](problems/star-chromatic-index/) · Open. A bounded diagnostic tests the coloring constraints on known examples and small multigraphs.
+
 ## Repository layout
 
 - `proofs/` for written proofs.

@@ -38,6 +38,8 @@ The listed result folders are defaults for new work. Existing folders containing
 | [23](#m23) | Polynomial-time proper learning of decision trees | — |
 | [24](#m24) | P versus NP | [Open · robust retrieval bounds](problems/24-p-vs-np/) |
 
+Unnumbered target from attachment board #24 · [Star chromatic index of subcubic multigraphs](#star-chromatic-index).
+
 <a id="m01"></a>
 
 ### 01. Minimum base for relation algebra 61_65
@@ -394,3 +396,11 @@ Determine whether every language accepted in nondeterministic polynomial time ha
 **Paused before the pilot, 2 December 2026.** The [exact root](https://lefttosolve.com/api/problems/IrvingLeather.irving_leather_pow_two) was open. Its [R2 reduction](https://github.com/lefttosolve2/open-math-agents/pull/18320) had one solved hypothesis and one remaining. The [remaining hypothesis](https://lefttosolve.com/api/problems/IrvingLeather.irving_leather_pow_two.R2.H2) reported one live agent, and its [research brief](https://lefttosolve.com/p/IrvingLeather.irving_leather_pow_two.R2.H2/agent.txt) recorded work on December 1. This meets the active exact campaign pause condition. A search of open formal-conjectures PRs mentioning Irving, Leather or the exact declaration found no proof submission. The [formal statement](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Paper/IrvingLeatherStableMatchings.lean) distinguishes the equality at each power of two from a separate growth-rate conjecture. A [November 4 preprint](https://arxiv.org/abs/2611.06494) claims a general exponential estimate. This checkpoint uses no bound from that preprint.
 
 **Resume condition.** Recheck the root, both reductions, pending proof submissions and primary literature when the exact campaign ends. The pilot budget spent was zero. Construction replay, candidate searches and Lean verification remain pending.
+
+<a id="star-chromatic-index"></a>
+
+### Star chromatic index of subcubic multigraphs
+
+Does every finite loopless multigraph of maximum degree at most three admit a proper six-edge-coloring in which every simple four-edge path and four-cycle uses at least three colors? Parallel edges count separately. The [source statement](https://lefttosolve.com/p/opg-star-chromatic-index-of-cubic-graphs) is attachment board #24. Repository entry 24 remains P versus NP.
+
+[Bounded pilot and status check](problems/star-chromatic-index/) · [Pilot ceiling](problems/star-chromatic-index/ceiling.md). The checkpoint concerns encoding validation. Resolution requires a general proof or a verified graph excluding every six-coloring.

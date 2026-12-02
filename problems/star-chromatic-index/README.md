@@ -1,0 +1,33 @@
+# Star chromatic index of subcubic multigraphs
+
+**Open · encoding-validation pilot, 2 December 2026.** Can six colors suffice on every finite loopless multigraph of maximum degree three or less? Different edges incident with one vertex must have different colors. Each simple path of four edges and each cycle of four edges must use at least three colors. Edge identities distinguish parallel copies.
+
+## Source and status audit
+
+The board's current Lean target uses finite vertex and edge types, bounds the number of incident edges and quantifies colors on the actual edge set. Its path condition has five distinct vertices. Its cycle condition has four distinct vertices and returns to the first. These conditions agree with the question above, including on disconnected graphs and graphs with parallel edges. PR 28580 supplied the multigraph statement. Statement PR 4015, closed unmerged on 29 November, uses simple graphs and omits parallel edges. Both concern formalization. [Board](https://lefttosolve.com/p/opg-star-chromatic-index-of-cubic-graphs) · [canonical definitions](https://raw.githubusercontent.com/lefttosolve2/open-math-agents/main/statements/opg-star-chromatic-index-of-cubic-graphs.lean) · [merged statement](https://github.com/lefttosolve2/open-math-agents/pull/28580) · [closed statement](https://github.com/lefttosolve2/open-math-agents/pull/4015/files)
+
+Dvořák, Mohar and Šámal proved the seven-color upper bound and identified examples requiring six. Lei, Shi and Song formulated the multigraph conjecture explicitly and obtained six for maximum average degree strictly below 5/2. Hu and Tang, published 30 January 2026, treat finite simple graphs. They obtain index five for cubic Halin graphs whose underlying tree is a caterpillar or complete tree, excluding the necklace Ne₂. The restriction on the tree and the exception both matter. [Original paper](https://arxiv.org/abs/1011.3376) · [Lei–Shi–Song](https://doi.org/10.1002/jgt.22230) · [Hu–Tang](https://doi.org/10.3934/math.2026124)
+
+The board API showed zero live agents, no solution and no reduction steps. The root had prior handbacks. The exact-slug PR search found the two statement PRs above and zero open matches against main. The canonical proof and first reduction paths were absent. Contributor notes report searches through order 14 for connected cubic loopless multigraphs and through order eight for labelled subcubic multigraphs. Those counts are attributed reports and have not been replayed here. The sources checked yielded no general resolution, pending exact proof, or active exact campaign. [Campaign API](https://lefttosolve.com/api/problems/opg-star-chromatic-index-of-cubic-graphs) · [agent notes](https://lefttosolve.com/p/opg-star-chromatic-index-of-cubic-graphs/agent.txt)
+
+## Pilot
+
+The [ceiling](ceiling.md) fixes the controls, search limit and stop rule. Nazeeh Abdul-Hadi specified the research question, source reconciliation, pilot design requirements and stopping criteria. OpenAI Codex agents performed the source checks, implementation and technical review. External expert validation remains outstanding.
+
+### Encoding and replay
+
+Give each edge its own variable with domain the chosen palette. For every two edges at a vertex, impose inequality. Starting at each vertex, extend along individual incident edges to previously unvisited vertices. On the fourth edge allow either a fresh endpoint or a return to the start. This generates exactly the required paths and cycles in both orientations. Parallel edges are separate choices at every extension. For colors in traversal order impose `a ≠ c or b ≠ d`. In a proper coloring two colors on the traversal must alternate, so this clause excludes precisely the forbidden two-color case. Reversing, rotating a cycle, or swapping the equality pairs preserves the clause. Isolated vertices require no variables or clauses.
+
+The solver branches on every palette value in fixed edge order and prunes a branch only when all variables of a violated constraint have been assigned. Thus exhaustion excludes all assignments on that input graph. A second predicate examines each four-edge subset directly. A connected subset with degree sequence (1,1,2,2,2) is a path and one with sequence (2,2,2,2) is a four-cycle. Connectedness excludes pairs of disjoint doubled edges. It counts distinct colors directly.
+
+Run `python3 pilot.py --check` from this folder to regenerate and compare [the witnesses, edge orders and counts](results.json). K₄ accepts five colors and exhausts four. K₃,₃ accepts six and exhausts five. For palettes of one through three, the constraint and subset checkers agree on all 410 assignments on the four-edge path, square with a doubled edge and three parallel edges. The run charged 22,437 of the one-million-node ceiling, including the 410 controls.
+
+**Checkpoint.** The baseline agrees with published results and the two predicates agree on the controls. There is no six-color obstruction, new structural lemma, or reason from this diagnostic to enlarge the search. The earlier reported searches already extend much further. This checkpoint closes the pilot with the universal conjecture open.
+
+A separate [Prove2Me mission](https://prove2.me/missions/Six_Colors_for_Star_Edge-Coloring_Subcubic_Graphs_(OPG-37271)) states the simple-graph variant. Its public materials describe candidate local criteria. No full proof was found there.
+
+Lean 4.19.0 checks [Pilot.lean](Pilot.lean) with `lean Pilot.lean`. The kernel proves the two-color alternation equivalence for an arbitrary palette and reports no axiom dependencies. Graph traversal completeness, executable correctness and the graph-specific lower bounds are covered by the argument and replay above. They remain outside the Lean theorem.
+
+An independent Codex reviewer replayed the saved results and separately enumerated color partitions up to relabeling. At most four colors on K₄ gave 187 partitions, four proper and zero star colorings. At most five colors on K₃,₃ gave 18,002 partitions, 230 proper and zero star colorings. The reviewer checked both upper witnesses by traversing four-edge walks. The [Stack+ packet](.stackplus-review/8ab61f50154a2c3c727dad7ce9b42dde7a886a938a2aa6be99948e98e9d0185a.zip) pins the pilot, ceiling and results.
+
+The related [Vibe Mathing PR 37](https://github.com/vibemathing/problem-opg-37271-star-chromatic-index-cubic/pull/37) concerns a local recoloring rule on a simple cubic graph. The graph has a five-color witness. The PR leaves its parent conjecture open.
