@@ -49,10 +49,26 @@ A 26-column predicate can constrain its own two readouts. To use it in the midpo
 
 For each of the ten foldable assignments the left projection is exactly $D\times D$. The left arm itself excludes words outside $D$ by restriction to each oriented clause frame. For every one of the remaining 49 pairs an explicit permutation of all 168 cells respects every hinge direction and has no alternating same-page intervals. For the other six assignments the complete total-order formula is unsatisfiable even with no constraints on readouts. Its 1,572,321 clauses were replayed against a CaDiCaL proof using the proved Lean LRAT checker. Thus none of these replacements imposes a nonempty proper relation on the two left input triples. The test fixes the caps and the four indicated cores.
 
-Run the [verifier](mirrored_predicates.py) from this directory with the same solver and checker used above. It generates all 16 assignments, reads the [490 folding orders](mirrored_predicate_orders.json.gz), and verifies the six exclusions.
+Even an arbitrary deterministic recoding of the right six-bit readout cannot recover a nonconstant function of the full left input on any of the ten foldable assignments. Form a bipartite graph with left and right six-bit words as vertices and a full folding witnessing each edge. For the right word, use $[A_j<C_j]$ at the physical mirrors of columns 6, 7, 10, 19, 20 and 23, in that order. Fixed changes of port names or polarities preserve connectivity. If functions $f$ on the left and $g$ on the right must agree in every fold, their values agree along each edge and hence throughout each connected component. All 49 left states lie in one component in the explicit witness subgraph for each assignment. Additional foldings cannot separate these states. This rules out deterministic information common to the two six-bit readings on the full input domain. A reduction using extra physical restrictions or other readings would require its own analysis.
+
+Run the [verifier](mirrored_predicates.py) from this directory with the same solver and checker used above. It generates all 16 assignments, reads the [554 folding orders](mirrored_predicate_orders.json.gz), and verifies the six exclusions.
 
 ~~~sh
 python3 mirrored_predicates.py --solver /path/to/cadical --lrat-checker /path/to/check-guard-lrat
+~~~
+
+## Trying symmetric exterior caps
+
+A different attempt puts the *same* two-frame predicate in both arms and asks only that two Boolean values agree across the midpoint. In each frame take the XOR of $[A<C]$ at its local columns 5 and 8. The desired two-bit relation is exactly $\{01,10,11\}$: either frame or both must have parity one. The geometry should allow all three words and copy both bits in every fold. This is a weaker transport requirement than copying both complete frame triples.
+
+Use either core 0 or core 2 of the preceding table, prepend one or two columns to the arm, and join it to its horizontal mirror at the center. For each added column there are eight possible choices of the three longitudinal arrows leading into the next column. Once chosen, Maekawa parity at the two incident grid vertices uniquely determines the two transverse arrows of the added column from its neighbor. Proceeding outward therefore enumerates all locally valid such caps, giving $2(8+8^2)=144$ core/cap combinations. For each, the two locally admissible alternating center phases are exchanged by reflection of the whole grid. Reflection also exchanges the arms, preserving the question of agreement.
+
+**No combination meets both requirements.** For 137 there is an explicit folding in which the two parity words disagree. For the other seven at least one required word is impossible even on a single capped arm, so it cannot occur in a full fold. For example, for core 0 and outward-to-inward arrow masks 110 and 011 (1 means left-to-right in the isolated left arm), the word 10 is impossible. These obstructions cover only the specified cores and cap lengths.
+
+Run the [cap verifier](parity_cap_census.py) with the [certificate records](parity_cap_census.json.gz) alongside it. It checks the 137 full rank orders directly, reconstructs the seven 28-column exclusion formulas, and replays their LRAT proofs.
+
+~~~sh
+python3 parity_cap_census.py --solver /path/to/cadical --lrat-checker /path/to/check-guard-lrat
 ~~~
 
 ## A restriction on using exposed row ends

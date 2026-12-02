@@ -39,3 +39,11 @@ The theorem `exactCoordinateWitness` in `PentagonSearch.lean` checks the
 24 edges of the 12-vertex disjoint union against its explicit coordinates.
 It verifies distinct vertices, use of all six directions, exactly one of
 them per edge, and clear edge interiors across both components.
+
+## Tree-partition coordinates and five-point patterns
+
+With the same Lean 4.19.0 toolchain run `lean TreePalette.lean`, `lean TreeSeparation.lean` and `lean K5Patterns.lean`.
+
+`TreePalette.lean` proves the denominator-cleared rational formulas for directions inside a bag and across a parent–child pair, positivity of the parent–child displacements and horizontal separation of consecutive depth layers. `TreeSeparation.lean` proves the digit-injectivity and integer separation of different equal-depth center heights. The passage to the rational vertical slope bound, the final exclusion of all blocking vertices and the cited tree-partition decomposition theorem are in the written proof.
+
+`K5Patterns.lean` verifies the finite cyclic-pattern classification for four distinct omitted vertices. It uses kernel evaluation. The affine classification and the parametric drawing of the seven-vertex component are proved in the research note and checked by its Python verifiers. The commuting-generator bound has a written proof and executable exact examples. The universal degree-four question remains without a formal resolution.
