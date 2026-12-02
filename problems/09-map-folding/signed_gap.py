@@ -12,6 +12,7 @@ from asymmetric_capped import OrderCNF, run_solver
 from closure import maekawa, problem
 from equality_stream import encode_word
 from signed_lp import verify_witness
+from signed_order_bound import verify_order_cut
 
 HERE = Path(__file__).resolve().parent
 FIXTURE = HERE / "signed_gap.json"
@@ -29,6 +30,8 @@ def load_fixture():
         raise ValueError("expected exact half-integral comparisons")
     comparisons = tuple(Fraction(int(n), denominator) for n in numerators)
     verify_witness(labels, comparisons)
+    verify_order_cut(width, *problem(width, labels), data["upper_strip_pair_weights"],
+                     row_count=2, expected_minimum=4, expected_states=12189)
     return width, labels
 
 
