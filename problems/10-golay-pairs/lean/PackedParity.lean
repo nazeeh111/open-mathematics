@@ -206,3 +206,8 @@ theorem excludes (s t : Nat) (ks : List Nat) (hc : check s t ks = true) :
 
 #print axioms excludes
 end PackedParity
+
+/-- The fast lag row equals the affine row computed directly from all edges. -/
+theorem PackedParity.single_lag_eq (u v k : Nat) :
+    PackedParity.lag u v k = QuadraticSigns.packed 136 u v [k] :=
+  PackedParity.lag_ok u v k
