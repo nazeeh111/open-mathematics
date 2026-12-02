@@ -12,6 +12,12 @@ The reduction works for every original target. Two independent encoded lookups m
 
 [Mask and recovery driver](code/address_mask.py) · [Tests](code/test_address_mask.py) · [Lean certificate](lean/AddressMask.lean). Five tests check matrix distance, rank after restrictions, address transformations and the tree decoder. A seeded 16-row, 128-column matrix has minimum row-combination weight 36 against the required 19. The recovery driver accepts a learner as an argument. Its end-to-end toy test uses exhaustive lookup. The deterministic matrix construction and the full learning equivalence have written proofs.
 
+## Learning by testing which variables survive a split
+
+The [support-overlap analysis](support-overlap.md) gives an ordinary-tree learner when every restriction admits a split with at most k shared relevant variables, or has at most k variables left. The tree has at most (max(n−k,0)+1)2^k leaves. Two independent addressing functions combined by XOR show why this does not give a polynomial bound for every small tree. The same note gives the exact worst-case success probability for recovering a high-coverage collection of exact monochromatic subcubes of a hidden point function. This identifies a query obstruction in the leaf-discovery route of the first paper.
+
+[Python learner](code/overlap.py) · [Tests](code/test_overlap.py) · [Lean protocol bound](lean/CertificateSearch.lean)
+
 ## An ordinary-tree learner using joint queries
 
 The [joint-query paper](joint-queries.pdf) ([LaTeX](joint-queries.tex)) gives a constructive response to the influence lower bound below. It finds groups of coordinates by testing paired flips and swaps, then searches over block parities and counts. Its output is an ordinary tree. Given any s-leaf target, the proof bounds its uniform error by ε and its size by 9s/4 on the success event. The time bound has an additional factor R equal to the number of possible block states.
@@ -39,7 +45,7 @@ Section 4 identifies a separate sufficient condition on the algorithmic side. Su
 From this directory run the following commands with Python 3.10 or newer and Tectonic. The PDF is also buildable from the single LaTeX source with two standard LaTeX passes.
 
 ```sh
-(cd code && python3 -B -m unittest -v test_coset_fourier frontier deferred_greedy test_orbit_learner test_address_mask)
+(cd code && python3 -B -m unittest -v test_coset_fourier frontier deferred_greedy test_orbit_learner test_overlap test_overlap_bounds test_address_mask)
 tectonic paper.tex
 tectonic adaptive-greediness.tex
 tectonic joint-queries.tex
