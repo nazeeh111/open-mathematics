@@ -612,6 +612,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 [Square subdivision](problems/star-chromatic-index/square-subdivision.md). Subdividing a triangle edge preserves six-colorability with at most two spoke changes, a sharp bound. A minimum counterexample has no square through a degree-two vertex.
 
+[One-bridge ports and two-color repairs](problems/star-chromatic-index/pendant-repair.md). The exceptional port can be restricted to cycles of length at least five through it. One pair of color classes can be insufficient to free the port.
+
 <a id="apn-ccz"></a>
 
 ### APN family and CCZ-equivalence to permutations
