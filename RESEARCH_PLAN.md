@@ -616,6 +616,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 [One-bridge ports and two-color repairs](problems/star-chromatic-index/pendant-repair.md). The exceptional port can be restricted to cycles of length at least five through it. One pair of color classes can be insufficient to free the port.
 
+[Square factors and parallel pairs](problems/star-chromatic-index/square-factor.md) gives a sharp five-color bound for spanning square factors and six colors when disjoint squares and doubled pairs cover all degree-three vertices. The universal problem remains open.
+
 <a id="apn-ccz"></a>
 
 ### APN family and CCZ-equivalence to permutations
