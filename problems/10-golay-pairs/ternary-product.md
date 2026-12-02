@@ -57,3 +57,5 @@ Finally if $n=10p$ with odd prime $p$ and both weights exceed two, then $a,b>1$,
 The determinant and compression arguments are direct. The cited papers establish the product, earlier primitivity theory and additive-system structure. The weight-ten conclusion also uses the exact tiling enumeration linked above. No priority claim is made.
 
 [Integer product controls](ternary_product.py) check explicit binary outputs at lengths 10 and 20 and reproduce the support obstruction for the ten weight-17 representatives in the cited table.
+
+[Lean verification](lean/ternary-product-verification.md) derives both support translations, weight parity, and the twice-prime obstruction from the finite ternary input rows and their actual binary product.
