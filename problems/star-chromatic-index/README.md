@@ -33,3 +33,5 @@ An independent Codex reviewer replayed the saved results and separately enumerat
 The related [Vibe Mathing PR 37](https://github.com/vibemathing/problem-opg-37271-star-chromatic-index-cubic/pull/37) concerns a local recoloring rule on a simple cubic graph. The graph has a five-color witness. The PR leaves its parent conjecture open.
 
 A [follow-up structural attempt](parallel-replacement.md) gives an exact boundary test for restoring a doubled edge with two prescribed stubs and a fixed-exterior obstruction even with free stubs. A global recoloring passes on the same example.
+
+[Bridge gluing and doubled segments](bridges.md) proves that two independently colored pendant pieces can always be joined at a bridge or a doubled segment. A ten-vertex test distinguishes recoloring from extension after deleting one parallel copy.

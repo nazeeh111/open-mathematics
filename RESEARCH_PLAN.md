@@ -580,6 +580,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 [Parallel-edge reduction attempt](problems/star-chromatic-index/parallel-replacement.md) · Restoring a doubled edge can require exterior recoloring even when both new stub colors are free. The universal conjecture remains open.
 
+[Bridge gluing and doubled segments](problems/star-chromatic-index/bridges.md) excludes non-pendant bridges in a minimum-order counterexample. The nonseparating case remains open.
+
 <a id="apn-ccz"></a>
 
 ### APN family and CCZ-equivalence to permutations
