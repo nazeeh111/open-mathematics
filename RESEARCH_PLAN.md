@@ -618,6 +618,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 [Square factors and parallel pairs](problems/star-chromatic-index/square-factor.md) gives a sharp five-color bound for spanning square factors and six colors when disjoint squares and doubled pairs cover all degree-three vertices. The universal problem remains open.
 
+[Matching contractions and covers](problems/star-chromatic-index/contraction-covers.md) gives the exact paired-trail test, a verified K₅ base case and a two-sheet obstruction persisting at arbitrarily large girth.
+
 <a id="apn-ccz"></a>
 
 ### APN family and CCZ-equivalence to permutations
