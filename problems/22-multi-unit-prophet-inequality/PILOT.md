@@ -1,0 +1,3 @@
+# Pilot ceiling, 2 December 2026
+
+Subject to clearance of the exact-claim and campaign check. Reproduce the Jiang–Ma–Zhang finite program and single-unit recurrence. Test one nonboundary pair, k=2 and T=3 versus 4, with a universal three-draw lower certificate and a four-draw instance upper certificate evaluated at its optimal policy. Allow at most 20,000 trial candidates on each side, one rational replay and an independent review. No sweep of other pairs or growing grids. Stop at this ceiling even if the finite pair is certified. Routine verification and communication are outside the search. No claim of historical priority.

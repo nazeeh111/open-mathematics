@@ -32,6 +32,8 @@ Public repository for open research in mathematics.
 
 [17 · Slope number at maximum degree four](problems/17-degree-four-slopes/) gives a twelve-vertex 4-regular graph with slope number exactly six. Existence of an absolute bound remains open.
 
+[22 · Multi-unit prophet inequality](problems/22-multi-unit-prophet-inequality/) certifies a strict drop in the optimal worst-case two-choice ratio from three draws to four. The general adjacent-horizon question remains open.
+
 ## Repository layout
 
 - `proofs/` for written proofs.

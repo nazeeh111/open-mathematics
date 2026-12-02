@@ -1,0 +1,74 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb,hyperref}
+\title{A certified three-to-four draw comparison\\for the two-choice iid prophet inequality}
+\author{Nazeeh Abdul-Hadi research project}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a known nonnegative iid law of finite positive mean, consider the expected optimal online reward with two irrevocable selections relative to the expected sum of the two largest draws. We certify that the worst-case ratio is at least $0.9328$ with three draws and strictly below $0.908156$ with four. The lower certificate works simultaneously on all quantile layers. The upper certificate evaluates a rational five-atom law by optimal backward induction. This gives one strict adjacent-horizon comparison in ORd\H{o}s Problem 58.
+\end{abstract}
+
+\section{The finite question}
+Let $v(k,n)$ denote the infimum of the ratio above, allowing $k$ selections among $n$ draws and using the sum of the largest $k$ for the prophet. The law can change with the horizon. Problem 58~\cite{ordos} asks whether $v(k,n+1)\le v(k,n)$ whenever $n\ge k$. Jiang, Ma and Zhang~\cite{jmz} give an exact finite-horizon quantile coverage program. The fixed-$k$ limit studied in~\cite{ep} leaves this pairwise ordering open. We certify
+\[
+ v(2,4)<0.908156<0.9328\le v(2,3).
+\]
+Neither endpoint requires an optimizer over laws. The first inequality uses one admissible law against every policy; the last uses one policy for each known law.
+
+\section{A universal three-draw certificate}
+Generate independent upper quantile ranks $U_i$ uniform on $(0,1)$, with higher values at smaller ranks. A policy observing a value can realize its rank by uniform randomization within any atom of the known distribution. Let $a=63/100$ and $b=8/25$. Take the first draw when $U_1\le a$. Take the second unconditionally after skipping the first, and when $U_2\le b$ after taking the first. Take the third if capacity remains.
+
+Fix a value level $h$, and put $q=\Pr(X>h)$. The expected number of selections above $h$ equals
+\[
+ C(q)=\min(a,q)+a\min(b,q)+(2-a-ab)q .
+\]
+Indeed, the second draw contributes $(1-a)q+a\min(b,q)$; the third contributes $(1-ab)q$ by independence. The prophet's count has expectation $3q-q^3$ because the capacity binds precisely when all three exceed the level.
+
+Write $r=583/625$. On the successive intervals cut out by $0,b,a,1$, the difference $C(q)-r(3q-q^3)$ is $rq^3+s q+c$, with
+\[
+ (s,c)=(0,0),\quad (-63/100,126/625),\quad
+ (-163/100,2079/2500).
+\]
+The first cubic is nonnegative. For $s<0$ and $c>0$, minimizing over $q\ge0$ gives nonnegativity if $27rc^2+4s^3\ge0$. For the last two rows the left side equals respectively
+\[
+ 91481481/3906250000,\qquad 184236853/1953125000.
+\]
+Integrating the count bound over $h\ge0$ yields the lower bound by Tonelli. An optimal online policy dominates this policy, including its tie randomization.
+
+\section{An upper certificate against the optimal online policy}
+Set $\varepsilon=10^{-8}$. Conditional on an ordinary draw, the support and probabilities are
+\[
+\begin{array}{c|rrrr}
+x&0&0.447136&0.666389&1\\
+p&0.321655&0.093525&0.311961&0.272859 .
+\end{array}
+\]
+An ordinary draw occurs with probability $1-\varepsilon$; otherwise the value is $20{,}100{,}400$. All decimals are exact. For $t$ remaining draws and $j$ slots the Bellman recursion is
+\[
+ V_{t,j}=\mathbb E\max\{V_{t-1,j},X+V_{t-1,j-1}\},\qquad V_{t,0}=V_{0,j}=0
+\]
+for positive indices in the recurrence. The two branches exhaust the actions after each observation, and future draws are independent. For the prophet, sum over the successive positive support gaps $\Delta_i$. If $q_i$ is the probability of reaching the upper end of gap $i$, the expected top-two sum is
+\[
+ P=\sum_i\Delta_i\big[2-2(1-q_i)^4-4q_i(1-q_i)^3\big].
+\]
+The bracket is the expectation of a binomial count capped at two. Using denominator $10^{62}$, the respective integer numerators of $V_{4,2}$ and $P$ are
+{\small\begin{align*}
+ N&=215942539994572437773134719330826081676792915065399363407910571,\\
+ D&=237781467545269029790523531257957523462339066918477039615986742.
+\end{align*}}
+Thus $10^6N<908156D$, as claimed.
+
+\paragraph{Verification and scope.}
+Exact fraction enumeration of all $625$ ordered samples checks the prophet and the reward of the Bellman actions. A second lower certificate checks cubic Bernstein coefficients. Lean 4 checks their integer signs and the scaled upper recurrence and prophet numerators. The identification with adapted policies and the layer integral is a written proof. The general adjacent-horizon question remains open in this investigation. No historical priority or external validation is claimed.
+
+\paragraph{Contributions.}
+Nazeeh Abdul-Hadi selected the problem, specified the online and prophet benchmarks, and directed the bounded pilot and verification requirements. OpenAI Codex developed the certificates, performed the internal review and computation, and drafted this report.
+
+\begin{thebibliography}{9}
+\bibitem{ordos} ORd\H{o}s Problems, \emph{Monotonicity in T of the tight k-unit IID prophet ratio}, Problem 58, contributed by Will Ma. \href{https://ordos-problems.github.io/problems/kunit-prophet-iid-monotonicity-in-T.html}{Problem statement}.
+\bibitem{jmz} J. Jiang, W. Ma and J. Zhang, \emph{Tightness without Counterexamples: A New Approach and New Results for Prophet Inequalities}. \href{https://arxiv.org/html/2205.00588v5}{arXiv:2205.00588v5}, Sections 4.3--4.4.
+\bibitem{ep} Evidence Press, \emph{How close can online choices get to hindsight?}, 15 October 2026. \href{https://doi.org/10.5281/zenodo.23404235}{Archived candidate and supporting materials}.
+\end{thebibliography}
+\end{document}
