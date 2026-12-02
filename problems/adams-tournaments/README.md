@@ -44,6 +44,14 @@ Even when a quotient edge gives a decrease, expanding a single quotient vertex t
 
 [Paley examples](paley.md) test arc-transitive tournaments, for which one exact comparison decides every edge. At orders 23 and 27 each edge reversal decreases every length count. At order 27 it removes a net 639,984,868,537,710,205 cycles. The same note proves that each edge in a doubly regular tournament decreases the count at any fixed length once the order is sufficiently large as a function of that length. This estimate leaves the longest cycles uncontrolled.
 
+## Tests on a vertex deletion and on three cyclic blocks
+
+Deleting a vertex turns all its incident reversal comparisons into single-vertex moves across a cut whose weights count simple paths. If the deletion leaves an arc-transitive base and the new vertex has both an in-neighbor and an out-neighbor, one incident reversal strictly decreases the count at every feasible length. The [cut proof and counter-tests](pivot-cut.md) include an eight-vertex strong tournament where a specified cyclic vertex has no decreasing incident edge. [Lean verification scope](lean/pivot-cut.md)
+
+If three copies of any nonempty tournament form blocks A → B → C → A, some cross-edge reversal decreases the total, with no hypothesis on cycles inside a block. The proof sums over all edges in one block pair and telescopes using counts of disjoint paths. The [three-copy proof and exact matrix checks](apex_cayley.md) also establish descent for arbitrary one-vertex extensions of all cyclic Cayley tournaments through order 19. A [conditional extension to unequal blocks](cyclic-unequal.md) identifies a sufficient log-concavity condition.
+
+An [exhaustive ordering test](potential-order.md) checked every tournament type through order nine. The edges with nondecreasing reversal cost always formed an acyclic graph. The same conclusion has a proof at every order when deleting one vertex leaves a transitive tournament. The unbounded ordering question remains open. An additional exact check excludes all Cayley tournaments on the nonabelian group of order 21. [Targeted searches at orders 10–16](trap-search.md) record all-edge recounts for selected witnesses and the limits of the sampling.
+
 ## Remaining question
 
 A smallest counterexample would have at least ten vertices. Every vertex in it would have cyclic in- and out-neighborhoods, by the transitive-neighborhood argument and its edge-reversed dual. The missing step is to compare paths in opposite directions when every candidate edge has competing shortcuts. The seven-vertex example already requires a different comparison from the length-preserving injection. None of the finite enumerations bounds the order of a smallest counterexample.
