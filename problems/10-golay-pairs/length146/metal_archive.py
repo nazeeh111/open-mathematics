@@ -22,7 +22,7 @@ def digest(x):
     return sha256(x).hexdigest()
 
 
-def build_archive(gpu,cpu,destination):
+def build_archive(gpu,cpu,destination,spot=None):
     manifest=json.loads((gpu/'manifest.json').read_text())
     entries={'gpu/manifest.json':gpu/'manifest.json','gpu/result.json':gpu/'result.json',
              'cpu/manifest.json':cpu/'manifest.json','crt73.tsv':cpu/'crt73.tsv'}
@@ -31,6 +31,11 @@ def build_archive(gpu,cpu,destination):
         for suffix in ('.json','.log'):entries['gpu/'+name+suffix]=gpu/(name+suffix)
         if (cpu/(name+'.json')).exists():
             for suffix in ('.json','.txt'):entries['cpu/'+name+suffix]=cpu/(name+suffix)
+    if spot:
+        entries['spot/control-provenance.json']=spot/'control-provenance.json'
+        for c in spot.glob('[0-9]*-[0-9]*.json'):
+            entries['spot/'+c.name]=c
+            entries['spot/'+c.with_suffix('.txt').name]=c.with_suffix('.txt')
     part=destination.with_suffix('.partial')
     with part.open('wb') as base,gzip.GzipFile(fileobj=base,mode='wb',filename='',mtime=0) as zipped:
         with tarfile.open(fileobj=zipped,mode='w|') as tar:
@@ -61,7 +66,7 @@ def verify(records,binary,partial,cache=None):
         if name in ('metal146','folded73','crt73.tsv'):continue
         paths=[p/name for p in (HERE,HERE/'metal',HERE.parent) if (p/name).is_file()]
         assert len(paths)==1 and digest(paths[0].read_bytes())==expected,name
-    totals=Counter();dims_total=Counter();signs=Counter();all_hits=set();overlap=Counter();shards=0
+    totals=Counter();dims_total=Counter();signs=Counter();all_hits=set();overlap=Counter();spot_overlap=Counter();shards=0
     expected_files={'gpu/manifest.json','cpu/manifest.json','crt73.tsv'}
     with TemporaryDirectory() as t:
         table=Path(t)/'crt73.tsv';table.write_bytes(records['crt73.tsv'])
@@ -112,9 +117,10 @@ def verify(records,binary,partial,cache=None):
             all_hits.update(expected);signs.update(z[3] for z in expected)
             dims_total.update(dims);shards+=1
             totals.update(orbits=hi-lo,inconsistent=int(rej),lifted=int(lifts),candidate_orbits=len(candidates),ordered_masks=len(expected))
-            if 'cpu/'+name+'.json' in records:
-                crc=get('cpu/'+name+'.json');cr=records['cpu/'+name+'.txt']
-                expected_files.update(('cpu/'+name+'.json','cpu/'+name+'.txt'))
+            for src,replication in (('cpu/',overlap),('spot/',spot_overlap)):
+                if src+name+'.json' not in records:continue
+                crc=get(src+name+'.json');cr=records[src+name+'.txt']
+                expected_files.update((src+name+'.json',src+name+'.txt'))
                 assert digest(cr)==crc['sha256'] and crc['interval']==[lo,hi]
                 fields={};hist={};chits=set()
                 for x in cr.decode().splitlines():
@@ -127,13 +133,22 @@ def verify(records,binary,partial,cache=None):
                 assert fields['affine']==sum(dims.values()) and fields['inconsistent']==int(rej) and fields['lifted']==int(lifts)
                 assert fields['range']==hi-lo and fields['hits']==fields['expanded']==len(chits)//2
                 assert chits=={z[:3] for z in expected} and crc['signs']==dict(Counter(z[3] for z in expected))
-                overlap.update(shards=1,orbits=hi-lo,lifts=int(lifts),ordered_masks=len(chits))
+                replication.update(shards=1,orbits=hi-lo,lifts=int(lifts),ordered_masks=len(chits))
     table=''.join(f'{i}\t{s:#x}\t{t:#x}\t{status}\n' for i,s,t,status in sorted(all_hits)).encode()
     result=dict(complete_universe=False,shards=shards,counts=dict(totals),sign_counts=dict(signs),
-                cpu_overlap=dict(overlap),dimensions=dict(dims_total),selectors_sha256=digest(table),
+                cpu_overlap=dict(overlap),high_cpu_overlap=dict(spot_overlap),dimensions=dict(dims_total),selectors_sha256=digest(table),
                 manifest_sha256=digest(records['gpu/manifest.json']))
     if not partial:
         expected_files.add('gpu/result.json')
+        if 'spot/control-provenance.json' in records:
+            expected_files.add('spot/control-provenance.json')
+            pins=get('spot/control-provenance.json')
+            starts=[(i//gpu['shard'])*gpu['shard'] for i in (13193539758,27007980419,ORBITS-1)]
+            assert pins['width']==gpu['shard'] and pins['extent']==ORBITS
+            assert pins['starts']==starts and pins['base_cpu_manifest_sha256']==digest(records['cpu/manifest.json'])
+            assert pins['binary_sha256']==cpu['binary_sha256'] and pins['table_sha256']==cpu['table_sha256']
+            assert pins['coordinator_sha256']==digest((HERE/'high_controls.py').read_bytes())
+            assert spot_overlap['shards']==3 and all('spot/'+basename(lo,min(lo+gpu['shard'],ORBITS))+'.txt' in records for lo in starts)
         assert expected_files==set(records)
         orig=get('gpu/result.json')
         assert orig['shards']==shards and orig['counts']==dict(totals) and orig['sign_counts']==dict(signs)
@@ -143,12 +158,14 @@ def verify(records,binary,partial,cache=None):
     return result,table
 
 
-def live(gpu,cpu):
+def live(gpu,cpu,spot=None):
     records={'gpu/manifest.json':(gpu/'manifest.json').read_bytes(),'cpu/manifest.json':(cpu/'manifest.json').read_bytes(),
              'crt73.tsv':(cpu/'crt73.tsv').read_bytes()}
     for f in gpu.glob('*-*.json'):
         name=f.stem
-        for src,prefix,ext in ((gpu,'gpu','.log'),(cpu,'cpu','.txt')):
+        sources=[(gpu,'gpu','.log'),(cpu,'cpu','.txt')]
+        if spot:sources.append((spot,'spot','.txt'))
+        for src,prefix,ext in sources:
             if not (src/(name+'.json')).exists():continue
             for suffix in ('.json',ext):records[prefix+'/'+name+suffix]=(src/(name+suffix)).read_bytes()
     return records
@@ -159,6 +176,7 @@ if __name__=='__main__':
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument('path',type=Path,help='archive to verify or GPU directory for --pack / --live')
     cli.add_argument('--cpu-dir',type=Path)
+    cli.add_argument('--spot',type=Path)
     cli.add_argument('--cpu-binary',type=Path)
     cli.add_argument('--pack',type=Path)
     cli.add_argument('--live',action='store_true')
@@ -166,10 +184,14 @@ if __name__=='__main__':
     cli.add_argument('--selectors',type=Path)
     cli.add_argument('--receipt',type=Path)
     a=cli.parse_args()
-    if a.pack:build_archive(a.path,a.cpu_dir,a.pack)
-    records=live(a.path,a.cpu_dir) if a.live else load_archive(a.pack or a.path)
+    if a.pack:build_archive(a.path,a.cpu_dir,a.pack,a.spot)
+    records=live(a.path,a.cpu_dir,a.spot) if a.live else load_archive(a.pack or a.path)
     if a.cache:a.cache.mkdir(parents=True,exist_ok=True)
     result,tsv=verify(records,a.cpu_binary.resolve() if a.cpu_binary else None,a.live,a.cache)
+    if not a.live:
+        result['archive_sha256']=digest((a.pack or a.path).read_bytes())
+        result['audit_sources_sha256']={p.name:digest(p.read_bytes()) for p in
+            (Path(__file__),HERE/'metal_candidates.py',HERE/'review146.py',HERE.parent/'lean/replay_odd_signs.py')}
     if a.selectors:a.selectors.write_bytes(tsv)
     if a.receipt:a.receipt.write_text(json.dumps(result,sort_keys=True,indent=2)+'\n')
     print(json.dumps(result,sort_keys=True))
