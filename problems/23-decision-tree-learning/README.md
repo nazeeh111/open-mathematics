@@ -4,6 +4,10 @@
 
 [Read the paper](paper.pdf) · [LaTeX source](paper.tex) · [Lean verification scope](lean/README.md)
 
+## Learning from tolerant tests
+
+A [blockwise reduction](tolerant-blocks.md) shows that a polynomial-time tolerant tester with any fixed constant enlargement of the leaf budget suffices for unrestricted weakly proper learning. The note proves that polynomially many separate exact-fit verdicts on signed logarithmic-width projections cannot implement such a tester, even at constant error. Constructing the tester remains open.
+
 ## Common and separate fits on projected truth tables
 
 A [projection study](diagonal-projections.pdf) ([LaTeX](diagonal-projections.tex)) reduces uniform learning to a finite search for one common tree. Randomly identify the original coordinates with signed literals on a logarithmic number of bits and query the resulting truth tables. With high probability, every bounded-size tree consistent with all tables approximates the target. The number of queries and stored labels is polynomial in the original parameters and the proposed output budget. Finding that common tree efficiently remains open.
