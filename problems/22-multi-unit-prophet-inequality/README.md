@@ -40,3 +40,5 @@ The [three-draw proof](lower.md) uses a single quantile policy simultaneously ac
 For fixed capacity the [positive body frequency](extremal/positive-frequency.md) eventually decreases at every horizon. The [two-sided finite-to-limit estimate](extremal/finite-limit-error.md) bounds the absolute error by $O_k(1/T)$. Neither estimate settles every adjacent sign. [Review and replay](ordered-cuts/finite-search/review.md)
 
 OpenAI Codex developed and internally reviewed the certificates, code, formal arithmetic and manuscript. No external validation has been obtained.
+
+The [calibrated branch extension](ordered-cuts/root-extension.md) gives an exact cost formula and a quantitative obstruction to retaining a near-optimal shorter witness.

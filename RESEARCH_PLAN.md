@@ -374,7 +374,7 @@ Work in nazeeh111/open-mathematics under problems/21-hebbian-learning-stability.
 
 ### 22. Multi-unit prophet inequality
 
-**Partial result (2 December 2026).** Strict decrease holds for one choice at every horizon and for every capacity from $k$ through $k+3$ draws. All 136 pairs with shorter horizon at most 16 are certified. An exact rectangular recursion covers every finite pair. Compact optimizers satisfy an exact binomial identity and differ across horizons. The same-optimizer comparison holds for one choice. [Proofs and certificates](problems/22-multi-unit-prophet-inequality/). The general conjecture remains open here.
+**Partial result (2 December 2026).** Strict decrease holds for one choice at every horizon and for every capacity from $k$ through $k+3$ draws. All 136 pairs with shorter horizon at most 16 are certified. An exact rectangular recursion covers every finite pair. Compact optimizers satisfy an exact binomial identity and differ across horizons. The same-optimizer comparison holds for one choice. A [two-to-three-draw obstruction](problems/22-multi-unit-prophet-inequality/ordered-cuts/root-extension.md) quantifies the loss from retaining a near-optimal conditional dual. [Proofs and certificates](problems/22-multi-unit-prophet-inequality/). The general conjecture remains open here.
 
 **Source links:** <https://ordos-problems.github.io/api/problems.json> · <https://arxiv.org/html/2205.00588> · <https://www.evidencepress.org/releases/iid-multiunit-prophet-limits/>
 
