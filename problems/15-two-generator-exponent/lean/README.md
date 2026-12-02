@@ -103,3 +103,9 @@ Run `lean SteinbergInterpolation.lean` in this directory with Lean 4.19.0. It re
 [NonsplitScaling.lean](NonsplitScaling.lean) proves $2\binom{s}{2}=s(s-1)$ for natural $s$ and checks the integral cross-term factorization for even $s$ and natural coordinate representatives. For every positive multiple of four $s$ and all $c,g\in\mathbb Z/4$, the kernel proves $2c+(s-1)g=-(2c+g)$. This verifies the coordinate sign change between the exponent-eight scale and higher scales. The construction of the groups and the comparison of their relation subgroups remain in the written argument.
 
 From the pinned mathlib project, run `lake exe cache get Mathlib.Data.Nat.Choose.Basic Mathlib.Data.ZMod.Basic`, then `lake env lean /absolute/path/to/NonsplitScaling.lean` with the source file's actual path. All three axiom audits report `propext`, `Classical.choice` and `Quot.sound`.
+
+## Halving a cyclic norm on the integral permutation basis
+
+[MixedSupport.lean](MixedSupport.lean) proves that an even integral row fixed by a coordinate permutation has a fixed half, for any cycle lengths. For the involution in the [three-square obstruction](../mixed-subgroup-obstruction.md), the coordinates have one fixed line and regular pairs. The file writes the half as its fixed coordinate times the fixed basis vector plus a two-cycle norm. Any additive detector killing the fixed line and the norms therefore kills the half.
+
+The file also proves a four-cycle version. Writing $a_0$ for the fixed basis vector and $N=1+q+q^2+q^3$, it proves that $n a_0+N(b)=2y$ implies $y=y_0a_0+N(d)$ and $2y_0=n+4b_0$. Hence $y$ vanishes in any additive quotient killing $a_0$ and the norm images. The graph-transfer and tensor-contraction arguments are in the written proof. Replay with `lake env lean /absolute/path/to/MixedSupport.lean` in the pinned mathlib project.
