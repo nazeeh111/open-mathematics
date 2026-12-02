@@ -40,6 +40,10 @@ For $t\ne0$ with $g(t)=1$ the witness must use one of the other two lines. After
 
 For even $m$, Göloğlu and Pavlů's Theorem 3 applies to the exact family. For $m=1,3,5$ use Bellini's Corollary 12, which includes the computer-assisted cases $n=6,10$. This exhausts every positive even $n$. [Göloğlu and Pavlů, Theorem 3](https://doi.org/10.1007/s12095-021-00476-0) · [Bellini, Corollary 12](https://arxiv.org/html/2611.10269v1#S7.SS1)
 
+## Formal scope
+
+A fresh Lean 4.33.1 replay verified Zz-Crypt’s exact dimension-26 theorem for every nonzero parameter and every affine graph equivalence. The replay compiled the registered field, trace and graph definitions with the upstream conjecture declaration removed. Its axiom audit lists only `propext`, `Classical.choice` and `Quot.sound`. Lean 4.19.0 also checked the shifted-exponent bound in §2 for **every** admissible odd $m$, the finite counting steps of the rank argument, and the concrete dimension-two case. The proof for all dimensions above is a written proof. The full chain has yet to be verified in Lean. [Reproduction details](lean/README.md)
+
 ## Verification and credit
 
 Two independent Codex reviews reconstructed the Moore determinant calculation, line count, unrestricted projection argument and Boolean weight contradiction. The finite arithmetic replay supplements the arbitrary-$m$ proof above. Nazeeh Abdul-Hadi selected the exact problem and required verification against unrestricted affine equivalence. This repository records a verification of Zz-Crypt's previously posted argument. [Review record](review.md) · [Replay](check_moments.py) · [Lean scope](lean/README.md) · [Earlier dimension-26 formal proof](https://gist.github.com/Zz-Crypt/f3586899c9b3ec1a8c6c4b4b2b5f4c05/a256be7d1e9b3842b3e0d4cbe748184f26a1e64a)
