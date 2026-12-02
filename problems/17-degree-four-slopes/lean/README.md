@@ -47,3 +47,11 @@ With the same Lean 4.19.0 toolchain run `lean TreePalette.lean`, `lean TreeSepar
 `TreePalette.lean` proves the denominator-cleared rational formulas for directions inside a bag and across a parent–child pair, positivity of the parent–child displacements and horizontal separation of consecutive depth layers. `TreeSeparation.lean` proves the digit-injectivity and integer separation of different equal-depth center heights. The passage to the rational vertical slope bound, the final exclusion of all blocking vertices and the cited tree-partition decomposition theorem are in the written proof.
 
 `K5Patterns.lean` verifies the finite cyclic-pattern classification for four distinct omitted vertices. It uses kernel evaluation. The affine classification and the parametric drawing of the seven-vertex component are proved in the research note and checked by its Python verifiers. The commuting-generator bound has a written proof and executable exact examples. The universal degree-four question remains without a formal resolution.
+
+## Projection of a grid into the plane
+
+Run `lean PolynomialGrowth.lean` with the pinned toolchain. It proves the exponent encoding i+d·j is injective on the d-by-d range and a nonzero wedge coefficient survives that encoding. It also checks nonvanishing for a sufficiently large integer evaluation of a finite integer coefficient list. The common algebraic evaluation uses Eisenstein's criterion in the written proof. Neither the external grid embedding theorem nor the full growth characterization is formalized here.
+
+## Expansion and frame distributions
+
+Run `lean FrameExpansion.lean` using Lean 4.19. The integer-weight layer-count and finite coarea identities imply a weighted expansion inequality for small supports. The theorem `summed_expansion` sums it over frames with a common mass and bounded edge variation. The finite box distribution has rational weights, so the written argument can clear denominators for this step. The geometric frame formulas, approximate invariance and full log-log lower bound are established in prose.

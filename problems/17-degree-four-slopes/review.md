@@ -5,3 +5,7 @@ A separate Codex reviewer reconstructed the pentagon enumeration from the graph 
 A second review checked the proof and the ordered-field reformulation against the pinned project files. It also reproduced the six-slope coordinate witness and the determinant residue for the double-cover obstruction. The reviewed packet ID was `a134bdc924917ced66eb969cc0c09bbc78a1a6a130b1c513f2ade3111b35bc5a`. Its mathematical inputs are available in this directory. The independent implementation can be run with Python's standard library.
 
 The reviews used AI agents. No independent human referee report or historical priority determination is recorded.
+
+## Growth, common palettes, and local length ratios
+
+An independent Codex reviewer checked the grid projection, the count of displacement vectors up to sign (orienting once by increasing color), and the four-coordinate torus folding. Exact lattice replays included a union of 118 vertices and 220 edges and a separate check of 385 lattice presentations. Review of the frame argument distinguished right multiplication of the averaging distribution from left multiplication of vertex frames, and checked the support bound after collisions. The revised proof factors each transition into at most two dilations and a translation. The five-slope prism family was checked separately against both geometric legality and edge expansion. The Lean files verify the coefficient encoding and the finite coarea step at the scopes in their README.
