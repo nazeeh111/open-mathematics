@@ -154,6 +154,38 @@ def main():
     print("Rank, killing, preserving:")
     for rank in range(2, 8):
         print(rank, counts[rank, True], counts[rank, False])
+    # Compute the true orbit size conditionally on each kernel. Quotient
+    # vectors are represented by the least integer in their additive coset.
+    orbit_by_rank = set()
+    for space in candidates:
+        def representative(x):
+            return min(x ^ k for k in space)
+        orbit = [representative(tails[""])]
+        visited = set(orbit)
+        for v in orbit:
+            for increment in differences[v]:
+                conjugate = representative(v ^ increment)
+                if conjugate not in visited:
+                    visited.add(conjugate)
+                    orbit.append(conjugate)
+        # The marked D8 conjugated by b acts on the fibre above q in M.
+        dihedral = [representative(tails[""])]
+        seen_dihedral = set(dihedral)
+        for v in dihedral:
+            for mark in (0, 2):
+                w = v
+                for letter in (1, mark, 1):
+                    w ^= differences[w][letter]
+                w = representative(w)
+                if w not in seen_dihedral:
+                    seen_dihedral.add(w)
+                    dihedral.append(w)
+        fibre = {representative(tails[""] ^ k) for k in kernel}
+        assert seen_dihedral == fibre
+        dimension = 8 - len(space).bit_length()
+        assert len(orbit) == 2 ** (dimension - 1)
+        orbit_by_rank.add((dimension, len(orbit)))
+    print("Module rank and F-orbit size:", sorted(orbit_by_rank))
     forced = set.intersection(*(set(s) for s in candidates))
     print("Forced zero tails:", sorted(t for t, v in tails.items() if v and v in forced))
 

@@ -4,6 +4,14 @@
 
 [Read the paper](paper.pdf) · [LaTeX source](paper.tex) · [Lean verification scope](lean/README.md)
 
+## Common and separate fits on projected truth tables
+
+A [projection study](diagonal-projections.pdf) ([LaTeX](diagonal-projections.tex)) reduces uniform learning to a finite search for one common tree. Randomly identify the original coordinates with signed literals on a logarithmic number of bits and query the resulting truth tables. With high probability, every bounded-size tree consistent with all tables approximates the target. The number of queries and stored labels is polynomial in the original parameters and the proposed output budget. Finding that common tree efficiently remains open.
+
+Fitting each table separately loses the guarantee. A hidden permutation of the addressing function makes polynomially many fixed-budget tests accept even when every tree at that budget fails the global error threshold. The proof applies to arbitrary prechosen signed identifications at inverse-polynomial accuracy, and gives a constant-error example for independent uniform colorings. It leaves algorithms that combine information across tables unrestricted.
+
+[Panel acquisition and candidate checks](code/diagonal_panels.py) · [Reproduction tests](code/test_diagonal_panels.py) · [Lean certificate](lean/DiagonalPanels.lean). The tests include all 51,104 signed panels in the stated small cases. Lean proves the shallow-leaf and aggregate error counts under explicit finite hypotheses. The matching and perfect-hash arguments are proved on paper.
+
 ## A limit on converting Fourier expansions to ordinary trees
 
 The [Fourier compilation paper](fourier-compilation.pdf) ([LaTeX](fourier-compilation.tex)) analyzes the classical iterated ternary not-all-equal function on uniformly random input bits. Its depth-k formula has degree 2^k and an exact Fourier list of bit length exp(O(2^k)). Even at error 1/16, every ordinary tree for it has at least exp(Ω((41/20)^k)) leaves. The proof controls how much fixing an arbitrary set of input bits can bias the output.
@@ -67,12 +75,13 @@ Section 4 identifies a separate sufficient condition on the algorithmic side. Su
 From this directory run the following commands with Python 3.10 or newer and Tectonic. The PDF is also buildable from the single LaTeX source with two standard LaTeX passes.
 
 ```sh
-(cd code && python3 -B -m unittest -v test_coset_fourier frontier deferred_greedy test_orbit_learner test_overlap test_overlap_bounds test_address_mask test_nae_compilation)
+(cd code && python3 -B -m unittest -v test_coset_fourier frontier deferred_greedy test_orbit_learner test_overlap test_overlap_bounds test_address_mask test_nae_compilation test_diagonal_panels)
 tectonic paper.tex
 tectonic adaptive-greediness.tex
 tectonic joint-queries.tex
 tectonic address-mask.tex
 tectonic fourier-compilation.tex
+tectonic diagonal-projections.tex
 ```
 
 The seven parity-extension tests include 56,326 positive-α cases across dimensions zero through three, every function, subspace character and nonredundant leaf budget there. A separate optimum-tree recurrence checks the frontier formula for all budgets through ten-bit parity and for every positive-minimum-weight affine coset through three variables, maximizing over all equivariant completions up to overall sign. Seeded oracle tests and exact estimator checks exercise the constructive algorithm. Its returned list contains every coefficient at the target threshold on the confidence event. It may also contain coefficients down to half that threshold.

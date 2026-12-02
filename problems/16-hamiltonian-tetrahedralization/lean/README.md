@@ -119,3 +119,7 @@ Run `lean PerlesField.lean` with Lean 4.19.0. It derives the quadratic equation 
 ## Parity on the dual graph during vertex insertion
 
 Run `lean CollapsibleFill.lean` under Lean 4.19. It proves the triangle base case, the two-link extension with actual connected spanning edge selections, and the resulting cone-over-a-tree parity theorem. The axiom audits list only `propext`, `Quot.sound` and `Classical.choice`. The use of these subgraphs in geometric insertion, the contraction of the old dual, and the distinction between a spanning trail and a Hamiltonian path are in the [written proof](../factors/collapsible.md).
+
+## Four boundary contacts on a cactus of edge stars
+
+Compile `CactusPorts.lean` with Lean 4.19. The finite tables decide which local pairings close a single cycle. `grammar_closure`, `ring_exists` and `marked_ring_exists` extend these choices to arbitrary patch depths, including a prescribed pair of contacts at a marked sector. The axiom audits report only `propext` and `Quot.sound`. The [identification of geometric meshes with this recursion and gluing across triangle sections](../factors/cactus.md) are written proofs.

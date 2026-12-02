@@ -109,3 +109,7 @@ From the pinned mathlib project, run `lake exe cache get Mathlib.Data.Nat.Choose
 [MixedSupport.lean](MixedSupport.lean) proves that an even integral row fixed by a coordinate permutation has a fixed half, for any cycle lengths. For the involution in the [three-square obstruction](../mixed-subgroup-obstruction.md), the coordinates have one fixed line and regular pairs. The file writes the half as its fixed coordinate times the fixed basis vector plus a two-cycle norm. Any additive detector killing the fixed line and the norms therefore kills the half.
 
 The file also proves a four-cycle version. Writing $a_0$ for the fixed basis vector and $N=1+q+q^2+q^3$, it proves that $n a_0+N(b)=2y$ implies $y=y_0a_0+N(d)$ and $2y_0=n+4b_0$. Hence $y$ vanishes in any additive quotient killing $a_0$ and the norm images. The graph-transfer and tensor-contraction arguments are in the written proof. Replay with `lake env lean /absolute/path/to/MixedSupport.lean` in the pinned mathlib project.
+
+## Orbit-pair parity
+
+[OrbitPairParity.lean](OrbitPairParity.lean) proves that $\binom{2k}{2}$ has the parity of $k$. It checks the counting identity in the [determinant obstruction](../square-span-obstruction.md). Replay with `lake env lean /absolute/path/to/OrbitPairParity.lean` in the pinned mathlib project. The audit lists `propext` and `Quot.sound`.

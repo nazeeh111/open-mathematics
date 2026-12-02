@@ -55,3 +55,18 @@ Run `lean PolynomialGrowth.lean` with the pinned toolchain. It proves the expone
 ## Expansion and frame distributions
 
 Run `lean FrameExpansion.lean` using Lean 4.19. The integer-weight layer-count and finite coarea identities imply a weighted expansion inequality for small supports. The theorem `summed_expansion` sums it over frames with a common mass and bounded edge variation. The finite box distribution has rational weights, so the written argument can clear denominators for this step. The geometric frame formulas, approximate invariance and full log-log lower bound are established in prose.
+
+## Parity covers and the four-direction projection
+
+From this directory, use Lean 4.19.0 and a temporary build directory for the two local imports.
+
+```sh
+cover_build=$(mktemp -d)
+lean -o "$cover_build/PolynomialGrowth.olean" PolynomialGrowth.lean
+lean -o "$cover_build/ParityCover.olean" ParityCover.lean
+LEAN_PATH="$cover_build" lean ParityProjection.lean
+```
+
+`ParityCover.lean` proves the matching boundary size and its behavior under symmetric differences. `ParityProjection.lean` verifies injectivity and the exact normal-coordinate test for the four basic integer directions and combines it with the boundary count. General real palettes use the domination inequality in the written proof.
+
+`ApollonianRows.lean` uses Lean 4.19.0 and mathlib v4.19.0, commit `c44e0c8ee63ca166450922a373c7409c5d26b00b`. In a Lake project with that mathlib revision and the imported modules built, run `lake env lean /absolute/path/to/ApollonianRows.lean`. Its field theorem gives the two possible completions of three fixed rows under the Gram constraints in characteristic different from two. The relative-matrix theorem recovers equality or a single Descartes reflection. The cover assembly, group expansion input, girth argument and passage to all base graphs are in the written proof. The original slope-number dichotomy remains open.
