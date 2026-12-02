@@ -30,6 +30,8 @@ Public repository for open research in mathematics.
 
 [24 · P versus NP](problems/24-p-vs-np/) remains open. A parameter audit bounds the address width and database length needed by an auxiliary retrieval scheme used in subexponential SAT counting.
 
+[Irving–Leather power-of-two conjecture](problems/irving-leather-power-of-two/) · Open. The conjectured maximum holds for recursively split schedules at all powers of two. The order-eight record includes a rotation bound and complete rankings with 268 verified stable matchings.
+
 [Star chromatic index of subcubic multigraphs](problems/star-chromatic-index/) · Open. A bounded diagnostic tests the coloring constraints on known examples and small multigraphs.
 
 [17 · Slope number at maximum degree four](problems/17-degree-four-slopes/) gives a twelve-vertex 4-regular graph with slope number exactly six. Existence of an absolute bound remains open. A [single rational palette suffices at bounded treewidth](problems/17-degree-four-slopes/tree-partitions.md), and [48 slopes suffice for two commuting generators](problems/17-degree-four-slopes/commuting-factors.md). [Polynomial growth and the remaining components](problems/17-degree-four-slopes/growth.md)

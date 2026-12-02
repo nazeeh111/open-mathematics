@@ -1,0 +1,7 @@
+# A full middle cycle at order eight
+
+A Latin schedule on eight men and eight women with a single 8-cycle between rounds 3 and 4 (numbering from zero) has at most 200 stable matchings. Either everyone crosses the middle or nobody does. The remaining choices are just the nested selections on the final three transitions or the reversed first three. Either segment has at most 100 choices.
+
+For a segment with three cycle partitions A,B,C, choose the middle set U as any union of cycles of B. There are 2 to the power of the number of A-cycles outside U choices of the *omitted* first cycles, and 2 to the power of the number of C-cycles inside U choices for the last cycles. Sum the product over U. Every cycle has size at least two because all rounds have distinct partners. No two-cycle of B is also a two-cycle of either neighboring partition, since that would send a man back to his previous partner. Enumerating all partitions under these necessary restrictions gives an upper bound. Simultaneous relabeling reduces B to one representative for each of the seven cycle types. The largest segment count is 100; it occurs for three pair-exchange layers. The script reverses the list of union masks to take complements, since its subset index is the vector of selected cycles in binary order.
+
+Run `python3 middle-cycle.py` to reproduce the seven bounds. This calculation covers one central cycle type in a Latin schedule. A general preference profile need not have any schedule representation.
