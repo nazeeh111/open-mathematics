@@ -45,6 +45,8 @@ This proves the theorem. The known seven-edge meshes with non-Hamiltonian **boun
 
 A separate [complete order-50 test](../catalogue/order50.md) strengthens the boundary-cycle result for a bridgeless ball with at most 50 triangles on its boundary. The seven-edge existence proof above only needs the through-48 test.
 
+There is also a sufficient condition of unbounded rank. When all branch cells belong to windows, opposite-edge pinches or isolated three-spoke centers separated along their axis circles by positive runs, the boundary has a Hamiltonian cycle. There is no limit on the number of these events. [Recursive construction](single-star.md#an-unbounded-rank-consequence)
+
 ## Scope and replay
 
 The argument applies to simplicial hulls without a generic-position assumption. The unrestricted convex-polytope conjecture remains unresolved, including at larger interior-edge counts on simplicial hulls. Nazeeh Abdul-Hadi selected the universal question, required exclusion of every allowed mesh for a counterexample, and specified reproducible and formal checks. OpenAI Codex developed the case reductions, candidate searches, proofs and implementations.
