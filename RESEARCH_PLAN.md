@@ -406,3 +406,5 @@ Determine whether every language accepted in nondeterministic polynomial time ha
 Does every finite loopless multigraph of maximum degree at most three admit a proper six-edge-coloring in which every simple four-edge path and four-cycle uses at least three colors? Parallel edges count separately. The [source statement](https://lefttosolve.com/p/opg-star-chromatic-index-of-cubic-graphs) is attachment board #24. Repository entry 24 remains P versus NP.
 
 [Bounded pilot and status check](problems/star-chromatic-index/) · [Pilot ceiling](problems/star-chromatic-index/ceiling.md). The checkpoint concerns encoding validation. Resolution requires a general proof or a verified graph excluding every six-coloring.
+
+[Parallel-edge reduction attempt](problems/star-chromatic-index/parallel-replacement.md) · Restoring a doubled edge can require exterior recoloring even when both new stub colors are free. The universal conjecture remains open.
