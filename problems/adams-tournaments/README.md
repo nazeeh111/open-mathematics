@@ -82,8 +82,18 @@ For growing transitive blocks, a [rank-dependent score](chain-ranks.md) determin
 
 Two further proposed selection rules fail. The [score-class search](score-basin.md) finds a strict local minimum for triangle switches where every single arc decreases the total. In a [17-vertex tournament](peak-edge.md) the unique edge contained in the most cycles has zero change when reversed.
 
+## Five-edge cuts and large modules
+
+Every strong tournament with at most five backward arcs across a partition into two nonsingleton shores has a decreasing reversal. If κ is the vertex connectivity of a strong counterexample, every cut with two nonsingleton shores must have at least ⌈5κ/3⌉ backward arcs. At five arcs the equality conditions leave one shape, for which a finite comparison gives a strictly negative sum of reversal changes. [Cut bound](minimum-cut-ratio.md) · [Five-edge proof and exact counts](five-fork.md) · [Six-cycle cut case](six-cycle-cut.md)
+
+For a proper module M, consider the exterior vertices beaten by M and those beating M. If the maximum number t of disjoint arcs from the former to the latter is positive, size |M|≥2t−1 guarantees a decreasing exterior reversal. For t≥3 the sharper threshold is 2t−2. Together with the small-module theorem this forces every proper module of a strong counterexample through order 22 to be transitive. [Proof by counting disjoint paths](module-matching.md) · [Sharper bound](module-tuple-bound.md)
+
+## Regular tournaments
+
+For regular tournaments of order at least five, the sum of all edge-reversal changes is negative separately at lengths four and five. This argument does not sum over all lengths: the clockwise tournament of order 13 already has a positive sum at length six. Exact all-length comparisons find a decreasing reversal at every edge in several tested regular families. [Identities, scope and reproducible counts](regular-sign.md)
+
 ## Remaining question
 
-A smallest counterexample would have at least twelve vertices, with all indegrees and outdegrees at least four, and it would remain strongly connected after any two vertex deletions. The bounded minimum-degree result at order ten has a counterexample at order twenty as a prescribed-pivot rule. Every vertex in it would have cyclic in- and out-neighborhoods, by the transitive-neighborhood argument and its edge-reversed dual. The missing step is to compare paths in opposite directions when every candidate edge has competing shortcuts. The seven-vertex example already requires a different comparison from the length-preserving injection. None of the finite enumerations bounds the order of a smallest counterexample.
+A smallest counterexample would have at least twelve vertices, with all indegrees and outdegrees at least four, and it would remain strongly connected after any two vertex deletions. The bounded minimum-degree result at order ten has a counterexample at order twenty as a prescribed-pivot rule. Every vertex in it would have cyclic in- and out-neighborhoods, by the transitive-neighborhood argument and its edge-reversed dual. The missing step is to find descent even when every arc on a minimum cut has a shortcut and the backward arcs on every cut between two nonsingleton shores number at least six. The seven-vertex example already requires a different comparison from the length-preserving injection. None of the finite enumerations bounds the order of a smallest counterexample.
 
 Nazeeh Abdul-Hadi specified the research question, cycle convention and verification requirements. Codex developed the partial arguments and implementations and ran the checks.

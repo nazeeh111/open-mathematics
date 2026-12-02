@@ -55,3 +55,5 @@ A [follow-up structural attempt](parallel-replacement.md) gives an exact boundar
 [Square subdivision](square-subdivision.md) excludes a degree-two vertex on a square in a smallest counterexample and gives a sharp two-spoke bound for restoring that configuration.
 
 [One-bridge ports](pendant-repair.md) sharpens the cubic reduction and gives a bridgeless 87-vertex block in which extending a prescribed coloring to the bridge requires exactly two two-color moves.
+
+[Square factors and parallel pairs](square-factor.md) proves a sharp five-color bound for a spanning square factor and a six-color bound when disjoint squares and doubled pairs cover every cubic vertex.
