@@ -4,6 +4,12 @@
 
 [Read the paper](paper.pdf) · [LaTeX source](paper.tex) · [Lean verification scope](lean/README.md)
 
+## A limit on converting Fourier expansions to ordinary trees
+
+The [Fourier compilation paper](fourier-compilation.pdf) ([LaTeX](fourier-compilation.tex)) analyzes the classical iterated ternary not-all-equal function on uniformly random input bits. Its depth-k formula has degree 2^k and an exact Fourier list of bit length exp(O(2^k)). Even at error 1/16, every ordinary tree for it has at least exp(Ω((41/20)^k)) leaves. The proof controls how much fixing an arbitrary set of input bits can bias the output.
+
+This rules out a compiler with tree size polynomial in the Fourier list length and exponential degree alone. The BLQT learner also receives the small-tree target promise. That promise still has to be used to prove a polynomial runtime. [Exact restriction tests](code/test_nae_compilation.py) · [Lean corner certificate](lean/NAEPotential.lean). The tests independently enumerate 19,713 small restrictions and check the dynamic program through depth five. The axiom-free Lean certificate checks the 27 corners of the rational potential inequality. The extension to the full cube, the limiting argument and the tree-size lower bound are proved in the manuscript.
+
 ## Reducing the general problem to targets with persistent relevance
 
 The [address-mask paper](address-mask.pdf) ([LaTeX](address-mask.tex)) shows that a polynomial-time learner for the following promised targets would solve the original problem. In dimension N, fix any floor(log₂ N) or fewer bits. Every free bit still has influence at least 1/N, every double flip changes the target with probability at least 1/N, and every swap of distinct free coordinates changes it with probability at least 1/(2N).
@@ -49,11 +55,12 @@ Section 4 identifies a separate sufficient condition on the algorithmic side. Su
 From this directory run the following commands with Python 3.10 or newer and Tectonic. The PDF is also buildable from the single LaTeX source with two standard LaTeX passes.
 
 ```sh
-(cd code && python3 -B -m unittest -v test_coset_fourier frontier deferred_greedy test_orbit_learner test_overlap test_overlap_bounds test_address_mask)
+(cd code && python3 -B -m unittest -v test_coset_fourier frontier deferred_greedy test_orbit_learner test_overlap test_overlap_bounds test_address_mask test_nae_compilation)
 tectonic paper.tex
 tectonic adaptive-greediness.tex
 tectonic joint-queries.tex
 tectonic address-mask.tex
+tectonic fourier-compilation.tex
 ```
 
 The seven parity-extension tests include 56,326 positive-α cases across dimensions zero through three, every function, subspace character and nonredundant leaf budget there. A separate optimum-tree recurrence checks the frontier formula for all budgets through ten-bit parity and for every positive-minimum-weight affine coset through three variables, maximizing over all equivariant completions up to overall sign. Seeded oracle tests and exact estimator checks exercise the constructive algorithm. Its returned list contains every coefficient at the target threshold on the confidence event. It may also contain coefficients down to half that threshold.
