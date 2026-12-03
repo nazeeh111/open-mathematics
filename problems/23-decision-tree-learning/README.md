@@ -6,7 +6,9 @@
 
 Nazeeh Abdul-Hadi specified uniform queries and ordinary-tree output. A global assignment of some coordinates gives a directly queryable proxy target. Its optimal worst-case exact depth at retained error $e$ is of order $\log^2(s)/e$ on the exhibited parameter range. Some explicit $s$-leaf targets retain exponentially many Fourier terms in that depth after every accurate pinning. An arbitrary learning instance reduces to this family of resistant targets. Codex developed the proof and implementation. [Paper](coordinate-pinning.pdf) · [Source](coordinate-pinning.tex) · [Construction, pin sampler and reduction](code/restriction_compiler.py) · [Tests](code/test_restriction_compiler.py) · [Lean scope](lean/Pinning.lean).
 
-Run `python3 -B -m unittest -v test_restriction_compiler` from `code/`. The finite checks cover two-point fields and at most two planes. The companion [Fourier compilation paper](fourier-compilation.pdf) treats a different obstruction involving the tree size of a function given by its exact Fourier expansion.
+Three complementary membership queries bypass this example. Even with a hidden coordinate permutation, the learner identifies the selector bits by flip influence and compiles the remaining affine parities into an ordinary tree. On a different family, for every balanced coordinate cut a two-party protocol needs $\Omega(\log S)$ communicated bits at constant uniform error; here $S$ is the tree budget. General learning reduces to targets with this property. [Construction and compiler](code/two_party_probes.py) · [Tests](code/test_two_party_probes.py). The full $q=8$ compiler has at least $2^{29}$ selector assignments; the tests exercise its stages separately.
+
+Run `python3 -B -m unittest -v test_restriction_compiler test_two_party_probes` from `code/`. The finite checks cover two-point fields and at most two planes. The companion [Fourier compilation paper](fourier-compilation.pdf) treats a different obstruction involving the tree size of a function given by its exact Fourier expansion.
 
 ## Average depth and greedy induction
 
