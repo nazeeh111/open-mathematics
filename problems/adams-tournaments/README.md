@@ -113,3 +113,5 @@ Further partial results cover [doubled tournaments](double-imbalance.md), [paire
 Two directed triangles connected by a matching that preserves cyclic order (or its complement) admit six decreasing internal reversals whenever each exterior vertex is uniform on each triangle. [Boundary counts and proof](orbit-pair.md)
 
 The opposite cyclic orders also force descent for every exterior. Consequently any counterexample has no nonidentity automorphism moving at most eight vertices. [Compensation proof](orbit-pair.md#compensation-when-both-exterior-paths-exist)
+
+[Any two disjoint directed triangles](triangle-pair.md) with the exterior uniform on each admit a decreasing internal reversal, for all 512 orientations between them.
