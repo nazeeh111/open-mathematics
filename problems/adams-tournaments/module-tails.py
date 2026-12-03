@@ -1,5 +1,8 @@
 """Check the length and tail ratios directly on all exterior orientations through order four."""
 from itertools import combinations
+from math import comb, isqrt
+from runpy import run_path
+from pathlib import Path
 from triangle_drift import cycle_counts
 
 
@@ -60,5 +63,27 @@ def run():
     print('strong fixtures checked',checked)
 
 
+def threshold_tests():
+    helpers = run_path(str(Path(__file__).with_name('module-short-paths.py')))
+    boxes = helpers['mandatory_boxes']
+    for k in (6,18,24,48):
+        m = isqrt(8*k*k)+1-k
+        for flipped in (False,True):
+            counts = []
+            for j in (k-1,k):
+                profile = []
+                for s in range(m+1):
+                    value = comb(m,s)*boxes(s,j,0)
+                    if flipped and s >= 2:
+                        value += comb(m-2,s-2)*j*(boxes(s-2,j-1,2)-boxes(s-2,j-1,0))
+                    profile.append(value)
+                assert sum(profile) == helpers['tuples'](m,j,flipped)
+                counts.append(profile)
+            assert all(sum(counts[1][h:]) > sum(counts[0][h:]) for h in range(m+1))
+            assert counts[1][-1] > counts[0][-1]
+        print('exact occupancy and all tails checked for both chain examples',m,k)
+
+
 if __name__ == '__main__':
     run()
+    threshold_tests()
