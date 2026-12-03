@@ -28,6 +28,8 @@ The [Laurent checker](laurent.py) compares all 4,096 tensor coefficients as Laur
 
 Choosing a right factor from one slot and an output factor from another can escape this restriction. A pole in the family also requires analysis of its individual summands before interpreting any endpoint as an algorithm.
 
+[Cross-slot recombination and parameter limits](cross-slots.md) treats all 2,304 ordered slot choices and the right and output dictionaries at every nonzero rational parameter.
+
 ## Local equations beyond the displayed curve
 
 The paper reports Jacobian rank 2,153 and orbit tangent dimension 141 for the DPS scheme. It exhibits one explicit rational curve and gives numerical deflation evidence concerning the full local dimension. [Paper, Section 5.2.1](https://arxiv.org/html/2607.15069v2#S5.SS2.SSS1)

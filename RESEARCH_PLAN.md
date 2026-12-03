@@ -452,7 +452,7 @@ Determine whether every language accepted in nondeterministic polynomial time ha
 
 **Sources:** [Problem statement](https://lefttosolve.com/p/aist-rank-4x4-matrix-multiplication-char0) · [48-product baseline](https://arxiv.org/abs/2506.13242).
 
-**Partial result.** Every sum of up to seven terms of the published rational 48-product scheme has tensor rank equal to its term count. A 47-product scheme can retain at most 42 of the published input-product lines even if every output matrix changes. [Pair-space proof and deformation tests](problems/26-rational-matrix-multiplication/deformation/) The unrestricted 47-product question remains open. [Proof, exact checks, and search records](problems/26-rational-matrix-multiplication/)
+**Partial result.** Every sum of up to seven terms of the published rational 48-product scheme has tensor rank equal to its term count. A 47-product scheme can retain at most 42 of the published input-product lines even if every output matrix changes. [Pair-space proof and deformation tests](problems/26-rational-matrix-multiplication/deformation/) · [Six-slot exchange census](problems/26-rational-matrix-multiplication/deformation/cross-slots.md) The unrestricted 47-product question remains open. [Proof, exact checks, and search records](problems/26-rational-matrix-multiplication/)
 
 <a id="m27"></a>
 
