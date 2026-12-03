@@ -1,6 +1,6 @@
 # Degree-four graphs and the number of slopes
 
-[Five slopes through nine vertices and the exact twelve-vertex threshold for incompatible components](nine-vertices.md). The smallest six-slope obstruction has order ten, eleven, or twelve.
+[Five slopes through nine vertices, low-degree extensions at ten, and incompatible components](nine-vertices.md). The smallest six-slope obstruction has order ten, eleven, or twelve.
 
 **Partial result, 2 December 2026.** There is a twelve-vertex simple 4-regular graph with slope number exactly six. Consequently any absolute bound in entry 17 must be at least six. The existence of such a bound remains open in this investigation.
 
