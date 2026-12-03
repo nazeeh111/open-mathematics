@@ -40,11 +40,11 @@ def sign(character, code):
     return -1 if (character & code).bit_count() % 2 else 1
 
 
-def mode(character, labels, transitions, rng):
+def mode(character, labels, transitions, rng, directions=DIRECTIONS):
     # Sparse rational elimination, one planar point per base vertex.
     pivots = {}
     for i, j, shift, color in transitions:
-        dx, dy = DIRECTIONS[color]
+        dx, dy = directions[color]
         parity = sign(character, labels[shift])
         row = {2*i: -dy, 2*i+1: dx, 2*j: parity*dy, 2*j+1: -parity*dx}
         while True:
