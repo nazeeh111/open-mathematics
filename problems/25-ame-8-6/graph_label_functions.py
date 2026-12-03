@@ -2,7 +2,7 @@
 from itertools import product
 from collections import Counter
 from graph_label_erasure import points, base, offset, test
-from graph_label_components import components
+from graph_label_components import components, difference
 
 
 def orbit(f):
@@ -28,14 +28,17 @@ def classify():
         labels=[tuple((a+k*h)%3 for a,h in zip(t,offset)) for t,k in zip(base,f)]
         disconnected=len(components(labels))>1
         correctable=test(f)[0]
-        counts[disconnected,correctable]+=len(group)
+        multiplicities=Counter(difference(a,b) for a in labels for b in labels if a!=b)
+        unique=min(multiplicities.values())==1
+        counts[disconnected,correctable,unique]+=len(group)
     assert len(seen)==6561
     return representatives,counts
 
 if __name__=='__main__':
     reps,counts=classify()
     assert reps == 753
-    assert sum(n for (disconnected,_),n in counts.items() if disconnected) == 162
-    assert counts[False,28] == 4410 and counts[True,28] == 0
-    assert sum(n for (disconnected,k),n in counts.items() if not disconnected and k<28) == 1989
+    assert sum(n for (disc,_,_),n in counts.items() if disc) == 162
+    assert sum(n for (_,k,_),n in counts.items() if k==28) == 4410
+    assert sum(n for (_,_,unique),n in counts.items() if unique) == 3402
+    assert sum(n for (disc,k,unique),n in counts.items() if not disc and k<28 and not unique) == 729
     print(reps,sorted(counts.items()))
