@@ -652,6 +652,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 [Cube-cover cuts and replacements](problems/star-chromatic-index/cube-cover-cuts.md) excludes punctured finite covers of the cube, Petersen graph and Heawood graph from minimum counterexamples and gives a parity classification for four colors after vertex replacement.
 
+[Spare-color insertion](problems/star-chromatic-index/separated-attachments.md) forces six colors even after spaced vertex deletions in a high-girth minimum counterexample and gives arbitrary-size separated cut reductions.
+
 <a id="apn-ccz"></a>
 
 ### APN family and CCZ-equivalence to permutations
