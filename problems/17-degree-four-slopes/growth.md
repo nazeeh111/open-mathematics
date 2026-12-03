@@ -43,3 +43,17 @@ This proves both directions. In a family with unbounded slope number, thresholds
 There is one direct way to join components. If each has a vertex of degree at most three, attach one such vertex per component to a distinct vertex of a fresh path. The connected supergraph has maximum degree at most four. Any bound on connected inputs therefore transfers unchanged to all mixtures of these deficient components. A saturated 4-regular component uses all four incidences at each vertex and cannot occur as a proper subgraph of a connected degree-four host. Subdivision frees a port, but the two segment directions no longer determine the endpoint direction: their length ratio also enters. More precisely, in any finite valid placement of a replacement gadget with a leaf terminal, sliding that terminal slightly along its incident line preserves its edge direction and all existing strict point–segment separations. If the other terminal is off that line, the direction between terminals varies continuously. This limits recovery by that particular port construction.
 
 The reduction provides neither an absolute slope bound for the retained graphs nor a sequence of them with unbounded slope number.
+
+## Drawings on a bounded number of independent parallel rows
+
+Suppose a proper drawing uses k directions and puts its vertices on L parallel lines, with the endpoints of each edge on different lines. The assignment to lines and the order on each line can both be chosen freely. For connected quartic graphs of girth g≥6, such a drawing must satisfy
+
+$$
+ k {L\choose 2} > \lfloor (g-2)/2\rfloor/16 .
+$$
+
+Rotate the rows to horizontal lines. For each pair of rows and each nonhorizontal direction there is just one possible displacement vector from the lower row to the upper. Let d denote the number of such vectors actually used, so d≤k times the number of pairs of rows. A vertex at distance r from a fixed root has position given by adding an integer combination of these vectors with coefficient absolute values summing to at most r. The number of possibilities is at most 2ᵈ times the binomial coefficient (r+d choose d), by choosing signs and distributing at most r units among d coordinates. This count also bounds the whole ball.
+
+Take r=⌊(g−2)/2⌋. The radius-r ball is a tree since 2r+1<g, and its last level contains 4·3^(r−1) vertices. If d≤r/16, the count above is at most (34e)^(r/16) < 2ʳ. Indeed (r+d choose d)≤[e(1+r/d)]ᵈ and the function x log(2e(1+r/x)) is increasing for x>0. This contradicts distinctness and proves the inequality.
+
+In particular, on two independent rows the number of slopes grows at least linearly with the girth. The [quartic covers](four-slope-covers.md) have girth growing at least logarithmically with order and admit four slopes with free placement. They can be chosen bipartite by including K₄,₄ among the bases they cover. Each such graph admits proper two-row drawings: put its two parts on separate lines at distinct positions; every open edge segment lies strictly between the rows. Thus the restricted minimum grows at least logarithmically even though the ordinary minimum is exactly four. Allowing more independent rows still requires L of order at least the square root of the girth when k is fixed. The argument uses the prohibition on same-row edges because displacements along a row can have arbitrary length.
