@@ -27,3 +27,17 @@ theorem completedWalk (h : Nat) (z : Int) :
     omega
 
 end Lookahead
+
+namespace Lookahead
+
+/-- Integer-scaled comparison for p=1. The smaller mask has scale a,
+the added selector contributes positive scale b, and mass is the sum
+of the nonzero paired magnitudes. Unpaired mass is common. -/
+theorem selectorDropsNorm (a b mass common : Nat) (discount : 0 < b)
+    (present : 0 < mass) :
+    common + a * mass < common + (a+b) * mass := by
+  have positive := Nat.mul_pos discount present
+  rw [Nat.add_mul]
+  omega
+
+end Lookahead

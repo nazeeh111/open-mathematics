@@ -28,7 +28,7 @@ Exceptional splits may occur at adaptively chosen nodes. The conclusion
 survives an additive tolerance of order $1/h$ in comparing influences.
 This rules out the early-wide, late-narrow influence schedule suggested
 in Section~3 of the COLT 2022 open-problem article. We also prove a superpolynomial lower bound for pruning polynomially many locally randomized trees whose split probabilities respect ordinary or near-unit noisy-influence scores. The unrestricted
-polynomial-time learning problem remains open in this investigation. On a coded addressing family, optimizing adaptive impurity lookahead of nearly half the logarithm of the target size also fails; paired membership queries instead recover the hidden function exactly.
+polynomial-time learning problem remains open in this investigation. On coded addressing families, optimizing either residual spectral norm or adaptive impurity lookahead of nearly half the logarithm of the target size also fails; for the signed-literal payload family we give exact recovery by paired membership queries.
 \end{abstract}
 
 \section{Split policies and the learning question}
@@ -441,12 +441,102 @@ are compared. The learner exploits the addressing promise. A general
 tree need not have a terminal coordinate whose flip indicator is an
 address fiber.
 
+\section{Can lookahead minimize the remaining spectral norm?}
+For $0<t\le1$ and $0<p<2$ let
+$J_{t,p}(F)=\sum_S t^{|S|}|\widehat F(S)|^p$.
+In particular $J_{1,1}$ is the Fourier spectral norm. Consider scoring a
+prefix by its uniform expected terminal $J_{t,p}$ and taking the root
+of a minimum-scoring tree of depth at most $h$. This is a score on the
+actual remaining functions, even when their exact spectra are supplied.
+For the unweighted norm, a four-variable truth table already separates
+greedy minimization from optimal exact size: the signs indexed in binary
+order by the bits of $6038$ (most significant first, one meaning positive)
+give optimum $10$ leaves versus $14$ even with optimal greedy tie breaking.
+The companion recurrence checks both counts.
+
+\begin{theorem}
+On an explicit family of coded addresses with three-bit memory gadgets,
+every such horizon with $1\le h<b$ and $1+t>2^{p-1}$ forces memory-first
+splitting while at least $h+1$ gadgets are untouched. Here $b$ is the
+minimum rowspace distance of the address code. This covers spectral norm
+at every discount $0<t\le1$ and the undiscounted objective for every
+$0<p<2$. The same size separation at constant error as in Section~6
+holds for horizons up to $(1/2-o(1))\log_2 s$.
+\end{theorem}
+\begin{proof}
+Replace each memory literal by an independent multiplexer with selector
+$u$ and signs $v,w$, of value $(v+w+uv-uw)/2$. Use one gadget per
+address. A realizing tree has at most $s=4\cdot2^r$ leaves. Fix any
+memory-only starting restriction. Any further memory pins leave every
+raw-address frequency in the rowspace of $A$, since the restricted
+function still depends on the raw bits only via $Ax$. Fixing fewer
+than $b$ raw bits projects this rowspace injectively onto the remaining
+positions. Thus each coefficient retains its magnitude, with only a sign
+change and the deletion of the fixed raw positions from its mask. Freeing
+one of these bits can only decrease or preserve $J_{t,p}$, since it
+restores a factor $t$ wherever the mask used that bit.
+
+Suppose a minimizing prefix reads a raw bit at the root. Compare its
+two subtrees, drop the root, and keep the subtree of smaller expected
+terminal loss. No repeated tests are needed. At each retained leaf the
+relative mass is unchanged and the loss cannot increase by the preceding
+projection argument. The resulting tree has depth at most $h-1$.
+Extend each leaf with a query to the selector of an untouched gadget.
+To see that this strictly reduces expected loss, let $I$ be the indicator
+that the raw address selects this gadget, on the restricted cube.
+It has positive mean because fewer than $b$ raw pins leave the address
+uniform. In the Fourier expansion, each coefficient involving its selector
+is paired with the coefficient obtained by deleting that selector. Both
+have equal absolute magnitude: the contributing terms are $Iv/2$ and
+$Iuv/2$, or $Iw/2$ and $-Iuw/2$. No other gadget uses these variables.
+If the common magnitude is $c>0$ and the smaller mask has size $j$,
+the old pair costs $t^j(1+t)c^p$. After the split its average cost is
+$t^j 2^{p-1}c^p$, since one answer doubles the coefficient and the
+other cancels it. All unpaired coefficients are unaffected. At least
+one nonzero pair exists. This contradicts optimality of the raw root.
+The same extension argument excludes a constant prefix whenever a fresh
+gadget is available, though the final learner is free to stop early.
+
+Take $r=d^3$ and the verified-distance matrix from Section~6.
+Before depth $M/4$, at most $M/4$ of the $M=2^d$ gadgets have been
+touched, so there are enough fresh gadgets for every stated horizon
+for sufficiently large $d$. At a shallow memory-only leaf the uniform
+address and the zero means of untouched gadgets bound absolute bias by
+$1/4$. The resulting uniform error is at least
+$3(1-L2^{-M/4})/8$ for any such tree with $L$ leaves, just as before.
+The proof allows the horizon and admissible $(t,p)$ to change at each
+new root; a given prefix comparison uses the same parameters throughout.
+\end{proof}
+
+\paragraph{An estimation issue distinct from split selection.}
+Even the unweighted norm of an exactly realizable target can be hard to
+estimate by queries. Let $g$ be ordinary balanced addressing with $M$
+memory bits; its disjoint leaf terms for the $M$ addresses give norm $M$.
+With $k$ extra bits and a hidden gate value $a$, let $F=1-I_a+I_a g$,
+where $I_a$ is the indicator of that value. Then $F$ has at most $k+2M$
+leaves, yet
+\[
+ J_{1,1}(F)=2(1-2^{-k})+M.
+\]
+Indeed $I_a$ has norm one, $1-I_a$ has norm $2(1-2^{-k})$, and the
+two summands have disjoint Fourier support on the addressing block
+since $g$ is balanced. For uniform hidden $a$, until an algorithm's
+first query with gate value $a$ it sees the constant-one transcript.
+The probability of ever querying that gate value in $q$ adaptive
+queries is at most $q/2^k$, by fixing the coins and following the
+all-one path. Distinguishing the large norm from norm one with
+success at least $2/3$ on each input therefore needs $q\ge2^k/3$.
+Taking $k=M$ gives a linear norm gap in the supplied leaf budget.
+The exceptional gate has uniform mass $2^{-k}$; this is a lower bound
+for the norm estimator and has no implication of hardness for predicting
+$F$ to constant error.
+
 \paragraph{Verification and antecedents.}
 The gate, parity and tribes ingredients come from the greedy lower-bound
 literature \cite{blt}. The adaptive exceptional-node count and the use
 of unopened fallback tribes give the stated extension. A targeted search
 found no identical bound; priority for the extension is unestablished.
-Companion Python tests check exact influences on small restrictions, derivative mean degrees and addressed-parity scores. A separate Lean lemma verifies the cross-multiplication bound for the gate and payload selection masses. Lean also checks the squared-bias identity for a completed fair walk. Separate tests exercise exact horizon optimization and recovery under hidden signed addressing. The random-tree concentration, code masking and exact learner have written proofs.
+Companion Python tests check exact influences on small restrictions, derivative mean degrees and addressed-parity scores. A separate Lean lemma verifies the cross-multiplication bound for the gate and payload selection masses. Lean also checks the squared-bias identity for a completed fair walk. Separate tests exercise exact horizon optimization for purity and spectral norm, the gated norm formula, and recovery under hidden signed addressing. Lean checks the integer-scaled strict mass decrement at $p=1$; the spectral projection and lookahead comparison have written proofs. The random-tree concentration, code masking and exact learner have written proofs.
 The Lean certificate covers the rank-to-query count, summation across
 layers and counting by mass under supplied finite hypotheses. The
 Boolean construction, transcript independence and the complete uniform
