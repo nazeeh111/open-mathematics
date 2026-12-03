@@ -1,0 +1,9 @@
+# Four residue classes in the opposite fourth-power cases
+
+Let $n=4p$ with $p=17$ or $41$, and let $f,g$ be the distinct reciprocal factors of $J_p$. Suppose the first selector has order two at $1+z$ and is divisible by $f^4$; the other has order one there and is divisible by $g^4$. Interchanging $f,g$ gives the second orientation. At $n=164$, **exactly 549,218,942,976 of the 1,098,437,885,952 normalized first masks with nonlinear exponents $(4,0)$ survive the following necessary test**. The same numbers hold for $(0,4)$. Ordinary Golay signs impose further conditions.
+
+Write $S=\sum z^r S_r(z^4)$ and $T=\sum z^rT_r(z^4)$, $0\le r<4$. Since $f(z)^4=f(z^4)$, every $S_r$ is divisible by $f$. Similarly $g$ divides each $T_r$. In the length-$p$ cyclic binary ring the product $S_r(y)T_r(y^{-1})$ is a multiple of $J_p$ because $g$ is reciprocal. Its canonical residue of degree below $p$ is either zero or $J_p$. Its value at one determines which, since $p$ is odd. Its constant coefficient is exactly the parity of the number of common occupied sites in phase $r$. If $s_4,t_4,v_4$ are the residues of $S,T,V=S\cap T$ modulo $1+z^4$, then $v_4=s_4\cap t_4$.
+
+Put $s=S\bmod(1+z)^7$ and $t=T\bmod(1+z)^7$. These determine $s_4,t_4$. The selector identity requires
+$$st\equiv J_{4p}(s_4\cap t_4)\pmod{(1+z)^7},$$
+since $J_{4p}$ is divisible by $(1+z)^3$. With normalized endpoints the possible hexadecimal residues $s$ are $05,0a,63,6c$ and the residues $t$ are $03,0c,65,6a$. Testing their Cartesian product retains precisely $s=05,0a$ with any of the four residues $t$. The checker generates these residues by projecting the entire affine mirror space modulo $(1+z)^7$. For the exact first-mask counts it subtracts the affine family additionally divisible by $g$. All fibers of a linear projection have equal size. The test also reproduces the smaller split-prime controls at $p=17$. [Replay](balanced_signature.py)
