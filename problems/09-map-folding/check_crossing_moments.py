@@ -55,3 +55,16 @@ if __name__=='__main__':
         word = ''.join(raw)
         assert decide(2,word)==bool(direct(2,word).get(0))
     assert decide_from_sums([4,6],0) is None
+
+    from moment_bounds import count_folds, count_interval
+    for raw in product('01', repeat=7):
+        word = ''.join(raw)
+        assert count_folds(2, word) == direct(2, word)[0]
+    for weights in product(range(3), repeat=5):
+        moments = [sum(w*x**j for x,w in enumerate(weights)) for j in range(10)]
+        previous = (0,sum(weights))
+        for d in range(5):
+            lower, upper = count_interval(moments, d)
+            assert previous[0] <= lower <= weights[0] <= upper <= previous[1]
+            previous = lower, upper
+        assert previous == (weights[0],weights[0])

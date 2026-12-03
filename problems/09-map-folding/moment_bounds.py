@@ -36,3 +36,40 @@ def decide(n,labels):
         if result is not None:
             return result
     raise AssertionError("the positive support annihilator must separate")
+
+
+def _largest_admissible(total, matrix):
+    """Largest integer t in [0,total] with matrix - t E00 PSD."""
+    lo, hi = 0, total
+    diagonal = matrix[0][0]
+    while lo < hi:
+        mid = (lo+hi+1)//2
+        matrix[0][0] = diagonal-mid
+        if psd(matrix):
+            lo = mid
+        else:
+            hi = mid-1
+    return lo
+
+
+def count_interval(mu, d):
+    """Certified integer interval containing the zero-score multiplicity."""
+    total = mu[0]
+    gram = [[mu[i+j] for j in range(d+1)] for i in range(d+1)]
+    shifted = [[mu[i+j+1]-mu[i+j] for j in range(d+1)] for i in range(d+1)]
+    shifted[0][0] += total
+    upper = _largest_admissible(total, gram)
+    lower = total-_largest_admissible(total, shifted)
+    return lower, upper
+
+
+def count_folds(n, labels):
+    data = CrossingMoments(n, labels)
+    mu = []
+    for d in range(len(data.events)+1):
+        while len(mu) <= 2*d+1:
+            mu.append(data.power(len(mu)))
+        lower, upper = count_interval(mu, d)
+        if lower == upper:
+            return lower
+    raise AssertionError("the full support annihilator gives a singleton")
