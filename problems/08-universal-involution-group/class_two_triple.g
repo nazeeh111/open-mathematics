@@ -46,6 +46,15 @@ for cfRound in [1..4] do
     cfDrop(cfScan.defects);
     cfCheck(cfQ,cfMarks);
 od;
+if Size(cfQ) <> 2^33 or NilpotencyClassOfGroup(cfQ) <> 6 or
+   not IsEmpty(cfScan.defects) then
+    Error("Class-two triple upper model did not reach the certified group");
+fi;
+cfRoot := Iterated(cfMarks{[1,4,3,4]},Comm);;
+cfInner := Iterated(cfMarks{[3,4,2]},Comm);;
+if not IsOne(Comm(cfRoot,cfInner)) then
+    Error("Failed local commutation for the six-root subgroup");
+fi;
 if IsBound(CFCasesFile) then
 Read(CFCasesFile);;
 CFEval:=function(t,m)

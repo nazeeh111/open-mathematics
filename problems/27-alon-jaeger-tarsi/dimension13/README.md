@@ -53,10 +53,26 @@ c++ -O3 -std=c++17 forests.cpp -o .replay/forests
 python3 chart_filter.py .replay/charts.txt > .replay/signatures.json
 python3 verify13.py n13.json .replay/signatures.json
 python3 verify14.py .replay/signatures.json
+python3 histogram14.py relaxation14.json
 ```
 
 The forest program produces 709 encodings. The exchange test gives three (3,4) representatives and seven allowed signatures. The exact residual-coefficient calculation gives
 
 $$10^{15}W_{13,13} \ge 62{,}797{,}221{,}495{,}614{,}218{,}792.$$
 
-The lower bound applies under the support constraints of a hypothetical least counterexample. At dimension fourteen the refined linear system has a rational point with zero full-support count. The last command checks all its row sums, transform equations, support exclusions, column-pair identities and admissible signatures using rational arithmetic. Deciding realizability requires information beyond this system. OpenAI Codex was used to develop the arguments and implementations. Separate Codex reviewers checked the descent, reproduced the chart counts and audited the integer bound. A clean build reproduced the forest enumeration.
+The lower bound applies under the support constraints of a hypothetical least counterexample. At dimension fourteen the refined linear system has a rational point with zero full-support count. The dimension-fourteen checks verify its row sums, transform equations, support exclusions, column-pair identities and admissible signatures using rational arithmetic. This point also has positive semidefinite column-weight histogram moment matrices and consistent inventories of transposed two-by-two submatrices. The histogram check verifies those stronger properties and the subset-count inequalities by exact rational elimination and enumeration. Deciding realizability requires information beyond this system. OpenAI Codex was used to develop the arguments and implementations. Separate Codex reviewers checked the descent, reproduced the chart counts and audited the integer bound. A clean build reproduced the forest enumeration.
+
+## Lean verification scope
+
+The [Lean arithmetic checker](../lean/ThirteenCertificate.lean) independently evaluates the residual sum over the weight cells and the column-pair profiles, using the seven signatures produced above. Its present proof uses compiled Lean evaluation (`native_decide`), with `Lean.ofReduceBool` as the trust dependency. The graph-code equations, geometric deductions and chart enumeration are checked outside Lean. The earlier [dimensions 10–12 certificate equalities](../lean/SplitCertificate.lean) use kernel reduction with no axioms.
+
+From this directory, after generating the signatures, the following commands regenerate the data and check the supplied proof with Lean 4.19.0.
+
+```sh
+python3 ../lean/emit_thirteen.py n13.json .replay/signatures.json | cmp - ../lean/ThirteenWeights.lean
+cd ../lean
+lean -o SplitWeights.olean SplitWeights.lean
+LEAN_PATH=. lean -o SplitCertificate.olean SplitCertificate.lean
+lean -o ThirteenWeights.olean ThirteenWeights.lean
+LEAN_PATH=. lean -DwarningAsError=true ThirteenCertificate.lean
+```
