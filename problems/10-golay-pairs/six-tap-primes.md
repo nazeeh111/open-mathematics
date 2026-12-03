@@ -75,3 +75,5 @@ This gives 18,572,384 support/coefficient inputs. Of these, 8,578 are passed to 
 python3 six_tap_degree17.py .fold-run/six-degree17
 python3 six_tap_clusters.py
 ~~~
+
+If the six positions form [two translates of a three-point arithmetic progression](ternary-trinomials.md), only the prime five is possible. This statement covers both separated and interleaved triples and is sharp at length ten.
