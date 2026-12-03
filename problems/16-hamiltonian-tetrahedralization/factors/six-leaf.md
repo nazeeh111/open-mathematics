@@ -1,8 +1,8 @@
 # A ring attached to a rank-five block
 
-**Partial theorem.** Consider a bridgeless vertex-only tetrahedralization of a convex three-dimensional polytope with two blocks of cycle ranks five and one. If the rank-five block has marked kernel 15, 16, 19, 26 or 27 in the [five-edge catalogue](rank5-cell.md), the polytope has a vertex-only Hamiltonian tetrahedralization. The same conclusion holds for input record 3, the first of the two boundary/strip templates of kernel 31. This covers every attaching sector, every length of every degree-two run and arbitrary polygonal facets in those cases. In all six residual kernels from [the articulation reduction](six-blocks.md), the same conclusion holds when every rank-five run has at most two sectors.
+**Theorem.** Every convex 3-polytope with a bridgeless vertex-only tetrahedralization whose dual has two blocks of cycle ranks five and one admits a Hamiltonian vertex tetrahedralization. The construction permits arbitrary polygonal facets and all run lengths. The [articulation reduction](six-blocks.md) leaves six kernel IDs, represented by the seven records checked below.
 
-Consequently the unresolved $5+1$ case requires input record 4, the second boundary/strip template of kernel 31, and at least one run with three or more sectors. These are necessary conditions on a potential obstruction. A general two-connected rank-six mesh remains a separate question.
+Consequently every articulated bridgeless rank-six chamber is covered. The remaining six-interior-edge case has a two-connected chamber dual with [more than five branch cells](six-five-branches.md).
 
 ## An exterior chain with two contacts
 
@@ -52,7 +52,7 @@ Thus strips $0,1,4,5$ form one orbit and $2,3$ another. An arm reversal takes co
 | 6 | 26 | 4 | 4,096 | 18,873 | 0 | 0 |
 | 7 | 16 | 5 | 20,480 | 11,943 | 0 | 0 |
 
-Record 3 required 16,960 profiles, 284,771 facet-collection calls and 16 refinements on strip 0, and 16,464 profiles, 223,475 calls and 2 refinements on strip 2. These two completed checks cover all attaching sectors by the verified permutations.
+Record 3 required 16,960 profiles, 284,771 facet-collection calls and 16 refinements on strip 0, and 16,464 profiles, 223,475 calls and 2 refinements on strip 2. Record 4 required 20,608 profiles, 1,131,678 calls and 110 refinements on strip 0, and 18,496 profiles, 626,317 calls and 55 refinements on strip 2. Neither record discarded any profile. The four completed checks cover all attaching sectors of these two records by the verified permutations.
 
 The separate exact-length test, with every run of length one or two and each sector eligible to be marked, passed on all seven records. It visited 2,880 profiles and 17,262 facet collections. The 356 discarded profiles had duplicate boundary triangles or boundary edges of incidence different from two. They cannot be the triangulated boundary of a convex polytope. An immediate rank or deep-apex certificate does not incur any facet-collection search calls.
 
@@ -67,6 +67,8 @@ c++ -std=c++20 -O3 factors/six-leaf.cpp -o "$build/check"
 python3 factors/six-leaf-orbits.py "$build/inputs"
 "$build/check" 0 3 0 < "$build/inputs"
 "$build/check" 0 3 2 < "$build/inputs"
+"$build/check" 0 4 0 < "$build/inputs"
+"$build/check" 0 4 2 < "$build/inputs"
 for record in 1 2 5 6 7; do
   "$build/check" 0 "$record" -1 < "$build/inputs" || exit 1
 done

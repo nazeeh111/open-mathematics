@@ -11,18 +11,20 @@ using Bits=std::uint64_t;
 constexpr Bits lanes=0x0101010101010101ULL, diagonal=0x8040201008040201ULL;
 struct Ideal {unsigned char live, units;};
 struct Move {int support, n; std::array<int,8> cycle;};
+constexpr int maxCost = 24;
+constexpr int maxDepth = (maxCost - 8) / 2;
 struct Search {
     int cap,node=0,limit;bool ranked=false;
-    std::array<std::array<int,21>,5> rankScore{};
-    std::array<std::array<std::vector<Move>,21>,5> rankWitness{};
-    std::array<std::array<Ideal,448>,7> ideals{};
-    std::array<int,21> maximum{};
-    std::array<std::vector<Move>,21> witness;
-    std::array<Move,6> path{};
+    std::array<std::array<int,maxCost+1>,5> rankScore{};
+    std::array<std::array<std::vector<Move>,maxCost+1>,5> rankWitness{};
+    std::array<std::array<Ideal,7*(1<<maxDepth)>,maxDepth+1> ideals{};
+    std::array<int,maxCost+1> maximum{};
+    std::array<std::vector<Move>,maxCost+1> witness;
+    std::array<Move,maxDepth> path{};
     std::array<int,256> units{};
-    std::array<int,21> byCost{};
+    std::array<int,maxCost+1> byCost{};
     explicit Search(int steps,int budget):cap(steps),limit(budget) {
-        assert(8<=budget && budget<=20);
+        assert(8<=budget && budget<=maxCost);
         for(auto &row:rankScore)row.fill(-1);
         for(int s=0;s<256;++s)for(int i=0;i<8;++i)if(s&(1<<i))units[s]|=1<<(i/2);
         ideals[0][0]={15,0};
@@ -30,10 +32,10 @@ struct Search {
         ideals[0][4]={63,12};ideals[0][5]={207,12};ideals[0][6]={255,12};
     }
     int directionalRank(int depth)const {
-        std::array<int,14> supports{3,12,48,192,80,160,48,192};
+        std::array<int,8+maxDepth> supports{3,12,48,192,80,160,48,192};
         for(int i=0;i<depth;++i)supports[8+i]=path[i].support;
         int n=8+depth;
-        std::array<unsigned,14> pred{},adj{};
+        std::array<unsigned,8+maxDepth> pred{},adj{};
         std::array<unsigned,8> last{},choices{};
         for(int j=0;j<n;++j) {
             unsigned x=supports[j],bit=1U<<j;
@@ -141,4 +143,5 @@ struct Search {
 int main(int argc,char **argv){
     int limit=argc>1?std::atoi(argv[1]):20,cap=argc>2?std::atoi(argv[2]):15000000;
     Search s(cap,limit);s.ranked=argc>5;s.run(argc>3?std::atoi(argv[3]):0,argc>4?std::atoi(argv[4]):2);
+    return 0;
 }

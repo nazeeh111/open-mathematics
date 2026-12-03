@@ -12,7 +12,7 @@
 
 [Seven fixed lists](fixed-xor-seven.md) · [Stable-list test](xor-subsequence.md) · [Exact Fibonacci maximum](circular-forest.md) · [Two exceptions to circular order](circular-exceptions.md)
 
-**At order eight the unrestricted maximum is between 268 and 279.** The [rank and stable-pair budget calculation](cut-rank-budgets.txt) gives at most 267 matchings when at most 62 stable pairs occur. Reaching 268 therefore requires at least 63 stable pairs and normalized rotation width four. Combining the [budget bounds](joint-cut.md) with the [rank-specific calculation](six-side-quadrant.md) gives ceilings of 258, 258, 267, 270 and 279 at budgets 60 through 64. The [aligned split table](aligned-tail-splits.json) and the total-count ceiling leave 19 possible cost pairs for a most-balanced cut at 63 or 64 stable pairs.
+**At order eight the unrestricted maximum is between 268 and 278.** The [rank and stable-pair budget calculation](cut-rank-budgets.txt) gives at most 267 matchings when at most 62 stable pairs occur. Reaching 268 therefore requires at least 63 stable pairs and normalized rotation width four. Combining the [budget bounds](joint-cut.md) with the [rank-specific calculation](four-side-exact.md) gives ceilings of 258, 258, 267, 268 and 278 at budgets 60 through 64. The [aligned split table](aligned-tail-splits.json) and the total-count ceiling leave eleven possible cost pairs for an excess. A size-eight counterexample must realize all 64 partnerships.
 
 A full cut consists of four incomparable swaps. Its **rank** in the table below means the number of strict advances in a longest chain of full cuts, measured after normalization. The possible ranks of a size-eight counterexample have narrowed to **five through eight**.
 
@@ -22,10 +22,10 @@ A full cut consists of four incomparable swaps. Its **rank** in the table below 
 | Rank 1 or 2 | ≤252 | [Two-cut comparisons](two-cuts.md) |
 | Rank 3 | ≤261 | [Exact surviving cuts](rank-three.md) |
 | Rank 4 | ≤266 | [Exact surviving cuts](rank-three-exact.txt) |
-| Rank 5 | ≤272 | [Exact side enumeration](six-side-exact.md) |
-| Rank 6 | ≤275 | [Exact side enumeration](six-side-exact.md) |
-| Rank 7 | ≤279 | [Home quadrants](six-side-quadrant.md) |
-| Rank 8 | ≤279 | [Exact side enumeration](six-side-exact.md) |
+| Rank 5 | ≤271 | [Side enumeration](four-side-exact.md) |
+| Rank 6 | ≤274 | [Side enumeration](four-side-exact.md) |
+| Rank 7 | ≤277 | [Side enumeration](four-side-exact.md) |
+| Rank 8 | ≤278 | [Side enumeration](four-side-exact.md) |
 | Rank 9 | Exactly 230 | [Exhaustive search and witness](cut-chain-search.md) |
 | Ranks 10, 11 and 12 | Exactly 250, 254 and 268 respectively | [Exhaustive search and witnesses](rank-ten.md) |
 

@@ -83,3 +83,5 @@ A [follow-up structural attempt](parallel-replacement.md) gives an exact boundar
 [Insertion from six colors](six-color-insertion.md) gives a sharp two-edit bound with different local vacancies and classifies the list sizes that guarantee simultaneous insertion. [Tree obstructions](six-list-trees.md) realize both failing boundary cases at arbitrary repair radius.
 
 [Rare colors at large girth](rare-color-tree.md) shows that girth at least 4m+8 suffices if a cubic-vertex deletion has a six-coloring with a color used at most m times. [Forest deletion bound](forest-deletions.md) shows that girth at least 7k+1 suffices if deleting k vertices leaves a star five-coloring.
+
+[Forest attachment with independent vacancies](independent-vacancies.md) needs one transfer per terminal and forces six colors in successive forward neighborhoods along one path in a high-girth minimum counterexample.

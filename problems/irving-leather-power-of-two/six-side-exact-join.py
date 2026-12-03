@@ -28,5 +28,5 @@ def load(path,*args,**kwargs):
     data['chain_scores']=tightened
     return data
 base['run'].__globals__['runpy']=SimpleNamespace(run_path=load)
-sys.argv=[sys.argv[0],'--chain'] + (['--quadrant'] if '--quadrant' in sys.argv else [])
+sys.argv=[sys.argv[0],'--chain'] + (['--quadrant'] if '--quadrant' in sys.argv else []) + (['--pure-four'] if '--pure-four' in sys.argv else [])
 base['run']()

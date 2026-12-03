@@ -100,6 +100,24 @@ theorem opposite (e : Edge) (ps : List Pattern) :
     simp [sum] at *
     omega
 
+-- Two simultaneous flips out of a cyclic orientation cost at least the sum
+-- of their singleton changes, plus the one distinguished triangle.
+theorem doubleFlip (i j : Edge) (ne : i ≠ j) (ps : List Pattern) :
+    sum (hit (mask i + mask j)) ps + sum (hit 0) ps ≥
+      sum (hit (mask i)) ps + sum (hit (mask j)) ps + sum tr ps := by
+  induction ps with
+  | nil => simp [sum]
+  | cons p t ih =>
+    have h : hit (mask i + mask j) p + hit 0 p ≥
+        hit (mask i) p + hit (mask j) p + tr p := by
+      cases i <;> cases j <;> first | contradiction | (
+        cases p with
+        | outside | triangle => decide
+        | one e d | two e d => cases e <;> cases d <;> decide)
+    simp [sum] at *
+    omega
+
+#print axioms doubleFlip
 #print axioms opposite
 #print axioms switch
 #print axioms strictMinimum
