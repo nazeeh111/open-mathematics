@@ -2,7 +2,9 @@
 from itertools import combinations, permutations
 
 
-def count(rows, exceptions):
+def count(rows, exceptions, vertex_weight=1):
+    shift=vertex_weight.bit_length()-1
+    use_shift=vertex_weight==1<<shift
     fixed=set(exceptions)
     # The remaining order is supplied by the vertex labels.
     chain=[i for i in range(len(rows)) if i not in fixed]
@@ -21,13 +23,14 @@ def count(rows, exceptions):
                     start=[arc(i,vertex) for i,j in gaps]
                     status=[1+arc(vertex,j) for i,j in gaps]
                     for state,ways in states.items():
+                        appended=(ways<<shift) if use_shift else ways*vertex_weight
                         for p,s,ok in zip(powers,status,start):
                             old=state//p%3
                             if old or ok:
                                 key=state+(s-old)*p
-                                updated[key]=updated.get(key,0)+ways
+                                updated[key]=updated.get(key,0)+appended
                     states=updated
-                total+=sum(ways for state,ways in states.items()
+                total+=vertex_weight**size*sum(ways for state,ways in states.items()
                            if all((digit:=state//p%3)==2 or (digit==0 and arc(i,j))
                                   for p,(i,j) in zip(powers,gaps)))
     return total
