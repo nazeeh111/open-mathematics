@@ -1,4 +1,4 @@
-// Exhaust all ten-step chains of four-swap cuts with at most 56 participations.
+// Enumerate a specified number of advances between full swap cuts at order eight.
 #include <algorithm>
 #include <array>
 #include <cassert>
@@ -9,6 +9,8 @@
 #include <map>
 #include <numeric>
 #include <vector>
+#include <tuple>
+#include <string>
 // The original ten-step replay remains the default. Shorter chains allow
 // more cost in the two exterior intervals and between successive full cuts.
 #ifndef CUT_CHAIN_RANK

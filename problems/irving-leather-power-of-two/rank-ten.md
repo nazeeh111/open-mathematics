@@ -1,5 +1,7 @@
 # Exact maxima at full-swap-cut ranks ten, eleven and twelve
 
+Cut rank here is measured after the shared-men normalization used in the [cut-lattice proof](cut-lattice.md). The bound applies to an original profile through its normalized history.
+
 For complete strict profiles of order eight, the maximum number of stable matchings at **exact cut rank ten is 250, at eleven is 254, and at twelve is 268**. Every profile with cut rank at least ten and more than 250 stable matchings belongs, up to independent relabeling of men and women, to the [38 complementary-rank Latin classes](latin-maximizers.md). Consequently an excess witness must have cut rank at most nine.
 
 ## Eight spare participations
