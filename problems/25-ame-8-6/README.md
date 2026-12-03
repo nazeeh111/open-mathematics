@@ -12,6 +12,8 @@ The [extension test](seed-extension.md) excludes the published seven-party seed 
 
 A [sparse construction test](sparse-fibres.md) reduces balanced cuts with at most two occupied entries per row to integer phase equations and excludes additive components.
 
+[Postselection on the nine-party AME](nine_projection.md) fails on every site even with additional local filters. The [multiplicity obstruction](fibres.md#a-multiplicity-obstruction-with-arbitrary-bit-amplitudes) also excludes its direct eight-party quadratic analogue with arbitrary bit amplitudes.
+
 ## Exact partial results
 
 - [Explicit normalized tensor and verification](candidate.md). A bit–trit phase couples two weighted graph tensors. Exactly 28 of the 35 complementary pairs have perfect reductions. The remaining seven are rank deficient. The displayed example has nonstabilizer conditional qubit states. Dahbi already established the same count for a binary–ternary product tensor and proved optimality within that product family ([Proposition 4](https://arxiv.org/html/2605.05167v3)). The proof also identifies which controls a multiplicative repair of this construction must touch.
