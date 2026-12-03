@@ -117,3 +117,5 @@ The opposite cyclic orders also force descent for every exterior. Consequently a
 [Any two disjoint directed triangles](triangle-pair.md) with the exterior uniform on each admit a decreasing internal reversal, for all 512 orientations between them.
 
 With one cyclic and one transitive triple, [506 of 512 cross orientations](triangle-chain.md) force descent for arbitrary uniform exterior incidences. The six residual orientations reduce to an exact comparison of exterior path counts.
+
+[All 512 mixed-triple orientations](triangle-chain.md#every-transitive-exterior) have descent for every transitive exterior. An exact twelve-vertex example shows the selected chain reversal itself can increase the count.
