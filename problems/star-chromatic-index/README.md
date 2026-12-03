@@ -73,3 +73,5 @@ A [follow-up structural attempt](parallel-replacement.md) gives an exact boundar
 [Petersen and Heawood three-edge cuts](three-port-reductions.md) excludes either punctured graph from every minimum-order counterexample. Arbitrarily mixing these two vertex replacements in a cubic multigraph gives star chromatic index exactly five.
 
 [Five colors for three types of cubic vertex replacement](mixed-matching-blocks.md) allows arbitrary mixtures of K₂,₃, Petersen, and Heawood blocks, including parallel skeleton edges and bridges. With a K₂,₃ block a monochromatic connector matching requires six.
+
+[Cube-cover cuts](cube-cover-cuts.md) excludes every punctured finite cover of the cube, Petersen graph or Heawood graph from a minimum-order counterexample. A parity test determines exactly when cube-cover vertex replacements give a cube cover, including a sharp four-or-five classification for full replacement.

@@ -56,23 +56,26 @@ python3 verify14.py .replay/signatures.json
 python3 histogram14.py relaxation14.json
 ```
 
-The forest program produces 709 encodings. The exchange test gives three (3,4) representatives and seven allowed signatures. The exact residual-coefficient calculation gives
+The forest program produces 709 encodings (SHA-256 `eb6b47516833fa1ec2ee61c4642f7f4b2b3432ba84a893a599e80383ec3a1168` for the text output). The exchange test gives three (3,4) representatives and seven allowed signatures. The exact residual-coefficient calculation gives
 
 $$10^{15}W_{13,13} \ge 62{,}797{,}221{,}495{,}614{,}218{,}792.$$
 
-The lower bound applies under the support constraints of a hypothetical least counterexample. At dimension fourteen the refined linear system has a rational point with zero full-support count. The dimension-fourteen checks verify its row sums, transform equations, support exclusions, column-pair identities and admissible signatures using rational arithmetic. This point also has positive semidefinite column-weight histogram moment matrices and consistent inventories of transposed two-by-two submatrices. The histogram check verifies those stronger properties and the subset-count inequalities by exact rational elimination and enumeration. Deciding realizability requires information beyond this system. OpenAI Codex was used to develop the arguments and implementations. Separate Codex reviewers checked the descent, reproduced the chart counts and audited the integer bound. A clean build reproduced the forest enumeration.
+The lower bound applies under the support constraints of a hypothetical least counterexample. At dimension fourteen the refined linear system has a rational point with zero full-support count. The dimension-fourteen checks verify its row sums, transform equations, support exclusions, column-pair identities and admissible signatures using rational arithmetic. This point also has positive semidefinite column-weight histogram moment matrices and consistent inventories of transposed two-by-two submatrices. The histogram check verifies those stronger properties and the subset-count inequalities by exact rational elimination and enumeration. For two actual presentations with column-weight histograms c and d, the augmented second-moment matrix is the average of (1,c)(1,c)ᵀ and (1,d)(1,d)ᵀ, so it has rank at most two. The exhibited point has strictly positive rational pivots on reduced matrices of sizes nine and eleven. This proves that particular point cannot come from the two presentations. Whether any feasible table has the required low rank and comes from an invertible matrix remains open. OpenAI Codex was used to develop the arguments and implementations. Separate Codex reviewers checked the descent, reproduced the chart counts and audited the integer bound. A clean build reproduced the forest enumeration.
 
 ## Lean verification scope
 
-The [Lean arithmetic checker](../lean/ThirteenCertificate.lean) independently evaluates the residual sum over the weight cells and the column-pair profiles, using the seven signatures produced above. Its present proof uses compiled Lean evaluation (`native_decide`), with `Lean.ofReduceBool` as the trust dependency. The graph-code equations, geometric deductions and chart enumeration are checked outside Lean. The earlier [dimensions 10–12 certificate equalities](../lean/SplitCertificate.lean) use kernel reduction with no axioms.
+The [Lean arithmetic checker](../lean/ThirteenCertificate.lean) independently evaluates the residual sum over the weight cells and the column-pair profiles, using the seven signatures produced above. Its present proof uses compiled Lean evaluation (`native_decide`), with `Lean.ofReduceBool` as the trust dependency. The [finite character-sum proof](../lean/TraceShell.lean) and the [graph transform](../lean/GraphTransform.lean) prove the grouped split MacWilliams equality for actual counts for every rectangular five-element matrix and its transpose. The [coefficient bridge](../lean/CoefficientBridge.lean) instantiates that theorem with the certificate’s signed binomial formula through dimension thirteen. Its finite table comparison uses compiled Lean evaluation. The geometric deductions, chart enumeration and final assembly of the matrix theorem remain outside Lean. The earlier [dimensions 10–12 certificate equalities](../lean/SplitCertificate.lean) use kernel reduction with no axioms.
 
 From this directory, after generating the signatures, the following commands regenerate the data and check the supplied proof with Lean 4.19.0.
 
 ```sh
 python3 ../lean/emit_thirteen.py n13.json .replay/signatures.json | cmp - ../lean/ThirteenWeights.lean
 cd ../lean
+lean -o TraceShell.olean TraceShell.lean
+LEAN_PATH=. lean -DwarningAsError=true -o GraphTransform.olean GraphTransform.lean
 lean -o SplitWeights.olean SplitWeights.lean
 LEAN_PATH=. lean -o SplitCertificate.olean SplitCertificate.lean
+LEAN_PATH=. lean -DwarningAsError=true CoefficientBridge.lean
 lean -o ThirteenWeights.olean ThirteenWeights.lean
 LEAN_PATH=. lean -DwarningAsError=true ThirteenCertificate.lean
 ```

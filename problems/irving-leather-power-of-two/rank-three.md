@@ -1,6 +1,6 @@
 # Full-cut ranks three and four
 
-**At order eight a normalized market with full-cut lattice of rank three has at most 264 stable matchings.** The same test gives **277** at rank four. An order-eight profile reaching the Irving–Leather count of 268 therefore has normalized full-cut rank at least four. An excess witness of rank four remains possible under this calculation.
+**At order eight a normalized market with full-cut lattice of rank three has at most 261 stable matchings. At rank four it has at most 266.** Together with the lower-rank bounds, any normalized market reaching 268 must have rank at least five. The baseline bounds below use at-most cut counts. The final calculation uses the exact number of surviving cuts.
 
 Rank counts strict advances along a maximal chain from least to greatest, so a rank-three chain consists of four full cuts. Use the [distributive full-cut lattice](cut-lattice.md). An interval here means a lattice interval, which counts intermediate full cuts. Its realization as a marked boundary history uses the initial marked swaps followed by outward exchanges, as in [the two-cut proof](two-cuts.md).
 
@@ -42,7 +42,7 @@ One rank-one side with $k$ changed original marks costs at least $2k$. On a rank
 | 44 | 264 | 257 | 272 | 257 | 273 | 277 | 264 |
 | D | 233 | 244 | 257 | 244 | 260 | 264 | 248 |
 
-The 277 entry is a relaxation at two outward costs of 24. It supplies no preference profile or excess matching count. The [replay](rank-three.txt) gives the maximizing costs for every entry.
+The baseline 277 entry is a relaxation at two outward costs of 24. It supplies no preference profile or excess matching count. The [replay](rank-three.txt) gives the maximizing costs for every entry.
 
 ## Reproduction
 
@@ -53,10 +53,16 @@ python3 rank-three.py | diff -u rank-three.txt -
 python3 rank-three.py --budgets | diff -u rank-three-budgets.txt -
 ```
 
-[Results by stable-pair budget](rank-three-budgets.txt). No general upper bound of 268 for larger ranks follows from this calculation.
+[Results by stable-pair budget](rank-three-budgets.txt). The exact-cardinality bounds follow below.
 
 ## Exact surviving cuts
 
 The additional option `--exact-survivors` uses exact-cardinality bounds for the forced marked interval. If a nonempty set \(S\) of initial marks is forced and the first surviving full cut has changed mask \(K\), each original mark in \(K\setminus S\) is still present in its strict head. Consequently the head costs at least \(2(|K|-|S|)\). For one surviving cut, maximize the two ordinary head scores over admissible head and tail costs subject to this head minimum. For two survivors with changed sets \(K\subseteq L\), the number of changed swaps between the survivors is at least \(\max(2,|L|-|K|)\) and at most \(|L|\). For the atom-to-top interval of a diamond exactly two swaps change. Use the two-cut calculation restricted to these possibilities, imposing the above head minimum on at least one outer end. Finally take cumulative maxima over total cost. Prefixes inside the residual full-live bound still use the at-most tables because removal of additional rotations can destroy surviving cuts.
 
 The exact-cardinality calculation builds its input one- and two-cut tables from the original side scores before updating the middle scores. Its additional conditions do not require any fixed relationship between head costs across different forced sets.
+
+The [exact-survivor replay](rank-three-exact.txt) gives **261 for rank three and 266 for rank four**. The largest rank-four entry occurs for signatures 24/24 at costs 24 and 24. The four signature pairs that exceeded 268 in the baseline are bounded by 264 (24/44), 261 (34/34), 262 (34/44), and 265 (44/44). At stable-pair budgets 60 through 64 the rank-four ceilings are 245, 245, 255, 256, and 266. The rank-three and rank-four classifications do not bound higher-rank profiles.
+
+```sh
+python3 rank-three.py --exact-survivors --budgets | diff -u rank-three-exact.txt -
+```

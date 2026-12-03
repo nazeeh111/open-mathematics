@@ -12,7 +12,7 @@ The [extension test](seed-extension.md) excludes the published seven-party seed 
 
 A [sparse construction test](sparse-fibres.md) reduces balanced cuts with at most two occupied entries per row to integer phase equations and excludes additive components.
 
-[Postselection on the nine-party AME](nine_projection.md) fails on every site even with additional local filters. The [catalogue test](nine_catalogue.md) gives the same obstruction for all 213 nine-site records and all three reported continuous families. The [multiplicity obstruction](fibres.md#a-multiplicity-obstruction-with-arbitrary-bit-amplitudes) also excludes its direct eight-party quadratic analogue with arbitrary bit amplitudes.
+[Postselection on the nine-party AME](nine_projection.md) fails on every site even with additional local filters. The [catalogue test](nine_catalogue.md) gives the same obstruction for all 213 nine-site records and all three reported continuous families. For Kitamura’s parent, [one fixed cut per measured site](nine_cut.md) already obstructs all outcomes, and [an arbitrary two-site-to-one linear compression](nine_fusion.md) also fails for all 36 input pairs. The fusion exclusion holds at every angle of all three continuous families as well. The [multiplicity obstruction](fibres.md#a-multiplicity-obstruction-with-arbitrary-bit-amplitudes) also excludes its direct eight-party quadratic analogue with arbitrary bit amplitudes.
 
 The [order-three symmetry test](ternary_bias.md) bounds independent diagonal ternary checks by three. A [rank-six qutrit stabilizer construction](trit_six.md) gives explicit equations for a candidate with noncommuting local factors.
 
@@ -23,6 +23,8 @@ The [order-three symmetry test](ternary_bias.md) bounds independent diagonal ter
 ## Two-site measurement and purification
 
 Every [two-site outcome](two-site-outcomes.md) obeys a Schmidt-spectrum bound across the remaining triples. A [five-site state](flag_extension.md) built from the known four-party AME has flat four-site marginals but no purification to AME(8,6). A [permutation of its flags](flag-tomography.md) gives a rank-216 state whose only four-uniform extension to one more site is a product. The [two-encoder test](flag_glue.md) examines the role of the logical coupling.
+
+A [two-layer construction](layered.md) combines two four-party states with four pair gates. The tested six-level table fails every mixed cut for all leg placements.
 
 ## Exact partial results
 
