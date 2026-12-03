@@ -15,7 +15,7 @@ if (here / 'canonical-survivors.txt').exists() or len(sys.argv)>1:
     additional = rows(sys.argv[1] if len(sys.argv)>1 else 'canonical-survivors.txt')
     for rank, row in additional.items():
         bounds[rank] = [min(x,y) for x,y in zip(bounds[rank],row,strict=True)]
-text=(here/'paired-survivor-chain.txt').read_text()
+text=(here/'six-side-exact-join.txt').read_text()
 for rank, values in re.findall(r'^rank (\d+) upper .*\nstable-pair budgets 8 through 64: (.*)$',text,re.M):
     b = list(map(int,values.split()))
     bounds[int(rank)] = [min(x,y) for x,y in zip(bounds[int(rank)],b,strict=True)]
