@@ -111,3 +111,7 @@ For order twelve the same coordinate predicate takes the order and expected reco
 ## Clique-removal fibers
 
 With the pinned Lean 4.19.0 compiler run `lean CliqueFibers.lean` from this directory. The file checks the budget bound for the two specified operations and proves that a triangle cannot cross a matching cut. The graph reconstruction and drawing arguments are in the [K₄-free reduction](../clique-free.md).
+
+## Regularization without four-cliques
+
+Using Lean 4.19.0, compile SlopeReduction into a temporary import directory and check K4Regular there as in the PuncturedPentagon replay. K4Regular proves that every triangle in a double lies in one copy, that doubling preserves K₄-freeness and that the same slope-count bound applies before and after reduction to quartic inputs within this class. The separate edge-connectivity completion criterion has a written cut proof.
