@@ -21,6 +21,8 @@ A separate [higher-minor and slice-space test](deformation/triple_slice.py) reso
 
 If a smaller subset could save a product, adjoining enough original summands to reach ten slots would produce a ten-slot saving. This proves the assertion for all smaller sizes as well. A 47-product scheme retaining 38 complete summands would give the prohibited saving on the other ten.
 
+Within the sixteen-term DPS core, a [separate exhaustive check](core-local.md) reaches every subset of size twelve.
+
 ## Twelve output slices
 
 For either seed the lower bound of 40 retained products for twelve output slices in the [two-copy support table](deformation/slice-budget.md) is attained already in one copy. An [explicit set of eight omitted slots](deformation/twelve_slices.py) has output span of dimension four. Its annihilator gives twelve independent output functionals for which those slots contribute zero. The remaining forty products compute all twelve slices. The omitted tensor has first flattening rank eight, since its eight first factors and its eight opposite paired factors are each independent. Simply filling that residual needs eight products.
