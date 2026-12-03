@@ -1,8 +1,8 @@
-# Six vertices meeting every facet exactly once
+# Six or seven vertices meeting every facet exactly once
 
-**Theorem.** If a set of six vertices of a convex 3-polytope meets each true facet exactly once, the polytope admits a Hamiltonian vertex tetrahedralization coned from a member of that set. The smaller cardinalities are covered by the [four-](four-vertices.md) and [five-vertex](five-vertices.md) proofs.
+**Theorem.** If a set of six or seven vertices of a convex 3-polytope meets each true facet exactly once, the polytope admits a Hamiltonian vertex tetrahedralization coned from a member of that set. The smaller cardinalities are covered by the [four-](four-vertices.md) and [five-vertex](five-vertices.md) proofs.
 
-As in the five-vertex proof, fan each facet from its unique selected vertex. The incident boundary triangles at each selected vertex form a cyclic row. Contracting their six disjoint dual face disks gives a two-connected loopless sphere map, with an edge for each contact between two rows. At each end of an edge there is one triangle. Its dual neighbors are its two cyclic neighbors in the row and its partner across that contact. Delete one row. If the remaining triangles admit a spanning path, coning them from the omitted vertex gives a positive face-to-face tetrahedralization with that path: the remaining triangles tile precisely the true facets avoiding the apex.
+As in the five-vertex proof, fan each facet from its unique selected vertex. The incident boundary triangles at each selected vertex form a cyclic row. Contracting their disjoint dual face disks gives a two-connected loopless sphere map, with an edge for each contact between two rows. At each end of an edge there is one triangle. Its dual neighbors are its two cyclic neighbors in the row and its partner across that contact. Delete one row. If the remaining triangles admit a spanning path, coning them from the omitted vertex gives a positive face-to-face tetrahedralization with that path: the remaining triangles tile precisely the true facets avoiding the apex.
 
 ## Bounding the maps and lifting their paths
 
@@ -16,6 +16,8 @@ Start with each cycle of length 2 through h, including the two-edge cycle. Inser
 
 For h=6 there are 1, 3, 15, 28, 41, 23 and 14 maps on 6 through 12 edges respectively. The [checker](six-map-paths.cpp) tried every assignment of the two lengths to the edges of every map. All **165,056** profiles had a path after one row deletion, with 165,064 apex choices tested. Each successful path is checked for distinct nodes, coverage and consecutive adjacencies. The [independent enumeration](six-map-crosscheck.py) starts with plane spanning trees on all six nodes and inserts individual edges, and compares the entire set of canonical maps.
 
+For h=7 the two enumerations agree on all 1,396 maps. All **9,637,504** multiplicity profiles passed, after 9,637,800 omission searches. A sequential replay and six disjoint shards gave the same totals. Thus any counterexample admitting such an exact transversal needs at least eight selected vertices.
+
 Run from this directory with Python 3 and a C++20 compiler:
 
 ~~~sh
@@ -23,6 +25,9 @@ python3 six-maps.py 6 > /tmp/six-hub-maps
 python3 six-map-crosscheck.py 6
 c++ -std=c++20 -O3 six-map-paths.cpp -o /tmp/six-hub-paths
 /tmp/six-hub-paths < /tmp/six-hub-maps
+python3 six-maps.py 7 > /tmp/seven-hub-maps
+python3 six-map-crosscheck.py 7
+/tmp/six-hub-paths 7 < /tmp/seven-hub-maps
 ~~~
 
 Nazeeh Abdul-Hadi specified the unrestricted question and the all-mesh criterion. OpenAI Codex developed the digon reduction, enumeration and path checks. This computer-assisted theorem is outside the current Lean verification.
