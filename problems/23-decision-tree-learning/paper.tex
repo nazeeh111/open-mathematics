@@ -29,7 +29,7 @@ and a binary digit count. For approximate translation symmetry, proximity to a
 small tree forces a heavy, low-weight Fourier coefficient in that same coset.
 Membership queries recover a low-weight representative in polynomial time
 without a tree learner. This limits a proposed way to transport coding
-hardness to the uniform cube. We also recover a small hitting set from an unknown common weighting of block fibers, and give an exact boundary example with individually small biases. The general proper learning problem remains open
+hardness to the uniform cube. We also recover a small hitting set from an unknown common weighting of block fibers, and give an exact boundary example with individually small biases. Combining several short frequencies yields a stronger extractor for inverse-polynomial individual biases; a growing support obstruction survives under weaker pointwise balance. The general proper learning problem remains open
 in this investigation.
 \end{abstract}
 
@@ -386,7 +386,139 @@ The extraction inequalities, general spectrum and decoder success bound
 are proved above. Priority for the block formulation has not been
 established.
 
+\section{Combining short Fourier supports}
+In the preceding rail example, any two distinct supported rail masks
+already hit every edge between them: each misses only its own edge.
+We now allow a union of frequencies. No auxiliary weighting is needed.
+For $m\ge1$ explicit edges put
+\[
+ b=\max_{H\in\mathcal H}\|\mathbb E[f\mid X_{[n]\setminus H}]\|_2^2 .
+\]
+This is the largest squared Fourier mass of supports disjoint from
+one specified edge. Bias bounded by $\rho$ on every individual fiber
+implies $b\le\rho^2$, without a factor of $m$.
+
+\begin{theorem}
+Suppose a sign function has correlation at least $\gamma>0$ with an
+$s$-leaf ordinary tree. From membership queries one can obtain a
+hitting set of width at most $td$, where
+$d=\lceil\log_2(64s/\gamma^2)\rceil$, whenever
+$m(4b/\gamma^2)^t<1$ for a positive integer $t$.
+The algorithm uses time polynomial in $n,s,1/\gamma$ and the
+explicit hypergraph length, succeeds with probability $2/3$, and
+does not require $b$ or $t$ as input.
+\end{theorem}
+Use one capped KM list at threshold $\tau=\gamma/(4s)$ and keep
+masks of weight at most $d$. On the good list event all heavy masks
+within that width are present. Their combined squared mass $P$ is at
+least $\gamma^2/4$. Indeed, the degree tail of the comparator $T$
+has norm at most $2\sqrt{s2^{-d}}\le\gamma/4$, and the absolute
+contribution to $\langle f,T\rangle$ from low-degree terms with
+$|\widehat f|<\tau$ is at most $s\tau\le\gamma/4$.
+Thus the remaining inner product is at least $\gamma/2$, proving
+the mass bound by Cauchy--Schwarz and $\|T\|_2=1$.
+
+Given the remaining edge list, choose the retained mask missing the
+fewest edges. Under the squared-mass distribution conditioned on the
+heavy, short masks, any particular edge is missed with probability at
+most $b/P$. The minimizing mask leaves at most that fraction of the
+remaining edges, without estimating the sampling weights. After $t$
+rounds fewer than one edge remains. Return the union. Stop on empty
+list or report failure on a stalled step, so even off promise there are
+at most $m$ productive rounds. The search query bound is the preceding
+KM bound at this new threshold. With $\gamma$ fixed, $b\le m^{-c}$
+for fixed $c>0$ permits a bounded number of masks asymptotically.
+Thus a Hitting Set reduction requiring a superconstant factor gap
+cannot rely solely on this inverse-polynomial balance condition and
+a succinct YES comparator if the resulting width already lies below
+its NO gap.
+
+\paragraph{Exact count in an address example.}
+Let $N$ be a power of two, and on $N$ data signs and $\log_2 N$ address
+bits return the addressed sign. The canonical tree has $2N$ leaves.
+Take as edges the complements, within data coordinates, of all
+$j$-subsets, $0\le j<N$. Each supported frequency contains one data
+coordinate, and the total squared mass for each data coordinate is
+$1/N$, by expanding its address indicator. Thus $b=j/N$ and
+$m=\binom Nj$. Any $j$ supports miss an edge, whereas $j+1$
+supports with distinct data coordinates suffice. This matches the
+round count of the theorem asymptotically for fixed $j$ and large
+$N$. The example measures mean-square bias. Some of its individual
+fibers are monochromatic.
+
+\paragraph{Pointwise balance and a growing obstruction.}
+We give one polynomial reduction that excludes a growing number of
+supports even under a pointwise bias bound. Let $h_0$ be one bit and
+$h_{k+1}$ be ternary not-all-equal on three disjoint copies of $h_k$,
+the degree example of Nisan and Szegedy \cite{ns}. It uses $v=3^k$
+bits and has real degree at most $D=2^k$ (the gate on bits is
+$x+y+z-xy-xz-yz$). A certificate is a partial assignment forcing
+one value. The \emph{minimum} sizes $A_k,C_k$ of certificates for
+zero and one start at $(1,1)$ and obey
+\[
+ (A_{k+1},C_{k+1})=(3\min(A_k,C_k),\ A_k+C_k).
+\]
+Independence of the blocks gives a Cartesian product of attainable
+outputs: to force zero one must fix three equal child outputs, and
+to force one one needs two opposite fixed outputs. The elementary
+invariant $C_k\le A_k\le2C_k$ yields
+$C_{k+2}=C_{k+1}+3C_k$. Thus $C_k=\Theta(\lambda^k)$, where
+$\lambda=(1+\sqrt{13})/2>2$; the other characteristic root has
+smaller modulus and the leading coefficient is positive.
+
+Let $Q=C_k-1$. Fixing any $Q$ bits leaves both outputs attainable.
+On each resulting fiber each output has probability at least $2^{-D}$.
+Indeed a nonzero multilinear polynomial of degree at most $D$ is
+nonzero on at least a $2^{-D}$ fraction: take a maximum-degree
+monomial, fix all other variables, and its leading coefficient
+survives. Apply this to each label indicator. Use the XOR of $L$
+independent copies. Give an edge for each choice of one $Q$-subset
+per copy, taking the union of their complements. Fixing the variables
+outside an edge leaves independent blocks, so every individual
+conditional sign bias in absolute value is at most
+$(1-2^{1-D})^L$. Yet a union of any
+$t=\lfloor Q/D\rfloor$ supported frequencies misses an edge.
+Indeed each support uses at most $D$ variables in each copy; extend
+the union there to a $Q$-subset. This argument holds even after
+multiplying by any target sign function on disjoint variables.
+
+For explicit polynomial scaling put
+$B=n+s+\lceil1/\epsilon\rceil+64$, $W=\lfloor\log_2 B\rfloor$.
+Choose the largest $k$ with $4\cdot2^k\le\log_2 W$, taking $k=0$
+if none exists, and $L=\lfloor W/3^k\rfloor$. The gadget truth table
+and edge list each have at most $2^{vL}\le B$ entries.
+For sufficiently large $B$,
+$\tfrac18\log_2 W < D\le\tfrac14\log_2 W$.
+Consequently $L2^{1-D}\ge W^{2/3}$ eventually, since
+$v=O((\log W)^{\log_2 3})$. Every fiber bias is then at most
+$\exp(-W^{2/3})$. The excluded support count is
+$\Omega((\log\log B)^{\log_2(\lambda/2)})$, which tends to infinity.
+This pointwise bound is generally weaker than inverse-polynomial
+bias in $B$. The covering theorem and the obstruction concern
+different balance rates.
+
+On a general learning input multiply the target by this independent
+gadget. Query simulation costs one original call, and the tree budget
+is at most $sB$. The conditional bias and missed-edge statements still
+hold on every fiber because the payload is fixed outside the edges.
+Restrict and correct output signs using a uniform gadget word as in
+the rail reduction, with the same accuracy, validation and success
+bounds. Thus general learning reduces to targets exhibiting this
+growing obstruction. The edges themselves have a simple hitting set:
+any $C_k$ coordinates of a single gadget copy suffice. The lower
+bound concerns unions of supported frequencies, and supplies no
+hardness for finding a hitting set by other means.
+
+\paragraph{Verification.}
+The companion code constructs the greedy cover, both examples and
+the padding parameters. Lean checks the finite-round contraction
+inequality and the invariant for the numerical certificate recurrence.
+The recurrence's interpretation in terms of trees, the asymptotics
+and the general learner reduction have written proofs.
+
 \begin{thebibliography}{9}
+\bibitem{ns} N. Nisan and M. Szegedy. On the degree of Boolean functions as real polynomials.
+\href{https://web.vu.lt/mif/s.jukna/boolean/Nisan-Szegedy.pdf}{Computational Complexity 4 (1994), 301--313}.
 \bibitem{truth} D. Guijarro, V. Lav\'in and V. Raghavan. Exact learning when irrelevant variables abound.
 \href{https://www-alg.ist.hokudai.ac.jp/~thomas/COLTBIB/1999/glriplabstr.html}{Information Processing Letters 70 (1999), 233--239}.
 \bibitem{open} G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.

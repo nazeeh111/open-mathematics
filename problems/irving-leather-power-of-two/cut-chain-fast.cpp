@@ -4,6 +4,7 @@
 #include <cassert>
 #include <cstdint>
 #include <cstdlib>
+#include <cstdint>
 #include <iostream>
 #include <fstream>
 #include <map>
@@ -238,7 +239,13 @@ struct Run {
 #ifdef CUT_CHAIN_EXCESS
 #include "cut-chain-fast-room.hpp"
 #endif
+#ifdef CUT_CHAIN_SHARD_DEPTH
+#include "cut-chain-shard.hpp"
+#endif
     void advance(const State &s,const Pairs &pending,int depth,int slack,const std::vector<int> &sym){
+#ifdef CUT_CHAIN_SHARD_DEPTH
+        if (depth==CUT_CHAIN_SHARD_DEPTH && !inShard(pending)) return;
+#endif
 #ifndef CUT_CHAIN_FAST_LIVE_BUDGET
         if(++nodes>cap)return;
         ++levels[depth];
@@ -336,6 +343,10 @@ struct Run {
         }
     }
     void run(){
+#ifdef CUT_CHAIN_SHARD_DEPTH
+        configureShard();
+        std::cout<<"shard "<<shardIndex<<" of "<<shardCount<<" at depth "<<CUT_CHAIN_SHARD_DEPTH<<"\n";
+#endif
 #ifdef CUT_CHAIN_SIDE_CAP
         loadSideTable();
 #endif

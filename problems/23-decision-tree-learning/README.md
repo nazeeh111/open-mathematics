@@ -6,7 +6,9 @@
 
 Nazeeh Abdul-Hadi directed the check of uniform-query hardness reductions. Section 5 of the [parity extensions paper](paper.pdf) gives a direct extractor for short hitting sets when an unknown common weighting makes the signed label nearly balanced on all specified blocks. Its squared-imbalance threshold is sharp: every individual bias can be tiny while no supported Fourier frequency meets every block. General learning reduces to targets at that boundary. Codex developed the arguments and code. [Extractor and weighted-value estimate](code/block_balance.py) · [Tests](code/test_block_balance.py) · [Lean finite example](lean/BlockBalance.lean).
 
-Run `python3 -B -m unittest -v test_block_balance` from `code/`. The hitting-set extractor returns a combinatorial witness. A polynomial-time learner for arbitrary targets remains open.
+Section 6 combines several short Fourier supports. With a comparator of correlation $\gamma$ and worst individual squared bias $b$, each greedy step leaves at most a $4b/\gamma^2$ fraction of the remaining edges. In the preceding rail example, two distinct rail supports suffice. A different product of ternary not-all-equal functions gives an all-target reduction in which the necessary number of supports grows, despite vanishing bias on every fiber. [Greedy cover and product construction](code/block_multihit.py) · [Tests](code/test_block_multihit.py).
+
+Run `python3 -B -m unittest -v test_block_balance test_block_multihit` from `code/`. The hitting-set extractor returns a combinatorial witness. A polynomial-time learner for arbitrary targets remains open.
 
 ## Approximating an oracle by pinning coordinates
 

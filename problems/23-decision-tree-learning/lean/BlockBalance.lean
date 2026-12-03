@@ -33,3 +33,36 @@ theorem fiberBias : ((List.range 16).all (fun mask =>
     (fiberSum mask x).natAbs == 2))) = true := by decide
 
 end BlockBalance
+
+namespace BlockBalance
+
+/-- Candidate cover counts shrink by a rational factor p/q per round. -/
+theorem coverRounds (u : Nat → Nat) (p q : Nat)
+    (step : ∀ j, q * u (j+1) ≤ p * u j) (t : Nat) :
+    q^t * u t ≤ p^t * u 0 := by
+  induction t with
+  | zero => simp
+  | succ j ih =>
+    calc
+      q^(j+1) * u (j+1) = q^j * (q * u (j+1)) := by
+        simp [Nat.pow_succ, Nat.mul_assoc]
+      _ ≤ q^j * (p * u j) := Nat.mul_le_mul_left _ (step j)
+      _ = p * (q^j * u j) := by rw [Nat.mul_left_comm]
+      _ ≤ p * (p^j * u 0) := Nat.mul_le_mul_left _ ih
+      _ = p^(j+1) * u 0 := by simp [Nat.pow_succ, Nat.mul_left_comm, Nat.mul_comm, Nat.mul_assoc]
+
+def certPair : Nat → Nat × Nat
+  | 0 => (1,1)
+  | k+1 => let (a,b) := certPair k; (3 * min a b, a+b)
+
+theorem certRatio (k : Nat) :
+    (certPair k).2 ≤ (certPair k).1 ∧ (certPair k).1 ≤ 2*(certPair k).2 := by
+  induction k with
+  | zero => decide
+  | succ k ih =>
+    generalize h : certPair k = v at *
+    rcases v with ⟨a,b⟩
+    simp only [certPair, h, Nat.min_eq_right ih.1]
+    constructor <;> omega
+
+end BlockBalance
