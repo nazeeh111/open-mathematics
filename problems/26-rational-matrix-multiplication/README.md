@@ -40,7 +40,7 @@ python3 seven.py ./seven.local
 
 ## Other approaches
 
-- A rational 47-product scheme cannot retain good reductions on 43 slots of any of five published binary schemes. The remaining four terms may have arbitrary denominators. For C5, 42 matching slots already suffice for the obstruction. [Lifting proof, five certificates and recombination search](lifts/)
+- A rational 47-product scheme cannot retain good reductions on 42 slots of any of five published binary schemes. The remaining five terms may have arbitrary denominators. [Lifting proof, five certificates and recombination search](lifts/)
 - A 47-product scheme must introduce new rational factors in all three modes. Keeping the published projective factor dictionary in even one mode forces at least 48 terms, including when dictionary entries may repeat. [Two rank inequalities and exact probe certificate](factor-dictionary.md)
 - [Cyclic orbit schemes](cyclic.md) exclude two families built from the 14 natural exterior planes of the trace tensor. A search varying all planes of a 47-term cyclic scheme produced no exact candidate.
 - [Exact flip-graph argument](flips.md) explains why a path from this scheme using the specified two-term plus moves, flips and reductions has to reach at least 50 terms before reaching 47.
