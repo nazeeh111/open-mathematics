@@ -28,9 +28,11 @@ If every column is ordered $A<B<C$ or $C<B<A$, all locally valid longitudinal co
 
 For a run of identically oriented columns bracketed by opposite orientations, cancellation in the middle-row direction word gives an explicit sufficient folding condition. [Construction and limits of erasure](two-cap-reduction.md)
 
-A fully labeled thirteen-column grid has a half-integral solution to the signed comparison LP and two genuine strip folds that agree on the middle order, but no full fold. The failure extends to every larger width. Representing all fold comparisons exactly can require exponentially many inequalities in the square root of the grid width. The polytope of signed crossings over hinge-respecting orders can have extension complexity exponential in the width, and its weighted optimization problem is NP-hard. [Scope of the optimization bound](signed-pricing.md) [Counterexamples, certificates and polyhedral bound](signed-lp.md)
+A thirteen-column grid has a half-integral signed LP solution and two strip folds with the same middle order, yet has no full fold. A different unfoldable grid admits zero mean signed crossings for an equal mixture of two actual topological orders, and for equal-weight lists of every size at least two. [Signed LP example](signed-lp.md) · [Balanced-order certificates and Lean proofs](balanced-cancellation.md)
 
-If the fractional comparisons arise from ordered groups of tied cells, a checkerboard tie-break always constructs a valid stack. Searching four noncrossing matchings on at most $k$ groups gives a decision algorithm for these certificates in $81^k$ times a polynomial in the input size and $k$. [Rounding theorem, Lean scope and algorithm](weak-order.md)
+The comparison hull of actual folds has worst-case extension complexity $2^{\Theta(n)}$. Optimizing a supplied layer-comparison score over actual folds is NP-hard even on fixed grids with uniform seams. [Construction and proof](fold-correlation.md) A separate reduction treats weighted signed crossings over all hinge-respecting orders. [Signed-score optimization](signed-pricing.md)
+
+If the fractional comparisons arise from ordered groups of tied cells, a checkerboard tie-break always constructs a valid stack. Searching four noncrossing matchings on at most $k$ groups gives a decision algorithm for these certificates in $81^k$ times a polynomial in the input size and $k$. [Rounding theorem, Lean scope and algorithm](weak-order.md) A separate parity test decides membership of a supplied half-integral point in the genuine fold hull when its half comparisons contain no triangle. [Midpoint theorem](half-hull.md)
 
 ## Problem and literature check
 
@@ -164,11 +166,15 @@ mkdir -p .build
 lean -o .build/MapFolding.olean MapFolding.lean
 LEAN_PATH=.build lean -o .build/PropagationObstruction.olean PropagationObstruction.lean
 LEAN_PATH=.build lean -o .build/OrderCNF.olean OrderCNF.lean
+lean -o .build/SignedHinges.olean SignedHinges.lean
+LEAN_PATH=.build lean -o .build/BalancedGapWitness.olean BalancedGapWitness.lean
+LEAN_PATH=.build lean -o .build/BalancedGapNoFold.olean BalancedGapNoFold.lean
+lean -o .build/FoldCorrelation.olean FoldCorrelation.lean
+LEAN_PATH=.build lean -o .build/HalfHull.olean HalfHull.lean
 LEAN_PATH=.build lean -o .build/SignedGapWitness.olean SignedGapWitness.lean
 LEAN_PATH=.build lean -o .build/SignedGapNoFold.olean SignedGapNoFold.lean
 lean -o .build/WeakOrderLift.olean WeakOrderLift.lean
 LEAN_PATH=.build lean -o .build/WeakOrderGrid.olean WeakOrderGrid.lean
-lean -o .build/SignedHinges.olean SignedHinges.lean
 lean -o .build/GapMerge.olean GapMerge.lean
 lean -o .build/StreamEquality.olean StreamEquality.lean
 lean -o .build/UniversalOrder.olean UniversalOrder.lean

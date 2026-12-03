@@ -2,7 +2,7 @@
 
 **Partial result, 2 December 2026.** For complete strict preferences the unrestricted equality remains open. For every k the maximum **within recursively split Latin schedules** is exactly a_k. At eight people per side this gives 268. The proof permits independent partitions in the four quadrants at every depth and cycles of arbitrary length at the joins. A finite extension permits any eight-person blocks whose transitions are paired exchanges.
 
-**At order eight, the maximum over all Latin profiles is 268.** In this class the two one-based ranks of every pair sum to nine. A meet-in-the-middle enumeration over 194 graph classes covers every ordered Latin square. When the graph formed by the first four rounds is connected, the sharp maximum is 250. Up to separate relabeling of men and women, six classes attain 268. The next count is 254, attained by 32 classes. A separate argument allows arbitrary independent rankings inside four quadrants of size four and again gives a sharp bound of 268. The unrestricted upper bound remains open.
+**At order eight, the maximum over all Latin profiles is 268.** In this class the two one-based ranks of every pair sum to nine. A meet-in-the-middle enumeration over 194 graph classes covers every ordered Latin square. When the graph formed by the first four rounds is connected, the sharp maximum is 250. Up to separate relabeling of men and women, six classes attain 268. The next count is 254, attained by 32 classes. A separate argument allows arbitrary independent rankings inside four quadrants of size four and again gives a sharp bound of 268. Whether every unrestricted profile has at most 268 stable matchings remains open.
 
 [Complete Latin enumeration](latin-half.md) · [Connected case](latin-connected.md) · [Maximizing profiles](latin-maximizers.md) · [Balanced-cut proof](quadrant-cut.md) · [Unrestricted threshold decision](history-decision.md)
 
@@ -12,13 +12,13 @@
 
 [Seven fixed lists](fixed-xor-seven.md) · [Stable-list test](xor-subsequence.md) · [Exact Fibonacci maximum](circular-forest.md) · [Two exceptions to circular order](circular-exceptions.md)
 
-**The unrestricted order-eight maximum lies between 268 and 311.** The [first-rotation calculation](refined-four.md) gives at most 268 matchings when at most 59 stable pairs occur. An excess witness therefore needs at least 60 stable pairs and [normalized rotation width four](sparse-width3.md). The [earlier unrestricted bound](sparse-upper.md) gives the normalization and initial estimates. Lean verifies the [cut identity](lean/FourCut.md) and [missing-factor arithmetic](lean/MissingFactors.md).
+**The unrestricted order-eight maximum lies between 268 and 311.** The [first-rotation calculation](refined-four.md) gives at most 267 matchings when at most 59 stable pairs occur. Even attaining 268 therefore requires at least 60 stable pairs and normalized rotation width four. In fact [width at most three gives at most 252](sparse-width3.md). The [combined calculation](joint-cut.md) gives ceilings of 280, 281, 290, 293 and 311 at stable-pair budgets 60 through 64 respectively. The [split table](split-obstructions.txt) leaves 35 possible cost pairs for a most-balanced cut. The [earlier unrestricted bound](sparse-upper.md) gives the normalization and initial estimates. Lean verifies the [cut identity](lean/FourCut.md) and [missing-factor arithmetic](lean/MissingFactors.md).
 
 With [six fixed men's lists](fixed-six.md), the maximum is 268 for all seven choices of the free pair's XOR difference if there are at least 26 rotations.
 
 At size sixteen, stable-pair graph components of at most eleven men give at most 195,024 stable matchings, below the construction’s 195,472. At every power of two from sixteen onward, components of at most nine men give strictly fewer than the conjectured maximum. [Component proof and replay](component-powers.md)
 
-A [braid search](braid-search.md) exhausts six local replacements from each maximizing Latin representative. It includes complete rankings and direct matching lists for two further profiles.
+A [braid search](braid-search.md) exhausts six local replacements from each maximizing Latin representative. It includes complete rankings and direct matching lists for two further profiles. All 880 distinct saturated histories recovered by these searches can also be used as quadrants in the [enlarged size-sixteen splice family](braid-splice.md), whose exact maximum remains 195,472.
 
 ## Exact question and status
 

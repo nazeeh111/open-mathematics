@@ -32,3 +32,7 @@ diff -u sparse-width3.txt sparse-width3-replay.local
 ```
 
 [Recorded replay](sparse-width3.txt). The width-four case remains essential to the unrestricted conjecture.
+
+A second run lowers the ceiling to **252**. With `python3 sparse-width3.py 252`, all 390 sorted triples requiring a comparison search close. The remaining triples already have product at most 252. Thus every normalized profile attaining the known lower bound 268 has width four. [Replay at 252](sparse-width3-252.txt).
+
+For the single chain-length triple (9,9,10), the tighter threshold 232 also closes, after 127,512,571 search nodes (`./sparse-width3.local 232 9 9 10`). The 252 bound above covers every triple.

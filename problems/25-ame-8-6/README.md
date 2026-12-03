@@ -6,6 +6,10 @@
 
 The [open-problems index](https://lefttosolve.com/programs/Open%20Quantum%20Problems) lists the [specified problem](https://lefttosolve.com/p/OpenQuantumProblem35.ame_8_6_open) as open. Its underlying [formal statement](https://google-deepmind.github.io/formal-conjectures/src/FormalConjectures/OpenQuantumProblems/%C2%AB35%C2%BB/) labels the exact parameter pair open and contains a proof placeholder. The supplied [September 2026 revision](https://arxiv.org/abs/2603.18193v3) rules out canonical graph states and, at local dimension six, all pure stabilizer states. The [composite-dimension stabilizer analysis](https://arxiv.org/abs/2605.05167) also studies a restricted class. A search for the exact parameters and eight-party six-level quantum MDS constructions found no verified resolution. The four-party, dimension-six [quantum officers construction](https://arxiv.org/abs/2104.05122) concerns a different tensor.
 
+## Seven-party extensions
+
+The [extension test](seed-extension.md) excludes the published seven-party seed and gives an analytic overlap bound of 3/4 for Steane-supported postselections. A [different seed](seed_closure.md) admits exactly two compatible code dimensions. A [four-tensor ring](ring_transfer.md) has two cuts of Schmidt rank 36.
+
 ## Exact partial results
 
 - [Explicit normalized tensor and verification](candidate.md). A bit–trit phase couples two weighted graph tensors. Exactly 28 of the 35 complementary pairs have perfect reductions. The remaining seven are rank deficient. The displayed example has nonstabilizer conditional qubit states. Dahbi already established the same count for a binary–ternary product tensor and proved optimality within that product family ([Proposition 4](https://arxiv.org/html/2605.05167v3)). The proof also identifies which controls a multiplicative repair of this construction must touch.
