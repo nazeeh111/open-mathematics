@@ -1,5 +1,7 @@
 # Ádám’s conjecture for tournaments
 
+[Random fixed-degree attachments](pivot-shadow.md) yield a decreasing incident edge with probability tending to one uniformly over the base tournament and frozen incidences.
+
 [All eight triangle orientations](triangle-switch.md#all-eight-orientations-of-a-directed-triangle) give an equivalent block-move formulation of the conjecture.
 
 [Reflected triangles](reflected-triangle.md) give three decreasing reversals in regular extensions of unbounded order.
