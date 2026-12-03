@@ -96,6 +96,12 @@ def run():
                     if a + b > 48:
                         break
                     z = mixed + x + y
+                    if "--quadrant" in sys.argv and any(
+                        cost == 12 and six[i] == 6 and six[j] == three[j] == 3
+                        for six, three, cost in ((v, w, a), (w, v, b))
+                        for i, j in enumerate(comp)
+                    ):
+                        z = min(z, 268)
                     values[8 + a + b] = max(values[8 + a + b], z)
                     if z > best[0]:
                         best = (z, (a, b, v, w))
