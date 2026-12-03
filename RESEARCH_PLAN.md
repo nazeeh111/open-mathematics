@@ -392,6 +392,8 @@ Recheck exact novelty before work and publication. Deliver a rigorous argument, 
 
 ### 23. Polynomial-time proper learning of decision trees
 
+[Coordinate pinning](problems/23-decision-tree-learning/coordinate-pinning.pdf). Accurate global restrictions can need exact depth of order $\log^2(s)/e$ and exponential Fourier support. General learning reduces to targets with this obstruction.
+
 [Average depth and greedy induction](problems/23-decision-tree-learning/average-depth.pdf). A guarded example contradicts the mixed-depth size bound of ICML 2026 Theorem 1.1. Arbitrary precision at inverse-polynomial excess over depth two suffices for unrestricted learning. For excess-to-error ratio $R\ge1$, the learner costs a polynomial times $\exp(O(R\log(R+2)))$. Allowing any fixed positive power of dimension as the ratio already encompasses the full problem by randomized padding.
 
 [Recovering nonlinear routing paths](problems/23-decision-tree-learning/spectral-paths.pdf). A sensitivity set and its Fourier neighbors reveal routing tests under the distinct parity-label and neighborhood hypotheses. Every instance reduces to one with no nearby supported frequency on most inputs after any logarithmic restriction. Learning this promised class remains open.

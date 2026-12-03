@@ -2,6 +2,12 @@
 
 **Status on 3 December 2026 — partial result.** Nazeeh Abdul-Hadi selected the uniform membership-query problem, specified the admissible tree output and directed the comparison with the coding reduction. The general polynomial-time learner and an applicable hardness barrier remain open in this investigation. Codex developed the proofs, wrote the manuscript and implemented the checks.
 
+## Approximating an oracle by pinning coordinates
+
+Nazeeh Abdul-Hadi specified uniform queries and ordinary-tree output. A global assignment of some coordinates gives a directly queryable proxy target. Its optimal worst-case exact depth at retained error $e$ is of order $\log^2(s)/e$ on the exhibited parameter range. Some explicit $s$-leaf targets retain exponentially many Fourier terms in that depth after every accurate pinning. An arbitrary learning instance reduces to this family of resistant targets. Codex developed the proof and implementation. [Paper](coordinate-pinning.pdf) · [Source](coordinate-pinning.tex) · [Construction, pin sampler and reduction](code/restriction_compiler.py) · [Tests](code/test_restriction_compiler.py) · [Lean scope](lean/Pinning.lean).
+
+Run `python3 -B -m unittest -v test_restriction_compiler` from `code/`. The finite checks cover two-point fields and at most two planes. The companion [Fourier compilation paper](fourier-compilation.pdf) treats a different obstruction involving the tree size of a function given by its exact Fourier expansion.
+
 ## Average depth and greedy induction
 
 Nazeeh Abdul-Hadi requested a recheck of the 2026 product-space learner. A guard on a rare branch gives a uniform counterexample to its Theorem 1.1 size bound. In the unrestricted learning problem, a learner for mean depth at most $2+N^{-a}$ at every accuracy would suffice for any fixed positive integer $a$. At requested error $\epsilon$, mean depth at most $2+\epsilon/32$ admits a polynomial-time learner. Codex developed the proofs and implementation. [Paper](average-depth.pdf) · [Source](average-depth.tex) · [Learner](code/depth_two.py) · [Tests](code/test_depth_two.py) · [Lean arithmetic](lean/AverageDepth.lean).
