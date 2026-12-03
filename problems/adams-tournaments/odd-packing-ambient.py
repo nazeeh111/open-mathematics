@@ -48,5 +48,38 @@ def run():
     print('ambient congruence checks',checked)
 
 
+def reflected():
+    # 3,4 are exchanged by the reflection outside the marked triangle.
+    core = [2,4,1,1 << 4,0]
+    for i in range(3):
+        a,b = (3,4) if i == 0 else (4,3)
+        core[i] |= 1 << a
+        core[b] |= 1 << i
+    for code in range(64):
+        exterior = graph(4,code)
+        rows = [r | (3 << 5) for r in core]
+        rows += [(r << 5) | (31 if i >= 2 else 0) for i,r in enumerate(exterior)]
+        for u in range(3):
+            v = (u+1)%3
+            one = rows.copy()
+            for i in range(3):
+                if i != u:
+                    one[i] ^= 1 << ((i+1)%3)
+            # With only the chosen triangle arc retained, its reversal has
+            # zero change by the pairing of cycles using no second triangle arc.
+            after = flip(rows,u,v)
+            no_second_loss = [a-b for a,b in zip(cycle_counts(one),cycle_counts(flip(one,u,v)))]
+            assert not any(no_second_loss)
+            shared = rows.copy()
+            shared[u] ^= 1 << v
+            one_shared = one.copy()
+            one_shared[u] ^= 1 << v
+            expected = [a-b-c+d for a,b,c,d in zip(cycle_counts(rows),cycle_counts(shared),
+                                                     cycle_counts(one),cycle_counts(one_shared))]
+            assert expected == [a-b for a,b in zip(cycle_counts(rows),cycle_counts(after))]
+    print('reflected module length profiles verified for 192 ambient flips')
+
+
 if __name__ == '__main__':
     run()
+    reflected()
