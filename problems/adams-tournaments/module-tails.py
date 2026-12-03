@@ -49,6 +49,11 @@ def run():
                     s = m-(n-l)
                     if s > 2*(t-1):
                         assert loss[l] and (s-t+1)*gain[l] <= (t-1)*loss[l]
+                    # m >= (sqrt(8)-1)*t iff (m+t)^2 >= 8*t^2.
+                    if s >= 0 and (s+t)**2 >= 8*t*t:
+                        assert gain[l] < loss[l]
+                    if (m+t)**2 >= 8*t*t:
+                        assert sum(gain[l:]) < sum(loss[l:])
                     if m >= 2*t:
                         assert sum(loss[l:]) and (m-t+1)*sum(gain[l:]) <= t*sum(loss[l:])
                 checked += 1
