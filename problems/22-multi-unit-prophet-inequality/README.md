@@ -31,6 +31,8 @@ Here $v_{k,T}=\mathrm{val}(k,T)$. For every other adjacent pair the [thinning th
 
 For every fixed capacity, the [largest atom of the compact optimizer](extremal/top-frequency.md) has probability of order $N^{-2}$. The [successive upper levels](extremal/upper-band.md) have an explicit relative cumulative profile. The [optimal move of this atom](extremal/atom-transfer/optimal-top-move.md) leaves a fraction of order $1/N$ in place and reduces the adjacent trial slack by order $N^{-(k+1)}$.
 
+The [fixed-call correction bound](extremal/atom-transfer/extension-scale.md) quantifies the best adjacent improvement from every modification preserving the shorter Bellman calls in terms of the new prices and their distances to the old thresholds.
+
 The [exact quantile oracle](quantile-oracle/README.md) checks a rational policy on the whole unit interval and gives a polynomial bit-time approximation theorem. For one selection, [one rejection deletion couples the optimal decision times](ordered-cuts/deletion-coupling/single-choice/README.md) at every pair of horizons. At every fixed capacity, [uniform deletion attains the longer target](extremal/beta-potentials/deletion-positive-layer.md) above the positive-body frequency and a small interval below it for sufficiently large horizons. The [terminal run calculation](ordered-cuts/deletion-coupling/terminal-run.md) rules out exact transfer to a shorter optimum by uniform deletion at all sufficiently large fixed capacities and horizons.
 
 [Random block comparison and variation bounds](thinning-variation/README.md) give $|v_{k,n+1}-v_{k,n}|=O_k(n^{-2})$ at fixed capacity. Across all horizons the total variation is of order $k^{-1/2}$. The sum of all possible increases has upper bound $(1+o(1))/\sqrt{2\pi k}$.
