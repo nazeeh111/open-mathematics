@@ -47,3 +47,5 @@ Only S lies entirely in one block: the other path starts before j and ends stric
 The [separate control](binary-linkage.py) lists simple paths in an arbitrary colored tournament by their exact vertex sets and endpoint colors. A subset sum counts the possible second paths on the complement. It checks every internal orientation and every block coloring for three ordered blocks of sizes 3,2,3. Run `python3 binary-linkage.py | diff - binary-linkage.txt`. [Transcript](binary-linkage.txt)
 
 The [signed path-cover theorem](colored-linkage.md) extends the binary conclusion to all tournaments, including strongly connected components with both colors.
+
+[Common sources and sinks](neutral-linkage.md) can also be included under the stated block and ordering conditions.
