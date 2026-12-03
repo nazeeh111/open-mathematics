@@ -1,0 +1,15 @@
+# Two cyclic triples with a common rotation
+
+Let A and B be disjoint directed triangles. Suppose every exterior vertex has uniform incidence to A and uniform incidence to B, with the two choices independent. Suppose the cross edges from A to B form either a perfect matching or the complement of a perfect matching in the complete bipartite graph. Use the unique matching (or missing matching) to identify the triples. If this identification preserves their cyclic orientations, **reversing any internal arc of either triple removes at least four simple directed cycles**. The exterior can have arbitrary size and orientation. With mixed cross edges neither triple alone is a module. An equivalent symmetry condition inside the six vertices is a simultaneous rotation of the two triples, with a nonconstant cross orientation and the unique matching identifying the same cyclic orders.
+
+Here is a finite proof with its full enumeration. Call the triples colors 0 and 1. Count the cycles entirely on the six marked vertices directly. For the remaining comparison, consider ordered tuples of disjoint nonempty paths on the marked vertices, allowing unused vertices. Record the ordered sequence of pairs of start and end colors. All orders of any given multiset of color pairs have the same count, by permuting the paths. It suffices to compare the totals for each multiset. Sum over all numbers of occupied vertices because the target counts all lengths.
+
+The [enumerator](orbit-pair.py) labels both triangles cyclically and uses the diagonal matching or, after a cyclic relabeling, its complement. Simultaneous rotations act transitively on the internal arcs of each triangle, so one arc per color suffices. It lists every injective vertex word of lengths one through six. For cycles it requires every step and the closing edge and roots at the least vertex. For path tuples it splits at all missing edges and at every subset of available edges. Concatenation with recorded cuts is inverse to this enumeration. In each of the four orientation-preserving cases the internal cycle change is −4 and every path multiset change is nonpositive. Run this command to reproduce every comparison.
+
+```sh
+python3 orbit-pair.py | diff - orbit-pair.txt
+```
+
+For any cycle visiting exterior vertices, fix their cyclic list rooted at its least member. Fix the gaps occupied by marked paths and the ordered pair of endpoint colors at each occupied gap. The exterior edges and boundary incidences either forbid the specification or permit every internal path tuple counted by it. Summing these nonpositive changes and the internal change proves the bound. Equality holds with empty exterior.
+
+The orientation-reversing matching leaves a specific obstruction to this proof. The internal change is −6, but the aggregate count of two paths of types (0,1) and (1,0) increases by eight across both orders. Every other boundary multiset has nonpositive change. The sign after arbitrary exterior attachments remains undetermined by this comparison.

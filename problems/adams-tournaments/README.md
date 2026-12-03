@@ -109,3 +109,5 @@ Nazeeh Abdul-Hadi specified the research question, cycle convention and verifica
 Every arc reversal in every regular thirteen-vertex tournament removes at least 36,493 cycles, with equality attained. [Enumeration and coverage proof](regular-completion.md)
 
 Further partial results cover [doubled tournaments](double-imbalance.md), [paired cycle lengths in carousels](carousel-descent.md), [signed minors and reversal coefficients](carousel-minors.md), [the mean over arcs of cyclic substitutions](regular-mean.md), and [short lengths in regular two-vertex extensions](regular-endpoint-lengths.md).
+
+Two directed triangles connected by a matching that preserves cyclic order (or its complement) admit six decreasing internal reversals whenever each exterior vertex is uniform on each triangle. [Boundary counts and proof](orbit-pair.md)
