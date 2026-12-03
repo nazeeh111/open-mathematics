@@ -2,6 +2,8 @@
 
 **Status on 3 December 2026 — partial result.** Nazeeh Abdul-Hadi selected the uniform membership-query problem, specified the admissible tree output and directed the comparison with the coding reduction. The general polynomial-time learner and an applicable hardness barrier remain open in this investigation. Codex developed the proofs, wrote the manuscript and implemented the checks.
 
+[Disjoint XOR compilation under a deadline](xor-deadlines.md) gives a fourfold depth simulation for independently evaluated explicit factors and a finite exhaustive check.
+
 ## Learning after hidden restrictions to bounded degree
 
 Nazeeh Abdul-Hadi specified the uniform membership-query model, ordinary-tree output and comparison with hardness reductions. If fixing some unknown $k$ coordinates always leaves degree at most $r$ over the binary field, a proper learner runs in polynomial time for fixed $r$ and logarithmic $k$. For affine residuals the learner recovers the function exactly on success. A local-correction variant tolerates a quantified distance to this structural promise.
