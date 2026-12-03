@@ -35,3 +35,5 @@ Indeed each gain corresponds to a simple path wholly inside $A$ from $s\in P$ to
 For strictness it remains to see $D>0$. Take a Hamilton cycle in the strong tournament by Camion's theorem. Starting just after $x$, it visits all of $A$ and then all of $B$, since no edge goes back from $B$ to $A$. Keep a nonempty prefix of its $A$-vertices and a nonempty suffix of its $B$-vertices with $L-1$ retained vertices in total. The joining arc exists across the cut and the original neighbors of $x$ are retained. This gives a lost cycle at every required length. Hence $G-D\le-(q-p+1)D/q<0$. The [recount](pivot-components.py) checks these strict signs on each eligible side through base order five, using a positive Hamilton count to identify the strong cases.
 
 Camion, “Chemins et circuits hamiltoniens des graphes complets,” *Comptes Rendus de l’Académie des Sciences de Paris* **249** (1959), 2151–2152.
+
+The Lean 4 lemma [prefixCompletion](lean/CutVertex.lean) verifies that each proposed last vertex across the cut preserves simplicity and directed adjacency of the prefix. The multiplicity bound, Hamilton-cycle truncation and weighted conclusion are prose proofs.

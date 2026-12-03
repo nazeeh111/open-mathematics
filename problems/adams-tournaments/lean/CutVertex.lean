@@ -93,5 +93,43 @@ theorem bounds (E : V → V → Bool) (side O I : V → Bool) (a : V)
     exact ⟨⟨a,[]⟩,singleton,by simp [gained],by simp [U,simple,chain,aa,oa]⟩
   · exact (compare _ _ (B_in_lost E side I a aa forward) ws).1
 
+private theorem chainSnoc (E : V → V → Bool) (h b : V) (ts : List V)
+    (walk : chain E h ts = true) (edge : E (last h ts) b = true) :
+    chain E h (ts ++ [b]) = true := by
+  induction ts generalizing h with
+  | nil => simpa [chain,last] using edge
+  | cons t ts ih =>
+    simp only [chain, Bool.and_eq_true] at walk
+    simp [chain, walk.1, ih t walk.2 edge]
+
+private theorem lastMember (h : V) (ts : List V) : last h ts ∈ h :: ts := by
+  induction ts generalizing h with
+  | nil => simp [last]
+  | cons t ts ih => exact List.mem_cons_of_mem _ (ih t)
+
+private theorem freshEnd (ts : List V) (b : V) (nd : ts.Nodup) (absent : b ∉ ts) :
+    (ts ++ [b]).Nodup := by
+  induction ts with
+  | nil => simp
+  | cons v ts ih =>
+    simp only [List.nodup_cons] at nd
+    simp_all [List.nodup_cons, eq_comm]
+
+-- A prefix lying in A can receive any B vertex as its last member.
+theorem prefixCompletion (E : V → V → Bool) (side : V → Bool)
+    (forward : ∀ i j, side i = true → side j = false → E i j = true)
+    (h b : V) (ts : List V) (hb : side b = false)
+    (allA : ∀ v ∈ h :: ts, side v = true)
+    (walk : simple E ⟨h,ts⟩ = true) :
+    simple E ⟨h,ts ++ [b]⟩ = true := by
+  have memLast := lastMember h ts
+  have absent : b ∉ h :: ts := fun mem => by simpa [hb] using allA b mem
+  simp only [simple, Bool.and_eq_true, decide_eq_true_eq] at walk ⊢
+  constructor
+  · change ((h :: ts) ++ [b]).Nodup
+    exact freshEnd _ b walk.1 absent
+  · exact chainSnoc E h b ts walk.2 (forward _ b (allA _ memLast) hb)
+
+#print axioms prefixCompletion
 #print axioms bounds
 end Adam.CutVertex
