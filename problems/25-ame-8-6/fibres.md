@@ -70,3 +70,19 @@ $$
  16\operatorname{Tr}(b_A^2)-1\ \ge\ K^{-2}\big(16\operatorname{Tr}(v_A^2)-1\big).
 $$
 This exclusion includes coherent superpositions for the remaining ray and does not require the original ternary measurement branches to be stabilizer states.
+
+### Unequal Schmidt weights and a finite gap
+
+Suppose the binary sector of an AME has odd rank $K\ge3$. In a Schmidt basis let the first $K-1$ binary vectors be members of one stabilizer basis, let the remaining unit vector be $v$, and write $p_1,\ldots,p_K$ for their squared Schmidt coefficients. Then
+$$
+ \sum_{j<K}|p_j-p_K|\ \ge\ p_K\sqrt{13/525}.
+$$
+Thus varying only the probabilities requires a finite departure from equal weights. This condition allows unrestricted complex amplitudes in $v$.
+
+To see this, put $e=\sum_{j<K}|p_j-p_K|$. For a nonidentity Pauli $Q$ on at most four sites, the unweighted sum of the first $K-1$ expectations is an even integer $m$. Replacing each $p_j$ by $p_K$ in the zero-expectation equation costs at most $e$. Therefore $p_K|m+\langle Q\rangle_v|\le e$, which implies $|\langle Q\rangle_v|\le e/p_K$ because $|\langle Q\rangle_v|\le1$. Outside the common unsigned stabilizer group the expectation in $v$ vanishes exactly. On any four-set the group has at most 15 nonidentity members, since a commuting independent family on four qubits has at most four generators. Consequently $16\operatorname{Tr}v_A^2-1\le15(e/p_K)^2$ on each four-set.
+
+For a pure eight-qubit vector write $a_j$ for the sum of squared expectations of Pauli strings of weight $j$. Expanding the positive swap product above on two copies and pairing complementary purities gives
+$$
+ 0\le-26-9a_1-a_2+a_3+a_4.
+$$
+Indeed the coefficient of $a_j$ before scaling by 16 is the sum over $s=j,\ldots,4$ of $(-1)^s2^{-s}\binom{8-j}{s-j}$ with multiplicity two for $s<4$ and one otherwise. Thus $a_3+a_4\ge26$. The sum over the 70 four-sets of $16\operatorname{Tr}v_A^2-1$ is $35a_1+15a_2+5a_3+a_4\ge26$. Combining both estimates proves the stated gap. The equal-weight cutwise inequality above likewise forces a binary four-site purity excess of at least $13/(560K^2)$ on at least one cut.
