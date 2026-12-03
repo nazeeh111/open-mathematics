@@ -1,5 +1,7 @@
 # Rational 4×4 matrix multiplication in at most 47 products
 
+[Mixing several 48-product schemes](deformation/mixed-pools.md) gives a lower bound for any finite pool in generic matrix bases. For two DPS copies the proof also identifies every rank-one point in their paired-input span.
+
 [Transformed-dictionary lower bound](width-eight/gauges.md) rules out 47 products for arbitrary channel changes through width eleven for both duplicated seeds.
 
 [Square-input normalization and width-eight search](width-eight/) extends the five-channel minima to arbitrary linear maps on all three inputs.
