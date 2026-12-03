@@ -143,7 +143,10 @@ def generate(out, n, target, control, extremal=False, ordered=False, four_cut=Fa
         if split_costs:
             case_path = Path(__file__).with_name('aligned-tail-splits.json')
             table = json.loads(case_path.read_text())['splits_by_exact_stable_pair_count']
+            market = dict(map(int, row.split()) for row in Path(__file__).with_name('cut-rank-budgets.txt').read_text().splitlines())
             for pairs, entries in table.items():
+                if market[int(pairs)] < target:
+                    continue
                 for low, high, cap in entries:
                     assert low <= high and low + high == int(pairs) - 16
                     if cap >= target:
@@ -194,13 +197,13 @@ def generate(out, n, target, control, extremal=False, ordered=False, four_cut=Fa
             slots.append('(and ' + ' '.join(checks) + ')')
         emit('(assert ' + any_of(slots) + ')')
         if target > 268:
-            # The first-rotation certificate gives at most 268 for at most 59 stable pairs.
+            # The first-rotation certificate gives at most 268 for at most 62 stable pairs.
             changes = [f'(ite change_{t}_{i} {bv(1,8)} {bv(0,8)})'
                        for t in range(steps) for i in range(n)]
             while len(changes)>1:
                 changes = [f'(bvadd {changes[j]} {changes[j+1]})' if j+1<len(changes)
                            else changes[j] for j in range(0,len(changes),2)]
-            emit(f'(assert (bvuge {changes[0]} {bv(52,8)}))')
+            emit(f'(assert (bvuge {changes[0]} {bv(55,8)}))')
     if extremal:
         # It suffices to represent a normalized profile attaining the global maximum.
         # A used chord can refer to any row in the entire history, in either direction.
