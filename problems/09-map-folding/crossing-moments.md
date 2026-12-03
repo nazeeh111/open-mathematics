@@ -14,7 +14,7 @@ The support parameter can grow quadratically. At width $2k$ put all even-column 
 
 Nazeeh Abdul-Hadi directed the investigation and specified its model and verification requirements. OpenAI Codex developed the moment argument, implementation, and checks. The support-parameterized recognition theorem has a written proof; the extraction step has been checked in Lean as described below. The literature recheck found no unrestricted resolution. [Eppstein's three-row question](https://ics.uci.edu/~eppstein/pubs/ACM-UCI-2026.pdf#page=10)
 
-The first linearly many moments can also admit an integer histogram with no folds on a foldable input. [Obstruction and sampling bound](moment-obstruction.md)
+The first $\Omega(n\log n)$ moments can also admit an integer histogram with no folds on a foldable input. [Obstruction and sampling bound](moment-obstruction.md)
 
 **Formal verification scope.** For any finite histogram, Lean checks that zero shifted squared norm is equivalent to vanishing on the positive support. It proves that the unshifted squared norm then equals the zero-score multiplicity times the squared value at zero. Clearing denominators permits integer-valued test polynomials. The Hankel construction, order-counting algorithm and running time remain written proofs. [Lean extraction theorem](lean/CrossingMomentExtraction.lean)
 
