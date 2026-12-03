@@ -143,3 +143,5 @@ Every [uniquely Hamiltonian tournament](unique-hamilton.md) admits two reversals
 The [limiting density of common upper-tail descents](chain-density.md) holds uniformly for comparable growing chains.
 
 Every proper module of a strong counterexample occupies less than [the fraction (√8−1)/(√8+1)](module-short-paths.md) of its vertices.
+
+Through order nine every [nearest transitive target](median-descent.md) has a strictly cycle-decreasing shortest route.
