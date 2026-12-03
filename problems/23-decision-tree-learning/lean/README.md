@@ -115,3 +115,5 @@ Run `nstack-extra lean OverlapSoundness.lean` with the pinned toolchain. The the
 Run `nstack-extra lean RandomSplit.lean` to verify the finite mass comparison for random gate and payload splits. The comparisons of Fourier scores and the subtree concentration bound are proved in the influence-ranking paper.
 
 Run `nstack-extra lean Lookahead.lean` for the integer squared-bias identity and its iteration over a completed fair walk. The linear-code masking, adaptive-tree comparison and hidden-address learner are proved in Section 6 of the influence-ranking paper.
+
+Run `nstack-extra lean TolerantSpectrum.lean` for the integer-scaled soft-threshold identity and the four-bit optimal-depth recurrences (totals 48 and 56). The amortized XOR leaf-count formula and estimation guarantee are proved in the paper.

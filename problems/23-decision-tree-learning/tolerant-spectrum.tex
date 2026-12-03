@@ -1,0 +1,185 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Tolerant Fourier norm estimates and the uniform cost of ordinary trees}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\begin{document}
+\maketitle
+\noindent\textbf{Contribution.} Nazeeh Abdul-Hadi selected the uniform
+membership-query problem and required an ordinary-tree output and a
+verified comparison with existing algorithms. Codex derived the
+arguments, drafted the paper and implemented the checks.
+\begin{abstract}
+The squared-error value regularized by the Fourier norm is
+additively estimable in polynomial time with membership queries.
+We construct two Boolean functions with exactly the same coefficient
+magnitudes, including on all sufficiently shallow restrictions, whose
+optimal approximate tree sizes have exponentially different rates.
+For independent repeated XORs of a fixed function, the logarithmic
+leaf-count rate at fixed uniform error equals the minimum expected
+depth for exact evaluation of one copy. The two rates in our example
+are three and three and a half. Hence the entire tolerant Fourier value curve
+cannot implement the tolerant tree-size estimator sufficient for
+unrestricted proper learning.
+\end{abstract}
+
+\section{What can be estimated}
+Write $f$ in sign notation, with uniform Walsh coefficients $\widehat f(S)$.
+For $0<\lambda\le1$, minimize over all real functions $h$:
+\[
+ A_\lambda(f)=\min_h\{\mathbb E(f-h)^2+2\lambda\sum_S|\widehat h(S)|\}
+  =1-\sum_S(|\widehat f(S)|-\lambda)_+^2 .
+\]
+Parseval separates the optimization by coefficient. The one-dimensional
+minimizer keeps the sign and subtracts $\lambda$ from the magnitude,
+down to zero. This gives the displayed expression.
+
+For clarity, the standard heavy-coefficient search \cite{km} gives an
+additive $e$ estimate in time polynomial in $n,1/\lambda,1/e$ and
+$\log(1/\delta)$, with failure at most $\delta$. At a binary frequency
+prefix $a$, its squared Fourier mass is the expectation of
+$f(x,y)f(x',y)\chi_a(x)\chi_a(x')$ over independent uniform prefix
+words $x,x'$ and common independent suffix $y$. This follows by
+orthogonality on the suffix. Estimate each mass to $\lambda^2/4$ and
+retain prefixes of estimated mass at least $\lambda^2/2$. At each
+level at most $4/\lambda^2$ survive on the good event by Parseval;
+impose this cap and report failure on overflow. All coefficients of
+magnitude at least $\lambda$ survive. Hoeffding on fresh samples
+and a union bound over the capped search ensure simultaneous accuracy.
+Estimate the surviving signed coefficients to
+$u=\min(1,e\lambda^2/16)$ by fresh uniform examples. The squared
+positive-part expression on magnitudes in $[0,1]$ is $2$-Lipschitz,
+so summing the errors costs at most $8u/\lambda^2\le e$.
+These procedures estimate a value for real Fourier predictors.
+
+\section{The leaf-count rate under independent repetition}
+For a fixed nonconstant Boolean function $h$ of $m$ bits let $d(h)$
+be the minimum expected uniform depth of an exact ordinary tree.
+In $H_{k,w}$ take the XOR of $k$ independent copies of $h$, replacing
+each logical bit by the parity of $w$ private raw bits. Write
+$L_\epsilon(H)$ for the minimum number of leaves at uniform error
+$\epsilon$.
+\begin{theorem}
+For every fixed $0<\epsilon<1/2$ and every integer sequence $w=w_k\ge1$,
+\[
+ \lim_{k\to\infty}\frac{\log_2 L_\epsilon(H_{k,w})}{kw}=d(h).
+\]
+\end{theorem}
+For the upper bound evaluate the copies one at a time using the optimal
+exact tree. The logical costs are i.i.d., bounded by $m$, with mean
+$d(h)$. Truncating at $w\lceil k(d(h)+\eta)\rceil$ raw queries makes
+at most exponentially small error for fixed $\eta>0$ by Hoeffding.
+The leaf count is at most two to the power of that cutoff.
+
+For the converse use the discounted bias
+$V_z(h)=\max_T\mathbb E[z^{D_T}|\mathbb E(h\mid\mathrm{leaf})|]$
+for $0<z<1$. Trees use distinct coordinates along each path. On
+disjoint inputs $V_z(fg)=V_z(f)V_z(g)$ \cite{discount}: the lower
+bound evaluates the two optimizing trees successively. For the upper
+bound use induction on the free variables. Stopping gives the product
+of biases; splitting a bit in either factor gives $z$ times the
+average of the two child values, bounded by the product using the
+one-factor recurrence. This covers adaptive interleaving.
+
+There are finitely many reduced trees for fixed $h$. At $z=1$ a tree
+has value one exactly when all its leaves are monochromatic.
+Thus for $z$ sufficiently close to one the maximum is attained among
+exact trees. Expanding their finitely many depth polynomials gives
+$V_z(h)=1-(1-z)d(h)+O_h((1-z)^2)$. For fixed $0<\eta<d(h)$ choose
+$z<1$ close enough that $V_z(h)z^{-(d(h)-\eta)}<1$. Any tree making
+at most $k(d(h)-\eta)$ logical queries for the XOR has absolute
+correlation with the target at most
+$z^{-k(d(h)-\eta)}V_z(h)^k$, by the definition and tensor identity.
+
+Set $D=\lfloor wk(d(h)-\eta)\rfloor$. A depth-$D$ raw tree can be simulated
+on uniform logical inputs using at most $D/w$ logical queries.
+Simulate the first $w-1$ distinct queries to each block with auxiliary
+fair coins. On its last query read the logical bit and set the final
+answer to enforce the prescribed parity. Independent uniform logical
+bits and coins produce exactly the uniform raw transcript, even under
+interleaving. Conditional on the coins the simulator is an ordinary
+logical tree, so its correlation is exponentially small by the preceding
+bound. Finally truncate any $L$-leaf raw predictor at depth $D$.
+At most $L2^{-D}$ uniform mass reaches that depth. Its original error
+is therefore at least $1/2-o(1)-L2^{-D}$. This proves the lower rate.
+Our use concerns deterministic size on uniform inputs and one XOR
+output. Related direct-product and amortization results study query
+complexity, tree size, and multiple output tasks \cite{drucker,suruga,abb}.
+
+\section{Equal magnitude tables, different tree costs}
+On four bits define the bit polynomials
+\[
+ f=x_1x_2\oplus x_3x_4,\qquad g=\bigoplus_{i<j}x_ix_j,
+\]
+converting to signs by $(-1)^{\rm output}$. Both have all sixteen
+Walsh magnitudes equal to $1/4$. Indeed, the polar matrix of $f$ swaps
+the two coordinates within each pair; that of $g$ is $I+J$ over
+$\mathbb F_2$ with $J$ all ones, and $(I+J)^2=I$ in dimension four.
+Thus every nonzero translation has zero sign autocorrelation (its
+difference polynomial is a nonconstant linear form). Fourier
+inversion of the autocorrelation gives constant squared magnitude
+$1/16$.
+
+For $f$, an exact leaf must determine each AND separately, by varying
+one pair at a time. In each pair at least one query is necessary and
+its first answer is fair, forcing a second query with probability
+$1/2$. Sequential evaluation attains the sum $d(f)=3$.
+For $g$, two unread bits leave their quadratic interaction, so three
+queries are necessary. The fourth variable has coefficient the parity
+of the three observed bits. The third fresh answer makes that parity
+fair regardless of the query order. Query the fourth iff needed,
+giving $d(g)=7/2$.
+
+Let $F_{k,w},G_{k,w}$ denote the preceding repeated parity constructions.
+After any common restriction fixing fewer than $w$ raw coordinates,
+each logical parity retains a nonempty disjoint set of free coordinates.
+Substitution maps logical frequencies injectively to unions of
+these sets, with a possible sign from pinned bits. Products across copies
+multiply coefficients. Therefore the two full tables of Fourier
+\emph{magnitudes at named masks} coincide after every such restriction.
+In particular all $A_\lambda$ values coincide there.
+
+For a concrete price $\mu=2^{-\lfloor13kw/4\rfloor}$ consider the tree
+value $J_\mu=\min_T(\Pr[T\ne H]+\mu |T|)$, where $|T|$ counts leaves.
+The easy target has $J_\mu\to0$: truncate its optimal sequential
+evaluation at $\lfloor25kw/8\rfloor$, above its typical depth but
+below $\log_2(1/\mu)$ by a growing margin. For the hard target,
+the lower-bound proof at $\eta=1/4$ gives $J_\mu\ge1/2-o(1)$.
+A common supplied exact leaf budget is $s=2^{4kw}$, so $1/\mu$ is
+polynomial in that budget. More generally for any $1\le c<7/6$
+choose $3<a<(7/2)/c$ and $b=\lceil2^{akw}\rceil$. The easy target
+has vanishing approximation error at budget $b$ and the hard one has
+error $1/2-o(1)$ or greater even at budget $b^c$, by the same cutoff
+proof with a strict margin. Thus a method receiving just the magnitude
+tables on these restrictions cannot supply the general tree-value
+estimate of \cite{value}, even when granted all regularization prices.
+Signed membership answers readily distinguish the examples. The
+separation is a limit on the estimator's inputs; the unrestricted
+Boolean learning question \cite{open} remains open.
+
+\paragraph{Verification and scope.}
+Finite checks compare Walsh magnitudes and exact query costs for the
+base functions. Lean verifies the soft-threshold improvement identity
+for nonnegative integer-scaled magnitudes and evaluates the four-bit optimal-depth recurrence, giving total depths 48 and 56 over the sixteen inputs. The heavy-coefficient
+algorithm, amortized limit and probability statements have written
+proofs. Priority of the rate formulation and its use here is unestablished.
+\begin{thebibliography}{9}
+\bibitem{open} G. Blanc, J. Lange, M. Qiao and L.-Y. Tan. Open problem:
+Properly learning decision trees in polynomial time? \href{https://arxiv.org/abs/2206.14431}{COLT 2022}.
+\bibitem{km} E. Kushilevitz and Y. Mansour. Learning decision trees using the Fourier spectrum.
+\href{https://doi.org/10.1137/0222080}{SIAM J. Comput.}, 1993.
+\bibitem{discount} N. Abdul-Hadi. What XOR padding costs a uniform-distribution decision-tree learner.
+\href{https://github.com/nazeeh111/open-mathematics/blob/1638476049e61ce029cfadd7e6fc5353ba264f1f/problems/23-decision-tree-learning/xor-transfer.md}{Discounted bias proof}, 2026.
+\bibitem{value} N. Abdul-Hadi. Tolerant size estimates and common tree fits on Boolean coordinate projections.
+\href{https://github.com/nazeeh111/open-mathematics/blob/1638476049e61ce029cfadd7e6fc5353ba264f1f/problems/23-decision-tree-learning/diagonal-projections.pdf}{Manuscript}, 2026.
+\bibitem{drucker} A. Drucker. Improved direct product theorems for randomized query complexity.
+\href{https://arxiv.org/abs/1005.0644}{Paper}.
+\bibitem{suruga} D. Suruga. Zero-error expectation equals amortized query complexity.
+\href{https://arxiv.org/abs/2608.04152}{Preprint}, 2026.
+\bibitem{abb} A. Agarwal, S. Ben-David and E. Blais. The information complexity of decision trees.
+\href{https://arxiv.org/abs/2609.12164}{Preprint}, 2026.
+\end{thebibliography}
+\end{document}
