@@ -1,3 +1,5 @@
+import PagePeeling
+import PagePairSupport
 import MiddleSubsequence
 import DamagedSpine
 import ShortSeamRuns
@@ -181,3 +183,9 @@ import StripCuts
 
 #print axioms MapFolding.MiddleSubsequence.upper
 #print axioms MapFolding.MiddleSubsequence.sharp
+
+#print axioms MapFolding.PagePeeling.outermost
+#print axioms MapFolding.PageSupport.five_proper_subsets
+#print axioms MapFolding.PageSupport.five_impossible
+#print axioms MapFolding.PageSupport.binary_support_without_fold
+#print axioms MapFolding.PagePairSupport.pair_support_without_fold
