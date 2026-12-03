@@ -1,5 +1,7 @@
 # Five slopes suffice through ten vertices
 
+The subsequent [eleven-vertex proof](eleven-vertices.md) determines the minimum order as twelve.
+
 **Every simple graph of maximum degree at most four on at most ten vertices admits a proper drawing with five slopes.** Every connected graph in this range except K₅ admits the single palette {∞,0,1,2,3}. The minimum order of a graph requiring six slopes is therefore **eleven or twelve**. Any eleven-vertex example must be connected.
 
 The [order-nine catalogue and low-degree extension proof](nine-vertices.md) reduce order ten to connected graphs of minimum degree at least three. The following enumeration covers the remaining candidates, allowing each drawing to be restricted to a subgraph.
