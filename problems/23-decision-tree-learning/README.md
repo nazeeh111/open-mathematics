@@ -1,6 +1,10 @@
 # 23 · Proper learning of decision trees
 
-**Status on 2 December 2026 — partial result.** Nazeeh Abdul-Hadi selected the uniform membership-query problem, specified the admissible tree output and directed the comparison with the coding reduction. The general polynomial-time learner and an applicable hardness barrier remain open in this investigation. Codex developed the proofs, wrote the manuscript and implemented the checks.
+**Status on 3 December 2026 — partial result.** Nazeeh Abdul-Hadi selected the uniform membership-query problem, specified the admissible tree output and directed the comparison with the coding reduction. The general polynomial-time learner and an applicable hardness barrier remain open in this investigation. Codex developed the proofs, wrote the manuscript and implemented the checks.
+
+## Average depth and greedy induction
+
+Nazeeh Abdul-Hadi requested a recheck of the 2026 product-space learner. A guard on a rare branch gives a uniform counterexample to its Theorem 1.1 size bound. In the unrestricted learning problem, a learner for mean depth at most $2+N^{-a}$ at every accuracy would suffice for any fixed positive integer $a$. At requested error $\epsilon$, mean depth at most $2+\epsilon/32$ admits a polynomial-time learner. Codex developed the proofs and implementation. [Paper](average-depth.pdf) · [Source](average-depth.tex) · [Learner](code/depth_two.py) · [Tests](code/test_depth_two.py) · [Lean arithmetic](lean/AverageDepth.lean).
 
 [Read the paper](paper.pdf) · [LaTeX source](paper.tex) · [Lean verification scope](lean/README.md)
 
@@ -133,4 +137,4 @@ The seven parity-extension tests include 56,326 positive-α cases across dimensi
 
 ## Literature and novelty
 
-The [COLT open problem](https://arxiv.org/html/2206.14431) permits weakly proper output. The [almost-polynomial algorithm](https://arxiv.org/abs/2109.00637) returns a tree of at most the requested size. The [coding reduction](https://arxiv.org/html/2409.13096) uses random labeled examples under a constructed distribution. The [product-space greedy learner](https://arxiv.org/abs/2605.12983v2) has a depth-dependent exponential guarantee. We found no full resolution in the primary literature reviewed. The paper cites prior parity cancellation and heavy Fourier search. The exact frontier and robust coset extraction statements have self-contained proofs. Priority for those formulations remains unestablished.
+The [COLT open problem](https://arxiv.org/html/2206.14431) permits weakly proper output. The [almost-polynomial algorithm](https://arxiv.org/abs/2109.00637) returns a tree of at most the requested size. The [coding reduction](https://arxiv.org/html/2409.13096) uses random labeled examples under a constructed distribution. The [guarded example](average-depth.pdf) contradicts the mixed-depth size bound in [Theorem 1.1](https://arxiv.org/html/2605.12983v2). We found no full resolution in the primary literature reviewed. The paper cites prior parity cancellation and heavy Fourier search. The exact frontier and robust coset extraction statements have self-contained proofs. Priority for those formulations remains unestablished.

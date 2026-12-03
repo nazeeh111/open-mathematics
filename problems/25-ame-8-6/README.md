@@ -4,7 +4,7 @@
 
 ## Status check
 
-The [open-problems index](https://lefttosolve.com/programs/Open%20Quantum%20Problems) lists the [specified problem](https://lefttosolve.com/p/OpenQuantumProblem35.ame_8_6_open) as open. Its underlying [formal statement](https://google-deepmind.github.io/formal-conjectures/src/FormalConjectures/OpenQuantumProblems/%C2%AB35%C2%BB/) labels the exact parameter pair open and contains a proof placeholder. The supplied [September 2026 revision](https://arxiv.org/abs/2603.18193v3) rules out canonical graph states and, at local dimension six, all pure stabilizer states. The [composite-dimension stabilizer analysis](https://arxiv.org/abs/2605.05167) also studies a restricted class. A search for the exact parameters and eight-party six-level quantum MDS constructions found no verified resolution. The four-party, dimension-six [quantum officers construction](https://arxiv.org/abs/2104.05122) concerns a different tensor.
+The [open-problems index](https://lefttosolve.com/programs/Open%20Quantum%20Problems) lists the [specified problem](https://lefttosolve.com/p/OpenQuantumProblem35.ame_8_6_open) as open. Its underlying [formal statement](https://google-deepmind.github.io/formal-conjectures/src/FormalConjectures/OpenQuantumProblems/%C2%AB35%C2%BB/) labels the exact parameter pair open and contains a proof placeholder. The supplied [September 2026 revision](https://arxiv.org/abs/2603.18193v3) rules out canonical graph states and, at local dimension six, all pure stabilizer states. The [composite-dimension stabilizer analysis](https://arxiv.org/abs/2605.05167) also studies a restricted class. A search for the exact parameters and eight-party six-level quantum MDS constructions found no verified resolution. The November 2026 [composite-dimension results](https://arxiv.org/abs/2612.00509) leave the eight-party, six-level case open. The four-party, dimension-six [quantum officers construction](https://arxiv.org/abs/2104.05122) concerns a different tensor.
 
 ## Seven-party extensions
 
@@ -12,9 +12,13 @@ The [extension test](seed-extension.md) excludes the published seven-party seed 
 
 A [sparse construction test](sparse-fibres.md) reduces balanced cuts with at most two occupied entries per row to integer phase equations and excludes additive components.
 
-[Postselection on the nine-party AME](nine_projection.md) fails on every site even with additional local filters. The [multiplicity obstruction](fibres.md#a-multiplicity-obstruction-with-arbitrary-bit-amplitudes) also excludes its direct eight-party quadratic analogue with arbitrary bit amplitudes.
+[Postselection on the nine-party AME](nine_projection.md) fails on every site even with additional local filters. The [catalogue test](nine_catalogue.md) gives the same obstruction for all 213 nine-site records and all three reported continuous families. The [multiplicity obstruction](fibres.md#a-multiplicity-obstruction-with-arbitrary-bit-amplitudes) also excludes its direct eight-party quadratic analogue with arbitrary bit amplitudes.
 
 The [order-three symmetry test](ternary_bias.md) bounds independent diagonal ternary checks by three. A [rank-six qutrit stabilizer construction](trit_six.md) gives explicit equations for a candidate with noncommuting local factors.
+
+## Six-site compatibility
+
+[An unrestricted projector criterion](marginal-compatibility.md) reconstructs the full state from compatible five-site marginals. Its symmetric test uses 35 projectors and 21 scalar saturations. A direct construction needs only four projectors on one common core, their commutations and 18 additional marginal tests. Each five-site marginal also requires at least one bit of mutual information between its bit and trit sectors in every local splitting.
 
 ## Two-site measurement and purification
 

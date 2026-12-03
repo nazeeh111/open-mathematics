@@ -1,0 +1,252 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Average depth in uniform proper learning and greedy tree induction}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\begin{document}
+\maketitle
+\noindent\textbf{Contribution.} Nazeeh Abdul-Hadi selected the uniform
+membership-query problem, specified ordinary-tree output and requested
+a recheck of the product-distribution result. Codex developed the
+arguments, drafted the manuscript and implemented the checks.
+\begin{abstract}
+For every fixed positive integer $a$, proper learning of arbitrary
+Boolean decision trees reduces to learning targets having a comparator
+of uniform mean depth at most $2+N^{-a}$ in dimension $N$. Conversely,
+when mean depth exceeds two by at most one thirty-second of the
+requested error, a polynomial-time proper learner suffices. A related
+gate construction gives a counterexample to the mixed average- and
+maximum-depth size bound stated in Theorem 1.1 of Soltani Moakhar et al.
+(ICML 2026). We give replacement upper bounds for the population greedy
+algorithm using a weighted average over current leaves.
+\end{abstract}
+\section{Mean depth near two}
+Comparator always means an exact ordinary tree for the target; repeated
+tests on a path are suppressed. Under uniform inputs its mean depth
+$\Delta$ equals the sum of the masses $2^{-d}$ of its internal nodes.
+\begin{theorem}
+Fix any positive integer $a$. A polynomial-time weakly proper membership-query
+learner for targets admitting a tree with at most $S$ leaves and
+$\Delta\le2+N^{-a}$ would solve the unrestricted uniform problem of
+Blanc, Lange, Qiao and Tan \cite{open}.
+\end{theorem}
+For an $n$-bit $s$-leaf target $f$, add $m$ guard bits and output $f$ on
+the all-ones guard and $0$ elsewhere. Choose the first $m\ge1$ with
+$2^{-m}n\le(n+m)^{-a}$. This requires $O_a(\log(n+2))$ bits, since
+for large $n$ one can take $m=\lceil(a+2)\log_2(n+2)\rceil$ and
+absorb finitely many smaller $n$ into the constant. Put $p=2^{-m}$,
+$N=n+m$, $S=s+m$. A guard-first tree has average depth
+$2(1-p)+p\Delta(f)\le2+pn$ using any reduced comparator for $f$.
+Simulate the promised learner to accuracy $p\epsilon$ with at most
+one original query per padded query. Restrict its output to the
+all-ones guard. The resulting ordinary tree errs on at most $\epsilon$
+of uniform original inputs on every successful call. Runtime is
+polynomial and success is preserved. The case $n=0$ is immediate.
+
+\begin{theorem}
+There is a polynomial-time ordinary-tree learner at accuracy $\epsilon$
+and confidence $1-\delta$ for all uniform targets admitting a comparator
+of mean depth $\Delta\le2+\epsilon/32$. In particular the fixed promise
+$\Delta\le2$ permits all requested accuracies.
+\end{theorem}
+Let $D$ be the comparator's maximum depth and choose one deepest path.
+Its internal nodes already contribute $2-2^{1-D}$ to mean depth.
+With $\eta=\epsilon/32$, the total mass of all off-path internal nodes
+is at most $\eta+2^{1-D}$. If $\eta<2^{1-D}$ there can be at most one:
+each internal node has depth at most $D-1$, and any at smaller depth
+would alone cost at least $2^{2-D}$. Thus the comparator is a literal
+decision list, possibly with a second internal child at the bottom fork.
+Querying the variable at this off-path node first leaves a decision
+list on each answer. Constant trees are included.
+
+Otherwise off-path internal mass is at most $2\eta$.
+For $K=\lceil\log_2(4/\epsilon)\rceil$, we have $2^{-K}>2\eta$ and
+$D>K$. The first $K$ side exits of the chosen path are therefore
+constant leaves. This yields a length-$K$ decision-list prefix with
+an arbitrary tail.
+
+Try both a direct chain learner and a first split on each possible
+coordinate followed by a chain learner on either answer. For a chain,
+at each of at most $K$ steps estimate the error of both constant
+predictions on each possible literal exit, conditional on the current
+restriction. Choose an exit and sign of least estimated error and
+continue on the other branch. If all bits are fixed, query the label;
+otherwise label the unfinished tail arbitrarily. Under a true
+decision list, or under the first $K$ pure exits just proved, at any
+stage $t<K$ there exists a pure literal exit or the restricted target
+is constant. Indeed, under any $t$ pins the first surviving rule is
+pure unless a previously fixed trigger already makes the remainder
+constant. The $K$ distinct prefix variables cannot all be fixed when
+$t<K$. This argument allows earlier choices by the learner to differ
+from the comparator. For the fork case it is applied to the two exact
+decision lists after the correct first split.
+Fresh uniform conditional queries estimate exit errors to
+$\epsilon/32$ using $O(\epsilon^{-2}\log((n+2)^2(K+1)/\delta))$
+samples per estimate by Hoeffding and a union bound, adjusting the
+absolute constant to include all $O((n+1)^2(K+1))$ estimates.
+Each selected exit of a good candidate then has conditional error at most
+$\epsilon/16$; the tail has conditional probability at most $2^{-K}$.
+Its total error is at most $5\epsilon/16$. Select among the $n+1$
+candidates by fresh validation to additive $\epsilon/8$ per candidate,
+allocating half the failure budget to each sampling stage. This proves
+the theorem. Writing $L=O(n^2(K+1))$ for the number of literal estimates, the query bound is $O(L\epsilon^{-2}\log((L+2)/\delta))$ for $n\ge1$. The returned tree has at most $2K+2$ leaves. Explicit bit-vector generation and candidate validation take at most $O((n+1)(K+1))$ elementary bit operations per query apart from counters and sampling precision, hence polynomial time. Decision-list learning itself is classical \cite{rivest};
+here its relevance follows from the excess mean-depth budget.
+The two theorems compare different accuracy promises: the first requires
+the learner to work even when requested error is much smaller than the
+allowed excess depth.
+
+\section{Checking the mixed-depth theorem}
+Soltani Moakhar et al.\ \cite[Theorem~1.1]{product} state that a
+comparator of maximum depth $D$ and mean depth $\Delta$ gives their
+Algorithm~1 an output of size at most
+\[
+ \max\{(e\Delta/(\epsilon D))^{\Delta D},\ \exp(\Delta D)\}.
+ \tag{1}
+\]
+The comparator formulation occurs also on page 2 of the conference
+PDF. The algorithm splits a leaf of greatest mass times maximum
+resampling influence, on a locally most influential variable, until
+majority labeling achieves the requested error. On the uniform cube
+the resampling disagreement probability is half the flip influence,
+so either convention gives the same choices. The following argument
+contradicts (1) for inverse-polynomial error on uniform inputs.
+
+\paragraph{An inner family.}
+Use the gate family of \cite{gates}, following the parity and tribes
+construction of \cite{blt}. For powers of two $h\ge2$ put
+$w=\log_2 h+3$, $u=2^{-w}=1/(8h)$. There are $h$ layers.
+Each gate is the OR of four disjoint width-$w$ ANDs. The output is
+the parity of $h$ fresh bits at the first active gate. When none
+is active, it is the OR of $8h$ fresh width-$w$ ANDs. All blocks are
+disjoint. Testing gates first gives exact depth at most $B=12hw+h$.
+We include the needed greedy lower bound. Let $E$ be the event that
+all gates fail; its probability is at least $1-4hu=1/2$.
+
+On an input in $E$, consider the path to its first fallback query, if
+any. Every one of the $h^2$ parity bits must already have been read.
+To see this for layer $j$, consider its first gate query on that
+prefix, or the fallback query if its gate was untouched. Just before
+this query let $Q$ be the conditional probability of reaching layer
+$j$. It is positive because the prefix intersects $E$. Any unqueried
+parity bit in that layer has flip influence
+$Q[1-(1-u)^4]\ge3Qu$. A fresh gate bit has influence at most $2Qu$,
+since its other $w-1$ bits must be one. At the first fallback query
+its bit's influence is at most $2u\Pr(E\mid\mathrm{prefix})\le2Qu$.
+Either comparison is strict and precludes the chosen greedy query if
+a parity bit remains.
+
+Conditional on $E$, paths that never read fallback bits see an
+independent OR whose two outcomes each have probability at least $1/4$:
+its zero probability is $(1-1/(8h))^{8h}$. Thus a tree of global
+error at most $1/32$ must query fallback on at least $3/4$ of the
+$E$-conditional mass. Each first-fallback prefix has conditional mass
+at most $2^{-h^2}$, since its fixed parity bits remain uniform and
+independent of $E$. These prefixes are disjoint, giving at least
+$(3/4)2^{h^2}$ leaves in any such locally maximum-influence tree.
+
+\paragraph{A guard preserves greedy order and reduces mean depth.}
+Denote the inner function by $g$. Choose the default sign $c$ so that
+$d=\Pr[g\ne c]\ge1/2$. With $m=\lceil\log_2 B\rceil$ fresh guard
+bits, the target is $g$ when all guards are one and $c$ otherwise.
+Set $p=2^{-m}$ and $\epsilon=p/32$. If $t\ge1$ live guards remain
+and no guard has failed, each guard's flip influence is $2^{1-t}d$;
+an inner coordinate's is $2^{-t}\operatorname{Inf}^{\rm flip}_i(g)$.
+All inner flip influences are strictly below one: a parity bit
+requires its gate active and each gate or fallback bit requires all
+the other bits of its AND to be one. Hence guards strictly dominate.
+The unique live leaf contributes error $pd\ge p/2$ until the guards
+are exhausted. Dead branches are constant. The algorithm must
+therefore enter the untouched inner problem, then achieve conditional
+error at most $1/32$ by locally maximum-influence queries. The lower
+bound above applies regardless of tie choices.
+
+In contrast, a guard-first comparator has $D\le B+m$ and
+$\Delta\le2(1-p)+pB\le3$. Since $1/\epsilon<64B$, the logarithm
+of (1) is $O(B\log B)=O(h(\log h)^2)$, which is $o(h^2)$.
+This contradicts the output-size bound as stated. The proof of
+Lemmas 4.4 and 4.5 in \cite{product} uses that the comparator's
+conditional average depth is at most its original average depth.
+That implication fails: a rare guard-success branch can expose the
+entire costly inner problem. This counterexample is for the population
+algorithm and the specific bound (1). It does not refute the
+almost-polynomial learner \cite{almost}.
+
+\section{A replacement using weighted depth}
+Here is one upper bound on the same greedy algorithm. For a product
+distribution and exact reduced comparator $T$, let $d_T(X)$ be its
+path length and $Z=\sup\mathbb E[v(X)d_T(X)]/\mathbb E v(X)$,
+over weights $0\le v\le1$ of mean at least $\epsilon$. Omit null
+leaves. At a greedy leaf $l$ write $p_l$ for its mass, $e_l$ for
+its minority probability, and $\Delta_l$ for the conditional average
+depth of the restricted comparator. Write $I_{li}$ for the probability
+of disagreement on resampling coordinate $i$. The OSSS inequality
+in disagreement normalization gives
+$e_l\le2e_l(1-e_l)\le\Delta_l\max_i I_{li}$ \cite{osss}.
+The restricted comparator path length is pointwise at most the
+original length. Put $E=\sum p_l e_l$ and $C=\sum p_l\sum_i I_{li}$.
+If $E>\epsilon$, weighted Cauchy--Schwarz yields
+\[
+ \sum_l p_l\max_i I_{li}
+ \ \ge\ \frac{E^2}{\sum_l p_l e_l\Delta_l}
+ \ \ge\ E/Z .
+\]
+Zero-error leaves can be omitted from ratios. The last inequality
+uses $v(X)=e_{l(X)}$. Also $C\le2EZ$: by exchangeability of the two
+resampled endpoints, the disagreement probability is twice that of a
+disagreement at a minority endpoint. Its path must test the differing
+coordinate. Sum over coordinates and use $v$ equal to the indicator
+of the current leaf's minority event.
+
+With $j$ leaves, the top score is at least $C/(2jZ^2)$. A split
+reduces $C$ by its score: product conditioning preserves the expected
+influences of the other coordinates. Further $C\ge E$ by the product
+variance inequality (the sum of resampling disagreements dominates
+the disagreement probability of independent endpoints, also by OSSS).
+Initially $C\le\Delta$, since disagreement requires a test.
+Iterating until termination and using the harmonic sum gives
+size at most $2+\lceil(\Delta/\epsilon)^{2Z^2}\rceil$ when the root
+error exceeds $\epsilon$. Alternatively $\sum p_l e_l\Delta_l\le\Delta$,
+so the score is at least $\epsilon^2/(j\Delta)$. Summing decrements
+bounds the size by $2+\lceil\exp(\Delta^2/\epsilon^2)\rceil$.
+Both arguments use averages across restrictions and allow individual
+restricted means to grow.
+
+\paragraph{Status and checks.}
+The coding hardness reduction \cite{coding} has a constructed
+distribution. The guard equivalence supplies neither a general
+polynomial learner nor an independent complexity assumption for
+uniform membership queries. The almost-polynomial uniform learner remains the comparison for arbitrary trees. As of 3 December 2026 we found no prior correction of (1) or resolution of the COLT problem in the literature searched; priority is unconfirmed. The chain learner and finite guard
+checks accompany this note. Lean verifies finite arithmetic for the
+spine-mass accounting. The asymptotic counterexample, statistical
+bounds and product-distribution inequalities have written proofs.
+
+\begin{thebibliography}{9}
+\bibitem{open} G. Blanc, J. Lange, M. Qiao and L.-Y. Tan. Open problem:
+Properly learning decision trees in polynomial time?
+\href{https://arxiv.org/abs/2206.14431}{COLT 2022}.
+\bibitem{almost} G. Blanc, J. Lange, M. Qiao and L.-Y. Tan.
+Properly learning decision trees in almost polynomial time.
+\href{https://arxiv.org/abs/2109.00637}{FOCS 2021}.
+\bibitem{product} A. Soltani Moakhar, F. Ghahremani, K. Banihashem
+and M. Hajiaghayi. Decision tree learning on product spaces.
+\href{https://proceedings.mlr.press/v306/soltani-moakhar26a.html}{ICML 2026};
+\href{https://arxiv.org/html/2605.12983v2}{arXiv v2}.
+\bibitem{osss} R. O'Donnell, M. Saks, O. Schramm and R. Servedio.
+Every decision tree has an influential variable.
+\href{https://arxiv.org/abs/cs/0508071}{Paper}.
+\bibitem{blt} G. Blanc, J. Lange and L.-Y. Tan. Top-down induction of
+decision trees: rigorous guarantees and inherent limitations.
+\href{https://arxiv.org/abs/1911.07375}{ITCS 2020}.
+\bibitem{gates} N. Abdul-Hadi. A limit on adaptive influence rankings
+for decision-tree learning.
+\href{https://github.com/nazeeh111/open-mathematics/blob/1638476049e61ce029cfadd7e6fc5353ba264f1f/problems/23-decision-tree-learning/adaptive-greediness.pdf}{Manuscript}.
+\bibitem{rivest} R. Rivest. Learning decision lists.
+\href{https://people.csail.mit.edu/rivest/pubs/Riv87b.pdf}{Machine Learning 2 (1987)}.
+\bibitem{coding} C. Koch, C. Strassle and L.-Y. Tan. Fast decision tree
+learning solves hard coding-theoretic problems.
+\href{https://arxiv.org/html/2409.13096}{Paper}.
+\end{thebibliography}
+\end{document}

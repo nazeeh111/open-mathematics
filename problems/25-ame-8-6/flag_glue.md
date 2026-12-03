@@ -44,4 +44,12 @@ For the Pandya A encoder in the standard cyclic basis, the exact 22-dimensional 
 $$
  \dim W_v^*\operatorname{End}(C_j)W_u\ \le 14
 $$
-at *each* C site for 34 out of 35 nonzero differences $u-v$. The other difference gives an upper bound 19. This conclusion allows arbitrary isometries on C, without assuming that they arise as translates of a common encoder. Determining whether an unrestricted family of such isometries exists would decide completion of this particular five-site marginal.
+at *each* C site for 34 out of 35 nonzero differences $u-v$. The other difference gives an upper bound 19. This conclusion allows arbitrary isometries on C, without assuming that they arise as translates of a common encoder. The [combined transition-space test](flag_extension.md) excludes every purification of this particular five-site marginal.
+
+## Latin permutation errors with arbitrary purification
+
+In the fixed Pandya construction, it suffices that the error basis on A contain **three permutation matrices with disjoint supports**. This includes every shift-and-multiply error basis using an arbitrary Latin square and a complex Hadamard at each shift, provided that each Hadamard has a constant row. It allows arbitrary orthonormal flags on B whenever an eight-party purification is sought. Here only the implication from an AME purification is used; other flag choices need not themselves give flat four-site marginals.
+
+Indeed, in such a purification the span of the three A transition spaces must have dimension at most 33 for every pair of flags: the corresponding C transition span has dimension at least three, and the spans are orthogonal under the nondegenerate trace pairing. [Lower bound for minimum-rank outcomes](two-site-outcomes.md#cases-of-minimum-rank)
+
+Multiply all three permutation errors on the left by the inverse of the first. Their transition-space dimensions are unchanged, since this is a common single-site unitary on the physical tensor. The resulting errors are the identity and two derangements p,q, with relative permutation $p^{-1}q$ also a derangement. Using the [full transition map](flag_extension.py), the [finite check](flag_latin.py) computes the rank for all 265 derangements at each of the 12 ordered placements of the logical and translated legs. Exactly 13 give rank at most 33 modulo 97. For no two distinct members of this set does their relative permutation also lie in the set. Thus every such triple has a pair of rank at least 34 over the complex numbers, excluding the purification. Run `python3 -B flag_latin.py` in the problem directory.

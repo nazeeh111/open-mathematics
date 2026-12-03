@@ -40,6 +40,7 @@ python3 seven.py ./seven.local
 
 ## Other approaches
 
+- [Deformations and paired factors](deformation/) bound the number of retained input-product lines at 42, rule out same-slot coefficient mixtures across the Li–Wang–Hu family, and verify simultaneous second-order deformations in ten transverse directions.
 - A rational 47-product scheme cannot retain good reductions on 42 slots of any of five published binary schemes. The remaining five terms may have arbitrary denominators. [Lifting proof, five certificates and recombination search](lifts/)
 - A 47-product scheme must introduce new rational factors in all three modes. Keeping the published projective factor dictionary in even one mode forces at least 48 terms, including when dictionary entries may repeat. [Two rank inequalities and exact probe certificate](factor-dictionary.md)
 - [Cyclic orbit schemes](cyclic.md) exclude two families built from the 14 natural exterior planes of the trace tensor. A search varying all planes of a 47-term cyclic scheme produced no exact candidate.

@@ -48,7 +48,7 @@ Thus a hardness proof that explicitly uses these affine families must confront p
 
 For the addressing function on d address bits and M=2^d data bits, an ordinary tree has 2M leaves. Give a predictor the full address for free in addition to k linear measurements on all input bits. For any fixed address, subtract its contribution to the measurements. Their data row space has dimension at most k and is the same for every address. If it omits the unit vector of the selected data bit, that bit is unbiased conditional on the measurements. At most k of the M different unit vectors belong to the row space. Thus any rank-k sketch predictor has error at least (1−k/M)/2. Even approximation to constant error below one half can require rank linear in the target tree size. The state-count theorem cannot simply replace k by O(log s) for general targets.
 
-The [almost-polynomial learner](https://arxiv.org/abs/2109.00637) applies to arbitrary targets. The [coding reduction](https://arxiv.org/html/2409.13096) reasons under a constructed distribution. The [product-distribution greedy learner](https://arxiv.org/abs/2605.12983v2) has an exponential depth-dependent bound. None supplies the missing unrestricted guarantee here.
+The [almost-polynomial learner](https://arxiv.org/abs/2109.00637) applies to arbitrary targets. The [coding reduction](https://arxiv.org/html/2409.13096) reasons under a constructed distribution. The [guarded example](average-depth.pdf) contradicts the mixed-depth size bound in [Theorem 1.1](https://arxiv.org/html/2605.12983v2). None supplies the missing unrestricted guarantee here.
 
 ## Reproduction and verification
 
