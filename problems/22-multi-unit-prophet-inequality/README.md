@@ -9,7 +9,7 @@
 | Every capacity, from $k+1$ to $k+2$ draws | $v_{k,k+2}<v_{k,k+1}$ | [Large capacities](near-capacity/README.md) · [Finite certificates](near-capacity/finite/README.md) · [Two-choice pilot](paper.pdf) |
 | Every capacity, from $k+2$ to $k+3$ draws | $v_{k,k+3}<v_{k,k+2}$ | [Proof and exact replays](near-capacity/three-rejections/README.md) · [Paper](near-capacity/three-rejections/diagonal.pdf) · [Review](near-capacity/three-rejections/review.md) |
 | Every capacity, from $k+3$ to $k+4$ draws | $v_{k,k+4}<v_{k,k+3}$ | [Proof, exact replays and Lean scope](near-capacity/four-rejections/README.md) |
-| All $1\le k\le T\le17$ | $v_{k,T+1}<v_{k,T}$ | [Complete coverage and exact replay](extremal/beta-potentials/horizon17/README.md) |
+| All $1\le k\le T\le20$ | $v_{k,T+1}<v_{k,T}$ | [Complete coverage and exact replay](ordered-cuts/finite-search/through20/README.md) |
 | Two choices, 17 to 18 draws | $v_{2,17}-v_{2,18}\ge0.0003188318$ | [Rational Bellman-potential certificate](extremal/beta-potentials/README.md) |
 | Two choices, 50 to 51 draws | $v_{2,50}-v_{2,51}\ge0.0001033403$ | [Exact certificates](extremal/beta-potentials/long-range/) |
 | Three choices, 45 to 46 draws | $v_{3,45}-v_{3,46}\ge0.0001393545$ | [Exact certificates and a rising individual law](extremal/beta-potentials/long-range/) |
@@ -27,7 +27,7 @@ Every [normalized minimizing sequence](extremal/uniqueness.md) converges to the 
 
 A [uniform finite-horizon bound](near-capacity/growing-rejections.md) guarantees at least a constant times $\sqrt R$ strict decreases among the first $R\le k$ steps. Infinitely many fixed rejection counts also give strict decrease for every sufficiently large capacity.
 
-Here $v_{k,T}=\mathrm{val}(k,T)$. For every other adjacent pair the [thinning theorem](thinning.md) bounds any increase by $(k+1)/(2(T+1)^2)$. A finite violation would require $k\ge2$ and $T\ge\max(18,k+4)$. The [general finite search](ordered-cuts/finite-search/README.md) also excludes the ten-choice step from 30 to 31 draws. [Research note (PDF)](adjacent-horizons.pdf) · [LaTeX](adjacent-horizons.tex) · [Verification scope and remaining question](adjacent-review.md)
+Here $v_{k,T}=\mathrm{val}(k,T)$. For every other adjacent pair the [thinning theorem](thinning.md) bounds any increase by $(k+1)/(2(T+1)^2)$. A finite violation would require $k\ge2$ and $T\ge\max(21,k+4)$. The [general finite search](ordered-cuts/finite-search/README.md) also excludes the ten-choice step from 30 to 31 draws. [Research note (PDF)](adjacent-horizons.pdf) · [LaTeX](adjacent-horizons.tex) · [Verification scope and remaining question](adjacent-review.md)
 
 The [exact quantile oracle](quantile-oracle/README.md) checks a rational policy on the whole unit interval and gives a polynomial bit-time approximation theorem. For one selection, [one rejection deletion couples the optimal decision times](ordered-cuts/deletion-coupling/single-choice/README.md) at every pair of horizons. At every fixed capacity, [uniform deletion attains the longer target](extremal/beta-potentials/deletion-positive-layer.md) above the positive-body frequency and a small interval below it for sufficiently large horizons. The [terminal run calculation](ordered-cuts/deletion-coupling/terminal-run.md) rules out exact transfer to a shorter optimum by uniform deletion at all sufficiently large fixed capacities and horizons.
 
