@@ -22,7 +22,7 @@ coordinates. This yields polynomial-time proper learning when each
 parity has logarithmically many equal-depth neighbors. For distinct
 single-bit leaf labels, ordinary uniform examples suffice. Arbitrary
 Boolean decision trees can reuse the same constant at many leaves;
-the argument requires distinct parity labels.
+the path-recovery argument requires distinct parity labels. We also reduce unrestricted learning to targets whose sensitivity sets are typically far from all supported Fourier frequencies, even after logarithmically many pins.
 \end{abstract}
 
 \section{A path observable}
@@ -160,6 +160,81 @@ if the tested radius grows linearly in the raw address length.
 The paired-query method for affine addresses in \cite{paired} uses a
 different signal.
 
+\section{A reduction for arbitrary Boolean targets}
+For a Boolean sign function $u$ write $G_u(x)$ for its sensitivity set
+and $K_u=\{S:\widehat u(S)\ne0\}$. All frequencies of a restriction
+are taken on its free coordinates. Consider the following promise on
+an $N$-variable target: for every coordinate restriction $\rho$ of size
+at most $h=\lfloor\log_2 N\rfloor$,
+\[
+ \Pr_{X\mid\rho}\big[\operatorname{dist}_{\rm Ham}
+    (G_{u|\rho}(X),K_{u|\rho})\le h\big]\le N^{-3}.
+\]
+Here all remaining coordinates are independent fair bits.
+A polynomial-time weakly proper learner for targets satisfying this
+promise would solve the unrestricted problem. In particular these
+targets need not be isolated exceptions in a proposed learning proof:
+every original instance has an efficient encoding of this form.
+
+Given any $n$-bit target $f$, $n\ge1$, set
+$r=256\lceil\log_2(2n+2)\rceil$, $d=\lceil\log_2(r+1)\rceil$,
+$M=2^d$. Form a binary $d$-by-$r$ matrix $A$ from distinct nonzero
+columns including the standard basis. Use disjoint blocks and set
+$u(x,z,y)=f(x)y_{Az}$. Then $N=n+r+M\le 2^{r/32}$:
+$n\le2^{r/256}$, $M\le2(r+1)$ and $3r+2\le2^{r/32-1}$ for
+$r\ge512$. A query costs one call to $f$ plus polynomial work.
+Grafting an address-and-memory tree onto each leaf of a realizing
+tree for $f$ gives the valid budget $s2^{r+1}=s\,\mathrm{poly}(n)$.
+
+To check the promise, fix any admissible $\rho$. For every remaining
+$x,y$ the dependence on the free raw address coordinates is through
+the affine address map. Expanding the function on the $d$-bit address
+space in its parity basis shows that every supported Fourier mode,
+projected to the free raw coordinates, belongs to the rowspace of $A$
+punctured on the pinned coordinates. Further projection still gives
+at most $M$ possible words. This containment holds for the joint
+Fourier expansion, since averaging over the remaining $x,y$ cannot
+introduce a raw frequency absent in each slice.
+
+Condition on any reachable address $a$ and on the selected memory
+sign $y_a$. Among the raw positions keep the free $i$ for which
+$y_{a+A_i}$ is also free. There are $k\ge r-h$ such positions since
+each pinned memory sign removes at most one position. On them the
+sensitivity indicators are independent fair bits, exactly as in the
+previous calculation. The set of kept positions depends only on $a$
+and the pins. The sign $f(x)$ cancels from each raw flip. Thus the
+distance on these positions from any fixed projected word has law
+$\mathrm{Binomial}(k,1/2)$. Since $h\le r/32< k/4$, a union bound gives
+$M e^{-k/8}\le N e^{-31r/256}<N^{-3}$. Averaging proves the same
+bound on the original restricted cube. The promise is a probability
+bound for each restriction and makes no claim about deliberately
+selected exceptional query points.
+
+Finally, request error $\epsilon/16$ on $u$. Freeze $z,y$ uniformly
+in the returned tree and multiply its labels by the known sign
+$y_{Az}$. Given a successful call, the expected error of this ordinary
+restriction is at most $\epsilon/16$. Markov gives error at most
+$\epsilon/4$ with probability at least $3/4$. Each independent run
+therefore produces such a candidate with probability at least $1/2$.
+With four runs the chance of missing all good candidates is at most
+$1/16$. Select by empirical error on a fresh uniform validation sample
+of size $O(\epsilon^{-2})$ large enough that all four estimates are
+within $\epsilon/4$ except with probability $1/12$. The selected tree
+has error at most $3\epsilon/4$ on the good events and success
+probability greater than $2/3$. Restriction never increases its size.
+
+A complementary limitation concerns attempts to repair the original
+coded-address example by changing its output label. For any Boolean
+map $H$ of the old sign and fresh bits $v$, write
+$H(f(x),v)=a(v)+b(v) f(x)$, where $a$ is the half-sum and $b$ the
+half-difference of the two possible responses. Its Fourier support
+projects on $x$ into $K_f\cup\{\varnothing\}$. At every fixed $v$ that
+distinguishes the two labels, the sensitivity set projected on $x$ is
+exactly $G_f(x)$. In the coded example, the additional empty frequency
+also projects to a rowspace word. Hence even an arbitrary such output
+map preserves the distance obstruction on its label-distinguishing
+slices. More generally multiplying by a disjoint parity simply translates
+both the sensitivity set and the Fourier support by the same mask.
 \paragraph{Scope and verification.}
 The spectral expansion of a decision-tree leaf and Fourier learning
 from queries are classical \cite{km,od}. Here the local sensitivity set
@@ -171,8 +246,7 @@ with repeated Boolean labels need not have disjoint leaf spectra.
 Consequently the result does not resolve the open problem \cite{blqt}.
 The code checks both learners on small full cubes and the coded-address gradient distribution by enumeration.
 Lean checks the finite set identity that toggling a route coordinate
-preserves the payload projection under disjointness. The statistical
-bounds, tree compilation and singleton variant have written proofs.
+preserves the payload projection under disjointness. Lean also checks finite Fourier cancellation under a sign-reversing input permutation. Finite tests enumerate pinned address and memory bits and compare frozen-tree evaluations. The statistical bounds, restricted rowspace argument, reduction and compilation have written proofs.
 
 \begin{thebibliography}{9}
 \bibitem{blqt} G. Blanc, J. Lange, M. Qiao, and L.-Y. Tan.
