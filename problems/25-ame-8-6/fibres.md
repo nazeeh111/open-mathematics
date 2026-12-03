@@ -54,3 +54,19 @@ Fix a four-versus-four cut A,B. Suppose that for every occupied eight-bit string
 Indeed let the left operator apply the phase $\omega^{f(a)}$ conditional on the bits of A, acting trivially on the trits. On B apply P and the bit-controlled scalar $\omega^{-h(b)}$. Their actions on the proposed state coincide term by term. On a maximally entangled balanced cut, left and right operators having this property have identical eigenvalue multiplicities: the invertible coefficient matrix intertwines one with the transpose of the other. Each left multiplicity is divisible by 81. The three right multiplicities are all $16\cdot27=432$, since a nonidentity ternary Pauli of order three has three equally large eigenspaces on four trits. This contradicts divisibility by 81.
 
 For example, consider an arbitrary eight-qubit amplitude tensor, with each bit string selecting a translate of one fixed ternary stabilizer state. Allow arbitrary bit-dependent scalar phases. If the ternary Weyl translation label is a sum of eight vector-valued functions, one of each site's bit, this construction fails. The fixed stabilizer has a nonidentity P on some four sites by the swap argument above. Conjugation by the translated Weyl changes its eigenvalue by a character of the translation label, so its exponent separates across that cut. This excludes arbitrary reweighting of the bits in the eight-party counterpart of the mixed quadratic phase family used in [Kitamura's nine-site witness](https://github.com/KitaKen1/ame-9-6-lean). Nonseparable control of the stabilizer eigenvalues is a possible way around this obstruction.
+
+## An odd-rank binary support with one arbitrary remaining ray
+
+In any bit–trit splitting let the eight-bit marginal be flat on a subspace of odd dimension K. For an AME this subspace can contain at most K−2 members of **any one orthonormal qubit stabilizer basis** (the joint eigenbasis of a maximal commuting Pauli group). For K=1 the binary marginal would itself have to be a pure four-uniform eight-qubit state, which is impossible. In particular the nine-dimensional image of the [ternary-code encoding](trit_six.md) can contain at most seven vectors from any such basis. Its orientation relative to the logical input basis is unrestricted.
+
+Indeed, if K−1 members belong to the support, complete them there by a unit vector v. For a nonidentity Hermitian Pauli Q on at most four sites, the sum of the first K−1 expectations is an even integer. For Paulis of the common group each contribution is a sign; outside that group they all vanish. Four-uniformity requires their sum plus the expectation in v to vanish. The latter lies in [−1,1], so both vanish. Thus every four-bit marginal of v is flat. With F the single-site swap on two copies, the expectation of the positive operator given by the product of all eight factors I−F would then equal the alternating sum of subsystem purities. Complementarity of v makes this sum
+$$
+ \sum_{j=0}^8(-1)^j {8\choose j}2^{-\min(j,8-j)}=-13/8,
+$$
+a contradiction.
+
+The same reasoning gives a cutwise stability estimate. Write b for the flat rank-K mixture and v for the remaining pure vector. For each Pauli Q the absolute value after adding an even integer to its expectation in v is at least the original absolute value. Expanding a four-qubit purity in Pauli coefficients yields, on every four-set A,
+$$
+ 16\operatorname{Tr}(b_A^2)-1\ \ge\ K^{-2}\big(16\operatorname{Tr}(v_A^2)-1\big).
+$$
+This exclusion includes coherent superpositions for the remaining ray and does not require the original ternary measurement branches to be stabilizer states.
