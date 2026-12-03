@@ -2,7 +2,7 @@
 
 **Status on 3 December 2026 — partial result.** Nazeeh Abdul-Hadi selected the uniform membership-query problem, specified the admissible tree output and directed the comparison with the coding reduction. The general polynomial-time learner and an applicable hardness barrier remain open in this investigation. Codex developed the proofs, wrote the manuscript and implemented the checks.
 
-[Disjoint XOR compilation under a deadline](xor-deadlines.md) gives a fourfold depth simulation for independently evaluated explicit factors and a finite exhaustive check.
+[Compiling disjoint XOR factors under a query deadline](xor-deadlines.pdf) gives a tolerant hidden-factor learner and embeds every small-tree target into one separated from bounded-block XORs. The unrestricted problem is open. [LaTeX](xor-deadlines.tex) · [Learner](code/xor_blocks.py) · [Lean scope](lean/XorDeadlines.lean). Reproduce from this directory with `python3 code/check_xor_deadlines.py`, `python3 -m unittest discover -s code -p "test_xor*.py"` and `(cd lean && nstack-extra lean XorDeadlines.lean)`.
 
 ## Learning after hidden restrictions to bounded degree
 

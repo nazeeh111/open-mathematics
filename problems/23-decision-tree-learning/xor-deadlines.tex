@@ -1,0 +1,183 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{A query deadline for compiling independent Boolean tasks}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\begin{document}
+\maketitle
+\noindent\textbf{Contribution.} Nazeeh Abdul-Hadi selected the uniform
+membership-query problem and required ordinary decision-tree output and
+an audit of the hardness comparison. Codex derived the arguments,
+drafted the note and implemented the checks.
+\begin{abstract}
+For independent Boolean tasks, the best local certification probabilities
+at integer deadlines bound the probability of joint certification, even
+under interleaved queries. Sequential policies achieve this bound with
+a fourfold increase in the deadline. This gives a polynomial-size
+ordinary-tree compiler for explicit disjoint XORs close to small trees,
+and a membership-query learner when the factors are hidden and small.
+An address construction reduces arbitrary small-tree learning to targets
+separated from every disjoint XOR of even linear block width.
+\end{abstract}
+\section{A completion-time bound}
+A block answer is certified when its remaining subcube is monochromatic.
+Inputs in distinct blocks are independent and uniform. For local state
+$R$ (a subcube), let $F_R(t)$ be the maximum probability of certifying
+its answer within $t$ bit queries. Constants have value one; nonconstants
+have value zero at $t=0$. For $t>0$ a nonconstant state has value the
+maximum, over free coordinates, of the average of its two child values
+at $t-1$. This finite dynamic program specifies an optimal policy for
+each deadline. Set the value to zero for negative deadlines.
+\begin{theorem}
+Take independent integer variables $Z_i$ with distribution functions
+$F_{R_i}$. Any policy certifies all answers by $D$ queries with
+probability at most $\Pr[\sum_i Z_i\le D]$. One sequential policy,
+independent of $D$, certifies them by $4D$ with at least that probability.
+\end{theorem}
+The distribution functions are monotone and equal one by the block
+width. Induct on $D$ at arbitrary product states. At zero the claim is
+equality. For a first query in block $i$, its current $F_{R_i}(t)$
+dominates the average child value at $t-1$ at every integer $t$.
+Average this inequality at $t=D-\sum_{j\ne i}Z_j$. The induction
+hypothesis bounds each child's success by the corresponding convolution.
+This proves the upper bound for every first query, including mixtures.
+Stopping while an answer is uncertified has success zero.
+
+The doubling schedule for fixed-time algorithms is classical \cite{schedule}. In each block run optimal policies with successive budgets $1,2,4,\ldots$,
+capping the last budget at the block width. Check constants first.
+Simulate every stage from its root on the same input and reuse cached
+answers. By time $4t$ the first stage with budget at least $t$ has
+finished, or an earlier stage has certified the answer. Its probability
+of success is at least $F_{R_i}(t)$, regardless of dependence between
+stages. Hence the local cost is stochastically dominated by $4Z_i$.
+Sequentially evaluating the blocks uses independent local costs, so
+convolution proves the claim. This is a certification statement;
+Drucker studies direct products and XOR for query algorithms with
+bounded-error answers \cite{drucker}.
+
+\section{Tolerant XOR compilation}
+Suppose a bit function $g$ is the XOR of explicit tables on disjoint
+blocks of width at most $b$, and $\Pr[g\ne f]\le\nu$ for a target $f$
+having an $s$-leaf exact tree. At any leaf of this comparator the
+uniform input remains independent over the restricted blocks. If one
+factor is nonconstant, its minority probability is at least $2^{-b}$.
+The absolute sign bias of an XOR is the product of the absolute biases;
+thus conditional error on this leaf is at least $2^{-b}$. These leaves
+have total mass at most $2^b\nu$. Truncating the comparator at
+$D=\lceil\log_2(4s/\epsilon)\rceil$ loses at most $s2^{-D}$ more mass
+by counting reduced leaf cylinders. On all remaining inputs it certifies
+every factor before the deadline. The theorem now provides a sequential
+tree of depth $4D$ that outputs their XOR on success and zero on timeout.
+Its error against $f$ is at most $(1+2^b)\nu+s2^{-D}$; it has at most
+$2^{4D}$ leaves. A local table can be processed in time polynomial in
+$2^b$ by tabulating at most $(b+1)3^b$ deadline and restriction pairs.
+Unfolding the cutoff evaluator costs polynomial time in $n,2^b,s,1/\epsilon$.
+The comparator is used only in the analysis.
+
+\section{Recovering the tables}
+Only membership access to $f$ is needed if the disjoint decomposition
+is unknown and
+\[
+ \nu\le\min\{2^{-b-5},\ \epsilon/[2(1+2^b)]\}.
+\]
+Write the unique multilinear polynomial of $g$ over $\mathbb F_2$.
+Join coordinates $i,j$ if their mixed difference is nonzero somewhere.
+This holds exactly when a monomial contains both. Every connected
+component lies inside a single original block, or is an isolated
+coordinate. Every nonconstant monomial is contained in a component.
+For a true edge the mixed difference depends on at most $b$ bits, so
+it equals one with probability at least $2^{-b}$. For a nonedge its
+probability is zero. Four uniformly translated oracle probes estimate
+this probability for $f$; its deviation from that of $g$ is at most
+$4\nu$. By Hoeffding, $O(4^b\log((n+1)/\beta))$ independent trials
+per pair suffice for accurate classification by threshold $2^{-b-1}$
+simultaneously with failure at most $\beta/3$ (estimate to $2^{-b}/4$).
+Cap component widths at $b$, aborting on overflow.
+
+For each component and each setting $z$, compare the labels with the
+component set to $z$ and zero and the same fresh uniform complement.
+For $g$ their XOR is exactly the normalized component label.
+Conditioning on either assignment increases the corruption probability
+by at most $2^b$, so an individual paired probe is wrong with probability at most $2^{b+1}\nu\le1/16$. Fresh majorities
+with $O(\log((n+1)2^b/\beta))$ trials per entry recover all labels.
+A final uniform vote against the normalized product determines the
+overall constant. Allocate failure probability $\beta/3$ to each of
+these two steps. Thus recovery and compilation together give the
+required ordinary output and error at most $\epsilon$ with probability
+at least $1-\beta$ on the stated promise. The total number of membership queries is
+\[O\!\left(n^2 4^b\log((n+1)/\beta)+(n2^b+1)\log((n+1)2^b/\beta)\right).\]
+
+\section{Embedding arbitrary targets outside the promise}
+Let $m=2^k\ge\max(2,n)$, with $k\ge1$. For an arbitrary $s$-leaf
+target define $H(x,a,y)=f(x)\oplus y_a$, where $a$ ranges over $k$
+address bits and $y$ over $m$ independent data bits. Each evaluation
+uses one query to $f$. Reading the address, its indexed bit, then the
+original tree gives at most $2ms$ leaves.
+
+\begin{theorem}
+For any XOR $g$ on disjoint blocks of width $1\le b\le m$, its
+uniform distance from $H$ is at least $(1-(b-1)/m)/4$.
+\end{theorem}
+Fix an address coordinate $i$. The XOR of the two values of $g$ at an
+input and its $i$-flip depends only on the block containing $i$ (use
+a singleton for an unused coordinate). Let $B$ be the at most $b-1$
+data coordinates in that block. Fix $x,a$ and the data in $B$. The
+corresponding difference of $H$ equals $y_a\oplus y_{a\oplus e_i}$,
+a fair bit whenever at least one of those distinct indices lies outside
+$B$. Both lie inside with probability at most $|B|/m$ over $a$.
+The two differences can disagree only if one of the two input labels
+disagrees, which has probability at most twice the uniform distance.
+
+In particular, arbitrary learning reduces to learning trees at distance
+at least $1/8$ from every disjoint XOR of width $\lfloor m/2\rfloor$,
+which is linear in the enlarged dimension $n+k+m\le3m$ when $m$ is
+the least power of two at least $n+s+\lceil1/\epsilon\rceil$. Thus the promise holds also for width $\lfloor(n+k+m)/6\rfloor$ whenever that width is positive. Take independent runs of a
+hypothetical learner on $H$ at error $\epsilon/8$ and success $2/3$.
+For each returned tree fix independent uniform $a,y$, prune the fixed
+queries and flip its leaves by $y_a$. Conditional on a good run,
+the resulting tree has expected error at most $\epsilon/8$ against $f$.
+By Markov it has error at most $\epsilon/2$ with probability at least
+$3/4$. Four independent candidates therefore include a good tree with
+probability at least $15/16$. Estimate their errors within
+$\epsilon/4$ on $\lceil39/\epsilon^2\rceil$ fresh uniform labeled points with
+joint failure at most $1/16$ by Hoeffding and a union bound. Returning
+the empirical minimizer gives error at most $\epsilon$ with probability
+at least $7/8$. Freezing a tree takes time linear in its representation
+up to coordinate and label access. All parameters and overhead are
+polynomial. This equivalence limits the factor-recovery strategy. An
+independent hardness assumption for the separated class is still needed
+to derive a computational lower bound.
+
+\paragraph{Status and verification.}
+The almost-polynomial learner \cite{almost} covers arbitrary trees
+and, for $s\ge2$, runs in time \[\widetilde O(n^2)(s/\epsilon)^{O(\log((\log s)/\epsilon))}.\]
+The coding reduction \cite{coding} requires its constructed distribution.
+The product-space paper \cite{product} states a greedy size bound
+exponential in the product of average depth, maximum depth and
+$\log(e/\epsilon)$, which does not give polynomial dependence for arbitrary
+trees. The unrestricted proper learning question \cite{open} remains
+unresolved in the literature we found. Priority for the certification
+comparison and the separation is unconfirmed. Earlier work in this
+project analyzed lookup gadgets for a bounded-degree promise \cite{degree}.
+
+Lean 4 checks the dyadic budget bound, finite weighted averaging of a
+one-step inequality, and the induction for a policy given a feasible
+potential. The convolution construction, probability estimates,
+multiplexer reduction and end-to-end learner are proved here in prose.
+The companion Python implementation includes a finite comparison of
+every ordered pair of two-bit tables at deadlines zero through four.
+\small\begin{thebibliography}{9}
+\bibitem{open} G. Blanc, J. Lange, M. Qiao and L.-Y. Tan. \href{https://arxiv.org/abs/2206.14431}{Open problem: Properly learning decision trees in polynomial time?} COLT 2022.
+\bibitem{almost} Same authors. \href{https://arxiv.org/abs/2109.00637}{Properly learning decision trees in almost polynomial time}. FOCS 2021.
+\bibitem{coding} C. Koch, C. Strassle and L.-Y. Tan. \href{https://arxiv.org/abs/2409.13096}{Fast decision tree learning solves hard coding-theoretic problems}.
+\bibitem{drucker} A. Drucker. \href{https://arxiv.org/abs/1005.0644}{Improved direct product theorems for randomized query complexity}.
+\bibitem{schedule} S. Zilberstein, F. Charpillet and P. Chassaing.
+\href{https://ijcai.org/proceedings/1999/144}{Real-time problem-solving with contract algorithms}. IJCAI 1999.
+\bibitem{product} A. Soltani Moakhar, F. Ghahremani, K. Banihashem and M. Hajiaghayi.
+\href{https://arxiv.org/abs/2605.12983v2}{Decision tree learning on product spaces}. ICML 2026.
+\bibitem{degree} N. Abdul-Hadi. \href{https://github.com/nazeeh111/open-mathematics/blob/134d3bf7cb45b7f9d2cfba83ca87894de0b153c3/problems/23-decision-tree-learning/degree-backdoors.pdf}{Proper learning after hidden restrictions to bounded binary degree}.
+\end{thebibliography}
+\end{document}
