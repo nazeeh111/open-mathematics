@@ -53,3 +53,15 @@ The [extension argument](seed-extension.md) was independently reviewed for the S
 c++ -O3 -std=c++17 fourbranch.cpp -o /tmp/ame25-fourbranch
 /tmp/ame25-fourbranch 100
 ```
+
+## Six-site separability graph, 3 December 2026
+
+An independent Codex reviewer checked the disjoint-pair rank argument, the product-basis and spin-flip proof excluding a three-edge path, the tensor-factor argument excluding three disjoint pairs, and the use of partial transpose in the star certificate. The path also has a separate 51-row exact inequality certificate. Run the following from the problem directory.
+
+```sh
+python3 -B six_count.py
+python3 -B six_count_direct.py
+python3 -B single_separable.py
+```
+
+The first program replays the compressed integer certificates for four- and five-edge stars, a path and two incident edges plus a disjoint edge. The second implementation expands all labelled elementary subsystem masks for both stars. On the four-edge star both obtain the same upper bound of −486378899150884771/108 for a positive weighted sum of nonnegative sectors. The third checks feasibility for one distinguished six-set from exact rational moments. The direct dense Gram-matrix check on the previous 27-word code also passed for the four physical cuts tested by `six_word_cuts_search.py --dense --steps 0`. The formal problem statement and the supplied graph-state paper were rechecked on 3 December. Unrestricted existence remains open.

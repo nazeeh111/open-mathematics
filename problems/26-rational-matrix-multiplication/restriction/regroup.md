@@ -1,5 +1,7 @@
 # Recompressing shared factors after arbitrary five-channel embeddings
 
+[Square-input normalization](../width-eight/) extends these minima to arbitrary maps on the square input.
+
 Consider the four published $4\times4\times5$ schemes in the [restriction study](README.md).
 Fix the square input and apply arbitrary rational linear maps $F,G$ satisfying
 $F(B)G(C)=BC$. In an orientation with $F(B)=BL$, discard zero terms, group

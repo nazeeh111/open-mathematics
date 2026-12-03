@@ -2,6 +2,8 @@
 
 **Status on 3 December 2026.** Unrestricted recognition remains unresolved in this investigation. Given only the MV labels, recognition and witness construction take polynomial time in the width and the numbers of topological orders of the two strip hinge graphs. These counts may grow exponentially. A uniform horizontal seam also admits polynomial-time recognition. [Algorithm, proof and exhaustive checks](gap-runs.md) General inputs admit an exact search in $O^*(45.845^n)$ time and $O(n)$ working bits by encoding the three longitudinal paths. [Proof, numerical source and independent elementary bound](longitudinal-code.md) Two counterexamples identify information lost by a decomposition into overlapping strips.
 
+Spatial decomposition gives $2^{O(\sqrt m)}\operatorname{poly}(n)$ recognition for $m$ incomparable cell pairs. A weighted matching of distant unresolved hinge pairs can give a smaller exponent. [Proof, marked-order encoding and executable recognizer](spatial-conflicts.md)
+
 A complete matching page can be scheduled in polynomial time under arbitrary prescribed comparisons. This yields an exact $4^c\operatorname{poly}(n)$ recognizer when $c$ counts potential crossing pairs outside the chosen page. Independent two-comparison consequences of the four whole pages still miss a certified nofold. [Proof, parameter bounds and certificates](page-shell.md)
 
 An unknown middle-row order with at most $r$ physical runs after $k$ omissions can be tested in $n2^{O(r+k+t)}$ time, with $t$ the number of equal-sign triple centers. A linear-time count of splittable middle hinges supplies an input-only bound. [Proof, algorithms and sharp subsequence obstruction](middle-runs.md)
@@ -218,6 +220,8 @@ lean -o .build/PagePeeling.olean PagePeeling.lean
 LEAN_PATH=.build lean -o .build/PageSupport.olean PageSupport.lean
 LEAN_PATH=.build lean -o .build/PagePairNoFold.olean PagePairNoFold.lean
 LEAN_PATH=.build lean -o .build/PagePairSupport.olean PagePairSupport.lean
+lean -o .build/SpatialLocality.olean SpatialLocality.lean
+lean -o .build/SpatialAmalgamation.olean SpatialAmalgamation.lean
 LEAN_PATH=.build lean Audit.lean
 ```
 
