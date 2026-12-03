@@ -2,6 +2,8 @@
 
 **Theorem.** If a simplicial convex 3-polytope on $n$ vertices admits a vertex-only tetrahedralization with at most $n$ cells, then it admits one whose face-adjacency dual has a Hamiltonian path. The hypothesis is equivalent to at most three interior edges, by the ball count $t=n-3+i$ for $t$ cells and $i$ interior edges. For an arbitrary convex 3-polytope the same conclusion holds if the initial dual is not a cactus. In that case the construction below uses the original cells on its cyclic core. The condition is on the specified vertex tetrahedralization and allows interior coplanarities. [Cactus theorem](cactus.md) · [Two-edge theorem including nonsimplicial boundaries](../descent/interior-edges.md)
 
+The [path absorption argument](../descent/path-absorption.md) extends the conclusion to all nonsimplicial hulls, including cactus duals.
+
 ## Link cycles in the core
 
 The link of each interior edge is a simplicial circle, whose tetrahedra form a simple dual cycle. These cycles form a basis of the binary cycle space of the dual. Here is an independence proof allowing two interior edges to meet. A binary linear relation among the cycles would give a set of marked interior mesh edges with an even number in every interior mesh triangle. Boundary triangles have zero marked edges. The marking is thus a binary simplicial $1$-cocycle on the triangulated ball. The ball has zero first cohomology, so the marking is the coboundary of a vertex coloring. Every boundary edge is unmarked, the boundary graph is connected and every vertex belongs to it, forcing the coloring to be constant. This proves independence. The ball count gives dual cycle rank $i$, proving the basis assertion. In particular every dual edge outside the union of these cycles is a bridge.

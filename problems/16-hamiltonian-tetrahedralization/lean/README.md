@@ -123,3 +123,5 @@ Run `lean CollapsibleFill.lean` under Lean 4.19. It proves the triangle base cas
 ## Four boundary contacts on a cactus of edge stars
 
 Compile `CactusPorts.lean` with Lean 4.19. The finite tables decide which local pairings close a single cycle. `grammar_closure`, `ring_exists` and `marked_ring_exists` extend these choices to arbitrary patch depths, including a prescribed pair of contacts at a marked sector. The axiom audits report only `propext` and `Quot.sound`. The [identification of geometric meshes with this recursion and gluing across triangle sections](../factors/cactus.md) are written proofs.
+
+[CapAbsorption.lean](CapAbsorption.lean) checks the strict and flat [cap splice](../descent/path-absorption.md) as abstract ordered cell sets with explicit contact relations, for arbitrary lengths. Geometric realization and global assembly are outside this check. Run `lean CapAbsorption.lean` from this directory.
