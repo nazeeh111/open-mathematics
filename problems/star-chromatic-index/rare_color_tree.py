@@ -7,6 +7,7 @@ from collections import defaultdict, deque
 from itertools import combinations
 
 from pilot import accepts_constraints, direct_accepts, named_constraints
+from forest_transfers import color_cut
 from spare_surgery import apply_local, edge_layers, schedule
 
 
@@ -78,7 +79,7 @@ def glue_forest(edges, old, vertices, blank=5):
     """Recolor and glue an induced forest; return the complete new word.
 
     Each exterior cut terminal must have just one cut edge, be at distance
-    >=22 from the others outside the forest, and see no blank through N11 of
+    >=14 from the others outside the forest, and see no blank through N7 of
     its exterior incident edges. All old colors inside or across the cut are
     ignored. Exterior vertices need not be connected.
     """
@@ -101,22 +102,22 @@ def glue_forest(edges, old, vertices, blank=5):
     record = [old[e] for e in ext_ids]
     check_exterior(exterior, record)
     colors = list(old)
-    for e, c in zip(tree_ids, strong_forest(tree)):
+    for e, c in zip(tree_ids, color_cut(tree, inside, {x: frozenset(record[i] for i,edge in enumerate(exterior) if x in edge) for x in terminals}, blank)):
         colors[e] = c
     adj = adjacency(exterior)
     claimed = set()
     for x, (cut, inner) in terminals.items():
         _, dist = paths_from(adj, [x])
-        if any(dist.get(y, 22) < 22 for y in claimed):
+        if any(dist.get(y, 14) < 14 for y in claimed):
             raise ValueError("Exterior terminals are too close")
         claimed.add(x)
         layers = edge_layers(exterior, x)
-        if any(old[ext_ids[i]] == blank for i, d in layers.items() if d <= 11):
+        if any(old[ext_ids[i]] == blank for i, d in layers.items() if d <= 7):
             raise ValueError("Requested local vacancy is occupied")
         arms = {old[ext_ids[i]] for i, d in layers.items() if d == 0}
         forbidden = {colors[e] for e in tree_ids if inner in edges[e] and e != cut}
         moves = schedule(blank, arms, colors[cut], forbidden)
-        if len(moves) > 5:
+        if len(moves) > 3:
             raise AssertionError("Transfer bound exceeded")
         apply_local(record, layers, moves)
     for e, c in zip(ext_ids, record):
@@ -158,7 +159,7 @@ def near_spare_repair(edges, old, center, blank, spokes, outside):
 def restore_rare(edges, old, center, blank=5, trace=None):
     """Restore the deleted cubic center. Check the actual cut and local hypotheses.
 
-    Guaranteed for a simple graph of girth >=12m+16 with 1<=m and at most m
+    Guaranteed for a simple graph of girth >=8m+12 with 1<=m and at most m
     exterior edges of color blank. Accepts lower girth when the required actual
     distances still hold. An optional list receives the successive forest sizes.
     """
@@ -188,7 +189,7 @@ def restore_rare(edges, old, center, blank=5, trace=None):
             tip = parent[tip]
         if trace is not None:
             trace.append(len(vertices))
-        limit = 12
+        limit = 8
 
 
 def replay():
@@ -204,7 +205,7 @@ def replay():
 
     # Three swallowed defects at the largest allowable successive steps.
     # Index j on the first path has nearer endpoint at distance j from 0.
-    for positions, expected in [([4,16,28], [5,17,29]), ([3], [4]), ([12], []), ([], [])]:
+    for positions, expected in [([4,12,20], [5,13,21]), ([3], [4]), ([12], []), ([], [])]:
         old = original.copy()
         for i in positions:
             old[i] = 5

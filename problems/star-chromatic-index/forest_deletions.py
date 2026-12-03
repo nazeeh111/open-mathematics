@@ -4,7 +4,7 @@ from itertools import combinations
 
 
 def cover_by_forest(edges, holes):
-    """Join components at distance at most 23. Return the grown vertex set."""
+    """Join components at distance at most 15. Return the grown vertex set."""
     adjacency = defaultdict(set)
     for u, v in edges:
         adjacency[u].add(v)
@@ -29,7 +29,7 @@ def cover_by_forest(edges, holes):
             queue = deque((v, 0) for v in sorted(comp))
             while queue and path is None:
                 u, dist = queue.popleft()
-                if dist == 23:
+                if dist == 15:
                     continue
                 for v in sorted(adjacency[u]):
                     if v in parent:
@@ -97,19 +97,19 @@ def replay():
     edges = [(i,(i+1)%n) for i in range(n)] + [(i,n+i) for i in range(n)]
     colors = [i%3 for i in range(n)] + [3]*n
     verify_two_colors(edges, colors)
-    for holes in [{0,22,60}, {0,23,46}, {0,24,48}]:
+    for holes in [{0,14,60}, {0,15,30}, {0,16,32}]:
         old = [None if u in holes or v in holes else c for (u,v),c in zip(edges, colors)]
         forest = cover_by_forest(edges, holes)
         result = restore(edges, holes, old)
         assert holes <= forest
         verify_two_colors(edges, result)
         print('holes', sorted(holes), 'forest order', len(forest), 'verified')
-    # Test every possible residual arc of a cycle of length 23k with
-    # equally spaced holes. No arc avoiding the holes can have 23 vertices.
+    # Test every possible residual arc of a cycle of length 15k with
+    # equally spaced holes. No arc avoiding the holes can have 15 vertices.
     for k in range(1,6):
-        n = 23*k
-        holes = set(range(0,n,23))
-        assert all(any((i+j)%n in holes for j in range(23)) for i in range(n))
+        n = 15*k
+        holes = set(range(0,n,15))
+        assert all(any((i+j)%n in holes for j in range(15)) for i in range(n))
 
 
 if __name__ == '__main__':

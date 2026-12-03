@@ -161,3 +161,8 @@ certification requirements and publication conditions. OpenAI Codex
 developed the arguments, finite classifications and implementations.
 A separate Codex reviewer rederived the exceptional cost orbit and
 checked the tree transfer and window arguments.
+
+Lean 4.33.1 kernel-checked both list thresholds in [SixLists.lean](SixLists.lean).
+Run `lean SixLists.lean`. Its two axiom reports contain propext,
+Classical.choice and Quot.sound. The local lists must still be realized
+in the actual graph by the written arguments above.
