@@ -11,6 +11,8 @@
 | All $1\le k\le T\le16$ | $v_{k,T+1}<v_{k,T}$ | [Complete coverage and exact replay](ordered-cuts/finite-search/triangle/README.md) |
 | Two selections, from two through seven draws | $v_{2,T+1}<v_{2,T}$ for $2\le T\le6$ | [Exact word game](ordered-cuts/README.md) · [Five-to-four transfer](ordered-cuts/five-to-four/README.md) · [Rational intervals](ordered-cuts/six-and-seven/README.md) |
 
+A [change to the highest body atom](extremal/atom-transfer/README.md) gives an explicit positive margin in the adjacent comparison. The [best extension preserving the short Bellman calls](extremal/atom-transfer/fixed-calls.md) requires only $k$ additional real variables.
+
 Every [normalized minimizing sequence](extremal/uniqueness.md) converges to the same body and escaped mean. Its limiting ratio at the next horizon is strictly smaller for [one rejection through 100 short draws](one-rejection/transfer/README.md). [Independent review](extremal/uniqueness-review.md)
 
 A [uniform finite-horizon bound](near-capacity/growing-rejections.md) guarantees at least a constant times $\sqrt R$ strict decreases among the first $R\le k$ steps. Infinitely many fixed rejection counts also give strict decrease for every sufficiently large capacity.
