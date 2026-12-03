@@ -66,3 +66,17 @@ The two closure sequences are 637 → 2 → 2 and 2383 → 1 → 1. A separate c
 ## Boundary of the argument
 
 In dimension fifteen the same split equations, profile restrictions, six-label exclusion and transposition identities admit rational arrays with zero full-support count. The [rational table](feasible_cross15.json) and [independent exact check](check15.py) give a boundary for this relaxation. Its status concerns the linear constraints; no invertible matrix realizing it is known here.
+
+## Lean 4.19 replay
+
+From the sibling `lean` directory, build `SplitWeights`, `SplitCertificate`, `TraceShell` and `GraphTransform` in that order with `LEAN_PATH=. lean -o Name.olean Name.lean` for each module. Then run:
+
+```sh
+python3 emit_fourteen.py ../dimension14/cert14-one.json | cmp - FourteenWeights.lean
+LEAN_PATH=. python3 replay_fourteen.py lean ../dimension14/.replay/kernel 2
+LEAN_PATH=. lean -o FourteenTable.olean FourteenTable.lean
+LEAN_PATH=. lean -DwarningAsError=true FourteenTransform.lean
+lean -DwarningAsError=true FourteenBlockTypes.lean
+```
+
+The 45 arithmetic equalities join into `AJTFourteen.cert14` using kernel reduction with no axioms. The matrix transform and the classification of all 625 two-by-two blocks have separate Lean proofs. The geometric reductions, the chart exhaustion and the deduction of the final matrix theorem from these pieces remain outside the Lean proof.

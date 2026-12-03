@@ -41,9 +41,11 @@ def inventory(h, transpose):
     return result
 
 
-def verify(path):
+def verify(path, objective="existence"):
     cert = json.loads(Path(path).read_text())
-    n = 14
+    if objective not in ("existence", "five", "mixed"):
+        raise ValueError("Unknown objective")
+    n = 14 if objective == "existence" else 15
     if cert['n'] != n or cert['allowed'] != [[0,4,0,0,1]]:
         raise ValueError('Unsupported dimension or support restriction')
     scale = cert['scale']
@@ -54,7 +56,12 @@ def verify(path):
     pairs = list(combinations_with_replacement(range(n+1),2))
     # Subtract each equation from scaled W[n,n], leaving explicit residual costs.
     coeff = {(k,i,j): 0 for k in (0,1) for i,j in pairs}
-    coeff[0,n,n] = scale
+    if objective == "existence":
+        coeff[0,n,n] = scale
+    else:
+        coeff[1,2,3] = scale
+        if objective == "five":
+            coeff[1,1,4] = scale
     bound = 0
     for k in (0,1):
         for i in range(n+1):
@@ -94,6 +101,9 @@ def verify(path):
         end,mixed=moments[k]
         for h in shapes:
             z,s,t,*r = h
+            if n == 15 and (min(n-z-s,n-z-t) < (6 if k == 0 else 4) or
+                            n-z-max(r) < (5 if k == 0 else 3)):
+                continue
             if k == 1 and n-z <= 4:
                 continue
             if k == 0 and any(n-z-x == 5 and
@@ -107,19 +117,20 @@ def verify(path):
     for (k,i,j),c in coeff.items():
         if i == 0:
             bound += int(j == 0)*c
-        elif (k == 0 and i+j <= 6) or (k == 1 and (j <= 2 or (i,j) == (1,3))):
+        elif (k == 0 and (i+j <= 6 or (n == 15 and i == j == n))) or (k == 1 and (j <= 2 or (i,j) == (1,3))):
             continue
         else:
             bound += min(0,c)*min(shell[i],shell[j])
     if bound != cert['lower'] or bound <= 0:
         raise ValueError(f'Invalid lower numerator {bound}')
-    print(f'{len(shapes)} profiles per orientation, {len(cert["multipliers"])} equations, W[14,14] >= {bound}/{scale}')
+    label = {'existence':'W[14,14]', 'five':'V[1,4]+V[2,3]', 'mixed':'V[2,3]'}[objective]
+    print(f'{len(shapes)} profiles per orientation, {len(cert["multipliers"])} equations, {label} >= {bound}/{scale}')
     return bound
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 3:
-        raise SystemExit('Usage: python3 verify_cross14.py CERTIFICATE DERIVED_SIGNATURES')
+    if len(sys.argv) not in (3,4):
+        raise SystemExit('Usage: python3 verify_cross14.py CERTIFICATE DERIVED_SIGNATURES [existence|five|mixed]')
     if json.loads(Path(sys.argv[2]).read_text()) != [[0,4,0,0,1]]:
         raise ValueError('Derived signatures do not match the certificate')
-    verify(sys.argv[1])
+    verify(sys.argv[1],sys.argv[3] if len(sys.argv) == 4 else "existence")

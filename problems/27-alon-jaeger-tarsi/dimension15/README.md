@@ -1,0 +1,37 @@
+# Restrictions in dimension fifteen over F₅
+
+The unrestricted order-fifteen case remains open here. Assume it is a counterexample. The [dimension-fourteen theorem](../dimension14/README.md) makes it least-dimensional. The labelled evaluation code C is the graph of A and the dual D is the code of dependencies between labels. The counts below concern inclusion-minimal dependent sets of labels, called circuits.
+
+## Five-element circuits
+
+With W₁₅,₁₅=0, the order-fourteen proof supplies the shell margins, split MacWilliams transform, endpoint and mixed-word incidence equations, and transposed submatrix inventory identities at n=15. Its geometric profile restrictions are dimension-independent for a least counterexample. The endpoint and mixed-weight cells of the primal graph start at weights six and five respectively. For the dual graph they start at four and three. Consequently profiles violating these lower weights have zero multiplicity. With these hypotheses the same residual-coefficient test as in the preceding proof gives
+
+$$V_{1,4}+V_{2,3} \ge 10750132276210048552160/100000000000000000000,\qquad V_{2,3} \ge 8505544553685807882932/100000000000000000000.$$
+
+For precision the exact integer numerators at the scales supplied in the two files are printed by the following commands. A weight-five support is a circuit, with four scalar multiples. Symmetrization adds both orientations and divides by two. The total number of five-circuits is therefore (V₁,₄+V₂,₃)/2 and the number split two versus three is V₂,₃/2. The bounds force at least 54 circuits in total and 43 of mixed type in every complementary-basis presentation. Each mixed circuit contains six pairs consisting of an input label and an output label. There are only 225 such pairs, while 43·6=258. At least two mixed circuits meet on both sides.
+
+Run from here after the preceding dimension-fourteen replay:
+
+```sh
+python3 ../dimension14/verify_cross14.py n15-five.json ../dimension14/.replay/single.json five
+python3 ../dimension14/verify_cross14.py n15-mixed.json ../dimension14/.replay/single.json mixed
+```
+
+## A restriction on the primal code
+
+The evaluation code of any such counterexample must in fact have minimum distance at least **eight**. The argument uses the auxiliary theorem that a loopless list of rank t≤10 over F₅ admits a nonzero evaluation on every label whenever each sublist X has at most 2 rank(X)+1 labels. This holds in particular for two independent lists plus one extra form. Its proof uses flat reductions and eleven exact code-enumerator certificates. [One-extra-form theorem and replay](../small-covers/ten_cover.md)
+
+A rank-five flat cannot contain eight labels. Its rank-three dependency code would give eight distinct projective points in PG(2,5) with no four collinear. They admit a partition into two sets of four with no three collinear. This allows compression into two directions, and a dense sublist in the quotient is excluded by the flat and minimum-distance bounds. Together with the rank-ten theorem this gives at least three units of slack in every proper flat of rank at least three. Three suitably chosen active labels of a weight-seven direction can now be made to agree. A nonzero sum test on the five remaining evaluations produces an admissible shift. [Proof of the flat and distance bounds](../small-covers/slack.md)
+
+For the auxiliary enumeration `python3 ../small-covers/arc.py`, any admissible eight-point set contains a projective frame. Start with three noncollinear points. The union of the lines joining the three pairs contains at most six selected points, so a fourth lies on none of those lines. Projective coordinates identify the four with the standard frame. The checker examines all 17,550 completions of that frame and finds 6,690 satisfying the line bound. Every such completion has between four and nineteen admissible partitions.
+
+## Limit of the counting argument
+
+The [exact rational table](feasible_line15.json) still has zero full-support count after imposing primal distance eight, the profile and transposition identities, and the subset and projected-line occupancy tests. These quantities are rational averages. No matrix realizing them is known. Run from this directory:
+
+```sh
+python3 ../dimension14/check15.py feasible_line15.json
+python3 check_local_caps.py feasible_line15.json
+```
+
+The second checker counts incidences by summing over coordinate subsets T of size b. A fixed support of size w lies in exactly binom(15−w,b−w) such subsets. For a column contained in T there are at most b−4 other contained columns by the proper-flat slack bound applied to the span of the coordinate axes in T. For a column outside T, adjoining its line modulo T gives rank b+1 and at most b−2 other columns in that span when b+1 is proper and at least three. Pair profiles count membership in this span by testing the four mixed directions and the opposite endpoint. The replay checks 354 inequalities over the rationals.
