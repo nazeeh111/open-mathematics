@@ -145,3 +145,5 @@ The [limiting density of common upper-tail descents](chain-density.md) holds uni
 Every proper module of a strong counterexample occupies less than [the fraction (√8−1)/(√8+1)](module-short-paths.md) of its vertices.
 
 Through order nine every [nearest transitive target](median-descent.md) has a strictly cycle-decreasing shortest route.
+
+The [unique longest backward edge](median-longest-obstruction.md) can increase the total at a median order with exactly one backward triangle.

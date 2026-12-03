@@ -131,3 +131,7 @@ From the problem directory run `lean lean/TritCandidate.lean` using Lean 4.19.0.
 ## Propagation of common support
 
 Lean 4.19 checks `lean MarginalCompatibility.lean`. Its propagation theorem proves that a common fixed vector for the four starting projectors is fixed by all 35 anchored five-site projectors under the specified product identities. Kernel reduction verifies the finite exchanges. The trace-one reconstruction and the cubic test are in the [projector criterion](../marginal-compatibility.md).
+
+## Six-quhex code
+
+Lean 4.19 checks `lean SixWords.lean` from this directory. Kernel computation proves the pair-error syndrome criterion for the explicit 27 words on all 15 pairs, with no axioms for the finite certificate. The graph-state and error-detection implications are in [six-words.md](../six-words.md). With Mathlib, `lake env lean SixSector.lean` proves the purity inequality and equality conditions from the nonnegative support-energy identity in [six_sector.md](../six_sector.md).

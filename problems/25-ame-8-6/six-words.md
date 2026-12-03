@@ -37,3 +37,5 @@ python3 -B six_words.py
 python3 -B six_words_repair.py
 python3 -B six_words_search.py
 ```
+
+[Lean 4 verification](lean/SixWords.lean) checks both graph encodings, all pair-error image dimensions and all 27 distinct combined quotient labels for every erased pair. The finite theorem has no axioms. The [purification analysis](six_word_cuts.md) also excludes perfectness of each of the other 20 cut pairs for this particular code.

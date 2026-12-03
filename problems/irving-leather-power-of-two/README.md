@@ -12,7 +12,24 @@
 
 [Seven fixed lists](fixed-xor-seven.md) · [Stable-list test](xor-subsequence.md) · [Exact Fibonacci maximum](circular-forest.md) · [Two exceptions to circular order](circular-exceptions.md)
 
-**The unrestricted order-eight maximum lies between 268 and 311.** The [aligned-cut calculation](aligned-tail.md) gives at most 266 matchings when at most 59 stable pairs occur. Even attaining 268 therefore requires at least 60 stable pairs and normalized rotation width four. In fact [width at most three gives at most 252](sparse-width3.md). The [combined calculation](joint-cut.md) gives ceilings of 280, 281, 290, 293 and 311 at stable-pair budgets 60 through 64 respectively. A normalized profile with [at most one full cut](unique-cut.md) has at most 252 stable matchings. Distinct cuts form a [distributive lattice](cut-lattice.md). Its sharp maximum is [25 full cuts](maximum-cuts.md). Equality forces complementary ranks. The exact maxima at cut ranks [ten, eleven and twelve](rank-ten.md) are 250, 254 and 268. At [rank nine](cut-chain-search.md) the maximum is 230. The [middle-cut bound](two-cuts.md) excludes ranks up through two. The [exact-survivor calculation](rank-three.md) gives at most 261 at rank three and 266 at rank four. Thus a counterexample must have normalized cut-lattice rank between five and eight. The [aligned split table](aligned-tail-splits.json) leaves 34 possible cost pairs for a most-balanced cut. The [earlier unrestricted bound](sparse-upper.md) gives the normalization and initial estimates. Lean verifies the [cut identity](lean/FourCut.md) and [missing-factor arithmetic](lean/MissingFactors.md).
+**At order eight the unrestricted maximum is between 268 and 311.** The [aligned-cut calculation](aligned-tail.md) gives at most 266 matchings when at most 59 stable pairs occur. Reaching 268 therefore requires at least 60 stable pairs and normalized rotation width four. The [combined budget table](joint-cut.md) gives ceilings of 280, 281, 290, 293 and 311 at budgets 60 through 64. The [aligned split table](aligned-tail-splits.json) leaves 34 possible cost pairs for a most-balanced cut.
+
+A full cut consists of four incomparable swaps. Its **rank** in the table below means the number of strict advances in a longest chain of full cuts, measured after normalization. The possible ranks of a size-eight counterexample have narrowed to **five through eight**.
+
+| Full-cut lattice | Stable matching count | Evidence |
+|---|---:|---|
+| No full cut, or rank 0 | ≤252 | [Width-three and unique-cut checks](unique-cut.md) |
+| Rank 1 or 2 | ≤252 | [Two-cut comparisons](two-cuts.md) |
+| Rank 3 | ≤261 | [Exact surviving cuts](rank-three.md) |
+| Rank 4 | ≤266 | [Exact surviving cuts](rank-three-exact.txt) |
+| Rank 5 | ≤290 | [Directional bounds](rank-five.md) |
+| Rank 6 | ≤308 | [Directional bounds](rank-five.md) |
+| Rank 7 | ≤307 | [Both middle cuts](odd-middle.md) |
+| Rank 8 | ≤311 | [Unrestricted ceiling](aligned-tail.md) |
+| Rank 9 | Exactly 230 | [Exhaustive search and witness](cut-chain-search.md) |
+| Ranks 10, 11 and 12 | Exactly 250, 254 and 268 respectively | [Exhaustive search and witnesses](rank-ten.md) |
+
+The [cut lattice](cut-lattice.md) has at most [25 full cuts](maximum-cuts.md); equality forces complementary ranks. The [underlying sparse-market proof](sparse-upper.md) gives the normalization and initial estimates. [Lean verification scope](lean/README.md).
 
 With [six fixed men's lists](fixed-six.md), the maximum is 268 for all seven choices of the free pair's XOR difference if there are at least 26 rotations.
 

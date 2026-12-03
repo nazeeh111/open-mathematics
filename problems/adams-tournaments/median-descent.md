@@ -25,3 +25,5 @@ Without a return the two endpoints have identical exterior incidences to every o
 **Boundary of the shortcut argument.** The Paley tournament on seven vertices has exactly one backward triangle in the residue order, at positions 0,3,6, and every arc has a two-edge shortcut. Hence the shortcut-free proof cannot extend directly even to one backward triangle. Direct counting shows every arc in this example nevertheless decreases every cycle length. [Independent order and cycle control](median-control.py) · [Results](median-control.txt)
 
 Reproduce with `c++ -O3 -std=c++17 median-descent.cpp -o median-descent.local`, then `./median-descent.local 9 | diff - median-descent.txt` and `python3 median-control.py | diff - median-control.txt`.
+
+[An order-25 obstruction](median-longest-obstruction.md) shows that the unique longest backward edge of a median order can increase the total even with exactly one backward triangle.
