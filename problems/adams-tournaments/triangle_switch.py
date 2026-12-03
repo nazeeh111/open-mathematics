@@ -58,6 +58,31 @@ def main():
                 dual = sum(cycle_counts(switch(other,[edge])))-after
                 assert d+dual == -2-q[i]-r[i]
             assert after-before == sum(ds)+(sum(q)+sum(r))//2+3
+            counts = {bits: cycle_counts(switch(rows, [e for j,e in enumerate(edges)
+                                                       if bits >> j & 1]))
+                      for bits in range(8)}
+            weights = {}
+            for i,j in combinations(range(3),2):
+                b = next(iter(set(edges[i]) & set(edges[j])))
+                a,c = sorted(set(triple)-{b})
+                lengths = [0]*6
+                def path(start, target, used):
+                    if start == target:
+                        lengths[len(used)+1] += 1
+                        return
+                    for w in range(5):
+                        if w != b and w not in used and rows[start] >> w & 1:
+                            path(w,target,used | {w})
+                path(a,c,{a})
+                path(c,a,{c})
+                weights[i,j] = lengths
+            for bits, vector in counts.items():
+                active = [i for i in range(3) if bits >> i & 1]
+                for length in range(3,6):
+                    predicted = counts[0][length] + sum(
+                        counts[1 << i][length]-counts[0][length] for i in active)
+                    predicted += sum(weights[pair][length] for pair in combinations(active,2))
+                    assert vector[length] == predicted
             checked += 1
     print("labeled tournaments",1 << len(pairs),"directed triangle choices",checked)
 
