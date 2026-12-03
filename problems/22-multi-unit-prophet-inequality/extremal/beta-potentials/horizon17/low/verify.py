@@ -21,7 +21,7 @@ def short_lower(record, search):
     capacity, unit = record["k"], record["scale"]
     return min(
         bound for bound, _, _ in search["primal_intervals"](
-            capacity, SHORT, [Q(value, unit) for value in record["primal"]],
+            capacity, record["n"], [Q(value, unit) for value in record["primal"]],
             [Q(q) for q in record["grid"]],
         )
     )
@@ -37,7 +37,7 @@ def long_upper(record, benchmark):
     assert sum(layer_weights.values()) == unit
 
     layers = [
-        (q, Q(layer_weights[q], unit) / benchmark(capacity, SHORT, q))
+        (q, Q(layer_weights[q], unit) / benchmark(capacity, record["n"], q))
         for q in sorted(layer_weights)
     ]
     height = sum(width for _, width in layers)
@@ -59,7 +59,7 @@ def long_upper(record, benchmark):
              for mass, reward in law if mass]
     future_scale = 1
     values = [0] * (capacity + 1)
-    for _ in range(LONG):
+    for _ in range(record["n"]+1):
         prior = values
         values = [0] + [
             sum(mass * max(prior[j], reward * future_scale + prior[j - 1])
@@ -68,7 +68,7 @@ def long_upper(record, benchmark):
         ]
         future_scale *= mass_unit
     online = Q(values[capacity], reward_unit * future_scale)
-    prophet = sum(width * benchmark(capacity, LONG, q) for q, width in layers)
+    prophet = sum(width * benchmark(capacity, record["n"]+1, q) for q, width in layers)
     assert prophet > 0
     return online / prophet
 
