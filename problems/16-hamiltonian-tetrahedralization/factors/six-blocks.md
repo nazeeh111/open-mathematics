@@ -4,6 +4,8 @@ Take a vertex-only tetrahedralization of a convex 3-polytope whose face-adjacenc
 
 **Reduction.** Except possibly for a pair of blocks of ranks five and one, the polytope admits a Hamiltonian vertex tetrahedralization. In the exceptional partition the rank-five block must be one of the six marked abstract kernels 15, 16, 19, 26, 27 or 31 of the [rank-five catalogue](rank5-cell.md). Its common tetrahedron with the rank-one ring lies in one of its nonempty degree-two runs. These are necessary conditions on a failed mesh. The calculation does not exhibit a polytope failing every mesh.
 
+The subsequent [marked-ring calculation](six-leaf.md) handles all six possible kernels and completes the articulated case.
+
 ## Joining block traversals
 
 By the [convex articulation theorem](articulation-chambers.md), the tetrahedra of each block form a convex subpolytope, two consecutive blocks overlap in precisely their shared tetrahedron $X$, and the two faces of $X$ exposed toward the other block are strict triangular facets. The block-cut tree has precisely two blocks incident to an articulation cell. Suppress its articulation nodes when describing the tree below. Different incident edges at a block represent different tetrahedra. The cycle ranks of the blocks sum to six.
