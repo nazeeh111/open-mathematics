@@ -1,6 +1,6 @@
 # Rational 4×4 matrix multiplication in at most 47 products
 
-**Partial result.** Every sum of up to ten terms from either verified 48-product scheme has rational tensor rank equal to its term count. A 47-product construction can retain at most 37 complete summands from either seed. [Proof, exact census and replay](ten-local.md)
+**Partial result.** Every sum of up to ten terms from either verified 48-product scheme has rational tensor rank equal to its term count. A 47-product construction can retain at most 37 complete summands from either seed. [Proof, exact census and replay](ten-local.md) · [Twelve-slot result inside the DPS core](core-local.md)
 
 [Five outside products](deformation/slice-budget.md) are necessary relative to the paired span of two generic DPS copies.
 
