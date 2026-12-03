@@ -68,4 +68,45 @@ theorem positive_iff (h : Histogram) (q : Nat → Int) (nonzero : q 0 ≠ 0)
   exact ⟨fun hp => Nat.pos_of_ne_zero (fun hz => by simp [hz] at hp),
     fun hp => Nat.mul_pos hp pos⟩
 
+/-- Two-sided bounds on weighted zero mass, valid before an annihilator is found. -/
+theorem early_bounds (h : Histogram) (f : Nat → Nat) :
+    massAtZero h * f 0 ≤ integral f h ∧
+    integral f h ≤ massAtZero h * f 0 + integral (fun x => x * f x) h := by
+  induction h with
+  | nil => simp [massAtZero, integral]
+  | cons entry tail ih =>
+    rcases entry with ⟨x,w⟩
+    change (w * (if x = 0 then 1 else 0) + massAtZero tail) * f 0 ≤
+      w * f x + integral f tail ∧ w * f x + integral f tail ≤
+      (w * (if x = 0 then 1 else 0) + massAtZero tail) * f 0 +
+      (w * (x * f x) + integral (fun y => y * f y) tail)
+    by_cases hx : x = 0
+    · subst x
+      simp only [ite_true,Nat.mul_one,Nat.zero_mul,Nat.mul_zero,Nat.zero_add,Nat.add_mul]
+      omega
+    · have le : 1 ≤ x := by omega
+      have point := Nat.mul_le_mul_left w (Nat.mul_le_mul_right (f x) le)
+      simp only [Nat.one_mul] at point
+      simp only [if_neg hx,Nat.mul_zero,Nat.zero_add]
+      omega
+
+theorem early_no (h : Histogram) (q : Nat → Int)
+    (test : integral (square q) h < square q 0) : massAtZero h = 0 := by
+  have bound := (early_bounds h (square q)).1
+  by_cases hz : massAtZero h = 0
+  · exact hz
+  · have le : 1 ≤ massAtZero h := by omega
+    have contra := Nat.mul_le_mul_right (square q 0) le
+    simp only [Nat.one_mul] at contra
+    omega
+
+theorem early_yes (h : Histogram) (q : Nat → Int)
+    (test : integral (fun x => x * square q x) h < integral (square q) h) :
+    0 < massAtZero h := by
+  have bound := (early_bounds h (square q)).2
+  by_cases hz : massAtZero h = 0
+  · simp only [hz,Nat.zero_mul,Nat.zero_add] at bound
+    omega
+  · omega
+
 end MapFolding.CrossingMomentExtraction
