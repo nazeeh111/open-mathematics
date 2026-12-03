@@ -101,3 +101,7 @@ In the same pinned mathlib 4.19.0 environment as TriangularPrism, run `lake env 
 ## Cyclic directions and the bipartite example
 
 Using the same pinned mathlib 4.19.0 environment, run `lake env lean /absolute/path/to/CyclicDirections.lean`. The file checks the even and odd index classes, sums modulo 2m, and the composition of two odd reflections. Its finite computations check the octagon labels for K₄,₄ and the shared decagon palette. HarmonicCrownWall checks the normalized t=0 anchor case; it does not cover the other 19 exceptional values or the open intervals. The convex-hull and Fourier proofs and the full harmonic crown exclusion are described in [the proof and exact replay](../bipartite-palettes.md).
+
+## Eleven-vertex certificate
+
+Run `python3 palette/eleven_lean.py` from the problem folder with Lean 4.19.0 on PATH. The driver supplies the generated graph and coordinate records to ElevenCoordinates. Lean checked all 3,853 placements, reporting propext, Lean.ofReduceBool and Quot.sound. The reduction and catalogue coverage are in the [minimum-order proof](../eleven-vertices.md).

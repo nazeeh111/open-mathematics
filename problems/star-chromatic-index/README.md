@@ -65,3 +65,5 @@ A [follow-up structural attempt](parallel-replacement.md) gives an exact boundar
 [Subdivisions and vertex partitions](subdivision-ports.md) proves exact four-color bounds for once-subdivided simple cubic bipartite graphs and gives sufficient six-color conditions using longer crossing threads.
 
 [Reconstruction from vertex palettes](palette-incidence.md) gives a linear-time exact test and count for prescribed palettes. On a connected simple cubic graph at most two colorings realize them.
+
+[A frozen seven-coloring of the Heawood graph](heawood-compression.md) requires six edge changes to reach six colors. Even on covers, changes confined to two original color classes cannot eliminate a color.
