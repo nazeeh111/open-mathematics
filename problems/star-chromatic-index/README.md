@@ -67,3 +67,5 @@ A [follow-up structural attempt](parallel-replacement.md) gives an exact boundar
 [Reconstruction from vertex palettes](palette-incidence.md) gives a linear-time exact test and count for prescribed palettes. On a connected simple cubic graph at most two colorings realize them.
 
 [A frozen seven-coloring of the Heawood graph](heawood-compression.md) requires six edge changes to reach six colors. Even on covers, changes confined to two original color classes cannot eliminate a color.
+
+[Unbounded bridge-port repairs](recursive-bridge-ports.md) proves that extending a prescribed six-coloring across one bridge can require changes arbitrarily far into either shore, even for simple cubic graphs of arbitrarily large girth that admit six colors.

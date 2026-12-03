@@ -636,6 +636,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 [Heawood seven-color compression](problems/star-chromatic-index/heawood-compression.md) gives an exact six-edit distance and a three-class minimum that persists on finite covers.
 
+[Unbounded bridge-port repairs](problems/star-chromatic-index/recursive-bridge-ports.md) gives arbitrarily high-girth one-bridge examples requiring unbounded repair radius and logarithmically many changes from prescribed shore colorings.
+
 <a id="apn-ccz"></a>
 
 ### APN family and CCZ-equivalence to permutations
