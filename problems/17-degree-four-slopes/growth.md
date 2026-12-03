@@ -57,3 +57,17 @@ Rotate the rows to horizontal lines. For each pair of rows and each nonhorizonta
 Take r=⌊(g−2)/2⌋. The radius-r ball is a tree since 2r+1<g, and its last level contains 4·3^(r−1) vertices. If d≤r/16, the count above is at most (34e)^(r/16) < 2ʳ. Indeed (r+d choose d)≤[e(1+r/d)]ᵈ and the function x log(2e(1+r/x)) is increasing for x>0. This contradicts distinctness and proves the inequality.
 
 In particular, on two independent rows the number of slopes grows at least linearly with the girth. The [quartic covers](four-slope-covers.md) have girth growing at least logarithmically with order and admit four slopes with free placement. They can be chosen bipartite by including K₄,₄ among the bases they cover. Each such graph admits proper two-row drawings: put its two parts on separate lines at distinct positions; every open edge segment lies strictly between the rows. Thus the restricted minimum grows at least logarithmically even though the ordinary minimum is exactly four. Allowing more independent rows still requires L of order at least the square root of the girth when k is fixed. The argument uses the prohibition on same-row edges because displacements along a row can have arbitrary length.
+
+### Allowing edges within the rows
+
+There is also a necessary condition when the rows may contain adjacent vertices. Keep k and L fixed and let the quartic girth g tend to infinity. In every such drawing on n vertices, the within-row edges form a spanning union of paths with **o(n) components**, counting isolated vertices as one-vertex paths. More precisely, if c is the number of these components, r=⌊(g−2)/2⌋ and D=k times the number of unordered pairs of rows, then
+
+$$
+\frac{c}{n}\le \frac{2\log(2^D {r+D\choose D})}{(r-1)\log 2}.
+$$
+
+Indeed each within-row edge joins consecutive points on its line. Thus there are n−c within-row edges. Delete them to obtain H. It has n+c edges and minimum degree at least two, since each original vertex has at most two within-row neighbors. At least c vertices have degree at least three in H: the degree excess above two totals 2c and each vertex contributes at most two. Under the uniform distribution on oriented edges of H, the head has degree at least three with probability at least 2c/(4n)=c/(2n).
+
+Start a nonbacktracking walk with a uniformly random oriented edge and take r−1 more steps, choosing uniformly among the permitted continuations. The oriented edge at every step is again uniform: for a given next edge with tail v, each of its deg(v)−1 possible preceding edges contributes the same probability divided by deg(v)−1. Conditional on the initial oriented edge, the average entropy of the remaining choices is therefore at least (r−1)c log(2)/(2n), by the entropy chain rule. From a fixed initial edge, distinct such walks have distinct endpoints: a repeated vertex or two diverging paths with the same endpoint would give a cycle of length at most 2r<g. All steps of H cross rows. The displacement count above bounds the endpoint set by 2^D times (r+D choose D), giving the stated inequality. This uses the nonbacktracking counting method of [Alon, Hoory and Linial](https://doi.org/10.1007/S003730200002).
+
+For fixed k,L the bound is O(log(g)/g). In particular, a family with girth tending to infinity and minimum spanning path-cover size at least a fixed positive fraction of its order cannot have both parameters bounded. An unrestricted drawing may use arbitrarily many rows.
