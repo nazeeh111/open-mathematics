@@ -64,7 +64,7 @@ The lower bound applies under the support constraints of a hypothetical least co
 
 ## Lean verification scope
 
-The [Lean arithmetic checker](../lean/ThirteenCertificate.lean) independently evaluates the residual sum over the weight cells and the column-pair profiles, using the seven signatures produced above. Its present proof uses compiled Lean evaluation (`native_decide`), with `Lean.ofReduceBool` as the trust dependency. The [finite character-sum proof](../lean/TraceShell.lean) and the [graph transform](../lean/GraphTransform.lean) prove the grouped split MacWilliams equality for actual counts for every rectangular five-element matrix and its transpose. The [coefficient bridge](../lean/CoefficientBridge.lean) instantiates that theorem with the certificate’s signed binomial formula through dimension thirteen. Its finite table comparison uses compiled Lean evaluation. The geometric deductions, chart enumeration and final assembly of the matrix theorem remain outside Lean. The earlier [dimensions 10–12 certificate equalities](../lean/SplitCertificate.lean) use kernel reduction with no axioms.
+The [kernel arithmetic checker](../lean/ThirteenDirect.lean) evaluates the residual sum over the weight cells and the column-pair profiles using the seven signatures produced above. It checks 28 weight rows and 14 profile sums by reduction, then adds those exact equalities. Lean reports that the joined theorem `AJTThirteenKernel.cert13` depends on no axioms. The separate [compiled checker](../lean/ThirteenCertificate.lean) computes the same numerator with `native_decide` and trusts `Lean.ofReduceBool`. The [finite character-sum proof](../lean/TraceShell.lean) and the [graph transform](../lean/GraphTransform.lean) prove the grouped split MacWilliams equality for actual counts for every rectangular five-element matrix and its transpose. The [coefficient bridge](../lean/CoefficientBridge.lean) instantiates that theorem with the certificate’s signed binomial formula through dimension thirteen. Its finite table comparison uses compiled Lean evaluation. The geometric deductions, chart enumeration and final assembly of the matrix theorem remain outside Lean. The earlier [dimensions 10–12 certificate equalities](../lean/SplitCertificate.lean) use kernel reduction with no axioms.
 
 From this directory, after generating the signatures, the following commands regenerate the data and check the supplied proof with Lean 4.19.0.
 
@@ -78,4 +78,5 @@ LEAN_PATH=. lean -o SplitCertificate.olean SplitCertificate.lean
 LEAN_PATH=. lean -DwarningAsError=true CoefficientBridge.lean
 lean -o ThirteenWeights.olean ThirteenWeights.lean
 LEAN_PATH=. lean -DwarningAsError=true ThirteenCertificate.lean
+python3 replay_thirteen.py lean ../dimension13/.replay/kernel
 ```
