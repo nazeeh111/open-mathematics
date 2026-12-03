@@ -662,7 +662,7 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 [Insertion from six colors](problems/star-chromatic-index/six-color-insertion.md) gives a sharp two-edit bound with different local vacancies and classifies the list sizes that guarantee simultaneous insertion. [Tree obstructions](problems/star-chromatic-index/six-list-trees.md) realize both failing boundary cases at arbitrary repair radius.
 
-[Rare colors at large girth](problems/star-chromatic-index/rare-color-tree.md) shows that girth at least 8m+12 suffices if a cubic-vertex deletion has a six-coloring with a color used at most m times. [Forest deletion bound](problems/star-chromatic-index/forest-deletions.md) shows that girth at least 15k+1 suffices if deleting k vertices leaves a star five-coloring.
+[Rare colors at large girth](problems/star-chromatic-index/rare-color-tree.md) shows that girth at least 4m+8 suffices if a cubic-vertex deletion has a six-coloring with a color used at most m times. [Forest deletion bound](problems/star-chromatic-index/forest-deletions.md) shows that girth at least 7k+1 suffices if deleting k vertices leaves a star five-coloring.
 
 <a id="apn-ccz"></a>
 

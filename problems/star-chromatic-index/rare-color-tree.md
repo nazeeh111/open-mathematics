@@ -2,11 +2,13 @@
 
 Let G be a finite simple subcubic graph, let v be cubic, and prescribe a star
 six-edge-coloring of H = G−v. Suppose some color σ occurs on at most m old
-edges, where m ≥ 1. **If the girth of G is at least 8m+12, then G has a
-star six-edge-coloring.** In particular girth 20 suffices for a singleton
+edges, where m ≥ 1. **If the girth of G is at least 4m+8, then G has a
+star six-edge-coloring.** In particular girth 12 suffices for a singleton
 color. Forests have infinite girth here. Old edges may be recolored.
 The absence of a short cycle is required only for the separation estimates
 below. This is a conditional result for simple graphs.
+
+The sharper bound uses the [one-transfer forest theorem](one-transfer-tree.md). The following auxiliary construction retains disjoint flank palettes.
 
 ## Gluing a forest using a local vacancy
 
@@ -73,33 +75,33 @@ mutually repeated colors across two spokes. Thus no new window alternates.
 
 Otherwise take a shortest path from v to an endpoint of a σ-edge at
 distance at most four. Its vertices form the initial T. While some σ-edge
-disjoint from T has an endpoint at distance at most 8 from T in G, add
+disjoint from T has an endpoint at distance at most 4 from T in G, add
 a shortest path from T to such an endpoint. Each added path attaches at
 just one existing vertex. It absorbs at least one further σ-edge by
 including its endpoint. After at most m−1 additions the tree of selected
-paths has at most D = 4+8(m−1) edges. Girth at least D+16 ensures it is
+paths has at most D = 4+4(m−1) edges. Girth at least D+8 ensures it is
 induced: a chord would close a cycle of length at most D+1. Two cut edges
 at the same exterior vertex would close a cycle of length at most D+2.
 Any exterior path between distinct cut terminals closes a cycle via the
 tree using at most D+2 further edges. Hence exterior terminal distances
-are at least 14. These arguments also apply to the initial tree alone.
+are at least six. These arguments also apply to the initial tree alone.
 
-At termination σ is absent on every exterior N₇(S(x)): an edge in this
-neighborhood has an endpoint at exterior distance at most 7 from x, and
+At termination σ is absent on every exterior N₃(S(x)): an edge in this
+neighborhood has an endpoint at exterior distance at most three from x, and
 x is adjacent to T. Every edge outside T carries its old color because
-v lies inside T. Apply the gluing result. This proves the assertion.
+v lies inside T. Apply the [one-transfer forest theorem](one-transfer-tree.md). This proves the assertion.
 
 **Spatial consequence.** If G is a minimum-order counterexample to the
 six-color conjecture, H has a star six-coloring by minimality. Fix any such
-coloring, any σ and m ≥ 1 with 8m+12 at most the girth. At least m+1
-distinct σ-edges have an endpoint within distance 4+8m of v in G. Indeed,
+coloring, any σ and m ≥ 1 with 4m+8 at most the girth. At least m+1
+distinct σ-edges have an endpoint within distance 4+4m of v in G. Indeed,
 the first absorption must be possible, and after absorbing the first j
 edges, 1 ≤ j ≤ m, the tree of selected paths still has at most
-4+8(j−1) edges. If no next absorption were possible, the same cut argument
+4+4(j−1) edges. If no next absorption were possible, the same cut argument
 would give the forbidden extension. If one step swallows multiple edges,
 count all such edges, which already have an endpoint in the current tree.
 In particular every color in every such H-coloring has global multiplicity
-at least 1+⌊(g−12)/8⌋ when the finite girth g is at least 20.
+at least 1+⌊(g−8)/4⌋ when the finite girth g is at least 12.
 
 ## Reproduction and verification scope
 
@@ -108,7 +110,7 @@ returns colors in the original edge order and checks every incident pair,
 simple four-edge path and four-cycle in the final graph. The main example
 uses three length-36 paths between the same two vertices, giving girth 72.
 One choice of the color-5 positions exercises both diameter increments of
-8 after the initial distance four. Other fixtures check a singleton, a
+4 after the initial distance four. Other fixtures check a singleton, a
 vacant color and the case in which all color-5 edges are far away. A separate
 disconnected forest gluing fixture is checked by direct four-edge subsets,
 including a deliberate invalid input with an occupied local vacancy.
@@ -139,4 +141,4 @@ The axiom report for the gluing theorem lists propext and Quot.sound.
 It verifies properness and the four-edge conditions across the actual
 cut in the named-edge multigraph model, assuming valid pendant-colored
 halves, agreement and disjoint opposite flanks. The construction of
-these halves at girth 8m+12 remains a written proof.
+these halves at girth 4m+8 remains a written proof.

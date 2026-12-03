@@ -159,7 +159,7 @@ def near_spare_repair(edges, old, center, blank, spokes, outside):
 def restore_rare(edges, old, center, blank=5, trace=None):
     """Restore the deleted cubic center. Check the actual cut and local hypotheses.
 
-    Guaranteed for a simple graph of girth >=8m+12 with 1<=m and at most m
+    Guaranteed for a simple graph of girth >=4m+8 with 1<=m and at most m
     exterior edges of color blank. Accepts lower girth when the required actual
     distances still hold. An optional list receives the successive forest sizes.
     """
@@ -182,14 +182,15 @@ def restore_rare(edges, old, center, blank=5, trace=None):
         if not close:
             if len(vertices) == 1:
                 return near_spare_repair(edges, old, center, blank, spokes, outside)
-            return glue_forest(edges, old, vertices, blank)
+            from leaf_transfers import glue_tree
+            return glue_tree(edges, old, vertices, blank)
         _, tip = min(close)
         while tip not in vertices:
             vertices.add(tip)
             tip = parent[tip]
         if trace is not None:
             trace.append(len(vertices))
-        limit = 8
+        limit = 4
 
 
 def replay():
@@ -205,7 +206,7 @@ def replay():
 
     # Three swallowed defects at the largest allowable successive steps.
     # Index j on the first path has nearer endpoint at distance j from 0.
-    for positions, expected in [([4,12,20], [5,13,21]), ([3], [4]), ([12], []), ([], [])]:
+    for positions, expected in [([4,8,12], [5,9,13]), ([3], [4]), ([12], []), ([], [])]:
         old = original.copy()
         for i in positions:
             old[i] = 5
