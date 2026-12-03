@@ -72,3 +72,5 @@ python3 feedback-chart/pencil/check_pair_nodes.py
 ```
 
 These calculations do not settle whether every input admits a successful first split somewhere on its full pencil.
+
+On a negative one-way discriminant, a regular split is exactly at threshold if and only if two of its three quaternionic output supports are complementary. [Proof from the three moving planes](directional-discriminator.md#what-a-threshold-split-means-on-a-feedback-required-input)

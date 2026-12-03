@@ -77,6 +77,15 @@ One direct expansion uses letters $r,s$ for $R,S$ and capitals for inverses. Exp
 
 For a fixed negative input, approaching perfect one-way success would produce a hollow ray: refine sender effects to rank one, then at least one normalized ray has conditional error tending to zero for uniform priors. Each ray has uniform conditional label priors by maximal entanglement. Compactness of the ray space and of the receiver's three-outcome POVMs yields an exact hollow ray at the limit. This contradicts the sign test. The conclusion applies even if the initiating party is randomized, since neither direction can attain success arbitrarily close to one.
 
+## What a threshold split means on a feedback-required input
+
+Suppose a regular [quaternionic pencil split](pencil-score.md) has three pairwise nonparallel pulled vectors. Write $n_0,n_1,n_2$ for its unit output axes. The three vectors $n_i+n_j$ lie in the three output moving planes: the pencil identity is $A_{ij}w=s_{ij}(n_i+n_j)$ with $s_{ij}\ne0$. For any two distinct pairs their dot product is the same number
+$$
+ 1+\sum_{i<j}n_i\cdot n_j
+   = (\|n_0+n_1+n_2\|^2-1)/2 .
+$$
+At the continuation threshold this vanishes. If all three pair sums are nonzero, their lines therefore supply the orthogonal representatives in the direction test. Hence on a negative-discriminant input every regular threshold split must have $n_i=-n_j$ for some pair. This condition means the two corresponding support projections are complementary; conversely such a pair gives score one. Along any continuous family of regular splits avoiding complementary supports on a fixed negative input the score stays strictly on one side of the threshold. This identifies where a continuous search can change from success to failure. Existence of a successful split somewhere on every negative input is still unproved.
+
 ## Reproduction and remaining question
 
 Run `python3 check_directional.py` in this folder. Holding the other eight parameters of the [balanced family](balanced-encodings.md) fixed, the test certifies opposite signs for $m_{21}=-1$ and $m_{21}=-3/2$. The first input has independent [hollow-ray certificates](adapted-splits/). The second and a relative neighborhood require feedback for exact discrimination if a protocol exists. Any unrestricted counterexample must have $\Delta<0$; deciding two-way LOCC on that region remains open.
