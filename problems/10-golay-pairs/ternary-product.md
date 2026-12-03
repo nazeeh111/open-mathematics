@@ -59,3 +59,5 @@ The determinant and compression arguments are direct. The cited papers establish
 [Integer product controls](ternary_product.py) check explicit binary outputs at lengths 10 and 20 and reproduce the support obstruction for the ten weight-17 representatives in the cited table.
 
 [Lean verification](lean/ternary-product-verification.md) derives both support translations, weight parity, and the twice-prime obstruction from the finite ternary input rows and their actual binary product.
+
+The [weight-13 seed calculation](weight13-product.md) forces descent to length $n/26$ for all seven weight-13 seeds in the published table under the specified operations.
