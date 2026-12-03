@@ -42,3 +42,17 @@ To test off-diagonal transitions, fix a bit pair D and a nonzero label differenc
 The [exact verifier](graph_label_erasure.py) enumerates all these rows and tests full column rank by reduction of the conjugated rows modulo seven with $\omega\mapsto2$. A nonzero maximal minor in this field proves full complex column rank. For all 162 nondegenerate choices after dropping the constant, every difference has full column rank on every one of the 28 bit pairs. The remaining 81 coefficient choices each leave at least one pair uncertified by this test.
 
 Consequently all cross terms vanish on every bit pair for the nondegenerate choices. Taking Q to be identity makes the nine normalized branches orthonormal. Together with the flat diagonal marginals, the equations say precisely that their span is a pure eight-qubit distance-at-least-three code of dimension nine. The exact upper bound is eight. This contradiction applies to the indicated nonlinear supports. [Anglès Munné and Huber, Table 1 and §4.2(a)](https://arxiv.org/html/2603.19901v1#S4.SS2)
+
+## Exhausting all functions in the chosen displacement direction
+
+Keep the same plane N and displacement h, and now allow *any* function from the nine points of the ternary plane into the ternary field. All six minimum-cut syndrome maps still cover the full syndrome grid. Adding a constant to f translates all graph labels, a product of single-site phase gates. Fixing the value at zero leaves 6,561 functions.
+
+The [enumeration](graph_label_functions.py) checks 753 representatives. Translating the argument by a plane vector and subtracting the resulting constant translates the physical label set by a common vector, after reindexing. This preserves difference multiplicities. In each erasure equation it also multiplies a row by a nonzero scalar, preserving rank. Enumerating each translation orbit explicitly therefore accounts for every normalized function.
+
+| Result | Normalized functions |
+|---|---:|
+| Disconnected difference graph, hence impossible | 162 |
+| Connected, all 28 pair erasures forced correctable, hence impossible | 4,410 |
+| Connected with at least one unresolved pair | 1,989 |
+
+Among the 1,989 remaining supports, 72 force correctability on 27 pairs. Nine force it on zero pairs by this off-diagonal test. The latter nine are the linear functions: their nine supports are planes, and direct evaluation on the nine linear functions gives zero fully certified pairs for each. No surviving support has been shown to realize the required binary encoding. These counts apply to this fixed plane and displacement direction. From the problem folder run `python3 -B graph_label_functions.py`.
