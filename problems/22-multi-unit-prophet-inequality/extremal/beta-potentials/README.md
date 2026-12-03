@@ -55,3 +55,5 @@ The stored arrays certify $\operatorname{val}(2,17)-\operatorname{val}(2,18)\ge0
 A different use of the same beta integral is to [transport the law between horizons](transport.md) while keeping the prophet reward exactly fixed. It proves a pointwise comparison for one choice. An explicit ordinary two-choice law shows why that transfer needs an additional argument at larger capacities.
 
 The [occupancy dual](occupancy.md) characterizes the value by allocating beta mass to a randomly visited live decision. [Deleting a uniform rejection](deletion-window.md) gives an interval outside which the shorter policy already attains the desired coverage. The [quadrature bounds](uniform-quadrature.md) give a pair of rational linear programs with a horizon-uniform integration error at fixed capacity. Two [longer-horizon certificates](long-range/README.md) verify strict decrease for the exact infima.
+
+An [independent beta multiplier on layer odds](odds-transport/README.md) preserves normalized prophet excess exactly. Its online ratio can rise across a [range of growing horizons and capacities](odds-transport/asymptotic.md).
