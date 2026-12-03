@@ -149,3 +149,5 @@ Through order nine every [nearest transitive target](median-descent.md) has a st
 The [unique longest backward edge](median-longest-obstruction.md) can increase the total at a median order with exactly one backward triangle.
 
 [One exceptional vertex permits shortest lengthwise descent to every nearest target; two suffice to defeat longest-first at order eleven.](median-apex.md)
+
+Deleting [four vertices to obtain a chain](feedback-four.md) permits strict total-cycle descent to transitivity while preserving that deletion set. The [transitive-module threshold](transitive-run-threshold.md) gives further tests for larger deletion sets.
