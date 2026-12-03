@@ -664,6 +664,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 [Rare colors at large girth](problems/star-chromatic-index/rare-color-tree.md) shows that girth at least 4m+8 suffices if a cubic-vertex deletion has a six-coloring with a color used at most m times. [Forest deletion bound](problems/star-chromatic-index/forest-deletions.md) shows that girth at least 7k+1 suffices if deleting k vertices leaves a star five-coloring.
 
+[Forest attachment with independent vacancies](problems/star-chromatic-index/independent-vacancies.md) needs one transfer per terminal and forces six colors in successive forward neighborhoods along one path in a high-girth minimum counterexample.
+
 <a id="apn-ccz"></a>
 
 ### APN family and CCZ-equivalence to permutations
