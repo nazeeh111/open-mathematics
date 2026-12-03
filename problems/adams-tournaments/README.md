@@ -137,3 +137,5 @@ Every [uniquely Hamiltonian tournament](unique-hamilton.md) admits two reversals
 [Fixed exceptional vertices](chain-exceptions.md) with uniform incidence to each growing chain also preserve simultaneous upper-tail descent in strong expansions.
 
 [Any fixed number of exceptional vertices](arbitrary-exceptions.md) may have arbitrary incidences at every chain rank.
+
+The [limiting density of common upper-tail descents](chain-density.md) holds uniformly for comparable growing chains.
