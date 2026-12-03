@@ -18,9 +18,9 @@ $$
 Let x_i be the squared singular values of K divided by n², and M_j their jth power sum. Then M₁=1−1/n. Nonzero singular values of the real skew matrix occur in equal pairs, so every x_i≤1/2. Also tr(K^(2j))=(−1)^j n^(2j) M_j. Expanding on Q yields the following two formulas with absolute errors O(m⁴/n) in the displayed normalization:
 $$
 \frac{2^mD_{m+1}}{n^m}=
-\sum_{j=1}^{k}2j(-1)^j M_j+O(m^4 4^m/n),
+\sum_{j=1}^{k}2j(-1)^j M_j+O(m^4/n),
 \qquad
-\frac{2^mD_m}{n^m}=-2(-1)^k M_k+O(m^4 4^m/n).
+\frac{2^mD_m}{n^m}=-2(-1)^k M_k+O(m^4/n).
 $$
 
 For detail, in −tr(KA^m) the top odd power of K has zero trace. The next term is m tr(K^m)/2^m. For length m the corresponding leading term is −tr(K^m)/2^(m−1). In the collision term write h=m−r. If r is even, the diagonal of the leading odd power K^(h+1) vanishes. If r is odd, the diagonal of K^r vanishes and (A^r)ii=n^(r−1)/2^r+O(2^r r n^(r−2)). Thus the leading contribution of this distance is (h+1)n^(r−1)tr(K^(h+1))/2^m. Substituting h+1=2j gives the terms j=1,…,k−1 with their stated signs.
@@ -38,3 +38,5 @@ Thus the discarded terms in the trace expansions, using b=2 or b=1 respectively,
 For 0≤x≤1/2 the polynomial for the odd length starts −2x+4x²−6x³. For the paired lengths only the last coefficient changes, from 2k to 2k−2 in absolute value. For k=3 either polynomial is at most −2x+4x²−4x³. For k≥4, the third and fourth terms together are at most −2x³. Every later pair starting at a negative term is nonpositive since (j+1)x≤j, and shortening the final negative term still leaves it nonpositive. Hence both polynomials are at most −2x(1−x)²≤−x/2 for all k≥3. Summing over i gives at most −(1−1/n)/2 before the error. The error tends to zero uniformly for m≤L(n)=o(n^(1/4)). Adding the negative pair sums starting at length four, and the strictly negative triangle sum, proves the cutoff statement.
 
 The [control](regular-length-means.py) enumerates walks in three regular tournaments and compares the signed count at each repetition distance with its matrix expression. Run `python3 regular-length-means.py | diff - regular-length-means.txt`. [Transcript](regular-length-means.txt)
+
+An [endpoint mixing estimate](regular-birthday.md) improves the cutoff to c√n for an absolute positive c.
