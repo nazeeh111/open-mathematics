@@ -52,4 +52,4 @@ The eight-vertex example from a cut triangular bipyramid exercises the first cas
 
 The existing [forest-coloring formalization](../lean/ForestColor.lean) verifies a greedy extension once the earlier-neighbor bound is supplied. The apex selection, planar obstructions, full two-exception theorem and geometric coning above remain outside the Lean verification. Nazeeh Abdul-Hadi selected the unrestricted problem and required the all-mesh standard for counterexamples. OpenAI Codex developed the two-exception proof and implemented and checked the constructor. No priority claim is made.
 
-A further replay of the optional plantri check at orders 6 through 11 verified respectively 1, 2, 14, 33, 153 and 443 labeled-by-input representatives with exactly two nonsimple vertices (646 total). The proof covers arbitrary orders.
+A further replay of the optional plantri check at orders 6 through 11 verified respectively 1, 2, 14, 33, 153 and 443 combinatorial types with exactly two nonsimple vertices (646 total). The proof covers arbitrary orders.
