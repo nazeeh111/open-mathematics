@@ -1,4 +1,6 @@
 """Verify a four-slope drawing of the quadratic truncated-polynomial Cayley graph."""
+from pathlib import Path
+
 from port_chain import proper
 
 # Bit order: X, Y, XX, XY, YX, YY. The constant term is always one.
@@ -38,37 +40,40 @@ POSITIONS = {
 }
 
 
-def right_step(mask, letter):
+def right_step(mask, letter, degree=2):
     # Multiplication by 1+letter toggles letter and appends it to
-    # each nonzero degree-one monomial. Higher terms truncate.
+    # each nonzero monomial of degree below the truncation.
     new_terms = 1 << letter
-    for prefix in (0, 1):
+    for prefix in range(2**degree - 2):
         if mask & (1 << prefix):
             new_terms |= 1 << (2 + 2*prefix + letter)
     return mask ^ new_terms
 
 
-def verify():
+def verify(positions=POSITIONS, degree=2, expected=32):
     masks = [0]
     indices = {0: 0}
     edges = set()
     for mask in masks:
         for letter in (0, 1):
-            neighbor = right_step(mask, letter)
+            neighbor = right_step(mask, letter, degree)
             if neighbor not in indices:
                 indices[neighbor] = len(masks)
                 masks.append(neighbor)
             edges.add(tuple(sorted((indices[mask], indices[neighbor]))))
-    assert set(masks) == set(POSITIONS) and len(masks) == 32
-    assert len(edges) == 64
-    points = [POSITIONS[mask] for mask in masks]
+    assert set(masks) == set(positions) and len(masks) == expected
+    assert len(edges) == 2*expected
+    points = [positions[mask] for mask in masks]
     assert proper(points, edges)
     for u, v in edges:
         dx = points[u][0] - points[v][0]
         dy = points[u][1] - points[v][1]
         assert dx == 0 or dy in (0, dx, -dx)
-    print("Verified the 32-vertex quadratic base graph in four basic slopes.")
+    print(f"Verified all {expected} vertices of truncation {degree} in four basic slopes.")
 
 
 if __name__ == "__main__":
     verify()
+    rows = Path(__file__).with_name("truncated_cubic_points.txt").read_text().splitlines()
+    cubic = {mask: (x, y) for mask, x, y in (map(int, line.split()) for line in rows)}
+    verify(cubic, degree=3, expected=128)
