@@ -33,3 +33,12 @@ if __name__=='__main__':
         if order is not None:
             assert labels_of(5,order)==w
         print(w,h)
+
+    # Uniform distributions on actual extensions, allowing their totals to differ.
+    from fractions import Fraction
+    for word,expected in [('011101111101001110111111010',{1:4,3:2}),
+                          ('111001100001111000111101010',{0:2,2:6,3:1})]:
+        h = direct(6,word)
+        assert h==expected
+        assert [Fraction(sum(w*x**i for x,w in h.items()),sum(h.values())) for i in (1,2)] == [
+            Fraction(5,3),Fraction(11,3)]
