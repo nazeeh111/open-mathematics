@@ -28,3 +28,13 @@ For existence, place one part at (5,0),(0,5),(−5,0),(0,−5) and the other at 
 In particular, the line graphs of the triangular prism and K₃,₃ both have slope number five. Deleting any single vertex of either line graph leaves a triangle from a cubic vertex not incident to the deleted base edge. The unique four-slope nine-vertex example loses all triangles when its crossing vertex is deleted.
 
 Nazeeh Abdul-Hadi selected the problem and drawing conventions and set the verification criteria. OpenAI Codex developed the small-order proof, catalogue and coordinate checks. The nine-vertex enumeration has an executable certificate; a Lean proof of its completeness remains open.
+
+## Minimum order for incompatible components
+
+Twelve is the **exact minimum order** of a disconnected graph of maximum degree four that requires six or more slopes while every component separately admits five. The twelve-vertex example attains it.
+
+To prove minimality, first observe that the five regular-pentagon directions work for every graph of maximum degree four on at most six vertices. Up to five vertices, place the graph on a subset of the pentagon. At six vertices the connected maximal cases in the table comprise the octahedron and the two graphs with spare degree. One is K₅ with an edge subdivided: insert its subdivision vertex on the edge away from the finitely many crossings. For the other two, the [exact coordinate replay](palette/six_pentagon.py) checks witnesses over Q(√5). Deletion of added edges and translation of components finish the proof.
+
+Now suppose a disconnected graph has at most eleven vertices and each component admits five slopes. If its largest component has ten vertices, the remainder is an isolated vertex. Otherwise all components have order at most nine. In the absence of a K₅ component, all can share the rational palette proved above. In its presence at most six vertices remain, so all can share the pentagon palette. Translating components into disjoint boxes preserves each drawing.
+
+Consequently any graph on ten or eleven vertices requiring six slopes must already contain a **connected** component requiring six. The minimum order without a connectedness or component-wise hypothesis remains between ten and twelve.
