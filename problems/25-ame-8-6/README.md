@@ -1,6 +1,6 @@
 # Entry 25 · Eight six-level parties
 
-**Partial results, 2 December 2026.** The existence of an unrestricted AME(8,6) remains unresolved in this investigation. An exact certificate would give a normalized tensor with reduced density matrix $I_{1296}/1296$ on each of the 70 four-site subsets, or exclude all complex tensors.
+**Partial results, 3 December 2026.** The existence of an unrestricted AME(8,6) remains unresolved in this investigation. An exact certificate would give a normalized tensor with reduced density matrix $I_{1296}/1296$ on each of the 70 four-site subsets, or exclude all complex tensors.
 
 ## Status check
 
@@ -17,6 +17,8 @@ A [sparse construction test](sparse-fibres.md) reduces balanced cuts with at mos
 The [order-three symmetry test](ternary_bias.md) bounds independent diagonal ternary checks by three. A [rank-six qutrit stabilizer construction](trit_six.md) gives explicit equations for a candidate with noncommuting local factors.
 
 ## Six-site compatibility
+
+In every fixed local bit–trit splitting, [at least 25 of the 28 six-site marginals](separable-pairs.md) of a hypothetical AME must be entangled across their bits and trits. Three separable marginals would have to omit pairs forming a triangle or sharing one site. The argument combines [rank and interaction-algebra identities](separable-edge-algebras.md) with [integer two-copy certificates](six_count.md). For one marked marginal, the [two-copy tests admit a rational witness](single_separable.md).
 
 [An unrestricted projector criterion](marginal-compatibility.md) reconstructs the full state from compatible five-site marginals. Its symmetric test uses 35 projectors and 21 scalar saturations. A direct construction needs only four projectors on one common core, their commutations and 18 additional marginal tests. For six-level sites the equivalent positive-matrix cubic has saturation value 226800. Each five-site marginal also requires at least one bit of mutual information between its bit and trit sectors in every local splitting.
 
