@@ -31,3 +31,5 @@ Each omitted disk facet has only rim vertices. Triangulate it using its corners 
 Run `python3 three-bases/core-check.py` from the problem directory. The [integer-coordinate checker](core-check.py) verifies an eight-cell cycle for two separated runs on a square face. On a second polytope three forced leaves exclude a Hamiltonian cone at the designated vertex, and a different ten-cell mesh gives a cycle. These examples distinguish the core result from a fixed-apex claim on arbitrary hulls.
 
 The theorem is a written geometric argument. Nazeeh Abdul-Hadi selected the universal question and specified the vertex-only and all-mesh requirements. OpenAI Codex developed the antistar reduction, the run construction on $H$, and its application to three covering facets.
+
+A [two-adjacent-facet variant](hinged-core.md) allows the exceptional vertices to lie on a bent disk formed by two true faces, when the other exterior facets meet it along single boundary faces. Its construction preserves the shared hinge.

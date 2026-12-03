@@ -55,3 +55,5 @@ c++ -O3 -std=c++20 three-bases/check.cpp -o /tmp/three-base-check
 Nazeeh Abdul-Hadi selected the unrestricted existence question and the criterion that a counterexample must exclude every admissible mesh. OpenAI Codex developed this three-facet argument and the finite checker. The proof and enumeration here are outside the current Lean verification.
 
 The [four-base calculation](four-alternating/README.md) extends the result to a tetrahedral arrangement of four disjoint bases with triangular junctions and nonempty alternating arms. It also gives a finite sufficient test on at most $24k-46$ nodes for each fixed number $k\ge3$ of disjoint covering facets. The general four-base case remains open here.
+
+The [hinged-core extension](hinged-core.md) gives a further sufficient local condition using two adjacent faces containing the noncofacial vertices.
