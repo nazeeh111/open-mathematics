@@ -125,3 +125,5 @@ Run `lake env lean SeedSyndrome.lean`. Lean 4.19.0 checks the Steane weight-four
 ## Exact coefficient normalization
 
 From the problem directory run `lean lean/TritCandidate.lean` using Lean 4.19.0. The elaborator reads the checked-in coefficient table as integer numerals. Kernel reduction proves that it has 256 rows of 18 integers and that the sum of the 2,304 Eisenstein squared norms is exactly 9,001,455. The theorem reports no axioms. The orthonormal graph-character argument and the balanced-cut purity and rank proofs are in the [physical certificate](../trit-candidate.md).
+
+`lake env lean SplitAverage.lean` checks the exact rational evaluation of the Haar-averaged bit-sector purity. The two-copy twirling derivation is in [sector-purity.md](../sector-purity.md#average-over-local-identifications).
