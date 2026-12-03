@@ -8,7 +8,7 @@ The [open-problems index](https://lefttosolve.com/programs/Open%20Quantum%20Prob
 
 ## Seven-party extensions
 
-The [extension test](seed-extension.md) excludes the published seven-party seed and gives an analytic overlap bound of 3/4 for Steane-supported postselections. A [different seed](seed_closure.md) admits exactly two compatible code dimensions. A [four-tensor ring](ring_transfer.md) has two cuts of Schmidt rank 36.
+The [extension test](seed-extension.md) excludes the published seven-party seed and gives an analytic overlap bound of 3/4 for Steane-supported postselections. In every product basis, at least 28 four-site reductions of each branch have [squared coherence at least 1/15552](seed-diagonal.md). A [different seed](seed_closure.md) admits exactly two compatible code dimensions. A [four-tensor ring](ring_transfer.md) has two cuts of Schmidt rank 36.
 
 ## Exact partial results
 
