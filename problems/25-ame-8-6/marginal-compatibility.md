@@ -56,3 +56,16 @@ $$
 where the product inside the trace is formed on the six sites $T+i+j$. It suffices to keep one of each pair of complementary four-sets, giving 18 such tests.
 
 Indeed their star product is a normalized pure projector by the trace argument above. Tracing all outside sites except i gives $P_i/d^3$, and tracing all except i,j gives $P_iP_j/d^2$. Thus the four local projector conditions supply the cuts with three core sites. The core cut is already perfect, and the 18 displayed tests supply all cuts with two core sites. Purity supplies every complementary cut. Necessity follows from the common Weyl-error basis argument. Every unknown in this formulation lives on five sites and every product test on at most six. The four projectors are sufficient input to reconstruct an actual solution if the tests pass.
+
+## A cubic optimization over positive matrices
+
+The symmetric criterion can drop the projector constraints altogether. For each of the 35 sets let $P_A$ range over **all positive semidefinite matrices** with $\operatorname{Tr}_iP_A=I/d$ for each of its five sites. These are compact convex feasible sets. Every such matrix is already a contraction by $P_A\preceq d I_i\otimes\operatorname{Tr}_iP_A=I$. They are nonempty since $I/d^2$ is feasible.
+
+On each anchored six-set U write $H_U$ for the sum of the five lifted matrices. The same upper bound on $\operatorname{Tr}(H_U^3)$ holds throughout this larger domain. In detail, $\operatorname{Tr}(P_i^3)\le\operatorname{Tr}P_i=d^4$, and $\operatorname{Tr}(P_i^2P_j)\le\operatorname{Tr}(P_iP_j)=d^2$. For a distinct triple, Hilbert–Schmidt Cauchy–Schwarz on $P_i^{1/2}P_j$ and $P_i^{1/2}P_k$ gives
+$$
+ |\operatorname{Tr}(P_jP_iP_k)|^2
+ \le \operatorname{Tr}(P_iP_j^2)\operatorname{Tr}(P_iP_k^2)\le d^4 .
+$$
+Equality in the total bound forces each single-index term to saturate. Its spectrum in [0,1] then makes each $P_A$ a projector. The reconstruction above applies without any further constraints.
+
+Thus for d=6 the unrestricted existence question is equivalent to asking whether the maximum of $\sum_U\operatorname{Tr}(H_U^3)$ equals **226800**. There are 21 summands, each at most 10800. A feasible maximizer at that value yields the normalized pure state by the star product. An upper bound strictly below it would prove nonexistence. Compactness gives attainment but does not determine the maximum.
