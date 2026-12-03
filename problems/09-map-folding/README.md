@@ -2,6 +2,8 @@
 
 **Status on 3 December 2026.** Unrestricted recognition remains unresolved in this investigation. Given only the MV labels, recognition and witness construction take polynomial time in the width and the numbers of topological orders of the two strip hinge graphs. These counts may grow exponentially. A uniform horizontal seam also admits polynomial-time recognition. [Algorithm, proof and exhaustive checks](gap-runs.md) General inputs admit an exact search in $O^*(45.845^n)$ time and $O(n)$ working bits by encoding the three longitudinal paths. [Proof, numerical source and independent elementary bound](longitudinal-code.md) Two counterexamples identify information lost by a decomposition into overlapping strips.
 
+An unknown middle-row order with at most $r$ physical runs after $k$ omissions can be tested in $n2^{O(r+k+t)}$ time, with $t$ the number of equal-sign triple centers. A linear-time count of splittable middle hinges supplies an input-only bound. [Proof, algorithms and sharp subsequence obstruction](middle-runs.md)
+
 Recognition takes $n2^{O(h+t)}$ time when $h$ middle cells are omitted from a longest physically monotone forced chain and $t$ columns center equal-sign triples on the directed seams. Both parameters are computed from the labels in linear time. [Algorithm, proof and verification](damaged-spine.md)
 
 When the middle arrows point right and both directed seam sign strings have runs of length at most two, recognition takes linear time. [Structural proof and finite-state algorithm](short-seam-runs.md)
@@ -209,6 +211,7 @@ lean -o .build/ReadoutGrammar.olean ReadoutGrammar.lean
 lean -o .build/MatchingRigidity.olean MatchingRigidity.lean
 lean -o .build/ResetSplice.olean ResetSplice.lean
 lean -o .build/AsymmetricCapped.olean AsymmetricCapped.lean
+LEAN_PATH=.build lean -o .build/MiddleSubsequence.olean MiddleSubsequence.lean
 LEAN_PATH=.build lean Audit.lean
 ```
 

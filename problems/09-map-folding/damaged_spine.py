@@ -17,8 +17,8 @@ class Plan:
     bands: int
 
 
-def chain(n, labels):
-    """Longest physically increasing middle subsequence ordered by directed paths."""
+def separator_relations(n, labels):
+    """Directed bridges and full within-column reachability; None on a cycle."""
     out = [[] for _ in range(3*n)]
     degree = [0]*(3*n)
     vertical = [[] for _ in range(n)]
@@ -69,11 +69,20 @@ def chain(n, labels):
         return table
 
     left,right = sweep(False),sweep(True)
+    return bridges,[closure(3,l+r) for l,r in zip(left,right)]
+
+
+def chain(n, labels):
+    """Longest physically increasing middle subsequence ordered by directed paths."""
+    decomposition = separator_relations(n,labels)
+    if decomposition is None:
+        return None
+    bridges,relations = decomposition
     length = [0]*n
     parent = [-1]*n
     incoming = [(0,-1)]*3
     for i in range(n):
-        relation = closure(3,left[i]+right[i])
+        relation = relations[i]
         best = [(0,-1)]*3
         for a,b in relation:
             best[b] = max(best[b],incoming[a])
@@ -134,10 +143,16 @@ def solve(n,labels):
 
 def certificate(n, order, data):
     """Construct band labels for any witness in the plan's chosen orientation."""
+    slabs = [tuple(col for _,col in group) for _,group in
+             groupby(enumerate(data.spine),lambda pair:pair[1]-pair[0])]
+    return run_certificate(n,order,slabs,data.removed,data.labels,data.bands)
+
+
+def run_certificate(n, order, slabs, removed, labels, bands):
+    """Each slab lists physically consecutive retained columns in rank order."""
     rank = {v:i for i,v in enumerate(order)}
     limits = []
-    for _,group in groupby(enumerate(data.spine),lambda pair:pair[1]-pair[0]):
-        cols = [col for _,col in group]
+    for cols in slabs:
         limits.extend([rank[n+cols[0]],rank[n+cols[-1]]])
     # Even zones are gaps; odd zones are closed slabs (including singleton slabs).
     def zone(v):
@@ -148,7 +163,7 @@ def certificate(n, order, data):
         return z
 
     def group(v):
-        if v in data.removed:
+        if v in removed:
             return ('exception',v)
         z = zone(v)
         if z%2:
@@ -158,10 +173,14 @@ def certificate(n, order, data):
         return ('gap',z,zone(even),zone(odd))
 
     items = [(key,list(vertices)) for key,vertices in groupby(order,key=group)]
-    assert 2*len(items)<=data.bands
+    assert 2*len(items)<=bands
     tags = {}
     for j,(key,vertices) in enumerate(items):
-        descending = key[0]=='gap'
+        descending = False
+        if key[0]!='exception':
+            slab = key[1] if key[0]=='slab' else next(z for z in key[2:] if z%2)
+            cols = slabs[slab//2]
+            descending = (cols[0]>cols[-1]) != (key[0]=='gap')
         band = 2*j+int(descending)
         maximum = None
         for v in vertices:
@@ -173,7 +192,7 @@ def certificate(n, order, data):
             assert maximum-base<=6 and tie<21
             tags[v] = band,maximum-base,tie
     state = (),frozenset()
-    for c,specs in enumerate(schedule(n,data.labels)):
+    for c,specs in enumerate(schedule(n,labels)):
         state = advance(state,[tags[r*n+c] for r in range(3)],specs,6)
         assert state is not None
     return tags
