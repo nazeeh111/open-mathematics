@@ -125,3 +125,5 @@ Run `nstack-extra lean TolerantSpectrum.lean` for the integer-scaled soft-thresh
 The three-probe section of `Pinning.lean` proves affine reconstruction on two blocks and the one-bit inner-product orthogonality identity. General rectangle discrepancy and the randomized learner are proved on paper.
 
 `BlockBalance.lean` checks the four-bit bent-rail coefficients and every transversal fiber bias. It does not formalize the weighted extraction inequality or the general reduction.
+
+The same file proves the general finite-round bound for a sequence of shrinking uncovered-edge counts and the numerical certificate ratio invariant at every NAE level. The connection from those inequalities to the learning model is proved in the paper.
