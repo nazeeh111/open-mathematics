@@ -64,10 +64,32 @@ def mode(character, labels, transitions, rng):
     return values
 
 
+def verify_normal_separation(modes, base_order):
+    """Check the character-span condition at every base vertex and edge color."""
+    for i in range(base_order):
+        for dx, dy in DIRECTIONS:
+            span = {0}
+            for character, v in enumerate(modes):
+                if dx*v[2*i+1] != dy*v[2*i]:
+                    span.update([code ^ character for code in span])
+            assert len(span) == len(modes)
+    common = [c for c, v in enumerate(modes) if c and all(
+        dx*v[2*i+1] != dy*v[2*i] for i in range(base_order) for dx, dy in DIRECTIONS)]
+    basis = []
+    span = {0}
+    for c in common:
+        if c not in span:
+            basis.append(c)
+            span.update([code ^ c for code in span])
+    assert len(basis) == 6 and len(span) == len(modes)
+    return basis
+
+
 def drawing():
     reps, labels, transitions = cubic_fibers()
     rng = Random(11)
     modes = [mode(c, labels, transitions, rng) for c in range(64)]
+    verify_normal_separation(modes, len(reps))
     denominator = lcm(*(a.denominator for v in modes for a in v))
     modes = [[int(a*denominator) for a in v] for v in modes]
     points = {}
