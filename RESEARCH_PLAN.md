@@ -648,6 +648,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 [Mixed matching and cycle construction](problems/star-chromatic-index/mixed-matching-blocks.md) gives exact index five for arbitrary cubic replacements by three types of block, even when a monochromatic connector matching would require six.
 
+[Cube-cover cuts and replacements](problems/star-chromatic-index/cube-cover-cuts.md) excludes punctured finite covers of the cube, Petersen graph and Heawood graph from minimum counterexamples and gives a parity classification for four colors after vertex replacement.
+
 <a id="apn-ccz"></a>
 
 ### APN family and CCZ-equivalence to permutations
