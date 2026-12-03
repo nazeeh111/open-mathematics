@@ -44,3 +44,12 @@ python3 four_cycle.py
 ```
 
 The finite checks and the [Lean development](lean/README.md) certify the stated computations at their documented scopes. The remaining gap is the simultaneous realization of all cut equations by a single complex amplitude tensor, or a proof of its impossibility. A candidate extending the present construction must repair all seven failing complementary pairs. A nonexistence argument using permutation moments needs constraints beyond the feasible systems exhibited here.
+
+## Seven-site extension checks
+
+The [extension argument](seed-extension.md) was independently reviewed for the Steane projector and the scope of the error-span criterion. The [two-dimensional example](seed_closure.md) has separate amplitude and error-span verifiers. The Lean syndrome module verifies the finite inequalities. An exploratory search over four-branch rectangular graph translations tested 72 rectangles from 100 sampled rank-five binary codes, finding no compatible translate. Replay from this directory with the following commands.
+
+```sh
+c++ -O3 -std=c++17 fourbranch.cpp -o /tmp/ame25-fourbranch
+/tmp/ame25-fourbranch 100
+```

@@ -279,4 +279,5 @@ int main(int argc,char** argv){
     }
     std::printf("Codes %d, admissible pairings %d, admissible selectors %d, tested %d, best %d\n",
                 unique,code_count,admissible,tested,best);
+    return 0;
 }
