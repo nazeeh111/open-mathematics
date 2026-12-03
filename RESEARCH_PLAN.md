@@ -626,6 +626,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 [Subdivisions and vertex partitions](problems/star-chromatic-index/subdivision-ports.md) gives sharp four-color bounds on once-subdivided simple cubic bipartite graphs and sufficient six-color criteria for crossing threads.
 
+[Vertex palette reconstruction](problems/star-chromatic-index/palette-incidence.md) reduces the remaining search to vertex palettes, with linear-time decision for fixed palettes and at most two realizations per connected simple cubic graph.
+
 <a id="apn-ccz"></a>
 
 ### APN family and CCZ-equivalence to permutations
