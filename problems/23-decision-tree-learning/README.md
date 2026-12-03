@@ -2,9 +2,19 @@
 
 **Status on 3 December 2026 — partial result.** Nazeeh Abdul-Hadi selected the uniform membership-query problem, specified the admissible tree output and directed the comparison with the coding reduction. The general polynomial-time learner and an applicable hardness barrier remain open in this investigation. Codex developed the proofs, wrote the manuscript and implemented the checks.
 
+## Approximating an oracle by pinning coordinates
+
+Nazeeh Abdul-Hadi specified uniform queries and ordinary-tree output. A global assignment of some coordinates gives a directly queryable proxy target. Its optimal worst-case exact depth at retained error $e$ is of order $\log^2(s)/e$ on the exhibited parameter range. Some explicit $s$-leaf targets retain exponentially many Fourier terms in that depth after every accurate pinning. An arbitrary learning instance reduces to this family of resistant targets. Codex developed the proof and implementation. [Paper](coordinate-pinning.pdf) · [Source](coordinate-pinning.tex) · [Construction, pin sampler and reduction](code/restriction_compiler.py) · [Tests](code/test_restriction_compiler.py) · [Lean scope](lean/Pinning.lean).
+
+Run `python3 -B -m unittest -v test_restriction_compiler` from `code/`. The finite checks cover two-point fields and at most two planes. The companion [Fourier compilation paper](fourier-compilation.pdf) treats a different obstruction involving the tree size of a function given by its exact Fourier expansion.
+
 ## Average depth and greedy induction
 
 Nazeeh Abdul-Hadi requested a recheck of the 2026 product-space learner. A guard on a rare branch gives a uniform counterexample to its Theorem 1.1 size bound. In the unrestricted learning problem, a learner for mean depth at most $2+N^{-a}$ at every accuracy would suffice for any fixed positive integer $a$. At requested error $\epsilon$, mean depth at most $2+\epsilon/32$ admits a polynomial-time learner. Codex developed the proofs and implementation. [Paper](average-depth.pdf) · [Source](average-depth.tex) · [Learner](code/depth_two.py) · [Tests](code/test_depth_two.py) · [Lean arithmetic](lean/AverageDepth.lean).
+
+Section 2 yields a learner with runtime $\operatorname{poly}(n,1/\epsilon)\exp(O(R\log(R+2)))$, where $R=\max(1,\eta/\epsilon)$ and $2+\eta$ is the supplied mean-depth bound. A separate [executable learner](code/excess_depth.py) takes $\operatorname{poly}(n,1/\epsilon)\exp(O(R^2))$ time. The [precision-dependent guard reduction](code/precision_guard.py) shows that a polynomial learner allowing ratios as large as any fixed positive power of dimension would suffice, even with two further simultaneous small-depth promises. With the comparator’s mean depth at most three, the population greedy leaf count reaches $\exp(\Omega(1/\epsilon^2))$ along a sequence of accuracies, matching the replacement upper bound in the exponent. The guarded parity example also contradicts the specific population-greedy size estimate used on page 44:35 of [ITCS 2020](https://doi.org/10.4230/LIPIcs.ITCS.2020.44). The existential learning question in that theorem requires a separate argument.
+
+Run `python3 -B -m unittest -v test_depth_two test_excess_depth test_precision_guard` in `code/` for the three average-depth suites. The sharper runtime uses the published agnostic learner as a subroutine in the proof.
 
 [Read the paper](paper.pdf) · [LaTeX source](paper.tex) · [Lean verification scope](lean/README.md)
 

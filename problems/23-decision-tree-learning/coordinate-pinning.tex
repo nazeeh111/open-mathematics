@@ -1,0 +1,202 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\depth}{\operatorname{depth}}
+\title{The depth cost of approximating a decision tree by fixing coordinates}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\begin{document}
+\maketitle
+\noindent\textbf{Contribution.} Nazeeh Abdul-Hadi selected the uniform
+membership-query problem, specified the admissible hypothesis and requested
+a verified comparison with earlier learners. Codex developed the
+construction, proofs, manuscript and computational checks.
+\begin{abstract}
+A global assignment to a subset of coordinates turns a membership oracle
+into an exact oracle for its restriction. For a target given by an
+$s$-leaf decision tree, one can retain uniform error at most $e$ and
+reach exact depth $O(\log^2(2s)/e)$ this way. We give matching lower
+bounds for explicit trees over a range of errors, including fixed error.
+Every accurate restriction of these trees also has exponentially many
+nonzero Fourier coefficients in the depth lower bound. An arbitrary
+instance of proper learning reduces to one with both obstructions. The
+restriction is on how a proxy oracle is obtained; the general polynomial
+learning problem remains open.
+\end{abstract}
+\section{An oracle that a learner can actually query}
+For a coordinate pinning $\rho$, write $f_\rho(x)=f(x_{\rm free},
+\rho_{\rm fixed})$ on the original cube. Its error is
+$\Pr[f_\rho(X)\ne f(X)]$ for uniform $X$, and $\depth(f_\rho)$ is its
+minimum exact ordinary decision-tree depth. Repeated tests on a path
+can always be removed. Truncating a known $s$-leaf tree at depth
+$\lceil\log_2(s/e)\rceil$ gives a shallower approximate function.
+A learner given only queries to $f$ does not know which labels to change.
+In contrast, it can query $f_\rho$ at unit query cost.
+Exact bounded-depth identification algorithms can return explicit
+polynomial representations \cite{km,bhz}. An ordinary-tree compiler
+would still be needed for such output in the COLT problem \cite{open}.
+
+\begin{theorem}
+For $s\ge2$ and $0<e\le1$, an oracle-independent random pinning
+has probability at least $1/2$ of simultaneously achieving error
+at most $e$ and depth at most $\lceil 4\log_2(s)\ln(4s)/e\rceil$.
+\end{theorem}
+Pin each bit independently with probability $\theta=e/(2\log_2 s)$
+to an independent fair value. On a random input, changing no tested
+bit of the original path preserves its output. By a union bound the
+expected error is at most $\theta\mathbb E[\text{depth}]/2$.
+A uniform leaf at depth $j$ has probability $2^{-j}$, so the mean
+path length equals leaf entropy and is at most $\log_2 s$.
+Markov gives failure probability at most $1/4$ for the error.
+A specified original prefix of length $D$ survives with probability
+$(1-\theta/2)^D$. There are at most $s$ prefixes of that length.
+For $D=\lceil 2\ln(4s)/\theta\rceil$ the chance any survives is at
+most $1/4$. Otherwise simplifying the original tree gives depth at
+most $D$. This proof requires no oracle to draw the pinning; it gives
+no test certifying its depth on a particular draw.
+
+\section{A family that attains the bound}
+Let $q=2^k\ge2$, $G=2^g$ with $0\le g\le q$, and $d=Gq^2$.
+The data bits occupy $G$ disjoint copies of the affine plane
+$\mathbb F_q^2$. Address bits encode two elements $y,x$ of
+$\mathbb F_{2^M}$ where $M=q+\log_2 d$. A final mode bit and the
+address bits are called selectors. At address $a=(y,x)$ define the
+$d$-bit string
+\[
+ C(a)_j=\langle x,y^j\rangle,\qquad 0\le j<d,
+\]
+with $y^0=1$ and binary dot product in a fixed basis. This uses
+the classical finite-field powering construction \cite{aghp}.
+For any specified $t\le q$ columns, a nonempty sum of their distinct
+power monomials is a nonzero polynomial of degree at most $d-1$.
+All such polynomials together exclude at most
+$(2^t-1)(d-1)<2^M$ choices of $y$ by the root bound. For a remaining
+$y$ the selected powers are linearly independent, so varying $x$
+realizes every binary assignment on those columns.
+
+In mode zero the output bit before masking is the equality test
+$[X=C(a)]$. In mode one it is the parity of the $q$ data bits on
+the graph $v=uz+b$ in plane $i$. Use disjoint address bits for
+$i,u,b$, so uniform addresses give an independent uniform plane,
+slope and intercept. In both modes XOR the output with the parity of
+all selector bits. An exact tree can read the selectors first:
+the equality branch then costs $d+1$ leaves and the parity branch
+$2^q$ leaves. Thus a leaf budget is
+$S_0=2^{2M}(d+1+2^q)$, with $\log_2 S_0=\Theta(q)$.
+Fixing irreducible moduli and polynomial bases makes this an explicit
+family. Even enumerating irreducible candidates and trial divisors
+over $\mathbb F_2$ takes $2^{O(M)}$ time, polynomial in $S_0$.
+
+\begin{theorem}\label{obstruction}
+At every pinning of this target having uniform error
+at most $1/(16G)$, the residual function has exact depth and real
+multilinear degree at least $d-q$, and has at least $2^{d-q}$
+nonzero uniform Walsh coefficients in sign notation.
+Consequently the depth is $\Omega(\log^2(S_0)/e)$ for
+$e=1/(16G)$.
+\end{theorem}
+For a bit of flip influence $I$, every predictor independent of it
+has error at least $I/2$, by pairing the inputs on its edges.
+For an address bit, on mode zero flipping it changes the selector
+parity and the two equality tests differ only at at most two strings.
+Its influence is at least $1/2-2^{-d}$. For the mode bit, on all
+but the equality point the change is dictated by the balanced graph
+parity and the mode mask, giving the same lower bound. Pinning even
+one selector therefore costs more than $1/8$ for $d\ge4$.
+
+Suppose at least $q$ data bits were pinned. Take $q$ of them, with
+$t_i$ in plane $i$. For a random graph line in a plane with $t_i>0$,
+let $Z$ count its selected points. Its mean is $t_i/q$.
+Two points with distinct first coordinates have joint probability
+$1/q^2$ of being on the line; for equal first coordinates it is zero.
+Thus $\mathbb E Z^2\le t_i/q+(t_i/q)^2$. Cauchy--Schwarz gives
+$\Pr[Z>0]\ge t_i/(q+t_i)\ge t_i/(2q)$. Averaging over planes
+gives hit probability at least $1/(2G)$. On such a line in mode one
+a predictor ignoring the pinned bits misses an independent fair parity
+with probability $1/2$. Its global error is at least $1/(8G)$.
+
+All selectors must therefore remain free and fewer than $q$ data
+coordinates were pinned. Select mode zero and an address whose row
+agrees with those pins by the covering property. The resulting slice
+is equality on $r\ge d-q+1$ free data coordinates, up to a sign.
+At the equality input an exact tree must read all $r$ bits.
+The sign function of equality has nonzero Walsh coefficient of
+magnitude $2^{1-r}$ at every nonempty frequency, and a nonzero
+constant term for $r\ge2$. In particular it has degree $r$ and
+support $2^r$. Restricting coordinates can only merge or cancel
+frequencies, and cannot increase degree or tree depth. This proves
+the stated bounds. For comparison, replacing the mode-zero equality
+test by zero costs only $2^{-d-1}$ error. This illustrates exactly
+what global pinning fails to do.
+
+\section{Transferring arbitrary targets}
+A polynomial-time weakly proper learner for the following promised
+instances would solve the unrestricted uniform-query problem:
+every pinning of error at most the requested $e$ leaves exact depth
+$\Omega(\log^2 S/e)$ and Walsh support $2^{\Omega(\log^2 S/e)}$
+for the supplied leaf upper bound $S$. The implied constants can be
+fixed universally.
+
+For an arbitrary $n$-bit $s$-leaf target $f$ and $0<\epsilon\le1$,
+take $G$ the largest power of two at most $1/\epsilon$, and $q$ the
+least power of two at least $\max(2,\lceil\log_2(2+n+s+1/\epsilon)\rceil)$.
+Let $H$ be the gadget above. With two fresh bits $m,r$, output $H$ on
+$m=0$ and $f\oplus r$ on $m=1$, using disjoint input pools. A leaf
+budget is $S=S_0+2s$. Dimension, $S$, description cost and $1/e$
+are polynomial in the original parameters at $e=\epsilon/64$.
+Each lifted query costs at most one query to $f$.
+Since $r$ is independent, $m$ has flip influence $1/2$ and cannot
+be pinned at error $e$. The $m=0$ slice of an $e$-accurate pinning
+has error at most $2e\le1/(16G)$, so Theorem~\ref{obstruction}
+applies there, irrespective of pins on original inputs or $r$.
+Now $d-q=\Omega(Gq^2)=\Omega(\log^2 S/e)$.
+
+For any successful call fix $m=1,r=0$ and fix the gadget inputs
+uniformly at random. The decoded ordinary tree has expected error
+at most $4e=\epsilon/16$. With probability at least $3/4$ its error
+is at most $\epsilon/4$. Four independent trials therefore yield
+such a tree with probability at least $15/16$ if a call succeeds with
+probability $2/3$. Validate on fresh uniform original examples to
+additive $\epsilon/8$ per candidate with failure probability $1/16$.
+Selecting the best estimate gives error at most $\epsilon$ with
+probability greater than $2/3$ and polynomial time and queries.
+
+\paragraph{Scope and literature.}
+The almost-polynomial learner \cite{almost} searches for tree splits
+directly. The coding reduction \cite{coding} uses a constructed
+distribution. The product-space greedy question \cite{product} and
+its mean-depth counterexample \cite{depth} concern split selection.
+Here the lower bound concerns exact residual oracles obtained by one
+global coordinate assignment. It coexists with efficient shallow
+approximation by other means on the displayed gadget. A literature
+search on 3 December 2026 found no prior matching pinning theorem;
+priority is unconfirmed. The companion code evaluates the field
+construction and tests small instances. Lean checks a denominator
+inequality and the four-line incidence count for $q=2$. The asymptotic
+theorems, including the learning reduction, have written proofs.
+
+\small
+\begin{thebibliography}{10}
+\setlength{\itemsep}{2pt}
+\bibitem{open} G. Blanc, J. Lange, M. Qiao and L.-Y. Tan.
+Open problem: Properly learning decision trees in polynomial time?
+\href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{COLT 2022}.
+\bibitem{km} E. Kushilevitz and Y. Mansour. Learning decision trees using the Fourier spectrum.
+\href{https://doi.org/10.1137/0222080}{SIAM J. Comput., 1993}.
+\bibitem{bhz} N. Bshouty and C. Haddad-Zaknoon. Adaptive exact learning of decision trees from membership queries.
+\href{https://proceedings.mlr.press/v98/bshouty19a.html}{ALT 2019}.
+\bibitem{aghp} N. Alon, O. Goldreich, J. H\aa stad and R. Peralta.
+Simple constructions of almost $k$-wise independent random variables.
+Random Structures and Algorithms 3 (1992), 289--304.
+\bibitem{almost} G. Blanc, J. Lange, M. Qiao and L.-Y. Tan.
+Properly learning decision trees in almost polynomial time.
+\href{https://arxiv.org/abs/2109.00637}{FOCS 2021}.
+\bibitem{coding} C. Koch, C. Strassle and L.-Y. Tan. Fast decision tree learning solves hard coding-theoretic problems. \href{https://arxiv.org/abs/2409.13096}{Paper}.
+\bibitem{product} A. Soltani Moakhar et al. Decision tree learning on product spaces. \href{https://proceedings.mlr.press/v306/soltani-moakhar26a.html}{ICML 2026}.
+\bibitem{depth} N. Abdul-Hadi. Average depth in uniform proper learning and greedy tree induction.
+\href{https://github.com/nazeeh111/open-mathematics/blob/5035248e328c579897fcbf89327d2b874f3ccddc/problems/23-decision-tree-learning/average-depth.pdf}{Manuscript}.
+\end{thebibliography}
+\end{document}

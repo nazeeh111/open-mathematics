@@ -100,8 +100,8 @@ def guarded_oracle(oracle, n, guards):
     return lambda x: oracle(x & low) if x >> n == enabled else 0
 
 
-def decode_guards(tree, n):
-    """Restrict every high-coordinate test to one, keeping the explicit tree."""
+def decode_guards(tree, n, high_assignment=-1):
+    """Fix bits n and above from high_assignment (default all ones)."""
     nodes = [(tree, False)]
     built = []
     while nodes:
@@ -109,7 +109,8 @@ def decode_guards(tree, n):
         if node.bit < 0:
             built.append(node)
         elif node.bit >= n:
-            nodes.append((node.one, False))
+            value = (high_assignment >> (node.bit - n)) & 1
+            nodes.append((node.one if value else node.zero, False))
         elif visited:
             one, zero = built.pop(), built.pop()
             built.append(Tree(bit=node.bit, zero=zero, one=one))

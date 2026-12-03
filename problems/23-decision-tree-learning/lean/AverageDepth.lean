@@ -17,3 +17,30 @@ theorem offSpineDepth (cost total unit : Nat) (fits : cost ≤ total)
     (budget : total < 2 * unit) : cost < 2 * unit := by omega
 
 end AverageDepth
+
+namespace AverageDepth
+
+/-- Integer-weighted depth sum of the observations exceeding a cutoff. -/
+def tailMass (cut : Nat) : List (Nat × Nat) → Nat
+  | [] => 0
+  | (w,d) :: xs => (if cut < d then w else 0) + tailMass cut xs
+
+def work : List (Nat × Nat) → Nat
+  | [] => 0
+  | (w,d) :: xs => d*w + work xs
+
+/-- A weighted truncation bound, with arbitrary finite multiplicities.
+Instantiating weights by cube point counts requires no rounding. -/
+theorem weightedTruncation (cut : Nat) (xs : List (Nat × Nat)) :
+    cut * tailMass cut xs ≤ work xs := by
+  induction xs with
+  | nil => simp [tailMass, work]
+  | cons a xs ih =>
+    rcases a with ⟨w,d⟩
+    by_cases h : cut < d
+    · simpa [tailMass, work, h, Nat.mul_add] using
+        Nat.add_le_add (Nat.mul_le_mul_right w (Nat.le_of_lt h)) ih
+    · simp [tailMass, work, h]
+      omega
+
+end AverageDepth

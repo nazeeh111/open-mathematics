@@ -45,3 +45,5 @@ Run `lake env lean PairWiring.lean`. Both printed axiom lists contain only `prop
 [Cut lattice](CutLattice.md) verifies the meet and the unique earliest full cut in a finite participant-chain poset.
 
 [Order-ideal count](CutCount.md) verifies the 25 ceiling from the join-irreducible size, width and incomparability-degree bounds.
+
+[Forced cut interval](ForcedCut.md) proves the isomorphism of the surviving principal ideal interval with the ideals on the remaining coordinates.

@@ -16,12 +16,11 @@ arguments, drafted the manuscript and implemented the checks.
 For every fixed positive integer $a$, proper learning of arbitrary
 Boolean decision trees reduces to learning targets having a comparator
 of uniform mean depth at most $2+N^{-a}$ in dimension $N$. Conversely,
-when mean depth exceeds two by at most one thirty-second of the
-requested error, a polynomial-time proper learner suffices. A related
+writing $R=\max(1,(\Delta-2)/\epsilon)$, learning takes $\operatorname{poly}(n,1/\epsilon)\exp(O(R\log(R+2)))$ time given an upper bound on $R$. A related
 gate construction gives a counterexample to the mixed average- and
 maximum-depth size bound stated in Theorem 1.1 of Soltani Moakhar et al.
 (ICML 2026). We give replacement upper bounds for the population greedy
-algorithm using a weighted average over current leaves.
+algorithm using a weighted average over current leaves. At mean depth at most three its worst-case leaf count has quadratic exponential dependence on inverse accuracy, sharp along a sequence.
 \end{abstract}
 \section{Mean depth near two}
 Comparator always means an exact ordinary tree for the target; repeated
@@ -98,6 +97,118 @@ The two theorems compare different accuracy promises: the first requires
 the learner to work even when requested error is much smaller than the
 allowed excess depth.
 
+\section{The ratio of excess depth to requested error}
+Write $\Delta\le2+\eta$ for a public promise, $0<\epsilon\le1$, and
+$R=\max\{1,\eta/\epsilon\}$. An ordinary-tree hypothesis suffices.
+
+\begin{theorem}
+There is a uniform membership-query learner with success probability
+at least $2/3$, error at most $\epsilon$, and time and queries at most
+$\operatorname{poly}(n,1/\epsilon)\exp(O(R\log(R+2)))$.
+In particular it has polynomial runtime whenever
+$R\log(R+2)=O(\log(n+s+1/\epsilon))$ with fixed implied constant.
+\end{theorem}
+Use the chain and fork candidates from the previous section with
+accuracy $\epsilon/2$. These succeed for every list or single bottom
+fork, including when the supplied excess bound is loose. For a remaining
+comparator choose the same deepest path, of length $D$. Its off-path
+internal mass is at most $2\eta$, since otherwise the previous
+small-budget case applies. Choose the first path node whose side
+child is internal. That child's mass $b$ is at most $2\eta$. All
+preceding side exits are constant. Their continuing branch reaches
+the chosen parent on a cylinder $P$ of mass $q=2b\le4\eta$.
+The unconditional expected number of tests from this parent onward,
+counting zero outside $P$, is at most $2q+2\eta\le10\eta$: remaining
+path-node masses sum to at most $2q$, and all off-path nodes together
+cost at most $2\eta$.
+
+Try a further candidate. Peel off literal exits whose estimated
+conditional error is at most $\epsilon/16$, estimating each sign's
+error within $\epsilon/32$. Stop after $\lceil\log_2(8/\epsilon)\rceil$
+steps, exhaustion of coordinates, or failure to find an exit. All
+accepted exits together contribute at most $3\epsilon/32$.
+On a singleton use its exact label; on a surviving cell of mass
+$w\le\epsilon/4$ any label suffices. Otherwise the algorithm stopped
+because no pure exit exists. A restriction leaving a variable of the
+true prefix unset has a pure first surviving rule unless an earlier
+fixed trigger makes it constant. A fixed trigger after an unset rule
+also leaves that earlier rule pure. Consequently every point of the
+surviving cell lies in $P$. Its mass is $w\le q$ and its restricted
+comparator has conditional mean at most $10\eta/w$. These conclusions
+hold even when the chosen exits were only approximately pure.
+
+If $w>4\eta$ discard this candidate. Otherwise put
+$d=\lceil40R\rceil$, $\beta=\epsilon/(4w)$ and truncate the restricted
+comparator after $d$ tests. Its at most $2^d$ leaves incur unconditional
+error at most $10\eta/d\le\epsilon/4$ on the cell, by Markov's
+inequality. On this subcube call the agnostic learner of
+\cite[Theorem~1]{almost} with size budget $2^d$ and accuracy $\beta$.
+Its conditional error is at most the best size-budget error plus
+$\beta$, hence the cell costs at most $\epsilon/2$ globally.
+Since $1/\beta\le16R$, the runtime
+$\widetilde O(n^2)(2^d/\beta)^{O(\log(d/\beta))}$ gives the bound.
+All calls use ordinary restricted membership queries. Fresh
+validation to $\epsilon/8$ adds at most $\epsilon/4$ overall.
+Assign fixed small failure probabilities to sampling, fitting and
+validation (or amplify by independent repetition and validation).
+Even the larger bound $3\epsilon/32+\epsilon/2+\epsilon/4$ is
+below $\epsilon$. The surviving tree has at most $2^d+O(\log(2/\epsilon))$
+leaves, or is a chain/fork candidate. No exact size or depth constraint
+is imposed on the hypothesis.
+
+\paragraph{An executable residual solver.}
+The accompanying implementation uses sampled greedy splitting on the
+residual, giving time $\operatorname{poly}(n,1/\epsilon)\exp(O(R^2))$.
+Let $M=10\eta/w$, $\gamma=\epsilon/(4w)$, $A=\max(M,\gamma)$.
+At $j$ leaves estimate all leaf label probabilities to $\gamma/8$.
+Stop when the resulting estimated minority error is at most $\gamma/2$.
+The assigned labels then cost at most $5\gamma/8$. Otherwise the
+true minority error exceeds $\gamma/4$. By the potential argument
+in the last section, the best mass-weighted resampling influence is
+at least $\gamma^2/(16jM)$ when the local promise holds. Estimate each
+mass-weighted flip influence to $\gamma^2/(128Aj)$, and split on its
+sampled maximizer. Resampling influence is half the flip influence,
+so the total-influence potential drops by at least $\gamma^2/(64Aj)$.
+The initial potential is at most $M$. The harmonic sum rules out
+continued splitting when $\log j>1+64(A/\gamma)^2$; this also serves
+as a cap on unsuccessful candidates. Here $M/\gamma=40\eta/\epsilon$
+regardless of $w$. Hoeffding with failure allowances proportional to
+$1/[j^3(n+1)]$ per estimate gives simultaneous success by summation.
+There are at most $j(n+1)$ estimates per round, each with inverse
+tolerance at most $O(j A/\gamma^2+1/\gamma)$. Since $w\le1$,
+$1/\gamma\le4/\epsilon$, proving the stated executable bound.
+
+\begin{theorem}
+Fix positive integers $a,b,t$. The unrestricted problem reduces in
+randomized polynomial time to learning, at requested accuracy $e$,
+targets admitting comparators with
+\[
+ \Delta\le2+\min\{N^{-a},\ e^{1-1/b},\ eN^{1/t}\}.
+\]
+\end{theorem}
+Take $n\ge1$, $u=\epsilon/16$. Extend the $n$ inputs by independent
+unused coordinates to dimension $L=\max(n,\lceil(n/u)^t\rceil)$.
+Prepend $m$ guards to the extended target, with $p=2^{-m}$,
+$e=pu$ and $N=L+m$. Choose $m\ge1$ least such that
+$2^m\ge n(L+m)^a$ and $2^m u^{b-1}\ge n^b$.
+This is $O_{a,b,t}(\log(n+2)+\log(2/\epsilon))$ since the
+right sides grow only polynomially in the original parameters and $m$.
+Excess is at most $pn$ using at most $s+m$ leaves. The two inequalities
+give $pn\le N^{-a}$ and $(pn)^b\le e^{b-1}$; $L\ge(n/u)^t$
+also gives $pn\le e N^{1/t}$. All overhead including $1/e$ is polynomial.
+
+For each returned tree fix the guards to one and the unused bits to
+one independent uniform assignment. On a successful call its decoded
+error, averaged over unused bits, is at most $u$. Hence each independent
+trial has probability at least $(2/3)(3/4)=1/2$ of producing error
+at most $\epsilon/4$. Four trials and fresh validation to $\epsilon/8$
+with failure at most $1/16$ suffice. Fixing all unused bits to a
+predetermined value would not justify this argument. The reduction
+provides no independent hardness assumption. The upper bound covers
+logarithmically growing ratios up to a log-log factor; handling
+arbitrarily small fixed powers of dimension as allowed ratios would
+already suffice for the full problem.
+
 \section{Checking the mixed-depth theorem}
 Soltani Moakhar et al.\ \cite[Theorem~1.1]{product} state that a
 comparator of maximum depth $D$ and mean depth $\Delta$ gives their
@@ -121,7 +232,11 @@ $w=\log_2 h+3$, $u=2^{-w}=1/(8h)$. There are $h$ layers.
 Each gate is the OR of four disjoint width-$w$ ANDs. The output is
 the parity of $h$ fresh bits at the first active gate. When none
 is active, it is the OR of $8h$ fresh width-$w$ ANDs. All blocks are
-disjoint. Testing gates first gives exact depth at most $B=12hw+h$.
+disjoint. Testing gates first gives exact depth at most $B=12hw+h$. Its mean
+depth is at most $25h$: at most $12h$ fresh conjunctions are reached,
+each costing at most $\sum_{k=0}^{w-1}2^{-k}<2$ tests in expectation
+conditional on being reached. Only one parity is evaluated, at cost
+at most $h$.
 We include the needed greedy lower bound. Let $E$ be the event that
 all gates fail; its probability is at least $1-4hu=1/2$.
 
@@ -149,7 +264,7 @@ $(3/4)2^{h^2}$ leaves in any such locally maximum-influence tree.
 
 \paragraph{A guard preserves greedy order and reduces mean depth.}
 Denote the inner function by $g$. Choose the default sign $c$ so that
-$d=\Pr[g\ne c]\ge1/2$. With $m=\lceil\log_2 B\rceil$ fresh guard
+$d=\Pr[g\ne c]\ge1/2$. With $m=\lceil\log_2(25h)\rceil$ fresh guard
 bits, the target is $g$ when all guards are one and $c$ otherwise.
 Set $p=2^{-m}$ and $\epsilon=p/32$. If $t\ge1$ live guards remain
 and no guard has failed, each guard's flip influence is $2^{1-t}d$;
@@ -164,7 +279,7 @@ error at most $1/32$ by locally maximum-influence queries. The lower
 bound above applies regardless of tie choices.
 
 In contrast, a guard-first comparator has $D\le B+m$ and
-$\Delta\le2(1-p)+pB\le3$. Since $1/\epsilon<64B$, the logarithm
+$\Delta\le2(1-p)+25hp\le3$. Since $1/\epsilon<1600h$, the logarithm
 of (1) is $O(B\log B)=O(h(\log h)^2)$, which is $o(h^2)$.
 This contradicts the output-size bound as stated. The proof of
 Lemmas 4.4 and 4.5 in \cite{product} uses that the comparator's
@@ -173,6 +288,19 @@ That implication fails: a rare guard-success branch can expose the
 entire costly inner problem. This counterexample is for the population
 algorithm and the specific bound (1). It does not refute the
 almost-polynomial learner \cite{almost}.
+
+\paragraph{The earlier average-depth argument.}
+Page 44:35 of the ITCS proceedings version of \cite{blt}, in the proof
+of Theorem 11 (Theorem 10 in the arXiv version), also asserts that the
+population algorithm BuildTopDownDT produces at most
+$2^{O(\Delta^2/\epsilon)}$ leaves for a general target. Its maximizing
+coordinate in each uniform leaf is the one used here. For our guarded
+family $\Delta^2/\epsilon=O(h)$, whereas the logarithm of
+its required leaf count is $\Omega(h^2)$. This disproves that specific
+algorithmic size claim. Theorem 11 itself is an existence statement
+about learners. Its monotone case concerns a different target class.
+The guarded parity construction supplies no lower bound on all learners
+or on monotone targets.
 
 \section{A replacement using weighted depth}
 Here is one upper bound on the same greedy algorithm. For a product
@@ -212,15 +340,19 @@ error exceeds $\epsilon$. Alternatively $\sum p_l e_l\Delta_l\le\Delta$,
 so the score is at least $\epsilon^2/(j\Delta)$. Summing decrements
 bounds the size by $2+\lceil\exp(\Delta^2/\epsilon^2)\rceil$.
 Both arguments use averages across restrictions and allow individual
-restricted means to grow.
+restricted means to grow. The second bound has sharp worst-case
+dependence on accuracy at bounded mean depth: in the guarded family
+$800h\le1/\epsilon<1600h$ and $\Delta\le3$, so the leaf count is
+$\exp(\Omega(1/\epsilon^2))$ along a sequence of accuracies tending
+to zero. The lower bound applies to the population greedy rule;
+the unrestricted learner can choose its own splits.
 
 \paragraph{Status and checks.}
 The coding hardness reduction \cite{coding} has a constructed
 distribution. The guard equivalence supplies neither a general
 polynomial learner nor an independent complexity assumption for
 uniform membership queries. The almost-polynomial uniform learner remains the comparison for arbitrary trees. As of 3 December 2026 we found no prior correction of (1) or resolution of the COLT problem in the literature searched; priority is unconfirmed. The chain learner and finite guard
-checks accompany this note. Lean verifies finite arithmetic for the
-spine-mass accounting. The asymptotic counterexample, statistical
+checks accompany this note. Lean verifies finite arithmetic for the spine-mass accounting and a weighted finite truncation inequality. The asymptotic counterexample, statistical
 bounds and product-distribution inequalities have written proofs.
 
 \begin{thebibliography}{9}
@@ -239,7 +371,7 @@ Every decision tree has an influential variable.
 \href{https://arxiv.org/abs/cs/0508071}{Paper}.
 \bibitem{blt} G. Blanc, J. Lange and L.-Y. Tan. Top-down induction of
 decision trees: rigorous guarantees and inherent limitations.
-\href{https://arxiv.org/abs/1911.07375}{ITCS 2020}.
+\href{https://doi.org/10.4230/LIPIcs.ITCS.2020.44}{ITCS 2020}; \href{https://arxiv.org/abs/1911.07375}{arXiv}.
 \bibitem{gates} N. Abdul-Hadi. A limit on adaptive influence rankings
 for decision-tree learning.
 \href{https://github.com/nazeeh111/open-mathematics/blob/1638476049e61ce029cfadd7e6fc5353ba264f1f/problems/23-decision-tree-learning/adaptive-greediness.pdf}{Manuscript}.

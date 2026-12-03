@@ -1,3 +1,4 @@
+import MiddleSubsequence
 import DamagedSpine
 import ShortSeamRuns
 import RowDisjointness
@@ -177,3 +178,6 @@ import StripCuts
 
 #print axioms MapFolding.DamagedSpine.convex_target
 #print axioms MapFolding.DamagedSpine.contraction_preserves_obstruction
+
+#print axioms MapFolding.MiddleSubsequence.upper
+#print axioms MapFolding.MiddleSubsequence.sharp
