@@ -1,5 +1,6 @@
 """Compile unordered hints on labeled examples to an ordinary Boolean tree."""
 
+from conflict_hints import shrink_conflict
 from overlap import Leaf, Split
 
 
@@ -67,17 +68,7 @@ def approximate_certificate(query, dimension, anchor, error, failure, *, rng):
                 break
         else:
             break
-        # A later deletion can make an earlier coordinate removable again.
-        changed = True
-        while changed:
-            changed = False
-            candidates = difference
-            while candidates:
-                bit = candidates & -candidates
-                candidates ^= bit
-                if query(anchor ^ (difference ^ bit)) != label:
-                    difference ^= bit
-                    changed = True
+        difference = shrink_conflict(query, anchor, label, difference)
         fixed |= difference
         free ^= difference
     return fixed

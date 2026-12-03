@@ -45,3 +45,5 @@ Leaves that leave at least one block completely untouched have conditional error
 ## Reproduction
 
 From the problem's code directory run `python3 -B -m unittest -v test_path_advice`. The implementation exposes `approximate_certificate` and `compile_paths`. Running `nstack-extra lean SensitivePath.lean` in the pinned lean directory verifies the endpoint conflict-set identity and the fact that an opposite endpoint disagrees on the anchor path, directly from decision-tree evaluation. The probabilistic bounds, compiler guarantee and majority obstruction have paper proofs. The [archived Lean scope](lean/README.md) and [earlier exact-certificate bound](support-overlap.md) concern separate theorems.
+
+The [local certificate paper](conflict-hints.pdf) derives a weighted fractional-cost guarantee and proves an obstruction for the union of every locally minimal conflict after padding an arbitrary target.

@@ -120,6 +120,8 @@ The [XOR transfer note](xor-transfer.md) analyzes a transformation that can be a
 
 ## Approximate certificates and learning from path hints
 
+[Low-cost local certificates](conflict-hints.pdf) proves a harmonic cost bound relative to the exact fractional certificate at any anchor. It also embeds arbitrary targets in a family where the union of all locally minimal conflicts still omits necessary path coordinates. [Source](conflict-hints.tex) · [Algorithm](code/conflict_hints.py) · [Tests](code/test_conflict_hints.py) · [Lean scope](lean/ConflictHints.lean). Run `python3 -m unittest discover -s code -p test_conflict_hints.py` and `(cd lean && nstack-extra lean ConflictHints.lean)`.
+
 The [path-advice note](path-advice.md) gives a membership-query algorithm for finding an approximately monochromatic subcube around an input and bounds its width using the input's certificate size and the target's leaf count. A second algorithm compiles unordered, partially corrupted training hints into an ordinary tree if most hints contain paths of one accurate comparator. On the XOR of r majority-of-three blocks, the local certificate procedure omits required path coordinates or disagrees in label with every comparator on a fraction at least (1−(3/4)^r)/2. These results leave the unrestricted proper-learning question open.
 
 ## Learning by testing which variables survive a split

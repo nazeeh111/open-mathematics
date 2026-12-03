@@ -1,0 +1,173 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Finding low-cost local certificates for hidden decision trees}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\begin{document}
+\maketitle
+\noindent\textbf{Contribution.} Nazeeh Abdul-Hadi specified uniform membership
+queries, ordinary decision-tree output and the comparison with hardness
+for unrestricted targets. Codex developed the arguments, code, and text.
+\begin{abstract}
+For any specified anchor of an unknown Boolean function with an $s$-leaf
+tree, membership queries find a subcube of conditional error at most
+$\eta$ whose cost is at most $H_{s-1}$ times the fractional cost of an
+exact certificate. Here $H_j$ is the harmonic number. We also reduce
+arbitrary proper learning instances to functions for which even access
+to all single-deletion-minimal conflicts at each anchor omits essential
+path information. This leaves open polynomial-time construction of an
+accurate ordinary tree.
+\end{abstract}
+\section{Sampling missing constraints}
+Fix $x\in\{0,1\}^n$ and positive integer costs $c_i$. Write $x^D$ for
+$x$ with bits in $D$ flipped. A conflict has $f(x^D)\ne f(x)$.
+It is locally minimal if deleting any one member ceases to be a
+conflict. Repeatedly remove a member whenever removal preserves
+the conflict, until none can be removed. Each accepted removal
+decreases the cardinality. A subsequent pass can be necessary.
+Let $F_x$ be the minimum of $\sum_i c_i w_i$ over $w_i\ge0$ with
+$\sum_{i\in D}w_i\ge1$ for every conflict $D$. This is the weighted
+fractional certificate value for exact certification. The empty family
+has value zero.
+\begin{theorem}
+Given $s\ge1$ bounding the leaves, $0<\eta,\beta<1$, and membership
+access to $f$, one can return anchor coordinates $A$ with
+$\sum_{i\in A}c_i\le H_{s-1} F_x$ (set $H_0=0$). With probability at
+least $1-\beta$ a uniform completion agreeing with $x$ on $A$ disagrees
+with $f(x)$ with probability at most $\eta$. The algorithm takes at most
+$1+s(B+n(n+1))$ queries for $B=\lceil\lceil\log_2(s/\beta)\rceil/\eta\rceil$
+and runs in polynomial time in $n,s,B$ and the cost encoding length.
+\end{theorem}
+Fix any realizing tree and suppress repeated queries along a path. At
+the endpoint $x^D$ of a locally minimal conflict each bit in $D$ is
+pivotal and must occur on the path. The bits on which that path's
+assignments differ from $x$ are therefore exactly $D$. A leaf uniquely
+specifies this set; the anchor leaf supplies no conflict. There are at
+most $s-1$ different locally minimal conflicts.
+
+Maintain an initially empty list. Compute a weighted greedy hitting set
+for the list from scratch: repeatedly choose the coordinate maximizing
+the ratio of uncovered conflicts hit to cost. Pin the resulting
+coordinates $A$ to their anchor values. If all bits are pinned or $s-1$
+conflicts have been found, return $A$. Otherwise try $B$ fresh uniform
+completions. If all agree in label, return $A$. Shrink the first
+opposite completion to a locally minimal conflict and append it. It is
+disjoint from $A$ and hence new. Every conflict contains a locally
+minimal one by the finite shrinking procedure. Thus reaching the cap
+certifies the label exactly. A false sampled stop has conditional
+probability at most $(1-\eta)^B$ in each of at most $s$ rounds. Each
+shrinking needs at most $n+1$ passes of at most $n$ queries. All operations
+on the explicit list, including exact ratio comparisons, are polynomial.
+
+If $u$ conflicts remain uncovered, any feasible fractional solution of
+cost $F_x>0$ covers at least $u$ weighted incidences, so some coordinate
+hits at least $u/F_x$ per unit cost. The greedy cost per newly covered
+conflict is at most $F_x/u$. Charging in coverage order gives total
+cost at most $H_j F_x$ for a list of length $j$. When $F_x=0$ the
+function is constant. The cost guarantee compares against an exact
+fractional certificate even though the output only needs conditional
+accuracy. An approximately sufficient empty set, for example, can have
+zero cost when $F_x$ is positive.
+
+Implicit hitting sets and explanation by hitting opposite tree paths
+are established methods \cite{implicit,explanations}. The step here
+uses only membership queries and controls the number of sampled
+constraints by the hidden leaf count. The query complexity of Boolean
+certification has also been studied directly \cite{cert}. Priority for
+this precise combination of parameters is unconfirmed.
+
+\section{When retaining entire conflicts is expensive}
+Take $m=2^b$ disjoint terms of $b$ bits each, and let $f$ be their OR
+of ANDs. At a negative anchor a locally minimal conflict consists of
+all zero positions in a single term: any opposite endpoint satisfies a
+term, and every flip outside it can be deleted. Consequently greedy
+cover under unit costs uses one bit for each discovered term. This
+holds for any order of discovery and costs at most $m$ bits.
+
+In contrast, pinning every coordinate of each discovered conflict can
+use $\Omega(mb)$ bits at constant conditional error on a set of anchors
+of constant mass. The negative anchors have mass $(1-1/m)^m\ge1/4$.
+Conditioned on being negative, each term has the law of a uniform block
+conditioned to contain a zero. The probability of fewer than $b/4$
+zeros in a term is at most $e^{-b/8}/(1-2^{-b})$ by Hoeffding.
+For all sufficiently large $b$, Markov's inequality implies that with
+conditional probability at least $1/2$ at most $m/4$ terms have fewer
+than $b/4$ zeros. On such an anchor, pinning all zeros of $q$ terms
+leaves conditional error $1-(1-1/m)^{m-q}$. Error at most $1/8$ requires
+$q\ge(1+\ln(7/8))m>3m/4$. Thus the cost is at least $mb/8$. An exact
+tree has at most $2b^m$ leaves by testing one term at a time (a
+successful term terminates and each of its $b$ failure paths continues).
+The whole-conflict width here can exceed the logarithm of this size
+budget by an unbounded factor.
+
+\section{All local conflicts can miss a common tree's paths}
+For each anchor $z$ let $U(z)$ contain all coordinates appearing in
+\emph{any} locally minimal conflict there. Consider even procedures
+that may use the whole set without a width limit. For an arbitrary
+$s$-leaf target $f$, define $G$ as its XOR with $r$ independent
+majorities of three fresh bits each. It has an exact tree of at most
+$s6^r$ leaves, and one query to $G$ costs one query to $f$.
+
+At a nonunanimous anchor triple its unique minority coordinate is
+absent from $U(z)$. Indeed, at the opposite endpoint every flipped
+coordinate is pivotal. In a touched triple the endpoint must therefore
+be nonunanimous and the flipped coordinates belong to its two majority
+bits. Reversing just one of these flips gives an anchor at which the
+reversed bit is a majority bit; reversing both gives a unanimous anchor.
+This argument allows simultaneous flips in all the other factors and
+in the arbitrary original target.
+
+\begin{theorem}
+For every ordinary tree $T$ of uniform error $e$ on $G$, the probability
+that its path uses only coordinates of $U(z)$ is at most
+$2e+(3/4)^r$. For every tree, the probability of both a correct label
+and a path contained in $U(z)$ is at most $(1+(3/4)^r)/2$.
+\end{theorem}
+On any leaf missing a whole triple the target is balanced, so the mass
+$u$ of such leaves is at most $2e$ and their correct mass is $u/2$.
+On paths visiting all triples expose each triple's full value to the
+analyst only at its first query. Given the previous exposure history, the
+chosen bit of a fresh triple is its unique minority bit with probability
+$1/4$. The chance of reaching $r$ fresh triples without any of these
+exclusions is at most $p=(3/4)^r$ by induction, including early stops.
+This gives the first bound. The correct compatible mass is at most
+$u/2+\min(1-u,p)\le(1+p)/2$, proving the second.
+
+One may choose $r=\lceil\log_2(2ns/\epsilon)\rceil$ for $n\ge1$,
+so $s6^r$ is polynomial. A learner on these padded targets with ordinary
+tree output, error $\epsilon/8$ and success $2/3$ would learn every
+original $f$. Freeze the auxiliary bits uniformly and correct the
+returned tree's leaf labels by their known majority parity. Conditional
+on learner success, expected error is at most $\epsilon/8$, hence the
+chance of error at most $\epsilon/2$ is at least $3/4$. Four independent
+runs and freezes give a good candidate except with probability at most
+$1/16$. Estimate all four errors on $\lceil39/\epsilon^2\rceil$ fresh
+uniform labeled examples. With probability at least $15/16$ all estimates
+are within $\epsilon/4$ by Hoeffding. The empirical minimizer then has
+error at most $\epsilon$ with success at least $7/8$. Freezing and
+validation take polynomial time and preserve ordinary-tree output.
+This reduction limits the strategy of insisting on conflict-supported
+path hints. An algorithm using other information from its queries can
+still succeed. Unrestricted proper learning remains open \cite{open}.
+
+\paragraph{Verification.} Lean 4 checks the path implication used to
+identify a conflict, freshness of the discovered witnesses, and a finite
+inventory bound for distinct leaf identities. The fractional-cost,
+sampling, and padding arguments are given above. Python tests include
+all 256 three-bit oracles and all eight anchors, nonmonotone shrinking,
+weighted covers and disjoint terms. An exhaustive tree recurrence checks
+the second theorem for one or two triples and every one-bit base function.
+\begin{thebibliography}{9}
+\bibitem{implicit} K. Chandrasekaran, R. Karp, E. Moreno-Centeno, and S. Vempala.
+\href{https://arxiv.org/abs/1102.1472}{Algorithms for implicit hitting set problems}. SODA 2011.
+\bibitem{explanations} Y. Izza, A. Ignatiev, and J. Marques-Silva.
+\href{https://arxiv.org/abs/2010.11034}{On explaining decision trees}. 2020.
+\bibitem{cert} G. Blanc, C. Koch, J. Lange, and L.-Y. Tan.
+\href{https://arxiv.org/abs/2201.07736}{The query complexity of certification}. STOC 2022.
+\bibitem{open} G. Blanc, J. Lange, M. Qiao, and L.-Y. Tan.
+\href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{Open problem: Properly learning decision trees in polynomial time?} COLT 2022.
+\end{thebibliography}
+\end{document}
