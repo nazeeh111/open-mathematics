@@ -1,5 +1,7 @@
 # Ádám’s conjecture for tournaments
 
+[Residual symmetries](endpoint-orbits.md) certify lengthwise descent even with shortcuts and give a uniform probability estimate for two-vertex attachments to arc-transitive cores.
+
 [Switching and vertex extensions](switch-round.md) give lengthwise descent for every nontransitive switching of a tournament with feedback vertex number at most one and every two-vertex extension of a regular carousel.
 
 In a [uniform random tournament](random-score-descent.md), asymptotically half the edges strictly decrease every cycle length simultaneously with overwhelming probability.
