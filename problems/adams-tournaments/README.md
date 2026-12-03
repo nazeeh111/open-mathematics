@@ -1,5 +1,7 @@
 # Ádám’s conjecture for tournaments
 
+[Switching and vertex extensions](switch-round.md) give lengthwise descent for every nontransitive switching of a tournament with feedback vertex number at most one and every two-vertex extension of a regular carousel.
+
 In a [uniform random tournament](random-score-descent.md), asymptotically half the edges strictly decrease every cycle length simultaneously with overwhelming probability.
 
 Every tournament of [directed clique number at most two](backedge-order.md) admits a strictly cycle-decreasing route to transitivity.
