@@ -25,6 +25,11 @@ def inspect(record):
     assert fields[1]=='1'
     expected=int(fields[fields.index('maximum')+1])
     last=lines[-1].split()
+    exact_rank = None
+    if lines[0].startswith('cut_rank '):
+        _, r, _, b = lines[0].split()
+        exact_rank, expected = int(r), int(b)
+        last = next(l.split() for l in lines if l.startswith('exact_cycles '))
     moves=[cycle(x) if last[0]=='witness' else decode(x) for x in map(int,last[1:])]
     p=ids.copy();men=[[m] for m in ids];women=[[w] for w in ids]
     supports=[];past=[]
@@ -61,9 +66,12 @@ def inspect(record):
     depths=[]
     for i,h in enumerate(heads):
         depths.append(max([0]+[depths[j]+1 for j in range(i) if heads[j]&~h==0]))
+    if exact_rank is not None:
+        assert max(depths) == exact_rank
     print(record,'direct_stable',len(stable),'swap_cuts',len(heads),'cut_rank',max(depths))
     if expected>268:
         import json
         print(json.dumps(dict(men=men,women=women,stable_matchings=stable)))
-for name in sys.argv[1:] or ['rank-twelve.txt','rank-eleven.txt']:
-    inspect(name)
+if __name__=='__main__':
+    for name in sys.argv[1:] or ['rank-twelve.txt','rank-eleven.txt']:
+        inspect(name)

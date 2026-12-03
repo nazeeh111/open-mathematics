@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <iostream>
+#include <fstream>
 #include <map>
 #include <numeric>
 #include <vector>
@@ -29,7 +30,7 @@ struct Run {
     int length=0,recordLength=0,best=0,minTail=0,headType=0;
     long long cap,nodes=0,finished=0,scored=0;
     std::array<long long,12> levels{};
-    std::map<int,long long> histogram;
+    std::map<int,long long> histogram; std::ofstream archive; bool commute=true;
     static int image(int x,const Row &p){
         int out=0;while(x){int i=__builtin_ctz((unsigned)x);x&=x-1;out|=1<<p[i];}return out;
     }
@@ -101,6 +102,7 @@ struct Run {
             b=next;
         }
         ++scored;++histogram[b.back()];
+        if(archive.is_open()){archive<<b.back();for(int k=0;k<length;++k)archive<<" "<<word[k].code;archive<<'\n';}
         if(b.back()>best){
             best=b.back();recordLength=length;
             for(int k=0;k<length;++k){recordWord[k]=word[k].support;recordCodes[k]=word[k].code;}
@@ -126,7 +128,7 @@ struct Run {
             if(r<2 || 2*r-4+minTail>slack)continue;
             int changed=0;for(int i=0;i<4;++i)if(subset&(1<<i))changed|=pending[i];
             bool least=true;
-            for(int k=depth-1;k>=0 && !(changed&blocks[k]);--k)if(blocks[k]>changed){least=false;break;}
+            for(int k=depth-1;commute && k>=0 && !(changed&blocks[k]);--k)if(blocks[k]>changed){least=false;break;}
             if(!least)continue;
             State moved=s;int base=length;
             for(int i=0;i<4;++i)if(subset&(1<<i)){
@@ -182,4 +184,9 @@ struct Run {
         std::cout<<"\n";
     }
 };
-int main(int argc,char **argv){Run(argc>1?std::atoll(argv[1]):10000000).run();}
+int main(int argc,char **argv){
+    Run solver(argc>1?std::atoll(argv[1]):10000000);
+    if(argc>2 && std::string(argv[2])!="-") {solver.archive.open(argv[2]);assert(solver.archive);}
+    if(argc>3)solver.commute=false;
+    solver.run();
+}
