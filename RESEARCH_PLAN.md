@@ -622,6 +622,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 [Contraction repairs](problems/star-chromatic-index/contraction-repair.md) gives a sharp three-edge correction on K₅ splittings. A family with 2k layers requires exactly k individual contraction exchanges.
 
+[Subdivisions and vertex partitions](problems/star-chromatic-index/subdivision-ports.md) gives sharp four-color bounds on once-subdivided simple cubic bipartite graphs and sufficient six-color criteria for crossing threads.
+
 <a id="apn-ccz"></a>
 
 ### APN family and CCZ-equivalence to permutations
