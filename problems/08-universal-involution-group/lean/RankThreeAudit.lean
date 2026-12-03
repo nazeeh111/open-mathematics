@@ -1,6 +1,10 @@
 import RankThreeExact
 import BalancedSwapVerified
 import BalancedCentralizer
+import TripleCenterGuard
+import FirstConjugatorCoefficients
+import ParityBlock
+import ParityBlockBridge
 
 #print axioms UniversalInvolutionGroup.RankThreeExact.rank_three_exact
 #print axioms UniversalInvolutionGroup.RankThreeExact.rank_three_in_four
@@ -10,3 +14,10 @@ import BalancedCentralizer
 #print axioms UniversalInvolutionGroup.BalancedSwapVerified.v_eq_marked
 #print axioms UniversalInvolutionGroup.BalancedSwapVerified.correctedSwap_w
 #print axioms UniversalInvolutionGroup.BalancedSwapVerified.w_eq_one_iff_z_eq_one
+
+#print axioms UniversalInvolutionGroup.TripleCenterGuard.centralizes
+#print axioms UniversalInvolutionGroup.FirstConjugator.comm_conjugate_eq_coefficients
+
+#print axioms UniversalInvolutionGroup.ParityBlock.universal_coverage
+#print axioms UniversalInvolutionGroup.GroupLaws.parity_commutator_witness
+#print axioms UniversalInvolutionGroup.GroupLaws.fourth_conj_eq_of_commuting_displacement

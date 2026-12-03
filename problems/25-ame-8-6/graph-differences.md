@@ -30,3 +30,29 @@ Indeed, for labels in distinct components their difference is unique and their r
 For the benchmark graph this rules out **every single-label change** from any affine ternary plane of nine labels to a point outside that plane, with arbitrary binary coefficient vectors and arbitrary phases. A rank-four cut has a single class containing all nine labels. The outside point is isolated: modulo the direction space of the plane, differences to the eight retained points lie in a nonzero coset, their negatives in another, and internal differences in the zero coset. The eight differences within either nonzero coset are distinct.
 
 In particular, start with the [explicit plane](graph-grid.md) and replace its zero label by $(0,0,0,0,1,1,2,2)$. The [verifier](graph_label_components.py) checks that this support still fills all nine trit syndromes on both sides of all three minimum-rank cuts. Its component sizes on a rank-four cut are one and eight. Thus preserving all six syndrome bijections leaves a further obstruction to an AME. Run `python3 -B graph_label_components.py` from the problem directory.
+
+## Nondegenerate quadratic displacements force an impossible binary code
+
+Use the ternary plane $Nw$ of [the grid construction](graph-grid.md) and the kernel displacement $h=(0,0,0,0,1,1,2,2)$. Replace the nine labels by $t_w=Nw+h f(w)$ with $w=(x,y)$ over the ternary field. **Every polynomial $f=ax^2+bxy+cy^2+dx+ey+g$ with $ac-b^2\ne0$ is excluded**, even with arbitrary complex binary coefficient vectors. The constant term just translates all labels by a local Pauli.
+
+The six minimum-cut syndrome maps remain bijective because they kill h. On each minimum cut, tracing out the column trits eliminates all cross terms by disjoint column supports. Restricting to the row syndrome for w gives the binary four-bit marginal of the normalized branch equal to $I_{16}/16$. Each branch has squared norm $1/9$. Every bit pair belongs to one of these four-sets, since they comprise all unions of two of the four matched site pairs. All branches therefore have flat two-bit marginals.
+
+To test off-diagonal transitions, fix a bit pair D and a nonzero label difference $u$. For any binary Pauli Q on D, take as unknowns $\langle b_{t+u}|Q|b_t\rangle$ for labels t with $t+u$ occupied. For each four-set A containing D and each ternary shift s supported on A for which $Gs+u$ is also supported there, the physical Weyl with exponents $(s,Gs+u)$ gives a homogeneous equation on these unknowns. Its action on graph labels shifts by u and contributes the phase $\omega^{-s\cdot t}$ times a scalar independent of t. The expectation vanishes by the AME marginal identity, including when Q is identity, since the ternary Weyl is nonidentity. Thus the coefficient rows are evaluation vectors of ternary characters. Simultaneous complex conjugation preserves their rank.
+
+The [exact verifier](graph_label_erasure.py) enumerates all these rows and tests full column rank by reduction of the conjugated rows modulo seven with $\omega\mapsto2$. A nonzero maximal minor in this field proves full complex column rank. For all 162 nondegenerate choices after dropping the constant, every difference has full column rank on every one of the 28 bit pairs. The remaining 81 coefficient choices each leave at least one pair uncertified by this test.
+
+Consequently all cross terms vanish on every bit pair for the nondegenerate choices. Taking Q to be identity makes the nine normalized branches orthonormal. Together with the flat diagonal marginals, the equations say precisely that their span is a pure eight-qubit distance-at-least-three code of dimension nine. The exact upper bound is eight. This contradiction applies to the indicated nonlinear supports. [Anglès Munné and Huber, Table 1 and §4.2(a)](https://arxiv.org/html/2603.19901v1#S4.SS2)
+
+## Exhausting all functions in the chosen displacement direction
+
+Keep the same plane N and displacement h, and now allow *any* function from the nine points of the ternary plane into the ternary field. All six minimum-cut syndrome maps still cover the full syndrome grid. Adding a constant to f translates all graph labels, a product of single-site phase gates. Fixing the value at zero leaves 6,561 functions.
+
+The [enumeration](graph_label_functions.py) checks 753 representatives. Translating the argument by a plane vector and subtracting the resulting constant translates the physical label set by a common vector, after reindexing. This preserves difference multiplicities. In each erasure equation it also multiplies a row by a nonzero scalar, preserving rank. Enumerating each translation orbit explicitly therefore accounts for every normalized function.
+
+| Result | Normalized functions |
+|---|---:|
+| Disconnected difference graph, hence impossible | 162 |
+| Connected, all 28 pair erasures forced correctable, hence impossible | 4,410 |
+| Connected with at least one unresolved pair | 1,989 |
+
+Among the 1,989 remaining supports, 72 force correctability on 27 pairs. Nine force it on zero pairs by this off-diagonal test. The latter nine are the linear functions: their nine supports are planes, and direct evaluation on the nine linear functions gives zero fully certified pairs for each. No surviving support has been shown to realize the required binary encoding. These counts apply to this fixed plane and displacement direction. From the problem folder run `python3 -B graph_label_functions.py`.
