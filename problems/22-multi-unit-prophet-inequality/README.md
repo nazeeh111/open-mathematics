@@ -1,6 +1,6 @@
 # Adjacent horizons in the IID multi-unit prophet inequality
 
-**Partial result, 2 December 2026.** Nazeeh Abdul-Hadi selected ORdős Problem 58, specified the worst-case ratio over known iid laws and required a finite comparison with reproducible checks. The general inequality remains open in this investigation. The following comparisons are strict.
+**Partial result, 3 December 2026.** Nazeeh Abdul-Hadi selected ORdős Problem 58, specified the worst-case ratio over known iid laws and required a finite comparison with reproducible checks. The general inequality remains open in this investigation. The following comparisons are strict.
 
 | Capacity and horizon | Comparison | Evidence |
 | --- | --- | --- |
@@ -9,6 +9,7 @@
 | Every capacity, from $k+1$ to $k+2$ draws | $v_{k,k+2}<v_{k,k+1}$ | [Large capacities](near-capacity/README.md) · [Finite certificates](near-capacity/finite/README.md) · [Two-choice pilot](paper.pdf) |
 | Every capacity, from $k+2$ to $k+3$ draws | $v_{k,k+3}<v_{k,k+2}$ | [Proof and exact replays](near-capacity/three-rejections/README.md) · [Paper](near-capacity/three-rejections/diagonal.pdf) · [Review](near-capacity/three-rejections/review.md) |
 | All $1\le k\le T\le16$ | $v_{k,T+1}<v_{k,T}$ | [Complete coverage and exact replay](ordered-cuts/finite-search/triangle/README.md) |
+| Two choices, 17 to 18 draws | $v_{2,17}-v_{2,18}\ge0.0003188318$ | [Rational Bellman-potential certificate](extremal/beta-potentials/README.md) |
 | Two selections, from two through seven draws | $v_{2,T+1}<v_{2,T}$ for $2\le T\le6$ | [Exact word game](ordered-cuts/README.md) · [Five-to-four transfer](ordered-cuts/five-to-four/README.md) · [Rational intervals](ordered-cuts/six-and-seven/README.md) |
 
 A [change to the highest body atom](extremal/atom-transfer/README.md) gives an explicit positive margin in the adjacent comparison. The [best extension preserving the short Bellman calls](extremal/atom-transfer/fixed-calls.md) requires only $k$ additional real variables.
