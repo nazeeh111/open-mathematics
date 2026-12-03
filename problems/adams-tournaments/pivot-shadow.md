@@ -25,3 +25,5 @@ Count pairs consisting of an attachment with $D\le t$ and an included free verte
 Run `python3 pivot-shadow.py`. The [checker](pivot-shadow.py) directly enumerates cycles up to rotation for every labelled base of orders two through five and every free attachment, with no frozen edges. It checks both exchanged directions and the frequency bounds. [Transcript](pivot-shadow.txt)
 
 These results permit stable attachments at particular pivots. In a [known eight-vertex example](pivot-cut.md#why-an-arbitrary-pivot-does-not-suffice), all reversals at the specified pivot are nondecreasing, and another edge decreases the total. The unrestricted question asks whether every cyclic tournament has such an edge somewhere.
+
+[PivotExchange.lean](lean/PivotExchange.lean) verifies the two simultaneous strict inequalities and their quantitative margins for the two-coordinate integer cut polynomial. Its coefficients follow by expanding the displayed directed cut. The counting argument over subsets is proved above.
