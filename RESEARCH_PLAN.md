@@ -390,6 +390,8 @@ Recheck exact novelty before work and publication. Deliver a rigorous argument, 
 
 ### 23. Polynomial-time proper learning of decision trees
 
+[Recovering nonlinear routing paths](problems/23-decision-tree-learning/spectral-paths.pdf). A sensitivity set and its Fourier neighbors reveal routing tests under the distinct parity-label and neighborhood hypotheses. A general small tree can have no nearby supported frequency.
+
 [Hardness for overlapping witnesses](problems/23-decision-tree-learning/overlapping-search.pdf). Multicolored Clique reduces to finding a high-coverage tree in an explicit cover with a promised short exact search tree. Sampling a short-tree selector would already find a clique. The edge-deletion argument also rules out approximate public simulation of its indexed-parity oracle under the same hypothesis. Section 7 bounds when Boolean queries alone can find an edge that every accurate tree must test.
 
 [Certified cell-search consequence](problems/23-decision-tree-learning/cell-search.pdf). A general Boolean learner would give a polynomial construction of high-coverage, one-sided clause-search trees on explicit hitting partitions with short exact trees. Known exact automatability hardness leaves this promise unresolved. Selecting the first valid position in a fixed order can require superpolynomially many leaves even with a singleton hitting set.
