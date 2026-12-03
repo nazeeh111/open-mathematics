@@ -16,6 +16,10 @@ A [sparse construction test](sparse-fibres.md) reduces balanced cuts with at mos
 
 The [order-three symmetry test](ternary_bias.md) bounds independent diagonal ternary checks by three. A [rank-six qutrit stabilizer construction](trit_six.md) gives explicit equations for a candidate with noncommuting local factors.
 
+## Two-site measurement and purification
+
+Every [two-site outcome](two-site-outcomes.md) obeys a Schmidt-spectrum bound across the remaining triples. A [five-site state](flag_extension.md) built from the known four-party AME has flat four-site marginals but no purification to AME(8,6). The [two-encoder test](flag_glue.md) examines the role of the logical coupling.
+
 ## Exact partial results
 
 - The [rank-six ternary candidate](trit-candidate.md) has full Schmidt rank on every balanced cut and all 70 purities strictly between $1/1296$ and $1/852$.
