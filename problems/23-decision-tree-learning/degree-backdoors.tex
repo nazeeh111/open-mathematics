@@ -1,0 +1,298 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<-> cmex10}{}
+\newtheorem{theorem}{Theorem}
+\newcommand{\F}{\mathbb F_2}
+\title{Proper learning after hidden restrictions to bounded binary degree}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\begin{document}
+\maketitle
+\noindent\textbf{Contribution.} Nazeeh Abdul-Hadi selected the uniform
+decision-tree problem, specified ordinary-tree output and directed the
+check of candidate hardness reductions. Codex developed the algorithms,
+lower bounds, manuscript and implementation.
+\begin{abstract}
+A set of $k$ coordinates is a degree-$r$ backdoor if fixing it in
+any way leaves a Boolean polynomial of degree at most $r$ over $\F$.
+Under this unknown promise we give a uniform membership-query learner
+that returns an ordinary tree for an $s$-leaf target. It runs in
+polynomial time for fixed $r$ and logarithmic $k$, with a tolerant
+version using local correction. Conversely arbitrary learning reduces
+to targets a constant distance from having even a linear-rank backdoor
+of a fixed fractional dimension to logarithmic degree. A separate
+calculation determines the uniform error versus leaf-count exponent
+on a one-backdoor YES family from a syntactic SAT reduction.
+\end{abstract}
+
+\section{Finding variables and compiling an ordinary tree}
+All degrees in this section refer to the unique multilinear polynomial
+over $\F$, on bits, and all errors to uniform independent inputs.
+Bounded-degree polynomial interpolation is classical \cite{bm,bhz}.
+A polynomial description alone is insufficient as the ordinary-tree
+output specified in the COLT problem \cite{open}.
+\begin{theorem}
+Let $f$ have an exact $s$-leaf comparator and an unknown degree-$r$
+coordinate backdoor of size at most $k$. Put
+$h=\lceil\log_2(4s/\epsilon)\rceil$. With probability $1-\delta$
+the algorithm below returns a tree with error at most $\epsilon$
+and at most $2^{k+rh}$ leaves. Its time and query counts are polynomial
+in $n,(r+2)^{k+1},2^{k+r},2^{k+rh},\log(2/\delta)$.
+For $r=1$ the affine branches can instead be compiled exactly on success.
+\end{theorem}
+Use $\Delta_u f(x)=f(x)+f(x+u)$. The value of $j$ successive
+differences costs $2^j$ original queries. A derivative of order $j$
+supported on the free coordinates is identically zero for all base
+points and all directions precisely when every corresponding
+restriction has degree below $j$. This follows from the multilinear
+representation: differences lower degree in the base variables,
+and taking coordinate differences of a supported monomial leaves a
+nonzero polynomial when those coordinates belong to it. In the joint
+variables consisting of the base and directions, the tested function
+has degree at most the original degree by linear substitution.
+A nonzero binary polynomial of degree at most $d$ has uniform support
+at least $2^{-d}$: fixing all variables outside any maximum-degree
+monomial retains its unit coefficient, so at least one completion is
+nonzero. These statements also allow dependent sampled directions.
+
+The global degree of $f$ is at most $k+r$: sum the slice polynomials
+times the indicators of their backdoor settings. For a candidate
+backdoor $C$, draw independent uniform bases in the full cube and
+directions in the coordinate subspace outside $C$. An order-$r+1$
+test therefore detects a nonzero witness with probability at least
+$2^{-k-r}$ whenever one exists. To convert a witness to coordinate
+directions, bisect one direction $a+b$ on disjoint index intervals.
+The identity $\Delta_{a+b}f(x)=\Delta_a f(x)+\Delta_b f(x+a)$
+retains a nonzero summand, including in the presence of the other
+commuting differences. Iterate across directions. This costs at most
+$O(2^j j\log(2n))$ queries per witness. The resulting axes are
+distinct since repeating one gives zero.
+
+The resulting $(r+1)$-set must hit any valid backdoor: otherwise its
+nonzero difference would occur in a degree-$r$ slice. Search to depth
+$k$ by adding one of those axes to $C$ at each step. Accept a node
+with no witness. There is a path inside the unknown backdoor, and an
+accepted $C$ is valid when the tests are correct. There are at most
+$A=(r+2)^{k+1}$ nodes. Budget
+$\lceil 2^{k+r}\ln(2A/\delta)\rceil$ independent trials per node,
+allocating half the failure probability here. On exhaustion report
+a constant tree. This is an oracle analogue of branching on a
+bounded-size forbidden set in backdoor detection \cite{backdoor}.
+
+Query the discovered $C$ at the top of the output tree. On a live
+restriction, find its true positive degree $j$ by testing orders
+$r,r-1,\ldots,1$ with free directions and a uniform base in the
+current subcube. The nonzero gap is now $2^{-r}$. If all tests vanish
+use the constant label, determined by one query. Otherwise localize
+a witness of the highest order: its $j$ axes form a degree-$j$
+monomial $H$ of the restricted function. Fixing all other variables
+arbitrarily cannot cancel this monomial, since there is no larger term
+containing it. Thus every leaf of every exact comparator must test at
+least one coordinate in $H$. Query all its coordinates in the output
+tree and repeat below each answer. Querying a maximum-degree monomial
+has precedents in degree-to-depth constructions \cite{ns,kdy};
+here the progress measure is the leaf count averaged over answers.
+
+For a fixed exact comparator restricted at this node, each of its
+leaves survives with probability at most $1/2$ over the random answers
+to $H$ because it fixes at least one of them. Hence the expected
+number of surviving comparator leaves halves per round. Set that
+count to zero on completed branches. Initially each $C$-slice has at
+most $s$ leaves. After $h$ rounds the mass on unfinished branches is
+at most $s2^{-h}$ since each such branch has at least one surviving
+leaf. Equivalently, count branches as unfinished up to their next
+constancy check; this same bound permits emitting arbitrary labels
+immediately at the cutoff. The argument holds for any choices of
+valid highest-degree witnesses at the nodes of the constructed tree.
+A complete output has depth at most $k+rh$. A union bound over at
+most $J=2^{k+rh+1}(h+1)(r+1)$ tests, using fresh batches of
+$\lceil2^r\ln(2J/\delta)\rceil$ trials, makes the local decisions
+correct with the remaining probability. Each test uses at most $2^r$
+queries per trial plus the localization cost; the global tests use
+$2^{r+1}$ per trial. This proves the stated bounds, including explicit
+tree construction. For $r=0$ the slices are constant. For $r=1$ evaluate
+zero and all free unit vectors to identify the residual affine parity.
+If it uses $b$ variables every exact ordinary comparator for it has
+at least $2^b$ leaves. Thus $b\le\lfloor\log_2 s\rfloor$ and
+materializing each branch costs $O(s)$ nodes. Cap all searches and
+parity widths to keep runtime bounded on failure.
+
+\paragraph{A nearby backdoor target.}
+Suppose instead $f$ has $s$ leaves and is within error $\nu$ of $g$
+with the asserted backdoor, where $g$ need not have a small comparator.
+It suffices that
+\[
+ \nu\le\min\{2^{-k-r-3},\ \epsilon/[2(1+2^r)]\}.
+\]
+For a requested $g(x)$ use the degree bound $d=k+r$. Sample $d+1$
+independent uniform directions and XOR the $f$-values at the other
+$2^{d+1}-1$ corners, counted with multiplicity. The all-corner XOR
+for $g$ is zero, and each nonempty translated corner is uniform, so
+the prediction fails with probability at most $(2^{d+1}-1)\nu<1/4$.
+Fresh majority votes with $O(\log(i/\delta+2))$ repetitions at
+the $i$th distinct query and a cache simulate $g$ with joint failure
+probability at most $\delta/2$ (use allowances proportional to
+$\delta/i^2$). This is the standard local correction of a binary
+low-degree polynomial.
+
+Run the general monomial algorithm on this oracle at confidence
+$1-\delta/2$. In each initial $C$-slice mark an original comparator
+leaf good if $g$ agrees everywhere there with its label. On every
+other leaf disagreement has conditional probability at least $2^{-r}$
+by the polynomial support bound. The total bad mass is at most
+$2^r\nu$. Retain the initial tags throughout the recursion. Every
+surviving good leaf hits the chosen monomial while $g$ is nonconstant
+there, so its expected count contracts as before. The unconditional
+mass of unfinished good points is at most $s2^{-h}$. The error against
+$f$ is at most $(1+2^r)\nu+s2^{-h}<\epsilon$. Local correction
+multiplies the query cost by at most $O(2^{k+r}\log(J'/\delta+2))$
+for $J'$ simulated queries. This result uses the general splitting
+algorithm even at $r=1$.
+
+\section{Learning remains unrestricted far from this promise}
+For each original target $f$, construct a mode selector with $f$ on
+mode one and the following addressed lookup on mode zero, on disjoint
+coordinates. Put $B=n+s+\lceil1/\epsilon\rceil+64$,
+$q=16\lceil\log_2 B\rceil$ and $N=2^q$. An address of $q$ bits
+selects one of $N$ groups of $q$ data bits each. Read the selected
+group as an index into a public table of $N$ further independent
+\emph{input bits} and return the indexed bit. There is no random table
+in the instance description. Uniform evaluations provide the random
+table used in the proof. The exact size budget is $S=s+2N^2$ (read
+address, group and indexed bit), and the dimension
+$D=n+1+q+Nq+N\le2Nq$. Both are polynomial in $B$.
+
+\begin{theorem}
+The lifted function has uniform distance at least $3/64$ from every
+function which, on every fiber of one fixed linear map of rank at
+most $D/8$, has binary degree at most $r=\lfloor(\log_2 D)/32\rfloor$
+in free affine coordinates. Ordinary coordinate backdoors are included.
+A polynomial-time learner for these far targets at every accuracy
+would solve the original uniform problem.
+\end{theorem}
+Fix the map and approximant. Condition on gadget mode and its address
+$i$ and on the irrelevant payload. Let $X$ collect the $Nq$ group bits,
+and $A$ be the map restricted to them. First condition on $AX$,
+independent of the table $T$. Then fixing $T$ fixes the entire linear
+syndrome. Let $U$ be the row space of $A$ and $V_i$ the coordinate
+space on group $i$. The projection of this data fiber onto group
+$i$ has affine dimension $q_i=q-\dim(U\cap V_i)$, since the
+annihilator of the projected kernel consists precisely of these
+row combinations supported on the group. The $V_i$ are disjoint
+coordinate spaces, hence $\sum_i\dim(U\cap V_i)\le D/8\le Nq/4$.
+At least half the groups have $q_i\ge q/2$. In such a group choose
+affine coordinates on the data fiber by first parametrizing the
+projected group and then its kernel; fix the latter parameters. This
+section can be chosen independently of $T$. The $2^{q_i}$ projected
+values index distinct independent table bits. For each fixed table
+the approximant is a degree-$r$ polynomial on the section, by affine
+substitution, even if its coefficients depend arbitrarily on the table.
+
+Writing $h=q_i$, we have $r\le q/16\le h/8$. The number of possible
+polynomials is $2^M$ with
+$M=\sum_{j\le r}\binom hj\le4^r(1+1/4)^h\le 2^{7h/12}$.
+A uniform $h$-bit truth table has distance below $1/4$ from a given
+polynomial with probability at most $\exp(-2^h/8)$ by Hoeffding.
+For $h\ge q/2\ge56$ the union bound is below $1/4$.
+Thus expected minimum distance is at least $3/16$ on a good group.
+Averaging over addresses and mode gives $3/64$. This is a bound on
+a single fixed partition into affine fibers; the target itself has an
+adaptive ordinary lookup tree.
+
+Every lifted query costs at most one original query. Learn at
+$\epsilon/32$, set mode one and fix the nuisance coordinates uniformly,
+once per independent run. On learning success the expected decoded
+tree error is at most $\epsilon/16$. Markov gives error at most
+$\epsilon/4$ with conditional probability $3/4$. With original
+success $2/3$, four trials give a good candidate with probability
+at least $15/16$. Select by fresh validation to additive $\epsilon/8$
+for all four, with failure at most $1/16$. This preserves ordinary
+output and polynomial resources. The lift transfers the open question;
+it gives no independent computational hardness assumption.
+
+\section{A syntactic Hitting Set backdoor can be expensive to evaluate}
+Gaspers et al.\ \cite[Theorem 2]{backdoor} encode each hyperedge
+$E$ by a clause consisting of its positive variables and a fresh bit
+$v_E$. One final clause contains the negations of all original variables
+and its own positive bit. Their strong-backdoor hardness concerns
+membership in tractable SAT classes after restriction. Consider edges
+having one common variable $z$ and $w-1$ private originals per edge,
+with $m=2^w$ edges. The single variable $z$ hits every edge. At $z=0$
+the satisfaction indicator is $G_m$, the AND of $m$ disjoint width-$w$
+ORs (including the private $v_E$). At $z=1$ only the final clause
+needs evaluation. We quantify the cost of the first restriction.
+\begin{theorem}
+Let $L_e(G_m)$ be the minimum number of leaves at uniform error $e$.
+For each fixed $0<e<\exp(-1)$,
+\[
+ \lim_{w\to\infty}m^{-1}\log_2 L_e(G_m)
+ =-2\ln(\exp(-1)+e).
+\]
+For the full satisfaction indicator, at any fixed
+$0<e<\exp(-1)/2$ the corresponding exponent is
+$-2\ln(\exp(-1)+2e)$.
+\end{theorem}
+Its positive mass is $P_m=(1-1/m)^m\to\exp(-1)$. For any fixed
+$0\le a<1$, suppose $\log_2 L\le2am+o(m)$. Under uniform input the
+mass reaching depths beyond $(2a+\eta)m$ is $o(1)$ for fixed
+$\eta>0$. Along a path in a reduced tree, successive answers are
+independent fair bits up to stopping; append independent bits after
+stopping. Outside mass $o(1)$ the number of ones by this cutoff is
+at most $(a+\eta)m$ by Hoeffding. Consider the leaves within both
+bounds. Each block with no observed one still has conditional failure
+probability at least $1/m$, independently between blocks. Thus the
+conditional positive probability $p$ of a good leaf is bounded by
+$u_m=(1-1/m)^{m(1-a-\eta)}$ for $\eta<1-a$.
+Its conditional error is at least
+$\min(p,1-p)\ge p\min(1,u_m^{-1}-1)$. The good leaves carry positive
+mass at least $P_m-o(1)$. Letting $\eta\downarrow0$ gives limiting
+error lower bound $\min(\exp(-1),\exp(-a)-\exp(-1))$.
+
+For the upper bound examine $\lfloor am\rfloor$ blocks in order,
+returning zero on the first unsatisfied block and one if all examined
+blocks pass. Before any depth cutoff its error tends to
+$\exp(-a)-\exp(-1)$. The number of bits read is dominated by a sum of
+$\lfloor am\rfloor$ independent geometric waiting times with fair-bit
+success probability $1/2$ (complete each block by extra independent
+bits). Its probability of exceeding $(2a+\eta)m$ tends to zero by
+Chebyshev. Truncation there gives at most $2^{(2a+\eta)m+1}$ leaves.
+One can always output zero at error $P_m$. For fixed $e<\exp(-1)$,
+use $a$ arbitrarily above $-\ln(\exp(-1)+e)$ for the achievable
+direction, and arbitrarily below for the converse. Inverting the
+bounds proves the limit. In the full formula any tree restricts at
+$z=0$ to one with conditional error at most $2e$ (the irrelevant final
+auxiliary can be fixed to its better value). Conversely query $z$,
+use the approximator at error $2e$ on zero and an exact single-clause
+tree on one. This adds only $O(mw)$ leaves. Even a constant uniform
+error in this range therefore fails to give a polynomial-size YES
+tree from the named SAT encoding.
+
+\paragraph{Status and verification.}
+The general almost-polynomial algorithm \cite{almost} and the coding
+reduction on a constructed distribution \cite{coding} do not supply
+the requested uniform guarantee. The earlier mean-depth analysis
+\cite{audit} addresses the product-space greedy theorem \cite{product}.
+A search on 3 December 2026 did not establish priority for these
+parameterized results. Tests exercise the derivative learner, the local
+corrector, small exact formula optima and lookup slices. Lean checks
+the two-step difference identity and finite arithmetic underlying the
+leaf and group bounds. The probability analysis, limit theorem and
+all-target reduction have written proofs; Open Problem 1 remains open.
+
+\small
+\begin{thebibliography}{10}
+\bibitem{open} G. Blanc, J. Lange, M. Qiao and L.-Y. Tan. Open problem:
+Properly learning decision trees in polynomial time? \href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{COLT 2022}.
+\bibitem{almost} Same authors. Properly learning decision trees in almost polynomial time. \href{https://arxiv.org/abs/2109.00637}{FOCS 2021}.
+\bibitem{coding} C. Koch, C. Strassle and L.-Y. Tan. Fast decision tree learning solves hard coding-theoretic problems. \href{https://arxiv.org/abs/2409.13096}{Paper}.
+\bibitem{product} A. Soltani Moakhar et al. Decision tree learning on product spaces. \href{https://proceedings.mlr.press/v306/soltani-moakhar26a.html}{ICML 2026}.
+\bibitem{audit} N. Abdul-Hadi. Average depth in uniform proper learning and greedy tree induction. \href{https://github.com/nazeeh111/open-mathematics/blob/5035248e328c579897fcbf89327d2b874f3ccddc/problems/23-decision-tree-learning/average-depth.pdf}{Manuscript}.
+\bibitem{backdoor} S. Gaspers, N. Misra, S. Ordyniak, S. Szeider and S. \v Zivn\'y. Backdoors into heterogeneous classes of SAT and CSP. \href{https://cgi.cse.unsw.edu.au/~sergeg/papers/GaspersMOSZ14.pdf}{AAAI 2014}.
+\bibitem{bm} N. Bshouty and Y. Mansour. Simple learning algorithms for decision trees and multivariate polynomials. \href{https://doi.org/10.1137/S009753979732058X}{SIAM J. Comput.}
+\bibitem{bhz} N. Bshouty and C. Haddad-Zaknoon. Adaptive exact learning of decision trees from membership queries. \href{https://proceedings.mlr.press/v98/bshouty19a.html}{ALT 2019}.
+\bibitem{ns} N. Nisan and M. Szegedy. On the degree of Boolean functions as real polynomials. \href{https://web.vu.lt/mif/s.jukna/boolean/Nisan-Szegedy.pdf}{Computational Complexity 4 (1994)}.
+\bibitem{kdy} M. Kovacs-Deak, D. Wang and R. Yang. Rational degree is polynomially related to degree. \href{https://eccc.weizmann.ac.il/report/2026/005/}{ECCC TR26-005}.
+\end{thebibliography}
+\end{document}

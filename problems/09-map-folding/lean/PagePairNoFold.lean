@@ -1,0 +1,101 @@
+import OrderCNF
+
+namespace MapFolding.PagePairNoFold
+open OrderCNF
+
+def assignment := physicalAssignment 6 "101110110001010111010001100".toList.toArray
+private def clauses : List (ClauseRecipe 6) := [
+  .cycle (1,0) (2,0) (1,1) true,
+  .cycle (2,0) (1,1) (1,3) false,
+  .cycle (2,0) (1,1) (2,3) false,
+  .cycle (2,0) (1,1) (0,4) false,
+  .cycle (2,0) (1,3) (2,3) false,
+  .cycle (0,1) (0,2) (1,2) false,
+  .cycle (0,1) (1,2) (1,3) false,
+  .cycle (1,1) (2,1) (1,2) false,
+  .cycle (1,1) (2,1) (0,3) false,
+  .cycle (1,1) (0,2) (1,2) false,
+  .cycle (1,1) (0,2) (0,3) true,
+  .cycle (2,1) (1,2) (2,4) true,
+  .cycle (2,1) (2,4) (0,5) false,
+  .cycle (0,2) (1,2) (0,3) false,
+  .cycle (0,2) (1,2) (2,4) false,
+  .cycle (0,2) (2,4) (0,5) false,
+  .cycle (1,2) (1,3) (2,3) false,
+  .cycle (1,2) (1,4) (2,4) true,
+  .cycle (2,2) (1,3) (2,3) false,
+  .cycle (2,2) (1,3) (0,4) true,
+  .cycle (1,3) (0,4) (1,4) false,
+  .cycle (1,4) (2,4) (0,5) true,
+  .cycle (1,4) (0,5) (1,5) true,
+  .direction (.inr (0,2)),
+  .direction (.inr (1,0)),
+  .direction (.inr (1,2)),
+  .direction (.inr (1,4)),
+  .direction (.inr (2,2)),
+  .noCross (.inr (0,2)) (.inr (0,4)),
+  .noCross (.inr (2,0)) (.inr (0,4)),
+  .noCross (.inr (2,0)) (.inr (2,2)),
+  .direction (.inr (0,1)),
+  .direction (.inr (0,3)),
+  .direction (.inr (1,1)),
+  .direction (.inr (1,3)),
+  .direction (.inr (2,1)),
+  .noCross (.inr (0,1)) (.inr (0,3)),
+  .noCross (.inr (0,3)) (.inr (1,1)),
+  .noCross (.inr (0,3)) (.inr (2,1)),
+  .noCross (.inr (2,3)) (.inr (1,1)),
+  .noCross (.inr (2,3)) (.inr (2,1)),
+  .direction (.inl (0,2)),
+  .direction (.inl (0,4)),
+  .direction (.inl (0,5)),
+  .noCross (.inl (0,2)) (.inl (0,4)),
+  .noCross (.inl (0,3)) (.inl (0,1)),
+  .direction (.inl (1,0)),
+  .direction (.inl (1,1)),
+  .direction (.inl (1,3)),
+  .direction (.inl (1,4))]
+private def proofSteps : List (List Int × List Nat) := [
+  ([-64, -121], [26, 13]),
+  ([105, -102], [23, 10]),
+  ([62], [10, 20, 46]),
+  ([-79], [11, 19, 43]),
+  ([-136], [12, 30, 40]),
+  ([65], [2, 29, 48]),
+  ([-82], [2, 32, 45]),
+  ([-193], [14, 22, 36]),
+  ([250], [14, 31, 35]),
+  ([64, 83], [3, 13]),
+  ([41], [13, 35, 59]),
+  ([-98], [13, 27, 53]),
+  ([-100], [14, 5, 53]),
+  ([138], [14, 37, 46]),
+  ([-155], [15, 36, 45]),
+  ([-157], [0, 7, 45]),
+  ([-103], [0, 3, 27]),
+  ([268], [17, 8, 45]),
+  ([141], [6, 4, 7, 32, 56, 28, 16, 65, 37]),
+  ([123], [0, 27, 54]),
+  ([140], [1, 20, 52]),
+  ([124], [1, 3, 55]),
+  ([121], [0, 39, 43]),
+  ([-64], [0, 22]),
+  ([139], [1, 3, 29]),
+  ([83], [1, 15]),
+  ([85], [1, 21, 38]),
+  ([47], [1, 16, 75]),
+  ([49], [1, 17, 74]),
+  ([48], [1, 30, 74]),
+  ([-106], [1, 13, 50]),
+  ([102], [1, 45, 50]),
+  ([-105], [1, 14, 69]),
+  ([], [0, 1, 31])]
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 30000000 in
+theorem impossible : ¬ ∃ below, ValidStack assignment below := by
+  apply selected_unsat_no_valid_stack assignment clauses
+  apply checkRup_unsat _ proofSteps
+  rfl
+
+end MapFolding.PagePairNoFold

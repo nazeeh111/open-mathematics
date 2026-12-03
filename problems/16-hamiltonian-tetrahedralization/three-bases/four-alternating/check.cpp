@@ -21,7 +21,7 @@ Mask bit(int i) {
   return Mask{1} << i;
 }
 
-int length(int code) { return 1 + code/2; }
+int length(int code) { return code < 0 ? 0 : 1 + code/2; }
 
 pair<int,int> bases(int arm) {
   auto [u,v] = arms[arm];
@@ -31,7 +31,7 @@ pair<int,int> bases(int arm) {
 }
 
 struct Image { int arm, code; };
-array<array<array<Image,8>,6>,24> images;
+array<array<array<Image,9>,6>,24> images;
 
 // Relabel junctions and bases together. Reversing an even-length arm
 // exchanges its first and last labels; reversing an odd-length arm does not.
@@ -44,10 +44,11 @@ void prepare_permutations() {
       auto [a,b] = bases(i);
       pair<int,int> endpoints = minmax(p[u], p[v]);
       int target = find(arms.begin(), arms.end(), endpoints) - arms.begin();
+      images[id][i][0] = {target, -1};   // an empty arm has no starting label
       for (int c = 0; c < 8; ++c) {
         bool change = p[u] > p[v] && length(c)%2 == 0;
         int first = p[(bool(c%2) != change) ? b : a];
-        images[id][i][c] = {target, 2*(length(c)-1) + (first == bases(target).second)};
+        images[id][i][c+1] = {target, 2*(length(c)-1) + (first == bases(target).second)};
       }
     }
     ++id;
@@ -59,7 +60,7 @@ Pattern canonical(const Pattern& p) {
   for (const auto& perm : images) {
     Pattern target{};
     for (int i = 0; i < 6; ++i) {
-      auto [k,c] = perm[i][p[i]];
+      auto [k,c] = perm[i][1+p[i]];
       target[k] = c;
     }
     best = min(best, target);
@@ -206,9 +207,13 @@ int main() {
   prepare_permutations();
   map<Pattern,string> previous;
   map<string,int> labeled, classes;
-  for (int code = 0; code < (1<<18); ++code) {
+  for (int code = 0; code < 531441; ++code) {
     Pattern p;
-    for (int i = 0; i < 6; ++i) p[i] = (code>>(3*i)) & 7;
+    int digits = code;
+    for (int i = 0; i < 6; ++i) {
+      p[i] = digits % 9 - 1;
+      digits /= 9;
+    }
     p = canonical(p);
     if (!previous.contains(p)) {
       previous[p] = classify(p);

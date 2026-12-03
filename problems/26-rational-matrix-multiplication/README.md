@@ -1,5 +1,7 @@
 # Rational 4×4 matrix multiplication in at most 47 products
 
+[Square-input normalization and width-eight search](width-eight/) extends the five-channel minima to arbitrary linear maps on all three inputs.
+
 **Partial result, December 3, 2026.** Every sum of up to seven terms of the 48-product Dumas–Pernet–Sedoglavic scheme in this folder has rational tensor rank equal to the number of terms selected. A 47-product construction that retains at least 41 of these particular rank-one tensors is therefore impossible. Whether an arbitrary 47-product rational construction exists remains open in this investigation.
 
 ## Baseline and exact acceptance test
@@ -40,7 +42,7 @@ python3 seven.py ./seven.local
 
 ## Other approaches
 
-- [Rectangular restrictions](restriction/) give exact deletion optima for seven larger published schemes. For each of four 4×4×5 seeds, 52 products survive even the best product-preserving linear embedding fixing the square input. A separate [inequivalent square seed](alternative/) was tested directly at 47 terms.
+- [Rectangular restrictions](restriction/) give exact deletion optima for seven larger published schemes. For each of four 4×4×5 seeds, 52 products survive even the best product-preserving linear embedding fixing the square input. Allowing [full matrix-rank regrouping](restriction/regroup.md) after the embedding gives sharp counts of 52, 52, 52 and 51. A separate [inequivalent square seed](alternative/) was tested directly at 47 terms.
 - [Deformations and paired factors](deformation/) bound the number of retained input-product lines at 42, rule out same-slot coefficient mixtures across the Li–Wang–Hu family, and verify simultaneous second-order deformations in ten transverse directions. A separate [cross-slot search](deformation/cross-slots.md) excludes all six-to-five exchanges within the indicated coefficient spaces, including when the other 42 slots vary.
 - A rational 47-product scheme cannot retain good reductions on 42 slots of any of five published binary schemes. The remaining five terms may have arbitrary denominators. [Lifting proof, five certificates and recombination search](lifts/)
 - A 47-product scheme must introduce new rational factors in all three modes. Keeping the published projective factor dictionary in even one mode forces at least 48 terms, including when dictionary entries may repeat. [Two rank inequalities and exact probe certificate](factor-dictionary.md)

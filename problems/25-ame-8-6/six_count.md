@@ -1,0 +1,39 @@
+# Two-copy obstructions for graphs of separable six-site marginals
+
+Use one bit–trit identification at each of the eight sites. Mark the pair of omitted sites whenever the complementary six-site state separates between bits and trits. The [exact verifier](six_count.py) rules out four marked pairs at a common center. It also rules out two incident marked pairs and a third pair disjoint from their three endpoints.
+
+## A star of marked pairs
+
+Let the center be site 0 and let its marked neighbors form a set of size n. For each subset of the sixteen elementary bit and trit systems, take the purity of its marginal. Average these purities over permutations of the marked neighbors and permutations of the remaining noncenter sites separately. Each resulting variable is indexed by three inventories, for the center, neighbors and remaining sites, respectively. Each inventory counts sites in the order empty, trit only, bit only, both. Complementary inventories represent equal purities because the joint state is pure. Every variable lies in [0,1], and AME determines it by the inverse dimension when the selected elementary systems occupy at most four sites.
+
+For a marked edge, write U for the other six sites. The [product-ray theorem](six_cws.md#product-rays-without-a-binary-stabilizer-assumption) gives the simultaneous decomposition of the full pure state
+$$|\psi\rangle=\frac16\sum_{i=1}^{36}|b_i\rangle_{B_U}|t_i\rangle_{T_U}|r_i\rangle_{U^c}.$$
+The trit vectors form an orthonormal family, the omitted-pair vectors form an orthonormal basis, and each binary vector is two-uniform. Tracing out the omitted pair leaves a uniform mixture of the orthogonally flagged products. Retaining all six trits and only k of their companion bits therefore gives purity $1/(36\cdot2^{\min(k,6-k)})$ for $k=0,1,2,4,5,6$. Here purity at k=4,5,6 uses the complementary reduction of each pure binary vector. Tracing out the six trits instead gives a separable state of $B_U$ and the entire omitted pair.
+
+For an elementary system of dimension d, write rows as two coefficients of identity and swap. The ordinary two-copy symmetric and antisymmetric sector tests use $(1,1),(1,-1)$, and sectors after transposing the second copy use $(d,-1),(0,d^2-1)$. Exact-support squared operator coefficients give $(1,0),(-1,d)$. Each global tensor product within one of these three tests has nonnegative expectation, as derived in the [split-purity test](split_purity.md). For either separable reduction above we can transpose only the second copy on either side of its separable cut before twirling. This gives the mixed ordinary and transposed sector tests. For the six-site reduction these apply across $B_U:T_U$ (labels `local`). For the reduction retaining $B_U$ and the omitted pair, they apply across those two blocks (labels `h`). Ignored elementary systems give row $(1,0)$.
+
+Expanding a product of rows yields a linear combination of subsystem purities. Simultaneously averaging the choice of marked leaf and permutations within each of the three groups permits direct use of the three inventories. For the four-neighbor certificate the center is treated as one six-dimensional system. Its two coefficients represent the identity and the simultaneous swap of its bit and trit. The checker expands all rows listed in [the four-neighbor certificate](six_count_four.json) and the separate [five-neighbor certificate](six_count.json), combines them with positive integer weights, substitutes the fixed purities and uses the upper bound one on each remaining variable with a positive coefficient and zero on each with a negative coefficient. It checks that the upper bound on the nonnegative sum is strictly negative.
+
+## Two incident pairs and a disjoint pair
+
+Label the marked pairs 01, 02 and 34. Let b denote the eight-bit state. By the [two-disjoint-pair rank lemma](separable-pairs.md#two-disjoint-edges-force-flat-rank-16), b has purity 1/16 and the complement in b of each of these edges has purity 1/16, since each edge has a disjoint marked mate. The four-body and all smaller purities of b are fixed by AME. The bit state separates over each marked edge versus its complement, by the flagged decomposition above. Apply ordinary and mixed second-copy transpose sector tests to b. The checker expands 25 explicitly weighted nonnegative rows. Every coefficient of an unknown purity vanishes and the fixed terms sum to −243.
+
+## Independent three-edge path certificate
+
+For the path with edge masks 3, 6 and 12, the same disjoint-pair rank lemma fixes the global bit purity and the two six-bit purities outside the end edges. The [path certificate](six_count_path.json) uses the same verification routine, allowing exact-support rows as well (type −1). Its 51 nonnegative terms cancel every unknown and sum to −249318. This independently checks the [analytic exclusion](separable-pairs.md#exclusion-of-a-three-edge-path).
+
+Run `python3 -B six_count.py` from this folder. The verifier uses integer and rational arithmetic and the Python standard library. These obstructions allow unrestricted states and depend on separability of the marked marginals within a common splitting. The four-neighbor certificate uses 208 positive terms with exact upper bound −486378899150884771/108. They leave existence of AME(8,6) open.
+
+## Further mixed purities for two disjoint pairs
+
+Let X,Y be two disjoint marked pairs and T the remaining four sites. Use the [Cartesian decomposition of their bit factors](separable-pairs.md#the-two-pair-bases-are-cartesian). For the marked complement of X there are 36 terms in the flagged decomposition above. The bit part of the omitted-pair vector has one-dimensional support on a member $a_h$ of the four-vector basis on $B_X$. Thus the omitted-pair vector is $a_h\otimes q_{h,j}$. For each h there are exactly nine terms, since the omitted-pair vectors form an orthonormal basis; the nine $q_{h,j}$ are an orthonormal basis on the two X trits. The binary branch $b_{h,j}$ on TY has its T factor supported on the four-dimensional span of the $v_\lambda$ corresponding to $a_h$, and these four spans are orthogonal.
+
+Trace out the six trits on TY. For any subset D of Y, retain $B_T,B_D,T_X$. Branches with distinct h remain orthogonal on $B_T$, and those with the same h retain orthogonal $q_{h,j}$ on $T_X$. Each retained branch has purity $2^{-(2-|D|)}$, by complementarity with the erased bits of Y in the two-uniform pure binary branch. Consequently
+$$\operatorname{Tr}\rho_{B_T B_D T_X}^2=\frac{1}{36\cdot 2^{2-|D|}}.$$
+In particular, $B_T$ and $T_X$ together are maximally mixed in dimension 144, although these elementary factors occupy six quhex sites. All identities also hold after exchanging X and Y.
+
+## Reproducing the search
+
+The optional [dual search](six_count_search.py) builds the center-aggregated star relaxation for a chosen number of neighbors. For example, with NumPy and SciPy installed, run `python3 -B six_count_search.py 4 /tmp/ame-four-dual.json --seconds 300` using a new output path. It rescales the sparse rows, solves for nonnegative weights with vanishing coefficients on the free variables, converts the weights to integers, and saves a candidate only if it passes exact verification. Different solver versions may return different certificates or reach the time limit. The same command accepts three neighbors. No result for three neighbors is claimed here.
+
+For the disjoint-edge test, grouping each marked pair as one $4\times9$ system and permuting the four other sites left 99 free purity coordinates. The [exploratory linear program](six_count_pair_relaxation.py) with 1890 nonconstant sector inequalities was numerically feasible even after adding the mixed purities above. This observation supplies neither a state nor a rigorous feasibility witness.

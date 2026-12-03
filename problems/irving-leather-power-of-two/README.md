@@ -12,7 +12,7 @@
 
 [Seven fixed lists](fixed-xor-seven.md) · [Stable-list test](xor-subsequence.md) · [Exact Fibonacci maximum](circular-forest.md) · [Two exceptions to circular order](circular-exceptions.md)
 
-**At order eight the unrestricted maximum is between 268 and 311.** The [aligned-cut calculation](aligned-tail.md) gives at most 266 matchings when at most 59 stable pairs occur. Reaching 268 therefore requires at least 60 stable pairs and normalized rotation width four. The [combined budget table](joint-cut.md) gives ceilings of 280, 281, 290, 293 and 311 at budgets 60 through 64. The [aligned split table](aligned-tail-splits.json) leaves 34 possible cost pairs for a most-balanced cut.
+**At order eight the unrestricted maximum is between 268 and 286.** The [rank and stable-pair budget calculation](cut-rank-budgets.txt) gives at most 264 matchings when at most 61 stable pairs occur. Reaching 268 therefore requires at least 62 stable pairs and normalized rotation width four. Combining the [budget bounds](joint-cut.md) with the [rank-specific calculation](canonical-middle.md) gives ceilings of 262, 264, 275, 276 and 286 at budgets 60 through 64. The [aligned split table](aligned-tail-splits.json) leaves 34 possible cost pairs for a most-balanced cut.
 
 A full cut consists of four incomparable swaps. Its **rank** in the table below means the number of strict advances in a longest chain of full cuts, measured after normalization. The possible ranks of a size-eight counterexample have narrowed to **five through eight**.
 
@@ -22,10 +22,10 @@ A full cut consists of four incomparable swaps. Its **rank** in the table below 
 | Rank 1 or 2 | ≤252 | [Two-cut comparisons](two-cuts.md) |
 | Rank 3 | ≤261 | [Exact surviving cuts](rank-three.md) |
 | Rank 4 | ≤266 | [Exact surviving cuts](rank-three-exact.txt) |
-| Rank 5 | ≤290 | [Directional bounds](rank-five.md) |
-| Rank 6 | ≤308 | [Directional bounds](rank-five.md) |
-| Rank 7 | ≤307 | [Both middle cuts](odd-middle.md) |
-| Rank 8 | ≤311 | [Unrestricted ceiling](aligned-tail.md) |
+| Rank 5 | ≤277 | [Canonical middle cut](canonical-middle.md) |
+| Rank 6 | ≤282 | [Canonical middle cut](canonical-middle.md) |
+| Rank 7 | ≤285 | [Canonical middle cut](canonical-middle.md) |
+| Rank 8 | ≤286 | [Canonical middle cut](canonical-middle.md) |
 | Rank 9 | Exactly 230 | [Exhaustive search and witness](cut-chain-search.md) |
 | Ranks 10, 11 and 12 | Exactly 250, 254 and 268 respectively | [Exhaustive search and witnesses](rank-ten.md) |
 
