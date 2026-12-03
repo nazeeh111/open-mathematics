@@ -160,6 +160,23 @@ still marked the question open. The [2026 Halin-graph paper](https://doi.org/10.
 treats restricted families. A search for the general multigraph statement
 found no published resolution.
 
+The Lean 4.33.1 replay command is `lean NearInsertion.lean`.
+[NearInsertion.lean](NearInsertion.lean) states the finite alternative
+`arbitrary_profiles`: given any three of the 360 sorted profiles, one
+common permutation of the five names makes the retain or transfer
+test succeed. Lean 4.33.1 completed the file, including 2,160 pruned rows
+and 360 orbit checks, by kernel reduction. The axiom audit for this
+theorem lists only propext, Classical.choice and Quot.sound. The file
+contains no proof placeholders. The matching extension, graph-to-profile construction,
+window arguments and edit bounds are written proofs with Python checks.
+The Lean statements in this folder do not assert the universal conjecture.
+
+A separate Codex reviewer checked the extension rules, the distance
+calculations and the sharp bounds. The reviewer identified a scope
+clarification in the 270-profile auxiliary check; the main 360-profile
+test includes parallel flanks. The concrete parallel-edge replay also
+includes one terminal of degree one and an isolated terminal.
+
 Nazeeh Abdul-Hadi specified the exact multigraph objective, certification
 standard, and publication criteria. OpenAI Codex developed these partial
 arguments, generated the checkers, and used separate agent sessions for
