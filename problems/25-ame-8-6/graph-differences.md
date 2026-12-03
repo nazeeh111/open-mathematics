@@ -18,3 +18,15 @@ $$
 Take a cut of maximum cross rank R. All probabilities have denominator dividing $16\cdot3^{4-R}$. On any cut of rank $r<R$, adding probabilities over a row syndrome must give $1/3^{4-r}$. Its denominator does not divide the former integer. This contradiction proves the obstruction.
 
 For the [benchmark ternary graph](candidate.py), 32 complementary cut pairs have rank four and three have rank two. For example, the zero label and the first five coordinate vectors form a six-element Sidon set: the signs and positions of the nonzero entries distinguish all 30 ordered differences. No choice of the six binary coefficient tensors works. The conclusion holds for any Sidon set on that graph. Sets with repeated differences allow cancellation between transitions and remain candidates.
+
+## Minimal supports with repeated differences
+
+Let $r_0$ be the least balanced cross rank of the ternary graph. The diagonal character equation above applies to any support, even when differences repeat, since only identical labels give the trivial character. Thus at least $3^{4-r_0}$ labels are needed. If exactly this many occur, the row syndromes of a minimum-rank cut must each contain one label of weight $3^{r_0-4}$.
+
+Consider now a cut of rank R and one of its row syndromes c. It contains exactly $m=3^{R-r_0}$ labels, since their weights sum to $3^{R-4}$. Join two labels in c if their ordered difference occurs more than once among ordered pairs of distinct labels **in the entire support**. This graph must be connected.
+
+Indeed, for labels in distinct components their difference is unique and their row syndromes agree. The column character argument above forces their binary matrices to have orthogonal ranges. For a nonempty component D the sum of $M_jM_j^*$ over its labels must therefore be $3^R/1296$ times the projection onto the sum of their ranges, by the row diagonal equation. Its trace is $|D|3^{r_0-4}$. The projection consequently has integer rank $16|D|/m$. Since m is a power of three, m divides $|D|$. Only the full class c is large enough.
+
+For the benchmark graph this rules out **every single-label change** from any affine ternary plane of nine labels to a point outside that plane, with arbitrary binary coefficient vectors and arbitrary phases. A rank-four cut has a single class containing all nine labels. The outside point is isolated: modulo the direction space of the plane, differences to the eight retained points lie in a nonzero coset, their negatives in another, and internal differences in the zero coset. The eight differences within either nonzero coset are distinct.
+
+In particular, start with the [explicit plane](graph-grid.md) and replace its zero label by $(0,0,0,0,1,1,2,2)$. The [verifier](graph_label_components.py) checks that this support still fills all nine trit syndromes on both sides of all three minimum-rank cuts. Its component sizes on a rank-four cut are one and eight. Thus preserving all six syndrome bijections leaves a further obstruction to an AME. Run `python3 -B graph_label_components.py` from the problem directory.
