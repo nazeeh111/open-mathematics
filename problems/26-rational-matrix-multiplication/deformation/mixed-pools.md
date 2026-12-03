@@ -1,5 +1,7 @@
 # Mixing paired products from several 48-product schemes
 
+The [sharper slice count](slice-budget.md) raises the required number of outside products to five.
+
 **Partial result.** Choose any fixed finite list of the DPS scheme and the archived Cloudroom shear at parameter 2, with repetitions allowed. Independently change the three matrix bases of each scheme. On a nonempty Zariski-open set of these choices, the cheapest square multiplication algorithm using the resulting pool of paired left/right input forms has exactly **48 products**. Each chosen product may have an arbitrary output matrix. The assertion concerns whole pairs from the pool. Recombining a left form from one pair with a right form from another, or choosing exceptional relative changes of basis, can escape the proof.
 
 The aligned pair has a separate obstruction. Its two first-input dictionaries share 44 projective lines, giving 52 in total. Every one of these 52 satisfies the same rank-plus-probe equality in the [original dictionary proof](../factor-dictionary.md). This excludes 47 for that union even with both the right forms and the outputs unrestricted. [Exact computations](mixed_pool.py) · [Results](mixed-pool.txt)
