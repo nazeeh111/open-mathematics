@@ -1,5 +1,7 @@
 # When can a rectangular embedding change the square input?
 
+[Transformed-dictionary lower bound](gauges.md) covers arbitrary channel changes for both seeds, and an exact probe certificate also excludes one width-sixteen construction.
+
 **Partial result.** For inner width below eight, allowing an arbitrary rational linear map on the square input gives exactly the same attainable product counts as fixing that input, under the regrouping procedure of the [five-channel study](../restriction/regroup.md). Its sharp minima are therefore 52, 52, 52 and 51 even with this freedom. Width eight admits a different class of embeddings. The unrestricted 47-product question remains open in this investigation.
 
 ## Proof of normalization
