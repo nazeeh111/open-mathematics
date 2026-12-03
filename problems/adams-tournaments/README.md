@@ -1,5 +1,7 @@
 # Ádám’s conjecture for tournaments
 
+[A violated one-way cut](cut-vertex.md#strict-descent-on-both-sides-and-classification-of-stable-attachments) supplies decreasing pivot edges on both sides and reduces the classification of stable attachments to strong bases.
+
 [Random fixed-degree attachments](pivot-shadow.md) yield a decreasing incident edge with probability tending to one uniformly over the base tournament and frozen incidences.
 
 [All eight triangle orientations](triangle-switch.md#all-eight-orientations-of-a-directed-triangle) give an equivalent block-move formulation of the conjecture.
