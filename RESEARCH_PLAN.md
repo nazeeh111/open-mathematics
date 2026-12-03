@@ -38,7 +38,7 @@ The listed result folders are defaults for new work. Existing folders containing
 | [23](#m23) | Polynomial-time proper learning of decision trees | [Partial result and checks](problems/23-decision-tree-learning/) |
 | [24](#m24) | P versus NP | [Open · robust retrieval bounds](problems/24-p-vs-np/) |
 | [25](#m25) | AME(8,6) on eight six-level systems | [Partial · 28 perfect cut pairs and seven-party extension tests](problems/25-ame-8-6/) |
-| [26](#m26) | Rational 4×4 matrix multiplication in at most 47 products | — |
+| [26](#m26) | Rational 4×4 matrix multiplication in at most 47 products | [Partial · seven-term replacement obstruction](problems/26-rational-matrix-multiplication/) |
 | [27](#m27) | Alon–Jaeger–Tarsi nowhere-zero vector conjecture | [Partial results](problems/27-alon-jaeger-tarsi/) |
 | [28](#m28) | Catch-Up optimal draw | — |
 | [29](#m29) | Minimum modulus for unique multiset sums | — |
@@ -443,6 +443,8 @@ Determine whether every language accepted in nondeterministic polynomial time ha
 **Scope and resolution.** The required identity is $AB=\sum_{r=1}^{47}\gamma_r\alpha_r(A)\beta_r(B)$ for all rational $A,B$, with rational linear forms $\alpha_r,\beta_r$ and rational output matrices $\gamma_r$. Zero terms are allowed. A construction can be certified by matching all 4096 tensor coefficients. A lower bound must exclude every such rational decomposition.
 
 **Sources:** [Problem statement](https://lefttosolve.com/p/aist-rank-4x4-matrix-multiplication-char0) · [48-product baseline](https://arxiv.org/abs/2506.13242).
+
+**Partial result.** Every sum of up to seven terms of the published rational 48-product scheme has tensor rank equal to its term count. The unrestricted 47-product question remains open. [Proof, exact checks, and search records](problems/26-rational-matrix-multiplication/)
 
 <a id="m27"></a>
 
