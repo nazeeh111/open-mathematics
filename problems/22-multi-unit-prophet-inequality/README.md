@@ -18,7 +18,7 @@ Deleting a rejection from the longer optimal policy gives the required shorter c
 
 A [change to the highest body atom](extremal/atom-transfer/README.md) gives an explicit positive margin in the adjacent comparison. The [best extension preserving the short Bellman calls](extremal/atom-transfer/fixed-calls.md) requires only $k$ additional real variables.
 
-[Sharp stability bounds](extremal/beta-potentials/stability.md) control the next-horizon ratio of every near-minimizing law and give exact order $s^{1+1/k}$ for the mixed-horizon deviation from its tangent.
+[Sharp stability bounds](extremal/beta-potentials/stability.md) control the next-horizon ratio of every near-minimizing law and give exact order $s^{1+1/k}$ for the mixed-horizon deviation from its tangent. For $k>1$, the [leading coefficient and optimal tail shape](extremal/beta-potentials/leading-term.md) are explicit.
 
 Every [normalized minimizing sequence](extremal/uniqueness.md) converges to the same body and escaped mean. Its limiting ratio at the next horizon is strictly smaller for [one rejection through 100 short draws](one-rejection/transfer/README.md). [Independent review](extremal/uniqueness-review.md)
 
