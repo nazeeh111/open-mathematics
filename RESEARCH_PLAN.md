@@ -460,7 +460,7 @@ Determine whether every language accepted in nondeterministic polynomial time ha
 
 **Sources:** [Problem statement](https://lefttosolve.com/p/opg-a-nowhere-zero-point-in-a-linear-mapping) · [Finite-field results](https://arxiv.org/abs/2604.26320) · [August 2026 preprint](https://www.preprints.org/manuscript/202608.1194).
 
-**Partial results.** [Every invertible matrix of order at most twelve over F₅ has a nowhere-zero point](problems/27-alon-jaeger-tarsi/split-enumerators.md). The [project record](problems/27-alon-jaeger-tarsi/) includes exact certificates, verification scope and the surviving dimension-thirteen relaxation.
+**Partial results.** [Every invertible matrix of order at most thirteen over F₅ has a nowhere-zero point](problems/27-alon-jaeger-tarsi/dimension13/README.md). The [project record](problems/27-alon-jaeger-tarsi/) includes exact certificates, verification scope and the surviving dimension-fourteen relaxation.
 
 <a id="m28"></a>
 
