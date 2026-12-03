@@ -458,7 +458,7 @@ Determine whether every language accepted in nondeterministic polynomial time ha
 
 **Sources:** [Problem statement](https://lefttosolve.com/p/opg-a-nowhere-zero-point-in-a-linear-mapping) · [Finite-field results](https://arxiv.org/abs/2604.26320) · [August 2026 preprint](https://www.preprints.org/manuscript/202608.1194).
 
-**Partial results.** [Necessary row pairs at the first two dimensions beyond the permanent-rank bound, a low-rank perturbation criterion, and Lean-checked sparse extension](problems/27-alon-jaeger-tarsi/). The unrestricted conjecture remains open.
+**Partial results.** [Every invertible matrix of order at most twelve over F₅ has a nowhere-zero point](problems/27-alon-jaeger-tarsi/split-enumerators.md). The [project record](problems/27-alon-jaeger-tarsi/) includes exact certificates, verification scope and the surviving dimension-thirteen relaxation.
 
 <a id="m28"></a>
 
