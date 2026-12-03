@@ -14,11 +14,13 @@ def target_tensor():
     return target
 
 
-def search():
+def search(seed_path=None):
     target = target_tensor()
     unfolds = [target.transpose(i, (i+1) % 3, (i+2) % 3).reshape(16, 256)
                for i in range(3)]
-    terms = json.loads(Path(__file__).with_name('baseline48.json').read_text())
+    terms = json.loads((seed_path or Path(__file__).with_name('baseline48.json')).read_text())
+    if len(terms) != 48:
+        raise ValueError('Expected a 48-term seed.')
     original = np.array([[[float(Fraction(x)) for x in v] for v in t] for t in terms])
     for drop in range(len(original)):
         factors = list(np.delete(original, drop, axis=0).transpose(1, 2, 0).copy())
@@ -42,4 +44,7 @@ def search():
 
 
 if __name__ == '__main__':
-    search()
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('seed', type=Path, nargs='?')
+    search(parser.parse_args().seed)

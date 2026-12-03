@@ -35,3 +35,16 @@ $$
 \sum_{s=0}^8 {8\choose s}(16/35)^{8-s}(9/35)^s 6^{-\min(s,8-s)}.
 $$
 This uses purity of the global state for the sizes above four. In particular at least one splitting has effective Schmidt rank (reciprocal purity) exceeding 247. For any integer $1\le r<256$, the fraction of identifications having effective Schmidt rank at most r is at most $(52046671/12867859375-1/256)/(1/r-1/256)$ by nonnegativity of the purity excess. The bound at r=9 is below 0.13 percent, and at r=128 it is below 3.55 percent.
+
+## One splitting for all 28 six-site marginals
+
+A hypothetical AME(8,6) admits a common local bit–trit identification in which every six-site marginal has more than one bit of coherent information from its bits to its trits. For a six-set U let $p_U$ be the purity of its six trits. The trit-swap twirl exchanges the two coefficients in the bit-swap calculation above. Thus
+$$
+\mathbb E p_U=\sum_{s=0}^6{6\choose s}(9/35)^{6-s}(16/35)^s6^{-\min(s,8-s)}
+=833699/472696875 .
+$$
+Every $p_U$ is at least $1/729$. There is a splitting where the sum of the 28 nonnegative excesses above $1/729$ is at most its mean. For that same splitting **every** purity obeys
+$$
+p_U\le 1/729+28(833699/472696875-1/729)=2501263/202584375<1/80.
+$$
+The trit entropy is at least $-\log_2 p_U>\log_2 80$. Since the joint six-site entropy is $\log_2 36$, the coherent information exceeds $\log_2(80/36)>1$ bit on all 28 sets. This simultaneous statement chooses the local identification. The [purity ceiling of 7/90](six_sector.md) applies to every identification.

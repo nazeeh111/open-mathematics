@@ -115,3 +115,5 @@ With the pinned Lean 4.19.0 compiler run `lean CliqueFibers.lean` from this dire
 ## Regularization without four-cliques
 
 Using Lean 4.19.0, compile SlopeReduction into a temporary import directory and check K4Regular there as in the PuncturedPentagon replay. K4Regular proves that every triangle in a double lies in one copy, that doubling preserves K₄-freeness and that the same slope-count bound applies before and after reduction to quartic inputs within this class. The separate edge-connectivity completion criterion has a written cut proof.
+
+[GeneralPositionSplits.lean](GeneralPositionSplits.lean) verifies local recovery of the shape parameter from four spokes, including vertical spokes and the nonincident-vertex obstruction. Replay with Lean and mathlib v4.19.0 as specified in the file header. The movement bound and general-position constructions are proved in the [research note](../general-position-splits.md).

@@ -2,6 +2,12 @@
 
 **Status on 3 December 2026 — partial result.** Nazeeh Abdul-Hadi selected the uniform membership-query problem, specified the admissible tree output and directed the comparison with the coding reduction. The general polynomial-time learner and an applicable hardness barrier remain open in this investigation. Codex developed the proofs, wrote the manuscript and implemented the checks.
 
+## Hitting Set encodings and membership queries
+
+Nazeeh Abdul-Hadi directed the check of uniform-query hardness reductions. Section 5 of the [parity extensions paper](paper.pdf) gives a direct extractor for short hitting sets when an unknown common weighting makes the signed label nearly balanced on all specified blocks. Its squared-imbalance threshold is sharp: every individual bias can be tiny while no supported Fourier frequency meets every block. General learning reduces to targets at that boundary. Codex developed the arguments and code. [Extractor and weighted-value estimate](code/block_balance.py) · [Tests](code/test_block_balance.py) · [Lean finite example](lean/BlockBalance.lean).
+
+Run `python3 -B -m unittest -v test_block_balance` from `code/`. The hitting-set extractor returns a combinatorial witness. A polynomial-time learner for arbitrary targets remains open.
+
 ## Approximating an oracle by pinning coordinates
 
 Nazeeh Abdul-Hadi specified uniform queries and ordinary-tree output. A global assignment of some coordinates gives a directly queryable proxy target. Its optimal worst-case exact depth at retained error $e$ is of order $\log^2(s)/e$ on the exhibited parameter range. Some explicit $s$-leaf targets retain exponentially many Fourier terms in that depth after every accurate pinning. An arbitrary learning instance reduces to this family of resistant targets. Codex developed the proof and implementation. [Paper](coordinate-pinning.pdf) · [Source](coordinate-pinning.tex) · [Construction, pin sampler and reduction](code/restriction_compiler.py) · [Tests](code/test_restriction_compiler.py) · [Lean scope](lean/Pinning.lean).

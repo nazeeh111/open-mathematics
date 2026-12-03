@@ -2,6 +2,7 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[hidelinks]{hyperref}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<-> cmex10}{}
 \newtheorem{theorem}{Theorem}
 \newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\F}{\mathbb F_2}
@@ -28,7 +29,7 @@ and a binary digit count. For approximate translation symmetry, proximity to a
 small tree forces a heavy, low-weight Fourier coefficient in that same coset.
 Membership queries recover a low-weight representative in polynomial time
 without a tree learner. This limits a proposed way to transport coding
-hardness to the uniform cube. The general proper learning problem remains open
+hardness to the uniform cube. We also recover a small hitting set from an unknown common weighting of block fibers, and give an exact boundary example with individually small biases. The general proper learning problem remains open
 in this investigation.
 \end{abstract}
 
@@ -242,7 +243,152 @@ cancellation. The specific frontier formula and the simultaneous recovery
 bounds are supplied with proofs; the literature search did not establish
 priority for either formulation.
 
+\section{Hitting sets from a common weighting}\label{sec:block}
+Consider encoding an explicit hypergraph $\mathcal H$ by a uniform
+Boolean oracle $f$. If both signs occur with probability at least $p>0$
+on every fiber obtained by fixing all coordinates outside any edge $H$,
+then a leaf missing $H$ costs at least $p$ conditional error. Indeed,
+its cell is a union of such fibers. Thus in any $L$-leaf tree of error
+$\eta<p/2$, the mass of leaves whose paths miss some edge is less than
+$1/2$. The mass of leaves deeper than $\lceil\log_2(2L)\rceil$ is
+at most $1/2$. Scanning the tree therefore finds a hitting set of size
+at most this depth. This explains a possible use of weakly proper
+output. A full explicit truth table already admits exact optimal-tree
+construction in time $O(n3^n)$ by dynamic programming on the three
+states (free, zero, one) of each coordinate \cite{truth}. A hardness
+reduction using this route needs a succinctly evaluable oracle.
+
+We give a condition under which one can extract such a combinatorial
+witness directly, even if the auxiliary weighting in the proof is
+unknown. Write $U$ for uniform measure and take $f$ sign valued. For
+a real weight $w$ with $\mathbb E_U w=1$ and $\mathbb E_U w^2\le K$,
+define its total defect by
+\[
+ D(w)=\sum_{H\in\mathcal H}\left\|\mathbb E_U[wf\mid
+       X_{[n]\setminus H}]\right\|_2^2 .
+\]
+A nonnegative $w$ defines a probability density; the formula uses the
+unnormalized weighted sign on each fiber. Signed weights also suffice
+for the following extraction.
+
+\begin{theorem}
+Suppose $D(w)\le(1-\alpha)^2$ for some unknown $w$ as above, with
+$0<\alpha\le1$. Suppose $f$ is within uniform error
+$\delta\le\alpha^2/(256K)$ of an $s$-leaf ordinary tree.
+A membership-query algorithm given $s,K,\alpha,\mathcal H$ returns,
+with probability at least $2/3$, a set of at most
+$d=\lceil\log_2(256sK/\alpha^2)\rceil$ variables meeting every edge.
+It runs in time polynomial in $n,s,K,1/\alpha$ and the hypergraph input
+length. Some such set is a Fourier frequency of magnitude at least
+$\alpha^2/(4Ks)$.
+\end{theorem}
+Let $P$ project onto the Walsh characters whose supports hit every edge.
+Conditional averaging retains precisely the frequencies missing $H$,
+so $\|(I-P)(wf)\|_2\le\sqrt{D(w)}$. The identity
+$\langle f,wf\rangle=1$ and Cauchy--Schwarz give
+$\|Pf\|_2\ge\alpha/\sqrt K$.
+Let $T$ be the sign comparator and $V$ the projection onto hitting
+frequencies of weight at most $d$. Then $\|f-T\|_2=2\sqrt\delta$.
+Truncating $T$ at depth $d$ produces a sign function of degree at most
+$d$ at squared distance at most $4s2^{-d}$ from $T$. Hence the
+high-degree part of $T$ has norm at most $2\sqrt{s2^{-d}}$. Both
+norm losses are at most $\alpha/(8\sqrt K)$, giving
+$b=\|VT\|_2\ge3\alpha/(4\sqrt K)$. In particular
+\[
+ \langle f,VT\rangle\ge b(b-2\sqrt\delta)\ge15\alpha^2/(32K).
+\]
+A leaf indicator has Fourier $\ell_1$ norm one, since its coefficients
+on all subsets of its path have magnitude equal to its uniform mass.
+Thus $\|\widehat T\|_1\le s$. The last inner product implies the
+claimed heavy hitting frequency. Run the full-cube prefix search
+of \cite{km} described above at threshold $\alpha^2/(4Ks)$, and
+check width and all edge incidences on the returned list. For threshold
+$\tau$ the capped search uses $O(n\tau^{-6}\log(2n/\tau))$ queries
+at constant failure probability; each listed mask is checked explicitly.
+No access to $T$ or $w$ is used.
+
+For example, a proposed YES oracle may come with label-reversing
+transformations that change bits only inside $H$ and preserve the
+\emph{same} measure $wU$ for all $H$. Every fiber signed mass is then
+zero, even for nonlinear transformations, so $D(w)=0$. If a purported
+reduction from gap Hitting Set simulates the oracle efficiently on all
+inputs, meets the theorem's bounds in YES cases, and NO cases lack a
+hitting set of width $d$, the search and explicit incidence test already
+decide the gap. This is a limitation on a reduction design.
+
+\paragraph{A spectral formula for signed weights.}
+For a support $A$, let $m(A)$ count the edges it misses. For any
+$\lambda\ge0$,
+\[
+ \min_{w:\,\mathbb Ew=1}
+    \{\mathbb Ew^2+\lambda D(w)\}
+ =\left(\sum_A\frac{\widehat f(A)^2}{1+\lambda m(A)}\right)^{-1}.
+\]
+Indeed with $g=wf$ the constraint is $\langle g,f\rangle=1$ and
+the objective is $\sum_A(1+\lambda m(A))\widehat g(A)^2$.
+Weighted Cauchy--Schwarz proves the lower bound and equality follows
+by taking $\widehat g(A)$ proportional to
+$\widehat f(A)/(1+\lambda m(A))$. The optimizer may be signed.
+For exact $s$-leaf $f$ the reciprocal value (the sum in parentheses)
+is additively estimable to $u\in(0,1)$ in polynomial time. List heavy
+frequencies at threshold $u/(4s)$; the omitted squared mass is at most
+$u\|\widehat f\|_1/(4s)\le u/4$. Estimate each listed coefficient to
+$u/(8\max(1,J))$ on fresh samples, where $J$ is the polynomially
+bounded list length. Clip estimates to $[-1,1]$ and sum the squared
+estimates with the displayed denominators. The squaring map is
+$2$-Lipschitz on that interval. Amplify the search and estimates so
+their joint success probability exceeds $2/3$.
+
+\paragraph{Sharpness of the defect boundary.}
+Use $2r$ pairs of bits $x_i,y_i$ with $r\ge1$ and $M=2^{2r}$.
+Let $b(u,v)=(-1)^{u\cdot v}$ on two $r$-bit words and set
+$B(x,y)=(-1)^{\sum y_i}b(x\oplus y)$, splitting the argument of
+$b$ into its first and last $r$ bits. Summing first over $v$ gives
+$\widehat b(c,e)=2^{-r}(-1)^{c\cdot e}$. Substitution sends each
+logical support $A$ to the set $S_A$ choosing rail $x_i$ for $i\in A$
+and rail $y_i$ otherwise. Thus the $M$ coefficients of $B$ have
+magnitude $M^{-1/2}$ and form an antichain. Give one edge per $A$,
+the complement of $S_A$ within the rail coordinates. Fixing all
+bits outside this edge retains exactly its one Fourier term.
+Every fiber has absolute bias precisely $M^{-1/2}$, yet every supported
+frequency misses an edge. Indeed the hypergraph itself has a two-bit
+hitting set (both rails of one pair). This example is about extracting
+a \emph{supported} witness.
+
+Now multiply any original target $f(z)$ on fresh bits by $B$.
+On fixing the outside of each edge the same absolute bias holds
+pointwise. Every nonzero product coefficient still misses an edge,
+so $D(1)=1$ and every normalized weight, even signed, satisfies
+$D(w)\ge1$ by $\langle fB,wfB\rangle=1$ and Cauchy--Schwarz on its
+entirely nonhitting spectrum. Consequently arbitrarily small individual
+fiber biases alone cannot replace the total-defect hypothesis.
+The product uses at most $sM^2$ leaves by querying the rails first.
+Take $r=\lceil\log_2(2+n+s+1/\epsilon)\rceil$, for example, so every
+parameter and the explicit edge list are polynomial. Simulate a
+promised learner at accuracy $\epsilon/16$, fix the rail input to an
+independent uniform word and multiply all returned leaf signs by its
+known $B$. The expected decoded error on a successful call is at most
+$\epsilon/16$. Four independent trials yield a candidate of error
+at most $\epsilon/4$ with probability at least $15/16$ by Markov's
+inequality and the $2/3$ learning guarantee. Fresh validation to
+additive $\epsilon/8$ with failure probability at most $1/16$ gives
+the required original accuracy. This transfers arbitrary learning to
+the boundary family; its explicit hitting sets do not establish
+computational hardness. The scalar identity for the bent inner product
+is classical. The new comparison concerns the simultaneous accuracy of
+all the block balances and the absence of a supported hitting set.
+
+\paragraph{Checks.}
+The executable checks cover heavy-coefficient filtering, exact small
+rail spectra, fiber biases and restriction of a returned tree. Lean
+checks the four-bit rail spectrum and all its transversal fiber sums.
+The extraction inequalities, general spectrum and decoder success bound
+are proved above. Priority for the block formulation has not been
+established.
+
 \begin{thebibliography}{9}
+\bibitem{truth} D. Guijarro, V. Lav\'in and V. Raghavan. Exact learning when irrelevant variables abound.
+\href{https://www-alg.ist.hokudai.ac.jp/~thomas/COLTBIB/1999/glriplabstr.html}{Information Processing Letters 70 (1999), 233--239}.
 \bibitem{open} G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
 Open problem: Properly learning decision trees in polynomial time? COLT, 2022.
 \href{https://arxiv.org/abs/2206.14431}{arXiv:2206.14431}.
