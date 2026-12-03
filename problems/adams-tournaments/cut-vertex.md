@@ -23,3 +23,17 @@ This determines exactly where a pivot with no decreasing incident reversal can b
 In particular a prescribed outdegree selects a unique boundary between components or selects a unique component and an interior outdegree there. At a boundary the whole-component suffix is the unique stable attachment of that degree. Otherwise the stable attachments are in bijection with the stable attachments at the residual degree in that one component. Here stability refers to total cycle counts under single reversals at the pivot. Thus finding multiple stable attachments at one degree can be reduced exactly to a strongly connected base. The reduction also sharpens the [fixed-degree probability bound](pivot-shadow.md) whenever the base has several components.
 
 [Direct replay](pivot-components.py) · [Counts of violated cuts and attachments through base order five](pivot-components.txt)
+
+## Strict descent in the mean at every length
+
+Suppose the enlarged tournament is strong. Of the two sets of tested arcs, choose the smaller by cardinality (either in a tie). **At every length from three through the full order, the sum of the changes over this same set of individual reversals is strictly negative.** Consequently every nonzero nonnegative weighting of the cycle lengths admits an improving single reversal on this side. The edge can depend on the weighting. A side consisting of one edge gives a single reversal strictly decreasing every length simultaneously.
+
+To prove this take $p=|P|\le q=|Q|$, using the converse tournament if necessary. Fix a length $L$. Let $G$ and $D$ count all gained and destroyed $L$-cycles, respectively, over the $p$ reversals, distinguishing the tested edge. Then
+$$qG\le(p-1)D.$$
+Indeed each gain corresponds to a simple path wholly inside $A$ from $s\in P$ to a different $a\in P$ with $L-1$ vertices. Drop its last vertex. For any resulting prefix there are at most $p-1$ possible last vertices, since $s$ is already used. Conversely append any member of $Q$ to the prefix. This preserves its original length and gives a destroyed cycle for the edge $x\to s$ by closing at $x$. Each prefix and each appended member are recovered by rooting the marked loss at $x$. Thus if there are $H$ distinct prefixes, $G\le(p-1)H$ and $D\ge qH$, as claimed. The inequality also holds for a reducible enlarged tournament.
+
+For strictness it remains to see $D>0$. Take a Hamilton cycle in the strong tournament by Camion's theorem. Starting just after $x$, it visits all of $A$ and then all of $B$, since no edge goes back from $B$ to $A$. Keep a nonempty prefix of its $A$-vertices and a nonempty suffix of its $B$-vertices with $L-1$ retained vertices in total. The joining arc exists across the cut and the original neighbors of $x$ are retained. This gives a lost cycle at every required length. Hence $G-D\le-(q-p+1)D/q<0$. The [recount](pivot-components.py) checks these strict signs on each eligible side through base order five, using a positive Hamilton count to identify the strong cases.
+
+Camion, “Chemins et circuits hamiltoniens des graphes complets,” *Comptes Rendus de l’Académie des Sciences de Paris* **249** (1959), 2151–2152.
+
+The Lean 4 lemma [prefixCompletion](lean/CutVertex.lean) verifies that each proposed last vertex across the cut preserves simplicity and directed adjacency of the prefix. The multiplicity bound, Hamilton-cycle truncation and weighted conclusion are prose proofs.
