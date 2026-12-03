@@ -108,7 +108,7 @@ def head_score(cost, counts, h_upper, q3_upper, triple_cap):
     return best
 
 
-def run(refine=None):
+def run(refine=None, observe_split=None, short_pair_cut=False, capacity_test=None):
     raw = cross["build"]()
     payload = "\n".join(" ".join(map(str, encoded)) for encoded, *_ in raw)
     child = [1] * 57
@@ -168,6 +168,8 @@ def run(refine=None):
                         if score >= 0:
                             head[d][key] = max(head[d].get(key, -1), score)
                     for s in range(1 + min(d, limits - 1 - d)):
+                        if short_pair_cut and d - s > 4 and 6 in counts:
+                            continue
                         if d - s <= 8 or max(counts) <= 3:
                             local_q = q3
                             if d - s > min(24, max(0, 24 - 4 * f)):
@@ -200,6 +202,8 @@ def run(refine=None):
                 for b in rvalues:
                     if room(a, b) < 4 * f:
                         continue
+                    if capacity_test is not None and not capacity_test(f, a, b):
+                        continue
                     x = left.get((a, cross["exhausted"](b)))
                     y = right.get((b, cross["exhausted"](a)))
                     if x is not None and y is not None:
@@ -229,7 +233,10 @@ def run(refine=None):
             best = width_cap(c)
             if w >= 0:
                 for s in range(w // 2 + 1):
-                    best = max(best, join(basic[s], side[s][w - s], s, w - s))
+                    split = join(basic[s], side[s][w - s], s, w - s)
+                    best = max(best, split)
+                    if observe_split is not None and f == 0:
+                        observe_split(c + 8, s, w - s, split)
             prefix = width_cap(c)
             earliest_values = []
             for tail in range(max(25, w + 1)):

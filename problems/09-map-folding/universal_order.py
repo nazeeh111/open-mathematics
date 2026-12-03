@@ -13,11 +13,21 @@ def construct(order):
     if k < 1 or sorted(order) != list(range(1,k+1)):
         raise ValueError('expected a permutation of 1..k')
     half = 2*k+2
-    highest = half+1
-    n = 1 + (k-1)*2*half
     targets = [0]*k
     for rank, label in enumerate(order, 1):
         targets[label-1] = 2*rank
+    return construct_lanes(targets, half)
+
+
+def construct_lanes(targets, half):
+    """Place successive physical marks on specified even lanes, allowing repeats."""
+    k = len(targets)
+    if not isinstance(half, int) or half < 2 or half % 2:
+        raise ValueError('expected an even sweep half-length of at least two')
+    if k < 1 or any(not isinstance(lane, int) or lane % 2 or not 2 <= lane <= half for lane in targets):
+        raise ValueError('expected nonempty even target lanes between 2 and half')
+    highest = half+1
+    n = 1 + (k-1)*2*half
 
     # Crossings of the lanes, in physical path order. The first crosses downward.
     lanes = [targets[0]]
@@ -37,10 +47,13 @@ def construct(order):
     return layers, marks
 
 
-def assignment(k):
+def assignment(k, *, half=None):
     if k < 1:
         raise ValueError('expected at least one marked cell')
-    half = 2*k+2
+    if half is None:
+        half = 2*k+2
+    if not isinstance(half, int) or half < 2 or half % 2:
+        raise ValueError('expected an even sweep half-length of at least two')
     n = 1 + (k-1)*2*half
     labels = []
     for a,b,_ in hinges(3,n):
@@ -50,12 +63,10 @@ def assignment(k):
     return n, ''.join(map(str,labels))
 
 
-def check(order):
-    n,bits = assignment(len(order))
-    stack,marks = construct(order)
+def verify_stack(n, bits, stack):
+    """Check all fold constraints and return the bottom-to-top rank map."""
     assert sorted(stack)==list(range(3*n)) and maekawa(n,bits)
     rank = {v:i for i,v in enumerate(stack)}
-    assert tuple(sorted(range(1,len(marks)+1),key=lambda i:rank[marks[i-1]])) == tuple(order)
     events = [[] for _ in stack]
     for (a,b,s), raw in zip(hinges(3,n),bits):
         r,c = divmod(a,n)
@@ -72,6 +83,14 @@ def check(order):
             else:
                 assert pending[s].pop()==v
     assert not any(pending)
+    return rank
+
+
+def check(order):
+    n,bits = assignment(len(order))
+    stack,marks = construct(order)
+    rank = verify_stack(n,bits,stack)
+    assert tuple(sorted(range(1,len(marks)+1),key=lambda i:rank[marks[i-1]])) == tuple(order)
     return n
 
 

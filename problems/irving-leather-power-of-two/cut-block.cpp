@@ -65,6 +65,7 @@ class Enumeration {
     void visit(const std::array<int,6> &who, std::uint64_t used,
                const std::vector<Ideal> &ideals, const std::array<int,6> &causal) {
         ++nodes;
+        if (!suffix.factor_room(used)) return;
         bool terminal = true;
         for (int k = 0; k < static_cast<int>(moves.size()); ++k) {
             const Move &move = moves[k];
@@ -106,7 +107,7 @@ class Enumeration {
     }
 
 public:
-    Enumeration(int size,int complete_pairs,bool restricted,int score_floor=38,int max_cost=36): n(size), pairs(complete_pairs), used_limit(size+2*complete_pairs+max_cost), proper_only(restricted), suffix(size-complete_pairs,score_floor,used_limit) {
+    Enumeration(int size,int complete_pairs,bool restricted,int score_floor=38,int max_cost=36,int factors=0): n(size), pairs(complete_pairs), used_limit(size+2*complete_pairs+max_cost), proper_only(restricted), suffix(size-complete_pairs,score_floor,used_limit,factors) {
         if (n < 1 || n > 6 || pairs < 0 || 2*pairs > n || n-pairs > 4 || (proper_only && n != 6))
             throw std::invalid_argument("unsupported component");
         for (int mask=1; mask < (1<<n); ++mask) {
@@ -139,8 +140,10 @@ public:
     }
 };
 int main(int argc,char **argv) {
-    if (argc<3 || argc>6) return 2;
+    if (argc<3 || argc>7) return 2;
     int score_floor = argc>=5 ? std::atoi(argv[4]) : 38;
     if(score_floor<0 || score_floor>38) return 2;
-    Enumeration(std::atoi(argv[1]),std::atoi(argv[2]), argc>=4,score_floor,argc==6 ? std::atoi(argv[5]) : 36).run();
+    int factors = argc>=7 ? std::atoi(argv[6]) : 0;
+    if (factors<0 || factors>6 || (factors && (std::atoi(argv[1])!=6 || std::atoi(argv[2])!=3))) return 2;
+    Enumeration(std::atoi(argv[1]),std::atoi(argv[2]), argc>=4,score_floor,argc>=6 ? std::atoi(argv[5]) : 36,factors).run();
 }

@@ -1,3 +1,6 @@
+import HalfHull
+import FoldCorrelation
+import BalancedGapNoFold
 import SignedGapNoFold
 import WeakOrderGrid
 import WeakOrderLift
@@ -147,3 +150,14 @@ import StripCuts
 #print axioms MapFolding.SignedGapWitness.same_middle
 #print axioms MapFolding.SignedGapNoFold.no_fold
 #print axioms MapFolding.SignedGapNoFold.decision_counterexample
+
+#print axioms MapFolding.BalancedGapWitness.balanced_pair
+#print axioms MapFolding.BalancedGapWitness.balanced_every_size
+#print axioms MapFolding.BalancedGapNoFold.no_fold
+#print axioms MapFolding.FoldCorrelation.marker_equations
+#print axioms MapFolding.FoldCorrelation.product_from_face
+
+#print axioms MapFolding.HalfHull.reflection_to_valid_stack
+#print axioms MapFolding.HalfHull.support_reflection
+#print axioms MapFolding.BalancedGapNoFold.balanced_counterexample
+#print axioms MapFolding.HalfHull.finite_hull_iff_midpoint

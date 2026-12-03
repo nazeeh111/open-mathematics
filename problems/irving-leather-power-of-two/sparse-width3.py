@@ -3,6 +3,7 @@ from itertools import combinations_with_replacement, permutations
 from math import prod
 from pathlib import Path
 import subprocess
+import sys
 
 HERE = Path(__file__).resolve().parent
 
@@ -32,7 +33,7 @@ def four_person_chains():
 
 def main():
     print("Four-person shared-man chain prefixes:", *four_person_chains(), flush=True)
-    limit = 268
+    limit = int(sys.argv[1]) if len(sys.argv) > 1 else 268
     checked = 0
     for r in range(29):
         count = 0

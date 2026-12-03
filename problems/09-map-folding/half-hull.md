@@ -1,0 +1,23 @@
+# Recognizing half-integral points in the fold hull
+
+Fix a fully labeled grid and let $P$ be the convex hull of the comparison vectors of its actual folds. Every half-integral point $x\in P$ is the midpoint of **two** actual folds (possibly the same one). If the graph of pairs with $x_{ab}=1/2$ is triangle-free, there is a polynomial-time test for membership in $P$ that constructs both folds. This includes a candidate point with the orders of both overlapping strips fixed: every triple contains two cells in at least one of those strips. The input to this test includes the proposed comparison point.
+
+## Reflection
+
+Represent each order by a binary comparison vector $y$. Its box inequalities are $0\le y_{ab}\le1$. Its triangle inequalities are $1\le y_{ab}+y_{bc}+y_{ca}\le2$. The prescribed directions, complementary reverse comparisons and signed same-page constraints are linear equalities. Satisfying this system with integral coordinates gives precisely a valid fold. [Signed comparison criterion](signed-lp.md)
+
+Take a distribution on folds with half-integral mean $x$, and any support point $y$ of positive mass. Set $z=2x-y$. At a tight box bound of $x$, all support points have the same coordinate. At a half coordinate $z$ complements $y$, so $z$ is binary. Likewise, if a triangle sum of $x$ is one or two then $y$ shares the tight bound. The only other possible triangle sum is $3/2$, in which case reflection interchanges the two allowable integer sums. Thus $z$ satisfies every triangle. All equalities hold by linearity. The vector $z$ is a full folding order and $x=(y+z)/2$. Conversely, any such midpoint belongs to $P$. In particular every integer point of $2P$ is a sum of two vertices of $P$.
+
+## Testing a supplied point
+
+First verify the signed LP exactly. Introduce one Boolean choice for each half coordinate, giving its value in the first prospective fold; its value in the second is the complement. All integral coordinates stay fixed.
+
+On a triple with two half coordinates, the corresponding **cyclically oriented** Boolean comparisons must have opposite values. Otherwise one of the two orders violates the triangle bounds. With no half coordinates, or with just one, the LP bounds already suffice for both orders. With three half coordinates the first triple must avoid a directed cycle, and its reverse then does also. This last condition is a three-literal not-all-equal constraint.
+
+For the four endpoints of two directed hinges on the same page, the [local tetrahedron](signed-lp.md#what-the-relaxation-detects) gives unique weights on the four legal orders. They are nonnegative multiples of $1/2$ summing to one. A weight of one fixes the whole local order. In the other case precisely two orders have weight $1/2$. Each integral comparison agrees in the two orders; every fractional comparison changes. Choosing the first local order or the second therefore imposes only pairwise equality or inequality on the Boolean choices. This condition is necessary even for an arbitrary distribution on folds, since only positive-weight local vertices occur in its support.
+
+With no all-half triangle, every remaining condition is parity between Boolean variables. Propagating parity within connected components finds a contradiction or constructs one assignment and its complement. The triangle tests make each resulting tournament transitive. The local hinge tests exclude every crossing. The resulting two ranks give the required midpoint. There are $O(n^3)$ triangle tests and $O(n^2)$ hinge-pair tests, each producing at most a constant number of parity relations. The [checker](half_hull.py) also verifies the reconstructed full orders directly. In general, the same criterion has the additional not-all-equal constraints; no polynomial bound for solving that combined problem is asserted here.
+
+A point with all-half triangles can still belong to the hull. The width-six fixed-strip example in the checker has the opposite behavior: its strip orders merge, but the supplied fractional point fails the parity test. This distinguishes testing a specified point from finding any fold of its MV assignment.
+
+Run `python3 half_hull.py --check` for a positive midpoint, the width-six exclusion and the all-half triangle check. Lean verifies the midpoint equivalence for finite rational mixtures and relates the integral coordinates to the source-model stack predicate. A half-integral point in a real convex hull of these finitely many integer vectors also admits rational weights, by taking a basic solution of the rational system for its convex coefficients. The parity membership algorithm has the separate proof above. [Lean support and reflection lemmas](lean/HalfHull.lean)
