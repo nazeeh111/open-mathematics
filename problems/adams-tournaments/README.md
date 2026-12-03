@@ -112,4 +112,4 @@ Further partial results cover [doubled tournaments](double-imbalance.md), [paire
 
 Two directed triangles connected by a matching that preserves cyclic order (or its complement) admit six decreasing internal reversals whenever each exterior vertex is uniform on each triangle. [Boundary counts and proof](orbit-pair.md)
 
-For the opposite cyclic orders, a counterexample must contain two vertex-disjoint exterior paths linking the two distinguishing vertex sets in opposite directions. [Two-path criterion](orbit-pair.md#opposite-cyclic-orders-and-two-exterior-paths)
+The opposite cyclic orders also force descent for every exterior. Consequently any counterexample has no nonidentity automorphism moving at most eight vertices. [Compensation proof](orbit-pair.md#compensation-when-both-exterior-paths-exist)
