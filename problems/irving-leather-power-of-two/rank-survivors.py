@@ -88,7 +88,7 @@ def score(d,v,h_upper,q3_upper,q):
     return best
 
 
-def run(seconds,path):
+def run(seconds,path,grid_filter=False,cache_path=None,resume_cache=None):
     global CAP
     started=time.monotonic();deadline=started+seconds
     CAP=json.loads(Path(path).read_text())
@@ -99,13 +99,23 @@ def run(seconds,path):
     # Keep the inherited at-most caps for arbitrary live-prefix submarkets.
     # Only the forced-subset side inequalities are replaced by exact filters.
     g=frozen['run'].__globals__;g['signatures']=signatures;g['score']=score
+    cache_inputs={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in [HERE/'rank-survivors.py',HERE/'rank-survivors-base.py',HERE/'survivor-caps.json',HERE/'rank-three-exact.txt',HERE/'rank-five-base.py',HERE/'joint-cut.txt',HERE/'unique-cut.txt',HERE/'balanced-four.py',HERE/'cross-cells.py',HERE/'sparse-upper.py',HERE/'missing-factor.py',HERE/'paired-resources.py',HERE/'balanced-four-width.py',HERE/'six-exact.txt',HERE/'six-cost-frontiers.txt',HERE/'refined-four.py',HERE/'balanced-four-data.cpp',HERE/'balanced-four-data.local',HERE/'sparse-budget.cpp',HERE/'missing-budget-first.local']}
     def finish(tables,restriction):
+        if cache_path is not None:
+            def encode(table):return [[list(v),pat,score] for (v,pat),score in table.items()]
+            payload={'inputs':cache_inputs,'tables':{str(q):[encode(t) for t in ts] for q,ts in tables.items()},'restriction':[encode(t) for t in restriction]}
+            Path(cache_path).write_text(json.dumps(payload,separators=(',',':')))
+            print('tables checkpoint',str(cache_path),flush=True)
+        print('canonical-middle grid filter',grid_filter,flush=True)
         def join(qa,qb,a,b):
             l=tables[qa][a];rr=tables[qb][b];best=0;witness=None
             for v,p in l:
                 if p:continue
                 for w,t in rr:
                     if t or core['room'](v,w)<0:continue
+                    # A rank-preserving representative exists without this
+                    # violation. This is used only inside the all-splits max.
+                    if grid_filter and any((v[i]==6 and w[j]>=4) or (w[i]==6 and v[j]>=4) for i,j in enumerate(sparse['COMPLEMENT'])):continue
                     x=l.get((v,cross['exhausted'](w)));y=rr.get((w,cross['exhausted'](v)))
                     if x is None or y is None:continue
                     x=min(x,restriction[a].get((v,cross['exhausted'](w)),x));y=min(y,restriction[b].get((w,cross['exhausted'](v)),y))
@@ -123,9 +133,13 @@ def run(seconds,path):
             print('COMPLETE exact rank',qa+qb,'upper',best,'seconds',time.monotonic()-started,flush=True)
             print('Rank',qa+qb,'by stable-pair budgets 8 through 64:',*values,flush=True)
         print('COMPLETE seconds',time.monotonic()-started,flush=True)
-    frozen['run'](seconds,maxq=4,condition=True,export_tables=finish)
+    if resume_cache is not None:
+        payload=json.loads(Path(resume_cache).read_text());assert payload['inputs']==cache_inputs,'cache inputs changed'
+        def decode(rows):return {(tuple(v),pat):score for v,pat,score in rows}
+        finish({int(q):[decode(t) for t in ts] for q,ts in payload['tables'].items()},[decode(t) for t in payload['restriction']])
+    else:frozen['run'](seconds,maxq=4,condition=True,export_tables=finish)
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--seconds',type=float,default=900);p.add_argument('--caps',default=str(HERE/'survivor-caps.json'));a=p.parse_args()
-    try:run(a.seconds,a.caps)
+    p=argparse.ArgumentParser();p.add_argument('--seconds',type=float,default=900);p.add_argument('--caps',default=str(HERE/'survivor-caps.json'));p.add_argument('--grid-filter',action='store_true');p.add_argument('--cache');p.add_argument('--resume-cache');a=p.parse_args()
+    try:run(a.seconds,a.caps,a.grid_filter,a.cache,a.resume_cache)
     except subprocess.TimeoutExpired:print('INCOMPLETE subprocess timeout')

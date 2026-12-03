@@ -33,3 +33,25 @@ python3 rank-survivors.py --seconds 900 > rank-survivors.txt
 The one900-second budget includes conditioning, table generation and joins. Completed comparisons print all57 running ceilings indexed by stable-pair budgets8..64. A timeout supplies no ceiling for unfinished comparisons. Small-market maxima and the finite-degree theorem remain the inputs of the underlying computation. No novelty claim is made.
 
 The four upper bounds are 281, 298, 302 and 302, in increasing order of rank. Ranks below five have upper bound 266 and ranks at least nine have upper bound 268 by the separate cut-chain enumeration. Taking the maximum therefore gives an unrestricted upper bound of 302. [Full output](rank-survivors.txt).
+
+## Frozen unfiltered pass
+
+The first exact-survivor pass completed in381.04 seconds, with ceilings281,298,302,302 at exact ranks5,6,7,8. Its source and complete per-budget output are preserved as `rank-survivors-unfiltered.py` and `rank-survivors-unfiltered.txt`; its original source/input hashes are in `rank-survivors-unfiltered-inputs.json`.
+
+## Rank-preserving canonical-middle filter
+
+The stronger pass may exclude a coefficient6 on either side opposite a coefficient at least4 on the complementary four-man group. This is a representative-selection argument after maximizing over **all cost splits**, not an upper bound on every original fixed split.
+
+Suppose A has coefficient6 in one direction and its complement B has coefficient at least4 in the other. A's four-man two-unit history has two successive advances, both cost4. B has a first local advance. They can be interchanged across the cut: removing one A advance and adding one B advance preserves lattice rank. Their changed men are disjoint. A contrary causal dependency would lie inside their convex event interval, which contains only these two actor groups, contradicting generation by shared men. The resulting cut leaves A midway through its saturated four-man history, with exactly the two pending swaps on either side and coefficient3 in both directions.
+
+Each direction therefore has an A-only cover. A mixed two-unit bin with coefficient at least4 would supply a distinct first cover intersecting that cover, impossible because distinct covers change disjoint men. Thus only B could have coefficient6, and its opposite is A with coefficient3. This one move removes every forbidden6/opposite≥4 combination. It preserves the two directional ranks and total parent cost; individual side costs may change and are reenumerated.
+
+The optional `--grid-filter` applies this predicate only in the all-splits join maxima. An independent direct-ideal oracle checked38 archived Latin markets:822 cuts across462 rank classes, with164 violating cuts. Every rank class retained a nonviolating representative, and every violation admitted the prescribed one-step move to a representative having coefficient3 on A in both directions. These checks corroborate the proof; they are not a replacement for it.
+
+```sh
+python3 rank-survivors-check.py > rank-survivors-check.txt
+python3 rank-survivors.py --seconds 900 --grid-filter \
+  --cache rank-survivors-cache.local.json > rank-survivors-grid.local.txt
+```
+
+The checkpoint stores only numerical tables and per-key restrictions, with hashes of all relevant inputs. With the same default accepted caps and unchanged input files, `--resume-cache rank-survivors-cache.local.json` skips table generation. Checkpoints are version-specific; the sealed replay remains the evidence.

@@ -34,7 +34,7 @@ Public repository for open research in mathematics.
 
 [24 · P versus NP](problems/24-p-vs-np/) remains open. A parameter audit bounds the address width and database length needed by an auxiliary retrieval scheme used in subexponential SAT counting.
 
-[Irving–Leather power-of-two conjecture](problems/irving-leather-power-of-two/) · Open. The conjectured maximum holds for recursively split schedules at all powers of two. At order eight a complete enumeration establishes 268 for complementary-rank Latin profiles, and the unrestricted maximum lies between 268 and 302.
+[Irving–Leather power-of-two conjecture](problems/irving-leather-power-of-two/) · Open. The conjectured maximum holds for recursively split schedules at all powers of two. At order eight a complete enumeration establishes 268 for complementary-rank Latin profiles, and the unrestricted maximum lies between 268 and 286.
 
 [APN family and CCZ-equivalence to permutations](problems/apn-ccz/) · Verified prior written resolution. Zz-Crypt’s Moore-determinant and Walsh-space argument, combined with the known cases, excludes every affine permutation certificate in positive even dimension.
 
