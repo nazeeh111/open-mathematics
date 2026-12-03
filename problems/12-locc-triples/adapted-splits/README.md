@@ -13,3 +13,15 @@ This also gives a uniform error gap for uniform priors when the controlled first
 Run `python3 adapted-splits/check_adapted.py` from the problem folder with Python 3.10 or later. The standard-library checker reconstructs the directions from the exact input, encloses the square roots with rational endpoints and replays all nine certificates. Its printed margins are dual pairings. The verification of this enumeration and the inequalities is in Python. The [Lean module](../lean/ControlledSplit.lean) covers the underlying involution and projection identities.
 
 Nazeeh Abdul-Hadi specified the one-copy question and verification requirements. OpenAI Codex derived the restricted test, generated the numerical trial blocks using NumPy, wrote the exact checker and reviewed the argument in a separate agent pass.
+
+## A perfect one-message protocol in either direction
+
+On this very input, either party can identify the state at the other end with one classical message. For each initiating direction, [check_escape.py](check_escape.py) certifies an exact hollow ray. Use the original encodings for Alice and their transposes for Bob. Set the first coordinates of two independent complex vectors $x,y$ to one and impose all six ordered equations
+$$
+y^T U_i^* U_j x=0,\qquad i\ne j .
+$$
+The checker encloses a unique solution in a box of real and imaginary coordinate radius $10^{-9}$ about the rational center stored for that direction. It reuses the [rational contraction test](../feedback-chart/pencil/check_hollow_sections.py). In particular the preconditioned Newton map sends the closed box strictly into itself with Lipschitz constant below one. The operation $(x,y)\mapsto(\bar y,\bar x)$ preserves this box and permutes the conjugated equations. Uniqueness forces $y=\bar x$. Normalizing $x$ gives the claimed ray.
+
+Use the [hollow-basis completion](../hollow-ray.md) on that ray. The initiator measures in the complex conjugate of the resulting basis and sends its index. Conditional on index $k$, the receiver measures the three mutually orthogonal vectors $U_i x_k$ to read the label. This gives an exact one-copy protocol without extra entanglement. Both strict contraction tests persist under small physical perturbations, by continuity with the same preconditioners and boxes. Thus there is a relative open set where either direction succeeds with one message and every adapted controlled start has a uniform positive error gap (after shrinking the neighborhood if needed).
+
+Run `python3 adapted-splits/check_escape.py` from the problem folder. NumPy was used to propose the two centers. This checker needs only the Python standard library. The contraction certificates and their interpretation have not been formalized in Lean.
