@@ -1,0 +1,7 @@
+# Pair cancellation in an endpoint matrix
+
+Run `lean PairedEdge.lean` with Lean 4.19.0. The integer score of a vertex is its row sum plus its column sum. For any matrix and partition lists X,Y, `partition` proves that twice the difference of their internal matrix sums equals the total score on X minus that on Y. The proof sums the entries, transposes one rectangular block, and cancels both cross blocks.
+
+For each index pick its X-copy and Y-copy in either order. The theorem `matched` assumes a permutation of the vertex list taking the first copy to the second and preserving its incident matrix entries, either directly or after transposition. It derives equal scores for that pair by summing over the permutation. After all pairs cancel, twice the difference equals exactly the negative score of the unpaired vertex w. The theorem `positive_score` proves strict positivity for a nonnegative matrix given a single positive entry in the row or column at w.
+
+All proofs use kernel axioms `propext` and `Quot.sound`. In the tournament application the matrix counts simple paths of the chosen length. The lifted isomorphisms give the required entry permutations, the Hamilton cycle supplies a positive path count at w, and closing paths at the distinguished edge identifies internal sums with gained and lost cycles. These three graph identifications are established in [the written proof](../paired-extension.md).
