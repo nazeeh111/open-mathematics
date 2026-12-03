@@ -116,3 +116,20 @@ $$
  H'_k(z)=\tfrac12(2-k-z)M(z)<0\quad(z>0).
 $$
 Along any subsequence on which $F-h\to s$, the scalar sufficient condition from the contracted-coverage inequality has just one limiting transition, at $z_s$ solving $r_*H_k(z_s)=s$, where $r_*=\lim_N\operatorname{val}(k,N)$. Indeed $s\ge(k-1)\eta_k>0$ and $F-h\le(1-1/k)F\to(k-1)(1-r_*)$. The latter inequality follows from $F\le kh$; the arrow here denotes the limit of the upper bound. The [finite deficit bound](../../near-capacity/growing-rejections.md) gives $r_*\ge1-1/(2\sqrt{k})>1/2$, so $s<r_*(k-1)$ and the root is positive and unique. For each compact scaled interval strictly above that root, the scalar test proves transfer eventually along the subsequence. Strictly below it the scalar test is insufficient, even though another estimate can still prove transfer there. This characterization does not assume convergence of the individual optimal terminal probabilities $h$.
+
+## Exact finite shape of the scalar test
+
+Suppose $R=N-k\ge2$ and $k\ge2$. Write $D(q)=[B_{n,k}(q)-B_{N,k}(aq)]/q$ and extend it continuously at zero. **For every $k\ge3$, $D$ is strictly decreasing. For $k=2$, it has exactly one interior maximum**, increasing before the maximum and decreasing afterwards. Thus the limiting monotonic shape has a finite two-slot exception near zero.
+
+To prove this, set $U_t(q)=\Pr(\operatorname{Bin}(t,q)>k)$. The binomial sum gives $B_{t,k}(q)-q B'_{t,k}(q)=kU_t(q)$: the terms with at most $k$ hits in the capped sum contribute exactly $tq\Pr(\operatorname{Bin}(t-1,q)<k)$. Therefore $q^2D'(q)=k[U_N(aq)-U_n(q)]$. The ratio of the derivatives of the two tails on the open interval is
+$$
+ L(q)=C\frac{(1-aq)^{R-1}}{(1-q)^{R-2}},\qquad
+ C=\frac{N}{R-1}a^{k+1}.
+$$
+Indeed $U'_t(q)=t\binom{t-1}{k}q^k(1-q)^{t-k-1}$. The logarithmic derivative of $L$ has the sign of $aq-2/(R+1)$. Hence $L$ first falls and can only rise thereafter. The tail difference starts at zero and ends strictly negative since $n>k$ and $a<1$. Its derivative has the sign of $L-1$. If $C\le1$, it follows that the difference is strictly negative throughout the open interval. If $C>1$, the difference starts positive and crosses zero exactly once, from positive to negative; any final increasing segment stays negative by its endpoint value. This reasoning also covers $R=2$, when $L$ decreases throughout.
+
+At fixed $R$, $C$ decreases strictly with $k$ because its successive ratio is $a(N+1)/N<1$. At $k=2$, the numerator of $C-1$ over denominator $(R-1)(R+1)^3$ is $2R+1>0$. At $k=3$, the numerator of $1-C$ over denominator $(R-1)(R+1)^4$ is $2R^3-2R^2-3R-1>0$ for $R\ge2$. This proves the classification.
+
+At two slots the maximum occurs at $q\sim 4/(3R^2)$. Indeed for bounded $w\ge0$, the formula for $C$ and integration of the logarithmic derivative give $L(w/R^2)=1+(2-2w)/R^3+O(R^{-4})$ uniformly. At $q=w/R^2$ the tail difference equals the integral of $(L-1)U'_n$ from zero to $q$. Substituting $s=x/R^2$ and dividing by the positive factor $n\binom{n-1}{2}/R^9$ gives a uniform limit $\int_0^w(2-2x)x^2\,dx$, since $(1-x/R^2)^{R-2}\to1$. Its sign changes at $4/3$; uniqueness of the finite crossing gives the equivalent.
+
+In particular, for every fixed $k\ge2$ and sufficiently large $N$ the scalar sufficient condition has exactly one finite transition on $(0,1)$. At zero $r(R+1)D(0)=r(k-1)$ exceeds $F-h+g/R$ eventually by the strict limiting upper bound above. At one the exponential tail bound gives $r(R+1)D(1)\to0$, whereas $F-h$ stays positive. The transition is the unique root of $r(R+1)D(q)=F-h+g/R$, on the decreasing branch even for two slots. The actual projected coverage may succeed below this root.
