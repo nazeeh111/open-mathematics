@@ -66,3 +66,5 @@ python3 factors/six-assembly-nine.py
 ```
 
 Nazeeh Abdul-Hadi selected the universal vertex-only question and the all-mesh counterexample criterion. OpenAI Codex developed the rank-two attachment reduction, finite cap/patch search and signed certificates. The complete absorption theorem and these finite checks are outside the present Lean verification.
+
+The [articulation-block proof](six-blocks.md) treats further cases inside a single bridgeless chamber, distinguishing cuts at one cell from cuts at a single shared face.
