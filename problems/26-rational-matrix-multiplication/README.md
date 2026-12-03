@@ -40,6 +40,7 @@ python3 seven.py ./seven.local
 
 ## Other approaches
 
+- [Cyclic orbit schemes](cyclic.md) exclude two families built from the 14 natural exterior planes of the trace tensor. A search varying all planes of a 47-term cyclic scheme produced no exact candidate.
 - [Exact flip-graph argument](flips.md) explains why a path from this scheme using the specified two-term plus moves, flips and reductions has to reach at least 50 terms before reaching 47.
 - The 32 exceptional six-term sets use only 16 distinct slots. Their combined tensor has dimensions $8\times8\times8$. Compressing it to 15 terms would solve the problem. Its normalized slices generate the full matrix algebra in each mode, excluding a direct sum of smaller tensors. The minimum rank of a nonzero rational slice is four in every mode. A 32-start numerical search for 15 terms obtained a minimum residual of about 2.89748. [Structural certificate](core_structure.md) · [Slice-rank proof](core_construct.md) · [Search](core_search.py) · [Residuals](core-search.txt)
 - [Recursive Strassen grouping](aggregation.md) reduces one possible construction to a specific smaller tensor. A rank-19 algorithm for that tensor would give 47 products by keeping the four other outer blocks. The established lower bound for that smaller tensor is 18.
