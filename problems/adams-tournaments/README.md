@@ -129,3 +129,5 @@ A [signed disjoint-path theorem](colored-linkage.md) proves descent in the two r
 Every sufficiently large regular tournament has a decreasing edge for each [odd length cutoff up to one tenth of √(n log n)](regular-collision-window.md).
 
 Every Hamiltonian tournament through order nine has [one reversal decreasing every upper tail of cycle lengths](hamilton-tails.md).
+
+Every [uniquely Hamiltonian tournament](unique-hamilton.md) admits two reversals that strictly decrease every cycle length.
