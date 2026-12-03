@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Compare exact terminal-motion ranks for two placements of a port chain."""
 
-from port_chain import BLOCK_SIZE, READOUT, chain, proper, rank, subtract
+from fractions import Fraction
+from itertools import product
+
+from port_chain import BLOCK_SIZE, READOUT, STEP, add, block, chain, proper, rank, subtract
 
 
 def direction_rows(points, edges):
@@ -55,6 +58,38 @@ def verify_parabola_blocks():
     print("Parabola local ranks: 24 on the pinned block, 23 on the restricted last block")
 
 
+def directions(points, edges):
+    palette = set()
+    for u, v in edges:
+        dx, dy = subtract(points[v], points[u])
+        palette.add(Fraction(dy, dx) if dx else None)
+    return palette
+
+
+def verify_swapped_blocks():
+    original, local_edges = block()
+    swapped = list(original)
+    swapped[2], swapped[3] = swapped[3], swapped[2]
+    assert motion_dimensions(original, local_edges) == (20, 3, 1)
+    assert motion_dimensions(swapped, local_edges) == (20, 4, 0)
+    positions, edges = chain(2)
+    base_palette = directions(positions, edges)
+    palette = set(base_palette)
+    last_edges = [(u, v) for u, v in edges if max(u, v) >= BLOCK_SIZE]
+    for left, right in product((original, swapped), repeat=2):
+        points = tuple(left) + tuple(add(STEP, p) for p in right)
+        assert proper(points, edges)
+        palette.update(directions(points, edges))
+        rows = direction_rows(points, last_edges)
+        restricted = [{i: value for i, value in row.items() if i >= 2 * BLOCK_SIZE}
+                      for row in rows]
+        assert len(restricted) == rank(restricted) == 23
+    assert len(base_palette) == 15
+    assert palette - base_palette == {Fraction(1), Fraction(4, 3)}
+    print("Swapping vertices 2 and 3: pinned nullities 1 and 0, "
+          "four restricted ranks 23, common palette of 17 slopes")
+
+
 def verify(length):
     original, edges = chain(length)
     order = len(original)
@@ -79,5 +114,6 @@ def verify(length):
 
 if __name__ == "__main__":
     verify_parabola_blocks()
+    verify_swapped_blocks()
     for length in (1, 2, 3, 4, 6):
         verify(length)

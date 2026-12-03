@@ -25,3 +25,5 @@ With `CUT_CHAIN_EXCESS`, the solver commutes the four pending swaps forward at e
 A seven-advance exploratory run used both the cover and fresh-pair tests with a three-million-node cap. It scored 24,700 histories and stopped at the cap. This run leaves the seven-advance case open. [Capped output](excess-seven-pilot.txt).
 
 The alternative fresh-edge implementation also computed actual ranks without the cover filter. It checked all 602,204 completed histories and again found 230 at exact rank nine. [Independent unrestricted-chain check](rank-nine-full-check.txt).
+
+The plain eight-advance run stopped at its 160-million-node cap. It scored 7,132,463 complete histories and reached 268. Its output is a partial search, not an upper bound. [Capped run](cut-chain-eight.txt) · [Disjoint search partitions](cut-chain-shards.md).

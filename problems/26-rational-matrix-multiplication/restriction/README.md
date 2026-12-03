@@ -149,8 +149,12 @@ python3 slack.py seeds/4x4x5-r62-kauers-moosbauer.json --output slack.local.json
 python3 ../verify.py slack.local.json --max-terms 52
 ```
 
-These deletion counts allow no further refactorization of the surviving
-sum. The pencil-merging theorem applies to the index-only restrictions.
+These deletion counts precede any refactorization of the surviving sum. The
+[pencil test](pencil.py) also treats proportional-pair merging for index-only
+restrictions. [Full regrouping after arbitrary five-channel embeddings](regroup.md)
+has exact minima of 52 for the three 61-term schemes and 51 for the 62-term
+scheme. Bounded [two-sided](split6.md) and [one-sided](oneside6.md) six-channel
+searches also produced exact 51-product witnesses.
 
 ## Searches after restriction
 

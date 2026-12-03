@@ -3,6 +3,7 @@
 from functools import cache
 from itertools import combinations, combinations_with_replacement
 from pathlib import Path
+import json
 import runpy
 import subprocess
 import sys
@@ -163,6 +164,8 @@ exact_ready = False
 
 def run():
     global exact_ready
+    exporting = "--export-survivor-caps" in sys.argv
+    use_exact = exporting or "--exact-survivors" in sys.argv
     raw = cross["build"]()
     payload = "\n".join(" ".join(map(str, row)) for row, *_ in raw)
     initial = sparse["initial_bound"]
@@ -242,7 +245,7 @@ def run():
     for kind in q1:
         build(kind)
     spaces = {2: [4, 8], 3: [6, *range(8, 25)], 4: [8, *range(10, 49)]}
-    if "--exact-survivors" in sys.argv:
+    if use_exact:
         for a in range(49):
             for b in range(49 - a):
                 val = join(a, b, (), ())
@@ -259,7 +262,7 @@ def run():
                     )
                     c = 8 + a + b + delta
                     exact[c] = max(exact[c], val)
-                    if "--exact-survivors" in sys.argv:
+                    if use_exact:
                         for h in range(min(8, b) + 1):
                             tab = exact_two[r][h]
                             tab[c] = max(tab[c], val)
@@ -267,7 +270,7 @@ def run():
         if c:
             exact[c] = max(exact[c], exact[c - 1])
         two[c] = min(two[c], max(cap1(c), exact[c]))
-    exact_ready = "--exact-survivors" in sys.argv
+    exact_ready = use_exact
     if exact_ready:
         for tab in (*exact_one, *(t for tabs in exact_two.values() for t in tabs)):
             for c in range(1, 57):
@@ -279,6 +282,24 @@ def run():
         join.cache_clear()
         for kind in q1:
             build(kind)
+    if exporting:
+        rank_two = [0] * 57
+        for ka, kb in combinations_with_replacement(q1, 2):
+            for a in range(2 * ka[0], 49 - 2 * kb[0]):
+                for b in range(2 * kb[0], 49 - a):
+                    c = 8 + a + b
+                    rank_two[c] = max(rank_two[c], join(a, b, ka, kb))
+        for c in range(1, 57):
+            rank_two[c] = max(rank_two[c], rank_two[c - 1])
+        result = {
+            "exact_one": exact_one,
+            "exact_two": exact_two,
+            "rank_two": rank_two,
+        }
+        (HERE / "survivor-caps.json").write_text(
+            json.dumps(result, separators=(",", ":")) + "\n"
+        )
+        return
     for kind in q2:
         build(kind)
     floors = {kind: 2 * kind[0] for kind in q1}
