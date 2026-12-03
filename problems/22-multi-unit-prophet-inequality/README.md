@@ -10,7 +10,11 @@
 | Every capacity, from $k+2$ to $k+3$ draws | $v_{k,k+3}<v_{k,k+2}$ | [Proof and exact replays](near-capacity/three-rejections/README.md) · [Paper](near-capacity/three-rejections/diagonal.pdf) · [Review](near-capacity/three-rejections/review.md) |
 | All $1\le k\le T\le16$ | $v_{k,T+1}<v_{k,T}$ | [Complete coverage and exact replay](ordered-cuts/finite-search/triangle/README.md) |
 | Two choices, 17 to 18 draws | $v_{2,17}-v_{2,18}\ge0.0003188318$ | [Rational Bellman-potential certificate](extremal/beta-potentials/README.md) |
+| Two choices, 50 to 51 draws | $v_{2,50}-v_{2,51}\ge0.0001033403$ | [Exact certificates](extremal/beta-potentials/long-range/) |
+| Three choices, 45 to 46 draws | $v_{3,45}-v_{3,46}\ge0.0001393545$ | [Exact certificates and a rising individual law](extremal/beta-potentials/long-range/) |
 | Two selections, from two through seven draws | $v_{2,T+1}<v_{2,T}$ for $2\le T\le6$ | [Exact word game](ordered-cuts/README.md) · [Five-to-four transfer](ordered-cuts/five-to-four/README.md) · [Rational intervals](ordered-cuts/six-and-seven/README.md) |
+
+Deleting a rejection from the longer optimal policy gives the required shorter coverage outside an [explicit interval of quantiles](extremal/beta-potentials/deletion-window.md). The comparison inside that interval remains open.
 
 A [change to the highest body atom](extremal/atom-transfer/README.md) gives an explicit positive margin in the adjacent comparison. The [best extension preserving the short Bellman calls](extremal/atom-transfer/fixed-calls.md) requires only $k$ additional real variables.
 
