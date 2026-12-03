@@ -18,7 +18,7 @@ With [six fixed men's lists](fixed-six.md), the maximum is 268 for all seven cho
 
 At size sixteen, stable-pair graph components of at most eleven men give at most 195,024 stable matchings, below the construction’s 195,472. At every power of two from sixteen onward, components of at most nine men give strictly fewer than the conjectured maximum. [Component proof and replay](component-powers.md)
 
-A [braid search](braid-search.md) exhausts six local replacements from each maximizing Latin representative. It includes complete rankings and direct matching lists for two further profiles. All 880 distinct saturated histories recovered by these searches can also be used as quadrants in the [enlarged size-sixteen splice family](braid-splice.md), whose exact maximum remains 195,472.
+A [braid search](braid-search.md) exhausts six local replacements from each maximizing Latin representative. It includes complete rankings and direct matching lists for two further profiles. All 880 distinct saturated histories recovered by these searches can also be used as quadrants in the [enlarged size-sixteen splice family](braid-splice.md), whose exact maximum remains 195,472. The [rank-nine splice computation](rank-nine-splice.md) allows all normalized order-eight blocks of cut rank at least nine as additional quadrant choices and gives the same sharp maximum.
 
 ## Exact question and status
 

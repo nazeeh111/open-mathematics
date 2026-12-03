@@ -80,7 +80,7 @@ def score(d,v,h_upper,q3_upper,q):
     return best
 
 
-def run(seconds,maxq=4,condition=False):
+def run(seconds,maxq=4,condition=False, export_tables=None):
     started=time.monotonic();deadline=started+seconds
     ranks=range(2,maxq+1)
     print('signature counts',[(q,len(signatures(q))) for q in ranks],flush=True)
@@ -125,6 +125,9 @@ def run(seconds,maxq=4,condition=False):
             tabs[d]=base['expand'](table)
             print('built',q,d,'keys',len(tabs[d]),flush=True)
         tables[q]=tabs
+    if export_tables is not None:
+        export_tables(tables, restriction)
+        return
     def join(a,b,qa,qb):
         l=tables[qa][a];r=tables[qb][b];best=0
         lv=[v for v,p in l if not p];rv=[v for v,p in r if not p]

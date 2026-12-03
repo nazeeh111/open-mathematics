@@ -7,3 +7,9 @@ The [table generator](side-cap.py) replays the first-rotation and exact triple-c
 Each line of the [table](side-cap.txt) has six coefficients in the order 01,02,03,12,13,23 followed by 49 bounds at budgets zero through 48. Reproduce it with `python3 side-cap.py | diff - side-cap.txt` after building the executable in the [first-rotation calculation](refined-four.md).
 
 The [independent check](side-cap-check.py) reconstructs the reversed-prefix counts in both orientations at every full cut in the 880 recovered saturated words. All 8,504 oriented cuts gave a bound at least as large as their direct ideal count. [Output](side-cap-check.txt).
+
+## Conditioning on the remaining cut rank
+
+At a cut of depth j on a maximal chain of a rank-r profile, the cut lattice on the remaining side, with these marks included, has rank r−j. The [rank-conditioned generator](rank-side-cap.py) uses the directional tables of the [middle-cut calculation](rank-five.md) for ranks two, three and four. It maximizes the remaining contribution for each known coefficient vector and takes cumulative maxima over the available costs. Uncomputed budget ranges use the unconditional side table. The resulting caps are intersected with the unconditional bound. The three tables have respectively 2,999, 2,573 and 1,797 strictly improved entries out of 6,713. The largest individual reductions are 43, 20 and 13.
+
+Run `python3 rank-side-cap.py` after building the middle-cut dependencies, then `python3 side-cap-check.py --ranks | diff - rank-side-check.txt`. The independent braid check exercises 2,688 oriented cuts whose remaining interval has rank two through four. The search option `CUT_CHAIN_DIRECTIONAL_RANK` needs `CUT_CHAIN_SIDE_CAP` and the three generated tables. This mode applies to exact rank r on its maximal chains; completeness for larger ranks requires separate coverage.

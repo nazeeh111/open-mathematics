@@ -6,24 +6,39 @@ std::map<SideKey,SideCaps> sideTable;
 long long sideQueries=0,sideMissing=0,sideSkipped=0;
 std::array<int,29> headCost{};
 
+using SideTable = std::map<SideKey,SideCaps>;
+#ifdef CUT_CHAIN_DIRECTIONAL_RANK
+std::array<SideTable,5> rankTables;
+#endif
+void readSideTable(const char *name, SideTable &table) {
+    std::ifstream file(name);
+    if(!file) throw std::runtime_error(std::string("cannot open cut-chain side table: ")+name);
+    std::string line;
+    while(std::getline(file,line)) {
+        auto comment=line.find('#');
+        if(comment!=std::string::npos) line.resize(comment);
+        std::istringstream fields(line);
+        fields>>std::ws;
+        if(fields.eof()) continue;
+        SideKey key;
+        SideCaps caps;
+        for(int &x:key) if(!(fields>>x) || x<0) throw std::runtime_error("invalid side key");
+        for(int &x:caps) if(!(fields>>x)) throw std::runtime_error("invalid side cap");
+        fields>>std::ws;
+        if(!fields.eof() || !table.emplace(key,caps).second)
+            throw std::runtime_error("invalid or duplicate side row");
+    }
+    if(table.empty()) throw std::runtime_error("empty cut-chain side table");
+}
 void loadSideTable() {
     const char *name=std::getenv("CUT_CHAIN_SIDE_TABLE");
-    std::ifstream file(name ? name : "side-cap.txt");
-    if(!file)throw std::runtime_error("cannot open cut-chain side-cap table");
-    std::string line;size_t n=0;
-    while(std::getline(file,line)){
-        ++n;
-        auto hash=line.find('#');if(hash!=std::string::npos)line.resize(hash);
-        std::istringstream fields(line);
-        fields>>std::ws;if(fields.eof())continue;
-        SideKey key;SideCaps caps;
-        for(int &x:key)if(!(fields>>x) || x<0)throw std::runtime_error("invalid side key at line "+std::to_string(n));
-        for(int &x:caps)if(!(fields>>x))throw std::runtime_error("invalid side caps at line "+std::to_string(n));
-        fields>>std::ws;
-        if(!fields.eof() || !sideTable.emplace(key,caps).second)
-            throw std::runtime_error("duplicate or overlong side row at line "+std::to_string(n));
+    readSideTable(name ? name : "side-cap.txt",sideTable);
+#ifdef CUT_CHAIN_DIRECTIONAL_RANK
+    for(int q=2;q<=4;++q) {
+        std::string path="side-cap-rank-"+std::to_string(q)+".txt";
+        readSideTable(path.c_str(),rankTables[q]);
     }
-    if(sideTable.empty())throw std::runtime_error("empty cut-chain side-cap table");
+#endif
 }
 
 struct SideInput {SideKey key{};int known=0,remaining=0;};
@@ -43,11 +58,15 @@ SideInput cutSideInput(const Pairs &pending) {
         result.key[a++]=h[(1<<i)|(1<<j)]-1;
     return result;
 }
-bool sideRulesOutExcess(const Pairs &pending) {
+bool sideRulesOutExcess(const Pairs &pending, int remainingRank=-1) {
     ++sideQueries;
     const auto input=cutSideInput(pending);
-    const auto it=sideTable.find(input.key);
-    if(it==sideTable.end()){++sideMissing;return false;}
+    const SideTable *table=&sideTable;
+#ifdef CUT_CHAIN_DIRECTIONAL_RANK
+    if(remainingRank>=2 && remainingRank<=4) table=&rankTables[remainingRank];
+#endif
+    const auto it=table->find(input.key);
+    if(it==table->end()){++sideMissing;return false;}
     const int add=it->second[input.remaining];
     if(add<0)return false;
     if(static_cast<long long>(input.known)+add>268)return false;
