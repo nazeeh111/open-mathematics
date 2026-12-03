@@ -135,3 +135,5 @@ Every [uniquely Hamiltonian tournament](unique-hamilton.md) admits two reversals
 [Proportional chain expansions](chain-robust.md) retain simultaneous upper-tail descent after any bounded number of arc changes.
 
 [Fixed exceptional vertices](chain-exceptions.md) with uniform incidence to each growing chain also preserve simultaneous upper-tail descent in strong expansions.
+
+[Any fixed number of exceptional vertices](arbitrary-exceptions.md) may have arbitrary incidences at every chain rank.
