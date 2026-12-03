@@ -79,3 +79,7 @@ A [follow-up structural attempt](parallel-replacement.md) gives an exact boundar
 [Local insertion using a spare color](separated-attachments.md) restores a deleted cubic vertex from a star five-coloring when its old neighbors are pairwise at distance at least six, and handles arbitrarily many separated attachments and cube-cover punctures.
 
 [Closer insertion sites and sharp edit bounds](close-insertion.md) restores a cubic vertex from five colors at separation four, handles a common pentagon pair, and proves two old-edge changes are optimal at separation six.
+
+[Insertion from six colors](six-color-insertion.md) gives a sharp two-edit bound with different local vacancies and classifies the list sizes that guarantee simultaneous insertion. [Tree obstructions](six-list-trees.md) realize both failing boundary cases at arbitrary repair radius.
+
+[Rare colors at large girth](rare-color-tree.md) shows that girth at least 12m+16 suffices if a cubic-vertex deletion has a six-coloring with a color used at most m times. [Forest deletion bound](forest-deletions.md) shows that girth at least 23k+1 suffices if deleting k vertices leaves a star five-coloring.
