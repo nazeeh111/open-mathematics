@@ -18,7 +18,7 @@ The [order-three symmetry test](ternary_bias.md) bounds independent diagonal ter
 
 ## Six-site compatibility
 
-[An unrestricted projector criterion](marginal-compatibility.md) reconstructs the full state from compatible five-site marginals. It needs 35 projectors, 21 scalar saturation tests and the specified partial traces. Each five-site marginal also requires at least one bit of mutual information between its bit and trit sectors in every local splitting.
+[An unrestricted projector criterion](marginal-compatibility.md) reconstructs the full state from compatible five-site marginals. Its symmetric test uses 35 projectors and 21 scalar saturations. A direct construction needs only four projectors on one common core, their commutations and 18 additional marginal tests. Each five-site marginal also requires at least one bit of mutual information between its bit and trit sectors in every local splitting.
 
 ## Two-site measurement and purification
 

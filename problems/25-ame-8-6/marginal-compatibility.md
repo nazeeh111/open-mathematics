@@ -46,3 +46,13 @@ $$
 In particular the five-site state and the product of its own marginals have trace distance at least one half, and the quantum mutual information between the five bits and five trits is at least one bit.
 
 For the binary bound expand b in Pauli strings. Every proper marginal is flat, so $32b=I+X$ with all terms of X of weight five. Conjugation by the tensor power of the qubit spin flip (Pauli Y composed with complex conjugation) gives $I-X\succeq0$. For the ternary bound use $t\preceq 3 I_i\otimes\operatorname{Tr}_i t=I/27$. The general inequality follows for pure states from the Schmidt decomposition and Cauchy–Schwarz, and then for mixtures by addition. The rank-216 support of the joint state therefore has probability at most $216/(16\cdot27)$ in the product. Measuring this support gives the trace-distance claim. The marginal entropies are at least $\log_2 16$ and $\log_2 27$, while the joint entropy is $\log_2 216$. These bounds hold already for each admissible individual projector, before testing compatibility with its neighbours.
+
+## A construction test using just four projectors
+
+A smaller, asymmetric system is convenient for a direct search. Fix the core T of four sites and its exterior J. Use only the four projectors $P_i$ on $T+i$, one for each i in J, with condition 1 on all of their sites. Require them to commute after lifting. For each pair i,j in J and two-set R in T require
+$$
+ \operatorname{Tr}_{T\setminus R}(P_iP_j)=I_{R+i+j}/d^2,
+$$
+where the product inside the trace is formed on the six sites $T+i+j$. It suffices to keep one of each pair of complementary four-sets, giving 18 such tests.
+
+Indeed their star product is a normalized pure projector by the trace argument above. Tracing all outside sites except i gives $P_i/d^3$, and tracing all except i,j gives $P_iP_j/d^2$. Thus the four local projector conditions supply the cuts with three core sites. The core cut is already perfect, and the 18 displayed tests supply all cuts with two core sites. Purity supplies every complementary cut. Necessity follows from the common Weyl-error basis argument. Every unknown in this formulation lives on five sites and every product test on at most six. The four projectors are sufficient input to reconstruct an actual solution if the tests pass.
