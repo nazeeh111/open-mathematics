@@ -93,3 +93,26 @@ $$
 The right side tends to zero as $z$ increases. The positive term in the contracted-coverage bound is at least $(q/N)(k-1)\eta_k$, since $R+1\le N$. Choose $Z_k$ so the displayed tail bound is below $(k-1)\eta_k$ whenever $z\ge Z_k$. Using $r\le1$ then gives $A'(q)\ge rB_{n,k}(q)$ on that range.
 
 The estimate controls the large scaled layers independently of the association between labels and states inside the compact window.
+
+## The transition in the contracted benchmark
+
+For fixed $k\ge2$ put $T(z)=\Pr(\operatorname{Pois}(z)<k)$ and $M(z)=\Pr(\operatorname{Pois}(z)=k-1)$. The exact limiting cost of using the contraction $a$ at scaled layer $z$ is
+$$
+ \frac{N}{q}\{B_{n,k}(q)-B_{N,k}(aq)\}
+ \longrightarrow H_k(z)=(k-1)T(z)+\tfrac12 zM(z),\qquad q=z/N.
+$$
+Convergence is uniform on every bounded interval of $z\ge0$, interpreting the left side by continuity at zero.
+
+Indeed let $u=aq$, $d=q-u$. Taylor expansion at $u$ and the one-trial increment give the difference as
+$$
+ \frac{(k-1)q}{R+1}T_{n-1}(u)
+ +a^2q^2 M_{n-1}(u)
+ -\tfrac12 n(n-1)d^2 M_{n-2}(u)+O(n^3d^3).
+$$
+The remainder bound is uniform because the third derivative of the capped binomial mean is a third forward difference of the capped count averaged under a binomial law, multiplied by $n(n-1)(n-2)$; the forward difference is bounded by two. Since $d=q/(R+1)$, the scaled remainder is $O_k(Nq^2)$ on bounded scaled intervals. The finitely many binomial probabilities converge uniformly there by their explicit formulas. The two point-mass terms after scaling have respective limits $zM(z)$ and $-zM(z)/2$.
+
+In particular $H_k(0)=k-1$, $H_k(\infty)=0$, and
+$$
+ H'_k(z)=\tfrac12(2-k-z)M(z)<0\quad(z>0).
+$$
+Along any subsequence on which $F-h\to s$, the scalar sufficient condition from the contracted-coverage inequality has just one limiting transition, at $z_s$ solving $r_*H_k(z_s)=s$, where $r_*=\lim_N\operatorname{val}(k,N)$. Indeed $s\ge(k-1)\eta_k>0$ and $F-h\le(1-1/k)F\to(k-1)(1-r_*)$. The latter inequality follows from $F\le kh$; the arrow here denotes the limit of the upper bound. Whenever $s<r_*(k-1)$ the root is positive and unique. For each compact scaled interval strictly above that root, the scalar test proves transfer eventually along the subsequence. Strictly below it the scalar test is insufficient, even though another estimate can still prove transfer there. If $s\ge r_*(k-1)$ the test instead passes on every compact subinterval of $(0,\infty)$. This characterization does not assume convergence of the individual optimal terminal probabilities $h$.
