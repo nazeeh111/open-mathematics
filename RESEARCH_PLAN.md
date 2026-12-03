@@ -390,6 +390,8 @@ Recheck exact novelty before work and publication. Deliver a rigorous argument, 
 
 ### 23. Polynomial-time proper learning of decision trees
 
+[Average depth and greedy induction](problems/23-decision-tree-learning/average-depth.pdf). A guarded example contradicts the mixed-depth size bound of ICML 2026 Theorem 1.1. Arbitrary precision at inverse-polynomial excess over depth two suffices for unrestricted learning. Excess at most one thirty-second of the requested error admits a polynomial-time learner.
+
 [Recovering nonlinear routing paths](problems/23-decision-tree-learning/spectral-paths.pdf). A sensitivity set and its Fourier neighbors reveal routing tests under the distinct parity-label and neighborhood hypotheses. Every instance reduces to one with no nearby supported frequency on most inputs after any logarithmic restriction. Learning this promised class remains open.
 
 [Hardness for overlapping witnesses](problems/23-decision-tree-learning/overlapping-search.pdf). Multicolored Clique reduces to finding a high-coverage tree in an explicit cover with a promised short exact search tree. Sampling a short-tree selector would already find a clique. The edge-deletion argument also rules out approximate public simulation of its indexed-parity oracle under the same hypothesis. Section 7 bounds when Boolean queries alone can find an edge that every accurate tree must test.
