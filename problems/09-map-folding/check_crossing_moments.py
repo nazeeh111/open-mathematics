@@ -68,3 +68,18 @@ if __name__=='__main__':
             assert previous[0] <= lower <= weights[0] <= upper <= previous[1]
             previous = lower, upper
         assert previous == (weights[0],weights[0])
+
+    # Same raw moments, including the number of extensions. Both inputs
+    # have exactly one 1-label incident at every interior grid vertex.
+    from strip_join import hinges
+    for word, expected in [('0100100010001000010001000100011010100', {1:7,3:25,5:4}),
+                           ('0100100010000010010001000100001010101', {0:1,2:19,4:16})]:
+        n = 8
+        edge = {(a,b):int(bit) for (a,b,_),bit in zip(hinges(3,n),word,strict=True)}
+        for r in range(2):
+            for c in range(n-1):
+                a = r*n+c
+                assert edge[a,a+1]+edge[a+n,a+n+1]+edge[a,a+n]+edge[a+1,a+n+1] == 1
+        h = direct(n,word)
+        assert h == expected
+        assert [sum(v*x**j for x,v in h.items()) for j in range(3)] == [36,102,332]
