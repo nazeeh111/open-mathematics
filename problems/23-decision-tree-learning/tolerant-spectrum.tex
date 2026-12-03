@@ -20,7 +20,7 @@ magnitudes, including on all sufficiently shallow restrictions, whose
 optimal approximate tree sizes have exponentially different rates.
 For independent repeated XORs of a fixed function, the logarithmic
 leaf-count rate at fixed uniform error equals the minimum expected
-depth for exact evaluation of one copy. The two rates in our example
+depth for exact evaluation of one copy. Parity padding cannot improve the exponent gap when YES must be exactly realizable. The two rates in our example
 are three and three and a half. Hence the entire tolerant Fourier value curve
 cannot implement the tolerant tree-size estimator sufficient for
 unrestricted proper learning.
@@ -160,10 +160,92 @@ Signed membership answers readily distinguish the examples. The
 separation is a limit on the estimator's inputs; the unrestricted
 Boolean learning question \cite{open} remains open.
 
+\section{The exact YES budget in an XOR reduction}
+Applying the realizable learner requires an exact tree on YES. An
+expected-depth bound on its own does not provide the exact leaf budget
+used in a reduction. Write $q=2^w$ and define
+\[
+ C_w(h)=\min_{T:\,T=h}\mathbb E[q^{D_T}].
+\]
+This is the exact minimum leaf count after parity substitution on one
+copy. Indeed, evaluating all $w$ raw bits on every logical query of $T$
+gives a uniform raw path of depth $wD_T$. For an ordinary reduced raw
+tree the expectation of two to the depth counts its leaves, since each
+depth-$j$ leaf has mass $2^{-j}$. Conversely use the logical simulation
+from Section 2 on any exact raw tree. Conditional on its auxiliary coins
+the simulated tree is exact on every logical input, and the raw path
+length is at least $w$ times its completed logical query count.
+Averaging proves the reverse bound.
+
+On disjoint inputs $C_w(h_1h_2)=C_w(h_1)C_w(h_2)$ for sign products.
+Sequential exact evaluation gives the upper bound. The lower bound
+follows by induction on free coordinates: the recurrence for a
+nonconstant sign function minimizes $q(C_0+C_1)/2$ over root choices,
+where $C_0,C_1$ are the child values. A constant has value one.
+A product on disjoint blocks is constant only when both factors are
+constant; querying a bit of either factor gives at least the product
+of the two minima by induction. Consequently $H_{k,w}$ has minimum
+exact leaf count $C_w(h)^k$.
+
+For any fixed nonconstant YES/NO base pair $f,g$ and fixed uniform error
+$0<\epsilon<1/2$, the largest asymptotic ratio of log approximate NO
+size to log exact YES size achievable in this scheme is
+\[
+ \frac{d(g)}{\log_2 C_1(f)} .
+\]
+This holds even allowing the parity width to change with the repetition
+count. For each exact tree the $L^w$ norm of $2^{D_T}$ is nondecreasing
+in $w$, so $C_w(f)^{1/w}\ge C_1(f)$ after minimization. Divide the
+uniform-in-$w$ rate from Section 2 by the exact denominator. Taking
+$w=1$ attains the bound. Thus increasing parity width cannot amplify
+the polynomial exponent against a weakly proper learner. For the four-bit
+pair specifically, $C_w(f)=((q+q^2)/2)^2$ by the AND recurrence and
+tensorization. For $g$, three queries are mandatory, and half of third
+answers force the fourth query, so $C_w(g)=(q^3+q^4)/2$.
+The best exponent in this comparison is $(7/2)/\log_2 9$, about $1.104$.
+The NO rate is strictly greater than the log exact YES budget per copy
+at $w=1,2,3$, and is strictly smaller for $w\ge4$, by monotonicity
+and substitution at $w=3,4$.
+
+\paragraph{Why growing base instances require a quantitative NO bound.}
+There can even be an unbounded separation between the base NO expected
+depth and the log exact YES size without useful uniform NO soundness.
+Take the YES bit function $f=x_0$ and the NO function $g=x_0\oplus R$,
+where $R$ is an OR of $m$ disjoint ANDs, each of width $m$ on fresh bits.
+Both functions are balanced. Since $\Pr[R=1]\le m2^{-m}$, and a path
+certifying $R=0$ must see a zero in every AND, $d(R)\ge
+m(1-m2^{-m})$. An exact tree for $g$ must read $x_0$ and, after fixing
+it, compute $R$ up to a constant; hence $d(g)\ge1+d(R)$, whereas
+$C_1(f)=2$. Yet for $k$ independent copies at any width $w$, the XOR
+of the $k$ lifted $x_0$ bits has exact size $2^{kw}$ and agrees with
+the NO target except on mass at most $km2^{-m}$. This very same tree
+realizes the YES function. For $k$ and $1/\epsilon$ polynomial in the
+source dimension $m^2+1$, it achieves the requested NO accuracy for
+all sufficiently large $m$. This example does not contradict the
+fixed-base limit and does not use any hardness assumption.
+
+A finite transfer can instead use the discounted bias directly.
+For a NO base $g$, any $L$-leaf predictor on its lifted XOR obeys, for
+all integers $t\ge0$ and $0<z<1$,
+\[
+ \operatorname{err}\ \ge\ \tfrac12
+ (1-z^{-\lfloor t/w\rfloor} V_z(g)^k)-L2^{-t}.
+\]
+This follows by truncation and simulation as in Section 2. A hardness
+transfer along this route would need an independently hard source
+with controlled exact YES moment, a quantitative NO gap at the actual
+source size, and a separation large enough for the learner's polynomial
+runtime. None is supplied by the fixed-base rate. For example, the monotone
+2-DNF exact-evaluation hardness proof of Allen et al.\ \cite[Theorem~1]{sbfe}
+uses nonuniform bit probabilities to emphasize the all-zero certificate.
+The tautology argument in their Section~4 separates zero exact cost
+from positive exact cost but allows a uniform exception of exponentially
+small mass. Neither argument establishes the required uniform NO gap.
+
 \paragraph{Verification and scope.}
 Finite checks compare Walsh magnitudes and exact query costs for the
 base functions. Lean verifies the soft-threshold improvement identity
-for nonnegative integer-scaled magnitudes and evaluates the four-bit optimal-depth recurrence, giving total depths 48 and 56 over the sixteen inputs. The heavy-coefficient
+for nonnegative integer-scaled magnitudes and evaluates the four-bit optimal-depth recurrence, giving total depths 48 and 56 over the sixteen inputs. Lean also checks the integer comparisons at widths one through four; the general moment formula and monotonicity argument are proved above. The heavy-coefficient
 algorithm, amortized limit and probability statements have written
 proofs. Priority of the rate formulation and its use here is unestablished.
 \begin{thebibliography}{9}
@@ -175,6 +257,8 @@ Properly learning decision trees in polynomial time? \href{https://arxiv.org/abs
 \href{https://github.com/nazeeh111/open-mathematics/blob/1638476049e61ce029cfadd7e6fc5353ba264f1f/problems/23-decision-tree-learning/xor-transfer.md}{Discounted bias proof}, 2026.
 \bibitem{value} N. Abdul-Hadi. Tolerant size estimates and common tree fits on Boolean coordinate projections.
 \href{https://github.com/nazeeh111/open-mathematics/blob/1638476049e61ce029cfadd7e6fc5353ba264f1f/problems/23-decision-tree-learning/diagonal-projections.pdf}{Manuscript}, 2026.
+\bibitem{sbfe} S. R. Allen, L. Hellerstein, D. Kletenik and T. Ünlüyurt.
+Evaluation of DNF formulas. \href{https://arxiv.org/abs/1310.3673}{Paper}.
 \bibitem{drucker} A. Drucker. Improved direct product theorems for randomized query complexity.
 \href{https://arxiv.org/abs/1005.0644}{Paper}.
 \bibitem{suruga} D. Suruga. Zero-error expectation equals amortized query complexity.

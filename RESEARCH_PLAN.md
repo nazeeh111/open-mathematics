@@ -396,7 +396,7 @@ Recheck exact novelty before work and publication. Deliver a rigorous argument, 
 
 [Certified cell-search consequence](problems/23-decision-tree-learning/cell-search.pdf). A general Boolean learner would give a polynomial construction of high-coverage, one-sided clause-search trees on explicit hitting partitions with short exact trees. Known exact automatability hardness leaves this promise unresolved. Selecting the first valid position in a fixed order can require superpolynomially many leaves even with a singleton hitting set.
 
-[Tolerant spectral values](problems/23-decision-tree-learning/tolerant-spectrum.pdf). Identical Fourier magnitudes can give approximate tree-size rates 3 and 3.5 per XOR copy, ruling out magnitude-only estimates for the tree-value reduction.
+[Tolerant spectral values](problems/23-decision-tree-learning/tolerant-spectrum.pdf). Identical Fourier magnitudes can give approximate tree-size rates 3 and 3.5 per XOR copy, ruling out magnitude-only estimates for the tree-value reduction. The exact YES budget caps the exponent gap obtainable by XOR and parity padding.
 
 [Common-tree projection study](problems/23-decision-tree-learning/diagonal-projections.pdf). A tolerant estimator with any fixed multiplicative leaf-budget slack would suffice for general weakly proper learning. Separate local size verdicts fail even with that slack at constant error.
 
