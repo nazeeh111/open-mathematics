@@ -28,7 +28,7 @@ A [two-layer construction](layered.md) combines two four-party states with four 
 
 ## Six-site code constraints
 
-Every six-site marginal of a solution is a pure distance-three code projector of rank 36 after rescaling. Its six-trit marginal must have [rank at least 13 and purity at most 7/90](six_sector.md) in every local bit–trit splitting. A [binary stabilizer measurement](six_cws.md) excludes nonlinear common-basis codes of dimension 35 or 36. The [two-copy relaxation](six_ancilla.md) remains feasible at rank 13.
+Every six-site marginal of a solution is a pure distance-three code projector of rank 36 after rescaling. Its six-trit marginal must have [rank at least 13 and purity at most 7/90](six_sector.md) in every local bit–trit splitting. A [binary stabilizer measurement](six_cws.md) excludes nonlinear common-basis codes of dimension 35 or 36. The [two-copy relaxation](six_ancilla.md) remains feasible at rank 13. An [explicit pure code](six-words.md) attains dimension 27 of the required 36. A [432-dimensional search space](six_frames.md) permits an exact pair-sector formulation and requires [ternary rank at least 15](six-ternary-spectrum.md).
 
 ## Exact partial results
 
