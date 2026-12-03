@@ -115,18 +115,10 @@ including a deliberate invalid input with an occupied local vacancy.
 Lean covers the local transfer lemma and [gluing of pendant halves](StarCutGluing.lean). The three-transfer assignment table has a Python replay. The tree-growth, distance and gluing arguments are written proofs.
 The general conjecture remains open.
 
-One obstruction explains the choice of six interior colors. With only
-five interior names different from σ, reducing all schedules to three
-requires each terminal's opposite flank pair to differ from its given
-two-set A when that pair equals A and both names are occupied. With
-F=A, both flank colors must move and the vacancy must end at p:
-after moving both original flank classes, one of their names is vacant
-and the other is still occupied outside the flanks. With only three
-moves, moving the p-class into that vacancy can leave an old flank
-class outside F only if both old flanks have already left F. After two
-moves they cannot both have left F (the second move enters the name
-vacated by the first). Equivalently the finite schedule search gives
-length four in this case. On a full cubic tree with all leaves at depth
+One obstruction explains the choice of six interior colors. Suppose the five interior names exclude σ, and the outside flank pair
+A equals the two inside flank colors F. Up to renaming this is precisely
+the input `schedule(5, {1,2}, 0, {1,2})`, whose shortest schedule has
+four moves. On a full cubic tree with all leaves at depth
 five and A identical everywhere, every strong five-coloring presents
 A at some leaf. Child colors are the complement of the parent's
 three-color palette, so their orders only permute isomorphic subtrees.
