@@ -28,6 +28,9 @@ A [uniform finite-horizon bound](near-capacity/growing-rejections.md) guarantees
 
 Here $v_{k,T}=\mathrm{val}(k,T)$. For every other adjacent pair the [thinning theorem](thinning.md) bounds any increase by $(k+1)/(2(T+1)^2)$. A finite violation would require $k\ge2$ and $T\ge\max(17,k+3)$. The [general finite search](ordered-cuts/finite-search/README.md) also excludes the ten-choice step from 30 to 31 draws. [Research note (PDF)](adjacent-horizons.pdf) · [LaTeX](adjacent-horizons.tex) · [Verification scope and remaining question](adjacent-review.md)
 
+[Random block comparison and variation bounds](thinning-variation/README.md) give $|v_{k,n+1}-v_{k,n}|=O_k(n^{-2})$ at fixed capacity. Across all horizons the total variation is of order $k^{-1/2}$. The sum of all possible increases has upper bound $(1+o(1))/\sqrt{2\pi k}$.
+
+
 The [companion paper](ordered-cuts/word-game.pdf) gives an exact rectangular recursion and dual for all capacities. Its [review and replay record](ordered-cuts/review.md) distinguishes the certified finite decreases from an obstruction to one projection method. [LaTeX source](ordered-cuts/word-game.tex)
 
 The [one-rejection decision recurrence](one-rejection/recurrence.md) uses one scalar per time step. A separate [one-rejection characterization and rational certificate](one-rejection/README.md) places $v_{2,3}$ in $[0.9336531698,0.9336531699)$. A [compact finite-dimensional adversary](compact.md) gives an exact real-algebraic decision procedure for each specified pair. [Coupling obstructions](coupling/README.md) explain why optimizing independent thinning or matching prophet layers on individual laws falls short.
