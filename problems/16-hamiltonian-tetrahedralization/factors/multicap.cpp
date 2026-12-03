@@ -27,7 +27,7 @@ Mask bit(int i) {
 array<Edge, 3> axes;
 vector<array<int, 4>> original;
 long long cell_caps = 0;
-long long records = 0, checks = 0, family_states = 0;
+long long records = 0, checks = 0, families = 0;
 bool has_path_from(const vector<Mask> &adj, int t, Mask left) {
   if (!left)
     return true;
@@ -203,47 +203,34 @@ void examine(vector<Face> triangles, const vector<Strip> &strips,
       if (!(flats[i].faces & bit(cap))) available.push_back(i);
     vector<int> chosen;
     vector<map<Mask, bool>> cache(fresh);
-    auto covered = [&](auto&& self, const vector<int>& options) -> bool {
-      family_states++;
-      vector<int> best;
-      bool found_apex = false;
+    auto check_family = [&]() {
+      families++;
       for (int v : apices) {
         Mask deletion = 0;
         for (int j : chosen)
           if (flats[j].vertices & bit(v)) deletion |= flats[j].faces;
         auto &memo = cache[v];
         if (!memo.count(deletion)) memo[deletion] = anchored(v, deletion);
-        if (!memo[deletion]) continue;
-
-        // The current cone survives every completion that adds none of these.
-        vector<int> branches;
-        for (int j : options)
-          if ((flats[j].vertices & bit(v)) && (flats[j].faces & ~at_vertex[v]))
-            branches.push_back(j);
-        if (branches.empty()) return true;
-        if (!found_apex || branches.size() < best.size()) best = branches;
-        found_apex = true;
+        if (memo[deletion]) return;
       }
-      if (!found_apex) {
-        cerr << "Uncovered graph " << records << ", cap " << cap << ", flat face masks";
-        for (int j : chosen) cerr << ' ' << flats[j].faces;
-        cerr << '\n';
-        return false;
-      }
-      // Group completions by the first possible blocking facet they contain.
-      set<int> earlier;
-      for (int j : best) {
-        vector<int> next;
-        for (int k : options)
-          if (!earlier.count(k) && compatible(flats[j], flats[k])) next.push_back(k);
-        chosen.push_back(j);
-        if (!self(self, next)) return false;
-        chosen.pop_back();
-        earlier.insert(j);
-      }
-      return true;
+      cerr << "Uncovered graph " << records << ", cap " << cap << ", flat face masks";
+      for (int j : chosen) cerr << ' ' << flats[j].faces;
+      cerr << '\n';
+      exit(1);
     };
-    if (!covered(covered, available)) exit(1);
+    // The strictly increasing list of indices represents each family once.
+    auto visit = [&](auto&& self, int start) -> void {
+      check_family();
+      for (int i = start; i < (int)available.size(); ++i) {
+        int j = available[i];
+        if (any_of(chosen.begin(), chosen.end(),
+                   [&](int k) { return !compatible(flats[j], flats[k]); })) continue;
+        chosen.push_back(j);
+        self(self, i + 1);
+        chosen.pop_back();
+      }
+    };
+    visit(visit, 0);
   }
 }
 void lengths(const vector<Face> &triangles, const vector<Strip> &strips,
@@ -280,5 +267,5 @@ int main() {
     throw runtime_error("incomplete template stream");
   cout << templates << " templates, " << records << " expanded graphs, "
        << checks << " caps, " << cell_caps << " original-cell paths, "
-       << family_states << " facet-family search states\n";
+       << families << " facet families\n";
 }
