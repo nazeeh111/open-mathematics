@@ -63,8 +63,8 @@ def full_rank(a,b,p):
     return True
 
 
-def main():
-    z = np.loadtxt(HERE/'trit_opt_coefficients.txt',dtype=np.int64).reshape(256,9,2)
+def audit_table(path, *, show_cuts=False):
+    z = np.loadtxt(path,dtype=np.int64).reshape(256,9,2)
     assert np.max(np.abs(z)) < 1000
     n = norm(z[:,:,0],z[:,:,1])
     purities = []
@@ -83,7 +83,13 @@ def main():
         assert total == 81*n
         purity = Fraction(gram,total*total)
         purities.append(purity)
-        print(''.join(map(str,side)),purity)
+        if show_cuts:
+            print(''.join(map(str,side)),purity)
+    return n, purities
+
+
+def main():
+    n, purities = audit_table(HERE/'trit_opt_coefficients.txt', show_cuts=True)
     assert all(Fraction(1,1296)<p<Fraction(1,852) for p in purities)
     assert n == 9001455
     assert max(purities) == Fraction(7701728378231,6563121561479025)

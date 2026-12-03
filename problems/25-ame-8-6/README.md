@@ -34,6 +34,8 @@ Every six-site marginal of a solution is a pure distance-three code projector of
 
 ## Exact partial results
 
+The [normalized eight-party tensor](trit-sphere.md) has four-party purities below $1/856$ on every cut. The [five-trit packing bound](five-rank-packing.md) forces at least 48 of 56 five-trit ranks to reach 30 in any solution. The [Hermitian-linear construction](five-trit-arc.md) realizes five minimum ranks in a ternary sector. The [two-copy test](five_rank_pair.md) studies a separate two-mark seed. A [graph-basis construction](graph-grid.md) saturates three previously deficient cuts.
+
 - The [rank-six ternary candidate](trit-candidate.md) has full Schmidt rank on every balanced cut and all 70 purities strictly between $1/1296$ and $1/852$.
 
 - [Explicit normalized tensor and verification](candidate.md). A bit–trit phase couples two weighted graph tensors. Exactly 28 of the 35 complementary pairs have perfect reductions. The remaining seven are rank deficient. The displayed example has nonstabilizer conditional qubit states. Dahbi already established the same count for a binary–ternary product tensor and proved optimality within that product family ([Proposition 4](https://arxiv.org/html/2605.05167v3)). The proof also identifies which controls a multiplicative repair of this construction must touch.

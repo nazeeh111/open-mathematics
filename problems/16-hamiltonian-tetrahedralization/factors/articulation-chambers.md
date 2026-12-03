@@ -10,6 +10,16 @@ Each component of $G-X$ needs at least two face adjacencies to $X$, because a si
 
 Label $X=pqxy$ so that the two faces adjoining the first component $A$ are $pqx,pqy$ and the two adjoining the second component $D$ are $pxy,qxy$. Write $B$ for the union of $X$ with $D$. The circular fan around the open segment $pq$ consists entirely of $X$ and cells of $A$: its two neighbors of $X$ are on the $A$ side, and its remaining cells form a connected path without $X$. Hence $X$ is the only cell of $B$ containing $pq$. Similarly, $xy$ is an interior edge on the other side.
 
+## Detecting the exterior components from the interior edges
+
+The following criterion also applies when the mesh dual $G$ has bridges. Let $U$ be a nonempty proper connected set of tetrahedra in $G$. Call the dual edges leaving $U$ its ports. For each circular fan of an interior mesh edge, follow its cycle through every excursion outside $U$. Join the departure and return ports of each such excursion. Keep ports that receive no joins as isolated nodes.
+
+**Criterion.** The components of this graph on ports correspond exactly to the components of $G-U$. Every exterior component has a port by connectivity of $G$. Each join is witnessed by a path in one exterior component. Conversely, take distinct ports $e,f$ leading into the same exterior component. A path there between their outside ends and a path in $U$ between their inside ends close the two ports to a walk. Its mod-two edge vector uses exactly $e,f$ on the cut. On each interior-edge fan cycle the cut edges pair up by excursions, so each component of the port graph contains an even number of them. The fan cycles [span the binary cycle space](three-edges.md#link-cycles-in-the-core), and the same parity rule therefore holds for the closed walk. Its two ports must belong to the same component.
+
+For a single tetrahedron $X$, the test uses only its interior faces and its interior edges. Take one node per interior face and join two nodes when their faces meet in an interior mesh edge. At a nonarticulation tetrahedron with four dual neighbors this graph is connected, so at least three of its six primal edges are interior. Conversely, in a bridgeless mesh, if exactly two opposite edges of a degree-four tetrahedron are interior, its deletion gives precisely two components. This restriction applies at every rank and can be tested before searching for paths in a two-connected dual.
+
+The [fixture replay](port-components.py) compares the two partitions on all 132 nonempty proper connected cell sets of the [nine-cell mesh](trail-sink.json). Their complements have one, two and three components in 24, 54 and 54 cases, respectively. Run `python3 factors/port-components.py` from the problem folder.
+
 ## A geometric description by two halfspaces
 
 Fix $w$ in the relative interior of $pq$. It is interior to $P$. Let $W$ be the intersection of the two closed halfspaces at the planes of $pqx,pqy$ containing $X$. Near $w$ the region $B$ is exactly $W$: its only cell there is $X$, and the two other faces of the nondegenerate tetrahedron $X$ do not contain $w$. The transverse angle of this wedge is strictly between zero and $\pi$.

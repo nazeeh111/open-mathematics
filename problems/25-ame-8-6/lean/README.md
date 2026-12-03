@@ -139,3 +139,5 @@ Lean 4.19 checks `lean SixWords.lean` from this directory. Kernel computation pr
 ## Separability of overlapping six-site marginals
 
 Lean 4.19 checks `lean SeparableEdges.lean`. From the 25 sector rows for omitted pairs 01, 02 and 34, kernel reduction checks that every weight is positive, all free-purity coefficients vanish, and substitution of the scaled fixed purities gives −3888, or −243 after division by 16. The axiom report lists only propositional extensionality. The quantum derivation of the inequalities and fixed purities, the other forbidden graphs, and unrestricted existence are outside this theorem.
+
+Lean 4.19 checks `lean FiveTritSeed.lean`. Its kernel verifies the ternary support histogram and the two minimum-rank masks for the explicit mixed seed. The stabilizer interpretation and binary coupling problem are described in [the construction](../five-trit-seed.md).

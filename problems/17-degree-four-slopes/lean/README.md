@@ -119,3 +119,7 @@ Using Lean 4.19.0, compile SlopeReduction into a temporary import directory and 
 [GeneralPositionSplits.lean](GeneralPositionSplits.lean) verifies local recovery of the shape parameter from four spokes, including vertical spokes and the nonincident-vertex obstruction. Replay with Lean and mathlib v4.19.0 as specified in the file header. The movement bound and general-position constructions are proved in the [research note](../general-position-splits.md).
 
 [FourPortGluing.lean](FourPortGluing.lean) verifies the intersection and subfield calculations for [four-port affine assembly](../port-gluing.md), including the exceptional parallel join. The transcendence count and graph construction are proved in the research note. Replay with Lean and mathlib v4.19.0 as specified in the source header.
+
+[ThirteenCoordinates.lean](ThirteenCoordinates.lean) checks integer placements of the 31 connected triangle-free quartic graphs on 13 vertices. Run `python3 palette/thirteen_triangle_free_lean.py` from the problem folder with Lean 4.19.0. Each generated coordinate theorem is proved by kernel reduction. See the [coverage proof](../thirteen-triangle-free.md) for the Python enumeration and its scope.
+
+[StrandSweep.lean](StrandSweep.lean) checks threshold crossings for strictly increasing rank paths and their sums. Run `lean StrandSweep.lean` with Lean 4.19.0 and Std. The [drawing argument](../crossing-splits.md) connects this lemma to cutwidth.
