@@ -127,3 +127,5 @@ The three-probe section of `Pinning.lean` proves affine reconstruction on two bl
 `BlockBalance.lean` checks the four-bit bent-rail coefficients and every transversal fiber bias. It does not formalize the weighted extraction inequality or the general reduction.
 
 The same file proves the general finite-round bound for a sequence of shrinking uncovered-edge counts and the numerical certificate ratio invariant at every NAE level. The connection from those inequalities to the learning model is proved in the paper.
+
+`DegreeBackdoor.lean` checks the difference telescoping identity, the survival-factor inequality for a compatible leaf, the count of lightly pinned groups, and an integer leaf-risk inequality. The learner, approximate correction theorem, linear-algebraic reduction and asymptotic error-size curve have written proofs.

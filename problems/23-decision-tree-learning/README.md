@@ -2,6 +2,14 @@
 
 **Status on 3 December 2026 — partial result.** Nazeeh Abdul-Hadi selected the uniform membership-query problem, specified the admissible tree output and directed the comparison with the coding reduction. The general polynomial-time learner and an applicable hardness barrier remain open in this investigation. Codex developed the proofs, wrote the manuscript and implemented the checks.
 
+## Learning after hidden restrictions to bounded degree
+
+Nazeeh Abdul-Hadi specified the uniform membership-query model, ordinary-tree output and comparison with hardness reductions. If fixing some unknown $k$ coordinates always leaves degree at most $r$ over the binary field, a proper learner runs in polynomial time for fixed $r$ and logarithmic $k$. For affine residuals the learner recovers the function exactly on success. A local-correction variant tolerates a quantified distance to this structural promise.
+
+General learning reduces to targets at least $3/64$ far from every function with even the paper’s larger fixed linear backdoor to logarithmic degree. Section 3 also computes the exact fixed-error leaf-count exponent for one-variable YES instances of a syntactic SAT backdoor reduction. Codex developed the proofs and code. [Paper](degree-backdoors.pdf) · [LaTeX](degree-backdoors.tex) · [Learners](code/degree_backdoor.py) · [SAT and lookup checks](code/backdoor_tribes.py) · [Lean scope](lean/DegreeBackdoor.lean).
+
+Run `python3 -B -m unittest -v test_degree_backdoor test_backdoor_tribes` from `code/`. The tests exercise small inputs and the decoder with a simulated learner. The large lookup parameters are for the asymptotic reduction.
+
 ## Hitting Set encodings and membership queries
 
 Nazeeh Abdul-Hadi directed the check of uniform-query hardness reductions. Section 5 of the [parity extensions paper](paper.pdf) gives a direct extractor for short hitting sets when an unknown common weighting makes the signed label nearly balanced on all specified blocks. Its squared-imbalance threshold is sharp: every individual bias can be tiny while no supported Fourier frequency meets every block. General learning reduces to targets at that boundary. Codex developed the arguments and code. [Extractor and weighted-value estimate](code/block_balance.py) · [Tests](code/test_block_balance.py) · [Lean finite example](lean/BlockBalance.lean).
