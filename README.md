@@ -20,6 +20,8 @@ Public repository for open research in mathematics.
 
 [11 · Möbius bands for 11n36](problems/11-knot-11n36/) verifies a locally flat Möbius band and a smooth punctured Klein bottle. The smooth nonorientable four-genus remains 1 or 2.
 
+[12 · Discriminating three maximally entangled ququart states](problems/12-locc-triples/) gives a universal one-copy protocol using at most three classical messages and no auxiliary shared entanglement. [Paper](problems/12-locc-triples/paper/main.pdf) · [Reproduction and Lean coverage](problems/12-locc-triples/verification.md)
+
 [14 · Binary pallet loading](problems/14-pallet-loading/) gives exact restricted algorithms and proves that some optimal layouts require exponentially many explicitly listed grid blocks while admitting short recursive certificates. A width-period theorem gives NP certificates for polynomial normalized short side. General NP membership remains open.
 
 [15 · Two generators preserving the exponent](problems/15-two-generator-exponent/) answers Kourovka 20.49 negatively. A finite group of exponent 240 has no two-generated subgroup of exponent 240. [Paper](problems/15-two-generator-exponent/paper.pdf) · [Exact certificate](problems/15-two-generator-exponent/local-test/nonsplit/scaling/fixed-parity/README.md)
