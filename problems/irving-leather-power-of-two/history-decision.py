@@ -141,16 +141,13 @@ def generate(out, n, target, control, extremal=False, ordered=False, four_cut=Fa
         allowed_costs = {}
         prefix_cost = [bv(0, 8)]
         if split_costs:
-            replay = Path(__file__).with_name('split-obstructions.txt').read_text()
-            label = 'Possible costs of the smaller and larger sides of a most-balanced cut:'
-            for line in replay.split(label + '\n', 1)[1].splitlines():
-                fields = line.split()
-                stable_pairs = int(fields[0])
-                for entry in fields[1:]:
-                    low, high, cap = map(int, re.fullmatch(r'(\d+)\+(\d+)\((\d+)\)', entry).groups())
-                    assert low <= high and low + high == stable_pairs - 16
+            case_path = Path(__file__).with_name('aligned-tail-splits.json')
+            table = json.loads(case_path.read_text())['splits_by_exact_stable_pair_count']
+            for pairs, entries in table.items():
+                for low, high, cap in entries:
+                    assert low <= high and low + high == int(pairs) - 16
                     if cap >= target:
-                        allowed_costs.setdefault(stable_pairs - 8, []).append(low)
+                        allowed_costs.setdefault(int(pairs) - 8, []).append(low)
             for t in range(steps):
                 value = prefix_cost[-1]
                 for i in range(n):
