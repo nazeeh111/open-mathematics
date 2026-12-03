@@ -48,7 +48,7 @@ Public repository for open research in mathematics.
 
 [25 · Eight six-level parties](problems/25-ame-8-6/) remains open. An explicit normalized tensor attains 28 of 35 perfect cut pairs. An [exact tensor with five binary symmetries](problems/25-ame-8-6/five_near.md) has purity below $1/832$ on every four-site subset. Every solution requires at least 1,656 nonzero amplitudes in every product basis and has [at most five independent commuting projective product involutions](problems/25-ame-8-6/binary-symmetries.md).
 
-[27 · Alon–Jaeger–Tarsi](problems/27-alon-jaeger-tarsi/) remains open in general. [Basis exchanges and exact weight-enumerator certificates](problems/27-alon-jaeger-tarsi/dimension13/README.md) prove existence through dimension thirteen over the five-element field.
+[27 · Alon–Jaeger–Tarsi](problems/27-alon-jaeger-tarsi/) remains open in general. [Uniform restrictions, basis exchanges and exact weight counts](problems/27-alon-jaeger-tarsi/dimension14/README.md) prove existence through dimension fourteen over the five-element field.
 
 ## Repository layout
 
