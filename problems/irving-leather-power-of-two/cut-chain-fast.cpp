@@ -226,18 +226,26 @@ struct Run {
         }
     }
     void tail(const State &s,int remaining,int used){
+#ifdef CUT_CHAIN_SATURATION
+        if(!canSaturate(s.fresh)) return;
+        if(used>=minTail && !s.fresh) score();
+#else
         if(used>=minTail)score();
+#endif
         if(remaining<2)return;
         for(int id:freshCycles(s,255,remaining)){
             const Move &m=moves[id];
             State next=s;apply(next,m);word[length++]=m;tail(next,remaining-m.n,used+m.n);--length;
         }
     }
-#ifdef CUT_CHAIN_FAST_INTERNAL_ROOM
+#if defined(CUT_CHAIN_FAST_INTERNAL_ROOM) || defined(CUT_CHAIN_SATURATION)
 #include "cut-chain-fast-inner.hpp"
 #endif
-#ifdef CUT_CHAIN_EXCESS
+#if defined(CUT_CHAIN_EXCESS) || defined(CUT_CHAIN_SATURATION)
 #include "cut-chain-fast-room.hpp"
+#endif
+#ifdef CUT_CHAIN_SATURATION
+#include "cut-chain-saturation.hpp"
 #endif
 #ifdef CUT_CHAIN_SHARD_DEPTH
 #include "cut-chain-shard.hpp"
@@ -250,7 +258,7 @@ struct Run {
         if(++nodes>cap)return;
         ++levels[depth];
 #endif
-#ifdef CUT_CHAIN_EXCESS
+#if defined(CUT_CHAIN_EXCESS) || defined(CUT_CHAIN_SATURATION)
         if (!enoughReachablePairs(s, pending, chainRank-depth)) return;
 #endif
         if constexpr (chainRank < 10) {
@@ -343,6 +351,9 @@ struct Run {
         }
     }
     void run(){
+#ifdef CUT_CHAIN_SATURATION
+        loadSaturationTable();
+#endif
 #ifdef CUT_CHAIN_SHARD_DEPTH
         configureShard();
         std::cout<<"shard "<<shardIndex<<" of "<<shardCount<<" at depth "<<CUT_CHAIN_SHARD_DEPTH<<"\n";

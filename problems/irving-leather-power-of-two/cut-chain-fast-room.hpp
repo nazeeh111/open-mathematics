@@ -16,6 +16,9 @@ bool enoughReachablePairs(const State &state,const Pairs &pending,int stepsLeft)
         graph^=(different<<i)|(different<<j);
     }
     graph&=~diagonal;
+#ifdef CUT_CHAIN_SATURATION
+    if (!canSaturate(graph)) return false;
+#endif
     auto reach=graph|diagonal;
     for(int k=0;k<8;++k) {
         auto row=(reach>>(8*k))&255U;
