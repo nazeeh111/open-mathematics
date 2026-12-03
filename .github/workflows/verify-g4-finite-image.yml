@@ -1,0 +1,30 @@
+name: G4 finite-image replay
+on:
+  push:
+    branches: [verify/g4-finite-image-20261203]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: gap-actions/setup-gap@104f33aab4e2e33cf119de621f28535160633cf9
+        with:
+          gap-version: v4.15.1
+      - name: Build the ANUPQ binary
+        shell: bash
+        run: |
+          set -euxo pipefail
+          pkg=$(find "$GAPROOT/pkg" -maxdepth 1 -iname 'anupq*' -type d | head -1)
+          test -n "$pkg"
+          cd "$pkg"
+          ./configure --with-gaproot="$GAPROOT"
+          make -j2
+          gap -q -b -T -c 'if LoadPackage("anupq") <> true then ForceQuitGap(1); fi; Print(GAPInfo.Version," ANUPQ ",PackageInfo("anupq")[1].Version,"\n"); ForceQuitGap(0);'
+      - name: Check every finite-image family
+        working-directory: problems/08-universal-involution-group
+        run: python3 -u verify_finite_image.py
