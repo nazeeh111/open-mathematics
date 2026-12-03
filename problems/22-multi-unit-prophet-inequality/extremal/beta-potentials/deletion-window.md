@@ -10,7 +10,7 @@ $$
  \qquad
  F=rN\Pr(\operatorname{Bin}(n,p)<k).
 $$
-In fact the coverage inequality already holds at every $q\in[0,1]$ outside this interval. For fixed $k$ and increasing $n$, $q_-$ has order $n^{-1-1/k}$ and $q_+=(2+o(1))\log(n)/n$. This locates a remaining obstacle for this particular policy transfer.
+In fact the coverage inequality already holds at every $q\in[0,1]$ outside this interval. For fixed $k$ and increasing $n$, $q_-$ has order $n^{-1-1/k}$ and $q_+=(2+o(1))\log(n)/n$. For two choices at longer horizons 8, 9, 10 and 11 the projected coverage does fail inside this interval for every optimal longer flow. [Exact obstruction](../../ordered-cuts/deletion-coupling/uniform/README.md)
 
 ## A bound that holds before optimizing
 
