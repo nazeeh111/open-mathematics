@@ -656,6 +656,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 [Spare-color insertion](problems/star-chromatic-index/separated-attachments.md) forces six colors even after spaced vertex deletions in a high-girth minimum counterexample and gives arbitrary-size separated cut reductions.
 
+[Closer insertion sites and sharp edit bounds](problems/star-chromatic-index/close-insertion.md) restores a cubic vertex from five colors at separation four, handles a common pentagon pair, and proves two old-edge changes are optimal at separation six.
+
 <a id="apn-ccz"></a>
 
 ### APN family and CCZ-equivalence to permutations

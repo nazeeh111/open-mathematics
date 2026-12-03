@@ -77,3 +77,5 @@ A [follow-up structural attempt](parallel-replacement.md) gives an exact boundar
 [Cube-cover cuts](cube-cover-cuts.md) excludes every punctured finite cover of the cube, Petersen graph or Heawood graph from a minimum-order counterexample. A parity test determines exactly when cube-cover vertex replacements give a cube cover, including a sharp four-or-five classification for full replacement.
 
 [Local insertion using a spare color](separated-attachments.md) restores a deleted cubic vertex from a star five-coloring when its old neighbors are pairwise at distance at least six, and handles arbitrarily many separated attachments and cube-cover punctures.
+
+[Closer insertion sites and sharp edit bounds](close-insertion.md) restores a cubic vertex from five colors at separation four, handles a common pentagon pair, and proves two old-edge changes are optimal at separation six.
