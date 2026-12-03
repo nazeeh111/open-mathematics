@@ -1,6 +1,6 @@
 # The two disconnected twelve-vertex graphs requiring six slopes
 
-Up to isomorphism, exactly two disconnected graphs of maximum degree at most four on twelve vertices require six slopes. Both consist of K₅ and a copy of K₃,₄ with additional edges on its four-vertex side. In one graph the additional edges form a matching of size two. In the other there is only one additional edge. Thus deleting one edge from the original witness produces the unique **edge-minimal disconnected obstruction at the minimum order**. This classification leaves the connected twelve-vertex case open.
+Up to isomorphism, exactly two disconnected graphs of maximum degree at most four on twelve vertices require six slopes. Both consist of K₅ and a copy of K₃,₄ with additional edges on its four-vertex side. In one graph the additional edges form a matching of size two. In the other there is only one additional edge. Thus deleting one edge from the original witness produces the unique **edge-minimal disconnected obstruction at the minimum order**. The subsequent [connected twelve-vertex check](twelve-vertices.md) excludes any further examples at this order.
 
 ## The seven-vertex palette test
 

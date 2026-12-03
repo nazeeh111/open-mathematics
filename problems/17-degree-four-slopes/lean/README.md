@@ -105,3 +105,5 @@ Using the same pinned mathlib 4.19.0 environment, run `lake env lean /absolute/p
 ## Eleven-vertex certificate
 
 Run `python3 palette/eleven_lean.py` from the problem folder with Lean 4.19.0 on PATH. The driver supplies the generated graph and coordinate records to ElevenCoordinates. Lean checked all 3,853 placements, reporting propext, Lean.ofReduceBool and Quot.sound. The reduction and catalogue coverage are in the [minimum-order proof](../eleven-vertices.md).
+
+For order twelve the same coordinate predicate takes the order and expected record count as generated inputs. Run `python3 palette/eleven_lean.py --order 12` from the problem folder. The expected count is 21,207. As at order eleven, native evaluation checks the placements and Python generates the graph catalogue.

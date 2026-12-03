@@ -17,3 +17,9 @@ c++ -O3 -std=c++17 -DCUT_CHAIN_RANK=9 -DCUT_CHAIN_COVERS -DCUT_CHAIN_EXACT rank-
 ./rank-nine-exact.local 20000000 | diff - rank-nine-exact.txt
 python3 rank-twelve-check.py rank-nine-exact.txt | diff - rank-nine-verified.txt
 ```
+
+## Reachability test in threshold searches
+
+With `CUT_CHAIN_EXCESS`, the solver commutes the four pending swaps forward at each cut and tests the fresh partner graph. Its vertices are the eight men with their current partners. An arc i→j means i has never visited the woman currently assigned to j. A first future exchange must be a directed cycle. Therefore it permutes partners within one strongly connected component. Contracting the components gives an acyclic graph; subsequent internal permutations and deletion of newly used edges can never create a cycle between these original components. By induction, every future assignment is internal. This bounds both the attainable number of stable pairs and each man's remaining cut advances. Fewer than sixty attainable pairs are sufficient to exclude a 269-matching history, by the [aligned cost bound](aligned-tail.md). This option is for excess searches; the exact-rank maxima above use all admissible stable-pair counts.
+
+A seven-advance exploratory run used both the cover and fresh-pair tests with a three-million-node cap. It scored 24,700 histories and stopped at the cap. This run leaves the seven-advance case open. [Capped output](excess-seven-pilot.txt).

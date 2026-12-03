@@ -125,3 +125,5 @@ The selected mixed-triple reversal also works with [arbitrary monochrome strongl
 A [signed disjoint-path theorem](colored-linkage.md) proves descent in the two residual mixed-triple cores for every binary exterior.
 
 [Neutral path endpoints](neutral-linkage.md) extend the selected reversal to ordered three-type exteriors and give an exact factorization for a neutral prefix before an arbitrary binary exterior.
+
+Every sufficiently large regular tournament has a decreasing edge for each [odd length cutoff up to one tenth of √(n log n)](regular-collision-window.md).

@@ -1,3 +1,4 @@
+import ShortSeamRuns
 import RowDisjointness
 import GapRuns
 import HalfHull
@@ -169,3 +170,6 @@ import StripCuts
 #print axioms MapFolding.GapRuns.distinct_masks
 
 #print axioms MapFolding.RowDisjointness.block_folds
+
+#print axioms MapFolding.ShortSeamRuns.mate_inside
+#print axioms MapFolding.ShortSeamRuns.separated_gaps

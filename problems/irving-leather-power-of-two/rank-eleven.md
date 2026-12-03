@@ -1,5 +1,7 @@
 # A full-cut chain of eleven advances excludes excess
 
+Cut rank here is measured after the shared-men normalization used in the [cut-lattice proof](cut-lattice.md). The bound applies to an original profile through its normalized history.
+
 **The maximum over profiles whose full-swap-cut lattice has rank at least eleven is 268.** The [rank-twelve witness](rank-twelve.md) attains it. The maximum for **rank exactly eleven is 254**, as the equality classification below shows.
 
 Choose a chain of twelve full swap cuts. Let h and t be the costs of the head before the first and the tail after the last. Each changed cut uses r old pairs and r new pairs on the same 2r men. By the [cut interval lemma](cut-lattice.md), its cost increment is 2r plus the cost of the intervening rotations on these men. At least two pairs must change. Across eleven transitions and the last full cut, at least 52 of the 56 available participations are used. Consequently h+t plus the sum of the eleven increments above four is at most four. Reverse the event history if necessary to ensure h≤t; reverse histories preserve nonreturn, ideal counts, and the cut structure with the order dualized. Thus the head is empty or a single swap. A nonempty head requires a tail of cost at least two.
