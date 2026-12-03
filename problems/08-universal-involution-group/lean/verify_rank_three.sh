@@ -16,7 +16,10 @@ export LEAN_PATH="$PWD/${build#./}"
 for module in Universal Residual CayleyPaths CayleyRelators CayleyTableUpper CayleyTableModel \
   RankThreeData RankThreeLowerData RankThreeChecked RankThreeUpper RankThreeKernelModel \
   RankThreeExact RankThreeMarkCorrection AdjacentLoopRules TwistedPaths BalancedTrace \
-  BalancedRelative BalancedCentralizer BalancedSwapVerified
+  BalancedRelative BalancedCentralizer BalancedSwapVerified TripleCenterGuard AdjacentCentralizer OrbitProduct \
+  FirstConjugatorTrace FirstConjugator FirstConjugatorGroup FirstConjugatorJacobi \
+  FirstConjugatorP FirstConjugatorCoefficients ParityBlockData ParityBlockChecked \
+  ParityBlock ParityBlockBridge
 do
   "$compiler" -o "$build/$module.olean" "$module.lean"
 done

@@ -18,6 +18,8 @@ Public repository for open research in mathematics.
 
 [07 · Golomb’s punctured de Bruijn conjecture](problems/07-punctured-de-bruijn/) records verification through order ten and excludes order-eleven counterexamples of linear complexity below 77. The unrestricted conjecture remains open in this investigation. The [structural results](problems/07-punctured-de-bruijn/#structural-results-from-the-resumed-investigation) exclude single cross-join counterexamples and settle the quadratic-filter case at power-of-two orders. The [final window-first experiment](problems/07-punctured-de-bruijn/final/) identifies exact failed lags at orders eleven and fifteen.
 
+[08 · The universal four-involution group](problems/08-universal-involution-group/) has order $2^{268}$. A parity argument proves ordinary finiteness, and a separate calculation checks all involution-pair families. [Preprint](problems/08-universal-involution-group/paper.pdf) · [Certificates](problems/08-universal-involution-group/verification.md)
+
 [11 · Möbius bands for 11n36](problems/11-knot-11n36/) verifies a locally flat Möbius band and a smooth punctured Klein bottle. The smooth nonorientable four-genus remains 1 or 2.
 
 [12 · Discriminating three maximally entangled ququart states](problems/12-locc-triples/) gives a universal one-copy protocol using at most three classical messages and no auxiliary shared entanglement. [Paper](problems/12-locc-triples/paper/main.pdf) · [Reproduction and Lean coverage](problems/12-locc-triples/verification.md)

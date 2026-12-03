@@ -1,10 +1,11 @@
 """Saturate bounded ordinary commutator trees modulo the hypercenter."""
 
 from argparse import ArgumentParser
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, deque
 from functools import cache
-from itertools import combinations, permutations
+from itertools import combinations, permutations, product
 from pathlib import Path
+import json
 import re
 
 from fixed_word_lifts import mark_canonical, words
@@ -85,6 +86,72 @@ def rank_three_rules(terms, nodes, collect_blocks=False):
                 entries.add((image, terms.bracket(assignment[i - 1], assignment[j - 1])))
     return added, tuple(tuple(entries) for entries in blocks.values()), kernel
 
+def check_b2_upper_central():
+    """Check B2 in the ordinary group, independently of hypercentral seeds."""
+    terms = Terms(class_six_guard=True)
+
+    @cache
+    def value(word):
+        return word[0] if len(word) == 1 else terms.bracket(value(word[:-1]), word[-1])
+
+    base = (1, 2, 3, 1, 4, 3, 1)
+    assert all(value(base + tail) == 0 for tail in product(range(1, 5), repeat=4))
+
+
+def center_certificate(terms, targets, seed_sources, rule_sources, output=None, replay=None):
+    """Export a backward slice; replay checks membership and earlier premises."""
+    @cache
+    def expression(node):
+        if node <= 4:
+            return "e" if not node else str(node - 1)
+        x, y = terms.splits[node][0]
+        return "(" + expression(x) + expression(y) + ")"
+
+    def check(rows):
+        known = set()
+        for node, word, tag, left in rows:
+            prerequisites = frozenset(left)
+            assert node not in known and word == expression(node)
+            assert prerequisites <= known
+            if prerequisites:
+                assert rule_sources[prerequisites, node] == tag
+            else:
+                assert seed_sources[node] == tag
+            known.add(node)
+        assert set(targets) <= known
+        print("Checked unconditional backward proof rows:", len(rows), flush=True)
+
+    if replay is not None:
+        check(json.loads(replay.read_text()))
+        return
+
+    waiting = defaultdict(list)
+    for left, node in sorted(rule_sources, key=lambda r: (len(r[0]), r[1], tuple(sorted(r[0])))):
+        for premise in left:
+            waiting[premise].append((left, node))
+    proof = {node: (tag, ()) for node, tag in seed_sources.items()}
+    agenda = deque(sorted(proof))
+    while agenda and not all(t in proof for t in targets):
+        premise = agenda.popleft()
+        for left, node in waiting[premise]:
+            if node not in proof and all(x in proof for x in left):
+                proof[node] = (rule_sources[left, node], tuple(sorted(left)))
+                agenda.append(node)
+
+    rows = []
+    @cache
+    def visit(node):
+        tag, left = proof[node]
+        for premise in left:
+            visit(premise)
+        rows.append([node, expression(node), tag, list(left)])
+
+    for target in targets:
+        visit(target)
+    check(rows)
+    output.write_text(json.dumps(rows, separators=(",", ":")) + "\n")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("lifts", type=Path)
@@ -96,6 +163,11 @@ def main():
     parser.add_argument("--rotated-centers", action="store_true")
     parser.add_argument("--equations", type=Path)
     parser.add_argument("--proved-equations", type=Path)
+    parser.add_argument("--rank-three-center-lift", action="store_true",
+                        help="verify the rank-three center lift from ordinary rules alone")
+    certificate = parser.add_mutually_exclusive_group()
+    certificate.add_argument("--export-center-certificate", type=Path)
+    certificate.add_argument("--replay-center-certificate", type=Path)
     parser.add_argument("--check-subset", type=Path, help="only assume these candidate equations on the constructed graph")
     parser.add_argument("--class-two-template", action="store_true")
     parser.add_argument("--module-zeros", action="store_true",
@@ -103,6 +175,15 @@ def main():
     parser.add_argument("--class-two-table", type=Path)
     parser.add_argument("--coordinates", type=Path)
     args = parser.parse_args()
+    if args.rank_three_center_lift and (not args.class_two_template or args.equations
+                                        or args.class_two_table or args.module_zeros):
+        parser.error("--rank-three-center-lift requires --class-two-template and ordinary inputs only")
+    certificate_enabled = args.export_center_certificate or args.replay_center_certificate
+    if certificate_enabled and not args.rank_three_center_lift:
+        parser.error("Center certificates require --rank-three-center-lift")
+    if args.rank_three_center_lift:
+        check_b2_upper_central()
+        print("Verified all 256 ordinary fourth tails of B2.", flush=True)
     terms = Terms(admissible_guards=True)
     relabelings = tuple(permutations(range(1, 5)))
 
@@ -205,6 +286,15 @@ def main():
         explored = set(explored) | tail_roots
 
     seeds = {0}
+    seed_sources = {0: "identity"}
+    if args.rank_three_center_lift:
+        # The class-two local result proves 01230320=1 and 0123020=B2.
+        # B2 is a previously certified upper-central word.
+        for word in ("01230320", "0123020"):
+            for perm in relabelings:
+                node = value(tuple(perm[int(i)] for i in word))
+                seeds.add(node)
+                seed_sources.setdefault(node, "class-two-zero" if word == "01230320" else "B2")
     if args.module_zeros:
         # q=[a,b,c,d,a,d,c]. Both tails vanish in the ordinary group.
         for word in ("0123032102", "01230321201"):
@@ -213,6 +303,8 @@ def main():
 
     if args.class_two_table and not args.class_two_template:
         parser.error("--class-two-table requires --class-two-template")
+    symmetry_rules = set(rules) if certificate_enabled else set()
+    equal_template = set()
     if args.class_two_template:
         @cache
         def chains(node, length):
@@ -273,6 +365,8 @@ def main():
                                 equal_template.add(tuple(sorted((node, other))))
             print("Class-two exact local comparisons:", comparisons, flush=True)
         seeds.update(zero_template)
+        for node in zero_template:
+            seed_sources.setdefault(node, "class-two-zero")
         for a, b in equal_template:
             rules.add((frozenset((a,)), b))
             rules.add((frozenset((b,)), a))
@@ -282,21 +376,25 @@ def main():
     for node in explored:
         if any(terms.commutes(a, b) for a, b in terms.splits[node]):
             seeds.add(node)
+            seed_sources.setdefault(node, "ordinary-zero")
     blocks = ()
+    local_rules = ()
     if args.rank_three or args.all_local_zeros:
         local_rules, blocks, kernel = rank_three_rules(terms, explored, args.all_local_zeros)
         print("Rank-three conditional implications:", len(local_rules), flush=True)
         rules.update(local_rules)
         if blocks:
             print("Dynamic exact rank-three blocks:", len(blocks), flush=True)
+    child_rules = set()
+    hall_rules = set()
     for idx, splits in enumerate(terms.splits):
         for a, b in splits:
-            rules.add((frozenset((a,)), idx))
-            rules.add((frozenset((b,)), idx))
+            child_rules.add((frozenset((a,)), idx))
+            child_rules.add((frozenset((b,)), idx))
     for cycle in cycles:
         for i, j in combinations(range(3), 2):
-            rules.add((frozenset((cycle[i], cycle[j])), cycle[3 - i - j]))
-    propagator = Consequences(rules | centers)
+            hall_rules.add((frozenset((cycle[i], cycle[j])), cycle[3 - i - j]))
+    rules.update(child_rules | hall_rules)
 
     def local_extend(known, propagate):
         while blocks:
@@ -312,7 +410,29 @@ def main():
             propagate.extend(known, extra)
 
     seeds.update(proved_seeds)
+    if certificate_enabled:
+        targets = (value((1, 2, 4, 1)), value((1, 2, 3, 1, 4)))
+        template_rules = {(frozenset((x,)), y) for a, b in equal_template
+                          for x, y in ((a, b), (b, a))}
+        types = (("symmetry", symmetry_rules), ("rank-three", local_rules),
+                 ("class-two-equality", template_rules), ("child", child_rules),
+                 ("Hall-Witt", hall_rules), ("center", centers))
+        rule_sources = {rule: kind for kind, source in types for rule in source}
+        assert set(rule_sources) == rules | centers
+        assert set(seed_sources) == seeds
+        center_certificate(terms, targets, seed_sources, rule_sources,
+                           args.export_center_certificate, args.replay_center_certificate)
+        return
+
     baseline = close(rules | centers, seeds)
+    if args.rank_three_center_lift:
+        # The first word is U with c and d interchanged. The second
+        # is [U,d]; U already centralizes the other three marks in G3.
+        assert value((1, 2, 4, 1)) in baseline
+        assert value((1, 2, 3, 1, 4)) in baseline
+        print("Certified U and [U,d] hypercentral before dynamic local closure.", flush=True)
+        return
+    propagator = Consequences(rules | centers)
     before = close(rules, seeds | lift_seeds)
     after = close(rules | centers, seeds | lift_seeds)
     local_extend(baseline, propagator)

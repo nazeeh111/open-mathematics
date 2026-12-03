@@ -1,5 +1,7 @@
 # The largest finite image has order $2^{268}$
 
+**Subsequent result.** The [full finiteness proof](README.md) now identifies the universal group with its order-$2^{268}$ image. The account below records the scope of this intermediate calculation.
+
 Let $G$ be the universal group of Kourovka 20.50 on four marked involutions, with $(xy)^4=1$ for **all** involutions. Then
 $$
 |G/\gamma_{11}(G)|=2^{268}.
