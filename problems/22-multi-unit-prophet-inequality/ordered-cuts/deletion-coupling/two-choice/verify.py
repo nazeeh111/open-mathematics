@@ -4,7 +4,7 @@ from runpy import run_path
 from fractions import Fraction as Q
 import json
 
-def main():
+def coordinate_oracle():
     family = Path(__file__).resolve().parents[2] / "rank-repair/family"
     tools = run_path(str(family / "verify.py"))
     game = run_path(str(tools["CUTS"] / "finite-search/search.py"))
@@ -24,6 +24,10 @@ def main():
         if a==0: return 1
         if a==3: return 0
         return boxes[n][(a-1)*(n-2)+b-1][side]
+    return u
+
+def main():
+    u = coordinate_oracle()
     for n in (9,10,11):
         R=n-2
         selection = min(min(u(n-1,a,b,0)-u(n,a,b,1),
