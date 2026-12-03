@@ -1,3 +1,4 @@
+import DamagedSpine
 import ShortSeamRuns
 import RowDisjointness
 import GapRuns
@@ -173,3 +174,6 @@ import StripCuts
 
 #print axioms MapFolding.ShortSeamRuns.mate_inside
 #print axioms MapFolding.ShortSeamRuns.separated_gaps
+
+#print axioms MapFolding.DamagedSpine.convex_target
+#print axioms MapFolding.DamagedSpine.contraction_preserves_obstruction
