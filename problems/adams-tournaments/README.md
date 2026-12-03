@@ -126,4 +126,4 @@ A [signed disjoint-path theorem](colored-linkage.md) proves descent in the two r
 
 [Neutral path endpoints](neutral-linkage.md) extend the selected reversal to ordered three-type exteriors and give an exact factorization for a neutral prefix before an arbitrary binary exterior.
 
-Every sufficiently large regular tournament has a decreasing edge for each [odd length cutoff up to c√n](regular-birthday.md).
+Every sufficiently large regular tournament has a decreasing edge for each [odd length cutoff up to one tenth of √(n log n)](regular-collision-window.md).
