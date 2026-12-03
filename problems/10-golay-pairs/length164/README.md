@@ -4,6 +4,8 @@ Length $164=4\cdot41$ is an outside-family candidate. The analysis below identif
 
 The [quaternary column argument](../quaternary-rank.md) excludes each filter support of at most five terms at 41. The exact [short-lift check of all 504 six-term classes](../certificates/41-six-term-lifts.json) forces at least seven occupied terms in both modular factor orientations. Larger supports remain possible.
 
+The [affine multiplier calculation](affine-multipliers.md) excludes another construction route at 164 and tests the published periodic rows against arbitrary aperiodic partners. A separate [integral-center reflection exclusion](integer_reflection.md) covers 1,048,576 normalized masks.
+
 ## Valuation coverage
 
 Use the normalized mirror agreement selectors $S,T$ and $V=S\cap T$. Write $J_k=1+\dots+z^{k-1}$. At $4p$ with $p$ odd, their ordinary polynomial identity is $ST=J_{4p}V$ over $\mathbb F_2$. The signed sparse subpartitions with support $S\setminus T$ and $V$ have combined constant norm $2p$. At one, their squared sums consequently add to 2 modulo 4, so both sums are odd. This makes $V(1)=1$ in the binary field. Each selector has even weight $2p$, and $J_{4p}=(1+z)^3\Phi^4$ with $\Phi=J_p$. The two selector orders at $1+z$ therefore sum exactly to three and both are positive. One is one and the other is two. Reversing the second binary row exchanges the selectors. The independent constant-bit normalizations are obtained by alternation and sign change of the rows. [Selector reduction](../paper.pdf)

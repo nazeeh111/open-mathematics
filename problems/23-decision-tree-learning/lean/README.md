@@ -121,3 +121,5 @@ Run `nstack-extra lean TolerantSpectrum.lean` for the integer-scaled soft-thresh
 `AverageDepth.lean` proves the integer-scaled off-spine count and cost inequalities and the finite weighted truncation bound used in the excess-to-error analysis. The tree-to-mass identity, greedy counterexample, guard reduction, sampling guarantee and product-space bounds are proved in the manuscript and have no end-to-end Lean proof.
 
 `Pinning.lean` verifies the four-line hit bound for two distinct points over the field of size two and a denominator inequality for the general second-moment argument. Covering, approximation, Fourier support, and the reduction are proved in the manuscript.
+
+The three-probe section of `Pinning.lean` proves affine reconstruction on two blocks and the one-bit inner-product orthogonality identity. General rectangle discrepancy and the randomized learner are proved on paper.

@@ -20,3 +20,19 @@ theorem planeBudget (q t : Nat) (h : t ≤ q) :
   exact Nat.mul_le_mul_left t (by omega)
 
 end Pinning
+
+namespace Pinning
+
+/-- An affine bit function on two blocks is recovered by the two
+complementary pinned views and the common anchor. -/
+theorem affineThree (c l r u v : Bool) :
+    (((c ^^ l ^^ v) ^^ (c ^^ u ^^ r)) ^^ (c ^^ u ^^ v)) = (c ^^ l ^^ r) := by
+  cases c <;> cases l <;> cases r <;> cases u <;> cases v <;> decide
+
+/-- The two rows of the one-bit inner product sign matrix are orthogonal. -/
+theorem innerProductBase (a b : Bool) :
+    (1 : Int) + (if (a && true) == (b && true) then 1 else -1) =
+      (if a == b then 2 else 0) := by
+  cases a <;> cases b <;> decide
+
+end Pinning

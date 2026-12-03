@@ -22,7 +22,7 @@ reach exact depth $O(\log^2(2s)/e)$ this way. We give matching lower
 bounds for explicit trees over a range of errors, including fixed error.
 Every accurate restriction of these trees also has exponentially many
 nonzero Fourier coefficients in the depth lower bound. An arbitrary
-instance of proper learning reduces to one with both obstructions. The
+instance of proper learning reduces to one with both obstructions. Three coordinated queries bypass the first construction. A separate addressed inner-product family realizes logarithmic communication cost at constant error across every balanced cut. The
 restriction is on how a proxy oracle is obtained; the general polynomial
 learning problem remains open.
 \end{abstract}
@@ -164,6 +164,114 @@ additive $\epsilon/8$ per candidate with failure probability $1/16$.
 Selecting the best estimate gives error at most $\epsilon$ with
 probability greater than $2/3$ and polynomial time and queries.
 
+\section{What several pinned queries can recover}
+On the family of Theorem~\ref{obstruction}, take $q\ge8$. Retain all
+selectors in each query. Split the data coordinates arbitrarily into
+equal parts $L,R$, and draw one uniform data anchor $z$. With failure
+probability at most $2^{1+2M-d/2}\le1/8$, neither half of $z$ agrees
+with the corresponding half of any codeword. This is a union bound
+over at most $2^{2M}$ rows on each side. The numerical bound holds
+at $q=8,G=1$ and improves as $q$ or $G$ increases. Let $F$ denote
+the oracle at the current selector values. Use the bit
+\[
+ F(X_L,z_R)\ \oplus\ F(z_L,X_R)\ \oplus\ F(z_L,z_R).
+\]
+Every equality probe misses on this event. In graph mode, for an
+affine parity on the data the two anchor contributions cancel.
+The resulting oracle equals $F$ everywhere except the single
+equality input per address in mode zero. Its uniform error is
+$2^{-d-1}$ and its exact depth is at most $2M+1+q$.
+
+This yields an ordinary-tree compiler on unknown coordinate
+permutations of the family, given $q,g$. A data coordinate has flip
+influence at most $1/(2Gq)+2^{-d}$ by counting graph incidences and
+equality endpoints in the two modes. Each selector has influence at
+least $1/2-2^{-d}$ as above. Estimate every influence to $1/16$
+by $O(\log(2n))$ fresh random edges per coordinate, with joint failure
+at most $1/16$. Threshold at $1/4$. For each of the $2^{2M+1}$
+selector assignments, evaluate the three-query oracle on zero and
+the data unit vectors. These recover all coefficients of an affine
+parity. Emit its ordinary parity tree below the selector path.
+Cap the number of selectors at $2M+1$ and the emitted parity width
+at $q$, returning a constant on failed checks. The number of original
+queries is $O(n\log(2n)+2^{2M}d)$, and the output and runtime are
+polynomial in $n,S_0$. This is a fixed-error approximation at the stated $2^{-d-1}$ level, with success probability above $2/3$. For a smaller requested error $e$, enumerate the truth table and output its ordinary tree: $2^n=2^{2M+1+d}<2^{2M}/e$. Combining the regimes gives polynomial time in $n,S_0,1/e$ at every accuracy for this hidden-permutation family.
+
+\section{Separate queries across a balanced cut}
+Suppose each query answer used to evaluate a proxy depends only on one
+side of a fixed cut, shared public inputs, and previous answers. The
+next sender and the decoding rule use the public transcript and public
+randomness. Each answer then costs one bit in a two-party protocol.
+The bound below even permits arbitrary local computations by the sender.
+The cut may be chosen with knowledge of the target, before seeing the
+uniform evaluation input. A learner doing computation on the whole
+input is outside this evaluation model.
+
+Use $N=2^\ell$ data bits indexed by $\mathbb F_N$ and $2\ell$ public
+address bits $(a,b)$. Fix $k\ge32$ disjoint pairs of field elements
+with $2k\le N$. For $a\ne0$ send the pairs through $z\mapsto az+b$;
+for $a=0$ use $z\mapsto z+b$. The addressed output is the XOR of
+the $k$ ANDs of the respective endpoints. It has a tree of at most
+$N^2 4^k$ leaves.
+
+\begin{theorem}
+For every fixed cut with at least $N/4$ data coordinates on each
+side, a public-coin protocol of worst-case cost at most $k/32$ has
+uniform error at least $1/16$, even with the address given to both
+parties.
+\end{theorem}
+Given $a\ne0$, the images of one pair are uniform ordered distinct
+points. For cut sizes $u,N-u$, even ignoring $a=0$, the unconditional
+expected number $r$ of crossing edges is at least
+$2ku(N-u)/N^2\ge3k/8$. Since $r\le k$, a fraction at least $1/4$
+of addresses have $r\ge k/8$. Fix such an address. On the crossing
+pairs the sign matrix is the $r$-bit inner product matrix
+$H_{vw}=(-1)^{v\cdot w}$; the remaining edges supply separate row
+and column signs. Fix all data outside the crossing pairs and fix
+the public coins. Each transcript gives a rectangle on the remaining
+uniform inputs. Orthogonality gives $HH^\top=2^r I$, so for a rectangle
+$A\times B$ the normalized signed sum has absolute value at most
+$2^{-2r}2^{r/2}\sqrt{|A||B|}\le2^{-r/2}$. There are at most $2^t$
+terminal transcripts at cost $t$. Their signed sum, in absolute
+value, is at most $2^{t-r/2}\le2^{-k/32}\le1/2$. Thus the conditional
+error is at least $1/4$. Averaging proves the result. The same rectangle
+calculation permits a final output computed privately by one player:
+its row or column signs can be included within the rectangle sum.
+Graph inner product and uniform discrepancy on balanced partitions
+are established methods \cite{graph}; here an address selects just
+$k$ disjoint edges even when $N$ is large.
+
+Conversely an explicit $S$-leaf tree can be simulated across any cut to
+uniform error $e$ with $\lceil\log_2(S/e)\rceil$ communicated bits.
+At each node its owner reveals the requested bit. Truncating at that
+depth loses mass at most $e$. This is an upper bound for simulation
+given the tree. Learning that tree from its oracle is still required.
+
+\paragraph{An all-target reduction.}
+Put $B=n+s+\lceil1/\epsilon\rceil+64$, take $N$ the least power of
+two at least $128B$ and $k=\max(32,\lceil\log_2 B\rceil)$.
+Attach the addressed function to mode zero of a fresh selector,
+and the original target $f$ on disjoint coordinates to mode one.
+The budget $S=N^2 4^k+s$ and dimension are polynomial in the original
+parameters; $\log S=O(k)$. Each lifted query costs at most one original
+query. There are at most $N/8$ coordinates outside the gadget data.
+Any cut with each side containing at least one third of all coordinates
+therefore leaves at least $N/4$ gadget bits on each side. In mode zero
+we may give both parties the address and fix the irrelevant payload
+bits uniformly. The theorem gives global error at least $1/32$ for
+cost at most $k/32$. Thus the target requires $\Omega(\log S)$ bits
+at, for instance, error $1/64$ across every such cut. This matches
+the order of the known-tree simulation at that accuracy.
+
+A learner for just these resistant targets at every accuracy would
+suffice. Run it at $e=\epsilon/32$, fix the selector to one and draw
+a uniform independent assignment of gadget bits. Conditional on
+learning success the decoded ordinary tree has expected original
+error at most $2e$. Four trials and validation work as in the preceding
+reduction. This limits a separated-query strategy for evaluating a
+proxy. It imposes no communication constraint on the learner in the
+COLT question.
+
 \paragraph{Scope and literature.}
 The almost-polynomial learner \cite{almost} searches for tree splits
 directly. The coding reduction \cite{coding} uses a constructed
@@ -175,7 +283,7 @@ approximation by other means on the displayed gadget. A literature
 search on 3 December 2026 found no prior matching pinning theorem;
 priority is unconfirmed. The companion code evaluates the field
 construction and tests small instances. Lean checks a denominator
-inequality and the four-line incidence count for $q=2$. The asymptotic
+inequality and the four-line incidence count for $q=2$, the three-view affine identity, and the one-bit inner-product orthogonality identity. The asymptotic
 theorems, including the learning reduction, have written proofs.
 
 \small
@@ -196,6 +304,9 @@ Properly learning decision trees in almost polynomial time.
 \href{https://arxiv.org/abs/2109.00637}{FOCS 2021}.
 \bibitem{coding} C. Koch, C. Strassle and L.-Y. Tan. Fast decision tree learning solves hard coding-theoretic problems. \href{https://arxiv.org/abs/2409.13096}{Paper}.
 \bibitem{product} A. Soltani Moakhar et al. Decision tree learning on product spaces. \href{https://proceedings.mlr.press/v306/soltani-moakhar26a.html}{ICML 2026}.
+\bibitem{graph} A. Chattopadhyay, U. Ghosal and P. Mukhopadhyay.
+Robustly separating the arithmetic monotone hierarchy via graph inner-product.
+\href{https://doi.org/10.4230/LIPIcs.FSTTCS.2022.12}{FSTTCS 2022}.
 \bibitem{depth} N. Abdul-Hadi. Average depth in uniform proper learning and greedy tree induction.
 \href{https://github.com/nazeeh111/open-mathematics/blob/5035248e328c579897fcbf89327d2b874f3ccddc/problems/23-decision-tree-learning/average-depth.pdf}{Manuscript}.
 \end{thebibliography}

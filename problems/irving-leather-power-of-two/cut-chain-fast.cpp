@@ -259,7 +259,7 @@ struct Run {
         ++levels[depth];
 #endif
 #ifdef CUT_CHAIN_SIDE_CAP
-        if(sideRulesOutExcess(pending))return;
+        if(sideRulesOutExcess(pending,chainRank-depth))return;
 #endif
         if(depth==chainRank){
             ++finished;State end=s;
