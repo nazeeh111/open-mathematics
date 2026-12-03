@@ -27,22 +27,26 @@ def equivalent(left, right):
     return x == y and isomorphism_count(a, b, m, n, first_only=True)
 
 
+def eligible_pairs(edges):
+    triangles = [set(combinations(t, 2)) for t in combinations(range(12), 3)
+                 if all(pair in edges for pair in combinations(t, 2))]
+    for e, f in combinations(sorted(edges), 2):
+        ends = set(e+f)
+        if len(ends) != 4:
+            continue
+        removed = {e, f}
+        if any(not t & removed for t in triangles):
+            continue
+        remaining = edges-removed
+        if not any(pair in remaining for pair in combinations(sorted(ends), 2)):
+            yield e, f
+
+
 def extensions(predecessors):
     for graph in predecessors:
         edges = {tuple(sorted(e)) for e in graph}
-        triangles = [set(combinations(t, 2)) for t in combinations(range(12), 3)
-                     if all(pair in edges for pair in combinations(t, 2))]
-        for e, f in combinations(sorted(edges), 2):
-            ends = set(e+f)
-            if len(ends) != 4:
-                continue
-            removed = {e, f}
-            if any(not t & removed for t in triangles):
-                continue
-            remaining = edges-removed
-            if any(pair in remaining for pair in combinations(sorted(ends), 2)):
-                continue
-            yield sorted(remaining | {(u,12) for u in ends})
+        for e, f in eligible_pairs(edges):
+            yield sorted((edges-{e, f}) | {(u,12) for u in e+f})
 
 
 def verify(predecessors=None):
