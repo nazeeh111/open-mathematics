@@ -4,7 +4,7 @@ from runpy import run_path
 from fractions import Fraction as Q
 import json
 
-def coordinate_oracle():
+def coordinate_oracle(loss=Q(0)):
     family = Path(__file__).resolve().parents[2] / "rank-repair/family"
     tools = run_path(str(family / "verify.py"))
     game = run_path(str(tools["CUTS"] / "finite-search/search.py"))
@@ -18,7 +18,7 @@ def coordinate_oracle():
         for q, word in item["cuts"]:
             q = Q(q)
             c, coef = game["affine_cut"](2,m,word,q)
-            cuts.append((lower*game["benchmark"](2,n,q)-c,coef))
+            cuts.append(((lower-loss)*game["benchmark"](2,n,q)-c,coef))
         boxes[n] = tools["coordinate_box"](2*m,cuts,item["coordinate_multipliers"])
     def u(n,a,b,side):
         if a==0: return 1
