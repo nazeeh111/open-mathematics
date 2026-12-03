@@ -666,6 +666,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 [Locally strong insertion](problems/star-chromatic-index/strong-insertion.md) restores a cubic vertex with at most one old-edge edit when its four-separated neighbors have strongly colored four-level neighborhoods. A 14-edge forest proves the edit bound sharp.
 
+[Mixed forest repair](problems/star-chromatic-index/mixed-forest-repair.md) combines locally strong and locally vacant terminals in any tree. For m≥1, girth at least 4m+8 suffices if a cubic-vertex deletion has a star six-coloring with at most m bichromatic three-edge paths. [Prescribed cut colors](problems/star-chromatic-index/strong-prescriptions.md) handle an arbitrary star-colored inside with sufficiently separated locally strong exterior terminals.
+
 <a id="apn-ccz"></a>
 
 ### APN family and CCZ-equivalence to permutations

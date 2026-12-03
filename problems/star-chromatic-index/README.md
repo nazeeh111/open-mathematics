@@ -89,3 +89,5 @@ A [follow-up structural attempt](parallel-replacement.md) gives an exact boundar
 [Dense cube colorings](dense-cube.md) realize all six colors within three levels in every direction at arbitrarily large girth, with exact edit distances to four and five colors.
 
 [Locally strong insertion](strong-insertion.md) restores a cubic vertex with at most one old-edge edit when its four-separated neighbors have strongly colored four-level neighborhoods. A 14-edge forest proves the edit bound sharp.
+
+[Mixed forest repair](mixed-forest-repair.md) combines locally strong and locally vacant terminals in any tree. For m≥1, girth at least 4m+8 suffices if a cubic-vertex deletion has a star six-coloring with at most m bichromatic three-edge paths. [Prescribed cut colors](strong-prescriptions.md) handle an arbitrary star-colored inside with sufficiently separated locally strong exterior terminals.
