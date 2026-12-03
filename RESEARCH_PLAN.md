@@ -632,6 +632,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 [Vertex palette reconstruction](problems/star-chromatic-index/palette-incidence.md) reduces the remaining search to vertex palettes, with linear-time decision for fixed palettes and at most two realizations per connected simple cubic graph.
 
+[Heawood seven-color compression](problems/star-chromatic-index/heawood-compression.md) gives an exact six-edit distance and a three-class minimum that persists on finite covers.
+
 <a id="apn-ccz"></a>
 
 ### APN family and CCZ-equivalence to permutations
