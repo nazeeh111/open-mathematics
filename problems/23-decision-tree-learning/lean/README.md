@@ -123,3 +123,5 @@ Run `nstack-extra lean TolerantSpectrum.lean` for the integer-scaled soft-thresh
 `Pinning.lean` verifies the four-line hit bound for two distinct points over the field of size two and a denominator inequality for the general second-moment argument. Covering, approximation, Fourier support, and the reduction are proved in the manuscript.
 
 The three-probe section of `Pinning.lean` proves affine reconstruction on two blocks and the one-bit inner-product orthogonality identity. General rectangle discrepancy and the randomized learner are proved on paper.
+
+`BlockBalance.lean` checks the four-bit bent-rail coefficients and every transversal fiber bias. It does not formalize the weighted extraction inequality or the general reduction.
