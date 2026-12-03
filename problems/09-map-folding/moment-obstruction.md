@@ -1,0 +1,21 @@
+# A linear-degree obstruction to crossing-moment certificates
+
+Let $C_x$ be the number of hinge-respecting total orders of a grid with exactly $x$ alternating same-page hinge pairs. A fold exists precisely when $C_0>0$. The [moment recognizer](crossing-moments.md) recovers the histogram from exact moments. How early can positivity and integrality of the histogram certify a fold?
+
+**Theorem.** For every sufficiently large even width $n=2k$ there is a foldable prescribed-MV grid for which the moments of degrees zero through $d=\lfloor k/8\rfloor$ also admit a nonnegative integer histogram with zero mass at zero. Every occupied score in the alternative histogram is attained by a genuine topological order of the same input. The alternative can therefore be realized by a multiset of those orders. It need not count every order once. This obstructs certificates based solely on those moments, integrality and the allowed score set. It does not exhibit a second physical grid with the same high-degree moments or exclude algorithms using the labels in other ways.
+
+**Construction.** Use the packet grid from the [crossing-count proof](crossing-moments.md). Every even column precedes its adjacent odd columns. Its three cells appear in row order, and the odd-column packets have the reverse row order. Put all even packets first in increasing physical order, then the last odd packet, then the other $k-1$ odd packets. Every noninversion among these last packets contributes exactly 18 crossings; all other contributions vanish.
+
+Partition the remaining odd indices into a smaller-index group of size $b=\lfloor(k-1)/2\rfloor$ and a larger-index group of size $h=k-1-b$. Put the larger-index group first so the groups contribute no cross noninversions. By pigeonhole there is a noninversion count $t$ attained by at least $B=b!/(1+\binom b2)$ permutations of the smaller-index group. The larger-index group can attain each integer from zero to $\binom h2$: inserting the largest item among $j$ items adds any number from zero to $j$. Thus at each score $x_i=18(J+i)$, $0\le i\le d$, where $J=t+1$, there are at least $B$ extensions for large $k$.
+
+Write $F=C_0$. The decreasing odd order gives $F\ge1$. The two-page longitudinal encoding of a physical stack bounds $F$ by $\operatorname{poly}(n)4^{3n}$: record the six physical row-end ranks and, at every rank, the opening/closing status on each longitudinal page. Stack matching recovers the paths and their physical names from the marked ends. [Encoding proof](longitudinal-code.md)
+
+**Redistribution.** For every polynomial $p$ of degree at most $d$, interpolation at the $d+1$ scores gives $p(0)=\sum_i l_i p(x_i)$, with integer coefficients
+$$l_i=(-1)^i\binom{J+i-1}{i}\binom{J+d}{d-i}.$$
+This follows by evaluating the Lagrange basis at zero and canceling the common spacing 18. Remove all $F$ orders of score zero and add $F l_i$ to the multiplicity at $x_i$. Every stated moment is unchanged, including the total number of orders. To see nonnegativity, $J+d=O(k^2)$ gives $|l_i|\le (O(k^2))^d$. Hence $\log(F\max_i|l_i|)\le (k/4)\log k+O(k)$ while $\log B=(k/2)\log k-O(k)$. The available multiplicities suffice for every subtraction.
+
+At width four, the raw word 00000001111111000 has 19 folds. Its counts at scores 1, 2 and 3 are 6, 96 and 112. Replacing the four counts at scores 0 through 3 by 0, 63, 39 and 131 preserves moments of degrees zero, one and two. [Direct enumeration and interpolation checks](check_moment_obstruction.py)
+
+**Sampling consequence.** The same family has at least $((3k)!/6^k)^2$ topological orders: freely interleave all even packets' internal chains before independently interleaving all odd chains. This is at least $(3n)!/48^n$. Consequently the success probability of uniform topological-order sampling is at most $\exp(O(n))/(3n)!$ on these yes-instances. The trivial lower bound on every yes-instance is $1/(3n)!$. This concerns the uniform distribution on hinge-respecting orders.
+
+Nazeeh Abdul-Hadi directed the investigation and specified the input and verification criteria. OpenAI Codex developed the argument and checks. This is a written partial result; Lean verification of the theorem and the unrestricted complexity classification remain open.
