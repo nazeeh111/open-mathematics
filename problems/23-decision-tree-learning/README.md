@@ -4,6 +4,8 @@
 
 [Compiling disjoint XOR factors under a query deadline](xor-deadlines.pdf) gives a tolerant hidden-factor learner and embeds every small-tree target into one separated from bounded-block XORs. The unrestricted problem is open. [LaTeX](xor-deadlines.tex) · [Learner](code/xor_blocks.py) · [Lean scope](lean/XorDeadlines.lean). Reproduce from this directory with `python3 code/check_xor_deadlines.py`, `python3 -m unittest discover -s code -p "test_xor*.py"` and `(cd lean && nstack-extra lean XorDeadlines.lean)`.
 
+Section 5 recovers a tree for the original target by retaining paths that queried the selected payload bit in every gadget. At zero error, each independent address gadget with $m$ data bits multiplies the optimum leaf budget by exactly $2m$. At positive error the lower bound loses a factor two in size and a factor four in the error argument, uniformly in the number of gadgets. [Decoder](code/xor_padding.py) · [Finite checks](code/test_xor_padding.py).
+
 ## Learning after hidden restrictions to bounded degree
 
 Nazeeh Abdul-Hadi specified the uniform membership-query model, ordinary-tree output and comparison with hardness reductions. If fixing some unknown $k$ coordinates always leaves degree at most $r$ over the binary field, a proper learner runs in polynomial time for fixed $r$ and logarithmic $k$. For affine residuals the learner recovers the function exactly on success. A local-correction variant tolerates a quantified distance to this structural promise.

@@ -151,6 +151,69 @@ polynomial. This equivalence limits the factor-recovery strategy. An
 independent hardness assumption for the separated class is still needed
 to derive a computational lower bound.
 
+\section{What happens to the leaf budget?}
+Let $S_f(e)$ be the minimum number of leaves of an ordinary tree
+with uniform error at most $e$ on $f$. Use $r\ge1$ independent address
+gadgets, with bitwise XOR of their outputs and $f$ denoted by $H_r$.
+Set $P=(2m)^r$. For $0\le e\le1/4$ we have
+\[
+ \tfrac12 P\,S_f(4e)\ \le\ S_{H_r}(e)\ \le\ P\,S_f(e).
+\]
+At zero error, $S_{H_r}(0)=P S_f(0)$. The finite bounds are uniform in
+$r$. As a polynomial-time transformation of learning instances one
+must still choose parameters so the new size budget is polynomial.
+This quantifies the effect of adding the same independent address
+tasks in both cases of a proposed gap reduction.
+
+The upper bound attaches the canonical $2m$-leaf address tree for each
+gadget to an approximator for $f$, correcting labels by the XOR.
+For the converse take a reduced $L$-leaf tree of error $e'\le e$ on $H_r$.
+Freeze every auxiliary bit uniformly. Retain compatible leaves whose
+paths queried the selected payload bit in \emph{every} gadget.
+Delete the other leaves, suppress unary nodes, and correct labels by the
+known gadget values. If no leaf remains, return a constant. Write $C$
+for the number retained. The decoder has $\max(1,C)$ leaves and agrees
+with the corrected input tree on all originally retained cells.
+
+For one gadget, suppose the original leaf fixes $t$ address bits and
+$h$ payload bits. At most $h$ of the $2^{k-t}$ compatible addresses
+select a fixed bit. The probability of compatibility and retention in
+this gadget is at most
+\[
+ 2^{-t-h} h/2^{k-t}=h2^{-h}/m\le 1/(2m).
+\]
+This uses $2h\le2^h$ also at $h=0$. The restrictions of a fixed leaf
+in different gadgets are independent, even for an interleaved tree.
+Multiplying and summing over leaves gives $\mathbb E C\le L/P$.
+
+For the loss calculation condition on the reached leaf and all addresses.
+Retention is determined by this conditioning. On a discarded cell, at
+least one selected payload bit has not been queried and is still
+independent and fair. Thus the original tree was wrong on exactly half
+the discarded mass. Write $u$ for that mass and $v$ for the original
+error on retained inputs. The mean error of the decoded tree is at
+most $u+v\le2e'$, since $u/2+v=e'$. All pruning and label correction
+can be performed in polynomial time in the input tree size and dimension.
+
+There is a freeze with $C\le2L/P$ and decoded error at most $4e$:
+each strict upper-tail event has probability strictly below $1/2$ by the
+first-moment bound on a finite space (a zero mean entails a zero tail).
+If $S_f(4e)>1$, the leaf count on this freeze gives the lower bound.
+In the remaining case, $L/P\ge\mathbb E C\ge1-u\ge1-2e\ge1/2$,
+since reaching a retained leaf requires $C\ge1$. When $e=0$ every
+positive-mass cell is retained after conditioning on the addresses, and
+each freeze gives an exact tree with $C\ge S_f(0)$ leaves.
+
+The earlier XOR pruning argument used gadget certificates with a depth
+cutoff. Retention here depends on the sampled address as well as the
+leaf. The factor $P$ multiplies both the YES-side construction cost and
+the NO-side size lower bound, up to a constant and a constant change in
+error. In particular a constant base size ratio cannot yield an
+unbounded ratio by appending these gadgets at a common error: if
+$S_{f_{\rm no}}(e)\le B S_{f_{\rm yes}}(4e)$, then the padded ratio
+at error $e$ is at most $2B$. Without such error-robust base control,
+the displayed sandwich alone does not bound that ratio by $2B$.
+
 \paragraph{Status and verification.}
 The almost-polynomial learner \cite{almost} covers arbitrary trees
 and, for $s\ge2$, runs in time \[\widetilde O(n^2)(s/\epsilon)^{O(\log((\log s)/\epsilon))}.\]
@@ -164,7 +227,7 @@ comparison and the separation is unconfirmed. Earlier work in this
 project analyzed lookup gadgets for a bounded-degree promise \cite{degree}.
 
 Lean 4 checks the dyadic budget bound, finite weighted averaging of a
-one-step inequality, and the induction for a policy given a feasible
+one-step inequality, finite first-moment bounds, and the induction for a policy given a feasible
 potential. The convolution construction, probability estimates,
 multiplexer reduction and end-to-end learner are proved here in prose.
 The companion Python implementation includes a finite comparison of
