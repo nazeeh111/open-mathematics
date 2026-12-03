@@ -18,6 +18,8 @@ retracts the group onto the subgroup on the preceding generators, as
 verified by composing the erasure with the inclusion. The construction
 leaves the order of `G4` undetermined.
 
+[The rank-three and balanced-interchange certificate](../rank-three-certificate.md) proves that the universal three-mark group has exactly 2,048 elements. It also verifies the two central words vanish together in the universal four-mark group. Run `./verify_rank_three.sh` here to build these proofs and audit their axiom dependencies. The full rank-four order remains open.
+
 Run Lean 4.19.0 from this directory.
 
 ```sh
@@ -30,6 +32,8 @@ LEAN_PATH=. lean -o MarkedCenter.olean MarkedCenter.lean
 LEAN_PATH=. lean -o OrbitProduct.olean OrbitProduct.lean
 LEAN_PATH=. lean -o TripleProduct.olean TripleProduct.lean
 LEAN_PATH=. lean -o PerfectCentralizer.olean PerfectCentralizer.lean
+LEAN_PATH=. lean -o AdjacentCentralizer.olean AdjacentCentralizer.lean
+LEAN_PATH=. lean -o DihedralOrbit.olean DihedralOrbit.lean
 LEAN_PATH=. lean Verify.lean
 ```
 
@@ -87,4 +91,4 @@ The same module verifies that an element of the second upper central term commut
 
 `AdjacentCentralizer.lean` verifies the commuting rows used in the adjacent-pair calculation. For square-one $t,x,z,d$ with $t$ commuting with $x,z$, the commutator $[d,t]$ centralizes $[d,x]$, $[d,z]$, their commutator, and $[d,[x,z]]$. It also checks the graded Jacobi calculation in an abstract characteristic-two bracket algebra. Relating that algebra to the lower central series and establishing class five remain mathematical steps. GAP independently verifies the full adjacent implication and the marked descent.
 
-`DihedralOrbit.lean` verifies the two finite dihedral-module quotients, the norm identities, and fourth and eighth powers by direct finite computation. The identification of the coordinates with sections of the genuine marked subgroup and the corrected-mark automorphism are proved in the accompanying mathematical argument.
+`DihedralOrbit.lean` verifies the two finite dihedral-module quotients, the norm identities, and fourth and eighth powers by direct finite computation. The accompanying mathematical argument identifies these coordinates with sections of the genuine marked subgroup. The corrected-mark automorphism also has a separate Lean proof in `BalancedSwapVerified.lean`.

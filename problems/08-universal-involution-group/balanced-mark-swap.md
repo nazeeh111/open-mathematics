@@ -64,4 +64,4 @@ Run GAP with ANUPQ in this directory.
     gap -q -b -T -K 768m -c 'Read("balanced_mark_swap.g"); ForceQuitGap(0);'
     gap -q -b -T -K 768m -c 'Read("right_orbit_module.g"); ForceQuitGap(0);'
 
-The exact order of $G_4$ remains open.
+The [Lean replay](rank-three-certificate.md) verifies the corrected automorphism, its action on the two words and the adjacent centralizer implication directly in the universal setting. The exact order of $G_4$ remains open.
