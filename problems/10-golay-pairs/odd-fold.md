@@ -10,6 +10,8 @@ The fold D=S mod K is obtained by XOR of the two p-bit halves. It is palindromic
 
 For each nonsingular D, choose an initial mirror selector S₀ with constant bit 1 and fold D. Compute T₀ by inversion modulo J as above. This inverse is itself a mirror selector. Indeed full-width reversal takes S₀ to S₀+J, and, reversing the product on 4p−1 coefficient positions, fixes the monomial h. The congruence S₀T₀≡h modulo the reciprocal polynomial J therefore implies T₀*=T₀ modulo J. The two degree-bounded possibilities are T₀*=T₀ and T₀*=T₀+J. Its weight is odd by evaluation at 1, which excludes a palindrome of even width.
 
+The [antipodal asymmetry theorem](antipodal-asymmetry.md) excludes the fixed fold of the inverse map at every odd half-length greater than one, directly from the ordinary identity. Archived searches below retain their original fold ranges.
+
 ## Affinity modulo the cube
 
 All other normalized mirror selectors of fold D are S₀+Ka, where a is palindromic in p positions with constant bit zero. The space of a has dimension (p−1)/2. Write the corresponding normalized inverse as T₀+Kb. Since J divides K², expansion of the inverse gives
