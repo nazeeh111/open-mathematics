@@ -118,4 +118,4 @@ Run `nstack-extra lean Lookahead.lean` for the integer squared-bias identity and
 
 Run `nstack-extra lean TolerantSpectrum.lean` for the integer-scaled soft-threshold identity and the four-bit optimal-depth recurrences (totals 48 and 56). The amortized XOR leaf-count formula and estimation guarantee are proved in the paper.
 
-`AverageDepth.lean` proves the integer-scaled off-spine count and cost inequalities. The tree-to-mass identity, greedy counterexample, guard reduction, sampling guarantee and product-space bounds are proved in the manuscript and have no end-to-end Lean proof.
+`AverageDepth.lean` proves the integer-scaled off-spine count and cost inequalities and the finite weighted truncation bound used in the excess-to-error analysis. The tree-to-mass identity, greedy counterexample, guard reduction, sampling guarantee and product-space bounds are proved in the manuscript and have no end-to-end Lean proof.
