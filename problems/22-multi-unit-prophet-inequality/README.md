@@ -20,6 +20,8 @@ A [change to the highest body atom](extremal/atom-transfer/README.md) gives an e
 
 [Sharp stability bounds](extremal/beta-potentials/stability.md) control the next-horizon ratio of every near-minimizing law and give exact order $s^{1+1/k}$ for the mixed-horizon deviation from its tangent. For $k>1$, the [leading coefficient and optimal tail shape](extremal/beta-potentials/leading-term.md) are explicit.
 
+[Deleting one draw at the longer optimizer](extremal/beta-potentials/reverse-endpoint/README.md) strictly raises its ratio for every $N>k$. An announced mixture of the adjacent horizons has positive derivative at the longer endpoint. The shorter optimized endpoint remains undetermined in general.
+
 Every [normalized minimizing sequence](extremal/uniqueness.md) converges to the same body and escaped mean. Its limiting ratio at the next horizon is strictly smaller for [one rejection through 100 short draws](one-rejection/transfer/README.md). [Independent review](extremal/uniqueness-review.md)
 
 A [uniform finite-horizon bound](near-capacity/growing-rejections.md) guarantees at least a constant times $\sqrt R$ strict decreases among the first $R\le k$ steps. Infinitely many fixed rejection counts also give strict decrease for every sufficiently large capacity.
