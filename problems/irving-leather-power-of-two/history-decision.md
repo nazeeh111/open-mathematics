@@ -52,3 +52,5 @@ The `--second-cut` option requires a second four-swap antichain distinct from th
 With the 34 aligned cost pairs, the pinned two-cut XOR control also gave 268 by direct enumeration. The unrestricted extremal run at 269 returned unknown at 120 seconds.
 
 The [paired side calculation](paired-survivor.md) raises the necessary change count to 55 and leaves 19 of the cost splits at threshold 269.
+
+The [four-coefficient side enumeration](four-side-exact.md) now requires all 56 changes for an excess and leaves eleven most-balanced cost pairs.

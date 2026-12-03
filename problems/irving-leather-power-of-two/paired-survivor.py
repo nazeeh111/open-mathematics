@@ -50,6 +50,12 @@ def run():
     ]
     rows.append([min(252, source["joint"][c]) for c in range(49)])
     limits = partial["condition"](0, rows)
+    four_caps = {}
+    if "--pure-four" in sys.argv:
+        lines = (HERE / "four-side-exact.txt").read_text().splitlines()
+        assert sum(line.startswith("prefix ") for line in lines) == 3
+        four_caps = {int(f[1]): int(f[3]) for line in lines if (f := line.split()) and f[0] == "cost"}
+        assert set(four_caps) == set(range(6,21))
     chain = None
     if "--chain" in sys.argv:
         chain = runpy.run_path(str(HERE / "paired-survivor-chain.py"))["chain_scores"](
@@ -81,6 +87,8 @@ def run():
                     x = tabs[q][c].get((own, pat))
                     if x is not None:
                         x = limits[c].for_pair(own, opp, x)
+                        if c in four_caps and sum(own) == 4 and max(own) == 4 and opp[comp[own.index(4)]] == 4:
+                            x = min(x, four_caps[c])
                         if chain_bin:
                             x = min(x, chain.get((max(own), q, c), -1))
                         if x >= 0:
