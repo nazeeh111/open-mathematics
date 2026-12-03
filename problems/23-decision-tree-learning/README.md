@@ -38,6 +38,8 @@ The paper also checks a candidate estimator of error plus a per-leaf charge. Fiv
 
 A soft-threshold Fourier objective for real predictors is additively estimable from membership queries. Two four-bit quadratic functions have identical Fourier magnitudes at every mask, yet their repeated XORs have approximate tree-size exponents 3 and 3.5 per copy. The difference persists when the estimator sees all magnitude tables under fewer than one parity block's worth of pins. Thus these values cannot implement the sufficient tree-value estimator. [Paper](tolerant-spectrum.pdf) · [LaTeX](tolerant-spectrum.tex) · [Estimator](code/fourier_value.py) · [Tests](code/test_fourier_value.py) · [Lean checks](lean/TolerantSpectrum.lean).
 
+Section 4 computes the exact leaf budget required on the YES side of an XOR reduction. Widening the parity blocks cannot increase the asymptotic exponent gap against that exact budget. A balanced rare-event example also shows why a growing expected-depth gap alone does not supply uniform NO soundness at polynomial repetition counts. [Exact lift checks](code/test_exact_lift.py).
+
 ## Learning from tolerant tests
 
 The [blockwise reduction](tolerant-blocks.md), now included in the [revised projection paper](diagonal-projections.pdf) ([LaTeX](diagonal-projections.tex)), shows that a polynomial-time tolerant tester with any fixed constant enlargement of the leaf budget suffices for unrestricted weakly proper learning. The revised paper also gives a value-only condition: a constant-factor estimate of the minimum of uniform error plus a given per-leaf penalty would suffice. This estimate is needed only on restrictions of targets with a known outer leaf bound. A polynomial-time estimator remains open.

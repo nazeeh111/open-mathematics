@@ -25,3 +25,13 @@ Thus $A_4\ge32$ and $P_4\ge(70+32)/(70\cdot81)=17/945$.
 The trit sector $\sigma$ of an AME has four-site marginals $I_{81}/81$. If $v$ is a unit eigenvector of $\sigma$ for $\lambda$, then $\sigma\succeq\lambda|v\rangle\langle v|$. Taking partial traces shows $v_S\preceq I_{81}/(81\lambda)$ for every four-site reduction of $v$. Hence each such purity is at most $1/(81\lambda)$. The preceding lower bound for their average yields $\lambda\le35/51$. The probability vector $(35/51,16/51,0,\ldots)$ majorizes the Schmidt spectrum: its largest entry is at least $\lambda$ and its first two entries already sum to one. Summing squares gives the purity bound. Maximizing the squared overlap with a bipartite product vector gives the largest squared Schmidt coefficient.
 
 An independent two-copy calculation for general four-uniform mixed states gives a weaker sector bound using only linear inequalities on mean purities. [Exact rational check](sector_purity.py). Its swap inequalities average the positive projectors $\prod_{i\in K}(I-F_i)\prod_{i\notin K}(I+F_i)$ over $|K|$. The coefficients printed by the script give a nonnegative combination with value $27/40-P_8$ on bits and $373/405-P_8$ on trits.
+
+## Average over local identifications
+
+Independently choose each identification of a six-level site with a bit and a trit by Haar measure on the six-dimensional unitary group. For every hypothetical AME(8,6), the mean purity of the entire eight-bit marginal is exactly $52046671/12867859375$, about 0.00404470. The smallest possible eight-bit purity is 1/256. The mean Rényi-2 entropy is consequently at least $-\log_2(52046671/12867859375)$ by Jensen's inequality, exceeding 7.94 bits out of eight. This concerns varying the local identifications for one fixed state.
+
+Indeed bit purity is the expectation on two copies of the product of the eight local bit swaps. The local unitary average of a bit swap, tensored with identity on the two trits, is $aI+bF$ where F swaps the two full six-level sites, by the two-copy unitary commutant. The operator and its product with F have traces 18 and 12. Thus $36a+6b=18$ and $6a+36b=12$, giving $a=16/35$ and $b=9/35$. Independence and the swap identity give the mean as
+$$
+\sum_{s=0}^8 {8\choose s}(16/35)^{8-s}(9/35)^s 6^{-\min(s,8-s)}.
+$$
+This uses purity of the global state for the sizes above four. In particular at least one splitting has effective Schmidt rank (reciprocal purity) exceeding 247. For any integer $1\le r<256$, the fraction of identifications having effective Schmidt rank at most r is at most $(52046671/12867859375-1/256)/(1/r-1/256)$ by nonnegativity of the purity excess. The bound at r=9 is below 0.13 percent, and at r=128 it is below 3.55 percent.

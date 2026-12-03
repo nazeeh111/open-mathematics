@@ -29,3 +29,5 @@ Independent review checked the constrained minimum-cut argument, the matching es
 The reviewer also checked the six-cycle cut orientation and twin move and recounted the six-terminal core directly. For regular tournaments an independent subset path count matched all six order-13 carousel endpoint comparisons; direct short-cycle counts confirmed the length-six sign reversal. The larger regular searches remain finite computations.
 
 Independent review checked the fixed-score proof, including its conditional sharpness, and the paired-extension argument. The regular order-thirteen computation has a separate labeled-mass audit and direct least-vertex cycle recounts of all six extremizers. The Lean proof covers the paired-edge matrix comparison. The unrestricted graph result remains open.
+
+Independent review checked the signed collision correction and spectral coefficients for fixed even/odd length pairs in regular tournaments, including the uniformity over regular tournaments at fixed length. A separate direct walk enumeration verified all single-collision counts by repetition distance in three regular examples.

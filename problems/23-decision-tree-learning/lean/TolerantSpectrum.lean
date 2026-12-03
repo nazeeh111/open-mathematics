@@ -38,3 +38,18 @@ example : cost matching 4 (List.range 16) = 48 := by decide
 example : cost completeGraph 4 (List.range 16) = 56 := by decide
 
 end TolerantSpectrum
+
+namespace TolerantSpectrum
+
+/-- Exact four-bit comparisons between the YES leaf cost squared and
+the squared asymptotic NO growth factor at widths one through four. -/
+private def easySquared (w : Nat) : Nat :=
+  let q := 2^w
+  ((q+q*q)/2)^4
+
+example : easySquared 1 < 2^7 := by decide
+example : easySquared 2 < 2^14 := by decide
+example : easySquared 3 < 2^21 := by decide
+example : 2^28 < easySquared 4 := by decide
+
+end TolerantSpectrum
