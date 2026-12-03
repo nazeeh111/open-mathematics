@@ -71,3 +71,5 @@ A [follow-up structural attempt](parallel-replacement.md) gives an exact boundar
 [Unbounded bridge-port repairs](recursive-bridge-ports.md) proves that extending a prescribed six-coloring across one bridge can require changes arbitrarily far into either shore, even for simple cubic graphs of arbitrarily large girth that admit six colors.
 
 [Petersen and Heawood three-edge cuts](three-port-reductions.md) excludes either punctured graph from every minimum-order counterexample. Arbitrarily mixing these two vertex replacements in a cubic multigraph gives star chromatic index exactly five.
+
+[Five colors for three types of cubic vertex replacement](mixed-matching-blocks.md) allows arbitrary mixtures of K₂,₃, Petersen, and Heawood blocks, including parallel skeleton edges and bridges. With a K₂,₃ block a monochromatic connector matching requires six.

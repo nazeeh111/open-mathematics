@@ -644,6 +644,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 [Two three-port reductions](problems/star-chromatic-index/three-port-reductions.md) excludes punctured Petersen and Heawood subgraphs in minimum counterexamples and proves an exact five-color theorem for their arbitrary cubic replacements.
 
+[Mixed matching and cycle construction](problems/star-chromatic-index/mixed-matching-blocks.md) gives exact index five for arbitrary cubic replacements by three types of block, even when a monochromatic connector matching would require six.
+
 <a id="apn-ccz"></a>
 
 ### APN family and CCZ-equivalence to permutations
