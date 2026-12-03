@@ -1,3 +1,5 @@
+import SpatialLocality
+import SpatialAmalgamation
 import PagePeeling
 import PagePairSupport
 import MiddleSubsequence
@@ -189,3 +191,8 @@ import StripCuts
 #print axioms MapFolding.PageSupport.five_impossible
 #print axioms MapFolding.PageSupport.binary_support_without_fold
 #print axioms MapFolding.PagePairSupport.pair_support_without_fold
+
+#print axioms MapFolding.SpatialAmalgamation.amalgamate
+#print axioms MapFolding.SpatialAmalgamation.extend_prefix
+
+#print axioms MapFolding.SpatialLocality.fork_distance
