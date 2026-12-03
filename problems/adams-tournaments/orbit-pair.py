@@ -44,3 +44,28 @@ if __name__ == '__main__':
                 assert totals[()] == (-6 if opposite else -4)
                 assert positive == ({((0,1),(1,0)):8} if opposite else {})
                 print(mask, int(opposite), a, b, totals[()], positive)
+
+    # Average one reversal per triangle, keeping the two occupied gaps ordered.
+    from itertools import product
+    for mask in (1,3):
+        edges = arcs(mask,True)
+        base = profile(edges)
+        delta = Counter()
+        for edge in [(0,1),(3,5)]:
+            after = profile(edges-{edge}|{edge[::-1]})
+            for key in base.keys() | after.keys():
+                size, types = key
+                if len(types) == 2:
+                    orders = set(permutations(types))
+                    difference = after[key] - base[key]
+                    assert difference % len(orders) == 0
+                    for first,second in orders:
+                        delta[first+second] += difference // len(orders)
+        positive_boxes = {}
+        for box in product((1,2,3),repeat=4):
+            value = sum(change for colors,change in delta.items()
+                        if all(bits & (1 << c) for bits,c in zip(box,colors)))
+            if value > 0:
+                positive_boxes[box] = value
+        assert positive_boxes == {(1,2,2,1):8,(2,1,1,2):8}
+        print("opposite", mask, "positive boundary boxes", positive_boxes)

@@ -111,3 +111,5 @@ Every arc reversal in every regular thirteen-vertex tournament removes at least 
 Further partial results cover [doubled tournaments](double-imbalance.md), [paired cycle lengths in carousels](carousel-descent.md), [signed minors and reversal coefficients](carousel-minors.md), [the mean over arcs of cyclic substitutions](regular-mean.md), and [short lengths in regular two-vertex extensions](regular-endpoint-lengths.md).
 
 Two directed triangles connected by a matching that preserves cyclic order (or its complement) admit six decreasing internal reversals whenever each exterior vertex is uniform on each triangle. [Boundary counts and proof](orbit-pair.md)
+
+For the opposite cyclic orders, a counterexample must contain two vertex-disjoint exterior paths linking the two distinguishing vertex sets in opposite directions. [Two-path criterion](orbit-pair.md#opposite-cyclic-orders-and-two-exterior-paths)
