@@ -394,7 +394,7 @@ Recheck exact novelty before work and publication. Deliver a rigorous argument, 
 
 ### 23. Polynomial-time proper learning of decision trees
 
-[Hidden degree backdoors](problems/23-decision-tree-learning/degree-backdoors.pdf). A polynomial-time proper learner for constant residual binary degree and logarithmically many hidden selector variables, a reduction placing arbitrary learning far outside this promise, and the fixed-error satisfaction-tree cost of a one-backdoor SAT family.
+[Hidden degree backdoors](problems/23-decision-tree-learning/degree-backdoors.pdf). A polynomial-time proper learner for constant residual binary degree and logarithmically many hidden selector variables, with inverse-polynomial tolerance in the selector count, a reduction placing arbitrary learning far outside this promise, and the fixed-error satisfaction-tree cost of a one-backdoor SAT family.
 
 [Weighted Hitting Set extraction](problems/23-decision-tree-learning/paper.pdf). A common low-defect weighting gives a short hitting frequency directly from membership queries. A greedy union also extracts a short hitting set from inverse-polynomial individual biases. General learning reduces to instances with vanishing pointwise bias that defeat a growing number of Fourier supports.
 

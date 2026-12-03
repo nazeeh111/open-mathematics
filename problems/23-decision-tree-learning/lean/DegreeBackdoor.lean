@@ -30,3 +30,39 @@ theorem leafRisk (p u den : Nat) (le : p ≤ u) :
   omega
 
 end DegreeBackdoor
+
+namespace DegreeBackdoor.FourBit
+
+/-- The four-bit example uses little-endian truth-table indexing. -/
+def label (x : Nat) : Bool := (1662 : Nat).testBit x
+
+def bits (m : Nat) := (List.range 4).filter (fun i => m.testBit i)
+
+def submasks (m : Nat) := (List.range 16).filter (fun s => (s &&& m) == s)
+
+def coeff (base s : Nat) : Bool :=
+  (submasks s).foldl (fun v x => v ^^ label (base ||| x)) false
+
+def leading (base free : Nat) : Nat := Id.run do
+  let terms := (submasks free).filter (coeff base)
+  let d := terms.foldl (fun v s => max v (bits s).length) 0
+  return terms.foldl (fun m s => if (bits s).length == d then m ||| s else m) 0
+
+def optimum (restricted : Bool) : Nat → Nat → Nat → Nat
+  | 0, _, _ => 1
+  | d+1, base, free =>
+    if (submasks free).all (fun x => label (base ||| x) == label base) then 1
+    else
+      let eligible := if restricted then leading base free else free
+      (bits eligible).foldl (fun v i =>
+        let bit := 2^i
+        min v (optimum restricted d base (free-bit) +
+               optimum restricted d (base+bit) (free-bit))) 17
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 3000000 in
+theorem rootAndCosts :
+    leading 0 15 = 11 ∧ optimum false 4 0 15 = 9 ∧ optimum true 4 0 15 = 10 := by
+  decide
+
+end DegreeBackdoor.FourBit

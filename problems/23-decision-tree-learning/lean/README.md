@@ -129,3 +129,5 @@ The three-probe section of `Pinning.lean` proves affine reconstruction on two bl
 The same file proves the general finite-round bound for a sequence of shrinking uncovered-edge counts and the numerical certificate ratio invariant at every NAE level. The connection from those inequalities to the learning model is proved in the paper.
 
 `DegreeBackdoor.lean` checks the difference telescoping identity, the survival-factor inequality for a compatible leaf, the count of lightly pinned groups, and an integer leaf-risk inequality. The learner, approximate correction theorem, linear-algebraic reduction and asymptotic error-size curve have written proofs.
+
+The `FourBit` namespace in `DegreeBackdoor.lean` computes the eligible root mask and both optimal leaf counts for truth-table word 1662. The tolerant color search and Reed–Muller soundness are outside this formalization.

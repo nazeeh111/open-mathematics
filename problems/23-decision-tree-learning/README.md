@@ -6,9 +6,11 @@
 
 Nazeeh Abdul-Hadi specified the uniform membership-query model, ordinary-tree output and comparison with hardness reductions. If fixing some unknown $k$ coordinates always leaves degree at most $r$ over the binary field, a proper learner runs in polynomial time for fixed $r$ and logarithmic $k$. For affine residuals the learner recovers the function exactly on success. A local-correction variant tolerates a quantified distance to this structural promise.
 
-General learning reduces to targets at least $3/64$ far from every function with even the paper’s larger fixed linear backdoor to logarithmic degree. Section 3 also computes the exact fixed-error leaf-count exponent for one-variable YES instances of a syntactic SAT backdoor reduction. Codex developed the proofs and code. [Paper](degree-backdoors.pdf) · [LaTeX](degree-backdoors.tex) · [Learners](code/degree_backdoor.py) · [SAT and lookup checks](code/backdoor_tribes.py) · [Lean scope](lean/DegreeBackdoor.lean).
+General learning reduces to targets at least $3/64$ far from every function with even the paper’s larger fixed linear backdoor to logarithmic degree. Section 4 also computes the exact fixed-error leaf-count exponent for one-variable YES instances of a syntactic SAT backdoor reduction. Codex developed the proofs and code. [Paper](degree-backdoors.pdf) · [LaTeX](degree-backdoors.tex) · [Learners](code/degree_backdoor.py) · [SAT and lookup checks](code/backdoor_tribes.py) · [Lean scope](lean/DegreeBackdoor.lean).
 
-Run `python3 -B -m unittest -v test_degree_backdoor test_backdoor_tribes` from `code/`. The tests exercise small inputs and the decoder with a simulated learner. The large lookup parameters are for the asymptotic reduction.
+Section 2 improves the noise tolerance to $c_r\epsilon/\max(1,k)^{r+1}$ by coloring the variables and correcting derivative witnesses on small unions of color classes. The [affine implementation](code/color_backdoor.py) includes a version that does not need the noise level. The general fixed-degree bound uses the Reed–Muller test in the proof. On a four-bit example the minimum leaf count rises from nine to ten when every split must belong to a current maximum-degree term. [Checks](code/test_color_backdoor.py) · [Lean calculation](lean/DegreeBackdoor.lean).
+
+Run `python3 -B -m unittest -v test_degree_backdoor test_color_backdoor test_backdoor_tribes` from `code/`. The tests exercise small inputs and the decoder with a simulated learner. The large lookup parameters are for the asymptotic reduction.
 
 ## Hitting Set encodings and membership queries
 

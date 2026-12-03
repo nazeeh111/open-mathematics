@@ -20,7 +20,7 @@ any way leaves a Boolean polynomial of degree at most $r$ over $\F$.
 Under this unknown promise we give a uniform membership-query learner
 that returns an ordinary tree for an $s$-leaf target. It runs in
 polynomial time for fixed $r$ and logarithmic $k$, with a tolerant
-version using local correction. Conversely arbitrary learning reduces
+version using local correction on random color classes. For fixed degree the tolerated error can scale inversely polynomially with the hidden set size. Conversely arbitrary learning reduces
 to targets a constant distance from having even a linear-rank backdoor
 of a fixed fractional dimension to logarithmic degree. A separate
 calculation determines the uniform error versus leaf-count exponent
@@ -150,6 +150,161 @@ $f$ is at most $(1+2^r)\nu+s2^{-h}<\epsilon$. Local correction
 multiplies the query cost by at most $O(2^{k+r}\log(J'/\delta+2))$
 for $J'$ simulated queries. This result uses the general splitting
 algorithm even at $r=1$.
+
+\section{Tolerating inverse-polynomial error in the hidden set size}
+The local correction above pays for the global degree $k+r$. The next
+algorithm corrects witnesses only on a small number of color classes.
+Throughout this section $r\ge1$ is fixed, $j=r+1$ and $M=\max(1,k)$.
+
+\begin{theorem}
+There is a constant $c_r>0$ such that the following holds. Suppose
+$f$ is an $s$-leaf target and differs on at most
+$\nu\le c_r\epsilon/M^j$ of the uniform cube from a function $g$ with
+an unknown degree-$r$ coordinate backdoor of size at most $k$. There
+is a membership-query learner with error $\epsilon$, success at least
+$2/3$, and an explicit ordinary-tree output. Its time and queries are
+$2^{O_r(k)}\operatorname{poly}_r(n,s,1/\epsilon)$.
+For affine residuals one may take $c_1=2^{-18}$.
+\end{theorem}
+
+\paragraph{Fitting a candidate set.}
+For $C$ of at most $k$ indices, let $p_C$ be the probability that a
+$j$th difference of $f$ is one, with globally uniform base and independent
+uniform directions supported outside $C$. This averages a
+Reed--Muller rejection probability over $C$-assignments $a$.
+Write $d_a$ for the distance of $f_a$ to degree $r$.
+Theorem 1 and Proposition 21 of \cite{rm} imply
+$\mathbb E_a d_a\le A_r p_C$ for a constant $A_r$:
+the unrestricted-direction rejection probability on each slice is
+at least $\min(2^{r-2}d_a,\epsilon_1/4)$ for an absolute
+$\epsilon_1>0$. In dimensions below $j$ the distance is zero.
+Set $B_r=(1+2^r+2^{r+3}) A_r$ and $\eta=\epsilon/(8B_r)$,
+increasing $A_r$ if needed. When $p_C\le\eta$, fit each
+$C$-slice by local correction at degree $r$ followed by the
+bounded monomial algorithm with cutoff
+$h=\lceil\log_2(8s/\epsilon)\rceil$. On a slice with
+$d_a\le2^{-r-3}$, the good-leaf argument of the preceding section
+gives error at most $(1+2^r)d_a+s2^{-h}$. The aggregate mass of
+the remaining slices is at most $2^{r+3}\mathbb E_a d_a$.
+So the fitted tree has error at most $\epsilon/4$, with arbitrarily
+high confidence on the good slices. Its depth cap is $k+rh$ on all
+inputs. This procedure can generate a candidate even when $p_C$ is
+unknown or large.
+
+\paragraph{Finding a useful candidate.}
+One trial colors the coordinates independently and uniformly into $M$
+bins. Write $K$ for the unknown true backdoor. Its elements receive
+distinct colors with probability at least $k!/k^k\ge\exp(-k)$ for
+$k\ge1$. Keep this coloring for the entire trial. Start with
+$C=\varnothing$, fit a candidate for the current $C$, and then
+try to increase $C$ by one coordinate, at most $k$ times.
+
+Each attempt samples $j$ independent uniform bin indices, with
+repetitions allowed, and one independent uniform direction within each
+selected bin outside $C$, together with a fresh globally uniform
+base. The probability $p$ of a nonzero mixed difference satisfies
+$p\ge p_C/M^j$: decompose each full direction into its independent
+bin pieces, expand its difference by the two-step telescoping identity,
+and expand the product of $j$ differences. Each summand is the mixed
+test for its bin tuple, evaluated at a shifted base. Adding a shift
+depending on the directions preserves the uniform independent base.
+A nonzero full difference requires at least one nonzero summand; take
+expectations and average over the $M^j$ choices.
+
+When $p_C>\eta$, a batch of $\lceil4M^j/\eta\rceil$ mixed tests finds
+a violation with probability at least $1-\exp(-4)$. Use the first
+one. Fix the outside coordinates, including $C$, to its base values.
+Under an injective coloring, the restricted $g$ has at most $j$ free
+backdoor variables and therefore degree at most $r+j$. Write
+$\tau=2^{-(r+j)-3}$. Before conditioning on a violation the mean
+local noise rate is $\nu$, by independence of the uniform base.
+After conditioning, the probability that the rate exceeds $\tau$,
+or that any of the original witness corners is corrupted, is at most
+$(\tau^{-1}+2^j)\nu/p$. This also holds for the first violation in
+the batch conditional on finding one, by independence of the trials.
+Choose $c_r$ so that
+\[
+ (\tau^{-1}+2^j)\nu\le \eta/(8M^j)
+ \quad\hbox{and}\quad 2^j\nu\le\eta .
+\]
+On the remaining event the same witness is nonzero for $g$. Use
+fresh local correction only on this restricted cube, at degree $r+j$;
+allocate failure at most $1/8$ for witness verification and
+localization together. Bisection gives $j$ distinct free coordinates.
+At least one belongs to $K$, since a difference on $j$ axes outside
+$K$ would vanish even on the slice. Choose one of them uniformly to add
+to $C$. If there is no witness, or its local verification fails, end
+this trial after retaining its already fitted candidates.
+
+Starting with $C\subseteq K$ and $p_C>\eta$, conditional on an injective
+coloring, the probability of adding a true coordinate is at least
+$1/(2j)$ by the preceding constants. Fresh bases include fresh values
+of all coordinates in $C$ at each attempt. On reaching $C=K$ the
+global discrepancy from $g$ gives $p_C\le2^j\nu\le\eta$. Hence each
+trial visits some $C$ with $p_C\le\eta$ with probability at least
+$\exp(-k)(2j)^{-k}$, counting a trial as successful immediately upon
+such a visit. For $k=0$ fit only the empty set. Independent repetition
+$\lceil\ln(16)(2ej)^k\rceil$ times, simultaneous confidence at least
+$15/16$ for required fits, and validation of every candidate to additive
+$\epsilon/8$ with joint failure at most $1/16$ suffice. All choices have
+deterministic work caps. There are at most $k+1$ fits per trial, at
+most $2^k$ slices per fit and at most $2^{rh+1}(h+1)(r+1)$ local
+monomial tests per slice. Witness correction in the bounded-color
+subcubes costs $2^{O(r)}$ queries per vote; the confidence logarithms,
+batch sizes and final validation cost give the claimed complexity.
+
+\paragraph{Explicit affine constants.}
+For $r=1$, on each slice the square test rejects with probability
+$p_a=(1-\sum_S\widehat F_a(S)^4)/2$ for sign labels $F_a$ by expansion.
+As $\max_S|\widehat F_a(S)|^2\ge1-2p_a$, the best affine error
+$d_a$ is at most $p_a$. On a slice with $d_a\le1/8$, each coordinate's
+flip derivative equals its affine coefficient except with probability
+at most $2d_a$. Estimates to $1/16$ identify the coefficient bits
+by a majority vote. The majority sign after removing the parity gives
+the affine offset. The parity width is at most $\lfloor\log_2(2s)\rfloor$:
+its correlation with the restricted target is at least $3/4$, whereas
+the leaf expansion of an $s$-leaf tree bounds a weight-$w$ coefficient
+by $s2^{-w}$. Cap the fit at that width; bad slices have total mass
+at most $8p_C$. With $\eta=\epsilon/256$ the fitted candidate costs
+at most $9\eta$ on the joint good estimation event. Here $\tau=1/64$
+and the conditioning loss is at most $68\nu/p$, which is below $1/8$
+for $\nu\le\epsilon/(2^{18}M^2)$. The implementation supplies this
+affine case; the general fixed-degree construction uses \cite{rm}
+and the previously implemented monomial fitter.
+
+\paragraph{An oracle inequality without a supplied noise rate.}
+For an arbitrary Boolean oracle, write $u$ for its distance to the
+nearest function with the stated backdoor, and $v$ for its distance
+to the nearest $s$-leaf tree. One can return an ordinary tree of error
+at most $\epsilon+O_r(M^j)u+O_r(1)v$ in the same type of runtime.
+To see the separate $v$ term, fix a best tree $T$. In the fit for a
+good slice use the nearest degree-$r$ polynomial $P_a$ as the corrected
+oracle. The mass of bad $T_a$ leaves there is at most
+$2^r(d_a+\operatorname{err}(f_a,T_a))$ by the same fixed-tag argument.
+This adds at most $2^r v$ after averaging. For the affine shortcut,
+discarding a good slice of width above the cap costs an additional
+mass at most $8v$: a parity this wide has correlation at most $1/2$
+with $T_a$, and $d_a\le1/8$. These changes leave the witness search
+unchanged. Try accuracy parameters starting at $\epsilon/4$ and
+doubling up to one, including a constant candidate. If $M^ju/c_r\le1$
+the first grid point at or above it (and at least $\epsilon/4$) has the
+required noise tolerance. Otherwise the stated bound is trivial.
+Use fresh validation and amplify across the logarithmic number of
+calls. In particular, taking $u,v$ both bounded by the error of the
+best comparator satisfying both promises gives an agnostic guarantee
+against that class.
+
+\paragraph{A finite check on single-coordinate splits.}
+A rule that may query any one variable from any current maximum-degree
+monomial, recomputing after each answer, can use extra leaves even
+with optimal choices under the rule. On four bits let the one-inputs,
+as little-endian binary words, be $1,2,3,4,5,6,9,10$. The union of
+maximum-degree monomials has index mask 11. Full recursion over
+restrictions gives minimum leaf counts 9 with unrestricted splits
+and 10 with eligible splits only. At each nonconstant restriction
+the recurrence minimizes the sum of the two child costs over its
+eligible coordinates; constant leaves cost one. Lean computes both
+optima. This small separation does not give an asymptotic lower bound.
 
 \section{Learning remains unrestricted far from this promise}
 For each original target $f$, construct a mode selector with $f$ on
@@ -292,6 +447,7 @@ Properly learning decision trees in polynomial time? \href{https://proceedings.m
 \bibitem{backdoor} S. Gaspers, N. Misra, S. Ordyniak, S. Szeider and S. \v Zivn\'y. Backdoors into heterogeneous classes of SAT and CSP. \href{https://cgi.cse.unsw.edu.au/~sergeg/papers/GaspersMOSZ14.pdf}{AAAI 2014}.
 \bibitem{bm} N. Bshouty and Y. Mansour. Simple learning algorithms for decision trees and multivariate polynomials. \href{https://doi.org/10.1137/S009753979732058X}{SIAM J. Comput.}
 \bibitem{bhz} N. Bshouty and C. Haddad-Zaknoon. Adaptive exact learning of decision trees from membership queries. \href{https://proceedings.mlr.press/v98/bshouty19a.html}{ALT 2019}.
+\bibitem{rm} A. Bhattacharyya, S. Kopparty, G. Schoenebeck, M. Sudan and D. Zuckerman. Optimal testing of Reed--Muller codes. \href{https://arxiv.org/abs/0910.0641}{FOCS 2010}.
 \bibitem{ns} N. Nisan and M. Szegedy. On the degree of Boolean functions as real polynomials. \href{https://web.vu.lt/mif/s.jukna/boolean/Nisan-Szegedy.pdf}{Computational Complexity 4 (1994)}.
 \bibitem{kdy} M. Kovacs-Deak, D. Wang and R. Yang. Rational degree is polynomially related to degree. \href{https://eccc.weizmann.ac.il/report/2026/005/}{ECCC TR26-005}.
 \end{thebibliography}
