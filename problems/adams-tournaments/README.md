@@ -121,3 +121,5 @@ With one cyclic and one transitive triple, [506 of 512 cross orientations](trian
 [All 512 mixed-triple orientations](triangle-chain.md#every-transitive-exterior) have descent for every transitive exterior. An exact twelve-vertex example shows the selected chain reversal itself can increase the count.
 
 The selected mixed-triple reversal also works with [arbitrary monochrome strongly connected components](triangle-chain.md#ordered-monochrome-blocks-with-arbitrary-internal-tournaments) in a binary-labeled exterior.
+
+A [signed disjoint-path theorem](colored-linkage.md) proves descent in the two residual mixed-triple cores for every binary exterior.
