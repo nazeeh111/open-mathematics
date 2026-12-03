@@ -662,6 +662,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 [Forest attachment with independent vacancies](problems/star-chromatic-index/independent-vacancies.md) needs one transfer per terminal and forces six colors in successive forward neighborhoods along one path in a high-girth minimum counterexample.
 
+[Dense cube colorings](problems/star-chromatic-index/dense-cube.md) realize all six colors within three levels in every direction at arbitrarily large girth, with exact edit distances to four and five colors.
+
 <a id="apn-ccz"></a>
 
 ### APN family and CCZ-equivalence to permutations
