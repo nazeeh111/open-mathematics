@@ -92,8 +92,26 @@ For a proper module M, consider the exterior vertices beaten by M and those beat
 
 For regular tournaments of order at least five, the sum of all edge-reversal changes is negative separately at lengths four and five. This argument does not sum over all lengths: the clockwise tournament of order 13 already has a positive sum at length six. Exact all-length comparisons find a decreasing reversal at every edge in several tested regular families. [Identities, scope and reproducible counts](regular-sign.md)
 
+## A bound for every nontransitive score sequence
+
+Fix a labeled outdegree vector and any two vertices of equal prescribed outdegree. In at least a fraction 1/2+1/(2(n−2)) of its realizations, reversing the edge between those two vertices strictly decreases the total. The mean decrease is at least one cycle. This bound applies to every nontransitive score sequence and leaves individual realizations unresolved. [Conditional counting proof](score-fibers.md)
+
+Every regular two-vertex extension of a vertex-transitive tournament has a specified reversal that strictly decreases each cycle-length count. A [paired construction](paired-extension.md) gives a second unbounded regular family by allowing arbitrary incidences at one base vertex.
+
 ## Remaining question
 
 A smallest counterexample would have at least twelve vertices, with all indegrees and outdegrees at least four, and it would remain strongly connected after any two vertex deletions. The bounded minimum-degree result at order ten has a counterexample at order twenty as a prescribed-pivot rule. Every vertex in it would have cyclic in- and out-neighborhoods, by the transitive-neighborhood argument and its edge-reversed dual. The missing step is to find descent even when every arc on a minimum cut has a shortcut and the backward arcs on every cut between two nonsingleton shores number at least six. The seven-vertex example already requires a different comparison from the length-preserving injection. None of the finite enumerations bounds the order of a smallest counterexample.
 
 Nazeeh Abdul-Hadi specified the research question, cycle convention and verification requirements. Codex developed the partial arguments and implementations and ran the checks.
+
+## Regular tournaments and induced minors
+
+Every arc reversal in every regular thirteen-vertex tournament removes at least 36,493 cycles, with equality attained. [Enumeration and coverage proof](regular-completion.md)
+
+Further partial results cover [doubled tournaments](double-imbalance.md), [paired cycle lengths in carousels](carousel-descent.md), [signed minors and reversal coefficients](carousel-minors.md), [the mean over arcs of cyclic substitutions](regular-mean.md), and [short lengths in regular two-vertex extensions](regular-endpoint-lengths.md).
+
+Two directed triangles connected by a matching that preserves cyclic order (or its complement) admit six decreasing internal reversals whenever each exterior vertex is uniform on each triangle. [Boundary counts and proof](orbit-pair.md)
+
+The opposite cyclic orders also force descent for every exterior. Consequently any counterexample has no nonidentity automorphism moving at most eight vertices. [Compensation proof](orbit-pair.md#compensation-when-both-exterior-paths-exist)
+
+[Any two disjoint directed triangles](triangle-pair.md) with the exterior uniform on each admit a decreasing internal reversal, for all 512 orientations between them.

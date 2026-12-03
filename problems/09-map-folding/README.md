@@ -1,6 +1,6 @@
 # Three-row map folding — partial results
 
-**Status on 2 December 2026.** Unrestricted recognition remains unresolved in this investigation. There are polynomial-time algorithms when a horizontal seam is uniform or when both two-row strips have forced topological orders. General inputs admit an exact search in $O^*(45.845^n)$ time and $O(n)$ working bits by encoding the three longitudinal paths. [Proof, numerical source and independent elementary bound](longitudinal-code.md) Two counterexamples identify information lost by a decomposition into overlapping strips.
+**Status on 3 December 2026.** Unrestricted recognition remains unresolved in this investigation. Given only the MV labels, recognition and witness construction take polynomial time in the width and the numbers of topological orders of the two strip hinge graphs. These counts may grow exponentially. A uniform horizontal seam also admits polynomial-time recognition. [Algorithm, proof and exhaustive checks](gap-runs.md) General inputs admit an exact search in $O^*(45.845^n)$ time and $O(n)$ working bits by encoding the three longitudinal paths. [Proof, numerical source and independent elementary bound](longitudinal-code.md) Two counterexamples identify information lost by a decomposition into overlapping strips.
 
 At a physical midpoint cut, some foldable inputs force linearly many switches between the two halves in every valid layer order. This holds even with a uniform seam. A compact description of a gluing proves the lower bound by exchanging halves of equality instances. [Proof, construction and checks](run-gluing.md)
 
@@ -175,6 +175,7 @@ LEAN_PATH=.build lean -o .build/SignedGapWitness.olean SignedGapWitness.lean
 LEAN_PATH=.build lean -o .build/SignedGapNoFold.olean SignedGapNoFold.lean
 lean -o .build/WeakOrderLift.olean WeakOrderLift.lean
 LEAN_PATH=.build lean -o .build/WeakOrderGrid.olean WeakOrderGrid.lean
+lean -o .build/GapRuns.olean GapRuns.lean
 lean -o .build/GapMerge.olean GapMerge.lean
 lean -o .build/StreamEquality.olean StreamEquality.lean
 lean -o .build/UniversalOrder.olean UniversalOrder.lean

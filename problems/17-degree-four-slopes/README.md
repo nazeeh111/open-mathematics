@@ -1,5 +1,7 @@
 # Degree-four graphs and the number of slopes
 
+[Five slopes through ten vertices](ten-vertices.md). The smallest six-slope obstruction has order eleven or twelve.
+
 **Partial result, 2 December 2026.** There is a twelve-vertex simple 4-regular graph with slope number exactly six. Consequently any absolute bound in entry 17 must be at least six. The existence of such a bound remains open in this investigation.
 
 ## Adding a matching to a subcubic drawing

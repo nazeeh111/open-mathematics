@@ -61,3 +61,7 @@ A [follow-up structural attempt](parallel-replacement.md) gives an exact boundar
 [Matching contractions and covers](contraction-covers.md) characterizes the one-color matching strategy for a simple contraction. All splittings of K₅ work, but a specified K₅ coloring template can fail on every choice of base colors in arbitrarily large girth.
 
 [Repairing contraction colorings](contraction-repair.md) gives a sharp three-edge repair on K₅ splittings and connected graphs requiring arbitrarily many individual two-color exchanges on their contractions.
+
+[Subdivisions and vertex partitions](subdivision-ports.md) proves exact four-color bounds for once-subdivided simple cubic bipartite graphs and gives sufficient six-color conditions using longer crossing threads.
+
+[Reconstruction from vertex palettes](palette-incidence.md) gives a linear-time exact test and count for prescribed palettes. On a connected simple cubic graph at most two colorings realize them.

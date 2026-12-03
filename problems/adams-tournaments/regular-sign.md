@@ -2,6 +2,8 @@
 
 Every single-edge reversal in a regular tournament removes a net one triangle. The analogous statement for the total over all lengths remains open in this investigation. Exact searches for a nondecreasing edge gave decreases throughout the tested regular examples, including every edge of the clockwise tournaments on 25, 35 and 47 vertices. Longer cycles can change in the opposite direction. On 13 vertices there is already a regular example with positive *mean* change at length six.
 
+For a different unbounded family, a [paired regular extension](paired-extension.md) has a specified edge that decreases every length, independently of the orientations at its new base index.
+
 ## Exact mean changes at lengths four and five
 
 Let T be regular of odd order n≥3 and degree d=(n−1)/2. Let Dₗ be the sum over the arcs of their individual reversal changes in the number of cycles of length l. Set K=A−Aᵀ, where A is the zero-one adjacency matrix with zero diagonal. For each four-set consider the signs of the three products of K-entries around its undirected Hamilton cycles. Reversing the traversal preserves the product. Let N count four-sets where all three products are negative. Then

@@ -117,3 +117,7 @@ proves the two-weight purity lower bound. The file also proves the
 pointwise eigenvalue upper bound for a nonnegative cosine coefficient.
 The spectral formula for two orthogonal maximally entangled vectors is
 derived in [the mathematical argument](../five-channels.md).
+
+## Seven-site postselection
+
+Run `lake env lean SeedSyndrome.lean`. Lean 4.19.0 checks the Steane weight-four masks and the syndrome probability inequalities for the Steane and exceptional hyperplanes. The proofs take the normalized distribution and its vanishing character moments as hypotheses. The quantum derivation of these hypotheses and the graph catalogue enumeration are given in the [syndrome proof](../seed_syndrome.md). The printed axioms are standard Lean axioms.

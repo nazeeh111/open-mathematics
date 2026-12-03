@@ -1,0 +1,267 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Recovering routing paths from sensitivity sets and neighboring Fourier coefficients}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\begin{document}
+\maketitle
+\noindent\textbf{Contribution.} Nazeeh Abdul-Hadi selected the uniform
+membership-query problem and the requirement that the output be an ordinary
+decision tree. Codex developed this partial result, wrote the proof and
+implemented the learner and its checks.
+\begin{abstract}
+For a Boolean tree that routes inputs to distinct signed parities on a
+separate, hidden set of coordinates, we recover path information from
+the sensitivity set at an input. Its Fourier coefficient gives the
+probability of the reached leaf. Neighboring coefficients of equal
+magnitude identify all routing tests on the path, up to extra parity
+coordinates. This yields polynomial-time proper learning when each
+parity has logarithmically many equal-depth neighbors. For distinct
+single-bit leaf labels, ordinary uniform examples suffice. Arbitrary
+Boolean decision trees can reuse the same constant at many leaves;
+the path-recovery argument requires distinct parity labels. We also reduce unrestricted learning to targets whose sensitivity sets are typically far from all supported Fourier frequencies, even after logarithmically many pins.
+\end{abstract}
+
+\section{A path observable}
+Use sign coordinates and write $\chi_S(x)=\prod_{i\in S}x_i$. Suppose
+there is a hidden ordinary routing tree, with repeated tests on any
+one path suppressed. Its coordinates and the pool used for parity
+labels are disjoint. At leaf $j$ it outputs $\sigma_j\chi_{B_j}$ with
+$\sigma_j\in\{-1,1\}$; the subsets $B_j$ are distinct. They may overlap,
+and one may be empty. Write $P_j$ for the routing variables on the path,
+$a_{ji}$ for their fixed signs, $d_j=|P_j|$, and $p_j=2^{-d_j}$.
+Let $s$ bound the leaf count of some ordinary Boolean tree for the same
+function $f$. For each $j$ let $\Delta_j$ count other leaves at depth
+$d_j$ whose parity sets differ from $B_j$ in exactly one coordinate.
+
+\begin{theorem}
+Given membership queries, $s$, $\epsilon,\delta\in(0,1)$ and an upper
+bound $\Delta$ on the $\Delta_j$, one can learn an ordinary tree of
+uniform error at most $\epsilon$ with probability at least $1-\delta$.
+Time and queries are polynomial in $n,s,1/\epsilon,\log(1/\delta)$
+and $2^\Delta$. No routing variables, paths or parity sets are supplied.
+\end{theorem}
+
+Indeed, expand each leaf indicator as
+$p_j\prod_{i\in P_j}(1+a_{ji}x_i)$. Its signed parity term contributes
+Fourier coefficients of magnitude $p_j$ at precisely
+$B_j\cup V$, $V\subseteq P_j$. These sets of frequencies are disjoint
+across leaves because their intersections with the parity pool differ.
+Thus each leaf contributes exactly one to $\sum_S|\widehat f(S)|$.
+Expansion of any ordinary $s$-leaf tree gives an upper bound $s$ on
+the same sum by the triangle inequality. There are at most $s$ routing
+leaves. Fixing the path to $j$ also restricts any realizing tree to
+a tree computing a parity on $|B_j|$ free bits. Every exact parity
+leaf must query every such bit, so $|B_j|\le\lfloor\log_2 s\rfloor$.
+
+At anchor $x$ form $G=\{i:f(x)\ne f(x^{\oplus i})\}$ by single flips.
+If $x$ reaches $j$, flipping a nonpath bit keeps the route and toggles
+the output exactly for bits in $B_j$. Consequently $G=B_j\cup V$ for
+some $V\subseteq P_j$, and $|\widehat f(G)|=p_j$. Take the hint
+\[
+ G\ \cup\ \{i:\ |\widehat f(G\mathbin\triangle\{i\})|=p_j\}.
+\]
+Every path coordinate is included since toggling it stays in the same
+set of frequencies. An extra coordinate outside $P_j\cup B_j$ cannot
+be a routing coordinate: that would keep parity tag $B_j$ while
+leaving its frequency cube. An extra parity coordinate must produce
+another tag differing in that bit, and its coefficient can match only
+at the same depth. The hint therefore covers the whole path in the
+ordinary tree that computes the parity at each routing leaf, with
+width at most $d_j+|B_j|+\Delta_j$.
+
+\section{Finite estimates and compilation}
+Set $D=\lceil\log_2(8s/\epsilon)\rceil$, $\tau=2^{-D}$ and
+$W=\min(n,D+\lfloor\log_2 s\rfloor+\Delta)$. Leaves deeper than $D$
+have total mass at most $s\tau\le\epsilon/8$. Use $m$ independent uniform
+training anchors and a separate uniform reference pool of $q$ labeled
+points, with
+\[
+ m=\left\lceil8\epsilon^{-2}
+ (2^W\ln(2(n+2))+\ln(6/\delta))\right\rceil,\qquad
+ q=\left\lceil2(16/\tau)^2\ln(6m(n+1)/\delta)\right\rceil.
+\]
+The queried masks depend on the anchors and their true flip labels.
+Conditional on these, Hoeffding and a union bound give additive
+error at most $\tau/16$ for every needed coefficient except with
+probability $\delta/3$. Use the empirical mean of $f(y)\chi_S(y)$.
+Keep anchors of estimated magnitude at least $3\tau/4$; accept
+neighbor magnitudes within $\tau/4$ of the anchor magnitude.
+Dyadic gaps separate shallow leaves from deep ones and distinguish
+equal magnitudes from unequal ones at each retained anchor. Discard
+overwidth hints as well; none occur among the retained records on
+the good event.
+
+Compile the retained records using the path-hint method \cite{path}.
+At a pure or empty node give a constant label. Otherwise split on
+any unused coordinate common to all surviving hints and route the
+records. Such a coordinate exists: restrict the one comparison tree
+(routing followed by parity) by all tests above this node. If the
+labels differ its root must be tested on every surviving comparison
+path. Its path coordinates belong to those records' original hints.
+This reasoning applies anew even when the compiler chooses a different
+common coordinate. Every retained hint shrinks by one at each split,
+so the output has depth at most $W$ and fits all retained records.
+The implementation also provides a fallback for inconsistent hints.
+
+With failure probability at most $\delta/3$, the empirical deep-leaf
+fraction is at most $\epsilon/8+\epsilon/4$ by Hoeffding. All training
+errors on the good event are within that fraction. There are at most
+$[2(n+2)]^{2^W}$ Boolean trees of depth at most $W$, by labeling a
+complete tree layout. A second union bound gives population error
+at most empirical error plus $\epsilon/4$ for every such tree with
+failure at most $\delta/3$. Combining events proves the theorem.
+The query bound is $m(n+1)+q$ and direct coefficient computation
+takes polynomial time in $n,m,q$. Either sample pool can instead
+enumerate the full cube if that is cheaper, giving exact averages
+for that pool.
+
+\paragraph{Singleton payloads from examples alone.}
+When every tag consists of a distinct singleton, the first moments
+$\widehat f(\{i\})$ are zero except at the payload coordinates,
+where they equal $\sigma_jp_j$. At such a coordinate the neighboring
+pair moment with $r\ne i$ is $\sigma_jp_j a_{jr}$ for $r\in P_j$ and
+zero elsewhere. Uniform examples estimating all first and second
+moments to $\tau/16$ therefore recover the literal, its sign and all
+path assignments for every leaf of mass at least $\tau$. This needs
+$O(\tau^{-2}\log((n+1)/\delta))$ labeled examples. Compile the recovered
+cells without duplication: if more than one remains, find a shared
+path variable taking both signs across them and split. Such a variable
+exists by following the true restricted tree past nodes at which all
+remaining records go one way, until its first actual branching between
+records. On either side the remaining cells are still paths of a
+restricted tree. At a singleton cell output its signed payload literal.
+Every recovered cell is computed correctly, and all other inputs
+have total mass at most $\epsilon/8$. The result has at most $2s$ leaves.
+
+\paragraph{A failure on a general small tree.}
+For the coded addressing construction of Blanc et al.\ \cite{code}, take
+$d$ address outputs, $r=d^3$ raw address coordinates and $M=2^d$
+distinct memory signs. Use a full-rank binary $d$-by-$r$ matrix $A$
+with distinct nonzero columns, possible for sufficiently large $d$.
+The function $f(x,y)=y_{Ax}$ has an ordinary tree with at most
+$2^{r+1}$ leaves. Expanding the address indicators shows that every
+nonzero Fourier coefficient consists of one memory index and a
+rowspace word on the raw address coordinates. At a uniform anchor
+of address $a$, the raw-coordinate sensitivity of bit $i$ is
+$1\{y_a\ne y_{a+A_i}\}$ for the $i$th column $A_i$. Conditional on
+$a$ and $y_a$ these indicators are independent fair bits because the
+other memory locations are distinct. Thus the raw-coordinate portion
+of $G$ is uniform on $\{0,1\}^r$. The probability of any supported
+frequency within Hamming distance $r/4$ of $G$ is at most
+$2^d\exp(-r/8)$, by a binomial lower-tail bound and a union bound
+over rowspace words. In particular the coefficient at $G$ itself is
+nonzero on exactly a $2^{d-r}$ fraction of inputs. This rules out
+using the same neighborhood test without the routing promise, even
+if the tested radius grows linearly in the raw address length.
+The paired-query method for affine addresses in \cite{paired} uses a
+different signal.
+
+\section{A reduction for arbitrary Boolean targets}
+For a Boolean sign function $u$ write $G_u(x)$ for its sensitivity set
+and $K_u=\{S:\widehat u(S)\ne0\}$. All frequencies of a restriction
+are taken on its free coordinates. Consider the following promise on
+an $N$-variable target: for every coordinate restriction $\rho$ of size
+at most $h=\lfloor\log_2 N\rfloor$,
+\[
+ \Pr_{X\mid\rho}\big[\operatorname{dist}_{\rm Ham}
+    (G_{u|\rho}(X),K_{u|\rho})\le h\big]\le N^{-3}.
+\]
+Here all remaining coordinates are independent fair bits.
+A polynomial-time weakly proper learner for targets satisfying this
+promise would solve the unrestricted problem. In particular these
+targets need not be isolated exceptions in a proposed learning proof:
+every original instance has an efficient encoding of this form.
+
+Given any $n$-bit target $f$, $n\ge1$, set
+$r=256\lceil\log_2(2n+2)\rceil$, $d=\lceil\log_2(r+1)\rceil$,
+$M=2^d$. Form a binary $d$-by-$r$ matrix $A$ from distinct nonzero
+columns including the standard basis. Use disjoint blocks and set
+$u(x,z,y)=f(x)y_{Az}$. Then $N=n+r+M\le 2^{r/32}$:
+$n\le2^{r/256}$, $M\le2(r+1)$ and $3r+2\le2^{r/32-1}$ for
+$r\ge512$. A query costs one call to $f$ plus polynomial work.
+Grafting an address-and-memory tree onto each leaf of a realizing
+tree for $f$ gives the valid budget $s2^{r+1}=s\,\mathrm{poly}(n)$.
+
+To check the promise, fix any admissible $\rho$. For every remaining
+$x,y$ the dependence on the free raw address coordinates is through
+the affine address map. Expanding the function on the $d$-bit address
+space in its parity basis shows that every supported Fourier mode,
+projected to the free raw coordinates, belongs to the rowspace of $A$
+punctured on the pinned coordinates. Further projection still gives
+at most $M$ possible words. This containment holds for the joint
+Fourier expansion, since averaging over the remaining $x,y$ cannot
+introduce a raw frequency absent in each slice.
+
+Condition on any reachable address $a$ and on the selected memory
+sign $y_a$. Among the raw positions keep the free $i$ for which
+$y_{a+A_i}$ is also free. There are $k\ge r-h$ such positions since
+each pinned memory sign removes at most one position. On them the
+sensitivity indicators are independent fair bits, exactly as in the
+previous calculation. The set of kept positions depends only on $a$
+and the pins. The sign $f(x)$ cancels from each raw flip. Thus the
+distance on these positions from any fixed projected word has law
+$\mathrm{Binomial}(k,1/2)$. Since $h\le r/32< k/4$, a union bound gives
+$M e^{-k/8}\le N e^{-31r/256}<N^{-3}$. Averaging proves the same
+bound on the original restricted cube. The promise is a probability
+bound for each restriction and makes no claim about deliberately
+selected exceptional query points.
+
+Finally, request error $\epsilon/16$ on $u$. Freeze $z,y$ uniformly
+in the returned tree and multiply its labels by the known sign
+$y_{Az}$. Given a successful call, the expected error of this ordinary
+restriction is at most $\epsilon/16$. Markov gives error at most
+$\epsilon/4$ with probability at least $3/4$. Each independent run
+therefore produces such a candidate with probability at least $1/2$.
+With four runs the chance of missing all good candidates is at most
+$1/16$. Select by empirical error on a fresh uniform validation sample
+of size $O(\epsilon^{-2})$ large enough that all four estimates are
+within $\epsilon/4$ except with probability $1/12$. The selected tree
+has error at most $3\epsilon/4$ on the good events and success
+probability greater than $2/3$. Restriction never increases its size.
+
+A complementary limitation concerns attempts to repair the original
+coded-address example by changing its output label. For any Boolean
+map $H$ of the old sign and fresh bits $v$, write
+$H(f(x),v)=a(v)+b(v) f(x)$, where $a$ is the half-sum and $b$ the
+half-difference of the two possible responses. Its Fourier support
+projects on $x$ into $K_f\cup\{\varnothing\}$. At every fixed $v$ that
+distinguishes the two labels, the sensitivity set projected on $x$ is
+exactly $G_f(x)$. In the coded example, the additional empty frequency
+also projects to a rowspace word. Hence even an arbitrary such output
+map preserves the distance obstruction on its label-distinguishing
+slices. More generally multiplying by a disjoint parity simply translates
+both the sensitivity set and the Fourier support by the same mask.
+\paragraph{Scope and verification.}
+The spectral expansion of a decision-tree leaf and Fourier learning
+from queries are classical \cite{km,od}. Here the local sensitivity set
+indexes a specific leaf's coefficients under the distinct-tag promise.
+The degree condition does not follow from having distinct tags: at a
+common depth one can place the empty tag and many singleton neighbors,
+filling the remaining leaves with other distinct tags. General trees
+with repeated Boolean labels need not have disjoint leaf spectra.
+Consequently the result does not resolve the open problem \cite{blqt}.
+The code checks both learners on small full cubes and the coded-address gradient distribution by enumeration.
+Lean checks the finite set identity that toggling a route coordinate
+preserves the payload projection under disjointness. Lean also checks finite Fourier cancellation under a sign-reversing input permutation. Finite tests enumerate pinned address and memory bits and compare frozen-tree evaluations. The statistical bounds, restricted rowspace argument, reduction and compilation have written proofs.
+
+\begin{thebibliography}{9}
+\bibitem{blqt} G. Blanc, J. Lange, M. Qiao, and L.-Y. Tan.
+Open problem: Properly learning decision trees in polynomial time? COLT 2022.
+\href{https://arxiv.org/abs/2206.14431}{Paper}.
+\bibitem{km} E. Kushilevitz and Y. Mansour. Learning decision trees using the Fourier spectrum.
+\href{https://doi.org/10.1137/0222080}{SIAM J. Comput. 22 (1993)}.
+\bibitem{od} R. O'Donnell. Analysis of Boolean Functions.
+\href{https://www.cs.cmu.edu/~odonnell/papers/Analysis-of-Boolean-Functions-by-Ryan-ODonnell.pdf}{Text}.
+\bibitem{code} G. Blanc, J. Lange, M. Qiao and L.-Y. Tan.
+Decision tree heuristics can fail, even in the smoothed setting.
+\href{https://arxiv.org/abs/2107.00819}{Paper}.
+\bibitem{paired} N. Abdul-Hadi. A limit on adaptive influence rankings for decision-tree learning, Section~6.
+\href{https://github.com/nazeeh111/open-mathematics/blob/842c7899556058291559f982ab12279d4535399d/problems/23-decision-tree-learning/adaptive-greediness.pdf}{Manuscript and checks}.
+\bibitem{path} N. Abdul-Hadi. From local certificates to paths of one tree.
+\href{https://github.com/nazeeh111/open-mathematics/blob/842c7899556058291559f982ab12279d4535399d/problems/23-decision-tree-learning/path-advice.md}{Compiler and proof}.
+\end{thebibliography}
+\end{document}
