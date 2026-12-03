@@ -9,7 +9,7 @@ namespace PolytopeGeometry
 
 /-- Splitting the pole segment at a point in the base makes the two solid
 cones cover the entire hull. This works for arbitrary nonempty bases. -/
-private theorem split_hull {S : Set Space} (hne : S.Nonempty) {p q c : Space}
+theorem hull_split_at_base {S : Set Space} (hne : S.Nonempty) {p q c : Space}
     (hc : c ∈ convexHull ℝ S) (hseg : c ∈ segment ℝ p q) :
     convexHull ℝ (insert p (insert q S)) =
       convexHull ℝ (insert p S) ∪ convexHull ℝ (insert q S) := by
@@ -116,7 +116,7 @@ theorem triangular_bipyramid (base : Finset Space) (p q : Space)
     obtain ⟨x,hx⟩ := Finset.card_pos.mp (show 0 < base.card by omega)
     exact ⟨x,hx⟩
   obtain ⟨c, hcseg, hcbase⟩ := crossing
-  have cover := split_hull nonempty hcbase hcseg
+  have cover := hull_split_at_base nonempty hcbase hcseg
   have face := meets_base nonempty height level on_plane above below
   have common_s : insert p (base : Set Space) ∩ insert q (base : Set Space) = base := by
     simpa using (congrArg (fun t : Finset Space => (t : Set Space)) common)
