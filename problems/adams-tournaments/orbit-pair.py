@@ -69,3 +69,12 @@ if __name__ == '__main__':
                 positive_boxes[box] = value
         assert positive_boxes == {(1,2,2,1):8,(2,1,1,2):8}
         print("opposite", mask, "positive boundary boxes", positive_boxes)
+
+        # The compensated three-gap term has two A-to-A paths and one B-to-B.
+        types = ((0,0),(0,0),(1,1))
+        change = 0
+        for edge in [(0,1),(3,5)]:
+            after = profile(edges-{edge}|{edge[::-1]})
+            change += sum(after[size,types] - base[size,types] for size in range(1,7))
+        assert change == -72
+        print("ordered three-gap change", change // 3)

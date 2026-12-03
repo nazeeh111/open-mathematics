@@ -1,3 +1,4 @@
+import GapRuns
 import HalfHull
 import FoldCorrelation
 import BalancedGapNoFold
@@ -161,3 +162,7 @@ import StripCuts
 #print axioms MapFolding.HalfHull.support_reflection
 #print axioms MapFolding.BalancedGapNoFold.balanced_counterexample
 #print axioms MapFolding.HalfHull.finite_hull_iff_midpoint
+
+#print axioms MapFolding.GapRuns.swap_involutive
+#print axioms MapFolding.GapRuns.swap_extends
+#print axioms MapFolding.GapRuns.distinct_masks

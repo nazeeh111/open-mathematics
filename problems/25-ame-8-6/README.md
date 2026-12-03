@@ -10,6 +10,8 @@ The [open-problems index](https://lefttosolve.com/programs/Open%20Quantum%20Prob
 
 The [extension test](seed-extension.md) excludes the published seven-party seed and gives an analytic overlap bound of 3/4 for Steane-supported postselections. In every product basis, at least 28 four-site reductions of each branch have [squared coherence at least 1/15552](seed-diagonal.md). A [different seed](seed_closure.md) admits exactly two compatible code dimensions. A [four-tensor ring](ring_transfer.md) has two cuts of Schmidt rank 36.
 
+A [sparse construction test](sparse-fibres.md) reduces balanced cuts with at most two occupied entries per row to integer phase equations and excludes additive components.
+
 ## Exact partial results
 
 - [Explicit normalized tensor and verification](candidate.md). A bit–trit phase couples two weighted graph tensors. Exactly 28 of the 35 complementary pairs have perfect reductions. The remaining seven are rank deficient. The displayed example has nonstabilizer conditional qubit states. Dahbi already established the same count for a binary–ternary product tensor and proved optimality within that product family ([Proposition 4](https://arxiv.org/html/2605.05167v3)). The proof also identifies which controls a multiplicative repair of this construction must touch.

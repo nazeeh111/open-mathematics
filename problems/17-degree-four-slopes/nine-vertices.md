@@ -1,5 +1,7 @@
 # Five slopes suffice through nine vertices
 
+The [ten-vertex classification](ten-vertices.md) subsequently excludes order ten as well.
+
 Every finite simple graph on at most nine vertices with maximum degree at most four has a proper straight-line drawing using at most five slopes. Every connected one except K₅ can use the same rational palette {∞,0,1,2,3}. Together with the [twelve-vertex example](README.md), this puts the minimum order of a six-slope obstruction between ten and twelve inclusive.
 
 ## Coverage and certificates
