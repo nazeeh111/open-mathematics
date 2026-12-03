@@ -48,3 +48,10 @@ if __name__=='__main__':
         assert h==expected
         assert [Fraction(sum(w*x**i for x,w in h.items()),sum(h.values())) for i in (1,2,3)] == [
             Fraction(39,10),Fraction(187,10),Fraction(987,10)]
+
+    from moment_bounds import decide,decide_from_sums,psd
+    assert not psd([[0,1],[1,1]]) and psd([[0,0],[0,1]])
+    for raw in product('01',repeat=7):
+        word = ''.join(raw)
+        assert decide(2,word)==bool(direct(2,word).get(0))
+    assert decide_from_sums([4,6],0) is None

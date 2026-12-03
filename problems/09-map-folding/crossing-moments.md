@@ -17,3 +17,9 @@ Nazeeh Abdul-Hadi directed the investigation and specified its model and verific
 The first linearly many moments can also admit an integer histogram with no folds on a foldable input. [Obstruction and sampling bound](moment-obstruction.md)
 
 **Formal verification scope.** For any finite histogram, Lean checks that zero shifted squared norm is equivalent to vanishing on the positive support. It proves that the unshifted squared norm then equals the zero-score multiplicity times the squared value at zero. Clearing denominators permits integer-valued test polynomials. The Hankel construction, order-counting algorithm and running time remain written proofs. [Lean extraction theorem](lean/CrossingMomentExtraction.lean)
+
+## Early decisions from square polynomials
+
+For degree $d$, form two symmetric matrices indexed by $0\le i,j\le d$. The first has entries $m_{i+j}-[i=j=0]$; the second has entries $m_{i+j+1}-m_{i+j}$. Failure of positive semidefiniteness of the first certifies **no fold**. Indeed one actual order of score zero would account for the subtracted unit mass, leaving the sum of squares over the remaining orders nonnegative for every polynomial. Failure for the second certifies **a fold**: if every score were at least one, every summand $(X-1)q(X)^2$ would be nonnegative. Zero pivots in exact symmetric elimination are permissible precisely when their remaining row is zero; a nonzero off-diagonal entry in that row gives a negative two-by-two principal minor.
+
+At $d=s$, take $q(x)=\prod_{v>0}(x-v)$ over the positive support. Without a fold the first form on this polynomial is $-q(0)^2$; with a fold the second is $-C_0q(0)^2$. Thus one test always decides by degree $s$, and earlier degrees can decide without recovering the histogram. [Executable decision procedure](moment_bounds.py)
