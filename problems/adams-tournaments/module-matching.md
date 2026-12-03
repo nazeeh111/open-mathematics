@@ -19,3 +19,20 @@ For completeness, $(j+1)h(j+1) \ge (|M|-j)h(j)$. Mark a vertex other than the j 
 **Consequence.** In a strong counterexample a nonempty proper module has both A and S nonempty, and some S → A edge exists (otherwise S cannot reach A or M). Therefore |M|≤2t−2≤2min(|A|,|S|)−2≤|T|−|M|−2. Every proper module has size at most floor((|T|−2)/2). Together with the [nontransitive-module exclusion through nine](module-bound.md), every proper module of a strong counterexample of order at most 21 would have to be transitive. The bound gives an exterior descent edge; it does not assume a decreasing internal edge of M.
 
 At t≥3, [averaging the inverse multiplicities](module-tuple-bound.md) improves the sufficient threshold to 2t−2 and extends the transitive-module conclusion to order 22.
+
+## High cycle lengths and arbitrary upper tails
+
+Let the tournament be strong of order $n$, put $m=|M|$, and retain the matching number $t$ and the set $F$ above. For each length $L$ let $G_L,D_L$ be the gained and destroyed cycle counts summed over the individual reversals in $F$, counting one mark for each tested reversal. The following conclusions concern the **same set of reversals** at every indicated length.
+
+* Put $s_0=m-(n-L)$. If $s_0>2(t-1)$ and $3\le L\le n$, then $D_L>0$ and $(s_0-t+1)G_L\le(t-1)D_L$. In particular the mean change is strictly negative separately at every one of these lengths. Already $m=2t-1$ suffices for Hamilton cycles.
+* If $m\ge2t$, every upper tail has strictly negative mean change. More precisely, for $3\le h\le n$,
+$$ (m-t+1)\sum_{L\ge h}G_L\ \le\ t\sum_{L\ge h}D_L.$$
+Thus every nonzero nonnegative weighting nondecreasing in length has some strictly decreasing single reversal in $F$. The edge may depend on the weighting.
+
+For the first conclusion use the outside word and $j<t$ ordered module paths of the original proof. For a gain at length $L$ these paths use $s\ge s_0$ module vertices, so $j\ge1$. There are $s-j$ ways to split one of the ordered paths immediately before a noninitial vertex, placing the two resulting paths consecutively in the tuple. There are at most $j$ possible inverse joins. The output tuple occupies the $j+1$ slots in the marked loss from the original proof. Although the positions of the paths among the slots can change, module incidence makes all placements valid. The outside word is recovered from the mark, and the number of occupied vertices and the cycle length are preserved. In each word group this bounds the gain-to-loss ratio by $j/(s_0-j)\le(t-1)/(s_0-t+1)$. When $t=1$ there are no eligible gains at these lengths.
+
+For positivity, take a Hamilton cycle. It has $k\ge1$ module runs since the module is proper. The $A$-run before each such run begins with an arc of $F$, and these arcs form a matching, so $k\le t$. Remove vertices from the ends of the module runs, keeping each nonempty. The module's uniform exterior incidence preserves each join, including the marked edges of $F$. Every deficit from zero to $m-k$ is possible. The hypothesis $s_0>2(t-1)$ ensures $m-s_0\le m-k$, giving a marked loss at length $L$.
+
+For the tail inequality, use the original split-or-append operation with all $m-j$ possible marks. Splitting preserves length and appending an unused singleton increases it by one. Thus restricting the input to an upper tail keeps every output in the same tail. A given output has at most $j+1$ preimages, including inputs of either length. Grouping by the recoverable outside word bounds the gain-to-loss ratio by $(j+1)/(m-j)\le t/(m-t+1)$. The Hamilton cycle supplies a marked loss in every tail. Summing the strict tail inequalities against the successive increments of the chosen weights proves the weighted assertion.
+
+Run `python3 module-tails.py`. The [checker](module-tails.py) directly recounts cycles with each tested arc removed, restored and reversed, checking the ratios as integer inequalities on [196 strongly connected fixtures](module-tails.txt).

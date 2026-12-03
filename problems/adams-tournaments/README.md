@@ -1,5 +1,7 @@
 # Ádám’s conjecture for tournaments
 
+[Module size and exterior matchings](module-matching.md#high-cycle-lengths-and-arbitrary-upper-tails) force strict mean descent at the longest lengths and, for larger modules, in every upper tail.
+
 [Separating vertices and cycle lengths](cut-vertex.md#strict-descent-in-the-mean-at-every-length). On the smaller side of a violated cut in a strong tournament, the mean reversal change is strictly negative at every length.
 
 [A violated one-way cut](cut-vertex.md#strict-descent-on-both-sides-and-classification-of-stable-attachments) supplies decreasing pivot edges on both sides and reduces the classification of stable attachments to strong bases.
