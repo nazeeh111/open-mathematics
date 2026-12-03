@@ -22,7 +22,7 @@ At t≥3, [averaging the inverse multiplicities](module-tuple-bound.md) improves
 
 ## High cycle lengths and arbitrary upper tails
 
-Let the tournament be strong of order $n$, put $m=|M|$, and retain the matching number $t$ and the set $F$ above. For each length $L$ let $G_L,D_L$ be the gained and destroyed cycle counts summed over the individual reversals in $F$, counting one mark for each tested reversal. The following conclusions concern the **same set of reversals** at every indicated length.
+Let the tournament be strong of order $n$ and let $M$ be a nonempty proper module with $F$ nonempty (so $t\ge1$). Put $m=|M|$ and retain the matching number $t$ and the set $F$ above. For each length $L$ let $G_L,D_L$ be the gained and destroyed cycle counts summed over the individual reversals in $F$, counting one mark for each tested reversal. The following conclusions concern the **same set of reversals** at every indicated length.
 
 * Put $s_0=m-(n-L)$. If $s_0>2(t-1)$ and $3\le L\le n$, then $D_L>0$ and $(s_0-t+1)G_L\le(t-1)D_L$. In particular the mean change is strictly negative separately at every one of these lengths. Already $m=2t-1$ suffices for Hamilton cycles.
 * If $m\ge2t$, every upper tail has strictly negative mean change. More precisely, for $3\le h\le n$,
@@ -46,3 +46,5 @@ Here is why the [short-path multiplicity estimate](module-short-paths.md) surviv
 For an exact length, also fix the set of $s$ occupied module vertices. There are now $s-k+1$ marks per input, all of which split paths, and the mean inverse multiplicity per output ordering is $k-1-D/k$, since deleting a singleton changes the support. This is at most the expression in the short-path proof with $s$ in place of $m$. Its conditional estimates apply on this fixed support for exactly the same reason. Hence there are strictly more output tuples whenever there is an input and $s\ge ck$. For $k=1$ the only zero-tuple occupies no vertices, so there is no input on a nonempty fixed support.
 
 Sum over words (and, for the individual length, supports). Every eligible input group with gains has a strict surplus of losses. If there are no gains, positivity of losses suffices. The Hamilton trimming argument supplies it, since $s_0\ge ct\ge t$ in the exact-length case. The Hamilton cycle itself supplies it for tails.
+
+A separate Codex reviewer checked the split multiplicities, fixed-support conditioning, tail cutoff and Hamilton-cycle trimming.
