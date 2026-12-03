@@ -56,3 +56,33 @@ The [enumeration](graph_label_functions.py) checks 753 representatives. Translat
 | Connected with at least one unresolved pair | 1,989 |
 
 Among the 1,989 remaining supports, 72 force correctability on 27 pairs. Nine force it on zero pairs by this off-diagonal test. The latter nine are the linear functions: their nine supports are planes, and direct evaluation on the nine linear functions gives zero fully certified pairs for each. No surviving support has been shown to realize the required binary encoding. These counts apply to this fixed plane and displacement direction. From the problem folder run `python3 -B graph_label_functions.py`.
+
+## A two-branch swap bound excludes every unique difference
+
+On the benchmark graph any minimal nine-label AME construction must have **each nonzero ordered difference occurring at least twice**. This applies even when the graph of repeated differences is connected. It reduces the preceding 1,989 undecided normalized displacement functions to 729.
+
+To see the extra obstruction, take any two normalized binary branches $u,v$. Both are perfect on each four-bit set consisting of two whole matched pairs, by the minimum-cut equations. Write $p(S)=\operatorname{Tr}(\rho^u_S\rho^v_S)$. It equals the expectation of the partial swap on S in the product of the two branch states. Write $p_{k,j}$ for its mean over k-site sets containing exactly j whole matched pairs.
+
+Average the positive product of the local operators $I\pm F_i$, where $F_i$ swaps the two copies of bit i. Assign both minus signs in one matched pair, both plus signs in another, and opposite signs in each remaining pair. Average over pair permutations and interchanges of the two sites within each pair. The coefficient of $p_{k,j}$ is the coefficient of $x^k y^j$ in
+$$
+ (1-2x+yx^2)(1+2x+yx^2)(1-yx^2)^2 .
+$$
+Each factor enumerates the possible selected sites within its pair. Expansion gives
+$$
+ 0\le1-4p_{2,0}+8p_{4,1}-2p_{4,2}-4p_{6,2}+p_{8,4}.
+$$
+Here $p_{2,0}=1/4$ and $p_{4,2}=1/16$ by flatness. Also $p_{8,4}\le4p_{6,2}$: on each six-set S, flatten the two pure vectors as matrices U,V with four columns. Then $|\operatorname{Tr}(U^*V)|^2\le4\|U^*V\|_F^2$ by Cauchy–Schwarz. Consequently **$p_{4,1}\ge1/64$** for every pair of normalized branches, with arbitrary phases and no orthogonality assumption.
+
+If the difference between the two labels occurs only once, the column Gram character equation on every full ternary cut forces the binary ranges on the row side to be orthogonal. Indeed both ternary flattenings are invertible there, so their column transition cannot vanish. All four-sets with exactly one whole matched pair are full ternary cuts. They would therefore have $p(S)=0$, contradicting the positive mean just proved.
+
+Among the 6,561 normalized functions, 3,402 have a unique difference. Among the others, the previous two-site erasure test excludes 2,430. The [orbit enumeration](graph_label_functions.py) verifies the resulting 729 survivors. Their compatibility with the remaining Gram equations is open.
+
+## Structure of the 729 surviving supports
+
+For this displacement direction, the combined tests above have the following exact description. Represent each normalized function by its unique polynomial in x,y of individual degrees at most two. Of the 729 survivors, nine are linear, 72 have a rank-one quadratic part, and 648 have degree three. **Every cubic survivor consists of two parallel ternary lines and a third line of different slope.** In particular, seven of its nine labels lie in a single affine plane. No degree-four function survives.
+
+Here the criterion for a cubic is that some direction in the input plane gives affine restrictions on all three parallel lines in that direction. This can be checked without interpolation: three successive values on a line sum to zero in the ternary field precisely when they form an arithmetic progression. The [enumeration](graph_label_functions.py) checks the equivalence of this polynomial criterion with survival of the quantum tests separately on every normalized function. The field sum of all nine function values extracts the coefficient of $x^2y^2$. When that vanishes, the sums weighted by x and y detect the cubic terms. At degree at most two, the centered differences recover the quadratic form and its determinant.
+
+For a surviving cubic, the slopes on the three input lines take one value twice and a different value once. A line of slope s in a domain direction v maps to a ternary label line with direction $Nv+sh$. The two parallel images span an affine plane whose projection along h is bijective onto the domain. The third line meets this plane once, since its slope differs. Thus these 648 candidates are precisely identified two-label departures from planes within the tested family. The rank-one quadratics instead yield three parallel label lines along the kernel of the quadratic form. This description identifies candidate supports; the binary Gram equations still have to be solved.
+
+For all these supports the [binary array parity test](binary-array-parity.md) rules out a common product basis with 16-word support on every binary branch, even with arbitrary complex phases.
