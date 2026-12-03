@@ -26,6 +26,10 @@ Every [two-site outcome](two-site-outcomes.md) obeys a Schmidt-spectrum bound ac
 
 A [two-layer construction](layered.md) combines two four-party states with four pair gates. The tested six-level table fails every mixed cut for all leg placements.
 
+## Six-site code constraints
+
+Every six-site marginal of a solution is a pure distance-three code projector of rank 36 after rescaling. Its six-trit marginal must have [rank at least 13 and purity at most 7/90](six_sector.md) in every local bit–trit splitting. A [binary stabilizer measurement](six_cws.md) excludes nonlinear common-basis codes of dimension 35 or 36. The [two-copy relaxation](six_ancilla.md) remains feasible at rank 13.
+
 ## Exact partial results
 
 - The [rank-six ternary candidate](trit-candidate.md) has full Schmidt rank on every balanced cut and all 70 purities strictly between $1/1296$ and $1/852$.
