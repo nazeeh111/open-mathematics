@@ -1,3 +1,4 @@
+import RowDisjointness
 import GapRuns
 import HalfHull
 import FoldCorrelation
@@ -166,3 +167,5 @@ import StripCuts
 #print axioms MapFolding.GapRuns.swap_involutive
 #print axioms MapFolding.GapRuns.swap_extends
 #print axioms MapFolding.GapRuns.distinct_masks
+
+#print axioms MapFolding.RowDisjointness.block_folds

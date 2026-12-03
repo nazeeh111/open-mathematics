@@ -1,0 +1,19 @@
+# Extending the full-cut chain enumeration
+
+At eight participants per side, the maximum over profiles whose normalized cut lattice has rank at least nine is **268**. At rank exactly nine the maximum is **230**. The [rank-ten proof](rank-ten.md) gives the higher exact ranks.
+
+For r strict advances at least 4r changes occur before the last four marked swaps. There are at most 56 changes overall. Thus the total available cost for the two ends and for internal costs beyond the minimum four per advance is 48−4r. By reversal take the shorter end first, so its cost is at most half that allowance. The [enumerator](rank-ten.cpp) exhausts its cycles, the intermediate advances, and the tail as in the rank-ten argument. In a state with q advances still required every man must reserve one fresh partner for his terminal mark. With d partners already seen he can belong to the changed group in at most min(q,7−d) of these advances. Each advance needs four such participants, so the sum across the men must reach 4q. This is an upper estimate on available participations and is safe when other intermediate changes are also possible.
+
+For rank nine the unrestricted chain search closed 6,351,255 prefixes, scored 602,204 completed histories and gave 268. To find the maximum at rank *exactly* r, use a maximal chain. In particular each of the r transitions is a cover in the cut lattice. The [cover test](cut-chain-cover.hpp) forms the local event sequence of old changed marks, interposed cycles and new changed marks. It discards a transition if those events contain a third antichain of swaps covering the changed men. With the shared marks this gives an intermediate cut: everything outside this convex interval lies before its entry cut or after its exit cut, and shared marks are incomparable with the local events. Disjoint four-man advances commute in a square of the cut lattice, preserving the cover property. Every exact-rank profile still has a representative among the surviving chains. The end portions may contain additional cuts; therefore the solver tests the actual rank of a completed word whenever it can improve the exact-rank incumbent.
+
+The [rank test](cut-chain-rank.hpp) enumerates all full antichains by successively covering the first unused man. It builds their heads using transitive shared-man predecessors. It computes the longest chain of head inclusions in integer mask order, which is a linear extension of strict inclusion. The [exact run](rank-nine-exact.txt) closed 3,203,221 prefixes. Its attaining word gives 230 stable bijections and sixteen different full cuts with a longest chain of nine advances in the [independent direct verification](rank-nine-verified.txt).
+
+From this folder, the integer argument caps prefix nodes. A completed proof run prints `complete 1`.
+
+```sh
+c++ -O3 -std=c++17 -DCUT_CHAIN_RANK=9 rank-ten.cpp -o rank-nine.local
+./rank-nine.local 20000000 | diff - cut-chain-nine.txt
+c++ -O3 -std=c++17 -DCUT_CHAIN_RANK=9 -DCUT_CHAIN_COVERS -DCUT_CHAIN_EXACT rank-ten.cpp -o rank-nine-exact.local
+./rank-nine-exact.local 20000000 | diff - rank-nine-exact.txt
+python3 rank-twelve-check.py rank-nine-exact.txt | diff - rank-nine-verified.txt
+```

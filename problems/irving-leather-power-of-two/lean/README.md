@@ -41,3 +41,7 @@ Run `lake env lean PairWiring.lean`. Both printed axiom lists contain only `prop
 [Missing-factor arithmetic](MissingFactors.md) proves the opposite-bin equalities, triple totals and exact capacity test.
 
 [Higher-power component bounds](ComponentPowers.md) verifies the recurrence and component-product inequalities for every power from sixteen onward.
+
+[Cut lattice](CutLattice.md) verifies the meet and the unique earliest full cut in a finite participant-chain poset.
+
+[Order-ideal count](CutCount.md) verifies the 25 ceiling from the join-irreducible size, width and incomparability-degree bounds.

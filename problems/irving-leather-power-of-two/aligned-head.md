@@ -1,0 +1,9 @@
+# Aligning the orientation of the earliest and most-balanced cuts
+
+At a four-swap cut of a normalized eight-person history let s and L be the sums of the rotation lengths on its two sides. Choose a cut maximizing min(s,L) and read the history from the side of smaller cost s. Among all cuts in this orientation, choose one with earliest head, meaning minimum head cost h. The chosen balanced cut itself has head s, so h ≤ s. The total outward cost is fixed and equals the stable-pair count minus sixteen.
+
+For each possible s, the [balanced-cut computation](balanced-four.md) supplies an upper bound U(s) on the count from the selected balanced cut. Let V(h) independently bound a history admitting an earliest cut with head of cost h. The units, rotations and two-unit coefficients used to compute U and V may differ. Every width-four history counted at s satisfies both bounds, hence has count at most min(U(s), max_{0≤h≤s} V(h)). Taking the maximum over s and the separate width-three bound covers every history. The same argument applies recursively at every missing-factor level, since reversal preserves the set of unused pairs. An oriented recursive table for cuts with bounded tails uses the resulting unconditional bound only as an upper bound on its own class. Its separate earliest-cut estimate stays in its prescribed orientation.
+
+The implementation builds the prefix maxima of V by increasing h. The independent review checked the orientation and its use for inherited markets. To reproduce the calculation, build the executables for the [joint cut proof](joint-cut.md), then run `python3 joint-cut.py --align-head | diff - aligned-head.txt`. The final rows list costs that still allow 269 under these necessary tests.
+
+The head-only bound rules out the 19+25 split at 60 stable pairs, leaving 34 of the previous 35 cost pairs. The [tail refinement](aligned-tail.md) adds restrictions coming from the relative positions of the two cuts.

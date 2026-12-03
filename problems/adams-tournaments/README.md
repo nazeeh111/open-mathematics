@@ -115,3 +115,13 @@ Two directed triangles connected by a matching that preserves cyclic order (or i
 The opposite cyclic orders also force descent for every exterior. Consequently any counterexample has no nonidentity automorphism moving at most eight vertices. [Compensation proof](orbit-pair.md#compensation-when-both-exterior-paths-exist)
 
 [Any two disjoint directed triangles](triangle-pair.md) with the exterior uniform on each admit a decreasing internal reversal, for all 512 orientations between them.
+
+With one cyclic and one transitive triple, [506 of 512 cross orientations](triangle-chain.md) force descent for arbitrary uniform exterior incidences. The six residual orientations reduce to an exact comparison of exterior path counts.
+
+[All 512 mixed-triple orientations](triangle-chain.md#every-transitive-exterior) have descent for every transitive exterior. An exact twelve-vertex example shows the selected chain reversal itself can increase the count.
+
+The selected mixed-triple reversal also works with [arbitrary monochrome strongly connected components](triangle-chain.md#ordered-monochrome-blocks-with-arbitrary-internal-tournaments) in a binary-labeled exterior.
+
+A [signed disjoint-path theorem](colored-linkage.md) proves descent in the two residual mixed-triple cores for every binary exterior.
+
+[Neutral path endpoints](neutral-linkage.md) extend the selected reversal to ordered three-type exteriors and give an exact factorization for a neutral prefix before an arbitrary binary exterior.

@@ -16,6 +16,8 @@ When different routing leaves select distinct signed parities from a separate hi
 
 The reduction in Section 3 applies to every target. With one original membership query per padded query, it produces a polynomial-size tree whose sensitivity set is farther than $\lfloor\log_2 N\rfloor$ from every supported Fourier frequency except on mass $N^{-3}$, under each restriction fixing at most that many bits. A learner for these targets would solve the full problem. [Reduction and decoder](code/gradient_padding.py) · [Restricted-cube tests](code/test_gradient_padding.py).
 
+Section 7 also rules out minimizing the expected residual Fourier norm over those lookahead trees, including discounted norms. A separate hidden gate gives an exponential query lower bound for distinguishing norm one from norm linear in the leaf budget. Its small uniform mass explains why that estimation lower bound does not establish learning hardness. [Finite spectral checks](code/test_spectral_splits.py).
+
 ## Conditional hardness for overlapping search
 
 The [overlapping-search paper](overlapping-search.pdf) ([LaTeX](overlapping-search.tex)) gives a deterministic reduction from multicolored Clique. Assuming no bounded-error randomized fixed-parameter algorithm for Clique, even inverse-polynomial uniform error is hard for searching an explicit cover with a promised short exact tree. Every input has a witness. Several witnesses can be valid on the same input, and the construction supplies no membership oracle for a single-valued short-tree selector. Section 6 shows that efficiently sampling any sufficiently accurate short-tree selection rule on these YES instances would itself find a clique. The same obstruction covers approximate public simulation of its indexed-parity encoding. Section 7 treats a structural decoder that must report an edge whose coordinates its tree tests. Noisy influences sample a coordinate from any group that every accurate tree must test. At inverse-polylogarithmic error this already gives fixed-parameter Clique for such encodings. The Boolean learning question remains open.
@@ -31,6 +33,10 @@ Applied to an explicitly listed disjoint cover of the cube promised to have a sh
 The paper also checks a candidate estimator of error plus a per-leaf charge. Five subcubes suffice for a three-bit antipodal predicate, while an exact tree needs six leaves. On independent XOR copies, the arbitrary-partition value tends to zero while the ordinary-tree value stays bounded below at uniform error and inverse-polynomial leaf price. Any successful estimator needs additional information about hierarchical splits.
 
 [Encoder, decoder and cell verification](code/indexed_labels.py) · [Indexed-label tests](code/test_indexed_labels.py) · [Priority-selector tests](code/test_priority_witness.py) · [Lean counting lemmas](lean/PriorityWitness.lean) · [Witness-color checks](code/test_witness_colors.py) · [Partition-cost checks](code/test_partition_penalty.py) · [Lean pairing proof](lean/IndexedLabels.lean). The binary learner passed to the tested reduction is a finite fixture. The algorithm, probability bounds and proof-search implication appear in the paper.
+
+## What tolerant spectral values measure
+
+A soft-threshold Fourier objective for real predictors is additively estimable from membership queries. Two four-bit quadratic functions have identical Fourier magnitudes at every mask, yet their repeated XORs have approximate tree-size exponents 3 and 3.5 per copy. The difference persists when the estimator sees all magnitude tables under fewer than one parity block's worth of pins. Thus these values cannot implement the sufficient tree-value estimator. [Paper](tolerant-spectrum.pdf) · [LaTeX](tolerant-spectrum.tex) · [Estimator](code/fourier_value.py) · [Tests](code/test_fourier_value.py) · [Lean checks](lean/TolerantSpectrum.lean).
 
 ## Learning from tolerant tests
 

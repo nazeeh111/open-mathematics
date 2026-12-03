@@ -1,0 +1,15 @@
+# Polar projection on the ternary code cuts
+
+In the [rank-six ternary code](trit_six.md), use the graph-character basis indexed by the two ternary logical digits u. In this basis a logical label (s,d) takes u to u+d with multiplier $\omega^{-s\cdot u}$, up to a scalar phase. Write the normalized tensor as an array of shape $(9,256)$ on the logical and binary indices.
+
+For a balanced physical cut S, its nine supported logical Weyls span a matrix algebra. On 12 of the 35 complementary pairs they commute. A joint eigenbasis splits the coefficient array into nine binary flattenings $A_j$ of size 16 by 16. The cut equation is $A_j A_j^*=I_{16}/144$ for every j. Indeed the nine characters span all functions on these eigenspaces, so their linear combinations isolate each diagonal sector. The zero expectations of nonidentity logical Weyls make the sector masses equal.
+
+On the remaining 23 pairs choose noncommuting generating Weyls X,Z on the logical space. The three-dimensional unit eigenspace of Z and its images under X and its square give coordinates in which the algebra acts as $M_3\otimes I_3$. Regroup its first qutrit with the four retained bits and the second with the complementary bits. The resulting matrix A is 48 by 48 and its cut equation is $AA^*=I_{48}/48$. Both descriptions follow by expanding the identity marginal against all binary matrix units and the indicated basis of the logical algebra. They impose all four-site equations in this code subspace. In particular simultaneous satisfaction would imply the logical marginal is $I_9/9$ without enforcing this at every search step.
+
+For either form the closest cut solution in Euclidean norm is given by the singular-value decomposition of each block, keeping the left and right singular vectors and replacing the singular values by $1/12$ or $1/\sqrt{48}$. The search averages these projections for all 35 cuts, then renormalizes. A cut residual is $s\sum_j\|A_jA_j^*-I/s\|_F^2$ with $s=144$ or 48. For a normalized tensor this equals $1296\operatorname{Tr}(\rho_S^2)-1$. To check this identity the script independently evaluates $16\sum_L\|\operatorname{Tr}_{\rm logical,\bar S}[(L\otimes I)|\psi\rangle\langle\psi|]\|_F^2-1$ over the supported Weyls. The factor 16 comes from the physical ternary Weyl expansion with local trace norm squared 81. The numerical checks cover all 35 cuts at initialization.
+
+Run `python3 -B trit_polar.py --seed 25 --steps 100` with NumPy. The output reports the sum and maximum residuals. A finite search with positive residual establishes neither existence nor nonexistence.
+
+For seed 26 the initial sum and maximum were 34.5725348983 and 1.0449549624. After 100 averaged projections they were 21.3397721353 and 0.6641449376. These are floating-point residuals for a normalized state within the code subspace.
+
+For seed 25 the initial sum and maximum were 34.9215815411 and 1.0552703663. At step 100 they were 21.5129480687 and 0.6902085540. For NumPy linked against OpenBLAS, setting `OPENBLAS_NUM_THREADS=1` before launch accelerates these small decompositions.

@@ -108,12 +108,15 @@ def head_score(cost, counts, h_upper, q3_upper, triple_cap):
     return best
 
 
-def run(refine=None, observe_split=None, short_pair_cut=False, capacity_test=None):
+def run(refine=None, observe_split=None, short_pair_cut=False, capacity_test=None, align_head=False, unique_cut=False):
     raw = cross["build"]()
     payload = "\n".join(" ".join(map(str, encoded)) for encoded, *_ in raw)
     child = [1] * 57
     early_child = [child] * 25
-    for f in reversed(range(8)):
+    if unique_cut:
+        child = [width_cap(c) for c in range(57)]
+        early_child = [child] * 25
+    for f in ([0] if unique_cut else reversed(range(8))):
         maximum = 8 * (7 - f)
         limits = max(0, maximum - 7)
         basic = [{} for _ in range(limits)]
@@ -231,21 +234,36 @@ def run(refine=None, observe_split=None, short_pair_cut=False, capacity_test=Non
         for c in range(maximum + 1):
             w = c - 8
             best = width_cap(c)
+            splits = []
+            head_scores = {}
             if w >= 0:
                 for s in range(w // 2 + 1):
-                    split = join(basic[s], side[s][w - s], s, w - s)
+                    if unique_cut:
+                        split = join(head[s], head[w - s], s, w - s)
+                    else:
+                        split = join(basic[s], side[s][w - s], s, w - s)
+                    splits.append(split)
                     best = max(best, split)
-                    if observe_split is not None and f == 0:
+                    if observe_split is not None and f == 0 and not align_head:
                         observe_split(c + 8, s, w - s, split)
             prefix = width_cap(c)
             earliest_values = []
             for tail in range(max(25, w + 1)):
                 if tail <= w:
-                    prefix = max(
-                        prefix, join(head[w - tail], basic[tail], w - tail, tail)
-                    )
+                    value = join(head[w - tail], basic[tail], w - tail, tail)
+                    head_scores[w-tail] = value
+                    prefix = max(prefix, value)
                 if tail < 25:
                     earliest_values.append(prefix)
+            if align_head:
+                best = width_cap(c)
+                earliest_head = 0
+                for s, split in enumerate(splits):
+                    earliest_head = max(earliest_head, head_scores[s])
+                    joint = min(split, earliest_head)
+                    best = max(best, joint)
+                    if observe_split is not None and f == 0:
+                        observe_split(c + 8, s, w - s, joint)
             # Every actual cost-c profile admits both choices of cut whenever
             # it has width four. Prefix maxima then give bounds at cost <= c.
             exact = min(initial(8, c), best, prefix)

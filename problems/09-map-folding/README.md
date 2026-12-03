@@ -2,6 +2,8 @@
 
 **Status on 3 December 2026.** Unrestricted recognition remains unresolved in this investigation. Given only the MV labels, recognition and witness construction take polynomial time in the width and the numbers of topological orders of the two strip hinge graphs. These counts may grow exponentially. A uniform horizontal seam also admits polynomial-time recognition. [Algorithm, proof and exhaustive checks](gap-runs.md) General inputs admit an exact search in $O^*(45.845^n)$ time and $O(n)$ working bits by encoding the three longitudinal paths. [Proof, numerical source and independent elementary bound](longitudinal-code.md) Two counterexamples identify information lost by a decomposition into overlapping strips.
 
+Even with a forced increasing middle row, six columns per coordinate encode set disjointness between independently labeled strips. Deterministic strip summaries need exponentially many distinct values. [Construction, proof and Lean-checked block](row-disjointness.md)
+
 At a physical midpoint cut, some foldable inputs force linearly many switches between the two halves in every valid layer order. This holds even with a uniform seam. A compact description of a gluing proves the lower bound by exchanging halves of equality instances. [Proof, construction and checks](run-gluing.md)
 
 There are exponentially many distinct minimal forbidden contiguous column patterns at a single width, even with a uniform seam. The explicit family rules out a polynomial-size catalogue of literal forbidden factors. [Construction and verification](minimal-factors.md)
@@ -175,6 +177,7 @@ LEAN_PATH=.build lean -o .build/SignedGapWitness.olean SignedGapWitness.lean
 LEAN_PATH=.build lean -o .build/SignedGapNoFold.olean SignedGapNoFold.lean
 lean -o .build/WeakOrderLift.olean WeakOrderLift.lean
 LEAN_PATH=.build lean -o .build/WeakOrderGrid.olean WeakOrderGrid.lean
+LEAN_PATH=.build lean -o .build/RowDisjointness.olean RowDisjointness.lean
 lean -o .build/GapRuns.olean GapRuns.lean
 lean -o .build/GapMerge.olean GapMerge.lean
 lean -o .build/StreamEquality.olean StreamEquality.lean

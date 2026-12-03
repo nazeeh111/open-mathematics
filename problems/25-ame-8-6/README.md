@@ -12,7 +12,13 @@ The [extension test](seed-extension.md) excludes the published seven-party seed 
 
 A [sparse construction test](sparse-fibres.md) reduces balanced cuts with at most two occupied entries per row to integer phase equations and excludes additive components.
 
+[Postselection on the nine-party AME](nine_projection.md) fails on every site even with additional local filters. The [multiplicity obstruction](fibres.md#a-multiplicity-obstruction-with-arbitrary-bit-amplitudes) also excludes its direct eight-party quadratic analogue with arbitrary bit amplitudes.
+
+The [order-three symmetry test](ternary_bias.md) bounds independent diagonal ternary checks by three. A [rank-six qutrit stabilizer construction](trit_six.md) gives explicit equations for a candidate with noncommuting local factors.
+
 ## Exact partial results
+
+- The [rank-six ternary candidate](trit-candidate.md) has full Schmidt rank on every balanced cut and all 70 purities strictly between $1/1296$ and $1/852$.
 
 - [Explicit normalized tensor and verification](candidate.md). A bit–trit phase couples two weighted graph tensors. Exactly 28 of the 35 complementary pairs have perfect reductions. The remaining seven are rank deficient. The displayed example has nonstabilizer conditional qubit states. Dahbi already established the same count for a binary–ternary product tensor and proved optimality within that product family ([Proposition 4](https://arxiv.org/html/2605.05167v3)). The proof also identifies which controls a multiplicative repair of this construction must touch.
 - [Product parity symmetries](biased-parity.md). Any non-scalar product of local Hermitian involutions fixing a solution up to sign must have at least five traceless factors. Even when local factors anticommute, [at most five independent projective product involutions](binary-symmetries.md) can generate an elementary abelian group. In any product basis the support satisfies at most two independent local binary parity checks. This excludes [antisymmetric projections of virtual qubit stabilizer parents](wedge.md).

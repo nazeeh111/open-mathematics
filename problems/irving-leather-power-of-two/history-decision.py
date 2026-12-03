@@ -53,7 +53,7 @@ def xor_path(n, ordered=False):
     return result
 
 
-def generate(out, n, target, control, extremal=False, ordered=False, four_cut=False, split_costs=False):
+def generate(out, n, target, control, extremal=False, ordered=False, four_cut=False, split_costs=False, second_cut=False):
     steps = n * (n - 1) // 2
     rank_bits = max(1, (n - 1).bit_length())
     bits = target.bit_length()
@@ -141,21 +141,40 @@ def generate(out, n, target, control, extremal=False, ordered=False, four_cut=Fa
         allowed_costs = {}
         prefix_cost = [bv(0, 8)]
         if split_costs:
-            replay = Path(__file__).with_name('split-obstructions.txt').read_text()
-            label = 'Possible costs of the smaller and larger sides of a most-balanced cut:'
-            for line in replay.split(label + '\n', 1)[1].splitlines():
-                fields = line.split()
-                stable_pairs = int(fields[0])
-                for entry in fields[1:]:
-                    low, high, cap = map(int, re.fullmatch(r'(\d+)\+(\d+)\((\d+)\)', entry).groups())
-                    assert low <= high and low + high == stable_pairs - 16
+            case_path = Path(__file__).with_name('aligned-tail-splits.json')
+            table = json.loads(case_path.read_text())['splits_by_exact_stable_pair_count']
+            for pairs, entries in table.items():
+                for low, high, cap in entries:
+                    assert low <= high and low + high == int(pairs) - 16
                     if cap >= target:
-                        allowed_costs.setdefault(stable_pairs - 8, []).append(low)
+                        allowed_costs.setdefault(int(pairs) - 8, []).append(low)
             for t in range(steps):
                 value = prefix_cost[-1]
                 for i in range(n):
                     value = f'(bvadd {value} (ite change_{t}_{i} {bv(1,8)} {bv(0,8)}))'
                 prefix_cost.append(bind(f'prefix_cost_{t+1}', '(_ BitVec 8)', value))
+        if second_cut:
+            # 0,1,2 denote the head, marked antichain, and tail respectively.
+            last = [bv(0,2)] * n
+            marked = [[] for _ in range(n)]
+            for t in range(steps):
+                phase = f'phase_{t}'
+                emit(f'(declare-const {phase} (_ BitVec 2))')
+                emit(f'(assert (bvule {phase} {bv(2,2)}))')
+                mark = bind(f'mark_{t}', 'Bool', f'(= {phase} {bv(1,2)})')
+                changed = bv(0,4)
+                for i in range(n):
+                    move = f'change_{t}_{i}'
+                    changed = f'(bvadd {changed} (ite {move} {bv(1,4)} {bv(0,4)}))'
+                    emit(f'(assert (=> {move} (bvule {last[i]} {phase})))')
+                    marked[i].append(bind(f'hit_{t}_{i}', 'Bool', f'(and {mark} {move})'))
+                    last[i] = bind(f'last_{t}_{i}', '(_ BitVec 2)', f'(ite {move} {phase} {last[i]})')
+                emit(f'(assert (=> {mark} (= {changed} {bv(2,4)})))')
+            for hits in marked:
+                emit('(assert ' + any_of(hits) + ')')
+                for j, hit in enumerate(hits):
+                    if j:
+                        emit(f'(assert (=> {hit} (not {any_of(hits[:j])})))')
         slots = []
         for start in range((steps-4)//2+1):
             checks = []
@@ -164,6 +183,8 @@ def generate(out, n, target, control, extremal=False, ordered=False, four_cut=Fa
                 for i in range(8):
                     previous_owner = i^1 if i//2==pair else i
                     checks.append(f'(= {history[t+1][i]} {history[t][previous_owner]})')
+            if second_cut:
+                checks.append(any_of(f'mark_{t}' for t in range(steps) if not start <= t < start+4))
             if split_costs:
                 choices = []
                 for total, smaller in allowed_costs.items():
@@ -238,6 +259,7 @@ def main():
     parser.add_argument('--z3', help='run this Z3 executable; otherwise print SMT-LIB')
     parser.add_argument('--seconds', type=int, default=120)
     parser.add_argument('--xor-control', action='store_true')
+    parser.add_argument('--second-cut', action='store_true', help='require a second full antichain of swaps at order eight')
     parser.add_argument('--split-costs', action='store_true', help='enforce the verified most-balanced cut cost table for an excess')
     parser.add_argument('--four-cut', action='store_true', help='use the proved width-four necessity at order eight above 268')
     parser.add_argument('--ordered-events', action='store_true', help='choose the least commuting order of move supports')
@@ -247,6 +269,8 @@ def main():
     n, target = args.size, args.threshold
     if n < 1 or target < 1 or args.seconds < 1:
         parser.error('size, threshold and seconds must be positive')
+    if args.second_cut:
+        args.four_cut = True
     if args.split_costs:
         args.four_cut = True
         if target <= 268 and not args.xor_control:
@@ -254,14 +278,14 @@ def main():
     if args.four_cut and (n!=8 or (target<=268 and not args.xor_control) or args.ordered_events):
         parser.error('the four-cut reduction applies at order eight above 268 or to the pinned XOR control; whole-path ordering is incompatible')
     if not args.z3:
-        generate(sys.stdout, n, target, args.xor_control, args.extremal, args.ordered_events, args.four_cut, args.split_costs)
+        generate(sys.stdout, n, target, args.xor_control, args.extremal, args.ordered_events, args.four_cut, args.split_costs, args.second_cut)
         print('(check-sat)')
         return
     proc = subprocess.Popen([args.z3, '-in', '-smt2'], stdin=subprocess.PIPE,
                             stdout=subprocess.PIPE, text=True)
     with proc.stdin as out:
         out.write(f'(set-option :timeout {1000*args.seconds})\n')
-        names = generate(out, n, target, args.xor_control, args.extremal, args.ordered_events, args.four_cut, args.split_costs)
+        names = generate(out, n, target, args.xor_control, args.extremal, args.ordered_events, args.four_cut, args.split_costs, args.second_cut)
         out.write('(check-sat)\n')
         out.flush()
         result = proc.stdout.readline().strip()
