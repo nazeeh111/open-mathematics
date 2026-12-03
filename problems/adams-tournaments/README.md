@@ -131,3 +131,5 @@ Every sufficiently large regular tournament has a decreasing edge for each [odd 
 Every Hamiltonian tournament through order nine has [one reversal decreasing every upper tail of cycle lengths](hamilton-tails.md).
 
 Every [uniquely Hamiltonian tournament](unique-hamilton.md) admits two reversals that strictly decrease every cycle length.
+
+[Proportional chain expansions](chain-robust.md) retain simultaneous upper-tail descent after any bounded number of arc changes.
