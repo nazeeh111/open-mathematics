@@ -45,3 +45,7 @@ For a remaining positive pair, each path visits at least two blocks. Their start
 Only S lies entirely in one block: the other path starts before j and ends strictly after j. The first vertex of the concatenated path in block j or later recovers the start of Q. Cutting there and reattaching S to the initial portion recovers P. This inverse also works when Q starts in block j and uses other vertices there. Thus the surplus negative terms cover all surviving positive pairs.
 
 The [separate control](binary-linkage.py) lists simple paths in an arbitrary colored tournament by their exact vertex sets and endpoint colors. A subset sum counts the possible second paths on the complement. It checks every internal orientation and every block coloring for three ordered blocks of sizes 3,2,3. Run `python3 binary-linkage.py | diff - binary-linkage.txt`. [Transcript](binary-linkage.txt)
+
+The [signed path-cover theorem](colored-linkage.md) extends the binary conclusion to all tournaments, including strongly connected components with both colors.
+
+[Common sources and sinks](neutral-linkage.md) can also be included under the stated block and ordering conditions.

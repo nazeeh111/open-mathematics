@@ -1,0 +1,29 @@
+# Directions with small input and output supports
+
+Work in dimension n over a field of order q ≥ 4, and assume AJT in smaller dimensions over that field. Label the input coordinate forms and the output rows as two bases of the dual space E. For a nonzero direction v, write a and b for its two Hamming weights. Then a counterexample must satisfy max(a,b) ≥ q−1.
+
+## Matching forbidden values
+
+Normalize each form nonzero on v to evaluate to 1 there. Call these a+b labelled forms active. The other forms span U and W on the input and output sides, respectively. Both spaces lie in H, the hyperplane of forms vanishing on v. On each edge of the complete graph on the active labels take the difference of its endpoints, oriented arbitrarily. Use the two linear matroids on these edges represented by the differences modulo U and modulo W.
+
+The differences on a connected spanning subgraph include in their span all differences between the active input forms. Modulo U these have rank a−1 because the original input labels form a basis. The corresponding output rank modulo W is b−1. For any partition of the edges, the first graph or its complement is connected: if the first is disconnected, the second joins every two distinct components completely. Hence the sum of the first rank modulo U and the complementary rank modulo W is at least min(a−1,b−1). The matroid intersection min-max theorem supplies that many simultaneously independent edges. [Edmonds, Matroid intersection](https://math.mit.edu/~goemans/18453S17/matroid-intersect-notes.pdf)
+
+These edges form a forest, since differences around a cycle sum to zero with signs. Let D be their span in H, using exactly min(a−1,b−1) edges. Independence modulo U and W ensures D meets each trivially. In H/D the inactive forms of each color remain independent. Complete each set to a basis and use smaller-dimensional AJT to choose a functional nonzero on the inactive forms. In dimension zero use the unique functional. Pull back to H and extend to E. All extensions have the form x+t v, identified with functionals by biduality. In each forest component the normalized evaluations agree. Each component therefore excludes just one value of t. There are max(a,b)+1 components. If max(a,b) ≤ q−2, some t is allowed, proving the claim.
+
+## The last forbidden value
+
+If there are exactly q components, sum one normalized representative per component to obtain h. Since q=0 in the field, h lies in H. If its image in H/D lies outside the span of one color’s inactive forms, adjoin it to that color before completing to a basis. The functional on H then has h(x) nonzero. All q values cannot be distinct because the sum of the elements of a field of order greater than two is zero. Again there is an allowed shift.
+
+**Balancing a singleton.** Suppose a=1 and normalize the active input and all b active outputs to 1. Denote the active input by j and the active outputs by J. If every exchange of an active output i with an inactive input k fails, then Aᵢₖ(A⁻¹)ₖᵢ=0 for each such pair by the basis replacement criterion. In (AA⁻¹)ᵢᵢ=1 only the term Aᵢⱼ(A⁻¹)ⱼᵢ remains. Summing this identity over J gives b=1 in the field, by (A⁻¹A)ⱼⱼ=1. Thus whenever b is different from 1 in the field, a valid exchange gives weights (2,b−1) for the same direction in a new two-basis presentation. In particular, over F₅ the weights (1,4) reduce to the excluded pair (2,3).
+
+## Two active inputs and four active outputs over F₅
+
+Normalize again. The two input columns on the four active rows have entries t_i and 1−t_i. Let u_i and w_i be the entries of the corresponding two inverse rows at output i. Both inverse rows sum to 1 on these four positions. Any exchange between an inactive input and an active output would rebalance the weights to (3,3). If all such exchanges fail, the diagonal identities imply $t_i u_i+(1-t_i)w_i=1$ for each of the four outputs.
+
+Modulo U, identify the normalized active forms with points of an affine line by their first active input coefficient. They are 1,0 and the four t_i. Modulo W the same labels are points u,w and the four coordinate unit vectors in affine 3-space (the coordinate sum is 1). An edge whose endpoints differ in both projections gives a common independent forest of size one. Let T be the sum of all six labels. After merging the edge, h is T minus either endpoint modulo D. The sum test fails on the output side precisely when the projection of T lies in the affine line joining the two projected endpoints. Its four coordinates are u_i+w_i+1.
+
+Suppose every eligible edge fails. In output coordinates write T for the vector with entries u_i+w_i+1. Its coordinates sum to 1. Choose k with T_k nonzero. For any two indices i,j with different t values, the output edge is eligible and T belongs to the affine line joining the unit vectors e_i,e_j. Thus the three indices other than k have a common value t. The four values cannot all coincide: summing the four diagonal identities would give 1=4 in F₅. Consequently the three lines from e_k to the other units must all contain T, forcing T=e_k.
+
+If t≠1, the edges from the first input to each e_l with l≠k force u to lie on each line joining e_k to e_l. Indeed if u=e_l it is already on that line; otherwise the edge is eligible and its line must contain T=e_k. Hence u=e_k. Likewise if t≠0 then w=e_k. For t outside {0,1} both hold and T_l=1 for l≠k. If t=0 then u=e_k while each w_l=1 by the diagonal identity, giving T_l=2. The case t=1 exchanges the two inputs. Each conclusion contradicts T=e_k.
+
+An exhaustive [independent finite check](short_pairs.py) tests all 15,500 normalized tuples satisfying the diagonal and sum identities. Every tuple admits an eligible edge passing the sum test. Finally (1,5) balances to (2,4). Inverting the presentation reverses the weights. Thus over F₅ a least-dimensional counterexample has no nonzero graph word of total Hamming weight at most six.

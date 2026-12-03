@@ -1,0 +1,12 @@
+import RankThreeExact
+import BalancedSwapVerified
+import BalancedCentralizer
+
+#print axioms UniversalInvolutionGroup.RankThreeExact.rank_three_exact
+#print axioms UniversalInvolutionGroup.RankThreeExact.rank_three_in_four
+#print axioms UniversalInvolutionGroup.RankThreeMarkCorrection.correctedSwap_involutive
+#print axioms UniversalInvolutionGroup.BalancedRelative.balanced
+#print axioms UniversalInvolutionGroup.BalancedCentralizer.centralizes
+#print axioms UniversalInvolutionGroup.BalancedSwapVerified.v_eq_marked
+#print axioms UniversalInvolutionGroup.BalancedSwapVerified.correctedSwap_w
+#print axioms UniversalInvolutionGroup.BalancedSwapVerified.w_eq_one_iff_z_eq_one

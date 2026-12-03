@@ -58,3 +58,5 @@ The checker verifies a known length-ten binary example at prime five, including 
 ~~~sh
 python3 six_tap_clusters.py
 ~~~
+
+The subsequent [finite-window proof at 13](ternary-trinomials.md) settles the unequal-spacing case there as well. Taken together the arguments leave exactly the prime five for a nonzero finite ternary reciprocal trinomial word.
