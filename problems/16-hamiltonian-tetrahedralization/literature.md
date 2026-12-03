@@ -15,3 +15,5 @@ The coning implication uses the actual triangular facets. If a vertex belongs to
 Queries included `"Hamiltonian tetrahedralizations" convex polytope solved shelling`, `"Hamiltonian tetrahedralization" polyhedron traceable tetrahedralization`, `"Hamiltonian triangulation" tetrahedra dual path conjecture`, the terms `serpentine polyhedronization` and `tetrahedral strip`, and searches combining the terms with Steiner, pulling, and the numbers 20, 21 and 26. The finite computation uses the graph catalogues and theorems listed in the [calculation and proof](catalogue/README.md).
 
 A 2 December 2026 recheck of the [Problem 29 entry](https://topp.openproblem.net/p29) and a search for a proof or counterexample to the convex, vertex-only statement again found the problem listed open and no exact resolution.
+
+The 3 December 2026 recheck of [TOPP 29](https://topp.openproblem.net/p29) and the search for a convex, vertex-only proof or all-mesh counterexample found no resolution of the unrestricted question.

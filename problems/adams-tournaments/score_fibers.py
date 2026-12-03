@@ -24,3 +24,23 @@ for changes in groups.values():
     assert sum(totals)<=-len(totals)
     assert 2*(n-2)*sum(d<0 for d in totals)>=(n-1)*len(totals)
 print("score-vector/pair groups",len(groups),"pointed realizations",sum(map(len,groups.values())))
+
+from fractions import Fraction
+from math import comb
+
+by_degree = defaultdict(list)
+for (scores, bit), changes in groups.items():
+    first, second = pairs[bit]
+    by_degree[scores, scores[first]].extend(sum(change) < 0 for change in changes)
+
+for (scores, degree), descents in by_degree.items():
+    size = scores.count(degree)
+    low, extra = divmod(comb(size, 2), size)
+    transitive_min = (size - extra) * comb(low, 2) + extra * comb(low + 1, 2)
+    cyclic_max = comb(size, 3) - transitive_min
+    disagreements = (n - size) * (size * size // 4) + comb(size, 3) + 2 * cyclic_max
+    reciprocal_bound = Fraction(comb(size, 2), disagreements)
+    if size == n and degree % 2 == 0:
+        reciprocal_bound = Fraction(degree, degree * degree - 1)
+    assert Fraction(sum(descents), len(descents)) >= (1 + reciprocal_bound) / 2
+print("score-vector/degree groups", len(by_degree))
