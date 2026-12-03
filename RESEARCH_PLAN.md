@@ -640,6 +640,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 [Unbounded bridge-port repairs](problems/star-chromatic-index/recursive-bridge-ports.md) gives arbitrarily high-girth one-bridge examples requiring unbounded repair radius and logarithmically many changes from prescribed shore colorings.
 
+[Two three-port reductions](problems/star-chromatic-index/three-port-reductions.md) excludes punctured Petersen and Heawood subgraphs in minimum counterexamples and proves an exact five-color theorem for their arbitrary cubic replacements.
+
 <a id="apn-ccz"></a>
 
 ### APN family and CCZ-equivalence to permutations
