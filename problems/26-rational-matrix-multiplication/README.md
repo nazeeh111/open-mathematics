@@ -1,5 +1,7 @@
 # Rational 4×4 matrix multiplication in at most 47 products
 
+[Square-input normalization and width-eight search](width-eight/) extends the five-channel minima to arbitrary linear maps on all three inputs.
+
 **Partial result, December 3, 2026.** Every sum of up to seven terms of the 48-product Dumas–Pernet–Sedoglavic scheme in this folder has rational tensor rank equal to the number of terms selected. A 47-product construction that retains at least 41 of these particular rank-one tensors is therefore impossible. Whether an arbitrary 47-product rational construction exists remains open in this investigation.
 
 ## Baseline and exact acceptance test
