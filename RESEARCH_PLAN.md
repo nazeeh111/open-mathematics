@@ -664,6 +664,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 [Dense cube colorings](problems/star-chromatic-index/dense-cube.md) realize all six colors within three levels in every direction at arbitrarily large girth, with exact edit distances to four and five colors.
 
+[Locally strong insertion](problems/star-chromatic-index/strong-insertion.md) restores a cubic vertex with at most one old-edge edit when its four-separated neighbors have strongly colored four-level neighborhoods. A 14-edge forest proves the edit bound sharp.
+
 <a id="apn-ccz"></a>
 
 ### APN family and CCZ-equivalence to permutations
