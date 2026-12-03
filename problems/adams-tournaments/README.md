@@ -1,5 +1,7 @@
 # Ádám’s conjecture for tournaments
 
+In a [uniform random tournament](random-score-descent.md), asymptotically half the edges strictly decrease every cycle length simultaneously with overwhelming probability.
+
 Every tournament of [directed clique number at most two](backedge-order.md) admits a strictly cycle-decreasing route to transitivity.
 
 **Partial results, 2 December 2026.** Every nontransitive tournament on at most eleven vertices has a cycle-reducing reversal. The same conclusion holds at arbitrary order if the vertices split into two transitive sets, if deleting at most three vertices leaves a transitive tournament, or if the tournament is round. The structural proofs produce a strict decrease for triangles and a weak decrease separately at each greater length. For cyclic Cayley tournaments the exact computation reaches order 19.
