@@ -39,7 +39,7 @@ The listed result folders are defaults for new work. Existing folders containing
 | [24](#m24) | P versus NP | [Open · robust retrieval bounds](problems/24-p-vs-np/) |
 | [25](#m25) | AME(8,6) on eight six-level systems | [Partial · 28 perfect cut pairs and seven-party extension tests](problems/25-ame-8-6/) |
 | [26](#m26) | Rational 4×4 matrix multiplication in at most 47 products | — |
-| [27](#m27) | Alon–Jaeger–Tarsi nowhere-zero vector conjecture | — |
+| [27](#m27) | Alon–Jaeger–Tarsi nowhere-zero vector conjecture | [Partial results](problems/27-alon-jaeger-tarsi/) |
 | [28](#m28) | Catch-Up optimal draw | — |
 | [29](#m29) | Minimum modulus for unique multiset sums | — |
 | [30](#m30) | Latin-square imbalance at orders 1 modulo 3 | — |
@@ -453,6 +453,8 @@ Determine whether every language accepted in nondeterministic polynomial time ha
 **Scope and resolution.** A counterexample must exhibit an invertible matrix for which every vector with nonzero coordinates has a zero coordinate in its image. A positive answer must cover arbitrary dimensions over every field in the stated range.
 
 **Sources:** [Problem statement](https://lefttosolve.com/p/opg-a-nowhere-zero-point-in-a-linear-mapping) · [Finite-field results](https://arxiv.org/abs/2604.26320) · [August 2026 preprint](https://www.preprints.org/manuscript/202608.1194).
+
+**Partial results.** [Necessary row pairs at the first two dimensions beyond the permanent-rank bound, a low-rank perturbation criterion, and Lean-checked sparse extension](problems/27-alon-jaeger-tarsi/). The unrestricted conjecture remains open.
 
 <a id="m28"></a>
 
