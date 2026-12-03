@@ -47,3 +47,9 @@ The retained `split6-51.json` uses the Kauers–Wood fixture
 side, so the output-side correction is zero. The resulting trace tensor
 has 51 nonzero terms. Verify the archived square-convention witness with
 `python3 ../verify.py split6-51.json --max-terms 51`.
+
+Adding greedy fitting across the same direction pools gave the same
+best counts. Testing 450 direction pairs from the expanded coordinate
+pool on the Kauers–Wood scheme also stopped at 51. Exact flip sweeps
+from the two 51-term restrictions did not improve them. A bounded flip
+sweep from the 56-term serendipitous restriction reached 55.
