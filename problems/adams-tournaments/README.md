@@ -1,5 +1,7 @@
 # Ádám’s conjecture for tournaments
 
+[Reflected triangles](reflected-triangle.md) give three decreasing reversals in regular extensions of unbounded order.
+
 [Every fixed remainder](attachment-antichain.md) gives a uniform lower bound approaching one half for total descent at the distinguished edge of a random two-vertex attachment.
 
 [Residual symmetries](endpoint-orbits.md) certify lengthwise descent even with shortcuts and give a uniform probability estimate for two-vertex attachments to arc-transitive cores.
