@@ -1,5 +1,7 @@
 # Rational 4×4 matrix multiplication in at most 47 products
 
+**Partial result.** Every sum of up to ten terms from either verified 48-product scheme has rational tensor rank equal to its term count. A 47-product construction can retain at most 37 complete summands from either seed. [Proof, exact census and replay](ten-local.md)
+
 [Five outside products](deformation/slice-budget.md) are necessary relative to the paired span of two generic DPS copies.
 
 [Mixing several 48-product schemes](deformation/mixed-pools.md) gives a lower bound for any finite pool in generic matrix bases. For two DPS copies the proof also identifies every rank-one point in their paired-input span.
@@ -7,8 +9,6 @@
 [Transformed-dictionary lower bound](width-eight/gauges.md) rules out 47 products for arbitrary channel changes through width eleven for both duplicated seeds.
 
 [Square-input normalization and width-eight search](width-eight/) extends the five-channel minima to arbitrary linear maps on all three inputs.
-
-**Partial result, December 3, 2026.** Every sum of up to seven terms of the 48-product Dumas–Pernet–Sedoglavic scheme in this folder has rational tensor rank equal to the number of terms selected. A 47-product construction that retains at least 41 of these particular rank-one tensors is therefore impossible. Whether an arbitrary 47-product rational construction exists remains open in this investigation.
 
 ## Baseline and exact acceptance test
 
