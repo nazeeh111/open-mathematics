@@ -24,6 +24,8 @@ The [order-three symmetry test](ternary_bias.md) bounds independent diagonal ter
 
 Every [two-site outcome](two-site-outcomes.md) obeys a Schmidt-spectrum bound across the remaining triples. A [five-site state](flag_extension.md) built from the known four-party AME has flat four-site marginals but no purification to AME(8,6). A [permutation of its flags](flag-tomography.md) gives a rank-216 state whose only four-uniform extension to one more site is a product. The [two-encoder test](flag_glue.md) examines the role of the logical coupling.
 
+A [two-layer construction](layered.md) combines two four-party states with four pair gates. The tested six-level table fails every mixed cut for all leg placements.
+
 ## Exact partial results
 
 - The [rank-six ternary candidate](trit-candidate.md) has full Schmidt rank on every balanced cut and all 70 purities strictly between $1/1296$ and $1/852$.
