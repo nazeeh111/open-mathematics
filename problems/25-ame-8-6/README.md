@@ -18,11 +18,11 @@ The [order-three symmetry test](ternary_bias.md) bounds independent diagonal ter
 
 ## Six-site compatibility
 
-[An unrestricted projector criterion](marginal-compatibility.md) reconstructs the full state from compatible five-site marginals. Its symmetric test uses 35 projectors and 21 scalar saturations. A direct construction needs only four projectors on one common core, their commutations and 18 additional marginal tests. Each five-site marginal also requires at least one bit of mutual information between its bit and trit sectors in every local splitting.
+[An unrestricted projector criterion](marginal-compatibility.md) reconstructs the full state from compatible five-site marginals. Its symmetric test uses 35 projectors and 21 scalar saturations. A direct construction needs only four projectors on one common core, their commutations and 18 additional marginal tests. For six-level sites the equivalent positive-matrix cubic has saturation value 226800. Each five-site marginal also requires at least one bit of mutual information between its bit and trit sectors in every local splitting.
 
 ## Two-site measurement and purification
 
-Every [two-site outcome](two-site-outcomes.md) obeys a Schmidt-spectrum bound across the remaining triples. A [five-site state](flag_extension.md) built from the known four-party AME has flat four-site marginals but no purification to AME(8,6). The [two-encoder test](flag_glue.md) examines the role of the logical coupling.
+Every [two-site outcome](two-site-outcomes.md) obeys a Schmidt-spectrum bound across the remaining triples. A [five-site state](flag_extension.md) built from the known four-party AME has flat four-site marginals but no purification to AME(8,6). A [permutation of its flags](flag-tomography.md) gives a rank-216 state whose only four-uniform extension to one more site is a product. The [two-encoder test](flag_glue.md) examines the role of the logical coupling.
 
 ## Exact partial results
 

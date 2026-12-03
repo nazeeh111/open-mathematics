@@ -133,3 +133,7 @@ Every Hamiltonian tournament through order nine has [one reversal decreasing eve
 Every [uniquely Hamiltonian tournament](unique-hamilton.md) admits two reversals that strictly decrease every cycle length.
 
 [Proportional chain expansions](chain-robust.md) retain simultaneous upper-tail descent after any bounded number of arc changes.
+
+[Fixed exceptional vertices](chain-exceptions.md) with uniform incidence to each growing chain also preserve simultaneous upper-tail descent in strong expansions.
+
+[Any fixed number of exceptional vertices](arbitrary-exceptions.md) may have arbitrary incidences at every chain rank.
