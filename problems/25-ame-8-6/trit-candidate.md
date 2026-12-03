@@ -22,3 +22,5 @@ This follows by summing the 81 column trit characters. For each r the possible h
 For each block, full rank after reduction modulo 1009 or 2017 proves full complex rank. The checked field homomorphism sends $\omega$ to a nontrivial cube root in that field. The 35 tested flattenings and their transposes exhaust all 70 reductions. From this directory run `python3 trit_certificate.py` with NumPy. The test prints all exact fractions, including the minimum $2549736300001/2187707187159675$.
 
 The [optimization](trit_opt.md) supplied the coefficient table. The [polar decomposition search](trit_polar.md) checks an independent formulation of the same restricted equations. Neither optimization is required to replay the physical certificate.
+
+[Lean 4.19](lean/TritCandidate.lean) verifies the dimensions of the input table and the exact coefficient norm N by kernel reduction, with no axioms in the resulting theorem. The physical purity and rank calculations are verified by the integer script above. A [two-copy relaxation](trit_relax.md) of the isometry equations admits exact averaged moments.
