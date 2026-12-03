@@ -13,6 +13,32 @@ def orbit(f):
     return translations
 
 
+def surviving_shape(f):
+    # Summing the reduced polynomial over the plane extracts x²y².
+    if sum(f)%3:
+        return None
+    cubic = any(sum(z*w[i] for z,w in zip(f,points))%3 for i in (0,1))
+    if not cubic:
+        # Recover homogeneous quadratic coefficients by centered differences.
+        a=2*(f[3]+f[6]-2*f[0])%3
+        c=2*(f[1]+f[2]-2*f[0])%3
+        b=(f[4]-f[3]-f[1]+f[0])%3
+        if (a*c-b*b)%3:
+            return None
+        return 'rank-one quadratic' if any((a,b,c)) else 'linear'
+    for u,v in [(0,1),(1,0),(1,1),(1,2)]:
+        slopes=[]
+        for x,y in points:
+            line=[f[3*((x+t*u)%3)+(y+t*v)%3] for t in range(3)]
+            if sum(line)%3:
+                break
+            slopes.append((line[1]-line[0])%3)
+        else:
+            assert sorted(Counter(slopes).values())==[3,6]
+            return 'ruled cubic'
+    return None
+
+
 def classify():
     seen=set()
     counts=Counter()
@@ -30,6 +56,8 @@ def classify():
         correctable=test(f)[0]
         multiplicities=Counter(difference(a,b) for a in labels for b in labels if a!=b)
         unique=min(multiplicities.values())==1
+        survives = not disconnected and correctable<28 and not unique
+        assert all((surviving_shape(g) is not None)==survives for g in group)
         counts[disconnected,correctable,unique]+=len(group)
     assert len(seen)==6561
     return representatives,counts
