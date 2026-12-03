@@ -42,3 +42,9 @@ if __name__=='__main__':
         assert h==expected
         assert [Fraction(sum(w*x**i for x,w in h.items()),sum(h.values())) for i in (1,2)] == [
             Fraction(5,3),Fraction(11,3)]
+    for word,expected in [('11001101111101001001001111101110',{1:1,2:3,4:1,5:2,6:3}),
+                          ('11100110010001011011100111101100',{0:3,1:1,2:10,3:4,4:14,5:6,6:8,7:4})]:
+        h = direct(7,word)
+        assert h==expected
+        assert [Fraction(sum(w*x**i for x,w in h.items()),sum(h.values())) for i in (1,2,3)] == [
+            Fraction(39,10),Fraction(187,10),Fraction(987,10)]
