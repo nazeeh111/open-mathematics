@@ -1,0 +1,57 @@
+# Adjacent horizons in the IID multi-unit prophet inequality
+
+**Partial result, 3 December 2026.** Nazeeh Abdul-Hadi selected ORdős Problem 58, specified the worst-case ratio over known iid laws and required a finite comparison with reproducible checks. The general inequality remains open in this investigation. The following comparisons are strict.
+
+| Capacity and horizon | Comparison | Evidence |
+| --- | --- | --- |
+| One selection, every horizon | $v_{1,T+1}<v_{1,T}$ | [Scalar recurrence and balancing proof](single-unit.md) |
+| Every capacity, from $k$ to $k+1$ draws | $v_{k,k+1}<v_{k,k}=1$ | [Three-atom argument](coupling/README.md#endpoint-pairs) |
+| Every capacity, from $k+1$ to $k+2$ draws | $v_{k,k+2}<v_{k,k+1}$ | [Large capacities](near-capacity/README.md) · [Finite certificates](near-capacity/finite/README.md) · [Two-choice pilot](paper.pdf) |
+| Every capacity, from $k+2$ to $k+3$ draws | $v_{k,k+3}<v_{k,k+2}$ | [Proof and exact replays](near-capacity/three-rejections/README.md) · [Paper](near-capacity/three-rejections/diagonal.pdf) · [Review](near-capacity/three-rejections/review.md) |
+| All $1\le k\le T\le16$ | $v_{k,T+1}<v_{k,T}$ | [Complete coverage and exact replay](ordered-cuts/finite-search/triangle/README.md) |
+| Two choices, 17 to 18 draws | $v_{2,17}-v_{2,18}\ge0.0003188318$ | [Rational Bellman-potential certificate](extremal/beta-potentials/README.md) |
+| Two choices, 50 to 51 draws | $v_{2,50}-v_{2,51}\ge0.0001033403$ | [Exact certificates](extremal/beta-potentials/long-range/) |
+| Three choices, 45 to 46 draws | $v_{3,45}-v_{3,46}\ge0.0001393545$ | [Exact certificates and a rising individual law](extremal/beta-potentials/long-range/) |
+| Two selections, from two through seven draws | $v_{2,T+1}<v_{2,T}$ for $2\le T\le6$ | [Exact word game](ordered-cuts/README.md) · [Five-to-four transfer](ordered-cuts/five-to-four/README.md) · [Rational intervals](ordered-cuts/six-and-seven/README.md) |
+
+Deleting a rejection from the longer optimal policy gives the required shorter coverage outside an [explicit interval of quantiles](extremal/beta-potentials/deletion-window.md). [Exact joint bounds](ordered-cuts/deletion-coupling/uniform/README.md) show that uniform deletion fails inside that interval for every optimal two-selection flow at longer horizons 8 through 11. A [single choice of rank weights](ordered-cuts/rank-repair/family/README.md) repairs all four transfers for every optimal longer flow. Giving the second rejection weight $3/2$ and the rest weight one yields a gain of at least $1/2500$ throughout. A [coupling criterion](ordered-cuts/deletion-coupling/README.md) permits the deletion to depend on the word.
+
+A [change to the highest body atom](extremal/atom-transfer/README.md) gives an explicit positive margin in the adjacent comparison. The [best extension preserving the short Bellman calls](extremal/atom-transfer/fixed-calls.md) requires only $k$ additional real variables.
+
+[Sharp stability bounds](extremal/beta-potentials/stability.md) control the next-horizon ratio of every near-minimizing law and give exact order $s^{1+1/k}$ for the mixed-horizon deviation from its tangent.
+
+Every [normalized minimizing sequence](extremal/uniqueness.md) converges to the same body and escaped mean. Its limiting ratio at the next horizon is strictly smaller for [one rejection through 100 short draws](one-rejection/transfer/README.md). [Independent review](extremal/uniqueness-review.md)
+
+A [uniform finite-horizon bound](near-capacity/growing-rejections.md) guarantees at least a constant times $\sqrt R$ strict decreases among the first $R\le k$ steps. Infinitely many fixed rejection counts also give strict decrease for every sufficiently large capacity.
+
+Here $v_{k,T}=\mathrm{val}(k,T)$. For every other adjacent pair the [thinning theorem](thinning.md) bounds any increase by $(k+1)/(2(T+1)^2)$. A finite violation would require $k\ge2$ and $T\ge\max(17,k+3)$. The [general finite search](ordered-cuts/finite-search/README.md) also excludes the ten-choice step from 30 to 31 draws. [Research note (PDF)](adjacent-horizons.pdf) · [LaTeX](adjacent-horizons.tex) · [Verification scope and remaining question](adjacent-review.md)
+
+The [companion paper](ordered-cuts/word-game.pdf) gives an exact rectangular recursion and dual for all capacities. Its [review and replay record](ordered-cuts/review.md) distinguishes the certified finite decreases from an obstruction to one projection method. [LaTeX source](ordered-cuts/word-game.tex)
+
+The [one-rejection decision recurrence](one-rejection/recurrence.md) uses one scalar per time step. A separate [one-rejection characterization and rational certificate](one-rejection/README.md) places $v_{2,3}$ in $[0.9336531698,0.9336531699)$. A [compact finite-dimensional adversary](compact.md) gives an exact real-algebraic decision procedure for each specified pair. [Coupling obstructions](coupling/README.md) explain why optimizing independent thinning or matching prophet layers on individual laws falls short.
+
+For every $k<T$, the [extremal-law analysis](extremal/README.md) shows that the infimum is unattained by ordinary laws. In the compact model, every optimizer has a positive escaped mean and the same mass at zero. The [one-choice result](extremal/single-unit-transfer/README.md) proves that each short-horizon compact optimizer itself has a strictly smaller ratio at the next horizon. The corresponding [multiple-choice error bound](extremal/increment.md) remains open. [Verification](extremal/review.md)
+
+For fixed $r$ forced rejections, the [normalized worst-case regret](near-capacity/fixed-rejections.md) converges to the sharp additive regret of a bounded Poisson selection problem. Strict separation of the two- and three-rejection constants, followed by finite certificates, proves the third adjacent step at every capacity. A separate [support-size bound](extremal/support-size.md) shows that an ordinary-law sequence approaching the optimum at $k<T$ must allow at least $T+1$ atoms if its laws have finite support. [Rare-mean retuning](extremal/retuning.md) alone can fail on a fixed body.
+
+For fixed capacity the [positive body frequency](extremal/positive-frequency.md) eventually decreases at every horizon. The [two-sided finite-to-limit estimate](extremal/finite-limit-error.md) bounds the absolute error by $O_k(1/T)$. Neither estimate settles every adjacent sign. [Review and replay](ordered-cuts/finite-search/review.md)
+
+OpenAI Codex developed the mathematical arguments, generated the certificates, drafted the note and performed separate internal reviews. The Lean files cover specified steps. External peer review and a formal proof of the unrestricted conjecture remain outstanding.
+
+## Earlier two-choice pilot
+
+**Partial result, 2 December 2026.** For the optimal adaptive online reward relative to the expected sum of the two largest iid draws, the worst-case ratio falls strictly between horizons three and four:
+
+$$\mathrm{val}(2,4)<0.908156<0.9328\le\mathrm{val}(2,3).$$
+
+The right endpoint applies to every admissible law. The left endpoint comes from optimizing over every admissible policy on an explicit five-atom law. The values at either horizon need not equal these certificates. The universal adjacent-horizon question remains open here.
+
+[Two-page paper](paper.pdf) · [LaTeX source](paper.tex) · [Exact finite characterization and single-unit baseline](characterization.md) · [Status audit](status.md) · [Review and replay](review.md) · [Pilot ceiling](PILOT.md)
+
+The [three-draw proof](lower.md) uses a single quantile policy simultaneously across all reward levels. The [four-draw proof](upper.md) evaluates optimal Bellman decisions and the exact prophet benchmark. Nazeeh Abdul-Hadi chose the problem, fixed the model, and directed the pilot, verification and publication criteria. For fixed $r$ forced rejections, the [normalized worst-case regret](near-capacity/fixed-rejections.md) converges to the sharp additive regret of a bounded Poisson selection problem. Strict separation of the two- and three-rejection constants, followed by finite certificates, proves the third adjacent step at every capacity. A separate [support-size bound](extremal/support-size.md) shows that an ordinary-law sequence approaching the optimum at $k<T$ must allow at least $T+1$ atoms if its laws have finite support. [Rare-mean retuning](extremal/retuning.md) alone can fail on a fixed body.
+
+For fixed capacity the [positive body frequency](extremal/positive-frequency.md) eventually decreases at every horizon. The [two-sided finite-to-limit estimate](extremal/finite-limit-error.md) bounds the absolute error by $O_k(1/T)$. Neither estimate settles every adjacent sign. [Review and replay](ordered-cuts/finite-search/review.md)
+
+OpenAI Codex developed and internally reviewed the certificates, code, formal arithmetic and manuscript. No external validation has been obtained.
+
+The [calibrated branch extension](ordered-cuts/root-extension.md) gives an exact cost formula and a quantitative obstruction to retaining a near-optimal shorter witness.

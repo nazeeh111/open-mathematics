@@ -1,0 +1,132 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.86in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,hyperref}
+\hypersetup{hidelinks}
+
+\newcommand{\val}{\operatorname{val}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\artifact}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/prophet-two-choice-pilot/problems/22-multi-unit-prophet-inequality/#1}{#2}}
+
+\title{An exact word game for finite iid prophet horizons}
+\author{Nazeeh Abdul-Hadi}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+
+\paragraph{Research direction and disclosure.}
+Nazeeh Abdul-Hadi selected ORd\H{o}s Problem 58, fixed the model with arbitrary nonnegative iid laws, and directed the investigation toward an exact reduction, reproducible comparisons, and explicit tests of proposed horizon couplings. OpenAI Codex materially contributed to the mathematical derivations, certificate discovery and replay, Lean checks, and manuscript preparation.
+
+For a known nonnegative iid law \(F\) of finite positive mean, write \(V_{n,k}(F)\) for the optimal expected reward from at most \(k\) irrevocable online selections in \(n\) draws. Write \(P_{n,k}(F)\) for the expected sum of the \(k\) largest draws and set \(\val(k,n)=\inf_F V_{n,k}(F)/P_{n,k}(F)\). The infimum ranges over laws separately at each horizon. Problem~58 asks whether \(\val(k,n+1)\le \val(k,n)\) for every \(n\ge k\ge1\)~\cite{ordos}. This note gives an exact rectangular recursion for every \(1\le k<n\), certifies the strict chain \(\val(2,2)>\cdots>\val(2,7)\), and exhibits an obstruction to one proposed projection. The general conjecture remains open.
+
+\section{An exact reduction to ordered cuts}
+
+Put \(m=n-k\). A decision word contains \(k\) ones for selections and \(m\) zeros for rejections. For words \(w,p\) let \(H(w,p)\) count selection ranks at which \(w\) selects strictly earlier than \(p\), and let \(J(w,p)\) count rejection ranks at which \(w\) rejects strictly earlier. Set
+\[
+ B_n(q)=\E\min\{k,\operatorname{Bin}(n,q)\},\qquad
+ L_n(w,p;q)= kq+(1-q)H(w,p)+qJ(w,p).
+\]
+For a word distribution \(\pi\) define \(R_n(\pi)=
+\inf_{p,\,0<q\le1}\E_{\pi}L_n(W,p;q)/B_n(q)\). Then
+\begin{equation}
+ \val(k,n)=\max_\pi R_n(\pi).
+ \label{eq:game}
+\end{equation}
+
+\paragraph{Quantile flow.}
+At a state \(s=(a,b)\), the policy has made \(a\) selections and \(b\) rejections. Let \(x_s\) be its visiting probability and \(y_s\) the mass on the selection edge. The states form a rectangle after requiring the policy to accept all remaining draws at \(b=m\), which can only increase reward and quantile coverage. At \(a=k\) every remaining draw is rejected. Every unit flow on this graph corresponds to a distribution on complete decision words. One can generate the distribution by using the transition probability \(y_s/x_s\) at each visited state of positive mass. The word distribution encodes state and transition probabilities for the coverage program, whose actual online policy uses the observed quantile. In that program the coverage at layer \(q\) is \(\sum_s\min\{y_s,qx_s\}\). Jiang, Ma, and Zhang's exact program optimizes the uniform-in-\(q\) coverage ratio against \(B_n(q)\)~\cite[Theorem 4.4]{jmz}.
+
+A cut chooses \(y_s\) at states \(s\in I\) and \(qx_s\) at the other states, omitting the terminal vertex. Restrict the interior portion of \(I\) to sets closed toward larger \(a\) and smaller \(b\). Include the exhausted boundary \(a=k\) and exclude the forced-selection boundary \(b=m\). Every cut sum bounds the coverage from above, so the exact quantile program implies necessity of these cut inequalities at any feasible ratio.
+
+\paragraph{Sufficiency.}
+Fix a law \(F\), and abbreviate \(V_{t,j}=V_{t,j}(F)\). For positive \(j\) write \(b_{t,j}=V_{t,j}-V_{t,j-1}\), with \(b_{t,0}=+\infty\). Set \(C(d)=\E(X-d)^+\) and \(C(+\infty)=0\). Bellman recursion gives
+\[
+ V_{t+1,j}=V_{t,j}+C(b_{t,j}),\qquad
+ b_{t+1,j}=b_{t,j}+C(b_{t,j})-C(b_{t,j-1}).
+\]
+The marginal values start at zero for \(j\ge1\). If the time-\(t\) row is nonincreasing in \(j\), the monotonicity of \(C\) gives \(b_{t,j}\le b_{t+1,j}\). The monotonicity of \(d+C(d)=\E\max(d,X)\) gives \(b_{t+1,j+1}\le b_{t,j}\). These inequalities propagate the row order and give interlacing.
+
+At an interior \(s=(a,b)\) put \(t=n-a-b\), \(j=k-a\), and \(d_s=b_{t-1,j}\). Interlacing gives \(d_{a,b+1}\le d_{a,b}\le d_{a+1,b}\) when the indicated states are interior. For a value level \(z>0\) use the cut containing interior states with \(d_s\ge z\), together with the exhausted boundary. On the forced-selection boundary put \(d_s=0\), since the future draws fit in the remaining capacity even after one selection. With \(q=\Prb(X>z)\), integration over \(z>0\) gives a contribution of
+\[
+ y_sd_s+x_s C(d_s)
+ =x_sV_{t,j}-(x_s-y_s)V_{t-1,j}-y_sV_{t-1,j-1}
+\]
+at each state with slots available. Exhausted states contribute zero. Flow conservation cancels all intermediate potentials, leaving \(V_{n,k}\). The right side of a trial inequality integrates to the trial ratio times \(P_{n,k}\), by counting the capped number of exceedances at each level. This establishes sufficiency for all integrable laws. The conservation step has a \artifact{ordered-cuts/lean/README.md}{Lean verification}.
+
+\paragraph{Words for cuts.}
+Let \(c_j\) be the number of zeros preceding selection \(j\) in comparator \(p\). The sequences \(0\le c_1\le\cdots\le c_k\le m\) describe all cuts above, with interior membership \(b<c_{a+1}\). On word \(w\), a selection is charged \(1\) when it occurs strictly before the corresponding selection of \(p\), and \(q\) otherwise. A rejection is charged \(q\) when it occurs strictly before the corresponding rejection of \(p\), and zero otherwise. These conditions follow from the cutoff \(b<c_{a+1}\), including its boundary choices. Thus the cut is exactly \(L_n\), proving~\eqref{eq:game}.
+
+\section{Local recursion on the rectangle}
+
+Represent a word distribution by
+\[
+ M_{a,b}=\Prb(\text{selection }a\text{ precedes rejection }b),
+ \qquad 1\le a\le k,\quad 1\le b\le m .
+\]
+These probabilities decrease in \(a\) and increase in \(b\), both weakly. Conversely, take any matrix with those orders in \([0,1]\), draw \(U\) uniformly on \([0,1]\), and put \(b-1\) zeros before selection \(a\) for the first \(b\) with \(U\le M_{a,b}\), or \(m\) zeros if there is no such \(b\). These counts are nondecreasing in \(a\), specify a complete word, and realize the matrix.
+
+With \(D_{0,b}=D_{a,0}=0\), the smallest excess over \(kq\) for a comparator prefix arriving at \((a,b)\) is
+\[
+ D_{a,b}(q)=\min\bigl\{D_{a-1,b}(q)+(1-q)M_{a,b},\
+                  D_{a,b-1}(q)+q(1-M_{a,b})\bigr\}.
+\]
+On the selection arrival edge, a strictly earlier selection of the same rank in the random word is equivalent to its occurrence before rejection \(b\). On the rejection edge, the complementary event gives a strictly earlier rejection. Initial axis steps cost zero. Hence \(\val(k,n)\) equals the maximum over these matrices of
+\(\inf_{0<q\le1}[kq+D_{k,m}(q)]/B_n(q)\).
+For each layer the recursion uses \(km\) cells. The same matrix must work across the entire continuum of layers. See the \artifact{ordered-cuts/rectangle.md}{rectangle derivation} and \artifact{ordered-cuts/separation.py}{exact cut separator}.
+
+\section{A calibrated dual}
+Take a finite joint law on a comparator word and a layer $Q\in[0,1]$. At vertex $(a,b)$ with both coordinates positive, let $I_{a,b}$ indicate a visit, and let $E_{a,b}$ and $Z_{a,b}$ indicate arrival via selection and rejection, respectively. Require
+\[
+\mathbb E E_{a,b}=\mathbb E[Q I_{a,b}]\qquad(1\le a\le k,\;1\le b\le m).
+\]
+The value is the infimum over these laws with positive denominator of
+\[
+\frac{k\mathbb E Q+\mathbb E[Q\sum_{a,b}Z_{a,b}]}{\mathbb E B_n(Q)}.
+\]
+Indeed, the expected cut is affine in the matrix, with coefficient $\mathbb E(E_{a,b}-QI_{a,b})$ at $M_{a,b}$. The mean constraints make it constant, so averaging the cut inequalities at a feasible optimum bounds the value by the displayed ratio.
+
+Conversely, fix a finite-support reward law with maximum $C>0$. Draw a uniform height $z$ in $(0,C)$ and use the Bellman cut above at layer $Q=\Pr(X>z)$. This defines a finite joint law because both the reward support and the set of Bellman thresholds are finite. The telescoping argument gives the same expected cut $V_{n,k}/C$ for every feasible matrix. The set of such matrices has nonempty interior in $\mathbb R^{km}$ by taking all order and boundary inequalities strict. Hence all coefficients vanish. The denominator equals the prophet value divided by $C$. Finite-support reward laws approximate the original infimum, for example by truncation and rounding down: both benchmark values change by at most $n\mathbb E|X-X'|$ for $X'$ coupled to $X$ by this approximation. For the online bound one can simulate an original observation conditional on each rounded observation, preserving independence across times, and implement the original decisions with the resulting total reward error. This proves the infimum formula. The same constant-payoff argument shows that permitting all real matrices in the cut inequalities preserves their optimal ratio.
+
+For any finite support of the dual, renormalize weights so that the denominator is one. Minimizing the numerator on that support is a linear program with $km$ homogeneous equality constraints and one normalization. A basic optimum therefore uses at most $km+1$ atoms. Attainment across supports is unnecessary. See the \artifact{ordered-cuts/calibrated-dual.md}{dual derivation} for the effect of holding the layer marginal fixed across horizons.
+
+\section{Two choices and rejection deletion}
+
+The \emph{Adjacent horizons} note~\cite{adjacent} establishes strict decrease at the first two adjacent steps for every capacity. For \(k=2\) this covers \(2\) to \(3\) and \(3\) to \(4\). From four to five draws there is a projection certificate. If \(D\) deletes a uniformly chosen zero of a five-draw word, it gives \(R_4(D\pi)\ge R_5(\pi)+7/10000\) for all \(\pi\). On each of forty layer intervals the \artifact{ordered-cuts/five-to-four/README.md}{five-to-four verifier} uses a tangent \(T(q)\ge B_4(q)\) at the left endpoint. For each comparator and endpoint with \(T(q)>0\), the projected cut divided by \(T(q)\) exceeds a rational convex combination of normalized five-draw rows by at least \(7/10000\), componentwise in the long word. Averaging against \(\pi\) and multiplying by \(T(q)\) gives an affine inequality that extends across the interval. At a zero tangent endpoint \(q=0\), the multiplied inequality follows from nonnegative cut counts.
+
+The \artifact{ordered-cuts/six-and-seven/README.md}{five-, six-, and seven-draw certificates} give:
+\[
+\begin{array}{c rr}
+\toprule
+n & \text{Lower bound on }\val(2,n) & \text{Strict upper bound on }\val(2,n)\\
+\midrule
+5 &0.891845    &0.891851\\
+6 &0.882855907 &0.8828582\\
+7 &0.876084159 &0.876090\\
+\bottomrule
+\end{array}
+\]
+The lower certificate for each horizon is a rational word distribution. For every comparator the slack has the form \(h+cq-rB_n(q)\). Concavity of \(B_n\) follows from \(B_n'(q)=n\Prb(\operatorname{Bin}(n-1,q)<k)\). Exact root counting and endpoint tests prove the convex slack is nonnegative on \([0,1]\). Each upper certificate averages normalized rows at rational positive layers with rational nonnegative weights summing to one. The worst normalized row for any strategy is bounded by this average, and the largest possible average is attained by an individual decision word. The verifier checks all such words using exact fractions. The three intervals are disjoint in decreasing order, giving both remaining steps through horizon seven.
+
+\paragraph{Failure of uniform deletion at seven draws.}
+For a distribution \(\pi\) on seven-draw words with two selections, now let \(D\) delete one of its five rejections uniformly. The \artifact{ordered-cuts/seven-to-six/README.md}{seven-to-six obstruction} specifies ten support words with integer masses in millionths. For each comparator its seven-draw slack at trial ratio \(867/1000\) has degree-seven Bernstein coefficients \(h+cj/7-(867/1000)\min(j,2)\), \(0\le j\le7\). Exact midpoint subdivision verifies nonnegativity on all 21 comparators using 89 intervals in total, so \(R_7(\pi)\ge867/1000\). At the six-draw comparator with zero-based selection times \((3,5)\) and \(q=53/100\), direct evaluation gives
+\[
+ R_6(D\pi)\le \frac{412885226500}{476377464279}<\frac{867}{1000}.
+\]
+Thus a uniform deletion can reduce an individual distribution's guarantee. Equations~\eqref{eq:game} and the independently certified bounds above separate this obstruction from the comparison between the two optimized guarantees.
+
+\begin{thebibliography}{9}
+\bibitem{ordos}
+ORd\H{o}s Problems, \emph{Monotonicity in \(T\) of the tight \(k\)-unit IID prophet ratio}, Problem 58, contributed by Will Ma.
+\href{https://ordos-problems.github.io/problems/kunit-prophet-iid-monotonicity-in-T.html}{Problem statement}.
+
+\bibitem{jmz}
+J. Jiang, W. Ma, and J. Zhang, \emph{Tightness without Counterexamples: A New Approach and New Results for Prophet Inequalities}.
+\href{https://arxiv.org/html/2205.00588v5}{arXiv:2205.00588v5}, \S4.
+
+\bibitem{adjacent}
+N. Abdul-Hadi, \emph{Adjacent horizons in the iid multi-unit prophet inequality}, 2 December 2026.
+\artifact{adjacent-horizons.pdf}{Companion note}.
+\end{thebibliography}
+
+\end{document}

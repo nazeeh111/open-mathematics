@@ -34,7 +34,7 @@ The listed result folders are defaults for new work. Existing folders containing
 | [18](#m18) | Qubit minimum-output-entropy additivity | `problems/18-qubit-entropy-additivity` |
 | [19](#m19) | Efficient convex tiles for the integer lattice | [Proof and verification](problems/19-integer-lattice-tiles/) |
 | [21](#m21) | Hebbian learning stability | `problems/21-hebbian-learning-stability` |
-| [22](#m22) | Multi-unit prophet inequality | — |
+| [22](#m22) | Multi-unit prophet inequality | [Partial · adjacent-horizon results](problems/22-multi-unit-prophet-inequality/) |
 | [23](#m23) | Polynomial-time proper learning of decision trees | [Partial result and checks](problems/23-decision-tree-learning/) |
 | [24](#m24) | P versus NP | [Open · robust retrieval bounds](problems/24-p-vs-np/) |
 | [25](#m25) | AME(8,6) on eight six-level systems | [Partial · 28 perfect cut pairs and seven-party extension tests](problems/25-ame-8-6/) |
@@ -375,6 +375,8 @@ Work in nazeeh111/open-mathematics under problems/21-hebbian-learning-stability.
 <a id="m22"></a>
 
 ### 22. Multi-unit prophet inequality
+
+**Partial result (3 December 2026).** Strict decrease holds for one choice at every horizon and for every capacity from $k$ through $k+3$ draws. All 136 pairs with shorter horizon at most 16 are certified. A [finite concave program](problems/22-multi-unit-prophet-inequality/extremal/beta-potentials/README.md) also certifies two choices from 17 to 18 and 50 to 51 draws, and three choices from 45 to 46 draws. A [policy projection](problems/22-multi-unit-prophet-inequality/extremal/beta-potentials/deletion-window.md) settles the coverage comparison outside a shrinking range of quantiles. [Uniform rejection deletion](problems/22-multi-unit-prophet-inequality/ordered-cuts/deletion-coupling/uniform/README.md) fails for all optimal two-selection policies at four finite horizons. [One rank rule](problems/22-multi-unit-prophet-inequality/ordered-cuts/rank-repair/family/README.md) repairs all four transfers. The [balanced odds transform](problems/22-multi-unit-prophet-inequality/extremal/beta-potentials/odds-transport/asymptotic.md) preserves normalized prophet excess but can raise individual ratios for arbitrarily large horizons. A [uniform finite-horizon bound](problems/22-multi-unit-prophet-inequality/near-capacity/growing-rejections.md) forces order $\sqrt R$ strict decreases among the first $R\le k$ steps. An exact rectangular recursion covers every finite pair. [Asymmetric stability](problems/22-multi-unit-prophet-inequality/extremal/beta-potentials/stability.md) quantifies the adjacent-horizon error incurred by a near optimizer. The [normalized limiting worst-case law](problems/22-multi-unit-prophet-inequality/extremal/uniqueness.md) is unique at every nontrivial horizon and satisfies an exact binomial identity. The same-optimizer comparison holds for one choice. A [two-to-three-draw obstruction](problems/22-multi-unit-prophet-inequality/ordered-cuts/root-extension.md) quantifies the loss from retaining a near-optimal conditional dual. [Proofs and certificates](problems/22-multi-unit-prophet-inequality/). A [fixed-call extension](problems/22-multi-unit-prophet-inequality/extremal/atom-transfer/fixed-calls.md) optimizes the next-horizon upper bound over $k$ additional variables. The general conjecture remains open here.
 
 **Source links:** <https://ordos-problems.github.io/api/problems.json> · <https://arxiv.org/html/2205.00588> · <https://www.evidencepress.org/releases/iid-multiunit-prophet-limits/>
 

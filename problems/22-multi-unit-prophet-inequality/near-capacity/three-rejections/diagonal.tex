@@ -1,0 +1,132 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\hypersetup{hidelinks}
+
+\newtheorem{theorem}{Theorem}
+\newcommand{\val}{\operatorname{val}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\artifact}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/prophet-two-choice-pilot/problems/22-multi-unit-prophet-inequality/#1}{#2}}
+\newcommand{\here}[2]{\artifact{near-capacity/three-rejections/#1}{#2}}
+
+\title{From two forced rejections to three in the iid prophet inequality}
+\author{Nazeeh Abdul-Hadi}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+
+\paragraph{Research direction and disclosure.}
+Nazeeh Abdul-Hadi selected ORd\H{o}s Problem~58, specified the unrestricted iid model and the verification standards, and directed the extension to the next near-capacity diagonal. OpenAI Codex materially contributed to the mathematical reductions, construction and search for witnesses, exact arithmetic certificates, Lean checks, internal review, and manuscript preparation.
+
+Let \(V_{n,k}(X)\) denote the maximal expected sum of at most \(k\) irrevocable online selections from \(n\) observations of a known iid nonnegative law \(X\) of finite positive mean. The decision maker sees the current reward before deciding. Let \(P_{n,k}(X)\) be the expected sum of the \(k\) largest observations and put \(\val(k,n)=\inf_X V_{n,k}(X)/P_{n,k}(X)\). Problem~58 asks whether \(\val(k,n)\) is nonincreasing in \(n\) at each fixed \(k\)~\cite{ordos}. The preceding note~\cite{adjacent} establishes the first two adjacent comparisons for every capacity. The result here covers one additional diagonal. The general conjecture remains open.
+
+\begin{theorem}
+For every integer \(k\ge1\),
+\[
+\val(k,k+3)<\val(k,k+2).
+\]
+\end{theorem}
+
+\section{Bounded additive savings}
+
+Write \(b_{N,r}\) for the supremum of \(P_{N,r}(Y)-V_{N,r}(Y)\) over iid laws \(Y\) supported on \([0,1]\). When \(N=k+r\), accepting exactly \(k\) values amounts to rejecting \(r\). A nonnegative-reward policy may fill its quota. For a bounded law \(Y\), set \(X=1-Y\). If \(J\) is the set of \(r\) rejected positions, then the accepted \(X\) sum is \(\sum_i X_i-r+\sum_{i\in J}Y_i\). Both online and offline policies therefore maximize the corresponding \(Y\) savings. In particular the additive gaps agree and \(P_{N,k}(X)\le N\).
+
+In the opposite direction, normalize an arbitrary admissible law \(X\) to unit mean and set \(Y=(1-X)^+\). Use an \(r\)-selection policy for \(Y\) on the first \(N-r\) draws, rejecting only positive-savings selections. Make up any outstanding rejections among the last \(r\) draws without examining them. Their conditional expected cost is one per rejection. The prophet's discarded cost is at least \(r\) minus the sum of the top \(r\) savings on all \(N\) draws. Uniformly omitting \(r\) positions from the full sample loses at most \(r^2/N\) in that sum in expectation, since each top position contributes at most one and is omitted with probability \(r/N\). The prophet on \(X\) has expected reward at least \(N-r\). Taking the relevant suprema gives the sandwich
+\begin{equation}
+b_{N,r}\ \le\ N[1-\val(N-r,N)]\
+\le\frac{N}{N-r}\left(b_{N-r,r}+\frac{r^2}{N}\right).
+\label{eq:sandwich}
+\end{equation}
+The case \(X=0\) almost surely in the bounded construction has zero additive gap and can be omitted.
+
+\section{Explicit large-capacity separation}
+
+\paragraph{Two selections.}
+The \here{two-savings/README.md}{eight-phase policy and rational replay} give
+\begin{equation}
+b_{n,2}\le 0.188+\frac{5}{n-9}\qquad(n>9).
+\label{eq:two}
+\end{equation}
+Run a rate-\(n\) Poisson process of iid marks for time one and realize each value by an upper-uniform quantile \(U\), randomizing inside atoms. In the eight equal phases the acceptance rates for one slot are \((1.1,1.1,1.3,1.4,1.6,3.0,4.2,6.2)\) and for two slots are \((1.9,2.3,2.6,3.4,3.7,4.8,5.2,8.9)\). Accept if \(nU\) is at most the current rate. At layer \(z=nq\), write \(A(z)\) for the expected selected count and \(B(z)=2-(2+z)e^{-z}\) for the Poisson prophet count.
+
+The replay considers proposals with \(nU\le9\). In each phase it sums the visiting masses for proposal counts \(0\) through \(16\), underestimating the count probabilities and the state masses with rational rounding. A proposal at rates \(a_1,a_2\) contributes \([h_2\min(z,a_2)+h_1\min(z,a_1)]/9\) when \(h_j\) is the visiting mass for \(j\) slots. The replay checks the lower coverage against \(B\) on the grid of spacing \(1/20\) in \([0,9]\) with an allowance \(1/3200\) for interpolation, since \(|B''|\le1\) and coverage is concave. It also checks \(2-A(9)<0.188\) for the upper tail. Thus the layer deficit is uniformly below \(0.188\).
+
+The finite online optimum dominates this Poisson policy. Revealing the arrival schedule gives conditional optimum \(V_{J,2}\) with \(J\sim\operatorname{Pois}(n)\), and the finite Bellman value is concave in the draw count by marginal interlacing~\cite{adjacent}. At \(z\le9\), the finite prophet exceeds \(B(z)\) by at most
+\[
+(2+z)e^{-z}\frac{z^2}{2(n-z)}\le\frac{5}{n-9},
+\]
+using the logarithm bound on \((1-z/n)^n\), followed by \(e^z\ge z^2/2\) and \(e^z\ge z^3/6\). Beyond \(9\) its count is at most two. Integrating over the unit reward interval proves~\eqref{eq:two}.
+
+\paragraph{Three selections.}
+At horizon \(N\) use the \here{upper-instance/README.md}{four-tier law} with reward--intensity pairs
+\[
+(0.321,2.503),\quad(0.475,1.938),\quad(0.582,1.015),\quad(1,1.696).
+\]
+Each positive reward has probability equal to its intensity divided by \(N\), and the remaining mass is at zero. The decimals in these pairs are exact. Let \(\Lambda\) be the total intensity and \(W\) the first moment of the intensity measure. The online value vector after \(L\) draws of the \(L\)-draw version is obtained by \(L\) steps of \(T_h(v)=v+hF(v)\) with \(h=1/L\) and
+\[
+F_j(v)=\sum_i\lambda_i(a_i-v_j+v_{j-1})^+ \quad (j=1,2,3),\qquad F_0(v)=0 .
+\]
+The map is order-preserving and nonexpansive when \(h\Lambda\le1\), by its convex-combination representation using \(\max(v_j,a_i+v_{j-1})\). Along a uniform orbit the slot marginals increase in time, so \(F_j\) decreases and is bounded by \(W\). Comparing \(N\) and \(M\) steps with their common \(NM\)-step refinement bounds the \(N\)-step value above by the \(M\)-step value plus \(3W/N\). Indeed, each fine block is dominated by its coarse step. Its norm error is at most the coarse step length times the sum of the drops of the three coordinate drifts in that block. These drops telescope.
+
+For any layer with total intensity \(\lambda\), the binomial capped count dominates the Poisson capped count by concavity, replacing each Bernoulli\((\lambda/N)\) with Poisson\((\lambda/N)\). The latter capped expectation is \(3-e^{-\lambda}(3+2\lambda+\lambda^2/2)\). The verifier evaluates a lower bound using the reciprocal of the degree-40 positive Taylor sum for \(e^\lambda\) as an upper bound on \(e^{-\lambda}\). It bounds the \(M=16384\) Bellman steps from above by rounding each step upward on the \(10^{-12}\) grid. The \here{lean/HardLaw.lean}{Lean file} checks a separate 512-step endpoint and the arithmetic for a gap above $0.22$, also sufficient here. The exact rational replay shows \(P_{N,3}(Y)-V_{N,3}(Y)>0.222\) for every \(N\ge10000\) after charging \(3W/N\).
+
+For \(k\ge10000\), \eqref{eq:sandwich} and \eqref{eq:two} give relative regret below \(0.19/k\) at horizon \(k+2\). The complemented three-selection law gives relative regret above \(0.222/(k+3)>0.19/k\) at horizon \(k+3\). This proves the large-capacity part.
+
+\section{Finite ranges}
+
+\paragraph{Capacities \(70\le k<10000\).}
+The \here{moderate/README.md}{finite bridge} verifies \(b_{k,2}\le 47/250\) using an eight-phase policy on exactly \(k\) observations. Within a phase of length \(L\) with thresholds \(\alpha>\eta\) for two and one remaining slots, respectively, the endpoint masses are
+\[
+u_2'=u_2(1-\alpha)^L,\quad
+u_1'=u_1(1-\eta)^L+\frac{\alpha u_2}{\alpha-\eta}
+\bigl[(1-\eta)^L-(1-\alpha)^L\bigr].
+\]
+The expected phase selections in the respective states are \(u_2-u_2'\) and \(u_1+u_2-u_2'-u_1'\). Their layer contributions multiply these counts by \(\min(1,q/\alpha)\) and \(\min(1,q/\eta)\), respectively. The replay uses outward-rounded powers and the same \(1/3200\) interpolation allowance on a grid of spacing \(1/20\) in \(z=kq\), since the finite benchmark's scaled second derivative also has absolute value at most one. Above the largest threshold it bounds the prophet by two.
+
+For the short-horizon rejection policy a single additional draw after \(t\) observations adds at most \(15/[16(t-1)]\) to the expected top-two savings. At layer \(q\) the increment is \(q(1+(t-1)q)(1-q)^{t-1}\). Bound it by \(x(1+x)e^{-x}/(t-1)\) with \(x=(t-1)q\), and use \(xe^{-x}\le1/e\), \(x^2e^{-x}\le4/e^2\), and \(e\ge8/3\). Thus the short relative regret is at most \(D_k/k\), where
+\[
+D_k=\frac{47}{250}+\frac{15}{16}\left(\frac1{k-1}+\frac1k\right).
+\]
+The replay checks the long law's additive gap above \(D_k\), using the exact finite prophet and rounded Bellman recursion for \(k+3<600\) and the Poisson and refinement bounds otherwise. Its complemented prophet is below \(k\), since \(\E\sum X_i=k+3-W\) with \(W=4.010743>3\). The long relative regret is therefore strictly greater than \(D_k/k\).
+
+\paragraph{Capacities \(2\le k\le69\).}
+The \here{small/README.md}{small-capacity verifier} works with the \artifact{ordered-cuts/README.md}{ordered-cut form} of the exact quantile program of Jiang, Ma, and Zhang~\cite{jmz}, as reduced in the \artifact{ordered-cuts/word-game.pdf}{word-game note}. Set \(n=k+2\). Represent a short decision word by its two zero-based rejection times \((u,v)\) and a comparator by \((s,t)\). The numbers of strictly earlier choices at matching selection and rejection ranks are
+\[
+H=(\min(u,t-1)-s)^++(v-t)^+,\qquad
+J=\mathbf1_{\{u<s\}}+\mathbf1_{\{v<t\}}.
+\]
+Both depend additively on \(u,v\). The supplied rational marginals \(A_i=\Prb(u\le i)\), \(C_i=\Prb(v\le i)\) couple to \(u<v\) by common inverse quantiles because \(C_0=0\) and \(C_i\le A_{i-1}\). For a trial ratio \(\rho\), every comparator therefore reduces to checking
+\[
+\E H+(k-\E H+\E J)q-\rho B_{n,k}(q)\ge0 \quad (0\le q\le1),
+\qquad B_{n,k}(q)=nq-nq^{n-1}+(n-2)q^n .
+\]
+The slack is convex. The verifier either finds a nonnegative derivative at zero and checks that endpoint, or brackets the minimum by derivative signs and checks a tangent lower bound on the bracket. This certifies the short lower ratio. For each long horizon it checks a strict upper ratio on a finite law by evaluating the optimal Bellman recursion and capped binomial prophet. Separate laws cover \(k=2,\ldots,5\). The same four-tier law covers \(k=6,\ldots,69\). At \(k=1\) the \artifact{single-unit.md}{single-selection theorem} gives the comparison~\cite{adjacent}.
+
+\section{The fixed-rejection Poisson constants}
+
+For each fixed \(r\), let \(\gamma_r\) be the supremal additive top-\(r\) regret over finite-intensity Poisson processes of marks in \([0,1]\) on unit time. The \artifact{near-capacity/fixed-rejections.md}{fixed-rejection limit proof} gives
+\[
+b_{N,r}\longrightarrow\gamma_r,\qquad
+N[1-\val(N-r,N)]\longrightarrow\gamma_r .
+\]
+For fixed intensity, the sparse iid laws converge in both benchmarks by partitioning time into cells. Multiple arrivals in one cell contribute a vanishing total expected difference. The refinement comparison places the Poisson online optimum below the discrete optimum. For the opposite bound uniform over discrete laws, Poissonize with total rate \(N\), then compare capped counts by replacing the Bernoulli hits one by one. Conditionally on fewer than \(r\) other hits the error per replacement is at most \(q^2/2\). The probability of this conditioning event is at most \(e^{r-1-(1-e^{-1})(N-1)q}\), uniformly over the replacement stage. Summation gives \(O_r(1/N)\) uniformly in the layer \(q\), which integrates on the unit reward interval. This proves the first limit. Equation~\eqref{eq:sandwich} proves the second.
+
+The two- and three-selection certificates give \(\gamma_2\le0.188<0.222<\gamma_3\). Such a strict ordering generally implies eventual strict comparison on the corresponding near-capacity diagonals. The finite checks above cover the remaining capacities for this particular pair. No ordering of the Poisson constants for arbitrary consecutive \(r\) is used.
+
+\begin{thebibliography}{9}
+\bibitem{ordos}
+ORd\H{o}s Problems, \emph{Monotonicity in \(T\) of the tight \(k\)-unit IID prophet ratio}, Problem 58, contributed by Will Ma.
+\href{https://ordos-problems.github.io/problems/kunit-prophet-iid-monotonicity-in-T.html}{Problem statement}.
+
+\bibitem{jmz}
+J. Jiang, W. Ma, and J. Zhang, \emph{Tightness without Counterexamples: A New Approach and New Results for Prophet Inequalities}.
+\href{https://arxiv.org/html/2205.00588v5}{arXiv:2205.00588v5}, \S4.
+
+\bibitem{adjacent}
+N. Abdul-Hadi, \emph{Adjacent horizons in the iid multi-unit prophet inequality}, 2 December 2026.
+\artifact{adjacent-horizons.pdf}{Companion note}.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,19 @@
+# A compact exact adversary for each fixed horizon
+
+Fix $n\ge k\ge1$. Let $s=k(n-1)+2$. Consider probability laws $Y$ on at most $s$ points of $[0,n]$, with mean $m\le1$, and set $c=1-m$. Define $D_{0,j}=D_{t,0}=0$ and
+$$D_{t+1,j}=\mathbb E\max(D_{t,j},Y+D_{t,j-1})+c \quad(1\le j\le k).$$
+Let $P(Y)$ be the expected top-$k$ sum of $n$ independent copies of $Y$. Then
+$$\mathrm{val}(k,n)=\min_Y\frac{D_{n,k}}{P(Y)+nc}.$$
+Here $c$ represents mean carried by increasingly rare large observations. This is a minimum on a compact parameter set even if the original optimal law does not exist.
+
+**From a compact parameter to ordinary laws.** For $0<e<1$, use $Y$ with probability $1-e$ and otherwise return $H_e=c/e+m$. This has mean one. If $c=0$, simply use the body law itself. For $c>0$, $H_e$ eventually exceeds $n$ and every Bellman threshold (each continuation value is at most $n$ since the draws have unit mean). In the Bellman update the exceptional contribution converges to $c$ and the bounded-body terms converge by induction. This gives exactly $D$. For the prophet, the event of no exceptional observation contributes a term tending to $P(Y)$. Exactly one occurs with probability $ne(1-e)^{n-1}$, on which its contribution tends in expectation to $nc$ and the bounded observations contribute $O(e)$. Two or more have probability $O(e^2)$ and total conditional payoff at most $n\max(n,H_e)$. This proves the indicated ratio is approached by admissible laws.
+
+**From an arbitrary law to a compact parameter.** Normalize $\mathbb E X=1$. Compute its Bellman values $V_{t,j}$ and place nodes at $0,n$ and at every threshold $V_{t,j}-V_{t,j-1}$ for $1\le t<n$ and $1\le j\le k$. They lie in $[0,n]$ by monotonicity in capacity and $0\le V_{t,j}\le t$. Clip $X$ at $n$ and round to its neighboring nodes with probabilities chosen to preserve the clipped value conditionally in expectation. This gives the body $Y$; $c=\mathbb E(X-n)^+$. For any threshold $b$ on this grid,
+$$\mathbb E(X-b)^+=\mathbb E(Y-b)^++c.$$
+For every grid node $b$, the function $x\mapsto (x-b)^+$ is affine between successive nodes, and clipping removes exactly $c$ above every node. The Bellman recurrence now gives $D_{t,j}=V_{t,j}$ by induction, including the first update with threshold zero.
+
+Clipping the original $n$ observations decreases their top-$k$ sum by at most the sum of the clipped excesses, of expectation $nc$. Rounding the clipped draws independently can only increase the expected top-$k$ sum, by conditional Jensen, since the sum of the $k$ greatest coordinates is a maximum of linear functions. Thus $P(X)\le P(Y)+nc$, giving the opposite infimum inequality.
+
+**Attainment and fixed-pair decision.** Parametrize $Y$ by $s$ ordered locations and a probability simplex, permitting duplicates and zero weights. Imposing mean at most one preserves compactness. The denominator is at least $m+nc\ge1$ (the prophet dominates the first body draw). All values are continuous in the parameters. They are semialgebraic over the rationals: each Bellman step uses finite sums, products and maxima, and the finite sample sum for the prophet has the same form. Quantifier elimination over real closed fields therefore gives an exact decision procedure for each specified adjacent pair, and each finite-horizon value is real algebraic. For example a strict violation is equivalent to the existence of a compact short-horizon parameter whose ratio lies strictly below the ratio of **every** compact long-horizon parameter. Compact attainment is essential for that strict test. The procedure supplies no cutoff reducing the universal horizon claim to finitely many tests.
+
+The [Jiang–Ma–Zhang program](https://arxiv.org/html/2205.00588v5) offers a complementary finite flow representation. The [one-rejection computation](one-rejection/README.md) exploits the much smaller threshold array when only one rejection is needed.
