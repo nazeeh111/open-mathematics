@@ -155,3 +155,21 @@ Indeed the Walsh expansion of an arbitrary placement is p(i,z)=Σχ χ(z)vᵢ,χ
 Conversely, for every distinct pair of positions in the same fiber and each d, the difference of their normal coordinates is a nonzero linear functional on the product of the mode spaces: some marked character distinguishes their indices. Choose mode vectors outside the finite union of the resulting proper hyperplanes. Add a small multiple of the resulting placement to the original base drawing pulled back to the cover. In distinct fibers whose base points have different normal coordinates, sufficiently small perturbation preserves the inequality. If distinct fibers have the same base normal coordinate, they are paired by the corresponding base matching, by the supporting-line hypothesis. Each point in the first fiber has the same normal coordinate as its prescribed neighbor in the second. Within-fiber separation makes this neighbor unique. Taking the perturbation small also keeps vertices of different base fibers distinct. This proves sufficiency.
 
 The [fourth-truncation replay](truncated_quartic.py) tests this condition from below by checking the span of characters with a nonzero normal component in its particular rational solutions, for all 512 base vertex/direction pairs. In fact the replay extracts six independent characters whose sampled normal components are nonzero at every one of the 512 pairs. Those six modes already suffice in the generic perturbation proof. It checks the final integer drawing separately. A failed span test using only one sampled vector per character would require testing the full spaces for necessity. This criterion concerns drawings with clear supporting lines and a fixed coloring. Ordinary slope number permits other colorings and collinear vertices outside edge segments.
+
+### All intermediate binary quotients of the fourth truncation
+
+Keep the four alternating color assignments and their four basic directions fixed. Of the 2,825 subgroups K of the six-dimensional binary fiber V of G₄→G₃, exactly **1,666** quotient Cayley graphs G₄/K admit a drawing respecting the assignments. This count is by subgroup, so isomorphic abstract graphs can be represented more than once. Every successful case admits clear supporting lines. In each of the other 1,159 cases even distinctness of vertex positions fails under the assignments.
+
+| Dimension of V/K | Admit | Exclude |
+|---:|---:|---:|
+| 0 | 1 | 0 |
+| 1 | 27 | 36 |
+| 2 | 245 | 406 |
+| 3 | 763 | 632 |
+| 4 | 567 | 84 |
+| 5 | 62 | 1 |
+| 6 | 1 | 0 |
+
+To verify, use the dual subspace U consisting of characters trivial on K. These are exactly the modes that descend to the quotient. Rational row reduction on the cubic base finds that 36 of the 63 nontrivial characters have zero solution space. For each of the other 27, an explicit rational solution has nonzero normal component at every base vertex for every color. Thus for every U the drawing exists if those of the 27 characters in U span U, by the lifting criterion. If their span is proper, all solutions on this quotient factor through a smaller fiber, since *all* remaining nontrivial modes vanish identically. A common nonzero shift then fixes both coordinates at every fiber point. This proves the stronger collision claim.
+
+The [replay](truncation_quotients.py) enumerates the binary subspaces, checks dimensions of the mode spaces using exact elimination and checks each positive witness. The single excluded dimension-five case is a 4,096-vertex quotient of the four-slope 8,192-vertex example. This exhibits failure of descent for the inherited coloring. Its ordinary slope number may still be four with different assignments. The calculation ranges over quotients between the third and fourth truncations and gives no test outcome for the fifth.

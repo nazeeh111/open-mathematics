@@ -61,7 +61,7 @@ def mode(character, labels, transitions, rng):
     values = [Fraction(rng.randrange(1, 10**17)) for _ in range(256)]
     for pivot, row in sorted(pivots.items(), reverse=True):
         values[pivot] = -sum(a*values[t] for t, a in row.items() if t != pivot)
-    return values
+    return values, 256-len(pivots)
 
 
 def verify_normal_separation(modes, base_order):
@@ -88,7 +88,7 @@ def verify_normal_separation(modes, base_order):
 def drawing():
     reps, labels, transitions = cubic_fibers()
     rng = Random(11)
-    modes = [mode(c, labels, transitions, rng) for c in range(64)]
+    modes = [mode(c, labels, transitions, rng)[0] for c in range(64)]
     verify_normal_separation(modes, len(reps))
     denominator = lcm(*(a.denominator for v in modes for a in v))
     modes = [[int(a*denominator) for a in v] for v in modes]
