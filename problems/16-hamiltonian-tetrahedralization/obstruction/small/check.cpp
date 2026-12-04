@@ -149,7 +149,9 @@ struct Map {
 int main(int argc, char** argv) {
     require(argc == 4, "usage: check ORDER MIN_DEGREE EXPECTED_COUNT");
     int order = std::stoi(argv[1]), min_degree = std::stoi(argv[2]);
-    long long expected = std::stoll(argv[3]), total = 0, simplicial = 0, fans = 0;
+    bool shard = std::string(argv[3]) == "--shard";
+    long long expected = shard ? 0 : std::stoll(argv[3]);
+    long long total = 0, simplicial = 0, fans = 0;
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
     std::string word;
@@ -167,6 +169,6 @@ int main(int argc, char** argv) {
         ++total;
         simplicial += map.count == 2*n-4;
     }
-    require(std::cin.eof() && total == expected, "incomplete input or unexpected count");
+    require(std::cin.eof() && (shard || total == expected), "incomplete input or unexpected count");
     std::cout << order << ' ' << min_degree << ' ' << total << ' ' << simplicial << ' ' << total-simplicial << ' ' << fans << '\n';
 }
