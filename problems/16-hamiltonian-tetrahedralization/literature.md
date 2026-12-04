@@ -21,3 +21,5 @@ The 3 December 2026 recheck of [TOPP 29](https://topp.openproblem.net/p29) and t
 On 4 December 2026, [TOPP 29](https://topp.openproblem.net/p29) continued to list the unrestricted question as open. The belt result in this folder assumes a chain of polygonal sections.
 
 A further 4 December check of the convex vertex-only question found no unrestricted resolution. The [we-solve entry](https://we-solve.github.io/problems/hamiltonian-tetrahedralizations/) lists an exploration and a cyclic-polytope partial result. Neither is a universal resolution.
+
+The December 4 status check for the [inner-graph result](descent/inner-unicyclic.md) and the [order-16 census](obstruction/small/) again found the exact question listed as open. The two bounds allow coplanar vertices on facets. The published 20-hull-vertex bound of Escalona, Fabila-Monroy and Urrutia assumes general position. [Problem 29](https://topp.openproblem.net/p29) · [Authors’ paper](https://arxiv.org/abs/1210.5484)
