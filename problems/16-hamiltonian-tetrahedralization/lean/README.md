@@ -153,3 +153,7 @@ This subproject uses Lean 4.19.0 and the mathlib revision pinned in its [Lake fi
 ## Joining the two cycles in a forest chamber
 
 Run `lean ForestSwitch.lean` with Lean 4.19.0. For disjoint injective vertex orders, the [square-switch proof](ForestSwitch.lean) gives exact coverage, injectivity and an equivalence describing all directed cyclic adjacencies in their concatenation. The axiom audit uses only `propext`, `Quot.sound` and `Classical.choice`. The [geometric argument](../descent/inner-forest.md) supplies the two rows, the cross edges, the convex cuts and the gluing of tetrahedralizations.
+
+## A degree-five insertion with a fixed exterior
+
+With Lean 4.19.0 run `lean FrozenInsertion.lean`. The [finite certificate](FrozenInsertion.lean) verifies the affine arithmetic, exhaustive subset test and free-end path failure of all eight candidates. It also verifies the marked path attaining one omitted cell. The [geometric proof and coordinate constructor](../degree4/pentagon_search/chains.md) apply the finite obstruction to an arbitrary chain.

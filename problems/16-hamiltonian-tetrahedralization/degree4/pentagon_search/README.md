@@ -36,3 +36,7 @@ The sole feasible pairing would join the two sides of the exterior cell $234q$ t
 ```
 
 Run `python3 verify.py` in this directory without optimization flags. It checks determinant signs, old and new hull incidence, both stated paths and their geometric tilings. It uses the exact rational whole-hull enumerator and filters completed tetrahedralizations by the exterior cells. For each filling and each pairing it tests every cell permutation and every nonempty split into two ordered paths. The count therefore does not depend on any particular flip sequence, pulling apex, subdivision rule, or path heuristic. This is a finite local obstruction. [Proof of enumerator completeness](../../obstruction/README.md)
+
+## Free endpoints and unbounded exterior changes
+
+A [ten-vertex extension](frozen.py) forces at least one original exterior cell to disappear even when both ends of the new Hamiltonian path can be chosen freely. The [separated copies](chains.md) make that cost additive for simultaneous insertions and give the exact flip distances from the placing extension and the enlarged cone.
