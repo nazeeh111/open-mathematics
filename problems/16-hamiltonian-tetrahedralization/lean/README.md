@@ -157,3 +157,9 @@ Run `lean ForestSwitch.lean` with Lean 4.19.0. For disjoint injective vertex ord
 ## A degree-five insertion with a fixed exterior
 
 With Lean 4.19.0 run `lean FrozenInsertion.lean`. The [finite certificate](FrozenInsertion.lean) verifies the affine arithmetic, exhaustive subset test and free-end path failure of all eight candidates. It also verifies the marked path attaining one omitted cell. The [geometric proof and coordinate constructor](../degree4/pentagon_search/chains.md) apply the finite obstruction to an arbitrary chain.
+
+## Removing one vertex of the 84-point obstruction
+
+Run `lean Deletion84.lean` under Lean 4.19.0. The [coordinate and incidence proof](Deletion84.lean) checks 162 strict supporting triangles after deleting vertex 6 and the exact 158-cell order at apex 30. The [written proof](../degree4/deletion84.md) links Euler saturation and convex coning to these checks.
+
+[ClusterContraction.lean](ClusterContraction.lean) verifies the three-contact path-cover contraction used in the [two-round stacking identity](../gluing/two-stacking-rounds.md). It starts with the tagged path visits and their contact data.

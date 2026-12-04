@@ -16,3 +16,5 @@ In fact the minimum over all apices after full stacking is exactly min_f pc(H−
 Run `python3 gluing/stacked-cones.py` from the problem folder for a direct comparison of both formulas against optimal vertex orders for every stacking subset of a tetrahedron.
 
 Nazeeh Abdul-Hadi selected the unrestricted question and its all-mesh standard. OpenAI Codex developed the path-cover formulas. They decide the pulling subproblem; the unrestricted tetrahedralization problem remains open. These formulas are written proofs outside Lean.
+
+After [two full stacking rounds](two-stacking-rounds.md), the best pulling path-cover number is exactly the path-cover number of the initial full boundary.
