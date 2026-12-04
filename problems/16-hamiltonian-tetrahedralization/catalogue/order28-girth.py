@@ -8,7 +8,7 @@ from collections import Counter
 from itertools import combinations
 from pathlib import Path
 from runpy import run_path
-from string import ascii_letters
+from string import ascii_letters, digits
 import json
 import sys
 
@@ -16,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 face_data = run_path(str(HERE.parent / "specialization/catalogue/check_cover.py"))["face_data"]
 sys.path.insert(0, str(HERE))
 has_spanning_cycle = run_path(str(HERE / "aedge16.py"))["has_spanning_cycle"]
-N = 52
+ALPHABET = ascii_letters + digits
 
 
 def check(test, message):
@@ -67,10 +67,10 @@ def cyclic_four(rot, faces):
             for u in rot[v]:
                 if u in f:
                     owners.setdefault(frozenset((u, v)), set()).add(i)
-    check(len(owners) == 78 and all(len(p) == 2 for p in owners.values()),
+    check(len(owners) == 3 * len(rot) // 2 and all(len(p) == 2 for p in owners.values()),
           "incorrect edge-face incidences")
     cross = {frozenset(v): e for e, v in owners.items()}
-    check(len(cross) == 78, "dual parallel edges")
+    check(len(cross) == len(owners), "dual parallel edges")
     dual = {i: set() for i in faces.values()}
     for u,v in cross:
         dual[u].add(v)
@@ -98,7 +98,7 @@ def cyclic_four(rot, faces):
 def normalized(records):
     data = bytearray(b'>>planar_code<<')
     for rot in records:
-        data.append(N)
+        data.append(len(rot))
         for r in rot.values():
             r = min(r[i:]+r[:i] for i in range(3))
             data.extend(v+1 for v in r)
@@ -106,21 +106,24 @@ def normalized(records):
     return bytes(data)
 
 
-def run(directory=None):
+def run(directory=None, *, primal_order=28):
+    n = 2 * primal_order - 4
+    expected = {28: {'m5c4x': 6, 'c5': 6},
+                29: {'m5c4x': 12, 'c5': 2}}[primal_order]
     types = set()
     families = {'m5c4x': [], 'c5': []}
     paths = Counter()
-    for record in json.loads((HERE/'order28-girth.json').read_text()):
+    for record in json.loads((HERE/f'order{primal_order}-girth.json').read_text()):
         family = record['family']
-        rot = {i:tuple(ascii_letters.index(c) for c in row)
+        rot = {i:tuple(ALPHABET.index(c) for c in row)
                for i,row in enumerate(record['rotation'].split())}
-        check(len(rot) == N and all(len(set(row)) == len(row) == 3 and i not in row
+        check(len(rot) == n and all(len(set(row)) == len(row) == 3 and i not in row
               and all(i in rot[j] for j in row) for i,row in rot.items()), "invalid cubic graph")
         for blocked in combinations(rot,2):
             start = next(v for v in rot if v not in blocked)
-            check(len(component(rot,start,absent=blocked)) == N-2, "not three-connected")
+            check(len(component(rot,start,absent=blocked)) == n-2, "not three-connected")
         turns, faces, neighbors = face_data(rot)
-        check(len(faces)==28 and min(map(len,faces))>=5, "genus or degree mismatch")
+        check(len(faces)==primal_order and min(map(len,faces))>=5, "genus or degree mismatch")
         check(cyclic_four(rot,faces) == (family=='m5c4x'), "incorrect family")
         check(not has_spanning_cycle(list(rot.values())), "Hamiltonian graph")
         code = canonical(rot)
@@ -128,8 +131,8 @@ def run(directory=None):
         types.add(code)
         good = set()
         for entry in record['certificates']:
-            face, path = ([ascii_letters.index(c) for c in part] for part in entry.split())
-            check(sorted(face+path) == list(range(N)), "partition mismatch")
+            face, path = ([ALPHABET.index(c) for c in part] for part in entry.split())
+            check(sorted(face+path) == list(range(n)), "partition mismatch")
             check(all(turns[face[i-1],v][1]==face[(i+1)%len(face)] for i,v in enumerate(face)),
                   "invalid facial walk")
             check(all(v in rot[u] for u,v in zip(path,path[1:])), "invalid path edge")
@@ -138,22 +141,22 @@ def run(directory=None):
         check(all(good-bad for bad in neighbors), "uncovered fan center")
         families[family].append(rot)
     for family, records in families.items():
-        check(len(records)==6, "incorrect published isomorphism-class count")
+        check(len(records)==expected[family], "incorrect published isomorphism-class count")
         if directory is not None:
-            source = (directory/f'nonham52{family}.pc').read_bytes()
-            check(source.startswith(b'>>planar_code<<') and len(source)==1269, "wrong input size")
+            source = (directory/f'nonham{n}{family}.pc').read_bytes()
+            check(source.startswith(b'>>planar_code<<') and len(source)==15 + (4*n+1)*expected[family], "wrong input size")
             external = []
-            for offset in range(15,len(source),209):
-                check(source[offset]==52, "wrong order")
+            for offset in range(15,len(source),4*n+1):
+                check(source[offset]==n, "wrong order")
                 rows = {}
-                for i in range(N):
+                for i in range(n):
                     a,b,c,end = source[offset+1+4*i:offset+5+4*i]
                     check(end==0, "bad terminator")
                     rows[i] = (a-1,b-1,c-1)
                 external.append(rows)
             check(normalized(external)==normalized(records), "normalized catalogue mismatch")
         print(family, len(records), "verified distinct non-Hamiltonian maps;", paths[family],
-              "facial deletion paths;" , N//2+2, "fan centers per map")
+              "facial deletion paths;" , primal_order, "fan centers per map")
 
 
 if __name__=='__main__':
