@@ -17,3 +17,5 @@ Queries included `"Hamiltonian tetrahedralizations" convex polytope solved shell
 A 2 December 2026 recheck of the [Problem 29 entry](https://topp.openproblem.net/p29) and a search for a proof or counterexample to the convex, vertex-only statement again found the problem listed open and no exact resolution.
 
 The 3 December 2026 recheck of [TOPP 29](https://topp.openproblem.net/p29) and the search for a convex, vertex-only proof or all-mesh counterexample found no resolution of the unrestricted question.
+
+On 4 December 2026, [TOPP 29](https://topp.openproblem.net/p29) continued to list the unrestricted question as open. The belt result in this folder assumes a chain of polygonal sections.
