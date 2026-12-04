@@ -17,4 +17,6 @@ python3 catalogue/order27-paths.py /tmp/nonham50c4.pc
 
 The 433 verified face deletions also ensure that for each prospective fan center in each of the 126 records some good primal apex equals that center or is nonadjacent to it. This additional statement concerns the listed prime graphs. Extending the one-polygon theorem through 27 for all nonprime hulls would require control of flat facets across seams.
 
+[Lean 4.19 replay](../lean/README.md) checks the facial walk and spanning complement path for all 433 certificates by kernel reduction. The catalogue completeness, geometry and chamber attachment proof remain external to that verification.
+
 Nazeeh Abdul-Hadi selected the vertex-only problem and set the all-mesh counterexample criterion. OpenAI Codex developed the marked attachment reduction, the order-27 argument and the certificate checks. The unrestricted question remains open.

@@ -58,3 +58,5 @@ The initial three witnesses covered all fan centers on 19,631 graphs. Each of th
 | 46 | 11,204 | 2,078 | 42,738 |
 | 48 | 70,614 | 17,316 | 265,140 |
 | **Total** | **83,870** | **19,631** | **315,849** |
+
+The [order-27 extension](order27.md) also covers the case of one polygonal facet.

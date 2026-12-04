@@ -43,3 +43,5 @@ done
 ```
 
 For each graph the certificate line gives its order, the length of the face, that many consecutive face vertices, then the path vertices, all numbered from one as in planar_code. The corpus contains 83,870 certificates. Input orders above 48 and polytopes with polygonal facets remain outside this argument.
+
+The [order-27 proof](order27.md) extends the size bound by cutting first at separating true triangles.

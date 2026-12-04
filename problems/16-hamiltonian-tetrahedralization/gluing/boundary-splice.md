@@ -53,3 +53,5 @@ rg '^residual ' /tmp/seam-large | python3 gluing/cap-placing.py
 ~~~
 
 In particular, any simplicial polytope whose separating-triangle pieces all have at most 20 vertices admits a Hamiltonian mesh, without a limit on their number. The root has a Hamiltonian mesh by the [size bound](../catalogue/README.md). One larger root is allowed whenever it independently has such a mesh. The finite theorem relies on the enumerator and catalogue completeness; it is outside Lean. Nazeeh Abdul-Hadi specified the unrestricted question and all-mesh counterexample criterion. OpenAI Codex developed the marked attachment constructions and computations.
+
+The same assembly permits arbitrarily many additional children that each have one polygonal facet, no nonfacial true triangle, and at most 11 vertices. Their triangulated boundary cycles supply every required contact pair. [One-polygon marked census](../specialization/catalogue/order27.md)
