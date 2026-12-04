@@ -19,3 +19,5 @@ A 2 December 2026 recheck of the [Problem 29 entry](https://topp.openproblem.net
 The 3 December 2026 recheck of [TOPP 29](https://topp.openproblem.net/p29) and the search for a convex, vertex-only proof or all-mesh counterexample found no resolution of the unrestricted question.
 
 On 4 December 2026, [TOPP 29](https://topp.openproblem.net/p29) continued to list the unrestricted question as open. The belt result in this folder assumes a chain of polygonal sections.
+
+A further 4 December check of the convex vertex-only question found no unrestricted resolution. The [we-solve entry](https://we-solve.github.io/problems/hamiltonian-tetrahedralizations/) lists an exploration and a cyclic-polytope partial result. Neither is a universal resolution.
