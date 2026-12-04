@@ -1,6 +1,6 @@
 # Long chains of degree-four vertices
 
-**Theorem.** A four-connected simplicial convex 3-polytope with at most eleven vertices of degree greater than four admits a Hamiltonian vertex tetrahedralization with one common apex. There is no bound on the total number of vertices. Another sufficient condition, independent of both counts, is that every facet contain a degree-four vertex. Under this condition the boundary dual itself has a Hamiltonian cycle.
+**Theorem.** A four-connected simplicial convex 3-polytope with at most twelve vertices of degree greater than four admits a Hamiltonian vertex tetrahedralization with one common apex. There is no bound on the total number of vertices. Another sufficient condition, independent of both counts, is that every facet contain a degree-four vertex. Under this condition the boundary dual itself has a Hamiltonian cycle.
 
 ## Decomposing the sphere
 
@@ -39,3 +39,7 @@ python3 degree4/ladder-states.py
 ~~~
 
 The local path checks cover 29 contact patterns and 3,192 lifts on four sphere fixtures. The classification, circuit joining and geometric lifting in this theorem are written arguments outside Lean. Nazeeh Abdul-Hadi specified the unrestricted problem and the all-tetrahedralizations counterexample criterion. OpenAI Codex developed the chain reduction and certificate checks.
+
+## Twelve vertices of degree greater than four
+
+The [two-triangle traversal](triangle-cover.md) raises the numerical bound to **twelve**. For h≤12 and t≤2 use that traversal directly (or take a pole in the bipyramid case). Otherwise t≥4, giving q≤h−4 and shortened order at most h+2q≤3h−8≤28. Through 27 apply the proof above. At order 28 equality requires that every chain was shortened to two internal vertices, since using even one singleton would lower the bound. Every apex of the reduced sphere is then safe for lifting: a private apex removes at most two of the three columns, leaving a full column to expand. A pole leaves one row and an end removes only one column. The [prime order-28 theorem](../catalogue/order28.md) gives a successful cone on this reduced sphere. Thus any four-connected simplicial counterexample requires at least thirteen vertices of degree greater than four and at least four facets with no degree-four corner.
