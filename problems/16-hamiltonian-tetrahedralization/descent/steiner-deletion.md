@@ -13,9 +13,9 @@ For an interior point of degree five the triangulated spherical link has six fac
 ## Sharpness for retaining the exterior
 
 Take the six hull vertices of the [Schönhardt example](schoenhardt-deletion.md) scaled by 100 and put the Steiner point 6 at (1,1,1), strictly inside their hull. In order, the following eleven tetrahedra form a cycle, including the closing contact:
-[
+$$
 0134, 0136, 0356, 0235, 0256, 0126, 1246, 1245, 2456, 3456, 1346.
-]
+$$
 The point 6 has six mesh neighbors. All three exterior tetrahedra 0134, 1245 and 0235 cannot be retained together in any triangulation without it. The [integer replay](steiner-deletion.py) checks the hull, circuit compatibility including singleton Radon sides, exact volume and every cycle contact; it exhausts all six meshes of the smaller point set. This proves sharpness for the retention guarantee. That smaller hull has Hamiltonian meshes when the choice of tetrahedra is free.
 
 Nazeeh Abdul-Hadi specified the vertex-only target. OpenAI Codex derived this removal theorem and verified the explicit obstruction. The existence of a suitable one-point cycle extension for every convex 3-polytope remains unproved.

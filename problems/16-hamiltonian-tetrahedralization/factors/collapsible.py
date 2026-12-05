@@ -1,4 +1,4 @@
-"""Construct a collapsible dual on an integer convex configuration in general position."""
+"""Construct a collapsible dual in general position or with a guarded first tetrahedron."""
 
 import argparse
 import json
@@ -57,11 +57,14 @@ def construct(points):
     if any(len(p) != 3 or any(type(x) is not int for x in p) for p in points):
         raise ValueError("expected integer triples")
     geo = Geometry(points)
-    if len(points) < 4 or any(
-        geo.side((a, b, c), d) == 0
-        for a, b, c, d in combinations(range(len(points)), 4)
-    ):
-        raise ValueError("expected full dimension and no four coplanar labels")
+    if len(points) < 4 or geo.side((0, 1, 2), 3) == 0:
+        raise ValueError("the first four labels must form a tetrahedron")
+    for a, b, c, d in combinations(range(len(points)), 4):
+        face = (a, b, c)
+        if geo.side(face, d) == 0:
+            signs = [geo.side(face, i) for i in range(4)]
+            if not min(signs) < 0 < max(signs):
+                raise ValueError("the first tetrahedron must straddle each four-point plane")
     cells = {(0, 1, 2, 3)}
     steps = []
     for vertex in range(4, len(points)):
