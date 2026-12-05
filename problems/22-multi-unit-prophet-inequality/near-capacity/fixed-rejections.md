@@ -88,3 +88,32 @@ $$
 \mathbb E(r-\operatorname{Pois}(\Lambda\delta))^+ .
 $$
 For example, take $\Lambda=N^{2/3}$ and $\delta=N^{-1/3}$ for $N>1$. The right-side error is at most $2rN^{-1/3}$ plus a Poisson tail deficit at mean $N^{1/3}$ that decays exponentially up to a fixed polynomial factor. Together with the uniform capped-count bound this gives two-sided quantitative convergence for every fixed $r$.
+
+## A logarithmic first-moment bound for near maximizers
+
+For fixed $r$, the converse error improves to $O_r((1+\log N)/N)$. The following constants give a finite bound. Write $g=\gamma_r>0$ (positivity also follows from the [uniform additive lower bound](growing-rejections.md)). Choose $d\ge1$ so that $D=\mathbb E(r-\operatorname{Pois}(d))^+\le g/2$; this is possible since the lower Poisson tail tends to zero. Set $K=\max(d,4rd/g)$ and $A=\max(K,4/g)$. For integer $N>\max(A,r)$,
+$$
+ g-\frac{1+rA+rK(1+\log(N/A))}{N}
+ \le b_{N,r}\le g+C_r/N.
+$$
+
+Choose any finite mark intensity with regret at least $g-1/N$ and set $\lambda(z)=\nu([z,1])$. For $0<z\le1$ with $\lambda(z)\ge d$, reserve the last $\delta=d/\lambda(z)$ time for filling unused slots at marks of value at least $z$. The policy and prophet comparisons above at threshold $z$ give
+$$
+ g-1/N \le P_z-V_z(1)+r\delta+zD
+          \le (1-z)g+rd/\lambda(z)+zD .
+$$
+Indeed, the gains $(Y-z)^+$ are bounded by $1-z$, so scaling gives the last regret bound, with zero gain at $z=1$. The filling process includes ties at $z$, whereas earlier selections are made only for strictly positive gains. When $z\ge4/(gN)$, rearrangement yields $zg/4\le rd/\lambda(z)$. If $\lambda(z)<d$, the tail is already at most $d/z$. In either case $\lambda(z)\le K/z$ throughout this range.
+
+Put $a=A/N$. Keeping all marks in $[a,1]$ gives total intensity at most $K/a\le N$ and first moment
+$$
+ W=a\lambda(a)+\int_a^1\lambda(z)\,dz
+   \le K(1+\log(N/A)).
+$$
+Discarding smaller marks decreases the prophet by at most $ra$ pathwise. The original online policy can ignore the smaller marks and run the truncated policy, hence the truncated optimum is at most the original optimum. The truncated regret is therefore at least $g-1/N-ra$. The sparse discrete law at horizon $N$ has prophet value at least the truncated Poisson prophet value and online value at most the truncated online value plus $rW/N$, as proved above. This gives the finite bound.
+
+The additive sandwich now yields, for each fixed $r$,
+$$
+ \operatorname{val}(k,k+r)=1-\frac{\gamma_r}{k}
+                  +O_r\!\left(\frac{1+\log k}{k^2}\right).
+$$
+In detail, the scaled deficit $N[1-\operatorname{val}(N-r,N)]$ is bounded below by the displayed estimate for $b_{N,r}$ and above by $N(g+C_r/(N-r)+r^2/N)/(N-r)$. Taking $N=k+r$ gives the expansion. The leading term of the adjacent decrement is consequently $(\gamma_{r+1}-\gamma_r)/k$. The bound yields its eventual sign when this difference is nonzero. Determining that difference for arbitrary $r$ and covering the earlier finite horizons still require separate arguments.
