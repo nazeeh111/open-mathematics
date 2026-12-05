@@ -60,3 +60,17 @@ For $1\le h\le n/4$, optimality at the other horizons gives $S_{n\pm h}\ge(r_{n\
 Equivalently, at the short optimizer the single-step decrease of the online marginal cannot exceed $r_n$ times the single-step decrease of the prophet marginal by more than $C_k n^{-3/2}$. This still permits either sign for the forward slack $S_{n+1}$.
 
 Run `python3 curvature-check.py` to check the binomial curvature and centered summation formulas on rational layers. The uniform estimates use the written arguments above.
+
+## The backward same-law gap has exact order
+
+At the shorter evaluation $t=n-1$, the positive excess over the **long** value satisfies
+$$
+ R_{n-1}(H_n)-r_n=\Theta_k(n^{-2}).
+$$
+In particular the adjacent same-law error bound cannot be improved to little-oh on both sides of the optimizing horizon. The reoptimized value $r_{n-1}$ can be smaller than this same-law evaluation.
+
+To prove the lower bound, use the [reverse identity](beta-potentials/reverse-endpoint/README.md):
+$$ nS_{n-1}=\sum_s (t_s-1)x_s e_s^- ,$$
+where the nonnegative error is calculated by supporting the call at the current price and evaluating at the preceding price in the same slot row. Take the one-slot states with prices $y_l=D_{n-k-l,1}$ in the [isolated upper band](upper-band.md), for $\epsilon n/2\le l\le\epsilon n$. Choose $\epsilon>0$ small enough that $y_{l+1}$ is also in that band. These states have $t_s-1=n-k-l=\Theta_k(n)$, and visitation $x_s=\Theta_k(1)$ by the word count in that proof. The body mass at $y_l$ is $\Theta_k(n^{-2})$. With $q_l=\Pr(Y\ge y_l)$, its quantile bin is $[q_{l-1},q_l]$, both endpoints of order $1/n$ here. There is only one state at $y_l$, so its acceptance cutoff $\alpha_l$ equals the beta mean conditional on this bin. The beta density is between fixed positive multiples of $n$ there, giving $q_l-\alpha_l\ge c_k(q_l-q_{l-1})\ge c'_k/n^2$.
+
+The open interval from $y_{l+1}$ to $y_l$ has constant body survival $q_l$. The reverse error is exactly $(y_l-y_{l+1})(q_l-\alpha_l)$, with price gap at least the escaped mean, bounded below. These $\Theta_k(n)$ terms alone imply $nS_{n-1}\ge c''_k>0$. The two-sided bound on $|S_{n-1}|$ above supplies the upper estimate, and $P_{n-1}=\Theta_k(n)$ completes the proof. This shows where a positive contribution of the full adjacent order occurs, while leaving the forward sign undetermined.

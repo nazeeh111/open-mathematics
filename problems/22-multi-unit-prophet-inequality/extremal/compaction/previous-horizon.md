@@ -1,0 +1,15 @@
+# Reoptimizing the prophet after one draw is removed
+
+Fix $k$ and start with the mean-one compact optimizer at $n$ draws. Hold its calls fixed on the reachable rectangle for $t=n-1$. The shorter online value is unchanged. The **maximum increase in shorter prophet reward** under these constraints is of order
+$$
+ n^{-(k+1)}+\sum_{j=2}^k \delta_j^- n^{-2-2(k-j)} .
+$$
+Here $\delta_j^-$ is the distance from the old all-selection price $y_j=d_{n-k+j-1,j}$ to the nearest retained call node, counting a coincident retained price as distance zero. Constants depend only on $k$, for all sufficiently large $n$.
+
+Indeed the reachable rectangle loses its last rejection column. Its remaining values agree with those computed from the original law at those states. The [exact envelope](README.md) gives the optimal prophet by chord interpolation between consecutive remaining nodes and a constant call above the last one. The old top atom at $M=y_1$ with probability $m$ moves to the new top node $M'=d_{n-k-1,1}$, with escaped mean increasing by $(M-M')m$. On this last interval the prophet gain is exactly $(M-M')[tm-B_{t,k}(m)]$. Since $c\le M-M'\le1$, $c$ stays bounded below and $m=\Theta_k(n^{-2})$, the gain is $\Theta_k(n^{-(k+1)})$: the exact-$k+1$ binomial term bounds the overflow below and the factorial moment bounds it above.
+
+The other lost prices are macroscopically separated from this interval and one another by the [initial row separation](../top-frequency.md). If $y_j$ survives as a node in another row, it produces no gain. Otherwise it is the only deleted node between its retained neighbors $a<y_j<b$. Their separation is at most one because the retained one-slot grid extends to $M'$ with gaps at most one. Put $l=y_j-a$, $h=b-y_j$. The two old survivals $p_L,p_R$ differ by the mass at $y_j$. They and their average are between positive constant multiples of $1/n$ by the [macroscopic quantile bounds](../upper-band.md). The beta allocation to this unique node has mass $x_j/(rn)$, where $r$ is the long value and $x_j=\Theta_k(n^{-(k-j)})$ is the all-selection prefix probability. The beta density in its bin is comparable to $n$, so $p_L-p_R=\Theta_k(n^{-2-(k-j)})$.
+
+The gain on this interval is the Jensen gap for $B_{t,k}$ at $p_L,p_R$ with weights $l,h$. Its negative second derivative is comparable to $n^2$ throughout this range. Therefore the gain is comparable to $n^2(lh/(l+h))(p_L-p_R)^2$, or $\delta_j^- n^{-2-2(k-j)}$. All other finite intervals contribute zero, proving the formula.
+
+Dividing by the effect on the ratio gives an improvement of order $1/n$ times the displayed gain: both prophet denominators and the common online numerator are of order $n$. In particular evaluating the long optimizer at $n-1$ exceeds the true shorter infimum by at least $c_k n^{-(k+2)}$, even when other deleted prices coincide with retained nodes. The [backward same-law gap](../nearby-horizons.md) relative to the longer value is of order $n^{-2}$. A general comparison still needs control of the additional improvement from freeing the remaining calls.

@@ -20,3 +20,5 @@ $$(n-k)G(d_{n,k})-\sum_{s\ \mathrm{live}}(x_s-y_s)G(d_{t-1,j})
 Forced live states contribute zero rejection mass. The [order-statistic measure identity](README.md#the-order-statistic-measures-at-a-compact-optimum) now gives the claimed equivalence. The telescoping calculation holds for any Bellman-optimal policy and its own flow; the value-specific right-hand bound comes from stationarity.
 
 This isolates a potential obstacle to extending the comparison. Convexity gives a lower bound of zero on the accumulated errors. The conjectured direction through this particular optimizer needs an upper bound by the displayed compensation. If it holds, the disjointness of compact optimizers makes the optimized adjacent inequality strict.
+
+The [Lean 4 replay](increment-lean/README.md) verifies the weighted algebraic identity and finite flow telescoping given the Bellman and boundary identities. Run `python3 increment-check.py` for exact finite-law fixtures with randomized ties. The [nearby-horizon estimate](nearby-horizons.md) bounds the sum and gives the sharp backward same-law order.

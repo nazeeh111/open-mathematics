@@ -33,7 +33,7 @@ For every fixed capacity, the [largest atom of the compact optimizer](extremal/t
 
 The [nearby-horizon estimate](extremal/nearby-horizons.md) bounds the error from using one horizon’s optimizer at another and the negative part of its centered trial-slack curvature.
 
-The [fixed-call correction bound](extremal/atom-transfer/extension-scale.md) quantifies the best adjacent improvement from every modification preserving the shorter Bellman calls in terms of the new prices and their distances to the old thresholds.
+The [shorter prophet envelope](extremal/compaction/previous-horizon.md) quantifies the gain from removing the call constraints lost on deleting one draw. The [fixed-call correction bound](extremal/atom-transfer/extension-scale.md) quantifies the best adjacent improvement from every modification preserving the shorter Bellman calls in terms of the new prices and their distances to the old thresholds.
 
 The [exact quantile oracle](quantile-oracle/README.md) checks a rational policy on the whole unit interval and gives a polynomial bit-time approximation theorem. For one selection, [one rejection deletion couples the optimal decision times](ordered-cuts/deletion-coupling/single-choice/README.md) at every pair of horizons. At every fixed capacity, [uniform deletion attains the longer target](extremal/beta-potentials/deletion-positive-layer.md) above the positive-body frequency and a small interval below it for sufficiently large horizons. The [terminal run calculation](ordered-cuts/deletion-coupling/terminal-run.md) rules out exact transfer to a shorter optimum by uniform deletion at all sufficiently large fixed capacities and horizons.
 
