@@ -35,3 +35,5 @@ The December 4 investigation of matched bipyramid facets and planar 2-connected 
 The December 4 boundary path-cover investigation rechecked [TOPP 29](https://topp.openproblem.net/p29) and searched for an unrestricted vertex-only resolution. No such resolution was located. The [pulling obstruction of Chin, Ding and Wang](https://www.aporc.org/LNOR/5/ISORA2005F16.pdf) is relevant to the restricted comparison. [Escalona, Fabila-Monroy and Urrutia](https://arxiv.org/abs/1210.5484) distinguish the Steiner construction and the bounded hull-vertex theorem.
 
 The December 4 recheck before the supporting-plane investigation found the exact unrestricted question still listed open. The forced strict flips and the fixed-apex repair proved here have additional hypotheses. [TOPP 29](https://topp.openproblem.net/p29) · [Escalona, Fabila-Monroy and Urrutia](https://arxiv.org/abs/1210.5484)
+
+For the flip-route investigation on December 4, the [primary open problem entry](https://topp.openproblem.net/p29) continued to list the unrestricted question as open. The distance and detour theorems concern routes to meshes on polytopes for which a Hamiltonian cycle is constructed.

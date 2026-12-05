@@ -217,3 +217,9 @@ Run `lean TraceableCoverOrientation.lean` in the same directory. Lean checks non
 In the pinned Lean 4.19 mathlib project, run `lake env lean SupportingExit.lean`, `lake env lean MaximumCornerCrossing.lean` and `lake env lean SharedPairMinors.lean` on the files under `geometry/`. The first proves the strict crossing from normalized neighboring supports. The second gives a maximizing-coordinate proof applicable to three neighbors. The third independently checks the determinant-sign alternative for the stacked octahedral disk. Hull incidences, aligned four-cell switches, the global path extension and parallel-flip count are written arguments. [Geometric proof](../descent/degree-three-exits.md) · [Fixed-port construction](../factors/octahedral-port-flip.md)
 
 Run `lean OctahedralExitPaths.lean` in this directory to reconstruct all three local flips and check their thirteen-cell spanning paths and prescribed endpoint faces.
+
+## Cone distances and regular repairs
+
+From the pinned mathlib project run `lake env lean ../ConeDetour.lean`. The kernel checks the symmetric-difference identity, the lower bound for routes of single edge toggles through a prescribed mesh, the two-star cardinality calculation, the binary cyclic color bound, and the final region-count implication. The [geometric sweep](../simple/cone-geodesics.md) and [all-mesh detour bound](../simple/cone-detours.md) use additional written arguments.
+
+From this Lean directory compile `lean -o OctahedralExitPaths.olean OctahedralExitPaths.lean` and run `LEAN_PATH=. lean OctahedralExitSubsets.lean`. The latter proves that existence of a prescribed local traversal is equivalent to the finite search predicate and certifies all seven nonempty flip subsets. The two-weight lifting calculation is verified separately in [exact arithmetic](../simple/two-weights283.md).
