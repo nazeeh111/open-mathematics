@@ -197,3 +197,15 @@ Run `lean SteinerPairing.lean` to verify the fifteen possible perfect matchings 
 With Lean 4.19.0, compile `CapLeg.lean` to a temporary directory and put that directory on `LEAN_PATH` before running `lean BipyramidPocket.lean`. The two pocket and central fan theorems construct an injective spanning walk from the local face-contact and disjointness conditions. The [matching proof](../factors/marked-prism.md) supplies the geometry and the other cases. In the geometry project run `lake env lean FlatBridgeConnectivity.lean` to check the abstract connectivity argument for splitting a degree-two vertex and joining the two sides of the replacement. The [bridge proof](../obstruction/polygonal-bridges.md) establishes planarity, geometric legality and the classification of the hulls.
 
 Run `lean PrismMatchingParity.lean` with Lean 4.19.0 for the [expanded prism](../factors/expanded-prism.md). On every odd rim with nonempty edge-disjoint horizontal row selections, it supplies a column occupied on just one layer. Lifting the resulting boundary cycle to the polytope remains a written argument.
+
+## Boundary path covers and the 283-vertex example
+
+Run the following in this directory with Lean 4.19.0. The concrete witness module reads the adjacent JSON certificates during elaboration.
+
+```sh
+lean CornerPathCover.lean
+lean TerminalDisk.lean
+lean -j 1 TraceableCoverWitness.lean
+```
+
+The first module proves the marked-run identities and the averaging bound used in the [path-cover comparison](../factors/corner-cover.md). The second proves endpoint and color counts for the disk projection. The third checks the two labeled boundary paths on 128 and 562 facets, incidence and local obstruction data, the two-path cone at apex 69, and the closed dual order on the 523 tetrahedra. The general projection, the geometry of the cap construction in arbitrary realizations, and the parametric family are written proofs. The unrestricted existence question remains open.
