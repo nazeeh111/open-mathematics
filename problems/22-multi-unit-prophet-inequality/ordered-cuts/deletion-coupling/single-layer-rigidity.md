@@ -36,4 +36,4 @@ $$
 $$
 This controls the same kernel on every input word and applies even when its deleted rank is randomized conditionally on the full word. At $\varepsilon=0$ it recovers exact rigidity directly.
 
-The [Lean 4 verification](lean/KernelRigidity.lean) covers race dominance and identification on every positive-weight outcome from equality of the retained race masses. The single-layer optimality argument, quantitative estimates and the application of the nine-draw certificate are written proofs.
+The [Lean 4 verification](lean/KernelRigidity.lean) covers uniqueness of the race matrix from the two prefix-cost inequalities and terminal tightness, as well as race dominance and identification on every positive-weight outcome. The interpretation of the rectangle recurrence as a stochastic game, the canonical benchmark, the quantitative estimates and the application of the nine-draw certificate are written proofs.
