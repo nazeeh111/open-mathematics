@@ -1,4 +1,4 @@
-"""Verify two complementary one-flip routes on the decorated 283-vertex hull."""
+"""Verify the two-tip comparison and the all-realizations fixed-apex repair."""
 
 import json
 from itertools import pairwise
@@ -92,5 +92,71 @@ def check():
     assert outcomes == [False, True]
 
 
+def fixed_apex():
+    generic = run_path(str(HERE / "octahedral-port-flip.py"))
+    generic["check"]()
+    data = read("traceable-cover.json")
+    src = read("traceable-boundary-example.json")
+    points = read("traceable-cover-coordinates.json")
+    bases = list(map(frozenset, src["facets"]))
+    boundary = set(map(frozenset, data["facets"]))
+    groups = [set() for f in bases]
+    for f, j in zip(data["facets"], data["groups"]):
+        groups[j].add(frozenset(f))
+    seed = src["path"]
+    successful_apices = set()
+    flip_count = 0
+    for site in sorted(src["cover"]):
+        i = seed.index(site)
+        left = bases[site] & bases[seed[i-1]]
+        right = bases[site] & bases[seed[i+1]]
+        (c,) = left & right
+        a, b = sorted(bases[site] - {c})
+        corners = sorted(bases[site])
+        private = sorted(set().union(*groups[site]) - bases[site])
+        permutation = [corners.index(v) for v in (a,b,c)]
+        labels = [a,b,c] + [private[j] for j in permutation]
+        labels += [private[3+j] for j in permutation] + [private[6]]
+        mapping = dict(zip(generic["LABELS"], labels))
+        apex = mapping["z"]
+        def named(chars):
+            return frozenset(mapping[v] for v in chars)
+        assert {named(f) for f in generic["boundary"]()} == groups[site] | {bases[site]}
+        original = {f | {apex} for f in boundary if apex not in f}
+        legal = []
+        for pair, common in [("ak","BCz"), ("bk","ACz"), ("ck","ABz")]:
+            axis, seam = named(pair), named(common)
+            before = [seam | {v} for v in sorted(axis)]
+            after = {axis | (seam - {v}) for v in seam}
+            assert set(before) <= original and not any(axis <= t for t in original)
+            row = []
+            for h, j in enumerate(seed):
+                part = {f | {apex} for f in groups[j] if apex not in f}
+                if j == site:
+                    part = (part - set(before)) | after
+                if len(part) == 1:
+                    row.extend(part)
+                else:
+                    left = (bases[j] & bases[seed[h-1]]) | {apex}
+                    right = (bases[j] & bases[seed[h+1]]) | {apex}
+                    row.extend(transit(part,left,right))
+            assert len(row) == len(set(row)) and set(row) == (original - set(before)) | after
+            assert all(len(a & b) == 3 for a,b in pairwise(row))
+            if crosses(points, sorted(axis), sorted(seam)):
+                crossing(points, before, after)
+                geom["verify_mesh"](points,boundary,[row])
+                legal.append(sorted(axis))
+        assert legal and apex not in successful_apices
+        successful_apices.add(apex)
+        flip_count += len(legal)
+        if site == 42:
+            assert apex == 148 and len(legal) == 3
+            print(f"Fixed apex {apex}, seed contacts 46 and 45, valid integer axes {legal}, "
+                  f"Hamiltonian path length {len(original) + 1}.")
+    assert len(successful_apices) == 31
+    print(f"{flip_count} strict flips across all 31 selected apices, each with a full verified path.")
+
+
 if __name__ == "__main__":
     check()
+    fixed_apex()

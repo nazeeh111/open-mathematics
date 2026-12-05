@@ -1,6 +1,6 @@
 # A traceable boundary can defeat every pulling apex
 
-There is a simplicial convex 3-polytope with **283 vertices** and a Hamiltonian path through its 562 boundary facets for which **no vertex cone** has a Hamiltonian face-adjacency path. Its minimum cone path-cover number is exactly two. On the same hull an unrestricted vertex-only tetrahedralization has a [523-cell Hamiltonian cycle](terminal-cycle.md). These statements hold for every convex realization of the specified boundary type. In general position its [minimum flip distance from a cone is one](traceable-one-flip.md). [Integer realization and verification](traceable-cover-coordinates.py)
+There is a simplicial convex 3-polytope with **283 vertices** and a Hamiltonian path through its 562 boundary facets for which **no vertex cone** has a Hamiltonian face-adjacency path. Its minimum cone path-cover number is exactly two. On the same hull an unrestricted vertex-only tetrahedralization has a [523-cell Hamiltonian cycle](terminal-cycle.md). These statements hold for every convex realization of the specified boundary type. In every realization its [minimum flip distance from a cone is one](traceable-one-flip.md). [Integer realization and verification](traceable-cover-coordinates.py)
 
 ## The boundary construction
 

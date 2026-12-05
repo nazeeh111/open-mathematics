@@ -1,6 +1,16 @@
 # One flip from a pull on the 283-vertex type
 
-For every general-position realization of the [283-vertex decorated boundary](corner-gap.md), the minimum number of ordinary geometric flips from a vertex cone to a tetrahedralization with a Hamiltonian face-adjacency path is **one**. The lower bound follows from the obstruction at every pulling apex. For the upper bound, two candidate forward flips have complementary geometric conditions. Both admit the necessary path with the exterior cells fixed.
+For every convex realization of the [283-vertex decorated boundary](corner-gap.md), the minimum number of ordinary geometric flips from a vertex cone to a tetrahedralization with a Hamiltonian face-adjacency path is **one**. The lower bound follows from the obstruction at every pulling apex. The upper bound uses the same apex and same seed facet order in every realization, allowing coplanar quadruples.
+
+## A fixed apex and port pair suffice
+
+In seed group 42 apply the [three-candidate disk lemma](octahedral-port-flip.md) with $a,b,c=24,25,27$, $A,B,C=143,144,145$ and stacked tips $x,y,z,k=146,147,148,149$. Pull from $z=148$. The stored seed order visits group 42 between 46 and 45, whose contact sides are $bc$ and $ac$. Every other decorated group is traversed in one interval between its two prescribed contacts, by the same disk and triangle expansions used to lift the seed order. Undecorated groups, including the endpoints, supply one cell each. The three-candidate lemma repairs group 42 while preserving its contacts. The result is a 560-cell Hamiltonian path from a single strict flip of the 559-cell cone.
+
+On the [integer realization](traceable-cover-coordinates.json), all three moves are strict: the axes are $24$–$149$, $25$–$149$ and $27$–$149$. The [checker](traceable-one-flip.py) reconstructs and validates each full path and mesh. In arbitrary realizations the local lemma guarantees at least one of the three.
+
+A separate reciprocal argument below uses two choices of apex and two seed orders. It provides an alternative route on the same type.
+
+In fact each of the 31 decorated seed facets is internal to the stored seed path. Apply the same fixed-pair lemma in any one of them after permuting the cap corners to match its two contacts. This gives at least 31 distinct pulling apices, each admitting a one-flip Hamiltonian repair in every realization. On the published integer coordinates the replay verifies all 93 candidates across the 31 apices, each with a 560-cell Hamiltonian path. The specified apex 148 supplies a single labeled choice.
 
 ## Two possible visits through seed facet 42
 
@@ -15,7 +25,7 @@ Consider the two rows of this table. At apex $q$ the old cells are $qU$ and the 
 | 149 | 45 and 46 | 27, 144, 149 | 143, 147 |
 | 147 | 41 and 46 | 143, 144, 147 | 27, 149 |
 
-By the [reciprocal facet-neighbor flip lemma](../descent/facet-neighbor-flips.md), exactly one row is a legal strict $2\to3$ move in general position. The comparison of these two rows only needs the four vertices 27, 143, 147 and 149 to be noncoplanar. This argument leaves realizations with that tie undecided.
+By the [reciprocal facet-neighbor flip lemma](../descent/facet-neighbor-flips.md), exactly one row is a legal strict $2\to3$ move in general position. The comparison of these two rows only needs the four vertices 27, 143, 147 and 149 to be noncoplanar. The fixed-apex argument above also covers this tie.
 
 ## The Hamiltonian orders after the move
 
@@ -25,4 +35,4 @@ Concatenation visits all 560 cells of the formal replacement exactly once, with 
 
 On the [integer realization](traceable-cover-coordinates.json), the second row is strict. The cells $\{27,143,144,147\}$ and $\{143,144,147,149\}$ are removed from the 559-cell cone at 147. The checker verifies the segment–triangle crossing, the boundary triangles, the opposite signs across each internal face, and exact hull volume. Run `python3 factors/traceable-one-flip.py` from this problem folder.
 
-Nazeeh Abdul-Hadi selected the vertex-only problem and specified that any counterexample must exclude every tetrahedralization. OpenAI Codex found the two seed orders and complementary flips and implemented the integer and path checks. The proof uses the written reciprocal flip lemma and finite Python calculations. It is outside the current Lean verification.
+Nazeeh Abdul-Hadi selected the vertex-only problem and specified that any counterexample must exclude every tetrahedralization. OpenAI Codex found the two seed orders and complementary flips and implemented the integer and path checks. The geometric application uses the local strict-flip lemma and finite Python route checks; the complete geometric theorem is outside the current Lean verification.
