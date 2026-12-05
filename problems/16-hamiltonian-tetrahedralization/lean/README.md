@@ -167,3 +167,7 @@ Run `lean Deletion84.lean` under Lean 4.19.0. The [coordinate and incidence proo
 ## A puncture at a five-sector vertex
 
 Run `lean PuncturedVisits.lean` and `lean ThreeStarRepair.lean` with Lean 4.19.0. The first checks unmarked connector pairings in the two-visit case. The second verifies the exact signed-coordinate flip and cell-order certificates for the 13-point fixture. The [proof and verification scope](../descent/punctured-threshold.md) distinguish these claims from the full local mesh census.
+
+## Opposite tips of adjacent facets
+
+The [geometry module](geometry/FacetNeighborFlip.lean) formalizes strict segment–triangle intersections using positive normalized real barycentric weights. It proves the two crossing sign tests for affine-independent data. Build `FacetNeighborFlip` in the pinned geometry project. The [application](../descent/facet-neighbor-flips.md) identifies the signs from the triangular supporting facets and lifts a path using the resulting flip.
