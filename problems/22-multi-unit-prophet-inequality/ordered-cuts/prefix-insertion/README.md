@@ -1,0 +1,27 @@
+# Optimal prefix insertion for a prescribed layer distribution
+
+Fix $k\ge1$ and a probability distribution $\mu$ of a layer $Q\in[0,1]$ with $\mathbb E Q>0$. Put $f(u)=\mu([u,1])$, let $U$ be uniform on $(0,1)$, and let $X=f(U)$. In the [calibrated word dual](../calibrated-dual.md), write $C$ for the numerator and fix the marginal law of $Q$ to be $\mu$. At every finite horizon $n\ge k$, the minimum of $C$ is exactly the Bellman value $V_{n,k}(X)$. For finite $\mu$ this minimum is attained by a finite dual. The following single recursion attains these minima **simultaneously at every horizon**, adding each new rejection in the initial selection run. For a general marginal we allow probability measures on pairs of a layer and a word with the same expectation constraints as the finite dual. All claims in this section compare duals with this specified marginal.
+
+## Recursion
+
+At $n=k$ the only word consists of $k$ selections, with numerator $k\mathbb E Q$. Write $A$ for the initial number of selections of a word, using $A=k$ if there is no rejection. Track the $k+1$ submeasures $\mu_a=\mathcal L(Q;A=a)$. Initially $\mu_k=\mu$. Given these at horizon $n$, start with $\nu_k=\mu_k$. In descending order $a=k,\ldots,1$, let $S_a$ be the **highest layers** of $\nu_a$ of total mass $\int q\,d\nu_a$, splitting any boundary atom. Put
+$$
+ \mu'_a=\nu_a-S_a,\qquad \nu_{a-1}=\mu_{a-1}+S_a.
+$$
+Set $\mu'_0=\nu_0$. Increase $C$ by $\mathbb E Q-\int q\,d\mu'_0$ and continue with $\mu'$. Thus $\mu$ and the current measures suffice; the number of complete words need never be enumerated. The corresponding least dual ratio is $C/\mathbb E B_{n,k}(Q)$.
+
+## Why the simultaneous minima are exact
+
+Represent the layer by $Q(z)=\Pr(X>z)$ for a uniform height $0<z<1$. Its distribution is $\mu$ by the generalized-inverse identity: for each $0<u<1$, the length of the set $\{z:Q(z)\ge u\}$ is $f(u)$ up to immaterial endpoint conventions. This includes possible masses of $Q$ at zero and one. Under any calibrated dual with this layer marginal the expected affine cut payoff equals $C$ for every feasible flow. Use a quantile flow implementing the optimal known-law policy on $X$. Each ordered cut bounds its layer coverage above. Integrating over the prescribed marginal gives $C\ge V_{n,k}(X)$ by layer cake. Conversely the [Bellman cuts](../README.md#proof) at height $z$ telescope for **every** flow to $V_{n,k}(X)$ after integration. The affine coefficients on the rectangular race entries must therefore vanish, since their feasible set has interior. These are exactly the calibration constraints. This gives a minimizing dual, called the Bellman dual here.
+
+To couple all its horizons, let $d^{(n)}_{a,b}$ be the Bellman acceptance price with $a$ previous selections and $b$ previous rejections. At an interior vertex it is $V_{n-a-b-1,k-a}(X)-V_{n-a-b-1,k-a-1}(X)$. For each selection rank $j$, the number $c_j$ of preceding rejections in the comparator is the number of interior columns at row $j-1$ with price at least $z$. These columns form an initial segment by marginal interlacing. At the next horizon $d^{(n+1)}_{a,b+1}=d^{(n)}_{a,b}$, and the new column at $b=0$ has prices at least those in the next column. Every positive $c_j$ therefore increases by one. The old zero counts either stay zero or become one, in nondecreasing rank order. This is exactly insertion of a rejection into the old initial run, including either end. This argument applies also when the old rectangle has zero interior columns.
+
+Trace the inserted column backward, visiting its vertices $(a,1)$. At such a visited vertex undoing a selection is equivalent to $z\le d^{(n+1)}_{a-1,0}$: the $a$th selection then has one preceding rejection. Undoing the rejection instead means the $a$th selection had no preceding rejection. Thus the heights sent toward $(a-1,1)$ form a lower segment of the visiting heights. Since $Q(z)$ is nonincreasing, this sends the highest layers. Calibration at $(a,1)$ says their required mass is $\int q\,d\nu_a$, exactly the rule above. The incoming mass is the sum of the old paths with initial run $a$ and those retained from $(a+1,1)$. Undoing the rejection here leaves initial run $a$ in the new word. Every inserted rejection above the initial axis adds $Q$ to the numerator and an insertion on the initial axis adds zero. This gives the stated cost increment.
+
+Lower-height-first tie breaking reproduces the coupled Bellman words. Other tie choices can change their joint distribution, but leave every $S_a$ unchanged as a measure on $Q$. By induction they give the same initial-run submeasures and the same minimum numerator at all subsequent horizons. For finite $\mu$, all the sets of comparators and layers involved are finite.
+
+The recursion reduces the general adjacent comparison to how the choice of $\mu$ changes with $n$. Even the best insertion at an unchanged marginal can increase the ratio: the [two-to-three draw example](../calibrated-dual.md) has minimizers of ratios $10/11$ and $34/37$ at its prescribed marginal. The unrestricted question remains open.
+
+Run `python3 verify.py` for exact finite-marginal checks against independent Bellman and order-statistic computations.
+
+The [universal retuning classification](retuning.md) identifies all changes of layer and mass depending only on the layer and initial run that keep the comparator and preserve calibration for every input.

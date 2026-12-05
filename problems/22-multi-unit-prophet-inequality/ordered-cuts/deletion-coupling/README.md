@@ -41,3 +41,5 @@ A strict upper bound below a trial guarantee also admits a finite certificate. A
 Run `python3 verify.py` to replay all 8,780 deterministic word pairs through eight draws and the mixed-flow construction checks. The [Lean verification](lean/README.md) proves minimality of the greedy post-deletion row mass and its nonnegative row splitting. The interval and path-conservation arguments appear above. For the special rule that deletes each rejection with equal probability, [four exact joint upper bounds](uniform/README.md) rule out transfer from every optimal long flow in those games.
 
 At nine draws the [rank-weighted repair](../rank-repair/README.md) works for every optimal longer flow when the second rejection has double weight.
+
+For any fixed capacity of at least two and any interior hit probability, [one normalized layer can lose under every deletion](adaptive-layer.md) at all sufficiently long horizons, even when the rule knows the flow and sees the entire word. The question about transferring the minimum over layers remains open.

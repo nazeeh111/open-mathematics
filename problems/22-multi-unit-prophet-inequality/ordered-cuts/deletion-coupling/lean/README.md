@@ -13,3 +13,5 @@ lake build
 ```
 
 [KernelRigidity.lean](KernelRigidity.lean) verifies that the two rectangle edge inequalities and a tight terminal bound force every race deviation to vanish. It also verifies race dominance under rejection deletion and the positive-weight identification argument for finite joint laws. Run `lake env lean KernelRigidity.lean` after installing the pinned dependencies. The identification of the rectangle costs with the stochastic game and the canonical layer benchmark is proved in the [written argument](../single-layer-rigidity.md).
+
+[Separator.lean](Separator.lean) proves when two binary paths separated in prefix selection counts can meet, and which incoming edge must be deterministic at a meeting. Run `lake env lean Separator.lean` after installing the pinned dependencies.

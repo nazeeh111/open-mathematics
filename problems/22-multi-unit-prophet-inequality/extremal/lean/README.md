@@ -11,3 +11,5 @@ lake update
 lake exe cache get Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Data.Nat.Choose.Basic Mathlib.Tactic.Ring
 lake build
 ```
+
+[HorizonIncrement.lean](HorizonIncrement.lean) proves the exact one-step increment of the capped binomial reward for arbitrary horizon and capacity from the binomial sums above. After `lake build`, run `lake env lean HorizonIncrement.lean`.
