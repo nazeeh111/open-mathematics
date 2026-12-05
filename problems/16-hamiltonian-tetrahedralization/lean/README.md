@@ -163,3 +163,7 @@ With Lean 4.19.0 run `lean FrozenInsertion.lean`. The [finite certificate](Froze
 Run `lean Deletion84.lean` under Lean 4.19.0. The [coordinate and incidence proof](Deletion84.lean) checks 162 strict supporting triangles after deleting vertex 6 and the exact 158-cell order at apex 30. The [written proof](../degree4/deletion84.md) links Euler saturation and convex coning to these checks.
 
 [ClusterContraction.lean](ClusterContraction.lean) verifies the three-contact path-cover contraction used in the [two-round stacking identity](../gluing/two-stacking-rounds.md). It starts with the tagged path visits and their contact data.
+
+## A puncture at a five-sector vertex
+
+Run `lean PuncturedVisits.lean` and `lean ThreeStarRepair.lean` with Lean 4.19.0. The first checks unmarked connector pairings in the two-visit case. The second verifies the exact signed-coordinate flip and cell-order certificates for the 13-point fixture. The [proof and verification scope](../descent/punctured-threshold.md) distinguish these claims from the full local mesh census.

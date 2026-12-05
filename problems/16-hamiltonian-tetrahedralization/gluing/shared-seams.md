@@ -33,3 +33,5 @@ Escalona, Fabila-Monroy and Urrutia used protected non-Hamiltonian fragments in 
 Nazeeh Abdul-Hadi selected the unrestricted vertex-only question and required any counterexample to exclude all tetrahedralizations. OpenAI Codex derived the shared-seam endpoint count and the Hamiltonian assembly. These conclusions are outside the Lean verification.
 
 Run `python3 gluing/shared-seams.py` for the tetrahedral seed. The [checker](shared-seams.py) constructs a 141-cell Hamiltonian cycle. At private vertex 4, the 143-cell pulling dual admits a cover by two paths, with 69 and 74 cells, attaining the lower bound. Pass `--json OUTPUT` for the full boundary and orders.
+
+For a stacked seed in this construction, the [exact distance from the nearest pulling cone](shared-seam-distance.md) is t−3 ordinary flips in every realization; at t=4 one strict forward flip suffices. The analogous distance to a spanning cycle is t−1, and the minimum pulling path-cover number is exactly ⌈(t−1)/2⌉.
