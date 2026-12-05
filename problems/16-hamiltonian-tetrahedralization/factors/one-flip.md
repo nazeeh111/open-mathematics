@@ -14,3 +14,5 @@ The optional finder `repair.py` uses Z3 (4.15.3 in the verified run), with a Boo
 python3 repair.py ../hard-instance/polytope.json found.json --budget 1 --seconds 120 --apices 10 --published-fragments
 python3 check_repair.py ../hard-instance/polytope.json found.json
 ```
+
+The [one-round criterion](cone-flip-round.md) also proves necessity and computes the minimum number of disjoint moves from a cone.

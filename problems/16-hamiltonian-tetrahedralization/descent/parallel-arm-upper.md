@@ -1,0 +1,35 @@
+# Logarithmic parallel depth from the three-arm pulling cone
+
+Let the three arms in the [general-position stack](parallel-tree.md) each have length $m\ge 1$, and start at its specified pulling apex $q=0$. Write $k=\lceil\log_2(m+1)\rceil$. A Hamiltonian vertex mesh is reachable in **at most $3k-2$ rounds** of strict geometric $2\leftrightarrow3$ flips. The input tetrahedra of the flips in each round are pairwise disjoint as sets of cells. Together with the lower bound $\lceil\log_2 m\rceil$, this gives $\Theta(\log m)$ depth for this starting mesh as $m$ grows.
+
+## Contacts and paired merges
+
+Work on the arm attached across 012, including the original central tetrahedron. Its poles are $a=0,b=1$. Write $z_0=3,z_1=2$ and $z_{i+1}=v_i$ for the successive stacking vertices of that arm, $1\le i\le m$. Put $N=m+1$. The initial cells of this region are $abz_i z_{i+1}$, $0\le i<N$. Its exterior contacts with the other two arms are $a z_0z_1=023$ and $abz_0=013$. Each other arm is a chain with its first tetrahedron at the indicated contact. We construct a spanning path between these two contacts inside the region.
+
+In a round, pair successive current intervals starting at the left end of the ordered list. Keep an unpaired last interval. A pair $[i,j],[j,h]$ is replaced by $[i,h]$. The two axial cells on the pair are replaced by
+
+$$
+ ab z_i z_h,\qquad a z_i z_j z_h,\qquad b z_i z_j z_h .
+$$
+
+The plane of $abz_j$ cuts the entire polytope exactly in that triangle, since its three sides are exposed hull edges. The rim vertices $z_i,z_h$ lie on opposite sides, as witnessed by the original stacking chain. Their segment crosses the relative interior of the triangle. A hit on one of its exposed edges would put both segment endpoints on that edge. This proves strict legality even when $i,j,h$ are no longer consecutive original indices. Distinct pairs use disjoint cells.
+
+After $k$ rounds there is one axial cell $X=abz_0z_N$. Every merge also created the two pole cells on a triangle of an abstract polygon with rim $z_0,\ldots,z_N$. The interval recursion triangulates this polygon. Denote its triangulation by $S$. Root its triangle-adjacency tree at the triangle of the last merge. Each child triangle was created strictly earlier than its parent, so the root-to-leaf distance is at most $k-1$. The root contains $z_0$.
+
+## Switching a polygon diagonal in two strict flip rounds
+
+The rim vertices occur in convex position and in the indicated order in the vertex figure at each pole. Indeed, detaching the two unchanged arms at their full triangular sections leaves a convex piece with triangular side facets $a z_i z_{i+1}$, $b z_i z_{i+1}$ and end facets $abz_0,abz_N$. The vertex figure at $a$ has cyclic order $b,z_0,\ldots,z_N$, up to reversal, and likewise at $b$. Every cyclic rim triple has the same nonzero oriented volume with a fixed pole by positive ray rescaling to this convex figure. The signs at the two poles are opposite. This holds for one merge triangle because its two pole cells lie on opposite sides of their common base, and the cyclic signs then give it for every triple.
+
+Consider four rim vertices $i,j,s,t$ in cyclic order, abbreviating their $z$-labels. Suppose both pole layers use diagonal $is$. General position makes the tetrahedron $ijst$ nondegenerate. At pole $p$ consider the five-point affine dependence on $(i,j,s,t,p)$ given by the alternating four-point minors. The four coefficients indexed by rim vertices have alternating signs because all oriented triples at $p$ agree. Changing from $a$ to $b$ reverses those four signs and preserves the coefficient indexed by the pole. Thus at exactly one pole $p$, the two tetrahedra missing $j,t$ are one side of the five-point circuit. Their union is a convex bipyramid: the circuit equates a strict convex combination of the two opposite tips with a strict convex combination of the shared face vertices. Flip these two old cells into the two $p$-cells using $jt$ and the rim tetrahedron $ijst$. At the other pole the rim tetrahedron and the two cells on the old diagonal form the three-cell side of its circuit. Reverse-flip them into the two cells on $jt$. This has switched both layers while retaining the full outer shell. Each circuit replacement fills precisely its old support. If several quadrilaterals have disjoint triangle interiors in $S$, their first moves have disjoint input cells, and so do their second moves.
+
+## Expansion from the anchor and final path
+
+Expand the star of the anchor $z_0$ in $S$. In one expansion, flip every internal diagonal opposite $z_0$ in a triangle already containing it. In the convex polygon model the remaining triangles beyond distinct such diagonals lie in disjoint subpolygons. Each flip encounters one triangle beyond its diagonal and replaces the two participants by two triangles incident with $z_0$. All the two-layer switches in an expansion therefore fit into two rounds.
+
+For the depth bound, regard the anchor triangles as the part already processed. The triangles still outside are original triangles of $S$. An expansion removes the first remaining triangle across each frontier edge and places its other two edges on the new frontier whenever they meet other remaining triangles. This processes successive distance layers of the original triangle tree, starting from a connected set containing its root. The tree height bound gives at most $k-1$ expansions. The total number of rounds is at most $k+2(k-1)$.
+
+The resulting polygon triangulation is the fan with triangle list $T_i=z_0z_i z_{i+1}$, $1\le i<N$. Start in $aT_1$, at contact $023$. Visit the two pole cells of each $T_i$ in succession, alternating the starting pole at each next triangle. The shared rim sides give the transitions between columns. From the last column either pole cell is adjacent to $X$ across a face on $z_0z_N$. Finish in $X$, the owner of $013$. Prepending the unchanged 023-arm in reverse order and appending the unchanged 013-arm in forward order gives the full Hamiltonian cell path.
+
+Run [parallel-arm-upper.py](parallel-arm-upper.py) with Python 3.10 or later. The default replay tests every length from 1 through 48. Arguments select other lengths. It checks the disjoint inputs and both sides of the exact five-point circuit for each flip, the round bound, contact ownership and full path coverage. For these geometric checks it puts $a,z_0,\ldots,z_N,b$ in that order on the integer moment curve $(t,t^2,t^3)$. Its two triangular fans are the facets at the two ends of the moment-curve order. The remaining arms can be stacked on the two marked facets and do not participate in a flip. The pole-sign argument above covers all general-position realizations of the specified stacked type.
+
+Nazeeh Abdul-Hadi specified the unrestricted vertex-only existence problem. OpenAI Codex derived the schedule and implemented the exact checks. The exact minimum for an individual arm length remains undetermined in general. The geometric proof has not been formalized in Lean.

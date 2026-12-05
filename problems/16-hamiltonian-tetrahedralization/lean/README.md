@@ -171,3 +171,17 @@ Run `lean PuncturedVisits.lean` and `lean ThreeStarRepair.lean` with Lean 4.19.0
 ## Opposite tips of adjacent facets
 
 The [geometry module](geometry/FacetNeighborFlip.lean) formalizes strict segment–triangle intersections using positive normalized real barycentric weights. It proves the two crossing sign tests for affine-independent data. Build `FacetNeighborFlip` in the pinned geometry project. The [application](../descent/facet-neighbor-flips.md) identifies the signs from the triangular supporting facets and lifts a path using the resulting flip.
+
+## Parallel flips from a cone
+
+Run `lean ConeFlipRound.lean` using Lean 4.19.0. The module proves that the three replacement cells of a forward flip admit at most one internal visit in an injective spanning order with the stated neighbor relations. It also proves that the pendant cell after a reverse flip occupies an endpoint. The [full one-round criterion](../factors/cone-flip-round.md) uses these lemmas together with geometric and graph arguments given in prose.
+
+For the integer [351-vertex type](../factors/two-parallel-rounds.md), run the following from this `lean` directory with Lean 4.19.0. These modules load the two committed JSON files during elaboration.
+
+```sh
+lean ParallelRoundWitness.lean
+lean ParallelRoundCrossings.lean
+lean -j 1 -s 65536 ParallelRoundSupports.lean
+```
+
+The first module verifies the cone on the supplied boundary, both rounds of four disjoint replacements, and equality up to permutation between the final mesh and the duplicate-free 694-cell path. It checks all 693 triangular contacts. The second verifies that each of the eight tip pairs and seam triangles has positive barycentric weights with equal total mass and equal coordinate sums. The third module computes each listed triangle’s plane in integer arithmetic and checks strict support against every off-facet vertex. The all-apex lower bound uses the written projection proof and the exhaustive seed calculation. The implication from these geometric checks to a face-to-face subdivision of the convex hull, and the general existence conjecture, are outside these modules.
