@@ -19,4 +19,4 @@ LEAN_PATH=. lean -j4 -o SeedTerminalProfiles.olean SeedTerminalProfiles.lean
 LEAN_PATH=. lean SeedTerminalSummary.lean
 ```
 
-The solver is needed only to regenerate the proof data. A different solver version may produce a different valid RUP proof. The displayed Lean commands check the distributed proof without invoking a SAT solver. The final command prints the axiom dependencies of the three summary theorems. Nazeeh Abdul-Hadi requested Lean verification of the research result. OpenAI Codex wrote the finite reduction, generated the traces and verified the local scope reported here.
+The solver is needed only to regenerate the proof data. A different solver version may produce a different valid RUP proof. The displayed Lean commands check the distributed proof without invoking a SAT solver. The final command reported only `propext` and `Quot.sound` as axiom dependencies of each of the three summary theorems on Lean 4.19.0. Nazeeh Abdul-Hadi requested Lean verification of the research result. OpenAI Codex wrote the finite reduction, generated the traces and verified the local scope reported here.
