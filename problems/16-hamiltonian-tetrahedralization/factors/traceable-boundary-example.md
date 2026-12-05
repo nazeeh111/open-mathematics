@@ -17,4 +17,4 @@ The 46 transit triangles and $2\cdot17$ terminal triangles outside the attainabl
 python3 factors/traceable-boundary-example.py --json factors/traceable-boundary-example.json
 ```
 
-Nazeeh Abdul-Hadi set the unrestricted vertex-only objective and the requirement to distinguish a pulling obstruction from an all-mesh exclusion. OpenAI Codex constructed this boundary type, found the port constraints and computed the certificate. The graph computation uses Python outside Lean.
+Nazeeh Abdul-Hadi set the unrestricted vertex-only objective and the requirement to distinguish a pulling obstruction from an all-mesh exclusion. OpenAI Codex constructed this boundary type, found the port constraints and computed the certificate. Python constructs all positive witnesses. The [Lean replay](seed-terminal-verification.md) independently checks the terminal and transit exclusions from the labeled facets.

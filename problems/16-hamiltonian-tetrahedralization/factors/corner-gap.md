@@ -1,6 +1,6 @@
 # A traceable boundary can defeat every pulling apex
 
-There is a simplicial convex 3-polytope with **283 vertices** and a Hamiltonian path through its 562 boundary facets for which **no vertex cone** has a Hamiltonian face-adjacency path. Its minimum cone path-cover number is exactly two. On the same hull an unrestricted vertex-only tetrahedralization has a [523-cell Hamiltonian cycle](terminal-cycle.md). These statements hold for every convex realization of the specified boundary type. [Integer realization and verification](traceable-cover-coordinates.py)
+There is a simplicial convex 3-polytope with **283 vertices** and a Hamiltonian path through its 562 boundary facets for which **no vertex cone** has a Hamiltonian face-adjacency path. Its minimum cone path-cover number is exactly two. On the same hull an unrestricted vertex-only tetrahedralization has a [523-cell Hamiltonian cycle](terminal-cycle.md). These statements hold for every convex realization of the specified boundary type. In general position its [minimum flip distance from a cone is one](traceable-one-flip.md). [Integer realization and verification](traceable-cover-coordinates.py)
 
 ## The boundary construction
 
@@ -21,6 +21,20 @@ The base facets of the cone at q are exactly the boundary triangles avoiding q. 
 * **Stacking tip.** First contract the intact stacking triangles elsewhere. The proposed path projects to a spanning path with its own majority triangle t deleted. In the affected octahedral disk minus t, the two color classes now have equal size. Let k be the number of used exterior contacts; all are on majority nodes. Let a,b count global endpoints of the majority and minority colors in the disk. Counting used degrees on the two sides of the bipartition gives k=b−a. If there are i internal visits, counting entries and exits gives k=2i+a+b. Thus i=a=0. There must be a terminal visit since the group is nonempty. Keeping it when projecting all the octahedral groups again makes d an endpoint in H.
 
 The [checker](traceable-cover.py) constructs the labels, checks all 66, 93 and 124 apices in the respective classes, and verifies the covering path on the boundary. The inherited boundary order yields two paths at 124 apices. For example, at apex 69 the certified lengths are 33 and 526. The [direct coordinate replay](traceable-cover-coordinates.py) also checks the unrestricted cycle on the same general-position integer hull.
+
+## Reproducing the 283-vertex comparison
+
+From the problem directory, the following commands reconstruct the seed and all three classes of pulling obstruction, build the unrestricted cycle, verify the coordinates and then test the two complementary flips.
+
+```sh
+python3 factors/traceable-boundary-example.py
+python3 factors/traceable-cover.py
+python3 factors/terminal-cycle.py
+python3 factors/traceable-cover-coordinates.py
+python3 factors/traceable-one-flip.py
+```
+
+The [Lean guide](../lean/README.md#boundary-path-covers-and-the-283-vertex-example) gives the kernel checks and their scope. The [terminal certificates](seed-terminal-verification.md) independently replay the exclusions used to identify seed nonendpoints.
 
 ## The upper gap at larger cover numbers
 
