@@ -185,3 +185,9 @@ lean -j 1 -s 65536 ParallelRoundSupports.lean
 ```
 
 The first module verifies the cone on the supplied boundary, both rounds of four disjoint replacements, and equality up to permutation between the final mesh and the duplicate-free 694-cell path. It checks all 693 triangular contacts. The second verifies that each of the eight tip pairs and seam triangles has positive barycentric weights with equal total mass and equal coordinate sums. The third module computes each listed triangle’s plane in integer arithmetic and checks strict support against every off-facet vertex. The all-apex lower bound uses the written projection proof and the exhaustive seed calculation. The implication from these geometric checks to a face-to-face subdivision of the convex hull, and the general existence conjecture, are outside these modules.
+
+## Five-neighbor deletion
+
+With Lean 4.19.0, run `lean SectionPeeling.lean`, `lean OctahedralCavity.lean`, `lean DeletionPorts.lean`, and `lean QuadrilateralDeletion.lean` in this directory. In the pinned mathlib project, compile [FiveNeighborClique.lean](geometry/FiveNeighborClique.lean) with `lake env lean FiveNeighborClique.lean`. It proves the shared-face count, the four-port capacity bound and the existence of a clique traversal with distinct selected owners. The core modules verify finite disk and cavity classifications and enumerate the spanning orders in the port graphs. The proof that a five-label filling exists, the identification of the geometric gap and the survival of contacts are written arguments. [Vertex deletion](../descent/five-neighbor-deletion.md) · [Steiner-point removal](../descent/steiner-deletion.md)
+
+Run `lean SteinerPairing.lean` to verify the fifteen possible perfect matchings when six contacts pass through two filling cells, three contacts per owner. The certificate constructs a spanning order for each matching. [Interior Steiner-point application](../descent/steiner-deletion.md)
