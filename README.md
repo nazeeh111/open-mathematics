@@ -58,5 +58,3 @@ Each investigation lives in its own directory under `problems/`, named for the q
 
 - `RESEARCH_PLAN.md` records the target index and the status of each investigation.
 - `problems/<id>/` holds one investigation and its reproduction material.
-
-Add directories as corresponding material becomes available. Use the research target ID to identify related files.
