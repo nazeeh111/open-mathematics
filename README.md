@@ -54,9 +54,9 @@ Public repository for open research in mathematics.
 
 ## Repository layout
 
-- `proofs/` for written proofs.
-- `lean/` for Lean formalizations.
-- `papers/` for manuscripts and associated materials.
-- `code/` for research scripts and supporting code.
+Each investigation lives in its own directory under `problems/`, named for the question it addresses. A problem directory holds the manuscript, verification notes, certificates and any Lean or scripted checks for that result.
+
+- `RESEARCH_PLAN.md` records the target index and the status of each investigation.
+- `problems/<id>/` holds one investigation and its reproduction material.
 
 Add directories as corresponding material becomes available. Use the research target ID to identify related files.
