@@ -4,41 +4,34 @@ Prepared 29 November 2026. Companion to `Research_Goals_Complete.md`.
 
 This file supplies the descriptions, exact targets, binding definitions, resolution criteria and primary references. It is reference material for the goals, not another research task. Goal 00 stores the relevant section in each repository as `RESEARCH_PLAN.md`.
 
-**Provenance:** These targets and source links are carried forward from the supplied research goals. This is a statement-and-scope plan, not a new verification that every problem remains open. Each executable goal requires a current status check. The extra primary-source checks in this revision concern only the conventions for mathematics 12 and 13. A lack of a found solution would not establish that nobody else is working on a problem.
+**Provenance:** These targets and source links are carried forward from the supplied research goals. This is a statement-and-scope plan, not a new verification that every problem remains open. Each executable goal requires a current status check. The original plan checked the conventions for mathematics 12 and 13. Entries 40–42 include dated source reviews. A lack of a found solution would not establish that nobody else is working on a problem.
 
 The listed result folders are defaults for new work. Existing folders containing the same investigation should be preserved and linked instead. Setup only stores the plans/goals and indexes; it need not create empty research folders.
 
 ## Mathematics — nazeeh111/open-mathematics
 
-**Research IDs:** 01–19, 21–39. Goal 20 is the later methods project, not a twentieth conjecture. Status at setup remains whatever existing evidence supports; an unstarted target is a plan, not a result.
+The index covers 41 numbered questions and four unnumbered questions. [20 · Research engine](#m20) is a separate methods project. The [eight prior investigations](#prior-work) retain their original statements and research records.
 
 | ID | Research target | Default result folder |
 | --- | --- | --- |
 | [01](#m01) | Minimum base for relation algebra 61_65 | [Resolved · 21-point representation](problems/01-relation-algebra-61-65/) |
 | [02](#m02) | Binary avoidability of ABCDADC.CDADCBA | [Resolved · index 2](problems/02-formula-avoidability/) |
 | [03](#m03) | Five-cut tangram avoidance | [Resolved · t(5) = 5](problems/03-five-cut-tangrams/) |
-| [04](#m04) | Character tables and derived length | [Partial · minimum order at least 65536](problems/04-character-tables/) |
 | [05](#m05) | The 2n−2 state-avoidance bound | [Disproved · superlinear state avoidance](problems/05-state-avoidance/) |
 | [06](#m06) | Extremal total H1 persistence | `problems/06-extremal-persistence` |
-| [07](#m07) | Golomb’s punctured de Bruijn conjecture | `problems/07-punctured-de-bruijn` |
 | [08](#m08) | Order of the universal four-involution group | [Resolved in preprint · order $2^{268}$](problems/08-universal-involution-group/) |
 | [09](#m09) | Complexity of 3×n map folding | [Partial · polynomial for polynomial strip-order counts](problems/09-map-folding/) |
 | [10](#m10) | A new binary aperiodic Golay length | [Finite result · classified through 163](problems/10-golay-pairs/) |
-| [11](#m11) | Smooth nonorientable four-genus of 11n36 | [Partial · locally flat genus 1, smooth genus 1 or 2](problems/11-knot-11n36/) |
 | [12](#m12) | LOCC discrimination of three maximally entangled states | [Resolved · at most three classical messages](problems/12-locc-triples/) |
-| [13](#m13) | Exact counting of simple polygonalizations | `problems/13-polygonalization-counting` |
 | [14](#m14) | NP membership of pallet loading | [Partial · exponential block-list lower bound](problems/14-pallet-loading/separated-vacancies.md) |
 | [15](#m15) | Two generators preserving group exponent | [Partial · verified through order 15,728,639 and structural criteria](problems/15-two-generator-exponent/) |
 | [16](#m16) | Hamiltonian tetrahedralizations | `problems/16-hamiltonian-tetrahedralization` |
-| [17](#m17) | Slope number at maximum degree four | `problems/17-degree-four-slopes` |
 | [18](#m18) | Qubit minimum-output-entropy additivity | `problems/18-qubit-entropy-additivity` |
 | [19](#m19) | Efficient convex tiles for the integer lattice | [Proof and verification](problems/19-integer-lattice-tiles/) |
 | [21](#m21) | Hebbian learning stability | `problems/21-hebbian-learning-stability` |
-| [22](#m22) | Multi-unit prophet inequality | — |
+| [22](#m22) | Multi-unit prophet inequality | [Adjacent-horizon results · open PR #1](https://github.com/nazeeh111/open-mathematics/pull/1) |
 | [23](#m23) | Polynomial-time proper learning of decision trees | [Partial result and checks](problems/23-decision-tree-learning/) |
 | [24](#m24) | P versus NP | [Open · robust retrieval bounds](problems/24-p-vs-np/) |
-| [25](#m25) | AME(8,6) on eight six-level systems | [Partial · 28 perfect cut pairs and six-site entanglement bounds](problems/25-ame-8-6/) |
-| [26](#m26) | Rational 4×4 matrix multiplication in at most 47 products | [Partial · ten-term replacement obstruction](problems/26-rational-matrix-multiplication/) |
 | [27](#m27) | Alon–Jaeger–Tarsi nowhere-zero vector conjecture | [Partial results](problems/27-alon-jaeger-tarsi/) |
 | [28](#m28) | Catch-Up optimal draw | — |
 | [29](#m29) | Minimum modulus for unique multiset sums | — |
@@ -52,10 +45,28 @@ The listed result folders are defaults for new work. Existing folders containing
 | [37](#m37) | Even-cycle decompositions of triangle-free 4-regular graphs | — |
 | [38](#m38) | Rank-one 6×6 matrix recovery with 19 measurements | — |
 | [39](#m39) | Birch–Swinnerton-Dyer rank conjecture | — |
-
-Unnumbered target from attachment board #24 · [Star chromatic index of subcubic multigraphs](#star-chromatic-index).
+| [40](#m40) | Shannon capacity of the seven-cycle | — |
+| [41](#m41) | Length-333 Legendre pairs | — |
+| [42](#m42) | Ten Layers — optimal sorting depth on 18 inputs | — |
 
 Other unnumbered targets · [Irving–Leather power-of-two conjecture](#irving-leather-power-of-two) · [APN family and CCZ-equivalence to permutations](#apn-ccz) · [Ádám’s conjecture for tournaments](#adams-tournaments).
+
+## Prior work
+
+These eight investigations are outside the active queue. The ID links to the original question and the last column to the research record. All eight have partial results.
+
+| ID | Investigation | Research record |
+| --- | --- | --- |
+| [04](#m04) | Character tables and derived length | [Order at least 65,536](problems/04-character-tables/) |
+| [07](#m07) | Golomb’s punctured de Bruijn conjecture | [Orders through ten and structural exclusions](problems/07-punctured-de-bruijn/) |
+| [11](#m11) | Smooth nonorientable four-genus of 11n36 | [Locally flat genus one, smooth genus one or two](problems/11-knot-11n36/) |
+| [13](#m13) | Exact counting of simple polygonalizations | [Two fixed-parameter algorithms](problems/13-polygonalization-counting/) |
+| [17](#m17) | Slope number at maximum degree four | [Example requiring six slopes and restricted upper bounds](problems/17-degree-four-slopes/) |
+| [25](#m25) | AME(8,6) on eight six-level systems | [28 perfect cut pairs and necessary conditions](problems/25-ame-8-6/) |
+| [26](#m26) | Rational 4×4 matrix multiplication in at most 47 products | [Ten-term exclusions and a twelve-slot core result](problems/26-rational-matrix-multiplication/) |
+| [Unnumbered](#star-chromatic-index) | Star chromatic index of subcubic multigraphs | [Six-color reductions and extension bounds](problems/star-chromatic-index/) |
+
+## Problem statements
 
 <a id="m01"></a>
 
@@ -151,9 +162,9 @@ Other unnumbered targets · [Irving–Leather power-of-two conjecture](#irving-l
 
 **Question.** For $n\ge1$, must every cyclic punctured binary de Bruijn sequence of length $2^n-1$ with ideal nonzero-shift periodic autocorrelation be an m-sequence, under the source's Section 7 conventions?
 
-**Definitions.** Every nonzero binary word of length $n$ occurs exactly once as a cyclic window. Under $0\mapsto+1,\ 1\mapsto-1$, every nonzero-shift periodic autocorrelation equals $-1$. Preserve the source's m-sequence and equivalence conventions.
+**Definitions.** Every nonzero binary word of length $n$ occurs exactly once as a cyclic window. Under $0\mapsto+1,\ 1\mapsto-1$, every nonzero-shift periodic autocorrelation equals $-1$. The source’s m-sequence and equivalence conventions apply.
 
-**Resolution.** Prove the implication for every allowed $n$, or give an exact sequence satisfying both premises and prove it is not an m-sequence. Ideal autocorrelation without the punctured de Bruijn condition is a different problem.
+**Resolution.** The alternatives are a proof for every allowed $n$ or a certified sequence meeting both premises that is not an m-sequence. Ideal autocorrelation without the punctured de Bruijn condition is a different problem.
 
 **Partial result.** [Evidence and reproducible checks](problems/07-punctured-de-bruijn/) cover orders one through ten. An order-eleven counterexample requires linear complexity at least 77. The general implication remains unresolved. The [resumed investigation](problems/07-punctured-de-bruijn/#structural-results-from-the-resumed-investigation) gives a lower bound on feedback changes and a parity criterion tested on hyperoval sequences. The [final window-first experiment](problems/07-punctured-de-bruijn/final/) identifies exact failed lags at orders eleven and fifteen.
 
@@ -214,7 +225,7 @@ Other unnumbered targets · [Irving–Leather power-of-two conjecture](#irving-l
 
 **Progress.** A band to 19nh_000055346 is certified up to mirror by an exact knot-complement calculation. The smooth genus remains open. [Construction and cap tests](problems/11-knot-11n36/caps/level-search.md).
 
-**Resolution.** Construct a smooth properly embedded Möbius band in $B^4$ whose boundary is that knot, or prove that none exists. Preserve the smooth category and the source's knot identification. A topological surface without the required smoothness, or a search exhausting only a selected family of band moves, does not establish the requested result.
+**Resolution.** Genus one is equivalent to a smooth properly embedded Möbius band in $B^4$ bounded by the specified knot. Excluding such a band establishes genus two. A topological surface without the required smoothness, or a search exhausting only a selected family of band moves, does not establish the requested result.
 
 **Source:** [Cited knot-genus paper](https://arxiv.org/html/2611.04243v1).
 
@@ -304,7 +315,7 @@ A subsequent [width-period theorem](problems/14-pallet-loading/phase-peeling.md)
 
 **Drawing conventions.** Vertices are distinct; no edge passes through a nonincident vertex; edge crossings are allowed. The bound is universal, but the actual slope set may depend on the graph.
 
-**Resolution.** Prove such a bound, or construct a graph family whose required number of slopes is unbounded. Planar-only drawings or a requirement to use one fixed universal slope set would change the question.
+**Resolution.** The alternatives are a universal bound or a family with unbounded slope number. Planar-only drawings or a requirement to use one fixed universal slope set would change the question.
 
 **Partial result (2 December 2026).** A [twelve-vertex 4-regular graph](problems/17-degree-four-slopes/) requires exactly six slopes. The existence of an absolute bound remains open. A [single rational palette suffices at bounded treewidth](problems/17-degree-four-slopes/tree-partitions.md), and [48 slopes suffice for two commuting generators](problems/17-degree-four-slopes/commuting-factors.md). [Polynomial growth and the remaining components](problems/17-degree-four-slopes/growth.md) [High-girth expanding covers with four prescribed directions](problems/17-degree-four-slopes/four-slope-covers.md). [Matching reduction and bounded-size case](problems/17-degree-four-slopes/matching-reduction.md). [Sharp six-incidence terminal bound](problems/17-degree-four-slopes/subcubic-terminals.md) and [14 directions for the permutation chains](problems/17-degree-four-slopes/permutation-redraw.md). [Connected rational five-palette pin](problems/17-degree-four-slopes/five-palette-pin.md). [Six-slope parameter criterion and degree bounds](problems/17-degree-four-slopes/palette-limits.md). [Bipartite quartic example requiring five](problems/17-degree-four-slopes/bipartite-palettes.md). [Twelve vertices are necessary and sufficient to force six slopes](problems/17-degree-four-slopes/eleven-vertices.md). [Fixed-palette path extensions](problems/17-degree-four-slopes/long-paths.md). [Both minimum-order obstructions](problems/17-degree-four-slopes/twelve-vertices.md). [Graphs without admissible quartic splits](problems/17-degree-four-slopes/splitting.md). [A common palette for iterated vertex truncations](problems/17-degree-four-slopes/iterated-truncations.md). [Reduction to K₄-free graphs](problems/17-degree-four-slopes/clique-free.md). [Quartic completion and sparse inputs](problems/17-degree-four-slopes/regular-completion.md). [Reduction to 4-edge-connected quartic components](problems/17-degree-four-slopes/four-edge-connected.md). [Simultaneous K₄-free and 4-edge-connected reduction](problems/17-degree-four-slopes/combined-reduction.md). [Fixed-position inverse splits](problems/17-degree-four-slopes/fixed-splits.md). [Linear vertex movement in general position](problems/17-degree-four-slopes/general-position-splits.md). [Terminal rigidity and its full range on 17 slopes](problems/17-degree-four-slopes/generic-terminals.md). [Sixteen slopes for terminal matchings of span at least four](problems/17-degree-four-slopes/permutation-redraw.md#sixteen-slopes-for-a-matching-with-consecutive-endpoints). [Product obstruction with a common 12-slope drawing](problems/17-degree-four-slopes/permutation-redraw.md#a-limit-on-the-cartesian-product-method). [Three- and four-port gluing](problems/17-degree-four-slopes/port-gluing.md). [Five slopes for all 31 triangle-free quartics of order thirteen](problems/17-degree-four-slopes/thirteen-triangle-free.md). [Crossing insertions and cutwidth](problems/17-degree-four-slopes/crossing-splits.md).
 
@@ -587,6 +598,61 @@ Determine whether every language accepted in nondeterministic polynomial time ha
 **Scope and resolution.** The left side is the order of vanishing of the Hasse–Weil $L$-function at $s=1$. The right side is the rank of the Mordell–Weil group of rational points. Resolution requires equality in arbitrary rank or a curve with rigorously established unequal analytic and algebraic ranks. The target concerns the rank equality in the Clay statement.
 
 **Sources:** [Clay’s official statement](https://www.claymath.org/wp-content/uploads/2022/05/birchswin.pdf) · [Gross’s lectures](https://people.math.harvard.edu/~gross/preprints/lectures-pcmi.pdf) · [Yun–Zhang on function fields](https://arxiv.org/abs/1712.08026).
+
+<a id="m40"></a>
+
+### 40. Shannon capacity of the seven-cycle
+
+**Question.** How many messages per channel use can be distinguished with zero error when only neighboring symbols can be confused? On $C_7$ the symbols are residues modulo 7. Two are adjacent if their cyclic distance $\delta(x,y)=\min(|x-y|,7-|x-y|)$ is one, using representatives $0,\ldots,6$. Determine
+
+```math
+\Theta(C_7)=\sup_{d\ge1}\alpha(C_7^{\boxtimes d})^{1/d}.
+```
+
+Here $\alpha$ is the largest size of an independent set. In the strong power two distinct words are adjacent exactly when every coordinate has distance at most one.
+
+**Bounds checked 11 December 2026.** [Itty, Rosin, Carstensen and Reichman, v2](https://arxiv.org/abs/2607.21517v2) give 134,753 words of length 10. [Buys, Polak and Zuiddam](https://arxiv.org/abs/2607.29681) and [Tandon](https://arxiv.org/abs/2608.30273) give stronger product constructions. [Lovász’s theta bound](https://doi.org/10.1109/TIT.1979.1055985) gives $\Theta(C_7)\le 7\cos(\pi/7)/(1+\cos(\pi/7))\approx3.3176672074$ across all powers.
+
+Three public length-700 constructions report the following strict lower endpoints. The first column links to each exact count.
+
+| Construction | Lower endpoint | Evidence reported by the authors |
+| --- | --- | --- |
+| [Sparks, X002](https://github.com/zpsparks2026/falsifai-c7-shannon-capacity/tree/1445683bc145445cfd1bcb7753782479565e2a9e/updates/2026-12-07) | 3.258840746644975107662540776574 | The original revision recorded a computational check. The [later proof](https://github.com/zpsparks2026/falsifai-c7-shannon-capacity/blob/f0fdcc5380c365a5a0fe04267d1c9cfbaa9cf380/formalization/FalsifaiC7/X002/ReleaseGate.lean) and [clean Lean replay](https://github.com/zpsparks2026/falsifai-c7-shannon-capacity/blob/708730d9ba17032513c8e515c315d2201c7fe967/updates/2026-12-07/FORMAL_VERIFICATION.md) cover X002 itself. |
+| [Mustafa Ahmed](https://github.com/mustafa-sec/shannon-capacity-c7/blob/312ee77f931dfef8236a60d63e6828c9f71e71d8/results/certificate.json) | 3.258840749111019675776102925275 | [Lean encoder theorem](https://github.com/mustafa-sec/shannon-capacity-c7/blob/312ee77f931dfef8236a60d63e6828c9f71e71d8/lean/Record.lean) states pairwise separation in 700 coordinates. |
+| [Casey-allard, cycle 19](https://github.com/Casey-allard/shannon/blob/a300f2336faf8974bc8e9a796a46bf81fcf3999b/research/stage26_theta_c7/primal/cycle19_recovery/joint_physical_c19.json) | 3.258840751649079136146013404706 | [Computational audit](https://github.com/Casey-allard/shannon/blob/a300f2336faf8974bc8e9a796a46bf81fcf3999b/research/stage26_theta_c7/synth/cycle19_recovery/audit_cycle19_primal_out.json) reports count reconstruction and separation checks. |
+
+The published counts increase down the table. For each displayed endpoint $x$ and count $M$, integer comparison gives $x^{700}<M<(x+10^{-30})^{700}$. This comparison assumes the stated codes are valid. The separation checks and formal builds have not been independently replayed here.
+
+**What would count.** A lower certificate needs $M$ distinct length-$d$ words, explicitly or via a checkable encoder, with $\delta\ge2$ in some coordinate for every pair. Against $K$ words of length $e$, the rate improves precisely when $M^e>K^d$. A new record needs comparison with the strongest verified construction and reconciliation with larger public claims. An upper improvement must prove $\alpha(C_7^{\boxtimes d})\le U^d$ for every $d$ with $U$ below the current ceiling. A strict improvement on either side is progress. Matching bounds settle the capacity.
+
+<a id="m41"></a>
+
+### 41. Length-333 Legendre pairs
+
+**Question.** Do two sign sequences $a,b\in\{-1,1\}^{333}$ exist with $\sum_i a_i=\sum_i b_i=1$ and
+
+```math
+\sum_{i=0}^{332}(a_i a_{i+s}+b_i b_{i+s})=-2
+\qquad (s=1,\ldots,332),
+```
+
+where indices wrap modulo 333? These are periodic correlations. [Entry 10](#m10) concerns aperiodic Golay pairs. A Legendre pair would give a structured Hadamard matrix of order 668. The [order-668 constructions discussed on pp. 19–20](https://hexagonmath.org/pdf/2611.00637v1#page=20) use different arrays and do not supply this pair.
+
+**Exclusions checked 11 December 2026.** In [Ramos, Hulak and de Queiroz, v2, §§2–4 and Appendix A](https://arxiv.org/html/2607.20765v2), compression to length $d\mid333$ sums entries in each residue class modulo $d$. It preserves the sum and selected Fourier values. Satisfying the resulting conditions need not give a lift to signs. A fixed common multiplier group $H$ requires $a_{ui}=a_i$ and $b_{ui}=b_i$ for every $u\in H$ and every $i$. Compression modulo 3 forces $u\equiv1\pmod3$, since otherwise 668 would be a sum of two integer squares. The kernel has order 108. Of its 30 subgroups the paper excludes 21, including all 19 of order at least nine. For the last order-nine case, orbit restrictions on the nine residue sums contradict a compressed lag condition.
+
+The paper leaves IDs 0, 1, 2, 3, 4, 5, 7, 9 and 10 undecided. A [separate report](https://github.com/iwnlcern/lp333-fixed-multiplier-exclusions/tree/abc251bdf030605314fefbedeaadfd984bb4cd99) claims exclusions of 2 and 7 using the original shift-111 certificate and of 9 and 10 by congruences. [Another argument](https://gist.github.com/hypnopump/9adcc1ecece6b14bcb1a4edd071c63b5) also addresses 9 and 10. These overlapping claims have not been independently checked here. Even taken together they leave the trivial group (ID 0) and other small groups.
+
+**Resolution.** A witness gives both full sequences and exact integer checks of both sums and all 332 lags. A negative answer must cover all sign pairs, including ones with no nonidentity common multiplier. No unrestricted resolution was located.
+
+<a id="m42"></a>
+
+### 42. Ten Layers — optimal sorting depth on 18 inputs
+
+**Question.** Is $D(18)$, the minimum number of parallel comparison layers needed to sort 18 keys, 10 or 11? A network fixes every layer before seeing the input. A layer may leave wires idle and compares disjoint pairs $i<j$ at any distance, sending the minimum to $i$ and the maximum to $j$. Depth measures sequential latency. Size counts all comparators.
+
+**Bounds checked 11 December 2026.** [Ehlers and Müller, Theorem 1 and §5](https://arxiv.org/abs/1501.06946) establish $D(17)=10$. Fixing wire 18 to a maximum keeps it there, so its comparisons can be erased to give a 17-wire sorter of no greater depth. Hence $D(18)\ge10$. [Dobbelaere’s 78-comparator network](https://bertdobbelaere.github.io/sorting_networks.html#N18L78D11) achieves 11 layers. [Leaps in Bounds](https://leapsinbounds.org/constants/sorting-network-depth-18/) records the checked upper construction and the lower bound of 10. The remaining question is whether one parallel step can be saved, with no limit of 78 on the size.
+
+**Resolution.** A ten-layer witness must list all pairs, satisfy the layer rules and sort all $2^{18}=262{,}144$ binary inputs. The zero-one principle applies because thresholding commutes with every comparator and can expose any inverted output pair. To establish 11, an impossibility proof must exhaust every legal ten-layer network, justify each symmetry reduction and supply checkable exclusions, including certificates for any computational cases. Idle layers allow padding shorter networks.
 
 <a id="irving-leather-power-of-two"></a>
 
