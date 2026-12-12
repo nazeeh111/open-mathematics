@@ -1,5 +1,7 @@
 # Adjacent horizons in the two-choice i.i.d. prophet inequality
 
+**Historical version.** The [subsequent proof](../two-choice/) closes the gap below and proves a quantitative strict decrease at every two-choice horizon.
+
 [Preprint](transfer.pdf) · [LaTeX](transfer.tex) · [Self-contained submission archive](arxiv.tar.gz) · [Status and sources](../status.md)
 
 Let $r_n$ be the worst optimal online-to-prophet ratio over known i.i.d. nonnegative laws of positive finite mean with two selections.

@@ -1,0 +1,585 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\newcommand{\val}{\operatorname{val}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\on}{\mathrm{on}}
+\newcommand{\off}{\mathrm{off}}
+\newcommand{\wt}{\widetilde}
+\title[Two-choice prophet inequalities]{Horizon monotonicity for the two-choice\\ i.i.d.\ prophet inequality}
+\author{Nazeeh Abdul-Hadi}
+\date{December 11, 2026}
+\subjclass[2020]{60G40, 62L15, 68W27}
+\keywords{Prophet inequality, multiple selection, optimal stopping, finite horizon}
+\begin{document}
+\begin{abstract}
+For a known nonnegative i.i.d.\ law of finite positive mean, consider the optimal expected reward of an online rule with at most two selections, divided by the expected sum of the largest two draws. We prove that the infimum of this ratio over laws decreases strictly at every consecutive pair of horizons. The decrease from $n$ to $n+1$ is at least $10^{-3}/(n+1)^2$. We interpolate the short Bellman trajectory after thinning the law, and bound the resulting weighted error by logarithms of two inventory probabilities. A finite control certificate and integer checks for shorter horizons complete the proof. The comparison for unrestricted capacity remains open.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A decision maker knows the common law of $n$ independent nonnegative observations, sees each value in sequence, and must decide immediately whether to take it. Write $V_{n,k}$ for the largest expected sum achievable with at most $k$ selections, and $P_{n,k}$ for the expected sum of the $k$ largest observations. For $n\ge k\ge1$ let
+\[
+  \val(k,n)=\inf_F\frac{V_{n,k}(F)}{P_{n,k}(F)},\qquad r_n=\val(2,n),
+\]
+where $F$ ranges over nonnegative laws of finite positive mean. The policy can depend on $F$. The law in the infimum may change with $n$. ORd\H{o}s Problem~58, contributed by Will Ma~\cite{ordos}, asks whether $\val(k,n+1)\le\val(k,n)$ for all $k,n$.
+
+\begin{theorem}\label{main}
+For every integer $n\ge2$,
+\[
+ r_n-r_{n+1}\ge\frac{10^{-3}}{(n+1)^2}.
+\]
+\end{theorem}
+
+\subsection{Prior work}
+Jiang, Ma and Zhang~\cite{jmz} give a finite optimization formulation. Brustle, Perez-Salazar and Verdugo~\cite{bpv} develop nonlinear systems for multiple selections. The Evidence Press candidate~\cite{ep} studies the fixed-capacity limit. Fang~\cite{fang} reports that every finite two-choice value exceeds the limit and gives a first-order expansion. His Section~3.5 supplies important ideas used here, in particular contact identities, a modification of the final policy and a cancellation between online and offline errors. A first-order expansion with remainder $o(1/n)$ by itself cannot determine the sign of consecutive differences. We use neither earlier numerical tables nor an asymptotic expansion as a premise.
+
+An earlier version of this investigation~\cite{pilot} compared consecutive horizons for two choices with $n\le1000$ and $n\ge10^7$. It passed from the finite inventory process to a continuous approximation. The loss in that passage was too large to close the gap. Here we retain the discrete process. The nonnegative errors of the two call secants enter twice, once in the offline comparison and again in the weighted online error. Keeping the signed terms together permits a finite calculation up to a much smaller cutoff.
+
+\subsection{Outline}
+We first construct a short extremal law and an optimal policy which simultaneously covers every reward layer. Retaining each draw with probability $n/(n+1)$ gives a trial law at the longer horizon. Section~\ref{sec:transfer} bounds the online loss by interpolating the short Bellman values. Section~\ref{sec:cancel} relates the offline loss to an unweighted sum of call drops. The sign then depends on how these drops are distributed in time. Section~\ref{sec:weight} bounds a weighted sum using the logarithms of the probabilities of retaining at least one and both slots. Section~\ref{sec:cert} certifies a control inequality used in this bound. Section~\ref{sec:bridge} gives the separate finite comparison. All terminating decimals in the proof denote rationals.
+
+\section{Extremal laws and contact}
+
+\subsection{Compact formulation}
+Fix $n>2$, set $h=1/n$ and $r=r_n$, and normalize each law to mean $h$. A compact pair consists of a nonnegative random variable $Y$ and a number $c\ge0$ with $\E Y+hc=h$. The online recursion adds $hc$ at every live visit, and the offline reward adds $c$ to the prophet value for $Y$. We call $hc$ the escaped mean per observation.
+
+Every pair is approachable by ordinary laws. Replace a draw from $Y$ with probability $\epsilon$ by $hc/\epsilon$, independently at each observation. The online assertion follows by induction in the Bellman recursion since the calls converge. For the prophet the expected contribution from two or more replacements tends to zero, and one replacement gives the stated bonus in the limit. Mean normalization can be restored by a common rescaling. Conversely, from any minimizing sequence take a weakly converging subsequence by tightness, assigning the lost mean to escape. The calls converge by subtracting expectations of bounded truncations from the common mean. For the prophet, subtract the expected bottom $n-2$ sum from the total. That sum is uniformly integrable since the third largest value has tail bounded by $\binom n3(h/y)^3$ at $y>0$. This proves compact attainment.
+
+For a compact minimizer write
+\[
+ x(y)=n\Pr(Y>y),\qquad G(d)=c+\int_d^\infty x(y)\dd y\quad(d\ge0).
+\]
+Thus $G(0)=1$. Omitting the law, put
+\[
+ d_{ij}=V_{i,j}-V_{i,j-1},\qquad
+ T_{ij}=G(d_{ij}),\qquad \Delta_{ij}=T_{ij}-T_{i,j-1}\qquad (j=1,2),
+\]
+with $V_{i,0}=V_{0,j}=T_{i0}=0$. Here $i$ is the number of future observations after the current offer. Dynamic programming gives
+\begin{equation}\label{dp}
+ V_{i+1,j}=V_{i,j}+hT_{ij},\qquad d_{i+1,j}=d_{ij}+h\Delta_{ij}.
+\end{equation}
+By induction $d_{i+1,1}\ge d_{i1}\ge d_{i+1,2}\ge d_{i2}\ge0$, using monotonicity of $G$ and $d+hG(d)$ in opposite directions. Prices are at most $ih$ at time $i$. Capping $Y$ at one and moving the excess mean to escape preserves the calls at all used prices and weakly increases the prophet. Take such a capped optimizer throughout.
+
+\subsection{Coverage}
+Write
+\[
+ B_n(x)=\E\min(2,\Bin(n,x/n))
+       =2-(2+(n-2)x/n)(1-x/n)^{n-1}.
+\]
+Coverage at rate $x\in[0,n]$ means the expected number of selections among observations whose uniform upper quantile is at most $x/n$. Uniform tie splitting implements this interpretation also at atoms.
+
+\begin{lemma}\label{contact}
+There is a policy with coverage at least $rB_n(x)$ simultaneously for every $x$, taking every remaining observation when all fit. For the short minimizer $0<c<1$. The policy has expected live time $nr$ and touches $rB_n$ at $x(y)$ for almost every $y>0$. With $X=x(0)$ and $p=X/n$,
+\begin{equation}\label{freq}
+ (n-2)\Pr(\Bin(n,p)<2)=2(1-r)/r .
+\end{equation}
+\end{lemma}
+\begin{proof}
+The state visiting masses $w_s$ and selection masses $y_s$ obey linear flow conservation, $0\le y_s\le w_s$, and the indicated forced decisions. They form a compact convex set. At fixed masses the simultaneous upper-quantile rule achieves coverage $\sum_s\min(w_s x/n,y_s)$, optimal at each layer. If a finite family of layers could not be covered, separating the downward closed convex set of achievable lower bounds from the target gives nonnegative layer weights. The sum of the corresponding weighted indicators of nested quantile events would be an ordinary law violating the defining infimum. Indeed at fixed masses selection by upper quantiles maximizes immediate rewards, and the prophet takes the largest two at every layer. Compactness now gives a single policy. Conversely any such coverage bound is a guarantee for all laws by integration in height. Its right slope at zero gives expected live time at least $nr$.
+
+The three-point law with positive masses on $0,1,2$ gives $r<1$. Given a first value one, taking it loses on two later twos and skipping it loses if all later values vanish. No nonconstant ordinary law attains $r$. Choose a level strictly above all its decision prices and below its essential supremum. This is possible since the one-slot value at $n-1$ is at most the expected maximum of $n-1$ draws, strictly below the essential supremum when bounded. Replace each value $v$ above the level $d$ independently by $d$ or $2v-d$ with equal probabilities. This preserves the relevant calls. Conditional convexity weakly increases the prophet and the increase is strict when all original observations exceed $d$. Indeed an originally maximizing pair can then be beaten with positive conditional probability after the replacements. Constant laws have ratio one. Hence $c>0$, and $c<1$ since pure escape gives ratio one.
+
+The policy on the body with the escape bonus earns at least the integrated target plus $c r$. Optimality forces equality of the live mass and of coverage almost everywhere in height, as well as Bellman optimality at each visited state. The coverage function is piecewise affine whereas $B_n$ is strictly concave in the interior. Thus the contact set is finite. Right continuity gives contact also at $X>0$, with $X<n$ since $r<1$. At a positive interior contact no downward kink is possible, and the two slopes agree with the benchmark derivative.
+
+At a positive price the selection probability is bracketed by the strict and weak upper tails of $Y$. Thus every visited positive-price cutoff rate is below $X$, since equality would give a kink. The only live zero prices occur when all remaining offers fit, as $d_{11}>0$ and $d_{22}>0$. Write $F$ for the expected number of forced visits. Then
+\[
+ 2-F+FX/n=rB_n(X),\qquad F/n=rB'_n(X).
+\]
+Substituting the binomial formula gives \eqref{freq}.
+\end{proof}
+
+\subsection{The modified policy and secants}
+Replace forced acceptance probabilities by $p$. This affects only the last two offers. At the last offer the total live mass is unchanged. Since both last cutoffs become $p$, coverage through rate $X$ is preserved. The new selection probabilities $\alpha_{ij}$ satisfy
+\begin{equation}\label{bracket}
+ \Pr(Y>d_{ij})\le\alpha_{ij}\le\Pr(Y\ge d_{ij}),\qquad
+ 0\le\alpha_{i1}\le\alpha_{i2}\le p .
+\end{equation}
+Use $p$ also at any unreachable zero price and the strict upper tail at unreachable positive prices.
+
+In detail, every visited live state had positive cutoff by the slope at zero and the exact live time. Every unforced cutoff was strictly below one. Thus all reachable unforced cells are visited, including the maximal price $d_{n-2,1}$, so the top of the body is at least this high. The one-slot prices increase strictly by escape. Since $p<1$, $d+hG(d)$ increases strictly, giving $d_{i+1,2}<d_{i1}$ for $i\ge1$. Thus the second price increases strictly after the initial zero step through the required range. In particular $\alpha_{ij}$ is nonincreasing in $i$ for each $j$.
+
+Put $\alpha_{ij}=p$ for $i<0$ and $\alpha_{nj}=0$. Define $s_{ij}$ by the negative secant slope of $hG$ from $d_{ij}$ to $d_{i+1,j}$, taking $p$ on the flat zero step. Then
+\begin{equation}\label{secants}
+ T_{ij}-T_{i+1,j}=s_{ij}\Delta_{ij},\qquad
+ \alpha_{i+1,j}\le s_{ij}\le\alpha_{ij},\qquad s_{i1}\le s_{i2}.
+\end{equation}
+The last inequality follows by price interlacing.
+
+\section{A transfer at consecutive horizons}\label{sec:transfer}
+
+Set $N=n+1$. Retain each observation with probability $n/N$, independently, and replace it by zero otherwise. Scale the escaped mean by the same factor. This trial pair has total mean one across the $N$ offers. The new Bellman recursion uses the same field $G$ with step $1/N$. Let $D_{\on},D_{\off}$ be the short online and offline rewards minus the corresponding transferred rewards.
+
+\begin{remark}
+The transfer acts on laws. Equivalently, in the calibrated dual of~\cite{pilot}, use bounded ordinary approximants and recompute their height cuts at the new prices. At a positive height the layer probability scales by $n/N$, and so does the mean defining the shared separator. The path at that mean can change. At every shared cell the two conditional calibration residuals still cancel, without requiring either residual to vanish on its own. The ratio need not fall for arbitrary trials. For example, weights $(2,1,2)/5$ on $(0,1,2)$ at four draws give ratio $950/997$. At five draws the transferred weights $(13,4,8)/25$ give $1450316/1521285$, strictly larger, by \eqref{dp} and the two binomial layers.
+\end{remark}
+
+For the rest of the large-horizon proof assume $n\ge14000$. Section~\ref{sec:cert} proves
+\begin{equation}\label{rough}
+ .837-3h\le r<.838,\qquad 10h\le p\le .001 .
+\end{equation}
+
+\subsection{Bellman interpolation}
+Treat $V_i,T_i$ as column vectors and let $\nabla_j U=U_j-U_{j-1}$ with $U_0$ in the slot index equal to zero. Define
+\[
+ U_i=V_i-\frac{i}{nN}T_{i-1}\quad(1\le i\le N),\qquad U_0=0 .
+\]
+The endpoint is $U_N=V_n$ by one extra short step. Since $\nabla_j U_i$ is a mixture of $d_{ij}$ and $d_{i-1,j}$ with weights $1-i/N,i/N$, convexity gives
+\begin{equation}\label{interp}
+ U_{i+1,j}-U_{ij}-G(\nabla_j U_i)/N
+ \ge\frac{i}{nN^2}(T_{i-1,j}-T_{ij})\qquad(1\le i\le n).
+\end{equation}
+The step out of zero has no error. Subtract the new trajectory from this recursion. Earlier errors propagate by matrices with row entries $1-\beta_{ij}$ on the diagonal and $\beta_{ij}$ on the preceding slot. Here $\beta_{ij}$ is the negative secant slope of $G/N$ between $\nabla_j U_i$ and the new price $\wt d_{ij}$, using a subgradient at equality. These matrices are substochastic on the live states. Equation~\eqref{interp} works for any capacity.
+
+\begin{lemma}\label{lag}
+With negative-time prices set to zero,
+\[
+ d_{i-2j,j}\le\wt d_{ij}\le d_{ij}\qquad(0\le i\le n,\ j=1,2).
+\]
+Consequently the secants can be chosen so that
+\[
+ (n/N)\alpha_{ij}\le\beta_{ij}\le\alpha_{i-2j-1,j}.
+\]
+\end{lemma}
+\begin{proof}
+The upper comparison follows by induction since the price update is nondecreasing in each input price and the short increment is nonnegative. For the lower comparison induct on the slot index. After a delay $l=2(j-1)$, the preceding-slot field subtracted in the new update at time $m+l$ is at most $T_{m,j-1}$ by induction. For one slot it is zero. Write $e_m=(d_{mj}-\wt d_{m+l,j})_+$. Convexity to the left of $d_{mj}$, and monotonicity of the update if $e_m=0$, give
+\[
+ e_{m+1}\le(1-(n/N)s_{mj})e_m+(h/N)\Delta_{mj},\quad
+ \Delta_{m+1,j}\ge (1-s_{mj})\Delta_{mj}.
+\]
+Set $K=1+p/(N(1-p))$. Since $1-(n/N)s_{mj}\le K(1-s_{mj})$, iterating from zero yields
+\[
+ e_m\le\frac{h}{N(1-p)}\sum_{a=0}^{m-1} K^a\Delta_{mj}
+ \le 1.01h(m/N)\Delta_{mj}.
+\]
+This uses $K^n\le\exp(p/(1-p))$. Applying the recurrence once from $m-1$ also gives $e_m\le1.01h(m/N)\Delta_{m-1,j}$. For $m\le n/2$ one preceding increment suffices. For $m>n/2$, $\Delta_{m-1,j}\le 2\Delta_{m-2,j}$. This is immediate in row one. In row two the increase is at most $T_{m-2,1}-T_{m-1,1}$, while $\Delta_{m-2,2}$ is at least $T_{m-3,1}-T_{m-2,1}$ by \eqref{secants}. These one-slot drops decrease by convexity and decreasing step lengths. Hence two preceding increments suffice. The secant bounds follow from the resulting price window and \eqref{bracket}, using one further index on the left to allow atoms.
+\end{proof}
+
+
+\subsection{Comparing visits}
+
+Write $w_i=(w_{i1},a_i)$ for the modified short visiting row with $i$ future offers, and $W_i=w_{i1}+a_i$. In particular $w_{n-1}=(0,1)$. Use $w_{-1}$ for the terminal distribution on the live states. The backward recurrence is
+\begin{equation}\label{visits}
+ a_{i-1}=a_i(1-\alpha_{i2}),\qquad
+ W_{i-1}=W_i-w_{i1}\alpha_{i1}.
+\end{equation}
+Write $\wt w_i$ for visits under the propagating matrices starting from $\wt w_n=(0,1)$. Set $\eta_i=(i+1)h$ and write
+\[
+ R_i=\sum_j w_{ij}\alpha_{ij}\Delta_{ij},\qquad
+ E_{ij}=w_{ij}(\alpha_{ij}-s_{ij})\Delta_{ij},\qquad
+ E_i=E_{i1}+E_{i2}.
+\]
+Here and below the sums over ordinary indices range over $0\le i<n$ and $j=1,2$ unless indicated otherwise. All these quantities are nonnegative.
+
+\begin{lemma}\label{propagate}
+The scaled online loss satisfies
+\[
+ 2N^2D_{\on}\ \ge\
+ (1-7.1p)\left(2\sum_i\eta_i(R_i-E_i)-h\right).
+\]
+\end{lemma}
+\begin{proof}
+Propagating \eqref{interp} to the root gives
+\[
+ N^2D_{\on}\ge\sum_i\eta_i\sum_j
+       \wt w_{i+1,j}s_{ij}\Delta_{ij}.
+\]
+Let $C=(n/N)(1-p)^7\ge1-7.1p$. We claim
+\begin{align}
+ \wt w_{i+1,2}&\ge C a_i, \notag\\
+ \wt w_{i+1,1}&\ge C(w_{i1}-a_{i+1}\alpha_{i+1,2}) .\label{wcomp}
+\end{align}
+In the last term take $a_n=0$. A two-slot visit requires rejections at long indices $i+2,\ldots,n$. Replacing each rejection probability by $1-\alpha_{l-5,2}$ at index $l$ gives a lower bound by Lemma~\ref{lag}. Compared with the short rejection product at $i+1,\ldots,n-1$, the shifted product has at most four extra factors, each at least $1-p$.
+
+For a one-slot visit keep the contributions with first selection at index $m$ for $i+2\le m\le n-1$. The short contribution is
+\[
+ \prod_{l=m+1}^{n-1}(1-\alpha_{l2})\,\alpha_{m2}
+       \prod_{l=i+1}^{m-1}(1-\alpha_{l1}).
+\]
+The corresponding long products run from $m+1$ to $n$ and from $i+2$ to $m-1$. Shifting their factors down by five and three respectively introduces at most five and two extra factors. The selection factor is at least $(n/N)\alpha_{m2}$. This accounts for all short contributions except a first selection at $i+1$, proving \eqref{wcomp}.
+
+Finally $T_{i1}\le(1-\alpha_{i1})^i$ by \eqref{secants}. For $i\ge1$,
+\[
+ (i+1)s_{i1} T_{i1}\le \max_{0\le x\le1}(i+1)x(1-x)^i
+   =\left(\frac{i}{i+1}\right)^i\le\tfrac12 .
+\]
+The same bound holds for $i=0$ by \eqref{rough}. Since $\sum a_i\alpha_{i2}\le1$, the omitted terms inside the factor $C$ cost at most $h/2$. If the resulting lower bound is negative use $D_{\on}\ge0$ directly. Otherwise replace $C$ by $1-7.1p$.
+\end{proof}
+
+\section{An exact cancellation at the short optimizer}\label{sec:cancel}
+
+Define
+\begin{align*}
+ K(x)&=2-B_n(x)+(x-2)B'_n(x)\\
+     &=(n-1)(n-2)(x/n)^2(1-x/n)^{n-2},\\
+ I&=r\int_0^1 x(y)K(x(y))\dd y,\qquad S=\sum_iR_i .
+\end{align*}
+The maximum of $K$ occurs at $x=2$ and is less than $.55$. As $\int x(y)\dd y=1-c$, we have $I<.461$.
+
+\begin{lemma}\label{off}
+The scaled offline loss satisfies $2N^2rD_{\off}\le(1+.65p)I$.
+\end{lemma}
+\begin{proof}
+At a height $y$ put $v=x(y)/n$. Vary $n$ Bernoulli parameters as $v(1-s)$ and one extra parameter as $nvs$, for $0\le s\le1/N$. The derivative of the expected capped count is
+\[
+ -nv^2(1-Ns)\Pr(\Bin(n-1,v(1-s))=1).
+\]
+Indeed differentiation in any one parameter gives the probability of fewer than two successes among the others. Subtracting these derivatives and conditioning on the common $n-1$ trials gives the formula. Relative to $x K(x)$ the scaled drop at a positive layer is therefore at most
+\[
+ \frac{N}{n-2}\int_0^1 2(1-u)\exp\bigl(up/(1-p)\bigr)\dd u
+ \le (1+.301p)(1+.335p)\le1+.65p .
+\]
+Here $u=Ns$, the binomial power ratio is bounded by the exponential, and convexity bounds the exponential by its endpoint chord. We used $10h\le p\le .001$. The escape component cancels.
+\end{proof}
+
+Define $\sigma=W_{-1}$ and $\rho=a_{-1}$. Counting selections at the highest cutoff gives
+\begin{equation}\label{mass}
+ \sigma+\rho=2-r B_n(X),\qquad
+ 0\le r(2-B_n(X))\le4(1-r)/(n-2)\le .66h .
+\end{equation}
+The bound follows from \eqref{freq} by counting at most two missing successes. In particular $\sigma\ge .162$. Let
+\[
+ Z_i=w_i T_{i+1}\quad(-1\le i<n),\qquad L_i=w_i T_i\quad(0\le i<n).
+\]
+Products denote a row acting on a column. The visit recurrence and the call drops give
+\begin{equation}\label{Z}
+ Z_{-1}=\sigma,\qquad Z_i-Z_{i-1}=E_i,\qquad
+ L_i=Z_{i-1}+R_i .
+\end{equation}
+Since $R_i\le pL_i$ and $\sum_i(\alpha_{ij}-s_{ij})\le p$, we obtain
+\begin{equation}\label{Ebound}
+ \max_i L_i\le\frac{\sigma}{1-3p},\qquad
+ \sum_i E_{ij}\le\frac{p\sigma}{1-3p}.
+\end{equation}
+Indeed $E_{ij}\le(\alpha_{ij}-s_{ij})L_i$ and hence the maximum is at most $\sigma+3p\max L_i$.
+
+\begin{proposition}\label{identity}
+The unweighted sum obeys the identity
+\begin{equation}\label{unweighted}
+ S-I=2(1-r)+2hS+
+          \sum_i \bigl(2(1-\eta_i) E_i-E_{i1}\bigr).
+\end{equation}
+In particular $S\le .8$.
+\end{proposition}
+\begin{proof}
+At almost every height $y$ with $x=x(y)>0$ let $M$ and $Q$ be the sums of $hw_{ij}$ and $w_{ij}\alpha_{ij}$ respectively over prices below $y$. Then
+\[
+ M=rB_n'(x),\qquad Q=r(B_n(X)-B_n(x))+xM .
+\]
+For the first identity use the original coverage slope at contact. The price ordering and \eqref{bracket} identify the contributing states. At the final offer the modification preserves the total visiting mass at price zero. For the second identity subtract coverage at $x$ from total modified selections. These identities will only be integrated against $x\dd y$.
+
+Writing $A=h\sum_i L_i$, expansion of the calls gives
+\begin{align*}
+ I &=\int_0^1 x(Q-2M)\dd y+r(2-B_n(X))(1-c),\\
+ \int_0^1 xM\dd y&=A-cr,\\
+ S&=c(1-\sigma)+\int_0^1 xQ\dd y-
+           \sum_i a_i\alpha_{i2}(T_{i1}-c).
+\end{align*}
+Here $h\sum_i W_i=r$ still holds, and $1-\sigma$ counts expected selections made with one remaining slot. In the last sum,
+\[
+ a_iT_{i+1,2}-a_{i-1}T_{i2}=a_i\alpha_{i2}T_{i1}+E_{i2}.
+\]
+Thus $\sum a_i\alpha_{i2}T_{i1}=\sigma-\rho+\sum E_{i1}$ by \eqref{Z}. Substituting and using \eqref{mass} gives
+\[
+ S-I=2(1-r)+2(A-\sigma)-\sum E_{i1}.
+\]
+Now $A-\sigma=hS+\sum_i(1-\eta_i)E_i$ by \eqref{Z}, as claimed. For the numerical bound start with $S\le2$ by selection mass and apply \eqref{Ebound}, $I<.461$ and \eqref{rough} in \eqref{unweighted}.
+\end{proof}
+
+\section{A weighted logarithmic inequality}\label{sec:weight}
+
+We now control the time weight that distinguishes the adjacent problem from a comparison with the infinite limit. Set
+\[
+ u_i=\frac{a_i}{W_i}\quad(-1\le i<n),\qquad u_*=\rho/\sigma .
+\]
+All $a_i$ are positive. For $b>0$ put $f_b(v)=\min(v,b)+b\log^+(v/b)$ on $v>0$, and put $f_0=0$. We will prove in Section~\ref{sec:cert} that for every $0\le b\le1$,
+\begin{equation}\label{cert}
+ 2h\sum_i (\log W_i+f_b(u_i))
+   \le 1+\log(.324)+f_b(1)-.089 .
+\end{equation}
+
+\subsection{A one-sided replacement}
+Write
+\[
+ \ell_i=1-W_{i-1}/W_i=(1-u_i)\alpha_{i1},
+ \qquad Y_i=a_{i-1}\Delta_{i2},\qquad z_i=Y_i/Z_{i-1}.
+\]
+Then $u_i$ increases weakly since $1-\ell_i\ge1-\alpha_{i2}$, and $u_i-u_{i-1}\le p$. The sequence $Y_i$ also increases weakly because
+\[
+ Y_{i+1}-Y_i=E_{i2}+a_i s_{i1}T_{i1}.
+\]
+We have $Z_{i-1}-Y_i=W_{i-1}T_{i1}>0$.
+
+\begin{lemma}\label{excess}
+The excess of $z_i$ over $u_{i-1}$ satisfies
+\[
+ \sum_i (z_i-u_{i-1})_+(\log u_i-\log u_{i-1})
+      \le .037+.51u_* .
+\]
+\end{lemma}
+\begin{proof}
+Since $s_{i1}\le s_{i2}$,
+\[
+ \frac{\Delta_{i+1,2}}{T_{i+1,1}}
+ \le\frac{\Delta_{i2}}{T_{i1}}+\frac{s_{i1}}{1-s_{i1}}.
+\]
+Summing and using $T_{01}=1$ gives $\Delta_{i2}/T_{i1}\le-\log(T_{i1})/(1-p)$. For $u=u_{i-1}$,
+\[
+ (1-p)\frac{z_i}{1-z_i}
+ \le u\left[\log(1/\sigma)-\log(1-z_i)\right],
+\]
+by $Z_{i-1}\ge\sigma$ and $W_{i-1}\le1$. For $u<1$ define
+$g(v)=(1-p)v/(1-v)+u\log(1-v)$. Elementary bounds give
+\[
+ \frac{g(u)}u\ge1-2p+u^2/2,\qquad
+ g'(v)\ge(1-2p)/(1-u)\quad (u\le v<1).
+\]
+For the first inequality expand $1/(1-u)+\log(1-u)$ and bound the terms from degree two below by $u^2/(2(1-u))$. The result follows from $u^3/2+p(1-2u)\ge0$. For the second, the derivative increases and the bound holds at $u$. By \eqref{mass}, $\log(1/\sigma)<1.128+u_*$. Hence
+\[
+ (z_i-u)_+
+ \le\frac{u(1-u)}{1-2p}\left((.13-u^2/2)_++u_*\right),
+\]
+also valid at $u=1$. Multiply by $\log u_i-\log u\le(u_i-u)/u$. The left endpoint sums for the two decreasing functions
+$(1-u)(.13-u^2/2)_+$ and $1-u$ exceed their integrals on the covered interval by at most $.13p$ and $p$ respectively, by telescoping their decreases. Their integrals over the full unit interval are less than $.0358$ and equal to $1/2$, respectively. This proves the estimate.
+\end{proof}
+
+\subsection{Putting back the time weight}
+Let $m=\lfloor n/2\rfloor$, $Z=Z_{m-1}$, $b=Y_m/Z$, and $\omega_i=1-2\eta_i$. Write
+\[
+ \lambda_i=\log(W_i/W_{i-1}),\qquad
+ \nu_i=\log(u_i/u_{i-1}).
+\]
+Both are nonnegative. The identity
+\[
+ R_i=(Z_{i-1}-Y_i)\frac{\ell_i}{1-\ell_i}
+             +Y_i\frac{\alpha_{i2}}{1-\alpha_{i2}}
+\]
+expresses each summand in terms of the odds of the two losses of inventory. Replacing the odds by the negative logarithms of the survival probabilities gives $Z_{i-1}\lambda_i+Y_i\nu_i$. The decrease is between zero and $.51p R_i$, since
+\[
+ 0\le \frac{x}{1-x}+\log(1-x)\le .51p\,\frac{x}{1-x}
+ \qquad(0\le x\le p)
+\]
+by the first two terms of the logarithmic series.
+
+\begin{proposition}\label{weighted}
+One has
+\[
+ \sum_i\omega_i R_i\le Z(1+u_*-.052)+.51p S .
+\]
+\end{proposition}
+\begin{proof}
+Before $m$ the weights are nonnegative and $Z_{i-1}\le Z$. Also $Y_i/Z\le\min(z_i,b)$. From $m$ on, the weights are negative and $Z_{i-1}\ge Z$, $Y_i/Z\ge b$. Thus the logarithmic sum, after dividing by $Z$, is bounded above by
+\[
+ \sum_i\omega_i\{\lambda_i+f_b(u_i)-f_b(u_{i-1})\}
+       +(.037+.51u_*)\mathbf{1}_{b\ge u_*}.
+\]
+Indeed $v f_b'(v)=\min(v,b)$. On the first part each difference is at least $\min(u_{i-1},b)\nu_i$, leaving only the excess of Lemma~\ref{excess}, which is unnecessary if $b<u_*$. On the second part each difference is at most $b\nu_i$.
+
+For $F_i=\log W_i+f_b(u_i)$, summation by parts gives
+\[
+ \sum_i\omega_i(F_i-F_{i-1})
+ =2h\sum_iF_i-(1+2h)F_{n-1}-(1-2h)F_{-1}.
+\]
+Since $F_{n-1}\ge F_{-1}$, use \eqref{cert}, $F_{n-1}=f_b(1)$ and $F_{-1}=\log\sigma+f_b(u_*)$. If $b\ge u_*$ the last $f_b$ equals $u_*$. Thus the total bound on the logarithmic sum divided by $Z$ is at most
+\[
+ 1+\log(.324/\sigma)-.089+.037\le 1+u_*-.052
+\]
+by \eqref{mass}. Restoring the odds proves the assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main} for $n\ge14000$, subject to \eqref{rough} and \eqref{cert}]
+By \eqref{unweighted},
+\begin{align*}
+ 2\sum_i\eta_i(R_i-E_i)-I
+ &= 2(1-r)+2hS-\sum_i\omega_i R_i\\
+ &\quad+\sum_i\bigl((1-4\eta_i)E_{i1}+(2-4\eta_i)E_{i2}\bigr).
+\end{align*}
+Apply Proposition~\ref{weighted} with $Z=\sigma+\sum_{i<m}E_i$. Subtracting $1+u_*-.052\le2$ from the two coefficients for $i<m$ leaves them at least $-3$ and $-2$, respectively, since $\eta_i\le1/2$ there. These lower bounds hold also on the remaining terms. By \eqref{mass} and \eqref{Ebound}, the right side is at least
+\[
+ \left(.052-\frac{5p}{1-3p}\right)\sigma-.66h-.51pS>.007 ,
+\]
+using $\sigma\ge.162$, $S\le.8$. Lemmas~\ref{propagate} and~\ref{off} now give
+\[
+ 2N^2(D_{\on}-rD_{\off})\ge
+ (1-7.1p)(.007-h)-7.75p I>.002 .
+\]
+The transferred compact pair is approachable by ordinary laws. Its prophet reward $P'$ is positive and at most one by mean normalization. Therefore $r-r_N\ge(D_{\on}-rD_{\off})/P'$, proving the claim.
+\end{proof}
+
+
+\section{A rational control certificate}\label{sec:cert}
+
+We prove \eqref{rough} and \eqref{cert}. This section requires only two numerical tables, given in \texttt{witness.json}. The rational checker is \texttt{verify.py}. We explain which assertions are verified by the tables and how they enter the proof. The tables were found by discretizing a two-slot control problem. No optimality property of those numerical solutions is assumed.
+
+\subsection{A lower bound on coverage}
+Put $B(x)=2-(2+x)e^{-x}$, the capped Poisson mean. On $100$ equal intervals in order of increasing remaining time, use the two rates $q_1(t),q_2(t)$ in the policy table divided by $10^7$. The rates are nonincreasing in $t$, with $0<q_1<q_2$, $q_1\le8$, $q_2\le12$. The continuous coverage at level $x$ is $v_2(1)$ from the equations
+\[
+ v_0=0,\qquad v_j(0)=0,\qquad
+ v'_j=\min(x,q_j)-q_j(v_j-v_{j-1})\quad(j=1,2).
+\]
+Equivalently integrate the rates $\min(x,q_j)$ against their visiting masses, obtained by the backward equations $a'=a q_2$, $W'=(W-a)q_1$ from $W(1)=a(1)=1$, with masses $(W-a,a)$. This follows by differentiating $(W-a)v_1+av_2$.
+
+The certificate checks $v_2(1)\ge .837B(x)$ for all $x\ge0$, including total coverage at least $1.674$ for $x\ge12$. Specifically, on one interval with rates $s<t$ put $E=e^{-s/100}$ and $F=e^{-t/100}$. Incoming masses $a,d$ for two slots and one become
+\[
+ \widehat a=aF,\qquad
+ \widehat d=dE+at(E-F)/(t-s).
+\]
+Their integrated visits are $(a-\widehat a)/t$ and $(d-\widehat d+a-\widehat a)/s$. The implementation expands these formulas with nonnegative coefficients of the incoming masses, using alternating Taylor bounds of degrees $19$ and $20$ for the exponentials and rounding down. The resulting coverage is concave in $x$. The checker tests multiples of $.001$ through $12$, allowing for linear interpolation error at most $\min(x+.001,1)\cdot10^{-6}/8$ on a cell starting at $x$, since $|B''(y)|\le\min(y,1)$. The first cell uses $B(x)\le x$.
+
+\begin{lemma}\label{floor}
+For $n\ge14000$, $r\ge .837-3h$.
+\end{lemma}
+\begin{proof}
+On the $n$ equal cells use the top quantile cutoffs with probabilities $\int_{ih}^{(i+1)h}q_j(t)\dd t$. This defines a feasible policy even without forcing. Both $v_1$ and $v_2$ are nondecreasing. Indeed $v_1$ remains below the nondecreasing target $\min(1,x/q_1)$, and $v_2$ remains below $v_1+\min(1,x/q_2)$. Thus $0\le v'_1\le\min(x,8)$.
+
+Substituting the continuous values at the left endpoint into the discrete recursion, the immediate contribution dominates $\int\min(x,q_j)$. In row one there is no loss. In row two the shortfall is at most
+\[
+ \int_{ih}^{(i+1)h} q_2(t)(v_1(t)-v_1(ih))\dd t
+ \le \frac{h\min(x,8)}2\int_{ih}^{(i+1)h}q_2(t)\dd t
+\]
+by monotonicity of $q_2$. Propagation with the discrete visits gives a total loss at most $h\min(x,8)/2$, since at most one selection leaves row two.
+
+For $0\le x\le12$ we have $B_n(x)\le(1+.77h)B(x)$. In fact, putting $v=x/n$, the inequality $\log(1-y)\ge-y-y^2/(2(1-y))$ gives
+\begin{align*}
+ \log\frac{2-B_n(x)}{2-B(x)}
+ &=x+(n-1)\log(1-v)+\log(1-2v/(2+x))\\
+ &\ge -h\left(\frac{x^3}{2(2+x)}+.001x^2\right).
+\end{align*}
+Thus $B_n-B\le h(.501x^3+.002x^2)e^{-x}\le .68h\min(x,1)$, using the maxima of $x^j e^{-x}$. Also $B(x)\ge .89\min(x,1)$ by concavity and monotonicity. The bound $B(4)>1.8$ now gives $\min(x,8)/2\le2.25 B(x)$ by splitting at one and four. Hence finite coverage dominates
+\[
+ (.837-2.25h)B(x)\ge(.837-3h)B_n(x).
+\]
+Above $12$ use total coverage at least $1.674-4h$ and $B_n\le2$. Integrating proves the lemma.
+\end{proof}
+
+\subsection{A test function with state-dependent rewards}
+
+Let $H_i$ be the 640 integers in the second table divided by $10^9$ at rates $i/40$, $0\le i<640$. Let $H$ be the least concave majorant at these knots with linear interpolation between its active vertices, extended constantly after the last knot. The table is nondecreasing. Let $P$ be the rational lower bound computed by \texttt{prophet()} on the integral of the original linear interpolant against $s e^{-s}\dd s$. This integral equals
+\[
+ H_0+40\sum_{i=1}^{639}(H_i-H_{i-1})
+        \bigl(B(i/40)-B((i-1)/40)\bigr).
+\]
+The checker rounds each difference of $B$ down using exponential enclosures, and $1<P<1.2$.
+
+Let $w^o_{ij},\alpha^o_{ij}$ denote the original visits and probabilities before modification at the forced states. Then
+\begin{equation}\label{utility}
+ h\sum_{ij}w^o_{ij}H(n\alpha^o_{ij})\ge r P.
+\end{equation}
+Indeed $H$ is a constant plus a nonnegative combination of $\min(s,x)$ with $x\le16$. The constant uses the exact live time. For each minimum use finite coverage and
+\[
+ B_n(x)\ge B(x)=\int_0^\infty\min(s,x)s e^{-s}\dd s .
+\]
+To see the inequality, split each Bernoulli event into independent Bernoulli trials with the same sum of success probabilities. The expectation of the concave cap cannot increase under a binary split, by conditioning on all other trials. Repeated halving converges to the Poisson count.
+
+For piecewise constant state rewards $0\le X_1(t)\le X_2(t)\le .3$, construct $F_0=0$ and $F_j(0)=0$ with
+\begin{equation}\label{super}
+ F'_j\ge \max_{0\le l<640}\{H_l-(l/40)(F_j-F_{j-1})\}+X_j .
+\end{equation}
+The checker uses linear segments of length $10^{-4}$ with slopes from the right side at the left endpoint. It rounds each state reward upwards first and then rounds each increment upwards, both to multiples of $10^{-15}$. It checks that both prices $F_j-F_{j-1}$ increase weakly and have slope at most three. Therefore \eqref{super} holds throughout each segment. The maximum dominates $H(y)-y(F_j-F_{j-1})$ for any $y\ge0$ by concave interpolation.
+
+\begin{lemma}\label{bonus}
+For each of the certified trajectories,
+\begin{equation}
+ \sum_{i,j} w_{ij}\int_{ih}^{(i+1)h}X_j(t)\dd t
+ \le F_2(1)-rP+3.3h .\label{boundbonus}
+\end{equation}
+For zero state rewards the error $3.3h$ may be replaced by $3h$.
+\end{lemma}
+\begin{proof}
+Integrate \eqref{super} on each short cell with $y=n\alpha^o_{ij}$. Replacing the price in the bound by its left endpoint costs at most $3yh^2/2$. Multiply by original visits and sum. The state differences telescope by flow conservation and $h\sum w^o_{ij}y=2$, so \eqref{utility} gives the desired inequality with error $3h$ for the original visits. Only the final cell can change its visits under the modification. The additional cost is at most $.3h$.
+\end{proof}
+
+The zero-reward check gives $F_2(1)<.8373P$, so $r<.8373+3h<.838$. This and Lemma~\ref{floor} prove the ratio bounds in \eqref{rough}. For the remaining bounds use \eqref{freq}. At $p=10/n$ the binomial lower tail is at least $(1-10/n)^n> .00004$. At $p=.001$ the left side in \eqref{freq} is bounded by
+$n(1+.001n)e^{-.001(n-1)}$, decreasing for $n\ge14000$ and below $.18$ there. These bounds lie on the required sides of $2(1-r)/r$ after including the factor $n-2$ in the lower estimate. This completes \eqref{rough}.
+
+\subsection{The logarithmic certificate}
+
+For each $b=j/50$, $0\le j\le50$, on each of the 100 table intervals the checker chooses $d>0$, $A\ge1$ and $C\ge0$ such that
+\[
+ A+Cv\ge\exp(f_b(v))\qquad(0\le v\le1).
+\]
+For $0<b<.6$ it verifies
+$(A/(1-b))^{1-b}C^b\ge e^b$, so weighted AM--GM gives the bound $(ev/b)^b$ on $[b,1]$. For $b\ge .6$ take $A=1$ and check $1+C\ge(e/b)^b$ and $(1-b)(1+C)\le1$. Then $(1+Cv)/v^b$ decreases on $(0,1]$. In both cases convexity of $e^v$ covers $[0,b]$ using the endpoints. For $b=0$ take $A=1$ and $C=0$.
+
+Pointwise on the intersection of a table interval and a short cell,
+\[
+ \log W_i+f_b(u_i)
+ \le\log d-1+(A W_i+C a_i)/d.
+\]
+Set $(X_1,X_2)=.03(A,A+C)/d$. The table checks $X_2\le .3$ and
+\begin{equation}\label{test}
+ 2\left(\frac{F_2(1)-.837P}{.03}
+       +\int_0^1(\log d-1)\dd t\right)
+ \le 1+\log(.324)+f_b(1)-.13.
+\end{equation}
+By \eqref{boundbonus}, passing to the finite sum costs at most
+$2(3.3+3\cdot1.2)h/.03=460h$ on the left. Between grid points the function $2f_b(v)-f_b(1)$ as a function of $b$ has second derivative at least $-1/b$ on either side of $v$ and continuous first derivative there. Its excess over linear interpolation is bounded by the excess for $-b\log b$, at most $.02/e$ on the first interval and $.02/8$ on the rest. Since $.13-460/14000-.02/e>.089$, this proves \eqref{cert}.
+
+All decisive checks use integers or fractions. On $0\le x\le20$, the lower exponential enclosure starts at $1-x/2^{96}$ and squares 96 times, rounding down at scale $10^{65}$. The error is below $10^{-24}$ by the initial Taylor error $x^2/(2\cdot2^{192})$ and propagation factor at most two per squaring. Logarithm suggestions are checked by this enclosure. The upper bound $e<2.71828183$ follows from summing through degree 14 and bounding the tail geometrically.
+
+
+\section{A finite certificate for every remaining pair}\label{sec:bridge}
+
+\begin{proposition}\label{bridge}
+For $3\le n\le14000$ the finite checker gives enclosures $l_n\le r_n\le u_n$, with $u_3+10^{-3}/9\le1$ and $u_{n+1}+10^{-3}/(n+1)^2\le l_n$ for $3\le n<14000$.
+\end{proposition}
+
+\begin{proof}
+The input for each horizon consists of integers giving probabilities, test points, heights and a proposed lower bound in units of $2^{-61}$. The computations deciding the inequalities in \texttt{proof.hpp} use only integer arithmetic. We give the verification argument independently of the search.
+
+\subsection*{Lower certificate}
+Index unforced decisions by the positive numbers of slots and rejections still available. Specify cutoff probabilities at the $2(n-2)$ cells. Starting with mass one in the two-slot row, process the columns in order of decreasing rejections. Within a column, a selection in row two feeds row one. A rejection moves to the next column. A selection from one slot exhausts the inventory. After the last column, add two forced visits per remaining unit in row two and one in row one. Rounding contributions down gives lower visit masses.
+
+At probability $y\in[0,1]$, a cell with lower mass $w$ and cutoff $q$ contributes at least $w\min(q,y)$. With forced cutoff one, the sum is piecewise linear. Before the smallest cutoff the checker requires slope at least $nl_n$. After sorting the unforced cutoffs, it checks both ends of each subsequent piece against $l_n$ times the same tangent to
+\[
+ B_n(ny)=2-(2+(n-2)y)(1-y)^{n-1}.
+\]
+The derivative at $y=t$ is $n(1+(n-2)t)(1-t)^{n-2}$. Concavity proves the comparison throughout, and layer integration gives the universal lower bound.
+
+\subsection*{Upper certificate}
+Take the proposed body heights with masses given by successive increments of the probability endpoints, with the remaining probability at zero. Add the proposed escaped mean per draw. The mean can be arbitrary and positive by homogeneity. Evaluate the optimal Bellman recursions, rounding the nonnegative contributions upwards. Specifically, at continuation values $x,y$ for one and two slots, use prices $x,y-x$ and add the corresponding calls including escape. The update is nondecreasing in both continuation values. Sorting the heights permits evaluation of each call by its upper-tail mass and first moment. Integrate the binomial expression over the sorted height gaps rounding down and add the escape contribution. This gives a lower bound on the prophet and hence, after upward rounding the ratio, a valid upper bound on $r_n$ by compact approximation.
+
+\subsection*{Arithmetic}
+Internal units are $1/D$, $D=2^{82}$. For nonnegative integers $x,y$, splitting each at $2^{41}$ gives the exact floor of $xy/D$ using unsigned 128-bit integers. An additional unit gives an upper bound. On the unit interval, a power of exponent $m$ evaluated down by repeated squaring has error at most $(m-1)/D$ by induction on products. The tangent computation uses these enclosures with the derivative endpoint chosen according to the sign of the displacement. Negative upper bounds on tangents need no test against nonnegative coverage. The final upper ratio is rounded up by binary search.
+
+The checker restricts its input dimension to $3\le n\le10^5$. All unit inputs are at most one. Visit probabilities are at most one, the unsummed tangent derivative bound is at most $n(n+1)(1+n/D)$ in real units, and the call and prophet recursions operate on values below $4n$ since mass and body heights are bounded by one and escape is at most one per offer. The largest derivative bound is used only with a unit multiplier. More tightly, before multiplying by $n$, the derivative factor $(1+(n-2)t)(1-t)^{n-2}$ is at most one, and its rounded upper factor is below two. Thus all fixed-point operands and sums are below $16nD$. Each high limb has fewer than $63$ bits, and the two cross products plus the shifted low product fit in $106$ bits. Subtractions in the verifier are nonnegative by ordering or explicit checks. No floating-point operation is used to decide a certificate inequality.
+
+\subsection*{Generating the witnesses}
+The search alternates between two constructions. First order the decisions by decreasing trial price. Partition the $\operatorname{Beta}(2,n-2)$ distribution in this order in proportion to visiting masses, with forced visits last. Propose the conditional mean of each interval as its cutoff. This is motivated by the identity
+\[
+ B_n(ny)=n\,\E\min(y,U),\qquad U\sim\operatorname{Beta}(2,n-2),
+\]
+obtained by differentiation. Updating visits suggests a new partition. Second, use the widths of the resulting intervals as probabilities at trial heights and iterate the Bellman prices. The prices give a new ordering. Floating point, including a local power series for the inverse beta distribution, is used only in this search. The proof does not presume convergence, feasibility of a proposed partition, or correctness of numerical special functions.
+
+The ancillary files contain the complete witness generator and checker. Compile \texttt{search.cpp} as C++17 with an unsigned 128-bit integer type. Run \texttt{./search witness.json 3 14000}. The reported integers are lower and upper bounds in units of $2^{-61}$. One can also split the range into subintervals sharing endpoints. Each interval must exit successfully. The first upper bound is checked against one and each following upper bound against the preceding lower bound. To check the quantitative gap, redirect the integer output to \texttt{bounds.txt} and run \texttt{python3 combine.py bounds.txt}. For separate blocks pass the paths of all output files together. This calculation uses integers after clearing the denominators of the required gaps.
+\end{proof}
+
+Since $r_2=1$, this proves the remaining comparisons in Theorem~\ref{main}.
+
+\section{Scope and limitations}
+
+The proof is computer-assisted. The control certificate uses \texttt{python3 verify.py} with assertions enabled and only standard library modules. The short-horizon verifier checks each infimum by separate lower and upper bounds. The companion Lean 4 verification covers the online interpolation bound for arbitrary finite laws and capacities, the two-row signed identity, the pointwise logarithmic estimate, basic fixed-point operations and scalar margins. The complete argument, including the identification of optimal flows and verification of all the numerical witnesses, is not formalized in Lean.
+
+The interpolation applies to arbitrary capacity. Two features specific to two choices are used in closing the argument. Only one prior selection can occur before a live one-slot visit in Lemma~\ref{propagate}. Also the weighted inequality uses a single ratio of nested inventory probabilities and a single increasing coefficient $Y_i$. A proof for unrestricted capacity remains open here.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected ORd\H{o}s 58, specified the model, prioritized all two-choice horizons and directed verification and publication. OpenAI Codex developed the arguments, computational certificates, code, internal checks and manuscript. No external peer review is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{pilot} N. Abdul-Hadi, \emph{Adjacent horizons in the IID multi-unit prophet inequality}, research repository, \href{https://github.com/nazeeh111/open-mathematics/tree/00120fbd7cd9eb76b54b29ae625cd540045993ec/problems/22-multi-unit-prophet-inequality}{revision 00120fb}, 2026.
+\bibitem{bpv} J. Brustle, S. Perez-Salazar and V. Verdugo, \emph{Splitting guarantees for prophet inequalities via nonlinear systems}, \href{https://arxiv.org/abs/2406.17767}{arXiv:2406.17767v2}, 2025.
+\bibitem{ep} Evidence Press, \emph{Limits of online selection with a fixed number of choices}, \href{https://www.evidencepress.org/releases/iid-multiunit-prophet-limits/}{release and candidate manuscript}, October 2026.
+\bibitem{fang} Y. Fang, \emph{The infinite horizon is worst for the two-choice i.i.d.\ prophet inequality}, \href{https://hexagonmath.org/pdf/2612.00548v1}{hexagon:2612.00548v1}, 2026.
+\bibitem{jmz} J. Jiang, W. Ma and J. Zhang, \emph{Tightness without counterexamples: A new approach and new results for prophet inequalities}, \href{https://arxiv.org/abs/2205.00588}{arXiv:2205.00588v5}, 2025.
+\bibitem{ordos} ORd\H{o}s Problems, \emph{Monotonicity in $T$ of the tight $k$-unit IID prophet ratio}, \href{https://ordos-problems.github.io/problems/kunit-prophet-iid-monotonicity-in-T.html}{Problem 58}, contributed by W. Ma.
+\end{thebibliography}
+\end{document}

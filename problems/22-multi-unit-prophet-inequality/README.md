@@ -1,10 +1,10 @@
 # Adjacent horizons in the IID multi-unit prophet inequality
 
-**Partial result, 11 December 2026.** Nazeeh Abdul-Hadi selected ORdős Problem 58, specified the worst-case ratio over known iid laws and required a finite comparison with reproducible checks. The general inequality remains open in this investigation. The following comparisons are strict.
+**Two choices at every horizon, 11 December 2026.** Nazeeh Abdul-Hadi selected ORdős Problem 58, specified the worst-case ratio over known i.i.d. laws and required a finite comparison with reproducible checks. The unrestricted-capacity inequality remains open in this investigation. The following comparisons are strict.
 
 | Capacity and horizon | Comparison | Evidence |
 | --- | --- | --- |
-| Two selections, $2\le T\le1000$ and $T\ge10^7$ | $v_{2,T+1}<v_{2,T}$ | [Paper](two-choice-tail/transfer.pdf) · [Certificates and remaining gap](two-choice-tail/) · [Submission archive](two-choice-tail/arxiv.tar.gz) |
+| Two selections, every $T\ge2$ | $v_{2,T}-v_{2,T+1}\ge10^{-3}/(T+1)^2$ | [Preprint](two-choice/transfer.pdf) · [Proof and certificates](two-choice/) · [LaTeX](two-choice/transfer.tex) · [Submission archive](two-choice/arxiv.tar.gz) · [Lean scope](two-choice/lean/) |
 | One selection, every horizon | $v_{1,T+1}<v_{1,T}$ | [Scalar recurrence and balancing proof](single-unit.md) |
 | Every capacity, from $k$ to $k+1$ draws | $v_{k,k+1}<v_{k,k}=1$ | [Three-atom argument](coupling/README.md#endpoint-pairs) |
 | Every capacity, from $k+1$ to $k+2$ draws | $v_{k,k+2}<v_{k,k+1}$ | [Large capacities](near-capacity/README.md) · [Finite certificates](near-capacity/finite/README.md) · [Two-choice pilot](paper.pdf) |
