@@ -24,6 +24,14 @@ The [finite checks](middle-checks.txt) test every split of the exterior in both 
 
 Suppose deleting $k$ vertices leaves a transitive chain of length $m$. Place each deleted vertex at the number of chain vertices beating it. Let $W$ be the sum of the maximum distances to incorrectly oriented chain labels, with a minimum radius of one per deleted vertex. A strong counterexample must have $m\le65536\sqrt{kW}$. If every backward arc in an order has both ends among $k$ vertices, the whole tournament must have fewer than $11k$ vertices. The paper exhibits strong prime tournaments covered by the first test even when the quadratic bound on deletion size is inconclusive. The [two basin tests](chain-transfer.txt) report actual crossing signs and where the sufficient criterion stops applying.
 
+## Long backward arcs and disjoint triangles
+
+[Paper](long-arcs.pdf) · [LaTeX](long-arcs.tex) · [Source and tests](long-arcs-arxiv.tar.gz) · [Verification](long-arcs.md)
+
+The [nested interval proof](long-arcs.md) applies to every deletion of $k$ vertices leaving a transitive chain in a strong tournament of order $n$. Without a decreasing reversal the chain has size at most $294912 k\sqrt{\log(\min(n,5k))}$. In particular, a strong counterexample has order $O(k\sqrt{\log(2k)})$ in its feedback vertex number and must contain $\Omega(n/\sqrt{\log n})$ vertex-disjoint directed triangles. An infinite family of strong prime examples meets the new test while both previous numerical bounds on chain size are inconclusive.
+
+The proof tests a set of arcs. The [28 exact totals](interval-choice.txt) on a strong prime tournament of order eight show why its maximizing arc alone cannot be prescribed without the size condition.
+
 ## Earlier approaches
 
 [Odd-cycle packings](odd-packing.md) determine mixed-cycle reversal profiles, and reflected triangles give exact lengthwise descent in every surrounding tournament containing the reflected module.

@@ -54,6 +54,46 @@ def contents():
     files = {"00README.json": (json.dumps(options, indent=2)+"\n").encode(),
              BASE+".tex": (ROOT/(BASE+".tex")).read_bytes(),
              "anc/README.txt": NOTE.encode()}
+    if BASE == "long-arcs":
+        files["anc/README.txt"] = b"""Long backward arcs and decreasing reversals in tournaments
+
+This is a self-contained manuscript. The extra files give verification
+of the examples and finite steps. Run with assertions enabled, Python
+3.10 or newer, from this directory.
+
+python3 -B interval-moves.py > moves.out
+diff -u interval-moves.txt moves.out
+python3 -B interval-choice.py > choice.out
+diff -u interval-choice.txt choice.out
+
+The saved prime examples use their original outgoing bit masks and
+reversal certificates. The independent eight-vertex example is rebuilt
+and recounted for every reversal. The large admissible test specifies
+the tournament by a linear order and a finite list of reversed pairs.
+
+For Lean 4.33.1 with mathlib revision
+0df444a360eaa60ab8c11dca51a86af692955474, in a configured environment
+with the extracted anc directory on LEAN_PATH, run
+
+lean -o PathBridge.olean PathBridge.lean
+lean -o DenseCuts.olean DenseCuts.lean
+lean -o Splice.olean Splice.lean
+lean -o Intervals.olean Intervals.lean
+
+Splice proves the validity of two cycle constructions. Intervals
+includes a descent implication with explicit path-count inequalities.
+The multiplicities of the maps and the full theorem are written proofs.
+See the header of PathBridge.lean and LICENSE-OMA for source credits.
+"""
+        for name in ("interval-moves.py", "interval-moves.txt", "interval-choice.py",
+                     "interval-choice.txt", "chain-transfer.py", "dense-cuts.py",
+                     "score-basin-W.txt", "score-basin-harden-all.txt",
+                     "score-basin-harden-check.txt"):
+            files["anc/"+name] = (ROOT/name).read_bytes()
+        for f in ("Intervals.lean", "Splice.lean", "DenseCuts.lean",
+                  "PathBridge.lean", "LICENSE-OMA"):
+            files["anc/"+f] = (ROOT/"lean"/"dense"/f).read_bytes()
+        return files
     if BASE == "chain-packing":
         files["anc/README.txt"] = b"""The paper uses written proofs. To replay the finite controls
 from this directory use Python 3.10 or later with assertions enabled.
@@ -145,7 +185,8 @@ def archive(files):
 def main():
     global BASE
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--paper", choices=["dense-cuts", "unbounded-shores", "chain-packing"],
+    parser.add_argument("--paper", choices=["dense-cuts", "unbounded-shores",
+                                            "chain-packing", "long-arcs"],
                         default="dense-cuts")
     parser.add_argument("--engine", choices=["tectonic", "xelatex"], default="tectonic")
     parser.add_argument("--bundle", type=Path)

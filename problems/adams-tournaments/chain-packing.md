@@ -67,7 +67,7 @@ Independent readers checked the crossing argument and its transfers, the subset 
 
 ## Scope and attribution
 
-A large total radius can leave the new bound ineffective, and a tournament close to a linear order in number of arcs can still have no transitive part of comparable size. The [local boundary results](unbounded-shores.md) and this test constrain different cases. They leave the general question open.
+A large total radius can leave the bound above ineffective. A [subsequent argument with nested intervals](long-arcs.md) gives $m\le294912 k\sqrt{\log(\min(n,5k))}$ without a radius assumption. A tournament close to a linear order in number of arcs can still have no transitive part of comparable size. The [local boundary results](unbounded-shores.md) and this test constrain different cases. They leave the general question open.
 
 The [Open Problem Garden formulation](https://www.openproblemgarden.org/op/adams_conjecture) and [public Lean problem](https://lefttosolve.com/p/opg-adams-conjecture) concern tournaments. [Thomassen’s disproof](https://doi.org/10.1016/j.jctb.2023.01.005) uses missing pairs. The one-letter and empty-gap comparisons developed here start from [Section 12 of the earlier paper](https://github.com/nazeeh111/open-mathematics/blob/cf9ad21cb17aa6307a1aaf6cd298fac2fbb2306a/problems/adams-tournaments/dense-cuts.pdf).
 
