@@ -48,6 +48,38 @@ leanc -Wl,-no_data_const .lake/build/ir/Replay.c.o.export .lake/build/ir/GTZ/Gri
 .lake/build/bin/gtzgrid-darwin check 121
 ```
 
+## Checkpointed replay
+
+The same calculation can be checked in smaller jobs. [Frontier](GTZ/Frontier.lean) performs the first twelve levels, keeping every nonterminal child as a box with its remaining budget. [FrontierProof](GTZ/FrontierProof.lean) proves that the resulting traversal agrees with the original at **every** split depth. If all jobs return positive values, adding their counts to the number of initial nodes gives the exact total. A premature stop is retained as a zero-budget job, so it cannot pass. The theorem `GTZ.gram_of_jobs` applies this result directly to the quadratic form.
+
+```sh
+lake build gtzparts
+mkdir -p ../.build/jobs
+.lake/build/bin/gtzparts 12 0 1 0 > ../.build/jobs/full.log
+python3 compare_parts.py lean ../.build/jobs/full.log
+```
+
+On macOS, if the additional linker flag above is needed, use this command after building and run `gtzparts-darwin` in place of `gtzparts`.
+
+```sh
+leanc -Wl,-no_data_const .lake/build/ir/Parts.c.o.export .lake/build/ir/GTZ/Frontier.c.o.export .lake/build/ir/GTZ/Grid.c.o.export -o .lake/build/bin/gtzparts-darwin
+```
+
+The four arguments specify the split depth, a zero-based shard number, the number of shards and the first permitted job index. A shard processes job indices congruent to its number modulo the shard count. For parallel runs, use all shard numbers from zero through one less than the chosen count. Give each run its own file, then pass all files to `compare_parts.py lean`. Each result line records one index and its count, and the runner flushes it before continuing. An interrupted file can be kept up to its last complete line. Resume the same shard with an offset one greater than the last recorded index and a fresh file. The collector requires a complete set of indices with no duplicates and a final completion marker for each shard.
+
+### Comparison by subtree
+
+The [recorded counts](frontier-counts.txt) are in depth-first order, one per job. The [comparison script](compare_parts.py) can also instrument the paper's C++ code in memory. The only change to the traversal is a counter at depth 12 that prints the size of each completed subtree to standard error. The first twelve levels contain 2,099 nodes. The 1,588 subtrees below them contain another 4,906,274 nodes.
+
+```sh
+mkdir -p ../.build
+python3 compare_parts.py cpp-source | c++ -std=c++17 -O3 -x c++ - -o ../.build/trace12
+../.build/trace12 2> ../.build/cpp-counts.txt
+python3 compare_parts.py cpp ../.build/cpp-counts.txt
+```
+
+The counts serve as reproducibility checks. Neither the target total nor this text file is used by Lean to decide which boxes to discard or accept.
+
 ## Proof map
 
 * [Spectral](GTZ/Spectral.lean) proves a three-dimensional Cayley–Hamilton identity and a sum-of-squares certificate. With $K=5I-C^{\mathsf T}C$ and $e_2$ the second elementary coefficient, the identity is

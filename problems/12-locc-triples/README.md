@@ -2,7 +2,7 @@
 
 **Yes.** Every triple of mutually orthogonal maximally entangled pure states on $\mathbb C^4\otimes\mathbb C^4$ can be distinguished perfectly from one copy by local operations and at most three classical messages, without additional shared entanglement. The final receiver learns the label. A further announcement suffices if both parties must know it. Whether two messages always suffice remains open.
 
-Nazeeh Abdul-Hadi selected the exact dimension-four question, specified the resource and limiting conventions, and set the verification and publication requirements. OpenAI Codex developed the proof, implemented the checks and drafted the manuscript. [Paper (PDF)](paper/main.pdf) · [Standalone LaTeX](paper/main.tex) · [Reproduction and formal verification scope](verification.md)
+[Paper (PDF)](paper/main.pdf) · [Standalone LaTeX](paper/main.tex) · [Reproduction and formal verification scope](verification.md)
 
 After normalization the encodings determine three real planes in dimension six. If they contain three mutually perpendicular lines, a common basis gives a one-message protocol. Otherwise a pair of bilinear forms on two of the planes has no common zero at nonzero arguments. On one of two signed eigenspaces, a real two-by-two matrix calculation then selects a rank-two first measurement whose two outcomes both allow an exact two-message continuation. The generic protocol acts on the supplied local systems. Compactness of a fixed finite measurement tree gives an **attained** protocol on exceptional inputs, including degeneracies.
 

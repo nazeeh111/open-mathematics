@@ -1,7 +1,5 @@
 # A counterexample to the Beers–Botnan total persistence conjecture
 
-Nazeeh Abdul-Hadi selected Beers–Botnan's unrestricted degree-one conjecture for investigation, developed the research framework and specified the verification requirements. OpenAI Codex constructed the counterexample, derived the proof, implemented the checks and drafted the paper.
-
 On twelve vertices the filtration through the unbalanced complete bipartite graph beats the Section 7 construction by one unit over every coefficient field. Each of the 66 steps adds exactly one edge, and each snapshot contributes its flag complex's first Betti number.
 
 | Pivot | Steps through the pivot | Sum through the pivot | Sum after the pivot | Total |
@@ -30,4 +28,4 @@ Checked on November 29, 2026, before investigating and again before publication.
 
 A formalization indexed under the same preprint concerns a single graph's Betti bound. Its statement has no edge order or sum over filtration steps. [Formalization record](https://lefttosolve.com/p/arxiv-2502.21294)
 
-This repository hosts an unrefereed manuscript. The contribution statement names the tool and its role in accordance with [arXiv's guidance on significant AI use](https://info.arxiv.org/help/moderation/index.html).
+This repository hosts an unrefereed manuscript.

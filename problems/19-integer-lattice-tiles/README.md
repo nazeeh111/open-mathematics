@@ -1,6 +1,6 @@
 # A strict surface-area gap for convex integer lattice tiles
 
-Nazeeh Abdul-Hadi selected Novaga–Song Question 16, retained the standard integer lattice as a requirement and specified the proof and reproducibility criteria. The answer is **no**. Every sequence of convex integer tiles satisfies
+The answer to Novaga–Song Question 16 for the standard integer lattice is **no**. Every sequence of convex integer tiles satisfies
 
 $$
 \liminf_{n\to\infty}\frac{\mathcal H^{n-1}(\partial K_n)}{\mathcal H^{n-1}(\partial B_n)}
@@ -17,7 +17,7 @@ Folding each integer coset into the centered cube increases a radial Gaussian de
 
 On December 2, 2026, we checked the primary source and searched for the paper identifier, the authors and question number, and the fixed-lattice sharp constant. We repeated the resolution search after deriving the gap. The source explicitly poses this case and proves the sharp upper bound with a varying lattice. The search found no earlier resolution of Question 16. The mathematical proof is independent of that search outcome. [Novaga–Song, Proposition 3 and Question 16](https://arxiv.org/html/2611.34898v1) · [Naor–Regev, Question 2](https://arxiv.org/abs/2301.02862)
 
-The paper uses the existing Novaga–Song comparison, Costa concavity and log-concave varentropy theorem. The argument contributed here is the fixed-lattice posterior mass penalty, its propagation along the entropy-power curve and the resulting strict perimeter bound. OpenAI Codex derived the argument, drafted the paper, wrote the code and performed separate proof audits. This repository hosts a preprint. Its contribution statement follows the [arXiv policy on generative AI tools](https://info.arxiv.org/help/moderation/index.html#policy-for-authors-use-of-generative-ai-language-tools).
+The paper uses the existing Novaga–Song comparison, Costa concavity and log-concave varentropy theorem. The argument contributed here is the fixed-lattice posterior mass penalty, its propagation along the entropy-power curve and the resulting strict perimeter bound. This repository hosts a preprint.
 
 ## Reproduction and verification
 

@@ -106,3 +106,15 @@ example : ∃ U : Matrix (Fin 6) (Fin 3) ℝ, Uᵀ * U = 1 ∧
 /-- info: 'GTZ.Sharp.exact_example' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms GTZ.Sharp.exact_example
+
+-- The checkpointed traversal uses the unmodified visit function on every box.
+example (h : ∀ j ∈ (Grid.Frontier.plan 12 Grid.start 121).jobs, 0 < Grid.visit j.box j.fuel)
+    (U : Matrix (Fin 6) (Fin 3) ℝ) (hU : Uᵀ * U = 1) :
+    ∃ f : Fin 3 ↪ Fin 6, ∀ x : Fin 3 → ℝ,
+      0 ≤ x ⬝ᵥ (((6:ℝ) • ((U.submatrix f id)ᵀ * U.submatrix f id) - 1) *ᵥ x) :=
+  gram_of_jobs 12 h U hU
+
+#print axioms GTZ.Grid.Frontier.check_decomposed
+/-- info: 'GTZ.gram_of_jobs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GTZ.gram_of_jobs

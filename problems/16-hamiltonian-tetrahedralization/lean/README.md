@@ -1,5 +1,9 @@
 # Cone duals and the moment-curve subfamily
 
+## Cycle covers with coplanarities
+
+[SectorCharges.lean](SectorCharges.lean) checks the four-sector local bounds, the alternatives at the two other corners of an interior triangle, and the numerical reserves used in the [cycle-cover theorem](../cycle-covers.pdf). [CoversNine.lean](CoversNine.lean) computes the supporting facets of the nine-vertex example and verifies the failed coloring tests at all apices, signed face incidences, volumes and the ten-cell cycle. Run with Lean 4.19.0 and `-s 40000`. The proof of the global construction, the interpretation of the geometric checks and the parity factor argument remain in the paper. [Independent replay](../covers/)
+
 ## The 157-tetrahedron cycle on the 84-vertex realization
 
 Run `lean Cycle84.lean` from this directory with Lean 4.19.0. At elaboration the file reads the [published cycle](../gluing/cycle.json) into a closed Lean list. It serializes that list back to the original spelling and compares all 2,728 bytes, including the trailing line feed. The input's SHA-256 is `83b70434a73db735e7c134b6dcca7fbb29ed49379cce195d2c64ebfaf4134ef2`.
@@ -243,3 +247,16 @@ lean -s 30000 TwoCuts.lean
 * [TwoCuts](TwoCuts.lean) checks the actual lists for Example 4.3 of the apex paper, cyclic adjacency, determinant data and equality of signed face chains. Its three audited theorems have empty axiom lists. The [integer checker](../routing/verify.py) separately checks supporting faces, intersections and failure of the original cone.
 
 The remaining audited declarations use only subsets of `propext`, `Classical.choice` and `Quot.sound`. No problem-specific axiom or unfinished proof is used. These checks leave the general geometric theorems, graph partition result and enumeration to the written proofs. See the [reproduction notes](../routing/).
+
+## Single-vertex and double-vertex deletion
+
+From this directory with Lean 4.19.0 run
+
+```sh
+lean CapTree.lean
+lean -s 40000 DoubleCap.lean
+```
+
+[CapTree](CapTree.lean) gives the structural proof that failure on the three child slots at a root is equivalent to the alternating forced pattern, for every finite rooted triangle tree. Its two audited theorems use `propext`, `Classical.choice` and `Quot.sound`. [DoubleCap](DoubleCap.lean) uses kernel reduction for 64 assignments in each of three quadrilateral configurations. The checks bind each path partition to explicit cells and contacts encoded as subsets of the six labels. They check coverage, distinctness, all face incidences, distinct terminal labels and the six outer bits. The three tables use only `propext`. The two-cell propagation step has an empty axiom audit. The files contain no unfinished proofs or additional axioms.
+
+The correspondence with geometric deletions, the existence and completeness of the angular seams, the counting and coloring arguments, and the all-order degree and gluing theorems are written mathematics. The [exact programs](../joint/) check the examples independently. The global conclusion is a degree condition and does not require the selected graph to be connected.

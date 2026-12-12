@@ -18,6 +18,24 @@ The lower endpoint improves the [cycle 23 witness](data/comparison.json) of Case
 For every real $p>0$ and every integer $d\ge1$, the Schatten projection bound satisfies
 $\mathcal O_p(C_7^{\boxtimes d})=(7/2)^d$. This also covers the extension to $0<p<1$ for classical capacity. Consequently even grouping letters and changing the exponent cannot beat Lovász's bound on this graph. The [projection formulation](https://arxiv.org/abs/2612.15316) is due to Yinan Li, who credits Erald Cala with an independent trace-norm bound. The proof in the paper is uniform in matrix dimension. It gives $n/2$ for every cycle of length $n\ge6$ and every $p>0$.
 
+## Translation-invariant inertia bounds
+
+[Paper](inertia/main.pdf) · [LaTeX](inertia/main.tex) · [Source archive](inertia/arxiv.tar.gz) · [Two exact checks](inertia/)
+
+For Hermitian weighted adjacency matrices whose entries depend only on the difference vector, let $I_d$ be the optimum inertia bound on $\alpha(C_7^{\boxtimes d})$. Then $I_d^{1/d}\to 5$. No permutation symmetry is assumed. The proof uses Ramsey's theorem and a finite set of exact integration rules. The two checkers verify these rules in different bases and cover all 5,040 orderings. This is a limitation of the method. With arbitrary weights an elementary clique cover already gives a limsup at most $7/2$.
+
+## Tensor powers on constant-composition codes
+
+[Paper](tensor/main.pdf) · [LaTeX](tensor/main.tex) · [Source archive](tensor/arxiv.tar.gz)
+
+Consider tensors whose powers restrict to nonsingular diagonals on every code in which all words have the same symbol counts. The paper gives a finite test for this property. It proves that geometric rank is at least the Haemers minrank over the algebraic closure. The result extends [Mergen's clique-fitting bound](https://www.gokhanmergen.com/agentic-information-theory/papers/haemers-quantum-functional-barrier.html) to this larger class. On the seven-cycle the optimal exponential rate is $7/2$ when one optimizes on each strong power or its largest composition class separately. For powers of a single admissible matrix on largest classes the optimum is $7/2^{6/7}$. Both values concern limits of the method.
+
+## Rank rigidity in the third and fourth powers
+
+[Paper](rigidity/main.pdf) · [LaTeX](rigidity/main.tex) · [Source archive](rigidity/arxiv.tar.gz) · [Cover checker](rigidity/cover.py)
+
+Every rank-49 fitting matrix in dimension three determines an affine cover by binary cubes. Compatibility of its two-dimensional sections forces a new lower bound on minrank in dimension four. Over every field the fourth minrank lies between 175 and 189. Run `python3 -IB rigidity/cover.py` to check the upper endpoint. The exact fourth minrank in [Mergen’s second question](https://www.gokhanmergen.com/agentic-information-theory/papers/haemers-quantum-functional-barrier.pdf#page=15) remains open. This result limits a method of proof and leaves the Lovász ceiling unchanged.
+
 ## Verify without search
 
 Run these commands in this directory using Python 3.11 or later. The certificate and its inputs are included.

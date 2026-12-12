@@ -2,8 +2,6 @@
 
 **Kourovka Problem 20.49 has a negative answer.** The paper constructs a three-generated finite group $E$ in which every subgroup of exponent 240 maps onto the three-generator quotient $\mathrm{Mat}_2(\mathbf F_4)\rtimes\mathrm{SL}_2(4)$. This makes the published three-generator bound sharp.
 
-Nazeeh Abdul-Hadi selected the problem, specified the exact counterexample and reproducibility requirements, and directed the verification and publication work. OpenAI Codex developed the proof, found the certificate, implemented the checks, and drafted the paper.
-
 [Paper (PDF)](paper.pdf) · [LaTeX source](paper.tex) · [arXiv source bundle with certificate](paper-source.tar.gz) · [Standalone certificate and replay](local-test/nonsplit/scaling/fixed-parity/README.md) · [Lean verification scope](lean/README.md)
 
 The kernel of $E\to Q$ is a 2-group of exponent eight and class at most two. One lift of the identity-matrix translation has order sixteen. Every lift above any of the 3,916 bad images has order dividing eight. A full-exponent subgroup must therefore contain that type of translation in its image as well as elements of orders three and five. These force its image to be all of $Q$. The exact order of $E$ is unnecessary for the argument.

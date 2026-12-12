@@ -20,6 +20,6 @@ The [integer interval program](cover.cpp) covers the continuum by closed boxes. 
 
 This computer-assisted preprint resolves the real $(n,k)=(6,3)$ case. The general real conjecture, other dimensions and complex frames are outside the claim. It has not undergone human peer review.
 
-Nazeeh Abdul-Hadi selected the problem and directed the investigation and verification requirements. OpenAI Codex developed the proof, wrote the programs, Lean modules and manuscript, and ran the checks. Separate fresh-context Codex reviewers checked the mathematical argument and interval implementation. The [verification record](verification.md) distinguishes the checks from a complete formal proof.
+The [verification record](verification.md) distinguishes the checks from a complete formal proof.
 
 The question comes from [Goreinov, Tyrtyshnikov and Zamarashkin, equation (2.6)](https://doi.org/10.1016/S0024-3795%2896%2900301-1). [Sengupta and Pautov](https://arxiv.org/abs/2604.05944v5) proved the two-column case. [Sun](https://arxiv.org/abs/2611.34506v1) gave a constructive weighted proof. [Holden, Theorem 7.2](https://github.com/ajt60gaibb/OpenProblemsInNLA/tree/main/references/holden-ra18-2026-09-13/manuscript) covers at most five real row directions here and separately treats complex counterexamples. [Nesterenko](https://arxiv.org/abs/2511.02387v2) gave extremal examples using weighted series-parallel graphs. The new assertions concern the unrestricted real bound and the exhaustive equality list.
