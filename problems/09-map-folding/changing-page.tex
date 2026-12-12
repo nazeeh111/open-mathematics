@@ -1,0 +1,474 @@
+\documentclass[10pt]{amsart}
+\usepackage{amssymb,url}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\DeclareMathOperator{\rev}{rev}
+\begin{document}
+\title[Counting three-row map folds]{Counting three-row map folds by changing the implicit stack}
+\author{Nazeeh Abdul-Hadi}
+\date{December 11, 2026}
+\keywords{Map folding, layer orders, linear extensions, pushdown automata}
+\begin{abstract}
+A flat state of a fully labelled three-row square grid can be described
+by a linear extension of the hinge directions subject to four
+noncrossing conditions. At an order ideal let the load of a side be
+the number of orders of its pending hinges consistent with precedence
+of both endpoints. We count flat states in time polynomial in the
+width, the number of ideals and the maximum, over viable ideals, of
+the second largest load. The algorithm stores one stack as a weighted
+language and can change which stack it stores this way at each ideal.
+We construct grids with polynomially many ideals on which the two
+transverse stacks admit exponentially many realizable orders in turn.
+Reversing the left pairs and interleaving the two modules makes both
+orders necessary simultaneously for exact prefix continuation. On the latter
+grids every context-free grammar generating the valid layer orders has
+exponential size. The complexity of unrestricted recognition remains open.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+A rectangular map has one mountain or valley label on each internal
+unit segment. All creases must be folded flat. We study existence of
+a static state and count its layer orders, fixing the orientation of the
+first square. The input to the three-row problem consists of $5n-3$
+bits for a $3\times n$ grid, where $n\geq 1$. No intermediate folding
+motion is prescribed.
+
+Morgan \cite[\S\S1.1.3, 4, 6]{Morgan} gives the order formulation,
+a polynomial algorithm for two rows, and a general algorithm
+parameterized by the entropy of the hinge order. Eppstein
+\cite[slide 10]{Eppstein} singles out the case of three rows.
+Upward book embedding with prescribed pages is NP-complete even for
+two pages on general digraphs \cite{DFR}. The grid fixes both the
+underlying graph and the partition into four matchings. A reduction
+from that result would have to implement its constraints with these
+particular matchings.
+
+The need to remember layers across two seams is already visible in
+small examples. Orders of the upper and lower two-row strips can agree
+on the entire middle row and fail to admit a common folding. Earlier
+work in this investigation \cite{Notes} describes this obstruction,
+an algorithm parameterized by the numbers of strip extensions, and
+a grammar lower bound for selected comparison readouts in physical
+column order. An alternative approach counts via moments of the
+crossing score \cite{Moments}. Here we count the zero-crossing
+extensions directly.
+
+Our main result, Theorem~\ref{thm:main}, allows one arbitrarily large
+set of pending orders at every ideal. The side with this privilege
+can change. Theorem~\ref{thm:serial} shows why that freedom matters.
+Theorems~\ref{thm:cross} and~\ref{thm:grammar} give obstructions to
+two stronger representations, this time for the layer orders
+themselves. Both module constructions have hinge orders covered by
+eight chains.
+
+\section{Ideals and pending hinges}
+Write $A,B,C$ for the three rows, numbered from zero, and number the
+columns from zero. A cell is even if the sum of its coordinates is even.
+On a mountain hinge the even cell is lower, and on a valley hinge it
+is higher. Orient each hinge from lower to higher. Hinges between
+columns $j$ and $j+1$ belong to page $j\bmod 2$. The $AB$ hinges form
+a third page and the $BC$ hinges a fourth. Each page is a matching.
+By the static characterization \cite{Morgan}, a permutation read from
+bottom to top is a fold precisely when it respects these directions
+and no two hinges on one page have alternating endpoints.
+
+Reject a directed cycle. Let $P$ denote the resulting reachability
+order and let $I$ count its order ideals, including the empty ideal.
+An ideal $D$ is a set closed under predecessors in $P$.
+The hinges pending on page $p$ at $D$ are
+\[
+ H_p(D)=\{(a,b)\text{ on page }p:a\in D,\ b\notin D\}.
+\]
+For distinct $e=(a,b)$ and $f=(c,d)$ in this set impose
+\begin{equation}\label{eq:order}
+  f\prec e\quad\text{if }a<_P c,\qquad
+  e\prec f\quad\text{if }b<_P d .
+\end{equation}
+Write $L_p(D)$ for the number of linear extensions of these
+requirements. A cycle gives zero and an empty set gives one.
+Call $D$ viable if all four numbers are positive. Viability is
+only a necessary test. Let
+\[
+ S=\max_{D\text{ viable}}\ 
+       \bigl(\text{second largest of the four } L_p(D)\bigr),
+\]
+counting ties with multiplicity.
+
+\begin{lemma}\label{lem:stack}
+At a prefix of a fold the pending hinges in reverse order of opening
+satisfy \eqref{eq:order}. Recording these four words together with
+the ideal suffices to decide whether any given suffix completes the
+prefix, provided all earlier closures have been legal.
+\end{lemma}
+\begin{proof}
+An opening pushes the lower endpoint's name onto its page. A closure
+must remove that name from the top. Closing a deeper hinge would
+alternate with one still above it. Conversely, an alternation violates
+this rule at the first of the two closures. All hinges pending at a
+cut must therefore close in reverse order of opening, regardless of
+intervening pushes. This gives both implications in \eqref{eq:order}.
+The ideal determines available cells, and each such cell performs at
+most one operation on each page. These data determine every subsequent
+test.
+\end{proof}
+
+\section{Changing the implicit stack}
+\begin{theorem}\label{thm:main}
+Given the labels alone, the number of valid layer orders and, when
+positive, one such order can be computed in $\operatorname{poly}(n,I,S)$
+bit operations.
+\end{theorem}
+
+\begin{proof}
+Process ideals by cardinality, starting at the empty ideal and adding
+one available cell at a time. Test the four graphs in \eqref{eq:order}
+for cycles before enumerating any extensions. Discard nonviable
+ideals. At a viable ideal run four extension iterators in rounds, taking
+one more word from each unfinished iterator per round until three
+iterators are exhausted. Choose the remaining page $p$ as the
+\emph{implicit page}, resolving ties deterministically. It has maximum
+load, and no iterator has generated more than $S+1$ words. Successive
+choice of an available source gives polynomial delay, since every
+prefix obtained in an acyclic graph extends. This procedure needs no
+advance bound on the parameters.
+
+A control consists of the ideal and one word on each of the three
+explicit pages. There are at most $IS^3$ controls. At each control
+store a function $F$ from top-first words on page $p$ to nonnegative
+integers. The value $F(w)$ counts the prefixes at this control with
+implicit word $w$ that have passed all checks so far. In particular an
+implicit word may violate \eqref{eq:order} temporarily. By
+Lemma~\ref{lem:stack} such a prefix cannot finish.
+
+\smallskip
+\noindent\emph{Representation.}
+We use a finite acyclic version of the automata representation of
+pushdown configurations \cite{BEM}. A distinguished node denotes the
+unit mass at the empty word. Each new node consists of a letter $x$
+and a nonnegative integer vector on earlier nodes. It denotes the
+weighted language obtained by prepending $x$ to the linear combination
+specified by the vector. The vector is immutable. Each control has a
+root vector on these shared nodes. Initially there is unit mass at
+the empty word and all later controls start at zero.
+
+For a letter $x$ the left quotient is $(\partial_x F)(w)=F(xw)$.
+To compute it, replace each node headed by $x$ by its tail vector,
+multiplied by the coefficient of that node. Discard the other nodes
+and sum. In particular a point evaluation $F(x_1\cdots x_j)$ takes
+$j$ successive quotients followed by reading the coefficient at the
+distinguished node.
+
+\smallskip
+\noindent\emph{Transitions.}
+For an ideal edge adding cell $v$, let $T_r$ be its operation on page
+$r$. Each operation is a partial injection on words. A skip is the
+identity, and a push of $x$ and a pop requiring $x$ are inverses.
+Write $p$ and $q$ for the old and new implicit pages.
+
+If $p=q$, apply the three explicit operations, rejecting failed tests
+or a target outside the three enumerated domains. On page $p$, add
+the old vector for a skip, one new node over the old vector for a
+push, or the quotient for a pop. The source vector is frozen before
+the next layer is processed.
+
+If $p\ne q$, consider a source and a target control. Check the two
+pages explicit at both ends. Write $u$ for the old explicit word on
+$q$ and $v'$ for the new explicit word on $p$. The only possible
+old and new implicit words are respectively
+\[
+           s=T_p^{-1}(v'),\qquad t=T_q(u).
+\]
+If either is undefined, the contribution vanishes. Otherwise add
+$F(s)$ copies of the singleton $t$ to the target vector. This is
+the step allowing the implicit page to change without enumerating
+its old language.
+
+\smallskip
+\noindent\emph{Correctness and cost.}
+Partitioning prefixes by their last move proves the invariant for
+$F$ by induction. Each prefix determines its control uniquely, and
+Lemma~\ref{lem:stack} shows that no complete fold is lost. At the
+full ideal the coefficient at the empty word is the desired count.
+
+For witness construction retain one fragment for each positive
+coefficient. At a push the new root carries the current cell, and
+the tail retains the earlier history. When expanding a node, concatenate
+the fragment of its tail coefficient before that of the head coefficient.
+Append the cell of the current move last. For sums at a common node
+either fragment can be retained, since all the tails of that node
+are available to either summand. Induction on node creation and vector
+addition gives a prefix realizing each positive word weight. A switch
+can store the entire selected history at the root of its singleton.
+
+There are at most $3nI$ ideal edges. Trying all control pairs on an
+edge is polynomial in $S$. Each trial creates at most $3n+1$ permanent
+nodes, since a singleton needs at most $3n$ letters. Quotients produce
+vectors over existing nodes. Every referenced node has nonempty
+language, so nonnegativity bounds each coefficient by the total
+number of prefixes at that layer, at most $(3n)!$. Quotients only
+restrict these prefixes. Thus arithmetic and witness storage also
+have polynomial cost.
+\end{proof}
+
+\begin{corollary}\label{cor:strip}
+For two prescribed valid strip orders with a common middle order,
+counting their merges takes polynomial time in $n$ and the maximum
+over viable ideals of the smaller longitudinal load, with precedence
+augmented by the two orders.
+\end{corollary}
+\begin{proof}
+Add both chains and reject a cycle. Two prefix lengths determine
+an ideal, so $I\leq(2n+1)^2$. The opening endpoints on each transverse
+page are totally ordered by one chain. Hence each transverse load
+at a viable ideal is one. The proof of Theorem~\ref{thm:main} uses
+only that the precedence order includes every directed hinge.
+\end{proof}
+
+\section{Two modules with many possible orders}
+Fix an even $m\geq2$. A module has $2m$ columns. Its two arms have
+$m$ columns each. Read the left arm in order $0,\ldots,m-1$ and
+the right arm in order $2m-1,\ldots,m$. A letter $L$ or $R$ takes
+the next column from the corresponding arm. Form a column list $X$
+by taking an initial $R$, shuffling $m/2$ copies of the block $LL$
+with $m/2-1$ copies of $RR$, and taking a final $R$. There are
+\[
+                 K=\binom{m-1}{m/2}
+\]
+different lists. In particular $K\geq 2^{m-1}/m$, since the largest
+binomial coefficient is at least the average. Emit the $A$ cells in order $X$, then the $B,C$
+pairs in reverse column-list order, using $BC$ at odd columns and
+$CB$ at even columns. A second version exchanges the order within
+every pair.
+
+\begin{lemma}\label{lem:module}
+For either version, the $K$ lists realize a single labelling and
+give valid folds. No hinge on the odd longitudinal page strictly
+contains any of the three rightmost-column ranks.
+\end{lemma}
+\begin{proof}
+The order within each arm is fixed and the last $L$ precedes the
+last $R$. Hence all longitudinal directions are fixed. The transverse
+directions follow from the two parts of the list and the pair rule.
+
+Consider first just the row ordered by $X$. An alternation of edges
+on different arms requires a switch of letters at which both arms
+span the switch. At every switch the numbers $l,r$ of letters from
+the two arms already read are even and odd, respectively. The spanning
+boundaries have indices $l-1$ and $2m-1-r$, of opposite parity.
+Same-arm edges on one page are disjoint. The central edge runs from
+the last $L$ to the final $R$. Only a right-arm edge straddling that
+last $L$ could alternate with it. Such an edge has even boundary
+index, whereas the central index $m-1$ is odd.
+
+Reversal preserves nonalternation. Doubling the reversed list into
+pairs nests the two copies of each edge, since the pair order reverses
+across any physical boundary. Distinct original edges on the same
+page have disjoint endpoint sets. The two lists occupy separate rank
+intervals. The $AB$ hinges nest and the $BC$ pairs are consecutive.
+Finally the rightmost column occupies the first position and the
+last two positions. The only possible obstruction to exposure would
+use the last cell, whose longitudinal hinge is on the even page.
+\end{proof}
+
+Use two modules side by side, giving $n=4m$. On the right reflect
+the first version in both rows and columns, transporting the ranks.
+Its single row is $C$ and its paired rows are $A,B$. Write $X,Y$
+for the independent choices on the left and right. Reflection of
+columns and translation by $2m$ preserve longitudinal page parity.
+Subscripts $l,r$ on a row will refer to the two columns incident to
+the join. We call these six cells the ports. The seam from the single
+row to the middle row is the long seam of a module, and the other
+is its short seam.
+
+\begin{theorem}\label{thm:serial}
+There are grids with $I\leq(2m+1)^8$ and $S$ polynomial in $m$
+on which each transverse page admits at least $K$ different pending
+orders at some ideal, all realized by folds.
+\end{theorem}
+\begin{proof}
+Concatenate the first version on the left and the reflected version
+on the right. The join has its left ports in order $ABC$ and right
+ports in order $CBA$. Its three hinges nest on the odd page.
+Lemma~\ref{lem:module} excludes private crossings with the join.
+All choices give the same labels.
+
+In each arm the single row is a chain. The paired rows form another
+chain, since the last row of one pair is the first of the next pair
+along that arm and these cells share a forward hinge. These eight
+chains give the ideal bound. At most one short pair per arm is
+pending. Each longitudinal page has constantly many pending hinges,
+since each of the twelve row segments is monotone and there are
+only three boundaries between arms. On the long seam within any one
+arm the pending order is fixed by the single-row chain.
+
+Until $C_l$ is consumed, $C_r$ cannot have been consumed. It begins
+the corresponding single-row chain in the right module. Thus at most
+one right arm contributes long pending hinges on $BC$. Once $C_l$
+is consumed, its entire paired chain in the left module has been
+consumed, since $C_l$ ends that chain. From then on at most one left
+arm contributes long pending hinges on $AB$. In either case one
+transverse page has a fixed chain of pending hinges and at most
+two others to insert. Its load is $O(m^2)$, proving the bound on $S$.
+
+Immediately after the left single row the $K$ choices of $X$ give
+distinct stacks on $AB$ at a common ideal. After the left module
+and the right single row the same holds for $Y$ on $BC$. In
+particular projection gives exponentially many extensions in each
+two-row strip. Hence
+no fixed choice of one implicit page keeps the other three sets of
+realized words polynomial.
+\end{proof}
+
+\section{Simultaneous information on the two seams}
+\begin{theorem}\label{thm:cross}
+There are grids with $I\leq(2m+1)^8$ having a single ideal at which
+the compatibility matrix of prefixes and suffixes contains an identity
+submatrix of order $K^2$. At that ideal each transverse page has at
+least $K$ realizable words.
+\end{theorem}
+\begin{proof}
+Use the exchanged pair rule on the left only. Emit the left single
+row, the right single row, the left pairs and the right pairs, in that
+order. At the join the port order is
+\[
+                   A_l,\ C_r,\ C_l,\ B_l,\ B_r,\ A_r .
+\]
+The $A$ join surrounds two disjoint joins. Exposure still holds,
+since every private longitudinal edge is confined to one list.
+On $AB$ the left long hinges end before the right short pairs.
+On $BC$ every right long hinge contains all left short pairs.
+Thus every $(X,Y)$ gives a fold and the labels are independent of
+both choices. The eight chains in the previous proof still cover
+the cells.
+
+Cut after the two single rows. All long hinges are pending. In
+the suffix the two corresponding lists of $B$ cells have to reverse
+the two opening orders. Pairing a prefix with any differently indexed
+suffix violates at least one reversal. The selected prefixes and
+suffixes therefore give the asserted identity matrix.
+\end{proof}
+
+In particular $S\geq K$. Suppose a recognizer of exact continuations
+keeps one literal page stack, its name and an additional finite state
+at this cut. Among the selected prefixes each transverse stack has
+only $K$ possible values, and the two longitudinal joins pending there
+have fixed order. Even if the page is freely chosen, there are at most
+$2K+2$ choices of page and stack. Two accepting paths sharing the
+whole state can be spliced. Thus at least $K^2/(2K+2)$ additional
+states are needed, even with nondeterminism.
+
+\begin{theorem}\label{thm:grammar}
+For $m=4t+2$ with $t\geq 1$ and $h=2m$, any binary context-free grammar generating
+exactly the cell permutations of the folds of the grid in
+Theorem~\ref{thm:cross} has at least
+\[
+                      \frac{2^{(h-16)/8}}{(4h+1)^2}
+\]
+nonterminals. In particular the required size is exponential in $n$.
+\end{theorem}
+\begin{proof}
+Erase the $C$ cells of the left module and the $A$ cells of the
+right module by replacing their terminal leaves by empty leaves.
+The selected words now have four blocks of length $h$, encoding
+$X,Y,\rev X,\rev Y$ in distinct row alphabets. Every generated
+word with those four row blocks satisfies the two reversals by
+noncrossing, regardless of the erased positions.
+
+In each module choose $t$ consecutive groups independently as
+$LLRR$ or $RRLL$, followed by $LL$, all between the initial and final
+$R$. Each variable position determines its group's choice, since
+all preceding groups consume fixed numbers of letters. We have
+$2^{2t}$ selected words.
+
+Choose one parse per word. Descend through a longest child until
+the first subtree of yield length at most $2h$. Its length exceeds
+$h$ by binary branching. Group parses by the nonterminal there and
+the interval of its yield. Substitution within a group preserves
+the four row blocks. Thus any position of the interval whose reversal
+partner lies outside it has fixed content within the group.
+
+There are at least $h$ such positions. If the interval contains a
+matched pair, it contains the entire intervening block. The partners
+of that block lie outside, since meeting all four blocks would require
+more than $2h$ positions. If there is no matched pair all positions
+qualify. At most sixteen positions in the four blocks are constant
+and each bit accounts for eight positions. Each group therefore fixes
+at least $(h-16)/8$ bits. Counting intervals and groups gives the bound.
+Allowing empty and unary rules does not change this argument, and
+ordinary grammars can be binarized with linear overhead in their
+written size.
+\end{proof}
+
+\section{Limitations and verification}
+The ideal parameter itself can be exponential. Use packets $ABC$ on
+even columns and $CBA$ on odd columns, listing the even packets in
+increasing column order and then the odd packets in decreasing order.
+The longitudinal bundles nest on each page and transverse edges stay
+inside their packets. Every subset of even packets is an ideal.
+Theorem~\ref{thm:cross} gives an independent obstacle even when the
+ideal count is polynomial. Neither obstruction excludes a polynomial
+decision algorithm that preserves only existence. The two independent
+lists in the overlapping construction have no programmable constraint
+between them. A hardness reduction would have to supply such a test
+or another mechanism using only the labels.
+
+Here and in the accompanying code, local admissibility means odd
+mountain count at each interior vertex. It is necessary by restricting
+to a two-by-two block and checking the two pairs of opposite hinges.
+The reference implementation was compared with independent permutation
+enumeration on every assignment through width three and all locally
+admissible assignments at width four. The numbers admitting folds
+are $4,32,252,1948$, respectively. Additional tests include the
+equal-moment pairs of \cite{Moments} and a thirteen-column obstruction
+from \cite{Notes}. The Lean~4 files verify the partial inverse of
+a move, linearity of the weighted action, the head quotient and
+the switch rule on point masses. The counting algorithm, its complexity
+and the two infinite constructions have written proofs.
+
+\section*{Contributions}
+Nazeeh Abdul-Hadi selected and directed the investigation and specified
+the input model, verification standard and publication requirements.
+OpenAI Codex developed the mathematical arguments, implemented the
+algorithms and checks, and drafted the manuscript. A separate Codex
+review examined the proofs and tested the constructions independently.
+
+\begin{thebibliography}{9}
+\bibitem{BEM}
+A. Bouajjani, J. Esparza and O. Maler,
+\emph{Reachability analysis of pushdown automata: Application to
+model-checking}, CONCUR '97, Lecture Notes in Computer Science
+\textbf{1243}, Springer, 1997, 135--150.
+\par\url{https://doi.org/10.1007/3-540-63141-0_10}.
+
+\bibitem{DFR}
+G. Da Lozzo, F. Frati and I. Rutter,
+\emph{Upward book embeddings of partitioned digraphs},
+42nd International Symposium on Computational Geometry,
+LIPIcs \textbf{367} (2026), 36:1--36:18.
+\par\url{https://doi.org/10.4230/LIPIcs.SoCG.2026.36}.
+
+\bibitem{Eppstein}
+D. Eppstein, \emph{Computational complexities of folding},
+ACM at UC Irvine, October 26, 2026.
+\par\url{https://ics.uci.edu/~eppstein/pubs/ACM-UCI-2026.pdf}.
+
+\bibitem{Morgan}
+T. Morgan, \emph{Map folding}, M.Eng. thesis,
+Massachusetts Institute of Technology, 2012.
+\par\url{https://erikdemaine.org/theses/tmorgan.pdf}.
+
+\bibitem{Notes}
+Open Mathematics, \emph{Three-row map folding. Partial results},
+research notes, December 2026.
+\par\url{https://github.com/nazeeh111/open-mathematics/tree/main/problems/09-map-folding}.
+
+\bibitem{Moments}
+Open Mathematics, \emph{Recover exact folding counts from crossing moments},
+pull request 11, December 2026.
+\par\url{https://github.com/nazeeh111/open-mathematics/pull/11}.
+\end{thebibliography}
+\end{document}

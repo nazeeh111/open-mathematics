@@ -1,6 +1,12 @@
 # Three-row map folding — partial results
 
-**Status on 3 December 2026.** Unrestricted recognition remains unresolved in this investigation. Given only the MV labels, recognition and witness construction take polynomial time in the width and the numbers of topological orders of the two strip hinge graphs. These counts may grow exponentially. A uniform horizontal seam also admits polynomial-time recognition. [Algorithm, proof and exhaustive checks](gap-runs.md) General inputs admit an exact search in $O^*(45.845^n)$ time and $O(n)$ working bits by encoding the three longitudinal paths. [Proof, numerical source and independent elementary bound](longitudinal-code.md) Two counterexamples identify information lost by a decomposition into overlapping strips.
+**Status on 11 December 2026.** Unrestricted recognition remains open. [Counting three-row map folds by changing the implicit stack](changing-page.pdf) gives an exact count and a witness in time polynomial in the width, number of hinge-order ideals and maximum second-largest pending-order count. One page at a time can have exponentially many orders. A second construction makes both seams carry independent orders at the same cut, even with only eight chains covering the hinge order. This excludes polynomial-size context-free grammars for all layer orders on those inputs. It leaves open a polynomial test of existence.
+
+[LaTeX](changing-page.tex) · [arXiv source archive](changing-page-arxiv.tar.gz) · [Algorithm and proofs](changing-page.md) · [Python counter](changing_page.py) · [Checks](check_changing_page.py) · [Lean scope](lean/ChangingPage.lean)
+
+Run `python3 check_changing_page.py` from this directory. The checks include the [PR 11](https://github.com/nazeeh111/open-mathematics/pull/11) equal-moment fixtures, independent permutation counts, and all prefix and suffix combinations in the selected families at arm lengths 2, 4 and 6. To rebuild the preprint, unpack the archive in a clean directory and run `pdflatex changing-page.tex` twice or `tectonic changing-page.tex`. The archive contains the single source with its bibliography. The published PDF was built with Tectonic 0.17.0. The two Lean modules verify local stack operations and their weighted identities. The full algorithm and asymptotic results have written proofs.
+
+Given only the MV labels, recognition and witness construction take polynomial time in the width and the numbers of topological orders of the two strip hinge graphs. These counts may grow exponentially. A uniform horizontal seam also admits polynomial-time recognition. [Algorithm, proof and exhaustive checks](gap-runs.md) General inputs admit an exact search in $O^*(45.845^n)$ time and $O(n)$ working bits by encoding the three longitudinal paths. [Proof, numerical source and independent elementary bound](longitudinal-code.md) Two counterexamples identify information lost by a decomposition into overlapping strips.
 
 Spatial decomposition gives $2^{O(\sqrt m)}\operatorname{poly}(n)$ recognition for $m$ incomparable cell pairs. A weighted matching of distant unresolved hinge pairs can give a smaller exponent. [Proof, marked-order encoding and executable recognizer](spatial-conflicts.md)
 
@@ -175,6 +181,8 @@ c++ -std=c++20 -O2 search_closure.cpp -o search_closure
 for n in 1 2 3 4 5 6; do ./search_closure "$n" all; done
 cd lean
 mkdir -p .build
+lean -o .build/ChangingPage.olean ChangingPage.lean
+LEAN_PATH=.build lean ChangingPageCheck.lean
 lean -o .build/MapFolding.olean MapFolding.lean
 LEAN_PATH=.build lean -o .build/PropagationObstruction.olean PropagationObstruction.lean
 LEAN_PATH=.build lean -o .build/OrderCNF.olean OrderCNF.lean
