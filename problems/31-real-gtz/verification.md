@@ -48,11 +48,29 @@ clang++ -O3 -std=c++17 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno
 .build/sanitized
 ```
 
+### Independent interval replay
+
+A fresh-context reviewer received the ordered-chart implication and wrote [a second verifier](independent/replay.cpp). This program divides squared entry intervals on 16 closed sign regions, uses scale $2^{30}$, constructs distances directly from intersections of triples and applies all six expansions of the determinant. Its [arithmetic and controls](independent/) are documented separately.
+
+The complete [independent run](independent/outcome.txt) visited 214,080,964 nodes at depths up to 168. It excluded 107,022,337 leaves and placed the other 18,153 in the proved regions. All 16 trees closed. The different partitions make agreement on the covering statement the relevant test. The paper uses only the first verifier.
+
 ### Examples and controls
 
 [The direct rational test](examples.py) computes the six-row Gram and each of the twenty selected Grams. It tests positive semidefiniteness by all principal minors. If a full-rank input is $V$, whitening columns is a congruence between $6V_J^{\mathsf T}V_J-V^{\mathsf T}V$ and $6U_J^{\mathsf T}U_J-I$. The script uses this fact to work with row weights and rational matrices.
 
 The four equality classes have 10, 12, 12 and 13 nonsingular triples respectively. Every such triple is sharp. The other 112 frames include zero rows, duplicate rows, a full-spark Vandermonde matrix, perturbations on both sides of equality and 100 reproducibly chosen integer examples. Each has a strictly good triple. In a separate check of the model signs, each squared array allowed exactly the 32 sign assignments obtained by row and column sign changes.
+
+### Why the minor identities matter
+
+[A separate negative control](independent/mixing.py) rules out a tempting shortcut. Take $e=(1,0,0)$, $f=(1,1,0)$, $g=(1,1,1)$ and $z=(0,0,0)$. Use the five charts with row lists $(e,z,z)$, $(g,e,e)$, $(g,f,f)$, $(g,g,e)$ and $(g,g,g)$. They satisfy the ordering and maximum-volume bounds. Their signed minors are compatible with a single choice of weak signs.
+
+Let $Q$ be the sum of the five squared-minor vectors. In the coordinate order of the paper,
+
+$$
+Q=(5,\,5,4,4,4,3,2,4,2,1,\,0,\,0,1,1,1,3,2,1,2,1).
+$$
+
+Direct calculation gives $\max_i(MQ)_i=-16$. The average $Q/5$ would therefore pass even the first alternative everywhere. But $Q_{11}=0$ would require $Q_5Q_9=Q_6Q_8$ by the first cofactor identity, and here $3\ne4$. Taking the convex hull of the squared-minor arrays before imposing the score tests introduces spurious points. To reproduce this check, run `python3 independent/mixing.py` from the source directory.
 
 ## Prior work and independent checks
 
