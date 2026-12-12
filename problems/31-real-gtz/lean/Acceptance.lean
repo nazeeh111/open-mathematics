@@ -1,4 +1,4 @@
-import GTZ
+import GTZ.Result
 
 open GTZ Matrix
 noncomputable section
@@ -55,3 +55,54 @@ example : ∃ (C : Mat) (x : V),
 #print axioms GTZ.product_range
 #print axioms GTZ.square_lift
 #print axioms GTZ.closed_cut
+
+-- The external computation occurs here in expanded form. The conclusion
+-- mentions only a real isometry, an injection, and its quadratic form.
+example (h : 0 < Grid.visit Grid.start 121)
+    (U : Matrix (Fin 6) (Fin 3) ℝ) (hU : Uᵀ * U = 1) :
+    ∃ f : Fin 3 ↪ Fin 6, ∀ x : Fin 3 → ℝ,
+      0 ≤ x ⬝ᵥ (((6:ℝ) • ((U.submatrix f id)ᵀ * U.submatrix f id) - 1) *ᵥ x) :=
+  gram_nonnegative h U hU
+
+example (h : 0 < Grid.visit Grid.start 121)
+    (U : Matrix (Fin 6) (Fin 3) ℝ) (hU : Uᵀ * U = 1)
+    (hs : ∀ i j, i ≠ j → ∀ t : ℝ, U i ≠ t • U j) :
+    ∃ f : Fin 3 ↪ Fin 6, ∀ x : Fin 3 → ℝ, x ≠ 0 →
+      (∑ j, x j * x j) < 6 * (∑ i : Fin 3,
+        (∑ j, U (f i) j * x j) * (∑ j, U (f i) j * x j)) :=
+  strict_selection h U hU hs
+
+example (h : 0 < Grid.visit Grid.start 121)
+    (U : Matrix (Fin 6) (Fin 3) ℝ) (hU : Uᵀ * U = 1) :
+    (¬ ∃ π : Split, ∀ x : V, x ≠ 0 → energy x < 6 * energy (topRows U π *ᵥ x)) ↔
+      ∃ (π : Split) (X A : Mat), U = graph π X * A ∧ A.det ≠ 0 ∧
+        ∃ (s : Axes) (t : Template), Signs (s.motion.act (signed X)) t.values :=
+  equality_charts h U hU
+
+-- Sharpness does not depend on the traversal.
+example : ∃ U : Matrix (Fin 6) (Fin 3) ℝ, Uᵀ * U = 1 ∧
+    (∃ π : Split, ∀ x : V, energy x ≤ 6 * energy (topRows U π *ᵥ x)) ∧
+    ∀ π : Split, ∃ x : V, x ≠ 0 ∧ 6 * energy (topRows U π *ᵥ x) ≤ energy x :=
+  Sharp.exact_example.elim fun U h =>
+    ⟨U,h.1,h.2.1,fun π => Classical.byContradiction fun hn =>
+      h.2.2 ⟨π,fun x hx => lt_of_not_ge (fun he => hn ⟨x,hx,he⟩)⟩⟩
+
+#print axioms GTZ.Grid.box_cover_of_check
+#print axioms GTZ.real_six_three_of_check
+#print axioms GTZ.row_selection
+/-- info: 'GTZ.gram_nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GTZ.gram_nonnegative
+/-- info: 'GTZ.strict_selection' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GTZ.strict_selection
+/-- info: 'GTZ.equality_charts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GTZ.equality_charts
+/-- info: 'GTZ.equality_everywhere' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GTZ.equality_everywhere
+#print axioms GTZ.classified_are_tight
+/-- info: 'GTZ.Sharp.exact_example' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GTZ.Sharp.exact_example

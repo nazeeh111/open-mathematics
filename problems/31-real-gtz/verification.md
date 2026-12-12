@@ -62,6 +62,8 @@ Separate fresh-context Codex reviews reconstructed the spectral reduction, the e
 
 ## Lean 4 coverage
 
-The mathematical proof uses the two programs in the source archive. Lean checks parts of the argument separately. In particular, neither a statement of the problem nor a successful native program run is counted as a kernel proof of the unrestricted bound. The C++ tree is external.
+The [Lean project](lean/) formalizes the matrix reduction, ordered chart, all 28 masks, all 64 one-sided rational estimates, cofactor rigidity and the interval traversal. The [top-level implication](lean/GTZ/Result.lean) takes a single explicit numerical hypothesis `0 < GTZ.Grid.check 121`. It concludes that an injection of three rows gives a nonnegative quadratic form for every real vector. The same computation suffices for strictness with six distinct row directions and for the equality characterization in graph coordinates.
 
-The [Lean project](lean/) checks the spectral and minor identities, normalization, rational multipliers, local vanishing argument and interval rules. Its [acceptance module](lean/Acceptance.lean) checks the quantifiers and the standard axiom dependencies. The theorem that assembles these parts is conditional on the geometric covering step. The [formal coverage guide](lean/README.md) describes the scope of each module.
+[An exact equality example](lean/GTZ/Sharp.lean) and [sharpness at every nonsingular triple of every listed chart](lean/GTZ/Canonical.lean) are unconditional kernel theorems. The [control suite](lean/Controls.lean) also uses kernel reduction. It checks the three model boxes and guards against accepting an unresolved root box or changing either cutoff.
+
+The [native Lean program](lean/Replay.lean) evaluates the arithmetic separately. Its output is never assumed as an axiom or imported via a compiler proof rule. The proof in the paper stands on [cover.cpp](cover.cpp) and [local.py](local.py). The [formal coverage guide](lean/README.md) documents the builds, statements and trust boundary.
