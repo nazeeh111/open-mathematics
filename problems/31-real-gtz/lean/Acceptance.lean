@@ -1,4 +1,4 @@
-import GTZ.Result
+import GTZ.Classes
 
 open GTZ Matrix
 noncomputable section
@@ -118,3 +118,26 @@ example (h : ∀ j ∈ (Grid.Frontier.plan 12 Grid.start 121).jobs, 0 < Grid.vis
 /-- info: 'GTZ.gram_of_jobs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms GTZ.gram_of_jobs
+
+-- The four concrete representatives have no assumption on the finite tree.
+example (t : Family) :
+    t.rowsᵀ * t.rows = 1 ∧
+    (∃ π : Split, ∀ x : V, energy x ≤ 6 * energy (topRows t.rows π *ᵥ x)) ∧
+    ¬ (∃ π : Split, ∀ x : V, x ≠ 0 → energy x < 6 * energy (topRows t.rows π *ᵥ x)) :=
+  ⟨t.isometry,t.sharp⟩
+
+-- State the orbit explicitly in terms of the six original row labels.
+example (h : 0 < Grid.visit Grid.start 121) (U : Matrix (Fin 6) (Fin 3) ℝ)
+    (hU : Uᵀ * U = 1) :
+    (¬ ∃ π : Split, ∀ x : V, x ≠ 0 → energy x < 6 * energy (topRows U π *ᵥ x)) ↔
+      ∃! t : Family, ∃ (e : Equiv.Perm (Fin 6)) (s : Fin 6 → ℝ) (Q : Mat),
+        (∀ i, s i ^ 2 = 1) ∧ Qᵀ * Q = 1 ∧
+        (Matrix.of fun i j => s i * U (e i) j) = t.rows * Q :=
+  four_classes h U hU
+
+/-- info: 'GTZ.four_classes' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GTZ.four_classes
+#print axioms GTZ.Family.sharp
+#print axioms GTZ.Family.unique
+#print axioms GTZ.Family.occurs

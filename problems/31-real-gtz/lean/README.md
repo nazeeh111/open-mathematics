@@ -4,7 +4,7 @@ This project accompanies [Selecting three rows from six in a real isometry](../p
 
 ## What is checked
 
-The [top-level results](GTZ/Result.lean) reduce the unrestricted theorem, strictness for six distinct row directions and the equality description in graph coordinates to one closed arithmetic statement.
+The [row selection theorems](GTZ/Result.lean) and the [classification theorem](GTZ/Classes.lean) reduce the unrestricted bound, strictness for six distinct row directions and the four equality classes to one closed arithmetic statement.
 
 ```lean
 0 < GTZ.Grid.check 121
@@ -19,11 +19,26 @@ The kernel checks the implication. Evaluating the full search is a separate comp
 | `GTZ.gram_nonnegative` | An injection $f$ of three row indices gives $x^{\mathsf T}(6U_f^{\mathsf T}U_f-I)x\ge 0$ for all real $x$. | Positive count |
 | `GTZ.strict_selection` | If no row is a scalar multiple of any other, a single injection gives strict inequality for every $x\ne0$. | Positive count |
 | `GTZ.equality_charts` | Absence of a strictly good triple is equivalent to one of the signed graph forms, allowing row and column permutations and transposition. | Positive count |
+| `GTZ.equality_iff_unique` | Equality holds precisely on the four distinct orbits under signed row permutations and right orthogonal multiplication. | Positive count |
+| `GTZ.Family.occurs` and `GTZ.orbit_sharp` | All four classes occur. Every frame in any of the four orbits is sharp. | None |
 | `GTZ.equality_everywhere` | If no triple is strictly good, every nonsingular triple satisfies the bound and has a nonzero equality vector. | Positive count |
 | `GTZ.classified_are_tight` | Every nonsingular triple of a frame on the list is sharp. | None |
 | `GTZ.Sharp.exact_example` | A concrete orthonormal frame satisfies the bound and has no strictly good triple. | None |
 
-A split is a bijection from two copies of three labels to six labels. The first copy selects three different rows and the second orders their complement. The [downstream checks](Acceptance.lean) expand the arithmetic hypothesis and use fresh statements with an injection and explicit coordinate sums. They also check axiom dependencies. The formal statements use quadratic forms. The paper gives the corresponding eigenvalue formulation, identifies normalized graphs up to right orthogonal factors, and counts the four inequivalent classes.
+A split is a bijection from two copies of three labels to six labels. The first copy selects three different rows and the second orders their complement. The [downstream checks](Acceptance.lean) expand the arithmetic hypothesis and use fresh statements with an injection and explicit coordinate sums. They also check axiom dependencies. The formal statements use quadratic forms. The paper gives the corresponding eigenvalue formulation. Lean works directly with signed permutations of row labels and orthogonal three-by-three matrices.
+
+## Distinguishing the four classes
+
+Write $d_i$ for the squared norm of row $i$. A signed permutation permutes the $d_i$, and multiplying on the right by an orthogonal matrix preserves them. The four representatives have different values of $\sum_i d_i^3$.
+
+| Chart | Squared row lengths with multiplicities | Sum of cubes |
+| --- | --- | --- |
+| $A$ | three $13/18$ and three $5/18$ | $43/36$ |
+| $B$ | four $11/18$ and two $5/18$ | $929/972$ |
+| $B^{\mathsf T}$ | two $13/18$ and four $7/18$ | $961/972$ |
+| $C$ | three $9/14$ and three $5/14$ | $183/196$ |
+
+[Four](GTZ/Four.lean) checks the entries, orthonormality, lengths and sharpness of each representative. [Orbit](GTZ/Orbit.lean) proves the invariance and the change of orthonormal basis. [AxisPerm](GTZ/AxisPerm.lean) identifies the row and column permutations in the chart. [Classes](GTZ/Classes.lean) proves that equality selects exactly one of the four possibilities. All of these calculations except the universal coverage implication are independent of the large box traversal.
 
 ## Reproduction
 
@@ -31,7 +46,7 @@ From this directory, with the pinned Lean toolchain, run
 
 ```sh
 lake exe cache get
-lake build GTZ.Result gtzgrid
+lake build GTZ.Classes gtzgrid
 lake env lean -DwarningAsError=true Acceptance.lean
 lake env lean -DwarningAsError=true Controls.lean
 .lake/build/bin/gtzgrid test 12
