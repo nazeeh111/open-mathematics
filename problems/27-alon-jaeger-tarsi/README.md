@@ -2,7 +2,9 @@
 
 **Partial result, 11 December 2026.** Every invertible matrix of order at most **15** over every finite field of order at least four has a nowhere-zero input with nowhere-zero image. The unrestricted conjecture remains open in this investigation.
 
-[Paper](fifteen.pdf) · [LaTeX](fifteen.tex) · [Proof for dimension 15](small-covers/distance.md) · [Certificate replay](verification.md) · [Dimension 16](dimension16/README.md) · [Larger primes](prime-descent.md)
+[Preprint (PDF)](fifteen.pdf) · [LaTeX](fifteen.tex) · [arXiv source package](fifteen-arxiv.zip) · [Proof for dimension 15](small-covers/distance.md) · [Certificate replay](verification.md) · [Dimension 16](dimension16/README.md) · [Larger primes](prime-descent.md)
+
+The [preprint](fifteen.pdf) gives a single proof of the matrix and list results, the dimension-sixteen restrictions and the larger-prime descent. Its simultaneous induction removes the need to enumerate basis exchanges. Run `python3 paper_check.py` for the finite steps. The earlier arguments and their checks remain available below.
 
 ## Known range
 

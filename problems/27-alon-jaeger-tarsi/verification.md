@@ -1,8 +1,31 @@
 # Verification and status, 11 December 2026
 
-The [research note](fifteen.pdf) and [LaTeX source](fifteen.tex) prove a bounded result. For every dimension through fifteen and every finite field with at least four elements, each invertible matrix admits an input and output with every coordinate nonzero. Dimension zero is vacuous. No resolution in unbounded dimension or counterexample is claimed. The [rank argument](small-covers/distance.md) gives the new step over F₅.
+The [preprint](fifteen.pdf) and [LaTeX source](fifteen.tex) prove a bounded result. For every dimension through fifteen and every finite field with at least four elements, each invertible matrix admits an input and output with every coordinate nonzero. Dimension zero is vacuous. No resolution in unbounded dimension or counterexample is claimed. The [rank argument](small-covers/distance.md) gives the new step over F₅.
 
-## What was checked
+## Preprint and offline replay
+
+[Nowhere-zero vectors in dimension fifteen](fifteen.pdf) by Nazeeh Abdul-Hadi uses a simultaneous induction. The rank-ten list theorem and the proper-flat argument supply distance eight at orders thirteen and fourteen. This replaces the old signature enumeration in the paper. [The paper verifier](paper_check.py) uses the earlier multipliers with the new support bounds, so several lower numerators differ from the historical replay below. It also checks the short-relation bounds without the private-witness estimates.
+
+The [arXiv source archive](fifteen-arxiv.zip) has one top-level amsart source and an anc directory containing the certificate data, Python verifiers, Lean sources and replay instructions. The PDF is distributed separately. From this directory regenerate and test with TeX Live, Python 3.11+ and a fresh output directory.
+
+```sh
+set -e
+python3 package_preprint.py
+mkdir clean-preprint
+unzip -q fifteen-arxiv.zip -d clean-preprint
+cd clean-preprint
+export SOURCE_DATE_EPOCH=1796947200 FORCE_SOURCE_DATE=1
+for pass in 1 2 3; do
+  pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode fifteen.tex
+done
+cd anc
+python3 paper_check.py
+python3 dimension15/moments.py
+```
+
+The published PDF was built directly from a fresh extraction with pdfTeX 1.40.29, TeX Live 2026. The final pass had no warnings or overfull or underfull boxes. All sixteen pages were rendered and inspected. Both Python checks and the optional Lean replay below were run from the extracted files. These are local build and proof checks. No submission to arXiv has been made.
+
+## Earlier proof and historical replay
 
 The starting point was [the public project](https://github.com/nazeeh111/open-mathematics/tree/3b867f2569cab5c52eceacbe90203feff48641af/problems/27-alon-jaeger-tarsi). A separate local December 3 development already excluded rank nine by splitting twenty positions into seven and thirteen. Its two integer certificates replayed. The new proof uses the idea of keeping whole cosets from that development, improves evaluation distance, and independently excludes rank nine by ordinary weights before splitting twenty-two positions. It needs no unpublished rank-nine lemma or certificate.
 
@@ -45,7 +68,7 @@ lean -DwarningAsError=true -o Fifteen.olean Fifteen.lean
 lean -DwarningAsError=true CheckFifteen.lean
 ```
 
-[The kernel calculation](lean/Fifteen.lean) recomputes the Krawtchouk columns, residuals and bounds. The three equality proofs report no axioms. [Independent callers](lean/CheckFifteen.lean) check the critical inequalities. The [emitter](lean/emit_fifteen.py) imports the signed multipliers and the Python-generated set of histograms as data. Exhaustiveness of that set, the geometry, and the deduction from matrix hypotheses to these finite systems have no end-to-end Lean proof here. The order-sixteen bounds are checked in Python. Build the note with two passes of pdflatex on fifteen.tex.
+[The kernel calculation](lean/Fifteen.lean) recomputes the Krawtchouk columns, residuals and bounds. The three equality proofs report no axioms. [Independent callers](lean/CheckFifteen.lean) check the critical inequalities. The [emitter](lean/emit_fifteen.py) imports the signed multipliers and the Python-generated set of histograms as data. Exhaustiveness of that set, the geometry, and the deduction from matrix hypotheses to these finite systems have no end-to-end Lean proof here. The order-sixteen bounds are checked in Python. The source archive includes this Lean replay in anc/lean.
 
 ## Scope of the literature search
 
