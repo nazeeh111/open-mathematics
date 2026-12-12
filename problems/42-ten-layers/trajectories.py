@@ -1,0 +1,119 @@
+"""Clauses excluding prefixes by exhibiting specific erroneous trajectories.
+
+The first integer on each line of a trace file is a binary word written
+in decimal (bit 0 is wire 1). Positive gate numbers that follow specify
+every exchange of unequal misplaced bits, in temporal order. Other
+comparisons are allowed as long as they leave the bits unchanged.
+"""
+from itertools import combinations, product
+from pathlib import Path
+
+from projections import apply, errors, matchings, require, sorts
+from transfer import network
+
+ROOT = Path(__file__).resolve().parent
+CASES = {"Front3": 3}
+
+
+class Prefix:
+    def __init__(self, n, h, tail):
+        self.n, self.h, self.tail = n, h, tail
+        self.labels = [(t, i, j) for t in range(h) for i, j in combinations(range(n), 2)]
+        self.variables = len(self.labels)
+        self.gates = {edge: k for k, edge in enumerate(self.labels, 1)}
+        self.clauses = []
+        for t in range(h):
+            for i in range(n):
+                incident = [self.gate(t, i, j) for j in range(n) if j != i]
+                for b, v in enumerate(incident):
+                    self.clauses.extend((-u, -v) for u in incident[:b])
+                if t == 0 and n % 2 == 0:
+                    self.clauses.append(tuple(incident))
+            if t == 0:
+                continue
+            for i, j in combinations(range(n), 2):
+                g = self.gate(t, i, j)
+                self.clauses.append((-g, -self.gate(t-1, i, j)))
+                possible = [self.gate(t-1, a, k) for k in range(n)
+                            if k not in (i, j) for a in (i, j)]
+                self.clauses.append((-g, *possible))
+
+    def gate(self, t, i, j):
+        return self.gates[t, min(i, j), max(i, j)]
+
+    def clause(self, word, labels):
+        """Check one route, then negate the conditions that force it."""
+        require(0 <= word < 1 << self.n, "trace input out of range")
+        flips = [[] for _ in range(self.h)]
+        for g in labels:
+            require(1 <= g <= self.variables, "unknown gate")
+            t, i, j = self.labels[g-1]
+            require(t > 0, "trace starts with the first-layer output")
+            flips[t].append((g, i, j))
+        state = [(word >> i) & 1 for i in range(self.n)]
+        result = []
+        for t in range(self.h):
+            used = set()
+            for g, i, j in flips[t]:
+                require(i not in used and j not in used and state[i] > state[j],
+                        "overlap or false exchange")
+                used.update((i, j))
+                state[i], state[j] = state[j], state[i]
+                result.append(-g)
+            idle = (i for i in range(self.n) if i not in used)
+            result.extend(self.gate(t, i, j) for i, j in combinations(idle, 2)
+                          if state[i] > state[j])
+        require(errors(apply(self.tail, state)), "trace has no error at output")
+        return tuple(result)
+
+    def dump(self, stream):
+        print("p cnf", self.variables, len(self.clauses), file=stream)
+        for c in self.clauses:
+            print(*c, 0, file=stream)
+
+
+def instance(name):
+    h = CASES[name]
+    prefix = Prefix(18, h, network("near18", 18, 11)[h:10])
+    records = (ROOT/f"proofs/{name}.txt").read_text(encoding="ascii").splitlines()
+    for record in records:
+        x, *flips = map(int, record.split())
+        prefix.clauses.append(prefix.clause(x, flips))
+    return prefix, tuple(range(18)), len(records)
+
+
+def controls():
+    """Direct four-wire check of both the normalization and the trace clauses."""
+    n = 4
+    rows = list(matchings(range(n)))
+    pairs = list(product(rows, repeat=2))
+    good_count = bad_count = 0
+    for tail in rows:
+        formula = Prefix(n, 2, (tail,))
+        normalized = []
+        for r, s in pairs:
+            chosen = {formula.gate(t, i, j) for t, row in enumerate((r, s)) for i, j in row}
+            if all(any((abs(lit) in chosen) == (lit > 0) for lit in c)
+                   for c in formula.clauses):
+                normalized.append((chosen, r, s))
+        require(any(sorts(n, (r, s, tail)) for r, s in pairs) ==
+                any(sorts(n, (r, s, tail)) for _, r, s in normalized),
+                "normalization changed feasibility")
+        all_traces = set()
+        for _, r, s in normalized:
+            for x in range(1 << n):
+                a = [(x >> i) & 1 for i in range(n)]
+                if apply([r], a) != a:
+                    continue
+                if errors(apply([s, tail], a)):
+                    swaps = [formula.gate(1, i, j) for i, j in s if a[i] > a[j]]
+                    all_traces.add(formula.clause(x, swaps))
+        for chosen, r, s in normalized:
+            valid = all(any((abs(lit) in chosen) == (lit > 0) for lit in c)
+                        for c in all_traces)
+            require(valid == sorts(n, (r, s, tail)), "trace control disagrees")
+            good_count += valid
+            bad_count += not valid
+    require(good_count and bad_count, "missing trace controls")
+    print("Four-wire prefix checks:", good_count, "sorters and", bad_count,
+          "negative cases", flush=True)

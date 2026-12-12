@@ -1,0 +1,255 @@
+#!/usr/bin/env python3
+"""Offline replay with Python 3.10+ and a C++17 compiler. No SAT solver."""
+import sys
+sys.dont_write_bytecode = True
+
+import argparse
+from io import BytesIO
+import lzma
+from pathlib import Path
+import cells
+import catalogue
+import compact
+import inverse
+import multiplicities
+import trajectories
+import coupling
+import marked
+import placements
+import weights
+import orders
+import partition
+import sparse
+import search
+import exposure
+import frontier
+import rigidity
+import single
+import third
+import check
+import ending
+import exchange
+import completions
+import covers
+import distance
+import rows
+import controls
+import cubes
+import filters
+import forcing
+import intervals
+import lrat
+import projections
+import transfer
+import retiming
+import selection
+from projections import require
+from suffix import CASES, case, instance
+
+SELECTORS = {"Second9": (2, 5), "Third9": (3, 5),
+             "Fourth9": (4, 6), "Median9": (5, 6)}
+SPARSE = {"One9": 1, "Both9": 2}
+SIX = {"Lift17": 17, "GreenA": 17, "GreenB": 17, "GreenC": 17,
+       "Cells": 18, "Mate17": 17, "Reach17": 17,
+       "OddY": 18, "Joint": 18,
+       "ProductA": 18, "ProductB": 18, "ProductC": 18}
+ROOT = Path(__file__).resolve().parent
+
+
+def checker_tests():
+    # All four assignments forbidden, no unit at the outset.
+    base = [(1, 2), (1, -2), (-1, 2), (-1, -2)]
+    first = b"5 1 0 1 2 0\n"
+    last = b"6 0 5 3 4 0\n"
+    require(lrat.verify(base, 2, BytesIO(first+last)) == (2, 5), "positive proof")
+    for proof in (first, last, first+last+last, b"5 0 1 2 0\n", b"5 1 0 1 3 0\n"+last,
+                  b"5 1 0 -1 2 0\n"+last, b"5 3 0 1 2 0\n"+last, first+b"6 0 5 3 0\n",
+                  first+b"6 0 5 6 0\n"):
+        try:
+            lrat.verify(base, 2, BytesIO(proof))
+        except ValueError:
+            continue
+        raise ValueError(f"bad proof accepted: {proof!r}")
+    print("LRAT positive and negative controls passed", flush=True)
+
+
+def generate(name):
+    if name in trajectories.CASES:
+        return trajectories.instance(name)
+    if name in ("CompactA", "CompactB"):
+        return instance(18, transfer.network(name, 18, 11)[:4], 10)
+    if name == "Compact":
+        return instance(18, transfer.network("compact18", 18, 11)[:4], 10)
+    if name == "Five152":
+        return instance(18, transfer.network("rank18", 18, 11)[:5], 10)
+    if name in orders.CASES:
+        return orders.instance(name)
+    if name in rows.CASES:
+        return rows.instance(name)
+    if name in distance.CASES:
+        return distance.instance(name)
+    if name in SIX:
+        return covers.instance(name, SIX[name])
+    if name in sparse.CASES:
+        return sparse.instance(name)
+    if name in partition.CASES:
+        return partition.instance(name)
+    if name in SPARSE:
+        f, order, count = selection.sparse(SPARSE[name])
+    elif name in SELECTORS:
+        rank, depth = SELECTORS[name]
+        f, order, count = selection.instance(rank, 9, depth)
+    else:
+        f, order, count = instance(*case(name))
+    return f, order, count
+
+
+def verify_case(name):
+    f, order, count = generate(name)
+    print(f"{name}: {count} word tests, {f.variables} variables, {len(f.clauses)} clauses",
+          flush=True)
+    print("Order (one-based):", *(i+1 for i in order), flush=True)
+    with lzma.open(ROOT / f"proofs/{name}.lrat.xz", "rb") as proof:
+        additions, hints = lrat.verify(f.clauses, f.variables, proof)
+    print(f"{name}: verified empty clause after {additions} additions, {hints} hints", flush=True)
+
+
+NAMES = (tuple(trajectories.CASES) + tuple(distance.CASES) + tuple(SELECTORS) + tuple(SPARSE) +
+         sparse.CASES + partition.CASES + rows.CASES + tuple(orders.CASES) +
+         tuple(SIX) + tuple(CASES) + ("Compact", "Five152"))
+
+
+def basics():
+    trajectories.controls()
+    controls.exhaust()
+    controls.examples()
+    projections.small()
+    intervals.main()
+    forcing.main()
+    distance.audit()
+    rows.audit()
+    single.audit()
+    projections.large()
+    transfer.audit()
+    covers.audit()
+    completions.audit()
+    selection.controls()
+    sparse.audit()
+    partition.audit()
+    exposure.audit()
+    rigidity.audit()
+    ending.audit()
+    exchange.audit()
+    weights.audit()
+    retiming.main()
+
+
+def networks():
+    for name, n, d, size in (("17", 17, 10, 74), ("18", 18, 11, 78),
+                             ("extension", 18, 11, 89), ("cube17", 17, 10, 79),
+                             ("active17", 17, 10, 74), ("single18", 18, 12, 87),
+                             ("offset18", 18, 12, 88), ("rank18", 18, 11, 90),
+                             ("mix18", 18, 11, 92), ("other17", 17, 10, 75), ("compact18", 18, 11, 90),
+                             ("wide17", 17, 10, 75), ("near18", 18, 11, 90),
+                             ("CompactA", 18, 11, 91), ("CompactB", 18, 11, 95),
+                             ("JoinedA", 18, 11, 92), ("JoinedB", 18, 11, 94),
+                             ("paired17", 17, 11, 75), ("idle17", 17, 11, 74),
+                             ("cube16", 16, 9, 67), ("cube18", 18, 11, 89),
+                             ("pairwise18", 18, 11, 80), ("merge18", 18, 11, 83),
+                             ("balanced18", 18, 12, 92), ("second18", 18, 11, 90),
+                             ("alternate18", 18, 11, 93), ("cyclic18", 18, 11, 97),
+                             ("cells18", 18, 11, 95), ("twins18", 18, 11, 80)):
+        layers = transfer.network(name, n, d)
+        require(sum(map(len, layers)) == size, "unexpected gate count")
+        check.check(n, layers)
+
+
+def openings():
+    for n in (8, 9, 10, 16, 18):
+        keys, reps = filters.audit(n)
+    require((len(keys), len(reps)) == (651, 411), "two-layer counts")
+    content = "".join(" ".join(k)+"\n" for k in reps)
+    require(content == (ROOT / "prefixes.txt").read_text(), "case index mismatch")
+    search.audit_screened()
+
+    cubes.main()
+    cells.main()
+
+
+def families():
+    with third.engine() as process:
+        frontier.product(process)
+        frontier.green(process)
+        coupling.reach()
+        coupling.middle(process)
+
+
+def images():
+    records = third.catalogue(18)
+    compact.inspect(records)
+    domains = catalogue.classes(records)
+    inverse.audit(domains)
+    with third.engine() as process:
+        compact.audit(process, domains)
+
+
+def marks():
+    marked.audit(third.catalogue(17))
+
+
+def proofs():
+    require(len(NAMES) == len(set(NAMES)), "duplicated case label")
+    require({p.name for p in (ROOT/"proofs").glob("*.lrat.xz")} ==
+            {name+".lrat.xz" for name in NAMES}, "mismatched proof inventory")
+    for name in NAMES:
+        verify_case(name)
+
+
+STAGES = {"basics": basics, "networks": networks, "openings": openings,
+          "census": third.main, "families": families, "images": images,
+          "marks": marks, "placements": placements.audit,
+          "multiplicities": multiplicities.audit, "proofs": proofs}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("cases", nargs="*", metavar="CASE", help="individual clausal proofs")
+    options = parser.add_mutually_exclusive_group()
+    options.add_argument("--list", action="store_true", help="list case names")
+    options.add_argument("--dimacs", choices=NAMES, metavar="CASE", help="write just the CNF")
+    options.add_argument("--checks", action="store_true", help="skip clausal proofs")
+    options.add_argument("--census", dest="stage", action="store_const", const="census",
+                         help="only enumerate third layers")
+    options.add_argument("--stage", choices=STAGES, help="one stage of the full replay")
+    parser.add_argument("--skip-third", action="store_true",
+                        help="use the supplied third-layer catalogues without regenerating them")
+    args = parser.parse_args()
+    if args.list:
+        print(" ".join(NAMES))
+        return
+    if args.dimacs:
+        generate(args.dimacs)[0].dump(sys.stdout)
+        return
+    if args.cases and (args.stage or args.checks or args.skip_third or
+                       not set(args.cases) <= set(NAMES)):
+        parser.error("use --list for valid case names and supply them without other flags")
+    if args.stage and args.skip_third:
+        parser.error("--stage and --skip-third cannot be combined")
+    checker_tests()
+    if args.cases:
+        for name in args.cases:
+            verify_case(name)
+    else:
+        for stage, function in STAGES.items():
+            if args.stage and stage != args.stage:
+                continue
+            if stage == "proofs" and args.checks or stage == "census" and args.skip_third:
+                continue
+            print("Starting", stage, flush=True)
+            function()
+            print("Passed", stage, flush=True)
+    print("Selected checks passed. The unrestricted depth of 18 remains undecided here.")
+
+
+if __name__ == "__main__":
+    main()
