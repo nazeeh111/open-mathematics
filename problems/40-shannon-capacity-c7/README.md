@@ -30,6 +30,12 @@ For Hermitian weighted adjacency matrices whose entries depend only on the diffe
 
 Consider tensors whose powers restrict to nonsingular diagonals on every code in which all words have the same symbol counts. The paper gives a finite test for this property. It proves that geometric rank is at least the Haemers minrank over the algebraic closure. The result extends [Mergen's clique-fitting bound](https://www.gokhanmergen.com/agentic-information-theory/papers/haemers-quantum-functional-barrier.html) to this larger class. On the seven-cycle the optimal exponential rate is $7/2$ when one optimizes on each strong power or its largest composition class separately. For powers of a single admissible matrix on largest classes the optimum is $7/2^{6/7}$. Both values concern limits of the method.
 
+## Rank rigidity in the third and fourth powers
+
+[Paper](rigidity/main.pdf) · [LaTeX](rigidity/main.tex) · [Source archive](rigidity/arxiv.tar.gz) · [Cover checker](rigidity/cover.py)
+
+Every rank-49 fitting matrix in dimension three determines an affine cover by binary cubes. Compatibility of its two-dimensional sections forces a new lower bound on minrank in dimension four. Over every field the fourth minrank lies between 175 and 189. Run `python3 -IB rigidity/cover.py` to check the upper endpoint. The exact fourth minrank in [Mergen’s second question](https://www.gokhanmergen.com/agentic-information-theory/papers/haemers-quantum-functional-barrier.pdf#page=15) remains open. This result limits a method of proof and leaves the Lovász ceiling unchanged.
+
 ## Verify without search
 
 Run these commands in this directory using Python 3.11 or later. The certificate and its inputs are included.
