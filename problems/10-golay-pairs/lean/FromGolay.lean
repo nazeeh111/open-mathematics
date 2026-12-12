@@ -206,7 +206,7 @@ private theorem corr_zero (n : Nat) (x : Row) (hx : binary n x) : corr n 0 x = n
       rcases hx m (by omega) with he | he <;> simp [he]
   exact aux n (by omega)
 
-private theorem split_norm (n : Nat) (hn : 1<n) (x y : Row)
+theorem split_norm (n : Nat) (hn : 1<n) (x y : Row)
     (hx : binary n x) (hy : binary n y) (hc : complementary n x y) (t : Nat) :
     let u := Urow n x y
     let v := Vrow n x y
