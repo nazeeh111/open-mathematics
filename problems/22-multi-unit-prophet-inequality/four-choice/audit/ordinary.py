@@ -96,22 +96,24 @@ def one(n,lo,hi,witness):
 def verify():
     from sys import argv
     from subprocess import run
-    from tempfile import TemporaryDirectory
+    from tempfile import NamedTemporaryFile
     program=Path(argv[1]).resolve()
     assert len(argv)==2 or (len(argv)==3 and argv[2]=='--all')
     inputs=range(5,1801) if len(argv)==3 else (5,6,507,508,1799,1800)
     previous=U
-    with TemporaryDirectory(dir=Path.cwd()) as temp:
-        witness=Path(temp)/'witness'
-        for n in inputs:
-            row=run([str(program),'../seed.txt',str(n),str(n),'.08',str(witness)],
-                    check=True,text=True,capture_output=True)
-            k,lo,hi=map(int,row.stdout.split())
-            assert n==k and 0<lo<=hi<=U
-            if len(argv)==3:
-                assert (previous-hi)*200*n*n>=U
-                previous=lo
-            one(n,lo,hi,witness)
+    # Keep the last witness with the diagnostics. Reuse the file at each horizon.
+    with NamedTemporaryFile(prefix='ordinary.',dir=Path.cwd(),delete=False) as tmp:
+        witness=Path(tmp.name)
+    print('witness file',witness,flush=True)
+    for n in inputs:
+        row=run([str(program),'../seed.txt',str(n),str(n),'.08',str(witness)],
+                check=True,text=True,capture_output=True)
+        k,lo,hi=map(int,row.stdout.split())
+        assert n==k and 0<lo<=hi<=U
+        if len(argv)==3:
+            assert (previous-hi)*200*n*n>=U
+            previous=lo
+        one(n,lo,hi,witness)
     print('ordinary-law certificates verified',len(inputs))
 if __name__=='__main__':
     verify()
