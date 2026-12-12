@@ -12,6 +12,14 @@ For odd $3\le d\le m$, the agreement set cannot fit in $(d+1)/2$ consecutive res
 
 [Preprint](compression/compression.pdf) · [LaTeX](compression/compression.tex) · [arXiv source package](compression/compression-arxiv.zip) · [Proof scope, Lean and independent checks](compression/)
 
+## Products and complementary arrays
+
+Suppose the length is $LM$, where $L$ and $M$ are each twice an odd integer. If the agreement mask repeats a block of length $L$ whose indicator polynomial is coprime to $1+x+\cdots+x^{L-1}$ modulo two, **the pair is a product of binary Golay pairs of lengths $L$ and $M$**. The proof recovers the signs, including when distinct coordinate differences give the same ordinary lag.
+
+A binary Golay array of volume twice an odd number has at most one side longer than one. In particular, at length $4m$ with $m$ odd the only possible equal run sizes in an agreement mask are $1$ and $2m$. If $p$ is an odd prime for which $2,-1$ generate the units modulo $p$, then at length $4pr$ with $r$ odd, a mask of period $2p$ either alternates or gives factors of lengths $2p$ and $2r$.
+
+[Preprint](product/product.pdf) · [LaTeX](product/product.tex) · [arXiv source package](product/product-arxiv.zip) · [Direct checks and Lean scope](product/) · [Formal rectangle theorem from the binary norm](product/BinaryArray.lean)
+
 ## A necessary condition at every odd prime
 
 Suppose a smallest length outside the known family supports a pair. At every odd prime divisor, both the common polynomial factor and its complementary quotient must have **effective degree at least ten**. Effective degree is measured after cancelling reciprocal factors and dividing the occupied exponents by their common spacing. The proof classifies the finite binary languages through degree nine across all odd primes, then uses ordinary integer autocorrelations to exclude each language or descend to a smaller Golay pair.
