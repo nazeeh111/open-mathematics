@@ -1,0 +1,145 @@
+\section{Attainment at order 82}\label{sec:finite}
+
+For a permutation $\sigma$ of $\Z/n\Z$ put
+\[
+ P(r,s)=\sigma(r+s),\qquad
+ d(t)=\sum_{x\in\Z/n\Z}|\sigma(x+t)-\sigma(x)|.
+\]
+The values of $\sigma$ are represented by ranks in $[0,n-1]$.
+The square has $D(r,r+t)=d(t)$ and $d(t)=d(-t)$.
+The permutations in \cite{Trl} give equality at the $27$ eligible
+orders through $79$, including $1$. The order-$85$ permutation of
+\cite{RR} gives $I=9520/3$. These are prior results.
+
+\begin{theorem}\label{th:82}
+There is a Latin square of order $82$ with imbalance $2952$.
+Consequently $M(n)=4n(n-1)/9$ for every $n\le85$ congruent to
+one modulo three.
+\end{theorem}
+
+We first give the idea of the search. The quarter-turn method of
+\cite{RR} pairs the lower and upper ranks using a symmetry whose
+square reverses shifts. In even order there can be one shift left
+over. Requiring the symmetry throughout the final layout can then
+make the prescribed number of high shifts impossible. A single
+change of a two-element set will suffice here.
+
+\begin{lemma}\label{lem:repair}
+Suppose $n=2m$ and the arguments of the first three ranks
+$0,1,2$ of $\sigma$ are $u,v,w$, with $v=u+m$. Reorder these
+three arguments to $v,w,u$ and leave all other ranks fixed. The
+new distance is $d(m)+4$ at shift $m$, $d(t)-2$ at the two shifts
+$t=\pm(w-v)$, and $d(t)$ elsewhere.
+\end{lemma}
+
+\begin{proof}
+Let $A_j$ be the arguments of the first $j$ ranks. A difference of
+ranks counts the cuts separating them, so
+\begin{equation}\label{eq:cuts}
+ d(t)=2\sum_{j=1}^{n-1}\big(j-|A_j\cap(A_j+t)|\big).
+\end{equation}
+For nonzero shifts the singleton always contributes two. Only the
+cut $j=2$ can change the sum. The old pair $\{u,v\}$ has overlap
+two at $m$ and zero elsewhere away from zero. The new pair
+$\{v,w\}$ has overlap one at each of its two nonzero differences.
+The zero shift is unchanged.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:82}]
+Take $T(x)=9x+41\bmod 82$. Then $T^2(x)=-x$. Use the following
+list $u_0,\ldots,u_{40}$, read across successive lines.
+\[
+\begin{array}{rrrrrrrrrrrrrr}
+4&45&37&80&0&34&70&69&2&32&73&27&54&72\\
+25&17&51&3&61&29&65&71&55&60&22&53&48&28\\
+79&9&21&13&78&31&11&18&57&50&12&64&10
+\end{array}
+\]
+The list and its image under $T$ partition the residues. First set
+\begin{equation}\label{eq:turn}
+ \sigma(u_i)=i,\qquad \sigma(Tu_i)=81-i.
+\end{equation}
+Its distance $d(t)$ is constant on $\{\pm t,\pm9t\}$. Indeed,
+split the distance at $81/2$ into the contributions of the lower
+and upper parts of the ranks. More explicitly, for a rank $x$ use
+$(81/2-x)_+$ and $(x-81/2)_+$, where $y_+=\max(y,0)$.
+The absolute differences of the two parts add to $|x-y|$ for
+two ranks $x,y$. If the lower part contributes $A(t)$, the upper
+part contributes $A(9^{-1}t)=A(9t)$ by \eqref{eq:turn} and
+$A(-t)=A(t)$. All nonzero orbits have size four except $\{41\}$.
+Exactly $27$ high shifts are required. Hence this symmetry alone
+precludes equality.
+
+The following are the distances of \eqref{eq:turn} for $1\le t\le41$.
+They can be checked by the short computation below.
+\[
+\begin{array}{cl}
+\toprule
+ d(t)&t\\
+\midrule
+2266&41\\
+2270&1,2,7,8,9,10,18,19,21,23,24,25,30,39\\
+2268&\text{all remaining shifts in the stated range}\\
+\bottomrule
+\end{array}
+\]
+\begin{verbatim}
+p = [None]*82
+for i, x in enumerate(U):
+    p[x], p[(9*x+41) % 82] = i, 81-i
+assert sorted(p) == list(range(82))
+for t in range(1, 42):
+    print(t, sum(abs(p[x]-p[(x+t) % 82]) for x in range(82)))
+\end{verbatim}
+Here \texttt{U} denotes the displayed list. Now reorder the first
+three arguments $4,45,37$ to $45,37,4$. By Lemma~\ref{lem:repair},
+the distance at $41$ becomes $2270$ and the distances at $\pm8$
+become $2268$. All other distances are unchanged. Since $a=2268$,
+Proposition~\ref{prop:window} proves the result.
+\end{proof}
+
+\begin{corollary}
+Among cyclic layouts of order $82$, the smallest imbalance strictly
+above the lower bound is $9184/3$.
+\end{corollary}
+\begin{proof}
+Write $x_t=(d(t)-2268)/2$ for $t\ne0$. By the row sum
+$\sum_{t\ne0}x_t=27$, so $x_{41}$ is odd. Away from $41$, any
+violation contributes at least twice $12$ in the penalty of
+Proposition~\ref{prop:window}, counting both shifts. At $41$ alone a
+violation costs at least $24$ by oddness. Each shift has weight $41$
+in the unordered sum. Thus the first possible increase is
+$41\cdot24/9$, realized by \eqref{eq:turn} before the repair.
+\end{proof}
+
+\subsection{Verification and scope}
+The accompanying Lean files prove the fixed row sum, parity, the
+supporting line identity, the lower bound, Proposition~\ref{prop:window}
+and the degree assertion. A cyclic certificate is accepted only after
+checking bijectivity and the distance at every nonzero shift. The
+certificates include the repaired order-$82$ layout and the earlier
+permutations in \cite{Trl,RR}. The formalization also gives the folded
+distance identity, the compression step and the obstruction from
+the ratios $2$ and $-1$. The latter theorem assumes three rows with
+the prescribed ranks and allows the other rows to be arbitrary.
+The files also construct the normalized prime designs and prove
+the bound $I\le n(3n+4T(n))$ in Theorem~\ref{th:elementary}.
+A dyadic estimate in Lean gives $T(n)\le n(1+\lfloor\log_2 n\rfloor)^2$.
+The cut form and \eqref{eq:marked}, including the contribution of
+the unmarked symbols, are formalized for integral tests. The code
+assumes that the tests and the sum of their unprojected responses
+are centered. The latter condition holds for the antisymmetric
+profiles above. The evaluation on the two halves, the asymptotics
+and both constructions for general orders are outside the
+formalization. The finite list of attaining squares supplies no
+induction step. In particular, the general question allows Latin
+squares with no cyclic description.
+
+\section*{Acknowledgments and computational assistance}
+Nazeeh Abdul-Hadi selected the question and specified the research
+and verification goals. OpenAI Codex developed the arguments,
+computations, formalization and manuscript. Separate Codex sessions
+checked the interval discrepancy, enlargement and rounding arguments.
+One of the checks suggested retaining the unmarked symbols and
+weighting the signs in Theorem~\ref{th:separation}.
+The earlier constructions and certificates are credited above.

@@ -1,0 +1,70 @@
+import Witnesses
+import Williams
+import Frame
+import Estimate
+
+/-! A downstream check on the actual square and on the scope of verification. -/
+
+open Balance Finset
+variable {n : ℕ}
+
+example {L : Fin n → Fin n → Fin n} (latin : IsLatin L) (hn : n % 3 = 1) :
+    let P := layoutOf latin
+    ((P.triple : ℚ) / 3 = 4*(n : ℚ)*(n-1)/9 ↔ ∀ i j, i ≠ j →
+      (∑ s, |((P.pos i s).val : ℤ) - (P.pos j s).val|) =
+        ((n : ℤ)*(n+1)-2)/3 ∨
+      (∑ s, |((P.pos i s).val : ℤ) - (P.pos j s).val|) =
+        ((n : ℤ)*(n+1)-2)/3 + 2) :=
+  (layoutOf latin).equality hn
+
+example {L : Fin n → Fin n → Fin n} (latin : IsLatin L) (r s : Fin n) :
+    L r ((layoutOf latin).pos r s) = s :=
+  (Equiv.ofBijective (L r) (latin.1 r)).apply_symm_apply s
+
+example (h : n % 3 = 1) (h' : n ≤ 85) :
+    ∃ (L : Fin n → Fin n → Fin n) (lat : IsLatin L),
+      (layoutOf lat).imbalance = 4*(n : ℚ)*(n-1)/9 :=
+  through85 n h h'
+
+example : Attains 1 := order1
+example : Attains 85 := order85
+
+-- The first is not a permutation. The second is a permutation but misses the window.
+example : Cyclic.test 4 (unpack 0x03020000) = false := by decide +kernel
+example : Cyclic.test 7 (unpack 0x06050403020100) = false := by decide +kernel
+
+#print axioms Layout.row_total
+#print axioms Layout.slack_identity
+#print axioms Layout.lower
+#print axioms Layout.equality
+#print axioms Layout.long_degree
+#print axioms Cyclic.sound
+#print axioms order82
+#print axioms through85
+#print axioms order85
+
+#print axioms Fold.distance
+#print axioms Fold.compression
+#print axioms Fold.reduced_two
+#print axioms Fold.reduced_minus
+#print axioms Fold.no_williams
+
+#print axioms Frame.cuts
+#print axioms Frame.coercive
+#print axioms Frame.frame_bound
+#print axioms Frame.two_symbols
+
+example (pr : (n+1).Prime) (hn : n % 6 = 4) :
+    ∃ (L : Fin n → Fin n → Fin n) (h : IsLatin L),
+      (layoutOf h).imbalance ≤ (n:ℚ)^2 * (3+4*((Nat.log 2 n:ℚ)+1)^2) := by
+  obtain ⟨L,h,_,bound⟩ := Prime.prime_bound pr (by omega)
+  exact ⟨L,h,bound⟩
+
+#print axioms Fold.ranks_spec
+#print axioms Interval.discrepancy
+#print axioms Interval.potential_total
+#print axioms Prime.ordinary
+#print axioms Prime.exceptional
+#print axioms Prime.not_optimal
+#print axioms Prime.finite_bound
+#print axioms Prime.prime_bound

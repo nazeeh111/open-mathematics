@@ -11,7 +11,7 @@ Public repository for open research in mathematics.
 - [22 · Multi-unit prophet inequality](RESEARCH_PLAN.md#m22) · [Partial result in open PR #1](https://github.com/nazeeh111/open-mathematics/pull/1)
 - [28 · Catch-Up optimal draw](RESEARCH_PLAN.md#m28)
 - [29 · Minimum modulus for unique multiset sums](RESEARCH_PLAN.md#m29)
-- [30 · Latin-square imbalance at orders 1 modulo 3](RESEARCH_PLAN.md#m30)
+- [30 · Latin-square imbalance at orders 1 modulo 3](RESEARCH_PLAN.md#m30) · [Partial results](problems/30-latin-square-imbalance/)
 - [32 · Morley tetrahedra with four equal cross edges](RESEARCH_PLAN.md#m32)
 - [33 · Four-color bound for 2-homogeneous cubic graphs](RESEARCH_PLAN.md#m33)
 - [34 · Vertex deletion and 1-isolation in triangle-free cubic graphs](RESEARCH_PLAN.md#m34)
@@ -62,6 +62,8 @@ Public repository for open research in mathematics.
 [Ádám’s conjecture for tournaments](problems/adams-tournaments/) remains open. Partial proofs cover two transitive parts and deletion of four vertices. Exact searches cover [all tournaments through order eleven](problems/adams-tournaments/eleven-degree-full.md) and cyclic Cayley tournaments through order 19. Every nontransitive module through order nine also supplies a decreasing edge in any surrounding tournament. [Module criterion](problems/adams-tournaments/universal-module.md) · [One-vertex extensions](problems/adams-tournaments/pivot-cut.md) · [Two-vertex separators](problems/adams-tournaments/separator-two-complete.md) · [Five-edge cuts](problems/adams-tournaments/minimum-cut-ratio.md) · [Ordering counterexamples](problems/adams-tournaments/score-basin-harden.md) Every edge in every [regular tournament of order thirteen](problems/adams-tournaments/regular-completion.md) removes at least 36,493 cycles when reversed. Every tournament of [directed clique number at most two](problems/adams-tournaments/backedge-order.md) admits a strictly cycle-decreasing route to transitivity. Deleting [four vertices to obtain a chain](problems/adams-tournaments/feedback-four.md) permits strict total-cycle descent to transitivity while preserving that deletion set. In a [uniform random tournament](problems/adams-tournaments/random-score-descent.md), asymptotically half the edges strictly decrease every cycle length simultaneously with overwhelming probability.
 
 [27 · Alon–Jaeger–Tarsi](problems/27-alon-jaeger-tarsi/) remains open in general. [Nowhere-zero vectors in dimension fifteen](problems/27-alon-jaeger-tarsi/fifteen.pdf) proves existence through dimension fifteen for every eligible field. [LaTeX and certificates](problems/27-alon-jaeger-tarsi/fifteen-arxiv.zip)
+
+[30 · Latin-square imbalance](problems/30-latin-square-imbalance/) remains open in general. A new order-82 square completes the verified range through 85. The [preprint](problems/30-latin-square-imbalance/imbalance.pdf) bounds the minimum by $O(n^3)$ in every order and by $O(n^2\log^2 n)$ when $n+1$ is prime. [Source and certificates](problems/30-latin-square-imbalance/imbalance-arxiv.zip) · [Lean coverage](problems/30-latin-square-imbalance/#lean-coverage)
 
 [31 · Selecting three rows from six in a real isometry](problems/31-real-gtz/) proves the real $(6,3)$ Goreinov–Tyrtyshnikov–Zamarashkin bound and classifies equality. Six distinct nonzero row directions give a strict inequality. [Preprint](problems/31-real-gtz/paper.pdf) · [Source and exact checks](problems/31-real-gtz/arxiv.tar.gz) · [Verification and Lean coverage](problems/31-real-gtz/verification.md)
 
