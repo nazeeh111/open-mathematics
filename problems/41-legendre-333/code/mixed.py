@@ -273,6 +273,8 @@ def rem(x,y,p):
 
 
 def common(x,y,p):
+    x=trim([v%p for v in x])
+    y=trim([v%p for v in y])
     while y:
         x,y=y,rem(x,y,p)
     return [k*pow(x[-1],-1,p)%p for k in x]
@@ -570,6 +572,7 @@ def full(paths,symbols):
         if test(y,pp):result[y]=[m,q,pp]
     demand(n==61041 and result==PROOF['rows'])
     print('verified symbols at',len(pset),'rational primes,',n,'rows and',len(result),'exceptions')
+    return K
 
 
 def replay(cache):
@@ -580,7 +583,7 @@ def replay(cache):
     q=cache.folder/'symbol-primes'
     q.write_text(''.join(str(x)+'\n' for x in primes(first) if order(x)!=4))
     symbols=cache.job('mixed111-symbols',[cache.compile('symbols')],stdin=q)
-    full(first,symbols)
+    return full(first,symbols)
 
 
 if __name__=="__main__":

@@ -1,7 +1,8 @@
 """Resumable exact replay. Each completed part is checked against its transcript.
 
 Default: the certificate checks only. Select exhaustive calculations
-with --proof, --catalog, --descent, --closest, --paley, --lifts or --all.
+with --proof, --catalog, --descent, --closest, --paley, --lifts,
+--masks, --core, --phases or --all.
 """
 import argparse
 from hashlib import sha256
@@ -118,6 +119,8 @@ class Replay:
 
 
 def proof(cache):
+    import klein
+    klein.replay(cache)
     periods=cache.python('periods',expected='period-cases.txt')
     extra=EVIDENCE/'q37-0.pairs'
     tasks=cache.python('tasks',extra,periods,expected='jobs.txt',
@@ -192,12 +195,12 @@ def catalog(cache):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--cache',type=Path,default=ROOT/'.replay'/'exact')
-    for name in ('proof','catalog','descent','closest','paley','lifts','all'):
+    for name in ('proof','catalog','descent','closest','paley','lifts','masks','core','phases','all'):
         p.add_argument('--'+name,action='store_true')
     args=p.parse_args()
     from verify import verify
     verify()
-    if not any((args.proof,args.catalog,args.descent,args.closest,args.paley,args.lifts,args.all)):
+    if not any((args.proof,args.catalog,args.descent,args.closest,args.paley,args.lifts,args.masks,args.core,args.phases,args.all)):
         return
     state=Replay(args.cache)
     if args.proof or args.all:
@@ -205,15 +208,26 @@ def main():
     if args.catalog or args.all:
         catalog(state)
     if args.descent or args.all:
-        import mixed,classified
-        mixed.replay(state)
+        import mixed,classified,reflection
+        symbols=mixed.replay(state)
         classified.replay(state)
+        reflection.replay(state,symbols)
     if args.paley or args.all:
-        import paley_check
+        import paley_check,census
         paley_check.replay(state)
+        census.replay(state)
     if args.lifts or args.all:
         import lift_check
         lift_check.replay(state)
+    if args.masks or args.all:
+        import runs
+        runs.replay(state)
+    if args.core or args.all:
+        import core
+        core.replay(state)
+    if args.phases or args.all:
+        import phases
+        phases.replay(state)
     if args.closest or args.all:
         state.python('closest',EVIDENCE/'separation.json',expected='closest.txt',
                      inputs=[EVIDENCE/'separation.json'])

@@ -198,21 +198,37 @@ def verify():
     check_output('audit.py','audit.txt')
     verify_joins.verify(E)
     symmetric_check.verify()
+    import klein
+    klein.verify()
     four.verify()
     table=re.findall(r"\\texttt\{([0-9]{10})\}&\\texttt\{([0-9]{37})\}",paper_source('four.tex'))
     demand(len(table)==6 and {k:four.entries(v) for k,v in table}==record('four-partners.json'),
            "printed order-four table")
     separation.verify(E/'separation.json')
+    import agreements
+    agreements.verify()
+    import prime43,phases
+    prime43.verify()
+    import core
+    core.verify()
+    phases.verify()
+    import runs
+    runs.verify()
     nine()
     counts()
     six37.verify()
-    import mixed,classified
+    import mixed,classified,reflection
     mixed.verify()
     classified.verify()
+    reflection.verify()
     check_output('normalized9.py','normalized9-bounds.txt')
     check_output('centers.py','centers.txt')
     check_output('other_centers.py','other-centers.txt')
     paley_check.verify()
+    import census,proper
+    inventory=census.verify(census.read())
+    demand(proper.ordinary(inventory)==(292999458020289012418441392,
+                                      292999444972785694895082480))
     lift_check.verify()
     margins()
     witnesses()
