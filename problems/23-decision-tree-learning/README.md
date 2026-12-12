@@ -1,5 +1,25 @@
 # 23 · Proper learning of decision trees
 
+**Conditional hardness for the full model · 12 December 2026**
+
+[Paper](barrier/uniform-learning.pdf) · [LaTeX](barrier/uniform-learning.tex) · [arXiv source archive](barrier/uniform-learning.tar.gz) · [Code and proofs](barrier/) · [Literature check](barrier/literature.md)
+
+A polynomial-time weakly proper learner in [Blanc–Lange–Qiao–Tan Open Problem 1](https://proceedings.mlr.press/v178/open-problem-blanc22a.html) would give a randomized algorithm for a gap problem on binary constraints with $N$ variables over any fixed alphabet. Its running time would be $2^{O(N/\log N)}$ times a polynomial in the input length. The reduction answers every adaptive membership query from one public Boolean function. The only distribution used for the learning error is uniform on the raw bits.
+
+Under [Li’s length hypothesis at rate $3/4$](https://hexagonmath.org/pdf/2610.00613v2#page=11) and the [small-soundness linear-size Label Cover conjecture](https://arxiv.org/pdf/2403.02212v2#page=12), this rules out the requested polynomial-time learner. It holds even with balanced targets of leaf budget $n$ at accuracy $1/n$, allowing any polynomial number of output leaves. Both assumptions are conjectural. The argument does not exclude a constant-error learner or prove unconditional hardness.
+
+The barrier persists even if the learner is given the [full Fourier expansion](barrier/code/spectrum.py), a [short DNF or a low-degree polynomial over the binary field](barrier/code/formulas.py), in separate constructions. The output may use arbitrary parities in its tests, or consist of a partition into labeled affine subspaces. In the other direction, the [new address embedding](barrier/code/address_frontier.py) reduces arbitrary learning to balanced $n$-leaf targets with nearly all variables relevant, asymptotically as far as possible from disjoint XORs at every width.
+
+For targets with a fixed probability $m/2^t$ of label one, with $m$ odd and $0<m<2^t$, the paper gives a polynomial learner up to mean depth $2+2^{1-t}$ and conditional hardness for every larger constant at some accuracies. The threshold for balanced targets is three. The [small-excess learner](barrier/code/threshold.py) respects the original leaf budget.
+
+The [verification record](barrier/verification.md) distinguishes the mathematical proof, [Lean implication for all large instances](barrier/lean/Barrier/Uniform.lean) and small-instance replays. Appendix A checks the mixed-depth greedy claims against their published hypotheses, including the joint error and size guarantee for the stated sampling conventions. The lower bound for general learners uses a separate construction.
+
+Nazeeh Abdul-Hadi selected the problem, specified uniform membership queries and weakly proper output, and directed the hardness investigation and independent checks. Codex developed the arguments, manuscript, formalization and programs. The separate AI reviews are documented with their limits.
+
+## Earlier investigations
+
+The following material records the earlier results in their original scope. References below to what remained open refer to those investigations.
+
 **Status on 3 December 2026 — partial result.** Nazeeh Abdul-Hadi selected the uniform membership-query problem, specified the admissible tree output and directed the comparison with the coding reduction. The general polynomial-time learner and an applicable hardness barrier remain open in this investigation. Codex developed the proofs, wrote the manuscript and implemented the checks.
 
 [Compiling disjoint XOR factors under a query deadline](xor-deadlines.pdf) gives a tolerant hidden-factor learner and embeds every small-tree target into one separated from bounded-block XORs. The unrestricted problem is open. [LaTeX](xor-deadlines.tex) · [Learner](code/xor_blocks.py) · [Lean scope](lean/XorDeadlines.lean). Reproduce from this directory with `python3 code/check_xor_deadlines.py`, `python3 -m unittest discover -s code -p "test_xor*.py"` and `(cd lean && nstack-extra lean XorDeadlines.lean)`.
