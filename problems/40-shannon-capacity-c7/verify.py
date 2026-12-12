@@ -257,12 +257,15 @@ class Grammar:
     """A state is a physical leaf or a disjoint union of aligned products.
 
     Leaf types are seed points, inside of a side book, and outside of that
-    same book. The only extra leaf rule is outside versus ordinary neutral.
+    same book. The outside part separates from a pure even family. Opposite pure
+    parities of the same length also separate.
     """
-    def __init__(self, sides):
+    def __init__(self, sides, switches=()):
         self.sides = sides
         self.weights, self.widths, self.rows, self.leaves = [], [], [], {}
         self.neutral = set()
+        self.odd = set()
+        self.plain = {}
         self.used = set()
         self.apart = cache(self._apart)
         self.intern = {}
@@ -274,6 +277,13 @@ class Grammar:
         for node in self.nodes:
             self.add_node(*node)
         self.tokens = self.ports()
+        groups={}
+        for p in switches:
+            check(type(p) is list and len(p)%2==1 and all(type(x) is int for x in p)
+                  and 0<=p[0]<len(self.tokens),"invalid token address")
+            groups.setdefault(p[0],[]).append(p[1:])
+        for i,paths in sorted(groups.items()):
+            self.tokens[i]=self.substitute(self.tokens[i],paths)
         self.final = [tuple([self.tokens[i] for i in p[:-1]] +
                             [self.tokens[i] for i in self.layout["tail_triples"][t]])
                       for p in self.layout["parents"] for t in self.layout["templates"][p[-1]]]
@@ -281,6 +291,40 @@ class Grammar:
         self.root = self.union(self.final, (40, 80, 55, 40, 80, 55, 175, 40, 80, 55))
         check(self.widths[self.root] == 700, "terminal width")
         self.mass = self.weights[self.root]
+
+    def ordinary_pair(self, k):
+        """The even and odd subsets of X^k, with the original five-letter X."""
+        if k not in self.plain:
+            if k==1:
+                even=self.gadgets[0]["N"]
+                odd=self.union([(self.gadgets[0][tag],) for tag in "AD"],(5,))
+            else:
+                a,b=self.ordinary_pair(k-1)
+                e,o=self.ordinary_pair(1)
+                even=self.union([(a,e),(b,o)],(5*k-5,5))
+                odd=self.union([(a,o),(b,e)],(5*k-5,5))
+            self.neutral.add(even)
+            self.odd.add(odd)
+            self.plain[k]=(even,odd)
+        return self.plain[k]
+
+    def substitute(self, state, addresses):
+        if not addresses:
+            return state
+        if state in self.leaves:
+            kind,name=self.leaves[state]
+            check(addresses==[[]] and kind in ("inside","outside"), "invalid replacement")
+            return self.ordinary_pair(self.widths[state]//5)[kind=="outside"]
+        rows=[list(r) for r in self.rows[state]]
+        branches={}
+        for path in addresses:
+            check(len(path)>=2,"address ends above a leaf")
+            i,j,*rest=path
+            check(0<=i<len(rows) and 0<=j<len(rows[i]),"out-of-range address")
+            branches.setdefault((i,j),[]).append(rest)
+        for (i,j),tails in sorted(branches.items()):
+            rows[i][j]=self.substitute(rows[i][j],tails)
+        return self.union([tuple(r) for r in rows],tuple(self.widths[u] for u in rows[0]))
 
     def leaf(self, kind, name, width, weight):
         key = (kind, name)
@@ -300,6 +344,8 @@ class Grammar:
             return self.weights[i] == 0
         if i > j:
             return self.apart(j, i)
+        if (i in self.neutral and j in self.odd) or (j in self.neutral and i in self.odd):
+            return True
         if i in self.leaves or j in self.leaves:
             a, x = self.leaves.get(i, (None, None))
             b, y = self.leaves.get(j, (None, None))
@@ -393,16 +439,16 @@ class Grammar:
         return [reps[i][c] for i, c in self.layout["tokens"]]
 
 
-def verify(factors, books, ten, m=None, bound=None):
+def verify(factors, books, ten, m=None, bound=None, switches=()):
     sides = side_counts(factors, books, ten)
-    g = Grammar(sides)
+    g = Grammar(sides,switches)
     check(set(sides) == g.used, f"unused side book {set(sides)-g.used}")
     if m is not None:
         check(g.mass == int(m), f"wrong mass {g.mass}")
     root = root_floor(g.mass)
     if bound is not None:
         check(root == bound, f"wrong root {root}")
-    return dict(dimension=700, M=str(g.mass), lower=root,
+    return dict(**({'switches':switches} if switches else {}),dimension=700, M=str(g.mass), lower=root,
                 factors=len(factors), factor_pairs=sum(comb(len(f), 2) for f in factors),
                 side_pairs=sum(comb(len(b), 2) for b in books.values()),
                 side_counts=sides, states=len(g.rows), terminal_rows=len(g.final),
@@ -417,7 +463,7 @@ def unpack(doc):
 if __name__ == "__main__":
     import sys
     cert = read(sys.argv[1] if len(sys.argv) > 1 else DATA / "code.json.gz")
-    result = verify(*unpack(cert), cert["M"], cert["lower"])
+    result = verify(*unpack(cert), cert["M"], cert["lower"], cert.get("switches",[]))
     if len(sys.argv) == 1:
         check(json.loads(json.dumps(result)) == read(DATA / "verified.json"), "report differs")
         comp = read(DATA / "comparison.json")

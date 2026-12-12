@@ -3,13 +3,23 @@
 **Verified lower bound.** There is a code of size [M](data/verified.json) in 700 coordinates with
 
 ```math
-3.258840754810526494145134986341
-< M^{1/700} < 3.258840754810526494145134986342.
+3.258840827669264950321601070159
+< M^{1/700} < 3.258840827669264950321601070160.
 ```
 
-The lower endpoint improves the [cycle 23 witness](data/comparison.json) of Casey-allard by more than $6.44\cdot10^{-11}$ in rate. Both powers have dimension 700. The two exact counts satisfy $M^{700}>K^{700}$. The second decimal bounds this particular code. The all-powers ceiling is still [Lovász's](https://doi.org/10.1109/TIT.1979.1055985) $7\cos(\pi/7)/(1+\cos(\pi/7))$. The capacity remains open.
+The lower endpoint improves the [cycle 23 witness](data/comparison.json) of Casey-allard by more than $7.2923\cdot10^{-8}$ in rate. Both powers have dimension 700. The two exact counts satisfy $M^{700}>K^{700}$. The second decimal bounds this particular code. The all-powers ceiling is still [Lovász's](https://doi.org/10.1109/TIT.1979.1055985) $7\cos(\pi/7)/(1+\cos(\pi/7))$. The remaining interval has width between $0.058826379724830442411607227913257960$ and $0.058826379724830442411607227913257962$. The capacity remains open.
 
-[Attribution and file terms](NOTICE.md) · [Exact replay history](data/replays.json) · [Construction data](data/code.json.gz) · [Search](search/)
+[Lower-bound paper](paper/main.pdf) · [LaTeX](paper/main.tex) · [Tables](paper/numbers.tex) · [Source archive with the certificate](paper/arxiv.tar.gz)
+
+[Attribution and file terms](NOTICE.md) · [Exact replay history](data/replays.json) · [Construction data](data/code.json.gz) · [Search](search/) · [Lean 4](lean/)
+
+The [first code](data/first.json) had count $M_0$ in the same dimension and also exceeded cycle 23. Thus the full comparison is $M^{700}>M_0^{700}>K^{700}$. Each of the thirteen external replays is compared at its own dimension by [integer exponentiation](check.py).
+
+## What can be obtained by rounding the 382-point orbit
+
+The [appendix](paper/rounding.tex) gives a sharp bound for balanced rounding with arbitrary phases followed by deletion. The maximum is 362, or $362^k$ on products of $k$ independently chosen rounded images. For the particular translation of [Polak and Schrijver](https://arxiv.org/abs/1808.07438) it is 357. Their extension to 367 uses ten new words. This calculation restricts a way of producing codes. It gives no upper bound on unrestricted five-coordinate codes.
+
+[The independent enumeration](audit/orbit.cpp) uses the raw orbit and checks all 21,293,813,776 choices after normalizing one phase. It constructs full matchings in the 2,851,248 cases left by its local tests. A [separate calculation](audit/fixed.py) checks the witness and the fixed translation.
 
 ## A limitation of projection bounds
 
@@ -43,13 +53,26 @@ Run these commands in this directory using Python 3.11 or later. The certificate
 ```sh
 python3 -B verify.py
 python3 -B check.py
+python3 -B bounds.py
+python3 -B residual.py
 python3 -B encode.py 0 1
 mkdir -p .work
 cc -O3 -std=c11 audit/allpairs.c -o .work/allpairs
 python3 -IB audit/cubes.py .work/allpairs
+c++ -O3 -std=c++20 rounding.cpp -o .work/rounding
+.work/rounding
+c++ -O3 -std=c++20 audit/orbit.cpp -o .work/orbit
+.work/orbit
+python3 -IB audit/fixed.py
 ```
 
 [The first checker](verify.py) proves separation by cyclic bit shifts and intersects row masks. [The second](audit/cubes.py) uses the fact that two words are confusable precisely when their translates of the binary cube intersect. It scans every pair of rows in C and computes the counts by a different parity formula. The [random-access encoder](encode.py) accepts any integer from zero through $M-1$. The samples in [the controls](check.py) exercise the encoder. The exhaustive arguments below establish separation for the entire code.
+
+## Formal statements
+
+The [Lean 4 entry point](lean/Acceptance.lean) fixes the population, two older counts and the lower endpoint separately from the proof generators. [The upper bound](lean/Upper.lean) also has a standalone build. It gives an all-dimensions comparison with every rational on the upper side of the Lovász cubic between 3 and 7, including a rational enclosure to 36 decimal places. This recovers the classical ceiling. See [the build instructions and scope](lean/).
+
+A full Lean build has checked the [smaller intermediate certificate](data/checkpoint.json.gz) at $3.258840779684074841572139967079$ with all eleven axiom audits passing. It also beats cycle 23 by integer comparison. The larger witness at the top of this page has two numerical verification paths. Its Lean build is separate.
 
 ## How to read the certificate
 
@@ -73,7 +96,25 @@ D&=x_D r_N\sqcup v_{\rm in}r_A .
 
 Juxtaposition denotes an ordered Cartesian product. An own book uses the left operand's A and D as outside and N as inside. The remaining families keep their ordinary expansions. The checkers recursively verify every required separation in each union through the children, with base cases at the seed sets, the two parts of the same book, and an outside part against a pure even family. No general correctness assumption about an optimizer is needed.
 
-The seven variable books have 22, 61, 186, 586, 1,981, 5,856 and 21,278 rows. There are 632 distinct factors, 5,407,027 within-factor point pairs and 245,661,304 side-row pairs. All 22,001 terminal products use widths $(40,80,55,40,80,55,175,40,80,55)$. The check covers 242,011,000 terminal pairs. The population of the disjoint union is $M$. Its existence implies the displayed capacity lower bound by the definition of the supremum.
+The seven variable books have 101, 120, 1,014, 8,031, 18,672, 19,875 and 22,405 rows. There are 7,709 distinct factors, 83,996,413 within-factor point pairs and 655,561,387 side-row pairs. All 22,001 terminal products use widths $(40,80,55,40,80,55,175,40,80,55)$. The check covers 242,011,000 terminal pairs. The population of the disjoint union is $M$. Its existence implies the displayed capacity lower bound by the definition of the supremum.
+
+### Substitutions in the 175-coordinate column
+
+There are two ways to use a side code at a particular occurrence. Its inside and outside parts can be used as supplied. Alternatively, use the even and odd portions of $X^k$. Their respective sizes are $(367^k+277^k)/2$ and $(367^k-277^k)/2$. They are disjoint subsets of one independent code. A physical outside part is also separated from the even portion by its defining condition.
+
+The certificate records 43 replacements as paths in the field `switches`. The [list](search/switches.json) uses a token index followed by row and column pairs. Descend through the ordered summands at that token. At the last component use the ordinary even part in place of an inside part or the ordinary odd part in place of an outside part. This changes only that path in that token, in every terminal use of the token. All the other paths through a shared expression keep their separate meanings.
+
+Before these replacements the identical side books give a rate between $3.258840795535938242799773966346$ and that value plus $10^{-30}$. The controls test this interval and the gain from the replacements. Both verifiers check the resulting unions and all terminal pairs from scratch.
+
+## What changed
+
+[The first construction](https://github.com/nazeeh111/open-mathematics/tree/ccecae49628312830d3a8c348a45c8884de38b85/problems/40-shannon-capacity-c7) conditioned changes in one five-letter factor on several others. Here, products from two codes are combined after removing their intersection and splitting the parts that can conflict. A weighted cut selects compatible rows. For instance, mixing the length-15 code with its reversal in five-letter blocks increases $Q_3$ by 824 without changing $J_3$. At lengths 35 through 45 the two sources are refinements of Casey-allard cycles 22 and 23. A final acceptance test uses the exact 700-coordinate size. Each auxiliary book gives a smaller normalized rate, as checked by [integer exponentiation](bounds.py).
+
+Reflecting the five coordinates of a single block by $(a,b,c,d,e)\mapsto(4-a,-b,4-c,-d,4-e)$ modulo seven gives another code. Even when it has fewer outside words, a cut combining it with the original can increase the outside count. For example, the first reflected cut in width three adds 6,396 outside words. The [residual alphabet check](residual.py) partitions the 104 points that avoid the neutral seed into 45 cliques. The 45 points of $A\cup D$ meet these cliques once each. This determines the capacity of that induced subgraph only.
+
+A second cut in one column chooses a subset of the original and reflected points. Occurrences of the same factor can be changed together across many products, with an optional additional conditioning factor. The program computes the total number of words affected and tests conflicts using the unchanged columns. The two [ordered recipes](search/steps.json) for widths six and nine include both forms of this cut.
+
+The [worked exchange](data/example.json.gz) contains the 582 decoded width-six rows of cycle 22 and the five conditioning sets of the paper's example. The file has its own factor numbering. The controls check all other rows against the changed part.
 
 ## Replay prior work
 
@@ -86,3 +127,11 @@ python3 -IB audit/cubes.py .work/allpairs .work/replayed/c23.json.gz
 ```
 
 [The decoder](replay.py) rebuilds LVfa, Sparks's first witness, LaVerdi, Feng, Sparks X002, Ahmed, and Casey-allard cycles 4, 5, 19, 20, 21, 22 and 23. These are independent mathematical replays. Sparks's Dec 7 [original](https://github.com/zpsparks2026/falsifai-c7-shannon-capacity/tree/1445683bc145445cfd1bcb7753782479565e2a9e/updates/2026-12-07) and [successor](https://github.com/zpsparks2026/falsifai-c7-shannon-capacity/tree/708730d9ba17032513c8e515c315d2201c7fe967/updates/2026-12-07) have identical witness SHA-256 `e50245bf8d594265c91cc90c134feca20cec0a47618e0d6f308c0d1d8c73fcf1`. Later evidence concerns formal verification. For each pair of rates the comparisons use integer cross powers. No individual improvement in a side book is counted as a capacity record.
+
+## Build the papers
+
+All five manuscripts use `amsart` and self-contained bibliographies. The command below rebuilds each source archive, extracts it to a new directory and runs pdfLaTeX there three times. The lower-bound archive includes the mathematical data and both verifiers under `anc/`. It stores the tables as plain JSON.
+
+```sh
+python3 -IB package.py paper trace-bound inertia tensor rigidity
+```

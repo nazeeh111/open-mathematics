@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Package a self-contained manuscript and build the PDF in a clean directory."""
+from hashlib import sha256
+from pathlib import Path
+from io import BytesIO
+import gzip
+import os
+import re
+import subprocess
+import sys
+import tarfile
+import tempfile
+import zipfile
+
+ROOT = Path(__file__).resolve().parent
+
+
+def entries(which):
+    target = ROOT/which
+    if which == 'paper':
+        subprocess.run([sys.executable,'-IB','tables.py'], cwd=target, check=True)
+        yield 'numbers.tex',(target/'numbers.tex').read_bytes()
+        yield 'rounding.tex',(target/'rounding.tex').read_bytes()
+        for src in ['rounding.cpp','audit/orbit.cpp','audit/fixed.py']:
+            yield 'anc/'+src,(ROOT/src).read_bytes()
+        for name in ['verify.py','check.py','bounds.py','encode.py','residual.py',
+                     'audit/cubes.py','audit/allpairs.c']:
+            data=(ROOT/name).read_bytes()
+            # Ancillary files are plain text, without a second compression layer.
+            for stem in (b'code',b'rectangles',b'example'):
+                data=data.replace(stem+b'.json.gz',stem+b'.json')
+            yield 'anc/'+name,data
+        for name in ['verified.json','comparison.json','first.json','replays.json','bpz_seed.json',
+                     'rules.json','exchanges.txt','Ahmed-MIT.txt','code.json.gz','rectangles.json.gz',
+                     'example.json.gz']:
+            data=(ROOT/'data'/name).read_bytes()
+            if name.endswith('.gz'):
+                data=gzip.decompress(data)
+                name=name[:-3]
+            yield 'anc/data/'+name,data
+        with zipfile.ZipFile(ROOT/'data/notices.zip') as notices:
+            for name in notices.namelist():
+                if not name.endswith('/'):
+                    yield 'anc/data/notices/'+name,notices.read(name)
+        notice=(ROOT/'NOTICE.md').read_text().replace('data/notices.zip','data/notices/')
+        yield 'anc/NOTICE.md',notice.encode()
+        yield 'anc/README.txt',(
+            "The code and layout are supplied here as plain JSON. The filename references\n"
+            "in the scripts have been adjusted from the compressed repository copies.\n"
+            "All Python verification uses the standard library, version 3.11 or later.\n\n"
+            "python3 -B verify.py\n"
+            "python3 -B check.py\n"
+            "python3 -B residual.py\n"
+            "python3 -B bounds.py\n"
+            "python3 -B encode.py 0 1\n"
+            "cc -O3 -std=c11 audit/allpairs.c -o allpairs\n"
+            "python3 -IB audit/cubes.py ./allpairs\n\n"
+            "For the separate result on the circular orbit use a C++20 compiler.\n"
+            "c++ -std=c++20 -O3 rounding.cpp -o rounding\n"
+            "./rounding\n\n"
+            "The independent check below handles all 382^4 phase choices after\n"
+            "normalizing the first coordinate. It takes longer than the primary check.\n"
+            "c++ -std=c++20 -O3 audit/orbit.cpp -o orbit\n"
+            "./orbit\n"
+            "python3 -IB audit/fixed.py\n\n"
+            "See NOTICE.md and data/notices for provenance, credits and licenses.\n").encode()
+    if which == 'rigidity':
+        yield 'anc/cover.py',(target/'cover.py').read_bytes()
+    if which == 'inertia':
+        yield 'types.tex',(target/'types.tex').read_bytes()
+        yield 'anc/weights.json',(target/'weights.json').read_bytes()
+        for name in ('certificate.py','audit.py'):
+            yield 'anc/'+name,(target/name).read_bytes()
+        yield 'anc/README.txt',(
+            "Run from the extracted source directory with Python 3.11 or newer.\n"
+            "The second command computes the weights from the printed types.\n\n"
+            "python3 -IB anc/certificate.py\n"
+            "python3 -IB anc/certificate.py --solve\n"
+            "python3 -IB anc/audit.py\n").encode()
+    yield 'main.tex',(target/'main.tex').read_bytes()
+
+
+def release(which):
+    if which not in ('paper','trace-bound','inertia','tensor','rigidity'):
+        raise ValueError('choose paper, trace-bound, inertia, tensor or rigidity')
+    out = ROOT/which
+    work = ROOT/'.work'
+    work.mkdir(exist_ok=True)
+    build = Path(tempfile.mkdtemp(prefix=which+'-',dir=work))
+    print('Clean build directory',build,flush=True)
+    archive = build/'arxiv.tar.gz'
+    expected = dict(entries(which))
+    with archive.open('wb') as stream, gzip.GzipFile(filename='',mode='wb',fileobj=stream,mtime=0) as gz:
+        with tarfile.open(fileobj=gz,mode='w',format=tarfile.USTAR_FORMAT) as tf:
+            for name,data in sorted(expected.items()):
+                item=tarfile.TarInfo(name)
+                item.size=len(data)
+                tf.addfile(item,BytesIO(data))
+    source = build/'unpacked'
+    source.mkdir()
+    with tarfile.open(archive,'r:gz') as tf:
+        if sorted(expected)!=tf.getnames():
+            raise ValueError("archive index differs")
+        for info in tf:
+            if not info.isfile() or Path(info.name).is_absolute() or '..' in Path(info.name).parts:
+                raise ValueError(info.name)
+            dest=source/info.name
+            dest.parent.mkdir(exist_ok=True,parents=True)
+            data=tf.extractfile(info).read()
+            if data!=expected[info.name]:
+                raise ValueError("archive changed "+info.name)
+            dest.write_bytes(data)
+    cache=build/'texmf'
+    cache.mkdir()
+    env=dict(os.environ,TEXMFVAR=str(cache),TEXMFCONFIG=str(cache),
+             SOURCE_DATE_EPOCH='1797033600',FORCE_SOURCE_DATE='1',TZ='UTC')
+    for n in range(1,4):
+        with (build/f'run{n}.txt').open('wb') as log:
+            subprocess.run(['pdflatex','-no-shell-escape','-halt-on-error',
+                            '-interaction=nonstopmode','main.tex'],cwd=source,env=env,stdout=log,check=True)
+    issues=re.findall(r'^.*(?:Overfull|Underfull|Warning|undefined).*$',
+                      (source/'main.log').read_text(errors='replace'),re.MULTILINE)
+    if issues:
+        raise ValueError('\n'.join(issues))
+    pdf=source/'main.pdf'
+    if (source/'main.tex').read_bytes()!=(out/'main.tex').read_bytes():
+        raise ValueError('source changed while building')
+    print('Pages',re.search(r'Output written on main.pdf \((\d+) pages',
+                              (source/'main.log').read_text(errors='replace'))[1])
+    for p in (pdf,archive):
+        data=p.read_bytes()
+        (out/p.name).write_bytes(data)
+        print(sha256(data).hexdigest(),p.name)
+    (work/(which+'-latest.txt')).write_text(str(build)+'\n')
+
+
+if __name__=='__main__':
+    for arg in sys.argv[1:]:
+        release(arg)
