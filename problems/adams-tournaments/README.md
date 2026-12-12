@@ -10,11 +10,13 @@ For sufficiently large tournaments with uniformly dense cuts, maximizing a diago
 
 The [separator tests](basin-cuts.md) give six reversals that each strictly decrease **every length** in the prime examples of orders 18 and 27, where all three root reversals fail. Separate proofs cover an arbitrary number of separating vertices under degree conditions and cuts with dispersed backward arcs, even in the presence of exceptional vertices.
 
-## A dense part in an arbitrarily large tournament
+## Local conditions in an arbitrarily large tournament
 
 [Follow-up paper](unbounded-shores.pdf) · [LaTeX](unbounded-shores.tex) · [Source and tests](unbounded-shores-arxiv.tar.gz) · [Verification](unbounded-shores.md)
 
-In any counterexample, an induced part of order $h$ with fixed positive density each way across all its cuts needs at least $c h^{3/2}$ outgoing and as many incoming arcs for large $h$. It also needs linearly many paths leaving and returning to it, with disjoint interiors and distinct starts and ends. The proof has no bound on the rest of the tournament. An explicit strong prime family with only linearly many backward arcs in one order illustrates the stronger quadratic boundary test for a regular part.
+In a counterexample, every sufficiently large induced part $D$ of order $h$ with $b(D)\ge a h^2$ for fixed $a>0$ needs linearly many vertex-disjoint paths of length two or three leaving and returning to it. Each direction of its boundary has at least $\max\{c_a h^{3/2},h^2\exp(-C_a n/h)\}$ arcs. The same bound holds for the backward arcs between the parts in any order $P,D,Y$. The exterior has unrestricted size, and $D$ may have sparse internal cuts. There is also a quadratic bound for a regular part under a majority condition on exterior vertices.
+
+The [finite checks](middle-checks.txt) test every split of the exterior in both prime examples. In each tournament exactly one split has only increasing backward reversals. The global existence question remains open.
 
 ## Earlier approaches
 

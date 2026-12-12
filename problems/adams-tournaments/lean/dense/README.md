@@ -9,6 +9,7 @@ The [acceptance file](Accept.lean) uses the original finite tournament relation 
 * [Estimates.lean](Estimates.lean) proves the finite directed coarea step, two linearization identities, the numerical derivative bound $244/325$, the sum of backward spans, and the distance inequality.
 * [RankGap.lean](RankGap.lean) proves the existence of a cut avoiding given ranks, specializes it to the quadratic chain bound, and proves the arithmetic implication of the one-letter counting inequality.
 * [RunMoment.lean](RunMoment.lean) checks the two finite inequalities used in [the companion paper](../../unbounded-shores.md). It proves the second-moment estimate from the per-letter start and end comparisons by two finite Cauchy–Schwarz inequalities. It also proves the first-moment consequence, including the zero-count case. It takes the numerical comparisons as explicit hypotheses. The proof of those comparisons from cycles and the asymptotic estimates remains in the paper.
+* [ShortReturns.lean](ShortReturns.lean) gives the three new declarations used with Section 9. If a set meets every length-two or length-three return and two middle vertices remain, the other surviving vertices split into earlier and later sets with all cross arcs forward. The other two results bound the cardinality of a union and the number of word positions covered by two incidences per reserved label and at most one additional mark. Translating a cycle to these positions and proving the asymptotic packing theorem are steps in the written argument.
 
 The weighted and numerical lemmas are implications with their hypotheses displayed. Establishing those hypotheses in the analytic and counting arguments is part of the written paper. The complex asymptotics, rectangular decompositions, general separator and dispersed-cut counts, and exhaustive order-twelve computation have **not** been formalized. These files do not prove the unrestricted conjecture.
 
@@ -22,7 +23,7 @@ lake exe cache get
 lake env sh replay.sh
 ```
 
-With a matching Lean 4.33.1 toolchain and compiled mathlib plus its dependencies already on `LEAN_PATH`, run `sh replay.sh` directly. This is the route used for the recorded check. The [script](replay.sh) builds the local modules in dependency order into a fresh directory, rejects unexpected output and checks the full [axiom report](axioms.txt). The 23 printed declarations use only `propext`, `Classical.choice` and `Quot.sound`. No challenge declaration, `sorry`, custom axiom or native decision procedure is used here.
+With a matching Lean 4.33.1 toolchain and compiled mathlib plus its dependencies already on `LEAN_PATH`, run `sh replay.sh` directly. This is the route used for the recorded check. The [script](replay.sh) builds the local modules in dependency order into a fresh directory, rejects unexpected output and checks the full [axiom report](axioms.txt). The 26 printed declarations use only `propext`, `Classical.choice` and `Quot.sound`. No challenge declaration, `sorry`, custom axiom or native decision procedure is used here.
 
 ## Attribution
 

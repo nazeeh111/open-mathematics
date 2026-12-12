@@ -62,23 +62,35 @@ python3 -B shore-records.py > records.out
 diff -u shore-records.txt records.out
 python3 -B middle-records.py > middle.out
 diff -u middle-records.txt middle.out
+python3 -B short-returns.py > returns.out
+diff -u short-returns.txt returns.out
+python3 -B middle-checks.py > checks.out
+diff -u middle-checks.txt checks.out
 python3 -B shore-basins.py > basins.out
 diff -u shore-basins.txt basins.out
 
 Leave assertions enabled. All inputs are included. The tests do not
 establish numerical thresholds for the asymptotic results.
 In a Lean 4.33.1 project with mathlib at revision
-0df444a360eaa60ab8c11dca51a86af692955474, run lake env lean RunMoment.lean
-to check the two finite inequalities. This file does not prove the
-analytic hypotheses, the counting model or the full conjecture.
+0df444a360eaa60ab8c11dca51a86af692955474, use
+
+lake env lean RunMoment.lean
+lake env lean ShortReturns.lean
+
+These files check finite inequalities and the ordered separation after
+blocking short excursions. They do not prove the analytic hypotheses,
+the full counting model or the general conjecture.
 """
         for name in ["shore-records.py", "shore-records.txt",
                      "middle-records.py", "middle-records.txt",
+                     "short-returns.py", "short-returns.txt",
+                     "middle-checks.py", "middle-checks.txt",
                      "shore-basins.py", "shore-basins.txt", "basin-lengths.py",
                      "near-maximum.py", "dense-cuts.py", "score-basin-W.txt",
                      "score-basin-harden-all.txt", "score-basin-harden-check.txt"]:
             files["anc/"+name] = (ROOT/name).read_bytes()
-        files["anc/RunMoment.lean"] = (ROOT/"lean/dense/RunMoment.lean").read_bytes()
+        for module in ("RunMoment", "ShortReturns"):
+            files[f"anc/{module}.lean"] = (ROOT/f"lean/dense/{module}.lean").read_bytes()
         return files
     for name in [*DATA, *(x+".cpp" for x in CPP), *(x+".py" for x in PY),
                  *(x+".txt" for x in CPP+PY)]:
