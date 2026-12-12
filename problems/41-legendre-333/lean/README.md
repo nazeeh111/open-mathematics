@@ -31,6 +31,10 @@ the resulting modules. See the [axiom report](../evidence/lean-axioms.txt).
 |---|---|
 | [Legendre](Legendre.lean) | The unrestricted predicate `IsPair`, the statement `Exists333`, preservation of sums, the compression identity for finite abelian groups, exact length-111 alphabet and correlations, and the first-moment recentering identity. Also excludes common literal invariance under 16 at length 111 and under 127 at length 333. |
 | [Counts](Counts.lean) | Each negative support has size 166 and the full lag equations are equivalent to combined directed difference counts of 165, given the signs and sums. |
+| [Disagreements](Disagreements.lean) | The binary convolution identity, aperiodicity of the disagreement word, and the inverse and full even-weight span when the word is reflection symmetric. |
+| [BinaryRing](BinaryRing.lean), [BinaryPeriod](BinaryPeriod.lean), [BinaryCard](BinaryCard.lean) | Cyclic algebra over the two-element field, possible periods in an even convolution kernel and counting lemmas. |
+| [BinaryDimension](BinaryDimension.lean), [BinarySpread](BinarySpread.lean), [BinaryRanks](BinaryRanks.lean) | For either orientation and every shift, the space of binary combinations of translates has size $2^r$ with $r$ among 188, 224, 260, 296 and 332. At least 321 shifts attain 332. The proof uses the counting argument in the paper. The separate run enumeration is computational. |
+| [Inheritance](Inheritance.lean) | A reflected sign word inherits every affine multiplier of its partner, allowing translation on both words. |
 | [Kernel](Kernel.lean) | No first sign row invariant under multiplication by 112 can have a partner. Its partner's multiplier group is unrestricted. |
 | [Jacobi](Jacobi.lean) | The two integer identities for the 18 weights and the exact 512-mask test for period three. |
 | [Modular](Modular.lean) | Powers and products of multipliers, their images under projection, and the common reduction modulo three. |

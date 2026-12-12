@@ -1,5 +1,8 @@
 import Kernel
 import Counts
+import Disagreements
+import BinaryRanks
+import Inheritance
 import Jacobi
 import Common
 
@@ -18,6 +21,13 @@ example (a b : ZMod 333 → ℤ) (h : IsPair a b) :
     ∀ u, (IsUnit u ∧ Multiplier a u ∧ Multiplier b u) ↔ u ∈ H :=
   common_multiplier_groups h
 
+-- State the shift count in terms of the generated binary space for
+-- either orientation, with no hypothesis on one row's symmetries.
+example (a b : ZMod 333 → ℤ) (h : IsPair a b) (r : Bool) :
+    ∃ good : Finset (ZMod 333), 321 ≤ good.card ∧ ∀ s ∈ good,
+      Nat.card (Binary.space (Binary.aligned a b r s)) = 2^332 :=
+  (Binary.rank_bounds h r).2
+
 #print axioms Legendre.project_corr
 #print axioms Legendre.necessary111
 #print axioms Legendre.centered
@@ -34,3 +44,10 @@ example (a b : ZMod 333 → ℤ) (h : IsPair a b) :
 #print axioms Legendre.Six.noCommonSix
 #print axioms Legendre.cover
 #print axioms Legendre.common_multiplier_groups
+#print axioms Legendre.Binary.mask_eq
+#print axioms Legendre.Binary.combination
+#print axioms Legendre.Binary.aperiodic
+#print axioms Legendre.Binary.inverse
+#print axioms Legendre.Binary.span
+#print axioms Legendre.Binary.rank_bounds
+#print axioms Legendre.Binary.reflection_inherits
