@@ -18,6 +18,12 @@ In a counterexample, every sufficiently large induced part $D$ of order $h$ with
 
 The [finite checks](middle-checks.txt) test every split of the exterior in both prime examples. In each tournament exactly one split has only increasing backward reversals. The global existence question remains open.
 
+## Moving letters of a transitive chain
+
+[Paper](chain-packing.pdf) · [LaTeX](chain-packing.tex) · [Source and tests](chain-packing-arxiv.tar.gz) · [Verification](chain-packing.md)
+
+Suppose deleting $k$ vertices leaves a transitive chain of length $m$. Place each deleted vertex at the number of chain vertices beating it. Let $W$ be the sum of the maximum distances to incorrectly oriented chain labels, with a minimum radius of one per deleted vertex. A strong counterexample must have $m\le65536\sqrt{kW}$. If every backward arc in an order has both ends among $k$ vertices, the whole tournament must have fewer than $11k$ vertices. The paper exhibits strong prime tournaments covered by the first test even when the quadratic bound on deletion size is inconclusive. The [two basin tests](chain-transfer.txt) report actual crossing signs and where the sufficient criterion stops applying.
+
 ## Earlier approaches
 
 [Odd-cycle packings](odd-packing.md) determine mixed-cycle reversal profiles, and reflected triangles give exact lengthwise descent in every surrounding tournament containing the reflected module.

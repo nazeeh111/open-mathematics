@@ -12,6 +12,8 @@ A successful reversal has $\Delta_e<0$. The argument applies separately to each 
 
 The [companion paper](unbounded-shores.md) proves that in a counterexample every large induced part $D$ of order $h$ with $b(D)\ge a h^2$ for fixed $a>0$ requires linearly many vertex-disjoint returns of length two or three and at least $\max\{c_a h^{3/2},h^2\exp(-C_a n/h)\}$ boundary arcs each way. The exterior can be arbitrarily large.
 
+The [transitive chain paper](chain-packing.md) refines Section 12. It proves an explicit bound depending on the distances to exceptional chain incidences and removes the logarithmic factor when both ends of every backward arc lie among the deleted vertices.
+
 ## What would a counterexample have to look like?
 
 Write $b(T)$ for the minimum number of backward arcs over all linear orders and $k(T)$ for the fewest vertices whose deletion leaves a transitive tournament. Theorems 11.1 and 12.1 give, along any sequence of strong counterexamples of increasing order,
@@ -63,7 +65,7 @@ python3 -B dense-bundle.py
 tar -tzf dense-cuts-arxiv.tar.gz
 ~~~
 
-The [builder](dense-bundle.py) generates a fixed-order source archive with normalized timestamps, extracts into a fresh directory, compares the bytes, and compiles the extracted TeX with the bibliography in the file. It checks the final log before installing the PDF. The source bundle contains one top-level document, arXiv compiler metadata, and a self-contained ancillary directory. The recorded PDF used Tectonic 0.17 in offline mode with a local bundle. No arXiv submission has been made.
+The [builder](dense-bundle.py) generates a fixed-order source archive with normalized timestamps, extracts into a fresh directory, compares the bytes, and compiles the extracted TeX with the bibliography in the file. It checks the final log before installing the PDF. The source bundle contains one top-level document, arXiv compiler metadata, and a self-contained ancillary directory. The revised archive at [5494c62](https://github.com/nazeeh111/open-mathematics/commit/5494c62874a2688121f8e3ae85b5cb670c40dfe9) rebuilt with Tectonic 0.17 in offline mode with a local bundle. All 69 pages of the published PDF were inspected visually. The local rebuild had some different line and page breaks. No arXiv submission has been made.
 
 For a full computational replay from the archive, use an empty working directory, extract the archive, then run
 
@@ -83,7 +85,7 @@ The same [script](dense-replay.sh) works directly in this directory. Use Python 
 | [dense-cuts-spectral.py](dense-cuts-spectral.py), [length-certificate.py](length-certificate.py) | Exact small-order checks of signs in the scaling derivative and of the polynomial and path-marking identities on 55 marked arcs. These check the identities without providing a numerical threshold for the limit theorems. [Spectral transcript](dense-cuts-spectral.txt) · [Coefficients](length-certificate.txt) |
 | [selection-check.py](selection-check.py), [near-maximum.py](near-maximum.py) | Test the limitations of the selection rules. Pair closure checks primeness of examples, and direct cycle recounts at orders 12 and 16 check the sign independently of the construction. |
 
-[Lean 4](lean/dense/README.md) proves the path-to-cycle bridge for the concrete statement, the existence theorem for a triangle-free backward order, the matching-cut case, and the listed algebraic and counting implications. The [axiom reports](lean/dense/axioms.txt) cover the original 21 declarations and five further finite statements for the companion paper. They list only the standard logical axioms. The analytic estimates, general combinatorial transfers, and large enumeration are written or computer-assisted proofs outside that formalization.
+[Lean 4](lean/dense/README.md) proves the path-to-cycle bridge for the concrete statement, the existence theorem for a triangle-free backward order, the matching-cut case, and the listed algebraic and counting implications. The [axiom reports](lean/dense/axioms.txt) cover the original 21 declarations and ten further finite statements for the two subsequent papers. They list only the standard logical axioms. The analytic estimates, general combinatorial transfers, and large enumeration are written or computer-assisted proofs outside that formalization.
 
 ## Prior results and status search
 

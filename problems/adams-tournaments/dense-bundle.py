@@ -54,6 +54,36 @@ def contents():
     files = {"00README.json": (json.dumps(options, indent=2)+"\n").encode(),
              BASE+".tex": (ROOT/(BASE+".tex")).read_bytes(),
              "anc/README.txt": NOTE.encode()}
+    if BASE == "chain-packing":
+        files["anc/README.txt"] = b"""The paper uses written proofs. To replay the finite controls
+from this directory use Python 3.10 or later with assertions enabled.
+
+python3 -B chain-transfer.py > transfer.out
+diff -u chain-transfer.txt transfer.out
+python3 -B chain-admissible.py > admissible.out
+diff -u chain-admissible.txt admissible.out
+python3 -B chain-slots.py > slots.out
+diff -u chain-slots.txt slots.out
+
+The basin inputs are the original labelled examples. Rows of outgoing
+bit masks have bit j set in row i for the arc i to j. The large test
+cases use explicit rules for their arcs to avoid allocating the
+adjacency matrix. These tests are supplementary to the proofs.
+
+In a Lean 4.33.1 project with mathlib at revision
+0df444a360eaa60ab8c11dca51a86af692955474, run
+lake env lean ChainPacking.lean
+This checks finite inequalities. The cycle relocations and their
+counting bounds are proved in the paper.
+"""
+        for name in ["chain-transfer.py", "chain-transfer.txt",
+                     "chain-admissible.py", "chain-admissible.txt",
+                     "chain-slots.py", "chain-slots.txt",
+                     "shore-records.py", "dense-cuts.py", "score-basin-W.txt",
+                     "score-basin-harden-all.txt", "score-basin-harden-check.txt"]:
+            files["anc/"+name] = (ROOT/name).read_bytes()
+        files["anc/ChainPacking.lean"] = (ROOT/"lean/dense/ChainPacking.lean").read_bytes()
+        return files
     if BASE == "unbounded-shores":
         files["anc/README.txt"] = b"""The paper uses written proofs. The following finite controls
 are supplementary. With Python 3.10 or newer, from this directory run
@@ -115,7 +145,7 @@ def archive(files):
 def main():
     global BASE
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--paper", choices=["dense-cuts", "unbounded-shores"],
+    parser.add_argument("--paper", choices=["dense-cuts", "unbounded-shores", "chain-packing"],
                         default="dense-cuts")
     parser.add_argument("--engine", choices=["tectonic", "xelatex"], default="tectonic")
     parser.add_argument("--bundle", type=Path)

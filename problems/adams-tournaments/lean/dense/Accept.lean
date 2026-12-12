@@ -1,6 +1,7 @@
 import RankGap
 import RunMoment
 import ShortReturns
+import ChainPacking
 import Backwards
 open OMA.S_opg_adams_conjecture OMA.AdamBridge
 open Adam.Dense
@@ -69,3 +70,8 @@ example {n : ℕ} (adj : Fin n → Fin n → Prop)
 #print axioms Adam.Dense.separate_short_returns
 #print axioms Adam.Dense.union_capacity
 #print axioms Adam.Dense.distant_word_bound
+#print axioms Adam.Dense.sorted_spans
+#print axioms Adam.Dense.subset_price
+#print axioms Adam.Dense.crossing_square
+#print axioms Adam.Dense.slot_sum
+#print axioms Adam.Dense.transfer_sum
