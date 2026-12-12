@@ -1,5 +1,9 @@
 # Cone duals and the moment-curve subfamily
 
+## Gluing along triangular sections
+
+[SectionRouting.lean](SectionRouting.lean) reads the [21 positive rows](../sections/routes.txt) and checks the labels, signed incidence and traversal conditions, the symmetry reduction and the supporting-plane tests on the maximal exceptional example. [SectionExclusion.lean](SectionExclusion.lean) computes the 85-filling census and the degree and connectivity checks for the four prescribed exterior arcs. Run both from here with Lean 4.19.0 and `-s 40000`. The implications from signs to geometry, completeness argument for the recursion and gluing theorem are proved in the [paper](../section-routing.pdf). [Scope and replay](../sections/)
+
 ## Cycle covers with coplanarities
 
 [SectorCharges.lean](SectorCharges.lean) checks the four-sector local bounds, the alternatives at the two other corners of an interior triangle, and the numerical reserves used in the [cycle-cover theorem](../cycle-covers.pdf). [CoversNine.lean](CoversNine.lean) computes the supporting facets of the nine-vertex example and verifies the failed coloring tests at all apices, signed face incidences, volumes and the ten-cell cycle. Run with Lean 4.19.0 and `-s 40000`. The proof of the global construction, the interpretation of the geometric checks and the parity factor argument remain in the paper. [Independent replay](../covers/)
