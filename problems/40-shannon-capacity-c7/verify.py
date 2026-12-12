@@ -1,0 +1,426 @@
+#!/usr/bin/env python3
+"""Exact checker for seven-cycle certificates. Only the Python standard library.
+
+No search or third-party verifier is imported. Every nontrivial union must
+pass a recursive rectangle separation test or a direct physical point test.
+"""
+import gzip
+import json
+from functools import cache
+from itertools import combinations, product
+from math import comb, prod
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+DATA = HERE / "data"
+ABC = "BNADOHV"
+P = 7**5
+
+
+def check(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def read(path):
+    path = Path(path)
+    with (gzip.open if path.suffix == ".gz" else open)(path, "rt") as stream:
+        return json.load(stream)
+
+
+def bits(points):
+    z = 0
+    for x in points:
+        check(type(x) is int and 0 <= x < P, "invalid physical symbol")
+        z |= 1 << x
+    return z
+
+
+def digits(x):
+    return tuple(x // (7**i) % 7 for i in range(5))
+
+
+def encode(*xs):
+    return sum((x % 7) * 7**i for i, x in enumerate(xs))
+
+
+def turn(x):
+    """The emitted five letters of an entry stored in a width 3–9 factor."""
+    a, b, c, d, e = digits(x)
+    return encode(a, 2-c, e, b, 2-d)
+
+
+def ten_turn(x):
+    a, b, c, d, e = digits(x)
+    return encode(2-b, d, a, 2-c, e)
+
+
+# Parallel dilation on the five cyclic axes. Each step includes the
+# original set. The two masks stop carry between adjacent base-7 digits.
+AXES = [(s, sum(1 << i for i in range(P) if i // s % 7 == 0))
+        for s in (1, 7, 49, 343, 2401)]
+
+
+def near(m):
+    for s, lo in AXES:
+        hi = lo << (6*s)
+        m |= ((m & ~hi) << s) | ((m & hi) >> (6*s)) | \
+             ((m & ~lo) >> s) | ((m & lo) << (6*s))
+    return m
+
+
+@cache
+def ball(x):
+    return near(1 << x)
+
+
+@cache
+def physical(points):
+    m = bits(points)
+    check(len(points) == m.bit_count() > 0, "empty or repeated point")
+    for p in points:
+        check(m & ball(p) == 1 << p, f"conflict in a five-letter factor at {p}")
+    return m, near(m)
+
+
+def factor(xs):
+    return tuple(sorted(xs))
+
+
+def seed():
+    s = read(DATA / "bpz_seed.json")
+    h, v, aux = map(lambda k: factor(s[k]), ("PH", "PV", "X"))
+    o = factor(pair[0] for pair in s["private_pairs"])
+    b = factor(set(s["I0"]) - set(o))
+    hn, vn = physical(h)[1], physical(v)[1]
+    n, a, d = [], [], []
+    for x in aux:
+        t = 1 << x
+        check(not (hn & vn & t), "double contact")
+        (d if hn & t else a if vn & t else n).append(x)
+    f = (b, tuple(n), tuple(a), tuple(d), o, h, v)
+    check(list(map(len, f)) == [359, 322, 19, 26, 8, 8, 8], "seed sizes")
+    for x in (*f, aux, factor(s["I0"])):
+        physical(x)
+    return f
+
+
+SEED = seed()
+EVEN = physical(SEED[1])[1]
+ODD = physical(SEED[2])[1] | physical(SEED[3])[1]
+
+
+def mask(x):
+    t = 1 << x
+    return int(bool(t & EVEN)) + 2 * bool(t & ODD)
+
+
+# Bit b in a parity mask means that the closed neighbourhood contains a
+# word of parity b. A product has the XOR sumset of the two masks.
+def combine(a, b):
+    return sum(1 << t for t in {i ^ j for i in range(2) for j in range(2)
+                                if a & (1 << i) and b & (1 << j)})
+
+
+@cache
+def convolution(u, v):
+    h = [0]*4
+    for i, x in enumerate(u):
+        for j, y in enumerate(v):
+            h[combine(i, j)] += x*y
+    return tuple(h)
+
+
+@cache
+def histogram(f):
+    h = [0]*4
+    for x in f:
+        h[mask(turn(x))] += 1
+    return tuple(h)
+
+
+def ten_words():
+    """Materialize all length-ten words, then verify from scratch by fibres."""
+    g = {c: tuple(map(ten_turn, f)) for c, f in zip(ABC, SEED, strict=True)}
+    rules = read(DATA / "rules.json")["S2a"]
+    words = {(x, y) for a, b in rules["B"] + rules["O"] for x in g[a] for y in g[b]}
+    check(len(words) == 134753, "ten-letter base size")
+    deltas = {"+": set(), "-": set()}
+    for line in (DATA / "exchanges.txt").read_text().splitlines():
+        if line.strip() and not line.startswith("#"):
+            sign, x, y = line.split()
+            deltas[sign].add((int(x), int(y)))
+    drop, add = deltas["-"], deltas["+"]
+    check(len(drop) == len(add) == 272 and drop <= words and words.isdisjoint(add),
+          "invalid exchanges")
+    return (words - drop) | add
+
+
+def check_ten(words):
+    fibres = {}
+    for x, y in words:
+        check(0 <= x < P and 0 <= y < P, "ten-letter range")
+        fibres.setdefault(x, []).append(y)
+    table = {}
+    for x, ys in fibres.items():
+        ys_bits, ys_halo = physical(factor(ys))
+        for z, halo in table.items():
+            if ball(x) & (1 << z):
+                check(not (ys_bits & halo), "confusable ten-letter words")
+        table[x] = ys_halo
+    q = sum(not (mask(x) & mask(y)) for x, y in words)
+    return len(words), q
+
+
+def separated_rows(rows, apart):
+    """Test every unordered pair by simultaneous intersection of row sets."""
+    n = len(rows)
+    check(n > 0 and len(rows[0]) > 0, "empty book")
+    conflict = []
+    for col in zip(*rows, strict=True):
+        by_letter = {}
+        for i, a in enumerate(col):
+            by_letter[a] = by_letter.get(a, 0) | (1 << i)
+        conflict.append({a: sum(m for b, m in by_letter.items() if not apart(a, b))
+                         for a in by_letter})
+    for i, row in enumerate(rows):
+        hits = (1 << i) - 1
+        for c, a in zip(conflict, row, strict=True):
+            hits &= c[a]
+            if not hits:
+                break
+        check(not hits, f"unseparated rows {i}, {hits.bit_length()-1}")
+    return comb(n, 2)
+
+
+def book_counts(factors, rows, width):
+    # The emitted factors are turn(F). This is an isometry, so geometry
+    # can be checked before turning. The histogram must be taken afterwards.
+    table = {i: physical(factors[i]) for i in {a for w in rows for a in w}}
+    for row in rows:
+        check(len(row) == width, "book width")
+    separated_rows(rows, lambda a, b: not (table[a][0] & table[b][1]))
+    h = {i: histogram(factors[i]) for i in table}
+    total = outside = 0
+    for row in rows:
+        t = (0, 1, 0, 0)
+        for a in row:
+            t = convolution(t, h[a])
+        total += sum(t)
+        outside += t[0] + t[2]
+    return total, outside
+
+
+def side_counts(factors, books, ten):
+    for f in factors:
+        physical(f)
+    sides = {"2": check_ten(ten)}
+    for name, rows in books.items():
+        check(all(type(i) is int and 0 <= i < len(factors) for w in rows for i in w),
+              "invalid factor index")
+        sides[name] = book_counts(factors, rows, int(name.split(",")[0]))
+    return sides
+
+
+def nodes_of(rect):
+    """Intern the instructions in first-use order, as in the layout's addresses."""
+    unique, ids = {}, []
+    for op, *args in rect["nodes"]:
+        arity = {"b": 0, "f": 1, "p": 2, "h": 3}[op]
+        check(len(args) == arity + 2 * (op == "h"), "bad instruction")
+        check(all(type(i) is int and 0 <= i < len(ids) for i in args[:arity]),
+              "instruction not earlier")
+        key = (op, *(ids[i] for i in args[:arity]), *args[arity:])
+        ids.append(unique.setdefault(key, len(unique)))
+    return list(unique), ids
+
+
+def address(width, left, right, direction):
+    return ",".join(map(str, (width, left, right, direction)))
+
+
+def root_floor(m, d=700, places=30):
+    t = m * 10**(d * places)
+    lo, hi = 0, 7 * 10**places
+    while lo + 1 < hi:
+        mid = (lo + hi) // 2
+        if mid**d < t:
+            lo = mid
+        else:
+            hi = mid
+    check(lo**d < t < (lo+1)**d, "expected a strict bracket")
+    s = str(lo)
+    return s[:-places] + "." + s[-places:]
+
+
+class Grammar:
+    """A state is a physical leaf or a disjoint union of aligned products.
+
+    Leaf types are seed points, inside of a side book, and outside of that
+    same book. The only extra leaf rule is outside versus ordinary neutral.
+    """
+    def __init__(self, sides):
+        self.sides = sides
+        self.weights, self.widths, self.rows, self.leaves = [], [], [], {}
+        self.neutral = set()
+        self.used = set()
+        self.apart = cache(self._apart)
+        self.intern = {}
+        self.gadgets = []
+        self.ordinary = []
+        self.rules = read(DATA / "rules.json")
+        self.layout = read(DATA / "rectangles.json.gz")
+        self.nodes, self.raw = nodes_of(self.layout)
+        for node in self.nodes:
+            self.add_node(*node)
+        self.tokens = self.ports()
+        self.final = [tuple([self.tokens[i] for i in p[:-1]] +
+                            [self.tokens[i] for i in self.layout["tail_triples"][t]])
+                      for p in self.layout["parents"] for t in self.layout["templates"][p[-1]]]
+        check(len(self.final) == 22001, "terminal row count")
+        self.root = self.union(self.final, (40, 80, 55, 40, 80, 55, 175, 40, 80, 55))
+        check(self.widths[self.root] == 700, "terminal width")
+        self.mass = self.weights[self.root]
+
+    def leaf(self, kind, name, width, weight):
+        key = (kind, name)
+        if key not in self.intern:
+            i = len(self.rows)
+            self.intern[key] = i
+            self.leaves[i] = key
+            self.rows.append(None)
+            self.widths.append(width)
+            self.weights.append(weight)
+        return self.intern[key]
+
+    def _apart(self, i, j):
+        if self.widths[i] != self.widths[j]:
+            return False
+        if i == j:
+            return self.weights[i] == 0
+        if i > j:
+            return self.apart(j, i)
+        if i in self.leaves or j in self.leaves:
+            a, x = self.leaves.get(i, (None, None))
+            b, y = self.leaves.get(j, (None, None))
+            if a == b == "base":
+                return not (physical(SEED[x])[1] & physical(SEED[y])[0])
+            if a == "outside" and j in self.neutral or b == "outside" and i in self.neutral:
+                return True
+            return x == y and {a, b} == {"inside", "outside"}
+        if self.rows[i] and self.rows[j] and (
+                [self.widths[x] for x in self.rows[i][0]] !=
+                [self.widths[x] for x in self.rows[j][0]]):
+            return False
+        return all(any(self.apart(a, b) for a, b in zip(u, v, strict=True))
+                   for u in self.rows[i] for v in self.rows[j])
+
+    def union(self, rows, widths):
+        rows = tuple(rows)
+        key = (widths, rows)
+        if key not in self.intern:
+            for u in rows:
+                check(tuple(self.widths[t] for t in u) == widths, "wrong block lengths")
+            if len(rows) > 100:
+                separated_rows(rows, self.apart)
+            else:
+                for u, v in combinations(rows, 2):
+                    check(any(self.apart(a, b) for a, b in zip(u, v, strict=True)),
+                          f"conflict in union {u} {v}")
+            self.intern[key] = len(self.rows)
+            self.rows.append(rows)
+            self.widths.append(sum(widths))
+            self.weights.append(sum(prod(self.weights[a] for a in u) for u in rows))
+        return self.intern[key]
+
+    def expand(self, rule, inputs):
+        return {c: [tuple(g[a] for g, a in zip(inputs, word, strict=True))
+                    for word in self.rules[rule][c]] for c in ABC}
+
+    def add_node(self, op, *args):
+        g = self.gadgets
+        if op == "b":
+            out = {c: self.leaf("base", i, 5, len(f)) for i, (c, f) in enumerate(zip(ABC, SEED))}
+            ordinary = True
+        elif op == "f":
+            out = {c: g[args[0]][d] for c, d in zip(ABC, "BNDAOVH", strict=True)}
+            ordinary = self.ordinary[args[0]]
+        else:
+            l, r = args[:2]
+            a, b = g[l], g[r]
+            w, z = self.widths[a["N"]], self.widths[b["N"]]
+            rows = self.expand("S2a", (a, b))
+            ordinary = op == "p" and self.ordinary[l] and self.ordinary[r]
+            if ordinary:
+                # Needed only for the disjointness of outside with neutral.
+                s = self.rules["S2a"]
+                check(sorted(s["N"]) == ["AA", "AD", "DA", "DD", "NN"] and
+                      sorted(s["A"] + s["D"]) == ["AN", "DN", "NA", "ND"], "parity law")
+            if op == "h":
+                x = g[args[2]]
+                for c in "NAD":
+                    rows[c] = [(x[c], b["N"])]
+                for k, (mode, dst, last) in enumerate(zip(args[3:], "AD", "DA", strict=True)):
+                    if mode == "own":
+                        rows["N"].extend((a[c], b[last]) for c in "AD")
+                        rows[dst].append((a["N"], b[last]))
+                    else:
+                        check(mode == "flat" and self.ordinary[l] and w % 5 == 0, "flat operand")
+                        name = address(w//5, l, r, k)
+                        if name not in self.sides:
+                            name = str(w//5)
+                        self.used.add(name)
+                        j, q = self.sides[name]
+                        check(0 <= q <= j, "side counts")
+                        rows["N"].append((self.leaf("outside", name, w, q), b[last]))
+                        rows[dst].append((self.leaf("inside", name, w, j-q), b[last]))
+            out = {c: self.union(rows[c], (w, z)) for c in ABC}
+        self.ordinary.append(ordinary)
+        if ordinary:
+            self.neutral.add(out["N"])
+        g.append(out)
+
+    def ports(self):
+        reps = []
+        for rep in self.layout["representations"]:
+            inputs = [self.gadgets[self.raw[j]] for j in rep]
+            if len(inputs) == 1:
+                reps.append(inputs[0])
+            else:
+                check(len(inputs) == 3, "arity")
+                rows = self.expand("S3b", inputs)
+                reps.append({c: self.union(rows[c], (40, 80, 55)) for c in ABC})
+        return [reps[i][c] for i, c in self.layout["tokens"]]
+
+
+def verify(factors, books, ten, m=None, bound=None):
+    sides = side_counts(factors, books, ten)
+    g = Grammar(sides)
+    check(set(sides) == g.used, f"unused side book {set(sides)-g.used}")
+    if m is not None:
+        check(g.mass == int(m), f"wrong mass {g.mass}")
+    root = root_floor(g.mass)
+    if bound is not None:
+        check(root == bound, f"wrong root {root}")
+    return dict(dimension=700, M=str(g.mass), lower=root,
+                factors=len(factors), factor_pairs=sum(comb(len(f), 2) for f in factors),
+                side_pairs=sum(comb(len(b), 2) for b in books.values()),
+                side_counts=sides, states=len(g.rows), terminal_rows=len(g.final),
+                terminal_pairs=comb(len(g.final), 2))
+
+
+def unpack(doc):
+    factors = [factor(f) for f in doc["factors"]]
+    return factors, doc["books"], ten_words()
+
+
+if __name__ == "__main__":
+    import sys
+    cert = read(sys.argv[1] if len(sys.argv) > 1 else DATA / "code.json.gz")
+    result = verify(*unpack(cert), cert["M"], cert["lower"])
+    if len(sys.argv) == 1:
+        check(json.loads(json.dumps(result)) == read(DATA / "verified.json"), "report differs")
+        comp = read(DATA / "comparison.json")
+        check(int(result["M"]) ** comp["dimension"] > int(comp["M"]) ** result["dimension"],
+              "comparison failed")
+    print(json.dumps(result, indent=2))

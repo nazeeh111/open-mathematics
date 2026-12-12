@@ -45,7 +45,7 @@ The index covers 41 numbered questions and four unnumbered questions. [20 · Res
 | [37](#m37) | Even-cycle decompositions of triangle-free 4-regular graphs | — |
 | [38](#m38) | Rank-one 6×6 matrix recovery with 19 measurements | — |
 | [39](#m39) | Birch–Swinnerton-Dyer rank conjecture | — |
-| [40](#m40) | Shannon capacity of the seven-cycle | — |
+| [40](#m40) | Shannon capacity of the seven-cycle | [Partial · stronger lower bound](problems/40-shannon-capacity-c7/) |
 | [41](#m41) | Length-333 Legendre pairs | — |
 | [42](#m42) | Ten Layers — optimal sorting depth on 18 inputs | — |
 
@@ -617,19 +617,17 @@ Determine whether every language accepted in nondeterministic polynomial time ha
 
 Here $\alpha$ is the largest size of an independent set. In the strong power two distinct words are adjacent exactly when every coordinate has distance at most one.
 
-**Bounds checked 11 December 2026.** [Itty, Rosin, Carstensen and Reichman, v2](https://arxiv.org/abs/2607.21517v2) give 134,753 words of length 10. [Buys, Polak and Zuiddam](https://arxiv.org/abs/2607.29681) and [Tandon](https://arxiv.org/abs/2608.30273) give stronger product constructions. [Lovász’s theta bound](https://doi.org/10.1109/TIT.1979.1055985) gives $\Theta(C_7)\le 7\cos(\pi/7)/(1+\cos(\pi/7))\approx3.3176672074$ across all powers.
+**Bounds checked 12 December 2026.** [Itty, Rosin, Carstensen and Reichman, v2](https://arxiv.org/abs/2607.21517v2) give 134,753 words of length 10. [Buys, Polak and Zuiddam](https://arxiv.org/abs/2607.29681) and [Tandon](https://arxiv.org/abs/2608.30273) give stronger product constructions. [Lovász’s theta bound](https://doi.org/10.1109/TIT.1979.1055985) gives $\Theta(C_7)\le 7\cos(\pi/7)/(1+\cos(\pi/7))\approx3.3176672074$ across all powers.
 
-Three public length-700 constructions report the following strict lower endpoints. The first column links to each exact count.
+**Partial result.** The [length-700 construction](problems/40-shannon-capacity-c7/) gives
+```math
+3.258840754810526494145134986341 < M^{1/700} \le \Theta(C_7).
+```
+Here $M$ is the [exact count](problems/40-shannon-capacity-c7/data/verified.json). Conditional point exchanges at widths six through nine permit one common book per width in LVfa's layout. A cyclic-neighborhood checker and an [independent cube-packing check](problems/40-shannon-capacity-c7/audit/cubes.py) cover the implicit words. Both give $M^{700}>K^{700}$ against [Casey-allard's cycle 22](https://github.com/Casey-allard/shannon/blob/4c59167f7f13b384e5c950b101d44b1c8a7e4d03/research/stage26_theta_c7/primal/cycle22_recovery/joint_physical_c22.json), with $K^{1/700}$ between $3.258840754442020491218970862801$ and $3.258840754442020491218970862802$.
 
-| Construction | Lower endpoint | Evidence reported by the authors |
-| --- | --- | --- |
-| [Sparks, X002](https://github.com/zpsparks2026/falsifai-c7-shannon-capacity/tree/1445683bc145445cfd1bcb7753782479565e2a9e/updates/2026-12-07) | 3.258840746644975107662540776574 | The original revision recorded a computational check. The [later proof](https://github.com/zpsparks2026/falsifai-c7-shannon-capacity/blob/f0fdcc5380c365a5a0fe04267d1c9cfbaa9cf380/formalization/FalsifaiC7/X002/ReleaseGate.lean) and [clean Lean replay](https://github.com/zpsparks2026/falsifai-c7-shannon-capacity/blob/708730d9ba17032513c8e515c315d2201c7fe967/updates/2026-12-07/FORMAL_VERIFICATION.md) cover X002 itself. |
-| [Mustafa Ahmed](https://github.com/mustafa-sec/shannon-capacity-c7/blob/312ee77f931dfef8236a60d63e6828c9f71e71d8/results/certificate.json) | 3.258840749111019675776102925275 | [Lean encoder theorem](https://github.com/mustafa-sec/shannon-capacity-c7/blob/312ee77f931dfef8236a60d63e6828c9f71e71d8/lean/Record.lean) states pairwise separation in 700 coordinates. |
-| [Casey-allard, cycle 19](https://github.com/Casey-allard/shannon/blob/a300f2336faf8974bc8e9a796a46bf81fcf3999b/research/stage26_theta_c7/primal/cycle19_recovery/joint_physical_c19.json) | 3.258840751649079136146013404706 | [Computational audit](https://github.com/Casey-allard/shannon/blob/a300f2336faf8974bc8e9a796a46bf81fcf3999b/research/stage26_theta_c7/synth/cycle19_recovery/audit_cycle19_primal_out.json) reports count reconstruction and separation checks. |
+The [twelve exact replays](problems/40-shannon-capacity-c7/data/replays.json) include [Sparks X002](https://github.com/zpsparks2026/falsifai-c7-shannon-capacity/tree/1445683bc145445cfd1bcb7753782479565e2a9e/updates/2026-12-07), [Ahmed](https://github.com/mustafa-sec/shannon-capacity-c7/tree/312ee77f931dfef8236a60d63e6828c9f71e71d8), and Casey-allard's cycles 19 through 22. The [later Sparks proof](https://github.com/zpsparks2026/falsifai-c7-shannon-capacity/blob/708730d9ba17032513c8e515c315d2201c7fe967/updates/2026-12-07/FORMAL_VERIFICATION.md) concerns the same Dec 7 numerical witness.
 
-The published counts increase down the table. For each displayed endpoint $x$ and count $M$, integer comparison gives $x^{700}<M<(x+10^{-30})^{700}$. This comparison assumes the stated codes are valid. The separation checks and formal builds have not been independently replayed here.
-
-**What would count.** A lower certificate needs $M$ distinct length-$d$ words, explicitly or via a checkable encoder, with $\delta\ge2$ in some coordinate for every pair. Against $K$ words of length $e$, the rate improves precisely when $M^e>K^d$. A new record needs comparison with the strongest verified construction and reconciliation with larger public claims. An upper improvement must prove $\alpha(C_7^{\boxtimes d})\le U^d$ for every $d$ with $U$ below the current ceiling. A strict improvement on either side is progress. Matching bounds settle the capacity.
+**Remaining question.** A code of size $L$ in $d$ coordinates improves this rate precisely if $L^{700}>M^d$. A better ceiling must cover every positive power. Matching bounds would determine the capacity.
 
 <a id="m41"></a>
 
