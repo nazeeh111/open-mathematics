@@ -51,9 +51,7 @@ The respective totals checked were 1, 2, 7, 34, 257, 2,606, 32,300 and 440,564 m
 
 The [Lean directory](../lean/README.md) gives the commands and precise scope of the formal checks. The general geometric and planar proofs, the coloring theorem and the counting bijection remain written mathematics.
 
-Separate fresh-context Codex reviews examined the six-cycle exchanges, the coloring and attachment argument, the ladder reductions, the aligned family and both manuscripts. The reviews led to an explicit chordlessness hypothesis for the path corollary, a check of both exceptional short-ladder configurations and a sharper enumeration. A separate review compared the Catalan construction to direct shell enumeration through length six. These checks are internal and have not undergone journal peer review.
-
-Nazeeh Abdul-Hadi selected the unrestricted problem, set the exact vertex-only and all-fillings requirements and directed the investigation of prescribed contacts. OpenAI Codex developed and wrote the mathematical arguments, verification code and manuscripts. The contribution statements in each paper specify the scope.
+Internal checks examined the six-cycle exchanges, the coloring and attachment argument, the ladder reductions, the aligned family and both manuscripts. The reviews led to an explicit chordlessness hypothesis for the path corollary, a check of both exceptional short-ladder configurations and a sharper enumeration. A separate review compared the Catalan construction to direct shell enumeration through length six. These checks are internal and have not undergone journal peer review.
 
 ## Rebuilding the papers
 

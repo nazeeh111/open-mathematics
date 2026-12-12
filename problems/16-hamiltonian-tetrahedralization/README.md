@@ -137,8 +137,8 @@ Lean 4.19.0 also reads the published 157-cell cycle and checks cell validity, di
 
 A smallest counterexample must survive the degree-three reduction. The 84-vertex example shows why failure of pulling alone cannot decide the question even when it occurs at every vertex. The visible-face insertion test needs a compatible old path or suitable supporting tetrahedra. An [eight-vertex seam example](gluing/seam.md) shows why an unrooted path and a cycle on the two sides need additional information to splice. The triangular prism already shows the limit of requiring a cycle in every piece: every tetrahedralization of it has a three-node path as its entire dual. There is no proof here that an arbitrary remaining core has the structure needed for insertion or splicing. A negative solution would need to exclude all admissible tetrahedralizations of one realized polytope.
 
-## Contributions and disclosure
+## External inputs and verification
 
-Nazeeh Abdul-Hadi selected the research question and specified the vertex-only, face-adjacency, all-tetrahedralizations standard, the required status check, and the verification and publication criteria. OpenAI Codex developed the partial arguments, wrote and ran the searches and checkers, reconstructed the published obstruction, and prepared the Lean formalizations and this research record. McKay's graph data, plantri, and the cited mathematical results supply external inputs. Z3 found the 313-cell path. Its verification uses Python integer arithmetic. This repository records partial work and makes no priority claim.
+McKay's graph data, plantri, and the cited mathematical results supply external inputs. Z3 found the 313-cell path. Its verification uses Python integer arithmetic. This repository records partial work and makes no priority claim.
 
 A [local test for repeated visits](factors/repeat-local.md) characterizes the even edge selections through a strict flip. On a [family of forward sinks](factors/reverse-tree.md), every Hamiltonian triangulation requires new interior diagonals, and the number required grows without bound. The same hulls admit Hamiltonian meshes by their boundary cycles.

@@ -1,6 +1,6 @@
 # 10 · Binary aperiodic Golay lengths
 
-**No binary aperiodic Golay pair exists at length 106, 116, 122, 130, 136, 146 or 148. Every positive length through 163 is now classified.** The general length conjecture remains open. Nazeeh Abdul-Hadi developed the research framework, selected and directed the investigation, and set the verification requirements. OpenAI Codex developed the reduction, carried out the searches, and drafted the manuscript.
+**No binary aperiodic Golay pair exists at length 106, 116, 122, 130, 136, 146 or 148. Every positive length through 163 is now classified.** The general length conjecture remains open.
 
 [Read the paper](paper.pdf) · [LaTeX source](paper.tex) · [Portfolio entry](https://nazeeh111.github.io/research/golay-lengths/)
 
@@ -88,7 +88,7 @@ tectonic paper.tex
 
 The runs at primes 5 and 13 are controls. They recover the known primitive length-20 class and verify a regular length-52 pair. Both production runs close all residual sign cases. The manuscript gives the hypotheses and proof for the template reduction. [Published smaller-length classification](https://www.norbertwiener.umd.edu/crowds/documents/borwein_ferguson.pdf)
 
-[Mirror.lean](lean/Mirror.lean) proves the all-length mirror and evenness rules from the exact binary complementarity predicate. [OddFold.lean](lean/OddFold.lean) verifies the central-bit calculation in the cubic lift. [FromGolay.lean](lean/FromGolay.lean) now proves the ordinary selector polynomial identity directly from the original binary and complementary hypotheses at every length greater than one, building on [SelectorIdentity.lean](lean/SelectorIdentity.lean). [Length116.lean](lean/Length116.lean) checks the order of 2 modulo 29 and lag regrouping for two length-116 compressions. These proofs use standard Lean 4.19.0 foundations. The complete template derivation, exhaustive enumeration, and full finite nonexistence theorems remain outside the Lean proof. The manuscript discloses material AI use in line with [arXiv’s moderation policy](https://info.arxiv.org/help/moderation/index.html).
+[Mirror.lean](lean/Mirror.lean) proves the all-length mirror and evenness rules from the exact binary complementarity predicate. [OddFold.lean](lean/OddFold.lean) verifies the central-bit calculation in the cubic lift. [FromGolay.lean](lean/FromGolay.lean) now proves the ordinary selector polynomial identity directly from the original binary and complementary hypotheses at every length greater than one, building on [SelectorIdentity.lean](lean/SelectorIdentity.lean). [Length116.lean](lean/Length116.lean) checks the order of 2 modulo 29 and lag regrouping for two length-116 compressions. These proofs use standard Lean 4.19.0 foundations. The complete template derivation, exhaustive enumeration, and full finite nonexistence theorems remain outside the Lean proof.
 
 ## Status checked 11 December 2026
 
@@ -186,4 +186,4 @@ python3 roots.py
 
 [Golay.lean](lean/Golay.lean) states the full question as a proposition and verifies the inverse affine index, a failing lag of each raw pair, and the pruning lemma for every row length. It also checks the arithmetic restriction on layer sums given the two spectral identities, the layer-sum equations and parity. The deduction of those hypotheses from complementarity is proved above. Its kernel proofs use standard Lean foundations. The reported axiom dependencies are propext, Quot.sound and, for the layer arithmetic, Classical.choice. The C++ branch enumeration and spectral arithmetic run separately. The later fold search covers all rows at 106. An all-length nonexistence proof would additionally need a uniform restriction or a complete descent to the generating lengths.
 
-Nazeeh Abdul-Hadi selected the problem, directed the investigation and specified the exact verification and publication criteria. OpenAI Codex conducted the literature check, developed the partial arguments, wrote and executed the search and formalization, and drafted this record. The four periodic constructions belong to Wu and Peng.
+The four periodic constructions belong to Wu and Peng.

@@ -152,8 +152,6 @@ Every regular two-vertex extension of a vertex-transitive tournament has a speci
 
 A smallest counterexample would have at least thirteen vertices, with all indegrees and outdegrees at least four, and it would remain strongly connected after any two vertex deletions. The bounded minimum-degree result at order ten has a counterexample at order twenty as a prescribed-pivot rule. Every vertex in it would have cyclic in- and out-neighborhoods, by the transitive-neighborhood argument and its edge-reversed dual. The missing step is to find descent even when every arc on a minimum cut has a shortcut and the backward arcs on every cut between two nonsingleton shores number at least six. The seven-vertex example already requires a different comparison from the length-preserving injection. The open asymptotic case has subquadratic feedback arc number and no large region located by a positive limiting prefix cut. On every cut with $q>0$ backward arcs some vertex is incident to more than $\sqrt q/18$ of them. The [verification record](dense-cuts.md) gives the additional restrictions after deleting arbitrary vertices. None of the finite enumerations gives an upper bound on the order of a smallest counterexample.
 
-Nazeeh Abdul-Hadi specified the research question, cycle convention and verification requirements. Codex developed the partial arguments and implementations and ran the checks.
-
 ## Regular tournaments and induced minors
 
 Every arc reversal in every regular thirteen-vertex tournament removes at least 36,493 cycles, with equality attained. [Enumeration and coverage proof](regular-completion.md)
@@ -199,6 +197,5 @@ The [unique longest backward edge](median-longest-obstruction.md) can increase t
 [One exceptional vertex permits shortest lengthwise descent to every nearest target; two suffice to defeat longest-first at order eleven.](median-apex.md)
 
 Deleting [four vertices to obtain a chain](feedback-four.md) permits strict total-cycle descent to transitivity while preserving that deletion set. The [transitive-module threshold](transitive-run-threshold.md) gives further tests for larger deletion sets.
-
 
 [Matchings at both ends of a transitive remainder](boundary-matching.md) force common upper-tail descent for arbitrary middle incidences, including a regime with unbounded feedback number.

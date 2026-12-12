@@ -4,8 +4,6 @@
 
 **[Paper PDF](paper.pdf) · [LaTeX source](paper.tex) · [Explicit transition table](resolution/dfa.json.gz) · [Lean proof and replay](resolution/) · [Portfolio entry](https://nazeeh111.github.io/research/state-avoidance/)**
 
-Nazeeh Abdul-Hadi developed the research framework, selected the exact conjecture, directed the investigation and specified the requirements for independent and formal verification. OpenAI Codex developed the construction and arguments, implemented the checks and drafted the manuscript.
-
 ## Why short words fail
 
 One letter rotates two cycles. The other reads a small interval near the end of one cycle. Entering that interval from the states left by a previous gate costs at least 8,706 letters. As long as at most four such blocks have occurred, a bit-selection argument produces an initial trajectory ending at the target whenever the guard alone cannot supply it. Thus every avoiding word costs at least one initial gate and five of these blocks. The transition rule also gives directed paths between every pair of states and a reset word.

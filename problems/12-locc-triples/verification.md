@@ -52,8 +52,6 @@ done
 
 These modules are supporting formal results. The complete theorem about physical LOCC is a mathematical proof in the paper. In particular the spin representation, transfer of perpendicular lines to a measurement basis, the full signed-plane-to-instrument construction, and density of the admissible unitary chart remain to be formalized and connected to the concrete tree. The Lean checks use no `sorry` or problem-specific axioms.
 
-## Manuscript and provenance
+## Manuscript
 
 From the `paper` folder run `tectonic main.tex` with a standard LaTeX bundle (or `pdflatex -halt-on-error main.tex` twice with TeX Live). References are embedded in the [LaTeX source](paper/main.tex). The supplied PDF is the compiled manuscript. This repository release is a preprint; it does not certify human peer review or arXiv submission.
-
-Nazeeh Abdul-Hadi selected the question and specified the one-copy, entanglement, round, verification and publication requirements. OpenAI Codex developed the proof, prepared the manuscript, generated the examples and Lean checks, and performed separate agent reviews. The manuscript discloses this material assistance under the [arXiv policy for generative AI tools](https://info.arxiv.org/help/moderation/index.html).
