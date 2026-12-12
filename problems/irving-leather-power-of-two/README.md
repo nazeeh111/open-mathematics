@@ -1,8 +1,12 @@
 # Irving–Leather maxima at powers of two
 
-**Partial result, 2 December 2026.** For complete strict preferences the unrestricted equality remains open. For every k the maximum **within recursively split Latin schedules** is exactly a_k. At eight people per side this gives 268. The proof permits independent partitions in the four quadrants at every depth and cycles of arbitrary length at the joins. A finite extension permits any eight-person blocks whose transitions are paired exchanges.
+**11 December 2026 · M(8) = 268 for complete strict preferences.** The [computer-assisted proof](marked-cut.md) puts the four swaps back into both outward histories at a middle cut. Exact-rank bounds and 59 exhaustive tests eliminate the remaining cases. The all-power conjecture remains open. The next target is M(16) = 195,472.
 
-**At order eight, the maximum over all Latin profiles is 268.** In this class the two one-based ranks of every pair sum to nine. A meet-in-the-middle enumeration over 194 graph classes covers every ordered Latin square. When the graph formed by the first four rounds is connected, the sharp maximum is 250. Up to separate relabeling of men and women, six classes attain 268. The next count is 254, attained by 32 classes. A separate argument allows arbitrary independent rankings inside four quadrants of size four and again gives a sharp bound of 268. Whether every unrestricted profile has at most 268 stable matchings remains open.
+[Paper](paper.pdf) · [LaTeX](paper.tex) · [Replay and pruning audit](marked-cut.md) · [Lean scope](lean/README.md) · [Higher-power calculation](marked-energy.txt)
+
+For every k the maximum **within recursively split Latin schedules** is exactly a_k. At eight people per side this gives 268. The proof permits independent partitions in the four quadrants at every depth and cycles of arbitrary length at the joins. A finite extension permits any eight-person blocks whose transitions are paired exchanges.
+
+**At order eight, the maximum over all Latin profiles is 268.** In this class the two one-based ranks of every pair sum to nine. A meet-in-the-middle enumeration over 194 graph classes covers every ordered Latin square. When the graph formed by the first four rounds is connected, the sharp maximum is 250. Up to separate relabeling of men and women, six classes attain 268. The next count is 254, attained by 32 classes. A separate argument allows arbitrary independent rankings inside four quadrants of size four and again gives a sharp bound of 268. The marked-interval proof now covers arbitrary rankings.
 
 [Complete Latin enumeration](latin-half.md) · [Connected case](latin-connected.md) · [Maximizing profiles](latin-maximizers.md) · [Balanced-cut proof](quadrant-cut.md) · [Unrestricted threshold decision](history-decision.md)
 
@@ -12,9 +16,9 @@
 
 [Seven fixed lists](fixed-xor-seven.md) · [Stable-list test](xor-subsequence.md) · [Exact Fibonacci maximum](circular-forest.md) · [Two exceptions to circular order](circular-exceptions.md)
 
-**At order eight the unrestricted maximum is between 268 and 278.** The [rank and stable-pair budget calculation](cut-rank-budgets.txt) gives at most 267 matchings when at most 62 stable pairs occur. Reaching 268 therefore requires at least 63 stable pairs and normalized rotation width four. Combining the [budget bounds](joint-cut.md) with the [rank-specific calculation](four-side-exact.md) gives ceilings of 258, 258, 267, 268 and 278 at budgets 60 through 64. The [aligned split table](aligned-tail-splits.json) and the total-count ceiling leave eleven possible cost pairs for an excess. A size-eight counterexample must realize all 64 partnerships. The [saturation search](saturation.md) tests whether the unused pairs can still be reached.
+The earlier [budget calculation](four-side-exact.md) required all 64 partnerships for an excess and left the range 268–278. The [residual graph search](saturation.md) supplies a saturation control. The new [marked search](marked-side.hpp) also admits the smaller budgets and proves the sharp ceiling.
 
-A full cut consists of four incomparable swaps. Its **rank** in the table below means the number of strict advances in a longest chain of full cuts, measured after normalization. The possible ranks of a size-eight counterexample have narrowed to **five through eight**.
+A full cut consists of four incomparable swaps. Its **rank** in the table below means the number of strict advances in a longest chain of full cuts, measured after normalization. The new proof covers ranks five through eight.
 
 | Full-cut lattice | Stable matching count | Evidence |
 |---|---:|---|
@@ -22,10 +26,10 @@ A full cut consists of four incomparable swaps. Its **rank** in the table below 
 | Rank 1 or 2 | ≤252 | [Two-cut comparisons](two-cuts.md) |
 | Rank 3 | ≤261 | [Exact surviving cuts](rank-three.md) |
 | Rank 4 | ≤266 | [Exact surviving cuts](rank-three-exact.txt) |
-| Rank 5 | ≤271 | [Side enumeration](four-side-exact.md) |
-| Rank 6 | ≤274 | [Side enumeration](four-side-exact.md) |
-| Rank 7 | ≤277 | [Side enumeration](four-side-exact.md) |
-| Rank 8 | ≤278 | [Side enumeration](four-side-exact.md) |
+| Rank 5 | ≤268 | [Marked intervals](marked-cut.md) |
+| Rank 6 | ≤268 | [Marked intervals](marked-cut.md) |
+| Rank 7 | ≤268 | [Marked intervals](marked-cut.md) |
+| Rank 8 | ≤268 | [Marked intervals](marked-cut.md) |
 | Rank 9 | Exactly 230 | [Exhaustive search and witness](cut-chain-search.md) |
 | Ranks 10, 11 and 12 | Exactly 250, 254 and 268 respectively | [Exhaustive search and witnesses](rank-ten.md) |
 
@@ -39,9 +43,9 @@ A [braid search](braid-search.md) exhausts six local replacements from each maxi
 
 ## Exact question and status
 
-Write M(n) for the maximum over all complete strict profiles on n participants per side. The question is M(2^k)=a_k, where a_0=1, a_1=2, and a_(k+2)=3a_(k+1)^2−2a_k^4. Irving and Leather constructed the lower bound. The maxima M(1)=1, M(2)=2 and M(4)=10 are known. The first unresolved power requires either an upper bound of 268 for every order-eight profile or a single profile with at least 269 distinct stable matchings. Larger powers are separate finite targets. An asymptotic exponential bound and a result at a different size each require an additional argument to settle these equalities.
+Write M(n) for the maximum over all complete strict profiles on n participants per side. The question is M(2^k)=a_k, where a_0=1, a_1=2, and a_(k+2)=3a_(k+1)^2−2a_k^4. Irving and Leather constructed the lower bound. The maxima M(1)=1, M(2)=2 and M(4)=10 are known. The new finite computation settles k = 3. No unrestricted proof for k ≥ 4 follows. The [weighted extension](marked-cut.md#beyond-eight) excludes a family with small components at a full swap cut for every larger power.
 
-The exact root was rechecked before this investigation. Its R2 lower-bound step was marked solved and its upper-bound step remained open. A search for the exact declaration among upstream pull requests found no proof. The November preprint by Kawarabayashi and coauthors explicitly described the unrestricted maxima for n≥8 as unknown. No universal resolution was identified in the sources checked.
+The cited public reduction separates the lower and upper bounds. The [status review](marked-cut.md#status-and-verification-scope) found no earlier order-eight resolution.
 
 [Formal statement](https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/Paper/IrvingLeatherStableMatchings.lean) · [Exact live registry](https://lefttosolve.com/api/problems/IrvingLeather.irving_leather_pow_two) · [Reduction](https://github.com/lefttosolve2/open-math-agents/pull/18320) · [Irving and Leather](https://doi.org/10.1137/0215048) · [Thurber](https://doi.org/10.1016/S0012-365X(01)00194-7) · [Kawarabayashi et al., §1.2](https://arxiv.org/html/2611.06604v1) · [Ghorbani and Mnich, Theorem 1](https://arxiv.org/html/2611.06494v1)
 
@@ -77,4 +81,4 @@ A global maximizer with collision-free compressed stable ranks on either shore m
 
 The [common-round reduction](common-rounds.md) transfers the Latin bound to profiles whose stable pairs are covered by disjoint stable matchings. The [finite decision encoding](history-decision.md) also covers cases without disjoint rounds.
 
-The [224-matching control](saturated-control.txt) has all 64 stable pairs and 28 length-two rotations. Its rank sums vary, it has no nontrivial two-group cut, and each of its 17 four-swap antichains leaves an eight-person component on at least one side. The [checker](saturated-control.py) enumerates its stable matchings, extracts a maximal chain, and tests every four-swap antichain using the shared-men order (exact here because all partners are stable). A general upper bound must handle profiles outside the recursive structure, including normalized chains of unsynchronized rotations. The [asynchronous half-history bound](async-envelope.md) still leaves 104 and 256 candidate endpoint pairs in two tested connected graphs. The order-eight rotation bound still permits profiles with ten or more swaps, and a local search around an attaining profile cannot exclude a distant witness. No claim of priority is made for the restricted results. Codex assisted with the mathematical arguments, code, computations and independent agent review.
+The [224-matching control](saturated-control.txt) has all 64 stable pairs and 28 length-two rotations. Its rank sums vary, it has no nontrivial two-group cut, and each of its 17 four-swap antichains leaves an eight-person component on at least one side. The [checker](saturated-control.py) enumerates its stable matchings, extracts a maximal chain, and tests every four-swap antichain using the shared-men order (exact here because all partners are stable). A general upper bound must handle profiles outside the recursive structure, including normalized chains of unsynchronized rotations. The [asynchronous half-history bound](async-envelope.md) still leaves 104 and 256 candidate endpoint pairs in two tested connected graphs. The marked search handles this gap at eight. The general question still requires control beyond the small-block hypothesis. No claim of priority is made for the restricted results. Codex assisted with the mathematical arguments, code, computations and independent agent review.

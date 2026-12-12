@@ -47,3 +47,20 @@ Run `lake env lean PairWiring.lean`. Both printed axiom lists contain only `prop
 [Order-ideal count](CutCount.md) verifies the 25 ceiling from the join-irreducible size, width and incomparability-degree bounds.
 
 [Forced cut interval](ForcedCut.md) proves the isomorphism of the surviving principal ideal interval with the ideals on the remaining coordinates.
+
+## Order eight and marked intervals
+
+The standalone [kernel checks](Marked/Check.lean) use Lean 4.33.1 and Std alone, separately from the older mathlib project. The [data generator](Marked/generate.py) reads the eight-person witness and final comparisons. It checks that the rankings have the claimed XOR form. The Lean predicate requires eight entries covering all eight women, then tests blocking by man i with the partner of every man j. The kernel checks 268 rows, no duplicates, every stability test, the 59 final strict comparisons and two general arithmetic lemmas. [Acceptance file](Marked/Accept.lean). The axiom audits reported only propext and Quot.sound among the dependencies. No native evaluation or additional axiom is used.
+
+Run in this folder with a Lean 4.33.1 executable selected explicitly, overriding the parent project pin.
+
+```sh
+cd Marked
+python3 generate.py > generated.local
+cmp Data.lean generated.local
+lean +leanprover/lean4:v4.33.1 -o Data.olean Data.lean
+LEAN_PATH=. lean +leanprover/lean4:v4.33.1 -o Check.olean Check.lean
+LEAN_PATH=. lean +leanprover/lean4:v4.33.1 Accept.lean
+```
+
+This checks the finite witness in a list model. It does not transfer that model to the upstream formalization, certify that the searches produced all the required comparisons, or prove the unrestricted upper bound in Lean. See the [mathematical and computational argument](../marked-cut.md).

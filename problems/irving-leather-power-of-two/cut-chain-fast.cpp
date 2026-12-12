@@ -225,6 +225,9 @@ struct Run {
             for(int k=0;k<length;++k){recordWord[k]=word[k].support;recordCodes[k]=word[k].code;}
         }
     }
+#ifdef MARKED_LIMIT
+#include "marked-side.hpp"
+#endif
     void tail(const State &s,int remaining,int used){
 #ifdef CUT_CHAIN_SATURATION
         if(!canSaturate(s.fresh)) return;
@@ -279,7 +282,12 @@ struct Run {
         if(depth==chainRank){
             ++finished;State end=s;
             for(int x:pending){assert(legal(end,swaps[x]));apply(end,swaps[x]);word[length++]=swaps[x];}
-            tail(end,slack,0);length-=4;return;
+#ifdef MARKED_LIMIT
+            markedTail(end,slack,length);
+#else
+            tail(end,slack,0);
+#endif
+            length-=4;return;
         }
         for(int subset=0;subset<16;++subset){
             int r=__builtin_popcount((unsigned)subset);
@@ -363,7 +371,18 @@ struct Run {
 #endif
         State initial{};for(int i=0;i<8;++i){initial.partner[i]=i;initial.seen[i]=1<<i;}
         std::vector<int> all(group.size());std::iota(all.begin(),all.end(),0);
+#ifdef MARKED_LIMIT
+        advance(initial,{3,12,48,192},0,MARKED_LIMIT-4*chainRank,all);
+        std::cout<<"rank "<<chainRank<<" limit "<<MARKED_LIMIT<<" nodes "<<nodes<<" tails "<<tails<<"\n";
+        for(int c=0;c<=MARKED_LIMIT;++c)if(floorScore(c)<10000)
+            std::cout<<"floor "<<c<<" "<<floorScore(c)<<"\n";
+        for(auto [key,value]:high)if(value)std::cout<<"high "<<key.first<<" "<<key.second<<" "<<value<<"\n";
+        if(nodes>cap)throw std::runtime_error("incomplete marked enumeration");
+        std::cout<<"complete 1\n";
+        return;
+#else
         heads(initial,0,all);
+#endif
 #ifdef CUT_CHAIN_SIDE_CAP
         std::cerr<<"side_queries "<<sideQueries<<" missing "<<sideMissing<<" pruned "<<sideSkipped<<"\n";
 #endif
