@@ -2,7 +2,7 @@
 
 **11 December 2026 · M(8) = 268 for complete strict preferences.** The [computer-assisted proof](marked-cut.md) puts the four swaps back into both outward histories at a middle cut. Exact-rank bounds and 59 exhaustive tests eliminate the remaining cases. The all-power conjecture remains open. The next target is M(16) = 195,472.
 
-[Paper](paper.pdf) · [LaTeX](paper.tex) · [Replay and pruning audit](marked-cut.md) · [Lean scope](lean/README.md) · [Higher-power calculation](marked-energy.txt)
+[Paper](paper.pdf) · [LaTeX](paper.tex) · [arXiv source package](arxiv.tar.gz) · [Replay and pruning audit](marked-cut.md) · [Lean scope](lean/README.md) · [Higher-power calculation](marked-energy.txt)
 
 For every k the maximum **within recursively split Latin schedules** is exactly a_k. At eight people per side this gives 268. The proof permits independent partitions in the four quadrants at every depth and cycles of arbitrary length at the joins. A finite extension permits any eight-person blocks whose transitions are paired exchanges.
 

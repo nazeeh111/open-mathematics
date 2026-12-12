@@ -1,6 +1,6 @@
 # Replaying the order-eight proof
 
-[Paper](paper.pdf) · [LaTeX](paper.tex) · [Threshold comparisons](marked-join.txt) · [Primary search](marked-side.txt) · [Audit](marked-audit.txt)
+[Paper](paper.pdf) · [LaTeX](paper.tex) · [Submission package](arxiv.tar.gz) · [Threshold comparisons](marked-join.txt) · [Primary search](marked-side.txt) · [Audit](marked-audit.txt)
 
 With complete strict rankings and eight agents per side, the computer-assisted conclusion is **M(8) = 268**. The upper bound is conditional on the correctness of the cited intermediate results and executable enumerations in the usual sense of a computer-assisted proof. The general Irving–Leather conjecture remains open here. The next equality is M(16) = 195,472.
 
@@ -16,7 +16,7 @@ The shorter proof below uses the [survivor tables](rank-survivors.md) and [per-k
 
 Read each side outward, prepending the four marks. This order interval is convex, contains exactly the full cuts in that direction, and has cost c+8. For the lower half undo the marks first from their post-cut assignment. A side ideal occupying d units can be extended over the marks in exactly 2^(4−d) ways. The empty ideal has 16 extensions. Consequently the ideal count P is 16 plus the side score S. The upper input for S at outward cost c is the minimum of the old side ceiling and the exact-rank whole-market bound indexed by **rotation cost c+8**, equivalently by stable-pair budget c+16.
 
-The parent has P₁+P₂−16 plus the mixed term of the [four-cut identity](lean/FourCut.md). At cost 12 the 18 exceptional rows have a six and a three opposite a shared three. Apply the change of cut in Section 3 of the paper. The [local edge masks](canonical-three.md) force both threes to use disjoint swaps. The two saturated four-person blocks on the new marked side give 100 ideals. No internal edges remain for either opposite bin. The other marked side costs at most 40 and has rank two or three, so the count is at most 262.
+The parent has P₁+P₂−16 plus the mixed term of the [four-cut identity](lean/FourCut.md). At cost 12 the 18 exceptional rows have a six and a three opposite a shared three. Apply the change of cut in Lemma 4.2 of the paper. The [local edge masks](canonical-three.md) force both threes to use disjoint swaps. The two saturated four-person blocks on the new marked side give 100 ideals. No internal edges remain for either opposite bin. The other marked side costs at most 40 and has rank two or three, so the count is at most 262.
 
 For the other 1,278 rows the join computes the necessary marked count for the cheaper side, breaking equal costs toward greater rank. Sorting the six coefficients is used only to group the resulting thresholds. The tested threshold is the minimum over all labelings in the group. The 59 lines beginning with `test` give rank, cost, sorted coefficients with leading zeros omitted, certified ceiling and required value. A missing high entry bounds the count by the reporting floor minus one. Every test checks the corresponding floor exists.
 
@@ -57,10 +57,21 @@ The [saturation controls](saturation.md) and earlier [full-budget join](four-sid
 
 ## Beyond eight
 
-The weighted Cauchy argument in Section 4 applies to any full swap cut whose two outward sides each break into blocks of up to four marked units. Each four-unit block may spend at most **29** outward participations. The two partitions need not agree. The [energy replay](marked-energy.py) uses the [six-person frontier](refined-four.md) and [budget caps](joint-cut.md). The price of each triple is the minimum budget at which its three pair coordinates and full coordinate fit a frontier row. Summing these minimum prices charges the two-unit prefix twice and the rest at most once. The integer expression uses a common denominator of 810,000. The [results](marked-energy.txt) give a strict exclusion for every power from sixteen on. An independent relaxation using only the triple frontiers and total price at most 45 also passes at 29. Each man can make at most two moves while confined to a two-unit causal support, which proves the extra charge is at most 16.
+The weighted Cauchy argument in Section 6 applies to any full swap cut whose two outward sides each break into blocks of up to four marked units. Each four-unit block may spend at most **29** outward participations. The two partitions need not agree. The [energy replay](marked-energy.py) uses the [six-person frontier](refined-four.md) and [budget caps](joint-cut.md). The price of each triple is the minimum budget at which its three pair coordinates and full coordinate fit a frontier row. Summing these minimum prices charges the two-unit prefix twice and the rest at most once. The integer expression uses a common denominator of 810,000. The [results](marked-energy.txt) give a strict exclusion for every power from sixteen on. An independent relaxation using only the triple frontiers and total price at most 45 also passes at 29. Each man can make at most two moves while confined to a two-unit causal support, which proves the extra charge is at most 16.
 
 The estimate fails at cost 30. More generally a single weight cannot be expected to give equality even at the canonical middle cut at sixteen. The two outward functions coincide there. Equality in Cauchy would force t^8 = 1/268² from the empty subset and t^6 = 1/400 from a singleton, since one canonical order-eight block has boundary 20 on a seven-set. These equations are inconsistent. Sharpening the component estimates alone cannot turn this one-parameter inequality into a universal sharp bound. The original cut convolution retains the lost correlations. It also still requires separate control of markets without full cuts.
 
 ## Status and verification scope
 
-On 11 December 2026 the [public reduction](https://github.com/lefttosolve2/open-math-agents/pull/18320), [Open Proof Network listing](https://openproofnetwork.org/problems/irving-leather-pow-two/), [upstream formal statement](https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/Paper/IrvingLeatherStableMatchings.lean), [November survey](https://arxiv.org/html/2611.06604v1) and [finite-degree paper](https://arxiv.org/html/2611.06494v1) were checked alongside repository and proof-thread searches. No prior proof of the exact equality at eight or for all k was identified. The status search cannot certify priority. [Lean scope](lean/README.md) and Section 5 of the paper separate the finite kernel checks, executable searches and mathematical arguments and record contributions.
+On 11 December 2026 the [public reduction](https://github.com/lefttosolve2/open-math-agents/pull/18320), [Open Proof Network listing](https://openproofnetwork.org/problems/irving-leather-pow-two/), [upstream formal statement](https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/Paper/IrvingLeatherStableMatchings.lean), [November survey](https://arxiv.org/html/2611.06604v1) and [finite-degree paper](https://arxiv.org/html/2611.06494v1) were checked alongside repository and proof-thread searches. No prior proof of the exact equality at eight or for all k was identified. The status search cannot certify priority. [Lean scope](lean/README.md) and Section 7 of the paper separate the finite kernel checks, executable searches and mathematical arguments and record contributions.
+
+
+## Building the preprint
+
+The arXiv source archive contains only `paper.tex`, including its references and tables. It uses standard `amsart` and TeX Live packages. Extract into an empty directory and run the following command three times to resolve references.
+
+```sh
+pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode paper.tex
+```
+
+Both clean builds used TeX Live 2026 with `SOURCE_DATE_EPOCH=1796990400` and `FORCE_SOURCE_DATE=1`. The extracted source and repository source matched. The final logs contained no warnings, missing references or box errors. Both builds produced the same 11-page PDF. The computational archive cited in the paper is the frozen proof revision.
