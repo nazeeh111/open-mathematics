@@ -13,10 +13,14 @@ from transfer import network
 
 ROOT = Path(__file__).resolve().parent
 CASES = {"Front3": 3}
+REPAIRS = {
+    "Repair98": ("mix18", 2),
+    "Repair104": ("near18", 2),
+}
 
 
 class Prefix:
-    def __init__(self, n, h, tail):
+    def __init__(self, n, h, tail, keep=None, changes=0):
         self.n, self.h, self.tail = n, h, tail
         self.labels = [(t, i, j) for t in range(h) for i, j in combinations(range(n), 2)]
         self.variables = len(self.labels)
@@ -29,7 +33,7 @@ class Prefix:
                     self.clauses.extend((-u, -v) for u in incident[:b])
                 if t == 0 and n % 2 == 0:
                     self.clauses.append(tuple(incident))
-            if t == 0:
+            if t == 0 or keep is not None:
                 continue
             for i, j in combinations(range(n), 2):
                 g = self.gate(t, i, j)
@@ -37,6 +41,17 @@ class Prefix:
                 possible = [self.gate(t-1, a, k) for k in range(n)
                             if k not in (i, j) for a in (i, j)]
                 self.clauses.append((-g, *possible))
+
+        if keep is not None:
+            require(len(keep) == h and not tail and 0 <= changes <= h, "repair instance")
+            relaxed = []
+            for t, row in enumerate(keep):
+                self.variables += 1
+                relaxed.append(self.variables)
+                for i, j in row:
+                    self.clauses.append((self.variables, self.gate(t, i, j)))
+            for group in combinations(relaxed, changes+1):
+                self.clauses.append(tuple(-x for x in group))
 
     def gate(self, t, i, j):
         return self.gates[t, min(i, j), max(i, j)]
@@ -46,7 +61,7 @@ class Prefix:
         require(0 <= word < 1 << self.n, "trace input out of range")
         flips = [[] for _ in range(self.h)]
         for g in labels:
-            require(1 <= g <= self.variables, "unknown gate")
+            require(1 <= g <= len(self.labels), "unknown gate")
             t, i, j = self.labels[g-1]
             require(t > 0, "trace starts with the first-layer output")
             flips[t].append((g, i, j))
@@ -73,8 +88,12 @@ class Prefix:
 
 
 def instance(name):
-    h = CASES[name]
-    prefix = Prefix(18, h, network("near18", 18, 11)[h:10])
+    if name in REPAIRS:
+        tag, changes = REPAIRS[name]
+        prefix = Prefix(18, 10, (), network(tag, 18, 11)[:10], changes)
+    else:
+        h = CASES[name]
+        prefix = Prefix(18, h, network("near18", 18, 11)[h:10])
     records = (ROOT/f"proofs/{name}.txt").read_text(encoding="ascii").splitlines()
     for record in records:
         x, *flips = map(int, record.split())
@@ -115,5 +134,18 @@ def controls():
             good_count += valid
             bad_count += not valid
     require(good_count and bad_count, "missing trace controls")
+    # In a repair, an unchanged layer can contain additional gates.
+    for base in pairs[::9]:
+        for k in range(3):
+            formula = Prefix(n, 2, (), base, k)
+            for p in pairs:
+                bits = {formula.gate(t, i, j) for t, row in enumerate(p) for i, j in row}
+                possible = False
+                for v in range(4):
+                    chosen = bits | {len(formula.labels)+t+1 for t in range(2) if v >> t & 1}
+                    possible |= all(any((abs(lit) in chosen) == (lit > 0) for lit in c)
+                                    for c in formula.clauses)
+                changed = sum(not set(r) <= set(q) for r, q in zip(base, p))
+                require(possible == (len(p[0]) == 2 and changed <= k), "layer selectors")
     print("Four-wire prefix checks:", good_count, "sorters and", bad_count,
           "negative cases", flush=True)

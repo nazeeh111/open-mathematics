@@ -13,6 +13,8 @@ import compact
 import inverse
 import multiplicities
 import trajectories
+import skeleton
+import subsumption
 import coupling
 import marked
 import placements
@@ -50,7 +52,7 @@ SELECTORS = {"Second9": (2, 5), "Third9": (3, 5),
              "Fourth9": (4, 6), "Median9": (5, 6)}
 SPARSE = {"One9": 1, "Both9": 2}
 SIX = {"Lift17": 17, "GreenA": 17, "GreenB": 17, "GreenC": 17,
-       "Cells": 18, "Mate17": 17, "Reach17": 17,
+       "Wing": 18, "Cells": 18, "Mate17": 17, "Reach17": 17,
        "OddY": 18, "Joint": 18,
        "ProductA": 18, "ProductB": 18, "ProductC": 18}
 ROOT = Path(__file__).resolve().parent
@@ -74,9 +76,11 @@ def checker_tests():
 
 
 def generate(name):
-    if name in trajectories.CASES:
+    if name in skeleton.CASES:
+        return skeleton.instance(name)
+    if name in trajectories.CASES or name in trajectories.REPAIRS:
         return trajectories.instance(name)
-    if name in ("CompactA", "CompactB"):
+    if name in ("CompactA", "CompactB", "JoinedA", "JoinedB"):
         return instance(18, transfer.network(name, 18, 11)[:4], 10)
     if name == "Compact":
         return instance(18, transfer.network("compact18", 18, 11)[:4], 10)
@@ -114,12 +118,15 @@ def verify_case(name):
     print(f"{name}: verified empty clause after {additions} additions, {hints} hints", flush=True)
 
 
-NAMES = (tuple(trajectories.CASES) + tuple(distance.CASES) + tuple(SELECTORS) + tuple(SPARSE) +
+NAMES = (tuple(skeleton.CASES) + tuple(trajectories.CASES) +
+         tuple(trajectories.REPAIRS) + tuple(distance.CASES) + tuple(SELECTORS) + tuple(SPARSE) +
          sparse.CASES + partition.CASES + rows.CASES + tuple(orders.CASES) +
-         tuple(SIX) + tuple(CASES) + ("Compact", "Five152"))
+         tuple(SIX) + tuple(CASES) + ("Compact", "CompactA", "CompactB",
+                                        "JoinedA", "JoinedB", "Five152"))
 
 
 def basics():
+    skeleton.controls()
     trajectories.controls()
     controls.exhaust()
     controls.examples()
@@ -189,6 +196,7 @@ def images():
     compact.inspect(records)
     domains = catalogue.classes(records)
     inverse.audit(domains)
+    subsumption.audit()
     with third.engine() as process:
         compact.audit(process, domains)
 

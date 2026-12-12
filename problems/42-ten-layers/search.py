@@ -5,6 +5,7 @@ The search refines a subset of reachable binary words. Its state file is also
 sufficient to reconstruct the formula for a separately checked refutation.
 """
 import argparse
+from functools import lru_cache
 from hashlib import sha256
 import json
 import lzma
@@ -30,7 +31,17 @@ def rows(layers):
     return "".join(" ".join(f"{i+1},{j+1}" for i, j in row)+"\n" for row in layers)
 
 
+@lru_cache(maxsize=1)
+def images():
+    from subsumption import prefixes
+    return prefixes()
+
+
 def open_case(args):
+    if args.image is not None:
+        require(args.wires == 18 and 0 <= args.image < 130,
+                "expected a zero-based 18-wire image label in 0..129")
+        return [list(row) for row in images()[args.image]]
     if args.index is not None:
         names = filters.representatives(args.wires)[1]
         require(1 <= args.index <= len(names), "bad one-based filter index")
@@ -98,6 +109,7 @@ def run(args):
     n, depth, root = args.wires, args.depth, args.work
     require(2 <= n <= 18 and args.batch > 0 and args.start > 0 and args.conflicts > 0,
             "invalid search parameters")
+    require(args.prefix is not None or args.layers is None, "--layers needs --prefix")
     prefix = open_case(args)
     d = depth - len(prefix)
     require(d >= 2, "use at least two remaining layers")
@@ -203,6 +215,7 @@ if __name__ == "__main__":
     parser.add_argument("--work", type=Path, required=True, help="dedicated checkpoint directory")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--index", type=int, help="one-based representative index")
+    source.add_argument("--image", type=int, help="zero-based three-layer label in image-cases.txt")
     source.add_argument("--prefix", type=Path, help="path to one-based matching list")
     parser.add_argument("--layers", type=int, help="use only this many rows of --prefix")
     parser.add_argument("--conflicts", type=int, default=100000)
