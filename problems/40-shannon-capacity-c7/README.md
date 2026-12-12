@@ -7,9 +7,16 @@
 < M^{1/700} < 3.258840754810526494145134986342.
 ```
 
-The lower endpoint improves the [cycle 22 witness](data/comparison.json) of Casey-allard by more than $3.685\cdot10^{-10}$ in rate. Both powers have dimension 700. The two exact counts satisfy $M^{700}>K^{700}$. The second decimal bounds this particular code. The all-powers ceiling is still [Lovász's](https://doi.org/10.1109/TIT.1979.1055985) $7\cos(\pi/7)/(1+\cos(\pi/7))$. The capacity remains open.
+The lower endpoint improves the [cycle 23 witness](data/comparison.json) of Casey-allard by more than $6.44\cdot10^{-11}$ in rate. Both powers have dimension 700. The two exact counts satisfy $M^{700}>K^{700}$. The second decimal bounds this particular code. The all-powers ceiling is still [Lovász's](https://doi.org/10.1109/TIT.1979.1055985) $7\cos(\pi/7)/(1+\cos(\pi/7))$. The capacity remains open.
 
 [Attribution and file terms](NOTICE.md) · [Exact replay history](data/replays.json) · [Construction data](data/code.json.gz) · [Search](search/)
+
+## A limitation of projection bounds
+
+[Paper](trace-bound/main.pdf) · [LaTeX](trace-bound/main.tex) · [Source archive](trace-bound/arxiv.tar.gz)
+
+For every real $p>0$ and every integer $d\ge1$, the Schatten projection bound satisfies
+$\mathcal O_p(C_7^{\boxtimes d})=(7/2)^d$. This also covers the extension to $0<p<1$ for classical capacity. Consequently even grouping letters and changing the exponent cannot beat Lovász's bound on this graph. The [projection formulation](https://arxiv.org/abs/2612.15316) is due to Yinan Li, who credits Erald Cala with an independent trace-norm bound. The proof in the paper is uniform in matrix dimension. It gives $n/2$ for every cycle of length $n\ge6$ and every $p>0$.
 
 ## Verify without search
 
@@ -52,12 +59,12 @@ The seven variable books have 22, 61, 186, 586, 1,981, 5,856 and 21,278 rows. Th
 
 ## Replay prior work
 
-The [input digests](sources.json) pin the 19 data files. The [fetcher](fetch.py) needs Git and network access only to populate missing inputs. No downloaded code is executed.
+The [input digests](sources.json) pin the 20 data files. The [fetcher](fetch.py) needs Git and network access only to populate missing inputs. No downloaded code is executed.
 
 ```sh
 python3 -B fetch.py .work/donors
 python3 -B replay.py .work/donors .work/replayed
-python3 -IB audit/cubes.py .work/allpairs .work/replayed/c22.json.gz
+python3 -IB audit/cubes.py .work/allpairs .work/replayed/c23.json.gz
 ```
 
-[The decoder](replay.py) rebuilds LVfa, Sparks's first witness, LaVerdi, Feng, Sparks X002, Ahmed, and Casey-allard cycles 4, 5, 19, 20, 21 and 22. These are independent mathematical replays. Sparks's Dec 7 [original](https://github.com/zpsparks2026/falsifai-c7-shannon-capacity/tree/1445683bc145445cfd1bcb7753782479565e2a9e/updates/2026-12-07) and [successor](https://github.com/zpsparks2026/falsifai-c7-shannon-capacity/tree/708730d9ba17032513c8e515c315d2201c7fe967/updates/2026-12-07) have identical witness SHA-256 `e50245bf8d594265c91cc90c134feca20cec0a47618e0d6f308c0d1d8c73fcf1`. Later evidence concerns formal verification. For each pair of rates the comparisons use integer cross powers. No individual improvement in a side book is counted as a capacity record.
+[The decoder](replay.py) rebuilds LVfa, Sparks's first witness, LaVerdi, Feng, Sparks X002, Ahmed, and Casey-allard cycles 4, 5, 19, 20, 21, 22 and 23. These are independent mathematical replays. Sparks's Dec 7 [original](https://github.com/zpsparks2026/falsifai-c7-shannon-capacity/tree/1445683bc145445cfd1bcb7753782479565e2a9e/updates/2026-12-07) and [successor](https://github.com/zpsparks2026/falsifai-c7-shannon-capacity/tree/708730d9ba17032513c8e515c315d2201c7fe967/updates/2026-12-07) have identical witness SHA-256 `e50245bf8d594265c91cc90c134feca20cec0a47618e0d6f308c0d1d8c73fcf1`. Later evidence concerns formal verification. For each pair of rates the comparisons use integer cross powers. No individual improvement in a side book is counted as a capacity record.

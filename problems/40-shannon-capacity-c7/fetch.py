@@ -12,7 +12,7 @@ REMOTE = {
     "ahmed": ("mustafa-sec/shannon-capacity-c7",
               "312ee77f931dfef8236a60d63e6828c9f71e71d8"),
     "casey": ("Casey-allard/shannon",
-              "4c59167f7f13b384e5c950b101d44b1c8a7e4d03"),
+              "e119eb3324cfb3046fa80fefa8bd13fee2d718dd"),
     "feng": ("kelvinfkr/tao-9a-certificate-20261207",
              "0cc9ad59538b87a8c089091a45f668d2ecd75fc8"),
     "lav": ("alexanderlvdi/verified-results",

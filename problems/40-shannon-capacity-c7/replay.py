@@ -22,7 +22,7 @@ FILES = {
     "ahmed": "ahmed/results/certificate.json",
     "c4": CA + "cycle4_physical/physical_changes.json",
     "c5": CA + "cycle5_physical/joint_physical.json",
-    **{f"c{k}": CA + f"cycle{k}_recovery/joint_physical_c{k}.json" for k in range(19, 23)},
+    **{f"c{k}": CA + f"cycle{k}_recovery/joint_physical_c{k}.json" for k in range(19, 24)},
 }
 MORE = [AHMED, BASE + "side_codes.json.gz", STAGE + "synth/cycle4_review/physical_rows.json",
         *[MIX + n + ".json" for n in ("mincut_masks", "cycle3_role_masks",

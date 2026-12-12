@@ -20,9 +20,12 @@ def main():
     report = verify(*unpack(doc), doc["M"], doc["lower"])
     check(json.loads(json.dumps(report)) == read(DATA / "verified.json"), "report")
     old = read(DATA / "replays.json")
-    check(old["c22"]["M"] == read(DATA / "comparison.json")["M"], "wrong comparator")
+    check(old[next(reversed(old))]["M"] == read(DATA / "comparison.json")["M"], "wrong comparator")
+    prev, length = 134753, 10
     for name, entry in old.items():
         k, e = int(entry["M"]), entry["dimension"]
+        check(k ** length > prev ** e, "nonincreasing replay at "+name)
+        prev, length = k, e
         check(int(doc["M"]) ** e > k ** report["dimension"], "failed comparison "+name)
         p = int(entry["lower"].replace(".", ""))
         check(p**e < k * 10**(30*e) < (p+1)**e, "prior bracket")
