@@ -41,4 +41,4 @@ All four programs use the standard library. The numerical comparisons in the pro
 
 The [two-choice proof](../two-choice/) is effective and covers every horizon. The [full comparison table](../README.md) includes further finite and near-capacity results. The present theorem does not settle the outstanding cases where one budget stays bounded, or identify which individual pairs lie above its threshold.
 
-Nazeeh Abdul-Hadi selected the problem, specified the model and directed the order of attack, verification and publication. OpenAI Codex developed the proofs, programs, numerical inputs, internal checks and manuscript. No external peer review is claimed.
+No external peer review is claimed.

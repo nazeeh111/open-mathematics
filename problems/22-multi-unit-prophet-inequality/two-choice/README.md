@@ -36,4 +36,4 @@ The Python control check reads [witness.json](witness.json), validates the cover
 
 This resolves the two-choice part of [ORdős 58](https://ordos-problems.github.io/problems/kunit-prophet-iid-monotonicity-in-T.html). For three or more choices the last inventory estimate needs additional work. The [formal verification](lean/README.md) covers several components. The full proof relies on the mathematics in the paper and the certificate checkers.
 
-Nazeeh Abdul-Hadi selected the problem, specified the model, prioritized the complete two-choice case and directed verification and publication. OpenAI Codex developed the arguments, code, certificates, internal reviews and manuscript. The paper credits Yiheng Fang's contact and cancellation arguments and distinguishes separation from the limit from comparison of consecutive horizons.
+The paper credits Yiheng Fang's contact and cancellation arguments and distinguishes separation from the limit from comparison of consecutive horizons.

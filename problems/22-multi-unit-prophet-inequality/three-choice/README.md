@@ -43,4 +43,4 @@ Check the exit status of each command. Every block must succeed. An interval can
 
 For an independent audit of the table and selected witnesses use `sh audit/replay.sh` with Clang's undefined behavior sanitizer available. See [review.md](review.md) for the inputs and scope of each check.
 
-Nazeeh Abdul-Hadi selected the problem, specified the model and directed verification and publication. OpenAI Codex developed the argument, numerical witnesses, verification programs, Lean components and manuscript. These are internal checks.
+These are internal checks.

@@ -45,5 +45,3 @@ The archive contains the standalone AMS article and the two numerical scripts an
 ## Remaining obstruction
 
 The finite proof spends up to $230p$ in its final scaled comparison, where $p$ is the positive body probability. The logarithmic certificate also pays for the discrete approximation to its test function. These estimates do not close the intermediate interval. Replaying every horizon up to the cutoff would require processing about $10^{14}$ unforced cells before the numerical iterations. A useful improvement would bound the signed change in the visiting masses by retaining the correlation with the call drops in (3.1). For more slots the two-state logarithmic reduction itself is missing.
-
-Nazeeh Abdul-Hadi selected ORdős 58, specified the model, prioritized all two-choice horizons and directed the verification and publication requirements. OpenAI Codex developed the arguments, computation, checks and manuscript.

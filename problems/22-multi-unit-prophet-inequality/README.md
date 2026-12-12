@@ -1,6 +1,6 @@
 # Adjacent horizons in the IID multi-unit prophet inequality
 
-**Progress on ORdős Problem 58, 12 December 2026.** The adjacent comparison is strict at every horizon for one, two and three choices. It is also strict whenever both the selection budget $k$ and the rejection budget $T+1-k$ are sufficiently large. The proof supplies no numerical common cutoff. Nazeeh Abdul-Hadi selected the problem, specified the worst-case ratio over known i.i.d. laws and directed verification. The general conjecture remains open here.
+**Progress on ORdős Problem 58, 12 December 2026.** The adjacent comparison is strict at every horizon for one, two and three choices. It is also strict whenever both the selection budget $k$ and the rejection budget $T+1-k$ are sufficiently large. The proof supplies no numerical common cutoff. The general conjecture remains open here.
 
 | Capacity and horizon | Comparison | Evidence |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ For fixed $r$ forced rejections, the [normalized worst-case regret](near-capacit
 
 For fixed capacity the [positive body frequency](extremal/positive-frequency.md) eventually decreases at every horizon. The [two-sided finite-to-limit estimate](extremal/finite-limit-error.md) bounds the absolute error by $O_k(1/T)$. Neither estimate settles every adjacent sign. [Review and replay](ordered-cuts/finite-search/review.md)
 
-OpenAI Codex developed the mathematical arguments, generated the certificates, drafted the note and performed separate internal reviews. The Lean files cover specified steps. External peer review and a formal proof of the unrestricted conjecture remain outstanding.
+The Lean files cover specified steps. External peer review and a formal proof of the unrestricted conjecture remain outstanding.
 
 ## Earlier two-choice pilot
 
@@ -72,10 +72,10 @@ The right endpoint applies to every admissible law. The left endpoint comes from
 
 [Two-page paper](paper.pdf) · [LaTeX source](paper.tex) · [Exact finite characterization and single-unit baseline](characterization.md) · [Status audit](status.md) · [Review and replay](review.md) · [Pilot ceiling](PILOT.md)
 
-The [three-draw proof](lower.md) uses a single quantile policy simultaneously across all reward levels. The [four-draw proof](upper.md) evaluates optimal Bellman decisions and the exact prophet benchmark. Nazeeh Abdul-Hadi chose the problem, fixed the model, and directed the pilot, verification and publication criteria. For fixed $r$ forced rejections, the [normalized worst-case regret](near-capacity/fixed-rejections.md) converges to the sharp additive regret of a bounded Poisson selection problem. Strict separation of the two- and three-rejection constants, followed by finite certificates, proves the third adjacent step at every capacity. A separate [support-size bound](extremal/support-size.md) shows that an ordinary-law sequence approaching the optimum at $k<T$ must allow at least $T+1$ atoms if its laws have finite support. [Rare-mean retuning](extremal/retuning.md) alone can fail on a fixed body.
+The [three-draw proof](lower.md) uses a single quantile policy simultaneously across all reward levels. The [four-draw proof](upper.md) evaluates optimal Bellman decisions and the exact prophet benchmark. For fixed $r$ forced rejections, the [normalized worst-case regret](near-capacity/fixed-rejections.md) converges to the sharp additive regret of a bounded Poisson selection problem. Strict separation of the two- and three-rejection constants, followed by finite certificates, proves the third adjacent step at every capacity. A separate [support-size bound](extremal/support-size.md) shows that an ordinary-law sequence approaching the optimum at $k<T$ must allow at least $T+1$ atoms if its laws have finite support. [Rare-mean retuning](extremal/retuning.md) alone can fail on a fixed body.
 
 For fixed capacity the [positive body frequency](extremal/positive-frequency.md) eventually decreases at every horizon. The [two-sided finite-to-limit estimate](extremal/finite-limit-error.md) bounds the absolute error by $O_k(1/T)$. Neither estimate settles every adjacent sign. [Review and replay](ordered-cuts/finite-search/review.md)
 
-OpenAI Codex developed and internally reviewed the certificates, code, formal arithmetic and manuscript. No external validation has been obtained.
+No external validation has been obtained.
 
 The [calibrated branch extension](ordered-cuts/root-extension.md) gives an exact cost formula and a quantitative obstruction to retaining a near-optimal shorter witness.
