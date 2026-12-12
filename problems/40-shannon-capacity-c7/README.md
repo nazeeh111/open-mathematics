@@ -18,6 +18,12 @@ The lower endpoint improves the [cycle 23 witness](data/comparison.json) of Case
 For every real $p>0$ and every integer $d\ge1$, the Schatten projection bound satisfies
 $\mathcal O_p(C_7^{\boxtimes d})=(7/2)^d$. This also covers the extension to $0<p<1$ for classical capacity. Consequently even grouping letters and changing the exponent cannot beat Lovász's bound on this graph. The [projection formulation](https://arxiv.org/abs/2612.15316) is due to Yinan Li, who credits Erald Cala with an independent trace-norm bound. The proof in the paper is uniform in matrix dimension. It gives $n/2$ for every cycle of length $n\ge6$ and every $p>0$.
 
+## Translation-invariant inertia bounds
+
+[Paper](inertia/main.pdf) · [LaTeX](inertia/main.tex) · [Source archive](inertia/arxiv.tar.gz) · [Two exact checks](inertia/)
+
+For Hermitian weighted adjacency matrices whose entries depend only on the difference vector, let $I_d$ be the optimum inertia bound on $\alpha(C_7^{\boxtimes d})$. Then $I_d^{1/d}\to 5$. No permutation symmetry is assumed. The proof uses Ramsey's theorem and a finite set of exact integration rules. The two checkers verify these rules in different bases and cover all 5,040 orderings. This is a limitation of the method. With arbitrary weights an elementary clique cover already gives a limsup at most $7/2$.
+
 ## Verify without search
 
 Run these commands in this directory using Python 3.11 or later. The certificate and its inputs are included.
