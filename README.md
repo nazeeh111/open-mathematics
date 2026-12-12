@@ -45,7 +45,7 @@ Public repository for open research in mathematics.
 
 [15 · Two generators preserving the exponent](problems/15-two-generator-exponent/) answers Kourovka 20.49 negatively. A finite group of exponent 240 has no two-generated subgroup of exponent 240. [Paper](problems/15-two-generator-exponent/paper.pdf) · [Exact certificate](problems/15-two-generator-exponent/local-test/nonsplit/scaling/fixed-parity/README.md)
 
-[16 · Hamiltonian tetrahedralizations](problems/16-hamiltonian-tetrahedralization/) proves finite bounds of 15 vertices in general and 26 for polytopes with at most one nontriangular facet. A 157-cell Hamiltonian cycle handles one 84-vertex type that defeats every pulling apex. The general question remains open.
+[16 · Hamiltonian tetrahedralizations](problems/16-hamiltonian-tetrahedralization/) covers all simple and two-plane hulls, all triangle-free hulls of maximum degree four, and marked attachments along triangular and quadrilateral sections. Verified finite bounds are 16 vertices in general and 28 with at most one nontriangular facet. TOPP 29 remains open. [Preprint](problems/16-hamiltonian-tetrahedralization/marked-contacts.pdf)
 
 [09 · Three-row map folding](problems/09-map-folding/) gives partial algorithms for the [recognition problem](RESEARCH_PLAN.md#m09). The [crossing-moment extension](https://github.com/nazeeh111/open-mathematics/pull/11) is in an open pull request.
 
