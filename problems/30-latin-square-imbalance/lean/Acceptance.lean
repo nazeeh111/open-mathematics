@@ -6,6 +6,8 @@ import Estimate
 import MixedClassification
 import Order88
 import Partition
+import Splice
+import Transport
 
 /-! A downstream check on the actual square and on the scope of verification. -/
 
@@ -87,6 +89,27 @@ example (pr : (n+1).Prime) (hn : n % 6 = 4) :
       (layoutOf h).imbalance ≤ (n:ℚ)^2 * (3+4*((Nat.log 2 n:ℚ)+1)^2) := by
   obtain ⟨L,h,_,bound⟩ := Prime.prime_bound pr (by omega)
   exact ⟨L,h,bound⟩
+
+#print axioms Restrict.energy_eq
+#print axioms Restrict.bracket
+#print axioms Restrict.aligned
+#print axioms Growth.comparison
+#print axioms Growth.obstruction88
+#print axioms Growth.large88
+#print axioms Growth.splice_cost
+#print axioms Growth.splice88
+#print axioms Growth.transport
+#print axioms Growth.cost_transport
+
+example {L : Fin 87 → Fin 87 → Fin 87} {K : Fin 88 → Fin 88 → Fin 88}
+    (h : IsLatin L) (k : IsLatin K)
+    (a : Fin 86 ↪ Fin 87) (b : Fin 86 ↪ Fin 88) (c : Fin 87 ↪ Fin 88)
+    (z : Fin 88) (u : Equiv.Perm (Fin 87)) (w : Fin 88)
+    (move : Growth.Splice (layoutOf h) (layoutOf k) a b c z u)
+    (hw : ∀ s, c s ≠ w) (hs : StrictMono fun i => (layoutOf k).pos (b i) w)
+    (ha : (layoutOf h).triple = 0) :
+    41144 ≤ (layoutOf k).triple :=
+  Growth.splice88 a b c z u w move hw hs ha
 
 #print axioms Adjacent.share
 #print axioms Adjacent.price
