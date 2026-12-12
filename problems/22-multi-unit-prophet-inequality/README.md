@@ -1,10 +1,11 @@
 # Adjacent horizons in the IID multi-unit prophet inequality
 
-**Progress on ORdős Problem 58, 12 December 2026.** The adjacent comparison is strict at every horizon for one and two choices. It is also strict whenever both the selection budget $k$ and the rejection budget $T+1-k$ are sufficiently large. The proof supplies no numerical common cutoff. Nazeeh Abdul-Hadi selected the problem, specified the worst-case ratio over known i.i.d. laws and directed verification. The general conjecture remains open here.
+**Progress on ORdős Problem 58, 12 December 2026.** The adjacent comparison is strict at every horizon for one, two and three choices. It is also strict whenever both the selection budget $k$ and the rejection budget $T+1-k$ are sufficiently large. The proof supplies no numerical common cutoff. Nazeeh Abdul-Hadi selected the problem, specified the worst-case ratio over known i.i.d. laws and directed verification. The general conjecture remains open here.
 
 | Capacity and horizon | Comparison | Evidence |
 | --- | --- | --- |
 | Both $k$ and $T+1-k$ sufficiently large | $v_{k,T+1}<v_{k,T}$ with a rescaled lower limit of at least $1/200$ | [Preprint](growing-budgets/transfer.pdf) · [Proof and certificates](growing-budgets/) · [LaTeX](growing-budgets/transfer.tex) · [Submission archive](growing-budgets/arxiv.tar.gz) · [Lean scope](growing-budgets/lean/) |
+| Three selections, every $T\ge3$ | $v_{3,T}-v_{3,T+1}\ge1/(200(T+1)^2)$ | [Preprint](three-choice/three.pdf) · [Proof and certificates](three-choice/) · [LaTeX](three-choice/three.tex) · [Submission archive](three-choice/arxiv.tar.gz) · [Lean scope](three-choice/lean/) |
 | Two selections, every $T\ge2$ | $v_{2,T}-v_{2,T+1}\ge10^{-3}/(T+1)^2$ | [Preprint](two-choice/transfer.pdf) · [Proof and certificates](two-choice/) · [LaTeX](two-choice/transfer.tex) · [Submission archive](two-choice/arxiv.tar.gz) · [Lean scope](two-choice/lean/) |
 | One selection, every horizon | $v_{1,T+1}<v_{1,T}$ | [Scalar recurrence and balancing proof](single-unit.md) |
 | Every capacity, from $k$ to $k+1$ draws | $v_{k,k+1}<v_{k,k}=1$ | [Three-atom argument](coupling/README.md#endpoint-pairs) |
@@ -17,6 +18,8 @@
 | Two choices, 50 to 51 draws | $v_{2,50}-v_{2,51}\ge0.0001033403$ | [Exact certificates](extremal/beta-potentials/long-range/) |
 | Three choices, 45 to 46 draws | $v_{3,45}-v_{3,46}\ge0.0001393545$ | [Exact certificates and a rising individual law](extremal/beta-potentials/long-range/) |
 | Two selections, from two through seven draws | $v_{2,T+1}<v_{2,T}$ for $2\le T\le6$ | [Exact word game](ordered-cuts/README.md) · [Five-to-four transfer](ordered-cuts/five-to-four/README.md) · [Rational intervals](ordered-cuts/six-and-seven/README.md) |
+
+The [three-choice argument](three-choice/) controls the cost of removing a rejection with a bound that works at every step size up to $1/9000$. Its finite calculation uses 8,997 integer enclosures, with $v_{3,3}=1$ separately. For $r_\infty=\inf_{n\ge3} v_{3,n}$ it gives $v_{3,n}-r_\infty\ge1/(200(n+1))$ and $r_\infty\ge0.87392$.
 
 The [growing-budget proof](growing-budgets/) removes one rejection by changing the quantile rule and tracking the probability that the virtual rejection is still needed. It uses the joint history at the shared separator. The earlier tests below concern other deletion rules.
 
