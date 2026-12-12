@@ -227,3 +227,19 @@ From this Lean directory compile `lean -o OctahedralExitPaths.olean OctahedralEx
 ## Angular packing for marked vertices
 
 Run `lake env lean OwnerMeridians.lean` in the pinned geometry project. The kernel proves strict chord intersection and its barycentric lift, the finite disjoint-interval budget, the narrow/wide count, the planar determinant identity in edge-aligned coordinates, and the final count implication. The convex meridian section, the geometric interpretation of disk transitions, strip area, construction of strictly convex panels and the recursive longest-path bound are written proofs. The exact vertex and facet checks are in the linked Python scripts. [Unbounded hitting number](../simple/unbounded-owners.md) · [Longest-path fraction](../simple/owner-shortness.md)
+
+## Noncofacial vertices and prescribed pentagonal contacts
+
+Use the pinned Lean 4.19.0 toolchain in this directory.
+
+```sh
+lean RadialSix.lean
+lean StripRouting.lean
+lean -s 30000 TwoCuts.lean
+```
+
+* [RadialSix](RadialSix.lean) proves the finite length, parity and chord alternatives for an excursion from a radial six-cycle, given the distance and incidence constraints in the [apex proof](../noncofacial.pdf). The planar separation and the replacements of paths across faces are written arguments.
+* [StripRouting](StripRouting.lean) proves a ranking for the two-row return route of arbitrary positive length and two path impossibilities for the abstract adjacency data in the [aligned family](../pentagonal-strips.pdf). The necessary tags and restrictions are derived from the geometric fillings in the paper.
+* [TwoCuts](TwoCuts.lean) checks the actual lists for Example 4.3 of the apex paper, cyclic adjacency, determinant data and equality of signed face chains. Its three audited theorems have empty axiom lists. The [integer checker](../routing/verify.py) separately checks supporting faces, intersections and failure of the original cone.
+
+The remaining audited declarations use only subsets of `propext`, `Classical.choice` and `Quot.sound`. No problem-specific axiom or unfinished proof is used. These checks leave the general geometric theorems, graph partition result and enumeration to the written proofs. See the [reproduction notes](../routing/).
