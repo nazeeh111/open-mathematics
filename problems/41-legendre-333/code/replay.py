@@ -1,0 +1,195 @@
+"""Resumable exact replay. Each completed part is checked against its transcript.
+
+Default: the certificate checks only. Add --proof, --catalog, --closest or
+--all for the named exhaustive calculations. Sign searches are separate.
+"""
+import argparse
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+if not __debug__:
+    raise SystemExit("Run without -O or PYTHONOPTIMIZE.")
+
+CODE=Path(__file__).resolve().parent
+ROOT=CODE.parent
+EVIDENCE=ROOT/'evidence'
+POWERS=(16,64,76,112,172,256,268,304)
+
+
+def require(v,label):
+    if not v:
+        raise RuntimeError(label)
+
+
+def digest(path):
+    h=sha256()
+    with path.open('rb') as f:
+        for b in iter(lambda:f.read(1<<20),b''):
+            h.update(b)
+    return h.hexdigest()
+
+
+def compare(data,expected,label):
+    if data!=expected:
+        a,b=data.splitlines(),expected.splitlines()
+        j=next((i for i in range(min(len(a),len(b))) if a[i]!=b[i]),min(len(a),len(b)))
+        raise RuntimeError(f'{label}: mismatch at line {j+1}, lengths {len(a)} and {len(b)}')
+
+
+class Replay:
+    def __init__(self,folder):
+        self.folder=Path(folder)
+        self.folder.mkdir(parents=True,exist_ok=True)
+        self.built={}
+        self.cxx=os.environ.get('CXX','c++')
+
+    def compile(self,program):
+        if program in self.built:
+            return self.built[program]
+        cpp=CODE/(program+'.cpp')
+        args=[self.cxx,'-std=c++17','-O3','-Wall','-Wextra','-Wpedantic']
+        version=subprocess.check_output([self.cxx,'--version'])
+        key=sha256(cpp.read_bytes()+str(args).encode()+version).hexdigest()[:20]
+        path=self.folder/(program+'-'+key)
+        mark=path.with_suffix('.sha256')
+        if not path.is_file() or not mark.is_file() or digest(path)!=mark.read_text():
+            temp=path.with_suffix('.building')
+            subprocess.run([*args,str(cpp),'-o',str(temp)],check=True)
+            temp.replace(path)
+            mark.write_text(digest(path))
+        self.built[program]=path
+        return path
+
+    def job(self,name,command,*,sources=(),stdin=None,out=None,err=b''):
+        # Invalidate an old result if any executable, argument, source or
+        # input has changed. Never count a temporary file as a completed run.
+        command=list(map(str,command))
+        paths=list(sources)
+        if stdin is not None:
+            paths.append(stdin)
+        key=[command,[(str(p),digest(Path(p))) for p in paths],digest(Path(command[0]))]
+        stamp=sha256(json.dumps(key).encode()).hexdigest()
+        base=self.folder/name
+        base.mkdir(exist_ok=True)
+        stdout,stderr,stampfile=[base/t for t in ('out','err','complete')]
+        def current():
+            return [stamp,digest(stdout),digest(stderr)]
+        old=(stampfile.is_file() and stdout.is_file() and stderr.is_file() and
+             json.loads(stampfile.read_text())==current())
+        if not old:
+            print('running',name,flush=True)
+            a,b=base/'out.tmp',base/'err.tmp'
+            with a.open('wb') as f,b.open('wb') as g:
+                if stdin is None:
+                    result=subprocess.run(command,stdout=f,stderr=g,stdin=subprocess.DEVNULL)
+                else:
+                    with Path(stdin).open('rb') as data:
+                        result=subprocess.run(command,stdout=f,stderr=g,stdin=data)
+            if result.returncode:
+                raise RuntimeError(f'{name}: status {result.returncode}, see {b}')
+            if out is not None:
+                compare(a.read_bytes(),out,name)
+            if err is not None:
+                compare(b.read_bytes(),err,name+' stderr')
+            a.replace(stdout)
+            b.replace(stderr)
+            reference=base/'stamp.tmp'
+            reference.write_text(json.dumps(current()))
+            reference.replace(stampfile)
+        else:
+            if out is not None:
+                compare(stdout.read_bytes(),out,name)
+            if err is not None:
+                compare(stderr.read_bytes(),err,name+' stderr')
+            print('reused',name,flush=True)
+        return stdout
+
+    def python(self,name,*args,expected,inputs=()):
+        program=CODE/(name+'.py')
+        return self.job(name,[sys.executable,'-B',program,*args],sources=[program,*inputs],
+                        out=(EVIDENCE/expected).read_bytes())
+
+
+def proof(cache):
+    periods=cache.python('periods',expected='period-cases.txt')
+    extra=EVIDENCE/'q37-0.pairs'
+    tasks=cache.python('tasks',extra,periods,expected='jobs.txt',
+                       inputs=[CODE/'periods.py',extra,periods])
+    # The trace program recomputes the exceptional 37 list independently.
+    cache.job('trace',[cache.compile('trace_check')],stdin=tasks,
+              out=(EVIDENCE/'trace.out').read_bytes())
+    cache.job('jacobi-data',[cache.compile('jacobi')],out=(EVIDENCE/'jacobi.txt').read_bytes())
+    import verify_joins
+    expected=verify_joins.inputs(tasks)
+    for prog,kind in [('join','job'),('recheck','recheck')]:
+        binary=cache.compile(prog)
+        ref=(EVIDENCE/(kind+'.txt')).read_bytes().splitlines(keepends=True)
+        observed=[]
+        for j in range(29):
+            lines=[line for line in ref if int(line.split()[1])==j]
+            require(lines,f'empty target {j}')
+            path=cache.job(f'{prog}-{j}',[binary,j],stdin=tasks,out=b''.join(lines))
+            observed.extend(path.read_text().splitlines())
+        counts=verify_joins.ledger(observed,expected,kind)
+        print(prog,len(observed),counts,'no solutions')
+    cos=cache.python('cosines',expected='cosines.txt')
+    rows=cache.job('small-profiles',[cache.compile('symmetric9')],
+                   out=(EVIDENCE/'symmetric9.txt').read_bytes())
+    for prog in ('symmetric','symmetric_alt'):
+        result=(EVIDENCE/(prog.replace('_','-')+'.txt')).read_bytes().splitlines(keepends=True)
+        offset=0
+        for j,params in enumerate(rows.read_text().splitlines()):
+            start=offset
+            while result[offset].startswith((b'possible ',b'row ')):
+                offset+=1
+            offset+=1
+            cache.job(f'{prog}-{j}',[cache.compile(prog),*params.split()],stdin=cos,
+                      out=b''.join(result[start:offset]))
+        require(offset==len(result),'unexpected Fourier output')
+
+
+def catalog(cache):
+    nine=(EVIDENCE/'nine.txt').read_bytes().splitlines(keepends=True)
+    starts=[j for j,v in enumerate(nine) if v.startswith(b'power ')]+[len(nine)]
+    require(len(starts)==9,'length-nine transcript')
+    for j,p in enumerate(POWERS):
+        cache.job(f'nine-{p}',[cache.compile('nine'),p],out=b''.join(nine[starts[j]:starts[j+1]]))
+    cache.job('check-nine',[cache.compile('check_nine')],
+              out=(EVIDENCE/'independent-nine.txt').read_bytes())
+    reference=(EVIDENCE/'catalog37.txt').read_bytes().splitlines(keepends=True)
+    checks=(EVIDENCE/'independent37.txt').read_bytes().splitlines(keepends=True)
+    for t in range(13):
+        lines=b''.join(x for x in reference if int(x.split()[1])==t)
+        path=cache.job(f'length37-{t}',[cache.compile('thirtyseven'),t],err=lines,
+                       out=(EVIDENCE/'q37-0.pairs').read_bytes() if t==0 else None)
+        cache.job(f'check37-{t}',[cache.compile('check37'),t],stdin=path,out=checks[t])
+    print('All 13 length-37 splits and both length-nine enumerations agree.')
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--cache',type=Path,default=ROOT/'.replay'/'exact')
+    for name in ('proof','catalog','closest','all'):
+        p.add_argument('--'+name,action='store_true')
+    args=p.parse_args()
+    from verify import verify
+    verify()
+    if not any((args.proof,args.catalog,args.closest,args.all)):
+        return
+    state=Replay(args.cache)
+    if args.proof or args.all:
+        proof(state)
+    if args.catalog or args.all:
+        catalog(state)
+    if args.closest or args.all:
+        state.python('closest',EVIDENCE/'separation.json',expected='closest.txt',
+                     inputs=[EVIDENCE/'separation.json'])
+    print('Selected exhaustive calculations completed and checked.')
+
+
+if __name__=='__main__':
+    main()
