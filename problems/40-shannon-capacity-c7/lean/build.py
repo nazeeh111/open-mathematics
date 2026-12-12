@@ -128,8 +128,17 @@ def main():
     if args.assembly_only:
         scan('Mass')
     elif args.books:
+        import gzip
+        witness=side or data/'code.json.gz'
+        raw=witness.read_bytes()
+        obj=json.loads(gzip.decompress(raw) if raw[:2]==b'\x1f\x8b' else raw)
+        keys=['2',*obj['books']]
         for k in selected:
-            scan('Book'+k)
+            if k not in keys:
+                raise ValueError('No primary book '+k)
+            for key in keys:
+                if key.split(',')[0]==k:
+                    scan('Book'+key.replace(',',''))
     else:
         scan(top)
     if args.through and args.through not in ordered:

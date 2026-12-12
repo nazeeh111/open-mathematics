@@ -136,7 +136,7 @@ def side_books(doc):
         sums[key]=(J,Q)
     print('factorpairs',sum(comb(len(f),2) for f in doc['factors']),'sidepairs',np,flush=True)
     return sums
-def reconstruct(sides,switches=()):
+def reconstruct(sides,switches=(),variants=None):
     if switches:
         assert tuple(map(len,[seed['N'],seed['A'],seed['D']]))==(322,19,26)
         cover(seed['N']|seed['A']|seed['D'])
@@ -236,7 +236,8 @@ def reconstruct(sides,switches=()):
                         rows[y].append((a['N'],b[z]))
             book=assemble(i,width,rows)
         blocks.append(book)
-    assert usage.keys()==sides.keys()
+    variants=variants or {}
+    assert set(usage)|set(variants)==set(sides) and not set(usage)&set(variants)
     reps=[]
     for j,ix in enumerate(layout['representations']):
         if len(ix)==1: reps.append(blocks[ix[0]])
@@ -248,20 +249,26 @@ def reconstruct(sides,switches=()):
     # An address descends one row and one position per step. Rebuild
     # signatures separately from the primary verifier. Ordinary polynomials
     # are counted without expanding their words.
-    if switches:
+    if switches or variants:
         swap={}
-        for address in switches:
-            assert len(address)%2 and all(type(z)==int and z>=0 for z in address)
-            token,*tail=address
-            assert token<len(codes)
-            key=tuple(zip(tail[::2],tail[1::2]))
-            assert key not in swap.setdefault(token,set())
-            swap[token].add(key)
+        for name,items in [(None,switches)]+list(variants.items()):
+            assert name is None or (name in sides and len(items)>0)
+            for address in items:
+                assert len(address)%2 and all(type(z)==int and z>=0 for z in address)
+                token,*tail=address
+                assert token<len(codes)
+                key=tuple(zip(tail[::2],tail[1::2]))
+                assert key not in swap.setdefault(token,{})
+                swap[token][key]=name
         def replace(p,paths):
             if not paths:
                 return p
             if p in special:
-                assert paths=={()} and p[0] in ('inside','outside')
+                assert set(paths)=={()} and p[0] in ('inside','outside')
+                if paths[()] is not None:
+                    q=(p[0],paths[()])
+                    assert q in mass and depth[q]==depth[p]
+                    return q
                 t=int(p[0]=='outside')
                 k=depth[p]
                 name=('plain',k,t)
@@ -276,7 +283,7 @@ def reconstruct(sides,switches=()):
             for path in paths:
                 u,v=path[0]
                 assert u<len(old) and v<len(old[u])
-            rows=[tuple(replace(y,{z[1:] for z in paths if z[0]==(u,v)})
+            rows=[tuple(replace(y,{z[1:]:val for z,val in paths.items() if z[0]==(u,v)})
                         for v,y in enumerate(row)) for u,row in enumerate(old)]
             return merge(('copy',len(mass)),depth[p],rows)
         for token,paths in swap.items():
@@ -296,7 +303,8 @@ def check(witness, report):
     sides=side_books(doc)
     assert {k:tuple(v) for k,v in report['side_counts'].items()} == sides
     assert doc.get('switches',[])==report.get('switches',[])
-    size=reconstruct(sides,doc.get('switches',[]))
+    assert doc.get('variants',{})==report.get('variants',{})
+    size=reconstruct(sides,doc.get('switches',[]),doc.get('variants'))
     assert int(doc['M']) == size == int(report['M'])
     floor=int(doc['lower'].replace('.',''))
     assert doc['lower']==report['lower'] and len(doc['lower'].split('.')[1])==30

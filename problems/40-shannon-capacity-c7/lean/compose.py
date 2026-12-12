@@ -2,7 +2,7 @@
 """Emit a straight-line separation proof for the 700-letter construction.
 
 The terminal trie groups identical suffix languages. The resulting theorem
-is parametric in the eight side codes. No imported theorem about an external
+is parametric in the supplied side codes. No imported theorem about an external
 certificate is assumed.
 """
 from collections import defaultdict
@@ -15,6 +15,8 @@ from generate import DATA, SEED, Path, read, Grammar, check, File, physical, sys
 class Plan:
     def __init__(self, g):
         self.g = g
+        self.keys = gen.ordered(g.sides)
+        self.inputs = "Choices" if any("," in key for key in self.keys) else "Inputs"
         self.kind, self.width, self.weight, self.pure = [], [], [], []
         self.parts, self.proofs = {}, {}
         self.lines = []
@@ -29,7 +31,7 @@ class Plan:
         self.kind.append(key)
         self.parts[key] = i
         arg = "s" if key[0] != "seed" else "_s"
-        self.lines.append(f"noncomputable def u{i} ({arg} : Inputs pal) : Piece pal {width} := {text}")
+        self.lines.append(f"noncomputable def u{i} ({arg} : {self.inputs} pal) : Piece pal {width} := {text}")
         return i
 
     def seed(self, a):
@@ -40,9 +42,10 @@ class Plan:
         return self.make(("seed",a),1,len(SEED[a]),t,expr)
 
     def side(self, op, name):
-        k=int(name)
+        k=int(name.split(',')[0])
+        code=gen.tag(name)
         j,q = self.g.sides[name]
-        return self.make((op,k),k,q if op=="outside" else j-q,2,f"{op} s.b{k}")
+        return self.make((op,code),k,q if op=="outside" else j-q,2,f"{op} s.b{code}")
 
     def prod(self,i,j):
         a,b=self.pure[i],self.pure[j]
@@ -129,7 +132,7 @@ class Plan:
         a,b=key[1:]
         left,right=self.label(a),self.label(b)
         op="mul_mark" if key[0]=="product" else f"glue_mark {self.cert(a,b)}"
-        self.lines.append(f"theorem tag{i} (s : Inputs pal) : Mark (u{i} s) {t} := {op} {left} {right}")
+        self.lines.append(f"theorem tag{i} (s : {self.inputs} pal) : Mark (u{i} s) {t} := {op} {left} {right}")
         return f"(tag{i} s)"
 
     def cert(self,i,j):
@@ -159,7 +162,7 @@ class Plan:
             p=(f"Seven.{rule} (u{a[1]} s) (u{a[2]} s) (u{b[1]} s) (u{b[2]} s) "
                f"{self.cert(a[c],b[c])}")
         name=f"z{i}_{j}"
-        self.lines.append(f"theorem {name} (s : Inputs pal) : Sep (u{i} s) (u{j} s) := {p}")
+        self.lines.append(f"theorem {name} (s : {self.inputs} pal) : Sep (u{i} s) (u{j} s) := {p}")
         self.proofs[i,j]=f"({name} s)"
         return self.proofs[i,j]
 
@@ -167,6 +170,13 @@ class Plan:
         check(self.width[root]==140 and self.weight[root]==self.g.mass,"bad trie")
         chunk=800
         deps=["Seeds","Pieces"]+(["Opposite"] if self.g.odd else [])
+        if self.inputs=="Choices":
+            decl=File("Choices","Seven",["Pieces"])
+            decl("structure Choices (p : Palette) where")
+            for key in self.keys:
+                decl(f"  b{gen.tag(key)} : Side p {int(key.split(',')[0])}")
+            decl.end()
+            deps.append("Choices")
         for i in range(0,len(self.lines),chunk):
             name=f"Assembly{i//chunk:02}"
             out=File(name,"Seven.A",deps+(["Marks"] if i==2*chunk else []))
@@ -175,8 +185,8 @@ class Plan:
             out.end()
             deps=[name]
         out=File("Assembly","Seven",deps)
-        out(f"noncomputable def construction (s : Inputs pal) := A.u{root} s")
-        out("""theorem universal (s : Inputs pal) : ∃ f : Fin (construction s).weight → Fin 700 → Fin 7,
+        out(f"noncomputable def construction (s : {self.inputs} pal) := A.u{root} s")
+        out(f"""theorem universal (s : {self.inputs} pal) : ∃ f : Fin (construction s).weight → Fin 700 → Fin 7,
     ∀ i j, i ≠ j → ∃ k, 1 < dist (f i k) (f j k) := finish (construction s) rfl""")
         out.end()
         print("pieces",len(self.width),"separation theorems",len(self.proofs),"modules",deps,flush=True)
@@ -186,9 +196,10 @@ class Plan:
         """Small local equalities keep the arithmetic independent of trie depth."""
         out=File("Mass","Seven",["Assembly","Weights"])
         out("open Seven.A")
-        out("structure Fits (s : Inputs pal) : Prop where")
-        for k in range(2,10):
-            j,q=self.g.sides[str(k)]
+        out(f"structure Fits (s : {self.inputs} pal) : Prop where")
+        for key in self.keys:
+            k=gen.tag(key)
+            j,q=self.g.sides[key]
             out(f"  out{k} : Weighs (outside s.b{k}) {q}")
             out(f"  inn{k} : Weighs (inside s.b{k}) {j-q}")
         for i,(kind,*args) in enumerate(self.kind):
@@ -202,20 +213,23 @@ class Plan:
                 a,b=args
                 lemma = 'product_weight' if kind=='product' else f'union_weight {self.cert(a,b)}'
                 proof=f"{lemma} (w{a} s h) (w{b} s h)"
-            out(f"private theorem w{i} (s : Inputs pal) ({arg} : Fits s) : "
+            out(f"private theorem w{i} (s : {self.inputs} pal) ({arg} : Fits s) : "
                 f"Weighs (u{i} s) {self.weight[i]} := {proof}")
-        out(f"theorem population (s : Inputs pal) (h : Fits s) : "
+        out(f"theorem population (s : {self.inputs} pal) (h : Fits s) : "
             f"(construction s).weight = {self.g.mass} := w{root} s h")
         out.end()
 
 
 def endpoint(g,proof):
     pins=read(DATA/"comparison.json")
-    out=File("Endpoint","Seven",["Mass",*["Book"+str(i) for i in range(2,10)]])
-    out("noncomputable def supply : Inputs pal := ⟨")
-    for k in range(2,10):
-        j,q=g.sides[str(k)]
-        out(f"  ⟨Book{k}.words, {j}, {q}, Book{k}.result⟩"+("," if k<9 else "⟩"))
+    keys=gen.ordered(g.sides)
+    structure="Choices" if any("," in key for key in keys) else "Inputs"
+    out=File("Endpoint","Seven",["Mass",*["Book"+gen.tag(i) for i in keys]])
+    out(f"noncomputable def supply : {structure} pal := ⟨")
+    for key in keys:
+        j,q=g.sides[key]
+        k=gen.tag(key)
+        out(f"  ⟨Book{k}.words, {j}, {q}, Book{k}.result⟩"+("," if key!=keys[-1] else "⟩"))
     out(f"def M : Nat := {g.mass}")
     out(f"def K : Nat := {pins['M']}")
     scaled=int(proof['lower'].replace(".",""))
@@ -237,7 +251,7 @@ if __name__=="__main__":
     gen.DEST=Path(sys.argv[1])
     gen.DEST.mkdir(exist_ok=True,parents=True)
     proof=read(Path(sys.argv[2]) if len(sys.argv)>2 else DATA/"verified.json")
-    g=Grammar(proof["side_counts"],proof.get("switches",[]))
+    g=Grammar(proof["side_counts"],proof.get("switches",[]),proof.get("variants"))
     obj=Plan(g)
     root=obj.trie(g.final)
     obj.write(root)

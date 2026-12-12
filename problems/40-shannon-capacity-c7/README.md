@@ -3,11 +3,11 @@
 **Verified lower bound.** There is a code of size [M](data/verified.json) in 700 coordinates with
 
 ```math
-3.258840827669264950321601070159
-< M^{1/700} < 3.258840827669264950321601070160.
+3.258840828519472217045278549235
+< M^{1/700} < 3.258840828519472217045278549236.
 ```
 
-The lower endpoint improves the [cycle 23 witness](data/comparison.json) of Casey-allard by more than $7.2923\cdot10^{-8}$ in rate. Both powers have dimension 700. The two exact counts satisfy $M^{700}>K^{700}$. The second decimal bounds this particular code. The all-powers ceiling is still [Lovász's](https://doi.org/10.1109/TIT.1979.1055985) $7\cos(\pi/7)/(1+\cos(\pi/7))$. The remaining interval has width between $0.058826379724830442411607227913257960$ and $0.058826379724830442411607227913257962$. The capacity remains open.
+The lower endpoint improves the [cycle 23 witness](data/comparison.json) of Casey-allard by more than $7.3773\cdot10^{-8}$ in rate. Both powers have dimension 700. The two exact counts satisfy $M^{700}>K^{700}$. The second decimal bounds this particular code. The all-powers ceiling is still [Lovász's](https://doi.org/10.1109/TIT.1979.1055985) $7\cos(\pi/7)/(1+\cos(\pi/7))$. The remaining interval has width between $0.058826378874623175687929748836812844$ and $0.058826378874623175687929748836812846$. The capacity remains open.
 
 [Lower-bound paper](paper/main.pdf) · [LaTeX](paper/main.tex) · [Tables](paper/numbers.tex) · [Source archive with the certificate](paper/arxiv.tar.gz)
 
@@ -96,15 +96,17 @@ D&=x_D r_N\sqcup v_{\rm in}r_A .
 
 Juxtaposition denotes an ordered Cartesian product. An own book uses the left operand's A and D as outside and N as inside. The remaining families keep their ordinary expansions. The checkers recursively verify every required separation in each union through the children, with base cases at the seed sets, the two parts of the same book, and an outside part against a pure even family. No general correctness assumption about an optimizer is needed.
 
-The seven variable books have 101, 120, 1,014, 8,031, 18,672, 19,875 and 22,405 rows. There are 7,709 distinct factors, 83,996,413 within-factor point pairs and 655,561,387 side-row pairs. All 22,001 terminal products use widths $(40,80,55,40,80,55,175,40,80,55)$. The check covers 242,011,000 terminal pairs. The population of the disjoint union is $M$. Its existence implies the displayed capacity lower bound by the definition of the supremum.
+The original seven variable books have 101, 120, 1,014, 8,031, 18,672, 19,875 and 22,405 rows. The two alternatives have 89 and 126 rows. There are 7,721 distinct factors, 84,446,138 within-factor point pairs and 655,573,178 side-row pairs. All 22,001 terminal products use widths $(40,80,55,40,80,55,175,40,80,55)$. The check covers 242,011,000 terminal pairs. The population of the disjoint union is $M$. Its existence implies the displayed capacity lower bound by the definition of the supremum.
 
-### Substitutions in the 175-coordinate column
+### Substitutions at individual occurrences
 
-There are two ways to use a side code at a particular occurrence. Its inside and outside parts can be used as supplied. Alternatively, use the even and odd portions of $X^k$. Their respective sizes are $(367^k+277^k)/2$ and $(367^k-277^k)/2$. They are disjoint subsets of one independent code. A physical outside part is also separated from the even portion by its defining condition.
+An occurrence can keep its original inside or outside part. The first kind of replacement uses the even and odd portions of $X^k$. Their respective sizes are $(367^k+277^k)/2$ and $(367^k-277^k)/2$. They are disjoint subsets of one independent code. A physical outside part is also separated from the even portion by its defining condition.
 
 The certificate records 43 replacements as paths in the field `switches`. The [list](search/switches.json) uses a token index followed by row and column pairs. Descend through the ordered summands at that token. At the last component use the ordinary even part in place of an inside part or the ordinary odd part in place of an outside part. This changes only that path in that token, in every terminal use of the token. All the other paths through a shared expression keep their separate meanings.
 
-Before these replacements the identical side books give a rate between $3.258840795535938242799773966346$ and that value plus $10^{-30}$. The controls test this interval and the gain from the replacements. Both verifiers check the resulting unions and all terminal pairs from scratch.
+Before these replacements the identical side books give a rate between $3.258840795535938242799773966346$ and that value plus $10^{-30}$. With exactly these 43 changes the rate lies strictly between $3.258840827669264950321601070159$ and the number greater by $10^{-30}$. The controls verify both brackets by integer powers.
+
+The second kind of replacement changes which book supplies a part. The field `variants` lists 100 addresses for an alternative code of length 15 and 12 for an alternative of length 20. All addresses refer to the original expression. The inside or outside designation stays the same. The two cuts lose 2,048 and 2,084,864 words in total size respectively, yet add 46,976 and 39,486,400 outside words. The latter count has greater weight in the selected contexts. Only parts of the same book are assumed to separate by the inside and outside rule. Multiple changes can affect one product, so the final count includes their interactions. Both verifiers check the resulting unions and all terminal pairs from scratch.
 
 ## What changed
 
