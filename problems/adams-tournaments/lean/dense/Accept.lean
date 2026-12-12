@@ -1,0 +1,64 @@
+import RankGap
+import Backwards
+open OMA.S_opg_adams_conjecture OMA.AdamBridge
+open Adam.Dense
+
+example {n : ℕ} (adj : Fin n → Fin n → Prop)
+    (hirr : ∀ i, ¬ adj i i) (ht : ∀ i j, i ≠ j → (adj i j ↔ ¬ adj j i)) :
+    (∃ a b, adj a b ∧ (cycles (reverse adj a b)).ncard < (cycles adj).ncard) ↔
+    ∃ w : Fin n × Fin n → ℝ, (∀ e ∈ arcSet adj, 0 ≤ w e) ∧
+      0 < ∑ e ∈ arcSet adj, w e *
+        ((pathCount adj e.2 e.1 : ℝ) - pathCount adj e.1 e.2 + 1) :=
+  weighted_iff hirr ht
+
+example {n : ℕ} (S : Fin n → Fin n → ℝ)
+    (skew : ∀ i j, S i j = -S j i) (a b : Fin n → ℝ) :
+    (∑ i, ∑ j, a i * proj S i j * b j) =
+    ∑ i, ∑ j, (a i - 1) * proj S i j * (b j - 1) :=
+  centered skew a b
+
+example {n : ℕ} (g : Fin n → Fin n → ℝ)
+    (cuts : ∀ s : Finset (Fin n), 0 ≤ ∑ i, ∑ j, g i j * cutPair s i j)
+    (t : Fin n → ℝ) (ht : ∀ i, 0 ≤ t i) :
+    0 ≤ ∑ i, ∑ j, g i j * max (t i - t j) 0 :=
+  directed_coarea g cuts t ht
+
+example {n : ℕ} (F : Finset (Fin n × Fin n)) (d : ℕ)
+    (hb : ∀ e ∈ F, e.2.val < e.1.val) :
+    d * F.card ≤ n*d*d + ∑ k ∈ Finset.range n, ∑ e ∈ F, crossing k e :=
+  distance_bound F d hb
+
+example {k m : ℕ} (hk : 1 ≤ k) (p : Fin k → ℕ)
+    (h : 8*k*k+1 < m+k+6*k) :
+    ∃ j, 0 < j ∧ j < m ∧ ∀ i, p i + (4*k-3) ≤ j ∨ j + (4*k-3) ≤ p i :=
+  chain_rank_cut hk p h
+
+example {n : ℕ} (adj : Fin n → Fin n → Prop)
+    (hirr : ∀ i, ¬ adj i i) (ht : ∀ i j, i ≠ j → (adj i j ↔ ¬ adj j i))
+    (hc : 0 < (cycles adj).ncard)
+    (ho : ∃ p : Equiv.Perm (Fin n), ∀ i j k, i < j → j < k →
+      adj (p k) (p j) → adj (p j) (p i) → adj (p k) (p i) → False) :
+    ∃ a b, adj a b ∧ (cycles (reverse adj a b)).ncard < (cycles adj).ncard :=
+  cyclic_backedge_descent hirr ht hc ho
+
+#print axioms OMA.AdamBridge.gain_identity_int
+#print axioms Adam.Dense.shortcut_descent
+#print axioms Adam.Dense.backedge_descent
+#print axioms Adam.Dense.cyclic_backedge_descent
+#print axioms Adam.Dense.matching_descent
+#print axioms Adam.Dense.weighted_bridge
+#print axioms Adam.Dense.weighted_descent
+#print axioms Adam.Dense.weighted_iff
+#print axioms Adam.Dense.row_zero
+#print axioms Adam.Dense.col_zero
+#print axioms Adam.Dense.arc_weight
+#print axioms Adam.Dense.centered
+#print axioms Adam.Dense.directed_coarea
+#print axioms Adam.Dense.skew_linearization
+#print axioms Adam.Dense.single_pair_constant
+#print axioms Adam.Dense.edge_span
+#print axioms Adam.Dense.span_identity
+#print axioms Adam.Dense.distance_bound
+#print axioms Adam.Dense.separated_prefix
+#print axioms Adam.Dense.chain_rank_cut
+#print axioms Adam.Dense.direct_slack

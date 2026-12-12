@@ -1,5 +1,17 @@
 # Ádám’s conjecture for tournaments
 
+[Paper (PDF)](dense-cuts.pdf) · [LaTeX](dense-cuts.tex) · [Source and certificates](dense-cuts-arxiv.tar.gz) · [Verification and references](dense-cuts.md) · [Lean 4](lean/dense/README.md)
+
+**Open in general, 12 December 2026.** Every nontransitive tournament through [order twelve](twelve.md) has an arc whose reversal strictly decreases the total number of simple directed cycles, counted once up to rotation. At arbitrary order, the [new reductions](dense-cuts.md) apply also to prime tournaments.
+
+Write $b(T)$ for the fewest backward arcs in a linear order. Every strong counterexample must have $b(T)>n/20$. Along any sequence of increasing orders it must also have $b(T)=o(n^2)$. In particular, a fixed positive linear lower bound on **either** minimum indegree or minimum outdegree suffices at large orders. Deleting $k$ vertices to obtain a transitive tournament would require $n\le 8k^2-6k+1$.
+
+For sufficiently large tournaments with uniformly dense cuts, maximizing a diagonal scaling quotient gives a single reversal decreasing every upper tail of lengths. In large regular tournaments every arc works and also decreases each length at least $\log_{\pi/2}n+8$. The leading constant is sharp. Large regular and near-regular modules have reversals working in every exterior.
+
+The [separator tests](basin-cuts.md) give six reversals that each strictly decrease **every length** in the prime examples of orders 18 and 27, where all three root reversals fail. Separate proofs cover an arbitrary number of separating vertices under degree conditions and cuts with dispersed backward arcs, even in the presence of exceptional vertices.
+
+## Earlier approaches
+
 [Odd-cycle packings](odd-packing.md) determine mixed-cycle reversal profiles, and reflected triangles give exact lengthwise descent in every surrounding tournament containing the reflected module.
 
 [Module size and exterior matchings](module-matching.md#high-cycle-lengths-and-arbitrary-upper-tails) force strict mean descent at the longest lengths and, for larger modules, in every upper tail.
@@ -24,7 +36,7 @@ In a [uniform random tournament](random-score-descent.md), asymptotically half t
 
 Every tournament of [directed clique number at most two](backedge-order.md) admits a strictly cycle-decreasing route to transitivity.
 
-**Partial results, 2 December 2026.** Every nontransitive tournament on at most eleven vertices has a cycle-reducing reversal. The same conclusion holds at arbitrary order if the vertices split into two transitive sets, if deleting at most three vertices leaves a transitive tournament, or if the tournament is round. The structural proofs produce a strict decrease for triangles and a weak decrease separately at each greater length. For cyclic Cayley tournaments the exact computation reaches order 19.
+**Earlier results, 2 December 2026.** Every nontransitive tournament on at most eleven vertices has a cycle-reducing reversal. The same conclusion holds at arbitrary order if the vertices split into two transitive sets, if deleting at most three vertices leaves a transitive tournament, or if the tournament is round. The structural proofs produce a strict decrease for triangles and a weak decrease separately at each greater length. For cyclic Cayley tournaments the exact computation reaches order 19.
 
 The unrestricted question remains unresolved in this investigation. The status check found the tournament statement listed as open. Thomassen's Theorem 1 gives counterexamples among oriented graphs. His construction leaves pairs nonadjacent, and his introduction explicitly singles out the tournament restriction. Adding the missing edges changes the cycle and reversal counts. [Open Problem Garden](https://www.openproblemgarden.org/op/adams_conjecture) · [Left to Solve, exact statement](https://lefttosolve.com/p/opg-adams-conjecture) · [Thomassen (2023)](https://doi.org/10.1016/j.jctb.2023.01.005)
 
@@ -59,6 +71,10 @@ The [one-vertex extension check](order-ten.md) starts from all 191,536 nine-vert
 ## Unrestricted order eleven
 
 The [double-extension census](eleven-degree-full.md) covers all order-eleven tournaments that survive strong-component, degree, and shortcut reductions. All 30,061,247 surviving encodings had a strictly decreasing incident reversal at the final vertex. An [independent score-sequence enumeration](eleven-degree.md) also shows that every edge of every regular eleven-vertex tournament decreases the count when reversed.
+
+## Unrestricted order twelve
+
+The [marked optimization](twelve.md) treats all remaining degree-four and degree-five cases. On the indicated marked arcs the sharp minimum decreases are 1,084 and 5,462 cycles. Independent integer counting covers the labelled masses and direct cycle counts check every extremal witness. The [smaller-order control](smaller.cpp) also gives a second route through eleven.
 
 ## Where the minimum-degree rule holds and fails
 
@@ -114,6 +130,8 @@ For a proper module M, consider the exterior vertices beaten by M and those beat
 
 ## Regular tournaments
 
+The [paper](dense-cuts.pdf) proves uniform strict descent of every upper tail at every arc of every sufficiently large regular tournament. The conclusion for individual lengths has a sharp logarithmic transition. The proof uses the derivative of a complex cycle-counting estimate. [Results and checks](dense-cuts.md)
+
 For regular tournaments of order at least five, the sum of all edge-reversal changes is negative separately at lengths four and five. This argument does not sum over all lengths: the clockwise tournament of order 13 already has a positive sum at length six. Exact all-length comparisons find a decreasing reversal at every edge in several tested regular families. [Identities, scope and reproducible counts](regular-sign.md)
 
 ## A bound for every nontransitive score sequence
@@ -124,7 +142,7 @@ Every regular two-vertex extension of a vertex-transitive tournament has a speci
 
 ## Remaining question
 
-A smallest counterexample would have at least twelve vertices, with all indegrees and outdegrees at least four, and it would remain strongly connected after any two vertex deletions. The bounded minimum-degree result at order ten has a counterexample at order twenty as a prescribed-pivot rule. Every vertex in it would have cyclic in- and out-neighborhoods, by the transitive-neighborhood argument and its edge-reversed dual. The missing step is to find descent even when every arc on a minimum cut has a shortcut and the backward arcs on every cut between two nonsingleton shores number at least six. The seven-vertex example already requires a different comparison from the length-preserving injection. None of the finite enumerations bounds the order of a smallest counterexample.
+A smallest counterexample would have at least thirteen vertices, with all indegrees and outdegrees at least four, and it would remain strongly connected after any two vertex deletions. The bounded minimum-degree result at order ten has a counterexample at order twenty as a prescribed-pivot rule. Every vertex in it would have cyclic in- and out-neighborhoods, by the transitive-neighborhood argument and its edge-reversed dual. The missing step is to find descent even when every arc on a minimum cut has a shortcut and the backward arcs on every cut between two nonsingleton shores number at least six. The seven-vertex example already requires a different comparison from the length-preserving injection. The open asymptotic case has subquadratic feedback arc number and no large region located by a positive limiting prefix cut. On every cut with $q>0$ backward arcs some vertex is incident to more than $\sqrt q/18$ of them. The [verification record](dense-cuts.md) gives the additional restrictions after deleting arbitrary vertices. None of the finite enumerations gives an upper bound on the order of a smallest counterexample.
 
 Nazeeh Abdul-Hadi specified the research question, cycle convention and verification requirements. Codex developed the partial arguments and implementations and ran the checks.
 

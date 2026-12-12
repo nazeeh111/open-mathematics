@@ -1,5 +1,7 @@
 # Lean finite check
 
+[Current Lean 4 verification](dense/README.md) connects the path counts to the actual arc sets of simple directed cycles. It proves the triangle-free backward order and matching cut cases, including existence of a decreasing reversal at arbitrary order. The earlier individual checks below use their own toolchains.
+
 Run `lean Finite.lean` with Lean 4.19.0 (standard library only).
 For each order through five the checker enumerates the complete bit vector of a labeled tournament and tries every bit flip until finding a strict decrease. The cycle recursion counts a closing arc whenever the current path returns by that arc to its least vertex. It also continues exploring longer paths. Removed interior vertices cannot repeat, and pairs of opposite arcs cannot occur, so every counted closure has length at least three. Every cycle determines exactly one such path by starting at its least vertex.
 

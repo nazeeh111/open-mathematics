@@ -1,6 +1,6 @@
 # Signs of reversal changes in regular tournaments
 
-Every single-edge reversal in a regular tournament removes a net one triangle. The analogous statement for the total over all lengths remains open in this investigation. Exact searches for a nondecreasing edge gave decreases throughout the tested regular examples, including every edge of the clockwise tournaments on 25, 35 and 47 vertices. Longer cycles can change in the opposite direction. On 13 vertices there is already a regular example with positive *mean* change at length six.
+Every single-edge reversal in a regular tournament removes a net one triangle. The [new paper](dense-cuts.pdf) proves the analogous statement for the total and every upper tail at sufficiently large orders. Its proof leaves the all-orders statement open. Exact searches for a nondecreasing edge gave decreases throughout the tested regular examples, including every edge of the clockwise tournaments on 25, 35 and 47 vertices. Longer cycles can change in the opposite direction. On 13 vertices there is already a regular example with positive *mean* change at length six.
 
 For a different unbounded family, a [paired regular extension](paired-extension.md) has a specified edge that decreases every length, independently of the orientations at its new base index.
 

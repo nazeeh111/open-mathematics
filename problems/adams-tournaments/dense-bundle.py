@@ -1,0 +1,119 @@
+"""Pack the manuscript and certificates. Compile only the extracted TeX.
+
+Python 3.12 or newer. For an offline Tectonic bundle use --bundle PATH.
+Ordinary XeLaTeX users can request --engine xelatex.
+"""
+import argparse
+import gzip
+import io
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tarfile
+import tempfile
+
+ROOT = Path(__file__).resolve().parent
+BASE = "dense-cuts"
+STAMP = 1797033600
+CPP = ("twelve", "smaller", "chain-moves", "cut-records", "basin-cuts")
+PY = ("twelve-audit", "basin-lengths", "dense-cuts", "dense-cuts-spectral",
+      "separator-transfer", "length-certificate", "exception-records", "selection-check",
+      "near-maximum")
+DATA = ("tournament_canonical.hpp", "extension-fragments.hpp", "score-basin-W.txt",
+        "score-basin-harden-all.txt", "score-basin-harden-check.txt",
+        "score-basin-check.txt", "dense-replay.sh")
+NOTE = """Reversal of one arc. The file dense-cuts.tex is self-contained.
+This directory holds the computer-assisted steps and finite controls.
+Use a C++17 compiler supporting __int128 and Python 3.10 or newer.
+Run sh dense-replay.sh full from this directory for a complete replay.
+The script leaves executables and regenerated transcripts under replay.*.
+Without full, the script checks the saved twelve-vertex transcript and a
+sparse control, skipping only the full twelve-vertex optimization.
+Set JOBS for the optimization, CXX for the compiler and PYTHON for Python.
+Use ordinary assertions. Do not enable NDEBUG or Python optimization.
+
+Outgoing masks have bit j set in row i exactly for i -> j.
+twelve and smaller cover the minimum-degree cases in the paper.
+twelve-audit checks the labelled masses and extremal cycle counts.
+basin-cuts verifies the table for words on the two separators.
+basin-lengths, dense-cuts and separator-transfer test the saved inputs.
+selection-check also tests the finite limitations of the ranking rule.
+near-maximum tests the prime family with a large increasing quotient.
+chain-moves, cut-records and exception-records test the finite cut identities.
+dense-cuts-spectral and length-certificate test the analytic identities
+at small sizes. They do not establish the asymptotic estimates.
+"""
+
+
+def contents():
+    options = {"process": {"compiler": "xelatex"},
+               "sources": [{"filename": BASE+".tex", "usage": "toplevel"}]}
+    files = {"00README.json": (json.dumps(options, indent=2)+"\n").encode(),
+             BASE+".tex": (ROOT/(BASE+".tex")).read_bytes(),
+             "anc/README.txt": NOTE.encode()}
+    for name in [*DATA, *(x+".cpp" for x in CPP), *(x+".py" for x in PY),
+                 *(x+".txt" for x in CPP+PY)]:
+        files["anc/"+name] = (ROOT/name).read_bytes()
+    return files
+
+
+def archive(files):
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w", format=tarfile.USTAR_FORMAT) as tar:
+        for name, data in sorted(files.items()):
+            info = tarfile.TarInfo(name)
+            info.size, info.mtime = len(data), STAMP
+            tar.addfile(info, io.BytesIO(data))
+    # No filename or local timestamp in the gzip header.
+    packed = io.BytesIO()
+    with gzip.GzipFile(fileobj=packed, mode="wb", mtime=0) as compressed:
+        compressed.write(buf.getvalue())
+    return packed.getvalue()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--engine", choices=["tectonic", "xelatex"], default="tectonic")
+    parser.add_argument("--bundle", type=Path)
+    parser.add_argument("--work", type=Path, default=ROOT/".build")
+    args = parser.parse_args()
+    if args.bundle and args.engine != "tectonic":
+        parser.error("--bundle requires Tectonic")
+    files = contents()
+    raw = archive(files)
+    args.work.mkdir(parents=True, exist_ok=True)
+    dest = Path(tempfile.mkdtemp(prefix="extracted-", dir=args.work.resolve()))
+    print(dest, flush=True)
+    with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as tar:
+        tar.extractall(dest, filter="data")
+    for name, data in files.items():
+        if (dest/name).read_bytes() != data:
+            raise SystemExit(f"Mismatch in {name}")
+    env = dict(os.environ, SOURCE_DATE_EPOCH=str(STAMP), FORCE_SOURCE_DATE="1")
+    if args.engine == "tectonic":
+        cmd = ["tectonic", "--untrusted", "--keep-logs", "-p"]
+        if args.bundle:
+            cmd += ["--only-cached", "-b", str(args.bundle.resolve())]
+        passes = 1
+    else:
+        cmd = ["xelatex", "-no-shell-escape", "-halt-on-error", "-interaction=nonstopmode"]
+        passes = 3
+    with (dest/"build.txt").open("wb") as log:
+        for _ in range(passes):
+            subprocess.run(cmd+[BASE+".tex"], cwd=dest, env=env,
+                           stdout=log, stderr=subprocess.STDOUT, check=True)
+    log = (dest/(BASE+".log")).read_text(errors="replace")
+    errors = re.findall(r"^.*(?:Warning:|Overfull|Underfull|undefined references|"
+                        r"Missing character|^! ).*$", log, re.MULTILINE)
+    if errors:
+        raise SystemExit("\n".join(errors))
+    shutil.copyfile(dest/(BASE+".pdf"), ROOT/(BASE+".pdf"))
+    (ROOT/(BASE+"-arxiv.tar.gz")).write_bytes(raw)
+    print("Verified archive contents and compiled the extracted source.")
+
+
+if __name__ == "__main__":
+    main()

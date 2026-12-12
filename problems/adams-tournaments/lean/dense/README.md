@@ -1,0 +1,28 @@
+# Lean 4 verification for arc reversal
+
+The [acceptance file](Accept.lean) uses the original finite tournament relation on `Fin n`. An arc reversal changes the two orientations of one unordered pair. A simple directed cycle is the **set of arcs** of a list with distinct vertices, length at least three and a closing arc. The successor of each vertex is determined by that set, so different starting positions count only once. [PathBridge.lean](PathBridge.lean) proves the path identity for this convention, including the correction for the direct arc.
+
+## What is proved
+
+* [Backwards.lean](Backwards.lean) proves strict cycle descent for a shortcut-free arc with a return triangle. It proves existence of a decreasing arc in **every nontransitive tournament having an order with triangle-free backward graph**. Two versions take respectively failure of transitivity and positive cycle count. The argument minimizes the number of backward pairs among admissible orders. If a longest backward arc has no return triangle, exchanging its endpoints in the order removes exactly one backward pair. The original tournament is unchanged. The file also proves descent on the specified cut when its backward arcs are a matching of size at least two.
+* [DenseCuts.lean](DenseCuts.lean) proves equivalence of descent with a strictly positive nonnegatively weighted sum of path margins. It recovers a witness in the support of the weights. It also proves the row and column identities for the circulation and the centered bilinear form.
+* [Estimates.lean](Estimates.lean) proves the finite directed coarea step, two linearization identities, the numerical derivative bound $244/325$, the sum of backward spans, and the distance inequality.
+* [RankGap.lean](RankGap.lean) proves the existence of a cut avoiding given ranks, specializes it to the quadratic chain bound, and proves the arithmetic implication of the one-letter counting inequality.
+
+The weighted and numerical lemmas are implications with their hypotheses displayed. Establishing those hypotheses in the analytic and counting arguments is part of the written paper. The complex asymptotics, rectangular decompositions, general separator and dispersed-cut counts, and exhaustive order-twelve computation have **not** been formalized. These files do not prove the unrestricted conjecture.
+
+## Rebuild
+
+Use the [toolchain](lean-toolchain) and the mathlib revision in [lakefile.toml](lakefile.toml). From this directory with elan and network access to mathlib and its cache, use
+
+```sh
+lake update
+lake exe cache get
+lake env sh replay.sh
+```
+
+With a matching Lean 4.33.1 toolchain and compiled mathlib plus its dependencies already on `LEAN_PATH`, run `sh replay.sh` directly. This is the route used for the recorded check. The [script](replay.sh) builds the local modules in dependency order into a fresh directory, rejects unexpected output and checks the full [axiom report](axioms.txt). The 21 printed declarations use only `propext`, `Classical.choice` and `Quot.sound`. No challenge declaration, `sorry`, custom axiom or native decision procedure is used here.
+
+## Attribution
+
+The definitions by @LordMike and the path comparison by @zaileron were adapted from the Apache-2.0 sources in [open-math-agents at 9e8d0eb](https://github.com/lefttosolve2/open-math-agents/tree/9e8d0ebeb5162e75324a19e809306f46e0fa937a), specifically the [statement](https://github.com/lefttosolve2/open-math-agents/blob/9e8d0ebeb5162e75324a19e809306f46e0fa937a/statements/opg-adams-conjecture.lean) and [proof of the arc-connectivity-three case](https://github.com/lefttosolve2/open-math-agents/blob/9e8d0ebeb5162e75324a19e809306f46e0fa937a/proofs/opg-adams-conjecture.R3.H1.lean). The adaptations and omissions are identified in the header. See [LICENSE-OMA](LICENSE-OMA). The order criterion is from the earlier [backedge argument](../../backedge-order.md). Nazeeh Abdul-Hadi set the problem and verification criteria. Codex developed the additional proofs and replay checks.
