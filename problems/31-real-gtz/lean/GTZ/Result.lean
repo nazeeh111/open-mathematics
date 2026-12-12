@@ -1,6 +1,7 @@
 import GTZ.Canonical
 import GTZ.Sharp
 import GTZ.Sound
+import GTZ.FrontierProof
 
 /-!
 Top-level statements for a real six-by-three isometry. In the universal
@@ -51,5 +52,14 @@ theorem equality_charts (h : 0 < Grid.check 121) (U : Rows) (hU : Uᵀ * U = 1) 
 theorem equality_everywhere (h : 0 < Grid.check 121) (U : Rows) (hU : Uᵀ * U = 1)
     (hn : ¬ Strict U) (σ : Split) (hd : (topRows U σ).det ≠ 0) : Tight U σ :=
   all_tight _ hU ((equality_test h U hU).mp hn) σ hd
+
+/-- The same quadratic form follows by checking the jobs in any initial
+partition. The native replay uses the value 12 for d. -/
+theorem gram_of_jobs (d : Nat)
+    (h : ∀ j ∈ (Grid.Frontier.plan d Grid.start 121).jobs, 0 < j.run)
+    (U : Matrix (Fin 6) (Fin 3) ℝ) (hU : Uᵀ * U = 1) :
+    ∃ f : Fin 3 ↪ Fin 6, ∀ x : Fin 3 → ℝ,
+      0 ≤ x ⬝ᵥ (((6:ℝ) • ((U.submatrix f id)ᵀ * U.submatrix f id) - 1) *ᵥ x) :=
+  gram_nonnegative (Grid.Frontier.check_decomposed d 121 h).1 U hU
 
 end GTZ
