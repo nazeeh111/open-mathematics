@@ -11,3 +11,9 @@ Public campaign and pending-proof checks found no exact competing claim. The [OR
 The google-deepmind/formal-conjectures main tree also returned no path containing “prophet”; open PR searches for “prophet” and “ordos” returned zero. These are name-based checks.
 
 On 5 December 2026 the [problem-specific catalogue record](https://raw.githubusercontent.com/ordos-problems/ordos-problems.github.io/main/api/problems/kunit-prophet-iid-monotonicity-in-T.json) still listed ORDOS-058 as open with zero submissions. A fresh search and rereading of the linked Evidence Press release found no general adjacent-horizon theorem or certified violation.
+
+## 11 December 2026
+
+The [ORDOS-058 record](https://github.com/ordos-problems/ordos-problems.github.io/blob/main/api/problems/kunit-prophet-iid-monotonicity-in-T.json) still marked the exact adjacent problem open at this check. The [Evidence Press repository](https://github.com/ipitchford/iid-multiunit-prophet-limits) addresses the fixed-capacity limit. [Yiheng Fang, hexagon:2612.00548v1](https://hexagonmath.org/pdf/2612.00548v1), Theorem 1, claims strict separation from the limit for every finite two-choice horizon and an inverse-horizon expansion. Page 2 explicitly leaves adjacent monotonicity open. Section 3.5 provides the contact and cancellation ideas credited in the [new paper](two-choice-tail/transfer.pdf). The proof here does not assume Fang's numerical results. A first-order expansion with an unspecified little-oh remainder cannot control adjacent differences of order $n^{-2}$.
+
+Searches of public papers, aiXiv, indexed proof threads and GitHub issues for the exact slug, the catalogue identifier and the two-choice adjacent comparison found no matching general proof or certified counterexample. The branch listing identified the pilot as the problem-specific branch. PR #1's original review concerned an earlier pilot commit. This is a bounded search, with no assertion of priority.

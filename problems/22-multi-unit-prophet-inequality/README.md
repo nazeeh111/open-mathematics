@@ -1,9 +1,10 @@
 # Adjacent horizons in the IID multi-unit prophet inequality
 
-**Partial result, 5 December 2026.** Nazeeh Abdul-Hadi selected ORdős Problem 58, specified the worst-case ratio over known iid laws and required a finite comparison with reproducible checks. The general inequality remains open in this investigation. The following comparisons are strict.
+**Partial result, 11 December 2026.** Nazeeh Abdul-Hadi selected ORdős Problem 58, specified the worst-case ratio over known iid laws and required a finite comparison with reproducible checks. The general inequality remains open in this investigation. The following comparisons are strict.
 
 | Capacity and horizon | Comparison | Evidence |
 | --- | --- | --- |
+| Two selections, $2\le T\le1000$ and $T\ge10^7$ | $v_{2,T+1}<v_{2,T}$ | [Paper](two-choice-tail/transfer.pdf) · [Certificates and remaining gap](two-choice-tail/) · [Submission archive](two-choice-tail/arxiv.tar.gz) |
 | One selection, every horizon | $v_{1,T+1}<v_{1,T}$ | [Scalar recurrence and balancing proof](single-unit.md) |
 | Every capacity, from $k$ to $k+1$ draws | $v_{k,k+1}<v_{k,k}=1$ | [Three-atom argument](coupling/README.md#endpoint-pairs) |
 | Every capacity, from $k+1$ to $k+2$ draws | $v_{k,k+2}<v_{k,k+1}$ | [Large capacities](near-capacity/README.md) · [Finite certificates](near-capacity/finite/README.md) · [Two-choice pilot](paper.pdf) |
