@@ -1,6 +1,8 @@
 # Compression and residue restrictions
 
-[Read the preprint](compression.pdf) · [LaTeX source](compression.tex) · [Source-only arXiv package](compression-arxiv.zip)
+[First preprint](compression.pdf) · [LaTeX source](compression.tex) · [Source-only arXiv package](compression-arxiv.zip)
+
+The [second paper](#equal-differences-in-binary-golay-agreement-sets) treats arbitrary labels and contains a separate computational proof.
 
 Let $S$ be the positions at which two binary sequences of length $2m$ agree. Throughout, the combined **aperiodic** autocorrelation vanishes at every positive lag. Negating or reversing the second row preserves the problem, so the results also apply to those choices of agreement.
 
@@ -75,3 +77,64 @@ The printed axiom checks use subsets of `propext`, `Classical.choice` and `Quot.
 The article uses `amsart`. Extract `compression-arxiv.zip` into an empty directory and run `pdflatex -no-shell-escape -halt-on-error compression.tex` three times there. The bibliography is embedded. The archived TeX source matches the tracked source. The PDF was built directly from that package with TeX Live 2026 and all 20 pages were inspected.
 
 Nazeeh Abdul-Hadi developed the research framework, selected and directed the investigation and specified the verification and publication requirements. OpenAI Codex developed the proofs, wrote and ran the checks, and drafted the paper.
+
+## Equal differences in binary Golay agreement sets
+
+[Second preprint](rounding.pdf) · [LaTeX](rounding.tex) · [Source-only arXiv package](rounding-arxiv.zip)
+
+Call a label on the agreement sites *affine* if it has the form $a s+b$. A Freiman homomorphism here is a label for which equal differences of sites imply equal differences of labels. The results apply also to the agreement sites after reversing a row.
+
+* Proposition 2.1 and Theorem 3.1 describe every nonaffine possibility without a sign assumption. The run boundaries come from rounding multiples of a rational slope. Corollary 3.2 counts the resulting normalized mirror masks exactly.
+* Theorem 5.2 extends the result on increasing order to **every** ordering when the length is four times an odd integer. A bijection to a consecutive interval preserving equal differences forces all runs to have the same length.
+* At odd half-length $m>1$, each odd divisor $d>1$ of $m$ forbids containment in $(d+1)/2$ terms of an arithmetic progression with step coprime to $d$ modulo $d$. Theorem 6.1 also excludes five-term progressions modulo nine for odd $m\ge9$. This bounds the number of masks to consider for nonaffine labels by $O(2^{m/11})$ for odd $m$.
+* Theorem 1.1 leaves only $m=5$ among odd half-lengths through 255 for a binary Golay pair with a nonaffine label. The paper gives an example. A pair at length 170 would have only affine labels. The theorem does not decide existence at 170.
+
+### Computational proof and checks
+
+Use Python 3.10 or later with assertions enabled. Run from the problem directory. The first two commands directly check the small mirror sets and the modulo-nine determinants. The next two validate stored records, recomputing the parameter counts and the column test totals and checking the hashes and control cases.
+
+~~~sh
+set -eu
+python3 compression/rounding.py
+python3 compression/nine_checks.py
+python3 compression/replay_rounding.py
+python3 compression/replay.py
+~~~
+
+The [arithmetic progression receipt](certified/rounding.json) records two independent traversals. After the theoretical exclusions the domain comprises 224,260,373 masks at 32 half-lengths. Both implementations count 75,206,050 after the first projection. Each leaves zero after its own final test. The [run-list receipt](certified/counts.json) compares two further traversals at odd half-lengths through 125. Complete reproduction of the zero counts requires running the native programs. Use distinct empty locations and a C++17 compiler with unsigned 128-bit integer support.
+
+~~~sh
+set -eu
+mkdir -p .run
+work=$(mktemp -d .run/verification.XXXXXX)
+python3 compression/replay_rounding.py --rebuild "$work/parameters" --jobs 4
+python3 compression/replay.py --rebuild "$work/runs"
+~~~
+
+[classes.cpp](classes.cpp) constructs occupied residue classes, checks reciprocal gcds at multiple projections, and solves the binary lag-incidence equations directly. [rounded.cpp](rounded.cpp) rounds boundaries, checks consistency between projected polynomial inverses and tests divisibility at the original positions. [extension.cpp](extension.cpp) uses each enumerator at 233 and 241 with the additional modulus-nine exclusion. For the earlier range, $d=9$ is actually tested. The stage counts for the intermediate projections need not coincide. Both methods run additional controls without arithmetic omissions at $m=5,9,\ldots,41$. Each finds exactly the two choices at $m=5$.
+
+[sweep.cpp](sweep.cpp) instead grows the runs by controlling weights of odd windows. [check_sweep.cpp](check_sweep.cpp) builds a table mapping differences of sites to differences of run numbers. The last section of the second paper justifies the shared omission in these two checks. In small cases [rounding.py](rounding.py) tests all 131,070 normalized mirror masks from $m=2$ through $17$, independently of the large scans. [nine_checks.py](nine_checks.py) checks 500 Sylvester determinants and the last four valuations by direct polynomial arithmetic.
+
+### Lean and independent review
+
+Use the same mathlib checkout as above. From the problem directory run
+
+~~~sh
+set -eu
+base="$PWD/compression"
+(
+  cd "$MATHLIB"
+  paths=$(lake env printenv LEAN_PATH)
+  export LEAN_PATH="$base:$paths"
+  for f in ArrayLifting RoundedBoundaries GraphSymmetry
+  do
+    lean -j1 -s 65536 -DwarningAsError=true --root="$base" -o "$base/$f.olean" "$base/$f.lean"
+  done
+)
+~~~
+
+[RoundedBoundaries.lean](RoundedBoundaries.lean) proves both directions of the equivalence of the odd-window condition and the scaled rounding inequalities. It includes the choice of an extremal bound, the induction over constraints, and the one-sided endpoint. [GraphSymmetry.lean](GraphSymmetry.lean) checks the polynomial implication in Lemma 5.1, deriving coprimality on the projection and lifting the relation at all powers of the projection ideal. It uses the stated polynomial and degree hypotheses. The reductions to these hypotheses, the counting and residue arguments, and the native searches remain outside Lean. The checks report only standard Lean axioms.
+
+Separate fresh-context reviews addressed the geometric proof, the arbitrary-order lemma, the valuations and the enumeration bounds. Review identified the unit root in Case IV, which the proof now counts explicitly. The cases $m\equiv\pm3\pmod9$ are removed by the prime restriction before the local calculations. The independent domain count was obtained before comparing the search outputs. These are internal checks. The papers have not been peer reviewed.
+
+Extract the source ZIP into an empty directory and run `pdflatex -no-shell-escape -halt-on-error rounding.tex` three times. The package contains the tracked source with its bibliography. The 15-page PDF was compiled directly from it and each page was inspected. Nazeeh Abdul-Hadi selected the problem, developed the research framework, directed the work and specified the verification and publication requirements. OpenAI Codex developed the proofs, ran the calculations, prepared the Lean files and drafted the second paper.

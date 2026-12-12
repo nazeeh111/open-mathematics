@@ -260,7 +260,7 @@ class Grammar:
     same book. The outside part separates from a pure even family. Opposite pure
     parities of the same length also separate.
     """
-    def __init__(self, sides, switches=()):
+    def __init__(self, sides, switches=(), variants=None):
         self.sides = sides
         self.weights, self.widths, self.rows, self.leaves = [], [], [], {}
         self.neutral = set()
@@ -278,10 +278,12 @@ class Grammar:
             self.add_node(*node)
         self.tokens = self.ports()
         groups={}
-        for p in switches:
-            check(type(p) is list and len(p)%2==1 and all(type(x) is int for x in p)
-                  and 0<=p[0]<len(self.tokens),"invalid token address")
-            groups.setdefault(p[0],[]).append(p[1:])
+        for key,paths in [(None,switches),*(variants or {}).items()]:
+            check(key is None or (key in sides and ',' in key and paths), "unused alternative")
+            for p in paths:
+                check(type(p) is list and len(p)%2==1 and all(type(x) is int for x in p)
+                      and 0<=p[0]<len(self.tokens),"invalid token address")
+                groups.setdefault(p[0],[]).append((p[1:],key))
         for i,paths in sorted(groups.items()):
             self.tokens[i]=self.substitute(self.tokens[i],paths)
         self.final = [tuple([self.tokens[i] for i in p[:-1]] +
@@ -313,15 +315,24 @@ class Grammar:
             return state
         if state in self.leaves:
             kind,name=self.leaves[state]
-            check(addresses==[[]] and kind in ("inside","outside"), "invalid replacement")
-            return self.ordinary_pair(self.widths[state]//5)[kind=="outside"]
+            check(len(addresses)==1 and not addresses[0][0] and kind in ("inside","outside"),
+                  "invalid replacement")
+            key=addresses[0][1]
+            if key is None:
+                return self.ordinary_pair(self.widths[state]//5)[kind=="outside"]
+            check(name==key.split(",")[0] and 5*int(name)==self.widths[state],
+                  "different widths")
+            j,q=self.sides[key]
+            check(0<=q<=j, "invalid alternative")
+            self.used.add(key)
+            return self.leaf(kind,key,self.widths[state],q if kind=="outside" else j-q)
         rows=[list(r) for r in self.rows[state]]
         branches={}
-        for path in addresses:
+        for path,key in addresses:
             check(len(path)>=2,"address ends above a leaf")
             i,j,*rest=path
             check(0<=i<len(rows) and 0<=j<len(rows[i]),"out-of-range address")
-            branches.setdefault((i,j),[]).append(rest)
+            branches.setdefault((i,j),[]).append((rest,key))
         for (i,j),tails in sorted(branches.items()):
             rows[i][j]=self.substitute(rows[i][j],tails)
         return self.union([tuple(r) for r in rows],tuple(self.widths[u] for u in rows[0]))
@@ -439,16 +450,17 @@ class Grammar:
         return [reps[i][c] for i, c in self.layout["tokens"]]
 
 
-def verify(factors, books, ten, m=None, bound=None, switches=()):
+def verify(factors, books, ten, m=None, bound=None, switches=(), variants=None):
     sides = side_counts(factors, books, ten)
-    g = Grammar(sides,switches)
+    g = Grammar(sides,switches,variants)
     check(set(sides) == g.used, f"unused side book {set(sides)-g.used}")
     if m is not None:
         check(g.mass == int(m), f"wrong mass {g.mass}")
     root = root_floor(g.mass)
     if bound is not None:
         check(root == bound, f"wrong root {root}")
-    return dict(**({'switches':switches} if switches else {}),dimension=700, M=str(g.mass), lower=root,
+    return dict(**({'switches':switches} if switches else {}),**({'variants':variants} if variants else {}),
+                dimension=700, M=str(g.mass), lower=root,
                 factors=len(factors), factor_pairs=sum(comb(len(f), 2) for f in factors),
                 side_pairs=sum(comb(len(b), 2) for b in books.values()),
                 side_counts=sides, states=len(g.rows), terminal_rows=len(g.final),
@@ -463,7 +475,7 @@ def unpack(doc):
 if __name__ == "__main__":
     import sys
     cert = read(sys.argv[1] if len(sys.argv) > 1 else DATA / "code.json.gz")
-    result = verify(*unpack(cert), cert["M"], cert["lower"], cert.get("switches",[]))
+    result = verify(*unpack(cert), cert["M"], cert["lower"], cert.get("switches",[]), cert.get("variants"))
     if len(sys.argv) == 1:
         check(json.loads(json.dumps(result)) == read(DATA / "verified.json"), "report differs")
         comp = read(DATA / "comparison.json")

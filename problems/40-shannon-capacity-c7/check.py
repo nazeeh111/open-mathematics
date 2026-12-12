@@ -50,7 +50,7 @@ def example():
 
 def main():
     doc = read(DATA / "code.json.gz")
-    report = verify(*unpack(doc), doc["M"], doc["lower"], doc.get("switches",[]))
+    report = verify(*unpack(doc), doc["M"], doc["lower"], doc.get("switches",[]), doc.get("variants"))
     check(json.loads(json.dumps(report)) == read(DATA / "verified.json"), "report")
     changes=doc["switches"]
     check(len(changes)==43,"number of substitutions")
@@ -58,7 +58,10 @@ def main():
     base=initial.mass
     decimal=3258840795535938242799773966346
     check(decimal**700 < base*10**21000 < (decimal+1)**700,"rate before substitutions")
-    check(base**700 < int(doc["M"])**700,"combined gain")
+    middle=Grammar(report["side_counts"],changes).mass
+    before=3258840827669264950321601070159
+    check(before**700 < middle*10**21000 < (before+1)**700,"rate with ordinary substitutions")
+    check(base**700 < middle**700 < int(doc["M"])**700,"successive gains")
     observed={}
     for token,*address in changes:
         s=initial.tokens[token]
@@ -74,8 +77,8 @@ def main():
     check(observed=={(0,2):[9,5],(0,3):[4,2],(0,4):[4,2],
                      (40,6):[4,1],(120,3):[8,4]},"switch table")
     check([5,11,1,0,0,2,0] in changes,"switch example")
-    reject(initial.substitute,initial.tokens[5],[[11,1,0,0,2,0]]*2)
-    reject(initial.substitute,initial.tokens[5],[[11,1]])
+    reject(initial.substitute,initial.tokens[5],[([11,1,0,0,2,0], None)]*2)
+    reject(initial.substitute,initial.tokens[5],[([11,1], None)])
     def simultaneous(paths):
         if not paths:
             return 0
@@ -90,6 +93,36 @@ def main():
     marks={t:simultaneous([p[1:] for p in changes if p[0]==t])
            for t in {p[0] for p in changes}}
     check(marks==dict.fromkeys([5,67,71,72,73,74],1),"switch additivity")
+    variants=doc["variants"]
+    check({k:len(v) for k,v in variants.items()}=={"3,alt":100,"4,alt":12},"variant counts")
+    combined=list(changes)
+    levels={}
+    for key,paths in variants.items():
+        combined.extend(paths)
+        for token,*address in paths:
+            s=initial.tokens[token]
+            width=initial.widths[s]
+            offset=0
+            for a,b in zip(address[::2],address[1::2],strict=True):
+                r=initial.rows[s][a]
+                offset+=sum(initial.widths[c] for c in r[:b])
+                s=r[b]
+            kind,name=initial.leaves[s]
+            check(key==name+",alt","variant label")
+            v=levels.setdefault((key,width,offset),[0,0])
+            v[("outside","inside").index(kind)]+=1
+    check(levels=={("3,alt",55,0):[1,1],("3,alt",80,45):[23,16],
+                   ("3,alt",175,85):[38,21],("4,alt",175,120):[8,4]},"variant table")
+    check(len({tuple(p) for p in combined})==155,"distinct addresses")
+    check(max(simultaneous([p[1:] for p in combined if p[0]==t]) for t in
+              {p[0] for p in combined})==2,"nonlinear substitutions")
+    t,*a=variants["3,alt"][0]
+    reject(initial.substitute,initial.tokens[t],[(a,"4,alt")])
+    reject(initial.substitute,initial.tokens[t],[(a,None),(a,"3,alt")])
+    # The two cuts sacrifice total mass to enlarge the outside part.
+    for k,dj,dq in [("3",2048,46976),("4",2084864,39486400)]:
+        j,q=report["side_counts"][k]
+        check(tuple(report["side_counts"][k+",alt"])==(j-dj,q+dq),"trade-off")
     old = read(DATA / "replays.json")
     check(old[next(reversed(old))]["M"] == read(DATA / "comparison.json")["M"], "wrong comparator")
     prev, length = 134753, 10

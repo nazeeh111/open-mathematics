@@ -41,7 +41,9 @@ def table(report, comparator, history, code):
     assert report['switches']==code['switches'] and len(code['switches'])==43
     assert n==int(code['M']) and report['lower']==code['lower']
     assert comparator['M']==history[next(reversed(history))]['M']
-    assert set(code['books'])==set(map(str,range(3,10)))
+    assert set(code['books'])==set(map(str,range(3,10)))|{'3,alt','4,alt'}
+    assert report['variants']==code['variants']
+    assert [len(code['variants'][v]) for v in ('3,alt','4,alt')]==[100,12]
     assert report['side_pairs']==sum(comb(len(rows),2) for rows in code['books'].values())
     assert report['factors']==len(code['factors'])
     assert report['factor_pairs']==sum(comb(len(points),2) for points in code['factors'])
@@ -78,9 +80,10 @@ def table(report, comparator, history, code):
     macro('FullCount',as_lines(n))
     macro('PriorCount',as_lines(k))
     rows=[]
-    for i in map(str, range(2,10)):
+    for i in ['2','3','3,alt','4','4,alt','5','6','7','8','9']:
         j,q = report['side_counts'][i]
-        rows.append(f"{i} & "+(r'\text{direct}' if i=='2' else groups(len(code['books'][i])))+
+        symbol=i.replace(",alt",r"^{\prime}")
+        rows.append(f"{symbol} & "+(r'\text{direct}' if i=='2' else groups(len(code['books'][i])))+
                     f" & {j} & {q}")
     macro("SideTable",'\\\\\n'.join(rows))
     prices=[]

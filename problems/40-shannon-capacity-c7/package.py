@@ -81,8 +81,8 @@ def entries(which):
 
 
 def release(which):
-    if which not in ('paper','trace-bound','inertia','tensor','rigidity'):
-        raise ValueError('choose paper, trace-bound, inertia, tensor or rigidity')
+    if which not in ('paper','trace-bound','inertia','tensor','rigidity','autocorrelation'):
+        raise ValueError('choose paper, trace-bound, inertia, tensor, rigidity or autocorrelation')
     out = ROOT/which
     work = ROOT/'.work'
     work.mkdir(exist_ok=True)

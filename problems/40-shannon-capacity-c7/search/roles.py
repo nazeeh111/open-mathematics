@@ -16,20 +16,20 @@ from replay import compress
 from verify import Grammar, check, root_floor
 
 
-def propose(sides, slot=6):
+def occurrences(sides, slots):
     g=Grammar(sides)
     weight=g.weights
     position=defaultdict(int)
     tokens=set()
+    uses=defaultdict(set)
     for parent in g.layout['parents']:
         for suffix in g.layout['templates'][parent[-1]]:
             term=parent[:-1]+g.layout['tail_triples'][suffix]
-            root=term[slot]
-            tokens.add(root)
-            position[root]+=prod(weight[g.tokens[x]] for j,x in enumerate(term) if j!=slot)
-    for i in tokens:
-        check(all(p[slot]==g.tokens[i] or g.tokens[i] not in p for p in g.final),
-              'token in two positions')
+            for slot in slots:
+                token=term[slot]
+                tokens.add(token)
+                uses[token].add(slot)
+                position[token]+=prod(weight[g.tokens[x]] for j,x in enumerate(term) if j!=slot)
 
     @cache
     def contains(x):
@@ -41,6 +41,8 @@ def propose(sides, slot=6):
     factors={}
     kinds={}
     costs={}
+    widths={}
+    multiples={}
     def branch(x,address,mult):
         if not contains(x):
             return None
@@ -53,6 +55,8 @@ def propose(sides, slot=6):
             delta=(367**k+(1 if kind=='inside' else -1)*277**k)//2-weight[x]
             check((delta>0)==(kind=='outside') and delta!=0,'unexpected sign')
             factors[i]=address
+            widths[i]=k
+            multiples[i]=mult
             kinds[i]=kind
             costs[i]=mult*delta
         else:
@@ -62,7 +66,7 @@ def propose(sides, slot=6):
                                  for b,y in enumerate(row)])
         return i
 
-    roots=[branch(g.tokens[i],[i],position[i]) for i in sorted(tokens,key=g.tokens.__getitem__)]
+    roots={i:branch(g.tokens[i],[i],position[i]) for i in sorted(tokens,key=g.tokens.__getitem__)}
     edges=set()
 
     @cache
@@ -88,9 +92,15 @@ def propose(sides, slot=6):
     for i,(_,children) in enumerate(nodes):
         if children:
             constrain(i,i)
-    for i,j in combinations((x for x in roots if x is not None),2):
-        if g.apart(nodes[i][0],nodes[j][0]):
+    for u,v in combinations(roots,2):
+        i,j=roots[u],roots[v]
+        if i is not None and j is not None and uses[u]&uses[v] and g.apart(nodes[i][0],nodes[j][0]):
             constrain(i,j)
+    return g,factors,kinds,costs,edges,widths,multiples
+
+
+def propose(sides, slot=6):
+    g,factors,kinds,costs,edges,widths,multiples=occurrences(sides,[slot])
     zeros=[i for i in factors if kinds[i]=='outside']
     ones=[i for i in factors if kinds[i]=='inside']
     rev={j:k for k,j in enumerate(ones)}
@@ -108,6 +118,45 @@ def propose(sides, slot=6):
           'linear prediction exact',new.mass-g.mass==predicted,flush=True)
     check(new.mass>g.mass,'no actual improvement')
     return proposal,g.mass,new.mass
+
+
+def place(sides, switches, candidates):
+    """Choose entire connected components of the comparison graph."""
+    g,paths,kinds,_,edges,widths,multiples=occurrences(sides,range(10))
+    excluded={tuple(p) for p in switches}
+    remaining={i for i in paths if tuple(paths[i]) not in excluded}
+    check(len(remaining)+len(excluded)==len(paths),'missing switch')
+    near=defaultdict(list)
+    for a,b in sorted(edges):
+        if a in remaining and b in remaining:
+            near[a].append(b)
+            near[b].append(a)
+    choices=defaultdict(list)
+    improvements=[]
+    while remaining:
+        u=min(remaining)
+        remaining.remove(u)
+        component=[u]
+        for i in component:
+            for v in near[i]:
+                if v in remaining:
+                    remaining.remove(v)
+                    component.append(v)
+        width=widths[u]
+        check(all(widths[i]==width for i in component),'width mismatch')
+        j,q=sides[str(width)]
+        x=sum(multiples[i] for i in component if kinds[i]=='outside')
+        y=sum(multiples[i] for i in component if kinds[i]=='inside')
+        bids=[(0,'')]
+        for name,(a,b) in candidates.items():
+            if name.split(',')[0]==str(width):
+                bids.append(((b-q)*(x-y)+(a-j)*y,name))
+        score,key=max(bids)
+        if score>0:
+            choices[key].extend(paths[i] for i in component)
+            improvements.append((key,len(component)))
+    print('occurrences',len(paths),'implications',len(edges),'components',improvements,flush=True)
+    return {key:sorted(value) for key,value in choices.items()}
 
 
 def main():

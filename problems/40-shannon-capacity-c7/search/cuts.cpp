@@ -120,7 +120,8 @@ Totals total(const List &rows) {
     for(auto &r:rows){auto [x,y]=weight(r);n+=x;q+=y;}
     return {n,q};
 }
-Num score(Totals t){return price*t.first+t.second;}
+int outsidePrice=1;
+Num score(Totals t){return price*t.first+outsidePrice*t.second;}
 
 bool hit(int a,int b,bool eq) {
     if(a==b)return true;
@@ -619,10 +620,12 @@ int columnCuts(int argc,char **argv){
 int main(int argc,char **argv){
     ios::sync_with_stdio(false);cin.tie(nullptr);
     if(argc>1&&string(argv[1])=="--columns")return columnCuts(argc-1,argv+1);
-    assert(argc==6);
+    assert(argc==6||argc==7);
     string base=argv[1];
     int depth=stoi(argv[2]),max_rows=stoi(argv[4]),max_flow=stoi(argv[5]);
     price=stoi(argv[3]);
+    if(argc==7)outsidePrice=stoi(argv[6]);
+    assert(outsidePrice>0&&price>0);
     init();
     List a=read_list(),b=read_list(),common;
     Totals start=total(a),alt=total(b);

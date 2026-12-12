@@ -348,8 +348,20 @@ def thin_checks(base,scope,n,ref,j,axis,plan):
     return path
 
 
-def side_book(k,rows,plans=None):
-    base="Book"+str(k)
+def tag(key):
+    # Distinct names for the roles, even when their dimensions agree.
+    head,*tail=key.split(',')
+    check(head in tuple(map(str, range(2,10))) and tail in ([],['alt']), 'unexpected side name')
+    return ''.join([head,*tail])
+
+
+def ordered(keys):
+    return sorted(keys,key=lambda x:(',' in x, int(x.split(',')[0]), x))
+
+
+def side_book(key,rows,plans=None):
+    k=int(key.split(',')[0])
+    base="Book"+tag(key)
     scope="Seven."+base
     reg={}
     codes=[[reg.setdefault(f,len(reg)) for f in row] for row in rows]
@@ -369,7 +381,7 @@ def side_book(k,rows,plans=None):
     def apart(i,j):
         return not (raw[i][1] & raw[j][0])
     cols=list(zip(*codes,strict=True))
-    hint=plans.get(str(k)) if plans else None
+    hint=plans.get(key) if plans else None
     if hint and (not split or hint['id']!=plan_id(cols)):
         hint=None
     axes=[]
@@ -451,9 +463,11 @@ def main():
     cert=read(args.data)
     fs=[factor(map(turn,f)) for f in cert["factors"]]
     ground()
-    for k in (args.widths or range(2,10)):
-        rows=split_ten() if k==2 else [tuple(fs[i] for i in row) for row in cert["books"][str(k)]]
-        side_book(k,rows,plans)
+    for key in ordered(['2',*cert['books']]):
+        if args.widths and int(key.split(',')[0]) not in args.widths:
+            continue
+        rows=split_ten() if key=='2' else [tuple(fs[i] for i in row) for row in cert["books"][key]]
+        side_book(key,rows,plans)
 
 
 if __name__=="__main__":
