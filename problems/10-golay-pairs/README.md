@@ -4,6 +4,14 @@
 
 [Read the paper](paper.pdf) · [LaTeX source](paper.tex) · [Portfolio entry](https://nazeeh111.github.io/research/golay-lengths/)
 
+## When can the agreement set be compressed?
+
+Let the agreement positions of a pair of length $2m$ be $s_0<\cdots<s_{m-1}$. If equal differences $s_j-s_i$ always give equal differences $j-i$, **all runs of agreement and disagreement have the same length**. Conversely these equal blocks allow a descent to length $m$ by grouping complete lag equations. The equal-block descent is due to Borwein and Ferguson. The necessity proof uses a determinant reduction for signed arrays.
+
+For odd $3\le d\le m$, the agreement set cannot fit in $(d+1)/2$ consecutive residue classes modulo $d$, with the sole exception $(m,d)=(5,3)$. At least four classes modulo five occur for $m\ge5$. For odd $m\ge7$, no four-term progression of nonzero step modulo seven contains the agreement set.
+
+[Preprint](compression/compression.pdf) · [LaTeX](compression/compression.tex) · [arXiv source package](compression/compression-arxiv.zip) · [Proof scope, Lean and independent checks](compression/)
+
 ## A necessary condition at every odd prime
 
 Suppose a smallest length outside the known family supports a pair. At every odd prime divisor, both the common polynomial factor and its complementary quotient must have **effective degree at least ten**. Effective degree is measured after cancelling reciprocal factors and dividing the occupied exponents by their common spacing. The proof classifies the finite binary languages through degree nine across all odd primes, then uses ordinary integer autocorrelations to exclude each language or descend to a smaller Golay pair.
