@@ -38,7 +38,13 @@ def inspect(a,b):
         require(all(type(i) is int and abs(i) in {1,3} for i in x))
         require(sum(x)==1)
         y=[sum(x[i::37]) for i in range(37)]
-        require(y==[1]+[(-1)**t*(3 if i in qr else -3) for i in range(1,37)])
+        character=[1]+[(-1)**t*(3 if i in qr else -3) for i in range(1,37)]
+        special=sorted(sum(a[s::3]) for s in range(3))==[-5,-5,11]
+        require(y[0]==1 and (y!=character)==special)
+        if special:
+            # At 256 only the differences between the t-rows are H9-fixed.
+            for j in range(111):
+                require(x[j]-x[(j+37)%111]==x[j*7%111]-x[(j*7+37)%111])
         require(all(x[i]==x[10*i%111] for i in range(111)))
 
 
@@ -120,7 +126,7 @@ def verify(data):
         require(mark in expected)
         expected.remove(mark)
         z=lower(pair)
-        require(z>0)
+        require(z>=2**217)
         print(*mark,z.bit_length()-1,z)
         out.append(z)
     require(not expected)

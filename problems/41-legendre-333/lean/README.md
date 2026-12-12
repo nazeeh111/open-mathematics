@@ -1,5 +1,17 @@
 # Lean coverage
 
+The final theorem [common_multiplier_groups](Common.lean) states that
+for any `IsPair a b` the full set of units admitting an independent
+affine symmetry on each row is one of
+
+\[
+\{1\},\quad \{1,73\},\quad \{1,10,100\},\quad
+\{1,121,322\},\quad \{1,211,232\}.
+\]
+
+Its conclusion is an equality expressed by a membership equivalence
+for every residue. It does not assume a nontrivial symmetry.
+
 Lean 4.19.0 with Mathlib v4.19.0. The dependency manifest pins Mathlib
 to `c44e0c8ee63ca166450922a373c7409c5d26b00b`.
 
@@ -21,15 +33,20 @@ the resulting modules. See the [axiom report](../evidence/lean-axioms.txt).
 | [Counts](Counts.lean) | Each negative support has size 166 and the full lag equations are equivalent to combined directed difference counts of 165, given the signs and sums. |
 | [Kernel](Kernel.lean) | No first sign row invariant under multiplication by 112 can have a partner. Its partner's multiplier group is unrestricted. |
 | [Jacobi](Jacobi.lean) | The two integer identities for the 18 weights and the exact 512-mask test for period three. |
-| [Check](Check.lean) | A downstream application of compression and the axiom queries. |
+| [Modular](Modular.lean) | Powers and products of multipliers, their images under projection, and the common reduction modulo three. |
+| [Fourth](Fourth.lean) | The common order-four obstruction in the cyclic algebra modulo 167. |
+| [Nine](Nine.lean) and [SixOrbit](SixOrbit.lean) | The iterated projections, the two nontrivial actions on nine rows and the order-six orbit congruences. |
+| [SixData](SixData.lean), [SixResidues](SixResidues.lean) and [SixConnect](SixConnect.lean) | The energy and two-lag tests modulo seven and their application to every lift of the order-six action. |
+| [Coverage](Coverage.lean) and [Common](Common.lean) | The finite cover by powers, removal of translations and the exact list of possible common groups. |
+| [Check](Check.lean) | A downstream application of compression, the classification and the axiom queries. |
 
 The only dependencies reported for the queried proofs are the standard
 kernel principles `propext`, `Classical.choice` and `Quot.sound`, or a
 subset of these. The finite tests use kernel reduction.
 
 `Exists333` is a definition. Neither it nor its negation is proved.
-The algebraic number theory, exhaustive searches, lattice and sign
-certificates, and the group classification in the manuscript remain
-outside the formalization. The common-order-nine theorem in Lean has a
+The ideal descent, large search computations, lattice and sign
+certificates, and the upper bound for the individual multiplier
+groups remain outside the formalization. The order-nine exclusion in Lean has a
 symmetry hypothesis on **both** projected rows. The separate one-row
 result is proved in the manuscript.

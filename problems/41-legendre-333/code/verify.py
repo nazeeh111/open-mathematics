@@ -13,11 +13,17 @@ import runpy
 
 import check_pair
 import check_partial
+import check_fibers
+import fibers
+import four
+import lift_check
 from lift import check as check_projection, project, demand
 import graphs
+import paley_check
 import residuals
 import separation
 import six
+import six37
 import symmetric_check
 import verify_joins
 import walk_search
@@ -71,13 +77,59 @@ def witnesses():
             demand(sign['bad_unit_lags']==errors and sign['correlations']==lags[name])
             demand(graphs.defects(*pair)==[s for s in full['failed_lags'] if s<=166])
         if name=='trivial':
-            text=(D/'paper'/'limits.tex').read_text()
+            text=paper_source('limits.tex')
             raw=re.findall(r"^[-+]{37}$",text,re.MULTILINE)
             want=[''.join('+' if c==1 else '-' for c in x) for x in pair]
             demand(len(raw)==18 and [''.join(raw[:9]),''.join(raw[9:])]==want)
             demand(lags[name][2]==14)
     print("eight marginal examples checked, six also pass all 116 nonunit lags")
     graphs.verify(record('graphs.json'))
+
+
+def paper_source(name):
+    # The arXiv bundle has the supporting code and data inside anc/.
+    path=D/'paper'/name
+    if not path.is_file():
+        path=D.parent/name
+    return path.read_text()
+
+
+def margins():
+    data=record('blocks.json')
+    got=StringIO()
+    with redirect_stdout(got):
+        second=check_fibers.verify(data)
+    demand(got.getvalue()==(E/'block-bounds.txt').read_text(),"margin transcript")
+    demand(second==[fibers.bound(p) for p in data],"lift counts disagree")
+    src=paper_source('block-data.tex')
+    words=re.findall(r"\\texttt\{([0-3]{39})\}",src)
+    exponents=list(map(int,re.findall(r"\} & (\d+)\\\\",src)))
+    demand(exponents==[z.bit_length()-1 for z in second],"printed exponents")
+    idx=[12]*37
+    for j in range(36):
+        idx[pow(2,j,37)]=j%12
+    demand(len(words)==2*len(data))
+    for i,x in enumerate(v for p in data for v in p):
+        z=words[i]
+        expanded=[2*int(z[3*((idx[j%37]+1)%13)+j%3])-3 for j in range(111)]
+        demand(x==expanded,"printed block disagrees with data")
+    # Recover the non-character example a second time, from the printed
+    # difference and column-sum description in a different section.
+    section=paper_source('character.tex').split('Constructing the missing projection}')[-1]
+    section=section.split(r'\subsection{',1)[0]
+    marks=re.findall(r'\((-?\d+),(-?\d+)\)',section)
+    sums=re.findall(r'M_[AB]&=\(([0-9,-]+)\)',section)
+    demand(len(marks)==10 and len(sums)==2)
+    special=next(p for p in data if project(p[0],3)==[-5,-5,11])
+    for r,x in enumerate(special):
+        m=list(map(int,sums[r].split(',')))
+        demand(len(m)==12)
+        for j in range(37):
+            a,b=map(int,marks[5*r+(idx[j]%4 if j else 4)])
+            col=[x[(37*t+75*j)%111] for t in range(3)]
+            demand(sum(col)==(m[idx[j]] if j else 1))
+            demand((col[0]-col[2],col[1]-col[2])==(2*a,2*b))
+    print("confirmed",len(data),"compatible pairs and all printed lift bounds")
 
 
 def nine():
@@ -146,9 +198,23 @@ def verify():
     check_output('audit.py','audit.txt')
     verify_joins.verify(E)
     symmetric_check.verify()
+    four.verify()
+    table=re.findall(r"\\texttt\{([0-9]{10})\}&\\texttt\{([0-9]{37})\}",paper_source('four.tex'))
+    demand(len(table)==6 and {k:four.entries(v) for k,v in table}==record('four-partners.json'),
+           "printed order-four table")
     separation.verify(E/'separation.json')
     nine()
     counts()
+    six37.verify()
+    import mixed,classified
+    mixed.verify()
+    classified.verify()
+    check_output('normalized9.py','normalized9-bounds.txt')
+    check_output('centers.py','centers.txt')
+    check_output('other_centers.py','other-centers.txt')
+    paley_check.verify()
+    lift_check.verify()
+    margins()
     witnesses()
     residuals.verify()
     walks()

@@ -1,7 +1,7 @@
 """Resumable exact replay. Each completed part is checked against its transcript.
 
-Default: the certificate checks only. Add --proof, --catalog, --closest or
---all for the named exhaustive calculations. Sign searches are separate.
+Default: the certificate checks only. Select exhaustive calculations
+with --proof, --catalog, --descent, --closest, --paley, --lifts or --all.
 """
 import argparse
 from hashlib import sha256
@@ -53,7 +53,10 @@ class Replay:
         cpp=CODE/(program+'.cpp')
         args=[self.cxx,'-std=c++17','-O3','-Wall','-Wextra','-Wpedantic']
         version=subprocess.check_output([self.cxx,'--version'])
-        key=sha256(cpp.read_bytes()+str(args).encode()+version).hexdigest()[:20]
+        inputs=cpp.read_bytes()
+        if b'"trits.hpp"' in inputs:
+            inputs+=(CODE/'trits.hpp').read_bytes()
+        key=sha256(inputs+str(args).encode()+version).hexdigest()[:20]
         path=self.folder/(program+'-'+key)
         mark=path.with_suffix('.sha256')
         if not path.is_file() or not mark.is_file() or digest(path)!=mark.read_text():
@@ -137,6 +140,14 @@ def proof(cache):
         counts=verify_joins.ledger(observed,expected,kind)
         print(prog,len(observed),counts,'no solutions')
     cos=cache.python('cosines',expected='cosines.txt')
+    import four
+    cases=json.loads((EVIDENCE/'four.json').read_text())['screen']
+    lines=''.join(' '.join(map(str,[*four.entries(k),n]))+'\n' for k,(n,_) in sorted(cases.items()))
+    cache.job('quartic-screen',[cache.compile('four')],stdin=cos,
+              out=(lines+'counts 5146020 571780 7702 3\n').encode())
+    cache.job('quartic-partitions',[sys.executable,'-B',CODE/'four.py','--enumerate'],
+              sources=[CODE/'four.py',CODE/'separation.py',CODE/'cosines.py'],
+              out=('rounded 7705 positive norm 7702\n'+lines).encode())
     rows=cache.job('small-profiles',[cache.compile('symmetric9')],
                    out=(EVIDENCE/'symmetric9.txt').read_bytes())
     for prog in ('symmetric','symmetric_alt'):
@@ -153,6 +164,10 @@ def proof(cache):
 
 
 def catalog(cache):
+    import centers
+    centers.replay(cache)
+    cache.job('normalized9',[cache.compile('normalized9')],
+              out=(EVIDENCE/'normalized9.txt').read_bytes())
     nine=(EVIDENCE/'nine.txt').read_bytes().splitlines(keepends=True)
     starts=[j for j,v in enumerate(nine) if v.startswith(b'power ')]+[len(nine)]
     require(len(starts)==9,'length-nine transcript')
@@ -162,29 +177,43 @@ def catalog(cache):
               out=(EVIDENCE/'independent-nine.txt').read_bytes())
     reference=(EVIDENCE/'catalog37.txt').read_bytes().splitlines(keepends=True)
     checks=(EVIDENCE/'independent37.txt').read_bytes().splitlines(keepends=True)
+    all37=[]
     for t in range(13):
         lines=b''.join(x for x in reference if int(x.split()[1])==t)
         path=cache.job(f'length37-{t}',[cache.compile('thirtyseven'),t],err=lines,
                        out=(EVIDENCE/'q37-0.pairs').read_bytes() if t==0 else None)
         cache.job(f'check37-{t}',[cache.compile('check37'),t],stdin=path,out=checks[t])
+        all37.append(path)
+    import six37
+    six37.subset(all37)
     print('All 13 length-37 splits and both length-nine enumerations agree.')
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--cache',type=Path,default=ROOT/'.replay'/'exact')
-    for name in ('proof','catalog','closest','all'):
+    for name in ('proof','catalog','descent','closest','paley','lifts','all'):
         p.add_argument('--'+name,action='store_true')
     args=p.parse_args()
     from verify import verify
     verify()
-    if not any((args.proof,args.catalog,args.closest,args.all)):
+    if not any((args.proof,args.catalog,args.descent,args.closest,args.paley,args.lifts,args.all)):
         return
     state=Replay(args.cache)
     if args.proof or args.all:
         proof(state)
     if args.catalog or args.all:
         catalog(state)
+    if args.descent or args.all:
+        import mixed,classified
+        mixed.replay(state)
+        classified.replay(state)
+    if args.paley or args.all:
+        import paley_check
+        paley_check.replay(state)
+    if args.lifts or args.all:
+        import lift_check
+        lift_check.replay(state)
     if args.closest or args.all:
         state.python('closest',EVIDENCE/'separation.json',expected='closest.txt',
                      inputs=[EVIDENCE/'separation.json'])
