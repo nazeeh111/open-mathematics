@@ -63,3 +63,5 @@ Separate fresh-context Codex reviews reconstructed the spectral reduction, the e
 ## Lean 4 coverage
 
 The mathematical proof uses the two programs in the source archive. Lean checks parts of the argument separately. In particular, neither a statement of the problem nor a successful native program run is counted as a kernel proof of the unrestricted bound. The C++ tree is external.
+
+The [Lean project](lean/) checks the spectral and minor identities, normalization, rational multipliers, local vanishing argument and interval rules. Its [acceptance module](lean/Acceptance.lean) checks the quantifiers and the standard axiom dependencies. The theorem that assembles these parts is conditional on the geometric covering step. The [formal coverage guide](lean/README.md) describes the scope of each module.
