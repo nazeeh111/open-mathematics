@@ -43,7 +43,7 @@ The index covers 41 numbered questions and four unnumbered questions. [20 · Res
 | [35](#m35) | Broom maximizers in ornamentation lattices | — |
 | [36](#m36) | Nice gluing for four-generator numerical semigroups | — |
 | [37](#m37) | Even-cycle decompositions of triangle-free 4-regular graphs | — |
-| [38](#m38) | Rank-one 6×6 matrix recovery with 19 measurements | — |
+| [38](#m38) | Rank-one 6×6 matrix recovery with 19 measurements | [Verified prior resolution · yes](problems/38-rank-one-recovery/) |
 | [39](#m39) | Birch–Swinnerton-Dyer rank conjecture | — |
 | [40](#m40) | Shannon capacity of the seven-cycle | — |
 | [41](#m41) | Length-333 Legendre pairs | — |
@@ -592,6 +592,8 @@ Determine whether every language accepted in nondeterministic polynomial time ha
 **Scope and resolution.** Equivalently, is there a 17-dimensional real subspace of $\mathbb R^{6\times6}$ whose nonzero elements all have rank at least three? Differences of two matrices of rank at most one are exactly the matrices of rank at most two. A construction must exclude all such nonzero differences in the kernel. An impossibility proof must cover every real measurement family.
 
 **Sources:** [Xu, §5](https://arxiv.org/abs/2506.17572v2) · [Low-rank recovery reference](https://arxiv.org/abs/1505.07204) · [Open Problems in Numerical Linear Algebra, RA-17](https://github.com/ajt60gaibb/OpenProblemsInNLA/tree/main/randomized-and-low-rank-approximation/RA-17).
+
+**Verified prior resolution, 12 December 2026.** Yes. [Wenchang Yang and Yi Wang, Theorem 5.1](https://hexagonmath.org/pdf/2612.01101v1#page=20) gives $M(6,4)\ge17$ since $\Delta(6,4)=1764$ is even. Corank below four is rank at least three. The [explicit verification](problems/38-rank-one-recovery/) gives 19 real measurements and excludes every nonzero real common zero of the $3\times3$ minors in their kernel. This settles the stated case only. RA-17 asks for the minimum in all dimensions and ranks.
 
 <a id="m39"></a>
 
