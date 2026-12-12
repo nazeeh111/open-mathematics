@@ -24,6 +24,12 @@ $\mathcal O_p(C_7^{\boxtimes d})=(7/2)^d$. This also covers the extension to $0<
 
 For Hermitian weighted adjacency matrices whose entries depend only on the difference vector, let $I_d$ be the optimum inertia bound on $\alpha(C_7^{\boxtimes d})$. Then $I_d^{1/d}\to 5$. No permutation symmetry is assumed. The proof uses Ramsey's theorem and a finite set of exact integration rules. The two checkers verify these rules in different bases and cover all 5,040 orderings. This is a limitation of the method. With arbitrary weights an elementary clique cover already gives a limsup at most $7/2$.
 
+## Tensor powers on constant-composition codes
+
+[Paper](tensor/main.pdf) · [LaTeX](tensor/main.tex) · [Source archive](tensor/arxiv.tar.gz)
+
+Consider tensors whose powers restrict to nonsingular diagonals on every code in which all words have the same symbol counts. The paper gives a finite test for this property. It proves that geometric rank is at least the Haemers minrank over the algebraic closure. The result extends [Mergen's clique-fitting bound](https://www.gokhanmergen.com/agentic-information-theory/papers/haemers-quantum-functional-barrier.html) to this larger class. On the seven-cycle the optimal exponential rate is $7/2$ when one optimizes on each strong power or its largest composition class separately. For powers of a single admissible matrix on largest classes the optimum is $7/2^{6/7}$. Both values concern limits of the method.
+
 ## Verify without search
 
 Run these commands in this directory using Python 3.11 or later. The certificate and its inputs are included.

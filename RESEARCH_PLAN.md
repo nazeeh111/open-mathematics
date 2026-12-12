@@ -641,6 +641,8 @@ The [thirteen exact replays](problems/40-shannon-capacity-c7/data/replays.json) 
 
 **Inertia bounds.** The [translation-invariant inertia theorem](problems/40-shannon-capacity-c7/inertia/main.pdf) determines the exponential rate of the best Cvetković bound with arbitrary Hermitian weights depending on the difference vector. That rate is $5$. The proof uses a general entropy formula and [nine exact degree-ten identities](problems/40-shannon-capacity-c7/inertia/). The restriction to translation-invariant weights is essential. [Source archive](problems/40-shannon-capacity-c7/inertia/arxiv.tar.gz).
 
+**Tensor powers.** The [geometric rank theorem](problems/40-shannon-capacity-c7/tensor/main.pdf) applies to any tensor whose powers restrict to nonsingular diagonals on all constant-composition codes. Optimizing separately on successive powers gives the regularized Haemers minrank rate, $7/2$ on the seven-cycle. Restricting powers of one fixed admissible matrix to the largest composition classes gives optimum $7/2^{6/7}$. [Source archive](problems/40-shannon-capacity-c7/tensor/arxiv.tar.gz).
+
 **Remaining question.** A code of size $L$ in $d$ coordinates improves this rate precisely if $L^{700}>M^d$. A better ceiling must cover every positive power. Matching bounds would determine the capacity.
 
 <a id="m41"></a>
