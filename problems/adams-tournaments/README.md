@@ -10,6 +10,12 @@ For sufficiently large tournaments with uniformly dense cuts, maximizing a diago
 
 The [separator tests](basin-cuts.md) give six reversals that each strictly decrease **every length** in the prime examples of orders 18 and 27, where all three root reversals fail. Separate proofs cover an arbitrary number of separating vertices under degree conditions and cuts with dispersed backward arcs, even in the presence of exceptional vertices.
 
+## A dense part in an arbitrarily large tournament
+
+[Follow-up paper](unbounded-shores.pdf) · [LaTeX](unbounded-shores.tex) · [Source and tests](unbounded-shores-arxiv.tar.gz) · [Verification](unbounded-shores.md)
+
+In any counterexample, an induced part of order $h$ with fixed positive density each way across all its cuts needs at least $c h^{3/2}$ outgoing and as many incoming arcs for large $h$. It also needs linearly many paths leaving and returning to it, with disjoint interiors and distinct starts and ends. The proof has no bound on the rest of the tournament. An explicit strong prime family with only linearly many backward arcs in one order illustrates the stronger quadratic boundary test for a regular part.
+
 ## Earlier approaches
 
 [Odd-cycle packings](odd-packing.md) determine mixed-cycle reversal profiles, and reflected triangles give exact lengthwise descent in every surrounding tournament containing the reflected module.

@@ -10,6 +10,8 @@ $$
 $$
 A successful reversal has $\Delta_e<0$. The argument applies separately to each cyclic strong component since all arcs between components point forward in a common order.
 
+The [companion paper](unbounded-shores.md) gives further local restrictions, including a linear lower bound on the excursion number and a lower bound of order $h^{3/2}$ on the boundary of a dense part in a counterexample. It permits arbitrarily large exteriors.
+
 ## What would a counterexample have to look like?
 
 Write $b(T)$ for the minimum number of backward arcs over all linear orders and $k(T)$ for the fewest vertices whose deletion leaves a transitive tournament. Theorems 11.1 and 12.1 give, along any sequence of strong counterexamples of increasing order,
@@ -81,7 +83,7 @@ The same [script](dense-replay.sh) works directly in this directory. Use Python 
 | [dense-cuts-spectral.py](dense-cuts-spectral.py), [length-certificate.py](length-certificate.py) | Exact small-order checks of signs in the scaling derivative and of the polynomial and path-marking identities on 55 marked arcs. These check the identities without providing a numerical threshold for the limit theorems. [Spectral transcript](dense-cuts-spectral.txt) · [Coefficients](length-certificate.txt) |
 | [selection-check.py](selection-check.py), [near-maximum.py](near-maximum.py) | Test the limitations of the selection rules. Pair closure checks primeness of examples, and direct cycle recounts at orders 12 and 16 check the sign independently of the construction. |
 
-[Lean 4](lean/dense/README.md) proves the path-to-cycle bridge for the concrete statement, the existence theorem for a triangle-free backward order, the matching-cut case, and the listed algebraic and counting implications. The [21 axiom reports](lean/dense/axioms.txt) list only the standard logical axioms. The analytic estimates, general combinatorial transfers, and large enumeration are written or computer-assisted proofs outside that formalization.
+[Lean 4](lean/dense/README.md) proves the path-to-cycle bridge for the concrete statement, the existence theorem for a triangle-free backward order, the matching-cut case, and the listed algebraic and counting implications. The [axiom reports](lean/dense/axioms.txt) cover the original 21 declarations and two additional finite inequalities for the companion paper. They list only the standard logical axioms. The analytic estimates, general combinatorial transfers, and large enumeration are written or computer-assisted proofs outside that formalization.
 
 ## Prior results and status search
 

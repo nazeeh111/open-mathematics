@@ -1,4 +1,5 @@
 import RankGap
+import RunMoment
 import Backwards
 open OMA.S_opg_adams_conjecture OMA.AdamBridge
 open Adam.Dense
@@ -62,3 +63,5 @@ example {n : ℕ} (adj : Fin n → Fin n → Prop)
 #print axioms Adam.Dense.separated_prefix
 #print axioms Adam.Dense.chain_rank_cut
 #print axioms Adam.Dense.direct_slack
+#print axioms Adam.Dense.run_second_moment
+#print axioms Adam.Dense.run_first_moment

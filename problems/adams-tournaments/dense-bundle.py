@@ -54,6 +54,32 @@ def contents():
     files = {"00README.json": (json.dumps(options, indent=2)+"\n").encode(),
              BASE+".tex": (ROOT/(BASE+".tex")).read_bytes(),
              "anc/README.txt": NOTE.encode()}
+    if BASE == "unbounded-shores":
+        files["anc/README.txt"] = b"""The paper uses written proofs. The following finite controls
+are supplementary. With Python 3.10 or newer, from this directory run
+
+python3 -B shore-records.py > records.out
+diff -u shore-records.txt records.out
+python3 -B middle-records.py > middle.out
+diff -u middle-records.txt middle.out
+python3 -B shore-basins.py > basins.out
+diff -u shore-basins.txt basins.out
+
+Leave assertions enabled. All inputs are included. The tests do not
+establish numerical thresholds for the asymptotic results.
+In a Lean 4.33.1 project with mathlib at revision
+0df444a360eaa60ab8c11dca51a86af692955474, run lake env lean RunMoment.lean
+to check the two finite inequalities. This file does not prove the
+analytic hypotheses, the counting model or the full conjecture.
+"""
+        for name in ["shore-records.py", "shore-records.txt",
+                     "middle-records.py", "middle-records.txt",
+                     "shore-basins.py", "shore-basins.txt", "basin-lengths.py",
+                     "near-maximum.py", "dense-cuts.py", "score-basin-W.txt",
+                     "score-basin-harden-all.txt", "score-basin-harden-check.txt"]:
+            files["anc/"+name] = (ROOT/name).read_bytes()
+        files["anc/RunMoment.lean"] = (ROOT/"lean/dense/RunMoment.lean").read_bytes()
+        return files
     for name in [*DATA, *(x+".cpp" for x in CPP), *(x+".py" for x in PY),
                  *(x+".txt" for x in CPP+PY)]:
         files["anc/"+name] = (ROOT/name).read_bytes()
@@ -75,11 +101,15 @@ def archive(files):
 
 
 def main():
+    global BASE
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--paper", choices=["dense-cuts", "unbounded-shores"],
+                        default="dense-cuts")
     parser.add_argument("--engine", choices=["tectonic", "xelatex"], default="tectonic")
     parser.add_argument("--bundle", type=Path)
     parser.add_argument("--work", type=Path, default=ROOT/".build")
     args = parser.parse_args()
+    BASE = args.paper
     if args.bundle and args.engine != "tectonic":
         parser.error("--bundle requires Tectonic")
     files = contents()
