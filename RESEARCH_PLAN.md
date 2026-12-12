@@ -34,7 +34,7 @@ The listed result folders are defaults for new work. Existing folders containing
 | [18](#m18) | Qubit minimum-output-entropy additivity | `problems/18-qubit-entropy-additivity` |
 | [19](#m19) | Efficient convex tiles for the integer lattice | [Proof and verification](problems/19-integer-lattice-tiles/) |
 | [21](#m21) | Hebbian learning stability | `problems/21-hebbian-learning-stability` |
-| [22](#m22) | Multi-unit prophet inequality | [All horizons for one and two choices](problems/22-multi-unit-prophet-inequality/) |
+| [22](#m22) | Multi-unit prophet inequality | [All horizons for one and two choices, uniform result for growing budgets](problems/22-multi-unit-prophet-inequality/) |
 | [23](#m23) | Polynomial-time proper learning of decision trees | [Partial result and checks](problems/23-decision-tree-learning/) |
 | [24](#m24) | P versus NP | [Open · robust retrieval bounds](problems/24-p-vs-np/) |
 | [25](#m25) | AME(8,6) on eight six-level systems | [Partial · 28 perfect cut pairs and six-site entanglement bounds](problems/25-ame-8-6/) |
@@ -377,6 +377,8 @@ Work in nazeeh111/open-mathematics under problems/21-hebbian-learning-stability.
 <a id="m22"></a>
 
 ### 22. Multi-unit prophet inequality
+
+**12 December 2026.** For $N=T+1$, $m=N-k$ and $D=\sqrt{km/N}$, the [new comparison](problems/22-multi-unit-prophet-inequality/growing-budgets/) proves $\liminf m(N-1)(v_{k,N-1}-v_{k,N})/D\ge1/200$ as both budgets diverge. The bound implies strict decrease beyond an unspecified common cutoff. The remaining problem includes cases with one budget bounded. [Preprint](problems/22-multi-unit-prophet-inequality/growing-budgets/transfer.pdf) · [LaTeX](problems/22-multi-unit-prophet-inequality/growing-budgets/transfer.tex) · [Verification](problems/22-multi-unit-prophet-inequality/growing-budgets/review.md)
 
 **11 December 2026.** For every $T\ge2$, [the two-choice theorem](problems/22-multi-unit-prophet-inequality/two-choice/) gives a drop of at least $10^{-3}/(T+1)^2$. The discrete comparison applies from $T=14000$ and integer certificates cover every earlier pair. The remaining general case concerns capacities at least three. [Preprint](problems/22-multi-unit-prophet-inequality/two-choice/transfer.pdf) · [LaTeX](problems/22-multi-unit-prophet-inequality/two-choice/transfer.tex) · [Verification](problems/22-multi-unit-prophet-inequality/two-choice/review.md)
 
