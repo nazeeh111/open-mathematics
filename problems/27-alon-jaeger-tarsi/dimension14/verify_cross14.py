@@ -43,9 +43,13 @@ def inventory(h, transpose):
 
 def verify(path, objective="existence"):
     cert = json.loads(Path(path).read_text())
-    if objective not in ("existence", "five", "mixed"):
+    if objective in ("order16-five", "order16-six"):
+        cert = dict(n=16, scale=10**40, multipliers=cert, allowed=[[0,4,0,0,1]])
+        n = 16
+    elif objective in ("existence", "five", "mixed"):
+        n = 14 if objective == "existence" else 15
+    else:
         raise ValueError("Unknown objective")
-    n = 14 if objective == "existence" else 15
     if cert['n'] != n or cert['allowed'] != [[0,4,0,0,1]]:
         raise ValueError('Unsupported dimension or support restriction')
     scale = cert['scale']
@@ -56,7 +60,11 @@ def verify(path, objective="existence"):
     pairs = list(combinations_with_replacement(range(n+1),2))
     # Subtract each equation from scaled W[n,n], leaving explicit residual costs.
     coeff = {(k,i,j): 0 for k in (0,1) for i,j in pairs}
-    if objective == "existence":
+    if n == 16:
+        for i,j in pairs:
+            if i and i+j <= (5 if objective == "order16-five" else 6):
+                coeff[1,i,j] = scale * (1 if i==j else 2)
+    elif objective == "existence":
         coeff[0,n,n] = scale
     else:
         coeff[1,2,3] = scale
@@ -117,10 +125,16 @@ def verify(path, objective="existence"):
     for (k,i,j),c in coeff.items():
         if i == 0:
             bound += int(j == 0)*c
-        elif (k == 0 and (i+j <= 6 or (n == 15 and i == j == n))) or (k == 1 and (j <= 2 or (i,j) == (1,3))):
+        elif (k == 0 and (i+j <= (7 if n == 16 else 6) or (n >= 15 and i == j == n))) or (k == 1 and (j <= 2 or (i,j) == (1,3))):
             continue
         else:
             bound += min(0,c)*min(shell[i],shell[j])
+    if n == 16:
+        threshold = 4 if objective == "order16-five" else 24
+        if bound <= threshold*scale:
+            raise ValueError("Insufficient order-16 bound")
+        print(objective, bound, scale)
+        return bound
     if bound != cert['lower'] or bound <= 0:
         raise ValueError(f'Invalid lower numerator {bound}')
     label = {'existence':'W[14,14]', 'five':'V[1,4]+V[2,3]', 'mixed':'V[2,3]'}[objective]
@@ -130,7 +144,7 @@ def verify(path, objective="existence"):
 
 if __name__ == '__main__':
     if len(sys.argv) not in (3,4):
-        raise SystemExit('Usage: python3 verify_cross14.py CERTIFICATE DERIVED_SIGNATURES [existence|five|mixed]')
+        raise SystemExit('Usage: python3 verify_cross14.py CERTIFICATE DERIVED_SIGNATURES [existence|five|mixed|order16-five|order16-six]')
     if json.loads(Path(sys.argv[2]).read_text()) != [[0,4,0,0,1]]:
         raise ValueError('Derived signatures do not match the certificate')
     verify(sys.argv[1],sys.argv[3] if len(sys.argv) == 4 else "existence")

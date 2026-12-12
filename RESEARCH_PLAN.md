@@ -477,7 +477,7 @@ Determine whether every language accepted in nondeterministic polynomial time ha
 
 **Sources:** [Problem statement](https://lefttosolve.com/p/opg-a-nowhere-zero-point-in-a-linear-mapping) · [Finite-field results](https://arxiv.org/abs/2604.26320) · [August 2026 preprint](https://www.preprints.org/manuscript/202608.1194).
 
-**Partial results.** [Every invertible matrix of order at most fourteen over F₅ has a nowhere-zero point](problems/27-alon-jaeger-tarsi/dimension14/README.md). The [project record](problems/27-alon-jaeger-tarsi/) includes exact certificates, verification scope and the remaining dimension-fifteen case.
+**Partial results.** [Existence holds through dimension fifteen over all eligible fields](problems/27-alon-jaeger-tarsi/small-covers/distance.md). The one-extra-form bound over F₅ reaches rank twelve. See the [verification record](problems/27-alon-jaeger-tarsi/verification.md) and [dimension-sixteen reduction](problems/27-alon-jaeger-tarsi/dimension16/README.md).
 
 <a id="m28"></a>
 

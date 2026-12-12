@@ -1,6 +1,6 @@
 # Restrictions in dimension fifteen over F₅
 
-The unrestricted order-fifteen case remains open here. Assume it is a counterexample. The [dimension-fourteen theorem](../dimension14/README.md) makes it least-dimensional. The labelled evaluation code C is the graph of A and the dual D is the code of dependencies between labels. The counts below concern inclusion-minimal dependent sets of labels, called circuits.
+**The [distance-eight proof](../small-covers/distance.md) now excludes order-fifteen failures.** This page gives the reduction used in that proof. Assume for contradiction there is an order-fifteen counterexample. The [dimension-fourteen theorem](../dimension14/README.md) makes it least-dimensional. The labelled evaluation code C is the graph of A and the dual D is the code of dependencies between labels. The counts below concern inclusion-minimal dependent sets of labels, called circuits.
 
 ## Five-element circuits
 
@@ -27,11 +27,12 @@ For the auxiliary enumeration `python3 ../small-covers/arc.py`, any admissible e
 
 ## Limit of the counting argument
 
-The [exact rational table](feasible_line15.json) still has zero full-support count after imposing primal distance eight, the profile and transposition identities, and the subset and projected-line occupancy tests. These quantities are rational averages. No matrix realizing them is known. Run from this directory:
+The [exact rational table](feasible_line15.json) still has zero full-support count after imposing primal distance eight, the profile and transposition identities, and the subset and projected-line occupancy tests. These quantities are rational averages. They cannot come from a matrix. For a genuine presentation let c and d count columns of each weight in the matrix and its inverse. The histogram mean is W[1,i]/4 at bin i. The pair profiles give its second moment matrix by adding both endpoint orders of each pair and then the mean on the diagonal. The covariance must be (c−d)(c−d)ᵀ/4, positive semidefinite of rank at most one. The dual statement uses the transposes. The stored table has strictly **negative** principal covariance determinants on bins (7,9) in W and (4,5) in V. Moreover each symmetrized nonzero shell count must be an even integer by free scalar multiplication, whereas W[1,7] is fractional. This diagnoses one table. The general exclusion uses a common representation of intersecting circuits, a quotient by actual differences of labels and complete cosets of the supported relation space, none of which the averaged identities enforce. Run from this directory:
 
 ```sh
 python3 ../dimension14/check15.py feasible_line15.json
 python3 check_local_caps.py feasible_line15.json
+python3 moments.py
 ```
 
 The second checker counts incidences by summing over coordinate subsets T of size b. A fixed support of size w lies in exactly binom(15−w,b−w) such subsets. For a column contained in T there are at most b−4 other contained columns by the proper-flat slack bound applied to the span of the coordinate axes in T. For a column outside T, adjoining its line modulo T gives rank b+1 and at most b−2 other columns in that span when b+1 is proper and at least three. Pair profiles count membership in this span by testing the four mixed directions and the opposite endpoint. The replay checks 354 inequalities over the rationals.
