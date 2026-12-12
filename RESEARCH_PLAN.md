@@ -649,6 +649,8 @@ The [thirteen exact replays](problems/40-shannon-capacity-c7/data/replays.json) 
 
 **Tensor powers.** The [geometric rank theorem](problems/40-shannon-capacity-c7/tensor/main.pdf) applies to any tensor whose powers restrict to nonsingular diagonals on all constant-composition codes. Optimizing separately on successive powers gives the regularized Haemers minrank rate, $7/2$ on the seven-cycle. Restricting powers of one fixed admissible matrix to the largest composition classes gives optimum $7/2^{6/7}$. [Source archive](problems/40-shannon-capacity-c7/tensor/arxiv.tar.gz).
 
+**Autocorrelations.** [Translated autocorrelations of codes on odd cycles](problems/40-shannon-capacity-c7/autocorrelation/main.pdf) proves that even arbitrary signed kernels, optimized at each power under the stated normalization and translation tests, yield Lovász's bound in exponential rate. For $C_7$ each individual real upper estimate is strictly smaller than $\vartheta(C_7)^n$ before rounding. [LaTeX archive](problems/40-shannon-capacity-c7/autocorrelation/arxiv.tar.gz).
+
 **Fourth power.** The [rank rigidity theorem](problems/40-shannon-capacity-c7/rigidity/main.pdf) confines the Haemers minrank of $C_7^{\boxtimes 4}$ to $[175,189]$ over every field. This sharpens the iterated rank lower estimate of $172$. The fourth minrank and the capacity are both undetermined. [Source archive with the covering check](problems/40-shannon-capacity-c7/rigidity/arxiv.tar.gz).
 
 **Remaining question.** A code of size $L$ in $d$ coordinates improves this rate precisely if $L^{700}>M^d$. A better ceiling must cover every positive power. Matching bounds would determine the capacity.

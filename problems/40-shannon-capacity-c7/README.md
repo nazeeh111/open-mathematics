@@ -40,6 +40,14 @@ For Hermitian weighted adjacency matrices whose entries depend only on the diffe
 
 Consider tensors whose powers restrict to nonsingular diagonals on every code in which all words have the same symbol counts. The paper gives a finite test for this property. It proves that geometric rank is at least the Haemers minrank over the algebraic closure. The result extends [Mergen's clique-fitting bound](https://www.gokhanmergen.com/agentic-information-theory/papers/haemers-quantum-functional-barrier.html) to this larger class. On the seven-cycle the optimal exponential rate is $7/2$ when one optimizes on each strong power or its largest composition class separately. For powers of a single admissible matrix on largest classes the optimum is $7/2^{6/7}$. Both values concern limits of the method.
 
+## Translated autocorrelations
+
+[Paper](autocorrelation/main.pdf) · [LaTeX](autocorrelation/main.tex) · [Source archive](autocorrelation/arxiv.tar.gz) · [Finite checks](autocorrelation/examples.py)
+
+For a code $C$ let $D_C(z)=|C\cap(C+z)|/|C|$. Consider real kernels with $K(0)=1$ and $K*D_C\le 1$ for every code. The best estimate obtained by summing over translations has exponential rate $\vartheta(C_m)$ for every odd $m\ge5$, even when the kernel changes at every dimension. Requiring a fixed kernel to work under all tensor powers has a unique optimizer. In contrast, the best symmetric one-coordinate kernel fails already in the square. Run `python3 -IB autocorrelation/examples.py` for the examples.
+
+For the seven-cycle the optimized real-valued bound at each finite power is strictly below $\vartheta(C_7)^n$. The exponential rate remains unchanged. The pointwise indicator version in [Stage 31, Option 3](https://github.com/Casey-allard/shannon/blob/505a9eada6deda52e936bcb56417f42c973ef955/research/stage31_nonconic_linear_pfr/STAGE31_EXACT_CAPACITY_REPORT.md#L187-L190) fails on the two-word code $\{-1,1\}$. The subgroup case has $D_C=\mathbf1_C$.
+
 ## Rank rigidity in the third and fourth powers
 
 [Paper](rigidity/main.pdf) · [LaTeX](rigidity/main.tex) · [Source archive](rigidity/arxiv.tar.gz) · [Cover checker](rigidity/cover.py)
@@ -132,8 +140,8 @@ python3 -IB audit/cubes.py .work/allpairs .work/replayed/c23.json.gz
 
 ## Build the papers
 
-All five manuscripts use `amsart` and self-contained bibliographies. The command below rebuilds each source archive, extracts it to a new directory and runs pdfLaTeX there three times. The lower-bound archive includes the mathematical data and both verifiers under `anc/`. It stores the tables as plain JSON.
+All six manuscripts use `amsart` and self-contained bibliographies. The command below rebuilds each source archive, extracts it to a new directory and runs pdfLaTeX there three times. The lower-bound archive includes the mathematical data and both verifiers under `anc/`. It stores the tables as plain JSON.
 
 ```sh
-python3 -IB package.py paper trace-bound inertia tensor rigidity
+python3 -IB package.py paper trace-bound inertia tensor rigidity autocorrelation
 ```
