@@ -17,7 +17,7 @@ Public repository for open research in mathematics.
 - [34 · Vertex deletion and 1-isolation in triangle-free cubic graphs](RESEARCH_PLAN.md#m34)
 - [35 · Broom maximizers in ornamentation lattices](RESEARCH_PLAN.md#m35)
 - [36 · Nice gluing for four-generator numerical semigroups](RESEARCH_PLAN.md#m36)
-- [37 · Even-cycle decompositions of triangle-free 4-regular graphs](RESEARCH_PLAN.md#m37)
+- [37 · Even-cycle decompositions of triangle-free 4-regular graphs](RESEARCH_PLAN.md#m37) · [Partial result through order 26](problems/37-even-cycle-decompositions/)
 - [39 · Birch–Swinnerton-Dyer rank conjecture](RESEARCH_PLAN.md#m39)
 - [41 · Length-333 Legendre pairs](RESEARCH_PLAN.md#m41)
 - [42 · Ten Layers — optimal sorting depth on 18 inputs](RESEARCH_PLAN.md#m42)
@@ -82,6 +82,8 @@ Earlier results cover two transitive parts, deletion of four vertices, and cycli
 [30 · Latin-square imbalance](problems/30-latin-square-imbalance/) remains open in general. An order-82 square completes the verified range through 85, and a separate certificate gives order 97. The [preprint](problems/30-latin-square-imbalance/imbalance.pdf) bounds the minimum by $O_\varepsilon(n^{73/29+\varepsilon})$ for each $\varepsilon>0$ in every order and by $O(n^2\log^2 n)$ when $n+1$ is prime. At the first gap, order 88, a formal proof excludes a family of perturbed Williams designs. [Source and certificates](problems/30-latin-square-imbalance/imbalance-arxiv.zip) · [Lean coverage](problems/30-latin-square-imbalance/#lean-coverage)
 
 [31 · Selecting three rows from six in a real isometry](problems/31-real-gtz/) proves the real $(6,3)$ Goreinov–Tyrtyshnikov–Zamarashkin bound and classifies equality. Six distinct nonzero row directions give a strict inequality. [Preprint](problems/31-real-gtz/paper.pdf) · [Source and exact checks](problems/31-real-gtz/arxiv.tar.gz) · [Verification and Lean coverage](problems/31-real-gtz/verification.md)
+
+[37 · Even-cycle decompositions](problems/37-even-cycle-decompositions/) remains open. Every simple triangle-free 4-edge-connected quartic graph through order 26 has a partition into simple even cycles. A counterexample to Markström’s question must have at least 27 vertices. [Paper](problems/37-even-cycle-decompositions/paper.pdf) · [Source archive](problems/37-even-cycle-decompositions/arxiv.tar.gz) · [Verification](problems/37-even-cycle-decompositions/checks/record.md) · [Lean coverage](problems/37-even-cycle-decompositions/lean/)
 
 [40 · Shannon capacity of the seven-cycle](problems/40-shannon-capacity-c7/) gives $\Theta(C_7)>3.258840828519472217045278549235$ from a [700-coordinate code](problems/40-shannon-capacity-c7/paper/main.pdf). [Two independent checks](problems/40-shannon-capacity-c7/#verify-without-search) recover the exact count and separation, improving Casey-allard's cycle 23 witness. A [Lean 4 proof](problems/40-shannon-capacity-c7/lean/) covers an intermediate improvement and the classical all-powers ceiling. Further papers study [Schatten projection bounds](problems/40-shannon-capacity-c7/trace-bound/main.pdf), [translation-invariant inertia bounds](problems/40-shannon-capacity-c7/inertia/main.pdf), [tensor powers on constant-composition codes](problems/40-shannon-capacity-c7/tensor/main.pdf) and [minrank in four coordinates](problems/40-shannon-capacity-c7/rigidity/main.pdf). The capacity remains open.
 

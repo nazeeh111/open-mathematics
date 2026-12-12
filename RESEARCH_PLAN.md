@@ -42,7 +42,7 @@ The index covers 41 numbered questions and four unnumbered questions. [20 · Res
 | [34](#m34) | Vertex deletion and 1-isolation in triangle-free cubic graphs | — |
 | [35](#m35) | Broom maximizers in ornamentation lattices | — |
 | [36](#m36) | Nice gluing for four-generator numerical semigroups | — |
-| [37](#m37) | Even-cycle decompositions of triangle-free 4-regular graphs | — |
+| [37](#m37) | Even-cycle decompositions of triangle-free 4-regular graphs | [Open · counterexamples excluded through order 26](problems/37-even-cycle-decompositions/) |
 | [38](#m38) | Rank-one 6×6 matrix recovery with 19 measurements | [Verified prior resolution · yes](problems/38-rank-one-recovery/) |
 | [39](#m39) | Birch–Swinnerton-Dyer rank conjecture | — |
 | [40](#m40) | Shannon capacity of the seven-cycle | [Partial · stronger lower bound](problems/40-shannon-capacity-c7/) |
@@ -596,6 +596,8 @@ Determine whether every language accepted in nondeterministic polynomial time ha
 **Scope and resolution.** An example must meet all four graph restrictions and exclude every even-cycle decomposition, with no bound on the number of cycles. A negative answer must give a decomposition or prove its existence for every graph satisfying the hypotheses.
 
 **Source:** [Diko–Mazák, Question 4 (Markström)](https://arxiv.org/html/2611.41240v1).
+
+**Partial result.** The [computer-assisted theorem](problems/37-even-cycle-decompositions/paper.pdf) gives an even-cycle decomposition through order 26 under the weaker assumption of 4-edge-connectivity. This raises the lower bound on the order of a counterexample from 21 to 27. The unrestricted question remains open. [Proof and gap](problems/37-even-cycle-decompositions/) · [LaTeX and ancillary programs](problems/37-even-cycle-decompositions/arxiv.tar.gz) · [Independent replay](problems/37-even-cycle-decompositions/checks/verification.md) · [Formal coverage](problems/37-even-cycle-decompositions/lean/)
 
 <a id="m38"></a>
 

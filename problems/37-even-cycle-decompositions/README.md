@@ -1,0 +1,43 @@
+# Even-cycle decompositions of triangle-free quartic graphs
+
+**Open in general. Any counterexample has at least 27 vertices.** The computer-assisted theorem proves that every finite simple triangle-free 4-edge-connected 4-regular graph of order at most 26 has an edge partition into simple even cycles. The cycles may share vertices. Their number and lengths are unrestricted.
+
+[Paper](paper.pdf) · [LaTeX](paper.tex) · [arXiv source archive with ancillary programs](arxiv.tar.gz) · [Verification record and credit](checks/record.md) · [Replay instructions](checks/verification.md) · [Lean coverage](lean/README.md) · [Research plan](../../RESEARCH_PLAN.md#m37)
+
+[Markström’s question](https://doi.org/10.1016/j.disc.2011.12.007) asks for a 3-vertex-connected example. Every cut of a quartic graph is even. In a simple quartic graph, each shore of a two-edge cut has at least three vertices. Deleting the endpoints on one side would disconnect the graph after at most two deletions. Thus the theorem covers the stated connectivity assumption. [Diko and Mazák, section 7, Question 4](https://arxiv.org/html/2611.41240v1#S7) rule out examples through order 20. The present proof is independent of that census.
+
+## How the bound is obtained
+
+A split contracts the two shores of a nontrivial four-edge cut in turn. An atom has no such cut. The proof first establishes tests on individual atoms which guarantee that a decomposition can be lifted through arbitrary sequences of splits. A binary cycle-space argument can cover many signings simultaneously. For the rest, a transition word specifies the two pairs of incidences at each vertex. Following the pairs recovers every cycle. Each orbit must be simple, and the orbits must use every edge exactly once.
+
+| Graph after reductions | Method |
+| --- | --- |
+| Atoms through 15 | [Signed tests](paper.tex) covering every root, pairing, switching class and required smoothing. |
+| One central atom of order 16 or 17 | [A forest test](sixteen.tex), [three-dimensional kernels](seventeen.tex) and direct certificates for residual cases. |
+| Graphs with a split through 26 | The size of the smaller shore bounds the central atom by 20. [Separate estimates and five finite patterns](apex.tex) handle the larger centres. |
+| Even-order atoms through 26 | [A rank bound](shortcuts.tex) forces a small separated part when there is no full independent family. [Six-port routings](six.tex) and [signed triangle replacement](even.tex) complete the reduction. |
+| Atoms of orders 19, 21 and 23 | Use a [six-edge cut](six.tex), an [induced hexagon](hexagon.tex), or the [remaining labelled completions](without.tex). |
+| Atoms of order 25 | Separate [six-edge cuts](arms.tex), [squares](square.tex) and [girth at least five](five.tex). |
+
+The completeness checks use labelled counts, canonical forms or independent constructions of the required inputs. The computational proof provides positive witnesses for every required case. It does not extrapolate from a random search. The order-17 step alone uses 86,223,660 distinct isomorphism classes, corresponding to 28,797,220,460,586,826,422,720 labelled graphs.
+
+## Beyond the order bound
+
+The [large-girth results](girth.tex) and [extension](large.tex) establish sufficient conditions at arbitrary orders. For example, at girth at least six with every cut separating at least five vertices on each side of size at least twelve, the ordinary conclusion holds at even order or in the presence of a hexagon or octagon. At girth at least 129 the same cut condition suffices at both parities. [Small separators](boundary.tex) constrain even-order obstructions even when there are squares. There are also [conditions on vertices or edges meeting unbalanced cycles](transversals.tex).
+
+The proof leaves open whether an atom beyond the tested ranges can prevent a decomposition, either on its own or as part of a triangle-free expansion. Every splitting of a counterexample must contain an atom of order at least 16. Failure of the sufficient rank criterion alone cannot settle the problem. The [85-vertex example](networks.tex) has no partition into two bipartite even-degree subgraphs, yet [its explicit partition](checks/data/example.json) uses 13 simple even cycles.
+
+## Reproduction
+
+Run the following from this directory. The small mode checks the integration on a subset. The [full replay](checks/verification.md) requires a C++17 compiler, Python 3.10 or later and the pinned order-17 graph streams or generator. It can take substantial CPU time.
+
+```sh
+(cd checks && sha256sum -c SHA256SUMS)
+sh checks/verify.sh --small
+python3 checks/example.py
+sh lean/verify.sh
+```
+
+[The builder](bundle.py) uses Python 3.12 or later and pdfLaTeX. Run `python3 bundle.py` to create a fresh directory under `.build/`. It writes a source archive, compares every extracted member and compiles the extracted paper three times with shell escape disabled. The large compressed certificate streams are in [the pinned data directory](https://github.com/nazeeh111/open-mathematics/tree/2974744878f990372edf48810c61c7431a2614f0/problems/37-even-cycle-decompositions/checks/data), with [SHA-256 digests](checks/SHA256SUMS). They are unnecessary for typesetting.
+
+The Lean proofs cover the four-port and six-port calculations and both directions of the two-layer criterion, including the passage from a binary certificate to simple cycles. The structural reductions and numerical census remain outside the formal proofs. This is a research preprint without external peer review.
