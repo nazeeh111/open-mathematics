@@ -35,7 +35,7 @@ The index covers 41 numbered questions and four unnumbered questions. [20 · Res
 | [27](#m27) | Alon–Jaeger–Tarsi nowhere-zero vector conjecture | [Partial results](problems/27-alon-jaeger-tarsi/) |
 | [28](#m28) | Catch-Up optimal draw | — |
 | [29](#m29) | Minimum modulus for unique multiset sums | — |
-| [30](#m30) | Latin-square imbalance at orders 1 modulo 3 | [Open · attainment through 85 and general bounds](problems/30-latin-square-imbalance/) |
+| [30](#m30) | Latin-square imbalance at orders 1 modulo 3 | [Open · attainment through 85, order 97 and general bounds](problems/30-latin-square-imbalance/) |
 | [31](#m31) | The real 6×3 Goreinov–Tyrtyshnikov–Zamarashkin problem | [Resolved in preprint · sharp bound and equality](problems/31-real-gtz/) |
 | [32](#m32) | Morley tetrahedra with four equal cross edges | — |
 | [33](#m33) | Four-color bound for 2-homogeneous cubic graphs | — |
@@ -511,7 +511,7 @@ Determine whether every language accepted in nondeterministic polynomial time ha
 
 **Scope and resolution.** On the symbols $0,\ldots,n-1$, let $p(r,s)$ be the column of symbol $s$ in row $r$. Set $D(r,t)=\sum_s\lvert p(r,s)-p(t,s)\rvert$ and $I(L)=\sum_{r<t}\lvert D(r,t)-n(n+1)/3\rvert$, using ordinary column distances and exact fractions. The question is attainment of the lower bound among all Latin squares. A refutation must exclude attainment for an admissible order.
 
-**Partial result.** [Latin squares of small imbalance](problems/30-latin-square-imbalance/imbalance.pdf) gives $M(n)=O(n^3)$ in every order and $M(n)\le(1/(2\pi^2)+o(1))n^2\log^2 n$ for $n+1$ prime, where $M(n)=\min_L I(L)$. The latter constant is sharp among the translated leave-one-out Williams designs. At order 82 a three-rank change gives $I=2952$. With the earlier [certificates through 79](https://github.com/Trlstanc/latin-square-imbalance/tree/feb33ce1b9bba6efacb62debac062a2a5db1e19d) and [order 85](https://github.com/lefttosolve2/open-math-agents/pull/165795), this covers every eligible order through 85. The [Lean proofs and replay instructions](problems/30-latin-square-imbalance/#lean-coverage) cover equality, the finite range, a prime-family bound and structural restrictions. The first remaining order here is 88. The universal question allows noncirculant squares.
+**Partial result.** [Latin squares of small imbalance](problems/30-latin-square-imbalance/imbalance.pdf) gives $M(n)=O_\varepsilon(n^{73/29+\varepsilon})$ for every $\varepsilon>0$ in all orders and $M(n)\le(1/(2\pi^2)+o(1))n^2\log^2 n$ for $n+1$ prime, where $M(n)=\min_L I(L)$. The latter constant is sharp among the translated leave-one-out Williams designs. At order 82 a three-rank change gives $I=2952$. With the earlier [certificates through 79](https://github.com/Trlstanc/latin-square-imbalance/tree/feb33ce1b9bba6efacb62debac062a2a5db1e19d) and [order 85](https://github.com/lefttosolve2/open-math-agents/pull/165795), this covers every eligible order through 85. A separate certificate at order 97 gives $I=12416/3$. At order 82 the same distances occur in $27{,}487{,}816{,}992$ pairwise nonisotopic examples outside all group tables. The [Lean proofs and replay instructions](problems/30-latin-square-imbalance/#lean-coverage) cover equality, the finite range, a prime-family bound and structural restrictions. The first remaining order here is 88. The universal question allows noncirculant squares.
 
 **Sources:** [Source paper](https://arxiv.org/abs/2603.08322) · [Problem statement](https://lefttosolve.com/p/aist-latin-square-imbalance-1-mod-3).
 

@@ -74,12 +74,35 @@ def before_after():
     return seq
 
 
+def quarter_turn_97():
+    paper = ROOT / "paper" if (ROOT / "paper").is_dir() else ROOT.parent
+    src = (paper / "parts" / "certificates.tex").read_text()
+    nums = src.split(r"\begin{array}{rrrrrrrrrrrr}", 1)[1].split(r"\end{array}", 1)[0]
+    u = list(map(int, re.findall(r"\d+", nums)))
+    assert len(u) == 48 and sorted(u + [22*x % 97 for x in u]) == list(range(1,97))
+    seq = [48]*97
+    for i,x in enumerate(u):
+        seq[x], seq[22*x % 97] = i, 96-i
+    assert audit(seq) == (Counter({3168:3104,3170:1552}), Fraction(12416,3))
+    # A second computation uses only the sets of successive prefix arguments.
+    prefix = [set(sorted(range(97), key=seq.__getitem__)[:j]) for j in range(1,97)]
+    high = []
+    for t in range(1,49):
+        d = 2*sum(len(A - {(z+t)%97 for z in A}) for A in prefix)
+        assert d in (3168,3170)
+        if d == 3170:
+            high.append(t)
+    assert high == [4,8,9,15,16,18,19,21,23,25,30,32,36,39,42,46]
+    return seq
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run without Python optimization so that checks are active.")
     witnesses = lean_inputs()
     assert set(range(1,86,3)) <= witnesses.keys()
     assert before_after() == witnesses[82]
+    assert quarter_turn_97() == witnesses[97]
     for n, seq in sorted(witnesses.items()):
         assert n == len(seq) and n % 3 == 1
         counts, result = audit(seq)

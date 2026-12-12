@@ -1,6 +1,7 @@
 import Witnesses
 import Williams
-import Frame
+import Rigidity
+import Switches
 import Estimate
 
 /-! A downstream check on the actual square and on the scope of verification. -/
@@ -42,6 +43,9 @@ example : Cyclic.test 7 (unpack 0x06050403020100) = false := by decide +kernel
 #print axioms order82
 #print axioms through85
 #print axioms order85
+#print axioms order97
+#print axioms Layout.extreme_switches
+#print axioms Layout.imbalance_switches
 
 #print axioms Fold.distance
 #print axioms Fold.compression
@@ -53,6 +57,18 @@ example : Cyclic.test 7 (unpack 0x06050403020100) = false := by decide +kernel
 #print axioms Frame.coercive
 #print axioms Frame.frame_bound
 #print axioms Frame.two_symbols
+#print axioms Frame.sign_energy
+#print axioms Frame.aligned_energy
+#print axioms Frame.tight
+#print axioms Frame.crossing
+#print axioms Frame.distinct_halves
+#print axioms Frame.unique_opposites
+
+example {m : ℕ} (hm : n = 2*m) (hn : n % 3 = 1) (h4 : n > 4)
+    {L : Fin n → Fin n → Fin n} (latin : IsLatin L)
+    (opt : (layoutOf latin).imbalance = 4*(n : ℚ)*(n-1)/9) :
+    Function.Injective (Frame.mark (layoutOf latin) m) :=
+  Frame.distinct_halves (layoutOf latin) hn ((layoutOf latin).equality hn |>.mp opt) hm h4
 
 example (pr : (n+1).Prime) (hn : n % 6 = 4) :
     ∃ (L : Fin n → Fin n → Fin n) (h : IsLatin L),
