@@ -1,5 +1,9 @@
 # Cone duals and the moment-curve subfamily
 
+## Cycle covers with coplanarities
+
+[SectorCharges.lean](SectorCharges.lean) checks the four-sector local bounds, the alternatives at the two other corners of an interior triangle, and the numerical reserves used in the [cycle-cover theorem](../cycle-covers.pdf). [CoversNine.lean](CoversNine.lean) computes the supporting facets of the nine-vertex example and verifies the failed coloring tests at all apices, signed face incidences, volumes and the ten-cell cycle. Run with Lean 4.19.0 and `-s 40000`. The proof of the global construction, the interpretation of the geometric checks and the parity factor argument remain in the paper. [Independent replay](../covers/)
+
 ## The 157-tetrahedron cycle on the 84-vertex realization
 
 Run `lean Cycle84.lean` from this directory with Lean 4.19.0. At elaboration the file reads the [published cycle](../gluing/cycle.json) into a closed Lean list. It serializes that list back to the original spelling and compares all 2,728 bytes, including the trailing line feed. The input's SHA-256 is `83b70434a73db735e7c134b6dcca7fbb29ed49379cce195d2c64ebfaf4134ef2`.
