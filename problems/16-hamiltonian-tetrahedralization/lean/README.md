@@ -1,5 +1,9 @@
 # Cone duals and the moment-curve subfamily
 
+## Pentagonal passages and five-connected spheres
+
+[PentagonPatch.lean](PentagonPatch.lean) reads [the 41-triangle disk](../pentagons/patch.json) and checks the 51 path systems, coverage of the five cyclic spoke choices, degree data and numerical consequences of the component count and the path-partition inequalities. Use Lean 4.19.0 from here with `-s 40000`. The [paper](../five-connected.pdf) gives the geometric and topological arguments. [Construction and independent integer example check](../pentagons/)
+
 ## Paths through an edge star
 
 [StarSpine.lean](StarSpine.lean) proves the two universal arc bounds in the rooted-tree word model. [StarRoutes.lean](StarRoutes.lean) proves soundness and completeness for its path recursion and checks the exceptional hexagon and seven-port obstruction. [StarGeometry.lean](geometry/StarGeometry.lean) gives four real-coordinate lemmas on ears and projections. The transfer between the geometric and discrete models is a written proof in the [paper](../star-routing.pdf). [Commands, input checks and limits](../stars/)
