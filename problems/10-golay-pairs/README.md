@@ -12,6 +12,14 @@ At **164**, after imposing divisibility by 32, fifteen fixed lags suffice to rul
 
 [Paper](fourprime/fourprime.pdf) · [LaTeX](fourprime/fourprime.tex) · [arXiv package](fourprime/fourprime-arxiv.zip) · [Reproduction and Lean scope](fourprime/) · [All records](fourprime/certified/) · [Status and credit](status-2026-12-14.md)
 
+## Primitive pairs through weight 19
+
+The classification has no length cutoff. There are 15 primitive classes at weight 16 and 12 at weight 17. Their largest reduced lengths are 29 and 33. A fixed weight-17 support and its reflection cover at most $17/18$ of an interval in a disjoint packing. This bound is sharp.
+
+For a binary pair, an integral solution of energy 26 at modulus 13 forces descent by 26. Energy 34 at modulus 17 is impossible at any length. At **170**, the weight-85 disjoint split would have to be primitive. This leaves the unrestricted case open.
+
+[Paper](ternary/ternary.pdf) · [LaTeX](ternary/ternary.tex) · [arXiv package](ternary/ternary-arxiv.zip) · [Traversals and records](ternary/) · [Lean packing theorem](ternary/WeightSeventeen.lean)
+
 ## Skew and symmetric rows
 
 A ternary complementary pair with a nonzero row that changes sign under reflection has weight four. This answers **Conjecture 4 of Craigen and Koukouvinos**. Lean derives the classification from the ordinary lag equations. A symmetric row at a nonsquare weight above two forces weight five.
