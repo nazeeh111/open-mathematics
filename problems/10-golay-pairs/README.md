@@ -12,6 +12,14 @@ At **164**, after imposing divisibility by 32, fifteen fixed lags suffice to rul
 
 [Paper](fourprime/fourprime.pdf) · [LaTeX](fourprime/fourprime.tex) · [arXiv package](fourprime/fourprime-arxiv.zip) · [Reproduction and Lean scope](fourprime/) · [All records](fourprime/certified/) · [Status and credit](status-2026-12-14.md)
 
+## When a polynomial congruence gives a shorter pair
+
+Let $(X,Y)$ be a binary Golay pair of length $n>2$. If another binary Golay pair $(A,B)$ of length $L$ satisfies $XB-YA=0$ modulo $n$ coefficient by coefficient, it yields a shorter pair of length $L/n$, or $2L/n$ in a specified interval case. When $n=2m$ with odd $m>1$, the modulus can be reduced to $m$ and all binary solutions, including the noncomplementary ones, are concatenations of four explicit blocks.
+
+At length **170**, testing the ordinary lag sums modulo 85 suffices to test exact complementarity. This equivalence uses only the two input sign rows. The proof is checked in Lean. Existence at 170 remains open.
+
+[Paper](division/division.pdf) · [LaTeX](division/division.tex) · [arXiv package](division/division-arxiv.zip) · [Verification scope](division/) · [Lean proof for odd half-lengths](division/ModularOdd.lean)
+
 ## Short gaps at all lengths
 
 Normalize the two rows to agree at site zero. If one through five sites are missing within the agreement span, there are exactly 15 choices of length and agreement set and 712 ordered pairs in all. **No pair has exactly five missing sites**, even allowing them to be separated. The count includes lengths through 104 and the exclusion covers all larger lengths.
