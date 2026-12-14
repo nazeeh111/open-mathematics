@@ -12,6 +12,14 @@ At **164**, after imposing divisibility by 32, fifteen fixed lags suffice to rul
 
 [Paper](fourprime/fourprime.pdf) · [LaTeX](fourprime/fourprime.tex) · [arXiv package](fourprime/fourprime-arxiv.zip) · [Reproduction and Lean scope](fourprime/) · [All records](fourprime/certified/) · [Status and credit](status-2026-12-14.md)
 
+## Short gaps at all lengths
+
+Normalize the two rows to agree at site zero. If one through five sites are missing within the agreement span, there are exactly 15 choices of length and agreement set and 712 ordered pairs in all. **No pair has exactly five missing sites**, even allowing them to be separated. The count includes lengths through 104 and the exclusion covers all larger lengths.
+
+With two intervals of agreement and odd half-length $m$, a gap $y>1$ must be odd and at least 27. Writing $m=4ky+1$, the bound $k<32y^2+80y+160$ holds for every such gap. It comes from a fixed periodicity identity on a progression of signs.
+
+[Paper](gaps/gaps.pdf) · [LaTeX](gaps/gaps.tex) · [arXiv package](gaps/gaps-arxiv.zip) · [Counts, examples and coverage](gaps/small.jsonl) · [Reproduction and Lean scope](gaps/) · [Independent calculation](gaps/audit/verify.py)
+
 ## When can the agreement set be compressed?
 
 Let the agreement positions of a pair of length $2m$ be $s_0<\cdots<s_{m-1}$. If equal differences $s_j-s_i$ always give equal differences $j-i$, **all runs of agreement and disagreement have the same length**. Conversely these equal blocks allow a descent to length $m$ by grouping complete lag equations. The equal-block descent is due to Borwein and Ferguson. The necessity proof uses a determinant reduction for signed arrays.
