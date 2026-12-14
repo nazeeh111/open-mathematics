@@ -1,5 +1,9 @@
 # Cone duals and the moment-curve subfamily
 
+## Four contacts with coplanarities
+
+[FlatSigns.lean](FlatSigns.lean) checks the sign deductions and positive orders in the [four-contact classification](../four-passages.pdf), including the 214 polygonal replacements. [FlatExclusion.lean](FlatExclusion.lean) checks the seven restricted censuses and the resulting augmented dual tests. Use Lean 4.19.0 with `-s 40000` from here. [FourContactGeometry.lean](geometry/FourContactGeometry.lean) uses the pinned mathlib revision for the real-coordinate separation, feasibility and determinant lemmas. [Replay and limits](../flat/)
+
 ## Gluing along triangular sections
 
 [SectionRouting.lean](SectionRouting.lean) reads the [21 positive rows](../sections/routes.txt) and checks the labels, signed incidence and traversal conditions, the symmetry reduction and the supporting-plane tests on the maximal exceptional example. [SectionExclusion.lean](SectionExclusion.lean) computes the 85-filling census and the degree and connectivity checks for the four prescribed exterior arcs. Run both from here with Lean 4.19.0 and `-s 40000`. The implications from signs to geometry, completeness argument for the recursion and gluing theorem are proved in the [paper](../section-routing.pdf). [Scope and replay](../sections/)
