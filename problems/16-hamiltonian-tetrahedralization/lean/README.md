@@ -1,5 +1,9 @@
 # Cone duals and the moment-curve subfamily
 
+## Paths through an edge star
+
+[StarSpine.lean](StarSpine.lean) proves the two universal arc bounds in the rooted-tree word model. [StarRoutes.lean](StarRoutes.lean) proves soundness and completeness for its path recursion and checks the exceptional hexagon and seven-port obstruction. [StarGeometry.lean](geometry/StarGeometry.lean) gives four real-coordinate lemmas on ears and projections. The transfer between the geometric and discrete models is a written proof in the [paper](../star-routing.pdf). [Commands, input checks and limits](../stars/)
+
 ## Four contacts with coplanarities
 
 [FlatSigns.lean](FlatSigns.lean) checks the sign deductions and positive orders in the [four-contact classification](../four-passages.pdf), including the 214 polygonal replacements. [FlatExclusion.lean](FlatExclusion.lean) checks the seven restricted censuses and the resulting augmented dual tests. Use Lean 4.19.0 with `-s 40000` from here. [FourContactGeometry.lean](geometry/FourContactGeometry.lean) uses the pinned mathlib revision for the real-coordinate separation, feasibility and determinant lemmas. [Replay and limits](../flat/)
