@@ -30,6 +30,14 @@ A binary Golay array of volume twice an odd number has at most one side longer t
 
 [Preprint](product/product.pdf) · [LaTeX](product/product.tex) · [arXiv source package](product/product-arxiv.zip) · [Direct checks and Lean scope](product/) · [Formal rectangle theorem from the binary norm](product/BinaryArray.lean)
 
+### Arrays of volume four times an odd number
+
+For odd $m$ with $2^k\equiv-1\pmod m$ for some $k$, every binary Golay array pair of volume $4m$ with at least two nontrivial sides has **exactly two**. Both side lengths $d,q$ are twice odd. The array pair is a product of sequence pairs of lengths $d,q$, with $g(d)g(q)/2$ ordered outputs on labelled axes. Here $g$ counts ordered binary aperiodic sequence pairs. This covers all classical volumes with 2-adic valuation two. At volume 676 the count for the $2\times338$ shape remains $4g(338)$.
+
+The paper answers both [array questions of Jedwab and Parker](https://www.sfu.ca/~jed/Papers/Jedwab%20Parker.%20Golay%20Complementary%20Arrays.%202007.pdf) in that range. Corollary 6.1 counts sequences with a specified common run length of agreement and disagreement at length $8m$.
+
+[Preprint](rectangle/rectangle.pdf) · [LaTeX](rectangle/rectangle.tex) · [arXiv source package](rectangle/rectangle-arxiv.zip) · [Integer checks and Lean scope](rectangle/) · [Formal specialization](rectangle/Specialization.lean)
+
 ## A necessary condition at every odd prime
 
 Suppose a smallest length outside the known family supports a pair. At every odd prime divisor, both the common polynomial factor and its complementary quotient must have **effective degree at least ten**. Effective degree is measured after cancelling reciprocal factors and dividing the occupied exponents by their common spacing. The proof classifies the finite binary languages through degree nine across all odd primes, then uses ordinary integer autocorrelations to exclude each language or descend to a smaller Golay pair.
