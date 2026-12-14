@@ -1,6 +1,7 @@
 """Fast independent controls, including a literal letter replay and all short phases."""
 
 import gzip
+from functools import cache
 import importlib.util
 import json
 from pathlib import Path
@@ -54,6 +55,53 @@ class Controls(unittest.TestCase):
             path.write_bytes(gzip.compress(json.dumps(rows).encode()))
             with self.assertRaisesRegex(ValueError, "digest"):
                 word.original(path)
+
+    def test_every_one_letter_deletion(self):
+        # Work backwards from 0, independently of forward exponentiation.
+        # A clock rotation acts on two disjoint bitsets and leaves q fixed.
+        data = word.original()
+        d = 10240
+        mask = (1 << d) - 1
+        pre = [0] * len(data["a"])
+        for x, dest in enumerate(data["a"]):
+            pre[dest] |= 1 << x
+        used = sum(1 << i for i, v in enumerate(pre) if v)
+
+        @cache
+        def starts(runs):
+            if not runs:
+                return 1
+            targets = used & starts(runs[1:])
+            sources = 0
+            while targets:
+                bit = targets & -targets
+                sources |= pre[bit.bit_length() - 1]
+                targets -= bit
+            k = runs[0] % d
+            result = sources & 1
+            for shift in (1, d+1):
+                cycle = (sources >> shift) & mask
+                rotated = ((cycle >> k) | (cycle << (d-k))) & mask
+                result |= rotated << shift
+            return result
+
+        count = 0
+        for line in (HERE/"shortest.txt").read_text().splitlines():
+            runs = tuple(map(int, line.split()))
+            self.assertEqual(starts(runs), 0)
+            for i, t in enumerate(runs):
+                # Deleting a gate joins its neighbouring clock runs.
+                # A trailing clock can be dropped because it fixes the target.
+                shorter = runs[:i] if i+1 == len(runs) else runs[:i]+(t+runs[i+1],)+runs[i+2:]
+                self.assertTrue(starts(shorter))
+                count += 1
+                if t:
+                    self.assertTrue(starts(runs[:i]+(t-1,)+runs[i+1:]))
+                    count += 1
+        self.assertEqual(count, 3570)
+        # Lemma 10 is conditional on avoidance. This non-avoiding description
+        # satisfies the four caps but violates the stronger run bounds.
+        self.assertEqual(starts((0, 9152, 9152, 9152, 9152, 9216)).bit_count(), 635)
 
     def test_failure_trace(self):
         rows = word.original()
