@@ -1,5 +1,9 @@
 # Cone duals and the moment-curve subfamily
 
+## Two interior sites and insertion
+
+[NeighborRoutes](NeighborRoutes.lean) checks 908 path systems. [NeighborExclusion](NeighborExclusion.lean) computes the two supports, full cone orders, 18-list census and three exclusions, importing [StarRoutes](StarRoutes.lean). [SectorExtension](SectorExtension.lean) checks the order and endpoint counts for arbitrary lengths. [NeighborGeometry](geometry/NeighborGeometry.lean) proves the sign alternatives and real-coordinate inequalities. [Paper](../neighboring-stars.pdf) · [Build commands, scope and independent checks](../neighbors/)
+
 ## Pentagonal passages and five-connected spheres
 
 [PentagonPatch.lean](PentagonPatch.lean) reads [the 41-triangle disk](../pentagons/patch.json) and checks the 51 path systems, coverage of the five cyclic spoke choices, degree data and numerical consequences of the component count and the path-partition inequalities. Use Lean 4.19.0 from here with `-s 40000`. The [paper](../five-connected.pdf) gives the geometric and topological arguments. [Construction and independent integer example check](../pentagons/)
