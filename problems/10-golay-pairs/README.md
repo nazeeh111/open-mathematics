@@ -1,8 +1,16 @@
 # 10 · Binary aperiodic Golay lengths
 
-**No binary aperiodic Golay pair exists at length 164. Every positive length through 169 is classified.** The first undecided candidate is 170. The unrestricted length conjecture remains open.
+**There is no binary aperiodic Golay pair at 164, 212 or 244. Every positive length through 169 is classified.** The first undecided candidate is 170. The unrestricted length conjecture remains open.
 
 [Length-164 paper](length164/golay164.pdf) · [LaTeX](length164/golay164.tex) · [arXiv package](length164/golay164-arxiv.zip) · [Certificates and Lean scope](length164/reproduction.md) · [Earlier exclusions at 106, 116, 122, 130, 136, 146 and 148](paper.pdf) · [Portfolio entry](https://nazeeh111.github.io/research/golay-lengths/)
+
+## Four times a prime
+
+At lengths **212 and 244**, three complete traversals give the same 666 and 42,144 ordered mask pairs, respectively, after normalization, ordering and regular descent. In each table one pair of masks survives sign parity. A single proof for the whole family forces a nonzero ordinary lag. The regular cases descend to lengths 106 and 122. At each of 212 and 244 exactly 512 ordered sign pairs have all positive-lag sums divisible by 64, and none attain 128.
+
+At **164**, after imposing divisibility by 32, fifteen fixed lags suffice to rule out divisibility by 64. This is the minimum number of individual lag tests. The analogous minimum at 82, from modulus 16 to 32, is ten. Lean proves both lower bounds from actual sign rows. The upper bounds use the exhaustive mask tables.
+
+[Paper](fourprime/fourprime.pdf) · [LaTeX](fourprime/fourprime.tex) · [arXiv package](fourprime/fourprime-arxiv.zip) · [Reproduction and Lean scope](fourprime/) · [All records](fourprime/certified/) · [Status and credit](status-2026-12-14.md)
 
 ## When can the agreement set be compressed?
 
@@ -126,7 +134,7 @@ The runs at primes 5 and 13 are controls. They recover the known primitive lengt
 
 ## Status checked 14 December 2026
 
-The [current source check](status-2026-12-12.md) located no verified prior resolution of the unrestricted question or independent earlier exclusion at length 164. The [December 11 record](length164/split.md#sources-and-status-on-11-december-2026) documents the earlier boundary.
+The [current source check](status-2026-12-14.md) located no verified prior resolution of the unrestricted question or independent earlier exclusions at 164, 212 or 244. The [12 December review](status-2026-12-12.md) records the earlier search. The [December 11 record](length164/split.md#sources-and-status-on-11-december-2026) documents the earlier boundary.
 
 The [research plan](../../RESEARCH_PLAN.md#m10) asks for a binary pair at positive length outside the products of 2, 10 and 26, or a universal proof of exclusion. Schmidt describes the known family and the finite exclusion in §5 of [Sequences with small correlation](https://arxiv.org/abs/1602.03722). Borwein and Ferguson carried out the [search through length 100](https://www.norbertwiener.umd.edu/crowds/documents/borwein_ferguson.pdf). Jedwab identifies 106 as the first open length in [What can be used instead of a Barker sequence?](https://www.sfu.ca/~jed/Papers/Jedwab.%20Barker%20Sequence%20Alternatives.%202008.pdf).
 
