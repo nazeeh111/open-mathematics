@@ -1,9 +1,12 @@
 # Adjacent horizons in the IID multi-unit prophet inequality
 
-**Progress on ORdős Problem 58, 12 December 2026.** The adjacent comparison is strict at every horizon for one through four choices. It is also strict whenever both the selection budget $k$ and the rejection budget $T+1-k$ are sufficiently large. The proof supplies no numerical common cutoff. The general conjecture remains open here.
+**ORdős Problem 58, 14 December 2026.** The adjacent comparison is strict for every capacity when the longer horizon is at least 160,000, and at every horizon for one through four choices. The [finite reduction](finite-reduction/) leaves a finite set of possible exceptions. The general question remains open in this investigation.
+
+In the first row $N=T+1$, $M=N-k$ and $D=\sqrt{kM/N}$. The quantitative estimate assumes $k\ge5$ and $M\ge2$. The strict comparison for $N\ge160000$ includes the other cases by Corollary 1.2.
 
 | Capacity and horizon | Comparison | Evidence |
 | --- | --- | --- |
+| $N\ge160000$, $D\ge90$ or $k\ge64M$ | $v_{k,N-1}-v_{k,N}\ge D/(10000M(N-1))$ | [Preprint](finite-reduction/transfer.pdf) · [Proof and certificates](finite-reduction/) · [LaTeX](finite-reduction/transfer.tex) · [Submission archive](finite-reduction/arxiv.tar.gz) · [Lean scope](finite-reduction/lean/) |
 | $N\ge T+2$ with $T$ and $N-k$ sufficiently large | $v_{k,T}-v_{k,N}\ge (\sqrt k/25000)(1/T-1/N)$ | [Preprint](horizon-expansion/comparison.pdf) · [Proof and certificates](horizon-expansion/) · [LaTeX](horizon-expansion/comparison.tex) · [Submission archive](horizon-expansion/arxiv.tar.gz) · [Lean scope](horizon-expansion/lean/) |
 | Both $k$ and $T+1-k$ sufficiently large | $v_{k,T+1}<v_{k,T}$ with a rescaled lower limit of at least $1/200$ | [Preprint](growing-budgets/transfer.pdf) · [Proof and certificates](growing-budgets/) · [LaTeX](growing-budgets/transfer.tex) · [Submission archive](growing-budgets/arxiv.tar.gz) · [Lean scope](growing-budgets/lean/) |
 | Four selections, every $T\ge4$ | $v_{4,T}-v_{4,T+1}\ge1/(200(T+1)^2)$ | [Preprint](four-choice/four.pdf) · [Proof and certificates](four-choice/) · [LaTeX](four-choice/four.tex) · [Submission archive](four-choice/arxiv.tar.gz) · [Lean scope](four-choice/lean/) |
@@ -21,7 +24,7 @@
 | Three choices, 45 to 46 draws | $v_{3,45}-v_{3,46}\ge0.0001393545$ | [Exact certificates and a rising individual law](extremal/beta-potentials/long-range/) |
 | Two selections, from two through seven draws | $v_{2,T+1}<v_{2,T}$ for $2\le T\le6$ | [Exact word game](ordered-cuts/README.md) · [Five-to-four transfer](ordered-cuts/five-to-four/README.md) · [Rational intervals](ordered-cuts/six-and-seven/README.md) |
 
-The [inverse-horizon expansion](horizon-expansion/) gives $v_{k,T}=\beta_k+k(1-\beta_k)/(2P_kT)+o_k(1/T)$ at each fixed capacity. Here $\beta_k$ is the limiting ratio and $P_k$ is the limiting prophet reward per draw of compact optimizers normalized to unit mean. A separate comparison for increments of at least two shows that **only finitely many pairs** $(k,T)$ can satisfy $v_{k,T}\le\beta_k$. Consequently $\inf_{T\ge k}v_{k,T}=\beta_k$ for every sufficiently large $k$. The proof gives no explicit threshold. The first-order expansion alone leaves adjacent differences undetermined.
+The [inverse-horizon expansion](horizon-expansion/) gives $v_{k,T}=\beta_k+k(1-\beta_k)/(2P_kT)+o_k(1/T)$ at each fixed capacity. Here $\beta_k$ is the limiting ratio and $P_k$ is the limiting prophet reward per draw of compact optimizers normalized to unit mean. A separate comparison for increments of at least two shows that **only finitely many pairs** $(k,T)$ can satisfy $v_{k,T}\le\beta_k$. Consequently $\inf_{T\ge k}v_{k,T}=\beta_k$ for every sufficiently large $k$. The expansion argument gives no explicit threshold. The [subsequent adjacent comparison](finite-reduction/) implies $v_{k,T}>\beta_k$ whenever $T\ge\max(k,159999)$. The first-order expansion alone leaves adjacent differences undetermined.
 
 The [four-choice argument](four-choice/) tracks both possible changes of a signed extension of the skip probability. A first-order correction bounds the finite policy uniformly from 1,800 draws onward. Earlier comparisons use 1,796 integer enclosures and $v_{4,4}=1$. The limiting infimum is at least $0.89454$. An [exact example](four-choice/odds.py) rules out a transfer relying on dilation of tail odds with fixed layer means, even after optimizing the dilation.
 
@@ -43,7 +46,7 @@ Every [normalized minimizing sequence](extremal/uniqueness.md) converges to the 
 
 A [uniform finite-horizon bound](near-capacity/growing-rejections.md) guarantees at least a constant times $\sqrt R$ strict decreases among the first $R\le k$ steps. Infinitely many fixed rejection counts also give strict decrease for every sufficiently large capacity.
 
-Here $v_{k,T}=\mathrm{val}(k,T)$. For every other adjacent pair the [thinning theorem](thinning.md) bounds any increase by $(k+1)/(2(T+1)^2)$. A finite violation would require $k\ge2$ and $T\ge\max(23,k+5)$. The [general finite search](ordered-cuts/finite-search/README.md) also excludes the ten-choice step from 30 to 31 draws. [Research note (PDF)](adjacent-horizons.pdf) · [LaTeX](adjacent-horizons.tex) · [Verification scope and remaining question](adjacent-review.md)
+Here $v_{k,T}=\mathrm{val}(k,T)$. For every other adjacent pair the [thinning theorem](thinning.md) bounds any increase by $(k+1)/(2(T+1)^2)$. A violation would require $k\ge5$, $\max(23,k+5)\le T\le159998$, $kM<8100N$ and $k<64M$. The [general finite search](ordered-cuts/finite-search/README.md) also excludes the ten-choice step from 30 to 31 draws. [Research note (PDF)](adjacent-horizons.pdf) · [LaTeX](adjacent-horizons.tex) · [Verification scope and remaining question](adjacent-review.md)
 
 For every fixed capacity, the [largest atom of the compact optimizer](extremal/top-frequency.md) has probability of order $N^{-2}$. The [successive upper levels](extremal/upper-band.md) have an explicit relative cumulative profile. The [optimal move of this atom](extremal/atom-transfer/optimal-top-move.md) leaves a fraction of order $1/N$ in place and reduces the adjacent trial slack by order $N^{-(k+1)}$.
 

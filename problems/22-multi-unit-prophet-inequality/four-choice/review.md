@@ -28,7 +28,7 @@ For the [odds example](odds.py), the alternate verifier evaluated the seven-draw
 
 A fourth reader checked the assembled proof and archive. The [adjoint calculation](audit/adjoint.py) uses positive uniformization and interval arithmetic to reproduce the two reported lower bounds on all 45,440 test points. A [direct finite calculation](audit/direct.py) integrates the cutoffs over the actual time cells, propagates masses with 160 fractional bits and checks all quantiles by concavity and binomial tangents at nine individual horizons from 1,800 to 10,139. It also checks all adjacent inequalities in the saved table.
 
-The [ordinary-law check](audit/ordinary.py) replaces a body draw with probability $2^{-128}$ by the height $2^{128}c$, where $c$ is the escape in the certificate. It uses 448 fractional bits with directed rounding. At 5, 6, 507, 508, 1,799 and 1,800 draws, the program verified the lower policy and obtained a valid upper bound at the reported endpoint from this ordinary law alone. These samples include the smallest scaled gap and the final finite pair.
+The [ordinary-law check](audit/ordinary.py) replaces a body draw with probability $2^{-128}$ by the height $2^{128}c$, where $c$ is the escape in the certificate. It uses 448 fractional bits with directed rounding. The full `--all` replay verified the lower policy and the upper endpoint using an ordinary law at each of the 1,796 horizons from 5 through 1,800. It checked all successive drops against $1/(200N^2)$, starting with $v_{4,4}=1$.
 
 ## Build and scope
 
