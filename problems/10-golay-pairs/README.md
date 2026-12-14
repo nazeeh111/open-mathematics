@@ -12,6 +12,14 @@ At **164**, after imposing divisibility by 32, fifteen fixed lags suffice to rul
 
 [Paper](fourprime/fourprime.pdf) · [LaTeX](fourprime/fourprime.tex) · [arXiv package](fourprime/fourprime-arxiv.zip) · [Reproduction and Lean scope](fourprime/) · [All records](fourprime/certified/) · [Status and credit](status-2026-12-14.md)
 
+## Skew and symmetric rows
+
+A ternary complementary pair with a nonzero row that changes sign under reflection has weight four. This answers **Conjecture 4 of Craigen and Koukouvinos**. Lean derives the classification from the ordinary lag equations. A symmetric row at a nonsquare weight above two forces weight five.
+
+At length **170**, the two disjoint rows of weight 85 together must each avoid both reflection symmetries, even allowing the central entry of a skew row to vary. These exclusions leave existence at 170 open.
+
+[Paper](skew/skew.pdf) · [LaTeX](skew/skew.tex) · [arXiv package](skew/skew-arxiv.zip) · [Verification and prior work](skew/) · [Lean classification](skew/SkewConjecture.lean)
+
 ## When a congruence detects an integral factor
 
 For an odd divisor $d>1$ of the length, a nonzero integral solution to $XB-YA=0$ modulo $d$ has coefficient energy at least $2d$. Equality is equivalent to an integral product with a left factor of norm $2d$. The factor is unique up to signed shift and perpendicular. The least odd energy is $d^2$. Lean checks these claims from the original lag equations.
