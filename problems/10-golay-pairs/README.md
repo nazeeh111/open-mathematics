@@ -20,9 +20,13 @@ For lengths four times an odd integer, the same equal-run criterion holds for **
 
 ## Products and complementary arrays
 
-Suppose the length is $LM$, where $L$ and $M$ are each twice an odd integer. If the agreement mask repeats a block of length $L$ whose indicator polynomial is coprime to $1+x+\cdots+x^{L-1}$ modulo two, **the pair is a product of binary Golay pairs of lengths $L$ and $M$**. The proof recovers the signs, including when distinct coordinate differences give the same ordinary lag.
+If the agreement mask repeats a block of length $L$ exactly $M>1$ times and the block polynomial is coprime to $1+x+\cdots+x^{L-1}$ over the binary field, **the pair is a product of binary Golay pairs of lengths $L$ and $M$**. Here $L$ must be twice an odd number and $M$ must be even. The proof recovers the signs for every even multiplicity, including when distinct coordinate differences give the same ordinary lag. In particular, repeating such a block 164 times is impossible.
 
-A binary Golay array of volume twice an odd number has at most one side longer than one. In particular, at length $4m$ with $m$ odd the only possible equal run sizes in an agreement mask are $1$ and $2m$. If $p$ is an odd prime for which $2,-1$ generate the units modulo $p$, then at length $4pr$ with $r$ odd, a mask of period $2p$ either alternates or gives factors of lengths $2p$ and $2r$.
+A rank test also treats some blocks with nontrivial gcd. If $p$ is an odd prime for which $2,-1$ generate the units modulo $p$, then at length $2pM$, $M>1$, an agreement mask of period $2p$ has equal runs of size one or $p$, or the pair comes from factors of lengths $2p$ and $M$. Each possibility gives descent.
+
+[Preprint](dyadic/dyadic.pdf) · [LaTeX](dyadic/dyadic.tex) · [arXiv source package](dyadic/dyadic-arxiv.zip) · [Independent checks and Lean scope](dyadic/)
+
+A binary Golay array of volume twice an odd number has at most one side longer than one. In particular, at length $4m$ with $m$ odd the only possible equal run sizes in an agreement mask are $1$ and $2m$. The earlier paper proves this and the inverse product theorem for $M\equiv2\pmod4$.
 
 [Preprint](product/product.pdf) · [LaTeX](product/product.tex) · [arXiv source package](product/product-arxiv.zip) · [Direct checks and Lean scope](product/) · [Formal rectangle theorem from the binary norm](product/BinaryArray.lean)
 
