@@ -1,0 +1,309 @@
+import LabelProjection
+import MarkerCovers
+import EndWitness
+import FixedSeams
+import JointMerge
+import AssignmentImage
+import InputReduction
+import HeightReduction
+import ThreeRowReduction
+import OneHinge
+import Projection
+import StampReduction
+import PositiveWindows
+import PastFixtures
+import NegativeExample
+import PositiveExample
+import OrderForest
+import ToThreeSAT
+import Classification
+import CornerOrders
+import Insertion
+import BitComplexity
+import TableauProgram
+import MachineCompleteness
+import PinFamily
+import CutMinimum
+import GridParity
+import RowWeight
+
+open ThreeRows
+#print axioms no_gate2
+#print axioms no_gate3
+#print axioms no_unique
+#print axioms no_joint00
+#print axioms no_joint01
+#print axioms no_joint11
+#print axioms no_left
+#print axioms no_right
+#print axioms no_next
+#print axioms no_prev
+#print axioms no_comparison
+#print axioms no_eastXX
+#print axioms no_westXX
+#print axioms no_eastXY
+#print axioms no_westXY
+#print axioms no_eastXZ
+#print axioms no_westXZ
+#print axioms no_eastYX
+#print axioms no_westYX
+#print axioms no_eastYY
+#print axioms no_westYY
+#print axioms no_eastYZ
+#print axioms no_westYZ
+#print axioms no_eastZX
+#print axioms no_westZX
+#print axioms no_eastZY
+#print axioms no_westZY
+#print axioms no_eastZZ
+#print axioms no_westZZ
+#print axioms guard_positive
+#print axioms joint_positive
+#print axioms tripling
+#print axioms row_reflection
+#print axioms Stamps.variable_templates
+#print axioms Stamps.clause_templates
+#print axioms Stamps.stamp_reduction
+#print axioms Ports.path_ports
+#print axioms Transmission.project_order
+#print axioms Transmission.project_valid_stack
+#print axioms Physical.from_stack
+#print axioms Physical.no_fixture0
+#print axioms Physical.no_fixture1
+#print axioms Physical.no_fixture2
+#print axioms Physical.no_fixture3
+#print axioms Physical.no_fixture5
+#print axioms Physical.no_fixture7
+#print axioms Physical.no_fixture9
+#print axioms Physical.no_fixture11
+#print axioms Physical.no_reversed112
+#print axioms Physical.labels112
+#print axioms Physical.fold_forward112
+#print axioms one_hinge_window
+#print axioms Encoding.program_equivalence
+#print axioms Lift.checked_pairs
+#print axioms Frames.verified
+#print axioms Frames.atlas
+#print axioms Frames.boundary
+#print axioms map_compiler
+#print axioms grid_reduction
+#print axioms Columns.geometry
+#print axioms Columns.grid_hinge
+#print axioms Columns.hinge_grid
+#print axioms Columns.static_equivalence
+#print axioms size_bound
+#print axioms positive_width
+#print axioms three_row_reduction
+#print axioms three_row_certificate
+#print axioms Physical.stack_of_forest
+#print axioms Physical.round_trip
+#print axioms explicit_size
+#print axioms quadratic_bits
+#print axioms explicit_reduction
+#print axioms seam_order
+#print axioms seam_image
+#print axioms reject_malformed
+#print axioms Rectangles.add_row
+#print axioms Rectangles.sheet_equivalence
+#print axioms Rectangles.height_size
+#print axioms Rectangles.height_reduction
+#print axioms Stamps.decode_assignment
+#print axioms Stamps.complete_at
+#print axioms Truth.sound
+#print axioms Truth.lift
+#print axioms Truth.read_all
+#print axioms Truth.write_all
+#print axioms Truth.assignment_image
+#print axioms Source.rename_iff
+#print axioms Source.compile_iff
+#print axioms Source.quadratic
+#print axioms Source.reduction
+#print axioms Witness.recover
+#print axioms Witness.verify_iff
+#print axioms Witness.linear
+#print axioms Frames.piece_data
+#print axioms Frames.of_table
+#print axioms Joint.count
+#print axioms Joint.short
+#print axioms Joint.correct
+#print axioms Joint.merge
+#print axioms Joint.unique
+#print axioms Joint.bijection
+#print axioms Stamps.complete_spaced
+#print axioms Switch.involution
+#print axioms Switch.Ready.noncrossing
+#print axioms Switch.decode
+#print axioms Switch.settings
+#print axioms Cuts.label_at
+#print axioms Switch.affected
+#print axioms Selection.capacity
+#print axioms Selection.selection
+#print axioms Selection.catalogue_iff
+#print axioms Selection.seams
+#print axioms Selection.pair_positions
+#print axioms Selection.separate
+#print axioms Selection.exchange
+#print axioms Selection.differences
+#print axioms Selection.grid_iff
+#print axioms Selection.mask_iff
+#print axioms Selection.universal_iff
+#print axioms Selection.fixed_width
+#print axioms Selection.label_projection
+#print axioms Selection.injective_words
+#print axioms Ends.skeleton
+#print axioms Ends.force
+#print axioms Ends.agreement
+#print axioms Marks.walk_info
+#print axioms Marks.basic_valid
+#print axioms Marks.real_stack
+#print axioms Marks.cover_image
+#print axioms ToSAT.name_bound
+#print axioms ToSAT.limited
+#print axioms ToSAT.count
+#print axioms ToSAT.assignment_iff
+#print axioms ToSAT.equivalent
+#print axioms ToSAT.reverse_reduction
+#print axioms ToSAT.exact_image
+#print axioms ToSAT.word_size
+#print axioms Bounded.Code.le_cost
+#print axioms Bounded.Code.polynomial
+#print axioms Bounded.Printer.polynomial
+#print axioms Bounded.formula_bound
+#print axioms Bounded.Data.position
+#print axioms Bounded.Data.letter
+#print axioms Bounded.uniform_printer
+#print axioms Bounded.polynomial_reduction
+#print axioms Scan.verify
+#print axioms Bounded.witness_bound
+#print axioms Bounded.Request.correct
+#print axioms Bounded.polynomial_verifier
+#print axioms uniform_classification
+#print axioms Tabulated.compile_eq
+#print axioms Tabulated.reduction
+#print axioms Corners.join_impossible
+#print axioms Corners.compare_impossible
+#print axioms Corners.cross_impossible
+#print axioms Corners.good_order
+#print axioms Corners.near_order
+#print axioms Corners.lower_order
+#print axioms Corners.flip_order
+#print axioms Corners.repair_orders
+#print axioms Stamps.Insertion.insert_banks
+#print axioms Stamps.Insertion.equivalence
+#print axioms Bounded.Bits.Access.code
+#print axioms Bounded.Bits.Access.printer
+#print axioms Bounded.Bits.name_at
+#print axioms Bounded.Bits.match_iff
+#print axioms Bounded.Bits.pack_size
+#print axioms Bounded.Bits.number_at
+#print axioms Bounded.Bits.shape_iff
+#print axioms Bounded.Bits.unambiguous
+#print axioms Bounded.Bits.sat_pack
+#print axioms Bounded.Bits.as_labels
+#print axioms Bounded.Bits.bad_rejected
+#print axioms Bounded.Bits.well_formed
+#print axioms Bounded.Bits.reverse
+#print axioms Bounded.Bits.read_formula
+#print axioms Bounded.Bits.print_bits
+#print axioms Bounded.Bits.check_shape
+#print axioms Bounded.Bits.run_choice
+#print axioms Bounded.Bits.parse_encode
+#print axioms Bounded.Bits.parse_invalid
+#print axioms Bounded.Bits.compile_correct
+#print axioms Bounded.Bits.recover
+#print axioms Bounded.Bits.read_witness
+#print axioms Bounded.Bits.verifier
+#print axioms Bounded.Bits.total_printer
+#print axioms Bounded.Bits.Correct.exec
+#print axioms Bounded.Bits.Correct.reduces
+#print axioms Bounded.Bits.classification
+#print axioms Bounded.Tableau.chain_iff
+#print axioms Bounded.Tableau.join_iff
+#print axioms Bounded.Tableau.View.code
+#print axioms Bounded.Tableau.Represents.and
+#print axioms Bounded.Tableau.Represents.cond
+#print axioms Bounded.Tableau.three
+#print axioms Bounded.Tableau.Represents.forall_lt
+#print axioms Bounded.Tableau.Represents.fin
+#print axioms Bounded.Tableau.Table.sat
+#print axioms Bounded.Tableau.Printable.access
+#print axioms Bounded.Tableau.Represents.reduce
+#print axioms Bounded.Tableau.Machine.position
+#print axioms Bounded.Tableau.pair_unique
+#print axioms Bounded.Tableau.key_unique
+#print axioms Bounded.Tableau.forced
+#print axioms Bounded.Tableau.sound
+#print axioms Bounded.Tableau.complete
+#print axioms Bounded.Tableau.corresponds
+#print axioms Bounded.Tableau.implication
+#print axioms Bounded.Tableau.step_clauses
+#print axioms Bounded.Tableau.print_all
+#print axioms Bounded.Tableau.hard
+#print axioms Bounded.Tableau.all_machines
+#print axioms Bounded.Tableau.classification
+#print axioms Bounded.Tableau.TapeMachine.Block.Executes.seq
+#print axioms Bounded.Tableau.TapeMachine.Block.loop_more
+#print axioms Bounded.Tableau.TapeMachine.Block.scan_right
+#print axioms Bounded.Tableau.TapeMachine.increment
+#print axioms Bounded.Tableau.TapeMachine.decrement
+#print axioms Bounded.Tableau.TapeMachine.Works.repeat
+#print axioms Bounded.Tableau.TapeMachine.Works.adjust
+#print axioms Bounded.Tableau.TapeMachine.Realizes.sum
+#print axioms Bounded.Tableau.TapeMachine.Realizes.div
+#print axioms Bounded.Tableau.TapeMachine.simulate
+#print axioms Bounded.Tableau.TapeMachine.Closed.final
+#print axioms Bounded.Tableau.TapeMachine.sample_tape
+#print axioms Bounded.Tableau.TapeMachine.write_guess
+#print axioms Bounded.Tableau.TapeMachine.verifier_machine
+#print axioms Bounded.Tableau.TapeMachine.Printing.single_digit
+#print axioms Bounded.Tableau.TapeMachine.Printing.all_digits
+#print axioms Bounded.Tableau.TapeMachine.Printing.decode_at
+#print axioms Bounded.Tableau.TapeMachine.Chain.matched_step
+#print axioms Bounded.Tableau.TapeMachine.Chain.reading
+#print axioms Bounded.Tableau.TapeMachine.compose
+#print axioms Bounded.Tableau.TapeMachine.Produces.prints
+#print axioms Bounded.Tableau.TapeMachine.printer_machine
+#print axioms Bounded.Tableau.Deterministic.subset
+#print axioms Bounded.Tableau.preimage
+#print axioms Bounded.Tableau.membership
+#print axioms Bounded.Tableau.hardness
+#print axioms Bounded.Tableau.np_complete
+#print axioms Bounded.Tableau.polynomial_iff
+#print axioms Stamps.complete_packed
+#print axioms Pins.list_match
+#print axioms Pins.templates
+#print axioms Pins.off
+#print axioms Pins.on
+#print axioms Pins.decode
+#print axioms Pins.involution
+#print axioms Pins.ready
+#print axioms Pins.strip
+#print axioms Pins.two_cuts
+#print axioms Pins.disjoint
+#print axioms Pins.labels
+#print axioms Pins.affected
+#print axioms Pins.stack
+#print axioms Pins.exact_word
+#print axioms Pins.bound
+#print axioms Pins.fold_word
+#print axioms Bounded.Tableau.fixed_input
+#print axioms Bounded.Tableau.universal_iff
+#print axioms Bounded.Tableau.printable_universal
+#print axioms Bounded.Tableau.prefix_ok
+#print axioms Bounded.Tableau.position
+#print axioms Bounded.Tableau.pin_input
+#print axioms Bounded.Tableau.access_trans
+#print axioms Bounded.Tableau.length_lists
+#print axioms Bounded.Tableau.flip
+#print axioms Bounded.Tableau.label_change
+#print axioms Bounded.Tableau.Family.printer
+#print axioms Bounded.Tableau.pinned_sites
+#print axioms Bounded.Tableau.six_occurrences
+#print axioms CutMinimum.of_stack
+#print axioms CutMinimum.all_rows
+#print axioms CutMinimum.minimum
+#print axioms BlockParity.internal_piece
+#print axioms BlockParity.tips_piece
+#print axioms BlockParity.directed
+#print axioms BlockParity.admissible
+#print axioms Bounded.Tableau.Pairs.preserved
