@@ -132,6 +132,8 @@ These eight investigations are outside the active queue. The ID links to the ori
 
 **Resolution (29 November 2026).** A complete, strongly connected, synchronizing binary automaton on 20,481 states needs at least 43,531 letters to avoid its designated state, exceeding 40,960. Lean 4.19.0 verifies the exact negation. The written proof gives an explicit Ω(n log n) family on infinitely many state counts. [Paper](problems/05-state-avoidance/paper.pdf) · [Verification and transition table](problems/05-state-avoidance/resolution/)
 
+**Further results (14 December 2026).** The [new preprint](problems/05-state-avoidance/minimum/avoidance.pdf) gives a construction at every sufficiently large order with distance asymptotic to (1/4) n log₂ n. A written proof gives a 4,033-state example. A finite check gives one on 2,305 states. For the November table, a computer-assisted exclusion and [210 replays](problems/05-state-avoidance/minimum/) give the exact minimum 45,863. These results are separate from the Lean certificate.
+
 **Question.** In every complete, strongly connected, synchronizing deterministic finite automaton with state set $Q$, $|Q|=n\ge2$, does each state $q$ admit a word $w$ such that $|w|\le2n-2$ and $q\notin\delta(Q,w)$?
 
 **Scope and resolution.** All three automaton hypotheses are binding. A counterexample must verify them and certify that no word within the bound avoids the chosen state. The source-plan correction preserves strong connectivity from the original Conjecture 5; the cited survey's Conjecture 2 must not silently replace that formulation.
