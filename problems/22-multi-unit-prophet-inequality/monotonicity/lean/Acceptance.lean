@@ -1,0 +1,148 @@
+import Prophet58
+
+/-!
+User-level signatures and tests. Run from the Lean project with verify.sh.
+The examples preventing unintended substitutions use definitional equality
+or the type of the theorem, never approximate floating-point comparisons.
+-/
+open Prophet58 Real
+
+example (k : ℕ) :
+    1/(1000*((k:ℝ)+1))*√(((k:ℝ)+1)/(k+2:ℝ)) ≤
+    val (k+1) (k+1) - val (k+1) (k+2) := by
+  fail_if_success exact first_step k
+  exact one_rejection k
+
+example : 93365316980676836627063622 / 10^26 < val 2 3 ∧
+          val 2 3 < 93365316980676836627063623 / 10^26 := by
+  fail_if_success exact And.intro Three.universal_lower Three.four_bound
+  exact Three.enclosure
+
+example : requested 2 3 ≤ val 2 3 - val 2 4 := by
+  fail_if_success exact first_step 1
+  exact Three.second_step
+
+example : ∃ L : Law, online L 4 2 / prophet L 4 2 < online L 5 2 / prophet L 5 2 :=
+  Ternary.fixed_law_increase
+
+example (k M : ℕ) (hk : k ≥ 1) (hM : M ≥ 2) :
+    Ledger.BoundedTable k M ∨ Ledger.ContinuousTable k M := by
+  fail_if_success exact Ledger.tables M k hM hk
+  exact Ledger.tables k M hk hM
+
+example (k m : ℕ) :
+    ∃ p ∈ Set.Ioo (0:ℝ) 1, ∃ J, Schedule p (k+1) (m+2) J ∧
+      Pooled k m (val (k+1) (k+m+3)) J := by
+  fail_if_success exact Threshold.pooled_schedule m k
+  exact Threshold.pooled_schedule k m
+
+example (k m : ℕ) : Nonempty (Calibration k m) := calibration k m
+
+example (k n : ℕ) (hn : k ≤ n) : IID.ratioInf k n = val k n := by
+  fail_if_success exact IID.original (show k ≤ k from le_rfl)
+  exact IID.original hn
+
+#check IID.original
+#check IID.randomized_bound
+#check IID.original_transfer
+#check Threshold.Maximizer.sharp
+#check Threshold.calibrated
+#check Threshold.pooled_schedule
+#check simultaneous_transfer
+#check Calibration.tail_identity
+#check first_step
+#check Three.enclosure
+#check Three.second_step
+#check priced_transfer
+#check Dual.root
+#check Ledger.tables
+#check limit_corollary
+
+#print axioms Prophet58.Beta.benchmark
+#print axioms Prophet58.Beta.split_benchmark
+#print axioms Prophet58.Beta.slice_split
+#print axioms Prophet58.beta_target
+#print axioms Prophet58.online_full
+#print axioms Prophet58.prophet_max
+#print axioms Prophet58.row_value
+#print axioms Prophet58.realized_root
+#print axioms Prophet58.val_from_allocation
+#print axioms Prophet58.transfer
+#print axioms Prophet58.mark
+#print axioms Prophet58.exact_masses
+#print axioms Prophet58.stopped
+#print axioms Prophet58.stopped_bound
+#print axioms Prophet58.moment_test
+#print axioms Prophet58.reference_eq
+#print axioms Prophet58.deficit_test
+#print axioms Prophet58.charge
+#print axioms Prophet58.cost_le
+#print axioms Prophet58.jump_bound
+#print axioms Prophet58.rounded_step
+#print axioms Prophet58.finite_action
+#print axioms Prophet58.budget_shift
+#print axioms Prophet58.triangular
+#print axioms Prophet58.Q_payment
+#print axioms Prophet58.time_envelope
+#print axioms Prophet58.curvature_bound
+#print axioms Prophet58.bern_identity
+#print axioms Prophet58.bern_jensen
+#print axioms Prophet58.restrict_piece
+#print axioms Prophet58.trim
+#print axioms Prophet58.Dual.integrated
+#print axioms Prophet58.Dual.shared
+#print axioms Prophet58.Dual.telescope
+#print axioms Prophet58.Dual.root
+#print axioms Prophet58.Ledger.verified0
+#print axioms Prophet58.Ledger.verified1
+#print axioms Prophet58.Ledger.verified2
+#print axioms Prophet58.Ledger.verified5
+#print axioms Prophet58.Ledger.verified16
+#print axioms Prophet58.Ledger.checked_regions
+#print axioms Prophet58.Ledger.bounded
+#print axioms Prophet58.Ledger.continuous_regions
+#print axioms Prophet58.Ledger.tables
+#print axioms Prophet58.one_rejection
+#print axioms Prophet58.first_step
+#print axioms Prophet58.Example.fixed_law_reversal
+#print axioms Prophet58.Ternary.fixed_law_increase
+#print axioms Prophet58.Three.all_laws
+#print axioms Prophet58.Three.unit_mean
+#print axioms Prophet58.Three.direct
+#print axioms Prophet58.Three.enclosure
+#print axioms Prophet58.Three.second_step
+#print axioms Prophet58.requested_pos
+#print axioms Prophet58.priced_transfer
+#print axioms Prophet58.limit_corollary
+#print axioms Prophet58.Threshold.Optimal.arbitrary
+#print axioms Prophet58.Threshold.Optimal.strict
+#print axioms Prophet58.Threshold.maximizer
+#print axioms Prophet58.Threshold.extend_image
+#print axioms Prophet58.Threshold.balanced
+#print axioms Prophet58.Threshold.Positive.represent
+#print axioms Prophet58.Threshold.Matched.live_rate
+#print axioms Prophet58.Threshold.Matched.cap_strict
+#print axioms Prophet58.Threshold.Matched.total
+#print axioms Prophet58.Threshold.interchange
+#print axioms Prophet58.Threshold.lower_inf
+#print axioms Prophet58.Threshold.Sample.initial_segment
+#print axioms Prophet58.Threshold.Sample.bellman
+#print axioms Prophet58.Threshold.Maximizer.online_root
+#print axioms Prophet58.Threshold.Maximizer.sharp
+#print axioms Prophet58.Threshold.calibrated
+#print axioms Prophet58.Threshold.pooled_schedule
+#print axioms Prophet58.calibration
+#print axioms Prophet58.Calibration.positive_margin
+#print axioms Prophet58.simultaneous_transfer
+#print axioms Prophet58.Calibration.forced_mass
+#print axioms Prophet58.Calibration.tail_identity
+#print axioms Prophet58.IID.optimal
+#print axioms Prophet58.IID.randomized_bound
+#print axioms Prophet58.IID.greatest
+#print axioms Prophet58.IID.offline
+#print axioms Prophet58.IID.topK
+#print axioms Prophet58.IID.original_prophet
+#print axioms Prophet58.IID.original
+#print axioms Prophet58.IID.first_drop
+#print axioms Prophet58.IID.two_three
+#print axioms Prophet58.IID.original_transfer

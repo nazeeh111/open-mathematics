@@ -1,0 +1,148 @@
+Lean (version 4.19.0, arm64-apple-darwin23.6.0, commit 6caaee842e94, Release)
+Prophet58.IID.original {n k : ℕ} (hn : k ≤ n) : IID.ratioInf k n = val k n
+Prophet58.IID.randomized_bound {n k : ℕ} (L : Law) {Ω : Type} [MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
+  [MeasureTheory.IsProbabilityMeasure ν] {G : Ω × IID.Word n → ℝ} (hm : Measurable G)
+  (hp : ∀ᵐ (u : Ω) ∂ν, IID.Online n k fun w => G (u, w)) :
+  ∫ (z : Ω × IID.Word n), G z ∂ν.prod (IID.draws L n) ≤ online L n k
+Prophet58.IID.original_transfer (k m : ℕ) :
+  ∃ C,
+    (∀ (L : Law),
+        (↑m + 2) * IID.ratioInf (k + 1) (k + m + 3) *
+              ∫ (w : IID.Word (k + m + 2)), sSup (IID.topKSums w (k + 1)) ∂IID.draws L (k + m + 2) +
+            mean L * (deficit C.t - cost (↑m + 2) C.t) ≤
+          (↑m + 2) * sSup (IID.rewards L (k + m + 2) (k + 1))) ∧
+      let z := deficit C.t - cost (↑m + 2) C.t;
+      IID.ratioInf (k + 1) (k + m + 3) + min (z / ((↑m + 2) * (↑k + ↑m + 2))) (z / (↑m + 2)) ≤
+        IID.ratioInf (k + 1) (k + m + 2)
+Prophet58.Threshold.Maximizer.sharp {k m : ℕ} (A : Threshold.Maximizer k m) :
+  val (k + 1) (k + m + 2) = (Threshold.supply k m A.f)⁻¹
+Prophet58.Threshold.calibrated (k m : ℕ) :
+  ∃ p ∈ Set.Ioo 0 1,
+    ∃ J,
+      Schedule p (k + 1) (m + 1) J ∧
+        ∀ (f : ℝ → ℝ), Continuous f → J f = val (k + 1) (k + m + 2) * Threshold.supply k m f
+Prophet58.Threshold.pooled_schedule (k m : ℕ) :
+  ∃ p ∈ Set.Ioo 0 1, ∃ J, Schedule p (k + 1) (m + 2) J ∧ Pooled k m (val (k + 1) (k + m + 3)) J
+Prophet58.simultaneous_transfer (k m : ℕ) :
+  ∃ C,
+    (∀ (L : Law),
+        (↑m + 2) * val (k + 1) (k + m + 3) * prophet L (k + m + 2) (k + 1) +
+            mean L * (deficit C.t - cost (↑m + 2) C.t) ≤
+          (↑m + 2) * online L (k + m + 2) (k + 1)) ∧
+      (∀ (s u : ℝ),
+          -log (stoppedMoment (rate k m) s (forcePrice (rate k m) u) (k + 1) (m + 2)) - info k m ≤
+            (s + u - info k m / (↑k + 1)) * deficit C.t) ∧
+        let z := deficit C.t - cost (↑m + 2) C.t;
+        val (k + 1) (k + m + 3) + min (z / ((↑m + 2) * (↑k + ↑m + 2))) (z / (↑m + 2)) ≤ val (k + 1) (k + m + 2)
+Prophet58.Calibration.tail_identity {k m : ℕ} (C : Calibration k m) :
+  (↑k + 1) * (1 - val (k + 1) (k + m + 3)) = (↑m + 2) * val (k + 1) (k + m + 3) * Calibration.betaTail k (m + 2) C.p
+Prophet58.first_step (k : ℕ) : requested (k + 1) (k + 1) ≤ val (k + 1) (k + 1) - val (k + 1) (k + 2)
+Prophet58.Three.enclosure :
+  93365316980676836627063622 / 10 ^ 26 < val 2 3 ∧ val 2 3 < 93365316980676836627063623 / 10 ^ 26
+Prophet58.Three.second_step : requested 2 3 ≤ val 2 3 - val 2 4
+Prophet58.priced_transfer {m k : ℕ} {A : Functional} {p r cap s u H₀ c e z : ℝ} {g F : ℝ → ℝ} {U : ℕ → ℝ → ℝ}
+  (schedule : Schedule p (k + 1) (m + 2) A) (hp : p < 1) (pool : Pooled k m r A) (rule : Tariff p g F e z) (hz : 0 ≤ z)
+  (hle : p ≤ cap) (env : Envelope (↑m + 2) cap (feedback m) g U) (entropy : info k m ≤ H₀) (small : c / (↑k + 1) ≤ 1)
+  (ratePos : 0 < s + u - H₀ / (↑k + 1))
+  (tilt :
+    stoppedMoment (rate k m) s (forcePrice (rate k m) u) (k + 1) (m + 2) < rexp (-H₀ - (s + u - H₀ / (↑k + 1)) * c))
+  (margin : U (m + 2) (↑m + 2) + r * aggregate k m F + e * (↑m + 2) + scale k m / 1000 ≤ (1 + z) * c) :
+  requested (k + 1) (k + m + 2) ≤ val (k + 1) (k + m + 2) - r
+Prophet58.Dual.root {R : ℝ → ℝ} {W : Dual.Array2} (h : Dual.Supports R W) {m k : ℕ} {cap : ℝ} {t : Prophet58.Tree}
+  {P : Functional} (ha : Allocated m t P) (ht : Fits (k + 1) (m + 2) t)
+  (v : Valid (↑m + 2) cap (feedback m) (m + 2) (↑m + 2) t) :
+  sumFee (Dual.amount m R) t ≤ (↑m + 2) * W (k + 1) (m + 1) + cost (↑m + 2) t
+Prophet58.Ledger.tables (k M : ℕ) (hk : 1 ≤ k) (hm : 2 ≤ M) : Ledger.BoundedTable k M ∨ Ledger.ContinuousTable k M
+Prophet58.limit_corollary {k : ℕ} (hk : 0 < k) (step : ∀ (n : ℕ), k ≤ n → requested k n ≤ val k n - val k (n + 1)) :
+  (StrictAnti fun i => val k (k + i)) ∧
+    Filter.Tendsto (val k) Filter.atTop (nhds (beta k)) ∧ ∀ (n : ℕ), k ≤ n → beta k + tailGain k n ≤ val k n
+'Prophet58.Beta.benchmark' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Beta.split_benchmark' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Beta.slice_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.beta_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.online_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.prophet_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.row_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.realized_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.val_from_allocation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.mark' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.exact_masses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.stopped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.stopped_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.moment_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.reference_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.deficit_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.cost_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.jump_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.rounded_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.finite_action' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.budget_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.triangular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Q_payment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.time_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.curvature_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.bern_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.bern_jensen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.restrict_piece' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.trim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Dual.integrated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Dual.shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Dual.telescope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Dual.root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Ledger.verified0' does not depend on any axioms
+'Prophet58.Ledger.verified1' does not depend on any axioms
+'Prophet58.Ledger.verified2' does not depend on any axioms
+'Prophet58.Ledger.verified5' does not depend on any axioms
+'Prophet58.Ledger.verified16' does not depend on any axioms
+'Prophet58.Ledger.checked_regions' does not depend on any axioms
+'Prophet58.Ledger.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Ledger.continuous_regions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Ledger.tables' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.one_rejection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.first_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Example.fixed_law_reversal' depends on axioms: [propext, Quot.sound]
+'Prophet58.Ternary.fixed_law_increase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Three.all_laws' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Three.unit_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Three.direct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Three.enclosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Three.second_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.requested_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.priced_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.limit_corollary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Threshold.Optimal.arbitrary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Threshold.Optimal.strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Threshold.maximizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Threshold.extend_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Threshold.balanced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Threshold.Positive.represent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Threshold.Matched.live_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Threshold.Matched.cap_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Threshold.Matched.total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Threshold.interchange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Threshold.lower_inf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Threshold.Sample.initial_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Threshold.Sample.bellman' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Threshold.Maximizer.online_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Threshold.Maximizer.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Threshold.calibrated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Threshold.pooled_schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.calibration' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Calibration.positive_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.simultaneous_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Calibration.forced_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Calibration.tail_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.randomized_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.greatest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.offline' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.topK' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.original_prophet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.original' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.first_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.two_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.original_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Validated 88 axiom reports

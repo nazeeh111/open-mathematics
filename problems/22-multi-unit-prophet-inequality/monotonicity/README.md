@@ -1,0 +1,54 @@
+# Strict horizon monotonicity for the multi-unit i.i.d. prophet inequality
+
+[Paper](monotonicity.pdf) · [LaTeX](monotonicity.tex) · [arXiv source package](arxiv.tar.gz) · [Verification record](review.md) · [Lean 4](lean/)
+
+**Theorem 1.1.** Let $v_{k,T}$ be the infimum of the ratio of optimal expected online reward to expected top-$k$ sum, over all known nonnegative i.i.d. laws of finite positive mean. For all integers $1\le k\le T$,
+
+$$
+v_{k,T}-v_{k,T+1}\ \ge\ \frac{1}{1000T}\sqrt{\frac{k}{(T+1)(T+1-k)}}>0.
+$$
+
+This gives an affirmative answer to [ORdős Problem 58](https://github.com/ordos-problems/ordos-problems.github.io/blob/main/api/problems/kunit-prophet-iid-monotonicity-in-T.json). In particular, the infimum over all horizons equals the limit $\beta_k$, and $v_{k,T}\ge\beta_k+\sqrt{k}/(1000T)$.
+
+The laws can vary between the two infima. For example, for the uniform law on $\{0,1,2\}$ with two selections the ratio **increases** from $117/125$ to $16/17$ between horizons four and five.
+
+## Proof
+
+Write $N=T+1$, $M=N-k$, $D=\sqrt{kM/N}$ and $C=k(1-v_{k,N})$. One rejection is treated directly by a three-point distribution. For $M\ge2$ the key is to simulate the longer policy on one fewer observation.
+
+1. Assign upper-quantile labels to visits of a policy that covers every reward layer. Their pooled distribution is beta. At an interior visit their conditional mean equals the acceptance probability. At the boundary with no rejections left their total expected deficit from one is $C$. The [threshold dual](../threshold-duality/) gives a separate proof of this step.
+2. Split the labels with an independent beta variable. The probability that a deletion is still needed depends on the full binary history. The remaining deletion cost $Z$ at the forced boundary satisfies $M(N-1)(v_{k,N-1}-v_{k,N})\ge C-Z$ once $Z\le C$. Section 2 also derives this by adding both contributions at a shared cell before propagating the correction.
+3. Compare the stopped decisions with Bernoulli trials of parameter $k/N$. Tilting by both boundary lengths bounds $C$ below. Charge the cutoff probabilities against their common label distribution to bound $Z$ above.
+4. Verify $C-Z\ge D/1000$ by a discrete convex recursion for bounded rejection budgets and by a time-dependent spline for the remaining region. The latter comparison includes unbounded ranges of both parameters.
+
+## Reproduction
+
+The proof is computer-assisted. The paper and the 18 files under [anc](anc/) suffice for a complete replay. Run these commands from this directory using a C++17 compiler supporting signed 128-bit integers, a POSIX shell and Python 3 with assertions enabled.
+
+```sh
+(cd anc && sh replay.sh)
+```
+
+The script prints the directory containing the fresh outputs and finishes with `All comparisons passed`. It first checks the stopped-moment bounds. It then regenerates and checks 17,835 rectangle rows and 58 continuous regions. The finite rectangles cover 288,137,937 required integer pairs. Another 196 rows within the 17,835 cover the unbounded capacity ranges at $2\le M\le3000$. Floating-point proposals are tested by integer inequalities. The manuscript gives the rounding directions, truncation estimates and integer size bounds.
+
+For a quick check of the archived outputs alone, run
+
+```sh
+(cd anc && python3 -I -B cover.py ../verified/rows.txt)
+(cd anc && python3 -I -B check_bands.py ../verified/regions.txt)
+python3 -I -B audit/coverage.py anc verified/rows.txt verified/regions.txt
+```
+
+These commands verify the parameter cover and scalar comparisons. Regenerating the local estimates requires the full replay. The [second calculation](audit/) uses separate arithmetic for the cost, moment and curvature tests. See [Lean scope](lean/) for the kernel-checked results.
+
+## Typesetting
+
+Unpack [arxiv.tar.gz](arxiv.tar.gz) in an empty directory. It includes the manuscript with its bibliography and all the ancillary files. Build with pdfLaTeX three times, with shell escape disabled.
+
+```sh
+for pass in 1 2 3; do
+  pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error monotonicity.tex || exit 1
+done
+```
+
+The package requires no remote data, generated figures or bibliography processor. These are submission materials. An arXiv posting or external review is not implied.

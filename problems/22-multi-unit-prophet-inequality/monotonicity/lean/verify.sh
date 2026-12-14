@@ -1,0 +1,32 @@
+#!/bin/sh
+# Run from any directory. All numerical comparisons in the two generated
+# files use kernel reduction. Rebuild their encodings before checking.
+set -eu
+cd "$(dirname "$0")"
+python3 -I -B make_ledger.py | cmp - Prophet58/LedgerData.lean
+python3 -I -B make_regions.py | cmp - Prophet58/RegionData.lean
+lake build
+lake env lean --version
+python3 -I -B - <<'PY'
+from pathlib import Path
+from subprocess import run
+import re
+
+target = Path('Acceptance.lean')
+names = re.findall(r'^#print axioms (\S+)', target.read_text(), flags=re.M)
+proc = run(['lake', 'env', 'lean', str(target)], text=True, capture_output=True)
+print(proc.stdout)
+if proc.stderr:
+    print(proc.stderr)
+proc.check_returncode()
+
+reports = re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",
+                     proc.stdout)
+if not names or len(reports) != len(names) or set(names) != {x for x, _ in reports}:
+    raise SystemExit('missing or unexpected axiom report')
+for theorem, values in reports:
+    unexpected = set(values.replace(',', ' ').split()) - {'propext', 'Classical.choice', 'Quot.sound'}
+    if unexpected:
+        raise SystemExit(f'{theorem} uses unexpected axioms {unexpected}')
+print(f'Validated {len(names)} axiom reports')
+PY

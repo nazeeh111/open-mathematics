@@ -1,0 +1,35 @@
+import Prophet58.Bernstein
+import Prophet58.Calibrated
+import Prophet58.Coverage
+import Prophet58.Dual
+import Prophet58.Finite
+import Prophet58.Fixed
+import Prophet58.Grid
+import Prophet58.Limit
+import Prophet58.Triangle
+import Prophet58.Tail
+import Prophet58.Statement
+import Prophet58.ThreeUpper
+
+/-!
+Formal components of the adjacent comparison.
+
+* 'IID.original' identifies the recurrence-based value with the
+  product-law model, including the expected top-k subset sum.
+* 'first_step' and 'one_rejection' are unconditional comparisons of infima.
+* 'Ternary.fixed_law_increase' shows why a fixed law is insufficient.
+* 'Three.enclosure' and 'Three.second_step' give a 26-place interval and
+  the next unconditional comparison at capacity two.
+* 'Threshold.calibrated' supplies the labelled policy at the exact
+  infimum, including an upper approximation by ordinary finite laws.
+* 'simultaneous_transfer' proves the law comparison, the entropy bound
+  and the resulting inequality between infima on the same tree.
+* 'priced_transfer' turns the local numerical inequalities and a cost
+  envelope into the quantitative adjacent estimate. The paper and
+  integer programs verify the required local estimates.
+* 'Ledger.tables' checks all scalar output rows and their parameter cover.
+* 'limit_corollary' proves the consequence of summing adjacent estimates.
+
+The accompanying README distinguishes the verified statements from
+the mathematical arguments and integer programs outside the kernel.
+-/

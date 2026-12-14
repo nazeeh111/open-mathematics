@@ -1,0 +1,48 @@
+# Verification of the all-horizon comparison
+
+## Statement and quantifiers
+
+The target is [ORdős Problem 58](https://github.com/ordos-problems/ordos-problems.github.io/blob/main/api/problems/kunit-prophet-iid-monotonicity-in-T.json). In the [preprint](monotonicity.pdf) the longer horizon is $N=T+1$, the number of rejections is $M=N-k$ and $D=\sqrt{kM/N}$. The claimed gap is $D/(1000M(N-1))$. Both sides are infima of ratios of **expected** rewards. Every law has finite, strictly positive mean. The online policy knows the law and has at most $k$ irrevocable selections.
+
+The comparison works simultaneously at every height of a shorter-horizon reward law. For that law it bounds the online expectation below by the longer infimum times the shorter prophet expectation, plus a multiple of the mean. The upper bound $(N-1)\mathbb E X$ on the shorter prophet justifies the uniform positive improvement before taking the infimum. No minimizing ordinary distribution is required. Summation of the adjacent estimates proves Corollary 1.2.
+
+## Mathematical review
+
+Two rounds of internal review used eight separate readings with fixed inputs. The readers checked the policy construction, the stopped moment, the cost estimates in both parameter regimes, the alternative dual transfer and the assembly with the original quantifiers. The following points were checked or clarified.
+
+* A compact optimizer may put some mean at infinity. Approximation by ordinary laws and the positive escape argument give expected live time $Nr$. The [companion paper](../threshold-duality/duality.pdf) obtains the labels by a separate finite-dimensional separation. A third derivation in [Lean](lean/) uses a positive functional on threshold tests and recovers the sharp upper bound by equal-weight probability laws.
+* An outstanding deletion skips before observing the next real offer. Its conditional probability of skipping is $\eta/y$ on the unclipped row. After clipping the cutoff on the remaining row is $\alpha/(1-y/M)$. The case $y=\eta$ uses no real offer on the pending row. At the initial rejection budget the missing column of the shorter dual has coefficient zero.
+* The dual combines the two continuations before passing on the correction. It retains the binary history, since histories reaching one cell can have different conditional deletion probabilities. [The rational test](audit/cell.py) checks 80 trees, including two such histories at $k=M=2$.
+* The entropy comparison stops at the first boundary. The cost of the forced labels enters through their aggregate deficit. The moment test counts the two kinds of terminal suffix separately. The integer shape parameter used to subsample exponentials is explicitly quantified.
+* The common jump bound in the discrete comparison belongs to $[0,1]$. Allowing an arbitrarily large upper bound could put the evaluation outside its domain. Both the formula in Section 5 and the verifier respect the restriction. The cost of clipping is zero.
+* The spline calculation retains the signed contributions of the two spatial slopes. The last appendix bounds each stencil ceiling by $2^{55}$ in absolute value and their sum by $2^{56}$. It also bounds the rounded small-budget accumulator, including the doubled last term.
+
+## Replays
+
+The [primary programs](anc/) were run from a fresh extraction of the exact [submission archive](arxiv.tar.gz). Repeated runs matched all [rectangle](verified/rows.txt) and [region](verified/regions.txt) outputs byte for byte on this platform, including runs instrumented for signed integer overflow and shifts. The [moment output](verified/tilt.txt) records 1,390 small-quota intervals and 389,897 boxes for the two-dimensional verification. Empty regions were excluded separately.
+
+The [second calculation](audit/) uses a different subdivision and scale for the moment test, an independent implementation of the finite recursion, and a cumulative-distribution calculation of triangular averages. It uses the same mathematical inequalities and parameters. The two spline implementations share the generator for numerical proposals. The second large-quota calculation accepted 729,425 rectangles and excluded 315,585 empty regions. See its [rectangle outputs](verified/alternate-rows.txt) and [region outputs](verified/alternate-regions.txt).
+
+Each entry below is a lower bound on the minimum certified margin in units of $10^{-9}$. All entries must be at least 1,000,000. A row number identifies where the reported minimum occurs within the applicable output file.
+
+| Comparison | Rows | Primary minimum | Row | Second minimum | Row |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Finite capacity intervals | 17,639 | 1,001,080 | 15,160 | 1,001,939 | 10,021 |
+| $k\ge64M$ | 196 | 1,504,583 | 16,614 | 1,504,976 | 16,614 |
+| Splines for $k\le720$ | 41 | 1,807,995 | 5 | 1,611,427 | 6 |
+| Splines for $24\le D\le90$ | 16 | 2,165,845 | 42 | 1,441,786 | 43 |
+| Splines for $D\ge90$ | 1 | 1,138,378 | 58 | 1,138,398 | 58 |
+
+The finite rectangle test covers every $M$ from 2 through 3,000 and all $k$, as well as $k\le15$ through $M=6000$. The continuous comparison covers the rest. For $M=1$ Section 7 uses an explicit three-point law for all $k$. The [independent domain check](audit/coverage.py) reproduces these arithmetic checks for the two sets of outputs. The [negative tests](audit/challenge.py) rejected all nine deliberately invalid runs.
+
+The [original-law replay](audit/laws.py) passed 162 adjacent tests using earlier witnesses. The [pilot and obstruction tests](audit/prior.sh) were also replayed. The failure of uniform rejection deletion appears already with two choices at longer horizons 8 through 11. At three choices and 100 draws the gap in the joint test is $2561220539/2^{61}$. Those are counterexamples to a proposed transfer rule. They do not compare the unrestricted infima in the direction needed to disprove monotonicity.
+
+## Verification scope and publication
+
+Two further readings checked the formal statements against the original stochastic model and the scope of the numerical verification. The [Lean project](lean/) states exactly which results are checked by the kernel. The [recorded signatures and 88 axiom reports](verified/lean.txt) include the product-measure model, the exact calibrated schedule, the transfer, the beta-tail identity and the scalar checks. The six computed Boolean claims use no axioms. All other reported dependencies are among propositional extensionality, classical choice and quotient soundness. The full proof uses the separate local numerical estimates in the mathematical paper and integer programs. The release is a computer-assisted proof. No external peer review or acceptance by the problem catalogue is claimed. The [prior-work audit](../status.md) records the evidence on the public status and competing statements.
+
+Three pdfLaTeX passes from a clean package extraction with shell escape disabled produced a byte-identical [30-page PDF](monotonicity.pdf), with no final warnings or box diagnostics. All rendered pages were inspected. Unchanged pages of revised builds were compared byte for byte with the inspected renderings. The SHA-256 of the PDF is `166caa2db8bcf5875da0777aeb0043e19e55e3fac96f0f186738046252a4de95`.
+
+## Contributions
+
+Nazeeh Abdul-Hadi selected ORdős 58 and specified the model, the two-choice priority, the shared-separator and uniform-transfer objectives, and the need for separate bounds at the two horizons. He directed the investigation, verification standards and preparation for publication. OpenAI Codex developed the proofs, programs and formalizations, drafted the manuscripts and conducted the internal checks in separate contexts.
