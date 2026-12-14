@@ -12,6 +12,8 @@ This gives an affirmative answer to [ORdős Problem 58](https://github.com/ordos
 
 The laws can vary between the two infima. For example, for the uniform law on $\{0,1,2\}$ with two selections the ratio **increases** from $117/125$ to $16/17$ between horizons four and five.
 
+The [two-choice proof](../two-choice-kernel/) strengthens the bound at $k=2$ to a strict drop greater than $1/(500T(T-1))$. [Lean checks](lean/Prophet58/PairComplete.lean) include the finite computations needed for that result and the entire long-horizon comparison.
+
 For $T=k,k+1,k+2$, a [separate paper](../early-steps/) gives stronger explicit bounds with an [end-to-end Lean proof](lean/Prophet58/Early.lean) for each step. The general proof below includes those steps as well.
 
 ## Proof

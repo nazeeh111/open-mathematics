@@ -70,6 +70,29 @@ example (T K : ℕ) (g : IID.Word T → ℝ) :
     IID.Online T K g ↔ ∃ d : IID.Decisions T, IID.Adapted d K ∧ IID.gain d = g :=
   IID.adapted_iff
 
+example (T : ℕ) (ht : 2 ≤ T) :
+    1/(500*T*(T-1:ℝ)) < IID.ratioInf 2 T - IID.ratioInf 2 (T+1) := by
+  fail_if_success exact IID.two_requested ht
+  exact IID.two_choice ht
+
+example (T : ℕ) (ht : 2 ≤ T) :
+    IID.ratioInf 2 (T+1) < IID.ratioInf 2 T := by
+  fail_if_success exact IID.two_decreasing (Nat.le_succ 2)
+  exact IID.two_decreasing ht
+
+example (T : ℕ) (ht : 2 ≤ T) :
+    (⨅ i : ℕ, IID.ratioInf 2 (2+i)) + 1/(500*(T-1:ℝ)) < IID.ratioInf 2 T :=
+  IID.two_limit.2.2 T ht
+
+#check IID.two_choice
+#check IID.two_decreasing
+#check IID.two_seeded
+#check IID.two_limit
+#check IID.two_requested
+#check Pair.original_tail
+#check Band.estimates
+#check Band.checked
+#check Pair.pieces_checked
 #check IID.adapted_iff
 #check IID.seeded_optimal
 #check IID.seeded_early
@@ -226,3 +249,28 @@ example (T K : ℕ) (g : IID.Word T → ℝ) :
 #print axioms Prophet58.IID.seeded_optimal
 #print axioms Prophet58.IID.seeded_original
 #print axioms Prophet58.IID.seeded_early
+#print axioms Prophet58.Band.jumps
+#print axioms Prophet58.Band.checked
+#print axioms Prophet58.Band.envelope
+#print axioms Prophet58.Band.materialize
+#print axioms Prophet58.Band.payment_upper
+#print axioms Prophet58.Band.payment_lower
+#print axioms Prophet58.Band.estimates
+#print axioms Prophet58.Band.comparison
+#print axioms Prophet58.Pair.loss
+#print axioms Prophet58.Pair.pieces_checked
+#print axioms Prophet58.Pair.validated
+#print axioms Prophet58.Pair.curves
+#print axioms Prophet58.Pair.last_cost
+#print axioms Prophet58.Pair.first_cost
+#print axioms Prophet58.Pair.net_bound
+#print axioms Prophet58.Pair.forced_bound
+#print axioms Prophet58.Pair.fee_bound
+#print axioms Prophet58.Pair.slack
+#print axioms Prophet58.Pair.original_tail
+#print axioms Prophet58.Pair.drop
+#print axioms Prophet58.IID.two_choice
+#print axioms Prophet58.IID.two_decreasing
+#print axioms Prophet58.IID.two_requested
+#print axioms Prophet58.IID.two_seeded
+#print axioms Prophet58.IID.two_limit

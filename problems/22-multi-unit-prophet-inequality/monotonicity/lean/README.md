@@ -1,6 +1,8 @@
 # Lean 4 verification of the horizon comparison
 
-The project verifies the reduction to local numerical estimates over the actual infimum of reward ratios. It also verifies all parameter coverage and the arithmetic comparisons of the output tables. **The full adjacent inequality still uses the analytic and numerical arguments in the paper.** This directory contains no claim of an end-to-end kernel proof of that inequality.
+For **two choices and every horizon** the project proves the strict adjacent comparison and the gap above the limit directly for the infima over laws. [PairComplete](Prophet58/PairComplete.lean) and the [standalone source archive](../../two-choice-kernel/arxiv.tar.gz) include the proof of the finite inequalities needed at this capacity.
+
+For arbitrary capacity the kernel verifies the reduction to local estimates, all parameter coverage and the arithmetic comparisons of the output tables. The general theorem uses the analytic and numerical justifications of those estimates in the [paper](../monotonicity.pdf) and [integer programs](../anc/).
 
 The [first three steps](../../early-steps/) are proved end to end at every capacity. Their proofs are independent of the numerical estimates and output tables used for later steps.
 
@@ -12,7 +14,7 @@ Use Lean 4.19.0 and the committed [Lake manifest](lake-manifest.json). Mathlib i
 sh verify.sh
 ```
 
-The script regenerates both Lean data files from the archived scalar outputs and compares them byte for byte with the committed files. It builds the library, checks [the acceptance file](Acceptance.lean), and rejects axiom reports containing anything outside `propext`, `Classical.choice` and `Quot.sound`. No problem-specific postulates, proof holes or native decision axioms are used. The table proofs use `decide +kernel`. The input integers are definitions. The script does not run the C++ computations that generated them.
+The script compares the two general data modules with the archived scalar outputs. It also regenerates the 19 two-choice data modules and checks them byte for byte. It builds the library, checks [the acceptance file](Acceptance.lean), and rejects axiom reports containing anything outside `propext`, `Classical.choice` and `Quot.sound`. No problem-specific postulates, proof holes or native decision axioms are used. The table proofs use `decide +kernel`. The input integers are definitions. The script does not run the C++ computations that generated them.
 
 ## Statements
 
@@ -34,6 +36,21 @@ The script regenerates both Lean data files from the archived scalar outputs and
 * [FirstDrop](Prophet58/FirstDrop.lean) uses the ternary witness. [BetaLog](Prophet58/BetaLog.lean), [Harmonic](Prophet58/Harmonic.lean) and [EntropyCeiling](Prophet58/EntropyCeiling.lean) compute the entropy and prove its uniform ceilings.
 * [Cubic](Prophet58/Cubic.lean), [TwoMoment](Prophet58/TwoMoment.lean), [LogSandwich](Prophet58/LogSandwich.lean), [TwoPolynomial](Prophet58/TwoPolynomial.lean), [PriceTwo](Prophet58/PriceTwo.lean) and [SecondDrop](Prophet58/SecondDrop.lean) prove the second bound by a cubic cost comparison and an explicit tilt.
 * [ThirdForms](Prophet58/ThirdForms.lean), [ThirdCost](Prophet58/ThirdCost.lean) and [ThirdSingle](Prophet58/ThirdSingle.lean) verify the two convex polynomials and a separate last payment with one slot. [ThirdMoment](Prophet58/ThirdMoment.lean), [ThirdLog](Prophet58/ThirdLog.lean), [ThirdBase](Prophet58/ThirdBase.lean), [ThirdPolynomial](Prophet58/ThirdPolynomial.lean), [ThirdPrice](Prophet58/ThirdPrice.lean) and [ThirdDrop](Prophet58/ThirdDrop.lean) give the stopped-moment and deficit bounds and prove the third comparison.
+
+## Every two-choice horizon
+
+With `import Prophet58.PairComplete`, the theorem `Prophet58.IID.two_choice` gives
+$$
+\frac{1}{500T(T-1)} < v_{2,T}-v_{2,T+1}\qquad(T\ge2).
+$$
+The theorem `IID.two_seeded` gives the identical estimate for arbitrary independent private randomness. The theorem `IID.two_limit` proves strict decrease, convergence to the all-horizon infimum and the strict correction $1/(500(T-1))$. The [application file](../../two-choice-kernel/anc/Check.lean) also states the result using the supremum over Borel acceptance sets.
+
+* For $2\le T\le4$ the proof uses `IID.early`.
+* For $5\le T\le254$, [BandTest](Prophet58/BandTest.lean) checks a partition, the balance equations with error bounds and comparisons of corrected affine functions. [BandData](Prophet58/BandData.lean) covers the 251 longer and shorter horizons from 5 to 255. [BandBound](Prophet58/BandBound.lean) gives two-sided error bounds for the reciprocal infima. [BandStep](Prophet58/BandStep.lean) compares them. The inequalities on all data are verified by `decide +kernel`.
+* For $T\ge255$, [PairMoment](Prophet58/PairMoment.lean) bounds the stopped moment, [PairCurves](Prophet58/PairCurves.lean) constructs the comparison functions from [verified slopes](Prophet58/PairPieces.lean), and [PairCost](Prophet58/PairCost.lean) proves the shifted square estimate. [PairTariff](Prophet58/PairTariff.lean) and [PairTail](Prophet58/PairTail.lean) bound the expected payments and combine the estimates.
+* [PairFinish](Prophet58/PairFinish.lean) proves the comparison given coverage of the finite range. [PairComplete](Prophet58/PairComplete.lean) supplies the proof of coverage, instantiates the product model and exposes unconditional statements with only the horizon condition.
+
+The separate [two-choice archive](../../two-choice-kernel/) uses the same proof modules and excludes both general tables.
 
 ## Construction of the calibrated schedule
 

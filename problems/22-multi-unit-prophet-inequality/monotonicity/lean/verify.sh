@@ -1,10 +1,23 @@
 #!/bin/sh
-# Run from any directory. All numerical comparisons in the two generated
-# files use kernel reduction. Rebuild their encodings before checking.
+# Run from any directory. Check the generated source encodings before
+# asking the kernel to verify their declarations.
 set -eu
 cd "$(dirname "$0")"
 python3 -I -B make_ledger.py | cmp - Prophet58/LedgerData.lean
 python3 -I -B make_regions.py | cmp - Prophet58/RegionData.lean
+pair=../../two-choice-kernel/anc
+python3 -I -B "$pair/curves.py" | cmp - Prophet58/PairPieces.lean
+python3 -I -B - "$pair" <<'PYTHON'
+from pathlib import Path
+from runpy import run_path
+import sys
+folder = Path(sys.argv[1])
+generate = run_path(str(folder/'to_lean.py'))['render']
+for name, data in generate(folder/'inputs.txt'):
+    src = Path('Prophet58')/(name+'.lean')
+    if src.read_bytes() != data.encode('utf-8'):
+        raise SystemExit(f'{src} does not match the two-choice certificate')
+PYTHON
 lake build
 lake env lean --version
 python3 -I -B - <<'PY'
