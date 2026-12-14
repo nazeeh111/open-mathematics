@@ -217,6 +217,8 @@ A fold with at most $r$ middle runs after $k$ omissions can be recognized in $n2
 
 The [compression theorem](problems/10-golay-pairs/compression/compression.pdf) characterizes increasing compressions that group whole lag equations. The [labeling theorem](problems/10-golay-pairs/compression/rounding.pdf) treats arbitrary order at lengths congruent to four modulo eight and bounds nonaffine labels at odd half-lengths. The [inverse product theorem](problems/10-golay-pairs/dyadic/dyadic.pdf) recovers both factors for a coprime repeated mask at any multiplicity greater than one. It also gives a rank test and a descent for periods $2p$ when $p$ is an odd prime for which $2,-1$ generate the units modulo $p$. At volume twice an odd number, every [binary Golay array](problems/10-golay-pairs/product/product.pdf) has at most one nontrivial side.
 
+For odd $m$ with $2^k\equiv-1\pmod m$ for some $k$, every [binary Golay array pair of volume $4m$](problems/10-golay-pairs/rectangle/rectangle.pdf) with at least two nontrivial sides is a product of two sequence pairs of those side lengths. Both sides are twice odd. This answers Jedwab and Parker's two array questions for these volumes and gives the exact count of pairs with equal runs at length $8m$.
+
 The [single reflected change theorem](problems/10-golay-pairs/swaps/swaps.pdf) proves that moving one agreement site to its reflection permits only lengths 4, 10 and 26 from the first half and only 4 and 10 from the even sites, for half-lengths greater than one. For these two types of agreement set, divisibility of every nonzero lag sum by 64 already forces exact cancellation.
 
 **Source:** [Cited Golay-pair paper](https://arxiv.org/abs/1602.03722).
