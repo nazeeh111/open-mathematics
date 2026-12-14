@@ -42,6 +42,43 @@ example (k n : ℕ) (hn : k ≤ n) : IID.ratioInf k n = val k n := by
   fail_if_success exact IID.original (show k ≤ k from le_rfl)
   exact IID.original hn
 
+example (K : ℕ) (hk : 1 ≤ K) :
+    3/(2800*((K:ℝ)+1)) < IID.ratioInf K (K+1) - IID.ratioInf K (K+2) := by
+  fail_if_success exact IID.first_drop K
+  exact Second.original_drop hk
+
+example (K : ℕ) (hk : 1 ≤ K) :
+    3/(512*((K:ℝ)+1)) ≤ IID.ratioInf K K - IID.ratioInf K (K+1) ∧
+    3/(2800*((K:ℝ)+1)) < IID.ratioInf K (K+1) - IID.ratioInf K (K+2) ∧
+    1/(1500*((K:ℝ)+2)) < IID.ratioInf K (K+2) - IID.ratioInf K (K+3) := by
+  fail_if_success exact Third.original_drop hk
+  exact IID.early hk
+
+example (K T : ℕ) (hk : 1 ≤ K) (ht : K ≤ T) (hu : T ≤ K+2) :
+    1/(1000*(T:ℝ))*√((K:ℝ)/(((T:ℝ)+1)*((T:ℝ)+1-K))) ≤
+      IID.ratioInf K T - IID.ratioInf K (T+1) := by
+  fail_if_success exact IID.two_three.2.2
+  exact IID.adjacent_early hk ht hu
+
+example {Ω : Type} [MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
+    [MeasureTheory.IsProbabilityMeasure ν] (K T : ℕ) :
+    IID.seededValue ν K T = IID.ratioInf K T := by
+  fail_if_success exact IID.seeded_original ν T K
+  exact IID.seeded_original ν K T
+
+example (T K : ℕ) (g : IID.Word T → ℝ) :
+    IID.Online T K g ↔ ∃ d : IID.Decisions T, IID.Adapted d K ∧ IID.gain d = g :=
+  IID.adapted_iff
+
+#check IID.adapted_iff
+#check IID.seeded_optimal
+#check IID.seeded_early
+#check IID.early
+#check IID.adjacent_early
+#check First.original_drop
+#check Second.original_drop
+#check Third.original_drop
+#check Beta.fourth
 #check IID.original
 #check IID.randomized_bound
 #check IID.original_transfer
@@ -146,3 +183,46 @@ example (k n : ℕ) (hn : k ≤ n) : IID.ratioInf k n = val k n := by
 #print axioms Prophet58.IID.first_drop
 #print axioms Prophet58.IID.two_three
 #print axioms Prophet58.IID.original_transfer
+#print axioms Prophet58.Beta.log_mean
+#print axioms Prophet58.Beta.entropy
+#print axioms Prophet58.Beta.half
+#print axioms Prophet58.Beta.fourth
+#print axioms Prophet58.Second.two_cost
+#print axioms Prophet58.Second.geom_two
+#print axioms Prophet58.Second.exp_obstacle
+#print axioms Prophet58.Second.quarter_test
+#print axioms Prophet58.Second.tilt_test
+#print axioms Prophet58.Second.loss
+#print axioms Prophet58.Second.slack
+#print axioms Prophet58.Second.drop
+#print axioms Prophet58.Second.original_drop
+#print axioms Prophet58.First.original_drop
+#print axioms Prophet58.Third.firstResidual_nn
+#print axioms Prophet58.Third.secondResidual_nn
+#print axioms Prophet58.Third.lastResidual_nn
+#print axioms Prophet58.Third.three_cost
+#print axioms Prophet58.Third.one_slot
+#print axioms Prophet58.Third.geom_three
+#print axioms Prophet58.Third.form
+#print axioms Prophet58.Third.factor
+#print axioms Prophet58.Third.Hbound
+#print axioms Prophet58.Third.test_one
+#print axioms Prophet58.Third.test_two
+#print axioms Prophet58.Third.exp_obstacle
+#print axioms Prophet58.Third.test
+#print axioms Prophet58.Third.loss_one
+#print axioms Prophet58.Third.loss_two
+#print axioms Prophet58.Third.loss
+#print axioms Prophet58.Third.slack
+#print axioms Prophet58.Third.drop
+#print axioms Prophet58.Third.original_drop
+#print axioms Prophet58.IID.early
+#print axioms Prophet58.IID.adjacent_early
+#print axioms Prophet58.IID.Adapted.online_rule
+#print axioms Prophet58.IID.Online.recovered
+#print axioms Prophet58.IID.adapted_iff
+#print axioms Prophet58.IID.rewards_eq
+#print axioms Prophet58.IID.decision_optimal
+#print axioms Prophet58.IID.seeded_optimal
+#print axioms Prophet58.IID.seeded_original
+#print axioms Prophet58.IID.seeded_early

@@ -1,0 +1,466 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Nazeeh Abdul-Hadi},
+  pdftitle={The first three horizon increments in multi-unit i.i.d. prophet inequalities}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Be}{\operatorname{Beta}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\e}{\mathrm e}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\live}{\mathrm{live}}
+\newcommand{\frc}{\mathrm{forced}}
+\newcommand{\intr}{\mathrm{int}}
+\newcommand{\replay}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/4d9c585d255a4a41f2e14dffc114a4071c1f686f/problems/22-multi-unit-prophet-inequality/#1}{#2}}
+\title[The first three horizon increments]{The first three horizon increments in multi-unit i.i.d.\ prophet inequalities}
+\author{Nazeeh Abdul-Hadi}
+\date{December 14, 2026}
+\subjclass[2020]{60G40, 62L15, 90C39}
+\keywords{Prophet inequality, relative entropy, optimal stopping}
+
+\begin{document}
+\begin{abstract}
+For a known nonnegative law of finite positive mean, consider the optimal expected sum of at most $k$ online selections divided by the expected sum of the $k$ largest of $n$ independent draws. Let $v_{k,n}$ be the infimum of this ratio over laws. We give elementary uniform lower bounds for $v_{k,n}-v_{k,n+1}$ at the first three possible horizons $n=k,k+1,k+2$. For the last two steps the bounds are $3/(2800(k+1))$ and $1/(1500(k+2))$, respectively. Low-degree convex polynomials bound the cost of deleting a rejection. Tilting a stopped Bernoulli sequence gives a complementary bound for $k(1-v_{k,n+1})$. All polynomial comparisons have rational certificates of degree at most thirty. The three inequalities have also been verified in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Let $X_1,\ldots,X_n$ be independent observations from a known law $F$ on $[0,\infty)$ of mean $\mu\in(0,\infty)$. After each observation one decides irrevocably whether to accept it. Write $V_{k,n}(F)$ for the optimal expected sum of at most $k$ accepted observations, and $P_{k,n}(F)$ for the expected sum of the $k$ largest observations. Put
+\[
+ v_{k,n}=\inf_F \frac{V_{k,n}(F)}{P_{k,n}(F)}\qquad(1\le k\le n).
+\]
+The two infima in an adjacent comparison are taken separately. For a single law the ratio can increase with $n$, as it does for $k=2$ and the uniform law on $\{0,1,2\}$ from four to five draws~\cite[Section~7]{all}.
+
+\begin{theorem}\label{main}
+For every integer $k\ge1$,
+\begin{align}
+ v_{k,k}-v_{k,k+1}&\ge\frac{3}{512(k+1)},\label{first}\\
+ v_{k,k+1}-v_{k,k+2}&>\frac{3}{2800(k+1)},\label{second}\\
+ v_{k,k+2}-v_{k,k+3}&>\frac{1}{1500(k+2)}.\label{third}
+\end{align}
+\end{theorem}
+
+\subsection{Prior work}
+Jiang, Ma and Zhang~\cite{jmz} characterize the optimal ratio by simultaneous coverage of reward layers. Brustle, Perez-Salazar and Verdugo~\cite{bpv} study an associated optimization over threshold densities. The finite equality and an allocation of those densities are proved in~\cite{dual}. The first interior comparisons were obtained by bounding the additive loss of selecting savings, together with finite-capacity calculations~\cite{adjacent,diagonal}. The comparison for all $1\le k\le n$ in~\cite{all} gives the lower bound
+\[
+ \frac{1}{1000n}\sqrt{\frac{k}{(n+1)(n+1-k)}}.
+\]
+Its proof of the first step already gives~\eqref{first}. The estimates~\eqref{second} and~\eqref{third} improve this common bound on their respective diagonals. Some earlier estimates in restricted ranges are larger. For example, the separate large-capacity bounds in~\cite{diagonal} give a difference greater than $0.222/(k+3)-0.19/k$ for $k\ge10000$.
+
+Our aim is to prove all three estimates with the same constants at every capacity and without a subdivision into ranges of large finite budgets. We use the deletion and entropy inequalities of~\cite{all}, recalling their proofs. The new estimates are a cubic comparison for two rejections and a pair of convex polynomials for three. On the other side of the comparison the stopped moment simplifies to a single variable power after taking out a common factor. A coefficient test on $[0,1]$ then suffices. All finite decimals denote rational numbers.
+
+\subsection{The first step}
+Here $v_{k,k}=1$. For completeness, set $N=k+1$, $\lambda=1/(4N)$, $p=1-\lambda$ and $q=1-2\lambda$. Give $0,1,2$ probabilities $\lambda,\lambda,q$. By nonnegativity one may fill the slots. The least expected cost of discarding one of $i$ draws satisfies
+\[
+ d_1=\E X_1,\qquad d_{i+1}=\E\min(X_1,d_i).
+\]
+For $1\le i\le N$ we have $d_i=(1+3q^i)/2$. Indeed $q^N\ge1/2$ puts these values in $[1,2]$, on which the update is $\lambda+qd_i$. The prophet discards the minimum, with mean $p^N+q^N$. The difference in costs is
+\[
+ d_N-p^N-q^N
+ =\frac{(p+\lambda)^N+(p-\lambda)^N}{2}-p^N
+ \ge \binom N2\lambda^2p^{N-2}\ge\frac{3}{256},
+\]
+using $p^N\ge3/4$ and $N\ge2$. The prophet reward is at most $2N$, proving~\eqref{first}.
+
+\section{A comparison by deletion}\label{transfer}
+
+For the rest of the paper let $N=k+M$, $M\in\{2,3\}$, and put
+\[
+ r=v_{k,N},\qquad C=k(1-r),\qquad a=k/N,\qquad \nu=\Be(k,M).
+\]
+Represent each draw by an independent uniform upper quantile, breaking ties uniformly within atoms. Smaller quantiles correspond to higher rewards. Conditioning on all private randomization gives deterministic policies, so any expected reward obtained with this randomization is bounded by the online optimum. On a layer of probability $q$, the prophet obtains
+\begin{equation}\label{layer}
+ \cB_{k,N}(q)=\E\min(k,\Bin(N,q))=N\int\min(x,q)\,\nu(\dd x).
+\end{equation}
+Both sides vanish at zero. Their derivatives on $(0,1)$ equal $N\Prb(\Bin(N-1,q)<k)$, by varying the success probabilities separately and by the law of the $k$th smallest of $N-1$ uniforms, respectively. Integration over layer heights recovers expected rewards.
+
+\subsection{The labelled policy}
+Call a visit live while a slot remains. It is forced if every remaining draw must be taken to fill the slots, and interior otherwise. A policy filling the slots has $M$ rejections available. Sums over visits are random sums along its history.
+
+\begin{lemma}[{\cite[Corollary~5.1]{dual}}]\label{labels}
+There is a policy filling all $k$ slots and a random label $P$ at each live visit such that for every bounded measurable $h$,
+\begin{equation}\label{pooled}
+ \E\sum_{\live} h(P)=Nr\int h\,\dd\nu.
+\end{equation}
+At each interior visit the policy accepts the best fraction $\alpha$ of the fresh quantiles, where $0<\alpha<1$ is the conditional mean of the label there. In particular,
+\begin{equation}\label{mean}
+ \E\sum_{\frc}(1-P)=C,\qquad \E L=N(1-r),
+\end{equation}
+where $L$ is the number of unused draws after filling the slots.
+\end{lemma}
+\begin{proof}
+We recall the relevant separation argument of~\cite{dual}. Use states $(i,j)$ with $1\le i\le N$ draws and $1\le j\le k$ slots left. Write $e_{ij}$ for a coordinate vector, zero on the boundary $ij=0$, and $e=e_{Nk}$. Allocate the measure $N\nu$ among the states as measures $\mu_{ij}$. Their balances
+\[
+ y=\sum_{i,j}\int(e_{ij}-x e_{i-1,j-1}-(1-x)e_{i-1,j})\,\mu_{ij}(\dd x)
+\]
+form a compact convex set, by weak compactness on the unit interval. Some balance equals $\lambda e$. Indeed use an independent threshold of law $\nu$ on each live draw and multiply its visit measures by $N$ divided by its expected live time. The smallest feasible $\lambda_*$ is at least one, by testing $y$ against the array $D_{ij}=i$ with zero boundary.
+
+Divide an attaining allocation by $\lambda_*$. Its masses are visit probabilities, since a threshold sampled from each normalized measure gives the prescribed transitions. This gives expected layer reward $\cB_{k,N}(q)/\lambda_*$ by~\eqref{layer}. Thus $r\ge1/\lambda_*$. Conversely, for $0<\lambda<\lambda_*$ separate $\lambda e$ strictly from the set of balances. Let $D$ be the separating array, with zero boundary, and put
+\[
+ f(x)=\min_{i,j}\{D_{ij}-xD_{i-1,j-1}-(1-x)D_{i-1,j}\}.
+\]
+Pointwise minimization is measurable by taking the first minimizing state in a fixed order. Thus
+\[
+ \lambda D_{Nk}<\min_y D\cdot y=N\int f\,\dd\nu\le\lambda_*D_{Nk}.
+\]
+It follows that $D_{Nk}>0$, so we normalize $D_{Nk}=1$.
+
+Define $U$ with zero boundary by
+\[
+ U_{ij}=\max_{0\le x\le1}\{f(x)+xU_{i-1,j-1}+(1-x)U_{i-1,j}\}.
+\]
+Induction gives $U\le D$. Since $\max f>0$, the first row is positive. The recursion preserves order between rows and between adjacent slot counts, so $U$ is nonnegative and nondecreasing in both indices. Replace $D$ by $U$ in the definition of $f$, calling the result $J$. Then $J\ge f$, and $J$ is nonnegative, nondecreasing, concave and piecewise affine. Indeed each line has nonnegative intercept and slope.
+
+For $\varepsilon>0$ take the nonincreasing quantile function
+\[
+ h_\varepsilon(t)=J'_+(t)+\varepsilon^{-1}J(0)\1_{\{t<\varepsilon\}},\qquad 0<t<1.
+\]
+Its integral to $x$ is at most $J(x)$ and converges to $J(x)$ for $x>0$. The optimal online reward is at most $U_{Nk}\le1$, by the Bellman inequalities defining $J$. In fact, given a conditional acceptance probability $x$, the expected current reward is maximized by taking the best fraction $x$. By~\eqref{layer} and bounded convergence applied to the integrals of $h_\varepsilon$, the prophet rewards tend to $N\int J\,\dd\nu>\lambda$. These are ordinary laws of positive finite mean for small $\varepsilon$. This proves $r\le1/\lambda_*$.
+
+Use the normalized measures at the interior states as label laws, replacing the sampled threshold by its mean. This preserves the transitions, and all such means lie strictly between zero and one because $\nu$ is atomless. At $j=i$ begin accepting all remaining draws. Under the original rule all of these draws would have been live regardless of the decisions. Use the corresponding mixture of their old threshold laws as the labels at each such time. This preserves~\eqref{pooled}. Taking $h=1$ gives the live time $Nr$. Taking $h(x)=x$ gives total expected label mass $kr$, whereas the policy makes $k$ selections. The difference occurs entirely at the forced visits, giving~\eqref{mean}.
+\end{proof}
+
+\subsection{One fewer observation}
+
+Write $m=M-1$. Introduce the functions
+\[
+ f(w)=m(w/M)^{M/m},\qquad G(w)=1+f(w)-w\qquad(0\le w\le M).
+\]
+Since $0\le f'\le1$, the function $G$ decreases from one to zero. Follow the binary history of the policy in Lemma~\ref{labels}, starting at $y=M$. At an interior visit write $\eta=1-\alpha$. If $y\ge\eta$, choose $w\in[0,M]$ so that
+\begin{equation}\label{update}
+ y=w+\eta G(w)=\alpha w+\eta(1+f(w)).
+\end{equation}
+The last expression is strictly increasing from $\eta$ to $M$. Update $y$ to $w$ on acceptance and to $f(w)$ on rejection. If $y<\eta$, set both child values to zero. We call this clipping. Let $Z$ be the expected value of $y$ at entry to the forced suffix, counting zero if the slots are exhausted first.
+
+\begin{proposition}[{\cite[Proposition~2.2]{all}}]\label{comparison}
+If $C\ge Z$, then
+\[
+ v_{k,N-1}-r\ge \frac{C-Z}{M(N-1)}.
+\]
+\end{proposition}
+\begin{proof}
+Augment each label by an independent $B\sim\Be(m,1)$ and put $W=P+(1-P)B$. Under the normalized pooled label law, $P/W$ and $W$ are independent with laws $\Be(k,m)$ and $\Be(N-1,1)$. To see this, let $U,V,T$ be independent unit-rate gamma variables of shapes $k,m,1$. Realize $P=U/(U+V+T)$ and $B=V/(V+T)$. A change of variables from two independent gammas to their sum and first fraction gives independence of $B$ and $V+T$, and of $U/(U+V)$ and $U+V$. Thus the stated laws and independence follow. By~\eqref{layer} and~\eqref{pooled},
+\begin{equation}\label{target}
+ r\cB_{k,N-1}(q)=\E\sum_{\live}\min(P,qW).
+\end{equation}
+
+Simulate the longer history on $N-1$ draws. The simulator knows whether deletion is pending. Conditional on the binary history alone this has probability $y/M$. At an unclipped visit put $v=w/M$, and use the joint probabilities
+\[
+\begin{array}{lccc}
+ \toprule
+ &\text{real acceptance}&\text{real rejection}&\text{deleted rejection}\\
+ \midrule
+ \text{pending}&\alpha v&\eta f(w)/M&\eta/M\\
+ \text{completed}&\alpha(1-v)&\eta(m-f(w))/M&0\\
+ \bottomrule
+\end{array}
+\]
+The row sums follow from~\eqref{update}. If pending, skip with probability $\eta/y$ before seeing the offer. On each row with positive real mass, accept the prescribed fraction of upper quantiles. At least two virtual positions remain, so a fresh independent draw is available. The binary transition probabilities are unchanged. In the two children the posterior probabilities of a pending deletion are $w/M$ and $f(w)/M$ respectively.
+
+The real columns in the first row integrate $P$ and $(1-P)B$ over $B^m\le v$ given the visit. The second row uses the complement. The layer reward on each row is the minimum of its acceptance mass and $q$ times its real mass. By concavity this covers its terms of~\eqref{target}. At clipping skip whenever deletion is pending and otherwise use cutoff $\alpha/(1-y/M)$. The real mass exceeds that for $v=0$ in the table, with the same acceptance mass. Both child probabilities of a pending deletion are then zero.
+
+At entry to either suffix delete one position if necessary, leaving a slot unused if the suffix is forced. A position remains at either boundary. If $J$ is the length of the forced suffix, zero at exhaustion, its actual layer contribution is $q(\E J-Z/M)$. Its target in~\eqref{target} is at most $q(\E J-C/M)$ by~\eqref{mean} and $\E B=m/M$. Integration over heights yields
+\[
+ V_{k,N-1}(F)\ge rP_{k,N-1}(F)+(C-Z)\mu/M.
+\]
+Use $0<P_{k,N-1}(F)\le(N-1)\mu$ and take the infimum.
+\end{proof}
+
+\section{Polynomial bounds on the deletion cost}\label{cost}
+
+Let $b$ be the number of rejections left. We bound the conditional expected terminal payment at a visit by a function of $b,y$. With $b=0$ it equals $y$. Exhaustion and clipping have cost zero. For an unclipped visit suppose $R$ bounds the next cost on rejection and $F$ is a differentiable convex nonnegative candidate for the current budget, also used after acceptance. If
+\begin{equation}\label{super}
+ R(f(w))\le F(w)+G(w)F'(w),
+\end{equation}
+then by~\eqref{update}
+\[
+ \alpha F(w)+\eta R(f(w))
+ \le F(w)+(y-w)F'(w)\le F(y).
+\]
+All comparisons of this form are justified by backward induction on the number of draws remaining.
+
+\begin{proposition}\label{costbounds}
+For $M=2$ one has $Z\le1/7$. For $M=3$ one has $Z\le1/5$, improved to $Z\le0.175$ when $k=1$.
+\end{proposition}
+\begin{proof}
+For $M=2$, $f(w)=w^2/4$ and $G(w)=(1-w/2)^2$. After the first rejection $y\le1$, and $w\le y$ at each subsequent unclipped visit. With one rejection left use $F(y)=y^3/7$, $R(y)=y$. Inequality~\eqref{super} follows from
+\[
+ w+3G(w)-7/4=(1-w)(5-3w)/4\ge0,\qquad 0\le w\le1.
+\]
+Before the first rejection the constant $1/7$ suffices.
+
+For $M=3$, write $w=3t^2$, so $f(w)=2t^3$ and $G(w)=(1-t)^2(1+2t)$ for $0\le t\le1$. Use the polynomials
+\begin{align*}
+ U(w)&=0.081w^2+0.1137w^3,\\
+ V(w)&=0.000025w+0.00165w^4+0.00542w^5
+\end{align*}
+at $b=1,2$, respectively. They are nonnegative, increasing and convex. Consider the following three polynomials, extending the quotient at zero by continuity.
+\begin{align*}
+ A_1(t)&=(U(w)+G(w)U'(w)-f(w))/t^2,\\
+ A_2(t)&=V(w)+G(w)V'(w)-U(f(w)),\\
+ A_3(t)&=0.175G(w)-(1.09-w)f(w).
+\end{align*}
+All three are nonnegative on $[0,1]$, as verified below. The first two give~\eqref{super} for the respective continuations. The first rejection leaves $y\le2$, and $V(2)=0.19989<1/5$. Use the constant $1/5$ at $b=3$.
+
+With a single slot an acceptance always ends the process. The second rejection leaves $y\le f(2)=2(2/3)^{3/2}<1.09$. With one rejection left the expected cost is at most $\eta f(w)$ at an unclipped visit. Here $G(w)>0$ since $w\le y\le1.09$, so
+\[
+ \eta f(w)=\frac{(y-w)f(w)}{G(w)}\le0.175
+\]
+by $A_3\ge0$. Thus $0.175$ works also at the two preceding budgets.
+
+We give the coefficient check for the three signs. For a degree-$d$ polynomial $A$ and an interval $[l,r]$ compute
+\begin{equation}\label{bernstein}
+ b_j=\binom dj^{-1}[z^j](1+z)^d A\left(\frac{l+rz}{1+z}\right),\qquad 0\le j\le d.
+\end{equation}
+If every $b_j$ is nonnegative then $A\ge0$ on $[l,r]$ by taking $z\ge0$ and using continuity. The table gives the endpoints in thousandths and $\lfloor10^8\min_j b_j\rfloor$ in each successive interval.
+\[
+\begin{array}{cccc}
+ \toprule
+ A & d & 1000\text{ times the endpoints} & \text{lower integers}\\
+ \midrule
+ A_1&5&0,517,1000&14885,8603\\
+ A_2&11&0,306,550,798,1000&339,335,2909,2572\\
+ A_3&5&0,500,1000&250000,25000\\
+ \bottomrule
+\end{array}
+\]
+For direct verification a monomial $c_it^i$ contributes
+$c_i\sum_{u=0}^i\binom iu\binom{d-i}{j-u}l^{i-u}r^u/\binom dj$
+to $b_j$, using zero for out-of-range binomial coefficients.
+\end{proof}
+
+\section{A stopped Bernoulli comparison}\label{entropy}
+
+\subsection{The tilt}
+Set
+\[
+ \phi(x)=x\log\frac{x}{a}+(1-x)\log\frac{1-x}{1-a},\qquad
+ H=N\int\phi\,\dd\nu,
+\]
+using continuous endpoint values. Let $\E_0$ refer to independent Bernoulli trials of parameter $a$ stopped at $k$ successes or $M$ failures, whichever comes first. The unused suffix is of length $L$ in the first case and $J$ in the second, with the other length equal to zero.
+
+\begin{lemma}[{\cite[Lemma~3.1]{all}}]\label{tilt}
+Given $s,u>0$, put $z=\e^{-as}$ and $A=a+(1-a)\e^{-u}$. Then
+\begin{equation}\label{entropybound}
+ -\log \mathcal M-H\le(s+u-H/k)C,\qquad
+ \mathcal M=\E_0 z^L A^J.
+\end{equation}
+In particular, let $0<c\le k$, $H\le H_0$ and $s+u>H_0/k$. If
+\begin{equation}\label{criterion}
+ \mathcal M<\exp\big(-H_0-c(s+u-H_0/k)\big),
+\end{equation}
+then $C>c$.
+\end{lemma}
+\begin{proof}
+Let $I$ denote the relative entropy of the stopped binary history of Lemma~\ref{labels} with respect to the Bernoulli reference history. Factoring the probabilities along each path gives
+\[
+ I=\E\sum_{\intr}\phi(\alpha)\le rH-\E\sum_{\frc}\phi(P)
+\]
+by Jensen's inequality and~\eqref{pooled}. Relative entropy with respect to a Bernoulli variable of parameter $a/A$ gives
+$\phi(x)\ge-\log A-u(1-x)$. Consequently $I-(\log A)\E J\le rH+uC$.
+The reference law reweighted by $z^L A^J/\mathcal M$ is a probability. Nonnegativity of relative entropy with respect to this law gives
+\[
+ -\log\mathcal M\le I+as\E L-(\log A)\E J.
+\]
+Use $a\E L=C$ and $r=1-C/k$ to obtain~\eqref{entropybound}. Finally $H+c(s+u-H/k)$ is nondecreasing in $H$ for $c\le k$. This proves the criterion.
+\end{proof}
+
+\subsection{Bounding the entropy}
+Write $S_i=\sum_{j=1}^i1/j-\log i$ for $i\ge1$. We will use both a constant ceiling and a fourth-order correction.
+
+\begin{lemma}\label{harmonic}
+One has
+\begin{align}
+ H&=k(S_k-S_N)+M(S_M-S_N)\le 1/2,\label{Hhalf}\\
+ H&\le\frac12-\frac{1/k+1/M-1/N}{12}
+           +\frac{1/k^3+1/M^3}{120}.\label{Hfour}
+\end{align}
+\end{lemma}
+\begin{proof}
+For real $p>0$ and positive integer $q$, the beta integral is
+$(q-1)!/\prod_{j=0}^{q-1}(p+j)$ by integration by parts. Logarithmic differentiation gives mean log-coordinate $-\sum_{j=0}^{q-1}1/(p+j)$ for $\Be(p,q)$. Differentiation under the integral is justified locally at $p$ by integrability of $x^{p/2-1}|\log x|$. Weighting $\nu$ by $x$ and $1-x$ gives total masses $a$ and $1-a$ and increases the respective beta parameters by one. This yields the equality in~\eqref{Hhalf}.
+
+Let $R(x)=x/2-x^2/12+x^4/120$. The function
+\[
+ \delta(x)=\log(1+x)-\frac{x}{1+x}-R(x)+R\left(\frac{x}{1+x}\right)
+\]
+vanishes at zero and has derivative $-x^6(5+5x+x^2)/(30(1+x)^5)$. Thus $\delta(1/i)\le0$. Telescoping gives
+\[
+ S_i-S_N\le R(1/i)-R(1/N)\le(1/i-1/N)/2\qquad(1\le i\le N),
+\]
+since $R'(x)\le1/2$ on $[0,1]$. Apply this for $i=k,M$ to obtain both bounds, dropping $-1/(120N^3)$ in~\eqref{Hfour}.
+\end{proof}
+
+\subsection{The two suffixes}
+The short failure budget gives the identity
+\begin{align}
+ \mathcal M={}& a^k\sum_{i=0}^{M-1}\binom{k+i-1}{i}(1-a)^i z^{M-i}\notag\\
+ &+\left(\frac{1-a}{A-a}\right)^M
+   \left(A^{k+M}-a^k\sum_{i=0}^{M-1}\binom{k+i-1}{i} A^{M-i}(A-a)^i\right).
+ \label{moment}
+\end{align}
+Indeed the first sum counts paths that end with the $k$th success. To count the others, give each success weight $a$, each failure weight $A-a$ and each unused place weight $A$. The total over stopped paths is $A^{k+M}$, by filling the unused places in all possible ways. Remove the paths stopped by successes. Every remaining path has exactly $M$ failures before the unused suffix, giving the prefactor in the second line.
+
+\begin{proposition}\label{loss}
+The loss $C$ satisfies
+\[
+ \begin{array}{lll}
+ C>29/200&\text{if } M=2, & k\ge1,\\
+ C>0.18&\text{if } M=3, & k=1,\\
+ C>0.202&\text{if } M=3, & k\ge2.
+ \end{array}
+\]
+\end{proposition}
+
+We prove the proposition in the rest of this section and Section~\ref{power}. Throughout, the target lower bound is denoted by $c$. For the three cases $k<M$, use the following parameters in~\eqref{criterion}. The last column bounds $H_0+c(s+u-H_0/k)$ from above.
+\[
+\begin{array}{ccccccc}
+ \toprule
+ (k,M)&H_0&s&u&A&\mathcal M&\text{bound}\\
+ \midrule
+ (1,2)&1/2&3\log 3&\log 6&4/9&25/81&1.167\\
+ (1,3)&0.419&4\log 2&\log 6&3/8&157/512&1.167\\
+ (2,3)&0.449&(5/2)\log(5/2)&\log 5&13/25&23693/78125&1.192\\
+ \bottomrule
+\end{array}
+\]
+The entropy bounds follow from Lemma~\ref{harmonic}, and the moments from~\eqref{moment}. We use
+\begin{align*}
+ \log 2&<0.6932,& \log 3&<1.099,& \log 4&<1.387,\\
+ \log(5/2)&<0.917,& \log 5&<1.61,& \log 6&<1.8.
+\end{align*}
+Since $\e<3$ we have $s+u>H_0/k$. Now $\e^{1.167}<81/25$ and $\e^{1.192}<3.296$. Multiplication by the respective moments proves~\eqref{criterion} in all three cases. In the first row the strict exponential bound matters because $(81/25)(25/81)=1$.
+
+For clarity, all the numerical logarithm and exponential inequalities here and below can be verified by comparing rationals. With $E_j(t)=\sum_{i=0}^j t^i/i!$ and $0<t\le2$ use
+\begin{equation}\label{series}
+ E_{16}(t)<\e^t\le E_{16}(t)+\frac{t^{17}}{17!(1-t/18)}.
+\end{equation}
+The upper bound sums a geometric majorant for the tail.
+
+
+\section{A polynomial test for all remaining capacities}\label{power}
+
+Let $k\ge M$, $x=1/k$, $B=1+Mx=1/a$ and $R=1+Mx/4$. We take $u=\log4$ so that $A=aR$. The remaining parameters, including an upper bound $\rho$ for $H_0+c(s+u-H_0/k)$, are
+\[
+\begin{array}{ccccc}
+ \toprule
+ M&s&H_0&c&\rho\\
+ \midrule
+ 2&B\log4&1/2&0.145&H_0+c(1.387(B+1)-H_0x)\\
+ 3&B\log3&0.473-0.12x^2&0.202&H_0+c(1.099B+1.387-H_0x)\\
+ \bottomrule
+\end{array}
+\]
+For $M=3$, inequality~\eqref{Hfour} gives $H\le H_0$. Indeed
+\[
+ x-\frac{x}{1+3x}\ge\frac32 x^2,\qquad x^3\le x^2/3
+ \qquad(0\le x\le1/3).
+\]
+For $M=2$ use~\eqref{Hhalf}. Both choices satisfy $s+u>H_0/k$.
+
+\subsection{Removing the common factor}
+Substituting in~\eqref{moment} yields $\mathcal M=a^{k+M}P_M(x,R^k)$ with
+\begin{align*}
+ P_2(x,y)&=\frac{B^2}{16}+\frac B2+16R^2(y-1)-8R,\\
+ P_3(x,y)&=\frac{B^3}{27}+\frac{B^2}{3}+\frac32(1+x)B\\
+ &\qquad+64\left(R^3(y-1)-\frac34 R^2-\frac9{32}(1+x)R\right).
+\end{align*}
+In this calculation $k(1-a)=Ma$, $A-a=(1-a)/4$ and $z=1/4,1/3$ respectively. Both $P_M$ are increasing in $y$.
+
+Put $d=1+Mx/2$, $j=2M-1$, $h=Mx/4$, and define
+\begin{equation}\label{logbounds}
+ L=\frac M d+\frac{M(d-1)^2}{3d^3},\qquad
+ \delta=\frac M4\sum_{i=2}^j\frac{(-1)^i h^{i-1}}{i}.
+\end{equation}
+Then
+\[
+ \log B\ge xL,\qquad \log R\le x(M/4-\delta),\qquad \delta\ge0.
+\]
+For the first inequality take $v=(d-1)/d$ and retain $2v+2v^3/3$ in the expansion of $\log((1+v)/(1-v))$. For the second use the odd Taylor sum of $\log(1+h)$ through degree $j$. Since $0\le h\le1/4$, pairing terms proves the last assertion.
+
+With $Y=\gamma(1-\delta+\delta^2/2)$ we have $R^k\le Y$. Here $\gamma=1.649$ for $M=2$ and $\gamma=2.1171$ for $M=3$, using $\e^{M/4}<\gamma$ from~\eqref{series} and $\e^{-\delta}\le1-\delta+\delta^2/2$. It remains to show
+\begin{equation}\label{targetP}
+ P_M(x,Y)<\exp(BL-\rho).
+\end{equation}
+Indeed $(k+M)\log B\ge BL$, so~\eqref{targetP} gives $\mathcal M<\e^{-\rho}$.
+
+\subsection{Coefficient certificates}
+Write $\theta=BL-\rho-(M-1)$. Take $\sigma=2.718$ for $M=2$ and $\sigma=7.389$ for $M=3$, so $\sigma<\e^{M-1}$ by~\eqref{series}. Form the two polynomials
+\begin{align}
+ U_*&=B\left(Md^2+\frac{M(d-1)^2}{3}\right)-(\rho+M-1)d^3,\label{num}\\
+ V_*&=\sigma\sum_{i=0}^j\frac{U_*^i d^{3(j-i)}}{i!}
+            -P_M(x,Y)d^{3j}.\label{excess}
+\end{align}
+They equal $d^3\theta$ and $d^{3j}(\sigma E_j(\theta)-P_M(x,Y))$, respectively. If both are positive, then $\theta>0$ and
+\[
+ P_M(x,Y)<\sigma E_j(\theta)<\e^{M-1+\theta},
+\]
+as required.
+
+For either polynomial substitute $x=t/M$ and let $a_i$ be its coefficients in ascending powers of $t$. For degree $n$ and $S_i=\sum_{\ell=0}^i a_\ell$, the identity
+\begin{equation}\label{prefix}
+ \sum_{i=0}^n a_i t^i=(1-t)\sum_{i=0}^{n-1}S_i t^i+S_n t^n
+\end{equation}
+reduces positivity on $0\le t\le1$ to positivity of all $S_i$. The exact integer checks are
+\[
+\begin{array}{cccc}
+ \toprule
+ M & \text{polynomial} & n &\lfloor10^6\min_i S_i\rfloor\\
+ \midrule
+ 2& U_* &4&97770\\
+ 2& V_* &15&50652\\
+ 3& U_* &6&24828\\
+ 3& V_* &30&209980\\
+ \bottomrule
+\end{array}
+\]
+These entries can be reproduced from~\eqref{logbounds}--\eqref{excess} using $B=1+t$, $d=1+t/2$, $h=t/4$, $R=1+t/4$. For instance, $U_*(0)=1-\rho(0)$ gives $0.09777$ and $0.024828$ respectively. To specify the full arithmetic, take coefficients past the end of each vector to be zero. For $V_*$ start with $b_{0,0}=1$ and the other $b_{0,l}=0$. If $u_l,p_l$ are the coefficients of $U_*$ and $P_M(x,Y)$, compute
+\begin{align*}
+ b_{i+1,l}&=\frac1{i+1}\sum_{s=0}^l u_s b_{i,l-s},\\
+ [t^l]V_*&=\sum_{s=0}^l 2^{-s}
+ \left(\sigma\sum_{i=0}^j \binom{3(j-i)}s b_{i,l-s}
+                  -\binom{3j}s p_{l-s}\right).
+\end{align*}
+Sum the resulting coefficients successively through degree $n$. Together with~\eqref{prefix}, the positive entries prove~\eqref{targetP}. The criterion of Lemma~\ref{tilt} completes the proof of Proposition~\ref{loss}.
+
+\section{Conclusion}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+The argument in Section~1 proves~\eqref{first}. For $M=2$, Propositions~\ref{costbounds} and~\ref{loss} give
+\[
+ C-Z>29/200-1/7=3/1400.
+\]
+For $M=3$ they give $C-Z>0.18-0.175$ when $k=1$ and $C-Z>0.202-0.2$ otherwise, so $C-Z>1/500$ throughout. Divide the respective lower bounds by $M(N-1)$ using Proposition~\ref{comparison}. This gives~\eqref{second} and~\eqref{third}.
+\end{proof}
+
+\subsection{Verification and limitations}
+The file \texttt{anc/check.py} in the source archive verifies the rational comparisons using polynomial convolution, homogenization in~\eqref{bernstein} and the bounds in~\eqref{series}. It also compares~\eqref{moment} with the stopped recursion up to $k=64$ as a separate check. The identity for arbitrary capacity follows from the path decomposition above.
+
+The Lean~4 formalization proves Theorem~\ref{main} for the infimum over probability laws, using the product measure for the observations, measurable adaptive policies and the maximum sum over subsets of size $k$. The polynomial identities there are verified by rational normalization and nonnegativity. The formal proof uses a separate construction of the labelled policy. The conjunction of the three bounds is \texttt{Prophet58.IID.early}. Its statements for the three steps do not depend on output from a numerical verifier.
+
+The constants in Theorem~\ref{main} need not be optimal. For more rejections, the argument would require further bounds on the conditional cost and the stopped moment. The general theorem in~\cite{all} uses a different set of estimates for these two quantities.
+
+\begin{thebibliography}{9}
+\bibitem{adjacent}
+N. Abdul-Hadi, \emph{Adjacent horizons in the iid multi-unit prophet inequality}, \replay{adjacent-horizons.pdf}{research note}, with \replay{near-capacity/README.md}{large-capacity} and \replay{near-capacity/finite/README.md}{finite-capacity} checks, revision 4d9c585, 2026.
+\bibitem{diagonal}
+N. Abdul-Hadi, \emph{From two forced rejections to three in the iid prophet inequality}, \replay{near-capacity/three-rejections/diagonal.pdf}{research note}, revision 4d9c585, 2026.
+\bibitem{dual}
+N. Abdul-Hadi, \emph{An exact threshold dual for multi-unit i.i.d.\ prophet inequalities}, \replay{threshold-duality/duality.pdf}{preprint}, revision 4d9c585, 2026.
+\bibitem{all}
+N. Abdul-Hadi, \emph{Strict horizon monotonicity for the multi-unit i.i.d.\ prophet inequality}, \replay{monotonicity/monotonicity.pdf}{preprint}, revision 4d9c585, 2026.
+\bibitem{bpv}
+J. Brustle, S. Perez-Salazar and V. Verdugo, \emph{Splitting guarantees for prophet inequalities via nonlinear systems}, Math. Oper. Res. \textbf{51} (2026), no.~2, 877--904. \href{https://doi.org/10.1287/moor.2024.0413}{doi:10.1287/moor.2024.0413}.
+\bibitem{jmz}
+J. Jiang, W. Ma and J. Zhang, \emph{Tightness without counterexamples: A new approach and new results for prophet inequalities}, Math. Oper. Res. \textbf{51} (2026), no.~2, 956--987. \href{https://doi.org/10.1287/moor.2023.0221}{doi:10.1287/moor.2023.0221}.
+\end{thebibliography}
+\end{document}

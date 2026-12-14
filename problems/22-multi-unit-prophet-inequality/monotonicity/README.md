@@ -12,6 +12,8 @@ This gives an affirmative answer to [ORdős Problem 58](https://github.com/ordos
 
 The laws can vary between the two infima. For example, for the uniform law on $\{0,1,2\}$ with two selections the ratio **increases** from $117/125$ to $16/17$ between horizons four and five.
 
+For $T=k,k+1,k+2$, a [separate paper](../early-steps/) gives stronger explicit bounds with an [end-to-end Lean proof](lean/Prophet58/Early.lean) for each step. The general proof below includes those steps as well.
+
 ## Proof
 
 Write $N=T+1$, $M=N-k$, $D=\sqrt{kM/N}$ and $C=k(1-v_{k,N})$. One rejection is treated directly by a three-point distribution. For $M\ge2$ the key is to simulate the longer policy on one fewer observation.

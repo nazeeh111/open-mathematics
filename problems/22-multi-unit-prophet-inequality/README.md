@@ -11,6 +11,8 @@ For every capacity the all-horizon infimum equals the limit $\beta_k$, and the f
 
 The [companion paper](threshold-duality/duality.pdf) proves exact finite duality for the threshold-density program and constructs a randomized quantile rule attaining the same fraction of the prophet on every layer. Its label assignment supplies a second proof of the policy lemma used for the horizon comparison. [Source and checks](threshold-duality/) · [Submission archive](threshold-duality/arxiv.tar.gz)
 
+The [first three increments](early-steps/early.pdf) have a separate proof with explicit constants. For shorter horizons $k$, $k+1$ and $k+2$ the respective drops are at least $3/(512(k+1))$, greater than $3/(2800(k+1))$ and greater than $1/(1500(k+2))$. The [Lean theorem](monotonicity/lean/Prophet58/Early.lean) proves all three together for every $k\ge1$ without the general numerical estimates. [Source and checks](early-steps/) · [Review](early-steps/review.md) · [Submission archive](early-steps/arxiv.tar.gz)
+
 Write $v_{k,T}=\mathrm{val}(k,T)$, $N=T+1$, $M=N-k$ and $D=\sqrt{kM/N}$ for adjacent horizons. The first row covers all cases. The earlier finite-reduction bound in the second row assumes $k\ge5$ and $M\ge2$.
 
 | Capacity and horizon | Comparison | Evidence |
@@ -23,9 +25,9 @@ Write $v_{k,T}=\mathrm{val}(k,T)$, $N=T+1$, $M=N-k$ and $D=\sqrt{kM/N}$ for adja
 | Three selections, every $T\ge3$ | $v_{3,T}-v_{3,T+1}\ge1/(200(T+1)^2)$ | [Preprint](three-choice/three.pdf) · [Proof and certificates](three-choice/) · [LaTeX](three-choice/three.tex) · [Submission archive](three-choice/arxiv.tar.gz) · [Lean scope](three-choice/lean/) |
 | Two selections, every $T\ge2$ | $v_{2,T}-v_{2,T+1}\ge10^{-3}/(T+1)^2$ | [Preprint](two-choice/transfer.pdf) · [Proof and certificates](two-choice/) · [LaTeX](two-choice/transfer.tex) · [Submission archive](two-choice/arxiv.tar.gz) · [Lean scope](two-choice/lean/) |
 | One selection, every horizon | $v_{1,T+1}<v_{1,T}$ | [Scalar recurrence and balancing proof](single-unit.md) |
-| Every capacity, from $k$ to $k+1$ draws | $v_{k,k+1}<v_{k,k}=1$ | [Three-atom argument](coupling/README.md#endpoint-pairs) |
-| Every capacity, from $k+1$ to $k+2$ draws | $v_{k,k+2}<v_{k,k+1}$ | [Large capacities](near-capacity/README.md) · [Finite certificates](near-capacity/finite/README.md) · [Two-choice pilot](paper.pdf) |
-| Every capacity, from $k+2$ to $k+3$ draws | $v_{k,k+3}<v_{k,k+2}$ | [Proof and exact replays](near-capacity/three-rejections/README.md) · [Paper](near-capacity/three-rejections/diagonal.pdf) · [Review](near-capacity/three-rejections/review.md) |
+| Every capacity, from $k$ to $k+1$ draws | $v_{k,k+1}<v_{k,k}=1$ | [Three-atom argument](coupling/README.md#endpoint-pairs) · [Lean proof](monotonicity/lean/Prophet58/FirstDrop.lean) |
+| Every capacity, from $k+1$ to $k+2$ draws | $v_{k,k+2}<v_{k,k+1}$ | [Uniform proof](early-steps/) · [Lean proof](monotonicity/lean/Prophet58/SecondDrop.lean) · [Large capacities](near-capacity/README.md) · [Finite certificates](near-capacity/finite/README.md) · [Two-choice pilot](paper.pdf) |
+| Every capacity, from $k+2$ to $k+3$ draws | $v_{k,k+3}<v_{k,k+2}$ | [Uniform proof](early-steps/) · [Lean proof](monotonicity/lean/Prophet58/ThirdDrop.lean) · [Earlier replays](near-capacity/three-rejections/README.md) · [Paper](near-capacity/three-rejections/diagonal.pdf) · [Review](near-capacity/three-rejections/review.md) |
 | Every capacity, from $k+3$ to $k+4$ draws | $v_{k,k+4}<v_{k,k+3}$ | [Proof, exact replays and Lean scope](near-capacity/four-rejections/README.md) |
 | Every capacity, from $k+4$ to $k+5$ draws | $v_{k,k+5}<v_{k,k+4}$ | [Proof and exact replays](near-capacity/five-rejections/README.md) |
 | All $1\le k\le T\le22$ | $v_{k,T+1}<v_{k,T}$ | [Complete coverage and exact replay](ordered-cuts/finite-search/horizon22/README.md) |

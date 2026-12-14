@@ -9,6 +9,7 @@ import Prophet58.Limit
 import Prophet58.Triangle
 import Prophet58.Tail
 import Prophet58.Statement
+import Prophet58.Seed
 import Prophet58.ThreeUpper
 
 /-!
@@ -16,7 +17,13 @@ Formal components of the adjacent comparison.
 
 * 'IID.original' identifies the recurrence-based value with the
   product-law model, including the expected top-k subset sum.
+* 'IID.adapted_iff' equates the recursive policy class with Borel
+  acceptance events depending only on the observed prefix.
+  'IID.seeded_optimal' permits arbitrary independent private seeds.
 * 'first_step' and 'one_rejection' are unconditional comparisons of infima.
+* 'IID.early' proves the stronger first three drops at every capacity.
+  'IID.adjacent_early' gives their common statement with the general
+  bound. Neither needs a numerical table or an unproved estimate.
 * 'Ternary.fixed_law_increase' shows why a fixed law is insufficient.
 * 'Three.enclosure' and 'Three.second_step' give a 26-place interval and
   the next unconditional comparison at capacity two.
