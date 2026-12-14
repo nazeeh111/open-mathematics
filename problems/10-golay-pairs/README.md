@@ -12,6 +12,14 @@ At **164**, after imposing divisibility by 32, fifteen fixed lags suffice to rul
 
 [Paper](fourprime/fourprime.pdf) · [LaTeX](fourprime/fourprime.tex) · [arXiv package](fourprime/fourprime-arxiv.zip) · [Reproduction and Lean scope](fourprime/) · [All records](fourprime/certified/) · [Status and credit](status-2026-12-14.md)
 
+## When a congruence detects an integral factor
+
+For an odd divisor $d>1$ of the length, a nonzero integral solution to $XB-YA=0$ modulo $d$ has coefficient energy at least $2d$. Equality is equivalent to an integral product with a left factor of norm $2d$. The factor is unique up to signed shift and perpendicular. The least odd energy is $d^2$. Lean checks these claims from the original lag equations.
+
+At $d=5$, equality forces a binary Golay pair at one tenth the length. The preprint counts all pairs giving this descent using complementary arrays. At **170**, any hypothetical pair would have to miss equality at *both* proper odd divisors 5 and 17. Its disjoint column of norm 85 could have no nontrivial integral factorization.
+
+[Paper](short/short.pdf) · [LaTeX](short/short.tex) · [arXiv package](short/short-arxiv.zip) · [Independent checks and formal scope](short/) · [Lean factor criterion](short/Factor.lean)
+
 ## When a polynomial congruence gives a shorter pair
 
 Let $(X,Y)$ be a binary Golay pair of length $n>2$. If another binary Golay pair $(A,B)$ of length $L$ satisfies $XB-YA=0$ modulo $n$ coefficient by coefficient, it yields a shorter pair of length $L/n$, or $2L/n$ in a specified interval case. When $n=2m$ with odd $m>1$, the modulus can be reduced to $m$ and all binary solutions, including the noncomplementary ones, are concatenations of four explicit blocks.
