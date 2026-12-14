@@ -80,9 +80,13 @@ The odd-fold method independently reproduced the known exclusions at 58, 74 and 
 
 For [two runs of agreement](two-intervals.md) and odd half-length $m$, a gap of $y$ positions passes the selector identity exactly when $y$ is odd and $4y$ divides $m-1$. At even half-length the partner selectors have an explicit periodic description. For odd half-length $m=4ky+1$ and $1\le k\le6$, [the sign classification](two-interval-rigidity.md) leaves only the length-10 and length-26 witnesses at $y=1$. For every fixed $k$, [an explicit upper bound](two-interval-operator.md) limits the possible odd gaps $y$.
 
-For the [near-interval agreement set](near-interval.md), the only lengths $2p$ with $p\ge2$ are **4, 10 and 26**. The proof works at every half-length and explicit pairs realize each exception.
+### A single reflected change
 
-A [centered swap from the alternating agreement set](near-alternating.md) occurs only at lengths 4 and 10 for half-length at least two. Moving any one even index to its reflection requires the half-length minus one to be a square.
+For length $2p$ with $p>1$, replace one site $i$ by $2p-1-i$ in the agreement set. Starting with the first $p$ positions gives only lengths **4, 10 and 26**. Starting with the even positions gives only **4 and 10**. For either shape, divisibility by 64 at every nonzero lag implies ordinary cancellation. The [preprint](swaps/swaps.pdf) determines every allowed displacement at moduli 8, 16 and 32 and counts the ordered pairs at modulus 16.
+
+The proof extends the [fixed-distance restriction](single-swap.md), the [unit displacement calculation](near-interval.md) and the [centered alternating case](near-alternating.md). It identifies the modulus-32 family of Eliahou and Kervaire in the first shape and gives a converse with the agreement set fixed. At length 52, displacement 13 gives 32 ordered pairs modulo 16. Every one has combined lag sum $-16$ at lag eight.
+
+[LaTeX](swaps/swaps.tex) · [arXiv source package](swaps/swaps-arxiv.zip) · [All 32 pairs](swaps/length52.txt) · [Independent checks and Lean proofs](swaps/)
 
 At every length greater than 10, [each residue modulo three must contain both an agreement and a disagreement](residue-three.md), including after reversal of either row. Lengths 4 and 10 realize the exceptions.
 
