@@ -9,6 +9,7 @@ import Prophet58.Limit
 import Prophet58.Triangle
 import Prophet58.Tail
 import Prophet58.Statement
+import Prophet58.MeshComplete
 import Prophet58.PairComplete
 import Prophet58.ThreeUpper
 
@@ -24,6 +25,9 @@ Formal components of the adjacent comparison.
 * 'IID.early' proves the stronger first three drops at every capacity.
   'IID.adjacent_early' gives their common statement with the general
   bound. Neither needs a numerical table or an unproved estimate.
+* 'IID.one_choice' and 'IID.one_limit' prove stronger estimates for
+  one slot at all horizons. 'IID.one_decreasing' uses a distinct,
+  table-free proof of the strict comparison.
 * 'IID.two_choice' and 'IID.two_limit' are unconditional at every
   two-choice horizon. They use fully checked interval data and two
   piecewise linear functions with kernel-checked inequalities.

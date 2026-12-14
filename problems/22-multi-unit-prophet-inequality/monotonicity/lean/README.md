@@ -1,5 +1,7 @@
 # Lean 4 verification of the horizon comparison
 
+For **one choice and every horizon** the project proves a strict drop greater than $1/(100T^2)$ and a gap greater than $1/(100T)$ above the limit. See [MeshComplete](Prophet58/MeshComplete.lean) and the [standalone source archive](../../one-choice-kernel/arxiv.tar.gz).
+
 For **two choices and every horizon** the project proves the strict adjacent comparison and the gap above the limit directly for the infima over laws. [PairComplete](Prophet58/PairComplete.lean) and the [standalone source archive](../../two-choice-kernel/arxiv.tar.gz) include the proof of the finite inequalities needed at this capacity.
 
 For arbitrary capacity the kernel verifies the reduction to local estimates, all parameter coverage and the arithmetic comparisons of the output tables. The general theorem uses the analytic and numerical justifications of those estimates in the [paper](../monotonicity.pdf) and [integer programs](../anc/).
@@ -14,7 +16,7 @@ Use Lean 4.19.0 and the committed [Lake manifest](lake-manifest.json). Mathlib i
 sh verify.sh
 ```
 
-The script compares the two general data modules with the archived scalar outputs. It also regenerates the 19 two-choice data modules and checks them byte for byte. It builds the library, checks [the acceptance file](Acceptance.lean), and rejects axiom reports containing anything outside `propext`, `Classical.choice` and `Quot.sound`. No problem-specific postulates, proof holes or native decision axioms are used. The table proofs use `decide +kernel`. The input integers are definitions. The script does not run the C++ computations that generated them.
+The script compares the two general data modules with the archived scalar outputs. It also regenerates the one-choice knot data and the 19 two-choice data modules and checks them byte for byte. It builds the library, checks [the acceptance file](Acceptance.lean), and rejects axiom reports containing anything outside `propext`, `Classical.choice` and `Quot.sound`. No problem-specific postulates, proof holes or native decision axioms are used. The table proofs use `decide +kernel`. The input integers are definitions. The script does not run the C++ computations that generated them.
 
 ## Statements
 
@@ -36,6 +38,17 @@ The script compares the two general data modules with the archived scalar output
 * [FirstDrop](Prophet58/FirstDrop.lean) uses the ternary witness. [BetaLog](Prophet58/BetaLog.lean), [Harmonic](Prophet58/Harmonic.lean) and [EntropyCeiling](Prophet58/EntropyCeiling.lean) compute the entropy and prove its uniform ceilings.
 * [Cubic](Prophet58/Cubic.lean), [TwoMoment](Prophet58/TwoMoment.lean), [LogSandwich](Prophet58/LogSandwich.lean), [TwoPolynomial](Prophet58/TwoPolynomial.lean), [PriceTwo](Prophet58/PriceTwo.lean) and [SecondDrop](Prophet58/SecondDrop.lean) prove the second bound by a cubic cost comparison and an explicit tilt.
 * [ThirdForms](Prophet58/ThirdForms.lean), [ThirdCost](Prophet58/ThirdCost.lean) and [ThirdSingle](Prophet58/ThirdSingle.lean) verify the two convex polynomials and a separate last payment with one slot. [ThirdMoment](Prophet58/ThirdMoment.lean), [ThirdLog](Prophet58/ThirdLog.lean), [ThirdBase](Prophet58/ThirdBase.lean), [ThirdPolynomial](Prophet58/ThirdPolynomial.lean), [ThirdPrice](Prophet58/ThirdPrice.lean) and [ThirdDrop](Prophet58/ThirdDrop.lean) give the stopped-moment and deficit bounds and prove the third comparison.
+
+## Every one-choice horizon
+
+With `import Prophet58.MeshComplete` the theorem `Prophet58.IID.one_choice` compares the original product-law infima. `IID.one_seeded_gap` allows an independent private seed. `IID.one_limit` gives strict decrease, convergence and the quantitative comparison to the infimum over all horizons. The [standalone application](../../one-choice-kernel/anc/Check.lean) also compares suprema over Borel acceptance events directly.
+
+* [OneChange](Prophet58/OneChange.lean), [OneDP](Prophet58/OneDP.lean) and [OneComplete](Prophet58/OneComplete.lean) prove strict decrease by a change of quantile and weighted arithmetic–geometric means.
+* [MeshOrbit](Prophet58/MeshOrbit.lean), [MeshCuts](Prophet58/MeshCuts.lean), [MeshLedger](Prophet58/MeshLedger.lean) and [MeshIdentity](Prophet58/MeshIdentity.lean) identify the boundary value of the Hill–Kertz recursion with the infimum.
+* [MeshSlope](Prophet58/MeshSlope.lean) gives the two-step derivative inequality. [MeshProduct](Prophet58/MeshProduct.lean), [MeshAdvance](Prophet58/MeshAdvance.lean), [MeshMin](Prophet58/MeshMin.lean) and [MeshGain](Prophet58/MeshGain.lean) prove the quantitative mesh comparison. [MeshScale](Prophet58/MeshScale.lean) converts it to the desired bound.
+* [MeshCheck](Prophet58/MeshCheck.lean) supplies a sound integer test, and [MeshData](Prophet58/MeshData.lean) proves all nine short comparisons by kernel reduction.
+
+The [one-choice paper](../../one-choice-kernel/one.pdf) also gives a second-order expansion and the limiting scaled difference. These are separate analytic results outside the formal proof.
 
 ## Every two-choice horizon
 

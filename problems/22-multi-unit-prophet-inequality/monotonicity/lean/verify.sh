@@ -5,6 +5,8 @@ set -eu
 cd "$(dirname "$0")"
 python3 -I -B make_ledger.py | cmp - Prophet58/LedgerData.lean
 python3 -I -B make_regions.py | cmp - Prophet58/RegionData.lean
+one=../../one-choice-kernel/anc
+python3 -I -B "$one/generate_rows.py" | cmp - Prophet58/MeshData.lean
 pair=../../two-choice-kernel/anc
 python3 -I -B "$pair/curves.py" | cmp - Prophet58/PairPieces.lean
 python3 -I -B - "$pair" <<'PYTHON'
