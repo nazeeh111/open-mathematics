@@ -45,6 +45,8 @@ the resulting modules. See the [axiom report](../evidence/lean-axioms.txt).
 | [EraseData](EraseData.lean), [EraseOrbit](EraseOrbit.lean), [Erase](Erase.lean), [EraseAffine](EraseAffine.lean) | After constant three-point fibers have been erased, a common order-four affine multiplier 154 is still impossible. |
 | [DistinctLags](DistinctLags.lean) | If the rows have distinct order-three actions with image of order three modulo 37, their individual correlations are fixed by 112. At every lag prime to three each projected correlation is exactly three times the original one. |
 | [ColumnAlign](ColumnAlign.lean) | Given two solutions with identical erased words and a common shift giving periodic differences at length 111, that shift is zero and the sign differences are constant on nine-point columns. The cyclotomic step supplying the hypotheses is separate. |
+| [Skew](Skew.lean) | A skew 37-projection cannot have an independently centered even partner. Skew symmetry descends through projection, and the resulting obstruction rules out any affine multiplier of the partner that reduces to minus one modulo 37. |
+| [SkewTransfer](SkewTransfer.lean) | In the length-111 relaxation a skew row about zero inherits the symmetry 10 of its partner. The proof works by doubling the indices and lifting parity to a congruence modulo four. |
 | [Check](Check.lean) | A downstream application of compression, the classification and the axiom queries. |
 
 The only dependencies reported for the queried proofs are the standard

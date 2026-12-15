@@ -7,6 +7,8 @@ import Jacobi
 import Common
 import EraseAffine
 import ColumnAlign
+import Skew
+import SkewTransfer
 
 /-! A downstream client. Re-instantiate the theorem without the
 abbreviation for the length-111 relaxation. -/
@@ -74,3 +76,6 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.Erase.noFourthAffine
 #print axioms Legendre.distinct_lag_test
 #print axioms Legendre.Columns.aligned_columns
+#print axioms Legendre.Skew.noPair
+#print axioms Legendre.Skew.noReversing
+#print axioms Legendre.SkewTransfer.transfer
