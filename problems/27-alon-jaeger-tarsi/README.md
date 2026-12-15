@@ -1,22 +1,36 @@
 # 27 · Alon–Jaeger–Tarsi nowhere-zero vectors
 
-**Partial result, 11 December 2026.** Every invertible matrix of order at most **15** over every finite field of order at least four has a nowhere-zero input with nowhere-zero image. The unrestricted conjecture remains open in this investigation.
+**Partial result, 15 December 2026.** Every invertible matrix of order at most **17** over every finite field of order at least four takes some vector with all coordinates nonzero to another such vector. The unrestricted conjecture remains open in this investigation.
 
-[Preprint (PDF)](fifteen.pdf) · [LaTeX](fifteen.tex) · [arXiv source package](fifteen-arxiv.zip) · [Proof for dimension 15](small-covers/distance.md) · [Certificate replay](verification.md) · [Dimension 16](dimension16/README.md) · [Larger primes](prime-descent.md)
+[Preprint (PDF)](nowhere-zero.pdf) · [LaTeX](nowhere-zero.tex) · [Self-contained arXiv package](nowhere-zero-arxiv.zip) · [Order seventeen](dimension17/README.md) · [One extra form](extra15/README.md) · [Verification and credits](verification.md)
 
-The [preprint](fifteen.pdf) gives a single proof of the matrix and list results, the dimension-sixteen restrictions and the larger-prime descent. Its simultaneous induction removes the need to enumerate basis exchanges. Run `python3 paper_check.py` for the finite steps. The earlier arguments and their checks remain available below.
+The [preprint](nowhere-zero.pdf) gives the proof from the matrix statement through the finite inequalities. Run `python3 -I -B check_higher.py` here or in the archive’s `anc` directory with Python 3.11 or later. All certificate checks use the standard library. Lean 4 verifies numerical inputs to the paper. The geometric deductions remain informal.
 
 ## Known range
 
-Alon and Tarsi proved the assertion over nonprime fields of the stated sizes. Nagy and Pach cover every prime p>61 except 79. Their April 2026 note proposes an additional group-ring conjecture sufficient for AJT. The unreviewed August 2026 preprint of Zeng, Liu and Ratnavelu proves the prime-field bound n ≤ 2^(p−2). Its Theorem 1.1 includes equality via the half-rank classification. We found no full resolution in the sources searched. The field sizes left by these results are the primes from 5 through 61 and 79. The TCSExam authors report a separately rebuilt Lean proof in dimension nine over F₅, a result missed in the initial status check. The [SII MathRSI team](https://github.com/lisresearchgroup/math-rsi/tree/8db0fda3c6357d7e6d132e1a67956b36a8d7ba2d/case-studies/ajt) independently reports the homogeneous and affine problems through thirteen. The first remaining case here is sixteen over F₅. [TCSExam, Appendix F.3](https://moonshotai.github.io/TCSExam/paper/tcsexam.pdf#page=45) [Original paper](https://web.math.princeton.edu/~nalon/PDFS/Publications/A%20nowhere-zero%20point%20in%20linear%20mappings.pdf) · [JEMS theorem](https://ems.press/journals/jems/articles/14298707) · [Group-ring implication](https://arxiv.org/abs/2604.26320) · [Dimension bound](https://www.preprints.org/manuscript/202608.1194) · [Tracked problem and formal statement](https://lefttosolve.com/p/opg-a-nowhere-zero-point-in-a-linear-mapping)
+Alon and Tarsi proved the assertion over nonprime fields of the stated sizes. Nagy and Pach proved the result for primes above 61 except 79. Their April 2026 note proposes a sufficient group-ring conjecture. The December preprint by [Peng and Wu](https://github.com/zxcipo753/alon-jaeger-tarsi-all-primes-at-least-37/tree/2e069587999e6eb9169818ad57d84a95aedbe86b) proves it for **all primes at least 37**, including 79. The verification record describes the proof check and certificate replay. The [companion preprint by Wu and Peng](https://github.com/zxcipo753/alon-jaeger-tarsi-below-thirty-seven-barriers-and-codes/tree/c0672ffcbff6ce13cbb7d13d96ad0fa08e44a9e6) gives further affine bounds. The remaining unbounded prime cases found in this search are **5, 7, 11, 13, 17, 19, 23, 29 and 31**.
+
+The TCSExam authors report a Lean proof in dimension nine over F₅, including a separate rebuild. The [SII MathRSI team](https://github.com/lisresearchgroup/math-rsi/tree/8db0fda3c6357d7e6d132e1a67956b36a8d7ba2d/case-studies/ajt) independently reports the homogeneous and affine problems through thirteen. The first remaining case here is eighteen over F₅. [TCSExam, Appendix F.3](https://moonshotai.github.io/TCSExam/paper/tcsexam.pdf#page=45) [Original paper](https://web.math.princeton.edu/~nalon/PDFS/Publications/A%20nowhere-zero%20point%20in%20linear%20mappings.pdf) · [JEMS theorem](https://ems.press/journals/jems/articles/14298707) · [Group-ring implication](https://arxiv.org/abs/2604.26320) · [Dimension bound](https://www.preprints.org/manuscript/202608.1194) · [Tracked problem and formal statement](https://lefttosolve.com/p/opg-a-nowhere-zero-point-in-a-linear-mapping)
 
 The problem registry marks its nonprime-field reduction R1.H2 as proved. Its source and pinned dependencies were unavailable for an independent Lean rebuild here. The mathematical nonprime-field conclusion used above follows from Alon and Tarsi’s published theorem. [Registry and reduction](https://lefttosolve.com/p/opg-a-nowhere-zero-point-in-a-linear-mapping)
 
-## The five-element field through dimension fifteen
+## The five-element field through dimension seventeen
 
-The [one-extra-form theorem](small-covers/ten_cover.md) now holds through rank twelve. A least compressed cover would have distance at least eight. In rank ten that forces at least 163 five-circuits and an overlap on seven labels. The [split coset certificate](small-covers/distance.md) excludes such a cover. This closes the [order-fifteen reduction](dimension15/README.md), even though the averaged rational constraints there remain feasible.
+In a least failure of order seventeen over F₅ the code of evaluations has minimum distance at least ten. Its split weight enumerator would require at least **86** circuits of size five. Two such circuits can share at most one position, which allows at most **56**. The [order-seventeen argument](dimension17/README.md) proves one-extra-form avoidance through rank fourteen and excludes a second family of covers in rank twelve.
 
-In dimension sixteen, [two integer certificates](dimension16/README.md) force at least two five-circuits and seven projective dependencies of weight at most six in a failure. A first one-extra-form failure would have rank thirteen or fourteen. The [general descent](prime-descent.md) gives a distance condition for least obstructions to a stronger problem over primes p≥7. It leaves the unrestricted prime cases unresolved.
+In a least failure of order sixteen the evaluation distance is at least nine. A split weight inequality then forces at least 60 five-circuits. Two of them would share a pair, whereas the quotient by a suitable plane would turn that overlap into a forbidden short relation. The [order-sixteen proof](dimension16/README.md) gives the counts and the intermediate one-extra-form result through rank thirteen.
+
+For a putative rank-fifteen failure with one extra form, a two-block inequality forces a circuit of size five. A matroid partition makes any such circuit the unique relation on the larger side. A [three-block inequality](extra15/README.md) then requires 45 five-circuits, more than the 43 allowed by counting at each label. The first unresolved rank for the extra-form assertion here is sixteen.
+
+The proof also excludes blocking lists with all proper subspaces of dimension r containing at most 2r labels, for 2m+2 labels in ranks 3–12 and 2m+3 labels in ranks 5–8. Eleven labels in rank four are a genuine exception to the second range. Section 8 of the [paper](nowhere-zero.pdf) classifies this configuration and excludes its lifts in the induction.
+
+### The earlier proof through fifteen
+
+[December 11 preprint](fifteen.pdf) · [Source](fifteen.tex) · [Archived package](fifteen-arxiv.zip)
+
+The [one-extra-form theorem](small-covers/ten_cover.md) was first established through rank twelve. A least compressed cover would have distance at least eight. In rank ten that forces at least 163 five-circuits and an overlap on seven labels. The [split coset certificate](small-covers/distance.md) excludes such a cover. This closes the [order-fifteen reduction](dimension15/README.md), even though the averaged rational constraints there remain feasible.
+
+The [general descent](prime-descent.md) gives a distance condition for least obstructions to a stronger problem over primes p≥7. It leaves the unrestricted prime cases unresolved.
 
 ### Earlier results
 
