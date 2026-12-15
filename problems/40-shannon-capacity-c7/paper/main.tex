@@ -1,8 +1,9 @@
 \documentclass[11pt,reqno]{amsart}
-\usepackage{amsmath,amssymb,microtype}
+\usepackage{amsmath,amssymb}
+\setlength{\emergencystretch}{1.3em}
 \usepackage[hidelinks]{hyperref}
 \input{numbers}
-\hypersetup{pdftitle={A larger zero-error code for the seven-cycle},pdfauthor={Nazeeh Abdul-Hadi}}
+\hypersetup{pdftitle={Row-dependent substitutions in a code for the seven-cycle},pdfauthor={Nazeeh Abdul-Hadi}}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -20,9 +21,9 @@
 \raggedbottom
 \allowdisplaybreaks[1]
 
-\title[A larger code for the seven-cycle]{A larger zero-error code for the seven-cycle}
+\title[Row-dependent substitutions for the seven-cycle]{Row-dependent substitutions in a code for the seven-cycle}
 \author{Nazeeh Abdul-Hadi}
-\date{December 12, 2026}
+\date{December 15, 2026}
 \subjclass[2020]{Primary 94A40, 05C69; Secondary 05C76, 94B65}
 \keywords{Shannon capacity, seven-cycle, zero-error code, independent set,
 strong product, computer-assisted proof}
@@ -34,17 +35,15 @@ seven-cycle. Its cardinality $M$ gives
 \[
                 \Theta(C_7)\ge M^{1/700}>\Low .
 \]
-We keep an existing arrangement of $22{,}001$ products and modify
-the shorter codes used inside it. At $43$ occurrences we return
-to products of the seed code. At $112$ others we use two new codes
-of lengths $15$ and $20$. These have fewer words in total but
-more words in the part used most often at the chosen positions.
-We combine two codes by separating
-their common words and refining the products where the remaining
-words can conflict. A reflection of just one block gives useful
-alternative products. The proof counts the disjoint products exactly
-and certifies separation for every pair of their words. The numerical
-certificate and a verifier accompany the paper. We also show that
+We keep the $22{,}001$ terminal products of an earlier layout and
+change which shorter codes they use. A one-way separation between
+two codes of equal length lets the choice in one position depend
+on the other nine entries of the product. We construct alternatives
+at lengths $15,20,25,30$ and use $\VersionCount$ position-specific versions of the
+modified entries in $46{,}056$ positions. Two verifiers independently
+count the code and certify separation, including all words represented
+implicitly by products. The numerical certificate and both verifiers
+accompany the paper. We also show that
 balanced rounding and deletion alone give at most $362$ words
 from the original $382$-point circular orbit. This bound is sharp.
 \end{abstract}
@@ -76,16 +75,22 @@ In particular the left endpoint is a strict lower bound for
 $\Theta(C_7)$.
 \end{theorem}
 
-The scale of this change calls for an integer comparison. The
-strongest external construction we could reconstruct is cycle~\Cycles{}
-of Casey-allard \cite{Casey}. It has $K$ words in $700$ coordinates,
-where $K$ is given in \eqref{K}. Write $M_0$ for the count in
-our earlier construction \cite{First}. All three codes have length
-$700$. We obtain
+The improvement is small enough to warrant an exact comparison.
+Write $K$ for the count in cycle~\Cycles{} of Casey-allard
+\cite{Casey}, $M_0$ for our first construction \cite{First},
+$D_*$ for the count of Du \cite{Du}, and $P$ for our published
+construction using entire components \cite{Groups}. Let $L_{25}$
+and $L_{32}$ denote two successive intermediate placements with
+$25$ and $32$ versions of the modified entries. All these codes
+have length $700$. Section~\ref{replay} gives the comparison data.
+We obtain
 \[
  \begin{gathered}
- M^{700}>M_0^{700}>K^{700},\\
- M^{1/700}-K^{1/700}>\GapFloor.
+ M^{700}> L_{32}^{700}>L_{25}^{700}> P^{700}>
+ D_*^{700}>M_0^{700}>K^{700},\\
+ M^{1/700}-L_{25}^{1/700}>\GainPrior,\\
+ M^{1/700}-P^{1/700}>\GainGroup,\\
+ M^{1/700}-D_*^{1/700}>\GainDu .
  \end{gathered}
 \]
 The right endpoint of \eqref{bracket} concerns this code alone.
@@ -115,9 +120,9 @@ exceeded the subsequently released cycle~23. We then allowed
 several points to change at once and combined the results of
 searches starting from the two constructions. We also combined
 shorter codes with permutations of their own blocks. Section~\ref{search}
-explains these operations and two ways to vary the choice of code
-from one occurrence to another. Verification uses the final product lists and the
-addresses of the changed occurrences.
+explains how we choose which code to use at a given occurrence.
+The certificate specifies the final products, the addresses in
+their expressions and the rows in which a different choice applies.
 
 \section{Reading the finite certificate}\label{data}
 
@@ -215,7 +220,7 @@ For each $2\le k\le9$ we use a code $S_k$ of length $5k$.
 Let $J_k=|S_k|$. A word is \emph{outside} if it is separated from
 the entire even family in Lemma~\ref{parity}. Let $Q_k$ count
 the outside words. The rest are called inside. We also use
-alternatives $S'_3,S'_4$ to $S_3,S_4$ and write $J'_k,Q'_k$
+alternatives $S'_k$ for $3\le k\le6$ and write $J'_k,Q'_k$
 for the corresponding counts. In each case the test defining
 the outside part uses the same even family.
 
@@ -240,8 +245,8 @@ pair of ten-letter words, including those involving an insertion.
 The file \scr{code.json} lists five-letter factors and, under each
 key $k$ in \scr{books}, rows of $k$ indices into the factor list.
 For $3\le k\le9$ the key is the numeral $k$ for $S_k$.
-The two further keys \scr{3,alt} and \scr{4,alt} specify $S'_3$
-and $S'_4$ in exactly the same way. A stored point emits
+The four keys \scr{3,alt} through \scr{6,alt} specify the primed
+codes in exactly the same way. A stored point emits
 \begin{equation}\label{turn}
        \sigma(a,b,c,d,e)=(a,2-c,e,b,2-d)\pmod7.
 \end{equation}
@@ -295,8 +300,50 @@ The same test on the literal pairs gives $Q_2$. This computes
 the last column without sampling. Each $J_k$ is itself a
 finite-power lower bound. Integer comparison gives
 $J_k^{700}<M^{5k}$ for each $2\le k\le9$. The same holds for
-$J'_3,J'_4$, so the capacity improvement uses the assembled code.
+each $J'_k$, so the capacity improvement uses the assembled code.
 \end{proof}
+
+\subsection{Comparing two different codes}\label{direction}
+Write $I_k,U_k$ for the inside and outside parts of $S_k$,
+and use primes for the corresponding parts of $S'_k$.
+Denote the even and odd subsets of $X^k$ by $E_k,R_k$.
+
+\begin{lemma}\label{ordered}
+For $3\le k\le6$, we have $S'_k\subseteq S_k\cup X^k$ and
+$U_k\cross I'_k$.
+\end{lemma}
+\begin{proof}
+The containment is checked directly on the lists. If $P$ is an
+emitted row of $S'_k$ and the rows of $S_k$ are $T_i$, calculate
+\[
+   |P\cap X^k|+\sum_i
+          \bigl(|P\cap T_i|-|P\cap T_i\cap X^k|\bigr).
+\]
+Each cardinality is a product of five-letter intersection sizes,
+using \eqref{turn}. The expression counts $P\cap(S_k\cup X^k)$
+by disjointness of the $T_i$. The result equals $|P|$ in each
+of the $89+126+1{,}015+8{,}351$ tests. The ancillary routine
+\scr{verify_links} omits zero summands by intersecting the lists of
+possible rows in each coordinate. For $k=5,6$ every primed row even
+lies in a single $T_i$ or in $X^k$. At width five there are $24$
+ordinary rows and $991$ others. At width six the corresponding
+numbers are $161$ and $8{,}190$. In this count a row lying in
+$X^k$ is classified as ordinary first.
+
+A word of $I'_k$ that belongs to $S_k$ lies in $I_k$, since
+the two inside tests agree. If it belongs to $X^k$, its membership
+in $I'_k$ puts it in $E_k$ by independence of $X^k$. Thus
+$I'_k\subseteq I_k\cup E_k$, both parts of which separate
+from $U_k$.
+\end{proof}
+
+The reverse assertion is false. For instance, at $k=3$ the
+emitted words $(4892,16400,6110)$ in row $3$ of $S_3$ and
+$(4892,13957,8505)$ in row $87$ of $S'_3$ belong to $I_3$
+and $U'_3$, respectively, and are related by $\sim$.
+The coordinates here are the five-letter integers of
+Section~\ref{data}. The file \scr{check.py} verifies both
+memberships and the contact.
 
 \section{The code of length 700}\label{outer}
 
@@ -335,9 +382,8 @@ Their common block lengths are
 
 \subsection{Changing an occurrence inside a token}\label{switches}
 Two appearances of the same side code need not use the same
-substitution. Write $E_k$ and $R_k$ for the even and odd parts of
-$X^k$, respectively, in the sense of Lemma~\ref{parity}. They are
-separated, since they are disjoint subsets of a code. Their sizes are
+substitution. The two parts $E_k$ and $R_k$ of $X^k$ separate
+because they are disjoint subsets of a code. Their sizes are
 \begin{equation}\label{ordinary-size}
  |E_k|=\frac{367^k+277^k}{2},\qquad
  |R_k|=\frac{367^k-277^k}{2}.
@@ -361,8 +407,8 @@ At the indicated leaf replace the inside part by $E_k$ or the
 outside part by $R_k$, as appropriate. These are simultaneous
 changes along paths in the expression for token $t$. A shared
 subexpression reached along another path keeps its old value unless
-that path also appears in the list. Use the resulting token wherever
-$t$ occurs in the terminal layout.
+that path also appears in the list. The resulting token is the
+default for every use of $t$ in the terminal layout.
 
 For example, the address $(5,11,1,0,0,2,0)$ reaches the outside
 part of $S_6$. Replace it by $R_6$. The table gives an index to
@@ -379,7 +425,7 @@ token preceding the replaced part.
  \end{array}
 \]
 
-The field \scr{variants} groups a further $112$ addresses by
+The field \scr{variants} groups a further $122$ addresses by
 the keys \scr{3,alt} and \scr{4,alt}. Read them in the original
 tokens too. At each address use the indicated $S'_k$ in place of
 $S_k$, preserving the choice of inside or outside. The two lists
@@ -389,11 +435,46 @@ are as follows.
  \begin{array}{rrrrr}
  \text{token length}&\text{offset}& k &\text{outside}&\text{inside}\\ \hline
   55&0&3&1&1\\
-  80&45&3&23&16\\
- 175&85&3&38&21\\
+  55&0&4&3&3\\
+  80&45&3&22&15\\
+ 175&0&3&5&3\\
+ 175&85&3&37&20\\
  175&120&4&8&4
  \end{array}
 \]
+
+\subsection{Versions used in particular rows}\label{copies}
+An entry of the field \scr{copies} has the form $(t,j,L,P)$.
+It supplies a new version of token $t$ for position $j$ of the
+terminal rows listed in $P$. Number the rows in file order by
+looping first over the parents and then over the entries of the
+selected template. In every indicated row the original token at
+position $j$ must be $t$. No position of a given row may be
+selected twice.
+
+Start this version from the \emph{original} token, before any
+changes. Each item in $L$ gives a path of row and column indices
+as above, omitting $t$, and a label. A null label selects the
+ordinary pair $E_k,R_k$. A key from \scr{3,alt} through \scr{6,alt}
+selects the corresponding primed code. Use the same inside or
+outside choice as at the original leaf. These are the complete
+instructions for this version. An empty $L$ therefore restores
+the original token. All positions without an entry of their own
+use the defaults from Section~\ref{switches}.
+
+We count versions by token, position and list of changes. Ignoring
+the position would leave $31$ distinct pairs of token and list.
+The last column
+counts individual entries of the $22{,}001$ rows.
+\[
+ \begin{array}{rrrr}
+ j & \text{versions} & \sum |L| & \sum |P|\\ \hline
+ \VersionTable
+ \end{array}
+\]
+For example, entry number $12$ uses $t=10$ and $j=0$. Its six
+changes apply in $2{,}499$ terminal rows beginning with rows
+$578$ and $579$.
 
 \begin{lemma}\label{sound}
 The following recursive test can certify separation of two sets
@@ -402,7 +483,9 @@ of equal length constructed as above.
 \item On seed sets use the neighborhood test. An empty set
 separates from every set of the same length.
 \item The inside and outside parts of the \emph{same} side code
-separate. The rule does not pair $S_k$ with $S'_k$.
+separate. For a pair in \scr{links} also allow the outside
+of the first code against the inside of the second, as certified
+by Lemma~\ref{ordered}.
 An outside part separates from any ordinary $N$ of length $5k$.
 The odd family $R_k$ separates from every such $N$, including $E_k$.
 \item For two unions of rows, require aligned block lengths and,
@@ -414,7 +497,9 @@ An unrecognized case gives no certificate.
 \begin{proof}
 The first assertion is immediate. The two parts in the second step
 are disjoint subsets of an independent set by
-Proposition~\ref{sideproof}. The remaining assertion of that step
+Proposition~\ref{sideproof} when the code is the same.
+For the four directed comparisons use Lemma~\ref{ordered}.
+The remaining assertion of that step
 follows from the outside condition and disjointness of the two
 parts of $X^k$. In the third step each call
 uses earlier sets. Induction and Lemma~\ref{rect} give the claim.
@@ -422,7 +507,8 @@ uses earlier sets. Induction and Lemma~\ref{rect} give the claim.
 
 \begin{proof}[Proof of Theorem~\ref{thm}]
 In dependency order check every union for internal independence,
-including each changed union of Section~\ref{switches}.
+including all unions changed in Sections~\ref{switches}
+and~\ref{copies}.
 For each two distinct rows require one aligned position certified
 by Lemma~\ref{sound}. With independent children the union is now
 independent by Lemma~\ref{rect} and has weight \eqref{sum}.
@@ -525,7 +611,9 @@ codes are
  \begin{array}{crr}
  k&\Delta J&\Delta Q\\ \hline
  3 & -2{,}048 &46{,}976\\
- 4 & -2{,}084{,}864 &39{,}486{,}400
+ 4 & -2{,}084{,}864 &39{,}486{,}400\\
+ 5 & -1{,}417{,}691{,}136 &22{,}593{,}720{,}320\\
+ 6 & -801{,}656{,}004{,}608 &10{,}932{,}089{,}920{,}448
  \end{array}
 \]
 In a group of occurrences of one width let $x$ be the sum of
@@ -543,20 +631,109 @@ To choose the groups, extend the comparison graph of
 Section~\ref{switchsearch} to all ten positions of \eqref{width}.
 A token shared between positions retains a single set of vertices.
 Use all pairs of originally separated tokens that occur in a
-common position and all comparisons internal to tokens. The
-result has $1{,}960$ vertices and $2{,}479$ implications. Delete
-the $43$ vertices already changed and ignore orientations. In each
-connected component of width three or four try the corresponding
-alternative as a unit. Positive scores in \eqref{bid} select four
-components of sizes $2,16,23,59$ at width three and one of size
-$12$ at width four.
+common position and all comparisons internal to tokens. This gives
+$1{,}960$ vertices and $2{,}479$ implications. Our earlier
+version \cite{Groups} retained the $43$ ordinary switches and
+changed entire connected components of the remaining graph.
+It used $112$ occurrences of the primed codes.
 
-The scores only guide the search. The maximum number of changes
-in a product, computed as before with all $155$ addresses, is now
-two within a token. There can also be changes in different tokens
-of one terminal product. We use \eqref{sum} on the actual expression,
-including all such interactions, and recheck separation. This last
-step adds more than $8.50\cdot10^{-10}$ to the rate.
+The directed test of Lemma~\ref{ordered} permits finer choices.
+For an implicated pair of outside and inside occurrences, the
+following array lists guaranteed separations. A dash gives no
+guarantee.
+\[
+ \begin{array}{c|ccc}
+    & I_k & I'_k & E_k\\ \hline
+ U_k  & + & + & +\\
+ U'_k & - & + & +\\
+ R_k  & - & - & +
+ \end{array}
+\]
+After fixing the $43$ switches there are $681$ remaining
+occurrences of widths three and four and $937$ implications
+between them. A primed outside part must be accompanied by a
+primed inside part at the head of each such arrow. Use the
+minimum cut as before with individual changes from \eqref{bid}.
+The cut selects the $122$ primed occurrences in
+Section~\ref{switches}. With these defaults and no further changes
+the rate, rounded down to $30$ decimals, is
+\[
+                     3.258840828731223554563197773125 .
+\]
+The controls verify the bracket by integer powers.
+
+\subsection{Choosing a version from the other entries}\label{refinement}
+Consider one position $j$ in the original layout. Make a graph
+on the terminal rows by joining two if no position other than
+$j$ certifies their separation. Two joined rows must originally
+separate at $j$. First label each row by the token at $j$. In one
+round replace the label by the ordered pair consisting of its
+original token and the \emph{set} of current labels on its
+neighbors. Repeated rounds distinguish rows with different
+surroundings without giving every row a separate variable.
+For the first $25$ versions we used only $S'_3,S'_4$. The table
+gives the numbers of rounds and distinct labels at that stage.
+\[
+ \begin{array}{c|rrrrr}
+ j&0&1&2&3&7\\ \hline
+ \text{rounds}&6&2&3&4&4\\
+ \text{labels}&4148&93&469&358&1847
+ \end{array}
+\]
+
+For each label take one copy of the comparison graph internal to
+its token. Reproduce the between-token implications only for
+labels joined by at least one row edge. Recalculate $c_v$ using
+only terminal rows of the given label. In this search we choose
+afresh from the ordered list
+\[
+     (I_k,U_k),\quad (I'_k,U'_k),\quad (E_k,R_k)
+\]
+at each occurrence, omitting the middle choice when it is
+unavailable. For each step along the list, the outside gain
+and inside cost are positive. Use a separate closure cut for
+each step. Check that the second selected set is contained in the
+first when both steps are available. By the displayed array the
+last step selected at the outside end of an implication cannot
+exceed that selected at the inside end. Within one position and original token, versions with identical
+expressions are shared. These $25$ versions account for $60$ path
+instructions in $26{,}384$ positions, giving $L_{25}$.
+
+\subsection{Updating the comparison graph}
+An additional gain is possible when the graph is recomputed from
+the modified layout. For a fixed position $j$ start a label with
+the pair consisting of the original token and its current version.
+Test the other nine entries as they stand after the preceding
+changes. For each required comparison of two products, retain a
+currently certified separating block. If several blocks work,
+prefer one requiring fewer implications. Within that block apply
+the same rule recursively to every pair of summands. In this way
+we can preserve a sufficient set of comparisons while allowing
+other comparisons to change.
+
+In positions $8$ and $4$ we restored four versions of the original
+tokens with empty lists of substitutions. In position $8$ the
+tokens are $6,15$, on $160$ rows each. In position $4$ they are
+$31,3$, on $349$ rows each. The resulting rate has lower endpoint
+$3.258840853778987864266769119550$. We then refined position
+$6$ for five rounds and used three versions of tokens $5,67,71$,
+with $61,16,16$ path changes on $449,429,20$ rows, respectively.
+These seven additions give $L_{32}$.
+
+We next introduced $S'_5$ and then $S'_6$. In each pass we held
+the other widths fixed. We grouped identical pairs of original
+token and current version without further refinement. We required
+every separation currently certified between versions in that
+position to be preserved. The first pass changed positions
+$0,3,6,7$ and the second changed positions $0,6,7,8$. The result
+is the list of Section~\ref{copies}. The gain over $L_{32}^{1/700}$
+is greater than $\GainPlacement$.
+
+Several changed factors can occur in one product. A local linear
+score need not equal the actual joint gain. The earlier position
+graphs can also omit a pair originally separated in two positions.
+We accept changes only after recalculating \eqref{sum} and applying
+the complete separation test of Section~\ref{outer}.
 
 \subsection{Several conditioning positions}
 Fix a source row $F_1\cdots F_k$ and target column $j$. Select a
@@ -593,9 +770,10 @@ gives the stated difference.
 
 \begin{example}
 In row $463$ of the decoded cycle~22 width-six input, change $10219$
-to $12277$ in column $3$. The other five factors have sizes
-$(8,19,322,8,359)$. A choice of restrictions reduces them to
-$(8,4,206,2,286)$. The ancillary file \scr{example.json} supplies the
+to $12277$ in column $3$. Restrict the other factors as follows.
+\[
+ (8,19,322,8,359)\longrightarrow (8,4,206,2,286).
+\] The ancillary file \scr{example.json} supplies the
 original $582$ rows. The five sets are its factors $2,20,22,23,17$,
 in that order. The script \scr{check.py} checks the exchange
 against every other row. The respective counts of points
@@ -640,10 +818,26 @@ of an auxiliary count alone makes no claim about the capacity.
 To obtain the alternatives of Section~\ref{prices} combine $S_k$
 and $X^k$. In stored coordinates the latter is the single row with
 $\sigma^{-1}(X)$ in every block. Use $\lambda=18.874601$ for $k=3$
-and $\lambda=15.878019$ for $k=4$, scaling each weight by $10^6$
-for integer arithmetic. After completing the cuts as in
-Lemma~\ref{fill} and regrouping products, the lists have $89$ and
-$126$ rows, respectively.
+and $\lambda=15.878019$ for $k=4$. For $k=5,6$ use $13.653242$
+and $11.988526$, respectively. These prices are rounded to six
+decimals and scaled by $10^6$ for integer arithmetic. They approximate
+the price at which $S_k$ and $X^k$ have equal weight,
+\[
+       \lambda=\frac{(367^k-277^k)/2-Q_k}{J_k-367^k}.
+\]
+For widths three and four the cut with the completion in
+Lemma~\ref{fill} yields $89$ and $126$ products. At width five
+we used four rounds of splitting and a completion. At width six
+we used two rounds and the cut itself.
+
+For the last two widths we split any product $P$ that is contained
+in the union but does not lie entirely in either $X^k$ or a single
+row of $S_k$. Keep $P\cap X^k$, then for each row $T_i$ of $S_k$
+take $(P\cap T_i)\setminus X^k$ by splitting at the first block
+outside $X$. These pieces are disjoint and account for the whole
+product. The number of rows increases from $964$ to $1{,}015$ at
+width five and from $7{,}590$ to $8{,}351$ at width six.
+The split simplifies the verification of Lemma~\ref{ordered}.
 
 \begin{lemma}\label{fill}
 Let $U,W$ be two codes and let $T\subseteq W$. Write
@@ -827,7 +1021,16 @@ the search.
 
 For a code of size $K'$ in $e$ coordinates the comparison is
 $M^e>(K')^{700}$. This includes $M^{10}>134753^{700}$.
-We reconstructed \NumComps{} public certificates from pinned data.
+We reconstructed \NumComps{} public certificates in one family
+using the pinned inputs listed in \scr{sources.json} in the
+companion repository. We also reconstructed the distinct
+assembly of Du \cite{Du} from numerical literals and operation
+lists in nine source files. For that calculation we checked
+the physical factors and side products, recomputed the seven
+sizes at each of $106$ nodes, and checked the final $49$
+products obtained using $47$ triples and eight templates.
+These are independent numerical reconstructions. We make no
+claim of rebuilding the external formalizations.
 Here are selected $700$th roots rounded down to $30$ places.
 \[
 \begin{array}{lr}
@@ -840,18 +1043,42 @@ The December 7 certificate of Sparks at revision
 \texttt{1445683bc145} and the later revision
 \texttt{708730d9ba17} contain the same numerical witness.
 Its later formal verification does not change the count.
-For the strongest comparator we obtain
+For cycle~\Cycles{} we obtain
 {\small
 \begin{equation}\label{K}
  K=\begin{array}{@{}l@{}}\PriorCount\end{array}
 \end{equation}}
+For the distinct construction in \cite{Du}, the count is
+{\small
+\begin{equation}\label{du}
+ D_*=\begin{array}{@{}l@{}}\DuCount\end{array}
+\end{equation}}
 The ancillary file \scr{first.json} gives $M_0$ as recorded in
-\cite{First}. For each entry in the table, if the integer count is
+\cite{First}. The preceding version \cite{Groups} has count
+{\small
+\begin{equation}\label{prior}
+ P=\begin{array}{@{}l@{}}\GroupCount\end{array}
+\end{equation}}
+Its $112$ addresses are in \scr{preceding.json}. Using the first
+$7{,}721$ factors, the nine earlier product lists and the $43$
+ordinary switches, \scr{preceding.py} reconstructs this certificate
+and the two intermediate placements in \scr{earlier.json} and
+\scr{placement.json}. It checks the three digests, verifies the
+assemblies and compares integer powers without running a search.
+For each entry in the table, if the integer count is
 $L$ and the printed endpoint is $b/10^{30}$, the check is
 $b^{700}<10^{21000}L<(b+1)^{700}$. Thus each printed value is
 strictly less than the corresponding rate and adding $10^{-30}$
 gives a strict upper bound on that rate. The intervals for
-$K,M_0,M$ are disjoint and ordered as asserted in Section~1.
+$K,M_0,D_*,P,L_{25},L_{32},M$ are disjoint and ordered as in
+Section~1. The remaining comparisons are also made by integer powers.
+
+For a separate report by Kawane \cite{Kawane} we checked the
+published integer and rate comparison only. Its reported count
+falls strictly between those of Sparks X002 and Ahmed.
+The geometric certificate was unavailable to us and is excluded
+from the replay totals. The integers, source and coverage are
+recorded in \scr{reported-kawane.json}.
 For scale, the remaining interval between the achieved rate and
 the Lov\'asz bound has width approximately $\GapEstimate$.
 
@@ -863,9 +1090,9 @@ uncompressed \scr{code.json}, in two consecutive halves, is
 \[
  \begin{array}{l}\texttt{\HashFirst}\\\texttt{\HashLast}\end{array}
 \]
-The \href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/40-shannon-capacity-c7}{companion repository}
-also supplies an encoder, the replay scripts and an independent
-checker. The latter marks all points of the translates
+The \href{https://github.com/nazeeh111/open-mathematics/tree/research/c7-capacity-advance/problems/40-shannon-capacity-c7}{companion repository}
+supplies pinned decoding and search programs. The source bundle
+itself includes an encoder and a second checker. The latter marks all points of the translates
 $x+\{0,1\}^5$. Two such cubes intersect exactly when the corresponding
 five-letter words are related by $\sim$, because each coordinate
 difference must be a difference of two bits. This gives a second
@@ -877,6 +1104,25 @@ and odd-only type, the only-odd count is
 \]
 All five-letter points here have at least one possible parity.
 This yields an independent arithmetic check on the histogram method.
+
+For a directed comparison the second checker first intersects the
+lists of rows admitting a contact in each block. The four counts are
+\[
+\begin{array}{r|rr}
+ k& \text{row pairs}& \text{contacts in all blocks}\\\hline
+ 3&101\cdot89&137\\
+ 4&120\cdot126&171\\
+ 5&1014\cdot1015&1685\\
+ 6&8031\cdot8351&18488
+\end{array}
+\]
+For the surviving pairs the cube tests check the following implication block by
+block. If a point in the first block can meet only one parity
+of the seed, every point in the second block related to it can
+meet only that same parity. An outside word has a unique parity
+in each block and odd total parity. Thus a related word in the
+second row is also outside. This verifies the direction used in
+the proof without using the containment calculation.
 
 \section{The upper comparison in every dimension}\label{ceiling}
 
@@ -939,7 +1185,7 @@ equivalent to the existence of $d>0$ with
 $u^d<v^d\alpha(C_7^{\spow d})$. The upper statement is
 Proposition~\ref{allpowers} with the denominators in the matrix
 identity cleared. The trigonometric identification and the provenance
-of the two earlier integers are separate from these formal statements.
+of the earlier integers are separate from these formal statements.
 The repository lists the exact construction and the extent of kernel
 replay for each checked endpoint.
 
@@ -948,6 +1194,8 @@ This construction uses the public data and earlier work identified
 in Section~1. In particular, LVfa supplied the terminal layout and
 Casey-allard provided the two sets of physical inputs. The ancillary
 notices give file-level credits, modifications and licenses.
+Computer assistance was used in the mathematical development,
+search, implementation, verification and preparation of the manuscript.
 
 \input{rounding}
 
@@ -965,6 +1213,8 @@ and
 \href{https://github.com/Casey-allard/shannon/tree/e119eb3324cfb3046fa80fefa8bd13fee2d718dd/research/stage26_theta_c7/primal/cycle23_recovery}{cycle 23, \texttt{e119eb3324cf}}.
 \bibitem{Coordinated} k4its1t, \emph{Coordinated edits of rectangle codes}, 2026,
 \href{https://github.com/k4its1t/c7-shannon-capacity-certificates/tree/3f675ffc63f3d9f6189dbca61c8e7cc9d8c0002a/coordinated-edits}{certificate, \texttt{3f675ffc63f3}}.
+\bibitem{Du} G.~Du, \emph{Shannon capacity of $C_7$ lower bound},
+2026, \href{https://github.com/math-optimization-problems/c9a-shannon-capacity-c7/tree/8c4eb007ceb146f6ef0273c01f67d755992d4402/lower-bound-lean/C9a}{numerical data and formalization, \texttt{8c4eb007ceb1}}.
 \bibitem{Feng} K.~Feng, \emph{Exact two-coordinate refinement of the 700-coordinate $C_7$ witness}, 2026,
 \href{https://github.com/kelvinfkr/tao-9a-certificate-20261207/tree/0cc9ad59538b87a8c089091a45f668d2ecd75fc8}{data, \texttt{0cc9ad59538b}}.
 \bibitem{First} N.~Abdul-Hadi, \emph{Shannon capacity of the seven-cycle},
@@ -972,12 +1222,21 @@ and
 \href{https://github.com/nazeeh111/open-mathematics/tree/ccecae49628312830d3a8c348a45c8884de38b85/problems/40-shannon-capacity-c7}{revision \texttt{ccecae496283}}.
 \bibitem{Gao} Y.~Gao, \emph{A recursive construction improving the lower
 bound on the Shannon capacity of $C_7$}, \pre{2607.27869}, 2026.
+\bibitem{Groups} N.~Abdul-Hadi, \emph{A larger zero-error code for the seven-cycle},
+2026, earlier version with substitutions on entire components,
+\href{https://github.com/nazeeh111/open-mathematics/tree/b33fc71904cfa8607cbfde4c169c6612af3f7bab/problems/40-shannon-capacity-c7}{revision \texttt{b33fc71904cf}}.
 \bibitem{Inan} E.~Inan, \emph{Certificates for new lower bounds on the Shannon capacity of $C_7$ and $C_{13}$}, 2026,
 \href{https://doi.org/10.5281/zenodo.24517880}{Zenodo 24517880},
 \href{https://github.com/emirhaninan/shannon-capacity-c7/tree/a710d89afaf32cf1dd85c3b0c7cff556f1f49afb/c7}{construction files}.
 \bibitem{IRCR} N.~Itty, C.~D.~Rosin, C.~Carstensen and D.~Reichman,
 \emph{Improved lower bounds for the Shannon capacity of odd cycles},
 \pre{2607.21517}, 2026.
+\bibitem{Kawane} R.~R.~Kawane, \emph{An improved 700-coordinate lower bound
+for the Shannon capacity of the seven-cycle via joint multi-row
+factor refinement},
+2026, \href{https://github.com/teorth/optimizationproblems/blob/29376eec2368f4d226c6ba909b67cf4405c72d3f/constants/9a.md#L59-L67}{reported integer in the optimization problems ledger,
+revision \texttt{29376eec2368}}, archive
+\href{https://doi.org/10.5281/zenodo.25129482}{Zenodo 25129482}.
 \bibitem{LaVerdi} A.~LaVerdi, \emph{Shannon capacity of $C_7$}, 2026,
 \href{https://github.com/alexanderlvdi/verified-results/tree/c46e51b3626e2715a30a9e473239b3e1e921883b/19-shannon-capacity-c7}{certificate, \texttt{c46e51b3626e}}.
 \bibitem{Lovasz} L.~Lov\'asz, \emph{On the Shannon capacity of a graph},

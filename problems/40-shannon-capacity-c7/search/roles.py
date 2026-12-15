@@ -159,6 +159,46 @@ def place(sides, switches, candidates):
     return {key:sorted(value) for key,value in choices.items()}
 
 
+def forward(sides,switches,candidates):
+    """Find a closed set of occurrences under the directed comparisons."""
+    g,paths,kinds,_,edges,widths,multiples=occurrences(sides,range(10))
+    excluded={tuple(p) for p in switches}
+    switched={i for i,p in paths.items() if tuple(p) in excluded}
+    check(len(switched)==len(excluded),'missing switch')
+    check(all(i not in switched or j in switched for i,j in edges),'ordinary closure')
+    candidates_by_width={int(key.split(',')[0]):key for key in candidates}
+    remaining=[i for i in paths if widths[i] in candidates_by_width and i not in switched]
+    def name(i):
+        return candidates_by_width[widths[i]]
+    def difference(i):
+        j,q=sides[str(widths[i])]
+        n,t=candidates[name(i)]
+        if kinds[i]=='outside':
+            return (t-q)*multiples[i]
+        return ((j-q)-(n-t))*multiples[i]
+    left=[i for i in remaining if kinds[i]=='outside']
+    right=[i for i in remaining if kinds[i]=='inside']
+    check(len(left)+len(right)==len(remaining) and
+          all(difference(i)>0 for i in remaining),'wrong advantage')
+    old_to_new={i:u for u,i in enumerate(right)}
+    induced=defaultdict(list)
+    for i,j in sorted(edges):
+        check(widths[i]==widths[j],'mixed widths')
+        if j in old_to_new and i not in switched:
+            induced[i].append(old_to_new[j])
+    take,stay=independent([induced[i] for i in left],
+                          [difference(i) for i in left],[difference(i) for i in right])
+    selected={left[p] for p in take}|(set(right)-{right[p] for p in stay})
+    check(all(i not in selected or j in selected or j in switched for i,j in edges),
+          'uncovered implication')
+    chosen=defaultdict(list)
+    for i in selected:
+        chosen[name(i)].append(paths[i])
+    print('eligible',len(remaining),'implications',sum(map(len,induced.values())),
+          'substitutions',len(selected),flush=True)
+    return {key:sorted(chosen[key]) for key in sorted(chosen)}
+
+
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument('base',type=Path)

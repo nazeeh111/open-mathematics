@@ -7,7 +7,7 @@ from pathlib import Path
 import argparse
 import subprocess
 from finalize import source,export,load_file,fingerprint
-from roles import place
+from roles import place, forward
 from refine import read,factor,expand,encode,side
 from verify import P,SEED,turn,Grammar,book_counts,check,root_floor
 from replay import compress
@@ -59,11 +59,16 @@ def main():
     new={str(k)+',alt':ordinary_cut(data,args.engine.resolve(),args.work,k,price)
          for k,price in [(3,18874601),(4,15878019)]}
     counts={k:side(rows) for k,rows in new.items()}
-    variants=place(sides,data['switches'],counts)
-    g=Grammar({**sides,**counts},data['switches'],variants)
+    whole=place(sides,data['switches'],counts)
+    intermediate=Grammar({**sides,**counts},data['switches'],whole)
+    print('whole components',root_floor(intermediate.mass),flush=True)
+    variants=forward(sides,data['switches'],counts)
+    links=[[name.split(',')[0],name] for name in sorted(variants)]
+    g=Grammar({**sides,**counts},data['switches'],variants,links)
+    check(g.mass>intermediate.mass>start.mass,'directed placement gain')
     check(set(variants)==set(new) and g.mass>start.mass,'no total increase')
     output=encode({**source_books,**new})
-    output.update(switches=data['switches'],variants=variants,M=str(g.mass),lower=root_floor(g.mass))
+    output.update(switches=data['switches'],variants=variants,links=links,M=str(g.mass),lower=root_floor(g.mass))
     compress(args.output,output)
     print('candidate',output['lower'],flush=True)
 

@@ -49,6 +49,8 @@ def main():
     parser.add_argument('--through',help='stop after this dependency for a partial build')
     parser.add_argument('--compact',action='store_true',
                         help='check the separately pinned, smaller intermediate certificate')
+    parser.add_argument('--placement',action='store_true',
+                        help='check the 32-version intermediate placement')
     parser.add_argument('--assembly-only',action='store_true',
                         help='check the conditional assembly through Mass')
     parser.add_argument('--report',type=Path,
@@ -70,10 +72,18 @@ def main():
         parser.error('--report needs --assembly-only')
     if args.assembly_only and (args.upper_only or args.books or args.through):
         parser.error('--assembly-only is a separate partial build')
-    target='Checkpoint' if args.compact else 'Acceptance'
+    if args.placement and (args.compact or args.books or args.upper_only or args.report):
+        parser.error('--placement is a separate target')
+    target='Checkpoint' if args.compact else ('Placement' if args.placement else 'Acceptance')
     top=None if args.books or args.assembly_only else ('Upper' if args.upper_only else target)
     required=UPPER if args.upper_only else REQUIRED
+    if top in ('Acceptance','Placement'):
+        required=(*required,'last_comparison','improved')
+    if top=='Acceptance':
+        required=(*required,'wider_books')
     where=WORK.with_name('lean-compact') if args.compact else WORK
+    if args.placement:
+        where=WORK.with_name('lean-placement')
     out=(args.out or where).resolve()
     if out==HERE or out in HERE.parents:
         raise ValueError('Use a separate build directory')
@@ -96,7 +106,11 @@ def main():
         data=HERE.parent/'data'
         side=data/'checkpoint.json.gz' if args.compact else args.side_data
         report=data/('checkpoint.json' if args.compact else 'verified.json')
+        if args.placement:
+            report=data/'placement.json.gz'
         alt=['--data',str(side.resolve())] if side else []
+        if args.placement:
+            alt.append('--placement')
         if args.assembly_only:
             alt=['--seed-only']
             if args.report:
@@ -139,6 +153,9 @@ def main():
             for key in keys:
                 if key.split(',')[0]==k:
                     scan('Book'+key.replace(',',''))
+            for left,right in obj.get('links',[]):
+                if left==k:
+                    scan('Direction'+left)
     else:
         scan(top)
     if args.through and args.through not in ordered:

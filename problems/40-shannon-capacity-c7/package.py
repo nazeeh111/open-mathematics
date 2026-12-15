@@ -23,14 +23,14 @@ def entries(which):
         yield 'rounding.tex',(target/'rounding.tex').read_bytes()
         for src in ['rounding.cpp','audit/orbit.cpp','audit/fixed.py']:
             yield 'anc/'+src,(ROOT/src).read_bytes()
-        for name in ['verify.py','check.py','bounds.py','encode.py','residual.py',
+        for name in ['verify.py','check.py','preceding.py','bounds.py','encode.py','residual.py',
                      'audit/cubes.py','audit/allpairs.c']:
             data=(ROOT/name).read_bytes()
             # Ancillary files are plain text, without a second compression layer.
-            for stem in (b'code',b'rectangles',b'example'):
+            for stem in (b'code',b'rectangles',b'example',b'earlier',b'placement'):
                 data=data.replace(stem+b'.json.gz',stem+b'.json')
             yield 'anc/'+name,data
-        for name in ['verified.json','comparison.json','first.json','replays.json','bpz_seed.json',
+        for name in ['verified.json','comparison.json','first.json','preceding.json','earlier.json.gz','placement.json.gz','du.json','reported-kawane.json','replays.json','bpz_seed.json',
                      'rules.json','exchanges.txt','Ahmed-MIT.txt','code.json.gz','rectangles.json.gz',
                      'example.json.gz']:
             data=(ROOT/'data'/name).read_bytes()
@@ -50,6 +50,7 @@ def entries(which):
             "All Python verification uses the standard library, version 3.11 or later.\n\n"
             "python3 -B verify.py\n"
             "python3 -B check.py\n"
+            "python3 -B preceding.py\n"
             "python3 -B residual.py\n"
             "python3 -B bounds.py\n"
             "python3 -B encode.py 0 1\n"
@@ -64,6 +65,18 @@ def entries(which):
             "./orbit\n"
             "python3 -IB audit/fixed.py\n\n"
             "See NOTICE.md and data/notices for provenance, credits and licenses.\n").encode()
+    if which == 'frames':
+        subprocess.run([sys.executable,'-IB','table.py'],cwd=target,check=True)
+        yield 'core.tex',(target/'core.tex').read_bytes()
+        for name in ('check.py','certificate.json','table.py','audit.cpp','outside.py','outside.json','strips.py'):
+            yield 'anc/frames/'+name,(target/name).read_bytes()
+        yield 'anc/README.md',(target/'README.md').read_bytes()
+        yield 'anc/data/bpz_seed.json',(ROOT/'data/bpz_seed.json').read_bytes()
+        with zipfile.ZipFile(ROOT/'data/notices.zip') as notices:
+            for name in ('bpz/LICENSE','bpz/source-header.txt','lvfa/licenses/APACHE-2.0.txt'):
+                yield 'anc/data/notices/'+name,notices.read(name)
+    if which == 'windows':
+        yield 'anc/check.py',(target/'check.py').read_bytes()
     if which == 'rigidity':
         yield 'anc/cover.py',(target/'cover.py').read_bytes()
     if which == 'inertia':
@@ -81,8 +94,8 @@ def entries(which):
 
 
 def release(which):
-    if which not in ('paper','trace-bound','inertia','tensor','rigidity','autocorrelation'):
-        raise ValueError('choose paper, trace-bound, inertia, tensor, rigidity or autocorrelation')
+    if which not in ('windows','frames','paper','trace-bound','inertia','tensor','rigidity','autocorrelation'):
+        raise ValueError('choose windows, frames, paper, trace-bound, inertia, tensor, rigidity or autocorrelation')
     out = ROOT/which
     work = ROOT/'.work'
     work.mkdir(exist_ok=True)

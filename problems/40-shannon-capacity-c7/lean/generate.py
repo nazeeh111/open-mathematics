@@ -369,7 +369,7 @@ def side_book(key,rows,plans=None):
     n=len(rows)
     h=[point_weight(f) for f in fs]
     t=[prod_weight([h[i] for i in row]) for row in codes]
-    split=k==7 or len(fs)>700
+    split=k==7 or len(fs)>700 or (k>=5 and "," in key)
     if split:
         data=big_factors(base,scope,fs)
     else:
@@ -436,6 +436,36 @@ def side_book(key,rows,plans=None):
     print(base,n,len(fs),[sum(v[i] for v in t) for i in range(3)],flush=True)
 
 
+def directional(key,n,m):
+    """Check all pairs across two physical books in the indicated order."""
+    k=int(key)
+    a,b="Book"+key,"Book"+key+"alt"
+    out=File("Direction"+key,"Seven.D"+key,["Direction",a,b])
+    out("theorem solid : PureSeed pal := by unfold PureSeed; decide +kernel")
+    tests=[]
+    proofs=[]
+    for j in range(k):
+        ref,jref=f"{a}.c{j}",f"{b}.c{j}"
+        left,right=f"{a}.fs ({ref}.entry i)",f"{b}.fs ({jref}.entry j)"
+        for name,count,index,ref0,base in (("l",n,"i",ref,a),("r",m,"j",jref,b)):
+            # Numerical bounds are the ones used to index the checked lists.
+            test=f"fun x => decide ({ref0}.entry x < {base}.lib.count)"
+            holds(out,name+str(j),test,count,max(1,count))
+        tests.append(f"(link pal ({left}) ({right}))")
+        proofs.append(f"(linked_factors palette solid ({a}.good _ (of_decide_eq_true "
+                      f"(from_zero l{j} i hi))) ({b}.good _ (of_decide_eq_true "
+                      f"(from_zero r{j} j hj))))")
+    out("def test (i j : Nat) : Link := "+cat(tests,"Link.combine"))
+    out(f"theorem sound : ∀ i<{n}, ∀ j<{m}, Linked pal.side {k} "
+        f"({a}.row i) ({b}.row j) (test i j) :=\n"
+        f"  fun i hi j hj => "+cat(proofs,"linked_product"))
+    holds(out,"ok",f"fun i => (List.range' 0 {m}).all (fun j => (test i j).test)",n,
+          max(1,512//m))
+    out(f"theorem result : Cross (out pal.side {a}.words) (inn pal.side {b}.words) :=\n"
+        f"  direction sound (from_zero ok)")
+    out.end()
+
+
 def split_ten():
     fibres,groups=defaultdict(list),defaultdict(list)
     for x,y in sorted(ten_words()):
@@ -452,6 +482,7 @@ def main():
     p.add_argument('widths',type=int,nargs='*',choices=range(2,10))
     p.add_argument('--data',type=Path,default=DATA/'code.json.gz')
     p.add_argument('--plans',type=Path,default=Path(__file__).with_name('omissions.json.gz'))
+    p.add_argument('--placement',action='store_true')
     p.add_argument('--seed-only',action='store_true')
     args=p.parse_args()
     DEST=args.directory
@@ -460,7 +491,13 @@ def main():
         ground()
         return
     plans=read(args.plans) if args.plans.is_file() else {}
+    extra=Path(__file__).with_name('extra-omissions.json.gz')
+    if extra.is_file():
+        plans.update(read(extra))
     cert=read(args.data)
+    if args.placement:
+        from preceding import replay
+        cert=replay(cert,read(DATA/'verified.json')['side_counts'],'placement')
     fs=[factor(map(turn,f)) for f in cert["factors"]]
     ground()
     for key in ordered(['2',*cert['books']]):
@@ -468,6 +505,16 @@ def main():
             continue
         rows=split_ten() if key=='2' else [tuple(fs[i] for i in row) for row in cert["books"][key]]
         side_book(key,rows,plans)
+    for a,b in cert.get("links",[]):
+        check(b==a+",alt" and a in tuple("3456789"), "unsupported link")
+        if not args.widths or int(a) in args.widths:
+            if int(a)<5:
+                directional(a,len(cert["books"][a]),len(cert["books"][b]))
+            else:
+                from extend import generate
+                def get_rows(key):
+                    return [tuple(fs[i] for i in r) for r in cert["books"][key]]
+                generate(sys.modules[__name__],a,get_rows(a),get_rows(b))
 
 
 if __name__=="__main__":

@@ -45,7 +45,11 @@ python3 -B search/reflect.py .work/combined/best.json.gz search/motions.json .wo
 c++ -std=c++20 -O3 search/cuts.cpp -o .work/cuts
 python3 -B search/finalize.py .work/moved.json.gz .work/cuts .work/multi search/steps.json .work/extensions
 python3 -B search/roles.py .work/extensions/best.json.gz .work/ordinary.json.gz
-python3 -B search/variants.py .work/ordinary.json.gz .work/cuts .work/variants .work/final.json.gz
+python3 -B search/variants.py .work/ordinary.json.gz .work/cuts .work/variants .work/directed.json.gz
+python3 -B search/terminal.py .work/directed.json.gz .work/positions .work/earlier.json.gz
+python3 -B search/conditioning.py .work/earlier.json.gz .work/cond .work/placement.json.gz 8,3 4,3 6,5
+python3 -B search/extend.py .work/placement.json.gz .work/cuts .work/extra .work/final.json.gz 5 6
+cc -O3 -std=c11 audit/allpairs.c -o .work/allpairs
 python3 -B verify.py .work/final.json.gz
 python3 -IB audit/cubes.py .work/allpairs --witness .work/final.json.gz data/verified.json
 ```
@@ -66,8 +70,41 @@ For a `columns` entry, [the driver](finalize.py) holds all factors outside one t
 
 [The cut for the ordinary parities](roles.py) distinguishes 1,190 occurrences in the six tokens of length 175. For each one it multiplies the other branch sizes on its path and totals the contexts of every terminal use. The vertices carry the gain or cost of choosing the corresponding ordinary parity. In a comparison that depends on a single separating position, switching an outside vertex to ordinary odd can require switching an inside vertex to ordinary even. There are 1,427 such implications. The maximum-weight closed set gives the [43 paths](switches.json). The final grammar check covers every pair, including comparisons with several possible separating positions. The cut serves to propose a set of paths. Its predictions have no role in accepting the certificate.
 
-[The remaining choices](variants.py) use two further cuts. At widths three and four the donor consists of one product, the ordinary power in stored coordinates. The respective weights are $18874601J+1000000Q$ and $15878019J+1000000Q$. The extra last argument to the cut executable sets the coefficient of $Q$, which otherwise defaults to one. The two cuts have separate caches. The 89-row and 126-row outputs lose words but enlarge the outside parts.
+[The primed alternatives](variants.py) use two further cuts. At widths three and four the donor consists of one product, the ordinary power in stored coordinates. The respective weights are $18874601J+1000000Q$ and $15878019J+1000000Q$. The extra last argument to the cut executable sets the coefficient of $Q$, which otherwise defaults to one. The two cuts have separate caches. The 89-row and 126-row outputs lose words but enlarge the outside parts.
 
-For placement, extend the comparison graph to all positions and omit the 43 paths already assigned ordinary parities. For a connected component let $x$ and $y$ total the original context counts at its outside and inside vertices. Choosing the new book at all its vertices has linear score $(x-y)\Delta Q+y\Delta J$. Five components have positive scores. The 100 width-three and 12 width-four substitutions are recorded under `variants`, with addresses relative to the original tokens. Products may have several changed factors. Recompute the full count including their interactions before accepting.
+For placement, extend the comparison graph to all positions and omit the 43 paths already assigned ordinary parities. For a connected component let $x$ and $y$ total the original context counts at its outside and inside vertices. Choosing the new book at all its vertices has linear score $(x-y)\Delta Q+y\Delta J$. Five components have positive scores. The [previous version](https://github.com/nazeeh111/open-mathematics/tree/b33fc71904cfa8607cbfde4c169c6612af3f7bab/problems/40-shannon-capacity-c7) uses these five components.
 
-The search can take much longer than checking the supplied witness. To compare two copies independently of gzip headers, compare the decompressed JSON or run the two verifiers. No search executable is imported by either verifier.
+There is a further compatibility between the outside of the original and the inside of the alternative, because the latter lies in the original inside or in the ordinary even set. Keep the directions of the 937 implications among the 681 remaining occurrences of these two widths. Take a maximum-weight closed set for the individual changes. The resulting 104 width-three and 18 width-four substitutions are recorded under `variants`, with addresses relative to the original tokens.
+
+### Refining the choice by terminal row
+
+[The terminal step](terminal.py) uses positions 0, 3, 7, 2 and 1, in that order. Number the products from zero, iterating over parents and then template entries. At a given position join two distinct rows if they have no separating token in any other position of the original expression. Start with the token as each row's label. Replace a label by its original token and the set of current labels of adjacent rows. The respective round counts are 6, 4, 4, 3 and 2. Each position has an independent cache keyed by the input data and programs.
+
+For each final label, give every side-code occurrence a fresh vertex with weight determined by the uses of that label. Take the internal implications for its token. Keep between-token implications for labels joined by an edge. At each width we try a step from original to alternative, when available, then a step to the corresponding ordinary parity. Each step gets a separate cut. The program checks that every occurrence taking two steps also took the first. The resulting 25 versions contain 60 path instructions in total. An empty instruction list uses the original expression.
+
+The sums of the local scores are only proposals. The position graphs omit pairs initially separated in several positions. After combining the changes we recalculate the entire product sum and test every row pair again. Only this complete check certifies the result.
+
+### Recomputing the comparisons after each change
+
+[The placement program](conditioning.py) starts from the 25 versions. A row's initial label is now the pair of its original token and its current version. At one position, keep fixed all other entries, including earlier changes. An edge joins two rows whose other nine entries do not certify separation. For each required comparison choose a current separating block with the fewest implications and descend recursively. A separation that does not depend on any variable is preferable. A site lacking a usable implication can be fixed to its present level.
+
+The recipe `8,3 4,3 6,5` gives a zero-based column and a number of refinement rounds. After the first two steps, tokens 6 and 15 in column 8 and tokens 31 and 3 in column 4 use the original expression on 160, 160, 349 and 349 rows respectively. In column 6 there are then 570 labels, 136,312 site occurrences and 396,601 implications counted by the search. Three further versions give a total of 32 at 28,300 positions. Their rate exceeds $3.258840853818474285442441601139$.
+
+[The extension program](extend.py) adds an alternative at width 5 and then one at width 6. Each cut combines the corresponding physical book and the ordinary power. With the coefficient of $Q$ fixed at $10^6$, the coefficients of $J$ are 13,653,242 and 11,988,526. Width 5 allows four splitting rounds and a completion. Width 6 uses two rounds and omits completion. For each of these two alternatives, partition any row straddling origins by its ordinary intersection and the intersections with individual old rows outside the ordinary power. Thus a row lies in one old row or in the ordinary power. The two books now have 1,015 and 8,351 products.
+
+For placement at the new width, keep every current separation between versions in the chosen column. The program tries all ten columns. Width 5 changes columns 0, 3, 6 and 7. Width 6 changes columns 0, 6, 7 and 8. It reassembles the combined changes before accepting a step. This yields 39 position-specific versions in 46,056 positions. The exact count is recomputed from all 22,001 products, including terms with changes in several columns. Both checkers independently verify all pair comparisons.
+
+### Restarting from saved stages
+
+The final data contain all the original side products used in the first 25 versions. To recheck the last two stages independently of the initial searches, use the following commands from the problem directory. The saved profile supplies counts for proposing changes. The final verification recomputes the counts from the points.
+
+```sh
+python3 -B preceding.py --export .work/historical
+c++ -std=c++20 -O3 search/cuts.cpp -o .work/cuts
+python3 -B search/conditioning.py .work/historical/earlier.json.gz .work/cond .work/placement-rebuilt.json.gz 8,3 4,3 6,5 --profile data/placement.json.gz
+python3 -B -c "import gzip,json; load=lambda f: json.load(gzip.open(f)); assert load('.work/placement-rebuilt.json.gz')==load('.work/historical/placement.json.gz')"
+python3 -B search/extend.py .work/historical/placement.json.gz .work/cuts .work/extra .work/final-rebuilt.json.gz 5 6 --profile data/placement.json.gz
+python3 -B verify.py .work/final-rebuilt.json.gz
+```
+
+The placement cache is keyed by the input, profile, method, step and previous placement. The cut cache includes the two physical inputs, executable, method and cut parameters. Rerun the same command with the same cache directory after interruption. A cached cut still has to pass assembly. Neither certificate checker imports the search. For equality of witnesses compare the parsed JSON objects, since key ordering and gzip headers can differ. With the exported 32-version file as input the final uncompressed output reproduced SHA-256 `70eb5a1aecb84d0d56132df3393df53a8921942c74d02c8e65414497e68a4849`.

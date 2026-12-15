@@ -620,6 +620,8 @@ int columnCuts(int argc,char **argv){
 int main(int argc,char **argv){
     ios::sync_with_stdio(false);cin.tie(nullptr);
     if(argc>1&&string(argv[1])=="--columns")return columnCuts(argc-1,argv+1);
+    bool skipFill = argc > 1 && string(argv[1]) == "--skip-fill";
+    if(skipFill) { --argc; ++argv; }
     assert(argc==6||argc==7);
     string base=argv[1];
     int depth=stoi(argv[2]),max_rows=stoi(argv[4]),max_flow=stoi(argv[5]);
@@ -652,6 +654,7 @@ int main(int argc,char **argv){
         if(d==depth||max(a.size(),b.size())>size_t(max_rows)||flows.size()>size_t(max_flow))break;
         if(!refine(a,b,adj,common,fixed,flows))break;
     }
+    if(skipFill)return 0;
     // Hold the donors fixed and admit every original word avoiding them.
     // Next do the same for the donor population relative to retained originals.
     try {

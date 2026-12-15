@@ -193,13 +193,58 @@ def separated_rows(rows, apart):
     return comb(n, 2)
 
 
+def physical_rows(factors, rows):
+    """Test every physical product pair by indexing the points of each column.
+
+    seen[x] marks every row containing point x in the current column.
+    Touching x means containing some y in its closed neighbourhood. A whole
+    factor touches the union of these masks. This is exact even for factors
+    with partial overlap. Intersect masks across columns for the same row.
+    """
+    def members(m):
+        while m:
+            b=m & -m
+            yield b.bit_length()-1
+            m ^= b
+
+    check(rows and rows[0], "empty side code")
+    pending=[(1<<i)-1 for i in range(len(rows))]
+    for col in zip(*rows,strict=True):
+        by_factor={}
+        for i, f in enumerate(col):
+            by_factor[f]=by_factor.get(f,0) | (1<<i)
+        seen={}
+        for f,pos in by_factor.items():
+            for x in factors[f]:
+                seen[x]=seen.get(x,0) | pos
+        active=bits(seen)
+        touching={}
+        for x in seen:
+            state=0
+            for y in members(active & ball(x)):
+                state |= seen[y]
+            touching[x]=state
+        hits={}
+        for f in by_factor:
+            state=0
+            for x in factors[f]:
+                state |= touching[x]
+            hits[f]=state
+        for i,f in enumerate(col):
+            pending[i] &= hits[f]
+        if not any(pending):
+            return
+    for i,m in enumerate(pending):
+        check(not m,f"unseparated side rows {i}, {m.bit_length()-1}")
+
+
 def book_counts(factors, rows, width):
     # The emitted factors are turn(F). This is an isometry, so geometry
     # can be checked before turning. The histogram must be taken afterwards.
     table = {i: physical(factors[i]) for i in {a for w in rows for a in w}}
     for row in rows:
         check(len(row) == width, "book width")
-    separated_rows(rows, lambda a, b: not (table[a][0] & table[b][1]))
+    physical_rows(factors, rows)
     h = {i: histogram(factors[i]) for i in table}
     total = outside = 0
     for row in rows:
@@ -220,6 +265,69 @@ def side_counts(factors, books, ten):
               "invalid factor index")
         sides[name] = book_counts(factors, rows, int(name.split(",")[0]))
     return sides
+
+
+def ordinary_mask():
+    seed_x = bits(SEED[1]+SEED[2]+SEED[3])
+    stored = bits(i for i in range(P) if seed_x >> turn(i) & 1)
+    check(stored.bit_count()==367, "seed orientation")
+    return stored
+
+
+def indices(mask):
+    while mask:
+        bit = mask & -mask
+        yield bit.bit_length()-1
+        mask ^= bit
+
+
+def overlap_index(factors, rows):
+    """Column, then point, to the set of old products containing that point."""
+    tables = []
+    for col in zip(*rows,strict=True):
+        by_factor = {}
+        for i, f in enumerate(col):
+            by_factor[f] = by_factor.get(f,0) | 1<<i
+        by_point = {}
+        for f, mask in by_factor.items():
+            for x in factors[f]:
+                by_point[x] = by_point.get(x,0) | mask
+        tables.append(by_point)
+    return tables
+
+
+def verify_links(factors, books, links):
+    """Certify outside(left) perpendicular to inside(right).
+
+    Each right word belongs to the old left code or the ordinary power.
+    In the second case a right inside word has even parity. Count the
+    union by inclusion-exclusion, after verifying separation of each code.
+    """
+    if not links:
+        return
+    stored = ordinary_mask()
+    fs = [physical(f)[0] for f in factors]
+    for a,b in links:
+        check(a in books and b in books and a!=b, "bad comparison names")
+        check(a.split(",")[0]==b.split(",")[0], "comparison width")
+        tables = overlap_index(factors,books[a])
+        for r in books[b]:
+            x = [fs[i] for i in r]
+            size = prod(t.bit_count() for t in x)
+            total = prod((t & stored).bit_count() for t in x)
+            if total==size:
+                continue
+            active = -1
+            for t,i in zip(tables,r,strict=True):
+                meets = 0
+                for z in factors[i]:
+                    meets |= t.get(z,0)
+                active &= meets
+            for j in indices(active):
+                block = [t & fs[q] for t,q in zip(x,books[a][j],strict=True)]
+                overlap = prod(u.bit_count() for u in block)
+                total += overlap - prod((u & stored).bit_count() for u in block)
+            check(total==size, f"uncovered alternative row {a} {b}")
 
 
 def nodes_of(rect):
@@ -260,8 +368,9 @@ class Grammar:
     same book. The outside part separates from a pure even family. Opposite pure
     parities of the same length also separate.
     """
-    def __init__(self, sides, switches=(), variants=None):
+    def __init__(self, sides, switches=(), variants=None, links=(), copies=()):
         self.sides = sides
+        self.links = set(map(tuple,links))
         self.weights, self.widths, self.rows, self.leaves = [], [], [], {}
         self.neutral = set()
         self.odd = set()
@@ -277,6 +386,7 @@ class Grammar:
         for node in self.nodes:
             self.add_node(*node)
         self.tokens = self.ports()
+        base_tokens=tuple(self.tokens)
         groups={}
         for key,paths in [(None,switches),*(variants or {}).items()]:
             check(key is None or (key in sides and ',' in key and paths), "unused alternative")
@@ -286,9 +396,21 @@ class Grammar:
                 groups.setdefault(p[0],[]).append((p[1:],key))
         for i,paths in sorted(groups.items()):
             self.tokens[i]=self.substitute(self.tokens[i],paths)
-        self.final = [tuple([self.tokens[i] for i in p[:-1]] +
-                            [self.tokens[i] for i in self.layout["tail_triples"][t]])
-                      for p in self.layout["parents"] for t in self.layout["templates"][p[-1]]]
+        indices = [list(p[:-1])+self.layout["tail_triples"][t]
+                   for p in self.layout["parents"] for t in self.layout["templates"][p[-1]]]
+        for token,slot,paths,places in copies:
+            check(type(token) is int and 0<=token<len(base_tokens), "bad copy source")
+            check(type(slot) is int and 0<=slot<10 and places, "bad copy position")
+            for addr,tag in paths:
+                check(len(addr)%2==0 and all(type(i) is int for i in addr), "copy address")
+                check(tag is None or (tag in sides and ',' in tag), "copy label")
+            ref=len(self.tokens)
+            self.tokens.append(self.substitute(base_tokens[token],paths))
+            for i in places:
+                check(type(i) is int and 0<=i<len(indices) and indices[i][slot]==token,
+                      "copy mismatch or repeated position")
+                indices[i][slot]=ref
+        self.final = [tuple(self.tokens[i] for i in row) for row in indices]
         check(len(self.final) == 22001, "terminal row count")
         self.root = self.union(self.final, (40, 80, 55, 40, 80, 55, 175, 40, 80, 55))
         check(self.widths[self.root] == 700, "terminal width")
@@ -364,7 +486,11 @@ class Grammar:
                 return not (physical(SEED[x])[1] & physical(SEED[y])[0])
             if a == "outside" and j in self.neutral or b == "outside" and i in self.neutral:
                 return True
-            return x == y and {a, b} == {"inside", "outside"}
+            if a=="outside" and b=="inside":
+                return x==y or (x,y) in self.links
+            if a=="inside" and b=="outside":
+                return x==y or (y,x) in self.links
+            return False
         if self.rows[i] and self.rows[j] and (
                 [self.widths[x] for x in self.rows[i][0]] !=
                 [self.widths[x] for x in self.rows[j][0]]):
@@ -450,9 +576,10 @@ class Grammar:
         return [reps[i][c] for i, c in self.layout["tokens"]]
 
 
-def verify(factors, books, ten, m=None, bound=None, switches=(), variants=None):
+def verify(factors, books, ten, m=None, bound=None, switches=(), variants=None, links=(), copies=()):
     sides = side_counts(factors, books, ten)
-    g = Grammar(sides,switches,variants)
+    verify_links(factors, books, links)
+    g = Grammar(sides,switches,variants,links,copies)
     check(set(sides) == g.used, f"unused side book {set(sides)-g.used}")
     if m is not None:
         check(g.mass == int(m), f"wrong mass {g.mass}")
@@ -460,6 +587,8 @@ def verify(factors, books, ten, m=None, bound=None, switches=(), variants=None):
     if bound is not None:
         check(root == bound, f"wrong root {root}")
     return dict(**({'switches':switches} if switches else {}),**({'variants':variants} if variants else {}),
+                **({'links':links} if links else {}),
+                **({'copy_summary':[[t,d,len(p),len(r)] for t,d,p,r in copies]} if copies else {}),
                 dimension=700, M=str(g.mass), lower=root,
                 factors=len(factors), factor_pairs=sum(comb(len(f), 2) for f in factors),
                 side_pairs=sum(comb(len(b), 2) for b in books.values()),
@@ -475,7 +604,8 @@ def unpack(doc):
 if __name__ == "__main__":
     import sys
     cert = read(sys.argv[1] if len(sys.argv) > 1 else DATA / "code.json.gz")
-    result = verify(*unpack(cert), cert["M"], cert["lower"], cert.get("switches",[]), cert.get("variants"))
+    result = verify(*unpack(cert), cert["M"], cert["lower"], cert.get("switches",[]), cert.get("variants"),
+                    cert.get("links",[]),cert.get("copies",[]))
     if len(sys.argv) == 1:
         check(json.loads(json.dumps(result)) == read(DATA / "verified.json"), "report differs")
         comp = read(DATA / "comparison.json")

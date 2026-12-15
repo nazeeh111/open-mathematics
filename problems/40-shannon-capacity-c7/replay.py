@@ -132,6 +132,9 @@ def main():
     pins = json.loads(Path(__file__).with_name("sources.json").read_text())
     for path, digest in pins.items():
         check(sha256((args.root / path).read_bytes()).hexdigest() == digest, f"input drift {path}")
+    check((args.root / X002).read_bytes() ==
+          (args.root / 'dec7/updates/2026-12-07/certificate.json').read_bytes(),
+          'successor differs from the December 7 certificate')
     words = ten_words()
     prior = 134753, 10
     for name in args.names or FILES:

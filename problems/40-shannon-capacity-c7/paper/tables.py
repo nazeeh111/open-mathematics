@@ -26,24 +26,42 @@ def decimal(number, digits=30):
 
 def table(report, comparator, history, code):
     n = int(report['M'])
+    du=read('du.json')
+    earlier=read('earlier.json.gz')
+    placement=read('placement.json.gz')
+    kawane=read('reported-kawane.json')
+    ranks=[history['x002'],kawane,history['ahmed'],history['c23'],read('first.json'),
+           du,read('preceding.json'),earlier,placement,report]
+    for v in ranks:
+        q=int(v['lower'][:32].replace('.',''))
+        assert v['dimension']==700 and q**700<int(v['M'])*SCALE**700<(q+1)**700
+    assert all(int(v['M'])**w['dimension']<int(w['M'])**v['dimension'] for v,w in pairwise(ranks))
     k = int(comparator['M'])
     first = read('first.json')
     m = int(first['M'])
+    previous = read('preceding.json')
+    p = int(previous['M'])
+    endpoint = int(previous['lower'].replace('.',''))
     prior = int(first['lower'].replace('.',''))
     floor = int(report['lower'].replace('.',''))
     old = int(comparator['lower'].replace('.',''))
     assert report['dimension']==first['dimension']==comparator['dimension']==700
-    assert n > m > k and n**700 > m**700 > k**700
+    assert previous['dimension']==700
+    assert n > p > m > k and n**700 > p**700 > m**700 > k**700
+    assert endpoint**700 < p*SCALE**700 < (endpoint+1)**700
     assert prior**700 < m*SCALE**700 < (prior+1)**700
-    assert old+1 < prior and prior+1 < floor
+    assert old+1 < prior and prior+1 < endpoint and endpoint+1 < floor
     assert floor**700 < n*SCALE**700 < (floor+1)**700
     assert old**700 < k*SCALE**700 < (old+1)**700
     assert report['switches']==code['switches'] and len(code['switches'])==43
     assert n==int(code['M']) and report['lower']==code['lower']
     assert comparator['M']==history[next(reversed(history))]['M']
-    assert set(code['books'])==set(map(str,range(3,10)))|{'3,alt','4,alt'}
+    assert set(code['books'])==set(map(str,range(3,10)))|{str(k)+',alt' for k in range(3,7)}
     assert report['variants']==code['variants']
-    assert [len(code['variants'][v]) for v in ('3,alt','4,alt')]==[100,12]
+    assert [len(code['variants'][v]) for v in ('3,alt','4,alt')]==[104,18]
+    assert report['links']==code['links']==[[str(k),str(k)+',alt'] for k in range(3,7)]
+    assert report['copy_summary']==[[t,s,len(h),len(o)] for t,s,h,o in code['copies']]
+    assert len(code['copies'])==39 and sum(len(r[3]) for r in code['copies'])==46056
     assert report['side_pairs']==sum(comb(len(rows),2) for rows in code['books'].values())
     assert report['factors']==len(code['factors'])
     assert report['factor_pairs']==sum(comb(len(points),2) for points in code['factors'])
@@ -78,9 +96,24 @@ def table(report, comparator, history, code):
         assert len(s)==360
         return r'\\'.join(s[i:i+60] for i in range(0,360,60))
     macro('FullCount',as_lines(n))
+    macro('DuCount',as_lines(int(du['M'])))
+    macro('GainDu',decimal(floor-int(du['lower'][:32].replace('.',''))-1))
+    macro('GainPrior',decimal(floor-int(earlier['lower'].replace('.',''))-1))
+    macro('GainPlacement',decimal(floor-int(placement['lower'].replace('.',''))-1))
+    macro('VersionCount',str(len(code['copies'])))
+    cells=[]
+    for i in range(10):
+        copies=[r for r in code['copies'] if r[1]==i]
+        if copies:
+            cells.append([i,len(copies),sum(len(s[2]) for s in copies),sum(len(s[3]) for s in copies)])
+    total=['',*[sum(u[k] for u in cells) for k in range(1,4)]]
+    assert total==['',39,282,46056]
+    macro('VersionTable','\\\\\n'.join(' & '.join(map(str,u)) for u in cells)+r'\\ \hline'+'\n'+' & '.join(map(str,total)))
     macro('PriorCount',as_lines(k))
+    macro('GroupCount',as_lines(p))
+    macro('GainGroup',decimal(floor-endpoint-1))
     rows=[]
-    for i in ['2','3','3,alt','4','4,alt','5','6','7','8','9']:
+    for i in ['2','3','3,alt','4','4,alt','5','5,alt','6','6,alt','7','8','9']:
         j,q = report['side_counts'][i]
         symbol=i.replace(",alt",r"^{\prime}")
         rows.append(f"{symbol} & "+(r'\text{direct}' if i=='2' else groups(len(code['books'][i])))+
@@ -92,6 +125,10 @@ def table(report, comparator, history, code):
                      ('c23','Cycle 23')]:
         prices.append(r'\text{'+name+'} & '+history[key]['lower'])
     prices.append(r'\text{First code} & '+first['lower'])
+    prices.append(r'\text{Du} & '+du['lower'][:32])
+    prices.append(r'\text{Whole components} & '+previous['lower'])
+    prices.append(r'\text{25 versions} & '+earlier['lower'])
+    prices.append(r'\text{32 versions} & '+placement['lower'])
     macro('Rates','\\\\\n'.join(prices))
     digest=sha256(gzip.decompress((DATA/'code.json.gz').read_bytes())).hexdigest()
     macro('HashFirst',digest[:32])

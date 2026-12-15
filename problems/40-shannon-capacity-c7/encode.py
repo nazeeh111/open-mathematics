@@ -32,7 +32,7 @@ class Encoder:
             sides[key] = sum(sizes), sum(odds)
             self.cuts["outside", key] = list(accumulate(odds))
             self.cuts["inside", key] = list(accumulate(s-q for s, q in zip(sizes, odds)))
-        self.g = Grammar(sides,doc.get("switches",[]),doc.get("variants"))
+        self.g = Grammar(sides,doc.get("switches",[]),doc.get("variants"),doc.get("links",[]),doc.get("copies",[]))
         self.size = self.g.mass
         check(self.size == int(doc["M"]), "incorrect declared cardinality")
         self.ends = [None if rs is None else

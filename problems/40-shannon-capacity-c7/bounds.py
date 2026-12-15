@@ -32,7 +32,15 @@ def calculate(places=36):
         return [grid(n),grid(n+h)]
     report,competitor=map(lambda name:read(DATA/name),('verified.json','comparison.json'))
     first=read(DATA/'first.json')
+    extra={k:read(DATA/path) for k,path in (
+        ('du','du.json'),('published','preceding.json'),('earlier','earlier.json.gz'),
+        ('placement','placement.json.gz'),('reported_kawane','reported-kawane.json'))}
     a=codefloor(report)
+    comparisons={}
+    for name,r in extra.items():
+        x=codefloor(r)
+        check(a>x+1 and int(report['M'])**r['dimension'] > int(r['M'])**report['dimension'], name)
+        comparisons[name]={'rate':interval(x),'gain':interval(a-x-1,2)}
     b=codefloor(competitor)
     c=codefloor(first)
     t=lower_grid(lambda n:theta_poly(n)<0,3*scale,7*scale//2)
@@ -46,7 +54,7 @@ def calculate(places=36):
     for name,(j,q) in report['side_counts'].items():
         width=int(name.split(',')[0])
         check(m**(5*width)>j**d,'stronger auxiliary rate')
-    return {'code_rate':interval(a),'comparator_rate':interval(b),
+    return {'code_rate':interval(a),'comparisons':comparisons,'comparator_rate':interval(b),
             'first_code_rate':interval(c),'gain_over_first':interval(a-c-1,2),
             'lovasz':interval(t),'improvement_in_rate':interval(a-b-1,2),
             'remaining_interval_width':interval(t-a-1,2)}

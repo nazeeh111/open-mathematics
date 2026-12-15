@@ -136,7 +136,54 @@ def side_books(doc):
         sums[key]=(J,Q)
     print('factorpairs',sum(comb(len(f),2) for f in doc['factors']),'sidepairs',np,flush=True)
     return sums
-def reconstruct(sides,switches=(),variants=None):
+def ordered_contacts(doc):
+    # A close pair with a pure left letter must preserve its parity
+    # whenever the other blocks could also meet. Test this by translates
+    # of the binary cube, independently of the inclusion calculation.
+    links=set(map(tuple,doc.get('links',[])))
+    if not links: return links
+    @lru_cache(maxsize=None)
+    def colors(i):
+        area=[0,0,0]
+        for x in doc['factors'][i]:
+            a,b=profile(rotate[x])
+            assert a or b
+            area[2 if a and b else int(b)] |= squares[x]
+        return area[0],area[1],area[2],area[0]|area[1]|area[2]
+    @lru_cache(maxsize=None)
+    def compare(i,j):
+        e,o,b,x=colors(i)
+        f,p,c,y=colors(j)
+        return bool(x&y), bool(e&(p|c) or o&(f|c))
+    for a,b in sorted(links):
+        left,right=doc['books'][a],doc['books'][b]
+        # Intersect the possible contacts on all aligned axes. Only
+        # pairs surviving that intersection require the tint test.
+        plans=[]
+        for col in zip(*right,strict=True):
+            occupied=defaultdict(int)
+            for j,s in enumerate(col):
+                occupied[s] |= 1<<j
+            plans.append(occupied)
+        @lru_cache(maxsize=None)
+        def contact(axis,i):
+            return sum(m for j,m in plans[axis].items() if colors(i)[3]&colors(j)[3])
+        hits=0
+        for r in left:
+            active=-1
+            for axis,i in enumerate(r):
+                active &= contact(axis,i)
+            while active:
+                bit=active&-active
+                s=right[bit.bit_length()-1]
+                active^=bit
+                hits+=1
+                assert all(compare(i,j)==(True,False) for i,j in zip(r,s,strict=True)),('bad direction',a,b,r,s)
+        contact.cache_clear()
+        print('ordered contacts',a,b,len(left)*len(right),hits,flush=True)
+    return links
+
+def reconstruct(sides,switches=(),variants=None,links=(),copies=()):
     if switches:
         assert tuple(map(len,[seed['N'],seed['A'],seed['D']]))==(322,19,26)
         cover(seed['N']|seed['A']|seed['D'])
@@ -171,7 +218,9 @@ def reconstruct(sides,switches=(),variants=None):
                 return bool(occ[p[1]] & occ[q[1]])
             if p[0]=='outside' and parity[q]==0: return False
             if q[0]=='outside' and parity[p]==0: return False
-            if p[1]==q[1] and {p[0],q[0]}=={'outside','inside'}: return False
+            if {p[0],q[0]}=={'outside','inside'}:
+                left,right=(p,q) if p[0]=='outside' else (q,p)
+                if left[1]==right[1] or (left[1],right[1]) in links: return False
             return True
         rp,rq=expands[p],expands[q]
         shape_p=tuple(depth[i] for i in rp[0])
@@ -237,7 +286,11 @@ def reconstruct(sides,switches=(),variants=None):
             book=assemble(i,width,rows)
         blocks.append(book)
     variants=variants or {}
-    assert set(usage)|set(variants)==set(sides) and not set(usage)&set(variants)
+    # A numerical book can be selected exclusively in a row-specific
+    # version, without appearing in the default token substitutions.
+    extras={tag for _,_,changes,_ in copies for _,tag in changes if tag is not None}
+    assert set(usage)|set(variants)|extras==set(sides)
+    assert not set(usage)&(set(variants)|extras)
     reps=[]
     for j,ix in enumerate(layout['representations']):
         if len(ix)==1: reps.append(blocks[ix[0]])
@@ -249,7 +302,8 @@ def reconstruct(sides,switches=(),variants=None):
     # An address descends one row and one position per step. Rebuild
     # signatures separately from the primary verifier. Ordinary polynomials
     # are counted without expanding their words.
-    if switches or variants:
+    sources=codes.copy()
+    if switches or variants or copies:
         swap={}
         for name,items in [(None,switches)]+list(variants.items()):
             assert name is None or (name in sides and len(items)>0)
@@ -290,6 +344,23 @@ def reconstruct(sides,switches=(),variants=None):
             codes[token]=replace(codes[token],paths)
     rows=[tuple(start)+tuple(layout['tail_triples'][tail]) for *start,loc in layout['parents']
           for tail in layout['templates'][loc]]
+    replacements={}
+    for token,column,changes,targets in copies:
+        assert type(token) is int and 0<=token<len(sources)
+        assert type(column) is int and 0<=column<10 and targets
+        table={}
+        for address,name in changes:
+            assert len(address)%2==0 and all(type(n)==int and n>=0 for n in address)
+            assert name is None or (name in sides and ',' in name)
+            trail=tuple(zip(address[::2],address[1::2]))
+            assert trail not in table
+            table[trail]=name
+        for row in targets:
+            assert type(row) is int and 0<=row<len(rows) and rows[row][column]==token
+            assert (row,column) not in replacements
+            replacements[row,column]=len(codes)
+        codes.append(replace(sources[token],table))
+    rows=[tuple(replacements.get((i,j),v) for j,v in enumerate(r)) for i,r in enumerate(rows)]
     shape={tuple(depth[codes[a]] for a in r) for r in rows}
     assert len(shape)==1 and sum(next(iter(shape)))*5==700
     mat=[bytes((depth[x]!=depth[y] or hit(x,y)) for y in codes) for x in codes]
@@ -304,7 +375,10 @@ def check(witness, report):
     assert {k:tuple(v) for k,v in report['side_counts'].items()} == sides
     assert doc.get('switches',[])==report.get('switches',[])
     assert doc.get('variants',{})==report.get('variants',{})
-    size=reconstruct(sides,doc.get('switches',[]),doc.get('variants'))
+    assert doc.get('links',[])==report.get('links',[])
+    copies=doc.get('copies',[])
+    assert report.get('copy_summary',[])==[[a,b,len(c),len(d)] for a,b,c,d in copies]
+    size=reconstruct(sides,doc.get('switches',[]),doc.get('variants'),ordered_contacts(doc),copies)
     assert int(doc['M']) == size == int(report['M'])
     floor=int(doc['lower'].replace('.',''))
     assert doc['lower']==report['lower'] and len(doc['lower'].split('.')[1])==30
@@ -326,5 +400,12 @@ if __name__=='__main__':
         M=check(data/'code.json.gz',read(data/'verified.json'))
         if len(sys.argv)==3:
             assert check(Path(sys.argv[2]),ref)==K
-    assert M**700 > K**700 and K**10 > 134753**700
+    if sys.argv[2:3]==['--witness']:
+        assert M**10>134753**700
+    else:
+        first=read(data/'preceding.json')
+        du=read(data/'du.json')
+        old=read(data/'earlier.json.gz')
+        assert M**700>int(old['M'])**700>int(first['M'])**700>int(du['M'])**700>K**700
+        assert M**10>134753**700
     print('exact comparisons passed')

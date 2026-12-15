@@ -16,6 +16,7 @@ class Plan:
     def __init__(self, g):
         self.g = g
         self.keys = gen.ordered(g.sides)
+        self.links = sorted((gen.tag(a),gen.tag(b)) for a,b in g.links)
         self.inputs = "Choices" if any("," in key for key in self.keys) else "Inputs"
         self.kind, self.width, self.weight, self.pure = [], [], [], []
         self.parts, self.proofs = {}, {}
@@ -99,6 +100,10 @@ class Plan:
         if a[0]==b[0]=="seed":
             if not (physical(SEED[a[1]])[0] & physical(SEED[b[1]])[1]):
                 return 'seed'
+        if (a[0],b[0])==("outside","inside") and (a[1],b[1]) in self.links:
+            return 'forward'
+        if (a[0],b[0])==("inside","outside") and (b[1],a[1]) in self.links:
+            return 'flip'
         if (a[0],b[0])==("outside","inside") and a[1]==b[1]:
             return 'partners'
         if (a[0],b[0])==("inside","outside") and a[1]==b[1]:
@@ -151,6 +156,8 @@ class Plan:
             p=f"opposite_marks {self.label(i)} {self.label(j)}"
         elif rule=='partners':
             p=f"sides s.b{a[1]}"
+        elif rule=='forward':
+            p=f"s.agree{a[1]}"
         elif rule=='outside':
             p=f"marked_avoid palette s.b{a[1]} {self.label(j)}"
         elif rule=='left':
@@ -175,8 +182,12 @@ class Plan:
             decl("structure Choices (p : Palette) where")
             for key in self.keys:
                 decl(f"  b{gen.tag(key)} : Side p {int(key.split(',')[0])}")
+            for a,b in self.links:
+                decl(f"  agree{a} : Sep (outside b{a}) (inside b{b})")
             decl.end()
             deps.append("Choices")
+            if len(self.keys)>10:
+                deps.append("Marks")
         for i in range(0,len(self.lines),chunk):
             name=f"Assembly{i//chunk:02}"
             out=File(name,"Seven.A",deps+(["Marks"] if i==2*chunk else []))
@@ -224,12 +235,29 @@ def endpoint(g,proof):
     pins=read(DATA/"comparison.json")
     keys=gen.ordered(g.sides)
     structure="Choices" if any("," in key for key in keys) else "Inputs"
-    out=File("Endpoint","Seven",["Mass",*["Book"+gen.tag(i) for i in keys]])
+    oriented=sorted(g.links)
+    out=File("Endpoint","Seven",["Mass",*["Book"+gen.tag(i) for i in keys],
+                                 *["Direction"+a for a,b in oriented]])
+    # Convert the book-level hypothesis into piece-level separation while
+    # the languages are variables. Unfolding a concrete filter here would
+    # attempt to reduce a very large list during definitional equality.
+    if oriented:
+        out("""private theorem supply_link {p : Palette} {d : Nat} (a b : Book)
+    (ja qa jb qb : Nat) (ha : SplitProof p d a ja qa) (hb : SplitProof p d b jb qb)
+    (h : Cross (out p.side a) (inn p.side b)) :
+    Sep (outside (⟨a, ja, qa, ha⟩ : Side p d)) (inside (⟨b, jb, qb, hb⟩ : Side p d)) := h
+""")
     out(f"noncomputable def supply : {structure} pal := ⟨")
     for key in keys:
         j,q=g.sides[key]
         k=gen.tag(key)
-        out(f"  ⟨Book{k}.words, {j}, {q}, Book{k}.result⟩"+("," if key!=keys[-1] else "⟩"))
+        out(f"  ⟨Book{k}.words, {j}, {q}, Book{k}.result⟩"+("," if oriented or key!=keys[-1] else "⟩"))
+    for i,(a,b) in enumerate(oriented):
+        ka,kb=gen.tag(a),gen.tag(b)
+        ja,qa=g.sides[a]
+        jb,qb=g.sides[b]
+        out(f"  @supply_link pal {a} Book{ka}.words Book{kb}.words {ja} {qa} {jb} {qb} "
+            f"Book{ka}.result Book{kb}.result D{a}.result"+("," if i+1<len(oriented) else "⟩"))
     out(f"def M : Nat := {g.mass}")
     out(f"def K : Nat := {pins['M']}")
     scaled=int(proof['lower'].replace(".",""))
@@ -251,8 +279,26 @@ if __name__=="__main__":
     gen.DEST=Path(sys.argv[1])
     gen.DEST.mkdir(exist_ok=True,parents=True)
     proof=read(Path(sys.argv[2]) if len(sys.argv)>2 else DATA/"verified.json")
-    g=Grammar(proof["side_counts"],proof.get("switches",[]),proof.get("variants"))
+    copies=proof.get('copies',[])
+    if 'copy_summary' in proof:
+        copies=read(DATA/"code.json.gz")["copies"]
+        check([[i,j,len(p),len(o)] for i,j,p,o in copies]==proof["copy_summary"],'copy summary')
+    g=Grammar(proof["side_counts"],proof.get("switches",[]),proof.get("variants"),
+              proof.get("links",[]),copies)
     obj=Plan(g)
+    # Build the earlier placement first. Its product and separation
+    # lemmas can be shared across the two placements, including across
+    # resumed builds. Only the final trie supplies the claimed code.
+    if len(proof['side_counts'])==10 and len(copies)>25:
+        base=read(DATA/'earlier.json.gz')
+        old=Grammar(proof["side_counts"],proof["switches"],proof["variants"],
+                    proof["links"],base["copies"])
+        check(old.mass==int(base["M"]),"earlier placement")
+        obj.g=old
+        first=obj.trie(old.final)
+        check(obj.weight[first]==old.mass, "earlier trie")
+        obj.state.cache_clear()
+        obj.g=g
     root=obj.trie(g.final)
     obj.write(root)
     obj.prove_weights(root)
