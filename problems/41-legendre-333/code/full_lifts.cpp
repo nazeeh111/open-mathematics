@@ -1,6 +1,7 @@
-// All common-10 sign lifts of one specified pair of 9 and 111 projections.
-// Input: cosine table, then the two projections of each word.
-// Optional [first,last) and direct mode are for checking small subinstances.
+// Complete graph or common-10 lifts of specified margins at 9 and 111.
+// Input: cosine table then the two projections of each row.
+// Use --graph g side first last direct to emit a graph slice (g=1,2).
+// With --graph g 2 append the two length-prefixed survivor lists to stdin.
 #include <algorithm>
 #include <array>
 #include <cstdint>
@@ -21,6 +22,8 @@ static void require(bool v){if(!v){cerr<<"sign lift failure\n";exit(2);}}
 static int first=0,last=1000000000;
 static bool direct=false;
 static bool ledger=false;
+static int graph=0;            // (r,j) -> ((1+3*graph)r,10j)
+static bool emit_only=false;
 static int crt(int r,int j){return (37*r+297*j)%333;}
 static I mag(int a,int b){return 4*(I(a)*a+I(a)*b+I(b)*b);}
 static int nearest(int x){return (x+(x<0?-step/2:step/2))/step;}
@@ -59,10 +62,38 @@ struct Pieces {
             list(h+1,u,y);
         }
     }
+    void moving(){
+        // For t=1,2 every orbit off the center is a 3-cycle
+        // on the row indices, so the row sums follow from the margin.
+        // At t=1 normalize the first mixed orbit by decimating r.
+        bool fixed=false;
+        for(int h=0;h<13;h++){
+            letters[h].clear();
+            int j=h?((1<<(h-1))%37):0;
+            int z=small[crt(t,j)%111];
+            if(!h)require(abs(z)==3);
+            for(int a:{-1,1})for(int b:{-1,1})for(int c:{-1,1}){
+                if(a+b+c!=z)continue;
+                if(t==1 && !fixed && abs(z)==1 && a!=-z)continue;
+                Mask neg{};
+                Triple u{a,b,c};
+                for(int k=0;k<3;k++)for(int v=0,w=j;v<3;v++,w=w*10%37){
+                    int r=t+3*((k+v*graph*t)%3),i=crt(r,w);
+                    require(small[i%111]==z);
+                    if(u[k]<0)neg[i/64]|=U(1)<<(i%64);
+                }
+                letters[h].push_back({Triple{},neg});
+            }
+            if(abs(z)==1)fixed=true;
+        }
+        if(t==1)require(fixed);
+        list(0,Triple{},Mask{});
+    }
     void init(){
         for(int& i:nine)require(bool(cin>>i));
         for(int& i:small)require(bool(cin>>i));
         for(t=0;t<3;t++){
+            if(graph&&t){moving();continue;}
             Triple a{};
             for(int k=0;k<3;k++){
                 int v=nine[t+3*k],c=(v-1)%6?-1:1;
@@ -108,7 +139,7 @@ static void audit(int which,const Mask& a){
     int n[9]={},m[111]={};
     for(int i=0;i<333;i++){
         int v=sign(a,i);
-        require(v==sign(a,i*10%333));
+        require(v==sign(a,crt(i*(1+3*graph),i*10)));
         n[i%9]+=v;m[i%111]+=v;
     }
     for(int i=0;i<9;i++)require(n[i]==rows[which].nine[i]);
@@ -206,6 +237,10 @@ struct Screen {
         auto bits=merge(side,x);
         bool test=(survivors&(survivors-1))==0;
         if(test)audit(side,bits);
+        if(emit_only){
+            cout<<x[0]<<" "<<x[1]<<" "<<x[2]<<"\n";
+            return;
+        }
         U h=key(bits,side,test);
         if(!side)table.push_back({h,x});
         else{
@@ -274,7 +309,9 @@ struct Screen {
         cout<<"visit "<<side<<" "<<visits<<" retained "<<survivors<<endl;
     }
 };
+static int graph_main(int argc,char** argv);
 int main(int argc,char** argv){
+    if(argc>=2 && string(argv[1])=="--graph")return graph_main(argc,argv);
     if(argc==2 && string(argv[1])=="--ledger")ledger=true;
     else if(argc!=1&&argc!=4)return 1;
     if(argc==4){first=atoi(argv[1]);last=atoi(argv[2]);direct=atoi(argv[3])!=0;}
@@ -285,4 +322,63 @@ int main(int argc,char** argv){
     sort(table.begin(),table.end(),[](const Record&a,const Record&b){return a.value<b.value;});
     Screen().run(1);
     cout<<"joined "<<checked<<" accepted "<<accepted<<endl;
+}
+
+// Join two complete survivor lists, restoring the three relative
+// decimations on r. Only a common r-decimation is an LP symmetry.
+static U graph_key(const Mask& a,bool complement){
+    U out=0;
+    for(int s=1;s<=12;s++){
+        int n=0;
+        for(int j=0;j<5;j++)n+=__builtin_popcountll(a[j]&((a[j]>>s)|(a[j+1]<<(64-s))));
+        n+=__builtin_popcountll(a[5]&((a[5]>>s)|(a[0]<<(13-s))));
+        out=out*0x9e3779b97f4a7c15ULL+U(complement?165-n:n);
+    }
+    return out;
+}
+static Mask relative(const Mask& a,int k){
+    Mask b{};
+    for(int i=0;i<333;i++)if(sign(a,i)<0){
+        int j=(i*(1+111*k))%333;
+        b[j/64]|=U(1)<<(j%64);
+    }
+    return b;
+}
+static int graph_main(int argc,char** argv){
+    require(argc==4||argc==7);
+    graph=atoi(argv[2]);require(graph==1||graph==2);
+    int mode=atoi(argv[3]);
+    int cut;require(bool(cin>>cut)&&cut==25846028);
+    for(int& x:cs)require(bool(cin>>x)&&abs(x)<=1000000);
+    for(auto& p:rows)p.init();
+    if(mode==0||mode==1){
+        require(argc==7);emit_only=true;
+        first=atoi(argv[4]);last=atoi(argv[5]);direct=atoi(argv[6])==1;
+        require(0<=first&&first<last);
+        Screen().run(mode);
+        return 0;
+    }
+    require(mode==2&&argc==4);
+    ledger=true;
+    for(int s=0;s<2;s++){
+        int size;require(bool(cin>>size)&&size>=0);
+        for(int k=0;k<size;k++){
+            Triple code;
+            for(int t=0;t<3;t++)require(bool(cin>>code[t])&&code[t]>=0&&code[t]<int(rows[s].sets[t].size()));
+            auto w=merge(s,code);
+            if(!(k&(k-1)))audit(s,w);
+            if(!s)table.push_back({graph_key(w,false),code});
+            else for(int r=0;r<3;r++){
+                Mask b=relative(w,r);
+                U h=graph_key(b,true);
+                auto it=lower_bound(table.begin(),table.end(),h,[](const Record& z,U v){return z.value<v;});
+                while(it!=table.end()&&it->value==h){
+                    cout<<"relative "<<r<<"\n";join(*it,b,code);++it;
+                }
+            }
+        }
+        if(!s)sort(table.begin(),table.end(),[](const Record&a,const Record&b){return a.value<b.value;});
+    }
+    cout<<"joined "<<checked<<" accepted "<<accepted<<endl;
+    return 0;
 }

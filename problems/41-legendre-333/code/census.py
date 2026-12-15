@@ -254,6 +254,19 @@ def verify(data,partial=False,fam=PLAIN):
         summary.append((len(z),len(reps)))
     if fam is PLAIN and not partial:
         demand(summary==[(51,13),(66,11),(84,7),(18,3),(60,10),(24,2)])
+    if fam is GRAPH and not partial:
+        demand(summary==[(30,5),(12,2),(60,10),(24,4),(12,2),(12,2)])
+        # If both correlations are fixed by 112 then the three lifts
+        # of each s coprime to 3 have equal value. Their sum would be
+        # zero modulo 3. Work in the original cyclic ordering.
+        failures=[]
+        for i in fam.ids:
+            for a,b in groups[i]:
+                for x in (a,b):
+                    failures.append(sum(sum(x[j]*x[j-s] for j in range(111))%3!=0
+                                        for s in range(1,111,3)))
+        demand(len(failures)==300 and min(failures)>0)
+        print('mixed order-three actions, minimum nonsingular lags:',min(failures))
     return groups
 
 

@@ -94,7 +94,8 @@ def verify():
     chi={a:pow(7,k,43) for k,row in enumerate(groups) for a in row}
     require(len(chi)==216 and chi[332]==42 and sum(a*c for a,c in chi.items())%43==0,
             'first order term')
-    for d in (9,37):
+    require(chi[112]==6 and chi[2*pow(38,-1,333)%333]==pow(7,-1,43),'kernel values')
+    for d in (9,111):
         require(any(a%d==1 and c!=1 for a,c in chi.items()),'primitive character')
     symbol(factors(groups))
     solutions={s for s in product(range(-1,2),repeat=3) if sum(c*x for c,x in zip(s,(1,7,6)))%43==0}

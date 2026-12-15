@@ -2,7 +2,7 @@
 
 Default: the certificate checks only. Select exhaustive calculations
 with --proof, --catalog, --descent, --closest, --paley, --lifts,
---masks, --core, --phases or --all.
+--masks, --core, --phases, --inversion, --powers, --columns or --all.
 """
 import argparse
 from hashlib import sha256
@@ -119,6 +119,8 @@ class Replay:
 
 
 def proof(cache):
+    import audit_v2
+    audit_v2.replay(cache)
     import klein
     klein.replay(cache)
     periods=cache.python('periods',expected='period-cases.txt')
@@ -195,12 +197,12 @@ def catalog(cache):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--cache',type=Path,default=ROOT/'.replay'/'exact')
-    for name in ('proof','catalog','descent','closest','paley','lifts','masks','core','phases','all'):
+    for name in ('proof','catalog','descent','closest','paley','lifts','masks','core','phases','inversion','powers','columns','all'):
         p.add_argument('--'+name,action='store_true')
     args=p.parse_args()
     from verify import verify
     verify()
-    if not any((args.proof,args.catalog,args.descent,args.closest,args.paley,args.lifts,args.masks,args.core,args.phases,args.all)):
+    if not any((args.proof,args.catalog,args.descent,args.closest,args.paley,args.lifts,args.masks,args.core,args.phases,args.inversion,args.powers,args.columns,args.all)):
         return
     state=Replay(args.cache)
     if args.proof or args.all:
@@ -216,9 +218,11 @@ def main():
         import paley_check,census
         paley_check.replay(state)
         census.replay(state)
+        census.replay(state,census.GRAPH)
     if args.lifts or args.all:
-        import lift_check
+        import lift_check,twisted_lifts
         lift_check.replay(state)
+        twisted_lifts.replay(state)
     if args.masks or args.all:
         import runs
         runs.replay(state)
@@ -226,8 +230,18 @@ def main():
         import core
         core.replay(state)
     if args.phases or args.all:
-        import phases
+        import phases,axes
         phases.replay(state)
+        axes.replay(state)
+    if args.inversion or args.all:
+        import inversion
+        inversion.replay(state)
+    if args.powers or args.all:
+        import power
+        power.replay(state)
+    if args.columns or args.all:
+        import columns
+        columns.replay(state)
     if args.closest or args.all:
         state.python('closest',EVIDENCE/'separation.json',expected='closest.txt',
                      inputs=[EVIDENCE/'separation.json'])

@@ -86,20 +86,35 @@ def vectors(data,x,t,e,q,d,prove):
     require(prod(p**k for p,k in factors)==q,'factorization')
     pairs=[]
     tests=[]
+    quadratic_primes=[]
+    use_symbol=d==6
     for p,k in factors:
         prove(p)
         if p%37==1:
             pairs.extend(split_prime(t,p,k))
+        elif p%37==36 and k==2:
+            quadratic_primes.append(p)
         else:
-            require(p%37==36 and k==2,'quadratic factor type')
-            tests.extend((p,row) for row in quadratic(t,p))
+            require(use_symbol and (p,k)==(43,4),'other prime type')
     # At (1-z) ask for one extra power, so the quotient admits a
     # zero-sum representative even if the original evaluation is ramified.
     require(e<36,'range of Taylor test')
     tests.extend((37,[comb(i,j)%37 for i in range(37)]) for j in range(1,e+1))
     todo=set(product(*(range(k+1) for p,m,r,s,k in pairs)))
+    if use_symbol:
+        # The 37th-power character changes sign at the conjugate root.
+        # Each nonsplit factor above is fixed by complex conjugation.
+        from agreements111 import c37
+        chars=[c37(p,r%p) for p,m,r,s,k in pairs]
+        todo={a for a in todo if sum((2*j-row[-1])*v
+                for j,row,v in zip(a,pairs,chars))%37==0}
+        if any(p==43 for p,k in factors):
+            require(not todo,'nonquadratic factor with surviving assignment')
     count=len(todo)
     require(count==2*len(groups),'orientation count')
+    if not count:return 0,None
+    for p in quadratic_primes:
+        tests.extend((p,row) for row in quadratic(t,p))
     inv=parity_inverse(x)
     bound=309 if d%2 else 298
     gaps=[]
@@ -149,7 +164,7 @@ def check(word,obstruction,prove):
         require(k%2==0 and valuation(q,p,q.bit_length())%k,'inert valuation')
         return 'valuation',0,None
     n,g=vectors(obstruction,x,t,e,q,d,prove)
-    return 'vectors',n,g
+    return 'vectors' if n else 'character',n,g
 
 
 def verify_table(doc,ds):
@@ -183,6 +198,13 @@ def verify():
     require([counts[d]['classes'] for d in (3,5)]==[19,4129],'agreement classes')
     import agreements111
     agreements111.verify(primality(doc['lucas']))
+
+
+def six(doc=None):
+    if doc is None:doc=json.loads((E/'distance-six.json').read_text())
+    counts=verify_table(doc,(6,))
+    require(counts[6]['classes']==24940,'distance-six classes')
+    return counts[6]
 
 
 if __name__=='__main__':

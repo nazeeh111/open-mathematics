@@ -196,6 +196,7 @@ def verify():
     if not __debug__:
         raise SystemExit("Run without -O or PYTHONOPTIMIZE.")
     check_output('audit.py','audit.txt')
+    check_output('audit_v2.py','audit-v2.txt')
     verify_joins.verify(E)
     symmetric_check.verify()
     import klein
@@ -207,11 +208,13 @@ def verify():
     separation.verify(E/'separation.json')
     import agreements
     agreements.verify()
-    import prime43,phases
+    agreements.six()
+    import prime43,phases,axes
     prime43.verify()
     import core
     core.verify()
     phases.verify()
+    axes.verify()
     import runs
     runs.verify()
     nine()
@@ -227,8 +230,18 @@ def verify():
     paley_check.verify()
     import census,proper
     inventory=census.verify(census.read())
+    import inversion,power
+    inversion.verify(inventory)
+    power.verify()
+    import transcript_controls,columns
+    transcript_controls.verify()
+    columns.verify()
     demand(proper.ordinary(inventory)==(292999458020289012418441392,
                                       292999444972785694895082480))
+    coupled=census.verify(census.read(census.GRAPH),fam=census.GRAPH)
+    demand(proper.twisted(coupled)==26825316290417094878439498240)
+    import twisted_lifts
+    twisted_lifts.verify()
     lift_check.verify()
     margins()
     witnesses()
