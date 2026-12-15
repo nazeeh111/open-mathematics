@@ -15,7 +15,7 @@ jobs:
       run:
         working-directory: problems/23-decision-tree-learning/barrier/lean
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
           sparse-checkout: problems/23-decision-tree-learning
@@ -50,7 +50,19 @@ jobs:
       - name: Compile both proofs
         run: |
           set -euxo pipefail
-          lake build Barrier Direct
+          if ! lake build Barrier Direct 2>&1 | tee "$RUNNER_TEMP/build.log"; then
+            python3 - "$RUNNER_TEMP/build.log" <<'PYTHON'
+          from pathlib import Path
+          import re, sys
+          log = Path(sys.argv[1]).read_text(errors="replace")
+          log = re.sub(r'\x1b\[[0-9;]*m', '', log)
+          entries = re.split(r'(?m)(?=^(?:error:|warning:|✖|✔|trace:))', log)
+          diagnostics = [x for x in entries if x.startswith('error:') and '.lean:' in x]
+          for msg in (diagnostics or [log[-2200:]])[:9]:
+              print("::error title=Lean compiler::" + msg[:2500].replace('%','%25').replace('\n','%0A'))
+          PYTHON
+            exit 1
+          fi
           git diff --exit-code -- lake-manifest.json lean-toolchain
       - name: Check the exposed statements and axioms
         run: |
@@ -58,6 +70,7 @@ jobs:
           lake env lean -DwarningAsError=true Acceptance.lean
           lake env lean -DwarningAsError=true DirectAcceptance.lean | tee "$RUNNER_TEMP/claim.log"
           grep -F 'CheckDirect.accepted' "$RUNNER_TEMP/claim.log"
+          echo "::notice title=Axiom audit::$(grep 'CheckDirect.accepted' "$RUNNER_TEMP/claim.log")"
           if grep -E 'sorryAx|ofReduceBool|ofReduceNat' "$RUNNER_TEMP/claim.log"; then exit 1; fi
           sed 's/22 \* Fintype.card/28 * Fintype.card/' DirectAcceptance.lean > "$RUNNER_TEMP/Negative.lean"
           if lake env lean -DwarningAsError=true "$RUNNER_TEMP/Negative.lean" > "$RUNNER_TEMP/negative.log" 2>&1; then exit 1; fi
@@ -65,5 +78,6 @@ jobs:
       - name: Replay safe declarations in a clean kernel and execute the original smoke test
         run: |
           set -euxo pipefail
-          lake env lean -DwarningAsError=true --run Replay.lean --direct
+          lake env lean -DwarningAsError=true --run Replay.lean --direct | tee "$RUNNER_TEMP/replay.log"
+          echo "::notice title=Kernel replay::$(grep 'safe declarations from' "$RUNNER_TEMP/replay.log")"
           lake env lean -DwarningAsError=true --run Smoke.lean
