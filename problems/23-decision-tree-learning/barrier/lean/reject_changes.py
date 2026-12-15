@@ -31,8 +31,10 @@ def reject(name, old, new, expected, args=()):
 
 
 if __name__ == "__main__":
-    for source in ("DirectAcceptance.lean", "AdaptiveAcceptance.lean"):
+    for source in ("DirectAcceptance.lean", "AdaptiveAcceptance.lean", "LengthAcceptance.lean"):
         reject(source, "22 * Fintype.card", "28 * Fintype.card", TYPE_ERROR)
+    reject("LengthAcceptance.lean", "w^4 * (Nat.log 2 L + 1)^3 < L^4",
+           "w^4 * (Nat.log 2 L + 1)^3 < L^3", TYPE_ERROR)
     reject("ProfileAcceptance.lean", "47 * Fintype.card", "65 * Fintype.card", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
