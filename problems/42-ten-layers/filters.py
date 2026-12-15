@@ -199,6 +199,25 @@ def representatives(n):
     return keys, [k for k in keys if k <= reflect(k)]
 
 
+def conventions():
+    """Two ordinary networks separating the two saturation conventions."""
+    def image(seq):
+        return {tuple(apply([(e,) for e in seq], x)) for x in product((0, 1), repeat=4)}
+
+    first = ((0, 1), (2, 3))
+    a = first + ((0, 2), (1, 3))
+    b = first + ((0, 3),)
+    A, B = image(a), image(b)
+    require(len(A) == 6 and len(B) == 8 and A < B, "fixed-label inclusion")
+    for q, counts in ((a, [8, 8, 8, 8]), (b, [10, 10, 9])):
+        require([len(image(q[:i]+q[i+1:])) for i in range(len(q))] == counts,
+                "single deletions")
+    extra = image(b+((1, 2),))
+    require((1, 0, 1, 1) in extra-B and
+            {(u, y, x, v) for u, x, y, v in extra} <= B, "last addition")
+    print("Four-wire fixed-label inclusion and invariant rejection checked.", flush=True)
+
+
 def audit(n):
     keys, reduced = representatives(n)
     graphs = [graph(k) for k in keys]

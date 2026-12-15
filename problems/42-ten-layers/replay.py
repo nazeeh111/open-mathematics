@@ -17,6 +17,8 @@ import skeleton
 import subsumption
 import coupling
 import marked
+import mates
+import minimal
 import placements
 import weights
 import orders
@@ -52,6 +54,8 @@ SELECTORS = {"Second9": (2, 5), "Third9": (3, 5),
              "Fourth9": (4, 6), "Median9": (5, 6)}
 SPARSE = {"One9": 1, "Both9": 2}
 SIX = {"Lift17": 17, "GreenA": 17, "GreenB": 17, "GreenC": 17,
+       "Direct17": 17, "MateA17": 17, "Opp417": 17, "Opp517": 17,
+       **{f"Cut{j}": 18 for j in range(3, 9)},
        "Wing": 18, "Cells": 18, "Mate17": 17, "Reach17": 17,
        "OddY": 18, "Joint": 18,
        "ProductA": 18, "ProductB": 18, "ProductC": 18}
@@ -153,6 +157,7 @@ def basics():
 
 def networks():
     for name, n, d, size in (("17", 17, 10, 74), ("18", 18, 11, 78),
+                             ("opening352", 17, 10, 75), ("opposite393", 17, 10, 77),
                              ("extension", 18, 11, 89), ("cube17", 17, 10, 79),
                              ("active17", 17, 10, 74), ("single18", 18, 12, 87),
                              ("offset18", 18, 12, 88), ("rank18", 18, 11, 90),
@@ -172,6 +177,8 @@ def networks():
 
 
 def openings():
+    filters.conventions()
+    minimal.audit()
     for n in (8, 9, 10, 16, 18):
         keys, reps = filters.audit(n)
     require((len(keys), len(reps)) == (651, 411), "two-layer counts")
@@ -189,6 +196,7 @@ def families():
         frontier.green(process)
         coupling.reach()
         coupling.middle(process)
+        mates.audit(process)
 
 
 def images():

@@ -28,7 +28,7 @@ def cases():
         yield (first, second, a, b, c), (label, flip, [x-1 for x in p], groups[i][j])
 
 
-def run(binary, n, tail, limit, data):
+def run(binary, n, tail, limit, data, threshold=-1, reference=()):
     def wires(row):
         return [len(row), *sum(row, ())]
 
@@ -40,6 +40,7 @@ def run(binary, n, tail, limit, data):
         lines.append([len(bank), *wires(first), *wires(second), a, b, c])
         for label, flip, dest, row in bank:
             lines.append([label, flip, *dest, *wires(row)])
+    lines.extend(([threshold, len(reference)], *map(wires, reference)))
     text = "".join(" ".join(map(str, line))+"\n" for line in lines)
     answer = subprocess.check_output([str(binary)], input=text, text=True)
     result = {}
@@ -93,7 +94,7 @@ def large(binary):
             "wrong error count")
     bank = list(cases())
     require(len(bank) == 3079, "missing opening")
-    answers = run(binary, 18, tail, 104, bank)
+    answers = run(binary, 18, tail, 104, bank, 98, example[:3])
     require(set(answers) == {(j, flip) for j in range(130) for flip in range(2)},
             "missing class")
     surviving = {k: v for k, v in answers.items() if v[3] <= 104}
@@ -101,7 +102,8 @@ def large(binary):
     require(surviving == {(68, 1): (1220, 8, 10, 98, 2),
                           (115, 0): (1200, 4, 8, 104, 8),
                           (115, 1): (1200, 4, 8, 104, 8)}, "unexpected costs")
-    print("Minimum 98 attained with 1220 words at the cut.", flush=True)
+    print("Minimum 98. All minimizers have the same labeled histogram on 1220 words.",
+          flush=True)
 
 
 def audit():

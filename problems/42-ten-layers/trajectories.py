@@ -16,11 +16,15 @@ CASES = {"Front3": 3}
 REPAIRS = {
     "Repair98": ("mix18", 2),
     "Repair104": ("near18", 2),
+    "Repair152": ("rank18", 2),
+    "Ports98": ("mix18", 3),
+    "Ports104": ("near18", 2),
+    "Ports152": ("rank18", 2),
 }
 
 
 class Prefix:
-    def __init__(self, n, h, tail, keep=None, changes=0):
+    def __init__(self, n, h, tail, keep=None, changes=0, by_wire=False):
         self.n, self.h, self.tail = n, h, tail
         self.labels = [(t, i, j) for t in range(h) for i, j in combinations(range(n), 2)]
         self.variables = len(self.labels)
@@ -43,13 +47,14 @@ class Prefix:
                 self.clauses.append((-g, *possible))
 
         if keep is not None:
-            require(len(keep) == h and not tail and 0 <= changes <= h, "repair instance")
-            relaxed = []
+            total = n if by_wire else h
+            require(len(keep) == h and not tail and 0 <= changes <= total, "repair instance")
+            relaxed = list(range(self.variables+1, self.variables+total+1))
+            self.variables += total
             for t, row in enumerate(keep):
-                self.variables += 1
-                relaxed.append(self.variables)
                 for i, j in row:
-                    self.clauses.append((self.variables, self.gate(t, i, j)))
+                    marks = (relaxed[i], relaxed[j]) if by_wire else (relaxed[t],)
+                    self.clauses.append((*marks, self.gate(t, i, j)))
             for group in combinations(relaxed, changes+1):
                 self.clauses.append(tuple(-x for x in group))
 
@@ -90,7 +95,8 @@ class Prefix:
 def instance(name):
     if name in REPAIRS:
         tag, changes = REPAIRS[name]
-        prefix = Prefix(18, 10, (), network(tag, 18, 11)[:10], changes)
+        prefix = Prefix(18, 10, (), network(tag, 18, 11)[:10], changes,
+                        by_wire=name.startswith("Ports"))
     else:
         h = CASES[name]
         prefix = Prefix(18, h, network("near18", 18, 11)[h:10])
@@ -147,5 +153,22 @@ def controls():
                                     for c in formula.clauses)
                 changed = sum(not set(r) <= set(q) for r, q in zip(base, p))
                 require(possible == (len(p[0]) == 2 and changed <= k), "layer selectors")
+    # For wire flags, omitted original gates must have a vertex cover of size k.
+    for base in pairs[::9]:
+        for k in range(4):
+            formula = Prefix(n, 2, (), base, k, by_wire=True)
+            choices = [set(g) for a in range(k+1) for g in combinations(range(n), a)]
+            for p in pairs:
+                if len(p[0]) != n//2:
+                    continue
+                missing = [e for r, s in zip(base, p) for e in r if e not in s]
+                possible = any(all(set(e) & marked for e in missing) for marked in choices)
+                bits = {formula.gate(t, i, j) for t, row in enumerate(p) for i, j in row}
+                valid = False
+                for v in range(1 << n):
+                    chosen = bits | {len(formula.labels)+i+1 for i in range(n) if v >> i & 1}
+                    valid |= all(any((abs(lit) in chosen) == (lit > 0) for lit in c)
+                                 for c in formula.clauses)
+                require(valid == possible, "wire selectors")
     print("Four-wire prefix checks:", good_count, "sorters and", bad_count,
           "negative cases", flush=True)

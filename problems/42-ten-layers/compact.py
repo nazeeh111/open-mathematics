@@ -2,6 +2,8 @@
 from collections import Counter
 from itertools import permutations, product
 
+import fourth
+import lowcuts
 from covers import image_after
 from filters import network, representatives
 from projections import require
@@ -106,6 +108,9 @@ def audit(process, domains):
     # Exact minima at each reduced volume through 1209, then a common cutoff.
     bounds = {1100: 500, 1140: 502, 1155: 500, 1160: 448,
               1180: 518, 1197: 502, 1200: 477}
+    fourth.controls()
+    classes = fourth.Census(domains, equivalent)
+    small = lowcuts.Census(equivalent)
     low = Counter()
     counts = Counter()
     for step, (label, domain) in enumerate(sorted(domains.items(),
@@ -114,7 +119,10 @@ def audit(process, domains):
         counts[volume] += 1
         threshold = bounds.get(volume)
         limit = 529 if volume == 1308 else max(455, threshold or 0)
-        _, hits = enumerate_rows(process, 18, domain, limit)
+        _, found = enumerate_rows(process, 18, domain, max(limit, fourth.LIMIT))
+        small.collect(domain, found)
+        classes.collect(label, domain, found)
+        hits = {row: size for row, size in found.items() if size <= limit}
         low[volume] += len(hits)
         required = {1218: 448, 1260: 452, 1308: 529}.get(volume, threshold)
         require(all(size == required for size in hits.values()),
@@ -141,6 +149,8 @@ def audit(process, domains):
     spectrum = {1100: 1, 1140: 2, 1155: 1, 1160: 3, 1180: 1, 1197: 2, 1200: 3,
                 1210: 2, 1218: 3, 1220: 8, 1239: 1, 1240: 12, 1243: 1, 1260: 12,
                 1265: 5, 1280: 17, 1281: 8, 1298: 1, 1300: 29, 1302: 12, 1308: 6}
+    small.finish()
+    classes.finish()
     require(counts == spectrum, f"wrong third-layer spectrum {counts}")
     expected = dict.fromkeys(spectrum, 0)
     expected.update({1100: 72, 1140: 6, 1155: 24, 1160: 3, 1180: 6, 1197: 2, 1200: 6,

@@ -38,6 +38,11 @@ def images():
 
 
 def open_case(args):
+    if args.fourth is not None:
+        import fourth
+        require(args.wires == 18 and 0 <= args.fourth < fourth.TOTAL,
+                "expected a zero-based 18-wire fourth label in 0..187")
+        return [list(row) for row in fourth.prefixes()[args.fourth]]
     if args.image is not None:
         require(args.wires == 18 and 0 <= args.image < 130,
                 "expected a zero-based 18-wire image label in 0..129")
@@ -216,6 +221,7 @@ if __name__ == "__main__":
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--index", type=int, help="one-based representative index")
     source.add_argument("--image", type=int, help="zero-based three-layer label in image-cases.txt")
+    source.add_argument("--fourth", type=int, help="zero-based four-layer label in fourth-cases.txt")
     source.add_argument("--prefix", type=Path, help="path to one-based matching list")
     parser.add_argument("--layers", type=int, help="use only this many rows of --prefix")
     parser.add_argument("--conflicts", type=int, default=100000)

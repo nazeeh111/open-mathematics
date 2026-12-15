@@ -84,7 +84,9 @@ class Paths {
     const Class& type;
     List where, failed;
     std::vector<std::vector<Arc>> edges;
-    int best;
+    int best, orientation = 0;
+    const Histogram& reference;
+    int threshold;
     std::uint64_t leaves = 0, minimum_count = 0;
 
     void visit(int v, int depth, int lower) {
@@ -95,6 +97,12 @@ class Paths {
                 int total = 0;
                 for (int j : failed) total += row[j];
                 local = std::min(local, total);
+                if (total <= threshold) {
+                    Histogram placed;
+                    for (int k = 0; k < int(row.size()); ++k)
+                        placed[place(type.words[k] ^ orientation, where)] = row[k];
+                    require(placed == reference);
+                }
             }
             if (local < best) {
                 best = local;
@@ -120,12 +128,14 @@ class Paths {
     }
 
 public:
-    Paths(int n, int limit, const List& bad, const Class& type)
+    Paths(int n, int limit, const List& bad, const Class& type,
+          const Histogram& reference, int threshold)
         : n(n), limit(limit), bad(bad), type(type), where(n),
-          edges(type.words.size()), best(limit+1) {}
+          edges(type.words.size()), best(limit+1), reference(reference), threshold(threshold) {}
 
     void solve(int label, int flip) {
         const int all = (1 << n)-1;
+        orientation = flip ? all : 0;
         const int size = int(type.words.size());
         List id(all+1, -1), least(size, all+1), words = type.words;
         for (int k = 0; k < size; ++k) {
@@ -205,8 +215,22 @@ int main() {
             classes[label].add(counts);
         }
     }
+    // Compare every vector meeting the threshold, even ties at a placement.
+    int threshold = -2, layers = -1;
+    std::cin >> threshold >> layers;
+    require(std::cin && -1 <= threshold && threshold <= limit && 0 <= layers && layers <= 3);
+    Histogram reference;
+    if (layers) {
+        std::vector<Row> example;
+        for (int i = 0; i < layers; ++i) example.push_back(read(n));
+        for (int x = 0; x <= all; ++x) {
+            int y = x;
+            for (const Row& r : example) y = evaluate(y, r);
+            ++reference[y];
+        }
+    }
     std::cin >> std::ws;
     require(std::cin.eof());
     for (const auto& [label, type] : classes)
-        for (int flip : {0, 1}) Paths(n, limit, bad, type).solve(label, flip);
+        for (int flip : {0, 1}) Paths(n, limit, bad, type, reference, threshold).solve(label, flip);
 }

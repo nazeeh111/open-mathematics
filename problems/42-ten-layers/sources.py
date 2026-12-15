@@ -9,8 +9,8 @@ from check import read_network
 from projections import require
 
 HERE = Path(__file__).resolve().parent
-HUNTER = "94a27c5c4a75c7719c2acb247e42fc91c3af6c56"
-LEAPS = "c933f2a8d8eeacc8bd5b7a03ffaa865ef402f826"
+HUNTER = "96e784d9736f0b83e18eec700bb753a74ec03fc6"
+LEAPS = "5322d04ee2f8e7b8151d62d16b6473c26f955f8d"
 
 
 def blob(repo, revision, filename):

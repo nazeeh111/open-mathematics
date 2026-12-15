@@ -18,7 +18,7 @@ For any threshold $c$, the map $x\mapsto [x>c]$ commutes with min and max, and t
 
 [Ehlers and Müller, Theorems 1 and 2](https://arxiv.org/abs/1501.06946) proved $D(17)=10$. Fix a maximum on wire 18. It stays there, and a comparison with it leaves the other wire unchanged. Erasing that wire and its incident gates leaves a 17-wire sorter in at most the original depth. This gives the lower bound of ten. We use the published lower-bound computation without repeating its 609 exclusions. [Leaps in Bounds](https://leapsinbounds.org/constants/sorting-network-depth-18/) lists 10 as the literature lower bound, 5 as its separately verified Lean lower bound and 11 as its checked upper bound.
 
-Al-Haj Baddar and Batcher [established the eleven-layer upper bound](https://doi.org/10.1142/S0129626409000092). Bert Dobbelaere supplies the particular reference networks used here. Daniel Munro recorded the [public construction certificate](https://github.com/daniel-munro/leaps-in-bounds/blob/c933f2a8d8eeacc8bd5b7a03ffaa865ef402f826/certificates/sorting-network-depth/sorting-network-depth-18-upper-11.yml). The numbered files from 2 through 18 and the size-oriented 16-wire example come from [SorterHunter](https://github.com/bertdobbelaere/SorterHunter/tree/94a27c5c4a75c7719c2acb247e42fc91c3af6c56/Networks/Sorters) under [its MIT license](networks/LICENSE). With local clones containing the two linked revisions, the optional command below compares the gate lists with the JSON objects, the relevant entries in both HTML tables and the 17- and 18-wire Leaps certificates.
+Al-Haj Baddar and Batcher [established the eleven-layer upper bound](https://doi.org/10.1142/S0129626409000092). Bert Dobbelaere supplies the particular reference networks used here. Daniel Munro recorded the [public construction certificate](https://github.com/daniel-munro/leaps-in-bounds/blob/5322d04ee2f8e7b8151d62d16b6473c26f955f8d/certificates/sorting-network-depth/sorting-network-depth-18-upper-11.yml). The numbered files from 2 through 18 and the size-oriented 16-wire example come from [SorterHunter](https://github.com/bertdobbelaere/SorterHunter/tree/96e784d9736f0b83e18eec700bb753a74ec03fc6/Networks/Sorters) under [its MIT license](networks/LICENSE). With local clones containing the two linked revisions, the optional command below compares the gate lists with the JSON objects, the relevant entries in both HTML tables and the 17- and 18-wire Leaps certificates.
 
 ~~~sh
 python3 -B sources.py /path/to/SorterHunter /path/to/leaps-in-bounds
@@ -31,3 +31,74 @@ Pinning a minimum on wire 1 and pinning a maximum on wire 18 give two separate 1
 After deleting the two endpoints separately, both projected sorters have the same 16-wire interior at every time. The first interior layer is perfect and the surviving outside wire is idle in each first layer. Later simultaneous outside contacts must have distinct partners. Conversely, take two such sorters, unite their layers and add the marked first pair. After that comparison either the first bit is zero or the last bit is one. The appropriate projected sorter sorts the remaining inputs. Thus a compatible pair is necessary and sufficient.
 
 [The projection checks](projections.py) include controls at solved widths, exhaustive tests on four wires and both insertions into the fixed 17-wire reference. No assumption of an exhaustive catalogue of optimal 17-wire networks enters these tests.
+
+## Scope of the partial results
+
+Write $V_i$ for the number of distinct binary words after the first $i$ layers. A word with many preimages counts once in this statistic.
+
+- **Opening layers.** The [two-layer filters](filters.py) are an antichain under inclusion of output sets up to coordinate permutation. The 651 types give [411 representatives](prefixes.txt) under reflection and complementation. The [minimal-image tests](minimal.py) distinguish the definition of saturation from the list of minimal images. Repeating an isolated first pair does nothing. Losing all such pairs from the list would drop 75 necessary orbits.
+- **Endpoint restrictions.** A projection cannot start with the first four layers of [Dobbelaere's 17-wire network](networks/17.txt) or their reflection in a depth-ten solution. When a projection has $V_3=800$, it must have $V_4\ge354$. On 17 wires alone the smaller values [336](networks/cube17.txt), [350](networks/other17.txt) and [352](networks/opening352.txt) are possible. The [proof maps](proofs/mates.txt) specify which side of each pair of projections supplies the obstruction.
+- **Interaction.** Label the smaller and larger outputs of the nine first comparisons as two rows. If the rows remain separate through layer six, the minimum depth is eleven. The [11-layer example](networks/twins18.txt) attains the bound.
+- **Small images.** At width 18 the minimum $V_3$ is 1,100. If the first three layers form a connected comparison graph, it is 1,308. Among prefixes with $V_3\le1308$ there are [130 images](image-cases.txt) up to permutation and complementation, 77 minimal under inclusion. With the additional restriction $V_4\le500$, there are [188 images](fourth-cases.txt) and [188 seven-layer sorting completions](networks/fourth-tails.txt). If $V_4\le476$ as well as $V_3\le1308$, six further layers are impossible. Neither restriction on $V_i$ is imposed on the general search.
+- **Near misses.** Keeping layers 4–10 of [one candidate](networks/rank18.txt), no choice of the first three layers sorts. With $V_3\le1308$ the minimum number of failing inputs is 98. The [attaining network](networks/mix18.txt) sorts only after layer eleven. The [weighted enumeration](multiplicities.cpp) checks the full distribution at layer three for every optimum. Separate trajectory proofs exclude repairs of this candidate and two others confined to two layers or to comparisons meeting two wires. For the candidate with 98 failures even three wires are insufficient.
+- **Prescribed diagrams.** A solution cannot retain any of [four particular 17-wire diagrams](skeleton.py) after deleting at most two comparisons, even allowing arbitrary additional gates and retiming. Retained gates must respect their original order on each wire, and the placement of the old wires must be order-preserving. A solution with a different interior is not excluded by those tests.
+
+Every [two-layer representative](prefixes.txt) still has unclassified continuations. A partial search with a finite conflict budget proves nothing about unsatisfiability. The [fourth-layer ledger](fourth-frontier.txt) uses `excluded` only when a refutation is available directly or by inclusion. A `covered` case remains undecided but has a smaller representative to search first. A completion of the larger image would also complete that smaller one after untangling. An `open` case has no smaller representative in this list and no recorded exclusion.
+
+## Replay from a clean checkout
+
+Use Python 3.10 or later with the standard library including `lzma`, and a C++17 compiler named `c++`. From the repository root run
+
+~~~sh
+cd problems/42-ten-layers
+python3 -B replay.py
+~~~
+
+This is an offline replay. It checks the constructions, regenerates the enumerations and the SAT formulas, and verifies the compressed [positive-hint LRAT proofs](proofs/) through the empty clause. It needs no SAT solver, downloaded paper, or saved search directory. C++ helpers build locally under `.build/`. A full replay includes large enumerations and is much longer than the binary check above.
+
+The stages can also be run independently. Keep a record of the stages that passed if a machine may be interrupted.
+
+~~~sh
+for part in basics networks openings census families images marks placements multiplicities proofs
+do
+    python3 -B replay.py --stage "$part" || exit 1
+done
+~~~
+
+For smaller runs, these commands list proof names, check selected proofs, regenerate one DIMACS formula and rerun part of the three-layer census.
+
+~~~sh
+mkdir -p .build
+python3 -B replay.py --list
+python3 -B replay.py Direct17 MateA17 Opp417 Opp517
+python3 -B replay.py --dimacs Direct17 > .build/Direct17.cnf
+python3 -B third.py 18 --range 1 25
+~~~
+
+An individual LRAT check verifies the refutation of the named formula. The other stages check which networks the formulas cover. The range command checks only the specified interval. With `--skip-third`, the driver trusts the supplied two third-layer catalogues instead of rebuilding them. Do not use this option for a complete verification.
+
+The search used [CaDiCaL](https://github.com/arminbiere/cadical/tree/4198d817d0dcde5b1240eefbff70b555b7df2af9) and [DRAT-trim](https://github.com/marijnheule/drat-trim/tree/2e3b2dc0ecf938addbd779d42877b6ed69d9a985). To repeat a separate deletion-aware replay with the latter project's `lrat-check` on the path, use
+
+~~~sh
+mkdir -p .build
+python3 -B replay.py --dimacs Direct17 > .build/Direct17.cnf
+python3 -B -c 'import lzma, shutil, sys
+with lzma.open("proofs/Direct17.lrat.xz") as source:
+    shutil.copyfileobj(source, sys.stdout.buffer)' > .build/Direct17.lrat
+lrat-check .build/Direct17.cnf .build/Direct17.lrat
+~~~
+
+## Resume the search
+
+Only the optional [search driver](search.py) needs `cadical` and `drat-trim` on the path. Use a different checkpoint directory for each instance. An existing state file fixes the prefix, depth, width, wire ordering and already required test inputs. A new run keeps those tests and restarts the solver. To run longer, raise `--conflicts`. A final model is checked on every binary input. For a completed exclusion the driver regenerates the formula and checks the stored LRAT.
+
+~~~sh
+python3 -B search.py --index 290 --screened --work .build/prefix-290 --conflicts 100000
+python3 -B search.py --index 290 --work .build/prefix-290 --conflicts 250000
+python3 -B search.py --image 4 --work .build/third-4
+python3 -B search.py --fourth 187 --work .build/fourth-187
+~~~
+
+- `--index` is **one-based** and selects a line from `prefixes.txt`. The optional `--screened` flag initializes a new depth-ten search from the [stored test subsets](screened.json.xz).
+- `--image` and `--fourth` are **zero-based**. They select labels in `image-cases.txt` and `fourth-cases.txt`, respectively. Use the latter with `fourth-frontier.txt`.
+- `--prefix FILE --layers K` takes the first $K$ lines of any valid matching list. `--replay` checks a completed local witness or proof in the selected work directory.

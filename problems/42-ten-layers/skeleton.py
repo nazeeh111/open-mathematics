@@ -7,7 +7,7 @@ change, subject to the order of the retained gates on each wire.
 from itertools import combinations, product
 from pathlib import Path
 
-from projections import apply, matchings, require, sorts
+from projections import apply, dual, matchings, require, sorts
 from suffix import Formula, window
 from transfer import network
 
@@ -15,6 +15,9 @@ ROOT = Path(__file__).resolve().parent
 CASES = {
     "Inside60": ("size16", 16, 10, 0, 18, None),
     "MissP": ("17", 17, 10, 2, 18, None),
+    "MissQ": ("active17", 17, 10, 2, 18, None),
+    "MissR": ("other17", 17, 10, 2, 18, None),
+    "MissS": ("wide17", 17, 10, 2, 18, None),
     "OmitP": ("17", 17, 10, 1, 18, None),
     "OmitQ": ("active17", 17, 10, 1, 18, None),
     "OmitR": ("other17", 17, 10, 1, 18, None),
@@ -173,9 +176,12 @@ def contains(rows, old, loss):
 
 def controls():
     """Test each structural assignment and every word against direct simulation."""
+    for name, d in (("16", 9), ("size16", 10)):
+        diagram = network(name, 16, d)
+        require(dual(diagram, 16) == diagram, "unexpected reflection")
     rows = list(matchings(range(4)))
     old = network("3", 3, 3)
-    for loss in (0, 1):
+    for loss in (0, 1, 2):
         f = Inclusion(4, 3, 3, old, loss)
         steps = list(product(rows, repeat=3))
         structural = len(f.clauses)
