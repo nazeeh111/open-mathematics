@@ -21,6 +21,8 @@ import mates
 import jointmarks
 import slices
 import levels
+import band
+import latefree
 import minimal
 import placements
 import weights
@@ -109,6 +111,8 @@ def generate(name):
         return distance.instance(name)
     if name in SIX:
         return covers.instance(name, SIX[name])
+    if name in band.CASES:
+        return band.instance(name)
     if name in sparse.CASES:
         return sparse.instance(name)
     if name in partition.CASES:
@@ -136,7 +140,7 @@ def verify_case(name):
 NAMES = (tuple(fourth.DIRECT) + tuple(skeleton.CASES) + tuple(trajectories.CASES) +
          tuple(trajectories.REPAIRS) + tuple(distance.CASES) + tuple(SELECTORS) + tuple(SPARSE) +
          tuple(levels.CASES) +
-         sparse.CASES + partition.CASES + rows.CASES + tuple(orders.CASES) +
+         sparse.CASES + band.CASES + partition.CASES + rows.CASES + tuple(orders.CASES) +
          jointmarks.CASES + tuple(SIX) + tuple(CASES) + ("Compact", "CompactA", "CompactB",
                                         "JoinedA", "JoinedB", "Five152"))
 
@@ -158,6 +162,8 @@ def basics():
     completions.audit()
     selection.controls()
     sparse.audit()
+    band.audit()
+    latefree.controls()
     partition.audit()
     exposure.audit()
     rigidity.audit()
