@@ -43,9 +43,49 @@ private def targets : List Name := [
   `UniformBarrier.padded_lower
 ]
 
-def main : IO Unit := do
+private def directTargets : List Name := [
+  `Direct.uniform_search,
+  `Direct.make_code,
+  `Direct.calibrate,
+  `Direct.Numeric.margins,
+  `Direct.Numeric.time_bound,
+  `Direct.Numeric.schedule_sizes,
+  `Direct.Numeric.fourth_power,
+  `Direct.Parameters.following,
+  `Direct.Parameters.fair_search,
+  `Direct.Parameters.Protocol.no_false_witness,
+  `Direct.Parameters.Protocol.search_success,
+  `Direct.Parameters.Protocol.candidates_count,
+  `Direct.Parameters.Protocol.realizes,
+  `Direct.Parameters.Protocol.extract,
+  `Direct.Parameters.prepare,
+  `Direct.Parameters.bad_draws,
+  `Direct.Count.good_probability,
+  `Direct.Coding.inner_exists,
+  `Direct.Coding.correctable_of_outer,
+  `Direct.Coding.good_direction,
+  `Direct.Coding.Grid.line_zero,
+  `Direct.Scheme.block_links,
+  `Direct.Scheme.decode,
+  `Direct.Scheme.universe_size,
+  `Direct.Scheme.test_iff,
+  `Direct.Scheme.state_bound,
+  `Direct.large_clock,
+  `Direct.basis_clauses,
+  `Direct.Pointer.exact_tree,
+  `Direct.Pointer.oracle_extract,
+  `Direct.Graphs.Events.finds_cover,
+  `Direct.Graphs.Events.collisions,
+  `Direct.Graphs.aggregate_error
+]
+
+def main (args : List String) : IO Unit := do
+  unless args = [] || args = ["--direct"] do
+    throw <| IO.userError "Only the optional --direct flag is supported"
+  let includeDirect := args == ["--direct"]
+  let expected := if includeDirect then targets ++ directTargets else targets
   initSearchPath (← findSysroot)
-  let mut todo : List Name := [`Barrier]
+  let mut todo : List Name := if includeDirect then [`Barrier, `Direct] else [`Barrier]
   let mut seen : List Name := []
   let mut deps : Array Import := #[]
   let mut items : Std.HashMap Name ConstantInfo := {}
@@ -57,7 +97,7 @@ def main : IO Unit := do
     seen := mod :: seen
     let (data, _) ← readModuleData (← findOLean mod)
     for i in data.imports do
-      if (`Barrier).isPrefixOf i.module then
+      if (`Barrier).isPrefixOf i.module || (includeDirect && (`Direct).isPrefixOf i.module) then
         todo := i.module :: todo
       else if !(deps.any fun j => i.module == j.module) then
         deps := deps.push i
@@ -77,11 +117,11 @@ def main : IO Unit := do
   for mod in seen do
     if (base.getModuleIdx? mod).isSome then
       throw <| IO.userError s!"Already imported {mod}"
-  for name in targets do
+  for name in expected do
     unless items.contains name && !base.contains name do
       throw <| IO.userError s!"Missing or previously imported target {name}"
   let fresh ← base.replay items
-  for name in targets do
+  for name in expected do
     let some (.thmInfo _) := fresh.find? name
       | throw <| IO.userError s!"Missing replayed theorem {name}"
     IO.println s!"Replayed {name}"

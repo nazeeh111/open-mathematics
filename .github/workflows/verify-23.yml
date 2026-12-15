@@ -1,0 +1,69 @@
+name: Uniform learning proof replay
+on:
+  push:
+    branches: [verify/entry23-uniform-20261214]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      MATHLIB_NO_CACHE_ON_UPDATE: "1"
+      LEAN_NUM_THREADS: "3"
+    defaults:
+      run:
+        working-directory: problems/23-decision-tree-learning/barrier/lean
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: problems/23-decision-tree-learning
+      - name: Rebuild the certificates from source
+        working-directory: problems/23-decision-tree-learning/direct
+        run: |
+          set -euxo pipefail
+          python3 -B code/mixed_depth.py
+          python3 -B code/replay.py
+          python3 -B code/independent.py
+          python3 -B code/joint_audit.py
+          python3 -B -m unittest discover -s code -p 'test_*.py' -v
+          python3 -B code/scales.py
+          python3 -B code/multiplicity.py
+          python3 -BO ../profile/code/check.py
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          lake-package-directory: problems/23-decision-tree-learning/barrier/lean
+          auto-config: "false"
+          build: "false"
+          test: "false"
+          lint: "false"
+          use-github-cache: "false"
+          use-mathlib-cache: "false"
+      - name: Resolve pinned dependencies
+        run: |
+          set -euxo pipefail
+          lean --version
+          lake --version
+          mapfile -t roots < <(sed -n 's/^import \(Mathlib\.[a-zA-Z0-9_.]*\)$/\1/p' Barrier/*.lean Direct/*.lean | sort -u)
+          if ! lake exe cache get "${roots[@]}"; then echo "Falling back to compilation"; fi
+      - name: Compile both proofs
+        run: |
+          set -euxo pipefail
+          lake build Barrier Direct
+          git diff --exit-code -- lake-manifest.json lean-toolchain
+      - name: Check the exposed statements and axioms
+        run: |
+          set -euxo pipefail
+          lake env lean -DwarningAsError=true Acceptance.lean
+          lake env lean -DwarningAsError=true DirectAcceptance.lean | tee "$RUNNER_TEMP/claim.log"
+          grep -F 'CheckDirect.accepted' "$RUNNER_TEMP/claim.log"
+          if grep -E 'sorryAx|ofReduceBool|ofReduceNat' "$RUNNER_TEMP/claim.log"; then exit 1; fi
+          sed 's/22 \* Fintype.card/28 * Fintype.card/' DirectAcceptance.lean > "$RUNNER_TEMP/Negative.lean"
+          if lake env lean -DwarningAsError=true "$RUNNER_TEMP/Negative.lean" > "$RUNNER_TEMP/negative.log" 2>&1; then exit 1; fi
+          grep -E 'type mismatch|application type mismatch' "$RUNNER_TEMP/negative.log"
+      - name: Replay safe declarations in a clean kernel and execute the original smoke test
+        run: |
+          set -euxo pipefail
+          lake env lean -DwarningAsError=true --run Replay.lean --direct
+          lake env lean -DwarningAsError=true --run Smoke.lean
