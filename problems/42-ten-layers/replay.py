@@ -18,6 +18,7 @@ import subsumption
 import coupling
 import marked
 import mates
+import jointmarks
 import minimal
 import placements
 import weights
@@ -54,7 +55,7 @@ SELECTORS = {"Second9": (2, 5), "Third9": (3, 5),
              "Fourth9": (4, 6), "Median9": (5, 6)}
 SPARSE = {"One9": 1, "Both9": 2}
 SIX = {"Lift17": 17, "GreenA": 17, "GreenB": 17, "GreenC": 17,
-       "Direct17": 17, "MateA17": 17, "Opp417": 17, "Opp517": 17,
+       "Side371": 17, "Direct17": 17, "MateA17": 17, "Opp417": 17, "Opp517": 17,
        **{f"Cut{j}": 18 for j in range(3, 9)},
        "Wing": 18, "Cells": 18, "Mate17": 17, "Reach17": 17,
        "OddY": 18, "Joint": 18,
@@ -84,6 +85,8 @@ def generate(name):
         return skeleton.instance(name)
     if name in trajectories.CASES or name in trajectories.REPAIRS:
         return trajectories.instance(name)
+    if name in jointmarks.CASES:
+        return instance(18, transfer.network(name, 18, 11)[:4], 10)
     if name in ("CompactA", "CompactB", "JoinedA", "JoinedB"):
         return instance(18, transfer.network(name, 18, 11)[:4], 10)
     if name == "Compact":
@@ -125,7 +128,7 @@ def verify_case(name):
 NAMES = (tuple(skeleton.CASES) + tuple(trajectories.CASES) +
          tuple(trajectories.REPAIRS) + tuple(distance.CASES) + tuple(SELECTORS) + tuple(SPARSE) +
          sparse.CASES + partition.CASES + rows.CASES + tuple(orders.CASES) +
-         tuple(SIX) + tuple(CASES) + ("Compact", "CompactA", "CompactB",
+         jointmarks.CASES + tuple(SIX) + tuple(CASES) + ("Compact", "CompactA", "CompactB",
                                         "JoinedA", "JoinedB", "Five152"))
 
 
@@ -158,6 +161,8 @@ def basics():
 def networks():
     for name, n, d, size in (("17", 17, 10, 74), ("18", 18, 11, 78),
                              ("opening352", 17, 10, 75), ("opposite393", 17, 10, 77),
+                             ("Pair521", 18, 11, 90), ("PairLoose", 18, 11, 91),
+                             ("Pair541", 18, 11, 91), ("Pair546", 18, 11, 91),
                              ("extension", 18, 11, 89), ("cube17", 17, 10, 79),
                              ("active17", 17, 10, 74), ("single18", 18, 12, 87),
                              ("offset18", 18, 12, 88), ("rank18", 18, 11, 90),
@@ -197,6 +202,7 @@ def families():
         coupling.reach()
         coupling.middle(process)
         mates.audit(process)
+        jointmarks.audit(process)
 
 
 def images():

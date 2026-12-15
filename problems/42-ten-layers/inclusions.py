@@ -24,7 +24,7 @@ def obstruction(name, n):
     return words(name, n)
 
 
-def mappings(label, names, states):
+def mappings(label, names, states, pinned_pair=None):
     """Read the explicit coordinate maps. Validate every word in every inclusion."""
     result = set()
     for record in (ROOT/f"proofs/{label}-map.txt").read_text().splitlines():
@@ -37,7 +37,14 @@ def mappings(label, names, states):
         require(n + int(extra != "-") == 18, "wrong embedding width")
         p = [int(i)-1 for i in dest]
         require(sorted(p) == list(range(18)), "not a permutation")
-        target = image_after(states, row)
+        source = states
+        if pinned_pair is not None:
+            require(n == 17, "pinning test must be on seventeen wires")
+            value = int(extra) ^ int(dual)
+            wire = pinned_pair[value]  # fix the lower position to 0 or the upper to 1
+            source = {x for x in states if (x >> wire & 1) == value}
+            require(len(source) == 800, "wrong pinned domain")
+        target = image_after(source, row)
         shift = int(extra == "1") << 17
         flip = int(dual)*((1 << 18)-1)
         for word in obstruction(name, n):
