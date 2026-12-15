@@ -10,6 +10,12 @@ The [preprint](nowhere-zero.pdf) gives the proof from the matrix statement throu
 
 A counterexample of order eighteen over F₅ would have minimum graph-code distance nine or ten. At least **7,554** two-dimensional subcodes would have support of size 13–15, and none could have smaller support. In arbitrary dimension the second paper proves restrictions on affine covers over 19, 23, 29 and 31. At 31, for example, fewer than 0.669n output hyperplanes must cover a specified product of sixteen-letter sets, even with any one coordinate allowed all nonforbidden values. The covering subfamily can depend on the dilations of the sets.
 
+[Cyclic flats and nowhere-zero vectors in positive characteristic](cyclic.pdf) · [LaTeX](cyclic.tex) · [Self-contained arXiv package](cyclic-arxiv.zip) · [Exact examples](cyclic_check.py)
+
+The third paper proves affine avoidance in **every dimension** in characteristic at least five if the labelled coordinate forms and matrix rows have cyclic width at most two or admit a fundamental basis. Here a cyclic flat is a closed set of labels in which removing any one label preserves the rank. Width at most two means these sets can be arranged into two chains under inclusion. A fundamental basis meets each cyclic flat in a spanning set. The proof also yields a permanent with at most two copies of each row. Over Fₚ, input and output lists of sizes s and t suffice whenever s+t ≥ p+2.
+
+For arbitrary matrices the paper gives a sufficient condition in terms of finite chain complexes of the relation space and the evaluation space. The open step is vanishing of their positive homology in the range of Theorem 2.1. A failure of this test would not certify a counterexample to the matrix problem.
+
 ## Known range
 
 Alon and Tarsi proved the assertion over nonprime fields of the stated sizes. Nagy and Pach proved the result for primes above 61 except 79. Their April 2026 note proposes a sufficient group-ring conjecture. The December preprint by [Peng and Wu](https://github.com/zxcipo753/alon-jaeger-tarsi-all-primes-at-least-37/tree/2e069587999e6eb9169818ad57d84a95aedbe86b) proves it for **all primes at least 37**, including 79. The verification record describes the proof check and certificate replay. The [companion preprint by Wu and Peng](https://github.com/zxcipo753/alon-jaeger-tarsi-below-thirty-seven-barriers-and-codes/tree/c0672ffcbff6ce13cbb7d13d96ad0fa08e44a9e6) gives further affine bounds. The remaining unbounded prime cases found in this search are **5, 7, 11, 13, 17, 19, 23, 29 and 31**.
