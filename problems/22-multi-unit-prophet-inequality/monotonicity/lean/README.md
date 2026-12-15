@@ -6,6 +6,8 @@ For **two choices and every horizon** the project proves the strict adjacent com
 
 For **three choices and every horizon**, [TrioComplete](Prophet58/TrioComplete.lean) gives the strict gap $1/(100T(T-2))$, the stronger finite estimate and a correction above the limit. The [source archive](../../three-choice-kernel/arxiv.tar.gz) includes a self-contained local project with generators and a direct check against the original problem.
 
+For **large selection and rejection budgets**, [BulkComplete](Prophet58/BulkComplete.lean) proves a stronger quantitative comparison and a correction above the limiting value when $k(T+1-k)\ge10^8(T+1)$. The [standalone archive](../../large-budgets/arxiv.tar.gz) contains the full proof of Theorem 1.1 of the [preprint](../../large-budgets/bulk.pdf).
+
 For arbitrary capacity the kernel verifies the reduction to local estimates, all parameter coverage and the arithmetic comparisons of the output tables. The general theorem uses the analytic and numerical justifications of those estimates in the [paper](../monotonicity.pdf) and [integer programs](../anc/).
 
 The [first three steps](../../early-steps/) are proved end to end at every capacity. Their proofs are independent of the numerical estimates and output tables used for later steps.
@@ -18,7 +20,7 @@ Use Lean 4.19.0 and the committed [Lake manifest](lake-manifest.json). Mathlib i
 sh verify.sh
 ```
 
-The script compares the two general data modules with the archived scalar outputs. It also regenerates the one-choice knot data, the 19 two-choice data modules and the 51 three-choice data modules and checks them byte for byte. It builds the library, checks [the acceptance file](Acceptance.lean), and rejects axiom reports containing anything outside `propext`, `Classical.choice` and `Quot.sound`. No problem-specific postulates, proof holes or native decision axioms are used. The table proofs use `decide +kernel`. The input integers are definitions. The script does not run the C++ computations that generated them.
+The script compares the two general data modules with the archived scalar outputs. It also regenerates the one-choice knot data, the 19 two-choice data modules, the 51 three-choice data modules and the 400 coefficients in the large-budget comparison. It compares each file byte for byte. It builds the library, checks [the acceptance file](Acceptance.lean), and rejects axiom reports containing anything outside `propext`, `Classical.choice` and `Quot.sound`. No problem-specific postulates, proof holes or native decision axioms are used. The table proofs use `decide +kernel`. The input integers are definitions. The script does not run the C++ computations that generated them.
 
 ## Statements
 
@@ -74,6 +76,14 @@ With `import Prophet58.TrioComplete` the theorem `Prophet58.IID.three_choice` co
 * At $T=3$ the shorter value is one. [TrioTest](Prophet58/TrioTest.lean) describes one certificate for a horizon with at least one rejection. [TrioTable](Prophet58/TrioTable.lean) and [TrioUpper](Prophet58/TrioUpper.lean) use the same partition and combine the three contributions to the common forced line. [TrioBound](Prophet58/TrioBound.lean) proves enclosures. [TrioData](Prophet58/TrioData.lean) covers horizons 4 through 215. [TrioSmall](Prophet58/TrioSmall.lean) gives a tighter error test through 19. [TrioFineTest](Prophet58/TrioFineTest.lean) and [TrioStep](Prophet58/TrioStep.lean) give the scaled lower bound of $1/8$ for all 212 comparisons and the upper bound of $127/1000$ at the first one.
 * For $T\ge215$, [TripleMoment](Prophet58/TripleMoment.lean) proves the deficit estimate. [StripTest](Prophet58/StripTest.lean) specifies the integer comparisons. [StripData](Prophet58/StripData.lean) supplies every time interval. [StripSpace](Prophet58/StripSpace.lean), [StripTime](Prophet58/StripTime.lean) and [StripMove](Prophet58/StripMove.lean) cover arbitrary real positions and time steps. [StripCost](Prophet58/StripCost.lean) performs backward induction. [StripPool](Prophet58/StripPool.lean) uses the exact beta integral. [StripTail](Prophet58/StripTail.lean) combines the estimates.
 * [TrioFinish](Prophet58/TrioFinish.lean) proves the implications from the two certificates. [TrioComplete](Prophet58/TrioComplete.lean) supplies both proofs by kernel reduction and gives unconditional statements. The general computation and its output tables are independent of this proof.
+
+## Large selection and rejection budgets
+
+With `import Prophet58.BulkComplete` let $M=T+1-k$ and $D=\sqrt{kM/(T+1)}$. The condition `Bulk.large k T` is the polynomial inequality $kM\ge10^8(T+1)$. Theorem `IID.bulk_explicit` proves that $MT(v_{k,T}-v_{k,T+1})>0.0071D-14.6$. Theorems `IID.bulk_gap` and `IID.bulk_rational` prove the bound with $D/200$ in two ways. Theorems `IID.bulk_seeded`, `IID.bulk_decreasing` and `IID.bulk_limit` cover private seeds, strict decrease and the quantitative gap above the limit.
+
+* [BulkPeak](Prophet58/BulkPeak.lean), [BulkMills](Prophet58/BulkMills.lean), [BulkEdge](Prophet58/BulkEdge.lean) and [BulkMoment](Prophet58/BulkMoment.lean) bound the central mass, telescope the reference sums and give a strict loss bound.
+* [BulkGaussian](Prophet58/BulkGaussian.lean) supplies an analytic function satisfying [BulkProfile](Prophet58/BulkProfile.lean). [BulkRational](Prophet58/BulkRational.lean) supplies a second one with a kernel proof using [BulkData](Prophet58/BulkData.lean). [BulkClock](Prophet58/BulkClock.lean), [BulkWalk](Prophet58/BulkWalk.lean) and [BulkPool](Prophet58/BulkPool.lean) bound the expected cost.
+* [BulkMargin](Prophet58/BulkMargin.lean) and [BulkLimit](Prophet58/BulkLimit.lean) prove the adjacent and cumulative statements. The [application](../../large-budgets/anc/Check.lean) states them for decision events and the expected top-$k$ sum. The asymptotic lower limit in Theorem 1.2 of the paper is outside these formal checks.
 
 ## Construction of the calibrated schedule
 

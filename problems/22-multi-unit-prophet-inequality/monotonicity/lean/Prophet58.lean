@@ -13,6 +13,7 @@ import Prophet58.MeshComplete
 import Prophet58.PairComplete
 import Prophet58.ThreeUpper
 import Prophet58.TrioComplete
+import Prophet58.BulkComplete
 
 /-!
 Formal components of the adjacent comparison.
@@ -35,6 +36,10 @@ Formal components of the adjacent comparison.
 * 'IID.three_choice' and 'IID.three_limit' use a bilinear comparison
   and two-sided intervals for three selections. The independent seed
   and direct adapted-decision formulations give the same gap.
+* 'IID.bulk_explicit', 'IID.bulk_gap' and 'IID.bulk_limit' give
+  quantitative bounds for k*(T+1-k) ≥ 10^8*(T+1). The first proof
+  uses an analytic Gaussian estimate. 'IID.bulk_rational' supplies
+  an alternative proof using 400 kernel-checked coefficients.
 * 'Ternary.fixed_law_increase' shows why a fixed law is insufficient.
 * 'Three.enclosure' and 'Three.second_step' give a 26-place interval and
   the next unconditional comparison at capacity two.

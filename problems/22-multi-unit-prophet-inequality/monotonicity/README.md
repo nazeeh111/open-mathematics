@@ -18,6 +18,8 @@ The [two-choice proof](../two-choice-kernel/) strengthens the bound at $k=2$ to 
 
 For three choices, the [bilinear comparison](../three-choice-kernel/) gives a strict drop greater than $1/(100T(T-2))$ for all $T\ge3$. The [Lean proof](lean/Prophet58/TrioComplete.lean) includes the stronger bound $1/(8T(T-2))$ for $3\le T\le214$.
 
+The [large-budget comparison](../large-budgets/) gives a stronger adjacent bound and a correction above the limit when $k(T+1-k)\ge10^8(T+1)$. The [Lean proof](lean/Prophet58/BulkComplete.lean) includes two constructions of the concave function controlling the deletion cost.
+
 For $T=k,k+1,k+2$, a [separate paper](../early-steps/) gives stronger explicit bounds with an [end-to-end Lean proof](lean/Prophet58/Early.lean) for each step. The general proof below includes those steps as well.
 
 ## Proof

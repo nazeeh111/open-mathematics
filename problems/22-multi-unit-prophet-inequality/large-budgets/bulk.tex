@@ -1,0 +1,630 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Nazeeh Abdul-Hadi},
+  pdftitle={A quantitative horizon comparison for i.i.d. prophets with large selection and rejection budgets}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Be}{\operatorname{Beta}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\e}{\mathrm{e}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\intr}{\mathrm{int}}
+\newcommand{\frc}{\mathrm{forced}}
+\newcommand{\live}{\mathrm{live}}
+\newcommand{\replay}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/875966b5a5506d667063f3a5f17315fd211e8a36/problems/22-multi-unit-prophet-inequality/#1}{#2}}
+
+\title[A quantitative comparison for i.i.d.\ prophets]{A quantitative horizon comparison\\ for i.i.d.\ prophets with large\\ selection and rejection budgets}
+\author{Nazeeh Abdul-Hadi}
+\date{December 14, 2026}
+\subjclass[2020]{60G40, 62L15, 60G42, 68V15}
+\keywords{Prophet inequality, multiple stopping, Gaussian isoperimetric profile, formal verification}
+
+\begin{document}
+\begin{abstract}
+For $k$ online selections from $n$ independent observations, let $v_{k,n}$ be the infimum over known nonnegative laws of finite positive mean of the optimal expected reward divided by the expected sum of the largest $k$ observations. Write $M=n+1-k$ and $D=\sqrt{kM/(n+1)}$. We prove that $Mn(v_{k,n}-v_{k,n+1})>0.0071D-14.6$ whenever $D\ge10^4$. The proof uses a telescoping estimate for two stopped binomial sums and a concave function of the conditional probability of reaching a forced suffix. Its curvature pays for the covariance arising when one shortens a policy. The finite comparison and a lower bound on the distance to the limiting ratio are verified in Lean~4. When both budgets diverge we obtain a lower limit greater than $0.0115$ for the drop normalized by $D/(Mn)$.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+Let $X_1,\ldots,X_n$ be independent draws from a common law $F$ on $[0,\infty)$ of mean $\mu\in(0,\infty)$. An online decision maker knows $F$, sees each draw in turn and may accept at most $k$ draws. The decision at each time is irrevocable and may depend measurably on the observed prefix. Independent private randomization is allowed. Denote the optimal expected sum by $V_{k,n}(F)$ and the expected sum of the largest $k$ draws by $P_{k,n}(F)$. For $1\le k\le n$ put
+\[
+ v_{k,n}=\inf_F\frac{V_{k,n}(F)}{P_{k,n}(F)} .
+\]
+One has $0<k\mu\le P_{k,n}(F)\le n\mu$. The online optimum is unchanged by randomization, by conditioning on the private seed. The two infima in the difference $v_{k,n}-v_{k,n+1}$ may involve different laws.
+
+Use the longer horizon $N=n+1$ and define
+\begin{equation}\label{size}
+ M=N-k,\quad a=k/N,\quad D=\sqrt{kM/N},\quad
+ \Delta_{k,n}=\frac{Mn}{D}(v_{k,n}-v_{k,N}).
+\end{equation}
+Here $M$ is the number of rejections when all slots are filled. Since $D^{-2}=k^{-1}+M^{-1}$, a lower bound on $D$ allows either budget to be arbitrarily large relative to the other.
+
+\begin{theorem}\label{finite}
+If $D\ge10^4$, then
+\begin{equation}\label{drop}
+ \Delta_{k,n}>\frac{71}{10000}-\frac{73}{5D}>\frac1{200}.
+\end{equation}
+For this $k$, the sequence $(v_{k,j})_{j\ge n}$ decreases strictly to $L=\inf_{j\ge n}v_{k,j}$ and
+\begin{equation}\label{correction}
+ v_{k,n}>L+\frac{2\sqrt{k}}{200n(1+\sqrt{1-k/(n+1)})}.
+\end{equation}
+\end{theorem}
+
+\begin{theorem}\label{asymptotic}
+Uniformly over relative growth rates,
+\[
+ \liminf_{\min(k,M)\to\infty}\Delta_{k,n}
+ \ \ge\ 0.15515-\sqrt{\frac{7}{108\pi}}\ >\ 0.0115 .
+\]
+\end{theorem}
+
+Every finite decimal used in an inequality is rational. Theorem~\ref{finite} is independent of distributional limits. The proof of Theorem~\ref{asymptotic} uses the asymptotic lower estimate for the loss from~\cite{growing}. We give a separate calculation of its Gaussian constant.
+
+\subsection{Prior work}
+Will Ma's ORd\H{o}s Problem~58~\cite{ordos} asks for the sign of the adjacent difference at every $k,n$. Jiang, Ma and Zhang~\cite{jmz} characterize the values by coverage of reward levels and ask whether the infimum over horizons equals the limiting value. This latter comparison alone need not imply monotonicity. For two choices Fang~\cite{fang} proves strict separation of every finite value from the limit. Brustle, Perez-Salazar and Verdugo~\cite{bpv} study threshold densities in multiple selection problems.
+
+The comparison with both budgets diverging in~\cite{growing} gives a lower limit of $1/200$. The finite reduction in~\cite{reduction} uses a beta splitting argument and Gaussian smoothing in a centered deletion variable. It proves the sign for $D\ge90$ and in other regions. The unrestricted comparison in~\cite{all} gives $\Delta_{k,n}\ge1/1000$ for all $k,n$, with finite certificates for a recursion and a family of comparison functions. In particular $L$ in~\eqref{correction} equals the infimum over all admissible horizons. The proof here does not use those numerical certificates. Its range is smaller.
+
+We retain the transfer from~\cite{reduction} and the stopped relative entropy argument from~\cite{all}. A quadratic polynomial now controls both tilted boundary sums by telescoping. For the cost estimate we use the probability of a terminal event as a second variable. The relevant inequality is a lower bound on a Jensen gap in terms of the height of a concave function on a segment. It is suggested by the Gaussian isoperimetric profile $\varphi\circ\Phi^{-1}$, where $\varphi,\Phi$ are the standard normal density and distribution function. This profile appears, for instance, in Bobkov's functional isoperimetric inequality~\cite{bobkov}. We use a rescaled version with bounded derivative and give an elementary proof of the needed inequalities. A second construction uses only quadratic polynomials with rational coefficients.
+
+\section{A calibrated policy and the deletion of a rejection}\label{transfer}
+
+Write $r=v_{k,N}$, $C=k(1-r)$ and $\nu=\Be(k,M)$. At a live visit at least one slot remains. A forced visit has no remaining rejections. Other live visits are interior. Sums over visits below include the indicated part of the random path. We take fresh uniform upper quantiles, with the best offers at the lower end of $[0,1]$. For a realized value $x$ one can sample the quantile as
+$\Prb_F(X>x)+U\Prb_F(X=x)$, with $U$ a fresh independent uniform. Thus the procedure applies to atoms as well.
+
+\begin{lemma}[Calibration]\label{labels}
+There exists a policy filling all slots, with a label $P$ at each live visit, such that for every bounded measurable function $u$,
+\begin{equation}\label{pool}
+ \E\sum_{\live}u(P)=Nr\int u\,\dd\nu.
+\end{equation}
+At an interior visit the policy accepts the best fraction $\alpha\in(0,1)$ of the fresh quantiles. The conditional mean of $P$ at the visit is $\alpha$. If $L_0$ denotes the number of draws left after exhaustion of the slots, and $J$ the number of forced draws, then
+\begin{equation}\label{boundaries}
+ \E L_0=N(1-r)=C/a,\qquad \E\sum_{\frc}(1-P)=C .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We recall the argument for the finite threshold dual~\cite{dual}. The expected prophet count above a reward level of probability $q$ equals
+\begin{equation}\label{coverage}
+ B_{k,N}(q):=\E\min(k,\Bin(N,q))=N\int\min(x,q)\,\nu(\dd x).
+\end{equation}
+Both sides vanish at zero and have derivative $N\Prb(\Bin(N-1,q)<k)$. Use the $k$th order statistic of $N-1$ uniforms on the right. For a nonincreasing upper quantile function $u$ let $I_u(x)=\int_0^x u(t)\dd t$. Integration over the levels gives $P_{k,N}(F)=N\int I_u\dd\nu$.
+
+Use coordinates $A_{j,b}$ for $1\le j\le k$, $1\le b\le M$, with $A_{0,b}=0$ and $A_{j,0}=jc$ for one additional coordinate $c$. Set
+\[
+ e(A)=A_{k,M},\quad
+ \ell_{j,b}(x)=A_{j,b}-xA_{j-1,b}-(1-x)A_{j,b-1},\quad
+ \ell_*(x)=c .
+\]
+Split $N\nu$ into nonnegative measures $\mu_i$, one for each line. The linear functionals $y(A)=\sum_i\int\ell_i\dd\mu_i$ form a compact convex set, by weak compactness on the unit interval and the closed sum constraint. This set contains a multiple of $e$. Indeed, take a fresh threshold of law $\nu$ at each interior visit and a label of law $\nu$ at each forced visit. Integrating the lines against the expected visit measures telescopes to $e$. Their sum is the expected live length times $\nu$, so one can rescale.
+
+Let $\lambda_*$ be the smallest multiplier attained. Testing $A_{j,b}=j+b$ for $j>0$ gives $\lambda_*\ge1$. Divide an attaining allocation by $\lambda_*$. The coefficient of each interior coordinate balances its mass against the incoming selection and rejection masses, with a unit source at the root. In particular the coefficient of $c$ imposes the single condition
+\[
+ \mu_*([0,1])=\sum_{j=1}^k j\int(1-x)\,\mu_{j,1}(\dd x).
+\]
+All predecessors of the common forced line enter this equation together. At an interior visit take the normalized measure there as the law of a threshold. The selection and rejection probabilities then generate exactly the prescribed masses. At forced visits use the normalized common measure as label law and take every offer. Conditional thresholds at visited interior states have means in $(0,1)$ since $\nu$ has no atoms. Each threshold $x$ covers $\min(x,q)$ of a layer $q$, and a forced visit covers $q$. By~\eqref{coverage} this yields $r\ge1/\lambda_*$.
+
+For the other direction fix $0<\lambda<\lambda_*$. Strict separation and pointwise minimization give an array with
+\[
+ \lambda e(A)<\min_y y(A)=N\int f_A\,\dd\nu\le\lambda_*e(A),
+ \qquad f_A(x)=\min_i\ell_i(x).
+\]
+Ties may be assigned to the first minimizing line. The root is positive and can be normalized to one. Put $d_0=\max f_A>0$ and define
+\begin{align*}
+ U_{0,b}&=0,\qquad U_{j,0}=jd_0,\\
+ U_{j,b}&=\max_{0\le x\le1}
+  \{f_A(x)+xU_{j-1,b}+(1-x)U_{j,b-1}\}\qquad(j,b>0).
+\end{align*}
+By induction $jd_0\le U_{j,b}\le A_{j,b}$. For the first inequality choose a maximizer of $f_A$, and for the second use the line constraints. For fixed $j$ the values $U_{j,b}$ are nondecreasing in $b$. Start with $U_{j,1}\ge U_{j,0}$ and compare the recursions by induction on $j+b$. Moreover $U_{j,b-1}\ge U_{j-1,b}$. For $j=1$ this follows from nonnegativity. At $b=1$ use $U_{j-1,1}\le jd_0$ by induction on $j$. For $j,b\ge2$ compare the two recursions, using the inequalities at $(j-1,b)$ and $(j,b-1)$.
+
+The lower envelope $K=f_U$ is therefore nonnegative, nondecreasing, concave and piecewise affine, and $K\ge f_A$. For $0<\varepsilon<1$ the function
+\[
+ u_\varepsilon(t)=K'_+(t)+\frac{K(0)}{\varepsilon}\1_{\{0<t<\varepsilon\}}
+ \qquad(0<t<1)
+\]
+is an upper quantile of a nonnegative law of mean $K(1)>0$. Its integral up to $x$ is bounded by $K(x)$ and converges to $K(x)$ for $x>0$. Conditional on the past, a decision accepting with probability $x$ earns at most $I_{u_\varepsilon}(x)$ on the current offer. The lines for $U$ thus bound the online value by $U_{k,M}\le1$, including at the forced boundary where $K(1)\le d_0$. The prophet values tend by bounded convergence to $N\int K\dd\nu>\lambda$. Taking $\lambda\uparrow\lambda_*$ gives $r=1/\lambda_*$ using ordinary integrable laws.
+
+Finally replace the random interior threshold by its conditional mean, keeping the old label law at each state. The transition probabilities are unchanged. The pooled mass is $Nr\nu$, which gives the expected live time $Nr$. Its first moment $kr$ differs from the expected selection count $k$ only at forced visits. This proves~\eqref{boundaries}.
+\end{proof}
+
+For $M\ge2$ define on $[0,M]$
+\begin{equation}\label{feedback}
+ f(w)=(M-1)(w/M)^{M/(M-1)},\qquad g(w)=1+f(w)-w .
+\end{equation}
+Here $g$ decreases from one to zero. Start with $y=M$. At an interior visit put $\eta=1-\alpha$. When $y\ge\eta$, solve
+\begin{equation}\label{transition}
+ y=w+\eta g(w)=\alpha w+\eta(1+f(w)).
+\end{equation}
+The right side increases strictly from $\eta$ to $M$. The next state is $w$ on selection and $f(w)$ on rejection. If $y<\eta$, set both child values to zero and call the step clipped. Zero is then absorbing. Define $Z$ to be the expected state on entry to the forced suffix, counted as zero on exhaustion.
+
+\begin{proposition}[Beta splitting, {\cite{reduction}}]\label{split}
+If $C\ge Z$, then $\Delta_{k,n}\ge (C-Z)/D$.
+\end{proposition}
+\begin{proof}
+For $P$ of law $\nu$ and independent $B\sim\Be(M-1,1)$, set $W=P+(1-P)B$. The variables $P/W$ and $W$ are independent with laws $\Be(k,M-1)$ and $\Be(N-1,1)$, respectively. Indeed, for independent unit-rate gamma variables $U,V,S$ of shapes $k,M-1,1$, take $P=U/(U+V+S)$ and $B=V/(V+S)$. Independence of a gamma sum and the first summand's proportion follows by factoring their joint density. Equations~\eqref{pool} and~\eqref{coverage} give
+\begin{equation}\label{splitgoal}
+ rB_{k,n}(q)=\E\sum_{\live}\min(P,qW),
+\end{equation}
+where $B$ is taken independently of each visit's label.
+
+Simulate the $N$-draw policy using $n$ real draws, skipping one position. Conditional on the binary history let $y/M$ be the probability that the skip remains to be made. At an unclipped interior visit use the joint probabilities
+\[
+\begin{array}{lccc}
+\toprule
+ &\text{real selection}&\text{real rejection}&\text{skip}\\
+\midrule
+\text{pending}&\alpha w/M&\eta f(w)/M&\eta/M\\
+\text{completed}&\alpha(1-w/M)&\eta(M-1-f(w))/M&0\\
+\bottomrule
+\end{array}
+\]
+A skip counts as a virtual rejection. The row sums follow from~\eqref{transition}. Decide on any skip before seeing the offer and use upper quantiles within the real part of each row. At least two virtual positions remain at an interior visit. The next real offer, when needed, is fresh. The two child probabilities of an outstanding skip are $w/M$ and $f(w)/M$.
+
+On $B^{M-1}\le w/M$ the integrals of $P$ and $(1-P)B$, conditional on the visit and restricted to this event, are the first two entries of the first row. The complementary event gives the corresponding entries of the second row. For either row the achieved coverage is the smaller of its selection mass and $q$ times its real mass. This dominates the integral of the minimum in~\eqref{splitgoal}. At clipping, skip whenever pending and otherwise select with probability $\alpha/(1-y/M)$. The selection mass remains $\alpha$ and the real mass is at least that of the table at $w=0$.
+
+At the first boundary, delete a position if still pending. There is at least one remaining position and leaving a slot unused is allowed. Forced coverage is $q(\E J-Z/M)$, whereas the forced part of~\eqref{splitgoal} is at most $q(\E J-C/M)$ since $\E[1-W\mid P]=(1-P)/M$. Integrating over reward heights gives, for every eligible law,
+\[
+ V_{k,n}(F)\ \ge\ rP_{k,n}(F)+\frac{C-Z}{M}\,\mu .
+\]
+Use $P_{k,n}(F)\le n\mu$ and then take the infimum.
+\end{proof}
+
+\section{The available gain}\label{moment}
+
+We now assume $D\ge10^4$. Put
+\[
+ h=D^{-1},\qquad d=ah,\qquad e=(1-a)h.
+\]
+Thus $d+e=h$, $de=1/N$ and $Mdh=keh=1$. In particular $k,M\ge10^8$.
+
+\begin{proposition}\label{deficit}
+The calibrated deficit satisfies $hC>0.1515$.
+\end{proposition}
+
+\subsection{The stopped experiment}
+Under $\Prb_0$ take independent Bernoulli decisions with parameter $a$, stopping as soon as $k$ selections or $M$ rejections have occurred. Use $L_0$ and $J$ for the two possible remaining lengths, with the absent length set to zero. For $s,u>0$ set
+\[
+ b_u=-\log(a+(1-a)\e^{-u}),\qquad
+ R(s,u)=\E_0\exp(-asL_0-b_uJ).
+\]
+The entropy argument of~\cite{all} gives
+\begin{equation}\label{tilt}
+ -\log R(s,u)\le (s+u)C+\tfrac12.
+\end{equation}
+Indeed, set
+\[
+ \psi(x)=x\log(x/a)+(1-x)\log((1-x)/(1-a)),
+ \qquad H=N\int\psi\,\dd\nu
+\]
+with the continuous endpoint conventions. By the chain rule, the relative entropy $I_0$ of the stopped decisions of the calibrated policy with respect to $\Prb_0$ is $\E\sum_{\intr}\psi(\alpha)$. Jensen's inequality and~\eqref{pool} bound this by $rH-\E\sum_{\frc}\psi(P)$. The supporting line $\psi(x)\ge b_u-u(1-x)$ follows from nonnegativity of the relative entropy at reference parameter $a\e^{b_u}$. Therefore $I_0+b_u\E J\le rH+uC$. Comparing with the probability law proportional to $\exp(-asL_0-b_uJ)$ under $\Prb_0$ gives
+\[
+ I_0+as\E L_0+b_u\E J\ge-\log R(s,u).
+\]
+Use~\eqref{boundaries} and $r\le1$.
+
+For completeness, $H\le1/2$ follows by putting $c_j=\sum_{i=1}^j i^{-1}-\log j$. One has
+\[
+ H=k(c_k-c_N)+M(c_M-c_N).
+\]
+To see this, weight the beta density by $x$ and by $1-x$, respectively. The log mean of a $\Be(p,q)$ variable for positive integer $p,q$ is $-\sum_{j=p}^{p+q-1}1/j$, by differentiating the beta integral in $p$. Indeed, for real $p>0$, integration by parts gives
+\[
+ B(p,q)=\frac{(q-1)!}{\prod_{i=0}^{q-1}(p+i)} .
+\]
+Differentiation is justified locally by integrability of $x^{p/2-1}|\log x|$. Finally
+\[
+ c_j-c_{j+1}=\log(1+1/j)-1/(j+1)\le \tfrac12(1/j-1/(j+1))
+\]
+by the chord bound for $1/x$ on $[j,j+1]$. Summation proves the claim and~\eqref{tilt}.
+
+\subsection{The binomial mass}
+Write $P_0=\Prb(\Bin(N,a)=k)$.
+
+\begin{lemma}\label{peak}
+We have $P_0\le0.399h$.
+\end{lemma}
+\begin{proof}
+Set $A_j=\log(j!)+j-(j+1/2)\log j$ for $j\ge1$. Then $A_j$ is nonincreasing and $A_j-1/(12j)$ is nondecreasing. In fact for $x\ge0$,
+\[
+ 0\le\log(1+x)-\frac{2x}{2+x}
+ \le\frac{x^3}{6(1+x)(2+x)} .
+\]
+The derivatives of the two nonnegative differences are $x^2/((1+x)(2+x)^2)$ and $x^4/(6(1+x)^2(2+x)^2)$, respectively. Take $x=1/j$ and multiply by $j+1/2$. It follows that
+\[
+ \log(P_0/h)=A_N-A_k-A_M\le -A_4+1/48<\log(0.399).
+\]
+The strict inequality uses
+$\sum_{j=0}^{15}(191/48)^j/j!>(64/3)/0.399$.
+\end{proof}
+
+\subsection{A finite difference inequality}
+For $y\ge0$ put $p(y)=139(y^2-3y+11)/5000$. This polynomial is positive, and $p(d)\le0.306$.
+
+\begin{lemma}\label{mills}
+For $d,e\ge0$, $h=d+e\le10^{-4}$ and $y\ge0$,
+\begin{equation}\label{polynomial}
+ (1+3d)(1-ey)p(y)-(1-hy)p(y+d)\ \ge\ d .
+\end{equation}
+\end{lemma}
+\begin{proof}
+The left side is $139d/5000$ times
+\[
+ 36-d+(1-3e)y^3+(11e+2d)y^2+
+ \bigl(d(d+e)-3d-36e\bigr)y .
+\]
+Since $y\le1+y^3$, this expression inside the factor is at least
+$36-37h+(1-39h)y^3\ge5000/139$.
+\end{proof}
+
+\begin{lemma}\label{edge}
+Suppose $0<z\le1/(1+3d)$. Under the reference law,
+\[
+ h\,\E_0[z^{L_0}\1_{\{L_0>0\}}]\le0.306P_0 .
+\]
+With $e$ in place of $d$ the same assertion holds for $J$.
+\end{lemma}
+\begin{proof}
+For $0\le i\le M$ define
+\[
+ T_i=\binom{k+i-1}{i}a^k(1-a)^i z^{M-i},
+ \quad y_i=(M-i)d,\quad U_i=T_i\frac{i}{M}p(y_i+d).
+\]
+The terms $T_i$ for $i<M$ are precisely the contributions for $i$ rejections before the last selection. The extra term satisfies $T_M=aP_0$. For $i<M$,
+\[
+ \frac{i+1}{M}zT_{i+1}=\frac{k+i}{N}T_i=(1-ey_i)T_i,\qquad
+ \frac{i}{M}=1-hy_i.
+\]
+Since $y_{i+1}+d=y_i$, the bound on $z$ and~\eqref{polynomial} give
+$U_{i+1}-U_i\ge d T_i$. Summing from $U_0=0$ to $U_M=aP_0p(d)$ and using $d=ah$ proves the first assertion. Interchange $k$ and $M$ for the second.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{deficit}]
+Take $s=3h$ and $u=3.001h$. Then $\e^{-as}\le1/(1+3d)$. Also $u\ge3h(1+u)$, whence $\e^{-u}\le1/(1+u)\le1-3h$. Thus $\e^{-b_u}\le1-3e\le1/(1+3e)$. By Lemmas~\ref{peak} and~\ref{edge},
+\[
+ R(s,u)\le2(0.306)(0.399)=0.244188<\e^{-1.4095}.
+\]
+For $x=1.4095$, summing the geometric bound on the tail gives
+\[
+ \e^x\le\sum_{j=0}^{15}\frac{x^j}{j!}
+       +\frac{x^{16}}{16!(1-x/17)}<\frac{1}{0.244188}.
+\]
+Thus~\eqref{tilt} yields $6.001hC>0.9095$, which suffices.
+\end{proof}
+
+\section{A concave function of a probability}\label{profiles}
+
+Let $A,\lambda>0$. We will use a positive function $I$ on $[0,1]$ bounded above by $A$. Put $\eta=1-\alpha$ for $0\le\alpha\le1$. For any $x,t\in[0,1]$ we require a number $B\in(0,A]$ such that
+\begin{align}
+ B-\lambda|t-x|&\le\min(I(x),I(t)),\label{height}\\
+ 2B\bigl(I(\alpha x+\eta t)-\alpha I(x)-\eta I(t)\bigr)
+    &\ge \alpha\eta(t-x)^2 .\label{jensen}
+\end{align}
+In particular the function is concave. The use of $B$ in both inequalities permits the curvature to increase where $I$ is small.
+
+\begin{lemma}\label{gauss}
+Such a function exists with $A=2/5$ and $\lambda=4$. More generally it exists for each $A>1/\sqrt{2\pi}$ and some finite $\lambda$ depending on $A$.
+\end{lemma}
+\begin{proof}
+Use the parametrization
+\[
+ \rho(u)=A\e^{-u^2/2},\qquad
+ X(u)=\frac12+\int_0^u\rho(s)\dd s,\qquad
+ I(X(u))=\rho(u).
+\]
+Choose $\lambda$ so that $X(\lambda)\ge1$. Symmetry gives $X(-\lambda)\le0$. Such a finite $\lambda$ exists by the Gaussian integral. For $A=2/5$ there is a direct finite check at $\lambda=4$. Put
+\[
+ K_m(u)=\sum_{j=0}^{m}\frac{u^{2j+1}}{(2j+1)!!},
+ \qquad (2j+1)!!=\prod_{i=0}^j(2i+1).
+\]
+The derivative of $X-\rho K_m$ is $\rho(u)u^{2m+2}/(2m+1)!!\ge0$. In particular $X(4)\ge1/2+\rho(4)K_{17}(4)>1$, since $K_{17}(4)>3732$ and $\e^8<2982$ by the exponential series.
+
+Take $x=X(u)\le t=X(v)$ with $-\lambda\le u\le v\le\lambda$. Let $B$ be the maximum of $\rho$ on $[u,v]$. Since $\rho'(s)=-s X'(s)$, integration from a maximizing point proves~\eqref{height}. Take $z\in[u,v]$ with $X(z)=\alpha x+\eta t$. Consider
+\[
+ F(s)=2B\{\rho(s)+z(X(s)-X(z))\}+(X(s)-X(z))^2.
+\]
+Its derivative is $2\rho(s)\{X(s)-X(z)-B(s-z)\}$. Since $X'\le B$, the derivative is nonnegative to the left of $z$ and nonpositive to its right. Averaging $F(u),F(v)$ with weights $\alpha,\eta$ and using the upper bound $F(z)$ gives~\eqref{jensen}. Interchanging the endpoints and their weights handles $t<x$.
+\end{proof}
+
+\subsection{A rational construction}\label{spline}
+For a second proof at $A=2/5$ and $\lambda=4$, set $W=400$, $L_*=10^{12}$ and
+\[
+ I(x)=\frac25-\ell(|2x-1|),\qquad
+ \ell(u)=\frac{1}{L_*}\sum_{i=0}^{W-1}c_i(u-i/W)_+^2 .
+\]
+Here $c_i$ are nonnegative integers. The required tests are
+\begin{align}
+ \ell(1)&<2/5,\qquad \sum_i c_i(W-i)\le L_*W,\label{tests1}\\
+ 8\left(\frac25-\ell((i+1)/W)\right)
+    \sum_{j=0}^i c_j&\ge L_* \qquad(0\le i<W).\label{tests2}
+\end{align}
+The first tests give positivity and the Lipschitz constant four. For $x\le t$ take $u$ to be the minimum of $|2s-1|$ on $[x,t]$, $B=2/5-\ell(u)$, and $i=\min(\lfloor Wu\rfloor,W-1)$. Every summand with $j\le i$ gives the exact quadratic gap $4\alpha\eta(t-x)^2$ before weighting. If the interval contains $1/2$, only $j=0$ is needed and the absolute value disappears after squaring. The other summands have nonnegative gaps by convexity. Thus~\eqref{tests2} gives~\eqref{jensen} and the Lipschitz bound gives~\eqref{height}.
+
+For reproducibility, start with $v=2L_*W^2/5$ and $s=C_{-1}=0$. At step $i$ put $b=v-s$ and take
+\[
+ C_i=\left\lceil\frac{b-\lfloor\sqrt{b^2-L_*^2W^2/2}\rfloor}{2}\right\rceil,
+ \qquad c_i=C_i-C_{i-1}.
+\]
+Update $v$ to $v-s-C_i$ and then $s$ to $s+2C_i$. The exact calculation in \texttt{anc/spline.py} checks all radicands, the nonnegative increments and~\eqref{tests1}--\eqref{tests2} by direct summation. It gives
+\[
+ I(0)=I(1)=\frac{208692503391217}{80000000000000000}.
+\]
+The analytic construction in Lemma~\ref{gauss} does not require this calculation.
+
+\section{The cost of deletion}\label{cost}
+
+Fix $I,A,\lambda$ satisfying~\eqref{height}--\eqref{jensen}, and let $\delta>0$. Put
+\begin{equation}\label{clock}
+ V(y)=\delta^2+\frac{\min(1,y)}{M}
+           +\frac1M\int_0^{(y-1)_+}g(u)^2\dd u,\qquad
+ R_y=\sqrt{V(y)}.
+\end{equation}
+We use $V$ to measure the remaining changes of the centered variable $y-b$, where $b$ is the remaining rejection budget. Here $V$ has no law argument.
+
+\begin{lemma}\label{clocklemma}
+For $M\ge2$,
+\begin{equation}\label{start}
+ V(M)\le \delta^2+\frac7{54}+\frac2M.
+\end{equation}
+At a step of~\eqref{transition} put $g=g(w)$ for brevity. For either successor $z\in\{w,f(w)\}$,
+\begin{equation}\label{clockstep}
+ V(y)-V(z)\ge\frac{y-z}{M}g^2,\qquad
+ y-w=\eta g,\qquad y-f(w)=1-\alpha g .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Substitution of $u=Mv^{M-1}$ gives
+\begin{align*}
+ \frac1M\int_0^M g(u)^2\dd u
+ &=(M-1)\int_0^1 v^{M-2}\bigl(1-Mv^{M-1}+(M-1)v^M\bigr)^2\dd v\\
+ &=\frac{M^2(7M-5)}{3(2M-1)(3M-2)(3M-1)}
+ \le\frac7{54}+\frac1M .
+\end{align*}
+After clearing the positive denominators in the last inequality, the difference has nonnegative coefficients in $M-2$. This proves~\eqref{start}. The last two identities in~\eqref{clockstep} follow by substitution, and imply $z\le y\le w+1$. On the interval $[z,y]$ the derivative of $MV$ is either one or $g(u-1)^2\ge g(w)^2$, using monotonicity of $g$. Integration proves the inequality.
+\end{proof}
+
+\begin{proposition}\label{price}
+For $h=1/D$ and any $M\ge2$ we have
+\begin{equation}\label{upper}
+ hZ\le A R_M+A\lambda h\log\frac{V(M)}{\delta^2}
+                   +\frac{A}{4\delta}h .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Let $H$ be the conditional probability of reaching the forced boundary without clipping, with value zero once clipped. For a first boundary at exhaustion set $H=0$. At an unclipped interior visit write $x,t$ for the two child probabilities after selection and rejection. Then $H=\alpha x+\eta t$. At a forced boundary reached without clipping, $H=1$.
+
+For a history with parameters $b,y,H$ define
+\[
+ U=h(y-b)H+R_y I(H)+A\lambda h\log\frac{V(y)}{\delta^2}.
+\]
+At the first boundary or first clipping this is at least the scaled terminal cost. Indeed the first term is $hy$ at the forced boundary and zero at each of the other stops. A clipped path has zero terminal cost. We claim that before stopping the conditional mean of the two child values satisfies
+\begin{equation}\label{claim}
+ \E[U_{\rm child}\mid\text{history}]\le U+\frac{A}{2\delta}h^2(\alpha-a)_+ .
+\end{equation}
+
+Put $g=g(w)$, $R=R_y$, $\xi=t-x$ and
+\[
+ B_0=\min(I(x),I(t)),\qquad
+ G=I(H)-\alpha I(x)-\eta I(t).
+\]
+The centered variable $y-b$ changes by $-\eta g$ on selection and by $\alpha g$ on rejection. Thus the conditional increase in the first term of $U$ is $\alpha\eta hg\xi$. The remaining terms decrease in expectation by at least
+\begin{equation}\label{decrease}
+ RG+\frac{\eta g^2}{M}\left(\frac{B_0}{2R}
+                          +\frac{A\lambda h}{R^2}\right).
+\end{equation}
+In fact $R-R_z\ge(V(y)-V(z))/(2R)$ and $\log(V(y)/V(z))\ge(V(y)-V(z))/R^2$. Apply~\eqref{clockstep} and observe that the mean of $y-z$ is $\eta$.
+
+Take $B$ from~\eqref{height}--\eqref{jensen}. If $\xi\le0$ there is no increase to pay for. If $R\xi\ge2Bhg$, then $RG\ge\alpha\eta hg\xi$. In the remaining case $0<R\xi<2Bhg$, completing the square gives
+\[
+ \alpha\eta hg\xi-RG\le\frac{\alpha\eta h^2g^2 B}{2R}.
+\]
+Since $ah^2=1/M$ and $R\ge\delta$, this is at most
+\[
+ \frac{\eta g^2}{M}\frac{B}{2R}
+       +\frac{A}{2\delta}h^2(\alpha-a)_+.
+\]
+Finally $B-B_0\le\lambda\xi\le 2A\lambda h/R$. This is exactly the allowance in~\eqref{decrease}, proving~\eqref{claim}.
+
+It remains to sum the positive parts. Put $\sigma=a(1-a)h$. For $P$ of law $\nu$,
+\[
+ \E P=a,\qquad \operatorname{Var}P=\frac{a(1-a)}{N+1}\le\sigma^2,
+ \qquad N\sigma^2=a(1-a).
+\]
+Use $u_+\le (u+\sigma)^2/(4\sigma)$, Jensen's inequality at each interior visit and the full pooled measure in~\eqref{pool}. They yield
+\begin{equation}\label{charge}
+ \E\sum_{\intr}(\alpha-a)_+
+ \le \frac{Nr}{4\sigma}\E(P-a+\sigma)^2
+ \le \frac{N\sigma}{2}=\frac1{2h}.
+\end{equation}
+The charge is nonnegative, so the sum may include visits beyond a first clipping. Summing~\eqref{claim} and using $y=b=M$ at the root gives~\eqref{upper}.
+\end{proof}
+
+\section{Adjacent and cumulative estimates}\label{assemble}
+
+\begin{proof}[Proof of Theorem~\ref{finite}]
+Use $A=2/5$, $\lambda=4$ and $\delta=1/50$. Since $M\ge10^8$, the right side of~\eqref{start} is at most $(361/1000)^2$. Also $V(M)/\delta^2\le 2500(361/1000)^2<\e^6$, using the sum through degree ten in the exponential series. Proposition~\ref{price} gives
+\[
+ hZ\le 0.1444+\left(\frac85\cdot6+5\right)h .
+\]
+By Proposition~\ref{deficit}, $h(C-Z)>0.0071-14.6h>1/200$. Apply Proposition~\ref{split}.
+
+For the second conclusion, the condition on $D$ persists at each longer horizon since $D^{-2}=1/k+1/M$. Define
+\[
+ x_j=\sqrt{1-k/(j+1)},\qquad
+ b_j=\frac{2\sqrt{k}}{200j(1+x_j)}.
+\]
+With $x=x_j$ and $y=x_{j+1}$ we have $0<x\le y<1$ and
+\[
+ 2jx(y-x)\le (j+2)(y^2-x^2)=1-x^2\le (1-x)(1+y).
+\]
+On multiplying out this gives
+\[
+ b_j-b_{j+1}\le\frac{\sqrt{k}}{200j(j+1)x_j}
+       <v_{k,j}-v_{k,j+1}.
+\]
+Both $v_{k,j}$ and $v_{k,j}-b_j$ decrease strictly and have limit $L$, since the former is nonnegative and $b_j\to0$. This proves~\eqref{correction}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{asymptotic}]
+The lower bound of~\cite[Proposition~5.1]{growing} is
+\begin{equation}\label{old}
+ \liminf_{\min(k,M)\to\infty}C/D\ge0.15515.
+\end{equation}
+We review the estimate in Section~\ref{review}. Take any fixed $A>1/\sqrt{2\pi}$ and the corresponding $\lambda$ in Lemma~\ref{gauss}. For fixed $\delta>0$, apply~\eqref{upper} and~\eqref{start}. As both budgets tend to infinity, $h\to0$, the logarithm is bounded and
+\[
+ \limsup_{\min(k,M)\to\infty} Z/D\le A\sqrt{\delta^2+7/54}.
+\]
+Let $\delta\downarrow0$ and $A\downarrow1/\sqrt{2\pi}$, in that order. The upper bound becomes $\sqrt{7/(108\pi)}<0.143636$. Combining with~\eqref{old} gives $C>Z$ eventually and the claimed inequality follows from Proposition~\ref{split}.
+\end{proof}
+
+\section{A check of the asymptotic loss estimate}\label{review}
+
+We include the reduction of~\cite[Sections~5 and~7]{growing} to a one-dimensional integral so that the use of~\eqref{old} can be checked in the same model. The calculation at the end uses a new partition and positive series. This section is unnecessary for Theorem~\ref{finite}.
+
+\subsection{A virtual count}
+At each interior step draw the label $P_i$ given the binary history and use the decision $\1_{\{U_i\le P_i\}}$ with a fresh independent uniform $U_i$. This preserves the history distribution. At a forced step accept the offer, drawing the label and uniform for the comparison only. After exhaustion draw independent labels of law $\nu$ and fresh uniforms. By~\eqref{pool}, for an independent uniform index $I_*\in\{1,\ldots,N\}$, the law of $P_{I_*}$ is $\nu$. Put
+\[
+ S_N=\sum_{i=1}^N\1_{\{U_i\le P_i\}},\qquad
+ \xi_i=\frac{a-\1_{\{U_i\le a\}}}{D},\qquad
+ Z_i=\frac{N(P_i-a)}{D}.
+\]
+On exhaustion $S_N\ge k$. On reaching the forced boundary, the shortfall is the number of virtual rejections among the forced draws. Thus $\E(k-S_N)_+=C$ by~\eqref{boundaries}, and
+\begin{equation}\label{noise}
+ (k-S_N)/D=\sum_i\xi_i-\frac1N\sum_i Z_i+o_{L^2}(1).
+\end{equation}
+The residual is a sum of martingale differences. Its second moment is at most $\sum_i\E|P_i-a|/D^2\le1/D$ by the beta variance. The $\xi_i$ are independent and centered with variance $1/N$ and absolute value at most $1/D$.
+
+Let $b=23/8$, $c=b^2-1$, $w(s)=b/(b^2-cs)$ and $s_i=(i-1)/N$. Set
+\[
+ H_N=\1_{\{\sum_i w(s_i)\xi_i\ge0\}},\qquad
+ Y_i=\E[H_N\mid U_1,\ldots,U_{i-1}].
+\]
+The conditioning may include the labels through $i$, since the uniforms from time $i$ on are fresh. Test~\eqref{noise} against $H_N$ to obtain
+\begin{equation}\label{test}
+ C/D\ge \E\Big[H_N\sum_i\xi_i\Big]-\E[Y_{I_*}Z_{I_*}]+o(1).
+\end{equation}
+
+\subsection{Limiting marginal laws}
+Write $K=1/\sqrt{2\pi}$. The triangular array central limit theorem applies to every linear combination of $\sum_i\xi_i$ and $\sum_iw(s_i)\xi_i$. The summands are uniformly infinitesimal, bounded by a fixed multiple of $1/D$, and the variances converge by Riemann integration. Since $\int_0^s w(t)^2\dd t=s/(b^2-cs)$, the weighted sum has limiting variance one. Normal regression, the absence of an atom at zero and bounded second moments give
+\[
+ \lim \E\Big[H_N\sum_i\xi_i\Big]=K\int_0^1 w(s)\dd s=\frac{2bK\log b}{c}.
+\]
+For deterministic indices with $s_i\to s\in(0,1)$, apply the same argument to the past and remaining weighted sums separately. The remaining distribution functions converge uniformly to the continuous normal limit. Evaluating their upper tails at the negative past sum, and then taking $I_*=1+\lfloor NS\rfloor$ with independent uniform $S\in(0,1)$, gives
+\[
+ Y_{I_*}\ \Longrightarrow\
+ Y=\Phi\left(\frac{G_0}{b}\sqrt{\frac S{1-S}}\right)
+\]
+by bounded convergence, with $G_0$ standard normal independent of $S$.
+
+Also $Z_{I_*}$ converges to a standard normal. Indeed write $P_{I_*}$ in law as $U/(U+V)$ for independent gamma sums of $k,M$ unit exponentials. Then $Z_{I_*}$ has the law of
+\[
+ \frac{N}{U+V}\left(
+ \sqrt{1-a}\,\frac{U-k}{\sqrt{k}}-\sqrt a\,\frac{V-M}{\sqrt M}\right).
+\]
+The prefactor tends to one in probability. On every subsequence where $a$ converges the parenthesis tends to a standard normal, including at the endpoints. Bounded second moments of $Z_{I_*}$ and $0\le Y_{I_*}\le1$ give uniform integrability of their products. By tightness, every subsequence admits a further one along which the second expectation in~\eqref{test} tends to $\E[YG]$ for some coupling with a standard normal $G$.
+
+\subsection{A uniform bound over couplings}
+Write $Q=1-\Phi$, $u(z)=\Phi(z)-1/2$, $V_0=|Y-1/2|$. For $z\ge0$,
+\begin{align*}
+ \Prb(V_0>u(z))
+    &=\E\frac{G_0^2}{G_0^2+b^2z^2}
+     =1-bz\,Q(bz)/\varphi(bz),\\
+ A(z):=\E(V_0-u(z))_+
+    &=\frac{b\e^{cz^2/2}Q(bz)-Q(z)}{c}.
+\end{align*}
+For the first identity condition on $G_0$. For $a_0>0$, integrating the Laplace representation of the reciprocal gives
+\[
+ \E\frac{a_0^2}{G_0^2+a_0^2}
+ =\frac{a_0^2}2\int_0^\infty\frac{\e^{-a_0^2t/2}}{\sqrt{1+t}}\dd t
+ =a_0\frac{Q(a_0)}{\varphi(a_0)} .
+\]
+For the second identity differentiate both sides and use the zero limit at infinity, which follows from $Q(x)\le\varphi(x)/x$ for $x>0$.
+
+Take $z_i=i/80$ for $0\le i\le240$ and $z_{241}=\infty$. On $[u(z_i),u(z_{i+1}))$ use
+$|G|\1_{\{V_0>v\}}\le q_i\1_{\{V_0>v\}}+(|G|-q_i)_+$.
+This holds for any nonnegative $q_i$. Integrating and centering $Y$ at $1/2$ gives
+\begin{align}
+ \E[YG]&\le\E[|G|V_0]\notag\\
+ &\le\sum_{i=0}^{240}\bigl[
+ q_i(A(z_i)-A(z_{i+1}))\notag\\
+ &\hspace{70pt}+2(Q(z_i)-Q(z_{i+1}))
+                  (\varphi(q_i)-q_iQ(q_i))\bigr].\label{sum}
+\end{align}
+For finite intervals \texttt{anc/limit.py} chooses a multiple of $1/1000$ by bisection, targeting the same tail probability at the midpoint in $z$. On the infinite interval take $q_{240}=14/5$. The sum is at most $0.178242014927$, while $2bK\log b/c$ is at least $0.333419128707$. Their difference is greater than $0.15515$, proving~\eqref{old}.
+
+The rational evaluation uses the logarithm series at $t=(b-1)/(b+1)$. It gives the lower bound
+\[
+ \log b>2\sum_{j=0}^{31}\frac{t^{2j+1}}{2j+1}.
+\]
+Use 36 and 37 terms of the alternating series in Machin's identity
+$\pi=16\arctan(1/5)-4\arctan(1/239)$. Squaring then gives
+\[
+ 0<K-0.39894228040143267793994605993438<10^{-32}.
+\]
+For $0\le x\le9$ use
+\[
+ \e^{x^2/2}=\sum_{j\ge0}\frac{x^{2j}}{2^j j!},
+ \qquad
+ \Phi(x)-\tfrac12=\varphi(x)\sum_{j\ge0}\frac{x^{2j+1}}{(2j+1)!!}.
+\]
+The second identity follows by differentiating as in Lemma~\ref{gauss}. Keep terms through index 220, rounding the recurrence in both directions in units of $10^{-64}$. In each series every subsequent ratio is at most $1/2$, so one additional copy of the last upper term bounds the entire remainder. Round the normal densities and tails outwards in units of $10^{-32}$ and use $\e^{cz^2/2}=\varphi(z)/\varphi(bz)$. For clarity, the bisection rule at a finite midpoint $z$ increases the lower index if the upper endpoint for $2Q(q)$ exceeds the upper bound for $1-bzQ(bz)/\varphi(bz)$. It starts with indices $0$ and $4000$ in units of $1/1000$ and returns the upper index when the two are consecutive. Only the final choices enter~\eqref{sum}. The signs of the factors in each upper summand are checked before multiplication.
+
+\section{Verification and scope}\label{formal}
+The Lean~4 statements use the infimum over nonnegative Borel probability laws of finite positive mean. For each law they use the supremum over measurable selection decisions on the product experiment and the expected maximum over subsets of size exactly $k$. Nonnegativity makes this maximum equal to that over subsets of size at most $k$. The seeded version allows an arbitrary independent probability space. The file \texttt{anc/Check.lean} applies the results directly to these definitions.
+
+The parameter shifts in the formalization are $k=i+1$, $M=j+2$. The condition $10^8(n+1)\le k(n+1-k)$ implies $M\ge2$. In these coordinates the following modules give the two estimates on the same policy.
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Module & Content\\
+\midrule
+\texttt{Calibrated} & Policy at the longer infimum, transfer and tilt\\
+\texttt{BulkPeak} & Central binomial mass\\
+\texttt{BulkEdge} & Telescoping along either boundary\\
+\texttt{BulkMoment} & Strict lower bound for $C/D$\\
+\texttt{BulkGaussian} & Parametric proof of the curvature inequality\\
+\texttt{BulkRational} & Alternative construction by integer arithmetic\\
+\texttt{BulkClock} & Two successor bounds and the initial value\\
+\texttt{BulkWalk} & Conditional probabilities and backward induction\\
+\texttt{BulkPool} & Integrated charge from the beta moments\\
+\texttt{BulkMargin} & Finite comparison in the shifted coordinates\\
+\texttt{BulkLimit} & Summation with the full rejection factor\\
+\texttt{BulkComplete} & Statements in the original experiment\\
+\bottomrule
+\end{tabular}
+\end{center}
+For Theorem~\ref{finite}, \texttt{bulk\_explicit} and \texttt{bulk\_gap} give~\eqref{drop} and \texttt{bulk\_limit} gives~\eqref{correction}. The alternative proof \texttt{bulk\_rational} gives the coefficient $1/200$. Its 400 coefficients are generated by \texttt{anc/spline.py} and checked by kernel reduction. No numerical input is required in the Gaussian proof. The standalone project uses Lean~4.19.0 and a pinned Mathlib manifest. In an extracted source tree, run \texttt{sh anc/verify.sh} with the toolchain and dependencies available. The two Python scripts use the standard library of Python~3.8 or later.
+
+\subsection{Limitations}
+The distributional limits of Theorem~\ref{asymptotic} and the evaluation of~\eqref{sum} are outside the formal theorem. The optimal coefficients remain unknown. For small $D$ the cost estimate can exceed the available gain. The unrestricted sign comparison uses the different estimates of~\cite{all}.
+
+\begin{thebibliography}{9}
+\bibitem{dual}
+N. Abdul-Hadi, \emph{An exact threshold dual for multi-unit i.i.d.\ prophet inequalities}, \replay{threshold-duality/duality.pdf}{preprint}, revision 875966b, 2026.
+\bibitem{reduction}
+N. Abdul-Hadi, \emph{A finite reduction for horizon monotonicity in i.i.d.\ prophet inequalities}, \replay{finite-reduction/transfer.pdf}{preprint}, revision 875966b, 2026.
+\bibitem{growing}
+N. Abdul-Hadi, \emph{Horizon monotonicity for i.i.d.\ prophets with many selections and rejections}, \replay{growing-budgets/transfer.pdf}{preprint}, revision 875966b, 2026.
+\bibitem{all}
+N. Abdul-Hadi, \emph{Strict horizon monotonicity for the multi-unit i.i.d.\ prophet inequality}, \replay{monotonicity/monotonicity.pdf}{preprint}, revision 875966b, 2026.
+\bibitem{bobkov}
+S. Bobkov, \emph{A functional form of the isoperimetric inequality for the Gaussian measure}, J. Funct. Anal. \textbf{135} (1996), no.~1, 39--49. \href{https://doi.org/10.1006/jfan.1996.0002}{doi:10.1006/jfan.1996.0002}.
+\bibitem{bpv}
+J. Brustle, S. Perez-Salazar and V. Verdugo, \emph{Splitting guarantees for prophet inequalities via nonlinear systems}, Math. Oper. Res. \textbf{51} (2026), no.~2, 877--904. \href{https://doi.org/10.1287/moor.2024.0413}{doi:10.1287/moor.2024.0413}.
+\bibitem{fang}
+Y. Fang, \emph{The infinite horizon is worst for the two-choice i.i.d.\ prophet inequality}, \href{https://hexagonmath.org/pdf/2612.00548v1}{hexagon:2612.00548v1}, 2026.
+\bibitem{jmz}
+J. Jiang, W. Ma and J. Zhang, \emph{Tightness without counterexamples: A new approach and new results for prophet inequalities}, Math. Oper. Res. \textbf{51} (2026), no.~2, 956--987. \href{https://doi.org/10.1287/moor.2023.0221}{doi:10.1287/moor.2023.0221}.
+\bibitem{ordos}
+ORd\H{o}s Problems, \emph{Monotonicity in $T$ of the tight $k$-unit IID prophet ratio}, \href{https://ordos-problems.github.io/problems/kunit-prophet-iid-monotonicity-in-T.html}{Problem~58}, contributed by W. Ma.
+\end{thebibliography}
+\end{document}

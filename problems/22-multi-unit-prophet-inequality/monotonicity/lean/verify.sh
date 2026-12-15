@@ -34,6 +34,7 @@ for name, data in chain(finite(folder/'inputs.txt'), strip()):
     if src.read_bytes() != data.encode('utf-8'):
         raise SystemExit(f'{src} does not match the three-choice certificate')
 PYTHON
+python3 -I -B ../../large-budgets/anc/spline.py lean | cmp - Prophet58/BulkData.lean
 lake build
 lake env lean --version
 python3 -I -B - <<'PY'

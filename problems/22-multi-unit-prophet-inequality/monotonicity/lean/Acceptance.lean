@@ -99,6 +99,20 @@ example (T : ℕ) (ht : 3 ≤ T) :
       (1/(200*(T-2:ℝ)) + 1/(200*(T-1:ℝ))) < IID.ratioInf 3 T :=
   IID.three_limit.2.2 T ht
 
+example (k T : ℕ) (hk : 0 < k) (hn : k ≤ T)
+    (h : 10^8*((T:ℝ)+1) ≤ k*((T:ℝ)+1-k)) :
+    (71/10000*√(k*((T:ℝ)+1-k)/((T:ℝ)+1))-73/5) / (((T:ℝ)+1-k)*T) <
+      IID.ratioInf k T - IID.ratioInf k (T+1) := by
+  fail_if_success exact IID.bulk_gap hk hn h
+  exact IID.bulk_explicit hk hn h
+
+#check IID.bulk_explicit
+#check IID.bulk_gap
+#check IID.bulk_rational
+#check IID.bulk_decreasing
+#check IID.bulk_seeded
+#check IID.bulk_limit
+
 #check IID.three_choice
 #check IID.three_decreasing
 #check IID.three_seeded
@@ -367,3 +381,35 @@ example (T : ℕ) (ht : 3 ≤ T) :
 #print axioms Prophet58.Trio.enclose
 #print axioms Prophet58.IID.three_first
 #print axioms Prophet58.IID.three_finite
+
+#print axioms Prophet58.Bulk.residual_lower
+#print axioms Prophet58.Bulk.peak_bound
+#print axioms Prophet58.Bulk.mills_step
+#print axioms Prophet58.Bulk.edge_bound
+#print axioms Prophet58.Bulk.moment
+#print axioms Prophet58.Bulk.deficit_bound
+#print axioms Prophet58.Bulk.Normal.endpoints
+#print axioms Prophet58.Bulk.Normal.support
+#print axioms Prophet58.Bulk.Normal.profile
+#print axioms Prophet58.Bulk.passed
+#print axioms Prophet58.Bulk.rational_profile
+#print axioms Prophet58.Bulk.clock_max
+#print axioms Prophet58.Bulk.clock_step
+#print axioms Prophet58.Bulk.balance
+#print axioms Prophet58.Bulk.combine
+#print axioms Prophet58.Bulk.walk
+#print axioms Prophet58.Bulk.root_bound
+#print axioms Prophet58.Bulk.second
+#print axioms Prophet58.Bulk.pooled
+#print axioms Prophet58.Bulk.cost_bound
+#print axioms Prophet58.Bulk.effective_margin
+#print axioms Prophet58.Bulk.explicit
+#print axioms Prophet58.Bulk.compare
+#print axioms Prophet58.Bulk.increment_bound
+#print axioms Prophet58.Bulk.improved
+#print axioms Prophet58.IID.bulk_explicit
+#print axioms Prophet58.IID.bulk_gap
+#print axioms Prophet58.IID.bulk_decreasing
+#print axioms Prophet58.IID.bulk_rational
+#print axioms Prophet58.IID.bulk_seeded
+#print axioms Prophet58.IID.bulk_limit
