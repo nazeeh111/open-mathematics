@@ -34,7 +34,7 @@ The index covers 41 numbered questions and four unnumbered questions. [20 · Res
 | [24](#m24) | P versus NP | [Open · robust retrieval bounds](problems/24-p-vs-np/) |
 | [27](#m27) | Alon–Jaeger–Tarsi nowhere-zero vector conjecture | [Partial results](problems/27-alon-jaeger-tarsi/) |
 | [28](#m28) | Catch-Up optimal draw | — |
-| [29](#m29) | Minimum modulus for unique multiset sums | — |
+| [29](#m29) | Minimum modulus for unique multiset sums | [Verified prior resolution · Renneson](problems/29-minimum-modulus/) |
 | [30](#m30) | Latin-square imbalance at orders 1 modulo 3 | [Open · attainment through 85, order 97 and general bounds](problems/30-latin-square-imbalance/) |
 | [31](#m31) | The real 6×3 Goreinov–Tyrtyshnikov–Zamarashkin problem | [Resolved in preprint · sharp bound and equality](problems/31-real-gtz/) |
 | [32](#m32) | Morley tetrahedra with four equal cross edges | — |
@@ -544,6 +544,8 @@ Determine whether every language accepted in nondeterministic polynomial time ha
 **Question.** Let $n\ge2$ and let $a_1,\ldots,a_n$ be distinct residues modulo a positive integer $N$. Suppose the only nonnegative integer vector satisfying $\sum_i k_i=n$ and $\sum_i k_i a_i\equiv\sum_i a_i\pmod N$ is $(1,\ldots,1)$. Must $N\ge2^n-2^{\lfloor\log_2 n\rfloor}$?
 
 **Scope and resolution.** Fonollosa’s Conjecture 1 ranges over all sets of residues in a cyclic group. A counterexample requires a set below the bound with uniqueness among all multisets of size $n$, including those with repeated elements.
+
+**Verified prior resolution.** Yes. [Robert Renneson’s Theorems 1.1 and 1.2](https://hexagonmath.org/pdf/2612.01482v1#page=1) give the exact minimum. Below $2^n$ every admissible modulus is $2^n-2^j$ for an integer $j\ge0$ with $2^j\le n$. The largest possible deficit is therefore $2^{\lfloor\log_2 n\rfloor}$. The [verification record](problems/29-minimum-modulus/) compares the full cyclic theorem with Fonollosa’s fixed binary construction and Inal’s separate minimum over finite abelian groups.
 
 **Sources:** [Fonollosa, Conjecture 1](https://arxiv.org/abs/2607.08366) · [Reference computations](https://github.com/jarfo/min-modulus) · [Problem statement](https://lefttosolve.com/p/Arxiv.2607.08366.min_modulus).
 
