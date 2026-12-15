@@ -30,6 +30,7 @@ import sparse
 import search
 import exposure
 import frontier
+import fourth
 import rigidity
 import single
 import third
@@ -59,6 +60,7 @@ SPARSE = {"One9": 1, "Both9": 2}
 SIX = {"Lift17": 17, "GreenA": 17, "GreenB": 17, "GreenC": 17,
        "Side371": 17, "Direct17": 17, "MateA17": 17, "Opp417": 17, "Opp517": 17,
        **{f"Cut{j}": 18 for j in range(3, 9)},
+       **{tag: 18 for tag in fourth.SHARED},
        "Wing": 18, "Cells": 18, "Mate17": 17, "Reach17": 17,
        "OddY": 18, "Joint": 18,
        "ProductA": 18, "ProductB": 18, "ProductC": 18}
@@ -83,6 +85,8 @@ def checker_tests():
 
 
 def generate(name):
+    if name in fourth.DIRECT:
+        return instance(18, fourth.prefixes()[fourth.DIRECT[name]], 10)
     if name in levels.CASES:
         return levels.instance(name)
     if name in skeleton.CASES:
@@ -129,7 +133,7 @@ def verify_case(name):
     print(f"{name}: verified empty clause after {additions} additions, {hints} hints", flush=True)
 
 
-NAMES = (tuple(skeleton.CASES) + tuple(trajectories.CASES) +
+NAMES = (tuple(fourth.DIRECT) + tuple(skeleton.CASES) + tuple(trajectories.CASES) +
          tuple(trajectories.REPAIRS) + tuple(distance.CASES) + tuple(SELECTORS) + tuple(SPARSE) +
          tuple(levels.CASES) +
          sparse.CASES + partition.CASES + rows.CASES + tuple(orders.CASES) +

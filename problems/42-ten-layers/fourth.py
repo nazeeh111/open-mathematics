@@ -20,6 +20,8 @@ from suffix import outputs
 ROOT = Path(__file__).resolve().parent
 LIMIT = 500
 TOTAL = 188
+DIRECT = {f"Cut{j}": j for j in (10, 11, 12, 13, 14, 17)}
+SHARED = ('Group382', 'Group433')
 
 
 def records():
@@ -68,7 +70,8 @@ def links(sets, expected=None):
     known = lowcuts.targets()
     tests = {"Compact" if tag == "compact18" else tag: image
              for tag, image in known.items() if tag != "Cut9"}
-    for tag in ("ProductA", "ProductB", "ProductC"):
+    tests.update((name, sets[k]) for name, k in DIRECT.items())
+    for tag in ("ProductA", "ProductB", "ProductC", *SHARED):
         tests[tag] = words(tag, 18)
     relation = set()
     direct = defaultdict(set)
@@ -101,7 +104,7 @@ def frontier(sets, expected=None):
             "nontransitive strict inclusion list")
     blocked = set(direct) | {b for a, b in relation if a in direct}
     unresolved = minimal - blocked
-    require((len(relation), len(minimal), len(blocked), len(unresolved)) == (47, 148, 34, 127),
+    require((len(relation), len(minimal), len(blocked), len(unresolved)) == (47, 148, 75, 100),
             "wrong frontier")
     # Only inclusion-minimal unblocked cases need a search. A larger image
     # may still be undecided. The status 'covered' refers to this implication.
@@ -129,7 +132,7 @@ def inclusions(sets):
     require(sum(len(s) < len(t) for s in sets for t in sets) == 16642, "pair count")
     require(frontier(sets, result) == (ROOT/"fourth-frontier.txt").read_text(encoding="ascii"),
             "fourth-layer frontier differs")
-    print("16,642 pairs, 47 proper inclusions, 148 minimal classes, 127 still open.", flush=True)
+    print("16,642 pairs, 47 proper inclusions, 148 minimal classes, 100 still open.", flush=True)
 
 
 def witnesses():

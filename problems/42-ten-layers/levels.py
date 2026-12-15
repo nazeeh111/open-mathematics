@@ -75,7 +75,7 @@ def generate(n, prefix, d, holes):
     return f, order, len(X)
 
 ROOT = Path(__file__).resolve().parent
-CASES = {"Levels6": ("four18", 6, 3)}
+CASES = {"Levels5": ("four18", 5, 3), "Levels6": ("four18", 6, 3)}
 
 
 def instance(name):
