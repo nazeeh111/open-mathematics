@@ -34,6 +34,9 @@ jobs:
           python3 -BO ../profile/code/shape.py
           python3 -BO ../profile/code/bias.py
           python3 -BO ../profile/code/phase.py
+          python3 -BO ../log-depth/code/check.py
+          python3 -BO ../log-depth/code/variations.py
+          echo "::notice title=Checked input::$(git rev-parse HEAD) on $(uname -s)"
       - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
         with:
           lake-package-directory: problems/23-decision-tree-learning/barrier/lean
@@ -50,7 +53,7 @@ jobs:
           lake --version
           mapfile -t roots < <(sed -n 's/^import \(Mathlib\.[a-zA-Z0-9_.]*\)$/\1/p' Barrier/*.lean Direct/*.lean Profile/*.lean | sort -u)
           if ! lake exe cache get "${roots[@]}"; then echo "Falling back to compilation"; fi
-      - name: Compile both proofs
+      - name: Compile the project proofs
         run: |
           set -euxo pipefail
           if ! lake build Barrier Direct Profile 2>&1 | tee "$RUNNER_TEMP/build.log"; then
@@ -70,13 +73,13 @@ jobs:
       - name: Typecheck independent formulations and report axioms
         run: |
           set -euo pipefail
-          for file in Acceptance DirectAcceptance AdaptiveAcceptance LengthAcceptance ProfileAcceptance; do
+          for file in Acceptance DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance ProfileAcceptance; do
             if ! lake env lean -DwarningAsError=true "$file.lean" 2>&1 | tee "$RUNNER_TEMP/$file.log"; then
               echo "::error title=$file::$(head -c 2100 "$RUNNER_TEMP/$file.log" | tr '\n' ' ')"
               exit 1
             fi
           done
-          for file in DirectAcceptance AdaptiveAcceptance LengthAcceptance ProfileAcceptance; do
+          for file in DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance ProfileAcceptance; do
             echo "::notice title=$file::$(grep '\.accepted' "$RUNNER_TEMP/$file.log" | head -1)"
           done
       - name: Replay safe declarations and run the original smoke tests
@@ -86,6 +89,7 @@ jobs:
             echo "::error title=Replay::$(tail -c 2100 "$RUNNER_TEMP/replay.log" | tr '\n' ' ')"
             exit 1
           fi
+          echo "::notice title=Replayed endpoints::$(grep -E '^Replayed (Direct[.](uniform_|Batch[.]realized|Rankings[.]short|Pivots[.]refine_affine)|Profile[.]Private[.]cubic)' "$RUNNER_TEMP/replay.log" | tr '\n' ' ')"
           echo "::notice title=Kernel replay::$(grep 'safe declarations from' "$RUNNER_TEMP/replay.log")"
           echo "::notice title=Transitive audit::$(grep 'Transitive axioms' "$RUNNER_TEMP/replay.log")"
           lake env lean -DwarningAsError=true --run Smoke.lean | tee "$RUNNER_TEMP/smoke.log"

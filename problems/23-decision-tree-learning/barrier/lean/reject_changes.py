@@ -36,6 +36,8 @@ if __name__ == "__main__":
     reject("LengthAcceptance.lean", "w^4 * (Nat.log 2 L + 1)^3 < L^4",
            "w^4 * (Nat.log 2 L + 1)^3 < L^3", TYPE_ERROR)
     reject("LengthAcceptance.lean", "C*d^4 ≤ j", "C*d^3 ≤ j", TYPE_ERROR)
+    reject("GateAcceptance.lean", "let w := 6*", "let w := 5*", TYPE_ERROR)
+    reject("GateAcceptance.lean", "2*S.card < live.card", "S.card < live.card", TYPE_ERROR)
     reject("ProfileAcceptance.lean", "47 * Fintype.card", "65 * Fintype.card", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))

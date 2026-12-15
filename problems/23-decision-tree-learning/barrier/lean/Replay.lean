@@ -45,6 +45,23 @@ private def targets : List Name := [
 ]
 
 private def directTargets : List Name := [
+  `Direct.Slots.unambiguous,
+  `Direct.Slots.room,
+  `Direct.Slots.propose,
+  `Direct.Slots.force_signals,
+  `Direct.Slots.force_mass,
+  `Direct.Pivots.expose_many,
+  `Direct.Pivots.refine_affine,
+  `Direct.Pivots.exceptional,
+  `Direct.Pivots.refine_bound,
+  `Direct.Rankings.heavy,
+  `Direct.Rankings.order,
+  `Direct.Rankings.permutation,
+  `Direct.Rankings.short,
+  `Direct.Batch.only_one,
+  `Direct.Batch.force_owner,
+  `Direct.Batch.charge_size,
+  `Direct.Batch.realized,
   `Direct.uniform_search,
   `Direct.uniform_interactive,
   `Direct.uniform_cnf,
