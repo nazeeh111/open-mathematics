@@ -13,6 +13,9 @@ namespace CheckGate
 set_option synthInstance.maxSize 7000
 set_option maxHeartbeats 2000000
 
+def Clear (m h b d : ℕ) (J : Type) (x : Input (Wire m h b d J)) : Prop :=
+  ∀ j, ∃ i ∈ (signalsBlock m h b d J).observe j, x i = false
+
 def Claim (a h : ℕ) : Prop :=
   let m := 2^a
   let b := m+m+(a+1)
@@ -27,17 +30,16 @@ def Claim (a h : ℕ) : Prop :=
       (∀ x ∈ C, ∀ y ∈ C, ∀ z ∈ C, (fun i => (x i ^^ y i) ^^ z i) ∈ C) →
       (∀ x : Input (Wire m h b d J), ∃! y, y ∈ C ∧ ∀ i ∉ S, y i = x i) →
       ∀ live : Finset (Owner m), 2*S.card < live.card →
-        (C.filter fun x => ∀ j, ∃ i ∈ (signalsBlock m h b d J).observe j, x i = false).card ≤
+        (C.filter (Clear m h b d J)).card ≤
           (C.filter fun x => ∃ u ∈ live, reads r e x u).card * 2^(b+d+w*(2*h))
 
 theorem accepted (a h : ℕ) : Claim a h := by
   let m := 2^a
   have eq : m+m = 2^(a+1) := by rw [pow_succ]; exact (Nat.mul_two m).symm
   have cap : (m+m)*2^(m+m) ≤ 2^(m+m+(a+1)) := by
-    rw [pow_add,← eq,mul_comm]
+    rw [pow_add 2 (m+m) (a+1),← eq,mul_comm]
   have name : (m+m)*m ≤ 2^(a+1+a) := by
     rw [pow_add,← eq]
-    exact le_rfl
   exact Direct.Batch.realized (Nat.pow_pos (by decide : 0 < 2)) cap name h
 
 #print axioms accepted
