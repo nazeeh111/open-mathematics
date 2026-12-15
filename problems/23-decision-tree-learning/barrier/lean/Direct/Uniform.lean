@@ -1,4 +1,4 @@
-import Direct.Calibrate
+import Direct.Dialogue
 import Direct.Grid
 import Mathlib.FieldTheory.Finite.GaloisField
 
@@ -67,5 +67,26 @@ theorem uniform_search (r : ℕ) :
   obtain ⟨s,v,b,a,scale⟩ := calibrate big
   obtain ⟨E,linear,code⟩ := make_code scale
   exact ⟨s,v,b,a,E,scale,linear,code,fun _ few cs => Parameters.following scale code few cs⟩
+
+/-- The implication for adaptive membership queries, with no syntactic
+validity or resource assumption on the behavior outside the successful
+event. The finite dialogue can be unfolded separately for every fixed
+tape of a time-bounded randomized machine. -/
+theorem uniform_interactive (r : ℕ) :
+    ∃ m₀ : ℕ, ∀ m ≥ m₀,
+      ∃ (s : Parameters) (v b a : ℕ) (E : s.Vectors m),
+        Scale m r s v b a ∧
+        (∀ x y i, E (x+y) i = E x i + E y i) ∧ Parameters.Correctable E ∧
+        ∀ c ≤ (2*m)^3, ∀ cs : Fin c → Clause (Fin m),
+          Parameters.Interactive E cs (leafExponent r s.n) v b := by
+  obtain ⟨m₀,all⟩ := uniform_search r
+  refine ⟨m₀,?_⟩
+  intro m large
+  obtain ⟨s,v,b,a,E,scale,linear,repair,works⟩ := all m large
+  have pos : 0 < s.n := by
+    obtain ⟨d,eq⟩ := scale.dimension
+    rw [eq]; exact Nat.pow_pos (by decide)
+  exact ⟨s,v,b,a,E,scale,linear,repair,
+    fun c few cs => Parameters.interactive_of_works (works c few cs) pos⟩
 
 end Direct

@@ -191,6 +191,14 @@ class Oracle:
         if any(i not in range(self.cover.rows) for i in selected) or self.cover.missed(selected):
             raise ValueError("not a cover")
 
+        return self.compile_selection(selected, cutoff)
+
+    def compile_selection(self, selection, cutoff=0):
+        """Report a success only if met by the selected rows, or below cutoff."""
+        selected = tuple(sorted(set(selection)))
+        if any(i not in range(self.cover.rows) for i in selected):
+            raise ValueError("unknown row")
+
         def pointer(i, j=0, value=0):
             if j == self.b:
                 if value >= len(self.terms) or i not in self.cover.members[value]:

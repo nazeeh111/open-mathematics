@@ -11,7 +11,7 @@ open Direct
 set_option maxHeartbeats 1400000
 
 structure Sizes (m : ℕ) (s : Parameters) : Prop where
-  variables : m ≤ s.n
+  variablesFit : m ≤ s.n
   encoded : s.N ≤ s.n
   positions : s.g*s.H ≤ s.n
   table : 2^s.H*s.len ≤ s.n
@@ -23,8 +23,11 @@ theorem schedule_sizes {m u A L H : ℕ} (hu : 1024 ≤ u) (form : H = 2^(256*u)
     (lo : 256*u ≤ A) (hi : A ≤ 2*(256*u)) (div : A*L = H) (fit : m ≤ capacity u) :
     Sizes m (config u H A L) := by
   let s := config u H A L
-  have atSize : ∀ c ≤ (2*m)^3, s.Margins c :=
-    fun _ h => margins hu form lo hi div (clause_bound hu fit h)
+  have atSize : ∀ c ≤ (2*m)^3, s.Margins c := by
+    intro c h
+    apply margins hu form lo hi div
+    rw [form]
+    exact clause_bound hu fit h
   have large : 65536 ≤ H := by
     rw [form,show (65536:ℕ) = 2^16 by decide]; exact absorb (by omega)
   have hp : 0 < H := by omega
@@ -34,7 +37,10 @@ theorem schedule_sizes {m u A L H : ℕ} (hu : 1024 ≤ u) (form : H = 2^(256*u)
     have h := (atSize 0 (Nat.zero_le _)).precision
     change 4*2^(2*H^11) < s.n at h
     omega
-  have poly : H^34 ≤ s.n := (log_bound H 34).trans ((absorb (by omega)).trans lim)
+  have poly : H^34 ≤ s.n := by
+    apply (log_bound H 34).trans
+    apply LE.le.trans _ lim
+    exact absorb (by omega)
   have high := (Nat.pow_le_pow_right hp (by decide : (33:ℕ) ≤ 34)).trans poly
   have nbound : s.N ≤ H^33 := by
     change 16*A*H^32 ≤ _
@@ -53,13 +59,20 @@ theorem schedule_sizes {m u A L H : ℕ} (hu : 1024 ≤ u) (form : H = 2^(256*u)
   · have short : 16*L ≤ H := (Nat.mul_le_mul_right L (by omega : 16 ≤ A)).trans_eq div
     have h := Nat.mul_le_mul_left (2^H) (short.trans (below_two H).le)
     rw [← pow_add] at h
-    exact h.trans ((absorb (by omega)).trans lim)
+    change 2^H * (16*L) ≤ s.n
+    apply h.trans
+    apply LE.le.trans _ lim
+    exact absorb (by omega)
   · have first := large_pow large (by decide : (2:ℕ) < 5)
     have second := large_pow large (by decide : (3:ℕ) < 5)
     change 2^(H^2*H+3*H^2) ≤ s.n
-    exact (absorb (by linarith only [first,second,Nat.zero_le (H^5)])).trans size
+    apply LE.le.trans _ size
+    apply absorb
+    linarith only [first,second,Nat.zero_le (H^5)]
   · have j : 2^(16*u) ≤ H := by rw [form]; exact absorb (by omega)
-    exact (absorb (j.trans (by omega))).trans lim
+    change 2^(2^(16*u)) ≤ s.n
+    apply LE.le.trans _ lim
+    exact absorb (j.trans (by omega))
   intro c few
   have rare := (atSize c few).rare
   change 2*s.names c ≤ 2^(H^5) at rare

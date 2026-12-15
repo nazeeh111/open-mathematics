@@ -45,6 +45,10 @@ private def targets : List Name := [
 
 private def directTargets : List Name := [
   `Direct.uniform_search,
+  `Direct.uniform_interactive,
+  `Direct.Dialogue.request_bound,
+  `Direct.Dialogue.same_history,
+  `Direct.Parameters.interactive_of_works,
   `Direct.make_code,
   `Direct.calibrate,
   `Direct.Numeric.margins,

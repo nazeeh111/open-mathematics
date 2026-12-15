@@ -68,7 +68,10 @@ jobs:
         run: |
           set -euxo pipefail
           lake env lean -DwarningAsError=true Acceptance.lean
-          lake env lean -DwarningAsError=true DirectAcceptance.lean | tee "$RUNNER_TEMP/claim.log"
+          if ! lake env lean -DwarningAsError=true DirectAcceptance.lean 2>&1 | tee "$RUNNER_TEMP/claim.log"; then
+            echo "::error title=Acceptance::$(head -c 1900 "$RUNNER_TEMP/claim.log" | tr '\n' ' ')"
+            exit 1
+          fi
           grep -F 'CheckDirect.accepted' "$RUNNER_TEMP/claim.log"
           echo "::notice title=Axiom audit::$(grep 'CheckDirect.accepted' "$RUNNER_TEMP/claim.log")"
           if grep -E 'sorryAx|ofReduceBool|ofReduceNat' "$RUNNER_TEMP/claim.log"; then exit 1; fi
@@ -78,6 +81,9 @@ jobs:
       - name: Replay safe declarations in a clean kernel and execute the original smoke test
         run: |
           set -euxo pipefail
-          lake env lean -DwarningAsError=true --run Replay.lean --direct | tee "$RUNNER_TEMP/replay.log"
+          if ! lake env lean -DwarningAsError=true --run Replay.lean --direct 2>&1 | tee "$RUNNER_TEMP/replay.log"; then
+            echo "::error title=Replay::$(tail -c 1900 "$RUNNER_TEMP/replay.log" | tr '\n' ' ')"
+            exit 1
+          fi
           echo "::notice title=Kernel replay::$(grep 'safe declarations from' "$RUNNER_TEMP/replay.log")"
           lake env lean -DwarningAsError=true --run Smoke.lean

@@ -4,7 +4,7 @@ Large cardinalities are stored by base-2 exponents. The script checks
 inequalities symbolically, without computing a truth table. The proof
 for all sufficiently large sizes is in direct-sat.tex.
 """
-from math import comb
+from math import comb, isqrt
 
 
 def require(test, message):
@@ -76,19 +76,55 @@ def stage(a):
                 log_verification_slack=log_k-log_charge)
 
 
-def multiplicity(m):
+def optimized_dimension(m):
+    """Least d >= 2 with d^2 ceil(log2 A) >= A, A = ceil(log2 m)."""
+    if m <= 2:
+        raise ValueError("m must exceed two")
+    a = (m-1).bit_length()
+    tau = (a-1).bit_length()
+    return max(2, isqrt((a-1)//tau) + 1)
+
+
+def tuned_parameters(m):
+    """Bit bounds for the alternative precision at the square-root rate."""
+    d, b, t, _, n, _ = multiplicity(m, optimize=True)
+    h = comb(t+d-1, d)
+    log_h0 = (16*h*b-1).bit_length()
+    log_locality_upper = 4 + (h-1).bit_length() + b + 2*log_h0
+    a = n.bit_length()-1
+    z = a//2
+    root = isqrt(z*(z+1).bit_length()-1) + 1
+    r = 8*root
+    # H^2 versus 3(J+1)^3 * locality * (2^17*(a+1)).
+    j_bits = 16*(r//256)
+    need = 2 + 3*(j_bits+1) + log_locality_upper + 17 + (a+1).bit_length()
+    return r, log_locality_upper, 2*r-need
+
+
+def multiplicity(m, optimize=False):
     """Actual integer length and dimension of the second erasure code."""
     if m <= 2:
         raise ValueError("the asymptotic parameter rule requires m>2")
-    d = 2
-    while d**4 < (m-1).bit_length():
-        d += 1
+    if optimize:
+        d = optimized_dimension(m)
+    else:
+        d = 2
+        while d**4 < (m-1).bit_length():
+            d += 1
     b, t = 1, d*d
-    while b*(1 << (b*d))*comb(4*d*d+d-1, d) < 16*m:
+    ceiling = comb(4*d*d+d-1, d)
+    while b*(1 << (b*d))*ceiling < 16*m:
         b += 1
     q = 1 << b
-    while b*q**d*comb(t+d-1, d) < 16*m:
-        t += 1
+    last = 4*d*d
+    while t < last:
+        mid = (t+last)//2
+        if b*q**d*comb(mid+d-1, d) >= 16*m:
+            last = mid
+        else:
+            t = mid+1
+    require(b*q**d*comb(t+d-1, d) >= 16*m, "capacity")
+    require(t == d*d or b*q**d*comb(t+d-2, d) < 16*m, "minimal t")
     h = comb(t+d-1, d)
     degree = q*t*(d-1)//d
     h0 = 1 << (16*h*b-1).bit_length()
@@ -112,3 +148,9 @@ if __name__ == "__main__":
     for m in sorted(cases):
         multiplicity(m)
     print(len(cases), "exact multiplicity dimensions checked")
+    powers = [*range(256, 4097, 16), 8192, 16384, 32768, 65536]
+    tuned = [x for e in powers for x in (2**e-1, 2**e, 2**e+1)]
+    for m in tuned:
+        r, bits, cap = tuned_parameters(m)
+        require(4*bits <= 3*r and cap > 0, "alternative precision parameters")
+    print(len(tuned), "retuned dimensions and locality bounds checked")

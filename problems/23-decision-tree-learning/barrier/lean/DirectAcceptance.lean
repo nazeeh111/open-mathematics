@@ -53,6 +53,9 @@ example : 3 * 22 ≥ 2 * 27 := by decide
 
 #print axioms accepted
 #print axioms Direct.uniform_search
+#print axioms Direct.uniform_interactive
+#print axioms Direct.Dialogue.request_bound
+#print axioms Direct.Dialogue.same_history
 #print axioms Direct.make_code
 #print axioms Direct.Numeric.margins
 #print axioms Direct.Numeric.schedule_sizes
