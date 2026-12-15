@@ -2,7 +2,38 @@
 
 [Nowhere-zero vectors and small hyperplane covers over the five-element field](nowhere-zero.pdf) by Nazeeh Abdul-Hadi proves the matrix conjecture through order seventeen, the one-extra-form assertion through rank fifteen over F₅, and two bounds for sparse hyperplane covers. [LaTeX](nowhere-zero.tex) · [Source package](nowhere-zero-arxiv.zip)
 
-## What the calculation establishes
+[Small supports and restricted grids in the Alon–Jaeger–Tarsi problem](supports.pdf) · [LaTeX](supports.tex) · [Self-contained arXiv package](supports-arxiv.zip) · [Order-eighteen certificates](pencils/README.md)
+
+### The order-eighteen reduction and the prime-field restriction
+
+The second paper starts from an assumed matrix failure and the first paper’s cover theorems. It excludes small two-dimensional supports by restricting the forms to affine planes and contracting actual subspaces. In Section 7, counting dependencies on the same subsets in a code and its dual eliminates the need for a separate numerical optimization. Section 8 forces at least 7,554 pencils supported on 13–15 coordinates, or at least 7,622 if the minimum distance is ten. No claim is made that these conditions have been shown inconsistent.
+
+From the problem directory or from `anc` of the second archive, run both integer checks with Python 3.11 or later.
+
+~~~sh
+python3 -I -B pencils/replay.py
+python3 -I -B pencils/audit.py
+~~~
+
+The ordered and triangular replays agree on all three numerators and both maximal charges. Both reject an added graph term in the distance-eleven file. The ordered check also verifies the affine line distributions and cyclic gaps. Separate fresh-context Codex reviews examined the contractions, the case of support twelve, the small-support counts, the dense-subspace argument and the Fourier claims. A review caught a potential undercount of secants through one marked point. The proof counts the secants at each such point separately. The bound still gives the required strict inequality. These are internal checks.
+
+Section 9 gives a common set of output hyperplanes for all one-coordinate enlargements and common rescalings of each specified grid. This set can change with the independent dilations, so the argument does not exclude an unrestricted cover. The fibre result there assumes a homogeneous obstruction chosen first by minimum length and then by maximum rank.
+
+For the optional Lean 4.19.0 checks, work in `lean` with `HigherWeights.olean` and `Higher.olean` built as below, or follow the self-contained instructions in the second archive.
+
+~~~sh
+export LEAN_PATH=.
+python3 -I emit_pencils.py | cmp - PencilWeights.lean
+lean -DwarningAsError=true -o PencilWeights.olean PencilWeights.lean
+lean -DwarningAsError=true -o Pencils.olean Pencils.lean
+python3 -I emit_eleven.py | cmp - ElevenWeights.lean
+lean -DwarningAsError=true -o ElevenWeights.olean ElevenWeights.lean
+lean -DwarningAsError=true Eleven.lean
+~~~
+
+All eight new `#print axioms` reports were empty. These check numerical inputs and comparisons. They do not formalize the enumeration algorithms, geometry, Fourier arguments or deductions from a matrix. Run `python3 -I -B package_supports.py` to rebuild the archive. Three pdfLaTeX passes from a fresh extraction with shell escape disabled produced the distributed PDF. All 23 pages were inspected.
+
+## What the order-seventeen calculation establishes
 
 The coordinate forms and the rows of A are two labelled bases. A witness for their union is evaluation at precisely the vector required in the problem. In a failure, the full-weight cell of the evaluation code vanishes. The paper proves the required distances and intersection restrictions before using code counts. In rank eleven with two surplus labels the arithmetic requires at least 178 five-circuits against an upper bound of 27. In rank thirteen with one surplus label the corresponding bounds are 104 and 35. In order sixteen they are 60 and 49. The next three bounds are 77 against 40 in rank fourteen with one extra label, 90 against 65 in rank twelve with two surplus labels, and 86 against 56 in matrix order seventeen. In the matrix calculations the upper triangle counts each five-circuit twice after averaging orientations. In the unsymmetrized calculations a five-circuit gives four dual words. In rank fifteen with one extra label the 15+11+5 split requires 45 five-circuits, while point incidences allow at most 43. The proof for larger fields uses the nonprime-field theorem of Alon–Tarsi and Yu’s bound.
 
@@ -50,7 +81,7 @@ Rechecks of arXiv, GitHub repositories and the public [Left to Solve](https://le
 
 ## Contributions
 
-Nazeeh Abdul-Hadi selected and directed the problem, specified the starting dimension, the one-extra-form reduction and the rational realizability question, and requested independent verification, formal checks and publication. OpenAI Codex developed the arguments and computational certificates in this continuation, implemented and ran the checks, performed the bounded reviews and prepared the manuscript. The underlying literature and prior project revisions are credited in the paper.
+Nazeeh Abdul-Hadi selected and directed the problem, specified the starting dimension, the one-extra-form reduction and the rational realizability question, and requested independent verification, formal checks and publication. OpenAI Codex developed the arguments and computational certificates in this continuation, implemented and ran the checks, performed the bounded reviews and prepared both manuscripts. The underlying literature and prior project revisions are credited in the paper.
 
 ## Earlier verification record, 11 December 2026
 

@@ -531,7 +531,7 @@ Determine whether every language accepted in nondeterministic polynomial time ha
 
 **Sources:** [Problem statement](https://lefttosolve.com/p/opg-a-nowhere-zero-point-in-a-linear-mapping) · [Finite-field results](https://arxiv.org/abs/2604.26320) · [August 2026 preprint](https://www.preprints.org/manuscript/202608.1194).
 
-**Partial results.** [Existence holds through dimension seventeen over every eligible field](problems/27-alon-jaeger-tarsi/nowhere-zero.pdf). The one-extra-form theorem over F₅ reaches rank fifteen. [Source and certificates](problems/27-alon-jaeger-tarsi/nowhere-zero-arxiv.zip) · [Verification scope](problems/27-alon-jaeger-tarsi/verification.md)
+**Partial results.** [Existence holds through dimension seventeen over every eligible field](problems/27-alon-jaeger-tarsi/nowhere-zero.pdf). The one-extra-form theorem over F₅ reaches rank fifteen. [Source and certificates](problems/27-alon-jaeger-tarsi/nowhere-zero-arxiv.zip) · [The second preprint](problems/27-alon-jaeger-tarsi/supports.pdf) forces at least 7,554 small two-dimensional subcodes in any order-eighteen failure over F₅ and restricts affine covers at 19, 23, 29 and 31. [Source package](problems/27-alon-jaeger-tarsi/supports-arxiv.zip) · [Verification scope](problems/27-alon-jaeger-tarsi/verification.md)
 
 <a id="m28"></a>
 

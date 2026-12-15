@@ -6,6 +6,10 @@
 
 The [preprint](nowhere-zero.pdf) gives the proof from the matrix statement through the finite inequalities. Run `python3 -I -B check_higher.py` here or in the archive’s `anc` directory with Python 3.11 or later. All certificate checks use the standard library. Lean 4 verifies numerical inputs to the paper. The geometric deductions remain informal.
 
+[Small supports and restricted grids in the Alon–Jaeger–Tarsi problem](supports.pdf) · [LaTeX](supports.tex) · [Self-contained arXiv package](supports-arxiv.zip) · [Order-eighteen certificates](pencils/README.md)
+
+A counterexample of order eighteen over F₅ would have minimum graph-code distance nine or ten. At least **7,554** two-dimensional subcodes would have support of size 13–15, and none could have smaller support. In arbitrary dimension the second paper proves restrictions on affine covers over 19, 23, 29 and 31. At 31, for example, fewer than 0.669n output hyperplanes must cover a specified product of sixteen-letter sets, even with any one coordinate allowed all nonforbidden values. The covering subfamily can depend on the dilations of the sets.
+
 ## Known range
 
 Alon and Tarsi proved the assertion over nonprime fields of the stated sizes. Nagy and Pach proved the result for primes above 61 except 79. Their April 2026 note proposes a sufficient group-ring conjecture. The December preprint by [Peng and Wu](https://github.com/zxcipo753/alon-jaeger-tarsi-all-primes-at-least-37/tree/2e069587999e6eb9169818ad57d84a95aedbe86b) proves it for **all primes at least 37**, including 79. The verification record describes the proof check and certificate replay. The [companion preprint by Wu and Peng](https://github.com/zxcipo753/alon-jaeger-tarsi-below-thirty-seven-barriers-and-codes/tree/c0672ffcbff6ce13cbb7d13d96ad0fa08e44a9e6) gives further affine bounds. The remaining unbounded prime cases found in this search are **5, 7, 11, 13, 17, 19, 23, 29 and 31**.
