@@ -9,7 +9,7 @@ esac
 tree=$(mktemp -d "$PWD/replay.XXXXXX")
 echo "Writing only to $tree"
 export LEAN_PATH="$tree:${LEAN_PATH:-}"
-for module in ChainPacking PathBridge Splice DenseCuts Intervals Estimates RankGap Backwards RunMoment ShortReturns Components Marked ScoreGram MarkedTest ScoreInterval Accept; do
+for module in ChainPacking PathBridge Splice DenseCuts Intervals Estimates RankGap Backwards RunMoment ShortReturns Components Marked ScoreGram MarkedTest ScoreInterval ScaleCut BalanceSigns Accept; do
     echo "$module"
     lean -o "$tree/$module.olean" "$module.lean" > "$tree/$module.log" 2>&1 || {
         cat "$tree/$module.log"
@@ -21,4 +21,4 @@ for module in ChainPacking PathBridge Splice DenseCuts Intervals Estimates RankG
     fi
 done
 diff -u axioms.txt "$tree/Accept.log"
-echo "Compiled all sixteen modules and matched the axiom report."
+echo "Compiled all eighteen modules and matched the axiom report."

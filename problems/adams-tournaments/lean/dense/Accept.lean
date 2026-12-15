@@ -1,3 +1,4 @@
+import BalanceSigns
 import MarkedTest
 import ScoreInterval
 import Components
@@ -110,3 +111,10 @@ example {n : ℕ} (adj : Fin n → Fin n → Prop)
 #print axioms Adam.Marked.quick_test
 #print axioms Adam.Score.interval_bound
 #print axioms Adam.Score.rounded_margin
+#print axioms Adam.ScaleCut.margin_bound
+#print axioms Adam.ScaleCut.scaling_bound
+#print axioms Adam.GapPair.pin
+#print axioms Adam.GapPair.check₀
+#print axioms Adam.GapPair.check₁
+#print axioms Adam.GapPair.score_pos
+#print axioms Adam.GapPair.score_neg

@@ -10,7 +10,7 @@ gives a strict decrease in the number of simple directed cycles of length **at l
 
 **A choice independent of the exterior.** Compute the scores within a module $H$ satisfying these hypotheses. Every selected arc decreases the total number of cycles in every tournament containing $H$ as a module. All upper tails weakly decrease. The sign is strict through threshold $|H|$, and at all thresholds if the ambient tournament is strong. This extends the existence result in [Theorem 9.4](dense-cuts.pdf) to an explicit set of arcs.
 
-Reversing $i\to j$ removes a net $1+d_j-d_i$ triangles. Computing all scores and scanning the arcs therefore gives a quadratic-time rule. The proposal to use a maximum score difference already occurs in the [public research notes](https://lefttosolve.com/p/opg-adams-conjecture/agent.txt), in the discussion by @perturbedmuffin referring to suggestion C2. The result here is a proof for the stated large nearly regular regime, with a small relative tolerance. The general rule is unresolved in this work.
+Reversing $i\to j$ removes a net $1+d_j-d_i$ triangles. Computing all scores and scanning the arcs therefore gives a quadratic-time rule. The proposal to use a maximum score difference already occurs in the [public research notes](https://lefttosolve.com/p/opg-adams-conjecture/agent.txt), in the discussion by @perturbedmuffin referring to suggestion C2. The result here is a proof for the stated large nearly regular regime, with a small relative tolerance. The [paired construction](gap-pair.md) disproves this rule without the near-regularity assumption, even when the maximizing arc is unique and the tournament is prime.
 
 ## Argument and checks
 

@@ -97,6 +97,37 @@ estimates and tie to cycles are written proofs.
         data = EXAMPLES + ("score-certificate.py", "score-certificate.txt",
                            "score-modules.py", "score-modules.txt")
         lean = ("ScoreGram.lean", "ScoreInterval.lean")
+    elif base == "gap-pair":
+        note = """Use Python 3.10 or later with assertions enabled in this directory.
+
+python3 -B gap-pair.py > pair.out
+diff -u gap-pair.txt pair.out
+python3 -B gap-contraction.py > contraction.out
+diff -u gap-contraction.txt contraction.out
+python3 -B gap-labels.py > labels.out
+diff -u gap-labels.txt labels.out
+
+This verifies the rational sign bounds and constructs both tournaments
+of order 6221. For complete adjacency data at any positive parameter m:
+
+python3 -B gap-pair.py --parameter 1 --output labelled
+
+The binary files store outgoing masks on consecutive zero-based labels.
+Each row uses ceil(n/8) bytes, least significant byte first. The i-th
+row has bit j set precisely when i beats j. The sign proof is asymptotic
+and does not assign cycle signs to the first member of the family.
+""" + LEAN + """
+export LEAN_PATH="$PWD:$LEAN_PATH"
+lean -o ScaleCut.olean ScaleCut.lean
+lean BalanceSigns.lean
+
+The Lean files check the marginal error argument and the two limiting
+signs under the defining scaling equations. The scaling existence
+argument, asymptotic estimate and graph construction are written proofs.
+"""
+        data = ("gap-pair.py", "gap-pair.txt", "gap-contraction.py",
+                "gap-contraction.txt", "gap-labels.py", "gap-labels.txt")
+        lean = ("ScaleCut.lean", "BalanceSigns.lean")
     else:
         raise ValueError(base)
     files["anc/README.txt"] = note.encode()
@@ -122,7 +153,7 @@ def archive(files):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("paper", choices=["components", "score-gaps"])
+    parser.add_argument("paper", choices=["components", "score-gaps", "gap-pair"])
     parser.add_argument("--work", type=Path, default=ROOT/".build")
     args = parser.parse_args()
     base = args.paper

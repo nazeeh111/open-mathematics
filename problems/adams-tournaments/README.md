@@ -26,6 +26,12 @@ Only $O(k)$ components can have at least $\log(10k)$ vertices. The directed cycl
 
 Write $g=\max_{i\to j}(d_j-d_i)$ for the maximum upward outdegree gap. In sufficiently large nearly regular tournaments, every arc of gap at least $499g/500$ decreases every upper tail of cycle lengths, including both the total and the Hamiltonian count. The same choice inside a module decreases the total in every exterior and every upper tail when the ambient tournament is strong. On [both prime examples](selection-basins.txt) the rule selects six arcs, each decreasing every individual length.
 
+## Why the maximum score gap can fail
+
+[Paper](gap-pair.pdf) · [LaTeX](gap-pair.tex) · [Source bundle](gap-pair-arxiv.tar.gz) · [Construction and checks](gap-pair.md)
+
+There are arbitrarily large pairs of strong prime tournaments with the same labelled outdegrees and the same unique arc maximizing the drop in triangles. The two endpoints have identical neighborhoods in both tournaments. Reversing this arc increases every upper tail of cycle lengths in one tournament and decreases every upper tail in the other. This holds for every arc within four percent of the maximum gap. The [two complete constructions](gap-pair.py) disprove the general score rule. Other arcs still decrease the total in both.
+
 ## Local conditions in an arbitrarily large tournament
 
 [Follow-up paper](unbounded-shores.pdf) · [LaTeX](unbounded-shores.tex) · [Source and tests](unbounded-shores-arxiv.tar.gz) · [Verification](unbounded-shores.md)

@@ -18,6 +18,8 @@ The [acceptance file](Accept.lean) uses the original finite tournament relation 
 * [Marked.lean](Marked.lean) proves the signed formula for the change at an arbitrary arc by grouping the nonempty interior words of simple paths. It starts from the same set of cycles as the original statement. The formula applies at every order. No enumeration is assumed in this argument.
 * [MarkedTest.lean](MarkedTest.lean) derives the shortcut and return expression, strict positivity of every interior weight, the extra return forced by the score order and two sufficient numerical tests. Its conclusion compares the actual cycle sets. The search for a suitable mark and the exhaustive optimization over all orientations are outside Lean.
 * [ScoreInterval.lean](ScoreInterval.lean) verifies the uniform quadratic bound on the entire interpolation interval and the rational margin after rounding.
+* [ScaleCut.lean](ScaleCut.lean) proves the margin error estimate on arbitrary finite row and column types by a cut in the row and column potentials. The difference of the two scalings is bounded entrywise by the sum of the absolute margin error bounds.
+* [BalanceSigns.lean](BalanceSigns.lean) checks both rational tables in the [paired examples](../../gap-pair.pdf) and proves the strict bounds on the two limiting coefficients for any positive scaling with the indicated margins. The weights are $s_i s_j H_{ij}$, and both factors in each product are expressed in units of $10^{-12}$. The construction, scaling existence, uniform error estimate as the order grows and the application to cycles are written proofs.
 
 The weighted and numerical lemmas are implications with their hypotheses displayed. Establishing those hypotheses in the analytic and counting arguments is part of the written paper. The complex asymptotics, rectangular decompositions, general separator and dispersed-cut counts, and exhaustive computations have **not** been formalized. These files do not prove the unrestricted conjecture.
 
@@ -31,7 +33,7 @@ lake exe cache get
 lake env sh replay.sh
 ```
 
-With a matching Lean 4.33.1 toolchain and compiled mathlib plus its dependencies already on `LEAN_PATH`, run `sh replay.sh` directly. This is the route used for the recorded check. The [script](replay.sh) builds the local modules in dependency order into a fresh directory, rejects unexpected output and checks the full [axiom report](axioms.txt). The 59 printed declarations use only `propext`, `Classical.choice` and `Quot.sound`. No challenge declaration, `sorry`, custom axiom or native decision procedure is used here.
+With a matching Lean 4.33.1 toolchain and compiled mathlib plus its dependencies already on `LEAN_PATH`, run `sh replay.sh` directly. This is the route used for the recorded check. The [script](replay.sh) builds the local modules in dependency order into a fresh directory, rejects unexpected output and checks the full [axiom report](axioms.txt). The 66 printed declarations use only `propext`, `Classical.choice` and `Quot.sound`. No challenge declaration, `sorry`, custom axiom or native decision procedure is used here.
 
 ## Attribution
 
