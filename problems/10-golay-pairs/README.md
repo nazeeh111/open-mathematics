@@ -12,6 +12,14 @@ At **164**, after imposing divisibility by 32, fifteen fixed lags suffice to rul
 
 [Paper](fourprime/fourprime.pdf) · [LaTeX](fourprime/fourprime.tex) · [arXiv package](fourprime/fourprime-arxiv.zip) · [Reproduction and Lean scope](fourprime/) · [All records](fourprime/certified/) · [Status and credit](status-2026-12-14.md)
 
+## What the congruence lattice determines
+
+For any short solution, its common support is determined up to translation and reversal by the Hermitian form of the congruence. The classification covers positive definite unimodular forms of rank two over the integral Laurent ring that represent two. An explicit construction also gives examples of arbitrarily large minimum.
+
+For a hypothetical pair at **170**, the form at modulus 85 retains the mirror support. Its ordinary cyclic reductions at divisors of 170 depend only on the period.
+
+[Paper](hermitian/hermitian.pdf) · [LaTeX](hermitian/hermitian.tex) · [arXiv source](hermitian/hermitian-arxiv.zip) · [Proofs and verification](hermitian/) · [Lean support theorem](hermitian/SupportInvariant.lean)
+
 ## Primitive pairs through weight 19
 
 The classification has no length cutoff. There are 15 primitive classes at weight 16 and 12 at weight 17. Their largest reduced lengths are 29 and 33. A fixed weight-17 support and its reflection cover at most $17/18$ of an interval in a disjoint packing. This bound is sharp.
