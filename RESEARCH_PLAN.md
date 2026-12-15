@@ -23,7 +23,7 @@ The index covers 41 numbered questions and four unnumbered questions. [20 · Res
 | [09](#m09) | Complexity of 3×n map folding | [Resolved · NP-complete](problems/09-map-folding/) |
 | [10](#m10) | A new binary aperiodic Golay length | [Finite result · classified through 169](problems/10-golay-pairs/) |
 | [12](#m12) | LOCC discrimination of three maximally entangled states | [Resolved · at most three classical messages](problems/12-locc-triples/) |
-| [14](#m14) | NP membership of pallet loading | [Partial · exponential block-list lower bound](problems/14-pallet-loading/separated-vacancies.md) |
+| [14](#m14) | NP membership of pallet loading | [Partial · uniform waste bounds and short certificates](problems/14-pallet-loading/pallet.pdf) |
 | [15](#m15) | Two generators preserving group exponent | [Partial · verified through order 15,728,639 and structural criteria](problems/15-two-generator-exponent/) |
 | [16](#m16) | Hamiltonian tetrahedralizations | `problems/16-hamiltonian-tetrahedralization` |
 | [18](#m18) | Qubit minimum-output-entropy additivity | `problems/18-qubit-entropy-additivity` |
@@ -294,6 +294,8 @@ The [single reflected change theorem](problems/10-golay-pairs/swaps/swaps.pdf) p
 **Question.** Is the following pallet-loading decision problem in NP? Given positive binary-encoded integers $A,B,a,b,n$, can $n$ identical axis-aligned $a\times b$ rectangles fit in an $A\times B$ rectangle without interior overlap, allowing each rectangle a 90-degree rotation?
 
 **Resolution.** Exhibit certificates and a verifier whose lengths and running time are polynomial in the total input bit length, or establish a contrary classification under explicit complexity assumptions. Because $n$ is encoded in binary, listing all placements can be exponentially long. NP-hardness alone does not answer membership in NP.
+
+**15 December 2026.** The unrestricted question [remains open in the sources checked](problems/14-pallet-loading/prior-work.md). The [paper](problems/14-pallet-loading/pallet.pdf) proves uniform, order-sharp size conditions for Barnes’s bound, polynomial grid counts in the number of waste rectangles or the sum of the ratios to the long tile side, and exact tests for strips, normalized short tile side two and specific residue classes. A [Lean proof](problems/14-pallet-loading/lean/Normalize.lean) gives an equivalence on the original input under the two filling-sum and positive small-waste promises. [Source bundle](problems/14-pallet-loading/pallet-arxiv.tar.gz) · [Reproduction and limits](problems/14-pallet-loading/verification.md)
 
 **Partial result (29 November 2026).** The [entry 14 report and verified artifacts](problems/14-pallet-loading/) give a polynomial-time algorithm when the short pallet side is less than the sum of the tile sides, an exact algorithm parameterized by normalized height, and a counterexample to independent slice counts. General binary NP membership remains open.
 

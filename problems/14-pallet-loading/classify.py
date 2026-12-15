@@ -1,0 +1,160 @@
+"""Polynomial arithmetic tests for binary pallet loading.
+
+Print YES, NO, or UNKNOWN with the applicable proof. An UNKNOWN is never
+used as a rejection. Core dimensions and all witnesses use normalized units.
+The general NP question is unresolved.
+"""
+from argparse import ArgumentParser
+from dataclasses import asdict, dataclass
+import json
+import sys
+
+from bands import one_dimension, verify_bands
+from cyclic import (Grid, bar_bound, decide, footprint, normalized,
+                    representations, verify_array, verify_grids)
+from defect_family import Packing, Part, verify as check_parts
+from large import BUDGET, large_decide, separated_obstruction
+from one_vacancy import find_hole, one_vacancy_grids
+from period import fitting_height
+from strip import strip_grids
+from triangle import column_grids
+from two import two_grids
+
+
+@dataclass(frozen=True)
+class Answer:
+    result: str
+    proof: str
+    board: tuple[int, int]
+    witness: object = None
+
+
+def verify_recursive(A, B, a, b, n, packing):
+    """Bind an earlier recursive certificate to the requested board and count."""
+    W, H, a, b, _ = normalized(A, B, a, b, n)
+    if (type(packing) is not Packing or type(packing.parts) is not tuple
+            or type(packing.a) is not int or type(packing.b) is not int
+            or sorted((a,b)) != sorted((packing.a, packing.b)) or not packing.parts):
+        return False
+    def fields(t, size):
+        return type(t) is tuple and len(t)==size and all(type(x) is int for x in t)
+
+    for part in packing.parts:
+        if (type(part) is not Part or type(part.width) is not int
+                or type(part.height) is not int or type(part.children) is not tuple
+                or (part.tile is not None and not fields(part.tile,2))
+                or not all(fields(edge,3) for edge in part.children)):
+            return False
+    root = packing.parts[-1]
+    if root.width > W or root.height > H:
+        return False
+    try:
+        count, _ = check_parts(packing)
+    except (ValueError, TypeError, IndexError):
+        return False
+    return count >= n
+
+
+def classify(A, B, a, b, n):
+    original = (A, B, a, b, n)
+    W, H, a, b, _ = normalized(*original)
+    a, b = sorted((a, b))
+    # Longest paths in the two separation orders compact both dimensions.
+    W, H = fitting_height(W, a, b), fitting_height(H, a, b)
+    board = W, H
+    p = a*b
+    k = W*H - n*p
+    if k < 0:
+        return Answer("NO", "compacted area", board)
+
+    def layout(gs, proof):
+        if sum(g.columns*g.rows for g in gs) < n:
+            return Answer("NO", proof, board)
+        if not verify_grids(*original, gs):
+            raise ArithmeticError("grid certificate failed")
+        return Answer("YES", proof, board, gs)
+
+    if min(W,H) < b or a == b:
+        return layout(strip_grids(W,H,a,b), "single orientation")
+    if a == 2:
+        return layout(two_grids(W,H,a,b), "short side two")
+    if min(W,H) < 2*b:
+        return layout(strip_grids(W,H,a,b), "two end stacks")
+    if a == 1:
+        return Answer("YES" if large_bar(W,H,b,n) else "NO", "unit bars", board)
+    if min(W,H) >= BUDGET*p and W*H >= 5*a*(BUDGET*p)**2:
+        ok = large_decide(W,H,a,b,n)
+        return Answer("YES" if ok else "NO", "uniform Barnes range", board)
+    if k < footprint(W,H,a,b):
+        return Answer("NO", "bar lower bound on waste", board)
+    if k == 1:
+        hole = find_hole(W,H,a,b)
+        if hole is None:
+            return Answer("NO", "one vacancy", board)
+        boxes = one_vacancy_grids(W,H,a,b,*hole)
+        return layout([Grid(x,y,u,v,w//u,h//v) for x,y,w,h,u,v in boxes],
+                      "one vacancy")
+    if ((0 < k < a or 0 < k == bar_bound(W,H,a) == bar_bound(W,H,b))
+            and max(representations(W,a,b), representations(H,a,b)) <= 1):
+        witness = decide(W,H,a,b,n)
+        if witness is None:
+            return Answer("NO", "cyclic array criterion", board)
+        if not verify_array(*original, witness):
+            raise ArithmeticError("array certificate failed")
+        return Answer("YES", "cyclic array criterion", board, witness)
+    if ((0 < k < a or 0 < k == bar_bound(W,H,a) == bar_bound(W,H,b))
+            and min(representations(W,a,b), representations(H,a,b)) <= 1):
+        witness = one_dimension(W,H,a,b,n)
+        if witness is False:
+            return Answer("NO", "full-row bound", board)
+        if witness is not None:
+            if not verify_bands(*original,witness,board):
+                # A certificate describes an exact construction on the core.
+                # Damaged or incompatible original dimensions must never pass.
+                raise ArithmeticError("band certificate failed")
+            long_axis = H if witness.transpose else W
+            return Answer("YES", witness.method(long_axis)+" bands",board,witness)
+    if (separated_obstruction(W,H,a,b,n) or
+            separated_obstruction(H,W,a,b,n)):
+        return Answer("NO", "separated phases", board)
+    try:
+        gs = strip_grids(W,H,a,b)
+    except ValueError:
+        pass
+    else:
+        return layout(gs, "affine columns")
+    try:
+        gs = column_grids(W,H,a,b,transpose=W<H,require_triangle=True)
+    except ValueError:
+        pass
+    else:
+        return layout(gs, "triangle of column profiles")
+    for axis in (False, True):
+        gs = column_grids(W,H,a,b,transpose=axis)
+        if verify_grids(*original, gs):
+            return Answer("YES", "two grids", board, gs)
+    return Answer("UNKNOWN", "no applicable decision or witness", board)
+
+
+def large_bar(W, H, b, n):
+    return W*H >= b*n + bar_bound(W,H,b)
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    for name in ("A", "B", "a", "b", "n"):
+        parser.add_argument(name, type=lambda s: int(s, 0),
+                            help="positive decimal, 0b binary or 0x hexadecimal")
+    if hasattr(sys, "set_int_max_str_digits"):
+        # JSON includes the decimal form of potentially very large tile counts.
+        sys.set_int_max_str_digits(0)
+    args = parser.parse_args()
+    try:
+        result = classify(args.A, args.B, args.a, args.b, args.n)
+    except ValueError as exc:
+        parser.error(str(exc))
+    print(json.dumps(asdict(result), separators=(",", ":")))
+
+
+if __name__ == "__main__":
+    main()
