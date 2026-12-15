@@ -72,3 +72,7 @@ This checks the finite witness in a list model. It does not transfer that model 
 ## Interval bounds
 
 [IntervalShape.lean](IntervalShape.lean) checks the chord identity, the real inequality for a product of two unequal factors and the last scalar comparison. The [scope and replay](../interval-verify.md#lean-4) distinguish this from the interval decompositions, the flag classification and the arbitrary-order interpolation, which are written proofs.
+
+## Rank sums and the stable family
+
+[RankSlots.lean](RankSlots.lean) and [RankCode.lean](RankCode.lean) use actual rank permutations and stable bijections from SmallCases.lean. They prove the label properties, injection into ideals, and the two rank comparisons. [Mesh.lean](Marked/Mesh.lean) verifies the finite inequalities used for singleton contributions. The [commands and scope](../rank-verify.md#lean-4) separate these results from the structural and extremal proofs.

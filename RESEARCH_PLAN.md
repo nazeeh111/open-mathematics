@@ -736,6 +736,8 @@ The paper leaves IDs 0, 1, 2, 3, 4, 5, 7, 9 and 10 undecided. A [separate report
 
 **15 December 2026.** The [interval proof](problems/irving-leather-power-of-two/interval/paper.pdf) gives the conjectured bound for every ordering of the translations of any abelian group of power-of-two size. It also bounds the ideal count by a_k E/n² for histories with complete reach and power-of-two component sizes on every interval, allowing idle participants. The [250-matching obstruction and checks](problems/irving-leather-power-of-two/interval-verify.md) show why reaching all participants in the whole history is insufficient.
 
+**15 December 2026.** For all complete strict profiles at powers of two the canonical construction maximizes the [rank generating polynomial](problems/irving-leather-power-of-two/rank/paper.pdf) on 0 < q ≤ 1/2 and q ≥ 2. Its first differing coefficient is larger, with a sharp degree bound 2(n²−1)/3. The [Lean checks and replay](problems/irving-leather-power-of-two/rank-verify.md) include the reduction from actual preferences. The proof loses its extension bound at q = 1.
+
 **Open target.** Prove or disprove M(16) = 195,472 and the [full statement](problems/irving-leather-power-of-two/). The missing case is a different lattice. An upper bound must handle histories with no common grouping. A swap history at a power of two with antichain polynomial above (1+√3)^(n−1) at √3 would instead give counterexamples after sufficiently many doublings.
 
 <a id="star-chromatic-index"></a>
