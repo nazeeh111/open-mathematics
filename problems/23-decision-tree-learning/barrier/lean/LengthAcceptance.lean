@@ -45,6 +45,25 @@ theorem accepted (r d : ℕ) : Claim r d := by
   intro F
   exact ⟨F.length, (works F).1, fun e => ⟨fiber F e,(works F).2 e⟩⟩
 
+/-- The same instance works for a growing range of total work bounds.
+The constant C is the explicit one in the checked theorem. -/
+theorem accepted_rate (r k : ℕ) :
+    ∃ L₀, ∀ L ≥ L₀, ∃ (s : Parameters) (v b : ℕ) (E : s.Vectors (2*L+1)),
+      let C := 8*(Direct.Numeric.timeFactor*3+1)^4 + 2^28
+      let j := Nat.log 2 (Nat.log 2 s.n)
+      C*k^4 ≤ j ∧
+      (∀ d : ℕ, C*d^4 ≤ j → d ≤ r + j/2^28 ∧
+        ∃ h : ℕ, (s.n*L)^d ≤ 2^h ∧ h^4*(Nat.log 2 L+1)^3 < L^4) ∧
+      ∀ F : Formula L, Nonempty (Numbering F) ∧
+        ∀ e : Numbering F, Solves E F e (r+j/2^28) v b := by
+  obtain ⟨L₀,h⟩ := Direct.uniform_rate r k
+  refine ⟨L₀,?_⟩
+  intro L long
+  obtain ⟨s,v,b,a,E,_,fit,cost,works⟩ := h L long
+  exact ⟨s,v,b,E,fit,cost,works⟩
+
+#print axioms accepted_rate
+#print axioms Direct.uniform_rate
 #print axioms accepted
 #print axioms Direct.uniform_cnf
 #print axioms Direct.Chain.fiber

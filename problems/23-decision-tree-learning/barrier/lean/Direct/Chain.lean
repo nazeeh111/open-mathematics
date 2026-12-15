@@ -22,6 +22,12 @@ structure Formula (L : ℕ) where
 
 variable {L : ℕ} (F : Formula L)
 
+-- Keep the statement local. Forcing an imported lazy equation lemma
+-- here and in another branch would duplicate its name during replay.
+private theorem sat_triple {V : Type} (c : Clause V) (x : V → Bit) :
+    Sat c x ↔ x c.1.1 = c.1.2 ∨ x c.2.1.1 = c.2.1.2 ∨ x c.2.2.1 = c.2.2.2 :=
+  Iff.rfl
+
 abbrev Occ := (i : Fin F.clauses) × Fin (F.width i)
 abbrev Wires := Fin L ⊕ (Occ F ⊕ Unit)
 abbrev Rows := Bool ⊕ Occ F
@@ -91,8 +97,8 @@ theorem forward (x : Fin L → Bit) (ok : Holds F x) :
     have := j.isLt
     omega
   rintro (b|⟨i,j⟩)
-  · simp [Sat, triple, all, zero, extend]
-  simp only [triple, Sat]
+  · simp [sat_triple, triple, all, zero, extend]
+  simp only [triple, sat_triple]
   by_cases yes : x (F.literal i j).1 = (F.literal i j).2
   · exact Or.inr (Or.inl yes)
   by_cases pre : Prefix F x i j.val
@@ -118,13 +124,13 @@ theorem forward (x : Fin L → Bit) (ok : Holds F x) :
 
 theorem backward (w : Wires F → Bit)
     (ok : ∀ a, Sat (triple F a) w) : Holds F (original F w) := by
-  have sentinel : w (zero F) = 0 := by simpa [triple, Sat] using ok (.inl false)
+  have sentinel : w (zero F) = 0 := by simpa [triple, sat_triple] using ok (.inl false)
   intro i
   have pos : 0 < F.width i := by
     by_contra! h
     have empty : ∃ j, F.width j = 0 := ⟨i, by omega⟩
     have bad : (0:Bit) = 1 := by
-      simpa [triple, Sat, empty, sentinel] using ok (.inl true)
+      simpa [triple, sat_triple, empty, sentinel] using ok (.inl true)
     exact zero_ne_one bad
   by_contra! none
   have active : ∀ j : ℕ, j ≤ F.width i → j = 0 ∨ w (node F i j) = 1 := by
@@ -136,7 +142,7 @@ theorem backward (w : Wires F → Bit)
       let t : Fin (F.width i) := ⟨j,ht⟩
       have wrong : w (.inl (F.literal i t).1) ≠ (F.literal i t).2 := none t
       have link := ok (.inr ⟨i,t⟩)
-      simp only [triple, Sat, show t.val = j from rfl] at link
+      simp only [triple, sat_triple, show t.val = j from rfl] at link
       right
       by_cases z : j = 0
       · simpa only [if_pos z,sentinel,zero_ne_one,false_or,wrong] using link
@@ -167,13 +173,13 @@ theorem project (y : Fin (2*L+1) → Bit)
     (ok : ∀ i, Sat (compiled F e i) y) : Holds F (decode F e y) := by
   apply backward
   intro j
-  simpa only [compiled, Equiv.symm_apply_apply, rename, Sat, Function.comp_apply]
+  simpa only [compiled, Equiv.symm_apply_apply, rename, sat_triple, Function.comp_apply]
     using ok (e.row j)
 
 theorem lift (x : Fin L → Bit) (ok : Holds F x) :
     ∀ j, Sat (compiled F e j) (encode F e x) := by
   intro j
-  simpa only [compiled, encode, rename, Sat, Function.comp_apply, Equiv.symm_apply_apply]
+  simpa only [compiled, encode, rename, sat_triple, Function.comp_apply, Equiv.symm_apply_apply]
     using forward F x ok (e.row.symm j)
 
 /-- For every numbering, the passage to triples is exact on each
