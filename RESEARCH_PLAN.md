@@ -726,7 +726,9 @@ The paper leaves IDs 0, 1, 2, 3, 4, 5, 7, 9 and 10 undecided. A [separate report
 
 **11 December 2026.** The [computer-assisted proof](problems/irving-leather-power-of-two/paper.pdf) gives M(8) = 268 for complete strict rankings. Both marked halves inherit an exact cut rank. The [replay](problems/irving-leather-power-of-two/marked-cut.md) handles the residual ranks with 59 threshold comparisons. [Rankings and matchings](problems/irving-leather-power-of-two/schedules/best.json) · [Lean scope](problems/irving-leather-power-of-two/lean/README.md) · [Public reduction](https://github.com/lefttosolve2/open-math-agents/pull/18320).
 
-**Open target.** Prove or disprove M(16) = 195,472 and the [full statement](problems/irving-leather-power-of-two/). The [weighted cut bound](problems/irving-leather-power-of-two/marked-cut.md#beyond-eight) excludes small marked components at every larger power under a cost constraint. A single weight cannot be sharp at the canonical size-sixteen cut. The [recursive theorem](problems/irving-leather-power-of-two/recursive.md) uses a stronger structure.
+**14 December 2026.** Exactly six classes attain 268 among all complete strict profiles at eight. The [follow-up paper](problems/irving-leather-power-of-two/weighted/paper.pdf) gives the weighted bound and a sharp theorem for repeated substitutions with endpoint conditions. It also classifies every profile with the canonical stable lattice. At sixteen there are 2,373,632 such classes. [Computations and review](problems/irving-leather-power-of-two/weighted-verify.md) · [Orbit recurrence](problems/irving-leather-power-of-two/canonical-lattice.md).
+
+**Open target.** Prove or disprove M(16) = 195,472 and the [full statement](problems/irving-leather-power-of-two/). The missing case is a different lattice. An upper bound must handle histories with no common grouping. A swap history at a power of two with antichain polynomial above (1+√3)^(n−1) at √3 would instead give counterexamples after sufficiently many doublings.
 
 <a id="star-chromatic-index"></a>
 
