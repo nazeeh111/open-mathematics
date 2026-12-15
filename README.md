@@ -63,6 +63,8 @@ The [rank-two classification](problems/10-golay-pairs/hermitian/hermitian.pdf) r
 
 The [complementary-divisor theorem](problems/10-golay-pairs/energy170/energy170.pdf) gives descent for every first factor of norm 2 through 19. At 170, the disjoint-row congruences at 5 and 17 would require coefficient energies of at least 15 and 51. The [mean-three classification](problems/10-golay-pairs/spectra/spectra.pdf) restricts a solution at either threshold to one or three positive lags with nonzero autocorrelation sum.
 
+The [rotation theorem](problems/10-golay-pairs/rotations/rotations.pdf) classifies all lengths attainable with exactly two exceptional parameters. At odd part 85, at least three parameters need odd denominator factors, including a prime outside the length.
+
 At 164 two complete traversals of the balanced cases agree on 303 nonregular pairs of masks. [Lean 4](problems/10-golay-pairs/lean/Search164.lean) derives the reduction to length 82 or 22 cases and separately checks all 2,635 sign exclusions. [Certificates and reproduction](problems/10-golay-pairs/length164/reproduction.md) document which computations remain outside Lean. Earlier work gives [half-period descent](problems/10-golay-pairs/length164/descent.pdf) for lengths $4m$ with $m$ odd and [signed affine symmetry](problems/10-golay-pairs/odd-affine-symmetry.md) at every odd half-length greater than one.
 
 The [single reflected change theorem](problems/10-golay-pairs/swaps/swaps.pdf) proves that moving one agreement site to its reflection permits only lengths 4, 10 and 26 from the first half and only 4 and 10 from the even sites, for half-lengths greater than one.
