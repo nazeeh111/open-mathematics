@@ -34,7 +34,7 @@ Error is measured on $n$ independent uniform bits. The learner may make arbitrar
 
 The constant-error case remains open. In the signed construction, predicting just the tie bit already has vanishing error. There is a further obstacle. With the public incidence information on the satisfiable instances of the reduction, a [greedy algorithm](code/public_cover.py) can cover most reported successes and compile an ordinary tree in polynomial time at fixed error in the padded dimension. An arbitrary membership oracle need not supply these witnesses.
 
-At a fixed constant times logarithmic depth the tradeoff above bounds the output exponent. It leaves larger polynomial outputs open. These limitations are distinct from the [counterexample to the published greedy guarantee](mixed-depth.md).
+For general nonlinear graph output, the depth tradeoff here bounds the output exponent. The [subsequent paper](../log-depth/) handles all polynomial-size output trees and affine partitions at depth $\log_2 n$. It also supplies a short exact unambiguous DNF and the three expansions together. The [counterexample to the published greedy guarantee](mixed-depth.md) is separate from both reductions.
 
 ## Reproduction
 

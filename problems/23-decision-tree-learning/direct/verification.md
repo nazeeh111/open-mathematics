@@ -62,6 +62,7 @@ lake env lean -DwarningAsError=true Acceptance.lean
 lake env lean -DwarningAsError=true DirectAcceptance.lean
 lake env lean -DwarningAsError=true AdaptiveAcceptance.lean
 lake env lean -DwarningAsError=true LengthAcceptance.lean
+lake env lean -DwarningAsError=true GateAcceptance.lean
 lake env lean -DwarningAsError=true ProfileAcceptance.lean
 lake env lean -DwarningAsError=true --run Replay.lean all
 lake env lean -DwarningAsError=true --run Smoke.lean
@@ -70,7 +71,9 @@ python3 -BO reject_changes.py
 
 [The clean Linux run](https://github.com/nazeeh111/open-mathematics/actions/runs/49495512367/job/152372401224) used the [proof sources](https://github.com/nazeeh111/open-mathematics/tree/ff933c709eefdd02dd077c78d7f9ec7a18f0d2be/problems/23-decision-tree-learning/barrier/lean) and [reproduction workflow](https://github.com/nazeeh111/open-mathematics/blob/ff933c709eefdd02dd077c78d7f9ec7a18f0d2be/.github/workflows/verify-23.yml) of the same revision. It checked 1,612 safe declarations across 62 project modules. The earlier executable checks verified 1,024 labels, six search or compatibility checks and 12 list comparisons.
 
-All seven [negative controls](../barrier/lean/reject_changes.py) use temporary copies. Three SAT statements failed when their success numerator changed from 22 to 28. The length theorem failed upon replacing $L^4$ by $L^3$ in the strict comparison or $d^4$ by $d^3$ in the permitted range. The transfer failed with 65 in place of 47. Removing <code>Quot.sound</code> from the permitted list caused the transitive dependency check to fail as intended.
+The [later combined run](../log-depth/verification.md) also checked the logarithmic-depth paper’s one-batch theorem. It replayed 1,793 safe declarations in 71 modules and rejected two additional mutations. The figures in the previous paragraph refer to the earlier revision.
+
+All seven original [negative controls](../barrier/lean/reject_changes.py) use temporary copies. Three SAT statements failed when their success numerator changed from 22 to 28. The length theorem failed upon replacing $L^4$ by $L^3$ in the strict comparison or $d^4$ by $d^3$ in the permitted range. The transfer failed with 65 in place of 47. Removing <code>Quot.sound</code> from the permitted list caused the transitive dependency check to fail as intended.
 
 [Replay.lean](../barrier/lean/Replay.lean) reads local compiled modules as data, imports external dependencies alone at trust level zero, rejects local safe axioms and rechecks the safe declarations with Lean’s kernel. It collects their transitive axiom dependencies. The only ones found were <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>. Unsafe or partial compiler helpers are excluded from this replay. No proof uses <code>sorry</code>, an admitted lemma, a project axiom or <code>native_decide</code>. This check still trusts Lean, mathlib’s definitions and the stated translation from the mathematical problem.
 

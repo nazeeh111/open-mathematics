@@ -33,6 +33,14 @@ The earlier paper uses an iterated gate of Kushilevitz on a polynomial number of
 
 The earlier depth construction compares buckets of events. For exact SAT, the new argument retains only local tests on light masks. A short public list of rows per block then supplies an owner for each retained element. Its bundle is kept within one cluster. This permits an exact count of the second-round verification cost and the charge per coordinate, together with all three exact expansions. For every fixed positive integer $t$ the tradeoff is depth $3t\log n$ and output cap $n^{t/32768}$. The arbitrary polynomial-size conclusion uses a factor multiplying $\log n$ that tends to infinity.
 
+## Fixed logarithmic depth
+
+The [subsequent paper](../log-depth/log-depth.pdf) treats every polynomial-size tree and affine output at depth at most $\log_2 n$. The fixed-depth tradeoff above still describes the earlier result for general nonlinear graph partitions.
+
+The additional search considered exact conversion from unambiguous DNF, decision-tree depth versus unambiguous certificate complexity, affine partition complexity and uniform-distribution testing. [Balodis, Ben-David, Göös, Jain and Kothari](https://arxiv.org/abs/2102.08348) and [Pabbaraju, version 2](https://arxiv.org/abs/2608.02533v2) study certificate separations. Pabbaraju’s [Sections 3 and 5](https://arxiv.org/pdf/2608.02533v2#page=13) already supply the signed-set construction and the routing idea. The new argument uses weighted rankings, successive batches, uniform signal blocks and affine refinement. A large certificate at one point alone gives no control of uniform error.
+
+[Bshouty and Haddad-Zaknoon, Sections 1.2–1.3](https://proceedings.mlr.press/v98/bshouty19a.html) distinguish the class being learned from the class used for output. Here a compact spectrum and exact polynomials may be inputs. A conversion must still produce an explicit tree or the allowed partition. [Koch, Strassle and Tan](https://arxiv.org/abs/2210.06375) establish learning and testing lower bounds with distributional choices that differ from a fixed uniform cube. I found no earlier proof giving the logarithmic-depth conclusion in the sources checked.
+
 ## Greedy claims and public searches
 
 The [independent mixed-depth check](mixed-depth.md) was performed first against the [ICML proceedings](https://proceedings.mlr.press/v306/soltani-moakhar26a.html), separately from this hardness argument. The quantifier over a realizing comparator, uniform resampling convention, guarded parity parameters, and exact, relaxed and stated sampled split rules are addressed in [Appendix A of the earlier paper](../barrier/uniform-learning.pdf). The [replay and scope](../barrier/verification.md) distinguish the two guarantees and state the sampling conventions. A counterexample to a greedy procedure alone gives no computational hardness for arbitrary learners.
