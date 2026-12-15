@@ -12,6 +12,22 @@ At **164**, after imposing divisibility by 32, fifteen fixed lags suffice to rul
 
 [Paper](fourprime/fourprime.pdf) · [LaTeX](fourprime/fourprime.tex) · [arXiv package](fourprime/fourprime-arxiv.zip) · [Reproduction and Lean scope](fourprime/) · [All records](fourprime/certified/) · [Status and credit](status-2026-12-14.md)
 
+## Complementary divisors and length 170
+
+Write $C=(X+Y)/2$, $E=(X-Y)/2$. At length $2de$, reversing one original row exchanges the congruences $d\mid CQ-EP$ and $e\mid C'Q'-E'P'$ by an isometry using the corresponding scaled inner products. The result allows even divisors. For the least length outside the classical family, both factor norms in a nontrivial integral factorization of the disjoint split must be at least twenty.
+
+At **170** every nonzero integral Laurent solution would have coefficient energy at least **15 at modulus 5** and **51 at modulus 17**. The search uses no span cutoff. The five surviving pairs of masks in the small-energy search all fail the sign equations. Larger energies remain possible.
+
+[Paper](energy170/energy170.pdf) · [LaTeX](energy170/energy170.tex) · [arXiv source](energy170/energy170-arxiv.zip) · [Replay and formal scope](energy170/) · [Lean sign exclusions](energy170/Terminal.lean)
+
+## Integral spectra of mean three
+
+A nonnegative integral Laurent polynomial with constant coefficient three belongs to one of four explicit types. At the energy thresholds **15 and 51**, the normalized squared norm of a congruence vector would have only one or three positive lags. In the three-lag case the two smaller ones add to the largest. A signed reduction at that largest lag must give mass one.
+
+The paper also classifies the sets of at least four distinct positive integer frequencies whose cosine sum stays strictly above $-1-1/\sqrt{2}$. The three optimizers were previously reported. The separation bound holds for all sizes and unbounded frequencies.
+
+[Paper](spectra/spectra.pdf) · [LaTeX](spectra/spectra.tex) · [arXiv source](spectra/spectra-arxiv.zip) · [Exact certificates](spectra/) · [Lean proof](spectra/GolaySpectrum.lean) · [Prior work](status-2026-12-15.md)
+
 ## What the congruence lattice determines
 
 For any short solution, its common support is determined up to translation and reversal by the Hermitian form of the congruence. The classification covers positive definite unimodular forms of rank two over the integral Laurent ring that represent two. An explicit construction also gives examples of arbitrarily large minimum.
