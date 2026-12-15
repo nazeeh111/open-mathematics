@@ -2,6 +2,8 @@
 
 Write $V_{n,k}(F)$ for the optimal online value and $P_{n,k}(F)$ for the expected top-$k$ sum under the law with CDF $F$.
 
+The [classification theorem](../layer-matching/layers.pdf) now covers all horizons for the first transformation below. For $1\le k\le n<N$, matching the prophet count at every level decreases the online value weakly for every law exactly when $n=k$, or $k=1$ and $n\mid N$. See the [two exact calculations](../layer-matching/). The [comparison of the infima](../monotonicity/) allows a different law at each horizon.
+
 ## Matching prophet values at adjacent horizons
 
 For a tail probability $q$, let $B_{n,k}(q)=\mathbb E[\min(k,\operatorname{Bin}(n,q))]$. This polynomial is strictly increasing on $[0,1]$ for $n\ge k$. Replacing every tail probability $q$ by $B_{n+1,k}^{-1}(B_{n,k}(q))$ preserves the expected prophet value by integrating capped counts over reward thresholds.
