@@ -4,6 +4,25 @@
 
 [Small supports and restricted grids in the Alon–Jaeger–Tarsi problem](supports.pdf) · [LaTeX](supports.tex) · [Self-contained arXiv package](supports-arxiv.zip) · [Order-eighteen certificates](pencils/README.md)
 
+[Cyclic flats and nowhere-zero vectors in positive characteristic](cyclic.pdf) · [LaTeX](cyclic.tex) · [Self-contained arXiv package](cyclic-arxiv.zip) · [Exact examples](cyclic_check.py)
+
+## The cyclic-flat criterion
+
+Theorem 1.1 of the third paper gives the conclusion in arbitrary dimension for two classes of representations in characteristic at least five. The criterion in Theorem 2.1 uses the spaces of relations and evaluations supported on opposite sides of a cyclic flat. It is sufficient. Its homology condition has been proved for simultaneous coordinate bases in Proposition 2.3, including the two stated classes. It remains unproved in general.
+
+The argument adapts the [characteristic-zero logarithmic period proof](https://itsdavis.com/solved-conjectures/results/saxton-yu/proof/) in Cinna Davis’s project, written by OpenAI Codex. The cohomology comparison uses [Liu’s logarithmic vanishing and tautological sequences](https://arxiv.org/abs/2511.00696) and [logarithmic Cartier theory](https://websites.umich.edu/mmustata/NotesIntroSing.pdf). The consequences include list avoidance and cases of [DeVos’s partition question](https://www.sfu.ca/~mdevos/papers/pliant.pdf). The separate [AJT research discussion in Davis’s repository](https://github.com/1337isnot1337/solved-conjectures/issues/303) records further partial progress. No priority claim is made.
+
+Two rounds of independent fresh-context Codex review checked the proof. In the first round the reviewers found two errors. The passage to the logarithmic tangent bundle uses exterior pairing. Also, an argument about how a weight changes when one element is added fails for symmetric powers because their factors can repeat. The final proof uses that argument only for exterior powers. It compares the two Koszul resolutions at weight zero before evaluating at the all-ones vector. Separate readers checked the corrected geometric argument and the combinatorics, including the transfer to an affine witness. These checks are internal, with no external refereeing implied.
+
+Run the following from this directory with Python 3.11 or later. The second command also works in the extracted archive’s `anc` directory.
+
+~~~sh
+python3 -I -B package_cyclic.py
+python3 -I -B cyclic_check.py
+~~~
+
+The program uses elimination over F₅ and F₇, computes the chain dimensions and boundary ranks in small examples, and tests coefficient pairs, repeated-row permanents and affine avoidance independently. The input translation reduces the last check to varying every output target over the nonzero input grid. In a four-dimensional example the degree-two complex has 122, 83 and 20 dimensions in positive chain degrees, with differential ranks 59, 63 and 20. A separate reviewer tested all 480 invertible matrices of order two over F₅, including the 64 with zero original permanent. The proof does not depend on computation. The geometric theorem has no Lean formalization here. The archive was built from its single AMS article and inspected after a clean three-pass pdfLaTeX build without shell escape.
+
 ### The order-eighteen reduction and the prime-field restriction
 
 The second paper starts from an assumed matrix failure and the first paper’s cover theorems. It excludes small two-dimensional supports by restricting the forms to affine planes and contracting actual subspaces. In Section 7, counting dependencies on the same subsets in a code and its dual eliminates the need for a separate numerical optimization. Section 8 forces at least 7,554 pencils supported on 13–15 coordinates, or at least 7,622 if the minimum distance is ten. No claim is made that these conditions have been shown inconsistent.
@@ -81,7 +100,7 @@ Rechecks of arXiv, GitHub repositories and the public [Left to Solve](https://le
 
 ## Contributions
 
-Nazeeh Abdul-Hadi selected and directed the problem, specified the starting dimension, the one-extra-form reduction and the rational realizability question, and requested independent verification, formal checks and publication. OpenAI Codex developed the arguments and computational certificates in this continuation, implemented and ran the checks, performed the bounded reviews and prepared both manuscripts. The underlying literature and prior project revisions are credited in the paper.
+Nazeeh Abdul-Hadi selected and directed the problem, specified the starting dimension, the one-extra-form reduction and the rational realizability question, and requested independent verification, formal checks and publication. OpenAI Codex developed the arguments and computational certificates in this continuation, implemented and ran the checks, performed the bounded reviews and prepared the three manuscripts. The underlying literature and prior project revisions are credited in the paper.
 
 ## Earlier verification record, 11 December 2026
 
