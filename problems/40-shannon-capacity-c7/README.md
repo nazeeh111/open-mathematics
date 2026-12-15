@@ -3,17 +3,17 @@
 **Improved lower bound, 15 December 2026.** The [exact number of words $M$](data/verified.json) in the new 700-coordinate code satisfies
 
 ```math
-3.258840854197348457414627371460
-< M^{1/700} < 3.258840854197348457414627371461 .
+3.258840854198368095938177042064
+< M^{1/700} < 3.258840854198368095938177042065 .
 ```
 
-This gives $\Theta(C_7)\ge M^{1/700}$. The upper decimal encloses only the rate of the construction. The all-powers ceiling is still [Lovász's](https://doi.org/10.1109/TIT.1979.1055985) $7\cos(\pi/7)/(1+\cos(\pi/7))$. The difference between the ceiling and the achieved rate lies between $0.058826353196746935318580926611627810$ and $0.058826353196746935318580926611627812$. The capacity remains open.
+This gives $\Theta(C_7)\ge M^{1/700}$. The upper decimal encloses only the rate of the construction. The all-powers ceiling is still [Lovász's](https://doi.org/10.1109/TIT.1979.1055985) $7\cos(\pi/7)/(1+\cos(\pi/7))$. The difference between the ceiling and the achieved rate lies between $0.058826353195727296795031256007491873$ and $0.058826353195727296795031256007491875$. The capacity remains open.
 
 [Paper](paper/main.pdf) · [LaTeX](paper/main.tex) · [Tables](paper/numbers.tex) · [Source archive with both checkers and the code](paper/arxiv.tar.gz)
 
 [Attribution and licenses](NOTICE.md) · [Witness](data/code.json.gz) · [Search](search/) · [Lean 4](lean/) · [Verification](#verify-without-search) · [Prior certificates](#replay-prior-work)
 
-The 22,001 terminal products use a common layout. Their entries can choose different codes at lengths 15, 20, 25 and 30 according to the other nine entries. The final construction uses 39 position-specific versions in 46,056 places. It improves on the [published construction using entire components](https://github.com/nazeeh111/open-mathematics/tree/b33fc71904cfa8607cbfde4c169c6612af3f7bab/problems/40-shannon-capacity-c7) by more than $2.56778\cdot10^{-8}$ in rate. The improvement over the prior local 25-version witness is more than $4.25108\cdot10^{-10}$.
+The 22,001 terminal products use a common layout. Their entries can choose different codes at lengths 15, 20, 25 and 30 according to the other nine entries. The final construction uses 39 position-specific versions in 46,056 places. It improves on the [published construction using entire components](https://github.com/nazeeh111/open-mathematics/tree/b33fc71904cfa8607cbfde4c169c6612af3f7bab/problems/40-shannon-capacity-c7) by more than $2.56788\cdot10^{-8}$ in rate. The improvement over the prior local 25-version witness is more than $4.26128\cdot10^{-10}$.
 
 | Length-700 witness | Rate rounded down to 30 places |
 | --- | --- |
@@ -25,9 +25,10 @@ The 22,001 terminal products use a common layout. Their entries can choose diffe
 | [Published whole-component selection](data/preceding.json) | 3.258840828519472217045278549235 |
 | [25 versions](data/earlier.json.gz) | 3.258840853772239739537189551229 |
 | [32 versions](data/placement.json.gz) | 3.258840853818474285442441601139 |
-| [39 versions](data/verified.json) | **3.258840854197348457414627371460** |
+| [Initial 39 versions](data/initial39.json.gz) | 3.258840854197348457414627371460 |
+| [39 versions, revised width five](data/verified.json) | **3.258840854198368095938177042064** |
 
-For a competitor of size $K$ in $e$ coordinates we check $M^e>K^{700}$ using integers. The [reconstruction](preceding.py) recovers three earlier codes from their shared data, checks their SHA-256 digests and counts the words. The [interval calculation](bounds.py) uses integer powers for the rates and the signs of a cubic for the ceiling.
+For a competitor of size $K$ in $e$ coordinates we check $M^e>K^{700}$ using integers. The [reconstruction](preceding.py) recovers four earlier codes from their shared data, checks their SHA-256 digests and counts the words. The [interval calculation](bounds.py) uses integer powers for the rates and the signs of a cubic for the ceiling.
 
 ## Sharp bounds for a paired construction
 
@@ -40,6 +41,12 @@ A particular construction from three five-coordinate inputs has at most 134,753 
 [Paper](windows/main.pdf) · [LaTeX](windows/main.tex) · [Source archive](windows/arxiv.tar.gz) · [Exact arithmetic](windows/)
 
 In the nonnegative lifted theta relaxation, impose exact independent-set moments on every product of $k$ full cycles and $n-k$ edges. With $n=700$ and $k=121$ the optimum remains $\vartheta(C_7)^{700}$, even with the additional constraints for all induced subgraphs of fractional clique cover number at most 31. For $k\le 0.22 n$ the optimum still has $n$th root tending to $\vartheta(C_7)$. The result limits this method. It leaves the all-powers upper bound unchanged.
+
+## Signed coordinate symmetries
+
+[Paper](symmetry/main.pdf) · [LaTeX](symmetry/main.tex) · [Source archive](symmetry/arxiv.tar.gz) · [Two finite checks](symmetry/)
+
+A linear independent set of dimension eight in the thirteenth power would give a rate above 3.311. We prove that such a code would have to admit only the identity and simultaneous negation as signed coordinate symmetries. Among linear codes of that length with any additional signed symmetry, the largest possible dimension is seven. The proof leaves the asymmetric case open.
 
 ## What can be obtained by rounding the 382-point orbit
 
@@ -105,7 +112,7 @@ python3 -IB audit/fixed.py
 
 ## Formal statements
 
-The [Lean 4 entry point](lean/Acceptance.lean) pins the population, six comparison integers and the lower endpoint independently of the generators. [The upper proof](lean/Upper.lean) gives an all-dimensions comparison with every rational on the upper side of the Lovász cubic between 3 and 7, including a rational enclosure to 36 decimal places. See [build instructions and exact scope](lean/).
+The [Lean 4 entry point](lean/Acceptance.lean) pins the population, seven comparison integers and the lower endpoint independently of the generators. [The upper proof](lean/Upper.lean) gives an all-dimensions comparison with every rational on the upper side of the Lovász cubic between 3 and 7, including a rational enclosure to 36 decimal places. See [build instructions and exact scope](lean/).
 
 The [32-version intermediate](lean/Placement.lean) at $3.258840853818474285442441601139$ passed 356 kernel replays and 13 axiom audits. The [smaller intermediate](data/checkpoint.json.gz) passed 107 replays and eleven axiom audits. Both independently exceed the cycle 23 rate. The largest numerical witness has a separate target.
 
@@ -131,7 +138,7 @@ D&=x_D r_N\sqcup v_{\rm in}r_A .
 
 Juxtaposition denotes an ordered Cartesian product. An own book uses the left operand's A and D as outside and N as inside. The remaining families keep their ordinary expansions. The checkers recursively verify every required separation in each union through the children, with base cases at the seed sets, the two parts of the same book, and an outside part against a pure even family. No general correctness assumption about an optimizer is needed.
 
-The seven variable books have 101, 120, 1,014, 8,031, 18,672, 19,875 and 22,405 rows. The four alternatives have 89, 126, 1,015 and 8,351 rows. There are 7,869 distinct factors, 87,151,337 within-factor point pairs and 690,953,208 side-row pairs. All 22,001 terminal products use widths $(40,80,55,40,80,55,175,40,80,55)$. The check covers 242,011,000 terminal pairs. The disjoint union contains $M$ words. Its existence implies the capacity lower bound by the definition of the supremum.
+The seven variable books have 101, 120, 1,014, 8,031, 18,672, 19,875 and 22,405 rows. The four alternatives have 89, 126, 988 and 8,351 rows. There are 7,869 distinct factors, 87,151,337 within-factor point pairs and 690,926,181 side-row pairs. All 22,001 terminal products use widths $(40,80,55,40,80,55,175,40,80,55)$. The check covers 242,011,000 terminal pairs. The disjoint union contains $M$ words. Its existence implies the capacity lower bound by the definition of the supremum.
 
 ### Substitutions at individual occurrences
 
@@ -141,9 +148,9 @@ The certificate records 43 replacements as paths in the field `switches`. The [l
 
 Before these replacements the identical side books give a rate between $3.258840795535938242799773966346$ and that value plus $10^{-30}$. With exactly these 43 changes the rate lies strictly between $3.258840827669264950321601070159$ and the number greater by $10^{-30}$. The controls verify both brackets by integer powers.
 
-The second kind of replacement changes which book supplies a part. The field `variants` lists 104 addresses for an alternative code of length 15 and 18 for an alternative of length 20. All addresses refer to the original expression. The inside or outside designation stays the same. The two cuts lose 2,048 and 2,084,864 words in total size respectively, yet add 46,976 and 39,486,400 outside words. The latter count has greater weight in the selected contexts. The inside and outside of each individual book separate. Two further alternatives of lengths 25 and 30 occur in the row-dependent versions below. They lose 1,417,691,136 and 801,656,004,608 words and gain 22,593,720,320 and 10,932,089,920,448 outside words respectively. The field `links` specifies four directed comparisons.
+The second kind of replacement changes which book supplies a part. The field `variants` lists 104 addresses for an alternative code of length 15 and 18 for an alternative of length 20. All addresses refer to the original expression. The inside or outside designation stays the same. The two cuts lose 2,048 and 2,084,864 words in total size respectively, yet add 46,976 and 39,486,400 outside words. The latter count has greater weight in the selected contexts. The inside and outside of each individual book separate. Two further alternatives of lengths 25 and 30 occur in the row-dependent versions below. They lose 1,416,904,704 and 801,656,004,608 words and gain 22,582,906,880 and 10,932,089,920,448 outside words respectively. The field `links` specifies four directed comparisons.
 
-Each alternative code lies in the union of its original code and $X^k$. The inside part of the alternative therefore lies in the union of the old inside part and the ordinary even words. Both sets separate from the original outside part. The converse need not hold. The [controls](check.py) exhibit actual conflicting words for the reverse direction at widths three and four. The [first checker](verify.py) proves containment by counting intersections, and the [second checker](audit/cubes.py) checks the implication on all 8,989, 15,120, 1,029,210 and 67,066,881 pairs of products across the four pairs of books.
+Each alternative code lies in the union of its original code and $X^k$. The inside part of the alternative therefore lies in the union of the old inside part and the ordinary even words. Both sets separate from the original outside part. The converse need not hold. The [controls](check.py) exhibit actual conflicting words for the reverse direction at widths three and four. The [first checker](verify.py) proves containment by counting intersections, and the [second checker](audit/cubes.py) checks the implication on all 8,989, 15,120, 1,001,832 and 67,066,881 pairs of products across the four pairs of books.
 
 ### Choosing the version for a particular row
 
@@ -182,8 +189,8 @@ A [separate numerical reconstruction](audit/du.py) reads nine files from [Du's f
 
 ## Build the papers
 
-All eight manuscripts use `amsart` and self-contained bibliographies. The command below rebuilds each source archive, extracts it to a new directory and runs pdfLaTeX there three times. The lower-bound archive includes the mathematical data and both verifiers under `anc/`. It stores the tables as plain JSON.
+All nine manuscripts use `amsart` and self-contained bibliographies. The command below rebuilds each source archive, extracts it to a new directory and runs pdfLaTeX there three times. The lower-bound archive includes the mathematical data and both verifiers under `anc/`. It stores the tables as plain JSON.
 
 ```sh
-python3 -IB package.py paper frames windows trace-bound inertia tensor rigidity autocorrelation
+python3 -IB package.py paper frames windows symmetry trace-bound inertia tensor rigidity autocorrelation
 ```

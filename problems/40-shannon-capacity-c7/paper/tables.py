@@ -29,9 +29,10 @@ def table(report, comparator, history, code):
     du=read('du.json')
     earlier=read('earlier.json.gz')
     placement=read('placement.json.gz')
+    initial=read('initial39.json.gz')
     kawane=read('reported-kawane.json')
     ranks=[history['x002'],kawane,history['ahmed'],history['c23'],read('first.json'),
-           du,read('preceding.json'),earlier,placement,report]
+           du,read('preceding.json'),earlier,placement,initial,report]
     for v in ranks:
         q=int(v['lower'][:32].replace('.',''))
         assert v['dimension']==700 and q**700<int(v['M'])*SCALE**700<(q+1)**700
@@ -100,6 +101,7 @@ def table(report, comparator, history, code):
     macro('GainDu',decimal(floor-int(du['lower'][:32].replace('.',''))-1))
     macro('GainPrior',decimal(floor-int(earlier['lower'].replace('.',''))-1))
     macro('GainPlacement',decimal(floor-int(placement['lower'].replace('.',''))-1))
+    macro('GainInitial',decimal(floor-int(initial['lower'].replace('.',''))-1))
     macro('VersionCount',str(len(code['copies'])))
     cells=[]
     for i in range(10):
@@ -129,6 +131,7 @@ def table(report, comparator, history, code):
     prices.append(r'\text{Whole components} & '+previous['lower'])
     prices.append(r'\text{25 versions} & '+earlier['lower'])
     prices.append(r'\text{32 versions} & '+placement['lower'])
+    prices.append(r'\text{Initial 39 versions} & '+initial['lower'])
     macro('Rates','\\\\\n'.join(prices))
     digest=sha256(gzip.decompress((DATA/'code.json.gz').read_bytes())).hexdigest()
     macro('HashFirst',digest[:32])

@@ -80,7 +80,7 @@ def main():
     if top in ('Acceptance','Placement'):
         required=(*required,'last_comparison','improved')
     if top=='Acceptance':
-        required=(*required,'wider_books')
+        required=(*required,'wider_books','price_step')
     where=WORK.with_name('lean-compact') if args.compact else WORK
     if args.placement:
         where=WORK.with_name('lean-placement')

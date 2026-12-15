@@ -27,10 +27,10 @@ def entries(which):
                      'audit/cubes.py','audit/allpairs.c']:
             data=(ROOT/name).read_bytes()
             # Ancillary files are plain text, without a second compression layer.
-            for stem in (b'code',b'rectangles',b'example',b'earlier',b'placement'):
+            for stem in (b'code',b'rectangles',b'example',b'earlier',b'placement',b'initial39'):
                 data=data.replace(stem+b'.json.gz',stem+b'.json')
             yield 'anc/'+name,data
-        for name in ['verified.json','comparison.json','first.json','preceding.json','earlier.json.gz','placement.json.gz','du.json','reported-kawane.json','replays.json','bpz_seed.json',
+        for name in ['verified.json','comparison.json','first.json','preceding.json','earlier.json.gz','placement.json.gz','initial39.json.gz','du.json','reported-kawane.json','replays.json','bpz_seed.json',
                      'rules.json','exchanges.txt','Ahmed-MIT.txt','code.json.gz','rectangles.json.gz',
                      'example.json.gz']:
             data=(ROOT/'data'/name).read_bytes()
@@ -75,6 +75,9 @@ def entries(which):
         with zipfile.ZipFile(ROOT/'data/notices.zip') as notices:
             for name in ('bpz/LICENSE','bpz/source-header.txt','lvfa/licenses/APACHE-2.0.txt'):
                 yield 'anc/data/notices/'+name,notices.read(name)
+    if which == 'symmetry':
+        for name in ('check.py','audit.cpp'):
+            yield 'anc/'+name,(target/name).read_bytes()
     if which == 'windows':
         yield 'anc/check.py',(target/'check.py').read_bytes()
     if which == 'rigidity':
@@ -94,8 +97,8 @@ def entries(which):
 
 
 def release(which):
-    if which not in ('windows','frames','paper','trace-bound','inertia','tensor','rigidity','autocorrelation'):
-        raise ValueError('choose windows, frames, paper, trace-bound, inertia, tensor, rigidity or autocorrelation')
+    if which not in ('symmetry','windows','frames','paper','trace-bound','inertia','tensor','rigidity','autocorrelation'):
+        raise ValueError('choose symmetry, windows, frames, paper, trace-bound, inertia, tensor, rigidity or autocorrelation')
     out = ROOT/which
     work = ROOT/'.work'
     work.mkdir(exist_ok=True)

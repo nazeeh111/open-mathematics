@@ -71,7 +71,7 @@ def split_by_origin(doc, key, donor):
     return rows
 
 
-def obtain(doc,k,engine,folder,profile):
+def obtain(doc,k,engine,folder,profile,*,initial=False):
     key=str(k)
     x=tuple(indices(ordinary_mask()))
     a=source(doc,key)
@@ -79,10 +79,15 @@ def obtain(doc,k,engine,folder,profile):
     j,q=profile
     price=round(Fraction((367**k-277**k)//2-q,j-367**k)*10**6)
     depth={5:4,6:2}.get(k,2)
+    cap,flow=40000,60000
+    if k==5 and not initial:
+        # The exact, measured ratio at the first 39-version witness.
+        # preceding.initial verifies its six-place rounding independently.
+        price,depth,cap,flow=15575061,6,60000,95000
     digest=sha256(engine.read_bytes())
     for f in (Path(__file__),Path(__file__).with_name('finalize.py'),Path(__file__).resolve().parents[1]/'verify.py'):
         digest.update(f.read_bytes())
-    digest.update(json.dumps([price,depth,a,b],separators=(',',':')).encode())
+    digest.update(json.dumps([price,depth,cap,flow,a,b],separators=(',',':')).encode())
     work=folder/digest.hexdigest()
     work.mkdir(exist_ok=True,parents=True)
     dest=work/'alternative.json.gz'
@@ -90,7 +95,7 @@ def obtain(doc,k,engine,folder,profile):
         export(work/'sides',a,b)
         with (work/'sides').open() as inp,(work/'cut.log').open('w') as log:
             cmd=[str(engine)]+(['--skip-fill'] if k>=6 else [])
-            cmd += [str(work/'step'),str(depth),str(price),'40000','60000','1000000']
+            cmd += [str(work/'step'),str(depth),str(price),str(cap),str(flow),'1000000']
             subprocess.run(cmd,stdin=inp,stdout=log,stderr=log,check=True)
         raw=max(work.glob('step.*.cut'),key=lambda p:int(p.name.split('.')[1]))
         data=load_file(raw,key)
@@ -131,14 +136,18 @@ def main():
     p.add_argument('output',type=Path)
     p.add_argument('widths',nargs='+',type=int)
     p.add_argument('--profile',type=Path)
+    p.add_argument('--initial',action='store_true',help='use the earlier price at width five')
     args=p.parse_args()
     doc=read(args.input)
     if args.profile:
         sides=read(args.profile)['side_counts']
     else:
         sides={'2':(134753,27512),**{k:side(v) for k,v in expand(doc).items()}}
+    # Keep metadata after the books and instructions, as in the archived payload.
+    for k in ('links','copies','M','lower'):
+        doc[k]=doc.pop(k)
     for k in args.widths:
-        donor=obtain(doc,k,args.engine.resolve(),args.cache,sides[str(k)])
+        donor=obtain(doc,k,args.engine.resolve(),args.cache,sides[str(k)],initial=args.initial)
         add(doc,sides,k,donor,range(10))
         compress(args.output,doc)
 

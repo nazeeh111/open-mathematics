@@ -34,7 +34,8 @@ def calculate(places=36):
     first=read(DATA/'first.json')
     extra={k:read(DATA/path) for k,path in (
         ('du','du.json'),('published','preceding.json'),('earlier','earlier.json.gz'),
-        ('placement','placement.json.gz'),('reported_kawane','reported-kawane.json'))}
+        ('placement','placement.json.gz'),('initial39','initial39.json.gz'),
+        ('reported_kawane','reported-kawane.json'))}
     a=codefloor(report)
     comparisons={}
     for name,r in extra.items():

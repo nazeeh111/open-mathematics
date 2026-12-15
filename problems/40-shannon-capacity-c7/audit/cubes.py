@@ -406,6 +406,9 @@ if __name__=='__main__':
         first=read(data/'preceding.json')
         du=read(data/'du.json')
         old=read(data/'earlier.json.gz')
-        assert M**700>int(old['M'])**700>int(first['M'])**700>int(du['M'])**700>K**700
+        placed=read(data/'placement.json.gz')
+        initial=read(data/'initial39.json.gz')
+        assert M**700>int(initial['M'])**700>int(placed['M'])**700>int(old['M'])**700
+        assert int(old['M'])**700>int(first['M'])**700>int(du['M'])**700>K**700
         assert M**10>134753**700
     print('exact comparisons passed')

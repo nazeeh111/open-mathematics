@@ -1,6 +1,6 @@
 # A Lean 4 certificate for the seven-cycle
 
-The target is stated separately in [Acceptance.lean](Acceptance.lean). It fixes the integer population, the 32- and 25-version counts, the whole-component predecessor, Du’s count, the first published project code and Casey-allard’s cycle 23. It also fixes the numerator $a$ of the lower endpoint with denominator $10^{30}$. A change to the data which changes the count or bracket requires a new statement.
+The target is stated separately in [Acceptance.lean](Acceptance.lean). It fixes the integer population, the initial 39-, 32- and 25-version counts, the whole-component predecessor, Du’s count, the first published project code and Casey-allard’s cycle 23. It also fixes the numerator $a$ of the lower endpoint with denominator $10^{30}$. A change to the data which changes the count or bracket requires a new statement.
 
 ## Coverage
 
@@ -21,7 +21,7 @@ python3 -B build.py --replay
 
 The first two commands select the intermediate results in `../.work/lean-compact` and `../.work/lean-placement`. The last checks the strongest target.
 
-The default build directory is `../.work/lean`. For a fresh run pass `--out` with a new empty directory. Rerun the same command to resume. The build checks the toolchain, regenerates the proof sources, checks for unsupported declarations and compiles in dependency order with warnings treated as errors. It records hashes of the Lean sources, dependencies and compiled modules in the build directory. It audits fourteen statements for the largest target, thirteen for the placement and eleven for the checkpoint with `#print axioms`. The allowed dependencies are the standard Lean principles of propositional extensionality, choice and quotient soundness. With `--replay`, the checker replays each project module in a separate process with its imports loaded. A successful build writes `proof-report.json` in that directory.
+The default build directory is `../.work/lean`. For a fresh run pass `--out` with a new empty directory. Rerun the same command to resume. The build checks the toolchain, regenerates the proof sources, checks for unsupported declarations and compiles in dependency order with warnings treated as errors. It records hashes of the Lean sources, dependencies and compiled modules in the build directory. It audits fifteen statements for the largest target, thirteen for the placement and eleven for the checkpoint with `#print axioms`. The allowed dependencies are the standard Lean principles of propositional extensionality, choice and quotient soundness. With `--replay`, the checker replays each project module in a separate process with its imports loaded. A successful build writes `proof-report.json` in that directory.
 
 For just the all-powers upper comparison, no numerical witness is needed.
 
@@ -37,7 +37,7 @@ The numerical checks take considerably longer than the standalone Python verific
 
 - [Capacity.lean](Capacity.lean) defines a code by a function from $m$ messages to $d$ letters in $\{0,\ldots,6\}$. Every two different messages must admit an output coordinate with difference $2$, $3$, $4$ or $5$ modulo seven. This implies injectivity.
 - [Maximum.lean](Maximum.lean) bounds $m$ by $7^d$ using base-seven numerals and the finite pigeonhole principle. It proves that each maximum $\alpha(d)$ exists and is attained. `C7.lower_iff` identifies the existential definition of a strict lower bound $a/b$ with $b>0$ and the existence of a positive $d$ satisfying $a^d<\alpha(d) b^d$.
-- `C7.seven_cycle_code` and `C7.alpha_700` give a code of size $M$ and $M\le\alpha(700)$. `C7.exact_bracket` gives $a^{700}<10^{21000}M<(a+1)^{700}$. `C7.strict_comparison` compares with the integer $K$ of cycle 23 and `C7.strict_chain` also checks the intermediate count $M_0$. For `Acceptance`, `C7.last_comparison`, `C7.improved` and `C7.wider_books` add the published whole-component count, Du’s count and the 25- and 32-version counts to the comparisons.
+- `C7.seven_cycle_code` and `C7.alpha_700` give a code of size $M$ and $M\le\alpha(700)$. `C7.exact_bracket` gives $a^{700}<10^{21000}M<(a+1)^{700}$. `C7.strict_comparison` compares with the integer $K$ of cycle 23 and `C7.strict_chain` also checks the intermediate count $M_0$. For `Acceptance`, `C7.last_comparison`, `C7.improved`, `C7.wider_books` and `C7.price_step` add the published whole-component count, Du’s count and the 25-, 32- and initial 39-version counts to the comparisons.
 - `C7.capacity_lower` and `C7.capacity_cut` give the strict lower bound in the two equivalent formulations. For nonnegative rationals, comparison with the real supremum is exactly this cut. Indeed a number is strictly below a supremum precisely when some member is greater, and raising both sides of a nonnegative comparison to a positive integer power preserves strict order.
 
 ## Proof structure
@@ -60,4 +60,4 @@ For integers $a,b$ with $b>0$, $3b<a\le 7b$ and $a^3+7ba^2-49b^2a+49b^3\ge0$, `C
 
 ## Scope
 
-The proof concerns existence, separation, cardinality, integer comparisons and the all-powers cubic bound. The real supremum is represented by its strict rational lower cut. The identification of the root with the cosine expression, external certificate provenance, the construction of the comparator codes, the exact order of the Python encoder, the search trajectory and the separate results on rounding, projections, inertia, tensors, autocorrelations, matrix rank, paired constructions and exact subgraphs are outside these Lean claims. The [independent numerical replays](../README.md#replay-prior-work) address the external comparison. No claim of equality for the capacity is made.
+The proof concerns existence, separation, cardinality, integer comparisons and the all-powers cubic bound. The real supremum is represented by its strict rational lower cut. The identification of the root with the cosine expression, external certificate provenance, the construction of the comparator codes, the exact order of the Python encoder, the search trajectory and the separate results on rounding, projections, inertia, tensors, autocorrelations, matrix rank, paired constructions, signed symmetries and exact subgraphs are outside these Lean claims. The [independent numerical replays](../README.md#replay-prior-work) address the external comparison. No claim of equality for the capacity is made.

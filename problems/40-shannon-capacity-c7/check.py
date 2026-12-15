@@ -6,7 +6,7 @@ from verify import Grammar, physical_rows
 from verify import (DATA, SEED, check, read, turn, mask, factor, unpack, verify,
                     physical, separated_rows, near, histogram, book_counts, combine)
 from encode import Encoder
-from preceding import preceding, earlier, replay
+from preceding import preceding, earlier, replay, initial as initial_witness
 from residual import partition
 
 
@@ -94,6 +94,7 @@ def main():
                     doc["variants"], doc["links"], doc["copies"])
     check(json.loads(json.dumps(report)) == read(DATA / "verified.json"), "report")
     placements(doc,report)
+    initial_witness(doc,report['side_counts'])
     changes=doc["switches"]
     check(len(changes)==43,"number of substitutions")
     initial=Grammar(report["side_counts"])
@@ -178,7 +179,7 @@ def main():
     reject(initial.substitute,initial.tokens[t],[(a,None),(a,"3,alt")])
     # The four cuts sacrifice total mass to enlarge the outside part.
     for k,dj,dq in [("3",2048,46976),("4",2084864,39486400),
-                    ("5",1417691136,22593720320),("6",801656004608,10932089920448)]:
+                    ("5",1416904704,22582906880),("6",801656004608,10932089920448)]:
         j,q=report["side_counts"][k]
         check(tuple(report["side_counts"][k+",alt"])==(j-dj,q+dq),"trade-off")
     old = read(DATA / "replays.json")

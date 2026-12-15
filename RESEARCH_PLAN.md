@@ -672,10 +672,10 @@ Here $\alpha$ is the largest size of an independent set. In the strong power two
 **Partial result.** The [length-700 construction](problems/40-shannon-capacity-c7/) gives
 
 ```math
-3.258840854197348457414627371460 < M^{1/700} \le \Theta(C_7).
+3.258840854198368095938177042064 < M^{1/700} \le \Theta(C_7).
 ```
 
-Here $M$ is the [exact count](problems/40-shannon-capacity-c7/data/verified.json). The [paper](problems/40-shannon-capacity-c7/paper/main.pdf) and [source archive](problems/40-shannon-capacity-c7/paper/arxiv.tar.gz) give the code, proof and independent checkers. After the earlier 43 parity switches, directed comparisons allow the choice of side code to depend on a product's other nine entries. The 39 position-specific versions affect 46,056 entries in 22,001 terminal products. Every pair of products is checked, together with separation inside each product. The rate improves on the [published whole-component selection](https://github.com/nazeeh111/open-mathematics/tree/b33fc71904cfa8607cbfde4c169c6612af3f7bab/problems/40-shannon-capacity-c7) by over $2.56778\cdot10^{-8}$ and the earlier 25-version placement by over $4.25108\cdot10^{-10}$. The remaining interval has width between $0.058826353196746935318580926611627810$ and $0.058826353196746935318580926611627812$.
+Here $M$ is the [exact count](problems/40-shannon-capacity-c7/data/verified.json). The [paper](problems/40-shannon-capacity-c7/paper/main.pdf) and [source archive](problems/40-shannon-capacity-c7/paper/arxiv.tar.gz) give the code, proof and independent checkers. After the earlier 43 parity switches, directed comparisons allow the choice of side code to depend on a product's other nine entries. The 39 position-specific versions affect 46,056 entries in 22,001 terminal products. Every pair of products is checked, together with separation inside each product. The rate improves on the [published whole-component selection](https://github.com/nazeeh111/open-mathematics/tree/b33fc71904cfa8607cbfde4c169c6612af3f7bab/problems/40-shannon-capacity-c7) by over $2.56788\cdot10^{-8}$ and the earlier 25-version placement by over $4.26128\cdot10^{-10}$. The remaining interval has width between $0.058826353195727296795031256007491873$ and $0.058826353195727296795031256007491875$.
 
 The [32-version Lean 4 proof](problems/40-shannon-capacity-c7/lean/Placement.lean) establishes a strict lower bound of $3.258840853818474285442441601139$. Its [audit](problems/40-shannon-capacity-c7/lean/placement-audit.json) records 356 kernel replays. [Build instructions](problems/40-shannon-capacity-c7/lean/) distinguish the checked targets and the all-powers proof.
 
@@ -684,6 +684,8 @@ The [32-version Lean 4 proof](problems/40-shannon-capacity-c7/lean/Placement.lea
 **Paired codes.** For the family in the [ten-coordinate paper](problems/40-shannon-capacity-c7/frames/main.pdf), the maximum is 134,753 and the best outside count at that size is 27,512. This remains true with an independent auxiliary per active edge. The proof classifies equality for the underlying paired systems. [Source archive and enumerations](problems/40-shannon-capacity-c7/frames/arxiv.tar.gz).
 
 **Exact subgraphs.** The [window theorem](problems/40-shannon-capacity-c7/windows/main.pdf) concerns a lifted theta relaxation requiring exact pair inclusion probabilities on every product of $k$ free cycles and $n-k$ edges. Its optimum is $\vartheta(C_7)^n$ for $k\le 0.17 n$ and sufficiently large $n$. It has the same exponential rate through $k\le0.22 n$. [Source archive and cubic-field checks](problems/40-shannon-capacity-c7/windows/arxiv.tar.gz).
+
+**Signed symmetries.** A linear code of dimension eight at length 13 would give $\Theta(C_7)\ge 7^{8/13}>3.311$. The [signed symmetry theorem](problems/40-shannon-capacity-c7/symmetry/main.pdf) proves that its signed coordinate stabilizer would have to be exactly $\{I,-I\}$. With any further signed symmetry the maximum dimension is seven. [Source archive and two finite checks](problems/40-shannon-capacity-c7/symmetry/arxiv.tar.gz).
 
 **Upper-bound method.** The [Schatten projection bounds](problems/40-shannon-capacity-c7/trace-bound/main.pdf) satisfy $\mathcal O_p(C_7^{\boxtimes d})=(7/2)^d$ for all $p>0$ and $d\ge1$. They therefore cannot improve the Lovász ceiling. [Source archive](problems/40-shannon-capacity-c7/trace-bound/arxiv.tar.gz).
 
