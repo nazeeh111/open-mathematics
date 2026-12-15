@@ -1,3 +1,8 @@
+import MarkedTest
+import ScoreInterval
+import Components
+import Marked
+import ScoreGram
 import RankGap
 import RunMoment
 import ShortReturns
@@ -86,3 +91,22 @@ example {n : ℕ} (adj : Fin n → Fin n → Prop)
 #print axioms Adam.Dense.interval_descent
 #print axioms Adam.Dense.segment_reinsertion
 #print axioms Adam.Dense.good_reinsertion
+#print axioms Adam.Dense.join_pieces
+#print axioms Adam.Dense.bridges_good
+#print axioms Adam.Dense.bridges_segment
+#print axioms Adam.Dense.class_product
+#print axioms Adam.Dense.component_step
+#print axioms Adam.Dense.component_exponent
+#print axioms Adam.Dense.component_descent
+#print axioms Adam.Marked.marked_criterion
+#print axioms Adam.Marked.interior_count
+#print axioms Adam.Marked.marked_formula
+#print axioms Adam.Score.on_hull
+#print axioms Adam.Score.three_levels
+#print axioms Adam.Marked.endpoint_zero
+#print axioms Adam.Marked.weight_pos
+#print axioms Adam.Marked.shortcut_formula
+#print axioms Adam.Marked.return_count
+#print axioms Adam.Marked.quick_test
+#print axioms Adam.Score.interval_bound
+#print axioms Adam.Score.rounded_margin

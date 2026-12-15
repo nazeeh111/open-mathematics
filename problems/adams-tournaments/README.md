@@ -2,13 +2,29 @@
 
 [Paper (PDF)](dense-cuts.pdf) · [LaTeX](dense-cuts.tex) · [Source and certificates](dense-cuts-arxiv.tar.gz) · [Verification and references](dense-cuts.md) · [Lean 4](lean/dense/README.md)
 
-**Open in general, 12 December 2026.** Every nontransitive tournament through [order twelve](twelve.md) has an arc whose reversal strictly decreases the total number of simple directed cycles, counted once up to rotation. At arbitrary order, the [new reductions](dense-cuts.md) apply also to prime tournaments.
+**[Open in general, 15 December 2026](reversal-status.md).** Every nontransitive tournament through [order twelve](twelve.md) has an arc whose reversal strictly decreases the total number of simple directed cycles, counted once up to rotation. At arbitrary order, the [structural reductions](dense-cuts.md) apply also to prime tournaments.
 
 Write $b(T)$ for the fewest backward arcs in a linear order. Every strong counterexample must have $b(T)>n/20$. Along any sequence of increasing orders it must also have $b(T)=o(n^2)$. In particular, a fixed positive linear lower bound on **either** minimum indegree or minimum outdegree suffices at large orders. Deleting $k$ vertices to obtain a transitive tournament would require $n\le 8k^2-6k+1$.
 
 For sufficiently large tournaments with uniformly dense cuts, maximizing a diagonal scaling quotient gives a single reversal decreasing every upper tail of lengths. In large regular tournaments every arc works and also decreases each length at least $\log_{\pi/2}n+8$. The leading constant is sharp. Large regular and near-regular modules have reversals working in every exterior.
 
 The [separator tests](basin-cuts.md) give six reversals that each strictly decrease **every length** in the prime examples of orders 18 and 27, where all three root reversals fail. Separate proofs cover an arbitrary number of separating vertices under degree conditions and cuts with dispersed backward arcs, even in the presence of exceptional vertices.
+
+## Strong components after arbitrary deletions
+
+[Paper](components.pdf) · [LaTeX](components.tex) · [Source and checks](components-arxiv.tar.gz) · [Verification](components.md)
+
+In a strong counterexample, delete any $k\ge1$ vertices. If the remaining strong components have orders $s_i$, then for every integer $b\ge1$,
+
+$$\sum_i\min(s_i,b)\le 294912\,k\sqrt{b(b+\log(10k))}.$$
+
+Only $O(k)$ components can have at least $\log(10k)$ vertices. The directed cycle rank of a growing strong counterexample must be $\Omega(\log n)$. The result applies to prime tournaments even when no small deletion leaves a transitive tournament. An infinite prime family distinguishes it from the earlier bounds. The [exact checks](component-basins.txt) also distinguish selecting one arc from testing a set of arcs.
+
+## A choice from the outdegrees
+
+[Paper](score-gaps.pdf) · [LaTeX](score-gaps.tex) · [Source and checks](score-gaps-arxiv.tar.gz) · [Verification](score-gaps.md)
+
+Write $g=\max_{i\to j}(d_j-d_i)$ for the maximum upward outdegree gap. In sufficiently large nearly regular tournaments, every arc of gap at least $499g/500$ decreases every upper tail of cycle lengths, including both the total and the Hamiltonian count. The same choice inside a module decreases the total in every exterior and every upper tail when the ambient tournament is strong. On [both prime examples](selection-basins.txt) the rule selects six arcs, each decreasing every individual length.
 
 ## Local conditions in an arbitrarily large tournament
 
