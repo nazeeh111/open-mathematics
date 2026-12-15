@@ -1,5 +1,35 @@
 # 23 · Proper learning of decision trees
 
+**A direct conditional barrier for the full model**
+
+[Paper](direct/direct-sat.pdf) · [LaTeX](direct/direct-sat.tex) · [arXiv source bundle](direct/direct-sat.tar.gz) · [Code](direct/code/) · [Lean and verification scope](direct/verification.md) · [Literature](direct/literature.md)
+
+A randomized polynomial-time solution to [Blanc, Lange, Qiao and Tan’s Open Problem 1](https://proceedings.mlr.press/v178/open-problem-blanc22a.html) would find satisfying assignments for every satisfiable $m$-variable 3-CNF $F$ in time
+
+$$
+2^{O(m/\log m)}\operatorname{poly}(|F|).
+$$
+
+This implication is unconditional. The search checks each proposed assignment. The negative conclusion uses **only** [Li’s length hypothesis at rate $3/4$](https://hexagonmath.org/pdf/2610.00613v2#page=11). The [direct proof](direct/) removes the earlier Label Cover assumption. It allows every adaptive query and any explicit output tree the learner can write. Balanced targets with $s=n$ and error $1/n$ already suffice.
+
+* A [local test](direct/code/local_tests.py) asks whether one message jointly realizes the masks and clauses. A [small cover](direct/code/witness.py) exposes linear relations that let the decoder search for a satisfying assignment.
+* [Row comparisons and pointers](direct/code/pointers.py) produce a public Boolean function on independent fair bits. With nonempty incidence, a sufficiently accurate tree within the size cap exposes a cover at a shallow zero leaf. The [interface test](direct/code/test_interface.py) uses a larger tree with repeated tests, ignored coordinates and error exactly $1/n$.
+* A [signed version](direct/code/signed.py) admits the full Walsh expansion, the real polynomial and the binary polynomial as simultaneous inputs. The lower bound extends to labeled partitions into graphs of arbitrary functions of the free coordinates. A [second comparison round](direct/code/depth.py) permits depth at most $\omega(n)\log n$ for any factor tending to infinity.
+
+The argument leaves constant-error learning open. It gives a tradeoff for fixed multiples of $\log n$. At fixed dyadic bias, the earlier [mean-depth learner](barrier/code/threshold.py) and the new reduction give a sharp threshold under Li’s hypothesis. It is three for balanced functions.
+
+The [mixed-depth audit](direct/mixed-depth.md) checks the published greedy theorem separately. Nothing about the split rule is assumed of the learner in the SAT reduction.
+
+## Embedding unrestricted targets
+
+[Sharp simultaneous approximation of small trees by disjoint XORs](profile/disjoint-xor.pdf) · [LaTeX](profile/disjoint-xor.tex) · [arXiv source](profile/disjoint-xor.tar.gz) · [Results and checks](profile/)
+
+A single balanced target with $N=q^3$ leaves allowed, for $q$ a power of two, can depend on at least $N-q^2-q+1$ bits and resist approximation at every width. The best XOR of functions on disjoint sets of at most $b$ bits each then has error within $O(N^{-1/3})$ of $(1-b/N)/2$. This order is optimal even against two factors. At general dimensions a second term depends on the distance to the nearest power of two. The [twelve-leaf construction](profile/code/phase.py) gives an explicit part of the limiting curve.
+
+A learner on these targets at error $1/N$ would solve the unrestricted learning problem. Each query takes at most one original membership query. The [formal transfer](barrier/lean/ProfileAcceptance.lean) checks the dimension and tree budget, balance and decoding probability $47/64$. The [combined replay](https://github.com/nazeeh111/open-mathematics/actions/runs/49488072601/job/152347627060) checked 1,499 declarations in 58 modules. The analytic approximation bounds and complexity claims are proved on paper.
+
+## Earlier gap constraint reduction
+
 **Conditional hardness for the full model · 12 December 2026**
 
 [Paper](barrier/uniform-learning.pdf) · [LaTeX](barrier/uniform-learning.tex) · [arXiv source archive](barrier/uniform-learning.tar.gz) · [Code and proofs](barrier/) · [Literature check](barrier/literature.md)
