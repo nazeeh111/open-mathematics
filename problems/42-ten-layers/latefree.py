@@ -1,5 +1,6 @@
 """Checks for a free input with four layers left and a single endpoint contact."""
 from itertools import combinations
+from pinlast import restrict
 from filters import network, representatives
 from projections import apply, errors, read, require, sorts
 
@@ -62,12 +63,39 @@ def controls():
                     require(not errors(apply(suffix, bits)), "insertion failed")
         require(pivots == ({2} if n == 4 else {6, 7}), "pivot ranks")
 
-    for n in range(14, 19):
+    # Restrict the 14-wire insertion at either old extreme. These
+    # exhibit the two possible old ranks in the 13-wire pivot lemma.
+    for fixed, bit, start, rank0 in ((0, 0, 4, 9), (12, 1, 5, 4)):
+        reduced = restrict(14, suffix, fixed, bit)
+        partner = next(a for a, b in reduced[0] if b == 12)
+        seen = set()
+        for rev in (False, True):
+            order = list(range(12))
+            if rev:
+                order[start], order[start+1] = order[start+1], order[start]
+            seen.add(order[partner]+1)
+            probe = 12 if rank0 == 9 else partner
+            gate, = [e for e in reduced[1] if probe in e]
+            other = next(i for i in gate if i != probe)
+            for r in range(13):
+                keys = [k+(k >= r) for k in order]+[r]
+                for t in range(14):
+                    test = [int(k >= t) for k in keys]
+                    require(not errors(apply(reduced, test)), "13-key insertion")
+                    after = apply(reduced[:1], test)
+                    key = rank0-1+int(rank0-1 >= r)
+                    require(after[other] == int(key >= t), "wrong old statistic")
+        require(seen == {start+1, start+2}, "constant insertion pivot")
+
+    for n in range(13, 19):
         p = read(n)
         require(len(p) <= 11 and sorts(n, p), "known sorting control")
         require(next(copies(n, (), 0), None) is not None, "missing positive control")
-        for k in range(n-(13 if len(p) <= 10 else 14)):
+        for k in range(n-(12 if len(p) <= 10 else 14)):
             require(next(copies(n, p[:-4], k), None) is None, "free signal")
+        if len(p) == 10:
+            for k in range(n-16):
+                require(next(copies(n, p[:5], k), None) is None, "copy after five")
     hits = [i for i, key in enumerate(representatives(18)[1], 1)
             if any(single(key, j) for j in (0, 1))]
     require(hits == [290, 292, 298, 318, 324], "single-contact filters")
