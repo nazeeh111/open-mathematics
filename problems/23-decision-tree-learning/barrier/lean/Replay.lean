@@ -1,4 +1,5 @@
 import Lean.Replay
+import Lean.Util.CollectAxioms
 import Lean.Util.Path
 
 /-!
@@ -43,9 +44,88 @@ private def targets : List Name := [
   `UniformBarrier.padded_lower
 ]
 
-def main : IO Unit := do
+private def directTargets : List Name := [
+  `Direct.uniform_search,
+  `Direct.uniform_interactive,
+  `Direct.Dialogue.request_bound,
+  `Direct.Dialogue.same_history,
+  `Direct.Parameters.interactive_of_works,
+  `Direct.make_code,
+  `Direct.calibrate,
+  `Direct.Numeric.margins,
+  `Direct.Numeric.time_bound,
+  `Direct.Numeric.schedule_sizes,
+  `Direct.Numeric.fourth_power,
+  `Direct.Parameters.following,
+  `Direct.Parameters.fair_search,
+  `Direct.Parameters.Protocol.no_false_witness,
+  `Direct.Parameters.Protocol.search_success,
+  `Direct.Parameters.Protocol.candidates_count,
+  `Direct.Parameters.Protocol.realizes,
+  `Direct.Parameters.Protocol.extract,
+  `Direct.Parameters.prepare,
+  `Direct.Parameters.bad_draws,
+  `Direct.Count.good_probability,
+  `Direct.Coding.inner_exists,
+  `Direct.Coding.correctable_of_outer,
+  `Direct.Coding.good_direction,
+  `Direct.Coding.Grid.line_zero,
+  `Direct.Scheme.block_links,
+  `Direct.Scheme.decode,
+  `Direct.Scheme.universe_size,
+  `Direct.Scheme.test_iff,
+  `Direct.Scheme.state_bound,
+  `Direct.large_clock,
+  `Direct.basis_clauses,
+  `Direct.Pointer.exact_tree,
+  `Direct.Pointer.oracle_extract,
+  `Direct.Graphs.Events.finds_cover,
+  `Direct.Graphs.Events.collisions,
+  `Direct.Graphs.aggregate_error
+]
+
+private def profileTargets : List Name := [
+  `Profile.Private.cubic,
+  `Profile.Private.wire_count,
+  `Profile.Private.invert,
+  `Profile.Private.leaves,
+  `Profile.Private.size,
+  `Profile.Private.slots,
+  `Profile.Private.fair,
+  `Profile.payload,
+  `Profile.lift_small,
+  `Profile.lift_balanced,
+  `Profile.slice_errors,
+  `Profile.decode_size,
+  `Profile.conditional_error,
+  `Profile.mean_pass,
+  `Profile.false_pass,
+  `Profile.decode_two,
+  `Profile.choose_two
+]
+
+/-- Walk transitive dependencies in the replayed kernel environment,
+including declarations from external modules. Share the visited set
+between all project roots, so each dependency is traversed only once. -/
+private def auditAxioms (env : Environment) (items : Std.HashMap Name ConstantInfo) : IO Unit := do
+  let roots := items.toList.map Prod.fst
+  let (_, audit) := ((roots.forM CollectAxioms.collect).run env).run {}
+  let allowed : List Name := [`propext, `Classical.choice, `Quot.sound]
+  for name in audit.axioms do
+    unless allowed.contains name do
+      throw <| IO.userError s!"Unapproved transitive axiom {name}"
+  IO.println s!"Transitive axioms of all safe project declarations: {audit.axioms}"
+
+def main (args : List String) : IO Unit := do
+  unless args = [] || args = ["direct"] || args = ["all"] do
+    throw <| IO.userError "Expected no argument, direct, or all"
+  let includeProfile := args == ["all"]
+  let includeDirect := args == ["direct"] || includeProfile
+  let expected := if includeDirect then targets ++ directTargets else targets
+  let expected := if includeProfile then expected ++ profileTargets else expected
   initSearchPath (← findSysroot)
-  let mut todo : List Name := [`Barrier]
+  let mut todo : List Name := if includeDirect then [`Barrier, `Direct] else [`Barrier]
+  if includeProfile then todo := `Profile :: todo
   let mut seen : List Name := []
   let mut deps : Array Import := #[]
   let mut items : Std.HashMap Name ConstantInfo := {}
@@ -57,7 +137,8 @@ def main : IO Unit := do
     seen := mod :: seen
     let (data, _) ← readModuleData (← findOLean mod)
     for i in data.imports do
-      if (`Barrier).isPrefixOf i.module then
+      if (`Barrier).isPrefixOf i.module || (includeDirect && (`Direct).isPrefixOf i.module) ||
+          (includeProfile && (`Profile).isPrefixOf i.module) then
         todo := i.module :: todo
       else if !(deps.any fun j => i.module == j.module) then
         deps := deps.push i
@@ -77,11 +158,12 @@ def main : IO Unit := do
   for mod in seen do
     if (base.getModuleIdx? mod).isSome then
       throw <| IO.userError s!"Already imported {mod}"
-  for name in targets do
+  for name in expected do
     unless items.contains name && !base.contains name do
       throw <| IO.userError s!"Missing or previously imported target {name}"
   let fresh ← base.replay items
-  for name in targets do
+  auditAxioms fresh items
+  for name in expected do
     let some (.thmInfo _) := fresh.find? name
       | throw <| IO.userError s!"Missing replayed theorem {name}"
     IO.println s!"Replayed {name}"

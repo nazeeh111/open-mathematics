@@ -1,5 +1,7 @@
 # Uniform proper learning of decision trees and gap constraint satisfaction
 
+The [subsequent direct reduction](../direct/) removes the Label Cover assumption. This page preserves the hypotheses, parameters and verification record of the earlier proof.
+
 [Paper](uniform-learning.pdf) · [Single-file LaTeX](uniform-learning.tex) · [arXiv source bundle](uniform-learning.tar.gz) · [Verification](verification.md) · [Literature check](literature.md)
 
 **Conditional lower bound, 12 December 2026.** A positive answer to [Blanc–Lange–Qiao–Tan Open Problem 1](https://proceedings.mlr.press/v178/open-problem-blanc22a.html) would imply a randomized algorithm for fixed-alphabet binary constraint satisfaction. For some sufficiently small constant $\delta>0$ it would distinguish value one from value at most $\delta$ in time
