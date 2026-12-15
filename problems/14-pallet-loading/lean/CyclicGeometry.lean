@@ -35,7 +35,7 @@ private theorem counts (L T : ℕ) (hT : T ≤ L) :
     Monotone (ones L T) ∧ Monotone (zeros L T) := by
   constructor <;> intro x y h <;> simp only [ones, zeros] <;> omega
 
-private theorem edge_mono {f : ℕ → ℤ} (hf : Monotone f) (B d j : ℕ) :
+theorem edge_mono {f : ℕ → ℤ} (hf : Monotone f) (B d j : ℕ) :
     Monotone (fun i => edge f B d i j) := by
   intro i k h
   unfold edge
@@ -55,30 +55,31 @@ private theorem crossing {f : ℕ → ℤ} {B d i j k l : ℕ}
     mul_le_mul_of_nonneg_left (by omega) (by omega)
   exact not_lt.mpr (add_le_add h₁ h₂) bad
 
-/-- Separation of arbitrary distinct macroblocks, including opposite
-diagonals. No condition on the number of blocks or on the aspect ratio. -/
-theorem separated (L T D d C e : ℕ) (hT : T ≤ L) {i j k l : ℕ} (hne : i ≠ k ∨ j ≠ l) :
-    X L T D d (i+1) j ≤ X L T D d k l ∨ X L T D d (k+1) l ≤ X L T D d i j ∨
-    Y L T C e i (j+1) ≤ Y L T C e k l ∨ Y L T C e k (l+1) ≤ Y L T C e i j := by
-  obtain ⟨hf,hg⟩ := counts L T hT
+/-- The separation argument uses only two monotone complementary
+prefix counts. It also applies to balanced words on nonsquare arrays. -/
+theorem prefix_separated {f g : ℕ → ℤ} (hf : Monotone f) (hg : Monotone g)
+    (hs : ∀ z, g z = (z : ℤ) - f z)
+    (D d C e : ℕ) {i j k l : ℕ} (hne : i ≠ k ∨ j ≠ l) :
+    edge f D d (i+1) j ≤ edge f D d k l ∨ edge f D d (k+1) l ≤ edge f D d i j ∨
+    edge g C e (j+1) i ≤ edge g C e l k ∨ edge g C e (l+1) k ≤ edge g C e j i := by
   have ordered (i j k l : ℕ) (hi : i < k) :
-      X L T D d (i+1) j ≤ X L T D d k l ∨
-      Y L T C e i (j+1) ≤ Y L T C e k l ∨ Y L T C e k (l+1) ≤ Y L T C e i j := by
-    by_cases hx : X L T D d (i+1) j ≤ X L T D d k l
+      edge f D d (i+1) j ≤ edge f D d k l ∨
+      edge g C e (j+1) i ≤ edge g C e l k ∨ edge g C e (l+1) k ≤ edge g C e j i := by
+    by_cases hx : edge f D d (i+1) j ≤ edge f D d k l
     · exact .inl hx
     have px := crossing hi (lt_of_not_ge hx)
     obtain hj|hj|hj := lt_trichotomy j l
-    · by_cases hy : Y L T C e i (j+1) ≤ Y L T C e k l
+    · by_cases hy : edge g C e (j+1) i ≤ edge g C e l k
       · exact .inr (.inl hy)
       have py := crossing hj (lt_of_not_ge hy)
       rw [Nat.add_comm l k, show j+1+i = i+1+j by omega] at py
       have a := hg hj.le
       have b := hf hi.le
-      unfold zeros at py a
+      simp only [hs] at py a
       omega
     · subst l
       exact .inl (edge_mono hf D d j hi)
-    · by_cases hy : Y L T C e k (l+1) ≤ Y L T C e i j
+    · by_cases hy : edge g C e (l+1) k ≤ edge g C e j i
       · exact .inr (.inr hy)
       have py := crossing hj (lt_of_not_ge hy)
       have a := hf hj.le
@@ -94,7 +95,7 @@ theorem separated (L T D d C e : ℕ) (hT : T ≤ L) {i j k l : ℕ} (hne : i �
         have := hg hh
         omega
       rw [show j+i = k+l by omega, show l+1+k = i+1+j by omega] at py
-      unfold zeros at py b
+      simp only [hs] at py b
       omega
   obtain hi|hi|hi := lt_trichotomy i k
   · rcases ordered i j k l hi with h|h|h
@@ -110,6 +111,14 @@ theorem separated (L T D d C e : ℕ) (hT : T ≤ L) {i j k l : ℕ} (hne : i �
     · exact .inr (.inl h)
     · exact .inr (.inr (.inr h))
     · exact .inr (.inr (.inl h))
+
+/-- Separation of arbitrary distinct macroblocks, including opposite
+diagonals. No condition on the number of blocks or on the aspect ratio. -/
+theorem separated (L T D d C e : ℕ) (hT : T ≤ L) {i j k l : ℕ} (hne : i ≠ k ∨ j ≠ l) :
+    X L T D d (i+1) j ≤ X L T D d k l ∨ X L T D d (k+1) l ≤ X L T D d i j ∨
+    Y L T C e i (j+1) ≤ Y L T C e k l ∨ Y L T C e k (l+1) ≤ Y L T C e i j := by
+  obtain ⟨hf,hg⟩ := counts L T hT
+  exact prefix_separated hf hg (fun _ => rfl) D d C e hne
 
 theorem bounds (T R D d C e : ℕ) {i j : ℕ} (hi : i < T+R) (hj : j < T+R) :
     0 ≤ X (T+R) T D d i j ∧ 0 ≤ Y (T+R) T C e i j ∧

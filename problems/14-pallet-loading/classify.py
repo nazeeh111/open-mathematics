@@ -10,15 +10,20 @@ import json
 import sys
 
 from bands import one_dimension, verify_bands
+from crossing import interlace, verify_crossing
 from cyclic import (Grid, bar_bound, decide, footprint, normalized,
                     representations, verify_array, verify_grids)
 from defect_family import Packing, Part, verify as check_parts
 from large import BUDGET, large_decide, separated_obstruction
 from one_vacancy import find_hole, one_vacancy_grids
 from period import fitting_height
+from slots import near_grid, verify_patches
+from staircase import product_threshold, staircase, verify_stair
+from reservoir import stock_bounds
 from strip import strip_grids
 from triangle import column_grids
 from two import two_grids
+from unequal import unequal, verify_unequal
 
 
 @dataclass(frozen=True)
@@ -114,6 +119,36 @@ def classify(A, B, a, b, n):
                 raise ArithmeticError("band certificate failed")
             long_axis = H if witness.transpose else W
             return Answer("YES", witness.method(long_axis)+" bands",board,witness)
+        witness = interlace(W,H,a,b,n)
+        if witness is False:
+            return Answer("NO", "two layers of diagonals", board)
+        if witness is not None:
+            if not verify_crossing(*original,witness,board):
+                raise ArithmeticError("crossing certificate failed")
+            return Answer("YES", "interlaced bands", board, witness)
+    if 0 < k == bar_bound(W,H,a) == bar_bound(W,H,b):
+        step = staircase(W,H,a,b,n)
+        if step is not None:
+            if not verify_stair(*original,step,board):
+                raise ArithmeticError("staircase certificate failed")
+            return Answer("YES", "two-dimensional staircase", board, step)
+        if product_threshold(W,H,a,b):
+            return Answer("YES", "Euclidean product dissection", board)
+    bounds = stock_bounds(W,H,a,b,n)
+    if bounds is not None and n<=bounds[0]:
+        return Answer("YES", "logarithmic-area bound", board, bounds[2])
+    wide = unequal(W,H,a,b,n)
+    if wide is not None:
+        if not verify_unequal(*original,wide,board):
+            raise ArithmeticError("unequal band certificate failed")
+        return Answer("YES", "unequal bands", board, wide)
+    patches = near_grid(W,H,a,b,n)
+    if patches is False:
+        return Answer("NO", "short-side grid bound", board)
+    if patches is not None:
+        if not verify_patches(*original,patches):
+            raise ArithmeticError("balanced patch certificate failed")
+        return Answer("YES", "balanced patches", board, patches)
     if (separated_obstruction(W,H,a,b,n) or
             separated_obstruction(H,W,a,b,n)):
         return Answer("NO", "separated phases", board)

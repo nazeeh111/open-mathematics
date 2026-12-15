@@ -214,7 +214,9 @@ class Sweep:
         require(self.path[2:-2] == realize(dest,self.p),"incorrect rewrite")
 
     def step(self,t):
-        require(t.valid(self.a,self.b),"invalid step")
+        plan = self.out.plan
+        require(t.valid(self.a,self.b,getattr(plan,"state_limit",40),
+                        getattr(plan,"conjugator_limit",100)),"invalid step")
         if t.c == 0:
             if t.before != t.after:
                 self.rewrite(t.before,t.after)
@@ -253,11 +255,12 @@ class Sweep:
 def panel(out,X,width,steps,l):
     """Fill one panel, preserving the final state for the turn."""
     p = out.plan.a*out.plan.b
-    packet = 10**8*p
+    packet = getattr(out.plan,"packet",10**8)*p
     first = steps[0].before
     last = steps[-1].after
     sw,sh = dims(realize(first,p))
-    wx,hy = 121*p + sw%p,121*p + sh%p
+    pad = 3*getattr(out.plan,"state_limit",40)+1
+    wx,hy = pad*p + sw%p,pad*p + sh%p
     s = Sweep(out,X,0,width,out.plan.H-sh,first)
     work = steps + [Step(last,last,(),0,0)]*(l*l-len(steps))
     words = [work[j*l].before for j in range(l)]
@@ -333,7 +336,7 @@ def replay(plan,limit=100):
         out.turned = bool(j%2)
         if out.turned:
             steps = [t.reflect() for t in steps]
-        width = margin if whole else 5*10**8*l*p
+        width = margin if whole else 5*getattr(plan,"packet",10**8)*l*p
         margin -= width
         require(margin>=0,"panel overflow")
         end = panel(out,margin,width,steps,l)

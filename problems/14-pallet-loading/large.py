@@ -79,8 +79,9 @@ class Step:
     c: int
     d: int
 
-    def valid(self, a, b):
-        if max(len(self.before),len(self.after)) > 40 or len(self.g) > 100:
+    def valid(self, a, b, state_limit=40, conjugator_limit=100):
+        if (max(len(self.before),len(self.after)) > state_limit
+                or len(self.g) > conjugator_limit):
             return False
         if not ((self.c == self.d == 0) or
                 (0 < self.c < a*b and 0 < self.d < a*b)):

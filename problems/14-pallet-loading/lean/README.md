@@ -108,11 +108,14 @@ The main dependencies are grouped by what they prove.
 - [`ArrayArithmetic`](ArrayArithmetic.lean) and [`BuildArray`](BuildArray.lean) obtain the signs, factorizations and layout divisibilities.
 - [`CyclicCriterion`](CyclicCriterion.lean) and [`SmallWaste`](SmallWaste.lean) assemble necessity and sufficiency, including board lengths with no filling sum.
 
+A second result gives the exact full-grid threshold directly in the original units. Let $0<a<b$, $w=\lfloor W/a\rfloor$ and $h=\lfloor H/a\rfloor$. [`ShortGrid.lean`](ShortGrid.lean) proves $n\le wh$ by sampling unit lines and counts the orientations when equality holds. [`Balanced.lean`](Balanced.lean) proves the converse construction, sharing the separation lemma for complementary prefixes with the cyclic proof. [`FullGrid.lean`](FullGrid.lean) combines the arguments into `PalletLoading.Acceptance.full_short_grid` for $w>0$, and `no_higher_count` excludes any larger count. These are propositions about arbitrary real placements. The one-below theorem is outside this formalization.
+
 Run the direct admission checks after the default build.
 
 ```sh
 lake env lean -DwarningAsError=true Acceptance.lean
 lake env lean -DwarningAsError=true Normalize.lean
+lake env lean -DwarningAsError=true FullGrid.lean
 ```
 
-The reports for `check_array`, `normalize_gcd` and `original_array` list only `propext`, `Classical.choice` and `Quot.sound`. No admitted proofs or problem-specific axioms are used. These theorems establish mathematical equivalence. Computing the parameters by modular inverses, polynomial bit time, the separate simultaneous-bar-equality case, one-axis width savings, the uniform Barnes range and the rest of the new manuscript are outside this formalization.
+The reports for `check_array`, `normalize_gcd`, `original_array`, `full_short_grid` and `no_higher_count` list only `propext`, `Classical.choice` and `Quot.sound`. No admitted proofs or problem-specific axioms are used. These theorems establish mathematical equivalence. Computing the parameters by modular inverses, polynomial bit time, the separate simultaneous-bar-equality case, one-axis width savings, the uniform Barnes range and the rest of the new manuscript are outside this formalization.
