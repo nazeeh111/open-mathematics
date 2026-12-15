@@ -31,6 +31,8 @@ jobs:
           python3 -B code/scales.py
           python3 -B code/multiplicity.py
           python3 -BO ../profile/code/check.py
+          python3 -BO ../profile/code/shape.py
+          python3 -BO ../profile/code/bias.py
       - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
         with:
           lake-package-directory: problems/23-decision-tree-learning/barrier/lean
@@ -45,12 +47,12 @@ jobs:
           set -euxo pipefail
           lean --version
           lake --version
-          mapfile -t roots < <(sed -n 's/^import \(Mathlib\.[a-zA-Z0-9_.]*\)$/\1/p' Barrier/*.lean Direct/*.lean | sort -u)
+          mapfile -t roots < <(sed -n 's/^import \(Mathlib\.[a-zA-Z0-9_.]*\)$/\1/p' Barrier/*.lean Direct/*.lean Profile/*.lean | sort -u)
           if ! lake exe cache get "${roots[@]}"; then echo "Falling back to compilation"; fi
       - name: Compile both proofs
         run: |
           set -euxo pipefail
-          if ! lake build Barrier Direct 2>&1 | tee "$RUNNER_TEMP/build.log"; then
+          if ! lake build Barrier Direct Profile 2>&1 | tee "$RUNNER_TEMP/build.log"; then
             python3 - "$RUNNER_TEMP/build.log" <<'PYTHON'
           from pathlib import Path
           import re, sys
@@ -72,6 +74,8 @@ jobs:
             echo "::error title=Acceptance::$(head -c 1900 "$RUNNER_TEMP/claim.log" | tr '\n' ' ')"
             exit 1
           fi
+          lake env lean -DwarningAsError=true ProfileAcceptance.lean | tee "$RUNNER_TEMP/profile.log"
+          echo "::notice title=Profile::$(grep 'Profile.Private.cubic' "$RUNNER_TEMP/profile.log")"
           grep -F 'CheckDirect.accepted' "$RUNNER_TEMP/claim.log"
           echo "::notice title=Axiom audit::$(grep 'CheckDirect.accepted' "$RUNNER_TEMP/claim.log")"
           echo "::notice title=Adaptive interaction::$(grep 'Direct.uniform_interactive' "$RUNNER_TEMP/claim.log")"
@@ -82,7 +86,7 @@ jobs:
       - name: Replay safe declarations in a clean kernel and execute the original smoke test
         run: |
           set -euxo pipefail
-          if ! lake env lean -DwarningAsError=true --run Replay.lean direct 2>&1 | tee "$RUNNER_TEMP/replay.log"; then
+          if ! lake env lean -DwarningAsError=true --run Replay.lean all 2>&1 | tee "$RUNNER_TEMP/replay.log"; then
             echo "::error title=Replay::$(head -c 2000 "$RUNNER_TEMP/replay.log" | tr '\n' ' ')"
             exit 1
           fi

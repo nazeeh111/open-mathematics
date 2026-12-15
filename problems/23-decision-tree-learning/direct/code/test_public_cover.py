@@ -74,6 +74,45 @@ class PublicWitness(unittest.TestCase):
         self.assertEqual(learn(oracle, [], q), (0, (), (0,)))
 
 
+    def test_exact_histograms(self):
+        # eps=3/4, delta=1/8, k=2, R=3. The exact natural-log ceilings
+        # give q=2 and 18 samples. Use all histograms of a public law.
+        from math import factorial
+        cov = Cover(3, tuple(map(frozenset, ((0, 1), (0, 2), (1,), (2,)))))
+        oracle = Oracle(cov, 3, 2)
+        atoms = [next(x for x in range(1 << oracle.dim)
+                      if oracle.direct(x) == expected)
+                 for expected in ({0}, {1}, {2}, {3}, set())]
+        weights = (1, 1, 1, 16, 1)
+        bad = total = records = residual = 0
+        predictions = {}
+        for separators in combinations(range(22), 4):
+            bars = (-1, *separators, 22)
+            counts = tuple(b-a-1 for a, b in zip(bars, bars[1:]))
+            reports = [i for i, n in enumerate(counts[:4]) for _ in range(n)]
+            rows, trace = greedy(cov, reports, 2)
+            if rows not in predictions:
+                t = oracle.compile_selection(rows)
+                predictions[rows] = [run(t, a) != oracle(a) for a in atoms]
+            errors = predictions[rows]
+            empirical = sum(a*b for a, b in zip(counts, errors))
+            population = sum(a*b for a, b in zip(weights, errors))
+            self.assertEqual(empirical, trace[-1])
+            self.assertLessEqual(8*empirical, 3*18)
+            mass = factorial(18)
+            for n, w in zip(counts, weights):
+                mass = (mass//factorial(n)) * w**n
+            if 4*population > 3*sum(weights):
+                bad += mass
+            total += mass
+            records += 1
+            residual += int(empirical != 0)
+        self.assertEqual(total, 20**18)
+        self.assertEqual((records, residual), (7315, 960))
+        self.assertGreater(bad, 0)
+        self.assertLess(8*bad, total)
+
+
 class Bounds(unittest.TestCase):
     def test_dimension(self):
         for a in range(3, 1025):

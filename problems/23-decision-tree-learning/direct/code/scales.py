@@ -137,6 +137,55 @@ def multiplicity(m, optimize=False):
     return d, b, t, degree, length, (q > 2*t and q > 2*d-1)
 
 
+
+def endpoint_witness():
+    """A simultaneous symbolic scale at m=2**(2**64), without building m.
+
+    A = log2(m) = 2**64, tau=64. The field exponent b lies in an
+    interval of 34 integers. Every possible height of the binary code
+    gives the same lower bound used here.
+    """
+    A = 1 << 64
+    d, tau = 1 << 29, 64
+    require(d*d*tau == A, "exact optimized dimension")
+    # h(4d^2) <= (e(4d+1))^d <= 2^(33d). Thus b0 = A/d suffices
+    # for capacity, while b <= b0-34 cannot suffice.
+    b0 = A//d
+    hbits = 33*d
+    require(3*(4*d+1) <= 1 << 33, "binomial bound")
+    require(b0*d == A and b0 >= 16, "upper field degree")
+    require(35 + (b0-34)*d + hbits < A+4, "lower field degree")
+    require(b0-33 > (8*d*d).bit_length(), "large enough field")
+    log_h0 = 4 + hbits + 35 + 1
+    locality = 4 + hbits + b0 + 2*log_h0
+    records = []
+    # The general proof gives 4096 m <= N < 16384 m and N dyadic.
+    for a in (A+12, A+13):
+        z = a//2
+        r = 8*(1+isqrt(z*(z+1).bit_length()-1))
+        u = r//256
+        T = 8*u
+        require(4*locality <= 3*r, "repair")
+        require(u >= 724*(1 << 20), "K >= 724 k")
+        require(8*(2*u-1).bit_length() <= r, "table exponent")
+        require(25+T <= r, "Q*g <= N")
+        require(2*(2*T+1)+(1 << 25)+32*(1-T) < 0, "color estimate")
+        require(1 - (1 << 25)//(4*(1 << 17)) < 0, "density estimate")
+        need = 2+3*(2*T+1)+locality+17+(a+1).bit_length()
+        require(need < 2*r, "path budget")
+        k_low = a+29-(r-1).bit_length()
+        k_high = a+30-(r.bit_length()-1)
+        require(a//2 <= k_low+1 and k_high+2 <= a, "precision argument")
+        require(13*r+6 < 32*r < k_low, "depth variant accuracy")
+        # log(2+M) <= 2H^4, w <= H^4, b' <= 4H^4. For B=H^7,
+        # W <= 2H^11, and P <= 2k/H^6. Check the costs symbolically.
+        require((4*a+7).bit_length() <= 2*r, "indices")
+        require(11*r+5 <= k_low and (11*r+3).bit_length() <= 4*r,
+                "event verification and leaf cost")
+        require(1+4*r+3 <= 6*r-3, "P*(b'+log(1+W)) <= k/8")
+        records.append((a, r, u, locality, 2*r-need))
+    return records
+
 if __name__ == "__main__":
     for a in (24, 25, 26, 28, 36, 60):
         print(stage(a))
@@ -154,3 +203,4 @@ if __name__ == "__main__":
         r, bits, cap = tuned_parameters(m)
         require(4*bits <= 3*r and cap > 0, "alternative precision parameters")
     print(len(tuned), "retuned dimensions and locality bounds checked")
+    print("Endpoint witnesses", endpoint_witness())

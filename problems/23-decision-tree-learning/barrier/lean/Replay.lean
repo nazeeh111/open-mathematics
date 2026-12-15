@@ -83,13 +83,36 @@ private def directTargets : List Name := [
   `Direct.Graphs.aggregate_error
 ]
 
+private def profileTargets : List Name := [
+  `Profile.Private.cubic,
+  `Profile.Private.wire_count,
+  `Profile.Private.invert,
+  `Profile.Private.leaves,
+  `Profile.Private.size,
+  `Profile.Private.slots,
+  `Profile.Private.fair,
+  `Profile.payload,
+  `Profile.lift_small,
+  `Profile.lift_balanced,
+  `Profile.slice_errors,
+  `Profile.decode_size,
+  `Profile.conditional_error,
+  `Profile.mean_pass,
+  `Profile.false_pass,
+  `Profile.decode_two,
+  `Profile.choose_two
+]
+
 def main (args : List String) : IO Unit := do
-  unless args = [] || args = ["direct"] do
-    throw <| IO.userError "Expected no argument or the word direct"
-  let includeDirect := args == ["direct"]
+  unless args = [] || args = ["direct"] || args = ["all"] do
+    throw <| IO.userError "Expected no argument, direct, or all"
+  let includeProfile := args == ["all"]
+  let includeDirect := args == ["direct"] || includeProfile
   let expected := if includeDirect then targets ++ directTargets else targets
+  let expected := if includeProfile then expected ++ profileTargets else expected
   initSearchPath (← findSysroot)
   let mut todo : List Name := if includeDirect then [`Barrier, `Direct] else [`Barrier]
+  if includeProfile then todo := `Profile :: todo
   let mut seen : List Name := []
   let mut deps : Array Import := #[]
   let mut items : Std.HashMap Name ConstantInfo := {}
@@ -101,7 +124,8 @@ def main (args : List String) : IO Unit := do
     seen := mod :: seen
     let (data, _) ← readModuleData (← findOLean mod)
     for i in data.imports do
-      if (`Barrier).isPrefixOf i.module || (includeDirect && (`Direct).isPrefixOf i.module) then
+      if (`Barrier).isPrefixOf i.module || (includeDirect && (`Direct).isPrefixOf i.module) ||
+          (includeProfile && (`Profile).isPrefixOf i.module) then
         todo := i.module :: todo
       else if !(deps.any fun j => i.module == j.module) then
         deps := deps.push i
