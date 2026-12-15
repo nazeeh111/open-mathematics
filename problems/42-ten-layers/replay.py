@@ -19,6 +19,8 @@ import coupling
 import marked
 import mates
 import jointmarks
+import slices
+import levels
 import minimal
 import placements
 import weights
@@ -81,6 +83,8 @@ def checker_tests():
 
 
 def generate(name):
+    if name in levels.CASES:
+        return levels.instance(name)
     if name in skeleton.CASES:
         return skeleton.instance(name)
     if name in trajectories.CASES or name in trajectories.REPAIRS:
@@ -127,6 +131,7 @@ def verify_case(name):
 
 NAMES = (tuple(skeleton.CASES) + tuple(trajectories.CASES) +
          tuple(trajectories.REPAIRS) + tuple(distance.CASES) + tuple(SELECTORS) + tuple(SPARSE) +
+         tuple(levels.CASES) +
          sparse.CASES + partition.CASES + rows.CASES + tuple(orders.CASES) +
          jointmarks.CASES + tuple(SIX) + tuple(CASES) + ("Compact", "CompactA", "CompactB",
                                         "JoinedA", "JoinedB", "Five152"))
@@ -153,6 +158,8 @@ def basics():
     exposure.audit()
     rigidity.audit()
     ending.audit()
+    slices.controls()
+    levels.audit()
     exchange.audit()
     weights.audit()
     retiming.main()
@@ -164,7 +171,7 @@ def networks():
                              ("Pair521", 18, 11, 90), ("PairLoose", 18, 11, 91),
                              ("Pair541", 18, 11, 91), ("Pair546", 18, 11, 91),
                              ("extension", 18, 11, 89), ("cube17", 17, 10, 79),
-                             ("active17", 17, 10, 74), ("single18", 18, 12, 87),
+                             ("active17", 17, 10, 74), ("four18", 18, 11, 87), ("single18", 18, 12, 87),
                              ("offset18", 18, 12, 88), ("rank18", 18, 11, 90),
                              ("mix18", 18, 11, 92), ("other17", 17, 10, 75), ("compact18", 18, 11, 90),
                              ("wide17", 17, 10, 75), ("near18", 18, 11, 90),
