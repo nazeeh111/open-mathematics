@@ -296,7 +296,7 @@ def assign_prefixes(h, kind):
 
 
 def split(paths, h):
-    need = 1 << (2*h - 4)
+    need = 1 << (2*h - 3)
     side = set()
     for j in sorted(set().union(*paths)):
         side.add(j)
@@ -340,18 +340,21 @@ def prefix_checks():
 
 def isolate():
     checks = []
-    for h in range(12, 19):
+    for h in range(6, 19):
         q = 1 << h
-        d, k, r = q*q, 2*h, q//1024
-        m = d // 16
+        d, k, r = q*q, 2*h, max(1, q//256)
+        m = d // 8
         # Conditional on selecting i, at most q-1 other passing tests
         # on the same side and q on the other. Compute exact survival.
         same = Q(comb(m-q, r-1), comb(m-1, r-1))
         opposite = Q(comb(m-q, r), comb(m, r))
-        require(same * opposite >= Q(31, 32), "isolation")
+        require(same * opposite >= Q(7, 8), "isolation")
+        require(1-Q(8, 11)-Q(1, 256)-Q(9, 8*q) > Q(1, 4), "retention")
+        require(Q(4*9, 8*q) <= Q(9, 128), "mean bias")
+        require(Q(11, 8)+Q(k, q) <= Q(25, 16), "prefix allowance")
         for n in (q**3, 8*q**3-1):
-            b = int(r * (k + Q(5*n, 4*d)))
-            require((Q(2*r, d)*same*opposite*Q(15, 16) - Q(b, n))/2
+            b = int(r * (k + Q(11*n, 8*d)))
+            require((Q(2*r, d)*same*opposite*Q(119, 128) - Q(b, n))/2
                     >= Q(1, 8192*q), "width charge")
         checks.append(dict(h=h, paths=d, selected=r,
                            survival_ppm=int(same * opposite * 10**6)))
@@ -361,7 +364,7 @@ def isolate():
 def centers():
     # Exact signed factors, including a biased private function.
     total = 0
-    for count in (15, 16, 17):
+    for count in (0, 1, 7, 15, 16, 17, 25, 31, 32):
         mu = Q(2*count-32, 32)
         mass = defaultdict(Q)
         for i in range(32):
