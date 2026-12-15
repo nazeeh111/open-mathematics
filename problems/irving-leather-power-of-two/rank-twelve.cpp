@@ -52,6 +52,30 @@ struct Solver {
         s.seen[a]|=1<<s.partner[a];s.seen[b]|=1<<s.partner[b];
         ++s.visits[a];++s.visits[b];
     }
+#ifdef CUT_POLYNOMIAL
+    std::map<std::array<int,5>,long long> profiles;
+    void score(){
+        std::array<unsigned,8> last{};
+        std::array<unsigned,28> pred{};
+        for(int j=0;j<28;++j){
+            for(int x=word[j];x;x&=x-1)pred[j]|=last[__builtin_ctz((unsigned)x)];
+            for(int x=word[j];x;x&=x-1)last[__builtin_ctz((unsigned)x)]=pred[j]|1u<<j;
+        }
+        std::array<int,5> counts{};
+        auto extend=[&](auto&& self,unsigned remaining,int size)->void{
+            assert(size<=4);
+            ++counts[size];
+            while(remaining){
+                int j=31-__builtin_clz(remaining);
+                remaining^=1u<<j;
+                self(self,remaining & ~pred[j],size+1);
+            }
+        };
+        extend(extend,(1u<<28)-1,0);
+        ++profiles[counts];
+        ++scored;
+    }
+#else
     void score(){
         std::array<int,256> b;b.fill(1);
         for(int x:word){
@@ -62,6 +86,7 @@ struct Solver {
         ++histogram[b[255]];++scored;
         if(b[255]>best){best=b[255];witness=word;}
     }
+#endif
     void advance(const State &s,int depth){
         if(++nodes>cap)return;
         ++entered[depth];
@@ -102,6 +127,15 @@ struct Solver {
         State s{};s.pending={3,12,48,192};
         for(int i=0;i<8;++i){s.partner[i]=i;s.seen[i]=1<<i;}
         advance(s,0);
+#ifdef CUT_POLYNOMIAL
+        if(nodes>cap)std::abort();
+        std::cout<<"nodes "<<nodes<<" words "<<scored<<"\n";
+        for(const auto &[coeff,multiplicity]:profiles){
+            for(int x:coeff)std::cout<<x<<" ";
+            std::cout<<multiplicity<<"\n";
+        }
+        return;
+#endif
         std::cout<<"complete "<<(nodes<=cap)<<" nodes "<<nodes<<" scored "<<scored<<" maximum "<<best<<"\nlevels";
         for(auto n:entered)std::cout<<" "<<n;
         std::cout<<"\nhistogram";for(auto [k,n]:histogram)std::cout<<" "<<k<<":"<<n;

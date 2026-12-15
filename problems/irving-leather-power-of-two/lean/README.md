@@ -64,3 +64,7 @@ LEAN_PATH=. lean +leanprover/lean4:v4.33.1 Accept.lean
 ```
 
 This checks the finite witness in a list model. It does not transfer that model to the upstream formalization, certify that the searches produced all the required comparisons, or prove the unrestricted upper bound in Lean. See the [mathematical and computational argument](../marked-cut.md).
+
+## Weighted bounds and profile classes
+
+[Weighted.lean](Weighted.lean) proves the real-variable comparison from the incidence and rank inequalities, and the doubling arithmetic. [Threshold.lean](Marked/Threshold.lean) checks the two threshold tables, all 63 final tests, the top-rank coefficients and the degree constants. [Orbit.lean](Marked/Orbit.lean) evaluates the profile class recurrence through order 32. See the [commands, versions and exact scope](../weighted-verify.md#lean-scope). The history searches and structural theorems remain outside Lean.
