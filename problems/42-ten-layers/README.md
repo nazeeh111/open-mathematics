@@ -32,6 +32,12 @@ After deleting the two endpoints separately, both projected sorters have the sam
 
 [The projection checks](projections.py) include controls at solved widths, exhaustive tests on four wires and both insertions into the fixed 17-wire reference. No assumption of an exhaustive catalogue of optimal 17-wire networks enters these tests.
 
+### When only one layer remains
+
+Fix a nine-layer prefix with a full first matching. For **every** first pair, pin a minimum at one input and then, in a separate test, a maximum. After each deletion ask if one layer can finish the projected 17-wire prefix. [All 18 tests together are necessary and sufficient](pinlast.py), even with independently chosen last matchings.
+
+With a pair passing both tests placed at the endpoints, any 16 passing tests allow a last layer with at most two failing binary inputs. With 17 passes the bound is one. These counts are for those marked labels. At width 18 the bounds are sharp for prefixes of unrestricted depth. The examples have 25 and 26 layers, so they give no depth-ten upper bound.
+
 ## Scope of the partial results
 
 Write $V_i$ for the number of distinct binary words after the first $i$ layers. A word with many preimages counts once in this statistic.

@@ -50,6 +50,7 @@ import forcing
 import intervals
 import lrat
 import projections
+import pinlast
 import transfer
 import retiming
 import selection
@@ -151,6 +152,7 @@ def basics():
     controls.exhaust()
     controls.examples()
     projections.small()
+    pinlast.audit()
     intervals.main()
     forcing.main()
     distance.audit()
