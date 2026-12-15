@@ -16,6 +16,8 @@ For one choice a [second-order expansion](../one-choice-kernel/one.pdf) gives $\
 
 The [two-choice proof](../two-choice-kernel/) strengthens the bound at $k=2$ to a strict drop greater than $1/(500T(T-1))$. [Lean checks](lean/Prophet58/PairComplete.lean) include the finite computations needed for that result and the entire long-horizon comparison.
 
+For three choices, the [bilinear comparison](../three-choice-kernel/) gives a strict drop greater than $1/(100T(T-2))$ for all $T\ge3$. The [Lean proof](lean/Prophet58/TrioComplete.lean) includes the stronger bound $1/(8T(T-2))$ for $3\le T\le214$.
+
 For $T=k,k+1,k+2$, a [separate paper](../early-steps/) gives stronger explicit bounds with an [end-to-end Lean proof](lean/Prophet58/Early.lean) for each step. The general proof below includes those steps as well.
 
 ## Proof

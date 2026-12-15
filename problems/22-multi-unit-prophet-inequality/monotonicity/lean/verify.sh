@@ -20,6 +20,20 @@ for name, data in generate(folder/'inputs.txt'):
     if src.read_bytes() != data.encode('utf-8'):
         raise SystemExit(f'{src} does not match the two-choice certificate')
 PYTHON
+trio=../../three-choice-kernel/anc
+python3 -I -B - "$trio" <<'PYTHON'
+from itertools import chain
+from pathlib import Path
+from runpy import run_path
+import sys
+folder = Path(sys.argv[1])
+finite = run_path(str(folder/'finite_lean.py'))['render']
+strip = run_path(str(folder/'strip_lean.py'))['render']
+for name, data in chain(finite(folder/'inputs.txt'), strip()):
+    src = Path('Prophet58')/(name+'.lean')
+    if src.read_bytes() != data.encode('utf-8'):
+        raise SystemExit(f'{src} does not match the three-choice certificate')
+PYTHON
 lake build
 lake env lean --version
 python3 -I -B - <<'PY'

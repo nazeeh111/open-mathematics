@@ -4,6 +4,8 @@ For **one choice and every horizon** the project proves a strict drop greater th
 
 For **two choices and every horizon** the project proves the strict adjacent comparison and the gap above the limit directly for the infima over laws. [PairComplete](Prophet58/PairComplete.lean) and the [standalone source archive](../../two-choice-kernel/arxiv.tar.gz) include the proof of the finite inequalities needed at this capacity.
 
+For **three choices and every horizon**, [TrioComplete](Prophet58/TrioComplete.lean) gives the strict gap $1/(100T(T-2))$, the stronger finite estimate and a correction above the limit. The [source archive](../../three-choice-kernel/arxiv.tar.gz) includes a self-contained local project with generators and a direct check against the original problem.
+
 For arbitrary capacity the kernel verifies the reduction to local estimates, all parameter coverage and the arithmetic comparisons of the output tables. The general theorem uses the analytic and numerical justifications of those estimates in the [paper](../monotonicity.pdf) and [integer programs](../anc/).
 
 The [first three steps](../../early-steps/) are proved end to end at every capacity. Their proofs are independent of the numerical estimates and output tables used for later steps.
@@ -16,7 +18,7 @@ Use Lean 4.19.0 and the committed [Lake manifest](lake-manifest.json). Mathlib i
 sh verify.sh
 ```
 
-The script compares the two general data modules with the archived scalar outputs. It also regenerates the one-choice knot data and the 19 two-choice data modules and checks them byte for byte. It builds the library, checks [the acceptance file](Acceptance.lean), and rejects axiom reports containing anything outside `propext`, `Classical.choice` and `Quot.sound`. No problem-specific postulates, proof holes or native decision axioms are used. The table proofs use `decide +kernel`. The input integers are definitions. The script does not run the C++ computations that generated them.
+The script compares the two general data modules with the archived scalar outputs. It also regenerates the one-choice knot data, the 19 two-choice data modules and the 51 three-choice data modules and checks them byte for byte. It builds the library, checks [the acceptance file](Acceptance.lean), and rejects axiom reports containing anything outside `propext`, `Classical.choice` and `Quot.sound`. No problem-specific postulates, proof holes or native decision axioms are used. The table proofs use `decide +kernel`. The input integers are definitions. The script does not run the C++ computations that generated them.
 
 ## Statements
 
@@ -64,6 +66,14 @@ The theorem `IID.two_seeded` gives the identical estimate for arbitrary independ
 * [PairFinish](Prophet58/PairFinish.lean) proves the comparison given coverage of the finite range. [PairComplete](Prophet58/PairComplete.lean) supplies the proof of coverage, instantiates the product model and exposes unconditional statements with only the horizon condition.
 
 The separate [two-choice archive](../../two-choice-kernel/) uses the same proof modules and excludes both general tables.
+
+## Every three-choice horizon
+
+With `import Prophet58.TrioComplete` the theorem `Prophet58.IID.three_choice` compares the infima in the original probability model. Its seeded version is `IID.three_seeded`. The strict decrease, convergence to the infimum and correction $1/(200(T-2))+1/(200(T-1))$ appear in `IID.three_limit`. See also the [direct formulation](../../three-choice-kernel/anc/Check.lean) using measurable acceptance events.
+
+* At $T=3$ the shorter value is one. [TrioTest](Prophet58/TrioTest.lean) describes one certificate for a horizon with at least one rejection. [TrioTable](Prophet58/TrioTable.lean) and [TrioUpper](Prophet58/TrioUpper.lean) use the same partition and combine the three contributions to the common forced line. [TrioBound](Prophet58/TrioBound.lean) proves enclosures. [TrioData](Prophet58/TrioData.lean) covers horizons 4 through 215. [TrioSmall](Prophet58/TrioSmall.lean) gives a tighter error test through 19. [TrioFineTest](Prophet58/TrioFineTest.lean) and [TrioStep](Prophet58/TrioStep.lean) give the scaled lower bound of $1/8$ for all 212 comparisons and the upper bound of $127/1000$ at the first one.
+* For $T\ge215$, [TripleMoment](Prophet58/TripleMoment.lean) proves the deficit estimate. [StripTest](Prophet58/StripTest.lean) specifies the integer comparisons. [StripData](Prophet58/StripData.lean) supplies every time interval. [StripSpace](Prophet58/StripSpace.lean), [StripTime](Prophet58/StripTime.lean) and [StripMove](Prophet58/StripMove.lean) cover arbitrary real positions and time steps. [StripCost](Prophet58/StripCost.lean) performs backward induction. [StripPool](Prophet58/StripPool.lean) uses the exact beta integral. [StripTail](Prophet58/StripTail.lean) combines the estimates.
+* [TrioFinish](Prophet58/TrioFinish.lean) proves the implications from the two certificates. [TrioComplete](Prophet58/TrioComplete.lean) supplies both proofs by kernel reduction and gives unconditional statements. The general computation and its output tables are independent of this proof.
 
 ## Construction of the calibrated schedule
 

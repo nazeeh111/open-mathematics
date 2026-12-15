@@ -84,6 +84,30 @@ example (T : ℕ) (ht : 2 ≤ T) :
     (⨅ i : ℕ, IID.ratioInf 2 (2+i)) + 1/(500*(T-1:ℝ)) < IID.ratioInf 2 T :=
   IID.two_limit.2.2 T ht
 
+example (T : ℕ) (ht : 3 ≤ T) :
+    1/(100*T*(T-2:ℝ)) < IID.ratioInf 3 T - IID.ratioInf 3 (T+1) := by
+  fail_if_success exact IID.three_requested ht
+  exact IID.three_choice ht
+
+example (T : ℕ) (ht : 3 ≤ T) :
+    IID.ratioInf 3 (T+1) < IID.ratioInf 3 T := by
+  fail_if_success exact IID.three_decreasing (Nat.le_succ 3)
+  exact IID.three_decreasing ht
+
+example (T : ℕ) (ht : 3 ≤ T) :
+    (⨅ i : ℕ, IID.ratioInf 3 (3+i)) +
+      (1/(200*(T-2:ℝ)) + 1/(200*(T-1:ℝ))) < IID.ratioInf 3 T :=
+  IID.three_limit.2.2 T ht
+
+#check IID.three_choice
+#check IID.three_decreasing
+#check IID.three_seeded
+#check IID.three_limit
+#check IID.three_requested
+#check Trio.estimates
+#check Trio.checked
+#check Strip.complete
+
 #check IID.two_choice
 #check IID.two_decreasing
 #check IID.two_seeded
@@ -302,3 +326,44 @@ example (T : ℕ) (ht : 2 ≤ T) :
 #print axioms Prophet58.IID.one_requested
 #print axioms Prophet58.IID.one_seeded_gap
 #print axioms Prophet58.IID.one_limit
+#print axioms Prophet58.Trio.jumps
+#print axioms Prophet58.Trio.checked
+#print axioms Prophet58.Trio.materialize
+#print axioms Prophet58.Trio.payment_upper
+#print axioms Prophet58.Trio.payment_lower
+#print axioms Prophet58.Trio.estimates
+#print axioms Prophet58.Trio.initial
+#print axioms Prophet58.Trio.comparison
+#print axioms Prophet58.Trio.compare
+#print axioms Prophet58.Triple.loss
+#print axioms Prophet58.Strip.complete
+#print axioms Prophet58.Strip.Certified.model
+#print axioms Prophet58.Strip.short_jump
+#print axioms Prophet58.Strip.spatial
+#print axioms Prophet58.Strip.temporal
+#print axioms Prophet58.Strip.discounted
+#print axioms Prophet58.Strip.vertex
+#print axioms Prophet58.Strip.gate
+#print axioms Prophet58.Strip.cap_form
+#print axioms Prophet58.Strip.Model.root
+#print axioms Prophet58.Strip.Model.interior
+#print axioms Prophet58.Strip.Model.walk
+#print axioms Prophet58.Strip.net_bound
+#print axioms Prophet58.Strip.allocation
+#print axioms Prophet58.Trio.second_hinge
+#print axioms Prophet58.Strip.beta_bound
+#print axioms Prophet58.Strip.pooled
+#print axioms Prophet58.Strip.slack
+#print axioms Prophet58.Strip.beyond
+#print axioms Prophet58.Strip.drop
+#print axioms Prophet58.Strip.long_run
+#print axioms Prophet58.IID.three_choice
+#print axioms Prophet58.IID.three_decreasing
+#print axioms Prophet58.IID.three_requested
+#print axioms Prophet58.IID.three_seeded
+#print axioms Prophet58.IID.three_limit
+#print axioms Prophet58.Trio.small
+#print axioms Prophet58.Trio.separation
+#print axioms Prophet58.Trio.enclose
+#print axioms Prophet58.IID.three_first
+#print axioms Prophet58.IID.three_finite
