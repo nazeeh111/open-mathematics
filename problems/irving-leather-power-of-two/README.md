@@ -8,6 +8,12 @@
 
 [Order-eight paper](paper.pdf) · [LaTeX](paper.tex) · [arXiv source](arxiv.tar.gz) · [Pruning audit](marked-cut.md) · [Explicit rankings and 268 stable matchings](schedules/best.json)
 
+## A bound for every order
+
+For **all complete strict profiles** with n ≥ 1 on each side, the number of stable matchings is less than 2.614ⁿ. A bound in terms of each participant's number of stable partners gives 195,472 ≤ M(16) ≤ 1,032,648. The proof tracks when a future partner first appears in a participant's causal past. It uses both time directions of the rotation history.
+
+[Meeting-time paper](delay/paper.pdf) · [LaTeX](delay/paper.tex) · [arXiv source](delay/arxiv.tar.gz) · [Exact tests, review and attribution](delay-verify.md)
+
 ## Rank sums over all profiles
 
 Weight each stable matching by q raised to the sum of the men's zero-based partner ranks. For **all complete strict preferences** on a power of two couples the canonical construction maximizes the sum for 0 < q ≤ 1/2 and for q ≥ 2. Only hierarchical profiles give equality. The first coefficient at which any other profile differs is smaller and occurs by degree 2(n²−1)/3. This is sharp. The ordinary count at q = 1 lies outside the two intervals.

@@ -76,3 +76,7 @@ This checks the finite witness in a list model. It does not transfer that model 
 ## Rank sums and the stable family
 
 [RankSlots.lean](RankSlots.lean) and [RankCode.lean](RankCode.lean) use actual rank permutations and stable bijections from SmallCases.lean. They prove the label properties, injection into ideals, and the two rank comparisons. [Mesh.lean](Marked/Mesh.lean) verifies the finite inequalities used for singleton contributions. The [commands and scope](../rank-verify.md#lean-4) separate these results from the structural and extremal proofs.
+
+## Meeting times and exponential bounds
+
+[Meeting.lean](Meeting.lean) proves the meeting-time inequality for permutation sequences. [TwoWay.lean](Marked/TwoWay.lean) and [DelayTable.lean](Marked/DelayTable.lean) check the finite arithmetic used for the 2.614 and 2.648 bounds. The support accounting, analytic estimates, infinite tails and induction remain written proofs. See the [verification scope and commands](../delay-verify.md#lean-4).
