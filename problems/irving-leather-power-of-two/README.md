@@ -8,6 +8,12 @@
 
 [Order-eight paper](paper.pdf) · [LaTeX](paper.tex) · [arXiv source](arxiv.tar.gz) · [Pruning audit](marked-cut.md) · [Explicit rankings and 268 stable matchings](schedules/best.json)
 
+## Translation profiles and intervals
+
+Ordering all translations of **any finite abelian group** of order 2^k gives at most a_k stable matchings. The maximizing orders are precisely the binary ones compatible with a complete flag. The proof works when tracing backward through every interval reaches the entire component of each starting man. It also supplies bounds at intermediate sizes and permits idle participants under the component-size condition.
+
+[Interval paper](interval/paper.pdf) · [LaTeX](interval/paper.tex) · [arXiv source](interval/arxiv.tar.gz) · [Proof checks and scope](interval-verify.md)
+
 ## Classification and larger powers
 
 The [antichain polynomial](weighted-proof.md) of any order-eight history is at most 1 + 28x + 114x² + 100x³ + 25x⁴ for every real x ≥ 1. The doubling law propagates the inequality. The [substitution theorem](substitution.md) allows independent templates of orders two, four and eight and arbitrary connections between groups at every scale. Its endpoint and grouping hypotheses are essential to the proof. The [canonical lattice theorem](canonical-lattice.md) characterizes all profiles with that lattice, with no grouping hypothesis, and counts the [equivalence classes](dyadic-orbits.txt).

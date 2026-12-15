@@ -734,6 +734,8 @@ The paper leaves IDs 0, 1, 2, 3, 4, 5, 7, 9 and 10 undecided. A [separate report
 
 **14 December 2026.** Exactly six classes attain 268 among all complete strict profiles at eight. The [follow-up paper](problems/irving-leather-power-of-two/weighted/paper.pdf) gives the weighted bound and a sharp theorem for repeated substitutions with endpoint conditions. It also classifies every profile with the canonical stable lattice. At sixteen there are 2,373,632 such classes. [Computations and review](problems/irving-leather-power-of-two/weighted-verify.md) · [Orbit recurrence](problems/irving-leather-power-of-two/canonical-lattice.md).
 
+**15 December 2026.** The [interval proof](problems/irving-leather-power-of-two/interval/paper.pdf) gives the conjectured bound for every ordering of the translations of any abelian group of power-of-two size. It also bounds the ideal count by a_k E/n² for histories with complete reach and power-of-two component sizes on every interval, allowing idle participants. The [250-matching obstruction and checks](problems/irving-leather-power-of-two/interval-verify.md) show why reaching all participants in the whole history is insufficient.
+
 **Open target.** Prove or disprove M(16) = 195,472 and the [full statement](problems/irving-leather-power-of-two/). The missing case is a different lattice. An upper bound must handle histories with no common grouping. A swap history at a power of two with antichain polynomial above (1+√3)^(n−1) at √3 would instead give counterexamples after sufficiently many doublings.
 
 <a id="star-chromatic-index"></a>
