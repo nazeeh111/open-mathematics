@@ -84,9 +84,9 @@ private def directTargets : List Name := [
 ]
 
 def main (args : List String) : IO Unit := do
-  unless args = [] || args = ["--direct"] do
-    throw <| IO.userError "Only the optional --direct flag is supported"
-  let includeDirect := args == ["--direct"]
+  unless args = [] || args = ["direct"] do
+    throw <| IO.userError "Expected no argument or the word direct"
+  let includeDirect := args == ["direct"]
   let expected := if includeDirect then targets ++ directTargets else targets
   initSearchPath (← findSysroot)
   let mut todo : List Name := if includeDirect then [`Barrier, `Direct] else [`Barrier]

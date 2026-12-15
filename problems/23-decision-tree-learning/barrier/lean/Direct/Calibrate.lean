@@ -1,5 +1,4 @@
-import Direct.Budgets
-import Direct.Schedule
+import Direct.Resources
 import Direct.Search
 
 /-! Choose one set of dimensions before the formula and the algorithm.
@@ -43,6 +42,7 @@ structure Scale (m r : ℕ) (s : Parameters) (v b a : ℕ) : Prop where
   order : s.H = 2^b
   dimension : ∃ d : ℕ, s.n = 2^d
   time : Nat.log 2 s.n * Nat.log 2 m ≤ timeFactor*m
+  resources : Sizes m s
   capacity : m ≤ b * (2^(b-7))^32
   length : s.N = 16*a*s.H^32
   rate : b < 2*a
@@ -62,7 +62,8 @@ theorem calibrate {r m : ℕ} (big : cutoff r ≤ m) :
   obtain ⟨j,L,lo,hi,div⟩ := round_inner (show 2 ≤ b by omega)
   let A := 2^j
   let s := config u H A L
-  refine ⟨s,4+j+b*32,b,A,hb,?_,rfl,⟨_,rfl⟩,time_bound fit upper,fit,rfl,?_,
+  refine ⟨s,4+j+b*32,b,A,hb,?_,rfl,⟨_,rfl⟩,time_bound fit upper,
+    schedule_sizes hu rfl lo hi div fit,fit,rfl,?_,
     Nat.mul_div_le _ _,le_rfl,?_,fun c hc => margins hu rfl lo hi div (clause_bound hu fit hc)⟩
   · change 16*2^j*(2^b)^32 = 2^(4+j+b*32)
     rw [pow_add 2 (4+j),pow_add 2 4,pow_mul 2 b 32]

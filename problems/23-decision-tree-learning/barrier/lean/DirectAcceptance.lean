@@ -26,6 +26,7 @@ def Claim (r : ℕ) : Prop :=
   ∃ m₀, ∀ m ≥ m₀, ∃ (s : Parameters) (v b : ℕ) (E : s.Vectors m),
     (∃ d : ℕ, s.n = 2^d) ∧
     Nat.log 2 s.n * Nat.log 2 m ≤ Direct.Numeric.timeFactor*m ∧
+    Direct.Numeric.Sizes m s ∧
     (∀ x y i, E (x+y) i = E x i + E y i) ∧
     ∀ c ≤ (2*m)^3, ∀ cs : Fin c → Clause (Fin m),
       Nonempty (Parameters.Protocol E cs) ∧ ∀ π : Parameters.Protocol E cs,
@@ -47,7 +48,7 @@ theorem accepted (r : ℕ) : Claim r := by
   refine ⟨m₀,?_⟩
   intro m large
   obtain ⟨s,v,b,a,E,scale,linear,_,works⟩ := all m large
-  exact ⟨s,v,b,E,scale.dimension,scale.time,linear,works⟩
+  exact ⟨s,v,b,E,scale.dimension,scale.time,scale.resources,linear,works⟩
 
 example : 3 * 22 ≥ 2 * 27 := by decide
 
