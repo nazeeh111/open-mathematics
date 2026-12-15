@@ -1,0 +1,38 @@
+"""Negative controls for the independent Lean consumers and the axiom audit.
+
+Run from a successful build of Barrier, Direct and Profile. All altered
+sources are transient copies. This script never edits the checked files.
+"""
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+
+
+BASE = Path(__file__).resolve().parent
+TYPE_ERROR = "type mismatch"
+
+
+def reject(name, old, new, expected, args=()):
+    original = (BASE / name).read_text()
+    if original.count(old) != 1:
+        raise RuntimeError(f"the intended mutation in {name} is no longer unique")
+    with TemporaryDirectory(dir=BASE) as tmp:
+        candidate = Path(tmp) / name
+        candidate.write_text(original.replace(old, new))
+        flags = ["--run"] if args else []
+        result = subprocess.run(
+            ["lake", "env", "lean", "-DwarningAsError=true",
+             *flags, str(candidate), *args],
+            cwd=BASE, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        )
+    if result.returncode == 0 or expected not in result.stdout:
+        raise RuntimeError(f"unexpected result in {name}\n{result.stdout[-3000:]}")
+    print(f"{name} rejected {old} -> {new} ({expected})")
+
+
+if __name__ == "__main__":
+    for source in ("DirectAcceptance.lean", "AdaptiveAcceptance.lean"):
+        reject(source, "22 * Fintype.card", "28 * Fintype.card", TYPE_ERROR)
+    reject("ProfileAcceptance.lean", "47 * Fintype.card", "65 * Fintype.card", TYPE_ERROR)
+    reject("Replay.lean", ", `Quot.sound]", "]",
+           "Unapproved transitive axiom Quot.sound", ("all",))

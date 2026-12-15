@@ -1,4 +1,5 @@
 import Lean.Replay
+import Lean.Util.CollectAxioms
 import Lean.Util.Path
 
 /-!
@@ -103,6 +104,18 @@ private def profileTargets : List Name := [
   `Profile.choose_two
 ]
 
+/-- Walk transitive dependencies in the replayed kernel environment,
+including declarations from external modules. Share the visited set
+between all project roots, so each dependency is traversed only once. -/
+private def auditAxioms (env : Environment) (items : Std.HashMap Name ConstantInfo) : IO Unit := do
+  let roots := items.toList.map Prod.fst
+  let (_, audit) := ((roots.forM CollectAxioms.collect).run env).run {}
+  let allowed : List Name := [`propext, `Classical.choice, `Quot.sound]
+  for name in audit.axioms do
+    unless allowed.contains name do
+      throw <| IO.userError s!"Unapproved transitive axiom {name}"
+  IO.println s!"Transitive axioms of all safe project declarations: {audit.axioms}"
+
 def main (args : List String) : IO Unit := do
   unless args = [] || args = ["direct"] || args = ["all"] do
     throw <| IO.userError "Expected no argument, direct, or all"
@@ -149,6 +162,7 @@ def main (args : List String) : IO Unit := do
     unless items.contains name && !base.contains name do
       throw <| IO.userError s!"Missing or previously imported target {name}"
   let fresh ← base.replay items
+  auditAxioms fresh items
   for name in expected do
     let some (.thmInfo _) := fresh.find? name
       | throw <| IO.userError s!"Missing replayed theorem {name}"

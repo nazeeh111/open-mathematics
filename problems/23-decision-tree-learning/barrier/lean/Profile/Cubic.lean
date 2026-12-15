@@ -26,7 +26,7 @@ def extended (f : Input I → Bool) (e : Packing I h) :=
 
 /-- A packing of disjoint private selectors exists. Every such
 packing gives a balanced q³-bit target with at most q³ leaves.
-Two calls to a learner meeting its promise on such targets, then
+Two calls accurate with the required probability on this target, then
 4m fresh validation labels per call, suffice at error 1/m. -/
 theorem cubic (f : Input I → Bool)
     (bits : Fintype.card I + 2 ≤ q h) (hm : 0 < m) (wide : 64*m ≤ q h)
@@ -35,20 +35,18 @@ theorem cubic (f : Input I → Bool)
     ∀ e : Packing I h,
       2 * count (extended f e) = Fintype.card (Input (Cube I h)) ∧
       (∃ t : DT (Cube I h), t.leaves ≤ q h ^ 3 ∧ ∀ x, t.run x = extended f e x) ∧
-      ∀ k : ℕ, ∀ L : (Input (Cube I h) → Bool) → Fin (2^k) → DT (Cube I h),
-        (∀ g, 2 * count g = Fintype.card (Input (Cube I h)) →
-          (∃ t : DT (Cube I h), t.leaves ≤ q h ^ 3 ∧ ∀ x, t.run x = g x) →
-          2 * Fintype.card (Fin (2^k)) ≤ 3 * (univ.filter fun a =>
-            q h ^ 3 * errors g (L g a) ≤ Fintype.card (Input (Cube I h))).card) →
+      ∀ k : ℕ, ∀ L : Fin (2^k) → DT (Cube I h),
+        (2 * Fintype.card (Fin (2^k)) ≤ 3 * (univ.filter fun a =>
+          q h ^ 3 * errors (extended f e) (L a) ≤ Fintype.card (Input (Cube I h))).card) →
         47 * Fintype.card (TrialTape I h m k × TrialTape I h m k) ≤
           64 * (univ.filter fun z : TrialTape I h m k × TrialTape I h m k =>
-            m * errors f (selectTree f (fun a => decode (L (extended f e) a)) z)
+            m * errors f (selectTree f (fun a => decode (L a)) z)
               ≤ Fintype.card (Input I)).card := by
   refine ⟨size bits, slots bits, fun e => ?_⟩
   have bal := lift_balanced f (fill e) (fun a _ => fair (atAddress e a))
   have fits := lift_small f (fill e) (addresses h) small
     (fun a _ => by rw [fill,move_leaf,leaves])
   refine ⟨bal,fits,fun k L ok => ?_⟩
-  exact decode_two f (fill e) (L (extended f e)) (addresses h) hm wide (ok _ bal fits)
+  exact decode_two f (fill e) L (addresses h) hm wide ok
 
 end Profile.Private

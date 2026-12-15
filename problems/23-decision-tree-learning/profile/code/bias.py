@@ -5,7 +5,7 @@ rationals, including cases in which the signed linear part is negative.
 """
 from fractions import Fraction as Q
 from itertools import combinations, product
-from math import prod
+from math import isqrt, prod
 import json
 from pathlib import Path
 import sys
@@ -15,6 +15,11 @@ from check import require
 
 def avg(values):
     return sum(values, Q()) / len(values)
+
+
+def lower_root(v):
+    """A lower bound, so a passing comparison cannot hide a small violation."""
+    return Q(isqrt((v.numerator << 64) // v.denominator), 1 << 32)
 
 
 def moment(z, h, mu):
@@ -53,7 +58,12 @@ def check_product(mu, value, stats):
     first = prod(m) + sum(a*(b-z) for a, b, z in zip(omit, r, m))
     bound = sum(abs((r[i]-m[i])*(r[j]-m[j])) for i, j in pairs)
     require(abs(prod(r)-first) <= bound, "product remainder")
+    pair_term = 3*sum(lower_root(v[i]*v[j]) for i, j in pairs)
     for j in range(len(m)):
+        rhs = mu + min(D[j], lower_root(v[j]*D[j])) + pair_term
+        rhs += sum(lower_root(2*v[i]*D[i])+lower_root(v[i]*D[j])
+                   for i in range(len(m)) if i != j)
+        require(abs(value) <= rhs, "final biased product inequality")
         if mu <= D[j]:
             require(all(c[i]**2 <= v[i]*(D[i]+D[j])
                         for i in range(len(m))), "dominant excess")

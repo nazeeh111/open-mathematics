@@ -66,30 +66,34 @@ jobs:
             exit 1
           fi
           git diff --exit-code -- lake-manifest.json lean-toolchain
-      - name: Check the exposed statements and axioms
+      - name: Typecheck independent formulations and report axioms
         run: |
-          set -euxo pipefail
-          lake env lean -DwarningAsError=true Acceptance.lean
-          if ! lake env lean -DwarningAsError=true DirectAcceptance.lean 2>&1 | tee "$RUNNER_TEMP/claim.log"; then
-            echo "::error title=Acceptance::$(head -c 1900 "$RUNNER_TEMP/claim.log" | tr '\n' ' ')"
-            exit 1
-          fi
-          lake env lean -DwarningAsError=true ProfileAcceptance.lean | tee "$RUNNER_TEMP/profile.log"
-          echo "::notice title=Profile::$(grep 'Profile.Private.cubic' "$RUNNER_TEMP/profile.log")"
-          grep -F 'CheckDirect.accepted' "$RUNNER_TEMP/claim.log"
-          echo "::notice title=Axiom audit::$(grep 'CheckDirect.accepted' "$RUNNER_TEMP/claim.log")"
-          echo "::notice title=Adaptive interaction::$(grep 'Direct.uniform_interactive' "$RUNNER_TEMP/claim.log")"
-          if grep -E 'sorryAx|ofReduceBool|ofReduceNat' "$RUNNER_TEMP/claim.log"; then exit 1; fi
-          sed 's/22 \* Fintype.card/28 * Fintype.card/' DirectAcceptance.lean > "$RUNNER_TEMP/Negative.lean"
-          if lake env lean -DwarningAsError=true "$RUNNER_TEMP/Negative.lean" > "$RUNNER_TEMP/negative.log" 2>&1; then exit 1; fi
-          grep -E 'type mismatch|application type mismatch' "$RUNNER_TEMP/negative.log"
-      - name: Replay safe declarations in a clean kernel and execute the original smoke test
+          set -euo pipefail
+          for file in Acceptance DirectAcceptance AdaptiveAcceptance ProfileAcceptance; do
+            if ! lake env lean -DwarningAsError=true "$file.lean" 2>&1 | tee "$RUNNER_TEMP/$file.log"; then
+              echo "::error title=$file::$(head -c 2100 "$RUNNER_TEMP/$file.log" | tr '\n' ' ')"
+              exit 1
+            fi
+          done
+          for file in DirectAcceptance AdaptiveAcceptance ProfileAcceptance; do
+            echo "::notice title=$file::$(grep '\.accepted' "$RUNNER_TEMP/$file.log" | head -1)"
+          done
+      - name: Replay safe declarations and run the original smoke tests
         run: |
-          set -euxo pipefail
+          set -euo pipefail
           if ! lake env lean -DwarningAsError=true --run Replay.lean all 2>&1 | tee "$RUNNER_TEMP/replay.log"; then
-            echo "::error title=Replay::$(head -c 2000 "$RUNNER_TEMP/replay.log" | tr '\n' ' ')"
+            echo "::error title=Replay::$(tail -c 2100 "$RUNNER_TEMP/replay.log" | tr '\n' ' ')"
             exit 1
           fi
           echo "::notice title=Kernel replay::$(grep 'safe declarations from' "$RUNNER_TEMP/replay.log")"
+          echo "::notice title=Transitive audit::$(grep 'Transitive axioms' "$RUNNER_TEMP/replay.log")"
           lake env lean -DwarningAsError=true --run Smoke.lean | tee "$RUNNER_TEMP/smoke.log"
           echo "::notice title=Smoke tests::$(tail -c 400 "$RUNNER_TEMP/smoke.log" | tr '\n' ' ')"
+      - name: Reject forged success counts and a disallowed dependency
+        run: |
+          set -euo pipefail
+          if ! python3 -BO reject_changes.py 2>&1 | tee "$RUNNER_TEMP/negative.log"; then
+            echo "::error title=Negative controls::$(tail -c 2200 "$RUNNER_TEMP/negative.log" | tr '\n' ' ')"
+            exit 1
+          fi
+          echo "::notice title=Negative controls::$(tr '\n' ' ' < "$RUNNER_TEMP/negative.log")"
