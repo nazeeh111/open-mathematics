@@ -42,6 +42,9 @@ the resulting modules. See the [axiom report](../evidence/lean-axioms.txt).
 | [Nine](Nine.lean) and [SixOrbit](SixOrbit.lean) | The iterated projections, the two nontrivial actions on nine rows and the order-six orbit congruences. |
 | [SixData](SixData.lean), [SixResidues](SixResidues.lean) and [SixConnect](SixConnect.lean) | The energy and two-lag tests modulo seven and their application to every lift of the order-six action. |
 | [Coverage](Coverage.lean) and [Common](Common.lean) | The finite cover by powers, removal of translations and the exact list of possible common groups. |
+| [EraseData](EraseData.lean), [EraseOrbit](EraseOrbit.lean), [Erase](Erase.lean), [EraseAffine](EraseAffine.lean) | After constant three-point fibers have been erased, a common order-four affine multiplier 154 is still impossible. |
+| [DistinctLags](DistinctLags.lean) | If the rows have distinct order-three actions with image of order three modulo 37, their individual correlations are fixed by 112. At every lag prime to three each projected correlation is exactly three times the original one. |
+| [ColumnAlign](ColumnAlign.lean) | Given two solutions with identical erased words and a common shift giving periodic differences at length 111, that shift is zero and the sign differences are constant on nine-point columns. The cyclotomic step supplying the hypotheses is separate. |
 | [Check](Check.lean) | A downstream application of compression, the classification and the axiom queries. |
 
 The only dependencies reported for the queried proofs are the standard

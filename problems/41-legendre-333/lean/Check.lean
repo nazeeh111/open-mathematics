@@ -5,6 +5,8 @@ import BinaryRanks
 import Inheritance
 import Jacobi
 import Common
+import EraseAffine
+import ColumnAlign
 
 /-! A downstream client. Re-instantiate the theorem without the
 abbreviation for the length-111 relaxation. -/
@@ -27,6 +29,21 @@ example (a b : ZMod 333 → ℤ) (h : IsPair a b) (r : Bool) :
     ∃ good : Finset (ZMod 333), 321 ≤ good.card ∧ ∀ s ∈ good,
       Nat.card (Binary.space (Binary.aligned a b r s)) = 2^332 :=
   (Binary.rank_bounds h r).2
+
+example (a b : ZMod 333 → ℤ) (h : IsPair a b)
+    {u v : ZMod 333} (hu : thirdGraph u) (hv : thirdGraph v) (ne : u ≠ v)
+    (uu : IsUnit u) (uv : IsUnit v) (ha : Multiplier a u) (hb : Multiplier b v)
+    (s : ZMod 333) (hs : p3 s ≠ 0) :
+    corr (project p111 a) (p111 s) = 3*corr a s :=
+  ((distinct_lag_test h hu hv ne uu uv ha hb).2 s hs).1
+
+example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
+    (ea : Erase.erased a = Erase.erased c) (eb : Erase.erased b = Erase.erased d)
+    {l : ZMod 111}
+    (pa : Columns.Period (project p111 a) (project p111 c) l)
+    (pb : Columns.Period (project p111 b) (project p111 d) l) :
+    l = 0 ∧ ∀ i, c (i+37)-a (i+37) = c i-a i ∧ d (i+37)-b (i+37) = d i-b i :=
+  Columns.aligned_columns h g ea eb pa pb
 
 #print axioms Legendre.project_corr
 #print axioms Legendre.necessary111
@@ -51,3 +68,9 @@ example (a b : ZMod 333 → ℤ) (h : IsPair a b) (r : Bool) :
 #print axioms Legendre.Binary.span
 #print axioms Legendre.Binary.rank_bounds
 #print axioms Legendre.Binary.reflection_inherits
+
+#print axioms Legendre.Erase.noFourthStep
+#print axioms Legendre.Erase.noFourth
+#print axioms Legendre.Erase.noFourthAffine
+#print axioms Legendre.distinct_lag_test
+#print axioms Legendre.Columns.aligned_columns
