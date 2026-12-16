@@ -1,5 +1,9 @@
 # Cone duals and the moment-curve subfamily
 
+## Pendant cycles
+
+[RimLadders](RimLadders.lean) verifies the arbitrary-length two-row traversal, including coverage, uniqueness and the endpoint computations. [RimAngles](geometry/RimAngles.lean) proves the planar coordinate tests and supporting-line inequalities. [Preprint](../pendant-cycles.pdf) · [Build commands and scope](../pendant/)
+
 ## Vertex insertion
 
 [FanLoss](FanLoss.lean) proves the four-region obstruction and the cost inequalities for path duals. [FanTransfer](FanTransfer.lean) checks the signed boundary transitions, their telescoping sum and the count for arbitrary even fan lengths. The geometric interpretation remains a written proof. [Paper](../fan-insertion.pdf) · [Scope and commands](../insertion/)
