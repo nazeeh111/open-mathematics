@@ -1,5 +1,9 @@
 # Cone duals and the moment-curve subfamily
 
+## A triangulated inner polygon
+
+[PolygonSelection](PolygonSelection.lean) verifies the induction on arbitrary ordered polygon decompositions and all comparisons for the 79-row invariant. [Preprint](../inner-polygon.pdf) · [Independent checks, build commands and scope](../polygon/)
+
 ## Pendant cycles
 
 [RimLadders](RimLadders.lean) verifies the arbitrary-length two-row traversal, including coverage, uniqueness and the endpoint computations. [RimAngles](geometry/RimAngles.lean) proves the planar coordinate tests and supporting-line inequalities. [Preprint](../pendant-cycles.pdf) · [Build commands and scope](../pendant/)
