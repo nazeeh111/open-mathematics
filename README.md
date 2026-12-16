@@ -67,7 +67,9 @@ The [rotation theorem](problems/10-golay-pairs/rotations/rotations.pdf) classifi
 
 The [rank criterion](problems/10-golay-pairs/modthree/modthree.pdf) recovers two shorter binary pairs from a matrix of rank at most three over an odd field. At 170, at least eleven rotation parameters must remain nonzero modulo three.
 
-The [prefix Gram criterion](problems/10-golay-pairs/prefix/prefix.pdf) gives descent by 10, 20, 26 or 40 from a primitive reciprocal filter of effective degree at most 16. At 170, each orientation requires both effective degrees to reach 17 and at least one ordinary degree to reach 19.
+The [prefix Gram criterion](problems/10-golay-pairs/prefix/prefix.pdf) gives descent by 10, 20, 26 or 40 from a primitive reciprocal filter of effective degree at most 16. At 170, each orientation requires both effective degrees to reach 17 and at least one ordinary degree to reach 19. Two searches agree on [all 87 groups](problems/10-golay-pairs/prefix/records/pade.txt).
+
+[Cyclic and negacyclic reductions](problems/10-golay-pairs/periods/periods.pdf) at length 170 exclude mass one for every period at least 151, at both 5 and 17.
 
 At 164 two complete traversals of the balanced cases agree on 303 nonregular pairs of masks. [Lean 4](problems/10-golay-pairs/lean/Search164.lean) derives the reduction to length 82 or 22 cases and separately checks all 2,635 sign exclusions. [Certificates and reproduction](problems/10-golay-pairs/length164/reproduction.md) document which computations remain outside Lean. Earlier work gives [half-period descent](problems/10-golay-pairs/length164/descent.pdf) for lengths $4m$ with $m$ odd and [signed affine symmetry](problems/10-golay-pairs/odd-affine-symmetry.md) at every odd half-length greater than one.
 

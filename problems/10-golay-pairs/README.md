@@ -20,11 +20,19 @@ At **170** every nonzero integral Laurent solution would have coefficient energy
 
 [Paper](energy170/energy170.pdf) · [LaTeX](energy170/energy170.tex) · [arXiv source](energy170/energy170-arxiv.zip) · [Replay and formal scope](energy170/) · [Lean sign exclusions](energy170/Terminal.lean)
 
+## Signed reductions of the disjoint rows
+
+At **170**, reducing the determinant module modulo either $z^k-1$ or $z^k+1$ gives minimum mass at least two for every $k\ge151$ at both divisors 5 and 17. Consequently an integral solution of energy 15 or 51, respectively, has zero combined autocorrelation at every lag greater than 150. This bounds the nonzero lags, allowing the span to be larger.
+
+Two searches in each finite range agree on 752 groups. After accounting for four repeated masks across the ranges, 310 masks are nonunits and 857 fail the ordinary polynomial identity. The long-period equivalence applies at every even length.
+
+[Paper](periods/periods.pdf) · [LaTeX](periods/periods.tex) · [arXiv source](periods/periods-arxiv.zip) · [Records, checks and proof scope](periods/) · [Lean factor identities](periods/SignedFactor.lean)
+
 ## Prefix determinants and reciprocal filters
 
 A primitive reciprocal filter of effective degree at most 16 forces descent by 10, 20, 26 or 40. This holds for arbitrary lengths and spacings. In a hypothetical pair at **170**, let $u,v$ denote the degrees over the fields of 5 and 17 elements. Each orientation must satisfy $u,v\ge17$ and $5^{84-u}17^{84-v}\le84!$. Reversal sends $(u,v)$ to $(169-u,169-v)$.
 
-Two successive ranks detect a primitive filter. The Smith factors of the prefix matrix give the exact threshold for lifting it through powers of the prime. Lean verifies the one-modulus and two-modulus factorial bounds, the prime cutoffs and the joint degree exclusions from the filter equations. The finite search and descent are separate.
+Two successive ranks detect a primitive filter. The Smith factors of the prefix matrix give the exact threshold for lifting it through powers of the prime. Lean verifies the one-modulus and two-modulus factorial bounds, the prime cutoffs and the joint degree exclusions from the filter equations. Two searches agree on all 87 degree and prime combinations. The finite search and descent are separate from the Lean proof.
 
 [Paper](prefix/prefix.pdf) · [LaTeX](prefix/prefix.tex) · [arXiv source](prefix/prefix-arxiv.zip) · [Searches, records and verification scope](prefix/) · [Lean joint bound](prefix/Simultaneous.lean)
 

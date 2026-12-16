@@ -87,7 +87,7 @@ def replay(temp, small):
         run(temp/'alternate', 'direct', 0, 2, 5, 13, 17, out=out)
     assert groups(REC/'direct.txt') == groups(direct)
     got = groups(alt)
-    assert all(got[k] == row for k, row in groups(REC/'pade.txt').items())
+    assert got == groups(REC/'pade.txt')
     check_records(temp, primary, alt, direct, True)
 
 
@@ -102,7 +102,7 @@ def main():
         if args.rerun:
             replay(temp, args.rerun == 'small')
         else:
-            check_records(temp, REC/'prefixes.txt', REC/'pade.txt', REC/'direct.txt', False)
+            check_records(temp, REC/'prefixes.txt', REC/'pade.txt', REC/'direct.txt', True)
             check_auxiliary()
     print('Verified', args.rerun or 'records and controls')
 
