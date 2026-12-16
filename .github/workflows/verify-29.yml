@@ -120,11 +120,10 @@ jobs:
         working-directory: proof/lean
         run: |
           set -euo pipefail
-          # The extra swap kept the compile alive, then the export grew until
-          # the runner agent lost contact and its log was never uploaded.
-          # Drop that swap, leave one core for the agent, and if memory is
-          # exhausted kill this step rather than the agent. Same theorems,
-          # both kernels, and the same two workers.
+          # Nanoda accepted this export. con-ron with two workers was then
+          # SIGTERM'd on the 16 GB runner. One worker checks the same export;
+          # con-ron's verdict does not depend on the worker count. Drop the
+          # compile swap and leave a core so the runner agent stays up.
           sudo swapoff /lean-swap
           sudo rm -f /lean-swap
           sudo sysctl vm.swappiness=10
@@ -132,6 +131,6 @@ jobs:
           free -h
           taskset -c 0-2 python3 -I -B external.py --root FinalCheck --build ../build --packages .lake/packages \
             --exporter ../../exporter/.lake/build/bin/lean4export --bin ../../lean-4.36.0-linux/bin \
-            --out ../external --jobs 2 --kernel nanoda_bin --kernel con-ron \
+            --out ../external --jobs 1 --kernel nanoda_bin --kernel con-ron \
             --add ConjectureOne.lower_bound --add ConjectureOne.with_floor --add ConjectureOne.as_set
           cat ../external/verification.json
