@@ -42,10 +42,10 @@ class Certificates(unittest.TestCase):
             text = "S 1 0\n"+text+text
         files = {}
 
-        def measure(path, source):
-            files[path.name] = (source.count("import GTZ.Generated."), len(source.encode()))
+        def measure(_export, name, source):
+            files[name] = (source.count("import GTZ.Generated."), len(source.encode()))
 
-        with patch.object(Path, "write_text", measure):
+        with patch.object(emit.Export, "put", measure):
             emit.Export(Path.cwd()).write(emit.read(io.StringIO(text)))
         self.assertGreater(len(files), 256)
         self.assertEqual(files["Root.lean"][0], 1)

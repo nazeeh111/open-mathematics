@@ -81,12 +81,22 @@ class Export:
     Each file proves a theorem about an explicit domain. Child domain
     equality is always checked in Lean, including after a batch update.
     """
-    def __init__(self, dest):
+    def __init__(self, dest, *, check=False):
         self.dest = dest
-        dest.mkdir(parents=True, exist_ok=True)
+        self.check = check
+        if not check:
+            dest.mkdir(parents=True, exist_ok=True)
         self.modules = []
         self.count = 0
         self.parts = 0
+
+    def put(self, name, text):
+        path = self.dest/name
+        if self.check:
+            if path.read_bytes() != text.encode("utf-8"):
+                raise ValueError(f"changed Lean module {path}")
+        else:
+            path.write_bytes(text.encode("utf-8"))
 
     def module(self, node, state):
         name = f"Block{len(self.modules):05d}"
@@ -141,7 +151,7 @@ class Export:
         proof += f"theorem solved : Closed start := result{args}\n"
         src = (imports+"import GTZ.ReadRows\nimport GTZ.Link\n"+HEADER+f"namespace {name}\n"
                + ''.join(text)+proof+f"end {name}\n"+END)
-        (self.dest/(name+'.lean')).write_text(src)
+        self.put(name+'.lean', src)
         return name, name+'.solved'
 
     def write(self, tree):
@@ -163,16 +173,20 @@ class Export:
         first, result = self.module(tree, initial())
         imports = f"import GTZ.Generated.{first}\n"
         root = f"theorem root : Closed initial :=\n  {result}\n"
-        (self.dest/'Root.lean').write_text(imports+HEADER+root+END)
+        self.put('Root.lean', imports+HEADER+root+END)
+        if self.check and set(self.dest.glob('*.lean')) != {
+                self.dest/(n+'.lean') for n in self.modules+['Root']}:
+            raise ValueError("unexpected files in generated modules")
         print(f"{tree[0]} combinations, {self.parts} subtrees, {len(self.modules)} modules")
 
 def main():
     base=Path(__file__).resolve().parent
-    source=Path(sys.argv[1]) if len(sys.argv)>1 else base/'cover.txt.gz'
+    check = sys.argv[1:] == ['--check']
+    source=Path(sys.argv[1]) if not check and len(sys.argv)>1 else base/'cover.txt.gz'
     target=Path(sys.argv[2]) if len(sys.argv)>2 else base.parent/'lean/GTZ/Generated'
     with (gzip.open if source.suffix=='.gz' else open)(source,'rt',encoding='ascii') as f:
         tree=read(f)
-    Export(target).write(tree)
+    Export(target, check=check).write(tree)
 
 if __name__=='__main__':
     main()

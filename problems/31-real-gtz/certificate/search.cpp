@@ -198,7 +198,7 @@ void form(Box &x){
  }
  for(int i=0;i<20;i++){
   if(x.state[i]==1)add(d[i],10,i);
-  else if(x.state[i]==2){add(a[i]-10*q[i],11,i);add(b[i]-25*q[i],12,i);}
+  else if(x.state[i]==2){add(-1*d[i],14,i);add(a[i]-10*q[i],11,i);add(b[i]-25*q[i],12,i);}
   else add(25*a[i]-125*q[i]+q[f(i)],9,i);
   if(!i)continue;
   double l=x.l[i],h=x.h[i];
@@ -274,7 +274,7 @@ bool simple(const Box& x, Combo &out) {
 #include <pthread.h>
 #include <atomic>
 #include <mutex>
-std::atomic<int> nodes{0},leaves{0},passes{0},updates{0},dep{0},slots{7};
+std::atomic<int> nodes{0},leaves{0},passes{0},updates{0},dep{0},slots{5};
 std::mutex io;
 bool reserve(){
  int old=slots.fetch_sub(1);
@@ -338,7 +338,7 @@ Proof visit(Box x,int depth){
 }
 Proof compute(Box x,int depth){
  int now=++nodes;
- if(now%2000==0||depth<=5){
+ if(now%1000==0||depth<=5){
   std::lock_guard<std::mutex> lock(io);
   cerr<<now<<" max "<<dep<<" depth "<<depth<<" passes "<<passes<<" updates "<<updates<<" cached "<<seq<<" hits "<<hits<<endl;
  }

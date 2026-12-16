@@ -48,7 +48,7 @@ def validate(t, a):
         require_index(a, 4)
     elif t in (4, 5, 6):
         require_index(a-1, 9)
-    elif 0 <= t < 13 or t in (1000, 1100, 1200):
+    elif 0 <= t < 13 or t in (14, 1000, 1100, 1200):
         require_index(a, 20)
     elif t in (13, 2000, 3000):
         require_index(a, {13: 28, 2000: 72, 3000: 48}[t])
@@ -75,6 +75,10 @@ def terms(x,t,a):
             raise ValueError("unavailable score alternative")
         coefficients = [(-125,25,0,1),(-125,25,-5,1),(-10,1,0,0),(-25,0,1,0)][t-9]
         return [(j,coefficients[k]) for j,k in enumerate(distance[a])]
+    if t == 14:
+        if a not in no:
+            raise ValueError("reverse score outside the second branch")
+        return [(j, (-1)**k * 5**(3-k)) for j, k in enumerate(distance[a])]
     if t == 13:
         if not masks[a] <= yes:
             raise ValueError("unsupported local estimate")

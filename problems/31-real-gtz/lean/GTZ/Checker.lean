@@ -156,13 +156,12 @@ theorem branch (i : Index) (m : ℤ) (hl : Closed (Cut.apply ⟨i,true,m⟩ x))
 theorem alternatives (i : Index) (hl : Closed (assumeScore x i))
     (hr : Closed (assumeBoth x i)) : Closed x := by
   intro p hp hx
-  rcases hp.hf i with h | h
+  by_cases h : scoreAt (squares p) i ≤ 0
   · apply hl p hp
     refine ⟨hx.lo,hx.hi,?_,hx.no⟩
     intro j hj
     by_cases e : j = i
     · subst j
-      rw [score_formula]
       exact h
     exact hx.yes j (by simpa only [assumeScore,if_neg e] using hj)
   · apply hr p hp
@@ -170,7 +169,10 @@ theorem alternatives (i : Index) (hl : Closed (assumeScore x i))
     intro j hj
     by_cases e : j = i
     · subst j
-      exact h
+      have ha := hp.hf i
+      unfold Admissible at ha
+      rw [← score_formula] at ha
+      exact ⟨ha.resolve_left h, (lt_of_not_ge h).le⟩
     exact hx.no j (by simpa only [assumeBoth,if_neg e] using hj)
 
 theorem tighten {b : Batch} (h : checkBatch x b = true) (ht : Closed (update x b)) : Closed x :=

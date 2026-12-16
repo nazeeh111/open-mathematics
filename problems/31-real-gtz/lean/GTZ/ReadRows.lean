@@ -26,6 +26,7 @@ private def inputRow (tag : Nat) (a : Int) : TermElabM Expr := do
       ``Facet.score, ``Facet.nearA, ``Facet.nearB]
     let arg := if tag == 7 || tag == 8 then mkApp (Lean.mkConst ``small4) (mkRawNatLit i) else ix
     return fixed (mkApp (Lean.mkConst names[tag]!) arg)
+  if tag == 14 then return fixed (single ``Facet.reverseScore)
   if tag == 13 then
     let k := i - 1
     let s := if i == 0 then Lean.mkConst ``Shape.a else
