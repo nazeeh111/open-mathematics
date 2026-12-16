@@ -75,6 +75,33 @@ def entries(which):
             "./orbit\n"
             "python3 -IB audit/fixed.py\n\n"
             "See NOTICE.md and data/notices for provenance, credits and licenses.\n").encode()
+    if which == 'marks':
+        for name in ['geometry.tex','counting.tex','verification.tex','references.tex']:
+            yield name,(target/name).read_bytes()
+        for name in ['check.py','program.py','raw.py','geometry.py','weights.py','grid.py',
+                     'backwards.py','groups.py','comparisons.json']:
+            yield 'anc/marks/'+name,(target/name).read_bytes().replace(
+                b'ingredients.json.gz',b'ingredients.json')
+        yield 'anc/marks/ingredients.json',gzip.decompress((target/'ingredients.json.gz').read_bytes())
+        for name in ['verify.py','data/bpz_seed.json','data/rules.json','data/exchanges.txt',
+                     'audit/conditional.c','audit/marked.py','audit/panels.py','audit/allpairs.c']:
+            yield 'anc/'+name,(ROOT/name).read_bytes().replace(b'ingredients.json.gz',b'ingredients.json')
+        helpers=(ROOT/'audit/cubes.py').read_text().split('def side_books(')[0]
+        yield 'anc/audit/cubes.py',helpers.encode()
+        with zipfile.ZipFile(ROOT/'data/notices.zip') as notices:
+            for name in notices.namelist():
+                if not name.endswith('/'):
+                    yield 'anc/data/notices/'+name,notices.read(name)
+        yield 'anc/NOTICE.md',(target/'NOTICE.md').read_bytes()
+        yield 'anc/README.txt',(
+            "Run these commands in the ancillary directory with Python 3.11 or later.\n"
+            "Only the Python standard library and a C11 compiler are needed.\n\n"
+            "python3 -B marks/check.py\n"
+            "cc -O3 -std=c11 audit/allpairs.c -o allpairs\n"
+            "cc -O3 -std=c11 audit/conditional.c -o conditional\n"
+            "python3 -IB audit/marked.py ./allpairs ./conditional\n\n"
+            "The second check uses the shared cube routines through ten_volume.\n"
+            "All mathematical data are included as text. See NOTICE.md for provenance.\n").encode()
     if which == 'frames':
         subprocess.run([sys.executable,'-IB','table.py'],cwd=target,check=True)
         yield 'core.tex',(target/'core.tex').read_bytes()
@@ -107,8 +134,8 @@ def entries(which):
 
 
 def release(which):
-    if which not in ('symmetry','windows','frames','paper','trace-bound','inertia','tensor','rigidity','autocorrelation'):
-        raise ValueError('choose symmetry, windows, frames, paper, trace-bound, inertia, tensor, rigidity or autocorrelation')
+    if which not in ('marks','symmetry','windows','frames','paper','trace-bound','inertia','tensor','rigidity','autocorrelation'):
+        raise ValueError('choose marks, symmetry, windows, frames, paper, trace-bound, inertia, tensor, rigidity or autocorrelation')
     out = ROOT/which
     work = ROOT/'.work'
     work.mkdir(exist_ok=True)

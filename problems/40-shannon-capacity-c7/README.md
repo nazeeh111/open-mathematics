@@ -1,21 +1,28 @@
 # Shannon capacity of the seven-cycle
 
-**Stronger lower bound, 16 December 2026.** We obtain
+**Strict lower bound, 16 December 2026.** The exact value remains open.
 
 ```math
-3.258841489579493979977208186164590585
-< \lambda \le \Theta(C_7)
+3.25884941026 < \Theta(C_7)
 \le \frac{7\cos(\pi/7)}{1+\cos(\pi/7)}
 < 3.317667207394095392733208298072381372 .
 ```
 
-The lower bound uses [419 products of partial words](data/templates.json). A free position can carry part of a shorter code because every two different partial words already separate at a position fixed in both. Filling the free positions and appending the rest gives a recurrence with four nonzero coefficients. Its rate $\lambda$ is the unique positive solution of
+[New paper](marks/main.pdf) · [LaTeX](marks/main.tex) · [Source bundle with data](marks/arxiv.tar.gz) · [Proof and checks](marks/) · [Earlier papers](#earlier-partial-word-construction) · [Attribution](NOTICE.md)
+
+The new result improves [Mira's marked construction](https://github.com/Mira-Cult/math/tree/44be71fb362c08654b3280fdbece605ba0db4583/notes/combinatorics/shannon-capacity) by more than $2.9914\cdot10^{-9}$. A change of one label preserves the size of a factor while increasing its contribution to joint fillings. The [combined counting inequality](marks/counting.tex) allows the gains to pay for the extra reserved positions. Using different secondary group sizes from 4 to 13 raises the rate further. The [independent checks](marks/) include the original three numerical margins, every side and block comparison, and two evaluations of the total gain. The [finite construction](marks/counting.tex) gives sizes $M,K$ at lengths $d,e$ with $M^e>K^d$, including the comparison with a finite realization of Mira's threshold. The 300-coordinate template alone does not have the asserted rate.
+
+The all-powers upper bound is [Lovász's](https://doi.org/10.1109/TIT.1979.1055985). The width of the interval from the new rational lower endpoint to this ceiling is less than $0.058817797134095392733208298072381372$. The marked result is supported by a mathematical proof and exact executable checks. The separate [Lean proof](lean/) covers a weaker construction and the upper comparison.
+
+## Earlier partial-word construction
+
+The previous bound $3.258841489579493979977208186164590585<\lambda\le\Theta(C_7)$ uses [419 products of partial words](data/templates.json). A free position can carry part of a shorter code because every two different partial words already separate at a position fixed in both. Filling the free positions and appending the rest gives a recurrence with four nonzero coefficients. Its rate $\lambda$ is the unique positive solution of
 
 ```math
 x^{350}=c_0+c_{40}x^{40}+c_{80}x^{80}+c_{175}x^{175}.
 ```
 
-The root is less than the first displayed decimal plus $10^{-36}$. The [all-powers upper bound](https://doi.org/10.1109/TIT.1979.1055985) is due to Lovász. The remaining interval has width between $0.058825717814601412756000111907790785$ and $0.058825717814601412756000111907790787$. The exact capacity remains open.
+The root $\lambda$ is less than the endpoint displayed for this earlier construction plus $10^{-36}$.
 
 There is a matching upper bound for a restricted family. Allow any independent selection from the [668 candidates](search/README.md#regenerate-the-two-short-families) under the specified separation test, with a separate selection and continuation at each step. The supremum within this family is exactly $\lambda$. No positive finite length attains it. A [pivot enumeration](audit/menus.py) and an [include/exclude enumeration](audit/split.py) check all 4,447 maximal independent sets counted across the 339 connected components.
 
@@ -124,6 +131,9 @@ Every rank-49 fitting matrix in dimension three determines an affine cover by bi
 
 ## Verify without search
 
+Run the [two checks for the strongest bound](marks/#run-from-the-parent-problem-directory) first. The following checks cover the earlier recursive construction and finite examples.
+
+
 Run these commands in this directory using Python 3.11 or later. The certificate and its inputs are included.
 
 ```sh
@@ -154,7 +164,7 @@ python3 -IB audit/fixed.py
 
 ## Formal statements
 
-The [Lean 4 entry point](lean/Acceptance.lean) and [independently stated coefficients](lean/Layer.lean) fix both new targets. The [audit](lean/acceptance-audit.json) records 404 project modules replayed with `leanchecker` and 31 axiom checks. The proof certifies the direct code, the template recurrence for every length, the finite witness at $10^{33}$, the strict lower cut at 36 decimal places, and the [classical all-powers upper comparison](lean/Upper.lean). It uses only the standard Lean principles listed in the [build instructions](lean/). The optimized $Y$ counts at 700 and 42,000 have separate executable checks.
+The [Lean 4 entry point](lean/Acceptance.lean) and [independently stated coefficients](lean/Layer.lean) fix the earlier recursive targets. The [audit](lean/acceptance-audit.json) records 404 project modules replayed with `leanchecker` and 31 axiom checks. The proof certifies the direct code, the template recurrence for every length, the finite witness at $10^{33}$, the strict lower cut at 36 decimal places, and the [classical all-powers upper comparison](lean/Upper.lean). It uses only the standard Lean principles listed in the [build instructions](lean/). The optimized $Y$ counts at 700 and 42,000 have separate executable checks.
 
 The [32-version intermediate](lean/Placement.lean) passed 356 kernel replays and 13 axiom audits. The [smaller intermediate](data/checkpoint.json.gz) passed 107 replays and eleven axiom audits.
 
@@ -214,7 +224,7 @@ The [worked exchange](data/example.json.gz) contains the 582 decoded width-six r
 
 ## Replay prior work
 
-The [input digests](sources.json) pin 34 public files. The [fetcher](fetch.py) needs Git and network access only to populate missing inputs. The replays read data without executing downloaded programs. Use the C scanner built above for the separate check of cycle 23.
+The [input digests](sources.json) pin 37 public files. The [fetcher](fetch.py) needs Git and network access only to populate missing inputs. The replays read data without executing downloaded programs. Use the C scanner built above for the separate check of cycle 23.
 
 ```sh
 python3 -B fetch.py .work/donors
@@ -235,12 +245,12 @@ A [separate numerical reconstruction](audit/du.py) reads nine files from [Du's f
 
 A [Python and C++ reconstruction](audit/truth.py) checks [both Truth Mines assemblies](https://github.com/tomato414941/truth-mines/tree/007efca4cef7f9f63221d57ec476a74ef0558c2a/experiments/seven-cycle-rectangle-repacking) over Ahmed's physical grammar. The [scanner](audit/rectangles.cpp) checks 10,945,178 summand pairs across 34,065 states. The two [reports](data/truth.json) include the exact counts.
 
-The [last two replays](audit/wright.py) use [Devin Wright’s archive](https://github.com/d3lefts/d3lefts/tree/00a9c84cf18ef599bb3a0d493d9351b95eff1e3d/research/shannon-capacity-c7/2026-12-15). It includes [Reid Ryo Kawane’s certificate](https://doi.org/10.5281/zenodo.25129482), matching the [earlier published digest and integer](data/reported-kawane.json). Wright adds two products at width seven, increasing the count at that width by 31,141,760 with the same outside count. Both [reconstructed rates](data/wright.json) fall between Sparks X002 and Ahmed. This gives 18 independent numerical replays. The external Lean builds are outside this count. The [Bounds Ledger](https://u00dxk2.github.io/bounds-ledger/c/9a.html) and [Left to Solve](https://lefttosolve.com/p/itp-shannon-capacity-c7) are additional leads for comparison.
+The [last two length-700 replays](audit/wright.py) use [Devin Wright’s archive](https://github.com/d3lefts/d3lefts/tree/00a9c84cf18ef599bb3a0d493d9351b95eff1e3d/research/shannon-capacity-c7/2026-12-15). It includes [Reid Ryo Kawane’s certificate](https://doi.org/10.5281/zenodo.25129482), matching the [earlier published digest and integer](data/reported-kawane.json). Wright adds two products at width seven, increasing the count at that width by 31,141,760 with the same outside count. Both [reconstructed rates](data/wright.json) fall between Sparks X002 and Ahmed. This gives 18 independent numerical replays of finite codes. The [Mira reconstruction](marks/#reconstruct-the-input-and-repeat-the-search) checks the additional asymptotic comparison. The external Lean builds are outside this count. The [Bounds Ledger](https://u00dxk2.github.io/bounds-ledger/c/9a.html) and [Left to Solve](https://lefttosolve.com/p/itp-shannon-capacity-c7) are additional leads for comparison.
 
 ## Build the papers
 
-All nine manuscripts use `amsart` and self-contained bibliographies. The command below rebuilds each source archive, extracts it to a new directory and runs pdfLaTeX there three times. The lower-bound archive includes the mathematical data and both verifiers under `anc/`. It stores the tables as plain JSON.
+All ten manuscripts use `amsart` and self-contained bibliographies. The command below rebuilds each source archive, extracts it to a new directory and runs pdfLaTeX there three times. The lower-bound archive includes the mathematical data and both verifiers under `anc/`. It stores the tables as plain JSON.
 
 ```sh
-python3 -IB package.py paper frames windows symmetry trace-bound inertia tensor rigidity autocorrelation
+python3 -IB package.py marks paper frames windows symmetry trace-bound inertia tensor rigidity autocorrelation
 ```

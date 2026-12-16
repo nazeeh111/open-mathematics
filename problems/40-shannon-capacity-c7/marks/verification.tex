@@ -1,0 +1,512 @@
+\section{The finite arrays}\label{arrays}
+
+We give a verification independent of the product orders used
+to discover the rows. The file \scr{marks/ingredients.json}
+in the ancillary data contains the complete expanded instructions.
+In the repository it is stored as \scr{ingredients.json.gz}.
+All indices start at zero. The file is a transcription of numerical
+data of Mira \cite{Mira} and the earlier sources listed in
+Section~\ref{intro}. It records both the underlying unmarked
+rows and the locations after marking. The mathematical change
+will be made to a separate table of joint codes.
+
+\subsection{Five letters and partial side codes}
+We use the following indexing convention. Represent a word
+$(a_0,\ldots,a_4)$ by $\sum_{j=0}^4 a_j7^j$ with digits
+between $0$ and $6$. Use the first seven sets of the array
+\scr{factors}, in order $B,N,A,D,O,H,V$, of sizes
+\[
+                   359,\quad322,\quad19,\quad26,\quad8,\quad8,\quad8.
+\]
+They are also recovered from \scr{bpz_seed.json}. Take $H,V$
+from \scr{PH}, \scr{PV}, and $O$ from the first members of
+\scr{private_pairs}. Remove $O$ from \scr{I0} to get $B$.
+Partition \scr{X} according as a word is confusable with neither
+of $H,V$, with $V$ alone, or with $H$ alone. The respective
+parts are $N,A,D$. The check includes exclusion of double contact
+and independence of the $367$ words in $N+A+D$. Give these
+parts parities $0,1,1$. Define $I_k$ to be the words of even
+total parity in $(N+A+D)^k$.
+
+For each $2\le k\le9$ there is a partial side code split into
+subsets $P_k,Q_k$ according to the roles of Section~\ref{geometry}.
+At $k=2$, use the ordinary length-ten code given by applying
+\[
+                  (a,b,c,d,e)\longmapsto(2-b,d,a,2-c,e)
+\]
+to the two factors of
+$BB+HD+VA+DV+AH+ON+NO$, then deleting and inserting the
+$272$ pairs of each sign in \scr{exchanges.txt}, as in
+\cite{Inan}. The final code is checked directly. Its size is
+$134753$ with $27512$ words in $Q_2$.
+
+For $3\le k\le9$, the array \scr{side} gives products of $k$
+factors. Indices $0$ through $216$ select sets in \scr{factors}.
+Index $217$ is a single all-star group. For these side codes
+and for the auxiliary codes below, apply
+\[
+          (a,b,c,d,e)\longmapsto (a,2-c,e,b,2-d)
+\]
+to each concrete factor. Both digit maps are isometries.
+Each product of factors on an input row is a partial code.
+To verify this and separation between rows we can use either
+of the following exact tests.
+\begin{enumerate}
+\item Dilate a set in each digit by $\{0,1,-1\}$. Another
+factor must avoid the resulting set for this position to
+separate. A star never certifies separation.
+\item Translate $\{0,1\}^5$ by each point of the set.
+Two translated cubes meet exactly for confusable points.
+Thus a set of $s$ points is independent precisely when it covers
+$32s$ cells. Two factors separate precisely when their covered
+cells are disjoint.
+\end{enumerate}
+For each pair of rows check at least one separating position.
+The row counts in increasing order of $k$ are
+$25,88,254,745,2062,5110,9786$. The second test scans all
+$63\,369\,790$ unordered pairs within these seven books.
+
+To classify a single five-letter output, find the subset of
+$\{0,1\}$ consisting of the parities of all words in $N+A+D$
+confusable with it. For a star group use $\{0,1\}$. Under
+concatenation the subsets combine by addition modulo two,
+including the empty set in this rule. Role $Q$ means exactly
+that the resulting subset omits zero. Count words by the
+resulting subset and the number of fixed groups, using addition
+on unions and convolution on products. This accounts also for
+side words containing stars.
+
+\subsection{Reading the blocks}
+The array \scr{grammar} has $1444$ instructions. The following
+are the complete rules.
+\begin{itemize}
+\item The terminal $\scr{seed}$ selects one of the seven base
+sets \emph{without} a digit map. The terminals $\scr{P}$ and
+$\scr{Q}$ give the indicated side subsets. The terminal
+$\scr{*}$ is one word of that many free groups. Terminals
+$\scr{markP}$ and $\scr{markQ}$ denote a mark of the given
+width and role, initially with weight one.
+\item The instruction $\scr{x}$ concatenates two earlier
+states. The instruction $\scr{+}$ takes a separated union of
+earlier states of equal width. A mark never occurs below a
+union and occurs only at the beginning of a slot. This is
+checked recursively.
+\item A state is marked pure of parity $i$ if that is
+certified from the seed labels $N,A,D$ by adding parities
+in products or taking a union of states all of parity $i$.
+\end{itemize}
+
+For equal widths certify separation in the following ways.
+Use the direct physical test on seed pairs, opposite certified
+parities, the two complementary parts of the same partial side
+code, or a $Q$ side or $Q$ mark against a pure even state.
+A union separates if all its summands separate from the other
+side. Two binary products with the same cut separate if either
+pair of corresponding children separates. A comparison for
+which no rule applies fails to certify separation.
+
+\begin{lemma}\label{localproof}
+Every positive comparison by these rules certifies a fixed
+witness for any legal fillings. In a row with fixed mark
+fillings, every distinct choice of the remaining factors gives
+a distinct, separated output.
+\end{lemma}
+\begin{proof}
+The parity assertion follows by induction from the definition
+of $I_k$. The assertion for a $Q$ mark follows regardless of
+the other entries of the joint word used there. The side
+comparison holds because the two parts are disjoint subsets
+of a common partial code. The remaining rules follow by
+induction from separation of all pairs of summands and from
+the fixed cuts of products. In particular an unmarked product
+or separated union preserves both independence and the exact
+product or sum of cardinalities. For a marked product with
+the marked entry fixed, apply the same induction to the other
+factors.
+\end{proof}
+
+Each entry of \scr{blocks} lists records, one
+per row. A record gives the three plain states, the three
+marked states, and the ordered list of slots carrying the marks.
+The states determine the widths and roles of the marks.
+For each description compare all unordered pairs among the
+$6329$ rows. First test the three slots in order by
+Lemma~\ref{localproof}. Then test the first and second tags,
+stopping at the first inequality. A witness is required for
+the same block index and for the edges \eqref{edges}.
+The following counts use the first witness found. The last
+column consists entirely of pairs between distinct indices
+outside \eqref{edges}.
+{\small
+\[
+\begin{array}{c|rrr|rr|r}
+ &1&2&3&\text{first tag}&\text{second tag}&\text{unused}\\ \hline
+\text{plain}&18390886&1300806&312756&0&0&20508\\
+\text{marked}&18296677&1335894&360833&8604&2580&20368
+\end{array}
+\]}
+There are $695$ further pairs internal to unions.
+In the marked description $593$ rows have no marks, $3546$
+have one and $2190$ have two. For each block index combine
+the rows by their type sequences. This gives respectively
+$76,70,127,70,70$ marked entries.
+
+\subsection{A change in the joint codes}\label{change}
+The auxiliary table uses eleven labels, printed in
+upright type. The following table specifies the starting sets.
+\[
+\begin{array}{c|ccccccccc}
+\text{label}&\mathrm B&\mathrm N&\mathrm A&\mathrm D&\mathrm H&
+\mathrm V&\mathrm Z&\mathrm W&\mathrm F\\\hline
+\text{index}&0&1&2&3&5&6&7&1&7
+\end{array}
+\]
+Before the digit map the set at index $7$ is
+\[
+       Z=(N\setminus\{4092,15643\})\cup\{6494,15685\}.
+\]
+Take $\mathrm X=\mathrm W+\mathrm D$ and
+$\mathrm Y=\mathrm Z+\mathrm A$. Write $a$ for this collection
+and $b$ for its reflection exchanging
+$(\mathrm A,\mathrm D)$, $(\mathrm H,\mathrm V)$,
+$(\mathrm Z,\mathrm W)$ and $(\mathrm X,\mathrm Y)$.
+A binary combination of two collections uses the products
+listed in the array \scr{auxiliary.binary} separately for
+each output label. In this array a leading star means one
+all-free word of the left width. Denote the combination by
+parentheses. With $T_1=a$, let $T_k=(T_{k-1}b)$ for
+$2\le k\le7$, then
+\[
+              T_8=(T_6(ba)),\qquad T_9=(T_6((ba)a)).
+\]
+Here the digit map applies to each base set, while the roles
+are evaluated on the whole entry of width $k$.
+
+For a list $(k_1,\ldots,k_m)$ use the words of length $m$
+in \scr{auxiliary.rowsets}. Each word indicates a product of
+the corresponding labels from $T_{k_i}$. There are $7,12,29$
+words for $m=2,3,4$, respectively. Include all homogeneous
+lists of length four and the lists occurring in the two
+tables of \scr{scheme}. This gives $29$ different lists.
+
+\begin{proposition}\label{exchange}
+For every four-entry list used here, replacing $\mathrm{NVAB}$
+by $\mathrm{ZVAB}$ preserves separation. In a first entry of
+width $k$, the two candidate factors have equal cardinality
+and all their letters are fixed. The increase in the number
+of first entries of role $Q$ is given by the following table.
+\[
+\begin{array}{c|r@{\qquad}c|r}
+ k&\text{increase}&k&\text{increase}\\ \hline
+ 1&2&6&4458607519744\\
+ 2&824&7&1072393166667776\\
+ 3&254656&8&252709732880416768\\
+ 4&69967488&9&58629797535727005696\\
+ 5&18025116672&&
+\end{array}
+\]
+\end{proposition}
+\begin{proof}
+At each binary combination, compute which pairs of labels
+separate. At the base compare the sets physically. At a
+product, for each pair of summands require separation in at
+least one child, using the already computed relations. Also
+check the pairs within each output label. This verifies the
+combinations and in particular the separations of $\mathrm Z$
+from $\mathrm A,\mathrm D,\mathrm H$ at every width.
+Among the $28$ other four-letter products, only
+\[
+            \mathrm{AHBB},\quad\mathrm{AVVA},\quad
+            \mathrm{DVBB},\quad\mathrm{HVVX}
+\]
+lack a separating comparison with $\mathrm{NVAB}$ in
+the last three entries. Each starts with one of the three
+labels just listed. This proves the new separations.
+The same finite tests check every pair among the unchanged
+terms for all lists.
+
+To reproduce the counts, for each label maintain its total
+$n$, the number $p$ having exactly one possible contact
+parity, and the difference $s$ of the even-only and odd-only
+counts. Every base point used here has at least one contact,
+as checked against $N+A+D$. An all-free word gives $(1,0,0)$.
+For the remaining labels add these triples on unions, and
+multiply componentwise on products. Indeed, a concatenation
+has a unique parity precisely if each part does, and the
+parity signs then multiply. Its role-$Q$ count is $(p-s)/2$.
+Applying this calculation to $\mathrm Z$ and $\mathrm N$
+gives equal totals and the displayed differences. The
+calculation can also retain a variable for each fixed group
+to recover weights in the presence of stars.
+\end{proof}
+
+
+\subsection{Varying the group sizes}\label{panels}
+
+Use the changed four-letter product list also to group entries
+in a longer secondary code. It is important here to keep the
+roles at the original scale. For a second width $h$, an entry
+of width $h$ still has just one role, determined by $I_h$.
+
+A panel of size one is the collection $T_h$. A panel of size
+$j+1$ combines the panel of size $j$ with a reflected copy
+of $T_h$, using the same binary rules as in Section~\ref{change}.
+A free left factor in such a rule consists of $j$ all-free
+entries, all of role $P$. For a tuple $(j_1,j_2,j_3,j_4)$
+use the $29$ modified four-letter products on panels of
+those sizes. They give a code with $m=\sum_i j_i$ entries,
+each of width $h$. The panel sizes depend on the first width
+$k$, the second width $h$, and whether we are completing an
+anchor or a target. Use the first applicable row below.
+\[
+\begin{array}{c|l|c}
+ h &\text{condition}&(j_1,j_2,j_3,j_4)\\\hline
+ 1 &\text{target with } k\ne 1 &(3,3,3,4)\\
+ 1 &\text{otherwise}&(2,3,3,4)\\
+ 2 &\text{target with }k=1 &(1,2,2,3)\\
+ 2 &\text{otherwise}&(1,2,2,2)\\
+ 3 &\text{all}&(1,1,1,2)\\
+ 5 & k\in\{5,6\}&(1,1,1,2)\\
+ \text{any}&\text{otherwise}&(1,1,1,1)
+\end{array}
+\]
+
+\begin{lemma}\label{paneltest}
+These choices give separated joint codes for all $60$ pairs
+$(s,h)$ in each of the two uses. Their weights can be computed
+by keeping only the number of entries of role $Q$ and the number
+of fixed five-letter groups.
+\end{lemma}
+\begin{proof}
+At size one use the full relations computed for $T_h$. At each
+subsequent size, for every pair of product terms in the same
+output label check that either their left labels separate or
+their reflected right labels separate. A free left factor
+contributes no witness. For two different labels, certify
+their separation if this test succeeds across their entire
+lists of terms. For the final four panels test all
+$\binom{29}{2}$ pairs using these relations. All tests succeed
+for the choices in the table. This inductive test certifies
+every pair of implicit words for the same reason as
+Lemma~\ref{localproof}.
+
+For each size-one label use a sum of monomials $y^a x^f$ with
+one monomial per word. Here $a$ is one for role $Q$ and zero
+for role $P$, and $f$ counts fixed groups. In each larger panel
+use addition on separated unions and multiplication on products,
+with the monomial $1$ for a free factor. This gives the indicated
+two counts because each operation concatenates \emph{whole}
+entries of width $h$. In a secondary group the first type and
+second width are common to all positions. Every role vector
+with $j$ entries of role $Q$ contributes the same product of
+the $m$ remaining factors, and the same mean demand.
+We may therefore pool the joint words by $j$. Their actual
+ordered roles are retained when placing a word. In particular,
+no binomial factor is to be added to the polynomial coefficient.
+The computation in \scr{marks/groups.py} uses both exponents.
+A second computation in \scr{audit/panels.py} uses a single
+array indexed by $j$, with the $x$ coefficients packed as
+integer digits.
+\end{proof}
+
+We found these tuples by comparing the geometric means of
+the contributions of groups of different sizes. Only the
+displayed choices and their verification are needed.
+
+
+\section{Verification of the rate}\label{verification}
+
+For the first two tests all secondary groups consist of four
+entries of equal width using the corresponding four-entry lists.
+We specify the rounding to make the numerical inequality
+reproducible. Put $G=10^{45}$ and write $[x]=\lfloor Gx\rfloor/G$.
+Use the same prices and frequencies as Mira, with denominator
+$10^{42}$. In \scr{scheme}, \scr{prices} gives the nine
+numerators in width order. A row in \scr{right} gives a
+probability numerator, the distinguished index, and the
+ordered widths. A row in \scr{left} gives a frequency numerator
+and the ordered widths. The probabilities for each requested
+width sum to one. The checks include the positivity conditions
+and $C<4$.
+
+For $t=a/10^{30}$ evaluate the exact block and joint weights
+as polynomials in $t^{-5}$. First compute $d_\sigma,V_{s,h}$
+from the exact weights. For an anchor with first type $s=(k,e)$
+write $D_s'=a^{300-5k}$ and use
+\[
+ v_{s,h}=\frac{\lfloor D_s' V_{s,h}^{1/4}\rfloor}{D_s'},\qquad
+ c_s=\left[d_s+\sum_h v_{s,h}\right],\qquad u=[d_\om].
+\]
+For all target calculations use $[l_{i,\sigma}]$ and
+$[H_b(\mathbf a)]$. Apply $[\cdot]$ separately to each
+summand of \eqref{request}. For $T=T_{s,h}$ take
+\[
+         r_{s,h}=\frac{T}{G}\left\lfloor
+                  \left(\frac{G^4}{T^3}\right)^{1/4}
+                                      \right\rfloor .
+\]
+This is positive and at most $T^{1/4}$. All demands use the
+means before the fourth-root rounding. The preliminary weights
+are checked by bracketing the polynomials on a fine integer
+grid and verifying identical endpoint truncations, or directly
+by clearing denominators. The fourth root of a nonnegative
+integer can be rounded down by two integer square roots.
+
+
+\subsection{Integer rounding for unequal groups}
+For the test at $t_2$, use the following common prescription
+for all local weights. Set $a=10^{30}t_2$ and
+\[
+ b_0=10^{350},\qquad b_{j+1}=\left\lfloor
+             \frac{10^{150}b_j}{a^5}\right\rfloor .
+\]
+For a polynomial $\sum_j n_j x^j$ in the number of fixed
+groups use the weight
+\[
+       G^{-1}\left\lfloor G\,10^{-350}\sum_j n_j b_j\right\rfloor .
+\]
+By induction this is a lower estimate at $x=t_2^{-5}$.
+Apply this rule to the marked and plain blocks, to the
+joint role classes, and separately to each $y$ coefficient
+in Lemma~\ref{paneltest}. All these exponents $j$ are at
+most $60$.
+
+Use $[d_\sigma]$ in place of $d_\sigma$, computed from these
+local weights, and set $u=[d_\om]$. At a secondary group
+of size $m$ use $[V_{s,h}^{1/m}]$ and take $c_s$ equal
+to the resulting sum. Round each term of \eqref{request}
+as before. At the targets use $[U_\sigma]$ with the mean of
+the unrounded sum. Apply the secondary table for targets,
+using $[T_{s,h}^{1/m}]$ and the exact mean of $T_{s,h}$
+divided by $m$. At either secondary step, given the integer
+numerators $w_j$ of the role classes by number of $Q$ entries
+and $p,q$ for the two remaining weights, all with denominator
+$G$, the rounded root has numerator
+\[
+       \left\lfloor\left(\frac{\sum_{j=0}^m
+                           w_j p^{m-j}q^j}{G}\right)^{1/m}\right\rfloor .
+\]
+The two numerical checks bracket the root by consecutive
+integer powers. One uses Newton iteration and the other
+uses bisection.
+
+For this test the forward computation bounds the weighted
+counts at the sums $U_\sigma$ and at the secondary contributions
+after scaling to units of $1/G$. It rounds their weighted
+counts outward to a further $90$ decimal places. Subsequent
+sums and products have nonnegative coefficients, so the
+enclosures are preserved. Each final contribution to $A_k$
+is rounded outwards at $90$ places. Use the lower endpoint
+in the positive term $A_k$ and in $C$, and the upper endpoint
+in the numerator of $A_k^2/(C\gamma_k)$. The reverse
+frequency calculation uses its own intervals as described
+below.
+
+
+\begin{proposition}\label{scores}
+The following integers are lower bounds for $10^{35}\E$ in
+the three tests,
+\[
+\begin{array}{c|r}
+ \text{test}&\text{lower bound}\\\hline
+ t_0,\ \mathrm{NVAB}&8583334\\
+ t_1,\ \mathrm{ZVAB}&245066130380883738188254412\\
+ t_2,\ \text{variable groups}&5629086702911696807545965
+\end{array}
+\]
+\end{proposition}
+\begin{proof}
+The following procedure uses only integer operations after
+clearing denominators. For each $b$ in the first-list table set
+$y_b=\prod_i z_{k_i}$. Start an accumulator with
+$\lfloor10^{35}z_0(1-z_0/E_0)\rfloor$. Add
+$\lfloor10^{35}\beta_b(1-y_b/F_b)\rfloor$ for every row
+of that table. With $t_1$ the intermediate value is
+\[
+                 4192116151064359729160483466 .
+\]
+Add $\lfloor10^{35}A_k(1-A_k/(C\gamma_k))\rfloor$ for each
+$k$. These nine integers sum to
+$-3947050020683475990972229054$ at $t_1$. The resulting
+integers in the table bound $10^{35}\E$ from below since
+every floor is downward. For $t_2$, the respective figures, with the
+lower estimates for the last nine terms, are
+\[
+  \begin{aligned}
+      &50253264297796087237891694001,\\
+     -&50247635211093175541084148036 .
+  \end{aligned}
+\]
+With $t_0$ the calculation also
+reproduces the three margins of \cite{Mira}. In order, the
+floors in units of $10^{-45}$ of
+$E_0-z_0$, $\min_b(F_b/y_b-1)$ and
+$\min_k(C\gamma_k-A_k)$ are
+\[
+     70671277190526544,\quad
+     257500136913438321,\quad 7249967 .
+\]
+
+The implementation \scr{marks/weights.py} propagates a
+weight and nine weighted counts. For an independent computation
+\scr{marks/backwards.py} starts with the frequencies $z_0$
+and $\beta_b$. At a sum with contributions $v_i$, pass a
+fraction $v_i/\sum v_j$ of the incoming frequency to each
+alternative. At a product pass all of it to each position,
+and at a group of size $m$ pass $1/m$ of the frequency to the underlying sum.
+Add the resulting frequencies of all nondistinguished widths
+at the right requests. This counts the same uses by distribution
+of the products. With outward rounding in units of $10^{-105}$,
+the intervals enclose all nine demands. Substituting the lower
+endpoints in $A_k,C$ and the upper endpoints in the subtracted
+$A_k^2$ in $A_k-A_k^2/(C\gamma_k)$ gives the same three integer
+lower bounds.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{result}]
+Lemma~\ref{localproof}, the block checks and
+Proposition~\ref{exchange} and Lemma~\ref{paneltest} give the hypotheses on the rows
+and joint codes. Proposition~\ref{scores} proves \eqref{test}
+at all three rates with the margins needed in Section~\ref{finite}.
+The explicit construction and comparison there apply.
+\end{proof}
+
+\subsection{Reproduction}
+The ancillary files include the complete input tables. From
+the ancillary directory, the following commands check the main
+inequalities and then the geometry independently.
+\begin{verbatim}
+  python3 -B marks/check.py
+  cc -O3 -std=c11 audit/allpairs.c -o allpairs
+  cc -O3 -std=c11 audit/conditional.c -o conditional
+  python3 -IB audit/marked.py ./allpairs ./conditional
+\end{verbatim}
+The last program uses translated binary cubes and C loops
+over all pairs. It counts layers by
+substituting $2^{1024}$ for the variable marking a fixed
+five-letter group. At the lengths used here a coefficient
+cannot reach this radix. Indeed, filling free entries by zero
+injects a separated partial code of length $n$ into $7^n$
+words, and $7^{300}<2^{1024}$. In a marked table fix the
+ordered types and one common admissible list of fillings
+of those types. There can be no conditional witness between
+rows of that table, since the first unequal tags would have
+to have opposite roles. Thus those rows use fixed witnesses.
+The same coefficient bound applies. Both implementations give
+the same layer tables, including all $380$ nonempty role
+classes in each version of the joint codes.
+
+The file \scr{marks/comparisons.json} contains $18$ prior
+finite counts, each in $700$ coordinates. The geometric
+reconstructions, sources and digests are given in \cite{Earlier}.
+They include Sparks's December 7 witness, unchanged in the
+later version in \cite{Sparks}, and the separate construction
+of Du \cite{Du}. For every such integer $k$, the program
+checks
+\[
+         (10^{30} t_0)^{700}> k\,10^{21000}.
+\]
+Together with Section~\ref{finite} this gives all the stated
+comparisons by cross powers. A larger finite count in one
+fixed dimension alone would not establish the new capacity
+bound.

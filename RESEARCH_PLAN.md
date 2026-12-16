@@ -669,15 +669,19 @@ Here $\alpha$ is the largest size of an independent set. In the strong power two
 
 **Bounds checked 16 December 2026.** [Itty, Rosin, Carstensen and Reichman, v2](https://arxiv.org/abs/2607.21517v2) give 134,753 words of length 10. [Buys, Polak and Zuiddam](https://arxiv.org/abs/2607.29681) and [Tandon](https://arxiv.org/abs/2608.30273) give stronger product constructions. [Lovász’s theta bound](https://doi.org/10.1109/TIT.1979.1055985) gives $\Theta(C_7)\le 7\cos(\pi/7)/(1+\cos(\pi/7))\approx3.3176672074$ across all powers.
 
-**Partial result.** The [new code](problems/40-shannon-capacity-c7/) gives
+**Partial result.** The [new paper](problems/40-shannon-capacity-c7/marks/main.pdf) and [self-contained source bundle](problems/40-shannon-capacity-c7/marks/arxiv.tar.gz) prove
 
 ```math
-3.258841489579493979977208186164590585 < \lambda \le \Theta(C_7).
+3.25884941026 < \Theta(C_7) \le \vartheta(C_7).
 ```
 
-The [419 products](problems/40-shannon-capacity-c7/data/templates.json) represent partial words of length 350. Every pair separates in positions fixed by both. A continuation fills the remaining slots, so counting the four possible numbers of free coordinates gives a recurrence whose rate is $\lambda$. This improves the [previous 700-coordinate code](https://github.com/nazeeh111/open-mathematics/tree/a6ab401322e073913763bd6a2b3d62a3e61617ad/problems/40-shannon-capacity-c7) by over $6.35\cdot10^{-7}$. The width of the remaining interval is between $0.058825717814601412756000111907790785$ and $0.058825717814601412756000111907790787$. The capacity remains open.
+The [marked construction](problems/40-shannon-capacity-c7/marks/) builds on [Mira's strict lower bound](https://github.com/Mira-Cult/math/tree/44be71fb362c08654b3280fdbece605ba0db4583/notes/combinatorics/shannon-capacity) of $3.258849407268533348890148094957$. A different four-entry rule, a joint inequality for the cost of reserving positions and groups of varying sizes give an increase of more than $2.9914\cdot10^{-9}$. Two integer computations verify the gain. The paper constructs finite witnesses and proves the cross-power comparison. The lower endpoint is within $0.058817797134095392733208298072381372$ of Lovász's all-powers ceiling. The capacity remains open.
 
-**Restricted converse.** With the 668 candidates and the separation rule of the paper, even a separate choice of rows and continuations at each step has supremum $\lambda$. No positive finite length attains it. The [pivot](problems/40-shannon-capacity-c7/audit/menus.py) and [include/exclude](problems/40-shannon-capacity-c7/audit/split.py) enumerations agree on all 4,447 maximal independent sets counted over the 339 components. The converse does not apply to other constructions.
+**Earlier construction.** The four-coefficient recurrence gives $3.258841489579493979977208186164590585 < \lambda \le \Theta(C_7)$.
+
+The [419 products](problems/40-shannon-capacity-c7/data/templates.json) represent partial words of length 350. Every pair separates in positions fixed by both. A continuation fills the remaining slots, so counting the four possible numbers of free coordinates gives a recurrence whose rate is $\lambda$. This improves the [previous 700-coordinate code](https://github.com/nazeeh111/open-mathematics/tree/a6ab401322e073913763bd6a2b3d62a3e61617ad/problems/40-shannon-capacity-c7) by over $6.35\cdot10^{-7}$.
+
+**Restricted converse.** With the 668 candidates and the separation rule of the earlier recursive paper, even a separate choice of rows and continuations at each step has supremum $\lambda$. No positive finite length attains it. The [pivot](problems/40-shannon-capacity-c7/audit/menus.py) and [include/exclude](problems/40-shannon-capacity-c7/audit/split.py) enumerations agree on all 4,447 maximal independent sets counted over the 339 components. The converse does not apply to other constructions.
 
 The [paper](problems/40-shannon-capacity-c7/paper/main.pdf) and [source archive](problems/40-shannon-capacity-c7/paper/arxiv.tar.gz) include a direct [length-350 witness](problems/40-shannon-capacity-c7/data/direct.json) and two checks of [finite counts](problems/40-shannon-capacity-c7/data/finite.json) at lengths 700 and 42,000. The [Lean 4 proof](problems/40-shannon-capacity-c7/lean/Acceptance.lean) verifies the direct code, the recurrence and lower cut, the explicit witness at $10^{33}$ letters and the classical all-powers upper comparison. The [audit](problems/40-shannon-capacity-c7/lean/acceptance-audit.json) records 404 kernel replays. See [coverage and build instructions](problems/40-shannon-capacity-c7/lean/).
 

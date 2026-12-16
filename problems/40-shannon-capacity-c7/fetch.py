@@ -7,6 +7,8 @@ from hashlib import sha256
 from pathlib import Path
 
 REMOTE = {
+    "mira": ("Mira-Cult/math",
+             "44be71fb362c08654b3280fdbece605ba0db4583"),
     "wright": ("d3lefts/d3lefts",
                "00a9c84cf18ef599bb3a0d493d9351b95eff1e3d"),
     "truth": ("tomato414941/truth-mines",

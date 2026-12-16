@@ -66,7 +66,6 @@ occ={k:cover(f) for k,f in seed.items()}
 def profile(x):
     return (bool(squares[x]&occ['N']),bool(squares[x]&(occ['A']|occ['D'])))
 rules=read(data/'rules.json')
-layout=read(data/'rectangles.json.gz')
 def ten_volume():
     ten=set()
     for tag in ['O','B']:
@@ -253,6 +252,7 @@ def reconstruct(sides,switches=(),variants=None,links=(),copies=(),templates=Non
         return {c:merge((idx,c),width,exp[c]) for c in seed}
     # All raw nodes in the pin are distinct. Use raw addresses and avoid
     # all instruction and union interning.
+    layout=read(data/'rectangles.json.gz')
     nodes=layout['nodes']
     assert len(nodes)==len(set(map(tuple,nodes)))
     blocks=[]
