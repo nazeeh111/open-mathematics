@@ -1,6 +1,6 @@
 # Five-cut tangram avoidance
 
-> **Status for citation (2026-12-16).** Every four-letter word of length 32 contains a tangram of cut number at most five, and there is an infinite five-letter word avoiding all such tangrams; consequently t(5) = 5. Ochem and Pierron (arXiv:2502.20774) had shown 4 ≤ t(5) ≤ 6. The result is computer-checked by independent Python and C++ re-enumerations, and we have high confidence in it. A Lean 4 formalization is included; an independent clean rebuild is pending. This is an unrefereed preprint.
+> **Status for citation (2026-12-16).** Every four-letter word of length 32 contains a tangram of cut number at most five, and there is an infinite five-letter word avoiding all such tangrams; consequently t(5) = 5. Ochem and Pierron (arXiv:2502.20774) had shown 4 ≤ t(5) ≤ 6. The result is computer-checked by independent Python and C++ re-enumerations, and we have high confidence in it. Partial. A Lean 4 formalization is included, but it has not been confirmed by a complete rebuild, so the result is not claimed as Lean-verified; it rests on the independent Python and C++ re-enumerations. This is an unrefereed preprint.
 >
 > Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/03-five-cut-tangrams) · Paper: [paper.pdf](paper.pdf) (blob `d519b5a`) · [Lean files](lean/README.md) · [Replay](verify.sh) · [How to cite](#cite)
 

@@ -8,7 +8,7 @@ $$
 m(U)=\max_{|J|=3}\lambda_{\min}(U_J^{\mathsf T}U_J)\ge\frac16.
 $$
 
-**The Lean 4 proof covers the full theorem.** It checks the finite cover, the strict inequality for six distinct nonzero row directions, and the four equality classes. The [audit](lean/Audit.lean) checks the theorem with the original row indices. Its only axiom dependencies are `propext`, `Classical.choice` and `Quot.sound`.
+The mathematical reduction is Lean-checked conditional on one finite computation, 0 < GTZ.Grid.check 121, which is evaluated by compiled code and reproduced by the repository's C++ verifier. The preprint classifies the four equality classes. The [audit](lean/Audit.lean) checks the conditional theorem with the original row indices.
 
 ## When does equality hold?
 
@@ -46,7 +46,7 @@ This computer-assisted preprint resolves the real $(n,k)=(6,3)$ case. The genera
 
 The [verification record](verification.md) separates the interval computations from the Lean results. [Original question and sources](../../RESEARCH_PLAN.md#m31).
 
-The question comes from [Goreinov, Tyrtyshnikov and Zamarashkin, equation (2.6)](https://doi.org/10.1016/S0024-3795%2896%2900301-1). [Sengupta and Pautov](https://arxiv.org/abs/2604.05944v5) proved the two-column case. [Sun](https://arxiv.org/abs/2611.34506v1) gave a constructive weighted proof. [Holden, Theorem 7.2](https://github.com/ajt60gaibb/OpenProblemsInNLA/tree/main/references/holden-ra18-2026-09-13/manuscript) covers at most five real row directions here and separately treats complex counterexamples. [Nesterenko](https://arxiv.org/abs/2511.02387v2) gave extremal examples using weighted series-parallel graphs. The new assertions concern the unrestricted real bound and the exhaustive equality list.
+The question comes from [Goreinov, Tyrtyshnikov and Zamarashkin, equation (2.6)](https://doi.org/10.1016/S0024-3795%2896%2900301-1). [Sengupta and Pautov](https://arxiv.org/abs/2604.05944v5) proved the two-column case. [Sun](https://arxiv.org/abs/2611.34506v1) gave a constructive weighted proof. [Holden, Theorem 7.2](https://github.com/ajt60gaibb/OpenProblemsInNLA/tree/main/references/holden-ra18-2026-09-13/manuscript) covers at most five real row directions here and separately treats complex counterexamples. [Nesterenko](https://arxiv.org/abs/2511.02387v2) gave extremal examples using weighted series-parallel graphs. The new assertions concern only the real (6,3) bound and its four equality classes. Rank 3 in general, the weighted (6,3) case, other dimensions and the general conjecture remain open.
 
 ## Cite
 

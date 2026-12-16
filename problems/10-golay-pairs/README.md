@@ -8,7 +8,7 @@
 
 At lengths **212 and 244**, three complete traversals give the same 666 and 42,144 ordered mask pairs, respectively, after normalization, ordering and regular descent. In each table one pair of masks survives sign parity. A single proof for the whole family forces a nonzero ordinary lag. The regular cases descend to lengths 106 and 122. At each of 212 and 244 exactly 512 ordered sign pairs have all positive-lag sums divisible by 64, and none attain 128.
 
-At **164**, after imposing divisibility by 32, fifteen fixed lags suffice to rule out divisibility by 64. This is the minimum number of individual lag tests. The analogous minimum at 82, from modulus 16 to 32, is ten. Lean proves both lower bounds from actual sign rows. The upper bounds use the exhaustive mask tables.
+At **164**, after imposing divisibility by 32, fifteen fixed lags suffice to rule out divisibility by 64. This is the minimum number of individual lag tests. The analogous minimum at 82, from modulus 16 to 32, is ten. Lean checks both lower bounds from actual sign rows. The upper bounds use the exhaustive mask tables.
 
 [Paper](fourprime/fourprime.pdf) · [LaTeX](fourprime/fourprime.tex) · [arXiv package](fourprime/fourprime-arxiv.zip) · [Reproduction and Lean scope](fourprime/) · [All records](fourprime/certified/) · [Status and credit](status-2026-12-14.md)
 
