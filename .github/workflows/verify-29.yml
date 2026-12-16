@@ -1,0 +1,110 @@
+name: Fonollosa minimum modulus proof replay
+on:
+  push:
+    branches: [verify/fonollosa-final]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      LEAN_NUM_THREADS: "2"
+      MATHLIB_NO_CACHE_ON_UPDATE: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: problems/29-minimum-modulus
+      - name: Verify the pinned release and copy the two local modules
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch v1.0.0 https://github.com/sidequestbob/fonollosa-minimum-modulus.git proof
+          test "$(git -C proof rev-parse HEAD)" = e6ccf3cfecc7f4f59521d5d495be477a24771944
+          (cd proof && sha256sum --quiet -c SHA256SUMS)
+          (cd proof/lean && sha256sum --quiet -c SHA256SUMS)
+          cp problems/29-minimum-modulus/{Acceptance,FinalCheck}.lean proof/lean/
+          sha256sum proof/lean/{Acceptance,FinalCheck}.lean
+          if grep -rnE --include='*.lean' '\b(sorry|admit|axiom|sorryAx|native_decide|ofReduceBool|ofReduceNat|skipKernelTC)\b' proof/lean; then exit 1; fi
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
+        with:
+          lake-package-directory: proof/lean
+          auto-config: "false"
+          build: "false"
+          test: "false"
+          lint: "false"
+          use-github-cache: "false"
+          use-mathlib-cache: "false"
+      - name: Prepare pinned dependencies
+        working-directory: proof/lean
+        run: |
+          set -euo pipefail
+          lean --version
+          mapfile -t imports < <(git grep -h '^import Mathlib\.' -- '*.lean' | cut -d' ' -f2 | sort -u)
+          test "${#imports[@]}" -gt 0
+          lake exe cache get "${imports[@]}"
+          git diff --exit-code -- lake-manifest.json lean-toolchain lakefile.toml
+          python3 - <<'PY'
+          import json, subprocess
+          for p in json.load(open("lake-manifest.json"))["packages"]:
+              sha = subprocess.check_output(["git", "-C", ".lake/packages/"+p["name"], "rev-parse", "HEAD"], text=True).strip()
+              print(p["name"], sha)
+              assert sha == p["rev"]
+          PY
+          df -h .
+      - name: Compile the entire distribution and the integer-vector theorem
+        working-directory: proof/lean
+        run: |
+          set -euo pipefail
+          python3 -I -B replay.py --target FinalCheck --jobs 2 --threads 2 --out ../build
+          test "$(find ../build -name '*.olean' | wc -l)" -eq 286
+          test "$(find . -path ./.lake -prune -o -name '*.lean' -print | wc -l)" -eq 286
+      - name: Audit 33 theorem dependencies
+        working-directory: proof
+        run: |
+          set -euo pipefail
+          cat build/AllResults.log build/Acceptance.log
+          python3 -I -B scripts/check_axioms.py < build/AllResults.log
+          cmp build/Acceptance.log build/FinalCheck.log
+          for name in lower_bound with_floor as_set; do
+            echo "'ConjectureOne.$name' depends on axioms: [propext, Classical.choice, Quot.sound]"
+          done | diff -u - build/Acceptance.log
+      - name: Replay all imports and proofs from an empty kernel
+        working-directory: proof/lean
+        run: |
+          set -euo pipefail
+          export LEAN_PATH="$PWD/../build:$(lake env printenv LEAN_PATH)"
+          leanchecker -v --fresh FinalCheck
+      - name: Confirm a falsely strengthened strict bound is rejected
+        working-directory: proof/lean
+        run: |
+          set -euo pipefail
+          export LEAN_PATH="$PWD/../build:$(lake env printenv LEAN_PATH)"
+          {
+            echo 'import Acceptance'
+            sed -n '/^theorem lower_bound /,/≤ N := by$/p' Acceptance.lean | sed 's/≤ N := by/< N := by/'
+            echo '  exact ConjectureOne.lower_bound n N hn hN a ha unique'
+          } > Negative.lean
+          grep -F '< N := by' Negative.lean
+          if lean -s32768 Negative.lean > ../negative.log 2>&1; then exit 1; fi
+          grep -iE 'type mismatch|does not unify|failed to unify' ../negative.log
+      - name: Build exporter and verify checker binaries
+        run: |
+          set -euo pipefail
+          git init -q exporter
+          git -C exporter fetch --depth 1 https://github.com/leanprover/lean4export.git 15f6055e299ad5b89345e533cc2192f4cc00f659
+          git -C exporter checkout --detach FETCH_HEAD
+          cp proof/lean/lean-toolchain exporter/
+          (cd exporter && lake build lean4export)
+          curl -fsSL --retry 3 -o tools.tar.zst https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst
+          echo '2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb  tools.tar.zst' | sha256sum -c -
+          tar --zstd -xf tools.tar.zst lean-4.36.0-linux/bin/{nanoda_bin,con-ron}
+      - name: Check the same proof terms with Nanoda and con-ron
+        working-directory: proof/lean
+        run: |
+          set -euo pipefail
+          python3 -I -B external.py --root FinalCheck --build ../build --packages .lake/packages \
+            --exporter ../../exporter/.lake/build/bin/lean4export --bin ../../lean-4.36.0-linux/bin \
+            --out ../external --jobs 2 --kernel nanoda_bin --kernel con-ron \
+            --add ConjectureOne.lower_bound --add ConjectureOne.with_floor --add ConjectureOne.as_set
+          cat ../external/verification.json
