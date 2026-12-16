@@ -23,6 +23,7 @@ import slices
 import levels
 import band
 import twelve
+import eleven
 import latefree
 import minimal
 import placements
@@ -113,6 +114,8 @@ def generate(name):
         return distance.instance(name)
     if name in SIX:
         return covers.instance(name, SIX[name])
+    if name in eleven.CASES:
+        return eleven.instance(name)
     if name in twelve.CASES:
         return twelve.instance(name)
     if name in band.CASES:
@@ -144,7 +147,8 @@ def verify_case(name):
 NAMES = (tuple(fourth.DIRECT) + tuple(skeleton.CASES) + tuple(trajectories.CASES) +
          tuple(trajectories.REPAIRS) + tuple(distance.CASES) + tuple(SELECTORS) + tuple(SPARSE) +
          tuple(levels.CASES) +
-         sparse.CASES + band.CASES + twelve.CASES + partition.CASES +
+         sparse.CASES + band.CASES + twelve.CASES + eleven.CASES +
+         partition.CASES +
          rows.CASES + tuple(orders.CASES) +
          jointmarks.CASES + tuple(SIX) + tuple(CASES) + ("Compact", "CompactA", "CompactB",
                                         "JoinedA", "JoinedB", "Five152"))
@@ -170,6 +174,7 @@ def basics():
     sparse.audit()
     band.audit()
     twelve.audit()
+    eleven.audit()
     latefree.controls()
     partition.audit()
     exposure.audit()
@@ -200,7 +205,8 @@ def networks():
                              ("pairwise18", 18, 11, 80), ("merge18", 18, 11, 83),
                              ("balanced18", 18, 12, 92), ("second18", 18, 11, 90),
                              ("alternate18", 18, 11, 93), ("cyclic18", 18, 11, 97),
-                             ("cells18", 18, 11, 95), ("twins18", 18, 11, 80)):
+                             ("cells18", 18, 11, 95), ("twins18", 18, 11, 80),
+                             ("late12", 12, 10, 49)):
         layers = transfer.network(name, n, d)
         require(sum(map(len, layers)) == size, "unexpected gate count")
         check.check(n, layers)

@@ -68,6 +68,10 @@ def instance(name):
     else:
         rank, i, flip = FULL[name]
         n, prefix = 12, opening(i, flip)
+    return formula(n, prefix, rank)
+
+
+def formula(n, prefix, rank):
     domain = outputs(n, prefix)
     order = chain(domain, n)
     tests = {x for x in relabel(domain, order) if n-x.bit_count() in (rank-1, rank)}
@@ -77,13 +81,13 @@ def instance(name):
     return f, order, len(tests)
 
 
-def pin(prefix, indices, lows):
+def pin(prefix, indices, lows, n=12):
     """Return the surviving first two layers, and each fixed path at the cut."""
     first, second = prefix
     low = {first[k][0] for k in lows}
     high = {first[k][0] for k in indices if k not in lows}
     live = iter(range(9))
-    labels = [-1 if i in low else 9 if i in high else next(live) for i in range(12)]
+    labels = [-1 if i in low else 9 if i in high else next(live) for i in range(n)]
     result = []
     for row in (first, second):
         gates = []
@@ -97,10 +101,10 @@ def pin(prefix, indices, lows):
     return tuple(result), labels
 
 
-def lookup():
+def lookup(cases=SMALL):
     """All isomorphisms of the three first pairs and three raw keys."""
     hits = {}
-    for rank, row in SMALL:
+    for rank, row in cases:
         require(tuple(sorted(row)) == row and
                 len(set(sum(row, ()))) == 2*len(row) and
                 all(0 <= a < b < 9 and (a, b) not in FIRST for a, b in row),
@@ -115,14 +119,14 @@ def lookup():
     return hits
 
 
-def classify(target, prefix, image, hits):
-    for indices in combinations(range(6), 3):
-        for count in range(4):
+def classify(target, prefix, image, hits, n=12):
+    for indices in combinations(range(n//2), n-9):
+        for count in range(n-8):
             r = target-count
             if not 4 <= r <= 6:
                 continue
             for low in combinations(indices, count):
-                (first, second), labels = pin(prefix, indices, low)
+                (first, second), labels = pin(prefix, indices, low, n)
                 require(len(first) == 3, "wrong surviving first matching")
                 base = sum(first, ()) + free(first, 9)
                 row = tuple(sorted(tuple(sorted((base.index(a), base.index(b))))

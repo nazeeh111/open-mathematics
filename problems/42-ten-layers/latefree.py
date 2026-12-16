@@ -87,6 +87,28 @@ def controls():
                     require(after[other] == int(key >= t), "wrong old statistic")
         require(seen == {start+1, start+2}, "constant insertion pivot")
 
+    # The maximum width allowing a raw input with four layers left at depth ten.
+    from transfer import network as sample
+    from suffix import outputs
+    q = sample("late12", 12, 10)
+    require(sorts(12, q) and all(11 not in sum(row, ()) for row in q[:6]),
+            "invalid late input")
+    keys = outputs(11, q[:6])
+    require(len(keys) == 25 and outputs(12, q[:6]) == keys | {x | 2048 for x in keys},
+            "late input product")
+    require((5, 11) in q[6] and (3, 5) in q[7] and (7, 11) in q[7],
+            "wrong insertion branches")
+    require(min(11-x.bit_count() for x in keys if not x >> 5 & 1) == 4 and
+            min(x.bit_count() for x in keys if x >> 5 & 1) == 4,
+            "pivot range")
+    # Bypass the comparison with the free bit in the first insertion layer.
+    rest = tuple(edge for edge in q[6] if 11 not in edge)
+    for y in outputs(11, q[:6]+(rest,)):
+        a, center, b = ((y >> i) & 1 for i in (3, 5, 7))
+        require(min(a, center) == (11-y.bit_count() < 4) and
+                max(b, center) == (11-y.bit_count() < 8), "insertion pivot identities")
+
+
     for n in range(13, 19):
         p = read(n)
         require(len(p) <= 11 and sorts(n, p), "known sorting control")
