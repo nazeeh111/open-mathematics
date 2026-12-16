@@ -39,5 +39,9 @@ if __name__ == "__main__":
     reject("GateAcceptance.lean", "let w := 6*", "let w := 5*", TYPE_ERROR)
     reject("GateAcceptance.lean", "2*S.card < live.card", "S.card < live.card", TYPE_ERROR)
     reject("ProfileAcceptance.lean", "47 * Fintype.card", "65 * Fintype.card", TYPE_ERROR)
+    reject("LearnAcceptance.lean", "3 * Fintype.card (Seeds n w)", "5 * Fintype.card (Seeds n w)", TYPE_ERROR)
+    reject("LearnAcceptance.lean", "≤ w*w ∧", "≤ w ∧", TYPE_ERROR)
+    reject("LearnAcceptance.lean", "(Q z).cost ≤", "(Q z).cost <",
+           TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
