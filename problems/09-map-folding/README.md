@@ -1,6 +1,11 @@
 # Three-row map folding
 
-**Resolved in a research preprint on 14 December 2026.** Deciding unrestricted static flat foldability of a fully mountain–valley-labeled $3\times n$ square grid is **NP-complete**. A polynomial-time recognizer exists if and only if P = NP. The same classification holds at every fixed height of at least three.
+> **Status for citation (2026-12-16).** Deciding static flat foldability of a fully mountain–valley-labelled 3×n square-grid map is NP-complete, in the static layer-order model of Morgan's thesis on map folding. Two rows are polynomial by Morgan's algorithm, and Bern and Hayes proved NP-completeness for general flat-foldable crease patterns. The statement is Lean-verified in Lean's one-tape machine model of NP (ThreeRows.Bounded.Tableau.np_complete, standard axioms); the equivalence of that model with standard NP is a written argument. We have high confidence in the finite core and moderately high confidence in the full write-up. This is an unrefereed preprint.
+>
+> Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/09-map-folding) · Paper: [grid-hardness.pdf](grid-hardness.pdf) (blob `e6c9541`) · [Lean theorems](lean/MachineCompleteness.lean) · [Verification notes](verification.md) · [How to cite](#cite)
+
+
+**Resolved in a research preprint on 14 December 2026.** Deciding unrestricted static flat foldability of a fully mountain–valley-labeled $3\times n$ square grid is **NP-complete**. A polynomial-time recognizer exists if and only if P = NP. The paper also states the same classification at every fixed height of at least three; that extension and the other secondary theorems have not been independently reviewed.
 
 [Preprint PDF](grid-hardness.pdf) · [LaTeX](grid-hardness.tex) · [arXiv source package](grid-hardness-arxiv.tar.gz) · [Verification notes](verification.md) · [Lean theorems](lean/MachineCompleteness.lean) · [Python compiler](reduction/reduce_map.py) · [Lean compiler](lean/CompileGrid.lean)
 
@@ -268,3 +273,16 @@ For lengths 1 through 5 the C++ run respectively accepts 4, 32, 252, 1948, and 1
 Lean proves the equivalence of the executable rank checker with the existence of a strict noncrossing total layer order, for every three-row assignment. It verifies the two strip restrictions and impossibility of a full stack for both the $3\times4$ and $3\times6$ examples. For the six-column pattern Lean also checks a 97-comparison irreflexive, transitive relation containing the input arrows, with a surviving local order for each pair and all their common consequences already present. This certificate bounds propagation from above: starting with a subset leaves at least the same options, so each newly forced comparison lies in the certificate. The Python run computes the fixed point from below. The Lean axiom audit for the checker equivalence, both impossibility proofs and the stability certificate lists only standard logical foundations (`propext`, `Classical.choice`, `Quot.sound`). Lean also proves the local lattice-turn lemma for two shuffled chains. The complete quadratic algorithm, its inter-gap compatibility proof, and the singly exponential bound are established in the written arguments. The geometric characterization connecting layers to paper is taken from the cited literature. The [new reduction](lean/ThreeRowReduction.lean) treats the general three-row question. [Rank checker and four-column proof](lean/MapFolding.lean) · [Six-column proof](lean/PropagationObstruction.lean)
 
 For a prescribed pair of nine-column strip orders, some interior cut is necessary even after arc-consistency pruning. Lean separately computes the surviving domains, checks the full witness, and rules out assignments using only their extrema. [Argument and reproduction](cut-merge.md#restricting-every-cut-to-its-least-or-greatest-surviving-value) · [Lean certificate](lean/CutExtrema.lean)
+
+## Cite
+
+```bibtex
+@misc{AbdulHadi2026MapFolding,
+  author       = {Nazeeh Abdul-Hadi},
+  title        = {Flat foldability of three-row maps is NP-complete},
+  year         = {2026},
+  howpublished = {Unrefereed preprint, GitHub repository nazeeh111/open-mathematics, commit a74b35411980e7a84a0ff5a30eed9ea5ec312ae7},
+  url          = {https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/09-map-folding},
+  note         = {Software Heritage: swh:1:dir:9b8cf654f7898bf5d51ae1b97b8d75a7c4f1fbd6;origin=https://github.com/nazeeh111/open-mathematics;anchor=swh:1:rev:bfb5c3c5485b08bee48c68d0f61a86b1cf41222d;path=/problems/09-map-folding/}
+}
+```
