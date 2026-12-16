@@ -9,6 +9,7 @@ import EraseAffine
 import ColumnAlign
 import Skew
 import SkewTransfer
+import OrbitTests
 
 /-! A downstream client. Re-instantiate the theorem without the
 abbreviation for the length-111 relaxation. -/
@@ -79,3 +80,7 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.Skew.noPair
 #print axioms Legendre.Skew.noReversing
 #print axioms Legendre.SkewTransfer.transfer
+#print axioms Legendre.Remaining.criterion
+#print axioms Legendre.Remaining.count
+#print axioms Legendre.Remaining.reduced
+#print axioms Legendre.Remaining.sizes

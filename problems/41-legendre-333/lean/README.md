@@ -47,6 +47,8 @@ the resulting modules. See the [axiom report](../evidence/lean-axioms.txt).
 | [ColumnAlign](ColumnAlign.lean) | Given two solutions with identical erased words and a common shift giving periodic differences at length 111, that shift is zero and the sign differences are constant on nine-point columns. The cyclotomic step supplying the hypotheses is separate. |
 | [Skew](Skew.lean) | A skew 37-projection cannot have an independently centered even partner. Skew symmetry descends through projection, and the resulting obstruction rules out any affine multiplier of the partner that reduces to minus one modulo 37. |
 | [SkewTransfer](SkewTransfer.lean) | In the length-111 relaxation a skew row about zero inherits the symmetry 10 of its partner. The proof works by doubling the indices and lifting parity to a congruence modulo four. |
+| [Remaining](Remaining.lean) | With no symmetry assumed, the exact equations at lengths nine and 111, all nonunit lags and the specified 70 unit lags suffice for the full pair condition. |
+| [OrbitTests](OrbitTests.lean) | With an affine common action the remaining tests reduce to 34 for 73, 22 for 10, and 24 for either 121 or 211. Both directions and the sizes of the sets of lags are checked. |
 | [Check](Check.lean) | A downstream application of compression, the classification and the axiom queries. |
 
 The only dependencies reported for the queried proofs are the standard
@@ -56,6 +58,6 @@ subset of these. The finite tests use kernel reduction.
 `Exists333` is a definition. Neither it nor its negation is proved.
 The ideal descent, large search computations, lattice and sign
 certificates, and the upper bound for the individual multiplier
-groups remain outside the formalization. The order-nine exclusion in Lean has a
+groups remain outside the formalization. The order-four and order-nine exclusions in Lean have a
 symmetry hypothesis on **both** projected rows. The separate one-row
-result is proved in the manuscript.
+results are proved in the manuscript.
