@@ -1,5 +1,12 @@
 # 16 · Hamiltonian tetrahedralizations
 
+> **Status for citation (2026-12-16, maximum-degree-four theorem).** Every convex 3-polytope of maximum vertex degree at most four has a tetrahedralization on its own vertices whose dual has a Hamiltonian path, with no general-position assumption. This is the maximum-degree-four case of TOPP Problem 29 (Arkin, Held, Mitchell and Skiena), which remains open in general. The separation argument was read without finding a gap; we have moderate confidence. Lean 4 checks supporting lemmas only, namely a finite parity enumeration. This is an unrefereed preprint.
+>
+> Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/16-hamiltonian-tetrahedralization) · Paper: [noncofacial.pdf](noncofacial.pdf) (blob `9724417`) · [Lean scope](lean/README.md) · [How to cite](#cite)
+>
+> Scope: this statement covers only [noncofacial.pdf](noncofacial.pdf). The other manuscripts in this folder have not been independently reviewed.
+
+
 **15 December 2026.** [Hamiltonian tetrahedralizations and pendant cycles](pendant-cycles.pdf) proves a sufficient condition using the true edge graph. Fix a vertex and take the graph on the vertices that share no facet with it. A forest with arbitrarily many cycles attached at single vertices suffices for a Hamiltonian path. In this class a Hamiltonian cycle is possible exactly when two vertices share no facet. The proof allows polygonal facets, internal coplanarities and several attachment sections. [LaTeX](pendant-cycles.tex) · [Submission package](pendant-cycles-arxiv.tar.gz) · [Nine exact meshes and Lean scope](pendant/)
 
 **15 December 2026.** [Vertex insertion in Hamiltonian tetrahedralizations](fan-insertion.pdf) allows **any inserted degree** if deleting that vertex leaves a three-polytope admitting a mesh with at most one interior edge. Polygonal facets are allowed. At degree four, if the old dual is a path on $s\ge3$ cells, the sharp worst-case minimum loss is $\lfloor(s+1)/3\rfloor$ old cells. For more general Hamiltonian meshes, a 4-connected family requires changes outside the entire affected edge fan. The paper also characterizes insertions in which all new cells meet the inserted vertex and gives a parity test for prescribed visits. [LaTeX](fan-insertion.tex) · [Submission package](fan-insertion-arxiv.tar.gz) · [Exact tests and Lean scope](insertion/)
@@ -166,3 +173,16 @@ A smallest counterexample must survive the degree-three reduction. The 84-vertex
 McKay's graph data, plantri, and the cited mathematical results supply external inputs. Z3 found the 313-cell path. Its verification uses Python integer arithmetic. This repository records partial work and makes no priority claim.
 
 A [local test for repeated visits](factors/repeat-local.md) characterizes the even edge selections through a strict flip. On a [family of forward sinks](factors/reverse-tree.md), every Hamiltonian triangulation requires new interior diagonals, and the number required grows without bound. The same hulls admit Hamiltonian meshes by their boundary cycles.
+
+## Cite
+
+```bibtex
+@misc{AbdulHadi2026HamiltonianTetrahedralizationDegree,
+  author       = {Nazeeh Abdul-Hadi},
+  title        = {Noncofacial vertices and Hamiltonian tetrahedralizations of convex three-polytopes},
+  year         = {2026},
+  howpublished = {Unrefereed preprint, GitHub repository nazeeh111/open-mathematics, commit a74b35411980e7a84a0ff5a30eed9ea5ec312ae7},
+  url          = {https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/16-hamiltonian-tetrahedralization},
+  note         = {Software Heritage: swh:1:dir:1a15e6130820c3a9b6acb7d05d4210b44575c68b;origin=https://github.com/nazeeh111/open-mathematics;anchor=swh:1:rev:bfb5c3c5485b08bee48c68d0f61a86b1cf41222d;path=/problems/16-hamiltonian-tetrahedralization/}
+}
+```
