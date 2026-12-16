@@ -1,6 +1,6 @@
 # 14 · Binary pallet loading
 
-**TOPP 55 remains open on the unrestricted binary input.** The [paper](pallet.pdf) proves exact tests with both pallet dimensions and the tile count exponentially large. At a smaller area threshold it gives an additive bound on the optimum. The [status check](prior-work.md) covers papers, proof threads and repositories through 15 December 2026.
+**TOPP 55 remains open on the unrestricted binary input.** The [paper](pallet.pdf) proves exact tests with both pallet dimensions and the tile count exponentially large. At a smaller area threshold only the last tile permitted by area can remain undecided. There are families where it must be lost. The [status check](prior-work.md) covers papers, proof threads and repositories through 16 December 2026.
 
 [Paper PDF](pallet.pdf) · [LaTeX](pallet.tex) · [arXiv source bundle](pallet-arxiv.tar.gz) · [Verification and limits](verification.md) · [Lean theorem on the original input](lean/Normalize.lean) · [TOPP statement](https://topp.openproblem.net/p55)
 
@@ -11,14 +11,15 @@ Divide the tile sides by their gcd, and floor the two scaled wall lengths. Write
 | Domain | Result | Proof or implementation |
 | --- | --- | --- |
 | $2\le a<b$, $\min(W,H)\ge Cp$ and $WH\ge 5C^2ap^2$, $C=10^{10}$ | Exact optimum from two residue products and an area congruence. Counterexamples show why both scales occur. | [Theorem 1.1](pallet.tex) · [Arithmetic decision](large.py) · [Geometric replay](panel_replay.py) |
+| $2\le a<b$, both lengths at least $10^{20}p$, area at least $(10^{20}p)^2(L_a+1)$ with $L_a$ the bit length of $a$ | Barnes’s bound decides every count below $\lfloor WH/p\rfloor$. At the area floor a further condition depends on $K$. An infinite family shows that the last tile can fail. | [Section 17](pallet.tex) · [Arithmetic](one_tile.py) · [Matched dissections](paired.py) |
 | A packing with $t$ rectangular pieces of waste | At least as many tiles in $O((t+1)^{39})$ grids. Taking $t=K$ gives a parameterized algorithm and polynomial-bit certificates when $K$ is polynomial in $L$. | [Theorem 1.2](pallet.tex) · [Coordinate collapse and grid verifier](cyclic.py) |
 | $q=1+\lfloor W/b\rfloor+\lfloor H/b\rfloor$ | An optimum in $O(q^7)$ grids and fixed-parameter tractability in $q$. The number of tiles can be exponential even for small $q$. | [Theorem 1.3](pallet.tex) · [Two sweeps](sweep.py) |
 | $\min(W,H)<2b$ or $a\le 2$ | A polynomial-time decision and a bounded number of grids. For $a=2$ the formula identifies two exceptional families. | [Strips](strip.py) · [Two by odd](two.py) · [Triangle of profiles](triangle.py) |
 | Each length has at most one filling sum $ia+jb$ with $i,j\ge0$, and either $0<K<a$ or both bar bounds equal the positive waste | A necessary and sufficient six-integer cyclic array. Its indices permit direct access to any grid. | [Theorem 1.4](pallet.tex) · [Array verifier](cyclic.py) · [Formal scope](lean/) |
-| Only one length has at most one filling sum, with the same waste conditions | For a fixed height and fixed signed residues the bounds leave at most one possible width undecided. An exact two-layer test resolves a family at that width. | [Sections 10–11](pallet.tex) · [Bands](bands.py) · [Crossing table](crossing.py) |
+| Only one length has at most one filling sum, with the same waste conditions | For a fixed height and fixed signed residues the bounds leave at most one possible width undecided. The two-layer test and a path count give exact answers there for further families. | [Sections 10–11, 19](pallet.tex) · [Bands](bands.py) · [Crossing table](crossing.py) · [Split arrays](layers.py) |
 | $w=\lfloor W/a\rfloor,\ h=\lfloor H/a\rfloor,\ a<b$ | Exact test for $wh$ tiles. Exact at $wh-1$ if $w,h\ge2$, $(w-1)b\le W$ and $(h-1)b\le H$. An additional interval has an optimum formula. | [Section 12](pallet.tex) · [Balanced arrays](slots.py) · [Lean proof for $wh$](lean/FullGrid.lean) |
 | $b\le H<p$, $H=\alpha a+\beta b$, and either $\beta=0$ or $\alpha a<b$ | Period $p$ in the width above $P(a)b$ for an explicit polynomial $P$. Some optimum has a list with $O(a^{119}L)$ bits. | [Section 13](pallet.tex) · [Core reduction and lifting](seams.py) |
-| Positive signed products of equal area | The Euclidean construction can save periods in both dimensions for opposite signs. A second result uses the sum of the Euclidean quotients for either sign pattern. | [Section 14](pallet.tex) · [Two-axis constructions](staircase.py) |
+| Positive signed products of equal area | The Euclidean construction can save periods in both dimensions for opposite signs. Grouping repeated cuts can reduce the required area by an unbounded factor. The paper also bounds the number of tiles in each orientation. | [Sections 14, 17–18](pallet.tex) · [Two-axis constructions](staircase.py) · [Groups](groups.py) · [Weights](weights.py) |
 | $W\ge30p,\ H\ge3p$ with horizontal and vertical factors of a minimizing bar product modulo $b$ at least $12a,2a^2$ | Exact attainment of Barnes’s bound with a table of unequal bands. Any grid can be read without generating the table. | [Section 15](pallet.tex) · [Indexed runs](unequal.py) |
 | $\min(W,H)\ge C'p$, $WH\ge512(C'p)^2\lceil\log_2(a+1)\rceil$, $C'=10^{13}$ | The optimum is within $\lceil82a/b\rceil$ tiles of Barnes’s upper count. An additional size and residue condition gives equality. | [Section 16](pallet.tex) · [Arithmetic bounds and geometric program](reservoir.py) |
 
@@ -31,10 +32,15 @@ python3 classify.py 165 132 9 13 186
 python3 classify.py 68 67 7 5 130
 python3 classify.py 404 146 11 20 268
 python3 classify.py 1330 1215 31 25 2085
+python3 classify.py 1152 738 35 22 1104
+python3 classify.py 10707 6305 153 56 7879
+python3 classify.py 311 301 13 15 480
 python3 classify.py 14 13 3 4 15
 ```
 
-The first three return **YES** using a cyclic array, Euclidean exchanges and staggered bands respectively. The last returns **NO**. The command returns **UNKNOWN** when no implemented proof decides the input. [Verification](verification.md) explains the tests, including direct replays and which mathematical algorithms have no search implementation here.
+The first three return **YES** using a cyclic array, Euclidean exchanges and staggered bands respectively. The split array gives a positive answer for 1,104 tiles. The final three cases return **NO**. The command returns **UNKNOWN** when no implemented proof decides the input. [Verification](verification.md) explains the tests, including direct replays and which mathematical algorithms have no search implementation here.
+
+For the one-tile test, write $D_m=\min(rs,(m-r)(m-s))$ with $r=W\bmod m,s=H\bmod m$. Choose the least $k_*\ge\max(D_a,D_b)$ congruent to $WH$ modulo $p$. The count must satisfy $K\ge k_*$. In the stated range this suffices for every count strictly below the area floor. Even the area-floor count fits under the stronger area hypothesis $(10^{20}p)^2(L_a+\lceil p/K\rceil)$ when $K>0$ and the lower bound is satisfied. Zero loss with $k_*=0$ is a tiling case there. The constants are generous, so a failed size test alone says nothing about smaller pallets.
 
 The missing theorem is a bit-polynomial bound on a checkable description for **every** YES instance, or an applicable contrary classification. The [separated-vacancy family](separated-vacancies.md) shows why a general bound on ordinary grid lists is impossible. Recursive and cyclic descriptions can certify instances on which such lists fail. Completeness across all inputs remains unresolved.
 

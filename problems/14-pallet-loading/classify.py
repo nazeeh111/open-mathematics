@@ -14,7 +14,10 @@ from crossing import interlace, verify_crossing
 from cyclic import (Grid, bar_bound, decide, footprint, normalized,
                     representations, verify_array, verify_grids)
 from defect_family import Packing, Part, verify as check_parts
+from groups import drift_exclusion, grouped_threshold
 from large import BUDGET, large_decide, separated_obstruction
+from layers import layers, verify_layers
+from one_tile import last_tile, phase_exclusion, paired_threshold
 from one_vacancy import find_hole, one_vacancy_grids
 from period import fitting_height
 from slots import near_grid, verify_patches
@@ -24,6 +27,7 @@ from strip import strip_grids
 from triangle import column_grids
 from two import two_grids
 from unequal import unequal, verify_unequal
+from weights import weight_exclusion
 
 
 @dataclass(frozen=True)
@@ -92,6 +96,8 @@ def classify(A, B, a, b, n):
         return Answer("YES" if ok else "NO", "uniform Barnes range", board)
     if k < footprint(W,H,a,b):
         return Answer("NO", "bar lower bound on waste", board)
+    if last_tile(W,H,a,b,n):
+        return Answer("YES", "one-tile theorem", board)
     if k == 1:
         hole = find_hole(W,H,a,b)
         if hole is None:
@@ -126,6 +132,13 @@ def classify(A, B, a, b, n):
             if not verify_crossing(*original,witness,board):
                 raise ArithmeticError("crossing certificate failed")
             return Answer("YES", "interlaced bands", board, witness)
+        witness=layers(W,H,a,b,n)
+        if witness is False:
+            return Answer("NO", "column mass paths", board)
+        if witness is not None:
+            if not verify_layers(*original,witness,board):
+                raise ArithmeticError("split-band certificate failed")
+            return Answer("YES", "split bands", board, witness)
     if 0 < k == bar_bound(W,H,a) == bar_bound(W,H,b):
         step = staircase(W,H,a,b,n)
         if step is not None:
@@ -134,6 +147,10 @@ def classify(A, B, a, b, n):
             return Answer("YES", "two-dimensional staircase", board, step)
         if product_threshold(W,H,a,b):
             return Answer("YES", "Euclidean product dissection", board)
+        if grouped_threshold(W,H,a,b):
+            return Answer("YES", "grouped Euclidean dissection", board)
+        if paired_threshold(W,H,a,b,n):
+            return Answer("YES", "paired product dissection", board)
     bounds = stock_bounds(W,H,a,b,n)
     if bounds is not None and n<=bounds[0]:
         return Answer("YES", "logarithmic-area bound", board, bounds[2])
@@ -152,6 +169,12 @@ def classify(A, B, a, b, n):
     if (separated_obstruction(W,H,a,b,n) or
             separated_obstruction(H,W,a,b,n)):
         return Answer("NO", "separated phases", board)
+    if phase_exclusion(W,H,a,b,n):
+        return Answer("NO", "separated column classes", board)
+    if weight_exclusion(W,H,a,b,n):
+        return Answer("NO", "orientation weights", board)
+    if drift_exclusion(W,H,a,b,n):
+        return Answer("NO", "signed prefix differences", board)
     try:
         gs = strip_grids(W,H,a,b)
     except ValueError:

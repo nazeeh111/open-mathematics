@@ -35,6 +35,11 @@ python3 profile_gap.py
 | `404 146 11 20 268` | The crossing table saves two width periods. Its nineteen grids leave 24 cells. |
 | `1330 1215 31 25 2085` | No packing with 75 vacancies is possible. At width 2,105 the same height and tile sides admit 3,300 tiles, again with 75 vacancies. |
 | `67 51 8 9 47` | Four arrays reach one fewer than the short-side grid count, with a mixed array on the right. |
+| `1152 738 35 22 1104` | The split array has 35 nonempty grids and 10 gaps with total area 96. The earlier crossing limit saves six periods and the new table saves seven. |
+| `10707 6305 153 56 7879` | The path argument rules out the count at the remaining width. The coarser bound on the number of levels alone would miss this exclusion. |
+| `311 301 13 15 480` | A positive waste of eleven attains both individual bar minima, but the orientation of width fifteen would need at least 504 tiles. |
+| `110186815 94806811 6401 6405 254801633` | The ordinary area floor and Barnes’s upper bound agree. The separated column classes rule out that count. |
+| `1513 993 25 33 1821` | A case left over by these tests. The unique-height tests leave this width undecided. |
 | `32 22 4 5 35` | A useful limitation of the dispatcher. The [separate integer obstruction and fractional witness](fractional-gap.md) settle this instance. |
 
 The following code checks directly against the five supplied numbers. The cyclic construction uses only six integers. For a large index one can call `grid_at` without iterating to that index.
@@ -94,12 +99,38 @@ assert len(patches) == 4 and verify_patches(*args, patches)
 | Period reduction | Recompute the width, verify the core against the remaining count, and cover the removed width by at most two grids. Section 13 proves existence of a short core on the special height class. | [Reduction](seams.py) · [1025-bit long side](test_seams.py) |
 | Two dimensions | Section 14 uses whole Euclidean quotients. Section 15 computes the overlap of two intervals, the ranks and the simultaneous congruences for individual band entries. These are sufficient tests. | [Staircase](staircase.py) · [Unequal heights](unequal.py) · [Checks](test_staircase.py) |
 | Logarithmic area scale | The arithmetic bound in Section 16 needs no expansion. The separate diagnostic compiler builds a pair of synchronized factorizations. Its explicit size can be exponential if the reserved columns are short. | [Compiler](reservoir.py) · [Tests](test_reservoir.py) |
+| One-tile theorem | Section 17 verifies a sufficient size condition using the actual loss. It bounds the number of unfinished rectangles in each projection. The finite compiler can produce exponentially many output pieces and is separate from the decision. | [Threshold and exclusion](one_tile.py) · [Dissection](paired.py) · [Checks](test_paired.py) |
+| Two orientation counts | The verifier tries all ties, rounds the separate rational lower bounds up and compares the sum with the count. Continued fractions give the two adjacent fractions of denominator at most the interval length. Their determinant has absolute value one and their denominators sum to more than that length, excluding a closer fraction between them. | [Exact rational test](weights.py) · [Tests](test_weights.py) |
+| Groups of cuts | Section 18 derives the number of groups by quotient and replaces a swept rectangle by an indexed staircase. The address of a grid in this staircase is local to the move. The separate signed prefix bound is necessary under the stated residue conditions. | [Groups](groups.py) · [Replays](test_groups.py) |
+| Split array | Section 19 checks the endpoint by counting paths of unit masses. The verifier derives the table from the band dimensions. Binary search in the sums of the group sizes locates an entry. The converse requires both the vacancy and the height conditions. | [Array and verifier](layers.py) · [Checks](test_layers.py) |
 | Large board | Two numerical inequalities give room for the geometric construction. The verifier checks those inequalities and the two bar bounds with the area congruence. Rank and selection on arithmetic progressions also allow inspecting one transition. | [Arithmetic](large.py) · [Finite geometric compiler](panel_replay.py) · [Tests](test_large.py) |
 | Strips and side two | The residue flow gives a five-grid optimum for strips, extended to seven grids for affine capacities. Explicit optima and two parity exclusions cover normalized side two. | [Strip](strip.py) · [Triangle](triangle.py) · [Side two](two.py) · [End-to-end tests](test_classify.py) |
 
 The existence bounds in Theorems 1.2 and 1.3 yield parameterized algorithms via fixed-dimensional integer programming. The dispatcher does not enumerate those integer programs. [The sweeps](sweep.py) start with a packing. [The original frontier solver](frontier.py) gives an exact alternative for small numerical heights.
 
 The test suite uses a separate first-empty-cell recursion on small inputs. It permits a hole in the current cell and both tile orientations. It also checks deliberate damage to certificates, scaled and transposed inputs, and cases with hundreds or thousands of bits. The large-board replay checks rectangles by a sweep through their edges, including prescribed gaps. One sample with $2\times3$ tiles and sides $6\,000\,000\,000\,005$ and $60\,000\,000\,001$ has three panels with two turns and waste five. The test with a 511-bit short tile side samples a stream with more than $2^{500}$ transitions, without generating the stream. In the band tests a quotient $2^{520}$ is handled without walking through it. These checks test the implementations. The manuscript supplies the universal arguments.
+
+## Replaying the last tile and the last width
+
+```python
+from classify import classify
+from layers import Layers, layers, verify_layers
+from one_tile import last_tile, necessary, sharp_input
+from weights import orientation_bounds
+
+W,H,a,b,n = sharp_input(10**55,2**150)
+assert not necessary(W,H,a,b,n,2**151)
+assert classify(W,H,a,b,n).result == "NO"
+assert last_tile(W,H,a,b,n-1) is True
+assert orientation_bounds(311,301,13,15,480) == {(-1,1):(504,3)}
+args = (1152,738,35,22,1104)
+z = layers(*args)
+assert verify_layers(*args,z)
+assert Layers(z,1152).meet(1,4) == (418,420)
+assert layers(10707,6305,153,56,7879) is False
+```
+
+For a prefix-distance test the proposed lag is an integer parameter. The dispatcher tries three distances per choice of axes and tile names. A failure proves impossibility. Passing these distances cannot certify a positive answer. Likewise, for grouped moves the implementation checks the size inequality directly. It does not replay the moves in the decision path.
 
 ## Formal boundary and independent review
 
@@ -116,6 +147,11 @@ Separate fresh-context automated reviews examined the geometry, group equation, 
 - For the one-missing-position construction, the extra row can be an ordinary grid. It need not attain the local short-side grid bound. Independent skyline search on 833 small coprime instances found no discrepancy in the stated tests.
 - A short list of grids in the period theorem describes **some** optimum. Alternating two different stacks in consecutive filled strips can give other optima with arbitrarily many runs. Independent tests exercised one and two joins, arbitrary moving positions and reopening with the same loss.
 - Independent arithmetic checks covered 690,880 triples in the Euclidean calculation of Section 16. Separate geometric tests included both signs of the unequal-band exchanges and full sweeps of the positive paths. All finite checks are evidence about the examples and implementations. The bounds for arbitrary inputs use the proofs.
+
+- The common dissection counts the partially used cell when reserving columns. The separate cut replay checked the two boundary products and actual issued pieces. Full geometric tests reconstruct panels on normalized pallets and check the boxes by sweeping their endpoints.
+- The orientation test was checked against 61 independently reconstructed placements, including all four sign choices. The $24\times41$ example in the paper would be falsely excluded by applying the wrong tied product. The tests include its actual four grids.
+- The grouped-cut review tested 5,856 transitions, 808 local fillings and 12 whole boards before its session ended. Those recorded checks cover the two sign choices and local coordinates. The review session ended before a final report. The implementation separately reconstructed 384 plans and checked selected complete layouts including multiple turns.
+- For split bands a separate replay reconstructed the 1,104 individual tiles on the $1152\times738$ board. The broader sufficient formula uses the reduced value $\gamma=p-N$. The test with $a=17,b=14,d=2$ ensures that substituting an unreduced product cannot corrupt the width. The independent audit also expanded 5,917 qualifying boards into 26,193,941 individual tiles, verifying exact coverage with the listed gaps. Another replay checked 500 layouts with 71,806 nonempty grids in all.
 
 Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. See [prior work](prior-work.md) for credits and the distinction from earlier results.
 
