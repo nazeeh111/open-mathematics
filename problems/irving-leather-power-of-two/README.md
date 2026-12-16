@@ -17,6 +17,14 @@
 
 [Order-eight paper](paper.pdf) · [LaTeX](paper.tex) · [arXiv source](arxiv.tar.gz) · [Pruning audit](marked-cut.md) · [Explicit rankings and 268 stable matchings](schedules/best.json)
 
+## Full layers at order sixteen
+
+**The maximum is 195,472** if a complete sequence of rotations can be arranged in layers covering every participant, with each cycle of even length. The equality cases are exactly the hierarchical profiles. In particular, the bound holds for every ordering of the translations of any group of order sixteen, including nonabelian groups. A criterion using normal subgroups characterizes which orders attain the bound.
+
+The [reduction to pairs](even-cycles.md) works at every even order. Compatible Euler tours preserve the time available to groups exchanging partners in isolation. At sixteen a [calculation with at most 250 states per layer](rounds.md) bounds each coefficient of the antichain polynomial expanded at one. This inequality persists under repeated doubling. Odd cycles and histories that cannot be arranged in full layers remain outside the argument.
+
+[Even-cycle paper](rounds/paper.pdf) · [LaTeX](rounds/paper.tex) · [arXiv source](rounds/arxiv.tar.gz) · [Replay, Lean checks and attribution](rounds-verify.md)
+
 ## A bound for every order
 
 For **all complete strict profiles** with n ≥ 1 on each side, the number of stable matchings is less than 2.614ⁿ. A bound in terms of each participant's number of stable partners gives 195,472 ≤ M(16) ≤ 1,032,648. The proof tracks when a future partner first appears in a participant's causal past. It uses both time directions of the rotation history.
@@ -86,12 +94,13 @@ Write M(n) for the maximum over all complete strict profiles on n participants p
 
 The cited public reduction separates the lower and upper bounds. See the [status review and references](weighted-verify.md#review-attribution-and-status) for the limits of the novelty search.
 
-[Formal statement](https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/Paper/IrvingLeatherStableMatchings.lean) · [Exact live registry](https://lefttosolve.com/api/problems/IrvingLeather.irving_leather_pow_two) · [Reduction](https://github.com/lefttosolve2/open-math-agents/pull/18320) · [Irving and Leather](https://doi.org/10.1137/0215048) · [Thurber](https://doi.org/10.1016/S0012-365X(01)00194-7) · [Kawarabayashi et al., §1.2](https://arxiv.org/html/2611.06604v1) · [Ghorbani and Mnich, Theorem 1](https://arxiv.org/html/2611.06494v1)
+[Formal statement](https://github.com/google-deepmind/formal-conjectures/blob/3bc39c3ca064f803f3c959ece04039846e6b3b33/FormalConjectures/Paper/IrvingLeatherStableMatchings.lean) · [Exact live registry](https://lefttosolve.com/api/problems/IrvingLeather.irving_leather_pow_two) · [Reduction](https://github.com/lefttosolve2/open-math-agents/pull/18320) · [Irving and Leather](https://doi.org/10.1137/0215048) · [Thurber](https://doi.org/10.1016/S0012-365X(01)00194-7) · [Kawarabayashi et al., §1.2](https://arxiv.org/html/2611.06604v1) · [Ghorbani and Mnich, Theorem 1](https://arxiv.org/html/2611.06494v1)
 
 ## Computations and verification
 
 | Domain | Result | Replay |
 |---|---:|---|
+| Full layers of even cycles at sixteen | Sharp maximum 195,472 with equality classification | [Transfer, coloring and direct stability checks](rounds-verify.md) |
 | All order-four profiles, through normalized rotation histories | Maximum 10; 1,859 histories checked against direct enumeration | [Argument and complete witness](size-four.md) |
 | Order-eight profiles with at most nine rotations of length two | At most 265 | [Rotation bound](upper.md) |
 | All order-eight complementary-rank Latin profiles | Maximum 268; connected first half has maximum 250 | [Finite proof](latin-half.md) |
@@ -120,7 +129,7 @@ A global maximizer with collision-free compressed stable ranks on either shore m
 
 The [common-round reduction](common-rounds.md) transfers the Latin bound to profiles whose stable pairs are covered by disjoint stable matchings. The [finite decision encoding](history-decision.md) also covers cases without disjoint rounds.
 
-The [224-matching control](saturated-control.txt) has all 64 stable pairs and 28 length-two rotations. Its rank sums vary, it has no nontrivial two-group cut, and each of its 17 four-swap antichains leaves an eight-person component on at least one side. The [checker](saturated-control.py) enumerates its stable matchings, extracts a maximal chain, and tests every four-swap antichain using the shared-men order (exact here because all partners are stable). A general upper bound must handle profiles outside the recursive structure, including normalized chains of unsynchronized rotations. The [asynchronous half-history bound](async-envelope.md) still leaves 104 and 256 candidate endpoint pairs in two tested connected graphs. The marked search handles this gap at eight. The general question still requires control beyond the small-block hypothesis. No claim of priority is made for the restricted results.
+The [224-matching control](saturated-control.txt) has all 64 stable pairs and 28 length-two rotations. Its rank sums vary, it has no nontrivial two-group cut, and each of its 17 four-swap antichains leaves an eight-person component on at least one side. The [checker](saturated-control.py) enumerates its stable matchings, extracts a maximal chain, and tests every four-swap antichain using the shared-men order (exact here because all partners are stable). A general upper bound must handle profiles outside the recursive structure, including normalized chains of unsynchronized rotations. The [asynchronous half-history bound](async-envelope.md) still leaves 104 and 256 candidate endpoint pairs in two tested connected graphs. The marked search handles this gap at eight. At sixteen, the even-cycle proof removes the need to prescribe a split in advance for one class of histories. The general question still requires control of histories outside that class. No claim of priority is made for the restricted results.
 
 ## Cite
 

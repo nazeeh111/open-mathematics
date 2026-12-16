@@ -1,9 +1,6 @@
 # Selecting three rows from six in a real isometry
 
-> **Status for citation (2026-12-16).** We give a computer-assisted proof that every real 6×3 matrix with orthonormal columns has a 3×3 row submatrix with smallest singular value at least 1/√6. This is the smallest open case of the Goreinov–Tyrtyshnikov–Zamarashkin conjecture (1997), and we classify the four equality classes. The mathematical reduction is Lean-checked conditional on one finite computation, 0 < GTZ.Grid.check 121, which is evaluated by compiled code and reproduced by the repository's C++ verifier. We have moderately high confidence in the result. Earlier partial cases are due to Sengupta–Pautov, Sun, Nesterenko and Holden, and Sun (arXiv:2611.34506) recorded (6,3) as open. The weighted (6,3) case and general rank 3 remain open. This is an unrefereed preprint.
->
-> Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/31-real-gtz) · Paper: [paper.pdf](paper.pdf) (blob `9b00c53`) · [Verification and formal coverage](verification.md) · [How to cite](#cite)
-
+[Revised preprint](paper.pdf) · [LaTeX](paper.tex) · [arXiv package](arxiv.tar.gz) · [Reproduction](verification.md) · [Lean project](lean/) · [Cite](#cite)
 
 **Yes.** For every real $6\times 3$ matrix $U$ with orthonormal columns,
 
@@ -13,7 +10,7 @@ $$
 
 The constant is sharp. Up to signed row permutations and orthogonal changes of column basis there are four equality classes. Each has repeated row directions. If all six rows have distinct nonzero directions, one triple gives a positive definite $6U_J^{\mathsf T}U_J-I_3$.
 
-[Paper](paper.pdf) · [LaTeX](paper.tex) · [arXiv source archive with proof programs](arxiv.tar.gz) · [Verification and formal coverage](verification.md) · [Original question](../../RESEARCH_PLAN.md#m31)
+**Verification status.** The paper gives a computer-assisted proof. Lean checks the reduction to the finite cover, the four examples and their inequivalence, and the exact connection to the least eigenvalue. The [new certificate checker](lean/GTZ/Checker.lean) proves how to establish the cover with integer linear combinations. A full kernel replay of the covering computation is still outstanding. The example in [CertificateControls](lean/CertificateControls.lean) covers just one subinterval.
 
 ## Why the search is finite
 
@@ -25,11 +22,26 @@ The [integer interval program](cover.cpp) covers the continuum by closed boxes. 
 
 This computer-assisted preprint resolves the real $(n,k)=(6,3)$ case. The general real conjecture, other dimensions and complex frames are outside the claim. It has not undergone human peer review.
 
-The [verification record](verification.md) distinguishes the checks from a complete formal proof.
+The [verification record](verification.md) separates the interval computations from the Lean results. [Original question and sources](../../RESEARCH_PLAN.md#m31).
 
 The question comes from [Goreinov, Tyrtyshnikov and Zamarashkin, equation (2.6)](https://doi.org/10.1016/S0024-3795%2896%2900301-1). [Sengupta and Pautov](https://arxiv.org/abs/2604.05944v5) proved the two-column case. [Sun](https://arxiv.org/abs/2611.34506v1) gave a constructive weighted proof. [Holden, Theorem 7.2](https://github.com/ajt60gaibb/OpenProblemsInNLA/tree/main/references/holden-ra18-2026-09-13/manuscript) covers at most five real row directions here and separately treats complex counterexamples. [Nesterenko](https://arxiv.org/abs/2511.02387v2) gave extremal examples using weighted series-parallel graphs. The new assertions concern the unrestricted real bound and the exhaustive equality list.
 
 ## Cite
+
+The 16 December revision expands the classification argument and describes the certificate checker. The [first version](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/31-real-gtz/) remains available. The original citation and archival identifier appear below.
+
+```bibtex
+@misc{AbdulHadi2026RealGtzRevised,
+  author       = {Nazeeh Abdul-Hadi},
+  title        = {Selecting three rows from six in a real isometry},
+  year         = {2026},
+  note         = {Unrefereed preprint, revised December 16, 2026},
+  url          = {https://github.com/nazeeh111/open-mathematics/blob/433b23b764bd323612609bd30227959b58377e96/problems/31-real-gtz/paper.pdf}
+}
+```
+
+<details>
+<summary>Original citation and Software Heritage record</summary>
 
 ```bibtex
 @misc{AbdulHadi2026RealGtz,
@@ -41,3 +53,5 @@ The question comes from [Goreinov, Tyrtyshnikov and Zamarashkin, equation (2.6)]
   note         = {Software Heritage: swh:1:dir:1ad22a2c7f4af8dbacbd3f929dff321aed9d6e13;origin=https://github.com/nazeeh111/open-mathematics;anchor=swh:1:rev:bfb5c3c5485b08bee48c68d0f61a86b1cf41222d;path=/problems/31-real-gtz/}
 }
 ```
+
+</details>

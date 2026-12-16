@@ -1,0 +1,1275 @@
+\documentclass{amsart}
+\usepackage{amsmath,amssymb,booktabs,microtype,tikz}
+\usepackage[pdfusetitle,hidelinks]{hyperref}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\entry}[2]{$#1$&$#2$}
+\title[Hamiltonian tetrahedralizations and an inner polygon]{Hamiltonian tetrahedralizations with a triangulated
+inner polygon}
+\author{Nazeeh Abdul-Hadi}
+\date{December 16, 2026}
+\subjclass[2020]{Primary 52B45, 05C45. Secondary 52B10, 05C10}
+\keywords{Convex polytope, Hamiltonian cycle, tetrahedralization,
+triangulated polygon, disjoint paths}
+\begin{document}
+\begin{abstract}
+Project the facets of a convex three-polytope missing a vertex
+onto its vertex figure and triangulate. Suppose that the interior
+sites induce a triangulated simple polygon with all its vertices
+on its boundary. In general position we obtain a tetrahedralization
+on the original vertices with a Hamiltonian dual cycle if every
+reflex corner of the inner polygon has at least two neighbors on
+the outer rim. We give a more general criterion allowing
+coplanarities, polygonal facets, some reflex corners with one
+outer neighbor, and additional trees and polygons. A selection
+lemma for dissections of arbitrarily large polygons controls the
+number of times a specified pairing of four triangular contacts
+must be changed. We give a finite certificate for the induction
+and a Lean verification of its recurrence. Even with a convex
+inner polygon, the original cone can require arbitrarily many
+disjoint paths.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A \emph{mesh} of a convex three-polytope $P$ is a face-to-face
+tetrahedralization by positive-volume cells with vertex set
+$V(P)$. All coordinates are fixed. The dual graph has a vertex
+for each cell and an edge for each shared triangular face.
+Problem~29 of the Open Problems Project~\cite{topp} asks
+whether every $P$ has a mesh with a Hamiltonian path in this
+graph. We construct cycles for a class specified by a projection.
+There is no bound on the size of the class members, on their
+vertex degrees, or on the number of triangles of the inner
+polygon meeting along edges.
+
+Fix a vertex $p$ and triangulate the facets missing $p$ with
+their own vertices. Project this disk from $p$ onto a vertex
+figure, obtaining a straight triangulation $D$ of a convex
+polygon. Its rim can have collinear sites. Call the rim sites
+\emph{green} and the interior sites \emph{red}. The latter
+are precisely the vertices sharing no facet with $p$.
+A face, edge or vertex missing one of the colors is
+\emph{monochromatic}. Use $H$ for the subcomplex induced by
+the red sites, including the red triangles.
+
+\begin{theorem}\label{easy}
+Suppose no four vertices of $P$ are coplanar. Suppose $H$ is
+a triangulated simple polygon, all its sites are on its boundary,
+and each reflex corner of $H$ has at least two green neighbors
+in $D$. Then $P$ has a mesh with a Hamiltonian dual cycle.
+\end{theorem}
+
+Only the reflex corners have a requirement on their outer
+neighbors. In particular, the triangulation of a convex $H$
+is unrestricted. We specify the weaker angle hypotheses
+sufficient in place of general position in
+Corollary~\ref{angles}. Theorem~\ref{main} permits additional
+red vertices and gives a test by dissection. Section~\ref{examples}
+gives an example in which a reflex corner has just one green
+neighbor.
+
+\subsection*{Methods and prior work}
+Arkin, Held, Mitchell and Skiena~\cite{arkin} studied
+Hamiltonian triangulations in connection with rendering.
+Coning the original disk from $p$ gives a mesh called a
+\emph{pull}. Chin, Ding and Wang~\cite{chin} and Escalona,
+Fabila-Monroy and Urrutia~\cite{esc} gave examples in which
+all pulling vertices fail. The latter authors also studied
+constructions with Steiner points. Even the special pull at
+the vertex of Theorem~\ref{easy} can require a number of
+paths linear in the size of the polytope, as we show in
+Section~\ref{loss}.
+
+Earlier results in this project give paths for simple polytopes
+and for polytopes with their vertices on two planes~\cite{notes}.
+For general polytopes a noncofacial pair suffices for a spanning
+$2$-factor in some mesh~\cite{cover}. A further problem is to
+join the cycles. A separating triangle alone does not suffice
+to splice prescribed meshes, even if one of the two traversals
+is a cycle~\cite{notes}. The four-contact theorem~\cite{ports}
+characterizes the obstruction to changing a pairing in a
+convex region that admits a mesh with tree dual. We use it
+only on strips of triangles. For sections with prescribed ends
+see also~\cite{marked,pendant}.
+
+The result on pendant cycles~\cite{pendant} treats the case
+where the true red edge graph is a forest with polygons
+attached at single vertices. Here the red triangles can form
+an entire triangulated polygon with an arbitrary tree of
+side adjacencies. The contour through mixed triangles still
+gives a cycle, but can leave a large part of the mesh
+unvisited. We draw disjoint arcs in the inner polygon. The arcs
+divide the old cycle into several cycles, including detours
+through the previously unvisited region. To connect them we
+change the pairing of four contacts in certain exterior
+strips. The combinatorial issue is to arrange that the necessary
+strips admit these changes. Section~\ref{selection} does so by
+a finite induction over all polygon sizes.
+
+\section{The annulus and the dissection}\label{geometry}
+
+The projection is one-to-one on the disk of facets missing $p$.
+A ray entering $P$ has a unique last point, at which some facet
+inequality strict at $p$ becomes tight. Conversely every point
+of such a facet is last on its ray. The directions correspond
+to a plane section of the tangent cone at $p$, and a ray is
+on its boundary precisely when it lies in a supporting plane
+at $p$. This proves the description of the red and green sites.
+We use the same labels for points and their images. A word
+of point labels denotes their convex hull in the indicated
+space. In particular $pab$ is a spatial triangle.
+
+An internal edge $ab$ with green ends gives a cut by $pab$.
+All three sides of the latter triangle lie on the boundary
+of $P$. In the plane of the triangle, supports at its sides
+restrict to its three bounding half-planes. Thus the triangle
+is a \emph{full section}, meaning that its plane meets $P$
+in just that triangle. Such sections cut the mesh into convex
+parts joined in a tree. If the red graph is connected, all red
+sites are in one part. The other parts, after all such cuts,
+are individual cells. We work in the part containing the red
+sites and show in Lemma~\ref{restore} how to restore the
+other parts.
+
+\subsection{The basic disk}
+First let the entire red complex in this part be the polygon
+$H$ of Theorem~\ref{easy}, allowing now arbitrary coplanarities.
+There are no all-green triangles. Each side of $H$ has one
+incident triangle outside $H$, called its \emph{shoulder}.
+Its third site is green. At a corner $x$ of $H$ the other
+triangles outside $H$ incident with $x$ have the form
+\[
+                      x b_i b_{i+1}
+\]
+for successive sites of the green rim, in order. Indeed
+the intervening neighbors are green and there are no
+internal green-green edges. This list of triangles is the
+\emph{band} of $x$. It can be empty, in which case the two
+shoulders have the same green tip.
+
+In each mixed triangle join the midpoints of the two
+sides having unlike ends. The resulting curves form a single
+circle $M$. To see this, extend the two values $0,1$ on the
+vertices linearly on triangles and take level $1/2$. The closed
+region on either side retracts to the corresponding monochromatic
+complex by normalizing the barycentric weights of that color.
+Both complexes are connected. Hence there is just one curve.
+In the dual we also write $M$ for the cycle through the mixed
+triangles, or through their cones from $p$. Its order reads
+the shoulders and intervening bands in the order around $H$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=.81,every node/.style={font=\small}]
+\coordinate (z) at (-1,0);
+\coordinate (x) at (0,-1);
+\coordinate (w) at (1,0);
+\coordinate (u) at (.04,-2.65);
+\coordinate (g) at (0,2.05);
+\coordinate (y) at (-2.6,2.05);
+\coordinate (r) at (2.6,2.05);
+\coordinate (s) at (3.3,-4);
+\coordinate (t) at (-3.3,-4);
+\fill[black!10] (z)--(x)--(w)--(u)--cycle;
+\draw (y)--(g)--(r)--(s)--(t)--cycle;
+\draw (y)--(z)--(t)--(u)--(s)--(w)--(r)
+      (z)--(g)--(w) (g)--(x);
+\draw[thick] (z)--(x)--(w)--(u)--cycle (u)--(x);
+\draw[dashed,thick] (-1.8,1.025)--(-.5,1.025)--(0,.525)--(.5,1.025)
+   --(1.8,1.025)--(2.15,-2)--(1.67,-3.325)--(-1.63,-3.325)
+   --(-2.15,-2)--cycle;
+\foreach \a/\where in {z/left,x/below right,w/right,u/below}
+  \node[circle,inner sep=1.7pt,fill=black,label=\where:$\a$] at (\a) {};
+\foreach \a/\where in {g/above,y/above,r/above,s/below,t/below}
+  \node[circle,inner sep=1.7pt,fill=white,draw,label=\where:$\a$] at (\a) {};
+\end{tikzpicture}
+\caption{The red polygon is shaded. The dashed contour $M$
+misses both red triangles. The band of the reflex corner $x$
+is empty. The strip on $zx,xw$ can be extended by $zgy$.
+The drawing shows the incidence pattern of the example in
+Section~\ref{examples}.}
+\label{annulus}
+\end{figure}
+
+\subsection{Additional vertices}
+We allow the following more general disk in the part containing
+$H$. Take $H$ to be a specified triangulated simple polygon
+on red sites, with all its sites on its boundary. Outside it
+one may attach trees of red edges, each at a single vertex of
+$H$. One may also attach simple red polygons at single vertices
+of this enlarged graph, with all other corners new and private
+to the respective polygons. Each attached polygon must be one
+true facet missing $p$. Require this to be the entire red graph, including
+the diagonals in $H$, with just the indicated red faces. Here and below
+leave the attached facets untriangulated until needed.
+All remaining faces of the disk are mixed triangles. Require
+each red vertex outside $H$ to have at least four neighbors in
+this partially triangulated disk. Several attachments at one
+vertex are allowed.
+
+Each side of $H$ still has a shoulder. The proof of the
+single-circle assertion for $M$ still applies, using any
+temporary triangulation within the attached facets. The part
+between successive shoulders at $x$ can now include a detour
+around the attachments at $x$. Call the entire part between
+those shoulders the band at $x$, excluding the shoulders.
+Call $x$ \emph{plain} when there is no attachment at $x$.
+
+More explicitly, draw arcs from the midpoint of each side
+of $H$ through its shoulder to the green tip. They are disjoint
+except for ties at tips, which may be separated in their local
+order. In the annulus the arcs occur in the same circular
+order on the two boundaries. Between two successive shoulders
+at $x$ we therefore have a disk bounded by two spokes from
+$x$ to the rim and the intervening green chain, or an empty
+interval when the spokes coincide. In the latter case the
+two shoulders are adjacent across that spoke. The tips cannot
+all coincide, since otherwise the shoulders alone would close
+the star of a rim vertex. The only possible attachment root
+in the intervening disk is $x$. No attachment crosses one of
+its spokes. A spoke inside this disk may further divide it
+between attachments.
+
+\subsection{Corners and strips}
+Write $\theta_x$ for the interior angle of $H$ at $x$, and
+$\lambda_x,\rho_x$ for the angles of the two shoulders there.
+A \emph{usable} corner has an edge to a green site dividing
+the exterior angle $2\pi-\theta_x$ into two angles strictly
+less than $\pi$. The two parts include the respective
+shoulders. Every corner with $\theta_x\ge\pi$ is usable.
+
+Fix an orientation around $H$. A \emph{strong} corner is a
+plain reflex corner $x$ with one of the following properties.
+\begin{enumerate}
+\item Its band is nonempty.
+\item Its band is empty and the two shoulders lie in one
+supporting plane of $P$.
+\item Its band is empty and the following conditions hold.
+Write $z,x,w$ in order on the boundary of $H$, with common
+green tip $g$ of $zxg,xwg$. The preceding corner $z$ is plain
+and its band ends with $zgy$. The projected pentagon
+$zxwgy$ is strictly convex. In space
+\begin{equation}\label{miss}
+                           zw\cap xgy=\varnothing .
+\end{equation}
+\end{enumerate}
+In the last case we say that the strip at a single selected
+$x$ may \emph{borrow} the triangle $zgy$. The orientation
+specifies which end may borrow.
+
+\subsection{Barriers}
+Mark a set of edges in the triangulation of $H$, possibly
+including boundary sides, as \emph{barriers}. Each is assigned
+to just one endpoint. At a site order the incident red edges
+of $H$ in the linear order through $H$ from one boundary side
+to the other. Give the site one of the four types in
+Table~\ref{types}. The assignments are restricted only at
+their assigned ends.
+
+\begin{table}[ht]
+\caption{Rules for the barriers assigned to one corner.}
+\label{types}
+\centering
+\begin{tabular}{@{}cll@{}}
+\toprule
+Type & Geometric requirement & Allowed assignments\\
+\midrule
+$N$ & None & None\\
+$A$ & Usable & Only boundary sides\\
+$B$ & Usable & At most one edge\\
+$R$ & Strong & At most two edges, consecutive if two\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Cut $H$ at its internal barriers to give \emph{pieces}.
+An unbarred side of the original polygon is \emph{free}.
+Require each piece to be strictly convex in projection.
+For each free side, require also that adjoining the shoulder
+there give a strictly convex polygon. This second test uses
+one shoulder at a time.
+
+\begin{theorem}\label{main}
+Suppose the disk has the form above, with or without the
+additional vertices, and admits barriers and types as in
+Table~\ref{types} passing both tests. Then $P$ has a mesh
+with a Hamiltonian dual cycle.
+\end{theorem}
+
+\begin{corollary}\label{angles}
+Suppose every reflex corner of $H$ is strong, no angle
+$\theta_x$ is $\pi$, and at every convex corner neither
+$\theta_x+\lambda_x$ nor $\theta_x+\rho_x$ equals $\pi$.
+At a reflex corner with empty band require in addition that
+the ray opposite its green spoke not be a red edge of $H$.
+Then Theorem~\ref{main} applies.
+\end{corollary}
+\begin{proof}
+At a convex corner where both sums are less than $\pi$ use
+$N$. Otherwise use $A$ and request both boundary sides as
+barriers. The site is usable. Indeed the ray just after the
+shoulder giving a sum greater than $\pi$ leaves less than
+$\pi$ on the rest of the exterior.
+
+At a reflex corner use $R$. Read the fan from the first
+shoulder through the red triangles to the last shoulder.
+Stop at the red triangle where the running sum of angles
+first reaches $\pi$. Request both red edges bounding that
+triangle. The part preceding the triangle has angle less than
+$\pi$, as does the part after it. For the latter assertion the
+total is less than $2\pi$ if the band is nonempty. For an
+empty band the extra ray condition excludes equality at the
+stopping position.
+
+Take the union of all requests, assigning any repeated edge
+to just one requester. All the requested cuts are present.
+The preceding angle bounds apply to the parts of the fan in
+each piece, including a shoulder at any free side. At the new
+green tip there is only the angle of the added triangle. These
+are simple polygons, since each piece is a subpolygon of $H$
+and an added shoulder meets it along the one side. Hence the
+two tests hold.
+\end{proof}
+
+Theorem~\ref{easy} follows on applying Corollary~\ref{angles}
+to the basic disk. Indeed a straight angle in any of its tests
+would put three sites and $p$ in one plane.
+
+\section{A selection lemma for dissections}\label{selection}
+
+In this section only the combinatorial column of
+Table~\ref{types} is used. A vertex of type $A$ or $B$ is
+called weak, whatever its geometry.
+
+\begin{lemma}\label{select}
+In every such dissection there is a selection $S$ of vertices
+of types $A,B,R$ satisfying the following conditions.
+\begin{enumerate}
+\item Each component induced by $S$ in the full triangulation
+graph of $H$ contains at most one weak vertex.
+\item Each piece meets both $S$ and its complement, or is
+disjoint from $S$ and has a free side.
+\end{enumerate}
+\end{lemma}
+
+In particular connectivity in the first condition uses
+barriers as well as unbarred edges. A piece with all vertices
+selected is forbidden. The empty selection is permitted.
+
+\subsection{Decomposition and histories}
+Root the triangulation at a boundary side $XY$. If the triangle
+there is $XZY$, recursively use $XZ,ZY$ as roots of the two
+ordered children. A child consisting of one boundary edge is a
+leaf. This is a binary decomposition since all sites are on the
+boundary. Include each edge once, at the node having it as root.
+The label of an edge specifies no barrier, assignment to its left
+end, or assignment to its right end. At a join we first finish
+the history of $Z$ and then include the new edge at $X,Y$.
+
+The seven possible histories at a current endpoint, including
+the current root edge, are numbered as follows.
+\begin{center}
+\begin{tabular}{@{}cl@{}}
+\toprule
+Index & History\\
+\midrule
+$0$ & Type $N$\\
+$1$ & Type $A$\\
+$2$ & Type $R$, no assignments\\
+$3$ & Type $R$, just the root edge assigned here\\
+$4$ & Type $R$, any other nonempty legal history\\
+$5$ & Type $B$, no assignments\\
+$6$ & Type $B$, one assignment\\
+\bottomrule
+\end{tabular}
+\end{center}
+Start before a leaf at $0,1,2,5$. Assigning the next
+edge here is forbidden at $0,4,6$, allowed at $1$ only on
+the polygon boundary, and makes the changes
+$2\to3$, $3\to4$, $5\to6$ at the other indices.
+With no assignment here only $3\to4$ changes.
+When completing $Z$, the two types must agree. Type $B$
+forbids two positive counts. Type $R$ permits two nonempty
+histories together only if both are $3$. These rules follow
+from the linear order of edges. On each side of a current
+endpoint all included edges form an interval ending at the
+current edge. The two child intervals at $Z$ meet end to end.
+
+\subsection{Promises on the root edge}
+Write $1$ for selected and $0$ for unselected. If an end
+of the root edge is selected, record the number of weak
+sites in its selected component, called its cost. Two
+selected ends are adjacent, so there is only one such
+component. All components must have cost at most one.
+Once a component misses the current ends it cannot grow at
+a later join.
+
+A piece is satisfactory if it has a triangle with both
+values, or is entirely unselected and has a free side.
+Equivalently it has a \emph{seed}, defined to be a triangle
+with both values or a free boundary side with both ends
+unselected. Indeed any connected piece with both values
+contains a triangle with both values. A piece having only
+ones cannot have a seed.
+
+At equal ends we keep one of three ranks.
+\begin{enumerate}
+\item A seed may still be needed across the root. An actual
+outstanding request is permitted only across an unbarred edge.
+\item All pieces have been supplied. No seed is promised
+across the root.
+\item All pieces have been supplied and a seed is available
+across the unbarred root.
+\end{enumerate}
+At rank one only the piece reaching the root can lack a seed.
+The root of a leaf has no triangle on the child side. For this
+case a free $00$ leaf offers a seed and all other leaves have
+rank two. At unequal ends we use rank two. An incident triangle
+added on the other side will itself contain both values.
+
+One may use a larger cost bound or lower a rank, keeping
+the same end values. Lowering a rank amounts to relinquishing
+an offer or asking for a redundant seed. In particular an
+unbarred child at equal ends can pass a request through a
+new monochromatic triangle. A barrier must close any request
+on its inner side before it can be passed to the parent.
+
+\subsection{The finite invariant}
+For fixed histories use a profile
+\[
+                         (a,b,c,u,v,w).
+\]
+A credit is $2$ minus the cost, with zero reserved for absence.
+The entries $a,b$ promise credits for $10,01$ respectively,
+$c$ a rank for $00$, and $u,v,w$ credits for $11$ at ranks
+at least $1,2,3$ respectively. Each positive entry is a
+separate existence assertion. The marks witnessing different
+entries need not be the same. An absent entry imposes no
+condition. A stronger profile is one that is at least as
+large in every coordinate, at the same histories.
+
+Put $\epsilon(x)=1$ at histories $1,5,6$ and $0$ otherwise.
+For a leaf let $a=0$ at left history $0$ and
+$a=2-\epsilon(x)$ at the other left histories $x$. Use the
+corresponding rule on the right for $b$. Take $c=3$ for a
+free edge and $2$ otherwise, and set
+\[
+                 u=v=\max(0,a+b-2),\qquad w=0 .
+\]
+
+For a join take the two profiles
+\[
+              (a,b,c,u,v,w),\qquad(d,f,g,i,j,k)
+\]
+and let $z$ be the left child's history at $Z$. Write
+\[
+  J(s,t)=
+  \begin{cases}
+   \max(0,s+t+\epsilon(z)-2) & st>0,\\
+   0 & st=0 .
+  \end{cases}
+\]
+This adds costs and deducts the shared cost once when
+$Z$ is selected. Write $[E]$ for the indicator of $E$ and
+$h$ for the indicator that $XY$ is unbarred.
+The two unequal-end entries at $XY$ are
+\begin{align*}
+ a' &= \max\{a[g>0],J(u,d)\},\\
+ b' &= \max\{f[c>0],J(b,i)\}.
+\end{align*}
+For example, at $10$ the first term uses $Z$ unselected,
+the second $Z$ selected. In either case the new triangle
+supplies any requested seed.
+
+For $00$, put
+\[
+ c'=
+ \begin{cases}
+  2+h & J(b,d)>0\ \text{or}\ (cg>0\ \text{and}\ \max(c,g)=3),\\
+  h[cg>0] & \text{otherwise}.
+ \end{cases}
+\]
+In the first line a selected $Z$ supplies a mixed triangle,
+or a child offers a seed. With $Z$ unselected and no offer,
+both child states are required and a request must pass through
+the new root.
+
+For $11$ take
+\begin{align*}
+ v'&=\max\{0,a+f-2,J(u,k),J(w,i)\},\\
+ u'&=\max\{v',hJ(u,i)\},\qquad w'=hv'.
+\end{align*}
+Here $Z$ unselected joins two components by $XY$ and supplies
+a seed. With $Z$ selected the two components intersect just
+at $Z$ and some child must offer a seed unless the new piece
+can make a request. These cases justify every positive
+entry, including the test of a component just before it is
+forgotten. At the final boundary edge success means
+\begin{equation}\label{final}
+              \max\{a',b',c',v'\}>0 .
+\end{equation}
+Indeed $c'=1$ requires that the last edge itself be free,
+which supplies the missing $00$ seed. There is no corresponding
+$11$ seed on the boundary.
+
+\begin{table}[!t]
+\centering
+\caption{A certificate for Lemma~\ref{select}. Each $xy$
+is a pair of histories, followed by the six entries of a
+profile. The four blocks are read independently.}
+\label{profile}
+\begin{tabular}{@{}cc@{\quad}cc@{\quad}cc@{\quad}cc@{}}
+\toprule
+$xy$&$abcuvw$&$xy$&$abcuvw$&$xy$&$abcuvw$&$xy$&$abcuvw$\\
+\midrule
+\entry{00}{003000} & \entry{22}{223220} & \entry{41}{212000} & \entry{50}{103000} \\
+\entry{01}{012000} & \entry{23}{222220} & \entry{42}{123111} & \entry{51}{112000} \\
+\entry{02}{023000} & \entry{24}{123222} & \entry{42}{213222} & \entry{52}{123110} \\
+\entry{03}{022000} & \entry{24}{213111} & \entry{42}{222110} & \entry{53}{122110} \\
+\entry{04}{013000} & \entry{24}{222110} & \entry{43}{122110} & \entry{54}{023111} \\
+\entry{04}{022000} & \entry{25}{213110} & \entry{43}{212220} & \entry{54}{113000} \\
+\entry{05}{013000} & \entry{26}{212110} & \entry{44}{023111} & \entry{54}{122000} \\
+\entry{06}{012000} & \entry{26}{213100} & \entry{44}{113000} & \entry{55}{113000} \\
+\entry{10}{102000} & \entry{30}{202000} & \entry{44}{120222} & \entry{56}{112000} \\
+\entry{11}{111000} & \entry{31}{212110} & \entry{44}{122110} & \entry{60}{102000} \\
+\entry{12}{122110} & \entry{32}{222220} & \entry{44}{203111} & \entry{61}{111000} \\
+\entry{13}{122110} & \entry{34}{122220} & \entry{44}{210222} & \entry{62}{122110} \\
+\entry{14}{023111} & \entry{34}{212110} & \entry{44}{212110} & \entry{62}{123100} \\
+\entry{14}{113000} & \entry{35}{212110} & \entry{44}{220220} & \entry{63}{122000} \\
+\entry{14}{120110} & \entry{36}{212000} & \entry{45}{113000} & \entry{64}{022110} \\
+\entry{14}{122000} & \entry{40}{103000} & \entry{45}{203111} & \entry{64}{112000} \\
+\entry{15}{112000} & \entry{40}{202000} & \entry{45}{212000} & \entry{64}{120110} \\
+\entry{16}{111000} & \entry{41}{113000} & \entry{46}{112000} & \entry{65}{112000} \\
+\entry{20}{203000} & \entry{41}{203111} & \entry{46}{202110} & \entry{66}{111000} \\
+\entry{21}{212110} & \entry{41}{210110} & \entry{46}{210110} & \multicolumn{2}{c}{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Lemma~\ref{select}]
+Use the $79$ rows of Table~\ref{profile}. We give the
+complete finite check in loop form so that the certificate
+can be verified independently of how it was obtained.
+\begin{enumerate}
+\item For each pair of starting histories in $\{0,1,2,5\}$
+and each of the three labels, update as for a boundary edge.
+If legal, the leaf profile dominates some row for the updated
+pair. There are $40$ legal cases.
+\item For every ordered pair of rows, complete the two
+middle histories. Skip incompatible pairs. For each of the
+$1\,214$ compatible pairs use each of the three new labels
+and compute the primed entries above.
+\item Update the remaining two histories with that label
+as an internal edge. In all $1\,988$ legal cases the primed
+entries dominate some row with exactly those new histories.
+\item Independently update as an outer edge. In all
+$2\,278$ legal cases \eqref{final} holds.
+\end{enumerate}
+The finite comparisons are reproduced in~\cite{data}.
+By induction every proper subproblem realizes the promises
+of a row with its actual histories. At a join the promised
+choices used on the two sides agree on the shared vertex,
+and the recurrence justifies the resulting promises.
+The comparisons permit replacing those promises by a new
+row with the same histories. At the last edge step~4
+gives a complete selection. This concludes the induction
+without a bound on the number of vertices.
+\end{proof}
+
+\section{Operations on convex parts}\label{parts}
+
+We recall two geometric facts and give the necessary
+consequences of the four-contact theorem. A contact is a
+triangle on a boundary where a traversal must enter or leave.
+The cell incident to it is its owner. A one-cell visit can
+have two distinct contacts.
+
+\subsection{Convexity and compatibility}
+The union of the original $p$-cones over a convex projected
+subpolygon tiled by faces of the disk is convex. It is the
+intersection of the solid with the angular half-spaces through
+$p$ corresponding to the sides of the subpolygon. Where
+both ends of a projected side have strict angles, its cone
+is an entire triangular facet. A chain of collinear green
+sides on the original rim instead gives a polygonal wall in
+a supporting plane at $p$.
+
+The convex parts used below have strict angles at all red
+sites on their boundaries. Any straight boundary angles are
+internal to chains of green sides on the rim. At a site
+internal to such a chain the entire disk star in the current
+part of $P$ belongs to the subpolygon, by the angle $\pi$.
+Thus two of the projected parts with disjoint interiors can
+share only a single edge or a single site, if they meet at
+all. A common edge is a whole edge of the disk and gives a
+triangular interface. A shared site alone gives a shared ray
+segment. Both are retained. The parts all contain $p$.
+
+There is a related observation for the sides of an initial
+green-green cut. A chord of the original rim cannot be part
+of a straight chain on the boundary of a projected subpolygon
+inside the rim. Its open segment is interior to the rim
+polygon, and at either endpoint the line cannot continue
+inside that polygon past the endpoint. Thus all the initial
+sections are preserved. Altered exterior diagonals lie on
+exposed subpolygons, either of a facet through $p$ or of a
+basal facet of $P$. The unchanged interfaces separate these
+changes, even within a single original facet.
+
+\pagebreak[2]
+\begin{lemma}\label{restore}
+In a convex region with a mesh whose dual is a tree, start
+with any nonempty set of visited cells, each with two
+specified contacts. The other cells can be incorporated
+by replacing visits with paths, keeping the prescribed
+transitions between visited cells and all contacts on true
+triangular facets. The prescribed contacts at the start
+must lead to visited cells or be such boundary contacts.
+The same local operation restores an individual cell across
+a full triangular section of a convex assembly.
+\end{lemma}
+\begin{proof}
+An inner edge of a mesh has a circular fan of cells and
+would give a dual cycle. Every internal triangle of the tree
+mesh therefore has all three sides on the boundary and is
+a full section. Every connected group of cells in the tree
+is convex, being cut out by unused sections.
+
+Across a separating section $F=abc$ let $qF$ be the current
+owner and $vF$ the cell to be added. The segment $qv$ meets
+$F$ and cannot hit a corner by extremality. At an interior
+hit replace these two cells by
+\[
+                         qvab,\quad qvbc,\quad qvca.
+\]
+They are pairwise adjacent, and distinct faces of $qF$ other
+than $F$ have distinct owners. Traverse the three cells
+between the required contacts. At a hit on the open side
+$ab$, a support at $ab$ contains $q,v$. Change the diagonal
+in the quadrilateral of this pyramid, obtaining $qvac,qvbc$.
+The two changed outside triangles are exposed and cannot be
+required contacts. The other two faces of $qF$ different
+from $F$ again have different owners.
+
+Keep the entire convex region, including pending cells, fixed
+throughout. Each step contracts one tree edge, joining a
+visited group and an unvisited cell. A pending full section
+of the region cannot be on an exposed polygonal wall and
+continues to bound the prescribed groups. This proves the
+induction. The proof uses the same two-cell change if the
+visited side of a full section already has an arbitrary
+mesh and traversal.
+\end{proof}
+
+In particular the cone over a strictly convex piece of $H$
+has a tree mesh, since its base triangulation has no interior
+site. The same holds after adjoining a free shoulder, by the
+second convexity test.
+
+\subsection{A strip with two contacts at one end}
+Consider a convex portion bounded in projection by a chain
+on $H$, two red-green edges and a green chain, with possible
+ties at the green ends. Its only interior sites, if any,
+belong to the attachments of Section~\ref{geometry}. Assume
+the portion is a union of entire shoulders and intervening
+disks, with one intervening disk possibly cut at a green
+spoke. Suppose a shoulder at its first end has two sides on
+the boundary giving true triangular facets through $p$.
+
+\begin{lemma}\label{straight}
+The cone over this portion has a spanning path between the
+two indicated contacts at the first shoulder.
+\end{lemma}
+\begin{proof}
+For a portion without interior sites, use
+Lemma~\ref{restore} starting at the shoulder. For the
+general case regard all sites on the boundary of this
+portion as green for the present proof only. The graph
+on its interior sites is a forest with pendant cycles.
+Indeed deleting the attaching vertices on $H$ from the
+extra trees leaves a forest. An attached polygon rooted
+directly on $H$ leaves a path, and all remaining attached
+polygons still meet the forest at single vertices. If
+an attached facet has lost its root to the new rim,
+triangulate it from that root. No new edge between interior
+sites is introduced. An interior site keeps its full star
+and thus still has at least four neighbors.
+
+Cut at all internal edges between sites of this new rim.
+They give full sections of the convex portion. The first
+shoulder is now a single-cell piece, since all its vertices
+are on this rim. Start there with its two marked ends.
+Add single cells by Lemma~\ref{restore}. Each nonsingleton
+piece being added has no rim chord and has a connected
+graph of interior sites. Indeed after the cuts, across
+every internal edge there is a common interior site.
+Its internal polygons are true facets, and its interior
+sites retain all their neighbors. It satisfies the
+hypotheses of the attachment theorem of
+\cite[Theorem~6.1]{pendant}.
+
+We make explicit the use of that theorem with marked ends.
+At an attachment face $F$ the host cell $qF$ has two
+required triangles $qe,qf$, for two distinct sides $e,f$
+of $F$. Count a marked end as one of these transitions,
+also when the path still consists of one cell. The two-contact
+construction in the proof of the attachment theorem uses
+only this pair. It replaces the visit to $qF$ by a path
+with those two contacts. A flat change cannot use either
+marked end, since it is a whole triangular facet of the
+complete portion. Every pending section persists. Induction
+in the tree of cut pieces proves the lemma.
+\end{proof}
+
+\subsection{Four contacts on a convex strip}
+Consider a convex projected polygon with a triangulation
+whose triangle tree is a path of at least three nodes.
+Let $z,w$ be the tips of its two end triangles, each
+incident with just that triangle. Mark both polygon sides
+at each tip. Suppose these four sides have strict angles
+at their endpoints, so their cones are true triangular
+facets. The cone has the original tree mesh. Say that
+the pairing at the tips joins the two contacts at $pz$
+and joins the other two at $pw$.
+
+\begin{lemma}\label{switch}
+The four contacts admit a covering by two disjoint paths
+with a pairing different from the pairing at the tips.
+The same result holds for the pentagon $zxwgy$ of
+\eqref{miss}, with triangles $zgy,zxg,xwg$ and contacts
+on $zy,zx,xw,wg$, paired initially at $z,w$.
+\end{lemma}
+\begin{proof}
+In the first case the pairing at the tips is available by
+retaining the two end cells and applying Lemma~\ref{restore}.
+In the pentagon the original paths
+$(pzgy,pzxg)$ and $(pxwg)$ give the specified pairing. Thus in each case it
+suffices to exclude the five rigid configurations of
+\cite[Theorem~1.1]{ports}.
+
+The four marked triangles all contain $p$ and have no
+other common vertex. This excludes configurations (I)
+and (V). There is just one way to group the four marked
+sides of the base into adjacent pairs. Indeed they are a
+proper subset of a polygonal cycle of length at least five,
+so each component of the marked edges is a path. A pairing
+by adjacency in such paths is unique if it exists. The
+centers of these pairs are $z,w$. In space two marked
+triangles share an edge precisely at such an adjacency.
+
+Configuration (II) therefore requires fans centered at
+$pz,pw$, with two true basal triangles $abz,abw$ at their
+meeting. In the first case the two neighbors of $z$ in
+the initial base triangulation would have to be $a,b$,
+and the same would hold for $w$. A true edge of the
+convex cone must occur in its mesh. The two neighbor
+sets of these tips differ, since the boundary polygon has
+at least five vertices. In the pentagon, $w$ forces
+$\{a,b\}=\{x,g\}$. The segment condition in (II) would
+then give $zw\cap xgy\ne\varnothing$, contrary to
+\eqref{miss}.
+
+Configuration (III) would require a true basal edge
+$zw$, absent from the initial mesh in both cases.
+In (IV) the two adjacent pairs are on two edges of a
+coplanar rim, even when tips are attached in that
+description. Hence $p,z,w$ and at least one further
+vertex would be coplanar. The further site would project
+to the line $zw$. In the convex base polygon the segment
+$zw$ joins nonadjacent strict corners and its open part
+is interior. No other site is on its line. This excludes
+(IV) and proves the assertion.
+\end{proof}
+
+\section{Joining the visits}\label{assembly}
+
+Choose $S$ as in Lemma~\ref{select}. Within $H$ draw a
+segment in every triangle having both a selected and an
+unselected site, joining the midpoints of its two sides
+with different values. The resulting curves are disjoint
+arcs. A closed curve would enclose a site, since an edge
+crossed by the curve has ends on different sides. All
+sites of $H$ are on the boundary. The regions cut out
+by the arcs correspond exactly to the monochromatic
+components for this selection, by the barycentric
+retraction used for $M$.
+
+\subsection{In the polygon}
+Use the arcs as visits to the corresponding cone cells,
+crossing the faces through $p$ over the indicated
+edges. A piece with both values has at least one visit.
+In its convex cone absorb all remaining cells by
+Lemma~\ref{restore}. The specified boundary contacts are
+on triangular facets by the strict angle test.
+A piece with just one value has only unselected sites
+and a free side. Use the shoulder there as the first
+visit, on $M$, and absorb the piece into this visit in
+the convex augmented cone. Its two contacts on $M$ are
+retained. Such a shoulder cannot belong to a strip
+touching a selected site.
+
+\subsection{On the outside}
+A \emph{run} is a maximal nonempty sequence of selected
+sites along the polygon boundary. The polygon has some
+unselected site by Lemma~\ref{select}. For each run take
+all shoulders on sides meeting it, and all intervening
+bands of its selected sites, including the enclosed
+attachments. Call this the strip of the run. Its two
+flanking red sites $z,w$ are unselected. They may at
+first be two occurrences of the same site. The strip has
+four contacts, two at each end. One leads to the red arc
+across the flanking side, the other along $M$ out of the
+strip. In the borrowing case for a single strong site
+include $zgy$ and move the latter contact at $z$ from
+$pzg$ to $pzy$. The borrowed triangle comes from a plain
+unselected corner. It can be claimed only by the run
+immediately following that corner. The strips therefore
+have disjoint interiors.
+
+\begin{lemma}\label{run}
+Each strip admits a pairing joining the two contacts at
+each of its ends, called the straight pairing. A strip
+consisting of sites of type $R$ admits a different pairing
+as well.
+\end{lemma}
+\begin{proof}
+For the straight pairing, split at a green spoke of the
+weak site as in the definition of usable. There is at most
+one weak site in the run. If there is none, split at a
+green spoke of any site in it. Each of the two resulting
+portions is convex. At the split the angles are strict by
+choice. At each other selected site the whole exterior
+angle is less than $\pi$ because that site is reflex.
+The unselected site at a flanking end belongs to one
+shoulder and has a strict angle. Green angles are at most
+$\pi$ because the green chain lies on the outer rim, and
+are strict at chain ends where an edge leads to an interior
+site. For a borrowed triangle use the convex pentagon
+directly.
+
+For clarity, the angle argument also proves that no site
+has two occurrences in one of the portions. Develop the
+successive shoulders and intervening disks as a disk with
+separate copies at any repeated boundary sites. Each step
+adjoins a disk along a boundary edge. The triangles have
+consistent positive orientations, and at an interior site
+the angle sum is $2\pi$. The boundary therefore has total
+turn $2\pi$, with each turn in $[0,\pi)$. It is a simple
+convex polygon. Indeed for any directed side, the signed
+height above its line first increases weakly and then
+decreases weakly to zero in one circuit. The only points
+at zero height belong to its one straight chain. Together
+with the monotone motion along each such chain this excludes
+self-intersections and repeated vertices. The four terminal
+sides have strict angles at their ends within their
+respective portions. Apply Lemma~\ref{straight} separately
+to each portion. For the pentagon the straight pairing
+was given in Lemma~\ref{switch}.
+
+For a run of type $R$ the entire strip is convex by the
+same angle argument, without a split. All its sites are
+plain. Its triangles form a path, with one triangle at
+each of $z,w$. If it has at least three triangles,
+Lemma~\ref{switch} gives a second pairing. The same lemma
+treats the enlarged strip with a borrowed triangle.
+The only remaining case is a single site $x$ with empty
+band and coplanar shoulders $zxg,xwg$. In their supporting
+quadrilateral change $xg$ to $zw$. The two cones $pzxw$
+and $pzgw$ taken as singleton paths pair the two red
+contacts together and the two outer contacts together.
+\end{proof}
+
+The portions between strips on $M$ can include attachments
+at unselected sites. Insert their red polygons into these
+portions using the free-corner constructions of
+\cite[Sections~3 and~4]{pendant}. We recall why these
+are local here. A private corner of such a polygon has
+only its two red neighbors on the polygon and a band to
+the green rim. Its degree is at least four, so this band
+is nonempty. The quoted constructions use the polygon,
+the shoulders on its sides and bands at private corners,
+retaining the two outside contacts of each modified visit.
+None of their triangles belongs to a different polygon
+or to a selected strip. In particular a shared attachment
+vertex does not require its own band. These constructions
+allow diagonal changes only inside the indicated supporting
+polygons. Trees add no red triangles.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[scale=.9,every node/.style={font=\small}]
+\foreach \i in {0,...,8}{\coordinate (v\i) at ({90-40*\i}:2);}
+\draw (v0)--(v1)--(v2)--(v3)--(v4)--(v5)--(v6)--(v7)--(v8)--cycle;
+\draw (v0)--(v3)--(v6)--cycle (v1)--(v3) (v4)--(v6) (v7)--(v0);
+\foreach \i/\j/\k/\l in {0/1/2/3,3/4/5/6,6/7/8/0}{
+  \path (v\i)--coordinate[midway] (a) (v\j);
+  \path (v\j)--coordinate[midway] (b) (v\l);
+  \path (v\k)--coordinate[midway] (c) (v\l);
+  \draw[very thick,dashed] (a)--(b)--(c);
+  \fill (v\i) circle (2.5pt);
+  \foreach \r in {\j,\k}
+    \draw[fill=white] (v\r) circle (2.5pt);
+}
+\foreach \i/\a in {1/30,2/-90,3/150}
+  \node at (\a:2.18) {$U_{\i}$};
+\node at (0,0) {$V$};
+\begin{scope}[xshift=5.45cm,yshift=.22cm]
+  \foreach \i/\a/\pos in {1/30/right,2/-90/below,3/150/left}{
+    \coordinate (u\i) at (\a:1.64);
+    \draw (0,0)--(u\i);
+    \draw[fill=white] (u\i) circle (2.5pt);
+    \node[\pos] at (u\i) {$U_{\i}$};
+  }
+  \fill (0,0) circle (2.5pt);
+  \node[above] at (0,0) {$V$};
+  \draw[thick,dashed] (u1) to[bend left=28] (u2)
+                            to[bend left=28] (u3);
+\end{scope}
+\end{tikzpicture}
+\caption{The region tree for three selected sites, shown
+schematically. Left, the three arcs cut off the unselected
+regions $U_i$. Right, the two dashed links replace the selected
+region $V$ by a path on its neighbors. The top run can remain
+straight.}
+\label{treepic}
+\end{figure}
+
+\subsection{The count of cycles}
+If $S$ is empty, the enlarged $M$ already covers the
+mesh. Otherwise use all straight pairings for the moment.
+Each unselected region gives one cycle. Indeed its boundary
+alternates between red arcs and intervals of the polygon
+boundary, and the intervals are replaced by the corresponding
+parts of $M$ with the straight joins at their ends.
+An interval at a single site may have no intervening cell
+on $M$. In that case its two contacts are joined directly
+across their common triangle. The same description applies
+after shortening an interval by a borrowed triangle.
+
+\begin{lemma}\label{cycle}
+The straight pairings can be changed in some strips of
+type $R$ to give a single cycle.
+\end{lemma}
+\begin{proof}
+The regions, with one edge per separating arc, form a
+bipartite tree. Each new arc divides one region in two.
+At a selected region of degree $d$, the $d$ incident arcs
+alternate with its $d$ boundary runs. The unselected
+neighbors in this cyclic order are distinct. At most one
+run contains any weak site. Choose all but one of the
+runs, leaving out the weak run if present. Each chosen
+run links the two unselected neighbors immediately before
+and after it. These $d-1$ links form a path on those
+neighbors, including the single-vertex path for $d=1$.
+
+Doing this at every selected region gives a tree on the
+unselected regions. Connectivity follows by replacing
+each step through a selected region by the corresponding
+path, as in Figure~\ref{treepic}. The number of links is one less than the number
+of unselected regions, by the edge count of the original
+tree. Process the links in any order. At the strip for
+the next link the two straight visits still belong to
+different cycles, since the links form a tree. Replace
+them by either available nonstraight pairing from
+Lemma~\ref{run}. Either alternative joins the two cycles,
+as is seen by opening them at the two visits. The strips
+are disjoint and all exterior contacts are retained.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+The construction covers every cell of the part containing
+$H$, using Lemma~\ref{cycle} when $S$ is nonempty. The
+convex portions have compatible boundaries as shown in
+Section~\ref{parts}. Changes in the other portions preserve
+their interfaces by the cited local replacements. Restore
+the remaining single cells in the tree of green cuts by
+Lemma~\ref{restore}, keeping the cycle. Every vertex is
+an original extreme point, and all the replacements are
+on the given realization.
+\end{proof}
+
+\section{The cost of the initial pull}\label{loss}
+
+We give an unbounded family where $H$ is convex and the
+original pull needs many paths. The separator count is
+the single-polygon version of~\cite{bouquet}. The realization
+below prescribes the interior triangulation as true facets.
+
+\begin{proposition}\label{lossprop}
+Let $T$ be the triangle-adjacency tree of any triangulation
+of a convex $m$-gon, $m\ge3$. There is a polytope in general
+position as in Theorem~\ref{easy}, with $2m+1$ vertices, for
+which the minimum number of disjoint paths covering the pull
+at $p$ is the corresponding minimum for $T$.
+\end{proposition}
+\begin{proof}
+Use $m$ red sites at the vertices of a regular polygon of
+radius one and $m$ green sites at the intermediate angular
+positions on a circle of radius $R>1/\cos(\pi/m)$ with the
+same center. Put $p=(0,0,0)$ and lift a site $(X,Y)$ with
+height $h>-1$ to the spatial point
+\begin{equation}\label{lift}
+                      \frac{(X,Y,1)}{1+h}.
+\end{equation}
+Supporting planes missing $p$ correspond to lower supports
+of the triples $(X,Y,h)$. Indeed a plane normalized by
+$ax+by+cz=1$ with $P$ on the side of the origin gives
+$h\ge aX+bY+c-1$. Planes through $p$ correspond to
+supports of the planar sites.
+
+First give height zero to the red sites and one common
+positive height to the green ones. In addition to the
+red polygon the lower faces are exactly the shoulders
+and one band triangle per red site. For an outward normal
+of a red side the maximum in the green layer is attained
+at just its intermediate site. For the normal of a green
+side the maximum in the red layer is attained at just
+one red site. In both cases the maximum in the green
+layer is strictly larger, giving the required inclined
+lower support. The triangles and the red polygon tile
+the projection.
+
+For each desired red diagonal take an affine form
+vanishing on its line and add the positive part of the
+form to a function initially zero. The sum is convex
+and is affine on each desired triangle. It bends strictly
+on every chosen diagonal, since each line meets the
+polygon precisely along its diagonal. A sufficiently
+small positive multiple of its values at the red sites
+therefore induces the prescribed lower triangles and
+preserves the strict supports of the mixed triangles.
+All facets are now triangles. A sufficiently small generic
+perturbation preserves the facets, the strict convexity
+of the red polygon and the position of its vertices in
+the projection, and avoids all coplanar quadruples.
+This perturbation is used only to construct examples.
+
+Deleting the $m$ shoulder cells leaves $m$ isolated band
+cells and the tree $T$. If $k$ paths cover the pull, at
+most $k+m$ fragments remain. Thus at least the path-cover
+number of $T$ is needed. Conversely choose a minimum cover
+of $T$. A leaf of $T$ is an end of one of its paths, with
+the same interpretation for a singleton. Extend there over
+a polygon side to a shoulder and then once around the
+mixed cycle without closing it. The other paths are
+unchanged.
+\end{proof}
+
+For example take a triangulated $k$-gon, $k\ge3$, and
+attach a triangular ear across each boundary edge. This
+is a triangulation of a $2k$-gon with $k$ leaves in its
+triangle tree. Every path cover requires at least
+$\lceil k/2\rceil$ paths, whereas Theorem~\ref{easy}
+gives a single cycle after changes of mesh.
+
+\section{Examples and verification}\label{examples}
+
+\subsection{An empty band}
+Use \eqref{lift} with the following triples, in the notation
+of Figure~\ref{annulus}.
+\begin{center}
+\begin{tabular}{@{}crrr@{\qquad}crrr@{}}
+\toprule
+&$X$&$Y$&$h$&&$X$&$Y$&$h$\\
+\midrule
+$z$&$-1$&0&1&$g$&0&3&0\\
+$x$&0&$-1$&0&$y$&$-2$&3&3\\
+$w$&1&0&1&$r$&2&3&3\\
+$u$&$1/32$&$-5/4$&$1/8$&$s$&3&$-5$&11\\
+&&&&$t$&$-3$&$-5$&11\\
+\bottomrule
+\end{tabular}
+\end{center}
+The facets missing $p$ are
+\[
+ zxu,\ xwu,\ zxg,\ xwg,\ zgy,\ wgr,\ wrs,\ wus,\
+ ust,\ zut,\ zyt .
+\]
+There is a quadrilateral facet through $p,y,g,r$. The
+reflex site $x$ has only one green neighbor. The projected
+pentagon $zxwgy$ is strictly convex. The signed determinants
+of the homogeneous rows $(X,Y,h,1)$ for $zwxg,zwgy,zwyx$
+are $-8,-18,2$, respectively. Their mixed signs exclude
+an intersection of $zw$ with $xgy$, by the barycentric
+coordinates of a line-plane intersection. Thus the last
+strong-corner test applies. The remaining angle inequalities
+of Corollary~\ref{angles} are strict.
+
+One may select $x,u$. The red visits are on the two
+triangles at $xu$. At $u$ use the strict convexity of
+$ztsu$ in projection to absorb $pust$ into the visit to
+$pzut$. At $x$, without borrowing, the two shoulders have
+a rigid pairing by configuration (II) of~\cite{ports},
+with central edge $xg$ in the base. With $zgy$ the two
+visits can instead be
+\[
+            (pzxw),\qquad (pzyw,zxyw,zxyg,xwyg,pygw).
+\]
+For example, the complete cycle in the new mesh is
+\begin{align*}
+ &pzxw,\ pxuz,\ pzsu,\ zsut,\ pzst,\ pzyt,\ pzyw,\ zxyw,\\
+ &zxyg,\ xwyg,\ pygw,\ pwgr,\ pwrs,\ pwus,\ pxwu .
+\end{align*}
+
+\subsection{A branching tree}
+Let $r_0,\ldots,r_5$ be the planar vectors
+\[
+          (2,0),\ (1,1),\ (-1,1),\ (-2,0),\
+          (-1,-1),\ (1,-1).
+\]
+In \eqref{lift} use $10r_i$ for the red sites $a,\ldots,f$,
+of heights $0,1,0,1,0,1$ respectively. The green sites
+$A,\ldots,F$ are $8(r_i+r_{i+1})$ with indices modulo six
+and common height $40$. The true red triangles
+$abc,ace,cde,aef$ give a tree with three leaves.
+Two paths are necessary and sufficient in the original
+pull by the count of Proposition~\ref{lossprop}. The whole
+red polygon with the shoulder $abA$ is strictly convex
+in projection. Absorbing from that shoulder gives, for example,
+\begin{align*}
+ &fApa,\ fAae,\ fApe,\ dApe,\ dApc,\ dAce,\ eAac,\\
+ &cAab,\ cApb,\ pABb,\ pbBc,\ pBCc,\ pcCd,\ pCDd,\\
+ &pdDe,\ pDEe,\ peEf,\ pEFf,\ pfFa,\ pFAa .
+\end{align*}
+The same cycle works when all six red heights are zero,
+so that the four red triangles subdivide a true hexagonal
+facet. In this last example the lower bound of two
+concerns only the indicated subdivision.
+
+\subsection{An attached tree}
+Keep the alternating red heights and replace the green
+locations $8(r_i+r_{i+1})$ by $12(r_i+r_{i+1})$. Add
+$Y=(42,0,52)$ and $v=(28,0,16)$ as triples in \eqref{lift}.
+The triangle $aFA$ is replaced by
+\[
+                  aAv,\quad avF,\quad vAY,\quad vYF .
+\]
+The extra red vertex $v$ has neighbors $a,A,Y,F$. One may
+take every polygon vertex of type $A$, bar all six boundary
+sides and select just $a$. Split at the spoke $aF$. The
+portion $baFYA$ is strictly convex in projection. Starting
+at $pab$ and ending at $pbA$, the part of the cycle filling
+that portion consists of
+\[
+ bpaF,\ bpFY,\ bvFY,\ bvaF,\ bvaA,\ bvAY,\ bpAY .
+\]
+This is the pull from $b$ in Lemma~\ref{straight}. The
+remainder of the cycle, in order back to the first cell, is
+\begin{align*}
+ &pABb,\ pbBc,\ pBCc,\ pcCd,\ pCDd,\ pdDe,\ pDEe,\ peEf,\\
+ &pEFf,\ pfFa,\ pafe,\ pade,\ adce,\ padc,\ pacb .
+\end{align*}
+Here $pcde$ was absorbed at $pace$.
+
+\subsection{Checks}
+The exact calculations in~\cite{data} recover the supporting
+facets in rational affine coordinates, check the original
+pulls, and verify the four cycles above. They test
+nonzero volumes, common faces by affine circuits, total
+volume against the hull and the incidences along the
+orders, including the closing steps. There are $77$ cells
+and $77$ successive adjacencies in the four cycles.
+
+The certificate checker compares the rows printed here with
+those in the Lean source and performs the finite comparisons
+in the proof of Lemma~\ref{select}. An independent calculation
+retains exact counts and recency of assignments, together
+with all attainable combinations of costs and ranks. It
+closes on $931$ distinct records, yielding $176$ profiles
+before retaining the $79$ minimal ones. Direct subset checks
+through eight vertices are also supplied. These bounded
+tests are separate from the proof for arbitrary size.
+
+The Lean~4 theorem
+\texttt{PolygonSelection.complete} proves the existence of
+a marking in the stated recursive rules for every legal last
+join of two ordered binary trees. It includes the finite
+invariant checks by kernel reduction and the induction on
+trees. Its axiom report contains only propositional
+extensionality and quotient soundness. The translation
+between subpolygons and the rules, the interpretation of
+the markings, the geometry, and the traversal construction
+are written arguments.
+
+\subsection{Limitations}
+A reflex corner with one green neighbor need not meet
+either additional test for a second pairing. The dissection
+may still be used if that corner can be assigned a weaker
+type. The method also needs a polygon with all its sites
+on its boundary, apart from the attachments described in
+Section~\ref{geometry}. It does not treat an arbitrary
+triangulated disk inside the red boundary. We have no
+argument guaranteeing these hypotheses at some vertex
+of every convex three-polytope.
+
+\begin{thebibliography}{10}
+
+\bibitem{cover}
+N.~Abdul-Hadi, \emph{Cycle covers in vertex tetrahedralizations
+of convex three-polytopes}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/1cff8930a68e8ddcf4a21f2f7c694c07ca2deacd/problems/16-hamiltonian-tetrahedralization/cycle-covers.pdf}{Open Mathematics, revision \texttt{1cff8930a68e}}.
+
+\bibitem{marked}
+N.~Abdul-Hadi, \emph{Marked contacts in Hamiltonian
+tetrahedralizations of convex three-polytopes}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/c4de630119beab568849526becc2773e0e6e5b5f/problems/16-hamiltonian-tetrahedralization/marked-contacts.pdf}{Open Mathematics, revision \texttt{c4de630119be}}.
+
+\bibitem{ports}
+N.~Abdul-Hadi, \emph{Rigidity of four boundary contacts in
+tetrahedralizations of convex three-polytopes}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/a907b2d43a8a2090a21134bb0aa11e5f8df08837/problems/16-hamiltonian-tetrahedralization/four-passages.pdf}{Open Mathematics, revision \texttt{a907b2d43a8a}}.
+
+\bibitem{pendant}
+N.~Abdul-Hadi, \emph{Hamiltonian tetrahedralizations and pendant
+cycles in the graph of noncofacial vertices}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/a907b2d43a8a2090a21134bb0aa11e5f8df08837/problems/16-hamiltonian-tetrahedralization/pendant-cycles.pdf}{Open Mathematics, revision \texttt{a907b2d43a8a}}.
+
+\bibitem{arkin}
+E.~M. Arkin, M.~Held, J.~S.~B. Mitchell and S.~S. Skiena,
+\href{https://doi.org/10.1007/BF01782475}{\emph{Hamiltonian triangulations
+for fast rendering}}, The Visual Computer \textbf{12} (1996), 429--444.
+
+\bibitem{chin}
+F.~Chin, Q.-H. Ding and C.~A. Wang,
+\href{https://www.aporc.org/LNOR/5/ISORA2005F16.pdf}{\emph{On Hamiltonian
+tetrahedralizations of convex polyhedra}}, Operations Research and Its
+Applications, Lecture Notes in Operations Research \textbf{5} (2005),
+206--216.
+
+\bibitem{esc}
+F.~Escalona, R.~Fabila-Monroy and J.~Urrutia,
+\emph{Hamiltonian tetrahedralizations with Steiner points},
+\href{https://arxiv.org/abs/1210.5484}{arXiv:1210.5484} (2012).
+
+\bibitem{notes}
+Open Mathematics, \emph{Hamiltonian tetrahedralizations},
+problem~16, notes on
+\href{https://github.com/nazeeh111/open-mathematics/tree/a907b2d43a8a2090a21134bb0aa11e5f8df08837/problems/16-hamiltonian-tetrahedralization/simple}{simple polytopes},
+\href{https://github.com/nazeeh111/open-mathematics/blob/a907b2d43a8a2090a21134bb0aa11e5f8df08837/problems/16-hamiltonian-tetrahedralization/two-plane-join.md}{vertices on two planes} and
+\href{https://github.com/nazeeh111/open-mathematics/blob/a907b2d43a8a2090a21134bb0aa11e5f8df08837/problems/16-hamiltonian-tetrahedralization/gluing/seam.md}{the triangular seam},
+revision \texttt{a907b2d43a8a} (2026).
+
+\bibitem{bouquet}
+Open Mathematics,
+\href{https://github.com/nazeeh111/open-mathematics/blob/c4de630119beab568849526becc2773e0e6e5b5f/problems/16-hamiltonian-tetrahedralization/descent/inner-bouquet.md}{\emph{Exact path-cover loss at a prescribed apex with
+polygonal facets}}, problem~16, revision \texttt{c4de630119be}
+(2026).
+
+\bibitem{data}
+Open Mathematics, \emph{Hamiltonian tetrahedralizations
+with a triangulated inner polygon},
+\href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/16-hamiltonian-tetrahedralization/polygon}{companion files},
+problem~16 (2026).
+
+\bibitem{topp}
+The Open Problems Project, \emph{Hamiltonian tetrahedralizations},
+Problem~29, \url{https://topp.openproblem.net/p29}, accessed
+December 16, 2026.
+
+\end{thebibliography}
+\end{document}

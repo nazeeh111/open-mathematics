@@ -2,6 +2,17 @@
 
 This project accompanies [Selecting three rows from six in a real isometry](../paper.pdf). It uses Lean 4 and mathlib v4.19.0. The [manifest](lake-manifest.json) pins mathlib at `c44e0c8ee63ca166450922a373c7409c5d26b00b`.
 
+## Reading the theorem
+
+[Least](GTZ/Least.lean) proves that `leastGram` is the attained least eigenvalue of the three-row Gram matrix and `m` is its maximum over all injective selections. The equivalences `le_m_iff`, `lt_m_iff`, `m_eq_iff` and `leastGram_eq_iff` connect those extrema to the propositions below.
+
+[Checker](GTZ/Checker.lean) offers a second way to prove `BoxCover`. It verifies integer combinations of linear inequalities. [CertificateControls](CertificateControls.lean) checks a nonempty subinterval and rejects an incomplete tree, a certificate applied to the wrong domain and a radix carry. These checks do not establish `BoxCover` on the entire domain. [Format and trust boundary](../certificate/)
+
+```sh
+lake build GTZ.Least GTZ.Checker GTZ.Link GTZ.ReadRows
+lake env lean -DwarningAsError=true CertificateControls.lean
+```
+
 ## What is checked
 
 The [row selection theorems](GTZ/Result.lean) and the [classification theorem](GTZ/Classes.lean) reduce the unrestricted bound, strictness for six distinct row directions and the four equality classes to one closed arithmetic statement.
@@ -25,7 +36,7 @@ The kernel checks the implication. Evaluating the full search is a separate comp
 | `GTZ.classified_are_tight` | Every nonsingular triple of a frame on the list is sharp. | None |
 | `GTZ.Sharp.exact_example` | A concrete orthonormal frame satisfies the bound and has no strictly good triple. | None |
 
-A split is a bijection from two copies of three labels to six labels. The first copy selects three different rows and the second orders their complement. The [downstream checks](Acceptance.lean) expand the arithmetic hypothesis and use fresh statements with an injection and explicit coordinate sums. They also check axiom dependencies. The formal statements use quadratic forms. The paper gives the corresponding eigenvalue formulation. Lean works directly with signed permutations of row labels and orthogonal three-by-three matrices.
+A split is a bijection from two copies of three labels to six labels. The first copy selects three different rows and the second orders their complement. The [downstream checks](Acceptance.lean) expand the arithmetic hypothesis and use fresh statements with an injection and explicit coordinate sums. They also check axiom dependencies. Both the quadratic-form and eigenvalue formulations are available. Lean works directly with signed permutations of row labels and orthogonal three-by-three matrices.
 
 ## Distinguishing the four classes
 

@@ -11,7 +11,7 @@ import tarfile
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
-STAMP = 1797033600  # 2026-12-12 00:00 UTC
+STAMP = 1797379200  # 2026-12-16 00:00 UTC
 
 
 def make_bundle():
@@ -30,7 +30,10 @@ def make_bundle():
             info.size = len(data)
             info.mtime = STAMP
             tar.addfile(info, io.BytesIO(data))
-    return gzip.compress(out.getvalue(), compresslevel=9, mtime=0)
+    packed = io.BytesIO()
+    with gzip.GzipFile(filename="", mode="wb", fileobj=packed, compresslevel=9, mtime=0) as gz:
+        gz.write(out.getvalue())
+    return packed.getvalue()
 
 
 def main():
