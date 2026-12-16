@@ -47,5 +47,8 @@ if __name__ == "__main__":
            TYPE_ERROR)
     reject("ExactAcceptance.lean", "2*height (out r) ≤ w*(w+1)",
            "2*height (out r) ≤ w*w", TYPE_ERROR)
+    reject("WindowAcceptance.lean", "2^D ≤ 4 * Fintype.card H",
+           "2^D ≤ 2 * Fintype.card H", TYPE_ERROR)
+    reject("WindowAcceptance.lean", "2^(1152*k) *", "2^(1024*k) *", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
