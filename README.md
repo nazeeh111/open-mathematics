@@ -20,7 +20,7 @@ Public repository for open research in mathematics.
 - [37 · Even-cycle decompositions of triangle-free 4-regular graphs](RESEARCH_PLAN.md#m37)
 - [38 · Rank-one 6×6 matrix recovery with 19 measurements](RESEARCH_PLAN.md#m38)
 - [39 · Birch–Swinnerton-Dyer rank conjecture](RESEARCH_PLAN.md#m39)
-- [41 · Length-333 Legendre pairs](RESEARCH_PLAN.md#m41)
+- [41 · Length-333 Legendre pairs](RESEARCH_PLAN.md#m41) · [Partial results](problems/41-legendre-333/)
 - [42 · Ten Layers — optimal sorting depth on 18 inputs](RESEARCH_PLAN.md#m42)
 
 ## Results
@@ -66,6 +66,8 @@ Public repository for open research in mathematics.
 [31 · Selecting three rows from six in a real isometry](problems/31-real-gtz/) proves the real $(6,3)$ Goreinov–Tyrtyshnikov–Zamarashkin bound and classifies equality. Six distinct nonzero row directions give a strict inequality. [Preprint](problems/31-real-gtz/paper.pdf) · [Source and exact checks](problems/31-real-gtz/arxiv.tar.gz) · [Verification and Lean coverage](problems/31-real-gtz/verification.md)
 
 [40 · Shannon capacity of the seven-cycle](problems/40-shannon-capacity-c7/) gives $\Theta(C_7)>3.258840754810526494145134986341$ from a 700-coordinate code. [Two independent checks](problems/40-shannon-capacity-c7/#verify-without-search) recover the exact count and separation, improving Casey-allard's cycle 22 witness. Matching the all-powers upper bound remains open.
+
+[41 · Length-333 Legendre pairs](problems/41-legendre-333/) remains open. Each row’s multiplier group has order at most six. The common-group classification is formalized in Lean. For each of the five remaining common groups there are sign pairs that pass all proper compressions and all 116 nonunit lags but fail at unit lags. [Paper](problems/41-legendre-333/paper.pdf) · [Source and certificates](problems/41-legendre-333/arxiv.tar.gz) · [Verification and Lean coverage](problems/41-legendre-333/verification.md)
 
 ## Prior work
 

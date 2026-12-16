@@ -1,0 +1,363 @@
+# Verification and scope
+
+Run commands in the directory containing this file. In the source archive
+that directory is `anc/`. Keep it next to the TeX sources. In the repository
+it is the problem directory, with the TeX sources under `paper/`.
+
+Use Python 3.10+
+with assertions enabled. A C++17 compiler with the GCC or Clang builtins
+for bit counts and trailing zeros is needed for the exhaustive searches.
+The certificate checks use Python's standard library. For the searches use
+a 64-bit environment with GCC or Clang supporting 128-bit integers. They
+use exact or outward-bounded arithmetic for the exclusions. The external
+DRAT replay and Lean build have their own requirements below.
+
+## Start with the certificates
+
+```sh
+python3 -B code/replay.py
+```
+
+The default run recomputes the small catalogues, arithmetic certificates,
+representative and orbit counts, lattice tests and rank checks. It reads
+the large search transcripts, checks their coverage data and verifies the
+archived sign examples. Some of the polynomial, ideal and integer-vector
+checks take substantial time even here. A match to a recorded hash
+establishes file identity. Checking that every omitted branch was
+legitimately discarded requires the corresponding proof and enumeration.
+The default command does not launch those large C++ jobs, Lean or DRAT.
+
+To test the two sign checkers on a real example first, run
+
+```sh
+python3 -B code/check_pair.py --self-test
+python3 -B code/check_partial.py evidence/witnesses/trivial.json
+python3 -B code/check_pair.py evidence/witnesses/trivial.json
+```
+
+The first two commands should succeed. The third should exit with status
+1. The two full arrays have the required sums, proper compressions and
+nonunit lags, but fail 172 unit lags. In particular lag two is 14.
+All the [lag values](evidence/lags.json) are integers. For any proposed
+full solution use
+
+```sh
+python3 -B code/check_pair.py candidate.json
+```
+
+This accepts a JSON list of two arrays, each containing exactly 333
+integers in $\{-1,1\}$. Index zero comes first. The direct product
+test prints both sums, the 333 correlations starting with lag zero and
+every failed nonzero lag. Success requires both sums one and every lag
+correct. [check_partial.py](code/check_partial.py) counts ordered pairs
+of negative positions independently and tests the affine groups.
+[graphs.py](code/graphs.py) also uses intersections of cyclic bit sets
+for the graph actions.
+
+## Replay the enumerations
+
+```sh
+python3 -B code/replay.py --help
+python3 -B code/replay.py --proof --catalog
+python3 -B code/replay.py --transfer --trace-colors
+```
+
+Combine switches to pay for the default checks once. The last two commands
+are examples. `--all` selects every group below. Use a writable cache
+directory with ample space. The default is `.replay/exact/` and
+`--cache PATH` selects another. Use a single invocation for a given
+cache. The driver stores the command, input and executable identities
+through a SHA-256 digest, records the two output digests and marks a job
+complete only on successful execution and the specified comparisons.
+An interrupted job starts over, and complete unchanged jobs are reused.
+A subsequent arithmetic assertion can still reject the outputs.
+The selectors for the distinct order-three, orthogonal, additional
+mixed and skew tests automatically request the catalogue.
+
+| Switch | Calculation |
+|---|---|
+| `--proof` | Published subgroups, compression counts, coordinate reflections, order-nine descent, joins and the large individual group screens |
+| `--catalog` | Centering checks, profiles at nine, all 13 energy splits for two order-three words at 37 and the order-six subset |
+| `--closest` | Independent distance check by enumerating vectors in the prescribed lattice cosets |
+| `--descent` | One order-six symmetry at 111, mixed norm character tests and the reflection descent |
+| `--quartic` | One order-four action at 111, including the alternate enumeration of 85 inputs |
+| `--three-partner` | One order-three word at 37, independent checks on the ideal counts and partner words |
+| `--correlations` | Order-three action on the two length-37 correlations without either word being fixed |
+| `--erased-three` | Affine residue test from length 111 down to 37 |
+| `--transfer` | Lifting the action back to 111 at the specified center, with two ternary and two terminal calculations |
+| `--inversion`, `--inverted` | A reflected sign word paired with a symmetric partner, and a reflection and three-cycle on the same word |
+| `--powers` | Order nine on the projected correlations |
+| `--columns`, `--traces` | Column alignment calculations and low-trace tests at 167 |
+| `--masks`, `--core` | Binary run tests and multipliers on the erased words |
+| `--phases` | Lifts of projections to signs for order six and the mixed symmetry tests |
+| `--paley` | Character margins at 37, the power-256 obstruction and both censuses at 111 |
+| `--lifts` | Fixed-projection tests on all sign words in the specified cases |
+| `--distinct` | Different order-three groups, projection join and two sign-lift calculations |
+| `--orthogonal`, `--extra` | The reflection on the coordinate modulo nine paired with order three, with `--extra` including the first calculation |
+| `--skew`, `--choices` | Skew words and the supplementary small-pattern tests |
+| `--circle`, `--trace-colors` | Boolean functions of four circle characters and independent trace functions on the three classes |
+| `--rotation` | Rotating template pairs |
+| `--profiles` | Quadratic congruences at fixed projections in each graph profile |
+
+The exhaustive runs are research computations. The full catalogue at
+37 alone writes about 115 MB. Several stages use billions of trial
+states. Some write large intermediate lists before eliminating the
+candidates. Budget many CPU hours and multiple gigabytes of scratch
+storage for a complete replay. Peak space and runtime depend on the
+compiler, shared machine load and which groups are combined. The
+`--workers N` option parallelizes only the distinct-action ranges.
+The reported calculations were run in stages. No timing claim is
+made for an uninterrupted invocation of `--all`.
+
+## Released Boolean proofs
+
+These eleven instances belong to Table 3 of
+[Ramos, Hulak and de Queiroz, version 2](https://arxiv.org/abs/2607.20765v2).
+Their files are separate from this source archive. For a clean replay take
+the [v1.0.0 source](https://github.com/Arthur742Ramos/hadamard-668-multiplier-obstructions/tree/f4dd76828627b7fe9e180b4f2f8097e32b1f742d)
+and [release](https://github.com/Arthur742Ramos/hadamard-668-multiplier-obstructions/releases/tag/v1.0.0).
+The following commands use Git, curl, tar with Zstandard support, make
+and a C99 compiler. Start from this guide's directory, using a fresh
+directory for the source and a separate cache for the checker.
+
+```sh
+mkdir -p .replay
+git clone --branch v1.0.0 --depth 1 https://github.com/Arthur742Ramos/hadamard-668-multiplier-obstructions.git .replay/rhq
+git -C .replay/rhq rev-parse HEAD
+curl -fL https://github.com/Arthur742Ramos/hadamard-668-multiplier-obstructions/releases/download/v1.0.0/proof-artifacts-v1.0.0.tar.zst -o .replay/proofs.tar.zst
+python3 -c 'import hashlib,pathlib,sys; sys.exit(0 if hashlib.sha256(pathlib.Path(".replay/proofs.tar.zst").read_bytes()).hexdigest()=="49cc367a1cee8da1e10d662c68150eb6ae9b66a0ad21d80b4594d3a0a0749957" else 1)'
+tar -xf .replay/proofs.tar.zst -C .replay/rhq
+phase=.replay/rhq/lp333/proof_phase2
+python3 -B "$phase/independent_audit.py" --output .replay/rebuilt-audit.json
+make -C "$phase/tools/drat-trim" drat-trim
+python3 -B code/audit_drat.py "$phase" .replay/drat
+```
+
+The source commit is `f4dd76828627b7fe9e180b4f2f8097e32b1f742d`.
+The artifact has 198,965,505 bytes. The independent reconstruction
+returned 11 records and `PASS`. In the tested release the original
+`verify_artifacts.py` instead stopped looking for
+`logs/lp333_id11_drat_trim.log`. That historical log was absent.
+
+[audit_drat.py](code/audit_drat.py) checks the pinned input digests,
+runs the release checker on each original formula and proof, and
+compares the [new results](evidence/drat.txt). Columns are ID, formula
+and proof byte lengths, process status, counts of the two terminal
+messages, and outcome. Only the six immediate contradictions are
+accepted with status one, and only with both `trivial UNSAT` and
+`s VERIFIED`. The five other proofs require status zero and
+`s VERIFIED`. A two-byte bogus replacement for proof 13 must fail.
+Proof 21 alone exceeds 1 GB uncompressed. Retain the completed cache
+if resuming. The independent group proof in the manuscript does not
+depend on the Boolean encoder or any solver.
+
+## What the witnesses establish
+
+The arithmetic audit of Table 2 uses [audit_v2.py](code/audit_v2.py)
+and [audit_values.cpp](code/audit_values.cpp). Its
+[three row counts](evidence/audit-values.txt) distinguish the energy
+cap from the two stronger complementary-energy tests. The
+[subgroup record](evidence/audit.txt) uses the original Table A1 IDs.
+
+### Individual order-nine action
+
+1. [periods.py](code/periods.py) uses integer period arithmetic at 37
+   and the Eisenstein relation at 3. It regenerates
+   [29 targets](evidence/period-cases.txt) from all 85,184 initial arrays.
+2. [tasks.py](code/tasks.py) expands the surviving pure marginals and
+   prepares [120 finite-field inputs](evidence/jobs.txt).
+   [trace_check.cpp](code/trace_check.cpp) starts from cyclic words,
+   obtains norms by traces and Newton identities, and reconstructs the
+   exceptional pure marginals by a separate reduction modulo 137.
+   [field_check.py](code/field_check.py) checks the supplied periods
+   via a cubic polynomial and verifies all 360 products.
+3. [jacobi.cpp](code/jacobi.cpp) recomputes the six Jacobi sums and the
+   18 coefficients' identities in the paper. The final 512-mask test
+   and the integer identities are also checked in Lean.
+4. [join.cpp](code/join.cpp) splits the columns to balance the two list
+   sizes and tries four representative factor assignments.
+   [recheck.cpp](code/recheck.cpp) uses negative counts, alternating
+   columns and all eight assignments. Every hash match is tested with
+   exact correlations. A hash collision can add a candidate. It cannot
+   discard one, since all entries with the same key are retained.
+5. [verify_joins.py](code/verify_joins.py) predicts the numbers of halves
+   directly from the permitted column lists. It requires one record for
+   each distinct input in both logs. A missing line, duplicate line,
+   changed visit count and nonzero survivor count are each tested as
+   negative controls on both logs. The raw C++ programs operate on
+   streams. Their exit status alone cannot certify completeness.
+
+The [primary log](evidence/job.txt) covers 480 assignments, 219,780,076
+left visits and 307,303,936 right visits. It rejects 1,770 matches.
+The [other log](evidence/recheck.txt) covers 960 assignments,
+1,687,630,848 visits and 8,970 failed matches. This excludes symmetry on
+one projected row in the stated theorem. It is not a search of all pairs.
+
+### Whole individual groups
+
+[symmetric9.cpp](code/symmetric9.cpp) checks possible length-nine words
+of one row against arbitrary partners. The eight surviving inputs are
+in [symmetric9.txt](evidence/symmetric9.txt). The two full-word
+calculations use different choices of the row normalized by rotation.
+
+- [symmetric.cpp](code/symmetric.cpp) uses the cyclic cosine table
+  directly. It covers 22,684,903,840 choices by intersecting bit sets.
+- [symmetric_alt.cpp](code/symmetric_alt.cpp) factors the real transform
+  over the two CRT coordinates and combines different pairs of rows.
+  It covers 22,348,840,672 choices. Ties in the chosen rotation account
+  for the different counts.
+
+[cosines.py](code/cosines.py) uses rational Taylor bounds. Independently,
+[symmetric_check.py](code/symmetric_check.py) isolates every cosine by a
+degree-166 polynomial, verifies counts by Burnside's lemma, reconstructs
+the two survivors, and checks the prime obstructions. The degree-nine
+norm is computed both by cyclic multiplication and by Newton identities.
+The Fourier tests alone leave two possible individual rows.
+
+### Distance and exact catalogues
+
+[separation.py](code/separation.py) verifies the complete
+[distance certificate](evidence/separation.json). It checks coverage of
+the affine patterns, computes each real norm by fraction-free elimination
+on the full circulant, verifies the Lucas certificates, and tests the
+short vectors by divisibility and elimination modulo two. The norm-parity
+step leaves 50 patterns. The 288 formal split-prime assignments include
+four in the class that already fails the additional test at 73.
+The short-vector inequalities have minimum slack 1,088.
+
+The optional [closest.py](code/closest.py) independently enumerates
+possible vectors for the same 288 assignments. Its lattice uses the
+prescribed sum and linear congruences. The parity conditions fix a
+coset modulo twice the lattice. Exact Gram determinants bound the
+coefficient intervals from last to first. It does not use the short
+vectors. The [opposite distance test](code/check_gap.py) tries nine
+forms after identifying canceled singletons, with 217,032 tests.
+
+[nine.cpp](code/nine.cpp) uses centered words and orbit counting.
+[check_nine.cpp](code/check_nine.cpp) uses integer partitions and
+direct minimization over the group. Both give the same totals per
+power. For the length-37 calculation [thirtyseven.cpp](code/thirtyseven.cpp)
+emits one representative per equivalence class and [check37.cpp](code/check37.cpp)
+expands each one, checks all lags, tests distinctness under all 48
+actions, and recomputes the size of every orbit. Its word and necklace
+counts come from coefficient extraction and Burnside's lemma. The
+[order-six calculation](code/six.py) at length 111 uses the ordered
+three-class totals and verifies every surviving pair on the full cyclic
+group of order 111.
+
+### Later distance and classification checks
+
+The early distance certificates give intermediate bounds.
+[agreements.py](code/agreements.py) checks the agreement cases and the
+six-disagreement calculation, including the
+[24,940-class ledger](evidence/distance-six.json). The final interval
+is **8 through 326**. The order-three classification at length 37
+combines [two fixed words](evidence/catalog37.txt), [exactly one fixed
+word](evidence/three-partner.json) and [neither fixed word](evidence/correlations.json)
+when the correlations are invariant. Upper bounds count possible ideals.
+A complete list of distinct centered words attains the bounds before
+filtering for the alphabet. The lattice discovery routine is therefore
+unnecessary to establish completeness.
+
+[transfer.py](code/transfer.py) checks alignment directly by integer
+positivity on 1,331 orbit lists and both ranks for 36 translations of
+each of the twenty survivors. Its [ledger](evidence/transfer.json)
+also gives all 106 terminal lists and identifies the longer intermediate
+files by digest. In `--transfer` the driver recreates these files,
+checks the ternary lists independently, compares the final lists,
+and checks all 22,498 exceptional singular systems by augmented minors.
+Selecting `--catalog` in the same run adds a comparison with the four
+constant-residue margin pairs in that catalogue. The proof of alignment
+does not need that comparison.
+
+The [linear trace calculation](code/linear_trace.py) records 15
+candidates after screening. The replay uses two distinct enumerations.
+Each candidate has an obstruction, either an odd valuation at a prime
+fixed by conjugation or an exhaustive test on the ten possible partner
+margins across the last two cases. Those margins are checked separately
+by [literal lag calculations](code/check_trace_color.py).
+
+### Residuals at unit lags
+
+[residuals.py](code/residuals.py) evaluates the archived signs and
+calculates the specified integer minors of the augmented matrices of
+translates. [span_check.py](code/span_check.py) builds the matrices
+again from bit intersections and literal CRT decimations. It uses
+modular Hermite elimination with a modulus given by a nonsingular minor.
+The two methods agree on every index and both ranks modulo three.
+These are statements about a collection of actual examples and their
+linear combinations. An affine combination need not be a sign pair.
+
+## Discovery runs
+
+The [full-row walk](code/walk.cpp) works on negative supports. Run it
+with the [resumable driver](code/walk_search.py).
+
+```sh
+python3 -B code/walk_search.py --batches 9
+```
+
+Each batch has five separate starting conditions. The unrestricted one
+uses ordinary swaps with only the two masses fixed. The others use literal
+orbits of 73, 10, 121 or 211, including exchanges between one large orbit
+and equally many singletons. An accepted zero requires rechecking all
+332 lags. The driver checks each completed output by direct products and
+independently by the negative supports. It saves the checked shard using
+an atomic rename. Raising the batch count adds new seeds. The count is
+the desired total including previous runs.
+
+The [45 saved records](evidence/walk.txt) cover 16,800,000 iterations.
+Each record gives the multiplier, seed, iteration budget, accepted moves,
+step of the best state, sum of squared intersection errors on lag orbits,
+the corresponding sum on lags 1 through 166 and the number of failed lags
+in that half. [Best arrays](evidence/walk-best.json) are indexed by the
+multiplier. All fail. There is no estimate here of the fraction of the
+search space ruled out by these trials.
+
+The [reflection](code/reflect_search.py) and
+[spectral](code/rrr.py) searches are also exploratory. Their
+[75 runs](evidence/reflections.json) and [36 runs at length
+333](evidence/rrr.json) include starts without an imposed multiplier.
+The latter search uses a relaxed-reflect-reflect iteration, related to
+[Veit Elser's bit retrieval method](https://arxiv.org/abs/1601.03428).
+Floating-point trajectories can differ. Every recorded sign output is
+checked by integer calculations. Use the following for a local rerun.
+
+```sh
+python3 -B code/reflect_search.py --batches 15
+python3 -B code/rrr.py
+```
+
+Increase the total batch counts to go past a completed walk or reflection
+run. For the last program `--extra 1` adds nine trials to the base set,
+reusing cached jobs. The shipped results suffice for checking the
+reported candidates without duplicating these trials.
+
+For the positive partial examples, [find111.cpp](code/find111.cpp) seeks
+compatible projected words. [lift.py](code/lift.py) splits their three-sign
+fibers. [axis.cpp](code/axis.cpp) combines six lists from the two words
+and three residue classes, with sampled intermediate sums.
+[mirror.cpp](code/mirror.cpp) uses the reflection in the 37-coordinate
+and tests permutations of each three-row block. These programs search
+for examples. The sign certificates are small enough to check directly
+without their discovery histories.
+
+## Formal coverage and typesetting
+
+The [Lean guide](lean/README.md) identifies the modules and qualifications.
+The formal statement of the question is `Exists333`. The reported
+[axioms](evidence/lean-axioms.txt) are for the stated supporting results.
+The group classification covers arbitrary translations and the trivial
+group. The individual bound and the major computational proofs remain
+outside Lean.
+
+For a PDF build, unpack the source bundle in its own directory, change
+to the directory containing `paper.tex` and run the following three
+times to finish the cross-references and table of contents.
+
+```sh
+pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error paper.tex
+```
+
+The bibliography is in the TeX sources. No shell commands are invoked
+by the paper. The TeX build does not need the computations or Lean.
