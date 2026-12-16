@@ -23,7 +23,7 @@ Public repository for open research in mathematics.
 
 ## Results
 
-[01 · A 21-point representation of relation algebra 61₆₅](problems/01-relation-algebra-61-65/) answers Atkins’s Question 7.2 negatively. All 7,056 product cases pass the repository's checker and an independent checker. A Lean 4 formalization (RA6165.smaller_than_27) is included; an independent clean rebuild is pending. The minimal number of points is not determined.
+[01 · A 21-point representation of relation algebra 61₆₅](problems/01-relation-algebra-61-65/) answers Atkins’s Question 7.2 negatively. All 7,056 product cases pass the repository's checker and an independent checker. The existence of a representation on fewer than 27 points is Lean-verified in Lean 4 (RA6165.smaller_than_27, standard axioms only); the identification of the table with Atkins' 61₆₅ rests on the repository's mapping, which its checker cross-checks. The minimal number of points is not determined.
 
 [02 · Binary avoidability of ABCDADC.CDADCBA](problems/02-formula-avoidability/) establishes avoidability index 2. The [paper](problems/02-formula-avoidability/paper.pdf) constructs the word and proves avoidance by finite descent. Two implementations reproduce the result. Lean checks the supporting lemmas and a sharp local obstruction.
 
