@@ -573,7 +573,7 @@ Determine whether every language accepted in nondeterministic polynomial time ha
 
 **Scope and resolution.** Fonollosa’s Conjecture 1 ranges over all sets of residues in a cyclic group. A counterexample requires a set below the bound with uniqueness among all multisets of size $n$, including those with repeated elements.
 
-**Verified prior resolution.** Yes. [Robert Renneson’s Theorems 1.1 and 1.2](https://hexagonmath.org/pdf/2612.01482v1#page=1) give the exact minimum. Below $2^n$ every admissible modulus is $2^n-2^j$ for an integer $j\ge0$ with $2^j\le n$. The largest possible deficit is therefore $2^{\lfloor\log_2 n\rfloor}$. The [verification record](problems/29-minimum-modulus/) compares the full cyclic theorem with Fonollosa’s fixed binary construction and Inal’s separate minimum over finite abelian groups.
+**Verified prior resolution.** Yes. [Robert Renneson’s Theorems 1.1 and 1.2](https://hexagonmath.org/pdf/2612.01482v1#page=1) give the exact minimum. Below $2^n$ every admissible modulus is $2^n-2^j$ for an integer $j\ge0$ with $2^j\le n$. The largest possible deficit is therefore $2^{\lfloor\log_2 n\rfloor}$. The [verification record](problems/29-minimum-modulus/) compares the full cyclic theorem with Fonollosa’s fixed binary construction and Inal’s separate minimum over finite abelian groups. The [full Lean replay](https://github.com/nazeeh111/open-mathematics/actions/runs/49807719532) passed for the release and all three local statements.
 
 **Sources:** [Fonollosa, Conjecture 1](https://arxiv.org/abs/2607.08366) · [Reference computations](https://github.com/jarfo/min-modulus) · [Problem statement](https://lefttosolve.com/p/Arxiv.2607.08366.min_modulus).
 

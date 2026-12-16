@@ -18,9 +18,13 @@ If $N\ge2^n$, the bound is immediate. Otherwise [Theorem 1.2](https://hexagonmat
 
 ## Verification
 
+**[Full Lean replay passed on 16 December 2026](https://github.com/nazeeh111/open-mathematics/actions/runs/49807719532).** The [workflow](https://github.com/nazeeh111/open-mathematics/blob/5c0a382888315285863e268316cbd443efd3cfed/.github/workflows/verify-29.yml) rebuilt all 284 modules of Renneson’s pinned release plus [Acceptance.lean](Acceptance.lean) and [FinalCheck.lean](FinalCheck.lean) with warnings treated as errors. The latter imports the local theorem and the release’s full results, including proofs using literal multisets. Lean replayed the entire import closure from an empty kernel environment. The [axiom report](axioms.txt) covers the three local statements and 30 release results. Every entry lists only `propext`, `Classical.choice` and `Quot.sound`.
+
+As a negative test, the runner tried to use the same theorem to prove a strict inequality. Lean rejected it with a type mismatch. Equality already occurs for the two residues modulo two.
+
 In a local replay, the release’s [two arithmetic checks](https://hexagonmath.org/pdf/2612.01482v1#page=39) agreed on all 56,929 rows for $6\le n\le99$. They verified 35,900 nonzero multipliers with exact arithmetic. These calculations check the finite inequalities. The Lean proof also derives the inequalities from validity and handles the other sizes.
 
-[Renneson’s Lean theorem](https://github.com/sidequestbob/fonollosa-minimum-modulus/blob/e6ccf3cfecc7f4f59521d5d495be477a24771944/lean/Fonollosa.lean#L60-L65) states leastness for arbitrary indexed labels. [Acceptance.lean](Acceptance.lean) applies its lower-bound direction to the [question as stated](../../RESEARCH_PLAN.md#m29). Distinctness gives $N\ge n\ge2$. Casting the natural counts to integers preserves their total and modular weighted sum. A second formulation specifies the logarithm by $2^r\le n<2^{r+1}$. A third checks the finite-set statement directly. We type-checked these conversions against the two theorem signatures in the release. [Prove2Me](https://prove2.me/theorems/67fbce28-44f4-45cb-8e37-de63df56557c) also records the unrestricted theorem as proved, using a port of Renneson’s development.
+[Renneson’s Lean theorem](https://github.com/sidequestbob/fonollosa-minimum-modulus/blob/e6ccf3cfecc7f4f59521d5d495be477a24771944/lean/Fonollosa.lean#L60-L65) states leastness for arbitrary indexed labels. [Acceptance.lean](Acceptance.lean) applies its lower-bound direction to the [question as stated](../../RESEARCH_PLAN.md#m29). Distinctness gives $N\ge n\ge2$. Casting the natural counts to integers preserves their total and modular weighted sum. A second formulation specifies the logarithm by $2^r\le n<2^{r+1}$. A third checks the finite-set statement directly. [Prove2Me](https://prove2.me/theorems/67fbce28-44f4-45cb-8e37-de63df56557c) also records the unrestricted theorem as proved, using a port of Renneson’s development.
 
 ## Reproduction
 
@@ -33,12 +37,15 @@ git clone --depth 1 --branch v1.0.0 https://github.com/sidequestbob/fonollosa-mi
 test "$(git -C "$work" rev-parse HEAD)" = e6ccf3cfecc7f4f59521d5d495be477a24771944
 python3 -I -B "$work/checks/verify.py"
 python3 -I -B "$work/audit/run.py" --compare
-cp Acceptance.lean "$work/lean/"
+cp Acceptance.lean FinalCheck.lean "$work/lean/"
+cp axioms.txt "$work/expected.txt"
 cd "$work/lean"
 lake exe cache get
-lake build +Fonollosa
-lake env lean -s32768 -DwarningAsError=true -o .lake/build/lib/lean/Acceptance.olean Acceptance.lean
-lake env leanchecker -v --fresh Acceptance
+python3 -I -B replay.py --target FinalCheck --out ../build --jobs 1 --threads 1 --fresh
+python3 -I -B ../scripts/check_axioms.py < ../build/AllResults.log
+cmp ../build/Acceptance.log ../build/FinalCheck.log
+cat ../build/Acceptance.log ../build/AllResults.log > ../actual.txt
+diff -u ../expected.txt ../actual.txt
 ```
 
-Each of the three Lean declarations should report only `propext`, `Classical.choice` and `Quot.sound`. The final command replays the imported proof and the checks in an empty Lean kernel environment.
+The replay script uses a new output directory for the proof. It invokes `leanchecker -v --fresh FinalCheck` after compilation. The last command should produce no differences. The two arithmetic checks are independent of Lean and can be run separately.
