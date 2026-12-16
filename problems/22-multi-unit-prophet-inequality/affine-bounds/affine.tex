@@ -1,0 +1,461 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Nazeeh Abdul-Hadi},
+ pdftitle={Affine bounds for deleting an observation in multi-unit prophet inequalities}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Be}{\operatorname{Beta}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\intr}{\mathrm{int}}
+\newcommand{\replay}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/2124971ab3bb82292b6b16fdc2c9a9041431c4df/problems/22-multi-unit-prophet-inequality/#1}{#2}}
+
+\title[Affine bounds for deleting an observation]{Affine bounds for deleting an observation in multi-unit prophet inequalities}
+\author{Nazeeh Abdul-Hadi}
+\date{December 15, 2026}
+\subjclass[2020]{60G40, 90C39, 65G30, 68V15}
+\keywords{Prophet inequality, optimal stopping, dynamic programming, convex functions, formal verification}
+
+\begin{document}
+\begin{abstract}
+In the $k$-choice i.i.d.\ prophet problem let $v_{k,n}$ be the infimum, over known laws on the nonnegative real line of finite positive mean, of the optimal online expected reward divided by the expected sum of the largest $k$ observations. We give a finite test for the cost of shortening a calibrated policy by one observation. The test combines two affine functions at a common incoming state. Its proof allows arbitrary nonnegative sample heights and a continuum of selection probabilities. We use it to prove
+$v_{k,n}-v_{k,n+1}>\frac{1}{400n}\sqrt{k/((n+1)(n+1-k))}$
+for all $k\ge1$ and $k\le n<k+12$. The proof includes an unbounded interval of capacities for each rejection budget. A Lean formalization verifies the comparison from the product probability model through the integer tests.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+Suppose that $n$ independent observations have the same known law $F$ on $[0,\infty)$, with finite strictly positive mean $\mu$. A policy may select at most $k$ observations. Its decision at each arrival is irrevocable and may depend measurably on the observations so far and an independent random seed. Write $V_{k,n}(F)$ for its optimal expected sum and $P_{k,n}(F)$ for the expected sum of the $k$ largest observations. For $1\le k\le n$ define
+\[
+ v_{k,n}=\inf_F\frac{V_{k,n}(F)}{P_{k,n}(F)} .
+\]
+Each horizon has its own infimum. Indeed, for the uniform law on $\{0,1,2\}$ and $k=2$ the ratio increases from $117/125$ to $16/17$ between four and five observations.
+
+We compare the horizons $n$ and $N=n+1$. Write $M=N-k$ for the number of rejections available at the longer horizon and put
+\[
+ D=\sqrt{kM/N},\qquad
+ b_{k,n}=\frac{\sqrt{k}}{200n(1+\sqrt{1-k/(n+1)})}.
+\]
+
+\begin{theorem}\label{main}
+For every pair of integers $k\ge1$ and $k\le n<k+12$,
+\begin{equation}\label{drop}
+ v_{k,n}-v_{k,n+1}>
+ \frac{D}{400Mn}=\frac{1}{400n}\sqrt{\frac{k}{(n+1)(n+1-k)}}.
+\end{equation}
+Consequently, if $k\le n<s\le k+12$, then
+\begin{equation}\label{segment}
+ v_{k,n}-v_{k,s}>b_{k,n}-b_{k,s}.
+\end{equation}
+Both assertions hold with an arbitrary fixed independent private seed space.
+\end{theorem}
+
+The main issue in proving~\eqref{drop} by deletion is that the shorter problem has one fewer rejection. A random variable on the decision tree records whether a rejection still needs to be deleted. Its conditional probability is shared by two possible continuations. Bounding the two costs separately at incompatible values of this probability can spoil the comparison.
+
+Our principal tool is Theorem~\ref{affine}. It bounds the cost using upper samples on the state space. A pair of admissible affine functions at the children gives an admissible affine function at the parent. The mixing coefficient of the two slopes comes from a tangent to a power function. We give explicit finite tests for all the affine inequalities and for the entire interval of selection probabilities. The samples may fail discrete convexity, and an interpolation may involve the very sample that is being certified.
+
+\subsection{Prior work}
+Jiang, Ma and Zhang~\cite{jmz} characterize the tight ratio by simultaneous coverage of quantile layers. They ask whether its infimum over horizons equals its limiting value. ORd\H{o}s Problem~58, contributed by Will Ma~\cite{ordos}, asks for monotonicity at adjacent horizons. Fang~\cite{fang} proves strict comparison with the limiting value for two selections.
+
+Our earlier proof~\cite{all} gives the coefficient $1/1000$ in place of $1/400$ at all capacities and horizons. A sharper estimate~\cite{moment} gives $23/20000$. The first three increments admit separate arguments~\cite{early}. In the present paper the improvement applies for $1\le M\le12$. There is no upper restriction on $k$. We use the one-, two- and three-choice results of~\cite{one,pair,three} for small capacities.
+
+Piecewise affine approximation of value functions using dual information is classical in stochastic dynamic programming, as in the decomposition method of Pereira and Pinto~\cite{pereira}. In the deletion problem, Section~5 of~\cite{all} first constructs a convex solution of an implicit recursion and bounds it by a grid computation. Our proof works directly with all affine functions below the samples. The slope average in that proof already occurs in a derivative calculation. Section~5 and Appendix~B of~\cite{all} also extend cutoff tests, enlarge displacements, compare powers and remove a current height from its own interpolation. Here we propagate affine functions below arbitrary upper samples without first constructing an exact value function. Sections~\ref{method} and~\ref{finite} give a self-contained proof of this comparison. The application uses the cited calibration, loss and small-capacity estimates. The accompanying Lean project includes proofs of these inputs.
+
+\section{The cost of one deletion}\label{deletion}
+Here $M\ge2$. Write $r=v_{k,N}$ and $C=k(1-r)$. Use upper quantiles, so smaller ranks are better. The following facts about calibration and the support cut are Lemma~2.1 of~\cite{all}. We state the parts used here.
+
+\begin{lemma}[Calibration]\label{calibration}
+There is a policy making exactly $k$ selections and a number $p_*\in(0,1)$ with the following properties. A visit is live when at least one slot remains. A live visit is forced if all remaining observations must be selected to fill the slots. Other live visits are interior. Visits are indexed by the past binary decisions.
+\begin{enumerate}
+\item At each live visit there is a probability law of a label $P$. Pooled with the probabilities of the visits, these laws sum to $Nr\,\Be(k,M)$.
+\item At an interior visit of positive probability, the selection probability $p$ is the conditional mean of $P$ and satisfies $0<p\le p_*$. The interior labels are at most $p_*$ and the forced labels are at least $p_*$, almost surely.
+\item Over the forced visits the expected sum of $1-P$ is $C$. In particular, for $Q\sim\Be(k,M+1)$,
+\begin{equation}\label{tail}
+ C=Mr\Prb(Q>p_*).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+The equality in~\eqref{tail} follows by weighting the pooled measure by $1-P$. There is no atom at the cut. The policy and labels can be fixed before a shorter law is specified. For the latter law the uniform rank can be recovered by independent tie splitting.
+
+Let $b$ be the remaining number of rejections. The auxiliary state $y$ is initially $M$. At a visit with selection probability $p$ set $\eta=1-p$ and
+\begin{equation}\label{feedback}
+ f_M(w)=(M-1)(w/M)^{M/(M-1)},\qquad 0\le w\le M .
+\end{equation}
+For $y\ge\eta$ solve
+\begin{equation}\label{mix}
+ y=pw+\eta(1+z),\qquad z=f_M(w).
+\end{equation}
+The right side increases strictly from $\eta$ to $M$. The two new states are $(b,w)$ on selection and $(b-1,z)$ on rejection. For $y<\eta$ both new values of the auxiliary variable are zero. This is called clipping. After a clip that variable stays zero. On exhaustion of the slots the cost is zero. At entry to the forced suffix, where $b=0$, the cost is $y$. Denote its expectation by $Z$.
+
+\begin{proposition}[Deletion]\label{transfer}
+For each eligible shorter law $F$,
+\begin{equation}\label{perlaw}
+ M V_{k,n}(F)\ge MrP_{k,n}(F)+\mu(C-Z).
+\end{equation}
+If $C>Z$, then $v_{k,n}\ge r+(C-Z)/(Mn)$.
+\end{proposition}
+
+\begin{proof}
+We recall the splitting argument of~\cite[Proposition~2.2]{all}. At a reward height with upper probability $u$ the prophet's expected count is
+$n\E\min(u,P')$, $P'\sim\Be(k,M-1)$. This follows by integrating the probability that a rank is among the top $k$. Let $P\sim\Be(k,M)$ and $B\sim\Be(M-1,1)$ be independent and put $W=P+(1-P)B$. Then $P/W$ has law $\Be(k,M-1)$ and is independent of $W\sim\Be(n,1)$. Indeed, divide three independent unit-rate gamma variables of shapes $k,M-1,1$ by their sum. The first component has the law of $P$ and the first two sum to $W$. The ratio decompositions follow by grouping the first two or the last two gamma variables. Thus
+\[
+ nr\E\min(u,P')=Nr\E\min(P,uW).
+\]
+By calibration we can express the right side as a sum over visits. At each visit use the expectation of $\min(P,u(P+(1-P)B))$, weighted by its visit probability. Use a fresh $B$ independent of the local label at each visit.
+
+Simulate the tree with one position to skip. Conditional on the binary history alone, a skip is pending with probability $y/M$. At an interior visit satisfying~\eqref{mix}, use the following joint probabilities, with $v=w/M$.
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+ & Select real draw & Reject real draw & Skip and reject\\
+\midrule
+Pending & $pv$ & $\eta z/M$ & $\eta/M$\\
+Completed & $p(1-v)$ & $\eta(M-1-z)/M$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The row sums follow from~\eqref{mix}. Decide whether to skip before observing any real draw, then on a real visit select the top fraction of ranks prescribed by its row. Each interior visit has at least two virtual positions left. The next unused draw is independent of the past. The column sums give the original binary probabilities, and the child probabilities of a pending skip are $w/M$ and $z/M$.
+
+On $B^{M-1}\le v$, the integrals of $P$ and $(1-P)B$ are $pv$ and $\eta z/M$. The complementary integrals are the first two entries of the second row. In either row the minimum of the integrated quantities for selection and level coverage is at least the integral of the minimum. If $y<\eta$, skip whenever pending and select the fraction $p/(1-y/M)$ of the remaining draws at that visit. This has the same selection mass and at least the real mass of the rule with $w=0$. It also clears the skip.
+
+On exhaustion one can ignore any remaining draws. In a forced suffix select every real draw, skipping one position if still pending. If $J$ is the length of the forced suffix, taken to be zero on exhaustion, this gives expected layer coverage $u(\E J-Z/M)$. The corresponding target is at most $u(\E J-C/M)$, since $\E(1-B)=1/M$. Integration over reward heights now gives~\eqref{perlaw}. The integrals are finite by the mean assumption. Use $P_{k,n}(F)\le n\mu$ and take the infimum to obtain the last assertion.
+\end{proof}
+
+\section{An affine comparison}\label{method}
+
+Fix an integer $L\ge2$. For each $0\le b\le L$ let $S_b$ be a finite set of samples $(x,c)\in\R\times[0,\infty)$. We call the affine function $\ell(x)=s x+A$ admissible at $b$ when
+\begin{equation}\label{line}
+ 0\le s\le1,\quad A\le0,\quad
+ \ell(x)\le c\quad\text{for all }(x,c)\in S_b.
+\end{equation}
+Write $U_b$ for the pointwise supremum of the admissible functions. The zero function is admissible. Thus $0\le U_b(x)\le\max(0,x)$. Each $U_b$ is convex, nondecreasing and $1$-Lipschitz. We always require
+\begin{align}
+ x&\le c && ((x,c)\in S_0),\label{initial}\\
+ U_{b-1}(x-1)&\le c && ((x,c)\in S_b,\ 1\le b\le L).\label{base}
+\end{align}
+In particular $U_0(x)\ge x$. Shifting an admissible function at $b-1$ one unit to the right gives an admissible function at $b$ by~\eqref{base}. Hence
+\begin{equation}\label{increase}
+ U_{b-1}(x-1)\le U_b(x)\qquad(x\in\R).
+\end{equation}
+
+Fix $0<a<1$ and $a\le q\le1$. Suppose that a nonnegative charge $B(p)$ per rejection is specified on $0<p\le q$, with $B(a)=0$. Only interior probabilities $p<1$ occur. In the application $B$ vanishes identically.
+
+\begin{theorem}[Affine comparison]\label{affine}
+Assume~\eqref{initial} and~\eqref{base}. For each $1\le b\le L$, each $(x,c)\in S_b$ and each $a\le p\le q$ with $p<1$ and $x\ge1-p$, suppose there exists $G\ge0$ such that
+\begin{equation}\label{jump}
+ 1-d^L-(1-d)x\le (p+(1-p)d)G\qquad(0\le d\le1).
+\end{equation}
+For every pair of admissible functions $\ell$ at $b$ and $h$ at $b-1$, of slopes $s\le t$ respectively, require for this $G$ that
+\begin{equation}\label{hit}
+ p\ell(x-\eta G)+\eta h(x-1+p G)\le c+\eta B(p),\qquad \eta=1-p.
+\end{equation}
+Then for every $2\le M\le L$ and every finite decision tree as in Section~\ref{deletion} with interior probabilities at most $q$,
+\begin{equation}\label{bound}
+ Z\le U_L(L)+\E\sum_{\intr}(1-p)B(p).
+\end{equation}
+In particular, if $(L,c_*)\in S_L$ and $B=0$, then $Z\le c_*$.
+\end{theorem}
+
+\begin{proof}
+For a true state~\eqref{mix} put
+\[
+ d=(w/M)^{1/(M-1)},\qquad
+ w=Md^{M-1},\qquad z=(M-1)d^M=dw-d^M .
+\]
+In particular $1+z-w\ge0$ by convexity of $u^M$ at $u=d$, evaluated at one. We first show that
+\begin{equation}\label{real}
+ pU_b(w)+\eta U_{b-1}(z)\le U_b(y)+\eta B(p)
+\end{equation}
+for $a\le p\le q$ and $p<1$. Take affine functions $\ell(u)=su+A$ and $h(u)=tu+H$ admissible at $b$ and $b-1$ respectively.
+
+If $s\ge t$, the function $p\ell(u)+\eta h(u-1)$ is admissible at $b$ by~\eqref{base}. Its value at $y$ exceeds $p\ell(w)+\eta h(z)$ by $p\eta(s-t)(1+z-w)\ge0$.
+
+Suppose $s<t$. Choose
+\begin{equation}\label{slope}
+ \lambda=\frac{ps+\eta d t}{p+\eta d},\qquad
+ p(\lambda-s)=\eta d(t-\lambda).
+\end{equation}
+Then $s\le\lambda\le t$. Consider the single incoming line
+\begin{equation}\label{incoming}
+ F(u)=\lambda u+pA+\eta(H-B(p)-\lambda-(t-\lambda)d^M).
+\end{equation}
+Its intercept is at most $-\eta\lambda$. By~\eqref{mix} and~\eqref{slope},
+\[
+ F(y)=p\ell(w)+\eta(h(z)-B(p)).
+\]
+To prove admissibility, fix $(x,c)\in S_b$. If $x\le\eta$ then $F(x)\le0\le c$. Otherwise take the $G$ from the hypothesis for this sample. The difference
+\begin{align*}
+ &p\ell(x-\eta G)+\eta(h(x-1+pG)-B(p))-F(x)\\
+ &\hspace{1cm}=\eta(t-\lambda)
+ \big((1-d)x+d^M-1+(p+\eta d)G\big)
+\end{align*}
+is nonnegative by~\eqref{jump} and $d^M\ge d^L$. Now~\eqref{hit} gives $F(x)\le c$. This is the same line~\eqref{incoming} at every sample, although the tests may use different values of $G$. Taking suprema over the two affine functions proves~\eqref{real}.
+
+For $0<p<a$ keep $w,z$ fixed and set $y_a=aw+(1-a)(1+z)$. Then
+\[
+ y_a=\frac{1-a}{1-p}y+\frac{a-p}{1-p}w .
+\]
+Apply convexity to $U_b(y_a)$ and use~\eqref{real} at $a$ with $B(a)=0$. After cancellation we get~\eqref{real} at $p$, even with zero charge. On clipping the two successor potentials vanish and the incoming one is nonnegative.
+
+A backward induction on the tree now bounds the expected cost by $U_M(M)$ plus the expected charges. Indeed, at $b=0$ we have $U_0(y)\ge y$ and at exhaustion all potentials are nonnegative. In the interior use~\eqref{real}. Apply~\eqref{increase} repeatedly to bound $U_M(M)$ by $U_L(L)$.
+\end{proof}
+
+\section{Finite tests}\label{finite}
+We reduce the two tests~\eqref{jump} and~\eqref{hit} to arithmetic on samples. In the first, the test of a continuum of tangents becomes a comparison of integer powers. In the second, the two displacements can be rounded upwards independently.
+
+\begin{lemma}[Power test]\label{power}
+Let $G\ge0$ and put $X=x-(1-a)G$, $Y=x-1+aG$. Suppose either $G=1$ or
+\begin{equation}\label{powertest}
+ X>0,\qquad Y\ge0,\qquad (X/L)^L\le (Y/(L-1))^{L-1}.
+\end{equation}
+Then~\eqref{jump} holds for every $a\le p<1$ with $x\ge1-p$.
+\end{lemma}
+\begin{proof}
+For $G=1$ use $(1-d)x\ge(1-d)(1-p)$ and $d^L\ge0$. Otherwise the power test gives $Y\ge(L-1)(X/L)^{L/(L-1)}$. The expression on the right is the maximum of $dX-d^L$ over $d\ge0$. Thus $Y\ge dX-d^L$, which is~\eqref{jump} for $p=a$. Its right side is nondecreasing in $p$.
+\end{proof}
+
+\begin{lemma}[Endpoint test]\label{endpoint}
+Fix $(x,c)\in S_b$ with $b>0$, $G\ge0$, and a pair $\ell,h$ as in Theorem~\ref{affine}. For $a\le p_0\le1$ and $H_0\ge0$ let $v\ge(1-a)G$ and $w'\ge p_0 G$. Suppose
+\begin{equation}\label{stencil}
+ w'\ell(x-v)+v(h(x-1+w')-H_0)\le(v+w')c.
+\end{equation}
+Then
+\begin{equation}\label{linear}
+ (1-a)\big(h(x-1)-c-H_0+p_0G(t-s)\big)
+ \le p_0(c-\ell(x)).
+\end{equation}
+If $p_0=q$ and $H_0=0$, then~\eqref{hit} holds with zero charge throughout $a\le p\le q$, $p<1$.
+\end{lemma}
+\begin{proof}
+Write $E=h(x-1)-c-H_0\le0$ and $Y=c-\ell(x)\ge0$. For $G=0$,~\eqref{linear} follows from these signs. Otherwise inequality~\eqref{stencil} is equivalent to
+\[
+ E/w'+t-s\le Y/v.
+\]
+Decreasing $w'$ and $v$ to their indicated lower bounds preserves this inequality. Multiplication by $(1-a)p_0 G$ gives~\eqref{linear}.
+
+For $H_0=0$ inequality~\eqref{linear} holds also at $p_0=0$ by~\eqref{base}. Interpolate between $0$ and $q$ using linearity in $p_0$. For $a\le p\le q$, the coefficient $1-a$ on the left may be decreased to $1-p$, since the right side is nonnegative. Expand both lines to get~\eqref{hit}.
+\end{proof}
+
+More generally one can use several endpoints with charges and one value of $G$ for the whole sample. On each interval $[a_0,a_1]$ one tests~\eqref{linear} with coefficient $1-a_0$ at both ends. The left endpoint can inherit the test from the preceding interval by decreasing the coefficient. Interpolation gives~\eqref{hit} for charges at least the linear interpolant between the two tested charges. The test~\eqref{jump} must hold on the same interval.
+
+\begin{remark}\label{negative}
+The jump restriction is necessary for this inference. To see what happens upon dropping~\eqref{jump}, set $G=0$ everywhere and use upper samples of $(x-b)_+$ at the nonnegative integers from zero to two, for $0\le b\le2$. Here $x_+=\max(x,0)$. The conditions~\eqref{initial}, \eqref{base} and~\eqref{hit} with zero charge hold. On $[0,2]$ the envelopes equal $(x-b)_+$ by interpolation and the two admissible lines $0,x-b$. But for $M=2$, $b=1$, $p=w=1/2$, the child value $z=1/16$ gives $y=25/32$. The left side of~\eqref{real} equals $1/32$ while the right side vanishes.
+\end{remark}
+
+\subsection{Interpolation on a grid}\label{interp}
+For the rest of the paper take $L=M$ and $B=0$. Choose a positive integer $R$. At each $0\le b<M$ use the points
+\[
+ x_i=i/R,\qquad 0\le i\le I=(M-1)R.
+\]
+Their sample heights are $u_{b,i}\ge0$. Let $A_b$ be the linear interpolant of these heights, extended as the constant $u_{b,0}$ to the left of zero. Each admissible line at $b$ is bounded by $A_b$ throughout $(-\infty,M-1]$. At $b=M$ take just the sample $(M,u_{M-1,I})$.
+
+For each $i$ choose $G_i\in[0,1]$ satisfying Lemma~\ref{power} and put $v_i=(1-a)G_i$, $w_i=qG_i$. Require $x_i\le u_{0,i}$ and for $1\le b<M$ check
+\begin{align}
+ A_{b-1}(x_i-1)&\le u_{b,i},\label{zerotest}\\
+ w_i A_b(x_i-v_i)+v_i A_{b-1}(x_i-1+w_i)
+     &\le (v_i+w_i)u_{b,i}.\label{gridtest}
+\end{align}
+All arguments are in the stated domain, since $v_i\ge0$ and $w_i\le1$. Condition~\eqref{zerotest} gives~\eqref{base}. By Lemmas~\ref{power} and~\ref{endpoint}, condition~\eqref{gridtest} suffices for~\eqref{jump} and~\eqref{hit} with the indicated $G_i$. At the last sample use $G=0$, because $1-d^M\le M(1-d)$ on $[0,1]$. Both lines then satisfy the required bounds by the two terminal samples at $M$ and $M-1$. Thus
+\begin{equation}\label{cap}
+ p_*\le q\quad\Longrightarrow\quad Z\le u_{M-1,I}.
+\end{equation}
+
+To find the heights we use multiples of $1/S$ with $S=10^{12}$. Take $u_{0,i}=\lceil Sx_i\rceil/S$. Process $b$ in increasing order and, within a row, process $i$ in increasing order. In~\eqref{gridtest} the first interpolant may involve $u_{b,i}$ with weight $\theta\in[0,1]$. Moving that term to the right gives coefficient $v_i+(1-\theta)w_i\ge0$. If the coefficient is positive, divide, round up to the next allowed height and take the maximum with the rightward shift in~\eqref{zerotest}. In the zero case $G_i=0$ and~\eqref{zerotest} alone suffices. We check the original inequalities on the resulting heights. Thus a self-reference introduces no inductive assumption about the price of continuing in the same row.
+
+\section{From one grid to an interval of capacities}\label{budgets}
+For a given $M$ we use intervals $l\le k\le j$, including a final interval $k\ge l$ denoted by $j=\infty$. We will attach to each interval a positive rational number $c_*$ satisfying
+\begin{equation}\label{target}
+ c_*+D/400<C,\qquad D=\sqrt{kM/(k+M)},
+\end{equation}
+for every capacity in that interval. A test of the cutoff at its upper endpoint and one test of the loss at its lower endpoint will suffice.
+
+\begin{lemma}\label{price}
+Suppose $C>c_*$ on the interval. For a finite $j$ take $0<q\le1$ such that
+\begin{equation}\label{priceeq}
+ M\Prb(\Bin(j+M,q)<j)\le c_*.
+\end{equation}
+For $j=\infty$ set $q=1$. Then $p_*\le q$ throughout the interval.
+\end{lemma}
+\begin{proof}
+There is nothing to prove for the last interval. For finite $j$ write $T_k(x)=\Prb(\Be(k,M+1)>x)$. This is the probability of fewer than $k$ successes among $k+M$ trials of probability $x$, by representing the beta variable as an order statistic of independent uniform random variables. It is nondecreasing in $k$ by adding one trial and increasing the cutoff count by one. If $p_*>q$, then by~\eqref{tail} and $r\le1$,
+\[
+ C=MrT_k(p_*)\le MT_j(q)\le c_*,
+\]
+a contradiction.
+\end{proof}
+
+\begin{lemma}\label{loss}
+With the notation of Section~\ref{deletion},
+\[
+ C>0.145\quad(M=2),\qquad
+ C>0.202\quad(M=3,\ k\ge2).
+\]
+For $M,k\ge4$ put $d=D/M$, $e=D/k$. Then $C>D c(d,e)$, where
+\begin{equation}\label{estimate}
+ c(d,e)=0.15265+0.1175e-0.015e^2-0.1de-0.103d^2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+The first two bounds are proved in Sections~4 and~5 of~\cite{early}. The last bound is Theorem~1.1 of~\cite{moment}. All are applied to the infimum at the longer horizon. The formal proofs of the three inequalities are included in the source package.
+\end{proof}
+
+\begin{lemma}\label{monotone}
+For fixed $M\ge4$ the function
+\[
+ H(k,M)=D(c(d,e)-1/400)
+\]
+is increasing in real $k>0$.
+\end{lemma}
+\begin{proof}
+Write $x=D/M$. Then $x$ increases with $k$, $0<x\le1/2$, and $e=1/D-x$. Expanding gives
+\[
+ 10^5 H(k,M)
+ =M(15015x-11750x^2-1800x^3)+11750-7000x-\frac{1500}{Mx}.
+\]
+The derivative is at least $1915M-7000\ge660$.
+\end{proof}
+
+Thus for $M\ge4$ and $l\ge4$ we take $c_*=\lfloor S H(l,M)\rfloor/S$. By Lemmas~\ref{loss} and~\ref{monotone} this gives~\eqref{target}. For $M=2$ take $c_*=0.141$ and for $M=3$, $l=2$ take $c_*=0.19766$. The two claims follow because $D<\sqrt M$, $\sqrt2<1.5$ and $\sqrt3<1.733$.
+
+\subsection{The integer comparisons}
+All decimals specifying bounds are exact. Each line of \texttt{anc/plan.txt} gives $M,l,j,R,10^6a,10^6q$ with zero representing $j=\infty$. For finite $j$ we take $a=q$. For infinite $j$ we take $a=1-10^{-6}$. We describe the verification so that the grid construction can be checked independently.
+
+First put $u=Sc_*$. For $l,M\ge4$ define
+\begin{align*}
+ A&=15015lM(l+M)-1500M^2-10000lM-10300l^2,\\
+ B&=11750lM^2,\qquad E=10^5lM(l+M).
+\end{align*}
+Then $EH(l,M)=A\sqrt{lM/(l+M)}+B$. For the needed lower bound we check only
+\begin{equation}\label{priceint}
+ A\ge0,\qquad (Eu-BS)_+^2(l+M)\le (AS)^2lM .
+\end{equation}
+For a finite right endpoint let $P=10^6$, $Q=Pq$, $B_h=h!\,P^{j+h}$ and $R_0=Q^j$. For $1\le h\le M$ set
+\[
+ R_h=Ph R_{h-1}+j(j+1)\cdots(j+h-1)Q^j(P-Q)^h .
+\]
+Then
+\[
+ \frac{R_M}{B_M}
+ =q^j\sum_{i=0}^{M}\binom{j+i-1}{i}(1-q)^i
+ =\Prb(\Bin(j+M,q)\ge j).
+\]
+The last equality partitions the event by the time of the $j$th success. Test~\eqref{priceeq} by checking $MS B_M\le u B_M+MS R_M$.
+
+Next take $G_i$ on the lattice $10^{-9}\mathbb Z$ in $[0,1]$. A bisection starting with upper endpoint one gives a candidate satisfying the power test. For $G_i<1$ compare the two powers in~\eqref{powertest} by clearing positive denominators, checking the signs first.
+For interpolation write $T=10^{15}$ and express the nonnegative part of the argument in grid units as $m/T$. The denominators divide $T$ by the choices of the price and jump lattices. Write $m=T\nu+r_0$, $0\le r_0<T$. The exact scaled interpolation rule is
+\[
+ ST A_b(m/(RT))=(T-r_0)S u_{b,\nu}+r_0 S u_{b,\nu+1}.
+\]
+At the final node omit the second term. Check~\eqref{zerotest} and~\eqref{gridtest} by clearing denominators. Finally compare the integer $S u_{M-1,I}$ with $u$.
+
+\begin{table}
+\caption{Coverage of the grids. The third column gives the first capacity of the unbounded interval. The last column is the minimum of $S(c_*-u_{M-1,I})$ over all intervals in the row.}\label{results}
+\centering
+\begin{tabular}{rrrrr}
+\toprule
+$M$ & Intervals & First capacity & Tests~\eqref{gridtest} & Minimum\\
+\midrule
+2 & 1 & 1 & 33 & 2220229847\\
+3 & 1 & 2 & 4098 & 79466722\\
+4 & 4 & 41 & 858 & 95704165\\
+5 & 5 & 64 & 2020 & 104281691\\
+6 & 7 & 100 & 3685 & 9461955\\
+7 & 8 & 130 & 6096 & 78779461\\
+8 & 10 & 160 & 9282 & 64505822\\
+9 & 12 & 250 & 13152 & 44153318\\
+10 & 14 & 250 & 18756 & 52106641\\
+11 & 16 & 200 & 25960 & 82650109\\
+12 & 15 & 200 & 33561 & 130100973\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}\label{range}
+If $M=2$ and $k\ge1$, $M=3$ and $k\ge2$, or $4\le M\le12$ and $k\ge4$, then $C-Z>D/400$.
+\end{proposition}
+\begin{proof}
+The integer comparisons give Table~\ref{results}. There are $93$ grids. The successive lower endpoints are one more than the preceding finite upper endpoint, and every row ends in an unbounded interval. There are $15327$ tests of the initial height and jump, and $117501$ tests of each of~\eqref{zerotest} and~\eqref{gridtest}. The least excess of the proposed cap over the final grid height is $9461955/10^{12}$. For each applicable pair~\eqref{target} holds. Lemma~\ref{price} and~\eqref{cap} yield $Z\le u_{M-1,I}\le c_*$. Combining the inequalities gives the result.
+\end{proof}
+
+\section{Proof of the adjacent comparison}
+\begin{proof}[Proof of Theorem~\ref{main}]
+In the ranges of Proposition~\ref{range}, apply Proposition~\ref{transfer} to get~\eqref{drop}. The argument is uniform in the shorter law. We record the estimates for the remaining pairs.
+
+For $M=1$ we have $n=k$, $D<1$ and by~\cite[Theorem~1.1]{early}
+\[
+ v_{k,k}-v_{k,k+1}\ge\frac{3}{512(k+1)}>\frac{1}{400k}.
+\]
+For $k=1$ we have $M=n$, $D<1$ and the gap is greater than $1/(100n^2)$ by~\cite[Theorem~1.1]{one}.
+
+Let $k=2$ and $4\le M\le12$. Thus $5\le n\le13$. We use the two-sided estimates of~\cite[Section~3]{pair}. The numbers $h_i\in[1,3/2]$ there satisfy, for $5\le i\le14$,
+\[
+ h_i-\frac{0.33}{i^2}\le\frac1{v_{2,i}}\le h_i+\frac{0.01}{i^2},
+ \qquad N^2(h_N-h_n)\ge0.38 .
+\]
+Write $y=1/v_{2,n}$, $z=1/v_{2,N}$. Both are at most two. As $N^2/n^2<2$, one obtains $N^2(z-y)\ge0.38-0.33-0.02=0.03$. Hence
+\[
+ v_{2,n}-v_{2,N}=\frac{z-y}{yz}\ge\frac{1}{135N^2}.
+\]
+This implies~\eqref{drop} because $D<3/2$ and $400n(n-1)>(3/2)135(n+1)^2$ for $n\ge5$. For $k=3$ and $4\le M\le12$, we have $M=n-2$, $D<2$ and the gap exceeds $1/(8n(n-2))$ by~\cite[Theorem~1.1]{three}. This proves~\eqref{drop}.
+
+For~\eqref{segment}, put $x=\sqrt{1-k/(n+1)}$, $y=\sqrt{1-k/(n+2)}$. Since $0<x\le y$,
+\[
+ 2nx(y-x)\le(n+2)(y^2-x^2)=1-x^2\le(1-x)(1+y).
+\]
+Clearing denominators gives
+\[
+ \frac{2}{n(1+x)}-\frac{2}{(n+1)(1+y)}
+ \le\frac{1}{n(n+1)x}.
+\]
+Multiply by $\sqrt k/400$ and sum~\eqref{drop} from $n$ through $s-1$.
+
+Finally, for any fixed seed space the reward of each admissible randomized policy is bounded by the Bellman optimum by conditioning on the seed. A deterministic measurable maximizing rule attains that optimum. Thus the values appearing throughout are unchanged by the seed space.
+\end{proof}
+
+\section{Verification and limitations}\label{verification}
+The verification of the grids depends only on the inequalities printed in Sections~\ref{finite} and~\ref{budgets}. The submission includes the integers and their generation rules. In a clean extraction use Python~3.8 or later with the standard library.
+\begin{verbatim}
+python3 -I -B anc/generate.py
+python3 -I -B anc/read.py
+\end{verbatim}
+The first program constructs the grids from the interval endpoints and checks the comparisons. The second reads the packed numerals from the declarations in the submission. It uses rational interpolation and the ordinary binomial sum in~\eqref{priceeq}. It checks the terminal conditions and the original inequalities after all rounding. As tests of sensitivity, the program decreases each finite cutoff by one unit of its lattice and each height strictly above its baseline by one unit of the height lattice, one entry at a time. It also evaluates Remark~\ref{negative}.
+
+For a formal proof run \texttt{sh anc/verify.sh} with Lean~4.19.0 and the Mathlib revision pinned in the package. The application in \texttt{anc/Check.lean} takes the infimum over probability laws of the ratio of two expectations. Its numerator is the optimal expected reward over measurable online decisions and its denominator integrates the maximum over subsets of exactly $k$ coordinates of the i.i.d.\ word. For nonnegative rewards this maximum agrees with the one over subsets of size at most $k$. The application also checks the statement for arbitrary independent private randomness.
+
+The proof includes calibration, the reduction to deletion cost, the loss bound and its two-variable verification, the small-capacity estimates, the real interpolation argument and the integer comparisons. It verifies the latter by kernel reduction on explicit naturals. The same integer represents an entire row by using successive digits in base $2^{64}$. A decoded row need only pass the stated tests. No correctness assertion about the generation algorithm is required.
+
+The bound in Theorem~\ref{main} is limited to the first twelve increments. Theorem~\ref{affine} holds for every finite $L$, but the data here do not supply the coefficient $1/400$ for general $M$. Nor does the argument identify the best uniform coefficient. The earlier all-horizon estimates in~\cite{all,moment} use additional numerical comparisons outside the formal proof of the present theorem.
+
+\begin{thebibliography}{99}
+\bibitem{three}
+N. Abdul-Hadi, \emph{A verified comparison of adjacent horizons for three i.i.d.\ prophet selections}, \replay{three-choice-kernel/three.pdf}{preprint}, revision 2124971, 2026.
+\bibitem{all}
+N. Abdul-Hadi, \emph{Strict horizon monotonicity for the multi-unit i.i.d.\ prophet inequality}, \replay{monotonicity/monotonicity.pdf}{preprint}, revision 2124971, 2026.
+\bibitem{early}
+N. Abdul-Hadi, \emph{The first three horizon increments in multi-unit i.i.d.\ prophet inequalities}, \replay{early-steps/early.pdf}{preprint}, revision 2124971, 2026.
+\bibitem{pair}
+N. Abdul-Hadi, \emph{A formal proof of strict horizon monotonicity for two i.i.d.\ prophet selections}, \replay{two-choice-kernel/two.pdf}{preprint}, revision 2124971, 2026.
+\bibitem{one}
+N. Abdul-Hadi, \emph{Adjacent differences and a second-order expansion for the i.i.d.\ prophet constants}, \replay{one-choice-kernel/one.pdf}{preprint}, revision 2124971, 2026.
+\bibitem{moment}
+N. Abdul-Hadi, \emph{A fourth-degree bound for stopped binomial sums and a sharper i.i.d.\ prophet inequality}, \href{https://github.com/nazeeh111/open-mathematics/blob/74c395cba4a63e1dfa66e51277b30474ce346b36/problems/22-multi-unit-prophet-inequality/stopped-moment/moment.pdf}{preprint}, revision 74c395c, 2026.
+\bibitem{fang}
+Y. Fang, \emph{The infinite horizon is worst for the two-choice i.i.d.\ prophet inequality}, \href{https://hexagonmath.org/pdf/2612.00548v1}{hexagon:2612.00548v1}, 2026.
+\bibitem{jmz}
+J. Jiang, W. Ma and J. Zhang, \emph{Tightness without counterexamples: A new approach and new results for prophet inequalities}, Math. Oper. Res. \textbf{51} (2026), no.~2, 956--987. \href{https://doi.org/10.1287/moor.2023.0221}{doi:10.1287/moor.2023.0221}.
+\bibitem{ordos}
+ORd\H{o}s Problems, \emph{Monotonicity in $T$ of the tight $k$-unit IID prophet ratio}, \href{https://ordos-problems.github.io/problems/kunit-prophet-iid-monotonicity-in-T.html}{Problem~58}, contributed by W. Ma.
+\bibitem{pereira}
+M. V. F. Pereira and L. M. V. G. Pinto, \emph{Multi-stage stochastic optimization applied to energy planning}, Math. Programming \textbf{52} (1991), 359--375. \href{https://doi.org/10.1007/BF01582895}{doi:10.1007/BF01582895}.
+\end{thebibliography}
+\end{document}

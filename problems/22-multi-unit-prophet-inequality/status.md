@@ -103,3 +103,7 @@ The [proof for matched laws](layer-matching/formal/) covers the exact classifica
 ## Uniform estimate and per-law dual, 15 December 2026
 
 The [stopped-moment preprint](stopped-moment/moment.pdf) improves the uniform adjacent coefficient to $23/20000$. Its [formal application](stopped-moment/anc/Check.lean) verifies the stronger loss bound in the product experiment and an alternative uniform transfer. The [proof record](stopped-moment/review.md) identifies the earlier numerical bounds needed for the adjacent theorem. These are results on this branch. The public [ORdős problem record](https://github.com/ordos-problems/ordos-problems.github.io/blob/main/api/problems/kunit-prophet-iid-monotonicity-in-T.json) is maintained separately.
+
+## First twelve steps at every capacity, 15 December 2026
+
+For $k\le T<k+12$, the [affine bound](affine-bounds/affine.pdf) gives a strict drop exceeding $D/(400MT)$ with $M=T+1-k$ and $D^2=kM/(T+1)$. The [formal application](affine-bounds/anc/Check.lean) includes both adjacent and summed comparisons. [Exact checks and review](affine-bounds/review.md)

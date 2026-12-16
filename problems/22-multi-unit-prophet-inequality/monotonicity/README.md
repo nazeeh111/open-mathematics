@@ -12,6 +12,8 @@ This gives an affirmative answer to [ORdős Problem 58](https://github.com/ordos
 
 The [subsequent stopped-moment estimate](../stopped-moment/moment.pdf) improves $1/1000$ to $23/20000$ with a strict inequality. This improvement uses the separate deletion-cost bounds in Sections 4–6 of the present paper. The [proof and checks](../stopped-moment/) include a direct dual argument for every shorter law.
 
+For $1\le M\le12$ the [affine method](../affine-bounds/) gives a [complete Lean proof](lean/Prophet58/AffineComplete.lean) with constant $1/400$ at every capacity. It applies directly to upper samples of the cost and avoids constructing an exact solution of the implicit recursion in Section 5.
+
 The laws can vary between the two infima. For example, for the uniform law on $\{0,1,2\}$ with two selections the ratio **increases** from $117/125$ to $16/17$ between horizons four and five.
 
 For one choice a [second-order expansion](../one-choice-kernel/one.pdf) gives $\lim_{T\to\infty}T^2(v_{1,T}-v_{1,T+1})\in(0.243548,0.243549)$. A [complete Lean proof](lean/Prophet58/MeshComplete.lean) gives the finite bound $v_{1,T}-v_{1,T+1}>1/(100T^2)$ at every $T\ge1$.

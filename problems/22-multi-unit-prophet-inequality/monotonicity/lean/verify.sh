@@ -46,6 +46,19 @@ for name, data in parts.items():
     if path.read_bytes() != data.encode('utf-8'):
         raise SystemExit(f'{path} does not match the subdivision')
 PYTHON
+python3 -I -B - <<'PYTHON'
+from pathlib import Path
+from runpy import run_path
+folder = Path('../../affine-bounds/anc')
+parts = dict(run_path(str(folder/'generate.py'))['render']())
+parts['AffineData'] = run_path(str(folder/'merge.py'))['render']()
+if len(parts) != 28:
+    raise SystemExit('expected 28 affine data modules')
+for name, data in parts.items():
+    path = Path('Prophet58')/(name+'.lean')
+    if path.read_bytes() != data.encode('utf-8'):
+        raise SystemExit(f'{path} differs from the affine grid')
+PYTHON
 lake build
 lake env lean --version
 python3 -I -B - <<'PY'

@@ -20,7 +20,7 @@ Use Lean 4.19.0 and the committed [Lake manifest](lake-manifest.json). Mathlib i
 sh verify.sh
 ```
 
-The script compares the two general data modules with the archived scalar outputs. It also regenerates the one-choice knot data, the 19 two-choice data modules, the 51 three-choice data modules, the 400 coefficients in the large-budget comparison and 39 subdivision modules in the stopped-moment estimate. It compares each file byte for byte. It builds the library, checks [the acceptance file](Acceptance.lean), and rejects axiom reports containing anything outside `propext`, `Classical.choice` and `Quot.sound`. No problem-specific postulates, proof holes or native decision axioms are used. The table proofs use `decide +kernel`. The input integers are definitions. The script does not run the C++ computations that generated them.
+The script compares the two general data modules with the archived scalar outputs. It also regenerates the one-choice knot data, the 19 two-choice data modules, the 51 three-choice data modules, the 400 coefficients in the large-budget comparison 39 subdivision modules in the stopped-moment estimate and 28 affine data modules. It compares each file byte for byte. It builds the library, checks [the acceptance file](Acceptance.lean), and rejects axiom reports containing anything outside `propext`, `Classical.choice` and `Quot.sound`. No problem-specific postulates, proof holes or native decision axioms are used. The table proofs use `decide +kernel`. The input integers are definitions. The script does not run the C++ computations that generated them.
 
 The [joint check](verify_joint.py) runs the same examples and signature checks and computes the union of axiom dependencies using Lean's built-in traversal of the checked environment. It visits shared proofs once. After `lake build`, run `python3 -I -B verify_joint.py`. The [dependency record](../verified/lean.txt) includes individual `#print axioms` results for the declarations in the acceptance file. When extending the library, the individual reports from the preceding revision apply to unchanged imports. New reports come from direct checks of the standalone application against the same sources. The joint traversal covers the entire combined list, and `sh verify.sh` reprints the individual reports from scratch.
 
@@ -90,6 +90,14 @@ With `import Prophet58.BulkComplete` let $M=T+1-k$ and $D=\sqrt{kM/(T+1)}$. The 
 ## Matched laws and fixed-law ratios
 
 With `import Prophet58.MatchFixed` the theorem `Match.ratio_classification` proves that matching the expected capped count at every nonnegative height compares all optimal ratios for $1\le k\le n<N$ precisely when $n=k$ or $k=1$ and $n\mid N$. Theorem `Match.strict_increase` produces witnesses on three common values otherwise. Theorem `Match.fixed` proves the uniform contraction of the regret for one law held fixed through all horizons above capacity. See the [direct statements and the verification scope](../../layer-matching/formal/) for this [article](../../layer-matching/layers.pdf).
+
+## The first twelve steps
+
+Import `Prophet58.AffineComplete` for `IID.affine_gap`, `IID.affine_seeded` and `IID.affine_finite`. They give the strict comparison with coefficient $1/400$ and its sum on any subinterval of the first twelve steps.
+
+* [AffineStep](Prophet58/AffineStep.lean), [AffineMenu](Prophet58/AffineMenu.lean) and [AffineProgram](Prophet58/AffineProgram.lean) propagate affine functions bounded above at all samples.
+* [AffineTable](Prophet58/AffineTable.lean), [AffineRule](Prophet58/AffineRule.lean) and [AffineVerified](Prophet58/AffineVerified.lean) give the meaning of the integer tests. [AffineData](Prophet58/AffineData.lean) joins all 93 grids. [AffineSpan](Prophet58/AffineSpan.lean) covers the unbounded intervals.
+* [AffineFinish](Prophet58/AffineFinish.lean) joins the grids to the remaining edge cases. The [application](../../affine-bounds/anc/Check.lean) includes both bounds in the seeded and deterministic models. [Paper](../../affine-bounds/affine.pdf) · [Reproduction](../../affine-bounds/)
 
 ## Stopped moment and a uniform dual transfer
 

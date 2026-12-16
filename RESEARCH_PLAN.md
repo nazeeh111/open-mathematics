@@ -378,6 +378,8 @@ Work in nazeeh111/open-mathematics under problems/21-hebbian-learning-stability.
 
 ### 22. Multi-unit prophet inequality
 
+**15 December 2026.** The [affine comparison](problems/22-multi-unit-prophet-inequality/affine-bounds/affine.pdf) proves a larger adjacent gap for $k\le T<k+12$ at every capacity. The coefficient is $1/400$ in the normalization of the stopped-moment bound. The [Lean proof](problems/22-multi-unit-prophet-inequality/monotonicity/lean/Prophet58/AffineComplete.lean) includes every integer test and the sum of the bounds on any subinterval of the twelve steps. [LaTeX](problems/22-multi-unit-prophet-inequality/affine-bounds/affine.tex) · [Source archive](problems/22-multi-unit-prophet-inequality/affine-bounds/arxiv.tar.gz) · [Verification](problems/22-multi-unit-prophet-inequality/affine-bounds/review.md)
+
 **15 December 2026.** The [stopped-moment bound](problems/22-multi-unit-prophet-inequality/stopped-moment/moment.pdf) improves the uniform coefficient from $1/1000$ to $23/20000$. More precisely,
 $$
 v_{k,T}-v_{k,T+1}>\frac{23}{20000T}\sqrt{\frac{k}{(T+1)(T+1-k)}}\qquad(1\le k\le T).

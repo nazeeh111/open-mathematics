@@ -112,6 +112,18 @@ example (k N : ℕ) (hk : 4 ≤ k) (hn : k+4 ≤ N) :
   fail_if_success exact IID.moment_loss hk larger
   exact IID.moment_loss hk hn
 
+example (k n : ℕ) (hk : 1 ≤ k) (ht : k ≤ n) (hu : n < k+12) :
+    1/(400*(n:ℝ))*Real.sqrt (k/(((n:ℝ)+1)*((n:ℝ)+1-k))) <
+      IID.ratioInf k n-IID.ratioInf k (n+1) := by
+  have weak : n < k+13 := by omega
+  fail_if_success exact IID.affine_gap hk ht weak
+  exact IID.affine_gap hk ht hu
+
+#check IID.affine_scaled
+#check IID.affine_gap
+#check IID.affine_seeded
+#check IID.affine_finite
+
 #check IID.moment_loss
 #check IID.moment_seeded
 #check IID.dual_every_law
@@ -489,3 +501,52 @@ example (k N : ℕ) (hk : 4 ≤ k) (hn : k+4 ≤ N) :
 #print axioms Prophet58.Moment.deletion
 #print axioms Prophet58.IID.moment_loss
 #print axioms Prophet58.IID.moment_seeded
+
+#print axioms Prophet58.Calibration.comparison
+#print axioms Prophet58.Band.checked00
+#print axioms Prophet58.Trio.checked00
+#print axioms Prophet58.First.drop
+#print axioms Prophet58.Affine.convex
+#print axioms Prophet58.Affine.lift_pair
+#print axioms Prophet58.Affine.shift
+#print axioms Prophet58.Affine.crossing
+#print axioms Prophet58.Affine.propagate
+#print axioms Prophet58.Affine.parametrization
+#print axioms Prophet58.Affine.origin
+#print axioms Prophet58.Affine.Program.envelope
+#print axioms Prophet58.Affine.Program.bound
+#print axioms Prophet58.Affine.stencil.tested
+#print axioms Prophet58.Affine.interpolate_test
+#print axioms Prophet58.Affine.one_knot
+#print axioms Prophet58.Affine.free_bound
+#print axioms Prophet58.Affine.Grid.Data.pass
+#print axioms Prophet58.Affine.Grid.Data.usable
+#print axioms Prophet58.Affine.Grid.Data.total
+#print axioms Prophet58.Affine.next_rejection
+#print axioms Prophet58.Affine.next_selection
+#print axioms Prophet58.Affine.tail_anti
+#print axioms Prophet58.Affine.tail_mono
+#print axioms Prophet58.Affine.Grid.exact_mass
+#print axioms Prophet58.Affine.Grid.integral_price
+#print axioms Prophet58.Affine.Grid.cutoff
+#print axioms Prophet58.Affine.Grid.cost_bound
+#print axioms Prophet58.Affine.allowed_mono
+#print axioms Prophet58.Affine.Grid.margin_bound
+#print axioms Prophet58.Affine.Grid.margin_all
+#print axioms Prophet58.Affine.Grid.second
+#print axioms Prophet58.Affine.Grid.third
+#print axioms Prophet58.Affine.transfer
+#print axioms Prophet58.Affine.pairwise_gap
+#print axioms Prophet58.Affine.two
+#print axioms Prophet58.Affine.three
+#print axioms Prophet58.Affine.Grid.apply_span
+#print axioms Prophet58.Affine.Grid.join
+#print axioms Prophet58.Affine.Grid.assemble
+#print axioms Prophet58.Affine.Grid.cover_all
+#print axioms Prophet58.Affine.original
+#print axioms Prophet58.Affine.segment
+#print axioms Prophet58.Affine.initial
+#print axioms Prophet58.IID.affine_scaled
+#print axioms Prophet58.IID.affine_gap
+#print axioms Prophet58.IID.affine_seeded
+#print axioms Prophet58.IID.affine_finite
