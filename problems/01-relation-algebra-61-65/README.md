@@ -1,5 +1,10 @@
 # A 21-point representation of relation algebra 61₆₅
 
+> **Status for citation (2026-12-16).** The distance relations of the line graph of the Heawood graph represent the relation algebra 61₆₅ on 21 points. This answers Question 7.2 of Atkins (arXiv:2605.14190) in the negative, since Atkins gave a 27-point representation and asked whether it is the smallest. We have high confidence in the result: all 7,056 product cases pass the repository's checker and an independent checker. A Lean 4 formalization (RA6165.smaller_than_27) is included; an independent clean rebuild is pending. The minimal number of points is not determined. This is an unrefereed preprint.
+>
+> Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/01-relation-algebra-61-65) · Paper: [paper.pdf](paper.pdf) (blob `8e47f68`) · [Lean theorem](lean/RelationAlgebra6165.lean) · [Checker](verify.py) · [How to cite](#cite)
+
+
 **27 is not minimal.** Color pairs of flags of the Fano plane by distance in the line graph of its incidence graph. The four distance classes have exactly the atom products of 61₆₅. The 21 flags give an upper bound of 21 on the minimum. Whether any base of size at most 20 works remains outside the result.
 
 [Paper (PDF)](paper.pdf) · [LaTeX source](paper.tex) · [Lean theorem](lean/RelationAlgebra6165.lean) · [Portfolio](https://nazeeh111.github.io/research/relation-algebra-61-65/)
@@ -43,3 +48,15 @@ Before starting the searches, we checked Atkins’s version history, the questio
 - The graph and its Cayley description on the group of order 21 are previously published. The contribution here is identifying the distance coloring as a counterexample to 27-point minimality, explicitly computing its complete product table, and supplying reproducible and computer-checked certificates and a Lean formalization. [Abdollahi, van Dam and Jazaeri, Example 5.7](https://doi.org/10.1007/s10623-016-0209-4)
 
 A Lean 4 formalization (RA6165.smaller_than_27) is included; an independent clean rebuild is pending. The construction is computer-checked: all 7,056 product cases, independently rechecked. This is a repository and GitHub Pages research note. No journal or conference submission or peer review is claimed.
+
+## Cite
+
+```bibtex
+@misc{AbdulHadi2026RelationAlgebra61,
+  author       = {Nazeeh Abdul-Hadi},
+  title        = {A 21-point representation of the relation algebra $61_{65}$},
+  year         = {2026},
+  howpublished = {Unrefereed preprint, GitHub repository nazeeh111/open-mathematics, commit a74b35411980e7a84a0ff5a30eed9ea5ec312ae7},
+  url          = {https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/01-relation-algebra-61-65}
+}
+```
