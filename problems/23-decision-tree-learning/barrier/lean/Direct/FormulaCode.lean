@@ -114,7 +114,7 @@ theorem name_bound (I : Type) [Fintype I] (w : ℕ) :
 abbrev Class (I : Type) (w : ℕ) := {f : Fn I // Narrow w f}
 
 omit [DecidableEq I] in
-theorem class_bound (I : Type) [Fintype I] (w : ℕ) :
+theorem class_bound (I : Type) [Fintype I] (w : ℕ) [Fintype (Class I w)] :
     Fintype.card (Class I w) ≤ 2^bits (Fintype.card I) w := by
   choose code eq using fun f : Class I w => name_exists f.property
   have inj : Function.Injective code := by
