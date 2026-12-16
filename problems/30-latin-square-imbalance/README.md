@@ -9,6 +9,14 @@
 
 [Preprint](imbalance.pdf) · [arXiv source bundle](imbalance-arxiv.zip) · [LaTeX](paper/imbalance.tex) · [Lean statements](lean/Acceptance.lean) · [Research index](../../RESEARCH_PLAN.md#m30)
 
+## Partial results on prescribing distances
+
+[Prescribing distances on almost all row pairs](intervals/near/near.pdf) gives one Latin square at each sufficiently large order, with any one even distance within $n$ of the mean on all but $O(n(\log n)^C)$ pairs. This includes each endpoint in the question. A variant agrees with the endpoint pattern of a regular graph up to that many exceptions.
+
+[Prescribed row distances and column intervals](intervals/intervals.pdf) treats single cyclic squares, exact averages and necessary conditions. One cyclic square realizes an endpoint on all but $O(n\log\log\log n/\log n)$ nonzero shifts at every sufficiently large eligible order. On a different set of $n/3-O(1)$ shifts up to sign, endpoints may be chosen independently.
+
+Large errors remain on excluded pairs. The full attainment question and the order-88 case remain open. See [both source bundles, reproducible tests, Lean coverage and credits](intervals/).
+
 ## What equality requires
 
 For symbol $s$ in row $r$, let $p(r,s)$ be its column, numbered from zero. Put

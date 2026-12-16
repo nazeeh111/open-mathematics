@@ -1,0 +1,375 @@
+\subsection{Shorter sums on intervals}\label{s:shorter}
+
+The remaining $O(\sqrt n)$ error is an entrywise one.
+We will reduce it by using shorter signed sums, with the
+rank gap kept at one. We first need a local version of
+Lemma~\ref{l:windows} in which the random inputs are
+restricted to an interval.
+
+Let $L^2\le k\le n/L^4$ and put $d=8k$. On the cycle of
+length $d$ write $*$ for cyclic convolution without a
+normalizing factor. Use
+\[
+ P=\lceil 1000L\rceil,\qquad
+ \psi(r)=\cos^{2P}(\pi r/d),\qquad T=\{-k,\ldots,k\}.
+\]
+Then $\psi$ has Fourier support in $[-P,P]$, is bounded
+below by a positive absolute constant on $|r|\le k/\sqrt L$,
+and is at most $n^{-20}$ outside $T$ using centered residues.
+The bounds follow by expanding the cosine power and using
+$\cos x\le\exp(-x^2/2)$ on $[0,\pi/2]$ and
+$\log\cos x=-x^2/2+O(x^4)$ at zero.
+
+\begin{lemma}\label{l:taper}
+Let $R=\lceil L^{22}\rceil$, and let $g_i$ be $R$ independent
+standard real Gaussian vectors of length $d$. For an interval
+$J$ of $k$ indices, with failure probability $O(n^{-6})$
+we have for every real $y$ on this cycle
+\begin{equation}\label{e:taper}
+ \frac1{Rk}\sum_{i=1}^R\sum_{x\in J}
+    |((\one_T\psi g_i)*y)(x)|
+ \ge \frac{c_8}{L^{3/2}}\|y_J\|_2 - L^{-6}\|y\|_2 .
+\end{equation}
+Products of functions before convolution are pointwise.
+\end{lemma}
+
+\begin{proof}
+We may take $\|y\|_2=1$. First use $\psi$ without cutting it
+off. Use the independent Gaussian projections onto real
+frequency groups as in Lemma~\ref{l:windows}. For a group
+$h$ let $B_h$ be the frequencies within $P$ of either of
+its frequencies, including both signs, and let
+$\beta_h=\|\widehat y_{B_h}\|_2$. We have
+$\sum_h\beta_h^2\ll P$, since a frequency appears in
+$O(P)$ such sets. Order the groups by decreasing $\beta_h$.
+
+At the step starting at index $p=1,2,4,\ldots$, use groups
+$p$ through $2p-1$, stopping at the end. Add their Gaussian
+projections to the prefix already used and evaluate the mean
+of absolute values on the left of \eqref{e:taper}. Given
+the prefix projections, the conditional expected value after
+this step is at least the preceding value, by Jensen. It is
+also at least the expected value using the current block
+alone, by symmetry and convexity. Its fluctuation about that
+conditional expectation has Gaussian tails with Lipschitz
+constant at most
+\[
+ \sqrt{d/(Rk)}\,\max_{h\ \text{in the block}}\beta_h
+       \ll\sqrt{P/(pR)} .
+\]
+Indeed after multiplication by $\psi$, the current projections
+are supported in Fourier space on the union of their $B_h$.
+Multiplication costs at most one in Euclidean norm, and
+convolution by $y$ restricted to those frequencies costs at
+most $\sqrt d$ times the indicated maximum. Use
+Cauchy--Schwarz for the average.
+
+With failure probability $O(n^{-7})$, simultaneously over
+all choices of $y$ and steps, the loss below each of these
+two lower bounds is at most $L^{-8}$. Here are the net
+details. For fixed sets of prefix and current groups only
+the restriction of $\widehat y$ to the union of their
+$B_h$ matters. Its real dimension is $O(pP)$. Take
+$n^{-5}$-nets inside the admissible restrictions, retaining
+the bound on the current $\beta_h$. Including all choices
+of these sets there are $\exp(O(pP L))$ tests. The
+conditional Gaussian bound at error $L^{-8}/2$ costs
+$2\exp(-\Omega(Rp/(P L^{16})))$ per test. This permits the
+union bound. For the net extension use
+$R^{-1}\sum_i\|g_i\|_2^2\le2d$ as before. Parseval gives
+an $O(\sqrt d)$ Lipschitz bound in $y$ both for the sample
+averages on any prefix and for the expected block averages.
+This proves the simultaneous assertion.
+
+The expectation for the full Gaussian vectors before
+truncation is
+\[
+ \frac{\sqrt{2/\pi}}{k}
+   \sum_{x\in J}\left(\sum_r\psi(r)^2 y(x-r)^2\right)^{1/2}
+ \gg L^{-1/2}\|y_J\|_2 .
+\]
+Indeed restrict $x-r$ to $J$, bound each resulting square
+root below by its square divided by $\|y_J\|_2$ when nonzero,
+and count at least a constant times $k/\sqrt L$ nearby
+$x\in J$ per index in $J$. The sum of the expected
+block averages is at least the full expectation. At least
+one of the $O(L)$ blocks therefore gives the required lower
+bound, which later steps can diminish by at most $O(L^{-7})$
+in total. Finally removing the part outside $T$ costs
+$O(n^{-20}\sqrt d)$ by Cauchy--Schwarz on the same
+Gaussian norm event. This proves the lemma.
+\end{proof}
+
+\subsection{Realizing short signed sums by ranks}
+
+Use the cyclic distance to zero $|x|_n=[x]$. Fix nonzero
+$a,b\in\Z/n\Z$ with $|a|_n>2k$. The potential outer
+pairs are $r,r+a$ for $r\in T$. For every $x$ with
+$x,x+b$ both outside $T\cup(T+a)$ take a potential inner
+edge $x,x+b$. We will take $b$ nonantipodal. Split the inner
+edges into at most three matchings by greedy coloring.
+Write
+\[
+ y(x)=f(x)-f(x+b)-f(x-a)+f(x+b-a).
+\]
+For an interval $J$ of $k$ possible starts $x$, write
+$J^+=J+T$. We call $J$ usable if all its starts give
+potential inner edges.
+
+\begin{lemma}\label{l:local}
+For fixed $a,b,k$ as above there is a collection of
+$O(RM)$ reference permutations, $M=\lceil L^{16}\rceil$,
+permitting independent signed changes on inner edges.
+For every test $f$ their total absolute projection on the
+edges starting in a usable $J$, summed over the collection,
+is at least
+\begin{equation}\label{e:local}
+ RM k\left(\frac{c_9}{L^{5/2}}\|y_J\|_2
+                 -L^{-5}\|y_{J^+}\|_2\right)
+\end{equation}
+simultaneously for all such $J$. Each reference permutation
+can be required to have $\mathcal F_n(X-\overline X)\ll n^2 L$.
+For any one shift, the change in its $X$ entry uses only
+$O(RM k)$ of the coefficients, with weights of magnitude
+at most four.
+\end{lemma}
+
+\begin{proof}
+Take $R$ Gaussian vectors from Lemma~\ref{l:taper}. Conditional
+on them use $M$ independent copies per vector and per matching.
+We describe one copy. Use continuous labels in $[0,1]$
+and sort to obtain ranks, breaking ties by a fixed rule.
+The middle interval is $[1/4,3/4]$, and the two remaining
+quarters are the extremes. Endpoint events of probability
+zero are immaterial.
+
+Independently activate each outer pair with probability
+$1/2$. If active, assign it independent uniform labels in
+opposite extreme quarters, with sign $+1$ at $r$ if it gets
+the lower one. Conditional on activation, the mean sign is
+$\psi(r) [g_i(r)]_L/L$ with clipping as before. If inactive,
+give both endpoints independent uniform middle labels.
+In the current inner matching independently activate each
+edge with probability $1/2$. If active, give its endpoints
+an identical uniform middle label, so its ranks are adjacent.
+If inactive, use independent labels uniform in the union of
+the extremes. Other vertices get independent uniform labels
+on $[0,1]$. Apart from the stated dependencies the draws
+are independent.
+
+Use only the active pairs for the changes in
+\eqref{e:cross}, with rank gap one and the two positive and
+negative lists of two permutations each, dividing by two
+for $X$. Orient the inner pair by $x,x+b$, reversing the
+coefficient if necessary. Writing $\sigma(r)$ for the
+outer sign at $r$, or zero if inactive, the absolute
+projection available for this inner edge is
+\[
+ \left|\eta_x\sum_{r\in T}\sigma(r)y(x-r)\right|,
+\]
+where $\eta_x$ is its activation indicator. This follows
+from \eqref{e:projection}, since the outer signed vector
+is $\sum_r\sigma(r)(e_r-e_{r+a})$. The inner intervals are
+disjoint, so all choices are independent. A shift involves
+at most four incidences per outer pair up to an absolute
+constant, by the degree-two bound, proving the count of
+nonzero coefficients.
+
+Unconditionally the continuous labels in each individual
+reference permutation have uniform marginals and are
+independent between pairs. For outer pairs this uses symmetry
+of the Gaussian coordinates and independence over $r$.
+Exchanging the two ranks of each active pair within a
+reference permutation preserves these marginal and independence
+properties at the label level. The ties may simply be broken
+in the opposite order. The prefix bound used for
+\eqref{e:modspec} below therefore applies. Explicitly, take
+the sum of a nontrivial character on the vertices with label
+below each point of the $1/n$ grid. Each has mean zero and
+magnitude $O(\sqrt{nL})$ with failure probability $O(n^{-12})$
+by bounded differences. The same bound on the number of
+labels per mesh interval passes this to every prefix including
+ties. The cut formula in Lemma~\ref{l:sampling} then gives
+$\mathcal F_n(X-\overline X)\ll n^2 L$.
+Use a union bound over all these tests and permutations.
+
+It remains to check the lower bound in \eqref{e:local}.
+Fix $J$ and identify $J^+$ with a consecutive subset of
+a cycle of length $d=8k$, setting $y$ to zero off $J^+$ on
+this smaller cycle. For $x\in J$ all required values $y(x-r)$
+agree with the original ones. Take the Gaussian event in
+Lemma~\ref{l:taper} and require all $|g_i(r)|\le L$, which
+costs $o(1)$ in probability. For one Gaussian vector $g_i$,
+combine the three matchings in one copy, so the output at
+each $x\in J$ uses the matching containing its edge.
+Before taking absolute values the resulting linear map
+on $y$ has conditional mean
+\[
+ y\longmapsto
+   \left( ((\one_T\psi g_i)*y)(x)/(4L)\right)_{x\in J}.
+\]
+The factor $1/4$ is the product of the two activation
+probabilities. We claim that the average of $M$ maps differs
+from this mean in operator norm by at most
+$O(\sqrt k L^{-13/2})$, simultaneously for all $i,J$,
+with probability $1-o(1)$.
+
+For this claim, each map is a sum of at most three
+restrictions of convolutions by the sign sequences on $T$,
+followed by coordinate projections. With probability
+$1-o(1)$ over $g_i$, each conditional mean sign sequence
+has all its unnormalized Fourier coefficients bounded by
+$O(\sqrt{kL})$, by the Gaussian tail bound before clipping.
+Fix such Gaussian inputs. The independent bounded signs
+on $T$, including zeros, then have the same Fourier bound
+with conditional failure probability $O(n^{-15})$, by bounded
+differences. Hence a map has norm $O(\sqrt{kL})$ except
+on this event, and always has norm $O(k)$. Truncating to
+zero on failure changes the mean by $O(kn^{-15})$.
+
+For completeness, consider independent centered rectangular
+matrices of norm at most $B$ whose two dimensions sum to
+at most $2n$. The norm of the average of $M$ such matrices
+is $O(BL/\sqrt M)$ except with probability $O(n^{-10})$.
+Replace each $A$ by the self-adjoint block matrix with
+$A,A^{\mathsf T}$ off the diagonal and zeros elsewhere.
+In the trace of the $2j$th power of their sum, words with
+a singleton index have zero expectation. There are at most
+$j M^j j^{2j}$ remaining words, each with absolute trace at
+most $2n B^{2j}$. Use $j=\lceil L\rceil$ and Markov's
+inequality with a sufficiently large absolute constant.
+Applying this bound conditionally with $B=O(\sqrt{kL})$
+proves the claim after a union bound and removal of the
+truncation.
+
+Taking the average within the absolute value gives a lower
+bound for the sum of absolute projections divided by $M$.
+The cost of the map error per output, on average over $J$,
+is $O(L^{-13/2})\|y_{J^+}\|_2$ by Cauchy--Schwarz.
+Use \eqref{e:taper} and sum over the $R$ Gaussian vectors.
+This gives \eqref{e:local}.
+\end{proof}
+
+\subsection{Covering the shifts by usable intervals}
+
+\begin{lemma}\label{l:smallmoves}
+There is a list of $O(L^{42})$ permutations, with reference
+sum differing from its length times $\overline X$ by
+$O(n^2 L^{43})$ in $\mathcal F_n$ norm, that can correct
+every integral error of sum zero and maximum entry
+$O(\sqrt n)$ exactly. Here the constant in the error bound
+can be any fixed constant.
+\end{lemma}
+
+\begin{proof}
+Use decreasing powers of two $k$ from the largest at most
+$n/L^4$ to the smallest at least $L^2$. Choose a set
+$A$ of $D\asymp L$ distinct nonantipodal steps giving a
+cyclic expander as in Lemma~\ref{l:cycsmall}. For a real
+centered vector $f$ let $\Delta_b f(x)=f(x)-f(x+b)$.
+For $j=1,2$,
+\begin{equation}\label{e:diff}
+ \sum_{a,b\in A}\|\Delta_{-a}\Delta_b f\|_j
+      \gg D^2\|f\|_j .
+\end{equation}
+Indeed at one step for $j=1$ use \eqref{e:graphL1}. For
+$j=2$ sum squared norms using the spectral gap, and bound
+each norm by $2\|f\|_2$. Apply the one-step result twice,
+since each difference is centered.
+
+We also use a list $U$ of $O(L)$ units modulo $n$, of length
+$\asymp L$, such that for any nonzero $x$ the fraction of
+$u\in U$ with $|ux|_n\le 4k$ is at most $\delta$, for a
+small fixed $\delta>0$. A uniform unit sends $x$ of additive
+order $d'$ uniformly to the residues of that order, by
+reduction of units modulo $d'$ (or the Chinese remainder
+theorem). The probability is at most
+$8k d'/(n\varphi(d'))=o(1)$ since
+$d'/\varphi(d')\le1+\log_2 d'$ by bounding the $j$th
+distinct prime divisor below by $j+1$. Sample independently
+with replacement and use bounded differences and a union
+bound, taking the largest $k$.
+
+For $a,b\in A$ and $u\in U$ with $|ua|_n>2k$ apply
+Lemma~\ref{l:local} to steps $ua,ub$ and labels dilated by
+$u$. In those coordinates the test is $f(u^{-1}x)$, and
+the vector $y$ in the lemma becomes
+\[
+ y_u(x)=y(u^{-1}x),\qquad y=\Delta_{-a}\Delta_b f .
+\]
+Returning to the original labels by multiplication by $u^{-1}$
+permutes the shifts up to sign and permutes the Fourier
+frequencies, so preserves the reference bound.
+
+Cover the cycle of size $n$ by successive intervals $J$ of
+size $k$, using one more interval ending at $n-1$ when
+needed. Multiplicities of the intervals and their extensions
+$J^+$ are bounded by an absolute constant. Write
+$B_u(y)=\sum_J\|(y_u)_J\|_2$. This dominates both
+$\|y\|_2$ and $\|y\|_1/\sqrt k$.
+Also $\sum_J\|(y_u)_{J^+}\|_2\ll B_u(y)$ since each
+extension meets boundedly many covering intervals and
+conversely.
+
+Only a bounded number of these intervals are unusable.
+They are contained in the $2k$-neighborhood of
+$uE$ where $E=\{0,a,-b,a-b\}$. The loss from deleting
+their norms in $B_u(y)$, averaged over the full list $U$
+and counting no loss for omitted triples $|ua|_n\le2k$,
+is at most
+\begin{equation}\label{e:loss}
+ C_{13}\left(\sqrt\delta\|y\|_2+
+                         \sum_{x\in E}|y(x)|\right).
+\end{equation}
+Indeed for an index outside $E$ the probability of membership
+in these neighborhoods is at most $4\delta$. Sum squares
+there and use Cauchy--Schwarz. Since $f(0)=0$ and the steps
+are distinct,
+\[
+ \sum_{a,b\in A}\sum_{x\in E}|y(x)|
+           \ll D^{3/2}\|f\|_2 .
+\]
+To see this, the terms use only $0,\pm a,\pm b$ and
+$\pm a\pm b$. For any one nonzero form the sum of squares
+over the $D^2$ choices is at most $D\|f\|_2^2$. Now use
+Cauchy--Schwarz again.
+
+For each $a,b$ at least $1-\delta$ of the dilations are
+included. By \eqref{e:diff}, the sum of $B_u(y)$ over all
+included triples is at least
+$(1-\delta)|U|\sum_{a,b}\|y\|_2\gg |U|D^2\|f\|_2$.
+Thus the total loss in \eqref{e:loss} is at most half the
+sum of $B_u(y)$ for $\delta$ small and then $n$ large.
+The error in \eqref{e:local} is absorbed by the same sum.
+Using also the $\ell_1$ bound in \eqref{e:diff}, the total
+absolute projection available is therefore at least
+\[
+ c_{10} H\sqrt k\,\|f\|_1/L^{5/2},\qquad
+ H=RM|U|D^2\asymp L^{41}.
+\]
+Here bounded overlap of the $J$ costs a constant factor.
+We use a single collection of choices per included triple,
+counting each available inner edge just once.
+
+Separation gives a box of radius $c_{11} H\sqrt k/L^{5/2}$
+in maximum norm on the sum-zero vectors. Indeed each
+projection is obtained by independent coefficients in
+$[-1,1]$ before rounding, and centered tests suffice as in
+\eqref{e:projection}. For any one shift, at most $O(Hk)$
+terms enter, each bounded by four before its coefficient.
+Round independently to signs. Bounded differences and a
+union bound leave error $O(\sqrt{H k L})$ in maximum norm
+for some rounding. At the largest $k$ the box radius is
+much larger than $\sqrt n$, and every subsequent radius
+exceeds the preceding error bound for large $n$. The
+last error is $O(L^{22})$. It is still integral with
+sum zero. Use Lemma~\ref{l:cycsmall} with $A=L^{24}$
+in its entry bound to finish. Across all scales the
+number of permutations is $O(HL)$, including this last
+supply. The reference bound follows from the individual
+bounds in Lemma~\ref{l:local} and the corresponding bound
+with at most three fixed positions for the last supply.
+For the latter choose the remaining labels uniformly as
+in Lemma~\ref{l:sampling} and apply a union bound on the
+exponential moments.
+\end{proof}
