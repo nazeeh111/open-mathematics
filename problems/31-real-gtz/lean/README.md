@@ -2,41 +2,49 @@
 
 This project accompanies [Selecting three rows from six in a real isometry](../paper.pdf). It uses Lean 4 and mathlib v4.19.0. The [manifest](lake-manifest.json) pins mathlib at `c44e0c8ee63ca166450922a373c7409c5d26b00b`.
 
-## Reading the theorem
+## Public results
 
-[Least](GTZ/Least.lean) proves that `leastGram` is the attained least eigenvalue of the three-row Gram matrix and `m` is its maximum over all injective selections. The equivalences `le_m_iff`, `lt_m_iff`, `m_eq_iff` and `leastGram_eq_iff` connect those extrema to the propositions below.
+[Theorem.lean](GTZ/Theorem.lean) is the entry point. All the following declarations are in namespace `GTZ`. The matrix hypothesis is exactly $U^{\mathsf T}U=I_3$ over the reals. Neither a bound on the number of directions nor an arithmetic success hypothesis appears in the unrestricted theorem.
 
-[Checker](GTZ/Checker.lean) offers a second way to prove `BoxCover`. It verifies integer combinations of linear inequalities. [CertificateControls](CertificateControls.lean) checks a nonempty subinterval and rejects an incomplete tree, a certificate applied to the wrong domain and a radix carry. These checks do not establish `BoxCover` on the entire domain. [Format and trust boundary](../certificate/)
+| Theorem | Content |
+| --- | --- |
+| `real_six_three` | The squared bound, strictness, unique orbit and all nonsingular equality triples |
+| `singular_values` | The same conclusions in singular values with threshold $1/\sqrt6$ |
+| `sharp_value`, `sharp_singular` | The two thresholds are attained minima over real isometries |
+| `selection`, `strict_injection` | One injection works simultaneously for every vector, with strictness on nonzero vectors under the six-line hypothesis |
+| `equality`, `equality_normal_form` | The four disjoint orbits and the equivalent signed chart description |
+| `attainment` | If $m(U)=1/6$, every nonsingular row selection has least Gram eigenvalue $1/6$ |
+| `Family.occurs`, `Family.unique`, `orbit_sharp` | Existence, inequivalence and sharpness of the four classes |
+
+[Least](GTZ/Least.lean) minimizes the quadratic form on the unit sphere, proves the minimizer is an eigenvector and identifies its eigenvalue as the least one. Taking the maximum over splits agrees with taking the maximum over injections. [Singular](GTZ/Singular.lean) proves the square root is the least nonnegative singular value.
+
+## Reproduce the kernel check
+
+From this directory, use the toolchain in [lean-toolchain](lean-toolchain) and the pinned dependencies.
 
 ```sh
-lake build GTZ.Least GTZ.Checker GTZ.Link GTZ.ReadRows
-lake env lean -DwarningAsError=true CertificateControls.lean
+lake exe cache get
+lake build GTZ.Theorem
+lake env lean -DwarningAsError=true Audit.lean
 ```
 
-## What is checked
+The first command populates the mathlib cache. The second builds all proof modules, including the [root of the finite certificate](GTZ/Generated/Root.lean). The third checks downstream statements and guards the axiom lists of the public results. Expected dependencies are `propext`, `Classical.choice` and `Quot.sound`. A complete build includes 103 certificate blocks. For limited memory, reduce the number of concurrent Lean tasks with `LEAN_NUM_THREADS`.
 
-The [row selection theorems](GTZ/Result.lean) and the [classification theorem](GTZ/Classes.lean) reduce the unrestricted bound, strictness for six distinct row directions and the four equality classes to one closed arithmetic statement.
+For the additional integer audit, byte comparison against regenerated Lean sources, legacy checks and negative controls, run [`../verify.sh`](../verify.sh). No solver, Python program or compiled search result is used as a proof rule.
 
-```lean
-0 < GTZ.Grid.check 121
+To print the recorded types and dependencies without suppressing matched diagnostics, run
+
+```sh
+{ echo 'import GTZ.Theorem'; grep -E '^#(check|print axioms) ' Audit.lean; } | lake env lean --stdin
 ```
 
-Here `check` calls the [integer search](GTZ/Grid.lean) on its initial box. Zero indicates an unresolved search. A successful execution returns the number of nodes visited. The proof of [soundness](GTZ/Sound.lean) applies to every recursion budget. It uses no assumptions about the compiled program, running time, node count, or input matrix beyond the explicitly stated hypotheses.
+## How the calculation enters Lean
 
-The kernel checks the implication. Evaluating the full search is a separate computation. No result from native compilation has been imported as a theorem. The project uses no admissions or additional axioms. The top-level implications have only `propext`, `Classical.choice` and `Quot.sound` as axiom dependencies.
+[Checker](GTZ/Checker.lean) proves `Cert.cover : Cert.Closed Cert.initial → BoxCover`. The initial domain contains every ordered candidate outside the terminal regions. The first entry has certified lower bound $37/50$, so the dyadic endpoint $47/64$ used here includes the whole range. A signed interval split checks both closed children. A score split checks both signs, imposing the two extra inequalities in the nonnegative branch. [Away](GTZ/Away.lean) excludes small total inactive mass once all scores on a support are nonpositive.
 
-| Theorem | Statement | Extra computational hypothesis |
-| --- | --- | --- |
-| `GTZ.gram_nonnegative` | An injection $f$ of three row indices gives $x^{\mathsf T}(6U_f^{\mathsf T}U_f-I)x\ge 0$ for all real $x$. | Positive count |
-| `GTZ.strict_selection` | If no row is a scalar multiple of any other, a single injection gives strict inequality for every $x\ne0$. | Positive count |
-| `GTZ.equality_charts` | Absence of a strictly good triple is equivalent to one of the signed graph forms, allowing row and column permutations and transposition. | Positive count |
-| `GTZ.equality_iff_unique` | Equality holds precisely on the four distinct orbits under signed row permutations and right orthogonal multiplication. | Positive count |
-| `GTZ.Family.occurs` and `GTZ.orbit_sharp` | All four classes occur. Every frame in any of the four orbits is sharp. | None |
-| `GTZ.equality_everywhere` | If no triple is strictly good, every nonsingular triple satisfies the bound and has a nonzero equality vector. | Positive count |
-| `GTZ.classified_are_tight` | Every nonsingular triple of a frame on the list is sharp. | None |
-| `GTZ.Sharp.exact_example` | A concrete orthonormal frame satisfies the bound and has no strictly good triple. | None |
+[Envelopes](GTZ/Envelopes.lean) proves the real bounds underlying the integer rows. [Facets](GTZ/Facets.lean) imposes only inequalities justified in the current branch. [Pack](GTZ/Pack.lean) proves exact cancellation at radix $2^{112}$ with a checked coefficient bound. [ReadRows](GTZ/ReadRows.lean) translates numeric data to ordinary lists. It constructs no proof. The generated terms use `decide +kernel` to check identities. [Link](GTZ/Link.lean) checks the endpoints and flags passed between modules. The public theorem consumes `GTZ.box_cover` directly.
 
-A split is a bijection from two copies of three labels to six labels. The first copy selects three different rows and the second orders their complement. The [downstream checks](Acceptance.lean) expand the arithmetic hypothesis and use fresh statements with an injection and explicit coordinate sums. They also check axiom dependencies. Both the quadratic-form and eigenvalue formulations are available. Lean works directly with signed permutations of row labels and orthogonal three-by-three matrices.
+[Certificate format and independent audit](../certificate/) · [Controls](CertificateControls.lean) · [Downstream statements](Audit.lean) · [Theorem types and 21 axiom lists](axioms.txt)
 
 ## Distinguishing the four classes
 
@@ -49,9 +57,11 @@ Write $d_i$ for the squared norm of row $i$. A signed permutation permutes the $
 | $B^{\mathsf T}$ | two $13/18$ and four $7/18$ | $961/972$ |
 | $C$ | three $9/14$ and three $5/14$ | $183/196$ |
 
-[Four](GTZ/Four.lean) checks the entries, orthonormality, lengths and sharpness of each representative. [Orbit](GTZ/Orbit.lean) proves the invariance and the change of orthonormal basis. [AxisPerm](GTZ/AxisPerm.lean) identifies the row and column permutations in the chart. [Classes](GTZ/Classes.lean) proves that equality selects exactly one of the four possibilities. All of these calculations except the universal coverage implication are independent of the large box traversal.
+[Four](GTZ/Four.lean) checks the entries, orthonormality, lengths and sharpness of each representative. [Orbit](GTZ/Orbit.lean) proves the invariance and the change of orthonormal basis. [AxisPerm](GTZ/AxisPerm.lean) identifies the row and column permutations in the chart. [Classes](GTZ/Classes.lean) proves that equality selects exactly one of the four possibilities. The formal classification uses the kernel-checked linear certificate for the universal implication.
 
-## Reproduction
+## Optional replay of the original interval traversal
+
+[The conditional API](GTZ/Result.lean) takes `0 < GTZ.Grid.check 121`. [Soundness](GTZ/Sound.lean) proves that any successful count suffices for the ordered cover. [The unconditional API](GTZ/Theorem.lean) reaches that same cover through an independent proof. No native computation is part of the latter proof.
 
 From this directory, with the pinned Lean toolchain, run
 
@@ -74,9 +84,9 @@ leanc -Wl,-no_data_const .lake/build/ir/Replay.c.o.export .lake/build/ir/GTZ/Gri
 .lake/build/bin/gtzgrid-darwin check 121
 ```
 
-## Checkpointed replay
+### Checkpointed interval replay
 
-The same calculation can be checked in smaller jobs. [Frontier](GTZ/Frontier.lean) performs the first twelve levels, keeping every nonterminal child as a box with its remaining budget. [FrontierProof](GTZ/FrontierProof.lean) proves that the resulting traversal agrees with the original at **every** split depth. If all jobs return positive values, adding their counts to the number of initial nodes gives the exact total. A premature stop is retained as a zero-budget job, so it cannot pass. The theorem `GTZ.gram_of_jobs` applies this result directly to the quadratic form.
+The same calculation can be checked in smaller jobs. [Frontier](GTZ/Frontier.lean) performs the first twelve levels, keeping every nonterminal child as a box with its remaining budget. [FrontierProof](GTZ/FrontierProof.lean) proves that the resulting traversal agrees with the original at **every** split depth. If all jobs return positive values, adding their counts to the number of initial nodes gives the exact total. A premature stop is retained as a zero-budget job, so it cannot pass. The conditional theorem `GTZ.gram_of_jobs` applies this result directly to the quadratic form.
 
 ```sh
 lake build gtzparts
@@ -93,7 +103,7 @@ leanc -Wl,-no_data_const .lake/build/ir/Parts.c.o.export .lake/build/ir/GTZ/Fron
 
 The four arguments specify the split depth, a zero-based shard number, the number of shards and the first permitted job index. A shard processes job indices congruent to its number modulo the shard count. For parallel runs, use all shard numbers from zero through one less than the chosen count. Give each run its own file, then pass all files to `compare_parts.py lean`. Each result line records one index and its count, and the runner flushes it before continuing. An interrupted file can be kept up to its last complete line. Resume the same shard with an offset one greater than the last recorded index and a fresh file. The collector requires a complete set of indices with no duplicates and a final completion marker for each shard.
 
-### Comparison by subtree
+### Comparing the original interval subtrees
 
 The [recorded counts](frontier-counts.txt) are in depth-first order, one per job. The [comparison script](compare_parts.py) can also instrument the paper's C++ code in memory. The only change to the traversal is a counter at depth 12 that prints the size of each completed subtree to standard error. The first twelve levels contain 2,099 nodes. The 1,588 subtrees below them contain another 4,906,274 nodes.
 

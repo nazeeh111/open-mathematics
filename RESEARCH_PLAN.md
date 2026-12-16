@@ -36,7 +36,7 @@ The index covers 41 numbered questions and four unnumbered questions. [20 · Res
 | [28](#m28) | Catch-Up optimal draw | — |
 | [29](#m29) | Minimum modulus for unique multiset sums | [Verified prior resolution · Renneson](problems/29-minimum-modulus/) |
 | [30](#m30) | Latin-square imbalance at orders 1 modulo 3 | [Open · attainment through 85, order 97 and general bounds](problems/30-latin-square-imbalance/) |
-| [31](#m31) | The real 6×3 Goreinov–Tyrtyshnikov–Zamarashkin problem | [Resolved in preprint · sharp bound and equality](problems/31-real-gtz/) |
+| [31](#m31) | The real 6×3 Goreinov–Tyrtyshnikov–Zamarashkin problem | [Lean-verified · sharp bound and equality](problems/31-real-gtz/) |
 | [32](#m32) | Morley tetrahedra with four equal cross edges | — |
 | [33](#m33) | Four-color bound for 2-homogeneous cubic graphs | — |
 | [34](#m34) | Vertex deletion and 1-isolation in triangle-free cubic graphs | — |
@@ -597,7 +597,7 @@ Determine whether every language accepted in nondeterministic polynomial time ha
 
 **Scope and resolution.** Here $U_I$ is the submatrix of the selected rows. The assertion includes frames with six distinct nonzero row directions. A counterexample must have exactly orthonormal columns and fail the positive semidefinite test for all twenty triples.
 
-**Result.** The [computer-assisted proof](problems/31-real-gtz/paper.pdf) gives the sharp lower bound $1/6$ for all real frames of this size. The four equality classes each have repeated directions. A finite cover by real intervals and a rational argument near equality are [reproducible](problems/31-real-gtz/verification.md). The result concerns this dimension pair only.
+**Result.** The [preprint](problems/31-real-gtz/paper.pdf) and [Lean theorem](problems/31-real-gtz/lean/GTZ/Theorem.lean) give the sharp bound $1/6$ for the least Gram eigenvalue and classify the four equality cases. Every nonsingular triple on an equality frame is sharp. Six distinct nonzero directions give strict inequality. The [finite certificate](problems/31-real-gtz/certificate/) and [axiom audit](problems/31-real-gtz/lean/Audit.lean) cover this real dimension pair only.
 
 **Sources:** [Real-frame reference](https://arxiv.org/html/2611.34506v1) · [Open Problems in Numerical Linear Algebra, RA-18](https://github.com/ajt60gaibb/OpenProblemsInNLA/blob/main/randomized-and-low-rank-approximation/RA-18/README.md).
 

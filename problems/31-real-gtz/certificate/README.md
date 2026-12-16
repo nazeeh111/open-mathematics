@@ -51,7 +51,7 @@ The compiler and the Python scripts need no mathematical trust. In particular, e
 
 ## Search and checkpoint recovery
 
-From the problem directory, a C++17 compiler supporting POSIX threads and signed 128-bit integers can build the search tool. The numeric search uses up to eight workers. The optional directory argument enables atomic checkpoint files. A fresh search can follow a different tree depending on floating-point behavior.
+From the problem directory, a C++17 compiler supporting POSIX threads and signed 128-bit integers can build the search tool. The numeric search uses up to six workers. The optional directory argument enables atomic checkpoint files. A fresh search can follow a different tree depending on floating-point behavior.
 
 ```sh
 mkdir -p .build
@@ -60,7 +60,7 @@ c++ -std=c++17 -O3 -pthread -Wall -Wextra certificate/search.cpp -o .build/searc
 python3 certificate/audit.py .build/candidate.txt
 ```
 
-Run the same command again to reuse completed subtrees. Use one search per checkpoint directory. Each checkpoint records the full starting bounds and alternatives, the required endpoint mask, and a complete subtree. Reuse requires matching the state itself, including every endpoint. The filename is a lookup hint. Passing a single file ending in `.proof` to the audit checks only its subtree, taking its starting state as given. The root audit always starts at the prescribed domain. An interrupted process, a zero exit status, a progress message or a collection of checked subtrees is insufficient evidence of coverage.
+Run the same command again to reuse completed subtrees. Use one search per checkpoint directory. Each checkpoint records the full starting bounds and alternatives, the required endpoint mask, and a complete subtree. Reuse requires matching the state itself, including every endpoint. The filename is a lookup hint. Use a new directory if the search rules change. Passing a single file ending in `.proof` to the audit checks only its subtree, taking its starting state as given. The root audit always starts at the prescribed domain. An interrupted process, a zero exit status, a progress message or a collection of checked subtrees is insufficient evidence of coverage.
 
 The Lean export accepts a plain tree or a gzip-compressed one. It writes a set of modules under `lean/GTZ/Generated/`. Check the last theorem against the required type `GTZ.Cert.Closed GTZ.Cert.initial`, then apply `GTZ.Cert.cover` to obtain the real covering statement. Use a separate destination when testing an experimental tree, for example `python3 certificate/emit.py .build/candidate.txt .build/preview`. The [reader](../lean/GTZ/ReadRows.lean) and [domain comparison](../lean/GTZ/Link.lean) are used only by this route.
 
