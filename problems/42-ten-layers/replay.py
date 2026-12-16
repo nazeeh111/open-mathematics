@@ -37,6 +37,7 @@ import frontier
 import fourth
 import merging
 import components
+import shifts
 import rigidity
 import single
 import third
@@ -186,6 +187,7 @@ def basics():
     partition.audit()
     merging.audit()
     components.audit()
+    shifts.control()
     exposure.audit()
     rigidity.audit()
     ending.audit()

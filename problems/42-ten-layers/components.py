@@ -25,7 +25,8 @@ GRIDS = {
     "EightD": (8, "S4", "T3 T6"),
     "SevenA": (7, "S3", "T5"),
 }
-CASES = ("Middle7", "Divide11") + tuple(GRIDS)
+SPLITS = {"Split13": (1, 2), "Split12": (2, 2)}
+CASES = ("Middle7", "Divide11") + tuple(GRIDS) + tuple(SPLITS)
 
 
 def shape(n, patterns):
@@ -42,6 +43,12 @@ def shape(n, patterns):
 
 
 def instance(name):
+    if name in SPLITS:
+        parts = SPLITS[name]
+        k = sum(parts)
+        domain = {x | (y << k) for x in merging.words(parts) for y in shape(16-k, "T5")}
+        require(len(domain) == {3: 96, 4: 135}[k], "bad three-list test")
+        return merging.build(16, 5, domain)
     if name in GRIDS:
         a, left, right = GRIDS[name]
         domain = {x | (y << a) for x in shape(a, left) for y in shape(18-a, right)}
@@ -135,7 +142,9 @@ def audit():
     for name in GRIDS:
         f, order, count = instance(name)
         require(count in (126, 130, 144, 150), f"unexpected grid size for {name}")
-    print("Component controls, single-output and separation witnesses, nine grids passed.",
+    for name in SPLITS:
+        instance(name)
+    print("Component controls, selection, separation and eleven grid tests passed.",
           flush=True)
 
 
