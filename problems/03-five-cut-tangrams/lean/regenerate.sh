@@ -1,5 +1,5 @@
 #!/bin/sh
-# Regenerate the proposed proof data. Lean checks the emitted declarations.
+# Regenerate the proposed proof data. The emitted declarations are intended for Lean checking.
 set -eu
 cd "$(dirname "$0")"
 mkdir -p build/boxes

@@ -102,7 +102,7 @@ These eight investigations are outside the active queue. The ID links to the ori
 
 **Result folder:** `problems/03-five-cut-tangrams`.
 
-**Result (29 November 2026).** [The exact value is $t(5)=5$](problems/03-five-cut-tangrams/). Length 32 forces a five-cut tangram on four letters. A 256-uniform code gives an infinite five-letter avoiding word. [Paper](problems/03-five-cut-tangrams/paper.pdf) · [Reproduction](problems/03-five-cut-tangrams/verify.sh) · [Lean files for the exact theorem (build not yet reproduced)](problems/03-five-cut-tangrams/lean/ExactAudit.lean)
+**Result (29 November 2026).** [The exact value is $t(5)=5$](problems/03-five-cut-tangrams/). Length 32 forces a five-cut tangram on four letters. A 256-uniform code gives an infinite five-letter avoiding word. [Paper](problems/03-five-cut-tangrams/paper.pdf) · [Reproduction](problems/03-five-cut-tangrams/verify.sh) · [Lean 4 formalization (full build not yet independently reproduced)](problems/03-five-cut-tangrams/lean/ExactAudit.lean)
 
 **Question.** Determine $t(5)$, the smallest alphabet size admitting an infinite word with no factor that is a tangram of cut number at most five, under Ochem–Pierron's definitions.
 
