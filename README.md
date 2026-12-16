@@ -33,7 +33,7 @@ Public repository for open research in mathematics.
 
 [06 · Extremal total first-homology persistence](problems/06-extremal-persistence/) disproves Beers–Botnan Conjecture 34 with two explicit filtrations on twelve vertices. The [paper](problems/06-extremal-persistence/paper.pdf) gives the field-independent comparison of 520 with 519.
 
-[08 · The universal four-involution group](problems/08-universal-involution-group/) has order $2^{268}$. A parity argument proves ordinary finiteness, and a separate calculation checks all involution-pair families. [Preprint](problems/08-universal-involution-group/paper.pdf) · [Certificates](problems/08-universal-involution-group/verification.md)
+[08 · The universal four-involution group](problems/08-universal-involution-group/) gives a computer-assisted proof that |G₄| = 2²⁶⁸ (four generators; unrefereed). A parity argument proves ordinary finiteness, and a separate calculation checks all involution-pair families. [Preprint](problems/08-universal-involution-group/paper.pdf) · [Certificates](problems/08-universal-involution-group/verification.md)
 
 [12 · Discriminating three maximally entangled ququart states](problems/12-locc-triples/) gives a universal one-copy protocol using at most three classical messages and no auxiliary shared entanglement. [Paper](problems/12-locc-triples/paper/main.pdf) · [Reproduction and Lean coverage](problems/12-locc-triples/verification.md)
 
