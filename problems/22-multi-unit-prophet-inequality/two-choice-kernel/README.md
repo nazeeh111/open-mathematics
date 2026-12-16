@@ -1,5 +1,10 @@
 # All two-choice horizons in Lean 4
 
+> **Status for citation (2026-12-16).** For two selections in the i.i.d. prophet inequality with a known nonnegative law, the worst-case ratio of the optimal online reward to the expected sum of the two largest of n draws strictly decreases in n, by more than 1/(500n(n−1)) for every n ≥ 2. This answers the k = 2 case of the horizon-monotonicity question contributed by Will Ma, whose k = 1 case is due to Correa, Foncea, Hoeksma, Oosterwijk and Vredeveld. The framework uses the LP characterization of Jiang, Ma and Zhang. As recorded in the preprint's §1.1, Yiheng Fang proved strict separation from the limit and found the first-order correction. The full statement, including the identification of the value with the infimum over laws, is Lean-verified in Lean 4 with only the standard axioms. We have high confidence in the result. It is an unrefereed preprint.
+>
+> Pinned commit: [`81a59f8`](https://github.com/nazeeh111/open-mathematics/tree/81a59f8e7696eb99922a8192f31dbc5bd712c091/problems/22-multi-unit-prophet-inequality/two-choice-kernel) (branch `prophet-two-choice-pilot`, not main) · Paper: [two.pdf](two.pdf) (blob `82e53ce`) · [Theorem in Lean](../monotonicity/lean/Prophet58/PairComplete.lean) · [Verification record](review.md) · [How to cite](#cite)
+
+
 [Preprint](two.pdf) · [LaTeX](two.tex) · [Standalone submission archive](arxiv.tar.gz) · [Theorem in Lean](../monotonicity/lean/Prophet58/PairComplete.lean) · [Verification record](review.md)
 
 For every integer $T\ge2$,
@@ -67,4 +72,16 @@ done
 python3 -B audit/propose.py "$out/14.txt" "$out/13.txt" > "$out/inputs.txt"
 cp anc/check.py "$out/check.py"
 python3 -I -B "$out/check.py"
+```
+
+## Cite
+
+```bibtex
+@misc{AbdulHadi2026ProphetTwoChoice,
+  author       = {Nazeeh Abdul-Hadi},
+  title        = {A formal proof of strict horizon monotonicity for two i.i.d. prophet selections},
+  year         = {2026},
+  howpublished = {Unrefereed preprint, GitHub repository nazeeh111/open-mathematics, branch prophet-two-choice-pilot, commit 81a59f8e7696eb99922a8192f31dbc5bd712c091},
+  url          = {https://github.com/nazeeh111/open-mathematics/tree/81a59f8e7696eb99922a8192f31dbc5bd712c091/problems/22-multi-unit-prophet-inequality/two-choice-kernel}
+}
 ```

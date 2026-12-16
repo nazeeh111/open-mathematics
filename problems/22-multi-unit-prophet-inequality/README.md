@@ -1,6 +1,6 @@
 # Adjacent horizons in the IID multi-unit prophet inequality
 
-**ORdős Problem 58, 14 December 2026.** The [computer-assisted proof](monotonicity/monotonicity.pdf) gives strict decrease for every integer $1\le k\le T$. Each horizon has its own infimum over known nonnegative i.i.d. laws of finite positive mean.
+**ORdős Problem 58, 14 December 2026.** The [computer-assisted proof](monotonicity/monotonicity.pdf) gives strict decrease for every integer $1\le k\le T$ (author claim, not independently reviewed; Frontier's review and the Lean proof cover k = 2 only). Each horizon has its own infimum over known nonnegative i.i.d. laws of finite positive mean.
 
 $$
 \mathrm{val}(k,T)-\mathrm{val}(k,T+1)\ \ge\
