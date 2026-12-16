@@ -7,7 +7,7 @@
 > Scope: this statement covers only [paper.pdf](paper.pdf). The other papers in this folder, including the conditional barrier below, have not been independently reviewed.
 
 
-**A conditional barrier at depth $\log_2 n$**
+**A conditional barrier at depth $\log_2 n$** (author claim, not independently reviewed)
 
 [Paper](log-depth/log-depth.pdf) · [LaTeX](log-depth/log-depth.tex) · [arXiv source bundle](log-depth/log-depth.tar.gz) · [Code](log-depth/code/) · [Lean and verification scope](log-depth/verification.md) · [Literature](direct/literature.md)
 
@@ -37,7 +37,7 @@ The [mixed-depth audit](direct/mixed-depth.md) checks the published greedy theor
 
 ## Embedding unrestricted targets
 
-[Sharp simultaneous approximation of small trees by disjoint XORs](profile/disjoint-xor.pdf) · [LaTeX](profile/disjoint-xor.tex) · [arXiv source](profile/disjoint-xor.tar.gz) · [Results and checks](profile/)
+[Sharp simultaneous approximation of small trees by disjoint XORs](profile/disjoint-xor.pdf) (author claim, not independently reviewed; Frontier: unproven, plausible) · [LaTeX](profile/disjoint-xor.tex) · [arXiv source](profile/disjoint-xor.tar.gz) · [Results and checks](profile/)
 
 A single balanced target with $N=q^3$ leaves allowed, for $q$ a power of two, can depend on at least $N-q^2-q+1$ bits and resist approximation at every width. The best XOR of functions on disjoint sets of at most $b$ bits each then has error within $O(N^{-1/3})$ of $(1-b/N)/2$. This order is optimal even against two factors. At general dimensions a second term depends on the distance to the nearest power of two. The [twelve-leaf construction](profile/code/phase.py) gives an explicit part of the limiting curve.
 
@@ -45,7 +45,7 @@ A learner on these targets at error $1/N$ would solve the unrestricted learning 
 
 ## Earlier gap constraint reduction
 
-**Conditional hardness for the full model · 12 December 2026**
+**Conditional hardness for the full model · 12 December 2026** (author claim, not independently reviewed)
 
 [Paper](barrier/uniform-learning.pdf) · [LaTeX](barrier/uniform-learning.tex) · [arXiv source archive](barrier/uniform-learning.tar.gz) · [Code and proofs](barrier/) · [Literature check](barrier/literature.md)
 
@@ -113,6 +113,8 @@ Section 6 of the [same paper](adaptive-greediness.pdf) compares optimal adaptive
 
 ## Recovering nonlinear routing paths
 
+*Status: author claim, not independently reviewed (INV-060).*
+
 When different routing leaves select distinct signed parities from a separate hidden pool, an input's sensitive coordinates index a Fourier coefficient whose magnitude equals its leaf probability. Equal-magnitude neighbors reveal the routing path up to extra payload coordinates. The algorithm is polynomial when each tag has logarithmically many equal-depth neighbors. For distinct signed literals, first and second moments of uniform examples suffice. Coded addresses show why the gradient need not index any nearby nonzero coefficient on a general small tree. [Paper](spectral-paths.pdf) · [LaTeX](spectral-paths.tex) · [Both learners](code/spectral_paths.py) · [Tests](code/test_spectral_paths.py) · [Lean identity](lean/SpectralPaths.lean).
 
 The reduction in Section 3 applies to every target. With one original membership query per padded query, it produces a polynomial-size tree whose sensitivity set is farther than $\lfloor\log_2 N\rfloor$ from every supported Fourier frequency except on mass $N^{-3}$, under each restriction fixing at most that many bits. A learner for these targets would solve the full problem. [Reduction and decoder](code/gradient_padding.py) · [Restricted-cube tests](code/test_gradient_padding.py).
@@ -136,6 +138,8 @@ The paper also checks a candidate estimator of error plus a per-leaf charge. Fiv
 [Encoder, decoder and cell verification](code/indexed_labels.py) · [Indexed-label tests](code/test_indexed_labels.py) · [Priority-selector tests](code/test_priority_witness.py) · [Lean counting lemmas](lean/PriorityWitness.lean) · [Witness-color checks](code/test_witness_colors.py) · [Partition-cost checks](code/test_partition_penalty.py) · [Lean pairing proof](lean/IndexedLabels.lean). The binary learner passed to the tested reduction is a finite fixture. The algorithm, probability bounds and proof-search implication appear in the paper.
 
 ## What tolerant spectral values measure
+
+*Status: author claim, not independently reviewed (INV-061).*
 
 A soft-threshold Fourier objective for real predictors is additively estimable from membership queries. Two four-bit quadratic functions have identical Fourier magnitudes at every mask, yet their repeated XORs have approximate tree-size exponents 3 and 3.5 per copy. The difference persists when the estimator sees all magnitude tables under fewer than one parity block's worth of pins. Thus these values cannot implement the sufficient tree-value estimator. [Paper](tolerant-spectrum.pdf) · [LaTeX](tolerant-spectrum.tex) · [Estimator](code/fourier_value.py) · [Tests](code/test_fourier_value.py) · [Lean checks](lean/TolerantSpectrum.lean).
 
@@ -163,7 +167,7 @@ This rules out a compiler with tree size polynomial in the Fourier list length a
 
 ## Reducing the general problem to targets with persistent relevance
 
-The [address-mask paper](address-mask.pdf) ([LaTeX](address-mask.tex)) shows that a polynomial-time learner for the following promised targets would solve the original problem. In dimension N, fix any floor(log₂ N) or fewer bits. Every free bit still has influence at least 1/N, every double flip changes the target with probability at least 1/N, and every swap of distinct free coordinates changes it with probability at least 1/(2N).
+The [address-mask paper](address-mask.pdf) (author claim, not independently reviewed) ([LaTeX](address-mask.tex)) shows that a polynomial-time learner for the following promised targets would solve the original problem. In dimension N, fix any floor(log₂ N) or fewer bits. Every free bit still has influence at least 1/N, every double flip changes the target with probability at least 1/N, and every swap of distinct free coordinates changes it with probability at least 1/(2N).
 
 The reduction works for every original target. Two independent encoded lookups mask the labels. A membership query to the masked target needs one original query. Restricting a learned tree and removing the mask multiplies its leaf count by at most four. The paper proves the success and runtime bounds. The existence of a polynomial-time learner for this promised class remains open.
 
