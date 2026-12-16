@@ -378,6 +378,12 @@ Work in nazeeh111/open-mathematics under problems/21-hebbian-learning-stability.
 
 ### 22. Multi-unit prophet inequality
 
+**15 December 2026.** The [stopped-moment bound](problems/22-multi-unit-prophet-inequality/stopped-moment/moment.pdf) improves the uniform coefficient from $1/1000$ to $23/20000$. More precisely,
+$$
+v_{k,T}-v_{k,T+1}>\frac{23}{20000T}\sqrt{\frac{k}{(T+1)(T+1-k)}}\qquad(1\le k\le T).
+$$
+The [new Lean theorems](problems/22-multi-unit-prophet-inequality/stopped-moment/anc/Check.lean) verify the loss at the longer infimum and a dual transfer simultaneously for every shorter law. The unrestricted comparison uses both this loss and the earlier computer-assisted deletion-cost estimates. [LaTeX](problems/22-multi-unit-prophet-inequality/stopped-moment/moment.tex) · [Source package](problems/22-multi-unit-prophet-inequality/stopped-moment/arxiv.tar.gz) · [Verification](problems/22-multi-unit-prophet-inequality/stopped-moment/review.md)
+
 **14 December 2026.** The [all-horizon theorem](problems/22-multi-unit-prophet-inequality/monotonicity/monotonicity.pdf) proves $v_{k,T}-v_{k,T+1}\ge\sqrt{k/((T+1)(T+1-k))}/(1000T)$ for every $1\le k\le T$. The infimum over horizons equals the limit for each capacity. The proof combines a history-dependent deletion with a stopped entropy inequality and exact integer calculations. [LaTeX](problems/22-multi-unit-prophet-inequality/monotonicity/monotonicity.tex) · [Reproduction](problems/22-multi-unit-prophet-inequality/monotonicity/) · [Review](problems/22-multi-unit-prophet-inequality/monotonicity/review.md) · [Lean scope](problems/22-multi-unit-prophet-inequality/monotonicity/lean/)
 
 For one choice, the [paper](problems/22-multi-unit-prophet-inequality/one-choice-kernel/one.pdf) and [complete Lean proof of Theorem 1.1](problems/22-multi-unit-prophet-inequality/monotonicity/lean/Prophet58/MeshComplete.lean) give $v_{1,T}-v_{1,T+1}>1/(100T^2)$ and $v_{1,T}>\beta_1+1/(100T)$ for all $T\ge1$. A separate analytic argument in the paper shows $T^2(v_{1,T}-v_{1,T+1})\to d$ with $0.243548<d<0.243549$. [Source and checks](problems/22-multi-unit-prophet-inequality/one-choice-kernel/) · [Verification](problems/22-multi-unit-prophet-inequality/one-choice-kernel/review.md)

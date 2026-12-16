@@ -99,3 +99,7 @@ On 15 December 2026 the [ORdős record](https://github.com/ordos-problems/ordos-
 ## Matching individual laws in Lean
 
 The [proof for matched laws](layer-matching/formal/) covers the exact classification, the strict reversals and the fixed-law contraction at every horizon above capacity. A direct test uses [decision events on the product probability space](layer-matching/formal/Check.lean) with arbitrary independent private randomness. The [verification record](layer-matching/review.md) separates these claims from the transformation, common family and limiting regret calculations in the article.
+
+## Uniform estimate and per-law dual, 15 December 2026
+
+The [stopped-moment preprint](stopped-moment/moment.pdf) improves the uniform adjacent coefficient to $23/20000$. Its [formal application](stopped-moment/anc/Check.lean) verifies the stronger loss bound in the product experiment and an alternative uniform transfer. The [proof record](stopped-moment/review.md) identifies the earlier numerical bounds needed for the adjacent theorem. These are results on this branch. The public [ORdős problem record](https://github.com/ordos-problems/ordos-problems.github.io/blob/main/api/problems/kunit-prophet-iid-monotonicity-in-T.json) is maintained separately.

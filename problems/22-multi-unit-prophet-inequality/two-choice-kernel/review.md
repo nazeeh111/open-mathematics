@@ -33,7 +33,15 @@ The [isolated replay](verified/lean.txt) checks 32 signatures and axiom dependen
 
 ## Publication files
 
-The [submission archive](arxiv.tar.gz) contains the [amsart source](two.tex) and 109 ancillary files. Three pdfLaTeX passes with shell escape disabled in each of two fresh extractions produced a byte-identical [17-page PDF](two.pdf) with SHA-256 `f539f063196e29a1f3595953c4ae9b83f21e85d870e4958fe8dcc84626b946a2`. The final logs have no warnings or box diagnostics. All pages were inspected after rendering. Pages unchanged during revision and all 17 pages in the last rebuild were compared byte for byte to inspected renderings. All three standalone arithmetic checks gave matching outputs.
+Nazeeh Abdul-Hadi recorded in [revision 81a59f8](https://github.com/nazeeh111/open-mathematics/commit/81a59f8e7696eb99922a8192f31dbc5bd712c091) that Fang’s comparison with the limit motivated the first-order comparison. The pinned citation in [the README](README.md) points to that revision. The current [amsart source](two.tex) retains that sentence in Section 1.1 and adjusts one line break in Lemma 3.1. The mathematics is unchanged.
+
+The [submission archive](arxiv.tar.gz) was regenerated from the revised source. All 109 ancillary files match the earlier package byte for byte, including the Lean proofs, statement, tests and data. Two clean extractions with three pdfLaTeX passes each, with shell escape disabled, reproduced the same [17-page PDF](two.pdf). The final logs have no warnings or box diagnostics. All 17 page renderings were inspected. The layout adjustment changed only page 7, which was checked again after rendering.
+
+| File | SHA-256 |
+| --- | --- |
+| `two.tex` | `e475487b7ec3e8d959906d2825fe5c05e01fbd45e27edbebdafd257ee6e71d5a` |
+| `two.pdf` | `03d53c418a8df7160946ecacaf353c442643029bfb3739cc5d2ceef1f029146f` |
+| `arxiv.tar.gz` | `f8268b6f3513287a76f5838d7604c81fac40e40284ea1d5ae134651c219069e8` |
 
 ## Contributions
 

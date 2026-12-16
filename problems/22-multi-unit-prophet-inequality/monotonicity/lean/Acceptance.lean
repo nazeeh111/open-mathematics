@@ -106,6 +106,17 @@ example (k T : ℕ) (hk : 0 < k) (hn : k ≤ T)
   fail_if_success exact IID.bulk_gap hk hn h
   exact IID.bulk_explicit hk hn h
 
+example (k N : ℕ) (hk : 4 ≤ k) (hn : k+4 ≤ N) :
+    Moment.estimate k ((N:ℝ)-k) < k*(1-IID.ratioInf k N) := by
+  have larger : k+4 ≤ N+1 := by omega
+  fail_if_success exact IID.moment_loss hk larger
+  exact IID.moment_loss hk hn
+
+#check IID.moment_loss
+#check IID.moment_seeded
+#check IID.dual_every_law
+#check Moment.deletion
+
 #check Match.ratio_classification
 #check Match.strict_increase
 #check Match.fixed
@@ -436,3 +447,45 @@ example (k T : ℕ) (hk : 0 < k) (hn : k ≤ T)
 #print axioms Prophet58.Match.Offer.layers
 #print axioms Prophet58.Match.Offer.contracts
 #print axioms Prophet58.Match.fixed
+
+#print axioms Prophet58.Calibration.tilt
+#print axioms Prophet58.Dual.table_supports
+#print axioms Prophet58.Dual.odds_line
+#print axioms Prophet58.Dual.slice_concave
+#print axioms Prophet58.Dual.due_lower
+#print axioms Prophet58.Dual.integrable_height
+#print axioms Prophet58.Dual.total_slice
+#print axioms Prophet58.Dual.due_integral
+#print axioms Prophet58.Dual.tree_integral
+#print axioms Prophet58.Dual.lower
+#print axioms Prophet58.Dual.upper
+#print axioms Prophet58.Dual.comparison
+#print axioms Prophet58.Dual.all_laws
+#print axioms Prophet58.IID.dual_every_law
+#print axioms Prophet58.Moment.Jet.round
+#print axioms Prophet58.Moment.Jet.Fits.mul
+#print axioms Prophet58.Moment.Jet.Fits.inverse
+#print axioms Prophet58.Moment.Jet.valid_chain
+#print axioms Prophet58.Moment.Jet.sound
+#print axioms Prophet58.Moment.Jet.shape_ok
+#print axioms Prophet58.Moment.Jet.checked
+#print axioms Prophet58.Moment.Jet.domain
+#print axioms Prophet58.Moment.under
+#print axioms Prophet58.Moment.upper_series
+#print axioms Prophet58.Moment.adjusted
+#print axioms Prophet58.Moment.central
+#print axioms Prophet58.Moment.expand
+#print axioms Prophet58.Moment.last
+#print axioms Prophet58.Moment.Chain.identity
+#print axioms Prophet58.Moment.Chain.step
+#print axioms Prophet58.Moment.Chain.flow_step
+#print axioms Prophet58.Moment.Chain.sum_bound
+#print axioms Prophet58.Moment.simple
+#print axioms Prophet58.Moment.moment
+#print axioms Prophet58.Moment.loss
+#print axioms Prophet58.Moment.estimate_bound
+#print axioms Prophet58.Moment.original_loss
+#print axioms Prophet58.Moment.verified_bound
+#print axioms Prophet58.Moment.deletion
+#print axioms Prophet58.IID.moment_loss
+#print axioms Prophet58.IID.moment_seeded

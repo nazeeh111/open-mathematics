@@ -20,7 +20,9 @@ Use Lean 4.19.0 and the committed [Lake manifest](lake-manifest.json). Mathlib i
 sh verify.sh
 ```
 
-The script compares the two general data modules with the archived scalar outputs. It also regenerates the one-choice knot data, the 19 two-choice data modules, the 51 three-choice data modules and the 400 coefficients in the large-budget comparison. It compares each file byte for byte. It builds the library, checks [the acceptance file](Acceptance.lean), and rejects axiom reports containing anything outside `propext`, `Classical.choice` and `Quot.sound`. No problem-specific postulates, proof holes or native decision axioms are used. The table proofs use `decide +kernel`. The input integers are definitions. The script does not run the C++ computations that generated them.
+The script compares the two general data modules with the archived scalar outputs. It also regenerates the one-choice knot data, the 19 two-choice data modules, the 51 three-choice data modules, the 400 coefficients in the large-budget comparison and 39 subdivision modules in the stopped-moment estimate. It compares each file byte for byte. It builds the library, checks [the acceptance file](Acceptance.lean), and rejects axiom reports containing anything outside `propext`, `Classical.choice` and `Quot.sound`. No problem-specific postulates, proof holes or native decision axioms are used. The table proofs use `decide +kernel`. The input integers are definitions. The script does not run the C++ computations that generated them.
+
+The [joint check](verify_joint.py) runs the same examples and signature checks and computes the union of axiom dependencies using Lean's built-in traversal of the checked environment. It visits shared proofs once. After `lake build`, run `python3 -I -B verify_joint.py`. The [dependency record](../verified/lean.txt) includes individual `#print axioms` results for the declarations in the acceptance file. When extending the library, the individual reports from the preceding revision apply to unchanged imports. New reports come from direct checks of the standalone application against the same sources. The joint traversal covers the entire combined list, and `sh verify.sh` reprints the individual reports from scratch.
 
 ## Statements
 
@@ -88,6 +90,18 @@ With `import Prophet58.BulkComplete` let $M=T+1-k$ and $D=\sqrt{kM/(T+1)}$. The 
 ## Matched laws and fixed-law ratios
 
 With `import Prophet58.MatchFixed` the theorem `Match.ratio_classification` proves that matching the expected capped count at every nonnegative height compares all optimal ratios for $1\le k\le n<N$ precisely when $n=k$ or $k=1$ and $n\mid N$. Theorem `Match.strict_increase` produces witnesses on three common values otherwise. Theorem `Match.fixed` proves the uniform contraction of the regret for one law held fixed through all horizons above capacity. See the [direct statements and the verification scope](../../layer-matching/formal/) for this [article](../../layer-matching/layers.pdf).
+
+## Stopped moment and a uniform dual transfer
+
+Import `Prophet58.MomentComplete`. For $k,M\ge4$ and $N=k+M$, let $D=\sqrt{kM/N}$, $d=D/M$ and $e=D/k$. Then `IID.moment_loss` and `IID.moment_seeded` prove
+
+$$
+k(1-v_{k,N})>D(0.15265+0.1175e-0.015e^2-0.1de-0.103d^2).
+$$
+
+* [MomentPoly](Prophet58/MomentPoly.lean) and [MomentEdge](Prophet58/MomentEdge.lean) use the signed remainder of a fourth-degree polynomial. [MomentJet](Prophet58/MomentJet.lean), [MomentInverse](Prophet58/MomentInverse.lean) and [MomentSound](Prophet58/MomentSound.lean) justify the two-variable estimates. [MomentData](Prophet58/MomentData.lean) proves the subdivision test. [MomentDomain](Prophet58/MomentDomain.lean) covers the entire closed parameter region. [MomentLoss](Prophet58/MomentLoss.lean) applies the estimate to the longer infimum.
+* [DualOriginal](Prophet58/DualOriginal.lean) supplies the supporting lines from the Bellman table. [DualLayers](Prophet58/DualLayers.lean), [DualIntegrate](Prophet58/DualIntegrate.lean) and [DualExact](Prophet58/DualExact.lean) bound the same intermediate quantity from below and above. [DualProduct](Prophet58/DualProduct.lean) proves `IID.dual_every_law`. Each history has one incoming correction, and the same tree is used for all laws and independent seeds.
+* [MomentComplete](Prophet58/MomentComplete.lean) also gives the strict law-by-law deletion estimate. The [standalone application](../../stopped-moment/anc/Check.lean) uses the suprema over adapted decisions directly. The $23/20000$ bound on the adjacent infima in the [paper](../../stopped-moment/moment.pdf) combines this analysis with the separate general cost computations.
 
 ## Construction of the calibrated schedule
 

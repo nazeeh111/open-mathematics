@@ -35,6 +35,17 @@ for name, data in chain(finite(folder/'inputs.txt'), strip()):
         raise SystemExit(f'{src} does not match the three-choice certificate')
 PYTHON
 python3 -I -B ../../large-budgets/anc/spline.py lean | cmp - Prophet58/BulkData.lean
+python3 -I -B - <<'PYTHON'
+from pathlib import Path
+from runpy import run_path
+parts = dict(run_path('../../stopped-moment/anc/prove.py')['render']())
+if len(parts) != 39:
+    raise SystemExit('expected 39 partition modules')
+for name, data in parts.items():
+    path = Path('Prophet58')/(name+'.lean')
+    if path.read_bytes() != data.encode('utf-8'):
+        raise SystemExit(f'{path} does not match the subdivision')
+PYTHON
 lake build
 lake env lean --version
 python3 -I -B - <<'PY'

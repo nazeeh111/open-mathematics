@@ -15,6 +15,7 @@ import Prophet58.ThreeUpper
 import Prophet58.TrioComplete
 import Prophet58.BulkComplete
 import Prophet58.MatchFixed
+import Prophet58.MomentComplete
 
 /-!
 Formal components of the adjacent comparison.
@@ -45,6 +46,9 @@ Formal components of the adjacent comparison.
   that compare every pair of laws with matching prophet counts.
   'Match.fixed' gives a single law for each capacity whose ratios
   strictly increase at every step above capacity.
+* 'IID.moment_loss' and 'IID.moment_seeded' give a strict loss
+  bound when both budgets are at least four. 'IID.dual_every_law'
+  proves the shared correction with the same tree for all laws.
 * 'Ternary.fixed_law_increase' shows why a fixed law is insufficient.
 * 'Three.enclosure' and 'Three.second_step' give a 26-place interval and
   the next unconditional comparison at capacity two.

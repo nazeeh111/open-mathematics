@@ -1,13 +1,22 @@
 # Adjacent horizons in the IID multi-unit prophet inequality
 
-**ORdős Problem 58, 14 December 2026.** The [computer-assisted proof](monotonicity/monotonicity.pdf) gives strict decrease for every integer $1\le k\le T$ (author claim, not independently reviewed; Frontier's review and the Lean proof cover k = 2 only). Each horizon has its own infimum over known nonnegative i.i.d. laws of finite positive mean.
+**ORdős Problem 58, 16 December 2026.** The [computer-assisted proof](monotonicity/monotonicity.pdf) and [sharper bound](stopped-moment/moment.pdf) give strict decrease for every integer $1\le k\le T$. Each horizon has its own infimum over known nonnegative i.i.d. laws of finite positive mean.
+
+The unrestricted result is an author claim in an unrefereed preprint. Frontier's review concerns the [two-choice theorem](two-choice-kernel/) only. The [Lean proof of that theorem](monotonicity/lean/Prophet58/PairComplete.lean) covers the infimum over laws. Other formal results have their own verification records below. The general proof uses additional integer calculations outside Lean.
 
 $$
-\mathrm{val}(k,T)-\mathrm{val}(k,T+1)\ \ge\
-\frac{1}{1000T}\sqrt{\frac{k}{(T+1)(T+1-k)}} .
+\mathrm{val}(k,T)-\mathrm{val}(k,T+1)>
+\frac{23}{20000T}\sqrt{\frac{k}{(T+1)(T+1-k)}} .
 $$
 
-For every capacity the all-horizon infimum equals the limit $\beta_k$, and the finite ratio is at least $\beta_k+\sqrt{k}/(1000T)$. The [verification record](monotonicity/review.md) distinguishes the analytic proof, exact computations, separate replays and [Lean results](monotonicity/lean/).
+For every capacity the all-horizon infimum equals the limit $\beta_k$, and
+$$
+v_{k,T}>\beta_k+\frac{23\sqrt{k}}{10000T(1+\sqrt{1-k/(T+1)})}.
+$$
+
+The [new proof](stopped-moment/) gives a strict lower bound on the longer-horizon loss and a direct dual comparison valid for every shorter law. Lean verifies these two ingredients. The [sharper uniform theorem](stopped-moment/review.md) uses the earlier estimates for the cost of deleting a draw. [LaTeX](stopped-moment/moment.tex) · [Source archive](stopped-moment/arxiv.tar.gz)
+
+The [verification record](monotonicity/review.md) distinguishes the analytic proof, exact computations, separate replays and [Lean results](monotonicity/lean/).
 
 A [classification of layer matching](layer-matching/layers.pdf) rules out a pointwise shortcut at every adjacent pair with $T>k$. Changing each tail probability to preserve the prophet count gives a universal comparison only from capacity or, for one choice, at multiples of the shorter horizon. For each capacity a single three-point law also has an increasing ratio at every step above capacity. These are comparisons of prescribed laws. [LaTeX](layer-matching/layers.tex) · [Source archive](layer-matching/arxiv.tar.gz) · [Certificates](layer-matching/) · [Lean proof for pairs of laws](layer-matching/formal/) · [Verification](layer-matching/review.md)
 
@@ -23,10 +32,11 @@ For **large selection and rejection budgets**, put $M=T+1-k$ and $D=\sqrt{kM/(T+
 
 The [first three increments](early-steps/early.pdf) have a separate proof with explicit constants. For shorter horizons $k$, $k+1$ and $k+2$ the respective drops are at least $3/(512(k+1))$, greater than $3/(2800(k+1))$ and greater than $1/(1500(k+2))$. The [Lean theorem](monotonicity/lean/Prophet58/Early.lean) proves all three together for every $k\ge1$ without the general numerical estimates. [Source and checks](early-steps/) · [Review](early-steps/review.md) · [Submission archive](early-steps/arxiv.tar.gz)
 
-Write $v_{k,T}=\mathrm{val}(k,T)$, $N=T+1$, $M=N-k$ and $D=\sqrt{kM/N}$ for adjacent horizons. The first row covers all cases. The earlier finite-reduction bound in the second row assumes $k\ge5$ and $M\ge2$.
+Write $v_{k,T}=\mathrm{val}(k,T)$, $N=T+1$, $M=N-k$ and $D=\sqrt{kM/N}$ for adjacent horizons. The first two rows cover all cases. The earlier finite-reduction bound in the third row assumes $k\ge5$ and $M\ge2$.
 
 | Capacity and horizon | Comparison | Evidence |
 | --- | --- | --- |
+| Every $1\le k<N$ | $v_{k,N-1}-v_{k,N}>23D/(20000M(N-1))$ | [Preprint](stopped-moment/moment.pdf) · [Proof and certificates](stopped-moment/) · [Formal statements](stopped-moment/anc/Check.lean) · [Verification](stopped-moment/review.md) |
 | Every $1\le k<N$ | $v_{k,N-1}-v_{k,N}\ge D/(1000M(N-1))$ | [Preprint](monotonicity/monotonicity.pdf) · [Proof and certificates](monotonicity/) · [LaTeX](monotonicity/monotonicity.tex) · [Submission archive](monotonicity/arxiv.tar.gz) · [Lean scope](monotonicity/lean/) |
 | $N\ge160000$, $D\ge90$ or $k\ge64M$ | $v_{k,N-1}-v_{k,N}\ge D/(10000M(N-1))$ | [Preprint](finite-reduction/transfer.pdf) · [Proof and certificates](finite-reduction/) · [LaTeX](finite-reduction/transfer.tex) · [Submission archive](finite-reduction/arxiv.tar.gz) · [Lean scope](finite-reduction/lean/) |
 | $N\ge T+2$ with $T$ and $N-k$ sufficiently large | $v_{k,T}-v_{k,N}\ge (\sqrt k/25000)(1/T-1/N)$ | [Preprint](horizon-expansion/comparison.pdf) · [Proof and certificates](horizon-expansion/) · [LaTeX](horizon-expansion/comparison.tex) · [Submission archive](horizon-expansion/arxiv.tar.gz) · [Lean scope](horizon-expansion/lean/) |
