@@ -1,6 +1,6 @@
 # Lean formalization
 
-An independent clean rebuild is pending.
+A clean rebuild with Lean 4.19.0 passed on 16 December 2026 and reported only `propext` and `Quot.sound` as axiom dependencies. This rebuild was run on the author's infrastructure, so it isn't a third-party check.
 
 Build the formalization with Lean 4.19.0 from this directory. Elan selects the pinned version from `lean-toolchain`.
 
@@ -12,4 +12,4 @@ The theorem `RA6165.smaller_than_27` exhibits a representation on a base of 21 p
 
 The source table uses diversity atoms `a`, `b`, and `c`. The proof uses colors `2`, `1`, and `3` respectively, so the forbidden cycle `cbb` is encoded as `113` and its permutations. [Atkins, Table 1](https://arxiv.org/html/2605.14190v1#S1.T1)
 
-Lean reports `propext` and `Quot.sound` as the theorem's only axiom dependencies (as reported by the author's build; not yet independently reproduced). The finite checks use `decide`.
+Lean reports `propext` and `Quot.sound` as the theorem's only axiom dependencies (confirmed by the 16 December 2026 clean rebuild; not a third-party check). The finite checks use `decide`.

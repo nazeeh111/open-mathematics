@@ -23,7 +23,7 @@ Public repository for open research in mathematics.
 
 ## Results
 
-[01 · A 21-point representation of relation algebra 61₆₅](problems/01-relation-algebra-61-65/) answers Atkins’s Question 7.2 negatively. All 7,056 product cases pass the repository's checker and a second, separately written checker (neither is a third-party check). The existence of a representation on fewer than 27 points is Lean-verified in Lean 4 (RA6165.smaller_than_27, standard axioms only); the identification of the table with Atkins' 61₆₅ rests on the repository's mapping, which its checker cross-checks. The minimal number of points is not determined.
+[01 · A 21-point representation of relation algebra 61₆₅](problems/01-relation-algebra-61-65/) gives an explicit Heawood-line-graph description of a 21-point representation; a representation on the same group of order 21 was found earlier by Peter Jipsen (communicated by R. Maddux). All 7,056 product cases pass the repository's checker and a second, separately written checker (neither is a third-party check). The existence of a representation on fewer than 27 points is Lean-verified in Lean 4 (RA6165.smaller_than_27, standard axioms only); the identification of the table with Atkins' 61₆₅ rests on the repository's mapping, which its checker cross-checks. The minimal number of points is not determined.
 
 [02 · Binary avoidability of ABCDADC.CDADCBA](problems/02-formula-avoidability/) establishes avoidability index 2. The [paper](problems/02-formula-avoidability/paper.pdf) constructs an explicit infinite binary morphic word and proves avoidance by finite descent. The proof was replayed by two implementations, both written by the author. Lean 4 checks supporting lemmas only, not the full theorem.
 
