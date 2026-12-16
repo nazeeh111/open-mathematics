@@ -27,7 +27,7 @@ The [cycle test](even-check.py) uses two histories in which choices of pairings 
 
 ## Independent checks
 
-A fresh Codex review of the finite argument separately constructed all 6,202 graphs. It kept both complementary four-sets, tested the full capacity inequality and used graph automorphisms on state and subset pairs. Direct polynomial summation over supersets with binomial factors reproduced all 126 coefficient entries and the 14 states on the equality trace up to relabeling. It also reproduced the count of 2,373,632 classes by counting fixed schedules, in agreement with the earlier [orbit calculation](dyadic-orbits.txt). A second independent review examined the Euler tour proof, including the correspondence of protected sets at the ends of a run and the two boundary examples. The scope statements now distinguish a complete rotation word from a prefix and give the parameter interval for substitution. These checks are separate from external peer review.
+A fresh Codex review of the finite argument separately constructed all 6,202 graphs. It kept both complementary four-sets, tested the full capacity inequality and used graph automorphisms on state and subset pairs. Direct polynomial summation over supersets with binomial factors reproduced all 126 coefficient entries and the 14 states on the equality trace up to relabeling. It also reproduced the count of 2,373,632 classes by counting fixed schedules, in agreement with the earlier [orbit calculation](dyadic-orbits.txt). A second independent review examined the Euler tour proof, including the correspondence of protected sets at the ends of a run and the two boundary examples. The scope statements now distinguish a complete rotation word from a prefix and give the parameter interval for substitution. A further fresh manuscript review reconstructed the matching and group reductions, checked the analytic tree alignment argument, reproduced both extension totals, and separately computed the first six polynomial rows. It compared the normal-subgroup criterion with the orderings of the five groups of order eight. For the dihedral group of order eight it found 128 maximizing orders, as against 384 predicted if the normality requirement is removed. The direct product of that group with a two-element group reproduced the full equality trace. The introduction now explicitly refers to exposed rotations. These checks are separate from external peer review.
 
 ## Lean 4
 
@@ -36,13 +36,17 @@ In the [pinned project](lean/README.md) with Lean 4.19.0 and the corresponding m
 ~~~sh
 set -eu
 cd lean
+lake env lean -j1 -DwarningAsError=true -o SmallCases.olean SmallCases.lean
+lake env sh -c 'LEAN_PATH=.:$LEAN_PATH lean -j1 -DwarningAsError=true CommonRounds.lean'
 lake env lean -j1 -DwarningAsError=true LayerTransfer.lean
 lake env lean -j1 -DwarningAsError=true EvenLayer.lean
 ~~~
 
+[CommonRounds.lean](lean/CommonRounds.lean) uses the complete rank-permutation model of [SmallCases.lean](lean/SmallCases.lean). It constructs the round bijections from complementary ranks and proves an equivalence between stable matchings and choices of one round per man whose successive threshold sets are unions of cycles. The inverse constructs the assignment, proves it bijective and rules out every blocking pair. The statement common_count gives equality of the two finite cardinalities for any n.
+
 [LayerTransfer.lean](lean/LayerTransfer.lean) defines admissible lists of occupied subsets from a sequence of demand maps. It proves the weighted recurrence for these traces, its interpretation at weight one, monotonicity and propagation of equality. It derives the isolated-run inequality from injective partner visits and proves the exclusion rules and the shifted polynomial identity. [EvenLayer.lean](lean/EvenLayer.lean) proves the set-size criterion for nesting of protected sets, orientation of compatible cuts, the local reconnection rule, the minimum number of internal transfers for a pairing separating the smaller side, and the passage to the swap capacity. All reported dependencies are among propext, Classical.choice and Quot.sound. No admissions, native proof evaluation or problem-specific axioms are used.
 
-The rotation theorem, interpretation of a graph as traces and ideals, construction of compatible tours across the history, code for enumeration and reduction under symmetries, machine output, and argument classifying equality are justified in the mathematical proof and the checked programs. They have no end-to-end Lean verification here. The earlier [rank-sum project](rank-verify.md) supplies separate Lean results about the injection from stable families.
+The written proof connects the common-rank cuts to the vector transfer. It uses the general rotation theorem, interprets graphs as traces and ideals, constructs the compatible tours and classifies equality. These steps and the finite enumeration with its symmetry reductions have no end-to-end Lean verification here. The earlier [rank-sum project](rank-verify.md) supplies separate Lean results about the injection from stable families.
 
 ## Attribution and status
 

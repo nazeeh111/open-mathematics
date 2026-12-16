@@ -760,6 +760,8 @@ The paper leaves IDs 0, 1, 2, 3, 4, 5, 7, 9 and 10 undecided. A [separate report
 
 **15 December 2026.** The [meeting-time bound](problems/irving-leather-power-of-two/delay/paper.pdf) gives M(n) < 2.614ⁿ for every positive n and a degree-dependent inequality. This improves on the 2.81ⁿ bound of [Ghorbani and Mnich](https://arxiv.org/abs/2611.06494) using their branch test. At sixteen the finite weights give 195,472 ≤ M(16) ≤ 1,032,648. [Arithmetic, Lean checks and review](problems/irving-leather-power-of-two/delay-verify.md).
 
+**16 December 2026.** The [even-cycle theorem](problems/irving-leather-power-of-two/rounds/paper.pdf) gives exactly 195,472 for full layers of even cycles on sixteen couples, including all translation schedules of groups of order sixteen. A compatible Euler tour preserves the bounds on isolated sets. The [replay](problems/irving-leather-power-of-two/rounds-verify.md) checks 6,202 consecutive-layer graphs, the shifted polynomial and all 195,472 attaining bijections. The coefficient comparison propagates to every iterated double. Extending it requires handling odd cycles and participants sitting out a layer.
+
 **Open target.** Prove or disprove M(16) = 195,472 and the [full statement](problems/irving-leather-power-of-two/). The missing case is a different lattice. An upper bound must handle histories with no common grouping. A swap history at a power of two with antichain polynomial above (1+√3)^(n−1) at √3 would instead give counterexamples after sufficiently many doublings.
 
 <a id="star-chromatic-index"></a>
