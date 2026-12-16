@@ -120,15 +120,15 @@ jobs:
         working-directory: proof/lean
         run: |
           set -euo pipefail
-          # Nanoda accepted this export. con-ron with two workers was then
-          # SIGTERM'd on the 16 GB runner. One worker checks the same export;
-          # con-ron's verdict does not depend on the worker count. Drop the
-          # compile swap and leave a core so the runner agent stays up.
-          sudo swapoff /lean-swap
-          sudo rm -f /lean-swap
-          sudo sysctl vm.swappiness=10
+          # Nanoda accepts this export. con-ron is SIGTERM'd about eight
+          # minutes in when only the runner's 3 GB swap is left, with one
+          # worker or two. Keep the compile swap, start swapping before RAM
+          # is exhausted, and leave one core plus a high oom score so the
+          # runner agent survives. One con-ron worker reports the same verdict.
+          sudo sysctl vm.swappiness=80
           echo 1000 | sudo tee /proc/$$/oom_score_adj >/dev/null
           free -h
+          swapon --show
           taskset -c 0-2 python3 -I -B external.py --root FinalCheck --build ../build --packages .lake/packages \
             --exporter ../../exporter/.lake/build/bin/lean4export --bin ../../lean-4.36.0-linux/bin \
             --out ../external --jobs 1 --kernel nanoda_bin --kernel con-ron \
