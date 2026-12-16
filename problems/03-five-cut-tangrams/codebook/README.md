@@ -28,9 +28,9 @@ python3 anchor.py codewords.txt
 Expected outputs include width 22 and 380 ordered block pairs passed. This version gives a second proof of upper existence using elementary counting in place of the eleven-letter source theorem.
 
 
-## Seventeen-word construction used in Lean
+## Seventeen-word construction used in the Lean formalization
 
-[source17.txt](source17.txt) selects zero-based rows 0–10, 12, 15, 16, 17, 18 and 20 of the same seeded search continued to 21 accepted words. It has the same phase switch at 250 and the same length-180 cutoff as the eleven-word construction. It works with the elementary seventeen-letter source proved in Lean. The checker exhausts 272 distinct ordered joins.
+[source17.txt](source17.txt) selects zero-based rows 0–10, 12, 15, 16, 17, 18 and 20 of the same seeded search continued to 21 accepted words. It has the same phase switch at 250 and the same length-180 cutoff as the eleven-word construction. It works with the elementary seventeen-letter source theorem, formalized in Lean (build not yet reproduced). The checker exhausts 272 distinct ordered joins.
 
 ```sh
 ../.verify/search 256 56 21 957 01234021 > ../.verify/first21.txt

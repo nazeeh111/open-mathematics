@@ -229,7 +229,11 @@ class Sweep:
             self.borrow(i,k,sum(u for _,u in pair))
             self.path[i:i+1] = pair
         i = 2+len(t.g)
-        self.out.frame(*self.origin(i),t.c,t.d)
+        if hasattr(t,"local"):
+            require(t.local.residues==(t.c,t.d),"incompatible local packing")
+            t.local.draw(self.out,*self.origin(i))
+        else:
+            self.out.frame(*self.origin(i),t.c,t.d)
         w = self.path
         w[i],w[i+1] = w[i+1],w[i]
         self.rewrite(t.g+y(t.d)+x(t.c)+tail,t.after)
@@ -320,7 +324,7 @@ def panel(out,X,width,steps,l):
 
 def replay(plan,limit=100):
     """Expand the bounded word program to grids on the normalized board."""
-    if plan.count > limit:
+    if getattr(plan,"expanded_count",plan.count) > limit:
         raise ValueError("use the arithmetic verifier for a long program")
     l,q = plan.panels
     p = plan.a*plan.b

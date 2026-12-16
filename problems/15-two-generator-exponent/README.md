@@ -1,5 +1,10 @@
 # A finite group of exponent 240 with no two-generated subgroup of exponent 240
 
+> **Status for citation (2026-12-16).** We construct a finite group of exponent 240 with no two-generated subgroup of exponent 240, which gives a negative answer to Problem 20.49 of the Kourovka Notebook, posed by A. Lucchini. We have high confidence in the mathematics and somewhat lower confidence that the written proof is complete. Kernel twists were exhaustively checked by computer (all 3,916 bad images), given the hand-proved cost formula. There is no end-to-end Lean theorem: Lean 4 checks supporting lemmas only, and its deduction theorem is conditional on the power laws. This is an unrefereed preprint.
+>
+> Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/15-two-generator-exponent) · Paper: [paper.pdf](paper.pdf) (blob `9db8148`) · [Lean verification scope](lean/README.md) · [Standalone certificate and replay](local-test/nonsplit/scaling/fixed-parity/README.md) · [How to cite](#cite)
+
+
 **Kourovka Problem 20.49 has a negative answer.** The paper constructs a three-generated finite group $E$ in which every subgroup of exponent 240 maps onto the three-generator quotient $\mathrm{Mat}_2(\mathbf F_4)\rtimes\mathrm{SL}_2(4)$. This makes the published three-generator bound sharp.
 
 [Paper (PDF)](paper.pdf) · [LaTeX source](paper.tex) · [arXiv source bundle with certificate](paper-source.tar.gz) · [Standalone certificate and replay](local-test/nonsplit/scaling/fixed-parity/README.md) · [Lean verification scope](lean/README.md)
@@ -51,3 +56,16 @@ The [binary relation calculation](nonsplit-even-relations.md) gives an elementar
 [Three-subgroup obstruction](mixed-subgroup-obstruction.md). A seven-dimensional projection detects the target after all dependencies involving at most three distinct rank-one squares.
 
 [Determinant obstruction for mixed relations](square-span-obstruction.md). Dependencies confined to individual Sylow 2-subgroups cannot kill the target, even after taking their span.
+
+## Cite
+
+```bibtex
+@misc{AbdulHadi2026TwoGeneratorExponent,
+  author       = {Nazeeh Abdul-Hadi},
+  title        = {A finite group of exponent 240 with no two-generated subgroup of exponent 240},
+  year         = {2026},
+  howpublished = {Unrefereed preprint, GitHub repository nazeeh111/open-mathematics, commit a74b35411980e7a84a0ff5a30eed9ea5ec312ae7},
+  url          = {https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/15-two-generator-exponent},
+  note         = {Software Heritage: swh:1:dir:bce66050d66c28a5b3de99222a3d0a3e0eaa4aa4;origin=https://github.com/nazeeh111/open-mathematics;anchor=swh:1:rev:bfb5c3c5485b08bee48c68d0f61a86b1cf41222d;path=/problems/15-two-generator-exponent/}
+}
+```

@@ -1,5 +1,7 @@
 # Skew and symmetric rows in ternary complementary pairs
 
+*Status: author claim, not independently reviewed.*
+
 [Paper](skew.pdf) · [LaTeX](skew.tex) · [Self-contained arXiv package](skew-arxiv.zip) · [Lean theorem](SkewConjecture.lean)
 
 A ternary row has entries $0,1,-1$. The weight counts nonzero entries across both rows. Complementarity means that the two ordinary autocorrelations cancel separately at every positive lag. A skew row changes sign when reflected about its centre, which may lie between two sites.
@@ -14,7 +16,7 @@ A ternary row has entries $0,1,-1$. The weight counts nonzero entries across bot
 * The [disjoint splitting](../short/short.pdf) of a length-$n$ pair has weight $n/2$. Above length ten, neither split row can be skew away from its centre. If $n/2$ is nonsquare, neither can be symmetric.
 * For **170** the split weight is $85$. Both restrictions apply. They leave pairs with neither symmetry untested. Existence at 170 and the unrestricted binary length question remain open.
 
-## Lean verification
+## Lean formalization
 
 [SkewOrdinary.lean](SkewOrdinary.lean) defines `ordinary` by the two sums over the original sites at each positive lag. A row is an integer function on the integers with finite support. Both the zero extension and the absence of wraparound are part of this definition. The hypotheses of `skew_classification` are the ternary alphabet, the ordinary lag equations and the reflection identity for one row. There is no assumption on the other row's symmetry.
 

@@ -1,6 +1,6 @@
 # 10 · Binary aperiodic Golay lengths
 
-**There is no binary aperiodic Golay pair at 164, 212 or 244. Every positive length through 169 is classified.** The first undecided candidate is 170. The unrestricted length conjecture remains open.
+**There is no binary aperiodic Golay pair at 164, 212 or 244.** The first undecided candidate is 170. The unrestricted length conjecture remains open.
 
 [Length-164 paper](length164/golay164.pdf) · [LaTeX](length164/golay164.tex) · [arXiv package](length164/golay164-arxiv.zip) · [Certificates and Lean scope](length164/reproduction.md) · [Earlier exclusions at 106, 116, 122, 130, 136, 146 and 148](paper.pdf) · [Portfolio entry](https://nazeeh111.github.io/research/golay-lengths/)
 
@@ -19,6 +19,14 @@ Write $C=(X+Y)/2$, $E=(X-Y)/2$. At length $2de$, reversing one original row exch
 At **170** every nonzero integral Laurent solution would have coefficient energy at least **15 at modulus 5** and **51 at modulus 17**. The search uses no span cutoff. The five surviving pairs of masks in the small-energy search all fail the sign equations. Larger energies remain possible.
 
 [Paper](energy170/energy170.pdf) · [LaTeX](energy170/energy170.tex) · [arXiv source](energy170/energy170-arxiv.zip) · [Replay and formal scope](energy170/) · [Lean sign exclusions](energy170/Terminal.lean)
+
+## Rank and reduction modulo three
+
+Let $s$ count the nonzero rotation parameters after reduction modulo three. Through $s\le9$, the attainable lengths are exactly $2^a10^b26^c$ with $a+4b+9c\le9$. A pair at **170 requires at least eleven** such parameters. At 272 all 10,752 modular assignments would force a shorter pair at the excluded length 136.
+
+For any direct sum of two sets giving the whole interval, rank at most three of the signed coefficient matrix over any field of characteristic different from two forces a unique product on those sets. This recovers two shorter pairs. If the delay list splits into blocks of at most nine whose subset sums give a direct sum, the length belongs to the classical family at any size.
+
+[Paper](modthree/modthree.pdf) · [LaTeX](modthree/modthree.tex) · [arXiv source](modthree/modthree-arxiv.zip) · [Traversals and exact lags](modthree/) · [Lean case list](modthree/Coverage.lean) · [Prior work](status-2026-12-16.md)
 
 ## Rational rotations
 
@@ -58,7 +66,7 @@ A ternary complementary pair with a nonzero row that changes sign under reflecti
 
 At length **170**, the two disjoint rows of weight 85 together must each avoid both reflection symmetries, even allowing the central entry of a skew row to vary. These exclusions leave existence at 170 open.
 
-[Paper](skew/skew.pdf) · [LaTeX](skew/skew.tex) · [arXiv package](skew/skew-arxiv.zip) · [Verification and prior work](skew/) · [Lean classification](skew/SkewConjecture.lean)
+[Paper](skew/skew.pdf) · [LaTeX](skew/skew.tex) · [arXiv package](skew/skew-arxiv.zip) · [Checks and prior work](skew/) · [Lean classification](skew/SkewConjecture.lean)
 
 ## When a congruence detects an integral factor
 
@@ -160,7 +168,7 @@ At 136, the reciprocal-factor search covered 69,524,783,104 primitive assignment
 
 At 146, the exhaustive fold search covered 34,092,088,321 symmetry classes in 4,065 consecutive intervals. Its 71 surviving classes give 144 ordered agreement-mask pairs. The first sign-parity equations reject 140 and the modulo-eight test rejects four. The Lean kernel ties all 144 ordered rows in the archived table to proofs excluding the original binary inputs. The exhaustive traversal of orbit representatives and affine fibers used external code. An independent CPU implementation matched 1,912,602,624 ascending classes and 17,562,625 classes in three distant intervals. [Mathematical reduction and executable replay](length146/README.md) · [Certified intervals](certificates/146-checkpoints.tar.gz) · [Run receipt](certificates/146-run.json) · [Sign inputs](certificates/146-selectors.tsv) · [Lean scope](length146/sign-replay.md).
 
-Every positive length through 169 is now classified. Run `python3 finite_lengths.py 169 --rows` to print and directly verify witnesses at all 17 positive lengths in the range. The first unsettled candidate is 170. [Positive witnesses and range check](finite_lengths.py) · [Length-164 exclusion](length164/README.md).
+Run `python3 finite_lengths.py 169 --rows` to print and directly verify witnesses at all 17 positive lengths in the range. The first unsettled candidate is 170. [Positive witnesses and range check](finite_lengths.py) · [Length-164 exclusion](length164/README.md).
 
 The odd-fold method independently reproduced the known exclusions at 58, 74 and 82.
 
@@ -204,9 +212,9 @@ The runs at primes 5 and 13 are controls. They recover the known primitive lengt
 
 [Mirror.lean](lean/Mirror.lean) proves the all-length mirror and evenness rules from the exact binary complementarity predicate. [OddFold.lean](lean/OddFold.lean) verifies the central-bit calculation in the cubic lift. [FromGolay.lean](lean/FromGolay.lean) now proves the ordinary selector polynomial identity directly from the original binary and complementary hypotheses at every length greater than one, building on [SelectorIdentity.lean](lean/SelectorIdentity.lean). [Length116.lean](lean/Length116.lean) checks the order of 2 modulo 29 and lag regrouping for two length-116 compressions. These proofs use standard Lean 4.19.0 foundations. The complete template derivation, exhaustive enumeration, and full finite nonexistence theorems remain outside the Lean proof.
 
-## Status checked 15 December 2026
+## Status checked 16 December 2026
 
-The [current source check](status-2026-12-15.md) located no verified prior resolution of the unrestricted question or independent earlier exclusion at 164. The [14 December review](status-2026-12-14.md) includes 212 and 244. The [12 December review](status-2026-12-12.md) records the earlier search. The [December 11 record](length164/split.md#sources-and-status-on-11-december-2026) documents the earlier boundary.
+The [current source check](status-2026-12-16.md) and [15 December review](status-2026-12-15.md) located no verified prior resolution of the unrestricted question or independent earlier exclusion at 164. The [14 December review](status-2026-12-14.md) includes 212 and 244. The [12 December review](status-2026-12-12.md) records the earlier search. The [December 11 record](length164/split.md#sources-and-status-on-11-december-2026) documents the earlier boundary.
 
 The [research plan](../../RESEARCH_PLAN.md#m10) asks for a binary pair at positive length outside the products of 2, 10 and 26, or a universal proof of exclusion. Schmidt describes the known family and the finite exclusion in §5 of [Sequences with small correlation](https://arxiv.org/abs/1602.03722). Borwein and Ferguson carried out the [search through length 100](https://www.norbertwiener.umd.edu/crowds/documents/borwein_ferguson.pdf). Jedwab identifies 106 as the first open length in [What can be used instead of a Barker sequence?](https://www.sfu.ca/~jed/Papers/Jedwab.%20Barker%20Sequence%20Alternatives.%202008.pdf).
 
