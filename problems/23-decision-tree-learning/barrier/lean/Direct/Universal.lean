@@ -87,15 +87,20 @@ theorem clash_bound (p : Class I w × Class I w) :
   exact (Nat.mul_le_mul_left _ (card_le_card sub)).trans
     (silent (low_xor (low_member p.1) (low_member p.2)) non)
 
+private theorem square_cap {N k : ℕ} (h : N ≤ 2^k) :
+    2*(N*N)*1 ≤ 2^(2*k+1) := by
+  rw [mul_one,pow_succ',two_mul k,pow_add]
+  exact Nat.mul_le_mul_left 2 (Nat.mul_le_mul h h)
+
+set_option maxHeartbeats 1600000 in
 theorem separates (I : Type) [Fintype I] [DecidableEq I] (w : ℕ) :
     ∃ z : Questions I w, Function.Injective (fun f : Class I w => label z f.val) := by
-  let n := Fintype.card I
   let J := Class I w × Class I w
   let bad := (univ : Finset J).biUnion clash
-  have cap : 2 * Fintype.card J * 1 ≤ 2^many n w := by
-    rw [show Fintype.card J = Fintype.card (Class I w) * Fintype.card (Class I w) from
-      Fintype.card_prod _ _, mul_one,many,pow_succ',two_mul (bits n w),pow_add]
-    exact Nat.mul_le_mul_left 2 (Nat.mul_le_mul (class_bound I w) (class_bound I w))
+  have cap : 2 * Fintype.card J * 1 ≤ 2^many (Fintype.card I) w := by
+    unfold J
+    rw [Fintype.card_prod]
+    exact square_cap (class_bound I w)
   have h : 2*bad.card ≤ Fintype.card (Questions I w) := by
     apply Count.union_bound bad clash (fun x hx =>
       (mem_biUnion.mp hx).imp (fun _ v => v.2))
