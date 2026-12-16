@@ -4,10 +4,7 @@
 >
 > Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/irving-leather-power-of-two) · Paper: [paper.pdf](delay/paper.pdf) (blob `9787154`) · [Lean scope](lean/README.md) · [How to cite](#cite)
 >
-> Scope: this statement covers only [delay/paper.pdf](delay/paper.pdf). The other results in this folder, including the order-eight classification, have not been independently reviewed.
-
-
-**At order eight, exactly six profile classes attain the maximum of 268** (author claim, not independently reviewed). This holds for all complete strict preferences, up to separate relabeling of the two sides. All six classes have complementary ranks. At order sixteen, exactly 2,373,632 classes have the canonical stable lattice and hence 195,472 stable matchings (author claim, not independently reviewed). The maximum over all lattice types remains open.
+A computer-assisted preprint argues that the maximum number of stable matchings between eight men and eight women with complete strict preferences is 268, matching the Irving–Leather construction (1986). The lower bound is certified in Lean. The upper bound rests on exhaustive searches whose main and audit runs replay exactly, but which have not been independently re-implemented or refereed. The conjecture at powers of two from sixteen onward remains open.
 
 [Classification and weighted bounds (PDF)](weighted/paper.pdf) · [LaTeX](weighted/paper.tex) · [arXiv source](weighted/arxiv.tar.gz) · [Replay, independent checks and contributions](weighted-verify.md) · [Lean scope](lean/README.md)
 
@@ -19,7 +16,7 @@
 
 ## Full layers at order sixteen
 
-**The maximum is 195,472** if a complete sequence of rotations can be arranged in layers covering every participant, with each cycle of even length. The equality cases are exactly the hierarchical profiles. In particular, the bound holds for every ordering of the translations of any group of order sixteen, including nonabelian groups. A criterion using normal subgroups characterizes which orders attain the bound.
+**Author claim, not a cleared bound: 195,472** if a complete sequence of rotations can be arranged in layers covering every participant, with each cycle of even length. The equality cases are exactly the hierarchical profiles. In particular, the bound holds for every ordering of the translations of any group of order sixteen, including nonabelian groups. A criterion using normal subgroups characterizes which orders attain the bound.
 
 The [reduction to pairs](even-cycles.md) works at every even order. Compatible Euler tours preserve the time available to groups exchanging partners in isolation. At sixteen a [calculation with at most 250 states per layer](rounds.md) bounds each coefficient of the antichain polynomial expanded at one. This inequality persists under repeated doubling. Odd cycles and histories that cannot be arranged in full layers remain outside the argument.
 
@@ -43,7 +40,7 @@ Weight each stable matching by q raised to the sum of the men's zero-based partn
 
 > **Status (INV-084, cleared with scope).** A preprint by Nazeeh Abdul-Hadi argues that ordering the translations of any finite abelian group of order 2^k gives at most a_k stable matchings, where a_k is the Irving–Leather count, with equality exactly for elementary abelian groups ordered by a complete flag; it also gives interpolated bounds at other orders. The argument assumes a 'complete reach' condition on intervals of the exchange history, which general strict preferences need not satisfy. Lean checks only scalar inequalities; the result is not refereed, and it does not settle the unrestricted maximum.
 
-Ordering all translations of **any finite abelian group** of order 2^k gives at most a_k stable matchings. The maximizing orders are precisely the binary ones compatible with a complete flag. The proof works when tracing backward through every interval reaches the entire component of each starting man. It also supplies bounds at intermediate sizes and permits idle participants under the component-size condition.
+Ordering the translations of any finite abelian group of order 2^k gives at most a_k stable matchings when the complete-reach condition holds. The maximizing orders are precisely the binary ones compatible with a complete flag. The proof works when tracing backward through every interval reaches the entire component of each starting man. It also supplies bounds at intermediate sizes and permits idle participants under the component-size condition.
 
 [Interval paper](interval/paper.pdf) · [LaTeX](interval/paper.tex) · [arXiv source](interval/arxiv.tar.gz) · [Proof checks and scope](interval-verify.md)
 

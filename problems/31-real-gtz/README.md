@@ -8,7 +8,7 @@ $$
 m(U)=\max_{|J|=3}\lambda_{\min}(U_J^{\mathsf T}U_J)\ge\frac16.
 $$
 
-**The Lean 4 proof covers the full theorem.** It checks the finite cover, the strict inequality for six distinct nonzero row directions, and the four equality classes. The [audit](lean/Audit.lean) checks the theorem with the original row indices. Its only axiom dependencies are `propext`, `Classical.choice` and `Quot.sound`.
+The mathematical reduction is Lean-checked conditional on one finite computation, 0 < GTZ.Grid.check 121, which is evaluated by compiled code and reproduced by the repository's C++ verifier. The preprint classifies the four equality classes. The [audit](lean/Audit.lean) checks the conditional theorem with the original row indices.
 
 ## When does equality hold?
 

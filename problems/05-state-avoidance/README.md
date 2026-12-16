@@ -1,6 +1,6 @@
 # 05 · Superlinear state avoidance in binary synchronizing automata
 
-> **Status for citation (2026-12-16).** A 20,481-state binary synchronizing automaton refutes Conjecture 5 of Kisielewicz, Kowalski and Szykuła (arXiv:1607.04025), which is Conjecture 2 of Szykuła's 2026 survey. The conjecture says every state of a synchronizing automaton on n states has an avoiding word of length at most 2n−2. This refutation is Lean-verified (theorem conjectureFalse), and so is the lower bound of 43,531 letters for the shortest avoiding word of the target state (avoidanceLowerBound), against 2n−2 = 40,960. We have high confidence in this. The same unrefereed preprint gives a written proof, not machine-checked, that an explicit infinite family has single-state avoidance distance Ω(n log n) along its state counts; Frontier checked that written proof and found no gap, with fairly high confidence. The earlier lower bound of 2n−3 is due to Ferens, Szykuła and Vorel (MFCS 2021).
+> **Status for citation (2026-12-16).** A 20,481-state binary synchronizing automaton refutes Conjecture 5 of Kisielewicz, Kowalski and Szykuła (arXiv:1607.04025), which is Conjecture 2 of Szykuła's 2026 survey. The conjecture says every state of a synchronizing automaton on n states has an avoiding word of length at most 2n−2. This refutation is Lean-verified (theorem conjectureFalse), and so is the lower bound of 43,531 letters for the shortest avoiding word of the target state (avoidanceLowerBound), against 2n−2 = 40,960. We have high confidence in this. The same unrefereed preprint gives a written proof, not machine-checked, that an explicit infinite family has single-state avoidance distance Ω(n log n) along its state counts. The earlier lower bound of 2n−3 is due to Ferens, Szykuła and Vorel (MFCS 2021).
 >
 > Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/05-state-avoidance) · Paper: [paper.pdf](paper.pdf) (blob `7be749a`) · [Lean proof and replay](resolution/) · [How to cite](#cite)
 
@@ -11,7 +11,7 @@
 
 ## Follow-up · 14 December 2026
 
-The author's exhaustive search reports that the shortest word avoiding the target state of the original table has length 45,863, with [210 shortest words](minimum/shortest.txt); this exact minimum is not independently verified, and Lean proves only the lower bound 43,531. Try one from this directory with Python 3.10 or later.
+The same preprint gives a written proof, not machine-checked, that an explicit infinite family has single-state avoidance distance Ω(n log n) along its state counts. Lean proves the lower bound of 43,531 letters for the shortest avoiding word of the target state. Try one from this directory with Python 3.10 or later.
 
 ```sh
 python3 -IB minimum/word.py

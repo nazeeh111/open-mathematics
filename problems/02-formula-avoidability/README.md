@@ -44,13 +44,12 @@ The two implementations use different descriptions of the complete factor langua
 
 ## Formal verification and additional results
 
-Lean 4.19.0 verifies the exact definition with one shared substitution, both morphic limit presentations, factor-cover and descent lemmas, and the universal length-50 obstruction below. The transition enumeration and graph closure for the infinite theorem are checked by Python and C++. The missing formal step is a kernel-checked instantiation of descent for the concrete cut profiles, decoded successors and state set. [Lean modules and axiom audit](lean/README.md)
+Lean 4 checks supporting lemmas only, not the full theorem. The transition enumeration and graph closure for the infinite theorem are checked by Python and C++, in two implementations, both written by the author. [Lean modules and axiom audit](lean/README.md)
 
-- Every binary avoiding word of length 50 contains 000 or 111. A length-49 word certifies sharpness. [Enumeration and witness](repetition/README.md)
 - The second coding `(0000,1101,1100,01,1011)` gives the reverse factor language and also avoids the formula. [Reflection proof](factors/mirror.md)
 - Direct finite checks cover all factors through fragment length 256 in each infinite word. Separate computations check a length-256 finite avoiding word and exclude bounded families of pure binary morphisms. [Full factor cover](factors/README.md) · [Finite binary search](obstruction/README.md) · [Pure morphism search](pure/README.md)
 
-Lean 4 verified supporting lemmas and the length-50 obstruction; the main theorem’s finite-state computation was checked separately in Python and C++.
+Lean 4 checks supporting lemmas only, not the full theorem. The main theorem’s finite-state computation was checked separately in Python and C++, in two implementations, both written by the author.
 
 The five-letter source and the prior ternary bound come from Ochem and Rosenfeld. The proof adapts Cassaigne's desubstitution method. Related work of Tyler B. Hughes uses the same source for a different formula. Full references appear in the [paper](paper.pdf).
 
