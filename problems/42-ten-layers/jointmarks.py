@@ -23,7 +23,8 @@ EXPECTED = {(336, 336): 6, (350, 391): 72, (354, 354): 24, (354, 374): 48,
             (362, 362): 432, (364, 364): 144, (369, 369): 36}
 LATE = ("Pair549A", "Pair549B")
 CASES = ("Pair521", "Pair541", "Pair546") + LATE
-SIDE = {"Side371A": 17, "Side371B": 17, "Side395A": 17, "Side395B": 17,
+CLOSE = {f"Side373{c}": 17 for c in "ABCDE"}
+SIDE = {**CLOSE, "Full486": 18, "Side371A": 17, "Side371B": 17, "Side395A": 17, "Side395B": 17,
         **{f"Side355{c}": 17 for c in "ABCD"}}
 
 
@@ -283,9 +284,19 @@ def cube_census(process, full, known):
     require(maps <= reps and len(maps) == 8 and
             all(r in solved for r in covered if selected[r] < 530) and
             len(covered-solved) == 396, "incomplete small-cube proofs")
+    pins = mappings("cut530", CLOSE, full, pinned_pair=(16, 17))
+    shared = mappings("shared530", {"Full486": 18}, full)
+    require(len(pins) == 8 and len(shared) == 2 and not pins & shared,
+            "wrong maps at size 530")
+    for row in pins | shared:
+        group = orbit(row)
+        require(group <= covered-solved and
+                len(group) in ((18, 36) if row in pins else (72,)), "disjointness at 530")
+        solved.update(group)
+    require(solved == covered, "incomplete coverage at 530")
     witnesses("cube-small", basis(3), reps)
-    print("Cubes and a pair: 966 perfect, 2,082 with idles after removing repeats. "
-          "Through 529, 1,650 mapped to proof cases. At 530, 10 further orbits remain.", flush=True)
+    print("Cubes and a pair: 966 perfect, 2,082 after deleting repeats and allowing idles. "
+          "Through 530 all have refutations, including the 432 at 530.", flush=True)
 
 
 def off_pair(process):
