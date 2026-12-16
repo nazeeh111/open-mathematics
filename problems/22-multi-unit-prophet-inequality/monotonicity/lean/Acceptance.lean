@@ -124,6 +124,20 @@ example (k n : ℕ) (hk : 1 ≤ k) (ht : k ≤ n) (hu : n < k+12) :
 #check IID.affine_seeded
 #check IID.affine_finite
 
+example (k n : ℕ) (hk : 0 < k) (ht : k ≤ n)
+    (h : 2500*((n:ℝ)+1) ≤ k*((n:ℝ)+1-k)) :
+    (69/10000*Real.sqrt (k*((n:ℝ)+1-k)/((n:ℝ)+1))-32/100) /
+        (((n:ℝ)+1-k)*n) < IID.ratioInf k n - IID.ratioInf k (n+1) := by
+  have weak : 2499*((n:ℝ)+1) ≤ k*((n:ℝ)+1-k) := by
+    linarith [Nat.cast_nonneg (α := ℝ) n]
+  fail_if_success exact IID.heat_bound hk ht weak
+  exact IID.heat_bound hk ht h
+
+#check IID.heat_bound
+#check IID.heat_seeded
+#check IID.heat_decreasing
+#check IID.heat_limit
+
 #check IID.moment_loss
 #check IID.moment_seeded
 #check IID.dual_every_law
@@ -550,3 +564,55 @@ example (k n : ℕ) (hk : 1 ≤ k) (ht : k ≤ n) (hu : n < k+12) :
 #print axioms Prophet58.IID.affine_gap
 #print axioms Prophet58.IID.affine_seeded
 #print axioms Prophet58.IID.affine_finite
+
+#print axioms Prophet58.Bulk.area_le
+#print axioms Prophet58.Heat.order
+#print axioms Prophet58.Heat.upper2
+#print axioms Prophet58.Heat.upper4
+#print axioms Prophet58.Heat.call_v
+#print axioms Prophet58.Heat.phi_v
+#print axioms Prophet58.Heat.slope_bound
+#print axioms Prophet58.Heat.bend_bound
+#print axioms Prophet58.Heat.terminal
+#print axioms Prophet58.Heat.density_step
+#print axioms Prophet58.Heat.spatial
+#print axioms Prophet58.Heat.recent
+#print axioms Prophet58.Heat.temporal
+#print axioms Prophet58.Heat.cubic
+#print axioms Prophet58.Heat.fourth
+#print axioms Prophet58.Heat.skew
+#print axioms Prophet58.Heat.one_step
+#print axioms Prophet58.Heat.two_steps
+#print axioms Prophet58.Heat.cap_gradient
+#print axioms Prophet58.Heat.excess
+#print axioms Prophet58.Heat.mult_bounds
+#print axioms Prophet58.Heat.level_step
+#print axioms Prophet58.Heat.reserve_change
+#print axioms Prophet58.Heat.init_width
+#print axioms Prophet58.Heat.root_cost
+#print axioms Prophet58.Heat.slack
+#print axioms Prophet58.Heat.central_step
+#print axioms Prophet58.Heat.fourth_central
+#print axioms Prophet58.Heat.hinge
+#print axioms Prophet58.Heat.tariff
+#print axioms Prophet58.Heat.price_bound
+#print axioms Prophet58.Heat.pool
+#print axioms Prophet58.Heat.local_comparison
+#print axioms Prophet58.Heat.step
+#print axioms Prophet58.Heat.obstacle
+#print axioms Prophet58.Heat.walk
+#print axioms Prophet58.Heat.loss_bound
+#print axioms Prophet58.Heat.cost_bound
+#print axioms Prophet58.Heat.margin
+#print axioms Prophet58.Heat.explicit
+#print axioms Prophet58.Heat.result
+#print axioms Prophet58.Heat.persist
+#print axioms Prophet58.Heat.budgets
+#print axioms Prophet58.Heat.move
+#print axioms Prophet58.Heat.correct_step
+#print axioms Prophet58.Heat.window_zero
+#print axioms Prophet58.Heat.conclusion
+#print axioms Prophet58.IID.heat_bound
+#print axioms Prophet58.IID.heat_seeded
+#print axioms Prophet58.IID.heat_decreasing
+#print axioms Prophet58.IID.heat_limit

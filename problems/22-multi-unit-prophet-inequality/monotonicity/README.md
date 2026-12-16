@@ -14,6 +14,8 @@ The [subsequent stopped-moment estimate](../stopped-moment/moment.pdf) improves 
 
 For $1\le M\le12$ the [affine method](../affine-bounds/) gives a [complete Lean proof](lean/Prophet58/AffineComplete.lean) with constant $1/400$ at every capacity. It applies directly to upper samples of the cost and avoids constructing an exact solution of the implicit recursion in Section 5.
 
+A [Gaussian comparison](../gaussian-comparison/) supplies a [complete Lean proof](lean/Prophet58/HeatComplete.lean) for $D\ge50$. It uses the pooled fourth moment and a joint cubic estimate for the two child transitions. It also gives a lower bound on the gap above the limiting infimum.
+
 The laws can vary between the two infima. For example, for the uniform law on $\{0,1,2\}$ with two selections the ratio **increases** from $117/125$ to $16/17$ between horizons four and five.
 
 For one choice a [second-order expansion](../one-choice-kernel/one.pdf) gives $\lim_{T\to\infty}T^2(v_{1,T}-v_{1,T+1})\in(0.243548,0.243549)$. A [complete Lean proof](lean/Prophet58/MeshComplete.lean) gives the finite bound $v_{1,T}-v_{1,T+1}>1/(100T^2)$ at every $T\ge1$.

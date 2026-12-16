@@ -107,3 +107,7 @@ The [stopped-moment preprint](stopped-moment/moment.pdf) improves the uniform ad
 ## First twelve steps at every capacity, 15 December 2026
 
 For $k\le T<k+12$, the [affine bound](affine-bounds/affine.pdf) gives a strict drop exceeding $D/(400MT)$ with $M=T+1-k$ and $D^2=kM/(T+1)$. The [formal application](affine-bounds/anc/Check.lean) includes both adjacent and summed comparisons. [Exact checks and review](affine-bounds/review.md)
+
+## Fourth-moment estimate, 15 December 2026
+
+The [Gaussian estimate](gaussian-comparison/heat.pdf) and its [Lean proof](gaussian-comparison/anc/Check.lean) give a strict comparison for all $D\ge50$, with a harmonic correction to the tail bound. This expands the region with a complete formal proof. The [verification record](gaussian-comparison/review.md) distinguishes this argument from the unrestricted integer calculations.

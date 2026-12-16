@@ -99,6 +99,16 @@ Import `Prophet58.AffineComplete` for `IID.affine_gap`, `IID.affine_seeded` and 
 * [AffineTable](Prophet58/AffineTable.lean), [AffineRule](Prophet58/AffineRule.lean) and [AffineVerified](Prophet58/AffineVerified.lean) give the meaning of the integer tests. [AffineData](Prophet58/AffineData.lean) joins all 93 grids. [AffineSpan](Prophet58/AffineSpan.lean) covers the unbounded intervals.
 * [AffineFinish](Prophet58/AffineFinish.lean) joins the grids to the remaining edge cases. The [application](../../affine-bounds/anc/Check.lean) includes both bounds in the seeded and deterministic models. [Paper](../../affine-bounds/affine.pdf) · [Reproduction](../../affine-bounds/)
 
+## A Gaussian comparison for $D\ge50$
+
+Import `Prophet58.HeatComplete`. Under $k(T+1-k)\ge2500(T+1)$, `IID.heat_bound` and `IID.heat_seeded` prove the lower bound with numerator $0.0069D-0.32$, while `IID.heat_limit` sums it. [Direct statements](../../gaussian-comparison/anc/Check.lean) · [Paper](../../gaussian-comparison/heat.pdf) · [Reproduction](../../gaussian-comparison/)
+
+* [HeatBeta](Prophet58/HeatBeta.lean) and [HeatMoments](Prophet58/HeatMoments.lean) calculate the pooled fourth moment. [HeatPay](Prophet58/HeatPay.lean) and [HeatBill](Prophet58/HeatBill.lean) bound the cumulative charge.
+* [HeatTaylor](Prophet58/HeatTaylor.lean) gives the local estimate for the Gaussian potential. [HeatSkew](Prophet58/HeatSkew.lean) keeps the sign of the mixed cubic. [HeatWalk](Prophet58/HeatWalk.lean) proves the comparison up to clipping or a boundary.
+* [HeatMargin](Prophet58/HeatMargin.lean) compares this cost with the stopped-moment bound, and [HeatLimit](Prophet58/HeatLimit.lean) gives the harmonic correction. The proof uses the checked subdivision for the loss and no general numerical cost table.
+
+For strict monotonicity, the remaining cases without a general kernel argument are contained in $k\ge4$, $M\ge13$ and $D<50$. At least one of $k,M$ is then below $5000$. The unrestricted mathematical comparison uses the separate integer calculations.
+
 ## Stopped moment and a uniform dual transfer
 
 Import `Prophet58.MomentComplete`. For $k,M\ge4$ and $N=k+M$, let $D=\sqrt{kM/N}$, $d=D/M$ and $e=D/k$. Then `IID.moment_loss` and `IID.moment_seeded` prove
