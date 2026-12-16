@@ -1,6 +1,6 @@
 # 10 · Binary aperiodic Golay lengths
 
-**There is no binary aperiodic Golay pair at 164, 212 or 244. Every positive length through 169 is classified.** The first undecided candidate is 170. The unrestricted length conjecture remains open.
+**There is no binary aperiodic Golay pair at 164, 212 or 244.** The first undecided candidate is 170. The unrestricted length conjecture remains open.
 
 [Length-164 paper](length164/golay164.pdf) · [LaTeX](length164/golay164.tex) · [arXiv package](length164/golay164-arxiv.zip) · [Certificates and Lean scope](length164/reproduction.md) · [Earlier exclusions at 106, 116, 122, 130, 136, 146 and 148](paper.pdf) · [Portfolio entry](https://nazeeh111.github.io/research/golay-lengths/)
 
@@ -58,7 +58,7 @@ A ternary complementary pair with a nonzero row that changes sign under reflecti
 
 At length **170**, the two disjoint rows of weight 85 together must each avoid both reflection symmetries, even allowing the central entry of a skew row to vary. These exclusions leave existence at 170 open.
 
-[Paper](skew/skew.pdf) · [LaTeX](skew/skew.tex) · [arXiv package](skew/skew-arxiv.zip) · [Verification and prior work](skew/) · [Lean classification](skew/SkewConjecture.lean)
+[Paper](skew/skew.pdf) · [LaTeX](skew/skew.tex) · [arXiv package](skew/skew-arxiv.zip) · [Checks and prior work](skew/) · [Lean classification](skew/SkewConjecture.lean)
 
 ## When a congruence detects an integral factor
 
@@ -160,7 +160,7 @@ At 136, the reciprocal-factor search covered 69,524,783,104 primitive assignment
 
 At 146, the exhaustive fold search covered 34,092,088,321 symmetry classes in 4,065 consecutive intervals. Its 71 surviving classes give 144 ordered agreement-mask pairs. The first sign-parity equations reject 140 and the modulo-eight test rejects four. The Lean kernel ties all 144 ordered rows in the archived table to proofs excluding the original binary inputs. The exhaustive traversal of orbit representatives and affine fibers used external code. An independent CPU implementation matched 1,912,602,624 ascending classes and 17,562,625 classes in three distant intervals. [Mathematical reduction and executable replay](length146/README.md) · [Certified intervals](certificates/146-checkpoints.tar.gz) · [Run receipt](certificates/146-run.json) · [Sign inputs](certificates/146-selectors.tsv) · [Lean scope](length146/sign-replay.md).
 
-Every positive length through 169 is now classified. Run `python3 finite_lengths.py 169 --rows` to print and directly verify witnesses at all 17 positive lengths in the range. The first unsettled candidate is 170. [Positive witnesses and range check](finite_lengths.py) · [Length-164 exclusion](length164/README.md).
+Run `python3 finite_lengths.py 169 --rows` to print and directly verify witnesses at all 17 positive lengths in the range. The first unsettled candidate is 170. [Positive witnesses and range check](finite_lengths.py) · [Length-164 exclusion](length164/README.md).
 
 The odd-fold method independently reproduced the known exclusions at 58, 74 and 82.
 

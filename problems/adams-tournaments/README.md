@@ -1,5 +1,12 @@
 # Ádám’s conjecture for tournaments
 
+> **Status for citation (2026-12-16, gap pair).** For all sufficiently large m, there is a pair of strong prime tournaments on n = 6200m + 21 vertices with the same labelled outdegrees and the same unique arc maximizing the drop in triangles, such that reversing this arc increases every upper tail of cycle lengths in one tournament and decreases every upper tail in the other. This is an asymptotic disproof of a general score rule, not a published conjecture; Adam's conjecture itself remains open for tournaments. The asymptotic transfer builds on Divoux and Wang (arXiv:2610.23755). No threshold on m is given, and no finite counterexample is verified. We have moderate confidence. Lean 4 checks supporting lemmas only (sign and scaling tables). This is an unrefereed preprint.
+>
+> Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/adams-tournaments) · Paper: [gap-pair.pdf](gap-pair.pdf) (blob `ce16a0a`) · [Construction and checks](gap-pair.md) · [How to cite](#cite)
+>
+> Scope: this statement covers only [gap-pair.pdf](gap-pair.pdf). The other results in this folder have not been independently reviewed.
+
+
 [Paper (PDF)](dense-cuts.pdf) · [LaTeX](dense-cuts.tex) · [Source and certificates](dense-cuts-arxiv.tar.gz) · [Verification and references](dense-cuts.md) · [Lean 4](lean/dense/README.md)
 
 **[Open in general, 15 December 2026](reversal-status.md).** Every nontransitive tournament through [order twelve](twelve.md) has an arc whose reversal strictly decreases the total number of simple directed cycles, counted once up to rotation. At arbitrary order, the [structural reductions](dense-cuts.md) apply also to prime tournaments.
@@ -30,7 +37,7 @@ Write $g=\max_{i\to j}(d_j-d_i)$ for the maximum upward outdegree gap. In suffic
 
 [Paper](gap-pair.pdf) · [LaTeX](gap-pair.tex) · [Source bundle](gap-pair-arxiv.tar.gz) · [Construction and checks](gap-pair.md)
 
-There are arbitrarily large pairs of strong prime tournaments with the same labelled outdegrees and the same unique arc maximizing the drop in triangles. The two endpoints have identical neighborhoods in both tournaments. Reversing this arc increases every upper tail of cycle lengths in one tournament and decreases every upper tail in the other. This holds for every arc within four percent of the maximum gap. The [two complete constructions](gap-pair.py) disprove the general score rule. Other arcs still decrease the total in both.
+There are arbitrarily large pairs of strong prime tournaments with the same labelled outdegrees and the same unique arc maximizing the drop in triangles. The two endpoints have identical neighborhoods in both tournaments. Reversing this arc increases every upper tail of cycle lengths in one tournament and decreases every upper tail in the other. This holds for every arc within four percent of the maximum gap. For all sufficiently large m, the [two constructions](gap-pair.py) on n = 6200m + 21 vertices give an asymptotic disproof of a general score rule; no threshold on m is given, and no finite counterexample is verified. Other arcs still decrease the total in both.
 
 ## Local conditions in an arbitrarily large tournament
 
@@ -235,3 +242,16 @@ The [unique longest backward edge](median-longest-obstruction.md) can increase t
 Deleting [four vertices to obtain a chain](feedback-four.md) permits strict total-cycle descent to transitivity while preserving that deletion set. The [transitive-module threshold](transitive-run-threshold.md) gives further tests for larger deletion sets.
 
 [Matchings at both ends of a transitive remainder](boundary-matching.md) force common upper-tail descent for arbitrary middle incidences, including a regime with unbounded feedback number.
+
+## Cite
+
+```bibtex
+@misc{AbdulHadi2026TournamentsGapPair,
+  author       = {Nazeeh Abdul-Hadi},
+  title        = {Identical scores and opposite effects of arc reversal in prime tournaments},
+  year         = {2026},
+  howpublished = {Unrefereed preprint, GitHub repository nazeeh111/open-mathematics, commit a74b35411980e7a84a0ff5a30eed9ea5ec312ae7},
+  url          = {https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/adams-tournaments},
+  note         = {Software Heritage: swh:1:dir:888f91d4516df6498cc71c469a1d9b363b2026c2;origin=https://github.com/nazeeh111/open-mathematics;anchor=swh:1:rev:bfb5c3c5485b08bee48c68d0f61a86b1cf41222d;path=/problems/adams-tournaments/}
+}
+```
