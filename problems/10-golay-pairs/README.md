@@ -20,6 +20,14 @@ At **170** every nonzero integral Laurent solution would have coefficient energy
 
 [Paper](energy170/energy170.pdf) · [LaTeX](energy170/energy170.tex) · [arXiv source](energy170/energy170-arxiv.zip) · [Replay and formal scope](energy170/) · [Lean sign exclusions](energy170/Terminal.lean)
 
+## Prefix determinants and reciprocal filters
+
+A primitive reciprocal filter of effective degree at most 16 forces descent by 10, 20, 26 or 40. This holds for arbitrary lengths and spacings. In a hypothetical pair at **170**, let $u,v$ denote the degrees over the fields of 5 and 17 elements. Each orientation must satisfy $u,v\ge17$ and $5^{84-u}17^{84-v}\le84!$. Reversal sends $(u,v)$ to $(169-u,169-v)$.
+
+Two successive ranks detect a primitive filter. The Smith factors of the prefix matrix give the exact threshold for lifting it through powers of the prime. Lean verifies the one-modulus and two-modulus factorial bounds, the prime cutoffs and the joint degree exclusions from the filter equations. The finite search and descent are separate.
+
+[Paper](prefix/prefix.pdf) · [LaTeX](prefix/prefix.tex) · [arXiv source](prefix/prefix-arxiv.zip) · [Searches, records and verification scope](prefix/) · [Lean joint bound](prefix/Simultaneous.lean)
+
 ## Rank and reduction modulo three
 
 Let $s$ count the nonzero rotation parameters after reduction modulo three. Through $s\le9$, the attainable lengths are exactly $2^a10^b26^c$ with $a+4b+9c\le9$. A pair at **170 requires at least eleven** such parameters. At 272 all 10,752 modular assignments would force a shorter pair at the excluded length 136.
@@ -128,7 +136,7 @@ The paper answers both [array questions of Jedwab and Parker](https://www.sfu.ca
 
 ## A necessary condition at every odd prime
 
-Suppose a smallest length outside the known family supports a pair. At every odd prime divisor, both the common polynomial factor and its complementary quotient must have **effective degree at least ten**. Effective degree is measured after cancelling reciprocal factors and dividing the occupied exponents by their common spacing. The proof classifies the finite binary languages through degree nine across all odd primes, then uses ordinary integer autocorrelations to exclude each language or descend to a smaller Golay pair.
+At every odd prime divisor of a least length outside the known family, both factor orientations must have **effective degree at least 17**. Cancel reciprocal factors, then divide the occupied exponents by their common spacing. The [prefix proof](prefix/) covers degree 16. The earlier proof through degree nine and its formal block checks are linked below.
 
 [Lean descent theorems and replay](lean/filter-verification.md) · [Companion paper](filter-descent.pdf) · [LaTeX](filter-descent.tex) · [All-prime classification](global_filters.md) · [Degree-nine proof and reproduction](degree9-filters.md) · [Lean proof for all 32 listed filter/root cases](lean/degree-nine-verification.md) · [Seed factor orders](block-factor-orders.md) · [Prime-five integer norms](p5-filter-study.md) · [Prime-thirteen block languages](p13_filters.md) · [Sparse filters at arbitrary degree](sparse-filters.md)
 
