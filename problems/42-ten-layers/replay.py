@@ -37,6 +37,7 @@ import frontier
 import fourth
 import merging
 import components
+import componentcuts
 import shifts
 import rigidity
 import single
@@ -93,6 +94,8 @@ def checker_tests():
 
 
 def generate(name):
+    if name in componentcuts.CASES:
+        return componentcuts.instance(name)
     if name in merging.CASES:
         return merging.instance(name)
     if name in components.CASES:
@@ -151,7 +154,7 @@ def verify_case(name):
     print(f"{name}: verified empty clause after {additions} additions, {hints} hints", flush=True)
 
 
-NAMES = (tuple(merging.CASES) + components.CASES +
+NAMES = (tuple(merging.CASES) + components.CASES + componentcuts.CASES +
          tuple(fourth.DIRECT) + tuple(skeleton.CASES) + tuple(trajectories.CASES) +
          tuple(trajectories.REPAIRS) + tuple(distance.CASES) + tuple(SELECTORS) + tuple(SPARSE) +
          tuple(levels.CASES) +
@@ -238,6 +241,7 @@ def openings():
 
 
 def families():
+    componentcuts.audit()
     with third.engine() as process:
         frontier.product(process)
         frontier.green(process)
