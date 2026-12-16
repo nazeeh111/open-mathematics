@@ -69,6 +69,8 @@ These fixtures test the interfaces and selected inequalities. They do not instan
 
 ## Prior work, review and contributions
 
+[Wang’s earlier general implication](../prior/) counts leaves. A leaf count alone permits a long verification path. Here every path, including an accepting verification path, fits the bound on depth.
+
 [Chirag Pabbaraju, Sections 3 and 5](https://arxiv.org/pdf/2608.02533v2#page=13) supplies the signed sets and the idea of routing from a distinguished positive position to a certificate slot. The present paper gives an explicit weighted construction of the rankings and uses successive batches to reduce the full checks to one. It combines these with uniform signal blocks, an affine refinement, the balancing switch and the SAT cover construction. The [search record](../direct/literature.md) gives the sources and limitations of the novelty check.
 
 Nazeeh Abdul-Hadi specified the research problem, the unrestricted membership-query and weakly proper output requirements, and the independent verification and publication goals. Codex developed the extensions in this paper, wrote the manuscript, Lean arguments and executable checks, and prepared the source and PDF. The cited papers and earlier project proofs supply the starting results.
