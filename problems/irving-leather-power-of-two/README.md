@@ -1,5 +1,12 @@
 # Irving–Leather maxima at powers of two
 
+> **Status for citation (2026-12-16, 2.614ⁿ upper bound).** This unrefereed preprint proves that the number M(n) of stable matchings in an instance with n men and n women satisfies M(n) < (1307/500)^n = 2.614^n for every n ≥ 1. This improves the upper bounds 2.81^n of Ghorbani and Mnich (arXiv:2611.06494), whose method it builds on, and 2.999^n of Kawarabayashi, Wada and Yoneda (arXiv:2611.06604); the best known lower bound has base about 2.28, from Irving and Leather (1986). The result holds as far as checked: the arithmetic certificates and the tail step were checked exactly, and a line-by-line read of the charging argument found no gap. We have high confidence in the arithmetic and moderately high confidence in the full theorem. It has not been refereed. Lean 4 checks supporting lemmas only (the meeting-time lemma and finite tables). An expert read of Lemma 3.2 and §4 is still desirable.
+>
+> Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/irving-leather-power-of-two) · Paper: [paper.pdf](delay/paper.pdf) (blob `9787154`) · [Lean scope](lean/README.md) · [How to cite](#cite)
+>
+> Scope: this statement covers only [delay/paper.pdf](delay/paper.pdf). The other results in this folder, including the order-eight classification, have not been independently reviewed.
+
+
 **At order eight, exactly six profile classes attain the maximum of 268.** This holds for all complete strict preferences, up to separate relabeling of the two sides. All six classes have complementary ranks. At order sixteen, exactly 2,373,632 classes have the canonical stable lattice and hence 195,472 stable matchings. The maximum over all lattice types remains open.
 
 [Classification and weighted bounds (PDF)](weighted/paper.pdf) · [LaTeX](weighted/paper.tex) · [arXiv source](weighted/arxiv.tar.gz) · [Replay, independent checks and contributions](weighted-verify.md) · [Lean scope](lean/README.md)
@@ -108,3 +115,16 @@ A global maximizer with collision-free compressed stable ranks on either shore m
 The [common-round reduction](common-rounds.md) transfers the Latin bound to profiles whose stable pairs are covered by disjoint stable matchings. The [finite decision encoding](history-decision.md) also covers cases without disjoint rounds.
 
 The [224-matching control](saturated-control.txt) has all 64 stable pairs and 28 length-two rotations. Its rank sums vary, it has no nontrivial two-group cut, and each of its 17 four-swap antichains leaves an eight-person component on at least one side. The [checker](saturated-control.py) enumerates its stable matchings, extracts a maximal chain, and tests every four-swap antichain using the shared-men order (exact here because all partners are stable). A general upper bound must handle profiles outside the recursive structure, including normalized chains of unsynchronized rotations. The [asynchronous half-history bound](async-envelope.md) still leaves 104 and 256 candidate endpoint pairs in two tested connected graphs. The marked search handles this gap at eight. The general question still requires control beyond the small-block hypothesis. No claim of priority is made for the restricted results.
+
+## Cite
+
+```bibtex
+@misc{AbdulHadi2026LeatherStableMatchings,
+  author       = {Nazeeh Abdul-Hadi},
+  title        = {Meeting times and an upper bound for the number of stable matchings},
+  year         = {2026},
+  howpublished = {Unrefereed preprint, GitHub repository nazeeh111/open-mathematics, commit a74b35411980e7a84a0ff5a30eed9ea5ec312ae7},
+  url          = {https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/irving-leather-power-of-two},
+  note         = {Software Heritage: swh:1:dir:50cc42fbd1f06ba9a91bc63c8db062e21ff08579;origin=https://github.com/nazeeh111/open-mathematics;anchor=swh:1:rev:838c307ba021c853349260bcc22575464cbe36ae;path=/problems/irving-leather-power-of-two/}
+}
+```
