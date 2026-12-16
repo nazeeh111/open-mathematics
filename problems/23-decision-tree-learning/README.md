@@ -1,5 +1,12 @@
 # 23 · Proper learning of decision trees
 
+> **Status for citation (2026-12-16, parity-extension theorem).** We determine exactly the best correlation between small decision trees and sign functions that extend a fixed parity character on a subspace: it is t/2^k, where t is fixed by a binary-digit count. This result limits certain approaches to the open problem of properly learning decision trees in polynomial time (Blanc, Lange, Qiao and Tan, COLT 2022); it does not resolve it. The simpler s/2^k bound is prior work (cited as Lemma 3.7). Lean 4 checks supporting lemmas only. We have high confidence in the main theorem. This is an unrefereed preprint.
+>
+> Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/23-decision-tree-learning) · Paper: [paper.pdf](paper.pdf) (blob `9e94614`) · [LaTeX source](paper.tex) · [How to cite](#cite)
+>
+> Scope: this statement covers only [paper.pdf](paper.pdf). The other papers in this folder, including the conditional barrier below, have not been independently reviewed.
+
+
 **A conditional barrier at depth $\log_2 n$**
 
 [Paper](log-depth/log-depth.pdf) · [LaTeX](log-depth/log-depth.tex) · [arXiv source bundle](log-depth/log-depth.tar.gz) · [Code](log-depth/code/) · [Lean and verification scope](log-depth/verification.md) · [Literature](direct/literature.md)
@@ -230,3 +237,16 @@ The seven parity-extension tests include 56,326 positive-α cases across dimensi
 ## Literature and novelty
 
 The [COLT open problem](https://arxiv.org/html/2206.14431) permits weakly proper output. The [almost-polynomial algorithm](https://arxiv.org/abs/2109.00637) returns a tree of at most the requested size. The [coding reduction](https://arxiv.org/html/2409.13096) uses random labeled examples under a constructed distribution. The [guarded example](average-depth.pdf) contradicts the mixed-depth size bound in [Theorem 1.1](https://arxiv.org/html/2605.12983v2). We found no full resolution in the primary literature reviewed. The paper cites prior parity cancellation and heavy Fourier search. The exact frontier and robust coset extraction statements have self-contained proofs. Priority for those formulations remains unestablished.
+
+## Cite
+
+```bibtex
+@misc{AbdulHadi2026DecisionTreeParity,
+  author       = {Nazeeh Abdul-Hadi},
+  title        = {Small decision trees and parity extensions on the uniform cube},
+  year         = {2026},
+  howpublished = {Unrefereed preprint, GitHub repository nazeeh111/open-mathematics, commit a74b35411980e7a84a0ff5a30eed9ea5ec312ae7},
+  url          = {https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/23-decision-tree-learning},
+  note         = {Software Heritage: swh:1:dir:80a310581d91e5863cc0fde2f40a60b77d68d3a0;origin=https://github.com/nazeeh111/open-mathematics;anchor=swh:1:rev:bfb5c3c5485b08bee48c68d0f61a86b1cf41222d;path=/problems/23-decision-tree-learning/}
+}
+```
