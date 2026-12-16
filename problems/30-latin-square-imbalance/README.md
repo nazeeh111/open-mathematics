@@ -1,5 +1,10 @@
 # Latin squares of small imbalance
 
+> **Status for citation (2026-12-16).** Xia, Gomes, Selman and Szeider showed that Latin squares of order n ≡ 1 (mod 3) have imbalance at least 4n(n−1)/9, and asked whether this bound is always attained. Using the permutations collected by Trlstanc through order 79 and retiredrats' order-85 permutation, together with a new cyclic certificate at order 82, we show that the bound is attained at every eligible order up to 85. A certificate at order 97, built with retiredrats' idea, attains it there too. The lower bound, the equality criterion and the order-82 and order-97 certificates, together with attainment at every eligible order through 85, are Lean-verified in Lean 4. We have high confidence in these certificate results. The paper also proves general upper bounds, including M(n) ≪ n^{73/29+ε} for every n and a prime-order bound of order n² log² n; these proofs have not been independently checked. The reported count of over 27 billion pairwise nonisotopic examples has not been reproduced. Whether equality holds at every eligible order remains open; the first open order is 88. This is an unrefereed preprint.
+>
+> Pinned commit: [`9e370f9`](https://github.com/nazeeh111/open-mathematics/tree/9e370f9007efd167b4b3524d967d9963dfd6dd23/problems/30-latin-square-imbalance) · Paper: [imbalance.pdf](imbalance.pdf) (blob `a666828`) · [Lean statements](lean/Acceptance.lean) · [How to cite](#cite)
+
+
 **Open in general.** Every eligible order through 85 attains the bound. An order-82 square fills the gap in this range. A second new certificate gives order 97. The first order left by these certificates is 88.
 
 [Preprint](imbalance.pdf) · [arXiv source bundle](imbalance-arxiv.zip) · [LaTeX](paper/imbalance.tex) · [Lean statements](lean/Acceptance.lean) · [Research index](../../RESEARCH_PLAN.md#m30)
@@ -43,7 +48,7 @@ The [second certificate](paper/parts/certificates.tex) uses the odd-order quarte
 
 Write $M(n)=\min_L I(L)$.
 
-- For every fixed $\varepsilon>0$, the [prime-block construction](paper/parts/arrays.tex) gives $M(n)=O_\varepsilon(n^{73/29+\varepsilon})$ for every order. It starts with a real array whose row distances are nearly balanced on average. [Column counts, flows and matchings](paper/parts/strips.tex) enforce both Latin conditions, and the [rounding estimate](paper/parts/cost.tex) controls the resulting change in imbalance. A [deterministic polynomial-time version](paper/parts/algorithm.tex) uses high moments. The degree of the polynomial depends on $\varepsilon$ and is large.
+- For every fixed $\varepsilon>0$, the [prime-block construction](paper/parts/arrays.tex) gives $M(n)=O_\varepsilon(n^{73/29+\varepsilon})$ for every order; this proof has not been independently checked. It starts with a real array whose row distances are nearly balanced on average. [Column counts, flows and matchings](paper/parts/strips.tex) enforce both Latin conditions, and the [rounding estimate](paper/parts/cost.tex) controls the resulting change in imbalance. A [deterministic polynomial-time version](paper/parts/algorithm.tex) uses high moments. The degree of the polynomial depends on $\varepsilon$ and is large.
 - When $n=p-1$ for an odd prime $p$, let $T(n)$ count positive integer triples with product at most $n$. A [finite estimate](paper/parts/counting.tex) gives $M(n)\le n(3n+4T(n))$. The [first absolute moment](paper/parts/moment.tex) gives the sharper bound $(1/(2\pi^2)+o(1))n^2\log^2 n$ as $p$ grows. The [rigidity theorem](paper/parts/rigidity.tex) shows that the constant is sharp even if each symbol chooses its own shift, multiplier, inversion and rank reversal in the leave-one-out Williams design. Every sequence in this class with $I=o(n^3)$ eventually reduces to the common-shift family after relabeling. If all symbols use the same exponent, the [Latin property alone](paper/parts/direct.tex) forces a common shift for every prime $p\ge7$. The prime bound applies to infinitely many orders in the question.
 - For odd primes $p\equiv 2\pmod 3$ the [mixed-shift class](paper/parts/different.tex) contains attaining squares exactly for $p=5,11$. This uses two ratios for large primes and separate checks at 17, 23 and 29. For any Latin square, let $T$ be the sum of cellwise distances of its position table to any such array, even one that fails to be Latin. Then $9I-4n(n-1)+20T\ge 2n(p-29)/3$.
 - At order 88 the [one-place test](paper/parts/adjacent.tex) gives an excess of at least 228 for a larger class. Each symbol can have its own multiplier, inversion, reversal and disjoint adjacent swaps, with a common Williams shift and common row labels. This does not exclude arbitrary Latin squares.
@@ -141,3 +146,15 @@ Run `python3 package_preprint.py` to rebuild the [source archive](imbalance-arxi
 - [Wang, Xiao and Xu](https://doi.org/10.1214/17-AOS1674) introduced the prime design used here and determined its full-grid distances. The paper credits [The Omega Institute](https://the-omega-institute.github.io/trureturing-mdbook/Problems/li-ganesh-perfect-latin-dimension.html) for an earlier one-coordinate cut argument for Latin rectangles. The all-order proof uses [Koukoulopoulos, Theorem 1.3](https://arxiv.org/pdf/1405.6592v2#page=3) and [Matomäki, Maynard and Shao, Theorem 1.1](https://arxiv.org/pdf/1610.02017v2#page=2). Other sources appear in the [bibliography](paper/parts/references.tex).
 
 These checks do not constitute external peer review.
+
+## Cite
+
+```bibtex
+@misc{AbdulHadi2026LatinSquareImbalance,
+  author       = {Nazeeh Abdul-Hadi},
+  title        = {Latin squares of small imbalance},
+  year         = {2026},
+  howpublished = {Unrefereed preprint, GitHub repository nazeeh111/open-mathematics, commit 9e370f9007efd167b4b3524d967d9963dfd6dd23},
+  url          = {https://github.com/nazeeh111/open-mathematics/tree/9e370f9007efd167b4b3524d967d9963dfd6dd23/problems/30-latin-square-imbalance}
+}
+```
