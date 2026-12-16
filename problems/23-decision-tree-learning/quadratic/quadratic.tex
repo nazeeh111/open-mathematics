@@ -1,0 +1,1319 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage{microtype}
+\hypersetup{pdftitle={A sharp width threshold for uniform proper learning},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Decision trees, membership queries, and unambiguous DNF},
+ pdfkeywords={exact learning, uniform distribution, graph partitions, SAT}}
+\setlength{\textwidth}{33pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bs}{\operatorname{bs}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\UC}{\operatorname{UC}_1}
+\newcommand{\arc}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+
+\begin{document}
+\title[Width and uniform proper learning]{A sharp width threshold for uniform proper learning}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 68Q25, 06E30}
+\keywords{Decision trees, membership queries, unambiguous DNF, block sensitivity}
+\begin{abstract}
+We give an exact learner for functions admitting an unambiguous
+DNF of width $w$. Even with the formula hidden, it uses
+$2^{O(w)}\log(n+1)$ deterministic nonadaptive membership queries
+and produces an ordinary tree in time $2^{O(w^2)}\poly(n)$.
+Under Li's
+length-based SAT hypothesis the quadratic exponent is optimal
+at error $2^{-w}$ for widths of order
+$\sqrt{\log n}(\log\log n)^\gamma$, $0<\gamma\le1/8$ rational.
+At error $1/n$ on balanced targets of depth at most
+$\log_2 n$, polynomial time suffices at every fixed multiple of
+$\sqrt{\log n}$ and fails for every diverging multiple.
+The lower bound permits an explicit formula, the full Walsh
+expansion, two multilinear polynomials and output partitions
+into graphs of arbitrary functions. Independently of SAT, we
+construct balanced functions on $O(w^2)$ bits with unambiguous
+DNF width at most $w$ for which uniform error $2^{-w}$ requires
+$2^{\Omega(w^2)}$ graph parts. The construction uses cyclic
+intervals and a limit on the number of distinct bits examined
+in overlapping tests.
+\end{abstract}
+\maketitle
+
+\section{Results}
+
+All logarithms are binary. A decision tree reads one input bit at
+each internal node. Size counts leaves, with multiplicity. A
+membership query can ask for the target value at any point,
+adaptively. Error is measured on independent fair input bits.
+The learner must write its hypothesis within the running time.
+We use success probability at least $2/3$.
+
+A DNF is \emph{unambiguous} if its terms are pairwise incompatible.
+Write $\UC(f)$ for the least possible maximum number of literals
+in a term of such a DNF for $f$. We study the cost of converting
+membership access, or an exact representation of $f$, to an
+explicit tree. This distinction matters even for a target with a
+small realizing tree.
+
+\begin{theorem}[Exact learning]\label{upper}
+If $\UC(f)\le w$ on $n$ bits, a randomized learner given $n,w$
+and membership access alone returns an exact ordinary tree with
+probability at least $3/4$ in time $2^{O(w^2)}\poly(n)$.
+More generally, given positive integers $d,b$ bounding respectively
+the binary degree of $f$ and the smaller of its two one-sided
+block sensitivities, the learner uses time
+$2^{O(db)}\poly(n)$ and returns a tree of depth at most $db$.
+\end{theorem}
+
+We strengthen the first assertion to a deterministic nonadaptive
+learner in Theorem~\ref{compile}. Proposition~\ref{query} gives
+a complementary query lower bound, including at constant error.
+
+Our hardness result concerns a subclass of the targets of
+Blanc, Lange, Qiao and Tan~\cite[Open Problem~1]{open}.
+We take $s=n$, where $s$ bounds the number of leaves of a
+realizing tree, and take $\eps=1/n$. The output may be larger
+than the target. We also allow the following generalization.
+For $S\subseteq[n]$, a \emph{graph} of codimension $|S|$ is
+a part
+\[
+                      x_S=\phi(x_{[n]\setminus S})
+\]
+for an arbitrary Boolean vector function $\phi$. The coordinates
+in $S$ are called pivots. A graph partition lists disjoint graphs
+covering the cube, with a label per part. Each part specifies its
+pivot set and its function, for instance by circuits. A nonempty
+affine subspace is a graph by elimination. So are all reachable
+leaf subcubes of an ordinary tree. A part has uniform mass
+$2^{-|S|}$, and conditional on it the free bits are independent
+and uniform. No linearity assumption is made.
+
+\begin{hypothesis}[Li {\cite[Hypothesis 2.14]{li}}, $C=3/4$]\label{sat}
+No randomized algorithm decides satisfiability of general CNF
+formulas of length $L$ in time $2^{L/(\log L)^{3/4}}$ with error
+at most $1/3$ for all sufficiently large $L$. Length counts
+literal occurrences.
+\end{hypothesis}
+
+\begin{theorem}[Threshold]\label{threshold}
+Let $g(n)$ be any positive function tending to infinity.
+Suppose there is a randomized polynomial-time learner achieving
+uniform error at most $1/n$ for all sufficiently large powers
+of two $n$ on balanced targets with an ordinary tree of depth
+at most $\log n$ and $\UC(f)\le g(n)\sqrt{\log n}$.
+Graph partition output is allowed. The learner may be given
+an exact unambiguous DNF within the width bound together with
+the complete Walsh expansion of $(-1)^f$ and the real and binary
+multilinear polynomials of $f$. It suffices to handle such
+descriptions of combined bit length at most $n$.
+Then one can find a satisfying assignment on any satisfiable
+$m$-variable $3$-CNF $F$ with probability at least $2/3$ in time
+\[
+                 2^{O(m/\log m)}\poly(|F|).
+\]
+Every reported assignment is valid. In particular, under
+Hypothesis~\ref{sat} no such learner exists.
+\end{theorem}
+
+The implication in Theorem~\ref{threshold} is unconditional. A
+learner for the unrestricted problem would in particular work
+on these inputs by ignoring all four descriptions. Conversely,
+any fixed constant in place of $g$ gives a polynomial-time
+learner by Theorem~\ref{upper}. The polynomial can depend on
+that constant.
+
+For the quantitative statement put
+$a_n=\log n$ and $j_n=\ceil{\log(a_n+1)}$ on powers of two.
+For any fixed rational $0<\gamma\le1/8$ let
+\begin{equation}\label{width}
+              w=A\ceil{\sqrt{a_n}\,j_n^\gamma},
+\end{equation}
+where $A$ is a sufficiently large absolute integer.
+We store expansions as lists of nonzero terms with exact
+coefficients and binary indices.
+
+\begin{theorem}[Quantitative lower bound]\label{clock}
+Under Hypothesis~\ref{sat} there are $c,\eta>0$ such that no
+randomized learner running in time at most $2^{\eta w^2}$ on
+all sufficiently large powers of two achieves uniform error
+$2^{-w}$ for every balanced target of ordinary depth at most
+$\log n$ and unambiguous width at most $w$. All four exact
+descriptions of combined length at most $2^{10w}$ may be supplied,
+the three degrees may be at most $w$, and graph partition output
+is allowed.
+
+There is also no randomized tester within that clock distinguishing
+the depth promise from error greater than $256\cdot 2^{-w}$ for
+every labeled graph partition of at most $2^{c w^2}$ parts.
+The balance, width and four descriptions may be promised on both
+sides.
+\end{theorem}
+
+At $\gamma=1/8$ this excludes time $n^{\eta'(\log\log n)^{1/4}}$
+for some $\eta'>0$. At every indicated $\gamma$ the dimension
+overhead in Theorem~\ref{upper} is $2^{o(w^2)}$. Thus the
+exponents for learning match up to constants in this range.
+
+We first isolate the underlying representation obstruction.
+
+\begin{theorem}[Uniform separation]\label{separate}
+For every sufficiently large integer $w$ one can construct, in
+time $2^{O(w)}$, a balanced function on $\Theta(w^2)$ bits
+specified by an unambiguous DNF of width at most $w$.
+Every graph partition of uniform error at most $2^{-w}$
+has $2^{\Omega(w^2)}$ parts. In fact a uniform point lies in
+a part of codimension $\Omega(w^2)$ with probability at least
+$1/2-o(1)$. Conditional on the function being zero, a
+$1-o(1)$ fraction of points require $\Omega(w^2)$ fixed bits
+to certify that value.
+\end{theorem}
+
+This separation is unconditional. The exponent is sharp since a
+width-$w$ unambiguous DNF has a tree of depth at most $w(w+1)/2$.
+Indeed, query all literals of one term. If it fails, every
+surviving term has lost at least one literal since it conflicted
+with the queried term. Recurse. The lower bound still holds
+when global error is allowed and the parts can have nonlinear
+dependencies. It gives expected leaf information $\Omega(w^2)$
+in bits, since a graph of codimension $v$ has information content
+$v$. It also gives this lower bound on expected depth for parity
+decision trees, whose reachable leaves are affine with
+codimension bounded by path length.
+
+\subsection{Background and approach}
+
+The maximum-degree monomial argument goes back to
+Midrij\=anis~\cite[Lemma~3 and the subsequent algorithm]{mid}.
+The asymmetric binary form of the depth bound is stated in
+the public formalization~\cite[Theorem 1B]{asym}. We use the
+argument with an inclusion-maximal support found by sampling
+binary differences. This implements the tree construction with
+membership queries alone. Interpolation methods for decision
+trees and related polynomial classes were studied by Bshouty and
+Mansour~\cite{bm}. The choice of output representation for exact
+learning is discussed explicitly in~\cite[Sections 1.2--1.3]{bh}.
+
+For certificate complexity, Balodis et al.~\cite{bb} and
+Pabbaraju~\cite{pab} studied the gap between one-sided
+unambiguous certificates and certificates of the opposite value.
+Pabbaraju obtains the quadratic gap at the all-zero input. We use
+his signed sets. A single hard point has very little mass under
+uniform error. Our construction turns a word into a set of
+positions by inspecting its cyclic prefixes. To force many
+positions, the word only needs to be close to all ones. To rule
+out a competing position, it usually suffices to read a short
+prefix. The key estimate bounds the number of distinct bits in
+a collection of overlapping prefix tests.
+
+The distribution in the hardness results of Koch, Strassle and
+Tan~\cite{kst} can be chosen by the reduction. We keep the original
+uniform input distribution, using the SAT construction
+of~\cite{direct}. The logarithmic-depth argument in~\cite{log}
+uses three levels of tests, with width
+$O(\sqrt{\log n}(\log\log n)^{3/2})$ and affine output.
+Here two levels suffice. The first allows a few competing
+buckets. The tree can postpone its expensive checks until
+there is only one candidate. For extraction, a nonlinear graph
+may arrange for a rare event to become certain conditional on
+other bits. We subtract the entire exceptional set once on the
+ambient cube.
+
+\section{Learning the tree without the formula}\label{algorithm}
+
+For $x\in\{0,1\}^n$, call $T$ sensitive at $x$ if changing
+the bits of a subset of $T$ can change $f(x)$ while preserving
+all bits outside $T$. The largest number of disjoint such blocks
+is the same as if one required flipping the whole block, by
+shrinking each block to the subset actually flipped. Write
+$\bs_i(f)$ for the maximum over $x$ with $f(x)=i$, taking zero
+on an empty side. The binary degree $\deg_2(f)$ is the degree
+of the multilinear representation over $\FF_2$, taking degree
+zero for constants.
+
+For coordinate $i$ define the binary difference
+\[
+                 \Delta_i f(x)=f(x)+f(x\oplus e_i)
+                       \quad\text{in }\FF_2.
+\]
+On multilinear polynomials it removes $x_i$ from the terms
+containing it and annihilates the others. The differences commute,
+and repeating a coordinate gives zero. Write $\Delta_S$ for
+the product of these operators over a set $S$. Evaluating this
+difference takes $2^{|S|}$ membership queries by XOR over a
+subcube. Fixing coordinates never increases binary degree.
+
+\begin{lemma}\label{hit}
+Let $f$ have binary degree at most $d$. Sample
+\[
+                   L=2^d(2n+nd+2)
+\]
+independent uniform inputs. With probability at least $3/4$,
+every nonzero mixed difference of every restriction of $f$
+has a one at a sampled input. Here pinned coordinates of
+a restriction override the sampled values.
+\end{lemma}
+\begin{proof}
+A nonzero function of binary degree at most $d$ has weight
+at least $2^{-d}$. This holds at degree zero. For a nonconstant
+function choose a nonzero first difference. Its weight is at
+most twice the original weight, and its degree is at most $d-1$.
+This proves the assertion by induction, with nonzero constants
+handled directly.
+
+There are at most $2^{2n}$ choices of fixed coordinates and
+values. One may describe a sequence of at most $d$ differences
+by $d$ letters in an alphabet of size $n+1$, using a stop symbol.
+There are at most $2^{nd}$ such descriptions for $n\ge1$.
+Every longer difference is zero. For any nonzero test the chance
+of missing every one is at most
+$(1-2^{-d})^L\le 2^{-2n-nd-2}$. A union bound proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{upper}]
+Use a single sample from Lemma~\ref{hit} throughout. At a
+restricted function $h$, start with $S=\varnothing$. If some
+$i\notin S$ has $\Delta_{S\cup\{i\}}h$ nonzero on the sample,
+append such an $i$ in fixed order. Stop when none does or when
+$|S|=d$. If $S$ is empty, label the current leaf by $h(0)$.
+Otherwise query every bit of $S$ in the output tree and build
+the continuation at each resulting restriction. Stop after at
+most $b$ nonempty blocks along a path, labeling any unfinished
+leaf by the same rule.
+
+On the good sample, an empty block implies that $h$ is constant,
+since all first differences vanish. For a nonempty block the
+function $\Delta_S h$ is nonzero and all its first differences
+vanish. It is identically one. Equivalently, we found an
+inclusion-maximal monomial, which need not have maximum degree.
+Holding all exterior bits fixed, the parity of $h$ on the block
+is odd. A constant on a nonempty cube has even parity. Thus $S$
+is sensitive at every completion of the current path.
+
+The blocks encountered along a path are disjoint, since pinned
+coordinates have zero difference. Each is sensitive for the original
+$f$ at every completion of the path up to its start. If a function
+after $b$ blocks were nonconstant, take one more such block and
+choose a completion of each label at that node. Each completion
+would have $b+1$ disjoint sensitive blocks, contradicting the
+bound on the smaller one-sided block sensitivity. This justifies
+the stopping rule without knowing the smaller side.
+
+There are at most $2^{db}$ leaves on every sample. At a node,
+at most $nd$ tests on $L$ inputs each cost at most $2^d$
+queries per input, with polynomial bookkeeping. We may cap
+both parameters at $n$. If either bound is zero, or the dimension is zero,
+constancy is guaranteed and one query suffices. This proves the asserted time bound.
+
+For an unambiguous DNF of width at most $w$, the XOR of the
+term indicators equals $f$, so $\deg_2(f)\le w$. Every sensitive
+block at a positive input must hit the true term, hence
+$\bs_1(f)\le w$. Take $d=b=w$.
+\end{proof}
+
+\subsection{Deterministic nonadaptive access}
+
+The stronger query assertion can also be obtained from existing
+sparse transform and projection algorithms. We include a direct
+construction to specify a single set of queries before any labels
+are seen.
+
+\begin{lemma}\label{det}
+The complete Walsh expansion of $(-1)^f$ for a Boolean function
+of real degree at most $d$ can be recovered deterministically in
+$2^{O(d)}\poly(n)$ bit operations using $2^{O(d)}\log(n+1)$
+nonadaptive membership queries, for $n\ge1$.
+\end{lemma}
+\begin{proof}
+For positive $d$, every coefficient of $(-1)^f$ is a multiple
+of $2^{1-d}$. Indeed the real multilinear coefficients of $f$
+are integers by subset inversion. Substitute
+$x_i=(1-(-1)^{x_i})/2$ and use $(-1)^f=1-2f$.
+Parseval bounds the number of nonzero coefficients by
+$k=4^{d-1}$. Their masks have size at most $d$. A variable is
+relevant exactly when it occurs in some supported mask, so
+there are at most $K=dk$ relevant variables. Identifying
+variables preserves the degree bound by multilinear reduction.
+
+Thus one can use the deterministic nonadaptive transform of
+Cheraghchi and Indyk~\cite[Theorem~1]{ci}, since on a $k$-sparse
+spectrum the error bound is zero. To reduce the dimension
+dependence apply the projection lemma of Abasi, Bshouty and
+Mazzawi~\cite[Lemma~4]{abm}, also recorded by Bshouty and
+Costa~\cite[Lemma~7]{bc}, with $16K^2$ colors. The output
+supports allow direct recovery of all relevant variables.
+For a randomized approach to Fourier-degree learning, see also
+Bshouty and Haddad~\cite[Appendix F.2]{bh26}.
+
+Here are elementary details for the exact case. On $m\ge1$
+variables use a binary field of size $B=2^h$ strictly greater
+than $2(m-1)\binom k2$, taking the smallest such size with
+$h\ge1$. A field representation can be found by testing
+monic polynomials of degree $h$ for factors of degrees through
+$\floor{h/2}$ in $\poly(B)$ time. For a field element $z$ let
+\[
+               H_z s=\sum_{i=0}^{m-1}s_i z^i
+\]
+for a binary mask $s$. Use a fixed binary basis and transpose
+the resulting binary matrix. For every $z$ and every
+$y\in\FF_2^h$ ask the target at $H_z^{\mathsf T} y$ and at
+$H_z^{\mathsf T} y+e_i$ for every $i$. Compute the Walsh
+transforms in $y$, converting answers to signs. For a mask
+$r$ on these $h$ bits the unshifted coefficient is the sum of
+the original coefficients with $H_z s=r$. The shifted transforms
+give the same sums with factors $(-1)^{s_i}$.
+
+By the polynomial root bound, more than half the $z$ are
+injective on the true support. At every such $z$ each nonzero
+sum gives a single coefficient and the shifted signs give its
+entire mask. Decode one list per $z$, counting inconsistent
+results as abstentions and sorting masks before comparing lists. The true list has a strict majority of
+all $B$ votes. All operations, including finding an irreducible
+polynomial by trial division, take $\poly(m,k)$ bit operations.
+The small transforms can be calculated by integer sums with
+denominator $B$. The case $d=0$ needs just one query.
+
+To compress $n$, put $R=16K^2$, $\ell=\ceil{\log(n+1)}$.
+Construct $R\ell$ maps from $[n]$ to $[R]$ so that any set of
+at most $K+1$ coordinates is mapped injectively by at least
+three quarters of the maps. Begin with weight one on every
+unordered pair. For each map, assign colors to variables in
+order, each time minimizing the total weight to earlier variables
+of the same color. This costs at most the average over $R$ colors.
+Thus the weight of colliding pairs is at most $1/R$ of the
+total. Double the weights of the colliding pairs before constructing
+the next map. The final sum is at most
+$n^2(1+1/R)^{R\ell}\le 2^{4\ell}$. A pair collides at most
+$4\ell$ times. A union bound over $\binom{K+1}{2}\le K^2$
+pairs proves the property. This procedure uses polynomial time
+in $n,K$. If $n\le R$ use the identity alone.
+
+For each map, identify variables of the same color, and recover
+the projected spectrum by the small transform above. Mark an
+original variable if its color is relevant in a strict majority
+of projections. A map injective on the relevant variables
+together with that one variable answers this question correctly.
+After determining the relevant set, use any one of the maps
+injective on it and lift each mask to its unique relevant
+coordinates. All query points were determined before observing
+any answers. The total count is $\poly(K,k)\log(n+1)$, as
+claimed.
+\end{proof}
+
+\begin{theorem}[Exact compilation]\label{compile}
+For $\UC(f)\le w$ one can deterministically learn an exact
+ordinary tree of depth at most $w(w+1)/2$ from
+$2^{O(w)}\log(n+1)$ nonadaptive queries in time
+$2^{O(w^2)}\poly(n)$, without being given the formula.
+The general $(d,b)$ assertion of Theorem~\ref{upper} can also
+be made deterministic with nonadaptive access, using
+$2^{O(db)}\log(n+1)$ queries.
+\end{theorem}
+\begin{proof}
+In the first case the real degree is at most $w$ by disjointness.
+Apply Lemma~\ref{det}, substitute $\chi_i=1-2x_i$ for the
+coordinate signs, and convert the output sign to a bit. Reduce
+the resulting integer multilinear coefficients modulo two.
+The cost of this expansion is $2^{O(w)}\poly(n)$.
+
+At every nonconstant restriction choose an inclusion-maximal
+nonempty binary monomial and branch on all its coordinates.
+Every surviving term of the hidden formula must meet that
+block. Otherwise an assignment outside the block could satisfy
+the term, contradicting the odd parity on the whole block
+proved above for maximal monomials. Hence on every branch each
+remaining term loses at least one literal. The same argument
+applies to the restricted unambiguous formula. The successive
+block lengths are at most $w,w-1,\ldots,1$. Apply restrictions
+to the stored polynomial at each node. Its number of monomials
+cannot increase.
+
+In the general case the existence of a depth-$db$ tree by
+Theorem~\ref{upper} implies real degree at most $db$ by summing
+its positive path indicators. Use this degree in
+Lemma~\ref{det}. The recovered binary polynomial then permits the
+same choice of maximal blocks. The sensitivity argument gives
+depth at most $db$. The entire computation costs at most
+$2^{O(db)}\poly(n)$ bit operations. Using binary degree alone
+in Lemma~\ref{det} would be invalid. For example, the $2^n$
+parities have binary degree at most one and require at least $n$
+queries for deterministic exact identification.
+\end{proof}
+
+\begin{proposition}[Queries without a supplied description]\label{query}
+Fix $0\le\eps<1/2$. For $1\le w\le\log n$ and sufficiently
+large $n$, any randomized learner using membership queries alone
+with uniform error at most $\eps$ and success probability at least
+$2/3$ on every balanced target of depth and unambiguous width at
+most $w$ needs $\Omega_\eps(2^w\log n)$ queries in the worst case.
+Adaptive queries and arbitrary Boolean hypotheses are allowed.
+\end{proposition}
+\begin{proof}
+Use $w-1$ address bits. At each of the $M=2^{w-1}$ addresses
+choose one of the other $r=n-w+1$ bits as output. The choices
+are independent, giving $r^M$ distinct balanced functions.
+They have depth and unambiguous width at most $w$.
+
+Fix a hypothesis and write $h_a$ for its sign at address $a$.
+Let $\tau=1-2\eps>0$. Accuracy requires the average correlation
+of $h_a$ with the chosen coordinate sign to be at least $\tau$.
+At least $\tau M/2$ addresses must have correlation at least
+$\tau/2$, since no correlation exceeds one. At each address
+there are at most $4/\tau^2$ such choices by orthogonality of
+the coordinate signs and Bessel's inequality. Thus a fixed
+hypothesis can succeed on at most a fraction
+\[
+             2^M\left(\frac{4}{\tau^2 r}\right)^{\tau M/2}
+\]
+of the family for large $n$. On a fixed random tape a strategy
+making at most $Q$ queries has at most $2^Q$ possible returns.
+Average first over the family and then over the tapes. The
+displayed bound times $2^Q$ must be at least $2/3$, proving
+the assertion.
+\end{proof}
+
+In particular, at the widths of Theorem~\ref{clock} the queries
+needed for exact identification are only $2^{O(w)}\log(n+1)$.
+The conditional $2^{\eta w^2}$ obstruction concerns the time
+to obtain the required representation. Proposition~\ref{query}
+by itself is consistent with polynomial time at constant error.
+
+\subsection{One table separating all the targets}
+
+Here is another way to see that relatively few queries can
+identify the target. This argument gives a particular count
+without an efficient construction. It is also the version
+used for the formal nonadaptive guarantee.
+
+\begin{proposition}\label{table}
+Put $\ell=\floor{\log(2n+1)}+1$ and $B=(1+w\ell)2^w$.
+There is a single list of $2^w(2B+1)$ membership queries,
+depending only on $n,w$, for which some fixed decoder returns
+an exact tree of depth at most $w(w+1)/2$ for every target
+of unambiguous width at most $w$.
+\end{proposition}
+\begin{proof}
+There are at most $2^w$ nonempty terms, by adding their
+uniform masses. Each can be stored in $w$ literal slots with
+$2n+1$ choices each, counting a blank. An additional occupancy
+bit per term distinguishes an empty slot from the constant
+term. The number of possible targets is at most $2^B$.
+The binary polynomial for the difference of two distinct
+targets is nonzero of degree at most $w$. It has weight at
+least $2^{-w}$ by the argument of Lemma~\ref{hit}. The chance
+that a fixed distinct pair agrees on the entire list of
+independent uniform queries is at most $2^{-(2B+1)}$.
+A union bound gives a separating list. Select any consistent
+formula and convert it to the triangular-depth tree described
+after Theorem~\ref{separate}. On inconsistent answers the
+decoder may return a constant.
+\end{proof}
+
+\section{Cyclic tests}\label{windows}
+
+We describe a test for choosing among competing buckets.
+Let $a\ge2$ be a power of two, and let $q\ge a$ be a common
+scale for the number of queries. A batch contains $a$ buckets.
+Each consists of $a$ input bits in cyclic order. Later we add
+name bits which play no role in this section.
+
+A start in one bucket is \emph{high} if every nonempty prefix
+of the cyclic window of length $a$ beginning there has a
+fraction of zeros at most $1/64$. Inspecting a start means
+reading successive bits until the first violation or until
+all $a$ bits have been read. Let $\ell_x(s)$ be the number
+read at start $s$ on input $x$, including the last bit.
+This equals $a$ both on a high start and on a first violation
+at length $a$.
+
+\begin{lemma}\label{interval}
+From any finite family of cyclic intervals, on one or several
+disjoint circles, one can select pairwise disjoint intervals of
+total length at least one third the size of the union.
+If fewer than $a/1024$ bits in a bucket are arbitrary and all
+others are one, more than half the starts are high.
+\end{lemma}
+\begin{proof}
+Take intervals longest first, discarding those meeting the
+chosen one. An interval of length $s$ together with all
+intervals it discards lies within its enlargement by $s$ on
+each side. This enlargement has size at most $3s$, including
+when it wraps around the circle. Summing proves the first claim.
+
+For each start which is not high choose a violating prefix.
+Each selected interval has length less than 64 times its number
+of zeros. Disjointness bounds their total length by
+$64a/1024$. The union contains all starts which are not high.
+\end{proof}
+
+\subsection{Competing buckets}
+
+Use the permutations of Pabbaraju~\cite[Section 3]{pab} with
+the deterministic construction in~\cite[Lemma 3.1]{log}.
+For each ordered pair of distinct buckets $i,j$ let $\pi_{ij}$
+rank the positions of $i$ bijectively from 1 to $a$. For a
+set $S$ of at least $a/2$ starts in $i$, inspect in each
+other bucket $j$ the starts in the rank prefix
+\[
+       N_{ij}(S)=\{y:\pi_{ji}(y)\le\min_{x\in S}\pi_{ij}(x)\}.
+\]
+The ranks can be chosen so that
+$\sum_{j\ne i}|N_{ij}(S)|\le5a$ holds simultaneously.
+Indeed, for each source bucket separately start all half-sets
+with weight one. In each outgoing permutation repeatedly choose
+a remaining position meeting at least half the still unhit
+weight. This is possible by averaging since all unhit sets
+contain $a/2$ remaining positions. If $r(S)$ is the zero-based
+first rank, multiply the weight by $(3/2)^{r(S)}$.
+The total weight at most doubles, by summing the tail bound
+$2^{-t}$ on the old fraction with $r(S)\ge t$.
+The final total is at most $2^{2a}$, so each sum of zero-based
+first ranks is at most $4a$. Restoring one-based ranks gives
+the bound. Supersets only shorten the prefixes. The rankings
+take $2^{O(a)}$ bit operations to construct.
+
+A source bucket $i$ is eligible if the set $S_i$ of
+\emph{all} its high starts has size at least $a/2$.
+For an eligible source count a rival bucket $j$ once
+if $N_{ij}(S_i)$ contains any high start of $j$. Inspect
+the indicated starts in fixed order, caching positions already
+read. The source passes if it is eligible, the number of counted
+rivals is at most a specified nonnegative integer $t$, and these inspections
+use at most $1000q$ distinct bits outside the source.
+A test rejects before exceeding its allowance. The count of
+distinct bits is intrinsic to this individual test, independent
+of caching by other tests.
+
+\begin{lemma}\label{contest}
+Given any list of distinct eligible sources in one batch,
+count for each source only the rivals in that list. Removing
+simultaneously all sources with more than $t$ such rivals
+removes no passing source. At most $2t+1$ sources remain.
+\end{lemma}
+\begin{proof}
+An internal rival counts whether or not it would itself pass.
+For any two eligible sources $i,j$, compare the minimum ranks
+of $S_i$ under $\pi_{ij}$ and of $S_j$ under $\pi_{ji}$.
+The smaller minimum makes its bucket a counted rival for the
+other, including equality. Thus among $s$ survivors
+$\binom{s}{2}\le st$.
+\end{proof}
+
+\subsection{The cost of inspecting rivals}
+
+For a specified $i$ let $R_{a,i}$ be the union of the following
+two events, with $q,t$ understood.
+\begin{enumerate}
+\item More than $t$ other buckets each have at least one high
+start.
+\item For some half-set $S$ of $i$, the union of inspected
+cyclic intervals of lengths $\ell_x(s)$ over
+$s\in N_{ij}(S)$, $j\ne i$, contains more than $1000q$ bits.
+\end{enumerate}
+This event depends only on the other buckets. In particular the
+second condition ranges over hypothetical half-sets even when
+$i$ is ineligible. Every eligible source with $R_{a,i}$ false
+passes, because the actual rival prefixes lie within those
+for any half-set contained in $S_i$.
+
+\begin{lemma}\label{cost}
+Under independent fair bits the chance of any high start in a
+given bucket is at most $2^{-3a/4}$. The second event in
+$R_{a,i}$ has probability at most $2^{-60q}$. In particular
+\[
+\begin{array}{ll}
+ \Pr[R_{q,i}]\le 2^{-3q/4+O(\log q)}
+      &\text{if }a=q,\ t=0,\\[2pt]
+ \Pr[R_{p,i}]\le 2^{-5q}
+      &\text{if }a=p,\ t=8q/p,\ p\mid q
+\end{array}
+\]
+for sufficiently large $p\le q$ in the second case.
+\end{lemma}
+\begin{proof}
+A high start implies that at most $a/64$ of the whole word is
+zero. The probability that a specified length-$s$ interval has
+at most $s/64$ zeros is at most $2^{-3s/4}$. For example, insert
+weights $16^{-j}$ for strings with $j$ zeros and use
+$16^{s/64}(17/16)^s\le2^{s/4}$.
+In particular,
+$\Pr[\ell_x(s_0)\ge h]\le 2^{-3(h-1)/4}$ for $1\le h\le a$.
+
+Fix a half-set in $i$. If the allowance is exceeded, by
+Lemma~\ref{interval} a disjoint subcollection of the at most
+$5a$ intervals has total length greater than $1000q/3$.
+For prescribed disjoint intervals with lengths $h$, the
+probability that each inspection reaches its prescribed length
+is at most the product of $2^{-3(h-1)/4}$, by independence
+of the first $h-1$ bits. Sum this upper bound over all disjoint
+choices and lengths, multiplying each term by
+$2^{(\sum h-1000q/3)/4}$ on the event in question.
+Now drop the disjointness restriction in the numerical sum.
+The result is at most
+\[
+          2^{-1000q/12}
+             \left(1+\sum_{h\ge1}2^{h/4-3(h-1)/4}\right)^{5a}
+           < 2^{-1000q/12}6^{5a}.
+\]
+There are at most $2^a$ half-sets. This proves the second
+estimate, without any assumption that overlapping inspections
+are independent.
+
+For $a=q$, sum the first estimate over the other buckets.
+For $a=p$ the probability of more than $t$ high rivals is
+at most $2^p\,2^{-3p(t+1)/4}$ by summing over subsets.
+If $t\ge p-1$ it is zero. Otherwise the bound, together
+with the overflow estimate, is at most $2^{-5q}$.
+\end{proof}
+
+\section{A uniform quadratic separation}
+
+\subsection{Balance without losing successful inputs}
+
+We will use the following convention twice. Let $q$ be even.
+Start with a success event and intersect it with the complement
+of a guard $B$, the all-ones event on $q/2$ independent new bits.
+Call the resulting event $A$. Suppose it has a disjoint DNF of
+width at most $U\ge q/2$ and probability $p_*\le 2^{-q/2}$.
+From the formula compute
+\[
+             m_* = 2^U p_* =
+                 \sum_{\text{nonempty terms }T} 2^{U-|T|},
+\]
+where $|T|$ counts distinct literals. With a fresh independent
+word $y$ of length $U-q/2$, let
+\[
+         Z=B\ \cap\ \{\operatorname{int}(y)<m_*\}.
+\]
+This is well defined since $m_*\le2^{U-q/2}$. It has probability
+$p_*$ and is disjoint from $A$. On an additional fair bit $z$ set
+\begin{equation}\label{switch}
+              f=\begin{cases}
+                 \mathbf1_A,&z=0,\\
+                 1-\mathbf1_Z,&z=1.
+                 \end{cases}
+\end{equation}
+Then $f$ is balanced and $f\ge\mathbf1_A$ on the entire cube.
+It has an unambiguous DNF of width at most $U+1$. On the second
+branch use the accepting paths of the tree checking the guard
+and comparing the word with the threshold, of depth at most $U$.
+This choice lets us work with graphs even when the pivot set
+contains $z$.
+
+\begin{proof}[Proof of Theorem~\ref{separate}]
+Use one batch of $q$ buckets, $a=q$ and $t=0$. Success means
+that some source passes. There is at most one such source by
+Lemma~\ref{contest}. Each proposed source can be tested by a
+tree of depth at most $1001q$, including the $q$ bits of that
+bucket. List the accepting paths separately for each source,
+omitting inconsistent paths. The result is unambiguous even
+across sources. Include the guard test and take $U=1002q$.
+The probability of success is at most $q2^{-3q/4}$ by
+Lemma~\ref{cost}, which suffices for~\eqref{switch} when $q$
+is large. The input has $q^2+U+1$ bits. All operations at each
+node of the enumerated trees take polynomial time in $q$
+once the rankings are computed.
+
+Call an input bad if for some $i$ the bucket $i$ has a high
+start and either $R_{q,i}$ or $B$ occurs. Its probability is
+at most
+\begin{equation}\label{bad}
+       q\,2^{-3q/4}\left(2^{-3q/4+O(\log q)}+2^{-q/2}\right)
+               =2^{-5q/4+O(\log q)} .
+\end{equation}
+Indeed the high-start condition uses only the source, whereas
+the other two events are independent of that bucket.
+
+Take any partition into graphs with a constant prediction on
+each. Consider a zero-labeled part of codimension below
+$q^2/1024$. Some bucket has fewer than $q/1024$ pivots. The
+conditional probability that all its free bits are one is
+at least $2^{-q}$. On that event the bucket is eligible by
+Lemma~\ref{interval}, regardless of what the pivots do. Off the
+bad set it passes and the guard is off, so $f=1$. If $\lambda$
+is the total mass of these shallow zero parts, disjointness gives
+\[
+                \lambda 2^{-q}
+              \le \Pr[\text{error}]+\Pr[\text{bad}].
+\]
+No estimate of the bad fraction within any one graph is needed.
+At error at most $2^{-2q}$ this gives $\lambda=o(1)$.
+By balance the mass of zero predictions is at least
+$1/2-2^{-2q}$. Each graph of codimension at least $q^2/1024$
+has mass at most $2^{-q^2/1024}$. This proves both partition
+claims.
+
+For the certificate claim consider a point where $z=0$, the
+guard is off, no start is high, and $R_{q,i}$ is false for
+\emph{every} source $i$. These points have mass $1/2-o(1)$ by
+Lemma~\ref{cost} and are all zero inputs. If fewer than
+$q^2/1024$ bits are fixed to their values there, choose a
+bucket with fewer than $q/1024$ fixed bits. Make all its other
+bits one and leave everything else at the original point.
+It is now eligible. Its rival condition still holds, because
+$R_{q,i}$ refers to all hypothetical half-sets and uses only
+the other buckets. The value has changed to one.
+
+Finally, for each large $w$ use the largest power of two $q$
+with $1003q\le w$. Then $q=\Theta(w)$ and $2^{-w}\le2^{-2q}$,
+as required.
+\end{proof}
+
+\section{The cover input with a variable row allowance}
+
+We use the direct SAT construction in~\cite[Sections 2--3, 8]{direct}.
+We give details of the change in its parameters, since decreasing
+the allowed cover size will be responsible for the sharp learning
+threshold. In what follows $m$ is the number of variables of a
+$3$-CNF $F$. The code of~\cite[Lemma 2.1]{direct} has binary
+length $N=\Theta(m)$, a power of two. Put
+\begin{equation}\label{scale}
+\begin{gathered}
+     r=\floor{(\log N)/32},\quad H=2^r,\quad u_*=\floor{r/256},
+     \quad \rho=1/256,\\
+     g_0=2^{16}N/H,\quad \ell=16\ceil{H/r},\quad
+     k=g_0\ell,\qquad R=kH .
+\end{gathered}
+\end{equation}
+All statements are for sufficiently large $m$.
+Fix any integer $1\le u\le u_*$ and let
+$K=\floor{uk/2048}$. In particular $k=\Theta(N/\log N)$.
+The new $u$ governs only the retained masks and the cover
+allowance. The sampler and its probability estimates continue
+to use $u_*$.
+
+\begin{proposition}\label{cover}
+In time $2^{O(H^4)}\poly(|F|)$ one can construct a random
+set system on $R$ rows with $M$ elements. For each element $i$
+write $A_i$ for its incident rows. Then
+$\log(2+M)=O(H^4)$ and $|A_i|\le w_0=O(H^4)$.
+A public list of at most $2uk$ rows meets every nonempty $A_i$.
+If $F$ is satisfiable, $k$ rows cover all the elements on every
+draw. With probability at least $7/8$, from any cover of size
+at most $K$ one can recover a satisfying assignment within the
+same time bound.
+\end{proposition}
+\begin{proof}
+In the notation of~\cite[Definition 3.1]{direct}, a test specifies
+at most $H^2$ sampled blocks, allowed symbol masks $S_{bi}$
+at their $\ell$ positions, and at most $H^2$ clauses. A single
+encoded message has to obey the masks and satisfy the named
+clauses simultaneously. Impossible tests are elements. Row
+$(b,i,\sigma)$ meets such an element if block $b$ is named and
+$\sigma\notin S_{bi}$. Retain only tests with
+$\sum_i|S_{bi}|\le u\ell$ on each named block. This preserves
+the size, construction time and completeness of
+\cite[Theorem 3.2]{direct}. List any $u\ell+1$ distinct rows
+per block. At most $u\ell$ of these can be allowed on a named
+block, proving the list assertion.
+
+For clarity, run the decoding proof of that theorem on its
+original good draw. For a proposed cover, let the masks be the
+selected symbols at each block and position. Declare a block
+heavy when it has more than $u\ell$ selected symbols. The heavy
+blocks account for at most $K/(u\ell)\le\rho g_0/8$ blocks.
+On each remaining block the masks obey the original bound
+$u_*\ell$, so the same list bound of fewer than $8u_*$
+admitted words and the same coloring estimate apply. The
+short paths among equal columns, erasure decoder and cubic
+witness argument use only these two facts and the original
+occurrence bound. In particular, if all decoded messages fail,
+the witnessing impossible test uses exactly the selected masks
+on light blocks only. Its number of blocks and clauses obey the
+original bounds, and it is retained here. No selected row meets
+it. This proves recovery without a new union bound on the sampler.
+\end{proof}
+
+If some $A_i$ is empty, reject the formula without calling a
+learner. For $M=0$ try the decoder on the empty cover and check
+its result directly. Henceforth assume $M\ge1$ and all incidences
+nonempty. Assign each element an owner $o_i$ in its incidence
+from the public list.
+
+\subsection{Primary events}
+
+Give every row a pointer of $b=\ceil{\log(32M)}$ bits to an
+element with unused names invalid. Cluster the rows in groups
+of size
+\[
+                     B_0=2^{\floor{95r/8}},
+\]
+except possibly the last, and let $P$ be the number of clusters.
+Every unordered pair of rows in a cluster gets one comparison
+bit selecting a winner. As in~\cite[Lemma 2.2]{log}, the event
+$E_i$ requires all rows in $A_i$ to point to $i$ and every
+within-cluster comparison with exactly one endpoint in $A_i$
+to favor that endpoint. Its width and the cluster count obey
+\begin{equation}\label{primary}
+  W=w_0(b+B_0)=O(H^{127/8}),\qquad
+  P=O(1+k/H^{87/8}).
+\end{equation}
+
+Given a cover of size $k$, eliminate one of any two remaining
+cover rows in the same cluster by querying their comparison.
+For a true $E_i$ the last cover row in $A_i$ cannot be lost,
+as it would only lose to another row there. After at most $k$
+queries read the pointers of the at most $P$ survivors. The
+valid names include all true events. Conversely, given any
+pivot set, charge each primary pointer bit in it to its row
+and each primary comparison bit to both endpoints. If the
+charged rows miss $i$, all coordinates in $E_i$ are free.
+
+\section{Two levels of tests}\label{levels}
+
+Take
+\[
+     p=2^{\floor{43r/4}},\qquad
+     q=\text{least power of two at least }\sqrt{2048uk}.
+\]
+Uniformly for $1\le u\le u_*$ we have
+\begin{equation}\label{ranges}
+\begin{gathered}
+   p=\Theta(H^{43/4}),\quad q=\Theta(\sqrt{uk}),\quad p+W=o(q),\\
+   H^{16}/\sqrt r=O(q),\qquad q=O(H^{16}).
+\end{gathered}
+\end{equation}
+In particular $p$ divides $q$ for large $m$.
+List the owners in a fixed order, using a row only once even
+if it owns many elements. At the early level group them into
+batches of capacity $d_p=p^2/1024$, filling all but possibly
+the last batch. Apply Section~\ref{windows} with $a=p$ and
+$t=8q/p$ in each batch. At the final level use one batch
+of capacity $d_q=q^2/1024\ge2uk$ with $a=q$ and $t=0$.
+All batches use separate coordinates. The early batch count
+is at most
+\[
+                        J\le 1+2048uk/p^2 .
+\]
+
+\subsection{Naming an owner}
+
+In a batch at scale $a$, give each owner a private $\log a$ bit
+choice of a bucket. Give each bucket a name word of $a/8$
+additional bits. An owner passes its test if its chosen source
+passes, and the name there decodes to this owner.
+
+Use the following elementary code to withstand arbitrary
+changes in a few name bits. Number the slots starting at zero.
+Pad the slot number to $2\log(a/16)$ bits, which suffices since
+$d_a\le(a/16)^2$. For each half of this number, list the
+values of the corresponding binary linear form on all $a/16$
+inputs. Joining the lists gives length $a/8$ and minimum distance
+at least $a/32$, since a nonzero linear form is one on half the
+points. Decode within Hamming radius $a/128$, rejecting if
+there is no such occupied slot. Each bucket therefore names
+at most one owner. A proposed owner's whole test costs at most
+\begin{equation}\label{owner}
+           \log a + a/8 + a +1000q \le 1002q
+\end{equation}
+bit queries. Only the final level requires a unique winner.
+
+\subsection{Public target and realizing tree}
+
+Success means that for some $i$, $E_i$ holds and $o_i$ passes
+at both levels. Use~\eqref{switch}, with the independent guard
+of length $q/2$. A high start somewhere at the final level is
+necessary for success, so $p_*\le q2^{-3q/4}\le2^{-q/2}$
+for large $q$. The construction uses no cover.
+
+\begin{lemma}\label{represent}
+The guarded event $A$ has an explicit unambiguous DNF of width
+at most $U=W+2005q$. The balanced $f$ has one of width at most
+$U+1$, and all three expansions have degree at most $U+1$.
+After padding to $n=2^{2k+1}$ the combined representation length
+is at most $2^{2(U+1)}\poly(N)$. Its construction takes
+$2^{O(q)}\poly(|F|)$ time.
+\end{lemma}
+\begin{proof}
+For each element combine its primary conjunction, the guard
+test and the accepting paths for its owner's two tests. Paths
+are disjoint within each deterministic test. Distinct owners
+cannot pass at the final level by Lemma~\ref{contest}. Two
+elements with the same owner cannot both occur because its
+primary pointer has just one value. The width follows from
+\eqref{owner}. The switch then gives the balanced formula.
+
+There are at most $2^{U+1}$ nonempty terms by disjointness and
+uniform mass. Sum their literal products over the integers to
+get the real polynomial and reduce modulo two to get the binary
+one. Replace each literal by its two-term Walsh representation
+and change the bit function to its sign to get the full Walsh
+expansion. Each product expands into at most $2^{U+1}$ terms,
+with $O(U+1)$ coefficient bits after collection, including the
+denominator. Variable indices cost $O(k)$ bits. Each tree for
+a proposed owner is constructed by branching on actual reads.
+Its computation between reads is polynomial in $q$ after the
+rankings have been calculated. There are only $2^{O(H^4)}$
+elements. The stated time includes the cover input.
+\end{proof}
+
+\begin{lemma}\label{realize}
+If $k$ rows cover, $f$ has an ordinary tree of depth at most
+$k+o(k)$.
+\end{lemma}
+\begin{proof}
+At $z=1$ use the threshold tree above. At $z=0$ check the
+guard first. Obtain the primary list and take distinct owners
+of its proposed elements. Read each candidate's private choice,
+the data of the chosen early source and its name. Retain the
+candidates with eligible, correctly named sources. The retained
+sources in a batch are distinct. Their sets of high starts are
+completely known from these reads.
+
+Apply Lemma~\ref{contest} to the retained list in each early
+batch. No further reads are needed. In particular we have yet
+to perform the expensive rival inspections at that level.
+There remain at most $J(2t+1)$ candidates. Perform their full
+\emph{final} tests. If nobody passes return zero. At the sole
+remaining owner, check the full early test, read the primary
+pointer, require a valid element assigned to this owner and
+verify its primary event. Return one precisely on success.
+The count of positions in each full test is the standalone
+count, even for bits already known.
+
+An actual success survives the primary step and the early
+eliminations. The final test can only leave its owner, whose
+pointer names the true element. Conversely all required facts
+are checked before a positive return.
+
+The raw branch costs at most
+\[
+  q/2+k+P(b+2p)+1002q\,J(2t+1)+1002q+b+W .
+\]
+The ratio $P(b+2p)/k$ is $O(H^{-1/8}+p/k)$.
+The term $J(2t+1)q/k$ is
+\[
+             O\left(\frac{q^2}{pk}+\frac{u q^2}{p^3}\right)
+               =O\left(\frac{u}{p}+\frac{u}{H^{1/4}}\right)
+               =o(1).
+\]
+Finally $W+q=o(k)$. This bounds the worst case over all
+assignments of the input bits. Including $z$ proves the claim.
+\end{proof}
+
+\subsection{Extraction without affine restrictions}
+
+\begin{proposition}\label{extract}
+From an explicit graph partition of at most $2^{K/2-4}$ parts
+and error at most $2^{-2q}$ against $f$, one can recover a cover
+of at most $K$ rows by scanning its declared pivot sets.
+\end{proposition}
+\begin{proof}
+Call a part shallow if it has at most $K/2$ pivots. The
+remaining parts have total mass at most $1/16$. Balance and
+the error bound imply that shallow zero parts have total mass
+at least $1/4$.
+
+For the pivot set of each such part, charge primary bits as
+in~\eqref{primary} and private choices to their owners.
+In an early batch with at least $d_p$ pivots among its bucket
+data and names, charge all owners of that batch. No other
+bits have charges. The number of rows charged is at most twice
+the number of pivots, since each batch has at most $d_p$
+owners and the categories use disjoint coordinates.
+
+If the charged rows miss element $i$, then every coordinate
+of $E_i$ and both private choices of $o_i$ are free. In that
+owner's early batch there are fewer than $d_p$ bucket and
+name pivots. The final batch has fewer than $d_q$ such pivots
+since $K/2<d_q$. Hence in each batch there is a bucket with
+fewer than $a/1024$ pivots among the positions and the name
+word, for $a=p,q$ respectively.
+
+Set the primary bits of $E_i$, and set the two choices to
+these buckets. In each chosen bucket set all free position bits
+to one and the free name bits to the required codeword. Regardless
+of the determined bits, both sources are eligible and named
+correctly by Lemma~\ref{interval} and the code distance. The
+assignments involve at most
+\begin{equation}\label{free}
+      V=W+\log(pq)+9(p+q)/8=9q/8+o(q)
+\end{equation}
+free bits. Their conditional mass in this graph is at least
+$2^{-V}$.
+
+Take the union of the following events on the original
+uniform cube.
+\begin{enumerate}
+\item Some early $R_{p,j}$ occurs, in any batch and at any
+source $j$.
+\item Some final source $j$ has a high start and either
+$R_{q,j}$ or the guard occurs.
+\end{enumerate}
+By Lemma~\ref{cost} and~\eqref{bad} its total mass is at most
+\[
+           Jp\,2^{-5q}+2^{-5q/4+O(\log q)}
+                 =2^{-5q/4+o(q)} .
+\]
+In the second event the rival condition and guard use none of
+the source bits. The assignments in~\eqref{free} imply $A$
+off this bad set, so $f=1$ independently of $z$.
+
+If all scans failed to cover, we would have
+\[
+            \Pr[\text{error}]
+              \ \ge\ 2^{-V}/4-2^{-5q/4+o(q)}>2^{-2q},
+\]
+a contradiction.
+The exceptional measure was subtracted from the disjoint union
+of all forced subsets. Conditioning its estimate on a particular
+graph could fail. The algorithm only tests the charged sets for
+coverage. It does not have to solve the equations of a graph.
+\end{proof}
+
+\section{Width and the computational threshold}
+
+\begin{proof}[Proof of Theorem~\ref{threshold}]
+Let $n=2^{2k+1}$ and pad with unused bits. Before padding the
+primary bits cost $O(kH^{13})$ and the two test levels use
+$O(Jp^2+q^2+uk\log q)=O(N\log N)$ bits. This leaves ample
+room. We have $\log n=\Theta(m/\log m)$.
+
+Fix a polynomial clock on the promised inputs, bounding the
+number of written parts by $n^D$ for a fixed integer $D$ and
+all large $n$. Use a sufficiently large constant $u$, for
+example $2^{16}(D+1)$. Eventually $u\le u_*$,
+$D(2k+1)\le K/2-4$, and $q=\Theta_D(\sqrt{k})$.
+In particular the width of Lemma~\ref{represent} fits
+$g(n)\sqrt{\log n}$ for every diverging $g$. No value or rate
+of growth of $g$ is required by the construction. The four lists
+fit in $n$ bits, and $1/n\le 2^{-2q}$.
+
+Fix one draw and the public oracle before any queries. In
+particular all repeated queries receive the same answer.
+If $F$ is satisfiable, Lemma~\ref{realize} gives a tree of
+depth at most $\log n$ and hence at most $n$ leaves.
+Run the learner twice independently on this same oracle, with
+a timeout at the promised clock on each run. For ordinary tree
+output use the nonempty leaf subcubes, allowing repeated queries.
+For graph output scan the listed pivot sets directly. On each
+run try every resulting small cover in the decoder and check
+each reported assignment against $F$. Discard unreadable
+returns. No assumption about the learner or the validity of its
+output on a failed run or an unrealizable instance is needed.
+
+On satisfiable inputs, a good draw and at least one accurate
+return have probability at least $(7/8)(8/9)=7/9$. On that
+event Proposition~\ref{extract} ensures a verified assignment.
+The degenerate cover cases are handled directly as described
+above. The search never accepts a false assignment. The
+simulation takes polynomial time in $n$ and $|F|$, yielding
+the stated implication. Bounded initial input lengths can be
+handled by exhaustive search.
+
+For the contradiction, split long clauses of a general CNF of
+length $L$ into a chain of triples with fresh variables, forwarding
+an unsatisfied prefix. Repeat literals in short clauses, reject
+an empty clause, renumber and pad so that $m=\Theta(L)$. The
+new input length is polynomial in $L$. The logarithm of the
+total time is $O(L/\log L)$, below the exponent in
+Hypothesis~\ref{sat} for all sufficiently large $L$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{clock}]
+Use the same simulation, now taking
+$u=\floor{r^{2\gamma}}$. This is eventually in $[1,u_*]$.
+Writing $a_n=\log n$ and $j_n=\ceil{\log(a_n+1)}$, we have
+$j_n\sim\log N$, and
+\[
+   q^2=\Theta(uk),\qquad
+   K=\Theta(w^2),\qquad
+   w^2=\Theta\left(\frac{N}{(\log N)^{1-2\gamma}}\right).
+\]
+The constant $A$ in~\eqref{width} can be absolute. Indeed
+$q^2<8192uk\le4096a_n j_n^{2\gamma}$ for large $m$, so
+$A=2^{18}$ suffices to make $w\ge U+16$, using $W=o(q)$.
+The four descriptions have combined length at most $2^{10w}$.
+Also $256\cdot 2^{-w}\le2^{-2q}$ and $1/n\le2^{-w}$.
+All rational powers and required rounding can be evaluated
+by integer comparisons.
+
+Choose $\eta>0$ sufficiently small so that even the clock
+$2^{\eta w^2}$ bounds the number of output parts below
+$2^{K/2-4}$. The learner simulation still extracts covers.
+Use a fixed universal simulation with a rounded clock and
+include the construction, query answers, scanning, decoding
+and writing all lists. After clause splitting, the logarithm
+of the total cost is
+\[
+        O(L/\log L)+O\!\left(\eta L/(\log L)^{1-2\gamma}\right).
+\]
+The constants in this bound can be fixed independently of
+small rational $\eta$. Since $1-2\gamma\ge3/4$, further
+decreasing $\eta$ contradicts Hypothesis~\ref{sat}.
+
+For the tester choose $c>0$ with $2^{cw^2}\le2^{K/2-4}$.
+A satisfiable input gives the depth promise on every draw.
+On an unsatisfiable input and a good draw,
+Proposition~\ref{extract} precludes an accurate partition
+of that size. The two promises are disjoint eventually, since
+$\log n=o(w^2)$. Repeat the tester independently on the fixed
+oracle to reduce its failure on promised inputs to at most
+$1/12$ by a constant-size majority. Charge $1/8$ for the
+exceptional draw. The degenerate cases of the cover system
+are handled as in the search. The same clock estimate gives
+the contradiction.
+\end{proof}
+
+\subsection{Width as the input parameter}
+
+\begin{corollary}\label{gap}
+Under Hypothesis~\ref{sat}, for some $C,c_0,\eta_0>0$ no
+randomized algorithm running in time at most $2^{\eta_0 w^2}$
+for all sufficiently large $w$ distinguishes the following
+cases with probability at least $2/3$. The input is a balanced
+unambiguous DNF of width at most $w$ on at most $w^3$ variables.
+The three expansions of degrees at most $w$ may also be given,
+with total length, including the formula, at most $2^{10w}$.
+\begin{enumerate}
+\item There is an ordinary tree of depth at most
+$Cw^2/(\log w)^{1/4}$.
+\item Every graph partition into at most $2^{c_0 w^2}$ parts
+has error greater than $256\cdot 2^{-w}$.
+\end{enumerate}
+With the smaller depth bound $Cw^2/\log w$ the same statement
+holds with clock $2^{\eta_0 w^2/(\log w)^{3/4}}$.
+\end{corollary}
+\begin{proof}
+For the first claim use $\gamma=1/8$ and omit the unused
+padding. The dimension before padding is $O(kH^{13}+N\log N)$,
+which is $o(w^3)$. The extraction proof is unchanged, since
+it never needs padding. Now $\log w=\Theta(\log N)$,
+$w^2=\Theta(N/(\log N)^{3/4})$ and $k=\Theta(N/\log N)$.
+The tester proof applies for $C$ sufficiently large and
+$c_0,\eta_0$ sufficiently small. A single algorithm working
+for every sufficiently large width would in particular work
+on these widths.
+
+For the second claim use $u=u_*$ and
+$w=2^{18}\ceil{\sqrt{a_n j_n}}$. Then $w^2=\Theta(N)$,
+$K=\Theta(w^2)$, $k=O(w^2/\log w)$, and the new clock
+has logarithm $O(\eta_0 N/(\log N)^{3/4})$.
+The same argument after adjusting constants suffices. In both
+cases the depth promise yields fewer than $2^{c_0w^2}$ leaves
+for large $w$, so the promises are disjoint.
+\end{proof}
+
+\subsection{Limits}
+
+The exponent in Theorem~\ref{separate} shows why writing an
+answer can be expensive for general unambiguous formulas.
+In the realizable learning task an ordinary tree of at most
+$n$ leaves is guaranteed. Here it is the cost of \emph{finding}
+a suitable tree that the SAT hypothesis bounds.
+
+All lower bounds for learning in this paper use vanishing
+error. In~\eqref{switch}, predicting the single bit $z$ has
+error $p_*$, which tends to zero. The cyclic construction
+therefore leaves the constant-error question open. A sufficiently
+fast general SAT algorithm would remove the stated conditional
+obstruction. It would not affect the upper bound, the uniform
+separation, or the learner-to-search implication.
+
+\section*{Verification and scope}
+
+A separate Lean~4 development formalizes the finite adaptive
+learner of Theorem~\ref{upper} using iterated binary differences.
+It checks a worst-case query budget for the full construction,
+the output depth, and simultaneous exact agreement at all
+inputs for at least three quarters of the tapes for each fixed
+target. It also proves the finite assertion of
+Proposition~\ref{table}, where the decoder may use arbitrary
+computation. The efficient deterministic implementation of
+Theorem~\ref{compile} and its bit costs are paper arguments.
+The earlier finite SAT search development uses the oracle
+of~\cite{direct}. Its scope does not include the computational
+implications of the two-level construction here.
+
+\begin{thebibliography}{99}
+
+\bibitem{direct}
+N.~Abdul-Hadi, \emph{From uniform proper learning of decision
+trees to exact satisfiability},
+\href{https://github.com/nazeeh111/open-mathematics/blob/27e7a5383c21159e9506719b448b8cc16211cf8e/problems/23-decision-tree-learning/direct/direct-sat.pdf}{manuscript}, 2026.
+
+\bibitem{log}
+N.~Abdul-Hadi, \emph{Uniform proper learning at logarithmic
+decision tree depth},
+\href{https://github.com/nazeeh111/open-mathematics/blob/8aecce84c078c8732b65b288fa8aa27b291e2425/problems/23-decision-tree-learning/log-depth/log-depth.pdf}{manuscript}, 2026.
+
+\bibitem{abm}
+H.~Abasi, N.~H.~Bshouty and H.~Mazzawi, \emph{Non-adaptive
+learning of a hidden hypergraph}, ALT 2015, \arc{1502.04137}.
+
+\bibitem{bc}
+Nader H.~Bshouty and Areej Costa, \emph{Exact learning of juntas
+from membership queries}, \arc{1706.06934}, 2017.
+
+\bibitem{ci}
+M.~Cheraghchi and P.~Indyk, \emph{Nearly optimal deterministic
+algorithm for sparse Walsh--Hadamard transform},
+\arc{1504.07648}, 2015.
+
+\bibitem{bb}
+K.~Balodis, S.~Ben-David, M.~G\"o\"os, S.~Jain and R.~Kothari,
+\emph{Unambiguous DNFs and Alon--Saks--Seymour},
+\arc{2102.08348}, 2021.
+
+\bibitem{open}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Open problem: Properly learning decision trees in polynomial time?}
+\href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{COLT 2022,
+PMLR \textbf{178}}, 5619--5623.
+
+\bibitem{bh}
+N.~H.~Bshouty and C.~A.~Haddad-Zaknoon, \emph{Adaptive exact learning
+of decision trees from membership queries},
+\href{https://proceedings.mlr.press/v98/bshouty19a.html}{ALT 2019,
+PMLR \textbf{98}}, 207--234.
+
+\bibitem{bh26}
+N.~H.~Bshouty and G.~Haddad, \emph{Classes testable with
+$O(1/\eps)$ queries for $\eps$ below an $n$-independent threshold},
+\arc{2604.05615v2}, 2026.
+
+\bibitem{bm}
+N.~H.~Bshouty and Y.~Mansour, \emph{Simple learning algorithms
+for decision trees and multivariate polynomials},
+\href{https://doi.org/10.1137/S009753979732058X}{SIAM J. Comput.
+\textbf{31}} (2002), no.~6, 1909--1925.
+
+\bibitem{kst}
+C.~Koch, C.~Strassle and L.-Y.~Tan, \emph{Properly learning
+decision trees with queries is NP-hard}, \arc{2307.04093}, 2023.
+
+\bibitem{li}
+X.~Li, \emph{What does the refutation of the Exponential Time
+Hypothesis mean for learning theory?}
+\href{https://hexagonmath.org/pdf/2610.00613v2}{Hexagon 2610.00613v2}, 2026.
+
+\bibitem{asym}
+Mathematics Distributed Systems, \emph{Sharp asymmetric decision-tree,
+certificate-complexity, bootstrap-sensitivity and parity-tree
+trade-offs for Boolean functions},
+\href{https://mathematics.distributed.systems/problems/open-boolean-sensitivity-decision-trees.html}{public proof project}
+initiated by A.~Coll\'e, Theorem~1B in
+\texttt{SensitivityDecisionTrees.lean}.
+
+\bibitem{mid}
+G.~Midrij\=anis, \emph{Exact quantum query complexity for total
+Boolean functions}, \arc{quant-ph/0403168v2}, 2004.
+
+\bibitem{pab}
+C.~Pabbaraju, \emph{Optimal unambiguous DNFs and Alon--Saks--Seymour},
+\arc{2608.02533v2}, 2026.
+\end{thebibliography}
+\end{document}

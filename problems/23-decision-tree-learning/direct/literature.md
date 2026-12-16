@@ -1,6 +1,6 @@
 # Scope and source check for the direct reduction
 
-The public search began on 12 December 2026 and continued through 15 December 2026. This record supplements the [first literature and public-proof search](../barrier/literature.md).
+The public search began on 12 December 2026 and continued through 16 December 2026. This record supplements the [first literature and public-proof search](../barrier/literature.md).
 
 **Status found in the sources.** I found no independent solution of the exact problem, no contradictory polynomial-time learner and no earlier direct proof of this particular SAT implication. The public [OpenTCS entry](https://opentcs.cc/problems/properly-learning-decision-trees-in-polynomial-time/) still records the question. A search result cannot establish priority. The conditional barrier in this repository is a mathematical claim subject to scrutiny, not a report of external peer review.
 
@@ -40,6 +40,14 @@ The [subsequent paper](../log-depth/log-depth.pdf) treats every polynomial-size 
 The additional search considered exact conversion from unambiguous DNF, decision-tree depth versus unambiguous certificate complexity, affine partition complexity and uniform-distribution testing. [Balodis, Ben-David, Göös, Jain and Kothari](https://arxiv.org/abs/2102.08348) and [Pabbaraju, version 2](https://arxiv.org/abs/2608.02533v2) study certificate separations. Pabbaraju’s [Sections 3 and 5](https://arxiv.org/pdf/2608.02533v2#page=13) already supply the signed-set construction and the routing idea. The new argument uses weighted rankings, successive batches, uniform signal blocks and affine refinement. A large certificate at one point alone gives no control of uniform error.
 
 [Bshouty and Haddad-Zaknoon, Sections 1.2–1.3](https://proceedings.mlr.press/v98/bshouty19a.html) distinguish the class being learned from the class used for output. Here a compact spectrum and exact polynomials may be inputs. A conversion must still produce an explicit tree or the allowed partition. [Koch, Strassle and Tan](https://arxiv.org/abs/2210.06375) establish learning and testing lower bounds with distributional choices that differ from a fixed uniform cube. I found no earlier proof giving the logarithmic-depth conclusion in the sources checked.
+
+## Width and oracle access
+
+The [width paper](../quadratic/) combines a deterministic exact learner on the narrow class with a conditional obstruction for every diverging multiple of $\sqrt{\log n}$ at uniform error $1/n$. The proof now permits arbitrary nonlinear graph partitions at fixed logarithmic depth. Its separate unconditional result concerns the number of parts required to approximate a general formula, without the promise of an $n$-leaf tree.
+
+On 16 December the check included fresh searches for the exact problem, width, certificate complexity, degree, adaptive and nonadaptive learning, SAT by length, and public GitHub issues and code. [OpenTCS](https://opentcs.cc/problems/properly-learning-decision-trees-in-polynomial-time/) continued to list the problem. I found no prior resolution of the stated model in the accessible material. The earlier OpenReview and SolveAll access limitations persisted. I also checked [After ETH](https://arxiv.org/abs/2612.03668), [the witness-hypotheses paper](https://arxiv.org/abs/2612.19657), the [community discussion](https://ethdiscussion.blog/2026/11/01/announce-your-results/) and [Li’s exact statement](https://hexagonmath.org/pdf/2610.00613v2#page=11). I found no general length-$L$ SAT algorithm achieving the rate used here.
+
+[Midrijānis](https://arxiv.org/pdf/quant-ph/0403168v2#page=3) and the [public asymmetric proof](https://mathematics.distributed.systems/proofs/open-boolean-sensitivity-decision-trees/SensitivityDecisionTrees.lean) give the monomial and depth precedents. [Cheraghchi and Indyk](https://arxiv.org/pdf/1504.07648#page=4) composed with [Abasi, Bshouty and Mazzawi](https://arxiv.org/pdf/1502.04137#page=7) already gives the nonadaptive Walsh-list guarantee. The [width paper’s verification record](../quadratic/verification.md) explains this attribution. Obtaining a compact Walsh expansion alone does not give the output requested in the problem.
 
 ## Greedy claims and public searches
 

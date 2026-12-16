@@ -7,9 +7,9 @@
 > Scope: this statement covers only [paper.pdf](paper.pdf). The other papers in this folder, including the conditional barrier below, have not been independently reviewed.
 
 
-**A conditional barrier at depth $\log_2 n$** (author claim, not independently reviewed)
+**A sharp width threshold for uniform proper learning** (unrefereed author claim)
 
-[Paper](log-depth/log-depth.pdf) · [LaTeX](log-depth/log-depth.tex) · [arXiv source bundle](log-depth/log-depth.tar.gz) · [Code](log-depth/code/) · [Lean and verification scope](log-depth/verification.md) · [Literature](direct/literature.md)
+[Paper](quadratic/quadratic.pdf) · [LaTeX](quadratic/quadratic.tex) · [arXiv source bundle](quadratic/quadratic.tar.gz) · [Code](quadratic/code/) · [Lean and verification scope](quadratic/verification.md) · [Literature](direct/literature.md)
 
 A randomized polynomial-time solution to [Blanc, Lange, Qiao and Tan’s Open Problem 1](https://proceedings.mlr.press/v178/open-problem-blanc22a.html) would find satisfying assignments for every satisfiable $m$-variable 3-CNF $F$ in time
 
@@ -18,6 +18,16 @@ $$
 $$
 
 This implication is unconditional. The search checks each proposed assignment. The negative conclusion uses **only** [Li’s length hypothesis at rate $3/4$](https://hexagonmath.org/pdf/2610.00613v2#page=11). The [direct proof](direct/) removes the earlier Label Cover assumption. It allows every adaptive query and any explicit output tree the learner can write. Balanced targets with $s=n$ and error $1/n$ already suffice.
+
+The [width theorem](quadratic/) strengthens this conclusion for balanced targets of depth at most $\log_2 n$. For each fixed $C$ the [deterministic algorithm](quadratic/code/nonadaptive.py) learns an exact tree in polynomial time if the target admits an unambiguous DNF of width at most $C\sqrt{\log n}$. The formula may be hidden. Replacing $C$ by any factor tending to infinity gives conditional hardness at error $1/n$. This holds with the formula and three expansions supplied together, even allowing [partitions into graphs of arbitrary functions](quadratic/verification.md) as output.
+
+The [adaptive learner](quadratic/code/learner.py) has a [formal query program](barrier/lean/LearnAcceptance.lean) with an exact success count bound. There is also [one nonadaptive query table](barrier/lean/ExactAcceptance.lean) for all targets in the width class with an unrestricted decoder. The paper proves the running time of the efficient algorithm separately.
+
+## First logarithmic-depth construction
+
+**A conditional barrier at depth $\log_2 n$** (author claim, not independently reviewed)
+
+[Paper](log-depth/log-depth.pdf) · [LaTeX](log-depth/log-depth.tex) · [arXiv source bundle](log-depth/log-depth.tar.gz) · [Code](log-depth/code/) · [Lean and verification scope](log-depth/verification.md)
 
 The [logarithmic-depth construction](log-depth/) fixes the depth at most $\log_2 n$ independently of the output polynomial. It allows labeled affine partitions as output. The learner can receive four exact descriptions together in $n^{o(1)}$ bits, including an unambiguous DNF of width $O(\sqrt{\log n}\,(\log\log n)^{3/2})$, the Walsh expansion and both multilinear polynomials.
 
@@ -31,7 +41,7 @@ A cover gives a short list of candidates. [Three rounds of tests](log-depth/code
 * [Row comparisons and pointers](direct/code/pointers.py) produce a public Boolean function on independent fair bits. With nonempty incidence, a sufficiently accurate tree within the size cap exposes a cover at a shallow zero leaf. The [interface test](direct/code/test_interface.py) uses a larger tree with repeated tests, ignored coordinates and error exactly $1/n$.
 * A [signed version](direct/code/signed.py) admits the full Walsh expansion, the real polynomial and the binary polynomial as simultaneous inputs. The lower bound extends to labeled partitions into graphs of arbitrary functions of the free coordinates. A [second comparison round](direct/code/depth.py) permits depth at most $\omega(n)\log n$ for any factor tending to infinity.
 
-Both reductions leave constant-error learning open. For nonlinear graph output the direct reduction gives a tradeoff between depth and output size. At fixed dyadic bias, the earlier [mean-depth learner](barrier/code/threshold.py) and the new reduction give a sharp threshold under Li’s hypothesis. It is three for balanced functions.
+Both reductions leave constant-error learning open. The [two-level construction](quadratic/) removes the output-exponent dependence at logarithmic depth for nonlinear graph output. At fixed dyadic bias, the earlier [mean-depth learner](barrier/code/threshold.py) and the new reduction give a sharp threshold under Li’s hypothesis. It is three for balanced functions.
 
 The [mixed-depth audit](direct/mixed-depth.md) checks the published greedy theorem separately. Nothing about the split rule is assumed of the learner in the SAT reduction.
 
@@ -41,7 +51,7 @@ The [mixed-depth audit](direct/mixed-depth.md) checks the published greedy theor
 
 A single balanced target with $N=q^3$ leaves allowed, for $q$ a power of two, can depend on at least $N-q^2-q+1$ bits and resist approximation at every width. The best XOR of functions on disjoint sets of at most $b$ bits each then has error within $O(N^{-1/3})$ of $(1-b/N)/2$. This order is optimal even against two factors. At general dimensions a second term depends on the distance to the nearest power of two. The [twelve-leaf construction](profile/code/phase.py) gives an explicit part of the limiting curve.
 
-A learner on these targets at error $1/N$ would solve the unrestricted learning problem. Each query takes at most one original membership query. The [formal transfer](barrier/lean/ProfileAcceptance.lean) checks the dimension and tree budget, balance and decoding probability $47/64$. The [combined replay](https://github.com/nazeeh111/open-mathematics/actions/runs/49512526298/job/152430682656) checked 1,793 safe declarations in 71 modules. The [logarithmic-depth paper](log-depth/log-depth.pdf) shows that the cubic construction can also retain the exact depth $\log_2 N$ under the same SAT hypothesis. The analytic approximation bounds and complexity claims are proved on paper.
+A learner on these targets at error $1/N$ would solve the unrestricted learning problem. Each query takes at most one original membership query. The [formal transfer](barrier/lean/ProfileAcceptance.lean) checks the dimension and tree budget, balance and decoding probability $47/64$. The [earlier replay](https://github.com/nazeeh111/open-mathematics/actions/runs/49512526298/job/152430682656) checked 1,793 safe declarations in 71 modules. The [logarithmic-depth paper](log-depth/log-depth.pdf) shows that the cubic construction can also retain the exact depth $\log_2 N$ under the same SAT hypothesis. The analytic approximation bounds and complexity claims are proved on paper.
 
 ## Earlier gap constraint reduction
 

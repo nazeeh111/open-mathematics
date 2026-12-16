@@ -35,7 +35,7 @@ The [batch test](code/batch.py) uses [Chirag Pabbaraju’s signed sets and point
 
 The paper treats sublogarithmic depth, targets using almost every variable and targets using only $(\log n)^{1+\delta}$ variables for any fixed $\delta>0$. For the [disjoint XOR construction](../profile/) at cubic powers of two, the simultaneous approximation guarantee now coexists with realizing depth exactly $\log_2 n$ and three exact expansions of that degree. The different promises and input lengths are specified separately in the corollaries.
 
-The fixed-depth argument uses closure under affine restriction. It does not establish the same depth bound for arbitrary nonlinear graph partitions. The earlier [graph result](../direct/direct-sat.pdf) has a different depth guarantee. Constant-error learning remains open. In the present construction, the probability of any successful signal tends to zero, so a constant on the first branch and the known threshold on the second already give vanishing error.
+This paper’s argument uses closure under affine restriction. The later [width theorem](../quadratic/) handles arbitrary nonlinear graph partitions at the same depth. It uses two levels, permits a small number of rivals in the first level and subtracts one exceptional set on the entire uniform cube. The earlier [graph result](../direct/direct-sat.pdf) has a different depth guarantee. Constant-error learning remains open. In the present construction, the probability of any successful signal tends to zero, so a constant on the first branch and the known threshold on the second already give vanishing error.
 
 ## Reproduction
 

@@ -5,7 +5,7 @@ sources are transient copies. This script never edits the checked files.
 """
 from pathlib import Path
 import subprocess
-from tempfile import TemporaryDirectory
+from tempfile import NamedTemporaryFile
 
 
 BASE = Path(__file__).resolve().parent
@@ -16,9 +16,11 @@ def reject(name, old, new, expected, args=()):
     original = (BASE / name).read_text()
     if original.count(old) != 1:
         raise RuntimeError(f"the intended mutation in {name} is no longer unique")
-    with TemporaryDirectory(dir=BASE) as tmp:
-        candidate = Path(tmp) / name
-        candidate.write_text(original.replace(old, new))
+    with NamedTemporaryFile("w", suffix=".lean", prefix="Mutation",
+                            dir=BASE, encoding="utf-8") as tmp:
+        tmp.write(original.replace(old, new))
+        tmp.flush()
+        candidate = Path(tmp.name)
         flags = ["--run"] if args else []
         result = subprocess.run(
             ["lake", "env", "lean", "-DwarningAsError=true",
@@ -39,5 +41,11 @@ if __name__ == "__main__":
     reject("GateAcceptance.lean", "let w := 6*", "let w := 5*", TYPE_ERROR)
     reject("GateAcceptance.lean", "2*S.card < live.card", "S.card < live.card", TYPE_ERROR)
     reject("ProfileAcceptance.lean", "47 * Fintype.card", "65 * Fintype.card", TYPE_ERROR)
+    reject("LearnAcceptance.lean", "3 * Fintype.card (Seeds n w)", "5 * Fintype.card (Seeds n w)", TYPE_ERROR)
+    reject("LearnAcceptance.lean", "≤ w*w ∧", "≤ w ∧", TYPE_ERROR)
+    reject("LearnAcceptance.lean", "(Q z).cost ≤", "(Q z).cost <",
+           TYPE_ERROR)
+    reject("ExactAcceptance.lean", "2*height (out r) ≤ w*(w+1)",
+           "2*height (out r) ≤ w*w", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
