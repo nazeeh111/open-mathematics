@@ -30,8 +30,6 @@ Run `lake env lean BoundaryGluing.lean`. All three axiom audits list only `prope
 
 Run `lake env lean PairWiring.lean`. Both printed axiom lists contain only `propext`, `Classical.choice` and `Quot.sound`. This proof supplies the single-level alignment step directly from the leaf permutation. Iterating it for nested color rewards still requires the weight expansion and collapse argument in the research note.
 
-[Order-eight quadrant formalization](Quadrant.md) gives the fixed-participant-set theorem and the 268/260 bound from the classified local counts.
-
 [External size-four proof and independent exact replay](ExternalFour.md) records the separate Lean 4.33.1 kernel verification of the unrestricted equality M(4)=10 and its axiom audit.
 
 [Compressed-rank synchronization](Synchronized.md) records the kernel-checked chronological rank and endpoint-degree implications and their combinatorial hypotheses.
@@ -47,10 +45,6 @@ Run `lake env lean PairWiring.lean`. Both printed axiom lists contain only `prop
 [Order-ideal count](CutCount.md) verifies the 25 ceiling from the join-irreducible size, width and incomparability-degree bounds.
 
 [Forced cut interval](ForcedCut.md) proves the isomorphism of the surviving principal ideal interval with the ideals on the remaining coordinates.
-
-## Order eight and marked intervals
-
-The standalone [kernel checks](Marked/Check.lean) use Lean 4.33.1 and Std alone, separately from the older mathlib project. The [data generator](Marked/generate.py) reads the eight-person witness and final comparisons. It checks that the rankings have the claimed XOR form. The Lean predicate requires eight entries covering all eight women, then tests blocking by man i with the partner of every man j. The kernel checks 268 rows, no duplicates, every stability test, the 59 final strict comparisons and two general arithmetic lemmas. [Acceptance file](Marked/Accept.lean). The axiom audits reported only propext and Quot.sound among the dependencies. No native evaluation or additional axiom is used.
 
 Run in this folder with a Lean 4.33.1 executable selected explicitly, overriding the parent project pin.
 

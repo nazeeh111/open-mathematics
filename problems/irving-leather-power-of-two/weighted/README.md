@@ -1,8 +1,8 @@
-# Antichains in rotation histories and the extremal stable marriages of order eight
+# Antichains in rotation histories
 
 [Preprint](paper.pdf) · [Source](paper.tex) · [Self-contained arXiv source package](arxiv.tar.gz) · [Computations and independent review](../weighted-verify.md) · [Lean scope](../lean/README.md)
 
-The 24-page preprint classifies all order-eight maximizers, proves an antichain inequality, and obtains sharp substitution bounds at every power of two. It also characterizes and counts all profiles having the canonical stable lattice. The maximum over other stable lattices at order sixteen remains open.
+The 24-page preprint proves an antichain inequality and obtains sharp substitution bounds at every power of two. It also characterizes and counts all profiles having the canonical stable lattice. The maximum over other stable lattices at order sixteen remains open.
 
 For the build, extract the archive into a new empty directory. It contains only paper.tex, with the bibliography and tables included. Use standard TeX Live packages with amsart. The following settings reproduce the recorded TeX Live 2026 build.
 
