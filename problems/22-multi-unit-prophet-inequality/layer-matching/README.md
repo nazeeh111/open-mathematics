@@ -1,6 +1,6 @@
 # When does matching the prophet at every reward level compare online values?
 
-[Paper](layers.pdf) · [LaTeX](layers.tex) · [Self-contained source package](arxiv.tar.gz) · [Verification](review.md) · [Comparison of the infima](../monotonicity/)
+[Paper](layers.pdf) · [LaTeX](layers.tex) · [Self-contained source package](arxiv.tar.gz) · [Verification](review.md) · [Formal proof for matched laws](formal/) · [Comparison of the infima](../monotonicity/)
 
 Let $1\le k\le n<N$. Starting with a known law $F$ at $n$ draws, change each tail probability $p$ to the unique $p'$ with
 
@@ -18,6 +18,8 @@ This gives a law $F'$ with the same expected top-$k$ sum. Does the optimal onlin
 **Regret.** Write $\lambda=(N-k+1)/(n-k+1)$. If $\lambda$ is nonintegral the quotient of the longer and shorter regrets can approach zero. When $\lambda$ is integral, Theorem 5.3 gives the exact limiting quotient for this family. A decision on an initial string of low offers changes the leading term.
 
 The [solution of ORdős 58](../monotonicity/monotonicity.pdf) takes separate infima over laws. Selecting one particular law for each horizon by preserving expected level counts imposes a stronger constraint. The examples here do not give an increase of the infima.
+
+The [formal supplement](formal/) proves the classification over pairs of matched laws and the contraction for the fixed law at every stated parameter. The three-point witnesses in the classification may use different premiums for different triples. The article also treats the transformation of a given law, the common family of witnesses, asymptotic regret and approximation by absolutely continuous laws.
 
 ## Reproduce the comparisons
 

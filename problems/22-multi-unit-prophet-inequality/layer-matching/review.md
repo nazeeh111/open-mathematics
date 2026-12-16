@@ -4,7 +4,13 @@
 
 The [article](layers.pdf) concerns the pointwise comparison under preservation of every expected capped count. The cap is $k$, and the horizon changes from $n$ to $N>n$. Integrating the matched counts proves exact equality of prophet denominators. Each numerator is optimized at its own prescribed law. The [general proof](../monotonicity/) allows independent infima over all laws.
 
-The classification covers all integer parameters. The finite checks give explicit examples, including the case where the leading terms initially cancel. The proofs of the classification, fixed-law contraction, smoothing and limiting regret quotient in this paper are mathematical. The publication makes no claim of a complete Lean verification of these results.
+The classification covers all integer parameters. The finite checks give explicit examples, including the case where the leading terms initially cancel. The [formal supplement](formal/) proves the classification for pairs of laws with matched expected counts, constructs three-point counterexamples and proves the fixed-law contraction on the entire stated range of parameters. The transformation on all laws, the common family across triples, limiting regret quotient and smoothing argument are proved in the article.
+
+## Formal verification
+
+The [direct check](formal/Check.lean) quantifies over a private seed independent of the observations. Rewards are optimized separately in the product model. Each denominator is the expected maximum over subsets of exactly $k$ observed values, which agrees with allowing fewer than $k$ for nonnegative inputs. The [proof of the classification](../monotonicity/lean/Prophet58/MatchComplete.lean) uses the same seed space throughout. The [fixed law](../monotonicity/lean/Prophet58/MatchFixed.lean) depends only on $k$ and the single parameter $s$.
+
+A third reader evaluated the Lean source and the correspondence with the mathematical theorem in a fresh context. The reader found no consequential discrepancy in the quantifiers and identified four missing dependencies in the packet. The revised [verification script](formal/verify.sh) follows the imports from the application, checks [all 79 project modules and three Lake files](formal/lean.sha256) and builds the proof in the shared project. The [23 axiom reports](verified/lean.txt) use only propositional extensionality, classical choice and quotient soundness. The [shared acceptance test](../monotonicity/lean/Acceptance.lean) also checks the main statements. The formal supplement uses the repository sources. The original three-file submission archive remains unchanged.
 
 ## Two rational calculations
 
@@ -32,4 +38,4 @@ The [archive](arxiv.tar.gz) contains [layers.tex](layers.tex) and the two certif
 
 ## Contributions
 
-Nazeeh Abdul-Hadi selected ORdős 58 and specified that proposed comparisons had to be tested by exact finite certificates against the known-law experiment. He directed the investigation of horizon transfers, separate optimization, independent review and publication. OpenAI Codex developed the proofs and tests, wrote the paper and code, and conducted the internal readings in separate contexts. The paper has not been submitted to arXiv or externally refereed.
+Nazeeh Abdul-Hadi selected ORdős 58 and specified that proposed comparisons had to be tested by exact finite certificates against the known-law experiment. He directed the investigation of horizon transfers, separate optimization, independent review and publication. OpenAI Codex developed the proofs and tests, wrote the paper and code including the Lean supplement, and conducted the internal readings in separate contexts. The paper has not been submitted to arXiv or externally refereed.

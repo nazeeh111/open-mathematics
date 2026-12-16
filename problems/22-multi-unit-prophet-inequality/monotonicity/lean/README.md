@@ -85,6 +85,10 @@ With `import Prophet58.BulkComplete` let $M=T+1-k$ and $D=\sqrt{kM/(T+1)}$. The 
 * [BulkGaussian](Prophet58/BulkGaussian.lean) supplies an analytic function satisfying [BulkProfile](Prophet58/BulkProfile.lean). [BulkRational](Prophet58/BulkRational.lean) supplies a second one with a kernel proof using [BulkData](Prophet58/BulkData.lean). [BulkClock](Prophet58/BulkClock.lean), [BulkWalk](Prophet58/BulkWalk.lean) and [BulkPool](Prophet58/BulkPool.lean) bound the expected cost.
 * [BulkMargin](Prophet58/BulkMargin.lean) and [BulkLimit](Prophet58/BulkLimit.lean) prove the adjacent and cumulative statements. The [application](../../large-budgets/anc/Check.lean) states them for decision events and the expected top-$k$ sum. The asymptotic lower limit in Theorem 1.2 of the paper is outside these formal checks.
 
+## Matched laws and fixed-law ratios
+
+With `import Prophet58.MatchFixed` the theorem `Match.ratio_classification` proves that matching the expected capped count at every nonnegative height compares all optimal ratios for $1\le k\le n<N$ precisely when $n=k$ or $k=1$ and $n\mid N$. Theorem `Match.strict_increase` produces witnesses on three common values otherwise. Theorem `Match.fixed` proves the uniform contraction of the regret for one law held fixed through all horizons above capacity. See the [direct statements and the verification scope](../../layer-matching/formal/) for this [article](../../layer-matching/layers.pdf).
+
 ## Construction of the calibrated schedule
 
 The Lean proof groups all visits in a forced suffix into one constant line, dividing the remaining value by the length of the suffix. This avoids indexing individual forced transitions.

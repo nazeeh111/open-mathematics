@@ -106,6 +106,10 @@ example (k T : ℕ) (hk : 0 < k) (hn : k ≤ T)
   fail_if_success exact IID.bulk_gap hk hn h
   exact IID.bulk_explicit hk hn h
 
+#check Match.ratio_classification
+#check Match.strict_increase
+#check Match.fixed
+
 #check IID.bulk_explicit
 #check IID.bulk_gap
 #check IID.bulk_rational
@@ -413,3 +417,22 @@ example (k T : ℕ) (hk : 0 < k) (hn : k ≤ T)
 #print axioms Prophet58.IID.bulk_rational
 #print axioms Prophet58.IID.bulk_seeded
 #print axioms Prophet58.IID.bulk_limit
+
+#print axioms Prophet58.Match.Matches.equal
+#print axioms Prophet58.Match.factor
+#print axioms Prophet58.Match.Offer.high_only
+#print axioms Prophet58.Match.Offer.improved
+#print axioms Prophet58.Match.separation
+#print axioms Prophet58.Match.group
+#print axioms Prophet58.Match.choose_constants
+#print axioms Prophet58.Match.existence
+#print axioms Prophet58.Match.Point.solution
+#print axioms Prophet58.Match.Point.comparison
+#print axioms Prophet58.Match.Point.strict
+#print axioms Prophet58.Match.obstruction
+#print axioms Prophet58.Match.characterization
+#print axioms Prophet58.Match.ratio_classification
+#print axioms Prophet58.Match.strict_increase
+#print axioms Prophet58.Match.Offer.layers
+#print axioms Prophet58.Match.Offer.contracts
+#print axioms Prophet58.Match.fixed

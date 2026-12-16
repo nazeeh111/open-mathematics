@@ -14,6 +14,7 @@ import Prophet58.PairComplete
 import Prophet58.ThreeUpper
 import Prophet58.TrioComplete
 import Prophet58.BulkComplete
+import Prophet58.MatchFixed
 
 /-!
 Formal components of the adjacent comparison.
@@ -40,6 +41,10 @@ Formal components of the adjacent comparison.
   quantitative bounds for k*(T+1-k) ≥ 10^8*(T+1). The first proof
   uses an analytic Gaussian estimate. 'IID.bulk_rational' supplies
   an alternative proof using 400 kernel-checked coefficients.
+* 'Match.ratio_classification' characterizes all horizon pairs
+  that compare every pair of laws with matching prophet counts.
+  'Match.fixed' gives a single law for each capacity whose ratios
+  strictly increase at every step above capacity.
 * 'Ternary.fixed_law_increase' shows why a fixed law is insufficient.
 * 'Three.enclosure' and 'Three.second_step' give a 26-place interval and
   the next unconditional comparison at capacity two.
