@@ -55,16 +55,19 @@ jobs:
       - name: Keep kernel reductions from being killed
         run: |
           set -euo pipefail
-          # The standard runner sends SIGTERM (exit 143) when two `decide +kernel`
-          # modules elaborate at once. Swap lets one reduction finish; oomd
-          # otherwise kills the step while RAM is still reclaimable.
-          sudo systemctl stop systemd-oomd.service systemd-oomd.socket || true
-          if ! sudo fallocate -l 32G /swapfile; then
-            sudo dd if=/dev/zero of=/swapfile bs=1M count=32768 status=none
+          # The runner's own /swapfile is already active. Two parallel
+          # `decide +kernel` modules were still SIGTERM'd (exit 143), so add a
+          # second swap file and compile one module at a time.
+          swapon --show || true
+          free -h
+          sudo rm -f /lean-swap
+          if ! sudo fallocate -l 32G /lean-swap; then
+            sudo rm -f /lean-swap
+            sudo dd if=/dev/zero of=/lean-swap bs=1M count=32768 status=none
           fi
-          sudo chmod 600 /swapfile
-          sudo mkswap /swapfile
-          sudo swapon /swapfile
+          sudo chmod 600 /lean-swap
+          sudo mkswap /lean-swap
+          sudo swapon /lean-swap
           free -h
       - name: Compile the entire distribution and the integer-vector theorem
         working-directory: proof/lean
