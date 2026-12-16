@@ -274,9 +274,13 @@ def verify():
     margins()
     witnesses()
     residuals.verify()
+    import rotation
+    rotation.check()
     walks()
     import reflect_search
     reflect_search.evidence()
+    import rrr
+    rrr.evidence()
     print("Recorded results and certificates verified. Full search coverage is NOT claimed.")
 
 
