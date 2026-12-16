@@ -12,7 +12,7 @@ from projections import apply, errors, matchings, require, sorts
 from transfer import network
 
 ROOT = Path(__file__).resolve().parent
-CASES = {"Front3": 3}
+CASES = {"Front3": ("rank18", 3), "FrontFour": ("four18", 3)}
 REPAIRS = {
     "Repair98": ("mix18", 2),
     "Repair104": ("near18", 2),
@@ -98,8 +98,8 @@ def instance(name):
         prefix = Prefix(18, 10, (), network(tag, 18, 11)[:10], changes,
                         by_wire=name.startswith("Ports"))
     else:
-        h = CASES[name]
-        prefix = Prefix(18, h, network("near18", 18, 11)[h:10])
+        tag, h = CASES[name]
+        prefix = Prefix(18, h, network(tag, 18, 11)[h:10])
     records = (ROOT/f"proofs/{name}.txt").read_text(encoding="ascii").splitlines()
     for record in records:
         x, *flips = map(int, record.split())
