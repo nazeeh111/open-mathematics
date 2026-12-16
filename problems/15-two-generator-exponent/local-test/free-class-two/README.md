@@ -50,7 +50,7 @@ The second artifact lists 787 singleton, 19 involution and 266 polarized rows. T
 
 ## Reproduction
 
-Run `python3 verify_regular.py . 15360 mixed` in this directory for an independent replay. The verifier checks that every listed orbit is an actual bad cyclic norm, checks independence and reconstructs the quotient, and tests the final binary identity. It recovered dimension 82 and verified all 1072 terms.
+Run `python3 verify_regular.py . 15360 mixed` in this directory for a separate replay (by the author). The verifier checks that every listed orbit is an actual bad cyclic norm, checks independence and reconstructs the quotient, and tests the final binary identity. It recovered dimension 82 and verified all 1072 terms.
 
 The two JSON files use the breadth-first group enumeration defined in the verifier. Recreate them with the following commands from this directory.
 

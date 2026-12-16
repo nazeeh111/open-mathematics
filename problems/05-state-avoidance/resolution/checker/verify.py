@@ -290,4 +290,6 @@ def main():
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("This checker requires assertions. Run python3 -B verify.py without -O.")
     main()

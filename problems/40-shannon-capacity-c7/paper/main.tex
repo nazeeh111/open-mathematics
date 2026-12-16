@@ -1,0 +1,1001 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,microtype}
+\usepackage[hidelinks]{hyperref}
+\input{numbers}
+\hypersetup{pdftitle={A larger zero-error code for the seven-cycle},pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\spow}{\boxtimes}
+\newcommand{\Z}{\mathbb Z/7\mathbb Z}
+\newcommand{\pre}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\cross}{\perp}
+\newcommand{\union}{\mathbin{\sqcup}}
+\newcommand{\out}{\rm out}
+\newcommand{\inn}{\rm in}
+\newcommand{\scr}[1]{\texttt{\detokenize{#1}}}
+\raggedbottom
+\allowdisplaybreaks[1]
+
+\title[A larger code for the seven-cycle]{A larger zero-error code for the seven-cycle}
+\author{Nazeeh Abdul-Hadi}
+\date{December 12, 2026}
+\subjclass[2020]{Primary 94A40, 05C69; Secondary 05C76, 94B65}
+\keywords{Shannon capacity, seven-cycle, zero-error code, independent set,
+strong product, computer-assisted proof}
+
+\begin{document}
+\begin{abstract}
+We construct an independent set in the $700$th strong power of the
+seven-cycle. Its cardinality $M$ gives
+\[
+                \Theta(C_7)\ge M^{1/700}>\Low .
+\]
+We keep an existing arrangement of $22{,}001$ products and modify
+the shorter codes used inside it. At $43$ occurrences we return
+to products of the seed code. At $112$ others we use two new codes
+of lengths $15$ and $20$. These have fewer words in total but
+more words in the part used most often at the chosen positions.
+We combine two codes by separating
+their common words and refining the products where the remaining
+words can conflict. A reflection of just one block gives useful
+alternative products. The proof counts the disjoint products exactly
+and certifies separation for every pair of their words. The numerical
+certificate and a verifier accompany the paper. We also show that
+balanced rounding and deletion alone give at most $362$ words
+from the original $382$-point circular orbit. This bound is sharp.
+\end{abstract}
+\maketitle
+
+\section{Result and comparison}
+
+Let $C_7$ have vertex set $\Z$ and edges of difference $\pm1$.
+Write $x\sim y$ for words of the same length if every coordinate
+of $x-y$ belongs to $\{0,1,-1\}$. This convention includes equality.
+A code contains no two distinct words $x\sim y$. Equivalently it is
+an independent set in the strong power $C_7^{\spow d}$, where $d$ is
+the length. With $\alpha$ the independence number, the zero-error
+capacity in multiplicative units \cite{Shannon} is
+\[
+ \Theta(C_7)=\sup_{d\ge1}\alpha(C_7^{\spow d})^{1/d}.
+\]
+
+\begin{theorem}\label{thm}
+Let $M$ be the integer in \eqref{M}. Then
+$\alpha(C_7^{\spow700})\ge M$ and
+\begin{equation}\label{bracket}
+ \begin{aligned}
+  M^{1/700}&>\Low,\\
+  M^{1/700}&<\High .
+ \end{aligned}
+\end{equation}
+In particular the left endpoint is a strict lower bound for
+$\Theta(C_7)$.
+\end{theorem}
+
+The scale of this change calls for an integer comparison. The
+strongest external construction we could reconstruct is cycle~\Cycles{}
+of Casey-allard \cite{Casey}. It has $K$ words in $700$ coordinates,
+where $K$ is given in \eqref{K}. Write $M_0$ for the count in
+our earlier construction \cite{First}. All three codes have length
+$700$. We obtain
+\[
+ \begin{gathered}
+ M^{700}>M_0^{700}>K^{700},\\
+ M^{1/700}-K^{1/700}>\GapFloor.
+ \end{gathered}
+\]
+The right endpoint of \eqref{bracket} concerns this code alone.
+The all-powers upper bound used here is still
+$\vartheta(C_7)=7\cos(\pi/7)/(1+\cos(\pi/7))$ \cite{Lovasz}.
+The value of $\Theta(C_7)$ remains open.
+
+\subsection{Origins of the construction}
+Polak and Schrijver \cite{PS} found a $367$-word code of length
+five. Appendix~\ref{orbit} isolates the role of their extension
+step. Itty, Rosin, Carstensen and Reichman \cite{IRCR} constructed
+$134{,}753$ words of length ten. Gao \cite{Gao} developed a recursive
+construction. We use the families and substitutions of Buys,
+Polak and Zuiddam \cite{BPZ}, heterogeneous composition in the line
+of Tandon \cite{Tandon}, and the physical refinements of
+Inan \cite{Inan}. The outer arrangement is due to LVfa \cite{LVfa}.
+The later numerical work includes coordinated changes by
+k4its1t \cite{Coordinated}, the certificates of LaVerdi and Feng
+\cite{LaVerdi,Feng}, conditional changes by Sparks \cite{Sparks},
+the construction of Ahmed \cite{Ahmed} and the mixtures and exchanges
+of Casey-allard \cite{Casey}.
+
+Our first search started with cycle~22 and allowed a change in a
+five-letter block to be conditioned on a product of subsets in
+any of the other blocks. The resulting code \cite{First} also
+exceeded the subsequently released cycle~23. We then allowed
+several points to change at once and combined the results of
+searches starting from the two constructions. We also combined
+shorter codes with permutations of their own blocks. Section~\ref{search}
+explains these operations and two ways to vary the choice of code
+from one occurrence to another. Verification uses the final product lists and the
+addresses of the changed occurrences.
+
+\section{Reading the finite certificate}\label{data}
+
+The ancillary data specify finite subsets of $(\Z)^d$ by repeated
+Cartesian products and disjoint unions. All indices start at zero.
+For sets of equal width write $E\cross F$ when no word of $E$ is
+related by $\sim$ to any word of $F$. Write $EF$ for ordered
+concatenation of words from $E$ and $F$.
+
+\begin{lemma}\label{rect}
+If each $F_i$ is a code then $\prod_i F_i$ is a code of size
+$\prod_i |F_i|$. For products $\prod_i F_i$ and $\prod_i G_i$
+whose corresponding block lengths agree, the products are separated
+if and only if $F_i\cross G_i$ for at least one $i$.
+\end{lemma}
+\begin{proof}
+A difference inside one product yields two distinct words in one
+factor, hence a separating coordinate there. Aligned cuts give a
+unique factorization. For two products a separating block suffices.
+In its absence choose a related pair in each block and concatenate.
+\end{proof}
+
+Consequently a union of such rows is disjoint and independent
+once every two rows have a separating block. For a union
+$\mathcal U$ of rows $R=(R_1,\ldots,R_{\ell(R)})$ we calculate
+\begin{equation}\label{sum}
+ W(\mathcal U)=\sum_{R\in\mathcal U}\ \prod_{j=1}^{\ell(R)} W(R_j)
+\end{equation}
+where each column contributes once, including repeated factors.
+The initial weights are actual cardinalities. We use this rule only
+after checking separation.
+
+\subsection{Five-letter sets}
+Represent $(x_0,\ldots,x_4)$ by the integer
+$\sum_{i=0}^4 7^i x_i$ with $0\le x_i<7$. The file
+\scr{bpz_seed.json} supplies $I_0,X,H,V$. The last two
+are stored as \scr{PH} and \scr{PV}.
+Let $O$ consist of the first entries of \scr{private_pairs},
+and put $B=I_0\setminus O$. For a set $F$ put
+$\mathcal N(F)=\{y:\exists x\in F,\ x\sim y\}$.
+Split $X$ into
+\[
+ A=X\cap\mathcal N(V),\qquad D=X\cap\mathcal N(H),\qquad
+ N=X\setminus(A\cup D).
+\]
+Direct checks give $A\cap D=\varnothing$ and, in the fixed order
+$B,N,A,D,O,H,V$, the sizes
+\[
+                  359,\ 322,\ 19,\ 26,\ 8,\ 8,\ 8 .
+\]
+Each set is independent, as are $I_0$ and $X$.
+
+Here and below a five-letter neighborhood is computed exactly by
+starting with the marked residues and, successively for $i=0,\ldots,4$,
+including their translates by $\pm e_i$ together with the original
+marks. After step $i$ precisely the offsets in $\{0,\pm1\}^{i+1}$
+in the processed coordinates have been included. For each $x\in F$
+we check $F\cap\mathcal N(\{x\})=\{x\}$. Separation of two sets
+is the test $F\cap\mathcal N(G)=\varnothing$.
+
+\subsection{The ordinary substitutions}
+An instruction gives a tuple of seven sets indexed by the fixed
+order above. The initial one is the seed tuple. The flip interchanges
+$A,D$ and $H,V$. An ordinary binary instruction combines its left
+and right inputs according to the following table. Each pair of
+letters denotes one product with the first letter taken from the
+left and the second from the right.
+\[
+\begin{array}{c|l@{\qquad}c|l}
+ B & BB,HD,VA,DV,AH & N & NN,AA,AD,DA,DD\\
+ A & AN,ND & D & DN,NA\\
+ O & ON,NO & H & HN,NV\\
+ V & VN,NH & &
+\end{array}
+\]
+This is the rule \scr{S2a} of \scr{rules.json}. Call a tuple
+\emph{ordinary} if it is built from the seed by flips and ordinary
+binary instructions only.
+
+\begin{lemma}\label{parity}
+In an ordinary tuple of width $5k$, $N$ consists of products of $k$
+seed sets from $N,A,D$ with an even number of $A,D$ positions.
+The union $A\cup D$ consists of the corresponding odd products.
+\end{lemma}
+\begin{proof}
+For the seed the assertion is immediate. A flip fixes each parity
+class. The five entries for $N$ form the even--even and odd--odd
+products. The four entries for $A,D$ together give precisely the
+two mixed parities.
+\end{proof}
+
+\section{Physical side codes}\label{sides}
+
+For each $2\le k\le9$ we use a code $S_k$ of length $5k$.
+Let $J_k=|S_k|$. A word is \emph{outside} if it is separated from
+the entire even family in Lemma~\ref{parity}. Let $Q_k$ count
+the outside words. The rest are called inside. We also use
+alternatives $S'_3,S'_4$ to $S_3,S_4$ and write $J'_k,Q'_k$
+for the corresponding counts. In each case the test defining
+the outside part uses the same even family.
+
+\subsection{The length-ten input}
+Apply
+\[
+        (a,b,c,d,e)\longmapsto(2-b,d,a,2-c,e)
+\]
+to each seed point modulo seven, then form the $B$ and $O$ rows of
+the binary table. Take their union and perform the $272$ deletions
+and $272$ insertions of \scr{exchanges.txt} \cite{Inan}.
+Each line gives the sign and the two five-letter integers. Check
+that each deleted pair occurs and each added pair is new.
+These are the actual emitted coordinates of $S_2$.
+
+We materialize all $134{,}753$ pairs. For each first block $x$,
+check independence of the fibre $F_x$ of second blocks. Whenever
+$x\ne y$ and $x\sim y$, check $F_x\cross F_y$. This covers every
+pair of ten-letter words, including those involving an insertion.
+
+\subsection{The longer inputs}
+The file \scr{code.json} lists five-letter factors and, under each
+key $k$ in \scr{books}, rows of $k$ indices into the factor list.
+For $3\le k\le9$ the key is the numeral $k$ for $S_k$.
+The two further keys \scr{3,alt} and \scr{4,alt} specify $S'_3$
+and $S'_4$ in exactly the same way. A stored point emits
+\begin{equation}\label{turn}
+       \sigma(a,b,c,d,e)=(a,2-c,e,b,2-d)\pmod7.
+\end{equation}
+The map is a signed permutation followed by a translation. We can
+therefore test independence and separation before applying $\sigma$.
+Parity against the fixed seed must be tested \emph{after} applying
+it. In particular, \eqref{turn} is not applied again to $S_2$.
+
+\begin{proposition}\label{sideproof}
+The side codes are independent and have the following counts.
+The rows column counts the explicit products for $k\ge3$.
+A prime on the row index denotes the alternative code.
+\[
+ \begin{array}{r r r r}
+ k&\text{rows}&J_k&Q_k\\ \hline
+ \SideTable
+ \end{array}
+\]
+\end{proposition}
+\begin{proof}
+For the longer inputs the element tests of Section~\ref{data}
+check the $\Factors$ distinct stored sets, covering $\PointPairs$
+within-factor pairs. For each column $j$ and each factor $F$ there,
+form a bit set $B_j(F)$ of row indices whose column-$j$ set meets
+$\mathcal N(F)$. For row $i$ with entries $(F_1,\ldots,F_k)$ the computation
+checks
+\[
+ \{0,\ldots,i-1\}\ \cap\ \bigcap_{j=1}^k B_j(F_j)=\varnothing .
+\]
+This tests
+$\SidePairs$ row pairs. Lemma~\ref{rect} gives independence and
+the sums of the products of the factor sizes give $J_k$.
+The fibre computation gives the assertion about $S_2$.
+
+For an emitted point $x$ form $T(x)\subseteq\{0,1\}$, including
+$0$ if $x\in\mathcal N(N)$ and $1$ if $x\in\mathcal N(A\cup D)$.
+Here $N,A,D$ are the seed sets. A word $(x_1,\ldots,x_k)$ is outside
+exactly when
+\[
+       0\notin T(x_1)+\cdots+T(x_k)\quad\text{in }\mathbb Z/2\mathbb Z .
+\]
+Indeed each possible sum is witnessed by choosing one related seed
+point per block, and conversely, by Lemma~\ref{parity}.
+For each factor count its elements in the four classes given by $T$.
+Starting at mass one on $\{0\}$, combine histograms $h,g$ by
+\[
+            (h*g)(R)=\sum_{U+V=R}h(U)g(V).
+\]
+Count the mass at $\varnothing$ and $\{1\}$ in each row and sum.
+The same test on the literal pairs gives $Q_2$. This computes
+the last column without sampling. Each $J_k$ is itself a
+finite-power lower bound. Integer comparison gives
+$J_k^{700}<M^{5k}$ for each $2\le k\le9$. The same holds for
+$J'_3,J'_4$, so the capacity improvement uses the assembled code.
+\end{proof}
+
+\section{The code of length 700}\label{outer}
+
+The file \scr{rectangles.json} is the layout of LVfa \cite{LVfa}.
+We describe its interpretation so that verification is independent
+of the software that found the layout. The list \scr{nodes} has
+$264$ instructions in dependency order. Labels \scr{b}, \scr{f},
+\scr{p} call the seed, flip and binary rule, respectively.
+The instruction \scr{h} takes a left input $\ell$, right input $r$,
+an auxiliary tuple $x$ and two mode flags. Begin with the ordinary
+binary table on $\ell,r$. For the two flags select pairs of sets
+$h_{\inn},h_{\out}$ and $v_{\inn},v_{\out}$ as follows.
+In mode \scr{own} use $\ell_N,\ell_A\cup\ell_D$, respectively,
+expanding the latter as separate rows. In mode \scr{flat} the
+left tuple is ordinary of length $5k$. Use the inside and outside
+parts of $S_k$, respectively. Replace exactly three lines by
+\begin{align*}
+ N&=x_N r_N\union h_{\out}r_D\union v_{\out}r_A,\\
+ A&=x_A r_N\union h_{\inn}r_D,\\
+ D&=x_D r_N\union v_{\inn}r_A .
+\end{align*}
+The disjointness indicated here is checked below.
+
+A list of $49$ representations selects single tuples or triples
+of tuples. For a triple use the ternary table \scr{S3b} in
+\scr{rules.json}, with the same ordered-product convention as for
+the binary table. Each of the $87$ tokens selects a representation
+and one of its seven letters. A parent consists of seven tokens and
+a template index. For each entry of that template append the three
+tokens in the indicated \scr{tail_triples} row. The $2{,}401$
+parents and $11$ templates produce $22{,}001$ ordered products.
+Their common block lengths are
+\begin{equation}\label{width}
+ (40,80,55,40,80,55,175,40,80,55).
+\end{equation}
+
+\subsection{Changing an occurrence inside a token}\label{switches}
+Two appearances of the same side code need not use the same
+substitution. Write $E_k$ and $R_k$ for the even and odd parts of
+$X^k$, respectively, in the sense of Lemma~\ref{parity}. They are
+separated, since they are disjoint subsets of a code. Their sizes are
+\begin{equation}\label{ordinary-size}
+ |E_k|=\frac{367^k+277^k}{2},\qquad
+ |R_k|=\frac{367^k-277^k}{2}.
+\end{equation}
+Indeed the sum of the counts is $367^k$ and their difference is
+$(322-45)^k$. An outside part of $S_k$ also separates from $E_k$,
+by construction. Thus one can sometimes use $E_k$ in place of the
+inside part at one occurrence, even when the corresponding outside
+part is left unchanged elsewhere.
+
+The field \scr{switches} in \scr{code.json} specifies $43$ such
+changes in the tokens of length $175$. To read one address
+\[
+                (t,i_1,j_1,\ldots,i_h,j_h),
+\]
+begin with token $t$ before any changes. At each step choose
+summand $i_s$ of the current union, then block $j_s$ in that
+summand. Use the order of the file for the table entries and the
+displayed order for the three lines of a heterogeneous instruction.
+At the indicated leaf replace the inside part by $E_k$ or the
+outside part by $R_k$, as appropriate. These are simultaneous
+changes along paths in the expression for token $t$. A shared
+subexpression reached along another path keeps its old value unless
+that path also appears in the list. Use the resulting token wherever
+$t$ occurs in the terminal layout.
+
+For example, the address $(5,11,1,0,0,2,0)$ reaches the outside
+part of $S_6$. Replace it by $R_6$. The table gives an index to
+the $43$ changes. The offset is the number of coordinates in the
+token preceding the replaced part.
+\[
+ \begin{array}{rrrr}
+ \text{offset}& k&\text{outside to }R_k&\text{inside to }E_k\\ \hline
+   0&2&9&5\\
+   0&3&4&2\\
+   0&4&4&2\\
+  40&6&4&1\\
+ 120&3&8&4
+ \end{array}
+\]
+
+The field \scr{variants} groups a further $112$ addresses by
+the keys \scr{3,alt} and \scr{4,alt}. Read them in the original
+tokens too. At each address use the indicated $S'_k$ in place of
+$S_k$, preserving the choice of inside or outside. The two lists
+and the preceding $43$ addresses are pairwise disjoint. The counts
+are as follows.
+\[
+ \begin{array}{rrrrr}
+ \text{token length}&\text{offset}& k &\text{outside}&\text{inside}\\ \hline
+  55&0&3&1&1\\
+  80&45&3&23&16\\
+ 175&85&3&38&21\\
+ 175&120&4&8&4
+ \end{array}
+\]
+
+\begin{lemma}\label{sound}
+The following recursive test can certify separation of two sets
+of equal length constructed as above.
+\begin{enumerate}
+\item On seed sets use the neighborhood test. An empty set
+separates from every set of the same length.
+\item The inside and outside parts of the \emph{same} side code
+separate. The rule does not pair $S_k$ with $S'_k$.
+An outside part separates from any ordinary $N$ of length $5k$.
+The odd family $R_k$ separates from every such $N$, including $E_k$.
+\item For two unions of rows, require aligned block lengths and,
+for every pair of rows across the two unions, at least one position
+certified separated by this test.
+\end{enumerate}
+An unrecognized case gives no certificate.
+\end{lemma}
+\begin{proof}
+The first assertion is immediate. The two parts in the second step
+are disjoint subsets of an independent set by
+Proposition~\ref{sideproof}. The remaining assertion of that step
+follows from the outside condition and disjointness of the two
+parts of $X^k$. In the third step each call
+uses earlier sets. Induction and Lemma~\ref{rect} give the claim.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm}]
+In dependency order check every union for internal independence,
+including each changed union of Section~\ref{switches}.
+For each two distinct rows require one aligned position certified
+by Lemma~\ref{sound}. With independent children the union is now
+independent by Lemma~\ref{rect} and has weight \eqref{sum}.
+For the final union use the same bit-set procedure as for the side
+codes, marking a pair in a column whenever separation there has
+\emph{not} been certified. The ancillary checker implements this
+test in \scr{Grammar} and \scr{separated_rows}.
+
+The internal tests pass. The final check covers
+$\binom{22001}2=242{,}011{,}000$ pairs. By \eqref{width} the length
+is $700$. Evaluating \eqref{sum} gives the following integer,
+read by concatenating lines without spaces.
+{\small
+\begin{equation}\label{M}
+ M=\begin{array}{@{}l@{}}\FullCount\end{array}
+\end{equation}}
+For the numerical bracket set $m=\LowDigits$. Direct integer
+exponentiation gives
+\[
+                m^{700}<10^{21000}M<(m+1)^{700}.
+\]
+Taking roots gives \eqref{bracket}. The definition of the supremum
+now gives the capacity bound.
+\end{proof}
+
+\section{Finding the changes}\label{search}
+
+The search exploits a distinction between the number of words in a
+side code and the number that can go outside. An exchange can improve
+the second count while preserving the first. A different operation changes how the two parts are used in the
+final union.
+
+\subsection{Choosing the occurrences}\label{switchsearch}
+Using the ordinary pair of \eqref{ordinary-size} in an entire
+book decreases the total size at each of the relevant widths.
+The relative values of the two parts, however, vary with their
+positions. For example, a switch at width six adds
+$153{,}204{,}273{,}547{,}596$ words to an outside occurrence and
+costs $165{,}983{,}515{,}200{,}036$ at an inside occurrence.
+The multiplicities of the contexts in which they occur determine
+the value of the exchange.
+
+Here is our search for a set of switches. In the six tokens of
+length $175$ give every side-code occurrence a separate vertex.
+For an occurrence $v$ let $c_v$ be the number of surrounding
+contexts in the original expression. It is computed by multiplying
+the sizes of the siblings at each product on the path to $v$,
+including the other nine blocks of the terminal product, then
+summing over all terminal uses of the token. Thus replacing just
+$v$ changes the formal count by
+\[
+     c_v\begin{cases}
+       |R_k|-Q_k,&\text{outside},\\
+       |E_k|-(J_k-Q_k),&\text{inside}.
+     \end{cases}
+\]
+These changes are positive and negative, respectively, here.
+
+Consider a comparison of two products within a token, or between
+two tokens required to separate. If the original test has a unique
+separating block, descend into that comparison. When this leads to
+an outside and an inside part of the same book, draw an implication
+from the outside vertex to the inside vertex. Indeed the choice
+of $R_k$ against the old inside part is the only one of the four
+possibilities without a general proof of separation. Comparisons
+with more than one separating block are left for the final check.
+This gives $1{,}190$ vertices and $1{,}427$ implications.
+
+Maximize the sum of the individual changes subject to the
+implications. Join the source to each positive vertex and each
+negative vertex to the sink with capacity the absolute change.
+Give each implication capacity greater than the sum of all finite
+weights. The source side of a minimum cut selects a closed set of
+vertices. Its gain is the sum of the positive weights minus the cut
+value. Conversely each closed set gives a cut of the corresponding
+value. Here the sum of the selected changes equals the actual
+increase. Indeed no expanded product contains two selected
+occurrences. To check this, mark a selected leaf by one and the
+others by zero. Sum at a product and take the maximum at a union.
+For each of the six tokens the result is one. Since the implication
+test alone need not ensure separation, we apply the full test of
+Section~\ref{outer} after all substitutions.
+
+Here are the rates before and after this step, rounded down.
+\[
+ \begin{array}{lr}
+ \text{unprimed codes}&3.258840795535938242799773966346\\
+ \text{with the }43\text{ switches}&3.258840827669264950321601070159
+ \end{array}
+\]
+In both cases the ancillary controls verify by integer powers that
+the actual rate lies strictly between the printed value and that
+value plus $10^{-30}$.
+
+\subsection{Using several codes of the same length}\label{prices}
+The next step retains all $43$ ordinary switches. We use alternatives
+whose changes $(\Delta J,\Delta Q)$ relative to the unprimed
+codes are
+\[
+ \begin{array}{crr}
+ k&\Delta J&\Delta Q\\ \hline
+ 3 & -2{,}048 &46{,}976\\
+ 4 & -2{,}084{,}864 &39{,}486{,}400
+ \end{array}
+\]
+In a group of occurrences of one width let $x$ be the sum of
+the original $c_v$ over the outside occurrences and $y$ the
+corresponding sum for the inside occurrences. The sum of the
+individual changes for the group is
+\begin{equation}\label{bid}
+ x\Delta Q+y(\Delta J-\Delta Q)
+       =(x-y)\Delta Q+y\Delta J.
+\end{equation}
+Thus giving up some words can be profitable where the outside
+part has sufficiently many more uses.
+
+To choose the groups, extend the comparison graph of
+Section~\ref{switchsearch} to all ten positions of \eqref{width}.
+A token shared between positions retains a single set of vertices.
+Use all pairs of originally separated tokens that occur in a
+common position and all comparisons internal to tokens. The
+result has $1{,}960$ vertices and $2{,}479$ implications. Delete
+the $43$ vertices already changed and ignore orientations. In each
+connected component of width three or four try the corresponding
+alternative as a unit. Positive scores in \eqref{bid} select four
+components of sizes $2,16,23,59$ at width three and one of size
+$12$ at width four.
+
+The scores only guide the search. The maximum number of changes
+in a product, computed as before with all $155$ addresses, is now
+two within a token. There can also be changes in different tokens
+of one terminal product. We use \eqref{sum} on the actual expression,
+including all such interactions, and recheck separation. This last
+step adds more than $8.50\cdot10^{-10}$ to the rate.
+
+\subsection{Several conditioning positions}
+Fix a source row $F_1\cdots F_k$ and target column $j$. Select a
+nonempty subset $G_i\subseteq F_i$ for every $i\ne j$. In that part
+of the product replace a subset $D_0\subseteq F_j$ by new points
+$R$. Require $(F_j\setminus D_0)\cup R$ to be independent.
+A different row $W$ can interfere with this change only when it
+meets the closed neighborhood of the source in every position except
+possibly $j$. If also $R$ meets $\mathcal N(W_j)$, choose at least
+one other position $i$ at which to impose
+\[
+                 G_i\ \subseteq\ F_i\setminus\mathcal N(W_i).
+\]
+Intersect restrictions at the same position, rejecting empty sets.
+Branching over the positions allows a single exchange to depend on
+many simultaneous conditions.
+
+\begin{lemma}\label{local}
+If the above conditions hold, the modified row and its unchanged
+complement can replace the original row without destroying
+independence. The change in $J_k$ is
+$(|R|-|D_0|)\prod_{i\ne j}|G_i|$ when $R$ is disjoint from $F_j$.
+\end{lemma}
+\begin{proof}
+Partition the complement according to the first failed condition
+in a fixed order. Earlier positions use their restricted sets, the
+first failure uses $F_i\setminus G_i$, and later positions use the
+original sets. Products in distinct parts have disjoint subsets of
+an independent factor at the first differing condition. The same
+argument separates each part from the changed product. The restrictions
+exclude every conflicting external row. Counting the selected context
+gives the stated difference.
+\end{proof}
+
+\begin{example}
+In row $463$ of the decoded cycle~22 width-six input, change $10219$
+to $12277$ in column $3$. The other five factors have sizes
+$(8,19,322,8,359)$. A choice of restrictions reduces them to
+$(8,4,206,2,286)$. The ancillary file \scr{example.json} supplies the
+original $582$ rows. The five sets are its factors $2,20,22,23,17$,
+in that order. The script \scr{check.py} checks the exchange
+against every other row. The respective counts of points
+of even-only and odd-only type after \eqref{turn} are
+\[
+       (2,6),\quad(4,0),\quad(206,0),\quad(0,2),\quad(265,21).
+\]
+Among the $3{,}770{,}624$ contexts the number of even ones is
+$4\cdot206\cdot2(6\cdot265+2\cdot21)=2{,}689{,}536$.
+The rest are odd. The old point has both parities and the
+new point has only odd parity. This step increases $Q_6$ by
+$2{,}689{,}536$ at fixed $J_6$.
+\end{example}
+
+\subsection{Combining two product lists}\label{mixture}
+Given two codes at the same width, first retain their intersection.
+The common words are separated from both differences. Compute the
+differences by intersecting aligned factors and splitting complements
+at the first failed membership test as in Lemma~\ref{local}.
+For a row $U$ in one difference and $V$ in the other, its part
+having a neighbor in $V$ is exactly
+\[
+                   \prod_i(U_i\cap\mathcal N(V_i)).
+\]
+Splitting at this product can localize a conflict to a small fraction
+of the row. Repeat for a bounded number of rounds.
+
+The remaining conflict graph on rows is bipartite. Assign each row
+weight $\lambda J+Q$ using its own counts. For the main mixtures
+we take $\lambda=28$. A maximum-weight independent
+set of rows is obtained by a minimum cut. Join a source to the first
+class and the second class to a sink with the respective vertex
+weights as capacities. Direct conflicts from first to second with
+capacity exceeding the sum of all weights. A minimum cut avoids these
+arcs. The first-class vertices on the source side and second-class
+vertices on the sink side form an independent set, and its weight is
+the total weight minus the cut value. Conversely every independent
+set gives such a cut. The weight is a search heuristic. Acceptance
+uses the actual integer $M$ from the full construction. An increase
+of an auxiliary count alone makes no claim about the capacity.
+
+To obtain the alternatives of Section~\ref{prices} combine $S_k$
+and $X^k$. In stored coordinates the latter is the single row with
+$\sigma^{-1}(X)$ in every block. Use $\lambda=18.874601$ for $k=3$
+and $\lambda=15.878019$ for $k=4$, scaling each weight by $10^6$
+for integer arithmetic. After completing the cuts as in
+Lemma~\ref{fill} and regrouping products, the lists have $89$ and
+$126$ rows, respectively.
+
+\begin{lemma}\label{fill}
+Let $U,W$ be two codes and let $T\subseteq W$. Write
+\[
+          U'=U\setminus\mathcal N(T),\qquad
+          W'=W\setminus\mathcal N(U').
+\]
+Then $U'\union W'$ is a code containing $T$ and every word of
+$U$ separated from $T$. It is maximal within $U\cup W$.
+\end{lemma}
+\begin{proof}
+The definition of $W'$ gives separation and disjointness. By
+symmetry $T\subseteq W'$. Any omitted word of $U$ meets a word
+of $T$, and any omitted word of $W$ meets a word of $U'$.
+\end{proof}
+
+For a cut, let $T$ be its selected words from $W\setminus U$.
+The selected words from $U$, including the intersection, all
+survive Lemma~\ref{fill}. The lemma can recover words lost when
+only part of a row meets a selected row. We perform both subtractions
+by splitting products. To retain as much of $U$ as possible when
+cuts tie, we also use the largest source side of a minimum cut.
+After a maximum flow this consists of the vertices from which
+the sink cannot be reached along residual arcs. Indeed it contains
+the source, excludes the sink and has no outgoing residual arc.
+Conversely no source side of a minimum cut can contain a vertex
+that can reach the sink this way.
+
+\subsection{Selecting a motion}
+Let $F$ consist of the five-letter words separated from the seed
+set $N$. Thus $F$ contains $A\cup D$. Write $G[F]$ for the subgraph
+of $G=C_7^{\spow5}$ induced by $F$.
+
+\begin{lemma}\label{small}
+The set $F$ has $104$ elements and $\Theta(G[F])=45$.
+\end{lemma}
+\begin{proof}
+The neighborhood test gives $\mathcal N(X)=(\Z)^5$.
+Enumerate the $7^5$ words and remove $\mathcal N(N)$. The remaining
+$104$ vertices admit a partition into $45$ cliques. Here is the
+finite procedure, implemented in \scr{residual.py}. At each step,
+order the remaining vertices by degree in the remaining graph,
+breaking ties by the five-letter integer. Take the first vertex
+whose closed neighborhood in that graph is a clique. Record the
+clique and remove it. On this input the procedure exhausts the
+vertices after $45$ steps. One can check the output directly by
+testing $\sim$ on each pair in each part. Conversely, $A\cup D$
+is an independent set of size $45$. In every positive power the
+products of the cliques give the matching upper bound.
+\end{proof}
+
+Consider applying a single isometry $T$ to an emitted column of
+a side code. For a point $x$ in that column let $u_x$ and $v_x$
+count contexts of odd-only and even-only type, respectively, over
+all rows containing $x$. Since $X$ is maximal, every point meets
+at least one of the two parity classes. Thus after the motion the
+outside count is
+\[
+ \sum_{x:\,T(x)\in F} v_x
+ + \sum_{x:\,T(x)\notin\mathcal N(A\cup D)} u_x .
+\]
+For a fixed independent factor $L$, at most $45$ members can
+contribute to the first sum by Lemma~\ref{small}. More precisely,
+if $s=|T(L)\cap F|$, the contribution from $L$ is bounded by
+the sum of the $u_x$ over $L$ plus the $s$ largest positive parts
+$(v_x-u_x)_+$ on $L$. This gives a way to select motions by looking
+for large overlaps with a small set.
+
+One effective choice was the reflection
+\begin{equation}\label{reflection}
+ \rho(a,b,c,d,e)=(4-a,-b,4-c,-d,4-e)\pmod7 .
+\end{equation}
+It commutes with \eqref{turn}. Applying $\rho$ in one column
+preserves the cardinality and independence of the code. Even when
+it decreases the outside count, combining the original code with
+the reflected copy can increase that count.
+
+\subsection{Choosing point occurrences together}\label{column}
+The reflected copy permits a smaller cut that can replace many
+points at once. Fix the column to be reflected. Group source rows
+having a common factor $L_s$ in this column, optionally requiring
+another column to agree as well. Let $H_s$ be the union of the
+remaining products in group $s$, retaining their order. Then $H_s$
+is a code. Indeed two products in this union already separate
+somewhere other than the common nonempty factor. We write
+$H_s\otimes_j x$ for the set obtained by inserting $x$ in position
+$j$ of each word of $H_s$.
+
+\begin{proposition}\label{points}
+One minimum cut maximizes $28J+Q$ among codes of the form
+\[
+            \bigcup_s\ \bigcup_{x\in D_s} H_s\otimes_j x,
+       \qquad D_s\subseteq L_s\cup\rho(L_s),
+\]
+where we require the displayed union to be disjoint.
+No new context products are needed to express the result.
+\end{proposition}
+\begin{proof}
+There is a vertex for each pair $(s,x)$, of weight
+$28|H_s|$ plus the number of outside words in $H_s\otimes_j x$.
+Two distinct vertices are incompatible precisely if
+$x\sim y$ and $H_s$ fails to separate from $H_t$. The latter
+condition is tested by finding source rows in the two groups
+that meet in every closed neighborhood off column $j$. This
+also handles $s=t$. All original vertices form an independent set,
+as do all their reflected images. Vertices common to the two lists
+are therefore isolated and can be included. What remains is a
+bipartite graph, so the cut argument above applies. Replacing
+$L_s$ by the chosen $D_s$ in every row of group $s$, and dropping
+empty products, gives the stated representation.
+\end{proof}
+
+For example, we can accumulate the weights without listing $H_s$.
+If its even-only and odd-only counts are $e_s,o_s$, the contribution
+to $Q$ is $e_s$ when $x$ has only odd parity, $o_s$ when it has
+only even parity, and zero when it has both. Here $x$ and the
+letters in the context are in emitted coordinates. One may instead
+compute the reflection on stored points because of the commutation
+with \eqref{turn}. Grouping can exclude a better choice depending
+on individual contexts. Proposition~\ref{points} asserts optimality
+only for the specified groups and the one indicated motion.
+
+\subsection{Where the gains occur}
+For $k=3,4,5$, our two inputs to the cut can be the same book with
+different orders of the blocks. Two different orders have identical
+$J_k,Q_k$ because parity is invariant under block permutation.
+Their mixture can have a better profile. Starting with the first
+certificate \cite{First}, exchange blocks $0$ and $2$ at $k=3$.
+At $k=4$ exchange blocks $0$ and $3$, take the mixture, and then
+exchange blocks $1$ and $3$ for a second mixture. At $k=5$ use
+the transposition of $0$ and $3$. These changes keep all three
+sizes fixed while adding, respectively, $824$, $339{,}488$ and
+$34{,}967{,}264$ to the outside counts.
+
+At $k=6$ we also used the two ordered paths of stored points
+\[
+ (4092,6494,6110,3716),\qquad(15643,15685,13677,14027).
+\]
+In each path $(a,b,c,d)$ only consecutive distinct points are
+related by $\sim$. The point $a$ has both parities after \eqref{turn},
+while $b,c,d$ have only odd parity. In a fixed column one can move
+some occurrences of $c$ to $d$ without changing the count.
+This can release contexts for $a$ to move to $b$. We exclude every
+context meeting a row that would obstruct the proposed change. In
+particular, if a $c$ cannot move, an $a$ whose other blocks meet
+those of that $c$ cannot move to $b$. The corresponding tests use
+the same neighborhood intersections as above. We also used the
+transposition of $0$ and $4$ in this book.
+
+For $k=7,8,9$ we used the two different sources described in
+Section~1. The products removed and inserted by the searches need
+not be listed to reconstruct the code from the final certificate.
+A deterministic search recipe, including the cut and the subsequent
+local passes, is provided separately in the companion repository.
+
+For example, the reversal at $k=3$ gives $Q_3=12{,}848{,}119$.
+Reflecting column $1$ by \eqref{reflection} and taking a cut adds
+$6{,}396$ to that count. Repeating with column $2$ adds another
+$2{,}112$. Both steps leave the total size fixed. At $k=4$ the
+reflected mixtures in columns $0$ and $2$ add $1{,}718{,}628$
+and $1{,}140{,}088$, respectively, to $Q_4$. At $k=5$ reflecting
+column $0$ and taking a cut adds $794{,}463{,}020$ to $Q_5$.
+The next mixture in column $2$ increases $J_5$ by $27{,}456$
+with no change in $Q_5$. Further cuts use signed permutations with translations and local
+exchanges.
+
+The first reflection in column $0$ at $k=6$ illustrates the
+effect of completing a cut. After three rounds of splitting,
+the cut increases $J_6$ by $390{,}112$ and $Q_6$ by
+$315{,}044{,}330{,}828$. Lemma~\ref{fill} adds a further $43{,}008$
+words without changing $Q_6$. The complete ordered list of motions
+is supplied with the search programs. At $k=9$ a cut of
+Proposition~\ref{points} in column $7$ alone gave a gain of
+$1{,}390{,}179{,}664{,}045{,}000{,}148$ in $Q_9$ at a cost
+of $4{,}299{,}982{,}848$ in $J_9$. This illustrates the reason
+for making the final comparison after assembly. The separation and
+size checks in Sections~\ref{sides} and~\ref{outer} are independent of
+the search.
+
+\section{Comparisons and reproducibility}\label{replay}
+
+For a code of size $K'$ in $e$ coordinates the comparison is
+$M^e>(K')^{700}$. This includes $M^{10}>134753^{700}$.
+We reconstructed \NumComps{} public certificates from pinned data.
+Here are selected $700$th roots rounded down to $30$ places.
+\[
+\begin{array}{lr}
+ \text{certificate}&\text{lower endpoint}\\ \hline
+ \Rates\\
+ \text{this paper}&\Low
+\end{array}
+\]
+The December 7 certificate of Sparks at revision
+\texttt{1445683bc145} and the later revision
+\texttt{708730d9ba17} contain the same numerical witness.
+Its later formal verification does not change the count.
+For the strongest comparator we obtain
+{\small
+\begin{equation}\label{K}
+ K=\begin{array}{@{}l@{}}\PriorCount\end{array}
+\end{equation}}
+The ancillary file \scr{first.json} gives $M_0$ as recorded in
+\cite{First}. For each entry in the table, if the integer count is
+$L$ and the printed endpoint is $b/10^{30}$, the check is
+$b^{700}<10^{21000}L<(b+1)^{700}$. Thus each printed value is
+strictly less than the corresponding rate and adding $10^{-30}$
+gives a strict upper bound on that rate. The intervals for
+$K,M_0,M$ are disjoint and ordered as asserted in Section~1.
+For scale, the remaining interval between the achieved rate and
+the Lov\'asz bound has width approximately $\GapEstimate$.
+
+The ancillary files include the checker, the input tables, the
+verified counts and attribution. Run \scr{python3 -B verify.py}
+from the directory containing the checker, with Python 3.11 or later.
+It uses only the standard library. The SHA-256 digest of the
+uncompressed \scr{code.json}, in two consecutive halves, is
+\[
+ \begin{array}{l}\texttt{\HashFirst}\\\texttt{\HashLast}\end{array}
+\]
+The \href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/40-shannon-capacity-c7}{companion repository}
+also supplies an encoder, the replay scripts and an independent
+checker. The latter marks all points of the translates
+$x+\{0,1\}^5$. Two such cubes intersect exactly when the corresponding
+five-letter words are related by $\sim$, because each coordinate
+difference must be a difference of two bits. This gives a second
+test of separation. A separate loop scans all row pairs. For the
+parity counts, if factor $i$ has $a_i,b_i$ points of even-only
+and odd-only type, the only-odd count is
+\[
+ \tfrac12\left(\prod_i(a_i+b_i)-\prod_i(a_i-b_i)\right).
+\]
+All five-letter points here have at least one possible parity.
+This yields an independent arithmetic check on the histogram method.
+
+\section{The upper comparison in every dimension}\label{ceiling}
+
+We give an integer certificate for the classical ceiling
+\cite{Lovasz}. This also explains how to check a rational enclosure
+for the remaining gap without evaluating trigonometric functions.
+Put $p(x)=x^3+7x^2-49x+49$.
+
+\begin{proposition}\label{allpowers}
+If $a,b$ are positive integers with $3b<a\le7b$ and $p(a/b)\ge0$,
+then for every $d\ge1$,
+\[
+                 b^d\alpha(C_7^{\spow d})\le a^d .
+\]
+\end{proposition}
+\begin{proof}
+Write $R$ for the adjacency matrix of the seven-cycle and $J$
+for the all-ones matrix of the appropriate order. Counting walks
+of length at most three gives $R^3+R^2-2R-I=J$. Define
+\[
+ t=7b-a,\quad L=2aI+tR,\quad
+ s=14(a^2-7b^2),\quad g=7b^3 p(a/b).
+\]
+Expansion using the walk identity gives
+\[
+ sL=gI+7(a-3b)L^2+tL(2I-R)L+t^3J .
+\]
+The row sum of $L$ is $14b$. Multiplication on both sides by the
+orthogonal projection $P=I-J/7$ gives
+\[
+ s(L-2bJ)=gP+7(a-3b)(L-2bJ)^2+tL(2I-R)L.
+\]
+Each term on the right is positive semidefinite. In particular
+$2I-R$ is the cycle Laplacian. Since $s>0$, we have $L\succeq2bJ$.
+Taking tensor powers preserves this comparison, as is seen by
+expanding $L=2bJ+(L-2bJ)$ in every factor. On the rows and columns
+of any $m$-word code of length $d$, the restriction of $L^{\otimes d}$
+is $(2a)^d I_m$. Testing on the all-ones vector gives
+$m(2a)^d\ge m^2(2b)^d$, as required.
+\end{proof}
+
+The polynomial is strictly increasing on $(3,7/2)$ and has a unique
+zero there. Substituting $c=x/(7-x)$ into
+$8c^3-4c^2-4c+1=0$ identifies the zero as
+$7\cos(\pi/7)/(1+\cos(\pi/7))$. Taking rationals decreasing to this
+zero in Proposition~\ref{allpowers} recovers the stated ceiling.
+For example, with $b=10^{36}$ and
+\[
+              a=\CeilingNumerator
+\]
+one obtains $p((a-1)/b)<0<p(a/b)$ by integer arithmetic.
+
+\subsection{Formal statements}
+The companion repository gives Lean~4 sources using the standard
+library. The lower statement asks for a map from $M$ messages to
+words of length $700$ with the separating residue condition for all
+distinct messages. It expresses the comparison with the supremum by the strict
+lower cut on nonnegative rationals. For $u/v$ with $v>0$ this is
+equivalent to the existence of $d>0$ with
+$u^d<v^d\alpha(C_7^{\spow d})$. The upper statement is
+Proposition~\ref{allpowers} with the denominators in the matrix
+identity cleared. The trigonometric identification and the provenance
+of the two earlier integers are separate from these formal statements.
+The repository lists the exact construction and the extent of kernel
+replay for each checked endpoint.
+
+\section*{Acknowledgments}
+This construction uses the public data and earlier work identified
+in Section~1. In particular, LVfa supplied the terminal layout and
+Casey-allard provided the two sets of physical inputs. The ancillary
+notices give file-level credits, modifications and licenses.
+
+\input{rounding}
+
+\begin{thebibliography}{99}
+\bibitem{Ahmed} M.~Ahmed,
+\emph{A 700-coordinate code for the Shannon capacity of the seven-cycle}, 2026,
+\href{https://github.com/mustafa-sec/shannon-capacity-c7/tree/312ee77f931dfef8236a60d63e6828c9f71e71d8}{numerical data and Lean proof, \texttt{312ee77f931d}}.
+\bibitem{BPZ} P.~Buys, S.~Polak and J.~Zuiddam,
+\emph{Lean-verified lower bounds for the Shannon capacity of odd cycles},
+\pre{2607.29681}, 2026.
+\bibitem{Casey} Casey-allard,
+\emph{Shannon capacity of the 7-cycle}, 2026, Stage 26,
+\href{https://github.com/Casey-allard/shannon/tree/4c59167f7f13b384e5c950b101d44b1c8a7e4d03/research/stage26_theta_c7/primal/cycle22_recovery}{cycle 22, \texttt{4c59167f7f13}}
+and
+\href{https://github.com/Casey-allard/shannon/tree/e119eb3324cfb3046fa80fefa8bd13fee2d718dd/research/stage26_theta_c7/primal/cycle23_recovery}{cycle 23, \texttt{e119eb3324cf}}.
+\bibitem{Coordinated} k4its1t, \emph{Coordinated edits of rectangle codes}, 2026,
+\href{https://github.com/k4its1t/c7-shannon-capacity-certificates/tree/3f675ffc63f3d9f6189dbca61c8e7cc9d8c0002a/coordinated-edits}{certificate, \texttt{3f675ffc63f3}}.
+\bibitem{Feng} K.~Feng, \emph{Exact two-coordinate refinement of the 700-coordinate $C_7$ witness}, 2026,
+\href{https://github.com/kelvinfkr/tao-9a-certificate-20261207/tree/0cc9ad59538b87a8c089091a45f668d2ecd75fc8}{data, \texttt{0cc9ad59538b}}.
+\bibitem{First} N.~Abdul-Hadi, \emph{Shannon capacity of the seven-cycle},
+2026, first code and independent verification software,
+\href{https://github.com/nazeeh111/open-mathematics/tree/ccecae49628312830d3a8c348a45c8884de38b85/problems/40-shannon-capacity-c7}{revision \texttt{ccecae496283}}.
+\bibitem{Gao} Y.~Gao, \emph{A recursive construction improving the lower
+bound on the Shannon capacity of $C_7$}, \pre{2607.27869}, 2026.
+\bibitem{Inan} E.~Inan, \emph{Certificates for new lower bounds on the Shannon capacity of $C_7$ and $C_{13}$}, 2026,
+\href{https://doi.org/10.5281/zenodo.24517880}{Zenodo 24517880},
+\href{https://github.com/emirhaninan/shannon-capacity-c7/tree/a710d89afaf32cf1dd85c3b0c7cff556f1f49afb/c7}{construction files}.
+\bibitem{IRCR} N.~Itty, C.~D.~Rosin, C.~Carstensen and D.~Reichman,
+\emph{Improved lower bounds for the Shannon capacity of odd cycles},
+\pre{2607.21517}, 2026.
+\bibitem{LaVerdi} A.~LaVerdi, \emph{Shannon capacity of $C_7$}, 2026,
+\href{https://github.com/alexanderlvdi/verified-results/tree/c46e51b3626e2715a30a9e473239b3e1e921883b/19-shannon-capacity-c7}{certificate, \texttt{c46e51b3626e}}.
+\bibitem{Lovasz} L.~Lov\'asz, \emph{On the Shannon capacity of a graph},
+IEEE Trans. Inform. Theory \textbf{25} (1979), 1--7,
+\href{https://doi.org/10.1109/TIT.1979.1055985}{doi:10.1109/TIT.1979.1055985}.
+\bibitem{LVfa} LVfa, \emph{A 700-coordinate lower bound for the Shannon capacity of the seven-cycle}, 2026,
+\href{https://github.com/LVfa/c7-shannon-capacity/tree/49bbfc1cb79f2ab570b1b6644fefd1facd610851}{layout and data, \texttt{49bbfc1cb79f}}.
+\bibitem{PS} S.~Polak and A.~Schrijver, \emph{New lower bound on the
+Shannon capacity of $C_7$ from circular graphs}, Inform. Process. Lett.
+\textbf{143} (2019), 37--40,
+\href{https://doi.org/10.1016/j.ipl.2018.11.006}{doi:10.1016/j.ipl.2018.11.006}.
+\bibitem{Shannon} C.~E.~Shannon, \emph{The zero error capacity of a noisy
+channel}, IRE Trans. Inform. Theory \textbf{2} (1956), 8--19,
+\href{https://doi.org/10.1109/TIT.1956.1056798}{doi:10.1109/TIT.1956.1056798}.
+\bibitem{Sparks} Z.~Sparks, \emph{Conditional physical fragmentation: an improved $C_7$ lower bound},
+2026, \href{https://github.com/zpsparks2026/falsifai-c7-shannon-capacity/tree/1445683bc145445cfd1bcb7753782479565e2a9e/updates/2026-12-07}{December 7 certificate, \texttt{1445683bc145}} and
+\href{https://github.com/zpsparks2026/falsifai-c7-shannon-capacity/tree/708730d9ba17032513c8e515c315d2201c7fe967/updates/2026-12-07}{formal verification, \texttt{708730d9ba17}}.
+\bibitem{Tandon} R.~Tandon, \emph{Strengthening recursive constructions
+for zero-error Shannon capacity}, \pre{2608.30273}, 2026.
+\end{thebibliography}
+\end{document}

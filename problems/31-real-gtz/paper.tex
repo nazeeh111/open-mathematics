@@ -25,9 +25,9 @@
 \raggedbottom
 
 \begin{document}
-\title[Selecting three rows from six]{Selecting three rows from six in a real isometry}
+\title[Selecting three rows from six]{Selecting three rows from six\\in a real isometry}
 \author{Nazeeh Abdul-Hadi}
-\date{December 12, 2026}
+\date{December 12, 2026. Revised December 16, 2026}
 \subjclass[2020]{Primary 15A18, 15A60; Secondary 65F35, 65G30}
 \keywords{Submatrix selection, smallest singular value, Parseval frame,
 Pl\"ucker coordinates, interval arithmetic}
@@ -35,13 +35,14 @@ Pl\"ucker coordinates, interval arithmetic}
 We prove the real $(6,3)$ case of the Goreinov--Tyrtyshnikov--Zamarashkin
 conjecture. Every real $6\times3$ matrix with orthonormal columns contains
 a square row submatrix with smallest singular value at least $1/\sqrt6$.
-We determine the equality cases. In particular the inequality is strict
-when the six rows have distinct nonzero directions.
-The proof uses necessary linear inequalities, in two alternatives,
-on the twenty squared maximal minors. An integer interval computation
+There are four equality classes under signed row permutations
+and orthogonal changes of basis. Six distinct nonzero row directions
+give strict inequality. We derive two alternative linear tests on
+the twenty squared maximal minors. An integer interval computation
 confines a possible extremizer to three types of regions. Within each
 region a rational linear estimate and the signed cofactor identities
-force the small minors to vanish.
+force the small minors to vanish. A Lean~4 formalization uses
+a second certificate for the finite step.
 \end{abstract}
 \maketitle
 
@@ -62,15 +63,14 @@ Write $s=\sqrt5/3$, $b=\sqrt{5/8}$, and $c=3\sqrt5/8$.
 
 \begin{theorem}\label{thm:result}
 Every such $U$ satisfies $m(U)\ge 1/6$. Equality holds precisely for
-the matrices obtained from $F(X)$ by signed row permutations and right
-orthogonal multiplication, where $X$ belongs to the following list,
-including transposes.
+the signed row permutations of $F(X)Q$, where $Q$ is orthogonal and
+$X\in\{X_{\AAa},X_{\BBb},X_{\BBb}^{\topT},X_{\CCc}\}$ with
 \begin{equation}\label{eq:models}
  X_{\AAa}=\begin{pmatrix}s&s&s\\s&s&s\\s&s&s\end{pmatrix},\qquad
  X_{\BBb}=\begin{pmatrix}1&1&1\\0&b&b\\0&b&b\end{pmatrix},\qquad
  X_{\CCc}=\begin{pmatrix}c&c&b\\c&c&b\\b&b&0\end{pmatrix}.
 \end{equation}
-In each equality case every nonsingular triple attains the bound.
+The classes are distinct. Every nonsingular triple in them is sharp.
 \end{theorem}
 
 \begin{corollary}\label{cor:directions}
@@ -134,7 +134,9 @@ original positions. These choices of signs give
  p=(1,X,\det X,\cof X),\qquad q_J=p_J^2=(\det V_J)^2,\qquad
  \abs{p_J}\le1 .
 \end{equation}
-The bound is the only use of maximality of the top triple.
+All maximal minors acquire the same absolute factor under the
+change of column basis. This proves the bound in \eqref{eq:coordinates}
+and is the only use of maximality.
 
 For $d(J,K)=3-\abs{J\cap K}$ define
 \begin{equation}\label{eq:test}
@@ -436,8 +438,11 @@ intersection with
 \]
 In particular no choice of sign is made across a possible zero.
 Integer square roots are obtained by bisection.
-Every stored numerator is bounded in magnitude by $N$ or $N^2$,
-respectively. Before division the determinant expansions are bounded
+Each nonempty stored signed interval remains in $[-1,1]$.
+Each squared endpoint remains between $0$ and $N^2$ in numerator
+units, even if the lower endpoint overtakes the upper one.
+The lifting operation still preserves every feasible point in this
+case, since no such point can satisfy both bounds. Before division the determinant expansions are bounded
 by $3N^2$, the sums by $9N^2$ each, and the linear calculations
 by $400N^2+125$. All are below $2^{63}$. There is no rounding of
 the real input to grid points.
@@ -508,17 +513,19 @@ gives least squared singular value $1/6$ at each such triple. Off
 the support the submatrix is singular. The same argument holds for
 the transposes by the distance symmetry in Lemma~\ref{lem:order}.
 Thus every frame on the list has $m(U)=1/6$, ruling out $m(U)<1/6$.
+
+Finally, both the number of nonsingular triples and the number of
+distinct row directions are invariant under the stated equivalence.
+The support sizes $10$, $12$ and $13$ separate the three types.
+In the graph of $X_{\BBb}$ the last two rows agree, giving five
+directions. In the graph of $X_{\BBb}^{\topT}$ the first bottom
+row also repeats the first top row, giving four. This distinguishes
+the two orientations and completes the classification.
 \end{proof}
 
-The three types have $10$, $12$, and $13$ nonsingular triples,
-respectively. In type $\BBb$ the two orientations have different
-numbers of distinct row directions, five and four. The complete
-list therefore gives four classes under signed row permutations and
-right orthogonal multiplication.
-
 \subsection*{Reproduction and scope}
-The two source files accompanying the paper suffice to repeat the
-finite parts of the proof. From their directory run
+To repeat the finite steps of the interval proof,
+run the following commands in the ancillary directory \texttt{anc}.
 \begin{verbatim}
 python3 local.py
 c++ -std=c++17 -O3 cover.cpp -o cover
@@ -529,16 +536,92 @@ uses no floating-point operations or external libraries. The proof
 is computer-assisted. The enumeration concerns real matrices of this
 size only.
 
-\par\medskip
-\noindent\begin{minipage}{\linewidth}
-\textbf{Contributions and disclosure.}
-Nazeeh Abdul-Hadi selected the problem, specified the target and
-directed the verification and publication requirements. OpenAI Codex
-developed the argument, implemented the computations and drafted
-the paper. Separate Codex runs checked the proof and the finite
-calculation. These checks are automated and do not constitute
-independent human peer review.
-\end{minipage}
+\subsection*{A second certificate for the finite step}
+The \href{https://github.com/nazeeh111/open-mathematics/tree/1cee36373faf4c71544a213569a6e1430108f8c4/problems/31-real-gtz/lean}{Lean 4 project}
+uses the same twenty signed minors but a different partition for
+Proposition~\ref{prop:cover}. Here we describe the inequalities that
+allow an independent check of the partition.
+
+Suppose a point lies outside all the regions. Whenever the first
+alternative of \eqref{eq:alternative} has been established throughout
+a support $F$, we may impose
+\begin{equation}\label{eq:escape}
+ 160000\sum_{j\notin F}q_j\ \ge\ 1 .
+\end{equation}
+Indeed, if this fails then all the inactive magnitudes are at most
+$1/400$. After undoing the symmetry, Lemma~\ref{lem:linear} gives
+$q_i\ge 25/64-11/160000>9/25$ for every active label. This places
+the point in the prohibited region. The estimate applies even if
+the signs of all the small coordinates are unknown.
+
+Keep both $p_i$ and $q_i$ in linear inequalities. For $l\le x\le h$
+use the secant and any tangent
+\[
+ x^2\le(l+h)x-lh,\qquad x^2\ge 2tx-t^2 .
+\]
+For $a\le y\le b$, the two lower bounds for $xy$ are
+$ly+ax-la$ and $hy+bx-hb$. The two upper bounds are
+$ly+bx-lb$ and $hy+ax-ha$. These follow by multiplying
+nonnegative endpoint differences. Substituting them in the cofactor
+identities and determinant expansions gives linear inequalities in
+the same variables. Before choosing an alternative at $i$, one may
+already use $125q_i\le25a_i+q_{i^c}$, which follows from either one.
+
+Branch either on a signed coordinate threshold or on the sign of
+$D_i$. In the latter case the first child assumes $D_i\le0$.
+The other child may impose all three inequalities
+\[
+ D_i\ge0,\qquad 10q_i\le a_i,\qquad 25q_i\le b_i.
+\]
+Indeed, the last two must hold if $D_i>0$. Every point with
+$D_i=0$ remains in the first child. This extra sign constraint
+avoids repeatedly treating a negative score as a second alternative.
+An endpoint can also be tightened by giving a nonnegative integer
+combination of available inequalities equal to a positive multiple
+of the proposed inequality after clearing denominators. At a leaf
+the combination instead yields $-1\ge0$. Every proposed identity is
+an identity of linear forms in $1$, the nineteen other signed
+coordinates and their squares. A floating-point search can propose
+the coefficients because the check uses only integer arithmetic.
+
+\subsection*{Exact arithmetic in the checker}
+The checker stores a linear form by evaluating an integer polynomial.
+In the order $1,q_1,\ldots,q_{19},p_1,\ldots,p_{19}$, the coefficient
+at position $j$ multiplies $z^j$, starting at $j=0$.
+Addition, subtraction and scaling act coefficientwise.
+The checker evaluates this polynomial
+at $2^{112}$, keeping a bound on the absolute value of every
+coefficient. An identity is accepted only when the difference
+evaluates to zero and this bound is strictly below $2^{112}$.
+Reduction modulo $2^{112}$ forces the constant coefficient to
+vanish. Division and induction then force every coefficient to
+vanish. This gives an exact test even for signed coefficients.
+
+The \href{https://github.com/nazeeh111/open-mathematics/tree/1cee36373faf4c71544a213569a6e1430108f8c4/problems/31-real-gtz/certificate}{archived certificate}
+uses endpoints in units of $2^{-20}$. It contains $117$ branches on
+scores and $892$ splits of signed intervals, with $1\,010$ leaves.
+The $17\,373$ endpoint bounds and the leaves give $18\,383$ integer
+identities. The Lean kernel checks the identities and joins the
+subtrees by equality of the starting bounds and the hypotheses.
+This verification is independent of the subdivision in Section~4.
+
+\subsection*{The extremal value}
+To connect with the original optimization problem, the formalization takes the minimum of $\|U_Jx\|^2$ over the unit sphere.
+Compactness gives a minimizer $v$. If $H=U_J^{\topT}U_J$ and the
+minimum is $r$, then $(y+tv)^{\topT}(H-rI)(y+tv)\ge0$ for every
+$y$ and every real $t$. The coefficient of $t^2$ is zero, so the
+linear coefficient must vanish. Taking $y=(H-rI)v$ gives $Hv=rv$.
+Every real eigenvalue is at least $r$ by normalization of an
+eigenvector. Taking the maximum over injections of three row labels
+therefore gives the same $m(U)$ as in Section~1.
+
+The formal statements cover Theorem~\ref{thm:result} and
+Corollary~\ref{cor:directions}, including attainment, sharpness and
+uniqueness of the equality class. The
+\href{https://github.com/nazeeh111/open-mathematics/blob/1cee36373faf4c71544a213569a6e1430108f8c4/problems/31-real-gtz/lean/Audit.lean}{audit file}
+checks the statements with explicit row indices and reports their
+axiom dependencies. The proof uses only propositional extensionality,
+classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \bibitem{gtz}

@@ -14,13 +14,15 @@ scanner=Path(sys.argv[1]).resolve()
 def read(p):
     b=p.read_bytes()
     return json.loads(gzip.decompress(b) if b.startswith(b'\x1f\x8b') else b)
-def inspectpairs(mat,rows):
+def inspectpairs(mat,rows,*,cubes=False):
     n=len(rows)
     w=len(rows[0])
     l=len(mat)
     assert all(len(row)==w for row in rows)
+    assert 0<l<=65536 and all(0<=x<l for row in rows for x in row)
     body=struct.pack('=III',n,w,l)+b''.join(mat)+array('H',chain.from_iterable(rows)).tobytes()
-    result=subprocess.run([scanner],input=body,stdout=subprocess.PIPE,check=True)
+    cmd=[scanner,'--cubes'] if cubes else [scanner]
+    result=subprocess.run(cmd,input=body,stdout=subprocess.PIPE,check=True)
     hist=list(map(int,result.stdout.split()))
     assert len(hist)==w and sum(hist)==comb(n,2)
     return hist
@@ -52,13 +54,15 @@ def seeds():
     U=set(bz['X'])
     cover(bz['I0'])
     cover(bz['X'])
-    A={x for x in U if squares[x]&cover(V)}
-    D={x for x in U if squares[x]&cover(H)}
+    occupied_v,occupied_h=cover(V),cover(H)
+    A={x for x in U if squares[x]&occupied_v}
+    D={x for x in U if squares[x]&occupied_h}
     assert A.isdisjoint(D)
     N=U-A-D
     return dict(B=B,N=N,A=A,D=D,O=O,H=H,V=V)
 seed=seeds()
 occ={k:cover(f) for k,f in seed.items()}
+@lru_cache(maxsize=None)
 def profile(x):
     return (bool(squares[x]&occ['N']),bool(squares[x]&(occ['A']|occ['D'])))
 rules=read(data/'rules.json')
@@ -96,12 +100,14 @@ def ten_volume():
         for k in cells[prefix]: space[k]|=suffixbits
     volume=sum(x.bit_count() for x in space.values())
     assert volume==1024*len(ten)
-    print('ten',volume,len(ten),len(ten)-inside)
+    print('ten',volume,len(ten),len(ten)-inside,flush=True)
     return len(ten),len(ten)-inside
 ten=ten_volume()
 def side_books(doc):
     areas=[cover(f) for f in doc['factors']]
-    xmat=[bytes(bool(x&y) for y in areas) for x in areas]
+    # Every bit is a physical cube cell. Intersections are tested the first
+    # time a pair is needed. The byte order is irrelevant for bitwise AND.
+    bitmaps=[a.to_bytes(8*((7**5+63)//64),'little') for a in areas]
     stats=[]
     for f in doc['factors']:
         profiles=[profile(rotate[x]) for x in f]
@@ -113,7 +119,11 @@ def side_books(doc):
     np=0
     for key,rows in doc['books'].items():
         assert int(key.split(',')[0])==len(rows[0])
-        hist=inspectpairs(xmat,rows)
+        assert all(type(x)==int and 0<=x<len(areas) for row in rows for x in row)
+        live=sorted(set(chain.from_iterable(rows)))
+        ids={x:i for i,x in enumerate(live)}
+        hist=inspectpairs([bitmaps[x] for x in live],
+                          [[ids[x] for x in row] for row in rows],cubes=True)
         np+=sum(hist)
         J=Q=0
         for row in rows:
@@ -126,7 +136,10 @@ def side_books(doc):
         sums[key]=(J,Q)
     print('factorpairs',sum(comb(len(f),2) for f in doc['factors']),'sidepairs',np,flush=True)
     return sums
-def reconstruct(sides):
+def reconstruct(sides,switches=(),variants=None):
+    if switches:
+        assert tuple(map(len,[seed['N'],seed['A'],seed['D']]))==(322,19,26)
+        cover(seed['N']|seed['A']|seed['D'])
     mass={}
     depth={}
     parity={}
@@ -152,6 +165,7 @@ def reconstruct(sides):
         assert depth[p]==depth[q]
         if mass[p]*mass[q]==0: return False
         if p==q: return True
+        if {parity[p],parity[q]}=={0,1}: return False
         if p in special or q in special:
             if p[0]=='seed' and q[0]=='seed':
                 return bool(occ[p[1]] & occ[q[1]])
@@ -222,7 +236,8 @@ def reconstruct(sides):
                         rows[y].append((a['N'],b[z]))
             book=assemble(i,width,rows)
         blocks.append(book)
-    assert usage.keys()==sides.keys()
+    variants=variants or {}
+    assert set(usage)|set(variants)==set(sides) and not set(usage)&set(variants)
     reps=[]
     for j,ix in enumerate(layout['representations']):
         if len(ix)==1: reps.append(blocks[ix[0]])
@@ -231,6 +246,48 @@ def reconstruct(sides):
             rows,width=combine(len(nodes)+j,[blocks[x] for x in ix],rules['S3b'])
             reps.append(assemble(len(nodes)+j,width,rows))
     codes=[reps[i][c] for i,c in layout['tokens']]
+    # An address descends one row and one position per step. Rebuild
+    # signatures separately from the primary verifier. Ordinary polynomials
+    # are counted without expanding their words.
+    if switches or variants:
+        swap={}
+        for name,items in [(None,switches)]+list(variants.items()):
+            assert name is None or (name in sides and len(items)>0)
+            for address in items:
+                assert len(address)%2 and all(type(z)==int and z>=0 for z in address)
+                token,*tail=address
+                assert token<len(codes)
+                key=tuple(zip(tail[::2],tail[1::2]))
+                assert key not in swap.setdefault(token,{})
+                swap[token][key]=name
+        def replace(p,paths):
+            if not paths:
+                return p
+            if p in special:
+                assert set(paths)=={()} and p[0] in ('inside','outside')
+                if paths[()] is not None:
+                    q=(p[0],paths[()])
+                    assert q in mass and depth[q]==depth[p]
+                    return q
+                t=int(p[0]=='outside')
+                k=depth[p]
+                name=('plain',k,t)
+                if name not in mass:
+                    depth[name]=k
+                    parity[name]=t
+                    special[name]=('plain',t)
+                    mass[name]=(367**k+(-1)**t*277**k)//2
+                return name
+            assert () not in paths
+            old=expands[p]
+            for path in paths:
+                u,v=path[0]
+                assert u<len(old) and v<len(old[u])
+            rows=[tuple(replace(y,{z[1:]:val for z,val in paths.items() if z[0]==(u,v)})
+                        for v,y in enumerate(row)) for u,row in enumerate(old)]
+            return merge(('copy',len(mass)),depth[p],rows)
+        for token,paths in swap.items():
+            codes[token]=replace(codes[token],paths)
     rows=[tuple(start)+tuple(layout['tail_triples'][tail]) for *start,loc in layout['parents']
           for tail in layout['templates'][loc]]
     shape={tuple(depth[codes[a]] for a in r) for r in rows}
@@ -245,7 +302,9 @@ def check(witness, report):
     doc=read(witness)
     sides=side_books(doc)
     assert {k:tuple(v) for k,v in report['side_counts'].items()} == sides
-    size=reconstruct(sides)
+    assert doc.get('switches',[])==report.get('switches',[])
+    assert doc.get('variants',{})==report.get('variants',{})
+    size=reconstruct(sides,doc.get('switches',[]),doc.get('variants'))
     assert int(doc['M']) == size == int(report['M'])
     floor=int(doc['lower'].replace('.',''))
     assert doc['lower']==report['lower'] and len(doc['lower'].split('.')[1])==30
@@ -255,10 +314,17 @@ def check(witness, report):
 
 
 if __name__=='__main__':
-    M=check(data/'code.json.gz',read(data/'verified.json'))
     ref=read(data/'comparison.json')
     K=int(ref['M'])
-    if len(sys.argv)>2:
-        assert check(Path(sys.argv[2]),ref)==K
+    if sys.argv[2:3]==['--witness']:
+        if len(sys.argv)!=5:
+            raise SystemExit('Expected SCANNER --witness CODE REPORT')
+        M=check(Path(sys.argv[3]),read(Path(sys.argv[4])))
+    else:
+        if len(sys.argv)>3:
+            raise SystemExit('Expected SCANNER [CYCLE23]')
+        M=check(data/'code.json.gz',read(data/'verified.json'))
+        if len(sys.argv)==3:
+            assert check(Path(sys.argv[2]),ref)==K
     assert M**700 > K**700 and K**10 > 134753**700
     print('exact comparisons passed')

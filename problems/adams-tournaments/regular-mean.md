@@ -1,6 +1,6 @@
 # The all-edge mean under cyclic substitution
 
-For a tournament T let D(T) be the sum over its arcs of the individual reversal changes in the total simple-cycle count. A strictly negative D gives a decreasing reversal. The following profile comparison controls D on cyclic substitutions and provides exact calculations for regular examples. The universal inequality D(T) < 0 for every nontransitive regular tournament remains open in this investigation.
+For a tournament T let D(T) be the sum over its arcs of the individual reversal changes in the total simple-cycle count. A strictly negative D gives a decreasing reversal. The following profile comparison controls D on cyclic substitutions and provides exact calculations for regular examples. The [large-order theorem](dense-cuts.md) now implies D(T) < 0 for every sufficiently large regular tournament. Extending the inequality to all orders remains open.
 
 Let hₖ count ordered tuples of k nonempty, mutually vertex-disjoint directed paths in a block H. Singletons are paths and unused vertices are allowed. Put h₀ = 1, and let Mₖ be the sum, over the same tuples, of their numbers of occupied vertices. Both sequences are extended by zero beyond the block size. Define bₖ to be the sum of the individual reversal changes in hₖ over all edges of H. Then
 

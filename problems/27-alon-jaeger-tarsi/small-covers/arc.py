@@ -22,12 +22,18 @@ def check():
             continue
         triples = [s for s in sections if s.bit_count() == 3]
         good = 0
+        parts = []
         for rest in combinations(labels[1:],3):
             part = sum(1<<i for i in (labels[0],*rest))
             if all(0 < (part & tr).bit_count() < 3 for tr in triples):
                 good += 1
+                parts.append(part)
         if good == 0:
             raise ValueError('Eight-point set admits no partition')
+        # For the rank-eight argument we need two partitions related
+        # by one exchange, allowing for complementation of the parts.
+        if not any((a ^ b).bit_count() in (2, 6) for a,b in combinations(parts, 2)):
+            raise ValueError("No one-exchange pair of partitions")
         count += 1
         low, high = min(low,good), max(high,good)
     if (count,low,high) != (6690,4,19):

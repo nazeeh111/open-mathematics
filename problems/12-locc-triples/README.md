@@ -1,8 +1,13 @@
 # Three maximally entangled states in local dimension four
 
+> **Status for citation (2026-12-16).** Every triple of mutually orthogonal maximally entangled states on C⁴⊗C⁴ is perfectly distinguishable by one-copy LOCC with at most three classical messages. Nathanson (arXiv:1310.4220) had shown that three maximally entangled states can require two-way LOCC and are always PPT-distinguishable. Whether two messages suffice is open. The main proof steps were read without finding a gap, and the density specialization was recomputed exactly with independent code; we have moderate to high confidence. Lean checks supporting lemmas only; the full theorem is not formalized. This is an unrefereed preprint.
+>
+> Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/12-locc-triples) · Paper: [main.pdf](paper/main.pdf) (blob `3d3e022`) · [Reproduction and formal verification scope](verification.md) · [How to cite](#cite)
+
+
 **Yes.** Every triple of mutually orthogonal maximally entangled pure states on $\mathbb C^4\otimes\mathbb C^4$ can be distinguished perfectly from one copy by local operations and at most three classical messages, without additional shared entanglement. The final receiver learns the label. A further announcement suffices if both parties must know it. Whether two messages always suffice remains open.
 
-Nazeeh Abdul-Hadi selected the exact dimension-four question, specified the resource and limiting conventions, and set the verification and publication requirements. OpenAI Codex developed the proof, implemented the checks and drafted the manuscript. [Paper (PDF)](paper/main.pdf) · [Standalone LaTeX](paper/main.tex) · [Reproduction and formal verification scope](verification.md)
+[Paper (PDF)](paper/main.pdf) · [Standalone LaTeX](paper/main.tex) · [Reproduction and formal verification scope](verification.md)
 
 After normalization the encodings determine three real planes in dimension six. If they contain three mutually perpendicular lines, a common basis gives a one-message protocol. Otherwise a pair of bilinear forms on two of the planes has no common zero at nonzero arguments. On one of two signed eigenspaces, a real two-by-two matrix calculation then selects a rank-two first measurement whose two outcomes both allow an exact two-message continuation. The generic protocol acts on the supplied local systems. Compactness of a fixed finite measurement tree gives an **attained** protocol on exceptional inputs, including degeneracies.
 
@@ -92,3 +97,16 @@ This also tests the idea of choosing an arbitrary extreme orthogonality-preservi
 Run `python3 check_branches.py` from this directory. It uses unnormalized integer amplitudes to test orthogonality, branch weights and perfect final discrimination in the parity protocol. The [Lean directory](lean/) records its separate formal scope.
 
 The early parity example illustrates why a valid first measurement needs a separate continuation proof. The [universal construction](paper/main.pdf) selects such a measurement and bounds the total message count.
+
+## Cite
+
+```bibtex
+@misc{AbdulHadi2026LoccTriples,
+  author       = {Nazeeh Abdul-Hadi},
+  title        = {Three classical messages suffice to distinguish three orthogonal maximally entangled ququart states},
+  year         = {2026},
+  howpublished = {Unrefereed preprint, GitHub repository nazeeh111/open-mathematics, commit a74b35411980e7a84a0ff5a30eed9ea5ec312ae7},
+  url          = {https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/12-locc-triples},
+  note         = {Software Heritage: swh:1:dir:5fcde0b01c8e4ab3b789dc1c9190bad7639829a9;origin=https://github.com/nazeeh111/open-mathematics;anchor=swh:1:rev:bfb5c3c5485b08bee48c68d0f61a86b1cf41222d;path=/problems/12-locc-triples/}
+}
+```

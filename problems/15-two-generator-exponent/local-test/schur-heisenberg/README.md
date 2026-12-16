@@ -37,6 +37,6 @@ python3 -B verify.py
 python3 -B search.py
 ```
 
-[The independent verifier](verify.py) builds the Schur cocycle from a section of projective matrices over F₅, uses lexicographically least coset representatives, and reads actual path words. It checks the full edge parity without elimination. [The search](search.py) uses SL₂(5) matrices directly, with central signs absorbed into the matrix coordinate, and a different coset numbering. Its deterministic sample found the dependence at 12,000 bad rows after adjoining the centrality differences. The [search record](search.txt) and [verification output](verified.txt) are included. Certificate SHA-256 is `80816e9e95256d1814fd6d67939a9524348effb23c5d5ed8600eda642bbcb291`.
+[The separate verifier (by the author)](verify.py) builds the Schur cocycle from a section of projective matrices over F₅, uses lexicographically least coset representatives, and reads actual path words. It checks the full edge parity without elimination. [The search](search.py) uses SL₂(5) matrices directly, with central signs absorbed into the matrix coordinate, and a different coset numbering. Its deterministic sample found the dependence at 12,000 bad rows after adjoining the centrality differences. The [search record](search.txt) and [verification output](verified.txt) are included. Certificate SHA-256 is `80816e9e95256d1814fd6d67939a9524348effb23c5d5ed8600eda642bbcb291`.
 
 This excludes elementary abelian extensions of this intermediate group with the stated power laws. The universal exponent question remains open.

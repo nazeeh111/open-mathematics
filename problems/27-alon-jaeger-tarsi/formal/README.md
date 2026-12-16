@@ -1,0 +1,20 @@
+# A coefficient certificate gives a matrix witness
+
+[Certificate.lean](Certificate.lean) uses Lean 4.19.0 and [Mathlib at c44e0c8](https://github.com/leanprover-community/mathlib4/tree/c44e0c8ee63ca166450922a373c7409c5d26b00b). All statements are in the namespace `AJT.Coefficient`.
+
+* `affine_of_coeff` proves the implication for positive powers of every input and row form over any field. Given a nonzero top coefficient whose exponents fit the grid, it constructs the existence assertion for arbitrary prescribed input and output exclusions. The proof checks the total degree and the invariance of this coefficient under shifts, applies Mathlib's combinatorial Nullstellensatz, and extracts the two nonvanishing conditions.
+* `nowhere_zero_of_coeff` specializes to the whole finite field and forbidden value zero. Its conclusion is the original pair of conditions on a vector and its matrix product.
+* `affine_of_doubled` starts with the row coefficient and the equal cardinalities of the two index sets in equation (1.1) of the [cyclic flats paper](../cyclic.pdf). It proves the implication for all finite fields with at least four elements. This direction does not require the complementary determinant condition or invertibility.
+
+The coefficient is a hypothesis of each implication. There is no assertion here that every invertible matrix admits such a certificate. The geometry producing certificates for special classes, and the reductions over the five-element field, are outside this file. See [verification and credits](../verification.md) for the separate arithmetic checks.
+
+In this directory, with the pinned Lean toolchain available, the Lake configuration specifies the dependency for a fresh checkout.
+
+~~~sh
+lake update
+lake exe cache get Mathlib/Combinatorics/Nullstellensatz.lean Mathlib/Data/Matrix/Mul.lean
+lake build
+lake env lean -DwarningAsError=true Certificate.lean
+~~~
+
+The cache step is optional. The recorded replay used the same Mathlib revision from local sources and invoked `lean -j1 -DwarningAsError=true -o Certificate.olean Certificate.lean` with the compiled dependencies on `LEAN_PATH`. The three axiom reports list only `propext`, `Classical.choice` and `Quot.sound`.

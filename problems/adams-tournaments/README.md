@@ -1,5 +1,81 @@
 # Ádám’s conjecture for tournaments
 
+> **Status for citation (2026-12-16, gap pair).** For all sufficiently large m, there is a pair of strong prime tournaments on n = 6200m + 21 vertices with the same labelled outdegrees and the same unique arc maximizing the drop in triangles, such that reversing this arc increases every upper tail of cycle lengths in one tournament and decreases every upper tail in the other. This is an asymptotic disproof of a general score rule, not a published conjecture; Adam's conjecture itself remains open for tournaments. The asymptotic transfer builds on Divoux and Wang (arXiv:2610.23755). No threshold on m is given, and no finite counterexample is verified. We have moderate confidence. Lean 4 checks supporting lemmas only (sign and scaling tables). This is an unrefereed preprint.
+>
+> Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/adams-tournaments) · Paper: [gap-pair.pdf](gap-pair.pdf) (blob `ce16a0a`) · [Construction and checks](gap-pair.md) · [How to cite](#cite)
+>
+[Paper (PDF)](dense-cuts.pdf) · [LaTeX](dense-cuts.tex) · [Source and certificates](dense-cuts-arxiv.tar.gz) · [Verification and references](dense-cuts.md) · [Lean 4](lean/dense/README.md)
+
+**[Open in general, 16 December 2026](reversal-status.md).** Every nontransitive tournament through [order thirteen](thirteen.md) has an arc whose reversal strictly decreases the total number of simple directed cycles, counted once up to rotation. At arbitrary order, the [structural reductions](dense-cuts.md) apply also to prime tournaments.
+
+Write $b(T)$ for the fewest backward arcs in a linear order. Every strong counterexample must have $b(T)>n/20$. Along any sequence of increasing orders it must also have $b(T)=o(n^2)$. In particular, a fixed positive linear lower bound on **either** minimum indegree or minimum outdegree suffices at large orders. Deleting $k$ vertices to obtain a transitive tournament would require $n\le 8k^2-6k+1$.
+
+For sufficiently large tournaments with uniformly dense cuts, maximizing a diagonal scaling quotient gives a single reversal decreasing every upper tail of lengths. In large regular tournaments every arc works and also decreases each length at least $\log_{\pi/2}n+8$. The leading constant is sharp. Large regular and near-regular modules have reversals working in every exterior.
+
+The [separator tests](basin-cuts.md) give six reversals that each strictly decrease **every length** in the prime examples of orders 18 and 27, where all three root reversals fail. Separate proofs cover an arbitrary number of separating vertices under degree conditions and cuts with dispersed backward arcs, even in the presence of exceptional vertices.
+
+## A choice at order thirteen
+
+[Paper](thirteen.pdf) · [LaTeX](thirteen.tex) · [Source and checks](thirteen-arxiv.tar.gz) · [Census and verification](thirteen.md)
+
+For minimum semidegree four or five, take the converse if needed so the minimum is attained at an outdegree. From any such tail choose a head having at least two wins in the tail's out-neighborhood. Among these, every head maximizing its full outdegree works. There are [nine exceptions](thirteen-audit.txt) to the arbitrary eligible choice. All have proper modules. The unrestricted eligible choice already fails on a [prime tournament of order fourteen](fourteen-mark.txt) with vertex connectivity four. Both tests on the [two prime examples](thirteen-basins.txt) give descent.
+
+## Backward arcs in any order
+
+[Paper](span.pdf) · [LaTeX](span.tex) · [Source and checks](span-arxiv.tar.gz) · [Verification](span.md)
+
+In any vertex order take a rank interval of length $D$ contained in a backward span. Among the backward arcs meeting this interval, let $d$ be the most incident to any vertex. If no backward arc overlapping the interval in positive length is decreasing, then
+
+$$D<d\,2^{450+20\sqrt{\log_2 d}}.$$
+
+Consequently a counterexample of degreewidth $w$ must have maximum upward outdegree gap $O_\delta(w^{1+\delta})$ for every $\delta>0$. This applies without bounds on cut size or the number of exterior vertices. On an infinite prime family it locates a decreasing arc among 33 specified arcs. [Tests on the two prime tournaments](span-basins.txt) include orders where every candidate overlapping a short interval strictly increases the total.
+
+## Strong components after arbitrary deletions
+
+[Paper](components.pdf) · [LaTeX](components.tex) · [Source and checks](components-arxiv.tar.gz) · [Verification](components.md)
+
+In a strong counterexample, delete any $k\ge1$ vertices. If the remaining strong components have orders $s_i$, then for every integer $b\ge1$,
+
+$$\sum_i\min(s_i,b)\le 294912\,k\sqrt{b(b+\log(10k))}.$$
+
+Only $O(k)$ components can have at least $\log(10k)$ vertices. The directed cycle rank of a growing strong counterexample must be $\Omega(\log n)$. The result applies to prime tournaments even when no small deletion leaves a transitive tournament. An infinite prime family distinguishes it from the earlier bounds. The [exact checks](component-basins.txt) also distinguish selecting one arc from testing a set of arcs.
+
+## A choice from the outdegrees
+
+[Paper](score-gaps.pdf) · [LaTeX](score-gaps.tex) · [Source and checks](score-gaps-arxiv.tar.gz) · [Verification](score-gaps.md)
+
+Write $g=\max_{i\to j}(d_j-d_i)$ for the maximum upward outdegree gap. In sufficiently large nearly regular tournaments, every arc of gap at least $499g/500$ decreases every upper tail of cycle lengths, including both the total and the Hamiltonian count. The same choice inside a module decreases the total in every exterior and every upper tail when the ambient tournament is strong. On [both prime examples](selection-basins.txt) the rule selects six arcs, each decreasing every individual length.
+
+## Why the maximum score gap can fail
+
+[Paper](gap-pair.pdf) · [LaTeX](gap-pair.tex) · [Source bundle](gap-pair-arxiv.tar.gz) · [Construction and checks](gap-pair.md)
+
+There are arbitrarily large pairs of strong prime tournaments with the same labelled outdegrees and the same unique arc maximizing the drop in triangles. The two endpoints have identical neighborhoods in both tournaments. Reversing this arc increases every upper tail of cycle lengths in one tournament and decreases every upper tail in the other. This holds for every arc within four percent of the maximum gap. For all sufficiently large m, the [two constructions](gap-pair.py) on n = 6200m + 21 vertices give an asymptotic disproof of a general score rule; no threshold on m is given, and no finite counterexample is verified. Other arcs still decrease the total in both.
+
+## Local conditions in an arbitrarily large tournament
+
+[Follow-up paper](unbounded-shores.pdf) · [LaTeX](unbounded-shores.tex) · [Source and tests](unbounded-shores-arxiv.tar.gz) · [Verification](unbounded-shores.md)
+
+In a counterexample, every sufficiently large induced part $D$ of order $h$ with $b(D)\ge a h^2$ for fixed $a>0$ needs linearly many vertex-disjoint paths of length two or three leaving and returning to it. Each direction of its boundary has at least $\max\{c_a h^{3/2},h^2\exp(-C_a n/h)\}$ arcs. The same bound holds for the backward arcs between the parts in any order $P,D,Y$. The exterior has unrestricted size, and $D$ may have sparse internal cuts. There is also a quadratic bound for a regular part under a majority condition on exterior vertices.
+
+The [finite checks](middle-checks.txt) test every split of the exterior in both prime examples. In each tournament exactly one split has only increasing backward reversals. The global existence question remains open.
+
+## Moving letters of a transitive chain
+
+[Paper](chain-packing.pdf) · [LaTeX](chain-packing.tex) · [Source and tests](chain-packing-arxiv.tar.gz) · [Verification](chain-packing.md)
+
+Suppose deleting $k$ vertices leaves a transitive chain of length $m$. Place each deleted vertex at the number of chain vertices beating it. Let $W$ be the sum of the maximum distances to incorrectly oriented chain labels, with a minimum radius of one per deleted vertex. A strong counterexample must have $m\le65536\sqrt{kW}$. If every backward arc in an order has both ends among $k$ vertices, the whole tournament must have fewer than $11k$ vertices. The paper exhibits strong prime tournaments covered by the first test even when the quadratic bound on deletion size is inconclusive. The [two basin tests](chain-transfer.txt) report actual crossing signs and where the sufficient criterion stops applying.
+
+## Long backward arcs and disjoint triangles
+
+[Paper](long-arcs.pdf) · [LaTeX](long-arcs.tex) · [Source and tests](long-arcs-arxiv.tar.gz) · [Verification](long-arcs.md)
+
+The [nested interval proof](long-arcs.md) applies to every deletion of $k$ vertices leaving a transitive chain in a strong tournament of order $n$. Without a decreasing reversal the chain has size at most $294912 k\sqrt{\log(\min(n,5k))}$. In particular, a strong counterexample has order $O(k\sqrt{\log(2k)})$ in its feedback vertex number and must contain $\Omega(n/\sqrt{\log n})$ vertex-disjoint directed triangles. An infinite family of strong prime examples meets the new test while both previous numerical bounds on chain size are inconclusive.
+
+The proof tests a set of arcs. The [28 exact totals](interval-choice.txt) on a strong prime tournament of order eight show why its maximizing arc alone cannot be prescribed without the size condition.
+
+## Earlier approaches
+
 [Odd-cycle packings](odd-packing.md) determine mixed-cycle reversal profiles, and reflected triangles give exact lengthwise descent in every surrounding tournament containing the reflected module.
 
 [Module size and exterior matchings](module-matching.md#high-cycle-lengths-and-arbitrary-upper-tails) force strict mean descent at the longest lengths and, for larger modules, in every upper tail.
@@ -24,7 +100,7 @@ In a [uniform random tournament](random-score-descent.md), asymptotically half t
 
 Every tournament of [directed clique number at most two](backedge-order.md) admits a strictly cycle-decreasing route to transitivity.
 
-**Partial results, 2 December 2026.** Every nontransitive tournament on at most eleven vertices has a cycle-reducing reversal. The same conclusion holds at arbitrary order if the vertices split into two transitive sets, if deleting at most three vertices leaves a transitive tournament, or if the tournament is round. The structural proofs produce a strict decrease for triangles and a weak decrease separately at each greater length. For cyclic Cayley tournaments the exact computation reaches order 19.
+**Earlier results, 2 December 2026.** Every nontransitive tournament on at most eleven vertices has a cycle-reducing reversal. The same conclusion holds at arbitrary order if the vertices split into two transitive sets, if deleting at most three vertices leaves a transitive tournament, or if the tournament is round. The structural proofs produce a strict decrease for triangles and a weak decrease separately at each greater length. For cyclic Cayley tournaments the exact computation reaches order 19.
 
 The unrestricted question remains unresolved in this investigation. The status check found the tournament statement listed as open. Thomassen's Theorem 1 gives counterexamples among oriented graphs. His construction leaves pairs nonadjacent, and his introduction explicitly singles out the tournament restriction. Adding the missing edges changes the cycle and reversal counts. [Open Problem Garden](https://www.openproblemgarden.org/op/adams_conjecture) · [Left to Solve, exact statement](https://lefttosolve.com/p/opg-adams-conjecture) · [Thomassen (2023)](https://doi.org/10.1016/j.jctb.2023.01.005)
 
@@ -59,6 +135,10 @@ The [one-vertex extension check](order-ten.md) starts from all 191,536 nine-vert
 ## Unrestricted order eleven
 
 The [double-extension census](eleven-degree-full.md) covers all order-eleven tournaments that survive strong-component, degree, and shortcut reductions. All 30,061,247 surviving encodings had a strictly decreasing incident reversal at the final vertex. An [independent score-sequence enumeration](eleven-degree.md) also shows that every edge of every regular eleven-vertex tournament decreases the count when reversed.
+
+## Unrestricted order twelve
+
+The [marked optimization](twelve.md) treats all remaining degree-four and degree-five cases. On the indicated marked arcs the sharp minimum decreases are 1,084 and 5,462 cycles. Independent integer counting covers the labelled masses and direct cycle counts check every extremal witness. The [smaller-order control](smaller.cpp) also gives a second route through eleven.
 
 ## Where the minimum-degree rule holds and fails
 
@@ -114,6 +194,8 @@ For a proper module M, consider the exterior vertices beaten by M and those beat
 
 ## Regular tournaments
 
+The [paper](dense-cuts.pdf) proves uniform strict descent of every upper tail at every arc of every sufficiently large regular tournament. The conclusion for individual lengths has a sharp logarithmic transition. The proof uses the derivative of a complex cycle-counting estimate. [Results and checks](dense-cuts.md)
+
 For regular tournaments of order at least five, the sum of all edge-reversal changes is negative separately at lengths four and five. This argument does not sum over all lengths: the clockwise tournament of order 13 already has a positive sum at length six. Exact all-length comparisons find a decreasing reversal at every edge in several tested regular families. [Identities, scope and reproducible counts](regular-sign.md)
 
 ## A bound for every nontransitive score sequence
@@ -124,9 +206,7 @@ Every regular two-vertex extension of a vertex-transitive tournament has a speci
 
 ## Remaining question
 
-A smallest counterexample would have at least twelve vertices, with all indegrees and outdegrees at least four, and it would remain strongly connected after any two vertex deletions. The bounded minimum-degree result at order ten has a counterexample at order twenty as a prescribed-pivot rule. Every vertex in it would have cyclic in- and out-neighborhoods, by the transitive-neighborhood argument and its edge-reversed dual. The missing step is to find descent even when every arc on a minimum cut has a shortcut and the backward arcs on every cut between two nonsingleton shores number at least six. The seven-vertex example already requires a different comparison from the length-preserving injection. None of the finite enumerations bounds the order of a smallest counterexample.
-
-Nazeeh Abdul-Hadi specified the research question, cycle convention and verification requirements. Codex developed the partial arguments and implementations and ran the checks.
+A smallest counterexample would have at least thirteen vertices, with all indegrees and outdegrees at least four, and it would remain strongly connected after any two vertex deletions. The bounded minimum-degree result at order ten has a counterexample at order twenty as a prescribed-pivot rule. Every vertex in it would have cyclic in- and out-neighborhoods, by the transitive-neighborhood argument and its edge-reversed dual. The missing step is to find descent even when every arc on a minimum cut has a shortcut and the backward arcs on every cut between two nonsingleton shores number at least six. The seven-vertex example already requires a different comparison from the length-preserving injection. The open asymptotic case has subquadratic feedback arc number and no large region located by a positive limiting prefix cut. On every cut with $q>0$ backward arcs some vertex is incident to more than $\sqrt q/18$ of them. The [verification record](dense-cuts.md) gives the additional restrictions after deleting arbitrary vertices. None of the finite enumerations gives an upper bound on the order of a smallest counterexample.
 
 ## Regular tournaments and induced minors
 
@@ -174,5 +254,17 @@ The [unique longest backward edge](median-longest-obstruction.md) can increase t
 
 Deleting [four vertices to obtain a chain](feedback-four.md) permits strict total-cycle descent to transitivity while preserving that deletion set. The [transitive-module threshold](transitive-run-threshold.md) gives further tests for larger deletion sets.
 
-
 [Matchings at both ends of a transitive remainder](boundary-matching.md) force common upper-tail descent for arbitrary middle incidences, including a regime with unbounded feedback number.
+
+## Cite
+
+```bibtex
+@misc{AbdulHadi2026TournamentsGapPair,
+  author       = {Nazeeh Abdul-Hadi},
+  title        = {Identical scores and opposite effects of arc reversal in prime tournaments},
+  year         = {2026},
+  howpublished = {Unrefereed preprint, GitHub repository nazeeh111/open-mathematics, commit a74b35411980e7a84a0ff5a30eed9ea5ec312ae7},
+  url          = {https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/adams-tournaments},
+  note         = {Software Heritage: swh:1:dir:888f91d4516df6498cc71c469a1d9b363b2026c2;origin=https://github.com/nazeeh111/open-mathematics;anchor=swh:1:rev:bfb5c3c5485b08bee48c68d0f61a86b1cf41222d;path=/problems/adams-tournaments/}
+}
+```

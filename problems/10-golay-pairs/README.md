@@ -1,22 +1,164 @@
 # 10 · Binary aperiodic Golay lengths
 
-**No binary aperiodic Golay pair exists at length 106, 116, 122, 130, 136, 146 or 148. Every positive length through 163 is now classified.** The general length conjecture remains open. Nazeeh Abdul-Hadi developed the research framework, selected and directed the investigation, and set the verification requirements. OpenAI Codex developed the reduction, carried out the searches, and drafted the manuscript.
+**There is no binary aperiodic Golay pair at 164, 212 or 244.** The first undecided candidate is 170. The unrestricted length conjecture remains open.
 
-[Read the paper](paper.pdf) · [LaTeX source](paper.tex) · [Portfolio entry](https://nazeeh111.github.io/research/golay-lengths/)
+[Length-164 paper](length164/golay164.pdf) · [LaTeX](length164/golay164.tex) · [arXiv package](length164/golay164-arxiv.zip) · [Certificates and Lean scope](length164/reproduction.md) · [Earlier exclusions at 106, 116, 122, 130, 136, 146 and 148](paper.pdf) · [Portfolio entry](https://nazeeh111.github.io/research/golay-lengths/)
+
+## Four times a prime
+
+At lengths **212 and 244**, three complete traversals give the same 666 and 42,144 ordered mask pairs, respectively, after normalization, ordering and regular descent. In each table one pair of masks survives sign parity. A single proof for the whole family forces a nonzero ordinary lag. The regular cases descend to lengths 106 and 122. At each of 212 and 244 exactly 512 ordered sign pairs have all positive-lag sums divisible by 64, and none attain 128.
+
+At **164**, after imposing divisibility by 32, fifteen fixed lags suffice to rule out divisibility by 64. This is the minimum number of individual lag tests. The analogous minimum at 82, from modulus 16 to 32, is ten. Lean checks both lower bounds from actual sign rows. The upper bounds use the exhaustive mask tables.
+
+[Paper](fourprime/fourprime.pdf) · [LaTeX](fourprime/fourprime.tex) · [arXiv package](fourprime/fourprime-arxiv.zip) · [Reproduction and Lean scope](fourprime/) · [All records](fourprime/certified/) · [Status and credit](status-2026-12-14.md)
+
+## Complementary divisors and length 170
+
+Write $C=(X+Y)/2$, $E=(X-Y)/2$. At length $2de$, reversing one original row exchanges the congruences $d\mid CQ-EP$ and $e\mid C'Q'-E'P'$ by an isometry using the corresponding scaled inner products. The result allows even divisors. For the least length outside the classical family, both factor norms in a nontrivial integral factorization of the disjoint split must be at least twenty.
+
+At **170** every nonzero integral Laurent solution would have coefficient energy at least **15 at modulus 5** and **51 at modulus 17**. The search uses no span cutoff. The five surviving pairs of masks in the small-energy search all fail the sign equations. Larger energies remain possible.
+
+[Paper](energy170/energy170.pdf) · [LaTeX](energy170/energy170.tex) · [arXiv source](energy170/energy170-arxiv.zip) · [Replay and formal scope](energy170/) · [Lean sign exclusions](energy170/Terminal.lean)
+
+## Signed reductions of the disjoint rows
+
+At **170**, reducing the determinant module modulo either $z^k-1$ or $z^k+1$ gives minimum mass at least two for every $k\ge151$ at both divisors 5 and 17. Consequently an integral solution of energy 15 or 51, respectively, has zero combined autocorrelation at every lag greater than 150. This bounds the nonzero lags, allowing the span to be larger.
+
+Two searches in each finite range agree on 752 groups. After accounting for four repeated masks across the ranges, 310 masks are nonunits and 857 fail the ordinary polynomial identity. The long-period equivalence applies at every even length.
+
+[Paper](periods/periods.pdf) · [LaTeX](periods/periods.tex) · [arXiv source](periods/periods-arxiv.zip) · [Records, checks and proof scope](periods/) · [Lean factor identities](periods/SignedFactor.lean)
+
+## Prefix determinants and reciprocal filters
+
+A primitive reciprocal filter of effective degree at most 16 forces descent by 10, 20, 26 or 40. This holds for arbitrary lengths and spacings. In a hypothetical pair at **170**, let $u,v$ denote the degrees over the fields of 5 and 17 elements. Each orientation must satisfy $u,v\ge17$ and $5^{84-u}17^{84-v}\le84!$. Reversal sends $(u,v)$ to $(169-u,169-v)$.
+
+Two successive ranks detect a primitive filter. The Smith factors of the prefix matrix give the exact threshold for lifting it through powers of the prime. Lean verifies the one-modulus and two-modulus factorial bounds, the prime cutoffs and the joint degree exclusions from the filter equations. Two searches agree on all 87 degree and prime combinations. The finite search and descent are separate from the Lean proof.
+
+[Paper](prefix/prefix.pdf) · [LaTeX](prefix/prefix.tex) · [arXiv source](prefix/prefix-arxiv.zip) · [Searches, records and verification scope](prefix/) · [Lean joint bound](prefix/Simultaneous.lean)
+
+## Rank and reduction modulo three
+
+Let $s$ count the nonzero rotation parameters after reduction modulo three. Through $s\le9$, the attainable lengths are exactly $2^a10^b26^c$ with $a+4b+9c\le9$. A pair at **170 requires at least eleven** such parameters. At 272 all 10,752 modular assignments would force a shorter pair at the excluded length 136.
+
+For any direct sum of two sets giving the whole interval, rank at most three of the signed coefficient matrix over any field of characteristic different from two forces a unique product on those sets. This recovers two shorter pairs. If the delay list splits into blocks of at most nine whose subset sums give a direct sum, the length belongs to the classical family at any size.
+
+[Paper](modthree/modthree.pdf) · [LaTeX](modthree/modthree.tex) · [arXiv source](modthree/modthree-arxiv.zip) · [Traversals and exact lags](modthree/) · [Lean case list](modthree/Coverage.lean) · [Prior work](status-2026-12-16.md)
+
+## Rational rotations
+
+Write the normalized pair as a product of delays and rational rotations. A parameter outside $\{0,1,-1\}$ is exceptional. With exactly two exceptions the lengths are **precisely** $25\cdot2^a$ for $a\ge2$. Both exceptions have magnitude $1/2$ and sit in disjoint equally spaced triples.
+
+At every length $85\cdot2^a$, including **170**, at least three parameters have an odd divisor greater than one in their reduced denominators. Some denominator has a prime congruent to one modulo four outside the prime divisors of the length. The paper places no bound on the number of delays.
+
+[Paper](rotations/rotations.pdf) · [LaTeX](rotations/rotations.tex) · [arXiv source](rotations/rotations-arxiv.zip) · [Independent checks](rotations/) · [Lean normalization](rotations/BinaryChain.lean) · [Prior work](status-2026-12-15.md)
+
+## Integral spectra of mean three
+
+A nonnegative integral Laurent polynomial with constant coefficient three belongs to one of four explicit types. At the energy thresholds **15 and 51**, the normalized squared norm of a congruence vector would have only one or three positive lags. In the three-lag case the two smaller ones add to the largest. A signed reduction at that largest lag must give mass one.
+
+The paper also classifies the sets of at least four distinct positive integer frequencies whose cosine sum stays strictly above $-1-1/\sqrt{2}$. The three optimizers were previously reported. The separation bound holds for all sizes and unbounded frequencies.
+
+[Paper](spectra/spectra.pdf) · [LaTeX](spectra/spectra.tex) · [arXiv source](spectra/spectra-arxiv.zip) · [Exact certificates](spectra/) · [Lean proof](spectra/GolaySpectrum.lean) · [Prior work](status-2026-12-15.md)
+
+## What the congruence lattice determines
+
+For any short solution, its common support is determined up to translation and reversal by the Hermitian form of the congruence. The classification covers positive definite unimodular forms of rank two over the integral Laurent ring that represent two. An explicit construction also gives examples of arbitrarily large minimum.
+
+For a hypothetical pair at **170**, the form at modulus 85 retains the mirror support. Its ordinary cyclic reductions at divisors of 170 depend only on the period.
+
+[Paper](hermitian/hermitian.pdf) · [LaTeX](hermitian/hermitian.tex) · [arXiv source](hermitian/hermitian-arxiv.zip) · [Proofs and verification](hermitian/) · [Lean support theorem](hermitian/SupportInvariant.lean)
+
+## Primitive pairs through weight 19
+
+The classification has no length cutoff. There are 15 primitive classes at weight 16 and 12 at weight 17. Their largest reduced lengths are 29 and 33. A fixed weight-17 support and its reflection cover at most $17/18$ of an interval in a disjoint packing. This bound is sharp.
+
+For a binary pair, an integral solution of energy 26 at modulus 13 forces descent by 26. Energy 34 at modulus 17 is impossible at any length. At **170**, the weight-85 disjoint split would have to be primitive. This leaves the unrestricted case open.
+
+[Paper](ternary/ternary.pdf) · [LaTeX](ternary/ternary.tex) · [arXiv package](ternary/ternary-arxiv.zip) · [Traversals and records](ternary/) · [Lean packing theorem](ternary/WeightSeventeen.lean)
+
+## Skew and symmetric rows
+
+A ternary complementary pair with a nonzero row that changes sign under reflection has weight four. This answers **Conjecture 4 of Craigen and Koukouvinos**. Lean derives the classification from the ordinary lag equations. A symmetric row at a nonsquare weight above two forces weight five.
+
+At length **170**, the two disjoint rows of weight 85 together must each avoid both reflection symmetries, even allowing the central entry of a skew row to vary. These exclusions leave existence at 170 open.
+
+[Paper](skew/skew.pdf) · [LaTeX](skew/skew.tex) · [arXiv package](skew/skew-arxiv.zip) · [Checks and prior work](skew/) · [Lean classification](skew/SkewConjecture.lean)
+
+## When a congruence detects an integral factor
+
+For an odd divisor $d>1$ of the length, a nonzero integral solution to $XB-YA=0$ modulo $d$ has coefficient energy at least $2d$. Equality is equivalent to an integral product with a left factor of norm $2d$. The factor is unique up to signed shift and perpendicular. The least odd energy is $d^2$. Lean checks these claims from the original lag equations.
+
+At $d=5$, equality forces a binary Golay pair at one tenth the length. The preprint counts all pairs giving this descent using complementary arrays. At **170**, any hypothetical pair would have to miss equality at *both* proper odd divisors 5 and 17. Its disjoint column of norm 85 could have no nontrivial integral factorization.
+
+[Paper](short/short.pdf) · [LaTeX](short/short.tex) · [arXiv package](short/short-arxiv.zip) · [Independent checks and formal scope](short/) · [Lean factor criterion](short/Factor.lean)
+
+## When a polynomial congruence gives a shorter pair
+
+Let $(X,Y)$ be a binary Golay pair of length $n>2$. If another binary Golay pair $(A,B)$ of length $L$ satisfies $XB-YA=0$ modulo $n$ coefficient by coefficient, it yields a shorter pair of length $L/n$, or $2L/n$ in a specified interval case. When $n=2m$ with odd $m>1$, the modulus can be reduced to $m$ and all binary solutions, including the noncomplementary ones, are concatenations of four explicit blocks.
+
+At length **170**, testing the ordinary lag sums modulo 85 suffices to test exact complementarity. This equivalence uses only the two input sign rows. The proof is checked in Lean. Existence at 170 remains open.
+
+[Paper](division/division.pdf) · [LaTeX](division/division.tex) · [arXiv package](division/division-arxiv.zip) · [Verification scope](division/) · [Lean proof for odd half-lengths](division/ModularOdd.lean)
+
+## Short gaps at all lengths
+
+Normalize the two rows to agree at site zero. If one through five sites are missing within the agreement span, there are exactly 15 choices of length and agreement set and 712 ordered pairs in all. **No pair has exactly five missing sites**, even allowing them to be separated. The count includes lengths through 104 and the exclusion covers all larger lengths.
+
+With two intervals of agreement and odd half-length $m$, a gap $y>1$ must be odd and at least 27. Writing $m=4ky+1$, the bound $k<32y^2+80y+160$ holds for every such gap. It comes from a fixed periodicity identity on a progression of signs.
+
+[Paper](gaps/gaps.pdf) · [LaTeX](gaps/gaps.tex) · [arXiv package](gaps/gaps-arxiv.zip) · [Counts, examples and coverage](gaps/small.jsonl) · [Reproduction and Lean scope](gaps/) · [Independent calculation](gaps/audit/verify.py)
+
+## When can the agreement set be compressed?
+
+Let the agreement positions of a pair of length $2m$ be $s_0<\cdots<s_{m-1}$. If equal differences $s_j-s_i$ always give equal differences $j-i$, **all runs of agreement and disagreement have the same length**. Conversely these equal blocks allow a descent to length $m$ by grouping complete lag equations. The equal-block descent is due to Borwein and Ferguson. The necessity proof uses a determinant reduction for signed arrays.
+
+For odd $3\le d\le m$, the agreement set cannot fit in $(d+1)/2$ consecutive residue classes modulo $d$, with the sole exception $(m,d)=(5,3)$. At least four classes modulo five occur for $m\ge5$. For odd $m\ge7$, no four-term progression of nonzero step modulo seven contains the agreement set.
+
+[Preprint](compression/compression.pdf) · [LaTeX](compression/compression.tex) · [arXiv source package](compression/compression-arxiv.zip) · [Proof scope, Lean and independent checks](compression/)
+
+### Equal differences in any order
+
+For lengths four times an odd integer, the same equal-run criterion holds for **any permutation** of the sites onto a consecutive interval preserving equal differences. More generally, all mirror masks admitting a nonaffine rational label that preserves equal differences can be generated by rounding multiples of a single slope. At odd half-lengths $m\le255$ the agreement set of a Golay pair admits such a label only at $m=5$. This rules out a type of structure, leaving pairs with only affine labels untested.
+
+[Second preprint](compression/rounding.pdf) · [LaTeX](compression/rounding.tex) · [arXiv source package](compression/rounding-arxiv.zip) · [Enumeration records, replay and Lean scope](compression/#equal-differences-in-binary-golay-agreement-sets)
+
+## Products and complementary arrays
+
+If the agreement mask repeats a block of length $L$ exactly $M>1$ times and the block polynomial is coprime to $1+x+\cdots+x^{L-1}$ over the binary field, **the pair is a product of binary Golay pairs of lengths $L$ and $M$**. Here $L$ must be twice an odd number and $M$ must be even. The proof recovers the signs for every even multiplicity, including when distinct coordinate differences give the same ordinary lag. In particular, repeating such a block 164 times is impossible.
+
+A rank test also treats some blocks with nontrivial gcd. If $p$ is an odd prime for which $2,-1$ generate the units modulo $p$, then at length $2pM$, $M>1$, an agreement mask of period $2p$ has equal runs of size one or $p$, or the pair comes from factors of lengths $2p$ and $M$. Each possibility gives descent.
+
+[Preprint](dyadic/dyadic.pdf) · [LaTeX](dyadic/dyadic.tex) · [arXiv source package](dyadic/dyadic-arxiv.zip) · [Independent checks and Lean scope](dyadic/)
+
+A binary Golay array of volume twice an odd number has at most one side longer than one. In particular, at length $4m$ with $m$ odd the only possible equal run sizes in an agreement mask are $1$ and $2m$. The earlier paper proves this and the inverse product theorem for $M\equiv2\pmod4$.
+
+[Preprint](product/product.pdf) · [LaTeX](product/product.tex) · [arXiv source package](product/product-arxiv.zip) · [Direct checks and Lean scope](product/) · [Formal rectangle theorem from the binary norm](product/BinaryArray.lean)
+
+### Arrays of volume four times an odd number
+
+For odd $m$ with $2^k\equiv-1\pmod m$ for some $k$, every binary Golay array pair of volume $4m$ with at least two nontrivial sides has **exactly two**. Both side lengths $d,q$ are twice odd. The array pair is a product of sequence pairs of lengths $d,q$, with $g(d)g(q)/2$ ordered outputs on labelled axes. Here $g$ counts ordered binary aperiodic sequence pairs. This covers all classical volumes with 2-adic valuation two. At volume 676 the count for the $2\times338$ shape remains $4g(338)$.
+
+The paper answers both [array questions of Jedwab and Parker](https://www.sfu.ca/~jed/Papers/Jedwab%20Parker.%20Golay%20Complementary%20Arrays.%202007.pdf) in that range. Corollary 6.1 counts sequences with a specified common run length of agreement and disagreement at length $8m$.
+
+[Preprint](rectangle/rectangle.pdf) · [LaTeX](rectangle/rectangle.tex) · [arXiv source package](rectangle/rectangle-arxiv.zip) · [Integer checks and Lean scope](rectangle/) · [Formal specialization](rectangle/Specialization.lean)
 
 ## A necessary condition at every odd prime
 
-Suppose a smallest length outside the known family supports a pair. At every odd prime divisor, both the common polynomial factor and its complementary quotient must have **effective degree at least ten**. Effective degree is measured after cancelling reciprocal factors and dividing the occupied exponents by their common spacing. The proof classifies the finite binary languages through degree nine across all odd primes, then uses ordinary integer autocorrelations to exclude each language or descend to a smaller Golay pair.
+At every odd prime divisor of a least length outside the known family, both factor orientations must have **effective degree at least 17**. Cancel reciprocal factors, then divide the occupied exponents by their common spacing. The [prefix proof](prefix/) covers degree 16. The earlier proof through degree nine and its formal block checks are linked below.
 
 [Lean descent theorems and replay](lean/filter-verification.md) · [Companion paper](filter-descent.pdf) · [LaTeX](filter-descent.tex) · [All-prime classification](global_filters.md) · [Degree-nine proof and reproduction](degree9-filters.md) · [Lean proof for all 32 listed filter/root cases](lean/degree-nine-verification.md) · [Seed factor orders](block-factor-orders.md) · [Prime-five integer norms](p5-filter-study.md) · [Prime-thirteen block languages](p13_filters.md) · [Sparse filters at arbitrary degree](sparse-filters.md)
 
-Both factor orientations must also have **at least five nonzero coefficients** at every odd prime divisor of a smallest outside-family length. Any four-term filter of a binary Golay pair forces the prime to be five and gives a smaller binary pair at $n/10$. The proof covers arbitrary degrees and spacings. [Reflected taps](reflected-five-equal.md) · [Midpoint taps](midpoint-strips.md) · [Asymmetric spacings, certificates and the two quartic reductions](tap-prefix-sat.md). For a Golay input at any odd prime other than five, [orthogonality forces at least six occupied terms](quaternary-rank.md). A [six-term filter](six-tap-primes.md) can occur only at the primes 5, 13 and 17. At every other odd prime, including 41 in the remaining length-164 cases, each factor must have at least seven terms.
+Both factor orientations must also have **at least five nonzero coefficients** at every odd prime divisor of a smallest outside-family length. Any four-term filter of a binary Golay pair forces the prime to be five and gives a smaller binary pair at $n/10$. The proof covers arbitrary degrees and spacings. [Reflected taps](reflected-five-equal.md) · [Midpoint taps](midpoint-strips.md) · [Asymmetric spacings, certificates and the two quartic reductions](tap-prefix-sat.md). For a Golay input at any odd prime other than five, [orthogonality forces at least six occupied terms](quaternary-rank.md). A [six-term filter](six-tap-primes.md) can occur only at the primes 5, 13 and 17. At every other odd prime, including 41 in the earlier length-164 analysis, each factor must have at least seven terms.
 
 At the exceptional prime 17, a six-term filter must have degree at least 28 after dividing the exponents by their common spacing. The [degree-through-27 replay](six-tap-primes.md) covers 18,572,384 support and coefficient inputs. The [ternary trinomial theorem](ternary-trinomials.md) forces prime five for aligned trinomial filters. The same prime restriction holds for two translates of a three-point arithmetic progression with arbitrary occupied coefficients.
 
 ## Length 164 and descent at all odd multiples of four
 
-**Two multiplicity patterns remain at 164.** The [preprint](length164/descent.pdf) proves that for odd $m$, if both agreement masks of a length-$4m$ pair have equal or complementary halves, a binary pair exists at $2m$. The signed norm also forces exact multiplicity sums at every self-reciprocal irreducible divisor of $J_{4m}$. At 164 the [exhaustive computation](length164/split.md) excludes $(4,1)$ in both factor orders. Of 4,328 ordered mask pairs, 4,094 descend to length 82 and Lean checks all 234 other sign exclusions. The traversal and the full descent remain outside Lean. [LaTeX](length164/descent.tex) · [arXiv source ZIP](length164/descent-arxiv.zip) · [Remaining cases](length164/README.md)
+The [complete exclusion](length164/) uses both agreement masks, obtained by comparing the first row with the second in forward and reversed order. The two remaining multiplicity patterns from the [earlier scan](length164/split.md) were exhausted in both factor orders. Separate traversals indexed by opposite masks recover the same 303 nonregular balanced pairs. The 18 higher-multiplicity cases add 2,332. The [sign certificates](length164/certified/signs.tsv) exclude 2,622 by parity, 12 modulo eight and one by the forced sum $-72$ at lag four.
+
+The [descent preprint](length164/descent.pdf) proves that, for odd $m$, if both agreement masks of a length-$4m$ pair have equal or complementary halves, a binary pair exists at $2m$. The signed norm forces exact multiplicity sums at every self-reciprocal irreducible divisor of $J_{4m}$. [LaTeX](length164/descent.tex) · [arXiv source ZIP](length164/descent-arxiv.zip)
+
+[Lean 4](lean/Search164.lean) derives the normalized reduction to length 82 or one of the 22 nonregular cases, including the polynomials and quotient equations. Lean separately checks all 2,635 sign exclusions in both orders and all 76 cases in a new replay at 82. Exhaustive native coverage remains outside Lean. [Commands and scope](length164/reproduction.md)
 
 The [affine multiplier exclusion](length164/affine-multipliers.md) applies independently at 164, 202 and 226. [At every odd half-length greater than one](odd-affine-symmetry.md), both agreement masks have the same signed affine symmetries. At 202 and 226 only the identity and the complementing mirror can occur. At 164 an agreement mask admits [no integral-center reflection](length164/integer_reflection.md). At 178, 202 and 226 the [antipodal-pattern search](length178/README.md) excludes every nonidentity odd-order affine symmetry of either row’s antipodal products, allowing every center. At every odd half-length greater than one, either row’s [antipodal products differ from their reversal](antipodal-asymmetry.md). The [half-shift enumeration](length164/half_reflection.md) rules out every nonzero cyclic translation preserving or complementing either selector. Both selectors take both values in [each residue class modulo four](length164/residue_four.md). At odd half-length the [field trace criterion](antipodal-trace.md) characterizes the reversal differences compatible with the cyclic fold equations. At length 164 the antipodal-product reversal distance of either sign row belongs to $\{10,14,\ldots,74\}$. [Exact proof](length164/defect-lift.md). For even half-length, [palindromicity forces both agreement masks to repeat](even-half-antipodal.md).
 
@@ -42,7 +184,7 @@ At 136, the reciprocal-factor search covered 69,524,783,104 primitive assignment
 
 At 146, the exhaustive fold search covered 34,092,088,321 symmetry classes in 4,065 consecutive intervals. Its 71 surviving classes give 144 ordered agreement-mask pairs. The first sign-parity equations reject 140 and the modulo-eight test rejects four. The Lean kernel ties all 144 ordered rows in the archived table to proofs excluding the original binary inputs. The exhaustive traversal of orbit representatives and affine fibers used external code. An independent CPU implementation matched 1,912,602,624 ascending classes and 17,562,625 classes in three distant intervals. [Mathematical reduction and executable replay](length146/README.md) · [Certified intervals](certificates/146-checkpoints.tar.gz) · [Run receipt](certificates/146-run.json) · [Sign inputs](certificates/146-selectors.tsv) · [Lean scope](length146/sign-replay.md).
 
-Every positive length through 163 is now classified. Run `python3 finite_lengths.py 163 --rows` to print and directly verify witnesses at all 17 positive lengths in the range. The first unsettled candidate is 164. [Positive witnesses and range check](finite_lengths.py) · [Remaining length-164 branches](length164/README.md).
+Run `python3 finite_lengths.py 169 --rows` to print and directly verify witnesses at all 17 positive lengths in the range. The first unsettled candidate is 170. [Positive witnesses and range check](finite_lengths.py) · [Length-164 exclusion](length164/README.md).
 
 The odd-fold method independently reproduced the known exclusions at 58, 74 and 82.
 
@@ -50,9 +192,13 @@ The odd-fold method independently reproduced the known exclusions at 58, 74 and 
 
 For [two runs of agreement](two-intervals.md) and odd half-length $m$, a gap of $y$ positions passes the selector identity exactly when $y$ is odd and $4y$ divides $m-1$. At even half-length the partner selectors have an explicit periodic description. For odd half-length $m=4ky+1$ and $1\le k\le6$, [the sign classification](two-interval-rigidity.md) leaves only the length-10 and length-26 witnesses at $y=1$. For every fixed $k$, [an explicit upper bound](two-interval-operator.md) limits the possible odd gaps $y$.
 
-For the [near-interval agreement set](near-interval.md), the only lengths $2p$ with $p\ge2$ are **4, 10 and 26**. The proof works at every half-length and explicit pairs realize each exception.
+### A single reflected change
 
-A [centered swap from the alternating agreement set](near-alternating.md) occurs only at lengths 4 and 10 for half-length at least two. Moving any one even index to its reflection requires the half-length minus one to be a square.
+For length $2p$ with $p>1$, replace one site $i$ by $2p-1-i$ in the agreement set. Starting with the first $p$ positions gives only lengths **4, 10 and 26**. Starting with the even positions gives only **4 and 10**. For either shape, divisibility by 64 at every nonzero lag implies ordinary cancellation. The [preprint](swaps/swaps.pdf) determines every allowed displacement at moduli 8, 16 and 32 and counts the ordered pairs at modulus 16.
+
+The proof extends the [fixed-distance restriction](single-swap.md), the [unit displacement calculation](near-interval.md) and the [centered alternating case](near-alternating.md). It identifies the modulus-32 family of Eliahou and Kervaire in the first shape and gives a converse with the agreement set fixed. At length 52, displacement 13 gives 32 ordered pairs modulo 16. Every one has combined lag sum $-16$ at lag eight.
+
+[LaTeX](swaps/swaps.tex) · [arXiv source package](swaps/swaps-arxiv.zip) · [All 32 pairs](swaps/length52.txt) · [Independent checks and Lean proofs](swaps/)
 
 At every length greater than 10, [each residue modulo three must contain both an agreement and a disagreement](residue-three.md), including after reversal of either row. Lengths 4 and 10 realize the exceptions.
 
@@ -80,15 +226,15 @@ tectonic paper.tex
 
 The runs at primes 5 and 13 are controls. They recover the known primitive length-20 class and verify a regular length-52 pair. Both production runs close all residual sign cases. The manuscript gives the hypotheses and proof for the template reduction. [Published smaller-length classification](https://www.norbertwiener.umd.edu/crowds/documents/borwein_ferguson.pdf)
 
-[Mirror.lean](lean/Mirror.lean) proves the all-length mirror and evenness rules from the exact binary complementarity predicate. [OddFold.lean](lean/OddFold.lean) verifies the central-bit calculation in the cubic lift. [FromGolay.lean](lean/FromGolay.lean) now proves the ordinary selector polynomial identity directly from the original binary and complementary hypotheses at every length greater than one, building on [SelectorIdentity.lean](lean/SelectorIdentity.lean). [Length116.lean](lean/Length116.lean) checks the order of 2 modulo 29 and lag regrouping for two length-116 compressions. These proofs use standard Lean 4.19.0 foundations. The complete template derivation, exhaustive enumeration, and full finite nonexistence theorems remain outside the Lean proof. The manuscript discloses material AI use in line with [arXiv’s moderation policy](https://info.arxiv.org/help/moderation/index.html).
+[Mirror.lean](lean/Mirror.lean) proves the all-length mirror and evenness rules from the exact binary complementarity predicate. [OddFold.lean](lean/OddFold.lean) verifies the central-bit calculation in the cubic lift. [FromGolay.lean](lean/FromGolay.lean) now proves the ordinary selector polynomial identity directly from the original binary and complementary hypotheses at every length greater than one, building on [SelectorIdentity.lean](lean/SelectorIdentity.lean). [Length116.lean](lean/Length116.lean) checks the order of 2 modulo 29 and lag regrouping for two length-116 compressions. These proofs use standard Lean 4.19.0 foundations. The complete template derivation, exhaustive enumeration, and full finite nonexistence theorems remain outside the Lean proof.
 
-## Status checked 11 December 2026
+## Status checked 16 December 2026
 
-The [December 11 search and scope](length164/split.md#sources-and-status-on-11-december-2026) found no verified resolution of the unrestricted problem or of length 164.
+The [current source check](status-2026-12-16.md) and [15 December review](status-2026-12-15.md) located no verified prior resolution of the unrestricted question or independent earlier exclusion at 164. The [14 December review](status-2026-12-14.md) includes 212 and 244. The [12 December review](status-2026-12-12.md) records the earlier search. The [December 11 record](length164/split.md#sources-and-status-on-11-december-2026) documents the earlier boundary.
 
 The [research plan](../../RESEARCH_PLAN.md#m10) asks for a binary pair at positive length outside the products of 2, 10 and 26, or a universal proof of exclusion. Schmidt describes the known family and the finite exclusion in §5 of [Sequences with small correlation](https://arxiv.org/abs/1602.03722). Borwein and Ferguson carried out the [search through length 100](https://www.norbertwiener.umd.edu/crowds/documents/borwein_ferguson.pdf). Jedwab identifies 106 as the first open length in [What can be used instead of a Barker sequence?](https://www.sfu.ca/~jed/Papers/Jedwab.%20Barker%20Sequence%20Alternatives.%202008.pdf).
 
-A 3 December 2026 status check found no all-length resolution. Edmondson, Seberry and Anderson listed 146 and 164 among the unsettled binary aperiodic lengths in 1994. [Historical list, p. 353](https://doi.org/10.1090/S0025-5718-1994-1203733-8). Wang constructs binary pairs from known seeds, and the December half-compression result treats periodic pairs and the row sums of classical aperiodic pairs. [Wang](https://arxiv.org/abs/2606.17651) · [Half-compressions and joint realization](https://hexagonmath.org/2612.00077v1)
+A 3 December 2026 status check found no all-length resolution. Edmondson, Seberry and Anderson listed 146 and 164 among the unsettled binary aperiodic lengths in 1994. [Historical list, p. 353](https://doi.org/10.1090/S0025-5718-1994-1203733-8). Wang constructs binary pairs from known seeds, and the December half-compression result treats periodic pairs and the row sums of classical aperiodic pairs. [Wang](https://arxiv.org/abs/2606.17651) · [Half-compressions and joint realization](https://arxiv.org/abs/2612.04384)
 
 Searches for binary Golay lengths, aperiodic length 106, recent constructions and a proof of the length conjecture located no resolution of the exact question. The [length-90 construction](https://arxiv.org/abs/2408.15611) and the four [length-106 constructions of Wu and Peng, Theorem 1](https://hexagonmath.org/pdf/2611.01342v1) use periodic correlations. For a row of length n write C(k) for its ordinary, nonwrapping autocorrelation. At lag k between 1 and n−1 the periodic sum is C(k)+C(n−k). Cancellation of this sum allows its two terms to be nonzero. The exhaustive aperiodic exclusion at 106 is consistent with the periodic examples.
 
@@ -178,4 +324,4 @@ python3 roots.py
 
 [Golay.lean](lean/Golay.lean) states the full question as a proposition and verifies the inverse affine index, a failing lag of each raw pair, and the pruning lemma for every row length. It also checks the arithmetic restriction on layer sums given the two spectral identities, the layer-sum equations and parity. The deduction of those hypotheses from complementarity is proved above. Its kernel proofs use standard Lean foundations. The reported axiom dependencies are propext, Quot.sound and, for the layer arithmetic, Classical.choice. The C++ branch enumeration and spectral arithmetic run separately. The later fold search covers all rows at 106. An all-length nonexistence proof would additionally need a uniform restriction or a complete descent to the generating lengths.
 
-Nazeeh Abdul-Hadi selected the problem, directed the investigation and specified the exact verification and publication criteria. OpenAI Codex conducted the literature check, developed the partial arguments, wrote and executed the search and formalization, and drafted this record. The four periodic constructions belong to Wu and Peng.
+The four periodic constructions belong to Wu and Peng.

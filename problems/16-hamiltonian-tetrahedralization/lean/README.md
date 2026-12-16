@@ -1,5 +1,45 @@
 # Cone duals and the moment-curve subfamily
 
+## A triangulated inner polygon
+
+[PolygonSelection](PolygonSelection.lean) verifies the induction on arbitrary ordered polygon decompositions and all comparisons for the 79-row invariant. [Preprint](../inner-polygon.pdf) · [Independent checks, build commands and scope](../polygon/)
+
+## Pendant cycles
+
+[RimLadders](RimLadders.lean) verifies the arbitrary-length two-row traversal, including coverage, uniqueness and the endpoint computations. [RimAngles](geometry/RimAngles.lean) proves the planar coordinate tests and supporting-line inequalities. [Preprint](../pendant-cycles.pdf) · [Build commands and scope](../pendant/)
+
+## Vertex insertion
+
+[FanLoss](FanLoss.lean) proves the four-region obstruction and the cost inequalities for path duals. [FanTransfer](FanTransfer.lean) checks the signed boundary transitions, their telescoping sum and the count for arbitrary even fan lengths. The geometric interpretation remains a written proof. [Paper](../fan-insertion.pdf) · [Scope and commands](../insertion/)
+
+## Repairing a punctured traversal
+
+[ThreeStarTemplates](ThreeStarTemplates.lean) checks 16 signed replacements and the cyclic charge assignments. [ThreeStarGeometry](geometry/ThreeStarGeometry.lean) verifies real determinant comparisons. [ThreeStarBase](ThreeStarBase.lean) proves completeness of the path search for the encoded relation. [ThreeStarCensus](ThreeStarCensus.lean) assembles the four exact filling counts, both impossibility results and all three lower bounds. [Paper](../punctured-traversals.pdf) · [Build commands, scope and independent checks](../punctures/)
+
+## Two interior sites and insertion
+
+[NeighborRoutes](NeighborRoutes.lean) checks 908 path systems. [NeighborExclusion](NeighborExclusion.lean) computes the two supports, full cone orders, 18-list census and three exclusions, importing [StarRoutes](StarRoutes.lean). [SectorExtension](SectorExtension.lean) checks the order and endpoint counts for arbitrary lengths. [NeighborGeometry](geometry/NeighborGeometry.lean) proves the sign alternatives and real-coordinate inequalities. [Paper](../neighboring-stars.pdf) · [Build commands, scope and independent checks](../neighbors/)
+
+## Pentagonal passages and five-connected spheres
+
+[PentagonPatch.lean](PentagonPatch.lean) reads [the 41-triangle disk](../pentagons/patch.json) and checks the 51 path systems, coverage of the five cyclic spoke choices, degree data and numerical consequences of the component count and the path-partition inequalities. Use Lean 4.19.0 from here with `-s 40000`. The [paper](../five-connected.pdf) gives the geometric and topological arguments. [Construction and independent integer example check](../pentagons/)
+
+## Paths through an edge star
+
+[StarSpine.lean](StarSpine.lean) proves the two universal arc bounds in the rooted-tree word model. [StarRoutes.lean](StarRoutes.lean) proves soundness and completeness for its path recursion and checks the exceptional hexagon and seven-port obstruction. [StarGeometry.lean](geometry/StarGeometry.lean) gives four real-coordinate lemmas on ears and projections. The transfer between the geometric and discrete models is a written proof in the [paper](../star-routing.pdf). [Commands, input checks and limits](../stars/)
+
+## Four contacts with coplanarities
+
+[FlatSigns.lean](FlatSigns.lean) checks the sign deductions and positive orders in the [four-contact classification](../four-passages.pdf), including the 214 polygonal replacements. [FlatExclusion.lean](FlatExclusion.lean) checks the seven restricted censuses and the resulting augmented dual tests. Use Lean 4.19.0 with `-s 40000` from here. [FourContactGeometry.lean](geometry/FourContactGeometry.lean) uses the pinned mathlib revision for the real-coordinate separation, feasibility and determinant lemmas. [Replay and limits](../flat/)
+
+## Gluing along triangular sections
+
+[SectionRouting.lean](SectionRouting.lean) reads the [21 positive rows](../sections/routes.txt) and checks the labels, signed incidence and traversal conditions, the symmetry reduction and the supporting-plane tests on the maximal exceptional example. [SectionExclusion.lean](SectionExclusion.lean) computes the 85-filling census and the degree and connectivity checks for the four prescribed exterior arcs. Run both from here with Lean 4.19.0 and `-s 40000`. The implications from signs to geometry, completeness argument for the recursion and gluing theorem are proved in the [paper](../section-routing.pdf). [Scope and replay](../sections/)
+
+## Cycle covers with coplanarities
+
+[SectorCharges.lean](SectorCharges.lean) checks the four-sector local bounds, the alternatives at the two other corners of an interior triangle, and the numerical reserves used in the [cycle-cover theorem](../cycle-covers.pdf). [CoversNine.lean](CoversNine.lean) computes the supporting facets of the nine-vertex example and verifies the failed coloring tests at all apices, signed face incidences, volumes and the ten-cell cycle. Run with Lean 4.19.0 and `-s 40000`. The proof of the global construction, the interpretation of the geometric checks and the parity factor argument remain in the paper. [Independent replay](../covers/)
+
 ## The 157-tetrahedron cycle on the 84-vertex realization
 
 Run `lean Cycle84.lean` from this directory with Lean 4.19.0. At elaboration the file reads the [published cycle](../gluing/cycle.json) into a closed Lean list. It serializes that list back to the original spelling and compares all 2,728 bytes, including the trailing line feed. The input's SHA-256 is `83b70434a73db735e7c134b6dcca7fbb29ed49379cce195d2c64ebfaf4134ef2`.
@@ -227,3 +267,32 @@ From this Lean directory compile `lean -o OctahedralExitPaths.olean OctahedralEx
 ## Angular packing for marked vertices
 
 Run `lake env lean OwnerMeridians.lean` in the pinned geometry project. The kernel proves strict chord intersection and its barycentric lift, the finite disjoint-interval budget, the narrow/wide count, the planar determinant identity in edge-aligned coordinates, and the final count implication. The convex meridian section, the geometric interpretation of disk transitions, strip area, construction of strictly convex panels and the recursive longest-path bound are written proofs. The exact vertex and facet checks are in the linked Python scripts. [Unbounded hitting number](../simple/unbounded-owners.md) · [Longest-path fraction](../simple/owner-shortness.md)
+
+## Noncofacial vertices and prescribed pentagonal contacts
+
+Use the pinned Lean 4.19.0 toolchain in this directory.
+
+```sh
+lean RadialSix.lean
+lean StripRouting.lean
+lean -s 30000 TwoCuts.lean
+```
+
+* [RadialSix](RadialSix.lean) proves the finite length, parity and chord alternatives for an excursion from a radial six-cycle, given the distance and incidence constraints in the [apex proof](../noncofacial.pdf). The planar separation and the replacements of paths across faces are written arguments.
+* [StripRouting](StripRouting.lean) proves a ranking for the two-row return route of arbitrary positive length and two path impossibilities for the abstract adjacency data in the [aligned family](../pentagonal-strips.pdf). The necessary tags and restrictions are derived from the geometric fillings in the paper.
+* [TwoCuts](TwoCuts.lean) checks the actual lists for Example 4.3 of the apex paper, cyclic adjacency, determinant data and equality of signed face chains. Its three audited theorems have empty axiom lists. The [integer checker](../routing/verify.py) separately checks supporting faces, intersections and failure of the original cone.
+
+The remaining audited declarations use only subsets of `propext`, `Classical.choice` and `Quot.sound`. No problem-specific axiom or unfinished proof is used. These checks leave the general geometric theorems, graph partition result and enumeration to the written proofs. See the [reproduction notes](../routing/).
+
+## Single-vertex and double-vertex deletion
+
+From this directory with Lean 4.19.0 run
+
+```sh
+lean CapTree.lean
+lean -s 40000 DoubleCap.lean
+```
+
+[CapTree](CapTree.lean) gives the structural proof that failure on the three child slots at a root is equivalent to the alternating forced pattern, for every finite rooted triangle tree. Its two audited theorems use `propext`, `Classical.choice` and `Quot.sound`. [DoubleCap](DoubleCap.lean) uses kernel reduction for 64 assignments in each of three quadrilateral configurations. The checks bind each path partition to explicit cells and contacts encoded as subsets of the six labels. They check coverage, distinctness, all face incidences, distinct terminal labels and the six outer bits. The three tables use only `propext`. The two-cell propagation step has an empty axiom audit. The files contain no unfinished proofs or additional axioms.
+
+The correspondence with geometric deletions, the existence and completeness of the angular seams, the counting and coloring arguments, and the all-order degree and gluing theorems are written mathematics. The [exact programs](../joint/) check the examples independently. The global conclusion is a degree condition and does not require the selected graph to be connected.

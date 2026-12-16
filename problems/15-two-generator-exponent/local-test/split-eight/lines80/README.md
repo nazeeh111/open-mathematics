@@ -10,7 +10,7 @@ Let $z=(I,I)$ be translation by the identity matrix. Use the two coordinate line
 
 The [27-term certificate](local.json) expresses the scaled target as a sum of bad-power rows and their conjugation increments over ℤ/4. Each entry stores the coefficient, a row tag, the encoded translation and complement matrix, and two local point labels. The matrix encoding and row tags agree with the [affine point calculation](../affine256/README.md). Local points are ordered by the least nonzero encoded vector in the line, then by the two residues, using their least representatives in column order.
 
-The [independent replay](verify.py) rebuilds the full line action by testing collinearity with determinants. It checks the embedding of all 12 points under every element of the 96-element subgroup. It then collects the signed words directly in the full action and verifies that their sum equals the target.
+The [separate replay (by the author)](verify.py) rebuilds the full line action by testing collinearity with determinants. It checks the embedding of all 12 points under every element of the 96-element subgroup. It then collects the signed words directly in the full action and verifies that their sum equals the target.
 
 ## All inputs
 

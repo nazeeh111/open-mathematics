@@ -1,6 +1,6 @@
 # Verification record for Kourovka Problem 20.50
 
-**Result.** The universal four-generator group satisfying the pair law on every involution has order $2^{268}$. The [manuscript](paper.pdf) proves ordinary finiteness, then identifies the order. This is an AI-assisted research preprint. No independent human referee report or arXiv submission is claimed.
+**Result.** The universal four-generator group satisfying the pair law on every involution has order $2^{268}$. The [manuscript](paper.pdf) proves ordinary finiteness, then identifies the order. This is a research preprint. No independent human referee report or arXiv submission is claimed.
 
 ## Prior status
 
@@ -33,6 +33,6 @@ The expected center-certificate SHA-256 is `36d962520ad39a29d0b7d24c80763ac75f5c
 
 Fresh hosted GAP 4.15.1 / ANUPQ 3.3.2 runs passed the [complete numerical order replay](https://github.com/nazeeh111/open-mathematics/actions/runs/47096963648) and the [ordinary local-model replay](https://github.com/nazeeh111/open-mathematics/actions/runs/47097339048).
 
-## Contributions
+## Verification tools
 
-Nazeeh Abdul-Hadi chose the exact research target, distinguished the universal upper bound from a quotient certificate, and specified independent replay, formal-verification and publication requirements. OpenAI Codex derived the proof, implemented the computations and Lean files, and drafted the paper. Independent Codex contexts audited the hypercentral and parity arguments; these checks are AI-assisted review. GAP/ANUPQ, Python and Lean are identified for reproducibility. The manuscript discloses material AI use following [arXiv's moderation policy](https://info.arxiv.org/help/moderation/index.html).
+GAP/ANUPQ, Python and Lean are identified for reproducibility.

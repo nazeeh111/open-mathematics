@@ -1,0 +1,378 @@
+\subsection{When all exponents agree}\label{sec:direct}
+
+We finish the proof by classifying the Latin tables in which
+all exponents agree. This step holds without any restriction
+on imbalance.
+
+\begin{theorem}\label{th:pure}
+For every prime $p\ge7$, suppose that
+$P(r,s)=F_{b_s}(u_s r)$, with $u_s\in\F_p^*$, is Latin.
+Then all the $b_s$ are equal and the $u_s$ are distinct.
+The same holds with $r^{-1}$ in place of $r$ throughout.
+\end{theorem}
+
+At $p=5$, taking all four pairs $(b_s,u_s)$ in
+$\{0,4\}\times\{2,3\}$ gives a Latin table with two shifts,
+as one checks by substitution.
+
+The proof is independent of the preceding asymptotic estimates.
+We first analyze gaps between successive deletion ranks. Power
+sums then reduce the problem to cosets of a common subgroup.
+The key count is a matching bound on collisions before deletion.
+
+\begin{proof}[Proof of Theorem~\ref{th:pure}]
+Inverting all rows if necessary, take the exponent to be one.
+We may suppose $p\ge23$. For $p=7,11,13,17,19$ a small exhaustive
+check gives respectively $7,11,13,17,19$ covers up to column
+order, all supplied by the common shifts. Here and below the
+finite checks are in \texttt{direct.py}. To reproduce this one,
+make one set
+\[
+ \{(r,F_b(ur)):r\in\F_p^*\}
+\]
+for each of the $p(p-1)$ choices of $(b,u)$. Starting with all
+$(p-1)^2$ row-rank pairs uncovered, choose an uncovered pair with
+the fewest available sets containing it. Branch over exactly these
+sets, covering the chosen set and discarding every set meeting it.
+Count one cover when no pair remains. This counts each cover once,
+since exactly one of its sets contains the chosen pair.
+
+For $0\le j<p$ set
+\[
+ z_j=4 W^{-1}(j)+1=(-1)^j(2j+1)\in\F_p .
+\]
+For each shift $b$, let $A_b$ be the set of $1/(4u_s)$ in
+columns of shift $b$. Repetitions within a set are impossible.
+For rank $j$, $0\le j\le p-2$, the row labels at that rank must
+partition $\F_p^*$ as
+\begin{equation}\label{eq:partition}
+ \bigcup_{b>j}(z_j-z_b)A_b\ \cup\
+ \bigcup_{b\le j}(z_{j+1}-z_b)A_b .
+\end{equation}
+This follows from undoing deletion in each column. Call a shift
+occupied if $A_b\ne\varnothing$. Suppose there are at least two
+occupied shifts.
+
+For occupied $b<c$ write $d=c-b$. By \eqref{eq:partition},
+the ratio set $A_c/A_b$ is contained in
+\begin{equation}\label{eq:allowed}
+ S_{bc}=\{1\}\cup\left\{\frac{z_j-z_b}{z_j-z_c}:b<j<c\right\},
+ \qquad |S_{bc}|=d .
+\end{equation}
+Indeed all ratios obtained at indices outside $[b,c]$ are
+forbidden, and the fractional linear map in this formula is
+bijective on the projective line. At the indices $b\le j<c$
+the ratios $(z_{j+1}-z_b)/(z_j-z_c)$ are also forbidden.
+In particular each of $|A_b|,|A_c|$ is at most $d$.
+
+Let $m\ge1$ be the least integer for which the quantities
+$w_b=\sum_{v\in A_b} v^m$ are not all zero.
+By Newton's identities $m\le |A_b|$ for every occupied shift.
+Indeed vanishing through degree $|A_b|$ would force the product
+to vanish. In particular $2m\le p-1$. Taking the $m$th powers
+in \eqref{eq:partition} and summing gives zero at every rank.
+The polynomial $P(X)=\sum_b w_b(X-z_b)^m$ is nonzero. Otherwise
+subtract the value at $z_j$ from the rank equation in succession
+for $j=0,\ldots,p-2$. This gives
+$w_j(z_{j+1}-z_j)^m=0$ once all earlier weights vanish.
+The last weight must then vanish as well.
+
+Consider consecutive occupied shifts $b<c$. Write
+$P=U+V$ with $V$ the terms from shifts at most $b$. For
+$b\le j<c$,
+\begin{equation}\label{eq:cutpoly}
+ U(z_j)+V(-z_j-2(-1)^j)=0 .
+\end{equation}
+If $d\ge2m+1$, one parity gives $m+1$ roots, so its
+polynomial vanishes. The other has the same leading coefficient
+in degree $m$ and at least $m$ roots, so also vanishes.
+Consequently $V$ has period $4$ and is constant since
+$m<p$. This makes $P=0$, a contradiction. Thus $d\le2m$.
+
+Write $n=p-1$, let $b_1<\cdots<b_k$ be the occupied shifts,
+and set $r_i=|A_{b_i}|$, $d_i=b_{i+1}-b_i$. Thus
+\begin{equation}\label{eq:gapsizes}
+  m\le \max(r_i,r_{i+1})\le d_i\le 2m,\qquad
+  \sum_i r_i=n .
+\end{equation}
+A gap $d=d_i$ with $r_i=r_{i+1}=d$ is very restricted.
+Write $b=b_i,c=b_{i+1}$. Then $A_c/v=S_{bc}$ for every $v\in A_b$.
+Thus $S_{bc}$ is preserved by a subgroup of size at least $d$, and is itself a
+subgroup since it contains one and has size $d$. Inversion in
+this subgroup reflects the interior points $z_j$, $b<j<c$,
+about $(z_b+z_c)/2$ by \eqref{eq:allowed}. Hence
+\[
+ 2\sum_{b<j<c} z_j=(d-1)(z_b+z_c).
+\]
+For odd $d$ this gives $(d-1)(d+1)=0$ in $\F_p$, so $d=1$.
+For even $d$ it gives $d(2b+d+1)=0$, so $b+c=p-1$.
+In particular there is at most one such gap of size greater
+than one.
+
+\medskip\noindent\emph{Excluding the first two moments.}
+Suppose $m=1$, $P(X)=AX+B$. With $U_j=\sum_{b\le j} w_b$,
+the rank equation gives
+\[
+ U_j=\frac{P(z_j)}{z_j-z_{j+1}}=
+ \frac A2+\frac{(-1)^j B-A}{4(j+1)}
+ \quad (0\le j\le p-2).
+\]
+Differencing gives $w_j=(A+Bz_j)/(4j(j+1))$ for
+$1\le j\le p-2$, and the endpoint weights are $(A+B)/4,(A-B)/4$
+respectively. At most one weight vanishes. Since there are only
+$p-1$ columns, every occupied shift has a singleton set and there
+are four consecutive occupied shifts. By \eqref{eq:allowed}
+their sets are equal. But for the first and last shifts $b,b+3$
+the forbidden ratio at $j=b+1$ is one.
+
+Suppose $m=2$, $P(X)=AX^2+BX+C$, and let
+$V_j(X)=\sum_{b\le j}w_b(X-z_b)^2$. The rank equation gives
+\[
+ -\frac{P(z_j)}{2(z_j-z_{j+1})}
+   =\sum_{b\le j} (z_b+(-1)^j)w_b ,
+\]
+by taking the difference of $V_j$ at $z_j,z_{j+1}$.
+For $2\le j\le p-2$, compare this with the equation at $j-2$.
+The right sides are equal exactly when
+$(j+1)w_j=(j-1)w_{j-1}$, hence exactly when both weights vanish
+by the gap bound. The left sides are equal exactly when
+\[
+ 4A(j^2-1)=A+C-(-1)^jB .
+\]
+If $A=0$ and this holds on one parity, all the corresponding
+adjacent pairs of weights vanish. Two successive such pairs
+give a vanishing pair of the other parity between them,
+forcing $B=C=0$. Thus if $A=0$ there are no such indices.
+If $A\ne0$ there is at most one per parity, since $j,p-j$
+have opposite parities. Each gap of size at least three gives
+at least one index with both weights zero. There is at most
+one gap of size two, by \eqref{eq:gapsizes} and the restriction
+just proved for equal sizes. Thus $k\le4$ and $n\le16$,
+a contradiction.
+
+\medskip\noindent\emph{Reduction to cosets.}
+Now use the \emph{first} gap $b<c$, so $V(X)=w_b(X-z_b)^m$.
+We show that $d=2m$ is impossible, now that $m\ge3$. Put
+$\eta=(-1)^b$, $t=2b+1$, $L(X)=U(\eta X)$ and $w=\eta^m w_b$.
+The two polynomials
+\[
+ L(X)+w(-X\mp 2-t)^m
+\]
+have as roots $t+4i$ and $-t-2-4i$ respectively, for
+$0\le i<m$. Their common degree-$m$ coefficient is nonzero,
+since otherwise both polynomials vanish as before. Subtract
+the two factorizations. With $Y=X+1$, the right side is
+proportional to
+$\prod_{i=0}^{m-1}(Y-t-1-4i)-\prod_{i=0}^{m-1}(Y+t+1+4i)$.
+There is no term $Y^{m-2}$. The left side has coefficient
+$4(-1)^m w m(m-1)(t-1)$ there. Also $w\ne0$, since otherwise
+$L$ would have $2m$ distinct roots. Thus $t=1$.
+Putting $Y=2Z$ makes
+\[
+ (Z+1)^m-(Z-1)^m,\qquad
+ \prod_{i=0}^{m-1}(Z-2i-1)-\prod_{i=0}^{m-1}(Z+2i+1)
+\]
+proportional. But the ratios of coefficients in degrees $m-3$
+and $m-1$ are respectively $\binom m3/m$ and
+$e_3(1,3,\ldots,2m-1)/m^2$, where $e_3$ is the elementary
+symmetric polynomial. The second minus the first is
+$(m-2)^2(m^2-1)/6$, by the first three power sums.
+This is nonzero for $3\le m\le(p-1)/2$.
+
+The same argument applied after rank reversal excludes a final
+gap of size $2m$ as well. Reversal preserves $m$, since it negates
+the multipliers and reflects the shifts.
+
+Whenever $d=c-b<2m$ for two successive occupied shifts, each
+$A_c/v$ for $v\in A_b$ lies in $S_{bc}$ and its first $m-1$
+power sums vanish. Its complement in $S_{bc}$ has fewer than $m$
+elements and power sums independent of $v$ through degree $m-1$.
+Newton's identities determine this complement. Hence $A_c$ is
+invariant under the subgroup generated by the ratios of $A_b$,
+of order at least $|A_b|$. Interchanging the sets and using
+$S_{bc}^{-1}$ gives the reverse inequality on their sizes.
+Thus the sets are cosets of the same subgroup, of size $r$
+say. In the first gap this gives $r=m$. Otherwise $w_{b_1}=0$
+by summation on a coset of size greater than $m$.
+Equation~\eqref{eq:cutpoly} would then give more than $m$
+roots of $P$. Similarly $r_k=m$.
+
+In fact no gap has size $2m$. Indeed
+\[
+ \sum_{i<k}\left(d_i-\frac{r_i+r_{i+1}}2\right)\le m .
+\]
+Each summand is nonnegative. The first gap of size $2m$,
+if any, has left size $m$ by propagation through shorter gaps.
+The last such gap has right size $m$. These two ends alone use
+the entire allowance, since each summand is the sum of the
+two half-differences from the end sizes. Thus the first and
+last gaps, which are shorter, are two distinct gaps with both
+sizes equal to their gap. This was excluded above.
+
+We have proved that $n=km$ and every $A_{b_i}$ is a coset of
+the subgroup $H$ of order $m$. In particular all gaps are in
+$[m,2m-1]$, and a gap equal to $m$ must have endpoints summing
+to $n$.
+
+\medskip\noindent\emph{A matching at each rank.}
+At index $j$ before deletion, consider the cosets
+\[
+  (z_j-z_{b_i})A_{b_i}\qquad (b_i\ne j).
+\]
+They are disjoint on the left of $j$, by the rank equation
+at $j-1$, and disjoint on the right by that at $j$.
+At the endpoints one side is empty. Thus coincidences form
+a matching from the left side to the right side.
+For any two shifts $b<c$ their cosets coincide at exactly
+$m-\ind_{\{A_b=A_c\}}$ indices $j$. Indeed their ratio set
+is a coset of size $m$ in \eqref{eq:allowed}, and only the
+ratio one has no finite preimage. Let $s$ count the pairs
+with equal cosets $A_b=A_c$. Summing the matching bounds gives
+\begin{equation}\label{eq:collision}
+ \binom{k}{2}m-s
+   \le \sum_{i<k}\min(i,k-i)d_i-\lfloor k/2\rfloor .
+\end{equation}
+Here each open gap contributes $\min(i,k-i)(d_i-1)$,
+and each occupied index contributes at most $\min(i-1,k-i)$.
+
+Replacing the widths by $m$, then using the middle weight
+$\lfloor k/2\rfloor$ for the at most $m$ remaining steps,
+we obtain
+\[
+ m\left(\binom{k}{2}-\lfloor k^2/4\rfloor-\lfloor k/2\rfloor\right)
+ \le \binom{k}{2}-\lfloor k/2\rfloor .
+\]
+For $k=2t+1\ge5$ this gives $m\le2t/(t-1)$, and for
+$k=2t\ge6$ it gives $m\le2(t-1)/(t-2)$.
+For $k\ge9$ these bounds are less than three. For
+$5\le k\le8$ they contradict $km=p-1$ with $p\ge23$ prime.
+
+Write $e=b_1+n-b_k$ in the next two cases.
+Suppose $k=3$. Then $m$ is even and $-1\in H$. The difference between the right
+and left sides of \eqref{eq:collision} is $s-1-e\le2-e$.
+Within the first open gap, a matching of size one is impossible
+at index $j$ if
+\[
+  (z_j-z_{b_1})H=(z_{j+1}-z_{b_1})H .
+\]
+Indeed the right side, multiplied by a representative of
+$A_{b_1}$, is already disjoint from the other cosets at $j$
+by \eqref{eq:partition}. If $b_1=0$, this costs at least
+three matches, at $j=1,3,5$, since $m\ge8$. Similarly $b_k=n$
+is impossible by reversal. Thus $b_1=1$, $b_k=n-1$ and there
+is no slack. For $j=b_1+1,\ldots,b_1+6$ the successive
+$z_j-z_{b_1}$ are, up to sign and a common factor,
+\[
+ 2,\ 1,\ 3,\ 2,\ 4,\ 3 .
+\]
+Neighbors must be in different cosets. In a quotient of order
+three this forces $1,2,3$ into three different cosets and $4$
+into the coset of $1$. But then $2$ would also be in that coset, since its square is.
+
+Suppose $k=4$. The first and last gaps are at least $m+1$,
+since a symmetric gap of width $m$ would leave too little
+room for the other two. Hence the right side of
+\eqref{eq:collision} is
+\[
+ 8m-2e-d_1-d_3-2\le6m-4-2e .
+\]
+Thus $s\ge4$, which requires all four cosets to be equal.
+Consequently $e\le1$, and by reversal take $b_1=0$.
+Write $d=d_1$, so $m+1\le d\le m+3$ and $H\subset S_{0d}$.
+At most three interior points $z_j$, $0<j<d$, can fail to be
+reflected to another interior point by
+$z\mapsto z_0+z_d-z$, since inversion preserves $H$.
+But if $d$ is odd all the even interior indices fail, and
+if $d$ is even all the odd ones fail. Indeed using the integer
+values $z_j=(-1)^j(2j+1)$, the indicated reflections fall
+outside the range of the interior points. Congruence modulo
+$p$ cannot help, since all the $z_j$ are one modulo four
+and the discrepancy in $z_0+z_d=z_j+z_\ell$ has magnitude
+less than $4p$. Here $m\ge7$, so there are at least four
+failures, a contradiction.
+
+\medskip\noindent\emph{Two shifts.}
+It remains to handle $k=2$. Now $H$ is the subgroup of squares
+and $\lambda$ denotes the quadratic character with $\lambda(0)=0$.
+For $b=b_1<c=b_2$ the two words
+\[
+ \left(\lambda(z_{j+\ind_{\{j\ge b\}}}-z_b)\right)_{j=0}^{p-2},
+ \quad
+ \left(\lambda(z_{j+\ind_{\{j\ge c\}}}-z_c)\right)_{j=0}^{p-2}
+\]
+must coincide up to a common sign by \eqref{eq:partition}.
+
+This forces two different segments of
+$\lambda(1),\ldots,\lambda(p-1)$ of length at least $(p-1)/4$
+to agree up to sign. Indeed the arguments outside $[b,c]$ are
+$z_j-z_b,z_j-z_c$ before deletion. The prefix of $b$ values of
+$z_j$ is a single arithmetic progression of step four as a set,
+and so is the suffix of $p-1-c$ values, by reflection. Inside the
+gap use $b\le j<c$ and separate the two parities. On each,
+$z_j$ runs through a progression of step $\pm4$, and the arguments are
+$-z_j-2(-1)^j-z_b,z_j-z_c$. Their zeros are different. In fact
+$z_b+z_c$ is not $\pm2$ in $\F_p$. For odd $d=c-b$ this follows
+from $1<d<p-1$. For even $d$, the odd integer $b+c+1$ is
+strictly between $1$ and $2p-1$ and cannot be $p\pm1$.
+The four progression lengths sum to $p-1$. In the longest one,
+dividing each argument by its slope gives two distinct translates
+of a consecutive segment of integers, both avoiding zero.
+
+Here is an elementary bound on $p$ arising from such a coincidence.
+Put
+\[
+ f(x)=\lambda(x/(x+1)),\qquad
+ C(u)=\sum_{x\in\F_p} f(x)f(x+u)
+\]
+with $f(-1)=0$. For $u\ne0$ the substitution
+$y=x(x+u+1)/u$ gives
+\[
+ C(u)=-1+\lambda(u)\sum_y f(y)
+                  \lambda\left(y+\frac{(u+1)^2}{4u}\right).
+\]
+Indeed $y+1=(x+1)(x+u)/u$, the quadratic has the indicated
+root count $1+\lambda(u)\lambda(y+(u+1)^2/(4u))$, and
+$\sum f=-1$. Since distinct translates of $\lambda$ have
+inner product $-1$, by taking the ratio of their arguments,
+\[
+ \sum_t\left|\sum_y f(y)\lambda(y+t)\right|^2=p(p-2)-1 .
+\]
+Each $t=(u+1)^2/(4u)$ occurs at most twice.
+Using $\sum_{u\ne0}C(u)=1-(p-2)$ and $C(0)=p-2$, we obtain
+$\sum_u |C(u)|^2\le3p^2$. The squared modulus of an
+unnormalized additive Fourier coefficient of $f$ is a Fourier
+coefficient of $C$. By Cauchy--Schwarz the former coefficient of
+$f$ has modulus at most $(3p^3)^{1/4}$.
+
+The product of the two translated characters is $f$ after an
+invertible affine change of variable. It is constant of modulus
+one on an interval of length $L\ge(p-1)/4$. Put $u=\lceil L/2\rceil$.
+A translate of the sums $i+j$ for $0\le i,j<u$ lies in this
+interval. Summing the product over these sums with multiplicities,
+Fourier inversion and Parseval for the interval of size $u$ give
+\[
+ u^2\le (3p^3)^{1/4}u .
+\]
+Thus $(p-1)^4\le 12288p^3$ and $p<12300$.
+
+For completeness the remaining check uses only binary words.
+For each prime $37\le p<12300$, mark the nonzero squares
+in the list $1,\ldots,p-1$ by ones and the rest by zeros.
+Put $l=\min(64,\lceil(p-1)/4\rceil)$. Replace each length-$l$
+substring by the smaller of itself and its bitwise complement
+in lexicographic order. Counting distinct results gives $p-l$
+in every case, ruling out the required coincidence. This checks
+$8{,}331{,}122$ windows over $1{,}459$ primes. At $p=23,29,31$
+use the deletion words displayed above instead. Normalizing each
+word to start with $+1$ gives $p$ distinct results for the $p$
+shifts in each case. This excludes the last possibility and
+proves Theorem~\ref{th:pure}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:rigidity}]
+Take $R=0$ in Proposition~\ref{prop:orients}. Eventually all
+exponents agree, so Theorem~\ref{th:pure} forces a common shift
+and distinct multipliers. Finally the single-shift upper bound
+is $o(p^3)$, so a sequence of minimizing squares in the larger
+family satisfies the hypothesis.
+\end{proof}

@@ -27,11 +27,11 @@ The two length-15 witnesses are `ABCDAECBADCEABC` and `ABCDEBADCBEDABC`. Therefo
 
 ## Necessary length inequalities
 
-Run `python3 classify.py` for an independent calculation on abstract patterns. For every underlying pairing on two through ten positions, the script determines feasibility of the inequalities from equal pattern factors. For a repetition of a pattern factor `F` at start-to-start gap `G`, an image in a five-letter Dejean word must satisfy `|h(G)| >= 4 |h(F)|`. All letter images have positive length, and homogeneity allows the feasibility check to require lengths at least one. The script uses integer Fourier–Motzkin elimination. No pattern with one through four variable pairs passes the filter. Exactly 57 patterns with five pairs pass, and their printed names use order of first appearance. The feasible systems specify compatible length ratios.
+Run `python3 classify.py` for a separate calculation (by the author) on abstract patterns. For every underlying pairing on two through ten positions, the script determines feasibility of the inequalities from equal pattern factors. For a repetition of a pattern factor `F` at start-to-start gap `G`, an image in a five-letter Dejean word must satisfy `|h(G)| >= 4 |h(F)|`. All letter images have positive length, and homogeneity allows the feasibility check to require lengths at least one. The script uses integer Fourier–Motzkin elimination. No pattern with one through four variable pairs passes the filter. Exactly 57 patterns with five pairs pass, and their printed names use order of first appearance. The feasible systems specify compatible length ratios.
 
 The pairing enumeration and cut-number computation also show why a cut filter matters in a general search. Among the 945 pairings of ten positions, 14 have cut number six. The 57 pairings surviving the Dejean length inequalities all have cut number five.
 
-## Independent codebook verification
+## Separate codebook verification (by the author)
 
 From the problem directory, compile and run the second implementation of
 the finite check for the eleven-block codebook.

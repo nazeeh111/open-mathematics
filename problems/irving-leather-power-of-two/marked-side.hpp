@@ -76,6 +76,19 @@ void markedTail(const State &s,int remaining,int start){
     }
 }
 static int floorScore(int c){
+#ifdef CLASSIFY
+    static_assert(chainRank==3 || chainRank==4);
+    switch(c) {
+    case 14:return 74;
+    case 16:return 84;
+    case 18:return 96;
+    case 20:return 107;
+    case 22:return 118;
+    case 23:return 125;
+    case 24:return 125;
+    default:return 10000;
+    }
+#endif
     if(chainRank==2)return c==18?100:10000;
     switch(c){
     case 14:return 75;

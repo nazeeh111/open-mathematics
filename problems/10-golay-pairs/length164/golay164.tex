@@ -1,0 +1,675 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Z}{\mathbb Z}
+\title[Binary Golay pairs at length 164]
+{Binary Golay pairs do not exist at length 164}
+\author{Nazeeh Abdul-Hadi}
+\date{12 December 2026}
+\subjclass[2020]{Primary 05B20; Secondary 94A55, 11T06}
+\keywords{Golay complementary sequences, aperiodic autocorrelation, polynomial methods, exhaustive search}
+\begin{document}
+\begin{abstract}
+We prove that no binary Golay pair of length $164$
+exists. We require cancellation of the aperiodic autocorrelations
+at every nonzero lag separately. Factoring two agreement polynomials over the
+binary field reduces the problem to affine systems indexed by one
+of the two polynomials. We enumerate the four largest cases from
+both sides. The first traversal tests $3\cdot 2^{40}$ labels in
+these cases and the second tests $4\cdot 2^{40}$. Regular supports
+give descent to length $82$. There remain $2\,635$ pairs of masks
+for the sign test. We give lag certificates for all of them and
+check the sign exclusions in Lean~4. The exhaustive traversals
+are external computations. With the earlier finite exclusions,
+this classifies all positive lengths through $169$.
+\end{abstract}
+\maketitle
+
+\section{The length problem}
+For a real row $X=(x_0,\dots,x_{n-1})$ let
+\[
+ C_X(d)=\sum_{i=0}^{n-1-d} x_i x_{i+d}\qquad (0\le d<n).
+\]
+A binary Golay pair consists of two rows $X,Y$ in $\{-1,1\}^n$
+with $C_X(d)+C_Y(d)=0$ for every $1\le d<n$. Negative lags
+give the same equations by symmetry. The known constructions
+supply all lengths
+\begin{equation}\label{family}
+ 2^a10^b26^c,\qquad a,b,c\in\Z_{\ge0}.
+\end{equation}
+Whether there are any others is the binary length problem
+\cite{schmidt}. In particular, a periodic pair at length $164$
+is known \cite[Section~3.4]{dk}. Its periodic equations combine
+the terms at $d$ with those at $164-d$, allowing cancellations
+between these lags. We require each sum to vanish separately.
+
+\begin{theorem}\label{main}
+There is no binary Golay pair of length $164$.
+\end{theorem}
+
+\subsection{Earlier results}
+Eliahou, Kervaire and Saffari excluded lengths divisible by a
+prime congruent to $3$ modulo four \cite{prime} and developed
+polynomial methods for Golay pairs \cite{eks}. Borwein and Ferguson
+classified lengths through $100$, including the exclusion of $82$,
+and proved descent for regular agreement sets \cite{bf}. The
+exclusions at $106$, $116$, $122$, $130$, $136$, $146$ and $148$
+are recorded in \cite{earlier}. Hong has also given a computational
+exclusion at $106$ using modular residuals \cite{hong}.
+
+Earlier work on $164$ gave restrictions from translations,
+reflections and divisibility \cite{earlier}. In particular,
+a one-sided half-period search and a separate computation in
+multiplicities $(4,1)$ left two unordered patterns
+\cite{descent}. We give the reduction again and enumerate the
+higher multiplicities afresh. No earlier exclusion at $164$ is
+needed as a computational input.
+
+\begin{corollary}\label{bound}
+Assuming the earlier finite classifications \cite{bf,earlier},
+a positive integer $n\le169$ admits a binary Golay pair exactly
+when it has form~\eqref{family}.
+\end{corollary}
+\begin{proof}
+The earlier classifications cover $n\le163$. Theorem~\ref{main}
+handles $164$. Beyond length one the mirror condition proved below
+excludes odd lengths. The lengths $166$ and $168$ have prime divisors
+$83$ and $3$, respectively, so \cite{prime} applies.
+\end{proof}
+
+\section{Agreement polynomials}
+Identify a row with $X(z)=\sum_i x_i z^i$ and write
+$X^*=z^{n-1}X(z^{-1})$. We use the same convention for other
+widths, including when one or both endpoints vanish. Put
+$J_l=1+\cdots+z^{l-1}$ and $J=J_n$.
+Let $S$ indicate the sites of agreement of $X,Y$ and let $T$
+do so for $X,Y^*$. We use bit strings, subsets and their
+indicator polynomials interchangeably. A product denotes ordinary
+polynomial multiplication and an intersection acts on coefficients.
+
+The hypothesis on correlations is
+\begin{equation}\label{original}
+ XX^*+YY^*=2nz^{n-1}.
+\end{equation}
+For $n>1$ each of $S,T$ contains precisely one member of every
+mirror pair \cite{bf}. Indeed, put $c_i=x_i y_i$. At lag $d>0$
+matching values $c_i=c_{i+d}$ contribute $\pm2$ and all other
+terms vanish. Thus the number of matches is even. Taking ratios
+of $\prod_{i=0}^{n-d-1}c_i c_{i+d}=(-1)^{n-d}$ for successive
+$d$, up to the empty product, gives $c_i c_{n-1-i}=-1$ for
+$1\le i<n$. This includes the reflected index zero and rules out
+an odd length greater than one. Reversal of $Y$ preserves its
+autocorrelations, giving the assertion for $T$.
+
+\begin{lemma}\label{signed}
+Suppose $n$ is even. There are two disjoint signed rows $A,B$
+with respective supports $U=S\setminus T$, $V=S\cap T$ such that
+\begin{equation}\label{norm}
+ AA^*+BB^*=(n/2)z^{n-1}.
+\end{equation}
+In $\F[z]$ the masks satisfy
+\begin{align}
+ S+S^*&=T+T^*=J,\qquad S=U+V,\quad T=U^*+V,\label{mirror}\\
+ ST+JV&=UU^*+VV^*=(n/2\bmod 2) z^{n-1}.\label{binary}
+\end{align}
+\end{lemma}
+\begin{proof}
+Use the signed reductions of \cite{eks,earlier}. Put
+\[
+ C=(X+Y)/2,\quad D=(X-Y)^*/2,\quad
+ A=(C+D)/2,\quad B=(C-D)/2.
+\]
+The rows $C,D$ are signed on $S$ and zero elsewhere. At sites
+of $S$, the entries of $Y^*$ are the negatives of those of $D$.
+Consequently $B$ is supported exactly on $V$, and $A$ on $U$.
+The two successive sum-of-squares identities in~\eqref{original}
+give~\eqref{norm}. The mirror rule gives~\eqref{mirror}.
+Expand $ST+JV$ using those expressions, then reduce~\eqref{norm}
+modulo two.
+\end{proof}
+
+We may assume $S_0=T_0=1$. Negating $Y$ complements both masks.
+Multiplying both rows termwise by $(-1)^i$ complements $T$ alone
+and multiplies the lag sums by $(-1)^d$. Reversing $Y$ exchanges
+$S,T$. A mask is called regular when it consists of alternating
+constant runs of the same length. After normalization this means
+\begin{equation}\label{regular}
+ S=J/(1+z^r),\qquad 2r\mid n,
+\end{equation}
+or the same for $T$. Quotients of bit polynomials are over $\F$.
+
+\begin{lemma}\label{regularshort}
+A regular mask gives a binary Golay pair of length $n/2$.
+\end{lemma}
+\begin{proof}
+This is the descent in \cite[Theorem~5.1]{bf}. Arrange for $S$ to
+be regular. The rows $C,D$ of Lemma~\ref{signed} have zero combined
+autocorrelation off the center. Replace each occupied position
+$2rj+i$, $0\le i<r$, by $rj+i$. Every original positive difference
+$2rh+e$ with $|e|<r$ determines $h,e$ uniquely. It therefore
+determines the compressed difference $rh+e$. Each new lag combines
+whole original lag sums and vanishes.
+\end{proof}
+
+\section{Valuations and descent}
+Assume now $n=4m$ with $m$ odd. Write $v_f$ for the multiplicity
+of an irreducible binary polynomial $f$.
+
+\begin{lemma}\label{multiplicity}
+No nonconstant polynomial with constant coefficient one divides all
+of $U,V,U^*,V^*$ over $\F$. For every irreducible $f\mid J$
+that is self-reciprocal or divides both masks,
+\[
+ v_f(S)+v_f(T)=v_f(J).
+\]
+\end{lemma}
+\begin{proof}
+We recall the argument of \cite{descent}. Lift a proposed common
+divisor to a monic integer polynomial $F$ with constant coefficient
+one. In $(\Z/4\Z)[z]/(F)$ all four signed factors of the products
+in~\eqref{norm} belong to $(2)$. Their products vanish. The
+right side does not, since $z$ is a unit, $2m$ is nonzero modulo
+four, and the quotient is free of positive rank over $\Z/4\Z$.
+
+Equation~\eqref{binary} gives $ST=JV$. Excess order at $f$
+would give $f\mid V$. If both masks vanish modulo $f$, the
+relations in~\eqref{mirror} then imply $f\mid U,U^*,V^*$ as
+well. For self-reciprocal $f$, at least one mask vanishes by
+$ST=JV$, and divisibility of $U$ or $U^*$ implies divisibility of
+both. Together with $f\mid V,V^*$ this again contradicts the first
+assertion.
+\end{proof}
+
+\begin{proposition}\label{common}
+If $J_m^2$ divides both masks, one mask consists of two constant
+halves, and a binary pair exists at length $2m$.
+\end{proposition}
+\begin{proof}
+Let $K=1+z^{2m}=(1+z)^2J_m^2$ and $L=J_{2m}=(1+z)J_m^2$.
+Reduction modulo $K$ adds the two halves. An even-weight multiple of
+$J_m^2$ of degree less than $2m$ is zero or $L$. The two halves
+therefore agree or are complementary. A repeating mask $KC_0$
+has $C_0(1)=1$ since its first half selects one site per mirror
+pair in width $2m$. Its order at $1+z$ is two. A complementing
+mask $KD_0+z^{2m}L$ has order one. These orders must sum to
+three by Lemma~\ref{multiplicity}, so arrange that
+$S=KC_0$ and $T=KD_0+z^{2m}L$.
+
+Since $m$ is odd, $J_m$ is squarefree and $J_m(1)=1$. At each
+of its irreducible factors both orders must be exactly two by
+Lemma~\ref{multiplicity}. Hence $\gcd(C_0,L)=1$. Substitute
+$V=K(C_0\cap D_0)+z^{2m}C_0$ into $ST=JV$ and cancel $K^2$
+to obtain $C_0D_0=L(C_0\cap D_0)$. Thus $L\mid D_0$, and
+$D_0$ has width $2m$. It must be zero or $L$. Apply
+Lemma~\ref{regularshort}.
+\end{proof}
+
+\section{An exhaustive set of cases at 164}\label{cases}
+From now on $n=164$. We record binary polynomials in hexadecimal,
+with bit $i$ the coefficient of $z^i$. Direct multiplication gives
+\[
+ f=\mathtt{17ce7d},\qquad g=\mathtt{1b4e5b},\qquad
+ fg=J_{41},\qquad J=(1+z)^3 f^4 g^4 .
+\]
+The order of two modulo $41$ is $20$, since
+$2^{10}\equiv-1$ and $2^4\not\equiv1$ modulo $41$. Each Frobenius
+orbit on the nontrivial $41$st roots thus has size $20$ and is
+closed under inversion. Both $f,g$ are irreducible and self-reciprocal.
+
+Set $u=v_{1+z}(S)$, $a=v_f(S)$ and $b=v_g(S)$. Both masks have
+even weight. Lemma~\ref{multiplicity} gives $u=1$ or $2$ and
+orders $3-u,4-a,4-b$ for $T$. Exchange the masks to achieve
+$a+b\ge4$, taking $u=2$ in case of equality. Complementation for
+endpoint normalization preserves the gcd with $J$.
+We prescribe
+\begin{equation}\label{gcd}
+ P=\gcd(S,J)=(1+z)^u f^a g^b,\qquad Q=J/P .
+\end{equation}
+Using a gcd can admit extra copies of a factor at its full
+multiplicity in $J$. This only enlarges the candidate set.
+
+\subsection{The affine systems}
+Write $d=\deg P=20(a+b)+u$ and $e=\deg Q=163-d$. Then $S=Ph$
+and $T=Qk$ for widths $e+1,d+1$, since $Q\mid T$ follows
+from~\eqref{gcd} and $J\mid ST$. The endpoint, reflection and
+order constraints give
+\begin{align}
+ h+h^*&=Q,\quad k+k^*=P,\quad h_0=k_0=1,\label{aff}\\
+ h(1)&=k(1)=1,\quad \gcd(h,Q)=1.\label{unit}
+\end{align}
+Here the reversal widths are those of $h,k$. The final equation is
+\begin{equation}\label{system}
+ L_h(k):=hk+(Ph)\cap(Qk)=0 .
+\end{equation}
+It is enough to impose coefficients $0,\ldots,81$. Indeed
+$hk+h^*k^*=S+T+J$ by~\eqref{aff}. The intersection of the
+complemented masks has the same correction, so $L_h(k)$ is
+palindromic. For fixed $h$ this map is linear in $k$, and conversely.
+
+Choose positions $1$ through $\lfloor(e-1)/2\rfloor$ of $h$
+freely. Reflection fills their partners, and the final coefficient is
+zero. When $e$ is even the central coefficient is set by parity.
+When $e$ is odd, differentiation of $h+h^*=Q$ at one gives
+$h(1)=Q'(1)=1$, since $Q$ then has a simple zero at one.
+The analogous argument applies to $k$. In particular $h$ has
+$10(8-a-b)$ free bits. If a specified nonlinear factor of $Q$
+divides $h$, dividing it out reduces the width by $20$ and gives
+the same reflected problem with ten fewer bits and unchanged
+parity. For $c=[a<4]+[b<4]$ the number of $h$ satisfying the
+first-mask conditions is
+\begin{equation}\label{count}
+ 1023^c\,2^{10(8-a-b-c)}
+\end{equation}
+by inclusion-exclusion.
+
+\subsection{Descent cases}
+For $n=164$, equation~\eqref{regular} gives four
+normalized masks, with $r=1,2,41,82$. Each is impossible by Lemma~\ref{regularshort}
+and the length-$82$ exclusion of \cite{bf}. The case $a=b=2$
+descends by Proposition~\ref{common}. For $a=b=4$ the only
+normalized $h$ is $1$, giving $r=1$ or $2$. Among the remaining
+first masks only $(a,b,u)=(3,3,2)$ with $h=1$ is regular,
+with $r=41$. In addition, if $u=2$ and $\min(a,b)\ge2$,
+the first mask repeats its halves. For every such $S$,
+$T=J_{82}$ solves $ST=J(S\cap T)$, since $S=(1+z^{82})(S\cap T)$.
+We omit this single regular partner in each such system. A
+different partner then requires a nonzero homogeneous kernel.
+
+\section{Balanced multiplicities}
+After the preceding reductions the patterns with $a+b=4$
+are $(3,1)$ and $(4,0)$ and their transposes, all with $u=2$.
+They have $d=82$, $e=81$, and $40$ free bits in each quotient.
+We describe an extra necessary condition from \cite{earlier},
+used in the first traversal only.
+
+\begin{lemma}\label{phase}
+If $(a,b)=(4,0)$ or $(0,4)$, the first mask reduced modulo
+$(1+z)^7$ is $1+z^2$ or $z+z^3$.
+\end{lemma}
+\begin{proof}
+Use the ordering $(4,0)$, exchanging $f,g$ for the other case.
+Write $S=\sum_{i=0}^3 z^i S_i(z^4)$ and likewise for $T$.
+Every $S_i$ is divisible by $f$, and every $T_i$ by $g$.
+Modulo $1+y^{41}$, the cyclic product $S_i(y)T_i(y^{-1})$
+is therefore a multiple of $J_{41}(y)$ since $g$ is reciprocal.
+The representative of degree less than $41$ is zero or $J_{41}$.
+Evaluation at one determines which. Its constant coefficient is the
+parity of the intersection in that residue class. Thus for residues
+modulo $1+z^4$, written with subscript $[4]$, we have
+$V_{[4]}=S_{[4]}\cap T_{[4]}$.
+
+Both degree-twenty factors take value one and derivative zero at
+one, by reciprocity. Their fourth powers are one modulo $(1+z)^8$.
+Working first modulo $1+z^8$, the eight coefficients of $h$
+satisfy $h_i+h_{1-i}=[i=0]+[i=1]$ with indices modulo eight.
+Similarly $k_i+k_{2-i}=[i=0]+[i=2]$ and $k(1)=1$.
+Form $s=(1+z^2)h$, $t=(1+z)k$, now reduced modulo $(1+z)^7$.
+The possibilities in hexadecimal are
+\[
+ s\in\{\mathtt{05},\mathtt{0a},\mathtt{63},\mathtt{6c}\},
+ \qquad t\in\{\mathtt{03},\mathtt{0c},\mathtt{65},\mathtt{6a}\}.
+\]
+Testing $st=(1+z)^3(s_{[4]}\cap t_{[4]})$ in this quotient
+keeps the first two values of $s$ with all four values of $t$,
+and rejects the other eight combinations.
+\end{proof}
+
+In the natural label $i=\sum_{j=1}^{40}h_j2^{j-1}$ the test is
+a single even-parity condition on the bits selected by
+$\mathtt{6666666666}$. To verify this, start from the solution of
+\eqref{aff} with label zero, which gives one of the two accepted
+residues in both orientations. Toggling label bit $j$ adds
+$(1+z^2)(z^{j+1}+z^{80-j})$ to the residue. The change is
+$\mathtt{69}$ at $j\equiv1,2\pmod4$ and $\mathtt{0f}$ otherwise.
+Thus one may fill bit $38$ from the other $39$ bits. This counts
+$2^{39}$ labels before imposing coprimality in each fourth-power
+case. Both mixed cases use all $2^{40}$ labels.
+
+\section{Enumeration algorithms}
+We give details sufficient to implement the searches independently.
+All projections below are necessary conditions. Every surviving
+input is solved again using all $82$ low coefficients
+of~\eqref{system}. The source and receipts are in \cite{files}.
+
+\subsection{Solving a fiber}
+For a fixed $h$, let $k_0'$ be one solution of the affine side
+conditions on $k$ and let $v_j$ be the polynomials changing the
+free positions and their reflected partners. Solve the system with
+columns $L_h(v_j)$ and target $L_h(k_0')$ by binary elimination.
+Keep the preimage of each pivot. Each dependent column supplies
+a kernel vector with a new free position, so adding every combination
+of the kernel basis to one solution yields every partner. One
+implementation of the final solve also permits a free center bit,
+enlarging the system. The output is tested by the full ordinary
+identity. In fact every output has $k(1)=1$. The total number of
+equal-color edges on $S=U\sqcup V$ is
+$\binom{82}{2}-|U||V|$ and is even by~\eqref{binary}.
+Thus $|V|$ is odd and $hk=V$ gives the claim.
+
+\subsection{Prefix elimination}
+Take $B$ free positions at the low end of $h$. Equations through
+position $B$ involve only these positions and the fixed constant
+coefficient of $h$. For the partner use a base whose low bits
+agree with $P$, so that the low target is zero, as $L_h(P)=0$.
+The column at position $j$ in this range is the truncation of
+\[
+ z^j h + (Ph)\cap (z^j Q).
+\]
+Eliminate these columns in positions $1,\ldots,B$.
+Lift the resulting kernel basis by reflection and add the untouched
+partner directions beyond $B$. This spans precisely the variations
+allowed by the prefix. Truncating products above position $81$
+never changes the equations in use.
+
+For each remaining assignment of $h$, project the new columns
+and target to a second interval of coefficients. Each varies
+affinely in the remaining bits of $h$, so changing a single bit
+requires only an exclusive-or with its precomputed change.
+For a known regular partner it suffices to test whether the projected
+homogeneous columns are dependent. Otherwise test whether the
+projected target belongs to their span.
+
+\begin{lemma}\label{elim}
+Let $c_1,\ldots,c_r,y$ be unsigned bit vectors. At step $i$ replace
+each later column and the target $v$ by the smaller of $v$ and
+$v\mathbin{\mathrm{xor}}c_i$. The final target is zero if and only
+if $y$ is in the binary span of the original columns.
+\end{lemma}
+\begin{proof}
+For a nonzero pivot the operation adds it exactly when the
+highest occupied bit of the pivot is present in $v$. This is a
+linear projection with kernel generated by the pivot. A zero pivot
+acts as the identity. Each step thus preserves the membership
+question with one fewer column.
+\end{proof}
+
+\subsection{First traversal}
+For $a+b=7$ the program solves the entire system directly.
+For sums $6,5$ it takes $B=14,24$, respectively, leaving six
+bits of $h$. The next projection uses at most $64$ coordinates
+starting at $B+1$. The program visits all $64$ extensions in
+reflected Gray order. It checks coprimality on every first mask.
+Formula~\eqref{count} gives the input totals in Table~\ref{high}.
+The search contains $8\,583\,643\,134$ first masks, including
+the one regular mask set aside at $(3,3,2)$.
+
+For the mixed balanced cases take $B=34$ and six further bits.
+For fourth powers use $B=32$ with seven further independent bits,
+inserting the parity bit of Lemma~\ref{phase}. These programs
+defer the first gcd test until after the second projection.
+They project to positions $B+1,\ldots,B+32$ and use
+Lemma~\ref{elim} on four assignments at a time. Two independent
+bits select the four lanes. The other four or five bits are
+traversed in reflected Gray order. All $1\,536$ intervals have
+$2^{31}$ labels each.
+
+\subsection{Traversal by the other mask}
+A separate program indexes each balanced case by $T_1,\ldots,T_{40}$.
+Since $Q(0)=1$, division of $T$ by $Q$ through degree $40$
+gives exactly one low part of $k$. The reflected coefficients
+and parity determine the rest. This traversal uses no
+fourth-power restriction and no gcd cutoff on $T$.
+It tests all $2^{40}$ labels per pattern in $256$ intervals
+of $2^{32}$ labels.
+
+Here the unknown is $h$, with base the low $41$ bits of $Q$.
+The first $33$ equations are eliminated by rows and back
+substitution. In row $i$, the coefficient on low bit $h_j$ before
+reflection is $k_{i-j}+T_i P_{i-j}$, where negative subscripts
+give zero. The program tests the next $32$ coordinates by
+Lemma~\ref{elim}. On a hit it reconstructs the entire system from
+scratch, adding the coefficient at the reflected position $81-j$
+to that at $j$. The outputs are restricted to $\gcd(S,J)=P$.
+The only second mask omitted is $T=J/(1+z^2)$ in each fourth-power
+case. The two traversals agree on every other output.
+
+\subsection{Regular counts}
+For a regular $T=J/(1+z^r)$, write $S=(1+z^r)W$ where $W=S\cap T$.
+Conversely any $W$ supported on $T$ gives this intersection when
+$S=(1+z^r)W$. The endpoint, mirror and divisibility constraints on
+$S$ are linear in $W$. Inclusion-exclusion over the extra factors
+gives an independent regular count at each first gcd.
+
+\begin{lemma}\label{regularcount}
+In each fourth-power case there are $2^{20}-2^{10}=1\,047\,552$
+pairs with $T=J/(1+z^2)$.
+\end{lemma}
+\begin{proof}
+Use $P=(1+z^2)f^4$. Then $k=f^4$ and $W=f^4h$. Since
+multiplication by $f(z^4)$ is injective on each phase, $W$ is
+supported in phases $0,1$ modulo four exactly when $h$ is.
+Thus the mirror equation is equivalent to
+\[
+ h=A_0(z^4)+z B_0(z^4),\qquad A_0+B_0^*=g
+\]
+in width $21$. There are $20$ free bits with $A_0(0)=1$.
+
+Let $\alpha$ be a root of $g$. It has order $41$, with
+$\alpha^{2^{10}}=\alpha^{-1}$. The value
+$\gamma=A_0(\alpha^4)$ runs once through $\mathbb F_{2^{20}}$,
+since $\alpha^4$ has degree $20$ and its first twenty positive
+powers form a basis. Since $g$ is reciprocal and
+$g(\alpha^4)=0$, we have
+\[
+ h(\alpha)=\gamma+\alpha^{81}\gamma^{2^{10}}
+           =\gamma+\alpha^{-1}\gamma^{2^{10}}.
+\]
+Among nonzero $\gamma$, vanishing is equivalent to
+$\gamma^{1023}=\alpha$. The multiplicative group is cyclic of
+order $1023\cdot1025$, and $41\mid1025$, giving $1023$ solutions.
+Together with zero, these are the $2^{10}$ choices removed by
+coprimality. The other orientation interchanges $f,g$.
+\end{proof}
+
+\subsection{Counts}
+The last three columns in both tables partition the reported
+nonregular outputs by the sign test used in the next section.
+Each count refers to the indicated order of the masks after endpoint
+normalization. The tables count necessary conditions and may include
+pairs for which the second mask has extra factors.
+
+\begin{table}[htbp]
+\centering
+\caption{Higher multiplicities. Inputs satisfy~\eqref{unit} on $h$. The regular column counts regular second masks reported after setting aside the regular first mask and the default partners.}\label{high}
+\small
+\begin{tabular}{crrrrr}
+\toprule
+$(a,b,u)$ & Inputs & Regular & Parity & Modulo $8$ & Exact \\
+\midrule
+$(1,4,1)$ & $1\,072\,693\,248$ & $1\,024$ & $41$ & $0$ & $0$ \\
+$(1,4,2)$ & $1\,072\,693\,248$ & $1\,023$ & $106$ & $0$ & $0$ \\
+$(2,3,1)$ & $1\,071\,645\,696$ & $0$ & $43$ & $1$ & $0$ \\
+$(2,3,2)$ & $1\,071\,645\,696$ & $0$ & $75$ & $0$ & $0$ \\
+$(3,2,1)$ & $1\,071\,645\,696$ & $0$ & $35$ & $1$ & $0$ \\
+$(3,2,2)$ & $1\,071\,645\,696$ & $0$ & $75$ & $0$ & $0$ \\
+$(4,1,1)$ & $1\,072\,693\,248$ & $1\,024$ & $51$ & $0$ & $0$ \\
+$(4,1,2)$ & $1\,072\,693\,248$ & $1\,023$ & $36$ & $0$ & $0$ \\
+\addlinespace
+$(2,4,1)$ & $1\,047\,552$ & $1\,023$ & $168$ & $2$ & $0$ \\
+$(2,4,2)$ & $1\,047\,552$ & $0$ & $137$ & $0$ & $0$ \\
+$(3,3,1)$ & $1\,046\,529$ & $0$ & $629$ & $0$ & $1$ \\
+$(3,3,2)$ & $1\,046\,529$ & $0$ & $163$ & $0$ & $0$ \\
+$(4,2,1)$ & $1\,047\,552$ & $1\,023$ & $186$ & $6$ & $0$ \\
+$(4,2,2)$ & $1\,047\,552$ & $0$ & $144$ & $0$ & $0$ \\
+\addlinespace
+$(3,4,1)$ & $1\,023$ & $0$ & $25$ & $1$ & $0$ \\
+$(3,4,2)$ & $1\,023$ & $0$ & $183$ & $0$ & $0$ \\
+$(4,3,1)$ & $1\,023$ & $0$ & $37$ & $1$ & $0$ \\
+$(4,3,2)$ & $1\,023$ & $0$ & $185$ & $0$ & $0$ \\
+\midrule
+Total & $8\,583\,643\,134$ & $6\,140$ & $2\,319$ & $12$ & $1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Balanced cases in the first traversal. Inputs count labels before the first coprimality test. The last three columns count the nonregular outputs, also obtained by the opposite traversal.}\label{balanced}
+\small
+\begin{tabular}{crrrrr}
+\toprule
+$(a,b,u)$ & Inputs & Regular & Parity & Modulo $8$ & Exact \\
+\midrule
+$(0,4,2)$ & $549\,755\,813\,888$ & $1\,047\,552$ & $109$ & $0$ & $0$ \\
+$(1,3,2)$ & $1\,099\,511\,627\,776$ & $0$ & $43$ & $0$ & $0$ \\
+$(3,1,2)$ & $1\,099\,511\,627\,776$ & $0$ & $50$ & $0$ & $0$ \\
+$(4,0,2)$ & $549\,755\,813\,888$ & $1\,047\,552$ & $101$ & $0$ & $0$ \\
+\midrule
+Total & $3\,298\,534\,883\,328$ & $2\,095\,104$ & $303$ & $0$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Certificates for the signs}
+For each nonregular output, form the set of edges $E_d$ of lag
+$d$ with both endpoints in $U$ or both in $V$. Write $e_d=|E_d|$.
+These counts are even by~\eqref{binary}. A negative entry of
+the two disjoint signed rows is represented by a bit $b_i$. An
+edge $\{i,j\}$ has a negative product exactly when
+$c_{ij}=b_i+b_j$ is one over $\F$. By~\eqref{norm} the number of
+negative products at lag $d$ must be exactly $e_d/2$. Consequently
+\begin{equation}\label{parity}
+ \sum_{\{i,j\}\in E_d}c_{ij}=e_d/2\pmod2 .
+\end{equation}
+A certificate for inconsistency consists of a set of lags with
+even combined incidence at every vertex and odd total right side.
+This excludes $2\,622$ outputs.
+
+Eliminate~\eqref{parity} and express the remaining edge bits as
+affine forms. The next binary digit of the negative count gives
+\begin{equation}\label{quad}
+ \sum_{\{e,e'\}\subset E_d,\ e\ne e'} c_e c_{e'}
+      =\binom{e_d/2}{2}\pmod2,
+\end{equation}
+where the sum is over unordered pairs of distinct edges.
+Indeed the left side counts unordered pairs of negative products
+modulo two. Use $b^2=b$ for Boolean variables and treat distinct
+squarefree monomials as independent unknowns. A subset of lags
+whose equations sum to $0=1$ excludes 12 further outputs.
+This is the test modulo eight on the signed sum $e_d-2\sum c_e$.
+
+A single output in case $(3,3,1)$ remains. In increasing
+order of position, put $R=(1100)^{41}$, $W=(01)^{20}0$ and
+$D=1\,0^{39}1$, where exponents on strings mean repetition. Its
+masks are
+\[
+ S=R+W^4,\qquad T=1^{41}D\overline{D}0^{41},
+\]
+where addition is bitwise and the bar complements each bit.
+Substitution of the affine solution of~\eqref{parity} shows that
+all $72$ edges at lag four have $c_{ij}=1$. Thus the lag sum
+for the two signed rows is $-72$ instead of zero. This last
+certificate requires no branching.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+By Lemma~\ref{multiplicity}, the exchange and endpoint conventions
+place any putative pair in the cases of Section~\ref{cases}. The
+descents exclude the regular cases and the tie $(2,2)$. The remaining
+cases are exhausted by Tables~\ref{high} and~\ref{balanced}.
+All surviving masks admit no signing satisfying~\eqref{norm},
+proving the theorem.
+\end{proof}
+
+\section{Verification and limitations}
+\subsection{Independent checks}
+The records include the source code, the input boundaries,
+checksums, the nonregular outputs and a separate lag proof for
+each ordered entry. Regular outputs are summarized by counts,
+except for the explicitly retained fibers.
+We reconstruct the partners of each of the $7\,627$ explicitly
+recorded first masks without polynomial division. If $w_i$ is
+membership of site $i\in S$ in the second mask, the parity
+of the number of equal-color edges at distance $d$ is
+\[
+ \sum_{\substack{i,i+d\in S}} (1+w_i+w_{i+d}).
+\]
+Set each such sum to zero in $\F$. The variables determine the
+entire second mask, since the sites outside $S$ are precisely the
+reflections of sites in $S$. Thus enumerating the affine space
+with $w_0=1$ recovers every normalized partner. We compare these
+with the outputs, taking account of the stated regular exceptions.
+The reverse check uses the same argument on the $276$ second
+masks counted with their balanced case labels. In the $(4,1)$
+cases the full output digests agree with \cite{descent}.
+
+Of the $2\,635$ entries in the sign table, $456$ satisfy
+$\gcd(k,P)\ne1$, so that Lemma~\ref{multiplicity} already
+excludes them. We retained them to check the more inclusive
+search independently. All $456$ fail~\eqref{parity}.
+In the unique case requiring an integer lag the parity system
+on $82$ sites has rank $79$. The three free bits never change
+an edge product at lag four.
+
+As an independent replay of the shorter exclusion in \cite{bf},
+two implementations of the odd-half search \cite{earlier}
+enumerated all $2^{20}$ folds at $82$. There were $2\,047$
+nonunits, $407\,863$ inconsistent systems and $638\,666$ consistent
+systems. Of $1\,047\,406$ lifts, $76$ satisfy the ordinary identity.
+Equations~\eqref{parity} and~\eqref{quad} reject $68$ and $8$,
+respectively. This reproduces a published result.
+
+\subsection{Scope of formal verification}
+The Lean~4.19.0 development starts with the integer binary and
+aperiodic predicates. It proves the common-divisor obstruction,
+the order formula at self-reciprocal factors and the descent
+conclusion of Proposition~\ref{common}. It checks the product
+and irreducibility of the two displayed factors, the exact
+orders of the masks, and the endpoint and exchange reductions.
+In particular the formal reduction gives either a pair at
+length $82$ or a nonregular case in the list of $22$ triples,
+with quotient polynomials satisfying
+\eqref{aff}--\eqref{system}. It also checks Lemma~\ref{elim}
+and excludes both mask orders of every parsed sign entry at $82$
+and $164$. The proofs use no additional problem-specific axioms.
+
+The phase calculation, implementations of the searches, assembly
+of the tables and exhaustive coverage at both lengths are outside
+the Lean kernel. A digest comparison establishes agreement with an
+archive. Reproducing the assertion that no output was missed
+requires the full traversals.
+
+Length $170$ passes the elementary length restrictions. The
+calculation does not exhaust that case or decide the general
+length problem.
+
+\begin{thebibliography}{9}
+\bibitem{earlier} N. Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/86f857693443136d73b3de43e2ebb99d62816063/problems/10-golay-pairs/paper.pdf}
+{\emph{Binary aperiodic Golay pairs do not exist at lengths 106, 116,
+122, 130, 136, 146 and 148}}, Open Mathematics, problem 10 (2026).
+\bibitem{descent} N. Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/3c949c304c5c7cbe68f77486e54e9513f7a5d39a/problems/10-golay-pairs/length164/descent.pdf}
+{\emph{Descent and factor multiplicities for binary Golay pairs}},
+Open Mathematics, problem 10 (2026).
+\bibitem{files} N. Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/10-golay-pairs/length164}
+{\emph{Length-164 verification files}}, Open Mathematics, problem 10 (2026).
+\bibitem{bf} P. B. Borwein and R. A. Ferguson,
+\href{https://www.norbertwiener.umd.edu/crowds/documents/borwein_ferguson.pdf}
+{\emph{A complete description of Golay pairs for lengths up to 100}},
+Math. Comp. \textbf{73} (2004), 967--985.
+\bibitem{dk} D. \v{Z}. Djokovi\'c and I. S. Kotsireas,
+\href{https://arxiv.org/abs/1310.5773}{\emph{Some new periodic Golay pairs}},
+arXiv:1310.5773.
+\bibitem{prime} S. Eliahou, M. Kervaire and B. Saffari,
+\href{https://doi.org/10.1016/0097-3165(90)90046-Y}
+{\emph{A new restriction on the lengths of Golay complementary sequences}},
+J. Combin. Theory Ser. A \textbf{55} (1990), 49--59.
+\bibitem{eks} S. Eliahou, M. Kervaire and B. Saffari,
+\href{https://doi.org/10.1016/0196-8858(91)90014-A}
+{\emph{On Golay polynomial pairs}}, Adv. Appl. Math. \textbf{12}
+(1991), 235--292.
+\bibitem{hong} S. Hong,
+\href{https://github.com/HongSungbin1126/golay-106/tree/b87aa2a12785558974eb466bb7e6075b878868ab}
+{\emph{Golay length 106}}, computational archive, revision
+\texttt{b87aa2a12785} (2026).
+\bibitem{schmidt} K.-U. Schmidt,
+\href{https://arxiv.org/abs/1602.03722}{\emph{Sequences with small
+correlation}}, Des. Codes Cryptogr. \textbf{78} (2016), 237--267.
+\end{thebibliography}
+\end{document}

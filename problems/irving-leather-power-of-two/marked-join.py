@@ -6,6 +6,9 @@ from pathlib import Path
 import runpy
 import sys
 
+classify = '--classify' in sys.argv
+target = 268 if classify else 269
+
 if not __debug__:
     raise RuntimeError("assertions are required")
 here = Path(__file__).resolve().parent
@@ -44,36 +47,51 @@ def signature(v):
 
 
 def recut(v, w, cost):
-    return cost == 12 and any(v[i] == 6 and v[5-i] == w[5-i] == 3 for i in range(6))
+    return (cost == 12 or (classify and cost == 14)) and any(v[i] == 6 and v[5-i] == w[5-i] == 3 for i in range(6))
+
+
+def shift_six(v, w, p, q, a, b):
+    # Move one step toward the side with the six. The affected
+    # unit pair has coefficient three in both new directions.
+    if p != 3 or q != 2 or 6 not in v:
+        return False
+    j = 5 - v.index(6)
+    return caps[2][a+4] + caps[3][b+12] - 16 + 3*(v[j]+w[j]) < target
 
 
 def requirements():
-    needs, counts, shifted = {}, Counter(), 0
+    needs, counts, shifted, steps = {}, Counter(), 0, 0
     for p, q in ((2, 3), (3, 3), (3, 4), (4, 4)):
         for a in range(4*p, 49-4*q):
             for b in range(4*q, 49-a):
                 assert tabs[p][a] and tabs[q][b]
                 base = caps[p][a+8] + caps[q][b+8] - 32
                 for v, w, (ev, ew, m) in pairs:
-                    if base + m <= 268:
+                    if base + m < target:
                         continue
                     x, y = side(p, a, v, ew), side(q, b, w, ev)
-                    if min(x, y) < 0 or x + y + m <= 268:
+                    if min(x, y) < 0 or x + y + m < target:
                         continue
                     if recut(v, w, a) or recut(w, v, b):
                         r, s = (p, q) if recut(v, w, a) else (q, p)
                         assert r == 3 and s in (3, 4)
-                        assert 100 + caps[s-1][40] - 16 <= 268
+                        c = a if recut(v, w, a) else b
+                        assert caps[4][c+12] + caps[s-1][52-c] - 16 < target
                         shifted += 1
+                        continue
+                    if classify and (shift_six(v,w,p,q,a,b) or shift_six(w,v,q,p,b,a)):
+                        steps += 1
                         continue
                     counts[p+q, a+b] += 1
                     if (a, -p) <= (b, -q):
                         key, other = (p, a, signature(v)), y
                     else:
                         key, other = (q, b, signature(w)), x
-                    need = 269 + 16 - m - other
+                    need = target + 16 - m - other
                     needs[key] = min(needs.get(key, need), need)
     print('recuts', shifted)
+    if classify:
+        print('shifts toward six', steps)
     for key, count in sorted(counts.items()):
         print('rank and outward cost', *key, 'rows', count)
     return needs
@@ -99,17 +117,17 @@ def read_search(path):
             assert f == ['complete', '1'] and q is not None
             done.add(q)
             q = None
-    assert done == set(caps) and q is None
+    assert done == ({3,4} if classify else set(caps)) and q is None
     return floor, high
 
 
 needs = requirements()
-floor, high = read_search(here / 'marked-side.txt')
+floor, high = read_search(here / ('classify.txt' if classify else 'marked-side.txt'))
 if '--audit' in sys.argv:
-    assert (floor, high) == read_search(here / 'marked-audit.txt')
+    assert (floor, high) == read_search(here / ('classify-audit.txt' if classify else 'marked-audit.txt'))
 for (q, c, sig), need in sorted(needs.items()):
     upper = high.get((q, c, sig), floor[q, c]-1)
     print('test', q, c, sig, upper, need)
     assert upper < need
 assert needs
-print('closed', len(needs), 'tests, ceiling 268')
+print('closed', len(needs), 'tests, ceiling', target-1)
