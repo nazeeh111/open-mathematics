@@ -1,5 +1,37 @@
 # Cone duals and the moment-curve subfamily
 
+## A triangulated inner polygon
+
+[PolygonSelection](PolygonSelection.lean) verifies the induction on arbitrary ordered polygon decompositions and all comparisons for the 79-row invariant. [Preprint](../inner-polygon.pdf) · [Independent checks, build commands and scope](../polygon/)
+
+## Pendant cycles
+
+[RimLadders](RimLadders.lean) verifies the arbitrary-length two-row traversal, including coverage, uniqueness and the endpoint computations. [RimAngles](geometry/RimAngles.lean) proves the planar coordinate tests and supporting-line inequalities. [Preprint](../pendant-cycles.pdf) · [Build commands and scope](../pendant/)
+
+## Vertex insertion
+
+[FanLoss](FanLoss.lean) proves the four-region obstruction and the cost inequalities for path duals. [FanTransfer](FanTransfer.lean) checks the signed boundary transitions, their telescoping sum and the count for arbitrary even fan lengths. The geometric interpretation remains a written proof. [Paper](../fan-insertion.pdf) · [Scope and commands](../insertion/)
+
+## Repairing a punctured traversal
+
+[ThreeStarTemplates](ThreeStarTemplates.lean) checks 16 signed replacements and the cyclic charge assignments. [ThreeStarGeometry](geometry/ThreeStarGeometry.lean) verifies real determinant comparisons. [ThreeStarBase](ThreeStarBase.lean) proves completeness of the path search for the encoded relation. [ThreeStarCensus](ThreeStarCensus.lean) assembles the four exact filling counts, both impossibility results and all three lower bounds. [Paper](../punctured-traversals.pdf) · [Build commands, scope and independent checks](../punctures/)
+
+## Two interior sites and insertion
+
+[NeighborRoutes](NeighborRoutes.lean) checks 908 path systems. [NeighborExclusion](NeighborExclusion.lean) computes the two supports, full cone orders, 18-list census and three exclusions, importing [StarRoutes](StarRoutes.lean). [SectorExtension](SectorExtension.lean) checks the order and endpoint counts for arbitrary lengths. [NeighborGeometry](geometry/NeighborGeometry.lean) proves the sign alternatives and real-coordinate inequalities. [Paper](../neighboring-stars.pdf) · [Build commands, scope and independent checks](../neighbors/)
+
+## Pentagonal passages and five-connected spheres
+
+[PentagonPatch.lean](PentagonPatch.lean) reads [the 41-triangle disk](../pentagons/patch.json) and checks the 51 path systems, coverage of the five cyclic spoke choices, degree data and numerical consequences of the component count and the path-partition inequalities. Use Lean 4.19.0 from here with `-s 40000`. The [paper](../five-connected.pdf) gives the geometric and topological arguments. [Construction and independent integer example check](../pentagons/)
+
+## Paths through an edge star
+
+[StarSpine.lean](StarSpine.lean) proves the two universal arc bounds in the rooted-tree word model. [StarRoutes.lean](StarRoutes.lean) proves soundness and completeness for its path recursion and checks the exceptional hexagon and seven-port obstruction. [StarGeometry.lean](geometry/StarGeometry.lean) gives four real-coordinate lemmas on ears and projections. The transfer between the geometric and discrete models is a written proof in the [paper](../star-routing.pdf). [Commands, input checks and limits](../stars/)
+
+## Four contacts with coplanarities
+
+[FlatSigns.lean](FlatSigns.lean) checks the sign deductions and positive orders in the [four-contact classification](../four-passages.pdf), including the 214 polygonal replacements. [FlatExclusion.lean](FlatExclusion.lean) checks the seven restricted censuses and the resulting augmented dual tests. Use Lean 4.19.0 with `-s 40000` from here. [FourContactGeometry.lean](geometry/FourContactGeometry.lean) uses the pinned mathlib revision for the real-coordinate separation, feasibility and determinant lemmas. [Replay and limits](../flat/)
+
 ## Gluing along triangular sections
 
 [SectionRouting.lean](SectionRouting.lean) reads the [21 positive rows](../sections/routes.txt) and checks the labels, signed incidence and traversal conditions, the symmetry reduction and the supporting-plane tests on the maximal exceptional example. [SectionExclusion.lean](SectionExclusion.lean) computes the 85-filling census and the degree and connectivity checks for the four prescribed exterior arcs. Run both from here with Lean 4.19.0 and `-s 40000`. The implications from signs to geometry, completeness argument for the recursion and gluing theorem are proved in the [paper](../section-routing.pdf). [Scope and replay](../sections/)

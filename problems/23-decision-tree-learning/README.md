@@ -1,6 +1,64 @@
 # 23 · Proper learning of decision trees
 
-**Conditional hardness for the full model · 12 December 2026**
+> **Status for citation (2026-12-16, parity-extension theorem).** We determine exactly the best correlation between small decision trees and sign functions that extend a fixed parity character on a subspace: it is t/2^k, where t is fixed by a binary-digit count. This result limits certain approaches to the open problem of properly learning decision trees in polynomial time (Blanc, Lange, Qiao and Tan, COLT 2022); it does not resolve it. The simpler s/2^k bound is prior work (cited as Lemma 3.7). Lean 4 checks supporting lemmas only. We have high confidence in the main theorem. This is an unrefereed preprint.
+>
+> Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/23-decision-tree-learning) · Paper: [paper.pdf](paper.pdf) (blob `9e94614`) · [LaTeX source](paper.tex) · [How to cite](#cite)
+>
+## Resolution of the conditional-barrier question
+
+[Molei Wang, Theorem 1.1 and Appendix B](https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf) gives a conditional negative answer to Open Problem 1 with adaptive membership queries, uniform error and arbitrary explicit output size within the clock. The [prior-work audit](prior/) explains the SAT consequence and the [separate replay (not by a third party)](https://github.com/nazeeh111/open-mathematics/actions/runs/49798206356/job/153423161626) of Wang’s finite proof. The new search corrects an earlier omission. The unrestricted polynomial-time learner, unconditional computational hardness and a resolution at constant error remain open.
+
+The papers below give another SAT reduction and more restricted target classes.
+
+**A sharp width threshold for uniform proper learning** (unrefereed author claim)
+
+[Paper](quadratic/quadratic.pdf) · [LaTeX](quadratic/quadratic.tex) · [arXiv source bundle](quadratic/quadratic.tar.gz) · [Code](quadratic/code/) · [Lean and verification scope](quadratic/verification.md) · [Literature](direct/literature.md)
+
+A randomized polynomial-time solution to [Blanc, Lange, Qiao and Tan’s Open Problem 1](https://proceedings.mlr.press/v178/open-problem-blanc22a.html) would find satisfying assignments for every satisfiable $m$-variable 3-CNF $F$ in time
+
+$$
+2^{O(m/\log m)}\operatorname{poly}(|F|).
+$$
+
+This implication is unconditional. The search checks each proposed assignment. The negative conclusion uses **only** [Li’s length hypothesis at rate $3/4$](https://hexagonmath.org/pdf/2610.00613v2#page=11). The [direct proof](direct/) removes the earlier Label Cover assumption. It allows every adaptive query and any explicit output tree the learner can write. Balanced targets with $s=n$ and error $1/n$ already suffice.
+
+The [width theorem](quadratic/) strengthens this conclusion for balanced targets of depth at most $\log_2 n$. For each fixed $C$ the [deterministic algorithm](quadratic/code/nonadaptive.py) learns an exact tree in polynomial time if the target admits an unambiguous DNF of width at most $C\sqrt{\log n}$. The formula may be hidden. Replacing $C$ by any factor tending to infinity gives conditional hardness at error $1/n$. This holds with the formula and three expansions supplied together, even allowing [partitions into graphs of arbitrary functions](quadratic/verification.md) as output.
+
+The [adaptive learner](quadratic/code/learner.py) has a [formal query program](barrier/lean/LearnAcceptance.lean) with an exact success count bound. There is also [one nonadaptive query table](barrier/lean/ExactAcceptance.lean) for all targets in the width class with an unrestricted decoder. The paper proves the running time of the efficient algorithm separately. The [finite graph separation](barrier/lean/WindowAcceptance.lean) is now verified from the cyclic tests through the bound on the number of graph parts, with [explicit constants and verification limits](quadratic/verification.md#uniform-separation-for-nonlinear-graph-partitions).
+
+## First logarithmic-depth construction
+
+**A conditional barrier at depth $\log_2 n$** (author claim, not independently reviewed)
+
+[Paper](log-depth/log-depth.pdf) · [LaTeX](log-depth/log-depth.tex) · [arXiv source bundle](log-depth/log-depth.tar.gz) · [Code](log-depth/code/) · [Lean and verification scope](log-depth/verification.md)
+
+The [logarithmic-depth construction](log-depth/) fixes the depth at most $\log_2 n$ independently of the output polynomial. It allows labeled affine partitions as output. The learner can receive four exact descriptions together in $n^{o(1)}$ bits, including an unambiguous DNF of width $O(\sqrt{\log n}\,(\log\log n)^{3/2})$, the Walsh expansion and both multilinear polynomials.
+
+A cover gives a short list of candidates. [Three rounds of tests](log-depth/code/oracle.py) reduce the list to at most one owner, so only one full event needs to be checked. To recover a cover from an accurate prediction, the [affine refinement](log-depth/code/affine.py) makes some signals identically zero while retaining enough free bits to force a missed event. The [Lean batch theorem](barrier/lean/GateAcceptance.lean) checks the individual test and its counting bound. The depth and time analysis are proved in the paper.
+
+## Direct reduction from exact SAT
+
+[Paper](direct/direct-sat.pdf) · [LaTeX](direct/direct-sat.tex) · [arXiv source bundle](direct/direct-sat.tar.gz) · [Code](direct/code/) · [Lean and verification scope](direct/verification.md)
+
+* A [local test](direct/code/local_tests.py) asks whether one message jointly realizes the masks and clauses. A [small cover](direct/code/witness.py) exposes linear relations that let the decoder search for a satisfying assignment.
+* [Row comparisons and pointers](direct/code/pointers.py) produce a public Boolean function on independent fair bits. With nonempty incidence, a sufficiently accurate tree within the size cap exposes a cover at a shallow zero leaf. The [interface test](direct/code/test_interface.py) uses a larger tree with repeated tests, ignored coordinates and error exactly $1/n$.
+* A [signed version](direct/code/signed.py) admits the full Walsh expansion, the real polynomial and the binary polynomial as simultaneous inputs. The lower bound extends to labeled partitions into graphs of arbitrary functions of the free coordinates. A [second comparison round](direct/code/depth.py) permits depth at most $\omega(n)\log n$ for any factor tending to infinity.
+
+Both reductions leave constant-error learning open. The [two-level construction](quadratic/) removes the output-exponent dependence at logarithmic depth for nonlinear graph output. At fixed dyadic bias, the earlier [mean-depth learner](barrier/code/threshold.py) and the new reduction give a sharp threshold under Li’s hypothesis. It is three for balanced functions.
+
+The [mixed-depth audit](direct/mixed-depth.md) checks the published greedy theorem separately. Nothing about the split rule is assumed of the learner in the SAT reduction.
+
+## Embedding unrestricted targets
+
+[Sharp simultaneous approximation of small trees by disjoint XORs](profile/disjoint-xor.pdf) (author claim, not independently reviewed; Frontier: unproven, plausible) · [LaTeX](profile/disjoint-xor.tex) · [arXiv source](profile/disjoint-xor.tar.gz) · [Results and checks](profile/)
+
+A single balanced target with $N=q^3$ leaves allowed, for $q$ a power of two, can depend on at least $N-q^2-q+1$ bits and resist approximation at every width. The best XOR of functions on disjoint sets of at most $b$ bits each then has error within $O(N^{-1/3})$ of $(1-b/N)/2$. This order is optimal even against two factors. At general dimensions a second term depends on the distance to the nearest power of two. The [twelve-leaf construction](profile/code/phase.py) gives an explicit part of the limiting curve.
+
+A learner on these targets at error $1/N$ would solve the unrestricted learning problem. Each query takes at most one original membership query. The [formal transfer](barrier/lean/ProfileAcceptance.lean) checks the dimension and tree budget, balance and decoding probability $47/64$. The [earlier replay](https://github.com/nazeeh111/open-mathematics/actions/runs/49512526298/job/152430682656) checked 1,793 safe declarations in 71 modules. The [logarithmic-depth paper](log-depth/log-depth.pdf) shows that the cubic construction can also retain the exact depth $\log_2 N$ under the same SAT hypothesis. The analytic approximation bounds and complexity claims are proved on paper.
+
+## Earlier gap constraint reduction
+
+**Conditional hardness for the full model · 12 December 2026** (author claim, not independently reviewed)
 
 [Paper](barrier/uniform-learning.pdf) · [LaTeX](barrier/uniform-learning.tex) · [arXiv source archive](barrier/uniform-learning.tar.gz) · [Code and proofs](barrier/) · [Literature check](barrier/literature.md)
 
@@ -68,6 +126,8 @@ Section 6 of the [same paper](adaptive-greediness.pdf) compares optimal adaptive
 
 ## Recovering nonlinear routing paths
 
+*Status: author claim, not independently reviewed (INV-060).*
+
 When different routing leaves select distinct signed parities from a separate hidden pool, an input's sensitive coordinates index a Fourier coefficient whose magnitude equals its leaf probability. Equal-magnitude neighbors reveal the routing path up to extra payload coordinates. The algorithm is polynomial when each tag has logarithmically many equal-depth neighbors. For distinct signed literals, first and second moments of uniform examples suffice. Coded addresses show why the gradient need not index any nearby nonzero coefficient on a general small tree. [Paper](spectral-paths.pdf) · [LaTeX](spectral-paths.tex) · [Both learners](code/spectral_paths.py) · [Tests](code/test_spectral_paths.py) · [Lean identity](lean/SpectralPaths.lean).
 
 The reduction in Section 3 applies to every target. With one original membership query per padded query, it produces a polynomial-size tree whose sensitivity set is farther than $\lfloor\log_2 N\rfloor$ from every supported Fourier frequency except on mass $N^{-3}$, under each restriction fixing at most that many bits. A learner for these targets would solve the full problem. [Reduction and decoder](code/gradient_padding.py) · [Restricted-cube tests](code/test_gradient_padding.py).
@@ -92,6 +152,8 @@ The paper also checks a candidate estimator of error plus a per-leaf charge. Fiv
 
 ## What tolerant spectral values measure
 
+*Status: author claim, not independently reviewed (INV-061).*
+
 A soft-threshold Fourier objective for real predictors is additively estimable from membership queries. Two four-bit quadratic functions have identical Fourier magnitudes at every mask, yet their repeated XORs have approximate tree-size exponents 3 and 3.5 per copy. The difference persists when the estimator sees all magnitude tables under fewer than one parity block's worth of pins. Thus these values cannot implement the sufficient tree-value estimator. [Paper](tolerant-spectrum.pdf) · [LaTeX](tolerant-spectrum.tex) · [Estimator](code/fourier_value.py) · [Tests](code/test_fourier_value.py) · [Lean checks](lean/TolerantSpectrum.lean).
 
 Section 4 computes the exact leaf budget required on the YES side of an XOR reduction. Widening the parity blocks cannot increase the asymptotic exponent gap against that exact budget. A balanced rare-event example also shows why a growing expected-depth gap alone does not supply uniform NO soundness at polynomial repetition counts. [Exact lift checks](code/test_exact_lift.py).
@@ -108,7 +170,7 @@ A [projection study](diagonal-projections.pdf) ([LaTeX](diagonal-projections.tex
 
 Fitting each table separately loses the guarantee. A hidden permutation of the addressing function makes polynomially many fixed-budget tests accept even when every tree at that budget fails the global error threshold. The proof applies to arbitrary prechosen signed identifications at inverse-polynomial accuracy, and gives a constant-error example for independent uniform colorings. It leaves algorithms that combine information across tables unrestricted.
 
-[Panel acquisition and candidate checks](code/diagonal_panels.py) · [Reproduction tests](code/test_diagonal_panels.py) · [Lean certificate](lean/DiagonalPanels.lean). The tests include all 51,104 signed panels in the stated small cases. Lean proves the shallow-leaf and aggregate error counts under explicit finite hypotheses. The matching and perfect-hash arguments are proved on paper.
+[Panel acquisition and candidate checks](code/diagonal_panels.py) · [Reproduction tests](code/test_diagonal_panels.py) · [Lean certificate](lean/DiagonalPanels.lean). The tests include all 51,104 signed panels in the stated small cases. Lean checks the shallow-leaf and aggregate error counts under explicit finite hypotheses. The matching and perfect-hash arguments are proved on paper.
 
 ## A limit on converting Fourier expansions to ordinary trees
 
@@ -118,7 +180,7 @@ This rules out a compiler with tree size polynomial in the Fourier list length a
 
 ## Reducing the general problem to targets with persistent relevance
 
-The [address-mask paper](address-mask.pdf) ([LaTeX](address-mask.tex)) shows that a polynomial-time learner for the following promised targets would solve the original problem. In dimension N, fix any floor(log₂ N) or fewer bits. Every free bit still has influence at least 1/N, every double flip changes the target with probability at least 1/N, and every swap of distinct free coordinates changes it with probability at least 1/(2N).
+The [address-mask paper](address-mask.pdf) (author claim, not independently reviewed) ([LaTeX](address-mask.tex)) shows that a polynomial-time learner for the following promised targets would solve the original problem. In dimension N, fix any floor(log₂ N) or fewer bits. Every free bit still has influence at least 1/N, every double flip changes the target with probability at least 1/N, and every swap of distinct free coordinates changes it with probability at least 1/(2N).
 
 The reduction works for every original target. Two independent encoded lookups mask the labels. A membership query to the masked target needs one original query. Restricting a learned tree and removing the mask multiplies its leaf count by at most four. The paper proves the success and runtime bounds. The existence of a polynomial-time learner for this promised class remains open.
 
@@ -192,3 +254,16 @@ The seven parity-extension tests include 56,326 positive-α cases across dimensi
 ## Literature and novelty
 
 The [COLT open problem](https://arxiv.org/html/2206.14431) permits weakly proper output. The [almost-polynomial algorithm](https://arxiv.org/abs/2109.00637) returns a tree of at most the requested size. The [coding reduction](https://arxiv.org/html/2409.13096) uses random labeled examples under a constructed distribution. The [guarded example](average-depth.pdf) contradicts the mixed-depth size bound in [Theorem 1.1](https://arxiv.org/html/2605.12983v2). We found no full resolution in the primary literature reviewed. The paper cites prior parity cancellation and heavy Fourier search. The exact frontier and robust coset extraction statements have self-contained proofs. Priority for those formulations remains unestablished.
+
+## Cite
+
+```bibtex
+@misc{AbdulHadi2026DecisionTreeParity,
+  author       = {Nazeeh Abdul-Hadi},
+  title        = {Small decision trees and parity extensions on the uniform cube},
+  year         = {2026},
+  howpublished = {Unrefereed preprint, GitHub repository nazeeh111/open-mathematics, commit a74b35411980e7a84a0ff5a30eed9ea5ec312ae7},
+  url          = {https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/23-decision-tree-learning},
+  note         = {Software Heritage: swh:1:dir:80a310581d91e5863cc0fde2f40a60b77d68d3a0;origin=https://github.com/nazeeh111/open-mathematics;anchor=swh:1:rev:bfb5c3c5485b08bee48c68d0f61a86b1cf41222d;path=/problems/23-decision-tree-learning/}
+}
+```

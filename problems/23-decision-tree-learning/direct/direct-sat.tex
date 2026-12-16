@@ -1,0 +1,1740 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage{microtype}
+\hypersetup{pdftitle={From uniform proper learning of decision trees to exact satisfiability},
+  pdfauthor={Nazeeh Abdul-Hadi},
+  pdfsubject={A direct reduction from exact 3-SAT to uniform membership-query learning},
+  pdfkeywords={proper learning, decision trees, Set Cover, erasure recovery, satisfiability}}
+\setlength{\textwidth}{33pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\arc}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\title[Uniform proper learning and exact satisfiability]{From uniform proper learning of decision trees\\ to exact satisfiability}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 68Q25, 94B05}
+\keywords{decision trees, membership queries, Set Cover, erasure recovery, satisfiability}
+\begin{document}
+\begin{abstract}
+A polynomial-time weakly proper learner for decision trees under
+the uniform distribution with adaptive membership queries would
+find witnesses for $m$-variable $3$-SAT in randomized time
+$2^{O(m/\log m)}$ times a polynomial in the input length.
+This gives a negative answer to Open Problem~1 of Blanc, Lange,
+Qiao and Tan under Li's length-based SAT hypothesis at rate $3/4$.
+The reduction goes directly from exact satisfiability through
+Set Cover. The barrier holds for balanced $n$-leaf targets at
+error $1/n$, even given the complete Fourier expansion and a
+realizing depth bound of $\omega(n)\log n$ for any $\omega(n)\to\infty$.
+\end{abstract}
+\maketitle
+
+\section{The result}
+
+Blanc, Lange, Qiao and Tan~\cite[Open Problem~1]{open} ask for a
+$\poly(n,s,1/\eps)$-time learner with adaptive membership queries
+to $f\colon\{0,1\}^n\to\{0,1\}$ computed by a decision tree of
+at most $s$ leaves. We use the following randomized convention.
+With probability at least $2/3$ the learner must write a tree $h$
+with $\err_f(h)=\Pr[h(X)\ne f(X)]\le\eps$ for uniform $X$.
+Weak properness allows any output size within the clock. Each
+internal node queries one bit and each leaf occurrence counts separately.
+A balanced target has equal numbers of zeros and ones.
+Logarithms are binary.
+
+\begin{theorem}\label{main}
+Suppose such a learner exists for balanced targets with $n$ a
+power of two, $s=n$ and $\eps=1/n$. There is then a randomized
+algorithm that, on any $m$-variable $3$-CNF $F$, finds a satisfying
+assignment if one exists with probability at least $2/3$ in time
+\[
+                 2^{O(m/\log m)}\poly(|F|).
+\]
+The algorithm never reports an incorrect assignment.
+\end{theorem}
+
+The theorem is unconditional. The conditional consequence uses the
+following hypothesis from Li~\cite[Hypothesis~2.14]{li}, specialized
+to $C=3/4$.
+
+\begin{hypothesis}\label{length}
+No randomized algorithm with error probability at most $1/3$
+decides satisfiability of every CNF of length $L$ in time
+$2^{L/(\log L)^{3/4}}$ for all sufficiently large $L$. Length
+counts literal occurrences.
+\end{hypothesis}
+
+\begin{corollary}\label{hard}
+Under Hypothesis~\ref{length}, Open Problem~1 of~\cite{open}
+has a negative answer. In fact there is an absolute $\eta>0$
+excluding time $n^{\eta(\log\log n)^{1/4}}$ on the restricted targets
+of Theorem~\ref{main}, including the time to write the output.
+\end{corollary}
+
+We prove the time bound in Section~\ref{simulation}. In particular
+there is no separate restriction on output size in this corollary.
+For any fixed rational $C\in(1/2,1)$ one can instead use the
+hypothesis at rate $C$, with $1-C$ in place of $1/4$ in the
+excluded running time. The subexponential algorithms for
+fixed-width satisfiability~\cite{openai,claude} make the choice of
+hypothesis important. On linear-size $3$-CNFs the comparison is
+between denominators $\sqrt{\log L}$ and $\log L$ in the exponent.
+We do not assume the classical Exponential Time Hypothesis.
+We do not obtain a constant-error lower bound. Indeed in the
+XOR construction the fresh balancing bit alone has error at most
+$1/32$, and the signed construction of Section~\ref{spectrum}
+agrees with its tie bit except on a set of vanishing measure.
+A single missed element gives a useful error bound only at high
+precision. Proposition~\ref{partial} gives a further obstruction
+to amplifying this reduction to constant error.
+
+\subsection{Approach and related work}
+The almost-polynomial learner of Blanc et al.~\cite[Theorem~1]{almost}
+returns a size-bounded tree. Its exponent depends on the size and
+accuracy. Koch, Strassle and Tan~\cite{kstcover,kstq,kstsize} obtain
+hardness results for learning or testing with a distribution chosen
+in the reduction. Their coding reduction~\cite{kstcode} uses random
+examples from a constructed distribution. Uniformity on the raw cube
+and access to all adaptive queries are simultaneous requirements here.
+
+Wang~\cite[Theorem~1.1 and Appendix~B]{wang} gives another
+conditional negative answer in the same uniform query model.
+In particular, applying his Theorem~B.1 to $m$ Boolean variables
+with $j=\floor{(\log m)/8192}$ permits arity three, has polynomial
+dimension and gives $\log s=\Theta(m/\log m)$. This already yields
+the SAT time implication above. His construction uses two graph
+codes, a small seed and a deterministic reduction. Both proofs
+extract a cover by charging the loser of a comparison. Here we use
+sampled positions, binary linear repair and a basis of cubic
+polynomials. We also impose balance and study the additional
+representations given to the learner.
+
+The product-space bounds of Soltani Moakhar et al.~\cite{product}
+concern a particular greedy rule. Under the published quantifier
+over a realizing tree, conditioning can raise mean depth sharply.
+For example, Appendix~A of~\cite{earlier} gives a uniform target
+with an exact comparator of mean depth below three for which
+one restriction requires mean depth greater than $2^{18}/3$.
+The obstruction survives the factor of two between resampling
+and flip probabilities on uniform bits. It rules out the stated
+greedy size estimate, independently of the reduction in this paper.
+
+Our earlier reduction~\cite[Theorem~1.1]{earlier} starts with a
+binary constraint system of sufficiently small soundness. Transferring
+its bound to satisfiability uses a small-soundness linear-size Label
+Cover conjecture. We remove that assumption. The change takes place
+on both sides of the covering problem.
+\begin{enumerate}
+\item Starting with an arbitrary $3$-CNF, we produce a Set Cover
+instance with a gap from $k=\Theta(m/\log m)$ to $\Omega(m)$.
+The universe can have subexponentially many elements. Each element
+belongs to few sets. A cover of size in the gap lets us recover a
+satisfying assignment on a good draw. It suffices to expose one
+missed element to rule out a proposed cover.
+\item To use this gap on the uniform cube, we give each set a
+binary pointer to an element. The tree for a cover first compares
+sets, using one bit per comparison, and reads only the pointers
+of the survivors. In the opposite direction each fixed bit can
+exclude successes that all belong to a single set. This provides
+an observable certificate without a bound on the fraction of
+elements missed.
+\end{enumerate}
+
+The parameterized Set Cover literature uses codes and tests of
+local consistency, including threshold graphs~\cite{kn} and
+the recent results of Lin and Zheng~\cite{lz} and Guruswami
+and Ren~\cite{gr}. Here $k$ grows nearly linearly in the number
+of SAT variables. An arbitrary parameter-dependent time factor would
+not suffice. We give all size bounds, including the maximum number
+of sets containing any one element, and use exact satisfiability
+as the source. The universe tradeoff is different from an
+approximation factor measured in terms of the entire instance length.
+
+All constructions below are for sufficiently large $m$. Smaller
+instances can be solved exhaustively. Discard duplicate clauses
+and tautologies, reject an empty clause, and repeat a literal in a
+short nonempty clause if desired. There are then $O(m^3)$ clauses.
+Boolean values are elements of $\FF_2$, with 1 meaning true.
+
+\section{Encoding a message and sampling blocks}\label{code}
+
+We need linear recovery from erasures. The positions read to
+recover a bit may depend on the entire erasure pattern. They must
+work for every message simultaneously. This requirement is weaker
+than local correction of errors. Our elementary construction uses
+polynomial evaluation on lines, as in the theory of locally
+correctable codes~\cite{ksy,kmrs}.
+
+\begin{lemma}\label{erase}
+In polynomial time one can construct a binary linear map
+$E\colon\FF_2^m\to\FF_2^N$ with $N=\Theta(m)$ a power of two.
+For every set of at most $N/128$ erased coordinates and each
+$i\in[m]$, there is a set $R_i$ of at most $O(N^{1/32}\log N)$
+unerased coordinates such that
+\[
+                x_i=\sum_{j\in R_i}E(x)_j
+              \qquad\text{for all }x\in\FF_2^m .
+\]
+All $R_i$ can be found in polynomial time given the erased set.
+\end{lemma}
+
+\begin{proof}
+Take $b\ge7$ least with $b(2^b/128)^{32}\ge m$, and set $p=2^b$.
+Write $s_1$ for the least power of two at least $16b$.
+There is a binary linear inner code mapping $b$ bits to $s_1$ bits
+with minimum distance greater than $s_1/8$. Choose each successive
+generator vector outside the Hamming balls of radius $s_1/8$
+about the span of the preceding vectors. There are at most $2^b$
+balls. Each has volume at most
+\[
+  \sum_{i\le s_1/8}\binom{s_1}{i}
+  \le 2^{s_1/4}(1+1/4)^{s_1}<2^{3s_1/4}.
+\]
+The first inequality follows by inserting the factors $4^{-i}$.
+The union cannot fill the cube. Enumerating all candidates and
+testing each one against the span takes $2^{O(b)}$ time.
+
+Choose a binary basis of $\FF_p$. One may construct the field
+by trying monic polynomials of degree $b$ over $\FF_2$ and testing
+for divisors through degree $\floor{b/2}$.
+Place the message, padded with zeros and grouped into field
+symbols, on a Cartesian grid of side $p/128$ in $\FF_p^{32}$.
+Interpolate in each variable with degree less than $p/128$.
+Evaluate on all $p^{32}$ points and encode each value with the
+inner code. All operations on the input are binary linear.
+Here $N=s_1p^{32}$. Minimality of $b$ gives $N=\Theta(m)$,
+including when we round $s_1$ to a power of two.
+
+Call a field symbol lost when at least $s_1/8$ of its bits are
+erased. At most $p^{32}/16$ symbols are lost. Every other symbol
+is recovered linearly by solving the surviving inner equations,
+since the projection of the inner code is injective. Through any
+requested grid point the lines partition all \emph{other} points.
+One line therefore has lost fraction at most $1/8$ among its other
+$p-1$ points. The restricted polynomial has degree less than $p/4$.
+There are more than enough surviving values for interpolation on
+that line, even if the requested symbol is lost.
+The resulting binary linear form uses at most $s_1p$ bits and
+depends only on the known erasures and the requested coordinate.
+All lines and matrices in the argument have polynomial size.
+\end{proof}
+
+For the rest of the main proof let
+\begin{equation}\label{scales}
+ \begin{split}
+ r&=\floor{(\log N)/32},\qquad H=2^r,\qquad u=\floor{r/256},\\
+ T&=8u,\qquad Q=2^T,\qquad J=Q^2\le H^{1/16},\\
+ \rho&=1/256,\qquad C=2^{16},\qquad g=CN/H,\\
+ \ell&=16\ceil{H/r},\qquad k=g\ell,\qquad K=\floor{\rho u k/8}.
+ \end{split}
+\end{equation}
+Thus $H=\Theta(N^{1/32})$, $k=\Theta(N/\log N)$ and $K=\Theta(N)$.
+We use $[a]=\{1,\ldots,a\}$. Sample $g$ blocks, each consisting
+of $H$ independent uniform positions of the encoding. Repetitions
+within or between blocks are allowed. An occurrence means a pair
+of a block index and a place in that block. Independently sample
+one table
+\[
+                 A\colon\{0,1\}^H\longrightarrow [H]^\ell
+\]
+by filling all entries with independent uniform symbols. The same
+table will be used at every block. These choices use fixed numbers
+of fair bits.
+
+\begin{lemma}\label{good}
+With probability $1-o(1)$ the following three properties hold.
+\begin{enumerate}
+\item Every subset of $[N]$ of size at least $\rho N$ has at least
+$\rho gH/4$ occurrences.
+\item Color the $N$ positions with colors $0,1,\ldots,J$, using
+each nonzero color at most $2N/J$ times. Give each block a list
+of at most $Q$ nonzero colors. Fewer than $\rho gH/8$ occurrences
+have a color on the list of their block. This holds for all such
+colorings and lists.
+\item For any $S_1,\ldots,S_\ell\subseteq[H]$ with
+$\sum_i|S_i|\le u\ell$, fewer than $T$ distinct words $v$ satisfy
+$A(v)_i\in S_i$ for every $i$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For a fixed set of density $\alpha\ge\rho$ the occurrence count $X$
+satisfies $\mathbb E[2^{-X}]=(1-\alpha/2)^{gH}\le 2^{-\rho gH/2}$.
+Markov's inequality and a union bound over at most $2^N$ sets
+give failure probability at most $2^{N-\rho gH/4}$.
+
+For fixed coloring and lists, the hit probability at each independent
+place is at most $2Q/J=2/Q$. Encode every list by $Q$ entries
+padded with zeros. A union bound over the coloring, the lists and
+the subset of places hit gives failure probability at most
+\[
+        (J+1)^{N+Qg}\,2^{gH}(2/Q)^{\rho gH/8}.
+\]
+For large parameters $2/Q<1$. The logarithm of this bound divided
+by $NT$ tends to $2-\rho C/8<0$, since $Q/H=o(1)$ and $T\to\infty$.
+
+Finally, at least $\ell/2$ of the symbol sets have size at most $2u$.
+If $T$ different words are admitted, at each such position the
+$T$ independent images use at most $2u$ different symbols. There
+are at most $H^{2u}$ possible padded lists of that many symbols,
+allowing repetitions. For large $r$,
+\[
+ H^{2u}(2u/H)^T\le 2^{-5ur}.
+\]
+A union bound over the words and the positions gives failure
+probability at most $2^{HT+\ell}2^{-5ur\ell/2}=o(1)$.
+The bounds concern a single random draw and allow every subsequent
+choice to depend on that draw.
+\end{proof}
+
+\section{A cover that yields a satisfying assignment}\label{cover}
+
+A row is a set in a Set Cover instance. We say it meets an
+element if it contains that element. For each block $a\in[g]$,
+word position $i\in[\ell]$ and symbol $\sigma\in[H]$ introduce
+one row $(a,i,\sigma)$. Thus the number of rows is $R=kH$.
+Write $v_a(x)\in\{0,1\}^H$ for the restriction of $E(x)$ to
+block $a$, in order and with repetitions.
+
+\begin{definition}\label{tests}
+A test specifies a set of at most $H^2$ blocks, sets
+$S_{ai}\subseteq[H]$ for all positions of each specified block,
+and a set of at most $H^2$ clauses of $F$. The test is possible if
+one message $x\in\FF_2^m$ satisfies the specified clauses and
+\[
+                   A(v_a(x))_i\in S_{ai}
+\]
+at every specified position. Make one universe element for each
+impossible test. The row $(a,i,\sigma)$ meets this element exactly
+when $a$ is specified and $\sigma\notin S_{ai}$.
+\end{definition}
+
+Empty symbol sets are allowed. A message used in the definition
+obeys the entire linear encoding. It need only satisfy the
+\emph{specified} clauses.
+
+\begin{theorem}\label{gap}
+On every draw the universe has size $M$ and maximum element
+frequency $w$ satisfying
+\[
+              \log(2+M)=O(H^4),\qquad w\le H^2\ell H=O(H^4).
+\]
+The instance can be constructed in time $2^{O(H^4)}\poly(m)$.
+If $F$ is satisfiable then $k$ rows cover the universe on every draw.
+On every draw satisfying Lemma~\ref{good}, from \emph{any} cover
+of at most $K$ rows one can recover a satisfying assignment in time
+$2^{O(H^4)}\poly(m)$. In particular, for unsatisfiable $F$ on such
+a draw every collection of at most $K$ rows misses an element.
+\end{theorem}
+
+\begin{proof}[Size and completeness]
+The block and clause indices cost $O(H^2\log N)$ bits, and all
+masks together cost at most $H^2\ell H$ bits. The frequency bound
+counts all rows on the specified blocks. For a test enumerate
+the at most $H^3$ projected binary coordinates and at most $3H^2$
+message coordinates occurring in the chosen clauses. Check the
+constraints and use Gaussian elimination to decide whether the
+guessed values are jointly extendible to one message. Repeated
+positions are simply repeated equations. This proves the construction
+bound, including the $2^H$ rows of the random table. A satisfying
+assignment supplies the $k$ rows $(a,i,A(v_a(x))_i)$. A test they
+all miss would be possible.
+\end{proof}
+
+\begin{remark}\label{columns}
+There is another way to implement the joint test. Form the linear
+map that records the selected block words and the three variable
+values in each selected clause. Keep a set of attainable output
+vectors, initially just zero. For each input variable, adjoin to
+the set its translate by that variable's column. After each step
+the set is the image of all messages supported on the variables
+processed so far, by the two possible values of the next bit.
+At every step there are at most $2^{H^3+3H^2}$ distinct vectors.
+Filter the final set by the masks and the clauses. A vector must
+pass both filters, so the nonemptiness criterion uses the same
+message throughout.
+\end{remark}
+
+We now prove the decoding assertion. Fix a good draw and any
+selection of at most $K$ rows. At each block and position let
+$S_{ai}$ consist of the selected symbols. Call a block heavy if
+$\sum_i|S_{ai}|>u\ell$. There are at most $\rho g/8$ heavy blocks.
+For each other block form the list
+\[
+       \mathcal L_a=\{v\in\{0,1\}^H:\ \forall i,\ A(v)_i\in S_{ai}\}.
+\]
+It has fewer than $T$ members. View the words as the rows of a
+binary matrix. Join two distinct code positions by an undirected
+edge if they occur in this block with identical columns in the
+matrix. Keep one witnessing block per edge. Even with an empty list
+the resulting implication is true. Any message whose block word
+lies in the list has equal encoded bits at the two endpoints.
+
+\begin{lemma}\label{cores}
+There are at most $J$ centers and a set $U$ of at least
+$(1-2\rho)N$ coordinates, each joined to its assigned center by
+a path of length $O(\log N)$ in this graph. The assignment and
+paths can be found in time $2^{O(H)}\poly(N)$.
+\end{lemma}
+
+\begin{proof}
+In the remaining induced graph, choose a vertex and grow a ball
+until its next outside layer has cardinality at most $\rho$ times
+the size of the ball. This occurs within $O(\log N)$ steps,
+since otherwise the size increases by a factor greater than
+$1+\rho$ at each step. Keep the ball as a core, record shortest
+paths to its center, and delete both the core and that next layer.
+Repeat to exhaustion. The discarded layers have total size at most
+$\rho N$. No edge joins two different cores.
+
+Suppose the cores of size at most $N/J$ together contain at least
+$\rho N$ points. Assign these cores intact to $J$ classes, each
+time choosing a least loaded class. Its load before insertion is
+at most $N/J$, so every final load is at most $2N/J$.
+Use the class indices as colors and give all other positions
+color zero. At each light block there are at most $2^T=Q$
+different columns. Two occurrences with the same column cannot
+have different nonzero colors. Thus all the nonzero colors seen
+at that block fit on its list of $Q$ colors.
+By Lemma~\ref{good}(1), at least $\rho gH/4$ occurrences are nonzero.
+At most $\rho gH/8$ are in heavy blocks. Giving each light block
+its observed nonzero colors and the heavy blocks empty lists
+contradicts Lemma~\ref{good}(2).
+
+Keep the larger cores. There are at most $J$ of them, and in total
+we have lost at most $2\rho N$ points. Listing words, comparing
+columns and running the graph searches fit the time bound.
+\end{proof}
+
+For $j\in U$ let $\pi(j)$ be the index of its center, and denote
+the centers by $c_1,\ldots,c_d$, where $d\le J$. Erase the complement
+of $U$. Since $2\rho=1/128$, Lemma~\ref{erase} supplies repair sets
+$R_i\subseteq U$. Introduce the binary linear forms
+\begin{equation}\label{forms}
+       L_i(y)=\sum_{j\in R_i} y_{\pi(j)},\qquad
+       y\in\FF_2^d,\qquad L(y)=(L_1(y),\ldots,L_m(y)).
+\end{equation}
+If a message $x$ respects the selected masks on the witnessing
+blocks along the paths for $R_i$, then
+\begin{equation}\label{equal}
+       x_i=L_i(y)\quad\text{where}\quad y_\nu=E(x)_{c_\nu}.
+\end{equation}
+In particular we do not assume that assigning arbitrary values
+to $y$ and copying them across cores gives part of a codeword.
+
+\begin{lemma}\label{cubic}
+If $F(L(y))$ is false for every $y$, there is a set of at most
+$(d+1)^3$ input clauses already having this property.
+\end{lemma}
+\begin{proof}
+For a clause $D$ multiply the indicators of failure of its literals.
+A positive literal contributes $1+L_i(y)$ and a negative one
+contributes $L_i(y)$ over $\FF_2$. The resulting function $p_D(y)$
+is one exactly when $D$ fails. All these functions lie in the span
+of the products of three terms chosen with repetition from
+$1,y_1,\ldots,y_d$. Retain a basis from the input functions.
+If all retained functions vanished at some $y$, every function
+would vanish there. This would satisfy the formula.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{gap}]
+Suppose there were no satisfying assignment of the form $L(y)$.
+Take the clauses of Lemma~\ref{cubic}. For each of their at most
+$3(d+1)^3$ variables include every witnessing block along each
+path needed in~\eqref{equal}. There are at most
+\[
+       3(J+1)^3\, O(N^{1/32}\log N)\, O(\log N)
+                = O(H^{19/16}(\log N)^2)=o(H^2)
+\]
+blocks. The number of clauses is also at most $H^2$ eventually.
+On these blocks use exactly the selected masks. A possible test
+would give a message $x$ satisfying the chosen clauses. With its
+own center bits, \eqref{equal} would hold for every variable in those
+clauses at once. This contradicts the choice of the clauses.
+Hence the test is impossible and defines an element. No selected
+row meets it.
+
+For a cover it follows that some $L(y)$ satisfies $F$. Enumerate
+at most $2^J$ center assignments and check the resulting messages
+directly. The proof does not require finding a basis to perform the
+decoding. If a random choice is bad, stop on any failed size or
+reconstruction check and never exceed the search cap $2^J$.
+Every reported message is checked against $F$. Even an exact
+learner need not give a working decoder on a bad draw: if all the
+sampled positions coincide, the graph has no edges between distinct
+positions. The success estimate below allows the whole bad event.
+\end{proof}
+
+\section{A Boolean function for any cover instance}\label{boolean}
+
+We give the second part as a general construction. Assume there
+are $R$ rows, $M\ge1$ elements, and each element $j$ is met by
+a nonempty set $A_j$ of at most $w$ rows. If an element is met by
+no row we can immediately reject. If the universe is empty, use
+the empty cover directly in the decoder. These conventions apply
+also to malformed gap instances arising on failed draws.
+
+Let $B$ be a positive integer and let $b'=\ceil{\log(32M)}$.
+Give each element a distinct $b'$-bit name. Partition the rows in
+order into $P=\ceil{R/B}$ clusters of $B$ rows, except that the last
+cluster may be smaller. A raw input consists of independent bits
+under the uniform distribution.
+\begin{enumerate}
+\item Each row has a $b'$-bit pointer. Unassigned names are invalid.
+\item Each unordered pair of distinct rows within a cluster has
+a comparison bit choosing a winner. The other row loses.
+\end{enumerate}
+Let $d_0\le Rb'+R(B-1)/2$ be the number of raw bits.
+An element $j$ succeeds when all rows of $A_j$ point to $j$ and
+all comparisons with exactly one endpoint in $A_j$ choose that
+endpoint. Other comparisons are irrelevant to $j$. Define
+\[
+        f(x)=\mathbf1\{\text{some element succeeds at }x\}.
+\]
+This is a single Boolean answer even if many elements succeed.
+No order or transitivity is required, and the bits can all be chosen
+adversarially in a membership query. Each event is a conjunction
+of at most $W=w(b'+B)$ literals. Each requires a specific pointer,
+so $\Pr[f=1]\le M2^{-b'}\le1/32$.
+
+\begin{lemma}\label{upper}
+If $k$ rows cover the universe, $f$ is computed exactly by an
+ordinary tree with at most
+\[
+                     2^k\big(2^{b'}(1+W)\big)^P
+\]
+leaves. At most $P$ elements can succeed on any input, whether
+or not the cover exists.
+\end{lemma}
+\begin{proof}
+Start with the rows of the cover. Compare any two remaining rows
+in the same cluster and remove the loser. If a successful element
+was met by the loser it must also be met by the winner. Otherwise
+its conjunction required the opposite outcome. Thus every successful
+element still has a representative. In at most $k$ comparisons
+there is at most one survivor per cluster.
+
+Read those pointers. A survivor can represent only the element it
+names. Check the conjunctions for the resulting candidates one at
+a time, stopping upon success. This costs at most $P$ tests of
+conjunctions. Each one has at most $1+W$ leaves, and replacing
+all its rejecting leaves by the next tree multiplies the size
+bounds. Reading the pointers costs at most $Pb'$ binary questions.
+This proves the exact bound on every input. Redundant queries can
+be suppressed by following the consistent child.
+
+For the last assertion, simultaneous successes of distinct elements
+must use disjoint sets of rows by the pointer requirements.
+Two such sets cannot even touch the same cluster, since comparing
+a row of each would impose opposite values.
+\end{proof}
+
+\begin{lemma}\label{charge}
+From a consistent partial assignment of $v$ raw bits one can
+compute a set of at most $v$ rows. Either it covers the universe or
+the conditional probability of $f=1$ on the resulting subcube
+is at least $2^{-W}$. Also, for any set $S$ of coordinates with
+$2|S|\le K$, if no $K$ rows suffice then some successful event
+can be forced by fixing at most $W$ bits \emph{outside} $S$,
+independently of the values on $S$.
+\end{lemma}
+\begin{proof}
+Charge a fixed pointer bit to its row and a fixed comparison to
+the row it makes lose. Every element excluded by that bit is met
+by the charged row. Hence an element missed by all charged rows
+has a consistent conjunction. Fixing its remaining bits suffices,
+which proves the probability bound under independent uniform bits.
+
+For the second statement, charge both endpoints of every comparison
+in $S$, and the owner of every pointer bit in $S$. Some element
+is missed. No bit in $S$ occurs in its conjunction.
+\end{proof}
+
+\begin{lemma}\label{leaf}
+Let $h$ be any tree with at most $2^{K-2}$ leaves. It may use
+arbitrary extra uniform bits ignored by $f$. If
+$\err_f(h)\le 2^{-W-4}$ then one can find a cover of at most $K$
+rows in time polynomial in the tree and the explicit instance.
+\end{lemma}
+\begin{proof}
+Discard inconsistent transcripts. The probability of a reachable
+leaf with $v$ distinct queried variables is $2^{-v}$. All leaves
+with more than $K$ distinct queries have total mass at most $1/8$.
+The mass predicted one is at most $1/32+2^{-W-4}$. In particular
+the zero leaves of width at most $K$ have total mass at least $1/2$.
+If each of these leaves failed to give a cover by Lemma~\ref{charge},
+the error would be at least $2^{-W-1}$. Extra variables can be
+dropped from each transcript after the width check. They are
+independent of the raw bits, and every raw completion still admits
+the required extra bits. Scan the reachable shallow zero leaves
+and test each charged set for coverage.
+\end{proof}
+
+The last lemma uses the learner's tree itself. A procedure evaluating
+that tree's Boolean function via some other representation need not
+expose its leaf transcripts.
+
+\section{Learning and testing}\label{simulation}
+
+Take the instance of Theorem~\ref{gap}. In the nondegenerate case
+use the construction of Section~\ref{boolean} with
+\[
+       B=\ceil{\sqrt N},\qquad n=2^{2k+1},\qquad s=n.
+\]
+The raw dimension is polynomial in $N$. From~\eqref{scales} and
+Theorem~\ref{gap},
+\begin{equation}\label{cost}
+ \begin{split}
+ b'&=O(N^{1/8}),\qquad w=O(N^{1/8}),\qquad W=O(N^{5/8}),\\
+ P&=O(N^{17/32}),\qquad
+ P\big(b'+\log(1+W)\big)=o(k).
+ \end{split}
+\end{equation}
+In particular $W=o(k)$ and $2^{O(H^4)}=n^{o(1)}$.
+The logarithms in the gap satisfy
+\begin{equation}\label{ratio}
+  \log n=\Theta(N/\log N),\qquad
+  \frac{K}{(\log n)\log\log n}\longrightarrow 2^{-25}.
+\end{equation}
+Indeed $K/k\sim\rho u/8$, $u\sim(\log N)/(32\cdot256)$
+and $\log\log n\sim\log N$.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Use one fresh bit $z$ and enough unused bits to pad the input
+to $n$. The label is $f(x)\mathbin{\mathrm{XOR}}z$.
+This is balanced. By Lemma~\ref{upper} and~\eqref{cost}, if $F$
+is satisfiable, the raw tree has at most $2^{2k}$ leaves, so the
+tree duplicated under $z$ has at most $n$ leaves. The formula,
+table, blocks and all incidences are fixed before the learner
+starts. Even a query deliberately violating all intended
+encodings receives the label specified by this same function.
+An answer takes time polynomial in $n$, including reading the query.
+
+Run the learner twice independently on the same oracle with
+$\eps=1/n$. Cap each run at its polynomial bound on promised
+inputs. Reject late, malformed or oversized outputs. The clock
+also bounds the size of every explicit tree inspected.
+By~\eqref{ratio}, for sufficiently large parameters every such
+tree has at most $2^{K-2}$ leaves. In a successful run on a
+satisfiable input, follow the branches corresponding to $z=0$,
+leaving the unused bits uniform. The resulting tree has error at
+most $2/n\le2^{-W-4}$. Lemma~\ref{leaf} finds a cover of size at
+most $K$. On a good draw Theorem~\ref{gap} then recovers a satisfying
+assignment. Test each candidate against the original clauses and
+accept only a verified assignment.
+
+The good draw has probability at least $7/8$ eventually. Conditional
+on any such draw for a satisfiable instance, the probability that
+at least one of the two calls succeeds is at least $1-(1/3)^2$.
+This gives overall success at least $7/9$. If the universe is
+empty, decode the empty cover without learner calls. An element
+met by no row precludes satisfiability by completeness. This also
+handles the two degenerate cases. No oracle behavior on an
+unsatisfiable instance can produce a false positive.
+The total time is polynomial in $n$ and $|F|$, proving the theorem.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{hard}]
+Given a CNF of length $L$, split its long clauses into $3$-clauses
+with fresh variables. This preserves satisfiability and produces
+$m=O(L)$ variables. For example, for a clause of width $t>3$
+use the usual chain with $t-3$ auxiliary bits that pass an unsatisfied
+prefix to the next clause. We may pad with unused variables so
+$m=\Theta(L)$. All other input sizes at this step are polynomial in
+$L$. By~\eqref{ratio}, the logarithm of the proposed learner clock is
+\[
+             \eta(\log n)(\log\log n)^{1/4}
+             \le C_1\eta\,L/(\log L)^{3/4}
+\]
+for a constant $C_1$ independent of $\eta$, and it is $o(K)$.
+Thus the output still fits the leaf bound used in the proof.
+A fixed universal simulation and the checking steps take polynomial
+time in $n,L$ and the clock, with degree independent of the program.
+One may choose a small rational $\eta$ and round the iterated
+logarithm and fourth root upward to integers, then round the binary
+exponent upward. This changes the exponent by at most a constant
+factor for large $L$. Choosing $\eta>0$ sufficiently small contradicts
+Hypothesis~\ref{length}. For a polynomial learner the resulting
+logarithmic cost is $O(L/\log L)$ as asserted. At rate $C$, the
+same calculation uses $(\log\log n)^{1-C}$ and gives cost in the
+exponent at most $O(\eta L/(\log L)^C)$ plus $O(L/\log L)$.
+Integer rounding of a fixed rational power is again sufficient.
+\end{proof}
+
+\begin{corollary}\label{test}
+Under Hypothesis~\ref{length}, there are constants $c,\eta>0$
+such that no randomized algorithm running in time
+$n^{\eta(\log\log n)^{1/4}}$ distinguishes the following cases
+with probability at least $2/3$ for balanced targets.
+\begin{enumerate}
+\item There is an exact ordinary tree of size at most $n$.
+\item Every ordinary tree of size at most $n^{c\log\log n}$ has
+uniform error greater than $256/n$.
+\end{enumerate}
+This holds for adaptive membership queries even with an explicit
+circuit of length $n^{o(1)}$ supplied.
+\end{corollary}
+\begin{proof}
+Take $c=2^{-28}$. For a good draw on an unsatisfiable input,
+a counterexample to the second case, restricted to $z=0$,
+would have at most $2^{K-2}$ leaves by~\eqref{ratio} and error
+at most $512/n\le2^{-W-4}$. It would yield a cover forbidden by
+Theorem~\ref{gap}. The first case always holds on satisfiable
+inputs in the nondegenerate construction. Listing the $M$ conjunctions
+and the balancing XOR takes $n^{o(1)}$ bits, even counting addresses
+of input wires. The elementary cases can be decided directly
+by testing for empty incidence and empty universe, with errors on
+a bad draw charged in full.
+
+On a fixed oracle take a majority of five independent tester calls
+with the proposed time cap. Conditional on a good draw the error
+is at most $(40+10+1)/3^5=17/81$. Including bad draws gives error
+at most $1/8+(7/8)(17/81)=25/81<1/3$. The timing argument of
+Corollary~\ref{hard} applies.
+\end{proof}
+
+\begin{remark}\label{holdout}
+A different simulation uses only predictions of the output.
+If the two cases have errors at most $1/n$ on a successful learning
+run and greater than $256/n$ on every admissible output in the
+second case, test each returned predictor on $n/16$ fresh independent
+uniform strings. Accept if either of two independent calls matches
+all its answers. The pass probability for a predictor of error $e$
+is $(1-e)^{n/16}$. This is at least $15/16$ for $e\le1/n$ and
+less than $1/17$ for $e>256/n$, by Bernoulli's inequality.
+Thus conditional on a good construction the acceptance probabilities
+are at least $1-(1-5/8)^2=55/64$ and at most $2/17$, respectively.
+A sampling failure probability of $1/8$ still leaves both errors
+below $1/3$. The output class must be enforced on all inspected
+strings, including on out-of-promise inputs. In configurations
+where validity is expensive to recognize, a gap tester can instead
+be formulated directly, or the learner's outputs can have a
+representation that guarantees validity by construction.
+\end{remark}
+
+\section{More expressive output classes}\label{more}
+
+For a set $S\subseteq[n]$ and an arbitrary function
+$\phi\colon\{0,1\}^{[n]\setminus S}\to\{0,1\}^S$, call
+\[
+             \{x:x_S=\phi(x_{[n]\setminus S})\}
+\]
+a graph, of codimension $|S|$. Under the uniform measure on this
+graph the coordinates outside $S$ are independent fair bits.
+Affine subspaces over $\FF_2$ are examples, by choosing pivot
+coordinates. A graph partition consists of disjoint graphs covering
+the cube, with a prediction bit on each graph. For learning, the
+learner writes a list of parts, specifying the set $S$ of each
+and, for example, Boolean circuits for the functions.
+
+The balancing rule matters for such predictors. The XOR version
+above has a two-part graph partition, since the equality
+$z=f(x)$ itself defines a graph. We use a different balanced
+extension which keeps every raw positive point positive.
+
+\begin{lemma}\label{lex}
+In time $n^{o(1)}$ before padding one can compute a threshold
+$a$ such that
+\[
+             f_*(x)= f(x)\lor [\operatorname{int}(x)<a]
+\]
+is balanced. Here $\operatorname{int}$ reads the $d_0$ raw bits as a
+binary integer in a fixed order. After padding, the function has
+an explicit DNF of bit length $n^{o(1)}$. If $k$ rows suffice,
+it is computed by an ordinary tree of at most $n$ leaves.
+\end{lemma}
+
+\begin{proof}
+For every $a$ count the zeros of $f$ below $a$, calling the count
+$Z(a)$. It increases from zero to at least $2^{d_0-1}$ in steps
+of zero or one. We require $Z(a)=Z(2^{d_0})-2^{d_0-1}$.
+Use binary search, computing the count at each step by subtracting
+the number of positives below $a$ from $a$.
+
+For the latter count use inclusion--exclusion on the success
+events. By Lemma~\ref{upper}, intersections above order $P$ are
+empty. Each smaller intersection is contradictory or is a subcube.
+Its points below the threshold can be counted by summing over
+the first differing bit. There are at most $(1+M)^P$ intersections
+to check, by padding sorted index sequences to length $P$.
+By~\eqref{cost}, $P\log(1+M)=o(k)$. The counts, signed sums and
+search use $n^{o(1)}$ bit operations in total. In particular, the
+intermediate sums have bit length at most
+$d_0+O(P\log(1+M)+1)$.
+
+The threshold can be written as at most $d_0$ prefix terms or
+computed by a tree with at most $d_0+1$ leaves. Combining its
+DNF with the $M$ event terms gives the description bound.
+Run the threshold test first and copy the raw tree to each leaf
+where it is still needed. The logarithm of the number of leaves
+is at most $k+o(k)+\log(d_0+1)<2k+1$ for large $N$.
+\end{proof}
+
+\begin{theorem}\label{graph}
+In Theorem~\ref{main} one may instead ask for a graph partition
+with at most $n^{c\log\log n}$ parts, $c=2^{-28}$,
+even supplying the learner with the exact DNF of Lemma~\ref{lex}.
+The time lower bound of Corollary~\ref{hard} still holds.
+In Corollary~\ref{test} one may supply this DNF and quantify over
+all such graph partitions in the second case.
+\end{theorem}
+\begin{proof}
+Given a graph, charge each pointer position in $S$ to its row,
+each comparison in $S$ to both its endpoints, and unused positions
+to nothing. If these rows fail to cover, there is an event on at
+most $W$ free coordinates, as in Lemma~\ref{charge}. Its conditional
+probability on the graph is at least $2^{-W}$, independently of
+$\phi$. This lower bound survives the balancing of Lemma~\ref{lex}.
+
+Parts with $|S|>\floor{K/2}$ have total mass at most
+$n^{c\log\log n}2^{-\floor{K/2}-1}\le1/8$ by~\eqref{ratio}.
+Since the target is balanced, a partition of error at most $256/n$
+predicts zero on shallow parts of total mass at least $1/4$ for
+large $n$. If every one of them failed to supply a cover then
+its overall error would be at least $2^{-W-2}>256/n$.
+Thus some listed set of determined coordinates produces a cover
+with at most $K$ rows.
+
+The algorithm only reads the coordinate sets, tests the charges
+for coverage and verifies any decoded satisfying assignment.
+In particular it need not check that the alleged graphs form a
+partition, or evaluate the circuits. The one-sided simulation and
+the majority test of Section~\ref{simulation} apply unchanged.
+\end{proof}
+
+For example, a path may successively equate each new distinguished
+coordinate to a Boolean function of all coordinates except those
+already distinguished and itself. Back substitution in reverse path
+order gives a graph. Theorem~\ref{graph} also applies directly to
+partitions specified by affine equations, since inconsistent parts
+can be dropped and the pivot sets computed by elimination.
+
+\begin{corollary}\label{parity}
+The time lower bound of Corollary~\ref{hard} also holds for trees
+whose internal tests are Boolean functions of up to $a=a(n)$
+parities of arbitrary subsets of the input coordinates. Each node
+must list its parity subsets and give a truth table or Boolean circuit
+whose only inputs are their answers. The bound applies
+for $a\ge1$ and $a2^a=o((\log\log n)^{3/4})$. The DNF may again be
+supplied.
+\end{corollary}
+\begin{proof}
+Use $f_*$ and refine the paths of an output tree into affine cells
+as in~\cite[Lemma~5.6]{earlier}. On each current affine cell,
+if the query is constant follow that answer. Otherwise reveal
+all its parities, adding at most $a$ to the codimension.
+The tuple is uniform on an affine image of at most $2^a$ points.
+Both answers therefore have probability at least $2^{-a}$ on
+the cell, so the entropy of the answer is at least $2^{-a}$ bits.
+
+By the entropy chain rule, the entropy of the original leaf index
+equals the sum over nodes of the probability of reaching the node
+times its branch entropy given reach. Further conditioning on
+the refined cell can only decrease this entropy on average.
+Consequently for $s'$ leaves the expected number of nonconstant
+steps is at most $2^a\log s'$. The final affine codimension has
+expectation at most $a2^a\log s'=o(K)$ at the proposed clock.
+Thus the mass at codimension greater than $K/2$ is $o(1)$.
+The graph argument now rules out error at most $256/n$ in the
+low case.
+
+To avoid enumerating the refined cells, use Remark~\ref{holdout}.
+On every trial reject malformed or oversized trees, excessive
+parity arity, and node circuits that use any raw inputs directly.
+These are syntactic checks. If $a$ is specified only by an asymptotic upper
+bound, impose instead an explicit cap
+$a2^a\le c_0(\log\log n)^{3/4}$ with $c_0>0$ small enough for
+the mass bound $1/8$. This admits all the promised outputs
+eventually. Truth tables for the Boolean tests or explicit circuits
+on the parity answers can be evaluated in polynomial time in the
+output length and $n$. The same contradiction follows.
+\end{proof}
+
+\section{Exact expansions for the same learning task}\label{spectrum}
+
+We now supply three exact descriptions of one balanced Boolean
+function. We retain the direct SAT reduction. Two issues arise.
+The number of elements may be exponential in a power of $N$,
+so composing a gate of low degree over the entire universe can
+still cost too much. Also, balancing by XOR with a fresh bit
+would trivialize the graph partition problem.
+
+\begin{theorem}\label{spectral}
+The implication of Theorem~\ref{main}, the time lower bound of
+Corollary~\ref{hard}, and the testing gap of Corollary~\ref{test}
+hold with graph partitions as in Theorem~\ref{graph}, even when
+the following descriptions of the target are supplied together:
+\begin{enumerate}
+\item the full Walsh expansion, with exact dyadic coefficients,
+\item the multilinear polynomial over the reals,
+\item the multilinear polynomial over $\FF_2$.
+\end{enumerate}
+The total bit length is $n^{o(1)}$. For any fixed $\delta>0$ one
+can arrange that the target depends on at most $(\log n)^{1+\delta}$
+variables and all three degrees are at most $(\log n)^{\lambda+\delta}$,
+where $\lambda=\log_6 3$. In these last bounds the positive constants
+$c,\eta$ may depend on $\delta$. The output model of
+Corollary~\ref{parity} is also allowed for its time lower bound.
+\end{theorem}
+
+\subsection{Signs and collisions}
+
+Use the pointer construction of Section~\ref{boolean}. Assign each
+element $i$ an owner $r_i\in A_i$, for example its least row, and
+assign it to that row's cluster. Write $E_i$ for its success event.
+Distinct elements assigned to the same cluster cannot both succeed
+by Lemma~\ref{upper}. Introduce a fresh string $Y_r$ of length
+$G=W+2b'$ for each row $r$, and a single fresh bit $z$. All bits
+are independent and uniform. Call $i$ active with sign $a$ if
+\[
+                    E_i\quad\hbox{and}\quad Y_{r_i}=a^G
+                 \qquad (a=0,1).
+\]
+Let $v^a$ be the $P$-bit vector whose $q$th entry counts the
+elements active with sign $a$ assigned to cluster $q$.
+These counts are zero or one. In particular, each coordinate is a
+\emph{sum} of conjunctions of width at most $U=W+G$ over the integers.
+
+Let $\Phi$ be any Boolean function on $P$ bits with $\Phi(0)=0$
+and $\Phi(e_q)=1$ at every unit vector. Set $A=\Phi(v^1)$ and
+$C_0=\Phi(v^0)$. If exactly one of $A,C_0$ is one, output its sign
+($1$ for $A$, $0$ for $C_0$). Use the fair bit on a tie. In integer notation,
+\begin{equation}\label{tie}
+        f_\Phi=A(1-C_0)+z(1-A-C_0+2AC_0).
+\end{equation}
+Complementing all $Y_r$ and $z$ interchanges the assertions and
+complements the output. This involution proves exact balance.
+
+\begin{lemma}\label{collision}
+The probability of at least two active signed elements is at most
+$2^{-U-8}$. If $k$ rows suffice, the extended function has an exact
+tree of size at most
+\[
+              2^{k+1}\big(2^{b'}(1+U)^2\big)^P .
+\]
+\end{lemma}
+\begin{proof}
+Two simultaneous activations require distinct owners, since
+different elements sharing a row require different pointers and
+opposite signs at one owner are incompatible. The two marker
+strings are therefore independent. The union bound gives
+$(2M)^2 2^{-2G}\le 2^{-U-8}$ by the choice of $b'$ and $G$.
+For the size, eliminate rows and read pointers exactly as in
+Lemma~\ref{upper}. Record the distinct candidates and check both
+signs of each, continuing after either answer. There are at most
+$2P$ conjunctions, each with at most $1+U$ leaves. Their recorded
+outcomes determine both vectors, since every active element had
+a representative among the survivors. At most one more binary
+question is needed for~\eqref{tie}.
+\end{proof}
+
+\begin{lemma}\label{global}
+Consider any graph partition as in Section~\ref{more}. On every
+part charge the determined raw coordinates as in
+Theorem~\ref{graph}, every determined marker bit to its row and
+neither the tie bit nor padding bits to any row.
+If the parts yielding no cover have total mass $\beta$, the
+uniform error is at least
+\[
+                         (\beta-2^{-8})\,2^{-U}.
+\]
+\end{lemma}
+\begin{proof}
+On each such part choose one element missed by the charged rows.
+Its conjunction and its owner's entire marker string lie among the
+free coordinates. An activation of sign opposite to the prediction
+therefore has conditional probability at least $2^{-U}$. With
+exactly one activation, the two values of $\Phi$ force that sign
+regardless of $z$. Summing over the disjoint parts gives mass at
+least $\beta 2^{-U}$ before discarding collisions. Discard their
+\emph{global} mass once using Lemma~\ref{collision}. There is no
+claim of independence of the determined bits within a part.
+\end{proof}
+
+The same estimate applies if a partition is refined and each new
+part retains the old prediction. Whenever parts of codimension
+above $K/2$ have mass at most $1/8$, error at most $2^{-U-2}$
+forces a cover of at most $K$ rows among the shallow parts.
+For an explicit graph partition one can simply scan all their
+coordinate sets. For the parity queries of Corollary~\ref{parity}
+use its entropy bound and holdout argument. One can also sample
+a uniform input, follow the output path while refining it by
+Gaussian elimination, and try the resulting charge set. On an
+accurate output the probability of a shallow covering part is
+at least $1-1/8-1/4-2^{-8}>1/2$. A constant number of independent
+trials suffices for one-sided SAT search, since the candidate
+assignments are always checked. For example, three fresh paths per
+learner call suffice: conditional on one of the two calls being
+accurate, the first accurate one gives a cover with probability at
+least $7/8$. The resulting success bound is
+$(7/8)(8/9)(7/8)=49/72>2/3$.
+
+\subsection{Degree and cost of the descriptions}
+
+Use the six-variable gate of Kushilevitz
+\cite[Example~6.3.2]{hkp} in the following labeling:
+\[
+ \kappa(x)=\sum_i x_i-\sum_{i<j}x_ix_j+
+               \sum_{ijk\in\mathcal B}x_ix_jx_k ,
+\]
+where
+\[
+ \mathcal B=\{134,125,145,234,235,126,136,246,356,456\}.
+\]
+Here $ijk$ denotes the triple of distinct indices. Every vertex
+belongs to five triples and every pair to two. At weights four,
+five and six the number of contained triples is therefore two,
+five and ten, respectively. At lower weights the formula can be
+read directly. Thus $\kappa$ is Boolean, zero at zero and one
+at every unit vector. Pad the $P$ inputs by zeros and compose it
+on a complete six-ary tree of height $\ceil{\log_6 P}$ to obtain
+$\Phi$. Its degree is at most $3P^\lambda$.
+
+\begin{proof}[Proof of Theorem~\ref{spectral}]
+First use the scales of~\eqref{scales}, changing the cluster size
+to $B=H^7$. Then
+\[
+  P\le 1+k/H^6,\qquad U=O(H^{11}),\qquad
+  P(b'+2\log(1+U))=o(k).
+\]
+Consequently Lemma~\ref{collision} fits $n=2^{2k+1}$, and
+$256/n<2^{-U-2}$ for large $N$. There are
+$O(kH^{12})$ coordinates before padding, including all markers.
+By~\eqref{tie} the degree of the target is at most
+\[
+  L=1+2U\,3^{\ceil{\log_6 P}}
+     = O\big(N^\lambda H^{11-6\lambda}\big).
+\]
+Since $\lambda<2/3$ and $H\le N^{1/32}$, this is
+$O(N^{85/96})$. In particular $L\log N=o(k)$.
+
+Compute each cluster coordinate by adding the expanded literal
+products, substitute up the tree, and apply~\eqref{tie}. Work over
+the integers, reducing $x_i^2$ to $x_i$ at every operation. Each
+completed Boolean polynomial of degree at most $L$ has coefficients
+of absolute value at most $2^L$ by subset inversion on the variables
+of a monomial. Intermediate sums and constant-arity products use
+$O(L\log N+\log(2M))$ bits per coefficient by direct term counting.
+There are $N^{O(L)}$ possible monomials on the unpadded coordinates.
+Reduction modulo two gives the third description. Substituting
+$x_i=(1-(-1)^{x_i})/2$ gives the first, after collecting like
+characters. The coefficients have a common denominator dividing
+$2^L$. The construction time and total length, including binary
+variable addresses, are at most
+$2^{O(L\log N+H^4)}=n^{o(1)}$. This calculation uses only the
+public instance. It does not enumerate a cover or a truth table.
+
+Apply Lemma~\ref{global}, the shallow part estimate of
+Theorem~\ref{graph} and the simulations of Section~\ref{simulation}.
+The same time and part bounds follow. The sparse lists of terms
+supply all three descriptions, including on the low side of the test.
+
+Finally replace the constant $32$ in the grid dimension and the
+denominator defining $r$ by a fixed power of two $d\ge32$.
+Use grid side $p/(4d)$ in Lemma~\ref{erase} with $p\ge4d$.
+The degree on a line remains below $p/4$, the length is
+$\Theta_d(m)$ and the locality is $O_d(N^{1/d}\log N)$.
+Now $H=\Theta(N^{1/d})$, so the path bound in
+Theorem~\ref{gap} is unchanged in terms of $H$. The limit in
+\eqref{ratio} becomes $2^{-20}/d$. The unpadded dimension and
+degree are $O(N^{1+12/d})$ and $O(N^{\lambda+(11-6\lambda)/d})$.
+Choose $d$ large enough that both extra exponents are strictly
+below $\delta$. Since $\log n=\Theta_d(N/\log N)$, this gives the
+stated bounds.
+\end{proof}
+
+
+\section{A depth bound for the realizing tree}\label{depth}
+
+At the cost of a smaller gap in output size, the depth of a
+realizing tree can approach the logarithmic scale. The hidden
+constant in the depth bound matters.
+
+\begin{theorem}\label{shallow}
+Under Hypothesis~\ref{length}, for any function
+$\omega(n)\to\infty$ there is no randomized polynomial-time
+weakly proper learner even on balanced targets with $s=n$,
+$\eps=1/n$ and a realizing tree of depth at most
+$\omega(n)\log n$. One may supply all three exact descriptions
+of Theorem~\ref{spectral} and allow graph partitions as output.
+
+More quantitatively, there are absolute constants $C_1,c_1,\eta_1>0$
+such that for each fixed integer $t\ge1$, no learner taking time
+$n^{\eta_1(\log\log n)^{1/4}}$ on such inputs of depth at most
+$C_1t\log n$ can return accurate graph partitions with at most
+$n^{c_1 t}$ parts with probability at least $2/3$.
+\end{theorem}
+
+\begin{proof}
+Use the parameters of~\eqref{scales}, including $u$, and the
+clusters of Theorem~\ref{spectral} with $B=H^7$. For the calculation
+allow any integer $1\le t\le u$. Put $a=\ceil{u/t}$.
+We first reduce the number of rows needed to supply owners.
+In Definition~\ref{tests} retain only tests for which
+$\sum_i|S_{bi}|\le u\ell$ on each named block $b$. Completeness
+still holds. The decoding proof of Theorem~\ref{gap} only uses
+witnesses from light blocks, with exactly their selected masks.
+Its impossible test is retained, including the case of no blocks.
+Hence its soundness and search guarantees hold unchanged.
+
+In each block list any $u\ell+1$ distinct rows in advance.
+Every nonempty incidence contains one of the listed rows:
+on any named block the mask permits at most $u\ell$ of them.
+Assign each element to a listed incident owner. There are at most
+$g(u\ell+1)\le2uk$ listed rows. Inside each primary cluster
+separately, partition its listed rows into bundles of size $a$,
+except possibly the last. The number $J_0$ of bundles satisfies
+\[
+                   J_0\le 2uk/a+P=O(kt).
+\]
+Each element belongs to its owner's bundle. Group the bundles
+in batches of $F_0=H^{13}$ except possibly the last, so the number
+$P_0$ of batches is at most $1+J_0/F_0$.
+
+Add one fresh comparison bit per unordered pair of bundles in
+a batch. Require the bundle of an active element to win every
+such comparison in which it participates. Replace the markers
+of Section~\ref{spectrum} by \emph{one marker per bundle} of length
+\[
+           G_0=W+F_0+2b',\qquad U_0=W+F_0+G_0 .
+\]
+A signed activation now requires the original success, all bundle
+wins and this bundle's marker of the given sign. At most one
+activation is possible in a batch. Different winning bundles
+would impose opposite outcomes, and a single bundle lies within
+one primary cluster. For each sign, form one bit per batch by
+adding its activation indicators and use the same $\Phi$ construction
+and~\eqref{tie} on these vectors. Balance still follows by
+complementing the markers and $z$.
+
+Every simultaneous pair uses distinct markers. The collision bound
+therefore holds with $U_0$ in place of $U$. Charge a determined
+bundle comparison to all listed rows in both bundles and a
+determined marker bit to all rows of its bundle. Other charges
+are unchanged. At most $2a$ rows are charged per coordinate.
+A charge on any bit needed for an activation includes an incident
+row of the corresponding element. Thus the entire
+activation of a missed element uses free coordinates.
+Lemma~\ref{global} holds with $U_0$, and codimension at most
+$K/(2a)$ suffices for decoding a covering part.
+Since $a\le 2u/t$ and $K=\floor{\rho u k/8}$,
+\[
+                  K/(2a)\ \ge\ \rho kt/32-1 .
+\]
+Consequently partitions with at most $n^{c_1 t}$ parts have
+mass $o(1)$ above this cutoff for a sufficiently small absolute
+$c_1>0$. For example $c_1=\rho/128$ bounds the logarithm of that
+mass by $-\rho kt/64+\rho t/128+1$. We also have $U_0=O(H^{13})=o(k)$.
+
+We check the exact tree bound, counting depth and leaves separately.
+Start with a cover of size $k$. The first eliminations and pointer
+reads cost at most $k+Pb'$ questions. Deduplicate the at most $P$
+candidates and collect their bundles. Within each batch, compare
+candidate bundles until at most one remains, using at most $P$
+more bits in total. An active element cannot have lost its bundle.
+For each remaining bundle, check all its wins, examine its marker,
+read the pointers of its at most $a$ owners and check the original
+success events of the distinct eligible names they give. It is safe
+to ignore any name whose assigned owner is different from the row
+read. All active elements have been accounted for. The worst-case
+additional depth per batch is bounded by
+\[
+          F_0+G_0+a(b'+W)=O(F_0).
+\]
+Here the marker test compares each subsequent bit to the first,
+stopping at the first disagreement. Since $a\le u=O(\log H)$
+and $W=O(H^{11})$, the last bound is $(2+o(1))F_0$.
+We have $P_0F_0\le F_0+2kt+P$ and $P(b'+1)=o(k)$.
+Including $z$, the total depth is at most $(5+o(1))kt$.
+Thus $C_1=3$ suffices.
+
+For size, test the wins as a conjunction and recognize the two
+constant marker words by two conjunctions. The cost in leaves of
+one batch, allowing all continuations, is at most
+\[
+         (1+F_0)(1+G_0)^2\,2^{ab'}(1+W)^a .
+\]
+The logarithm of the total leaf bound is thus at most
+\[
+  1+k+P(b'+1)+O\big(P_0(\log F_0+a(b'+\log(1+W)))\big)
+                   = k+o(k).
+\]
+Indeed $P_0a=O(u+ku/F_0)$ and $b'=O(H^4)$.
+This fits $n=2^{2k+1}$ even on inputs that make all
+the verification paths long.
+
+All extra bits together number $O(J_0(F_0+G_0))$, polynomial in
+$N$. The degree of the three descriptions is
+$O(U_0 P_0^\lambda)=O(N^\lambda H^{13(1-\lambda)})$,
+using $kt=O(N)$. This is $O(N^{2/3+13/96})$ since
+$\lambda<2/3$. Their computation still costs $n^{o(1)}$.
+All estimates are uniform for $1\le t\le u$.
+
+The simulation in Section~\ref{simulation} now proves the second
+assertion. For the first, a polynomial learner can write at most
+$n^r$ parts eventually for some fixed $r$. Choose a fixed $t$
+with $c_1t>r$. Eventually $u\ge t$ and $\omega(n)\ge C_1t$,
+so the same reduction contradicts the hypothesis.
+This reasoning does not exclude every polynomial running time
+for a single fixed constant times $\log n$.
+\end{proof}
+
+
+\section{Larger allowed error}\label{precision}
+
+We can keep the single SAT hypothesis while decreasing the
+precision required of the learner. The following range also occurs
+in~\cite[Corollary~5.3]{earlier}, with the additional Label Cover
+assumption there.
+
+\begin{theorem}\label{mild}
+Let $v\colon\mathbb N\to\mathbb N$ be nondecreasing, computable at $a$
+in time polynomial in $a$, with $a^{3/4}=o(v(a))$ and $v(a)=o(a)$.
+Under Hypothesis~\ref{length} there is no polynomial-time weakly
+proper learner even for balanced targets with $s=n$, $n$ a power of
+two, at accuracy
+\[
+       \eps_n=2^{-2^{v(\floor{\log\log n})}}.
+\]
+More precisely, writing $j_n=\floor{\log\log n}$, there exists
+$\eta>0$ excluding time
+\[
+              n^{\eta v(\floor{j_n/2})/j_n^{3/4}} .
+\]
+\end{theorem}
+
+For example $v(a)=\floor{a^{4/5}}$ is allowed.
+The reciprocal of $\eps_n$ is $n^{o(1)}$. In general, for
+$v(a)=\floor{a^\alpha}$ with a fixed rational $3/4<\alpha<1$,
+the excluded exponent is of order $(\log\log n)^{\alpha-3/4}$.
+We give the needed variation of the erasure lemma so that the
+length and locality bounds apply to every sufficiently large
+input size. It uses the polynomial and derivative construction
+of Kopparty, Saraf and Yekhanin~\cite{ksy} and the method of
+amplifying distance by redistribution used in~\cite{kmrs}.
+Only recovery from known erasures is needed here.
+
+\begin{lemma}\label{fastrepair}
+There is a randomized construction of a binary linear encoding
+as in Lemma~\ref{erase} with erasure fraction $2^{-16}$ and
+repair sets of size $2^{O((\log m)^{3/4})}$. With probability
+$1-o(1)$ the conclusion holds for every allowed erasure pattern
+and every message position. Construction and recovery take time
+$2^{m^{o(1)}}$. The length $N$ is deterministic, a power of two
+and $\Theta(m)$.
+\end{lemma}
+
+\begin{proof}
+Put $d=\ceil{(\log m)^{1/4}}$ and let
+$h(t)=\binom{t+d-1}{d}$.
+Use $q=2^b$ for the least positive integer $b$ such that
+$bq^d h(4d^2)\ge16m$, and choose $t\in[d^2,4d^2]$ least with
+$bq^d h(t)\ge16m$.
+Here $\log h(4d^2)=O(d\log d)$, so $b\sim(\log m)^{3/4}$.
+We have $bq^d h(t)=\Theta(m)$. Indeed
+$h(t)/h(t-1)=(t+d-1)/(t-1)\le2$ for $t>d^2$,
+and $h(4d^2)/h(d^2)\ge 2^d$ by the product formula.
+If $t=d^2$, minimality of $b$ therefore gives the upper bound
+$16m\,b/(b-1)$ for large $m$.
+
+For the recovery argument take $m$ sufficiently large that
+$q>2t$ and $q>2d-1$, as ensured by the growth of $b$.
+Write $a=h(t)$ and $M_0=q^d$. At each point $z\in\FF_q^d$ store
+all $a$ coefficients of total order less than $t$ of $P(z+X)$,
+where $P$ has total degree at most $D=\floor{qt(1-1/d)}$.
+These are Hasse derivatives. The number of coefficients available
+in $P$ is at least
+\[
+ \binom{D+d}{d}
+ \ \ge\ q^d a\left(\frac{1-1/d}{1+1/d}\right)^d
+ \ \ge\ q^d a/16
+\]
+for $d\ge2$. The inequalities follow by comparing factors and
+using $(1-1/d)^d\ge1/4$ and $(1+1/d)^d\le\mathrm e$.
+
+We first prove injectivity and local erasure recovery at the
+level of these field symbols, each of which is an $a$-tuple.
+Suppose at most $M_0/(32d)$ symbols are erased. At any desired
+point $z$, averaging over nonzero directions $w$ shows that the
+mean fraction of erased positions among the $q-1$ other points
+of the line $z+\FF_q w$ is at most $1/(16d)$. Thus at least
+$7/8$ of directions have erased fraction at most $1/(2d)$.
+On each such line we know the univariate polynomial $P(z+Yw)$
+to multiplicity $t$ at more than $q(1-1/d)$ points. Indeed
+$(q-1)(1-1/(2d))>q(1-1/d)$ for large $m$.
+The derivative data restrict to the line by substituting a
+multiple of $w$ in the stored expansion. Two different univariate
+polynomials of degree at most $D$ cannot agree to these
+multiplicities, by counting roots with multiplicity.
+We record separately why the original encoding is injective.
+
+For a nonzero polynomial of degree at most $D$ in $d$ variables
+the sum of its multiplicities on $\FF_q^d$ is at most $Dq^{d-1}$.
+Here multiplicity is the least total order of a nonzero coefficient
+of the translate. For a proof, write the polynomial in its last
+variable with leading coefficient $A$ and degree $j$ in that
+variable. At a choice of the first $d-1$ coordinates where $A$
+has multiplicity $s$, select a term of order $s$ with nonzero
+coefficient in the translate of $A$. In the partially translated
+polynomial the coefficient of this term is a univariate polynomial
+of degree $j$. The sum of multiplicities above that choice of
+coordinates is at most $qs+j$. Summing and applying induction to
+$A$, of degree at most $D-j$, gives the claimed bound, starting
+with the univariate case. Since $D<qt$, a nonzero polynomial
+cannot have zero stored data everywhere. Choose independent rows
+of this evaluation map as systematic field coordinates. Place the
+$m$ input bits there with zero padding and invert the resulting
+linear system.
+
+For each order $j<t$, the coefficient of $Y^j$ recovered on
+the good lines is the value at $w$ of the homogeneous degree-$j$
+component of $P(z+X)$. These values determine that component,
+by the same bound on zeros, since the fraction of good directions
+exceeds $j/q$ among all vectors for large $m$. A basis of all the
+required evaluations uses at most $a$ directions in total. Thus
+at most $a q$ field symbols suffice for the recovery. All steps
+are linear and the needed directions depend only on the erasures.
+
+We next raise the allowed erasure fraction. Encode each $ab$-bit
+symbol by the binary inner code of Lemma~\ref{erase} of length
+$h_0$, the least power of two at least $16ab$. Apply a random
+permutation to the $M_0 h_0$ bits and partition them into $M_0$
+successive chunks of $h_0$ bits. Encode each chunk by the same
+inner-code construction at length $16h_0$. The final length is
+$N=16M_0h_0=\Theta(m)$.
+
+Under $2^{-16}N$ bit erasures at most $2^{-13}M_0$ final chunks
+can lose at least an eighth of their bits. Recover every other
+chunk completely. For a uniform permutation, with high probability
+\emph{every} set of at most $2^{-13}M_0$ lost chunks spoils at most
+$M_0/(32d)$ original symbols, counting a symbol as spoiled when
+at least an eighth of its first encoding is lost.
+Indeed fix $s=\floor{M_0/(32d)}+1$ original symbols and a set
+of lost chunks. Among the $s h_0$ bits of these symbols some
+$s h_0/8$ specified bits would have to fall in those chunks.
+Sampling without replacement gives probability at most
+$(2^{-13})^{s h_0/8}$ for fixed choices of bits.
+A union bound costs at most $2^{2M_0+s h_0}$. The product is
+$o(1)$ since $h_0/d\to\infty$. One can use a fixed number of fair
+bits by reducing a uniform integer from a power-of-two range of
+size at least $(M_0h_0)!$ modulo $(M_0h_0)!$ and unranking the
+permutation. This increases failure probability by at most a
+factor of two.
+
+Each requested surviving field symbol can now be read from
+at most $16h_0^2$ final bits. Hence the binary locality is at most
+$16a q h_0^2=2^{O((\log m)^{3/4})}$. The inner-code searches
+cost $2^{O(h_0)}$, with $h_0=2^{O(d\log d+\log b)}=m^{o(1)}$.
+All field operations, searches through directions, interpolation
+and changes of basis take polynomial time in $m$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{mild}]
+In~\eqref{scales} take $\rho=2^{-17}$ and $C=2^{25}$.
+Use Lemma~\ref{fastrepair} in place of Lemma~\ref{erase}.
+Let $a=\floor{\log N}$ and set
+\[
+ r=\floor{v(\floor{a/2})/32},\qquad H=2^r .
+\]
+Thus $a^{3/4}=o(r)$ and $r=o(a)$.
+In particular $H=N^{o(1)}$ and the new repair sets have size
+$H^{o(1)}$. The sampler estimates are unchanged, including
+$\rho C/8=32$. Erasing $2\rho N$ bits is allowed. For the
+contradiction test, the path count is now
+$H^{3/16+o(1)}<H^2$, since $\log N=H^{o(1)}$. The universe
+and its construction still obey the bounds of Theorem~\ref{gap}
+apart from the preliminary code construction, which takes
+$2^{N^{o(1)}}$ time.
+
+Now $k=\Theta(N/r)$ and $K=\Theta(N)$. Set $B=H^7$ in
+Section~\ref{boolean}. We have $W=O(H^{11})$,
+$P\le 1+k/H^6$ and $P(b'+\log(1+W))=o(k)$.
+Use $n=2^{2k+1}$ as before. Since $\log n=\Theta(N/r)<N$
+eventually, $j_n\sim a$ and $\floor{a/2}\le j_n\le a$ for large $m$.
+In particular $\log W\le11r+O(1)<v(j_n)-1$, so
+$2\eps_n\le2^{-W-4}$. Also $\log(1/\eps_n)=o(\log n)$.
+The dyadic input is writable in polynomial time in $\log n$.
+On the time side, monotonicity gives
+$v(\floor{j_n/2})\le v(\floor{a/2})<32(r+1)$, even if $v$ has
+large jumps. The logarithm of the proposed clock is therefore
+$O(\eta N/a^{3/4})=o(K)$. For a rational
+$\eta>0$ use the integer cap
+\[
+  2^{\ceil{\eta(2k+1)v(\floor{j_n/2})/\floor{(j_n^3)^{1/4}}}}.
+\]
+This rounds only the denominator and final exponent, without
+changing either argument of $v$.
+We may again search the explicit tree, decode and verify.
+The good event, including the permutation, has probability at
+least $7/8$ eventually. On instances from CNFs of length $L$
+we have $N=\Theta(L)$ and the total logarithmic cost is
+$O(N/r)+O(\eta N/a^{3/4})$. The implied constants are independent
+of $\eta$. Choose $\eta$ sufficiently small to contradict
+Hypothesis~\ref{length}. Since the excluded exponent tends to
+infinity, this also excludes every polynomial running time.
+\end{proof}
+
+\begin{corollary}\label{mildspectra}
+The time lower bound of Theorem~\ref{mild} holds for explicitly
+listed graph partitions with all three descriptions of
+Theorem~\ref{spectral} supplied. The polynomial-time exclusion holds
+even with a realizing tree of depth at most $\omega(n)\log n$ for
+any $\omega(n)\to\infty$. Along these instances the number
+of relevant coordinates is at most $(\log n)^{1+o(1)}$ and
+the three degrees are at most $(\log n)^{\lambda+o(1)}$.
+\end{corollary}
+\begin{proof}
+Use the same $B=H^7$ and $n$ as in Theorem~\ref{mild}.
+We have $U=O(H^{11})$ and $\eps_n<2^{-U-2}$ for large $N$,
+since $11r+O(1)<v(j_n)-1$. The description cost in
+Theorem~\ref{spectral} is still $n^{o(1)}$ since $H=N^{o(1)}$
+and $N=(\log n)^{1+o(1)}$. The same estimates give the coordinate
+and degree bounds. The logarithm of the clock in
+Theorem~\ref{mild} is $o(K)$, so the mass in parts of codimension
+above $K/2$ tends to zero. This uses the time to write the list.
+Apply Lemma~\ref{global} and check the resulting assignments.
+
+For the polynomial-time assertion use the second comparison round
+of Theorem~\ref{shallow} with a sufficiently large fixed $t$.
+Now $U_0=O(H^{13})$, so $13r+O(1)<v(j_n)-1$ still gives the needed
+precision. The unpadded dimension is $O(NH^{13})$ and the degree
+is $O(N^\lambda H^{13(1-\lambda)})$. Since $H=N^{o(1)}$, both
+bounds suffice. The depth and part estimates use only
+$k=\Theta(N/r)$, $K=\lfloor\rho uk/8\rfloor$ and $H^A=o(k)$
+for each fixed $A$ at these scales. The smaller constant
+$\rho=2^{-17}$ changes the permissible $c_1$ to $\rho/128$.
+The choice of $t$ can again depend on the purported polynomial
+clock.
+\end{proof}
+
+\subsection{Dependence on the conjectured exponent}
+
+For a smaller conjectured SAT exponent in the denominator one
+can also decrease the required precision. The next statement
+records the tradeoff down to $1/2$, the boundary discussed by
+Li~\cite[Section~2.5]{li}. The hypothesis at the boundary is
+stronger than Hypothesis~\ref{length}.
+
+\begin{corollary}\label{variable-rate}
+Fix a rational $\gamma\in[1/2,1)$. Use Hypothesis~2.14 of~\cite{li}
+at $C=\gamma$ in place of Hypothesis~\ref{length}. In
+Theorem~\ref{mild} and Corollary~\ref{mildspectra} replace
+$3/4$ by $\gamma$ throughout their statements and require in
+addition, for all sufficiently large $a$,
+\[
+                  v(a)\ge256\sqrt{a\log a}.
+\]
+Then both conclusions hold. At $\gamma=1/2$, in particular,
+one may take
+$v(a)=256\ceil{\sqrt{a\ceil{\log(a+2)}}}$.
+This excludes time $n^{\eta'\sqrt{\log\log\log n}}$ for some
+$\eta'>0$ in the time-bound assertion.
+\end{corollary}
+
+\begin{proof}
+Retune the dimension of the multiplicity code. Put
+$A=\ceil{\log m}$, $\tau=\ceil{\log A}$ and
+$d=\ceil{\sqrt{A/\tau}}$, and write $\psi(x)=\sqrt{x\log x}$.
+Keep the same rules for $b,q,t$ and the two inner codes as in
+Lemma~\ref{fastrepair}. In particular the factor $2^d$ from
+rounding the field degree is still absorbed by varying $t$.
+Here
+\[
+ \log h(4d^2)\le d\log\big(\mathrm e(4d+1)\big)
+      \le (1/2+o(1))\psi(A),\qquad b\sim\psi(A).
+\]
+The first bound uses $\binom{x}{d}\le(\mathrm e x/d)^d$.
+For the second, the logarithm of the defining capacity is
+$bd+\log b+\log h(4d^2)$. Minimality puts $bd$ within
+$O(d+\log b+\log h(4d^2))=o(A)$ of $A$.
+In particular $q>2t$ eventually. The direction count, dimension
+bound and permutation argument are unchanged, since $d\to\infty$
+and $h_0/d\to\infty$. The final length is still $\Theta(m)$.
+The logarithm of the locality is bounded by
+\[
+ \log\big(16 h(t)q h_0^2\big)\le(5/2+o(1))\psi(A).
+\]
+The inner searches take $2^{m^{o(1)}}$ time as before.
+
+Returning to $a=\floor{\log N}=A+O(1)$, the same choice
+$r=\floor{v(\floor{a/2})/32}$ gives
+$r\ge(8/\sqrt2-o(1))\psi(A)$. Thus each repair uses at most
+$H^{3/4}$ bits eventually. The number of witnessing blocks is
+now at most $H^{3/16+3/4+o(1)}$, still below $H^2$.
+All other size and precision bounds use only $H=N^{o(1)}$,
+$\log N=H^{o(1)}$ and the definitions of $r$ and $v$.
+For the learner clock, round $j_n^\gamma$ down to a positive
+integer for large $n$. The logarithm of the total simulation
+time is at most
+$O(N/r)+O(\eta N/a^\gamma)$, with the first term
+$o(N/a^\gamma)$ by the growth assumption on $v$.
+The proof now ends as in Theorem~\ref{mild}. In the specified
+example the quotient $v(\floor{j_n/2})/\sqrt{j_n}$ is of order
+$\sqrt{\log j_n}$.
+\end{proof}
+
+\subsection{The threshold for a fixed mean depth}
+
+\begin{corollary}\label{mean}
+For a fixed positive-label probability $m_0/2^{t_0}$ strictly between
+zero and one, with $m_0$ odd, the largest constant mean-depth bound
+on an exact realizing tree permitting a polynomial-time weakly proper
+learner for all accuracies is $2+2^{1-t_0}$, under
+Hypothesis~\ref{length}. In particular the threshold for balanced
+targets is three.
+\end{corollary}
+\begin{proof}
+The polynomial algorithm at the endpoint is
+\cite[Proposition~6.2]{earlier}. Its proof is unconditional.
+The reduction in the proof of \cite[Corollary~6.3]{earlier}
+from balanced unrestricted inputs to the fixed-bias promise
+is also unconditional. To see the latter point, start with a
+balanced hard target on $d$ variables with $s=d$. A reduced tree
+has mean depth at most $\log d$, since this mean equals the entropy
+of the leaf distribution. A binary threshold of bias $m_0/2^{t_0}$
+has a path of length $t_0-1$ reaching a balanced one-bit subproblem,
+and it uses one internal node per level. Retain its prefix.
+For this subproblem use a fresh fair bit as a default output,
+switching to the hard target when all $j$ fresh guards are one.
+With the guards queried first, the mean cost of the subproblem
+is at most
+\[
+ 2(1-2^{-j})+(1-2^{-j})+2^{-j}\log d .
+\]
+The prefix costs $2(1-2^{1-t_0})$ on average, and the subproblem
+is reached with probability $2^{1-t_0}$. Thus any constant above
+$2+2^{1-t_0}$ is attained as an upper bound for large $d$ by
+$j=\ceil{\log d}$. The new leaf budget is polynomial in $d$.
+Restrict a learned tree to the hard branch, and fix the
+unused default bit to zero. This restriction has mass $2^{-t_0-j}$,
+so requesting error $2^{-t_0-j}/d$ gives original error at most
+$1/d$. This contradicts
+Corollary~\ref{hard}.
+\end{proof}
+
+\subsection{An obstruction at constant error}
+
+There is a reason that making the success events more frequent
+alone cannot address constant error in a broad class of variants.
+We state it for public instances, as in a reduction where the
+simulator knows the incidence relation. Write $\ln$ for the
+natural logarithm.
+
+\begin{proposition}\label{partial}
+Let a set system have $R$ rows and a cover of size at most $k\ge1$.
+For each input $x$ let $J(x)$ be a set of successful elements and
+let $a(x)$ be a bit. The target flips $a(x)$ precisely when $J(x)$
+is nonempty. Suppose one can report an arbitrary member of $J(x)$,
+or certify emptiness, in time $A$. Suppose also that for any
+chosen rows $V$ one can write a tree of the following kind in time
+at most $B2^{c|V|}$. It flips $a(x)$ precisely when a row of $V$
+meets some member of $J(x)$.
+
+Given independent samples of inputs from any distribution and
+these public procedures, for $0<\eps,\delta<1$ one can return an
+ordinary decision tree of error at most $\eps$ with probability
+at least $1-\delta$. Put
+\[
+ q=\ceil{k\ln(2/\eps)},\qquad
+ m_1=\ceil{2\big(q\ln(R+1)+\ln(1/\delta)\big)/\eps^2}.
+\]
+It suffices to use $m_1$ samples and time
+$B2^{cq}+\poly(m_1,R,A)$, including row incidence lookups in
+$A$. The algorithm need not know a cover.
+\end{proposition}
+\begin{proof}
+Use one reported witness for each nonempty sample, keeping
+multiplicities. Apply the greedy covering rule~\cite{greedy}
+to this list. At each step a row of the unknown cover meets
+at least a $1/k$ fraction of what remains. After $q$ steps
+or earlier exhaustion at most $(1-1/k)^q m_1\le\eps m_1/2$
+reports remain uncovered. Compile the selected rows. On any
+sample with no success, or with a covered report, the tree is
+correct. Its empirical error is therefore at most $\eps/2$.
+
+There are at most $(R+1)^q$ distinct prediction functions to
+consider, by padding a row list. For any one whose error exceeds
+$\eps$, the probability that its empirical error is at most
+$\eps/2$ is bounded by $\exp(-m_1\eps^2/2)$ by Hoeffding's
+inequality. The union bound gives the assertion.
+\end{proof}
+
+For the raw oracle of Section~\ref{boolean} one can enumerate
+all successes. Run the tree construction of Lemma~\ref{upper}
+on $V$ and check a name only if its survivor is incident to it.
+A success met by $V$ retains a representative after each duel.
+No success outside $V$ can be reported. This gives exactly the
+required partial tree with leaf count at most
+\[
+                  2^{|V|}\big(2^{b'}(1+W)\big)^P.
+\]
+The same statement holds with an extra factor of two for a
+balancing XOR bit. On instances admitting a $k$-cover at the
+scales of Section~\ref{simulation}, $M=n^{o(1)}$,
+$P(b'+\log(1+W))=o(k)$ and $k=O(\log n)$. Both witness
+extraction and compilation for fixed $\eps$ take polynomial time
+in the \emph{padded} dimension $n$, even if the input law puts
+substantial mass on successes. More generally, an amplification
+retaining the two public procedures at polynomial $A,B,R$ and
+$ck=O(\log n)$ has the same limitation. Membership queries to
+an unknown tree need not provide such witnesses.
+
+\begin{remark}\label{raw-dimension}
+The distinction between dimensions is essential. For $R=2^h$
+rows take $M=R$ and $A_j=\{j\}$, with one row per cluster.
+On $d_0=R(h+5)$ raw uniform bits the predicate is the OR of $R$
+independent matches of probability $1/(32R)$ each.
+No tree of size polynomial in $d_0$ achieves error $1/128$
+for all large $R$. Indeed, the mass of leaves fixing more than
+$R/2$ bits is $o(1)$. At the proposed error the remaining
+zero leaves have mass at least $1-1/32-1/128-o(1)$.
+At each such leaf at least $R/2$ pointers are untouched, giving
+conditional error at least $1-\exp(-1/64)>1/65$.
+Their contribution exceeds $1/128$. This example carries no
+small-tree promise in the raw dimension.
+\end{remark}
+
+\section*{Verification and scope}
+The accompanying Lean~4 development proves a finite version of
+the implication of Theorem~\ref{main} for every sufficiently large
+message length. It constructs an additive erasure code, counts
+bad draws, proves the local decoding implication, realizes the
+balanced oracle and proves the extraction and verified search
+guarantees. It permits finite adaptive dialogues with arbitrary
+coin length. Two attempts succeed on at least $22/27$ of the
+joint tapes for satisfiable inputs. This uses a bad-draw bound of
+$1/12$ with an alternative rounding of the same construction.
+Every returned assignment satisfies all clauses, including on
+bad draws. The formal scale satisfies
+$(\floor{\log n})(\floor{\log m})=O(m)$ and admits output
+exponent $r+\floor{2^{-28}\floor{\log\floor{\log n}}}$
+for any fixed integer $r\ge0$.
+
+Lean also checks a reduction from general CNF to triples and
+the resulting finite length bounds. Bit costs and asymptotic
+complexity consequences are proved on paper. Sections~\ref{more}%
+--\ref{precision} are also paper proofs, with separate formal
+lemmas on graph partitions and collisions. Finite experiments
+check the constructions on small cubes and test critical
+inequalities at larger scales. No conjecture is added to the
+formal development as an axiom.
+
+\begin{thebibliography}{99}
+
+\bibitem{earlier}
+N.~Abdul-Hadi, \emph{Uniform proper learning of decision trees
+and gap constraint satisfaction},
+\href{https://github.com/nazeeh111/open-mathematics/blob/5494c62874a2688121f8e3ae85b5cb670c40dfe9/problems/23-decision-tree-learning/barrier/uniform-learning.pdf}{manuscript}, 2026.
+
+\bibitem{almost}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Properly learning decision trees in almost polynomial time},
+FOCS 2021, \arc{2109.00637}.
+
+\bibitem{open}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Open problem: Properly learning decision trees in polynomial time?},
+\href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{COLT 2022,
+PMLR \textbf{178}}, 5619--5623.
+
+\bibitem{greedy}
+V.~Chv\'atal, \emph{A greedy heuristic for the set-covering
+problem}, \href{https://doi.org/10.1287/moor.4.3.233}{Math. Oper.
+Res. \textbf{4}} (1979), 233--235.
+
+\bibitem{claude}
+Claude (Anthropic), \emph{A $2^{o(n)}$ time algorithm for $3$-SAT},
+\href{https://hexagonmath.org/2610.00577v1}{Hexagon 2610.00577v1}, 2026.
+
+\bibitem{gr}
+V.~Guruswami and X.~Ren,
+\emph{Almost optimal FPT inapproximability for $k$-SetCover},
+preprint, \arc{2609.19685}, 2026.
+
+\bibitem{hkp}
+P.~Hatami, R.~Kulkarni and D.~Pankratov, \emph{Variations on
+the sensitivity conjecture},
+\href{https://theoryofcomputing.org/articles/gs004/gs004.pdf}{Theory
+of Computing Library, Graduate Surveys \textbf{4}} (2011), 1--27.
+
+\bibitem{kn}
+Karthik C.~S. and I.~Livni-Navon,
+\emph{On hardness of approximation of parameterized Set Cover and
+Label Cover: Threshold graphs from error correcting codes},
+SOSA 2021, \arc{2009.02778}.
+
+\bibitem{kstcover}
+C.~Koch, C.~Strassle and L.-Y.~Tan, \emph{Superpolynomial lower bounds
+for decision tree learning and testing}, SODA 2023, \arc{2210.06375}.
+
+\bibitem{kstq}
+C.~Koch, C.~Strassle and L.-Y.~Tan, \emph{Properly learning decision
+trees with queries is NP-hard}, FOCS 2023, \arc{2307.04093}.
+
+\bibitem{kstsize}
+C.~Koch, C.~Strassle and L.-Y.~Tan, \emph{Superconstant inapproximability
+of decision tree learning}, \href{https://proceedings.mlr.press/v247/koch24a.html}{COLT 2024,
+PMLR \textbf{247}}, 2979--3010.
+
+\bibitem{kstcode}
+C.~Koch, C.~Strassle and L.-Y.~Tan,
+\emph{Fast decision tree learning solves hard coding-theoretic problems},
+FOCS 2024, \arc{2409.13096v2}.
+
+\bibitem{kmrs}
+S.~Kopparty, O.~Meir, N.~Ron-Zewi and S.~Saraf,
+\emph{High-rate locally correctable and locally testable codes with
+sub-polynomial query complexity},
+\href{https://doi.org/10.1145/3051093}{J.~ACM \textbf{64}} (2017), article 11.
+
+\bibitem{ksy}
+S.~Kopparty, S.~Saraf and S.~Yekhanin,
+\emph{High-rate codes with sublinear-time decoding},
+\href{https://doi.org/10.1145/2629416}{J.~ACM \textbf{61}} (2014), article 28.
+
+\bibitem{li}
+X.~Li, \emph{What does the refutation of the Exponential Time Hypothesis
+mean for learning theory?},
+\href{https://hexagonmath.org/pdf/2610.00613v2}{Hexagon 2610.00613v2}, 2026.
+
+\bibitem{lz}
+B.~Lin and X.~Zheng,
+\emph{Near-logarithmic inapproximability of parameterized Set Cover},
+\arc{2609.19623v2}, 2026.
+
+\bibitem{openai}
+OpenAI, \emph{The Exponential Time Hypothesis is false},
+\href{https://github.com/openai/math/tree/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026}{preprint, revision of 25 October 2026}.
+
+\bibitem{product}
+A.~Soltani Moakhar, F.~Ghahremani, K.~Banihashem and M.~Hajiaghayi,
+\emph{Decision tree learning on product spaces},
+\href{https://proceedings.mlr.press/v306/soltani-moakhar26a.html}{ICML 2026,
+PMLR \textbf{306}}, 114341--114362.
+
+\bibitem{wang}
+M.~Wang, \emph{The cost of returning a decision tree under the
+uniform distribution},
+\href{https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf}{preprint}, 14 December 2026, revised 15 December 2026.
+
+\end{thebibliography}
+\end{document}

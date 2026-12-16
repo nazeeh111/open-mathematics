@@ -1,4 +1,22 @@
-# What a failure in dimension sixteen would imply
+# Order sixteen over the five-element field
+
+**The order-sixteen case holds.** The [paper](../nowhere-zero.pdf) starts with coordinate forms and the rows of the invertible matrix. Their evaluations form a length-32 code of dimension 16. Its dual words are precisely dependencies among the 32 labelled forms. A failure would mean that the evaluation code has no full-weight word.
+
+Sections 8–10 exclude the auxiliary covers needed in rank eleven and prove the one-extra-form assertion through rank thirteen. In the matrix problem, compressing a five-circuit along any pair and complementary triple would give a blocking list in rank fourteen with one extra label. This would be a *first* failure of one-extra avoidance and so have girth at least five. Two original five-circuits cannot share a pair, since merging that pair leaves a nontrivial relation of size at most four.
+
+The analogous six-circuit compression and a quotient of the inactive hyperplane exclude evaluation weight eight. With distance at least nine and dual distance at least five, the symmetric split array must satisfy
+
+$$
+10^{30}(V_{1,4}+V_{2,3}) \ge 119326425090749302459555596771328.
+$$
+
+The sum on the left before scaling counts each five-circuit twice. Each support has four nonzero scalar multiples, with orientations averaged. At least 60 five-circuits require 600 distinct unordered pairs. Only 496 pairs are available.
+
+Run `python3 -I replay.py` and `python3 -I audit.py` in this directory. The second calculation works with all ordered cells. [Higher.lean](../lean/Higher.lean) checks the numerical bound in Lean 4.19.0. For the full finite replay and its scope see [verification](../verification.md).
+
+## Earlier necessary conditions at distance eight
+
+The following historical calculation gives weaker conditions and led to the one-extra-form question.
 
 Assume A gives an order-sixteen failure over F₅. By [the order-fifteen result](../small-covers/distance.md) this is a least counterexample. The labels are the coordinate and output bases. The [proper-flat lemma](../dimension14/geometry.md) and the four-circuit quotient give girth at least five. Indeed rank-two slack excludes triangles and parallel pairs, and compressing two pairs of a four-circuit along the intersection of their spans gives two-arboric images by the slack-two bound on proper preimages. Ordinary AJT in rank fifteen then lifts.
 

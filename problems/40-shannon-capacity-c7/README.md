@@ -1,25 +1,25 @@
 # Shannon capacity of the seven-cycle
 
-**Verified lower bound.** There is a code of size [M](data/verified.json) in 700 coordinates with
+**Lower bound.** There is an explicit independent set, a code of size [M](data/verified.json) in 700 coordinates with
 
 ```math
 3.258840828519472217045278549235
 < M^{1/700} < 3.258840828519472217045278549236.
 ```
 
-The lower endpoint improves the [cycle 23 witness](data/comparison.json) of Casey-allard by more than $7.3773\cdot10^{-8}$ in rate. Both powers have dimension 700. The two exact counts satisfy $M^{700}>K^{700}$. The second decimal bounds this particular code. The all-powers ceiling is still [Lovász's](https://doi.org/10.1109/TIT.1979.1055985) $7\cos(\pi/7)/(1+\cos(\pi/7))$. The remaining interval has width between $0.058826378874623175687929748836812844$ and $0.058826378874623175687929748836812846$. The capacity remains open.
+The Shannon capacity of C₇ remains open, and the construction builds on earlier collaborative work credited in the repository. The Lean development does not yet discharge all numerical hypotheses. Both powers have dimension 700. The two exact counts satisfy $M^{700}>K^{700}$. The second decimal bounds this particular code. The all-powers ceiling is still [Lovász's](https://doi.org/10.1109/TIT.1979.1055985) $7\cos(\pi/7)/(1+\cos(\pi/7))$. The remaining interval has width between $0.058826378874623175687929748836812844$ and $0.058826378874623175687929748836812846$. The capacity remains open.
 
 [Lower-bound paper](paper/main.pdf) · [LaTeX](paper/main.tex) · [Tables](paper/numbers.tex) · [Source archive with the certificate](paper/arxiv.tar.gz)
 
 [Attribution and file terms](NOTICE.md) · [Exact replay history](data/replays.json) · [Construction data](data/code.json.gz) · [Search](search/) · [Lean 4](lean/)
 
-The [first code](data/first.json) had count $M_0$ in the same dimension and also exceeded cycle 23. Thus the full comparison is $M^{700}>M_0^{700}>K^{700}$. Each of the thirteen external replays is compared at its own dimension by [integer exponentiation](check.py).
+The [first code](data/first.json) had count $M_0$ in the same dimension, and $M^{700}>M_0^{700}$. Each of the thirteen external replays is compared at its own dimension by [integer exponentiation](check.py).
 
 ## What can be obtained by rounding the 382-point orbit
 
 The [appendix](paper/rounding.tex) gives a sharp bound for balanced rounding with arbitrary phases followed by deletion. The maximum is 362, or $362^k$ on products of $k$ independently chosen rounded images. For the particular translation of [Polak and Schrijver](https://arxiv.org/abs/1808.07438) it is 357. Their extension to 367 uses ten new words. This calculation restricts a way of producing codes. It gives no upper bound on unrestricted five-coordinate codes.
 
-[The independent enumeration](audit/orbit.cpp) uses the raw orbit and checks all 21,293,813,776 choices after normalizing one phase. It constructs full matchings in the 2,851,248 cases left by its local tests. A [separate calculation](audit/fixed.py) checks the witness and the fixed translation.
+[A separate enumeration (by the author)](audit/orbit.cpp) uses the raw orbit and checks all 21,293,813,776 choices after normalizing one phase. It constructs full matchings in the 2,851,248 cases left by its local tests. A [separate calculation](audit/fixed.py) checks the witness and the fixed translation.
 
 ## A limitation of projection bounds
 
@@ -49,6 +49,8 @@ For a code $C$ let $D_C(z)=|C\cap(C+z)|/|C|$. Consider real kernels with $K(0)=1
 For the seven-cycle the optimized real-valued bound at each finite power is strictly below $\vartheta(C_7)^n$. The exponential rate remains unchanged. The pointwise indicator version in [Stage 31, Option 3](https://github.com/Casey-allard/shannon/blob/505a9eada6deda52e936bcb56417f42c973ef955/research/stage31_nonconic_linear_pfr/STAGE31_EXACT_CAPACITY_REPORT.md#L187-L190) fails on the two-word code $\{-1,1\}$. The subgroup case has $D_C=\mathbf1_C$.
 
 ## Rank rigidity in the third and fourth powers
+
+*No Lean formalization exists. The exact fourth minrank remains open.*
 
 [Paper](rigidity/main.pdf) · [LaTeX](rigidity/main.tex) · [Source archive](rigidity/arxiv.tar.gz) · [Cover checker](rigidity/cover.py)
 

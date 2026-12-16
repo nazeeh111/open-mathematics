@@ -1,0 +1,2810 @@
+\documentclass[10pt]{amsart}
+\usepackage{amssymb,url}
+\hyphenation{Akitaya al-ter-na-tion as-sign-ment as-sign-ments clas-si-fi-ca-tion
+  com-par-i-son com-par-i-sons com-pu-ta-tion com-pu-ta-tion-al com-put-er com-pu-ta-tions com-plex-i-ty ex-po-nen-tial
+  con-struc-tion con-struc-tions con-sec-u-tive de-ci-sion di-rec-tion
+  di-men-sions ex-is-tence ex-ten-sion in-de-pen-dent in-for-ma-tion
+  in-ter-val in-ter-vals lon-gi-tu-di-nal or-di-nary par-i-ty
+  per-mu-ta-tion per-mu-ta-tions po-si-tion po-si-tions pro-ce-dure
+  rec-og-ni-tion ref-er-ence re-fu-ta-tion re-fu-ta-tions reg-is-tra-tion
+  re-spec-tive-ly rep-re-sents re-stric-tion sat-is-fi-a-ble
+  spec-i-fied ter-mi-nal ter-mi-nals trans-verse un-sat-is-fi-a-ble
+  vari-able vari-ables ver-i-fi-ca-tion de-com-pos-able quan-ti-fi-ca-tion}
+\setlength{\emergencystretch}{1.25em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\PP}{\mathsf{P}}
+\newcommand{\SAT}{\mathsf{3SAT}}
+\DeclareMathOperator{\rev}{rev}
+\newcommand{\slot}[1]{\mathsf{#1}}
+\newcommand{\bits}[1]{\mathtt{#1}}
+\newcommand{\ord}{\prec}
+\begin{document}
+\title[Flat foldability of three-row maps]{Flat foldability of three-row maps is NP-complete}
+\author{Nazeeh Abdul-Hadi}
+\date{December 14, 2026}
+\keywords{Map folding, layer order, origami, NP-completeness, book embedding}
+\begin{abstract}
+We prove that deciding flat foldability of a $3\times n$ square grid
+with a prescribed mountain or valley on every internal unit segment
+is NP-complete. The question concerns existence of a static flat state.
+The reduction from three-literal satisfiability uses quadratically many
+columns. First we encode a formula by a strip of stamps with additional
+comparisons between layers. We then implement the comparisons by
+ordinary creases. A seven-column block forces a common permutation
+on multiple passes of the map. Blocks of two different widths test the relative order of
+selected copies while allowing others to lie on either side.
+We supply refutations for the fixed finite order calculations.
+In fact every language in NP reduces by a projection keeping both
+transverse seams fixed at each input length. Each bit appears
+three times as itself and three times negated. Distinct locally
+admissible maps with the same seams and mountain counts per row
+differ in at least six labels.
+Hardness also persists when given an order respecting every label
+in which the only two crossings involve the bottom corners.
+Deciding whether the map has no fold but every proper subrectangle
+folds is DP-complete. We give exponential lower bounds on the
+size of decomposable circuits describing attainable comparisons.
+Unrestricted recognition is NP-complete at every fixed height at
+least three.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+In the map folding problem of Edmonds one is given a rectangular
+grid of unit squares. Each common edge of two squares is marked
+mountain or valley, and every marked edge must fold through
+$180^\circ$. Can the cells be stacked on a single square without
+self-crossing, respecting the marks? Morgan records the question
+and the conjecture of NP-completeness from 1997 and gives an
+$O(n^9)$ algorithm for two rows \cite{Morgan}. In October 2026
+Eppstein \cite[slide~10]{Eppstein} singled out three rows as an
+open case.
+
+\begin{theorem}\label{main}
+Deciding unrestricted static flat foldability of a fully labelled
+$3\times n$ map is $\NP$-complete. A formula with $t$ variables and
+$\ell$ clauses of three literals reduces to a map of width
+$O((t+\ell)^2)$. The output consists of the dimensions and the
+$5n-3$ mountain--valley labels.
+\end{theorem}
+
+In particular, a polynomial-time algorithm in the explicit input
+model exists if and only if $\PP=\NP$. The reduction is deterministic
+and many-one. The input carries no layer comparisons or instructions for folding.
+
+\subsection{The order model}
+We use the static model of \cite[\S\S1.1.1, 1.1.3]{Morgan}.
+Number rows and columns from zero. Fix the orientation of the
+upper left cell. Direct each hinge from the cell required lower
+to the cell required higher in the stack. The cell of even
+checkerboard parity $r+c$ is lower for a mountain, higher for
+a valley. Thus we may prescribe arrows directly. The labels are
+recovered from the arrows using the \emph{physical} cell indices.
+
+A \emph{page} is one of the four sides of the folded square.
+The hinge between columns $c,c+1$ is on $H_{c\bmod 2}$ and the
+hinge between rows $r,r+1$ is on $V_{r\bmod 2}$. Each page is a
+matching. A fold is a strict total order $\ord$ of the cells,
+from bottom to top, respecting the arrows and satisfying the
+following condition. For any two directed edges $(a,b),(c,d)$
+of a page, neither
+\[
+ a\ord c\ord b\ord d\qquad\text{nor}\qquad c\ord a\ord d\ord b
+\]
+is allowed. Equivalently, their intervals are disjoint or nested.
+This is precisely the test for crossing attachments along that side
+of the square. The order restricts to a valid order on any subset
+with any retained hinges and their original pages. Testing a
+permutation of the $3n$ cells takes $O(n^2)$ comparisons, proving
+membership in $\NP$.
+
+\subsection{Prior work and proof strategy}
+Simple folds restrict the motion \cite{Arkin}. Akitaya et al.\
+\cite{Box} proved $\NP$-completeness for assigned box pleating,
+which permits omitted grid edges and diagonals. Their Table~1
+leaves maps and orthogonal patterns open. Theorem~\ref{main} gives
+hardness for both. Upward book embedding is hard with four
+matching pages \cite{ADHL} or two general pages \cite{DFR}.
+Here the grid fixes the graph and all pages. Hull, Michelen and
+Yap \cite{HMY} study random locally admissible assignments.
+For two rows, Jia and Mitani \cite{JM} use order extensions of
+a strip, and Fofonov \cite{Fofonov} classifies the orders of
+maps with period-two assignments.
+
+Eppstein \cite{Ply} gives a fixed-parameter algorithm in terms
+of the ply and the treewidth of the adjacency graph of the
+folded arrangement. A map has just two arrangement cells, the
+inside and the outside of the square, so this graph is $K_2$.
+The ply is $3n$ for three rows. Theorem~\ref{main} implies that
+dependence on ply cannot be removed while retaining a polynomial
+bound at fixed treewidth for labelled patterns, unless $\PP=\NP$.
+
+Our starting point was the difficulty of passing a layer order
+between the two seams $V_0,V_1$. Earlier work in this project
+includes examples where matching the middle-row order of two strips
+does not suffice, constructions that copy comparison bits by reflection,
+and exact algorithms based on pending hinges or crossing moments
+\cite{Notes,Moments}. Exponentially many distinguishable orders in
+an exact search do not by themselves establish hardness of deciding
+existence. We use the labels to test a \emph{chosen} collection of
+inequalities in a common permutation.
+
+Section~\ref{sec:strip} establishes hardness for a strip with
+extra inequalities. Sections~\ref{sec:layout}--\ref{sec:lift}
+eliminate them. We replace each stamp by a long three-row submap
+called a pass. Alternate passes are reflected. At designated positions
+we force corresponding cells of the passes into consecutive groups
+in the order restricted to those blocks. At an even aligned column
+of such a block the three row groups carry a permutation,
+its reverse, and the original permutation again. The two seam
+matchings enforce this relation between successive rows.
+Changing block lengths at selected positions tests the permutation
+while preserving this transmission. Section~\ref{sec:promises}
+shows that even extensive, mutually consistent local information
+is compatible with hardness. Section~\ref{sec:fixed} shows how to
+encode a choice of clauses and then individual input bits
+while leaving both seams fixed.
+Section~\ref{sec:ends} reduces the disagreements to two corners
+and classifies minimal obstructions. Section~\ref{sec:circuit} studies the
+size of Boolean descriptions of the possible comparisons.
+Section~\ref{sec:finite} gives the finite verification.
+
+\section{A strip with comparisons}\label{sec:strip}
+
+A strip has $p\ge1$ stamps $0,\ldots,p-1$ along a path. Each edge
+$\{i,i+1\}$ has a prescribed direction and belongs to page
+$i\bmod 2$. A \emph{test} $(U,W)$ consists of disjoint
+subsets of stamps. It asks that $u\ord w$ for all $u\in U$ and
+$w\in W$. The tests impose only inequalities. They do not add
+intervals to either page. We ask for a noncrossing order respecting
+all path directions and tests. One can equivalently list the
+individual inequalities. A test with an empty side is vacuous.
+Jia and Zhao \cite{JZ} consider a specified
+order on a subset with no prescribed crease directions.
+Umesato et al.\ \cite{USUIO} study optimizing crease width for
+a prescribed strip.
+
+\subsection{A local disjunction}
+For $k=2,3$ take $m=4k+2$ consecutive stamps, numbered locally
+from zero. Write $+$ for a path edge directed from $j$ to $j+1$
+and $-$ for the opposite direction. Use the word
+\[
+ (+--+)^{k-1}(+-++-).
+\]
+Require stamp $0$ to be first among the $m$ stamps. Call
+$1,5,\ldots,4k-3$ the signals and $h=4k-1$ the threshold.
+
+\begin{lemma}\label{gate}
+Some signal is above $h$. Moreover, any one signal can be above
+$h$ with all others below it.
+\end{lemma}
+
+\begin{proof}
+Suppose that all signals are below $h$. In the subpath through
+$h$, the only possible local maxima apart from $h$ are signals.
+Thus $0$ and $h$ are respectively first and last on that subpath.
+Close it with the undirected matching pair $\{0,h\}$ on the locally
+odd page. This pair encloses all other vertices and $h$ is odd, so we get
+two noncrossing perfect matchings whose union is one alternating
+cycle.
+
+We recall an elementary property of such a cycle. Color the vertices
+alternately black and white along it. For each edge count $+1$ if
+its black endpoint is lower than its white endpoint and $-1$
+otherwise. The sum is $2$ or $-2$. Indeed, either matching has
+an edge with consecutive endpoints, by taking a shortest interval.
+If the cycle has two vertices the assertion holds, counting both
+edges. Otherwise let $x$ be black and $y$ white on such an edge,
+and reverse the total order if necessary so $x\ord y$. In the other
+matching let $u$ be the partner of $x$ and $v$ that of $y$.
+Remove $x,y$ and replace their two incident edges of the other
+matching by $vu$. The result is again a single cycle. An interval
+crossing $vu$ would have separated $v$ from $u$ without separating
+$x$ from $y$, hence would have crossed an old edge. The possibilities
+in increasing order are
+\[
+ v,u,x,y,\qquad x,y,v,u,\qquad u,x,y,v.
+\]
+In the first two cases the three removed edges contribute $+1$
+in total, in the third $-1$, just the contribution of $vu$.
+Induction proves the property.
+
+Color the even indices black. Along the subpath the summands are
+the prescribed signs multiplied by $(-1)^j$ for edge $j$.
+Each group $+--+$ contributes zero, the final $+-+$ contributes
+three, and the closing edge contributes one. This contradicts the
+cycle property.
+
+For the converse use Table~\ref{tab:gates}. Each row is a
+bottom-to-top list, split into a low and a high part. The four
+high stamps include $h$ and exactly the indicated signal, above $h$.
+Reading the positions of neighboring stamps gives the stated
+directions and nested or disjoint intervals on each page.
+\end{proof}
+
+\begin{table}[ht]
+\caption{Strip orders for a prescribed high signal $s$.}
+\label{tab:gates}
+\centering
+\begin{tabular}{ccll}
+\hline
+$k$ & $s$ & Low part & High part\\
+\hline
+2 & 1 & $0,9,6,3,4,5$ & $2,7,8,1$\\
+2 & 5 & $0,3,2,1,4,9$ & $6,7,8,5$\\
+3 & 1 & $0,13,10,7,8,9,6,3,4,5$ & $2,11,12,1$\\
+3 & 5 & $0,3,2,1,4,13,10,7,8,9$ & $6,11,12,5$\\
+3 & 9 & $0,3,4,7,6,5,2,1,8,13$ & $10,11,12,9$\\
+\hline
+\end{tabular}
+\end{table}
+
+Say a vertex is \emph{exposed} on a page if it lies strictly
+inside no interval on that page. In Table~\ref{tab:gates}, $0$
+and $m-1$ are low and exposed on the locally odd page, and every
+edge between parts is locally even. These facts follow by inspecting
+the pairs $(1,2),(3,4),\ldots,(m-3,m-2)$ in each row.
+
+\subsection{Encoding a formula}
+
+\begin{proposition}\label{strip}
+The strip problem with tests is $\NP$-complete. For $t$ variables
+and $\ell$ three-literal clauses the construction uses
+$10t+1+14\ell$ stamps and at most $3t+\ell+1$ tests.
+\end{proposition}
+
+\begin{proof}
+Use the NP-complete problem $\SAT$ \cite[problem~11]{Karp}.
+We can assume $t,\ell\ge 1$ and three positions per clause,
+allowing repetition to pad shorter nonempty clauses.
+
+Place $t$ copies of the $k=2$ block, a single stamp $z$, then
+$\ell$ copies of the $k=3$ block. Each variable block starts
+at an even index. Its signals $1,5$ stand for the positive and
+negative literals, respectively. Each clause block starts at
+an odd index. Reverse all its arrows and the condition on $0$,
+making $0$ last. In zero-based indexing, variable $i$ starts at
+$10i$, the stamp $z$ is $10t$, and clause $j$ starts at
+$10t+1+14j$. Its three signals stand for the three positions
+in the clause. The effect of reversal on Lemma~\ref{gate} is that
+some clause signal must be \emph{below} its threshold.
+
+Between consecutive variable blocks direct the path edge forward,
+and between consecutive clause blocks direct it backward.
+Direct both edges incident with $z$ away from $z$.
+Use one test per block for the condition on $0$. A single
+further test puts every clause threshold below every variable
+threshold. For each distinct signed literal used in the formula,
+put its variable signal below all clause signals for its occurrences,
+using one test. Equivalently, one may reserve all $2t$ signed
+tests, with an empty right side for any unused sign.
+
+In any solution to the strip, choose in each clause a signal below
+the clause threshold. The linked variable signal is below its own
+threshold by the two kinds of cross-block tests. At most one of the
+two signals of a variable can be below its threshold. Assign the
+corresponding literal true whenever such a signal exists, and make
+an arbitrary choice otherwise. Every clause is satisfied. Notice
+that this argument does not require exactly one low signal in a
+variable block. If both are high, no clause relies on the variable
+for its chosen signal.
+
+Conversely, start from a satisfying assignment. Use
+Table~\ref{tab:gates} with the false sign high in each variable
+block. In each clause block use the row for one true occurrence
+and reverse the entire row, interchanging the low and high parts
+and reversing each part. The chosen signal alone among its three
+is now low. Preserve the order within each part. Let $V^-$ and
+$C^-$ concatenate the low parts of the variable and clause blocks,
+respectively, in block order. Let $V^+$ and $C^+$ concatenate
+their high parts in reverse block order. Writing concatenation by juxtaposition,
+we obtain the following order of the strip from bottom to top
+\[
+ z\, V^-\, C^-\, V^+\, C^+ .
+\]
+This places clause thresholds below variable thresholds. A low
+clause signal represents a true literal with a low variable signal,
+and a high clause signal follows every variable signal. All tests
+and all path directions hold.
+
+It remains to check both pages. On the globally even page, edges
+between parts arise only in variable blocks. Those of different
+blocks nest by the reversal of block order. They enclose the
+entire low clause region and miss the high clause region.
+On the odd page, the corresponding clause edges nest, enclose the
+entire high variable region and miss the low variable region.
+Within a block, the order has not changed except for the specified
+reversal. Joins between variable blocks are on the odd page in
+the low variable region. Their endpoints are exposed in their
+blocks and $0$ comes before $m-1$, so successive joins are disjoint.
+The edge from $z$ to the final variable block surrounds all such
+joins and meets an exposed endpoint. Joins between clause blocks
+lie on the even page in the high clause region, with the same
+disjointness after reversal. The edge from $z$ to the first clause
+block spans the entire order. This proves noncrossing.
+Membership in $\NP$ follows by checking the proposed order.
+\end{proof}
+
+\section{From tests to crease labels}\label{sec:layout}
+
+For a strip with $p$ stamps and $T$ tests we will construct a map
+whose folds project onto exactly the feasible stamp orders.
+Throughout the construction a \emph{pass} is the part of the grid
+assigned to one stamp. We first describe every pass in aligned
+coordinates, before reflecting alternate passes.
+
+\subsection{Blocks}
+Call the three rows $A,B,C$, also indexed $0,1,2$. A width-$w$
+block is specified by two strings of digits. Longitudinal digit
+$j$ gives the three arrows between columns $j,j+1$.
+Bit $r$ is one if the arrow points to the right in row $r$.
+Transverse digit $j$ gives the two arrows in column $j$, with bit
+$r$ one for the direction from row $r$ to row $r+1$. Bit zero is
+the least significant bit. Table~\ref{tab:blocks} gives the blocks for our main construction.
+Juxtaposition of blocks always joins them by longitudinal digit $7$.
+The last two single columns are used to describe restrictions.
+
+\begin{table}[ht]
+\caption{Arrows of the blocks in aligned coordinates.}
+\label{tab:blocks}
+\centering
+\begin{tabular}{ccll}
+\hline
+Block & Width & Longitudinal & Transverse\\
+\hline
+$\slot G$ &7&$\bits{746317}$&$\bits{3013203}$\\
+$\slot g$ &7&$\bits{713647}$&$\bits{0310230}$\\
+$\slot X$ &14&$\bits{6553542336007}$&$\bits{02223322320303}$\\
+$\slot Y$ &14&$\bits{6354255336007}$&$\bits{02332222320303}$\\
+$\slot Z$ &16&$\bits{655354255336007}$&$\bits{0222332222320303}$\\
+$\slot A$ &1&empty&$\bits{3}$\\
+$\slot a$ &1&empty&$\bits{0}$\\
+\hline
+\end{tabular}
+\end{table}
+
+We call $\slot G$ and $\slot g$ guards. Interchanging rows $A,C$
+takes one guard to the other. Their first and last columns are
+$\slot A$ in $\slot G$ and $\slot a$ in $\slot g$. Write
+$(U_j,W_j)$ for the tests. In pass $i$ use a test block
+\[
+ S_{ij}=
+ \begin{cases}
+ \slot X & i\in U_j,\\
+ \slot Y & i\in W_j,\\
+ \slot Z & \text{otherwise}.
+ \end{cases}
+\]
+The word of pass $i$, from aligned left to aligned right, is
+\begin{equation}\label{layout}
+ \slot{GgG}\,
+ (S_{i1}\slot{gG})\,(S_{i2}\slot{gG})\cdots
+ (S_{iT}\slot{gG})\,\slot g .
+\end{equation}
+A position in this word is called a slot. All passes have even
+width. Each $\slot G$ starts at an even column, and each
+$\slot g$ and each test block starts at an odd column. Corresponding
+slot offsets in two passes need only agree modulo two.
+
+\subsection{Physical placement and joins}
+Place the passes consecutively, from stamp $0$ to stamp $p-1$.
+Reflect every odd-indexed pass left to right, transporting all
+arrows with it. For an internal longitudinal boundary of aligned
+index $c$ in a reflected pass of width $w$, the new index within
+the pass is $w-2-c$. Its parity is unchanged. Every pass starts
+at an even physical column. Thus the aligned longitudinal pages
+$H_0,H_1$ agree with the physical pages, and the transverse pages
+are unchanged.
+
+Between passes $i$ and $i+1$ there are three more hinges, all
+on $H_1$. They connect the aligned right ends for even $i$ and
+the aligned left ends for odd $i$. Let $c$ be the aligned column of
+this end in pass $i$. For the strip direction $i\to i+1$, direct
+the join in row $r$ from pass $i$ to pass $i+1$ if $r+c$ is even
+and the other way if $r+c$ is odd. For $i+1\to i$ reverse the three
+directions. This specifies the entire input independently
+of any feasible strip order. Its width is
+\begin{equation}\label{width}
+ n=p(28+30T)-2\sum_{j=1}^{T} (|U_j|+|W_j|).
+\end{equation}
+Indeed, a neutral test block and its two following guards use
+$30$ columns, and each active test block saves two.
+
+For example, take two stamps, the arrow $0\to1$ and one test.
+With $U=\{0\}$ and $W=\{1\}$ the aligned words are
+$\slot{GgGXgGg}$ and $\slot{GgGYgGg}$. The latter is reflected
+in the map. Interchanging the two test blocks reverses the
+comparison without changing the strip arrow. Both maps have
+width $112$. The first folds and the second does not. We include
+a direct check of both physical label strings in addition to the
+general proof.
+
+\section{What a fold must transmit}\label{sec:sound}
+
+\subsection{Registration}
+Number cells of a width-$w$ window locally by $rw+c$.
+The order of $\slot G$ is unique, namely
+\begin{equation}\label{guard}
+ (0,7,14,15,16,19,12,3,2,9,10,11,18,17,8,1,4,5,6,13,20).
+\end{equation}
+Uniqueness is part of the finite lemma below. The order of $\slot g$
+is its row reflection.
+
+\begin{definition}
+For two copies of a guard at a common slot, say the passes are
+\emph{registered} there, in order $i,j$, if their restriction to
+these two guards is obtained from the guard word by replacing each
+cell with its two copies. In row $r$ and aligned column $c$ the
+copies appear in order $i,j$ for $r+c$ even and $j,i$ for $r+c$
+odd. Registration without specifying the order allows either choice.
+The same convention applies to single columns, in row order
+$A,B,C$ for $\slot A$ and $C,B,A$ for $\slot a$.
+\end{definition}
+
+Consecutiveness here concerns the indicated restriction only.
+We use aligned parity even in a reflected pass. If a window in
+that pass begins at an odd aligned column, one must add one to
+the window-local column when computing the parity.
+
+\begin{lemma}[Finite order tests]\label{finite}
+All the following implications hold using only the indicated
+windows. Different passes have common pages. In the list, block
+positions in different passes correspond and no join across passes
+is assumed except in \textup{(iii)}.
+\begin{enumerate}
+\item[\textup{(i)}] A single guard has the order just given.
+\item[\textup{(ii)}] At a guard, two passes each registered with
+a third are registered with one another.
+\item[\textup{(iii)}] On two copies of $\slot{Gg}$, add the three
+physical joins at either the left or the right end according to
+the strip direction. The guards at the joined end are registered
+in that direction.
+\item[\textup{(iv)}] On two copies of $\slot{GgA}$, registration
+at $\slot G$ forces the same registration at $\slot g$.
+On two copies of $\slot{aGg}$, registration at $\slot g$ forces
+the same registration at $\slot G$. Both rules also hold under
+row reflection.
+\item[\textup{(v)}] Let $D,E$ independently be $\slot X,\slot Y$
+or $\slot Z$. In $\slot G D\slot{gA}$ and $\slot G E\slot{gA}$,
+registration at $\slot G$ forces the same registration at
+$\slot g$. In $\slot{aG}D\slot g$ and $\slot{aG}E\slot g$,
+registration at $\slot g$ forces the same registration at
+$\slot G$.
+\item[\textup{(vi)}] For $\slot A\slot X\slot a$ and
+$\slot A\slot Y\slot a$, the two terminal pairs of single columns
+cannot both be registered with the $\slot Y$ pass first.
+Here the leftmost column is even.
+\end{enumerate}
+\end{lemma}
+
+Section~\ref{sec:finite} proves the lemma and gives the full
+refutation procedure.
+
+\subsection{A common permutation}
+Call every guard slot except the very first and the very last
+\emph{interior}. The first interior guard is $\slot g$ and
+the last is $\slot G$, even when $T=0$.
+
+\begin{lemma}\label{common}
+In any fold there is a permutation $P$ of the passes such that
+at every interior guard the restricted order is the guard word,
+with each cell replaced by all its copies in $P$ or $\rev P$
+according as $r+c$ is even or odd. The permutation respects all
+strip directions and all tests.
+\end{lemma}
+
+\begin{proof}
+Fix two consecutive passes. Start at their joined end.
+Lemma~\ref{finite}(iii) registers them in the strip direction.
+Move through the guard slots toward the opposite end, stopping at
+the last interior guard encountered. For two consecutive guards
+use (iv), taking just the first column beyond the target guard
+in the direction of travel. It has the required type. For example,
+when moving right through $\slot{gG}$ the next column is
+$\slot a$, whether it comes from $\slot g$ or from a test block.
+For a test between guards, (v) applies. The needed extra column
+is present because the two guards surrounding a test are interior.
+Thus every consecutive pair is registered at every interior guard.
+
+At a fixed interior guard, part (ii) and induction on index
+distance give registration for every pair. Reading any even
+cell group gives a permutation. The pairwise restrictions force
+the group order for every cell and put all copies of each cell
+before all copies of the next cell. Start at the first interior
+guard and now apply (iv) and (v) to \emph{every} pair, moving
+right. This makes the permutation independent of the guard.
+Part (iii) and the propagation for consecutive passes show that
+it respects the prescribed path directions.
+
+For a test $j$ and $u\in U_j$, $v\in W_j$, take the test blocks
+of these passes with the last column of the preceding $\slot G$
+and the first column of the following $\slot g$. These are exactly
+the windows of (vi). Both pairs of single columns are registered
+in the order read from $P$, so $u$ precedes $v$.
+\end{proof}
+
+\subsection{Recovering noncrossing at the ends}
+Only the interior guards are known to carry $P$ for all pairs.
+Consequently one cannot simply assume the physical joins occur
+in groups ordered by $P$. We instead connect the relevant cells by paths of length $27$,
+using thirteen steps in each of the two passes and the intervening
+join. The following parity argument detects alternation of the
+ends of these paths.
+
+\begin{lemma}\label{parity}
+Consider two vertex-disjoint paths in an ordered vertex set.
+The edges of each path alternate between two matching pages and
+there is no crossing on either page. The four endpoint edges
+are on the same page. If the four endpoints are all above all
+internal vertices, or all below them, the endpoint pairs do
+not alternate.
+\end{lemma}
+
+\begin{proof}
+For edges $e,f$ of the first and second paths on the same page,
+count ordered pairs $(x,y)\in e\times f$ with $x\ord y$. The count
+is even, since the two intervals are disjoint or nested. Sum over
+such edge pairs on both pages. Each pair of internal vertices is
+tested twice, each pair involving an endpoint once. The contributions
+with exactly one endpoint sum to an even number by the separation
+assumption and the two endpoints per path. Thus the count between
+the two endpoint pairs is even. Alternation would make it odd.
+\end{proof}
+
+\begin{proposition}\label{readout}
+The order $P$ of Lemma~\ref{common} is a feasible stamp order.
+\end{proposition}
+
+\begin{proof}
+Take two distinct strip edges on the same page. They involve
+four passes and their joins are at the same aligned end.
+If the joins are on the left, use as a port in each pass the
+cell in row $A$ of the last column of the first interior $\slot g$.
+This is the final cell of that guard word. In row $A$ follow
+each pass from its port to the outer left end. Two such paths
+and their physical join in row $A$ form one path per strip edge.
+
+In a single pass the last cell of the outer $\slot G$ is in
+row $C$ and precedes the first cell of this $\slot g$, also in
+row $C$, by the connecting arrow. By the group order in the
+interior guard, all internal vertices of both paths are therefore
+below all four ports. The paths alternate longitudinal pages and
+all four port edges are on the same page, by alignment. Apply
+Lemma~\ref{parity}.
+
+For right joins use the row-$A$ cell in the first column of the
+last interior $\slot G$. It is first in the guard word. Again
+the row-$C$ arrow from this guard to the outer $\slot g$ puts
+all cells of the latter after all of the former in that pass.
+Now all four ports are below all internal path vertices. The
+same lemma applies. At either end the order of the ports is the
+restriction of $P$ or of its reverse, and reversal preserves
+alternation. This proves the missing noncrossing condition.
+\end{proof}
+
+\section{Lifting an arbitrary solution}\label{sec:lift}
+
+We construct a fold from any feasible stamp order $P$. This
+also shows why the unequal widths in Table~\ref{tab:blocks}
+do not limit the permutations that can be transmitted.
+
+\subsection{A positive order for one test}
+Use the same local pages for $\slot X$ and $\slot Y$. The first
+internal longitudinal hinge of each row is on the locally even
+page. Number $\slot X$ by $0,\ldots,41$ in row-major order and
+$\slot Y$ similarly with $42$ added. The joint order, read from
+left to right across successive lines, is
+\begin{equation}\label{joint}
+\begin{aligned}
+ &70,28,14,56,57,60,63,17,20,21,16,62,61,15,\\
+ &29,75,82,40,26,68,54,12,1,47,48,2,7,6,\\
+ &3,49,46,43,44,45,50,4,5,8,11,53,67,25,\\
+ &39,81,76,30,22,19,18,64,65,23,37,79,78,32,\\
+ &33,36,35,34,31,77,80,38,24,66,52,10,9,51,\\
+ &59,58,42,0,13,55,69,27,41,83,72,73,74,71 .
+\end{aligned}
+\end{equation}
+It respects both blocks and has no crossings, including between
+the two blocks. The restriction to the first and last columns is
+\[
+ (70,28,14,56,42,0)\quad (13,55,69,27,41,83).
+\]
+All twelve cells are exposed on the locally odd longitudinal
+page, the free page at both ends of these even-width blocks.
+These assertions are direct interval checks as detailed in
+Section~\ref{sec:finite}. In row notation the first six are
+$Y_C,X_C,X_B,Y_B,Y_A,X_A$ and the last six are
+$X_A,Y_A,Y_B,X_B,X_C,Y_C$.
+
+\begin{lemma}\label{expansion}
+At a test slot one can order all its cells without crossings and
+respect all its internal arrows so that the following hold.
+\begin{enumerate}
+\item The first-column groups are in row order $C,B,A$, and the
+last-column groups in row order $A,B,C$. Inside each group the
+order is $P$ for even aligned checkerboard parity and $\rev P$
+for odd parity.
+\item All first-column cells precede all last-column cells, and
+all are exposed on the longitudinal page of the prospective joins.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Cut $P$ just before the first member of $W_j$, or at the end if
+$W_j$ is empty. Every member of
+$U_j$ lies in the first part, every member of $W_j$ in the second.
+Temporarily give the entire first part type $\slot X$ and the
+second type $\slot Y$. In \eqref{joint} replace each cell by
+its copies in the corresponding part, in the order of that part
+or its reverse according to the aligned checkerboard convention.
+An empty part contributes no copies. Each hinge joins opposite parities, so the copies of a single
+hinge nest. Two distinct projected hinges on the same page have
+distinct endpoints, so their disjointness or nesting is preserved.
+Exposure is also preserved. As the slot starts at an odd column,
+the displayed terminal lists give exactly the asserted groups.
+
+It remains to change the appropriate copies to $\slot Z$. The
+two identities behind this change can be read in
+Table~\ref{tab:blocks}. Triple column $7$ of $\slot X$ or column
+$1$ of $\slot Y$, retaining its transverse arrows on all three
+columns and inserting two longitudinal digits $5$. Either operation
+gives $\slot Z$. For each stamp needing the change, replace each
+of its three affected cells by its three new copies at consecutive
+ranks. In rows $A,C$ use increasing column order, in row $B$
+decreasing order. The new longitudinal hinges have consecutive
+endpoints. The three copies of each affected transverse hinge
+nest because the orders at its ends are opposite. All other
+hinges keep their pages and the order of their projected endpoints.
+The replaced columns are internal, so the terminal properties
+persist. Each change adds two columns and preserves all later
+parities.
+\end{proof}
+
+\begin{proposition}\label{lift}
+Every feasible stamp order lifts to a fold of the map
+\eqref{layout} reading that order.
+\end{proposition}
+
+\begin{proof}
+In a guard slot replace every cell of \eqref{guard} or of its
+row reflection by all the copies, in order $P$ for even aligned
+checkerboard parity and $\rev P$ for odd parity. The same nesting
+argument proves correctness inside the slot. The terminals in
+either column of a guard are exposed on its free longitudinal
+page, since they form the first or last three cells of the
+single-guard word. The two ends have different free pages.
+Use Lemma~\ref{expansion} for test slots.
+
+Concatenate these orders by slot, from aligned left to aligned
+right. Across every cut between slots the two lists of terminals
+occur in reverse order under the row-and-pass correspondence.
+Indeed, the row orders are opposite and the column parity changes.
+The $3p$ connecting intervals therefore nest. Their arrows point
+forward. Exposure prevents interference with any private interval
+of the slots. Two cuts separated by a slot have disjoint intervals
+if the last terminals used at the first cut precede the first
+ones used at the second cut. This holds for a test slot by
+Lemma~\ref{expansion}, and for a guard slot the two pages are
+different. More distant cuts have disjoint intervals.
+
+Finally, add the physical joins between passes. They lie within
+individual terminal row groups at the two outer ends. At a given
+end and row the joins reproduce one page of the strip in order
+$P$ or its reverse. They obey their assigned directions by the
+checkerboard convention, and do not cross since $P$ is feasible.
+The outer terminals are exposed on the join page, and the
+connections at the other end of each outer guard use the other
+longitudinal page. Thus every physical hinge has been accounted
+for.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+By Propositions~\ref{readout} and~\ref{lift}, the map folds
+exactly when the strip has a solution. Combine
+Proposition~\ref{strip} with \eqref{width}. Renumbering the
+variables that occur in the input gives $t\le3\ell$ even for sparse
+binary names. One can form a $p\times T$ table of block choices
+by setting all entries to neutral, then marking the incidences
+in the tests. Its size and the time to list all incidences are
+polynomial in the encoded input length. Each entry expands to
+a bounded number of columns. After computing pass lengths one
+can scan the table once per row, in the appropriate direction
+for each pass, and convert arrows to labels. Layout indices
+use $O(\log(t+\ell+2))$ bits. This gives a polynomial bit-time
+reduction. Membership in $\NP$ was established in Section~1.
+\end{proof}
+
+\begin{corollary}\label{assignment}
+In the reduction of Theorem~\ref{main}, choose a cell position
+in any interior guard. For variable $i$, compare the copies at
+that position in passes $10i+1$ and $10i+7$. Read true if the
+first is lower at even aligned checkerboard parity, or higher
+at odd parity. In each fold the resulting assignment is independent
+of the guard and position. The set of assignments read from all
+folds is exactly the set of satisfying assignments.
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{common}, each comparison reads whether the positive
+signal precedes its variable threshold in $P$. By
+Proposition~\ref{readout} and the decoding in
+Proposition~\ref{strip}, this rule satisfies every clause.
+It assigns false in the unused case where both signals are high.
+Conversely, the templates for any satisfying assignment put just
+the true signal below the threshold. Proposition~\ref{lift}
+realizes that order.
+\end{proof}
+
+\begin{corollary}\label{larger}
+For each fixed $m\ge 3$, recognition on $m\times n$ maps is
+$\NP$-complete, as is recognition when both dimensions are input.
+\end{corollary}
+
+\begin{proof}
+We recall the row extension from \cite{Notes}. Duplicate the
+last row with its longitudinal directions. Direct the new
+transverse hinges from old to new at even columns and from new
+to old at odd columns. In a fold replace each old last-row cell
+by the indicated pair of consecutive copies. The longitudinal
+duplicates nest and the transverse edges have consecutive endpoints.
+Conversely, restriction recovers a fold of the original. Iterate
+and use the same permutation verifier.
+\end{proof}
+
+\subsection{A representation of simultaneous strip orders}
+For a general input the orders on $A,B$ and on $B,C$ need not
+combine, even if they agree on row $B$ \cite{Notes}. The earlier
+shuffle constraints in \cite{Notes} use monotonicity within
+gaps of the middle row. Here we give the redundant formulation
+used for the formal bijection and differential checks. It separates the size
+of a description from the cost of deciding feasibility.
+
+\begin{proposition}\label{jointformula}
+Let two strip orders agree on their common row. Full folds extending
+both orders are in bijection with the satisfying assignments of
+a formula on $n^2$ Boolean variables. With $N=3n$ and $M=5n-3$,
+one may use $N^2+N^3+M+M^2$ clauses of at most three literals,
+allowing constants and tautologies.
+\end{proposition}
+
+\begin{proof}
+Write $R_{ab}$ for the assertion $a\ord b$. Use the given orders
+wherever defined. The only missing pairs are across $A,C$.
+Set $R_{A_i C_j}=z_{ij}$ and $R_{C_j A_i}=\neg z_{ij}$.
+For each ordered pair $a,b$ impose $R_{ab}\lor R_{ba}$ if
+$a\ne b$, and $\neg R_{aa}$ otherwise. For every ordered triple
+include
+\[
+  \neg R_{ab}\lor\neg R_{bc}\lor R_{ac}.
+\]
+These clauses give precisely the strict total orders. Impose
+$R_{ab}$ for each directed hinge $(a,b)$. For each ordered pair
+of hinges $(a,b),(c,d)$ on the same page impose
+\[
+  \neg R_{ac}\lor\neg R_{cb}\lor\neg R_{bd}.
+\]
+Use a tautology for different pages. The last clauses exclude both
+alternations by using both orders of the hinges. This proves the
+count and the correspondence, since a full order determines every
+$z_{ij}$.
+\end{proof}
+
+Leaving the strip comparisons free, with shared variables for
+the common row, gives a polynomial-size existential description of
+all attainable pairs of orders. By Theorem~\ref{main}, testing
+nonemptiness of this family is $\NP$-complete. On the constructed
+maps, even one permutation using $O(p\log(p+1))$ bits suffices
+as a witness by Propositions~\ref{readout} and~\ref{lift}. This does not
+determine the complexity of extending two \emph{specified} orders.
+
+\section{Hardness with additional certificates}\label{sec:promises}
+
+Agreement on the middle row is a natural condition for joining
+two folds. We show that testing existence remains hard even if
+such an agreement is given, together with considerably more
+information. The extra orders below are witnesses to promises.
+One rejects malformed certificates. The solution may use any order.
+
+\begin{theorem}\label{promise}
+Fix an integer $k\ge 2$. Recognition remains $\NP$-complete
+when the input includes all three of the following certificates.
+\begin{enumerate}
+\item A total order of the cells respecting every label, and a
+longitudinal hinge in row $C$. Every crossing of the order is
+between that hinge and a hinge in row $A$ on page $H_1$.
+\item A fold of the map obtained by interchanging mountain and
+valley on the three hinges between one specified pair of consecutive
+columns, with all other labels unchanged.
+\item Folds of a prefix and suffix of the map whose union is the
+whole map. The overlap has width at least
+$n-\lfloor n^{1/k}\rfloor$. They induce the same total order on the
+cells of the overlap.
+\end{enumerate}
+In particular, the first certificate supplies valid orders on
+both two-row submaps that agree on the entire middle row, using
+the original orientations.
+\end{theorem}
+
+\subsection{Separating two thresholds}
+Write $a$ for the last stamp of the variable blocks and $b$ for
+the first stamp of the clause blocks. Replace the subpath $a,z,b$
+of Proposition~\ref{strip} by
+\begin{equation}\label{bridge}
+ a\longrightarrow D\longrightarrow x\longleftarrow y
+ \longleftarrow u\longrightarrow v\longrightarrow b .
+\end{equation}
+Here $D$ is a run of $d$ new stamps in forward order, with $d$
+odd and positive. This preserves the starting parity of each
+block. Replace the test between thresholds by two tests
+\begin{equation}\label{twotests}
+ \{\text{clause thresholds}\}\ord\{y\},
+ \qquad \{x\}\ord\{\text{variable thresholds}\},
+\end{equation}
+where $U\ord W$ denotes the test $(U,W)$. The edge $y\to x$
+still puts every clause threshold below every variable threshold.
+All other tests remain as before.
+
+Let $V^-,C^-,V^+,C^+$ be the four lists in the construction of
+Proposition~\ref{strip} after omitting $z$. Thus the minus lists
+contain the low parts in block order, and the plus lists contain
+the high parts in reverse block order. In particular $C^+=Jb$
+for a list $J$. The letters $V,C$ in these lists refer to
+variables and clauses. We concatenate lists by juxtaposition.
+
+\begin{lemma}\label{threeorders}
+The new strip has a feasible order if and only if the formula is
+satisfiable. Independently of satisfiability, the following two
+orders, made using arbitrary template choices, satisfy all but
+one condition each.
+\begin{align}
+ P_0&=V^-\, V^+\, D\, C^-\, J\,u\,v\,b\,y\,x ,
+   \label{badorder}\\
+ P_1&=V^-\, D\,x\,V^+\, u\,v\,C^-\, C^+\, y .
+   \label{fliporder}
+\end{align}
+The exception in $P_0$ is the second test in \eqref{twotests}.
+In $P_1$ it is the direction of $y\to x$.
+\end{lemma}
+
+\begin{proof}
+The old decoding proof applies. For a satisfying assignment
+choose templates as before and use
+\begin{equation}\label{normalorder}
+ P_* = V^-\, D\, C^-\, u\,y\,x\,V^+\, v\,C^+ .
+\end{equation}
+This respects all directions and tests. In $P_0$ and $P_1$ every
+variable stamp precedes every clause stamp, so all occurrence
+tests hold. The assertions about the two exceptional conditions
+follow by reading \eqref{bridge} and \eqref{twotests}.
+
+We verify noncrossing. Within each bank of blocks the relative
+orders are unchanged. The two banks occupy disjoint intervals
+in $P_0,P_1$, and have the original relative order in $P_*$.
+Consecutive stamps of $D$ have consecutive ranks. Apart from these
+internal edges the new odd pairs are $aD$, $xy$, $uv$ and the
+even pairs are $Dx$, $yu$, $vb$, using the appropriate end of $D$.
+The pair $aD$ starts at an exposed terminal after the variable
+joins. It can surround the high variable region in $P_0$, since
+edges between variable parts are even. The pair $vb$ ends at
+the exposed stamp $b$.
+
+In $P_*$ the even pair $Dx$ surrounds $C^-$ and $uy$ inside
+every even edge between variable parts. The pair $vb$ surrounds
+the rest of $C^+$. The odd pair $uv$ surrounds $yx$ and $V^+$
+inside every odd edge between clause parts. In $P_0$ the three
+even pairs nest in the order $Dx,uy,vb$ from outside to inside.
+The only clause stamp inside $uy$ is $b$, with no even edge into
+its block. Both $uv$ and $yx$ have consecutive ranks. In $P_1$,
+$Dx$ and $uv$ have consecutive ranks, $uy$ surrounds $vb$ and
+the clause bank, and $xy$ surrounds $V^+$, $uv$ and the clause
+bank. This accounts for both pages in all three orders.
+\end{proof}
+
+In particular, $P_1$ lifts to the second certificate. Reversing
+a strip edge changes just the three physical joins of those passes.
+
+\subsection{One exceptional hinge}
+In the comparison window number $\slot{AXa}$ from $0$ to $47$
+and $\slot{AYa}$ from $48$ to $95$ in row-major order. Consider
+the following list.
+\begin{equation}\label{onehinge}
+\begin{aligned}
+ &48,0,16,64,80,32,33,81,65,17,20,19,18,66,69,23,\\
+ &24,72,71,70,86,54,55,56,8,7,53,50,2,3,4,5,\\
+ &51,52,6,9,57,87,73,25,26,74,90,42,41,89,88,40,\\
+ &45,93,77,29,13,61,60,12,28,76,92,44,43,91,75,27,\\
+ &11,59,62,14,30,78,94,46,47,95,79,31,15,63,58,10,\\
+ &22,68,67,21,1,49,37,83,84,38,39,85,82,34,35,36 .
+\end{aligned}
+\end{equation}
+Its first six entries are the two initial columns. Entries
+$72$ through $77$, numbered from zero, are the final columns
+$47,95,79,31,15,63$. Both groups have the registration with the
+$\slot Y$ pass first. All arrows are respected. Denote by $e_i$
+the longitudinal hinge with endpoints $i,i+1$ within a row.
+The complete list of crossings consists of $e_{39}$ with
+$e_1,e_9,e_{49},e_{57}$. Each pair is on $H_1$. These finite
+assertions follow by the same position checks as for \eqref{joint}
+and are included in \path{reduction/promises.py}.
+
+\begin{lemma}\label{exceptional}
+The new map has the first certificate of Theorem~\ref{promise}. The order can be constructed in polynomial
+time.
+\end{lemma}
+
+\begin{proof}
+Use $P_0$ and the usual lift away from the exceptional test.
+At that test only $x$ has type $\slot X$, and $x$ is last.
+Give all other passes type $\slot Y$ temporarily. Expand the
+$\slot Y$ pass of \eqref{onehinge} to all these copies, using
+their order in $P_0$ at even checkerboard positions and the reverse
+at odd positions. The window starts at even parity. Apply the
+tripling of column $1$ of $\slot Y$ to obtain all required
+$\slot Z$ copies. The proof of Lemma~\ref{expansion} shows that
+the only crossings are copies of the four listed pairs.
+There is just one copy of $e_{39}$, in row $C$ of the $x$ pass.
+The partners of this hinge are all in row $A$. There are two
+partners in each pass, since the tripling preserves both of the
+participating longitudinal hinges. Neither terminal group was split.
+
+For clarity, insert the rest of the map as follows. The initial
+group consists of the last columns of the preceding $\slot G$
+guards. Place all earlier material immediately before this group.
+The final group consists of the first columns of the following
+$\slot g$ guards. Insert \emph{all} later material immediately
+after this group, before the remaining entries of the expanded
+window. Both groups are consecutive in the window and their
+orders match the usual lift. The orders on the two outside
+portions, each including its common group, are valid by the
+construction of Proposition~\ref{lift}. At each common group
+the longitudinal edges entering and leaving it have opposite
+pages. Its transverse edges lie entirely within the group.
+A window edge missing the group either surrounds the entire
+insertion or misses it, since there was no intervening window
+vertex. Thus no additional crossing is introduced. In particular
+the insertion at the final group need not be above every cell
+of the window.
+\end{proof}
+
+\subsection{Two long overlapping folds}
+Include only occurrence tests with a nonempty right side. Use $P_*$
+with arbitrary choices in the templates. Keep the prefix
+of passes through $D$ and the suffix starting with $D$. Every
+occurrence test has its variable end only in the prefix and its
+clause ends only in the suffix. For all other tests use the cut
+of the full order as in Lemma~\ref{expansion}, restricted to each
+submap. For an occurrence test, give every stamp in the prefix
+the first type before tripling, and in the suffix cut just before
+the first clause occurrence. The whole run $D$ precedes all
+clause stamps, so it receives the first type in both orders.
+Consequently the lifts on the two submaps agree on every cell
+of the passes of $D$, including the tripled cells. The joins
+retained on either side are noncrossing by Lemma~\ref{threeorders}
+and its proof for $P_*$. A suffix retains the physical parities
+since the deleted passes have even widths.
+
+Let $B$ be the combined width of all passes outside $D$. It is
+independent of $d$ and is at most $(10t+14\ell+4)(28+30T)$
+for the new number $T$ of tests. No test uses a stamp of $D$,
+so each such pass has width $28+30T$. Choose the least positive
+odd $d$ for which
+\[
+ B^k\le n=B+d(28+30T).
+\]
+Then $B\le\lfloor n^{1/k}\rfloor$. Since $d\le 2B^k+1$, this
+padding is polynomial for fixed $k$. The three
+certificates and a proposed solution are verifiable in polynomial
+time. The equivalences of Lemma~\ref{threeorders} and
+Propositions~\ref{readout} and~\ref{lift} now prove
+Theorem~\ref{promise}.
+
+\section{Hardness with both seams fixed}\label{sec:fixed}
+
+We next localize the input bits. Call the three longitudinal
+hinges between columns $c,c+1$ the \emph{cut} at $c$. A switch
+consists of two specified cuts. In state zero the first is all
+mountain and the second all valley. State one exchanges these
+labels. In particular the total number of mountains in each
+row is unchanged.
+
+\begin{theorem}\label{fixed}
+For each $t\ge 1$ there is a polynomial-time constructible
+three-row map of width $n_t=\Theta(t^6)$ with $(2t)^3$ independent
+switches. All switch cuts are distinct and on $H_1$.
+The map with all switches in state zero folds. On the family
+obtained by varying $t$ and the switch states, deciding foldability
+is $\NP$-complete. Both transverse seam strings, all labels on $H_0$
+and all but $O(\sqrt{n_t})$ labels on $H_1$ are fixed by $t$.
+\end{theorem}
+
+The family is uniform. There is a single background for a given
+$t$, and the switches can be set in any combination. The decision
+input can still consist solely of the physical map.
+
+\subsection{Forcing a variable}
+
+\begin{lemma}\label{forced}
+In Proposition~\ref{strip} choose any subset of the variables.
+In each chosen variable block reverse the two arrows incident
+with its threshold, keeping all tests. The resulting strip is
+feasible exactly when the formula has a satisfying assignment
+in which all chosen variables are true.
+\end{lemma}
+
+\begin{proof}
+In a changed block the path contains $7\to6\to5$. The negative
+signal is above its threshold. Hence no low clause signal can
+use a negative occurrence of this variable. Assign it true, and
+apply the original decoding rule to all other variables. As before,
+a signal below the threshold of its clause must be linked to a
+variable signal below the corresponding variable threshold. This
+proves soundness without requiring the positive signal of a changed
+block to be low.
+
+Conversely, use the construction of Proposition~\ref{strip}.
+For each changed block replace the template for true by
+\[
+  (0,3,2,1,4,9)\qquad (8,7,6,5).
+\]
+This interchanges $6$ and $8$. The last four arrows are now $9\to8\to7\to6\to5$.
+All earlier arrows are unchanged.
+On the odd page the pairs $(1,2),(3,4)$ are nested in the low
+part and $(5,6),(7,8)$ are disjoint in the high part. The two
+terminals remain exposed. On the even page $(0,1)$ encloses
+$(2,3)$, and $(4,5)$ encloses both $(8,9)$ and $(6,7)$,
+which are disjoint. The interblock argument still applies.
+Neither exchanged stamp participates in an occurrence or threshold
+test, and the order still begins with $0$.
+\end{proof}
+
+\subsection{Selecting clauses}
+
+Fix a list of $m$ signed triples $L_j=(L_{j1},L_{j2},L_{j3})$
+on $t$ variables. We want to impose exactly the clauses selected
+by bits $b_j$. For each $j$ introduce a selector $e_j$ and a
+new variable $h_j$. Replace the triple by the two fixed clauses
+\begin{equation}\label{select}
+ (\neg e_j\lor L_{j1}\lor h_j),\qquad
+ (\neg h_j\lor L_{j2}\lor L_{j3}).
+\end{equation}
+Force $e_j$ true when $b_j=1$, using Lemma~\ref{forced}. For
+$b_j=0$ leave $e_j$ free. In any satisfying assignment, $e_j$
+true implies that the original triple is satisfied. Conversely,
+set $e_j=b_j$ and take $h_j$ true exactly if $b_j=1$ and
+$L_{j1}$ is false. This extends every solution of the selected
+clauses to a solution of \eqref{select} with the required selectors.
+It works also for repeated literals and tautologies.
+
+Put the $m$ selectors first, then the $t$ original variables,
+then the $m$ new variables. Use the grid construction with all
+signed tests reserved. Write
+\[
+ t'=t+2m,\quad \ell'=2m,\quad T=3t'+\ell'+1,\quad W=28+30T .
+\]
+Every pass starts with even physical column parity. Its width
+is $W$ less twice the number of tests in which its stamp occurs
+on either side. In each variable block there are ten incidences
+in its extremum test, one in the threshold test and two in the
+signed tests. In a clause block the corresponding numbers are
+fourteen, one and three. Thus
+\begin{equation}\label{fixedsize}
+ n=(10t'+1+14\ell')W-26t'-36\ell'.
+\end{equation}
+This count does not use the values of the bits.
+
+Only joins can change. For a forward strip edge $i\to i+1$
+the three labels at the join are mountain for even $i$ and valley
+for odd $i$. Indeed, the left cell of a physical join is in
+an odd column. The aligned end of the pass is odd for even $i$
+and even for odd $i$, so the join rule of Section~\ref{sec:layout}
+gives the assertion in all three rows. Reversing the edge
+complements each label. The two changed edges for selector $j$
+have indices $10j+6$ and $10j+7$, counting from zero. Thus $b_j$
+controls precisely one switch. Its cut indices are
+\[
+  c_j=j(10W-26)+7W-19,\qquad c_j+W-4 .
+\]
+Indeed, the first seven stamps contribute nine test incidences
+and stamp $7$ contributes two. All cuts are distinct since
+successive passes have positive widths.
+
+\begin{proof}[Proof of Theorem~\ref{fixed}]
+List all $m=(2t)^3$ ordered triples of signed names.
+Given a formula on $t$ variables, enable just the triples that
+occur as clauses. Duplicate clauses may be ignored. Equations
+\eqref{select} and~\eqref{fixedsize}, Lemma~\ref{forced} and the
+two directions of the grid construction give a polynomial reduction.
+The all-zero setting imposes no clause. The width is strictly
+increasing in $t$ by \eqref{fixedsize} and is $\Theta(t^6)$.
+Only $6m$ labels can vary. Family membership is itself testable in
+polynomial time by finding $t$ from the width, constructing the
+background, and comparing the fixed labels and each cut pair.
+The ordinary order verifier proves membership in $\NP$.
+\end{proof}
+
+With the formula encoded by one presence bit for each triple,
+this is a Boolean projection. Each output bit is constant, a
+single input bit or its negation. Each input bit occurs six
+times. The wiring is independent of the input values, and can
+be written in polynomial time.
+
+\begin{corollary}\label{tiny}
+For every fixed integer $k\ge 2$ there is also a family with both
+seams fixed by $t$ in which every varying label lies in the
+first $\lfloor n^{1/k}\rfloor$ columns. Recognition remains
+$\NP$-complete with all three certificates of Theorem~\ref{promise}.
+The supplied suffix and its fold can be the same for all settings
+at that size.
+\end{corollary}
+
+\begin{proof}
+Apply the construction of Section~\ref{sec:promises} to
+\eqref{select}, using the changed template in every forced block.
+All other variable and clause templates may be fixed arbitrarily
+in the auxiliary orders. The changed template has the same
+exposed terminals and the same split into low and high parts,
+so the proofs of Lemmas~\ref{threeorders} and~\ref{exceptional}
+apply unchanged. For soundness use the decoding of
+Lemma~\ref{forced}. For a satisfying assignment use the
+corresponding templates in $P_*$.
+
+The tests and pass lengths are independent of the settings.
+The only varying labels are at joins strictly inside the variable
+bank, before $D$. With $B$ as in Section~\ref{sec:promises}, they
+lie within the first $B\le\lfloor n^{1/k}\rfloor$ columns.
+For clarity one may take $d=2B^k+1$, which is odd, polynomial
+in $t$ for fixed $k$ and satisfies the overlap inequality.
+The family can again be recognized by generating the layouts
+for $1\le t\le n$.
+
+For the supplied suffix, fix the clause templates independently
+of the mask. The order restricted to the suffix starting with $D$
+is unchanged. At each variable extremum test the cut is before
+all suffix passes, since there are other low stamps in the
+variable block besides $0$. The variable thresholds are always
+in $V^+$, so the cut for the second test of \eqref{twotests}
+also has the same position after restriction. The other cuts
+depend only on fixed clause choices and on the bridge.
+Consequently the same order of all suffix cells works for
+every setting.
+\end{proof}
+
+\subsection{Forcing either value with two cuts}
+
+The previous switch enforces a clause in one setting and
+leaves it optional in the other. A different block lets a single
+switch specify a variable exactly. This difference will allow the
+input bits of an arbitrary computation to be used directly.
+
+\begin{theorem}\label{prescribe}
+Let $F$ be any formula with $t$ variables and $\ell$ clauses of
+three literals, and designate any subset of its variables as inputs.
+There is a map of width
+\[
+  n=(10t+1+14\ell)W-26t-36\ell,\qquad
+  W=28+30(3t+\ell+1),
+\]
+with a switch on $H_1$ for each input. It folds if and only if the
+specified input values extend to a satisfying assignment of $F$.
+Each input occurs in three labels as itself and in three as its
+negation. No other labels depend on the inputs. Every setting is
+locally admissible, meaning that at each interior vertex three
+labels agree and the fourth is opposite.
+
+Two distinct locally admissible labellings of equal width with
+identical seams and the same mountain count in the first row
+differ at six or more labels. Changing one input attains the bound.
+\end{theorem}
+
+\begin{proof}
+Use all the tests of Proposition~\ref{strip}, reserving both signs.
+The threshold and signals are still $7$ and $1,5$ respectively.
+Only in a designated variable block replace the arrows by the
+indicated word. The last two columns of the following table give
+orders for the two settings.
+\[
+\begin{array}{c@{\qquad}c@{\qquad}l@{\qquad}l}
+ \text{Bit}&\text{Arrows}&\text{Low part}&\text{High part}\\
+ 0&{+}{-}{-}{-}{+}{+}{+}{+}{-}&0,9,4,5,6,3&2,7,8,1\\
+ 1&{+}{+}{-}{-}{+}{-}{+}{+}{-}&0,1,4,3,2,9&6,7,8,5
+\end{array}
+\]
+We first prove that the signal of a false literal cannot be low
+in \emph{any} solution. For bit zero, suppose $1\ord7$. We have
+\[
+ 4\ord3\ord2\ord1\ord7,\qquad 4\ord5\ord6\ord7 .
+\]
+Since $0$ is first, the edge $01$ on the even page forces
+$5\ord1$ and $1\ord6$ by noncrossing with $45$ and $67$,
+respectively. On the odd page $56$ cannot alternate with $34$
+or $12$, so $3\ord5\ord2$. Now $45$ and $23$ alternate.
+
+For bit one, suppose $5\ord7$. We have $1\ord2$, $4\ord3\ord2$
+and $4,6\ord5$. Noncrossing of $45$ with $67$ forces
+$6\ord4$. Now $56$ and $34$ force $3\ord5$, and $45$ and
+$23$ force $2\ord5$. Noncrossing of $01$ with $67$ gives
+$1\ord6$. This makes $12$ and $56$ alternate. Thus in Proposition~\ref{strip}
+one can assign the designated bit even when both signals are
+above the threshold. This occurs at bit one in the local order
+$(0,9,6,7,8,1,4,3,2,5)$. The comparison in
+Corollary~\ref{assignment} alone would then give zero.
+
+Conversely, in each displayed order the true signal is low and
+the false signal is above the threshold. Reading the adjacent
+indices checks the arrows and noncrossing. The terminals are
+low, in order and exposed on the odd page. Every edge between
+parts is even. The concatenation in Proposition~\ref{strip}
+therefore works without change.
+
+Relative to one another the two arrow words differ just at edges
+$1$ and $5$. For variable $i$, the two cuts in the physical
+map are
+\[
+ i(10W-26)+2W-7,\qquad i(10W-26)+6W-17 .
+\]
+Indeed the first two stamps have three test incidences between
+them and the first six have eight. Both edge indices are odd,
+with opposite directions. The first cut is all mountain at zero
+and all valley at one. The second is the reverse. The width
+follows by the same count as in \eqref{fixedsize}.
+
+For local admissibility, take the exclusive or of the four arrow
+bits around a unit cycle. Passing to labels changes two of these
+bits. Within a block the exclusive or is one by Table~\ref{tab:blocks}.
+At a slot boundary the longitudinal bits agree and the transverse
+bits differ. At a physical join the longitudinal bits alternate
+and the transverse bits agree. Reflection leaves the check
+unchanged. This proves the three-to-one rule.
+
+Conversely, compare two labellings satisfying this rule and having
+the same seams. At each cut, equality of the transverse bits
+between the two maps implies that changing one longitudinal
+label also changes the one in the adjacent row. Thus every
+changed cut costs three labels. A single cut changes the first
+row's mountain count. One bit flip attains the six-label bound.
+\end{proof}
+
+\begin{remark}
+There is also a reason intrinsic to the strip for using two
+edges. Consider an even block whose two terminals are exposed
+on the odd page in a prescribed relative order. Close the path
+on that page. No old edge can alternate with the closing edge,
+since it would contain exactly one terminal. The signed sum in
+the cycle argument of Lemma~\ref{gate} must be $2$ or $-2$.
+These sums agree modulo four. Reversing one path edge changes
+the residue, since the closing contribution is fixed. Hence the
+two settings could not both be realized.
+\end{remark}
+
+\begin{corollary}\label{projections}
+Every language in $\NP$ reduces to unrestricted three-row map
+foldability by a projection. At each length both seams and all
+of $H_0$ are fixed. Each bit of the original word occurs exactly
+six times as in Theorem~\ref{prescribe}. The table specifying
+the constant and variable labels can be generated in logarithmic
+space from the length in unary.
+\end{corollary}
+
+\begin{proof}
+Use the computation tableau in Section~\ref{sec:machine} for
+a machine deciding the language. At input position $i$ introduce
+a variable $x_i$. In place of the initial symbol clause for that
+cell, for each $\epsilon=0,1$ require the initial symbol for
+$\epsilon$ whenever $x_i=\epsilon$. These two implications
+use only two literals each. Repeat literals to obtain triples.
+The modified formula depends only on the input length. The proof
+for the tableau now says that a setting of the $x_i$ extends to
+a model exactly when the machine accepts that word. Apply
+Theorem~\ref{prescribe} with precisely these variables designated.
+
+The clock, tape window, variable numbers and clause count are
+polynomially bounded. The formula can be listed with a constant
+number of counters by the loops in Section~\ref{sec:machine}.
+Reserve one tautological triple per input at the start, so even
+first-occurrence numbering locates each such variable directly.
+Use Proposition~\ref{uniform} for the layout, recomputing triples
+as needed. In each designated block direct edge $3$ backwards.
+For edges $1$ and $5$ emit references to the bit with the stated
+signs. All these operations use logarithmic workspace.
+\end{proof}
+
+\subsection{A smaller fixed family for sparse formulas}
+
+\begin{proposition}\label{routing}
+For each $m=2^j$, $j\ge 0$, there is a fixed background
+of width $\Theta(m^2\log^2(m+1))$ with
+$O(m\log(m+1))$ switches as in Theorem~\ref{prescribe}.
+The all-zero setting folds. Recognition on the resulting
+family is $\NP$-complete, and any formula of at most $m$ triples can be
+encoded by a setting in polynomial time in $m$ and the input length.
+\end{proposition}
+
+\begin{proof}
+We encode the incidence data by switches of a permutation
+network. We use the construction of Bene\v{s} \cite{Benes}.
+For $N=4m$ wires use $K=N\log_2 N-N/2$ binary switches.
+Two wires take one switch. For more wires, pair the inputs and
+pair the outputs. One switch for each input pair sends a signal
+to each of two networks on $N/2$ wires. One switch for each
+output pair receives one signal from each network. This gives
+the stated count by induction. To route any permutation, join
+the input pairs to the output pairs according to the desired
+wires. The bipartite multigraph is two-regular. Colour its cycles
+alternately, assigning one colour to each smaller network.
+This determines both outside stages and leaves a permutation
+to route in each smaller network.
+
+Use $N$ free Boolean signals. Between each consecutive pair
+put an input bit requiring equality when set. For each switch of
+the network take an input bit to select the straight or exchanged
+connection, and two new variables for its output. The first $3m$
+exits have a sign bit each. Take the exclusive or of each such
+signal with its sign bit and impose one clause on each successive
+triple of results. All gates have a fixed three-literal encoding.
+For example, a literal $z$ requiring $a=b$ uses
+\[
+ (\neg z\vee\neg a\vee b),\qquad
+ (\neg z\vee a\vee\neg b).
+\]
+Each switch needs four such conditional equalities, two for each
+setting. Exclusive or uses four clauses forbidding the four
+wrong rows of its truth table. Thus the fixed formula has
+\[
+  t=2N-1+3K+6m,\qquad
+  \ell=2N-2+8K+13m .
+\]
+
+Pad the given formula to $m$ clauses by repeating a clause, using
+a tautology for empty input. Sort its $3m$ occurrences by variable,
+assign them to the first $3m$ input wires and set the equality
+bits within runs of the same variable. The remaining $m$ wires are
+unused. Route back to clause order and set the sign bits of
+negative occurrences. Consistency within runs is now exactly
+consistency of variable values. An assignment to the original variables therefore extends through
+the network with exactly its literal values at the clause tests.
+Conversely any satisfying extension supplies one value per run
+and thus a satisfying assignment. When all control
+bits are zero, setting every signal to true works.
+
+Theorem~\ref{prescribe} gives the asserted width and switch
+count. For hardness round the number of clauses up to a power
+of two. To test family membership, generate the strictly increasing
+widths up to the given one, then check the background and the
+cut pairs. A stack verifies foldability in polynomial time.
+\end{proof}
+
+\section{Agreement near the ends and minimal obstructions}\label{sec:ends}
+
+The large overlap in Theorem~\ref{promise} uses a long neutral run.
+If the supplied suffix need not be independent of the switches, one
+can make the number of omitted columns constant, without padding.
+
+\begin{theorem}\label{ends}
+Recognition is $\NP$-complete when the first two certificates of
+Theorem~\ref{promise} are supplied together with folds of the first
+$n-30$ and the last $n-30$ columns agreeing on all $n-60$ common
+columns. The direct reduction has quadratic width. On its outputs no fold
+of the whole map can induce this common order, even when the map
+is foldable. Hardness also holds with the two seam strings fixed
+by the number of variables, using the catalogue of
+Theorem~\ref{fixed}. This second reduction uses $\Theta(t^6)$
+columns for $t$ original variables.
+\end{theorem}
+
+\subsection{A test between the terminal stamps}
+Start with the variable and
+clause banks from Section~\ref{sec:strip}. Denote the first
+and last stamps of the variable bank by $L,R$. Denote the first
+and last stamps of the clause bank by $N,M$, respectively.
+Remove $z$, reverse the \emph{path traversal} of the clause bank
+and place it before the variable bank. Keep all arrows and
+within-bank tests on the named stamps. Keep the occurrence tests
+between banks as well. Introduce ten new stamps to connect the banks
+and the two ends of the strip in the following path
+\begin{equation}\label{endpath}
+ x\to a\to f\to M\ \cdots\ N\gets h\to L\ \cdots\ R
+ \to g_0\to g_1\gets g_2\to g_3\to b\gets y .
+\end{equation}
+Here and below the dots denote the interiors of the two banks.
+The first clause-bank position has index $3$, and the variable
+bank starts at $4+14\ell$. Traversing an even-sized bank backwards
+preserves its edge parities when the starting parity is preserved.
+
+Let $H_C,H_V$ be the sets of clause and variable thresholds,
+respectively. Replace the threshold test by the four tests
+\begin{equation}\label{endtests}
+ x\ord y,\quad \{x,y\}\ord\{a,b\},\quad
+ H_C\ord\{g_3\},\quad \{a\}\ord H_V.
+\end{equation}
+Place the test $x\ord y$ first in the list. On the even page
+$x a$ and $y b$ must nest. Hence $b\ord a$, since
+$x\ord y\ord a$ excludes $a\ord b$. The arrow $g_3\to b$
+now implies the old threshold test, so decoding is sound.
+
+Use the four lists $V^-,C^-,V^+,C^+$ of
+Section~\ref{sec:promises}. Consider
+\begin{equation}\label{endorders}
+\begin{aligned}
+ Q_* &= h\,V^-\,x\,g_0\,y\,C^-\,g_2\,g_3\,b\,g_1\,a\,V^+\,f\,C^+,\\
+ Q_0 &= y\,x\,a\,g_2\,h\,V^-\,g_0\,g_1\,V^+\,f\,C^-\,C^+\,g_3\,b,\\
+ Q_1 &= x\,y\,b\,a\,g_2\,h\,V^-\,g_0\,g_1\,V^+\,f\,C^-\,C^+\,g_3 .
+\end{aligned}
+\end{equation}
+
+\begin{lemma}\label{qorders}
+For a satisfying assignment and the corresponding templates,
+$Q_*$ is feasible. With arbitrary template choices the sole
+failure of $Q_0$ is the test $x\ord y$, and that of $Q_1$ is the
+arrow $g_3\to b$.
+\end{lemma}
+
+\begin{proof}
+Reading the lists checks the arrows and \eqref{endtests}. In
+$Q_*$ the bank order gives the occurrence tests by the proof of
+Proposition~\ref{strip}. In the other orders all variable stamps
+precede all clause stamps.
+
+Within a bank each order is unchanged. On the even page pairs
+between parts of a bank run only from $V^-$ to $V^+$. On the
+odd page they run only from $C^-$ to $C^+$. These pairs nest
+within each bank. A pair contained in one part cannot alternate
+with a new pair, since any new endpoint in that part is exposed
+on the relevant page. This includes the two outer terminals of
+each bank, which are missed by the interblock joins on their
+free page.
+
+For the remaining check number the pairs on each page from one,
+in the order
+\begin{align*}
+ \text{even}\quad& xa,\ fM,\ hN,\ g_0g_1,\ g_2g_3,\ yb,\ V^-V^+,\\
+ \text{odd}\quad& af,\ hL,\ Rg_0,\ g_2g_1,\ g_3b,\ C^-C^+ .
+\end{align*}
+The last symbol on each line represents any one pair between
+parts. No new pair on that page has an endpoint within either
+of those two parts. The following words record the pair numbers
+in order of their endpoints.
+\begin{center}
+\begin{tabular}{ccc}
+\hline
+ & Even & Odd\\
+\hline
+$Q_*$ & $\bits{37146556417223}$ & $\bits{223364554116}$\\
+$Q_0$ & $\bits{61153744722356}$ & $\bits{142233416655}$\\
+$Q_1$ & $\bits{16615374472235}$ & $\bits{514223341665}$\\
+\hline
+\end{tabular}
+\end{center}
+Successive cancellations of adjacent equal symbols empty every
+word. This proves noncrossing.
+\end{proof}
+
+\subsection{Reversing the order and repairing either end}
+Before applying the grid construction, reverse \emph{all} strip
+arrows and exchange the two sides of every test. Reversing a total
+order is a bijection on the solutions of these two strips. This
+operation preserves the physical stamp indices. In particular
+$x$ is the first pass, and $y$ the last, with odd index.
+
+\begin{proof}[Proof of Theorem~\ref{ends}]
+By Lemma~\ref{qorders} and decoding, the strip is feasible
+exactly when the formula is satisfiable. Propositions~\ref{readout}
+and~\ref{lift} transfer this equivalence to the grid. With both
+signs reserved there are $10t+14\ell+10$ stamps and $3t+\ell+4$
+tests. Relative to Proposition~\ref{strip} the new tests use eight
+additional incidences, so \eqref{width} gives
+\[
+ n=(10t+14\ell+10)(28+30(3t+\ell+4))-26t-36\ell-16.
+\] The first test now asks
+for $y\ord x$. In $\rev Q_0$ the last two stamps are $x,y$.
+The only $\slot X$ pass of this test is $y$, and it is last.
+Thus \eqref{onehinge} and the construction of
+Lemma~\ref{exceptional} give the first certificate. The lift of
+$\rev Q_1$ gives the second certificate after reversing the three
+joins between $g_3$ and $b$.
+
+For the prefix, replace the first test by
+$(\varnothing,\{x,y\})$. For the suffix, replace it by
+$(\{x,y\},\varnothing)$. Both modified strips admit $\rev Q_0$.
+Their lifts have the original widths. In the first map only the
+block of $y$ changes, from $\slot X$ to $\slot Y$. In the second
+only that of $x$ changes in the other direction. Both blocks
+start at aligned column $21$. In Table~\ref{tab:blocks} the two
+longitudinal strings differ only at indices $1,3,4,5,6$, and the
+transverse strings only at $2,3,4,5$. Each modification changes
+sixteen labels. All their endpoints lie among the first thirty
+physical columns at the respective end, since the pass of $y$
+is reflected. Thus the appropriate restrictions are folds of
+the original submaps.
+
+For agreement, both lifts use temporary type $\slot X$ for all
+passes other than $x,y$ at the first test. They differ only in
+the temporary types of $x,y$ there. These two stamps are last
+in $\rev Q_0$. Here is the finite comparison on \eqref{joint}.
+Keep every cell of the first block and only the cells at columns
+$0,9,10,11,12,13$ of the second. In this restricted word each
+retained cell of the second block is immediately next to its
+counterpart in the first, after it at even aligned checkerboard
+parity and before it at odd parity. Indeed, the pairs of
+indices are $j,j+42$ with $j\bmod14$ in the stated set, and
+the parity is $\lfloor j/14\rfloor+j+1$ modulo two.
+Consequently replacing the second block by the last two copies
+of the first gives the same restricted order. Tripling the
+ordinary copies is identical in both lifts. In fact the lifts
+agree after discarding only columns $1$ through $8$ of the two
+end test blocks. This includes agreement on the claimed overlap.
+
+The copies for $x,y$ in row $B$ at aligned column $35$ belong
+to the overlap. Their physical columns are $35$ and $n-36$, but both positions
+have even \emph{aligned} checkerboard parity in the interior $\slot g$ after the test. The supplied common order
+puts $x$ before $y$ there. By Lemma~\ref{common} a fold of the
+input puts $y$ before $x$. Thus neither partial fold can extend.
+
+Finally one may use \eqref{select} within the banks, with
+Lemma~\ref{forced}. Changing the order of the banks preserves
+their starting parities, and the last reversal just complements
+the prescribed join directions. Only the two cuts of a selected
+variable change, so the seams remain fixed. For an unforced
+selector these cuts now read valley and then mountain in physical
+order. List the right cut first to use the switch convention of
+Section~\ref{sec:fixed}. The changed template
+has the same terminal exposures and the same parts, and
+Lemma~\ref{qorders} applies. The catalogue family can be
+recognized by generating the layouts for $1\le t\le n$ and
+checking the fixed labels and paired cuts. All three certificates
+are polynomially checkable.
+\end{proof}
+
+\subsection{Two corners}
+
+We can confine all crossings of a supplied order to hinges at the
+two bottom corners. We use the inherited orientation throughout. When
+a subrectangle is renumbered, a translation of odd checkerboard
+parity requires reversing the order to restore the convention of
+Section~1. Permuting the page names has no effect.
+
+\begin{theorem}\label{corners}
+Recognition remains $\NP$-complete with the following certificates
+supplied together.
+\begin{enumerate}
+\item A total order respecting all labels, with exactly two
+crossing pairs. One consists of the longitudinal hinges at the
+two bottom corners, the other of the transverse hinges there.
+\item A fold of the bottom two rows.
+\item Folds after reversing the labels on both hinges incident
+to the left bottom corner, to the right bottom corner, or to both.
+In each case the order of the other cells is unchanged from the
+first certificate.
+\item A fold after reversing the three labels across a single cut.
+\end{enumerate}
+The direct reduction has quadratic width. Hardness persists with
+both seams fixed by the variable count as in Theorem~\ref{fixed}.
+\end{theorem}
+
+Deleting either corner from the first order gives a fold. The two
+restrictions agree on all $3n-2$ common cells. In particular the first
+and last $n-1$ columns have folds agreeing on the $n-2$ common
+columns. Every proper subrectangle folds. Indeed, a full-width
+proper subrectangle is contained in the top or bottom two rows,
+and the top two rows inherit a fold from the first order. We do
+not require the supplied bottom two rows to agree with this
+restriction on the middle row.
+
+On the negative instances of the reduction the Hamming distance
+to a foldable labelling is exactly two. Certificate (3) gives
+the upper bound. For the lower bound, every $2\times2$ submap folds. Apply the alternating cycle argument
+of Lemma~\ref{gate} to its four hinges, coloring the even cells black.
+The sum is the number of mountains minus the number of valleys.
+Changing one label violates the resulting three-to-one condition
+in some such square, since every hinge belongs to one.
+
+\begin{table}[ht]
+\caption{Initial blocks for Theorem~\ref{corners}.}
+\label{tab:heads}
+\centering
+\begin{tabular}{ccll}
+\hline
+Block & Width & Longitudinal & Transverse\\
+\hline
+$\slot D$ &5&$\bits{4550}$&$\bits{10003}$\\
+$\slot I$ &3&$\bits{10}$&$\bits{203}$\\
+$\slot J$ &3&$\bits{40}$&$\bits{103}$\\
+\hline
+\end{tabular}
+\end{table}
+
+Use the reversed strip of Theorem~\ref{ends}, omitting just the
+test $y\ord x$. Replace the first $\slot G$ of \eqref{layout}
+by the \emph{head} $\slot I$ on $y$, $\slot J$ on $x$ and
+$\slot D$ everywhere else (Table~\ref{tab:heads}). Keep digit $7$
+at the next boundary. All heads start at even parity and end in
+column type $\slot A$. The passes still have even width. With
+both signs reserved there are $3t+\ell+3$ remaining tests, with
+$13t+18\ell+6$ incidences. The width is
+\begin{equation}\label{shortwidth}
+ n=(10t+14\ell+10)(26+30(3t+\ell+3))-26t-36\ell-16.
+\end{equation}
+Indeed the initial block saves two columns in every pass, and
+another two in each of the end passes.
+
+\begin{lemma}\label{shortends}
+On windows starting at even parity the following hold.
+\begin{enumerate}
+\item In two copies of $\slot{DgA}$ joined at the left as in
+Section~\ref{sec:layout}, the guards $\slot g$ are registered
+in the strip direction.
+\item On $\slot{IgA}$ and $\slot{JgA}$ it is impossible for the
+copies of $\slot g$ and also those of $\slot A$ to be registered
+with the $\slot J$ pass first.
+\item Take four copies of $\slot{DgA}$ numbered $1,2,3,4$, with
+each cell of the guard word replaced by its four copies in that
+order at even checkerboard parity and the reverse order at odd
+parity. Then left joins for $1\to3$ and $2\to4$ are impossible.
+\end{enumerate}
+\end{lemma}
+
+The finite refutations are specified in Section~\ref{sec:finite}.
+
+\begin{proof}[Proof of Theorem~\ref{corners}]
+The stamp indices of $x,y$ are zero and the final odd index.
+Hence each left join connects two heads $\slot D$. By part~(1)
+it gives registration at the first interior $\slot g$. From the
+right the argument of Lemma~\ref{common} goes through to that
+same guard, since the column immediately preceding it still
+has type $\slot A$. The rest of the proof of that lemma gives
+a permutation respecting every arrow and remaining test. The
+next $\slot G$ starts with the single column in part~(2), so
+$y\ord x$ holds as well.
+
+For right joins use the paths in Proposition~\ref{readout}.
+If two left joins project to alternating pairs, number the four
+passes in permutation order. Since the permutation respects the
+arrows, the strip edges are $1\to3$ and $2\to4$, contrary to
+part~(3). This recovers all strip constraints.
+
+For the converse and the certificates, we specify four orders of
+heads. Each displayed sequence of block names gives the order of
+the parts into which we split the stamp list. Use one representative
+block per part. Number its cells in row-major order, starting at
+zero for the first block and continuing from block to block.
+The following order is for $\slot{DIDJD}$.
+\begin{equation}\label{headgood}
+\begin{aligned}
+ &4,17,28,41,52,57,44,33,20,9,14,23,38,47,62,34,45,\\
+ &58,59,60,61,46,35,36,37,22,10,11,12,13,8,7,6,1,\\
+ &0,5,2,19,32,31,30,43,56,55,54,49,50,51,40,25,\\
+ &24,39,48,53,42,29,18,15,26,27,16,3,21 .
+\end{aligned}
+\end{equation}
+For this list include three left joins from the third block to
+the fifth, directed forward in rows $A,C$ and backward in row $B$.
+For the remaining lists use only internal hinges.
+The next two orders are for $\slot{DJI}$.
+\begin{equation}\label{headnear}
+\begin{aligned}
+ &4,17,26,29,20,9,14,23,32,21,31,22,10,11,12,13,8,\\
+ &7,6,1,0,5,2,19,28,27,24,25,16,15,18,3,30 .
+\end{aligned}
+\end{equation}
+\begin{equation}\label{headlower}
+\begin{aligned}
+ &4,17,26,29,20,9,14,10,11,12,13,8,7,6,1,0,2,\\
+ &3,5,23,21,22,19,16,15,18,32,31,28,27,24,25,30 .
+\end{aligned}
+\end{equation}
+The last order is for $\slot{DIJ}$.
+\begin{equation}\label{headflip}
+\begin{aligned}
+ &4,17,26,29,20,9,14,23,32,30,31,22,10,11,12,13,8,\\
+ &7,6,1,0,5,2,19,28,25,24,27,18,15,16,3,21 .
+\end{aligned}
+\end{equation}
+
+Here are the finite checks, obtained by comparing positions.
+In \eqref{headlower} discard row $A$ and its incident hinges.
+In each list the final columns are exposed on $H_0$ and appear
+by row in order $A,B,C$ with the omitted row skipped. Within a
+row they follow block order, reversed in $B$. Every arrow holds.
+Only \eqref{headnear} has crossings, precisely
+\[
+ (21,22)\ \text{with}\ (31,30)\quad\text{on }H_0,\qquad
+ (21,18)\ \text{with}\ (27,30)\quad\text{on }V_1 .
+\]
+The cells $21,30$ are the two bottom corners after placement.
+Reverse the arrows incident to $21$ and move it immediately
+before $30$, or reverse those at $30$ and move it immediately
+after $21$. For both reversals exchange their positions.
+All three resulting lists are crossing-free with the same
+terminal properties and satisfy the changed arrows.
+
+To expand a list, replace each cell by the copies in its part,
+in part order or its reverse according to aligned checkerboard
+parity. Copies of an internal hinge nest. All internal intervals
+whose projections have distinct endpoints keep their relative
+order. On $H_1$ add the left joins for strip edges within a part.
+Each lies in a single group of copies of a first-column cell, so
+it cannot cross an internal head hinge. Within a group these joins
+are noncrossing by the strip order. The terminal properties let us
+continue with the usual lift of Proposition~\ref{lift} from the
+first $\slot g$ onward. In particular, all connections from the
+heads to this guard use $H_0$.
+
+For a satisfying assignment split $\rev Q_*$ immediately before and
+after each of the three consecutive stamps $y,g_0,x$. Thus the
+five parts are the initial list, $y$, $g_0$, $x$, and the final
+list, in that order. Use \eqref{headgood}. The only odd-page
+strip edge between parts is $g_0\to R$, with $R$ in the final
+part. This follows from the odd pairs in Lemma~\ref{qorders}.
+The three extra joins in \eqref{headgood} represent just this
+edge. Choose the copy for $R$ in each target group. All intervals
+with disjoint projected endpoints remain noncrossing. A join
+within that group could cross the extra join only by straddling
+the copy for $R$, which would already alternate with $g_0 R$
+in the strip. This proves completeness.
+
+For $\rev Q_0$ the final stamps are $x,y$. Take the preceding
+stamps as one part and use \eqref{headnear} or \eqref{headlower}.
+All odd-page pairs lie in the first part, and the corner blocks
+are singletons. These lists give certificates (1)--(3), using the
+specified moves for (3). For $\rev Q_1$ the final stamps are
+$y,x$. Use \eqref{headflip} after reversing the three joins at
+$g_3 b$. This gives (4).
+
+In row $B$ the first cells of $\slot g$ on $x,y$ are in physical
+columns $3,n-4$. Both have even aligned checkerboard parity.
+Their order in (1) places $x$ first, whereas any solution puts
+$y$ first. Thus even the order on the $n-2$ common columns
+cannot be extended on these outputs.
+
+All witnesses can be produced in polynomial time using arbitrary
+templates in $Q_0,Q_1$, and can be checked directly. For fixed
+seams apply the selectors as for Theorem~\ref{ends}. No head
+depends on a switch and no switch touches an end pass.
+\end{proof}
+
+\subsection{Recognizing minimal obstructions}
+
+Call a map \emph{minimal} if it has no fold but every proper
+nonempty contiguous full-height submap folds. Earlier examples
+\cite{Notes} show that at one width there can be exponentially
+many minimal maps. We can now classify the decision problem for
+this property. Recall that $\mathsf{DP}$ consists of intersections
+of a language in $\NP$ and a language in $\mathsf{coNP}$
+\cite{PY}.
+
+\begin{theorem}\label{minimal}
+Recognizing minimal three-row maps is $\mathsf{DP}$-complete.
+The same holds when all proper subrectangles are required to fold.
+Both conclusions hold even with the two seam strings and page
+$H_0$ fixed at each constructed width.
+\end{theorem}
+
+\begin{proof}
+Nonfoldability is in $\mathsf{coNP}$. For the other condition it
+suffices to supply orders for the maximal proper rectangles,
+at most four, by restriction. This proves membership.
+For hardness take two three-literal formulas $F,K$ and ask whether
+$F$ is satisfiable and $K$ unsatisfiable. This problem is
+$\mathsf{DP}$-complete directly from the definition and completeness
+of $\SAT$, by reducing the two membership tests separately.
+
+We first give a strip for $F$ whose path has odd size and whose
+two terminals can be first and last in a solution. Use the banks
+and tests of Proposition~\ref{strip}, with the clause bank traversed
+backwards. In place of $z$ take three stamps with connections
+\[
+ R\longrightarrow z_1\longrightarrow z_2\longrightarrow z_3
+ \longrightarrow M ,
+\]
+where $R,M$ are the last stamps of the respective banks in their
+original traversals. The path starts at $L$ and finishes at $N$.
+Its size is $10t_F+3+14\ell_F$. The clause bank again starts at
+an odd index. The original tests give soundness. For a solution
+of $F$ use
+\begin{equation}\label{insertion}
+ V^-\,z_1\,C^-\,z_2\,V^+\,z_3\,C^+ .
+\end{equation}
+The bank orders and all comparisons are preserved. On the odd
+page $Rz_1$ meets the exposed last variable terminal, and $z_2z_3$
+lies inside every pair between clause parts. On the even page
+$z_1z_2$ lies inside every pair between variable parts, and $z_3M$
+meets the exposed terminal of the first block in $C^+$. Neither
+terminal is covered by a join between blocks. This accounts for
+all four added edges. The first and last ranks are $L,N$.
+
+In the path \eqref{endpath} for $K$, before the reversal, replace
+the stamp $f$ by this entire strip for $F$, using its own tests.
+Connect $a$ to its first stamp and its last stamp to the next
+outer stamp, retaining the two arrow directions. The replaced
+stamp belongs to no test and has even index $2$. Inserting an
+odd number of stamps there preserves every relevant page parity.
+Reverse all arrows and tests together as before, omit the single
+outer test $y\ord x$, and use the heads of Theorem~\ref{corners}.
+
+If $F$ is satisfiable, substitute \eqref{insertion} for $f$ in
+$Q_0$ of the outer strip. No pair internal to the inserted order
+can alternate with an outside pair, since the inserted ranks form
+an interval and the attachment points are its extremes. The two
+attaching edges use different pages. The substitution leaves
+all comparisons outside the insert unchanged. The construction
+of Theorem~\ref{corners} therefore gives folds of every proper
+subrectangle. If $K$ is also satisfiable, substitute in $Q_*$
+instead to get a full fold. The inserted list stays in a single
+part of the head construction in both cases.
+
+Conversely, consider the proper full-height interval consisting
+of just the inserted passes. Each has head $\slot D$ and all the
+passes are complete. The tests for $K$ have only neutral blocks
+there. Registration and noncrossing of the projected joins follow
+exactly as in Theorem~\ref{corners}, using parts (1) and (3) of
+Lemma~\ref{shortends}. No terminal comparison is needed. Reversing
+the resulting order solves the inserted strip, so $F$ is
+satisfiable. For a fold of the whole map, the same projection
+also recovers $y\ord x$. All bank constraints and the even-page
+pairs $xa,yb$ for $K$ survive the insertion. They imply the
+threshold test as in \eqref{endtests}, proving satisfiability of
+$K$. Thus the proper intervals all fold if and only if $F$ is
+satisfiable, and the whole map folds exactly when both formulas
+are satisfiable. This proves the required reduction for either
+definition of minimality.
+
+The direct width is quadratic. In \eqref{shortwidth} take
+$t=t_F+t_K$, $\ell=\ell_F+\ell_K$, change the constant $10$
+in the pass count to $12$ and the constant $3$ in the test count
+to $4$. Finally, give both formulas the same variable bound and
+use two independent copies of the catalogue of
+Theorem~\ref{fixed}. The forced template keeps the terminal
+properties of \eqref{insertion}. All varying labels are at the
+paired cuts inside the two variable banks, on $H_1$. The family
+is recognizable by the same polynomial generation test.
+\end{proof}
+
+\section{The size of a representation by decomposable circuits}\label{sec:circuit}
+
+To make the representation question precise, fix a set of ordered
+pairs of distinct cells. Read one bit per pair, indicating whether
+the first cell precedes the second. Consider the Boolean function
+whose models are the vectors obtained from all folds of a specified
+map. Proposition~\ref{jointformula} and its proof give a short
+existential formula for this function, by keeping comparisons as
+variables and quantifying those outside the readout. We now give
+an unconditional size bound for a representation that permits
+efficient testing of nonemptiness.
+
+A circuit in \emph{decomposable negation normal form} (DNNF)
+has constants and literals at its inputs, and conjunction and
+disjunction gates. At every conjunction the inputs use pairwise
+disjoint variable sets \cite{Darwiche}. Size counts gates and wires. Satisfiability can be computed
+bottom up, since the choices at a conjunction are independent.
+Conditioning some inputs to constants preserves this form.
+So does existential quantification, without increasing size.
+Replace both polarities of each forgotten variable by true.
+This works by induction because quantification distributes over
+disjunction, and at a conjunction witnesses on disjoint variable
+sets can be combined.
+
+\begin{theorem}\label{dnnf}
+There are fully labelled three-row maps of unbounded width $n$,
+with both seam strings constant, for which $O(n)$ comparisons
+require DNNF size $2^{\Omega(n)}$ to describe their attainable
+vectors. The comparisons can be confined to the middle row, or
+can all be between rows $A$ and $C$. The lower bound allows
+existentially quantified auxiliary variables. For any three-row map of
+width $n$ even the set of all comparison vectors has a DNNF of
+size $2^{O(n)}$.
+\end{theorem}
+
+\begin{proof}
+We use the three-lane construction of \cite{Notes}, previously
+used for the extension complexity of the comparison polytope.
+We give details since here we will simply fix some of the
+comparison bits.
+
+Use $n=32k$. Mark columns $16j$ for $0\le j<2k$. In all three
+rows the longitudinal arrows point right at column $c$ if
+$c\bmod16<8$, and left otherwise. Both transverse arrows point
+downwards in even columns and upwards in odd columns. Thus each
+seam has constant mountain--valley label.
+
+We can put the marks on arbitrary lanes $2,4,6$, ordering first by
+lane and then by increasing physical index. To see this, consider
+a walk on the integers with steps of size one. A step represents
+one column, and its lane is the larger of its two heights.
+Order the steps by lane, with ties in increasing physical order
+on even lanes and decreasing order on odd lanes.
+
+This gives a noncrossing strip. A hinge between steps meeting
+at height $h$ has endpoints on lanes $h,h+1$ or on just one of
+these lanes. Hinges on the same page have meeting heights of
+the same parity. Different such heights give disjoint lane sets.
+At the same height an interval in a single lane has consecutive
+endpoints, and intervals spanning both lanes nest by the opposite
+tie orders. Replace each column by its three cells in row order
+$A,B,C$ for even columns and $C,B,A$ for odd columns. The three
+copies of each longitudinal hinge nest, and transverse hinges
+remain within column groups.
+
+Begin with a downward crossing of the first marked lane. From
+a downward crossing of $p$ to the next marked lane $q$, recross
+$p$ upwards and ascend to lane $9$. At lane $8$ insert $p-2$
+extra crossings of that lane. Then descend from lane $9$ through
+lane $q$, inserting $q-2$ extra crossings of lane $9$ on the
+way. Each insertion length is even. Each sweep adds eight
+steps, increasing in the layer order on the ascent and decreasing
+on the descent. Indeed, ties occur on even lanes during the
+ascent and on odd lanes during the descent. For the last fifteen columns start one further
+pair of sweeps, say to $q=4$, and truncate. This gives precisely
+the fixed arrows above.
+
+Let $G$ be a simple graph on $k$ vertices numbered from zero.
+Use marks $s_i,t_i$ at columns $32i,32i+16$ respectively.
+Use row $B$ for both marks, or row $A$ for $s_i$ and row $C$
+for $t_i$. Read $z_i=[t_i\ord s_i]$ and, for each edge $ij$,
+read both comparisons
+\[
+ t_i\ord s_j,\qquad t_j\ord s_i .
+\]
+Condition the latter two bits to be true for every edge. The
+remaining vectors $z$ are exactly the vertex covers of $G$.
+Indeed, $z_i=z_j=0$ would give a cycle on the four marks.
+Conversely, for each vertex in a given cover put $t_i$ on lane
+$2$ and $s_i$ on lane $6$. For other vertices put both marks
+on lane $4$, where $s_i$ precedes $t_i$. All edge comparisons
+hold, as every edge meets the cover.
+
+We need bounded-degree graphs whose vertex-cover functions
+$\bigwedge_{ij\in E(G)}(z_i\lor z_j)$ require DNNF size
+$2^{\Omega(k)}$. This is the graph CNF lower bound of Bova,
+Capelli, Mengel and Slivovsky \cite[Theorem~4]{BCMS}. We include
+the argument, making the variable sets at disjunctions explicit.
+
+Take $k\ge6$ divisible by six. There is a simple graph of maximum
+degree at most $98$ such that every two disjoint sets of at least
+$k/6$ vertices have an edge between them. Start with a cycle, take
+$48$ independent uniform permutations, and join each vertex to
+its images, ignoring loops and repetitions. For two fixed sets
+$U,W$ as above, one permutation maps $U$ entirely outside $W$
+with probability at most
+\[
+ (1-|W|/k)^{|U|}\le \exp(-k/36).
+\]
+There are at most $3^k$ choices of the two sets and
+$3^k\exp(-48k/36)<1$. Fix such a graph. Across any cut with
+both sides of size at least $k/3$, a maximal matching of crossing
+edges has size at least $k/6$. Otherwise the unmatched vertices
+contradict the property of the two sets.
+
+In a DNNF for this function let the support of a gate be the set
+of variables occurring below it. Make conjunctions binary. At
+each disjunction give all inputs the same support by conjoining
+to each input a tautology $z_i\lor\neg z_i$ for each missing
+variable in the union. This preserves decomposability and
+multiplies size by at most $O(k)$. The output uses all variables,
+since each vertex has a neighbor.
+
+For any cover start at the output. At a disjunction choose any
+true input and at a conjunction follow a child of largest support.
+Stop when the support first has size at most $2k/3$. Its size
+is at least $k/3$ since a step loses at most half the variables.
+For a possible stopping gate let $S$ be its support. Among covers
+that can reach this gate we may take the bits on $S$ from one
+cover and the remaining bits from another, obtaining a cover.
+Indeed the gate stays true by the first assignment. Each
+conjunction on the second path has its other input supported
+outside $S$, so truth propagates up to the output. Thus for each
+edge across the cut some endpoint is always set to one among
+these covers. The matching therefore forces at least $k/6$
+distinct vertices to belong to every cover reaching the gate.
+
+For a uniform random cover, specifying that $r$ distinct vertices
+are included has probability at most
+$(1-1/(1+2^{98}))^r$. In fact, the complement is a uniform
+independent set. After requiring it to miss some vertices, it is
+uniform on the remaining induced graph. For any remaining
+vertex, map independent sets missing it to sets containing it by
+deleting its neighbors and adding the vertex. There are at most
+$2^{98}$ preimages. This proves the probability estimate one
+vertex at a time. Each gate therefore accounts for an exponentially
+small fraction of covers, proving the size bound.
+
+Applying this bound to the conditioned readout uses just
+$k+2|E(G)|=O(k)$ bits before conditioning and proves the two
+lower bounds.
+
+For the upper bound, encode each matching on the $3n$ ranks by
+opening, closing and unused symbols. Noncrossing determines the
+pairs by last-in first-out matching. From the rank of the first
+cell one can trace the prescribed pages through the connected
+grid, since there is at most one partner per page. Thus the
+number of folds is at most $3n\cdot 3^{12n}$. A disjunction
+of one complete assignment per fold gives the upper bound.
+\end{proof}
+
+The lower bound also applies to a description containing all
+comparisons of the indicated kinds, since unwanted bits can be
+forgotten. For the particular truth readout of
+Corollary~\ref{assignment}, using the same graph CNFs and repeating
+one literal per clause gives the lower bound $2^{\Omega(\sqrt n)}$.
+Here $n=\Theta(k^2)$ by \eqref{width}. Conversely, a disjunction over
+assignments uses $2^{O(\sqrt n)}$ size for that readout since the
+width is at least quadratic in the number of variables.
+These bounds concern specified coordinates and the DNNF model.
+They do not apply to arbitrary encodings or to a procedure that
+seeks just one fold.
+
+\begin{remark}
+The equalization at disjunctions addresses a distinction in
+\cite[Lemma~1]{BCMS}, version~3. The support below a gate can
+be larger than the variables in a particular accepting subtree.
+For example, take the cube graph, with bipartition
+$\{1,2,3,4\},\{5,6,7,8\}$. To a positive disjunctive normal form
+listing its vertex covers add the disjunct
+\[
+ z_1\land\bigl(z_2\land\bigl(z_3\land
+ (z_4\lor ((z_5\land z_6)\land(z_7\land z_8)))\bigr)\bigr).
+\]
+This preserves the function, since the disjunct requires one
+entire part. Use binary gates throughout and distinct leaves for
+each occurrence. This is a positive, constant-free DNNF. The
+certificate choosing this disjunct and the $z_4$ branch meets
+only gates of support sizes $1,5,6,7,8$. The indicated lemma
+would give a size in $[2,4]$ for this cubic graph. The argument
+above obtains the exponential bound after padding the disjunctions.
+\end{remark}
+
+\subsection{Time bounds under a sparse satisfiability hypothesis}
+
+For completeness we give the quantitative consequences of the
+width estimates. Use the following explicit form of the sparse
+exponential time hypothesis, related to the sparsification lemma
+of Impagliazzo, Paturi and Zane \cite{IPZ}. For some constant $C$,
+there is no deterministic $2^{o(t)}$ time algorithm for $\SAT$
+on $t$ indexed variables with at most $Ct$ clauses.
+
+\begin{corollary}\label{eth}
+Under this hypothesis the unrestricted three-row problem has no
+deterministic $2^{o(\sqrt n)}$ time algorithm. The same bound holds
+with the certificates of either Theorem~\ref{ends} or Theorem~\ref{corners}. There is no
+deterministic $2^{o(n^{1/6})}$ time algorithm on the family of
+Theorem~\ref{fixed}. On the family of Proposition~\ref{routing}
+there is no deterministic $2^{o(\sqrt n/\log n)}$ time algorithm.
+\end{corollary}
+
+\begin{proof}
+On these formulas all the direct reductions have $n=O(t^2)$
+and the catalogue reduction has $n=O(t^6)$. For the network
+construction, $m=O(t)$ and $\sqrt n/\log n=O(m)$.
+In each case constructing the input
+including any required orders takes polynomial time. Each proposed running time would thus give a deterministic
+$2^{o(t)}$ time algorithm for the sparse formulas, contrary to
+the hypothesis.
+\end{proof}
+
+\section{Finite verification}\label{sec:finite}
+
+We give the exact calculations for Lemmas~\ref{finite}
+and~\ref{shortends}. Their sizes
+are independent of the formula and of the final map. They are
+proof obligations for the fixed blocks, never calls to a solver
+in the reduction.
+
+\subsection{Orders as clauses}
+For each pair of distinct cells use a Boolean comparison $[a<b]$
+with $[b<a]=\neg[a<b]$. Within a window use row-major indices
+and offset each new pass by the number of preceding cells.
+For every unordered triple $a<b<c$ of \emph{indices}, include the
+two clauses
+\[
+ [a<b]\lor[b<c]\lor[c<a],\qquad
+ [a<c]\lor[c<b]\lor[b<a].
+\]
+Here the bracketed inequalities concern ranks. The clauses forbid
+the two directed triangles, hence make the comparison tournament
+transitive. For a hinge $(a,b)$ include $[a<b]$. For each ordered
+pair of distinct directed hinges $(a,b),(c,d)$ on the same page,
+include
+\begin{equation}\label{crossclause}
+ [c<a]\lor[b<c]\lor[d<b].
+\end{equation}
+This excludes precisely the indicated alternating order in one
+direction. For a required word $b_1,\ldots,b_s$ include its
+$s-1$ consecutive inequalities. For a forbidden word include
+the single clause $\bigvee_{i<s}[b_{i+1}<b_i]$.
+Thus a satisfying assignment of the full formula and a valid
+order obeying these word conditions are equivalent. For a
+refutation one can use any subset of the clauses.
+
+\subsection{The instances}
+For each window form its edges from Tables~\ref{tab:blocks}
+and~\ref{tab:heads} with
+digit $7$ at every interblock boundary. Number longitudinal pages
+by the parity of the local column on the left. For registration
+of copies $x,y$ at a slot, let $R(x,y;\delta)$ be the paired
+word in the definition of registration, using parity $r+c+\delta$
+with $c$ the column in the whole window. The bit $\delta$ is
+the aligned parity of the window start. Swapping $x,y$ toggles
+it. The two passes in a window can have different widths
+but their corresponding terminal columns have equal parity.
+The following instructions specify all refutations.
+
+\begin{proof}[Proof of Lemmas~\ref{finite} and~\ref{shortends}]
+\emph{Uniqueness.} For a single $\slot G$ forbid \eqref{guard}.
+The formula is unsatisfiable. Directly checking \eqref{guard}
+shows existence. Reflecting rows exchanges the transverse pages,
+giving the statement for $\slot g$. Henceforth, in the two-pass
+tests we include the individual guard words as required words.
+
+\emph{Registration with a common pass.} Use three copies
+$x,y,z$ of $\slot G$. Require $R(x,y;i)$ and $R(z,y;j)$,
+and forbid both $R(x,z;0)$ and $R(x,z;1)$, in separate clauses.
+The three choices $ij=00,01,11$ suffice by exchanging $x,z$.
+Reflection and, if necessary, simultaneous exchange of longitudinal
+pages give the other guard.
+
+\emph{End joins.} Use two copies of $\slot{Gg}$. For
+$c=0$ and $c=13$ in turn add the three edges between columns $c$
+on page $H_1$, from copy $x$ to copy $y$ for $r+c$ even and in
+the reverse direction otherwise. Forbid $R(x,y;0)$ in the guard
+at the joined end. Swapping the two copies handles the opposite
+strip direction.
+
+\emph{Propagation.} In each row of Table~\ref{tab:windows}
+require $R(x,y;\delta)$ at the source guard and forbid it at
+the target guard. In the last two rows choose $D$ and $E$
+independently from $\{\slot X,\slot Y,\slot Z\}$. Interchanging passes
+therefore covers the other order of registration. A window
+starting at odd parity exchanges both passes' longitudinal
+pages, preserving all tests. Row reflection in the first two
+rows gives the other two direct transitions, with the change
+of starting parity absorbed by interchanging copies.
+
+\begin{table}[ht]
+\caption{Propagation windows. Source and target name guard slots.}
+\label{tab:windows}
+\centering
+\begin{tabular}{ccccc}
+\hline
+Pass $x$ & Pass $y$ & Source & Target & $\delta$\\
+\hline
+$\slot{GgA}$ & $\slot{GgA}$ & $\slot G$ & $\slot g$ & 0\\
+$\slot{aGg}$ & $\slot{aGg}$ & $\slot g$ & $\slot G$ & 1\\
+$\slot G D\slot{gA}$ & $\slot G E\slot{gA}$ & $\slot G$ & $\slot g$ & 0\\
+$\slot{aG}D\slot g$ & $\slot{aG}E\slot g$ & $\slot g$ & $\slot G$ & 1\\
+\hline
+\end{tabular}
+\end{table}
+
+\emph{Comparison.} Use $\slot{AXa}$ and $\slot{AYa}$, in that
+order. Require $R(x,y;1)$ at both single columns. The bit one
+here denotes the forbidden order, since the left column is even.
+There is no assumption that all six cells of one column precede
+those of the other. In particular, exposure is not an input to
+any negative calculation.
+
+\emph{Short ends.} For part~(1) use two copies of $\slot{DgA}$,
+join at column zero as in the left end test and forbid
+$R(x,y;0)$ at $\slot g$. For part~(2) use $\slot{IgA}$ and
+$\slot{JgA}$ and require $R(x,y;1)$ at $\slot g$ and at $\slot A$.
+For part~(3) use four copies of $\slot{DgA}$. Require the entire
+$84$-cell guard word with the copy order specified in the lemma.
+Join at column zero on $H_1$ in pairs $(1,3),(2,4)$, directed
+forward in rows $A,C$ and backward in $B$.
+
+Each formula above admits a refutation as summarized in
+Table~\ref{tab:proofs}. For clarity, a refutation is an ordered
+list of additional clauses ending with the empty clause.
+For each new clause, provisionally falsify all its literals.
+In the specified list of earlier clauses, all but the last
+have one remaining literal each as they are visited. Declare
+it true and hence its reverse false. The final earlier clause
+has every literal false. Induction on the additional clauses
+proves that each is a consequence of the initial clauses.
+The empty clause proves impossibility. The accompanying
+certificates \cite{Files} give the lists of earlier clauses and
+the initial subformulas, so that only these unit inferences and
+the clause forms above need be checked. The replay totals in
+the table include the final empty clauses.
+\end{proof}
+
+\begin{table}[ht]
+\caption{Refutations. Counts are totals over the cases of each row.
+The strip checks repeat Lemma~\ref{gate} on the prefix through $h$.}
+\label{tab:proofs}
+\centering
+\begin{tabular}{lrrrr}
+\hline
+Calculation & Cases & Initial & Derived & References\\
+\hline
+Strip checks &2&45&32&84\\
+Single guard &1&48&36&108\\
+Common pass &3&1081&890&2671\\
+End joins &2&475&462&1260\\
+Direct propagation &2&617&594&1580\\
+Propagation through a test &18&32612&23092&186519\\
+Comparison &1&695&577&1816\\
+Short ends (1) &1&622&428&1676\\
+Short ends (2) &1&291&239&699\\
+Short ends (3) &1&383&307&895\\
+\hline
+Total &32&36869&26657&197308\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Reproduction}
+The largest of the 32 local tests uses $186$ cells, two windows of width $31$.
+One may reconstruct the full formulas using the rules above.
+For indices $a<b$ the certificates use the variable with number
+$1+a+b(b-1)/2$. Its positive literal places $a$ below $b$. We kept only the steps leading to the empty clause
+in the LRAT traces \cite{LRAT} from CaDiCaL~2.1.2 \cite{Cadical}.
+The program \texttt{reduction/check\_proofs.py} checks the origin
+of each retained clause and replays \path{proofs.gz} without
+a solver. The same rules are applied by
+\texttt{reduction/corner\_proofs.py} to \path{corner-proofs.gz}
+for the last three cases. The strip checks use the arrows up to $h$, the comparisons
+$0\ord j$ for all other local minima of this prefix, and the
+hypothesis that every signal lies below the threshold.
+
+For a positive word, record each vertex position, compare the
+ends of each arrow and test each same-page pair for alternation.
+To check exposure, compare each designated rank with each open
+interval of its page. These checks on the displayed words and the
+two column triplings are implemented in \path{reduction/verify.py}.
+That program also constructs full folds and checks them starting
+from the physical label strings.
+
+As a check on the translation, \path{reduction/fixtures.py}
+compares a full stack with the $557$ labels of the positive
+width-$112$ example. The negative example has a separate refutation
+using only its physical hinges, same-page tests and transitivity.
+It uses no guard-word assumptions. This check and eight earlier
+negative instances have certificates in \path{physical.gz}.
+
+The extra certificates of Theorem~\ref{promise} admit direct
+checks even for long runs. The auxiliary code generates a seed
+with $d=3$ and extends the alternating run to the desired length.
+In each expanded cell group the copies of $D$ occur consecutively
+in forward or reverse order, with the local triples kept together.
+Thus the orders can be read one cell at a time. The verifier
+\path{reduction/long_replay.cpp} tests all physical incidences
+and the overlap inequality using integer arithmetic.
+
+The two examples in Table~\ref{tab:long} use one variable $q$.
+The first has only the clause $q\lor q\lor q$. The second also
+includes $\neg q\lor\neg q\lor\neg q$. Both
+receive all three certificates. In the second case the original
+map has no fold by the reduction. Checking the three promised
+certificates by itself cannot distinguish the cases.
+
+\begin{table}[ht]
+\caption{Full checks of Theorem~\ref{promise} with $k=2$.
+Here $B$ is the width outside the overlap. The last column counts
+crossings of the first supplied order.}
+\label{tab:long}
+\centering
+\begin{tabular}{lrrrr}
+\hline
+Formula & $d$ & $n$ & $B$ & Crossings\\
+\hline
+One clause & 135965 & 24206690 & 4920 & 271986\\
+Two clauses & 411267 & 97891440 & 9894 & 822618\\
+\hline
+\end{tabular}
+\end{table}
+
+We also tested the switches with a list of distinct clauses
+up to permutation, omitting tautologies. On one variable there
+are two such clauses. All four settings on a common map of width
+$66\,922$ were checked for their labels, and each of the four
+satisfying assignment and setting pairs was lifted and replayed.
+On two variables the twelve switches give $4096$ settings.
+Direct truth tables give $879$ satisfiable settings and $1024$
+satisfying assignment and setting pairs. The script
+\texttt{reduction/switches.py} checks the corresponding strip
+orders. These experiments are separate from the all-sizes proof.
+
+For Theorem~\ref{prescribe}, \texttt{reduction/projection.py}
+enumerates all $14\,060$ noncrossing ten-stamp orders.
+Nine respect the prescribed directions and initial minimum
+in each setting. The program also tests 896 choices of
+assignments and designated variables in the two banks.
+For a formula expressing equality of two bits it checks
+all four physical words of width $38\,754$ and lifts both
+positive settings. The program \texttt{reduction/routing.py}
+checks all permutations on two, four and eight wires. It compares
+all four assignments of two variables on all $4096$ ordered
+formulas of two clauses with their network evaluations.
+
+\subsection{Checking repetitions}
+For combined switch and padding examples too large to visit
+cell by cell, \path{reduction/repetition.py} uses the following
+test. In the three-pass seed of the run $D$, repeat the first
+two passes $q$ times, retaining the last pass with its exit.
+Copy the label of a longitudinal hinge with its left column.
+In each group of the order, repeat these two passes in increasing
+or decreasing order of copies, as appropriate. Thus $d=2q+1$.
+
+For $q\ge4$ it suffices to check the four orders and their
+agreement at $q=4$ and the width inequality at the desired $q$.
+Indeed, each cell of the repeated pair occurs once in the seed,
+and the expansion lists each copy once. Deleting any one
+two-pass copy and renumbering preserves the relative order of
+the retained cells in every list. It preserves all hinges with
+both endpoints retained, including their labels and pages, since
+the removed width is even. The changed cut and the exceptional
+hinge are outside $D$. A wrong direction involves two cells, a
+forbidden crossing at most four, and an order disagreement two.
+For $q>4$ some copy avoids those cells and can be removed, keeping
+the failure. Induction would give a failure at four copies.
+
+For the two opposite unit clauses with two selectors we checked
+all four settings by this method. The nine-pass test has width
+$70\,888$. At $k=2$ the padded width is $4\,291\,036\,632$ and
+the overlap omits $65\,506$ columns. For the separate construction
+of Theorem~\ref{ends}, \path{reduction/ends.py} checks the three
+orders \eqref{endorders}, both repairs, the restricted comparison
+of \eqref{joint}, and physical examples with and without solutions.
+The four head orders, all three corner repairs and the physical
+certificates of Theorem~\ref{corners} are checked by
+\path{reduction/corners.py}. For the two formulas in Table~\ref{tab:long}
+the widths are now $7946$ and $12\,654$. In all four combinations of these formulas,
+\texttt{reduction/minimal.py} checks \eqref{insertion} and the
+induced inner rectangle.
+The script \path{reduction/markers.py} checks the construction of
+Theorem~\ref{dnnf} on every graph through five vertices.
+
+\subsection{Uniformity and bit complexity}
+\begin{proposition}\label{uniform}
+Three-literal satisfiability and the explicit three-row problem
+reduce to each other in deterministic logarithmic space. From a map, one can obtain a formula whose
+satisfying assignments on the stated variables are in bijection
+with the folds.
+\end{proposition}
+
+\begin{proof}
+Use read-only input and write-only output. Check the syntax
+of the triples first. We may write a header $1^d0$ followed by
+$3\ell$ records of $d+1$ bits each. A record gives a sign
+($1$ for positive), then $d$ bits of a name starting at the
+least significant bit. Zero padding is allowed. Even $d=0$
+is admissible, with the sole name zero. This format and a
+delimited list of binary names are interconvertible in logarithmic
+space. To pad, first scan for the maximum bit length. The
+padded length is at most quadratic in the given length.
+On a syntax error return the following negative instance of
+width six, verified by a physical refutation in \cite{Files},
+\[
+  \bits{001010000111101000010000110}.
+\]
+Reserve both signs per variable.
+Index each name by its first occurrence among the $3\ell$ positions.
+One may keep the unused indices, taking $t=3\ell$. Compare two
+binary names by rescanning their digits, ignoring leading zeros.
+A constant number of input positions and counters suffices.
+An empty formula gives just the stamp $z$ and a vacuous test.
+
+To output a label, find its endpoints in pass coordinates.
+Compute pass lengths by summing slot widths, and locate a
+physical column by summing pass lengths. Within a pass account
+for reflection and locate the slot in the same way. A slot width
+is determined by its type, which can be found by scanning the
+literal positions and block indices to test membership in either
+side of the test. Thus these calculations are a fixed nesting of
+loops. The internal tables, the join rule and the checkerboard
+convention give the label. All counters and sums are polynomially
+bounded. Recompute them as necessary while printing the labels
+in row-major order, taking the edge to the right before the one
+below and skipping absent edges.
+
+In the other direction use the proof of
+Proposition~\ref{jointformula} with \emph{all} $N^2$ comparisons
+as variables, numbering $R_{ij}$ by $Ni+j$ in row-major cell
+indices. Repeat the last literal in each short clause to make
+three positions. There are $N^2+N^3+M+M^2$ clauses. All their
+indices and signs are found by loops over pairs, triples and
+hinges, using logarithmic space. On a malformed word output a
+variable and its negation as two padded unit clauses. On a valid
+word the whole comparison table is uniquely determined by the
+order and conversely. The output names are less than $N^2$,
+so a common bit width can be computed before emission.
+This proves the bijection. In the forward
+direction different folds can encode the same assignment.
+\end{proof}
+
+\subsection{Bit programs and costs}
+Lean~4 verifies the order model of Section~1 for words
+with $0$ for mountain and $1$ for valley. The length $5n-3$
+determines the width. A dimension header can be checked and
+omitted. A word of any other length is rejected, including the
+empty word. The verifier requires $3n$ distinct ranks below $3n$.
+With both
+signs reserved the reduction uses at most $6300(t+\ell+1)^2$
+bits, or $6300(4\ell+1)^2$ after renumbering.
+
+The proof relates satisfiability to a feasible strip order and
+proves both projection and lifting. It matches the aligned passes
+to ordinary grid indices, accounting for every hinge, direction,
+page and bit in both descriptions. A proof builder translates
+the finite negative certificates into applications of elementary
+order lemmas. The kernel checks the resulting terms against the
+specified windows. This removes any dependence on the correctness
+of the solver or the proof builder.
+
+We also verify polynomial cost bounds for a fixed program printing
+the reduced word and a fixed program checking the ranks.
+Expressions use constants, loop indices, input queries, arithmetic
+on natural numbers, comparisons, conditionals and bounded sums.
+The only external queries needed are the input length, one
+input bit or one certificate bit. Out-of-range reads give zero.
+The intermediate programs use additional queries for signs, name
+equality and ranks. We describe their elimination below.
+
+Charge one plus the result at each expression, counting both
+branches of a conditional, with an extra unit per iteration of
+a sum. To print a word evaluate a length expression, then a digit
+expression at each index, charging also for each digit written.
+If all query answers and free indices are bounded by $b$, each
+fixed expression has cost bounded by a polynomial in $b$.
+For example, if the limit of a sum costs at most $P(b)$ and its
+body has cost bound $Q$, the index is at most $P(b)$. A bound
+for the sum is
+\[
+  1+P(b)+P(b)\bigl(1+2Q(b+P(b))\bigr).
+\]
+Lean proves the cost bound by induction on syntax and verifies
+one pair of programs for all input lengths. To implement a
+bounded existential test, sum its indicator and test positivity.
+Count the positions at which the prefix ending there still
+consists entirely of ones. For a valid header this count is $d$.
+The input length and $d$ give $\ell$ by division. Read signs by
+index and compare names one bit at a time using a bounded
+universal test. Syntax is checked by bounded tests of the
+header and the total length. Substituting these programs for the
+intermediate queries gives a single program on all binary words.
+For every word $s$ it produces a grid with at most
+$6300(4|s|+1)^2$ labels. This grid folds if and only if $s$
+encodes a satisfiable formula.
+
+For a map word $w$ with $N$ cells, read a witness as $N$ rows
+of $N$ bits and take the row sums as ranks. Check the ranks
+including their bounds and distinctness. A rank $i$ can always
+be encoded by a row starting with $i$ ones and ending in zeros.
+Thus a binary certificate of length at most $(2|w|)^2$ suffices.
+These row sums allow arbitrary input bits. They are used only
+in the formal bit-access verifier. In ordinary binary notation
+the ranks together require $O(n\log(n+1))$ bits.
+
+For the logarithmic workspace bound, let $L$
+be the total input length, including any supplied witness.
+The cost bounds every value, including partial sums since the
+summands are nonnegative. At fixed depth only constantly many
+registers and counters are live. They need $O(\log(L+2))$ bits.
+One may add by scanning digits, multiply by shifted additions
+and use long division, with quotient zero and remainder equal
+to the dividend for divisor zero. Each such operation and each
+rescan to read a bit takes polynomial time and logarithmic work
+space. No counter need hold an entire variable name.
+
+\subsection{A direct machine proof}\label{sec:machine}
+The kernel proof of Theorem~\ref{main} can also start from a
+computation, bypassing the appeal to the completeness of $\SAT$.
+We describe the connection in detail to specify which part of
+the complexity statement is verified.
+
+Use a single tape with positions $0,1,\ldots$, the head starting
+at zero, and a finite alphabet. A left move at zero stays there.
+Initial symbols are fixed functions of the input bit or blank.
+One bit per step selects one of two instructions, each specifying
+a state, a symbol to write, and a move left, right or stationary.
+For $\NP$ we test an accepting state at a polynomial clock
+$T=p(|w|)$, existentially choosing the bits. For deterministic
+deciders and transducers the two instructions coincide. These
+machines must reach by the clock a configuration whose instruction
+preserves the state and symbol and stays put. A transducer also
+returns the head to zero. A fixed output track gives the entire
+word followed by blanks.
+
+These are standard polynomial time conventions
+\cite[Chs.~1--2]{AB}. One can test a clock by counting the
+input length and keeping a step counter. Conversely, halting
+states can be made absorbing up to any polynomial upper bound
+with nonnegative integer coefficients. Finite branching takes a
+constant number of binary choices per step. A constant number
+of tapes can be kept on tracks with marked head positions,
+scanning the used interval to read the symbols and update the
+tracks at each step. The interval grows by at most a constant
+per step, so this costs polynomial time.
+
+\begin{proposition}\label{machines}
+In this model, for every polynomially clocked nondeterministic
+machine there is a deterministic polynomial-time transducer
+printing a well-formed three-row map on every input $w$.
+The map folds precisely when the machine accepts $w$.
+There is a polynomially clocked nondeterministic machine for
+foldability. A deterministic polynomial-time decider for
+foldability exists if and only if $\PP=\NP$.
+\end{proposition}
+
+\begin{proof}
+First use a version of the computation tableau
+\cite{AB,Cook}. Take $W=|w|+T+1$ cells. Use a variable
+$b_t$ for each choice. Let $H_{tiq}$ indicate head position $i$
+and state $q$ at time $t$, and $S_{tia}$ indicate symbol $a$
+at $i$. Force the initial head and all $W$ initial symbols by
+unit clauses. For $t<T$, $i<W$, and each $q,a$, introduce
+a flag $A_{tiqa}$ for the current state and scanned symbol. Impose the
+one-way implication
+\[
+ H_{tiq}\land S_{tia}\ \Longrightarrow\ A_{tiqa}.
+\]
+For $\epsilon=0,1$, let the corresponding instruction at $(q,a)$
+move the head to $i'$, enter $q'$ and write $a'$. Impose
+\begin{align*}
+ A_{tiqa}\land (b_t=\epsilon)&\ \Longrightarrow\ H_{t+1,i',q'},\\
+ A_{tiqa}\land (b_t=\epsilon)&\ \Longrightarrow\ S_{t+1,i,a'},\\
+ H_{tiq}\land S_{tja}&\ \Longrightarrow\ S_{t+1,j,a}
+   \qquad (j<W,\ j\ne i).
+\end{align*}
+The last rule copies every symbol off the head and needs no
+choice bit. Forbid each $H_{Tiq}$ with $i<W$ and $q$ rejecting.
+All clauses have at most three literals.
+
+An accepting computation supplies an assignment by setting the
+indicated facts exactly. Conversely, follow the selected bits.
+At time $t$ the actual head is at most $t$. Hence it stays in
+the window through the final time, even though rules for unreachable
+positions may mention a cell just beyond the window. Induction
+forces the actual head and all actual symbols in the window at
+every time. Extra true flags cannot prevent this implication, so
+uniqueness clauses are unnecessary. The terminal prohibition
+forces acceptance. This also covers $T=0$ and runs which leave
+an accepting state before the clock.
+
+All loops have fixed nesting. Number the four kinds of variables
+by distinct residues modulo four, encoding their indices by
+repeated use of $(x,y)\mapsto(x+y)^2+x$. This pairing is
+injective since the ranges for successive values of $x+y$ are
+disjoint. For a bounded concatenation of lists, its length is
+the sum of the lengths. Each requested entry lies in the first
+sublist for which the cumulative length exceeds its index.
+These operations implement the clause queries by the expressions
+above. Substitution into the map printer produces the required
+label word directly.
+
+For clarity we give the one-tape implementation used in the
+formal proof. Store each register in unary on a separate track,
+starting at the left endpoint. Fixed expression depth requires
+only a fixed number of tracks. A scan of a register of value $r$
+to its first zero takes $2r+1$ steps with separate tests and moves.
+The machine marks the origin so that it can return there.
+Copying, erasing, changing a register by one and reading a bit
+at its index take $O(r+1)$ steps. Transfer a register to another
+by unit increments or decrements, exhausting the source.
+A bounded sum uses registers for the partial sum, remaining
+count, index and next term. Each term evaluation restores its
+other temporary registers. Products use repeated addition.
+For positive $y$, division counts $i<x$ with $(i+1)y\le x$.
+The remainder is $x-y\lfloor x/y\rfloor$. Handle zero divisors
+as above. Induction on expressions gives polynomial time since
+each loop has a polynomial number of iterations with a common
+polynomial bound for its body.
+
+The transducer records the output length in unary, computes
+each digit in order and appends it to the output track. Reads
+of a certificate bit in the printer are replaced by zero before
+this track is used. For the verifier, first compute the certificate
+bound. A scan writes that many independent bits. Any shorter
+certificate can be padded with zeros without changing a query.
+The deterministic part then evaluates the rank test, entering
+an absorbing state with the resulting decision. The polynomial
+clock covers every possible choice sequence.
+
+Finally, run a deterministic decider on the output. A tag
+distinguishes printer symbols from symbols already written by the
+decider. Read the former through the output track, including its
+blanks, and the latter directly. With printing time and output
+size bounded by $Q$ and decision time by $P$, this takes at most
+$Q+P(Q)+1$ steps. The extra step allows the final cell to acquire
+the decider's tag before the configuration becomes stationary.
+Thus a polynomial-time decider would put every language in $\NP$
+in $\PP$. The converse follows from membership.
+\end{proof}
+
+\subsection{Scope of verification}
+Lean verifies Proposition~\ref{machines}, including the one-tape
+simulations. The theorem \texttt{np\_complete} in \cite{Files} gives
+the classification in this model. The theorem
+\texttt{polynomial\_iff} gives the equivalence. The comparison
+with other machine conventions and the logarithmic workspace
+analysis are paper arguments.
+
+The formalization includes Corollaries~\ref{assignment}
+and~\ref{larger} at the level of orders, the clause count and
+bijection of Proposition~\ref{jointformula}, and the reverse
+translation to signed triples in Proposition~\ref{uniform}.
+For Theorem~\ref{fixed} it verifies clause selection, the universal
+catalogue, invariance of the seams and the exact pairs of cuts
+that change. It proves the projection property, equivalence for
+serialized words and the bound $6300(t+4(2t)^3+1)^2$ bits.
+For Theorem~\ref{prescribe} it verifies the two new orders,
+exclusion of the wrong literal in every order, the reduction
+for arbitrary designated variables and the lower bound on
+changes between locally admissible maps. For
+Corollary~\ref{projections} it verifies a single deterministic
+polynomial-time transducer and the exact six occurrences
+for every input length. It also verifies local admissibility of
+all outputs and preservation of the mountain counts in all three
+rows. The routing argument and its size analysis are written proofs.
+For Theorem~\ref{dnnf} it proves the vertex-cover correspondence
+for every graph.
+
+The circuit argument and the general proofs of the certificate
+promises are outside the formalization. Lean checks the finite order \eqref{onehinge} and
+the endpoint and agreement calculations of Theorem~\ref{ends}.
+It checks Lemma~\ref{shortends}, the four head orders with
+their terminal properties and the three repairs. For
+Theorem~\ref{minimal} it verifies the construction of the inner
+order \eqref{insertion} for arbitrary nonempty banks. The
+substitution and the two tests for minimality are paper arguments.
+
+The result concerns static states. It gives no bound on the
+length of a folding motion and makes no claim about counting all
+folds.
+
+\begin{thebibliography}{99}
+
+\bibitem{Notes}
+N. Abdul-Hadi, \emph{Three-row map folding}, Open Mathematics,
+problem 09, research notes and earlier results, revision \texttt{29e8832},
+December 11, 2026.
+\par\nobreak\url{https://github.com/nazeeh111/open-mathematics/commit/29e8832}.
+
+\bibitem{Files}
+N. Abdul-Hadi, \emph{Flat foldability of three-row maps is
+NP-complete}, accompanying code, proofs and data, December 2026.
+\par\nobreak\url{https://github.com/nazeeh111/open-mathematics/tree/main/problems/09-map-folding}.
+
+\bibitem{Box}
+H. A. Akitaya, K. C. Cheung, E. D. Demaine, T. Horiyama,
+T. C. Hull, J. S. Ku, T. Tachi and R. Uehara,
+\emph{Box pleating is hard}, Discrete and Computational Geometry
+and Graphs, Lecture Notes in Computer Science \textbf{9943},
+Springer, 2016, 167--179.
+\par\nobreak\url{https://doi.org/10.1007/978-3-319-48532-4_15}.
+
+\bibitem{ADHL}
+H. A. Akitaya, E. D. Demaine, A. Hesterberg and Q. C. Liu,
+\emph{Upward partitioned book embeddings}, Graph Drawing and
+Network Visualization, GD 2017, 210--223.
+\par\nobreak\url{https://arxiv.org/abs/1708.06730}.
+
+\bibitem{Arkin}
+E. M. Arkin, M. A. Bender, E. D. Demaine, M. L. Demaine,
+J. S. B. Mitchell, S. Sethia and S. S. Skiena,
+\emph{When can you fold a map?}, Comput. Geom. \textbf{29}
+(2004), 23--46.
+\par\nobreak\url{https://doi.org/10.1016/j.comgeo.2004.03.012}.
+
+\bibitem{AB}
+S. Arora and B. Barak, \emph{Computational Complexity: A Modern
+Approach}, Cambridge University Press, Cambridge, 2009.
+\par\nobreak\url{https://doi.org/10.1017/CBO9780511804090}.
+
+\bibitem{Benes}
+V. E. Bene\v{s}, \emph{Optimal rearrangeable multistage connecting
+networks}, Bell System Tech. J. \textbf{43} (1964), 1641--1656.
+\par\nobreak\url{https://doi.org/10.1002/j.1538-7305.1964.tb04103.x}.
+
+\bibitem{Cadical}
+A. Biere, T. Faller, K. Fazekas, M. Fleury, N. Froleyks and
+F. Pollitt, \emph{CaDiCaL 2.0}, Computer Aided Verification,
+Lecture Notes in Computer Science \textbf{14681}, Springer,
+2024, 133--152.
+\par\nobreak\url{https://doi.org/10.1007/978-3-031-65627-9_7}.
+
+\bibitem{BCMS}
+S. Bova, F. Capelli, S. Mengel and F. Slivovsky,
+\emph{A strongly exponential separation of DNNFs from CNF formulas},
+preprint, revised 2015.
+\par\nobreak\url{https://arxiv.org/abs/1411.1995v3}.
+
+\bibitem{Cook}
+S. A. Cook, \emph{The complexity of theorem-proving procedures},
+Proc. Third Annual ACM Symposium on Theory of Computing,
+1971, 151--158.
+\par\nobreak\url{https://doi.org/10.1145/800157.805047}.
+
+\bibitem{LRAT}
+L. Cruz-Filipe, M. J. H. Heule, W. A. Hunt, Jr., M. Kaufmann
+and P. Schneider-Kamp, \emph{Efficient certified RAT verification},
+Automated Deduction, CADE 26, Lecture Notes in Computer Science
+\textbf{10395}, Springer, 2017, 220--236.
+\par\nobreak\url{https://doi.org/10.1007/978-3-319-63046-5_14}.
+
+\bibitem{DFR}
+G. Da Lozzo, F. Frati and I. Rutter, \emph{Upward book embeddings
+of partitioned digraphs}, 42nd International Symposium on
+Computational Geometry, LIPIcs \textbf{367} (2026), 36:1--36:18.
+\par\nobreak\url{https://doi.org/10.4230/LIPIcs.SoCG.2026.36}.
+
+\bibitem{Darwiche}
+A. Darwiche, \emph{Decomposable negation normal form},
+J. ACM \textbf{48} (2001), 608--647.
+\par\nobreak\url{https://doi.org/10.1145/502090.502091}.
+
+\bibitem{Ply}
+D. Eppstein, \emph{Computational complexities of folding},
+J. Inf. Process. \textbf{33} (2025), 954--973.
+\par\nobreak\url{https://doi.org/10.2197/ipsjjip.33.954}.
+
+\bibitem{Eppstein}
+D. Eppstein, \emph{Computational complexities of folding},
+ACM at UC Irvine, October 26, 2026.
+\par\nobreak\url{https://ics.uci.edu/~eppstein/pubs/ACM-UCI-2026.pdf}.
+
+\bibitem{Fofonov}
+M. Fofonov, \emph{Exact labelled layer-order classification for
+period-2 mountain--valley assignments on $2\times 2k$ maps},
+preprint, 2026.
+\par\nobreak\url{https://arxiv.org/abs/2609.16776}.
+
+\bibitem{HMY}
+T. C. Hull, M. Michelen and C. Yap, \emph{On random locally
+flat-foldable origami}, preprint, 2025.
+\par\nobreak\url{https://arxiv.org/abs/2502.04279}.
+
+\bibitem{IPZ}
+R. Impagliazzo, R. Paturi and F. Zane, \emph{Which problems
+have strongly exponential complexity?}, J. Comput. System Sci.
+\textbf{63} (2001), 512--530.
+\par\nobreak\url{https://doi.org/10.1006/jcss.2001.1774}.
+
+\bibitem{JM}
+Y. Jia and J. Mitani, \emph{Algebraic characterization of
+$2\times n$ map foldability via order extensions of $1\times 2n$
+strips}, JP J. Algebra Number Theory Appl. \textbf{65} (2026), 419--439.
+\par\nobreak\url{https://doi.org/10.17654/0972555526022}.
+
+\bibitem{JZ}
+Y. Jia and Y. Zhao, \emph{Partial overlapping order problems
+in a strip}, Adv. Transdisciplinary Engrg. \textbf{20}
+(2022), 110--131.
+\par\nobreak\url{https://doi.org/10.3233/ATDE220012}.
+
+\bibitem{Karp}
+R. M. Karp, \emph{Reducibility among combinatorial problems},
+in \emph{Complexity of Computer Computations} (R. E. Miller and
+J. W. Thatcher, eds.), Plenum Press, New York, 1972, pp.~85--103.
+\par\nobreak\url{https://doi.org/10.1007/978-1-4684-2001-2_9}.
+
+\bibitem{Morgan}
+T. Morgan, \emph{Map folding}, M.Eng. thesis,
+Massachusetts Institute of Technology, 2012.
+\par\nobreak\url{https://erikdemaine.org/theses/tmorgan.pdf}.
+
+\bibitem{Moments}
+Open Mathematics, \emph{Recover exact folding counts from crossing
+moments}, pull request 11, December 2026.
+\par\nobreak\url{https://github.com/nazeeh111/open-mathematics/pull/11}.
+
+\bibitem{PY}
+C. H. Papadimitriou and M. Yannakakis, \emph{The complexity of
+facets (and some facets of complexity)}, J. Comput. System Sci.
+\textbf{28} (1984), 244--259.
+\par\nobreak\url{https://doi.org/10.1016/0022-0000(84)90068-0}.
+
+\bibitem{USUIO}
+T. Umesato, T. Saitoh, R. Uehara, H. Ito and Y. Okamoto,
+\emph{The complexity of the stamp folding problem},
+Theoret. Comput. Sci. \textbf{497} (2013), 13--19.
+\par\nobreak\url{https://doi.org/10.1016/j.tcs.2012.08.006}.
+\end{thebibliography}
+\end{document}

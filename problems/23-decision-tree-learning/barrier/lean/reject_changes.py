@@ -1,0 +1,54 @@
+"""Negative controls for the independent Lean consumers and the axiom audit.
+
+Run from a successful build of Barrier, Direct and Profile. All altered
+sources are transient copies. This script never edits the checked files.
+"""
+from pathlib import Path
+import subprocess
+from tempfile import NamedTemporaryFile
+
+
+BASE = Path(__file__).resolve().parent
+TYPE_ERROR = "type mismatch"
+
+
+def reject(name, old, new, expected, args=()):
+    original = (BASE / name).read_text()
+    if original.count(old) != 1:
+        raise RuntimeError(f"the intended mutation in {name} is no longer unique")
+    with NamedTemporaryFile("w", suffix=".lean", prefix="Mutation",
+                            dir=BASE, encoding="utf-8") as tmp:
+        tmp.write(original.replace(old, new))
+        tmp.flush()
+        candidate = Path(tmp.name)
+        flags = ["--run"] if args else []
+        result = subprocess.run(
+            ["lake", "env", "lean", "-DwarningAsError=true",
+             *flags, str(candidate), *args],
+            cwd=BASE, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        )
+    if result.returncode == 0 or expected not in result.stdout:
+        raise RuntimeError(f"unexpected result in {name}\n{result.stdout[-3000:]}")
+    print(f"{name} rejected {old} -> {new} ({expected})")
+
+
+if __name__ == "__main__":
+    for source in ("DirectAcceptance.lean", "AdaptiveAcceptance.lean", "LengthAcceptance.lean"):
+        reject(source, "22 * Fintype.card", "28 * Fintype.card", TYPE_ERROR)
+    reject("LengthAcceptance.lean", "w^4 * (Nat.log 2 L + 1)^3 < L^4",
+           "w^4 * (Nat.log 2 L + 1)^3 < L^3", TYPE_ERROR)
+    reject("LengthAcceptance.lean", "C*d^4 ≤ j", "C*d^3 ≤ j", TYPE_ERROR)
+    reject("GateAcceptance.lean", "let w := 6*", "let w := 5*", TYPE_ERROR)
+    reject("GateAcceptance.lean", "2*S.card < live.card", "S.card < live.card", TYPE_ERROR)
+    reject("ProfileAcceptance.lean", "47 * Fintype.card", "65 * Fintype.card", TYPE_ERROR)
+    reject("LearnAcceptance.lean", "3 * Fintype.card (Seeds n w)", "5 * Fintype.card (Seeds n w)", TYPE_ERROR)
+    reject("LearnAcceptance.lean", "≤ w*w ∧", "≤ w ∧", TYPE_ERROR)
+    reject("LearnAcceptance.lean", "(Q z).cost ≤", "(Q z).cost <",
+           TYPE_ERROR)
+    reject("ExactAcceptance.lean", "2*height (out r) ≤ w*(w+1)",
+           "2*height (out r) ≤ w*w", TYPE_ERROR)
+    reject("WindowAcceptance.lean", "2^D ≤ 4 * Fintype.card H",
+           "2^D ≤ 2 * Fintype.card H", TYPE_ERROR)
+    reject("WindowAcceptance.lean", "2^(1152*k) *", "2^(1024*k) *", TYPE_ERROR)
+    reject("Replay.lean", ", `Quot.sound]", "]",
+           "Unapproved transitive axiom Quot.sound", ("all",))

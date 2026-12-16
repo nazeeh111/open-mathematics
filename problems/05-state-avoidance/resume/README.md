@@ -23,10 +23,10 @@ A different construction fixes the number of preimages of q at three and tests t
 
 The remaining problem includes primitive automata on six or more states with minimum letter rank at least four and no one-cluster letter. The cycle arguments use either phase transport or rotations of a common outer circle. The hitting-set proof requires a dimension deficit within the allotted word length. Neither condition has been deduced from strong connectivity and synchronization alone. The higher-defect binary case with irregular cycles is already a concrete place where the block induction fails.
 
-## Formal and independent checks
+## Formal and separate checks (by the author)
 
 - [Quotients and exact pair normal form](quotients.md#verification) and [proper-basin theorems](MultiCycleLean.md) compile with Lean 4.19.0 against the existing definition of the DFA word action. The proper-basin module derives the short path to the basin exterior from strong connectivity and checks the length bound from the explicit phase equation.
 - [One-cluster Lean scope](linear/lean/) includes the phase construction, pigeonhole step, transfer to the target and a theorem conditional on rank-filtration properties. The centered-column span and functional-graph entry arguments are supplied in the mathematical proof. The local-star and almost-circular theorems have written proofs and independent mathematical review. The universal statement is still a proposition in the original Lean project.
-- The [review record](review.md) describes the independent checks and their limits. The scripts linked above reproduce the computations with Python's standard library.
+- The [review record](review.md) describes the separate checks and their limits. The scripts linked above reproduce the computations with Python's standard library.
 
 Nazeeh Abdul-Hadi developed the research framework, selected and scoped the original conjecture, directed this continuation toward structural arguments and independent branches, and specified the verification and publication criteria. OpenAI Codex developed the arguments and constructions, wrote the code and Lean modules, and reviewed them in separate contexts. The cited literature supplies the original conjecture, related linear-algebra methods and prior extremal examples. No priority claim is made for these restricted theorems.

@@ -1,6 +1,10 @@
 # Verification of the real six-row theorem
 
-The [preprint](paper.pdf) proves the bound for real matrices with orthonormal columns and gives the equality classification. The proof uses ordinary mathematics, an exact rational calculation and a finite cover by closed boxes. None of the numerical exploration is used as evidence for the universal quantifier.
+The [preprint](paper.pdf) and [Lean theorem](lean/GTZ/Theorem.lean) prove the bound for real $6\times3$ matrices with orthonormal columns and classify all equality cases. The proof uses ordinary mathematics, an exact rational calculation and a finite cover by closed boxes. None of the numerical exploration is used as evidence for the universal quantifier.
+
+[Lean verification](#lean-4-verification) · [Formal statements](lean/GTZ/Theorem.lean) · [Complete verification script](verify.sh) · [Certificate data](certificate/)
+
+[SHA-256 checksums](SHA256SUMS) cover the TeX source, PDF, submission archive and compressed proof tree. The [audit transcript](lean/axioms.txt) records the public types and all 21 guarded dependencies.
 
 ## Reproduce the paper and proof
 
@@ -17,7 +21,7 @@ c++ -std=c++17 -O3 -Wall -Wextra -pedantic cover.cpp -o cover
 ./cover
 ```
 
-[The builder](bundle.py) writes a compressed source archive with the top-level manuscript, pdfLaTeX settings and ancillary programs. It extracts the bytes into a fresh directory, runs three passes with shell escape disabled, checks the log and copies that PDF. The local build retained its source and logs under `.build/`. All nine pages were rendered with Poppler and inspected. The archive requires no network resources, external bibliography, figures or shell commands during typesetting.
+[The builder](bundle.py) writes a compressed source archive with the top-level manuscript, pdfLaTeX settings and ancillary programs. It extracts the bytes into a fresh directory, runs three passes with shell escape disabled, checks the log and copies that PDF. Each run retains extracted sources and logs under `.build/`. Two independent extractions produced identical PDF and archive bytes with pdfTeX 1.40.29 (TeX Live 2026). All ten pages were rendered with Poppler and inspected. The archive requires no network resources, external bibliography, figures or shell commands during typesetting.
 
 ### Rational calculation
 
@@ -78,12 +82,37 @@ The original [equation (2.6)](https://doi.org/10.1016/S0024-3795%2896%2900301-1)
 
 Separate fresh-context Codex reviews reconstructed the spectral reduction, the equality argument and the computation. The interval review checked all masks, rational matrices and boundary cases, and prompted an explicit node limit in addition to the depth and width checks. These reviews are automated. This is a preprint, without a claim of human peer review.
 
-## Lean 4 coverage
+## Lean 4 verification
 
-The [Lean project](lean/) formalizes the matrix reduction, ordered chart, all 28 masks, all 64 one-sided rational estimates, cofactor rigidity and the interval traversal. The [top-level implication](lean/GTZ/Result.lean) takes a single explicit numerical hypothesis `0 < GTZ.Grid.check 121`. It concludes that an injection of three rows gives a nonnegative quadratic form for every real vector. The same computation suffices for strictness with six distinct row directions and for the [four-class theorem](lean/GTZ/Classes.lean) under signed row permutations and orthogonal changes of column basis.
+The [public statements](lean/GTZ/Theorem.lean) give the bound for every real $6\times3$ isometry, strictness for six distinct nonzero row directions and equality on exactly four disjoint orbits. They also prove that every nonsingular triple on an equality frame has least singular value $1/\sqrt6$. [Least](lean/GTZ/Least.lean) identifies the Rayleigh minimum with the least Gram eigenvalue. [Singular](lean/GTZ/Singular.lean) establishes its nonnegative square root as the least singular value. [Audit](lean/Audit.lean) checks the original coordinate formulation and guards the axiom lists.
 
-[Explicit orthonormal representatives of all four classes](lean/GTZ/Four.lean), their [pairwise inequivalence](lean/GTZ/Classes.lean) and [sharpness at every nonsingular triple of every listed chart](lean/GTZ/Canonical.lean) are unconditional kernel theorems. An [independent rational calculation](leverage.py) recovered the four [invariant values](lean/README.md#distinguishing-the-four-classes). The [control suite](lean/Controls.lean) also uses kernel reduction. It checks the three model boxes and guards against accepting an unresolved root box or changing either cutoff.
+With Lean 4.19.0 and the [pinned dependencies](lean/lake-manifest.json), run from this directory
+
+```sh
+(cd lean && lake exe cache get)
+./verify.sh
+```
+
+Only Python and Lean are needed for this command. The Lean-only build in the [proof guide](lean/) does not regenerate data or call the search. The verification script additionally checks each integer coefficient, tests faulty inputs and compares the regenerated Lean files byte for byte. [Theorem](lean/GTZ/Theorem.lean) applies [the checker](lean/GTZ/Checker.lean) to the [root theorem](lean/GTZ/Generated/Root.lean). The resulting proof has only the standard dependencies `propext`, `Classical.choice` and `Quot.sound`.
+
+### Two proofs of the finite cover
+
+Both computations establish the same [ordered cover](lean/GTZ/Boxes.lean). The paper uses the interval search described above. The kernel proof uses a different subdivision and exact linear combinations. In particular, the older conditional statements with the premise `0 < GTZ.Grid.check 121` remain available as a separate route. The unconditional proof establishes `GTZ.BoxCover` directly. It makes no claim that the kernel evaluated the original traversal or its node count.
+
+| Quantity | Interval proof | Lean certificate |
+| --- | ---: | ---: |
+| Binary branches | 2,454,186 | 1,009 |
+| Leaves | 2,454,187 | 1,010 |
+| Maximum branch depth | 97 | 123 |
+
+To check the [certificate](certificate/cover.txt.gz), take a hypothetical point outside the 28 regions. At a score branch, a nonpositive score satisfies the first alternative. A positive score forces both inequalities of the second alternative. Keeping the extra restriction that the score is nonnegative in this second child removes redundant cases without dropping the zero boundary. The [separation inequality](lean/GTZ/Away.lean) rules out small total inactive mass as soon as the first alternative holds on the support.
+
+The [independent integer audit](certificate/audit.py) reconstructs the coefficients using triple intersections. It counts 117 score branches, 892 coordinate splits and 17,373 proved bounds. With the leaf contradictions this gives 18,383 identities and 1,286,119 nonnegative multipliers. The [exporter](certificate/emit.py) writes 103 proof blocks and one root. Each branch and each interface between modules is checked by the kernel. No computed boolean from the search is imported as a theorem. [Format, regeneration and tests](certificate/)
+
+### Checks of the four orbits
+
+[Explicit orthonormal representatives](lean/GTZ/Four.lean), [pairwise inequivalence](lean/GTZ/Classes.lean) and [sharpness at each nonsingular triple](lean/GTZ/Canonical.lean) are independent of the global calculation. A separate [rational calculation](leverage.py) reproduces the [four invariant values](lean/README.md#distinguishing-the-four-classes).
 
 For this last check, let $q_J$ be the squared minors of any full-rank input before whitening. The squared norm of the $i$th row after whitening is $d_i=\sum_{J\ni i} q_J /\sum_J q_J$. Indeed, scaling that row of the whitened frame by $\sqrt{1+t}$ multiplies its Gram determinant by $1+t d_i$. Comparing the coefficient of $t$ in Cauchy–Binet gives the formula, since whitening rescales all squared minors by the same factor. Run `python3 leverage.py` for the six lengths and $\sum_i d_i^3$ in each case.
 
-The [native Lean program](lean/Replay.lean) evaluates the arithmetic separately. Its output is never assumed as an axiom or imported via a compiler proof rule. The proof in the paper stands on [cover.cpp](cover.cpp) and [local.py](local.py). The [formal coverage guide](lean/README.md) documents the builds, statements and trust boundary.
+As an optional cross-check, the [native Lean program](lean/Replay.lean) evaluates the arithmetic separately. Its output is never assumed as an axiom or imported via a compiler proof rule. The original interval proof uses [cover.cpp](cover.cpp) and [local.py](local.py). The [formal coverage guide](lean/README.md) documents the builds, statements and trust boundary.

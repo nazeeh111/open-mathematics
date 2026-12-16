@@ -1,14 +1,56 @@
 # Ádám’s conjecture for tournaments
 
+> **Status for citation (2026-12-16, gap pair).** For all sufficiently large m, there is a pair of strong prime tournaments on n = 6200m + 21 vertices with the same labelled outdegrees and the same unique arc maximizing the drop in triangles, such that reversing this arc increases every upper tail of cycle lengths in one tournament and decreases every upper tail in the other. This is an asymptotic disproof of a general score rule, not a published conjecture; Adam's conjecture itself remains open for tournaments. The asymptotic transfer builds on Divoux and Wang (arXiv:2610.23755). No threshold on m is given, and no finite counterexample is verified. We have moderate confidence. Lean 4 checks supporting lemmas only (sign and scaling tables). This is an unrefereed preprint.
+>
+> Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/adams-tournaments) · Paper: [gap-pair.pdf](gap-pair.pdf) (blob `ce16a0a`) · [Construction and checks](gap-pair.md) · [How to cite](#cite)
+>
 [Paper (PDF)](dense-cuts.pdf) · [LaTeX](dense-cuts.tex) · [Source and certificates](dense-cuts-arxiv.tar.gz) · [Verification and references](dense-cuts.md) · [Lean 4](lean/dense/README.md)
 
-**Open in general, 12 December 2026.** Every nontransitive tournament through [order twelve](twelve.md) has an arc whose reversal strictly decreases the total number of simple directed cycles, counted once up to rotation. At arbitrary order, the [new reductions](dense-cuts.md) apply also to prime tournaments.
+**[Open in general, 16 December 2026](reversal-status.md).** Every nontransitive tournament through [order thirteen](thirteen.md) has an arc whose reversal strictly decreases the total number of simple directed cycles, counted once up to rotation. At arbitrary order, the [structural reductions](dense-cuts.md) apply also to prime tournaments.
 
 Write $b(T)$ for the fewest backward arcs in a linear order. Every strong counterexample must have $b(T)>n/20$. Along any sequence of increasing orders it must also have $b(T)=o(n^2)$. In particular, a fixed positive linear lower bound on **either** minimum indegree or minimum outdegree suffices at large orders. Deleting $k$ vertices to obtain a transitive tournament would require $n\le 8k^2-6k+1$.
 
 For sufficiently large tournaments with uniformly dense cuts, maximizing a diagonal scaling quotient gives a single reversal decreasing every upper tail of lengths. In large regular tournaments every arc works and also decreases each length at least $\log_{\pi/2}n+8$. The leading constant is sharp. Large regular and near-regular modules have reversals working in every exterior.
 
 The [separator tests](basin-cuts.md) give six reversals that each strictly decrease **every length** in the prime examples of orders 18 and 27, where all three root reversals fail. Separate proofs cover an arbitrary number of separating vertices under degree conditions and cuts with dispersed backward arcs, even in the presence of exceptional vertices.
+
+## A choice at order thirteen
+
+[Paper](thirteen.pdf) · [LaTeX](thirteen.tex) · [Source and checks](thirteen-arxiv.tar.gz) · [Census and verification](thirteen.md)
+
+For minimum semidegree four or five, take the converse if needed so the minimum is attained at an outdegree. From any such tail choose a head having at least two wins in the tail's out-neighborhood. Among these, every head maximizing its full outdegree works. There are [nine exceptions](thirteen-audit.txt) to the arbitrary eligible choice. All have proper modules. The unrestricted eligible choice already fails on a [prime tournament of order fourteen](fourteen-mark.txt) with vertex connectivity four. Both tests on the [two prime examples](thirteen-basins.txt) give descent.
+
+## Backward arcs in any order
+
+[Paper](span.pdf) · [LaTeX](span.tex) · [Source and checks](span-arxiv.tar.gz) · [Verification](span.md)
+
+In any vertex order take a rank interval of length $D$ contained in a backward span. Among the backward arcs meeting this interval, let $d$ be the most incident to any vertex. If no backward arc overlapping the interval in positive length is decreasing, then
+
+$$D<d\,2^{450+20\sqrt{\log_2 d}}.$$
+
+Consequently a counterexample of degreewidth $w$ must have maximum upward outdegree gap $O_\delta(w^{1+\delta})$ for every $\delta>0$. This applies without bounds on cut size or the number of exterior vertices. On an infinite prime family it locates a decreasing arc among 33 specified arcs. [Tests on the two prime tournaments](span-basins.txt) include orders where every candidate overlapping a short interval strictly increases the total.
+
+## Strong components after arbitrary deletions
+
+[Paper](components.pdf) · [LaTeX](components.tex) · [Source and checks](components-arxiv.tar.gz) · [Verification](components.md)
+
+In a strong counterexample, delete any $k\ge1$ vertices. If the remaining strong components have orders $s_i$, then for every integer $b\ge1$,
+
+$$\sum_i\min(s_i,b)\le 294912\,k\sqrt{b(b+\log(10k))}.$$
+
+Only $O(k)$ components can have at least $\log(10k)$ vertices. The directed cycle rank of a growing strong counterexample must be $\Omega(\log n)$. The result applies to prime tournaments even when no small deletion leaves a transitive tournament. An infinite prime family distinguishes it from the earlier bounds. The [exact checks](component-basins.txt) also distinguish selecting one arc from testing a set of arcs.
+
+## A choice from the outdegrees
+
+[Paper](score-gaps.pdf) · [LaTeX](score-gaps.tex) · [Source and checks](score-gaps-arxiv.tar.gz) · [Verification](score-gaps.md)
+
+Write $g=\max_{i\to j}(d_j-d_i)$ for the maximum upward outdegree gap. In sufficiently large nearly regular tournaments, every arc of gap at least $499g/500$ decreases every upper tail of cycle lengths, including both the total and the Hamiltonian count. The same choice inside a module decreases the total in every exterior and every upper tail when the ambient tournament is strong. On [both prime examples](selection-basins.txt) the rule selects six arcs, each decreasing every individual length.
+
+## Why the maximum score gap can fail
+
+[Paper](gap-pair.pdf) · [LaTeX](gap-pair.tex) · [Source bundle](gap-pair-arxiv.tar.gz) · [Construction and checks](gap-pair.md)
+
+There are arbitrarily large pairs of strong prime tournaments with the same labelled outdegrees and the same unique arc maximizing the drop in triangles. The two endpoints have identical neighborhoods in both tournaments. Reversing this arc increases every upper tail of cycle lengths in one tournament and decreases every upper tail in the other. This holds for every arc within four percent of the maximum gap. For all sufficiently large m, the [two constructions](gap-pair.py) on n = 6200m + 21 vertices give an asymptotic disproof of a general score rule; no threshold on m is given, and no finite counterexample is verified. Other arcs still decrease the total in both.
 
 ## Local conditions in an arbitrarily large tournament
 
@@ -213,3 +255,16 @@ The [unique longest backward edge](median-longest-obstruction.md) can increase t
 Deleting [four vertices to obtain a chain](feedback-four.md) permits strict total-cycle descent to transitivity while preserving that deletion set. The [transitive-module threshold](transitive-run-threshold.md) gives further tests for larger deletion sets.
 
 [Matchings at both ends of a transitive remainder](boundary-matching.md) force common upper-tail descent for arbitrary middle incidences, including a regime with unbounded feedback number.
+
+## Cite
+
+```bibtex
+@misc{AbdulHadi2026TournamentsGapPair,
+  author       = {Nazeeh Abdul-Hadi},
+  title        = {Identical scores and opposite effects of arc reversal in prime tournaments},
+  year         = {2026},
+  howpublished = {Unrefereed preprint, GitHub repository nazeeh111/open-mathematics, commit a74b35411980e7a84a0ff5a30eed9ea5ec312ae7},
+  url          = {https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/adams-tournaments},
+  note         = {Software Heritage: swh:1:dir:888f91d4516df6498cc71c469a1d9b363b2026c2;origin=https://github.com/nazeeh111/open-mathematics;anchor=swh:1:rev:bfb5c3c5485b08bee48c68d0f61a86b1cf41222d;path=/problems/adams-tournaments/}
+}
+```

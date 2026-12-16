@@ -1,0 +1,282 @@
+"""Bundle each article, check its extracted bytes, then run pdfLaTeX there.
+
+Requires Python 3.12 or newer. Each archive has one top-level .tex file.
+Ancillary files are for verification and are not read by the TeX source.
+"""
+import argparse
+import gzip
+import io
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tarfile
+import tempfile
+
+ROOT = Path(__file__).resolve().parent
+STAMP = 1797292800
+EXAMPLES = ("basin-lengths.py", "score-basin-W.txt", "score-basin-harden-check.txt",
+            "selection-basins.py", "selection-basins.txt")
+TESTS = """From this directory with ordinary assertions and Python 3.10 or later:
+
+python3 -B selection-basins.py > selection.out
+diff -u selection-basins.txt selection.out
+
+Outgoing masks have bit j set in row i for the arc i to j.
+The two prime tournaments are taken from their labelled certificates.
+The seven-vertex control is counted at all reversals.
+"""
+LEAN = """
+The Lean files use Lean 4.33.1 and mathlib
+0df444a360eaa60ab8c11dca51a86af692955474. With those dependencies
+already built and available on LEAN_PATH in this directory, run
+"""
+
+
+def contents(base):
+    options = {"process": {"compiler": "pdflatex"},
+               "sources": [{"filename": base+".tex", "usage": "toplevel"}]}
+    files = {"00README.json": (json.dumps(options, indent=2)+"\n").encode(),
+             base+".tex": (ROOT/(base+".tex")).read_bytes()}
+    if base == "components":
+        note = TESTS + """
+python3 -B component-moves.py > moves.out
+diff -u component-moves.txt moves.out
+c++ -O3 -std=c++17 score-basin-W.cpp -o base18
+./base18 > base18.out
+diff -u score-basin-W.txt base18.out
+c++ -O3 -std=c++17 score-basin-harden-all.cpp -o base27
+./base27 < score-basin-harden-check.txt > base27.out
+diff -u score-basin-harden-all.txt base27.out
+c++ -O3 -std=c++17 component-basins.cpp -o component-basins
+./component-basins > components.out
+diff -u component-basins.txt components.out
+
+The large example uses rules for arcs and checks the indicated words
+in both directions. The two original C++ programs regenerate the orbit
+tables. Use a compiler with __int128. The last program considers every
+admissible marking of the exterior of the two root triangles.
+These checks supplement the proof in the paper.
+""" + LEAN + """
+export LEAN_PATH="$PWD:$LEAN_PATH"
+for f in PathBridge DenseCuts Splice Intervals Components; do
+  lean -o "$f.olean" "$f.lean" || exit 1
+done
+
+Components verifies the bridge constructions, a product estimate and
+a sufficient condition for descent on the actual paths. The counting
+estimates and the choice of intervals are proved in the paper.
+See PathBridge.lean and LICENSE-OMA for source credits.
+"""
+        data = EXAMPLES + ("component-moves.py", "component-moves.txt",
+                           "component-basins.cpp", "component-basins.txt",
+                           "score-basin-harden-all.txt", "score-basin-W.cpp",
+                           "score-basin-harden-all.cpp")
+        lean = ("PathBridge.lean", "DenseCuts.lean", "Splice.lean",
+                "Intervals.lean", "Components.lean", "LICENSE-OMA")
+    elif base == "score-gaps":
+        note = TESTS + """
+python3 -B score-certificate.py > score.out
+diff -u score-certificate.txt score.out
+python3 -B score-modules.py > modules.out
+diff -u score-modules.txt modules.out
+
+All rational inequalities in this test use exact arithmetic.
+The examples supply no effective threshold for the theorem.
+""" + LEAN + """
+export LEAN_PATH="$PWD:$LEAN_PATH"
+lean -o ScoreGram.olean ScoreGram.lean
+lean ScoreInterval.lean
+
+This checks the quadratic inequality over the reals, its interpolation
+and the final rounding constants. The spectral argument, asymptotic
+estimates and tie to cycles are written proofs.
+"""
+        data = EXAMPLES + ("score-certificate.py", "score-certificate.txt",
+                           "score-modules.py", "score-modules.txt")
+        lean = ("ScoreGram.lean", "ScoreInterval.lean")
+    elif base == "gap-pair":
+        note = """Use Python 3.10 or later with assertions enabled in this directory.
+
+python3 -B gap-pair.py > pair.out
+diff -u gap-pair.txt pair.out
+python3 -B gap-contraction.py > contraction.out
+diff -u gap-contraction.txt contraction.out
+python3 -B gap-labels.py > labels.out
+diff -u gap-labels.txt labels.out
+
+This verifies the rational sign bounds and constructs both tournaments
+of order 6221. For complete adjacency data at any positive parameter m:
+
+python3 -B gap-pair.py --parameter 1 --output labelled
+
+The binary files store outgoing masks on consecutive zero-based labels.
+Each row uses ceil(n/8) bytes, least significant byte first. The i-th
+row has bit j set precisely when i beats j. The sign proof is asymptotic
+and does not assign cycle signs to the first member of the family.
+""" + LEAN + """
+export LEAN_PATH="$PWD:$LEAN_PATH"
+lean -o ScaleCut.olean ScaleCut.lean
+lean BalanceSigns.lean
+
+The Lean files check the marginal error argument and the two limiting
+signs under the defining scaling equations. The scaling existence
+argument, asymptotic estimate and graph construction are written proofs.
+"""
+        data = ("gap-pair.py", "gap-pair.txt", "gap-contraction.py",
+                "gap-contraction.txt", "gap-labels.py", "gap-labels.txt")
+        lean = ("ScaleCut.lean", "BalanceSigns.lean")
+    elif base == "span":
+        note = """Use Python 3.10 or later with assertions enabled in this directory.
+
+python3 -B span-prime.py > prime.out
+diff -u span-prime.txt prime.out
+python3 -B span-basins.py > basins.out
+diff -u span-basins.txt basins.out
+python3 -B span-switches.py > switches.out
+diff -u span-switches.txt switches.out
+
+Rows store outgoing neighbors as bit masks. To regenerate the original
+orbit tables use C++17 with __int128.
+
+c++ -O3 -std=c++17 score-basin-W.cpp -o base18
+./base18 > base18.out
+diff -u score-basin-W.txt base18.out
+c++ -O3 -std=c++17 score-basin-harden-all.cpp -o base27
+./base27 < score-basin-harden-check.txt > base27.out
+diff -u score-basin-harden-all.txt base27.out
+
+The labelled tests and finite checks of changes to cyclic words
+supplement the general proof. The large midpoint control encodes an
+ordered tournament implicitly to check the orientations of repairs.
+""" + LEAN + """
+export LEAN_PATH="$PWD:$LEAN_PATH"
+lean -o PathBridge.olean PathBridge.lean
+lean Span.lean
+
+Span checks the shifted change of sign, the numerical iteration and
+the implication for cycles at depth 60 under two path
+estimates. The estimates and the maps proving them are in the paper.
+See PathBridge.lean and LICENSE-OMA for source credits.
+"""
+        data = ("span-prime.py", "span-prime.txt", "span-basins.py", "span-basins.txt",
+                "span-switches.py", "span-switches.txt", "separator-side-check.py",
+                "score-basin-W.txt", "score-basin-harden-check.txt",
+                "score-basin-harden-all.txt", "score-basin-W.cpp",
+                "score-basin-harden-all.cpp")
+        lean = ("PathBridge.lean", "Span.lean", "LICENSE-OMA")
+    elif base == "thirteen":
+        note = """Use Python 3.10 or later with assertions enabled in this directory
+and a C++17 compiler supporting unsigned __int128 and POSIX threads.
+
+sh thirteen-replay.sh controls
+sh thirteen-replay.sh full 2
+
+The full command starts with the controls, then regenerates the regular
+and nonregular tables. Its optional second argument selects the worker
+count (1 through 32). The regular and nonregular stages are also runnable
+separately. The nonregular search is large. Each run creates a new
+check13 directory. A raw nonregular search returns 1 because eight
+optimization groups have nonnegative maxima. The replay script checks
+that status, the sorted rows and reports, then expands the reports.
+
+To divide the full nonregular search into ranges, compile with
+c++ -O3 -std=c++17 -pthread thirteen.cpp -o census
+and use ./census WORKERS FIRST PASTLAST 256 >rows 2>marks for each range.
+The half-open ranges must cover [0,256) exactly. Use status 1 for a
+range with reports and 0 otherwise. Concatenate the rows, sort with
+LC_ALL=C sort -n, and compare to thirteen.txt. Sort the combined marks
+with LC_ALL=C sort and compare to thirteen-exceptions.txt. Keep all
+repetitions. Run the controls against the matching transcripts.
+
+Masks use bit j of row i for an arc from i to j. In thirteen-all.txt and
+fourteen-mark.txt each triple is the tail, head and total number of
+cycles after reversing just that arc. The two larger examples use the
+supplied labelled orbit tables. The prior results at order twelve and
+minimum semidegree at most three are cited inputs.
+""" + LEAN + """
+export LEAN_PATH="$PWD:$LEAN_PATH"
+for f in PathBridge Marked MarkedTest Selection; do
+  lean -o "$f.olean" "$f.lean" || exit 1
+done
+
+These files cover the path formula, two sufficient tests, the existence
+of an eligible head and the exchange comparison. The coverage argument
+and enumeration are external to Lean. See PathBridge.lean and LICENSE-OMA
+for source credits.
+"""
+        data = ("thirteen.cpp", "thirteen.txt", "thirteen-exceptions.txt",
+                "thirteen-audit.py", "thirteen-audit.txt", "thirteen-all.cpp",
+                "thirteen-all.txt", "thirteen-control.cpp", "thirteen-control.txt",
+                "thirteen-mass.py", "thirteen-mass.txt", "twelve-audit.py",
+                "thirteen-cross.py", "thirteen-cross.txt",
+                "thirteen-locate.cpp", "thirteen-locate.txt", "thirteen-regular.cpp",
+                "regular-completion.cpp", "regular-completion.txt",
+                "regular-completion-mass.cpp", "regular-completion-mass.txt",
+                "regular-completion-check.py", "thirteen-regcheck.txt",
+                "extension-fragments.hpp", "tournament_canonical.hpp",
+                "marked-direct.hpp", "fourteen-mark.cpp", "fourteen-mark.txt",
+                "thirteen-basins.py", "thirteen-basins.txt", "separator-side-check.py",
+                "score-basin-W.txt", "score-basin-harden-check.txt",
+                "score-basin-harden-all.txt", "thirteen-replay.sh")
+        lean = ("PathBridge.lean", "Marked.lean", "MarkedTest.lean",
+                "Selection.lean", "LICENSE-OMA")
+    else:
+        raise ValueError(base)
+    files["anc/README.txt"] = note.encode()
+    for name in data:
+        files["anc/"+name] = (ROOT/name).read_bytes()
+    for name in lean:
+        files["anc/"+name] = (ROOT/"lean"/"dense"/name).read_bytes()
+    return files
+
+
+def archive(files):
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w", format=tarfile.USTAR_FORMAT) as tar:
+        for name, data in sorted(files.items()):
+            info = tarfile.TarInfo(name)
+            info.size, info.mtime = len(data), STAMP
+            tar.addfile(info, io.BytesIO(data))
+    packed = io.BytesIO()
+    with gzip.GzipFile(fileobj=packed, mode="wb", mtime=0) as compressed:
+        compressed.write(buf.getvalue())
+    return packed.getvalue()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("paper", choices=["components", "score-gaps", "gap-pair", "span", "thirteen"])
+    parser.add_argument("--work", type=Path, default=ROOT/".build")
+    args = parser.parse_args()
+    base = args.paper
+    files = contents(base)
+    raw = archive(files)
+    args.work.mkdir(parents=True, exist_ok=True)
+    dest = Path(tempfile.mkdtemp(prefix=base+"-", dir=args.work.resolve()))
+    print(dest, flush=True)
+    with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as tar:
+        tar.extractall(dest, filter="data")
+    for name, data in files.items():
+        if (dest/name).read_bytes() != data:
+            raise SystemExit(f"Mismatch in {name}")
+    env = dict(os.environ, SOURCE_DATE_EPOCH=str(STAMP), FORCE_SOURCE_DATE="1")
+    cmd = ["pdflatex", "-no-shell-escape", "-halt-on-error", "-interaction=nonstopmode"]
+    with (dest/"build.txt").open("wb") as log:
+        for _ in range(3):
+            subprocess.run(cmd+[base+".tex"], cwd=dest, env=env,
+                           stdout=log, stderr=subprocess.STDOUT, check=True)
+    log = (dest/(base+".log")).read_text(errors="replace")
+    errors = re.findall(r"^.*(?:Warning:|Overfull|Underfull|undefined references|"
+                        r"Missing character|^! ).*$", log, re.MULTILINE)
+    if errors:
+        raise SystemExit("\n".join(errors))
+    shutil.copyfile(dest/(base+".pdf"), ROOT/(base+".pdf"))
+    (ROOT/(base+"-arxiv.tar.gz")).write_bytes(raw)
+    print("Verified archive contents and compiled the extracted source.")
+
+
+if __name__ == "__main__":
+    main()

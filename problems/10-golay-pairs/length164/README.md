@@ -1,6 +1,26 @@
-# Split cyclotomic factors at length 164
+# No binary aperiodic Golay pair at length 164
 
-Length $164=4\cdot41$ is an outside-family candidate. The analysis below identifies an exhaustive search domain. Existence at 164 remains undecided. At 41 the order of 2 is 20, since $2^{10}\equiv-1\pmod{41}$ and $2^4\not\equiv1$. Consequently $\Phi=J_{41}$ splits over $\mathbb F_2$ into two reciprocal irreducible factors $f,g$ of degree 20 (coefficient masks $\mathtt{17ce7d}$ and $\mathtt{1b4e5b}$). The half-length 82 was excluded by Borwein and Ferguson. [Classification below 100, Section 7](https://www.norbertwiener.umd.edu/crowds/documents/borwein_ferguson.pdf)
+[Preprint](golay164.pdf) · [LaTeX source](golay164.tex) · [arXiv package](golay164-arxiv.zip) · [Reproduce the exclusion](reproduction.md) · [Lean reduction](../lean/Search164.lean)
+
+**All branches are excluded.** For binary sequences the two autocorrelation sums cannot cancel separately at all 163 positive lags. This extends the earlier classification through 163 to every positive length through 169. It leaves the general length conjecture open.
+
+Normalize the two agreement masks by reversing or negating a row and exchanging the rows as needed. A regular mask, or the common-square case, gives a pair at 82. The remaining 22 multiplicity cases reduce to finite systems of polynomial equations with reflected coefficients. Both formerly open balanced patterns have been searched in both factor orders.
+
+| Part | Input count | Nonregular pairs |
+| --- | ---: | ---: |
+| 18 higher-multiplicity cases, after first coprimality | 8,583,643,134 | 2,332 |
+| Four balanced cases, first-mask labels | 3,298,534,883,328 | 303 |
+| Same four cases, second-mask labels | 4,398,046,511,104 | Same 303 |
+
+The two balanced rows count different traversals of the same cases. The [primary archive](certified/counts.json) contains 1,674 intervals and the [opposite archive](certified/transpose.json) contains 1,024. The [lag proofs](certified/lags.jsonl) exclude the 2,635 nonregular pairs by 2,622 parity contradictions, 12 contradictions modulo eight and one exact lag sum of $-72$ at distance four. The [length-82 replay](certified/short.json) independently reproduces the earlier exclusion.
+
+Lean 4 derives the reduction to length 82 or one of the 22 nonregular cases from the original lag equations. It also checks both orders of each [archived sign case](certified/signs.tsv). Full traversal coverage is a computer-assisted step outside Lean. See [verification scope and commands](reproduction.md).
+
+## Earlier reductions
+
+The material below records the narrower searches that preceded the complete computation.
+
+At 41 the order of 2 is 20, since $2^{10}\equiv-1\pmod{41}$ and $2^4\not\equiv1$. Consequently $\Phi=J_{41}$ splits over $\mathbb F_2$ into two reciprocal irreducible factors $f,g$ of degree 20 (coefficient masks $\mathtt{17ce7d}$ and $\mathtt{1b4e5b}$). The half-length 82 was excluded by Borwein and Ferguson. [Classification below 100, Section 7](https://www.norbertwiener.umd.edu/crowds/documents/borwein_ferguson.pdf)
 
 The [signed-translation search](half_reflection.md) excludes equal and complementary halves of either agreement mask. The only signed cyclic reflection is the forced complementing mirror. Each mask takes both values in [every residue class modulo four](residue_four.md). The [fold weight distribution](fold_weights.py) and [factor residue test](balanced-signature.md) give further restrictions. Before the fourth-power and single-factor exclusion, these filters gave a sufficient cover of 3,297,459,044,352 first masks. This is a search bound. [Cover calculation](refined_cover.py) The [raw row calculation](defect-lift.md) confines the reversal distance of the antipodal products of either sign row to $\{10,14,\ldots,74\}$.
 
@@ -8,13 +28,13 @@ The [quaternary column argument](../quaternary-rank.md) excludes each filter sup
 
 The [affine multiplier calculation](affine-multipliers.md) excludes another construction route at 164 and tests the published periodic rows against arbitrary aperiodic partners. A separate [integral-center reflection exclusion](integer_reflection.md) covers 1,048,576 normalized masks.
 
-## Exact valuation sums and the remaining patterns
+### Exact valuation sums and the earlier search boundary
 
 The [December 11 preprint](descent.pdf) proves that the two orders at each self-reciprocal irreducible of $J_{4m}$ sum to its exact multiplicity whenever $m$ is odd. [LaTeX](descent.tex) · [Source ZIP](descent-arxiv.zip) · [Lean common-factor lemma](../lean/CommonFactor.lean)
 
-At 164 the [full fourth-power and single-factor search](split.md) excludes all 4,290,772,992 normalized first masks with multiplicities $(4,1)$ or $(1,4)$ for either scalar order. Together with the [half-period exclusions](half_reflection.md) this leaves only **$(4,0)$ paired with $(0,4)$** and **$(3,1)$ paired with $(1,3)$**, up to interchange. The sufficient first-mask cover drops to 3,293,168,271,360 before the [bounded interval tests](intervals.json). Those tests cover the first $2^{26}$ of $2^{40}$ raw indices in each orientation. The older counts below describe earlier stages of the reduction. The new descent replaces the two-sided half search but does not replace the one-sided exclusions.
+At 164 the [full fourth-power and single-factor search](split.md) excludes all 4,290,772,992 normalized first masks with multiplicities $(4,1)$ or $(1,4)$ for either scalar order. Together with the [half-period exclusions](half_reflection.md) this left only **$(4,0)$ paired with $(0,4)$** and **$(3,1)$ paired with $(1,3)$**, up to interchange. The sufficient first-mask cover dropped to 3,293,168,271,360 before the [bounded interval tests](intervals.json). Those tests cover the first $2^{26}$ of $2^{40}$ raw indices in each orientation. The older counts below describe earlier stages of the reduction. The new descent replaces the two-sided half search but does not replace the one-sided exclusions.
 
-## Valuation coverage
+### Valuation coverage
 
 Use the normalized mirror agreement selectors $S,T$ and $V=S\cap T$. Write $J_k=1+\dots+z^{k-1}$. At $4p$ with $p$ odd, their ordinary polynomial identity is $ST=J_{4p}V$ over $\mathbb F_2$. The signed sparse subpartitions with support $S\setminus T$ and $V$ have combined constant norm $2p$. At one, their squared sums consequently add to 2 modulo 4, so both sums are odd. This makes $V(1)=1$ in the binary field. Each selector has even weight $2p$, and $J_{4p}=(1+z)^3\Phi^4$ with $\Phi=J_p$. The two selector orders at $1+z$ therefore sum exactly to three and both are positive. One is one and the other is two. Reversing the second binary row exchanges the selectors. The independent constant-bit normalizations are obtained by alternation and sign change of the rows. [Selector reduction](../paper.pdf)
 
@@ -24,7 +44,7 @@ For each divisor $D=(1+z)^e f^a g^b$, divisibility of a normalized mirror mask b
 
 The [count verifier](count164.py) also certifies optimality among covers using only the three exponents and their stated restrictions: connect admissible $e=1$ and $e=2$ classes whenever their nonlinear exponents sum to at least four separately, leaving out the proved central descent. A vertex costs its number of masks. The program finds a vertex cover, then verifies an integral nonnegative edge packing whose load at each vertex is at most that cost and whose total equals the cover cost. Every cover costs at least that packing. This optimization does not preclude finer reductions using additional structure.
 
-## The branch where both selectors contain $\Phi^2$
+### The branch where both selectors contain $\Phi^2$
 
 The following argument also covers valuations larger than two. It needs $\Phi$ to have reciprocal irreducible factors when the gcd is split below. Set $K=1+z^{2p}$ and $J=J_{2p}=(1+z)\Phi^2$. A selector divisible by $\Phi^2$ has residue zero or $J$ modulo $K$. The other two multiples of $\Phi^2$ of degree below $2p$ have odd weight. Thus the two halves of the selector are equal or complementary. Equal halves give $KA$, with $A+A^*=J$, $A$ of odd weight $p$ and order exactly two in the full selector at $1+z$. Complementary halves give $KB+z^{2p}J$, with $B^*=B$ in width $2p$ and order one at $1+z$ in the full selector. Consequently there must be precisely one selector of each form. Interchange them if needed. Both $A$ and $B$ have constant bit one. Substituting their expressions and $V=K(A\cap B)+z^{2p}A$ into the ordinary identity gives
 $$AB=J(A\cap B).$$
@@ -39,7 +59,7 @@ python3 count164.py
 python3 central_control.py
 ~~~
 
-## Complete exclusion in the two-sided branch at 164
+### Complete exclusion in the two-sided branch at 164
 
 If both original selectors are divisible by $\Phi^2$, no signs are possible. Here $A$ is the mirror half-row, $B$ is the palindromic half-row, and both have constant bit one. The case $B=J$ descends to length 82. Among the remaining solutions of $AB=J(A\cap B)$, exactly **2,097,460** normalized ordered half-row pairs occur. Exactly 2,097,150 have a regular full selector and descend to 82. Each of the remaining **310** fails the first linear sign-parity test. This proves nonexistence in the stated branch. The two remaining valuation patterns are specified above.
 

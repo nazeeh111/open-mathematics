@@ -4,7 +4,7 @@ Run these commands in this directory with Lean 4.19.0 and Lake. The compiled
 cache is optional and avoids building the Mathlib imports locally.
 
 ```sh
-lake exe cache get Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Real.Archimedean Mathlib.Tactic.Ring Mathlib.Tactic.NormNum Mathlib.Data.Nat.GCD.Basic
+lake exe cache get Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Int.Basic Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
 lake build
 ```
 
@@ -13,7 +13,7 @@ fails to launch with a `__DATA_CONST` error, run the cache tool through Lean:
 
 ```sh
 lake build +Cache.Main
-lake env lean --run .lake/packages/mathlib/Cache/Main.lean get Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Real.Archimedean Mathlib.Tactic.Ring Mathlib.Tactic.NormNum Mathlib.Data.Nat.GCD.Basic
+lake env lean --run .lake/packages/mathlib/Cache/Main.lean get Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Int.Basic Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
 lake build
 ```
 
@@ -94,3 +94,28 @@ in arbitrary groups, the complementary count for two finite-order generators
 and padding by blocks giving the identity. The Chinese remainder decomposition,
 winding-number necessity, topology of the stable surface, and comparison
 with geometric feasibility are outside these Lean statements.
+
+## Scaling and the cyclic criterion
+
+[`Normalize.lean`](Normalize.lean) proves `PalletLoading.normalize_factor` for any positive common divisor. Its specialization `normalize_gcd` connects the original real-coordinate instance to the integral board with both pallet dimensions rounded down after division. It uses integer division on the individual coordinates and multiplication for the reverse implication.
+
+The public statement `PalletLoading.Acceptance.original_array` uses the original $A,B,a,b,n$ on the packing side. The arithmetic promise and the eight natural-number layout parameters use the scaled dimensions. The normalized tile sides are distinct, $n>0$, each board length has **at most** one nonnegative filling sum, and $0<K<\min(a',b')$ for the normalized waste. Existence of a filling sum follows from a packing. The theorem proves both implications with an independent orientation choice per tile. [`Acceptance.lean`](Acceptance.lean) also spells out the normalized theorem with all real-coordinate inequalities visible.
+
+The main dependencies are grouped by what they prove.
+
+- [`CyclicGeometry`](CyclicGeometry.lean) and [`CyclicPacking`](CyclicPacking.lean) give arbitrary-pair separation, wall bounds, the disjoint family of tiles and its count.
+- [`EmptyLines`](EmptyLines.lean) and [`LineBalance`](LineBalance.lean) count the missing cells and the orientation totals on vacancy-free residue classes.
+- [`ArrayArithmetic`](ArrayArithmetic.lean) and [`BuildArray`](BuildArray.lean) obtain the signs, factorizations and layout divisibilities.
+- [`CyclicCriterion`](CyclicCriterion.lean) and [`SmallWaste`](SmallWaste.lean) assemble necessity and sufficiency, including board lengths with no filling sum.
+
+A second result gives the exact full-grid threshold directly in the original units. Let $0<a<b$, $w=\lfloor W/a\rfloor$ and $h=\lfloor H/a\rfloor$. [`ShortGrid.lean`](ShortGrid.lean) proves $n\le wh$ by sampling unit lines and counts the orientations when equality holds. [`Balanced.lean`](Balanced.lean) proves the converse construction, sharing the separation lemma for complementary prefixes with the cyclic proof. [`FullGrid.lean`](FullGrid.lean) combines the arguments into `PalletLoading.Acceptance.full_short_grid` for $w>0$, and `no_higher_count` excludes any larger count. These are propositions about arbitrary real placements. The one-below theorem is outside this formalization.
+
+Run the direct admission checks after the default build.
+
+```sh
+lake env lean -DwarningAsError=true Acceptance.lean
+lake env lean -DwarningAsError=true Normalize.lean
+lake env lean -DwarningAsError=true FullGrid.lean
+```
+
+The reports for `check_array`, `normalize_gcd`, `original_array`, `full_short_grid` and `no_higher_count` list only `propext`, `Classical.choice` and `Quot.sound`. No admitted proofs or problem-specific axioms are used. These theorems establish mathematical equivalence. Computing the parameters by modular inverses, polynomial bit time, the separate simultaneous-bar-equality case, one-axis width savings, the uniform Barnes range and the rest of the new manuscript are outside this formalization.

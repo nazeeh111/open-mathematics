@@ -1,3 +1,11 @@
+import Selection
+import Span
+import BalanceSigns
+import MarkedTest
+import ScoreInterval
+import Components
+import Marked
+import ScoreGram
 import RankGap
 import RunMoment
 import ShortReturns
@@ -86,3 +94,38 @@ example {n : ℕ} (adj : Fin n → Fin n → Prop)
 #print axioms Adam.Dense.interval_descent
 #print axioms Adam.Dense.segment_reinsertion
 #print axioms Adam.Dense.good_reinsertion
+#print axioms Adam.Dense.join_pieces
+#print axioms Adam.Dense.bridges_good
+#print axioms Adam.Dense.bridges_segment
+#print axioms Adam.Dense.class_product
+#print axioms Adam.Dense.component_step
+#print axioms Adam.Dense.component_exponent
+#print axioms Adam.Dense.component_descent
+#print axioms Adam.Marked.marked_criterion
+#print axioms Adam.Marked.interior_count
+#print axioms Adam.Marked.marked_formula
+#print axioms Adam.Score.on_hull
+#print axioms Adam.Score.three_levels
+#print axioms Adam.Marked.endpoint_zero
+#print axioms Adam.Marked.weight_pos
+#print axioms Adam.Marked.shortcut_formula
+#print axioms Adam.Marked.return_count
+#print axioms Adam.Marked.quick_test
+#print axioms Adam.Score.interval_bound
+#print axioms Adam.Score.rounded_margin
+#print axioms Adam.ScaleCut.margin_bound
+#print axioms Adam.ScaleCut.scaling_bound
+#print axioms Adam.GapPair.pin
+#print axioms Adam.GapPair.check₀
+#print axioms Adam.GapPair.check₁
+#print axioms Adam.GapPair.score_pos
+#print axioms Adam.GapPair.score_neg
+#print axioms Adam.Span.iterate
+#print axioms Adam.Span.exponent
+#print axioms Adam.Span.contradiction_bound
+#print axioms Adam.Span.scale_slack
+#print axioms Adam.Span.shifted_switch
+#print axioms Adam.Span.span_descent
+#print axioms Adam.Marked.out_sum
+#print axioms Adam.Marked.choose_head
+#print axioms Adam.Marked.heavier

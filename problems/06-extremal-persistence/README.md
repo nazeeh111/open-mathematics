@@ -7,7 +7,7 @@ On twelve vertices the filtration through the unbalanced complete bipartite grap
 | Section 7, balanced 6 + 6 | 36 | 395 | 124 | 519 |
 | Counterexample, 5 + 7 | 35 | 370 | 150 | **520** |
 
-Read the [two-page proof](paper.pdf) or its [LaTeX source](paper.tex). Theorem 31 of Beers–Botnan identifies the balanced reference filtration. The argument evaluates both filtrations by graph cycle rank until the pivot and by the product of reduced component counts afterward. The unrestricted optimum on twelve vertices and the smallest order of a counterexample remain undetermined by this proof.
+Read the [two-page proof](paper.pdf) or its [LaTeX source](paper.tex). Theorem 31 of Beers–Botnan identifies the balanced reference filtration. The argument evaluates both filtrations by graph cycle rank until the pivot and by the product of reduced component counts afterward. This is an unrefereed preprint.
 
 ## Reproduce
 
@@ -20,7 +20,7 @@ python3 joins.py
 
 The first calculation enumerates all triangle boundaries as signed integer rows in the edge basis, applies unit-pivot elimination and checks that the residual vanishes. Each pivot survives passage to every field. Together with the component counts this gives the degree-one Betti number for each snapshot independently of the join formula. The empty and complete graphs both contribute zero. The search script enumerates partition sizes and clique-growth schedules. The disproof needs only the exhibited pair.
 
-The [Lean files](lean/) kernel-check both complete signed boundary traces and the strict score comparison; see [verification scope](lean/README.md) for commands and the boundary of the formal result. Compile the standalone manuscript with `tectonic paper.tex` or a standard PDFLaTeX installation.
+Lean 4 checks supporting lemmas only: the finite rank computations, while the link to homology is argued in the manuscript, not formalized. See [verification scope](lean/README.md). Compile the standalone manuscript with `tectonic paper.tex` or a standard PDFLaTeX installation.
 
 ## Source and status check
 

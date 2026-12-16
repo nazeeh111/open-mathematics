@@ -1,6 +1,6 @@
-# Independent checks of the codebook
+# Separate checks of the codebook (by the author)
 
-Run the independent checker from the `codebook` directory.
+Run the separate checker (by the author) from the `codebook` directory.
 
 ```sh
 clang++ -O3 -std=c++17 -Wall -Wextra -Werror review/verify.cpp -o /tmp/tangram-review

@@ -26,7 +26,7 @@ Points are the pairs $(a,hU)$, ordered by the encoded translation, then by coset
 
 ## Replay
 
-The [independent verifier](verify.py) rebuilds the actions, classifies the bad elements, and collects the signed words. Run from this directory.
+The [separate verifier (by the author)](verify.py) rebuilds the actions, classifies the bad elements, and collects the signed words. Run from this directory.
 
 ```sh
 python3 -B verify.py 1 certificate.json

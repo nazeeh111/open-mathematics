@@ -1,0 +1,549 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amssymb,booktabs}
+\usepackage[hidelinks,pdftitle={Avoiding one state at every large order},pdfauthor={Nazeeh Abdul-Hadi}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\res}[2]{[#1]_{#2}}
+\newcommand{\ind}[1]{\mathbf{1}_{#1}}
+\newcommand{\av}{\operatorname{av}}
+\newcommand{\record}[1]{\href{https://github.com/nazeeh111/open-mathematics/blob/main/problems/05-state-avoidance/minimum/#1}{\texttt{#1}}}
+\title[Avoiding one state]{Avoiding one state at every large order\\and 210 shortest words on 20,481 states}
+\author{Nazeeh Abdul-Hadi}
+\date{14 December 2026}
+\keywords{Synchronizing automaton, avoiding word, extremal length, finite verification}
+\subjclass[2020]{68Q45, 05C20}
+\begin{document}
+\begin{abstract}
+For every sufficiently large integer $n$ we construct a complete,
+strongly connected, synchronizing binary automaton on $n$ states in which
+avoiding one specified state requires at least
+$(1/4-o(1))n\log_2 n$ letters. A circle map that forgets the outcomes of
+bit tests has at most two preimages per point. This bounds the number of
+changes in a read history. Splitting states away from the target then
+fills the gaps between orders without changing the avoiding language.
+The argument gives a 4,033-state counterexample to the $2n-2$ bound
+by hand. A finite check gives a 2,305-state example. For the earlier
+20,481-state example, a separate exhaustive computation gives distance
+45,863 and exactly 210 shortest words.
+\end{abstract}
+\maketitle
+
+\section{A question about the full image}
+
+Write $Qw$ for the image of the state set of a complete deterministic
+automaton under a word $w$, applied from left to right. The distance
+$\av(q)$ is the least $|w|$ for which $q\notin Qw$. A reset word has
+$|Qw|=1$. Our example distinguishes the tasks particularly clearly.
+One of its shortest words avoiding $q$ has seven possible final states.
+
+Kisielewicz, Kowalski and Szyku\l a asked whether
+$\av(q)\le 2n-2$ for each state of a strongly connected synchronizing
+automaton on $n$ states \cite[Conjecture~5]{kks}.
+See also the avoiding-word bound in \cite{s18}, the constructions for
+different subset sizes in \cite{fsv}, and the formulation in
+\cite[Section~2.2]{s26}. The earlier two-cycle construction \cite{old}
+gave a counterexample and an $\Omega(n\log n)$ bound along a sequence
+of orders. We obtain the following uniform version.
+
+\begin{theorem}\label{thm:all}
+Let $A_2(n)$ be the largest value of $\av(q)$ over states of complete,
+strongly connected, synchronizing binary automata on $n\ge2$ states. Then
+\[
+ \liminf_{n\to\infty}\frac{A_2(n)}{n\log_2 n}\ \ge\ \frac14.
+\]
+There is a 4,033-state example with $\av(q)\ge 8{,}074>8{,}064$.
+\end{theorem}
+
+The proof in Sections~\ref{sec:clocks}--\ref{sec:padding} uses no
+enumeration. Two additional statements use finite computations.
+
+\begin{theorem}[Computer-assisted]\label{thm:exact}
+A designated state of a strongly connected synchronizing binary automaton on 2,305 states requires at least 4,618 letters, exceeding the proposed 4,608.
+In the 20,481-state automaton of \cite{old}, exactly 210 binary words
+of minimum length $45{,}863$ avoid the designated state.
+\end{theorem}
+
+\section{Two clocks and a short read window}\label{sec:clocks}
+
+Take integers $K\ge 2$, $U=2^K$, and positive integers $m,T,D$
+satisfying $U\mid m$, $m\mid T$, $m\mid D$, $2m\le T$ and $T+m\le D$.
+Write $\res{x}{d}$ for reduction into $[0,d)$ and put
+$H(x)=\res{\lfloor x/(U/2)\rfloor}{2}$. The states are $q$ and two
+cycles $O_i,G_i$ with indices modulo $D$. Letter $b$ increments both
+cycles and fixes $q$. Letter $a$ sends $q$ to $G_0$, sends $G_T$ to
+$O_0$, and sends all other $G_i$ to $q$. On the outer cycle it acts by
+\[
+ O_i a =
+ \begin{cases}
+ O_{\res{i}{m}}&i\notin[T,T+m),\\
+ q&i=T+j,\quad 0\le j<m,\quad H(j)=0,\\
+ O_{\res{2j}{m}}&i=T+j,\quad 0\le j<m,\quad H(j)=1 .
+ \end{cases}
+\]
+Here $0\le i<D$. The outer anchors are $O_x$ for $0\le x<m$.
+Write $B=b^Ta$ and $C=b^{T+1}a$.
+
+\begin{lemma}\label{lem:structure}
+The automaton is strongly connected and synchronizing. In addition
+\[
+                 \av(q)\le (K+1)T+K+3+U/2.
+\]
+\end{lemma}
+\begin{proof}
+Rotating an outer state to $O_T$ or a guard to $G_0$ and applying $a$
+reaches $q$. From $q$ we can reach $G_0$ and then $O_0$ using $aB$.
+The clock reaches every state on either cycle.
+
+The gate image $Qa$ consists of the two states $q,G_0$ and all the outer
+anchors. The block $B$ cycles $V=\{q,G_0,O_0\}$. Outside $V$, each
+application of $B$ either enters $V$ or doubles the index modulo $m$.
+Consequently after $aB^K$ every remaining outer index is divisible by
+$U$. Another $B$ puts the image inside $V$. Since
+$VC=\{q,G_0\}$, $\{q,G_0\}B=\{G_0,O_0\}$ and
+$\{G_0,O_0\}C=\{q\}$, the word $aB^{K+1}CBC$ resets to $q$.
+
+For avoidance, instead apply $b^{U/2}a$ immediately after $aB^K$.
+It rotates the outer anchors by $U/2$ and interchanges $q,G_0$.
+All remaining outer indices now have $H=1$. The final $B$ therefore
+avoids $q$. Counting letters in $aB^Kb^{U/2}aB$ proves the bound.
+\end{proof}
+
+Initial clocks permute the full set. Trailing clocks preserve membership
+of $q$. After the first gate $a$, parse the intervening letters into
+blocks $b^t a$ with $0\le t<D$, removing complete periods. A block
+is \emph{expensive} if $|T-t|<m$ and \emph{active} if $t=T$.
+Blocks outside the expensive range rotate the anchors by
+$t$ modulo $m$. Indeed $t+x$ for an anchor $x$ can meet the window
+only in the expensive range. If it wraps around $D$, the wrapped
+index is less than $m$ and $m\mid D$.
+
+An expensive block has parameter $d=T-t$. At anchor $x$ form $y=x-d$.
+If $0\le y<m$ the block \emph{reads}, testing $H(y)$ and doubling on
+a one. Otherwise it \emph{skips}, returning $O_{\res y m}$. Every
+block sends $q$ to $G_0$. Every nonactive block sends $G_0$ to $q$.
+
+\section{Two preimages and the number of cuts}\label{sec:changes}
+
+Temporarily ignore the outcome of every bit test. Double on every read,
+including a read of zero. The resulting \emph{history} records which
+blocks read. To understand its discontinuities, let the starting index
+vary on the real circle $\mathbb R/m\mathbb Z$. In the shifted coordinate
+$z=\res{x-d}{m}$ the skipped arc is
+\[
+ I_d=
+ \begin{cases}
+ [m-d,m)&d>0,\\
+ [0,-d)&d<0,\\
+ \varnothing&d=0.
+ \end{cases}
+\]
+The map is $z\mapsto z$ on $I_d$ and $z\mapsto 2z\bmod m$ off it.
+
+\begin{lemma}\label{lem:two}
+A hypothetical block has at most two preimages of any point. After
+$h$ expensive blocks, interspersed with arbitrary rotations, at most
+$2(2^h-1)$ cuts suffice to make the history constant on each half-open
+arc between successive cuts.
+\end{lemma}
+\begin{proof}
+Rotations are bijections. Outside $I_d$ a desired output has at most
+two doubling preimages. Inside $I_d$ there is also the identity
+preimage, but one of the doubling preimages lies in $I_d$ itself and
+so is unavailable for doubling. For a prefix $[0,-d)$ take half the
+output. For a suffix $[m-d,m)$ represent the output in $[-d,0)$ and
+halve that representative. This proves the first assertion, including
+the endpoints.
+
+For the $(j+1)$st expensive block pull its at most two test endpoints
+back through the first $j$ hypothetical blocks and intervening rotations.
+This contributes at most $2\cdot2^j$ cuts. Keep all earlier cuts.
+On an arc of fixed history the current index depends affinely on the
+start modulo $m$, with positive slope, so no further switch is possible.
+At each cut the value belongs to the arc on its right. This follows
+inductively from the half-open conventions and positive slopes.
+Summing from $j=0$ through $h-1$ gives the bound.
+\end{proof}
+
+\begin{lemma}\label{lem:bit}
+On $U$ consecutive integer starts of fixed history, if there are
+$s\le K$ reads then their $s$ test bits can be prescribed arbitrarily.
+\end{lemma}
+\begin{proof}
+Number the reads $j=0,\ldots,s-1$. Their queries have residues
+$2^j x+c_j$ modulo $m$, since only reads double. The test depends
+only on the residue modulo $U$. Fix the unused low bits first and
+process the queries in decreasing order of $j$. Toggling bit $K-1-j$
+of $x$ adds $U/2$ modulo $U$ to query $j$ and leaves the queries
+of larger index unchanged. This sets the requested bit even in the
+presence of carries. The interval supplies the selected residue.
+\end{proof}
+
+\begin{proposition}\label{prop:lower}
+If $m>(U-2)(U-1)$, then the pair $q,G_0$ is present after every gate
+through the first $K$ expensive blocks. In particular,
+\begin{equation}\label{eq:bounds}
+ (K+1)T-Km+2K+2\ \le\ \av(q)\ \le\ (K+1)T+K+3+U/2.
+\end{equation}
+\end{proposition}
+\begin{proof}
+The initial gate supplies the pair. A preceding $q$ always supplies
+$G_0$, and a nonactive block also supplies $q$ from $G_0$.
+Consider an active block among the first $K$ expensive blocks.
+At most $K-1$ earlier expensive blocks contribute cuts, hence at most
+$U-2$ by Lemma~\ref{lem:two}. Unless there are no cuts, the number
+of arcs on the circle is the number of cuts. With no cuts use the
+whole circle. Since $m>(U-2)(U-1)$, some arc contains $U$ consecutive
+integer starts, allowing wraparound. An active block reads everywhere.
+Prescribe ones on all earlier reads and zero at this block using
+Lemma~\ref{lem:bit}. This trajectory stays on the outer anchors until
+the last read and supplies $q$ there. It may be chosen afresh for
+each active block.
+
+The first loss of $q$ must therefore be at an active block with at
+least $K$ earlier expensive blocks. The first gate costs one, each
+earlier expensive block costs at least $T-m+2$, and the active block
+costs $T+1$. This and Lemma~\ref{lem:structure} give \eqref{eq:bounds}.
+\end{proof}
+
+\begin{example}\label{ex:written}
+Take $K=4$, $m=224$, $T=8m$ and $D=9m$. Then $224>14\cdot15$,
+the number of states is $2D+1=4{,}033$, and
+\eqref{eq:bounds} gives $8{,}074\le\av(q)\le8{,}975$.
+\end{example}
+
+\section{Filling the gaps between orders}\label{sec:padding}
+
+\begin{lemma}\label{lem:pad}
+For any $0\le p<2m$ we can add $p$ states to the automaton while
+preserving strong connectivity, synchronization and the entire set
+of words avoiding $q$.
+\end{lemma}
+\begin{proof}
+For each $0\le j<p$ redirect the $a$-edge from $O_j$ to a new state
+$P_j$. Its former target was $O_{\res{j}{m}}$ because $p\le T$.
+Give $P_j$ the same two outgoing edges as that target \emph{after}
+all the redirections. The projection fixing every old state and sending
+$P_j$ to $O_{\res{j}{m}}$ is a surjective morphism. Only $q$ projects to
+$q$, so a word hits $q$ from the new full set exactly when it hits $q$
+from the old one. In particular the old word resetting to $q$ still does so.
+
+The routes from $q$ to both cycles, along the cycles, and back to $q$
+in Lemma~\ref{lem:structure} use no redirected edge. Each new state is
+reached from its source and returns to an old state under $b$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:all}]
+For $n\ge49$ choose the largest $K\ge2$ with
+\[
+ m_K=2^K(2^K-2),\qquad 2(K+1)m_K+1\le n.
+\]
+Set $m=m_K$ and let $D$ be the greatest multiple of $m$ at most
+$(n-1)/2$. Put $T=D-m$. We have $D\ge(K+1)m$ and
+$0\le n-2D-1<2m$, so Lemma~\ref{lem:pad} applies.
+The hypothesis of Proposition~\ref{prop:lower} holds.
+Since the choice of $K$ is maximal,
+$\log_2 n=2K+O(\log K)$, while $m/D\le1/(K+1)$ and
+$D=(1/2+o(1))n$. Formula~\eqref{eq:bounds} sandwiches the distance
+between $(K+1)D-(2K+1)m+2K+2$ and
+$(K+1)(D-m)+K+3+2^{K-1}$. Both are $(1+o(1))KD$.
+Thus the achieved ratio tends to $1/4$ along all integer orders.
+Example~\ref{ex:written} proves the finite assertion.
+\end{proof}
+
+\section{A smaller finite check}\label{sec:small}
+
+For $K=4$ take $m=128$, $T=8m$, $D=9m$. We verify the guard-pair
+conclusion directly, since $128$ is too small for the sufficient
+condition in Proposition~\ref{prop:lower}. It is enough to show that an
+active block can receive a zero bit from an outer trajectory when at
+most three earlier expensive blocks occur. We may discard trajectories
+that enter the guard pair. Retaining fewer trajectories only makes
+the required witness harder to find.
+
+The first active block with no earlier expensive block receives every
+anchor. After any first expensive block the surviving outer anchors
+include
+\[
+     S=\{x:0\le x<m,\ \res{x}{32}\in\{16,18,\ldots,30\}\}.
+\]
+The program checks this inclusion for all $255$ first parameters.
+It tests $S$ directly, and also after one or two more expensive blocks.
+In detail, put
+\[
+ f_d(x)=
+ \begin{cases}
+ \res{x-d}{m}&x-d\notin[0,m),\\
+ \res{2(x-d)}{m}&0\le x-d<m,\ H(x-d)=1,\\
+ \bot&\text{otherwise}.
+ \end{cases}
+\]
+Drop $\bot$ from each image. Form $S'=f_{d_2}(S+r_1)$ and then
+$S''=f_{d_3}(S'+r_2)$ with rotations modulo $m$. For each of
+$S,S',S''$ the admissible final rotations would be
+\[
+             \bigcap_{x\ \mathrm{in\ the\ set}}
+                 \{0\le r<16:H(x+r)=1\}.
+\]
+The intersection is empty in every case. The calculation in
+\record{small.cpp} uses one bit per rotation. It checks all
+$32\cdot255\cdot128\cdot255=266{,}342{,}400$ choices for $S''$.
+Here $r_1$ needs only 32 values by periodicity of $S$, while $r_2$
+ranges over all 128 rotations. The proof of
+Proposition~\ref{prop:lower} now gives $4{,}618$ on $2{,}305$ states.
+This proves the first assertion of Theorem~\ref{thm:exact}.
+
+\section{The shortest words of the original example}\label{sec:original}
+
+We return to $K=4$, $m=512$, $T=9{,}216$ and $D=10{,}240$.
+The table in \cite{old} numbers $q$ first, then the outer cycle, then
+the guard cycle, starting at zero. Here is a word in clock exponents,
+each exponent $t$ denoting $b^t a$.
+\begin{equation}\label{eq:word}
+       0,\quad9200,\quad1,\quad9183,\quad2,\quad9151,\quad3,\quad9098,\quad9216 .
+\end{equation}
+The word uses 45,854 clocks and nine gates. Its full image is
+\[ \{1,277,305,505,509,511,10241\}. \]
+Replacing $9098$ by $9097$
+sends state $32$ to $0$. We next exclude all shorter words.
+
+\subsection{Normal form}
+A shortest word has no leading or trailing clocks and uses no complete
+clock period. Six expensive blocks would cost at least
+$1+6\cdot8706>45{,}863$, while four are insufficient by
+Proposition~\ref{prop:lower}. The fifth must be active and end the
+word. Before that block the guard pair is always present, so a string
+of ordinary blocks has exactly the effect of its aggregate rotation
+on the image. The unique shortest realization of rotation $r$ modulo
+$m$ costs $c(r)=r+\ind{r>0}$, namely $R(r)=b^r a$ for $r>0$ and
+the empty word for zero. Before the first expensive block the full
+anchor set is rotation invariant. Before the last one only rotation
+modulo 16 matters. Thus every shortest word has a unique description
+\[
+ a E_1 R(r_1) E_2 R(r_2) E_3 R(r_3) E_4 R(r_4) B,\qquad
+ E_i=b^{T-d_i}a ,
+\]
+where $|d_i|\le511$, $0\le r_1,r_2,r_3<512$, $0\le r_4<16$.
+Set $r_0=0$, $g_i=d_i-r_{i-1}$. The saving over $1+5(T+1)=46{,}086$
+is
+\begin{equation}\label{eq:saving}
+        \sum_{i=1}^4 g_i-\sum_{i=1}^3\ind{r_i>0}-c(r_4).
+\end{equation}
+We enumerate all descriptions saving at least 223.
+
+\subsection{A forbidden run}
+Include $R(r_{i-1})$ with block $E_i$ when following a trajectory,
+so the query at anchor $x$ is $y=\res{x+r_{i-1}}m-d_i$.
+In the hypothetical history let $H_j(x)$ be the sequence of
+read/skip decisions from block $j$ through block 4 on input $x$,
+with $H_5$ empty. Put $L_i=16\cdot2^{i-1}$.
+
+\begin{lemma}\label{lem:forbidden}
+Suppose $|d_j|\le256$ for $j<i$. In an avoiding description,
+the skipped output arc $I_{d_i}$ cannot contain $L_i$ consecutive
+integers on which $H_{i+1}$ is constant.
+\end{lemma}
+\begin{proof}
+Temporarily force the first $i-1$ expensive blocks to read the
+shifted residue everywhere. Keep only bit-one outcomes, doubling
+each. After $j$ such blocks this ideal outer set has period
+$16\cdot2^j$. Translation and intersection with a period-16 mask
+preserve the old period, and doubling gives the claimed new one.
+
+At every step the actual outer set contains the ideal set. In fact,
+before a forced read the two shifted positions $z$ and $z+256$ modulo
+512 occur together by periodicity. They have the same test bit and
+double to the same index. A skipped arc of length at most 256 cannot
+cover both, so every ideal output can be produced by an actual read.
+
+Start the forced prefix at anchor $x$. The proposed skipped output at
+block $i$ has the form $2^{i-1}x+c$ modulo 512. For each residue of
+$x$ modulo 16, varying its lift advances this output by $L_i$.
+As $L_i\mid512$, the proposed interval therefore supplies one such
+lift for every residue. On the common subsequent history the queries
+of the forced prefix, the later reads and the last active block have
+the same successive powers of two as in Lemma~\ref{lem:bit}.
+There are at most four queries since block $i$ skips. Prescribe ones
+until the final zero. The corresponding ideal prefix survives, hence
+the actual set contains its output. This anchor follows the proposed
+skip and subsequent readings to $q$, a contradiction.
+\end{proof}
+
+On an interval traversed once, the $4-i$ subsequent hypothetical
+blocks make at most $2(2^{4-i}-1)$ cuts by Lemma~\ref{lem:two}.
+There are at most $2^{5-i}-1$ pieces. Each can contain at most
+$L_i-1$ skipped positions. Successively applying
+Lemma~\ref{lem:forbidden} gives
+\begin{equation}\label{eq:caps}
+ (|d_1|,|d_2|,|d_3|,|d_4|)\ \le\ (225,217,189,127)
+\end{equation}
+componentwise. Each bound justifies the prefix assumption for the next.
+
+\subsection{Two adjacent blocks}
+The following test depends only on the suffix. It lets us discard
+most suffixes before trying the earlier blocks.
+
+\begin{lemma}\label{lem:saving}
+Consider an avoiding description as in Section~6.1. Let a run of consecutive positive integers end at $b\le512$.
+\begin{enumerate}
+\item If the run has length $L_i$ and $H_{i+1}(-k)$ is constant there,
+then $d_i\le b-1$.
+\item If $i\ge2$, the run has length $L_{i-1}$, $k>d_i$ throughout
+and $H_{i+1}(-2k)$ is constant, then $d_{i-1}+g_i\le b-1$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For the first assertion, $d_i\ge b$ would place the whole run in
+the skipped suffix of $E_i$, violating Lemma~\ref{lem:forbidden}.
+For the second suppose $d_{i-1}+g_i\ge b$. Then
+\[
+       r_{i-1}<k-g_i\le d_{i-1}
+\]
+on the run. Thus $x=-(k-g_i)$ is in the skipped suffix of $E_{i-1}$.
+At $E_i$ the rotated index is $512-k+d_i$ and the query is $512-k$.
+This is a read with hypothetical output $-2k$ modulo 512. The entire
+run of $x$ has the same subsequent history, again forbidden.
+\end{proof}
+
+\subsection{Enumerating the suffix}
+A bound from a run means its final index minus one. The following
+instructions specify the pruning independently of implementation.
+\begin{enumerate}
+\item For each $(d_4,r_3)$ use a constant 64-run of $H_4(-k)$,
+starting the scan at $k=1$, to get $d_3\le A_3$. Starting just after
+$A_3$, use a 32-run of $H_4(-2k)$ to get $d_2+g_3\le A_{23}$.
+These scans need at most 190 and 94 positions, respectively.
+In each case the traversal covers less than one circle and at most
+two switches occur.
+\item Try $-189\le d_3\le A_3$ and $0\le r_2<512$.
+An initial bound on $d_2$ is
+$A_2=\min(217,A_{23}-g_3)\ge0$. Tighten it with constant 32-runs
+of $H_3(-k)$ beginning the scan at $k=1$.
+\item Put $D_{12}=d_1+g_2$. In the 106 positions after $A_2$,
+$H_3(-2k)$ has at most six switches by Lemma~\ref{lem:two} since
+$2\cdot105<512$. A constant 16-run exists since $106>7\cdot15$.
+Thus $D_{12}\le A_2+105\le322$. Call the tightened bound from a
+16-run $A_{12}$.
+\end{enumerate}
+By \eqref{eq:saving} the necessary condition is
+\[
+       A_{12}\ge D_{12}\ge N+\ind{r_1>0}+c(r_4),
+       \qquad N=223-g_3-g_4+\ind{r_2>0}+\ind{r_3>0}.
+\]
+In particular $D_{12}+g_3\le A_{23}+105$. This and
+$D_{12}\le322$ justify the earlier loop exits in the program.
+In the accelerated scan one can jump by any number of positions for
+which the input to each tested block crosses neither zero nor
+$\res d{512}$. These jumps can split a constant run further, but each
+bound actually applied uses a full run.
+
+For each surviving suffix, a constant 16-run of $H_3(-2k)$ starting
+at a positive $k$ and ending by $N$ forces $d_2\ge k$ by
+Lemma~\ref{lem:saving}(2). The programs check that such a run exists,
+$N>A_2$, and $d_3,d_4>0$ in every remaining case. They stop with an
+error if any of these facts fails. In both runs the least resulting
+lower bound on $d_2$ was 18 and the least $N-A_2$ was 2. In particular all $d_i$ are positive
+and $d_1>r_1$.
+
+\subsection{Counting words without identifying rotations}
+The exact outer image after $E_1$ consists of the period-32 set $S$
+from Section~\ref{sec:small}, now on 512 positions, together with the
+last $d_1$ anchors. The read part is exactly $S$ by the paired-preimage
+argument, and the skipped part gives the suffix. After rotation by
+$r_1$ the additional positions form
+\[
+          [0,r_1)\ \cup\ [512-(d_1-r_1),512).
+\]
+All four nonfinal expensive blocks are nonactive. Once a trajectory
+enters the guard pair it cannot produce $q$ at the final gate.
+For each $d_2$ in its remaining range, propagate masks of admissible
+$r_4$ backwards through $E_4,E_3,E_2$ and the intervening rotations.
+A trajectory entering the pair admits every final rotation.
+An outer trajectory ending at $x$ admits exactly those $r_4$ with
+$H(x+r_4)=1$.
+
+Intersect the masks on $S+r_1$ and on both displayed intervals.
+For each surviving $r_4$, enumerate
+\[
+   N-d_2+\ind{r_1>0}+c(r_4) \ \le\ d_1-r_1\ \le\ 225-r_1.
+\]
+As the tail grows its mask can only lose bits. Test every admissible
+$r_1$, even when two rotations give the same periodic part.
+The following totals were obtained from \record{search.cpp}.
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Stage & Count\\
+\midrule
+$(d_4,r_3)$ after the first cost bound & 9,089\\
+$(d_4,r_3,d_3)$ after the second cost bound & 2,074,889\\
+Four-parameter suffixes visited & 243,731,273\\
+Suffixes passing the interval tests & 210,402\\
+Extensions by $d_2$ & 941,304\\
+Words shorter than 45,863 & 0\\
+Words of length 45,863 & 210\\
+\bottomrule
+\end{tabular}
+\end{center}
+In a second implementation, \record{scalar.cpp}, the run tests advance
+one position at a time and trajectories are checked individually.
+For fixed other parameters it tests the least eligible $d_1$ and, if
+successful, checks the next tail position to exclude any improvement.
+Both programs give the same list after sorting. Direct replay of its
+210 distinct entries against the two published transition rows verifies
+avoidance in every case. The unique shortest-word normal form and the
+zero count below the cutoff prove the remaining assertion of
+Theorem~\ref{thm:exact}.
+
+\section{Verification and scope}
+
+The \href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/05-state-avoidance/minimum}{companion directory}
+contains the exponent lists, the two searches, the smaller check, and
+\record{word.py}. The latter checks the stored table digest and the
+transition rule before replay. Its failure trace gives a starting state
+ending at $q$. To reproduce the count, compile the C++17 programs,
+compare the sorted outputs of \texttt{search -{}-words} and
+\texttt{scalar} with \texttt{shortest.txt}, and run
+\texttt{python3 word.py -{}-catalog}.
+
+The two searches share the mathematical reduction. The Lean proof
+in \cite{old} certifies the earlier $43{,}531$ lower bound and the
+counterexample on the original table. The new finite statements
+rely on the proofs and computations here. Our method exploits the
+particular read window. General shortest-reset algorithms such as
+\cite{sz} address a different objective. The smallest counterexample,
+the sharp constant and the optimal order of growth of $A_2(n)$
+remain outside these results.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{old}
+N.~Abdul-Hadi, \emph{Superlinear state avoidance in binary synchronizing
+automata}, preprint, November 29, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/tree/49c067689fc8766c78c07ae515f882a9720fcf30/problems/05-state-avoidance}{Fixed manuscript, transition table and proof sources}.
+\bibitem{fsv}
+R.~Ferens, M.~Szyku\l a and V.~Vorel, \emph{Lower bounds on avoiding thresholds},
+MFCS 2021, LIPIcs \textbf{202} (2021), 46:1--46:14.
+\href{https://doi.org/10.4230/LIPIcs.MFCS.2021.46}{doi:10.4230/LIPIcs.MFCS.2021.46}.
+\bibitem{kks}
+A.~Kisielewicz, J.~Kowalski and M.~Szyku\l a, \emph{Experiments with
+synchronizing automata}, CIAA 2016, LNCS \textbf{9705} (2016), 176--188.
+\href{https://doi.org/10.1007/978-3-319-40946-7_15}{doi:10.1007/978-3-319-40946-7\_15}.
+\bibitem{s18}
+M.~Szyku\l a, \emph{Improving the upper bound on the length of the shortest
+reset word}, STACS 2018, LIPIcs \textbf{96} (2018), 56:1--56:13.
+\href{https://doi.org/10.4230/LIPIcs.STACS.2018.56}{doi:10.4230/LIPIcs.STACS.2018.56}.
+\bibitem{s26}
+M.~Szyku\l a, \emph{Synchronizing automata: Open problems},
+EPTCS \textbf{451} (2026), 33--47.
+\href{https://arxiv.org/abs/2608.24245v2}{arXiv:2608.24245v2}.
+\bibitem{sz}
+M.~Szyku\l a and A.~Zyzik, \emph{An improved algorithm for finding the
+shortest synchronizing words}, ESA 2022, LIPIcs \textbf{244} (2022), 85:1--85:15.
+\href{https://doi.org/10.4230/LIPIcs.ESA.2022.85}{doi:10.4230/LIPIcs.ESA.2022.85}.
+\end{thebibliography}
+\end{document}

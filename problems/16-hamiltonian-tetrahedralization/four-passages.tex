@@ -1,0 +1,1605 @@
+\documentclass{amsart}
+\usepackage{amsmath,amssymb,booktabs,microtype,tikz}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\aff}{aff}
+\newcommand{\T}{\mathcal T}
+\newcommand{\R}{\mathbb R}
+\newcommand{\relint}{\operatorname{relint}}
+
+\title[Four contacts in tetrahedralizations]{Rigidity of four boundary
+contacts in tetrahedralizations of convex three-polytopes}
+\author{Nazeeh Abdul-Hadi}
+\date{December 14, 2026}
+\subjclass[2020]{Primary 52B45, 05C45. Secondary 52B10, 05C70}
+\keywords{Tetrahedralization, dual graph, Hamiltonian path,
+disjoint paths, convex polytope}
+\begin{document}
+\begin{abstract}
+Let a convex three-polytope admit a tetrahedralization on its
+vertices with tree dual. Mark four triangular facets. We ask
+how two disjoint paths covering the dual can pair the marks when
+the tetrahedralization and the subdivisions of the polygonal facets
+may vary. There is always a pairing if the polytope has at least
+five vertices. We characterize exactly when it is unique, in
+polynomial time and on the given realization. The obstructions
+include two fans, two polygonal facets meeting along an edge, and
+a family with arbitrarily many vertices on a plane through the
+interior. One exceptional configuration on nine vertices has 597
+tetrahedralizations. The proof uses a separating tetrahedron in
+an arbitrary filling, local changes across full sections, and
+finite sign calculations on at most nine vertices. We apply the
+criterion to joining two prescribed dual cycles through a tree of
+tetrahedra.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A \emph{mesh} of a convex three-polytope $Q$ is a collection
+of tetrahedra with positive volume, using only vertices of $Q$,
+covering $Q$ and meeting face to face. Its \emph{dual} has a
+vertex for each tetrahedron, called a \emph{cell}, and an edge
+for each common triangular face. A basic question is whether
+every convex three-polytope has a mesh whose dual has a
+Hamiltonian path~\cite{topp}. A difficulty in inductive approaches
+is that even when smaller pieces have spanning traversals, their
+endpoints may not permit a splice.
+
+We mark four distinct triangular facets, the \emph{contacts}.
+A \emph{routing} is a pair of disjoint paths covering the vertices
+of the dual, with each path joining the owners of two of the
+contacts. Each contact is used once. A one-cell path has two
+contacts at that cell. We call the contacts \emph{rigid} when
+exactly one of the three pairings can occur, and \emph{switchable}
+when at least two can occur. We range over \emph{all} meshes,
+including all choices of diagonals on polygonal facets.
+
+A \emph{tree mesh} is a mesh with tree dual. In a simplicial
+polytope this is a stacking triangulation. We allow polygonal
+facets throughout. A \emph{true} facet or edge is a face of the
+polytope before triangulation. Vertices are \emph{cofacial}
+if they lie on a common facet.
+
+\begin{theorem}\label{main}
+Let $Q$ have at least five vertices and admit a tree mesh.
+Every four contacts admit a routing. They are rigid if and only if
+one of the five descriptions in Section~\ref{list} applies.
+Both the tree mesh hypothesis and rigidity can be decided in
+polynomially many arithmetic operations and comparisons.
+\end{theorem}
+
+The tree mesh in this theorem supplies an initial decomposition.
+The exclusion in a rigid case applies even to meshes retaining
+none of its interior triangles. There is no general position
+assumption. In one of the cases the distinction between a
+supporting plane and an interior plane is essential.
+
+\begin{corollary}\label{splice}
+Suppose a mesh of a convex three-polytope is cut along interior
+triangles of the mesh that are full sections. Suppose the pieces
+are two convex regions with specified Hamiltonian dual cycles
+and a possibly empty tree of individual tetrahedra. The two
+regions are leaves of the resulting tree of pieces. On each cycle remove the
+cell at the cut, keeping the resulting exterior path and its two
+contact triangles fixed. There is a polynomial test for joining
+the two paths into a single Hamiltonian dual cycle by remeshing
+the intervening region and the two removed cells.
+\end{corollary}
+
+Indeed, the only exterior data for this operation are the contacts
+and the pairing given by the two paths. The interior pairing
+must differ from it. The union of two matchings on four objects is
+a four-cycle exactly when the matchings differ. Section~\ref{tree}
+justifies the geometric hypotheses for this test. Throughout, a full section is a triangle on
+three vertices of the solid, equal to its intersection with a
+plane cutting its interior. Its sides may be
+diagonals of true facets.
+
+\subsection*{Related work}
+Arkin, Held, Mitchell and Skiena~\cite{arkin} studied Hamiltonian
+triangulations for rendering. Chin, Ding and Wang~\cite{chin}
+gave examples excluding pulling from every vertex.
+Escalona, Fabila-Monroy and Urrutia~\cite{esc} considered
+Steiner points and used a degree-three restoration in general
+position. Tree restoration, the simple-polytope and two-plane
+constructions, and an obstruction to two particular splices
+at a marked section appear in~\cite{notes}. Results for prescribed
+ends and for cycle covers appear in~\cite{marked,cover}.
+
+The four-contact theorem in~\cite{sections} treats the case of no
+four coplanar vertices. Its two configurations are the origins of
+(I) and (II) below. That paper also considers joining several
+cycles through one tetrahedron at sections with true edges.
+Here even the two-fan test changes on a polygonal boundary.
+In addition to treating arbitrary internal coplanarities we allow
+boundary diagonals to change. In particular, two contacts rigidly
+paired to one another need not even have a common edge.
+
+\section{The five configurations}\label{list}
+
+We write $abc$ for the closed triangle with those vertices and
+use the same convention for edges and tetrahedra. A \emph{fan}
+at a boundary edge in a mesh consists of the cells containing
+the edge, in order around it. We use a tree mesh $\T$ in the
+following descriptions. Finding \emph{any} such mesh satisfying
+a description suffices for rigidity. Section~\ref{tree} specifies
+one mesh that suffices to test all the descriptions.
+
+\subsection*{(I) Two disjoint edges}
+The contacts are the two facets at each of $ab,cd$, with all four
+vertices distinct. Their fans cover $\T$ and share $J=abcd$.
+For every vertex $u$ of the $ab$ fan outside $J$ and every vertex
+$v$ of the $cd$ fan outside $J$, require
+\begin{equation}\label{testI}
+   abv\cap cdu\ne\varnothing
+      \quad\text{or}\quad u,v\text{ are cofacial}.
+\end{equation}
+The pairing is by edges. The second alternative can be needed
+even on six vertices.
+
+\subsection*{(II) Two edges with a common end}
+The contacts are the two facets at each of $px,py$.
+The fans cover $\T$, have no common cell and meet across $pab$
+between $pabx,paby$. The triangles $abx,aby$ are true facets.
+The continuations of the fans across
+\[
+                    pax,\quad pbx,\quad pby,\quad pay
+\]
+are called arms. No opposite pair in this list has two nonempty
+arms. Require
+\begin{equation}\label{testII}
+       xy\cap abw\ne\varnothing
+            \qquad\bigl(w\in V(Q)\setminus\{a,b,x,y\}\bigr).
+\end{equation}
+The pairing is by edges.
+
+\subsection*{(III) Two base polygons}
+The only facets missing some vertex $p$ are two polygons $U,V$
+sharing an edge $ab$. The contacts are the four facets at
+$pa,pb$. The pairing joins the two on the $U$ side to each
+other, and similarly on the $V$ side. See Figure~\ref{basefig}.
+The two polygons may be triangles.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[scale=.96,every node/.style={font=\small}]
+\coordinate (a) at (-2.1,0);
+\coordinate (b) at (2.1,0);
+\coordinate (c) at (-1.35,1.05);
+\coordinate (d) at (.1,1.38);
+\coordinate (e) at (1.44,1);
+\coordinate (f) at (1,-1.12);
+\coordinate (g) at (-1.23,-.96);
+\draw (a)--(b) (a)--(c)--(d)--(e)--(b)--(f)--(g)--cycle;
+\draw[very thick] (c)--(a)--(g) (e)--(b)--(f);
+\node[left] at (a) {$a$};
+\node[right] at (b) {$b$};
+\node at (0,.65) {$U$};
+\node at (0,-.54) {$V$};
+\begin{scope}[xshift=6.1cm]
+\coordinate (O) at (0,0);
+\coordinate (a0) at (1.2,-1.25);
+\coordinate (a1) at (2.4,-.93);
+\coordinate (a2) at (2.95,-.36);
+\coordinate (a3) at (3.02,.39);
+\coordinate (a4) at (2.37,1.05);
+\coordinate (a5) at (1.06,1.25);
+\draw (O)--(a0)--(a1)--(a2)--(a3)--(a4)--(a5)--cycle;
+\foreach \i in {1,2,3,4}\draw[thin] (O)--(a\i);
+\draw[very thick] (a1)--(a2) (a3)--(a4);
+\node[left] at (O) {$O$};
+\foreach \i/\s in {0/below,1/below,2/right,3/right,4/above,5/above}
+  \node[\s] at (a\i) {$w_{\i}$};
+\end{scope}
+\end{tikzpicture}
+\caption{Left, the projection from $p$ in (III). The four thick
+sides carry the contacts. Right, the planar section in (IV)
+without extra cells. Each thick side carries two contacts, one
+at each pole.}
+\label{basefig}
+\end{figure}
+
+\subsection*{(IV) A planar rim}
+Here $Q$ is simplicial. There are poles $0,1$ and coplanar
+vertices $w_0,\ldots,w_m$ with $m\ge3$. The cells
+\[
+                  01 w_k w_{k+1}\qquad(0\le k<m)
+\]
+belong to $\T$. Mark the faces at both poles on each of two
+different rim edges $E_i,E_j$, where $E_k=w_kw_{k+1}$. With
+just these cells there are no further tests. The pairing is
+by rim edges.
+
+We allow up to two additional cells, each attached to a different
+one of the four marked faces. Move the mark across such a cell
+to the face on the same rim edge through the new vertex, called a
+tip. There are no other cells. The pairing is still by rim edges.
+For each tip $u$ rename its pole $0$ and read the rim in the
+direction making its edge $E_i$ precede the other edge $E_j$.
+Use oriented volume determinants
+\[
+ [abcd]=\det(v_b-v_a,v_c-v_a,v_d-v_a)
+\]
+with $v_a$ the point of label $a$, reversing \emph{all} signs if
+necessary to give $[01w_0w_1]>0$. Require
+\begin{gather}
+ i\le1,\qquad j=m-1,\qquad j-i\le2,\label{position}\\
+ [1 w_k w_{k+2} u]\ge0\qquad(0\le k\le i).\label{tips}
+\end{gather}
+Use the renaming and orientation separately for each tip.
+If two tips are on different edges, they must be at the same
+pole. Then $m=3$ by~\eqref{position}, and we require also
+\begin{equation}\label{twotips}
+                [w_0 w_3 u v]=[w_1 w_2 u v]=0 ,
+\end{equation}
+where $u,v$ are the tips. In particular all cases with tips have
+at most nine vertices.
+
+\subsection*{(V) Opposite poles}
+The polytope is simplicial. The mesh consists of
+$abxz$, $abzw$ and $abwy$, with $x,z,w,y$ coplanar. The contacts and
+their pairing, up to relabeling, are
+\[
+                       (abx,axz),\qquad(aby,bwy).
+\]
+
+\section{Tree meshes and the geometry of a replacement}\label{tree}
+
+Every interior edge of a mesh has a circular link and hence gives
+a cycle in the dual. Every interior triangle of a tree mesh
+therefore has its three sides on the boundary. Such a triangle
+is a full section. Supporting planes along its sides restrict
+its plane to the three half-planes bounding the triangle.
+Conversely, the sides of a full section lie on the boundary.
+The plane of a full section contains no other vertex, by
+extremality. The dual edge across it separates the two sides.
+
+\begin{lemma}\label{local}
+Suppose a region is assembled from cells along a tree of full
+triangular sections of the ambient convex polytope. The union is
+convex. Every polygonal facet of the union with at least four
+vertices lies on a supporting plane of the ambient polytope.
+\end{lemma}
+\begin{proof}
+When two convex portions meet across a section, any segment
+joining them passes through the section and hence stays in their
+union. This proves convexity by induction. For a coplanar pair of
+neighboring boundary triangles, their cells are distinct. Their
+common edge belongs to every section between the two cells and
+is a boundary segment of the ambient polytope. A supporting plane
+at an interior point of this diagonal contains the quadrilateral,
+as is seen by taking the crossing of the diagonals. This proves
+the second assertion.
+\end{proof}
+
+In particular, a face with a continuation into another cell is
+a true triangle of the assembled region. Lemma~\ref{local} applies
+also to changed end cells as long as the sections being used
+survive. It proves Corollary~\ref{splice}, since the region there
+has a tree mesh, the two exterior paths use four such triangles,
+and any change on a polygonal wall is on the ambient boundary.
+One compares the exterior matching to the rigid pairing when
+there is one. Here and below we keep the mesh outside a replacement fixed.
+
+\subsection{Selecting the tree}
+Attach a leaf to the dual of a tree mesh at the owner of each
+contact. Take the minimal subtree on the four new leaves. Either
+it has one junction of degree four or it has two junctions of
+degree three. All its other cells have degree two in the subtree.
+Between two junctions we call the intervening cells \emph{spares}.
+An arm runs from a junction to a leaf. Its length is the number
+of intervening cells, possibly zero. We select $\T$ by maximizing,
+lexicographically, the numbers of interior sections with
+\begin{enumerate}
+\item two contacts on each side,
+\item at least one contact on each side.
+\end{enumerate}
+The first score is zero for a single junction and one plus the
+number of spares otherwise. The second is the number of cells
+in the minimal subtree minus one.
+
+\begin{proposition}\label{dp}
+The two scores can be optimized simultaneously in the indicated
+order in polynomial time in the real arithmetic model.
+\end{proposition}
+\begin{proof}
+Compute the facets and cofacial pairs by supporting-plane tests.
+Root at one of the marked facets. A subproblem is a specified side
+of a triangle whose three edges are boundary segments. Only the
+root and full cuts will need nonempty subproblems. For a triangle
+$ijk$ choose a fourth vertex $u$ strictly on the required side,
+cofacial with each of $i,j,k$. The cell $uijk$ has all six edges
+on the boundary. Across each of its other three faces take the
+subproblem on the far side, with empty portions contributing
+nothing.
+
+To verify this recurrence, every face with points strictly beyond
+it is a full section. A point in the solid cannot be strictly
+beyond two faces of the cell. Otherwise joining it to the opposite
+vertex of one of those faces would intersect the plane of that
+face outside the triangle, by the other negative barycentric
+coordinate. The portions cut off at the three faces are therefore
+independent and give exactly the remaining region. Each new
+nonempty side has fewer vertices than the preceding subproblem,
+counting the vertices in its closing triangle. A true marked
+triangle lies on just one side of each cut, so both scores are
+additive if we credit each cut when made. All possible root cells
+in a tree mesh are considered. Conversely the feasible choices
+assemble into a tree mesh. There are at most $2\binom{n}{3}$
+subproblems with at most $n$ choices each, all with polynomial
+tests. The root is infeasible precisely when no tree mesh exists.
+\end{proof}
+
+\subsection{Transfers}
+At a face $F$ of a cell label each other face by its common edge
+with $F$. If a passage uses two of these faces, its \emph{center}
+on $F$ is the common vertex of their labels. The two faces in
+use can be contacts or continuations.
+
+\begin{lemma}\label{transfer}
+Let $uijk,vijk$ meet along a full section $F=ijk$.
+\begin{enumerate}
+\item A passage using two outer faces of one cell can absorb the
+other, unused cell.
+\item If the cells each carry a passage avoiding $F$, the pairing
+can be switched whenever the centers differ or $uv$ hits a side of $F$.
+\item A passage through $F$ with two different outer labels can
+be changed, retaining both outer faces and changing the edge at
+which it leaves its entering face.
+\end{enumerate}
+These operations preserve the indicated outer faces. All other
+faces shared with outside cells are retained.
+\end{lemma}
+\begin{proof}
+A corner hit by $uv$ contradicts extremality. At an interior hit,
+replace the two cells by $uvij,uvjk,uvki$. The three cells are
+pairwise adjacent, indexed by the labels. An outer face belongs
+to the new cell with its label. For (1) or (3) use all three in
+the order with the prescribed ends. For (2) the one common label
+joins its contacts in one cell, leaving the other two cells for
+the second path.
+
+If $uv$ hits $ij$, the two cells form a pyramid over a planar
+quadrilateral. Switch the diagonal $ij$ to $uv$, keeping just the
+two cells indexed by $ik,jk$. Neither face with label $ij$ was
+available as an exit, by Lemma~\ref{local}. Use both cells in
+(1) and (3), or two one-cell paths in (2). For (3), with entry
+$uik$ and exit $vjk$, the edge at the entry changes from $ik$
+to $uk$ in the flat move and to $ui$ in the strict move.
+\end{proof}
+
+Any unused branches of a tree mesh may now be left aside and
+restored by absorption one cell at a time. In particular two
+contacts alone always admit a spanning path, starting with the
+unique tree path between their owners. When shortening a part
+of the tree with four exits, we keep disjoint continuations from
+those exits to the four original contacts. A switch then extends
+to the original contacts. A continuation can be empty. Cells
+left outside the replacement and off the continuations are
+restored at the end through their original sections.
+
+\begin{lemma}\label{arms}
+At the attachment of a nonempty arm, the label used by the arm
+can be changed unless all successive passage faces along it
+contain one common edge and there are no branches off it.
+\end{lemma}
+\begin{proof}
+List the edges where each incoming and outgoing face meet
+within an arm cell. At the first change the two cells have
+different outer labels on their common section. Apply
+Lemma~\ref{transfer}(3). The new edge differs from the preceding
+unchanged edge, so the operation propagates back to the
+attachment.
+
+For a constant list with an extra branch, absorb its first cell.
+At a strict move, say with old contacts $uij,uik$ and branch
+across $ijk$, the order $uvij,uvjk,uvik$ changes the edge from
+$ui$ to $uj$. Propagate this change. A flat move would replace
+one used cell on the arm by two consecutive used cells, exchanging
+a boundary diagonal. The resulting mesh is still a tree mesh
+since it has the same number of cells and the dual is connected
+with the same edge count. The first score is unchanged and the
+second increases, contrary to our choice of $\T$.
+\end{proof}
+
+\subsection{Signed face verification}\label{balance}
+For a short list of cells we will sometimes check a replacement
+by cancellation. Orient each increasing quadruple by its volume
+sign, in one common orientation. A cell of sign $s$ contributes
+the face with sign $(-1)^j s$ on deleting entry $j$, starting
+at zero. Allow no repeated signed face. Cancel opposite copies
+and require the result to be an oriented boundary triangulation
+of the region.
+
+\begin{lemma}\label{valid}
+For nonzero cells on vertices of a convex polytope this check
+proves that the cells form a mesh.
+\end{lemma}
+\begin{proof}
+From a point off all cell faces, count signed crossings on a
+generic ray to infinity. The covering multiplicity is one inside
+and zero outside, by cancellation. This gives disjoint interiors
+and, by closure, coverage. At an interior point of a paired
+triangle the two half-neighborhoods are filled. At an interior
+point of an edge the incident sectors in a transverse plane have
+disjoint interiors. Their rays pair across faces, so they fill a
+circle or the entire wedge between the two boundary rays. In the
+latter case the exterior triangulation supplies both boundary
+rays. Thus no other cell can enter the relative interior of a
+face or edge without containing it. Extremality excludes new
+incidences at a vertex. This proves conformity.
+\end{proof}
+
+\section{One junction and a separating tetrahedron}\label{one}
+
+Let the fourfold junction be $J$. At least one arm is nonempty.
+Replace $J$ and the first cell of any such arm by the strict
+three-cell move. It is strict because all three other faces of
+$J$ are used or have continuations. The label on the arm identifies
+the direction paired with it, using one cell of the new clique.
+The remaining two directions use the other two cells. This gives
+a routing. If all choices give the same pairing, the corresponding
+pairs of faces of $J$ meet along opposite edges $ab,cd$.
+By Lemma~\ref{arms} the arms must be parts of the fans on those
+edges with no additional branches. Thus $J=abcd$ and the two
+fans cover $\T$. We determine exactly when there is a switch.
+
+Write the barycentric coordinates relative to $J$ as subscripts.
+Choose an arm on each edge, relabeling within the two pairs so
+their attachment faces are $abc,acd$. Call their additional
+vertices $u$ and $v$, respectively, with one choice on each arm.
+All coordinates of $u$ except $u_d$ are positive and $u_d<0$.
+Indeed each other face of $J$ is a true contact or a full cut,
+and the vertex is on its inner side. Similarly $v_b<0$ and the
+other entries of $v$ are positive. Put
+\[
+                       D(u,v)=u_a v_c-u_c v_a .
+\]
+Then $abv$ meets $cdu$ exactly when $D(u,v)\ge0$. In fact
+\[
+            s u+\gamma c+\delta d=t v+\alpha a+\beta b
+\]
+has a solution with $s,t>0$ and all other coefficients nonnegative
+precisely when $v_a/u_a\le s/t\le v_c/u_c$ is possible. Normalize
+the common sum of coefficients. Conversely any intersection gives
+such a solution, since neither $s$ nor $t$ can vanish.
+
+The ratios $u_a/u_c$ and $v_c/v_a$ are nondecreasing along
+their respective arms outwards. For example, for a later $u'$
+the segment $du'$ meets the full section $abu$, giving
+$u'=\alpha a+\beta b+\rho u-\epsilon d$ with
+$\alpha,\beta\ge0$, $\epsilon>0$ and $\rho>0$ by the $c$ coordinate.
+Also $u,v$ are cofacial exactly when $acuv$ is flat. To see this,
+the segment $uv$ enters and leaves $J$ through $abc,acd$.
+Its $a,c$ coordinates are positive. It can stay on the boundary
+only by meeting $ac$, and this happens just when its $b,d$
+coordinates vanish simultaneously. A supporting plane at the
+crossing contains $a,c,u,v$. Each earlier vertex on either
+chosen arm then also lies in this plane. For instance, the segment
+from $a$ to $u$ lies in the plane, and in the base facet the
+triangles from $a$ along the arm fill the intervening polygon.
+More explicitly, at $a$ the ray toward $u$ lies on the same
+straight side of the vertex figure as the rays toward $c$ and $v$.
+The boundary chain from $c$ through the intermediate arm vertices
+to $u$ avoids $b$ and $d$, so it lies on that side.
+
+\begin{proposition}\label{Dpos}
+If~\eqref{testI} fails, a switch is possible.
+\end{proposition}
+\begin{proof}
+Choose a failing pair in the two arms with the sum of its positions
+minimal. If both are first vertices, $abcu,abcd,acdv$ form a
+three-cell fan with poles $a,c$. Its walls are triangular. The
+only possible additional flat wall would join the two ends along
+$ac$, excluded by the choice of the pair. In detail, any other
+flattening would involve an exit or the faces $bcu,adv$, which
+do not share an edge with one another. The two paths
+\[
+               (aubv,acuv,cudv),\qquad (abdv,ubdv,cubd)
+\]
+give the switch of~\cite[Section~4]{sections}. The volume sign
+choosing these orders is $D(u,v)<0$, which keeps $ubdv$
+nonflat.
+
+Otherwise every earlier pair in the coordinatewise order still
+has negative $D$, so must be cofacial. Both vertices cannot be
+later than first, since then the planes through $a,c$ and the
+two earlier pairs agree on the two first vertices. Suppose
+the chosen pair is $w,v$ with $v$ first, and let $u$ immediately
+precede $w$. The polygon in the plane of $a,c,u,v$ contains
+all the earlier sites of the $u$ arm. Retriangulate its portion
+from $c$ to $u$, using the triangle $acu$ at $ac$, and cone this
+portion from $b$. The unused triangles beyond $cu$ can be restored
+through $bcu$, a full section when present. This leaves
+\[
+                   abcd,\quad abcu,\quad acdv,\quad abuw .
+\]
+The contacts in this region are $abw,abd$ and $bcd,cdv$.
+Use the two paths
+\begin{equation}\label{seven}
+       (abvw,auvw,duvw,cduv),\qquad
+       (abdv,bdvw,bduw,bcdu).
+\end{equation}
+
+Here is a sign check including possible additional flat walls.
+In homogeneous coordinates relative to $J$ rescale positively to
+write
+\[
+ u=(A,1,C,-\lambda),\qquad v=(B,-1,E,\lambda),\qquad
+ w=\alpha a+\beta b+\rho u-\epsilon c.
+\]
+The equal and opposite last entries follow from the plane $acuv$.
+The first five parameters $A,B,C,E,\lambda$ are positive, and
+$AE<CB$. The cut $abu$ gives $\alpha\ge0$, $\rho,\epsilon>0$
+and $\beta>0$, since $w$ is off the plane $acuv$. Normalizing
+the sign at $abcd$ to be positive, the four old signs in the
+displayed order are $+,-,-,-$. The signs in~\eqref{seven} in
+the displayed orders are
+\[
+                       -,+,-,-\qquad -,-,+,- .
+\]
+For $bdvw$ use $D(w,v)<0$, and for $duvw$ the $abc$ minor on
+$u,v,w$ is
+\[
+        \epsilon(A+B)-\beta(AE-CB)+\alpha(C+E)>0.
+\]
+The other signs follow directly by expansion. The two signed
+boundaries agree by cancellation, with no repeated signed face.
+Lemma~\ref{valid} gives the claimed switch.
+\end{proof}
+
+The converse needs a different argument from the one for
+simplicial polytopes. Even disjoint triangles $abv,cdu$ can now
+be present in a filling without allowing the paths to cross.
+
+\begin{proposition}\label{separator}
+Under~\eqref{testI}, every mesh has a cell that every dual path
+from an $ab$ contact to a $cd$ contact must visit.
+\end{proposition}
+\begin{proof}
+Fix the new mesh. In the original fan on $cd$ let the two chains
+start with $a,b$ and run out along their respective arms. We
+maintain a mesh edge $pq$, initially $ab$, with $p,q$ respectively
+on these chains. The tetrahedron $K=pqcd$ is positive in the
+orientation of $J$. Indeed the two rays to $p,q$ about $cd$
+are in their original strict angular order, with total angle less
+than $\pi$ since $cd$ is a true edge. Thus
+\[
+             M=\begin{pmatrix} p_a&q_a\\p_b&q_b\end{pmatrix}
+\]
+has positive determinant, positive diagonal and nonpositive
+off-diagonal entries. Its inverse is entrywise nonnegative with
+positive diagonal.
+
+Use superscripts $K$ on coordinates relative to $K$. In the link
+of $pq$ look for a face $pqh$ with $h_c^K,h_d^K\ge0$ and a
+negative coefficient on $p$ or $q$. Suppose $h_p^K<0$.
+Then $h_q^K>0$, for otherwise $pqh$ meets the disjoint mesh edge
+$cd$ by rearranging the barycentric expression. Consequently
+$h_a<0$, so $h$ is on the arm starting at $b$. It is strictly
+later than $q$, by the sign of $h_p^K$ in the angular order
+about $cd$. Advance $q$ to $h$. The edge $ph$ belongs to the
+mesh. The other case advances $p$. This process terminates.
+
+In the final link, no ray lies strictly between the directions
+to $c,d$. Indeed such a ray has both $K$ coordinates at $c,d$
+positive, and a negative coefficient at $p$ or $q$ would give
+another advance, while nonnegative coefficients would violate
+extremality. The same argument excludes a coincidence with
+either end direction except for the vertex itself. Some cell
+$pqxy$ therefore covers the angular interval from $c$ to $d$.
+For clarity, the link sectors tile the angular domain at an
+interior point of $pq$, which includes this interval by convexity.
+The sector containing its interior has angle less than $\pi$.
+In order along it we have
+\[
+        x_c^K>0,\qquad x_d^K\le0,\qquad
+        y_d^K>0,\qquad y_c^K\le0.
+\]
+No further vertex of the original $cd$ fan can be $x$ or $y$.
+For one between $p,q$ the segment $pq$ crosses its full section
+at $cd$, giving both coordinates at $c,d$ nonpositive. For one
+farther out the segment from the opposite end crosses $pcd$ or
+$qcd$, giving both coordinates nonnegative with a negative
+coefficient on $p$ or $q$, an available advance.
+
+Consequently $x,y$ belong to the original $ab$ fan. Their
+$p,q$ coordinates in $K$ are nonnegative by $M^{-1}$. Hence
+$x_c>0$ and $y_d>0$, so $x$ is on the arm starting at $c$
+or is $c$ itself, and likewise for $y,d$. We claim all four
+cross edges between $\{p,q\}$ and $\{x,y\}$ are boundary segments.
+When $p\ne a$ and $x\ne c$ we have
+\[
+       x_c=x_c^K+p_c x_p^K+q_c x_q^K
+          > p_c x_p^K\ \ge\ p_c x_a/p_a .
+\]
+This is $D(x,p)<0$, so~\eqref{testI} gives cofaciality.
+If either site is an original end, the assertion follows from
+the original tree mesh. The other three pairs follow by symmetry.
+
+Finally use coordinates in the actual cell $L=pqxy$. A point
+of $Q$ cannot have negative coordinates on both a member of
+$\{p,q\}$ and one of $\{x,y\}$. A supporting plane on the
+complementary cross edge excludes it. Thus $Q\setminus L$
+is the disjoint union of the two open parts specified by the
+pair in which a negative coordinate occurs. The midpoint of $ab$
+has strictly positive coordinates at $p,q$ in $K$, by $M^{-1}$,
+and nonpositive ones at $c,d$. Changing from $K$ to $L$ preserves
+these signs, with strict positivity at $p,q$. In fact the matrix
+with columns $(x_c^K,x_d^K)$ and $(y_c^K,y_d^K)$ also has positive
+determinant by the sector order, and its inverse is nonnegative
+with positive diagonal. The new $x,y$ coordinates of the midpoint
+are nonpositive and we subtract their nonpositive contributions
+at $p,q$. The midpoint of $cd$ similarly has strictly positive
+coordinates at $x,y$ in $L$. Thus the interiors of cells other
+than $L$ owning contacts of different pairs belong to different
+parts. A dual path avoiding $L$ would connect these parts through
+cell interiors and relative interiors of shared faces. This
+proves the assertion, including the case where $L$ owns a contact.
+\end{proof}
+
+Two disjoint paths crossing between the pairs cannot both use
+this cell. This proves (I).
+
+\begin{example}\label{sixpoint}
+In the order $a,b,c,d,u,v$ take
+\[
+ (20,0,0),\ (0,20,0),\ (0,0,20),\ (0,0,0),\
+ (4,5,16),\ (16,-5,4).
+\]
+Use $abcd,abcu,acdv$ and mark $abu,abd,bcd,cdv$.
+Here $D=-3/5$ and $acuv$ is a supporting quadrilateral.
+The other six boundary triangles of this mesh are true facets,
+as the supporting determinants show. All six fillings, three
+for each diagonal, force the pairing in~(I). Adding
+$w=(4,7,14)$ across $abu$ and moving the first mark to $abw$
+leaves a second supporting quadrilateral $bcuw$ as well as
+$acuv$. Now~\eqref{seven} switches the pairing.
+\end{example}
+
+\section{Two junctions and the cells between them}\label{corridor}
+
+Now suppose the minimal subtree has two junctions. The original
+pairing joins the two arms at each end. The arms can first be
+traversed in their given order. Absorptions into these passages
+cover the rest and give a routing. We seek a switch, that is, two
+paths each joining different ends.
+
+\subsection{One intervening cell}
+Consider the chain
+\begin{equation}\label{triple}
+                       abxz,\qquad abzw,\qquad abwy
+\end{equation}
+across $abz,abw$, with two exits on each outer cell. Exits
+are marked faces or faces at which an already fixed continuation
+is to be attached. We use only exits that are true triangular
+facets of the chain. Call $a,b$ the poles.
+
+\begin{lemma}\label{three}
+A switch exists in~\eqref{triple} unless the chain has simplicial
+boundary, $x,z,w,y$ are coplanar and the centers at the two
+sections are
+\[
+                        (z,w),\qquad(a,b),\qquad(b,a).
+\]
+In the exceptional cases every mesh of the chain fails to switch.
+\end{lemma}
+\begin{proof}
+For a strict move absorbing the middle cell from the left, the
+owner of $abw$ becomes $abxw$. Its center on $abw$ is given by
+\begin{equation}\label{transport}
+                     a\mapsto b,\qquad b\mapsto a,\qquad z\mapsto w .
+\end{equation}
+This follows from the labels in Lemma~\ref{transfer}. A mismatch
+with the right center gives a switch.
+
+Consider a flat move at the left. The hit cannot be on $ab$
+since $abw$ is a full section. Say it is on $az$. Then $axz$
+is unavailable, so the left center is $b$. The new cells are
+$abxw,bzxw$ and the new center is $b$. Thus a right center
+other than $b$ gives a switch. For a right center $b$ and a
+strict right move, absorb from the right, carrying $b$ to $a$.
+If this move too is flat, it is flat at $aw$, so $a,x,z,w,y$
+are coplanar and the final flat move switches. This treats
+either initial flat by symmetry. The only other possible flat
+boundary is along $ab$ between the two end faces. It too gives
+a final flat switch.
+
+We recall the remaining three-cell argument
+of~\cite[Section~3]{sections}. For a nonplanar rim, flip $abz$
+and then $abw$. The result has $abxy$ and cones from both poles
+on the two triangles with diagonal $xw$. The open segment $zy$
+leaves the union of the two cells at $z$ through one of $axw,bxw$.
+Indeed every other outer face of that union is exterior, and an
+intersection with $xw$ would give coplanarity. Flip at the hit.
+This gives the additional cell $xzwy$ and changes one layer to
+diagonal $zy$. Name the poles so the $a$ layer retains $xw$.
+For centers $(z,w)$ use
+\[
+                 (axzw,xzwy,bzwy),\qquad(bxzy,abxy,axwy).
+\]
+For opposite poles use $abxy$ alone between $abx$ and $aby$,
+and visit both cells of one layer, $xzwy$, and both of the other
+layer between the remaining exits. The exit of each layer is on
+the cell at the required end of this order. This works with
+either assignment of the diagonals.
+
+For a planar rim the section is the convex pentagon $O,x,z,w,y$
+where $O$ is the crossing of $ab$ with the rim plane. Both poles
+are off the plane by simpliciality and on opposite sides by
+convexity. Every mesh induces a triangulation of the pentagon.
+A triangle at $O$ comes from a single cell using both poles,
+and a triangle off $O$ has one cone from each pole. This follows
+by intersecting the cells with the plane, since every cell uses
+a pole. Either $Oz$ or $Ow$ would give a section with only one
+dual adjacency separating the ends. Thus a switch requires $Oxy$.
+The other two triangles occur in both layers, making a four-cycle.
+For centers $(z,w)$ the cell $abxy$ must use both its internal
+adjacencies. They connect owners marked at the same end. For
+opposite poles $abxy$ uses both its outer contacts and the other
+two ends are opposite in the four-cycle. Neither permits a switch.
+\end{proof}
+
+We also need the variant in which the exits are $axz,bxz,azw,bzw$
+on the first \emph{two} cells of~\eqref{triple}. For a simplicial
+chain with nonplanar rim, the same filling gives
+\begin{equation}\label{adjacent}
+             (axzw),\qquad (bxzy,abxy,axwy,xzwy,bzwy).
+\end{equation}
+If only the end caps $abx,aby$ flatten together, absorb the last
+cell into the second and switch by the resulting flat move.
+These cover all possibilities with nonplanar rim because the
+other four faces left unmarked consist of the end caps and
+the two lateral faces of the same last cell.
+
+\subsection{Reduction of a longer chain}
+Write $F_0,\ldots,F_r$ for the successive sections between
+junctions. The $r$ spares each replace one vertex of the moving
+triangle. Write the end cells as $xF_0,yF_r$. By
+Lemma~\ref{transfer} we can absorb a spare from either end.
+The owner of the next section still has the original tip $x$
+or $y$, including after a flat move. Retain that owner in the
+shortened chain, taking its used faces as the two exits.
+The rest of the passage gives two disjoint fixed continuations.
+Any replacement between these exits and those at the opposite
+end can therefore be used in the original region.
+Lemma~\ref{local} applies at every shortening.
+
+For $r=0$ failure of a switch requires strict crossing and equal
+centers. Suppose $r\ge1$. Leave any one spare by absorbing from
+the two ends. Lemma~\ref{three} shows that under failure the next
+move from either end is strict. This applies at every step of a
+one-sided shortening, by first shortening the other side up to
+that step. Consequently transport is always by the bijections
+\eqref{transport}, and the centers must agree after transport.
+If the $i$th spare replaces $s_i$ by $t_i$, then
+\begin{equation}\label{flatstep}
+                      x,s_i,t_i,y\ \text{are coplanar}
+\end{equation}
+by the same lemma. We refer below to the finite replacement
+tests A--W, specified and proved in Section~\ref{finite}.
+
+If a replacement is followed by one removing a vertex other
+than the one just introduced, shorten to these two spares.
+The cells can be named $0125,0123,1234,2346$. Condition
+\eqref{flatstep} gives flats $0356,1456$. On $012$ the three
+centers $0,1,2$ transport to $2,3,4$ on $234$, respectively.
+Tests A--C give a switch in every case.
+
+Thus all replacements are along a common edge $ab$, changing
+$z_0$ to $z_1$, then to $z_2$, and so on up to $z_r$.
+The rim
+\[
+                          x,z_0,\ldots,z_r,y
+\]
+is planar by~\eqref{flatstep}, since no three vertices are
+collinear. For $r\ge2$ and a center at a pole, leave any
+two spares. The two remaining centers are at the same pole.
+Test D gives a switch. The possibilities left are therefore
+\begin{enumerate}
+\item one spare with opposite poles as centers,
+\item centers $z_0,z_r$, so the exits at each end use both
+poles on one rim edge.
+\end{enumerate}
+The second description of the exits also works at $r=0$ with
+$z_0=z_r$ the common center, without yet requiring planarity.
+
+\subsection{Attachments at a junction}\label{attachment}
+Write an end cell as $cijx$ with center $c$ on $cij$. Its exits
+are $cix,cjx$ and its \emph{free face} is $ijx$. Suppose the arm
+at $cix$ is nonempty with first additional vertex $u$.
+For a strict move across $cix$, a label other than $cx$ on the
+arm allows the passage to be rerouted by Lemma~\ref{transfer}(3).
+The owner of $cij$ changes its center. Indeed its new cell is
+indexed by $ci$ and uses either the two faces toward the other
+cells or one of those faces and $ciu$. In each case the center
+is $i$ or $j$. This suffices for a switch. Although the end tip
+can change, the one-spare tests still force all transports
+to be strict if the switch fails, and the bijections are
+unchanged. At $r=0$ a flat final move already switches.
+
+Suppose the original label is $cx$ and Lemma~\ref{arms} allows
+a change. The owner $cixu$ of $cix$ may change to $cixv$,
+turning a formerly strict move across $cix$ into a flat one.
+The supporting plane in that case contains $i,j,x,v$.
+The vertex $v$ cannot come from beyond $cxu$. Indeed $iv$
+would meet this section in the supporting plane, whose
+intersection with $cxu$ is just $x$ since $c,u$ are off
+the plane. This contradicts extremality. Similarly $xv$ excludes
+a vertex beyond $ciu$. Thus the only possibility in the proof
+of Lemma~\ref{arms} is absorption of the first unused branch
+cell $ixuv$ at $ixu$.
+
+Return to the original cells and absorb any intervening spares
+from the other end, giving an opposite cell $cijy$ with center
+$c$. Retain the four cells
+\[
+                       cijx,\quad cijy,\quad cixu,\quad ixuv .
+\]
+The exits are $cjx,cxu,cjy,ciy$. The only polygonal wall is
+$ijxv$. Indeed $ciuv$ is nonflat by strict branch absorption,
+and $ijxy$ by the strict move at the shortened central section.
+All other adjacent faces outside $ijxv$ either involve exits or
+belong to one cell. Change the diagonal to $jv$ on that wall
+and cone from $y$. Use
+\[
+         (cjxy),\qquad(cxuy,xuvy,jxvy,ijvy,iuvy,ciuy).
+\]
+This switches the pairing. In all cases, therefore, failure
+at an originally strict attachment requires a pure arm on $cx$
+without unused branches.
+
+A flat attachment requires a supporting plane $ijxu$, since the
+other two possible faces of $cijx$ are unavailable. The next
+face on the arm is $cxu$ or $ciu$. Switch the diagonal to $ju$,
+obtaining $cjxu,ciju$. This is another tree mesh. In the first
+case the two exits are now at $cjxu$ and the number of spares
+increases, a contradiction. In the second the new junction is
+$ciju$, with the same center and tip $u$ in place of $x$.
+
+For $r\ge1$ this last case is impossible. In the opposite-pole
+case, the first test~\eqref{flatstep} puts $x,u$ in the same rim
+plane, which also contains one of $i,j$. This plane is different
+from the supporting plane $ijxu$, since the other pole is off
+the plane in the shortened three-cell test. Three distinct
+vertices would be collinear. With exits at both poles on one
+rim edge, $i,j$ are the poles. Again $x,u$ are both in the
+rim plane. It meets $ij$ at an interior point $O$, by the
+simplicial three-cell test. The points $x,u$ lie on the line
+through $O$ in the intersection with $ijxu$, and on the same
+side of the section $cij$. One is between $O$ and the other,
+contrary to extremality.
+
+For $r=0$, let the cells be $abxz,abzy$ with center $z$.
+If a further cell is attached on a free face, say at $aby$
+with tip $w$, the variant~\eqref{adjacent} forces $x,z,y,w$
+coplanar. Indeed the two original exits on each side are retained.
+Thus a flat arm attachment at the other end would also put
+$u,z,y,w$ in that plane after the diagonal change. The same
+line argument applies. Here the end caps of the three-cell
+chain cannot be coplanar with each other since that would give
+the flat switch following~\eqref{adjacent}. An attachment flat
+at its own free face precludes a further cell there.
+
+Finally, in the opposite-pole case of one spare, any additional
+cell gives a switch. Shorten to the first such cell. Up to
+symmetry it either continues the arm on $abx$ or $axz$ on
+edge $ax$, or is unused on $bxz$ or $azw$ in~\eqref{triple}.
+These are E--H. Without the additional cell we have (V), proved
+rigid by Lemma~\ref{three}.
+
+\section{Adjacent junctions with no cell on either free face}\label{two}
+
+Write $pabx,paby$ for the end cells, with center $p$. The free
+faces $abx,aby$ lie on the boundary. Their planes are different,
+since otherwise the central flat move switches. Starting at
+$abx$, collect the opposite triangles of all cells containing
+$p$ reachable from $pabx$ through cells of this form with their
+opposite triangles on this same plane. Their union is a polygon
+$U$. Define $V$ similarly at $aby$.
+
+These are convex subpolygons of facets. Indeed the triangle
+adjacencies used are also adjacencies in the triangulation
+of the facet. A connected part of a triangulated convex polygon
+is cut out by its exposed diagonals. We can thus retriangulate
+each of $U,V$ and cone again from $p$, preserving every lateral
+interface. The resulting mesh is still a tree mesh. All base
+triangles of a nonsingleton subpolygon lie in a polygonal facet
+and are unmarked. The two directions to contacts from each
+subpolygon must go through the first and last sides of its
+chain from $a$ to $b$ avoiding $ab$. Otherwise some choice of
+triangle at $ab$ would leave both directions behind the same
+side of that triangle. It would then be a spare between
+junctions, contrary to maximality.
+
+\subsection{A base polygon with at least four vertices}
+Suppose $U$ has at least four vertices. We show that any further
+cell outside the cones over $U,V$ gives a switch. We may choose
+a triangulation of $U$ retaining just $a,b$ and two specified
+vertices of the other chain in a quadrilateral, and use a single
+triangle of $V$ at $ab$. The portions left out take the exits
+to their contacts, with unused branches restored at the end.
+Label $p,a,b$ by $0,1,2$, the quadrilateral by $1,4,3,2$
+in that order, and the triangle by $125$.
+
+If the extra cell is attached at an internal side of the chain
+of $U$, use that side as $43$. Keep just the first extra cell
+$0346$. The exits are $014,023,015,025$. Cone from $6$ using
+diagonal $13$ in the quadrilateral. A switch is
+\[
+                   (0146,1346,1236,1256,0156),\qquad(0236,0256).
+\]
+For an attachment at the first side of $U$ use that side as $14$,
+keeping $0146$. With $0124$ at the junction the move across
+$014$ is strict. In fact $012$ is a full section, $024$ an
+exit to the rest of the arm, and $1246$ is nonflat by maximality
+of $U$. A label different from $04$ gives the strict change
+of Section~\ref{attachment}. For label $04$ the exits are
+$046,023,015,025$. Cone from $6$ again with diagonal $13$.
+Use
+\[
+                   (0346,1346,1236,1256,0156),\qquad(0236,0256).
+\]
+
+By symmetry it remains to consider an attachment at $V$ when
+$V$ is triangular. Retain $0156$ and suppose its label is $05$,
+since the same strict change works otherwise. The exits are
+$014,023,056,025$. Cone from $5$ with diagonal $24$, then
+flip $015$. This gives
+\[
+                  (0146,1456,1245,2345,0345,0456),\qquad(0235).
+\]
+In these three constructions the only polygonal wall of the
+shortened region is $1432$. To check this, exclude any flattening
+involving an exit, two faces of the same cell, or the extra tip
+on the base plane at its attachment. The last possibility is
+excluded by the maximal definition of the subpolygons. No
+adjacent exterior triangles remain to flatten except those of
+$1432$. In the last construction $015$ remains a full section,
+and the flip is strict since $016,056,156$ are true triangles.
+
+We are left with (III). Its exclusion works for polygons of
+any size. All segments from $p,a,b$ to the other vertices are
+on the boundary. For $p$ this follows because every other vertex
+belongs to a lateral facet. Consequently every step in the fans
+at $pa,pb$ in \emph{any} mesh crosses a full section. If $pab$
+occurs, both paths of a switch would have to cross this single
+adjacency. If $pab$ is absent and each path joins an $a$ contact
+to a $b$ contact, a step at $pa$ changes path membership.
+The full section there is unused and separates the two paths.
+It separates the contacts at $pb$ as well, so contains $pb$,
+a contradiction.
+
+The only other switched pairing joins the two contacts at $pa$
+and the two at $pb$. Every step at $pa$ separates its contacts
+and must be used. Their path therefore consists exactly of that
+fan. The same holds at $pb$. Every cell would contain $p$,
+so every opposite face would be on $U$ or $V$. Such a mesh
+contains $pab$, again a contradiction.
+
+\subsection{Two triangular bases}
+Now let both subpolygons be triangles. All four arm attachments
+are strict, since a flat one would enlarge the corresponding
+subpolygon. Under failure the arms are pure, by
+Section~\ref{attachment}, and they have no further branches.
+In particular $abx,aby$ are true facets. Along each of their
+sides the next boundary triangle is either in the same cell,
+in the other junction cell, or in a first arm cell with strict
+attachment.
+
+We give the details of the common-end test, extending the
+argument of~\cite[Section~4]{sections} to closed intersections.
+The projection at $p$ gives a convex polygon possibly with
+straight angles. The cells are the cones over the two fans of
+base triangles. If two opposite arms are nonempty, say at
+$pax,pby$ with first additional sites $z,w$, retain their first
+cells. Flip $pab,pax,pby$ in that order. Use
+\[
+              (pxyz,pxyw),\qquad (payz,axyz,abxy,bxyw,pbxw).
+\]
+All walls of this region are triangular. The exits are
+$pxz$, $pyw$, $pay$ and $pbx$, the two central base triangles
+are true, and the remaining walls at the two ends cannot
+flatten in pairs. Thus the flips across the retained full
+sections are strict.
+
+For one arm, say at $pax$ with first site $z$, retain its first
+cell only. Among $a,b,x,y,z$, either $xy$ meets the closed
+triangle $abz$ or $bz$ pierces the relative interior of $axy$.
+In fact an affine dependence of these five points yields
+intersecting convex hulls on disjoint subsets by separating
+positive and negative coefficients. Extremality excludes a
+singleton. Every pair except $xy,bz,yz$ is exposed in this
+shortened region, which again has triangular walls. The pair
+$yz$ cannot cross the supporting triangle $abx$. In a four-point
+dependence the only possible crossing diagonals are $xy,bz$.
+If $bz$ pierces $axy$ strictly, flip $pab$, then $pax$, then $axy$.
+A switch is
+\[
+                      (pxyz,bzxy,bzxa,bzya,payz),\qquad(pbxy).
+\]
+
+If no such test succeeds,~\eqref{testII} holds. The segment $xy$
+crosses $pab$ in its interior. At the vertex figure of $x$, the
+point representing $y$ belongs to both triangles with base $ab$
+and third site $p$ or $z$, using the same letters for projections.
+The later arm vertices are on the chain from $z$ to $p$ avoiding
+$a,b$. For any site $t$ along this chain, the triangle $abt$
+contains the intersection of the two triangles. Indeed the rays
+from $a$ to that chain, and likewise those from $b$, occur in
+weak angular order. The two extreme directions supply the most
+restrictive side inequalities at each end of $ab$. Lifting gives
+the required intersection on $xy$, since an intersection of
+the ray beyond $y$ would contradict its extremality. This also
+works for the other arms.
+
+Conversely suppose the conditions of (II) hold. In a switched
+routing, each fan at $px,py$ has an unused step where path
+membership changes. This step cannot cross a full section,
+which would have to contain both edges by the argument for (III).
+The open segment $xy$ is interior since it pierces $pab$ strictly.
+We claim the new mesh contains $pxy$. Otherwise a nonsection
+step at $px$ would have to use a vertex of a $y$ arm, since
+all other candidate triangles have their sides on the boundary.
+Likewise the step at $py$ needs a vertex of an $x$ arm.
+The two arms must be at the same end of $ab$, so these two
+diagonals cross in the figure at $p$. The argument still holds
+for a weakly convex polygon. The corners $x,y$ are strict
+by their true contacts, and the diagonals separate alternating
+ends on the chain between them.
+
+In the presence of $xy$,~\eqref{testII} forbids all triangles on
+$ab$ except $abx,aby$. Thus the single cell $abxy$ at $ab$ must
+use its two inner faces. On removing it, the only passage between
+the two sides of $pxy$ is across $pxy$ itself. Indeed, if
+$t=ab\cap\aff(pxy)$, the plane cuts the solid in the quadrilateral
+$pxty$ by the supporting lines along $px,py,xt,yt$. The removed
+cell takes $xty$. Each side has one contact of each fan and one
+used face at the removed cell. Parity therefore requires the
+step across $pxy$. If at most one fan has arms, the only possible
+nonsection step on the edge of that fan is now used, a
+contradiction. If both have arms, all are at one end, say $a$.
+The only remaining cell on the $b$ side is $pxyb$. It would have
+to use both contacts as well as $bxy$, again impossible.
+This proves (II).
+
+\section{The planar rim}\label{planar}
+
+It remains to treat the exits on the two poles at each of two
+rim edges, with at least one spare or an attachment on a free
+face. We have a planar rim by~\eqref{flatstep} or by the variant
+\eqref{adjacent}. All arms are pure on the corresponding rim
+edges and have no side branches.
+
+\subsection{Extending the rim}
+No lateral face of a spare can have an unused branch. Retain its
+first cell, absorbing from the ends until just that spare remains.
+The exits are again on the two poles at each end, by
+\eqref{transport}. This is I in the finite tests, which switches.
+
+Follow the fan on the pole edge $ab$ outwards at both ends.
+Call any cells beyond the occupied rim edges \emph{extensions}.
+To see that the rim remains planar, suppose the first new
+nonplanar vertex is on the left. Absorb the preceding extensions
+on that side outwards. In detail, if the end cell is $abxz$
+with exits $axz,bxz$, and the next extension is $abxt$, the
+strict move across $abx$ gives the passage
+\[
+                         (atxz,abtz,btxz).
+\]
+The hit is strict since the two exits and the inward section
+$abz$ exclude flattening. The new end cell $abtz$ retains
+$abz$, and its two exits are $atz,btz$. The same procedure
+can therefore be repeated. Absorb the intervening spares from
+the right until the occupied cells are adjacent. The first
+nonplanar extension now gives~\eqref{adjacent}, or the flat
+switch following it, a contradiction.
+
+If an unused branch is attached on the side of any extension,
+retain its first cell. As above, absorb the earlier extensions
+on that side and reduce to adjacent occupied cells from the
+other side. The remaining three fan cells and the additional
+cell are J, which switches.
+
+\subsection{Bounds when an arm is present}
+Suppose a marked arm is nonempty. Read the rim in the order
+of (IV) with this arm on the left at $E_i$, and put $r=j-i-1$.
+We can shorten any arm to its first cell, treating the face
+through the rim edge as its exit. We give the reductions explicitly
+to identify the finite configurations.
+
+\begin{enumerate}
+\item If there is an extension beyond the right occupied edge,
+retain the first such extension and the first left arm cell.
+Absorb all intervening spares \emph{from the right}.
+This retains the left arm attachment and the right axial face
+$aby$ at the shortened right end. Test K applies up to reversal.
+\item If $r\ge2$, keep the first two spares and the first
+arm cell, shortening from the right. This gives L.
+\item With two or more extensions on the left, keep the nearest
+two and the first arm cell. Shorten from the right to adjacent
+occupied edges. This gives M.
+\item If the arm has length at least two, retain its first two
+cells. With a left extension, retain one extension and reduce
+to adjacent occupied edges from the right, giving O.
+Without extensions there must be one spare, by the preceding
+reductions and Section~\ref{two}. This gives N.
+\item For arms at both edges the preceding bounds apply in both
+directions. There is one spare and no extension. Opposite poles give test~P.
+\end{enumerate}
+
+Tests K--P all switch. Thus the position limits~\eqref{position}
+hold, and each arm present is just a tip as in (IV). If only
+one edge has tips, at most two are present. If both edges do,
+each has just one, at the same pole. With a single tip the
+possibilities for $(m,i,j)$ are $(3,1,2),(3,0,2),(4,1,3)$,
+respectively Q, R, S. The same three possibilities with tips
+at both poles of the left edge are U, V, W. The two tips on
+different edges give T. In each case the entire mesh $\T$ is
+accounted for. The finite tests prove exactly the boundary and
+sign requirements in (IV).
+
+\subsection{The fan without tips}
+Both poles are off the rim plane, since a pole in the plane
+would make a contact part of a polygonal facet. They are on
+opposite sides. The only possible polygonal boundary is a
+flattening of the two caps along the pole edge. In this case
+$ab$ crosses the open segment $w_0w_m$. Triangulate the rim
+polygon with a spanning triangle path between $E_i,E_j$.
+For example, split the vertices into the two chains obtained by
+deleting those edges. Starting with $E_i$, advance one endpoint
+at a time along its chain until reaching $E_j$, taking the
+triangle swept at each step. Cone the result from both poles.
+The cones meet on the polygon and cover the solid since the pole
+edge meets it. The two paths in the two layers give a switch.
+
+Otherwise $Q$ is simplicial. Its planar section is the strictly
+convex polygon $O,w_0,\ldots,w_m$ with $O$ on the pole edge.
+Indeed the original cells give the fan in this polygon and the
+two cap planes give strict corners at the extreme rim vertices.
+As in Lemma~\ref{three}, any mesh induces a triangulation of the
+polygon with one cell per triangle at $O$ and two per other
+triangle. Every dual step projects to a triangle or to a step
+of the triangle dual tree.
+
+Both paths of a switch would have to visit every triangle of
+the tree path between the triangles at $E_i,E_j$. This includes
+the case of a single common triangle. Both cell positions at
+each of these triangles must be used. Neither path can leave the
+tree path and return, since this would revisit a triangle whose
+two positions are exhausted. Thus every triangle would be on
+the tree path and would have two cells, impossible at $O$.
+This proves the remaining exclusion in (IV).
+
+\section{Finite sign tests}\label{finite}
+
+We give the data and algorithms for the computer-assisted part.
+There are $23$ local configurations, each described by a list
+of cells, forced coplanar sets, and four exits in their original
+pairs. In a list of vertices an entire word denotes a single
+simplex or coplanar set. The orientations are normalized by
+$[0123]>0$. Other four-point determinants may vanish.
+
+\begin{proposition}\label{finiteprop}
+For the inputs of Table~\ref{windows}, subject to the stated
+flats and true triangular exits, the following hold.
+\begin{enumerate}
+\item A--P always admit a switch.
+\item All inputs with a polygonal facet of size at least four
+admit a switch.
+\item In the remaining cases Q--W there is no switch exactly
+under the conditions in Table~\ref{negative}.
+\end{enumerate}
+\end{proposition}
+
+\begin{table}[htbp]
+\centering
+\caption{Original cells, coplanar sets and paired exits.
+$N$ counts nonsimplicial boundary patterns before sign propagation,
+$S$ those retained.}\label{windows}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llllrr@{}}
+\toprule
+ & Cells & Flats & Exits & $N$ & $S$\\
+\midrule
+A & $0125\enspace 0123\enspace 1234\enspace 2346$ & $0356,1456$ & $025\enspace 015\mid 246\enspace 236$ & 7 & 1 \\
+B & $0125\enspace 0123\enspace 1234\enspace 2346$ & $0356,1456$ & $125\enspace 015\mid 346\enspace 236$ & 7 & 1 \\
+C & $0125\enspace 0123\enspace 1234\enspace 2346$ & $0356,1456$ & $125\enspace 025\mid 346\enspace 246$ & 7 & 1 \\
+D & $0125\enspace 0123\enspace 1234\enspace 1246$ & $03456$ & $125\enspace 015\mid 146\enspace 126$ & 11 & 1 \\
+\addlinespace[2pt]
+E & $0123\enspace 0134\enspace 0145\enspace 0126$ & $2345$ & $026\enspace 023\mid 015\enspace 145$ & 7 & 1 \\
+F & $0123\enspace 0134\enspace 0145\enspace 0236$ & $2345$ & $012\enspace 026\mid 015\enspace 145$ & 13 & 3 \\
+G & $0123\enspace 0134\enspace 0145\enspace 1236$ & $2345$ & $012\enspace 023\mid 015\enspace 145$ & 3 & 1 \\
+H & $0123\enspace 0134\enspace 0145\enspace 0346$ & $2345$ & $012\enspace 023\mid 015\enspace 145$ & 7 & 3 \\
+\addlinespace[2pt]
+I & $0123\enspace 0134\enspace 0145\enspace 0346$ & $2345$ & $023\enspace 123\mid 045\enspace 145$ & 3 & 3 \\
+J & $0123\enspace 0134\enspace 0145\enspace 0236$ & $2345$ & $034\enspace 134\mid 045\enspace 145$ & 5 & 5 \\
+K & $0123\enspace 0134\enspace 0145\enspace 0456$ & $2345$ & $034\enspace 134\mid 456\enspace 145$ & 3 & 3 \\
+L & $0123\enspace 0134\enspace 0145\enspace 0156\enspace 0237$ & $23456$ & $237\enspace 123\mid 056\enspace 156$ & 23 & 7 \\
+M & $0123\enspace 0134\enspace 0145\enspace 0156\enspace 0457$ & $23456$ & $457\enspace 145\mid 056\enspace 156$ & 11 & 3 \\
+N & $0123\enspace 0134\enspace 0145\enspace 0236\enspace 2367$ & $2345$ & $237\enspace 123\mid 045\enspace 145$ & 23 & 23 \\
+O & $0123\enspace 0134\enspace 0145\enspace 0346\enspace 3467$ & $2345$ & $347\enspace 134\mid 045\enspace 145$ & 11 & 11 \\
+P & $0123\enspace 0134\enspace 0145\enspace 0236\enspace 1457$ & $2345$ & $236\enspace 123\mid 045\enspace 457$ & 31 & 31 \\
+\addlinespace[2pt]
+Q & $0123\enspace 0134\enspace 0145\enspace 0346$ & $2345$ & $346\enspace 134\mid 045\enspace 145$ & 3 & 3 \\
+R & $0123\enspace 0134\enspace 0145\enspace 0236$ & $2345$ & $236\enspace 123\mid 045\enspace 145$ & 7 & 7 \\
+S & $0123\enspace 0134\enspace 0145\enspace 0156\enspace 0347$ & $23456$ & $347\enspace 134\mid 056\enspace 156$ & 7 & 7 \\
+T & $0123\enspace 0134\enspace 0145\enspace 0236\enspace 0457$ & $2345$ & $236\enspace 123\mid 457\enspace 145$ & 30 & 30 \\
+U & $0123\enspace 0134\enspace 0145\enspace 0346\enspace 1347$ & $2345$ & $346\enspace 347\mid 045\enspace 145$ & 7 & 7 \\
+V & $0123\enspace 0134\enspace 0145\enspace 0236\enspace 1237$ & $2345$ & $236\enspace 237\mid 045\enspace 145$ & 31 & 31 \\
+W & $0123\enspace 0134\enspace 0145\enspace 0156\enspace 0347\enspace 1348$ & $23456$ & $347\enspace 348\mid 056\enspace 156$ & 31 & 31 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Inferring signs}
+The following test keeps a set of possible signs for each
+increasing quadruple, initially $\{-,0,+\}$. Each restriction is
+an intersection of sets. Read the signs of the input cells along
+their tree starting at $0123$, requiring cancellation at each
+shared face. This gives the oriented boundary. For each boundary
+triangle $f$ of sign $d$, insert any vertex $i$ outside its plane
+in sorted position $j$ starting at zero. The resulting quadruple
+has sign $(-1)^jd$ by support. All quadruples within one facet
+are flat, as are all four-subsets of each listed coplanar set.
+Impose also any sign conditions of the test being performed.
+
+For six distinct vertices take the identity
+\begin{equation}\label{gp}
+       [xyij][xykl]+[xyik][xylj]+[xyil][xyjk]=0 .
+\end{equation}
+It follows by expansion in the two-dimensional quotient by
+the first two homogeneous columns. Account for permutations by
+alternation. Enumerate the product of the six current sign sets
+and keep a tuple if the three signed products either all vanish
+or include both signs. Intersect each set with the corresponding
+projection of the surviving tuples. Repeat for all choices of
+$x<y$ and $i<j<k<l$ until no change occurs. An empty set rules
+out the input. The calculation terminates by strict decrease
+at every change and never deletes a realizable sign.
+No converse is needed.
+
+\subsection{Simplicial switches}
+Table~\ref{orders} lists the positive tests with triangular
+boundary. A signed word in column two denotes a strict sign.
+For T first impose both weak inequalities of Table~\ref{negative}
+and then the displayed strict sign. For every row perform the
+following checks.
+\begin{enumerate}
+\item Infer signs as above. Every used cell must have a singleton
+nonzero sign set. Require distinct cells, no repeated signed face
+and the original boundary after cancellation.
+\item Consecutive words in either path must have three common
+vertices. The two starts must contain the first two exits in
+order, and the two ends must contain the remaining two exits
+in either order.
+\end{enumerate}
+All $25$ rows pass. They suffice also when a single-tip inequality
+fails in a two-tip case. Delete the other tip and put its contact
+back at the original attachment. This gives one of Q, R, S
+after relabeling. Extend the resulting switched passage by the
+deleted cell. The normalization relative to the tip at pole $1$
+reverses signs, explaining the weak upper bounds in
+Table~\ref{negative}. For T one end is read in reverse rim order.
+
+\begin{table}[htbp]
+\centering
+\caption{Switches for triangular boundary. For T the two
+single-tip inequalities are assumed in addition to the indicated
+strict sign.}\label{orders}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & Sign & First path $\mid$ second path\\
+\midrule
+A &  & $0256\enspace 1256\enspace 1246\mid 0156\enspace 0146\enspace 0134\enspace 0346\enspace 0236$ \\
+B &  & $1245\enspace 2456\enspace 3456\mid 0145\enspace 0134\enspace 0345\enspace 0235\enspace 2356$ \\
+C &  & $1245\enspace 0145\enspace 0134\enspace 0345\enspace 3456\mid 0235\enspace 2356\enspace 2456$ \\
+D &  & $1256\mid 0145\enspace 0134\enspace 0234\enspace 0245\enspace 2456\enspace 1456$ \\
+\addlinespace[2pt]
+E &  & $0246\enspace 0456\enspace 0156\mid 0234\enspace 1234\enspace 1246\enspace 1456$ \\
+F &  & $0125\mid 0256\enspace 0456\enspace 0346\enspace 3456\enspace 2356\enspace 1235\enspace 1345$ \\
+G &  & $0126\enspace 0156\mid 0236\enspace 0356\enspace 0345\enspace 3456\enspace 1346\enspace 1456$ \\
+H &  & $0125\mid 0236\enspace 0256\enspace 0456\enspace 3456\enspace 2356\enspace 1235\enspace 1345$ \\
+\addlinespace[2pt]
+I &  & $0236\enspace 2356\enspace 3456\enspace 1345\mid 1235\enspace 0125\enspace 0256\enspace 0456$ \\
+J &  & $0346\enspace 3456\enspace 2356\enspace 1235\enspace 0125\enspace 0256\enspace 0456\mid 1345$ \\
+K &  & $0346\enspace 0236\enspace 0256\enspace 0125\enspace 1235\enspace 2356\enspace 3456\mid 1345$ \\
+L &  & $2367\enspace 3567\enspace 0357\enspace 0345\enspace 1345\enspace 1356\mid 1236\enspace 0126\enspace 0267\enspace 0567$ \\
+M &  & $3457\enspace 0347\enspace 0237\enspace 0267\enspace 0126\enspace 1236\enspace 2367\enspace 3567\enspace 0567\mid 1345\enspace 1356$ \\
+N &  & $2357\enspace 3457\enspace 1345\mid 1235\enspace 0125\enspace 0257\enspace 0267\enspace 0367\enspace 0347\enspace 0457$ \\
+O &  & $3457\enspace 2357\enspace 1235\enspace 0125\enspace 0257\enspace 0237\enspace 0367\enspace 0467\enspace 0457\mid 1345$ \\
+P &  & $2356\enspace 2357\enspace 1257\enspace 0125\enspace 0256\enspace 0356\enspace 0345\mid 1237\enspace 1347\enspace 3457$ \\
+\addlinespace[2pt]
+Q & $-1246$ & $2346\enspace 0236\enspace 0126\enspace 0156\enspace 0456\mid 1234\enspace 1246\enspace 1456$ \\
+Q & $-1356$ & $3456\enspace 1356\enspace 1236\enspace 0236\enspace 0126\enspace 0156\enspace 0456\mid 1345$ \\
+R & $-1246$ & $2346\enspace 0346\enspace 0456\mid 1234\enspace 1246\enspace 0126\enspace 0156\enspace 1456$ \\
+S & $-1247$ & $2347\enspace 0237\enspace 0127\enspace 0167\enspace 1567\mid 1234\enspace 1247\enspace 1457\enspace 0457\enspace 0567$ \\
+S & $-1357$ & $3457\enspace 0457\enspace 0567\mid 1345\enspace 1357\enspace 1237\enspace 0237\enspace 0127\enspace 0167\enspace 1567$ \\
+\addlinespace[2pt]
+T & $-2567$ & $2367\enspace 2567\enspace 2457\mid 1234\enspace 2347\enspace 0347\enspace 0367\enspace 0567\enspace 0256\enspace 0125\enspace 1245$ \\
+T & $+2567$ & $2356\enspace 2567\enspace 4567\mid 1235\enspace 0125\enspace 0257\enspace 0267\enspace 0467\enspace 0346\enspace 3456\enspace 1345$ \\
+T & $-3467$ & $2356\enspace 3456\enspace 1345\mid 1235\enspace 0125\enspace 0256\enspace 0567\enspace 0367\enspace 0347\enspace 3467\enspace 4567$ \\
+T & $+3467$ & $2367\enspace 3467\enspace 0346\enspace 0467\enspace 0267\enspace 0257\enspace 0125\enspace 1245\mid 1234\enspace 2347\enspace 2457$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Exclusions for triangular boundary. In the three
+inequality columns a word denotes its bracket. The counts are
+oriented candidate cells $C$, completed lists $L$ up to order,
+and completed lists $L'$ after deleting cells owning an original
+pair of exits.}\label{negative}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llllrrr@{}}
+\toprule
+ & $\ge0$ & $\le0$ & $=0$ & $C$ & $L$ & $L'$\\
+\midrule
+Q & $1246,1356$ & & & 34 & 22 & 8\\
+R & $1246$      & & & 34 & 22 & 7\\
+S & $1247,1357$ & & & 65 & 89 & 30\\
+T & $1246,1357$ & & $2567,3467$ & 67 & 94 & 23\\
+U & $1246,1356$ & $0247,0357$ & & 74 & 200 & 50\\
+V & $1246$      & $0247$ & & 74 & 214 & 55\\
+W & $1247,1357$ & $0248,0358$ & & 128 & 1219 & 280\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The filling calculation}
+We specify the search both for the exclusions and to reproduce
+the switches with polygonal walls without needing a table of
+additional orders. The input is a triangulated signed boundary
+and a list of candidate signed cells. Initialize the set $B$ of
+occupied signed triangles with the \emph{negatives} of the boundary.
+Start with no cells. At each call form
+\[
+                       R=(-B)\setminus B.
+\]
+If $R$ is empty, record the chosen cells. Otherwise choose a
+member of $R$ with fewest available candidates, breaking ties
+lexicographically. For each available candidate containing that
+signed face, recurse with its four signed faces adjoined to $B$.
+A candidate is available if its unsigned cell has not been chosen
+and none of its signed faces is in $B$. A choice with no available
+candidate gives no children.
+
+Any actual completion must supply the chosen face and so remains
+in one of the branches. The search cannot stop early on a proper
+subset of an actual filling. An omitted component would have no
+dual adjacency to the listed cells, whereas the dual of a convex
+solid is connected by generic segments. The same choice rule
+precludes two orders for a given completion. The rule for which
+pending face to choose affects the cost only for actual fillings.
+For clarity, even in the relaxed calculation the completed lists
+are exactly the boundary-connected lists satisfying cancellation.
+Indeed recursion adds only cells joined to the boundary or to
+earlier cells. If a proposed list has this connectivity, an
+unlisted part at termination would have no such connection.
+
+On a completed list form the graph on the cells by triple
+intersection of vertex sets. Add two vertices, each adjacent to
+the owners of one original pair of exits. A Hamiltonian cycle in
+this graph is equivalent to a switch. Deleting the two new
+vertices gives the two required paths and conversely. When both
+exits of a pair have the same owner a switch is impossible.
+Test the graph by starting at the last new vertex, extending by
+each as yet unvisited neighbor, accepting only when every vertex
+has been visited and the last is adjacent to the start.
+
+\subsection{Exclusion and polygonal boundaries}
+For each row of Table~\ref{negative}, impose all its displayed
+conditions. After sign propagation include \emph{each} remaining
+nonzero sign of each quadruple as a candidate. Signs on distinct
+cells need not be simultaneously realizable. The counts in the
+table result from the filling calculation. None of the completed
+lists gives a Hamiltonian cycle in the augmented graph. This
+proves the exclusions, including equality in all the tests.
+
+For the polygonal case start at the boundary of the original
+tree. Use every nonempty subset of the adjacencies between
+unmarked triangles. Form components at the chosen adjacencies
+and keep the marked triangles single. Use the following filters.
+\begin{enumerate}
+\item The chosen adjacencies are exactly the adjacencies internal
+to components. A component on $k$ vertices has $k-2$ triangles.
+\item Distinct components share at most two vertices. No cell
+of the original tree is contained in the vertex set of a component.
+\end{enumerate}
+These filters hold for every actual subdivision into facets.
+They leave the $288$ patterns counted in the $N$ column.
+Use the component vertex sets as facets in the sign calculation.
+Discard patterns with an empty sign set. For each remaining
+pattern take as candidates only cells with \emph{singleton
+nonzero} sign sets.
+
+Try every triangulation of each polygonal facet. Its oriented
+boundary cycle is obtained from the original triangles by
+canceling their common sides. Triangulations are generated by
+choosing the third vertex on a fixed side and recursing on the
+two shorter lists. With each such boundary run the filling
+calculation and cycle test until a switch is found. All $214$
+remaining patterns admit a switch, counted by $S$ in
+Table~\ref{windows}. The orders depend only on the indicated
+boundary pattern. The checks of Section~\ref{balance} prove
+validity for every realization of the pattern. This proves Proposition~\ref{finiteprop}.
+
+To finish Theorem~\ref{main}, apply Proposition~\ref{dp} and
+the structural reductions. The descriptions can be tested in
+polynomial time. For (I)--(III) one enumerates the named edges
+and junctions and tests ordinary segment and triangle incidences.
+For (IV)--(V) one enumerates the pole edge. Its fan determines
+the rim order up to reversal, and at most two further cells have
+to be inspected. The finite tests have constant size.
+\qed
+
+\section{Examples, verification and limitations}\label{end}
+
+\begin{example}[A change of pairing at a zero determinant]\label{nine}
+Take the nine labels of W, with $0<t\le1/20$. The poles are
+$(0,0,2),(0,0,-2)$, and the sites $2,\ldots,6$ at height zero
+have planar coordinates
+\[
+             (20,-8),\ (26,-4),\ (28,0),\ (26,4),\ (20,8).
+\]
+The last two sites are $(27-t,-2,2t)$ and $(27-t,-2,-2t)$.
+The marked facets are $347,348,056,156$. The unique pairing
+when rigid joins the first two to each other and the last two
+to each other.
+
+For the support check orient as in Table~\ref{windows}. For
+each signed boundary triangle $f$ with sign $d$ and each label
+$i$ outside it use $-d[fi]$. If the four sites include both tips,
+divide this expression by $t$. All resulting functions are affine
+since the tips coincide at zero. Their minima at $0$ and $1/20$
+are $0$ and $4/5$ for the six divided tests, and $0$ and $8/5$ for the
+other $78$ tests. These values follow by substitution in the
+boundary of $0123,0134,0145,0156,0347,1348$. Hence the supports
+are strict throughout the stated interval. The normalized
+brackets are
+\[
+ [1247]=-[0248]=16(1-29t),\qquad
+ [1357]=-[0358]=16(1-27t).
+\]
+Rigidity holds exactly for $0<t\le1/29$. For $t>1/29$ the
+first order for~S of Table~\ref{orders} applies after deleting $8$.
+One appends $1348$ at the exit $134$.
+
+At $t=1/30$ the exact filling calculation gives $597$ meshes.
+All fail to switch these contacts. Of them $84$ have a
+Hamiltonian dual cycle. For example the following order closes
+back at its first cell.
+\[
+             0126,\ 0256,\ 0235,\ 0357,\ 0457,\ 3457,\
+             3458,\ 1458,\ 1358,\ 1235,\ 1256 .
+\]
+\end{example}
+
+\begin{example}[Tips on different edges]
+For T, take the poles $(0,0,\pm60)$ in that order, the sites
+at height zero with planar coordinates
+\[
+              (600,-180),\ (720,-60),\ (720,60),\ (600,180),
+\]
+and tips $(659,-120,2),(659,120,2)$. The brackets $[2567]$ and $[3467]$
+both vanish. All $94$ meshes fail to switch
+the four contacts $236,123,457,145$, while $44$ meshes admit
+a Hamiltonian dual cycle.
+\end{example}
+
+\subsection*{Verification}
+The \href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/16-hamiltonian-tetrahedralization/flat}{supplementary files}
+include the finite inputs, replacement orders and integer
+realizations. The two examples with tips are checked by a second
+filling enumeration, direct complementary-path search, pairwise
+cell separation and volume. For the nine-point example the
+coordinates are multiplied by $30$. The sums of absolute
+determinants are $52\,228\,800$ for W and $33\,192\,000$ for T.
+
+We also compared the criterion against direct path pairs on
+all meshes for $73$ nonsimplicial inputs. The $457$ boundary
+triangulations gave $3520$ meshes, of which $180$ were tree
+meshes. Among $1983$ choices of four contacts, $66$ admitted
+one pairing, $1040$ admitted two and $877$ admitted three.
+The comparison also checked the two optimization scores against
+all tree meshes. A separate comparison on seven simplicial
+inputs gave $59$, $409$ and $1097$ choices with one, two and three
+pairings, respectively.
+
+The Lean~4 checks in \texttt{FlatSigns.lean} and
+\texttt{FlatExclusion.lean} concern the finite reduction.
+The former checks the deductions of the sign sets from the given
+signed cell, support and flatness data and the positive orders,
+including signed boundary equality away from specified polygonal
+facets. The latter computes the restricted lists in column $L'$
+and rejects them by graph tests. The search uses $24$ levels,
+returning a failing sentinel for any exhausted branch. Edges at
+vertices of degree two are forced. When two such edges meet a
+vertex, all its other edges can be removed. Low degree, three
+forced edges at one vertex, and disconnection all preclude a
+Hamiltonian cycle. A final simple-order test handles what remains.
+The mathlib file \texttt{FourContactGeometry.lean} also proves
+the two-coefficient feasibility test in Section~\ref{one},
+the terminal sign bound in Proposition~\ref{separator}, the
+extra minor in~\eqref{seven}, the planar determinant identity
+used in~\eqref{gp}, and a continuous separation lemma in
+barycentric coordinates. The reduction to these lemmas, the
+geometric construction, completeness of the combinatorial
+algorithms, exhaustion of polygonal patterns and triangulation
+of the changed walls are outside the kernel checks.
+
+\subsection*{Limitations}
+The theorem tests uniqueness of a pairing. It does not assert
+that every switchable instance supports all three pairings.
+It uses true triangular contacts, with freedom to change every
+polygonal boundary subdivision. More generally, the exterior
+may contain several paths, or closed components that never
+reach the region. A solution for four contacts alone gives no
+bound on these components. In particular the obstructions here
+do not exclude Hamiltonian paths without prescribed contacts.
+The general existence question of~\cite{topp} remains open.
+
+\begin{thebibliography}{10}
+
+\bibitem{marked}
+N.~Abdul-Hadi,
+\emph{Marked contacts in Hamiltonian tetrahedralizations of convex
+three-polytopes}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/1cff8930a68e8ddcf4a21f2f7c694c07ca2deacd/problems/16-hamiltonian-tetrahedralization/marked-contacts.pdf}{Open Mathematics, revision \texttt{1cff8930a68e}}.
+
+\bibitem{cover}
+N.~Abdul-Hadi,
+\emph{Cycle covers in vertex tetrahedralizations of convex
+three-polytopes}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/1cff8930a68e8ddcf4a21f2f7c694c07ca2deacd/problems/16-hamiltonian-tetrahedralization/cycle-covers.pdf}{Open Mathematics, revision \texttt{1cff8930a68e}}.
+
+\bibitem{sections}
+N.~Abdul-Hadi,
+\emph{Gluing Hamiltonian tetrahedralizations across triangular
+sections}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/f8c9a02da214470b5af48766f19f1471f7d3a126/problems/16-hamiltonian-tetrahedralization/section-routing.pdf}{Open Mathematics, revision \texttt{f8c9a02da214}}.
+
+\bibitem{arkin}
+E.~M. Arkin, M.~Held, J.~S.~B. Mitchell and S.~S. Skiena,
+\href{https://doi.org/10.1007/BF01782475}{\emph{Hamiltonian triangulations
+for fast rendering}}, The Visual Computer \textbf{12} (1996), 429--444.
+
+\bibitem{chin}
+F.~Chin, Q.-H. Ding and C.~A. Wang,
+\href{https://www.aporc.org/LNOR/5/ISORA2005F16.pdf}{\emph{On Hamiltonian
+tetrahedralizations of convex polyhedra}}, Operations Research and Its
+Applications, Lecture Notes in Operations Research \textbf{5} (2005),
+206--216.
+
+\bibitem{esc}
+F.~Escalona, R.~Fabila-Monroy and J.~Urrutia,
+\emph{Hamiltonian tetrahedralizations with Steiner points},
+\href{https://arxiv.org/abs/1210.5484}{arXiv:1210.5484} (2012).
+
+\bibitem{notes}
+Open Mathematics,
+\emph{Hamiltonian tetrahedralizations}, problem~16, notes on
+tree restoration, gluing, simple polytopes and the two-plane
+construction,
+\href{https://github.com/nazeeh111/open-mathematics/tree/1cff8930a68e8ddcf4a21f2f7c694c07ca2deacd/problems/16-hamiltonian-tetrahedralization}{revision \texttt{1cff8930a68e}} (2026).
+
+\bibitem{topp}
+The Open Problems Project, \emph{Hamiltonian tetrahedralizations},
+Problem~29, \url{https://topp.openproblem.net/p29}, accessed
+December 14, 2026.
+
+\end{thebibliography}
+\end{document}

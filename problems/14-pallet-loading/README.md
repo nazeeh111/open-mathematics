@@ -1,8 +1,54 @@
-# 14 · Binary pallet loading — partial results
+# 14 · Binary pallet loading
 
-**General NP membership remains open in the sources checked on 29 November 2026.** We obtain a complete two-integer certificate and a polynomial-time decision algorithm on the promise $\min(A,B)<a+b$. At equality a five-by-five pallet already defeats this certificate. A second family shows why independently consistent row and column counts cannot certify unrestricted feasibility.
+**TOPP 55 remains open on the unrestricted binary input.** The [paper](pallet.pdf) proves exact tests with both pallet dimensions and the tile count exponentially large. At a smaller area threshold only the last tile permitted by area can remain undecided. There are families where it must be lost. The [status check](prior-work.md) covers papers, proof threads and repositories through 16 December 2026.
+
+[Paper PDF](pallet.pdf) · [LaTeX](pallet.tex) · [arXiv source bundle](pallet-arxiv.tar.gz) · [Verification and limits](verification.md) · [Lean theorem on the original input](lean/Normalize.lean) · [TOPP statement](https://topp.openproblem.net/p55)
+
+## What can be decided or verified?
+
+Divide the tile sides by their gcd, and floor the two scaled wall lengths. Write $W,H$ for these lengths, $a\le b$ for the reduced sides, $p=ab$, $K=WH-np$ and $L$ for the original input bit length. A grid is a filled rectangular array of identically oriented tiles.
+
+| Domain | Result | Proof or implementation |
+| --- | --- | --- |
+| $2\le a<b$, $\min(W,H)\ge Cp$ and $WH\ge 5C^2ap^2$, $C=10^{10}$ | Exact optimum from two residue products and an area congruence. Counterexamples show why both scales occur. | [Theorem 1.1](pallet.tex) · [Arithmetic decision](large.py) · [Geometric replay](panel_replay.py) |
+| $2\le a<b$, both lengths at least $10^{20}p$, area at least $(10^{20}p)^2(L_a+1)$ with $L_a$ the bit length of $a$ | Barnes’s bound decides every count below $\lfloor WH/p\rfloor$. At the area floor a further condition depends on $K$. An infinite family shows that the last tile can fail. | [Section 17](pallet.tex) · [Arithmetic](one_tile.py) · [Matched dissections](paired.py) |
+| A packing with $t$ rectangular pieces of waste | At least as many tiles in $O((t+1)^{39})$ grids. Taking $t=K$ gives a parameterized algorithm and polynomial-bit certificates when $K$ is polynomial in $L$. | [Theorem 1.2](pallet.tex) · [Coordinate collapse and grid verifier](cyclic.py) |
+| $q=1+\lfloor W/b\rfloor+\lfloor H/b\rfloor$ | An optimum in $O(q^7)$ grids and fixed-parameter tractability in $q$. The number of tiles can be exponential even for small $q$. | [Theorem 1.3](pallet.tex) · [Two sweeps](sweep.py) |
+| $\min(W,H)<2b$ or $a\le 2$ | A polynomial-time decision and a bounded number of grids. For $a=2$ the formula identifies two exceptional families. | [Strips](strip.py) · [Two by odd](two.py) · [Triangle of profiles](triangle.py) |
+| Each length has at most one filling sum $ia+jb$ with $i,j\ge0$, and either $0<K<a$ or both bar bounds equal the positive waste | A necessary and sufficient six-integer cyclic array. Its indices permit direct access to any grid. | [Theorem 1.4](pallet.tex) · [Array verifier](cyclic.py) · [Formal scope](lean/) |
+| Only one length has at most one filling sum, with the same waste conditions | For a fixed height and fixed signed residues the bounds leave at most one possible width undecided. The two-layer test and a path count give exact answers there for further families. | [Sections 10–11, 19](pallet.tex) · [Bands](bands.py) · [Crossing table](crossing.py) · [Split arrays](layers.py) |
+| $w=\lfloor W/a\rfloor,\ h=\lfloor H/a\rfloor,\ a<b$ | Exact test for $wh$ tiles. Exact at $wh-1$ if $w,h\ge2$, $(w-1)b\le W$ and $(h-1)b\le H$. An additional interval has an optimum formula. | [Section 12](pallet.tex) · [Balanced arrays](slots.py) · [Lean proof for $wh$](lean/FullGrid.lean) |
+| $b\le H<p$, $H=\alpha a+\beta b$, and either $\beta=0$ or $\alpha a<b$ | Period $p$ in the width above $P(a)b$ for an explicit polynomial $P$. Some optimum has a list with $O(a^{119}L)$ bits. | [Section 13](pallet.tex) · [Core reduction and lifting](seams.py) |
+| Positive signed products of equal area | The Euclidean construction can save periods in both dimensions for opposite signs. Grouping repeated cuts can reduce the required area by an unbounded factor. The paper also bounds the number of tiles in each orientation. | [Sections 14, 17–18](pallet.tex) · [Two-axis constructions](staircase.py) · [Groups](groups.py) · [Weights](weights.py) |
+| $W\ge30p,\ H\ge3p$ with horizontal and vertical factors of a minimizing bar product modulo $b$ at least $12a,2a^2$ | Exact attainment of Barnes’s bound with a table of unequal bands. Any grid can be read without generating the table. | [Section 15](pallet.tex) · [Indexed runs](unequal.py) |
+| $\min(W,H)\ge C'p$, $WH\ge512(C'p)^2\lceil\log_2(a+1)\rceil$, $C'=10^{13}$ | The optimum is within $\lceil82a/b\rceil$ tiles of Barnes’s upper count. An additional size and residue condition gives equality. | [Section 16](pallet.tex) · [Arithmetic bounds and geometric program](reservoir.py) |
+
+To try the polynomial-time tests on the original five integers, run the following from this directory.
+
+```sh
+python3 classify.py 38 37 8 7 25
+python3 classify.py 531 124 13 24 211
+python3 classify.py 165 132 9 13 186
+python3 classify.py 68 67 7 5 130
+python3 classify.py 404 146 11 20 268
+python3 classify.py 1330 1215 31 25 2085
+python3 classify.py 1152 738 35 22 1104
+python3 classify.py 10707 6305 153 56 7879
+python3 classify.py 311 301 13 15 480
+python3 classify.py 14 13 3 4 15
+```
+
+The first three return **YES** using a cyclic array, Euclidean exchanges and staggered bands respectively. The split array gives a positive answer for 1,104 tiles. The final three cases return **NO**. The command returns **UNKNOWN** when no implemented proof decides the input. [Verification](verification.md) explains the tests, including direct replays and which mathematical algorithms have no search implementation here.
+
+For the one-tile test, write $D_m=\min(rs,(m-r)(m-s))$ with $r=W\bmod m,s=H\bmod m$. Choose the least $k_*\ge\max(D_a,D_b)$ congruent to $WH$ modulo $p$. The count must satisfy $K\ge k_*$. In the stated range this suffices for every count strictly below the area floor. Even the area-floor count fits under the stronger area hypothesis $(10^{20}p)^2(L_a+\lceil p/K\rceil)$ when $K>0$ and the lower bound is satisfied. Zero loss with $k_*=0$ is a tiling case there. The constants are generous, so a failed size test alone says nothing about smaller pallets.
+
+The missing theorem is a bit-polynomial bound on a checkable description for **every** YES instance, or an applicable contrary classification. The [separated-vacancy family](separated-vacancies.md) shows why a general bound on ordinary grid lists is impossible. Recursive and cyclic descriptions can certify instances on which such lists fail. Completeness across all inputs remains unresolved.
 
 Nazeeh Abdul-Hadi selected the binary decision problem, directed the investigation and specified its verification and publication criteria. OpenAI Codex conducted the literature search, developed the arguments and examples, wrote the software and formalization, and performed the computational checks. We make no priority claim for the restricted results.
+
+## Earlier restricted results
+
+The original two-integer certificate is complete on the promise $\min(A,B)<a+b$ in the original units. At equality a five-by-five pallet already defeats that certificate. Independent row and column counts can also fail. The new strip theorem allows additional overlaps of opposite orientations in projection.
 
 ## Width reduction and fractional certificates
 
@@ -99,7 +145,7 @@ The missing step is a uniform theorem supplying such descriptions (or another po
 
 ## Reproduction
 
-The two entry points are `thin.thin_feasible(A, B, a, b, n)`, which enforces the thin-pallet promise, and `frontier.frontier_maximum(A, B, a, b)`, which accepts unrestricted dimensions and is practical for small normalized height. For example, `frontier_maximum(5, 5, 2, 3)` returns 4. From this directory run the checks below with Python 3.10 or later.
+The two original entry points are `thin.thin_feasible(A, B, a, b, n)`, which enforces the thin-pallet promise, and `frontier.frontier_maximum(A, B, a, b)`, which accepts unrestricted dimensions and is practical for small normalized height. For example, `frontier_maximum(5, 5, 2, 3)` returns 4. From this directory run the checks below with Python 3.10 or later.
 
 ```sh
 python3 -m unittest -v
@@ -109,6 +155,10 @@ python3 profile_gap.py
 The tests compare the thin solver with a cell-mask placement search for pallet dimensions through 7 and tile dimensions through 5, check signed floor sums against direct summation, and exercise the equality counterexample and a thousand-bit count. The frontier solver is separately compared with exhaustive placements through width 7 and height 4, a scaled pinwheel instance, and large binary dimensions. The profile script checks both marginal lists, the color counts and eight explicit placements. The proofs above provide the universal statements.
 
 ## Lean 4 verification scope
+
+The new [original-input theorem](lean/Normalize.lean) proves the gcd reduction and the cyclic equivalence under the positive small-waste and two representation promises. It handles arbitrary real placement and independent quarter turns. The additional bar-equality case and the other new theorems have written proofs. [Exact dependencies and exclusions](lean/README.md)
+
+### Earlier formal results
 
 Lean 4.19.0 with Mathlib checks that real and integer placements are equivalent for every finite family of integral side lengths with a prescribed orientation per item. The formal packing predicate uses containment and the four weak separation inequalities. Lean also checks the pairwise horizontal separation used in the thin proof and the base obstruction above: eight explicit tiles fit and nine would require 18 distinct cells of a color with only 17 cells. The impossibility theorem applies to arbitrary real coordinates. The development uses no `sorry` or problem-specific axioms. The track-counting argument, transfer algorithm, Python implementations, asymptotic time bounds and unrestricted NP question are outside the formal verification. [Lean source, dependencies and build instructions](lean/)
 
