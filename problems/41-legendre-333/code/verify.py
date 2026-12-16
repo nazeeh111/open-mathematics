@@ -232,6 +232,14 @@ def verify():
     inventory=census.verify(census.read())
     import inversion,power
     inversion.verify(inventory)
+    import quartic,quartic_last
+    quartic.verify()
+    import check_quartic_last
+    check_quartic_last.verify()
+    qtxt=paper_source('quartic.tex')
+    demand(re.findall(r"\\texttt\{([0-3]{27})\}",qtxt)==[quartic_last.TRIPLES],
+           'last quartic case')
+    demand(quartic.KEYS[quartic_last.SHAPE[0]] in qtxt,'quartic margin')
     import inverted
     inverted.verify()
     show=re.findall(r"\\texttt\{([0-9]{6})\}&\$\(([-0-9,]+)\)\$&\\texttt\{([0-3]{18})\}&([0-9]+)&([0-9]+)",paper_source('inverted.tex'))
