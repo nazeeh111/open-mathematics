@@ -20,7 +20,7 @@ python3 joins.py
 
 The first calculation enumerates all triangle boundaries as signed integer rows in the edge basis, applies unit-pivot elimination and checks that the residual vanishes. Each pivot survives passage to every field. Together with the component counts this gives the degree-one Betti number for each snapshot independently of the join formula. The empty and complete graphs both contribute zero. The search script enumerates partition sizes and clique-growth schedules. The disproof needs only the exhibited pair.
 
-Lean 4 checks supporting lemmas only: the finite rank computations, while the link to homology is argued in the manuscript and was independently confirmed. See [verification scope](lean/README.md). Compile the standalone manuscript with `tectonic paper.tex` or a standard PDFLaTeX installation.
+Lean 4 checks supporting lemmas only: the finite rank computations, while the link to homology is argued in the manuscript, not formalized. See [verification scope](lean/README.md). Compile the standalone manuscript with `tectonic paper.tex` or a standard PDFLaTeX installation.
 
 ## Source and status check
 

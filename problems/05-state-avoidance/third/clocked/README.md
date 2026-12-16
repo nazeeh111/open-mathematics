@@ -64,7 +64,7 @@ with periods 29/11/13. A shortest word is ab¹²ab³ab²⁵a. A candidate
 must be strongly connected and synchronizing to be recorded. None
 exceeds 2n−2. Individual trials can revisit the same table.
 
-The independent replay reconstructs the full two-letter automaton
+The separate replay (by the author) reconstructs the full two-letter automaton
 and explicitly explores its images by breadth-first search, one
 letter at a time. It verifies strong connectivity, synchronization,
 and exact ordinary avoidance lengths for all 430 retained records.

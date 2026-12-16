@@ -49,4 +49,4 @@ python3 -BO code/variations.py
 python3 -B package_preprint.py
 ~~~
 
-The two checkers compare new calculations with [checks.json](code/checks.json) and [variations.json](code/variations.json) byte for byte. The optional paper build needs pdfLaTeX, amsart, amssymb, hyperref and microtype. It compiles two independent extractions of the standalone LaTeX source, checks the logs and requires identical PDFs. The [verification record](verification.md) separates the paper theorems, kernel checks, finite examples, prior work and contributions.
+The two checkers compare new calculations with [checks.json](code/checks.json) and [variations.json](code/variations.json) byte for byte. The optional paper build needs pdfLaTeX, amsart, amssymb, hyperref and microtype. It compiles two separate extractions (both by the author) of the standalone LaTeX source, checks the logs and requires identical PDFs. The [verification record](verification.md) separates the paper theorems, kernel checks, finite examples, prior work and contributions.

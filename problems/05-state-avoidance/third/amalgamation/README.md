@@ -104,7 +104,7 @@ allows a minimum-rank image to be moved to contain q, so the extension
 synchronizes. In particular, when |P| exceeds half of m, transitivity
 forces K to be the entire base state set and B already synchronizes.
 
-## Search and independent replay
+## Search and separate replay (not by a third party)
 
 In the Černý automata on m=3 through 18, direct reverse searches give
 maximum distance 2m over all target pairs. Adjoining the elementary
@@ -150,9 +150,9 @@ actions and checking that every resulting congruence has one class.
 The C++ rows give base size, number of variable rows, base distance,
 target bit mask, destination, and the variable transition rows.
 Letters `a` through `p` in transition rows denote state numbers
-0 through 15. The independent Python replay verifies every saved
+0 through 15. The separate Python replay (by the author) verifies every saved
 extension using forward image enumeration, checks strong connectivity
-from each individual state, and independently recomputes the base
+from each individual state, and recomputes with separate code (not a third-party check) the base
 distance by reverse-image enumeration. Its summary reports file name,
 records verified, and the greatest tuple of excess above 2m,
 extension size, and extension distance.

@@ -30,7 +30,7 @@ Run `lake env lean BoundaryGluing.lean`. All three axiom audits list only `prope
 
 Run `lake env lean PairWiring.lean`. Both printed axiom lists contain only `propext`, `Classical.choice` and `Quot.sound`. This proof supplies the single-level alignment step directly from the leaf permutation. Iterating it for nested color rewards still requires the weight expansion and collapse argument in the research note.
 
-[External size-four proof and independent exact replay](ExternalFour.md) records the separate Lean 4.33.1 kernel verification of the unrestricted equality M(4)=10 and its axiom audit.
+[External size-four proof and separate exact replay (by the author)](ExternalFour.md) records the separate Lean 4.33.1 kernel verification of the unrestricted equality M(4)=10 and its axiom audit.
 
 [Compressed-rank synchronization](Synchronized.md) records the kernel-checked chronological rank and endpoint-degree implications and their combinatorial hypotheses.
 

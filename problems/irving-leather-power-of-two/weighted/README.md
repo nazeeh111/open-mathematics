@@ -1,6 +1,6 @@
 # Antichains in rotation histories
 
-[Preprint](paper.pdf) · [Source](paper.tex) · [Self-contained arXiv source package](arxiv.tar.gz) · [Computations and independent review](../weighted-verify.md) · [Lean scope](../lean/README.md)
+[Preprint](paper.pdf) · [Source](paper.tex) · [Self-contained arXiv source package](arxiv.tar.gz) · [Computations and a separate review (not by a third party)](../weighted-verify.md) · [Lean scope](../lean/README.md)
 
 The 24-page preprint proves an antichain inequality and obtains sharp substitution bounds at every power of two. It also characterizes and counts all profiles having the canonical stable lattice. The maximum over other stable lattices at order sixteen remains open.
 
@@ -14,7 +14,7 @@ for run in 1 2 3; do
 done
 ~~~
 
-The two independent extractions compiled to identical PDF bytes. The final logs had no warnings, undefined references, missing characters or box diagnostics. Each rendered page was inspected. The archive is prepared for submission. No arXiv submission is asserted.
+The two separate extractions (both by the author) compiled to identical PDF bytes. The final logs had no warnings, undefined references, missing characters or box diagnostics. Each rendered page was inspected. The archive is prepared for submission. No arXiv submission is asserted.
 
 | File | SHA-256 |
 |---|---|

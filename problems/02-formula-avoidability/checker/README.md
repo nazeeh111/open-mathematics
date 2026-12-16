@@ -1,6 +1,6 @@
-# Independent descent checker
+# Separate descent checker (by the author)
 
-This checker independently computes the reachable states of a finite descent for the formula `ABCDADC.CDADCBA` in the binary word `h(f^ω(0))`, with
+This checker, written by the author, computes the reachable states of a finite descent for the formula `ABCDADC.CDADCBA` in the binary word `h(f^ω(0))`, with
 
 - `f = (01,23,4,21,0)`
 - `h = (0000,1011,0011,1101,10)`

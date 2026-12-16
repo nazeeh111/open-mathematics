@@ -51,4 +51,4 @@ python3 -BO code/audit.py
 python3 -B package_preprint.py
 ~~~
 
-The three certificate commands compare the results with checked JSON. The final command compiles two independent extractions of the source archive with pdfLaTeX and requires identical clean PDFs. It makes no submission. The [verification record](verification.md) describes the checks, precise scope and prerequisites.
+The three certificate commands compare the results with checked JSON. The final command compiles two separate extractions (both by the author) of the source archive with pdfLaTeX and requires identical clean PDFs. It makes no submission. The [verification record](verification.md) describes the checks, precise scope and prerequisites.

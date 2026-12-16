@@ -52,6 +52,6 @@ python3 -B code/scales.py
 python3 -B code/multiplicity.py
 ~~~
 
-The [replay](code/replay.py) reconstructs the [checked packet](code/certificates.json). The [independent verifier](code/independent.py) imports no construction code. The [verification record](verification.md) details the finite ranges, the Lean 4 commands, the scope of the proofs and the contributions.
+The [replay](code/replay.py) reconstructs the [checked packet](code/certificates.json). The [separate verifier (by the author)](code/independent.py) imports no construction code. The [verification record](verification.md) details the finite ranges, the Lean 4 commands, the scope of the proofs and the contributions.
 
-The [archive](direct-sat.tar.gz) contains a standalone amsart source with its bibliography. Extract it into a new directory and run pdfLaTeX three times. The [packager](package_preprint.py) compiles two independent extractions, checks the logs and compares both PDFs byte for byte. Run <code>python3 -B package_preprint.py</code> with pdfLaTeX on the path. Use <code>--keep PATH</code> for a new directory of build logs.
+The [archive](direct-sat.tar.gz) contains a standalone amsart source with its bibliography. Extract it into a new directory and run pdfLaTeX three times. The [packager](package_preprint.py) compiles two separate extractions (both by the author), checks the logs and compares both PDFs byte for byte. Run <code>python3 -B package_preprint.py</code> with pdfLaTeX on the path. Use <code>--keep PATH</code> for a new directory of build logs.

@@ -81,7 +81,7 @@ seeds by inserting one phase anywhere on the cycle, keeping 80
 distinct candidates per length through L=45. The largest exact
 distance found is 46 at n=34. The inherited tight n=7 case attains
 equality, and n=9 and n=11 witnesses come within one letter of the
-bound. The independent verifier reconstructs all full DFAs and
+bound. The separate verifier (by the author) reconstructs all full DFAs and
 checks exact avoidance and synchronization by forward image search.
 
 The exhaustive subfamily has a two-link tail and a separate
