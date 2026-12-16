@@ -128,6 +128,101 @@ argument, asymptotic estimate and graph construction are written proofs.
         data = ("gap-pair.py", "gap-pair.txt", "gap-contraction.py",
                 "gap-contraction.txt", "gap-labels.py", "gap-labels.txt")
         lean = ("ScaleCut.lean", "BalanceSigns.lean")
+    elif base == "span":
+        note = """Use Python 3.10 or later with assertions enabled in this directory.
+
+python3 -B span-prime.py > prime.out
+diff -u span-prime.txt prime.out
+python3 -B span-basins.py > basins.out
+diff -u span-basins.txt basins.out
+python3 -B span-switches.py > switches.out
+diff -u span-switches.txt switches.out
+
+Rows store outgoing neighbors as bit masks. To regenerate the original
+orbit tables use C++17 with __int128.
+
+c++ -O3 -std=c++17 score-basin-W.cpp -o base18
+./base18 > base18.out
+diff -u score-basin-W.txt base18.out
+c++ -O3 -std=c++17 score-basin-harden-all.cpp -o base27
+./base27 < score-basin-harden-check.txt > base27.out
+diff -u score-basin-harden-all.txt base27.out
+
+The labelled tests and finite checks of changes to cyclic words
+supplement the general proof. The large midpoint control encodes an
+ordered tournament implicitly to check the orientations of repairs.
+""" + LEAN + """
+export LEAN_PATH="$PWD:$LEAN_PATH"
+lean -o PathBridge.olean PathBridge.lean
+lean Span.lean
+
+Span checks the shifted change of sign, the numerical iteration and
+the implication for cycles at depth 60 under two path
+estimates. The estimates and the maps proving them are in the paper.
+See PathBridge.lean and LICENSE-OMA for source credits.
+"""
+        data = ("span-prime.py", "span-prime.txt", "span-basins.py", "span-basins.txt",
+                "span-switches.py", "span-switches.txt", "separator-side-check.py",
+                "score-basin-W.txt", "score-basin-harden-check.txt",
+                "score-basin-harden-all.txt", "score-basin-W.cpp",
+                "score-basin-harden-all.cpp")
+        lean = ("PathBridge.lean", "Span.lean", "LICENSE-OMA")
+    elif base == "thirteen":
+        note = """Use Python 3.10 or later with assertions enabled in this directory
+and a C++17 compiler supporting unsigned __int128 and POSIX threads.
+
+sh thirteen-replay.sh controls
+sh thirteen-replay.sh full 2
+
+The full command starts with the controls, then regenerates the regular
+and nonregular tables. Its optional second argument selects the worker
+count (1 through 32). The regular and nonregular stages are also runnable
+separately. The nonregular search is large. Each run creates a new
+check13 directory. A raw nonregular search returns 1 because eight
+optimization groups have nonnegative maxima. The replay script checks
+that status, the sorted rows and reports, then expands the reports.
+
+To divide the full nonregular search into ranges, compile with
+c++ -O3 -std=c++17 -pthread thirteen.cpp -o census
+and use ./census WORKERS FIRST PASTLAST 256 >rows 2>marks for each range.
+The half-open ranges must cover [0,256) exactly. Use status 1 for a
+range with reports and 0 otherwise. Concatenate the rows, sort with
+LC_ALL=C sort -n, and compare to thirteen.txt. Sort the combined marks
+with LC_ALL=C sort and compare to thirteen-exceptions.txt. Keep all
+repetitions. Run the controls against the matching transcripts.
+
+Masks use bit j of row i for an arc from i to j. In thirteen-all.txt and
+fourteen-mark.txt each triple is the tail, head and total number of
+cycles after reversing just that arc. The two larger examples use the
+supplied labelled orbit tables. The prior results at order twelve and
+minimum semidegree at most three are cited inputs.
+""" + LEAN + """
+export LEAN_PATH="$PWD:$LEAN_PATH"
+for f in PathBridge Marked MarkedTest Selection; do
+  lean -o "$f.olean" "$f.lean" || exit 1
+done
+
+These files cover the path formula, two sufficient tests, the existence
+of an eligible head and the exchange comparison. The coverage argument
+and enumeration are external to Lean. See PathBridge.lean and LICENSE-OMA
+for source credits.
+"""
+        data = ("thirteen.cpp", "thirteen.txt", "thirteen-exceptions.txt",
+                "thirteen-audit.py", "thirteen-audit.txt", "thirteen-all.cpp",
+                "thirteen-all.txt", "thirteen-control.cpp", "thirteen-control.txt",
+                "thirteen-mass.py", "thirteen-mass.txt", "twelve-audit.py",
+                "thirteen-cross.py", "thirteen-cross.txt",
+                "thirteen-locate.cpp", "thirteen-locate.txt", "thirteen-regular.cpp",
+                "regular-completion.cpp", "regular-completion.txt",
+                "regular-completion-mass.cpp", "regular-completion-mass.txt",
+                "regular-completion-check.py", "thirteen-regcheck.txt",
+                "extension-fragments.hpp", "tournament_canonical.hpp",
+                "marked-direct.hpp", "fourteen-mark.cpp", "fourteen-mark.txt",
+                "thirteen-basins.py", "thirteen-basins.txt", "separator-side-check.py",
+                "score-basin-W.txt", "score-basin-harden-check.txt",
+                "score-basin-harden-all.txt", "thirteen-replay.sh")
+        lean = ("PathBridge.lean", "Marked.lean", "MarkedTest.lean",
+                "Selection.lean", "LICENSE-OMA")
     else:
         raise ValueError(base)
     files["anc/README.txt"] = note.encode()
@@ -153,7 +248,7 @@ def archive(files):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("paper", choices=["components", "score-gaps", "gap-pair"])
+    parser.add_argument("paper", choices=["components", "score-gaps", "gap-pair", "span", "thirteen"])
     parser.add_argument("--work", type=Path, default=ROOT/".build")
     args = parser.parse_args()
     base = args.paper
