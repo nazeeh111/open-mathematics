@@ -27,7 +27,7 @@ Public repository for open research in mathematics.
 
 [02 · Binary avoidability of ABCDADC.CDADCBA](problems/02-formula-avoidability/) establishes avoidability index 2. The [paper](problems/02-formula-avoidability/paper.pdf) constructs the word and proves avoidance by finite descent. Two implementations reproduce the result. Lean checks the supporting lemmas and a sharp local obstruction.
 
-[03 · Five-cut tangram avoidance](problems/03-five-cut-tangrams/) establishes $t(5)=5$ by a sharp four-letter obstruction and an infinite five-letter encoding. [Paper](problems/03-five-cut-tangrams/paper.pdf) · [Certificate replay](problems/03-five-cut-tangrams/verify.sh) · [Kernel-checked theorem](problems/03-five-cut-tangrams/lean/ExactAudit.lean)
+[03 · Five-cut tangram avoidance](problems/03-five-cut-tangrams/) establishes $t(5)=5$ by a sharp four-letter obstruction and an infinite five-letter encoding. [Paper](problems/03-five-cut-tangrams/paper.pdf) · [Certificate replay](problems/03-five-cut-tangrams/verify.sh) · [Lean files (build not yet reproduced)](problems/03-five-cut-tangrams/lean/ExactAudit.lean)
 
 [05 · Superlinear state avoidance](problems/05-state-avoidance/) disproves the 2n−2 bound. Lean verifies the original disproof. The [follow-up](problems/05-state-avoidance/minimum/avoidance.pdf) gives an all-orders construction and counts all 210 shortest words of the 20,481-state example. [Replay one in Python](problems/05-state-avoidance/minimum/)
 

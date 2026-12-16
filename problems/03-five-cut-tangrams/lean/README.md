@@ -1,5 +1,7 @@
 # Lean proof of t(5) = 5
 
+A Lean 4 formalization is included; its full build and axiom check have not yet been independently reproduced. The exact result is computer-checked by the Python and C++ computations replayed by [verify.sh](../verify.sh).
+
 [ExactAudit.lean](ExactAudit.lean) states the result with the infinite-word quantifiers. There exists a word on `Fin 5` whose every prefix avoids every factor with a direct cut witness at budget five. For each natural `q < 5`, no word on `Fin q` has this property. [Exact.lean](Exact.lean) proves that five is least. [Sharpness.lean](Sharpness.lean) separately proves existence of a four-letter avoiding word of length 31.
 
 ## Reproduce
@@ -12,13 +14,13 @@ python3 replay.py ExactAudit Sharpness
 
 The driver calls `lean` or, where configured, `nstack-extra lean`. It builds the local import graph from source, writes object files and logs to `build/replay/`, and prints the final axiom audits. Set `--jobs 1` to run one Lean process at a time. The full certificate build is computationally substantial. The [C++ and Python replay](../verify.sh) gives a faster independent check.
 
-The audited theorem has the following dependencies.
+The repository records the following dependencies for the audited theorem; this audit has not yet been independently reproduced.
 
 ```text
 'Tangrams.Audit.five_cut_alphabet' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
-## What the kernel checks
+## What the kernel is designed to check
 
 - [Cuts](Cuts.lean), [Witnesses](Witnesses.lean), [Tree](Tree.lean) and [Acceptance](Acceptance.lean) implement the direct cut definition, validate 955 literal witnesses and exhaust the canonical four-letter tree. The 4,045 node lemmas use four named covering letters. The proof handles a new letter by permuting the parameters and checks all four choices at each node.
 - [SourceCount](SourceCount.lean) proves growth and existence of an infinite separated source on every alphabet of size at least seventeen. [SourceDistance](SourceDistance.lean) expresses the separation property on indexed infinite words.

@@ -2,9 +2,9 @@
 
 **The exact value is t(5) = 5.** Every word of length 32 on four letters contains a factor of cut number at most five. A uniform encoding of an infinite eleven-letter Dejean word gives an infinite avoiding word on five letters.
 
-[Paper (PDF)](paper.pdf) · [Standalone LaTeX](paper.tex) · [Status](STATUS.md) · [Lean proof and replay](lean/README.md)
+[Paper (PDF)](paper.pdf) · [Standalone LaTeX](paper.tex) · [Status](STATUS.md) · [Lean files and replay](lean/README.md)
 
-Lean 4.19.0 checks the exact finite-alphabet theorem from the direct cut definition. It constructs an infinite avoiding word over five letters and excludes every smaller alphabet. It also checks that the length-32 threshold on four letters is sharp. The [acceptance theorem](lean/ExactAudit.lean) uses only propositional extensionality, classical choice and quotient soundness.
+A Lean 4 formalization is included; its full build and axiom check have not yet been independently reproduced. The exact result is computer-checked by the Python and C++ computations. The formalization states the exact finite-alphabet theorem from the direct cut definition: an infinite avoiding word over five letters and the exclusion of every smaller alphabet, together with sharpness of the length-32 threshold on four letters. The statement is in the [acceptance theorem](lean/ExactAudit.lean).
 
 ## Replay the proof
 
@@ -20,4 +20,4 @@ The [upper codebook](codebook/candidate.txt) consists of eleven words of length 
 
 [Codeword discovery and second construction](codebook/README.md) · [Elementary source counting proof](entropy/) · [Obstruction to using a five-letter Dejean word directly](upper/) · [Alternative pattern estimates](four/)
 
-To compile the manuscript, run `tectonic paper.tex` or run `pdflatex paper.tex` twice. All seventeen codewords of the kernel-checked construction are printed in the appendix. The first eleven also support the shorter proof from Dejean’s theorem.
+To compile the manuscript, run `tectonic paper.tex` or run `pdflatex paper.tex` twice. All seventeen codewords of the construction are printed in the appendix. The first eleven also support the shorter proof from Dejean’s theorem.
