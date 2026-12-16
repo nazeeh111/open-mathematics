@@ -232,6 +232,16 @@ def verify():
     inventory=census.verify(census.read())
     import inversion,power
     inversion.verify(inventory)
+    import inverted
+    inverted.verify()
+    show=re.findall(r"\\texttt\{([0-9]{6})\}&\$\(([-0-9,]+)\)\$&\\texttt\{([0-3]{18})\}&([0-9]+)&([0-9]+)",paper_source('inverted.tex'))
+    ib=inverted.read()
+    actual=[]
+    for k,(src,_) in ib['records'].items():
+        for t in src.splitlines()[:-1]:
+            _,x,n,u,p0,p1=t.split()
+            actual.append((x,','.join(map(str,ib['profiles'][int(n)])),u,p0,p1))
+    demand(sorted(show)==sorted(actual) and len(show)==3,"printed reflected sign rows")
     power.verify()
     import cubic
     cubic.verify()
@@ -274,6 +284,8 @@ def verify():
     margins()
     witnesses()
     residuals.verify()
+    import profile_quadratics
+    profile_quadratics.verify()
     import rotation
     rotation.check()
     walks()

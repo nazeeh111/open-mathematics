@@ -3,7 +3,7 @@
 Default: the certificate checks only. Select exhaustive calculations
 with --proof, --catalog, --descent, --closest, --paley, --lifts,
 --masks, --core, --phases, --inversion, --powers, --columns,
---distinct, --orthogonal, --extra, --choices, --skew, --traces, --circle, --rotation or --all.
+--distinct, --orthogonal, --extra, --choices, --skew, --traces, --circle, --rotation, --inverted, --profiles or --all.
 """
 import argparse
 from hashlib import sha256
@@ -202,13 +202,13 @@ def main():
     p.add_argument('--cache',type=Path,default=ROOT/'.replay'/'exact')
     p.add_argument('--workers',type=int,default=1,
                    help='concurrent ranges in the different-action test')
-    for name in ('proof','catalog','descent','closest','paley','lifts','masks','core','phases','inversion','powers','columns','distinct','orthogonal','extra','choices','skew','traces','circle','rotation','all'):
+    for name in ('proof','catalog','descent','closest','paley','lifts','masks','core','phases','inversion','powers','columns','distinct','orthogonal','extra','choices','skew','traces','circle','rotation','inverted','profiles','all'):
         p.add_argument('--'+name,action='store_true')
     args=p.parse_args()
     if args.workers<1:p.error('--workers must be positive')
     from verify import verify
     verify()
-    if not any((args.proof,args.catalog,args.descent,args.closest,args.paley,args.lifts,args.masks,args.core,args.phases,args.inversion,args.powers,args.columns,args.distinct,args.orthogonal,args.extra,args.choices,args.skew,args.traces,args.circle,args.rotation,args.all)):
+    if not any((args.proof,args.catalog,args.descent,args.closest,args.paley,args.lifts,args.masks,args.core,args.phases,args.inversion,args.powers,args.columns,args.distinct,args.orthogonal,args.extra,args.choices,args.skew,args.traces,args.circle,args.rotation,args.inverted,args.profiles,args.all)):
         return
     state=Replay(args.cache)
     if args.proof or args.all:
@@ -268,6 +268,12 @@ def main():
         import phases,axes
         phases.replay(state)
         axes.replay(state)
+    if args.profiles or args.all:
+        import check_profile_quadratics
+        check_profile_quadratics.main()
+    if args.inverted or args.all:
+        import inverted
+        inverted.replay(state)
     if args.inversion or args.all:
         import inversion
         inversion.replay(state)
