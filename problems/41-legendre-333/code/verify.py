@@ -244,6 +244,8 @@ def verify():
     three_partner.verify()
     import correlations
     correlations.verify()
+    import erased_three
+    erased_three.verify()
     import inverted
     inverted.verify()
     show=re.findall(r"\\texttt\{([0-9]{6})\}&\$\(([-0-9,]+)\)\$&\\texttt\{([0-3]{18})\}&([0-9]+)&([0-9]+)",paper_source('inverted.tex'))

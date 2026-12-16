@@ -202,13 +202,13 @@ def main():
     p.add_argument('--cache',type=Path,default=ROOT/'.replay'/'exact')
     p.add_argument('--workers',type=int,default=1,
                    help='concurrent ranges in the different-action test')
-    for name in ('proof','catalog','descent','closest','paley','lifts','masks','core','phases','inversion','powers','columns','distinct','orthogonal','extra','choices','skew','traces','circle','rotation','inverted','profiles','quartic','three-partner','correlations','all'):
+    for name in ('proof','catalog','descent','closest','paley','lifts','masks','core','phases','inversion','powers','columns','distinct','orthogonal','extra','choices','skew','traces','circle','rotation','inverted','profiles','quartic','three-partner','correlations','erased-three','all'):
         p.add_argument('--'+name,action='store_true')
     args=p.parse_args()
     if args.workers<1:p.error('--workers must be positive')
     from verify import verify
     verify()
-    if not any((args.proof,args.catalog,args.descent,args.closest,args.paley,args.lifts,args.masks,args.core,args.phases,args.inversion,args.powers,args.columns,args.distinct,args.orthogonal,args.extra,args.choices,args.skew,args.traces,args.circle,args.rotation,args.inverted,args.profiles,args.quartic,args.three_partner,args.correlations,args.all)):
+    if not any((args.proof,args.catalog,args.descent,args.closest,args.paley,args.lifts,args.masks,args.core,args.phases,args.inversion,args.powers,args.columns,args.distinct,args.orthogonal,args.extra,args.choices,args.skew,args.traces,args.circle,args.rotation,args.inverted,args.profiles,args.quartic,args.three_partner,args.correlations,args.erased_three,args.all)):
         return
     state=Replay(args.cache)
     if args.proof or args.all:
@@ -268,6 +268,9 @@ def main():
         import phases,axes
         phases.replay(state)
         axes.replay(state)
+    if args.erased_three or args.all:
+        import erased_three
+        erased_three.replay(state)
     if args.correlations or args.all:
         import correlations
         correlations.replay(state)
