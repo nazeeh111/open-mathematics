@@ -1,5 +1,9 @@
 # Cone duals and the moment-curve subfamily
 
+## Vertex insertion
+
+[FanLoss](FanLoss.lean) proves the four-region obstruction and the cost inequalities for path duals. [FanTransfer](FanTransfer.lean) checks the signed boundary transitions, their telescoping sum and the count for arbitrary even fan lengths. The geometric interpretation remains a written proof. [Paper](../fan-insertion.pdf) · [Scope and commands](../insertion/)
+
 ## Repairing a punctured traversal
 
 [ThreeStarTemplates](ThreeStarTemplates.lean) checks 16 signed replacements and the cyclic charge assignments. [ThreeStarGeometry](geometry/ThreeStarGeometry.lean) verifies real determinant comparisons. [ThreeStarBase](ThreeStarBase.lean) proves completeness of the path search for the encoded relation. [ThreeStarCensus](ThreeStarCensus.lean) assembles the four exact filling counts, both impossibility results and all three lower bounds. [Paper](../punctured-traversals.pdf) · [Build commands, scope and independent checks](../punctures/)
