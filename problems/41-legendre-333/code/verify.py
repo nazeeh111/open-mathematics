@@ -242,6 +242,8 @@ def verify():
     demand(quartic.KEYS[quartic_last.SHAPE[0]] in qtxt,'quartic margin')
     import three_partner
     three_partner.verify()
+    import correlations
+    correlations.verify()
     import inverted
     inverted.verify()
     show=re.findall(r"\\texttt\{([0-9]{6})\}&\$\(([-0-9,]+)\)\$&\\texttt\{([0-3]{18})\}&([0-9]+)&([0-9]+)",paper_source('inverted.tex'))
