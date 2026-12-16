@@ -6,3 +6,5 @@ import Direct.LearnAccess
 import Direct.Universal
 import Direct.Sharp
 import Direct.NormalLength
+import Direct.Joint
+import Direct.PrimeLearn

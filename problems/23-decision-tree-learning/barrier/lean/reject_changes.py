@@ -53,5 +53,11 @@ if __name__ == "__main__":
     reject("NormalAcceptance.lean", "22 * Fintype.card", "28 * Fintype.card", TYPE_ERROR)
     reject("NormalAcceptance.lean", "h.terms.length ≤ n^r",
            "h.terms.length ≤ n^(r+1)", TYPE_ERROR)
+    reject("JointAcceptance.lean", "16 * (univ.filter", "32 * (univ.filter", TYPE_ERROR)
+    reject("JointAcceptance.lean", "let D := q*k", "let D := q*(k+1)", TYPE_ERROR)
+    reject("PrimeAcceptance.lean", "(out r).card ≤ (2*w)^w",
+           "(out r).card ≤ w^w", TYPE_ERROR)
+    reject("PrimeAcceptance.lean", "T.card ≤ w ∧ f x = true",
+           "T.card ≤ w+1 ∧ f x = true", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
