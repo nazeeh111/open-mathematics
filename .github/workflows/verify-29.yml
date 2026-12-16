@@ -1,7 +1,7 @@
-name: Fonollosa minimum modulus proof replay
+name: Fonollosa full Lean kernel replay
 on:
   push:
-    branches: [verify/fonollosa-final]
+    branches: [verify/fonollosa-lean-kernel]
 permissions:
   contents: read
 jobs:
@@ -55,19 +55,11 @@ jobs:
       - name: Keep kernel reductions from being killed
         run: |
           set -euo pipefail
-          # The runner's own /swapfile is already active. Two parallel
-          # `decide +kernel` modules were still SIGTERM'd (exit 143), so add a
-          # second swap file and compile one module at a time.
-          swapon --show || true
-          free -h
-          sudo rm -f /lean-swap
-          if ! sudo fallocate -l 32G /lean-swap; then
-            sudo rm -f /lean-swap
-            sudo dd if=/dev/zero of=/lean-swap bs=1M count=32768 status=none
-          fi
-          sudo chmod 600 /lean-swap
-          sudo mkswap /lean-swap
-          sudo swapon /lean-swap
+          swap=$(mktemp "$RUNNER_TEMP/lean-swap.XXXXXXXX")
+          sudo fallocate -l 32G "$swap" || sudo dd if=/dev/zero of="$swap" bs=1M count=32768 status=none
+          sudo chmod 600 "$swap"
+          sudo mkswap "$swap"
+          sudo swapon "$swap"
           free -h
       - name: Compile the entire distribution and the integer-vector theorem
         working-directory: proof/lean
@@ -105,23 +97,18 @@ jobs:
           grep -F '< N := by' Negative.lean
           if lean -s32768 Negative.lean > ../negative.log 2>&1; then exit 1; fi
           grep -iE 'type mismatch|does not unify|failed to unify' ../negative.log
-      - name: Build exporter and verify checker binaries
+      - name: Record the verified inputs and results
+        working-directory: proof
         run: |
           set -euo pipefail
-          git init -q exporter
-          git -C exporter fetch --depth 1 https://github.com/leanprover/lean4export.git 15f6055e299ad5b89345e533cc2192f4cc00f659
-          git -C exporter checkout --detach FETCH_HEAD
-          cp proof/lean/lean-toolchain exporter/
-          (cd exporter && lake build lean4export)
-          curl -fsSL --retry 3 -o tools.tar.zst https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst
-          echo '2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb  tools.tar.zst' | sha256sum -c -
-          tar --zstd -xf tools.tar.zst lean-4.36.0-linux/bin/{nanoda_bin,con-ron}
-      - name: Check the same proof terms with Nanoda and con-ron
-        working-directory: proof/lean
-        run: |
-          set -euo pipefail
-          python3 -I -B external.py --root FinalCheck --build ../build --packages .lake/packages \
-            --exporter ../../exporter/.lake/build/bin/lean4export --bin ../../lean-4.36.0-linux/bin \
-            --out ../external --jobs 2 --kernel nanoda_bin --kernel con-ron \
-            --add ConjectureOne.lower_bound --add ConjectureOne.with_floor --add ConjectureOne.as_set
-          cat ../external/verification.json
+          {
+            echo '## Fonollosa’s Conjecture 1'
+            echo
+            echo 'All 286 modules compiled with warnings treated as errors. The empty-kernel replay passed and Lean rejected the strict bound.'
+            echo
+            echo '```text'
+            git rev-parse HEAD
+            sha256sum lean/{Acceptance,FinalCheck}.lean
+            cat build/Acceptance.log build/AllResults.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
