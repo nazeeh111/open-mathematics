@@ -41,8 +41,15 @@ private def inputRow (tag : Nat) (a : Int) : TermElabM Expr := do
       | .negSucc v => mkApp (Lean.mkConst ``Int.negSucc) (mkRawNatLit v)
     return mkApp2 (Lean.mkConst ``Row.tangent) (mkApp (Lean.mkConst ``idx) (mkRawNatLit (tag-1300))) z
   if tag == 2000 then
+    -- The cyclic product order in search.cpp is reversed in both
+    -- products of row two in GTZ.rules. A lower plane is symmetric.
+    -- For an upper plane the two choices exchange on swapping factors.
+    let rev := i/8/3 == 1
+    let t := if rev && i.testBit 2 then !(i.testBit 1) else i.testBit 1
+    let u := if rev && !(i.testBit 2) then !(i.testBit 0) else i.testBit 0
     return mkApp4 (Lean.mkConst ``Row.cof) (mkApp (Lean.mkConst ``small9) (mkRawNatLit (i/8)))
-      (bit 2) (bit 1) (bit 0)
+      (bit 2) (Lean.mkConst (if t then ``Bool.true else ``Bool.false))
+      (Lean.mkConst (if u then ``Bool.true else ``Bool.false))
   if tag == 3000 then
     return mkApp5 (Lean.mkConst ``Row.det) (mkApp (Lean.mkConst ``small3) (mkRawNatLit (i/16)))
       (bit 3) (bit 0) (bit 1) (bit 2)

@@ -268,20 +268,79 @@ bool simple(const Box& x, Combo &out) {
  return false;
 }
 #include <future>
+#include <cstdio>
+#include <filesystem>
+#include <sstream>
+#include <pthread.h>
 #include <atomic>
 #include <mutex>
-std::atomic<int> nodes{0},leaves{0},passes{0},updates{0},dep{0},slots{5};
+std::atomic<int> nodes{0},leaves{0},passes{0},updates{0},dep{0},slots{7};
 std::mutex io;
 bool reserve(){
  int old=slots.fetch_sub(1);
  if (old>0)return true;
  slots++;return false;
 }
+// Worker stacks on macOS can be smaller than the stack of the main
+// thread. Reserve sufficient space even for the depth guard.
+template<class F>
+std::future<Proof> launch(F f) {
+ using Task=std::packaged_task<Proof()>;
+ auto task=std::make_unique<Task>(std::move(f));
+ auto result=task->get_future();
+ pthread_attr_t attr;
+ if(pthread_attr_init(&attr))throw std::runtime_error("attributes");
+ if(pthread_attr_setstacksize(&attr,16*1024*1024))throw std::runtime_error("stack");
+ if(pthread_attr_setdetachstate(&attr,PTHREAD_CREATE_DETACHED))throw std::runtime_error("worker");
+ pthread_t th;
+ int status=pthread_create(&th,&attr,[](void *arg)->void *{
+    std::unique_ptr<Task> self(static_cast<Task*>(arg));
+    (*self)();
+    return nullptr;
+ },task.get());
+ pthread_attr_destroy(&attr);
+ if(status)throw std::runtime_error("thread creation");
+ task.release();
+ return result;
+}
+
+std::string cache;
+std::atomic<unsigned> seq{0},hits{0};
+Proof compute(Box x,int depth);
 Proof visit(Box x,int depth){
+ if(cache.empty()||(depth!=10&&depth!=20&&depth!=36&&depth!=64&&depth!=112))
+  return compute(x,depth);
+ std::ostringstream key;
+ for(int j=0;j<20;j++)
+   key<<llround(x.l[j]*D)<<','<<llround(x.h[j]*D)<<','<<x.state[j]<<';';
+ auto id=key.str();
+ auto path=cache+"/"+std::to_string(std::hash<std::string>{}(id))+".proof";
+ {
+  std::ifstream in(path);
+  std::string header;
+  Bit mask;
+  if(std::getline(in,header)&&header==id&&in>>mask){
+   in.get();
+   ++hits;
+   return {std::string(std::istreambuf_iterator<char>(in),{}),mask};
+  }
+ }
+ auto proof=compute(x,depth);
+ auto tmp=path+"."+std::to_string(seq++)+".partial";
+ {
+  std::ofstream out(tmp);
+  out<<id<<'\n'<<proof.use<<'\n'<<proof.data;
+  out.close();
+  if(!out)throw std::runtime_error("checkpoint write failed");
+ }
+ std::filesystem::rename(tmp,path);
+ return proof;
+}
+Proof compute(Box x,int depth){
  int now=++nodes;
- if(now%1000==0||depth<=5){
+ if(now%2000==0||depth<=5){
   std::lock_guard<std::mutex> lock(io);
-  cerr<<now<<" max "<<dep<<" depth "<<depth<<" passes "<<passes<<" updates "<<updates<<endl;
+  cerr<<now<<" max "<<dep<<" depth "<<depth<<" passes "<<passes<<" updates "<<updates<<" cached "<<seq<<" hits "<<hits<<endl;
  }
  int mx=dep.load();while(mx<depth&&!dep.compare_exchange_weak(mx,depth)){}
  vector<Group> trail;
@@ -362,7 +421,7 @@ done:
   Proof l,r;
   if(depth<28&&reserve()){
    Box y=x;y.state[k]=2;
-   auto job=std::async(std::launch::async,[y,depth](){auto pr=visit(y,depth+1);slots++;return pr;});
+   auto job=::launch([y,depth](){auto pr=visit(y,depth+1);slots++;return pr;});
    x.state[k]=1;l=visit(x,depth+1);r=job.get();
   }else{
    x.state[k]=1;l=visit(x,depth+1);
@@ -387,7 +446,7 @@ done:
  Box y=x;y.l[k]=double(m)/D;x.h[k]=double(m)/D;
  Proof l,r;
  if(depth<28&&reserve()){
-  auto job=std::async(std::launch::async,[y,depth](){auto pr=visit(y,depth+1);slots++;return pr;});
+  auto job=::launch([y,depth](){auto pr=visit(y,depth+1);slots++;return pr;});
   l=visit(x,depth+1);r=job.get();
  }else{
   l=visit(x,depth+1);
@@ -399,13 +458,20 @@ done:
  return close({"S "+to_string(k)+" "+to_string(m)+"\n"+l.data+r.data,
                (l.use&~bit(k+20))|(r.use&~bit(k))});
 }
-int main(){
+int main(int argc,char**argv){
+ if(argc>2)return 2;
+ if(argc==2){
+   cache=argv[1];
+   std::filesystem::create_directories(cache);
+ }
  setup();
  Box x;
  for(int i=0;i<20;i++){x.l[i]=-1;x.h[i]=1;}
  x.l[0]=1;x.l[1]=.734375;x.state[0]=x.state[1]=1;
  for(int i:{2,3,4,7})x.l[i]=0;
  auto pr=visit(x,0);
- cerr<<nodes<<" leaves "<<leaves<<" max "<<dep<<" passes "<<passes<<" updates "<<updates<<endl;
+ cerr<<nodes<<" leaves "<<leaves<<" max "<<dep<<" passes "<<passes<<" updates "<<updates<<" cached "<<seq<<" hits "<<hits<<endl;
  cout<<pr.data;
+ cout.flush();
+ return cout ? 0 : 1;
 }

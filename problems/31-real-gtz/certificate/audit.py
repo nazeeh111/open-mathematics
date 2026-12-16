@@ -38,7 +38,26 @@ for kind in range(3):
         masks.append(s)
 
 
+def require_index(i, count):
+    if not 0 <= i < count:
+        raise ValueError(f"index {i} outside 0..{count-1}")
+
+
+def validate(t, a):
+    if t in (7, 8):
+        require_index(a, 4)
+    elif t in (4, 5, 6):
+        require_index(a-1, 9)
+    elif 0 <= t < 13 or t in (1000, 1100, 1200):
+        require_index(a, 20)
+    elif t in (13, 2000, 3000):
+        require_index(a, {13: 28, 2000: 72, 3000: 48}[t])
+    elif not 1300 <= t < 1320:
+        raise ValueError(f"unknown tag {t}")
+
+
 def terms(x,t,a):
+    validate(t, a)
     lo,hi,yes,no = x
     if t == 0:
         return [(a,1)]
@@ -91,7 +110,7 @@ def terms(x,t,a):
         return out
     raise ValueError((t,a))
 
-def verify(lines):
+def verify(lines, start=None):
     stats = Counter()
     numbered = enumerate(lines,1)
 
@@ -129,12 +148,14 @@ def verify(lines):
             if op=='A':
                 stats['alternatives'] += 1
                 i, = xs
+                require_index(i,20)
                 walk((lo,hi,yes|{i},no),depth+1)
                 walk((lo,hi,yes,no|{i}),depth+1)
                 return
             if op=='S':
                 stats['splits'] += 1
                 i,m = xs
+                require_index(i,20)
                 l,h = lo.copy(),hi.copy()
                 l[i],h[i] = m,m
                 walk((lo,h,yes,no),depth+1)
@@ -146,6 +167,8 @@ def verify(lines):
                 while op=='B':
                     stats['bounds'] += 1
                     i,side,m,*w = xs
+                    require_index(i,20)
+                    require_index(side,2)
                     if (i,side) in changed:
                         raise ValueError("duplicate bound")
                     changed.add((i,side))
@@ -167,13 +190,27 @@ def verify(lines):
     lower[0],lower[1] = D,770048
     for i in (2,3,4,7):
         lower[i]=0
-    walk((lower,[D]*20,{0,1},set()),0)
+    walk(start or (lower,[D]*20,{0,1},set()),0)
     if next(numbered,None) is not None:
         raise ValueError("trailing data")
     return dict(stats)
 
 
+def checkpoint(f):
+    """Diagnostic for a saved subtree. Its starting state is unproved."""
+    lo, hi, flags = zip(*(map(int, row.split(',')) for row in next(f).strip().rstrip(';').split(';')))
+    if len(lo) != 20:
+        raise ValueError("checkpoint header")
+    int(next(f))
+    yes = {i for i,t in enumerate(flags) if t==1}
+    no = {i for i,t in enumerate(flags) if t==2}
+    return list(lo), list(hi), yes, no
+
+
 if __name__ == '__main__':
     src = Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).with_name('cover.txt.gz')
     with (gzip.open if src.suffix=='.gz' else open)(src,'rt',encoding='ascii') as f:
-        print(verify(f))
+        if src.suffix == '.proof':
+            print("Subtree only", verify(f, checkpoint(f)))
+        else:
+            print("Full initial domain", verify(f))
