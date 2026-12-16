@@ -74,7 +74,7 @@ These eight investigations are outside the active queue. The ID links to the ori
 
 **Result folder:** `problems/01-relation-algebra-61-65`.
 
-**Result (29 November 2026).** A [21-point representation](problems/01-relation-algebra-61-65/) answers Question 7.2 negatively. The exact minimum remains undetermined here. [Paper](problems/01-relation-algebra-61-65/paper.pdf) · [Lean proof](problems/01-relation-algebra-61-65/lean/RelationAlgebra6165.lean)
+**Result (29 November 2026).** A [21-point representation](problems/01-relation-algebra-61-65/) answers Question 7.2 negatively. The exact minimum remains undetermined here. [Paper](problems/01-relation-algebra-61-65/paper.pdf) · [Lean 4 formalization (clean rebuild pending)](problems/01-relation-algebra-61-65/lean/RelationAlgebra6165.lean)
 
 **Question.** Is 27 the smallest possible base size for a representation of the relation algebra $61_{65}$, as asked in Atkins's Question 7.2?
 
