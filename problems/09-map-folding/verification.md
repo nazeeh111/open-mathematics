@@ -30,6 +30,31 @@ Every full Lean build under `verify-grid.sh`, with or without this additional re
 LRAT=1 PARALLEL=1 REPLAY=1 sh verify-grid.sh .verification/parallel
 ```
 
+The repository includes a supplementary [check of the physical statement](lean/PhysicalClassification.lean) added after the source archive was built. Run it with Lean 4.19.0 from this directory after the parallel build above.
+
+```sh
+LEAN_PATH="$PWD/.verification/parallel" lean -j 1 -s 131072 -DwarningAsError=true lean/PhysicalClassification.lean
+```
+
+The predicate `physicalLanguage` asks for a positive width, a grid whose serialization is the given word, and a valid layer order. It makes no call to the decoder. The theorem `serialize_read` proves the converse to `Physical.round_trip` for every binary array of the correct length. The equality `physical_eq` holds on all words, so it also covers malformed lengths. The theorem `physical_classification` transfers NP-completeness and the equivalence with P = NP. The theorem `physical_reduction` supplies a physical grid on every input, including negative inputs, with the six designated labels per bit, fixed seams and invariant mountain counts along each row. Both axiom reports should list only `propext`, `Classical.choice` and `Quot.sound`.
+
+To include the supplementary module in a fresh kernel replay of the whole proof, use the same build directory and a separate output directory for the additional module.
+
+```sh
+(
+  set -eu
+  mkdir .verification/combined
+  cp lean/PhysicalClassification.lean .verification/combined/
+  cd .verification/combined
+  export LEAN_PATH="$PWD:$PWD/../parallel"
+  lean -j 1 -s 131072 -DwarningAsError=true -o PhysicalClassification.olean PhysicalClassification.lean
+  set -- $(awk '$1 == "import" {print $2}' ../parallel/GridHardnessAudit.lean)
+  lean -j 1 -s 131072 --run ../parallel/KernelReplay.lean "$@" PhysicalClassification
+)
+```
+
+On 16 December 2026, a clean Lean 4.19.0 build reproduced all 161 original proof modules byte for byte. The original replay checked 5,809 logical declarations including 3,811 theorems. With `PhysicalClassification` the replay checked 5,828 logical declarations including 3,829 theorems in 162 modules. Both runs used only the three standard axioms listed above. The driver checked 29 duplicate equation proofs for equality and skipped 5,209 nonlogical compiler declarations. The original 279-entry axiom transcript matched exactly. All 41 LRAT checks and 13 comparisons with the original recognizer passed. These counts concern the formal statements described here. The [scope of the written arguments](#polynomial-cost-and-scope) is unchanged.
+
 The verification scripts accept an output directory and default to `.verification` or its `long` subdirectory. Use a new directory for a clean replay. They compile the proofs from the supplied sources. The large order proofs and finite placement checks can take substantial time. The run checks the axiom lists before any optional kernel replay. The standalone Python and C++ replays are independent of that run.
 
 ## Try the compiler

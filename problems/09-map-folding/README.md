@@ -9,6 +9,8 @@
 
 [Preprint PDF](grid-hardness.pdf) · [LaTeX](grid-hardness.tex) · [arXiv source package](grid-hardness-arxiv.tar.gz) · [Verification notes](verification.md) · [Lean theorems](lean/MachineCompleteness.lean) · [Python compiler](reduction/reduce_map.py) · [Lean compiler](lean/CompileGrid.lean)
 
+The [supplementary Lean proof](lean/PhysicalClassification.lean) states recognition directly as the existence of a physical grid and a valid order. The [replay instructions](verification.md#reproduce-the-result) cover both the archived proof and the additional check of all binary inputs.
+
 ## What the two seams transmit
 
 The reduction from 3SAT uses a strip of stamps with comparison tests. It then implements every test by ordinary labeled grid edges. A guard forces corresponding cells of the passes into a common permutation. At an even aligned column the row orders are $P$, its reverse, and $P$ again. The attainable permutations are exactly the feasible strip orders. The orders read at the guards encode exactly the satisfying assignments. One permutation has a polynomial-size description. Choosing a feasible one is NP-hard.
