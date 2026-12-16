@@ -35,6 +35,8 @@ import search
 import exposure
 import frontier
 import fourth
+import merging
+import components
 import rigidity
 import single
 import third
@@ -90,6 +92,10 @@ def checker_tests():
 
 
 def generate(name):
+    if name in merging.CASES:
+        return merging.instance(name)
+    if name in components.CASES:
+        return components.instance(name)
     if name in fourth.DIRECT:
         return instance(18, fourth.prefixes()[fourth.DIRECT[name]], 10)
     if name in levels.CASES:
@@ -144,7 +150,8 @@ def verify_case(name):
     print(f"{name}: verified empty clause after {additions} additions, {hints} hints", flush=True)
 
 
-NAMES = (tuple(fourth.DIRECT) + tuple(skeleton.CASES) + tuple(trajectories.CASES) +
+NAMES = (tuple(merging.CASES) + components.CASES +
+         tuple(fourth.DIRECT) + tuple(skeleton.CASES) + tuple(trajectories.CASES) +
          tuple(trajectories.REPAIRS) + tuple(distance.CASES) + tuple(SELECTORS) + tuple(SPARSE) +
          tuple(levels.CASES) +
          sparse.CASES + band.CASES + twelve.CASES + eleven.CASES +
@@ -177,6 +184,8 @@ def basics():
     eleven.audit()
     latefree.controls()
     partition.audit()
+    merging.audit()
+    components.audit()
     exposure.audit()
     rigidity.audit()
     ending.audit()
