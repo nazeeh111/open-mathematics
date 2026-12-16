@@ -1,4 +1,4 @@
-# Lean 4 formalization of t(5) = 5
+# Lean formalization of t(5) = 5
 
 A Lean 4 formalization is included; its full build and axiom check have not yet been independently reproduced. The exact result is computer-checked by the Python and C++ computations replayed by [verify.sh](../verify.sh).
 
