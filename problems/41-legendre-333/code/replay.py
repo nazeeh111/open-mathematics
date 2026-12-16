@@ -2,7 +2,8 @@
 
 Default: the certificate checks only. Select exhaustive calculations
 with --proof, --catalog, --descent, --closest, --paley, --lifts,
---masks, --core, --phases, --inversion, --powers, --columns or --all.
+--masks, --core, --phases, --inversion, --powers, --columns,
+--distinct, --orthogonal, --extra, --choices, --skew, --traces, --circle or --all.
 """
 import argparse
 from hashlib import sha256
@@ -55,8 +56,9 @@ class Replay:
         args=[self.cxx,'-std=c++17','-O3','-Wall','-Wextra','-Wpedantic']
         version=subprocess.check_output([self.cxx,'--version'])
         inputs=cpp.read_bytes()
-        if b'"trits.hpp"' in inputs:
-            inputs+=(CODE/'trits.hpp').read_bytes()
+        for name in ('trits.hpp','ortho.hpp'):
+            if ('"'+name+'"').encode() in inputs:
+                inputs+=(CODE/name).read_bytes()
         key=sha256(inputs+str(args).encode()+version).hexdigest()[:20]
         path=self.folder/(program+'-'+key)
         mark=path.with_suffix('.sha256')
@@ -192,23 +194,53 @@ def catalog(cache):
     import six37
     six37.subset(all37)
     print('All 13 length-37 splits and both length-nine enumerations agree.')
+    return all37
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--cache',type=Path,default=ROOT/'.replay'/'exact')
-    for name in ('proof','catalog','descent','closest','paley','lifts','masks','core','phases','inversion','powers','columns','all'):
+    p.add_argument('--workers',type=int,default=1,
+                   help='concurrent ranges in the different-action test')
+    for name in ('proof','catalog','descent','closest','paley','lifts','masks','core','phases','inversion','powers','columns','distinct','orthogonal','extra','choices','skew','traces','circle','all'):
         p.add_argument('--'+name,action='store_true')
     args=p.parse_args()
+    if args.workers<1:p.error('--workers must be positive')
     from verify import verify
     verify()
-    if not any((args.proof,args.catalog,args.descent,args.closest,args.paley,args.lifts,args.masks,args.core,args.phases,args.inversion,args.powers,args.columns,args.all)):
+    if not any((args.proof,args.catalog,args.descent,args.closest,args.paley,args.lifts,args.masks,args.core,args.phases,args.inversion,args.powers,args.columns,args.distinct,args.orthogonal,args.extra,args.choices,args.skew,args.traces,args.circle,args.all)):
         return
     state=Replay(args.cache)
     if args.proof or args.all:
         proof(state)
-    if args.catalog or args.all:
-        catalog(state)
+    if args.catalog or args.distinct or args.orthogonal or args.extra or args.skew or args.all:
+        paths=catalog(state)
+    if args.distinct or args.all:
+        import distinct
+        distinct.replay(state,paths,args.workers)
+    if args.orthogonal or args.extra or args.all:
+        import orthogonal
+        orthogonal.replay(state,paths)
+    if args.extra or args.all:
+        import orthogonal_extra
+        orthogonal_extra.replay(state,paths)
+    if args.traces or args.all:
+        import traces
+        traces.replay(state)
+        import trace_audit
+        trace_audit.replay(state)
+    if args.circle or args.all:
+        import circle,check_circle
+        check_circle.verify()
+        circle.replay(state)
+    if args.skew or args.all:
+        import skew
+        skew.replay(state,paths)
+    if args.choices or args.all:
+        import choices
+        choices.replay(state)
+        import four_swaps
+        four_swaps.replay(state)
     if args.descent or args.all:
         import mixed,classified,reflection
         symbols=mixed.replay(state)

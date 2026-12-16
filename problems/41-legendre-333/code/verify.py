@@ -233,9 +233,37 @@ def verify():
     import inversion,power
     inversion.verify(inventory)
     power.verify()
+    import cubic
+    cubic.verify()
+    import distinct
+    distinct.verify()
+    import orthogonal
+    orthogonal.verify()
+    import orthogonal_extra
+    orthogonal_extra.verify()
     import transcript_controls,columns
     transcript_controls.verify()
     columns.verify()
+    import residue
+    residue.verify()
+    import choices
+    choices.verify()
+    import four_swaps
+    four_swaps.verify()
+    shown=re.findall(r"\\texttt\{([0-9]{37})\}",paper_source('swaps.tex'))
+    cert=four_swaps.read()
+    targets=[]
+    for i,x in cert['words']:
+        k=cert['K'][i][0]
+        y=[a+9*b for a,b in zip(k,four_swaps.D)]
+        targets.extend([x,y])
+    demand([four.entries(v)for v in shown]==targets,"printed four-switch examples")
+    import skew
+    skew.verify()
+    import traces
+    traces.verify()
+    import circle
+    circle.verify()
     demand(proper.ordinary(inventory)==(292999458020289012418441392,
                                       292999444972785694895082480))
     coupled=census.verify(census.read(census.GRAPH),fam=census.GRAPH)
@@ -247,6 +275,8 @@ def verify():
     witnesses()
     residuals.verify()
     walks()
+    import reflect_search
+    reflect_search.evidence()
     print("Recorded results and certificates verified. Full search coverage is NOT claimed.")
 
 
