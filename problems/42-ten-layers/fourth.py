@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent
 LIMIT = 500
 TOTAL = 188
 DIRECT = {f"Cut{j}": j for j in (10, 11, 12, 13, 14, 17)}
-SHARED = ('Group382', 'Group433', 'Group375', 'Group417', 'Group416', 'Group446', 'Group357', 'Group436', 'Group365', 'Group416B')
+SHARED = ('Group382', 'Group433', 'Group375', 'Group417', 'Group416', 'Group446', 'Group357', 'Group436', 'Group365', 'Group416B', 'Group378', 'Group385', 'Group429')
 
 
 def records():
@@ -104,7 +104,7 @@ def frontier(sets, expected=None):
             "nontransitive strict inclusion list")
     blocked = set(direct) | {b for a, b in relation if a in direct}
     unresolved = minimal - blocked
-    require((len(relation), len(minimal), len(blocked), len(unresolved)) == (47, 148, 128, 52),
+    require((len(relation), len(minimal), len(blocked), len(unresolved)) == (47, 148, 140, 41),
             "wrong frontier")
     # Only inclusion-minimal unblocked cases need a search. A larger image
     # may still be undecided. The status 'covered' refers to this implication.
@@ -132,7 +132,7 @@ def inclusions(sets):
     require(sum(len(s) < len(t) for s in sets for t in sets) == 16642, "pair count")
     require(frontier(sets, result) == (ROOT/"fourth-frontier.txt").read_text(encoding="ascii"),
             "fourth-layer frontier differs")
-    print("16,642 pairs, 47 proper inclusions, 148 minimal classes, 52 still open.", flush=True)
+    print("16,642 pairs, 47 proper inclusions, 148 minimal classes, 41 still open.", flush=True)
 
 
 def witnesses():
