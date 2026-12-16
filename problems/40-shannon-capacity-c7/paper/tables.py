@@ -30,9 +30,11 @@ def table(report, comparator, history, code):
     earlier=read('earlier.json.gz')
     placement=read('placement.json.gz')
     initial=read('initial39.json.gz')
-    kawane=read('reported-kawane.json')
-    ranks=[history['x002'],kawane,history['ahmed'],history['c23'],read('first.json'),
-           du,read('preceding.json'),earlier,placement,initial,report]
+    kawane,extension=read('wright.json').values()
+    assert kawane['M']==read('reported-kawane.json')['M']
+    truth=read('truth.json')['codes']
+    ranks=[history['x002'],kawane,extension,history['ahmed'],history['c23'],read('first.json'),
+           *truth,du,read('preceding.json'),earlier,placement,initial,report]
     for v in ranks:
         q=int(v['lower'][:32].replace('.',''))
         assert v['dimension']==700 and q**700<int(v['M'])*SCALE**700<(q+1)**700
@@ -82,11 +84,55 @@ def table(report, comparator, history, code):
         return v**3 + 7*10**36*v**2 - 49*10**72*v + 49*10**108
     assert cubic(theta-1)<0<cubic(theta)
     macro('CeilingNumerator', str(theta))
-    gap = theta - floor*10**6
+    direct,templates=(read(name+'.json')['result'] for name in ('direct','templates'))
+    practical=read('finite.json')
+    root=int(templates['renewal']['lower'].replace('.',''))
+    gap=theta-root
     unit = 10**21
     rounded = (gap+unit//2)//unit
-    assert (rounded*unit-unit//2 < gap-10**6-1 < gap < rounded*unit+unit//2)
+    assert (rounded*unit-unit//2 < gap-2 < gap < rounded*unit+unit//2)
     macro('GapEstimate', decimal(rounded,15))
+    macro('RootLow',decimal(root,36))
+    macro('RootHigh',decimal(root+1,36))
+    macro('FiniteCut',decimal(int(templates['renewal']['numerator'])))
+    macro('FiniteDigits',templates['renewal']['numerator'])
+    macro('TemplateCount',str(templates['rows']))
+    macro('DirectCount',str(direct['rows']))
+    macro('DirectRate',direct['lower'])
+    macro('DirectRoot',direct['renewal']['lower'])
+    macro('TemplateFilling',templates['lower'])
+    macro('RootDigits',str(root))
+    macro('FreePairs',groups(templates['pairs']))
+    macro('FilledPairs',groups(direct['pairs']))
+    macro('DiffFromOld',decimal(root-floor*10**6-10**6,36))
+    macro('ShortCard',r'\\'.join(direct['M'][i:i+60] for i in range(0,len(direct['M']),60)))
+    assert len(direct['M'])==180 and direct['dimension']==templates['dimension']==350
+    assert int(direct['M'])**700>n**350
+    assert root**350>int(direct['M'])*10**12600
+    assert int(practical['size700'])>int(direct['M'])**2
+    v=int(practical['M_hex'],16)
+    assert v>int(practical['size700'])**60
+    assert 3258841**42000<v*10**252000
+    assert practical['bits']==v.bit_length()
+    assert sha256(bytes.fromhex(practical['M_hex'])).hexdigest()==practical['sha256']
+    macro('SizeBits',groups(v.bit_length()))
+    macro('FiniteHash',r'\texttt{'+practical['sha256'][:32]+r'}\\\texttt{'+practical['sha256'][32:]+'}')
+    numeric={'0':'Zero','40':'Forty','80':'Eighty','175':'Last'}
+    for source,prefix in [(direct,'Direct'),(templates,'New')]:
+        info=source['renewal']
+        coeff=info['coefficients']
+        assert set(numeric)==set(coeff)
+        assert sum(int(z)*int(source['fillers'].get(h,1)) for h,z in coeff.items())==int(source['M'])
+        for h,z in coeff.items():
+            macro(prefix+numeric[h],r'\\'.join(z[i:i+60] for i in range(0,len(z),60)))
+        def test(a,b):
+            return sum(int(z)*a**int(h)*b**(350-int(h)) for h,z in coeff.items())-a**350
+        v0=int(info['lower'].replace('.',''))
+        assert test(v0,10**36)>0>test(v0+1,10**36)
+        a,b,L,E=map(int,(info['numerator'],info['scale'],info['L'],info['blocks']))
+        assert E==2*L==2*10**32 and 5*E==int(info['dimension'])
+        assert a**5>=367*b**5 and (L+70)*a**350<=E*(367*b**5)**70
+        assert L*test(a,b)>=70*a**350
     macro('PointPairs', groups(report['factor_pairs']))
     macro('SidePairs', groups(report['side_pairs']))
     macro('Factors', groups(report['factors']))
@@ -97,6 +143,7 @@ def table(report, comparator, history, code):
         assert len(s)==360
         return r'\\'.join(s[i:i+60] for i in range(0,360,60))
     macro('FullCount',as_lines(n))
+    macro('Refilled',as_lines(int(practical['size700'])))
     macro('DuCount',as_lines(int(du['M'])))
     macro('GainDu',decimal(floor-int(du['lower'][:32].replace('.',''))-1))
     macro('GainPrior',decimal(floor-int(earlier['lower'].replace('.',''))-1))
@@ -126,7 +173,10 @@ def table(report, comparator, history, code):
                      ('c20','Cycle 20'),('c21','Cycle 21'),('c22','Cycle 22'),
                      ('c23','Cycle 23')]:
         prices.append(r'\text{'+name+'} & '+history[key]['lower'])
+    prices[1:1]=[r'\text{Kawane} & '+kawane['lower'],r'\text{Wright} & '+extension['lower']]
     prices.append(r'\text{First code} & '+first['lower'])
+    prices.append(r'\text{Truth Mines I} & '+truth[0]['lower'])
+    prices.append(r'\text{Truth Mines II} & '+truth[1]['lower'])
     prices.append(r'\text{Du} & '+du['lower'][:32])
     prices.append(r'\text{Whole components} & '+previous['lower'])
     prices.append(r'\text{25 versions} & '+earlier['lower'])

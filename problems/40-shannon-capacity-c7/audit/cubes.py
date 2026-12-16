@@ -183,7 +183,7 @@ def ordered_contacts(doc):
         print('ordered contacts',a,b,len(left)*len(right),hits,flush=True)
     return links
 
-def reconstruct(sides,switches=(),variants=None,links=(),copies=()):
+def reconstruct(sides,switches=(),variants=None,links=(),copies=(),templates=None):
     if switches:
         assert tuple(map(len,[seed['N'],seed['A'],seed['D']]))==(322,19,26)
         cover(seed['N']|seed['A']|seed['D'])
@@ -368,8 +368,89 @@ def reconstruct(sides,switches=(),variants=None,links=(),copies=()):
     hist=inspectpairs(mat,rows)
     print('internal_pairs',internal_pairs,'flat uses',dict(usage),'token rows',len(rows),'shape',shape,
           'terminal first witness histogram',hist,flush=True)
-    return sum(prod(mass[codes[i]] for i in r) for r in rows)
-def check(witness, report):
+    size=sum(prod(mass[codes[i]] for i in r) for r in rows)
+    if templates:
+        first,second=templates
+        assert first['instructions']['filler175']==second['instructions']['filler175']
+        direct=inspect_templates(first,sides,depth,mass,codes,mat)
+        assert direct**700>size**350
+        inspect_templates(second,sides,depth,mass,codes,mat)
+        new=second['result']['renewal']
+        num,den=int(new['numerator']),int(new['scale'])
+        assert num**350 > direct*den**350
+        assert int(first['result']['renewal']['lower'].replace('.',''))+1<num*10**6
+    return size
+
+
+def inspect_templates(obj,sides,depth,mass,codes,mat):
+    """Keep the two triples flat. A hole touches every symbol unconditionally."""
+    result=obj['result']
+    inner=obj['instructions']['filler175']
+    outer=obj['instructions']['rows']
+    def tag(t,w):
+        assert type(t)==int and t>=0 and depth[codes[t]]==w
+        return mass[codes[t]]
+    def fixed(r):
+        return prod(tag(i,w) for i,w in zip(r,(8,16,11),strict=True))
+    full=sum(map(fixed,inner))
+    first=inspectpairs(mat,inner)
+    # Use the verified complete width-eight language, without cutting it.
+    assert mat[80][81]==0
+    fillers={8:sides['8'][0],16:tag(80,16)+tag(81,16),35:full}
+    assert {str(5*w):str(z) for w,z in fillers.items()}==result['fillers']
+    # The ordering here makes the extra letter the new, all-touching row.
+    wildcard=len(mat)
+    relation=[r+bytes([1]) for r in mat]+[bytes([1])*(wildcard+1)]
+    counts=Counter()
+    encoded=[]
+    total=0
+    for r in outer:
+        assert len(r)==6 and all(type(t)==int and t>=-1 for t in r)
+        h=0
+        m=1
+        w=1
+        for triple in [r[:3],r[3:]]:
+            if triple==[-1]*3:
+                h+=35
+                w*=full
+            else:
+                for a,l in zip(triple,[8,16,11]):
+                    if a==-1:
+                        h+=l
+                        w*=fillers[l]
+                    else:
+                        m*=tag(a,l)
+        counts[h]+=m
+        total+=m*w
+        encoded.append([wildcard if t==-1 else t for t in r])
+    second=inspectpairs(relation,encoded)
+    assert result['pairs']==sum(second) and result['filler_pairs']==sum(first)
+    assert result['rows']==len(outer) and max(counts)<70
+    assert result['dimension']==350 and str(total)==result['M']
+    u=int(result['lower'].replace('.',''))
+    assert u**350<total*10**12600<(u+1)**350
+    info=result['renewal']
+    assert {str(5*h):str(m) for h,m in counts.items()}==info['coefficients']
+    # Evaluate by Horner's rule in five-letter units.
+    def margin(a,b):
+        x,y=a**5,b**5
+        v=-1
+        for i in range(1,71):
+            v=v*x+counts[70-i]*y**i
+        return v
+    z=int(info['lower'].replace('.',''))
+    assert margin(z,10**36)>0>margin(z+1,10**36)
+    a,b,L,E,d=(int(info[t]) for t in ['numerator','scale','L','blocks','dimension'])
+    assert (a,b,L,E,d)==(z//10**6,10**30,10**32,2*10**32,10**33)
+    assert L*margin(a,b)>=70*a**350 and a**350>total*b**350
+    assert 367*b**5<=a**5 and E*(367*b**5)**70 >= (L+70)*a**350
+    print('175 filler and 350 template first witnesses',first,second,flush=True)
+    print('exact length 350',total,'bracket',result['lower'],flush=True)
+    print('recursive root',info['lower'],'finite comparison at',d,flush=True)
+    return total
+
+
+def check(witness, report, templates=None):
     doc=read(witness)
     sides=side_books(doc)
     assert {k:tuple(v) for k,v in report['side_counts'].items()} == sides
@@ -378,7 +459,7 @@ def check(witness, report):
     assert doc.get('links',[])==report.get('links',[])
     copies=doc.get('copies',[])
     assert report.get('copy_summary',[])==[[a,b,len(c),len(d)] for a,b,c,d in copies]
-    size=reconstruct(sides,doc.get('switches',[]),doc.get('variants'),ordered_contacts(doc),copies)
+    size=reconstruct(sides,doc.get('switches',[]),doc.get('variants'),ordered_contacts(doc),copies,templates)
     assert int(doc['M']) == size == int(report['M'])
     floor=int(doc['lower'].replace('.',''))
     assert doc['lower']==report['lower'] and len(doc['lower'].split('.')[1])==30
@@ -397,7 +478,8 @@ if __name__=='__main__':
     else:
         if len(sys.argv)>3:
             raise SystemExit('Expected SCANNER [CYCLE23]')
-        M=check(data/'code.json.gz',read(data/'verified.json'))
+        M=check(data/'code.json.gz',read(data/'verified.json'),
+                [read(data/name) for name in ('direct.json','templates.json')])
         if len(sys.argv)==3:
             assert check(Path(sys.argv[2]),ref)==K
     if sys.argv[2:3]==['--witness']:

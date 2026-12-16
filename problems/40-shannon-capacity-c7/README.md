@@ -1,26 +1,61 @@
 # Shannon capacity of the seven-cycle
 
-**Improved lower bound, 15 December 2026.** The [exact number of words $M$](data/verified.json) in the new 700-coordinate code satisfies
+**Stronger lower bound, 16 December 2026.** We obtain
 
 ```math
-3.258840854198368095938177042064
-< M^{1/700} < 3.258840854198368095938177042065 .
+3.258841489579493979977208186164590585
+< \lambda \le \Theta(C_7)
+\le \frac{7\cos(\pi/7)}{1+\cos(\pi/7)}
+< 3.317667207394095392733208298072381372 .
 ```
 
-This gives $\Theta(C_7)\ge M^{1/700}$. The upper decimal encloses only the rate of the construction. The all-powers ceiling is still [Lovász's](https://doi.org/10.1109/TIT.1979.1055985) $7\cos(\pi/7)/(1+\cos(\pi/7))$. The difference between the ceiling and the achieved rate lies between $0.058826353195727296795031256007491873$ and $0.058826353195727296795031256007491875$. The capacity remains open.
+The lower bound uses [419 products of partial words](data/templates.json). A free position can carry part of a shorter code because every two different partial words already separate at a position fixed in both. Filling the free positions and appending the rest gives a recurrence with four nonzero coefficients. Its rate $\lambda$ is the unique positive solution of
 
-[Paper](paper/main.pdf) · [LaTeX](paper/main.tex) · [Tables](paper/numbers.tex) · [Source archive with both checkers and the code](paper/arxiv.tar.gz)
+```math
+x^{350}=c_0+c_{40}x^{40}+c_{80}x^{80}+c_{175}x^{175}.
+```
 
-[Attribution and licenses](NOTICE.md) · [Witness](data/code.json.gz) · [Search](search/) · [Lean 4](lean/) · [Verification](#verify-without-search) · [Prior certificates](#replay-prior-work)
+The root is less than the first displayed decimal plus $10^{-36}$. The [all-powers upper bound](https://doi.org/10.1109/TIT.1979.1055985) is due to Lovász. The remaining interval has width between $0.058825717814601412756000111907790785$ and $0.058825717814601412756000111907790787$. The exact capacity remains open.
 
-The 22,001 terminal products use a common layout. Their entries can choose different codes at lengths 15, 20, 25 and 30 according to the other nine entries. The final construction uses 39 position-specific versions in 46,056 places. It improves on the [published construction using entire components](https://github.com/nazeeh111/open-mathematics/tree/b33fc71904cfa8607cbfde4c169c6612af3f7bab/problems/40-shannon-capacity-c7) by more than $2.56788\cdot10^{-8}$ in rate. The improvement over the prior local 25-version witness is more than $4.26128\cdot10^{-10}$.
+There is a matching upper bound for a restricted family. Allow any independent selection from the [668 candidates](search/README.md#regenerate-the-two-short-families) under the specified separation test, with a separate selection and continuation at each step. The supremum within this family is exactly $\lambda$. No positive finite length attains it. A [pivot enumeration](audit/menus.py) and an [include/exclude enumeration](audit/split.py) check all 4,447 maximal independent sets counted across the 339 connected components.
+
+[Paper](paper/main.pdf) · [LaTeX](paper/main.tex) · [Recurrence proof](paper/templates.tex) · [Source bundle with data and checkers](paper/arxiv.tar.gz) · [Lean 4](lean/) · [Verification](#verify-without-search) · [Replays](#replay-prior-work) · [Attribution](NOTICE.md)
+
+## Finite codes
+
+| Length | Rate strictly above | Exact cardinality |
+| ---: | ---: | --- |
+| 350 | 3.258840897299583177688301485614 | $J$ in [direct.json](data/direct.json) |
+| 700 | 3.258840897784406661581523766833 | $Y_{140}$ in [finite.json](data/finite.json) |
+| 42,000 | 3.258841050409713545748281767426 | The 71,584-bit integer $Y_{8400}$ in [finite.json](data/finite.json) |
+| $10^{33}$ | 3.258841489579493979977208186164 | $F_{2\cdot 10^{32}}$ by the [integer recurrence](renewal.py) |
+
+The two families serve different purposes. The [413-product family](data/direct.json) gives the stronger direct filling at length 350. The 419-product family has the larger limiting rate. The [finite construction](finite.py) chooses the larger permitted continuation at each length. A [second program](audit/recurrence.py) recovers both $Y$ values by distributing multiplicities backwards. The indeterminate positions contribute no separation. All $85{,}078$ and $87{,}571$ pairs of products pass the independent six-column test, in addition to the checks within the constituent codes.
+
+For the very long witness let $F_n=367^n$ for $0\le n<70$, then set
+
+```math
+F_n=c_0F_{n-70}+c_{40}F_{n-62}+c_{80}F_{n-54}+c_{175}F_{n-35}.
+```
+
+The [growth lemma](lean/Growth.lean) certifies a strict finite comparison without expanding an integer of astronomical length. For every replayed competitor of size $K$ at length $e$, $J^e>K^{350}$, and $F_{2\cdot10^{32}}^{350}>J^{10^{33}}$. These comparisons use integer powers. The [interval calculation](bounds.py) uses outward integer rounding for very large powers and signs of a cubic for the ceiling.
+
+## Earlier 700-coordinate construction
+
+The [previous code](https://github.com/nazeeh111/open-mathematics/tree/a6ab401322e073913763bd6a2b3d62a3e61617ad/problems/40-shannon-capacity-c7) supplies the token dictionary. The root $\lambda$ improves its rate by more than $6.35381\cdot10^{-7}$. The [small search](search/templates.py) projects to six positions, adds [a list of candidate products](search/pool.json) and solves the resulting conflict graphs. Both selections can be regenerated without running the full exploratory search. The [underlying code](data/code.json.gz) and [its search history](search/) are included.
+
+The 22,001 terminal products use a common layout. Their entries can choose different codes at lengths 15, 20, 25 and 30 according to the other nine entries. This earlier construction uses 39 position-specific versions in 46,056 places. It improves on the [published construction using entire components](https://github.com/nazeeh111/open-mathematics/tree/b33fc71904cfa8607cbfde4c169c6612af3f7bab/problems/40-shannon-capacity-c7) by more than $2.56788\cdot10^{-8}$ in rate. The improvement over the prior local 25-version witness is more than $4.26128\cdot10^{-10}$.
 
 | Length-700 witness | Rate rounded down to 30 places |
 | --- | --- |
 | [Sparks X002, December 7](data/replays.json) | 3.258840746644975107662540776574 |
+| [Kawane](data/wright.json) | 3.258840747759329015143042308943 |
+| [Wright](data/wright.json) | 3.258840747759352572653472940016 |
 | [Ahmed](data/replays.json) | 3.258840749111019675776102925275 |
 | [Casey-allard, cycle 23](data/comparison.json) | 3.258840754746108517194270523056 |
 | [First project code](data/first.json) | 3.258840754810526494145134986341 |
+| [Truth Mines, December 7](data/truth.json) | 3.258840763059353409471577589461 |
+| [Truth Mines, cross-decomposition](data/truth.json) | 3.258840783182449645800016987965 |
 | [Du](data/du.json) | 3.258840794799017805379187264594 |
 | [Published whole-component selection](data/preceding.json) | 3.258840828519472217045278549235 |
 | [25 versions](data/earlier.json.gz) | 3.258840853772239739537189551229 |
@@ -28,7 +63,7 @@ The 22,001 terminal products use a common layout. Their entries can choose diffe
 | [Initial 39 versions](data/initial39.json.gz) | 3.258840854197348457414627371460 |
 | [39 versions, revised width five](data/verified.json) | **3.258840854198368095938177042064** |
 
-For a competitor of size $K$ in $e$ coordinates we check $M^e>K^{700}$ using integers. The [reconstruction](preceding.py) recovers four earlier codes from their shared data, checks their SHA-256 digests and counts the words. The [interval calculation](bounds.py) uses integer powers for the rates and the signs of a cubic for the ceiling.
+Here $M$ denotes the [earlier 39-version count](data/verified.json), which satisfies $M^{700}>K^{700}$ for the earlier external counts $K$ in the table. The [reconstruction](preceding.py) recovers four earlier codes from their shared data, checks their SHA-256 digests and counts the words. The [interval calculation](bounds.py) uses integer powers for the rates and the signs of a cubic for the ceiling.
 
 ## Sharp bounds for a paired construction
 
@@ -92,12 +127,19 @@ Every rank-49 fitting matrix in dimension three determines an affine cover by bi
 Run these commands in this directory using Python 3.11 or later. The certificate and its inputs are included.
 
 ```sh
-python3 -B verify.py
+python3 -B renewal.py
 python3 -B check.py
+python3 -B finite.py
+python3 -IB audit/recurrence.py
+python3 -IB audit/menus.py
+python3 -IB audit/split.py
 python3 -B preceding.py
 python3 -B bounds.py
 python3 -B residual.py
 python3 -B encode.py 0 1
+python3 -B encode.py --short 0 1
+python3 -B encode.py --blocks 140 0 1
+python3 -B encode.py --finite 8400 0 1
 mkdir -p .work
 cc -O3 -std=c11 audit/allpairs.c -o .work/allpairs
 python3 -IB audit/cubes.py .work/allpairs
@@ -112,9 +154,9 @@ python3 -IB audit/fixed.py
 
 ## Formal statements
 
-The [Lean 4 entry point](lean/Acceptance.lean) pins the population, seven comparison integers and the lower endpoint independently of the generators. [The upper proof](lean/Upper.lean) gives an all-dimensions comparison with every rational on the upper side of the Lovász cubic between 3 and 7, including a rational enclosure to 36 decimal places. See [build instructions and exact scope](lean/).
+The [Lean 4 entry point](lean/Acceptance.lean) and [independently stated coefficients](lean/Layer.lean) fix both new targets. The [audit](lean/acceptance-audit.json) records 404 project modules replayed with `leanchecker` and 31 axiom checks. The proof certifies the direct code, the template recurrence for every length, the finite witness at $10^{33}$, the strict lower cut at 36 decimal places, and the [classical all-powers upper comparison](lean/Upper.lean). It uses only the standard Lean principles listed in the [build instructions](lean/). The optimized $Y$ counts at 700 and 42,000 have separate executable checks.
 
-The [32-version intermediate](lean/Placement.lean) at $3.258840853818474285442441601139$ passed 356 kernel replays and 13 axiom audits. The [smaller intermediate](data/checkpoint.json.gz) passed 107 replays and eleven axiom audits. Both independently exceed the cycle 23 rate. The largest numerical witness has a separate target.
+The [32-version intermediate](lean/Placement.lean) passed 356 kernel replays and 13 axiom audits. The [smaller intermediate](data/checkpoint.json.gz) passed 107 replays and eleven axiom audits.
 
 ## How to read the certificate
 
@@ -172,20 +214,28 @@ The [worked exchange](data/example.json.gz) contains the 582 decoded width-six r
 
 ## Replay prior work
 
-The [input digests](sources.json) pin 30 public files. The [fetcher](fetch.py) needs Git and network access only to populate missing inputs. The replays read data without executing downloaded programs. Use the C scanner built above for the separate check of cycle 23.
+The [input digests](sources.json) pin 34 public files. The [fetcher](fetch.py) needs Git and network access only to populate missing inputs. The replays read data without executing downloaded programs. Use the C scanner built above for the separate check of cycle 23.
 
 ```sh
 python3 -B fetch.py .work/donors
 python3 -B replay.py .work/donors .work/replayed
 python3 -IB audit/cubes.py .work/allpairs .work/replayed/c23.json.gz
 python3 -IB audit/du.py .work/donors
+python3 -B audit/wright.py .work/donors .work/replayed
+for name in kawane wright; do
+    python3 -IB audit/cubes.py .work/allpairs --witness .work/replayed/$name.json.gz .work/replayed/$name.report.json
+done
+c++ -O3 -std=c++20 audit/rectangles.cpp -o .work/rectangles
+python3 -IB audit/truth.py .work/donors .work/rectangles
 ```
 
 The [decoder](replay.py) rebuilds [13 certificates](data/replays.json) from LVfa, Sparks's first witness, LaVerdi, Feng, Sparks X002, Ahmed, and Casey-allard cycles 4, 5, 19, 20, 21, 22 and 23. The [December 7 original](https://github.com/zpsparks2026/falsifai-c7-shannon-capacity/tree/1445683bc145445cfd1bcb7753782479565e2a9e/updates/2026-12-07) and [successor](https://github.com/zpsparks2026/falsifai-c7-shannon-capacity/tree/708730d9ba17032513c8e515c315d2201c7fe967/updates/2026-12-07) have identical numerical SHA-256 `e50245bf8d594265c91cc90c134feca20cec0a47618e0d6f308c0d1d8c73fcf1`. The successor reports formal verification.
 
-A [separate numerical reconstruction](audit/du.py) reads nine files from [Du's formalization](https://github.com/math-optimization-problems/c9a-shannon-capacity-c7/tree/8c4eb007ceb146f6ef0273c01f67d755992d4402/lower-bound-lean/C9a). It checks the factors, all side books, 106 operations and the 49 terminal products. These 14 replays certify mathematical witnesses independently of external proof builds.
+A [separate numerical reconstruction](audit/du.py) reads nine files from [Du's formalization](https://github.com/math-optimization-problems/c9a-shannon-capacity-c7/tree/8c4eb007ceb146f6ef0273c01f67d755992d4402/lower-bound-lean/C9a). It checks the factors, all side books, 106 operations and the 49 terminal products.
 
-[Reid Ryo Kawane's reported count](data/reported-kawane.json) is between Sparks X002 and Ahmed. We verified the [published integer and its rate](https://github.com/teorth/optimizationproblems/blob/29376eec2368f4d226c6ba909b67cf4405c72d3f/constants/9a.md#L59-L67). The [archived geometry](https://doi.org/10.5281/zenodo.25129482) was unavailable during this check and is excluded from the replay total. The [Bounds Ledger](https://u00dxk2.github.io/bounds-ledger/c/9a.html) and [Left to Solve](https://lefttosolve.com/p/itp-shannon-capacity-c7) are additional leads for comparison.
+A [Python and C++ reconstruction](audit/truth.py) checks [both Truth Mines assemblies](https://github.com/tomato414941/truth-mines/tree/007efca4cef7f9f63221d57ec476a74ef0558c2a/experiments/seven-cycle-rectangle-repacking) over Ahmed's physical grammar. The [scanner](audit/rectangles.cpp) checks 10,945,178 summand pairs across 34,065 states. The two [reports](data/truth.json) include the exact counts.
+
+The [last two replays](audit/wright.py) use [Devin Wright’s archive](https://github.com/d3lefts/d3lefts/tree/00a9c84cf18ef599bb3a0d493d9351b95eff1e3d/research/shannon-capacity-c7/2026-12-15). It includes [Reid Ryo Kawane’s certificate](https://doi.org/10.5281/zenodo.25129482), matching the [earlier published digest and integer](data/reported-kawane.json). Wright adds two products at width seven, increasing the count at that width by 31,141,760 with the same outside count. Both [reconstructed rates](data/wright.json) fall between Sparks X002 and Ahmed. This gives 18 independent numerical replays. The external Lean builds are outside this count. The [Bounds Ledger](https://u00dxk2.github.io/bounds-ledger/c/9a.html) and [Left to Solve](https://lefttosolve.com/p/itp-shannon-capacity-c7) are additional leads for comparison.
 
 ## Build the papers
 

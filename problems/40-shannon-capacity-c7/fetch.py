@@ -7,6 +7,10 @@ from hashlib import sha256
 from pathlib import Path
 
 REMOTE = {
+    "wright": ("d3lefts/d3lefts",
+               "00a9c84cf18ef599bb3a0d493d9351b95eff1e3d"),
+    "truth": ("tomato414941/truth-mines",
+              "007efca4cef7f9f63221d57ec476a74ef0558c2a"),
     "du": ("math-optimization-problems/c9a-shannon-capacity-c7",
            "8c4eb007ceb146f6ef0273c01f67d755992d4402"),
     "dec7": ("zpsparks2026/falsifai-c7-shannon-capacity",

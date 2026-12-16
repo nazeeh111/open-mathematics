@@ -80,7 +80,11 @@ def main():
     if top in ('Acceptance','Placement'):
         required=(*required,'last_comparison','improved')
     if top=='Acceptance':
-        required=(*required,'wider_books','price_step')
+        required=(*required,'wider_books','price_step',
+                  'public_comparisons','reported_comparison','short_comparisons',
+                  'fine_bracket','fine_lower','gap_units',
+                  'short_interval','root_interval','short_code','beats_placement','short_cut',
+                  'template_family','capacity_from_templates','recursive_lower','explicit_comparison','current_gap')
     where=WORK.with_name('lean-compact') if args.compact else WORK
     if args.placement:
         where=WORK.with_name('lean-placement')
@@ -140,7 +144,7 @@ def main():
         material=[version,text,*[ordered[i] for i in imports if i!='Std']]
         ordered[name]=digest(json.dumps(material).encode())
     if args.assembly_only:
-        scan('Mass')
+        scan('Tally' if report.suffix=='.json' and len(json.loads(report.read_text()).get('copy_summary',[]))==39 else 'Mass')
     elif args.books:
         import gzip
         witness=side or data/'code.json.gz'

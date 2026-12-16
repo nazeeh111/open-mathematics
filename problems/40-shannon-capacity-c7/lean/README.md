@@ -1,13 +1,19 @@
 # A Lean 4 certificate for the seven-cycle
 
-The target is stated separately in [Acceptance.lean](Acceptance.lean). It fixes the integer population, the initial 39-, 32- and 25-version counts, the whole-component predecessor, Du’s count, the first published project code and Casey-allard’s cycle 23. It also fixes the numerator $a$ of the lower endpoint with denominator $10^{30}$. A change to the data which changes the count or bracket requires a new statement.
+The [public statements](Acceptance.lean) and [independently stated coefficients](Layer.lean) certify
+
+```math
+\Theta(C_7)>3.258841489579493979977208186164590585.
+```
+
+The [audit](acceptance-audit.json) covers all 404 project modules and 31 axiom checks. The numerical comparisons include 18 independently replayed public counts, including the integer in the Kawane ledger entry, the earlier local codes, 12 side codes, the direct 350-letter code and the recursive family. The bound is the lower endpoint of an interval of width $10^{-36}$ for the positive root of a polynomial.
 
 ## Coverage
 
 - [Checkpoint.lean](Checkpoint.lean) is the independently pinned intermediate result. It uses [the smaller code](../data/checkpoint.json.gz) and [its exact report](../data/checkpoint.json), with rate strictly above $3.258840779684074841572139967079$. All 107 modules compiled and passed separate kernel replay. The eleven axiom checks passed. See the [audit](compact-audit.json).
 - [Upper.lean](Upper.lean) passed its standalone build and replay in all dimensions.
 - [Placement.lean](Placement.lean) proves the 32-version result above $3.258840853818474285442441601139$. All 356 modules passed kernel replay and the thirteen audited declarations use only the standard principles listed below. See the [audit](placement-audit.json).
-- [Acceptance.lean](Acceptance.lean) is the separate statement for the 39-version witness. It uses twelve numerical side codes, four directed comparisons and the same all-powers upper theorem. The numerical verification is independent of Lean.
+- [Acceptance.lean](Acceptance.lean) instantiates all twelve numerical side codes, four directed comparisons and the 39-version dictionary. It includes the 413-product direct code, the coefficients of the 419-product recurrence, an explicit large finite witness and the classical all-powers theorem.
 
 ## Check the proof
 
@@ -17,11 +23,12 @@ Use Python 3.11 or newer and the Lean distribution pinned by [lean-toolchain](le
 python3 -B build.py --compact --replay
 python3 -B build.py --placement --replay
 python3 -B build.py --replay
+python3 -B audit.py ../.work/lean
 ```
 
-The first two commands select the intermediate results in `../.work/lean-compact` and `../.work/lean-placement`. The last checks the strongest target.
+The first two commands select the intermediate results in `../.work/lean-compact` and `../.work/lean-placement`. The third checks the strongest target. The fourth validates the pins, dependency hashes, object hashes, kernel replay logs and axiom lists.
 
-The default build directory is `../.work/lean`. For a fresh run pass `--out` with a new empty directory. Rerun the same command to resume. The build checks the toolchain, regenerates the proof sources, checks for unsupported declarations and compiles in dependency order with warnings treated as errors. It records hashes of the Lean sources, dependencies and compiled modules in the build directory. It audits fifteen statements for the largest target, thirteen for the placement and eleven for the checkpoint with `#print axioms`. The allowed dependencies are the standard Lean principles of propositional extensionality, choice and quotient soundness. With `--replay`, the checker replays each project module in a separate process with its imports loaded. A successful build writes `proof-report.json` in that directory.
+The default build directory is `../.work/lean`. For a fresh run pass `--out` with a new empty directory. Rerun the same command to resume. The build checks the toolchain, regenerates the proof sources, checks for unsupported declarations and compiles in dependency order with warnings treated as errors. It records hashes of the Lean sources, dependencies and compiled modules in the build directory. It audits 31 statements for the largest target, thirteen for the placement and eleven for the checkpoint with `#print axioms`. The allowed dependencies are the standard Lean principles of propositional extensionality, choice and quotient soundness. With `--replay`, the checker replays each project module in a separate process with its imports loaded. A successful build writes `proof-report.json` in that directory.
 
 For just the all-powers upper comparison, no numerical witness is needed.
 
@@ -39,6 +46,14 @@ The numerical checks take considerably longer than the standalone Python verific
 - [Maximum.lean](Maximum.lean) bounds $m$ by $7^d$ using base-seven numerals and the finite pigeonhole principle. It proves that each maximum $\alpha(d)$ exists and is attained. `C7.lower_iff` identifies the existential definition of a strict lower bound $a/b$ with $b>0$ and the existence of a positive $d$ satisfying $a^d<\alpha(d) b^d$.
 - `C7.seven_cycle_code` and `C7.alpha_700` give a code of size $M$ and $M\le\alpha(700)$. `C7.exact_bracket` gives $a^{700}<10^{21000}M<(a+1)^{700}$. `C7.strict_comparison` compares with the integer $K$ of cycle 23 and `C7.strict_chain` also checks the intermediate count $M_0$. For `Acceptance`, `C7.last_comparison`, `C7.improved`, `C7.wider_books` and `C7.price_step` add the published whole-component count, Du’s count and the 25-, 32- and initial 39-version counts to the comparisons.
 - `C7.capacity_lower` and `C7.capacity_cut` give the strict lower bound in the two equivalent formulations. For nonnegative rationals, comparison with the real supremum is exactly this cut. Indeed a number is strictly below a supremum precisely when some member is greater, and raising both sides of a nonnegative comparison to a positive integer power preserves strict order.
+
+## Template proof
+
+- [Templates.lean](Templates.lean) uses a list of optional five-letter blocks. Distinct templates separate at a position fixed in both. [Histogram.lean](Histogram.lean) counts templates by number of holes via an arbitrary test function. Products convolve the coefficient lists.
+- [Dual.lean](Dual.lean) carries a filled code and a template family. A union requires separation of both versions. [paired.py](paired.py) generates typed products, unions, comparisons and local arithmetic proofs. `T.direct_tally` and `T.sizes` hold conditionally on the side inputs. `Endpoint` supplies the checked inputs. This yields `C7.short_code` and `C7.template_family` without residual hypotheses.
+- [Reuse.lean](Reuse.lean) proves separation and the exact population for all lengths. A continuation is consumed in order at the holes, then appended. Distinct templates retain a fixed witness, and equal templates embed every position of their continuations in the same place.
+- [Growth.lean](Growth.lean) proves the integer induction used at $10^{33}$ coordinates. [Renewal.lean](Renewal.lean) and [Layer.lean](Layer.lean) express the comparison without asking the elaborator to expand that enormous power. `C7.explicit_comparison` compares the resulting population with the direct code by cross powers. `C7.capacity_from_templates` gives a finite witness for every positive rational below the root. `C7.root_interval` certifies signs at both 36-place endpoints. `C7.recursive_lower` gives the displayed bound.
+- The optimized $Y_{140}$ and $Y_{8400}$ use a finite choice of family at each length. These are proved in the paper and checked in both directions by [finite.py](../finite.py) and [audit/recurrence.py](../audit/recurrence.py). The Lean proof of $F_n$ uses the 419-product family and powers of the five-letter code as its starting values.
 
 ## Proof structure
 
@@ -60,4 +75,4 @@ For integers $a,b$ with $b>0$, $3b<a\le 7b$ and $a^3+7ba^2-49b^2a+49b^3\ge0$, `C
 
 ## Scope
 
-The proof concerns existence, separation, cardinality, integer comparisons and the all-powers cubic bound. The real supremum is represented by its strict rational lower cut. The identification of the root with the cosine expression, external certificate provenance, the construction of the comparator codes, the exact order of the Python encoder, the search trajectory and the separate results on rounding, projections, inertia, tensors, autocorrelations, matrix rank, paired constructions, signed symmetries and exact subgraphs are outside these Lean claims. The [independent numerical replays](../README.md#replay-prior-work) address the external comparison. No claim of equality for the capacity is made.
+The proof concerns existence, separation, cardinality, integer comparisons and the all-powers cubic bound. The real supremum is represented by its strict rational lower cut. The identification of the root with the cosine expression, external certificate provenance, the construction of the comparator codes, the exact order of the Python encoder, optimality in the 668-row graph, the search trajectory and the separate results on rounding, projections, inertia, tensors, autocorrelations, matrix rank, paired constructions, signed symmetries and exact subgraphs are outside these Lean claims. The [independent numerical replays](../README.md#replay-prior-work) address the external comparison. No claim of equality for the capacity is made.

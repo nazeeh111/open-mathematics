@@ -1,5 +1,8 @@
 """Replay the final witness, all recorded comparisons, and encoder controls."""
 from itertools import combinations
+from collections import Counter
+from copy import deepcopy
+from math import comb
 from random import Random
 import json
 from verify import Grammar, physical_rows
@@ -86,6 +89,97 @@ def placements(doc,report):
     check((t,d,len(edits),rows[:2])==(10,0,6,[578,579]),'copy example')
     reject(Grammar,report['side_counts'],[],None,[],[[t,d,[],[rows[0]]*2]])
     reject(Grammar,report['side_counts'],[],None,[],[[t,d,[],[22001]]])
+
+
+def template_tests(enc,public,rng):
+    from renewal import family,verify_family,counts
+    from finite import record
+    g=enc.g
+    a,b=(read(DATA/name) for name in ['direct.json','templates.json'])
+    verify_family(g,b)
+    direct=int(a['result']['M'])
+    check(g.direct_mass==direct and direct**700>g.mass**350,'direct comparison')
+    q=int(b['result']['renewal']['numerator'])
+    scale=10**30
+    competitors=[*public.values(),*read(DATA/'truth.json')['codes'],read(DATA/'du.json'),
+                 *read(DATA/'wright.json').values()]
+    check(len(competitors)==18,'replay count')
+    for v in [*competitors,read(DATA/'reported-kawane.json'),read(DATA/'verified.json')]:
+        e,k=v['dimension'],int(v['M'])
+        check(direct**e>k**350 and q**e>k*scale**e,'competitor cross powers')
+    check(q**350>direct*scale**350,'explicit exponential witness')
+    for obj in [a,b]:
+        rec=obj['result']
+        orders=Counter()
+        rows=obj['instructions']['rows']
+        check(rec['pairs']==comb(len(rows),2),'template comparisons')
+        for r in rows:
+            orders[sum(w for u,w in zip(r,(40,80,55)*2,strict=True) if u==-1)]+=1
+        check(set(orders)==set(map(int,rec['renewal']['coefficients'])),'coefficient support')
+        # Every change below has a specific mathematical or structural defect.
+        for mode in ('repeat','universal','wrong length','same filler twice','negative'):
+            bad=deepcopy(obj['instructions'])
+            dest=bad['rows']
+            if mode=='repeat':dest.append(dest[0])
+            if mode=='universal':dest[0]=[-1]*6
+            if mode=='wrong length':dest[0][0]=1
+            if mode=='same filler twice':bad['filler175'].append(bad['filler175'][0])
+            if mode=='negative':dest[0][0]=-2
+            reject(family,g,bad)
+        tampered=deepcopy(obj)
+        tampered['result']['renewal']['coefficients']['0']='1'
+        reject(verify_family,g,tampered)
+        tampered=deepcopy(obj)
+        tampered['result']['M']=str(int(rec['M'])+1)
+        reject(verify_family,g,tampered)
+    # Restore the checked recurrence after the negative controls.
+    verify_family(g,b)
+    check(len(g.rows)==len(enc.ends),'changed encoder graph')
+    reject(enc.short,-1)
+    reject(enc.short,g.direct_mass)
+    reject(counts,g.template_coeff,-1)
+    total_pairs=0
+    def test(n,size,emit,extra=()):
+        nonlocal total_pairs
+        ranks={0,size-1,*extra}
+        ranks.update(rng.randrange(size) for _ in range(5 if n>10000 else 18))
+        words=[emit(i) for i in sorted(ranks)]
+        check(all(len(x)==n and all(0<=z<7 for z in x) for x in words),'word format')
+        for x,y in combinations(words,2):
+            check(any((a-b)%7 in {2,3,4,5} for a,b in zip(x,y,strict=True)), 'separated samples')
+        total_pairs+=comb(len(words),2)
+    # Cross every transition involving a hole, on both sides of the boundary.
+    ends=enc.ends[g.direct_root]
+    special={p+offset for i,(term,p) in enumerate(zip(g.direct_rows,ends,strict=True))
+             if any(u in g.fillings for u in term)
+             for p in (p,ends[i-1] if i else 0) for offset in (0,-1) if 0<=p+offset<direct}
+    test(350,direct,enc.short,special)
+    for n in (0,1,69,70,71,140,213):
+        sizes,_=enc.schedule(n,False)
+        reject(enc.generated,n,-1)
+        reject(enc.generated,n,sizes[-1])
+        borders=set()
+        if n==140:
+            end=0
+            for _,h,m in enc.parts[-1]:
+                start=end
+                end+=m*sizes[n-70+h]
+                if h:
+                    borders.update(p+i for p in [start,end] for i in (0,-1) if 0<=p+i<sizes[n])
+            check(end==sizes[n],'partition of recursive ranks')
+        test(5*n,sizes[-1],lambda k:enc.generated(n,k),borders)
+    saved=read(DATA/'finite.json')
+    d=read(DATA/'verified.json')
+    check(record(a['result'],d,b['result'])==saved,'finite sizes and policy')
+    sizes,choices=enc.schedule(8400,True)
+    check(sizes[8400]==int(saved['M_hex'],16),'encoder size')
+    check(sizes[140]==int(saved['size700']),'size at 700')
+    check(choices[70]==70,'direct start')
+    for n in (70,140,8400):
+        test(5*n,sizes[n],lambda k:enc.generated(n,k,practical=True))
+    check(enc.generated(70,direct-1,practical=True)==enc.short(direct-1),'direct access')
+    print('PASS',b['result']['renewal']['lower'],'recursive inequality, 18 replayed counts,')
+    print('direct and recursive encoders, rejection controls and',total_pairs,'sampled message pairs')
 
 
 def main():
@@ -206,7 +300,7 @@ def main():
     check(e==700 and v**e < k*10**(40*e) < (v+1)**e,'Du bracket')
     check(m**e > k**700 and old_count**e > k**700 and k**length > m0**e,
           'cross powers for Du')
-    # For Kawane only the reported integer is available locally.
+    # Match the replayed parent with the earlier ledger entry.
     claim=read(DATA / 'reported-kawane.json')
     e,k = claim['dimension'],int(claim['M'])
     v=int(claim['lower'].replace('.',''))
@@ -215,6 +309,13 @@ def main():
         other=old[name]
         check(sign * (k**other['dimension'] - int(other['M'])**e)>0, 'reported order '+name)
     check(m**e>k**700, 'reported comparison')
+    copies=read(DATA/'wright.json')
+    parent,extension=copies['kawane'],copies['wright']
+    check(parent['sha256']==claim['certificate_sha256'] and parent['M']==claim['M'] and
+          parent['lower']==claim['lower'],'parent and ledger')
+    check(k**700<int(extension['M'])**700<int(old['ahmed']['M'])**700,'width-seven extension')
+    j,q=parent['side_counts']['7']
+    check(extension['side_counts']['7']==[j+31141760,q],'weight of two extra products')
     reject(physical_rows,[(0,),(6,)],[(0,),(1,)])
     reject(physical_rows,[(2,)],[(0,0),(0,0)])
     physical_rows([(0,),(6,),(2,)],[(0,0),(1,2)])
@@ -246,6 +347,7 @@ def main():
     words=[enc.word(i) for i in sorted(ranks)]
     for x,y in combinations(words,2):
         check(any((a-b)%7 in {2,3,4,5} for a,b in zip(x,y,strict=True)), "encoder sample")
+    template_tests(enc,old,rng)
     print("PASS",report["lower"],"full implicit separation, cross powers, orientation and",
           len(words),"sampled messages")
 

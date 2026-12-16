@@ -1,5 +1,40 @@
 # Reproduce the search
 
+## Regenerate the two short families
+
+Run this in the problem directory using Python 3.11 or later.
+
+```sh
+python3 -B search/templates.py .work/template-search
+cmp .work/template-search/direct.json data/direct.json
+cmp .work/template-search/templates.json data/templates.json
+python3 -B renewal.py
+```
+
+The [optimizer](templates.py) projects the 22,001 placements to their first and last triples. Identical states are merged. There are 625 distinct products. The [additional candidates](pool.json) record the successful projections with free positions and proposals from changes to one or two positions. The two lower-bound checkers use only the selected products. The checks of optimality also use the full candidate list.
+
+A negative entry frees a block. Every product is assigned its count of fixed choices times $3.2588414^h$, with $h$ its number of free coordinates. The program clears a common denominator. It joins two products by an edge when no column fixed in both provides a separation certificate. We solve the maximum weight independent set problem by splitting into components and branching on the inclusion of a vertex. We break ties by the bit mask on sorted tuples of internal state indices.
+
+| Candidates | Conflicts | Components | Largest | Selected |
+| ---: | ---: | ---: | ---: | ---: |
+| 641 | 421 | 369 | 18 | 433 |
+| 650 | 475 | 345 | 26 | 413 |
+| 668 | 579 | 339 | 29 | 419 |
+
+The first choice supplies the joint 175-letter filling over the triple $(17,25,88)$. Direct filling favors the 413-product selection. Six changes on pairs of blocks give the other family, increasing the rate when unused positions carry a continuation. This optimization uses a fixed price. Two additional enumerations check the entire interval enclosing the root and check the direct price supplied by the finite fillers. Run them from the problem directory.
+
+```sh
+python3 -IB audit/menus.py
+python3 -IB audit/split.py
+```
+
+The [first enumeration](../audit/menus.py) branches on the closed neighborhood of a pivot. The [second](../audit/split.py) splits on the inclusion of a highest-degree remaining vertex, recording which excluded vertices still need a neighbor. The first cancels coefficients of each power before bounding signed terms. The second cancels only common vertices. Across 339 components, both find 4,447 maximal independent sets and no better choice. This yields a sharp converse for the operations and 668 candidates in the [paper](../paper/templates.tex).
+
+Repeating the command resumes by a digest of the ordered graph, its weights and vertices. A component file is written atomically. Use a new output directory to recompute all optima. Every run compares the resulting files byte for byte with the released data.
+
+## Earlier 700-letter construction
+
+
 ## First code
 
 Start in the parent directory after the public replays described there. Use a C++20 compiler supporting 128-bit unsigned integers. The verification step is independent of this search.

@@ -1,0 +1,496 @@
+\section{Recursive use of free positions}\label{renewal}
+
+A partial word of length $d$ has an entry in $\Z\cup\{*\}$ at
+each position. A star is an unspecified letter. We call two partial
+words separated if some position \emph{specified in both} has
+difference in $\{2,3,4,5\}$ modulo seven. This condition makes all
+completions of the two words distinct and separated. We use a
+family of such partial words, called templates. Their numbers are
+specified by a small list of products. A product in that list
+generally represents many templates.
+
+\begin{lemma}\label{extension}
+Let $\mathcal T$ be a finite, pairwise separated family of templates
+of length $d$, with $c_h$ members having exactly $h$ stars. Assume
+$c_d=0$. For each $h$ with $c_h>0$ take a code of cardinality $m_h$
+in $k+h$ letters, where $k\ge0$. Then there is a code of cardinality
+$\sum_h c_h m_h$ in $d+k$ letters.
+\end{lemma}
+\begin{proof}
+Choose a template with $h$ stars and a continuation from the
+corresponding code. Read the stars from left to right and fill them
+with the first $h$ letters of the continuation. Append the remaining
+$k$ letters in order. Distinct templates have a separating position
+that has not changed. For two uses of the same template the
+continuations occupy exactly the same ordered set of positions,
+so every separating position in the continuations persists.
+Thus all distinct choices give distinct, separated words. This
+proves the cardinality including multiplicities within each layer.
+\end{proof}
+
+The case in which every template consists of a specified prefix
+followed by stars, with the prefix length allowed to vary, is related
+to zero-error generator sets and recurrences for variable lengths
+\cite{CLT}. Here stars may occur in the middle, and the choice of
+positions used for the continuation depends on the template.
+The emitted words at any given stage all have the same length.
+
+\begin{proposition}\label{root-prop}
+Let $\mathcal T$ be as in Lemma~\ref{extension}, with at least
+one template, $d=5D>0$ and $c_d=0$. Assume every $h$ with
+$c_h>0$ is divisible by five. Let $\lambda$ be the unique positive
+solution of
+\begin{equation}\label{eq:root}
+                  x^{5D}=\sum_h c_h x^h .
+\end{equation}
+Then $\Theta(C_7)\ge\lambda$.
+\end{proposition}
+\begin{proof}
+Division by $x^{5D}$ gives a sum of strictly decreasing positive
+terms on the right, with limits $+\infty$ at zero and zero at
+infinity. Define
+\begin{equation}\label{eq:sequence}
+ F_n=
+ \begin{cases}
+  367^n,&0\le n<D,\\
+  \displaystyle\sum_h c_h F_{n-D+h/5},& n\ge D.
+ \end{cases}
+\end{equation}
+Use the empty word at $n=0$ and the indicated powers of the
+five-letter code $X$ for the initial values. For $n\ge D$ use
+Lemma~\ref{extension} with $k=5(n-D)$. Each referenced index is
+smaller than $n$, so induction gives codes of size exactly $F_n$
+in $5n$ letters. Let $s$ and $t$ be the least and greatest of the
+$D$ positive ratios $F_j/\lambda^{5j}$ for $0\le j<D$.
+Subsequent ratios are convex combinations of earlier ones,
+with weights $c_h\lambda^{h-5D}$. Hence
+$s\lambda^{5n}\le F_n\le t\lambda^{5n}$, proving the claim by taking
+$5n$th roots and passing to the limit.
+\end{proof}
+
+\subsection{Two families of length 350}\label{both}
+Use the token dictionary established in Section~\ref{outer}.
+The first $87$ entries are the tokens after the global changes.
+Append the $39$ versions in \scr{copies} in file order, starting
+at index $87$. Each version is made from its indicated \emph{original}
+token as in Section~\ref{copies}. Its identity as a set of words
+is independent of the list of positions where it was used.
+Read a row of \scr{instructions.rows} in \scr{direct.json} or
+\scr{templates.json} as a product of six blocks of lengths
+\[
+                       (40,80,55,40,80,55).
+\]
+A nonnegative integer selects a dictionary entry of the indicated
+width. The index $-1$ denotes stars throughout the block. The
+families from the two files are denoted by $\mathcal A$ and
+$\mathcal B$, respectively. We use $\mathcal A$ for a direct
+finite construction and $\mathcal B$ for the largest root.
+
+\begin{proposition}\label{table-proof}
+Both families are pairwise separated. If $c_h$ counts the templates
+of $\mathcal B$ with $h$ stars, then its nonzero coefficients are
+as follows, with line breaks inside an integer ignored.
+{\small
+\begin{align*}
+ c_0&=\begin{array}{@{}l@{}}\NewZero\end{array}\\
+ c_{40}&=\begin{array}{@{}l@{}}\NewForty\end{array}\\
+ c_{80}&=\begin{array}{@{}l@{}}\NewEighty\end{array}\\
+ c_{175}&=\begin{array}{@{}l@{}}\NewLast\end{array}
+\end{align*}}
+\end{proposition}
+\begin{proof}
+For each pair of distinct product rows require a common specified
+position whose two token sets separate by Lemma~\ref{sound}.
+Within a row two different templates must differ on a specified
+block, and that token is itself a code. In particular, a row with
+specified entries $i_1,\ldots,i_s$ contributes
+$\prod_{j=1}^s |T_{i_j}|$ templates to the count for its number
+of stars, with $T_i$ denoting token $i$. This proves both the
+soundness of the test and the counting rule. The following is
+complete pseudocode for the outer test and count.
+\begin{verbatim}
+  C = empty table with default value zero
+  for each row r:
+      h = 0
+      m = 1
+      for i in 0,...,5:
+          if r[i] == -1: h = h + width[i]
+          else:
+              require width(T[r[i]]) == width[i]
+              m = m * size(T[r[i]])
+      require h < 350
+      C[h] = C[h] + m
+      for each earlier row s:
+          require some i with both indices nonnegative
+              and T[r[i]] separated from T[s[i]]
+\end{verbatim}
+The primary test in \scr{renewal.py} groups the two triples of
+each row before making comparisons. The second checker in
+\scr{audit/cubes.py} keeps all six positions and regards a free
+entry as meeting every entry, including itself. With columns
+numbered from zero, the counts by first successful test in the
+second checker are
+\[
+ \begin{array}{c|rrrrrr|r}
+       &0&1&2&3&4&5&\text{pairs}\\\hline
+ \mathcal A&42118&22833&14021&3284&1760&1062&\FilledPairs\\
+ \mathcal B&42994&23713&14472&3446&1832&1114&\FreePairs .
+ \end{array}
+\]
+These sums equal $\binom{\DirectCount}{2}$ and
+$\binom{\TemplateCount}{2}$. Grouping rows by the number of
+stars gives the following counts of products before multiplying
+the token cardinalities.
+\[
+ \begin{array}{c|rrrr}
+     h&0&40&80&175\\\hline
+     \mathcal A&396&8&8&1\\
+     \mathcal B&402&2&14&1
+ \end{array}
+\]
+Applying the product rule gives the displayed integers for
+$\mathcal B$. The four coefficients for $\mathcal A$ can be read from
+the recurrence section of \scr{direct.json}.
+\end{proof}
+
+\subsection{A direct code and a change of objective}
+For a row with $40$ stars use $S_8$ as the continuation. For $80$
+stars use the disjoint union of tokens $81$ and $80$. For $175$
+stars use the $21$ products of lengths $(40,80,55)$ in
+\scr{instructions.filler175}, identical in both files.
+The two $80$-letter tokens separate. For the $175$-letter code
+the first successful separating columns account for $109$, $62$
+and $39$ pairs, adding to $\binom{21}{2}=210$. These checks
+use Lemma~\ref{sound}. Write $J_h$ for the four filler sizes,
+including $J_0=1$. Exact evaluation gives
+{\small
+\[
+ \begin{aligned}
+ J_{40}&=331856025848216749705,\\
+ J_{80}&=110633280438581502873592681578347227806465,\\
+ J_{175}&=\begin{array}{@{}l@{}}610771270499660698594727659458958501198466378\\
+ 072037602987752673948770674565932825964455295.\end{array}
+ \end{aligned}
+\]}
+Let $a_h$ denote the coefficients of $\mathcal A$. Lemma~\ref{extension}
+with $k=0$ gives a code of length $350$ and cardinality
+$J=\sum_h a_h J_h$. Computing this sum gives
+{\small
+\begin{equation}\label{direct-size}
+         J=\begin{array}{@{}l@{}}\ShortCard\end{array}
+\end{equation}}
+In particular $J^{700}>M^{350}$. The direct rate of $\mathcal B$
+with the same fillers is lower. The comparison changes when
+the value assigned to $h$ free positions is $x^h$ with $x$ close
+to the new rate.
+
+For example, one exchange from $\mathcal A$ to $\mathcal B$ keeps
+the last four token indices $(16,10,15,18)$ fixed. In the first
+two positions it replaces
+\[
+            (*,31),\ (10,1)
+          \qquad\text{by}\qquad
+            (78,*),\ (58,31),\ (55,31).
+\]
+The two lists use the same widths, $40$ and $80$. The
+common multiplier is the product of the sizes at the four fixed
+positions. With that factor removed the change is
+\[
+  |T_{78}|x^{80}+(|T_{58}|+|T_{55}|)|T_{31}|
+      -x^{40}|T_{31}|-|T_{10}|\,|T_1|.
+\]
+Here $|T_{78}|=|T_{10}|$. At $x=3.2588414$ this change is positive,
+while substituting $J_{40}$ and $J_{80}$ for the two powers gives
+a negative change. The check is an integer comparison after
+clearing denominators. Altogether six exchanges replace twelve
+products by eighteen. The separation test is applied to the entire
+result, since the signs of these changes alone do not establish it.
+
+\subsection{Finding the products}\label{shortsearch}
+We first split the $175$-letter position of \eqref{width} into
+its three factors. This gives $201{,}601$ products on twelve blocks.
+Removing all but the first and last triples and identifying equal
+states gives $625$ candidates. Projection alone need not preserve
+separation. We use the projected rows only as a pool of choices.
+
+To search for free positions we considered the graph on rows
+in which an edge records a pair that has no separating witness
+outside a chosen position. To free that position on a selected
+row, remove that row and every neighbor before inserting its
+projection with a star. For several such replacements require
+the chosen rows to be independent in the graph. Their combined
+gain equals the sum of the new product weights minus the weight
+of the union of their closed neighborhoods. With an independent
+list fixed, a bipartite cut as in Section~\ref{mixture} can
+choose a profitable sublist. We also tested changing two
+positions at a time with the other four fixed.
+
+For a small reproducible search the file \scr{search/pool.json}
+lists the extra candidate rows. Add $16$ one-block openings to the
+$625$ products. The first optimization selects $433$ products,
+including the $21$ continuations above in the fibre over $(17,25,88)$.
+Add nine further rows, including a completely free second triple
+over that same first triple, then eighteen rows obtained from
+changes in pairs of positions. For each of the three nested lists,
+join two vertices by an edge if no specified column certifies
+separation. Assign weight
+\[
+  32588414^h\,10^{7(175-h)}\prod_{i\ {\rm specified}}|T_{r_i}|
+\]
+to row $r$ with $h$ stars. This is the value at $3.2588414$ with
+a common multiplier $10^{7\cdot175}$. The three graphs have
+$641,650,668$ vertices and $421,475,579$ edges. Their largest
+components have $18,26,29$ vertices, respectively. For each
+component we compute the maximum weight of an independent set
+by branching on inclusion of a vertex, removing its closed
+neighborhood when included and just the vertex when excluded.
+New components are solved separately. Ties can affect the
+selected rows. To reproduce the listed choices, order the
+vertices lexicographically by their six internal indices in
+\scr{search/templates.py}, starting with index zero for the
+first vertex and using $-w$ for a free block of width $w$.
+Among equal weights maximize the sum of $2^i$ over the chosen
+vertex indices $i$. The last two selections
+are the two files used here. Optimality within such a search
+does not give an upper bound on capacity.
+
+\subsection{A finite witness for the strict comparison}\label{finiteproof}
+Take $D=70$ and the coefficients of Proposition~\ref{table-proof}
+in \eqref{eq:sequence}. Write
+\[
+ \begin{gathered}
+  q=\FiniteCut,\\
+  A=(10^{30}q)^5,\qquad B=10^{150},\qquad
+  V=\sum_h c_h A^{h/5}B^{70-h/5}.
+ \end{gathered}
+\]
+Set $L=10^{32}$ and $E=2L$. All the following tests are on integers.
+\begin{equation}\label{growthtest}
+ 367B\le A,\qquad
+ (L+70)A^{70}\le E(367B)^{70},\qquad
+ (L+70)A^{70}\le LV .
+\end{equation}
+These tests are implemented by \scr{certify} in \scr{renewal.py}
+and using Horner evaluation in the second checker.
+
+\begin{lemma}\label{growthlemma}
+For every $n\ge0$, $E F_n B^n\ge (L+n)A^n$.
+\end{lemma}
+\begin{proof}
+For $0\le n<70$ use $A/(367B)\ge1$ and the middle inequality
+of \eqref{growthtest} at the larger exponent $70$. For the
+induction step write $n=70+k$. Applying the hypothesis at each
+$k+h/5$ yields
+\[
+ \begin{aligned}
+ E F_{70+k} B^{70+k}
+ &\ge A^k\sum_h c_h(L+k+h/5)A^{h/5}B^{70-h/5}\\
+ &\ge (L+k)A^k V\\
+ &\ge (L+k+70)A^{k+70}.
+ \end{aligned}
+\]
+For the last inequality use $LV\ge(L+70)A^{70}$ and
+$V\ge A^{70}$.
+\end{proof}
+
+At $n=E$ the coefficient $L+E$ is strictly greater than $E$.
+Thus $F_E^{1/(5E)}>q$ with $5E=10^{33}$, and the recurrence
+specifies $F_E$ exactly without printing all its digits.
+For any comparison code of size $U$ at length $e$ satisfying
+$q^e>U$ we have $F_E^e>U^{5E}$. In particular,
+$q^{350}>J$ by integer arithmetic. This also proves the comparison
+against every earlier code in Section~\ref{replay}.
+
+\subsection{A count small enough to write in full}\label{practical}
+We give a further finite witness in which the complete integer
+can be stored explicitly. Let $Y_0=1$. For $1\le n<140$ allow
+a product $b_jY_{n-j}$ for any $j\le n$ in the following list.
+\[
+ \begin{array}{c|ccccc}
+ j&1&2,\ldots,9&16&35&70\\\hline
+ b_j&367&|S_j|&J_{80}&J_{175}&J
+ \end{array}
+\]
+At every $n\ge70$ allow also
+$\sum_h a_hY_{n-70+h/5}$ and $\sum_h c_hY_{n-70+h/5}$.
+Take the largest allowed value at each step. This selects one
+construction at that length. Every product is valid by
+Lemma~\ref{rect}, and both sums use Lemma~\ref{extension}. Induction
+therefore gives cardinality $Y_n$ and separation of every pair
+at length $5n$.
+
+At $n=140$ we find $Y_{140}>J^2$ and obtain
+{\small
+\[
+ Y_{140}=\begin{array}{@{}l@{}}\Refilled\end{array}
+\]}
+The value of $Y_{8400}$ has $\SizeBits$ bits. Its full unsigned
+base-sixteen expansion is \scr{M_hex} in \scr{finite.json}.
+The SHA-256 digest of the corresponding big-endian bytes is
+\[
+     \begin{array}{l}\FiniteHash\end{array}
+\]
+We have
+\[
+ \begin{gathered}
+  Y_{8400}>Y_{140}^{60},\qquad 10^{4200}Y_{140}<3258841^{700},\\
+  3258841^{42000}<10^{252000}Y_{8400},\\
+  10^{294000}Y_{8400}<32588414^{42000}.
+ \end{gathered}
+\]
+The final comparison puts this finite rate below $q$.
+The first inequality is equivalent to
+$Y_{8400}^{700}>Y_{140}^{42000}$.
+
+The first computation in \scr{finite.py} proceeds upwards.
+For a second computation, \scr{audit/recurrence.py} reads only
+the choices and the previously verified sizes and coefficients. Starting with multiplicity one at the
+desired length, it distributes each multiplicity downwards to
+the shorter lengths, multiplied by the indicated product size
+or the relevant coefficient. On reaching zero, the multiplicity
+is the total weight of all choices by repeated distributivity.
+The two evaluations agree byte for byte.
+
+\begin{proof}[Proof of Theorem~\ref{main-result}]
+Proposition~\ref{table-proof} gives a separated family with
+$h<350$. By Proposition~\ref{root-prop} its positive root is
+attainable in the limit. With $b=10^{36}$ and $u=\RootDigits$,
+integer arithmetic gives
+\[
+ \begin{aligned}
+ u^{350}&<\sum_h c_h u^h b^{350-h},\\
+ (u+1)^{350}&>\sum_h c_h (u+1)^h b^{350-h}.
+ \end{aligned}
+\]
+The monotonicity after division by the leading power places
+$\lambda$ strictly between the claimed endpoints.
+The direct count and finite comparisons were established in
+\eqref{direct-size}, Lemma~\ref{growthlemma} and
+Section~\ref{practical}.
+\end{proof}
+
+
+\subsection{The exact limit for the specified products}\label{restricted}
+We can give a converse for a restricted construction that allows
+different choices at every recursive call. Use exactly the pool
+of $668$ rows in Section~\ref{shortsearch}, with the stated
+conflict graph. For clarity, the projection stage identifies
+tokens by syntactic interning. The names of the seed sets and
+the named inside and outside parts are distinct keys. For a
+union the key consists of the ordered block widths and the
+ordered list of products of earlier keys. The first token with
+a given key is used to name it. We use the sufficient separation
+test of Lemma~\ref{sound}, with the ordinary parity marks of
+Sections~\ref{switches} and~\ref{copies}, exactly as implemented
+in \scr{verify.py}. We allow the following operations.
+\begin{enumerate}
+\item Start with the empty word and any of the finite codes
+with sizes $b_j$ of Section~\ref{practical}. Take subsets,
+permute positions or form Cartesian products.
+\item Choose an independent set of the stated conflict graph
+and any subset of the partial words of its rows. For an integer
+$k\ge0$, use a previously constructed continuation of length
+$k+h$ for each chosen partial word with $h$ free positions.
+Continuations of the same length may differ, and their positions
+may be permuted separately before filling.
+\end{enumerate}
+
+\begin{theorem}\label{menu}
+The supremum of rates in this construction is exactly $\lambda$.
+No positive finite length attains it. With the specified direct
+fillers $J_h$, the largest size from one selection of rows is $J$.
+\end{theorem}
+\begin{proof}
+For a row $r$ write $m_r$ for its number of partial words and
+$h_r$ for their common number of stars. For a set of rows $I$
+put $P_I(x)=\sum_{r\in I}m_rx^{h_r}$. In particular
+$P_{\mathcal B}(\lambda)=\lambda^{350}$, where in this subsection
+we identify the family with its row selection. We verify
+\begin{equation}\label{menu-max}
+ \begin{split}
+ P_I(\lambda)&\le P_{\mathcal B}(\lambda),\\
+ \sum_{r\in I}m_r J_{h_r}&\le\sum_{r\in\mathcal A}m_r J_{h_r}
+ \end{split}
+\end{equation}
+for every independent $I$ in this graph.
+
+Here are details of the finite check. Both comparisons add over
+connected components, and weights are positive, so it suffices
+to check all maximal independent sets of each component.
+The $339$ components give $4{,}447$ such sets in total, counting
+sets separately in different components. One enumeration
+procedure keeps three disjoint sets $I,P,X$ of selected, possible
+and already considered vertices. Initially $I=X=\varnothing$
+and $P$ is the component. If $P=X=\varnothing$, report $I$.
+Otherwise take a pivot $v\in P\cup X$ and loop over
+$w\in P\cap N[v]$, where $N[v]$ is the closed neighborhood
+in the conflict graph. Recurse with
+\[
+  I\cup\{w\},\qquad P\setminus N[w],\qquad X\setminus N[w].
+\]
+On return move $w$ from $P$ to $X$. Every maximal extension
+that avoids $X$ contains a vertex of $P\cap N[v]$, since otherwise
+$v$ could be added. The first such vertex determines a unique
+branch. The procedure therefore enumerates exactly the required
+sets.
+
+For each reported set $I$ in a component $C$ let $d_h$ be
+the coefficient of $x^h$ in
+$P_{\mathcal B\cap C}(x)-P_I(x)$. Take $u,b$ from the proof
+of Theorem~\ref{main-result}. The integer tests are
+\[
+ \sum_{d_h\ge0} d_h u^h b^{175-h}
+ +\sum_{d_h<0} d_h (u+1)^h b^{175-h}\ \ge\ 0
+\]
+and the second comparison in \eqref{menu-max} with
+$\mathcal A\cap C$ in place of $\mathcal A$. All $h$ are at
+most $175$. Both tests pass for every reported set by
+\scr{audit/menus.py}. The first tests a lower estimate throughout
+$[u/b,(u+1)/b]$. This proves \eqref{menu-max} without treating
+a rational approximation as the exact root.
+
+A second check, \scr{audit/split.py}, constructs all edges by
+direct pair comparison. It branches on including or excluding
+one vertex at a time, pruning when an excluded vertex can no
+longer acquire a selected neighbor. The two branches partition
+the remaining choices and an undominated excluded vertex
+prevents maximality. For the first comparison it cancels common
+vertices only, evaluating the remaining selected terms at the
+lower endpoint and the competing terms at the upper endpoint.
+This stronger test also passes for all $4{,}447$ sets.
+
+Each starting code of length $n$ has size at most $\lambda^n$
+by the earlier integer comparisons. Products, subsets and
+permutations preserve the inequality. At a filling step
+the number of outputs is at most
+\[
+     \sum_{r\in I}m_r\lambda^{k+h_r}
+      =\lambda^k P_I(\lambda)\le\lambda^{k+350}.
+\]
+The separation argument of Lemma~\ref{extension} is unchanged
+when each partial word gets its own continuation code. Using
+$\mathcal B$ at every step with powers of $X$ as the initial
+codes realizes \eqref{eq:sequence}, giving equality in the limit.
+
+In fact no power $\lambda^d$, $d>0$, is rational. Set
+$y=\lambda^5$. By \eqref{eq:main-interval}, $367<y<368$.
+It is an algebraic integer satisfying
+\[
+    y^{70}=c_0+c_{40}y^8+c_{80}y^{16}+c_{175}y^{35}.
+\]
+If $y^d$ were rational, every conjugate $z$ would have modulus
+$y$. Equality would then hold in the triangle inequality on
+the right. All four coefficients are positive, so $z^8$ and
+$z^{35}$ are positive real numbers. Since $\gcd(8,35)=1$,
+$z=y$. The minimal polynomial in characteristic zero is
+separable, hence linear. A rational algebraic integer is an
+integer, contradicting the interval for $y$. Thus $\lambda^d$
+cannot be rational either. In particular no finite code has
+rate exactly $\lambda$.
+\end{proof}
+
+The restriction to this graph is essential. A failed token
+comparison need not be a physical contact. Allowing a different
+dictionary or different arrangements of positions is outside
+Theorem~\ref{menu}. It gives no upper bound on the unrestricted
+capacity.

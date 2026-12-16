@@ -415,6 +415,7 @@ class Grammar:
         self.root = self.union(self.final, (40, 80, 55, 40, 80, 55, 175, 40, 80, 55))
         check(self.widths[self.root] == 700, "terminal width")
         self.mass = self.weights[self.root]
+        self.fillings = {}
 
     def ordinary_pair(self, k):
         """The even and odd subsets of X^k, with the original five-letter X."""

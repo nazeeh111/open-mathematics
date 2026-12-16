@@ -1,6 +1,7 @@
 """Exact decimal enclosures, with no floating point or transcendental library."""
 import json
 from verify import DATA, read, check
+from renewal import bracket
 
 
 def lower_grid(negative,left,right):
@@ -34,8 +35,8 @@ def calculate(places=36):
     first=read(DATA/'first.json')
     extra={k:read(DATA/path) for k,path in (
         ('du','du.json'),('published','preceding.json'),('earlier','earlier.json.gz'),
-        ('placement','placement.json.gz'),('initial39','initial39.json.gz'),
-        ('reported_kawane','reported-kawane.json'))}
+        ('placement','placement.json.gz'),('initial39','initial39.json.gz'))}
+    extra.update(read(DATA/'wright.json'))
     a=codefloor(report)
     comparisons={}
     for name,r in extra.items():
@@ -55,10 +56,51 @@ def calculate(places=36):
     for name,(j,q) in report['side_counts'].items():
         width=int(name.split(',')[0])
         check(m**(5*width)>j**d,'stronger auxiliary rate')
-    return {'code_rate':interval(a),'comparisons':comparisons,'comparator_rate':interval(b),
-            'first_code_rate':interval(c),'gain_over_first':interval(a-c-1,2),
-            'lovasz':interval(t),'improvement_in_rate':interval(a-b-1,2),
-            'remaining_interval_width':interval(t-a-1,2)}
+    family=read(DATA/'templates.json')['result']
+    direct=read(DATA/'direct.json')['result']
+    j=codefloor(direct)
+    coeff={int(k):int(v) for k,v in family['renewal']['coefficients'].items()}
+    z=int(bracket(coeff,places).replace('.',''))
+    concrete=read(DATA/'finite.json')
+    h=codefloor(dict(M=concrete['size700'],dimension=700))
+    ps=int(concrete['M_hex'],16)
+    pn=concrete['dimension']
+    # Fixed-point powers with outward rounding. At every multiplication
+    # the two integers divided by precision enclose the true product.
+    # This is much smaller than a full 1.5-million-digit power.
+    precision=10**(places+30)
+    def power(a):
+        x=y=a*(precision//scale)
+        l=h=precision
+        n=pn
+        while n:
+            if n&1:
+                l,h=l*x//precision,(h*y+precision-1)//precision
+            n//=2
+            if n:
+                x,y=x*x//precision,(y*y+precision-1)//precision
+        return l,h
+    y=lower_grid(lambda p:power(p)[1]<ps*precision,3*scale,7*scale//2)
+    check(power(y)[1] < ps*precision < power(y+1)[0],'large finite interval')
+    check(pn==42000 and ps>int(concrete['size700'])**60 and
+          int(concrete['size700'])>int(direct['M'])**2>m,'finite powers')
+    check(a<j<h<y<z<t,'order of endpoints')
+    truth=read(DATA/'truth.json')['codes']
+    for name,r0 in [*extra.items(),('casey',competitor),('prior_700',report),
+                    *(('truth_'+v['name'],v) for v in truth)]:
+        k0,e0=int(r0['M']),r0['dimension']
+        check(int(direct['M'])**e0 > k0**350 and z**e0 > k0*scale**e0,
+              'new comparison '+name)
+        floor=codefloor(r0)
+        comparisons.setdefault(name,{'rate':interval(floor)})
+        comparisons[name]['gain_from_templates']=interval(z-floor-1,2)
+    return {'template_root':interval(z),'length_350':interval(j),
+            'length_700_refilled':interval(h),'length_42000':interval(y),
+            'gain_over_prior_700':interval(z-a-1,2),
+            'prior_code_rate':interval(a),'comparisons':comparisons,'comparator_rate':interval(b),
+            'first_code_rate':interval(c),'prior_gain_over_first':interval(a-c-1,2),
+            'lovasz':interval(t),'gain_over_casey':interval(z-b-1,2),
+            'remaining_interval_width':interval(t-z-1,2)}
 
 
 if __name__=='__main__':

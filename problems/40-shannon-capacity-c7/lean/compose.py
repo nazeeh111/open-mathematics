@@ -203,7 +203,7 @@ class Plan:
         print("pieces",len(self.width),"separation theorems",len(self.proofs),"modules",deps,flush=True)
 
 
-    def prove_weights(self,root):
+    def prove_weights(self,root,public=()):
         """Small local equalities keep the arithmetic independent of trie depth."""
         out=File("Mass","Seven",["Assembly","Weights"])
         out("open Seven.A")
@@ -226,8 +226,11 @@ class Plan:
                 proof=f"{lemma} (w{a} s h) (w{b} s h)"
             out(f"private theorem w{i} (s : {self.inputs} pal) ({arg} : Fits s) : "
                 f"Weighs (u{i} s) {self.weight[i]} := {proof}")
+        for i in sorted(public):
+            out(f"theorem known{i} (s : {self.inputs} pal) (h : Fits s) : "
+                f"Weighs (u{i} s) {self.weight[i]} := w{i} s h")
         out(f"theorem population (s : {self.inputs} pal) (h : Fits s) : "
-            f"(construction s).weight = {self.g.mass} := w{root} s h")
+            f"(construction s).weight = {self.weight[root]} := w{root} s h")
         out.end()
 
 
@@ -236,7 +239,7 @@ def endpoint(g,proof):
     keys=gen.ordered(g.sides)
     structure="Choices" if any("," in key for key in keys) else "Inputs"
     oriented=sorted(g.links)
-    out=File("Endpoint","Seven",["Mass",*["Book"+gen.tag(i) for i in keys],
+    out=File("Endpoint","Seven",["Tally" if g.fillings else "Mass",*["Book"+gen.tag(i) for i in keys],
                                  *["Direction"+a for a,b in oriented]])
     # Convert the book-level hypothesis into piece-level separation while
     # the languages are variables. Unfolding a concrete filter here would
@@ -299,7 +302,21 @@ if __name__=="__main__":
         check(obj.weight[first]==old.mass, "earlier trie")
         obj.state.cache_clear()
         obj.g=g
-    root=obj.trie(g.final)
-    obj.write(root)
-    obj.prove_weights(root)
+    check(g.mass==int(proof["M"]),"expected population")
+    if len(copies)==39:
+        from paired import hybrid_class
+        from renewal import verify_both
+        verify_both(g)
+        root=obj.trie(g.final)
+        dual=hybrid_class(Plan)(obj)
+        direct=dual.trie(g.direct_final)
+        last=dual.trie(g.template_final)
+        starter=obj.union([obj.seed(i) for i in (1,2,3)])
+        obj.write(root)
+        obj.prove_weights(root,dual.used|{starter})
+        dual.write(last,starter,direct)
+    else:
+        root=obj.trie(g.final)
+        obj.write(root)
+        obj.prove_weights(root)
     endpoint(g,proof)
