@@ -20,6 +20,14 @@ At **170** every nonzero integral Laurent solution would have coefficient energy
 
 [Paper](energy170/energy170.pdf) · [LaTeX](energy170/energy170.tex) · [arXiv source](energy170/energy170-arxiv.zip) · [Replay and formal scope](energy170/) · [Lean sign exclusions](energy170/Terminal.lean)
 
+## Rank and reduction modulo three
+
+Let $s$ count the nonzero rotation parameters after reduction modulo three. Through $s\le9$, the attainable lengths are exactly $2^a10^b26^c$ with $a+4b+9c\le9$. A pair at **170 requires at least eleven** such parameters. At 272 all 10,752 modular assignments would force a shorter pair at the excluded length 136.
+
+For any direct sum of two sets giving the whole interval, rank at most three of the signed coefficient matrix over any field of characteristic different from two forces a unique product on those sets. This recovers two shorter pairs. If the delay list splits into blocks of at most nine whose subset sums give a direct sum, the length belongs to the classical family at any size.
+
+[Paper](modthree/modthree.pdf) · [LaTeX](modthree/modthree.tex) · [arXiv source](modthree/modthree-arxiv.zip) · [Traversals and exact lags](modthree/) · [Lean case list](modthree/Coverage.lean) · [Prior work](status-2026-12-16.md)
+
 ## Rational rotations
 
 Write the normalized pair as a product of delays and rational rotations. A parameter outside $\{0,1,-1\}$ is exceptional. With exactly two exceptions the lengths are **precisely** $25\cdot2^a$ for $a\ge2$. Both exceptions have magnitude $1/2$ and sit in disjoint equally spaced triples.
@@ -204,9 +212,9 @@ The runs at primes 5 and 13 are controls. They recover the known primitive lengt
 
 [Mirror.lean](lean/Mirror.lean) proves the all-length mirror and evenness rules from the exact binary complementarity predicate. [OddFold.lean](lean/OddFold.lean) verifies the central-bit calculation in the cubic lift. [FromGolay.lean](lean/FromGolay.lean) now proves the ordinary selector polynomial identity directly from the original binary and complementary hypotheses at every length greater than one, building on [SelectorIdentity.lean](lean/SelectorIdentity.lean). [Length116.lean](lean/Length116.lean) checks the order of 2 modulo 29 and lag regrouping for two length-116 compressions. These proofs use standard Lean 4.19.0 foundations. The complete template derivation, exhaustive enumeration, and full finite nonexistence theorems remain outside the Lean proof.
 
-## Status checked 15 December 2026
+## Status checked 16 December 2026
 
-The [current source check](status-2026-12-15.md) located no verified prior resolution of the unrestricted question or independent earlier exclusion at 164. The [14 December review](status-2026-12-14.md) includes 212 and 244. The [12 December review](status-2026-12-12.md) records the earlier search. The [December 11 record](length164/split.md#sources-and-status-on-11-december-2026) documents the earlier boundary.
+The [current source check](status-2026-12-16.md) and [15 December review](status-2026-12-15.md) located no verified prior resolution of the unrestricted question or independent earlier exclusion at 164. The [14 December review](status-2026-12-14.md) includes 212 and 244. The [12 December review](status-2026-12-12.md) records the earlier search. The [December 11 record](length164/split.md#sources-and-status-on-11-december-2026) documents the earlier boundary.
 
 The [research plan](../../RESEARCH_PLAN.md#m10) asks for a binary pair at positive length outside the products of 2, 10 and 26, or a universal proof of exclusion. Schmidt describes the known family and the finite exclusion in §5 of [Sequences with small correlation](https://arxiv.org/abs/1602.03722). Borwein and Ferguson carried out the [search through length 100](https://www.norbertwiener.umd.edu/crowds/documents/borwein_ferguson.pdf). Jedwab identifies 106 as the first open length in [What can be used instead of a Barker sequence?](https://www.sfu.ca/~jed/Papers/Jedwab.%20Barker%20Sequence%20Alternatives.%202008.pdf).
 
