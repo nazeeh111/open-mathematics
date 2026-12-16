@@ -2,7 +2,7 @@
 
 > **Status for citation (2026-12-16).** We prove that convex bodies tiling ℝⁿ by integer translates have surface area asymptotically at least 1.4191… times that of the equal-volume ball, strictly above the √2 that Novaga and Song showed is achievable when the lattice may vary. This answers negatively the fixed-lattice question of Novaga and Song (Question 16 of arXiv:2611.34898v1, Question 15 in v2). The proof is analytic and relies on Novaga–Song's Gaussian perimeter comparison, Costa's entropy-power concavity and the Fradelizi–Madiman–Wang varentropy bound. Lean 4 checks supporting lemmas only. We have fairly high confidence in the result. The sharp constant and the Naor–Regev O(√n) question remain open. This is an unrefereed preprint.
 >
-> Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/19-integer-lattice-tiles) · Paper: [paper.pdf](paper.pdf) (blob `0b36b91`) · [LaTeX source](paper.tex) · [How to cite](#cite)
+> Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/19-integer-lattice-tiles) · Paper: [paper.pdf](paper.pdf) (blob `0cc03a7`) · [LaTeX source](paper.tex) · [How to cite](#cite)
 
 
 The answer to the fixed-lattice question of Novaga and Song (Question 16 of arXiv:2611.34898v1, Question 15 in v2) for the standard integer lattice is **no**. Every sequence of convex integer tiles satisfies
