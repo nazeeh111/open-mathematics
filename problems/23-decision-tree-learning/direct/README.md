@@ -1,5 +1,7 @@
 # From uniform proper learning of decision trees to exact satisfiability
 
+**Related result.** [Molei Wang, Theorem 1.1 and Appendix B](https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf) gives a conditional barrier for the general learning problem. See the [proof comparison and Lean replay](../prior/).
+
 [Paper](direct-sat.pdf) · [LaTeX](direct-sat.tex) · [arXiv source bundle](direct-sat.tar.gz) · [Verification](verification.md) · [Literature check](literature.md) · [Mixed-depth audit](mixed-depth.md)
 
 **A direct conditional barrier.** A randomized polynomial-time solution to [Blanc, Lange, Qiao and Tan’s Open Problem 1](https://proceedings.mlr.press/v178/open-problem-blanc22a/open-problem-blanc22a.pdf) would find a satisfying assignment to any satisfiable 3-CNF $F$ on $m$ variables in time

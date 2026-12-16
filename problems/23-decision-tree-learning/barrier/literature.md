@@ -1,5 +1,7 @@
 # What the lower bound assumes
 
+**Later update.** The first search below predates [Wang’s manuscript and the independent checks](../prior/). The [current source record](../direct/literature.md) supersedes its status conclusion.
+
 The literature and public proof check was run on 12 December 2026. The exact question is [Blanc, Lange, Qiao and Tan, COLT 2022, Open Problem 1](https://proceedings.mlr.press/v178/open-problem-blanc22a/open-problem-blanc22a.pdf). Pages 1–2 allow adaptive membership queries, require a tree under the uniform distribution, and explicitly include weakly proper output. The theorem here concerns a tree written down by the learner. A formula for predicting the label, a circuit, or a shared branching program does not supply its leaves.
 
 ## What is new in the argument

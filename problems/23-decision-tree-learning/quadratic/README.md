@@ -1,5 +1,7 @@
 # A sharp width threshold for uniform proper learning
 
+**Related result.** [Molei Wang, Theorem 1.1 and Appendix B](https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf) gives a conditional barrier for the general learning problem. See the [proof comparison and Lean replay](../prior/).
+
 [Paper](quadratic.pdf) · [Standalone LaTeX](quadratic.tex) · [arXiv source bundle](quadratic.tar.gz) · [Code](code/) · [Verification, sources and contributions](verification.md)
 
 **The threshold is $\sqrt{\log_2 n}$ for unambiguous DNF width.** An unambiguous DNF has at most one satisfied term at each input. Its width is the largest number of literals in one term. A target need only admit such a formula. The positive result works when the formula is hidden.
