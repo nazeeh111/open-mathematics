@@ -34,7 +34,7 @@ The [adaptive implementation](code/learner.py) needs only binary differences. It
 
 A short certificate at one bucket asks for many cyclic starting positions with few zeros in every prefix. One bucket can tolerate a few arbitrary changes, while ruling out a competing position usually needs few reads. The [cyclic test](code/cyclic.py) counts distinct reads across overlapping intervals. The [two levels](code/levels.py) first eliminate candidates by comparisons using data the tree already knows. The last test can leave at most one owner, so only one full early test remains to be performed.
 
-For general balanced width-$w$ formulas on $\Theta(w^2)$ bits, the paper gives a separate **unconditional** family requiring $2^{\Omega(w^2)}$ labeled graph parts at uniform error $2^{-w}$. In the SAT application a small ordinary tree is guaranteed when the formula is satisfiable. The difficulty there is finding a sufficiently accurate tree.
+For general balanced width-$w$ formulas on $\Theta(w^2)$ bits, the paper gives a separate **unconditional** family requiring $2^{\Omega(w^2)}$ labeled graph parts at uniform error $2^{-w}$. The [finite separation in Lean](../barrier/lean/WindowAcceptance.lean) proves the graph bound and the rarity of short zero certificates. In the SAT application a small ordinary tree is guaranteed when the formula is satisfiable. The difficulty there is finding a sufficiently accurate tree.
 
 No lower bound here excludes polynomial time for unrestricted learning at a fixed constant error. The constructed targets are close to one public bit. The paper also gives an unconditional query lower bound at constant error for oracle-only learners, which is compatible with polynomial time.
 

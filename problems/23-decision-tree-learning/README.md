@@ -21,7 +21,7 @@ This implication is unconditional. The search checks each proposed assignment. T
 
 The [width theorem](quadratic/) strengthens this conclusion for balanced targets of depth at most $\log_2 n$. For each fixed $C$ the [deterministic algorithm](quadratic/code/nonadaptive.py) learns an exact tree in polynomial time if the target admits an unambiguous DNF of width at most $C\sqrt{\log n}$. The formula may be hidden. Replacing $C$ by any factor tending to infinity gives conditional hardness at error $1/n$. This holds with the formula and three expansions supplied together, even allowing [partitions into graphs of arbitrary functions](quadratic/verification.md) as output.
 
-The [adaptive learner](quadratic/code/learner.py) has a [formal query program](barrier/lean/LearnAcceptance.lean) with an exact success count bound. There is also [one nonadaptive query table](barrier/lean/ExactAcceptance.lean) for all targets in the width class with an unrestricted decoder. The paper proves the running time of the efficient algorithm separately.
+The [adaptive learner](quadratic/code/learner.py) has a [formal query program](barrier/lean/LearnAcceptance.lean) with an exact success count bound. There is also [one nonadaptive query table](barrier/lean/ExactAcceptance.lean) for all targets in the width class with an unrestricted decoder. The paper proves the running time of the efficient algorithm separately. The [finite graph separation](barrier/lean/WindowAcceptance.lean) is now verified from the cyclic tests through the bound on the number of graph parts, with [explicit constants and verification limits](quadratic/verification.md#uniform-separation-for-nonlinear-graph-partitions).
 
 ## First logarithmic-depth construction
 
