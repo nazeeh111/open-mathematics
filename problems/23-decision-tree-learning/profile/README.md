@@ -64,6 +64,8 @@ The [clean Linux run](https://github.com/nazeeh111/open-mathematics/actions/runs
 
 ## Prior work and contributions
 
+[Wang’s work](../prior/) already supplies a conditional obstruction for arbitrary targets in the uniform model. The profile theorem and the transfer to nearly extremal profiles have their own proofs.
+
 The [earlier paper, Section 7](../barrier/uniform-learning.pdf) supplied the single-junta bound and a family with simultaneous error $O(n^{-1/4})$ at squares of powers of two. For related uses of addressing and disjoint partitions see [Atici and Servedio](https://arxiv.org/abs/0707.3479) and [Bogdanov and Wang](https://doi.org/10.4230/LIPIcs.ITCS.2020.37). The [literature check](../direct/literature.md) found no earlier matching theorem. Priority remains unverified.
 
 Nazeeh Abdul-Hadi directed the investigation of the unrestricted-target reduction and specified the learning model, verification and publication goals. Codex developed the minimax arguments, prepared the manuscript, formalized the finite transfer and implemented the checks. Independent AI reviews contributed the clipped approximation for biased products, a fourteen-leaf example and the small-dimension extension. A subsequent review independently checked the stronger twelve-leaf argument and its learning consequences. These reviews were internal. See the [verification and contribution record](../direct/verification.md#review-and-contributions).
