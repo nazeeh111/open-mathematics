@@ -17,7 +17,7 @@ c++ -std=c++17 -O3 -Wall -Wextra -pedantic cover.cpp -o cover
 ./cover
 ```
 
-[The builder](bundle.py) writes a compressed source archive with the top-level manuscript, pdfLaTeX settings and ancillary programs. It extracts the bytes into a fresh directory, runs three passes with shell escape disabled, checks the log and copies that PDF. The local build retained its source and logs under `.build/`. All nine pages were rendered with Poppler and inspected. The archive requires no network resources, external bibliography, figures or shell commands during typesetting.
+[The builder](bundle.py) writes a compressed source archive with the top-level manuscript, pdfLaTeX settings and ancillary programs. It extracts the bytes into a fresh directory, runs three passes with shell escape disabled, checks the log and copies that PDF. The local build retained its source and logs under `.build/`. All ten pages were rendered with Poppler and inspected. The archive requires no network resources, external bibliography, figures or shell commands during typesetting.
 
 ### Rational calculation
 
@@ -77,6 +77,12 @@ Direct calculation gives $\max_i(MQ)_i=-16$. The average $Q/5$ would therefore p
 The original [equation (2.6)](https://doi.org/10.1016/S0024-3795%2896%2900301-1), [RA-18](https://github.com/ajt60gaibb/OpenProblemsInNLA/blob/main/randomized-and-low-rank-approximation/RA-18/README.md), the manuscript linked there and the preprints in the bibliography were checked by statement. On 12 December 2026 the public search and the 18 branch heads inspected in this repository yielded no earlier resolution of this real case. The baseline was [3c949c3](https://github.com/nazeeh111/open-mathematics/commit/3c949c304c5c7cbe68f77486e54e9513f7a5d39a). Holden's structured real result covers up to five directions. His complex construction does not contradict this theorem.
 
 Separate fresh-context Codex reviews reconstructed the spectral reduction, the equality argument and the computation. The interval review checked all masks, rational matrices and boundary cases, and prompted an explicit node limit in addition to the depth and width checks. These reviews are automated. This is a preprint, without a claim of human peer review.
+
+## Linear certificates and eigenvalues
+
+The revised manuscript describes a second way to check the finite implication. The [certificate format](certificate/) specifies the rows, tree and integer arithmetic. [Checker.lean](lean/GTZ/Checker.lean) proves that a successful tree implies the identical ordered covering statement used for the original interval proof. [Away.lean](lean/GTZ/Away.lean) proves the separation inequality from the rational estimates. The kernel independently checks a generated linear combination excluding counterexamples with $37/50\le x_{11}\le759/1024$ and rejects the same combination at the root. These tests alone leave the global computation open.
+
+[Least.lean](lean/GTZ/Least.lean) identifies the Rayleigh minimum with the least real Gram eigenvalue. It proves attainment, takes the maximum over all injections, and connects that maximum to the weak and strict quadratic inequalities. These definitions and equivalences require no search.
 
 ## Lean 4 coverage
 
