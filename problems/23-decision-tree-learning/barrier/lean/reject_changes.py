@@ -59,5 +59,11 @@ if __name__ == "__main__":
            "(out r).card ≤ w^w", TYPE_ERROR)
     reject("PrimeAcceptance.lean", "T.card ≤ w ∧ f x = true",
            "T.card ≤ w+1 ∧ f x = true", TYPE_ERROR)
+    reject("RankAcceptance.lean", "B.card ≤ g →", "B.card ≤ g+1 →", TYPE_ERROR)
+    reject("RankAcceptance.lean", "S.card ≤ 3*(Nat.log 2 J+1)",
+           "S.card ≤ Nat.log 2 J+1", TYPE_ERROR)
+    reject("PredicateAcceptance.lean", "7*Fintype.card", "10*Fintype.card", TYPE_ERROR)
+    reject("PredicateAcceptance.lean", "(inputs i).card ≤ a",
+           "(inputs i).card ≤ a+1", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
