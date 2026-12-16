@@ -33,3 +33,24 @@ The root has no inputs from the search. It uses the box and the two score inequa
 [The integer audit](audit.py) reconstructs the neighborhood of a triple by set intersection and checks all 39 coefficients separately. [The exporter](emit.py) splits the tree into Lean modules. [ReadRows](../lean/GTZ/ReadRows.lean) elaborates the triples as ordinary lists. [Link](../lean/GTZ/Link.lean) requires all endpoints and both sets of branch flags to agree across module boundaries. [Pack](../lean/GTZ/Pack.lean) proves that signed integer evaluation at radix $2^{112}$ is conclusive under the checked coefficient bound. A missing branch, failed cancellation or excessive mass cannot prove the root.
 
 The compiler and the Python scripts need no mathematical trust. In particular, editing the tree or changing the numerical search cannot change the target of [the checker](../lean/GTZ/Checker.lean). See the [regression cases](../lean/CertificateControls.lean) for a separating combination that fails on the entire domain and for checks of incomplete trees and radix overflow.
+
+## Search and checkpoint recovery
+
+From the problem directory, a C++17 compiler supporting POSIX threads and signed 128-bit integers can build the search tool. The numeric search uses up to eight workers. The optional directory argument enables atomic checkpoint files. A fresh search can follow a different tree depending on floating-point behavior.
+
+```sh
+mkdir -p .build
+c++ -std=c++17 -O3 -pthread -Wall -Wextra certificate/search.cpp -o .build/search
+.build/search .build/parts > .build/candidate.txt
+python3 certificate/audit.py .build/candidate.txt
+```
+
+Run the same command again to reuse completed subtrees. Use one search per checkpoint directory. Each checkpoint records the full starting bounds and alternatives, the required endpoint mask, and a complete subtree. Reuse requires matching the state itself, including every endpoint. The filename is a lookup hint. Passing a single file ending in `.proof` to the audit checks only its subtree, taking its starting state as given. The root audit always starts at the prescribed domain. An interrupted process, a zero exit status, a progress message or a collection of checked subtrees is insufficient evidence of coverage.
+
+The Lean export accepts a plain tree or a gzip-compressed one. It writes a set of modules under `lean/GTZ/Generated/`. Check the last theorem against the required type `GTZ.Cert.Closed GTZ.Cert.initial`, then apply `GTZ.Cert.cover` to obtain the real covering statement. The [reader](../lean/GTZ/ReadRows.lean) and [domain comparison](../lean/GTZ/Link.lean) are used only by this route.
+
+## Tests
+
+Run `python3 certificate/test.py` for malformed input, a boundary calculation and a balanced 65,536-leaf stress test of the exporter. The stress test checks module size and composition only. It does not purport to prove anything about the initial box.
+
+Products in a cofactor use cyclic row order in the search. In the second row, the Lean identity lists the other factor first in both products. Swapping factors interchanges the two upper planes and leaves each lower plane invariant. The reader translates these two corner bits before constructing a term. The checked real inequalities are unchanged.
