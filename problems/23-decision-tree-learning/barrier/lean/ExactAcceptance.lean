@@ -10,9 +10,9 @@ namespace CheckExact
 
 def size (n w : ℕ) := 2^w*(2*((1+(Nat.log 2 (2*n+1)+1)*w)*2^w)+1)
 
-def Task (n w : ℕ) : Prop :=
-  ∃ (z : Fin (size n w) → Input (Fin n))
-    (out : (Fin (size n w) → Bool) → UniformBarrier.Tree (Fin n)),
+def Task (n w length : ℕ) : Prop :=
+  ∃ (z : Fin length → Input (Fin n))
+    (out : (Fin length → Bool) → UniformBarrier.Tree (Fin n)),
     (∀ r, 2*height (out r) ≤ w*(w+1)) ∧
     ∀ (f : Input (Fin n) → Bool) (m : ℕ)
       (S : Fin m → Finset (Fin n)) (v : Fin m → Input (Fin n)),
@@ -22,10 +22,12 @@ def Task (n w : ℕ) : Prop :=
       (∀ x, f x = true ↔ ∃ a, ∀ i ∈ S a, x i = v a i) →
       ∀ x, (out (fun j => f (z j))).run x = f x
 
-theorem accepted (n w : ℕ) : Task n w := by
-  have t := nonadaptive (Fin n) w
-  simp only [Questions,Record,label,Direct.Oracle.count,many,bits,Fintype.card_fin] at t
-  obtain ⟨z,D,bound,ok⟩ := t
+theorem accepted (n w : ℕ) : Task n w (size n w) := by
+  have length : size n w = Direct.Oracle.count (Fintype.card (Fin n)) w := by
+    rw [Fintype.card_fin]
+    rfl
+  rw [length]
+  obtain ⟨z,D,bound,ok⟩ := nonadaptive (Fin n) w
   refine ⟨z,D,bound,?_⟩
   intro f m S v widths unique valid
   exact ok f (narrow (P := S) (v := v) ⟨widths,unique,valid⟩)
