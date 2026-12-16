@@ -30,15 +30,15 @@ jobs:
             tr -d '\r' < "$manifest" | sha256sum --check --strict - | tee "$RUNNER_TEMP/manifest"
             echo "::notice title=$manifest::$(grep -c ': OK$' "$RUNNER_TEMP/manifest") matching hashes"
           done
-      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
-        with:
-          lake-package-directory: DecisionTreesLean
-          auto-config: "false"
-          build: "false"
-          test: "false"
-          lint: "false"
-          use-github-cache: "false"
-          use-mathlib-cache: "false"
+      - name: Install the official Lean toolchain manager
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o elan.tgz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo "797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tgz" | sha256sum --check --strict -
+          tar -xzf elan.tgz elan-init
+          ./elan-init -y --no-modify-path --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Build the pinned project
         run: |
           set -euxo pipefail
