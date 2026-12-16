@@ -1,8 +1,8 @@
 # 14 · Binary pallet loading
 
-**TOPP 55 remains open on the unrestricted binary input.** The [paper](pallet.pdf) proves exact tests with both pallet dimensions and the tile count exponentially large. At a smaller area threshold only the last tile permitted by area can remain undecided. There are families where it must be lost. The [status check](prior-work.md) covers papers, proof threads and repositories through 16 December 2026.
+**TOPP 55 remains open on the unrestricted binary input.** The [paper](pallet.pdf) proves exact tests with both pallet dimensions and the tile count exponentially large. It now determines the optimum whenever the shorter normalized board length is less than three long tile sides. In a different range of large boards only the last tile permitted by area can remain undecided. The [status check](prior-work.md) covers papers, proof threads and repositories through 16 December 2026.
 
-[Paper PDF](pallet.pdf) · [LaTeX](pallet.tex) · [arXiv source bundle](pallet-arxiv.tar.gz) · [Verification and limits](verification.md) · [Lean theorem on the original input](lean/Normalize.lean) · [TOPP statement](https://topp.openproblem.net/p55)
+[Paper PDF](pallet.pdf) · [LaTeX](pallet.tex) · [arXiv source bundle](pallet-arxiv.tar.gz) · [Verification and limits](verification.md) · [Lean theorem on the original input](lean/TightArray.lean) · [TOPP statement](https://topp.openproblem.net/p55)
 
 ## What can be decided or verified?
 
@@ -14,7 +14,11 @@ Divide the tile sides by their gcd, and floor the two scaled wall lengths. Write
 | $2\le a<b$, both lengths at least $10^{20}p$, area at least $(10^{20}p)^2(L_a+1)$ with $L_a$ the bit length of $a$ | Barnes’s bound decides every count below $\lfloor WH/p\rfloor$. At the area floor a further condition depends on $K$. An infinite family shows that the last tile can fail. | [Section 17](pallet.tex) · [Arithmetic](one_tile.py) · [Matched dissections](paired.py) |
 | A packing with $t$ rectangular pieces of waste | At least as many tiles in $O((t+1)^{39})$ grids. Taking $t=K$ gives a parameterized algorithm and polynomial-bit certificates when $K$ is polynomial in $L$. | [Theorem 1.2](pallet.tex) · [Coordinate collapse and grid verifier](cyclic.py) |
 | $q=1+\lfloor W/b\rfloor+\lfloor H/b\rfloor$ | An optimum in $O(q^7)$ grids and fixed-parameter tractability in $q$. The number of tiles can be exponential even for small $q$. | [Theorem 1.3](pallet.tex) · [Two sweeps](sweep.py) |
-| $\min(W,H)<2b$ or $a\le 2$ | A polynomial-time decision and a bounded number of grids. For $a=2$ the formula identifies two exceptional families. | [Strips](strip.py) · [Two by odd](two.py) · [Triangle of profiles](triangle.py) |
+| $\min(W,H)<3b$ or $a\le2$ | Exact optimum in polynomial bit time. A bounded number of grids suffices. The strip proof uses the three possible coefficients of $b$ in a filling sum. | [Section 22](pallet.tex) · [Strip solver](three.py) · [Two by odd](two.py) |
+| $W\ge H=b+\alpha a$, $g=\lfloor\alpha a/b\rfloor\ge1$, $g(a-(b\bmod a))<a$, $2\le a<b$ | Exact optimum from paths on column residues and a convex hull of floor values. Three runs of path lengths suffice, even if $g$ is exponential. | [One vertical band](three.py) · [Floor and geometry tests](test_three.py) |
+| $W\ge H=h b+\alpha a$, $0\le\alpha a<b$, with the floor condition in Section 22 | Exact optimum for an arbitrary number of bands. A change of heights gives the upper bound. The verifier checks counts on a bounded number of runs. | [Layer solver](three.py) · [Replay](test_three.py) |
+| Long strips satisfying the two column inequalities in Section 21 | A walk between full columns decides whether the last tile fits. The construction gives the grid at a specified move, part and run. | [Exchange schedules](exchanges.py) · [Tests](test_exchanges.py) |
+| $(w-1)b\le W$, $(h-1)b\le H$ with $w=\lfloor W/a\rfloor$, $h=\lfloor H/a\rfloor$, $a<b$ | The optimum is one of two consecutive counts when the full grid fails. Section 20 gives exact tests for subcases and indexed constructions. | [Staggered regions](stagger.py) · [Tests](test_stagger.py) |
 | Each length has at most one filling sum $ia+jb$ with $i,j\ge0$, and either $0<K<a$ or both bar bounds equal the positive waste | A necessary and sufficient six-integer cyclic array. Its indices permit direct access to any grid. | [Theorem 1.4](pallet.tex) · [Array verifier](cyclic.py) · [Formal scope](lean/) |
 | Only one length has at most one filling sum, with the same waste conditions | For a fixed height and fixed signed residues the bounds leave at most one possible width undecided. The two-layer test and a path count give exact answers there for further families. | [Sections 10–11, 19](pallet.tex) · [Bands](bands.py) · [Crossing table](crossing.py) · [Split arrays](layers.py) |
 | $w=\lfloor W/a\rfloor,\ h=\lfloor H/a\rfloor,\ a<b$ | Exact test for $wh$ tiles. Exact at $wh-1$ if $w,h\ge2$, $(w-1)b\le W$ and $(h-1)b\le H$. An additional interval has an optimum formula. | [Section 12](pallet.tex) · [Balanced arrays](slots.py) · [Lean proof for $wh$](lean/FullGrid.lean) |
@@ -22,6 +26,25 @@ Divide the tile sides by their gcd, and floor the two scaled wall lengths. Write
 | Positive signed products of equal area | The Euclidean construction can save periods in both dimensions for opposite signs. Grouping repeated cuts can reduce the required area by an unbounded factor. The paper also bounds the number of tiles in each orientation. | [Sections 14, 17–18](pallet.tex) · [Two-axis constructions](staircase.py) · [Groups](groups.py) · [Weights](weights.py) |
 | $W\ge30p,\ H\ge3p$ with horizontal and vertical factors of a minimizing bar product modulo $b$ at least $12a,2a^2$ | Exact attainment of Barnes’s bound with a table of unequal bands. Any grid can be read without generating the table. | [Section 15](pallet.tex) · [Indexed runs](unequal.py) |
 | $\min(W,H)\ge C'p$, $WH\ge512(C'p)^2\lceil\log_2(a+1)\rceil$, $C'=10^{13}$ | The optimum is within $\lceil82a/b\rceil$ tiles of Barnes’s upper count. An additional size and residue condition gives equality. | [Section 16](pallet.tex) · [Arithmetic bounds and geometric program](reservoir.py) |
+
+## One strip, two decisions
+
+On a $32 \times 26$ pallet the area permits 25 tiles of size $3 \times 11$. The exact optimum is **24**. The code below checks the count, validates the geometry from the parameters and tests the next count. It does not loop over the slots.
+
+```python
+from three import optimal_strip, optimum, verify_strip
+from classify import classify
+
+plan = optimal_strip(32, 26, 3, 11)
+assert optimum(plan) == 24
+assert verify_strip(32, 26, 3, 11, 24, plan)
+assert classify(32, 26, 3, 11, 25).result == "NO"
+print(plan.grid_at(2))
+```
+
+For a taller strip, the floor condition uses $D=\lfloor b/a\rfloor$. For one fixed $\sigma$ equal to zero or one, $\lfloor jb/a\rfloor=Dj+\lfloor\sigma j/2\rfloor$ must hold for $0\le j\le h$. The parity tests in [three.py](three.py) require only the largest indices of each parity. The height change and the physical packing are proved separately. The [earlier strip algorithm](strip.py) and the [triangle test](triangle.py) remain available.
+
+## Running the other tests
 
 To try the polynomial-time tests on the original five integers, run the following from this directory.
 

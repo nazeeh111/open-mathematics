@@ -11,6 +11,10 @@ python3 classify.py 0b100110 0b100101 0b1000 0b111 0b11001
 python3 classify.py 531 124 13 24 211
 python3 classify.py 165 132 9 13 186
 python3 classify.py 14 13 3 4 15
+python3 classify.py 32 26 3 11 24
+python3 classify.py 32 26 3 11 25
+python3 classify.py 204 63 7 23 78
+python3 classify.py 204 63 7 23 79
 python3 -m unittest -v
 python3 profile_gap.py
 ```
@@ -26,6 +30,11 @@ python3 profile_gap.py
 
 | Original input | What is checked |
 | --- | --- |
+| `32 26 3 11 24` | Twenty-four tiles fit. The area allows 25. The upper bound from column residues excludes the extra tile. |
+| `204 63 7 23 78` | The strip has a horizontal filling sum. Seventy-eight tiles fit. The area permits 79 but the optimum is 78. |
+| `39 21 5 8 20` | The two-band construction reserves width eight for four horizontal tiles. Sixteen more fit in width 31. |
+| `378 274 19 21 259` | The staggered schedule needs all 378 units of width. Cutting to 377 would fail even the area test. |
+| `95398 250 6 49 81120` | The two row bounds tie. Only the plus row passes its shift inequality. |
 | `38 37 8 7 25` | The cyclic array $(R,T,N,D,M,C_0)=(2,3,8,7,8,7)$ covers 1,400 cells. Exactly six are missing. |
 | `531 124 13 24 211` | The Euclidean exchanges save a full width period of 312. [An independent layout](test_cyclic.py) gives 12 grids with the same count and 12 uncovered cells. |
 | `165 132 9 13 186` | Two staggered bands save 234 units of width. The four gaps have total area 18. The corresponding count 54 on width 48 is impossible. |
@@ -103,12 +112,40 @@ assert len(patches) == 4 and verify_patches(*args, patches)
 | Two orientation counts | The verifier tries all ties, rounds the separate rational lower bounds up and compares the sum with the count. Continued fractions give the two adjacent fractions of denominator at most the interval length. Their determinant has absolute value one and their denominators sum to more than that length, excluding a closer fraction between them. | [Exact rational test](weights.py) · [Tests](test_weights.py) |
 | Groups of cuts | Section 18 derives the number of groups by quotient and replaces a swept rectangle by an indexed staircase. The address of a grid in this staircase is local to the move. The separate signed prefix bound is necessary under the stated residue conditions. | [Groups](groups.py) · [Replays](test_groups.py) |
 | Split array | Section 19 checks the endpoint by counting paths of unit masses. The verifier derives the table from the band dimensions. Binary search in the sums of the group sizes locates an entry. The converse requires both the vacancy and the height conditions. | [Array and verifier](layers.py) · [Checks](test_layers.py) |
+| Staggered regions | Section 20 brackets the optimum by consecutive integers when both long-row inequalities hold and the full grid test fails. The higher count can remain unresolved. The schedule fixes the starts of all repeated regions. | [Verifier](stagger.py) · [Replay](test_stagger.py) |
+| Group exchanges | Section 21 derives two linear column bounds. Its walk between full columns counts necessary shifts in the exceptional case. The grid lookup uses a move, a part and a run index. | [Schedules](exchanges.py) · [Tests](test_exchanges.py) |
+| Short strips and taller layers | Section 22 covers the whole strip below three long sides. A hull optimization gives at most three distinct path lengths in the one-band case. For the other large family, the recurrence between layers is evaluated over runs. The verifier checks the sizes and counts without visiting individual layers. | [Solver and verifiers](three.py) · [Tests](test_three.py) |
 | Large board | Two numerical inequalities give room for the geometric construction. The verifier checks those inequalities and the two bar bounds with the area congruence. Rank and selection on arithmetic progressions also allow inspecting one transition. | [Arithmetic](large.py) · [Finite geometric compiler](panel_replay.py) · [Tests](test_large.py) |
 | Strips and side two | The residue flow gives a five-grid optimum for strips, extended to seven grids for affine capacities. Explicit optima and two parity exclusions cover normalized side two. | [Strip](strip.py) · [Triangle](triangle.py) · [Side two](two.py) · [End-to-end tests](test_classify.py) |
 
 The existence bounds in Theorems 1.2 and 1.3 yield parameterized algorithms via fixed-dimensional integer programming. The dispatcher does not enumerate those integer programs. [The sweeps](sweep.py) start with a packing. [The original frontier solver](frontier.py) gives an exact alternative for small numerical heights.
 
 The test suite uses a separate first-empty-cell recursion on small inputs. It permits a hole in the current cell and both tile orientations. It also checks deliberate damage to certificates, scaled and transposed inputs, and cases with hundreds or thousands of bits. The large-board replay checks rectangles by a sweep through their edges, including prescribed gaps. One sample with $2\times3$ tiles and sides $6\,000\,000\,000\,005$ and $60\,000\,000\,001$ has three panels with two turns and waste five. The test with a 511-bit short tile side samples a stream with more than $2^{500}$ transitions, without generating the stream. In the band tests a quotient $2^{520}$ is handled without walking through it. These checks test the implementations. The manuscript supplies the universal arguments.
+
+## Checking the strip schedules
+
+`optimal_strip` returns ordinary grids, a `OneBand` or `ManyBands` schedule, or `None` outside its domains. Supply all five original numbers to `verify_strip`. For a schedule, `grid_at(i)` indexes a predefined slot which can be empty. The count can be computed before any slot is selected.
+
+```python
+from three import ManyBands, OneBand, optimal_strip, optimum, verify_strip
+
+for case in [(32,26,3,11,24), (204,63,7,23,78), (39,21,5,8,20)]:
+    W,H,a,b,n = case
+    z = optimal_strip(W,H,a,b)
+    assert optimum(z) == n and verify_strip(*case,z)
+    assert not verify_strip(W,H,a,b,n+1,z)
+
+h = 2**530
+a = 4*h+1
+b = a+2*h+1
+W,H = 2*h*a*b + b%a, h*b
+z = optimal_strip(W,H,a,b)
+assert isinstance(z, ManyBands) and 2*z.w == h
+assert verify_strip(W,H,a,b,z.count,z)
+print(z.grid_at(0))
+```
+
+The tests include mock accessors that throw if the verifier asks to expand an indexed plan. Verification of a positive plan only proves the count it supplies. Rejection of a larger count uses the corresponding upper-bound theorem.
 
 ## Replaying the last tile and the last width
 
@@ -134,7 +171,7 @@ For a prefix-distance test the proposed lag is an integer parameter. The dispatc
 
 ## Formal boundary and independent review
 
-[Build instructions and theorem dependencies](lean/README.md) use Lean 4.19.0 and the pinned Mathlib revision. [`Acceptance.check_array`](lean/Acceptance.lean) spells out the real-coordinate inequalities. [`Acceptance.original_array`](lean/Normalize.lean) proves the equivalent statement on the original dimensions, with the arithmetic promises after scaling. Both sides quantify orientations. The arithmetical side uses eight natural numbers. The paper reduces the search to two signed cases using coprimality and modular inverses. [A separate Lean proof](lean/FullGrid.lean) gives the upper bound $wh$ and the necessary and sufficient arithmetic test for $wh$ with the original dimensions, ordered sides $a<b$ and $w,h>0$. It uses sampled lines for necessity and a balanced word for construction. The cyclic parameter search, algorithmic complexity, the second waste promise, one-axis extensions and other new theorems are outside Lean. The checked dependency reports use only `propext`, `Classical.choice` and `Quot.sound`.
+[Build instructions and theorem dependencies](lean/README.md) use Lean 4.19.0 and the pinned Mathlib revision. [`Acceptance.check_array`](lean/Acceptance.lean) spells out the real-coordinate inequalities. [`Acceptance.original_array`](lean/Normalize.lean) proves the equivalent statement on the original dimensions, with the arithmetic promises after scaling. [`Acceptance.original_tight`](lean/TightArray.lean) now includes both waste promises, with each modulus independently allowed to use the small-waste condition or bar equality. [`Lines.bar_lower`](lean/BarBound.lean) proves the lower bound directly from a real-coordinate packing and the area equation. The equality case uses an entire product of projected vacancy classes, including at ties. Both sides quantify orientations. The arithmetical side uses eight natural numbers. The paper reduces the search to two signed cases using coprimality and modular inverses. [A separate Lean proof](lean/FullGrid.lean) gives the upper bound $wh$ and the necessary and sufficient arithmetic test for $wh$ with the original dimensions, ordered sides $a<b$ and $w,h>0$. It uses sampled lines for necessity and a balanced word for construction. The cyclic parameter search, algorithmic complexity, the strip algorithms, one-axis extensions and other new theorems are outside Lean. The checked dependency reports use only `propext`, `Classical.choice` and `Quot.sound`.
 
 Separate fresh-context automated reviews examined the geometry, group equation, numerical thresholds, phase connections, sweeps, strip and side-two optima, array criterion and width savings. These were bounded reviews, with no claim of human refereeing. They prompted the following checks and corrections.
 
@@ -152,6 +189,11 @@ Separate fresh-context automated reviews examined the geometry, group equation, 
 - The orientation test was checked against 61 independently reconstructed placements, including all four sign choices. The $24\times41$ example in the paper would be falsely excluded by applying the wrong tied product. The tests include its actual four grids.
 - The grouped-cut review tested 5,856 transitions, 808 local fillings and 12 whole boards before its session ended. Those recorded checks cover the two sign choices and local coordinates. The review session ended before a final report. The implementation separately reconstructed 384 plans and checked selected complete layouts including multiple turns.
 - For split bands a separate replay reconstructed the 1,104 individual tiles on the $1152\times738$ board. The broader sufficient formula uses the reduced value $\gamma=p-N$. The test with $a=17,b=14,d=2$ ensures that substituting an unreduced product cannot corrupt the width. The independent audit also expanded 5,917 qualifying boards into 26,193,941 individual tiles, verifying exact coverage with the listed gaps. Another replay checked 500 layouts with 71,806 nonempty grids in all.
+- The staggered-region audit found a width-rounding error on $378\times274$. The revised proof keeps the larger of the two minimum widths. Regression tests replay all 259 tiles in both board orientations. The reviewer checked 313,019 tiles over 1,189 additional constructions and 66 small upper-count decisions with an independent exact search.
+- An independent implementation scanned the congruences in 395 strip exchange plans. It checked 351,155 straight runs representing 51,958,375 tiles. The tie example in the table exposed an erroneous uniqueness inference in the draft. The revised argument requires every maximizing row to fail before inferring uniqueness.
+- Independent checks of the path construction included 108,254 one-band layouts, 43,177 boards with no vertical band in the filling sum and 513,079 signed corrections. Review caught two reversed group ranges in the written separation argument. The $11\times7$ regression exercises the corrected vertical separation.
+- For the two-band special case an independent exact packing search matched 2,921 optima. A separate necessary-bound test checked 1,444,577 boards. The general layer proof was then checked against 408 exact small optima. An independent dynamic program matched the merged-hull optimization on 49,971 boards. The accompanying geometric checks covered 256,577 grids, including layouts where the right stack descends across the reserved region. Our own lookup originally mishandled a zero-capacity layer. After correction 2,138 capacity optimizations and 34,396 grid rectangles passed, including 621 inputs satisfying the exact height hypothesis. The others check the constructions alone.
+- These are finite cross-checks by separate automated reviewers. They do not supply completeness beyond the proved domains. Three earlier larger probes for the staggered test reached a search cap and are excluded from its decisions.
 
 Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. See [prior work](prior-work.md) for credits and the distinction from earlier results.
 
