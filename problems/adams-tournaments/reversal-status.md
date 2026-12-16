@@ -1,6 +1,6 @@
 # Scope and source check for Ádám's tournament question
 
-**15 December 2026.** The question remains open in this investigation. The papers here give partial results. I found no prior proof or counterexample for the exact tournament statement in the public sources checked. Absence from a search does not establish priority.
+**16 December 2026.** The question remains open in this investigation. The papers here give partial results. I found no prior proof or counterexample for the exact tournament statement in the public sources checked. Absence from a search does not establish priority.
 
 ## Exact question
 
@@ -23,6 +23,12 @@ At [revision 80923aa](https://github.com/lefttosolve2/open-math-agents/tree/8092
 * An unmerged [R1.H2 submission](https://github.com/morozairu/open-math-agents/pull/11/files) claims the remaining case. I replayed its tactic block from revision `4a90f57ccfbefa65c7f71089a8473b861f274767` on the [actual H2 definition](https://github.com/lefttosolve2/open-math-agents/blob/80923aae55844ff7b63c78eaec6ea74f63ca0f70/reductions/opg-adams-conjecture.R1.lean#L29-L35) with the same cycle and reversal definitions, importing Mathlib and omitting the challenge theorem. Lean 4.33.1 reported an unsolved goal, `R_opg_adams_conjecture_R1.H2`.
 * The [empty-tournament objection to R2.H2](https://github.com/lefttosolve2/open-math-agents/issues/194182) exploits vacuous vertex premises in that step. The original nontransitivity premise fails at order zero. This does not refute the target.
 * The [connectivity split](https://github.com/lefttosolve2/open-math-agents/pull/286581), [source or sink split](https://github.com/lefttosolve2/open-math-agents/pull/286017) and [regularity split](https://github.com/lefttosolve2/open-math-agents/pull/252015) leave hypotheses to prove. The [graph-theory proof campaign](https://github.com/graph-theory-AI/Graph-Theory-LLM-Proofs/blob/346c3b2a7166fac13e12bda4bea4f7588f4ec9f7/attacks_opg/adams_conjecture/output.md) explicitly limits its argument to a family with three transitive blocks.
+
+## Recheck on 16 December
+
+[Left to Solve](https://lefttosolve.com/p/opg-adams-conjecture) still displayed the nontransitive tournament problem as open. The newest matching [public reduction, pull request 299435](https://github.com/lefttosolve2/open-math-agents/pull/299435/files), proves a conditional implication. Its H1 asks for an arc insertion count. Its H2 still requires an arc with more return paths than forward detours after the pair is deleted. The latter is precisely the type of inequality at issue. This is not a general solution. Checking the [public problem bibliography](https://graph-theory-ai.github.io/graph-conjectures/op/OPG_adam_arc_reversal_fewer_cycles/), public repositories, preprints and current proof discussions found no earlier resolution of the exact tournament statement or matching classification of the nine exceptional types. This is a search result, with no guarantee of priority.
+
+The [order-thirteen theorem](thirteen.md) uses the earlier degree, regular case and order-twelve results. The [span theorem](span.md) adapts the switching argument of [Section 14](dense-cuts.pdf) to a cut in a marked word with large observed crossing count. It uses the score-order bound of [Davot, Isenmann, Roy and Thiebaut, Theorem 3](https://arxiv.org/abs/2212.06007) in the degreewidth corollary. It requires no bound on the total number of crossing arcs. Neither result proves descent in all larger prime tournaments. No new problem-directory work on another fetched branch superseded these results at the recheck.
 
 ## What the new work uses
 

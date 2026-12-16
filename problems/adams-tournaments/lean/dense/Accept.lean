@@ -1,3 +1,5 @@
+import Selection
+import Span
 import BalanceSigns
 import MarkedTest
 import ScoreInterval
@@ -118,3 +120,12 @@ example {n : ℕ} (adj : Fin n → Fin n → Prop)
 #print axioms Adam.GapPair.check₁
 #print axioms Adam.GapPair.score_pos
 #print axioms Adam.GapPair.score_neg
+#print axioms Adam.Span.iterate
+#print axioms Adam.Span.exponent
+#print axioms Adam.Span.contradiction_bound
+#print axioms Adam.Span.scale_slack
+#print axioms Adam.Span.shifted_switch
+#print axioms Adam.Span.span_descent
+#print axioms Adam.Marked.out_sum
+#print axioms Adam.Marked.choose_head
+#print axioms Adam.Marked.heavier

@@ -113,8 +113,8 @@ void twoLow(const Graph& h,int minFamily,int maxFamily,Callback consume) {
     }
 }
 
-// The two channels count paths with endpoint weights 2m at their start
-// and 2(1-m) at their end respectively, the second on reversed paths.
+// The two channels count paths with endpoint weights m at their start
+// and 2-m at their end respectively, the second on reversed paths.
 int maximum(const Rows& g,unsigned& selected) {
     constexpr unsigned all=2047;
     std::array<unsigned,11> in;

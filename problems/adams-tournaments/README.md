@@ -9,13 +9,29 @@
 
 [Paper (PDF)](dense-cuts.pdf) · [LaTeX](dense-cuts.tex) · [Source and certificates](dense-cuts-arxiv.tar.gz) · [Verification and references](dense-cuts.md) · [Lean 4](lean/dense/README.md)
 
-**[Open in general, 15 December 2026](reversal-status.md).** Every nontransitive tournament through [order twelve](twelve.md) has an arc whose reversal strictly decreases the total number of simple directed cycles, counted once up to rotation. At arbitrary order, the [structural reductions](dense-cuts.md) apply also to prime tournaments.
+**[Open in general, 16 December 2026](reversal-status.md).** Every nontransitive tournament through [order thirteen](thirteen.md) has an arc whose reversal strictly decreases the total number of simple directed cycles, counted once up to rotation. At arbitrary order, the [structural reductions](dense-cuts.md) apply also to prime tournaments.
 
 Write $b(T)$ for the fewest backward arcs in a linear order. Every strong counterexample must have $b(T)>n/20$. Along any sequence of increasing orders it must also have $b(T)=o(n^2)$. In particular, a fixed positive linear lower bound on **either** minimum indegree or minimum outdegree suffices at large orders. Deleting $k$ vertices to obtain a transitive tournament would require $n\le 8k^2-6k+1$.
 
 For sufficiently large tournaments with uniformly dense cuts, maximizing a diagonal scaling quotient gives a single reversal decreasing every upper tail of lengths. In large regular tournaments every arc works and also decreases each length at least $\log_{\pi/2}n+8$. The leading constant is sharp. Large regular and near-regular modules have reversals working in every exterior.
 
 The [separator tests](basin-cuts.md) give six reversals that each strictly decrease **every length** in the prime examples of orders 18 and 27, where all three root reversals fail. Separate proofs cover an arbitrary number of separating vertices under degree conditions and cuts with dispersed backward arcs, even in the presence of exceptional vertices.
+
+## A choice at order thirteen
+
+[Paper](thirteen.pdf) · [LaTeX](thirteen.tex) · [Source and checks](thirteen-arxiv.tar.gz) · [Census and verification](thirteen.md)
+
+For minimum semidegree four or five, take the converse if needed so the minimum is attained at an outdegree. From any such tail choose a head having at least two wins in the tail's out-neighborhood. Among these, every head maximizing its full outdegree works. There are [nine exceptions](thirteen-audit.txt) to the arbitrary eligible choice. All have proper modules. The unrestricted eligible choice already fails on a [prime tournament of order fourteen](fourteen-mark.txt) with vertex connectivity four. Both tests on the [two prime examples](thirteen-basins.txt) give descent.
+
+## Backward arcs in any order
+
+[Paper](span.pdf) · [LaTeX](span.tex) · [Source and checks](span-arxiv.tar.gz) · [Verification](span.md)
+
+In any vertex order take a rank interval of length $D$ contained in a backward span. Among the backward arcs meeting this interval, let $d$ be the most incident to any vertex. If no backward arc overlapping the interval in positive length is decreasing, then
+
+$$D<d\,2^{450+20\sqrt{\log_2 d}}.$$
+
+Consequently a counterexample of degreewidth $w$ must have maximum upward outdegree gap $O_\delta(w^{1+\delta})$ for every $\delta>0$. This applies without bounds on cut size or the number of exterior vertices. On an infinite prime family it locates a decreasing arc among 33 specified arcs. [Tests on the two prime tournaments](span-basins.txt) include orders where every candidate overlapping a short interval strictly increases the total.
 
 ## Strong components after arbitrary deletions
 
