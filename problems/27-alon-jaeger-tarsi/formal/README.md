@@ -1,4 +1,14 @@
-# A coefficient certificate gives a matrix witness
+# Lean proofs for the Alon–Jaeger–Tarsi problem
+
+## Positive weights and the original matrix conclusion
+
+[Weights.lean](Weights.lean) is an all-dimensional implication for the [matrix-weight paper](../matrix-weights.pdf). A `Frame K A D` specifies a mean-zero test function on the finite field K with value 1 at zero, a letter in K for each index in A, real vectors with coordinates in D, a dual family giving the identity, and positive weights giving exact cancellation for every nonzero frequency and translation. Letters may repeat.
+
+In the namespace `AJT.Weights.Frame`, `shift` transfers a nonzero evaluation along one normal using a point private to its hyperplane. The lemma `all_detect` gives detection at every combination of the normals. The theorem `count` uses an injective real linear map to prove |K|ʳ |D|ᵐ ≤ |A|ᵐ for any independent sublist with r elements and a dual system. This version retains all m labels. Theorems `two_lists` and `avoid` exclude a cover by two independent lists when |A|² < |K| |D|². Theorems `matrix` and `nowhere_zero` apply this to an arbitrary invertible matrix over K, with arbitrary prescribed forbidden values and with zero forbidden respectively.
+
+The frame and the cardinality bound are explicit hypotheses of these implications. The file proves neither the existence of the numerical data for a particular prime nor the sharper two-deletion bound. Section 4 and the [separate exact checks](../verification.md) address the finite constructions. No avoidance theorem is assumed. The five axiom reports in this file use only `propext`, `Classical.choice` and `Quot.sound`.
+
+## A coefficient certificate gives a matrix witness
 
 [Certificate.lean](Certificate.lean) uses Lean 4.19.0 and [Mathlib at c44e0c8](https://github.com/leanprover-community/mathlib4/tree/c44e0c8ee63ca166450922a373c7409c5d26b00b). All statements are in the namespace `AJT.Coefficient`.
 
@@ -15,6 +25,7 @@ lake update
 lake exe cache get Mathlib/Combinatorics/Nullstellensatz.lean Mathlib/Data/Matrix/Mul.lean
 lake build
 lake env lean -DwarningAsError=true Certificate.lean
+lake env lean -DwarningAsError=true Weights.lean
 ~~~
 
-The cache step is optional. The recorded replay used the same Mathlib revision from local sources and invoked `lean -j1 -DwarningAsError=true -o Certificate.olean Certificate.lean` with the compiled dependencies on `LEAN_PATH`. The three axiom reports list only `propext`, `Classical.choice` and `Quot.sound`.
+The cache step is optional. The recorded replay used the same Mathlib revision from local sources and invoked `lean -j1 -DwarningAsError=true -o Certificate.olean Certificate.lean` with the compiled dependencies on `LEAN_PATH`. The local replay for Weights.lean used the same command with the module name changed. The three coefficient axiom reports list only `propext`, `Classical.choice` and `Quot.sound`.

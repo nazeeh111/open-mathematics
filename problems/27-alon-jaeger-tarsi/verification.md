@@ -6,6 +6,38 @@
 
 [Cyclic flats and nowhere-zero vectors in positive characteristic](cyclic.pdf) · [LaTeX](cyclic.tex) · [Self-contained arXiv package](cyclic-arxiv.zip) · [Exact examples](cyclic_check.py)
 
+[Positive matrix weights for the Alon–Jaeger–Tarsi problem](matrix-weights.pdf) · [LaTeX](matrix-weights.tex) · [Self-contained arXiv package](matrix-weights-arxiv.zip) · [Exact checks](matrix-weights/)
+
+## The prime fields of orders 19, 23, 29 and 31
+
+Theorem 1.1 of the matrix-weight paper allows a separate forbidden value in every input and output coordinate of an arbitrary invertible matrix. At zero it gives the original conjecture. For 19, 23, 29 and 31 the proof uses new systems of matrix weights. At primes at least 37 the scalar systems are from [Peng and Wu](https://github.com/zxcipo753/alon-jaeger-tarsi-all-primes-at-least-37/tree/2e069587999e6eb9169818ad57d84a95aedbe86b). The affine translation argument with two deletions is due to [Wu and Peng](https://github.com/zxcipo753/alon-jaeger-tarsi-below-thirty-seven-barriers-and-codes/tree/c0672ffcbff6ce13cbb7d13d96ad0fa08e44a9e6).
+
+For a minimal cover, let m count its labels and r denote the rank of its normals. The proof shows that pʳ ≤ (s/d)ᵐ⁻², where d is the common matrix size and s is the sum of the ranks over the letters. The two lists of normals are independent separately, so m ≤ 2r. The strict inequalities s² < pd² in the following table give the contradiction.
+
+| p | d | s | Frequencies up to sign | Positive blocks | Leading minors | Lower bound in millionths |
+|---|---|---|---|---|---|---|
+| 19 | 3 | 13 | 9 | 72 | 117 | 47,225 |
+| 23 | 3 | 14 | 11 | 88 | 154 | 51,078 |
+| 29 | 3 | 16 | 14 | 112 | 224 | 53,162 |
+| 31 | 2 | 11 | 15 | 165 | 165 | 1,000,000 |
+
+Run these commands here with Python 3.11 or later. The first two checks are also available as `interval.py` and `cyclic_ring.py` in the archive’s `anc` directory. The third reads the printed tables directly from the repository’s TeX source.
+
+~~~sh
+python3 -I -B package_matrix.py
+python3 -I -B matrix-weights/interval.py
+python3 -I -B matrix-weights/cyclic_ring.py
+python3 -I -B matrix-weights/printed.py
+~~~
+
+The first calculation uses outward-rounded integer intervals, Gaussian elimination and leading principal minors. The second expands determinants in an integral cyclic group ring, checks 6,375 coefficient equations and certifies signs with polynomial derivative bounds. The third uses quadratic forms at coordinate vectors and their pairwise sums, expands maximal minors by recursion on column subsets and checks all 12,750 coefficients for both signs. It compares all four TeX tables to the JSON input. All 49 square systems pass and all 660 leading minors exceed 1/25. The proof gives slightly rounded lower bounds for ease of reading.
+
+Two fresh-context Codex reviews considered the case of 31 and then the full four-prime argument. They checked the private hyperplanes, invariance of subspaces, rank count and reduction from the matrix statement. The second review independently derived the third calculation. It pointed out that the semicircle obstruction should explicitly choose the standard primitive root. The final paper makes this choice and records the row permutations in the polynomial check. These internal reviews do not amount to external peer review. The source archive was compiled in a fresh directory with three pdfLaTeX passes without shell escape, and each page of the PDF was inspected. No arXiv upload is asserted.
+
+[Lean 4](formal/README.md) proves an all-dimensional implication from a finite family of weighted directions with exact translated cancellations to affine matrix avoidance. It proves the version of the count retaining all m labels. For the strict inequality here this suffices. The numerical constructions and the sharper exponent m − 2 are separate from that implication.
+
+The method alone has a quantitative obstruction at five. Every interval of two consecutive residues must carry subspaces spanning the whole space. Summing forces s/d ≥ 5/2 > √5. This rules out this choice of rank criterion at five. It says nothing about whether a counterexample exists.
+
 ## The cyclic-flat criterion
 
 Theorem 1.1 of the third paper gives the conclusion in arbitrary dimension for two classes of representations in characteristic at least five. The criterion in Theorem 2.1 uses the spaces of relations and evaluations supported on opposite sides of a cyclic flat. It is sufficient. Its homology condition has been proved for simultaneous coordinate bases in Proposition 2.3, including the two stated classes. It remains unproved in general.
@@ -109,11 +141,11 @@ The [Peng–Wu preprint and verifier](https://github.com/zxcipo753/alon-jaeger-t
 
 The [Wu–Peng companion](https://github.com/zxcipo753/alon-jaeger-tarsi-below-thirty-seven-barriers-and-codes/tree/c0672ffcbff6ce13cbb7d13d96ad0fa08e44a9e6) proves further affine ranges and describes limitations on fixed alphabets. Its full deterministic verifier passed here as well. Its reported affine bounds at five and seven are eleven and forty-eight. The [MathRSI case study](https://github.com/lisresearchgroup/math-rsi/tree/8db0fda3c6357d7e6d132e1a67956b36a8d7ba2d/case-studies/ajt) also reports affine avoidance through thirteen at five.
 
-Rechecks of arXiv, GitHub repositories and the public [Left to Solve](https://lefttosolve.com/p/opg-a-nowhere-zero-point-in-a-linear-mapping), [ProofAtlas](https://www.proofatlas.ai/collaboration/alon-jaeger-tarsi-conjecture/) and [TCSExam](https://moonshotai.github.io/TCSExam/tasks/alon-jaeger-tarsi/?filter=open) material yielded no verified general solution, counterexample or matching order-sixteen or order-seventeen proof. The [Lean4Human repository](https://github.com/lean4human/L4H-20261210-022850-8160-AlonJaegerTarsiConjecture) had an accepted problem statement without a merged proof. The [April group-ring note](https://arxiv.org/abs/2604.26320) gives a sufficient conjecture. A [withdrawn manuscript](https://arxiv.org/abs/2205.03389) was excluded as a proof source. The search is incomplete and establishes no priority. The unbounded prime cases left by the checked results are 5, 7, 11, 13, 17, 19, 23, 29 and 31.
+Rechecks of arXiv, GitHub repositories and the public [Left to Solve](https://lefttosolve.com/p/opg-a-nowhere-zero-point-in-a-linear-mapping), [ProofAtlas](https://www.proofatlas.ai/collaboration/alon-jaeger-tarsi-conjecture/) and [TCSExam](https://moonshotai.github.io/TCSExam/tasks/alon-jaeger-tarsi/?filter=open) material yielded no verified general solution, counterexample or matching order-sixteen or order-seventeen proof. The [Lean4Human repository](https://github.com/lean4human/L4H-20261210-022850-8160-AlonJaegerTarsiConjecture) had an accepted problem statement without a merged proof. The [April group-ring note](https://arxiv.org/abs/2604.26320) gives a sufficient conjecture. A [withdrawn manuscript](https://arxiv.org/abs/2205.03389) was excluded as a proof source. The search is incomplete and establishes no priority. A further search on 16 December covered public papers, code and the [AJT proof discussion](https://github.com/1337isnot1337/solved-conjectures/issues/303). I found no earlier proof of all four new prime cases or of the full conjecture. With the matrix-weight result, the remaining unbounded prime cases here are 5, 7, 11, 13 and 17.
 
 ## Contributions
 
-Nazeeh Abdul-Hadi selected and directed the problem, specified the starting dimension, the one-extra-form reduction and the rational realizability question, and requested independent verification, formal checks and publication. OpenAI Codex developed the arguments and computational certificates in this continuation, implemented and ran the checks, performed the bounded reviews and prepared the three manuscripts and the 16 December revision of the second paper. The underlying literature and prior project revisions are credited in the paper.
+Nazeeh Abdul-Hadi selected and directed the problem, specified the starting dimension, the one-extra-form reduction and the rational realizability question, and requested independent verification, formal checks and publication. OpenAI Codex developed the arguments and computational certificates in this continuation, implemented and ran the checks, performed the bounded reviews and prepared the four manuscripts and the 16 December revision of the second paper. For the fourth paper this work included the subspace argument, search for balancing matrices, exact checks and Lean development. The manuscripts credit the underlying literature and prior project work.
 
 ## Earlier verification record, 11 December 2026
 
