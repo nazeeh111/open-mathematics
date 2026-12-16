@@ -1,6 +1,6 @@
 # 27 · Alon–Jaeger–Tarsi nowhere-zero vectors
 
-**Partial result, 15 December 2026.** Every invertible matrix of order at most **17** over every finite field of order at least four takes some vector with all coordinates nonzero to another such vector. The unrestricted conjecture remains open in this investigation.
+**Partial result, 16 December 2026.** Every invertible matrix of order at most **17** over every finite field of order at least four takes some vector with all coordinates nonzero to another such vector. The unrestricted conjecture remains open in this investigation.
 
 [Preprint (PDF)](nowhere-zero.pdf) · [LaTeX](nowhere-zero.tex) · [Self-contained arXiv package](nowhere-zero-arxiv.zip) · [Order seventeen](dimension17/README.md) · [One extra form](extra15/README.md) · [Verification and credits](verification.md)
 
@@ -8,13 +8,13 @@ The [preprint](nowhere-zero.pdf) gives the proof from the matrix statement throu
 
 [Small supports and restricted grids in the Alon–Jaeger–Tarsi problem](supports.pdf) · [LaTeX](supports.tex) · [Self-contained arXiv package](supports-arxiv.zip) · [Order-eighteen certificates](pencils/README.md)
 
-A counterexample of order eighteen over F₅ would have minimum graph-code distance nine or ten. At least **7,554** two-dimensional subcodes would have support of size 13–15, and none could have smaller support. In arbitrary dimension the second paper proves restrictions on affine covers over 19, 23, 29 and 31. At 31, for example, fewer than 0.669n output hyperplanes must cover a specified product of sixteen-letter sets, even with any one coordinate allowed all nonforbidden values. The covering subfamily can depend on the dilations of the sets.
+A counterexample of order eighteen over F₅ would have minimum graph-code distance nine or ten. Its second and third generalized Hamming weights would be 13–15 and 14–17, respectively. At least **155,004 pencils** and **4,416 three-dimensional subcodes** would have support in the corresponding intervals. The revised paper proves stronger conditional counts in Table 2. In arbitrary dimension the second paper proves restrictions on affine covers over 19, 23, 29 and 31. At 31, for example, fewer than 0.669n output hyperplanes must cover a specified product of sixteen-letter sets, even with any one coordinate allowed all nonforbidden values. The covering subfamily can depend on the dilations of the sets.
 
 [Cyclic flats and nowhere-zero vectors in positive characteristic](cyclic.pdf) · [LaTeX](cyclic.tex) · [Self-contained arXiv package](cyclic-arxiv.zip) · [Exact examples](cyclic_check.py)
 
 The third paper proves affine avoidance in **every dimension** in characteristic at least five if the labelled coordinate forms and matrix rows have cyclic width at most two or admit a fundamental basis. Here a cyclic flat is a closed set of labels in which removing any one label preserves the rank. Width at most two means these sets can be arranged into two chains under inclusion. A fundamental basis meets each cyclic flat in a spanning set. The proof also yields a permanent with at most two copies of each row. Over Fₚ, input and output lists of sizes s and t suffice whenever s+t ≥ p+2.
 
-For arbitrary matrices the paper gives a sufficient condition in terms of finite chain complexes of the relation space and the evaluation space. The open step is vanishing of their positive homology in the range of Theorem 2.1. A failure of this test would not certify a counterexample to the matrix problem.
+For arbitrary matrices the paper gives a sufficient condition in terms of finite chain complexes of the relation space and the evaluation space. The open step is vanishing of their positive homology in the range of Theorem 2.1. A failure of this test would not certify a counterexample to the matrix problem. A [Lean 4 proof](formal/README.md) verifies the implication from the coefficient in Theorem 1.1 to an actual affine witness, including the homogeneous matrix conclusion. The existence of the coefficient in arbitrary rank remains open.
 
 ## Known range
 

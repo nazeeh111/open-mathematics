@@ -65,7 +65,7 @@ def bound(d):
             t = sum(c*comb(sizes.count(support-g),2) for g,c in charge.items())
             high = max(high,t)
     count = (total - 4*base + 4*high-1)//(4*high)
-    print('Distance at least',d,'numerator',total)
+    print('Minimum distance',d,'numerator',total)
     print('Base',base,'charge',high,'pencils at least',count)
     assert total > 4*(base+(7553 if d == 9 else 7621)*high)
     return total,base,high

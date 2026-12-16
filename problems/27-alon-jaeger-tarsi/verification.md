@@ -1,4 +1,4 @@
-# Verification and status, 15 December 2026
+# Verification and status, 16 December 2026
 
 [Nowhere-zero vectors and small hyperplane covers over the five-element field](nowhere-zero.pdf) by Nazeeh Abdul-Hadi proves the matrix conjecture through order seventeen, the one-extra-form assertion through rank fifteen over F₅, and two bounds for sparse hyperplane covers. [LaTeX](nowhere-zero.tex) · [Source package](nowhere-zero-arxiv.zip)
 
@@ -23,20 +23,30 @@ python3 -I -B cyclic_check.py
 
 The program uses elimination over F₅ and F₇, computes the chain dimensions and boundary ranks in small examples, and tests coefficient pairs, repeated-row permanents and affine avoidance independently. The input translation reduces the last check to varying every output target over the nonzero input grid. In a four-dimensional example the degree-two complex has 122, 83 and 20 dimensions in positive chain degrees, with differential ranks 59, 63 and 20. A separate reviewer tested all 480 invertible matrices of order two over F₅, including the 64 with zero original permanent. The proof does not depend on computation. The geometric theorem has no Lean formalization here. The archive was built from its single AMS article and inspected after a clean three-pass pdfLaTeX build without shell escape.
 
+### Lean proof of the coefficient implication
+
+[Certificate.lean](formal/Certificate.lean) proves the implication from a top coefficient to a vector over any field with the specified finite grid. It also proves the homogeneous specialization on a finite field and the implication from the row coefficient in (1.1) for equal-sized index sets. It uses Mathlib’s combinatorial Nullstellensatz. The three theorems take coefficient nonvanishing as an explicit premise. They do not assume an avoidance theorem or prove coefficient existence for arbitrary matrices.
+
+The file compiled with warnings as errors using Lean 4.19.0 and Mathlib commit `c44e0c8ee63ca166450922a373c7409c5d26b00b`. All three axiom reports list only `propext`, `Classical.choice` and `Quot.sound`. The [replay notes](formal/README.md) distinguish the local source build from the optional Lake setup.
+
 ### The order-eighteen reduction and the prime-field restriction
 
-The second paper starts from an assumed matrix failure and the first paper’s cover theorems. It excludes small two-dimensional supports by restricting the forms to affine planes and contracting actual subspaces. In Section 7, counting dependencies on the same subsets in a code and its dual eliminates the need for a separate numerical optimization. Section 8 forces at least 7,554 pencils supported on 13–15 coordinates, or at least 7,622 if the minimum distance is ten. No claim is made that these conditions have been shown inconsistent.
+The second paper starts from an assumed matrix failure and the first paper’s cover theorems. It excludes small two-dimensional supports by restricting the forms to affine planes and contracting actual subspaces. In Section 7, counting dependencies on the same subsets in a code and its dual eliminates the need for a separate numerical optimization. Section 8 gives initial packing bounds. Section 9 uses the positive kernels of the Johnson scheme, incidence bounds through each projective word and point–line identities on each three-dimensional subcode. It requires at least 155,004 pencils on 13–15 positions and 4,416 three-dimensional subcodes on 14–17 positions. At distance ten the counts increase to 164,441 and 7,658. The calculation leaves simultaneous realizability unresolved.
 
-From the problem directory or from `anc` of the second archive, run both integer checks with Python 3.11 or later.
+From the problem directory or from `anc` of the second archive, run all four exact checks with Python 3.11 or later.
 
 ~~~sh
 python3 -I -B pencils/replay.py
 python3 -I -B pencils/audit.py
+python3 -I -B pencils/incidence.py
+python3 -I -B pencils/incidence_audit.py
 ~~~
 
-The ordered and triangular replays agree on all three numerators and both maximal charges. Both reject an added graph term in the distance-eleven file. The ordered check also verifies the affine line distributions and cyclic gaps. Separate fresh-context Codex reviews examined the contractions, the case of support twelve, the small-support counts, the dense-subspace argument and the Fourier claims. A review caught a potential undercount of secants through one marked point. The proof counts the secants at each such point separately. The bound still gives the required strict inequality. These are internal checks.
+For Section 8 the ordered and triangular replays agree on all three numerators and both maximal charges. Both reject an added graph term in the distance-eleven file. The ordered check also verifies the affine line distributions and cyclic gaps. Separate fresh-context Codex reviews examined the contractions, the case of support twelve, the small-support counts, the dense-subspace argument and the Fourier claims. A review caught a potential undercount of secants through one marked point. The proof counts the secants at each such point separately. The bound still gives the required strict inequality. These are internal checks.
 
-Section 9 gives a common set of output hyperplanes for all one-coordinate enlargements and common rescalings of each specified grid. This set can change with the independent dilations, so the argument does not exclude an unrestricted cover. The fibre result there assumes a homogeneous obstruction chosen first by minimum length and then by maximum rank.
+For Section 9 two implementations agree on the fourteen bounds. The second uses falling factorials, ordered weight pairs and labelled projective lines. A fresh-context Codex review reproduced the bounds with polynomial recurrences and a dynamic program on multiplicity histograms. It checked the 31 projective lines and all point pairs, and tested all 361 unsymmetrized split equations on six diagonal copies of the matrix with rows (1,0,0), (0,1,1), (1,0,1) over F₅. The example has 2,176,782,336 full-weight words. Retaining that cell tests precisely where the matrix failure hypothesis enters. The review accepted the earlier geometric inputs and identified an ambiguous diagnostic for the distance-nine case in the earlier replay. The corrected output reports the exact distance used by the circuit bound. This is internal verification.
+
+Section 10 gives a common set of output hyperplanes for all one-coordinate enlargements and common rescalings of each specified grid. This set can change with the independent dilations, so the argument does not exclude an unrestricted cover. The fibre result there assumes a homogeneous obstruction chosen first by minimum length and then by maximum rank.
 
 For the optional Lean 4.19.0 checks, work in `lean` with `HigherWeights.olean` and `Higher.olean` built as below, or follow the self-contained instructions in the second archive.
 
@@ -48,9 +58,12 @@ lean -DwarningAsError=true -o Pencils.olean Pencils.lean
 python3 -I emit_eleven.py | cmp - ElevenWeights.lean
 lean -DwarningAsError=true -o ElevenWeights.olean ElevenWeights.lean
 lean -DwarningAsError=true Eleven.lean
+python3 -I emit_incidence.py | cmp - IncidenceWeights.lean
+lean -DwarningAsError=true -o IncidenceWeights.olean IncidenceWeights.lean
+lean -DwarningAsError=true Incidence.lean
 ~~~
 
-All eight new `#print axioms` reports were empty. These check numerical inputs and comparisons. They do not formalize the enumeration algorithms, geometry, Fourier arguments or deductions from a matrix. Run `python3 -I -B package_supports.py` to rebuild the archive. Three pdfLaTeX passes from a fresh extraction with shell escape disabled produced the distributed PDF. All 23 pages were inspected.
+All twelve `#print axioms` reports for this paper were empty. The new file `Incidence.lean` checks the four unconditional entries of Table 2 by kernel reduction. The Python replays include every conditional row. These checks concern numerical inputs and comparisons. They do not formalize the enumeration algorithms, geometry, Fourier arguments or deductions from a matrix. Run `python3 -I -B package_supports.py` to rebuild the archive. Three pdfLaTeX passes from a fresh extraction with shell escape disabled produced the distributed PDF. All 27 pages were inspected.
 
 ## What the order-seventeen calculation establishes
 
@@ -100,7 +113,7 @@ Rechecks of arXiv, GitHub repositories and the public [Left to Solve](https://le
 
 ## Contributions
 
-Nazeeh Abdul-Hadi selected and directed the problem, specified the starting dimension, the one-extra-form reduction and the rational realizability question, and requested independent verification, formal checks and publication. OpenAI Codex developed the arguments and computational certificates in this continuation, implemented and ran the checks, performed the bounded reviews and prepared the three manuscripts. The underlying literature and prior project revisions are credited in the paper.
+Nazeeh Abdul-Hadi selected and directed the problem, specified the starting dimension, the one-extra-form reduction and the rational realizability question, and requested independent verification, formal checks and publication. OpenAI Codex developed the arguments and computational certificates in this continuation, implemented and ran the checks, performed the bounded reviews and prepared the three manuscripts and the 16 December revision of the second paper. The underlying literature and prior project revisions are credited in the paper.
 
 ## Earlier verification record, 11 December 2026
 
