@@ -1,6 +1,6 @@
 # Shannon capacity of the seven-cycle
 
-**Verified lower bound.** There is a code of size [M](data/verified.json) in 700 coordinates with
+**Lower bound (author claim, not independently reviewed).** There is a code of size [M](data/verified.json) in 700 coordinates with
 
 ```math
 3.258840828519472217045278549235
@@ -49,6 +49,8 @@ For a code $C$ let $D_C(z)=|C\cap(C+z)|/|C|$. Consider real kernels with $K(0)=1
 For the seven-cycle the optimized real-valued bound at each finite power is strictly below $\vartheta(C_7)^n$. The exponential rate remains unchanged. The pointwise indicator version in [Stage 31, Option 3](https://github.com/Casey-allard/shannon/blob/505a9eada6deda52e936bcb56417f42c973ef955/research/stage31_nonconic_linear_pfr/STAGE31_EXACT_CAPACITY_REPORT.md#L187-L190) fails on the two-word code $\{-1,1\}$. The subgroup case has $D_C=\mathbf1_C$.
 
 ## Rank rigidity in the third and fourth powers
+
+*Status: author claim, not independently reviewed (INV-073).*
 
 [Paper](rigidity/main.pdf) · [LaTeX](rigidity/main.tex) · [Source archive](rigidity/arxiv.tar.gz) · [Cover checker](rigidity/cover.py)
 
