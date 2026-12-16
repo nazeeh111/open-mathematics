@@ -73,7 +73,7 @@ The [single reflected change theorem](problems/10-golay-pairs/swaps/swaps.pdf) p
 
 The [converse for repeated blocks](problems/10-golay-pairs/dyadic/dyadic.pdf) recovers binary factors for **every multiplicity** when the block polynomial is coprime to the corresponding all-ones polynomial over the binary field. The [filter paper](problems/10-golay-pairs/filter-descent.pdf) proves that the reduced modular factors of a smallest counterexample have effective degree at least ten and at least five nonzero terms, rising to six away from five and seven outside the primes 5, 13 and 17. Products from [seven listed ternary seeds](problems/10-golay-pairs/weight13-product.md) descend by 26. Lean verifies the [field-thirteen ternary recurrence](problems/10-golay-pairs/ternary-trinomials.md).
 
-[19 · Convex integer lattice tiles](problems/19-integer-lattice-tiles/) answers Novaga–Song Question 16 negatively. Every sequence has limiting inferior of the surface-area ratio at least $1.41912764\ldots>\sqrt2$. [Paper](problems/19-integer-lattice-tiles/paper.pdf) · [LaTeX](problems/19-integer-lattice-tiles/paper.tex)
+[19 · Convex integer lattice tiles](problems/19-integer-lattice-tiles/) answers negatively the fixed-lattice question of Novaga and Song (Question 16 of arXiv:2611.34898v1, Question 15 in v2). Every sequence has limiting inferior of the surface-area ratio at least $1.41912764\ldots>\sqrt2$. [Paper](problems/19-integer-lattice-tiles/paper.pdf) · [LaTeX](problems/19-integer-lattice-tiles/paper.tex)
 
 [24 · P versus NP](problems/24-p-vs-np/) remains open. A parameter audit bounds the address width and database length needed by an auxiliary retrieval scheme used in subexponential SAT counting.
 
