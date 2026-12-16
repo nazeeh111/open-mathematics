@@ -46,6 +46,10 @@ Run `lake env lean PairWiring.lean`. Both printed axiom lists contain only `prop
 
 [Forced cut interval](ForcedCut.md) proves the isomorphism of the surviving principal ideal interval with the ideals on the remaining coordinates.
 
+## Earlier witness and comparison table
+
+The files in [Marked](Marked/) use Std with Lean 4.33.1. [Check.lean](Marked/Check.lean) verifies 268 distinct stable assignments for the XOR rankings in a list model and the 59 final comparisons from the older search. The following commands concern that particular computation.
+
 Run in this folder with a Lean 4.33.1 executable selected explicitly, overriding the parent project pin.
 
 ```sh
@@ -78,3 +82,11 @@ This checks the finite witness in a list model. It does not transfer that model 
 ## Full layers of even cycles
 
 [CommonRounds.lean](CommonRounds.lean) proves that, for complementary ranks at any order, stable matchings in the complete preference model are equivalent to nested threshold sets invariant under successive relative permutations. It derives the equality of cardinalities. [LayerTransfer.lean](LayerTransfer.lean) gives the weighted recurrence on finite traces, monotonicity, equality propagation, local exclusion rules and the polynomial expansion. [EvenLayer.lean](EvenLayer.lean) checks the nesting and cut-size arguments, the switch and the boundary counts. The [commands and scope](../rounds-verify.md#lean-4) explain which steps rely on the written proof and C++ enumeration.
+
+## Changes of cut
+
+[IntervalBudget.lean](IntervalBudget.lean) proves the interval cost and cardinality bounds starting from the complete ranking model in RankSlots and RankCode. [CutInequality.lean](CutInequality.lean) proves the arithmetic of consecutive links and the cut potential. The standalone [CutTests.lean](Marked/CutTests.lean) checks the two-unit enumeration and shifted piece comparisons using kernel reduction. See the [versioned commands and limits](../changes-verify.md#lean-4).
+
+## Four stable partners per person
+
+[FourTests.lean](Marked/FourTests.lean) verifies the rational branch certificates and their coverage. [FlagTests.lean](Marked/FlagTests.lean) computes the coefficient signs for the flag inequalities. Both use Lean 4.33.1 and Std. The [verification note](../degree-verify.md#lean-4) separates those calculations from the written proof.
