@@ -246,6 +246,8 @@ def verify():
     correlations.verify()
     import erased_three
     erased_three.verify()
+    import transfer
+    transfer.verify()
     import inverted
     inverted.verify()
     show=re.findall(r"\\texttt\{([0-9]{6})\}&\$\(([-0-9,]+)\)\$&\\texttt\{([0-3]{18})\}&([0-9]+)&([0-9]+)",paper_source('inverted.tex'))
@@ -288,6 +290,8 @@ def verify():
     traces.verify()
     import circle
     circle.verify()
+    import linear_trace
+    linear_trace.verify()
     demand(proper.ordinary(inventory)==(292999458020289012418441392,
                                       292999444972785694895082480))
     coupled=census.verify(census.read(census.GRAPH),fam=census.GRAPH)

@@ -1,9 +1,7 @@
 """Resumable exact replay. Each completed part is checked against its transcript.
 
-Default: the certificate checks only. Select exhaustive calculations
-with --proof, --catalog, --descent, --closest, --paley, --lifts,
---masks, --core, --phases, --inversion, --powers, --columns,
---distinct, --orthogonal, --extra, --choices, --skew, --traces, --circle, --rotation, --inverted, --profiles or --all.
+With no selectors, check just the certificates. Use --help to see
+all exhaustive calculations, or select --all to run every group.
 """
 import argparse
 from hashlib import sha256
@@ -202,17 +200,18 @@ def main():
     p.add_argument('--cache',type=Path,default=ROOT/'.replay'/'exact')
     p.add_argument('--workers',type=int,default=1,
                    help='concurrent ranges in the different-action test')
-    for name in ('proof','catalog','descent','closest','paley','lifts','masks','core','phases','inversion','powers','columns','distinct','orthogonal','extra','choices','skew','traces','circle','rotation','inverted','profiles','quartic','three-partner','correlations','erased-three','all'):
+    for name in ('proof','catalog','descent','closest','paley','lifts','masks','core','phases','inversion','powers','columns','distinct','orthogonal','extra','choices','skew','traces','circle','trace-colors','rotation','inverted','profiles','quartic','three-partner','correlations','erased-three','transfer','all'):
         p.add_argument('--'+name,action='store_true')
     args=p.parse_args()
     if args.workers<1:p.error('--workers must be positive')
     from verify import verify
     verify()
-    if not any((args.proof,args.catalog,args.descent,args.closest,args.paley,args.lifts,args.masks,args.core,args.phases,args.inversion,args.powers,args.columns,args.distinct,args.orthogonal,args.extra,args.choices,args.skew,args.traces,args.circle,args.rotation,args.inverted,args.profiles,args.quartic,args.three_partner,args.correlations,args.erased_three,args.all)):
+    if not any((args.proof,args.catalog,args.descent,args.closest,args.paley,args.lifts,args.masks,args.core,args.phases,args.inversion,args.powers,args.columns,args.distinct,args.orthogonal,args.extra,args.choices,args.skew,args.traces,args.circle,args.trace_colors,args.rotation,args.inverted,args.profiles,args.quartic,args.three_partner,args.correlations,args.erased_three,args.transfer,args.all)):
         return
     state=Replay(args.cache)
     if args.proof or args.all:
         proof(state)
+    paths=None
     if args.catalog or args.distinct or args.orthogonal or args.extra or args.skew or args.all:
         paths=catalog(state)
     if args.distinct or args.all:
@@ -236,6 +235,10 @@ def main():
         import circle,check_circle
         check_circle.verify()
         circle.replay(state)
+    if args.trace_colors or args.all:
+        import linear_trace,check_trace_color
+        linear_trace.replay(state)
+        check_trace_color.run()
     if args.skew or args.all:
         import skew
         skew.replay(state,paths)
@@ -268,6 +271,9 @@ def main():
         import phases,axes
         phases.replay(state)
         axes.replay(state)
+    if args.transfer or args.all:
+        import transfer
+        transfer.replay(state,paths)
     if args.erased_three or args.all:
         import erased_three
         erased_three.replay(state)
