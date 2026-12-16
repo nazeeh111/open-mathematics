@@ -41,7 +41,7 @@ example (t : Family) : t.rowsᵀ * t.rows = 1 ∧ m t.rows = 1 / 6 :=
 
 example (r : ℝ) (hr : 1 / 6 < r) :
     ¬ ∀ U : Matrix (Fin 6) (Fin 3) ℝ, Uᵀ * U = 1 → r ≤ m U :=
-  fun h => hr.not_ge ((h Family.c.rows Family.c.isometry).trans
+  fun h => not_le_of_gt hr ((h Family.c.rows Family.c.isometry).trans
     ((m_eq_iff _).mpr Family.c.sharp).le)
 
 #check GTZ.real_six_three
