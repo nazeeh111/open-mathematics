@@ -60,6 +60,13 @@ def gateCert (b : Y) (G : Finset Y) : Certificate (gate b G) (G.card+1) where
 
 variable [Fintype X] [Fintype Y]
 
+def allCert (Q : Input Y → Prop) : Certificate Q (Fintype.card Y) where
+  support _ := univ
+  small _ _ := (card_univ).le
+  stable _ h _ a := by
+    have eq := funext fun i => a i (mem_univ _)
+    exact ⟨eq.symm ▸ h,rfl⟩
+
 def liftedCert (X : Type) [DecidableEq X] (Q : Input Y → Prop) :
     Certificate (fun x : Input (X ⊕ Y) => Q (right x)) (Fintype.card Y) where
   support _ := univ.image Sum.inr
@@ -76,11 +83,11 @@ theorem reserve_count (b : Y) (G : Finset Y) (out : b ∉ G) :
       fun y => Agrees (insert b G) y (fun _ => true) := by
     funext y; apply propext; simp [guarded,Agrees]
   have e := equal_pins (insert b G) (fun _ => true)
-  rwa [card_insert_of_notMem out,← f] at e
+  rwa [card_insert_of_not_mem out,← f] at e
 
 theorem half_bit (b : Y) :
     mass (fun y : Input Y => y b = true) * 2 = Fintype.card (Input Y) := by
-  simpa [guarded,Agrees] using reserve_count b ∅ (notMem_empty _)
+  simpa [guarded,Agrees] using reserve_count b ∅ (by simp)
 
 theorem guarded_rare (G : Finset Y) : Rare (guarded G) G.card := by
   unfold Rare guarded
@@ -100,7 +107,7 @@ theorem balance_switch (c : Certificate P u) (b : Y) (G : Finset Y) (out : b ∉
   obtain ⟨a,eq⟩ := raw.integral
   have sm : stock.card * 2^(G.card+1) = M := by
     have e := reserve_count b G out
-    rw [mass_eq _] at e
+    rw [mass_eq (fun y : Input Y => y b = true ∧ guarded G y)] at e
     exact e
   have mpos : 0 < M := Fintype.card_pos
   have npos : 0 < N := Fintype.card_pos
@@ -135,7 +142,12 @@ theorem balance_switch (c : Certificate P u) (b : Y) (G : Finset Y) (out : b ∉
     exact h
   let R := fun x : Input (X ⊕ Y) => T (right x)
   have mr : mass R = N * mass T := by
-    simpa [mass,R,N] using mass_prod (fun _ : Input X => True) T
+    have m0 : mass (fun _ : Input X => True) = N := by simp [mass,N]
+    have eqR : (fun x : Input (X ⊕ Y) => True ∧ T (right x)) = R := by
+      funext x; exact true_and _
+    have e := mass_prod (fun _ : Input X => True) T
+    rw [m0,eqR] at e
+    exact e
   have sep : ∀ x, A x → R x → False := by
     intro x hx hr
     exact Bool.false_ne_true (hx.2.1.symm.trans hr.1)
