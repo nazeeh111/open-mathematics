@@ -1,14 +1,22 @@
 # 27 · Alon–Jaeger–Tarsi nowhere-zero vectors
 
-**Partial result, 16 December 2026.** Every invertible matrix of order at most **17** over every finite field of order at least four takes some vector with all coordinates nonzero to another such vector. The unrestricted conjecture remains open in this investigation.
+**Partial results, 16 December 2026.** The conjecture holds in every dimension over all nonprime fields of order at least four and all **prime fields of order at least 19**. The remaining prime cases in this investigation are **5, 7, 11, 13 and 17**. For these fields the original conclusion holds through dimension 17, and more is known for primes above five.
 
-[Preprint (PDF)](nowhere-zero.pdf) · [LaTeX](nowhere-zero.tex) · [Self-contained arXiv package](nowhere-zero-arxiv.zip) · [Order seventeen](dimension17/README.md) · [One extra form](extra15/README.md) · [Verification and credits](verification.md)
+[Positive matrix weights for the Alon–Jaeger–Tarsi problem](matrix-weights.pdf) · [LaTeX](matrix-weights.tex) · [Self-contained arXiv package](matrix-weights-arxiv.zip) · [Exact checks](matrix-weights/)
+
+At **19, 23, 29 and 31**, positive semidefinite matrix weights prove the stronger affine assertion. For each invertible matrix and each choice of a forbidden value at every input and output coordinate there is a vector avoiding all the forbidden values. The result for primes at least 37 uses the earlier scalar construction of Peng and Wu. In the original problem every forbidden value is zero. The [verification record](verification.md) gives the proofs checked, the scope of Lean and the credits.
+
+## Bounds in small dimensions
+
+[Nowhere-zero vectors and small hyperplane covers over the five-element field](nowhere-zero.pdf) · [LaTeX](nowhere-zero.tex) · [Self-contained arXiv package](nowhere-zero-arxiv.zip) · [Order seventeen](dimension17/README.md) · [One extra form](extra15/README.md) · [Verification and credits](verification.md)
 
 The [preprint](nowhere-zero.pdf) gives the proof from the matrix statement through the finite inequalities. Run `python3 -I -B check_higher.py` here or in the archive’s `anc` directory with Python 3.11 or later. All certificate checks use the standard library. Lean 4 verifies numerical inputs to the paper. The geometric deductions remain informal.
 
 [Small supports and restricted grids in the Alon–Jaeger–Tarsi problem](supports.pdf) · [LaTeX](supports.tex) · [Self-contained arXiv package](supports-arxiv.zip) · [Order-eighteen certificates](pencils/README.md)
 
-A counterexample of order eighteen over F₅ would have minimum graph-code distance nine or ten. Its second and third generalized Hamming weights would be 13–15 and 14–17, respectively. At least **155,004 pencils** and **4,416 three-dimensional subcodes** would have support in the corresponding intervals. The revised paper proves stronger conditional counts in Table 2. In arbitrary dimension the second paper proves restrictions on affine covers over 19, 23, 29 and 31. At 31, for example, fewer than 0.669n output hyperplanes must cover a specified product of sixteen-letter sets, even with any one coordinate allowed all nonforbidden values. The covering subfamily can depend on the dilations of the sets.
+A counterexample of order eighteen over F₅ would have minimum graph-code distance nine or ten. Its second and third generalized Hamming weights would be 13–15 and 14–17, respectively. At least **155,004 pencils** and **4,416 three-dimensional subcodes** would have support in the corresponding intervals. The revised paper proves stronger conditional counts in Table 2. The matrix-weight paper now rules out the hypothetical affine covers over 19, 23, 29 and 31 considered in the second paper.
+
+## Structural classes in every dimension
 
 [Cyclic flats and nowhere-zero vectors in positive characteristic](cyclic.pdf) · [LaTeX](cyclic.tex) · [Self-contained arXiv package](cyclic-arxiv.zip) · [Exact examples](cyclic_check.py)
 
@@ -18,7 +26,7 @@ For arbitrary matrices the paper gives a sufficient condition in terms of finite
 
 ## Known range
 
-Alon and Tarsi proved the assertion over nonprime fields of the stated sizes. Nagy and Pach proved the result for primes above 61 except 79. Their April 2026 note proposes a sufficient group-ring conjecture. The December preprint by [Peng and Wu](https://github.com/zxcipo753/alon-jaeger-tarsi-all-primes-at-least-37/tree/2e069587999e6eb9169818ad57d84a95aedbe86b) proves it for **all primes at least 37**, including 79. The verification record describes the proof check and certificate replay. The [companion preprint by Wu and Peng](https://github.com/zxcipo753/alon-jaeger-tarsi-below-thirty-seven-barriers-and-codes/tree/c0672ffcbff6ce13cbb7d13d96ad0fa08e44a9e6) gives further affine bounds. The remaining unbounded prime cases found in this search are **5, 7, 11, 13, 17, 19, 23, 29 and 31**.
+Alon and Tarsi proved the assertion over nonprime fields of the stated sizes. Nagy and Pach proved the result for primes above 61 except 79. Their April 2026 note proposes a sufficient group-ring conjecture. The December preprint by [Peng and Wu](https://github.com/zxcipo753/alon-jaeger-tarsi-all-primes-at-least-37/tree/2e069587999e6eb9169818ad57d84a95aedbe86b) proves it for **all primes at least 37**, including 79. The verification record describes the proof check and certificate replay. The [companion preprint by Wu and Peng](https://github.com/zxcipo753/alon-jaeger-tarsi-below-thirty-seven-barriers-and-codes/tree/c0672ffcbff6ce13cbb7d13d96ad0fa08e44a9e6) gives further affine bounds. The matrix-weight theorem above covers the four largest of the nine primes left in that work.
 
 The TCSExam authors report a Lean proof in dimension nine over F₅, including a separate rebuild. The [SII MathRSI team](https://github.com/lisresearchgroup/math-rsi/tree/8db0fda3c6357d7e6d132e1a67956b36a8d7ba2d/case-studies/ajt) independently reports the homogeneous and affine problems through thirteen. The first remaining case here is eighteen over F₅. [TCSExam, Appendix F.3](https://moonshotai.github.io/TCSExam/paper/tcsexam.pdf#page=45) [Original paper](https://web.math.princeton.edu/~nalon/PDFS/Publications/A%20nowhere-zero%20point%20in%20linear%20mappings.pdf) · [JEMS theorem](https://ems.press/journals/jems/articles/14298707) · [Group-ring implication](https://arxiv.org/abs/2604.26320) · [Dimension bound](https://www.preprints.org/manuscript/202608.1194) · [Tracked problem and formal statement](https://lefttosolve.com/p/opg-a-nowhere-zero-point-in-a-linear-mapping)
 

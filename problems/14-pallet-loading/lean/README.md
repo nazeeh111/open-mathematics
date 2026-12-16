@@ -101,10 +101,13 @@ with geometric feasibility are outside these Lean statements.
 
 The public statement `PalletLoading.Acceptance.original_array` uses the original $A,B,a,b,n$ on the packing side. The arithmetic promise and the eight natural-number layout parameters use the scaled dimensions. The normalized tile sides are distinct, $n>0$, each board length has **at most** one nonnegative filling sum, and $0<K<\min(a',b')$ for the normalized waste. Existence of a filling sum follows from a packing. The theorem proves both implications with an independent orientation choice per tile. [`Acceptance.lean`](Acceptance.lean) also spells out the normalized theorem with all real-coordinate inequalities visible.
 
+The stronger original-input statement [`PalletLoading.Acceptance.original_tight`](TightArray.lean) also accepts equality in the bar bound. Keep the positive waste, distinct reduced sides and at most one filling sum per length. For **each** reduced side $m$ separately it suffices that $K<m$ or $K=D_m$. For board dimensions $W,H$ after scaling, $D_m=\min(rs,(m-r)(m-s))$ where $r=W\bmod m$ and $s=H\bmod m$. The theorem includes ties. It establishes existence of a layout and the converse, allowing arbitrary real coordinates in the input predicate.
+
 The main dependencies are grouped by what they prove.
 
 - [`CyclicGeometry`](CyclicGeometry.lean) and [`CyclicPacking`](CyclicPacking.lean) give arbitrary-pair separation, wall bounds, the disjoint family of tiles and its count.
 - [`EmptyLines`](EmptyLines.lean) and [`LineBalance`](LineBalance.lean) count the missing cells and the orientation totals on vacancy-free residue classes.
+- [`BarBound`](BarBound.lean) proves the lower bound from the real predicate. A signed count forces the vacancy projection to contain one whole product of classes. At positive equality this gives a vacancy-free class on each axis. [`TightArray`](TightArray.lean) converts these into the arithmetic and geometric equivalence.
 - [`ArrayArithmetic`](ArrayArithmetic.lean) and [`BuildArray`](BuildArray.lean) obtain the signs, factorizations and layout divisibilities.
 - [`CyclicCriterion`](CyclicCriterion.lean) and [`SmallWaste`](SmallWaste.lean) assemble necessity and sufficiency, including board lengths with no filling sum.
 
@@ -116,6 +119,8 @@ Run the direct admission checks after the default build.
 lake env lean -DwarningAsError=true Acceptance.lean
 lake env lean -DwarningAsError=true Normalize.lean
 lake env lean -DwarningAsError=true FullGrid.lean
+lake env lean -DwarningAsError=true BarBound.lean
+lake env lean -DwarningAsError=true TightArray.lean
 ```
 
-The reports for `check_array`, `normalize_gcd`, `original_array`, `full_short_grid` and `no_higher_count` list only `propext`, `Classical.choice` and `Quot.sound`. No admitted proofs or problem-specific axioms are used. These theorems establish mathematical equivalence. Computing the parameters by modular inverses, polynomial bit time, the separate simultaneous-bar-equality case, one-axis width savings, the uniform Barnes range and the rest of the new manuscript are outside this formalization.
+The reports for `check_array`, `normalize_gcd`, `original_array`, `bar_lower`, `Good.tight`, `original_tight`, `full_short_grid` and `no_higher_count` list only `propext`, `Classical.choice` and `Quot.sound`. No admitted proofs or problem-specific axioms are used. These theorems establish mathematical equivalence. Computing the parameters by modular inverses, polynomial bit time, the exact strip algorithms, one-axis width savings, the uniform Barnes range and the rest of the new manuscript are outside this formalization.
