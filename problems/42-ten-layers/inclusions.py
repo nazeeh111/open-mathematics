@@ -38,8 +38,9 @@ def mappings(label, names, states, pinned_pair=None):
         p = [int(i)-1 for i in dest]
         require(sorted(p) == list(range(18)), "not a permutation")
         source = states
-        if pinned_pair is not None:
-            require(n == 17, "pinning test must be on seventeen wires")
+        # A list may use both full tests and endpoint projections.
+        # Only a 17-wire test adjoins a constant, as checked above.
+        if pinned_pair is not None and n == 17:
             value = int(extra) ^ int(dual)
             wire = pinned_pair[value]  # fix the lower position to 0 or the upper to 1
             source = {x for x in states if (x >> wire & 1) == value}

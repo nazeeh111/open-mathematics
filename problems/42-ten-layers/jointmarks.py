@@ -17,14 +17,17 @@ from suffix import outputs
 from third import enumerate_rows
 from transfer import network, orbit
 
-TOTAL = 749
+TOTAL = 759
+SMALLER = 359
+FOURTH = 539
 EXPECTED = {(336, 336): 6, (350, 391): 72, (354, 354): 24, (354, 374): 48,
             (356, 356): 36, (358, 358): 144, (360, 360): 324,
             (362, 362): 432, (364, 364): 144, (369, 369): 36}
 LATE = ("Pair549A", "Pair549B")
 CASES = ("Pair521", "Pair541", "Pair546") + LATE
 CLOSE = {f"Side373{c}": 17 for c in "ABCDE"}
-MORE = ('Side404A', 'Side404B')
+MORE = ("Side404A", "Side404B", "Side400A", "Side400B", "Side400C", "Side400D",
+        "Side375A", "Side375C", "Side375D", *(f"Side402{c}" for c in "ABCDEF"))
 SIDE = {**CLOSE, **{key: 17 for key in MORE}, "Full392": 18, "Full399": 18, "Side374A": 17, "Side374B": 17,
         "Full486": 18, "Side371A": 17, "Side371B": 17, "Side395A": 17, "Side395B": 17,
         **{f"Side355{c}": 17 for c in "ABCD"}}
@@ -89,23 +92,32 @@ def small(process, k, total):
     found = {}
     for r in lifts:
         profile = tuple(sorted(measure(q) for q in projected(r, n)))
-        if sum(profile) <= total or (n == 18 and profile[0] <= 355):
+        if sum(profile) <= total or (n == 18 and profile[0] <= 369):
             found[r] = profile
     if n == 18:
         for limit, best, lowered, expanded in ((354, 462, 606, 2958),
                                                (355, 606, 750, 3534),
+                                               (356, 642, 786, 3642),
+                                               (357, 714, 930, 4506),
+                                               (359, 858, 1110, 5226),
                                                (370, 1830, 3018, 16098),
                                                (372, 2118, 3306, 17106),
                                                (373, 2478, 3774, 18834),
-                                               (374, 2622, 4074, 20430)):
+                                               (374, 2622, 4074, 20430),
+                                               (375, 2874, 4578, 23202),
+                                               (379, 3990, 5730, 27738)):
             partial = {r for r in rows if measure(r) <= limit}
             require((len(partial.intersection(maximum)), len(partial),
                      len({m for r in partial for m in extensions(r, n)})) ==
                     (best, lowered, expanded), "wrong projection census")
         pairs = Counter(profile for profile in found.values() if sum(profile) <= total)
-        require(pairs == EXPECTED | {(352, 393): 504, (371, 371): 144, (373, 373): 576,
-                                      (354, 395): 1152, (374, 374): 156},
-                "wrong paired counts")
+        expected = EXPECTED | {
+            (352, 393): 504, (371, 371): 144, (373, 373): 576, (354, 395): 1152,
+            (374, 374): 156, (375, 375): 252, (355, 396): 288, (376, 376): 72,
+            (369, 384): 72, (357, 397): 288, (357, 398): 288, (350, 406): 72,
+            (378, 378): 144, (358, 399): 216, (371, 386): 216,
+        }
+        require(pairs == expected and sum(pairs.values()) == 5706, "wrong paired counts")
     else:
         # No deletion, pruning, symmetry, or partner table in this check.
         all_words = outputs(n, base)
@@ -116,7 +128,7 @@ def small(process, k, total):
             if (n-2, n-1) in r:
                 continue
             profile = tuple(sorted(len(image_after(s, r)) for s in sides))
-            if sum(profile) <= total or (n == 18 and profile[0] <= 355):
+            if sum(profile) <= total or (n == 18 and profile[0] <= 369):
                 brute[r] = profile
         require(brute == found, "paired projection control failed")
     return found
@@ -139,7 +151,7 @@ def audit(process):
                          ("row350", {"OddY": 18})):
         for row in mappings(label, names, full):
             known.update(orbit(row))
-    cube_census(process, full, known)
+    closed = cube_census(process, full, known)
     rest = set(found)-known
     require(len(rest) == 108, "wrong number beyond previous families")
     targets = {}
@@ -166,10 +178,11 @@ def audit(process):
             "omitted-gate inclusion failed")
     further(lifted, full)
     higher(lifted, full)
+    additional(lifted, full, closed)
     positives(lifted)
-    off_pair(process)
-    print("Joint projection controls at 6 and 10 wires. At 18 wires, 1,266 matchings "
-          "through total 741, with 108 in four further orbits.", flush=True)
+    off_pair(process, lifted, closed)
+    print("Joint projection controls at 6 and 10 wires and all 18-wire cases passed.",
+          flush=True)
 
 
 def further(lifted, full):
@@ -253,20 +266,20 @@ def positives(found):
 
 
 def cube_census(process, full, known):
-    """Every fourth matching through 532, including all submatchings."""
-    _, maximum = enumerate_rows(process, 18, full, 532)
+    """Every fourth matching through the full-image threshold, including all submatchings."""
+    _, maximum = enumerate_rows(process, 18, full, FOURTH)
     perfect = {504: 6, 506: 36, 509: 108, 512: 144, 515: 72, 518: 72,
                521: 24, 527: 36, 529: 72, 530: 396, 531: 144,
-               532: 72}
+               532: 72, 533: 144, 535: 36, 538: 180, 539: 144}
     require(Counter(maximum.values()) == perfect, "wrong perfect cube count")
     selected = {}
-    for row, y in variants(full, maximum, 532):
+    for row, y in variants(full, maximum, FOURTH):
         # Repeating the isolated pair changes nothing in either projection.
         r = tuple(edge for edge in row if edge != (16, 17))
         require(selected.setdefault(r, len(y)) == len(y), "repeat changed size")
     expected = {504: 6, 506: 36, 509: 144, 512: 396, 515: 576, 518: 288,
                 521: 24, 527: 36, 529: 144, 530: 432, 531: 288,
-                532: 72}
+                532: 72, 533: 540, 535: 144, 536: 432, 538: 288, 539: 576}
     require(Counter(selected.values()) == expected, "wrong reduced cube count")
     closed = known | orbit(network("Pair521", 18, 11)[3])
     require(all(r in closed for r, v in selected.items() if v <= 521),
@@ -326,6 +339,11 @@ def cube_census(process, full, known):
                                  "Side373D", "Side373E", "GreenA", "GreenB", "Mate17")}
     for label, counts in (
             ("end532", {531: 144, 532: 72}),
+            ("end533", {533: 540}),
+            ("end535", {535: 144}),
+            ("end536", {536: 432}),
+            ("end538", {538: 288}),
+            ("end539", {539: 576}),
     ):
         tested = mappings(label, names, full, pinned_pair=(16, 17))
         totals = Counter()
@@ -338,8 +356,9 @@ def cube_census(process, full, known):
         require(totals == counts, "wrong further cube counts")
         witnesses(label, basis(3), tested)
     require(not remaining, "missing cube matching")
-    print("Cubes and a pair through 532,", len(maximum), "perfect and",
+    print(f"Cubes and a pair through {FOURTH},", len(maximum), "perfect and",
           len(selected), "allowing idles and deleting repeats. All excluded.", flush=True)
+    return set(selected)
 
 
 def higher(lifted, full):
@@ -378,7 +397,37 @@ def higher(lifted, full):
     print("Joint counts through 749, all 3,798 matchings covered.", flush=True)
 
 
-def off_pair(process):
+def additional(lifted, full, closed):
+    """Cover the rest through smaller count 359 or sum 759, including idles."""
+    sizes = Counter(a for a, b in lifted.values() if a <= SMALLER)
+    require(sizes == {336: 6, 350: 144, 352: 1008, 354: 1800, 355: 576,
+                      356: 108, 357: 864, 358: 720}, "wrong smaller projection counts")
+    near = {r for r, (a, _) in lifted.items() if 356 <= a <= SMALLER}
+    joint = {r for r, (a, b) in lifted.items() if a > SMALLER and 750 <= a+b <= TOTAL}
+    require(len(near & closed) == 324 and len(joint & closed) == 252, "wrong overlap")
+    # Smaller counts through 353 were covered by the earlier projection tests.
+    # Values 354 and 355 were handled in further(), and sums through 749 above.
+    for label, target, names, counts in (
+            ("side359", near, {"GreenA": 17, "GreenB": 17, "Side355B": 17, "Side355D": 17},
+             {(356, 412): 72, (357, 397): 288, (357, 398): 216, (357, 412): 288,
+              (358, 399): 144, (358, 414): 360}),
+            ("total759", joint, {"Group382": 18, "Full399": 18, "Side371A": 17, "Side371B": 17},
+             {(369, 384): 72, (371, 386): 216, (376, 376): 72, (378, 378): 144}),
+    ):
+        rest = target - closed
+        require(Counter(lifted[r] for r in rest) == counts, "wrong further profiles")
+        tests = mappings(label, names, full, pinned_pair=(16, 17))
+        for row in tests:
+            group = orbit(row)
+            require(group <= rest and all(lifted[r] == lifted[row] for r in group),
+                    "overlap or mismatch in further projections")
+            rest -= group
+        require(not rest, "incomplete projection exclusions")
+        witnesses(label, basis(3), tests)
+    print("All 5,226 lifts through 359 and all 5,706 lifts through sum 759 excluded.", flush=True)
+
+
+def off_pair(process, lifted, closed):
     """Pin through a cube instead of through the ordered outside pair."""
     from third import direct
 
@@ -389,7 +438,7 @@ def off_pair(process):
         # Keep all full words whose second cube is nonempty. Its top is one.
         full = outputs(n, base)
         gone = n-3
-        limit = 487 if k == 3 else expect + 4
+        limit = 497 if k == 3 else expect + 4
         domain = outputs(n-1, drop(base, gone))
         pin = {x & ((1 << gone)-1) | (x >> (gone+1) << gone) for x in full if x >> gone & 1}
         require(domain == pin, "bad cube pin")
@@ -426,10 +475,42 @@ def off_pair(process):
                      if len(image_after(forced, r)) <= limit}
             require(rows == truth, "missing lift")
     scores = Counter(size(full, r) for r in rows)
-    require((len(maxima), len(keep), len(rows)) == (444, 588, 1464)
-            and scores == {506: 36, 509: 144, 512: 396, 515: 576, 518: 288, 521: 12, 541: 12},
-            "wrong off-pair lifts")
-    last = orbit(network("PairLoose", 18, 11)[3]) | orbit(network("Pair541", 18, 11)[3])
-    require(all(r in last or size(full, r) < 530 for r in rows), "uncovered off-pair lift")
-    print("Pin inside a cube. All 1,464 lifts below 488 reduce to V4 < 530 "
-          "or to the joint test at 541.", flush=True)
+    require((len(maxima), len(keep), len(rows)) == (1227, 1533, 3678) and scores == {
+        506: 36, 509: 144, 512: 396, 515: 576, 518: 288, 521: 12, 527: 18, 529: 108,
+        530: 288, 531: 144, 532: 36, 533: 414, 535: 72, 536: 432, 538: 54, 539: 576,
+        541: 84}, "wrong off-pair lifts")
+    # Eight orbits on a projected test, then two on the whole domain.
+    extra = set()
+    for label, names, limit, v, profile in (
+            ("off497", {"GreenA": 17, "GreenB": 17}, 8, 541, (362, 403)),
+            ("offsum", {"Full392": 18}, 2, 543, (362, 404))):
+        tests = mappings(label, names, full, pinned_pair=(16, 17))
+        require(len(tests) == limit, "off-pair map count")
+        for row in tests:
+            group = orbit(row)
+            require(len(group) == 36 and not group & extra and size(full, row) == v and
+                    all(lifted.get(r) == profile for r in group), "off-pair orbit")
+            extra |= group
+    reduced = {tuple(e for e in r if e != (16, 17)) for r in rows}
+    late = orbit(network("PairLoose", 18, 11)[3]) | orbit(network("Pair541", 18, 11)[3])
+    rest = reduced - closed
+    require(len(rest & late) == 12 and len(rest & extra) == 72 and not rest - late - extra,
+            "uncovered lift with cube count at most 497")
+    # Once the cube count is at least 498, a sum below 868 gives at most
+    # 369 words on the outside zero pin.
+    # Every such row is among the lifts retained by small().
+    top = {x for x in full if x >> 15 & 1}
+    low = {x for x in full if not (x >> 16 & 1)}
+    require(len(top) == 1140 and len(low) == 800, "wrong pin sizes")
+    seen = set()
+    for row, (a, b) in lifted.items():
+        if a > 369 or a <= SMALLER or a+b <= TOTAL or row in closed:
+            continue
+        u = size(low, row)
+        require(u in (a, b), "wrong projection orientation")
+        if u <= 369 and u + size(top, row) < 868:
+            require(row in extra, "uncovered off-pair sum")
+            seen.update(orbit(row))
+    require(seen == extra, "incorrect off-pair orbit coverage")
+    print("Pin inside a cube. All 3,678 lifts below 498 covered. Sum at least 868.",
+          flush=True)
