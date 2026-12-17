@@ -35,7 +35,7 @@ The index covers 41 numbered questions and four unnumbered questions. [20 · Res
 | [27](#m27) | Alon–Jaeger–Tarsi nowhere-zero vector conjecture | [Partial results](problems/27-alon-jaeger-tarsi/) |
 | [28](#m28) | Catch-Up optimal draw | — |
 | [29](#m29) | Minimum modulus for unique multiset sums | [Verified prior resolution · Renneson](problems/29-minimum-modulus/) |
-| [30](#m30) | Latin-square imbalance at orders 1 modulo 3 | [Open · attainment through 85, order 97 and general bounds](problems/30-latin-square-imbalance/) · [Prescriptions](problems/30-latin-square-imbalance/intervals/) |
+| [30](#m30) | Latin-square imbalance at orders 1 modulo 3 | [Open · attainment through 85, order 97 and general bounds](problems/30-latin-square-imbalance/) · [Prescriptions](problems/30-latin-square-imbalance/intervals/) · [Rotations](problems/30-latin-square-imbalance/rotations/) |
 | [31](#m31) | The real 6×3 Goreinov–Tyrtyshnikov–Zamarashkin problem | [Lean-verified · sharp bound and equality](problems/31-real-gtz/) |
 | [32](#m32) | Morley tetrahedra with four equal cross edges | — |
 | [33](#m33) | Four-color bound for 2-homogeneous cubic graphs | — |
@@ -592,6 +592,8 @@ Determine whether every language accepted in nondeterministic polynomial time ha
 **Prescribing distances in one square.** For each sufficiently large $n$ and any even $d$ within $n$ of $n(n+1)/3$, [Prescribing distances on almost all row pairs of a Latin square](problems/30-latin-square-imbalance/intervals/near/near.pdf) constructs a square with $D=d$ on all but $O(n(\log n)^C)$ unordered pairs. One can also prescribe the endpoint pattern of a particular regular graph with that many exceptions. The small distances inside bundles prevent attainment.
 
 [Prescribed row distances and column intervals in Latin squares](problems/30-latin-square-imbalance/intervals/intervals.pdf) gives a single cyclic square at every sufficiently large eligible order with either chosen endpoint on all but $O(n^{8/9}(\log n)^{4/3})$ nonzero shifts. For $q=9^d$ with large $d$ and $n=(q+2)(q^2-1)$ a different construction realizes the upper endpoint outside $O(n^{2/3}\log n)$ nonzero shifts. Its antipode fails the equality test. Another construction allows independent endpoint choices on $n/3-O(1)$ shifts up to sign. For all sufficiently large eligible orders, every admissible cyclic endpoint pattern occurs as an exact average of any $q\ge(\log n)^{45}$ cyclic squares. This advances the averaging question of list length. It leaves open realization in one square. The [proofs, tests and formal coverage](problems/30-latin-square-imbalance/intervals/) distinguish the paper theorems from Lean-checked steps.
+
+**Changing the first column.** At eligible orders $n\ge7$, no three consecutive column rotations of a Latin square all attain. [The Lean theorem](problems/30-latin-square-imbalance/rotations/lean/SmallOrders.lean) allows arbitrary Latin squares. The [paper](problems/30-latin-square-imbalance/rotations/rotations.pdf) shows that the number of attaining rotations is at most $n/2+(\pi/\sqrt6+o(1))\sqrt n$. For position tables $P(i,s)=p(i+s)$ over finite abelian groups this improves to $o(n)$ and to $O(n^{4/5})$ for prime orders. A single attaining rotation remains possible under these restrictions. [Source, checks and coverage](problems/30-latin-square-imbalance/rotations/)
 
 **Sources:** [Source paper](https://arxiv.org/abs/2603.08322) · [Problem statement](https://lefttosolve.com/p/aist-latin-square-imbalance-1-mod-3).
 
