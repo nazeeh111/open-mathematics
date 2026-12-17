@@ -15,6 +15,7 @@ from cyclic import (Grid, bar_bound, decide, footprint, normalized,
                     representations, verify_array, verify_grids)
 from defect_family import Packing, Part, verify as check_parts
 from exchanges import exchanges, verify_exchanges
+from four import packing_bounds, verify_plan
 from groups import drift_exclusion, grouped_threshold
 from large import BUDGET, large_decide, separated_obstruction
 from layers import layers, verify_layers
@@ -216,6 +217,13 @@ def classify(A, B, a, b, n):
         gs = column_grids(W,H,a,b,transpose=axis)
         if verify_grids(*original, gs):
             return Answer("YES", "two grids", board, gs)
+    upper,plan=packing_bounds(*original[:4])
+    if optimum(plan)>=n:
+        if not verify_plan(*original,plan):
+            raise ArithmeticError("row and column certificate failed")
+        return Answer("YES", "row and column bounds", board, plan)
+    if n>upper:
+        return Answer("NO", "row and column bounds", board)
     return Answer("UNKNOWN", "no applicable decision or witness", board)
 
 

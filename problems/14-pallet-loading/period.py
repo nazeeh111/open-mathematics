@@ -10,6 +10,14 @@ def fitting_height(height: int, a: int, b: int) -> int:
     """Largest nonnegative combination of a and b at most height."""
     if height < 0 or min(a, b) <= 0:
         raise ValueError("requires nonnegative height and positive tile sides")
+    if a>b:
+        a,b = b,a
+    if height<4*b:
+        return height-min((height-i*b)%a for i in range(height//b+1))
+    # The full range of residues contains some j*b with j<a.
+    # Past this threshold height-j*b is a multiple of a above -a.
+    if height>=(a-1)*(b-1) and gcd(a,b)==1:
+        return height
     count = height // a + 1
     total = floor_sum(count, b, -a, height)
     low, high = 0, b - 1
