@@ -27,10 +27,11 @@ ROOT = Path(__file__).resolve().parent
 
 
 def setup(seed):
-    global doc, rows, size, S, extras, ks, ini, types, base
+    global doc, rows, size, S, extras, ks, ini, types, base, grammar, internal
     doc = sc.inputs()
     prepared = sc.prepare(doc, True)
-    g = prepared[3]
+    g = grammar = prepared[3]
+    internal = seed.get("closed", [])
     edits = json.loads((ROOT / "slots.json").read_bytes())
     old = json.loads((ROOT / "labels-plan.json").read_bytes())
     base = old["numerator"] / 1e30
@@ -151,7 +152,30 @@ def profiles(rows, t, menu):
 
 @cache
 def basepoly(t):
-    return np.tile([sc.lookup(p, t) for p in rows.rightpoly], (2, 1))
+    if not internal:
+        return np.tile([sc.lookup(p, t) for p in rows.rightpoly], (2, 1))
+    # Replace the ordinary terminals inside the middle slot, preserving
+    # the independent policies at the marked positions.
+    books = profiles(rows, t, [[[Z, *rule] for rule in internal]])
+    price = {}
+    for width, (j, *w) in enumerate(internal, 2):
+        assert w[j] == width and all(c > 18 or i == j for i, c in enumerate(w))
+        for roles, value in books[classify(w)].items():
+            price[width, roles[j]] = value
+    weights = []
+    for i, (op, *args) in enumerate(grammar.ops):
+        if op == "x":
+            a, b = args
+            q = weights[a] * weights[b]
+        elif op == "+":
+            q = math.fsum(weights[d] for d in args)
+        elif op in ("P", "Q") and args[0] in (2, 3):
+            q = price[args[0], int(op == "Q")]
+        else:
+            q = sc.lookup(grammar.value[i], t)
+        weights.append(q)
+    values = [math.prod(weights[q] for q in row) for row, _, _ in rows.right]
+    return np.tile(values, (2, 1))
 
 
 class Candidates:
@@ -347,7 +371,7 @@ class Mixed:
         return A, b, d
 
 
-def select(model, x, u, keep=12):
+def select(model, x, u, keep=12, eligible=None):
     costs, b, d = model.shadow(x, u)
     budget = b[::2] + b[1::2]
     active = []
@@ -372,18 +396,17 @@ def select(model, x, u, keep=12):
             if k != w:
                 continue
             known = model.menu[c]
-            isold = c < size and types[c] < 2
+            old_supply = c < size and types[c] < 2
+            may_offer = old_supply if eligible is None else c in eligible
             allowed = set()
-            if isold:
-                allowed.add(lookup[tuple(ini[c][0][1:])])
-            if isold:
+            if may_offer:
                 allowed.update([pmax, pmax + 1])
-            assert not any(p[1] < 0 for p in known) or isold
+            assert not any(p[1] < 0 for p in known) or may_offer
             val = scores @ costs[c]
             old = math.fsum(val[lookup[tuple(seq[1:])]] * (seq[0] / Z) for seq in known)
             for rec in known:
                 allowed.add(lookup[tuple(rec[1:])])
-            if not isold:
+            if not old_supply or eligible is not None:
                 q = val[:pmax]
                 allowed.update(np.argpartition(-q, keep)[:keep])
                 allowed.update(range(2 + int(k > 1)))
@@ -447,7 +470,7 @@ def select(model, x, u, keep=12):
     return chosen, opt.eqlin.marginals[-18:] * 1e-7
 
 
-def proposal(raw):
+def proposal(raw, order=None):
     X, U = map(np.array, (raw["x"], raw["u"]))
     menu = raw["menu"]
     t = base
@@ -461,11 +484,13 @@ def proposal(raw):
     used, ids = methods(menu)
     assert len(used) <= 192
     entries = [[[ids[c + i * size] for c in cs] for cs in rows.code] for i in (0, 1)]
-    assert all(
-        all((j < 0) == (i < size and types[i] < 2) for p, j, *b in z) for i, z in enumerate(menu)
-    )
+    if order is None:
+        assert all(
+            all((j < 0) == (i < size and types[i] < 2) for p, j, *b in z)
+            for i, z in enumerate(menu)
+        )
     print("trial", num / 1e12, "numerical margin", score - 1, flush=True)
-    return dict(
+    trial = dict(
         numerator=num * 10**18,
         x=[round(float(q) * 1e15) * 10**15 for q in X],
         u=[round(float(q) * 1e15) * 10**15 for q in U],
@@ -474,9 +499,14 @@ def proposal(raw):
         tags=entries[1],
         private=extras,
     )
+    if order is not None:
+        trial["order"] = order
+    if internal:
+        trial["closed"] = internal
+    return trial
 
 
-def advance(raw, keep):
+def advance(raw, keep, eligible=None, relaxation=1.0):
     X, U, tilt = map(np.array, (raw["x"], raw["u"], raw["tilt"]))
     menu = raw["menu"]
     model = Mixed(base, menu)
@@ -487,10 +517,10 @@ def advance(raw, keep):
     for _ in range(4):
         _, b, *_ = model.data(X, U)
         X = b / ((b[::2] + b[1::2]).repeat(2) * U)
-    new, move = select(model, X, U, keep)
+    new, move = select(model, X, U, keep, eligible)
     updated = Mixed(base, new)
     V, W, score = updated.solve(X, U)
-    tilt = move + np.log(X / V)[::2]
+    tilt = relaxation * (move + np.log(X / V)[::2])
     supply = updated.data(V, W)[1]
     print(
         "score",
@@ -506,6 +536,55 @@ def advance(raw, keep):
     return dict(x=V.tolist(), u=W.tolist(), tilt=tilt.tolist(), score=score, menu=new)
 
 
+def permitted_supplies():
+    """A sufficient ordering rule for two positions.
+
+    A class can follow another when every occurrence of the later class
+    sees the same earlier class with the same role. Otherwise the pair
+    of classes is forbidden here. Physical comparisons in the verifier
+    still test every witness from scratch.
+    """
+    needs = []
+    neighbors = []
+    for members in rows.classes:
+        seen = set()
+        for i, j in members:
+            tags = rows.right[i][2]
+            seen.add(None if len(tags) == 1 else (rows.code[i][1 - j], tags[1 - j][2]))
+        needs.append(next(iter(seen))[0] if len(seen) == 1 and None not in seen else None)
+        neighbors.append({p[0] for p in seen if p is not None})
+    bad = [
+        {j for j in others if needs[i] != j and needs[j] != i}
+        for i, others in enumerate(neighbors)
+    ]
+    old = {i for i, state in enumerate(types) if state < 2}
+    chosen = old | {i for i, others in enumerate(bad) if not others}
+    assert all(chosen.isdisjoint(bad[i]) for i in chosen)
+    print("eligible classes", len(chosen), "of", size, flush=True)
+    return chosen, needs
+
+
+def supply_order(state, eligible, needs):
+    offers = set()
+    for i, policy in enumerate(state["menu"]):
+        kinds = {j < 0 for n, j, *w in policy}
+        if len(kinds) != 1:
+            return None
+        if True in kinds:
+            assert i in eligible
+            offers.add(i)
+    result = []
+    for i, tags in enumerate(rows.code):
+        chosen = [j for j, c in enumerate(tags) if c in offers]
+        if len(chosen) == 2:
+            if needs[tags[0]] == tags[1]:
+                chosen.reverse()
+            else:
+                assert needs[tags[1]] == tags[0]
+        result.append([rows.right[i][2][j][0] for j in chosen])
+    return result
+
+
 def run():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
@@ -515,9 +594,15 @@ def run():
     parser.add_argument(
         "--emit", action="store_true", help="write a trial certificate for the best score"
     )
+    parser.add_argument("--reorder", action="store_true", help="vary which marks supply places")
+    parser.add_argument("--library", type=Path, help="plan extending the seed's private tables")
+    parser.add_argument("--closed", type=Path, help="plan also giving the internal instructions")
+    parser.add_argument("--relax", type=float, default=1.0, help="scale the price correction")
     opt = parser.parse_args()
     if not __debug__ or opt.rounds < 1 or not 4 <= opt.keep <= 100:
         raise ValueError("options")
+    if not 0 < opt.relax <= 1:
+        raise ValueError("price correction")
     dest = opt.directory
     dest.mkdir(parents=True, exist_ok=True)
     files = [
@@ -528,7 +613,17 @@ def run():
         ROOT.parent / "marks" / "ingredients.json.gz",
         Path(__file__),
     ]
-    stamp = dict(keep=opt.keep, hashes=[sha256(f.read_bytes()).hexdigest() for f in files])
+    for source in (opt.library, opt.closed):
+        if source is not None:
+            files.append(source)
+    stamp = dict(
+        keep=opt.keep,
+        reorder=opt.reorder,
+        relax=opt.relax,
+        library=opt.library is not None,
+        internal=opt.closed is not None,
+        hashes=[sha256(f.read_bytes()).hexdigest() for f in files],
+    )
     spec = dest / "inputs.json"
     if spec.exists():
         if json.loads(spec.read_bytes()) != stamp:
@@ -536,6 +631,16 @@ def run():
     else:
         sc.save(spec, stamp)
     seed = json.loads(opt.seed.read_bytes())
+    for source in (opt.library, opt.closed):
+        if source is not None:
+            data = json.loads(source.read_bytes())
+            old = seed["private"]
+            assert data["private"][:len(old)] == old
+            seed["private"] = data["private"]
+    if opt.closed is not None:
+        seed["closed"] = data["closed"]
+    vary = opt.reorder or "order" in seed or "closed" in seed
+    eligible = needs = None
     saved = None
     best = None
     initialized = False
@@ -547,19 +652,29 @@ def run():
         else:
             if not initialized:
                 setup(seed)
+                if vary:
+                    eligible, needs = permitted_supplies()
                 initialized = True
             state = initial(seed) if saved is None else saved
-            saved = advance(state, opt.keep)
+            saved = advance(state, opt.keep, eligible, opt.relax)
             sc.save(target, saved)
+        if vary and any(len({p[1] < 0 for p in choices}) > 1 for choices in saved["menu"]):
+            print("skip mixed supply and request policy", i, flush=True)
+            continue
         if best is None or saved["score"] > best[0]:
             best = (saved["score"], i, saved)
+    if best is None:
+        raise ArithmeticError("no round with separate supply and request policies")
     print("best at round", best[1], best[0], flush=True)
     if opt.emit:
         trial = dest / ("trial-%04d.json" % best[1])
         if not trial.exists():
             if not initialized:
                 setup(seed)
-            sc.save(trial, proposal(best[2]))
+                if vary:
+                    eligible, needs = permitted_supplies()
+            order = supply_order(best[2], eligible, needs) if vary else None
+            sc.save(trial, proposal(best[2], order))
         print("trial plan", trial, flush=True)
 
 

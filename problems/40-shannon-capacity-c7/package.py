@@ -120,12 +120,13 @@ def entries(which):
             "All mathematical data are included as text. See NOTICE.md for provenance.\n").encode()
     if which == 'matching':
         for name in ['geometry.tex','construction.tex','count.tex','arrays.tex',
-                     'integer.tex','references.tex']:
+                     'integer.tex','reassign.tex','references.tex']:
             yield name,(target/name).read_bytes()
         for name in ['check.py','plan.json','totals.json','slots.py','slots.json',
                      'slots-plan.json','slots-totals.json','labels.py',
-                     'labels-plan.json','labels-totals.json','bilateral.py',
-                     'both-plan.json','both-totals.json','tuned-plan.json','tuned-totals.json']:
+                     'labels-plan.json','labels-totals.json','bilateral.py','trees.py',
+                     'both-plan.json','both-totals.json','tuned-plan.json','tuned-totals.json',
+                     'select-plan.json','select-totals.json','inner-plan.json','inner-totals.json']:
             yield 'anc/matching/'+name,(target/name).read_bytes()
         for name in ['program.py','raw.py','geometry.py','weights.py','groups.py',
                      'flow.py','comparisons.json','NOTICE.md']:
@@ -136,7 +137,8 @@ def entries(which):
         for name in ['verify.py','data/bpz_seed.json','data/rules.json','data/exchanges.txt',
                      'audit/conditional.c','audit/marked.py','audit/stationary.py',
                      'audit/matching.py','audit/slots.py','audit/labels.py','audit/expanded.py',
-                     'audit/bilateral.py','audit/bilateral.c','audit/spread.py','data/liu.json',
+                     'audit/bilateral.py','audit/bilateral.c','audit/spread.py','audit/examples.py',
+                     'audit/tree_test.py','data/liu.json',
                      'audit/allpairs.c']:
             body=(ROOT/name).read_bytes()
             if name not in ('audit/expanded.py','audit/spread.py'):
@@ -161,6 +163,15 @@ def entries(which):
             "python3 -B matching/bilateral.py --tuned\n"
             "python3 -IB audit/bilateral.py ./allpairs ./bilateral matching/tuned-plan.json matching/tuned-totals.json\n"
             "python3 -IB audit/spread.py --plan matching/tuned-plan.json --claim matching/tuned-totals.json\n\n"
+            "Run the following commands for the two further certificates.\n"
+            "python3 -B matching/bilateral.py --select\n"
+            "python3 -IB audit/bilateral.py ./allpairs ./bilateral matching/select-plan.json matching/select-totals.json\n"
+            "python3 -IB audit/spread.py --plan matching/select-plan.json --claim matching/select-totals.json\n\n"
+            "python3 -B matching/bilateral.py --inner\n"
+            "python3 -IB audit/bilateral.py ./allpairs ./bilateral matching/inner-plan.json matching/inner-totals.json\n"
+            "python3 -IB audit/spread.py --plan matching/inner-plan.json --claim matching/inner-totals.json\n\n"
+            "For the two examples and the tree invariant run python3 -IB audit/examples.py\n"
+            "To test the private tree optimization run python3 -IB audit/tree_test.py\n\n"
             "See matching/NOTICE.md, marks/NOTICE.md and data/notices for sources.\n").encode()
     if which == 'frames':
         subprocess.run([sys.executable,'-IB','table.py'],cwd=target,check=True)

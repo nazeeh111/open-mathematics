@@ -117,6 +117,63 @@ def check_policies(plan):
     return inventory,actions
 
 
+def closed_books(doc,plan,frames,sizes,books,changes):
+    """Check positions by traversing each used root with its absolute origin."""
+    if 'closed' not in plan:
+        return books
+    first,second=plan['closed']
+    # Treat the complete main part of one side as a tape of thirty
+    # five-letter groups. Both permitted terminals start at offset 7+9.
+    changed={(side,u):v for side,u,v in changes}
+    seen=Counter()
+    from functools import lru_cache
+    @lru_cache(maxsize=None)
+    def width(x):
+        op,*w=doc['grammar'][x]
+        if op=='x':return sum(map(width,w))
+        if op=='+':return width(w[0])
+        return 1 if op=='seed' else w[0]
+
+    @lru_cache(maxsize=None)
+    def traverse(index,pos):
+        name,*arg=doc['grammar'][index]
+        if name=='+':return max(traverse(w,pos) for w in arg)
+        if name=='x':
+            u,v=arg
+            return traverse(u,pos)+traverse(v,pos+width(u))
+        if name in ('P','Q'):
+            assert pos==16 and arg in ([2],[3])
+            seen[name,arg[0]]+=1
+            return 1
+        return 0
+    used=Counter()
+    for block in doc['blocks']:
+        for _,states,_ in block:
+            w=[changed.get((d,a),a) for d,a in enumerate(states)]
+            assert list(map(width,w))==[7,13,10]
+            m=sum(traverse(a,pos) for a,pos in zip(w,[0,7,20],strict=True))
+            assert m<=1
+            used[m]+=1
+    assert len(seen)==4
+    print('closed positions',dict(used),'start',16,flush=True)
+    from marked import RADIX
+    result=books.copy()
+    for k,query in enumerate((first,second),2):
+        idx,*indices=query
+        assert all(type(j)==int for j in query)
+        assert 2<=len(indices)<=4 and 0<=idx<len(indices)
+        assert [t for t in indices if t<=18]==[k] and indices[idx]==k
+        assert sum(sizes[t] for t in indices)-k<=40
+        data=joint_sequences(doc,frames,[tuple(indices)],sizes)[tuple(indices)]
+        value=[0,0]
+        for labels,profile in data.items():
+            assert sum(labels)==labels[idx]
+            value[labels[idx]]+=sum(amt*RADIX**deg for deg,amt in profile.items())
+        assert min(value)>0
+        result[k]=tuple(value)
+    return result
+
+
 def structure(doc,S,touch,plan,keys,changes):
     graph={(0,1),(0,3),(1,4),(2,3),(2,4)}
     links=doc['scheme']['rows']
@@ -129,6 +186,8 @@ def structure(doc,S,touch,plan,keys,changes):
         table[j,x]=y
     assert len(table)==46
     hist=[]
+    if 'order' in plan:
+        assert type(plan['order']) is list and len(plan['order'])==6329
     blocks=[[],[]]
     for b,cells in enumerate(doc['blocks']):
         bins=[Counter(),Counter()]
@@ -136,6 +195,9 @@ def structure(doc,S,touch,plan,keys,changes):
             row=[table.get((j,t),t) for j,t in enumerate(raw)]
             assert [S[t][0] for t in row]==[7,13,10]
             slots=[i for i,x in enumerate(row) if S[x][5]]
+            if 'order' in plan:
+                order=plan['order'][len(hist)]
+                assert isinstance(order,list) and all(type(i)==int for i in order)
             assert len(slots)<=2 and len(set(order))==len(order) and set(order)<=set(slots)
             tests=[]
             for side,which in enumerate(('left','tags')):
@@ -156,7 +218,7 @@ def structure(doc,S,touch,plan,keys,changes):
                 bins[side][inputs,jobs]+=prod(S[x][4] for x in row)
             hist.append((b,row,tests))
         for v,group in zip(blocks,bins):
-            v.append({(a,c):unpack(z,30-sum(keys[u][1] for u,t in a+c))
+            v.append({(a,c):unpack(z,(70 if 'closed' in plan else 30)-sum(keys[u][1] for u,t in a+c))
                       for (a,c),z in group.items()})
     assert len(hist)==len(plan['left'])==len(plan['tags'])==6329
     states=sorted({x for _,w,_ in hist for x in w})
@@ -177,12 +239,18 @@ def structure(doc,S,touch,plan,keys,changes):
 def numbers(plan,tables,books,claim,links):
     cutoff=plan['numerator']
     assert 3*DEN<cutoff<4*DEN and cutoff==claim['threshold']
+    if 'order' in plan:
+        old=3258851323302*10**18
+        assert cutoff>old and cutoff**100>old**100+DEN**100
+    if 'closed' in plan:
+        assert cutoff**100>(3258851396575*10**18)**100+DEN**100
     assert len(plan['x'])==len(plan['u'])==36
     price=dict(zip(T,plan['x']))
     u=dict(zip(T,plan['u']))
     assert all(type(k) is int and 0<k<2*DEN for k in plan['x']+plan['u'])
     # Common denominator instead of a grid of lower powers.
-    powers=[DEN**(5*d)*cutoff**(300-5*d) for d in range(61)]
+    cap=70 if 'closed' in plan else 60
+    powers=[DEN**(5*d)*cutoff**(5*(cap-d)) for d in range(cap+1)]
     def wt(poly):return G*sum(powers[i]*v for i,v in poly.items())//powers[0]
     pay=Counter()
     places=defaultdict(list)
@@ -273,11 +341,12 @@ def run():
     spec,physical=check_policies(plan)
     doc=read(ROOT/'marks'/'ingredients.json.gz')
     cubes,stats,books=input_books(doc)
-    states,contact=expressions(doc,cubes,books)
-    tables=structure(doc,states,contact,plan,spec,edits)
     frames=systems(doc['auxiliary'],cubes,stats)
     dims=set(physical.values())
     sizes=extras(plan,doc,frames)
+    revised=closed_books(doc,plan,frames,sizes,books,edits)
+    states,contact=expressions(doc,cubes,revised)
+    tables=structure(doc,states,contact,plan,spec,edits)
     joint=joint_sequences(doc,frames,{w for w in dims if len(w)>1},sizes=sizes)
     joint.update(short_lists(doc,books,unpack,{w for w in dims if len(w)==1 and w[0]<=9}))
     for w in dims:

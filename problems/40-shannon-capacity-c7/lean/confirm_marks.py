@@ -24,7 +24,7 @@ def combine(xs):
     return '('+combine(xs[:cut])+' + '+combine(xs[cut:])+')'
 
 
-def make(plan,totals,rows,others=None,tuned=False):
+def make(plan,totals,rows,others=None,tuned=False,previous=None):
     both=others is not None
     size=len(totals["gains"]) if both else 295
     types=36
@@ -49,6 +49,7 @@ def make(plan,totals,rows,others=None,tuned=False):
     out.append('def cutoff : Nat := '+nat(plan['numerator']))
     if both:
         lower=3258851288707000000000000000000 if tuned else 3258850451860000000000000000000
+        if previous is not None:lower=previous
         theorem('higher',f'{lower} < cutoff ∧ cutoff < 4*D')
         for i,w in enumerate(totals['basis'][1:]):
             out.append(f'def delta{i} : Nat := '+hex(abs(int(w,16))))
@@ -120,11 +121,15 @@ def main():
     versions=p.add_mutually_exclusive_group()
     versions.add_argument('--both',action='store_true',help='first certificate with requests on either side')
     versions.add_argument('--tuned',action='store_true',help='second certificate with the same physical rows')
+    versions.add_argument('--select',action='store_true',help='reordered offers')
+    versions.add_argument('--inner',action='store_true',help='private partners at internal terminals')
     opt=p.parse_args()
     out=opt.out.resolve()
     out.mkdir(parents=True,exist_ok=True)
-    both=opt.both or opt.tuned
-    prefix='tuned' if opt.tuned else 'both' if opt.both else 'labels'
+    both=opt.both or opt.tuned or opt.select or opt.inner
+    prefix=('inner' if opt.inner else 'select' if opt.select else 'tuned' if opt.tuned else
+            'both' if opt.both else 'labels')
+    previous=3258851396575*10**18 if opt.inner else 3258851323302*10**18 if opt.select else None
     plan=ROOT/'matching'/(prefix+'-plan.json')
     totals=ROOT/'matching'/(prefix+'-totals.json')
     runner=ROOT/'audit'/('spread.py' if both else 'expanded.py')
@@ -141,11 +146,11 @@ def main():
     receipt=listing.with_suffix('.sha256')
     if not (receipt.exists() and listing.exists() and receipt.read_text().strip()==digest(listing)):
         generated=out/('pending-%d.json'%os.getpid())
-        args=['--plan',plan,'--claim',totals] if opt.tuned else []
+        args=['--plan',plan,'--claim',totals] if both and not opt.both else []
         subprocess.run([sys.executable,'-IB',runner,*args,generated],cwd=ROOT,check=True)
         generated.replace(listing)
         receipt.write_text(digest(listing)+'\n')
-    source,names=make(*(json.loads(f.read_bytes()) for f in (plan,totals,listing)),others=others,tuned=opt.tuned)
+    source,names=make(*(json.loads(f.read_bytes()) for f in (plan,totals,listing)),others=others,tuned=opt.tuned,previous=previous)
     f=out/'Settlement.lean'
     f.write_text(source)
     print('input',stamp,'proof',digest(f),'declarations',len(names),flush=True)
@@ -153,9 +158,14 @@ def main():
     env=dict(os.environ,LEAN_PATH=str(out))
     def run(command,log):
         print(command,flush=True)
-        with (out/log).open('w') as client:
-            r=subprocess.run(command,cwd=out,env=env,stdout=client,stderr=subprocess.STDOUT)
-        text=(out/log).read_text()
+        for attempt in range(6):
+            with (out/log).open('w') as client:
+                r=subprocess.run(command,cwd=out,env=env,stdout=client,stderr=subprocess.STDOUT)
+            text=(out/log).read_text()
+            if not r.returncode or 'interrupted system call' not in text.lower():break
+            if attempt<5:
+                (out/log).replace(out/(log+f'.interrupted-{attempt+1}'))
+                print('retrying after interrupted file read',log,attempt+1,flush=True)
         if r.returncode or re.search(r'(?:^|\s)(?:warning|error):',text,re.M):
             print(text[:1600],flush=True)
             raise ValueError(log)

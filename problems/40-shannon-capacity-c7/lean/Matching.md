@@ -1,17 +1,21 @@
 # Formal checks for the matching construction
 
-The [paper](../matching/main.pdf) proves $\Theta(C_7)>3.258851323302$. Its first two-sided schedule gives $3.258851288707$. The preceding [two-pool version](https://github.com/nazeeh111/open-mathematics/tree/7681ab9a0fd9be6d22d02e5e2c314e0019016aba/problems/40-shannon-capacity-c7/matching) gave $3.258850451860$. There are separate Lean 4 results for the final integer test and for conversion of a separated partial code to an ordinary code. The construction of the scheduled partial code is proved in the paper and has no end-to-end Lean proof.
+The [paper](../matching/main.pdf) proves $\Theta(C_7)>3.258851873685$. Its first two-sided schedule gives $3.258851288707$. The preceding [two-pool version](https://github.com/nazeeh111/open-mathematics/tree/7681ab9a0fd9be6d22d02e5e2c314e0019016aba/problems/40-shannon-capacity-c7/matching) gave $3.258850451860$. There are separate Lean 4 results for the final integer test, for alignment subject to local hypotheses and for conversion of a separated partial code to an ordinary code. The construction of the scheduled partial code is proved in the paper and has no end-to-end Lean proof.
 
 ## Two-sided schedules
 
-Run with the pinned toolchain from this directory. Use different output directories for the two sets of generated declarations.
+Run with the pinned toolchain from this directory. Use different output directories for the different sets of generated declarations.
 
 ```sh
 python3 -B confirm_marks.py ../.work/verified-both --both
 python3 -B confirm_marks.py ../.work/verified-tuned --tuned
+python3 -B confirm_marks.py ../.work/verified-select --select
+python3 -B confirm_marks.py ../.work/verified-inner --inner
 ```
 
 The [block expansion](../audit/spread.py) gives the pre-multiplier sums and the 36 weighted request counts per signature. For the [first schedule](../matching/both-plan.json), the [replay report](both-audit.json) covers 392 closed statements with no axiom dependencies. These comprise two statements about the threshold and the total, 21 cross-power comparisons with finite counts, 36 balances, and 333 gain floors. The signed basis is handled in natural numbers by separating the positive and negative terms in each multiplier and checking their exact difference. The [299-signature schedule](../matching/tuned-plan.json) of Corollary 6.2 has a [separate replay report](tuned-audit.json). Its 358 closed theorems include all 36 balances, 299 gain floors, 21 comparisons, the strict threshold increase and the total. Each has no axiom dependencies. The generated file was checked against the expanded table again after an interrupted file read during the checker run. Replaying the compiled module succeeded.
+
+The `both` and `tuned` reports record the [earlier expansion program](https://github.com/nazeeh111/open-mathematics/blob/004f591a8f2dcf05e36ddf692dcf8927b6a3be93/problems/40-shannon-capacity-c7/audit/spread.py). Its later extension to Theorem 7.1 changes the `inputs` digest for these two plans. Compare the table and proof hashes separately.
 
 These arithmetic declarations take the expanded sums as inputs. The pair checks, extraction of those sums and the scheduling argument are separate.
 
@@ -42,7 +46,7 @@ After the [main Lean build](README.md#check-the-proof) with output directory `..
 out="$PWD/../.work/lean"
 mkdir -p "$out/extra"
 export LEAN_PATH="$out:$out/extra"
-for m in Marked Mean
+for m in Marked Mean Alignment
 do
   lean -DwarningAsError=true -j1 -o "$out/extra/$m.olean" "$m.lean"
   (cd "$out/extra" && leanchecker -v "$m")
@@ -53,4 +57,8 @@ done
 
 [Mean.lean](Mean.lean) proves the discrete arithmetic-geometric mean comparison used in the earlier marked constructions. Both modules passed replay. The checked declarations `from_weight`, `grid_compare` and `C7.Mean.strict` use only `propext`, `Classical.choice` and `Quot.sound`.
 
-The matching lemma, the averaging of reservations and permutations, the endpoint estimates for the paper's chosen tree, and the identification of its actual weighted rows with the expansion remain outside the Lean coverage.
+## Alignment
+
+[Alignment.lean](Alignment.lean) proves `C7.Delay.Tree.separated` and `C7.Delay.Tree.toCode`. If two assignments have no separating coordinate, equal inputs at a node determine equal outputs. The proof uses induction on the rank of the node, the step of the matching and the child within that step. A common prefix of supply tags forces the needed addresses to agree before the current roles are compared. This handles an arbitrary number of successively revealed marks. Both declarations passed replay and depend only on `propext`, `Classical.choice` and `Quot.sound`.
+
+The hypotheses in `Tree.Schedule` specify how to route children and recover roles from their replies. The hypotheses in `Tree.Local` concern the tests between rows, joint words at a common address and completion within a row. The root must have fixed input and recover the assignment from its output. Instantiating those hypotheses for the plans, deriving the expanded tables, averaging over reservations and permutations and proving the endpoint estimates for the chosen tree remain outside the Lean coverage.

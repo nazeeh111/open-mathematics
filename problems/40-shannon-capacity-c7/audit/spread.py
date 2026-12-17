@@ -116,6 +116,15 @@ def select(k,u):
     if k<19 or not p.get('private'):return roles(T[width(k)][u])
     return (plus(roles(T[k][u])),{})
 lists={tuple(r[2:]) for group in p['policies'] for r in group if r[1]>=0}
+closed=p.get('closed',[])
+if 'closed' in p:
+    assert len(closed)==2
+    for k,(j,*w) in enumerate(closed,2):
+        assert 0<=j<len(w)<=4 and w[j]==k and len(w)>1
+        others=w[:j]+w[j+1:]
+        assert all(19<=c<=18+len(p['private']) for c in others)
+        assert sum((len(p['private'][c-19])+2)//3 for c in others)<=40
+        lists.add(tuple(w))
 joint={}
 for w in lists:
     if len(w)==1:
@@ -136,6 +145,10 @@ for w in lists:
                 if y:Q[e].update(y)
         joint[w]=Q
 assert lists==set(joint)
+inside=sides.copy()
+for k,(j,*w) in enumerate(closed,2):
+    inside[k]=[plus(d for e,d in joint[tuple(w)].items() if e[j]==r) for r in (0,1)]
+    assert all(inside[k])
 side=[]; mark=[]; depth=[]
 for op,*params in a['grammar']:
     tag=None
@@ -154,7 +167,7 @@ for op,*params in a['grammar']:
         k,=params
         if op=='seed':
             r={1:len(f[k])}; k=1
-        elif op in ('P','Q'):r=sides[k][int(op=='Q')]
+        elif op in ('P','Q'):r=inside[k][int(op=='Q')]
         else:
             assert op in ('*','markP','markQ')
             r={0:1}
@@ -168,6 +181,10 @@ for block in a['blocks']:
     for _,slots,order in block:
         chosen=[edits.get((j,x),x) for j,x in enumerate(slots)]
         tags={j:mark[x] for j,x in enumerate(chosen) if mark[x] is not None}
+        if 'order' in p:
+            assert len(p['order'])==6329
+            order=p['order'][offset]
+            assert len(order)==len(set(order)) and all(type(i) is int for i in order)
         assert len(tags)<=2 and set(order)<=set(tags)
         assert [depth[x] for x in chosen]==[7,13,10]
         for ids,store,offers in [(p['left'][offset],l,order),(p['tags'][offset],r,[])]:
@@ -183,7 +200,7 @@ a0=p['numerator']
 assert a0==cert['threshold']>3258850451860000000000000000000
 a5=a0**5; d5=D**5
 h=[10**350]
-for _ in range(60):h.append(h[-1]*d5//a5)
+for _ in range(70 if closed else 60):h.append(h[-1]*d5//a5)
 def mass(z):
     v=sum(n*h[k] for k,n in z.items())//10**305
     s=max(z)
@@ -274,20 +291,25 @@ print('Z digest',hashlib.sha256(hex(Z).encode()).hexdigest(),'gain floor',min(ga
 # Rational upper estimates use log 19 < 3 and log 4 < 7/5.
 lg10=3; lgt=Fr(7,5)
 L0=R0=10**40; h0=10**24; N0=10**500*Z
-logcost=Fr(lg10,L0)+1650*(Fr(2,L0)+Fr(147456,R0))*lgt+Fr(147456,R0)*(1+41*lg10)
+copy=2100 if closed else 1650
+logcost=Fr(lg10,L0)+copy*(Fr(2,L0)+Fr(147456,R0))*lgt+Fr(147456,R0)*(1+41*lg10)
 assert logcost<Fr(1,10**31)
 pstar=J+len(V)+1
 fee=Fr(2*pstar*L0*(2*N0.bit_length()+200*h0),N0)
 assert fee<1 and pstar<10**30
-lower=(h0-1)*(Fr(1,10**13)-logcost)-4*lg10-6600*lgt-1
+lower=(h0-1)*(Fr(1,10**13)-logcost)-4*lg10-4*copy*lgt-1
 assert lower>10**10
-nlimit=1650*(3+2*h0)
+nlimit=copy*(3+2*h0)
 assert nlimit<10**28 and 10**40*lower>nlimit*lgt
 records=json.loads(Path('marks/comparisons.json').read_bytes())
 records['liu']=json.loads(Path('data/liu.json').read_bytes())
 assert len(records)==19 and all(r['dimension']==700 for r in records.values())
 for n,j in [(int(r['M']),r['dimension']) for r in records.values()]+[(367,5),(134753,10)]:
     assert a0**j>n*D**j
+if closed:
+    assert a0**100>(3258851396575*10**18)**100+D**100
+if 'order' in p:
+    assert a0**100>(3258851323302*10**18)**100+D**100
 for pre in [3258850451860000000000000000000,3258850409347000000000000000000,3258850315248000000000000000000,
             3258850165564000000000000000000,3258849407268533348890148094957]:
     assert a0>pre>3*D and 100*3**99*(a0-pre)>D and a0**100>pre**100+D**100

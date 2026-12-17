@@ -3,20 +3,20 @@
 **Strict lower bound, 17 December 2026.** The exact value remains open.
 
 ```math
-3.258851323302 < \Theta(C_7)
+3.258851873685 < \Theta(C_7)
 \le \frac{7\cos(\pi/7)}{1+\cos(\pi/7)}
 < 3.317667207394095392733208298072381372 .
 ```
 
 [Paper](matching/main.pdf) · [LaTeX](matching/main.tex) · [Source bundle with data](matching/arxiv.tar.gz) · [Proof and checks](matching/) · [Preceding paper](marks/main.pdf) · [Attribution](NOTICE.md)
 
-The [new construction](matching/) raises [Mira’s threshold](https://github.com/Mira-Cult/math/tree/44be71fb362c08654b3280fdbece605ba0db4583/notes/combinatorics/shannon-capacity) by $0.000001916033466651109851905043$. A child in a tree of codes writes parts of its word in places at its parent. The [stationary construction](marks/trees.tex) reached $3.258850165564$ with the first place. The [next step](https://github.com/nazeeh111/open-mathematics/tree/2dbc72fe72f431d347897fce7f77af1ce68d4137/problems/40-shannon-capacity-c7/matching) used second places one batch later. Assigning requests by physical slot and providing two pools of places per width gave [$3.258850451860$](https://github.com/nazeeh111/open-mathematics/tree/7681ab9a0fd9be6d22d02e5e2c314e0019016aba/problems/40-shannon-capacity-c7/matching).
+The [new construction](matching/) raises [Mira’s threshold](https://github.com/Mira-Cult/math/tree/44be71fb362c08654b3280fdbece605ba0db4583/notes/combinatorics/shannon-capacity) by $0.000002466416466651109851905043$. A child in a tree of codes writes parts of its word in places at its parent. The [stationary construction](marks/trees.tex) reached $3.258850165564$ with the first place. The [next step](https://github.com/nazeeh111/open-mathematics/tree/2dbc72fe72f431d347897fce7f77af1ce68d4137/problems/40-shannon-capacity-c7/matching) used second places one batch later. Assigning requests by physical slot and providing two pools of places per width gave [$3.258850451860$](https://github.com/nazeeh111/open-mathematics/tree/7681ab9a0fd9be6d22d02e5e2c314e0019016aba/problems/40-shannon-capacity-c7/matching).
 
-A block can now offer places to children and request places from its parent. Some entries can use private coordinates at the child. The [alignment proof](matching/construction.tex) explains why a common slot has common coordinates in the two assignments being compared. The [integer calculation](matching/bilateral.py) and [separate computation](audit/bilateral.py) verify all 36 type balances and the 299 gain inequalities of [the strongest certificate](matching/tuned-plan.json). A [third program](audit/spread.py) counts 9,923,726 positive alternatives by expanding each block. The [first two-sided schedule](matching/both-plan.json) gave $3.258851288707$. The [search](matching/README.md#search) resumes from saved rounds.
+A block can now offer places to children and request places from its parent. Some entries can use private coordinates at the child. The [alignment proof](matching/construction.tex) explains why a common slot has common coordinates in the two assignments being compared. The [integer calculation](matching/bilateral.py) and [separate computation](audit/bilateral.py) verify all 36 type balances and the 297 gain inequalities of [the strongest certificate](matching/inner-plan.json). A [third program](audit/spread.py) counts 8,041,846 positive alternatives by expanding each block. The [first two-sided schedule](matching/both-plan.json) gave $3.258851288707$. [Revising the policies](matching/tuned-plan.json) gave $3.258851323302$ and [choosing the offers](matching/select-plan.json) gave $3.258851396575$. The [last step](matching/reassign.tex) assigns private intervals to two internal codes and selects which marks can supply places, preserving the comparison order. The [search](matching/README.md#search) resumes from saved rounds.
 
-The [finite proof](matching/count.tex) includes all 1,650 letters per copy, including the private intervals. It specifies a code of size $M=\lfloor t^d\rfloor+1$ for $t=3.258851323302$ and a finite length $d$ given by equations (7) and (13) with the data of Corollary 6.2. The proof covers every pair of implicit words and gives $M^e>K^d$ against preceding matching and stationary witnesses, the finite realization of Mira’s threshold, [18 earlier counts](marks/comparisons.json) and [Liu's count](data/liu.json) at length 700.
+The [finite proof](matching/count.tex) accounts for all 2,100 letters per copy, including the private intervals. It specifies a code of size $M=\lfloor t^d\rfloor+1$ for $t=3.258851873685$ and a finite length $d$ given by equations (7) and (13) with the data of Theorem 7.1. The proof covers every pair of implicit words and gives $M^e>K^d$ against preceding matching and stationary witnesses, the finite realization of Mira’s threshold, [18 earlier counts](marks/comparisons.json) and [Liu's count](data/liu.json) at length 700.
 
-The all-powers upper bound is [Lovász’s](https://doi.org/10.1109/TIT.1979.1055985). The width of the interval is less than $0.058815884092095392733208298072381372$. The marked constructions have written proofs and exact executable checks. [Lean](lean/Matching.md) checks [358 arithmetic statements](lean/tuned-audit.json) for the strongest schedule, starting at the expanded table. The conversion of separated partial words to ordinary codes also has a formal proof. The schedule is proved in the paper. The [end-to-end Lean proof](lean/) covers the recurrence below and the classical upper comparison.
+The all-powers upper bound is [Lovász’s](https://doi.org/10.1109/TIT.1979.1055985). The width of the interval is less than $0.058815333709095392733208298072381372$. The marked constructions have written proofs and exact executable checks. [Lean](lean/Matching.md) checks [358 arithmetic statements](lean/tuned-audit.json) for Corollary 6.2, starting at the expanded table. The [alignment proof in Lean](lean/Alignment.lean) assumes deterministic routing and local comparison rules. The conversion of separated partial words to ordinary codes also has a formal proof. The numerical construction and the count of assignments are proved in the paper. The [end-to-end Lean proof](lean/) covers the recurrence below and the classical upper comparison.
 
 ## A sufficient condition for a strict upper bound
 
@@ -196,7 +196,7 @@ python3 -IB audit/fixed.py
 
 ## Formal statements
 
-[Matching coverage](lean/Matching.md) includes [392 declarations](lean/both-audit.json) on the first two-sided schedule and [333 declarations](lean/matching-audit.json) on the earlier two-pool schedule, with no axiom dependencies. The scheduled tree and the derivation of the starting table remain outside the formal proof.
+[Matching coverage](lean/Matching.md) includes [358 declarations](lean/tuned-audit.json) on the schedule of Corollary 6.2, [392 declarations](lean/both-audit.json) on the first two-sided schedule and [333 declarations](lean/matching-audit.json) on the earlier two-pool schedule, with no axiom dependencies. The scheduled tree and the derivation of the starting table remain outside the formal proof.
 
 The [Lean 4 entry point](lean/Acceptance.lean) and [independently stated coefficients](lean/Layer.lean) fix the earlier recursive targets. The [audit](lean/acceptance-audit.json) records 444 project modules replayed with `leanchecker` and 45 axiom checks. The proof certifies the direct code, all three fixed recurrences, the finite witnesses at $10^{33}$, the strict lower cut at 36 decimal places, and the [classical all-powers upper comparison](lean/Upper.lean). It uses only the standard Lean principles listed in the [build instructions](lean/). The optimized $Y$ counts at 700 and 42,000 have separate executable checks.
 
@@ -284,8 +284,8 @@ The [Kawane and Wright replays](audit/wright.py) use [Devin Wright’s archive](
 
 ## Build the papers
 
-All ten manuscripts use `amsart` and self-contained bibliographies. The command below rebuilds each source archive, extracts it to a new directory and runs pdfLaTeX there three times. The lower-bound archive includes the mathematical data and both verifiers under `anc/`. It stores the tables as plain JSON.
+All twelve manuscripts use `amsart` and self-contained bibliographies. The command below rebuilds each source archive, extracts it to a new directory and runs pdfLaTeX there three times. The lower-bound archive includes the mathematical data and both verifiers under `anc/`. It stores the tables as plain JSON.
 
 ```sh
-python3 -IB package.py marks paper frames windows symmetry trace-bound inertia tensor rigidity autocorrelation
+python3 -IB package.py matching energy marks paper frames windows symmetry trace-bound inertia tensor rigidity autocorrelation
 ```

@@ -108,7 +108,78 @@ def decode(plan):
     return specs,required
 
 
-def blocks(doc,g,markers,edits,specs,policy_rows,left):
+def closed_tables(doc,plan):
+    """Read two deterministic lists. All nondistinguished entries are local."""
+    if 'closed' not in plan:return {}
+    use=plan['closed']
+    check(type(use) is list and len(use)==2,'number of closed lists')
+    chosen={}
+    for k,(j,*w) in enumerate(use,2):
+        check(all(type(i) is int for i in (j,*w)) and 0<=j<len(w)<=4
+              and w[j]==k,'closed entry position')
+        others=w[:j]+w[j+1:]
+        check(others and all(19<=i<19+len(plan['private']) for i in others),
+              'closed list may use only private partners')
+        counts=[sum(c in 'ab' for c in plan['private'][i-19]) for i in others]
+        check(sum(counts)<=40,'closed list is too long')
+        chosen[k]=(j,tuple(w))
+    return chosen
+
+
+def substitute(g,chosen,terms):
+    """Propagate weights and the possible locations of a closed terminal.
+
+    Locations are measured from the start of a state, in five-letter groups.
+    Under a union the same private space can serve different branches.
+    Products may never have two branches using this space simultaneously.
+    """
+    from raw import plus
+    vals=[]
+    positions=[]
+    for i,(op,*args) in enumerate(g.ops):
+        where=set()
+        if op in ('P','Q'):
+            k,=args
+            where={(0,k)}
+            v=g.value[i]
+            if k in chosen:
+                j,w=chosen[k]
+                seq=[poly for roles,poly in terms[w].items() if roles[j]==int(op=='Q')]
+                check(seq,'empty closed role')
+                v=plus(seq)
+        elif op=='x':
+            a,b=args
+            v=times(vals[a],vals[b])
+            where=positions[a]|{(u+g.width[a],k) for u,k in positions[b]}
+        elif op=='+':
+            v=plus(vals[z] for z in args)
+            where=set().union(*(positions[z] for z in args))
+        else:v=g.value[i]
+        vals.append(v)
+        positions.append(where)
+    # Separate check of disjointness only for the expressions actually used.
+    from functools import cache
+    @cache
+    def single(i):
+        op,*args=g.ops[i]
+        if op=='x':
+            a,b=args
+            check(not positions[a] or not positions[b],'two simultaneous closed entries')
+        if op in ('x','+'):
+            for j in args:single(j)
+    @cache
+    def weight(s,i):
+        single(i)
+        check(not positions[i] or (s==1 and positions[i]<={(9,2),(9,3)}),
+              'a closed entry is outside the reserved position')
+        check(max(vals[i])<=g.width[i]+40,'closed state degree')
+        return vals[i]
+    return weight
+
+
+def blocks(doc,g,markers,edits,specs,policy_rows,left,order=None,value=None):
+    if order is not None:
+        check(left and type(order) is list and len(order)==6329,'supply order')
     replace={(j,x):y for j,x,y in edits}
     check(len(replace)==len(edits) and len(policy_rows)==6329,'edit count or list')
     index=[]
@@ -131,6 +202,10 @@ def blocks(doc,g,markers,edits,specs,policy_rows,left):
                 if t!=v[s]:seen.add((s,v[s]))
             marked=[s for s,t in enumerate(row) if markers[t] is not None]
             check(len(marked)<=2,'marks per block')
+            if order is not None:
+                js=order[n]
+                check(type(js) is list and all(type(s) is int and s in marked for s in js)
+                      and len(set(js))==len(js),'ordered subset of marked slots')
             supply={}
             demand=[]
             for s,h in zip(marked,policy_rows[n],strict=True):
@@ -145,7 +220,8 @@ def blocks(doc,g,markers,edits,specs,policy_rows,left):
             check(len(offer)==len(supply),'ordered support')
             requests[len(offer),len(demand)]+=1
             key=(tuple(t[1:] for t in offer),tuple(t[1:] for t in demand))
-            pool[key].update(times(*(g.value[t] for t in row)))
+            nums=[value(s,t) if value else g.value[t] for s,t in enumerate(row)]
+            pool[key].update(times(*nums))
             index.append((i,row,offer,demand))
         bins.append({s:dict(w) for s,w in pool.items()})
     check(len(index)==6329 and set(replace)==seen,'replacement addresses')
@@ -203,7 +279,7 @@ def sum_orders(plan,joint,wt):
 
 
 def evaluate(left,right,terms,plan):
-    wt=valuation(plan['numerator'])
+    wt=valuation(plan['numerator'],70 if 'closed' in plan else 60)
     offers,requests=sum_orders(plan,terms,wt)
     def mass(S,D,p):
         v=scale(wt(p)*G**(2-len(S)-len(D)),ONE)
@@ -260,11 +336,14 @@ def inspect(doc,prepared,plan,edits):
     _,_,frames,g,marks,sides=prepared
     specs,need=decode(plan)
     check(tuple(map(tuple,doc['scheme']['rows']))==LINKS,'outer indices')
-    left=blocks(doc,g,marks,edits,specs,plan['left'],True)
-    right=blocks(doc,g,marks,edits,specs,plan['tags'],False)
+    chosen=closed_tables(doc,plan)
+    need.update(w for j,w in chosen.values())
     if plan.get('private'):
         frames=private(doc['auxiliary'],frames,plan['private'])
     terms=codebooks(doc,frames,sides,need)
+    value=substitute(g,chosen,terms) if chosen else None
+    left=blocks(doc,g,marks,edits,specs,plan['left'],True,plan.get('order'),value)
+    right=blocks(doc,g,marks,edits,specs,plan['tags'],False,value=value)
     print('policies',len(specs),'supply',sum(a for a,k in specs),
           'physical lists',len(terms),'role profiles',sum(map(len,terms.values())),flush=True)
     v=evaluate(left,right,terms,plan)
@@ -286,15 +365,19 @@ if __name__=='__main__':
     source=p.add_mutually_exclusive_group()
     source.add_argument('--plan',type=Path)
     source.add_argument('--tuned',action='store_true',help='check the second certificate')
+    source.add_argument('--select',action='store_true',help='choose the order at each row')
+    source.add_argument('--inner',action='store_true',help='use internal private partners')
     p.add_argument('--save',type=Path)
     args=p.parse_args()
-    stem='tuned' if args.tuned else 'both'
+    stem='inner' if args.inner else 'select' if args.select else 'tuned' if args.tuned else 'both'
     path=args.plan or ROOT/(stem+'-plan.json')
     plan=json.loads(path.read_bytes())
     edits=json.loads((ROOT/'slots.json').read_bytes())
     doc=inputs()
     proof=inspect(doc,prepare(doc,True),plan,edits)
-    compare(proof,'both-plan.json' if args.tuned else 'labels-plan.json')
+    prior=('select-plan.json' if 'closed' in plan else 'tuned-plan.json' if 'order' in plan
+           else 'both-plan.json' if args.tuned else 'labels-plan.json')
+    compare(proof,prior)
     if args.save:
         with args.save.open('x') as file:
             json.dump(proof,file,indent=1)

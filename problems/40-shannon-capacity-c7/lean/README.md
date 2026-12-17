@@ -10,7 +10,7 @@ The [audit](acceptance-audit.json) covers all 444 project modules and 45 axiom c
 
 ## Matching certificate
 
-The [additional checks](Matching.md) cover 36 balance equations and all gain floors from weighted tables. The [first two-sided schedule](both-audit.json) at $3.258851288707$ has 392 closed theorems, including 21 comparisons with individual finite powers. The [preceding schedule](matching-audit.json) at $3.258850451860$ has 333. The [revised schedule](tuned-audit.json) at $3.258851323302$ has 358. All three kernel replays report no axiom dependencies. The starting data are the weighted per-signature sums. The full matching argument remains a written proof.
+The [additional checks](Matching.md) cover 36 balance equations and all gain floors from weighted tables. The [first two-sided schedule](both-audit.json) at $3.258851288707$ has 392 closed theorems, including 21 comparisons with individual finite powers. The [preceding schedule](matching-audit.json) at $3.258850451860$ has 333. The [revised schedule](tuned-audit.json) at $3.258851323302$ has 358. All three kernel replays report no axiom dependencies. The starting data are the weighted per-signature sums. [Alignment.lean](Alignment.lean) proves the delayed comparison argument assuming local rules for the rows and the schedule. The paper verifies those hypotheses and counts assignments.
 
 ## Entropy estimates
 

@@ -138,11 +138,11 @@ def cross(x,y):
     return (x[0]*y[0],)+tuple(x[0]*n+m*y[0] for m,n in zip(x[1:],y[1:],strict=True))
 
 
-def valuation(a):
+def valuation(a,degree=60):
     v=[10**350]
-    for _ in range(60):v.append(v[-1]*DEN**5//a**5)
+    for _ in range(degree):v.append(v[-1]*DEN**5//a**5)
     def weight(p):
-        check(all(0<=i<=60 and n>0 for i,n in p.items()),'degree')
+        check(all(0<=i<=degree and n>0 for i,n in p.items()),'degree')
         return sum(v[i]*n for i,n in p.items())//10**305
     return weight
 
