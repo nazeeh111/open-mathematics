@@ -3,10 +3,10 @@
 The [public statements](Acceptance.lean) and [independently stated coefficients](Layer.lean) certify
 
 ```math
-\Theta(C_7)>3.258841489579493979977208186164590585.
+\Theta(C_7)>3.258844060341716166798882686746053264.
 ```
 
-The [audit](acceptance-audit.json) covers all 404 project modules and 31 axiom checks. The numerical comparisons include 18 independently replayed public counts, including the integer in the Kawane ledger entry, the earlier local codes, 12 side codes, the direct 350-letter code and the recursive family. The bound is the lower endpoint of an interval of width $10^{-36}$ for the positive root of a polynomial.
+The [audit](acceptance-audit.json) covers all 444 project modules and 45 axiom checks. The numerical comparisons include 18 independently replayed public counts, including the integer in the Kawane ledger entry, the earlier local codes, 12 side codes, the direct 350-letter code and the recursive family. The bound is the lower endpoint of an interval of width $10^{-36}$ for the positive root of a polynomial.
 
 ## Matching certificate
 
@@ -17,7 +17,7 @@ The [additional checks](Matching.md) cover the 36 balance equations, all 295 gai
 - [Checkpoint.lean](Checkpoint.lean) is the independently pinned intermediate result. It uses [the smaller code](../data/checkpoint.json.gz) and [its exact report](../data/checkpoint.json), with rate strictly above $3.258840779684074841572139967079$. All 107 modules compiled and passed separate kernel replay. The eleven axiom checks passed. See the [audit](compact-audit.json).
 - [Upper.lean](Upper.lean) passed its standalone build and replay in all dimensions.
 - [Placement.lean](Placement.lean) proves the 32-version result above $3.258840853818474285442441601139$. All 356 modules passed kernel replay and the thirteen audited declarations use only the standard principles listed below. See the [audit](placement-audit.json).
-- [Acceptance.lean](Acceptance.lean) instantiates all twelve numerical side codes, four directed comparisons and the 39-version dictionary. It includes the 413-product direct code, the coefficients of the 419-product recurrence, an explicit large finite witness and the classical all-powers theorem.
+- [Acceptance.lean](Acceptance.lean) instantiates all twelve numerical side codes, four directed comparisons and the 39-version dictionary. It includes the 413-product direct code, the coefficients of three fixed recurrences, three explicit large finite witnesses and the classical all-powers theorem.
 
 ## Check the proof
 
@@ -32,7 +32,7 @@ python3 -B audit.py ../.work/lean
 
 The first two commands select the intermediate results in `../.work/lean-compact` and `../.work/lean-placement`. The third checks the strongest target. The fourth validates the pins, dependency hashes, object hashes, kernel replay logs and axiom lists.
 
-The default build directory is `../.work/lean`. For a fresh run pass `--out` with a new empty directory. Rerun the same command to resume. The build checks the toolchain, regenerates the proof sources, checks for unsupported declarations and compiles in dependency order with warnings treated as errors. It records hashes of the Lean sources, dependencies and compiled modules in the build directory. It audits 31 statements for the largest target, thirteen for the placement and eleven for the checkpoint with `#print axioms`. The allowed dependencies are the standard Lean principles of propositional extensionality, choice and quotient soundness. With `--replay`, the checker replays each project module in a separate process with its imports loaded. A successful build writes `proof-report.json` in that directory.
+The default build directory is `../.work/lean`. For a fresh run pass `--out` with a new empty directory. Rerun the same command to resume. The build checks the toolchain, regenerates the proof sources, checks for unsupported declarations and compiles in dependency order with warnings treated as errors. It records hashes of the Lean sources, dependencies and compiled modules in the build directory. It audits 45 statements for the largest target, thirteen for the placement and eleven for the checkpoint with `#print axioms`. The allowed dependencies are the standard Lean principles of propositional extensionality, choice and quotient soundness. With `--replay`, the checker replays each project module in a separate process with its imports loaded. A successful build writes `proof-report.json` in that directory.
 
 For just the all-powers upper comparison, no numerical witness is needed.
 
@@ -56,8 +56,9 @@ The numerical checks take considerably longer than the standalone Python verific
 - [Templates.lean](Templates.lean) uses a list of optional five-letter blocks. Distinct templates separate at a position fixed in both. [Histogram.lean](Histogram.lean) counts templates by number of holes via an arbitrary test function. Products convolve the coefficient lists.
 - [Dual.lean](Dual.lean) carries a filled code and a template family. A union requires separation of both versions. [paired.py](paired.py) generates typed products, unions, comparisons and local arithmetic proofs. `T.direct_tally` and `T.sizes` hold conditionally on the side inputs. `Endpoint` supplies the checked inputs. This yields `C7.short_code` and `C7.template_family` without residual hypotheses.
 - [Reuse.lean](Reuse.lean) proves separation and the exact population for all lengths. A continuation is consumed in order at the holes, then appended. Distinct templates retain a fixed witness, and equal templates embed every position of their continuations in the same place.
-- [Growth.lean](Growth.lean) proves the integer induction used at $10^{33}$ coordinates. [Renewal.lean](Renewal.lean) and [Layer.lean](Layer.lean) express the comparison without asking the elaborator to expand that enormous power. `C7.explicit_comparison` compares the resulting population with the direct code by cross powers. `C7.capacity_from_templates` gives a finite witness for every positive rational below the root. `C7.root_interval` certifies signs at both 36-place endpoints. `C7.recursive_lower` gives the displayed bound.
-- The optimized $Y_{140}$ and $Y_{8400}$ use a finite choice of family at each length. These are proved in the paper and checked in both directions by [finite.py](../finite.py) and [audit/recurrence.py](../audit/recurrence.py). The Lean proof of $F_n$ uses the 419-product family and powers of the five-letter code as its starting values.
+- [Growth.lean](Growth.lean) proves the integer induction used at $10^{33}$ coordinates. [Renewal.lean](Renewal.lean) and [Layer.lean](Layer.lean) express the comparison without asking the elaborator to expand that enormous power. `C7.explicit_comparison` compares the resulting population with the direct code by cross powers. `C7.capacity_from_templates` gives a finite witness for every positive rational below the root. `C7.root_interval` certifies signs at both 36-place endpoints. `C7.recursive_lower` gives the first recurrence bound.
+- [Expose.lean](Expose.lean) exposes products and unions within tokens. [Envelope.lean](Envelope.lean) bounds every finite length of one recurrence by an upper ratio. [Interior.lean](Interior.lean) and [Forest.lean](Forest.lean) give the numerical statements. In [Acceptance.lean](Acceptance.lean), `C7.refined_family` and `C7.forest_family` supply the new families. The cut theorems cover every positive rational below their respective roots. The two finite theorems compare the new codes at $10^{33}$ letters with the preceding roots. `C7.forest_lower` gives the displayed bound.
+- The optimized $Y_{140}$ and $Y_{8400}$ use a finite choice of family at each length. These are proved in the paper and checked in both directions by [finite.py](../finite.py) and [audit/recurrence.py](../audit/recurrence.py). The Lean proofs of the three fixed recurrences start with powers of the five-letter code. The restricted converses by clique covers and the maximization over recurrences are proved in the paper.
 
 ## Proof structure
 

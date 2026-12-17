@@ -87,7 +87,40 @@ def table(report, comparator, history, code):
     direct,templates=(read(name+'.json')['result'] for name in ('direct','templates'))
     practical=read('finite.json')
     root=int(templates['renewal']['lower'].replace('.',''))
-    gap=theta-root
+    for label,name in [('Inner','interior'),('Split','forest')]:
+        part=read(name+'.json')['result']
+        target=int(part['lower'].replace('.',''))
+        q={int(h):int(v) for h,v in part['coefficients'].items()}
+        def sign(a):
+            return sum(v*a**h*10**(36*(350-h)) for h,v in q.items())-a**350
+        assert sign(target)>0>sign(target+1)
+        macro(label+'Low',decimal(target,36))
+        macro(label+'High',decimal(target+1,36))
+        macro(label+'Cut',decimal(int(part['numerator'])))
+    short=read('extended.json')
+    last=read('split.json')
+    assert last['size700']==short['size700']
+    raw=bytes.fromhex(last['M_hex'])
+    sig=sha256(raw).hexdigest()
+    assert sig==last['sha256'] and int.from_bytes(raw,'big')>int(short['M_hex'],16)
+    macro('SplitHash',r'\texttt{'+sig[:32]+r'}\\\texttt{'+sig[32:]+'}')
+    for label,a,K,length in [
+        ('NewSeven',3258840898517660345603387492651778268,int(short['size700']),700),
+        ('CrossSeven',3258841517559703822860554995798134150,int(short['crossing']['M_hex'],16),7000),
+        ('NewLong',3258843442088609576605884198018083404,int(short['M_hex'],16),42000),
+        ('BestLong',3258843590831198261330967276650213292,int(last['M_hex'],16),42000)]:
+        def end(b,top):
+            s=10**66
+            x,y=s,b*10**30
+            k=length
+            while k:
+                if k&1:x=(x*y+top)//s
+                k//=2
+                if k:y=(y*y+top)//s
+            return x
+        assert end(a,10**66-1)<K*10**66<end(a+1,0)
+        macro(label,decimal(a,36))
+    gap=theta-target
     unit = 10**21
     rounded = (gap+unit//2)//unit
     assert (rounded*unit-unit//2 < gap-2 < gap < rounded*unit+unit//2)

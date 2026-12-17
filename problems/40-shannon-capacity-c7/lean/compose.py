@@ -305,16 +305,22 @@ if __name__=="__main__":
     check(g.mass==int(proof["M"]),"expected population")
     if len(copies)==39:
         from paired import hybrid_class
+        from interior import validate
         from renewal import verify_both
         verify_both(g)
+        validate(g,read(DATA/'interior.json'))
         root=obj.trie(g.final)
         dual=hybrid_class(Plan)(obj)
         direct=dual.trie(g.direct_final)
         last=dual.trie(g.template_final)
+        interior=dual.trie(g.interior_rows)
+        from forest import install
+        install(g,read(DATA/'forest.json'))
+        tree=dual.trie(g.forest_rows)
         starter=obj.union([obj.seed(i) for i in (1,2,3)])
         obj.write(root)
         obj.prove_weights(root,dual.used|{starter})
-        dual.write(last,starter,direct)
+        dual.write(last,starter,direct,interior,tree)
     else:
         root=obj.trie(g.final)
         obj.write(root)

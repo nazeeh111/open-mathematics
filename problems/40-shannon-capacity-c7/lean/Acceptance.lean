@@ -1,6 +1,6 @@
 import Endpoint
 import Upper
-import Layer
+import Forest
 
 /-! Concrete public statement. This file is separate from the generators.
 The input counts and the integer in the lower endpoint are repeated here
@@ -206,9 +206,85 @@ theorem explicit_comparison :
   obtain ⟨f,h⟩ := template_family
   exact ⟨f,h,(finite_test h).1,(finite_test h).2,finite_advance h⟩
 
-theorem current_gap :
+theorem template_gap :
     (Lovasz.upper - 1) - (renewalNumerator + 1) = 58825717814601412756000111907790785 ∧
     Lovasz.upper - renewalNumerator = 58825717814601412756000111907790787 := by decide +kernel
+
+/-- Separation, the exact histogram and realization of the recurrence
+after replacing complete side blocks inside individual tokens. -/
+theorem refined_family : ∃ f, Realizes 1 70 Refined.layers f := by
+  have h : Seven.Fits Seven.supply := by constructor <;> rfl
+  have y : Seven.Template.describes 1 (Seven.T.openRow Seven.supply).forms Refined.layers :=
+    (Seven.T.exact_profile Seven.supply h).2
+  exact realize (Seven.T.start Seven.supply).valid (Seven.T.start_size Seven.supply h)
+    (Seven.T.openRow Seven.supply).ok y Refined.stops
+
+theorem refined_cut {a b : Nat} (hb : 0 < b)
+    (hi : (a^5)^70 < Refined.quantity a b) : BelowCapacity a b := by
+  obtain ⟨f,h⟩ := refined_family
+  exact cut_of_profile h (by decide) hb hi
+
+theorem refined_lower : BelowCapacity Refined.numerator (10^36) :=
+  refined_cut (by decide) Refined.root_interval.1
+
+/-- A single finite witness beats each length of the preceding
+four-term recurrence, and also beats the direct 350-letter code. -/
+theorem refined_finite :
+    ∃ f, Realizes 1 70 Refined.layers f ∧ Code (f (2*10^32)) (10^33) ∧
+    Above Refined.comparison (10^30) (f (2*10^32)) (10^33) ∧
+    Beats (f (2*10^32)) (10^33) shortSize 350 ∧
+    ∀ g, Realizes 1 70 coefficients g → ∀ n, 0<n →
+      Beats (f (2*10^32)) (10^33) (g n) (5*n) := by
+  obtain ⟨f,h⟩ := refined_family
+  have lo := (Refined.finite h).2
+  exact ⟨f,h,(Refined.finite h).1,lo,Refined.direct (by decide) lo,
+    fun _ hg => Refined.all_previous hg lo⟩
+
+#print axioms C7.Refined.root_interval
+#print axioms C7.Refined.improved_cut
+#print axioms C7.Refined.gap
+#print axioms C7.refined_family
+#print axioms C7.refined_cut
+#print axioms C7.refined_lower
+#print axioms C7.refined_finite
+
+/-- Separation, the exact histogram and realization of the recurrence
+for the list of 626 split products. -/
+theorem forest_family : ∃ f, Realizes 1 70 Forest.layers f := by
+  have h : Seven.Fits Seven.supply := by constructor <;> rfl
+  have y : Seven.Template.describes 1 (Seven.T.treeCode Seven.supply).forms Forest.layers :=
+    (Seven.T.tree_tally Seven.supply h).2
+  exact realize (Seven.T.start Seven.supply).valid (Seven.T.start_size Seven.supply h)
+    (Seven.T.treeCode Seven.supply).ok y Forest.stops
+
+theorem forest_cut {a b : Nat} (hb : 0 < b)
+    (hi : (a^5)^70 < Forest.quantity a b) : BelowCapacity a b := by
+  obtain ⟨f,h⟩ := forest_family
+  exact cut_of_profile h (by decide) hb hi
+
+theorem forest_lower : BelowCapacity Forest.numerator (10^36) :=
+  forest_cut (by decide) Forest.root_interval.1
+
+/-- A single finite witness beats each length of the preceding
+internal template recurrence, and also beats the direct 350-letter code. -/
+theorem forest_finite :
+    ∃ f, Realizes 1 70 Forest.layers f ∧ Code (f (2*10^32)) (10^33) ∧
+    Above Forest.comparison (10^30) (f (2*10^32)) (10^33) ∧
+    Beats (f (2*10^32)) (10^33) shortSize 350 ∧
+    ∀ g, Realizes 1 70 Refined.layers g → ∀ n, 0<n →
+      Beats (f (2*10^32)) (10^33) (g n) (5*n) := by
+  obtain ⟨f,h⟩ := forest_family
+  have lo := (Forest.finite h).2
+  exact ⟨f,h,(Forest.finite h).1,lo,Forest.direct (by decide) lo,
+    fun _ hg => Forest.all_previous hg lo⟩
+
+#print axioms C7.Forest.root_interval
+#print axioms C7.Forest.improved_cut
+#print axioms C7.Forest.gap
+#print axioms C7.forest_family
+#print axioms C7.forest_cut
+#print axioms C7.forest_lower
+#print axioms C7.forest_finite
 
 #print axioms C7.short_interval
 #print axioms C7.root_interval
@@ -219,7 +295,7 @@ theorem current_gap :
 #print axioms C7.capacity_from_templates
 #print axioms C7.recursive_lower
 #print axioms C7.explicit_comparison
-#print axioms C7.current_gap
+#print axioms C7.template_gap
 #print axioms C7.public_comparisons
 #print axioms C7.reported_comparison
 #print axioms C7.short_comparisons

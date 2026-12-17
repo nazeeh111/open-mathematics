@@ -40,7 +40,10 @@ def check():
     decisions=recorded['families']
     assert len(decisions)==8400-139 and set(decisions)<={'0','1'}
 
-    def reduce(n):
+    inside=load('interior')['result']
+    deeper={350-int(k):int(v) for k,v in inside['coefficients'].items()}
+    assert all(0<x<=350 and x%5==0 and m>0 for x,m in deeper.items())
+    def reduce(n,levels=(previous,terms)):
         # Only the most recent 350 locations can still be reached.
         active={n:1}
         for d in range(n,0,-5):
@@ -48,12 +51,12 @@ def check():
             if not factor:
                 continue
             j=-int(decisions[d//5-140]) if d>=700 else instructions[d//5-1]
-            assert type(j) is int and -1<=j and 5*j<=d
+            assert type(j) is int and -len(levels)<j and 5*j<=d
             if j>0:
                 options={5*j:alphabet[5*j]}
             else:
                 assert d>=350
-                options=terms if j==-1 else previous
+                options=levels[-j]
             for k,m in options.items():
                 active[d-k]=active.get(d-k,0)+factor*m
         assert set(active)=={0}
@@ -78,6 +81,45 @@ def check():
     # A much smaller rational separates these two finite codes.
     assert a*10**7>32588414*b and 32588414**42000 > z*10**294000
     print('PASS',recorded['bits'],'bits, length 42000, SHA-256',recorded['sha256'])
+
+    recorded=load('extended')
+    instructions,decisions=recorded['first_choices'],recorded['families']
+    assert len(instructions)==139 and len(decisions)==8400-139 and set(decisions)<={'0','1','2'}
+    assert recorded['dimension']==42000 and recorded['crossing']['dimension']==7000
+    rules=(previous,terms,deeper)
+    assert reduce(350,rules)==int(s['M'])
+    w=reduce(700,rules)
+    assert str(w)==recorded['size700'] and w>v
+    x=reduce(7000,rules)
+    assert hex(x)[2:]==recorded['crossing']['M_hex'] and x>w**10
+    raw=bytes.fromhex(recorded['M_hex'])
+    m=int.from_bytes(raw,'big')
+    assert raw[0] and hashlib.sha256(raw).hexdigest()==recorded['sha256']
+    assert m.bit_length()==recorded['bits'] and reduce(42000,rules)==m
+    assert m>z and m>x**6
+    assert 10**49000*x>32588415**7000
+    assert int(t['lower'].replace('.',''))+1 < 32588415*10**29
+    assert 32588434**42000 < m*10**294000 < 32588435**42000
+    assert 32588435*10**23<int(inside['numerator'])
+    print('PASS',x.bit_length(),'bits at 7000 and',m.bit_length(),'bits at 42000',recorded['sha256'])
+
+
+    final=load('forest')['result']
+    last={350-int(k):int(v) for k,v in final['coefficients'].items()}
+    assert len(last)==35 and all(0<x<=350 and x%5==0 and y>0 for x,y in last.items())
+    recorded=load('split')
+    instructions,decisions=recorded['first_choices'],recorded['families']
+    assert len(instructions)==139 and len(decisions)==8400-139 and set(decisions)<={'0','1','2','3'}
+    assert recorded['dimension']==42000
+    rules=(previous,terms,deeper,last)
+    f=reduce(700,rules)
+    assert f==int(recorded['size700']) and f>=w
+    raw=bytes.fromhex(recorded['M_hex'])
+    value=int.from_bytes(raw,'big')
+    assert raw[0] and hashlib.sha256(raw).hexdigest()==recorded['sha256']
+    assert value.bit_length()==recorded['bits'] and reduce(42000,rules)==value
+    assert value>m and value>f**60
+    print('PASS split',value.bit_length(),'bits at 42000',recorded['sha256'])
 
 
 if __name__=='__main__':

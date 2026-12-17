@@ -21,17 +21,23 @@ def entries(which):
         subprocess.run([sys.executable,'-IB','tables.py'], cwd=target, check=True)
         yield 'numbers.tex',(target/'numbers.tex').read_bytes()
         yield 'templates.tex',(target/'templates.tex').read_bytes()
+        for name in ('cover.tex','refinement.tex'):
+            yield name,(target/name).read_bytes()
         yield 'rounding.tex',(target/'rounding.tex').read_bytes()
         for src in ['rounding.cpp','audit/orbit.cpp','audit/fixed.py']:
             yield 'anc/'+src,(ROOT/src).read_bytes()
         for name in ['verify.py','check.py','preceding.py','bounds.py','encode.py','residual.py',
-                     'renewal.py','finite.py','audit/recurrence.py','audit/menus.py','audit/split.py','search/templates.py','search/pool.json','audit/cubes.py','audit/allpairs.c']:
+                     'renewal.py','finite.py','interior.py','forest.py',
+                     'audit/cliques.py','audit/catalogue.py','audit/prices.py',
+                     'audit/recurrence.py','audit/menus.py','audit/split.py','search/templates.py','search/pool.json','audit/cubes.py','audit/allpairs.c']:
             data=(ROOT/name).read_bytes()
             # Ancillary files are plain text, without a second compression layer.
             for stem in (b'code',b'rectangles',b'example',b'earlier',b'placement',b'initial39'):
                 data=data.replace(stem+b'.json.gz',stem+b'.json')
             yield 'anc/'+name,data
-        for name in ['verified.json','templates.json','direct.json','finite.json','truth.json','wright.json','comparison.json','first.json','preceding.json','earlier.json.gz','placement.json.gz','initial39.json.gz','du.json','reported-kawane.json','replays.json','bpz_seed.json',
+        for name in ['verified.json','templates.json','direct.json','finite.json','extended.json',
+                     'interior.json','forest.json','split.json','catalogue.json','cover.json','prices.json',
+                     'truth.json','wright.json','comparison.json','first.json','preceding.json','earlier.json.gz','placement.json.gz','initial39.json.gz','du.json','reported-kawane.json','replays.json','bpz_seed.json',
                      'rules.json','exchanges.txt','Ahmed-MIT.txt','code.json.gz','rectangles.json.gz',
                      'example.json.gz']:
             data=(ROOT/'data'/name).read_bytes()
@@ -51,7 +57,12 @@ def entries(which):
             "All Python verification uses the standard library, version 3.11 or later.\n\n"
             "python3 -B verify.py\n"
             "python3 -B renewal.py\n"
+            "python3 -B interior.py\n"
+            "python3 -B forest.py\n"
             "python3 -B finite.py\n"
+            "python3 -IB audit/cliques.py\n"
+            "python3 -IB audit/catalogue.py\n"
+            "python3 -IB audit/prices.py\n"
             "python3 -IB audit/recurrence.py\n"
             "python3 -IB audit/menus.py\n"
             "python3 -IB audit/split.py\n"
@@ -64,6 +75,9 @@ def entries(which):
             "python3 -B encode.py --short 0 1\n"
             "python3 -B encode.py --blocks 140 0 1\n"
             "python3 -B encode.py --finite 8400 0 1\n"
+            "python3 -B encode.py --interior 140 0 1\n"
+            "python3 -B encode.py --forest 140 0 1\n"
+            "python3 -B encode.py --split 8400 0 1\n"
             "cc -O3 -std=c11 audit/allpairs.c -o allpairs\n"
             "python3 -IB audit/cubes.py ./allpairs\n\n"
             "For the separate result on the circular orbit use a C++20 compiler.\n"

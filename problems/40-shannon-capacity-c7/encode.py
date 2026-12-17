@@ -39,7 +39,11 @@ class Encoder:
         if path == DATA / "code.json.gz":
             from renewal import verify_both
             self.direct_info,self.template = verify_both(self.g)
-            self.parts = {0:[],-1:[]}
+            from interior import validate, polynomials
+            self.refinement=validate(self.g,read(DATA/'interior.json'))
+            self.coefficients=polynomials(self.g)
+            self.parts = {0:[],-1:[],-2:[((self.g.interior_root,),h//5,c)
+                    for h,c in sorted(self.g.interior_coeff.items())]}
             for key,terms in [(0,self.g.direct_rows),(-1,self.g.template_rows)]:
                 for u in terms:
                     h = sum(self.g.widths[i] for i in u if i in self.g.fillings)//5
@@ -49,6 +53,20 @@ class Encoder:
         self.ends = [None if rs is None else
                      list(accumulate(prod(self.g.weights[i] for i in row) for row in rs))
                      for rs in self.g.rows]
+
+    def attach_forest(self):
+        """Build the split expression only for requests that use it."""
+        if hasattr(self,'forest'):return
+        from forest import install
+        from interior import polynomials
+        g=self.g
+        self.forest=install(g,read(DATA/'forest.json'))
+        self.ends.extend(None if rs is None else
+                         list(accumulate(prod(g.weights[i] for i in row) for row in rs))
+                         for rs in g.rows[len(self.ends):])
+        self.coefficients=polynomials(g)
+        check(self.coefficients(g.forest_root)==g.forest_coeff,'split coefficients')
+        self.parts[-3]=[((g.forest_root,),h//5,c) for h,c in sorted(g.forest_coeff.items())]
 
     @staticmethod
     def select(ends, rank):
@@ -90,6 +108,8 @@ class Encoder:
             kind, key = self.g.leaves[i]
             if kind == "free":
                 return self.blocks(self.g.fillings[i],rank)
+            if kind == "stars":
+                return self.blocks(self.g.inner_free[i],rank)
             if kind == "base":
                 return (SEED[key][rank],)
             return self.flat(kind, key, rank)
@@ -125,17 +145,61 @@ class Encoder:
         return self.flat('outside',name,rank) if rank<q else self.flat('inside',name,rank-q)
 
     @cache
-    def schedule(self,n,practical):
+    def suffix_count(self,row,h):
+        """Number of partial words in this product with h free letters."""
+        if h<0:return 0
+        if not row:return int(h==0)
+        return sum(n*self.suffix_count(row[1:],h-k)
+                   for k,n in self.coefficients(row[0]).items() if k<=h)
+
+    def partial(self,t,h,rank):
+        """Select a partial word within one layer using product counts."""
+        g=self.g
+        check(0<=rank<self.coefficients(t).get(h,0),'rank in specified layer')
+        if t in g.inner_free:
+            return (None,)*(h//5)
+        if t not in g.inner_changed and t!=g.interior_root:
+            return self.blocks(t,rank)
+        for row in g.rows[t]:
+            m=self.suffix_count(row,h)
+            if rank<m:break
+            rank-=m
+        else:
+            raise ValueError('missing branch in layer')
+        result=[]
+        for j,u in enumerate(row):
+            for k,num in sorted(self.coefficients(u).items()):
+                right=self.suffix_count(row[j+1:],h-k)
+                if rank<num*right:
+                    idx,rank=divmod(rank,right)
+                    result.extend(self.partial(u,k,idx))
+                    h-=k
+                    break
+                rank-=num*right
+            else:
+                raise ValueError('missing split in product')
+        check(rank==h==0 and len(result)*5==g.widths[t],'incomplete layer')
+        return tuple(result)
+
+    def schedule(self,n,practical,refined=False,forest=False):
+        if forest:self.attach_forest()
+        return self._schedule(n,practical,refined or forest,forest)
+
+    @cache
+    def _schedule(self,n,practical,refined,forest):
         from renewal import BLOCKS, counts
         if practical:
             from finite import begin
-            return begin(self.direct_info,self.g.sides,n,self.template)
-        return counts(self.g.template_coeff,n), [1 if k<BLOCKS else -1 for k in range(n+1)]
+            return begin(self.direct_info,self.g.sides,n,self.template,
+                         self.refinement if refined else None,self.forest if forest else None)
+        coeff=self.g.forest_coeff if forest else self.g.interior_coeff if refined else self.g.template_coeff
+        choice=-3 if forest else -2 if refined else -1
+        return counts(coeff,n), [1 if k<BLOCKS else choice for k in range(n+1)]
 
-    def generated(self,n,rank,*,practical=False):
+    def generated(self,n,rank,*,practical=False,refined=False,forest=False):
         """Random access at n blocks. Open positions precede the unused suffix."""
         from renewal import BLOCKS
-        sizes,choices=self.schedule(n,practical)
+        sizes,choices=self.schedule(n,practical,refined,forest)
         check(type(rank) is int and 0<=rank<sizes[n],'message outside recurrence range')
         available=deque(range(n))
         dest=[None]*n
@@ -158,7 +222,10 @@ class Encoder:
                 raise ValueError('template selection failed')
             fixed=[]
             for i in reversed(row):
-                if i in self.g.fillings:
+                if j in (-2,-3):
+                    fixed.append(self.partial(i,5*h,idx))
+                    idx=0
+                elif i in self.g.fillings:
                     fixed.append((None,)*(self.g.widths[i]//5))
                 else:
                     idx,z=divmod(idx,self.g.weights[i])
@@ -185,17 +252,25 @@ if __name__ == "__main__":
     group.add_argument('--short',action='store_true',help='direct length 350')
     group.add_argument('--blocks',type=int,help='ordinary recurrence at n five-letter blocks')
     group.add_argument('--finite',type=int,help='recurrence with product starts at n five-letter blocks')
+    group.add_argument('--interior',type=int,help='refined recurrence at n five-letter blocks')
+    group.add_argument('--extended',type=int,help='all three families at n five-letter blocks')
+    group.add_argument('--forest',type=int,help='split recurrence at n five-letter blocks')
+    group.add_argument('--split',type=int,help='all four families at n five-letter blocks')
     parser.add_argument('rank',type=lambda z:int(z,0),nargs='*')
     args=parser.parse_args()
     code=Encoder()
     if args.short:
         size=code.g.direct_mass
         emit=code.short
-    elif args.blocks is not None or args.finite is not None:
-        practical=args.finite is not None
-        n=args.finite if practical else args.blocks
-        size=code.schedule(n,practical)[0][-1]
-        emit=lambda i:code.generated(n,i,practical=practical)
+    elif any(j is not None for j in (args.blocks,args.finite,args.interior,args.extended,
+                                     args.forest,args.split)):
+        practical=args.finite is not None or args.extended is not None or args.split is not None
+        refined=args.interior is not None or args.extended is not None
+        forest=args.forest is not None or args.split is not None
+        n=next(j for j in (args.blocks,args.finite,args.interior,args.extended,args.forest,args.split)
+               if j is not None)
+        size=code.schedule(n,practical,refined,forest)[0][-1]
+        emit=lambda i:code.generated(n,i,practical=practical,refined=refined,forest=forest)
     else:
         size=code.size
         emit=code.word

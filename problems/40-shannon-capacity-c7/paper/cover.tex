@@ -1,0 +1,105 @@
+\subsection{Correlated choices and variable lengths}\label{correlated}
+
+The same restricted rate remains exact with a larger choice of
+admissible operations. One may select correlated sequences of
+partial words from the $668$ rows, without committing to a single
+independent set of rows in each position. The argument uses a
+fractional clique cover, with the multiplicities of the partial
+words built into the vertex weights.
+
+Let $G$ denote the conflict graph of Section~\ref{shortsearch}.
+A letter is a pair $(r,t)$ consisting of a vertex of $G$ and
+one of the $m_r$ partial words in its product. Two letters give a
+witness if either they have distinct nonadjacent vertices in $G$,
+or they have the same vertex and distinct partial words. In
+either case the two partial words have a separating position
+specified in both. A history is a nonempty sequence of such
+letters, written in blocks of $350$ positions. Write $b(s)$ for
+the number of blocks and $h(s)$ for the total number of free
+positions in a history $s$. Require each pair of different
+histories in a family to give a witness in some block that
+belongs to both.
+
+\begin{lemma}\label{cover}
+There are nonnegative prices $p_C$ on cliques $C$ of $G$ with
+\[
+ \sum_{C\ni r}p_C\ \ge\ m_r\lambda^{h_r}\quad(r\in V(G)),
+ \qquad
+ \sum_C p_C=\lambda^{350}.
+\]
+\end{lemma}
+
+\begin{proof}
+We describe the certificate and its verification.
+Number the candidate rows from zero in lexicographic order of
+the six displayed indices, using $-1$ for an unspecified entry.
+Use the least token index for each repeated key in the projection
+as in Section~\ref{restricted}. The file \scr{cover.json}
+lists $265$ cliques $C$ of size at least two. For each pair in
+each list, test that none of the six columns gives the specified
+separation certificate. The price of a listed clique is a signed
+sum of vertex weights, evaluated at $\lambda$. The second list
+in its entry gives the pairs $(i,\varepsilon)$ specifying
+the polynomial
+\[
+      p_C(x)=\sum_{(i,\varepsilon)}
+                    \varepsilon m_i x^{h_i},\qquad \varepsilon\in\{-1,1\}.
+\]
+The indices in the sum need not belong to $C$. Give every
+unlisted vertex its singleton clique at its own weight.
+Here are the counts by clique size.
+\[
+ \begin{array}{c|rrrr}
+   |C|&1&2&3&4\\ \hline
+   \text{number}&272&174&41&50
+ \end{array}
+\]
+Sum coefficients exactly. The total polynomial is
+$P_{\mathcal B}(x)$. For each $p_C(x)$ and each difference
+$\sum_{C\ni r}p_C(x)-m_rx^{h_r}$, apply the signed integer
+test of Section~\ref{restricted}. All are nonnegative on the
+closed interval containing $\lambda$. This is implemented in
+\scr{audit/cliques.py}. Substituting $P_{\mathcal B}(\lambda)
+=\lambda^{350}$ gives the result.
+\end{proof}
+
+\begin{theorem}\label{histories}
+For every finite family $\mathcal H$ of histories satisfying the
+witness requirement,
+\[
+      \sum_{s\in\mathcal H}\lambda^{h(s)-350b(s)}\le 1.
+\]
+In particular the supremum in Theorem~\ref{menu} remains
+$\lambda$ if a filling step may use any such $\mathcal H$.
+\end{theorem}
+\begin{proof}
+Draw a random clique $C$ with probability $p_C/\lambda^{350}$.
+For every $r\in C$, independently choose one of its $m_r$
+partial words uniformly. This yields a random set of letters
+in which no two give a witness. By Lemma~\ref{cover}, the
+probability of including a prescribed $(r,t)$ is at least
+$\lambda^{h_r-350}$. Repeat the experiment independently for
+each block up to the largest history length. For a fixed
+history, the event of including each of its letters in the
+corresponding block has probability at least
+$\lambda^{h(s)-350b(s)}$. The events for different histories
+are disjoint by the witness requirement. This proves the sum
+inequality, including for histories of different lengths.
+
+For output length $n\ge\max_{s\in\mathcal H}350b(s)$ choose
+a previously constructed continuation of length
+$n-350b(s)+h(s)$ for each history. Insert its first $h(s)$
+symbols in the free positions and append the rest. Separation
+follows as in Lemma~\ref{extension}, since a witness in a
+shared block is untouched by both fillings. If earlier
+cardinalities are bounded by $\lambda$ to the respective lengths,
+the sum inequality bounds the new cardinality by $\lambda^n$.
+Induction and the single-block construction give equality of
+the suprema.
+\end{proof}
+
+The theorem uses a particular rule for certifying separation.
+Allowing arbitrary physical tests between different products
+could change the conflict graph. Changing the partial words
+inside a product can also change it, as the next construction
+illustrates.

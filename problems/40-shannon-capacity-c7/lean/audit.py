@@ -77,6 +77,28 @@ def pin_counts(text):
             [expected.get(i,0) for i in range(len(entries))], 'coefficient drift')
     require(nat('shortSize')**700>m**350, 'direct improvement')
     require(nat('cut')**350>nat('shortSize')*10**10500, 'growth improvement')
+    text = (HERE/'Interior.lean').read_text()
+    data = load(DATA/'interior.json')['result']
+    require(int(data['lower'].replace('.','')) == nat('numerator') and
+            int(data['numerator']) == nat('comparison'), 'internal template bound')
+    coef = {int(h)//5:int(c) for h,c in data['coefficients'].items()}
+    require(all(int(h)%5==0 and 0<=int(h)<350 for h in data['coefficients']), 'indices')
+    values = list(map(int,text.split('def layers : Histogram := [',1)[1].split(']',1)[0].split(',')))
+    require(values==[coef.get(i,0) for i in range(1+max(coef))], 'internal histogram')
+    require(int(data['scale'])==10**30 and int(data['blocks'])==2*10**32
+            and int(data['dimension'])==10**33, 'internal witness')
+    print('Matched the internal template family and all',len(coef),'nonzero coefficients.')
+    text = (HERE/'Forest.lean').read_text()
+    data = load(DATA/'forest.json')['result']
+    require(int(data['lower'].replace('.','')) == nat('numerator') and
+            int(data['numerator']) == nat('comparison'), 'split template bound')
+    coef = {int(h)//5:int(c) for h,c in data['coefficients'].items()}
+    require(all(int(h)%5==0 and 0<=int(h)<350 for h in data['coefficients']), 'indices')
+    values = list(map(int,text.split('def layers : Histogram := [',1)[1].split(']',1)[0].split(',')))
+    require(values==[coef.get(i,0) for i in range(1+max(coef))], 'split histogram')
+    require(int(data['scale'])==10**30 and int(data['blocks'])==2*10**32
+            and int(data['dimension'])==10**33, 'split witness')
+    print('Matched the split template family and all',len(coef),'nonzero coefficients.')
     print('Matched 18 public counts, the Kawane ledger entry, 12 physical profiles,')
     print('both template targets, all recurrence coefficients and finite test parameters.')
 

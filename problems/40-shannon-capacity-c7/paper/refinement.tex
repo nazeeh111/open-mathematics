@@ -1,0 +1,344 @@
+\section{Free positions inside products}\label{inner}
+
+We make two changes to the partial words. The first has
+an exact converse for a specified list of substitutions. The
+second gives a finite code with rate above that converse.
+
+\subsection{Replacing parts of a token}
+
+A token in a row of $\mathcal B$ may itself be a sum of
+products. Use its expression with all the changes of
+Sections~\ref{switches} and~\ref{copies} already made. A path
+is an even list of integers, read two at a time. A pair
+$(i,j)$ selects summand $i$ and then its factor $j$. Start
+indices at zero. If two paths enter the same factor, make
+both changes within it. An endpoint must be an inside or
+outside part of a side code. Replace an inside part by
+one all-star word of its length and an outside part by
+the empty set. Omit any product with an empty factor.
+The resulting expression must pass the separation test
+again, both internally and in the row comparisons. In
+particular, an all-star word gives no separation.
+
+The file \scr{interior.json} starts with the $419$ rows
+of $\mathcal B$ in \scr{templates.json}. A record
+$[j,t,\mathcal P,I]$ changes token $t$ in column $j$ at
+each row in $I$, using the paths $\mathcal P$. Check the
+token number at every address and reject repeated addresses.
+The $20$ records give $148$ paths, used $2538$ times in
+$394$ cells of $277$ rows. Call the resulting family
+$\mathcal C$.
+
+To count the templates, associate the polynomial $1$ times the
+number of words to a terminal code without stars, and $x^h$ to an
+all-star terminal of length $h$. Multiply on products and add
+on separated unions. The coefficient of $x^h$ is the number of
+templates having $h$ free positions, by disjointness and the
+fixed cuts. This rule also applies when different summands of
+one token have different numbers of free positions.
+
+\begin{proposition}\label{inner-count}
+The templates of $\mathcal C$ are separated. Their polynomial
+$P_{\mathcal C}$ has $25$ nonzero coefficients at
+\[
+             h=0,\ 10,\ 15,\ 20,\ \ldots,\ 120,\ 175 .
+\]
+The positive solution $\mu$ of $x^{350}=P_{\mathcal C}(x)$
+satisfies
+\[
+ \begin{aligned}
+      \mu&>\InnerLow,\\
+      \mu&<\InnerHigh .
+ \end{aligned}
+\]
+In particular $\Theta(C_7)\ge\mu>\lambda$.
+\end{proposition}
+\begin{proof}
+The calculation in \scr{interior.py} descends each path
+in the original expression. Test the constituent products at
+every changed union by Lemma~\ref{sound}, treating the star
+terminal as unrelated by any separating comparison.
+Test all $\binom{419}{2}=87571$ outer pairs in the six columns.
+These tests give separation for all expanded templates by
+induction. Compute the polynomial as above and check its
+coefficient list against \scr{result.coefficients} in
+\scr{interior.json}. The second computation in \scr{audit/cubes.py}
+rebuilds the products from the side-code data.
+For the two displayed endpoints $a/b$, $b=10^{36}$,
+test that
+\[
+      \sum_h [x^h]P_{\mathcal C}(x)\,a^h b^{350-h}-a^{350}
+\]
+is positive at the first and negative at the second.
+Proposition~\ref{root-prop} proves the lower bound. The
+intervals are disjoint.
+\end{proof}
+
+\subsection{Substitutions in the 419 selected rows}\label{larger}
+
+Instead of prescribing the addresses of the replacements,
+allow any of $29$ variants on $16$ tokens, given as pairs
+of a token number and a list of paths in \scr{catalogue.json}.
+At each cell of each of the $419$ original rows of $\mathcal B$
+allow either the unchanged token or any of its listed variants,
+independently of the other cells. Keep the original star
+positions. Index the variants by $126,\ldots,154$ in file order.
+Sort the resulting six-tuples of indices lexicographically and
+remove repetitions. There are $9841$ vertices. The starting
+set here consists of the chosen rows of $\mathcal B$.
+
+Use the conflict graph in which a pair of distinct vertices
+is adjacent if none of the six columns gives a separating
+comparison. Test the same syntactic rules as for $\mathcal C$.
+A variant is rebuilt using the cuts of the original unions.
+The only parity labels used are those of the original
+expressions, including unchanged subexpressions identified by
+the same key. This convention fixes the graph, which has
+$1\,166\,258$ edges. Write $W_r(x)$ for the polynomial of
+the templates represented by vertex $r$. The $419$ rows
+of $\mathcal C$ occur among the vertices. Call their set $I$.
+
+\begin{theorem}\label{extended-menu}
+Use the operations of Theorem~\ref{histories} with this new
+graph. At each step allow arbitrary correlated families of
+histories satisfying the same witness test. Within this
+construction the supremum of rates is exactly $\mu$.
+No code of positive finite length attains it.
+\end{theorem}
+\begin{proof}
+We first show that nonnegative real prices $y_j$ on a list
+of cliques $C_j$ satisfy
+\begin{equation}\label{more-prices}
+       \sum_{j:r\in C_j}y_j\ge W_r(\mu),
+       \qquad \sum_j y_j=\mu^{350}.
+\end{equation}
+The certificate \scr{prices.json} gives $2968$ cliques
+and $2968$ distinct vertices $T$ including $I$.
+Verify every clique by testing all its pairs in the
+conflict graph, and verify that it contains exactly one
+member of $I$. There are $130\,849$ memberships and
+the largest clique on this list has $238$ members.
+
+Define the prices by equality in the first part of
+\eqref{more-prices} at $r\in T$. We specify the arithmetic
+test for existence and signs because the prices depend on
+an algebraic root. The matrix has entries
+$\mathbf 1_{\{r\in C_j\}}$ for $r\in T$. The program
+\scr{audit/catalogue.py} eliminates one row and one
+column at each step, finding $2968$ nonzero pivots.
+This proves that the system has a unique real solution.
+For the right hand sides, use the bracket
+$A/B<\mu<(A+1)/B$ of Proposition~\ref{inner-count}.
+For each exponent $h$ bound $10^{80}\mu^h$ by
+\[
+       \left\lfloor {10^{80}A^h}/{B^h}\right\rfloor ,
+       \qquad
+       \left\lceil {10^{80}(A+1)^h}/{B^h}\right\rceil .
+\]
+Sum with the nonnegative integer coefficients of $W_r$.
+In elimination keep all matrix entries integral. Multiply
+rows by integers before subtracting a multiple of the pivot
+row, interchanging interval endpoints at a negative multiplier.
+When dividing by a positive common divisor, round the lower
+endpoint down and the upper one up. Do the same in back
+substitution, using positive pivots after row sign changes.
+Thus all intervals enclose the true values by induction.
+
+Every lower price endpoint is nonnegative. At each of the
+$6873$ vertices outside $T$ the sum of the lower endpoints
+covers the upper endpoint of $10^{80}W_r(\mu)$.
+At vertices of $T$ we have equality by definition.
+Summing just over $I$ counts each price once and gives
+$P_{\mathcal C}(\mu)=\mu^{350}$. This proves \eqref{more-prices}.
+A separate calculation in \scr{audit/prices.py} expresses each
+price as a rational linear combination of the binding weights.
+It checks the total as a polynomial identity after clearing
+the common denominator. For all sign tests it uses the lower
+endpoint for positive terms and the upper endpoint for negative
+terms, with their full rational powers.
+
+Draw a clique with probability $y_j/\mu^{350}$. For each
+of its vertices $r$, choose one template $t$ with probability
+$\mu^{h(t)}/W_r(\mu)$, where $h(t)$ is its number of stars.
+The probability of any specified letter $(r,t)$ is at least
+$\mu^{h(t)-350}$. The argument of Theorem~\ref{histories}
+now bounds every admissible history family by
+$\sum_s\mu^{h(s)-350b(s)}\le1$. All starting codes have rate
+at most $\lambda<\mu$, so induction gives the upper bound.
+Using $\mathcal C$ alone gives the reverse inequality by
+Proposition~\ref{root-prop} and its proof.
+
+Finally $367<\mu^5<368$ and $\mu^5$ satisfies a monic
+integer equation of degree $70$. A rational positive power
+would force equality of the moduli of all conjugates.
+The constant coefficient of $P_{\mathcal C}$ and those of
+degrees $10$ and $15$ are positive. Hence equality in the
+triangle inequality forces the square and cube of each
+conjugate of $\mu^5$ to be positive real. The conjugate
+must equal $\mu^5$. As in Theorem~\ref{menu}, separability
+would imply that $\mu^5$ is an integer, a contradiction.
+\end{proof}
+
+\subsection{A different decomposition}\label{split}
+
+A product of two sums need not be kept in factored form.
+Expanding one sum gives a separate choice of which parts of
+the other sum to retain with each of the new rows. We used
+this operation while searching for a family $\mathcal D$.
+The final certificate uses only a list of products, so it
+does not require a reconstruction of the search history.
+
+The file \scr{forest.json} has $597$ nodes numbered from
+zero. The array \scr{instructions.nodes} gives a rule for
+each node.
+\begin{enumerate}
+\item A \scr{base} leaf selects a seed in the order
+$B,N,A,D,O,H,V$. A leaf \scr{inside} or
+\scr{outside} uses a part of the indicated side code.
+A leaf \scr{star} uses a single free word of the indicated
+positive length divisible by five.
+\item Otherwise the entry is a list of products of earlier
+nodes. All products in one list have the same sequence of
+widths. Take their separated union.
+\end{enumerate}
+The $626$ lists in \scr{instructions.rows} give the final
+products, with widths $(40,80,55,40,80,55)$.
+This description is independent of the paths of
+Section~\ref{larger}.
+
+\begin{proposition}\label{split-count}
+The polynomial $P_{\mathcal D}$ of this separated family
+has $35$ nonzero coefficients at
+$h=0,10,15,\ldots,175$.
+For the positive solution $\nu$ of $x^{350}=P_{\mathcal D}(x)$,
+\[
+ \begin{aligned}
+     \nu&>\SplitLow,\\
+     \nu&<\SplitHigh .
+ \end{aligned}
+\]
+Then $\Theta(C_7)\ge\nu>\mu$.
+\end{proposition}
+\begin{proof}
+Mark the pure-parity leaves $N,A,D$ with $0,1,1$.
+A product of pure parts has their sum of parities modulo two.
+Mark a union only when every summand has the same known
+parity. No star receives a parity. With these rules
+Lemma~\ref{sound} applies also to the new products, since
+a pure even word lies in the specified even part of the
+seed power. In particular every comparison against an
+outside part by this rule is valid. Check every internal
+union in order, requiring for each pair a witness in
+at least one common column. There are $1566$ such pairs.
+Among the $\binom{626}{2}=195625$ final pairs the counts
+by the first witnessing column are
+\[
+       88073,\quad61268,\quad32123,\quad7846,\quad3675,\quad2640 .
+\]
+This verifies separation of every pair of templates,
+including those within a single product.
+
+Multiplying and summing the polynomials at the same nodes
+gives the coefficients in \scr{result.coefficients}.
+For the two stated endpoints the integer residual of
+Proposition~\ref{inner-count}, with $P_{\mathcal D}$ in
+place of $P_{\mathcal C}$, again has signs $+,-$.
+The calculations in \scr{forest.py} and \scr{audit/cubes.py}
+give these tests by separate implementations.
+Apply Proposition~\ref{root-prop} and compare the intervals.
+\end{proof}
+
+One can see where the new selection leaves the class of
+Theorem~\ref{extended-menu} already in a single block.
+Since $P_{\mathcal D}(x)/x^{350}$ decreases strictly and
+$\nu>\mu$, we have $P_{\mathcal D}(\mu)/\mu^{350}>1$.
+The history inequality at $\mu$ rules this out for every
+admissible selection in a block, even with individual
+templates omitted from rows.
+
+\subsection{Explicit lengths and counts}\label{longer-counts}
+
+For $\mathcal E$ equal to $\mathcal C$ or $\mathcal D$ write
+$F^{\mathcal E}_n$ for \eqref{eq:sequence} using the coefficients
+of $P_{\mathcal E}$ and $D=70$. Define
+\[
+\begin{aligned}
+ q_{\mathcal C}&=\InnerCut,\\
+ q_{\mathcal D}&=\SplitCut .
+\end{aligned}
+\]
+The integer tests of \eqref{growthtest} hold separately
+with these coefficients and parameters, using
+$L=10^{32}$, $E=2L$. Lemma~\ref{growthlemma} gives
+\[
+   (F^{\mathcal C}_E)^{1/(5E)}>q_{\mathcal C}>\lambda,\qquad
+   (F^{\mathcal D}_E)^{1/(5E)}>q_{\mathcal D}>\mu .
+\]
+For example, every code of size $K$ in $e>0$ letters
+allowed by Theorem~\ref{extended-menu} satisfies
+$K\le\mu^e<q_{\mathcal D}^e$. Thus the single code of size
+$F^{\mathcal D}_E$ satisfies $(F^{\mathcal D}_E)^e>K^{5E}$.
+This comparison includes arbitrary correlations and
+variable lengths within that theorem.
+
+We also computed much smaller witnesses. Let $Y^{\mathcal C}$
+and $Y^{\mathcal D}$ denote the first and second extensions of
+the maximum in Section~\ref{practical}. In the first, allow
+also the recurrence of $\mathcal C$ at each eligible step.
+In the second, allow all four recurrences. For ties give
+preference to a larger product length, then to the first
+recurrence in the order $\mathcal A,\mathcal B,\mathcal C,
+\mathcal D$. Every choice at index $n$ uses smaller indices.
+Thus the proof by induction of cardinality and separation
+applies verbatim.
+
+\begin{proposition}\label{finite-split}
+The following are strict lower endpoints for the indicated
+rates. Each rate is less than the displayed endpoint plus
+$10^{-36}$.
+\[
+\begin{array}{c|r|l}
+  \text{family}&5n&\text{lower endpoint for }(Y^{\mathcal E}_n)^{1/(5n)}
+  \\ \hline
+  \mathcal C,\mathcal D&700&\NewSeven\\
+  \mathcal C&7000&\CrossSeven\\
+  \mathcal C&42000&\NewLong\\
+  \mathcal D&42000&\BestLong
+\end{array}
+\]
+The first $n>0$ for which $Y^{\mathcal C}_n>\lambda^{5n}$
+is $n=1400$.
+\end{proposition}
+\begin{proof}
+Use the maximum of the specified integers, as implemented
+in \scr{finite.py}. The files \scr{extended.json} and
+\scr{split.json} give all selected operations and both
+$71584$-bit counts in full. The reverse calculation in
+\scr{audit/recurrence.py} uses only the selected operations,
+as in Section~\ref{practical}. For each $K=Y_n^{\mathcal E}$
+and printed endpoint $a/b$ compare
+\[
+                  a^{5n}<K b^{5n}<(a+1)^{5n}.
+\]
+The calculation in \scr{bounds.py} uses repeated squaring
+with outward rounding at scale $10^{66}$ to verify both
+strict inequalities. To check the first crossing, start
+with $1$ and successively multiply by the fifth power of
+each endpoint in \eqref{eq:main-interval}. Round the lower
+product down and the upper product up to multiples of
+$10^{-54}$. Through step $1399$ the count is below the
+lower bound, and at step $1400$ it exceeds the upper bound.
+This locates the first crossing in this sequence.
+\end{proof}
+
+The larger count at $42000$ has SHA-256 digest
+\[
+          \begin{array}{l}\SplitHash\end{array}
+\]
+on the unsigned big-endian bytes with no leading zero
+byte. The comparison $Y^{\mathcal D}_{8400}>
+(Y^{\mathcal D}_{140})^{60}$ is a direct integer test.
+The rate in the last row of the table is still less than
+$\mu$. Its significance is the size of the available
+finite code, whereas Proposition~\ref{split-count} uses
+an entire sequence of codes.

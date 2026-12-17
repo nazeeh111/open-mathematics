@@ -84,7 +84,11 @@ def main():
                   'public_comparisons','reported_comparison','short_comparisons',
                   'fine_bracket','fine_lower','gap_units',
                   'short_interval','root_interval','short_code','beats_placement','short_cut',
-                  'template_family','capacity_from_templates','recursive_lower','explicit_comparison','current_gap')
+                  'template_family','capacity_from_templates','recursive_lower','explicit_comparison','template_gap',
+                  'Refined.root_interval','Refined.improved_cut','Refined.gap',
+                  'refined_family','refined_cut','refined_lower','refined_finite',
+                  'Forest.root_interval','Forest.improved_cut','Forest.gap',
+                  'forest_family','forest_cut','forest_lower','forest_finite')
     where=WORK.with_name('lean-compact') if args.compact else WORK
     if args.placement:
         where=WORK.with_name('lean-placement')

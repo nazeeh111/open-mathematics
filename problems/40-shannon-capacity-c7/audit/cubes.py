@@ -182,6 +182,155 @@ def ordered_contacts(doc):
         print('ordered contacts',a,b,len(left)*len(right),hits,flush=True)
     return links
 
+
+def forest_check(doc,mass,depth,parity,special,hit,merge):
+    instructions=doc['instructions']
+    result=doc['result']
+    names=[]
+    pairs=0
+    for index,step in enumerate(instructions['nodes']):
+        if type(step[0])==str:
+            op,v=step
+            if op=='star':
+                assert type(v)==int and 0<v<350 and v%5==0
+                key=('forest-hole',v)
+                depth[key]=v//5
+                parity[key]=None
+                special[key]=key
+                mass[key]=1<<(1024*(v//5))
+            elif op=='base':
+                assert type(v)==int and v in range(7)
+                key=('seed','BNADOHV'[v])
+            else:
+                assert op in ('inside','outside') and (op,v) in special
+                key=(op,v)
+        else:
+            assert all(all(type(i)==int and 0<=i<len(names) for i in row) for row in step)
+            rows=[tuple(names[i] for i in row) for row in step]
+            w=sum(depth[z] for z in rows[0])
+            key=merge(('forest-state',index),w,rows)
+            pairs+=comb(len(rows),2)
+        names.append(key)
+    outer=instructions['rows']
+    assert len(names)==result['nodes'] and len(outer)==result['rows']
+    assert pairs==result['internal_pairs']
+    assert all([depth[names[i]] for i in row]==[8,16,11]*2 for row in outer)
+    ids=sorted(set(chain.from_iterable(outer)))
+    items=[names[i] for i in ids]
+    assert all(0<=i<len(names) for i in ids)
+    tab=[bytes(int(depth[x]!=depth[y] or hit(x,y)) for y in items) for x in items]
+    assert tab==[bytes(r) for r in zip(*tab)]
+    full=inspectpairs(tab,[[ids.index(x) for x in row] for row in outer])
+    assert full==result['histogram'] and sum(full)==comb(len(outer),2)
+    price=sum(prod(mass[names[i]] for i in row) for row in outer)
+    coeff=[]
+    while price:
+        price,z=divmod(price,1<<1024)
+        coeff.append(z)
+    assert sum(coeff)<=7**350<1<<1024 and len(coeff)<=70
+    assert {str(5*h):str(z) for h,z in enumerate(coeff) if z}==result['coefficients']
+    def margin(v,q):
+        s=-1
+        for k in range(69,-1,-1):
+            s=s*v**5+q**(350-5*k)*(coeff[k] if k<len(coeff) else 0)
+        return s
+    v=int(result['lower'].replace('.',''))
+    assert margin(v,10**36)>0>margin(v+1,10**36)
+    q=v//10**6
+    assert 10**32*margin(q,10**30)>=70*q**350
+    assert 367*10**150<=q**5 and (10**32+70)*q**350 <= 2*10**32*(367*10**150)**70
+    print('PASS forest',result['lower'],'graph',len(names),len(outer),'terms',len(result['coefficients']),
+          'outer histogram',full,'internal',pairs,flush=True)
+
+
+def nested_check(base,cert,mass,depth,parity,special,expands,codes,hit,merge):
+    # Evaluate the generating polynomial at 2^1024 per five free
+    # positions. At most 7^350 separated templates can occur at all
+    # because filling every hole with 0 embeds them in ordinary words.
+    bits=1024
+    radix=1<<bits
+    assert 7**350<radix
+    def hole(w):
+        key=('hole',w)
+        if key not in mass:
+            mass[key]=radix**w
+            parity[key]=None
+            special[key]=key
+            depth[key]=w
+        return key
+    instructions=base['instructions']['rows']
+    rows=[[hole(w) if a==-1 else codes[a] for w,a in zip((8,16,11)*2,r,strict=True)]
+          for r in instructions]
+    covered=set()
+    stats=Counter()
+    def prune(t,paths):
+        if not paths:return t
+        if () in paths:
+            assert len(paths)==1 and t in special and t[0] in {'inside','outside'}
+            stats[t[0]]+=1
+            return hole(depth[t]) if t[0]=='inside' else None
+        assert t in expands
+        branches=expands[t]
+        for index in paths:
+            i,j=index[0]
+            assert i in range(len(branches)) and j in range(len(branches[i]))
+        selected=[]
+        for i,r in enumerate(branches):
+            z=tuple(prune(x,{p[1:] for p in paths if p[0]==(i,j)}) for j,x in enumerate(r))
+            if None not in z:selected.append(z)
+        if not selected:return None
+        stats['nodes']+=1
+        stats['internal_pairs']+=comb(len(selected),2)
+        return merge(('nested',stats['nodes']),depth[t],selected)
+    for j,k,paths,use in cert['instructions']:
+        assert type(j)==type(k)==int and j in range(6) and k in range(len(codes))
+        ops=set()
+        for p in paths:
+            assert p and len(p)%2==0 and all(type(x)==int and x>=0 for x in p)
+            ops.add(tuple(zip(p[::2],p[1::2],strict=True)))
+        assert len(ops)==len(paths) and ops and use
+        v=prune(codes[k],ops)
+        assert v is not None
+        for i in use:
+            assert type(i)==int and i in range(len(rows)) and (i,j) not in covered
+            assert instructions[i][j]==k
+            covered.add((i,j))
+            rows[i][j]=v
+    assert all([depth[x] for x in t]==[8,16,11]*2 for t in rows)
+    kinds=list(dict.fromkeys(chain.from_iterable(rows)))
+    ids={x:i for i,x in enumerate(kinds)}
+    relation=[bytes(depth[x]!=depth[y] or hit(x,y) for y in kinds) for x in kinds]
+    assert relation==[bytes(c) for c in zip(*relation)]
+    count=inspectpairs(relation,[tuple(ids[x] for x in t) for t in rows])
+    assert sum(count)==comb(len(rows),2)
+    val=sum(prod(mass[i] for i in r) for r in rows)
+    coeff=[]
+    while val:
+        val,c=divmod(val,radix)
+        coeff.append(c)
+    assert len(coeff)<=70 and sum(coeff)<=7**350
+    result=cert['result']
+    assert {str(5*i):str(c) for i,c in enumerate(coeff) if c}==result['coefficients']
+    def f(n,b):
+        a=n**5
+        z=b**5
+        y=-1
+        for i in range(1,71):
+            y=y*a+z**i*(coeff[70-i] if len(coeff)>70-i else 0)
+        return y
+    u=int(result['lower'].replace('.',''))
+    assert f(u,10**36)>0>f(u+1,10**36)
+    x=u//10**6
+    y=10**30
+    assert x*10**6>int(base['result']['renewal']['lower'].replace('.',''))+1
+    assert x**5>=367*y**5
+    assert 10**32*f(x,y)>=70*x**350
+    assert (10**32+70)*x**350<=2*10**32*(367*y**5)**70
+    print('nested',len(rows),'rows changed cells',len(covered),'labels',len(kinds),'stats',dict(stats),
+          'histogram',count,flush=True)
+    print('PASS nested',result['lower'],'terms',sum(bool(x) for x in coeff),flush=True)
+
+
 def reconstruct(sides,switches=(),variants=None,links=(),copies=(),templates=None):
     if switches:
         assert tuple(map(len,[seed['N'],seed['A'],seed['D']]))==(322,19,26)
@@ -209,7 +358,7 @@ def reconstruct(sides,switches=(),variants=None,links=(),copies=(),templates=Non
     @lru_cache(maxsize=None)
     def hit(p,q):
         assert depth[p]==depth[q]
-        if mass[p]*mass[q]==0: return False
+        if not mass[p] or not mass[q]: return False
         if p==q: return True
         if {parity[p],parity[q]}=={0,1}: return False
         if p in special or q in special:
@@ -371,6 +520,9 @@ def reconstruct(sides,switches=(),variants=None,links=(),copies=(),templates=Non
     size=sum(prod(mass[codes[i]] for i in r) for r in rows)
     if templates:
         first,second=templates
+        forest_check(read(data/'forest.json'),mass,depth,parity,special,hit,merge)
+        nested_check(second,read(data/'interior.json'),mass,depth,parity,special,
+                     expands,codes,hit,merge)
         assert first['instructions']['filler175']==second['instructions']['filler175']
         direct=inspect_templates(first,sides,depth,mass,codes,mat)
         assert direct**700>size**350

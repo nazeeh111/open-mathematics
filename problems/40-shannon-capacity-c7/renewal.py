@@ -20,13 +20,28 @@ def scaled(coeff, value, base):
 
 def bracket(coeff, digits=36):
     base = 10**digits
-    a,b = 3*base, 4*base
-    while a+1 < b:
-        m = (a+b)//2
-        if scaled(coeff,m,base)>m**WIDTH:
-            a = m
-        else:
-            b = m
+    # Use a low-precision real calculation only to suggest a starting
+    # point. The two signs are checked by integer arithmetic below.
+    from decimal import Decimal, localcontext
+    with localcontext() as ctx:
+        ctx.prec = digits+15
+        q = Decimal('3.26')
+        for _ in range(20):
+            weights = [(WIDTH-h,Decimal(c)/q**(WIDTH-h)) for h,c in coeff.items()]
+            error = sum(y for k,y in weights)-1
+            if abs(error)*base < Decimal('0.000001'):
+                break
+            q += q*error/sum(k*y for k,y in weights)
+        a = int(q*base)
+    b = a+1
+    if scaled(coeff,a,base)<=a**WIDTH or scaled(coeff,b,base)>=b**WIDTH:
+        a,b = 3*base, 4*base
+        while a+1 < b:
+            m = (a+b)//2
+            if scaled(coeff,m,base)>m**WIDTH:
+                a = m
+            else:
+                b = m
     check(a**WIDTH < scaled(coeff,a,base) and scaled(coeff,b,base) < b**WIDTH,
           'root bracket')
     return str(a)[0]+'.'+str(a)[1:]

@@ -69,10 +69,9 @@ def calculate(places=36):
     # the two integers divided by precision enclose the true product.
     # This is much smaller than a full 1.5-million-digit power.
     precision=10**(places+30)
-    def power(a):
+    def power(a,n):
         x=y=a*(precision//scale)
         l=h=precision
-        n=pn
         while n:
             if n&1:
                 l,h=l*x//precision,(h*y+precision-1)//precision
@@ -80,8 +79,25 @@ def calculate(places=36):
             if n:
                 x,y=x*x//precision,(y*y+precision-1)//precision
         return l,h
-    y=lower_grid(lambda p:power(p)[1]<ps*precision,3*scale,7*scale//2)
-    check(power(y)[1] < ps*precision < power(y+1)[0],'large finite interval')
+    def large_integer(size,d):
+        cut=lower_grid(lambda p:power(p,d)[1]<size*precision,3*scale,7*scale//2)
+        check(power(cut,d)[1]<size*precision<power(cut+1,d)[0],'large finite interval')
+        return cut
+    y=large_integer(ps,pn)
+    extra_finite=read(DATA/'extended.json')
+    s700=codefloor(dict(M=extra_finite['size700'],dimension=700))
+    cross=extra_finite['crossing']
+    s7=large_integer(int(cross['M_hex'],16),cross['dimension'])
+    s42=large_integer(int(extra_finite['M_hex'],16),extra_finite['dimension'])
+    deep=read(DATA/'interior.json')['result']
+    w=int(bracket({int(k):int(v) for k,v in deep['coefficients'].items()},places).replace('.',''))
+    last=read(DATA/'forest.json')['result']
+    nu=int(bracket({int(k):int(v) for k,v in last['coefficients'].items()},places).replace('.',''))
+    four=read(DATA/'split.json')
+    last700=codefloor(dict(M=four['size700'],dimension=700))
+    last42=large_integer(int(four['M_hex'],16),four['dimension'])
+    check(h<s700<y and z<s7<s42<w<nu<t,'refined bounds')
+    check(s700<=last700 and s42<last42<nu,'finite split bounds')
     check(pn==42000 and ps>int(concrete['size700'])**60 and
           int(concrete['size700'])>int(direct['M'])**2>m,'finite powers')
     check(a<j<h<y<z<t,'order of endpoints')
@@ -94,13 +110,20 @@ def calculate(places=36):
         floor=codefloor(r0)
         comparisons.setdefault(name,{'rate':interval(floor)})
         comparisons[name]['gain_from_templates']=interval(z-floor-1,2)
-    return {'template_root':interval(z),'length_350':interval(j),
+        comparisons[name]['gain_from_refinement']=interval(w-floor-1,2)
+        comparisons[name]['gain_from_split']=interval(nu-floor-1,2)
+    return {'forest_root':interval(nu),'gain_over_refinement':interval(nu-w-1,2),
+            'length_700_split':interval(last700),'length_42000_split':interval(last42),
+            'refined_root':interval(w),'template_root':interval(z),
+            'gain_over_template_root':interval(w-z-1,2),
+            'length_700_extended':interval(s700),'length_7000_extended':interval(s7),
+            'length_42000_extended':interval(s42),'length_350':interval(j),
             'length_700_refilled':interval(h),'length_42000':interval(y),
-            'gain_over_prior_700':interval(z-a-1,2),
+            'gain_over_prior_700':interval(nu-a-1,2),
             'prior_code_rate':interval(a),'comparisons':comparisons,'comparator_rate':interval(b),
             'first_code_rate':interval(c),'prior_gain_over_first':interval(a-c-1,2),
-            'lovasz':interval(t),'gain_over_casey':interval(z-b-1,2),
-            'remaining_interval_width':interval(t-z-1,2)}
+            'lovasz':interval(t),'gain_over_casey':interval(nu-b-1,2),
+            'remaining_interval_width':interval(t-nu-1,2)}
 
 
 if __name__=='__main__':

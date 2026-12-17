@@ -16,16 +16,23 @@ def resources(result, sides):
             70:int(result['M'])}
 
 
-def begin(result, sides, n, restart):
+def begin(result, sides, n, restart, interior=None, forest=None):
     """Return cardinalities and choices for every length up to n blocks.
 
     Zero applies the direct family's recurrence, -1 applies the second
-    recurrence. A positive j takes a j-block factor and a shorter code.
+    recurrence, -2 the family with free positions inside tokens,
+    and -3 the split family.
+    A positive j takes a j-block factor and a shorter code.
     """
     check(type(n) is int and n>=0,'number of blocks')
     available=resources(result,sides)
     choices_of_template=[{int(h)//5:int(v) for h,v in t['renewal']['coefficients'].items()}
                          for t in (result,restart)]
+    if interior is not None:
+        choices_of_template.append({int(h)//5:int(v) for h,v in interior['coefficients'].items()})
+    if forest is not None:
+        check(interior is not None,'split schedule requires all preceding families')
+        choices_of_template.append({int(h)//5:int(v) for h,v in forest['coefficients'].items()})
     sizes,choices=[1],[None]
     for i in range(1,n+1):
         opts=[]
@@ -57,9 +64,69 @@ def record(result, base, restart, n=8400):
                 families=''.join(str(-i) for i in choices[140:]))
 
 
+def extended(result, base, restart, interior, n=8400):
+    """Maximize over all three recursions. Bracket the earlier root to
+    locate the first improvement along this specific finite sequence.
+    """
+    check(n==8400,'materialized endpoint')
+    sizes,choices=begin(result,base['side_counts'],n,restart,interior)
+    x=int(restart['renewal']['lower'].replace('.',''))
+    unit=10**36
+    scale=10**54
+    lo=hi=scale
+    numerator,denominator=x**5,unit**5
+    upper=(x+1)**5
+    first=None
+    for i,v in enumerate(sizes[1:],1):
+        lo=lo*numerator//denominator
+        hi=(hi*upper+denominator-1)//denominator
+        if v*scale>hi:
+            first=i
+            break
+        check(v*scale<lo,'ambiguous comparison in finite sequence')
+    check(first is not None,'no higher rate')
+    word=sizes[n]
+    check(word>int(read(DATA/'finite.json')['M_hex'],16),'improved finite endpoint')
+    raw=word.to_bytes((word.bit_length()+7)//8,'big')
+    return dict(dimension=n*5, bits=word.bit_length(), M_hex=raw.hex(),
+                sha256=sha256(raw).hexdigest(), size700=str(sizes[140]),
+                crossing=dict(dimension=first*5,M_hex=hex(sizes[first])[2:]),
+                first_choices=choices[1:140],
+                families=''.join(str(-i) for i in choices[140:]))
+
+
+def split(n=8400):
+    """Exact size and policy with the split family available as well."""
+    check(n==8400,'materialized length')
+    inputs=[read(DATA/(name+'.json'))['result'] for name in
+            ('direct','templates','interior','forest')]
+    direct, restart, interior, forest=inputs
+    sizes,choices=begin(direct,read(DATA/'verified.json')['side_counts'],n,
+                        restart,interior,forest)
+    old=read(DATA/'extended.json')
+    check(sizes[140]>=int(old['size700']) and sizes[n]>int(old['M_hex'],16),
+          'previous finite counts')
+    check(sizes[n]>sizes[140]**60,'improvement on 700 coordinates')
+    def record(i):
+        v=sizes[i]
+        data=v.to_bytes((v.bit_length()+7)//8,'big')
+        return dict(dimension=5*i,bits=v.bit_length(),sha256=sha256(data).hexdigest(),
+                    M_hex=data.hex())
+    return dict(**record(n),size700=str(sizes[140]),first_choices=choices[1:140],
+                families=''.join(str(-i) for i in choices[140:]))
+
+
 if __name__=='__main__':
     result=read(DATA/'direct.json')['result']
     out=record(result,read(DATA/'verified.json'),read(DATA/'templates.json')['result'])
     check(out==read(DATA/'finite.json'),'finite certificate')
     print(out['dimension'],out['bits'],out['sha256'])
     print('length 700',out['size700'])
+    new=extended(result,read(DATA/'verified.json'),read(DATA/'templates.json')['result'],
+                 read(DATA/'interior.json')['result'])
+    check(new==read(DATA/'extended.json'),'extended certificate')
+    print('extended',new['dimension'],new['bits'],new['sha256'])
+    print('first crossing in this sequence',new['crossing']['dimension'])
+    last=split()
+    check(last==read(DATA/'split.json'),'split certificate')
+    print('split',last['dimension'],last['bits'],last['sha256'])

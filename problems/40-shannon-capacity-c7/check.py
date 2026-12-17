@@ -182,6 +182,133 @@ def template_tests(enc,public,rng):
     print('direct and recursive encoders, rejection controls and',total_pairs,'sampled message pairs')
 
 
+def refinement_tests(enc,rng):
+    from interior import validate
+    from renewal import scaled
+    g=enc.g
+    doc=read(DATA/'interior.json')
+    rec=doc['result']
+    check(rec==enc.refinement,'encoder refinement')
+    check((rec['edits'],rec['paths'],rec['uses'],rec['cells'],rec['changed_rows'])==
+          (20,148,2538,394,277),'placement totals')
+    check(len(rec['coefficients'])==25 and rec['pairs']==87571,'counts')
+    check(g.interior_mass==sum(x*367**(d//5) for d,x in g.interior_coeff.items()),
+          'concrete internal filling')
+    a,b=map(int,(rec['numerator'],rec['scale']))
+    check(scaled(g.template_coeff,a,b)<a**350<scaled(g.interior_coeff,a,b),
+          'order of the two roots')
+    expected=(int(rec['lower'].replace('.',''))+1)
+    check(scaled(g.interior_coeff,expected,10**36)<expected**350,'root upper endpoint')
+    # An address must end at an eligible leaf and name the right token.
+    for kind in ('bad path','repeat cell','wrong token','bad coefficient'):
+        bad=deepcopy(doc)
+        change=bad['instructions'][0]
+        if kind=='bad path':change[2][0][0]=10**6
+        if kind=='repeat cell':change[3].append(change[3][0])
+        if kind=='wrong token':change[1]=-1
+        if kind=='bad coefficient':bad['result']['coefficients']['10']='0'
+        reject(validate,g,bad)
+    validate(g,doc)
+    check(len(g.rows)==len(enc.ends),'unchanged graph after controls')
+    samples=0
+    def test(n,practical,extra=()):
+        nonlocal samples
+        sizes,choices=enc.schedule(n,practical,True)
+        size=sizes[n]
+        emit=lambda k:enc.generated(n,k,practical=practical,refined=True)
+        reject(emit,size)
+        reject(emit,-1)
+        ranks={0,size-1,size//2,*extra}
+        ranks.update(rng.randrange(size) for _ in range(4 if n>1000 else 13))
+        words=[emit(k) for k in sorted(ranks)]
+        check(all(len(w)==5*n and all(0<=t<7 for t in w) for w in words),'output alphabet')
+        for x,y in combinations(words,2):
+            check(any((a-b)%7 in {2,3,4,5} for a,b in zip(x,y,strict=True)),'output collision')
+            samples+=1
+    # Both sides of every layer transition, including endpoints where
+    # a large number of continuations share exactly the same history.
+    ns=140
+    sizes,_=enc.schedule(ns,False,True)
+    boundary=set()
+    end=0
+    for _,h,c in enc.parts[-2]:
+        start=end
+        end+=c*sizes[ns-70+h]
+        boundary.update(k for t in (start,end) for k in (t-1,t) if 0<=k<sizes[ns])
+    check(end==sizes[ns] and sizes[70]==g.interior_mass,'sum of ranks')
+    for n in (0,1,69,70,71,ns,213):
+        test(n,False,boundary if n==ns else ())
+    saved=read(DATA/'extended.json')
+    sizes,picks=enc.schedule(8400,True,True)
+    new=saved['crossing']
+    check(sizes[140]==int(saved['size700']) and sizes[8400]==int(saved['M_hex'],16)
+          and sizes[new['dimension']//5]==int(new['M_hex'],16),'extended ranks')
+    check(picks[1:140]==saved['first_choices'] and
+          ''.join(str(-x) for x in picks[140:])==saved['families'],'policy')
+    for n in (70,140,new['dimension']//5,8400):test(n,True)
+    print('PASS',rec['lower'],'internal template family and',samples,
+          'additional sampled pairs',flush=True)
+
+
+
+def split_tests(enc,rng):
+    """Check the self-contained split expression, then test its rank cuts."""
+    from forest import test
+    from renewal import scaled
+    doc=read(DATA/'forest.json')
+    rec=doc['result']
+    enc.attach_forest()
+    g=enc.g
+    check(enc.forest==rec and len(g.rows)==len(enc.ends),'expression attached')
+    check((rec['nodes'],rec['rows'],rec['internal_pairs'],rec['histogram'])==
+          (597,626,1566,[88073,61268,32123,7846,3675,2640]),'split pair totals')
+    check(len(g.forest_coeff)==35 and g.forest_mass==sum(c*367**(h//5)
+          for h,c in g.forest_coeff.items()),'split support')
+    a=int(rec['lower'].replace('.',''))
+    b=10**36
+    check(scaled(g.interior_coeff,a,b)<a**350<scaled(g.forest_coeff,a,b)
+          and scaled(g.forest_coeff,a+1,b)<(a+1)**350,'split rate')
+    for kind in ('zero','missing','cycle','repeated','profile'):
+        altered=deepcopy(doc)
+        nodes=altered['instructions']['nodes']
+        rows=altered['instructions']['rows']
+        if kind=='zero':nodes[0]=['star',0]
+        if kind=='missing':nodes.append(['base',0])
+        if kind=='cycle':nodes[3][0][0]=3
+        if kind=='repeated':nodes[3][1]=nodes[3][0][:]
+        if kind=='profile':altered['result']['lower']='3'
+        reject(test,altered,g.sides,g.links,enc.refinement)
+
+    witness=read(DATA/'split.json')
+    sizes,choices=enc.schedule(8400,True,forest=True)
+    check(sizes[8400]==int(witness['M_hex'],16) and sizes[140]==int(witness['size700']),
+          'split cardinalities')
+    check(choices[1:140]==witness['first_choices'] and
+          ''.join(str(-i) for i in choices[140:])==witness['families'],'split policy')
+    count=0
+    for n,practical in [(0,False),(69,False),(70,False),(71,False),(140,False),
+                         (211,False),(140,True),(8400,True)]:
+        sizes,choices=enc.schedule(n,practical,forest=True)
+        size=sizes[n]
+        emit=lambda i:enc.generated(n,i,practical=practical,forest=True)
+        reject(emit,-1)
+        reject(emit,size)
+        samples={0,size//2,size-1}
+        samples.update(rng.randrange(size) for _ in range(4 if n>1000 else 9))
+        if not practical and n in (70,140):
+            interval=0
+            for _,h,c in enc.parts[-3]:
+                interval+=c*sizes[n-70+h]
+                if interval<size:samples.update([interval-1,interval])
+            check(interval==size and sizes[70]==g.forest_mass,'split rank boundaries')
+        words=[emit(i) for i in sorted(samples)]
+        check(all(len(w)==5*n and all(0<=d<7 for d in w) for w in words),'split alphabet')
+        for x,y in combinations(words,2):
+            check(any((a-b)%7 in (2,3,4,5) for a,b in zip(x,y,strict=True)),'split collision')
+            count+=1
+    print('PASS split expression',rec['lower'],'and',count,'sampled pairs',flush=True)
+
+
 def main():
     doc = read(DATA / "code.json.gz")
     report = verify(*unpack(doc), doc["M"], doc["lower"], doc["switches"],
@@ -348,6 +475,8 @@ def main():
     for x,y in combinations(words,2):
         check(any((a-b)%7 in {2,3,4,5} for a,b in zip(x,y,strict=True)), "encoder sample")
     template_tests(enc,old,rng)
+    refinement_tests(enc,rng)
+    split_tests(enc,rng)
     print("PASS",report["lower"],"full implicit separation, cross powers, orientation and",
           len(words),"sampled messages")
 

@@ -18,7 +18,19 @@ The [counting proof](matching/count.tex) constructs finite witnesses of sizes $M
 
 The all-powers upper bound is [Lovász's](https://doi.org/10.1109/TIT.1979.1055985). The width of the interval is less than $0.058816755534095392733208298072381372$. The marked constructions have written proofs and exact executable checks. [Lean](lean/Matching.md) checks the final integer inequalities from expanded sums and the conversion and comparison lemmas. The [end-to-end Lean proof](lean/) covers a weaker construction and the upper comparison.
 
-## Earlier partial-word construction
+## Recursive constructions with explicit finite counts
+
+The strongest [fully formalized recurrence](lean/Acceptance.lean) gives
+```math
+3.258844060341716166798882686746053264<\nu\le\Theta(C_7).
+```
+Its [626 products](data/forest.json) of partial words have 35 possible numbers of free letters. The [two](forest.py) [checks](audit/cubes.py) test all 1,566 internal comparisons and 195,625 pairs of final products. The recurrence fills the free positions in order and appends any remaining letters.
+
+There is a sharp smaller bound for the [9,841 choices](data/catalogue.json) obtained by changing parts of the earlier tokens. Even allowing correlated selections across different numbers of blocks, the supremum in the [specified family](paper/refinement.tex) is $\mu$, with
+$3.258843913533550607216248053975941481<\mu<3.258843913533550607216248053975941482$.
+No finite member attains it. The [clique weights](data/prices.json) certify the converse by [interval elimination](audit/catalogue.py) and [exact polynomial substitution](audit/prices.py). The 626 products exceed $\mu$ by changing the decomposition itself. Both rates lie below the matching construction.
+
+### First recurrence
 
 The previous bound $3.258841489579493979977208186164590585<\lambda\le\Theta(C_7)$ uses [419 products of partial words](data/templates.json). A free position can carry part of a shorter code because every two different partial words already separate at a position fixed in both. Filling the free positions and appending the rest gives a recurrence with four nonzero coefficients. Its rate $\lambda$ is the unique positive solution of
 
@@ -37,13 +49,15 @@ There is a matching upper bound for a restricted family. Allow any independent s
 | Length | Rate strictly above | Exact cardinality |
 | ---: | ---: | --- |
 | 350 | 3.258840897299583177688301485614 | $J$ in [direct.json](data/direct.json) |
-| 700 | 3.258840897784406661581523766833 | $Y_{140}$ in [finite.json](data/finite.json) |
-| 42,000 | 3.258841050409713545748281767426 | The 71,584-bit integer $Y_{8400}$ in [finite.json](data/finite.json) |
-| $10^{33}$ | 3.258841489579493979977208186164 | $F_{2\cdot 10^{32}}$ by the [integer recurrence](renewal.py) |
+| 700 | 3.258840898517660345603387492651 | $Y^{\mathcal D}_{140}$ in [split.json](data/split.json) |
+| 42,000 | 3.258843590831198261330967276650 | The 71,584-bit integer $Y^{\mathcal D}_{8400}$ in [split.json](data/split.json) |
+| $10^{33}$ | 3.258844060341716166798882686746 | $F^{\mathcal D}_{2\cdot 10^{32}}$ by the [integer recurrence](forest.py) |
 
-The two families serve different purposes. The [413-product family](data/direct.json) gives the stronger direct filling at length 350. The 419-product family has the larger limiting rate. The [finite construction](finite.py) chooses the larger permitted continuation at each length. A [second program](audit/recurrence.py) recovers both $Y$ values by distributing multiplicities backwards. The indeterminate positions contribute no separation. All $85{,}078$ and $87{,}571$ pairs of products pass the independent six-column test, in addition to the checks within the constituent codes.
+The rows in the table are finite-power gains. The [finite construction](finite.py) maximizes over four recurrences, with all earlier terms already fixed. At length 700 the [third](data/extended.json) and [fourth](data/split.json) versions give the same count. At length 42,000 the fourth is strictly larger. A [second program](audit/recurrence.py) reconstructs each count by distributing multiplicities backwards.
 
-For the very long witness let $F_n=367^n$ for $0\le n<70$, then set
+The first two families serve different purposes. The [413-product family](data/direct.json) gives the stronger direct filling at length 350. The 419-product family has the larger limiting rate. The indeterminate positions contribute no separation. All $85{,}078$ and $87{,}571$ pairs of products pass the independent six-column test, in addition to the checks within the constituent codes.
+
+For the first recurrence let $F_n=367^n$ for $0\le n<70$, then set
 
 ```math
 F_n=c_0F_{n-70}+c_{40}F_{n-62}+c_{80}F_{n-54}+c_{175}F_{n-35}.
@@ -135,14 +149,19 @@ Every rank-49 fitting matrix in dimension three determines an affine cover by bi
 
 ## Verify without search
 
-Run the [two checks for the strongest bound](marks/#run-from-the-parent-problem-directory) first. The following checks cover the earlier recursive construction and finite examples.
+The [matching checks](matching/) cover the strongest bound. The following checks cover the earlier recursive construction and finite examples.
 
 
 Run these commands in this directory using Python 3.11 or later. The certificate and its inputs are included.
 
 ```sh
 python3 -B renewal.py
+python3 -B interior.py
+python3 -B forest.py
 python3 -B check.py
+python3 -IB audit/cliques.py
+python3 -IB audit/catalogue.py
+python3 -IB audit/prices.py
 python3 -B finite.py
 python3 -IB audit/recurrence.py
 python3 -IB audit/menus.py
@@ -154,6 +173,8 @@ python3 -B encode.py 0 1
 python3 -B encode.py --short 0 1
 python3 -B encode.py --blocks 140 0 1
 python3 -B encode.py --finite 8400 0 1
+python3 -B encode.py --forest 140 0 1
+python3 -B encode.py --split 8400 0 1
 mkdir -p .work
 cc -O3 -std=c11 audit/allpairs.c -o .work/allpairs
 python3 -IB audit/cubes.py .work/allpairs
@@ -170,7 +191,7 @@ python3 -IB audit/fixed.py
 
 [Matching coverage](lean/Matching.md) includes 333 declarations on the expanded integer table. The [replay report](lean/matching-audit.json) records no axiom dependencies. The scheduled tree and the derivation of the starting table remain outside the formal proof.
 
-The [Lean 4 entry point](lean/Acceptance.lean) and [independently stated coefficients](lean/Layer.lean) fix the earlier recursive targets. The [audit](lean/acceptance-audit.json) records 404 project modules replayed with `leanchecker` and 31 axiom checks. The proof certifies the direct code, the template recurrence for every length, the finite witness at $10^{33}$, the strict lower cut at 36 decimal places, and the [classical all-powers upper comparison](lean/Upper.lean). It uses only the standard Lean principles listed in the [build instructions](lean/). The optimized $Y$ counts at 700 and 42,000 have separate executable checks.
+The [Lean 4 entry point](lean/Acceptance.lean) and [independently stated coefficients](lean/Layer.lean) fix the earlier recursive targets. The [audit](lean/acceptance-audit.json) records 444 project modules replayed with `leanchecker` and 45 axiom checks. The proof certifies the direct code, all three fixed recurrences, the finite witnesses at $10^{33}$, the strict lower cut at 36 decimal places, and the [classical all-powers upper comparison](lean/Upper.lean). It uses only the standard Lean principles listed in the [build instructions](lean/). The optimized $Y$ counts at 700 and 42,000 have separate executable checks.
 
 The [32-version intermediate](lean/Placement.lean) passed 356 kernel replays and 13 axiom audits. The [smaller intermediate](data/checkpoint.json.gz) passed 107 replays and eleven axiom audits.
 
