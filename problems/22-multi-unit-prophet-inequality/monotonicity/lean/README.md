@@ -20,7 +20,7 @@ Use Lean 4.19.0 and the committed [Lake manifest](lake-manifest.json). Mathlib i
 sh verify.sh
 ```
 
-The script compares the two general data modules with the archived scalar outputs. It also regenerates the one-choice knot data, the 19 two-choice data modules, the 51 three-choice data modules, the 400 coefficients in the large-budget comparison 39 subdivision modules in the stopped-moment estimate and 28 affine data modules. It compares each file byte for byte. It builds the library, checks [the acceptance file](Acceptance.lean), and rejects axiom reports containing anything outside `propext`, `Classical.choice` and `Quot.sound`. No problem-specific postulates, proof holes or native decision axioms are used. The table proofs use `decide +kernel`. The input integers are definitions. The script does not run the C++ computations that generated them.
+The script compares the two general data modules with the archived scalar outputs. It also regenerates the one-choice knot data, the 19 two-choice data modules, the 51 three-choice data modules, the 400 coefficients in the large-budget comparison 39 subdivision modules in the stopped-moment estimate, 28 affine data modules and 27 four-choice data modules. It compares each file byte for byte. It builds the library, checks [the acceptance file](Acceptance.lean), and rejects axiom reports containing anything outside `propext`, `Classical.choice` and `Quot.sound`. No problem-specific postulates, proof holes or native decision axioms are used. The table proofs use `decide +kernel`. The input integers are definitions. The script does not run the C++ computations that generated them.
 
 The [joint check](verify_joint.py) runs the same examples and signature checks and computes the union of axiom dependencies using Lean's built-in traversal of the checked environment. It visits shared proofs once. After `lake build`, run `python3 -I -B verify_joint.py`. The [dependency record](../verified/lean.txt) includes individual `#print axioms` results for the declarations in the acceptance file. When extending the library, the individual reports from the preceding revision apply to unchanged imports. New reports come from direct checks of the standalone application against the same sources. The joint traversal covers the entire combined list, and `sh verify.sh` reprints the individual reports from scratch.
 
@@ -107,7 +107,15 @@ Import `Prophet58.HeatComplete`. Under $k(T+1-k)\ge2500(T+1)$, `IID.heat_bound` 
 * [HeatTaylor](Prophet58/HeatTaylor.lean) gives the local estimate for the Gaussian potential. [HeatSkew](Prophet58/HeatSkew.lean) keeps the sign of the mixed cubic. [HeatWalk](Prophet58/HeatWalk.lean) proves the comparison up to clipping or a boundary.
 * [HeatMargin](Prophet58/HeatMargin.lean) compares this cost with the stopped-moment bound, and [HeatLimit](Prophet58/HeatLimit.lean) gives the harmonic correction. The proof uses the checked subdivision for the loss and no general numerical cost table.
 
-For strict monotonicity, the remaining cases without a general kernel argument are contained in $k\ge4$, $M\ge13$ and $D<50$. At least one of $k,M$ is then below $5000$. The unrestricted mathematical comparison uses the separate integer calculations.
+For strict monotonicity, the remaining cases without a general kernel argument are contained in $k\ge5$, $M\ge13$ and $D<50$. At least one of $k,M$ is then below $5000$. The unrestricted mathematical comparison uses the separate integer calculations.
+
+## Four selections
+
+Import `Prophet58.QuartComplete`. The [direct statements](../../four-choice-kernel/anc/Check.lean) compare the two law infima from the definition, including any independent private seed. The coefficient $1/50$ holds for every $T\ge4$, and $1/16$ holds for $4\le T\le118$. [Preprint](../../four-choice-kernel/four.pdf) · [Reproduction](../../four-choice-kernel/)
+
+* [QuartTable](Prophet58/QuartTable.lean) and [QuartCosts](Prophet58/QuartCosts.lean) give the two-sided bounds for the finite data. [QuartStep](Prophet58/QuartStep.lean) compares the reciprocal intervals.
+* [RebateSpace](Prophet58/RebateSpace.lean) and [RebateTime](Prophet58/RebateTime.lean) control interpolation. [RebateMove](Prophet58/RebateMove.lean) handles transitions, [RebateCost](Prophet58/RebateCost.lean) bounds the terminal cost and [RebatePool](Prophet58/RebatePool.lean) charges the forced visits.
+* [RebateFinish](Prophet58/RebateFinish.lean) gives the long-horizon comparison. [QuartData](Prophet58/QuartData.lean) and [RebateData](Prophet58/RebateData.lean) check the finite and interpolation data in the kernel.
 
 ## Stopped moment and a uniform dual transfer
 

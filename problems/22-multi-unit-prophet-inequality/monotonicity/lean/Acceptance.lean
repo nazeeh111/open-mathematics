@@ -138,6 +138,26 @@ example (k n : ℕ) (hk : 0 < k) (ht : k ≤ n)
 #check IID.heat_decreasing
 #check IID.heat_limit
 
+example (T : ℕ) (h : 4 ≤ T) :
+    1/(50*T*(T-3:ℝ)) < IID.ratioInf 4 T-IID.ratioInf 4 (T+1) := by
+  have weak : 3 ≤ T := by omega
+  fail_if_success exact IID.four_choice weak
+  exact IID.four_choice h
+
+example (T : ℕ) (h : 4 ≤ T) (u : T ≤ 118) :
+    1/(16*T*(T-3:ℝ)) < IID.ratioInf 4 T-IID.ratioInf 4 (T+1) := by
+  have weak : T ≤ 119 := by omega
+  fail_if_success exact IID.four_finite h weak
+  exact IID.four_finite h u
+
+#check IID.four_choice
+#check IID.four_finite
+#check IID.four_first
+#check IID.four_decreasing
+#check IID.four_requested
+#check IID.four_seeded
+#check IID.four_limit
+
 #check IID.moment_loss
 #check IID.moment_seeded
 #check IID.dual_every_law
@@ -616,3 +636,70 @@ example (k n : ℕ) (hk : 0 < k) (ht : k ≤ n)
 #print axioms Prophet58.IID.heat_seeded
 #print axioms Prophet58.IID.heat_decreasing
 #print axioms Prophet58.IID.heat_limit
+
+#print axioms Prophet58.Quart.mass_deriv
+#print axioms Prophet58.Quart.moment_deriv
+#print axioms Prophet58.Quart.square_deriv
+#print axioms Prophet58.Quart.second_hinge
+#print axioms Prophet58.Quart.mass_formula
+#print axioms Prophet58.Quart.take_formula
+#print axioms Prophet58.Quart.valid
+#print axioms Prophet58.Quart.difference
+#print axioms Prophet58.Quart.pieces
+#print axioms Prophet58.Quart.sum_eq
+#print axioms Prophet58.Quart.Flow.induct
+#print axioms Prophet58.Quart.charges
+#print axioms Prophet58.Quart.tile_credit
+#print axioms Prophet58.Quart.materialize
+#print axioms Prophet58.Quart.shifted
+#print axioms Prophet58.Quart.payment_lower
+#print axioms Prophet58.Quart.payment_upper
+#print axioms Prophet58.Quart.budget
+#print axioms Prophet58.Quart.cut_budget
+#print axioms Prophet58.Quart.lower
+#print axioms Prophet58.Quart.upper
+#print axioms Prophet58.Quart.estimates
+#print axioms Prophet58.Quart.enclose
+#print axioms Prophet58.Quart.separation
+#print axioms Prophet58.Quart.checked
+#print axioms Prophet58.Quart.initial
+#print axioms Prophet58.Quart.compare
+#print axioms Prophet58.Rebate.short_jump
+#print axioms Prophet58.Rebate.spatial
+#print axioms Prophet58.Rebate.unit_price
+#print axioms Prophet58.Rebate.terminal
+#print axioms Prophet58.Rebate.discounted
+#print axioms Prophet58.Rebate.excess_bound
+#print axioms Prophet58.Rebate.cost_test
+#print axioms Prophet58.Rebate.vertex
+#print axioms Prophet58.Rebate.verified.tests
+#print axioms Prophet58.Rebate.verified.conv
+#print axioms Prophet58.Rebate.cap_form
+#print axioms Prophet58.Rebate.Model.boundary
+#print axioms Prophet58.Rebate.Model.root
+#print axioms Prophet58.Rebate.clock_lower
+#print axioms Prophet58.Rebate.gate
+#print axioms Prophet58.Rebate.local_prices
+#print axioms Prophet58.Rebate.Model.interior
+#print axioms Prophet58.Rebate.admissible
+#print axioms Prophet58.Rebate.Model.walk
+#print axioms Prophet58.Rebate.complete
+#print axioms Prophet58.Rebate.net_bound
+#print axioms Prophet58.Rebate.allocation
+#print axioms Prophet58.Rebate.floor_estimate
+#print axioms Prophet58.Rebate.loss
+#print axioms Prophet58.Rebate.bracket_fee
+#print axioms Prophet58.Rebate.beta_bound
+#print axioms Prophet58.Rebate.pooled
+#print axioms Prophet58.Rebate.slack
+#print axioms Prophet58.Rebate.beyond
+#print axioms Prophet58.Rebate.drop
+#print axioms Prophet58.Rebate.difference
+#print axioms Prophet58.Rebate.long_run
+#print axioms Prophet58.IID.four_choice
+#print axioms Prophet58.IID.four_finite
+#print axioms Prophet58.IID.four_first
+#print axioms Prophet58.IID.four_decreasing
+#print axioms Prophet58.IID.four_requested
+#print axioms Prophet58.IID.four_seeded
+#print axioms Prophet58.IID.four_limit

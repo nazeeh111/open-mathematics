@@ -1,0 +1,533 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Nazeeh Abdul-Hadi},
+  pdftitle={A terminal credit for the four-choice i.i.d. prophet inequality}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Be}{\operatorname{Beta}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\live}{\mathrm{live}}
+\newcommand{\frc}{\mathrm{forced}}
+\newcommand{\intr}{\mathrm{int}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\replay}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/cc6e345c87d1e2dbc39240200bab4f8883d9f4d9/problems/22-multi-unit-prophet-inequality/#1}{#2}}
+\title[The four-choice i.i.d.\ prophet inequality]{A terminal credit for the four-choice i.i.d.\ prophet inequality}
+\author{Nazeeh Abdul-Hadi}
+\date{December 16, 2026}
+\subjclass[2020]{60G40, 90C39, 65G30, 68V15}
+\keywords{Prophet inequality, optimal stopping, multiple choices, formal verification}
+
+\begin{document}
+\begin{abstract}
+For four selections out of $n$ independent observations of a known common law, let $v_n$ denote the worst ratio of optimal expected online reward to the expected sum of the four largest observations. We take the infimum over nonnegative laws with finite positive mean. We prove $n(n-3)(v_n-v_{n+1})>1/50$ for $n\ge4$, with lower bound $1/16$ for $4\le n\le118$. A comparison for arbitrary capacity assigns a credit for each remaining choice upon entry into a forced suffix. The credit can reverse the order of two comparison functions at shifted arguments. Two endpoint tests for the displacement give a bound valid without this ordering. For four choices a single array of bilinear functions applies at all longer horizons of at least $120$. At smaller horizons we enclose both infima separately. The proof includes a Lean~4 verification and independent rational calculations.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+Let $X_1,\ldots,X_n$ be independent with a common law $F$ supported on $[0,\infty)$ and mean $\mu\in(0,\infty)$. The online decision maker knows $F$ and may accept at most $k$ observations. Acceptance is irrevocable. Each decision is measurable in the observations so far and an independent private seed. Let $V_{k,n}(F)$ be the maximum expected sum obtained this way and $P_{k,n}(F)$ the expected sum of the $k$ largest observations. For $1\le k\le n$ put
+\[
+ v_{k,n}=\inf_F\frac{V_{k,n}(F)}{P_{k,n}(F)}.
+\]
+The denominator lies in $[k\mu,n\mu]$. This model permits atoms and unbounded support. The infimum is taken separately at each horizon.
+
+Even for four slots a comparison at a single law can go in the opposite direction. The uniform law on $\{0,1,2\}$ gives the ratios $207/218$ and $21082/22149$ at eight and nine observations, in increasing order. These fractions follow by the Bellman recursion and the two binomial counts for heights one and two. We include the calculation in \texttt{anc/credit.py}.
+
+We study the cost of one extra observation. Our principal application is to $v_n=v_{4,n}$. Write $\beta_4=\inf_{n\ge4}v_n$.
+
+\begin{theorem}\label{main}
+For every integer $n\ge4$,
+\begin{equation}\label{all}
+ n(n-3)(v_n-v_{n+1})>\frac1{50}.
+\end{equation}
+In particular $v_n$ decreases strictly to $\beta_4$, and
+\begin{equation}\label{limit}
+ v_n-\beta_4>\frac1{150}
+       \left(\frac1{n-3}+\frac1{n-2}+\frac1{n-1}\right).
+\end{equation}
+For $4\le n\le118$ the right side of~\eqref{all} can be increased to $1/16$. At the first step $4(v_4-v_5)<1/8$.
+\end{theorem}
+
+\subsection{Prior work}
+Jiang, Ma and Zhang~\cite{jmz} characterize the sharp ratio by simultaneous coverage of reward levels. They ask whether the infimum over horizons equals the limiting value. ORd\H{o}s Problem~58, contributed by Will Ma~\cite{ordos}, asks whether the ratios are nonincreasing at each step. Fang~\cite{fang} proves strict separation from the limiting value for two choices.
+
+Earlier work~\cite{old} proves $v_n-v_{n+1}\ge1/(200(n+1)^2)$ at four choices. Its comparison for large horizons starts at $1800$ observations and uses an expansion about a differential equation. The general bound in~\cite{all} is
+\[
+ v_{k,n}-v_{k,n+1}\ge
+ \frac1{1000n}\sqrt{\frac{k}{(n+1)(n+1-k)}}.
+\]
+The stopped-moment bound in~\cite{moment} increases the coefficient to $23/20000$. For $k=4$, both general estimates are weaker than~\eqref{all}. We use the loss estimate of~\cite{moment} and prove the required bound on the deletion cost here.
+
+At three choices the proof of~\cite{three} uses piecewise bilinear functions, a quadratic charge and a single offset in the boundary inequality. It also uses a single affine line for all forced states in the finite dual, in the setting of~\cite{dual,bpv}. We use its spatial and temporal interpolation arguments. Our change is to retain a credit proportional to the number of slots still available at the boundary. This changes the comparison at zero displacement, where~\cite{three} uses the shifted inequality $U_{j-1}(t,i+A)\le U_j(t,i)$ in the notation of Section~\ref{bound}. We give the revised comparison at arbitrary capacity. One finite certificate applies this comparison to the four-choice tail. Another gives two-sided bounds on the infima at the remaining horizons.
+
+\subsection{Organization}
+Write $N=n+1$, $M=N-k$. Deleting one rejection from a policy for $N$ observations can produce a policy for $n$ observations. The construction must account for the event that every remaining observation becomes compulsory before the deletion has taken place. Section~\ref{deletion} describes the precise transfer, and Section~\ref{bound} controls this event. Section~\ref{large} gives the four-choice application for $N\ge120$. Sections~\ref{finite} and~\ref{numbers} handle $5\le N\le119$.
+
+\section{Deletion and the forced suffix}\label{deletion}
+Throughout this section assume $k\ge1$ and $M=N-k\ge2$. Put
+\[
+ r=v_{k,N},\qquad C=k(1-r),\qquad \nu=\Be(k,M).
+\]
+Use upper quantiles, with smaller ranks corresponding to higher rewards. A decision rule on uniform ranks is applicable to a law with atoms by independent tie splitting within each atom.
+
+\begin{lemma}[Calibration and deletion]\label{cal}
+There is a binary decision tree for the longer problem, fixed before the shorter law is specified, which fills all $k$ slots. The state has $j$ slots and $b$ rejections remaining. Visits with $j>0$ are live, and live visits with $b=0$ are forced. All other live visits are interior. At a live visit one has a random label $P$ with
+\begin{equation}\label{pool}
+ \E\sum_{\live} h(P)=Nr\int h\,\dd\nu,\qquad
+ \E\sum_{\frc}(1-P)=C
+\end{equation}
+for all continuous $h$ on $[0,1]$. At an interior visit the conditional mean of $P$ is the probability $\alpha\in(0,1)$ of acceptance.
+
+Start the auxiliary state at $y=M$. Put $\eta=1-\alpha$ and define
+\[
+ f(w)=(M-1)(w/M)^{M/(M-1)},\qquad g(w)=1+f(w)-w .
+\]
+If $y\ge\eta$, solve
+\begin{equation}\label{feedback}
+ y=\alpha w+\eta(1+f(w))=w+\eta g(w),\qquad 0\le w\le M .
+\end{equation}
+The new states on acceptance and rejection are $w$ and $f(w)$ respectively. For $y<\eta$ both new states are zero, a transition called clipping. Let $Z$ be the expected state at entry to the forced suffix, with zero contribution upon exhaustion of the slots. Then, for every admissible law $F$ at the shorter horizon,
+\begin{equation}\label{law}
+ MV_{k,n}(F)\ge MrP_{k,n}(F)+\mu(C-Z).
+\end{equation}
+Consequently, if $C>Z$, then
+\begin{equation}\label{transfer}
+ Mn(v_{k,n}-r)\ge C-Z .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We apply the calibration lemma and the deletion construction of~\cite[Lemma~2.1 and proof of Proposition~2.2]{all}. The pooled law counts visits with their probabilities of occurrence. Its total first moment is $kr$, and the sum of the selection probabilities over live visits has expectation $k$. Their difference gives the second identity of~\eqref{pool}.
+
+In the construction $y/M$ is the conditional probability of a pending deletion given the binary history. The right side of~\eqref{feedback} increases strictly from $\eta$ to $M$. When $y\ge\eta$, the masses of a real selection, a real rejection and a skipped rejection on the pending part are $\alpha w/M$, $\eta f(w)/M$ and $\eta/M$, respectively. Their sum is precisely $y/M$. Both children therefore use the same incoming state. At $y=\eta$ both successor states vanish. When $y<\eta$, the entire pending mass $y/M$ skips. In comparison with the row at $w=0$, the extra rejection mass $(\eta-y)/M$ consists of real draws in the nonpending row. A zero state remains zero. With the stated convention at exhaustion, the correction in the cited proof is exactly $\mu(C-Z)/M$. This gives~\eqref{law}, also proved by the shared dual correction in~\cite[Proposition~6.1]{moment}. Divide by the positive prophet value, use $P_{k,n}(F)\le n\mu$ and take the infimum to get~\eqref{transfer}.
+\end{proof}
+
+We will pay a fixed amount $\delta$ for each forced visit. For constants $\ell,\tau>0$ put
+\begin{equation}\label{price}
+ \Psi(u)=\tau(u-\ell)_+^2,\quad
+ H(v)=\ell v+\frac{v^2}{4\tau},\quad
+ L_N(p)=\frac{\Psi(Np)}{N},
+\end{equation}
+where $x_+=\max(0,x)$. Completing the square gives $uv\le\Psi(u)+H(v)$ for $u,v\ge0$.
+
+\begin{lemma}\label{bill}
+Let $B$ be a positive integer with $N\ge B$. For $\delta,c\ge0$ suppose $H(c)\le B(c-\delta)$. If $J$ is the number of forced visits, then
+\begin{equation}\label{buy}
+ \delta\E J+\E\sum_{\intr}L_N(\alpha)
+ \le cC+r\int\Psi(Np)\,\nu(\dd p).
+\end{equation}
+\end{lemma}
+\begin{proof}
+We have $c\ge\delta$. The bound $Npc\le\Psi(Np)+H(c)$ gives $\delta\le L_N(p)+c(1-p)$. Apply this to the forced labels. At each interior visit Jensen's inequality gives $L_N(\alpha)\le\E[L_N(P)\mid\text{visit}]$. Summing and using~\eqref{pool} gives~\eqref{buy}.
+\end{proof}
+
+\section{A comparison with a credit for each remaining slot}\label{bound}
+Let $B$ be as in Lemma~\ref{bill}, and let $A$ and $I$ be positive integers. In the application $A$ is the number of spatial intervals per unit of the original auxiliary state and $I$ fixes a spatial cutoff. For $0\le j\le k$, form a function $U_j$ on $[0,B]\times[0,\infty)$ by bilinear interpolation of its values at pairs of integer coordinates. Let $U_0=0$. For $j>0$ extend the samples at each integer time to the right of $I$ by a line of slope $1/A$. Require, for $1\le j\le k$,
+\begin{align}
+ U_j(t,i)&\ge0,\qquad \Delta U_j(t,i)\le\Delta U_j(t,i+1),\label{shape}\\
+ p_{tji}&=U_j(t+1,i)-U_j(t,i)\ge0,\label{inc}\\
+ U_j(0,i)&\ge i/A-(k-j)-\delta j,\qquad U_k(B,0)\le R,\label{terminal}
+\end{align}
+where $\Delta U_j(t,i)=U_j(t,i+1)-U_j(t,i)$. The indices are $0\le i\le I$ and $0\le t\le B$, with $t<B$ in~\eqref{inc}. These tests imply nonnegativity, convexity in space and monotonicity in time on the whole domain. The lower bound at time zero also extends to every real spatial argument by interpolation and the affine continuation.
+
+For $t<B$ and an integer $i\ge0$, set
+\begin{align}
+ \rho_{tji}
+  &=\frac{[At-((k+1-j)A-(i-1)_+)_+]_+}{BA}, \label{clock}\\
+ Q_j(t,i,G)
+  &=U_{j-1}(t,i+A-G)-U_j(t,i)+G\Delta U_j(t,i).\label{form}
+\end{align}
+We use the same definition of $Q_j$ for nonintegral times and for time $B$. For each triple $(t,j,i)$ with $0\le t<B$, $1\le j\le k$ and $0\le i\le I$, choose $\gamma\in[0,1]$ satisfying
+\begin{equation}\label{gamma}
+ G_*(\rho_{tji})\le\gamma,\qquad G_*(v)=1-v+v\log v
+ \quad(0\le v\le1),
+\end{equation}
+with $0\log0=0$. Require the four inequalities
+\begin{equation}\label{end}
+ H\big((Q_j(r,i,G)+p_{tji})_+\big)\le Bp_{tji},
+ \quad r\in\{t,t+1\},\quad G\in\{0,A\gamma\}.
+\end{equation}
+
+\begin{theorem}\label{method}
+Under the hypotheses of Lemmas~\ref{cal} and~\ref{bill}, suppose the samples satisfy~\eqref{shape}--\eqref{terminal} and~\eqref{gamma}--\eqref{end}. Then
+\begin{equation}\label{result}
+ C-Z\ge (1-c)C-R-r\int\Psi(Np)\,\nu(\dd p).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+At an interior visit with $j$ slots and $b$ rejections remaining let
+\[
+ s=Bb/N,\qquad \xi=A(y-b+k-j),\qquad h=B/N .
+\]
+At the root $\xi=0$. Consider a step without clipping. Define
+\[
+ G=Ag(w),\qquad x=A(f(w)-b+1+k-j).
+\]
+By~\eqref{feedback}, the current position is $\xi=x-\alpha G$. The successor arguments, including the slot index, are
+\[
+ (j-1,s,x+A-G),\qquad (j,s-h,x)
+\]
+on acceptance and rejection respectively. The function $g$ decreases from one to zero, since $f'(w)=(w/M)^{1/(M-1)}$. Thus $\xi\ge0$ implies both successor positions are nonnegative. Also $h\le s<B$.
+
+\smallskip
+\noindent\emph{The range of the jump.}
+For this move call a vertex $(t,i)$ eligible if $0\le t\le s$ and $(i-1)_+\le x$. Write $w=Mu^{M-1}$ with $0\le u\le1$. Then $f(w)=(M-1)u^M$. Eligibility implies
+\[
+ u^M\ge \frac{f(w)}{N}
+ \ge \left[\frac bN-\frac{(k+1-j-(i-1)_+/A)_+}{N}\right]_+
+ \ge \rho_{tji}
+\]
+where the final bound uses nonnegativity as well as $N\ge B$, $b/N\ge t/B$. For $u>0$, the inequality $\log(1/u)\le1/u-1$ gives
+\[
+ g(w)=1-u^M-Mu^M(1/u-1)\le G_*(u^M)\le G_*(\rho_{tji}).
+\]
+The last inequality uses monotonicity. The same conclusion holds at $u=0$. Hence $0\le G\le A\gamma$ for eligible $i\le I$.
+
+\smallskip
+\noindent\emph{Both endpoints.}
+Fix $i\le I$ and an eligible $t$. Put $p=p_{tji}$ and let $r$ be either $t$ or $t+1$. For either endpoint $G'$ tested in~\eqref{end} let $v=(Q_j(r,i,G')+p)_+$. Then
+\[
+ N\alpha\big(Q_j(r,i,G')+p\big)
+ \le N\alpha v\le \Psi(N\alpha)+Bp.
+\]
+Subtract $N\alpha p$ and use $N\ge B$. Convexity of $U_{j-1}$ in space implies convexity of $Q_j$ in its last argument. We conclude
+\begin{equation}\label{step}
+ \alpha Q_j(r,i,G)\le(1-\alpha)h p_{tji}+L_N(\alpha).
+\end{equation}
+For $i>I$ the vertex at $I$ is eligible whenever the vertex at $i$ is. The time increment stays constant beyond $I$, and $Q_j$ is nonincreasing there since the slope of the preceding row is at most $1/A$. This proves~\eqref{step} for every eligible vertex.
+
+\smallskip
+\noindent\emph{Interpolation in time.}
+Fix an integer $i\ge0$ with $(i-1)_+\le x$. Put
+\[
+ u(r)=(1-\alpha)U_j(r,i),\qquad
+ q(r)=\alpha Q_j(r,i,G)-L_N(\alpha).
+\]
+Both functions are piecewise affine in $r$ with integer knots. Let $t=\lfloor s\rfloor$, $\theta=s-t$ and $d_+=u(t+1)-u(t)$. We have $q(t),q(t+1)\le hd_+$. If $\theta\ge h$, this implies $q(s)\le u(s)-u(s-h)$. If $\theta<h$, then $t\ge1$ and we also have $q(t)\le hd_-$ where $d_-=u(t)-u(t-1)$. Multiply $q(t)\le hd_-$, $q(t)\le hd_+$ and $q(t+1)\le hd_+$ by
+\[
+ (h-\theta)/h,\qquad \theta(1-h)/h,\qquad \theta
+\]
+respectively. Their sum gives $q(s)\le(h-\theta)d_-+\theta d_+=u(s)-u(s-h)$.
+
+\smallskip
+\noindent\emph{Interpolation in space.}
+Apply the last conclusion at $i=\lfloor x\rfloor$ and $i+1$, with their linear interpolation weights. Both indices satisfy the spatial eligibility condition. The preceding row is convex and the weighted average of the two right slopes of the current row is at least $\Delta U_j(s,i)$. Consequently
+\begin{align}
+ &\alpha U_{j-1}(s,x+A-G)+(1-\alpha)U_j(s-h,x)\notag\\
+ &\qquad\le U_j(s,x)-\alpha G\Delta U_j(s,i)+L_N(\alpha)\notag\\
+ &\qquad\le U_j(s,x-\alpha G)+L_N(\alpha).\label{local}
+\end{align}
+The last line uses a supporting line of the current convex row, including when the spatial step crosses several knots.
+
+\smallskip
+\noindent\emph{Stopping.}
+Stop at the first boundary or just before clipping. On entry to the forced suffix $b=0$ and $J=j$, so~\eqref{terminal} gives $U_j(0,\xi)\ge y-\delta J$. At slot exhaustion both the cost and $J$ vanish. After clipping the cost vanishes and the credit $\delta J$ is nonnegative. Thus backward induction using~\eqref{local} gives
+\[
+ Z-\delta\E J-\E\sum_{\intr} L_N(\alpha)
+ \le U_k(BM/N,0)\le R ,
+\]
+where omitted charges after a stop are nonnegative. Apply Lemma~\ref{bill}.
+\end{proof}
+
+\begin{remark}\label{testfails}
+The endpoint at zero can be essential to this interpolation argument. Take $k=4$, $A=16$, $I=96$, $\delta=5/16$ and choose the least nonnegative initial heights in~\eqref{terminal}. At $j=2$ and $i=41$ the current value and right slope are zero. The row for one slot has values zero at $41$ and $1/4$ at $57$. Thus
+\[
+ Q_2(0,41,16)=0,\qquad Q_2(0,41,0)=1/4 .
+\]
+The upper displacement alone would allow $p=0$ at this time endpoint. The zero displacement forbids it. This tests the inference from a single endpoint, independently of reachability in the decision process.
+\end{remark}
+
+\section{The four-choice comparison for long horizons}\label{large}
+Assume $k=4$ and $N\ge120$. Thus $M=N-4\ge116$. We take
+\begin{equation}\label{param}
+ \ell=\frac{17}4,\; \tau=\frac1{32},\;
+ \delta=\frac5{16},\; c=\frac13,\;
+ B=120,\; A=16,\; I=96 .
+\end{equation}
+Here $H(v)=17v/4+8v^2$, and
+$H(1/3)=83/36<5/2=B(c-\delta)$.
+
+\begin{lemma}\label{lower}
+We have $C>0.404$ and $r<0.9$.
+\end{lemma}
+\begin{proof}
+For $D=\sqrt{4M/(4+M)}$, $d=D/M$ and $e=D/4$, the loss estimate of~\cite[Theorem~1.1]{moment} gives
+\[
+ C>D(0.15265+0.1175e-0.015e^2-0.1de-0.103d^2).
+\]
+Indeed both budgets are at least four. Since $M\ge116$, squaring gives $1.966\le D\le2$. Thus $0\le d\le0.01725$ and $0.4915\le e\le0.5$. The factor in parentheses is at least $0.2056$. This gives $C>0.404$, hence $r=1-C/4<0.9$. All finite decimals used for bounds are rational numbers.
+\end{proof}
+
+\begin{lemma}\label{premium}
+For $P\sim\Be(4,M)$,
+\begin{equation}\label{pay}
+ r\E\Psi(NP)\le0.062 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $p=\ell/N$, $q=1-p$. Substitute $x=p+qt$ in the integral of $(x-p)_+^2$ against the beta density. Expand $(p+qt)^3$ and use
+\[
+ \int_0^1 t^i(1-t)^{M-1}\dd t=\frac{i!(M-1)!}{(M+i)!}
+ \qquad (2\le i\le5).
+\]
+It follows that
+\begin{align}
+ \E(NP-\ell)_+^2&=q^{N-2}N\,R_N,\label{excess}\\
+ R_N&=\frac{N(N-1)}3p^3+3Np^2q+12pq^2+\frac{20q^3}{N+1}.\nonumber
+\end{align}
+For $s=N-120$ the identity
+\begin{align*}
+ N^2(N+1)(154q^2-NR_N)
+ &=\frac{1354439}2+\frac{5519839}{96}s\\
+ &\quad+\frac{52431}{64}s^2+\frac{619}{192}s^3
+\end{align*}
+gives $NR_N\le154q^2$. Also $q^N\le\exp(-17/4)<1/70$, by the exponential series through degree $15$. By Lemma~\ref{lower}, the integral times $r$ is at most $0.9\cdot154/(32\cdot70)<0.062$.
+\end{proof}
+
+\begin{proposition}\label{grid}
+The tests of Theorem~\ref{method} hold with the parameters~\eqref{param} and $R=187/1000$.
+\end{proposition}
+\begin{proof}
+This is a finite certificate. We specify the integers for the calculation and the tests for every entry. The program \texttt{anc/profile.py} implements the following construction. The submitted Lean sources verify the output by integer arithmetic.
+
+Use height denominator $S=3\cdot10^{11}$ and displacement denominator $L=10^6$. For $1\le j\le4$ and $0\le i\le96$ the initial heights in units of $1/S$ are
+\[
+ a_{0ji}=\max\big(0,Si/16-(4-j)S-5jS/16\big).
+\]
+The row for $j=0$ is always zero. For $j\ge1$, extend to the right with increment $S/16$. At time $t<120$ put $m=BA\rho_{tji}$, an integer in $[0,BA)$. For $m>0$ take the greatest integer $z$ such that
+\begin{equation}\label{log}
+ 0\le z<256L,\qquad
+ m(256L+z)^{128}\le BA(256L-z)^{128}.
+\end{equation}
+For $m=0$ take $z=0$. Put
+\[
+ g_0=L-\left\lfloor m(L+z)/(BA)\right\rfloor,\qquad
+ \gamma=g_0/L .
+\]
+In the first case $\log\rho_{tji}\le-z/L$ by~\eqref{log} and
+$\log((1+u)/(1-u))\ge2u$ for $0\le u<1$. This last bound follows by differentiation. Thus $G_*(\rho_{tji})\le\gamma$. For $m=0$ both sides equal one. The verifier checks~\eqref{log} and the bounds on $g_0$ without requiring any maximality of $z$.
+
+Write $a_{rji}=S U_j(r,i)$. At a fixed $(t,j,i)$ let $P=a_{t+1,j,i}-a_{tji}$. For $g=0,g_0$ divide $A(L-g)=Lw+d$, where $0\le d<L$. For $r=t,t+1$ compute
+\begin{align*}
+ Z_r&=(L-d)a_{r,j-1,i+w}+d a_{r,j-1,i+w+1},\\
+ W_r&=\big[Z_r+Ag\,a_{r,j,i+1}+LP-(L+Ag)a_{rji}\big]_+ .
+\end{align*}
+Then $W_r/(SL)=(Q_j(r,i,Ag/L)+P/S)_+$. On clearing the positive denominators in~\eqref{end} the required tests are
+\begin{equation}\label{integer}
+ 17SLW_r+32W_r^2\le4BSL^2P .
+\end{equation}
+
+For completeness the following rule specifies the search for each new row. Use increasing $j$ and decreasing $i$, at each point setting $a_{t+1,j,i}=a_{tji}+P$. When $i=I$ the next spatial height in this row is $a_{tji}+P+S/16$. For each of $r=t$ and $r=t+1$ find a nonnegative candidate $P$ which passes~\eqref{integer} at both displacements. Start with lower and upper endpoints $-1,1$, and while the upper endpoint fails replace the pair by $(u,2u)$ with $u$ the old upper endpoint. Bisect using the integer floor of the midpoint, replacing the upper endpoint on success and the lower endpoint on failure. Stop when the endpoints differ by one and use the upper endpoint. Take the larger of the two candidates, increased if necessary to ensure convexity of the new row at $i+1$. Here convexity requires
+\[
+ P\ge 2a_{t+1,j,i+1}-a_{t+1,j,i+2}-a_{tji}
+\]
+when $i<I$. Check all four tests again for the chosen value. The proof requires only the resulting inequalities.
+
+There are $120\cdot4\cdot97=46560$ triples, with $186240$ tests of~\eqref{integer}. The integer checks of~\eqref{shape}--\eqref{terminal} and~\eqref{log} pass, and
+\[
+ U_4(120,0)=\frac{55984903081}{300000000000}<\frac{187}{1000} .
+\]
+This proves the proposition.
+\end{proof}
+
+By Theorem~\ref{method} and Lemmas~\ref{lower} and~\ref{premium},
+\[
+ C-Z>\frac23\cdot0.404-0.187-0.062>\frac1{50}.
+\]
+Together with~\eqref{transfer} and $M=n-3$, this proves~\eqref{all} for $n\ge119$.
+
+\section{Two-sided bounds at finite horizons}\label{finite}
+For $5\le N\le119$ we use a finite dual separately at every horizon. Write $M=N-4$, $\nu=\Be(4,M)$ and consider a real array $D$ with
+\[
+ D_{0,b}=0,\qquad D_{j,0}=jd\quad (1\le j\le4),\qquad D_{4,M}=1.
+\]
+There are $4M+1$ affine functions
+\begin{equation}\label{lines}
+ L_{j,b}(x)=D_{j,b}-xD_{j-1,b}-(1-x)D_{j,b-1},\qquad L_*(x)=d
+\end{equation}
+for $1\le j\le4$, $1\le b\le M$, and one common forced index $*$. Their lower envelope is denoted by $f_D$.
+
+\begin{lemma}\label{dual}
+One has
+\begin{equation}\label{formula}
+ \frac1{v_N}=\max_D N\int f_D\,\dd\nu .
+\end{equation}
+There is a maximizing array with every entry in $[0,1]$.
+\end{lemma}
+\begin{proof}
+We recall the finite separation argument of~\cite{dual,three}. Temporarily allow an arbitrary root entry $e(D)=D_{4,M}$. Consider all nonnegative splittings $\sum_i\mu_i=N\nu$ among the indices in~\eqref{lines}. They give a compact convex set of functionals $y(D)=\sum_i\int L_i\dd\mu_i$ by weak compactness of bounded positive measures on the unit interval. Its minimum on $D$ equals $N\int f_D\dd\nu$ by assigning each $x$ to a minimizing line with ties settled in a fixed order.
+
+The set contains a multiple of $e$. Use a fresh acceptance threshold of law $\nu$ at each interior visit and one label of the same law at each forced visit. The expected counting measures have sum equal to $\nu$ times the expected number of live visits, and their functional is $e$ by telescoping. Rescale to total mass $N$. Testing $D_{j,b}=j+b$ for $j>0$ shows that every feasible multiplier is at least one. Let $\lambda_*$ be the least.
+
+Divide an attaining splitting by $\lambda_*$. Coefficient comparison at each interior state identifies its mass with the incoming mass, using root mass one. Indeed an assigned threshold $x$ sends proportions $x,1-x$ to the two successors. The coefficient of $d$ identifies the mass assigned to $*$ with the expected number of forced visits. Normalize at each visited state to obtain a threshold law, using probability one of acceptance at the forced visits. A layer of upper quantile length $q$ is then covered to expected extent at least
+\[
+ \frac{N}{\lambda_*}\int\min(q,x)\,\nu(\dd x)
+ =\frac1{\lambda_*}\E\min(4,\Bin(N,q)).
+\]
+The equality follows by differentiation in $q$, using the fourth order statistic of $N-1$ uniforms. Integrating over the heights of the layers gives $v_N\ge1/\lambda_*$. Also $N\int f_D\dd\nu\le\lambda_*$ when $e(D)=1$.
+
+Fix $0<\lambda<\lambda_*$. Separation gives
+\[
+ \lambda e(D)<N\int f_D\dd\nu\le\lambda_* e(D)
+\]
+for some $D$. Thus $e(D)>0$ and we rescale to root one. Set $a=\max f_D>0$, $U_{0,b}=0$, $U_{j,0}=ja$, and for $j,b>0$ put
+\[
+ U_{j,b}=\max_{0\le x\le1}
+    \{f_D(x)+xU_{j-1,b}+(1-x)U_{j,b-1}\}.
+\]
+Induction gives $ja\le U_{j,b}\le D_{j,b}$, by using a maximizer of $f_D$ for the lower bound. The recursion is monotone in both successor entries. Comparing adjacent columns, starting at $b=1$, gives $U_{j,b}\ge U_{j,b-1}$. Also $U_{j,b-1}\ge U_{j-1,b}$ for $j,b>0$. For $j=1$ this is nonnegativity. For $b=1$ use $U_{j-1,1}\le ja$ by induction on $j$. Else compare the two recursions using the same inequalities for their successors. Hence all entries are in $[0,U_{4,M}]$.
+
+The function $K=f_U$ is concave, piecewise affine, nonnegative and nondecreasing by these comparisons. The recursion gives $K\ge f_D$ and the forced line gives $K(1)\le a$. For $0<\varepsilon<1$ use the nonincreasing upper quantile
+\[
+ h_\varepsilon(t)=K'_+(t)+K(0)\varepsilon^{-1}\ind_{\{t<\varepsilon\}},
+ \qquad 0<t<1.
+\]
+It defines an eligible law of mean $K(1)>0$. Its integral up to $x$ is at most $K(x)$ and tends to $K(x)$ for all $x>0$. Conditional on any past, accepting with probability $x$ gives immediate expected reward at most that integral. The lines of $U$ thus bound the optimal reward by $U_{4,M}\le1$, also at the forced boundary. The prophet value tends by bounded convergence to $N\int K\dd\nu>\lambda$, using the layer identity above. Letting $\lambda$ increase to $\lambda_*$ proves $v_N\le1/\lambda_*$. Finally $U/U_{4,M}$ has root one, entries in $[0,1]$ and objective exceeding $\lambda$. Compactness in finite dimension gives the asserted maximizer.
+\end{proof}
+
+\subsection{Error bounds}
+Partition the unit interval consecutively into $s=4M+1$ intervals $I_i$, one per affine function, with $*$ last. Zero lengths and common endpoints cause no difficulty, since $\nu$ is atomless. Put
+\[
+ W_i=N\nu(I_i),\qquad X_i=N\int_{I_i}x\,\nu(\dd x),\qquad Y_i=W_i-X_i .
+\]
+Given a trial reciprocal $h$ define
+\begin{align}
+ R_{j,b}&=W_{j,b}-X_{j+1,b}-Y_{j,b+1}
+                  -h\ind_{\{(j,b)=(4,M)\}},\label{balance}\\
+ R_*&=W_*-\sum_{j=1}^4 jY_{j,1},\nonumber
+\end{align}
+setting missing entries to zero. Collecting the coefficients in~\eqref{lines} gives
+\begin{equation}\label{collection}
+ \sum_i N\int_{I_i}L_i\,\dd\nu
+ =h+\sum_{j,b>0}R_{j,b}D_{j,b}+R_*d .
+\end{equation}
+There is a single residual for all four incoming contributions at the forced boundary.
+
+\begin{lemma}\label{band}
+Suppose $|R_i|\le\zeta$ for every index and $W_i\le5/4$ for $i\ne *$. Let a proposed array have entries in $[0,1]$ and choose corrections $e_i\ge0$ with $e_*=0$. For consecutive intervals meeting at $p$, write $A=L_i-e_i$ and $B=L_{i'}-e_{i'}$ in left-to-right order. Suppose
+\begin{equation}\label{touch}
+ A(0)-B(0)\le\varepsilon,\qquad
+ |A(p)-B(p)|\le\varepsilon,\qquad B(1)-A(1)\le\varepsilon .
+\end{equation}
+Then
+\begin{equation}\label{bandbound}
+ h-s\zeta-Ns\varepsilon-\frac54\sum_i e_i
+ \le 1/v_N\le h+s\zeta .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Apply~\eqref{collection} to a maximizing array from Lemma~\ref{dual}. The lower envelope lies below each assigned line, which gives the upper bound. For the other side use the proposed array. Affinity in~\eqref{touch} gives $A\le B+\varepsilon$ to the left of $p$ and $B\le A+\varepsilon$ to the right. Chaining along the partition gives
+\[
+ L_i(x)-e_i\le\min_{i'}(L_{i'}(x)-e_{i'})+s\varepsilon
+       \le f_D(x)+s\varepsilon,\qquad x\in I_i.
+\]
+Integrate, apply~\eqref{collection} again and use $\sum_i W_i e_i\le5\sum_i e_i/4$.
+\end{proof}
+
+\section{The finite calculation and the limiting bound}\label{numbers}
+\begin{proposition}\label{finiteprop}
+For $4\le n\le118$ one has $n(n-3)(v_n-v_{n+1})>1/16$, and $4(v_4-v_5)<1/8$.
+\end{proposition}
+\begin{proof}
+The data in \texttt{anc/inputs.txt} consist of one line for each $N=5,\ldots,119$. Set $D_0=10^{16}$. Each line begins with $N,D_0h_N,D_0d$ and gives the $4M$ interior cells in partition order. A cell is specified by $(j-1)M+b$, its right endpoint in units of $1/D_0$, and $D_0D_{j,b},D_0e_{j,b}$. The forced interval ends at one. Each tag occurs once. The entries with a fixed $j$ occur in decreasing order of $b$.
+
+Take successive differences of the following tails to obtain $W_i$ and $X_i$.
+\begin{align*}
+ B(x)&=6+6Mx+3M(M+1)x^2+M(M+1)(M+2)x^3,\\
+ N\nu([x,1])&=\tfrac16 N(1-x)^M B(x),\\
+ N\int_x^1 u\,\nu(\dd u)
+ &=\tfrac16(1-x)^M\big(4B(x)+M(M+1)(M+2)(M+3)x^4\big).
+\end{align*}
+These follow by differentiation and evaluation at one. Both tails have common denominator $6D_0^N$ at the input knots.
+
+Using integer arithmetic, \texttt{anc/check.py} verifies Lemma~\ref{band} for these data, with $\zeta=10^{-10}$ and $\varepsilon=3\cdot10^{-12}$. It also checks $N^2\sum e_i\le6/25$. Table~\ref{table} gives upper bounds rounded outwards for the observed maxima.
+\begin{table}
+\caption{Checks on the $26680$ interior and $115$ forced intervals.}\label{table}
+\centering
+\begin{tabular}{lrr}
+\toprule
+Quantity & Maximizing $N$ & Upper bound\\
+\midrule
+Largest absolute residual in~\eqref{balance} & 117 & $521\cdot10^{-15}$\\
+Largest error in~\eqref{touch} & 118 & $416\cdot10^{-15}$\\
+$N^2\sum_i e_i$ & 112 & $0.236050474091802$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As $N\le119$ and $s\le461$, one has $N^2s\zeta\le0.001$ and $N^2s(\zeta+N\varepsilon)\le0.004$. Thus
+\[
+ 0<l_N=h_N-\frac{0.304}{N^2}
+ \le\frac{1}{v_N}\le u_N=h_N+\frac{0.001}{N^2}.
+\]
+Set $l_4=u_4=1$, using $v_4=1$. Clearing denominators with the listed integers verifies
+\[
+ \frac1{u_n}-\frac1{l_{n+1}}>\frac{1}{16n(n-3)}
+ \quad(4\le n\le118),\qquad
+ 4(1-1/u_5)<1/8 .
+\]
+These use opposite sides of two independently valid intervals and prove the proposition.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Proposition~\ref{finiteprop} and the result of Section~\ref{large} give the adjacent inequalities. The sequence decreases strictly to $\beta_4$ by nonnegativity. The difference between the right side of~\eqref{limit} at $n$ and at $n+1$ equals $1/(50n(n-3))$. Subtracting this correction from $v_n$ gives a strictly decreasing sequence still converging to $\beta_4$. This proves~\eqref{limit}. All statements are unchanged for a fixed independent seed space. Conditioning on the seed gives an upper bound by the deterministic optimum, which a measurable Bellman rule attains.
+\end{proof}
+
+\section{Independent checks and scope}\label{replay}
+\subsection{A separate finite calculation}
+One can avoid the corrections and tolerances in the proof of Proposition~\ref{finiteprop}. At each partition endpoint compute the minimum of all the original lines~\eqref{lines}, including the forced line. On $I_i$ the excess $L_i-f_D$ is convex. Its maximum is attained at an endpoint. Denote that maximum by $G_i$. For these unshifted data,~\eqref{collection} and Lemma~\ref{dual} give
+\begin{align*}
+ \sum_i N\int_{I_i} L_i\,\dd\nu-\sum_i W_iG_i
+     \le\frac1{v_N}\le h_N+\sum_i(R_i)_+ .
+\end{align*}
+The right inequality uses a maximizing array in the unit box. For an independent calculation of the interval integrals, the tails are $N\Prb(\Bin(N-1,x)\le3)$ and $4\Prb(\Bin(N,x)\le4)$. The program \texttt{anc/envelope.py} checks the balance identity and compares the resulting fractions, making $8297710$ line evaluations over all endpoints. The first scaled difference satisfies
+\[
+ 0.122522765312\le 4(v_4-v_5)\le0.122522765314.
+\]
+The other certified lower bounds are larger.
+
+\subsection{Reproduction}
+In a fresh extraction, run
+\begin{verbatim}
+python3 -I -B anc/check.py
+python3 -I -B anc/envelope.py
+python3 -I -B anc/credit.py
+python3 -I -B anc/profile.py
+sh anc/verify.sh
+\end{verbatim}
+The numerical checks use only the Python standard library. The last command regenerates the two groups of integer tests, checks them against the packaged Lean sources, builds with Lean~4.19.0 and a pinned Mathlib revision, and checks the declarations in \texttt{anc/Check.lean}. The adjacent, finite and limiting estimates are stated there directly in terms of measurable policies on the original product probability space. The offline comparison is with the maximum over subsets of exactly four indices, equivalent to using at most four for nonnegative rewards. The Lean proof covers the full statement of Theorem~\ref{main}, including the loss and calibration results used in its derivation. Its implementation of the comparison of Section~\ref{bound} uses the particular parameters~\eqref{param}. The alternative computation with unshifted lines is outside that proof.
+
+\subsection{Limitations}
+The two endpoints in~\eqref{end} give sufficient conditions. The method does not identify the optimal coefficient in~\eqref{all}. The four-choice comparison is uniform over horizons. Applying Theorem~\ref{method} at other capacities would require estimates of its terms and suitable comparison functions.
+
+\begin{thebibliography}{9}
+\bibitem{old}
+N. Abdul-Hadi, \emph{Strict horizon monotonicity for the four-choice i.i.d.\ prophet inequality}, \replay{four-choice/four.pdf}{preprint}, revision cc6e345, 2026.
+\bibitem{all}
+N. Abdul-Hadi, \emph{Strict horizon monotonicity for the multi-unit i.i.d.\ prophet inequality}, \replay{monotonicity/monotonicity.pdf}{preprint}, revision cc6e345, 2026.
+\bibitem{dual}
+N. Abdul-Hadi, \emph{An exact threshold dual for multi-unit i.i.d.\ prophet inequalities}, \replay{threshold-duality/duality.pdf}{preprint}, revision cc6e345, 2026.
+\bibitem{three}
+N. Abdul-Hadi, \emph{A verified comparison of adjacent horizons for three i.i.d.\ prophet selections}, \replay{three-choice-kernel/three.pdf}{preprint}, revision cc6e345, 2026.
+\bibitem{moment}
+N. Abdul-Hadi, \emph{A fourth-degree bound for stopped binomial sums and a sharper i.i.d.\ prophet inequality}, \href{https://github.com/nazeeh111/open-mathematics/blob/74c395cba4a63e1dfa66e51277b30474ce346b36/problems/22-multi-unit-prophet-inequality/stopped-moment/moment.pdf}{preprint}, revision 74c395c, 2026.
+\bibitem{bpv}
+J. Brustle, S. Perez-Salazar and V. Verdugo, \emph{Splitting guarantees for prophet inequalities via nonlinear systems}, Math. Oper. Res. \textbf{51} (2026), no.~2, 877--904. \href{https://doi.org/10.1287/moor.2024.0413}{doi:10.1287/moor.2024.0413}.
+\bibitem{fang}
+Y. Fang, \emph{The infinite horizon is worst for the two-choice i.i.d.\ prophet inequality}, \href{https://hexagonmath.org/pdf/2612.00548v1}{hexagon:2612.00548v1}, 2026.
+\bibitem{jmz}
+J. Jiang, W. Ma and J. Zhang, \emph{Tightness without counterexamples: A new approach and new results for prophet inequalities}, Math. Oper. Res. \textbf{51} (2026), no.~2, 956--987. \href{https://doi.org/10.1287/moor.2023.0221}{doi:10.1287/moor.2023.0221}.
+\bibitem{ordos}
+ORd\H{o}s Problems, \emph{Monotonicity in $T$ of the tight $k$-unit IID prophet ratio}, \href{https://ordos-problems.github.io/problems/kunit-prophet-iid-monotonicity-in-T.html}{Problem~58}, contributed by W. Ma.
+\end{thebibliography}
+\end{document}

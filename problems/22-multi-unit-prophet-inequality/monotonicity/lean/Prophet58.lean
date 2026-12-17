@@ -18,6 +18,7 @@ import Prophet58.MatchFixed
 import Prophet58.MomentComplete
 import Prophet58.AffineComplete
 import Prophet58.HeatComplete
+import Prophet58.QuartComplete
 
 /-!
 Formal components of the adjacent comparison.
@@ -52,6 +53,8 @@ Formal components of the adjacent comparison.
   steps for all capacities. 'IID.affine_finite' sums those bounds.
 * 'IID.heat_bound' and 'IID.heat_seeded' verify the adjacent
   comparison for D ≥ 50. 'IID.heat_limit' gives the tail correction.
+* 'IID.four_choice' and 'IID.four_seeded' cover every horizon
+  at capacity four. 'IID.four_limit' sums the lower bound.
 * 'IID.moment_loss' and 'IID.moment_seeded' give a strict loss
   bound when both budgets are at least four. 'IID.dual_every_law'
   proves the shared correction with the same tree for all laws.

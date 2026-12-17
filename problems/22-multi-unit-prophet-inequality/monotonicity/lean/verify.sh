@@ -59,6 +59,19 @@ for name, data in parts.items():
     if path.read_bytes() != data.encode('utf-8'):
         raise SystemExit(f'{path} differs from the affine grid')
 PYTHON
+python3 -I -B - <<'PYTHON'
+from pathlib import Path
+from runpy import run_path
+folder = Path('../../four-choice-kernel/anc')
+tables = dict(run_path(str(folder/'finite_lean.py'))['render'](folder/'inputs.txt'))
+tables.update(run_path(str(folder/'rebate_lean.py'))['render']())
+if len(tables) != 27:
+    raise SystemExit('expected 27 four-choice data modules')
+for name, data in tables.items():
+    path = Path('Prophet58')/(name+'.lean')
+    if path.read_bytes() != data.encode('utf-8'):
+        raise SystemExit(f'{path} differs from the four-choice certificate')
+PYTHON
 lake build
 lake env lean --version
 python3 -I -B - <<'PY'

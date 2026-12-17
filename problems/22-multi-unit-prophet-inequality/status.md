@@ -111,3 +111,7 @@ For $k\le T<k+12$, the [affine bound](affine-bounds/affine.pdf) gives a strict d
 ## Fourth-moment estimate, 15 December 2026
 
 The [Gaussian estimate](gaussian-comparison/heat.pdf) and its [Lean proof](gaussian-comparison/anc/Check.lean) give a strict comparison for all $D\ge50$, with a harmonic correction to the tail bound. This expands the region with a complete formal proof. The [verification record](gaussian-comparison/review.md) distinguishes this argument from the unrestricted integer calculations.
+
+## Four selections in Lean, 16 December 2026
+
+The [four-choice paper](four-choice-kernel/four.pdf) and its [formal statements](four-choice-kernel/anc/Check.lean) cover the stronger adjacent estimate, its first 115 steps and the correction above the limit. The [verification record](four-choice-kernel/review.md) includes two separate checks of the finite comparisons and a counterexample to omitting one displacement endpoint.
