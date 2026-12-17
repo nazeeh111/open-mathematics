@@ -152,7 +152,7 @@ These eight investigations are outside the active queue. The ID links to the ori
 
 **Resolution.** A proof covers all allowed filtrations and all applicable $n$. A counterexample supplies an allowed filtration with rigorously computed persistence exceeding the proposed extremum. Results for a restricted filtration class remain partial.
 
-**Result.** [Counterexample on twelve vertices](problems/06-extremal-persistence/). The filtration through $K_{5,7}$ scores 520 over every field. The Section 7 filtration through $K_{6,6}$ scores 519. [Paper and proof](problems/06-extremal-persistence/paper.pdf).
+**Result.** [Counterexample on twelve vertices](problems/06-extremal-persistence/). The filtration through $K_{5,7}$ scores 520 over every field. Every Section 7 representative through $K_{6,6}$ scores 519. [Lean theorem](problems/06-extremal-persistence/homology/Acceptance.lean) · [Reproduction](problems/06-extremal-persistence/homology/). The [revised paper](problems/06-extremal-persistence/paper.pdf) separately proves the bound of 519 for all orders with 25 bars.
 
 **Source:** [Beers–Botnan, SoCG 2025 paper](https://doi.org/10.4230/LIPIcs.SoCG.2025.14).
 
@@ -244,6 +244,8 @@ The [rank criterion](problems/10-golay-pairs/modthree/modthree.pdf) recovers two
 The [prefix Gram criterion](problems/10-golay-pairs/prefix/prefix.pdf) gives descent by 10, 20, 26 or 40 from a primitive reciprocal filter of effective degree at most 16. At 170, each orientation requires both effective degrees to reach 17 and at least one ordinary degree to reach 19. Two searches agree on [all 87 groups](problems/10-golay-pairs/prefix/records/pade.txt). The Smith factors determine whether the primitive filter lifts through any given power of the prime. [Reproduction and Lean scope](problems/10-golay-pairs/prefix/)
 
 [Cyclic and negacyclic reductions](problems/10-golay-pairs/periods/periods.pdf) at length 170 exclude mass one for every period at least 151, at both 5 and 17. Any mass-three vector at either modulus would have no nonzero combined autocorrelation beyond lag 150. [Two searches in each range and all terminal tests](problems/10-golay-pairs/periods/)
+
+The [standard period theorem](problems/10-golay-pairs/smallperiods/smallperiods.pdf) gives reduced minimum one through period five for every disjoint-row congruence. It classifies all sets of standard cyclic periods for rank-two Laurent forms, and all sets for the negative sign. These examples test the limits of lattice arguments. [Proof scope and finite checks](problems/10-golay-pairs/smallperiods/)
 
 The [compression theorem](problems/10-golay-pairs/compression/compression.pdf) characterizes increasing compressions that group whole lag equations. The [labeling theorem](problems/10-golay-pairs/compression/rounding.pdf) treats arbitrary order at lengths congruent to four modulo eight and bounds nonaffine labels at odd half-lengths. The [inverse product theorem](problems/10-golay-pairs/dyadic/dyadic.pdf) recovers both factors for a coprime repeated mask at any multiplicity greater than one. It also gives a rank test and a descent for periods $2p$ when $p$ is an odd prime for which $2,-1$ generate the units modulo $p$. At volume twice an odd number, every [binary Golay array](problems/10-golay-pairs/product/product.pdf) has at most one nontrivial side.
 
@@ -760,6 +762,8 @@ The paper leaves IDs 0, 1, 2, 3, 4, 5, 7, 9 and 10 undecided. A [separate report
 
 ## Irving–Leather power-of-two conjecture
 
+**17 December 2026.** The [two-swap theorem](problems/irving-leather-power-of-two/contacts/paper.pdf) gives the sharp count 195,472 on sixteen couples for histories bounded by full swap cuts with a chain changing two swaps at a time. A chain of 56 strict advances suffices. The [verification record](problems/irving-leather-power-of-two/contacts-verify.md) includes two independent enumerations, Lean kernel checks and complete strict examples outside full layers. The unrefereed proof also bounds the shifted antichain coefficients and identifies equality.
+
 **16 December 2026.** The [proof by changes of cut](problems/irving-leather-power-of-two/changes/paper.pdf) gives the unrestricted eight-couple value 268 and six classes of maximizers. Its numerical input reduces to 55 local words and a table of short polynomial comparisons. The [checks](problems/irving-leather-power-of-two/changes-verify.md) include the four-couple calculation in Lean and a direct test of all 384 normalized attaining profiles. The new [four-partner bound](problems/irving-leather-power-of-two/degree/paper.pdf) allows arbitrary order with at most four stable partners per person. The [verification record](problems/irving-leather-power-of-two/degree-verify.md) specifies the scope of Lean. Neither manuscript has been refereed.
 
 **15 December 2026.** The [interval proof](problems/irving-leather-power-of-two/interval/paper.pdf) gives a bound for orderings of the translations of any abelian group of power-of-two size under a complete-reach condition, which general strict preferences need not satisfy. It also bounds the ideal count by a_k E/n² for histories with complete reach and power-of-two component sizes on every interval, allowing idle participants. The [250-matching obstruction and checks](problems/irving-leather-power-of-two/interval-verify.md) show why reaching all participants in the whole history is insufficient.
@@ -770,7 +774,7 @@ The paper leaves IDs 0, 1, 2, 3, 4, 5, 7, 9 and 10 undecided. A [separate report
 
 **16 December 2026.** The [even-cycle theorem](problems/irving-leather-power-of-two/rounds/paper.pdf) gives exactly 195,472 for full layers of even cycles on sixteen couples, including all translation schedules of groups of order sixteen. A compatible Euler tour preserves the bounds on isolated sets. The [replay](problems/irving-leather-power-of-two/rounds-verify.md) checks 6,202 consecutive-layer graphs, the shifted polynomial and all 195,472 attaining bijections. The coefficient comparison propagates to every iterated double. Extending it requires handling odd cycles and participants sitting out a layer.
 
-**Open target.** Prove or disprove M(16) = 195,472 and the [full statement](problems/irving-leather-power-of-two/). The missing case is a different lattice. An upper bound must handle histories with no common grouping. A swap history at a power of two with antichain polynomial above (1+√3)^(n−1) at √3 would instead give counterexamples after sufficiently many doublings.
+**Open target.** Prove or disprove M(16) = 195,472 and the [full statement](problems/irving-leather-power-of-two/). The two-swap reduction still needs a treatment of larger changes of cut, arbitrary exterior rotations and histories without any full cut. A swap history at a power of two with antichain polynomial above (1+√3)^(n−1) at √3 would instead give counterexamples after sufficiently many doublings.
 
 <a id="star-chromatic-index"></a>
 
