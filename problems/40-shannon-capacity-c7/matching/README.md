@@ -39,6 +39,8 @@ The [revised counts](tuned-totals.json) give 299 positive signatures and 9,923,7
 
 The repository also supplies a [table-only replay](../audit/two_sides.py) and [small matching tests](../audit/schedule.py) written during a separate Codex review. Run `python3 -IB audit/two_sides.py`, `python3 -IB audit/two_sides.py --tuned` and `python3 -IB audit/schedule.py` from the parent problem directory. The latter tests cover 69,120 permutations, 12,607 signature profiles and all 102,080 pairs in two small schedules. They supplement the proof for arbitrary heights and batch sizes.
 
+The [Lean 4 replay](../lean/Matching.md) starts from the expanded sums. It covers [358 arithmetic statements](../lean/tuned-audit.json) for the strongest schedule and [392](../lean/both-audit.json) for the first two-sided schedule, all without axiom dependencies. The matching and counting arguments remain in the paper.
+
 ## Search
 
 The [resumable numerical search](optimize.py) uses NumPy and SciPy. It starts from the certified policies, groups physical marks by the comparisons requiring equal instructions and evaluates lists with up to three partner entries. A linear program estimates the best instructions and their proportions. A nonlinear solve then balances the types and updates the prices. Run from the parent problem directory.

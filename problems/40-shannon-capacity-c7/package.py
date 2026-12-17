@@ -172,6 +172,8 @@ def entries(which):
         with zipfile.ZipFile(ROOT/'data/notices.zip') as notices:
             for name in ('bpz/LICENSE','bpz/source-header.txt','lvfa/licenses/APACHE-2.0.txt'):
                 yield 'anc/data/notices/'+name,notices.read(name)
+    if which == 'energy':
+        yield 'anc/check.py',(target/'check.py').read_bytes()
     if which == 'symmetry':
         for name in ('check.py','audit.cpp'):
             yield 'anc/'+name,(target/name).read_bytes()
@@ -194,8 +196,8 @@ def entries(which):
 
 
 def release(which):
-    if which not in ('matching','marks','symmetry','windows','frames','paper','trace-bound','inertia','tensor','rigidity','autocorrelation'):
-        raise ValueError('choose matching, marks, symmetry, windows, frames, paper, trace-bound, inertia, tensor, rigidity or autocorrelation')
+    if which not in ('energy','matching','marks','symmetry','windows','frames','paper','trace-bound','inertia','tensor','rigidity','autocorrelation'):
+        raise ValueError('choose energy, matching, marks, symmetry, windows, frames, paper, trace-bound, inertia, tensor, rigidity or autocorrelation')
     out = ROOT/which
     work = ROOT/'.work'
     work.mkdir(exist_ok=True)

@@ -10,7 +10,11 @@ The [audit](acceptance-audit.json) covers all 444 project modules and 45 axiom c
 
 ## Matching certificate
 
-The [additional checks](Matching.md) cover 36 balance equations and all gain floors from weighted tables. The [first two-sided schedule](both-audit.json) at $3.258851288707$ has 392 closed theorems, including 21 comparisons with individual finite powers. The [preceding schedule](matching-audit.json) at $3.258850451860$ has 333. Neither set has axiom dependencies. Its starting data are the weighted per-signature sums. The full matching argument remains a written proof.
+The [additional checks](Matching.md) cover 36 balance equations and all gain floors from weighted tables. The [first two-sided schedule](both-audit.json) at $3.258851288707$ has 392 closed theorems, including 21 comparisons with individual finite powers. The [preceding schedule](matching-audit.json) at $3.258850451860$ has 333. The [revised schedule](tuned-audit.json) at $3.258851323302$ has 358. All three kernel replays report no axiom dependencies. The starting data are the weighted per-signature sums. The full matching argument remains a written proof.
+
+## Entropy estimates
+
+[Holder.lean](Holder.lean), [Interpolation.lean](Interpolation.lean) and [Renyi.lean](Renyi.lean) verify finite inequalities with positive rational exponents cleared. The [replay commands and scope](../energy/) distinguish the algebraic statements from the asymptotic entropy criterion. Its hypothesis remains open for the seven-cycle.
 
 ## Coverage
 

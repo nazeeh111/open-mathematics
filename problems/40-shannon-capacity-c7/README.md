@@ -16,7 +16,13 @@ A block can now offer places to children and request places from its parent. Som
 
 The [finite proof](matching/count.tex) includes all 1,650 letters per copy, including the private intervals. It specifies a code of size $M=\lfloor t^d\rfloor+1$ for $t=3.258851323302$ and a finite length $d$ given by equations (7) and (13) with the data of Corollary 6.2. The proof covers every pair of implicit words and gives $M^e>K^d$ against preceding matching and stationary witnesses, the finite realization of Mira’s threshold, [18 earlier counts](marks/comparisons.json) and [Liu's count](data/liu.json) at length 700.
 
-The all-powers upper bound is [Lovász’s](https://doi.org/10.1109/TIT.1979.1055985). The width of the interval is less than $0.058815884092095392733208298072381372$. The marked constructions have written proofs and exact executable checks. [Lean coverage](lean/Matching.md) separates arithmetic and conversion from the scheduling argument. The [end-to-end Lean proof](lean/) covers the recurrence below and the classical upper comparison.
+The all-powers upper bound is [Lovász’s](https://doi.org/10.1109/TIT.1979.1055985). The width of the interval is less than $0.058815884092095392733208298072381372$. The marked constructions have written proofs and exact executable checks. [Lean](lean/Matching.md) checks [358 arithmetic statements](lean/tuned-audit.json) for the strongest schedule, starting at the expanded table. The conversion of separated partial words to ordinary codes also has a formal proof. The schedule is proved in the paper. The [end-to-end Lean proof](lean/) covers the recurrence below and the classical upper comparison.
+
+## A sufficient condition for a strict upper bound
+
+[Paper](energy/main.pdf) · [LaTeX](energy/main.tex) · [Source archive](energy/arxiv.tar.gz) · [Checks and formal coverage](energy/)
+
+The [entropy criterion](energy/) reduces a strict upper improvement to one hypothesis at one fixed parameter. Along any unbounded sequence of powers it suffices to find logarithmically near-minimal energies for which the entropy excess per coordinate has positive upper limit. There is no assumption on curvature. The paper proves necessary exponential concentration under equality and sharpness of the uniform entropy orders and tail constants on the five-cycle. The entropy premise for $C_7$ remains open.
 
 ## Recursive constructions with explicit finite counts
 
