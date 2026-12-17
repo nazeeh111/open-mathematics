@@ -1,3 +1,4 @@
+import TracePairs
 import Insert
 import Levels
 import Twelve
@@ -59,3 +60,7 @@ open Balance
 #print axioms Insert.tune
 #print axioms Insert.slope
 #print axioms Insert.cancel
+
+#print axioms TracePairs.punctured
+#print axioms TracePairs.center_cancel
+#print axioms TracePairs.height_coefficient
