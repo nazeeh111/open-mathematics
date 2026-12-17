@@ -1,8 +1,11 @@
 import Direct.RuleLines
 import Direct.PrimeCover
+import Direct.PrimeLedger
 
 /-! Pay for at most one direction of each unordered pair, omitting the
-diagonal. Combine these rules and the individual charges. -/
+diagonal. Combine these rules and the individual charges. Import the
+weighted ledger first so that both arguments share the generated
+unfolding theorem for the supplement. -/
 
 open Finset UniformBarrier Direct.Oracle
 open scoped Classical
