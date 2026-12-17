@@ -10,6 +10,12 @@
 
 The papers below give another SAT reduction and more restricted target classes.
 
+## Uniform proper learning with few relevant variables
+
+[Paper](few-inputs/few.pdf) · [LaTeX](few-inputs/few.tex) · [arXiv source](few-inputs/few.tar.gz) · [Checks](few-inputs/code/) · [Verification and contributions](few-inputs/verification.md)
+
+For targets of depth at most $D$ on $Dh$ relevant bits, [Theorem 1.2](few-inputs/) gives the matching time exponent $\min\{tw^2,D\log h\}$ in its stated range. The hidden terms have width at most $w$, with at most $t$ matches per input. Even if $h$ tends to infinity arbitrarily slowly, the lower bounds allow every relevant bit to have influence close to the maximum possible average. They also apply to finding a short approximate certificate at a random anchor. [Lean](barrier/lean/PoolAcceptance.lean) verifies finite parts of the shared parity construction and the influence estimate.
+
 ## Learning decision trees from overlapping terms
 
 [Paper](bounded-overlap/overlap.pdf) · [LaTeX](bounded-overlap/overlap.tex) · [arXiv source](bounded-overlap/overlap.tar.gz) · [Code](bounded-overlap/code/) · [Verification and contributions](bounded-overlap/verification.md)

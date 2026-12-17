@@ -9,13 +9,18 @@ from farey import BandPlan, band_bounds, verify_bands
 from integer_height import integer_height
 from one_three import one_three
 from period import fitting_height
+from side_three import side_three
 from three import _flip, optimal_strip, optimum
 from two import two_grids
 from two_three import _directed as two_layers
 
 
 def verify_plan(A,B,a,b,n,plan):
-    """Verify the lower endpoint against the original, possibly unscaled input."""
+    """Test a positive requested count on the original, unscaled input.
+
+    For an empty packing every positive request fails. A count of zero
+    is outside the five-input decision problem.
+    """
     if type(plan) is BandPlan:
         return verify_bands(A,B,a,b,n,plan)
     return type(plan) is tuple and verify_grids(A,B,a,b,n,plan)
@@ -44,6 +49,9 @@ def packing_bounds(A,B,a,b):
         return 0,()
     if a==2:
         boxes = tuple(two_grids(*raw))
+        return optimum(boxes),boxes
+    if a==3:
+        boxes = side_three(*raw)
         return optimum(boxes),boxes
     if short<4*b or a==1:
         plan = optimal_strip(*raw)

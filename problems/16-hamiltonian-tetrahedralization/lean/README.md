@@ -1,5 +1,9 @@
 # Cone duals and the moment-curve subfamily
 
+## Edge subdivisions and sparse graphs
+
+[LadderContacts](LadderContacts.lean) proves that every marked position and turn, at arbitrary strip length, has both alternatives of one of the ten exterior tests in the abstract contact model. [LadderStrategy](LadderStrategy.lean) proves by induction that a decision tree works for every outside matching and every simultaneous choice of local offers. [SparseExtension](SparseExtension.lean) verifies extension of two induced forests in a graph with at most `2n−2` edges on each nonempty set of `n` vertices, given a precolored set of `r` vertices inducing at least `2r−3` edges. It includes the case of a nonconstant coloring of a triangle. All three files built and were imported together in Lean 4.19.0. Thirteen axiom reports use only standard Lean axioms or none. The geometry behind the contact rules, the edge separation theorem, the four-sided disk argument and evaluation of the [catalogue](../ladders/) are outside the formal proofs.
+
 ## Hexagons and heptagons
 
 [HexDirection](HexDirection.lean) proves the integer sign and leading coefficient calculations for the boundary prescription. [HexPairs](HexPairs.lean) handles noncrossing matching and imbalance lemmas. [SevenRim](SevenRim.lean) excludes a spanning order with black excess one given the three white neighborhoods in the obstruction. The translation from the embedded disks, the graph inputs and the geometric deductions are written proofs. [Paper](../hexagonal-cycles.pdf) · [Reproduction commands and exact scope](../hexagon/)
