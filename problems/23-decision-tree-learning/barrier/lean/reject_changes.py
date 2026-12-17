@@ -110,5 +110,19 @@ if __name__ == "__main__":
            "limit : A.card ≤ N+1", "application type mismatch")
     reject("PoolAcceptance.lean", "(A.card + 1 - 2^a)*m",
            "(A.card + 2 - 2^a)*m", TYPE_ERROR)
+    reject("StabilityAcceptance.lean", "d*2^n ≤ (A.card+1-2^a)*m + t",
+           "d*2^n ≤ (A.card+2-2^a)*m + t", TYPE_ERROR)
+    reject("StabilityAcceptance.lean", "2^b*(2^a*t) < 2^n",
+           "2^b*t < 2^n", TYPE_ERROR)
+    reject("StabilityAcceptance.lean", "total f + k*2^n",
+           "total f + (k+1)*2^n", TYPE_ERROR)
+    reject("StabilityAcceptance.lean", "2*2^n ≤ 3*",
+           "2*2^n ≤ 2*", TYPE_ERROR)
+    reject("StabilityAcceptance.lean", "height T ≤ d+a ∧ (∀ x,",
+           "height T ≤ d+a-1 ∧ (∀ x,", TYPE_ERROR)
+    reject("StabilityAcceptance.lean", "P.cost ≤ Q.cost",
+           "P.cost < Q.cost", TYPE_ERROR)
+    reject("StabilityAcceptance.lean", ".card * 2^S.card",
+           ".card * 2^(S.card-1)", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))

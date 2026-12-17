@@ -1,0 +1,1044 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage{microtype}
+\hypersetup{pdftitle={Learning decision trees near maximum influence},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Minimum and total influence under a depth bound},
+ pdfkeywords={membership queries, decision trees, Boolean influence, uniform distribution}}
+\setlength{\textwidth}{33pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\arc}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\title[Learning near maximum influence]{Learning decision trees near maximum influence}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 68R05}
+\keywords{Decision trees, proper learning, influence, parity}
+
+\begin{document}
+\begin{abstract}
+Let a Boolean function on $N$ bits have a decision tree of
+depth at most $D$. We study the cost of returning a tree
+when the total influence or the least individual influence
+is close to its largest possible value. On a sequence
+of dimensions the exact maximum of the minimum is
+$2^{-a}$, where $N=(D-a+1)2^a-1$. If the minimum is
+within $2^{-D+k}$ of this value, we learn an exact
+depth-$D$ tree in time $2^{O(D+ka)}$ for $a\le\log D$.
+The same bound holds for total influence within
+$2^{-D+k}$ of $D$. For a short certificate at a random
+input, the corresponding algorithm tolerates a total
+deficit of $k$ instead. We prove matching conditional
+time exponents in a growing range, allowing adaptive
+membership queries and approximate answers. The upper
+bound uses a stability inequality for parities. For
+general dimensions with $N/D\to\infty$ and $N\le D^2$
+we also determine $N$ times the optimal minimum influence
+to within an additive constant.
+\end{abstract}
+\maketitle
+
+\section{The two questions}
+
+A Boolean function $f$ on $N$ bits is accessible by
+membership queries. A learner may ask for $f(x)$ at
+any input $x$ after seeing the previous answers. A decision
+tree tests individual bits and labels its leaves by bits.
+We measure depth by the largest number of tests on a path.
+A depth-$D$ tree has at most $s=2^D$ leaves.
+All probabilities on the input cube are uniform unless
+specified otherwise. All logarithms are binary.
+
+For the global problem, return an explicit decision tree.
+For the local problem, given a uniform input $x$, return
+a set of coordinates to pin to their values in $x$.
+Its error is the conditional probability of disagreeing
+with $f(x)$ when the other bits are filled independently
+and uniformly. A zero-error set is a certificate.
+A realizing path at $x$ gives a certificate of size at most
+$D$. The global error is the fraction of incorrectly
+labeled inputs. In both problems we charge bit operations,
+including writing the output. Success must have probability
+at least $2/3$ on each target. In the local case this
+probability is joint over the algorithm and the input.
+
+Blanc, Lange, Qiao and Tan~\cite[Open Problem~1]{blqt}
+ask for a polynomial-time learning algorithm measured in
+the dimension, the target leaf bound and the reciprocal
+error. Their weakly proper version allows a larger output
+tree. Wang~\cite[Theorem~1.1]{wang} already gives a
+conditional barrier in that model. In this paper we
+impose a worst-case depth bound and investigate the effect
+of near equality in influence bounds. We allow all the
+queries and output sizes of the weakly proper problem
+in the lower bounds. Our global upper bounds return exact
+trees within the depth limit.
+
+For $x^{(i)}$ obtained by flipping bit $i$, write
+\[
+ p_i(f)=\Pr[f(x)\ne f(x^{(i)})],\qquad
+ I(f)=\sum_i p_i(f),\qquad \mu(f)=\min_i p_i(f).
+\]
+A depth-$D$ tree has $I(f)\le D$. This follows by counting
+the sensitive coordinates at an input, each of which must
+be tested on its path. A parity of $D$ bits attains equality.
+The well-known influence theorem of O'Donnell, Saks,
+Schramm and Servedio~\cite{osss} bounds how large some
+influence must be. We ask how \emph{large the smallest}
+influence can be, and what a lower bound on it lets a
+learner do.
+
+\subsection{Dimensions of exact equality}
+
+For integers $0\le a<D$ put
+\begin{equation}\label{eq:N}
+                 d=D-a,\quad H=2^a,\quad N=(d+1)H-1.
+\end{equation}
+
+\begin{proposition}\label{prop:exact}
+In dimension~\eqref{eq:N} the largest possible value of
+$\mu(f)$ on depth-$D$ trees is $1/H$, even if balance
+is required.
+\end{proposition}
+\begin{proof}
+At most $H-1$ distinct variables are tested in the
+first $a$ levels. All remaining variables together have
+influence at most $d$, by counting the queries below the
+cut~\cite[Proposition~7.1]{few}. They number at least $dH$.
+Conversely use a full binary tree of depth $a$ with
+different variables at its internal nodes. At each of its
+$H$ leaves compute a parity on a private set of $d$ bits.
+The function is balanced and each private bit has influence
+$1/H$. A test at depth $j<a$ is reached with probability
+$2^{-j}$, and then compares independent balanced outputs
+when flipped. Its influence is $2^{-j-1}\ge1/H$.
+\end{proof}
+
+The familiar address function reads the same address
+variables on many paths. The use of different internal
+variables accounts for the $H-1$ term in~\eqref{eq:N}.
+
+\begin{theorem}[Algorithms]\label{thm:upper}
+Suppose~\eqref{eq:N} holds, $0\le a\le\log D$ and
+$0\le k\le D$ is an integer. The target has a tree of
+depth at most $D$.
+\begin{enumerate}
+\item One can deterministically return an exact tree of
+depth at most $D$ under either promise
+\begin{equation}\label{eq:global}
+     \mu(f)\ge H^{-1}-2^{-D+k}
+                 \qquad\text{or}\qquad I(f)\ge D-2^{-D+k}.
+\end{equation}
+\item One can deterministically find an exact certificate
+of size at most $D$ on at least two thirds of the inputs
+under either promise
+\begin{equation}\label{eq:local}
+          \mu(f)\ge (D-k)/N
+                    \qquad\text{or}\qquad I(f)\ge D-k.
+\end{equation}
+\end{enumerate}
+Both algorithms take $2^{O(D+ka)}$ time and use
+$2^{O(D)}$ nonadaptive membership queries. No tree or
+auxiliary formula is given.
+\end{theorem}
+
+The learner may run both global procedures and test the
+answers, so it need not be told which promise holds.
+The local minimum in~\eqref{eq:local} can be infeasible
+for small $k$ by Proposition~\ref{prop:exact}.
+The total-influence condition alone suffices there.
+
+\subsection{Conditional lower bounds}
+
+\begin{hypothesis}\label{hyp:grid}
+There is no randomized algorithm in time
+$2^{o(\ell\log\ell)}$ on graphs on $[\ell]\times[\ell]$
+that accepts with probability at least $2/3$ when there
+is a clique meeting every row and never accepts otherwise.
+\end{hypothesis}
+
+This is the one-sided randomized version in~\cite{wang}
+of Szeider's grid-clique hypothesis~\cite{sz}. It does
+not require distinct columns.
+
+\begin{theorem}[Lower bounds]\label{thm:lower}
+Assume Hypothesis~\ref{hyp:grid}. Let $r$ tend to infinity,
+put $k=2r$ and take integer schedules $a=a(r),D=D(r)$
+computable in polynomial time in $r$ such that
+\begin{gather}
+    a\to\infty,\qquad a\le\log r,\qquad
+      a(r+1)=O(a(r)), \label{eq:a}\\
+    3r\le D,\qquad D=o(ra). \label{eq:D}
+\end{gather}
+Use dimension~\eqref{eq:N}, $s=2^D$ and error at most
+$2^{-D}$. Each of the following tasks excludes randomized
+time $2^{o(ka)}\poly(s)$.
+\begin{enumerate}
+\item Return any explicit decision tree under the first
+promise of~\eqref{eq:global}.
+\item Do the same under the second promise of~\eqref{eq:global}.
+\item Return at most $cD$ pins for any fixed $c\ge1$
+under \emph{both} promises of~\eqref{eq:local}.
+\end{enumerate}
+In all three cases the target can be balanced with every
+coordinate relevant. In the first two cases it can be
+supplied as a disjoint DNF of width at most $D$, together
+with a particular depth-$D$ tree differing from the target
+on only $O(2^{-D+r})$ of the cube. In the last case a
+parity of two disjoint DNFs of width at most $D$ can be
+supplied. All three lower bounds also allow the complete
+multilinear polynomials over the reals and the binary field,
+and the complete Walsh expansion. Their sparse descriptions
+have polynomial bit length in $s$.
+\end{theorem}
+
+A disjoint DNF here has pairwise incompatible terms, each
+specifying values of individual input bits. In the third
+part disjointness is required within each list.
+All clocks may be enforced, with arbitrary behavior off
+the promise. The two global promises in this theorem concern
+separate families.
+
+\begin{corollary}\label{cor:li}
+Assume instead Li's Hypothesis~2.14~\cite{li} with
+constant $3/4$, excluding randomized SAT at error $1/3$
+in time $2^{L/(\log L)^{3/4}}$ for all sufficiently large
+literal lengths $L$. Under~\eqref{eq:a} and~\eqref{eq:D},
+if $D=o(ra/(\log r)^{3/4})$ the same three tasks exclude
+even time $2^{\eta ka/(\log r)^{3/4}}$ for some $\eta>0$.
+\end{corollary}
+
+For example take $a=\floor{\log r}$ and
+$D=r\ceil{\sqrt{\log r}}$ for large $r$. Then $k=o(D)$.
+The global hardness holds even at a distance of only
+$2^{-D+o(D)}$ from the extremal influence value. At this
+same minimum influence a local certificate can be found in
+polynomial time in $s$ on the required fraction of inputs.
+Indeed $N/H=D-a+1-1/H$, so $I(f)\ge D-O(a+1)$.
+In contrast, allowing a total deficit of order $r$ already
+gives the local lower bound. Both examples use the
+grid-clique hypothesis for their hardness claims.
+
+\section{An exact search from near equality}
+
+\subsection{Stability}
+Write $\operatorname{dist}$ for uniform disagreement.
+A signed parity on $P$ is $\bigoplus_{i\in P}x_i$
+or its complement. When taking restrictions we use the
+uniform distribution on the remaining coordinates.
+A function ignoring the fixed coordinates can equivalently
+be regarded as a function on the original cube.
+
+\begin{lemma}\label{lem:stability}
+If $g$ has depth at most $d$ on at least $d$ variables,
+counting unused variables, there is a signed parity $p$
+on exactly $d$ variables with
+\[
+                    2\operatorname{dist}(g,p)\le d-I(g).
+\]
+The factor two is best possible.
+\end{lemma}
+\begin{proof}
+Remove repeated queries along paths. At a short leaf we can
+make additional fresh tests with the same output on both
+branches. Thus the case $d=0$ is immediate and otherwise
+we can take a first bit $i$ with children $g_0,g_1$ of depth
+at most $d-1$. Write $u=\Pr[g_0=g_1]$. For every variable
+other than $i$ its influence is the average of its influences
+in the children. Consequently
+\[
+ d-I(g)=u+\tfrac12\sum_{b=0}^1\big(d-1-I(g_b)\big).
+\]
+Choose the child with the smaller deficit. Use its
+inductively obtained parity on that side and the
+complementary parity on the other. This is a signed
+parity on $d$ variables. On the other side its error
+increases by at most $u$ because the original children agree with
+probability $u$.
+The new mean error is therefore at most the chosen child's
+error plus $u/2$. This proves the inequality. A parity on
+$d-1$ bits has deficit one and distance $1/2$ from every
+signed $d$-parity, giving equality for $d\ge1$.
+\end{proof}
+
+\begin{lemma}\label{lem:early}
+Let $p$ be a signed parity on a set $P$ of size $d$ and
+$\eta=\operatorname{dist}(g,p)$, with $g$ of depth at
+most $d$.
+\begin{enumerate}
+\item If $\eta<1/4$, the variables of $g$ of influence
+strictly greater than $1/2$ are precisely $P$.
+\item If $1\le b\le d$ and $2^b\eta<1$, then in any
+realization of depth at most $d$ without repeated tests,
+the first $b$ levels are complete and query only bits of
+$P$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Flipping one bit preserves uniform measure. By checking
+both endpoints, the corresponding influences for $g$
+and $p$ differ by at most $2\eta$. This proves the first
+claim.
+
+For the second claim consider a first departure from $P$
+or a leaf at depth $j<b$ after reading only variables
+in $P$. On every path ending there or below such a
+departure at least one parity bit is untested. Its uniform
+value makes the conditional disagreement exactly $1/2$ on
+that path. The node has mass $2^{-j}$, so this already
+costs at least $2^{-b}$, a contradiction.
+\end{proof}
+
+Thus after detecting the parity support at a subproblem
+we may confine the next several levels of a tree search
+to the same small set. Recomputing the set after every
+additional split is unnecessary.
+
+\subsection{Passing the bound through a cut}
+
+\begin{lemma}\label{lem:tails}
+Take any realizing tree of depth at most $D=d+a$ on at
+least $D$ bits. Eliminate repeated tests and extend short
+paths as in Lemma~\ref{lem:stability}. Let $A$ be any set
+of variables absent from the first $a$ levels. If
+$\sum_{i\in A}p_i(f)\ge d-\tau$ then every restriction $g$
+at depth $a$ satisfies $d-I(g)\le 2^a\tau$.
+\end{lemma}
+\begin{proof}
+Each of the $2^a$ nodes has probability $2^{-a}$.
+Flipping a bit in $A$ preserves the node reached. The
+average of the sums of the corresponding restricted
+influences is the given sum. Each sum is at most the
+total influence there, which is at most $d$. Hence the
+largest individual deficit is at most $2^a\tau$.
+\end{proof}
+
+Under the minimum promise in~\eqref{eq:global}, take $dH$
+bits absent above the cut. The lemma shows that
+\begin{equation}\label{eq:tail}
+       d-I(g)\le dH^2 2^{-D+k}
+                        =d\,2^{-d+a+k}.
+\end{equation}
+This allows a loss in the exponent of just $a+\log d$.
+No information about the identity of the top queries is
+required to use the estimate.
+
+\subsection{Data access and search tables}
+
+We use the deterministic recovery of
+\cite[Lemma~2.2]{width}, also used in~\cite{few}.
+The sign function $(-1)^f$ has real degree at most $D$.
+This follows by writing a sum of signed indicators of the
+leaves of a realizing tree. The procedure recovers the exact
+Walsh expansion in $2^{O(D)}\poly(N)$ bit operations from
+$2^{O(D)}\log(N+2)$ nonadaptive membership queries.
+Here $N\le D(D+1)$.
+A restriction of this expansion substitutes signs and
+collects like characters. Each coefficient is dyadic with
+denominator dividing $2^D$ and all supports have size
+at most $D$. The number of terms is at most $4^D$ by the
+same leaf expansion. Thus testing constancy, computing
+all influences or evaluating the function at an input
+costs $2^{O(D)}$ per state. For influence use the sum
+of the squared coefficients on supports containing the
+given bit. This is Parseval's identity for the half
+difference of the sign function across that bit.
+
+A state records a restriction and a remaining depth budget.
+Return a leaf if the function is constant, and fail if the
+budget is zero otherwise. For each permitted next bit try
+the two restrictions with one less unit of depth. Keep
+a successful split when both children succeed. Memoize
+by the restriction, also recording the fixed set of
+permitted variables when appropriate. Expanding the
+recorded splits into an ordinary tree of depth at most
+$D$ costs at most $2^{O(D)}$.
+
+For $1\le j\le N$ the number of signed restrictions of
+at most $j$ coordinates is bounded by
+\begin{equation}\label{eq:number}
+        \sum_{i=0}^j 2^i\binom Ni\le (2eN/j)^j.
+\end{equation}
+Indeed weight the terms in $(1+j/N)^N$.
+For $j=0$ there is one state. Throughout, for
+$0< j\le D$ and $N$ as in~\eqref{eq:N},
+\[
+          j\log(2eN/j)=O(D+ja),
+\]
+using $j\log(D/j)=O(D)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:upper}]
+Start with the minimum-influence promise. Let
+\[
+            j=\min\{d,k+a+\ceil{\log d}+2\}.
+\]
+For the first $a$ levels allow all variables. There are
+$2^{O(D)}$ states by~\eqref{eq:number} since
+$a\le\log D$. For each state at the cut do the following.
+If $j=d$ allow all remaining variables for all remaining
+levels. Otherwise form $P$ from the variables of influence
+strictly greater than $1/2$ in this restriction. Reject a
+nonconstant state if $|P|\ne d$. For the next $d-j$ levels
+allow only unused variables of $P$, with at most $3^d$
+additional states for this fixed starting restriction.
+For the final $j$ levels allow any remaining variable.
+
+For completeness take any realizing tree with paths
+extended to length $D$ and no repeated tests.
+At its actual cut nodes~\eqref{eq:tail} and
+Lemma~\ref{lem:stability} give a parity error at most
+$d\,2^{-d+a+k}/2$. If $j<d$ this is at most
+$2^{-(d-j)}/8$. Thus Lemma~\ref{lem:early} recovers
+exactly the set required to admit the next $d-j$ levels.
+This argument requires the influence bound only on the
+actual nodes. If the table returns a different tree,
+the constant tests and splits still ensure exactness.
+The final unrestricted searches cost $2^{O(D+ja)}$
+per starting state. Since $a=O(\log D)$ this is
+$2^{O(D+ka)}$ including all earlier factors.
+
+For the total-influence promise there is no need for an
+initial search. Apply the same argument directly at the root
+with parity size $D$ and $j=\min(D,k+2)$.
+When $j<D$, the parity error is at most $2^{-D+k-1}$.
+The state counts still use the original dimension and
+parameter $a$. Trying both procedures preserves the bound.
+
+For local output let $S(x)$ consist of the coordinates
+whose flips change $f(x)$. Every certificate pinned at
+$x$ contains $S(x)$. A realizing path has at most $D$
+bits, and $\EE[D-|S(x)|]\le k$ by either local promise.
+For $k>0$, except with probability at most $1/3$ the
+deficit is at most $3k$ by Markov's inequality. For $k=0$
+it vanishes everywhere. At the good inputs enumerate the
+possible additional pins through size $D-|S(x)|$ and test
+constancy. Use the expansion even to compute $S(x)$, so the
+membership queries are still nonadaptive. On the other
+inputs the algorithm may return the empty set. The state
+estimate with $j\le\min(D,3k)$ proves the result.
+\end{proof}
+
+\section{Hardness from small changes to an explicit tree}
+
+\subsection{The source family}
+
+Set $u=2^{a-2}$ and $p=ru$. In the remainder of the
+lower-bound argument $a$ is large enough for these to be
+integers. We use \cite[Theorem~1.2]{few} with depth
+parameter $r$, dimension $p$, factor $u$, term width
+$r$, one layer, and requested error
+\[
+                         \sigma=2^{-\ceil{r/2}}.
+\]
+The jump condition on $\log u$ holds by~\eqref{eq:a},
+$u\le r$, and all width conditions hold for large $r$.
+The time exponent in that theorem is
+$\min\{r^2,r\log u\}=\Theta(ra)$.
+
+\begin{lemma}\label{lem:source}
+Under Hypothesis~\ref{hyp:grid}, neither task can be solved in
+time $2^{o(ra)}\poly(2^r)$. The source
+$f$ is balanced on $p$ bits, has depth at most $r$,
+and can be given as a width-$r$ disjoint DNF with all
+coordinates relevant.
+\begin{enumerate}
+\item Return an explicit tree of error at most $\sigma$.
+\item At a uniform input, return a set of at most $l$
+pins of conditional error at most $\sigma$, for any
+specified $l=o(ra)$.
+\end{enumerate}
+In the second case one can even allow a choice of
+sequential completion in which the next coordinate may
+depend on preceding assignments and coins. Given the
+history and the coordinate, both values must each have
+probability at least $1/3$. It suffices that such a law
+exist for the returned pins.
+\end{lemma}
+\begin{proof}
+The global assertion is the specialization just given.
+We spell out the pin allowance in the local assertion.
+In \cite[Lemma~6.1 and Proposition~7.2]{few} the cover
+budget $K$ is $\Theta(ra)$ in this specialization.
+The threshold on the number of pins for the extraction
+is $L_0=\floor{K/16}$. Every $l=o(ra)$ eventually falls
+below this threshold. The probability loss of at most
+$1/2+o(1)$ on anchors and the simulation in
+\cite[Section~7.4]{few} only use this strict inequality.
+The completion law permitted there is exactly the one
+stated above. Reading the larger set of pins still costs
+polynomial time in the size of the explicit output.
+\end{proof}
+
+We will also use \cite[Theorem~1.5]{few}. When
+$a/(\log r)^{3/4}\to\infty$ the corresponding exponent
+is $\Theta(ra/(\log r)^{3/4})$. That theorem under Li's
+hypothesis excludes time $2^{\eta_0 ra/(\log r)^{3/4}}$
+for some constant $\eta_0>0$. Its cover budget has this
+same order as the exponent without the constant, so the
+local statement holds for $l=o(ra/(\log r)^{3/4})$.
+
+\subsection{A transfer for arbitrary targets}
+
+The restriction argument in \cite{profile} embeds an
+arbitrary learning instance at a chosen address. Here the
+address and additional fixed bits select a reassignment of
+one small part of an extremal tree. This gives quantitative
+control of the decrease in each influence.
+
+\begin{lemma}\label{lem:transfer}
+Suppose a function $F$ agrees with an arbitrary target $f$
+on the free data coordinates of a subcube of codimension
+$D-r$. Thus the subcube fixes only other coordinates,
+and any further free coordinates there are irrelevant to
+$F$ on that subcube. Suppose $F$ can be evaluated everywhere
+using at most one query to $f$ per evaluation.
+If a randomized procedure returns a tree approximating $F$
+to error $2^{-D}$ with probability at least $2/3$, then
+one can return a tree approximating $f$ to error $\sigma$
+with probability at least $2/3$ for all sufficiently large
+$r$. This uses three calls and polynomial computation in
+the output lengths and dimensions in addition to simulating
+the procedure and providing any required advice.
+\end{lemma}
+\begin{proof}
+Simulate the procedure, restrict the returned tree to the
+subcube, then freeze the other free auxiliary coordinates
+at independent uniform values. Given a successful tree,
+the conditional error before the last freezing is at most
+$2^{D-r}2^{-D}=2^{-r}$. This is the mean error after
+freezing. By Markov's inequality the chance that the new
+error exceeds $\sigma/3$ is at most $3\,2^{-r}/\sigma$.
+The unconditional probability of a tree of error at most
+$\sigma/3$ is at least $13/20$ for large $r$. Substitute
+a constant tree for a malformed answer or timeout.
+
+Make three independent attempts with fresh coins and take
+majority. The probability that at least two are good is
+at least
+\[
+             3(13/20)^2-2(13/20)^3>2/3.
+\]
+If two are good, an erroneous majority requires at least
+one of these two trees to err, so the error is at most
+$2\sigma/3$. Run the three trees successively, attaching
+the next one to the leaves of the preceding trees, and
+label by majority. This is an ordinary explicit tree with
+at most the product of the three leaf counts.
+\end{proof}
+
+\subsection{The minimum influence family}
+
+Begin with the tree $T$ of Proposition~\ref{prop:exact}.
+Choose one leaf of the first $a$ tests and the associated
+group of $d$ private parity bits. In this group distinguish
+$d-r$ guard bits. At the chosen leaf, if all these guards
+are zero, use $f$ on $p$ data bits from \emph{other}
+groups. There is room because $p=rH/4$,
+$d=D-a\ge 2r$ eventually, and there are $H-1$ such
+groups. In every other case return the original value.
+Write $F$ for the resulting function.
+
+The special event has probability $2^{-D+r}$.
+The remaining $r$ bits of the original private parity
+give an independent fair label on that event. Since
+$f$ is balanced, so is $F$, and
+\[
+              \operatorname{dist}(F,T)=2^{-D+r-1}.
+\]
+The new depth is at most $D$. At the special leaf inspect
+the guard bits first. Outside the event evaluate the full
+parity and inside it use the depth-$r$ realization.
+By the two-endpoint estimate,
+\[
+               \mu(F)\ge H^{-1}-2^{-D+r}
+                         \ge H^{-1}-2^{-D+k}.
+\]
+In particular all $N$ variables remain relevant.
+The subcube of Lemma~\ref{lem:transfer} fixes the
+selected path and the $d-r$ guards.
+
+\subsection{The total influence family}
+
+Use $D$ reference bits and let $T$ be their parity.
+Set $g=D-r$. On the all-zero prefix of length $g$
+replace the output by $f$ on $p$ other bits. Use
+another prefix of length $g$, the all-one word, to
+make all the $M=N-D-p$ remaining variables relevant.
+Specifically, take the least $j$ with $2^j\ge M-j$.
+Use $j$ of these $M$ variables as an address and return
+the indicated one of the $M-j$ data bits, using data
+bit zero on unused addresses. Indices begin at zero.
+By minimality,
+$2^{j-1}<M-j+1$, so $2^{j-1}\le M-j$.
+When equality holds, change the unused-address rule to
+return the complement of data bit zero. Then the high
+address bit also matters. Each lower bit selects a
+different valid data bit when flipped at address zero.
+In the equality case $j$ is large.
+Here $M\to\infty$ and $j+1=O(\log D)<r$.
+
+This auxiliary function is balanced. Both replacements
+preserve balance, and inspecting the prefix first gives
+depth at most $D$. On each exceptional prefix the remaining
+reference parity is uniform and independent of the new
+output. Consequently
+\[
+        \operatorname{dist}(F,T)=2^{-D+r},\qquad
+        I(F)\ge D-2D\,2^{-D+r}\ge D-2^{-D+k}.
+\]
+The first $D$ bits remain relevant by the same endpoint
+bound. All other bits are relevant on one of the two
+designated prefixes. The all-zero prefix gives the
+required transfer subcube.
+
+\subsection{Information and simulation}\label{sec:advice}
+
+In both families write out the accepting leaves for all
+ordinary branches. For the branch carrying $f$ use its
+supplied disjoint DNF with the $D-r$ additional literals.
+The result is disjoint and has width at most $D$.
+It can be generated without knowing a tree for $f$.
+Given disjoint terms, sum their indicators and expand each
+product of at most $D$ literals for the real polynomial.
+Reduce integer coefficients modulo two for the binary
+polynomial, and use the signed expansion for Walsh
+coefficients. In detail, replace bit $x_i$ by
+$(1-\chi_i)/2$ in the factored terms, where
+$\chi_i=(-1)^{x_i}$, and take one minus twice the sum.
+The list has at most $2^D$ terms by disjointness, so
+these operations all use $2^{O(D)}$ time and bits.
+
+Every string has an answer fixed by the construction.
+A query calls the original oracle only if it reaches
+the designated copy, and then projects the requested
+data coordinates without imposing any constraint on them.
+This proves equality of adaptive transcripts by induction
+on their lengths. The same argument applies when the
+learner has access to the extra data, which are fixed
+before it starts. Apply Lemma~\ref{lem:transfer} to
+obtain the first task of Lemma~\ref{lem:source}. We
+give the common running-time calculation after the local
+reduction.
+
+\section{Local hardness and random anchors}
+
+A rare special address is insufficient here. A local rule
+may ignore such addresses and still succeed on almost
+all anchors. We give a reduction in which the hard instance
+is present at every address. It does not use the internal
+structure of the source in Lemma~\ref{lem:source}.
+
+\begin{lemma}\label{lem:sequential}
+On a set of free bits partitioned into data and auxiliary
+bits let a sequential law as in Lemma~\ref{lem:source} be
+given. Fix values of $m$ auxiliary bits and a prescribed
+parity of any nonempty disjoint set of auxiliary bits.
+There is a modified law satisfying these requirements for
+which every event has probability at most $3^{m+1}$ times
+its original probability. On projecting to the data, it is
+an allowed sequential law. If the parity requirement is
+absent the factor can be reduced to $3^m$.
+\end{lemma}
+\begin{proof}
+Factor the law into conditional probabilities on revealed
+ordered histories, averaging out private coins. Keep the
+transitions selecting the next bit. Generate
+values as before, except that each specified coordinate
+is set as prescribed, and the last coordinate of the given
+parity, when it is reached, is set to enforce the parity.
+On histories of positive new probability all required
+original transitions have positive probability. In the
+product of probabilities for any ordered transcript
+there are at most $m+1$ changes, each increasing the
+factor by at most three. Summing over transcripts gives
+the event comparison. For the projected law omit the
+auxiliary choices. Given the past data and the identity
+of the next data coordinate, its one-probability is a
+mixture of original data transitions at possible full
+histories, all in $[1/3,2/3]$. This also gives an explicit
+simulation by keeping the extra history private.
+\end{proof}
+
+\begin{proposition}\label{prop:liftlocal}
+For the schedules of Theorem~\ref{thm:lower} one can
+reduce the local source problem with $l=\floor{cD}$
+to the local problem of that theorem. This applies even
+when both problems allow a choice of sequential completion.
+\end{proposition}
+\begin{proof}
+Put $A=\ceil{6\log D}$ and reserve $A$ address bits and
+two tag bits. Place the other $M=N-A-2$ bits in a cycle.
+For each address $z$ choose the window of length
+$v=D-r-A-1$ starting at the address interpreted as an
+integer modulo $M$. Take two intervals of length $p$
+at opposite positions. Since $p=rH/4$,
+$M=(1+o(1))DH$ and $v/M\to0$, the two gaps between
+the intervals are both longer than the window eventually.
+Select the first of the two intervals not meeting the
+window, in a fixed ordering. Call the ordered bits of
+this interval $X_z$. Use the single target
+\[
+                 F=\operatorname{parity}(\text{window})
+                    \oplus u_{\pi(z)}\oplus f(X_z),
+\]
+where $u_0,u_1$ are the tag bits and $\pi(z)$ is the
+parity of the address.
+
+The chosen tag makes the target balanced. Flipping an
+address bit switches the tag, so each address bit has
+influence $1/2$. Each tag also has influence $1/2$.
+When a data bit is in the current window, flipping it
+changes $F$ since the chosen interval is disjoint from
+the window. Consequently every such bit has influence
+at least
+\[
+       \frac{v\floor{2^A/M}}{2^A}
+         \ \ge\ \frac{D-r-A-1}{N}-\frac{v}{2^A}
+         \ \ge\ \frac{D-2r}{N}
+\]
+for large $r$, since $A=o(r)$ and $N=O(D^2)$.
+Thus both local promises hold. A tree of depth at most
+$D$ reads the address, window and tag and then evaluates
+$f$. To give an exact formula use two layers gated by
+the full address. The first layer lists the odd assignments
+to the window and chosen tag. The second uses the supplied
+disjoint DNF in the active interval. Take their parity.
+Both widths are at most $D$. For their algebraic expansions
+multiply the two layer signs. Collect products using
+$x_i^2=x_i$ for ordinary monomials and $\chi_i^2=1$
+for characters. Recover the Boolean polynomial over the
+rationals by subtracting the sign from one and dividing
+by two. Reduce the resulting integer coefficients modulo
+two for the binary polynomial. The
+description and computation have cost $2^{O(D)}$.
+
+Given the uniform source anchor, draw an independent
+uniform address, copy the anchor into $X_z$, and draw all
+other bits independently and uniformly. This is precisely
+a uniform target anchor. Every membership query uses at
+most one call to $f$, selecting the interval from the
+\emph{query's own} address. From the returned pins keep
+only those on the anchor's interval, in the source order.
+
+Consider any successful answer at this anchor and a law
+witnessing its success. Keep the free address bits equal
+to their anchor values and require the parity of the
+window and selected tag to agree with that at the anchor.
+If all parity bits were pinned, this agreement already
+holds. Apply Lemma~\ref{lem:sequential} with $X_z$ as the
+data, omitting all pinned bits. Under the modified law
+disagreement is exactly disagreement with the original
+source label. Therefore the projected pins have error at
+most
+\[
+                         3^{A+1}2^{-D}\le\sigma .
+\]
+With ordinary uniform resampling, one may instead condition
+on the free address bits and, if necessary, one additional
+parity event of probability $1/2$. The data retain their
+uniform completion. In either case each successful answer
+gives a successful source answer. The joint success
+probability is preserved without any guarantee for a fixed
+individual anchor. The retained pin count is at most
+$\floor{cD}=o(ra)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower} and
+Corollary~\ref{cor:li}]
+Both global reductions and the local reduction use time
+at most $2^{O(D)}(1+T)^{O(1)}$ when the learner takes time
+$T$. Under~\eqref{eq:D} a proposed
+$T=2^{o(ka)}\poly(2^D)$ therefore gives the corresponding
+source algorithm in time $2^{o(ra)}$. This contradicts
+Lemma~\ref{lem:source}. Under the assumptions of
+Corollary~\ref{cor:li} instead, the overhead $2^{O(D)}$
+has log $o(ra/(\log r)^{3/4})$ and the pin allowance is
+also of that smaller order. The fixed power of $1+T$
+accounts for simulation and explicit output composition.
+Choose $\eta$ sufficiently small compared with $\eta_0$
+and that power. This contradicts the stated specialization
+of Li's conditional bound.
+\end{proof}
+
+\section{The extremal minimum in other dimensions}\label{sec:all}
+
+For this section $N$ is arbitrary and $h=N/D$ need not be
+integral. Define
+\[
+            M(D,N)=\max_{f:\,\mathrm{depth}(f)\le D}\mu(f)
+\]
+on $N$ variables.
+
+\begin{theorem}\label{thm:all}
+As $h\to\infty$ with $N\le D^2$, one has
+\begin{equation}\label{eq:other}
+ D-\log h-2-o(1)\ \le\ N M(D,N)\ \le\ D-\log h+1.
+\end{equation}
+The same bounds hold if balance is required. With
+$R=\ceil{4\log D}$ the lower construction can include
+any balanced function on at most $N-2R-1$ bits of depth
+at most $D-R-1$ on a subcube of codimension $R+1$.
+\end{theorem}
+
+For the upper bound use the cut at $a=\ceil{\log h}$
+as in Proposition~\ref{prop:exact}. Since $N\mu(f)\le D$,
+\[
+          N\mu(f)\le D-a+2^a/h
+                     =D-\log h+y-\log y,
+          \qquad y=2^a/h.
+\]
+The convex function $y-\log y$ is one at both endpoints
+of $[1,2]$. This proves the upper bound, whose constant
+is approached by~\eqref{eq:N} when $a\to\infty$ and
+$a\le\log D$.
+
+The construction uses a variable-length address. Simply
+rounding the desired number of groups up to a power of
+two can lose a constant fraction. Using $\Theta(\log D)$
+address bits on every path can also cost too much when
+$h$ is small. The use of binary digits of a probability
+in a prefix tree is classical in the random generation
+algorithm of Knuth and Yao~\cite{ky}. Here one address
+must serve \emph{many distinct} variables, with fewer
+available slots at longer addresses. We give the
+allocation and cost estimate in full.
+
+\subsection{Allocating the data bits}
+
+Set $L=\ceil{\log h}$ and $\lambda=\ceil{L\log h}/L$.
+Define the common influence goal
+\begin{equation}\label{eq:quota}
+       \rho=2^{-R}\floor{\frac{2^R(D-\lambda-2-1/L)}{N}}.
+\end{equation}
+These parameters can be computed exactly with polynomial
+work in $D$. For example $\ceil{L\log h}$ is the least
+integer $j$ with $2^jD^L\ge N^L$.
+
+\begin{lemma}\label{lem:allocate}
+Take either rounding $m$ of $(N-1)/2$. For sufficiently
+large parameters there is a binary prefix code with
+lengths at most $R$, and a subset of $m$ items assigned
+to each word, with the following properties.
+\begin{enumerate}
+\item A word of length $j$ carries more than $R$ and at
+most $D-j-1$ distinct items.
+\item For each item the word masses $2^{-j}$ for the words
+carrying it sum to $2\rho$.
+\item At least one length-$R$ string has no codeword as a
+prefix.
+\end{enumerate}
+The code and assignments are constructible in time
+polynomial in $D$.
+\end{lemma}
+
+\begin{proof}
+Put $j_0=\ceil{\log(1/(2\rho))}$,
+$x=2^{j_0}2\rho$, so $1\le x<2$.
+Here $h\rho=1-O((\log D)/D)$, $h\rho\le1$ and
+$j_0<R$. For each item represent its demand $2\rho$
+by the terminating binary expansion. This has one unit
+of mass $2^{-j_0}$ and at most one unit at each later
+level through $R$.
+
+To have enough distinct items to fill words at every
+level, find the first zero digit after level $j_0$,
+looking only through $R$. If there is none, do nothing.
+Otherwise at the level immediately before this zero
+choose $8D$ items. Each has one unit there. Replace that
+unit by one at every subsequent level through $R$ and one
+\emph{additional} unit at level $R$. This preserves the
+demand. Before the split level all items have one unit,
+and at the split level at least $8D$ units remain since
+$m\ge16D$ eventually. The subsequent levels each have at
+least $8D$ distinct items with units from the replacement.
+In all cases the number of units per level is at most
+$m+16D$, with multiplicities at most three.
+
+Process the levels in increasing order. Put $c_j=D-j-1$.
+To the units of the current level add two units for every
+one left over at the previous level. Let $T$ be the
+resulting count. Make $L_j=\floor{T/c_j}$ words, except
+at the final level, where we round up. At each nonfinal
+level set aside the residue $T-c_jL_j$ as one unit
+each from distinct items. This is possible since
+$c_j\le D$. Thus including carries no multiplicity exceeds
+five, $L_j\ge8$ and $T\le m+18D$.
+Sort the remaining units with equal items consecutive and
+deal them cyclically to the $L_j$ words. No item appears
+twice at one word. All words are full except possibly at
+the final level, where each has at least $\floor{c_R/2}$
+items since $T\ge8D$. This exceeds $R$.
+
+To justify the stated lengths, only the last level can
+have unused capacity, of mass at most $D2^{-R}$. Hence
+\[
+        \sum_j 2^{-j}L_j c_j\le 2m\rho +D2^{-R}
+                 \le D-\lambda-2-1/L+D2^{-R}.
+\]
+Uniformly over levels we have
+\[
+       L_j\le\frac{m+18D}{D-R-1}+1
+               \le \frac h2\left(1+
+                    O\left(\frac1h+\frac{\log D}{D}\right)\right).
+\]
+Since $\sum_{i\ge0}i2^{-i}=2$ and
+$h2^{-j_0}=2h\rho/x\le 2/x$, it follows that
+\[
+         \sum_j 2^{-j}L_j(j-j_0)\le 2/x+o(1/L).
+\]
+Also
+\[
+             1+j_0=\log h+\log x-\log(h\rho)
+                       =\log h+\log x+o(1/L).
+\]
+We have $\log x+2/x\le2$ since $y=2/x\in[1,2]$
+satisfies $y-\log y\le1$. Adding the two mass estimates
+therefore gives
+\[
+    (D-1-j_0)\sum_j 2^{-j}L_j
+                 \le D-1-j_0-1/L+o(1/L).
+\]
+Thus the sum of the word masses is strictly less than one.
+Assign words in order of increasing length, avoiding all
+previously assigned prefixes. A word of length $i$ excludes
+exactly $2^{j-i}$ strings at level $j\ge i$. At least one
+length-$R$ string is left over. Even enumerating all such
+strings is polynomial in $D$.
+\end{proof}
+
+For finite parameters the word counts can be checked
+without expanding the assignments. At each level the number
+of units is the fresh count plus twice the preceding
+residue. For example, $D=171$, $N=10772$, $m=5386$ give
+$R=30$. Splitting the first unit immediately would
+overbook the code by $94020$ strings of length $R$.
+The rule in the proof leaves $1363935$ strings unused.
+The asymptotic statement does not require either behavior
+at this finite point.
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:all}]
+Use a switch bit, two banks of $R$ address bits each, and
+split the other $N-2R-1$ ordinary bits into two classes
+of sizes differing by at most one. On side $b$ of the
+switch, read a prefix code from bank $b$. Its items are
+the ordinary bits of class $b$ and the $R$ bits of bank
+$1-b$. This is one of the two item counts of
+Lemma~\ref{lem:allocate}. Return the parity of the items
+assigned to the word. At an uncovered address return one
+fixed ordinary bit from class $b$. On side zero only,
+reserve one uncovered length-$R$ string for the optional
+balanced function on ordinary bits.
+
+Every assigned set contains an ordinary bit. Thus the
+answer is balanced conditional on the switch and the
+address used. A word of length $j$ uses at most
+$1+j+c_j=D$ tests including the switch. The uncovered
+addresses satisfy the same depth bound. Every bit except
+the switch has influence at least $\rho$ from its use
+in the assigned sets on one side of the switch. Fix both
+address banks outside the exceptional side-zero string.
+The two outputs use disjoint nonempty sets of ordinary bits
+and disagree with probability $1/2$. Hence the switch has
+influence at least $(1-2^{-R})/2\ge\rho$.
+The estimate follows from~\eqref{eq:quota} since
+$\lambda-\log h<1/L$ and $N2^{-R}\le D^{-2}$.
+\end{proof}
+
+\begin{corollary}\label{cor:rounded}
+Under Hypothesis~\ref{hyp:grid}, let the polynomial-time
+computable integer schedule $a=a(r)$ satisfy~\eqref{eq:a} and $D=3r$. Choose any polynomial-time
+computable $N=N(r)$ between $D2^{a-1}$ and $D2^a$.
+Even among balanced depth-$D$ targets satisfying
+\[
+                 N\mu(f)\ge D-\log h-2-3/\ceil{\log h},
+                    \qquad h=N/D,
+\]
+returning a tree at error $2^{-D}$ excludes randomized
+time $2^{o(ra)}\poly(2^D)$.
+\end{corollary}
+\begin{proof}
+Insert the source of Lemma~\ref{lem:source} in
+Theorem~\ref{thm:all}. Its $r2^{a-2}$ variables and
+depth $r$ fit. Use~\eqref{eq:quota} and $N2^{-R}<1/L$.
+The transfer proof applies with its conditioning factor
+reduced to $2^{R+1}\le 2^{D-r}$.
+\end{proof}
+
+\section{Limitations}
+
+All global lower bounds here use vanishing error.
+In particular, the reference tree in
+Theorem~\ref{thm:lower} already gives a good approximation
+at any fixed positive error for sufficiently large $r$.
+Theorem~\ref{thm:all} determines the scaled optimum up to a
+bounded additive error. The exact near-equality algorithm
+with an exponentially small deficit uses the dimensions
+in~\eqref{eq:N}. The additive estimate alone would not
+justify it at arbitrary dimensions.
+
+\begin{thebibliography}{99}
+
+\bibitem{profile}
+N.~Abdul-Hadi, \emph{Sharp simultaneous approximation of small
+trees by disjoint XORs},
+\href{https://github.com/nazeeh111/open-mathematics/blob/d9a15e0c3c240cd77828ae7b95c18c02fb305dbe/problems/23-decision-tree-learning/profile/disjoint-xor.pdf}{manuscript}, 2026.
+
+\bibitem{width}
+N.~Abdul-Hadi, \emph{A sharp width threshold for uniform proper
+learning},
+\href{https://github.com/nazeeh111/open-mathematics/blob/d9a15e0c3c240cd77828ae7b95c18c02fb305dbe/problems/23-decision-tree-learning/quadratic/quadratic.pdf}{manuscript}, 2026.
+
+\bibitem{few}
+N.~Abdul-Hadi, \emph{Uniform proper learning with few
+relevant variables},
+\href{https://github.com/nazeeh111/open-mathematics/blob/3ed28939e3ecca5d65ebdf158c7792ee1288ce85/problems/23-decision-tree-learning/few-inputs/few.pdf}{manuscript}, 2026.
+
+\bibitem{blqt}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Open problem: Properly learning decision trees in polynomial time?}
+\href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{COLT 2022,
+PMLR \textbf{178}}, 5619--5623.
+
+\bibitem{ky}
+D.~E.~Knuth and A.~C.~Yao, \emph{The complexity of nonuniform
+random number generation}, in
+\href{https://cs.stanford.edu/~knuth/vita.pdf#page=21}{Algorithms and Complexity:
+New Directions and Recent Results}, Academic Press, 1976,
+357--428.
+
+\bibitem{li}
+X.~Li, \emph{What does the refutation of the Exponential Time
+Hypothesis mean for learning theory?}
+\href{https://hexagonmath.org/pdf/2610.00613v2}{Hexagon 2610.00613v2}, 2026.
+
+\bibitem{osss}
+R.~O'Donnell, M.~Saks, O.~Schramm and R.~A.~Servedio,
+\emph{Every decision tree has an influential variable},
+\href{https://arxiv.org/abs/cs/0508071}{FOCS 2005},
+IEEE Computer Society, 2005.
+
+\bibitem{sz}
+S.~Szeider, \emph{After ETH: The $k\times k$ clique hypothesis},
+\href{https://doi.org/10.5281/zenodo.23797196}{Zenodo technical note},
+version 3, 9 November 2026.
+
+\bibitem{wang}
+M.~Wang, \emph{The cost of returning a decision tree under the
+uniform distribution},
+\href{https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf}{preprint}, 14 December 2026, revised 15 December 2026.
+\end{thebibliography}
+\end{document}
