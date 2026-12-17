@@ -22,6 +22,8 @@ from layers import layers, verify_layers
 from one_tile import last_tile, phase_exclusion, paired_threshold
 from one_vacancy import find_hole, one_vacancy_grids
 from period import fitting_height
+from samples import excluded as sample_exclusion
+from side_three import side_three
 from slots import near_grid, verify_patches
 from staircase import product_threshold, staircase, verify_stair
 from reservoir import stock_bounds
@@ -91,6 +93,8 @@ def classify(A, B, a, b, n):
         return layout(strip_grids(W,H,a,b), "single orientation")
     if a == 2:
         return layout(two_grids(W,H,a,b), "short side two")
+    if a == 3:
+        return layout(side_three(W,H,a,b), "short side three")
     if min(W,H) < 2*b:
         return layout(strip_grids(W,H,a,b), "two end stacks")
     if a == 1:
@@ -224,6 +228,8 @@ def classify(A, B, a, b, n):
         return Answer("YES", "row and column bounds", board, plan)
     if n>upper:
         return Answer("NO", "row and column bounds", board)
+    if sample_exclusion(*original):
+        return Answer("NO", "sample intersections", board)
     return Answer("UNKNOWN", "no applicable decision or witness", board)
 
 
