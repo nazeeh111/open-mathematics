@@ -76,5 +76,15 @@ if __name__ == "__main__":
            "(2*Fintype.card I+1)^8", TYPE_ERROR)
     reject("FlowAcceptance.lean", "P.card ≤ t ∧ IsPrime",
            "P.card ≤ t+1 ∧ IsPrime", TYPE_ERROR)
+    reject("DepthAcceptance.lean", "Z b a v T.run ≤ extremal a v d) ∧",
+           "Z b a v T.run ≤ extremal a v (d-1)) ∧", TYPE_ERROR)
+    reject("DepthAcceptance.lean", "2*(1+2/(k:ℝ))",
+           "2*(1+1/(k:ℝ))", TYPE_ERROR)
+    reject("DepthAcceptance.lean", "Fintype.card (Fin t → Fin k) = k^t",
+           "Fintype.card (Fin t → Fin k) = k^(t+1)", TYPE_ERROR)
+    reject("DepthAcceptance.lean", "howMany T.run x ≤ seq j)",
+           "howMany T.run x ≤ seq j - 1)", TYPE_ERROR)
+    reject("DepthAcceptance.lean", "(howMany T.run x:ℝ)+1 ≤",
+           "(howMany T.run x:ℝ)+2 ≤", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))

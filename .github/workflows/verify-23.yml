@@ -48,6 +48,7 @@ jobs:
           python3 -BO ../normal/code/charge.py
           python3 -BO ../normal/code/prices.py
           python3 -BO ../normal/code/weighted.py
+          python3 -BO ../normal/code/depth.py
           echo "::notice title=Checked input::$(git rev-parse HEAD) on $(uname -s)"
       - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
         with:
@@ -85,13 +86,13 @@ jobs:
       - name: Typecheck independent formulations and report axioms
         run: |
           set -euo pipefail
-          for file in Acceptance DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance LearnAcceptance ExactAcceptance WindowAcceptance NormalAcceptance JointAcceptance PrimeAcceptance RankAcceptance PredicateAcceptance WeightAcceptance FlowAcceptance ProfileAcceptance; do
+          for file in Acceptance DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance LearnAcceptance ExactAcceptance WindowAcceptance NormalAcceptance JointAcceptance PrimeAcceptance RankAcceptance PredicateAcceptance WeightAcceptance FlowAcceptance DepthAcceptance ProfileAcceptance; do
             if ! lake env lean -DwarningAsError=true "$file.lean" 2>&1 | tee "$RUNNER_TEMP/$file.log"; then
               echo "::error title=$file::$(head -c 2100 "$RUNNER_TEMP/$file.log" | tr '\n' ' ')"
               exit 1
             fi
           done
-          for file in DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance LearnAcceptance ExactAcceptance WindowAcceptance NormalAcceptance JointAcceptance PrimeAcceptance RankAcceptance PredicateAcceptance WeightAcceptance FlowAcceptance ProfileAcceptance; do
+          for file in DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance LearnAcceptance ExactAcceptance WindowAcceptance NormalAcceptance JointAcceptance PrimeAcceptance RankAcceptance PredicateAcceptance WeightAcceptance FlowAcceptance DepthAcceptance ProfileAcceptance; do
             echo "::notice title=$file::$(grep '\.accepted' "$RUNNER_TEMP/$file.log" | head -1)"
           done
       - name: Replay safe declarations and run the original smoke tests
@@ -101,7 +102,7 @@ jobs:
             echo "::error title=Replay::$(tail -c 2100 "$RUNNER_TEMP/replay.log" | tr '\n' ' ')"
             exit 1
           fi
-          echo "::notice title=Replayed endpoints::$(grep -E '^Replayed (Direct[.](uniform_|Oracle[.](hidden_formula|nonadaptive)|Batch[.]realized|Rankings[.]short|Pivots[.]refine_affine|Normal[.](overlap|pure_box|capture|uniform)|Parity[.](uniform_rank|compress|joint_witness)|Constraints[.](finite|Plan[.]adaptive)|Primes[.](kraft|complete|learned|weighted|count_sharp|Grid[.]many|Price[.]prices|Flow[.](listed|equal_search|short_rules|update_limit))|Windows[.](balance_switch|spill|separation|graph_thickness|spare_row|clause_thickness|joint))|Profile[.]Private[.]cubic)' "$RUNNER_TEMP/replay.log" | tr '\n' ' ')"
+          echo "::notice title=Replayed endpoints::$(grep -E '^Replayed (Direct[.](uniform_|Oracle[.](hidden_formula|nonadaptive)|Batch[.]realized|Rankings[.]short|Pivots[.]refine_affine|Normal[.](overlap|pure_box|capture|uniform)|Parity[.](uniform_rank|compress|joint_witness)|Constraints[.](finite|Plan[.]adaptive)|Primes[.](kraft|complete|learned|weighted|count_sharp|Grid[.]many|Price[.]prices|Depth[.](count|upper|Address[.]many|Selector[.]optimal|Point[.](mean|attains|strict))|Flow[.](listed|equal_search|short_rules|update_limit))|Windows[.](balance_switch|spill|separation|graph_thickness|spare_row|clause_thickness|joint))|Profile[.]Private[.]cubic)' "$RUNNER_TEMP/replay.log" | tr '\n' ' ')"
           echo "::notice title=Kernel replay::$(grep 'safe declarations from' "$RUNNER_TEMP/replay.log")"
           echo "::notice title=Transitive audit::$(grep 'Transitive axioms' "$RUNNER_TEMP/replay.log")"
           lake env lean -DwarningAsError=true --run Smoke.lean | tee "$RUNNER_TEMP/smoke.log"
