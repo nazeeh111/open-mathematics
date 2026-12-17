@@ -104,6 +104,35 @@ def large(binary):
                           (115, 1): (1200, 4, 8, 104, 8)}, "unexpected costs")
     print("Minimum 98. All minimizers have the same labeled histogram on 1220 words.",
           flush=True)
+    second_ending(binary, bank)
+
+
+def second_ending(binary, bank):
+    """Optimize the last seven layers of the 70-error example."""
+    q = network("seventy18", 18, 11)
+    require(sum(map(len, q[:10])) == 85 and
+            (len(outputs(18, q[:3])), len(outputs(18, q[:4]))) == (1281, 627),
+            "wrong second upper example")
+    result = apply(q[:10], masks(18))
+    wrong = errors(result)
+    counts = defaultdict(int)
+    while wrong:
+        bit = wrong & -wrong
+        k = 18 - (bit.bit_length()-1).bit_count()
+        word = sum((1 << j) for j, column in enumerate(result) if column & bit)
+        require(k in (6, 8, 10, 12, 14) and
+                word == ((1 << 18) - (1 << k)) ^ (3 << (k-1)), "unexpected bad word")
+        counts[k] += 1
+        wrong ^= bit
+    require(counts == {6: 5, 8: 18, 10: 30, 12: 12, 14: 5}
+            and not errors(apply(q[10:], result)), "bad failure counts or final layer")
+    answers = run(binary, 18, q[3:10], 80, bank)
+    require(set(answers) == {(i, f) for i in range(130) for f in range(2)},
+            "missing orientation")
+    low = {key: row for key, row in answers.items() if row[3] <= 80}
+    require(low == {(68, 1): (1220, 8, 14, 70, 2),
+                    (102, 1): (1281, 2, 3, 70, 1)}, "wrong second-ending costs")
+    print("Second ending, minimum 70 failures under V3 <= 1308.", flush=True)
 
 
 def audit():
