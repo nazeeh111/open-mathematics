@@ -183,6 +183,16 @@ example (k N : ℕ) (hk : 1 ≤ k) (hn : k+2 ≤ N) :
 #check IID.virtual_seeded
 #check IID.virtual_change
 
+example :
+    IID.scaledTwo 5 < IID.scaledTwo 6 ∧ IID.scaledTwo 6 > IID.scaledTwo 7 ∧
+    IID.scaledTwo 7 > IID.scaledTwo 8 ∧ IID.scaledTwo 8 < IID.scaledTwo 9 :=
+  IID.normalized_extrema
+
+#check IID.normalized_extrema
+#check IID.normalized_seed
+#check IID.high6
+#check IID.low8
+
 #check IID.moment_loss
 #check IID.moment_seeded
 #check IID.dual_every_law
@@ -847,3 +857,22 @@ example (k N : ℕ) (hk : 1 ≤ k) (hn : k+2 ≤ N) :
 #print axioms Prophet58.IID.virtual_loss
 #print axioms Prophet58.IID.virtual_seeded
 #print axioms Prophet58.IID.virtual_change
+
+#print axioms Prophet58.Band.upper
+#print axioms Prophet58.Band.lower
+#print axioms Prophet58.Difference.ratio
+#print axioms Prophet58.Difference.at5
+#print axioms Prophet58.Difference.at6
+#print axioms Prophet58.Difference.at7
+#print axioms Prophet58.Difference.at8
+#print axioms Prophet58.Difference.at9
+#print axioms Prophet58.Difference.at10
+#print axioms Prophet58.IID.turn5
+#print axioms Prophet58.IID.turn6
+#print axioms Prophet58.IID.turn7
+#print axioms Prophet58.IID.turn8
+#print axioms Prophet58.IID.turn9
+#print axioms Prophet58.IID.normalized_extrema
+#print axioms Prophet58.IID.high6
+#print axioms Prophet58.IID.low8
+#print axioms Prophet58.IID.normalized_seed

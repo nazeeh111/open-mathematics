@@ -1,0 +1,763 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Nazeeh Abdul-Hadi},pdftitle={Adjacent differences of the two-choice i.i.d. prophet ratios}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\Pois}{\operatorname{Pois}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\fr}[1]{\{#1\}}
+\newcommand{\replay}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/0eff0ba8c0d5cfb1f6c14a7c675defe6d31f908a/problems/22-multi-unit-prophet-inequality/#1}{#2}}
+
+\title[Adjacent differences of prophet ratios]{Adjacent differences of the two-choice i.i.d.\ prophet ratios}
+\author{Nazeeh Abdul-Hadi}
+\date{December 17, 2026}
+\subjclass[2020]{60G40, 60G70, 65L20, 11K06}
+\keywords{Prophet inequality, multiple selection, optimal stopping, finite differences, uniform distribution modulo one}
+
+\begin{document}
+\begin{abstract}
+Let $v_{k,n}$ be the infimum, over known nonnegative i.i.d.\ laws of finite positive mean, of the ratio of the optimal expected reward from $k$ selections to the expected sum of the largest $k$ of $n$ observations. For two choices we prove that $n(n+1)(v_{2,n}-v_{2,n+1})$ converges to the coefficient of $1/n$ in the expansion of $v_{2,n}$. The coefficient lies between $0.269$ and $0.276$. We also enclose the limiting ratio between $0.8371400888$ and $0.8371400896$. The proof compares the Bellman recursions in both directions. Interpolation alone incurs a positive loss at the scale of the difference. We compute this loss and recover it by moving the atoms of an optimizing law. For fixed $k$ the method gives a sufficient condition in terms of the relative speeds of limiting slot prices. For $k=2$ we verify the condition by proving strict increase followed by strict decrease of one speed ratio, using a certificate of integral inequalities.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+Let $F$ be a known distribution on $[0,\infty)$ with finite positive mean. A decision maker observes $n$ independent draws from $F$ sequentially and may accept at most $k$ of them. Decisions are irrevocable and may use the observations through the current one and private randomness. Write $V_{k,n}(F)$ for the optimal expected sum and $P_{k,n}(F)$ for the expected sum of the $k$ largest draws. For integers $n\ge k\ge1$ set
+\[
+ v_{k,n}=\inf_F\frac{V_{k,n}(F)}{P_{k,n}(F)},\qquad
+ \beta_k=\lim_{n\to\infty} v_{k,n}.
+\]
+Each infimum allows a new choice of $F$. The limit exists, as discussed below.
+
+\begin{theorem}\label{main}
+For two choices,
+\begin{equation}\label{main-eq}
+ \lim_{n\to\infty} n(n+1)(v_{2,n}-v_{2,n+1})
+ =\lim_{n\to\infty}n(v_{2,n}-\beta_2)
+ =\frac{1-\beta_2}{P_2}.
+\end{equation}
+Here $P_2$ is the limiting prophet expectation per observation of mean-one compact minimizers, defined in Section~\ref{finite}. We have
+\begin{gather}
+ 0.8371400888\le\beta_2<0.8371400896,\label{betabound}\\
+ 0.269<\frac{1-\beta_2}{P_2}<0.276.\label{cbound}
+\end{gather}
+\end{theorem}
+
+The result concerns a single increase of the horizon. An expansion with error $o(1/n)$ cannot by itself give the first limit in~\eqref{main-eq}. The error incurred by a natural comparison of laws is of the very order at issue. We give an integral for its leading term in Theorem~\ref{criterion}.
+
+\subsection{Prior work}
+Jiang, Ma and Zhang~\cite{jmz} give an exact characterization of the finite ratios by simultaneous coverage of reward levels. Their horizon question concerns equality of the infimum over all horizons with the limiting constant. The question of monotonicity was posed by W.~Ma in ORd\H{o}s Problem~58~\cite{ordos}. Evidence Press~\cite{ep} and EDGE Public~\cite{edge} give continuous formulations of the fixed-capacity limit. Fang~\cite[Theorems~1 and~4]{fang} proves strict separation from the limiting ratio for two choices, identifies the coefficient of the inverse-horizon correction and gives $0.83707\le\beta_2<0.8371482$. His calculation motivated the study of that coefficient in~\cite{comp}.
+
+The comparison of two meshes in~\cite{comp} gives, for every fixed $k$,
+\begin{equation}\label{first}
+ v_{k,n}=\beta_k+\frac{k(1-\beta_k)}{2P_k n}+o_k(1/n).
+\end{equation}
+It gives a quantitative comparison for fixed increments of at least two, using an estimate on an oscillating sum. Strict monotonicity of the two-choice ratios is proved in~\cite{two,pair}, and the preprints~\cite{all,moment} give strict inequalities for all capacities. For example, with two choices~\cite{pair} gives a decrease greater than $1/(500n(n-1))$. These inequalities leave the leading adjacent difference undetermined.
+
+\subsection{Method}
+The finite minimizer can be represented by a convex function of the slot price. Its changes of slope occur at the prices in the Bellman recursion. When comparing two meshes there is a gain from convexity at prices in different rows. There is no such gain from a price at an endpoint of its own interpolation interval. We recover the latter contribution by redistributing each change of slope to the neighboring prices of the new mesh, preserving its mass and first moment.
+
+For the terms involving different rows we need averages of relative positions within a price interval. Section~\ref{phases} proves the requisite equidistribution under an almost-everywhere condition on the limiting speeds. The resulting comparison works from $n$ to $n+1$ and from $n$ to $n-1$. For two choices, Sections~\ref{speed}--\ref{certificate} prove the speed condition. The computational input is a pair of trial policies and prices, together with inequalities bounding all possible limiting optimizers. The arithmetic of the certificate does not require a convergence rate for the finite optimizers.
+\section{Optimal prices and intensities}\label{finite}
+We fix $k$ throughout. We use $n>k$ and write $h=1/n$, $r_n=v_{k,n}$, $\beta=\beta_k$ and $C_n=k(1-r_n)$. Estimates as $n\to\infty$ may depend on $k$.
+
+\subsection{Finite identities}
+We recall the compact formulation and identities of~\cite[Sections~2--4]{comp}. A compact pair consists of a body $Y\in[0,n]$ and a credit $c_n\ge0$ with $\E Y+c_n=1$. Each visit with a remaining slot earns $c_n$ in addition to any body reward. The prophet gets $nc_n$ in addition to the sum of the $k$ largest body draws. These rules give the same infimum and admit a minimizer. Indeed the mean can be normalized by scaling. Transferring mean above height $n$ to the credit preserves the Bellman recursion, since all slot prices are at most $n$, and can only increase the prophet reward. Conversely, replacing the body independently with probability $\ep$ by $c_n/\ep$ gives convergence to both compact rewards as $\ep\downarrow0$. This follows by induction for the online calls and by bounding the contribution of multiple replacements for the prophet. Compactness for weak convergence of the body gives attainment.
+
+Choose a minimizing pair at $n$. Divide its rewards and prices by $n$. For $y\ge0$ write
+\[
+ x_n(y)=n\Prob(Y>ny),\qquad
+ G_n(y)=c_n+\int_y^1 x_n(z)\dd z=1-\int_0^y x_n(z)\dd z,
+\]
+extending the rate by zero above one. For $m\ge k$ put
+\[
+ B_m(z)=\E\min(k,\Bin(m,z/m)),\qquad
+ B(z)=\E\min(k,\Pois(z)).
+\]
+The first function is defined on $[0,m]$. Whenever $m\ge L_n:=x_n(0)$ take the body of tail $x_n(y)/m$ in the scaled units, with credit $c_n/m$ per visit. Its expectations are denoted by
+\[
+ P^{m|n}=c_n+\int_0^1 B_m(x_n(y))\dd y,\qquad V^{m|n}.
+\]
+They are admissible for testing $v_{k,m}$ by the same approximation. Write $P^n=P^{n|n}$. Theorem~1.3 of~\cite{comp} gives $P^n\to P_k>0$ and~\eqref{first}.
+
+Use $i$ for the number of future draws and $j$ for the current slots. On the original mesh, with $1\le j\le k$, the Bellman values and marginal prices satisfy
+\begin{align}
+ d_{ij}&=v_{ij}-v_{i,j-1},&
+ T_{ij}&=G_n(d_{ij}),& D_{ij}&=T_{ij}-T_{i,j-1},\label{price}\\
+ v_{i+1,j}&=v_{ij}+hT_{ij},&&&
+ d_{i+1,j}&=d_{ij}+hD_{ij}.\label{dp}
+\end{align}
+Set $v_{i0}=T_{i0}=v_{0j}=0$. We have $0\le D_{ij}\le1$, and $V^{n|n}=v_{nk}$. Replacing the step by $1/m$ gives $V^{m|n}$. For the finite arrays the dependence on $n$ will often be implicit.
+
+We record precisely the facts from~\cite{comp} used below. By Lemmas~2.1 and~2.2 there, $r_n,1-r_n,c_n$ are bounded away from zero, $L_n=O(\log n)$, and the body is supported in scaled units on $[0,d_{n-1,1}]$. There are visit probabilities $w_{ij}$ and acceptance probabilities $\alpha_{ij}$ as in~\cite[Section~2]{comp}. At forced visits they use the modified cutoff $L_n/n$. The probability vector $w_{n-1}$ is concentrated at $k$. From $w_i$ to $w_{i-1}$ the state $j>0$ decreases by one with probability $\alpha_{ij}$ and otherwise stays put. State zero is absorbing. In particular
+\begin{equation}\label{mass}
+ h\sum_{i=0}^{n-1}\sum_{j=1}^k w_{ij}=r_n,\qquad
+ -n\alpha_{ij}\in\partial G_n(d_{ij}),\qquad
+ 0\le n\alpha_{ij}\le L_n .
+\end{equation}
+The subgradient at zero is taken from the right. In each row the prices increase strictly with $i$ once positive. A state of positive price with $i<n$ has positive visiting probability precisely when $k-j\le n-1-i$. At unreachable states use the right derivative to specify the cutoff. For $i<j$ the price is zero.
+
+For $0<y<1$ away from the finite price set, contact gives
+\begin{equation}\label{contact}
+ h\sum_{i,j:\ d_{ij}<y} w_{ij}=r_n B_n'(x_n(y)).
+\end{equation}
+Here and below sums over visits have $0\le i<n$ and $1\le j\le k$. This is the slope identity in the proof of~\cite[Proposition~3.1]{comp}. Above the body it follows from~\eqref{mass}. The derivative is the probability of fewer than $k$ successes in $n-1$ trials of parameter $z/n$. Thus $f_n=-B_n''$ is positive on $(0,n)$ and converges locally uniformly on $[0,\infty)$ to the density
+\[
+ f(z)=\frac{z^{k-1}e^{-z}}{(k-1)!},\qquad
+ B'(z)=\overline F_k(z):=\int_z^\infty f(s)\dd s.
+\]
+All changes of $x_n$ at positive heights are decreases at the prices. If several rows have price $y$, apportion its downward jump in proportion to their $w_{ij}$. Denote the part at $(i,j)$ by $m_{ij}$, setting it to zero whenever the visit weight vanishes. In particular
+\begin{equation}\label{jump}
+ r_n\int_{x_n(y)}^{x_n(y-)} f_n(z)\dd z
+   =h\sum_{i,j:\ d_{ij}=y} w_{ij}.
+\end{equation}
+
+Finally put
+\[
+ R_i=\sum_{j=1}^k w_{ij}\alpha_{ij}D_{ij},
+ \qquad S_n=\sum_{i=0}^{n-1}R_i .
+\]
+By the first-order identity and the binomial estimate of~\cite[Proposition~3.1 and Lemma~4.1]{comp}, for $\sigma=\pm1$ and $m=n+\sigma$,
+\begin{equation}\label{offline}
+ \frac{r_n(P^n-P^{m|n})}{h^2}
+       =\frac{\sigma}{2}(S_n-C_n)+o(1).
+\end{equation}
+Indeed the error in replacing the integral denoted there by $I$ with $S_n-C_n$ is $O((1+L_n)/n)$, and $(1/n-1/m)/h^2\to\sigma$.
+
+\subsection{The limit of the rows}
+We give the needed passage to continuous time, including control of the endpoints. Let $d^n_j(t)$ and $v^n_j(t)$ interpolate the original prices and values linearly at $ih$. Use $t$ for remaining time.
+
+\begin{lemma}\label{rates}
+For constants depending only on $k$ we have
+\begin{align}
+ x_n(y)&\le C(1+|\log y|), &&0<y\le1,\label{log}\\
+ d_{ij}&\ge c\big((i-j+1)/n\big)^j, &&j\le i\le n.\label{tier}
+\end{align}
+The rates $n\alpha_{ij}$ at positive prices satisfy
+$ n\alpha_{ij}\le C'(1+\log(n/(i-j+1)))$.
+\end{lemma}
+\begin{proof}
+The total live probability decreases in chronological time. The expected number of unused slots under the modified cutoffs is $k-r_n B_n(L_n)\ge C_n$ by~\cite[Section~2]{comp}, hence the live probability at each step is bounded below. Since $d_{ij}\le i/n$, the left side of~\eqref{contact} is at least a fixed multiple of $y$. Also
+\[
+ B_n'(z)\le \exp(k-(1-e^{-1})(1-1/n)z)
+\]
+by the exponential moment of the binomial. These inequalities prove~\eqref{log}, including the left limits at positive prices.
+
+For~\eqref{tier} we use the argument of~\cite{survival}. Waiting to collect all credits gives $P^n\ge c_n/r_n$. For any $\delta>0$, the scaled body contribution to the prophet expectation is at most $k\delta+n\Prob(Y>n\delta)$. Thus some fixed $\delta,\eta>0$ satisfy $\Prob(Y>n\delta)\ge\eta/n$. With an extra slot, simulate the optimal policy with $j-1$ slots, taking also the first offer above $n\delta$ which it passes over. Offers after its exhaustion are passed over as well. No credit in the simulation is lost. At least $j$ such offers ensure the extra gain. The term for exactly $j$ successes in $\Bin(i,\eta/n)$ proves the bound. The subgradient condition now gives the rate estimate.
+\end{proof}
+\begin{proposition}\label{limit}
+The $G_n$ converge uniformly to $G$ and the interpolated prices converge uniformly to $d_j$. Put $H_j(t)=G(d_j(t))$, $H_0=0$ and $D_j(t)=H_j(t)-H_{j-1}(t)$. Then
+\[
+ d_j(0)=0,\qquad d_j'=D_j,\qquad D_j(t)>0\quad (0<t\le1).
+\]
+There is a continuous rate function $x=-G'$ on $(0,\infty)$, positive and strictly decreasing up to $d_1(1)$ and zero thereafter. The $x_n$ converge locally uniformly on $(0,\infty)$. With $\lambda_j=x\circ d_j$, the visiting probabilities converge uniformly to $w_j$ satisfying
+\begin{equation}\label{visiting}
+ w_j'=\lambda_j w_j-\lambda_{j+1}w_{j+1},\qquad
+ w_j(1)=\one_{\{j=k\}},\qquad w_{k+1}=0 ,
+\end{equation}
+where the term with $k+1$ vanishes. All $w_j$ are positive on $[0,1)$, $1\le j\le k$. For any nonnegative Borel function $\psi$,
+\begin{equation}\label{occupancy}
+ \int_0^1\sum_{j=1}^k w_j(t)\psi(\lambda_j(t))\dd t
+   =\beta\int_0^\infty \psi(z)f(z)\dd z .
+\end{equation}
+\end{proposition}
+\begin{proof}
+First extract a subsequence on which the monotone $x_n$ converge at continuity points to a nonincreasing function $x$ and the uniformly Lipschitz prices converge uniformly. The estimate~\eqref{log} implies convergence of $x_n$ in $L^1$ and hence uniform convergence of the calls to $G(y)=1-\int_0^y x$. Passing to the integral form of~\eqref{dp} gives the asserted equations. The tail beyond $\delta$ in the proof of Lemma~\ref{rates} ensures $x\ge\eta$ on $(0,\delta)$. The first speed is at least $\inf_{n\ {\rm large}}c_n>0$. Inductively, for $j>1$ the difference $d_{j-1}-d_j$ is nonnegative and strictly positive for positive times. Indeed at any interior zero its derivative would be $D_{j-1}>0$, and the same argument from the left excludes a zero at one. Thus $D_j$ is positive near zero. Away from zero, $d_j$ is bounded below by~\eqref{tier}. There $G$ is Lipschitz and $D_j'\ge-C D_j$ almost everywhere, since $H_{j-1}$ is nonincreasing. This proves strict positivity.
+
+The discrete rates $n\alpha_{ij}$, extended constantly over the mesh cells, converge almost everywhere to $x(d_j(t))$, by strict increase of the prices and~\eqref{mass}. They converge in $L^1$ by Lemma~\ref{rates}, including the first $j$ cells of total rate integral at most $jL_n/n$. Their limits are $O(1+|\log t|)$. The visiting vectors then converge uniformly to the solution of~\eqref{visiting}. For instance, the maximum change of a visit vector over a cell tends to zero, and the integrals of the rates are uniformly absolutely continuous. Linear interpolation and passage to the integral equation give the result by uniqueness for integrable linear systems.
+
+For $y>0$ let $t_j(y)$ be the inverse of $d_j$ up to $d_j(1)$ and one thereafter. At every continuity point of $x$ in $(0,1)$, passing to~\eqref{contact} gives
+\begin{equation}\label{contactlimit}
+ \beta\overline F_k(x(y))=\sum_{j=1}^k\int_0^{t_j(y)}w_j(t)\dd t .
+\end{equation}
+One may take nearby unpriced heights tending to $y$, since there are only finitely many discrete prices for each $n$. As the right side is continuous and $\overline F_k$ is strictly decreasing, $x$ is continuous on the positive axis, using also $x=0$ above $d_1(1)$ and total mass $\beta$ in~\eqref{mass}. The same identity gives $x(0+)=\infty$. Monotonicity implies locally uniform convergence.
+
+If $k\ge2$, $D_2(1)>0$ implies $G(d_2(1))>G(d_1(1))$. Thus $x$ is positive at $d_2(1)$, and $\lambda_j(t)>0$ whenever $j\ge2$ and $t>0$. Solving~\eqref{visiting} starting with $w_k$ gives $w_j>0$ on $[0,1)$. Consequently the right side of~\eqref{contactlimit} is strictly increasing up to $d_1(1)$. Equation~\eqref{occupancy} follows by computing the mass above each positive rate, using~\eqref{contactlimit}.
+
+We show that the limits just obtained are independent of the subsequence. Put
+\[
+ J(z)=\inf_{y\ge0}\{G(y)+zy\},\qquad z\ge0.
+\]
+This function is bounded, nondecreasing and concave. Splitting the integral at the point where $x$ passes $z$ gives
+\[
+ J(z)=G(1)+\int_0^1\min(z,x(y))\dd y .
+\]
+Thus $\int J f=P_k$ by dominated convergence in the prophet formula, using $\int\min(z,u) f(z)\dd z=B(u)$.
+
+Write $V_j(t)=\sum_{i=1}^j d_i(t)$, so $V_j'=H_j$ and $V_k(1)=\beta P_k$. Let $\ell_j(t)$ be any nonnegative integrable rates, and let $W_j$ be their visiting probabilities as in~\eqref{visiting}. Differentiating $\sum_j W_j V_j$ gives
+\begin{equation}\label{adjoint}
+ V_k(1)=\int_0^1\sum_j W_j(H_j+\ell_j d_j)\dd t
+       \ge\int_0^1\sum_j W_j J(\ell_j)\dd t .
+\end{equation}
+For the rates of any other subsequential limit, equality holds by~\eqref{occupancy}. Its positive visiting probabilities force $d_j(t)$ to minimize $G(y)+\ell_j(t)y$ almost everywhere. Positive prices give $\ell_j=\lambda_j$ by differentiability. The triangular system
+\[
+ H_j'=-\lambda_j(H_j-H_{j-1}),\qquad H_j(0)=1\quad(j>0)
+\]
+now determines the $H_j$ uniquely and hence the $d_j$. Finally $H_1$ determines $G$ up to $d_1(1)$, and $G$ is constant above it. This proves convergence without extraction.
+\end{proof}
+
+Call row $j$ active at $y$ if $0<y<d_j(1)$. A regular height lies in $(0,d_1(1))$ and is different from all $d_j(1)$. Below, an index in a formula at a regular height runs only over active rows. Use the abbreviations
+\[
+ W_j=w_j(t_j(y)),\qquad L_j=D_j(t_j(y)),\qquad
+ A_j=\frac{W_j}{\beta f(x(y))}.
+\]
+Differentiation of~\eqref{contactlimit} on every interval of regular heights gives
+\begin{equation}\label{xd}
+ -x'(y)=\sum_j \frac{A_j}{L_j}.
+\end{equation}
+In particular the functions are continuously differentiable there. On any compact interval of regular heights, consecutive old prices in row $j$ are spaced $hL_j+o(h)$, uniformly, and~\eqref{jump} gives $m_{ij}=hA_j+o(h)$ at those prices.
+
+\begin{lemma}\label{integral}
+Set $K(t)=t(1-t)$ and $R(t)=\sum_j w_j(t)\lambda_j(t) D_j(t)$. Then
+\begin{equation}\label{B}
+ B_*:=\lim_n\sum_{i=0}^{n-1}(1-2i/n)R_i
+ =\int_0^{d_1(1)}\sum_{j,l}
+        W_j L_j K(t_j)\frac{A_l}{L_l}\dd y .
+\end{equation}
+\end{lemma}
+\begin{proof}
+The convergence of the visits and $L^1$ convergence of the rates identify the limit with $\int_0^1(1-2t)R(t)\dd t$. Differentiating and using~\eqref{visiting} and $D_j'=-\lambda_jD_j+\lambda_{j-1}D_{j-1}$ gives
+$R'=\sum_j w_j D_j\lambda_j'\le0$ away from finitely many interior times. The term with index zero is taken to vanish. The function $R$ is continuous on $(0,1]$ and $R(t)=O(1+|\log t|)$. Integrate by parts on the smooth intervals, taking limits at their endpoints. Substituting $y=d_j(t)$ and using~\eqref{xd} gives~\eqref{B}.
+\end{proof}
+\section{Relative positions in the price intervals}\label{phases}
+
+We impose the following condition for this section and the next.
+\begin{equation}\label{irr}
+ L_j(y)/L_l(y)\notin\mathbb Q
+ \quad\text{a.e.\ where }j\ne l\text{ are both active}.
+\end{equation}
+Write
+\[
+ B_{\rm diag}=\int_0^{d_1(1)}\sum_j W_j A_j K(t_j)\dd y,\qquad
+ B_{\rm off}=B_*-B_{\rm diag}.
+\]
+These numbers are finite and nonnegative by Lemma~\ref{integral}, and $B_{\rm diag}>0$ by positivity on the active intervals.
+
+\begin{theorem}\label{criterion}
+Suppose $k$ is fixed and~\eqref{irr} holds. Then
+\begin{equation}\label{adjacent}
+ \lim_n n(n+1)(v_{k,n}-v_{k,n+1})=\frac{k(1-\beta_k)}{2P_k}.
+\end{equation}
+For $m=n\pm1$ and any choice of compact minimizers at $n$,
+\begin{equation}\label{loss-test}
+ \lim_n n^2\left(\frac{V^{m|n}}{P^{m|n}}-v_{k,m}\right)
+    =\frac{B_{\rm diag}}{2P_k}.
+\end{equation}
+\end{theorem}
+
+We prepare the averaging argument. The old knots in row $j$ are the prices $d_{ij}$, now including $i=n$. The provisional knots are $d^n_j(l/m)$ for $0\le l\le m$. We use the linear interpolation in time from the old mesh. Both grids have spacing $hL_j+o(h)$ locally uniformly at regular active heights. In a fixed compact interval of such heights, each old interval contains one provisional knot in its interior when $n$ is large. Its fractional position is
+\[
+ u_j(y)+o(1),\qquad
+ u_j(y)=
+ \begin{cases}
+ 1-t_j(y),&\sigma=1,\\
+ t_j(y),&\sigma=-1 .
+ \end{cases}
+\]
+Indeed $n l/m=l-\sigma l/m$, and the times of the knots converge uniformly to the inverse times on this interval. The position of an old knot in its provisional interval is $1-u_j+o(1)$.
+
+Write $\phi_{j,n}(y)$ for the fractional position of $y$ within a cell of row $j$, taken to be zero at left endpoints. We may use either grid, indicating the choice when needed. We regard this function as taking values modulo one.
+
+\begin{lemma}\label{equid}
+Let $I$ be a compact interval of regular heights on which rows $j\ne l$ are active. For either choice of grid in each row and continuous $F$ on $I\times(\R/\mathbb Z)$,
+\begin{equation}\label{sample}
+ h\sum_{z\in I\ {\rm knot\ of}\ l} F(z,\phi_{j,n}(z))
+ \longrightarrow
+ \int_I\int_0^1 F(y,s)\dd s\,\frac{\dd y}{L_l(y)} .
+\end{equation}
+With Lebesgue measure on $I$, the limiting joint measure of
+$(y,\phi_{j,n},\phi_{l,n})$ is the product of Lebesgue measures on $I$ and two unit circles. The analogous one-row statement holds without~\eqref{irr}.
+\end{lemma}
+
+\begin{proof}
+The Riemann sums with weight $h$ over the knots of row $l$ converge to $\dd y/L_l(y)$. From one such knot to the next, the change in the phase of row $j$ modulo one is $L_l(y)/L_j(y)+o(1)$ uniformly. This follows by integrating the reciprocal cell widths of row $j$ over the interval. For any fixed positive integer $b$ replace each term in~\eqref{sample} by its average over the current and next $b-1$ knots. This changes the sum by $o(1)$, since only boundary terms remain. Write $\omega=L_l/L_j$. The error relative to the phase integral has upper limit in absolute value at most
+\[
+ \int_I\max_{s\in\R/\mathbb Z}
+ \left|\frac1b\sum_{a=0}^{b-1}F(y,s+a\omega(y))
+         -\int_0^1 F(y,u)\dd u\right|\frac{\dd y}{L_l(y)}.
+\]
+Indeed the integrand before division by $L_l$ is continuous, and for fixed $b$ the phases over these knots differ uniformly from the indicated progression by $o(1)$. For irrational $\omega(y)$ the maximum tends to zero by averaging trigonometric polynomials and uniform approximation. Dominated convergence proves~\eqref{sample}.
+
+For a continuous test of the three coordinates, integrate first over one cell of row $l$ with left endpoint $z$. At fractional position $s$, the phase of row $j$ is $\phi_{j,n}(z)+s\omega(z)+o(1)$. Apply~\eqref{sample} to the resulting continuous averaged test, including the factor $L_l(z)$ from the width. Translation preserves uniform measure. For one row direct integration over each cell suffices.
+\end{proof}
+
+We use the lemma also for bounded tests continuous off a finite union of graphs $s=u(y)$ in either phase, with continuous $u$. These graphs have zero limiting measure. Continuous upper bounds on the indicators of arbitrarily small neighborhoods justify this use, including uniformly vanishing perturbations of the graphs.
+
+\section{The two comparisons}\label{two}
+Fix $\sigma=\pm1$ and $m=n+\sigma$. The following interpolation formula keeps the convexity term omitted in the one-sided estimate of~\cite[Proposition~4.4]{comp}.
+
+\subsection{The old rate at a new horizon}
+For $\tau=l/m$, $0\le l<m$, let $i=\lfloor n\tau\rfloor$, $u=n\tau-i$, $\rho=n/m$ and $\theta=(u+\rho-1)_+/\rho$. The step from $\tau$ to $\tau+1/m$ covers at most two old cells, with fractions $1-\theta,\theta$ of its length. Put
+\[
+ z_{lj}=d_j^n(\tau),\qquad
+ J_{lj}=(1-u)T_{ij}+uT_{i+1,j}-G_n(z_{lj}) .
+\]
+Let $s_{ij}$ be the negative secant slope of $G_n$ on $[d_{ij},d_{i+1,j}]$ divided by $n$, choosing $\alpha_{ij}$ for a zero width. By subgradient ordering,
+\begin{equation}\label{secant}
+ \alpha_{i+1,j}\le s_{ij}\le\alpha_{ij},\qquad
+ T_{ij}-T_{i+1,j}=s_{ij}D_{ij}.
+\end{equation}
+Use the right derivative at the last knot. If the provisional vector $v^n(\tau)$ is advanced by one Bellman step, its discrepancy from the next provisional vector, in the order provisional minus updated, is
+\begin{equation}\label{residual}
+ \frac1m\big[(u-\theta)s_{ij}D_{ij}+J_{lj}\big].
+\end{equation}
+This follows by averaging the old slopes over the step. In particular $J_{lj}\ge0$.
+
+We will use the same computation with a changed rate $\widetilde x_n$, leaving the credit unchanged. Write $\delta G=\widetilde G_n-G_n$. For now assume $\delta G=O(h^2)$ uniformly, $\widetilde x_n$ nonnegative and nonincreasing with $\widetilde x_n(0)=L_n$, and $\|\widetilde x_n-x_n\|_\infty=O(h)$. The discrepancy has the additional term $-\delta G(z_{lj})/m$. Denote the resulting online expectation at $m$ by $\widetilde V$.
+
+\begin{lemma}\label{propagate}
+There are stochastic row vectors $\pi_l$, including the exhausted state, with $\max_l|\pi_{lj}-w_j(l/m)|\to0$ for $j>0$, such that
+\begin{equation}\label{price-change}
+ \frac{V^{n|n}-\widetilde V}{h^2}
+ =\frac{\sigma S_n-B_*}{2}
+   +\frac1{mh^2}\sum_{l,j}\pi_{lj}(J_{lj}-\delta G(z_{lj}))+o(1).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Compare each provisional update to the actual update by taking negative secant slopes of $\widetilde G_n$ between the two input prices. At equality use its right derivative with reversed sign. A rate $a$ so obtained gives the stochastic row with entries $1-a/m$ at $j$ and $a/m$ at $j-1$. Propagating the discrepancies from~\eqref{residual} and the change in the call gives the exact difference, weighted by the backward products of these matrices starting from state $k$. The vector at step $l$ in these products is $\pi_l$.
+
+Here are details of convergence of those products. We have $|u-\theta|=O(h)$ and $\sum_{l,j}J_{lj}=O(h L_n)$. For the latter assertion, in an old interval of positive width the interpolation gap is bounded by the width times the variation of $x_n$ in its interior. Intervals in each row have disjoint interiors and only the initial cell can repeat. By the stochastic matrices the actual and provisional values thus differ by $O(h^2(1+L_n))$ uniformly. In particular the prices converge uniformly to $d_j$. On any time interval bounded away from zero the secant rates converge uniformly to $\lambda_j$ by Proposition~\ref{limit}. For $\tau\ge h^{1/k}$ the provisional prices are bounded below by a constant times $\tau^k$ by~\eqref{tier}, for all large $n$. The actual prices have the same bound with a smaller constant. Thus the secant rates are $O(1+|\log\tau|)$ there by~\eqref{log}. At earlier times the bound $L_n$ suffices for convergence in $L^1$ of the step functions. The argument for~\eqref{visiting} gives the uniform convergence of the products.
+
+After division by $h^2$, the coefficient in the linear part is
+\[
+ \frac{u-\theta}{mh^2}=\rho\sigma(1-u)
+\]
+when $u+\rho\ge1$. Otherwise only $l=0$, $\sigma=1$ is possible, with coefficient zero. Apart from this endpoint the coefficient is $\sigma/2+\tau-1/2+O(h)$. Passing from $l$ to $i$ repeats or omits one cell, at cost $O(L_n/n)$. The secants can be replaced by $\alpha_{ij}$ at total cost $O(k L_n/n)$ by~\eqref{secant}. Since $\sum_{i,j}\alpha_{ij}=O(1)$ by Lemma~\ref{rates}, uniform convergence permits use of $w_{ij}$ in this sum. Lemma~\ref{integral} gives the claimed term.
+\end{proof}
+
+\begin{lemma}\label{jensen}
+Under~\eqref{irr}, for the weights of Lemma~\ref{propagate},
+\[
+ \lim_n\frac1{mh^2}\sum_{l,j}\pi_{lj}J_{lj}=\frac{B_{\rm off}}2 .
+\]
+\end{lemma}
+
+\begin{proof}
+A unit decrease of the rate, at fraction $s$ through an old price interval of width $w$, contributes
+\[
+ w b_u(s),\qquad b_u(s)=\min(s,u)-su
+\]
+to the convexity gap in that interval at fraction $u$. This follows by interpolating the hinge. The function vanishes at both endpoints and has integral $K(u)/2$ over $0\le s\le1$. As $G_n$ is piecewise affine, this accounts for the entire gap. A row's own changes of slope give zero.
+
+On a compact interval $I$ of regular heights, consider jumps of row $p$ evaluated in the gaps of another row $j$. Only common active rows contribute for large $n$. At an old knot $z\in I$ of row $p$ the contribution after scaling is
+\[
+ h W_j L_j A_p b_{u_j}(\phi_{j,n}(z))+o(h)
+\]
+uniformly, with the phase in the old grid. Apply~\eqref{sample} to get
+\[
+ \frac12\int_I W_j L_j K(t_j)\frac{A_p}{L_p}\dd y .
+\]
+This computation also allows coincidences of knots.
+
+To justify exhausting the regular heights, first restrict the time in row $j$ to $0<\tau\le\delta$. We have $b_u(s)\le\min(u,1-u)\le\tau$ there. Let $a_i$ be the variation of $x_n$ inside $[d_{ij},d_{i+1,j}]$, excluding endpoints. The corresponding scaled contribution is bounded by a constant times
+\[
+ \sum_{i\le n\delta+1}(i+1)h a_i
+ \le h\sum_{i\le n\delta+1} x_n(d_{ij})
+\]
+by telescoping. Its upper limit tends to zero with $\delta$, by Lemma~\ref{rates}. The step at zero has no gap. Away from zero time, small neighborhoods of the exceptional heights have arbitrarily small total rate variation in the limit by continuity and locally uniform convergence. This includes the endpoints of the active intervals, and all remaining jumps lie at or below the last price in row one. Summing the off-diagonal terms proves the assertion.
+\end{proof}
+
+\subsection{Moving the jumps}
+Let $I$ be a finite union of disjoint compact intervals of regular heights. For each part $m_{ij}$ of a downward jump at $z=d_{ij}\in I$, take the two consecutive provisional knots $a\le z\le b$ of row $j$ which bracket it. For large $n$ these lie in the active interval and we can take $a<b$. Replace this part by masses
+\[
+ m_{ij}\frac{b-z}{b-a},\qquad m_{ij}\frac{z-a}{b-a}
+\]
+at $a,b$, respectively. Leave all other jumps unchanged. The new decreasing rate $\widetilde x_n$ is nonnegative, has the same initial value and the same integral. The last assertion is preservation of the first moment of the jump measure. With the same credit this defines an admissible test for horizon $m$.
+
+The change in $G_n$ from this operation is a nonnegative piecewise linear function supported on $[a,b]$, zero at the endpoints and of height
+\begin{equation}\label{tent}
+ m_{ij}\frac{(z-a)(b-z)}{b-a}
+    = h^2 A_j L_j K(t_j)+o(h^2)
+\end{equation}
+at $z$. This follows by integrating the change of rate. In each row the supports have disjoint interiors for large $n$, by the interlacing on compact intervals. Consequently $\delta G=O_I(h^2)$ and $\delta x=\widetilde x_n-x_n=O_I(h)$, so Lemma~\ref{propagate} applies. Write $\widetilde P$ for the corresponding prophet expectation.
+
+\begin{lemma}\label{gain}
+With~\eqref{irr} and the preceding change of law,
+\begin{equation}\label{gain-eq}
+ \lim_n\frac{r_n(\widetilde P-P^{m|n})-(\widetilde V-V^{m|n})}{h^2}
+ =\frac12\int_I\sum_j W_j A_j K(t_j)\dd y .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+On the affected heights, $x_n$ is bounded above and bounded away from zero. Uniformly in this range $B_m'(z)-B_n'(z)=O(h^2)$, by expanding the fixed number of terms of the binomial tail in $1/n$ with bounded second derivative. Also $B_m''\to-f$ uniformly. Taylor expansion,~\eqref{contact} and $\int_{d_{ij}}^1\delta x=\delta G(d_{ij})$ give
+\begin{equation}\label{gain-off}
+ r_n(\widetilde P-P^{m|n})=
+ h\sum_{i,j} w_{ij}\delta G(d_{ij})
+ -\frac{\beta}{2}\int f(x(y))(\delta x(y))^2\dd y+o(h^2).
+\end{equation}
+Subtract~\eqref{price-change} with and without the change of law. The terms involving $J_{lj}$ agree to $o(1)$ after scaling, by Lemma~\ref{jensen} for both sets of weights. Hence
+\[
+ \widetilde V-V^{m|n}=\frac1m\sum_{l,j}\pi_{lj}\delta G(z_{lj})+o(h^2).
+\]
+
+Consider first the difference of the two sums of values of $\delta G$. For the contribution of row $j$ to evaluations in row $j$, only the old knots see the nonzero heights~\eqref{tent}. After division by $h^2$ their integral is
+$\int_I W_j A_j K(t_j)\dd y$, by the knot density $1/(hL_j)$. For evaluations in row $p\ne j$ the two sums have the same limit. Indeed in the provisional phase $s$ of row $j$ the normalized function on each affected interval is
+\[
+ A_j L_j b_{1-u_j}(s)+o(1)
+\]
+uniformly. Averages at old and provisional knots of row $p$ agree by Lemma~\ref{equid}. Cells meeting an endpoint of $I$ cause $o(1)$ error, since each active row has spacing comparable to $h$ there.
+
+For the quadratic term the contribution of row $j$ to $\delta x/h$ in that same phase is
+$-A_j b'_{1-u_j}(s)+o(1)$ away from the corner and the cell boundaries. This derivative has mean zero and mean square $K(t_j)$ before multiplication by $A_j$. The joint uniformity in Lemma~\ref{equid} makes all products between different rows integrate to zero in the limit. The functions are uniformly bounded and the neighborhoods of the corners are handled as after that lemma. The limiting quadratic cost is
+\[
+ \frac{\beta}{2}\int_I f(x(y))\sum_j A_j^2 K(t_j)\dd y
+  =\frac12\int_I\sum_j W_j A_j K(t_j)\dd y.
+\]
+Subtracting this cost proves~\eqref{gain-eq}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{criterion}]
+From~\eqref{offline}, Lemma~\ref{propagate} with unchanged law, and Lemma~\ref{jensen},
+\begin{equation}\label{raw}
+ \frac{r_n P^{m|n}-V^{m|n}}{h^2}
+ \longrightarrow\frac{\sigma k(1-\beta)-B_{\rm diag}}{2}.
+\end{equation}
+Adding~\eqref{gain-eq} and using $v_{k,m}\le\widetilde V/\widetilde P$ and $\widetilde P\to P_k$ bounds $\liminf_n n^2(r_n-v_{k,m})$ from below. Take an increasing sequence of finite unions $I$ exhausting the regular heights. By monotone convergence,
+\[
+ \liminf_n n^2(r_n-v_{k,n+\sigma})
+   \ge\frac{\sigma k(1-\beta)}{2P_k}.
+\]
+The case $\sigma=-1$ applied at $n+1$ supplies the matching upper bound for $\sigma=1$. This proves~\eqref{adjacent}. Subtracting~\eqref{raw} after normalization proves~\eqref{loss-test}.
+\end{proof}
+\section{The two price speeds}\label{speed}
+We now take $k=2$, and write $\beta=\beta_2$. Abbreviate
+\[
+ w=w_1,\quad v=w_2,\quad
+ \lambda=x(d_1),\quad \mu=x(d_2),\quad q(t)=t_1(d_2(t)).
+\]
+The speeds give
+\begin{equation}\label{ratio}
+ r(t)=q'(t)=1-\frac{H_1(t)}{H_2(t)},\qquad
+ U=-\log(1-r),\qquad U'=\lambda-r\mu .
+\end{equation}
+Indeed $H_1(q(t))=H_2(t)$ and $H_1'=-\lambda H_1$, $H_2'=-\mu(H_2-H_1)$. We have $r(0)=q(0)=0$, $0<r(t)<1$ for $t>0$, and $\mu(t)=\lambda(q(t))$.
+
+\begin{proposition}\label{turn}
+The function $r$ increases strictly up to a unique maximum at some $t_*\in(0.24,0.315)$, then decreases strictly.
+\end{proposition}
+
+The following estimates suffice. We prove them in Sections~\ref{saddle} and~\ref{certificate}. As throughout the paper, terminating decimals in inequalities are exact.
+\begin{lemma}\label{bounds}
+The limits in Proposition~\ref{limit} satisfy
+\[
+ \lambda-r\mu>0\quad(0<t\le0.24),\qquad
+ \lambda-r\mu<0\quad(0.315\le t\le1).
+\]
+We have $q(1)>0.315$, $q(0.6)<0.24$, $r(t)<0.4$ on $[0.6,1]$ and $v(0.6)>0.47$. On $[0.24,0.315]$ we have
+\begin{gather*}
+ 0.41\le r\le0.46,\qquad \mu<4.85,\\
+ w>0.58,\qquad v<0.2,\qquad w(q(t))<0.47.
+\end{gather*}
+\end{lemma}
+
+\begin{proof}[Proof of Proposition~\ref{turn} from Lemma~\ref{bounds}]
+At an interior zero of $U'$ we have $\lambda=r\mu$, $r'=0$ and $t<q(1)$. Put $s=q^{-1}(t)$. Differentiating~\eqref{contactlimit} at the two relevant heights gives
+\begin{align*}
+ \beta f(\lambda(t))(-\lambda'(t))&=w(t)+v(s)/r(s),\\
+ \beta f(\mu(t))(-\mu'(t))&=r(t)w(q(t))+v(t).
+\end{align*}
+Here $s>0.6$ and $v$ is increasing. Since $f(z)=ze^{-z}$,
+\begin{align*}
+ w(t)+v(s)/r(s)
+ &>0.58+0.47/0.4\\
+ &>0.46^2\cdot18\,(0.46\cdot0.47+0.2)\\
+ &> r(t)\frac{f(\lambda(t))}{f(\mu(t))}
+                (r(t)w(q(t))+v(t)).
+\end{align*}
+We used $e^{0.59\cdot4.85}<18$, for instance by summing through degree twelve and bounding the tail by a geometric series. Thus $\lambda'-r\mu'<0$. The continuous function $U'$ changes from positive to negative at every zero and has opposite signs near the two endpoints. It has exactly one zero. Equation~\eqref{ratio} proves the proposition.
+\end{proof}
+
+For $y=d_2(t)$ the relative speed $L_2(y)/L_1(y)$ equals $r(t)$. Thus each rational ratio occurs at most twice, proving~\eqref{irr} for $k=2$. Theorem~\ref{criterion} and~\eqref{first} now give~\eqref{main-eq}, subject to Lemma~\ref{bounds}.
+
+\section{Estimating rates from a trial policy and prices}\label{saddle}
+We give a quantitative argument to control the unknown continuous solution. It uses the two sides of~\eqref{adjoint}. A trial policy bounds $\beta$ from below. A trial reward function bounds how far the true limiting policy can depart from optimality for those trial rewards.
+
+\subsection{Trial data}
+Let $0=t_0<t_1<\dots<t_N=1$ be a mesh in remaining time. In this and the next section the indexed $t_i$ denote nodes, distinct from the inverse functions $t_j(y)$ used previously. Take two nonnegative step functions $a,b$, constant on each mesh interval. Write $\bar w,\bar v$ for the corresponding probabilities solving
+\[
+ \bar w'=a\bar w-b\bar v,\qquad \bar v'=b\bar v,\qquad
+ \bar w(1)=0,\quad\bar v(1)=1.
+\]
+Suppose that
+\begin{equation}\label{policy}
+ \int_0^1(\bar w\min(a,z)+\bar v\min(b,z))\dd t
+ \ge l B(z),\qquad z\ge0.
+\end{equation}
+Then $\beta\ge l$. Indeed $B(z)=2-(2+z)e^{-z}$, and division by $z$ followed by $z\downarrow0$ bounds the total visiting mass below by $l$. Using the integral representation for the true $J$ after~\eqref{contactlimit}, integrate~\eqref{policy} over the rate levels $x(y)$, add the constant term and use~\eqref{adjoint}.
+
+For the second trial take continuous piecewise linear functions $d,e,g,h$ on this mesh. The functions $d,e$ are nondecreasing and vanish at zero. The functions $g,h$ are positive and nonincreasing with $g(0)=h(0)=1$, $g\le h$. The function
+\[
+ J_0(z)=\min_{0\le t\le1}\min(g(t)+z d(t),h(t)+z e(t)),\qquad
+ p_0=\int_0^\infty J_0(z)f(z)\dd z
+\]
+is determined by the lines at the nodes. Here $d,e$ approximate $d_1,d_2$ and $g,h$ approximate $H_1,H_2$. Use the nonnegative discrepancies
+\[
+ E_1(t,z)=g(t)+z d(t)-J_0(z),\qquad
+ E_2(t,z)=h(t)+z e(t)-J_0(z).
+\]
+The integrated discrepancy of the true policy is
+\[
+ \mathcal E=\int_0^1(w E_1(t,\lambda)+v E_2(t,\mu))\dd t .
+\]
+Write $\delta_i=t_{i+1}-t_i$ and, for a pair $(A,D)$, set
+\begin{align*}
+ b(A,D)&=\max_i\left|D(t_i)-\int_0^{t_i}A(s)\dd s\right|,\\
+ c(A)&=\tfrac18\max_i\delta_i(A(t_i)-A(t_{i+1})).
+\end{align*}
+Use the error bound
+\[
+ \eta=3b(g,d)+2c(g)+2b(h,d+e)+c(h).
+\]
+\begin{lemma}\label{trial}
+We have
+\begin{equation}\label{gap}
+ 0\le\mathcal E\le d(1)+e(1)+\eta-\beta p_0 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Apply the derivative identity in~\eqref{adjoint} to the trial values $d,d+e$ and true rates. The two integrals of $J_0$ sum to $\beta p_0$ by~\eqref{occupancy}. Replacing $d',(d+e)'$ by $g,h$ has error at most $\eta$. In fact $w$ has total variation at most two, as each entry and exit has total probability at most one. The variation of $v$ is at most one. For the mean error on each interval, summation by parts against cell averages of a function in $[0,1]$ of variation $V$ gives at most $(1+V)b(A,D)$. The variation of successive averages is at most $V$, by taking the same fractional point in all intervals and integrating. For the difference of $A$ from its cell average, the primitive from the left endpoint vanishes at both ends and has absolute value at most $c(A)$. Integration by parts gives error at most $V c(A)$.
+\end{proof}
+
+\subsection{From an integral error to pointwise bounds}
+Here are two ways to use~\eqref{gap}. Use $(A,D,c,W,\ell)=(g,d,a,w,\lambda)$ or $(h,e,b,v,\mu)$ in this paragraph. Let $\tau>0$ and let $s$ be the first node with $D(s)\ge\tau$. On a cell to its right find an affine function $p$ satisfying
+\begin{equation}\label{shift}
+ J_0(z)\le A(t)+zD(t)-\tau |z-c|+p(t),\qquad z\ge0.
+\end{equation}
+It suffices to test the endpoints in time with the same cell rate $c$. At an endpoint and for $q=\pm\tau$, take a convex combination of trial lines with slope at most $D(t)-q$ and intercept $A'$. It suffices that $p(t)\ge A'-A(t)-qc$ for both signs. Use nonnegative values of $p$. Then
+\begin{equation}\label{weight}
+ \int_s^1 W|\ell-c|\dd t\le
+ \left(\mathcal E+\int_s^1 p(t)\dd t\right)/\tau .
+\end{equation}
+Each cell may have its own $p$.
+
+For pointwise bounds take an interior node $t_i$, a positive integer $u$ and a proposed upper bound $z$ for $\ell(t_i)$. If $\ell(t_i)\ge z$ then $\ell(t)\ge z$ on $I=[t_{i-u},t_i]$. Choose $p=t_{i-2u}$. With $W\ge m_0\ge0$ on $I$, the contribution to $\mathcal E$ is at least
+\begin{equation}\label{side}
+ m_0\int_I \big(A(t)-A(p)+z(D(t)-D(p))\big)\dd t .
+\end{equation}
+Indeed $J_0$ is bounded by the trial line at $p$, $D(t)\ge D(p)$ and the discrepancy is nonnegative even if this integrand is negative. For a proposed lower bound use $I=[t_i,t_{i+u}]$, $p=t_{i+2u}$ and the implication $\ell(t_i)\le z$. Both inequalities in the product with $D(t)-D(p)$ reverse. Thus if~\eqref{side} exceeds the upper bound on $\mathcal E$, the corresponding strict pointwise bound holds.
+\section{The integral certificate}\label{certificate}
+We give the verification of Lemma~\ref{bounds} and the numerical bounds in Theorem~\ref{main}. The data are integers in \texttt{anc/trial.txt}. The first line gives $N=65536$, with $t_i=i^2/N^2$. The next $N$ lines give $(a,b)$ on the cells, followed by $N+1$ lines of $(d,e,g,h)$ at the nodes. All entries after $N$ are in units of $10^{-14}$. The verifier is \texttt{anc/verify.py}. To describe the rational checks we use the function names in that file.
+
+\subsection{Bounding the limiting ratio}
+Put $l=0.8371400888$. For the coverage test, \texttt{advance} integrates $\bar w,\bar v$ on each cell with outward error bounds given below. Take the resulting lower masses with the rates of their respective cells and sort by increasing rate. The sum of mass times the minimum of rate and $z$ is piecewise linear in $z$. On a piece $[y,x]$ the function \texttt{test\_policy} compares this line with $l$ times the tangent to $B$ at one point $t$, by testing both endpoints. The tangent at $z$ has value
+\[
+ 2-(2+2t+t^2-(1+t)z)e^{-t}.
+\]
+If the slope of the coverage line is at least $l$, its nonnegative intercept suffices. After the final rate it suffices to exceed $2l$. The test passes on every piece. The lower masses have sum greater than $0.83714008915$ and their total first moment exceeds $1.67428017798$. This proves~\eqref{policy}. Floating point is used only to choose a rational point of tangency. Its accuracy plays no role in these tests.
+
+For the upper bound, \texttt{envelope} sorts the lines defining $J_0$ by decreasing slope and computes their lower envelope, keeping the smaller intercept at equal slopes. On adding a line, remove the previous last line if its intersection with the new one is at or to the left of its starting point. Such a line is unnecessary everywhere on the half-line. The remaining intersections increase and the final slope is zero. If a slope drop at $z$ is $s_z$, then
+\[
+ p_0=J_0(0)+\sum_z s_z B(z).
+\]
+The calculation gives $92323$ pieces and $p_0>0.59766224943$. Using the full precision lower bound and the trapezoid sums in \texttt{gaps} gives
+\begin{align*}
+ \frac{d(1)+e(1)+\eta}{p_0}&<0.8371400896,\\
+ d(1)+e(1)+\eta-l p_0&<5\cdot 10^{-10}.
+\end{align*}
+Thus~\eqref{gap} proves~\eqref{betabound}. We use the weaker $\mathcal E<10^{-9}$ from now on.
+
+\subsection{Visits and logarithmic derivatives}
+In \texttt{offset}, take the two shifts $10^{-5},3\cdot10^{-6}$ in~\eqref{shift}. For each sign interpolate between the bracketing slopes of the same row. Beyond the largest slope use that last line. Use the maximum of zero and the two requirements on $p$ at each cell endpoint, then integrate by trapezoids. With $s_1,s_2$ the two starting nodes, \eqref{weight} gives
+\begin{align}
+ \int_{s_1}^1 w|\lambda-a|\dd t&\le0.0003,
+ &s_1&\le0.000011,\label{w1}\\
+ \int_{s_2}^1 v|\mu-b|\dd t&\le0.0008,
+ &s_1\le s_2&\le0.0008.\label{w2}
+\end{align}
+For instance, the upper bounds before relaxing the two weighted errors, rounded up to multiples of $10^{-6}$, are $0.000262$ and $0.000782$.
+
+Each true visiting probability differs from the corresponding trial probability by at most $0.0011$ on $[s_2,1]$. Indeed variation of constants for~\eqref{visiting} uses the transition matrices of the trial chain. A change in one rate contributes to a given coordinate at most its absolute value times the true visit probability, since the two transition probabilities being subtracted lie in $[0,1]$. This proves the assertion by~\eqref{w1}--\eqref{w2}. The trial probabilities vary by at most $\delta_i(a+b)\le0.0005$ on each cell. We use the computed left endpoint values with allowance $0.002$ for the true probabilities throughout that cell.
+
+Write
+\[
+ \bar r=1-g/h,\qquad \bar U=-\log(1-\bar r).
+\]
+The node checks in \texttt{prove} give $0\le\bar r(t)\le20t$, since $t h(t)$ is concave on a cell. Also
+\begin{align}
+ \int_0^1|\bar U'-a+b\bar r|\dd t&<10^{-4},\label{Utest}\\
+ \int_0^1|g'/g+a|\dd t,\quad
+ \int_0^1|h'/h+b\bar r|\dd t&<10^{-4}.\label{logs}
+\end{align}
+On each cell, the derivatives of the two affine functions are constant. The ratios $g'/g,h'/h,g/h$ take their extreme values at endpoints. Summing the length times the absolute upper bound from these three intervals gives~\eqref{Utest}--\eqref{logs}.
+
+For clarity we list the visit bounds checked with the preceding allowance. Each entry is tested on every relevant cell. For use in~\eqref{side} an interval with endpoints at nodes requires just its constituent cells.
+\begin{center}
+\begin{tabular}{ll}
+\hline
+Time interval or point & Bound\\
+\hline
+$[s_2,0.9]$ & $w>0.11$\\
+$[s_2,1]$ & $\bar r\le 6v$\\
+$0.001$ & $0.25<w<0.29,\quad v>0.026$\\
+$[s_2,0.115]$ & $w<0.47$\\
+$[0.24,0.315]$ & $w>0.58,\quad v<0.2$\\
+$0.6$ & $v>0.47$\\
+\hline
+\end{tabular}
+\end{center}
+Each visit probability changes by less than $0.011$ on $[0,0.001]$. Indeed, by~\eqref{occupancy},
+\[
+ \int_0^{0.001}(w\lambda+v\mu)\dd t
+ \le0.01+\beta\int_{10}^\infty(z-10)f(z)\dd z
+ \le0.01+12 e^{-10}<0.011.
+\]
+Hence $v>0.015$ everywhere by monotonicity, and the indicated bounds on $w$ starting at $s_2$ extend to zero. Equation~\eqref{contactlimit} gives $\overline F_2(\mu(t))\ge0.015t$. Substituting $2\log(100/t)$ in $\overline F_2(z)=(1+z)e^{-z}$ shows that
+\begin{equation}\label{small}
+ 0\le\lambda(t)\le\mu(t)\le2\log(100/t),\qquad 0<t\le1.
+\end{equation}
+All trial rates are at most $40$. Therefore
+\begin{align}
+ \int_0^{0.9}|\lambda-a|\dd t
+ &\le \frac{0.0003}{0.11}+0.000011(40+36)<0.0036,\label{rate1}\\
+ \int_0^1\bar r|\mu-b|\dd t
+ &\le 6\cdot0.0008+20(0.0008)^2(40+26)<0.00565.\label{rate2}
+\end{align}
+Here the initial intervals use~\eqref{small} and $\int_0^u\log(100/t)\dd t=u(1+\log(100/u))$. Since $1-e^{-U}$ is increasing in $U$, the term $-\mu(r-\bar r)$ contracts the difference in the equations for $U,\bar U$. By~\eqref{Utest} and~\eqref{rate1}--\eqref{rate2},
+\begin{equation}\label{rapprox}
+ |r(t)-\bar r(t)|\le |U(t)-\bar U(t)|<0.012,\qquad 0\le t\le0.9 .
+\end{equation}
+
+\subsection{Checks for the change of sign}
+For \eqref{side}, \texttt{side} tests the nodes $i=6400,6464,\ldots,62336$. Its proposed lower and upper bounds are the cell rates minus and plus the following tolerances, respectively.
+\begin{center}
+\begin{tabular}{lrr}
+\hline
+$t_i$ & $\lambda$ & $\mu$\\
+\hline
+$[0,0.05)$ & 0.250 & 0.900\\
+$[0.05,0.16)$ & 0.110 & 0.300\\
+$[0.16,0.5)$ & 0.052 & 0.125\\
+$[0.5,1]$ & 0.032 & 0.100\\
+\hline
+\end{tabular}
+\end{center}
+Use $u$ a power of two or three times a power of two, from $2$ through $3072$, with valid indices and $I\subset[0.005,0.92]$. For $w$ the lower bound $m_0$ is $0.23$ if $I$ ends by $0.8$, and $0.085$ otherwise. For $v$ it is $0.025,0.055,0.1$ as $I$ starts before $0.1$, in $[0.1,0.2)$, or at or after $0.2$. These bounds use the same visit checks. The minimum over all $1750$ tests in each row of the largest available lower bound~\eqref{side} exceeds $6.98\cdot10^{-9}$ for $\lambda$ and $4.93\cdot10^{-9}$ for $\mu$.
+
+Use the earlier tested upper and later tested lower bounds on the intervening cells. These are valid by monotonicity. On each cell up to $0.9$ use the range of $\bar r$ enlarged by $0.012$ and intersected with $[0,1]$. For $q$ sum cell widths times the bounds on $r$, including a whole or no final cell for upper or lower bounds. The results in \texttt{prove} are
+\begin{align*}
+ \lambda-r\mu&>0.21 &&(0.01\le t\le0.24),\\
+ r\mu-\lambda&>0.12 &&(0.315\le t\le0.9),\\
+ 0.41\le r&\le0.46 &&(0.24\le t\le0.315),\\
+ r&<0.4 &&(0.6\le t\le0.9).
+\end{align*}
+The remaining point checks are
+\begin{gather*}
+ \lambda(0.01)>6,\quad \mu(0.24)<4.85,\quad \lambda(0.44)>0.8,\\
+ q(0.315)<0.115,\quad q(0.6)<0.24,\quad 0.307<q(0.9)<0.332,\\
+ 0.27<r(0.9)<0.32,\quad \lambda(0.9)<0.17,\quad \mu(0.9)<1.58 .
+\end{gather*}
+For $t\le0.01$, use $r\le U\le\int_0^t\lambda$ and~\eqref{small}. This gives $r\mu\le4t(1+\log(100/t))\log(100/t)<4$, while $\lambda>6$. For $t\ge0.9$ we have $r'\ge-\mu r$, hence $r>0.27(1-0.158)>0.22$. Thus $0.315<q(1)<0.44$ and $\mu(t)=\lambda(q(t))>0.8$. It follows that $r\mu>0.176>\lambda$ and $r$ decreases on this interval. This finishes Lemma~\ref{bounds}.
+
+\subsection{Bounding the coefficient}
+Set $E=\log(H_1/g)$ and $F=\log(H_2/h)$. By~\eqref{logs} and~\eqref{rate1}, $|E|<0.0037$ up to time $0.9$. Thereafter both $\lambda$ and $a$ are bounded by $0.17$ (the check on $a$ is in \texttt{prove}), giving $|E|<0.0207$ on the full interval. We have
+\[
+ F'=\mu(1-\bar r)(e^{E-F}-1)+(b-\mu)\bar r-(h'/h+b\bar r).
+\]
+Whenever $|F|>|E|$ the first term points toward zero. The other two terms have combined absolute integral below $0.00575$ by~\eqref{rate2} and~\eqref{logs}. Thus $|F|<0.0095$ up to time $0.9$, and $|F|<0.0265$ everywhere.
+
+The trapezoid sum for $h$ gives $0.50032<\int_0^1 h<0.50034$, with $h<0.34$ from time $0.9$ onward. Since $e^z-1\le z/(1-z)$ for $0\le z<1$, the error in replacing $\int H_2$ by $\int h$ is at most
+\[
+ 0.50034\frac{0.0095}{1-0.0095}
+ +0.034\left(\frac{0.0265}{1-0.0265}
+             -\frac{0.0095}{1-0.0095}\right)<0.0055 .
+\]
+Now $\beta P_2=V_2(1)=\int_0^1H_2$. Thus $0.4948<\beta P_2<0.5059$. Together with~\eqref{betabound} this proves~\eqref{cbound} and completes the proof of Theorem~\ref{main}.
+
+\subsection{Arithmetic and reproduction}
+The standard library suffices. After extracting the submission archive run
+\texttt{python3 -I -B anc/verify.py}. Here are details of the error allowances. Use $R=10^{30}$ as the arithmetic scale.
+
+To enclose $e^{-u}$ for $0\le u<84$ the verifier rounds $u/128$ down to a multiple of $1/R$. It uses Horner evaluation of the Taylor polynomial of degree $27$, then seven squarings with outward rounding. At the reduced argument, the alternating series error is at most $(84/128)^{28}/28!<1/R$. The argument rounding costs at most $1/R$ for the exponential. Each Horner rounding costs at most $1/R$ before propagation and the remaining multipliers have absolute value at most one. The allowance $40/R$ thus suffices before squaring. For $u\ge84$ use $[0,1/R]$ since $(8/3)^{84}>R$.
+
+Over a cell of length $\delta$ the two live probabilities propagate from the right endpoint with matrix exponential of
+\[
+ M=\delta\begin{pmatrix}-a&b\\0&-b\end{pmatrix}.
+\]
+The induced $1$-norm is at most $0.001$. The series through degree nine is used both for the endpoint and for the average on the cell, dividing the term of order $j$ by $j+1$ for the latter. For an input of norm at most two, either truncation error is at most $2e^{0.001}10^{-30}/10!$. Computing each next vector term by flooring the two components of $M$ times the last term divided by the order adds at most $2/R$ in norm at that step. Its propagation factor is at most $0.001$. The average requires at most one further floor per component and order. Thus $100/R$ bounds each local error. The exact propagators and their averages are contractions in the $1$-norm, since the missing probability goes to the exhausted state. Induction gives a node error at most $100N/R$ and justifies the norm bound on the inputs. Multiplication by the cell width, at most $2/N$, makes $1000/R$ sufficient for each integrated mass, including the final rounding. All the remaining bounds use integer comparisons and directed rounding of rational operations.
+
+\section{Finite differences on both sides of the limit}\label{oscillate}
+The convergence in Theorem~\ref{main} is compatible with changes of direction in the normalized differences. These can be checked at small horizons without estimating a remainder in~\eqref{adjacent}.
+
+\begin{proposition}\label{finite-ex}
+Let $b_n=n(n+1)(v_{2,n}-v_{2,n+1})$. Then
+\[
+ b_5<b_6>b_7>b_8<b_9,\qquad b_8<\lim_n b_n<b_6 .
+\]
+\end{proposition}
+
+\begin{proof}
+We give the two-sided calculation for each infimum. For $n=5,\ldots,10$ write $M=n-2$ and let $\nu$ be the beta law with parameters $2,M$. Use arrays $D$ with $D_{0,b}=0$, $D_{j,0}=jd$ and $D_{2,M}=1$. Here $j$ is the number of remaining selections and $b$ the number of remaining rejections. The interior lines and the forced line are
+\[
+ L_{j,b}(x)=D_{j,b}-xD_{j-1,b}-(1-x)D_{j,b-1},\qquad L_*(x)=d .
+\]
+By~\cite[Proposition~2.1]{pair} the maximum over arrays of
+$n\int \min_i L_i\dd\nu$ is $1/v_{2,n}$, attained by an array with entries in $[0,1]$. The index $i$ here ranges over the interior states and $*$.
+
+Use the six corresponding integer rows of~\cite[Section~3]{pair}, included in \texttt{anc/six.txt}. The first three entries are $n$, a reciprocal estimate and the proposed $d$. Each following quadruple gives $i=(j-1)M+b$, a right endpoint, the proposed $D_{j,b}$ and an unused correction. All fields except $n$ and the indices are in units of $10^{-16}$. Read the intervals successively from zero and give the remaining interval to $*$. The mass and first moment for the measure $n\nu$ on an interval are the decreases between endpoints of
+\[
+ n(1+Mx)(1-x)^M,\qquad
+ (2+2Mx+M(M+1)x^2)(1-x)^M .
+\]
+For a lower bound on the maximum, use the proposed array and integrate the chord of its lower envelope on each interval. This is valid by concavity. For an upper bound, integrate the assigned line on each interval, keeping the array symbolic. In the resulting linear expression retain the root coefficient and add the positive parts of the other coefficients, including that of $d$. This bounds the expression for an attaining array.
+
+The script \texttt{anc/finite.py} uses integers, rounding the lower contributions down to multiples of $10^{-22}$. It inverts the bounds and subtracts the opposite endpoints of each adjacent pair. The results give
+\[
+\begin{array}{c|rrrrr}
+ n&5&6&7&8&9\\ \hline
+ \lfloor10^5 b_n\rfloor&26976&28428&27975&26873&27944
+\end{array}
+\]
+with strict inequalities at the endpoints. The last assertion follows from~\eqref{cbound}.
+\end{proof}
+
+\section{Scope}
+An independent Lean~4 calculation bounds the five finite differences in Proposition~\ref{finite-ex} directly for the infima over laws. It uses the two-sided certificate of~\cite{pair}, with its unrelaxed errors at these six horizons. The formal statements also allow independent private randomness. In the extracted archive run \texttt{sh anc/verify.sh} with the pinned Lean toolchain and Lake dependencies. The asymptotic comparison and the integral certificate for the continuous problem are outside this formal verification.
+
+The comparison in Theorem~\ref{criterion} makes separate changes to the law at the two neighboring horizons. Formula~\eqref{loss-test} quantifies the effect of retaining the old scaled rate instead. The proof of~\eqref{irr} here concerns two choices. For one choice the condition is empty and the limit is also a consequence of the more precise expansion in~\cite{one}. For $k\ge3$ the argument leaves the relative speeds to be checked. The all-capacity sign in~\cite{all,moment} is independent of this condition.
+
+An interpolation in the availability of the last offer can give a different sign even for one choice. Suppose a second i.i.d.\ offer is available with probability $3/4$, independently, and its availability is learned after the first decision. Give the values $0,3/4,163/4$ probabilities $1/5,79/100,1/100$. The mean is one. The online value is $\E\max(X,3/4)=23/20$ and the prophet expectation is $1387/1000$. Thus the infimum for this random horizon is at most $1150/1387<17/20$. For two guaranteed offers and any law of mean one, put $s=\E\min(1,X)$. The online value is $2-s$ and the prophet expectation is at most $2-s^2$, by integrating the square of the survival function over $[0,1]$. The ratio is bounded below by $17/20$ since
+\[
+ 20(2-s)-17(2-s^2)=17(s-10/17)^2+2/17 .
+\]
+This calculation tests the proposed interpolation only. Both horizons of Theorem~\ref{main} are deterministic.
+
+\begin{thebibliography}{99}
+\bibitem{one}
+N. Abdul-Hadi, \emph{Adjacent differences and a second-order expansion for the i.i.d.\ prophet constants}, \replay{one-choice-kernel/one.pdf}{preprint}, 2026.
+\bibitem{moment}
+N. Abdul-Hadi, \emph{A fourth-degree bound for stopped binomial sums and a sharper i.i.d.\ prophet inequality}, \replay{stopped-moment/moment.pdf}{preprint}, 2026.
+\bibitem{pair}
+N. Abdul-Hadi, \emph{A formal proof of strict horizon monotonicity for two i.i.d.\ prophet selections}, \replay{two-choice-kernel/two.pdf}{preprint}, 2026.
+\bibitem{two}
+N. Abdul-Hadi, \emph{Horizon monotonicity for the two-choice i.i.d.\ prophet inequality}, \replay{two-choice/transfer.pdf}{preprint}, 2026.
+\bibitem{comp}
+N. Abdul-Hadi, \emph{An inverse-horizon expansion and uniform comparisons for i.i.d.\ prophet inequalities}, \replay{horizon-expansion/comparison.pdf}{preprint}, 2026.
+\bibitem{survival}
+N. Abdul-Hadi, \emph{Positive survival to the forced column}, \replay{extremal/terminal-survival.md}{research notes}, 2026.
+\bibitem{all}
+N. Abdul-Hadi, \emph{Strict horizon monotonicity for the multi-unit i.i.d.\ prophet inequality}, \replay{monotonicity/monotonicity.pdf}{preprint}, 2026.
+\bibitem{edge}
+EDGE Public, \emph{Effective extremal laws for iid multiselection prophet inequalities}, research manuscript, \href{https://github.com/LUOLINGc325/EDGE-Public/blob/c436fcbc3bd14225617ca25ab60b2950278678da/papers/iid-multiselection-prophet-minimax/paper.md}{revision c436fcb}.
+\bibitem{ep}
+Evidence Press, \emph{Limits of online selection with a fixed number of choices}, \href{https://evidencepress.org/releases/iid-multiunit-prophet-limits/}{release and candidate manuscript}, 2026.
+\bibitem{fang}
+Y. Fang, \emph{The infinite horizon is worst for the two-choice i.i.d.\ prophet inequality}, \href{https://hexagonmath.org/pdf/2612.00548v1}{hexagon:2612.00548v1}, 2026.
+\bibitem{jmz}
+J. Jiang, W. Ma and J. Zhang, \emph{Tightness without counterexamples: A new approach and new results for prophet inequalities}, Math. Oper. Res. \textbf{51} (2026), no.~2, 956--987. \href{https://doi.org/10.1287/moor.2023.0221}{doi:10.1287/moor.2023.0221}.
+\bibitem{ordos}
+ORd\H{o}s Problems, \emph{Monotonicity in $T$ of the tight $k$-unit IID prophet ratio}, \href{https://ordos-problems.github.io/problems/kunit-prophet-iid-monotonicity-in-T.html}{Problem~58}, contributed by W. Ma.
+\end{thebibliography}
+\end{document}

@@ -17,6 +17,7 @@ import Prophet58.BulkComplete
 import Prophet58.MatchFixed
 import Prophet58.EnvelopeComplete
 import Prophet58.VirtualComplete
+import Prophet58.DifferencePeak
 import Prophet58.MomentComplete
 import Prophet58.AffineComplete
 import Prophet58.HeatComplete
@@ -63,6 +64,8 @@ Formal components of the adjacent comparison.
 * 'IID.virtual_loss' bounds the finite loss by a virtual excess on
   binary trees with beta convex-order constraints. 'IID.virtual_change'
   compares the infima at two horizons via those excesses.
+* 'IID.normalized_extrema' bounds the scaled differences at
+  two choices on both sides of strict local extrema.
 * 'IID.moment_loss' and 'IID.moment_seeded' give a strict loss
   bound when both budgets are at least four. 'IID.dual_every_law'
   proves the shared correction with the same tree for all laws.

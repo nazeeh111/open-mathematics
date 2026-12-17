@@ -117,6 +117,13 @@ Import `Prophet58.QuartComplete`. The [direct statements](../../four-choice-kern
 * [RebateSpace](Prophet58/RebateSpace.lean) and [RebateTime](Prophet58/RebateTime.lean) control interpolation. [RebateMove](Prophet58/RebateMove.lean) handles transitions, [RebateCost](Prophet58/RebateCost.lean) bounds the terminal cost and [RebatePool](Prophet58/RebatePool.lean) charges the forced visits.
 * [RebateFinish](Prophet58/RebateFinish.lean) gives the long-horizon comparison. [QuartData](Prophet58/QuartData.lean) and [RebateData](Prophet58/RebateData.lean) check the finite and interpolation data in the kernel.
 
+## Local extrema at two choices
+
+Import `Prophet58.DifferencePeak`. With $b_n=n(n+1)(v_{2,n}-v_{2,n+1})$, `IID.normalized_extrema` proves $b_5<b_6>b_7>b_8<b_9$ and `IID.normalized_seed` permits any independent private seed. The bounds `IID.low8` and `IID.high6` place $b_8$ below $0.269$ and $b_6$ above $0.276$.
+
+* [DifferenceWitness](Prophet58/DifferenceWitness.lean) certifies the intervals at six horizons. [DifferencePeak](Prophet58/DifferencePeak.lean) compares opposite endpoints and [Check](../../adjacent-differences/anc/Check.lean) expands the original law optimization.
+* The limit of these normalized differences and the improved bounds on $\beta_2$ are proved in the [paper](../../adjacent-differences/differences.pdf) outside Lean. [Scope](../../adjacent-differences/review.md)
+
 ## A finite comparison for large capacities
 
 Import `Prophet58.VirtualComplete`. Write $D=\sqrt{k(N-k)/N}$ and $E$ for the least expected number of successes after the first $k$ in a binary tree whose pooled cutoffs are dominated by the beta law in convex order. For $1\le k\le N-2$, `IID.virtual_loss` proves $0\le E\le k(1-v_{k,N})\le\min(D/2,E+\sqrt D)$. The statement `IID.virtual_seeded` includes private randomness. The theorem `IID.virtual_change` compares two arbitrary horizons in this range.

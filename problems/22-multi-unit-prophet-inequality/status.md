@@ -129,3 +129,9 @@ The [new preprint](gaussian-limit/limit.pdf) identifies the sharp leading loss w
 ## Extremal laws and finite support, 17 December 2026
 
 The [finite-support paper](reward-profiles/profiles.pdf) proves a characterization of asymptotically extremal laws when both budgets grow. The probabilities and reward levels may change at each horizon. [Arlotto and Gurvich](https://doi.org/10.1287/stsy.2018.0028) give a varying three-point example due to Kleinberg and a uniform regret bound for a fixed finite law. Section 6 optimizes the limiting relative loss over all three-value sequences and checks it with two exact calculations. The [verification record](reward-profiles/review.md) details the inputs, independent internal readings and scope of the arithmetic. The finite examples compare particular laws. The [adjacent-horizon theorem](monotonicity/) uses unrestricted infima.
+
+## Two-choice adjacent asymptotics, 17 December 2026
+
+The [two-choice paper](adjacent-differences/differences.pdf) proves that $n(n+1)(v_{2,n}-v_{2,n+1})$ converges to the same coefficient as $n(v_{2,n}-\beta_2)$. [Fang](https://hexagonmath.org/pdf/2612.00548v1#page=2) identifies the latter coefficient and explicitly leaves adjacency open. [Theorem 4](https://hexagonmath.org/pdf/2612.00548v1#page=10) gives the earlier bounds on the limiting ratio. The new enclosure is $0.8371400888\le\beta_2<0.8371400896$. Searches for the adjacent limit by the problem identifier, title, two-choice asymptotics and first differences in papers, public threads and repositories located no earlier proof. See the [verification record](adjacent-differences/review.md) for scope and sources.
+
+The [direct Lean results](adjacent-differences/anc/Check.lean) concern the scaled differences at five small indices, computed from separate worst-case infima. They disprove monotonicity of the scaled differences in either direction. The unscaled ratios decrease strictly.

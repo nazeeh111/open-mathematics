@@ -34,6 +34,15 @@ A [classification of layer matching](layer-matching/layers.pdf) rules out a poin
 
 The [companion paper](threshold-duality/duality.pdf) proves exact finite duality for the threshold-density program and constructs a randomized quantile rule attaining the same fraction of the prophet on every layer. Its label assignment supplies a second proof of the policy lemma used for the horizon comparison. [Source and checks](threshold-duality/) · [Submission archive](threshold-duality/arxiv.tar.gz)
 
+For **two choices**, the [adjacent differences paper](adjacent-differences/differences.pdf) proves
+
+$$
+\lim_{n\to\infty}n(n+1)(v_{2,n}-v_{2,n+1})=\frac{1-\beta_2}{P_2}\in(0.269,0.276),
+\qquad 0.8371400888\le\beta_2<0.8371400896.
+$$
+
+Here $P_2$ is the limiting prophet reward per observation at compact optimizers of mean one. The normalized differences have a strict local maximum at 6 and a strict local minimum at 8. The [Lean application](adjacent-differences/anc/Check.lean) proves these finite inequalities directly for separate infima over laws. [LaTeX](adjacent-differences/differences.tex) · [Source archive](adjacent-differences/arxiv.tar.gz) · [Reproduction](adjacent-differences/) · [Scope and verification](adjacent-differences/review.md)
+
 For **two selections at every horizon**, [a separate proof](two-choice-kernel/two.pdf) gives a strict drop greater than $1/(500T(T-1))$ and a gap above $\beta_2$ greater than $1/(500(T-1))$. The [Lean theorem](monotonicity/lean/Prophet58/PairComplete.lean) covers the original infima, the finite certificates and the infinite range. [LaTeX](two-choice-kernel/two.tex) · [Standalone source package](two-choice-kernel/arxiv.tar.gz) · [Reproduction](two-choice-kernel/) · [Verification](two-choice-kernel/review.md)
 
 For **one selection at every horizon**, [a scalar argument](one-choice-kernel/one.pdf) gives $v_{1,T}-v_{1,T+1}>1/(100T^2)$ and $v_{1,T}>\beta_1+1/(100T)$. [Lean](monotonicity/lean/Prophet58/MeshComplete.lean) verifies both bounds. The paper also proves that the scaled drop tends to a constant in $(0.243548,0.243549)$ by deriving a second-order expansion. [LaTeX](one-choice-kernel/one.tex) · [Standalone source package](one-choice-kernel/arxiv.tar.gz) · [Reproduction](one-choice-kernel/) · [Verification](one-choice-kernel/review.md)
