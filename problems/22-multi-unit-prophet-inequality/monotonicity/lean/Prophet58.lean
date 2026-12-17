@@ -15,6 +15,7 @@ import Prophet58.ThreeUpper
 import Prophet58.TrioComplete
 import Prophet58.BulkComplete
 import Prophet58.MatchFixed
+import Prophet58.EnvelopeComplete
 import Prophet58.MomentComplete
 import Prophet58.AffineComplete
 import Prophet58.HeatComplete
@@ -55,6 +56,9 @@ Formal components of the adjacent comparison.
   comparison for D ≥ 50. 'IID.heat_limit' gives the tail correction.
 * 'IID.four_choice' and 'IID.four_seeded' cover every horizon
   at capacity four. 'IID.four_limit' sums the lower bound.
+* 'CurveTransfer.actual' proves a simultaneous reversal for individual
+  laws subject to an affine bound and a common prophet expectation.
+  'CurveTransfer.no_map' rules out a transfer with these properties.
 * 'IID.moment_loss' and 'IID.moment_seeded' give a strict loss
   bound when both budgets are at least four. 'IID.dual_every_law'
   proves the shared correction with the same tree for all laws.

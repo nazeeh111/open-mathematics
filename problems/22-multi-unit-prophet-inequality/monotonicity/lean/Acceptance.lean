@@ -158,6 +158,20 @@ example (T : ℕ) (h : 4 ≤ T) (u : T ≤ 118) :
 #check IID.four_seeded
 #check IID.four_limit
 
+example (k n N : ℕ) (hk : 1 ≤ k) (hn : k < n) (hu : n < N) :
+    ∃ d : CurveTransfer.Mass, d.c < 1 ∧ mean d.law = 1 ∧
+      (∃ G : CurveTransfer.Output, CurveTransfer.Eligible k n N d G.law) ∧
+      0 < CurveTransfer.gainBound k n N d.c ∧
+      ∀ F, CurveTransfer.Eligible k n N d F →
+        online d.law n k + CurveTransfer.gainBound k n N d.c ≤ online F N k := by
+  have weak : n ≤ N := hu.le
+  fail_if_success exact CurveTransfer.simultaneous hk hn weak zero_lt_one
+  exact CurveTransfer.simultaneous hk hn hu zero_lt_one
+
+#check CurveTransfer.simultaneous
+#check CurveTransfer.actual
+#check CurveTransfer.no_map
+
 #check IID.moment_loss
 #check IID.moment_seeded
 #check IID.dual_every_law
@@ -703,3 +717,64 @@ example (T : ℕ) (h : 4 ≤ T) (u : T ≤ 118) :
 #print axioms Prophet58.IID.four_requested
 #print axioms Prophet58.IID.four_seeded
 #print axioms Prophet58.IID.four_limit
+
+#print axioms Prophet58.Threshold.supply_limit
+#print axioms Prophet58.Threshold.rows
+#print axioms Prophet58.CurveTransfer.Mass.mean_one
+#print axioms Prophet58.CurveTransfer.Mass.high
+#print axioms Prophet58.CurveTransfer.Mass.layers
+#print axioms Prophet58.CurveTransfer.Mass.exact_supply
+#print axioms Prophet58.CurveTransfer.Mass.curve_eq
+#print axioms Prophet58.CurveTransfer.linear
+#print axioms Prophet58.CurveTransfer.Mass.lift_bound
+#print axioms Prophet58.CurveTransfer.Mass.partition
+#print axioms Prophet58.CurveTransfer.radii
+#print axioms Prophet58.CurveTransfer.eventually_one
+#print axioms Prophet58.CurveTransfer.approaches
+#print axioms Prophet58.CurveTransfer.near
+#print axioms Prophet58.CurveTransfer.idle
+#print axioms Prophet58.CurveTransfer.step
+#print axioms Prophet58.CurveTransfer.late
+#print axioms Prophet58.CurveTransfer.early
+#print axioms Prophet58.CurveTransfer.run
+#print axioms Prophet58.CurveTransfer.positive
+#print axioms Prophet58.CurveTransfer.fee_pos
+#print axioms Prophet58.CurveTransfer.get_point
+#print axioms Prophet58.CurveTransfer.actions
+#print axioms Prophet58.CurveTransfer.cap_supply
+#print axioms Prophet58.CurveTransfer.rate_pos
+#print axioms Prophet58.CurveTransfer.rate_lt
+#print axioms Prophet58.CurveTransfer.rate_eq
+#print axioms Prophet58.CurveTransfer.room_pos
+#print axioms Prophet58.CurveTransfer.room_lt
+#print axioms Prophet58.CurveTransfer.bill_eq
+#print axioms Prophet58.CurveTransfer.separation
+#print axioms Prophet58.CurveTransfer.obstruction
+#print axioms Prophet58.CurveTransfer.cap_strict
+#print axioms Prophet58.CurveTransfer.cap_slots
+#print axioms Prophet58.CurveTransfer.cap_time
+#print axioms Prophet58.CurveTransfer.cap_longer
+#print axioms Prophet58.CurveTransfer.cap_lower
+#print axioms Prophet58.CurveTransfer.scaled_cap
+#print axioms Prophet58.CurveTransfer.solve
+#print axioms Prophet58.CurveTransfer.Output.mass
+#print axioms Prophet58.CurveTransfer.Output.nn
+#print axioms Prophet58.CurveTransfer.Output.mean_eq
+#print axioms Prophet58.CurveTransfer.Output.freq_eq
+#print axioms Prophet58.CurveTransfer.Output.areas
+#print axioms Prophet58.CurveTransfer.Output.payoff
+#print axioms Prophet58.CurveTransfer.Output.benchmark
+#print axioms Prophet58.CurveTransfer.Output.curve
+#print axioms Prophet58.CurveTransfer.middle_ge
+#print axioms Prophet58.CurveTransfer.cut_balance
+#print axioms Prophet58.CurveTransfer.cut_range
+#print axioms Prophet58.CurveTransfer.high_end
+#print axioms Prophet58.CurveTransfer.low_end
+#print axioms Prophet58.CurveTransfer.encoded
+#print axioms Prophet58.CurveTransfer.exists_output
+#print axioms Prophet58.CurveTransfer.uniform
+#print axioms Prophet58.CurveTransfer.gain_pos
+#print axioms Prophet58.CurveTransfer.simultaneous
+#print axioms Prophet58.CurveTransfer.individual_eq
+#print axioms Prophet58.CurveTransfer.actual
+#print axioms Prophet58.CurveTransfer.no_map

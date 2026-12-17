@@ -117,6 +117,14 @@ Import `Prophet58.QuartComplete`. The [direct statements](../../four-choice-kern
 * [RebateSpace](Prophet58/RebateSpace.lean) and [RebateTime](Prophet58/RebateTime.lean) control interpolation. [RebateMove](Prophet58/RebateMove.lean) handles transitions, [RebateCost](Prophet58/RebateCost.lean) bounds the terminal cost and [RebatePool](Prophet58/RebatePool.lean) charges the forced visits.
 * [RebateFinish](Prophet58/RebateFinish.lean) gives the long-horizon comparison. [QuartData](Prophet58/QuartData.lean) and [RebateData](Prophet58/RebateData.lean) check the finite and interpolation data in the kernel.
 
+## Comparing individual laws with a common prophet expectation
+
+Import `Prophet58.EnvelopeComplete`. For every $1\le k<n<N$ and every positive radius, `CurveTransfer.simultaneous` constructs a three-point input with perturbation smaller than the radius and a matching output. Every output with the stated mean, expected top-$k$ sum and integrated quantile bound has larger online reward. `CurveTransfer.actual` gives the strict ratio inequality with private randomness. `CurveTransfer.no_map` rules out a universal comparison subject to these constraints.
+
+* [EnvelopeRun](Prophet58/EnvelopeRun.lean) and [EnvelopeSeparation](Prophet58/EnvelopeSeparation.lean) give the longer policy and the reward bound.
+* [EnvelopeRoot](Prophet58/EnvelopeRoot.lean), [EnvelopeOutput](Prophet58/EnvelopeOutput.lean) and [EnvelopeWitness](Prophet58/EnvelopeWitness.lean) supply the intermediate value argument and the law.
+* [Application](../../individual-laws/anc/Check.lean) · [Paper](../../individual-laws/transport.pdf) · [Scope and checks](../../individual-laws/review.md). The asymptotic analysis and the beta transformations are outside this formalization.
+
 ## Stopped moment and a uniform dual transfer
 
 Import `Prophet58.MomentComplete`. For $k,M\ge4$ and $N=k+M$, let $D=\sqrt{kM/N}$, $d=D/M$ and $e=D/k$. Then `IID.moment_loss` and `IID.moment_seeded` prove

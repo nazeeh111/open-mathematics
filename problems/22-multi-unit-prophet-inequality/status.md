@@ -115,3 +115,7 @@ The [Gaussian estimate](gaussian-comparison/heat.pdf) and its [Lean proof](gauss
 ## Four selections in Lean, 16 December 2026
 
 The [four-choice paper](four-choice-kernel/four.pdf) and its [formal statements](four-choice-kernel/anc/Check.lean) cover the stronger adjacent estimate, its first 115 steps and the correction above the limit. The [verification record](four-choice-kernel/review.md) includes two separate checks of the finite comparisons and a counterexample to omitting one displacement endpoint.
+
+## Comparisons of individual laws, 16 December 2026
+
+A [simultaneous reversal](individual-laws/transport.pdf) applies to all pairs $1\le k<n<N$ above capacity. There are three-point inputs for which every output matching the two expectations and satisfying the specified affine bound gives a larger ratio. An output satisfying all constraints exists. The [Lean verification](individual-laws/anc/Check.lean) checks these quantifiers and the strict comparison. The paper also gives an asymptotic sign transition for the balanced transformation and [ten rational enclosures](individual-laws/verified/balanced.txt). The infimum comparison is unaffected.
