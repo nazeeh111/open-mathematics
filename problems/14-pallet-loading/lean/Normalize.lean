@@ -8,14 +8,14 @@ namespace PalletLoading
 
 variable {W H a b n g : ℕ}
 
-private def NatPacks (W H a b n : ℕ) : Prop :=
+def NatPacks (W H a b n : ℕ) : Prop :=
   ∃ w h x y : Fin n → ℕ,
     (∀ i, (w i = a ∧ h i = b) ∨ (w i = b ∧ h i = a)) ∧
     (∀ i, x i + w i ≤ W ∧ y i + h i ≤ H) ∧
     ∀ i j, i ≠ j → x i + w i ≤ x j ∨ x j + w j ≤ x i ∨
       y i + h i ≤ y j ∨ y j + h j ≤ y i
 
-private theorem real_iff_nat :
+theorem real_iff_nat :
     RealPacks W H a b n ↔ NatPacks W H a b n := by
   constructor
   · rintro ⟨w,h,d,hfit⟩
