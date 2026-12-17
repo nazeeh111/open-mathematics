@@ -273,6 +273,8 @@ def verify():
     quad111.verify()
     import quad333
     quad333.verify()
+    import six_lifts
+    six_lifts.verify()
     import distinct
     distinct.verify()
     import orthogonal

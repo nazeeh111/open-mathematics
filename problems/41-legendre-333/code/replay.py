@@ -54,7 +54,7 @@ class Replay:
         args=[self.cxx,'-std=c++17','-O3','-Wall','-Wextra','-Wpedantic']
         version=subprocess.check_output([self.cxx,'--version'])
         inputs=cpp.read_bytes()
-        for name in ('trits.hpp','sextic.hpp','ortho.hpp','audit_arith.hpp'):
+        for name in ('trits.hpp','sextic.hpp','ortho.hpp','audit_arith.hpp','audit_six.hpp'):
             if ('"'+name+'"').encode() in inputs:
                 inputs+=(CODE/name).read_bytes()
         key=sha256(inputs+str(args).encode()+version).hexdigest()[:20]
@@ -200,7 +200,7 @@ def main():
     p.add_argument('--cache',type=Path,default=ROOT/'.replay'/'exact')
     p.add_argument('--workers',type=int,default=1,
                    help='concurrent ranges in the different-action test')
-    selections=('proof','catalog','descent','closest','paley','lifts','masks','core','phases','inversion','powers','even-powers','cross-powers','quad111','quad333','columns','distinct','orthogonal','extra','choices','skew','traces','circle','trace-colors','rotation','inverted','profiles','quartic','three-partner','correlations','erased-three','transfer','all')
+    selections=('proof','catalog','descent','closest','paley','lifts','masks','core','phases','inversion','powers','even-powers','cross-powers','quad111','quad333','six-lifts','columns','distinct','orthogonal','extra','choices','skew','traces','circle','trace-colors','rotation','inverted','profiles','quartic','three-partner','correlations','erased-three','transfer','all')
     for name in selections:
         p.add_argument('--'+name,action='store_true')
     args=p.parse_args()
@@ -312,6 +312,10 @@ def main():
     if args.quad333 or args.all:
         import quad333
         quad333.verify(state)
+    if args.six_lifts or args.all:
+        import six_lifts
+        six_lifts.verify()
+        six_lifts.replay(state)
     if args.columns or args.all:
         import columns
         columns.replay(state)
