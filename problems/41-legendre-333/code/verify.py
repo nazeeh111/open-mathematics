@@ -262,6 +262,8 @@ def verify():
     import twelve,even_powers
     twelve.verify()
     even_powers.verify()
+    import cross_powers
+    cross_powers.verify()
     import cubic
     cubic.verify()
     import distinct
