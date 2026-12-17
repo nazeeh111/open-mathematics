@@ -108,6 +108,37 @@ def controls():
         require(min(a, center) == (11-y.bit_count() < 4) and
                 max(b, center) == (11-y.bit_count() < 8), "insertion pivot identities")
 
+    # The other case reaches seven positions from each insertion child.
+    seven = sample("late7", 12, 10)
+    require(sorts(12, seven) and all(11 not in sum(t, ()) for t in seven[:6]),
+            "bad seven-destination example")
+    require((6, 11) in seven[6] and (2, 6) in seven[7] and (8, 11) in seven[7]
+            and (4, 6) in seven[8] and (5, 8) in seven[8], "bad insertion tree")
+    for k, count in enumerate((972, 360, 202, 118, 84, 50, 30, 23, 18, 13)):
+        if k:
+            for i, j in seven[k]:
+                require(any(x >> i & 1 and not x >> j & 1 for x in domain),
+                        "inactive comparison")
+        domain = outputs(12, seven[:k+1])
+        require(len(domain) == count, "wrong cut count")
+    for i, target in ((6, range(7)), (11, range(5, 12))):
+        active = {i}
+        for row in seven[7:]:
+            active |= {a for edge in row if active.intersection(edge) for a in edge}
+        require(active == set(target), "wrong reach")
+    old = outputs(11, seven[:6])
+    require(len(old) == 25 and min(11-x.bit_count() for x in old if not x >> 6 & 1) == 5
+            and min(x.bit_count() for x in old if x >> 6 & 1) == 5, "old pivot range")
+    rest = tuple(edge for edge in seven[6] if 11 not in edge)
+    for x in outputs(11, seven[:6]+(rest,)):
+        k = 11-x.bit_count()
+        require(all((x >> j & 1) == (k <= j) for j in (2, 8)), "old ranks 3 and 9")
+    side = tuple(edge for edge in seven[7] if 11 not in edge and 6 not in edge)
+    for x in outputs(11, seven[:6]+(rest, side)):
+        k = 11-x.bit_count()
+        u, v, pivot = ((x >> j) & 1 for j in (4, 5, 6))
+        require(u <= v and sorted((u, v, pivot)) == [int(k <= j) for j in (4, 5, 6)],
+                "old ranks 5, 6 and 7")
 
     for n in range(13, 19):
         p = read(n)
