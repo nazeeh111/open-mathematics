@@ -14,6 +14,7 @@ from crossing import interlace, verify_crossing
 from cyclic import (Grid, bar_bound, decide, footprint, normalized,
                     representations, verify_array, verify_grids)
 from defect_family import Packing, Part, verify as check_parts
+from exchanges import exchanges, verify_exchanges
 from groups import drift_exclusion, grouped_threshold
 from large import BUDGET, large_decide, separated_obstruction
 from layers import layers, verify_layers
@@ -23,7 +24,9 @@ from period import fitting_height
 from slots import near_grid, verify_patches
 from staircase import product_threshold, staircase, verify_stair
 from reservoir import stock_bounds
+from stagger import stagger, verify_stagger
 from strip import strip_grids
+from three import many_domain, optimal_strip, optimum, verify_strip
 from triangle import column_grids
 from two import two_grids
 from unequal import unequal, verify_unequal
@@ -166,6 +169,28 @@ def classify(A, B, a, b, n):
         if not verify_patches(*original,patches):
             raise ArithmeticError("balanced patch certificate failed")
         return Answer("YES", "balanced patches", board, patches)
+    plan=stagger(W,H,a,b,n)
+    if plan is False:
+        return Answer("NO", "two residue samples", board)
+    if plan is not None:
+        if not verify_stagger(*original,plan,board):
+            raise ArithmeticError("staggered region certificate failed")
+        return Answer("YES", "staggered regions", board, plan)
+    band_plan=exchanges(W,H,a,b,n)
+    if band_plan is False:
+        return Answer("NO", "two column slopes", board)
+    if band_plan is not None:
+        if not verify_exchanges(*original,band_plan):
+            raise ArithmeticError("group exchange certificate failed")
+        return Answer("YES", "group exchanges", board, band_plan)
+    if min(W,H)<3*b or (min(W,H)-b)%a==0 or many_domain(min(W,H),a,b):
+        plan = optimal_strip(W,H,a,b)
+        if plan is not None:
+            if optimum(plan)<n:
+                return Answer("NO", "strip optimum", board)
+            if not verify_strip(*original,plan):
+                raise ArithmeticError("strip certificate failed")
+            return Answer("YES", "strip optimum", board, plan)
     if (separated_obstruction(W,H,a,b,n) or
             separated_obstruction(H,W,a,b,n)):
         return Answer("NO", "separated phases", board)

@@ -1,5 +1,9 @@
 # Cone duals and the moment-curve subfamily
 
+## Small boundary disks
+
+[RimTree](RimTree.lean) proves the word induction for trivalent nodes and the final matching tests. [RimSharp](RimSharp.lean) proves the correctness of path enumeration by permutations, computes the first two lists of boundary pairs and excludes every pair of endpoints in the six-marker graph. The expanded nodes have a separate finite certificate. [Preprint](../rim-paths.pdf) · [Replay instructions and scope](../dominated/)
+
 ## A triangulated inner polygon
 
 [PolygonSelection](PolygonSelection.lean) verifies the induction on arbitrary ordered polygon decompositions and all comparisons for the 79-row invariant. [Preprint](../inner-polygon.pdf) · [Independent checks, build commands and scope](../polygon/)

@@ -56,17 +56,9 @@ theorem band (co : R.Coprime T) (tp : 0<T)
 
 /-- If both factors have positive sign, each term alone uses the whole
 waste budget. -/
-private theorem pos_bound {r s U : ℤ} (kp : 0 < K) (ka : K < a)
+private theorem pos_bound {r s U : ℤ} (ka : s < a)
     (rp : 0 < r) (e : r*s=K) (up : 0 ≤ U) (hd : (a:ℤ) ∣ U-s) :
     (K:ℤ) ≤ r*U := by
-  have sp : 0 < s := by
-    by_contra h
-    have := mul_nonpos_of_nonneg_of_nonpos rp.le (le_of_not_gt h)
-    omega
-  have sk : s ≤ K := by
-    have := mul_le_mul_of_nonneg_right (show (1:ℤ)≤r by omega) sp.le
-    rw [one_mul] at this
-    omega
   obtain ⟨z,hz⟩ := hd
   have su : s ≤ U := by
     by_cases h : 0 ≤ z
@@ -78,7 +70,7 @@ private theorem pos_bound {r s U : ℤ} (kp : 0 < K) (ka : K < a)
   rw [← e]
   exact mul_le_mul_of_nonneg_left su rp.le
 
-theorem signs {r s u v : ℤ} (kp : 0 < K) (ka : K<a) (kb : K<b)
+theorem signs_of_lt {r s u v : ℤ} (kp : 0 < K) (ka : s<a) (kb : v<b)
     (e₁ : r*s=K) (e₂ : u*v=K)
     (h : r*(↑b*↑B)+u*(↑a*↑A)=K)
     (da : (a:ℤ) ∣ (↑a*↑A+↑b*↑B)-s) (db : (b:ℤ) ∣ (↑a*↑A+↑b*↑B)-v) :
@@ -92,14 +84,32 @@ theorem signs {r s u v : ℤ} (kp : 0 < K) (ka : K<a) (kb : K<b)
     have d₂ := minusDvd db (dvd_mul_right (b:ℤ) (B:ℤ))
     rw [show (a:ℤ)*A+↑b*↑B-s-↑a*↑A=↑b*↑B-s by ring] at d₁
     rw [show (a:ℤ)*A+↑b*↑B-v-↑b*↑B=↑a*↑A-v by ring] at d₂
-    have pa := pos_bound kp ka hrs.1 e₁ hb d₁
-    have pb := pos_bound kp kb huv.1 e₂ ha d₂
+    have pa := pos_bound ka hrs.1 e₁ hb d₁
+    have pb := pos_bound kb huv.1 e₂ ha d₂
     omega
   · omega
   · omega
   · have x := mul_nonpos_of_nonpos_of_nonneg hrs.1.le hb
     have y := mul_nonpos_of_nonpos_of_nonneg huv.1.le ha
     omega
+
+theorem signs {r s u v : ℤ} (kp : 0 < K) (ka : K<a) (kb : K<b)
+    (e₁ : r*s=K) (e₂ : u*v=K)
+    (h : r*(↑b*↑B)+u*(↑a*↑A)=K)
+    (da : (a:ℤ) ∣ (↑a*↑A+↑b*↑B)-s) (db : (b:ℤ) ∣ (↑a*↑A+↑b*↑B)-v) :
+    (r<0 ∧ s<0 ∧ 0<u ∧ 0<v) ∨ (u<0 ∧ v<0 ∧ 0<r ∧ 0<s) := by
+  have bound {r s : ℤ} (he : r*s=K) : s ≤ K := by
+    by_cases hs : 0 < s
+    · have hr : 0 < r := by
+        by_contra h
+        have := mul_nonpos_of_nonpos_of_nonneg (le_of_not_gt h) hs.le
+        omega
+      have := mul_le_mul_of_nonneg_right (show (1:ℤ)≤r by omega) hs.le
+      rw [one_mul] at this
+      omega
+    · omega
+  exact signs_of_lt kp (lt_of_le_of_lt (bound e₁) (by omega))
+    (lt_of_le_of_lt (bound e₂) (by omega)) e₁ e₂ h da db
 
 theorem factor {r s u v : ℕ} (hr : 0<r) (hu : 0<u) (he : r*s=u*v) :
     ∃ d e R T : ℕ, 0<d ∧ 0<R ∧ 0<T ∧ R.Coprime T ∧
