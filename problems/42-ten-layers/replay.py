@@ -35,6 +35,7 @@ import search
 import exposure
 import frontier
 import fourth
+import factors
 import merging
 import components
 import componentcuts
@@ -66,7 +67,7 @@ from suffix import CASES, case, instance
 SELECTORS = {"Second9": (2, 5), "Third9": (3, 5),
              "Fourth9": (4, 6), "Median9": (5, 6)}
 SPARSE = {"One9": 1, "Both9": 2}
-SIX = {**jointmarks.SIDE, "Lift17": 17, "GreenA": 17, "GreenB": 17, "GreenC": 17,
+SIX = {**factors.TESTS, **jointmarks.SIDE, "Lift17": 17, "GreenA": 17, "GreenB": 17, "GreenC": 17,
        "Side371": 17, "Direct17": 17, "MateA17": 17, "Opp417": 17, "Opp517": 17,
        **{f"Cut{j}": 18 for j in range(3, 9)},
        **{tag: 18 for tag in fourth.SHARED},
@@ -241,6 +242,7 @@ def openings():
 
 
 def families():
+    factors.audit()
     componentcuts.audit()
     with third.engine() as process:
         frontier.product(process)
