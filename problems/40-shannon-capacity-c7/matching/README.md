@@ -2,7 +2,7 @@
 
 [Paper](main.pdf) · [LaTeX](main.tex) · [Source archive with inputs and checkers](arxiv.tar.gz) · [Credits](NOTICE.md)
 
-**$\Theta(C_7)>3.258851288707$.** In the [stationary construction](../marks/) a child writes parts of its codewords into reserved positions at its parent. The [first matching construction](https://github.com/nazeeh111/open-mathematics/tree/2dbc72fe72f431d347897fce7f77af1ce68d4137/problems/40-shannon-capacity-c7/matching) lets the children use first marks in one batch and second marks in the preceding batch. This delay ensures that the location of the second mark can be compared after the first words agree.
+**$\Theta(C_7)>3.258851323302$**. In the [stationary construction](../marks/) a child writes parts of its codewords into reserved positions at its parent. The [first matching construction](https://github.com/nazeeh111/open-mathematics/tree/2dbc72fe72f431d347897fce7f77af1ce68d4137/problems/40-shannon-capacity-c7/matching) lets the children use first marks in one batch and second marks in the preceding batch. This delay ensures that the location of the second mark can be compared after the first words agree.
 
 Here a block can offer places to its children while using places at its parent. An instruction at a mark either selects a pool for an offered place or requests a joint word. Parts of that word can occupy private intervals in the requesting copy. The [separation proof](construction.tex) explains why assignments with opposite roles must use a common code in common physical positions. The [counting proof](count.tex) includes all 1,650 letters per copy, including the 1,350 letters reserved for private entries. Unused letters in those intervals are free.
 
@@ -11,9 +11,10 @@ Here a block can offer places to its children while using places at its parent. 
 | [Right, by rank](plan.json) | 1 | 18 | 139 | 3.258850315248 |
 | [Right, by slot](slots-plan.json) | 1 | 18 | 139 | 3.258850409347 |
 | [Right, by slot](labels-plan.json) | 2 | 36 | 295 | 3.258850451860 |
-| [Both sides, with private entries](both-plan.json) | 2 | 36 | 333 | **3.258851288707** |
+| [Both sides, with private entries](both-plan.json) | 2 | 36 | 333 | 3.258851288707 |
+| [Revised probabilities and assignments](tuned-plan.json) | 2 | 36 | 299 | **3.258851323302** |
 
-The [finite parameters](count.tex) determine a length $d$ and a code of size $M=\lfloor 3.258851288707^d\rfloor+1$. The [integer comparisons](integer.tex) give $M^e>K^d$ against the preceding witnesses, the finite realization of Mira’s threshold in [the stationary paper](../marks/main.pdf), the [18 earlier counts](../marks/comparisons.json) and [Liu's count](../data/liu.json) at length 700. The witness at length $d$ is implicit. These calculations prove a strict capacity lower bound. The all-powers upper bound remains Lovász’s.
+The [finite parameters](count.tex) determine a length $d$ and a code of size $M=\lfloor 3.258851323302^d\rfloor+1$ in Corollary 6.2, using the revised total and proportions in equations (7) and (13). The [integer comparisons](integer.tex) give $M^e>K^d$ against the preceding witnesses, the finite realization of Mira’s threshold in [the stationary paper](../marks/main.pdf), the [18 earlier counts](../marks/comparisons.json) and [Liu's count](../data/liu.json) at length 700. The witness at length $d$ is implicit. These calculations prove a strict capacity lower bound. The all-powers upper bound remains Lovász’s.
 
 ## Verification
 
@@ -25,13 +26,18 @@ cc -O3 -std=c11 audit/allpairs.c -o allpairs
 cc -O3 -std=c11 audit/bilateral.c -o bilateral
 python3 -IB audit/bilateral.py ./allpairs ./bilateral
 python3 -IB audit/spread.py
+python3 -B matching/bilateral.py --tuned
+python3 -IB audit/bilateral.py ./allpairs ./bilateral matching/tuned-plan.json matching/tuned-totals.json
+python3 -IB audit/spread.py --plan matching/tuned-plan.json --claim matching/tuned-totals.json
 ```
 
 The [first computation](bilateral.py) checks the required pairs and solves 36 linear equations by integer elimination. It recovers the [counts](both-totals.json). The [second computation](../audit/bilateral.py) rebuilds the input using translates of binary cubes, tests the comparisons directly in C and checks every balance by substitution. The checks cover 63,369,790 side-product pairs, 695 comparisons at unions and 12,875,466 required pairs on each side, as well as the products within the joint codes.
 
-The [third computation](../audit/spread.py) expands each block before multiplying. It counts 9,858,440 positive alternatives, with repeated parent types in at least one block in 4,189,168 of them. It also checks the finite estimates by rational arithmetic. All three give the same minimum over 333 gain floors, $33551350466739013097355521$ in units of $10^{-35}$. The SHA-256 digest of the 29,210-bit total $Z$, serialized by `hex(Z)` in ASCII without a newline, is `b02c32a0d5429926e13af5e002bd2ce2997e8bbcd908b2f071641dbf52d25ba2`.
+The [third computation](../audit/spread.py) expands each block before multiplying. For the first two-sided certificate it counts 9,858,440 positive alternatives, with repeated parent types in at least one block in 4,189,168 of them. It also checks the finite estimates by rational arithmetic. All three give the same minimum over 333 gain floors, $33551350466739013097355521$ in units of $10^{-35}$. The SHA-256 digest of the 29,210-bit total $Z$, serialized by `hex(Z)` in ASCII without a newline, is `b02c32a0d5429926e13af5e002bd2ce2997e8bbcd908b2f071641dbf52d25ba2`.
 
-The repository also supplies a [table-only replay](../audit/two_sides.py) and [small matching tests](../audit/schedule.py) written during a separate Codex review. Run `python3 -IB audit/two_sides.py` and `python3 -IB audit/schedule.py` from the parent problem directory. The latter tests cover 69,120 permutations, 12,607 signature profiles and all 102,080 pairs in two small schedules. They supplement the proof for arbitrary heights and batch sizes.
+The [revised counts](tuned-totals.json) give 299 positive signatures and 9,923,726 positive alternatives. There are 1,354,688 with a repeated parent type in at least one block. The least of the 299 gain floors is $34145986978478214110012666$, attained at the empty signature. The total has 27,888 bits, with SHA-256 `efa6ad36cf6bc828b51026a4198fe1ac093f72b69a90d10ce16e6cec04407a89` in the same format.
+
+The repository also supplies a [table-only replay](../audit/two_sides.py) and [small matching tests](../audit/schedule.py) written during a separate Codex review. Run `python3 -IB audit/two_sides.py`, `python3 -IB audit/two_sides.py --tuned` and `python3 -IB audit/schedule.py` from the parent problem directory. The latter tests cover 69,120 permutations, 12,607 signature profiles and all 102,080 pairs in two small schedules. They supplement the proof for arbitrary heights and batch sizes.
 
 ## Search
 
@@ -43,7 +49,7 @@ python3 -B matching/optimize.py .work/tune --keep 20 --rounds 6 --emit
 python3 -B matching/optimize.py .work/tune --keep 20 --rounds 25 --emit
 ```
 
-The second run loads completed rounds and extends the same search. The input stamps protect earlier work if the seed, table, search code or shortlist size changes. The final line identifies the proposed plan. Floating-point results can vary across platforms. Only exact checks certify a proposal. For example, for a trial file named `trial-0005.json`, use a fresh totals path.
+The second run loads completed rounds and extends the same search. In the recorded run, round 23 with numbering from zero gave `tuned-plan.json`. To search from that point in a new directory, add `--seed matching/tuned-plan.json`. The input stamps protect earlier work if the seed, table, search code or shortlist size changes. The final line identifies the proposed plan. Floating-point results can vary across platforms. Only exact checks certify a proposal. For example, for a trial file named `trial-0005.json`, use a fresh totals path.
 
 ```sh
 trial=.work/tune/trial-0005.json

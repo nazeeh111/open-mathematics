@@ -24,9 +24,11 @@ def combine(xs):
     return '('+combine(xs[:cut])+' + '+combine(xs[cut:])+')'
 
 
-def make(plan,totals,rows):
+def make(plan,totals,rows,others=None,tuned=False):
+    both=others is not None
+    size=len(totals["gains"]) if both else 295
     types=36
-    if len(rows)!=295 or len(plan['u'])!=types or len(plan['x'])!=types:
+    if not 0<len(rows)==size<=10000 or len(plan['u'])!=types or len(plan['x'])!=types:
         raise ValueError('shape')
     if len(totals['basis'])!=types+1 or len(totals['demand'])!=types:
         raise ValueError('basis or demand')
@@ -45,7 +47,15 @@ def make(plan,totals,rows):
     out.append('def Z : Nat := '+nat(totals['total']))
     out.append('def base : Nat := '+nat(totals['basis'][0]))
     out.append('def cutoff : Nat := '+nat(plan['numerator']))
-    theorem('higher','3258850409347000000000000000000 < cutoff ∧ cutoff < 4*D')
+    if both:
+        lower=3258851288707000000000000000000 if tuned else 3258850451860000000000000000000
+        theorem('higher',f'{lower} < cutoff ∧ cutoff < 4*D')
+        for i,w in enumerate(totals['basis'][1:]):
+            out.append(f'def delta{i} : Nat := '+hex(abs(int(w,16))))
+        for i,(m,d) in enumerate(others):
+            theorem(f'earlier{i}',f'({nat(m)}:Nat)*D^{nat(d)} < cutoff^{nat(d)}')
+    else:
+        theorem('higher','3258850409347000000000000000000 < cutoff ∧ cutoff < 4*D')
     for i,(u,x,b) in enumerate(zip(plan['u'],plan['x'],totals['demand'],strict=True)):
         out += [f'def u{i} : Nat := '+nat(u),
                 f'def x{i} : Nat := '+nat(x),
@@ -57,7 +67,14 @@ def make(plan,totals,rows):
             raise ValueError('row')
         seen.add(tuple(s))
         out.append(f'-- Signature {s}')
-        if not s:
+        if both:
+            a='base'+''.join(f' + delta{j}' for j in s if int(totals['basis'][j+1],16)>=0)
+            b='0'+''.join(f' + delta{j}' for j in s if int(totals['basis'][j+1],16)<0)
+            w=f'D^{2-len(s)}'+''.join(f'*u{j}' for j in s)
+            out.append(f'def pos{n} : Nat := ({a})*({w})')
+            out.append(f'def neg{n} : Nat := ({b})*({w})')
+            f=f'pos{n} - neg{n}'
+        elif not s:
             f='base'
         elif len(s)==1:
             f=nat(totals['basis'][s[0]+1])
@@ -74,11 +91,13 @@ def make(plan,totals,rows):
                 combine(supplied)+f' ∧ B{j} = '+combine(demanded))
     for n,((s,v,h),gain) in enumerate(zip(rows,totals['gains'],strict=True)):
         a='Z'+''.join(f'*(D*B{j})' for j in s)
-        b=f'(G^4*c{n})'+''.join(f'*((B{j}+B{j^1})*x{j})' for j in s)
+        b=f'(G^{6 if both else 4}*c{n})'+''.join(f'*((B{j}+B{j^1})*x{j})' for j in s)
         out.append(f'def top{n} : Nat := '+a)
         out.append(f'def bot{n} : Nat := '+b)
         condition=f'0 < c{n} ∧ 0 < v{n} ∧ '
-        if len(s)==2:
+        if both:
+            condition+=f'c{n}+neg{n} = pos{n} ∧ '
+        elif len(s)==2:
             condition+=f'c{n}*D^2 = base*u{s[0]}*u{s[1]} ∧ '
         f=nat(gain)
         condition+=(f'0 < bot{n} ∧ (10^23:Nat) < {f} ∧ '
@@ -98,23 +117,35 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('out',type=Path,help='private build directory')
     p.add_argument('--generate-only',action='store_true')
+    versions=p.add_mutually_exclusive_group()
+    versions.add_argument('--both',action='store_true',help='first certificate with requests on either side')
+    versions.add_argument('--tuned',action='store_true',help='second certificate with the same physical rows')
     opt=p.parse_args()
     out=opt.out.resolve()
     out.mkdir(parents=True,exist_ok=True)
-    plan=ROOT/'matching'/'labels-plan.json'
-    totals=ROOT/'matching'/'labels-totals.json'
-    runner=ROOT/'audit'/'expanded.py'
+    both=opt.both or opt.tuned
+    prefix='tuned' if opt.tuned else 'both' if opt.both else 'labels'
+    plan=ROOT/'matching'/(prefix+'-plan.json')
+    totals=ROOT/'matching'/(prefix+'-totals.json')
+    runner=ROOT/'audit'/('spread.py' if both else 'expanded.py')
     data=[plan,totals,runner,ROOT/'matching'/'slots.json',
           ROOT/'marks'/'ingredients.json.gz',ROOT/'data'/'exchanges.txt']
+    others=None
+    if both:
+        data.extend([ROOT/'marks'/'comparisons.json',ROOT/'data'/'liu.json'])
+        cases=list(json.loads(data[-2].read_bytes()).values())+[json.loads(data[-1].read_bytes())]
+        others=[(int(d['M']),d['dimension']) for d in cases]+[(367,5),(134753,10)]
+        if len(others)!=21:raise ValueError('comparison data')
     stamp=sha256(''.join(map(digest,data)).encode()).hexdigest()
     listing=out/('rows-'+stamp+'.json')
     receipt=listing.with_suffix('.sha256')
     if not (receipt.exists() and listing.exists() and receipt.read_text().strip()==digest(listing)):
         generated=out/('pending-%d.json'%os.getpid())
-        subprocess.run([sys.executable,'-IB',runner,generated],cwd=ROOT,check=True)
+        args=['--plan',plan,'--claim',totals] if opt.tuned else []
+        subprocess.run([sys.executable,'-IB',runner,*args,generated],cwd=ROOT,check=True)
         generated.replace(listing)
         receipt.write_text(digest(listing)+'\n')
-    source,names=make(*(json.loads(f.read_bytes()) for f in (plan,totals,listing)))
+    source,names=make(*(json.loads(f.read_bytes()) for f in (plan,totals,listing)),others=others,tuned=opt.tuned)
     f=out/'Settlement.lean'
     f.write_text(source)
     print('input',stamp,'proof',digest(f),'declarations',len(names),flush=True)

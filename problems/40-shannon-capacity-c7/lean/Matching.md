@@ -1,6 +1,19 @@
 # Formal checks for the matching construction
 
-The [paper](../matching/main.pdf) proves $\Theta(C_7)>3.258851288707$. The preceding [two-pool version](https://github.com/nazeeh111/open-mathematics/tree/7681ab9a0fd9be6d22d02e5e2c314e0019016aba/problems/40-shannon-capacity-c7/matching) gave $3.258850451860$. There are separate Lean 4 results for the final integer test and for conversion of a separated partial code to an ordinary code. The construction of the scheduled partial code is proved in the paper and has no end-to-end Lean proof.
+The [paper](../matching/main.pdf) proves $\Theta(C_7)>3.258851323302$. Its first two-sided schedule gives $3.258851288707$. The preceding [two-pool version](https://github.com/nazeeh111/open-mathematics/tree/7681ab9a0fd9be6d22d02e5e2c314e0019016aba/problems/40-shannon-capacity-c7/matching) gave $3.258850451860$. There are separate Lean 4 results for the final integer test and for conversion of a separated partial code to an ordinary code. The construction of the scheduled partial code is proved in the paper and has no end-to-end Lean proof.
+
+## Two-sided schedules
+
+Run with the pinned toolchain from this directory. Use different output directories for the two sets of generated declarations.
+
+```sh
+python3 -B confirm_marks.py ../.work/verified-both --both
+python3 -B confirm_marks.py ../.work/verified-tuned --tuned
+```
+
+The [block expansion](../audit/spread.py) gives the pre-multiplier sums and the 36 weighted request counts per signature. For the [first schedule](../matching/both-plan.json), the [replay report](both-audit.json) covers 392 closed statements with no axiom dependencies. These comprise two statements about the threshold and the total, 21 cross-power comparisons with finite counts, 36 balances, and 333 gain floors. The signed basis is handled in natural numbers by separating the positive and negative terms in each multiplier and checking their exact difference. The second command generates the corresponding statements for the [299-signature schedule](../matching/tuned-plan.json) of Corollary 6.2.
+
+These arithmetic declarations take the expanded sums as inputs. The pair checks, extraction of those sums and the scheduling argument are separate.
 
 ## Integer test for the preceding two-pool version
 

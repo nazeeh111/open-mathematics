@@ -1,10 +1,11 @@
-"""Table-only verification of the 3.258851288707 certificate.
+"""Table-only verification of the two certificates with private entries.
 
 From a separate fresh-context Codex review. Run from the problem directory.
 """
 
 # Independent review using table data only. All calculations integral unless explicitly Fraction.
 from pathlib import Path
+import argparse
 import json, gzip, hashlib, math
 from fractions import Fraction as F
 from itertools import product, combinations
@@ -21,12 +22,16 @@ def load(p):
 
 doc = json.loads(gzip.decompress(Path("marks/ingredients.json.gz").read_bytes()))
 rules = load("matching/slots.json")
-plan = load("matching/both-plan.json")
-claim = load("matching/both-totals.json")
+args = argparse.ArgumentParser(description=__doc__)
+args.add_argument("--tuned", action="store_true")
+second_case = args.parse_args().tuned
+prefix = "tuned" if second_case else "both"
+plan = load("matching/" + prefix + "-plan.json")
+claim = load("matching/" + prefix + "-totals.json")
 X = load("data/bpz_seed.json")
 rates = load("marks/comparisons.json")
 rates["liu"] = load("data/liu.json")
-t = F("3.258851288707")
+t = F("3.258851323302" if second_case else "3.258851288707")
 D = 10**30
 G = 10**45
 P = 10**42
@@ -38,10 +43,16 @@ for tp in (F("3.258850451860"), F("3.258849407268533348890148094957")):
     assert t > tp > 3 and 100 * 3**99 * (t - tp) > 1 and t**100 > tp**100 + 1
 x = F("3.317667207394095392733208298072381372")
 assert x**3 + 7 * x * x - 49 * x + 49 > 0
-assert x - t == F("0.058815918687095392733208298072381372")
-assert t - F("3.258850451860") == F("0.000000836847") and t - F(
-    "3.258849407268533348890148094957"
-) == F("0.000001881438466651109851905043")
+if second_case:
+    ref = F("3.258851288707")
+    assert 100 * 3**99 * (t - ref) > 1 and t**100 > ref**100 + 1
+    assert x - t == F("0.058815884092095392733208298072381372")
+    assert t - F("3.258849407268533348890148094957") == F("0.000001916033466651109851905043")
+else:
+    assert x - t == F("0.058815918687095392733208298072381372")
+    assert t - F("3.258850451860") == F("0.000000836847") and t - F(
+        "3.258849407268533348890148094957"
+    ) == F("0.000001881438466651109851905043")
 print("Threshold, cubic sign, increments, 21 exact powers, e>=100 comparisons pass")
 
 
@@ -87,9 +98,10 @@ print(
     "physical",
     len({tuple(w(k) if len(b) > 1 and k <= 18 else k for k in b) for b in lists}),
 )
-assert checks == {0: 26, 1: 15, 3: 26, 4: 26}
-assert sum(a for a, k in kind) == 22
-assert action[4] == [
+assert checks == ({0: 20, 1: 15, 3: 26, 4: 28} if second_case else {0: 26, 1: 15, 3: 26, 4: 26})
+assert sum(a for a, k in kind) == (19 if second_case else 22)
+assert len(kind) == (71 if second_case else 75)
+assert second_case or action[4] == [
     [int(F("0.083670028955589") * P), -1, 5],
     [int(F("0.916329971044411") * P), -1, 14],
 ]
@@ -391,13 +403,12 @@ for b, block in enumerate(doc["blocks"]):
             loc.append(([(i, *tags[i]) for i in supply], {i: tags[i] for i in request}))
         structure.append((b, row, loc))
 assert changed == 3498 and len(structure) == 6329
-assert list(map(len, groups[0])) == [414, 386, 295, 386, 276] and list(map(len, groups[1])) == [
-    389,
-    343,
-    291,
-    343,
-    287,
-]
+tables = (
+    [[396, 369, 276, 369, 253], [398, 357, 291, 357, 287]]
+    if second_case
+    else [[414, 386, 295, 386, 276], [389, 343, 291, 343, 287]]
+)
+assert [list(map(len, side_rows)) for side_rows in groups] == tables
 # First exclude geometrically separated row pairs only. All remaining checks by slot.
 hits = compatible_pairs([r for b, r, x in structure], lambda a, b: not sep(a, b))
 blocks = [0] * 5
@@ -464,7 +475,7 @@ assert witness_counts[1] == {
     ("req", 1): 919,
     ("req", 2): 5357,
 }
-print("Examples", structure[233], structure[234], action[33])
+print("Examples", structure[233], structure[234], action[31 if second_case else 33])
 
 aux = doc["auxiliary"]
 atoms = dict(B=[0], N=[1], A=[2], D=[3], H=[5], V=[6], Z=[7], W=[1], F=[7], X=[1, 3], Y=[7, 2])
@@ -616,9 +627,10 @@ print(
     "distinct addressable ranks",
     len(ranks),
 )
-print("Private example", layout(33, 2, 3, [25, 34, 24, 9]), "roles", list(J[(25, 34, 24, 9)]))
+if not second_case:
+    print("Private example", layout(33, 2, 3, [25, 34, 24, 9]), "roles", list(J[(25, 34, 24, 9)]))
 
-assert len(J) == 55 and sum(map(len, J.values())) == 263
+assert (len(J), sum(map(len, J.values()))) == ((61, 259) if second_case else (55, 263))
 
 
 def mass(p):
@@ -725,8 +737,10 @@ for i, j in out:
     for k, m in rterms.items():
         Bneed[k] += m * ly
 print("Terms", coarse, full, multi, "signatures", len(V), "mass checks", evalmass.cache_info())
-assert (coarse, full, multi) == (574062, 9858440, 4189168)
-assert len(V) == 333 and () in V and min(V.values()) > 0
+assert (coarse, full, multi) == (
+    (553156, 9923726, 1354688) if second_case else (574062, 9858440, 4189168)
+)
+assert len(V) == (299 if second_case else 333) and () in V and min(V.values()) > 0
 Cmass = {s: calcC(s) * m for s, m in V.items()}
 assert min(Cmass.values()) > 0
 Z = sum(Cmass.values())
@@ -736,7 +750,7 @@ for sig, m in Cmass.items():
         B[k] += m
 assert B == Bneed and [B[k] for k in range(36)] == [int(q, 16) for q in claim["demand"]]
 assert min(B.values()) > 0 and len(B) == 36 and 0 < sum(B.values()) < 2 * Z
-assert hex(Z) == claim["total"] and Z.bit_length() == 29210
+assert hex(Z) == claim["total"] and Z.bit_length() == (27888 if second_case else 29210)
 print("36 balance equations pass. Total hash", hashlib.sha256(hex(Z).encode()).hexdigest())
 
 
@@ -751,8 +765,12 @@ def margin(sig):
 
 gains = {s: margin(s) for s in sorted(V)}
 assert list(gains.values()) == claim["gains"]
-assert min(gains.values()) == 33551350466739013097355521
-assert [s for s, v in gains.items() if v == min(gains.values())] == [(19, 18)]
+assert min(gains.values()) == (
+    34145986978478214110012666 if second_case else 33551350466739013097355521
+)
+assert [s for s, v in gains.items() if v == min(gains.values())] == (
+    [()] if second_case else [(19, 18)]
+)
 print("Unique minimizing tuple, floor", min(gains, key=gains.get), min(gains.values()))
 # Explicit counts, denominators and cost bounds
 first = Counter()

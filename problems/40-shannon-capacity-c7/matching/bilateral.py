@@ -14,7 +14,7 @@ import json
 from math import prod
 from pathlib import Path
 
-from slots import (ROOT, check, prepare, inputs, codebooks, EDGE, DEN, balance, prove)
+from slots import (ROOT, check, prepare, inputs, codebooks, EDGE, DEN, prove)
 from labels import width
 from raw import times
 from flow import PROB, G, scale, cross, valuation
@@ -271,9 +271,9 @@ def inspect(doc,prepared,plan,edits):
     return prove_tables(plan,v)
 
 
-def compare(proof):
+def compare(proof,prior_plan='labels-plan.json'):
     t=proof['threshold']
-    earlier=json.loads((ROOT/'labels-plan.json').read_bytes())['numerator']
+    earlier=json.loads((ROOT/prior_plan).read_bytes())['numerator']
     check(t>earlier and (t-earlier)*100*3**99>DEN,'prior threshold')
     prior=json.loads((ROOT.parent/'marks'/'comparisons.json').read_bytes())
     prior['liu']=json.loads((ROOT.parent/'data'/'liu.json').read_bytes())
@@ -283,18 +283,22 @@ def compare(proof):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--plan',type=Path,default=ROOT/'both-plan.json')
+    source=p.add_mutually_exclusive_group()
+    source.add_argument('--plan',type=Path)
+    source.add_argument('--tuned',action='store_true',help='check the second certificate')
     p.add_argument('--save',type=Path)
     args=p.parse_args()
-    plan=json.loads(args.plan.read_bytes())
+    stem='tuned' if args.tuned else 'both'
+    path=args.plan or ROOT/(stem+'-plan.json')
+    plan=json.loads(path.read_bytes())
     edits=json.loads((ROOT/'slots.json').read_bytes())
     doc=inputs()
     proof=inspect(doc,prepare(doc,True),plan,edits)
-    compare(proof)
+    compare(proof,'both-plan.json' if args.tuned else 'labels-plan.json')
     if args.save:
         with args.save.open('x') as file:
             json.dump(proof,file,indent=1)
             file.write('\n')
     else:
-        check(proof==json.loads((ROOT/'both-totals.json').read_bytes()),'totals')
+        check(proof==json.loads((ROOT/(stem+'-totals.json')).read_bytes()),'totals')
     print('PASS two-sided requests',proof['threshold'],flush=True)
