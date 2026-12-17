@@ -12,7 +12,7 @@
 | `AJT.Audit.affine` and `AJT.Audit.original` | Both conclusions for `Fin n`, spelling out the row sums |
 | `AJT.Audit.at_prime` | The affine prime-field conclusion with explicit row sums |
 
-The [direct callers](Audit.lean) use `IsUnit A` for invertibility in the square matrix ring. They include dimension zero. The axiom reports for the final results list only `propext`, `Classical.choice` and `Quot.sound`. There is no problem-specific axiom, admitted lemma, native decision oracle or assumed numerical certificate.
+The [direct callers](Audit.lean) use `IsUnit A` for invertibility in the square matrix ring. They include dimension zero. The [source digests and axiom reports](replay.txt) record the direct replay. The final results depend only on `propext`, `Classical.choice` and `Quot.sound`. There is no problem-specific axiom, admitted lemma, native decision oracle or assumed numerical certificate.
 
 ## How the proof works
 
@@ -55,7 +55,7 @@ lake env lean -DwarningAsError=true Generic.lean
 lake env lean -DwarningAsError=true Audit.lean
 ~~~
 
-For a separate rebuild of the 43 project modules, `lake env python3 -I -B replay.py` places the new objects first on the search path and checks the import graph from [Audit.lean](Audit.lean). The initial replay used local names for the new modules before adding the Generic namespace to their imports. The repository includes the direct callers of the resulting theorems. This replay used local compiled dependencies at the pinned revision and direct calls to `lean -j1 -DwarningAsError=true -o <output> <source>` with a separate output tree on `LEAN_PATH`. The large integer certificates can take time to reduce.
+For a separate rebuild of the 43 project modules, `lake env python3 -I -B replay.py` places the new objects first on the search path and checks the import graph from [Audit.lean](Audit.lean). The recorded check covered the 43 modules with the same import paths and source hashes as the release. It used local compiled dependencies at the pinned revision and direct calls to `lean -j1 -DwarningAsError=true -o <output> <source>` with a separate output tree on `LEAN_PATH`. The large integer certificates can take time to reduce.
 
 ## Earlier coefficient implications
 
