@@ -15,3 +15,5 @@ import Direct.FlowWork
 import Direct.DepthAverage
 import Direct.DepthAnchor
 import Direct.DepthRows
+import Direct.OverlapLearn
+import Direct.OverlapEdit

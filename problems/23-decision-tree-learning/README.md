@@ -10,6 +10,14 @@
 
 The papers below give another SAT reduction and more restricted target classes.
 
+## Learning decision trees from overlapping terms
+
+[Paper](bounded-overlap/overlap.pdf) · [LaTeX](bounded-overlap/overlap.tex) · [arXiv source](bounded-overlap/overlap.tar.gz) · [Code](bounded-overlap/code/) · [Verification and contributions](bounded-overlap/verification.md)
+
+Suppose at most $t$ terms of width $w$ hold at each input. Even with the terms and their Boolean readout hidden, a learner can return an exact tree in $2^{O(tw^2)}\operatorname{poly}(n+1)$ time. The paper gives the leading constant $e/4$ for a specific splitting strategy as $w$ grows. The [Lean statement](barrier/lean/OverlapAcceptance.lean) checks the optimized finite depth bound, a randomized membership-query learner, and a sharp count for overlapping rules with an exceptional set.
+
+For balanced targets of depth at most $D$, $n=s=2^D$, the exponent is conditionally optimal in the [stated range](bounded-overlap/). The lower bound permits a supplied disjunction or parity formula, all three algebraic expansions and every prime certificate through width $\lfloor D/\lceil\log w\rceil\rfloor$. The parity construction permits DNF or CNF output as well as trees and graph partitions. Theorem 7.1 gives a separate unconditional output-size example without a small-tree promise.
+
 ## Short certificates and the cost of learning balanced decision trees
 
 [Paper](normal/normal.pdf) · [Standalone LaTeX](normal/normal.tex) · [arXiv source](normal/normal.tar.gz) · [Code and checks](normal/code/) · [Verification and contributions](normal/verification.md)
