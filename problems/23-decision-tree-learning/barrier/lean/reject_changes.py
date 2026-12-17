@@ -69,5 +69,12 @@ if __name__ == "__main__":
     reject("WeightAcceptance.lean", "1/((a:ℝ)+2)", "1/((a:ℝ)+1)", TYPE_ERROR)
     reject("WeightAcceptance.lean", "A.card ≤ (a+2)^t", "A.card ≤ (a+1)^t", TYPE_ERROR)
     reject("WeightAcceptance.lean", "(P u).card = a ∧", "(P u).card = a+1 ∧", TYPE_ERROR)
+    reject("FlowAcceptance.lean", "z.1.card ≤ p.1.card+9",
+           "z.1.card ≤ p.1.card+8", TYPE_ERROR)
+    reject("FlowAcceptance.lean", "2*(a+3)^t) ∧", "2*(a+2)^t) ∧", TYPE_ERROR)
+    reject("FlowAcceptance.lean", "(2*Fintype.card I+1)^9",
+           "(2*Fintype.card I+1)^8", TYPE_ERROR)
+    reject("FlowAcceptance.lean", "P.card ≤ t ∧ IsPrime",
+           "P.card ≤ t+1 ∧ IsPrime", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))

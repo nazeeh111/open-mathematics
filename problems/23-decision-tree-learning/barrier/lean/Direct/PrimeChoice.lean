@@ -23,6 +23,7 @@ structure First (f : Fn I) (B : Finset I) (o : Input I) (w : I → ℝ)
   live : occurs f B o U
   low : Low k (coeff f B o U)
   small : k ≤ rank f B o i
+  cap : w i ≤ Price.p k
   cost : (k:ℝ) * w i ≤ 4/3
 
 theorem first_choice (top : Highest f B)
@@ -32,7 +33,7 @@ theorem first_choice (top : Highest f B)
   by_cases low : w i ≤ Price.p (rank f B o i)
   · let h := single f B o i
     obtain ⟨mem,occ⟩ := h.yes small
-    refine ⟨h.set,rank f B o i,h.sub,mem,rfl,occ,top.coeff_low h.sub o,le_rfl,?_⟩
+    refine ⟨h.set,rank f B o i,h.sub,mem,rfl,occ,top.coeff_low h.sub o,le_rfl,low,?_⟩
     exact (mul_le_mul_of_nonneg_left low (Nat.cast_nonneg _)).trans (Price.limit _)
   obtain ⟨j,near,high⟩ := fair.predecessor _ (lt_of_not_ge low)
   let h := single f B o j
@@ -56,14 +57,14 @@ theorem first_choice (top : Highest f B)
       omega
     rw [coeff_step member sub,show V.erase i = h.set by exact erase_insert diff] at zero
     exact (show ∀ a b : Bool, (a ^^ b) = false → a = b by decide) _ _ zero
-  refine ⟨V,rank f B o j,sub,member,count,?_,?_,by omega,?_⟩
+  have hi := fair.upper i
+  rw [show rank f B o i-1 = rank f B o j by omega] at hi
+  refine ⟨V,rank f B o j,sub,member,count,?_,?_,by omega,hi,?_⟩
   · unfold occurs
     rw [eq]
     exact hit
   · rw [eq]
     exact top.coeff_low h.sub o
-  have hi := fair.upper i
-  rw [show rank f B o i-1 = rank f B o j by omega] at hi
   exact (mul_le_mul_of_nonneg_left hi (Nat.cast_nonneg _)).trans (Price.limit _)
 
 structure Prices (f : Fn I) (B : Finset I) (o : Input I) where
