@@ -133,23 +133,58 @@ def gate_counts():
 
 
 def patterns():
-    # Exhaust all subcube unions on three bits. The same face can be
-    # listed repeatedly or overlap arbitrarily with another face.
-    # The only positive point is 111. Its incident cubes need
-    # at most three edits to reach it.
-    f = 1 << 7
-    all_cubes = set()
-    unions = {0}
-    for trits in product(range(3), repeat=3):
-        face = sum(1 << x for x in range(8)
-                   if all(b == 2 or b == ((x >> j) & 1) for j, b in enumerate(trits)))
-        if face & f:
-            all_cubes.add(face)
-            unions |= {s | face for s in unions}
-    for u in unions:
-        require(u.bit_count() <= 8*(u & f).bit_count(), "preimages")
-    require(max(map(int.bit_count, unions)) == 8)
-    return dict(cubes=len(all_cubes), unions=len(unions))
+    """All 65,536 prediction sets per fixture on a four-dimensional cube.
+
+    Given the prediction set U we take ALL admissible subcubes in U.
+    This maximizes the admissible union at the same error set.
+    """
+    X = range(16)
+    cubes = []
+    for tri in product(range(3), repeat=4):
+        pins = sum(1 << j for j in range(4) if tri[j] != 2)
+        ones = sum(1 << j for j in range(4) if tri[j] == 1)
+        face = sum(1 << x for x in X if x & pins == ones)
+        cubes.append((face, pins))
+    require(len(set(face for face, _ in cubes)) == 81)
+    out = []
+    for targets, split in [([(3, 3)], 0),
+                           ([(3, 3), (12, 12)], 0),
+                           ([(3, 1), (6, 2), (12, 8)], sum(1 << x for x in X if x & 3 == 1))]:
+        allowed = sum(1 << x for x in X if any(label(t, x) for t in targets))
+        require(not split & ~allowed)
+        positive = allowed ^ split
+        # A forcing pattern must work in the ambient cube. Its
+        # coordinates are all free in each subcube it certifies.
+        forces = [p for face, p in cubes if p.bit_count() <= 2 and not face & ~allowed]
+        adm = [face for face, pins in cubes if any(not pins & p for p in forces)]
+        tight = without_exception = nonempty = 0
+        for U in range(1 << 16):
+            charged = 0
+            for face in adm:
+                if not face & ~U:
+                    charged |= face
+            missed = (U & positive).bit_count()
+            bound = 4*(missed+split.bit_count())
+            require(charged.bit_count() <= bound, "narrow ambient prescription")
+            tight += int(0 < bound == charged.bit_count())
+            nonempty += bool(charged)
+            without_exception += charged.bit_count() > 4*missed
+        out.append(dict(supports=len(set(forces)), admissible_cubes=len(adm),
+                        unions=1 << 16, nonempty=nonempty, tight=tight,
+                        fails_without_exception=without_exception))
+    require(out[0]["tight"] > 0)
+    require(out[-1]["fails_without_exception"] > 0)
+    # A rule-dependent promise is weaker. For x0 AND x1 the union
+    # x0 OR x1 contains three quarters of the cube. Each component
+    # can force a one by setting its other bit, yet errors occupy
+    # only one quarter. A width-one ambient guarantee would imply
+    # 12 <= 2*4 here. No width-one ambient prescription exists.
+    U = {x for x in X if x & 3}
+    F = {x for x in X if x & 3 == 3}
+    require(all((x | (3 ^ (x & 3))) in F for x in U))
+    require(all((3 ^ (x & 3)).bit_count() <= 1 for x in U))
+    require(len(U) > 2*len(F))
+    return dict(ambient=out, conditional_only=[len(U), len(F)])
 
 
 if __name__ == "__main__":

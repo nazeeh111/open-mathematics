@@ -162,6 +162,8 @@ private def directTargets : List Name := [
   `Direct.Overlap.Model.scaled,
   `Direct.Overlap.Model.optimized,
   `Direct.Overlap.Model.cap,
+  `Direct.Overlap.ambient,
+  `Direct.Overlap.ambient_tight,
   `Direct.Overlap.sum_credits,
   `Direct.Overlap.preserved,
   `Direct.Overlap.unique_credit,

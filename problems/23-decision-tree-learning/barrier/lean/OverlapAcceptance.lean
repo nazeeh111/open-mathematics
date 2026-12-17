@@ -1,3 +1,4 @@
+import Direct.OverlapEdit
 import Direct.OverlapLearn
 
 /-! Standalone statement using an arbitrary truth function of the
@@ -46,6 +47,30 @@ theorem accepted (n w t : ℕ) (p : 0 < w) : Goal n w t := by
   intro x
   rw [same]
   exact out x
+
+/-- No bound is assumed on the number of forcing patterns or on the
+number of overlapping rules. F denotes the true positives and U
+the region predicted zero. -/
+theorem edited (n v : ℕ) (U F B : Finset (Input (Fin n))) :
+    (univ.filter fun x => ∃ S : Finset (Fin n),
+      (∀ z : Input (Fin n), (∀ i ∈ S, z i = x i) → z ∈ U) ∧
+      ∃ (T : Finset (Fin n)) (y : Input (Fin n)),
+        T.card ≤ v ∧ Disjoint S T ∧
+        ∀ z : Input (Fin n), (∀ i ∈ T, z i = y i) → z ∈ F ∨ z ∈ B).card ≤
+      ((U ∩ F) ∪ B).card * 2^v := by
+  have h : (univ.filter fun x => ∃ S : Finset (Fin n),
+      (∀ z : Input (Fin n), (∀ i ∈ S, z i = x i) → z ∈ U) ∧
+      ∃ (T : Finset (Fin n)) (y : Input (Fin n)),
+        T.card ≤ v ∧ Disjoint S T ∧
+        ∀ z : Input (Fin n), (∀ i ∈ T, z i = y i) → z ∈ F ∨ z ∈ B)
+        = univ.filter (Direct.Overlap.admissible U (F ∪ B) v) := by
+    ext x
+    simp only [mem_filter,Direct.Overlap.admissible,Agrees,mem_union]
+  rw [h]
+  exact Direct.Overlap.ambient U F B v
+
+#print axioms edited
+#print axioms Direct.Overlap.ambient_tight
 
 #print axioms accepted
 #print axioms Direct.Overlap.learn_hidden

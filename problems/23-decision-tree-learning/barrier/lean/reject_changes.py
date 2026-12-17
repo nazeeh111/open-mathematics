@@ -98,5 +98,7 @@ if __name__ == "__main__":
            "2^B) ∧", TYPE_ERROR)
     reject("OverlapAcceptance.lean", "(k+1)^(k+1)/k^k",
            "(k+1)^k/k^k", TYPE_ERROR)
+    reject("OverlapAcceptance.lean", "((U ∩ F) ∪ B).card * 2^v",
+           "(U ∩ F).card * 2^v", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
