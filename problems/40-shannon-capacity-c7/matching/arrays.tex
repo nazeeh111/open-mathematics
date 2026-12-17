@@ -1,0 +1,169 @@
+\section{Verification of the finite data}\label{arrays}
+
+The ancillary file \scr{marks/ingredients.json} is the record
+of Mira's local data used in \cite{Stationary}. In the
+repository it is compressed with gzip. We give the construction
+and verification rules here to make the check self-contained.
+Number arrays from zero. Use the five index pairs of
+\eqref{outer} in \scr{scheme.rows}. The other prices and
+frequencies in \scr{scheme} are for a preceding construction
+and are not used in this test.
+
+\subsection{The seed and the side codes}
+Encode five letters by $\sum_{j=0}^4 a_j 7^j$ with digits
+from $0$ through $6$. There are $217$ sets in \scr{factors}.
+The first seven are named
+\[
+\begin{array}{c|rrrrrrr}
+ &B&N&A&D&O&H&V\\ \hline
+\text{size}&359&322&19&26&8&8&8 .
+\end{array}
+\]
+Equivalently, in \scr{bpz_seed.json} take $H,V$ from
+\scr{PH}, \scr{PV}, take the first members of \scr{private_pairs}
+for $O$, and subtract $O$ from \scr{I0} to obtain $B$.
+Partition \scr{X} into $N,A,D$ by contact with neither
+of $H,V$, with $V$ alone and with $H$ alone, respectively.
+Contact means confusability with at least one word. The tests
+exclude double contact and verify that $N+A+D$ is a code,
+where $+$ denotes separated union. Give these parts parities
+$0,1,1$. Take $I_k$ to consist of the even words of
+$(N+A+D)^k$, adding the parities modulo two. A word of odd
+parity in this product has role $Q$. A free word has role $P$.
+
+The side code of width one is $N+A+D$. For width two start
+with
+\[
+             BB+HD+VA+DV+AH+ON+NO.
+\]
+Apply $(a,b,c,d,e)\mapsto(2-b,d,a,2-c,e)$ to both
+factors and use the $272$ deletions and $272$ insertions
+of \scr{exchanges.txt} \cite{Inan}. The resulting
+$134753$ words are checked directly, with $27512$ in
+role $Q$.
+
+For widths $3,\ldots,9$, \scr{side} lists products of
+five-letter factors. An entry $217$ is an all-free word.
+Apply
+\[
+           (a,b,c,d,e)\longmapsto(a,2-c,e,b,2-d)
+\]
+to every concrete factor. The maps used here and at width
+two are isometries. Verify each factor and all product
+comparisons. The seven row counts are
+$25,88,254,745,2062,5110,9786$. One check uses dilation
+by $\{0,1,-1\}^5$ on the torus. The other translates a
+binary cube $\{0,1\}^5$ by each point. Translates intersect
+precisely for confusable points. Thus a factor of size $m$
+is a code if its translates cover $32m$ cells, and two
+factors separate if their covered cells are disjoint.
+A free group separates from nothing. Each pair of product
+rows must separate in at least one factor. The cube check
+scans all $63\,369\,790$ pairs.
+
+To split a side code by role, record for each five-letter
+piece the set of parities of words in $N+A+D$ confusable
+with it. For the free piece use $\{0,1\}$. On products add
+these subsets modulo two, retaining the empty set whenever
+it occurs. The result omits zero exactly in role $Q$.
+Keep counts as polynomials in $t^{-5}$ with the exponent
+equal to the number of specified five-letter groups.
+Convolution on products and addition on separated unions
+give the exact polynomials, including the free pieces.
+
+\subsection{Row comparisons}
+The $1444$ instructions of \scr{grammar} are read in order.
+The following tests use only earlier states.
+\begin{enumerate}
+\item A terminal \scr{seed} gives one of the first seven sets
+without a digit map. Terminals \scr{P}, \scr{Q} select the
+indicated part of the side code at that width, and \scr{*}
+gives one word of that many free groups. A terminal
+\scr{markP} or \scr{markQ} reserves a mark and gives
+weight one on the other coordinates.
+\item An instruction \scr{x} takes a binary product. An
+instruction \scr{+} takes a separated union of states of
+equal width. A mark is never below a union and can occur
+only at the start of a slot. Verify lengths and these
+restrictions recursively.
+\item Certify pure parity for $N,A,D$ as above, then for
+products of pure parts by adding parities and for unions
+whose parts have the same pure parity.
+\end{enumerate}
+For equal widths, accept a separating comparison for
+physically separated seed sets, opposite pure parities,
+the two disjoint parts of one side code, or a $Q$ part
+or $Q$ mark against a pure even state. A union must pass
+on every summand. Two products with equal cuts must pass
+in at least one child. A test without one of these
+justifications declines to certify separation.
+
+The rules are sound by induction. In particular a pure even
+state is contained in $I_k$, so the $Q$ rule holds for
+every legal filling. The same induction shows that the
+remaining factors of a row are a partial code for fixed
+fillings. All products have specified cuts, and the tests
+include $695$ internal comparisons at unions.
+
+For each entry in \scr{blocks} use its three marked state
+numbers and the ordered list of their marked slots. The
+first triple of state numbers is the earlier plain version.
+The widths of the three states must be $7,13,10$.
+Among the $6329$ rows, $593$ have no marks, $3546$ have
+one and $2190$ have two. Test all pairs in this order,
+stopping at the first witness,
+\[
+\begin{array}{rrr|rr|r}
+ \text{slot 1}&\text{slot 2}&\text{slot 3}&
+ \text{first tag}&\text{second tag}&\text{unused}\\\hline
+ 18296677&1335894&360833&8604&2580&20368.
+\end{array}
+\]
+The slots in this display are in physical order. The unused
+pairs are between distinct indices outside \eqref{edges}.
+Among the comparisons required by Section~\ref{geometry},
+$6084$ need a first conditional witness and $1908$ a second.
+
+\subsection{Joint codes}
+A positive singleton uses the side code of its width.
+A negative label $-k$ on a singleton instead gives an
+all-free word of width $k$. Longer lists use the auxiliary
+sets of \cite{Mira,Stationary}. Start with the following
+indices in \scr{factors}, using the same digit map as at
+width three,
+\[
+\begin{array}{c|rrrrrrrrr}
+ &\mathrm B&\mathrm N&\mathrm A&\mathrm D&\mathrm H&\mathrm V&
+ \mathrm Z&\mathrm W&\mathrm F\\\hline
+ &0&1&2&3&5&6&7&1&7 .
+\end{array}
+\]
+Include $\mathrm X=\mathrm W+\mathrm D$ and
+$\mathrm Y=\mathrm Z+\mathrm A$. Call this table $a$.
+Reflect it by exchanging $\mathrm A,\mathrm D$,
+$\mathrm H,\mathrm V$, $\mathrm Z,\mathrm W$ and
+$\mathrm X,\mathrm Y$, in pairs, to get $b$.
+For two tables, parentheses denote the products in
+\scr{auxiliary.binary} for each output label. A leading
+star gives a free word of the left width. Use
+\[
+ \begin{aligned}
+ T_1&=a,& T_k&=(T_{k-1}b)\quad(2\le k\le7),\\
+ T_8&=(T_6(ba)),& T_9&=(T_6((ba)a)).
+ \end{aligned}
+\]
+At every step check all pairs of products in a single label
+and compute cross separations between labels by testing
+all pairs of their products. A pair needs a separating
+left or right factor. Keep the parity sets on each entire
+entry to classify its role.
+
+For $m$ entries use the length-$m$ products of
+\scr{auxiliary.rowsets}, changing $\mathrm{NVAB}$ to
+$\mathrm{ZVAB}$ at $m=4$ as in \cite{Stationary}. Entry $i$
+uses the table of its width. Check every pair for a separating
+entry. These tests certify the whole joint code, irrespective
+of the roles or of the coordinates in which individual
+pairs separate. Sum the product weights within each ordered
+role vector. There is no additional multiplier for the number
+of orders of repeated widths.

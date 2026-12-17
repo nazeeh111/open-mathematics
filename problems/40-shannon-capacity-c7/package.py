@@ -104,6 +104,38 @@ def entries(which):
             "python3 -IB audit/marked.py ./allpairs ./conditional\n\n"
             "The second check uses the shared cube routines through ten_volume.\n"
             "All mathematical data are included as text. See NOTICE.md for provenance.\n").encode()
+    if which == 'matching':
+        for name in ['geometry.tex','construction.tex','count.tex','arrays.tex',
+                     'integer.tex','references.tex']:
+            yield name,(target/name).read_bytes()
+        for name in ['check.py','plan.json','totals.json']:
+            yield 'anc/matching/'+name,(target/name).read_bytes()
+        for name in ['program.py','raw.py','geometry.py','weights.py','groups.py',
+                     'flow.py','comparisons.json','NOTICE.md']:
+            yield 'anc/marks/'+name,(ROOT/'marks'/name).read_bytes().replace(
+                b'ingredients.json.gz',b'ingredients.json')
+        yield 'anc/marks/ingredients.json',gzip.decompress(
+            (ROOT/'marks/ingredients.json.gz').read_bytes())
+        for name in ['verify.py','data/bpz_seed.json','data/rules.json','data/exchanges.txt',
+                     'audit/conditional.c','audit/marked.py','audit/stationary.py',
+                     'audit/matching.py','audit/allpairs.c']:
+            yield 'anc/'+name,(ROOT/name).read_bytes().replace(
+                b'ingredients.json.gz',b'ingredients.json')
+        helpers=(ROOT/'audit/cubes.py').read_text().split('def side_books(')[0]
+        yield 'anc/audit/cubes.py',helpers.encode()
+        with zipfile.ZipFile(ROOT/'data/notices.zip') as notices:
+            for name in notices.namelist():
+                if not name.endswith('/'):
+                    yield 'anc/data/notices/'+name,notices.read(name)
+        yield 'anc/matching/NOTICE.md',(target/'NOTICE.md').read_bytes()
+        yield 'anc/README.txt',(
+            "The two computations use only Python 3.11 or later and a C11 compiler.\n"
+            "Run the following commands in this directory.\n\n"
+            "python3 -B matching/check.py\n"
+            "cc -O3 -std=c11 audit/allpairs.c -o allpairs\n"
+            "cc -O3 -std=c11 audit/conditional.c -o conditional\n"
+            "python3 -IB audit/matching.py ./allpairs ./conditional\n\n"
+            "See matching/NOTICE.md, marks/NOTICE.md and data/notices for sources.\n").encode()
     if which == 'frames':
         subprocess.run([sys.executable,'-IB','table.py'],cwd=target,check=True)
         yield 'core.tex',(target/'core.tex').read_bytes()
@@ -136,8 +168,8 @@ def entries(which):
 
 
 def release(which):
-    if which not in ('marks','symmetry','windows','frames','paper','trace-bound','inertia','tensor','rigidity','autocorrelation'):
-        raise ValueError('choose marks, symmetry, windows, frames, paper, trace-bound, inertia, tensor, rigidity or autocorrelation')
+    if which not in ('matching','marks','symmetry','windows','frames','paper','trace-bound','inertia','tensor','rigidity','autocorrelation'):
+        raise ValueError('choose matching, marks, symmetry, windows, frames, paper, trace-bound, inertia, tensor, rigidity or autocorrelation')
     out = ROOT/which
     work = ROOT/'.work'
     work.mkdir(exist_ok=True)

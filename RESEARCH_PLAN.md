@@ -669,13 +669,13 @@ Here $\alpha$ is the largest size of an independent set. In the strong power two
 
 **Bounds checked 16 December 2026.** [Itty, Rosin, Carstensen and Reichman, v2](https://arxiv.org/abs/2607.21517v2) give 134,753 words of length 10. [Buys, Polak and Zuiddam](https://arxiv.org/abs/2607.29681) and [Tandon](https://arxiv.org/abs/2608.30273) give stronger product constructions. [Lovász’s theta bound](https://doi.org/10.1109/TIT.1979.1055985) gives $\Theta(C_7)\le 7\cos(\pi/7)/(1+\cos(\pi/7))\approx3.3176672074$ across all powers.
 
-**Partial result.** The [new paper](problems/40-shannon-capacity-c7/marks/main.pdf) and [self-contained source bundle](problems/40-shannon-capacity-c7/marks/arxiv.tar.gz) prove
+**Partial result.** The [matching paper](problems/40-shannon-capacity-c7/matching/main.pdf) and [self-contained source bundle](problems/40-shannon-capacity-c7/matching/arxiv.tar.gz) prove
 
 ```math
-3.258850165564 < \Theta(C_7) \le \vartheta(C_7).
+3.258850315248 < \Theta(C_7) \le \vartheta(C_7).
 ```
 
-The [marked construction](problems/40-shannon-capacity-c7/marks/) builds on [Mira's strict lower bound](https://github.com/Mira-Cult/math/tree/44be71fb362c08654b3280fdbece605ba0db4583/notes/combinatorics/shannon-capacity) of $3.258849407268533348890148094957$. In the [stationary construction](problems/40-shannon-capacity-c7/marks/trees.tex) an internal node both requests positions from its parent and supplies positions to its children. The [integer calculation](problems/40-shannon-capacity-c7/marks/integral.py) solves the balance equations exactly and verifies every group count. A [separate calculation](problems/40-shannon-capacity-c7/audit/stationary.py) checks the gain by propagating frequencies. The improvement over Mira’s threshold is $0.000000758295466651109851905043$. The paper gives finite witnesses and proves the strict cross-power comparison, including all implicit words. The lower endpoint is within $0.058817041830095392733208298072381372$ of Lovász’s all-powers ceiling. The capacity remains open.
+[Mira's marked construction](https://github.com/Mira-Cult/math/tree/44be71fb362c08654b3280fdbece605ba0db4583/notes/combinatorics/shannon-capacity) gives $3.258849407268533348890148094957$. The [stationary construction](problems/40-shannon-capacity-c7/marks/) reuses first marks on a tree and raises this to $3.258850165564$. The [next step](problems/40-shannon-capacity-c7/matching/) makes second marks available one batch later. The [integer calculation](problems/40-shannon-capacity-c7/matching/check.py) and a [separate substitution check](problems/40-shannon-capacity-c7/audit/matching.py) agree on the 18 balance equations and the 139 gain inequalities. The proof covers all implicit words and gives a strict cross-power comparison. The improvement over Mira’s threshold is $0.000000907979466651109851905043$. The interval up to Lovász’s all-powers ceiling has width less than $0.058816892146095392733208298072381372$. The exact value remains open.
 
 **Earlier construction.** The four-coefficient recurrence gives $3.258841489579493979977208186164590585 < \lambda \le \Theta(C_7)$.
 

@@ -3,18 +3,18 @@
 **Strict lower bound, 16 December 2026.** The exact value remains open.
 
 ```math
-3.258850165564 < \Theta(C_7)
+3.258850315248 < \Theta(C_7)
 \le \frac{7\cos(\pi/7)}{1+\cos(\pi/7)}
 < 3.317667207394095392733208298072381372 .
 ```
 
-[New paper](marks/main.pdf) · [LaTeX](marks/main.tex) · [Source bundle with data](marks/arxiv.tar.gz) · [Proof and checks](marks/) · [Earlier papers](#earlier-partial-word-construction) · [Attribution](NOTICE.md)
+[Paper](matching/main.pdf) · [LaTeX](matching/main.tex) · [Source bundle with data](matching/arxiv.tar.gz) · [Proof and checks](matching/) · [Preceding paper](marks/main.pdf) · [Attribution](NOTICE.md)
 
-The [stationary tree construction](marks/trees.tex) improves [Mira's marked construction](https://github.com/Mira-Cult/math/tree/44be71fb362c08654b3280fdbece605ba0db4583/notes/combinatorics/shannon-capacity) by $0.000000758295466651109851905043$. Each internal group both reserves positions for its children and uses positions in its parent. A comparison down the tree determines the locations of the marks. The return comparison determines their words. The [exact balance calculation](marks/integral.py) verifies the number of uses of all 18 positive types and every intermediate split into integer counts. A [second calculation](audit/stationary.py) tests the two enclosing vectors directly.
+The [new construction](matching/) improves [Mira's threshold](https://github.com/Mira-Cult/math/tree/44be71fb362c08654b3280fdbece605ba0db4583/notes/combinatorics/shannon-capacity) by $0.000000907979466651109851905043$. The [stationary construction](marks/trees.tex) reached $3.258850165564$ by letting children of a tree write parts of their words in marked positions at their parent. Now children can use both the first and second marks. Each batch makes its second marks available after the first words there have been determined. This order makes the [separation argument](matching/construction.tex) work even when two assignments put a second mark in different slots.
 
-The paper proves separation for every pair, including implicit words. It constructs codes with sizes $M,K$ at specified finite lengths $d,e$ and proves $M^e>K^d$ for the finite realization of Mira's threshold. It also beats the [earlier bound of 3.25884941026](https://github.com/nazeeh111/open-mathematics/tree/d5190221b4f460abf17b0c3beccfadd7f5af3de5/problems/40-shannon-capacity-c7/marks) and [18 previous counts](marks/comparisons.json) in 700 coordinates. The new rate uses a tree of many 300-coordinate blocks.
+The [integer balance calculation](matching/check.py) and [separate computation](audit/matching.py) verify all 18 type counts and 139 gain inequalities. The [counting proof](matching/count.tex) constructs finite witnesses of sizes $M,K$ at lengths $d,e$ with $M^e>K^d$ against the preceding stationary bound, the finite realization of Mira's threshold, and [18 earlier counts](marks/comparisons.json) in 700 coordinates. The new capacity bound uses many 300-coordinate blocks.
 
-The all-powers upper bound is [Lovász's](https://doi.org/10.1109/TIT.1979.1055985). The width of the interval from the new rational lower endpoint to this ceiling is less than $0.058817041830095392733208298072381372$. The marked result is supported by a mathematical proof and exact executable checks. The separate [Lean proof](lean/) covers a weaker construction and the upper comparison.
+The all-powers upper bound is [Lovász's](https://doi.org/10.1109/TIT.1979.1055985). The width of the interval is less than $0.058816892146095392733208298072381372$. The marked constructions have written proofs and exact executable checks. The [Lean proof](lean/) covers a weaker construction and the upper comparison.
 
 ## Earlier partial-word construction
 

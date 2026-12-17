@@ -1,0 +1,204 @@
+\section{The order of matching}\label{construction}
+
+\subsection{Counts and positions}
+For a nonempty signature write $s$ for its first type.
+Define $a_s=\sum_{\sigma\ {\rm starting\ with}\ s}\lambda_\sigma$,
+and take $\lambda_\sigma=0$ on missing signatures. Define
+\[
+ \begin{aligned}
+ c_{0,k,a}&=a_{(k,a)},&
+ c_{s,k,a}&=\lambda_{(s,(k,a))}\quad(s\in\T),\\
+ p_{g,k}&=c_{g,k,P}+c_{g,k,Q}\quad(k>0),&
+ p_{0,0}&=\lambda_\om,\qquad p_{s,0}=\lambda_{(s)} .
+ \end{aligned}
+\]
+Here the group index $g$ ranges over $0$ and $\T$.
+Group zero describes first marks. Group $s$ describes
+second marks after first type $s$. In each group, width
+zero indicates absence. Thus
+\[
+ \sum_{k\ge0}p_{0,k}=1,\quad \sum_{k\ge0}p_{s,k}=a_s,\quad
+ \sum_g c_{g,k,a}=b_{(k,a)}.
+\]
+Let $\delta=\sum_{|\sigma|=2}\lambda_\sigma$.
+
+Choose positive integers $L,R,h$ and take $N$ divisible
+enough that $N\lambda_\sigma w_{\sigma,z}/U_\sigma$ is
+integral for every $\sigma,z$. This includes integrality
+of $N\lambda_\sigma$ and all sums of those counts. Use an
+ordered tree of height $h$ with $F=LR$ children per nonleaf.
+For $0\le i\le h$ set
+\[
+ n_i=NF^{h-i},\qquad S=n_0.
+\]
+Every node at depth $i>0$ has $n_i$ main copies. The number
+$C_i$ of all copies at that node, including extra copies, is
+given from the bottom up by
+\begin{equation}\label{sizes}
+\begin{aligned}
+ C_h&=N,\qquad m_i=4096C_{i+1} \quad(0\le i<h),\\
+ W_i&=n_i/L=R n_{i+1} \quad(0<i<h),\\
+ C_i&=n_i+\delta W_i+9L m_i \quad(0<i<h),\\
+ C_0&=S\sum_k b_k+9m_0 .
+\end{aligned}
+\end{equation}
+Each extra copy and every root copy has one left mark and
+no right marks. Choose a fixed completion for each type, with
+a legal first word if none is supplied. A place reserved in
+any copy is specified by the copy index and mark number.
+A word of the required width can be stored there until
+the row determines its slot.
+
+\subsection{Reservations and the schedule}
+
+A schedule is fixed for the whole code. It has two independent
+kinds of entries.
+\begin{enumerate}
+\item For every potential right request at a main copy, indexed
+by that copy, the mark number and the policy, it chooses one
+list and distinguished entry. Use the corresponding distribution
+$p_{g,b,j}$.
+\item In each of the matching steps below, for each positive
+width, it supplies a uniform permutation of the available
+places at the beginning of the step. List the places in
+a prescribed order before applying the permutation. Their
+number is fixed by the counts.
+\end{enumerate}
+All entries are independent. We average over schedules only
+to select one code.
+
+A parent processes the children in a matching step one by one.
+For one child reserve $m_i$ available places per width, using
+the first such places in the permuted order. For each child
+copy, right mark number and possible policy allow three
+separate places of each width, in a fixed order. This fits
+since $2\cdot512\cdot3<4096$. For an actual right mark use
+the word in its scheduled list, occupying the right mark and
+the specified places in the parent. Take the other entries
+in list order using the places of their widths. Hold all
+reservations until that child's subtree is complete. Then
+remove the consumed places and release the other reservations.
+Use the induced order on the remaining places.
+
+Require each nonroot node to choose its left signatures
+with counts $n_i\lambda_\sigma$, and the alternatives
+$z$ of each such signature with counts
+\begin{equation}\label{exact}
+            n_i\lambda_\sigma w_{\sigma,z}/U_\sigma .
+\end{equation}
+By \eqref{balance} the node then consumes $n_i b_s$ places
+of type $s$ at its parent. These are restrictions on the
+assignments that will be counted.
+
+\subsection{The root and the leaves}
+
+The root uses a single matching step for all $F$ children.
+It has $S b_k+m_0$ places of width $k$ in a fixed order.
+All consumed places receive the requested words. Complete
+the rest in a fixed way. At a leaf prescribe one ordered
+sequence of signatures with the required counts. Fill its
+left marks with fixed legal words. The choices at a leaf
+still include all right requests in \eqref{exact}.
+
+\subsection{An internal node}
+
+At depth $0<i<h$, divide the main copies into $L$ ordered
+batches of size $W=W_i$. There are $L$ successive matching
+steps, each for the next $R$ children.
+In every batch choose the first widths, including absence,
+in all orders with counts $Wp_{0,k}$. In step $j$ use the
+following places together.
+\begin{enumerate}
+\item Use the positive first widths of batch $j$.
+\item For $j>1$ use the positive second widths of batch
+$j-1$. The first types in that batch have already been
+supplied by its children. At positions of first type $s$
+choose the second widths in all orders with counts $Wp_{s,k}$,
+including absence. No second mark is possible when the
+first is absent.
+\item For $j=1$ substitute $\delta W$ extra copies for the
+previous batch's second marks. Label their single marks by
+groups $s$ and positive widths $k$ with counts $Wp_{s,k}$,
+in a fixed order.
+\end{enumerate}
+These are the active places. Include also $m_i$ spare places
+of each positive width from separate extra copies for this
+step. Altogether the permutation for width $k$ acts on
+$Wb_k+m_i$ places. Require the children to consume every
+active place and no spare place. Require the roles in each
+group and width among the active places to have counts
+$Wc_{g,k,a}$. The same condition applies to the substitutes
+in the first step. It ensures, in particular, that the first
+types of the current batch will have exactly the counts
+required for the next step. For the last batch fix the second
+widths and roles in order within each first type according
+to the same counts and use fixed legal second words.
+All spare places are completed in a fixed way.
+
+In each step the number of entries consumed in width $k$
+is exactly $W b_k$, so even immediately before the last
+child there are at least $m_i$ places left in this width.
+The analogous assertion at the root follows with $S$ in
+place of $W$. The construction never requires a reservation
+that depends on a word yet to be selected.
+
+At the end of this procedure the $n_i$ main copies have
+their full left signatures and words. Choose the alternatives
+in \eqref{exact} in all orders within a signature. For each
+one, choose the rows, their remaining factors and the joint
+words of the indicated classes. At a right mark the instruction
+must be the scheduled one. The parent has kept the necessary
+places reserved throughout. This describes a finite set of
+assignments for every fixed schedule, possibly empty.
+
+\begin{lemma}\label{alignment}
+For one fixed schedule all distinct assignments separate.
+\end{lemma}
+\begin{proof}
+Take two completed assignments with no separating coordinate.
+We compare a node under the hypothesis that the same places
+with the same physical locations are reserved in the parent
+for this node. At the root there are no incoming reservations
+and no right marks.
+
+A conditional witness on the right would occur at the same
+mark number, slot, width and policy. Both assignments would
+therefore use the same scheduled list in exactly the same
+coordinates, including the places in the parent. Opposite
+roles force distinct joint words, which separate. Thus a
+difference of rows or indices in a copy requires a left
+conditional witness. Such a witness implies agreement of
+the first left location, including slot and width. This
+also holds for identical rows and for absence. Consequently
+all first left locations agree before we compare the children.
+This conclusion concerns the two completed assignments, even
+when the slots were chosen late in producing either one.
+
+Use induction on the height remaining below the node.
+At a leaf both left words, when present, are fixed.
+At a nonleaf the first step uses only first marks. Its lists
+of places in the two assignments coincide before and after
+permutation. The first child has the same reservations, so
+by induction its subtree agrees, including all the joint
+words it writes in this node. The same places are released.
+Repeating this argument compares all children in that step.
+
+Before the next step the first tags and words in the
+preceding batch agree. Any still possible left conditional
+witness there must be at the second mark. Thus its location
+or absence agrees at every copy of the batch. The new first
+marks already have equal locations. Both assignments therefore
+form the same ordered lists of places for the next permutations.
+The induction applies step after step. At the root one step
+suffices. At the last batch of an internal node, the fixed
+second choices coincide since their first types do.
+The spare places and unused root places also agree.
+
+All left words and tags now coincide, ruling out a left
+conditional witness. This forces equality of the rows and
+indices. The right requests are the same and their words
+agree by joint separation in their common locations. Any
+difference in the remaining factors would separate inside
+the row. We have proved equality of every choice and of
+the places consumed at the parent, completing the induction.
+\end{proof}
