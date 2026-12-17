@@ -20,6 +20,12 @@ At **170** every nonzero integral Laurent solution would have coefficient energy
 
 [Paper](energy170/energy170.pdf) · [LaTeX](energy170/energy170.tex) · [arXiv source](energy170/energy170-arxiv.zip) · [Replay and formal scope](energy170/) · [Lean sign exclusions](energy170/Terminal.lean)
 
+## Affine symmetries of antipodal products
+
+At length **170** compare each row’s products at opposite positions, $X_i X_{i+85}$, with their reversal. The two rows give the same disagreement mask. Its only affine symmetries after centering are the identity and negation. The three multiplier checks cover 349,226,258 distinct unordered systems. For every odd half-length greater than one, the mask has no proper period of size at most 25. The uniform test uses 45,965,556 systems in 84 groups.
+
+[Paper](affine170/affine170.pdf) · [LaTeX](affine170/affine170.tex) · [arXiv source](affine170/affine170-arxiv.zip) · [Records and replay](affine170/) · [Lean reduction](affine170/Selectors.lean) · [Source check](status-2026-12-17.md)
+
 ## Integral complementary pairs and three residue classes
 
 For integral complementary pairs of norms **13 and 17**, all common nonzero roots of a row and its reciprocal lie on the unit circle. At norm 17 an explicit integral family has unbounded reduced span. The family uses coefficients of magnitude two.
