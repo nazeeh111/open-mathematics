@@ -1,4 +1,6 @@
-# Lean verification
+# Earlier Lean 4.19 calculations
+
+For the current all-field homology theorem, see the [Lean 4.33.1 development](../homology/README.md). This directory preserves the original computations and their narrower scope.
 
 The sources use Lean 4.19.0 and its standard library. Run these commands here with the pinned toolchain. The first compile produces the local module imported by the flag-chain calculation.
 
@@ -19,4 +21,4 @@ lean RowOperations.lean
 
 **Supporting lemmas.** `PrefixBound.lean` consolidates a finite list of bipartite component sizes while preserving the rank sum and bounding edge capacity. `RowOperations.lean` proves invertibility of elementary signed shears and preservation of zero systems under the stated generic additive laws.
 
-**Formal scope.** The formal computations use explicit finite definitions. Their identification with reduced simplicial homology via rank–nullity, and the identification of the source's Theorem 31 filtration with the balanced representative, are justified in the manuscript. The Lean development does not import a simplicial homology library or formalize Theorem 31.
+**Formal scope.** The formal computations use explicit finite definitions. Their identification with reduced simplicial homology via rank–nullity, and the identification of the source's Theorem 31 filtration with the balanced representative, are justified in the manuscript. This earlier development does not import a simplicial homology library or formalize Theorem 31.

@@ -152,7 +152,7 @@ These eight investigations are outside the active queue. The ID links to the ori
 
 **Resolution.** A proof covers all allowed filtrations and all applicable $n$. A counterexample supplies an allowed filtration with rigorously computed persistence exceeding the proposed extremum. Results for a restricted filtration class remain partial.
 
-**Result.** [Counterexample on twelve vertices](problems/06-extremal-persistence/). The filtration through $K_{5,7}$ scores 520 over every field. The Section 7 filtration through $K_{6,6}$ scores 519. [Paper and proof](problems/06-extremal-persistence/paper.pdf).
+**Result.** [Counterexample on twelve vertices](problems/06-extremal-persistence/). The filtration through $K_{5,7}$ scores 520 over every field. Every Section 7 representative through $K_{6,6}$ scores 519. [Lean theorem](problems/06-extremal-persistence/homology/Acceptance.lean) · [Reproduction](problems/06-extremal-persistence/homology/). The [revised paper](problems/06-extremal-persistence/paper.pdf) separately proves the bound of 519 for all orders with 25 bars.
 
 **Source:** [Beers–Botnan, SoCG 2025 paper](https://doi.org/10.4230/LIPIcs.SoCG.2025.14).
 
