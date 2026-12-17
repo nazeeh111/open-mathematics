@@ -1,20 +1,22 @@
 # Shannon capacity of the seven-cycle
 
-**Strict lower bound, 16 December 2026.** The exact value remains open.
+**Strict lower bound, 17 December 2026.** The exact value remains open.
 
 ```math
-3.258850315248 < \Theta(C_7)
+3.258850451860 < \Theta(C_7)
 \le \frac{7\cos(\pi/7)}{1+\cos(\pi/7)}
 < 3.317667207394095392733208298072381372 .
 ```
 
 [Paper](matching/main.pdf) · [LaTeX](matching/main.tex) · [Source bundle with data](matching/arxiv.tar.gz) · [Proof and checks](matching/) · [Preceding paper](marks/main.pdf) · [Attribution](NOTICE.md)
 
-The [new construction](matching/) improves [Mira's threshold](https://github.com/Mira-Cult/math/tree/44be71fb362c08654b3280fdbece605ba0db4583/notes/combinatorics/shannon-capacity) by $0.000000907979466651109851905043$. The [stationary construction](marks/trees.tex) reached $3.258850165564$ by letting children of a tree write parts of their words in marked positions at their parent. Now children can use both the first and second marks. Each batch makes its second marks available after the first words there have been determined. This order makes the [separation argument](matching/construction.tex) work even when two assignments put a second mark in different slots.
+The [new construction](matching/) improves [Mira's threshold](https://github.com/Mira-Cult/math/tree/44be71fb362c08654b3280fdbece605ba0db4583/notes/combinatorics/shannon-capacity) by $0.000001044591466651109851905043$. The [stationary construction](marks/trees.tex) reached $3.258850165564$ by letting children of a tree write parts of their words in marked positions at their parent. The [first version](https://github.com/nazeeh111/open-mathematics/tree/2dbc72fe72f431d347897fce7f77af1ce68d4137/problems/40-shannon-capacity-c7/matching) reached $3.258850315248$ using both first and second marks. Each batch makes its second marks available after the first words there have been determined. This order makes the [separation argument](matching/construction.tex) work even when two assignments put a second mark in different slots.
 
-The [integer balance calculation](matching/check.py) and [separate computation](audit/matching.py) verify all 18 type counts and 139 gain inequalities. The [counting proof](matching/count.tex) constructs finite witnesses of sizes $M,K$ at lengths $d,e$ with $M^e>K^d$ against the preceding stationary bound, the finite realization of Mira's threshold, and [18 earlier counts](marks/comparisons.json) in 700 coordinates. The new capacity bound uses many 300-coordinate blocks.
+The new [physical-slot rule](matching/slots.py) releases 3,498 additional positions on the right and gives $3.258850409347$. Assigning two pools of positions of each width on the left gives the stated bound. The [integer balance calculation](matching/labels.py) and [separate computation](audit/labels.py) verify all 36 type counts and 295 gain inequalities. A [third program](audit/expanded.py) checks the arithmetic by enumerating all 1,109,113 positive alternatives. The [search](matching/README.md#search) can resume at the last completed round.
 
-The all-powers upper bound is [Lovász's](https://doi.org/10.1109/TIT.1979.1055985). The width of the interval is less than $0.058816892146095392733208298072381372$. The marked constructions have written proofs and exact executable checks. The [Lean proof](lean/) covers a weaker construction and the upper comparison.
+The [counting proof](matching/count.tex) constructs finite witnesses of sizes $M,K$ at lengths $d,e$ with $M^e>K^d$ against the preceding matching and stationary bounds, the finite realization of Mira's threshold, and [18 earlier counts](marks/comparisons.json) in 700 coordinates. The new capacity bound uses many 300-coordinate blocks.
+
+The all-powers upper bound is [Lovász's](https://doi.org/10.1109/TIT.1979.1055985). The width of the interval is less than $0.058816755534095392733208298072381372$. The marked constructions have written proofs and exact executable checks. The [Lean proof](lean/) covers a weaker construction and the upper comparison.
 
 ## Earlier partial-word construction
 

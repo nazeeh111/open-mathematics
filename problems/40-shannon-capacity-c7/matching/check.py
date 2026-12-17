@@ -48,29 +48,29 @@ def solution(system):
     return den,z
 
 
-def balance(V,plan):
+def balance(V,plan,types=TYPES):
     """Choose integer row multipliers. No estimate of a root is needed."""
-    check(len(plan['u'])==18 and all(type(v) is int and 0<v<2*DEN for v in plan['u']),
+    check(len(plan['u'])==len(types) and all(type(v) is int and 0<v<2*DEN for v in plan['u']),
           'row coefficients')
-    u=dict(zip(TYPES,plan['u'],strict=True))
-    # Fix ratios at zero and two marks. Adjust the 18 singleton factors
+    u=dict(zip(types,plan['u'],strict=True))
+    # Fix ratios at zero and two marks. Adjust the singleton factors
     # to get the exact same count on the two ends of each type.
     given={s:DEN**(2-len(s))*prod(u[t] for t in s) for s in V if len(s)!=1}
-    check(set(V)-set(given)=={(t,) for t in TYPES},'all singles')
+    check(set(V)-set(given)=={(t,) for t in types},'all singles')
     eq=[]
-    for k,t in enumerate(TYPES):
-        lhs=[int(w==t)*V[w,][0]-V[w,][k+1] for w in TYPES]
+    for k,t in enumerate(types):
+        lhs=[int(w==t)*V[w,][0]-V[w,][k+1] for w in types]
         rhs=sum(m*(V[s][k+1]-s.count(t)*V[s][0]) for s,m in given.items())
         eq.append(lhs+[rhs])
     den,freedom=solution(eq)
     c={s:v*den for s,v in given.items()}
-    c.update({(t,):v for t,v in zip(TYPES,freedom,strict=True)})
+    c.update({(t,):v for t,v in zip(types,freedom,strict=True)})
     common=gcd(*c.values())
     check(common>0 and min(c.values())>0,'nonpositive factor')
     return {s:n//common for s,n in c.items()}
 
 
-def prove(V,c,plan):
+def prove(V,c,plan,types=TYPES):
     check(set(c)==set(V) and len(c)<=10**4,'rows covered')
     check(all(type(x) is int and x>0 for x in c.values()),'multipliers')
     slots=Counter()
@@ -80,13 +80,13 @@ def prove(V,c,plan):
         check(n>0,'nonempty local sum')
         total+=n
         for t in s:slots[t]+=n
-    check(min(slots[t] for t in TYPES)>0,'nonzero supply')
-    for j,t in enumerate(TYPES):
+    check(min(slots[t] for t in types)>0,'nonzero supply')
+    for j,t in enumerate(types):
         check(slots[t]==sum(c[s]*v[j+1] for s,v in V.items()),'ticket total')
     # Gain factor for a left signature s is
     # total / (c[s] * G^4) times the product of
     # (role frequency among slots of this width) / (price).
-    x=dict(zip(TYPES,plan['x'],strict=True))
+    x=dict(zip(types,plan['x'],strict=True))
     ratios={}
     for s in V:
         top=total*prod(slots[t]*DEN for t in s)
@@ -100,8 +100,8 @@ def prove(V,c,plan):
     check(3*DEN<plan['numerator']<4*DEN,'rate')
     ordered=sorted(V)
     check(ordered[0]==(),'unmarked row')
-    return {'threshold':plan['numerator'],'total':total,'demand':[slots[t] for t in TYPES],
-            'basis':[c[()]]+[c[t,] for t in TYPES],
+    return {'threshold':plan['numerator'],'total':total,'demand':[slots[t] for t in types],
+            'basis':[c[()]]+[c[t,] for t in types],
             'gains':[ratios[s] for s in ordered]}
 
 

@@ -108,7 +108,9 @@ def entries(which):
         for name in ['geometry.tex','construction.tex','count.tex','arrays.tex',
                      'integer.tex','references.tex']:
             yield name,(target/name).read_bytes()
-        for name in ['check.py','plan.json','totals.json']:
+        for name in ['check.py','plan.json','totals.json','slots.py','slots.json',
+                     'slots-plan.json','slots-totals.json','labels.py',
+                     'labels-plan.json','labels-totals.json']:
             yield 'anc/matching/'+name,(target/name).read_bytes()
         for name in ['program.py','raw.py','geometry.py','weights.py','groups.py',
                      'flow.py','comparisons.json','NOTICE.md']:
@@ -118,9 +120,12 @@ def entries(which):
             (ROOT/'marks/ingredients.json.gz').read_bytes())
         for name in ['verify.py','data/bpz_seed.json','data/rules.json','data/exchanges.txt',
                      'audit/conditional.c','audit/marked.py','audit/stationary.py',
-                     'audit/matching.py','audit/allpairs.c']:
-            yield 'anc/'+name,(ROOT/name).read_bytes().replace(
-                b'ingredients.json.gz',b'ingredients.json')
+                     'audit/matching.py','audit/slots.py','audit/labels.py','audit/expanded.py',
+                     'audit/allpairs.c']:
+            body=(ROOT/name).read_bytes()
+            if name!='audit/expanded.py':
+                body=body.replace(b'ingredients.json.gz',b'ingredients.json')
+            yield 'anc/'+name,body
         helpers=(ROOT/'audit/cubes.py').read_text().split('def side_books(')[0]
         yield 'anc/audit/cubes.py',helpers.encode()
         with zipfile.ZipFile(ROOT/'data/notices.zip') as notices:
@@ -131,10 +136,11 @@ def entries(which):
         yield 'anc/README.txt',(
             "The two computations use only Python 3.11 or later and a C11 compiler.\n"
             "Run the following commands in this directory.\n\n"
-            "python3 -B matching/check.py\n"
+            "python3 -B matching/labels.py\n"
             "cc -O3 -std=c11 audit/allpairs.c -o allpairs\n"
             "cc -O3 -std=c11 audit/conditional.c -o conditional\n"
-            "python3 -IB audit/matching.py ./allpairs ./conditional\n\n"
+            "python3 -IB audit/labels.py ./allpairs ./conditional\n"
+            "python3 -IB audit/expanded.py\n\n"
             "See matching/NOTICE.md, marks/NOTICE.md and data/notices for sources.\n").encode()
     if which == 'frames':
         subprocess.run([sys.executable,'-IB','table.py'],cwd=target,check=True)

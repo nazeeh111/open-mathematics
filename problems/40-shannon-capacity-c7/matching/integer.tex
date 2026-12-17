@@ -1,8 +1,8 @@
 \section{Integer certificate}\label{integer}
 
-The file \scr{matching/plan.json} specifies $10^{30}t$
+The file \scr{matching/labels-plan.json} specifies $10^{30}t$
 under \scr{numerator}. The entries of \scr{x} give
-$10^{30}x_s$ in increasing order of width, with $P$ before
+$10^{30}x_s$ in increasing order of pool label, with $P$ before
 $Q$. The vector \scr{u} gives another set of numerators
 $10^{30}u_s$ in that order. These numbers determine
 the integer factors below.
@@ -11,23 +11,29 @@ The array \scr{tags} gives one list of policy indices per
 right row in block order, in the order of that row's marks.
 An instruction $[n,j,k_1,\ldots,k_m]$ gives the probability
 $n/10^{42}$ and the indicated list with distinguished
-index $j$ counted from zero. Check the distinguished width
-and probability sum at each policy. There are $46$ policies
-and $55$ instructions, of which $9$ have one entry, $39$
-have three and $7$ have four. This gives $40$ different
-lists with $319$ nonempty role classes. The checks verify
-agreement of policies through the first unequal tags in
-each required conditional comparison. One program visits
-the pairs directly. The other encodes policy $g$, slot $j$
-and width $k$ by $100g+10j+k$, with opposite signs for
-the two roles, and requires opposite signed tags at the
-conditional witness.
+index $j$ counted from zero. For $m>1$, the $k_i$ are pool
+labels, with $k_j$ equal to the physical width. For $m=1$
+use the singleton convention of Section~\ref{arrays}.
+Check the distinguished width and probability sum at each
+policy. There are $72$ policies and $90$ instructions, of
+which $23$ have one entry, $57$ have three and $10$ have
+four. Their $57$ labelled lists use $56$ physical codes
+with $371$ nonempty role classes in all. Counting the
+codes with their pool labels gives $379$ classes because
+$(14,13,4)$ and $(5,13,13)$ use the same physical
+widths $(5,4,4)$. One check
+uses bit sets of rows with a given policy and role at each
+physical slot. The other groups the rows by their initial
+state and block, then tests each remaining pair directly.
+It uses the signed policy number $\pm(g+1)$ at each slot
+and zero for an unmarked slot. For a pair without fixed
+separation some slot must have opposite nonzero numbers.
 
-The five left tables have $76,70,127,70,70$ entries,
-with $139$ different signatures in their union.
+The five left tables have $154,148,139,148,76$ entries,
+with $295$ different signatures in their union.
 Grouping by policy and role on the right gives tables of
-sizes $201,185,157,185,86$. Each right table has an
-unmarked row. All $18$ singleton left signatures occur,
+sizes $434,374,306,374,290$. Each right table has an
+unmarked row. All $36$ singleton left signatures occur,
 so the one-mark completions required by
 Theorem~\ref{criterion} exist.
 
@@ -60,11 +66,16 @@ alternative $z$ in \eqref{sum} has integer numerator
 Use one factor for each request, including repeated ones.
 Let $V_\sigma=\sum_z N_{\sigma,z}$.
 
-\subsection{Exact balance by integer factors}
+\subsection{Exact balance}
 
-The file \scr{matching/totals.json} gives, under \scr{basis},
+To assign counts to all alternatives it suffices to specify
+one integer for each of the singletons and one more for the
+empty signature. In \scr{matching/labels-totals.json} the
+array \scr{basis} gives
 a positive integer $C_\om$ followed by $C_{(s)}$ for all
-singleton signatures. These factors are distinct in notation
+singleton signatures. The factors, total and demand entries
+are hexadecimal integers prefixed by \scr{0x}.
+These factors are distinct in notation
 from the numbers $C_i$ of copies at depth $i$. Set
 \[
  \begin{aligned}
@@ -82,7 +93,7 @@ $b_s=B_s/Z$ and
 \]
 Consequently the $N$ specified in Section~\ref{explicit}
 satisfies all divisibility conditions, including those
-for the widths, roles and substitutes in every batch.
+for the pools, roles and substitutes in every batch.
 
 \begin{proposition}\label{numerics}
 For every $s\in\T$, $B_s>0$ and
@@ -96,13 +107,13 @@ Moreover the minimum of
                  \prod_{s=(k,a)\in\sigma}\frac{B_s}{B_k x_s}-1\right)
     \right\rfloor
 \end{equation}
-over the $139$ signatures is $25849156125898140780068885$.
+over the $295$ signatures is $21387750753682559853498514$.
 \end{proposition}
 \begin{proof}
 We give the finite calculation in two forms. In each, every
 factor and table is rebuilt as in Section~\ref{arrays}.
 First accompany a nonnegative weight $v$ with a vector
-of its weighted counts of the $18$ types. A term $d$ at
+of its weighted counts of the $36$ types. A term $d$ at
 a right mark has vector $d$ times its multiplicities in
 the nondistinguished entries. The other factors in
 \eqref{localcount} have zero vector. Add componentwise
@@ -112,7 +123,7 @@ and $\sum_z N_{\sigma,z} r_s(z)$ in every row.
 
 One way to obtain the factors is to set the unmarked factor
 temporarily to $D^2$, use the formula for double signatures,
-and solve the $18$ equations \eqref{orders} for the singleton
+and solve the $36$ equations \eqref{orders} for the singleton
 factors. All are linear. The program uses elimination with
 exact integer divisions, clears the common denominator and
 divides by the common gcd. It checks positivity, direct
@@ -124,12 +135,12 @@ recomputes the polynomials by substitution of $2^{1024}$
 for the degree variable. No coefficient reaches this radix.
 Indeed one can inject a partial code of length $n$ into
 the ordinary words by replacing free letters by zero, and
-$7^{300}<2^{1024}$. In a table with a common signature
-one can insert the same legal word at each occurrence of
-a given type. Two rows of this signature cannot have a
-conditional witness at their first unequal tags, since
-the corresponding roles agree. Thus the same coefficient
-bound applies. The roles within a joint code are counted
+$7^{300}<2^{1024}$. For a table entry
+summing over several rows, use the bound $6329\cdot 7^{150}$
+instead. Each row has at most $150$ letters, and its remaining
+factors form a partial code after fixing the marks. This
+bound requires no separation between rows with the same
+policy sequence. The roles within a joint code are counted
 by the total number of words, the number with exactly one
 contact parity and the signed difference between the two
 singleton parity counts. Each base point in the data has
@@ -140,24 +151,29 @@ is half the second quantity minus half the third.
 In this calculation direct rational evaluation followed by
 downward rounding at $1/G$ gives the same check on the
 inequalities. For each right sequence sum the possible $d$
-at each occurrence before multiplying. There are $63544$
+at each occurrence before multiplying. There are $212191$
 positive choices of left signature, index pair and right
 sequence. To count orders, take the contribution at each
 occurrence, divide by its sum of $d$'s and distribute the
 result among its terms in proportion to $d$ by multiplying
 by each $d$. Each nondistinguished entry is then counted
-separately. This verifies all $18$ equalities by ordinary
+separately. This verifies all $36$ equalities by ordinary
 division and addition.
 
-In both calculations $Z$ has $11338$ bits and $3414$
-decimal digits. The SHA-256 of the digits without a newline
-is
+In both calculations $Z$ has $20568$ bits. The SHA-256 of
+its \scr{0x} prefix followed by the $5142$ lowercase hexadecimal
+digits, without a newline, is
 \begin{center}
 \footnotesize\ttfamily
-747ea60d42427988d03ac896e1f882db7cdd0982b9e7ce4aae59ed921e6c2ebd
+ca049afc900cbf24aa97b51f71021ef91a9eef76debd6a8aaa5cb18cb6490db0
 \end{center}
-Both computations give the stated minimum at
-$\sigma=((1,Q),(1,Q))$.
+A separate expansion counts $1\,109\,113$ positive
+alternatives $(\sigma,z)$. In $116\,602$ of them at least
+one type occurs more than once among the parent entries.
+The expansion obtains \eqref{orders} by direct summation
+and the same $Z$. All three computations attain the stated
+minimum at
+$\sigma=((11,Q),(11,Q))$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{main}]
@@ -165,12 +181,13 @@ Equation \eqref{orders} is \eqref{balance} after multiplication
 by $Z$. The minimum in \eqref{score} exceeds $10^{23}$, so
 \eqref{rho} holds with $\rho=1+10^{-12}$.
 Theorem~\ref{criterion} and Section~\ref{explicit} apply.
-The preceding construction \cite[Section 5.4]{Stationary}
+The preceding construction \cite[Section 4]{First}
 gives $e\ge100$. Since $100\cdot3^{99}(t-t')>1$,
 factoring the difference of powers gives $t^e-(t')^e>1$.
 Thus $K<t^e$ and $M>t^d$, whence $M^e>K^d$.
-The same argument applies to the finite realization of
-Mira's threshold in \cite[Section 4]{Stationary}.
+The same argument applies to the earlier finite witnesses
+for the stationary construction and Mira's threshold in
+\cite{Stationary}.
 \end{proof}
 
 The file \scr{marks/comparisons.json} contains the $18$
@@ -181,14 +198,71 @@ to $(367,5)$ and $(134753,10)$, the test
 $a^j>mD^j$ gives $M^j>m^d$. A larger count for one fixed
 power alone need not improve the capacity.
 
+\subsection{The contribution of the labels}
+
+Using just one pool per physical width, with the same
+$3498$ substitutions on the right, gives an intermediate
+bound of $3.258850409347$. For this calculation set $q=9$,
+use physical widths for the left labels, and take
+\scr{matching/slots-plan.json} and
+\scr{matching/slots-totals.json} in place of the two files
+above. In the latter file all integers are decimal.
+There are $59$ policies with $68$ instructions and $139$
+left signatures. The same computations give $Z$ of bit
+length $11313$ and a minimum of $21289793457098142030433246$
+in \eqref{score}. The programs \scr{matching/slots.py} and
+\scr{audit/slots.py} check this version. The parameters in
+Section~\ref{explicit} also work with $139$ signatures.
+Thus the labelled construction improves this intermediate
+witness by the same integer comparison, since
+$100\cdot3^{99}(t-3.258850409347)>1$.
+
+\subsection{Finding the certificate}
+
+The numerical search used a reason to expect nearly
+equal gains. Before rounding, let
+\[
+       \Phi(x,u)=\sum_\sigma U_\sigma(x)
+                        \prod_{s\in\sigma}u_s,
+       \qquad \lambda_\sigma=
+           \frac{U_\sigma(x)}{\Phi(x,u)}
+                        \prod_{s\in\sigma}u_s .
+\]
+The derivative of $\log\Phi$ with respect to $\log u_s$
+is $b_s$. Its derivative with respect to $\log x_s$ is
+the left hand side of \eqref{balance}. Both identities
+follow by differentiating the monomials with their
+multiplicities. We therefore seek equality of the two
+derivatives at each type, together with
+$x_s u_s=b_s/b_k$ for $s=(k,a)$. At such a point the
+expression on the left of \eqref{rho} is exactly $\Phi$
+for every signature.
+
+To choose the pools, link the left marks that must have
+equal labels in a comparison, up to and including its
+first unequal role. In the one-pool calculation, sum the
+contributions to $\Phi$ in a connected component separately
+for $P$ and $Q$, dividing out the factor $u_s$ for the
+mark in question. Assign the second pool of that width
+when the ratio of the $Q$ to $P$ contributions exceeds
+$x_{(k,Q)}/x_{(k,P)}$. On the right, link the two marks
+at each conditional witness. We alternate changing their
+policies by a linear approximation with solving the
+derivative equations at fixed policies. Only the integer
+tests enter the proof. No optimality of these choices or
+convergence of the search is required.
+
 \subsection{Reproduction}
 From the ancillary directory use Python 3.11 or later and
 a C11 compiler.
 \begin{verbatim}
- python3 -B matching/check.py
+ python3 -B matching/labels.py
  cc -O3 -std=c11 audit/allpairs.c -o allpairs
  cc -O3 -std=c11 audit/conditional.c -o conditional
- python3 -IB audit/matching.py ./allpairs ./conditional
+ python3 -IB audit/labels.py ./allpairs ./conditional
+ python3 -IB audit/expanded.py
 \end{verbatim}
-Both programs use the data files directly. The numerical
-search is unnecessary for verification.
+The first two computations include all required pair tests.
+The third program enumerates the alternatives and the
+multiplicities of the parent orders. The numerical search
+is unnecessary for verification.
