@@ -6,6 +6,8 @@
 
 **A further result without an order bound.** If one side of a vertex partition induces a 2-connected bipartite graph and the other a connected graph with just one cycle, two bipartite subgraphs of even degrees suffice. This handles the case left by the earlier parity test when attachments occur in pairs. [Paper](unicycle/paper.pdf) · [Source](unicycle/arxiv.tar.gz) · [Proof and verification](unicycle/)
 
+**Removing a cycle.** The [removal theorem](removal/) gives a smaller 4-edge-connected graph with a binary weighting. A balanced partition there would lift to the original graph. A family of triangle-free quartic atoms shows why the choice of cycle matters. On the same graph one shortest even cycle occurs in a partition and another occurs in none. [Paper](removal/paper.pdf) · [LaTeX and ancillary programs](removal/arxiv.tar.gz) · [141-vertex example](removal/checks/prime13.json) · [Independent checks](removal/checks/record.md) · [Lean coverage](removal/lean/)
+
 ## Earlier theorem through order 26
 
 The computer-assisted theorem below proves that every finite simple triangle-free 4-edge-connected 4-regular graph of order at most 26 has an edge partition into simple even cycles. The cycles may share vertices. Their number and lengths are unrestricted.

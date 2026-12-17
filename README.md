@@ -16,7 +16,7 @@ Public repository for open research in mathematics.
 - [34 · Vertex deletion and 1-isolation in triangle-free cubic graphs](RESEARCH_PLAN.md#m34)
 - [35 · Broom maximizers in ornamentation lattices](RESEARCH_PLAN.md#m35)
 - [36 · Nice gluing for four-generator numerical semigroups](RESEARCH_PLAN.md#m36)
-- [37 · Even-cycle decompositions of triangle-free 4-regular graphs](RESEARCH_PLAN.md#m37) · [Partial result through order 30](problems/37-even-cycle-decompositions/separators/)
+- [37 · Even-cycle decompositions of triangle-free 4-regular graphs](RESEARCH_PLAN.md#m37) · [Through order 30](problems/37-even-cycle-decompositions/separators/) · [Cycle removal and its limits](problems/37-even-cycle-decompositions/removal/)
 - [39 · Birch–Swinnerton-Dyer rank conjecture](RESEARCH_PLAN.md#m39)
 - [41 · Length-333 Legendre pairs](RESEARCH_PLAN.md#m41)
 - [42 · Ten Layers — optimal sorting depth on 18 inputs](RESEARCH_PLAN.md#m42)
@@ -161,6 +161,8 @@ Earlier results cover two transitive parts, deletion of four vertices, and cycli
 [37 · Even-cycle decompositions](problems/37-even-cycle-decompositions/) remains open. Every simple triangle-free 4-edge-connected quartic graph through order 30 has a partition into simple even cycles. A counterexample to Markström’s question needs at least 31 vertices. For the 3-vertex-connected graphs in the question, every binary edge weighting of even total decomposes into balanced simple cycles through order 28. [Paper](problems/37-even-cycle-decompositions/separators/paper.pdf) · [Source archive](problems/37-even-cycle-decompositions/separators/arxiv.tar.gz) · [Verification](problems/37-even-cycle-decompositions/separators/checks/record.md) · [Lean coverage](problems/37-even-cycle-decompositions/separators/lean/)
 
 A [further result at all orders](problems/37-even-cycle-decompositions/unicycle/) applies if the vertices split into an induced 2-connected bipartite graph and an induced connected graph with exactly one cycle. Two bipartite subgraphs of even degrees then cover the edges disjointly.
+
+The [cycle removal theorem](problems/37-even-cycle-decompositions/removal/) gives an even cycle whose deletion, after suppressing vertices of degree two, preserves 4-edge-connectivity and leaves no four-clique, with the complete bipartite graph on two parts of size four handled separately. An infinite family shows that even a shortest cycle with these properties can belong to no even-cycle partition of a graph that admits one.
 
 [40 · Shannon capacity of the seven-cycle](problems/40-shannon-capacity-c7/) gives an explicit independent set of size M in the 700th strong power, so $\Theta(C_7)\ge M^{1/700}>3.258840828519472217045278549235$, from a [700-coordinate code](problems/40-shannon-capacity-c7/paper/main.pdf). The construction builds on earlier collaborative work credited in the repository. The Lean development does not yet discharge all numerical hypotheses. Over every field, the Haemers minrank of the fourth strong power lies between 175 and 189 ([rigidity](problems/40-shannon-capacity-c7/rigidity/main.pdf)); no Lean formalization of that bound exists, and the exact fourth minrank remains open. The capacity remains open.
 
