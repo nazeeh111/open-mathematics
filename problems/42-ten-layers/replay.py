@@ -31,6 +31,7 @@ import placements
 import weights
 import weighted
 import listed
+import sixth
 import orders
 import partition
 import sparse
@@ -107,6 +108,8 @@ def generate(name):
         return components.instance(name)
     if name in fourth.DIRECT:
         return instance(18, fourth.prefixes()[fourth.DIRECT[name]], 10)
+    if name in sixth.CASES:
+        return sixth.instance(name)
     if name in listed.CASES:
         return listed.instance(name)
     if name in weighted.CASES:
@@ -183,6 +186,7 @@ NAMES = (tuple(merging.CASES) + components.CASES + componentcuts.CASES +
          tuple(fourth.DIRECT) + tuple(skeleton.CASES) + tuple(trajectories.CASES) +
          tuple(trajectories.REPAIRS) + tuple(distance.CASES) + tuple(SELECTORS) + tuple(SPARSE) +
          tuple(levels.CASES) + tuple(weighted.CASES) + tuple(listed.CASES) +
+         sixth.CASES +
          sparse.CASES + band.CASES + twelve.CASES + eleven.CASES +
          partition.CASES +
          rows.CASES + tuple(orders.CASES) +
@@ -226,6 +230,7 @@ def basics():
     weights.audit()
     weighted.audit()
     listed.audit()
+    sixth.audit()
     retiming.main()
 
 
