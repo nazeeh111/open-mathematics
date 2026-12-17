@@ -673,6 +673,8 @@ Determine whether every language accepted in nondeterministic polynomial time ha
 
 A counterexample has at least 31 vertices. Its number of proper four-colourings is divisible by 72, and deleting any induced cycle cannot leave a connected bipartite graph. The proofs do not cover all large atoms or their expansions. [Proof and gap](problems/37-even-cycle-decompositions/separators/) · [LaTeX and ancillary programs](problems/37-even-cycle-decompositions/separators/arxiv.tar.gz) · [Replay and credit](problems/37-even-cycle-decompositions/separators/checks/record.md) · [Formal coverage](problems/37-even-cycle-decompositions/separators/lean/)
 
+**An additional necessary condition.** No counterexample can split into an induced 2-vertex-connected bipartite graph and an induced connected unicyclic graph. The [proof](problems/37-even-cycle-decompositions/unicycle/paper.pdf) uses a parity argument on rooted trees and bonds and allows triangles. [Source bundle](problems/37-even-cycle-decompositions/unicycle/arxiv.tar.gz) · [Examples and checks](problems/37-even-cycle-decompositions/unicycle/checks/record.md) · [Lean coverage](problems/37-even-cycle-decompositions/unicycle/lean/)
+
 <a id="m38"></a>
 
 ### 38. Rank-one 6×6 matrix recovery with 19 measurements
