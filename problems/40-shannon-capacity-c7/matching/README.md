@@ -61,7 +61,7 @@ The [example tests](../audit/examples.py) distinguish the prescribed supply orde
 
 The repository also supplies a [table-only replay](../audit/two_sides.py) and [small matching tests](../audit/schedule.py) written during a separate Codex review. Run `python3 -IB audit/two_sides.py`, `python3 -IB audit/two_sides.py --tuned` and `python3 -IB audit/schedule.py` from the parent problem directory. The latter tests cover 69,120 permutations, 12,607 signature profiles and all 102,080 pairs in two small schedules. They supplement the proof for arbitrary heights and batch sizes.
 
-The [Lean 4 replay](../lean/Matching.md) starts from the expanded sums. It covers [358 arithmetic statements](../lean/tuned-audit.json) for Corollary 6.2 and [392](../lean/both-audit.json) for the first two-sided schedule, all without axiom dependencies. [Alignment.lean](../lean/Alignment.lean) proves the delayed comparison argument under local hypotheses. The paper proves the hypotheses and the count.
+The [Lean 4 replay](../lean/Matching.md) starts from the expanded sums. It covers [356 arithmetic statements](../lean/inner-audit.json) for the last certificate, [358](../lean/tuned-audit.json) for Corollary 6.2 and [392](../lean/both-audit.json) for the first two-sided schedule, all without axiom dependencies. [Alignment.lean](../lean/Alignment.lean) proves the delayed comparison argument under local hypotheses. [Pool.lean](../lean/Pool.lean) and [Multinomial.lean](../lean/Multinomial.lean) verify the matching probability, cancellation and type bounds. The paper proves the local hypotheses and combines the estimates.
 
 ## Search
 
