@@ -90,3 +90,7 @@ This checks the finite witness in a list model. It does not transfer that model 
 ## Four stable partners per person
 
 [FourTests.lean](Marked/FourTests.lean) verifies the rational branch certificates and their coverage. [FlagTests.lean](Marked/FlagTests.lean) computes the coefficient signs for the flag inequalities. Both use Lean 4.33.1 and Std. The [verification note](../degree-verify.md#lean-4) separates those calculations from the written proof.
+
+## Two-swap advances on sixteen couples
+
+[ContactTransfer.lean](ContactTransfer.lean) proves identities and comparisons for the two mask recursions, the arithmetic of the width bounds and the update of the signed potential. [ContactTests.lean](Marked/ContactTests.lean) uses kernel reduction to check the finite polynomial and integer inequalities. See the [replay instructions and scope](../contacts-verify.md#lean-4) for the remaining combinatorial and computational steps.
