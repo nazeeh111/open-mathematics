@@ -20,6 +20,12 @@ At **170** every nonzero integral Laurent solution would have coefficient energy
 
 [Paper](energy170/energy170.pdf) · [LaTeX](energy170/energy170.tex) · [arXiv source](energy170/energy170-arxiv.zip) · [Replay and formal scope](energy170/) · [Lean sign exclusions](energy170/Terminal.lean)
 
+## Standard periods of rank-two Hermitian forms
+
+At every divisor of the half-length, the congruence on the disjoint rows has reduced minimum one at periods **1 through 5**, for either sign. In the larger class of rank-two positive definite unimodular Laurent forms, the first failure can be any period from 6 on. The finite sets of standard periods are exactly the sets containing 1 through 5 closed under all divisors for the cyclic sign, or under division by odd factors for the negacyclic sign. The realizations concern Hermitian forms. Existence of the sign rows at 170 remains open.
+
+[Paper](smallperiods/smallperiods.pdf) · [LaTeX](smallperiods/smallperiods.tex) · [arXiv source](smallperiods/smallperiods-arxiv.zip) · [Tests and formal scope](smallperiods/) · [Lean bound](smallperiods/Seed.lean) · [Source check](status-2026-12-17.md)
+
 ## Signed reductions of the disjoint rows
 
 At **170**, reducing the determinant module modulo either $z^k-1$ or $z^k+1$ gives minimum mass at least two for every $k\ge151$ at both divisors 5 and 17. Consequently an integral solution of energy 15 or 51, respectively, has zero combined autocorrelation at every lag greater than 150. This bounds the nonzero lags, allowing the span to be larger.

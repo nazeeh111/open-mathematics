@@ -71,6 +71,8 @@ The [prefix Gram criterion](problems/10-golay-pairs/prefix/prefix.pdf) gives des
 
 [Cyclic and negacyclic reductions](problems/10-golay-pairs/periods/periods.pdf) at length 170 exclude mass one for every period at least 151, at both 5 and 17.
 
+The [standard period theorem](problems/10-golay-pairs/smallperiods/smallperiods.pdf) gives reduced minimum one through period five for every disjoint-row congruence. It classifies all sets of standard cyclic periods for rank-two Laurent forms, and all sets for the negative sign.
+
 At 164 two complete traversals of the balanced cases agree on 303 nonregular pairs of masks. [Lean 4](problems/10-golay-pairs/lean/Search164.lean) derives the reduction to length 82 or 22 cases and separately checks all 2,635 sign exclusions. [Certificates and reproduction](problems/10-golay-pairs/length164/reproduction.md) document which computations remain outside Lean. Earlier work gives [half-period descent](problems/10-golay-pairs/length164/descent.pdf) for lengths $4m$ with $m$ odd and [signed affine symmetry](problems/10-golay-pairs/odd-affine-symmetry.md) at every odd half-length greater than one.
 
 The [single reflected change theorem](problems/10-golay-pairs/swaps/swaps.pdf) proves that moving one agreement site to its reflection permits only lengths 4, 10 and 26 from the first half and only 4 and 10 from the even sites, for half-lengths greater than one.
