@@ -10,6 +10,12 @@
 
 The papers below give another SAT reduction and more restricted target classes.
 
+## Learning decision trees near maximum influence
+
+[Paper](stability/stability.pdf) · [LaTeX](stability/stability.tex) · [arXiv source](stability/stability.tar.gz) · [Learner](stability/code/learner.py) · [Verification and contributions](stability/verification.md)
+
+For dimension $(D-a+1)2^a-1$ the largest possible minimum influence at depth $D$ is $2^{-a}$. Near this value or near total influence $D$, the [exact learner](stability/) uses parity stability to limit the sets of queries in its search. The paper gives matching conditional time exponents in a growing range. The local problem permits a larger influence deficit. [Lean](barrier/lean/StabilityAcceptance.lean) checks the finite algorithms and parts of the transfer.
+
 ## Uniform proper learning with few relevant variables
 
 [Paper](few-inputs/few.pdf) · [LaTeX](few-inputs/few.tex) · [arXiv source](few-inputs/few.tar.gz) · [Checks](few-inputs/code/) · [Verification and contributions](few-inputs/verification.md)
