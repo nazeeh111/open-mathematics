@@ -200,7 +200,7 @@ def main():
     p.add_argument('--cache',type=Path,default=ROOT/'.replay'/'exact')
     p.add_argument('--workers',type=int,default=1,
                    help='concurrent ranges in the different-action test')
-    selections=('proof','catalog','descent','closest','paley','lifts','masks','core','phases','inversion','powers','even-powers','cross-powers','quad111','quad333','six-lifts','columns','distinct','orthogonal','extra','choices','skew','traces','circle','trace-colors','rotation','inverted','profiles','quartic','three-partner','correlations','erased-three','transfer','all')
+    selections=('proof','catalog','descent','closest','paley','lifts','masks','core','phases','inversion','powers','even-powers','cross-powers','quad111','quad333','six-lifts','rank-three','columns','distinct','orthogonal','extra','choices','skew','traces','circle','trace-colors','rotation','inverted','profiles','quartic','three-partner','correlations','erased-three','transfer','all')
     for name in selections:
         p.add_argument('--'+name,action='store_true')
     args=p.parse_args()
@@ -227,6 +227,9 @@ def main():
     if args.traces or args.all:
         import traces
         traces.replay(state)
+    if args.rank_three or args.all:
+        import rank_three
+        rank_three.verify(state)
         import trace_audit
         trace_audit.replay(state)
     if args.rotation or args.all:

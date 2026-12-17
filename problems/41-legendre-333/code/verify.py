@@ -84,6 +84,8 @@ def witnesses():
             demand(lags[name][2]==14)
     print("eight marginal examples checked, six also pass all 116 nonunit lags")
     graphs.verify(record('graphs.json'))
+    import profile_audit
+    profile_audit.verify()
 
 
 def paper_source(name):
@@ -302,6 +304,8 @@ def verify():
     skew.verify()
     import traces
     traces.verify()
+    import rank_three
+    rank_three.verify()
     import circle
     circle.verify()
     import linear_trace
