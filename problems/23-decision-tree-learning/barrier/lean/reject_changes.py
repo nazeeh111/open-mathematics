@@ -100,5 +100,15 @@ if __name__ == "__main__":
            "(k+1)^k/k^k", TYPE_ERROR)
     reject("OverlapAcceptance.lean", "((U ∩ F) ∪ B).card * 2^v",
            "(U ∩ F).card * 2^v", TYPE_ERROR)
+    reject("PoolAcceptance.lean", "d*B.card ≤ 5*S.card",
+           "d*B.card ≤ 3*S.card", TYPE_ERROR)
+    reject("PoolAcceptance.lean", "8*S.card ≤ d*N",
+           "S.card ≤ d*N", "application type mismatch")
+    reject("PoolAcceptance.lean", "∀ A ⊆ L \\ B, A.card ≤ N",
+           "∀ A ⊆ L \\ B, A.card ≤ N+1", "application type mismatch")
+    reject("PoolAcceptance.lean", "limit : A.card ≤ N",
+           "limit : A.card ≤ N+1", "application type mismatch")
+    reject("PoolAcceptance.lean", "(A.card + 1 - 2^a)*m",
+           "(A.card + 2 - 2^a)*m", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
