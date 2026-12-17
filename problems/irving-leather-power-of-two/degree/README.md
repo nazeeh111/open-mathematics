@@ -8,10 +8,10 @@ Extract the archive in an empty directory. The single source file contains the t
 
 ~~~sh
 set -eu
-export SOURCE_DATE_EPOCH=1797397200 FORCE_SOURCE_DATE=1
+export SOURCE_DATE_EPOCH=1797483600 FORCE_SOURCE_DATE=1
 for i in 1 2 3; do
   pdflatex -halt-on-error -file-line-error -no-shell-escape -interaction=nonstopmode -recorder paper.tex
 done
 ~~~
 
-Two clean extractions produced the same 15-page PDF. Each final page was inspected. The last logs had no warnings, undefined references, missing characters or box diagnostics. SHA-256 of the PDF is `1903c2f2214e87c58936b38ecdc64ad1cab7ab8ec7c92ea02a3531dd88b4a982`. The archive is prepared for submission. No submission or external peer review is claimed.
+Two clean extractions produced the same 15-page PDF. Each final page was inspected. The last logs had no warnings, undefined references, missing characters or box diagnostics. SHA-256 of the PDF is `cbe2c3f216e7e29ddf6fbc5e9810d05317712cf673cf8e6f5085c84d66cc871f`. The archive is prepared for submission. No submission or external peer review is claimed.

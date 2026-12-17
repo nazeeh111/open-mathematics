@@ -20,6 +20,18 @@ At **170** every nonzero integral Laurent solution would have coefficient energy
 
 [Paper](energy170/energy170.pdf) · [LaTeX](energy170/energy170.tex) · [arXiv source](energy170/energy170-arxiv.zip) · [Replay and formal scope](energy170/) · [Lean sign exclusions](energy170/Terminal.lean)
 
+## Spacing of the determinant congruence
+
+At **170**, write $C=(X+Y)/2$ and $E=(X-Y)/2$ for the disjoint rows. If $E/C$ is a monomial times a rational function of $z^h$, then $h=1$ over the field of 17 elements and $h\le4$ over the field of five elements. At every length $2m>4$, spacing above one in the full congruence modulo $m$ gives descent by two or four, or the exceptional length ten. The argument does not force a nontrivial spacing.
+
+[Paper](spacing/spacing.pdf) · [LaTeX](spacing/spacing.tex) · [arXiv source](spacing/spacing-arxiv.zip) · [Records and replay](spacing/) · [Lean reduction at 170](spacing/Length170.lean) · [Lean binary test](spacing/Powers.lean)
+
+## Products with binary output on a box
+
+For an arbitrarily long product of primitive ternary factors of weights at most 19, binary output on a box forces digits of sizes 2, 10, 20 and 26, each on one axis. Every side has classical length. Two ternary complementary rows whose supports differ at just one site have total weight one or five. Even after dividing an entire product of the small factors once by two, volume **170** is impossible. A hypothetical unrestricted pair need not have such a factorization.
+
+[Paper](chains/chains.pdf) · [LaTeX](chains/chains.tex) · [arXiv source](chains/chains-arxiv.zip) · [Replay](chains/) · [Lean one-site theorem](chains/OneSite.lean) · [Lean projection lemmas](chains/Box.lean)
+
 ## Affine symmetries of antipodal products
 
 At length **170** compare each row’s products at opposite positions, $X_i X_{i+85}$, with their reversal. The two rows give the same disagreement mask. Its only affine symmetries after centering are the identity and negation. The three multiplier checks cover 349,226,258 distinct unordered systems. For every odd half-length greater than one, the mask has no proper period of size at most 25. The uniform test uses 45,965,556 systems in 84 groups.

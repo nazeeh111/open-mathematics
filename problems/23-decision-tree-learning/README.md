@@ -10,6 +10,20 @@
 
 The papers below give another SAT reduction and more restricted target classes.
 
+## Uniform proper learning with few relevant variables
+
+[Paper](few-inputs/few.pdf) · [LaTeX](few-inputs/few.tex) · [arXiv source](few-inputs/few.tar.gz) · [Checks](few-inputs/code/) · [Verification and contributions](few-inputs/verification.md)
+
+For targets of depth at most $D$ on $Dh$ relevant bits, [Theorem 1.2](few-inputs/) gives the matching time exponent $\min\{tw^2,D\log h\}$ in its stated range. The hidden terms have width at most $w$, with at most $t$ matches per input. Even if $h$ tends to infinity arbitrarily slowly, the lower bounds allow every relevant bit to have influence close to the maximum possible average. They also apply to finding a short approximate certificate at a random anchor. [Lean](barrier/lean/PoolAcceptance.lean) verifies finite parts of the shared parity construction and the influence estimate.
+
+## Learning decision trees from overlapping terms
+
+[Paper](bounded-overlap/overlap.pdf) · [LaTeX](bounded-overlap/overlap.tex) · [arXiv source](bounded-overlap/overlap.tar.gz) · [Code](bounded-overlap/code/) · [Verification and contributions](bounded-overlap/verification.md)
+
+Suppose at most $t$ terms of width $w$ hold at each input. Even with the terms and their Boolean readout hidden, a learner can return an exact tree in $2^{O(tw^2)}\operatorname{poly}(n+1)$ time. The paper gives the leading constant $e/4$ for a specific splitting strategy as $w$ grows. The [Lean statement](barrier/lean/OverlapAcceptance.lean) checks the optimized finite depth bound, a randomized membership-query learner, and a sharp count for overlapping rules with an exceptional set.
+
+For balanced targets of depth at most $D$, $n=s=2^D$, the exponent is conditionally optimal in the [stated range](bounded-overlap/). The lower bound permits a supplied disjunction or parity formula, all three algebraic expansions and every prime certificate through width $\lfloor D/\lceil\log w\rceil\rfloor$. The parity construction permits DNF or CNF output as well as trees and graph partitions. Theorem 7.1 gives a separate unconditional output-size example without a small-tree promise.
+
 ## Short certificates and the cost of learning balanced decision trees
 
 [Paper](normal/normal.pdf) · [Standalone LaTeX](normal/normal.tex) · [arXiv source](normal/normal.tar.gz) · [Code and checks](normal/code/) · [Verification and contributions](normal/verification.md)

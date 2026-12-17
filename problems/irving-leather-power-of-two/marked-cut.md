@@ -2,7 +2,7 @@
 
 [Paper](paper.pdf) · [LaTeX](paper.tex) · [Submission package](arxiv.tar.gz) · [Threshold comparisons](marked-join.txt) · [Primary search](marked-side.txt) · [Audit](marked-audit.txt)
 
-With complete strict rankings and eight agents per side, the computer-assisted conclusion is **M(8) = 268**. The upper bound is conditional on the correctness of the cited intermediate results and executable enumerations in the usual sense of a computer-assisted proof. The general Irving–Leather conjecture remains open here. The next equality is M(16) = 195,472.
+With complete strict rankings and eight agents per side, the computer-assisted conclusion is **M(8) = 268**. The upper bound is conditional on the correctness of the cited intermediate results and executable enumerations in the usual sense of a computer-assisted proof. The general Irving–Leather conjecture remains open here. The next proposed equality is M(16) = 195,472.
 
 ## Why the finite reduction covers arbitrary rankings
 
@@ -63,7 +63,7 @@ The estimate fails at cost 30. More generally a single weight cannot be expected
 
 ## Status and verification scope
 
-On 11 December 2026 the [public reduction](https://github.com/lefttosolve2/open-math-agents/pull/18320), [Open Proof Network listing](https://openproofnetwork.org/problems/irving-leather-pow-two/), [upstream formal statement](https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/Paper/IrvingLeatherStableMatchings.lean), [November survey](https://arxiv.org/html/2611.06604v1) and [finite-degree paper](https://arxiv.org/html/2611.06494v1) were checked alongside repository and proof-thread searches. No prior proof of the exact equality at eight or for all k was identified. The status search cannot certify priority. [Lean scope](lean/README.md) and Section 7 of the paper separate the finite kernel checks, executable searches and mathematical arguments. The [follow-up verification note](weighted-verify.md#review-attribution-and-status) records contributions.
+On 11 December 2026 the [public reduction](https://github.com/lefttosolve2/open-math-agents/pull/18320), [Open Proof Network listing](https://openproofnetwork.org/problems/irving-leather-pow-two/), [upstream formal statement](https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/Paper/IrvingLeatherStableMatchings.lean), [November survey](https://arxiv.org/html/2611.06604v1) and [finite-degree paper](https://arxiv.org/html/2611.06494v1) were checked alongside repository and proof-thread searches. That search missed [Jamar Johnson’s earlier proof](https://github.com/alchemist2014/unrestricted-stable-matchings-8/blob/ccd0dd7662cf3cedb30f20b439616438bd6debb3/proof.md), first posted on November 30. Johnson has priority for the value at eight. The December 17 revision credits his result. See [the separate replay](prior-work.md). [Lean scope](lean/README.md) and Section 7 of the paper separate the finite kernel checks, executable searches and mathematical arguments. The [follow-up verification note](weighted-verify.md#review-attribution-and-status) records contributions.
 
 
 ## Building the preprint
@@ -74,4 +74,4 @@ The arXiv source archive contains only `paper.tex`, including its references and
 pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode paper.tex
 ```
 
-Both clean builds used TeX Live 2026 with `SOURCE_DATE_EPOCH=1796990400` and `FORCE_SOURCE_DATE=1`. The extracted source and repository source matched. The final logs contained no warnings, missing references or box errors. Both builds produced the same 11-page PDF. The computational archive cited in the paper is the frozen proof revision.
+Both clean builds used TeX Live 2026 with `SOURCE_DATE_EPOCH=1797483600` and `FORCE_SOURCE_DATE=1`. The extracted source and repository source matched. The final logs contained no warnings, missing references or box errors. Both builds produced the same 11-page PDF. The computational archive cited in the paper is the frozen proof revision.
