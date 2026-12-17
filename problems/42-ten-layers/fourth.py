@@ -21,7 +21,14 @@ ROOT = Path(__file__).resolve().parent
 LIMIT = 500
 TOTAL = 188
 DIRECT = {f"Cut{j}": j for j in (10, 11, 12, 13, 14, 17)}
-SHARED = ('Group382', 'Group433', 'Group375', 'Group417', 'Group416', 'Group446', 'Group357', 'Group436', 'Group365', 'Group416B', 'Group378', 'Group385', 'Group429', 'Group364', 'Group415', 'Group415B')
+SHARED = (
+    "Group382", "Group433", "Group375", "Group417", "Group416",
+    "Group446", "Group357", "Group436", "Group365", "Group416B",
+    "Group378", "Group385", "Group429", "Group364", "Group415",
+    "Group415B", "Group369", "Group387", "Group440", "Group433B",
+    "Group411", "Group481", "Group473", "Group472", "Group471",
+    "Group460", "Group440B", "Group392", "Group389",
+)
 
 
 def records():
@@ -102,18 +109,14 @@ def frontier(sets, expected=None):
     minimal = labels - {j for _, j in relation}
     require(all((a, d) in relation for a, b in relation for c, d in relation if b == c),
             "nontransitive strict inclusion list")
-    blocked = set(direct) | {b for a, b in relation if a in direct}
-    unresolved = minimal - blocked
-    require((len(relation), len(minimal), len(blocked), len(unresolved)) == (47, 148, 163, 23),
-            "wrong frontier")
-    # Only inclusion-minimal unblocked cases need a search. A larger image
-    # may still be undecided. The status 'covered' refers to this implication.
+    require((len(relation), len(minimal)) == (47, 148), "wrong inclusion counts")
+    require(set(direct) == labels and sum(map(len, direct.values())) == 264,
+            "missing direct witness or incorrect count of listed tests")
     lines = ["# id words status proof-tests proper-subclasses"]
     for k, y in enumerate(sets):
-        status = "excluded" if k in blocked else "open" if k in minimal else "covered"
         proof = ",".join(sorted(direct.get(k, ()))) or "-"
         pred = ",".join(map(str, sorted(a for a, b in relation if b == k))) or "-"
-        lines.append(f"{k} {len(y)} {status} {proof} {pred}")
+        lines.append(f"{k} {len(y)} excluded {proof} {pred}")
     return "\n".join(lines)+"\n"
 
 
@@ -132,7 +135,8 @@ def inclusions(sets):
     require(sum(len(s) < len(t) for s in sets for t in sets) == 16642, "pair count")
     require(frontier(sets, result) == (ROOT/"fourth-frontier.txt").read_text(encoding="ascii"),
             "fourth-layer frontier differs")
-    print("16,642 pairs, 47 proper inclusions, 148 minimal classes, 23 still open.", flush=True)
+    print("16,642 pairs, 47 proper inclusions, 148 minimal classes. "
+          "264 listed maps directly exclude all 188 classes.", flush=True)
 
 
 def witnesses():
