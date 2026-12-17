@@ -20,6 +20,14 @@ At **170** every nonzero integral Laurent solution would have coefficient energy
 
 [Paper](energy170/energy170.pdf) · [LaTeX](energy170/energy170.tex) · [arXiv source](energy170/energy170-arxiv.zip) · [Replay and formal scope](energy170/) · [Lean sign exclusions](energy170/Terminal.lean)
 
+## Integral complementary pairs and three residue classes
+
+For integral complementary pairs of norms **13 and 17**, all common nonzero roots of a row and its reciprocal lie on the unit circle. At norm 17 an explicit integral family has unbounded reduced span. The family uses coefficients of magnitude two.
+
+For a binary pair of length $26d$ or $34d$ with $d>1$ odd, a determinant direction modulo $d$ at spacing at least five forces at least four classes in the shifted ternary split. At **170** and $d=5$, this leaves four or five classes. Lean proves the extraction of a square factor in the descent. The classification is computational.
+
+[Paper](triple/triple.pdf) · [LaTeX](triple/triple.tex) · [arXiv source](triple/triple-arxiv.zip) · [Records and replay](triple/) · [Lean extraction](triple/Square.lean) · [Source check](status-2026-12-17.md)
+
 ## Standard periods of rank-two Hermitian forms
 
 At every divisor of the half-length, the congruence on the disjoint rows has reduced minimum one at periods **1 through 5**, for either sign. In the larger class of rank-two positive definite unimodular Laurent forms, the first failure can be any period from 6 on. The finite sets of standard periods are exactly the sets containing 1 through 5 closed under all divisors for the cyclic sign, or under division by odd factors for the negacyclic sign. The realizations concern Hermitian forms. Existence of the sign rows at 170 remains open.
