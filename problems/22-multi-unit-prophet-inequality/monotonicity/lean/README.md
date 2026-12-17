@@ -117,6 +117,14 @@ Import `Prophet58.QuartComplete`. The [direct statements](../../four-choice-kern
 * [RebateSpace](Prophet58/RebateSpace.lean) and [RebateTime](Prophet58/RebateTime.lean) control interpolation. [RebateMove](Prophet58/RebateMove.lean) handles transitions, [RebateCost](Prophet58/RebateCost.lean) bounds the terminal cost and [RebatePool](Prophet58/RebatePool.lean) charges the forced visits.
 * [RebateFinish](Prophet58/RebateFinish.lean) gives the long-horizon comparison. [QuartData](Prophet58/QuartData.lean) and [RebateData](Prophet58/RebateData.lean) check the finite and interpolation data in the kernel.
 
+## A finite comparison for large capacities
+
+Import `Prophet58.VirtualComplete`. Write $D=\sqrt{k(N-k)/N}$ and $E$ for the least expected number of successes after the first $k$ in a binary tree whose pooled cutoffs are dominated by the beta law in convex order. For $1\le k\le N-2$, `IID.virtual_loss` proves $0\le E\le k(1-v_{k,N})\le\min(D/2,E+\sqrt D)$. The statement `IID.virtual_seeded` includes private randomness. The theorem `IID.virtual_change` compares two arbitrary horizons in this range.
+
+* [VirtualTree](Prophet58/VirtualTree.lean), [VirtualTest](Prophet58/VirtualTest.lean) and [VirtualEmbed](Prophet58/VirtualEmbed.lean) define the finite problem and embed the calibrated tree.
+* [VirtualPay](Prophet58/VirtualPay.lean), [VirtualSpread](Prophet58/VirtualSpread.lean) and [VirtualBound](Prophet58/VirtualBound.lean) control lost reward at every height.
+* [Direct checks](../../gaussian-limit/anc/Check.lean) · [Paper](../../gaussian-limit/limit.pdf) · [Scope](../../gaussian-limit/review.md). The passage to the Brownian problem and the numerical certificates are outside this formalization.
+
 ## Comparing individual laws with a common prophet expectation
 
 Import `Prophet58.EnvelopeComplete`. For every $1\le k<n<N$ and every positive radius, `CurveTransfer.simultaneous` constructs a three-point input with perturbation smaller than the radius and a matching output. Every output with the stated mean, expected top-$k$ sum and integrated quantile bound has larger online reward. `CurveTransfer.actual` gives the strict ratio inequality with private randomness. `CurveTransfer.no_map` rules out a universal comparison subject to these constraints.

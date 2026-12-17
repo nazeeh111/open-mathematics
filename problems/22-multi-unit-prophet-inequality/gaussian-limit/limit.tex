@@ -1,0 +1,692 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Nazeeh Abdul-Hadi},
+ pdftitle={The sharp large-capacity loss in the i.i.d. prophet inequality}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\av}{\overline{\mathbb E}}
+\newcommand{\po}{\overline{\mathbb P}}
+\newcommand{\F}{\mathcal F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cx}{\preceq_{\rm cx}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\Be}{\operatorname{Beta}}
+\newcommand{\replay}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/0eff0ba8c0d5cfb1f6c14a7c675defe6d31f908a/problems/22-multi-unit-prophet-inequality/#1}{#2}}
+\title[The large-capacity loss for i.i.d.\ prophets]{The sharp large-capacity loss in the i.i.d.\ prophet inequality}
+\author{Nazeeh Abdul-Hadi}
+\date{December 17, 2026}
+\subjclass[2020]{60G40, 60E15, 60F05, 93E20}
+\keywords{Prophet inequality, multiple stopping, convex order, Brownian motion, martingales}
+\begin{document}
+\begin{abstract}
+Let $v_{k,N}$ be the infimum over known nonnegative i.i.d.\ laws of finite positive mean of the optimal online $k$-selection reward divided by the expected sum of the $k$ largest of $N$ observations. We prove
+\[
+ k(1-v_{k,N})=\kappa D+O(\sqrt D),\qquad D=\sqrt{k(N-k)/N},
+\]
+uniformly as the numbers of selections and rejections tend to infinity. The constant $\kappa$ is the minimum expected positive part of a Brownian endpoint after subtraction of an adapted drift. The law of the drift sampled at a uniform time is constrained in convex order by the standard normal law. A terminal-event dual gives uniqueness and shows that the minimizing drift uses the entire normal distribution. We prove computability and certify $0.15535<\kappa<0.1575$. We also determine the large-capacity limit of the coefficient in the fixed-capacity inverse-horizon expansion. The comparison between the original infimum and an auxiliary finite problem is verified in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A decision maker knows the common law $F$ of $N$ independent nonnegative observations. Each observation can be accepted or rejected on arrival, with at most $k$ acceptances. Write $V_{k,N}(F)$ for the largest expected sum obtainable in this way and $P_{k,N}(F)$ for the expected sum of the $k$ largest observations. We study
+\[
+ v_{k,N}=\inf_{F:\,0<\E_F X<\infty}
+             \frac{V_{k,N}(F)}{P_{k,N}(F)}.
+\]
+The law may vary with both indices. The supremum over online policies is unchanged by allowing private randomness independent of the observations. Conditioning on the seed gives the upper bound by the unrandomized optimum, and a Bellman policy attains it.
+
+Write
+\[
+ m=N-k,\quad a=\frac{k}{N},\quad D=\sqrt{Na(1-a)},\quad
+ \sigma=\frac DN,\quad C=k(1-v_{k,N}).
+\]
+We take $1\le k<N$. The relation $D^{-2}=1/k+1/m$ shows that $D\to\infty$ exactly when both budgets diverge. We seek a single constant describing the loss throughout this range. In particular, the fraction $k/N$ may approach either endpoint.
+
+Let $W$ be a standard Brownian motion on its canonical space with the usual augmented filtration $(\F_t)$. For a process $X$ let $\av X=\int_0^1\E X_t\dd t$, and use $\po$ for the corresponding probability measure. The \emph{pooled law} of $X$ is its distribution under $\po$. Write $X\cx\nu$ if this law is dominated by $\nu$ in convex order. Thus the means agree and $\av(X-q)_+\le\int(x-q)_+\nu(\dd x)$ for all $q\in\R$. Here $z_+=\max(z,0)$. These conditions give the integral inequality for every convex function by piecewise linear approximation from below. With $\gamma$ the standard normal law, put
+\begin{equation}\label{defk}
+ \kappa=\inf_{X\cx\gamma}\E\left(W_1-\int_0^1 X_t\dd t\right)_+ ,
+\end{equation}
+where $X$ is progressively measurable. In particular $\av X^2\le1$.
+
+\begin{theorem}\label{main}
+For $D\ge4$ we have
+\begin{equation}\label{first}
+ -\frac{1.85}{\sqrt D}\le\frac{C}{D}-\kappa\le
+ \frac{2.85}{\sqrt D}.
+\end{equation}
+The constant in~\eqref{defk} is computable and satisfies
+\begin{equation}\label{bracket}
+ 0.15535<\kappa<0.1575 .
+\end{equation}
+In particular, for $\beta_k=\lim_{N\to\infty}v_{k,N}$,
+\begin{equation}\label{beta}
+ \sqrt k(1-\beta_k)=\kappa+O(k^{-1/4}).
+\end{equation}
+\end{theorem}
+
+Denote increasing quantiles by $Q_\nu$ or $Q_X$, using the pooled distribution for a process. Write $\phi,\Phi$ for the standard normal density and distribution function.
+
+\begin{theorem}\label{optimal}
+For $0\le H\le1$ measurable with respect to $\F_1$, write $Y_t=\E[H\mid\F_t]$. Then
+\begin{equation}\label{dual}
+ \kappa=\max_H\left\{\E[HW_1]-\int_0^1 \Phi^{-1}(u)Q_Y(u)\dd u\right\}.
+\end{equation}
+Both optimizers $X,H$ are unique up to null sets. They satisfy
+\begin{equation}\label{feedback}
+ H=\one_{\{W_1>\int_0^1 X_t\dd t\}},\qquad
+ X_t=\Phi^{-1}(F_Y(Y_t))\quad\po\text{-almost everywhere},
+\end{equation}
+where $F_Y$ is the pooled distribution function. At the optimum $Y_t$ has no atoms for $0<t<1$ and $F_Y$ is continuous and strictly increasing on $[0,1]$. In particular the pooled law of $X$ is $\gamma$. Every minimizing sequence converges in $L^2(\po)$ to $X$.
+\end{theorem}
+
+Requiring convex domination at each time separately changes the answer. Section~\ref{timewise} gives the exact value under this stronger condition. It is larger than $0.18$.
+
+\subsection{Prior work}
+Jiang, Ma and Zhang~\cite{jmz} characterize the finite worst-case ratio through simultaneous coverage of reward levels. Brustle, Perez-Salazar and Verdugo~\cite{bpv} obtain guarantees using nonlinear systems. The Evidence Press manuscript~\cite{ep} treats limits at fixed capacity. Kong and Murthy~\cite{km} obtain distribution-dependent asymptotics under extreme value assumptions. In particular their large-$k$ analysis takes the horizon limit for a reward distribution in a specified domain of attraction. The infimum in the present paper precedes both limits.
+
+ORd\H{o}s Problem~58, contributed by Will Ma~\cite{ordos}, asks whether $v_{k,N}$ decreases in $N$ at every fixed capacity. Fang~\cite{fang} compares every finite two-choice ratio with its limit and determines the first inverse-horizon term. The preprints~\cite{all,moment} prove a strict adjacent comparison for every $k$. In particular $\beta_k$ exists and equals the infimum over all horizons. An expansion at each fixed $k$, motivated by Fang's calculation, is given in~\cite{expansion}. Section~\ref{horizon} identifies the large-$k$ behavior of its coefficient.
+
+We use the exact allocation of beta-distributed thresholds from~\cite{dualpaper}. A Gaussian terminal-event test in~\cite{growing} gives an asymptotic lower bound on $C/D$, with another evaluation in~\cite{bulk}. Here we identify the sharp constant by a two-way comparison of optimization problems. The lower certificate in Section~\ref{numerics} varies the time change in the earlier test. The upper certificate uses a finite policy for~\eqref{defk}. The Gaussian calculation for a deletion cost in~\cite{growing} has a different noise profile and objective.
+
+\subsection{Method}
+We continue to count acceptances after capacity is exhausted. The expected excess in this auxiliary problem differs from $C$ by at most $\sqrt D$. Centering the acceptance indicators then separates the noise from the control. The scaled beta distribution and independent blocks of the reference noise admit normal approximations in quadratic transport distance. A conditional expectation argument compares the control problems without giving either controller advance information. The weak compactness used in~\eqref{dual} provides existence. For uniqueness we compare two paths with different pasts and identical future increments.
+\section{Virtual acceptances}\label{sec:finite}
+
+Let $U_1,\ldots,U_N$ be independent uniforms on $[0,1]$, small ranks corresponding to large observations. Write $P\sim\Be(k,m)$ with density proportional to $p^{k-1}(1-p)^{m-1}$. The expected number of prophet selections in the layer $U\le u$ is
+\begin{equation}\label{layer}
+ B(u)=\E\min(k,\Bin(N,u))=N\E\min(P,u).
+\end{equation}
+Indeed the derivatives divided by $N$ are both $\PP(\Bin(N-1,u)<k)$ and both sides vanish at zero. The rank model covers laws with atoms by independent randomization in the quantile interval of each tied value. For an upper quantile function $f$ of $F$, the expected reward from cutoff $p$ is $J(p)=\int_0^p f(s)\dd s$. Integrating~\eqref{layer} over reward heights gives $P_{k,N}(F)=N\E J(P)$.
+
+A virtual rule chooses $p_i\in[0,1]$ before $U_i$, using the preceding uniforms and an independent seed if desired. Count $A_i=\one_{\{U_i\le p_i\}}$ on \emph{every} draw. Pool by the uniform measure on $\{1,\ldots,N\}$ times probability, again writing $\av,\po$. Require $p\cx\Be(k,m)$. Define
+\begin{equation}\label{virt}
+ \widehat C(p)=\E\left(\sum_i A_i-k\right)_+,\qquad
+ E_{k,N}=\inf_p\widehat C(p).
+\end{equation}
+Since $\av p=a$, the mean excess equals the mean shortfall. If $I_i$ indicates that $k$ successes have already occurred strictly before $i$, then
+\begin{equation}\label{excess}
+ \widehat C(p)=\E\sum_i I_i p_i .
+\end{equation}
+
+\begin{lemma}[Threshold allocation, {\cite[Theorem~1.1]{dualpaper}}]\label{allocation}
+Put $r=v_{k,N}$ and $\nu=\Be(k,m)$. A policy drawing cutoffs before the current rank is observed can arrange that the expected counting measure of its cutoffs at visits with at least one slot left is $Nr\nu$. These visits are called live. The policy may leave slots unused.
+\end{lemma}
+
+\begin{proof}
+Taking $k$ fixed observations gives $r\ge k/N>0$. We give the separation argument for the required part of the threshold theorem. Write $s=(i,j)$ for a state with $1\le i\le N$ draws and $1\le j\le k$ slots left, and let $o=(N,k)$. Use coordinate vectors $e_s$, taking a zero vector on either zero boundary. Define
+\[
+ a_s(q)=e_s-qe_{i-1,j-1}-(1-q)e_{i-1,j}.
+\]
+Consider the compact convex set of all vectors
+\[
+ \sum_s\int a_s(q)\mu_s(\dd q),\qquad
+ \mu_s\ge0,\qquad \sum_s\mu_s=N\nu .
+\]
+Compactness follows by weak compactness of measures of bounded mass on $[0,1]$. A point $\lambda e_o$ with $\lambda>0$ gives a policy with cutoff measures $\mu_s/\lambda$. Indeed the coordinates are exactly the arrival equations, starting with unit mass at $o$ after division by $\lambda$. At a visited state sample from the normalized measure there. In particular such a point exists by using independent cutoffs of law $\nu$ at every live visit and rescaling all visit measures by $N$ divided by the expected live time. Each such policy earns $P_{k,N}(F)/\lambda$ for every $F$, by~\eqref{layer}, so $\lambda\ge1/r$.
+
+If $e_o/r$ is outside the set, strictly separate it by a linear functional $D'$ with value there less than its infimum on the set. Evaluating on the ray above shows $D'_o>0$, so normalize $D'_o=1$. Put $b(q)=\min_s D'\cdot a_s(q)$. Pointwise assignment to a minimizing index is measurable, whence $N\int b\dd\nu>1/r$. Use $b$ as a one-step reward in the recursion
+\[
+ U_{i,j}=\max_{0\le q\le1}\{b(q)+qU_{i-1,j-1}+(1-q)U_{i-1,j}\}
+\]
+with zero boundaries. Then $U\le D'$ by induction. Since $\max b>0$, $U$ is nonnegative and nondecreasing in each index, again by induction. Therefore $J_*(q)=\min_s U\cdot a_s(q)$ is nonnegative, nondecreasing, concave and piecewise affine. Also $J_*\ge b$. For $0<\epsilon<1$ set
+\[
+ J_\epsilon(q)=J_*(q)-J_*(0)(1-q/\epsilon)_+ .
+\]
+This is a concave nondecreasing function vanishing at zero. Its slopes give an ordinary upper quantile. The optimal online value for this law is at most $U_o\le1$, since $J_\epsilon(q)\le U\cdot a_s(q)$ at every state. Here upper rank cutoffs suffice because at a fixed acceptance probability they maximize the immediate reward. The prophet value tends to $N\int J_*\dd\nu>1/r$ since $\nu$ has no atom at zero. For sufficiently small $\epsilon$ the mean is positive and the ratio is less than $r$, a contradiction.
+\end{proof}
+
+\begin{proposition}\label{virtual}
+For $k\ge1$ and $m\ge2$,
+\begin{equation}\label{vcomp}
+ 0\le E_{k,N}\le C\le\min\{D/2,E_{k,N}+\sqrt D\}.
+\end{equation}
+The infimum in~\eqref{virt} is unchanged if only the past bits $A_i$ may be used and the cutoff is constant for all remaining draws on each exhausted branch.
+\end{proposition}
+
+\begin{proof}
+At each unexhausted binary history replace the cutoff by its conditional mean given that history. This preserves the transition probabilities. At the first occurrence of the $k$th success use, on that branch, the conditional mean of the average of all subsequent cutoffs for all the remaining draws. Histories of mass zero and empty suffixes do not affect the calculation. This prescription preserves~\eqref{excess} and decreases the pooled law in convex order by Jensen's inequality.
+
+The expected number of live visits for the policy of Lemma~\ref{allocation} is $Nr$, where $r=v_{k,N}$. Use this policy until exhaustion and append the constant cutoff $a$ on every exhausted branch. The pooled law is the mixture of $\Be(k,m)$ and its mean with weights $r,1-r$. Equation~\eqref{excess} gives $Na(1-r)=C$, proving $E_{k,N}\le C$.
+
+For $p_i=a$ we have $\widehat C(p)\le D/2$, by centering the binomial and applying Cauchy--Schwarz. Stop this rule after $k$ successes. At every layer $u$ the fraction of the virtual coverage lost is $\po(I=1)=\widehat C(p)/k$, since the cutoff is constant. The virtual coverage $N\min(a,u)$ dominates~\eqref{layer}. Integrating the guarantee and taking the infimum in $F$ gives $C\le D/2$. This proves the upper bound in~\eqref{vcomp} when $D\le4$.
+
+Suppose $D\ge4$. For a general virtual rule write
+\[
+ q=\av I,\quad x=\widehat C(p)/k,\quad
+ L=p/a,\quad b=\av\min(p,u),\quad K=\min(p,u)/b
+\]
+at a fixed layer $0<u\le1$. Convex order gives $Nb\ge B(u)>0$. The pooled means of $K,L$ are one and
+\[
+ \av(L-1)^2\le \frac{\operatorname{Var}(P)}{a^2}\le\frac{D^2}{k^2}.
+\]
+Moreover $(L-K)(K-u/b)\ge0$ pointwise. For $p<u$ this uses $b\le a$ and for $p\ge u$ the second factor is zero. Thus $\av[(L-K)K]\ge0$ and
+\[
+ \av(L-K)^2\le \av L^2-\av K^2\le D^2/k^2 .
+\]
+Since $\av(IL)=x$, Cauchy--Schwarz gives both
+\begin{equation}\label{qbound}
+ q\le x+\frac Dk\sqrt q,\qquad
+ \av(IK)\le x+\frac Dk\sqrt q .
+\end{equation}
+The second bound is on the fraction of virtual coverage lost at $u$. The stopped policy therefore gives $C\le\widehat C(p)+D\sqrt q$. Indeed if the bound on the fraction is larger than one the conclusion is automatic, and otherwise one can integrate using $Nb\ge B(u)$.
+
+Take a minimizing sequence and pass to a limit point $q_*$ of the exhausted fractions. Since $E_{k,N}\le D/2$ and $k\ge D^2$, we have $Dq_*\le1/2+\sqrt{q_*}$. This implies $q_*\le1/D$ for $D\ge4$, by evaluating the quadratic in $\sqrt{q_*}$ at $1/\sqrt D$. The assertion follows.
+\end{proof}
+
+The first inequality in~\eqref{qbound} alone would bound the expected number of visits after exhaustion. The second one controls every layer by the same error, even when $u$ is arbitrarily small. This uniformity is needed for the infimum over reward laws.
+
+\begin{corollary}\label{twohorizons}
+Fix $k$, let $n,N\ge k+2$ and set $D_t=\sqrt{k(t-k)/t}$. Then
+\[
+ -\sqrt{D_n}\le k(v_{k,n}-v_{k,N})-(E_{k,N}-E_{k,n})\le\sqrt{D_N}.
+\]
+\end{corollary}
+\begin{proof}
+Subtract the two bounds on $C-E_{k,t}$ at the respective horizons.
+\end{proof}
+\section{A common control problem}\label{problem}
+
+For the moment let $\nu$ be a centered law on the line with finite second moment. On a filtered space let $S$ be a centered, square-integrable random variable measurable at the terminal time. We use a finite sequence or the augmented Brownian filtration of Section~1. Use uniform weights in discrete time and Lebesgue measure on $[0,1]$ in continuous time. Write $\mathcal I X$ for the pathwise time average. Admissible controls are predictable in discrete time and progressive in Brownian time. Define
+\begin{equation}\label{generic}
+ R(S,\nu)=\inf_{X\cx\nu}\E(S-\mathcal I X)_+ .
+\end{equation}
+The filtration is implicit in $R$. When $S=W_1$ and $\nu=\gamma$, this is~\eqref{defk}.
+
+\begin{lemma}\label{support}
+For either model, the infimum in~\eqref{generic} is attained, and
+\begin{equation}\label{gen-dual}
+ R(S,\nu)=\max_{0\le H\le1}
+ \left\{\E HS-\int_0^1 Q_\nu(u)Q_Y(u)\dd u\right\}.
+\end{equation}
+Here $H$ is terminal measurable, and $Y$ is its conditional expectation given the information available at each action. For another centered law $\mu$ with finite second moment,
+\begin{equation}\label{W1}
+ |R(S,\nu)-R(S,\mu)|\le\tfrac12 W_1(\nu,\mu).
+\end{equation}
+We use $W_j$ for the least $L^j$ distance between variables of the two laws.
+\end{lemma}
+
+\begin{proof}
+The admissible subspace of $L^2(\po)$ is closed. Equality of means and the call inequalities defining convex order give a closed convex set in that subspace, bounded by the second moment of $\nu$. It contains zero and is weakly compact. For fixed $H$ the pairing
+\[
+ \E[H(S-\mathcal I X)]=\E HS-\av XY
+\]
+is affine and weakly continuous. The same holds in $H$ with $X$ fixed, and the interval of terminal tests is weakly compact in $L^2$. Maximizing over $H$ gives the positive part. The minimax theorem of Sion~\cite{sion} gives both extrema and reduces~\eqref{gen-dual} to evaluation of $\sup_X\av XY$.
+
+For $0<v<1$ and any strike $q$,
+\begin{equation}\label{hinge}
+ \av[X\one_{\{Y>v\}}]\le q\po(Y>v)+\int(x-q)_+\nu(\dd x).
+\end{equation}
+The infimum of the right side is $\int_{F_Y(v)}^1Q_\nu(u)\dd u$, by splitting the integral at that quantile, with limiting strikes at the endpoints. Integration in $v$ gives the stated product of quantiles. For attainment couple $Y$ to a variable of law $\nu$ in increasing order, by using the same uniform rank. Take the conditional mean of that variable given $Y$. It is a Borel function of $Y$, hence an admissible control, with the same pairing and a smaller law in convex order. In Brownian time we use a continuous version of the martingale $Y$. Such a version follows by approximating $H$ by bounded continuous cylinder functions in $L^2$, using the Gaussian conditional expectations of the approximants and Doob's inequality.
+
+To prove~\eqref{W1} subtract $1/2$ from $Q_Y$ in the difference of the two pairings, using the equality of means. Then use $0\le Q_Y\le1$ and the one-dimensional identity $W_1(\nu,\mu)=\int_0^1|Q_\nu-Q_\mu|$. For this identity, integrate the indicator that a threshold lies between the two variables. The probability is at least the absolute difference of the two distribution functions, with equality at all thresholds in the increasing coupling.
+\end{proof}
+
+In the discrete problem let
+\[
+ S_N=\frac1D\sum_{i=1}^N(a-\one_{\{U_i\le a\}}),\qquad
+ \nu_N=\mathcal L((P-a)/\sigma).
+\]
+Write $R_N(\nu)=R(S_N,\nu)$ with past uniforms available. Providing an independent seed does not change this value. One can project every action onto the past uniforms by conditional expectation. Conditioning instead on all uniforms gives the same projected action by independence, so Jensen's inequality applies to the terminal cost as well.
+
+\begin{lemma}\label{reference}
+The virtual excess satisfies
+\[
+ \left|E_{k,N}/D-R_N(\nu_N)\right|\le\frac1{2\sqrt D}.
+\]
+\end{lemma}
+
+\begin{proof}
+The transformation $X_i=(p_i-a)/\sigma$ identifies the two feasible sets, since domination forces $X_i$ to stay in the closed interval supporting $\nu_N$. The difference between $(k-\sum_i A_i)/D$ and $S_N-\mathcal I X$ is a sum of martingale differences. Its second moment is at most
+\[
+ \frac1{D^2}\sum_i\E|p_i-a|
+ \le\frac{N\sigma}{D^2}=\frac1D ,
+\]
+using $\av X^2\le N/(N+1)$. Indeed on a single draw the two indicators differ just on an interval of length $|p_i-a|$. Both terminal variables have mean zero, so the difference in expected positive parts is bounded by half the $L^1$ distance. Now use equality of the mean shortfall and mean excess.
+\end{proof}
+
+\begin{lemma}[Blocking]\label{block}
+Partition time into consecutive blocks of lengths $\theta_j$ in time units of total mass one. Put $\theta=\max_j\theta_j$. Restricting the controls to be constant on each block and measurable at its beginning increases~\eqref{generic} by at most $\sqrt{\theta\int x^2\nu(\dd x)}/2$.
+
+Suppose in addition that $S$ is the sum of centered block increments. Each increment is measurable at the end of its block. At the beginning of each block the current and future increments are jointly independent of the information then available. In the restricted problem only past increments need be observed. For two such models with the same block lengths and target, independently couple the two increments within each block across the models. If $e_j$ is the $L^2$ distance in block $j$, the two restricted values differ by at most $\tfrac12(\sum_j e_j^2)^{1/2}$.
+\end{lemma}
+
+\begin{proof}
+Replace the block average by its conditional expectation at the beginning. This decreases dispersion in convex order. The errors in the block integrals are martingale differences with total second moment at most $\theta\av X^2$ by Cauchy--Schwarz on each block. The first assertion follows as in Lemma~\ref{reference}.
+
+Next condition each action on the past block increments. Its conditional expectation given all block increments is the same. Jensen's inequality proves the claimed reduction. For the comparison, transport any restricted control to the other model by conditioning on the new past increments in the joint coupling. Again this equals conditioning on all new increments, since the pairs are independent between blocks. The two endpoints differ by a centered sum of independent variables with squared norm $\sum_j e_j^2$. Using the old actions with the new endpoint costs at most half that norm in expectation of positive part, and the conditional projection can only improve this bound. Interchange the models for the reverse direction.
+\end{proof}
+
+\begin{remark}
+Observing the increments on time matters. For two equal blocks let the increments be $\xi,\eta/4$ with independent fair signs, and take the target uniform on $\{-2,2\}$. If both signs are hidden until the end and the earlier information is trivial, the average action is zero by the pooled mean. The value is $1/2$. If $\xi$ is seen halfway through, the feasible actions $0,2\xi$ give cost $1/8$. Thus identical increments and the independence condition alone would not suffice.
+\end{remark}
+\section{Normal approximation and the error bound}\label{normal}
+
+We record the estimates needed for Lemma~\ref{block}. They use the one-dimensional relation between a Stein kernel and normal transport. For general bounds in terms of Stein discrepancy see Ledoux, Nourdin and Peccati~\cite{lnp}.
+
+\begin{lemma}\label{stein}
+Let $X$ be centered with a bounded interval of support and a density $f$ positive and piecewise continuous inside that interval, locally bounded above and away from zero there. Put
+\[
+ \tau(x)=\frac{\int_x^\infty y f(y)\dd y}{f(x)}.
+\]
+Then
+\[
+ W_2^2(\mathcal L(X),\gamma)
+ \le\E(\sqrt{\tau(X)}-1)^2\le\E(\tau(X)-1)^2 .
+\]
+\end{lemma}
+
+\begin{proof}
+Write $T=\Phi^{-1}\circ F_X$, so $T(X)$ has law $\gamma$. The map $T$ and its inverse are locally absolutely continuous on the interiors of their domains. Integration by parts in the two coordinates gives
+\[
+ \E[XT(X)]=\E[\tau(X)T'(X)]=\E[1/T'(X)].
+\]
+For the first identity truncate $T$ at $\pm L$ and let $L$ increase, using monotone convergence for the nonnegative derivative term. The primitive $\tau f$ vanishes at both ends by centering. The last identity is Gaussian integration by parts for the bounded increasing map $T^{-1}$, first on compact intervals. Also $\E\tau(X)=\E X^2$ by the same identity with test function $x$. The arithmetic-geometric mean inequality on the two derivative terms gives $\E[XT(X)]\ge\E\sqrt{\tau(X)}$. Expanding $\E(X-T(X))^2$ proves the first bound. The second follows by factoring $\tau-1$.
+\end{proof}
+
+\begin{lemma}\label{couplings}
+For the standardized beta variable and for $B\sim\Bin(r,a)$ of variance $v=ra(1-a)$ we have
+\begin{equation}\label{twows}
+ W_2(\nu_N,\gamma)\le1/D,\qquad
+ W_2(\mathcal L(B-ra),\mathcal N(0,v))\le1 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The kernel for $X=(P-a)/\sigma$ is $P(1-P)/(a(1-a))$, by differentiation of the beta density times $p(1-p)$. Hence $|\tau-1|\le|X|/D$ and $\E X^2=N/(N+1)$.
+
+For $v<1/5$ use independent variables in the second comparison. Otherwise take $U$ uniform on $[-1/2,1/2]$ and independent of $B$. The kernel for $B+U-ra$ at $i+u-ra$ is
+\[
+ v+(1/2-a-u)(i-ra)+1/8-u^2/2.
+\]
+Indeed the contribution of bins above $i$ to the numerator is $a(r-i)\PP(B=i)$, by telescoping the binomial masses. The remaining contribution divided by $\PP(B=i)$ is $(1/2-u)(i-ra)+1/8-u^2/2$. Consequently the squared distance of the kernel from $v$, in expectation, is at most $v/3+1/120$. Apply Lemma~\ref{stein} after division of the variable by $\sqrt v$, which divides its kernel by $v$. Including the error from $U$ gives the bound
+\[
+ \frac1{\sqrt{12}}+\sqrt{\frac13+\frac1{120v}}<1 .\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of the approximation in Theorem~\ref{main}]
+Take $J=\lfloor D\rfloor$ blocks with sizes differing by at most one draw. Use Lemma~\ref{block} for $R_N(\gamma)$ and~\eqref{defk}. Since $N\ge4D^2$,
+\[
+ \theta\le J^{-1}+N^{-1}\le 1.2^2/D\qquad(D\ge4).
+\]
+The centered sum of the reference indicators in a block, divided by $D$ and with sign reversed, has variance equal to the block length. By~\eqref{twows} it can be coupled to the corresponding Brownian increment with $L^2$ error at most $1/D$. The two restrictions to blocks both increase the respective values by numbers in $[0,\sqrt\theta/2]$. Their difference in absolute value is therefore at most $\sqrt\theta/2$. Thus
+\begin{equation}\label{totalblock}
+ |R_N(\gamma)-\kappa|\le\frac{\sqrt\theta}2+
+                    \frac{\sqrt J}{2D}\le\frac{1.1}{\sqrt D}.
+\end{equation}
+By~\eqref{W1} and~\eqref{twows}, the change from target $\gamma$ to $\nu_N$ costs at most $1/(2D)$. Lemma~\ref{reference} adds at most $1/(2\sqrt D)$. The resulting two-sided error is at most $1.85/\sqrt D$. Proposition~\ref{virtual} adds a one-sided error at most $1/\sqrt D$, proving~\eqref{first}. Taking $N\to\infty$ at each sufficiently large fixed $k$ gives~\eqref{beta}, since $D\to\sqrt k$.
+\end{proof}
+
+\begin{proposition}\label{compute}
+For each positive integer $r$ there is a rational linear program of explicitly given finite size whose value differs from $\kappa$ by at most $5/(2r)$.
+\end{proposition}
+\begin{proof}
+Let $\mu_r$ be the law of a sum of $r^2$ independent fair signs divided by $r$. By~\eqref{twows} with $a=1/2$, $W_2(\mu_r,\gamma)\le2/r$. Use $r^2$ Brownian blocks of equal length and replace each increment by an independent copy of this variable divided by $r$. Lemma~\ref{block} bounds the total cost of blocking and coupling by $1/(2r)+1/r$. Replacing the target by $\mu_r$ costs at most $1/r$ by~\eqref{W1}.
+
+There are $(r^2+1)^j$ histories of length $j$, for $0\le j\le r^2$. Use one action variable at each nonterminal history. Give the variables pooled mean zero and bound their pooled calls at the $r^2+1$ atoms of $\mu_r$ by the corresponding target calls. These conditions suffice by convexity between knots and the mean and endpoint tests outside the range. For each call use an auxiliary variable at each action, bounded below by zero and the action minus the strike. At each terminal history bound a further variable below by zero and the endpoint minus the average action on the path. Minimize the probability-weighted sum of these last variables. All coefficients are rational. This proves computability irrespective of the size of the programs.
+\end{proof}
+\section{Uniqueness and the pooled normal law}\label{unique}
+
+We prove Theorem~\ref{optimal}. The main issue is that the law of a conditional probability need not be diffuse. We first obtain an order relation by running two copies of the optimization problem with the same future Brownian increments.
+
+\subsection{Terminal test and order}
+Fix an optimal control $X$ from Lemma~\ref{support} and define
+\[
+ R_t=W_t-\int_0^t X_s\dd s .
+\]
+For every $t>0$ the law of $R_t$ has no atoms. Indeed for $0<d<t$ the variable $R_{t-d}+W_t-W_{t-d}$ has conditional density bounded by $(2\pi d)^{-1/2}$ given $\F_{t-d}$. The remaining drift divided by $\sqrt d$ has squared norm at most $\int_{t-d}^t\E X_s^2\dd s\to0$. For any $x$ bound the probability of $R_t=x$ by the probability that the first variable is within $\varepsilon\sqrt d$ of $x$, plus the probability that the drift exceeds this tolerance in absolute value. Let $d$ and then $\varepsilon$ decrease to zero.
+
+By the saddle inequalities every maximizing $H$ in~\eqref{dual} must attain the positive part for this $X$. It is uniquely $\one_{\{R_1>0\}}$. It is nonconstant since $\E R_1=0$ and $\PP(R_1=0)=0$. Put $Y_t=\E[H\mid\F_t]$, taking a continuous version. The pooled support of $Y$ is $[0,1]$ by continuity, since $Y_0$ is deterministic in $(0,1)$ and both endpoints have positive probability at time one.
+
+For each $0<t<1$ we have $0<Y_t<1$ almost surely. To see this take an event of positive probability in $\F_t$ on which $|R_t|\le K$. Put $l=1-t$ and choose $l/2<\alpha<1/2$. Jensen's inequality and the pooled constraint give
+\[
+ \E\exp\left(\frac{\alpha}{l^2}
+             \left(\int_t^1 X_s\dd s\right)^2\right)
+ \le l^{-1}\int e^{\alpha x^2}\gamma(\dd x)<\infty .
+\]
+Thus the probability that the remaining drift exceeds $z$ in absolute value is $O(\exp(-\alpha z^2/l^2))$. On the given event either specified tail of the future Brownian increment beyond $K+z$ has probability equal to the probability of the event times the corresponding Gaussian tail. This dominates the drift bound for large $z$ since $\alpha/l^2>1/(2l)$. Both terminal signs therefore occur on the event with positive probability. Intersecting possible events of conditional probability zero or one with $\{|R_t|\le K\}$ proves the assertion.
+
+Equality holds in the support calculation of Lemma~\ref{support}. Consequently for almost every $0<v<1$ there is equality in~\eqref{hinge} with $q=q(v)=\Phi^{-1}(F_Y(v))$. The strike is finite by full support. Equality in the pointwise positive-part bound implies
+\begin{equation}\label{order}
+ Y>v\ \Longrightarrow\ X\ge q(v),\qquad
+ Y<v\ \Longrightarrow\ X\le q(v)
+\end{equation}
+outside a pooled null set. Fix a countable dense set of such $v$, so the implications hold simultaneously. In particular $X$ is bounded by a deterministic constant on each closed interior strip of $Y$, up to a pooled null set. Two pairs satisfying~\eqref{order} obey $(X^1-X^2)(Y^1-Y^2)\ge0$.
+
+\begin{lemma}\label{common}
+At every deterministic $0\le t<1$ the support of the joint law of $(R_t,Y_t)$ is monotone, in the sense that any two points $(r,y),(r',y')$ of the support satisfy $(r-r')(y-y')\ge0$.
+
+Take two independent Brownian pasts up to $t$ and use the same independent Brownian increments after $t$ for both continuations. On $\{Y_t^1=Y_t^2\}$ the two processes $Y^1,Y^2$ agree throughout $[t,1]$ almost surely.
+\end{lemma}
+\begin{proof}
+Each concatenated path has Wiener law, so one can evaluate the same processes on it, with null sets understood under the corresponding marginal law. With both pasts known, $Y^1,Y^2$ remain martingales from $t$ onward, since the common increments are fresh. Let $D_s'=R_s^1-R_s^2$, $M_s=Y_s^1-Y_s^2$. The Brownian terms cancel from the evolution of $D_s'$. Conditioning on both pasts gives
+\[
+ D_t'M_t=\E\left[D_1'M_1+
+     \int_t^1 (X_s^1-X_s^2)M_s\dd s\ \middle|\ \text{both pasts}\right].
+\]
+Indeed $M_s$ can be replaced by $M_1$ inside the conditional expectation. The two terms are nonnegative by the terminal test and~\eqref{order}. Independent sampling of the pasts now gives the support assertion, since a strict violation persists in open neighborhoods. If $M_t=0$, the terminal product vanishes almost surely on that event, which forces identical terminal signs. Conditional expectation and continuity then give identical martingales on the whole interval.
+\end{proof}
+
+\subsection{Exclusion of atoms}
+Suppose $Y_t$ has an atom $y$ for a deterministic $0<t<1$. The preceding argument gives $0<y<1$. In the coupling of Lemma~\ref{common} condition on
+\begin{equation}\label{start}
+ Y_t^1=Y_t^2=y,\quad |R_t^i|\le K\ (i=1,2),\qquad R_t^2-R_t^1>\varepsilon ,
+\end{equation}
+where $K$ is sufficiently large and $\varepsilon>0$ sufficiently small to give positive probability. Such a choice is possible because $R_t$ has no atoms, even upon conditioning on $Y_t=y$. Denote the common continuing martingale by $Z$.
+
+\begin{lemma}\label{flat}
+On the conditional space~\eqref{start}, $Z$ remains equal to $y$ until $R^1$ and $R^2$ meet, or until time one if earlier.
+\end{lemma}
+\begin{proof}
+Fix rational $q$ and rational times $t<r<s<1$. Consider the event
+\[
+ R_u^1<q<R_u^2\qquad(r\le u\le s).
+\]
+If this has positive probability, condition further on just the strict inequalities at $r$. Make two independent copies of this conditioned pair, called $A$ and $B$. Stop at time $s$ or the first time either pair ceases to straddle $q$, whichever comes first. Call the stopping time $\tau$. Until $\tau$ we have $Z^A=Z^B$. Indeed at every rational time before exit both copies lie in the unconditional monotone support of Lemma~\ref{common}. Comparing the lower point of each pair with the upper point of the other gives equality. Continuity gives the assertion through the stopping time.
+
+The two bounded martingales on $[r,1]$ are independent, so their product is a martingale. By optional stopping,
+\[
+ \E (Z^A_\tau)^2=\E Z^A_\tau Z^B_\tau=\E Z^A_r Z^B_r=\E (Z^A_r)^2.
+\]
+Thus $Z^A$ is constant on $[r,\tau]$, by the martingale property and continuity. If copy $A$ could stay strictly straddled on $[r,s]$ and change there with positive probability, independence would allow copy $B$ to stay strictly straddled as well, a contradiction. This proves constancy for the original pair on the indicated event. Taking the countable collection of $q,r,s$ and using continuity yields local constancy throughout the open interval of separation starting at $t$. Continuity at its endpoints finishes the proof.
+\end{proof}
+
+By~\eqref{order} there is a deterministic $K'$ bounding $|X^1|,|X^2|$ almost everywhere in time while $Z=y$. The same null-set assertion holds on~\eqref{start} by absolute continuity. Thus separation persists for a deterministic time $d>0$ with $t+d<1$ and $(2K'+1)d<\varepsilon$, since the difference of the residuals has speed at most $2K'$ until meeting. On~\eqref{start} we have $Y_{t+d}^1=y$, and $R_{t+d}^1$ has unbounded support in both directions by the independent Brownian increment, the bounded initial value and the drift bound. Hence the unconditional support at $t+d$ contains points arbitrarily far in both directions at height $y$. Monotonicity forces $Y_{t+d}=y$ almost surely.
+
+The set of deterministic times when $Y$ is almost surely constant is closed by continuity, contains zero, and omits one. If its largest element were positive, the argument just given at that element would give a later one. This also rules out the constant time $t+d$ obtained from any interior atom. Thus there are no such atoms.
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{optimal}]
+Fubini's theorem shows that the pooled law is atomless. By full support its distribution function is strictly increasing. Taking dense limits in~\eqref{order} proves~\eqref{feedback}. It follows that $X$ has pooled law $\gamma$ and is determined by the unique test $H$. Every minimizing sequence converges weakly to $X$ by compactness and uniqueness. Its norms are at most one and the limit has norm one. Hence convergence is strong.
+\end{proof}
+\section{Putting the constraint at each time}\label{timewise}
+
+The pooling in~\eqref{defk} comes from the allocation of thresholds to visits. The following variant illustrates the cost of imposing the same constraint at each time.
+
+\begin{proposition}\label{linear}
+If $\mathcal L(X_t)\cx\gamma$ is required for almost every $t$, the minimum in~\eqref{defk} becomes
+\[
+ \frac{1-c}{2\sqrt{2\pi}}>0.18,\qquad c-\log c=3,\quad 0<c<1 .
+\]
+\end{proposition}
+\begin{proof}
+Define $r(t)$ by inverting
+\[
+ t=\tfrac12(\log(r/c)+c/r-1),\qquad c\le r\le1 .
+\]
+The right side increases from zero to one. Direct differentiation gives
+\[
+ A(t)=\int_0^t r(s)^2\dd s=\frac{(r(t)-c)^2}4,\qquad
+ \int_s^1\frac{\dd t}{\sqrt{A(t)}}=\frac1{r(s)}-1 .
+\]
+Let $L_t=\int_0^t r(s)\dd W_s$ and use $X_t=L_t/\sqrt{A(t)}$ for $t>0$. Each such action is standard normal. The second identity gives $W_1-\mathcal I X=L_1$ by interchanging integrals. This interchange holds in $L^2$ since the stochastic integrands at time $t$ have norm one and the Wiener integral is an isometry.
+
+For $H=\one_{\{L_1>0\}}$ the conditional probability at each $0<t<1$ is a strictly increasing function of $L_t$ by Gaussian conditioning. The chosen action consequently maximizes the pairing at that time, by the argument of~\eqref{hinge}. The test $H$ also attains the positive part for our control, proving optimality. The value is $\sqrt{A(1)/(2\pi)}$. Finally $c<1/16$ since $1/16+\log16<3$, and $\pi<22/7$ gives the stated strict bound.
+\end{proof}
+
+\section{Consequences for changes of horizon}\label{horizon}
+
+First consider a growing range of rejection budgets at the same capacity. With $D_m'=\sqrt{km/(k+m)}$ and $D_0'=0$, put
+\[
+ g_m=\frac{m(k+m-1)}{D_m'}(v_{k,k+m-1}-v_{k,k+m}),\qquad
+ d_m=D_m'-D_{m-1}'.
+\]
+This is the normalization of the adjacent drop used in~\cite{bulk}.
+
+\begin{corollary}\label{cesaro}
+For all integers $0\le l<b$,
+\begin{equation}\label{average}
+ \left|\sum_{m=l+1}^b d_mg_m-\frac{\kappa}2(D_b'-D_l')\right|
+ \le 3\sqrt{D_b'} .
+\end{equation}
+Hence the average of $g_m$ with weights $d_m$ tends to $\kappa/2$ whenever $(D_b'-D_l')/\sqrt{D_b'}\to\infty$.
+\end{corollary}
+\begin{proof}
+Write $C_m=k(1-v_{k,k+m})$ and $E_m=C_m-\kappa D_m'$. Then
+\[
+ -1.85\sqrt{D_m'}\le E_m\le2.85\sqrt{D_m'}
+\]
+for every $m\ge0$. For $D_m'\ge4$ this follows from Theorem~\ref{main}. For smaller $D_m'$ use~\eqref{bracket} and $0\le C_m\le D_m'/2$ if $m\ge2$. For $m=1$ taking $k$ fixed observations gives $C_1\le k/(k+1)=(D_1')^2\le1$, and $C_0=0$.
+
+Put $h_m=(1+D_{m-1}'/D_m')^{-1}$. Subtraction of the squares gives
+\[
+ d_mg_m=h_m(C_m-C_{m-1}),\qquad
+ \left(\frac{D_{m-1}'}{D_m'}\right)^2=1-\frac{k}{m(k+m-1)} .
+\]
+In particular $h_m$ decreases from one to $1/2$. Summation by parts gives
+\[
+ \sum_{m=l+1}^b h_m(E_m-E_{m-1})
+ =h_b E_b+\sum_{m=l+1}^{b-1}(h_m-h_{m+1})E_m-h_{l+1}E_l .
+\]
+The nonnegative coefficients sum to $h_{l+1}\le1$. For $l=0$ the last term vanishes, giving an absolute bound $2.85\sqrt{D_b'}$. For $l\ge1$ we get the same bound since $4.7h_{l+1}\le4.7(2-\sqrt2)<2.85$. Also $0\le h_m-1/2\le1/(2m)$ and $d_m\le D_m'/m\le1/\sqrt m$ by the second identity. Since $\sum_{m\ge1}m^{-3/2}\le3$, we have
+\[
+ 0\le\kappa\sum_{m=l+1}^b (h_m-1/2)d_m
+ \le\frac\kappa2\min(D_b',3)
+ \le\frac{\kappa\sqrt3}2\sqrt{D_b'}<0.15\sqrt{D_b'}.
+\]
+Combining these inequalities proves~\eqref{average} without using the signs of the individual drops.
+\end{proof}
+
+The next comparison takes the horizon limit first. We give the details because the normalization of an optimizing law enters the first inverse-horizon coefficient.
+
+\subsection{Compact minimizers}
+Use the compact model of~\cite[Section~2]{expansion}. The mean per draw is one. Each observation has a body $L$ supported on $[0,N]$ and there is an additional amount $c\ge0$ with $\E L+c=1$. The prophet receives $Nc$ in addition to the top-$k$ sum of the body. The online rule receives $c$ at each live visit. Write
+\[
+ J(x)=c+\int_0^x f(s)\dd s,\qquad B=\E J(P)
+\]
+with $f$ an upper quantile of $L$. Thus $J(1)=1$ and $B$ is the compact prophet reward divided by $N$. These conventions include a limiting amount of mean carried by very rare large observations. By~\cite[Lemma~2.1]{expansion} a minimum exists and its ratio is $r=v_{k,N}$. In the argument below it suffices that a chosen pair has this ratio.
+
+\begin{lemma}\label{tightB}
+For all such minimizers, uniformly in $N\ge k+2$ as $k\to\infty$,
+\[
+ 1-B=O\left(\sqrt{(\log k)/k}\right).
+\]
+\end{lemma}
+\begin{proof}
+Use the exact threshold policy from Lemma~\ref{allocation} on the compact model. Its expected reward is $Nr B$, since its live thresholds have intensity $Nr\,\mathcal L(P)$, and is therefore optimal. At a live visit with $i$ observations including the current one and $j$ slots, let
+\[
+ d=V_{i-1,j}-V_{i-1,j-1}
+\]
+be the compact online marginal value of a slot for the remaining observations, writing time first in these subscripts. The chosen cutoff maximizes $J(x)-dx$ almost surely. Otherwise the accumulated Bellman slack would be positive, contradicting optimality. We have
+\begin{equation}\label{price}
+ 0\le d\le V_{i-1,j}/j\le(i-1)/j .
+\end{equation}
+Indeed simulate the $j$-slot rule while dropping the acceptance whose ordinal is chosen uniformly from $1,\ldots,j$. The resulting policy with $j-1$ slots retains a fraction $1-1/j$ of the expected body reward. At a simulated live visit it can have run out of slots only if exactly $j-1$ acceptances precede that visit and the omitted ordinal is $j$. This also bounds the expected loss of live bonuses by a fraction $1/j$. Finally, the per-draw expected reward is at most one.
+
+Let $F$ be the number of visits on a path at which $j\ge i\ge1$. They form a terminal suffix if any. There are on average $k-Nr\E P=C$ slots left over. On paths with unused slots the process must have reached $j=i$ and the number of unused slots equals the rejections on this suffix. Thus $\E F\ge C$. On any path with $F>0$ all earlier visits are live, with at least $F$ slots, and on the suffix $d=0$.
+
+Fix $a\le x<1$ and $0<y<J'_+(x)$. By concavity $y\le1/x\le N/k$. Every visit with $d\le y$ uses a cutoff at least $x$. On a path with $F>0$ there are at least $yF$ such visits, since all those with $i\le 1+yF$ qualify by~\eqref{price} or by $d=0$, and $yF\le N$. The expected number of cutoffs at least $x$ is $Nr\PP(P\ge x)$. Taking $y$ up to $J'_+(x)$ and integrating in $x$ yields, for $C>0$,
+\begin{equation}\label{Jtail}
+ 1-J(x)\le\frac{N}{C}\E(P-x)_+ .
+\end{equation}
+
+Put $w=\sqrt{2\log k/k}$ and $x=a(1+w)$. If $x\ge1$, $B\ge a$ since $J(p)\ge p$, so the result follows. Otherwise $m>kw$, hence $D\to\infty$ uniformly in this range and $C\ge1$ for all sufficiently large $k$ by Theorem~\ref{main}. If $G_N$ is an independent unit-rate gamma variable of shape $N$, the product $P G_N$ has the unit-rate gamma law of shape $k$ by change of variables in the joint density. Consequently $NP\cx\mathcal L(P G_N)$ by conditional expectation. With $\lambda=w/(1+w)$ use $s_+\le e^{\lambda s}/(e\lambda)$ to get
+\[
+ N\E(P-x)_+
+ \le\frac{1+w}{e w}\exp\{-k(w-\log(1+w))\}
+ =O(1/(kw)).
+\]
+Here $kw^3=o(1)$. By concavity again,
+\[
+ B\ge J(x)\left(1-\frac{\E(x-P)_+}{x}\right)
+ \ge J(x)\left(1-\frac{x-a+\sigma/2}{x}\right).
+\]
+Since $\sigma/a\le1/\sqrt k$,~\eqref{Jtail} proves the claim.
+\end{proof}
+
+\begin{corollary}\label{iterated}
+One has
+\[
+ \lim_{k\to\infty}\lim_{N\to\infty}
+       \frac{N(v_{k,N}-\beta_k)}{\sqrt k}=\frac\kappa2 .
+\]
+\end{corollary}
+\begin{proof}
+By~\cite[Theorem~1.3]{expansion} at fixed $k$ the mean-normalized compact minimizers have $B\to P_k>0$ independently of their choice, and the inner limit is $\sqrt k(1-\beta_k)/(2P_k)$. Lemma~\ref{tightB} gives $P_k\to1$. Apply~\eqref{beta}.
+\end{proof}
+\section{Two certificates for the constant}\label{numerics}
+
+We now prove~\eqref{bracket}. The finite decimal constants below denote rationals. The computations use the ancillary files \texttt{normal.py}, \texttt{lower.py}, \texttt{upper.py} and \texttt{controller.json}. Only the upper bound uses the table. No optimality property of its entries is needed.
+
+\subsection{A lower bound from a time change}
+The following test generalizes the single-parameter choice in~\cite[Section~7]{growing}. Write $Q(z)=1-\Phi(z)$ and use five pairs $(h,w_h)$ as follows.
+\[
+\begin{array}{c|rrrrr}
+ h & 1/2&6/5&2&3&4\\ \hline
+ 1000 w_h &-12&-50&473&237&352
+\end{array}
+\]
+Define
+\begin{equation}\label{rho}
+ t(r)=\sum_h w_h\frac{h^2r}{1+(h^2-1)r},\qquad
+ \rho(r)=t'(r)=\sum_h\frac{w_h h^2}{(1+(h^2-1)r)^2}.
+\end{equation}
+Although two coefficients are negative, $t$ increases from zero to one. In fact $\rho(1)>0$ and $\rho$ is decreasing. The only positive contribution to $\rho'$ is from $h=6/5$, dominated by that from $h=2$ since
+\[
+ 50(6/5)^2((6/5)^2-1)<473\cdot4\cdot3/4^3.
+\]
+Put $f(t(r))=1/\sqrt{\rho(r)}$. Take $H=\one_{\{\int_0^1 f\dd W>0\}}$, and let $Y$ be its conditional probability process. The variance of the integral up to $t(r)$ is $r$. By normal regression,
+\begin{equation}\label{gain}
+ \E[HW_1]=\phi(0)\int_0^1\sqrt{\rho(r)}\dd r .
+\end{equation}
+
+Let $U=|Y-1/2|$ in the pooled distribution, $u(z)=\Phi(z)-1/2$ and $A(z)=\av(U-u(z))_+$ for $z\ge0$. Then
+\begin{align}
+ \po(U>u(z))&=\sum_h w_h\left(1-\frac{hz Q(hz)}{\phi(hz)}\right),\label{surv}\\
+ A(z)&=\sum_h w_h\frac{h\phi(z)Q(hz)/\phi(hz)-Q(z)}{h^2-1}.\label{stoploss}
+\end{align}
+Indeed at time $t(r)$ the conditional probability has law $\Phi(G\sqrt{r/(1-r)})$ for $G\sim\gamma$. Conditional on $G$ the inequality is $r>z^2/(G^2+z^2)$. Integrating against~\eqref{rho} gives a signed combination of $\E[G^2/(G^2+h^2z^2)]$. For $b>0$,
+\[
+ \E\frac{1}{G^2+b^2}
+ =\int_0^\infty\frac{e^{-b^2s}}{\sqrt{1+2s}}\dd s=\frac{Q(b)}{b\phi(b)}
+\]
+by the substitution $y=b\sqrt{1+2s}$. This proves~\eqref{surv}, including $z=0$ by continuity. The right side of~\eqref{stoploss} tends to zero at infinity and differentiates to $-\phi(z)\po(U>u(z))$.
+
+For any coupling of $G\sim\gamma$ and the pooled $Y$,
+\[
+ \E[GY]\le \E[|G|U]=\int_0^{1/2}\E[|G|\one_{\{U>v\}}]\dd v .
+\]
+On $[u(z),u(z')]$, $z'\ge z$, any $q\ge0$ gives an upper bound on this integral over the interval of
+\begin{equation}\label{charge}
+ 2(u(z')-u(z))(\phi(q)-qQ(q))+q(A(z)-A(z')).
+\end{equation}
+This follows by bounding $|G|$ by $q+(|G|-q)_+$. Here $u(\infty)=1/2$ and $A(\infty)=0$.
+
+The calculation in \texttt{lower.py} uses the knots $i/128$, $0\le i\le384$, and infinity. In each finite interval it selects a strike by a binary search on multiples of $1/1000$ between zero and four, using the midpoint survival in~\eqref{surv} as a proposal for $2Q(q)$. It uses $q=2.9$ in the last interval. Only nonnegativity of the proposed strikes matters for~\eqref{charge}. For~\eqref{gain} it divides $[0,1]$ into $1024$ equal intervals $[l,r]$. If $0<L\le\sqrt{\rho(r)}\le\sqrt{\rho(l)}\le U'$, the secant inequality gives
+\[
+ \int_l^r\sqrt{\rho(v)}\dd v\ \ge\
+ \frac{t(r)-t(l)+(r-l)LU'}{L+U'} .
+\]
+The resulting lower bound on~\eqref{gain} is at least $0.3330644621$ and the sum of the upper bounds~\eqref{charge} is at most $0.1776996820$. Their difference is strictly greater than $3107/20000$. The dual formula~\eqref{dual} proves the lower half of~\eqref{bracket}.
+
+\subsection{A criterion for the upper bound}
+A rounded control need not itself be feasible in~\eqref{defk}. We use the following consequence of the dual.
+
+\begin{lemma}\label{approx}
+Let $X$ be a bounded progressive control, possibly using independent auxiliary randomness. Suppose for all $q\in\R$,
+\[
+ \av(X-q)_+\le \E(G-q)_++\epsilon,\qquad G\sim\gamma .
+\]
+If $S$ is integrable on the extended space and
+$\E[S\mid\F_1]=\E[W_1-\mathcal I X\mid\F_1]$, conditioning only on the Brownian path, then
+\[
+ \kappa\le\E S_++\epsilon .
+\]
+\end{lemma}
+\begin{proof}
+For each Brownian terminal test $H$ and its process $Y$, the estimate~\eqref{hinge} with an extra $\epsilon$ gives
+$\av XY\le\int_0^1\Phi^{-1}Q_Y+\epsilon$. The identity $\av XY=\E[H\mathcal I X]$ holds by independence of the auxiliary randomness. Now use $\E[H(W_1-\mathcal I X)]=\E HS\le\E S_+$ in~\eqref{dual}.
+\end{proof}
+
+\subsection{The rounded process}
+Let $B=M=512$. Use $B$ equal blocks and states in $M^{-1}\mathbb Z$, starting at zero. At the beginning of block $i$ the state $s$ prescribes an action $x_i(s)$ throughout that block. On $[0,5]$ this is linear interpolation of row $i$ of the table divided by $10000$, at the $321$ points $j/64$, $0\le j\le320$. Extend by the endpoint value beyond five and use odd symmetry for negative states. Each row starts at zero and takes values in $[0,4]$ after rescaling.
+
+Round $s-x_i(s)/B$ to the two surrounding lattice points with probabilities giving that same conditional mean. Round the Brownian increment of the block to the same lattice, independently given the increment and preceding history, again preserving its conditional mean. Add the two rounded values for the new state. The process is defined at all states and for all increments, including those outside the finite calculation. Its state and action distributions are symmetric. Write $X$ for the resulting control and $S$ for the terminal state. Then
+\[
+ S=W_1-\mathcal I X+\text{sum of rounding errors},\qquad
+ |S-W_1|\le4+2B/M=6 .
+\]
+Each error has conditional mean zero even given the full Brownian path and all earlier auxiliary draws, by using fresh independent uniforms. Thus the conditional requirement in Lemma~\ref{approx} holds, including when later actions depend on earlier errors.
+
+\subsection{Lower enclosures of the masses}
+The checker \texttt{upper.py} works in lattice units and uses masses in multiples of $D_0^{-1}=10^{-23}$. It retains a submeasure on the sites $-2560,\ldots,2560$. For the rounded noise let
+\[
+ K_v(t)=\E(\sqrt vG-t)_+,\qquad v=M^2/B.
+\]
+The probability of site $j$ is $K_v(j-1)+K_v(j+1)-2K_v(j)$, since conditional stochastic rounding gives the triangular hat centered at $j$. Use symmetry and $K_v(-1)=1+K_v(1)$ at zero. The program takes nonnegative lower bounds rounded down on $|j|\le214$, using zero elsewhere.
+
+At each retained site the drift rounding uses rational probabilities. Both outgoing masses are rounded down. Convolving with the retained independent noise and rounding down once more gives the next submeasure after discarding off-grid sites. By positivity every resulting site mass is a lower bound. The convolution is integer multiplication in base $10^{48}$ with a fixed number of digits for each coefficient. The sum of either integer array is at most $D_0$, so no coefficient exceeds $D_0^2=10^{46}$. The decimal precision covers the entire product and inexact multiplication raises an error.
+
+Let $\ell$ be the terminal missing probability. At all earlier times the missing probability is at most $\ell$ since retained mass can only decrease. Write $w_j$ for the retained terminal probabilities. For $q\ge0$ the pooled call of $X$ is bounded by the corresponding sum over retained action probabilities plus $2\ell$. Indeed the missing measure is symmetric, and the absolute action is at most four. By symmetry the difference from the normal call is even as a function of $q$.
+
+The arithmetic gives the following inequalities.
+\begin{align*}
+ \ell&<10^{-10},&
+ \sum_{j>0} (j/M)w_j&<0.157467,\\
+ \av(X-q)_+-K_1(q)&<0.000017
+       &&(q=0,0.01,\ldots,4).
+\end{align*}
+For intervening strikes use convexity of the action call and $K_1''=\phi<0.4$. Linear interpolation of the normal call costs at most $0.4(0.01)^2/8=0.000005$. For $q\ge4$ the action call is zero. On the missing terminal mass use $S_+\le12+(W_1-6)_+$. More explicitly, weight the actual paths by the missing fraction of their terminal site, taking weight zero at sites of probability zero. This gives an expectation at most $12\ell+K_1(6)$ on the missing part. The check gives $K_1(6)<10^{-9}$. Lemma~\ref{approx} now yields
+\[
+ \kappa<0.157467+0.000017+0.000005+12\cdot10^{-10}+10^{-9}<63/400.
+\]
+
+\subsection{Enclosing the normal integrals}
+For clarity we specify the elementary enclosures in \texttt{normal.py}. Put $x=t^2/v$ for $t\ge0$. Write $b=\sqrt{v/(2\pi)}\,e^{-x/2}$. The formulas used are
+\begin{equation}\label{series}
+ Q(t/\sqrt v)=\frac12-\frac{tb}{v}
+      \sum_{i\ge0}\frac{x^i}{(2i+1)!!},\qquad
+ K_v(t)=b-tQ(t/\sqrt v).
+\end{equation}
+The first identity follows by differentiating the product of the series with $te^{-x/2}$ and using its value at zero. For the exponential in the denominator of $b$ use the positive series with denominators $(2i)!!$. Both series run through $i=360$ with $0\le x\le196$. The next and later ratios are at most $1/2$, so adding the last upper term bounds the whole remaining tail. Each term is rounded outwards with $124$ decimal places, starting from one, using integer multiplication and division. Square roots use integer square roots at the same precision. Machin's identity $\pi=16\arctan(1/5)-4\arctan(1/239)$ and the alternating series through degree $197$, with the next term for the opposite bound, enclose $\pi$. The outputs in~\eqref{series} and $b$ are rounded outwards to $66$ decimal places. Division by the density at $hz$ in~\eqref{surv}--\eqref{stoploss} uses a checked positive lower endpoint. Each signed coefficient in~\eqref{stoploss} is handled by taking the minimum and maximum after multiplication. This completes the proof of Theorem~\ref{main}.
+\section{Verification and limitations}\label{verification}
+
+The bounds~\eqref{first} and~\eqref{vcomp} do not use the numerical certificates. In the extracted source package \texttt{python3 -I -B anc/lower.py} and \texttt{python3 -I -B anc/upper.py} check~\eqref{bracket} using the Python standard library. The latter reads the table from the same directory. The accompanying rational bounds apply to the full control, including missing mass. The numerical bounds give an interval for the optimum, without an assertion that either proposed test is optimal.
+
+The Lean project proves~\eqref{vcomp} for the binary trees of Proposition~\ref{virtual} and the transfer in Corollary~\ref{twohorizons}. In \texttt{Virtual.Plan} two functionals count live and exhausted cutoffs. The cost in \texttt{Virtual.records} is the first moment of the latter. The constraint \texttt{Virtual.Below} tests their sum against the beta measure of mass $N$ using continuous functions with affine supports on $[0,1]$. These are convex and include all affine and call tests, which determine convex order.
+
+Run \texttt{sh anc/verify.sh} with Lean~4.19.0 and the pinned dependencies. The proofs include calibration and the original infima with and without independent seeds. General policy projection, stochastic approximation, the Brownian results, the fixed-capacity expansion and the numerical certificates are outside the formalization.
+
+The error in~\eqref{first} does not determine a limit of individual normalized drops. Corollary~\ref{cesaro} concerns weighted averages and Corollary~\ref{iterated} uses the specified order of limits.
+
+\begin{thebibliography}{99}
+\bibitem{dualpaper}
+N. Abdul-Hadi, \emph{An exact threshold dual for multi-unit i.i.d.\ prophet inequalities}, \replay{threshold-duality/duality.pdf}{preprint}, revision 0eff0ba, 2026.
+\bibitem{moment}
+N. Abdul-Hadi, \emph{A fourth-degree bound for stopped binomial sums and a sharper i.i.d.\ prophet inequality}, \replay{stopped-moment/moment.pdf}{preprint}, revision 0eff0ba, 2026.
+\bibitem{growing}
+N. Abdul-Hadi, \emph{Horizon monotonicity for i.i.d.\ prophets with many selections and rejections}, \replay{growing-budgets/transfer.pdf}{preprint}, revision 0eff0ba, 2026.
+\bibitem{expansion}
+N. Abdul-Hadi, \emph{An inverse-horizon expansion and uniform comparisons for i.i.d.\ prophet inequalities}, \replay{horizon-expansion/comparison.pdf}{preprint}, revision 0eff0ba, 2026.
+\bibitem{bulk}
+N. Abdul-Hadi, \emph{A quantitative horizon comparison for i.i.d.\ prophets with large selection and rejection budgets}, \replay{large-budgets/bulk.pdf}{preprint}, revision 0eff0ba, 2026.
+\bibitem{all}
+N. Abdul-Hadi, \emph{Strict horizon monotonicity for the multi-unit i.i.d.\ prophet inequality}, \replay{monotonicity/monotonicity.pdf}{preprint}, revision 0eff0ba, 2026.
+\bibitem{bpv}
+J. Brustle, S. Perez-Salazar and V. Verdugo, \emph{Splitting guarantees for prophet inequalities via nonlinear systems}, Math. Oper. Res. \textbf{51} (2026), no.~2, 877--904. \href{https://doi.org/10.1287/moor.2024.0413}{doi:10.1287/moor.2024.0413}.
+\bibitem{ep}
+Evidence Press, \emph{Limits of online selection with a fixed number of choices}, \href{https://www.evidencepress.org/releases/iid-multiunit-prophet-limits/}{release and candidate manuscript}, 2026.
+\bibitem{fang}
+Y. Fang, \emph{The infinite horizon is worst for the two-choice i.i.d.\ prophet inequality}, \href{https://hexagonmath.org/pdf/2612.00548v1}{hexagon:2612.00548v1}, 2026.
+\bibitem{jmz}
+J. Jiang, W. Ma and J. Zhang, \emph{Tightness without counterexamples: A new approach and new results for prophet inequalities}, Math. Oper. Res. \textbf{51} (2026), no.~2, 956--987. \href{https://doi.org/10.1287/moor.2023.0221}{doi:10.1287/moor.2023.0221}.
+\bibitem{km}
+J. Kong and K. Murthy, \emph{Multiunit i.i.d.\ prophet inequalities via extreme value asymptotics}, \href{https://arxiv.org/abs/2602.18756v2}{arXiv:2602.18756v2}, 2026.
+\bibitem{lnp}
+M. Ledoux, I. Nourdin and G. Peccati, \emph{Stein's method, logarithmic Sobolev and transport inequalities}, Geom. Funct. Anal. \textbf{25} (2015), 256--306. \href{https://doi.org/10.1007/s00039-015-0312-0}{doi:10.1007/s00039-015-0312-0}.
+\bibitem{ordos}
+ORd\H{o}s Problems, \emph{Monotonicity in $T$ of the tight $k$-unit IID prophet ratio}, \href{https://ordos-problems.github.io/problems/kunit-prophet-iid-monotonicity-in-T.html}{Problem~58}, contributed by W. Ma.
+\bibitem{sion}
+M. Sion, \emph{On general minimax theorems}, Pacific J. Math. \textbf{8} (1958), 171--176. \href{https://doi.org/10.2140/pjm.1958.8.171}{doi:10.2140/pjm.1958.8.171}.
+\end{thebibliography}
+\end{document}

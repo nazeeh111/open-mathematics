@@ -1,6 +1,6 @@
 # Adjacent horizons in the IID multi-unit prophet inequality
 
-**ORdős Problem 58, 16 December 2026.** The [computer-assisted proof](monotonicity/monotonicity.pdf) and [sharper bound](stopped-moment/moment.pdf) give strict decrease for every integer $1\le k\le T$. Each horizon has its own infimum over known nonnegative i.i.d. laws of finite positive mean.
+**ORdős Problem 58, 17 December 2026.** The [computer-assisted proof](monotonicity/monotonicity.pdf) and [sharper bound](stopped-moment/moment.pdf) give strict decrease for every integer $1\le k\le T$. Each horizon has its own infimum over known nonnegative i.i.d. laws of finite positive mean.
 
 The unrestricted result is an author claim in an unrefereed preprint. Frontier's review concerns the [two-choice theorem](two-choice-kernel/) only. The [Lean proof of that theorem](monotonicity/lean/Prophet58/PairComplete.lean) covers the infimum over laws. Other formal results have their own verification records below. The general proof uses additional integer calculations outside Lean.
 
@@ -17,6 +17,14 @@ $$
 The [new proof](stopped-moment/) gives a strict lower bound on the longer-horizon loss and a direct dual comparison valid for every shorter law. Lean verifies these two ingredients. The [sharper uniform theorem](stopped-moment/review.md) uses the earlier estimates for the cost of deleting a draw. [LaTeX](stopped-moment/moment.tex) · [Source archive](stopped-moment/arxiv.tar.gz)
 
 The [verification record](monotonicity/review.md) distinguishes the analytic proof, exact computations, separate replays and [Lean results](monotonicity/lean/).
+
+When the numbers of selections and rejections both diverge, the [large-capacity paper](gaussian-limit/limit.pdf) gives a single leading constant. For $D=\sqrt{k(N-k)/N}\ge4$ the bounds are
+
+$$
+-1.85\sqrt D\le k(1-v_{k,N})-\kappa D\le2.85\sqrt D,\qquad 0.15535<\kappa<0.1575.
+$$
+
+The paper characterizes the optimizer, estimates weighted averages of adjacent drops and studies the large-capacity behavior of the fixed-capacity expansion. The [formal proof](monotonicity/lean/Prophet58/VirtualComplete.lean) covers the finite comparison used to reach the Brownian problem. [LaTeX](gaussian-limit/limit.tex) · [Source archive](gaussian-limit/arxiv.tar.gz) · [Reproduction](gaussian-limit/) · [Scope and verification](gaussian-limit/review.md)
 
 For **individual laws**, matching the expected top-$k$ sum and imposing an affine upper bound on the integrated quantile can force every output to have a strictly larger ratio. The [paper](individual-laws/transport.pdf) proves this for every pair $1\le k<n<N$, including a three-point output. The [Lean proof](monotonicity/lean/Prophet58/EnvelopeComplete.lean) establishes the obstruction for arbitrarily small perturbations. The paper also locates a sign transition for a second transformation when $n-k$ is of order $\sqrt{n\log n}$. These tests explain why replacing the calibrated policy comparison by a prescribed map on laws can fail. [LaTeX](individual-laws/transport.tex) · [Source archive](individual-laws/arxiv.tar.gz) · [Reproduction](individual-laws/) · [Verification](individual-laws/review.md)
 

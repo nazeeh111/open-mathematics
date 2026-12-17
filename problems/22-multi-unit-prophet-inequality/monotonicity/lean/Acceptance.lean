@@ -172,6 +172,17 @@ example (k n N : ℕ) (hk : 1 ≤ k) (hn : k < n) (hu : n < N) :
 #check CurveTransfer.actual
 #check CurveTransfer.no_map
 
+example (k N : ℕ) (hk : 1 ≤ k) (hn : k+2 ≤ N) :
+    let c := (k:ℝ)*(1-IID.ratioInf k N)
+    Virtual.excess k N ≤ c ∧ c ≤ Virtual.excess k N + Real.sqrt (Virtual.size k N) := by
+  have weak : k+1 ≤ N := by omega
+  fail_if_success exact (IID.virtual_loss hk weak).2
+  exact ⟨(IID.virtual_loss hk hn).2.1, (IID.virtual_loss hk hn).2.2.trans (min_le_right _ _)⟩
+
+#check IID.virtual_loss
+#check IID.virtual_seeded
+#check IID.virtual_change
+
 #check IID.moment_loss
 #check IID.moment_seeded
 #check IID.dual_every_law
@@ -778,3 +789,61 @@ example (k n N : ℕ) (hk : 1 ≤ k) (hn : k < n) (hu : n < N) :
 #print axioms Prophet58.CurveTransfer.individual_eq
 #print axioms Prophet58.CurveTransfer.actual
 #print axioms Prophet58.CurveTransfer.no_map
+
+#print axioms Prophet58.Virtual.zero_mass
+#print axioms Prophet58.Virtual.point_mass
+#print axioms Prophet58.Virtual.blend_mass
+#print axioms Prophet58.Virtual.node_mass
+#print axioms Prophet58.Virtual.total_mass
+#print axioms Prophet58.Virtual.Plan.mass
+#print axioms Prophet58.Virtual.Plan.length
+#print axioms Prophet58.Virtual.Mass.sub
+#print axioms Prophet58.Virtual.Mass.const
+#print axioms Prophet58.Virtual.Mass.mono
+#print axioms Prophet58.Virtual.Plan.uniform
+#print axioms Prophet58.Virtual.Plan.online_bound
+#print axioms Prophet58.Virtual.Plan.layers
+#print axioms Prophet58.Virtual.Plan.guarantee
+#print axioms Prophet58.Virtual.Units.sq_le
+#print axioms Prophet58.Virtual.Units.variance
+#print axioms Prophet58.Virtual.Units.slope
+#print axioms Prophet58.Virtual.Units.radius
+#print axioms Prophet58.Virtual.Units.range
+#print axioms Prophet58.Virtual.Mass.young
+#print axioms Prophet58.Virtual.truncate_sq
+#print axioms Prophet58.Virtual.included
+#print axioms Prophet58.Virtual.time_estimate
+#print axioms Prophet58.Virtual.center
+#print axioms Prophet58.Virtual.live_level
+#print axioms Prophet58.Virtual.Test.label
+#print axioms Prophet58.Virtual.affine_avg
+#print axioms Prophet58.Virtual.Test.pool
+#print axioms Prophet58.Virtual.id_test
+#print axioms Prophet58.Virtual.sq_test
+#print axioms Prophet58.Virtual.cut_test
+#print axioms Prophet58.Virtual.Below.mean
+#print axioms Prophet58.Virtual.Below.layers
+#print axioms Prophet58.Virtual.variance_beta
+#print axioms Prophet58.Virtual.extend_plan
+#print axioms Prophet58.Virtual.Plan.past_nonneg
+#print axioms Prophet58.Virtual.cost_record
+#print axioms Prophet58.Virtual.lower
+#print axioms Prophet58.Virtual.fixed_plan
+#print axioms Prophet58.Virtual.cap_le_slots
+#print axioms Prophet58.Virtual.fixed_guarantee
+#print axioms Prophet58.Virtual.plain_inequality
+#print axioms Prophet58.Virtual.spread_control
+#print axioms Prophet58.Virtual.static
+#print axioms Prophet58.Virtual.compatible
+#print axioms Prophet58.Virtual.bound_plan
+#print axioms Prophet58.Virtual.bound_record
+#print axioms Prophet58.Virtual.upper
+#print axioms Prophet58.Virtual.nonnegative
+#print axioms Prophet58.Virtual.comparison
+#print axioms Prophet58.Virtual.parameters
+#print axioms Prophet58.Virtual.exact_size
+#print axioms Prophet58.Virtual.exact_excess
+#print axioms Prophet58.Virtual.finite
+#print axioms Prophet58.IID.virtual_loss
+#print axioms Prophet58.IID.virtual_seeded
+#print axioms Prophet58.IID.virtual_change
