@@ -21,12 +21,16 @@ SEVEN = ("SevenTenA", "SevenTenB")
 TWO = "TwoFifteen"
 SIX = "SixEleven"
 FIVE = "FiveTwelve"
-CASES = SPLIT18 + EIGHT + SEVEN + (SIX, TWO, FIVE)
+SPARSE = {4: "FourThirteen", 3: "ThreeFourteen"}
+CASES = SPLIT18 + EIGHT + SEVEN + (SIX, TWO, FIVE) + tuple(SPARSE.values())
 
 
 @lru_cache(None)
-def records(m, depth=5):
+def records(m, depth=5, sparse=False):
     label = "7-5" if (m, depth) == (7, 5) else str(m)
+    if sparse:
+        require((m, depth) == (9, 5), "no sparse list at this width or depth")
+        label = "9-sparse"
     path = ROOT / f"proofs/cover{label}.txt"
     values = []
     for line in path.read_text(encoding="ascii").splitlines():
@@ -36,7 +40,7 @@ def records(m, depth=5):
         require(shape(m, "") <= set(row), "missing chain")
         values.append(frozenset(row))
     sizes = {(7, 3): 52, (7, 5): 2, (8, 5): 3, (9, 5): 201}
-    require(len(set(values)) == len(values) == sizes[m, depth], "invalid cover")
+    require(len(set(values)) == len(values) == (5739 if sparse else sizes[m, depth]), "invalid cover")
     return tuple(values)
 
 
@@ -52,6 +56,13 @@ def expand(words, n, width, low, dual):
 
 
 def alternatives(name):
+    if name in SPARSE.values():
+        a = next(k for k, tag in SPARSE.items() if tag == name)
+        tables = [expand(words, 9, 17-a, 2, dual) for dual in (0, 1)
+                  for words in records(9, sparse=True)]
+        require(len(tables) == len(set(map(frozenset, tables))) == 11478,
+                "wrong sparse test count")
+        return 17, a, shape(a, ""), tables
     if name in (SIX, FIVE, TWO):
         a = {SIX: 6, FIVE: 5, TWO: 2}[name]
         tables = [expand(words, 9, 17-a, 1, dual) for dual in (0, 1)
@@ -290,12 +301,20 @@ def instance(name):
         two(f, order)
     if name == FIVE:
         partner_costs(f, order, tables, choose)
+    if name in SPARSE.values():
+        # Leaving a free key at time six would require at least five pins.
+        require([x for x in order if x < a] == list(range(a)), "broken short chain")
+        cost = 6-a
+        for i in range(a):
+            f.add(*(f.edge(0, order.index(i), order.index(a+j-1))
+                    for j in range(cost, n-a-cost+2)))
     return f, order, len(left)*(len(base)+len(extra))
 
 
-def rebuild(binary, n, depth):
-    out = subprocess.check_output([str(binary), str(n), str(depth), str(n//2),
-                                   str(n//2)], text=True)
+def rebuild(binary, n, depth, limit=None):
+    k = n//2 if limit is None else limit
+    out = subprocess.check_output([str(binary), str(n), str(depth), str(k), str(k)],
+                                  text=True)
     stages, images = [], []
     for line in out.splitlines():
         label, *row = line.split()
@@ -306,21 +325,23 @@ def rebuild(binary, n, depth):
             images.append(frozenset(map(int, row)))
     require([s[0] for s in stages] == list(range(2, depth+1)), "missing layer")
     require(images and len(images) == stages[-1][-1], "missing images")
-    print(f"Width {n}, depth {depth}, generated, distinct, retained per layer",
+    print(f"Width {n}, depth {depth}, first two limits {k}, generated, distinct, retained per layer",
           stages, flush=True)
     return tuple(images)
 
 
-def brute(binary, n):
+def brute(binary, n, limit=None):
     # Every first matching, every second matching and every third matching.
     # Compare full word sets under all permutations and both polarities.
     levels = {frozenset(range(1 << n))}
     all_rows = list(matchings(range(n)))
     for length in range(1, 4):
-        levels = {frozenset(image_after(set(s), row)) for s in levels for row in all_rows}
+        rows = (all_rows if limit is None or length > 2
+                else [row for row in all_rows if len(row) <= limit])
+        levels = {frozenset(image_after(set(s), row)) for s in levels for row in rows}
         if length < 2:
             continue
-        reduced = rebuild(binary, n, length)
+        reduced = rebuild(binary, n, length, limit)
         require(set(reduced) <= levels, "unrealized control set")
         possible = set()
         for perm in permutations(range(n)):
@@ -342,11 +363,13 @@ def audit():
                         "-o", str(binary)], check=True)
         for n in (4, 5):
             brute(binary, n)
+            brute(binary, n, 1)
         for n, d in ((4, 3), (5, 5), (6, 5), (8, 6)):
             require(rebuild(binary, n, d) == (frozenset(shape(n, "")),),
                     "failed known sorting depth")
         for n, d in ((7, 3), (7, 5), (8, 5), (9, 5)):
             require(rebuild(binary, n, d) == records(n, d), "stored prefix list changed")
+        require(rebuild(binary, 9, 5, 2) == records(9, sparse=True), "wrong sparse cover")
     finally:
         binary.unlink(missing_ok=True)
     print("Small-prefix cover and controls passed.", flush=True)

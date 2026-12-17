@@ -5,7 +5,8 @@ sys.dont_write_bytecode = True
 
 import argparse
 from io import BytesIO
-import lzma
+import shutil
+import proofio
 from pathlib import Path
 import cells
 import catalogue
@@ -148,14 +149,30 @@ def generate(name):
     return f, order, count
 
 
-def verify_case(name):
+def verified_files(name, entry):
+    files = proofio.pieces(name)
+    require(proofio.digest(files) == entry[-1], f"compressed proof digest for {name}")
+    return files
+
+
+def verify_case(name, entry, progress=None):
+    files = verified_files(name, entry)
+    job = "proof-" + name
+    if progress and progress.done(job):
+        return
     f, order, count = generate(name)
+    data = count, f.variables, len(f.clauses)
     print(f"{name}: {count} word tests, {f.variables} variables, {len(f.clauses)} clauses",
           flush=True)
     print("Order (one-based):", *(i+1 for i in order), flush=True)
-    with lzma.open(ROOT / f"proofs/{name}.lrat.xz", "rb") as proof:
+    require(data == entry[:3] and proofio.dimacs_digest(f) == entry[-2],
+            f"formula differs from index for {name}")
+    with proofio.expanded(files) as proof:
         additions, hints = lrat.verify(f.clauses, f.variables, proof)
+    require((additions, hints) == entry[3:5], f"unexpected proof counts for {name}")
     print(f"{name}: verified empty clause after {additions} additions, {hints} hints", flush=True)
+    if progress:
+        progress.record(job)
 
 
 NAMES = (tuple(merging.CASES) + components.CASES + componentcuts.CASES +
@@ -273,12 +290,10 @@ def marks():
     marked.audit(third.catalogue(17))
 
 
-def proofs():
-    require(len(NAMES) == len(set(NAMES)), "duplicated case label")
-    require({p.name for p in (ROOT/"proofs").glob("*.lrat.xz")} ==
-            {name+".lrat.xz" for name in NAMES}, "mismatched proof inventory")
-    for name in NAMES:
-        verify_case(name)
+def proofs(names=NAMES, progress=None):
+    entries = proofio.inventory(NAMES)
+    for name in names:
+        verify_case(name, entries[name], progress)
 
 
 STAGES = {"basics": basics, "networks": networks, "openings": openings,
@@ -293,12 +308,15 @@ def main():
     options = parser.add_mutually_exclusive_group()
     options.add_argument("--list", action="store_true", help="list case names")
     options.add_argument("--dimacs", choices=NAMES, metavar="CASE", help="write just the CNF")
+    options.add_argument("--lrat", choices=NAMES, metavar="CASE", help="stream uncompressed LRAT")
     options.add_argument("--checks", action="store_true", help="skip clausal proofs")
     options.add_argument("--census", dest="stage", action="store_const", const="census",
                          help="only enumerate third layers")
     options.add_argument("--stage", choices=STAGES, help="one stage of the full replay")
     parser.add_argument("--skip-third", action="store_true",
                         help="use the supplied third-layer catalogues without regenerating them")
+    parser.add_argument("--resume", action="store_true",
+                        help="reuse completed local stages and refutations in .build/verified")
     args = parser.parse_args()
     if args.list:
         print(" ".join(NAMES))
@@ -306,23 +324,37 @@ def main():
     if args.dimacs:
         generate(args.dimacs)[0].dump(sys.stdout)
         return
+    if args.lrat:
+        entry = proofio.inventory(NAMES)[args.lrat]
+        with proofio.expanded(verified_files(args.lrat, entry)) as src:
+            shutil.copyfileobj(src, sys.stdout.buffer)
+        return
     if args.cases and (args.stage or args.checks or args.skip_third or
                        not set(args.cases) <= set(NAMES)):
         parser.error("use --list for valid case names and supply them without other flags")
     if args.stage and args.skip_third:
         parser.error("--stage and --skip-third cannot be combined")
     checker_tests()
+    proofio.controls()
+    progress = proofio.Progress() if args.resume else None
     if args.cases:
-        for name in args.cases:
-            verify_case(name)
+        proofs(args.cases, progress)
     else:
         for stage, function in STAGES.items():
             if args.stage and stage != args.stage:
                 continue
             if stage == "proofs" and args.checks or stage == "census" and args.skip_third:
                 continue
+            job = "stage-" + stage
+            if stage != "proofs" and progress and progress.done(job):
+                continue
             print("Starting", stage, flush=True)
-            function()
+            if stage == "proofs":
+                proofs(progress=progress)
+            else:
+                function()
+                if progress:
+                    progress.record(job)
             print("Passed", stage, flush=True)
     print("Selected checks passed. The unrestricted depth of 18 remains undecided here.")
 
