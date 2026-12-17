@@ -4,7 +4,7 @@ Each case has its own LRAT proof. The small lists used for
 these formulas are rebuilt by shortprefix.cpp in the families stage.
 """
 from functools import lru_cache
-from itertools import permutations
+from itertools import combinations, permutations
 from pathlib import Path
 import subprocess
 import tempfile
@@ -20,7 +20,8 @@ EIGHT = ("EightNineA", "EightNineB", "EightNineC")
 SEVEN = ("SevenTenA", "SevenTenB")
 TWO = "TwoFifteen"
 SIX = "SixEleven"
-CASES = SPLIT18 + EIGHT + SEVEN + (SIX, TWO)
+FIVE = "FiveTwelve"
+CASES = SPLIT18 + EIGHT + SEVEN + (SIX, TWO, FIVE)
 
 
 @lru_cache(None)
@@ -51,8 +52,8 @@ def expand(words, n, width, low, dual):
 
 
 def alternatives(name):
-    if name in (SIX, TWO):
-        a = 6 if name == SIX else 2
+    if name in (SIX, FIVE, TWO):
+        a = {SIX: 6, FIVE: 5, TWO: 2}[name]
         tables = [expand(words, 9, 17-a, 1, dual) for dual in (0, 1)
                   for words in records(9)]
         return 17, a, shape(a, ""), tables
@@ -151,6 +152,94 @@ def two(f, order):
                             ask((g, e, h), 3, z, *second[side][2*r+s])
 
 
+def partner_costs(f, order, tables, choose):
+    """Necessary rank intervals for the contacts in a 5+12 partition."""
+    n = len(order)
+    a, b = 5, 12
+    require(n == a+b and [x for x in order if x < a] == list(range(a)),
+            "wrong short chain")
+    path = reachable(f, n)
+
+    def labels():
+        ids = {k: f.var() for k in range(1, b+1)}
+        f.add(*ids.values())
+        for x, y in combinations(ids.values(), 2):
+            f.add(-x, -y)
+        return ids
+
+    # A word with j zeroes (ones) gives a forcing set of at most j
+    # zeroes (ones) for any position having the indicated value.
+    witnesses = {}
+    for flag, words in zip(choose, tables, strict=True):
+        for j in range(b):
+            for bit in (0, 1):
+                cost = min(x.bit_count() if bit else b-x.bit_count()
+                           for x in words if ((x >> j) & 1) == bit)
+                witnesses.setdefault((j, bit, cost), []).append(flag)
+    smaller = {}
+    for j in range(b):
+        for bit in (0, 1):
+            for s in range(1, b+1):
+                group = [flag for k in range(1, s) for flag in witnesses.get((j, bit, k), ())]
+                if group:
+                    v = f.var()
+                    smaller[j, bit, s] = v
+                    for flag in group:
+                        f.add(-flag, v)
+
+    def need(conditions, t, i, start, end):
+        for k in range(start, end+1):
+            f.add(*(-x for x in conditions), path[t, i, k])
+
+    forced = {}
+    for shift in range(6):
+        for size in (7, 8):
+            v = f.var()
+            forced[shift, size] = v
+            start = len(f.clauses)
+            forced_block(f, shift, size)
+            for k in range(start, len(f.clauses)):
+                f.clauses[k] = (-v, *f.clauses[k])
+        f.add(-forced[shift, 7], -forced[shift, 8])
+
+    for r in range(a):
+        i = order.index(r)
+        low, high = labels(), labels()
+        for u, x in low.items():
+            for v, y in high.items():
+                if u+v > b+1 or (u-1).bit_length()+(v-1).bit_length() > 5:
+                    f.add(-x, -y)
+        f.add(*(f.edge(0, i, order.index(a+j)) for j in range(b)))
+        for j in range(b):
+            z = order.index(a+j)
+            g = f.edge(0, i, z)
+            for bit, ids in enumerate((low, high)):
+                for s, label in ids.items():
+                    if (j, bit, s) in smaller:
+                        f.add(-label, -g, -smaller[j, bit, s])
+            lo, hi = sorted((i, z))
+            # r and the destination numbers are zero-based.
+            for u, x in low.items():
+                need((g, x), 1, lo, min(r, u-1), r)
+                need((g, x), 1, hi, r+u, r+b)
+            for v, y in high.items():
+                need((g, y), 1, lo, r, r+b-v)
+                need((g, y), 1, hi, r+b, max(r+b, n-v))
+            # One additional pin on the old side leaves twelve live.
+            for cost, place, shift in ((high[1], lo, r), (low[1], hi, r+1)):
+                f.add(-cost, forced[shift, 7], forced[shift, 8])
+                f.add(-cost, -g, *f.incident[1, place])
+                for mate in range(n):
+                    e = f.edge(1, place, mate)
+                    if e < 0:
+                        continue
+                    for size in (7, 8):
+                        conditions = (cost, g, e, forced[shift, size])
+                        first, second = sorted((place, mate))
+                        need(conditions, 2, first, shift, shift+size-1)
+                        need(conditions, 2, second, shift+12-size, shift+11)
+
+
 def instance(name):
     n, a, left, tables = alternatives(name)
     base = shape(n-a, "")
@@ -199,6 +288,8 @@ def instance(name):
                 f.clauses[j] = (-active, *f.clauses[j])
     if name == TWO:
         two(f, order)
+    if name == FIVE:
+        partner_costs(f, order, tables, choose)
     return f, order, len(left)*(len(base)+len(extra))
 
 

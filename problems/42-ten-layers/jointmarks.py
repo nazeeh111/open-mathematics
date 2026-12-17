@@ -24,7 +24,8 @@ EXPECTED = {(336, 336): 6, (350, 391): 72, (354, 354): 24, (354, 374): 48,
 LATE = ("Pair549A", "Pair549B")
 CASES = ("Pair521", "Pair541", "Pair546") + LATE
 CLOSE = {f"Side373{c}": 17 for c in "ABCDE"}
-SIDE = {**CLOSE, "Full392": 18, "Full399": 18, "Side374A": 17, "Side374B": 17,
+MORE = ('Side404A', 'Side404B')
+SIDE = {**CLOSE, **{key: 17 for key in MORE}, "Full392": 18, "Full399": 18, "Side374A": 17, "Side374B": 17,
         "Full486": 18, "Side371A": 17, "Side371B": 17, "Side395A": 17, "Side395B": 17,
         **{f"Side355{c}": 17 for c in "ABCD"}}
 
@@ -252,18 +253,20 @@ def positives(found):
 
 
 def cube_census(process, full, known):
-    """Every fourth matching through 531, including all submatchings."""
-    _, maximum = enumerate_rows(process, 18, full, 531)
+    """Every fourth matching through 532, including all submatchings."""
+    _, maximum = enumerate_rows(process, 18, full, 532)
     perfect = {504: 6, 506: 36, 509: 108, 512: 144, 515: 72, 518: 72,
-               521: 24, 527: 36, 529: 72, 530: 396, 531: 144}
+               521: 24, 527: 36, 529: 72, 530: 396, 531: 144,
+               532: 72}
     require(Counter(maximum.values()) == perfect, "wrong perfect cube count")
     selected = {}
-    for row, y in variants(full, maximum, 531):
+    for row, y in variants(full, maximum, 532):
         # Repeating the isolated pair changes nothing in either projection.
         r = tuple(edge for edge in row if edge != (16, 17))
         require(selected.setdefault(r, len(y)) == len(y), "repeat changed size")
     expected = {504: 6, 506: 36, 509: 144, 512: 396, 515: 576, 518: 288,
-                521: 24, 527: 36, 529: 144, 530: 432, 531: 288}
+                521: 24, 527: 36, 529: 144, 530: 432, 531: 288,
+                532: 72}
     require(Counter(selected.values()) == expected, "wrong reduced cube count")
     closed = known | orbit(network("Pair521", 18, 11)[3])
     require(all(r in closed for r, v in selected.items() if v <= 521),
@@ -317,8 +320,26 @@ def cube_census(process, full, known):
         rest -= group
         count += 1
     require(count == 4, "wrong remaining 531 orbit count")
-    print("Cubes and a pair through 531, 1,110 perfect, 2,370 with idles after "
-          "deleting repeats. Four orbits at 531 remain beyond the 374 test.", flush=True)
+    # Disjoint maps for the other four 531 orbits and the larger images.
+    remaining = {r for r, v in selected.items() if v >= 531} - paired
+    names = {tag: 17 for tag in (*MORE, "Side355A", "Side355B", "Side355D",
+                                 "Side373D", "Side373E", "GreenA", "GreenB", "Mate17")}
+    for label, counts in (
+            ("end532", {531: 144, 532: 72}),
+    ):
+        tested = mappings(label, names, full, pinned_pair=(16, 17))
+        totals = Counter()
+        for row in tested:
+            group = orbit(row)
+            require(group <= remaining and all(selected[r] == selected[row] for r in group),
+                    "overlap or image mismatch in further cube tests")
+            remaining -= group
+            totals[selected[row]] += len(group)
+        require(totals == counts, "wrong further cube counts")
+        witnesses(label, basis(3), tested)
+    require(not remaining, "missing cube matching")
+    print("Cubes and a pair through 532,", len(maximum), "perfect and",
+          len(selected), "allowing idles and deleting repeats. All excluded.", flush=True)
 
 
 def higher(lifted, full):
