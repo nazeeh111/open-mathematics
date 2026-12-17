@@ -3,20 +3,20 @@
 **Strict lower bound, 17 December 2026.** The exact value remains open.
 
 ```math
-3.258850451860 < \Theta(C_7)
+3.258851288707 < \Theta(C_7)
 \le \frac{7\cos(\pi/7)}{1+\cos(\pi/7)}
 < 3.317667207394095392733208298072381372 .
 ```
 
 [Paper](matching/main.pdf) · [LaTeX](matching/main.tex) · [Source bundle with data](matching/arxiv.tar.gz) · [Proof and checks](matching/) · [Preceding paper](marks/main.pdf) · [Attribution](NOTICE.md)
 
-The [new construction](matching/) improves [Mira's threshold](https://github.com/Mira-Cult/math/tree/44be71fb362c08654b3280fdbece605ba0db4583/notes/combinatorics/shannon-capacity) by $0.000001044591466651109851905043$. The [stationary construction](marks/trees.tex) reached $3.258850165564$ by letting children of a tree write parts of their words in marked positions at their parent. The [first version](https://github.com/nazeeh111/open-mathematics/tree/2dbc72fe72f431d347897fce7f77af1ce68d4137/problems/40-shannon-capacity-c7/matching) reached $3.258850315248$ using both first and second marks. Each batch makes its second marks available after the first words there have been determined. This order makes the [separation argument](matching/construction.tex) work even when two assignments put a second mark in different slots.
+The [new construction](matching/) raises [Mira’s threshold](https://github.com/Mira-Cult/math/tree/44be71fb362c08654b3280fdbece605ba0db4583/notes/combinatorics/shannon-capacity) by $0.000001881438466651109851905043$. A child in a tree of codes writes parts of its word in places at its parent. The [stationary construction](marks/trees.tex) reached $3.258850165564$ with the first place. The [next step](https://github.com/nazeeh111/open-mathematics/tree/2dbc72fe72f431d347897fce7f77af1ce68d4137/problems/40-shannon-capacity-c7/matching) used second places one batch later. Assigning requests by physical slot and providing two pools of places per width gave [$3.258850451860$](https://github.com/nazeeh111/open-mathematics/tree/7681ab9a0fd9be6d22d02e5e2c314e0019016aba/problems/40-shannon-capacity-c7/matching).
 
-The new [physical-slot rule](matching/slots.py) releases 3,498 additional positions on the right and gives $3.258850409347$. Assigning two pools of positions of each width on the left gives the stated bound. The [integer balance calculation](matching/labels.py) and [separate computation](audit/labels.py) verify all 36 type counts and 295 gain inequalities. A [third program](audit/expanded.py) checks the arithmetic by enumerating all 1,109,113 positive alternatives. The [search](matching/README.md#search) can resume at the last completed round.
+A block can now offer places to children and request places from its parent. Some entries can use private coordinates at the child. The [alignment proof](matching/construction.tex) explains why a common slot has common coordinates in the two assignments being compared. The [integer calculation](matching/bilateral.py) and [separate computation](audit/bilateral.py) verify all 36 type balances and 333 gain inequalities. A [third program](audit/spread.py) counts 9,858,440 positive alternatives by expanding each block. The [search](matching/README.md#search) resumes from saved rounds.
 
-The [counting proof](matching/count.tex) constructs finite witnesses of sizes $M,K$ at lengths $d,e$ with $M^e>K^d$ against the preceding matching and stationary bounds, the finite realization of Mira's threshold, and [18 earlier counts](marks/comparisons.json) in 700 coordinates. The new capacity bound uses many 300-coordinate blocks.
+The [finite proof](matching/count.tex) includes all 1,650 letters per copy, including the private intervals. It specifies a code of size $M=\lfloor t^d\rfloor+1$ for $t=3.258851288707$ and a finite length $d$ given by equation (13). The proof covers every pair of implicit words and gives $M^e>K^d$ against preceding matching and stationary witnesses, the finite realization of Mira’s threshold, [18 earlier counts](marks/comparisons.json) and [Liu's count](data/liu.json) at length 700.
 
-The all-powers upper bound is [Lovász's](https://doi.org/10.1109/TIT.1979.1055985). The width of the interval is less than $0.058816755534095392733208298072381372$. The marked constructions have written proofs and exact executable checks. [Lean](lean/Matching.md) checks the final integer inequalities from expanded sums and the conversion and comparison lemmas. The [end-to-end Lean proof](lean/) covers a weaker construction and the upper comparison.
+The all-powers upper bound is [Lovász’s](https://doi.org/10.1109/TIT.1979.1055985). The width of the interval is less than $0.058815918687095392733208298072381372$. The marked constructions have written proofs and exact executable checks. [Lean coverage](lean/Matching.md) separates arithmetic and conversion from the scheduling argument. The [end-to-end Lean proof](lean/) covers the recurrence below and the classical upper comparison.
 
 ## Recursive constructions with explicit finite counts
 
@@ -55,7 +55,7 @@ There is a matching upper bound for a restricted family. Allow any independent s
 
 The rows in the table are finite-power gains. The [finite construction](finite.py) maximizes over four recurrences, with all earlier terms already fixed. At length 700 the [third](data/extended.json) and [fourth](data/split.json) versions give the same count. At length 42,000 the fourth is strictly larger. A [second program](audit/recurrence.py) reconstructs each count by distributing multiplicities backwards.
 
-The first two families serve different purposes. The [413-product family](data/direct.json) gives the stronger direct filling at length 350. The 419-product family has the larger limiting rate. The indeterminate positions contribute no separation. All $85{,}078$ and $87{,}571$ pairs of products pass the independent six-column test, in addition to the checks within the constituent codes.
+The first two families serve different purposes. The [413-product family](data/direct.json) gives the stronger direct filling at length 350. The 419-product family has the larger limiting rate. The indeterminate positions contribute no separation. All $85{,}078$ and $87{,}571$ pairs of products pass the separate six-column test, in addition to the checks within the constituent codes.
 
 For the first recurrence let $F_n=367^n$ for $0\le n<70$, then set
 
@@ -77,6 +77,7 @@ The 22,001 terminal products use a common layout. Their entries can choose diffe
 | [Kawane](data/wright.json) | 3.258840747759329015143042308943 |
 | [Wright](data/wright.json) | 3.258840747759352572653472940016 |
 | [Ahmed](data/replays.json) | 3.258840749111019675776102925275 |
+| [Devin Liu](data/liu.json) | 3.258840752010055967251430604414 |
 | [Casey-allard, cycle 23](data/comparison.json) | 3.258840754746108517194270523056 |
 | [First project code](data/first.json) | 3.258840754810526494145134986341 |
 | [Truth Mines, December 7](data/truth.json) | 3.258840763059353409471577589461 |
@@ -112,7 +113,7 @@ A linear independent set of dimension eight in the thirteenth power would give a
 
 The [appendix](paper/rounding.tex) gives a sharp bound for balanced rounding with arbitrary phases followed by deletion. The maximum is 362, or $362^k$ on products of $k$ independently chosen rounded images. For the particular translation of [Polak and Schrijver](https://arxiv.org/abs/1808.07438) it is 357. Their extension to 367 uses ten new words. This calculation restricts a way of producing codes. It gives no upper bound on unrestricted five-coordinate codes.
 
-[The independent enumeration](audit/orbit.cpp) uses the raw orbit and checks all 21,293,813,776 choices after normalizing one phase. It constructs full matchings in the 2,851,248 cases left by its local tests. A [separate calculation](audit/fixed.py) checks the witness and the fixed translation.
+[A separate enumeration by the author](audit/orbit.cpp) uses the raw orbit and checks all 21,293,813,776 choices after normalizing one phase. It constructs full matchings in the 2,851,248 cases left by its local tests. A [separate calculation](audit/fixed.py) checks the witness and the fixed translation.
 
 ## A limitation of projection bounds
 
@@ -189,7 +190,7 @@ python3 -IB audit/fixed.py
 
 ## Formal statements
 
-[Matching coverage](lean/Matching.md) includes 333 declarations on the expanded integer table. The [replay report](lean/matching-audit.json) records no axiom dependencies. The scheduled tree and the derivation of the starting table remain outside the formal proof.
+[Matching coverage](lean/Matching.md) includes 333 declarations for the preceding threshold of $3.258850451860$ on its expanded integer table. The [replay report](lean/matching-audit.json) records no axiom dependencies. The scheduled tree and the derivation of the starting table remain outside the formal proof.
 
 The [Lean 4 entry point](lean/Acceptance.lean) and [independently stated coefficients](lean/Layer.lean) fix the earlier recursive targets. The [audit](lean/acceptance-audit.json) records 444 project modules replayed with `leanchecker` and 45 axiom checks. The proof certifies the direct code, all three fixed recurrences, the finite witnesses at $10^{33}$, the strict lower cut at 36 decimal places, and the [classical all-powers upper comparison](lean/Upper.lean). It uses only the standard Lean principles listed in the [build instructions](lean/). The optimized $Y$ counts at 700 and 42,000 have separate executable checks.
 
@@ -251,7 +252,7 @@ The [worked exchange](data/example.json.gz) contains the 582 decoded width-six r
 
 ## Replay prior work
 
-The [input digests](sources.json) pin 37 public files. The [fetcher](fetch.py) needs Git and network access only to populate missing inputs. The replays read data without executing downloaded programs. Use the C scanner built above for the separate check of cycle 23.
+The [input digests](sources.json) pin 38 public files. The [fetcher](fetch.py) needs Git and network access only to populate missing inputs. The replays read data without executing downloaded programs. Use the C scanner built above for the separate check of cycle 23.
 
 ```sh
 python3 -B fetch.py .work/donors
@@ -259,7 +260,8 @@ python3 -B replay.py .work/donors .work/replayed
 python3 -IB audit/cubes.py .work/allpairs .work/replayed/c23.json.gz
 python3 -IB audit/du.py .work/donors
 python3 -B audit/wright.py .work/donors .work/replayed
-for name in kawane wright; do
+python3 -IB audit/liu.py .work/donors .work/replayed
+for name in kawane wright liu; do
     python3 -IB audit/cubes.py .work/allpairs --witness .work/replayed/$name.json.gz .work/replayed/$name.report.json
 done
 c++ -O3 -std=c++20 audit/rectangles.cpp -o .work/rectangles
@@ -272,7 +274,7 @@ A [separate numerical reconstruction](audit/du.py) reads nine files from [Du's f
 
 A [Python and C++ reconstruction](audit/truth.py) checks [both Truth Mines assemblies](https://github.com/tomato414941/truth-mines/tree/007efca4cef7f9f63221d57ec476a74ef0558c2a/experiments/seven-cycle-rectangle-repacking) over Ahmed's physical grammar. The [scanner](audit/rectangles.cpp) checks 10,945,178 summand pairs across 34,065 states. The two [reports](data/truth.json) include the exact counts.
 
-The [last two length-700 replays](audit/wright.py) use [Devin Wright’s archive](https://github.com/d3lefts/d3lefts/tree/00a9c84cf18ef599bb3a0d493d9351b95eff1e3d/research/shannon-capacity-c7/2026-12-15). It includes [Reid Ryo Kawane’s certificate](https://doi.org/10.5281/zenodo.25129482), matching the [earlier published digest and integer](data/reported-kawane.json). Wright adds two products at width seven, increasing the count at that width by 31,141,760 with the same outside count. Both [reconstructed rates](data/wright.json) fall between Sparks X002 and Ahmed. This gives 18 independent numerical replays of finite codes. The [Mira reconstruction](marks/#reconstruct-the-input-and-repeat-the-search) checks the additional asymptotic comparison. The external Lean builds are outside this count. The [Bounds Ledger](https://u00dxk2.github.io/bounds-ledger/c/9a.html) and [Left to Solve](https://lefttosolve.com/p/itp-shannon-capacity-c7) are additional leads for comparison.
+The [Kawane and Wright replays](audit/wright.py) use [Devin Wright’s archive](https://github.com/d3lefts/d3lefts/tree/00a9c84cf18ef599bb3a0d493d9351b95eff1e3d/research/shannon-capacity-c7/2026-12-15). It includes [Reid Ryo Kawane’s certificate](https://doi.org/10.5281/zenodo.25129482), matching the [earlier published digest and integer](data/reported-kawane.json). Wright adds two products at width seven, increasing the count at that width by 31,141,760 with the same outside count. Both [reconstructed rates](data/wright.json) fall between Sparks X002 and Ahmed. A [further replay](audit/liu.py) of [Devin Liu’s certificate](https://github.com/devin-liu/c7-700-certificate/tree/3a124da150dbbc3b75146fc3fab955d67573aaf1) checks 545 five-letter sets, 126,096,463 side-product pairs and 242,011,000 terminal pairs. The [result](data/liu.json) lies strictly between Casey-allard cycles 20 and 21. This brings the number of length-700 replays from external data to 19. The [Mira reconstruction](marks/#reconstruct-the-input-and-repeat-the-search) checks the additional asymptotic comparison. The external Lean builds are outside this count. The [Bounds Ledger](https://u00dxk2.github.io/bounds-ledger/c/9a.html) and [Left to Solve](https://lefttosolve.com/p/itp-shannon-capacity-c7) are additional leads for comparison.
 
 ## Build the papers
 

@@ -1,0 +1,297 @@
+#!/usr/bin/env python3
+"""Check mixed blocks directly and substitute the proposed integer factors."""
+from collections import Counter,defaultdict
+from hashlib import sha256
+from itertools import combinations,product
+from math import prod
+from pathlib import Path
+import subprocess
+import sys
+
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from marked import read, input_books, expressions, systems, unpack
+from stationary import short_lists
+
+if not __debug__:raise RuntimeError('assertions required')
+ROOT=Path(__file__).resolve().parents[1]
+G=10**45
+DEN=10**30
+P=10**42
+T=list(product(range(1,19),range(2)))
+
+
+def extras(plan,doc,frames):
+    aux=doc['auxiliary']
+    swap=aux['flip']
+    product_rules=aux['binary']
+    values,relations=frames[1]
+    base={x:q[0] for x,q in values.items()}
+    sizes={i:i for i in range(1,10)}
+    for label,expr in enumerate(plan.get('private',[]),19):
+        stack=[]
+        assert isinstance(expr,str) and len(expr)<=43
+        for c in expr:
+            if c=='(':stack.append(None)
+            elif c=='a':stack.append((1,base,relations))
+            elif c=='b':
+                f={x:base[swap[x]] for x in base}
+                edges={x+y for x in base for y in base if swap[x]+swap[y] in relations}
+                stack.append((1,f,edges))
+            else:
+                assert c==')'
+                n,t,B=stack.pop()
+                m,s,A=stack.pop()
+                assert stack.pop() is None and m+n<=15
+                def contact(p,q):
+                    return p[0]+q[0] not in A and p[1]+q[1] not in B
+                new={}
+                relation=set()
+                for key,words in product_rules.items():
+                    assert not any(contact(i,j) for i,j in combinations(words,2))
+                    new[key]=sum((1 if a=='*' else s[a])*t[b] for a,b in words)
+                    for dest,other in product_rules.items():
+                        if not any(contact(i,j) for i,j in product(words,other)):
+                            relation.add(key+dest)
+                stack.append((n+m,new,relation))
+        (k,f,edges),=stack
+        frames[label]={x:(w,0,0) for x,w in f.items()},edges
+        sizes[label]=k
+    return sizes
+
+
+def joint_sequences(doc,frames,expected,sizes):
+    out={}
+    for w in sorted(expected):
+        rows=doc['auxiliary']['rowsets'][str(len(w))]
+        strings=[('ZVAB' if x=='NVAB' else x) for x in rows]
+        total=sum(sizes[k] for k in w)
+        assert total<=60 and all(len(x)==len(w) for x in strings)
+        for r,s in combinations(strings,2):
+            assert any(x+y in frames[k][1] for x,y,k in zip(r,s,w,strict=True))
+        entries={}
+        for r in strings:
+            seq=[]
+            for k,x in zip(w,r,strict=True):
+                count,pure,signed=frames[k][0][x]
+                q,rem=divmod(pure-signed,2)
+                assert not rem and 0<=q<=count
+                seq.append([count-q,q])
+            entries[r]=seq
+        assert len(entries)==len(strings)
+        out[w]={}
+        for a in product(*[(0,) if k>18 else (0,1) for k in w]):
+            value=sum(prod(p[z] for p,z in zip(row,a,strict=True))
+                      for row in entries.values())
+            if value:out[w][a]=unpack(value,total)
+    return out
+
+
+def check_policies(plan):
+    inventory=[]
+    actions={}
+    variants=plan.get('private',[])
+    assert len(variants)<=512
+    limit=18+len(variants) if variants else 27
+    policies=plan['policies']
+    assert 0<len(policies)<=192
+    for rows in policies:
+        assert 0<len(rows)<=512 and sum(r[0] for r in rows)==P
+        kinds=set()
+        for n,j,*w in rows:
+            assert n>0 and all(type(i)==int for i in [n,j,*w])
+            if j==-1:
+                k,=w
+                assert k in range(1,19)
+            else:
+                assert 0<=j<len(w)<=4
+                if len(w)>1:
+                    assert min(w)>0 and max(w)<=limit and w[j]<=9
+                    actions[tuple(w)]=tuple(m if m>=19 and variants else 1+(m-1)%9 for m in w)
+                else:
+                    assert -9<=w[0]<0 or 0<w[0]<10 or 11<=w[0]<=18
+                    actions[tuple(w)]=tuple(w)
+                k=abs(w[j])
+            kinds.add((j==-1,k-9 if k>9 else k))
+        it,=kinds
+        inventory.append(it)
+    return inventory,actions
+
+
+def structure(doc,S,touch,plan,keys,changes):
+    graph={(0,1),(0,3),(1,4),(2,3),(2,4)}
+    links=doc['scheme']['rows']
+    assert links==[[0,0],[1,2],[2,3],[3,4],[4,1]]
+    for (a,b),(i,j) in combinations(links,2):
+        assert tuple(sorted([a,i])) in graph or tuple(sorted([b,j])) in graph
+    table={}
+    for j,x,y in changes:
+        assert j in range(3) and S[x][0]==S[y][0] and S[y][5] and (j,x) not in table
+        table[j,x]=y
+    assert len(table)==46
+    hist=[]
+    blocks=[[],[]]
+    for b,cells in enumerate(doc['blocks']):
+        bins=[Counter(),Counter()]
+        for _,raw,order in cells:
+            row=[table.get((j,t),t) for j,t in enumerate(raw)]
+            assert [S[t][0] for t in row]==[7,13,10]
+            slots=[i for i,x in enumerate(row) if S[x][5]]
+            assert len(slots)<=2 and len(set(order))==len(order) and set(order)<=set(slots)
+            tests=[]
+            for side,which in enumerate(('left','tags')):
+                ids=dict(zip(slots,plan[which][len(hist)],strict=True))
+                gives=order if side==0 else []
+                flags=[0]*3
+                stamp={}
+                for j,k in ids.items():
+                    assert type(k) is int and 0<=k<len(keys)
+                    sign=S[row[j]][5]
+                    assert keys[k]==(j in gives,abs(sign))
+                    stamp[j]=(k,int(sign>0))
+                    if j not in gives:flags[j]=(k+1)*(1 if sign>0 else -1)
+                inputs=tuple(stamp[j] for j in gives)
+                jobs=tuple(stamp[j] for j in slots if j not in gives)
+                nums=[(1000*(s+1)+ids[s]+1)*(1 if S[row[s]][5]>0 else -1) for s in gives]
+                tests+=nums+[0]*(2-len(nums))+flags
+                bins[side][inputs,jobs]+=prod(S[x][4] for x in row)
+            hist.append((b,row,tests))
+        for v,group in zip(blocks,bins):
+            v.append({(a,c):unpack(z,30-sum(keys[u][1] for u,t in a+c))
+                      for (a,c),z in group.items()})
+    assert len(hist)==len(plan['left'])==len(plan['tags'])==6329
+    states=sorted({x for _,w,_ in hist for x in w})
+    ix={v:i for i,v in enumerate(states)}
+    lines=[f'{len(hist)} {len(states)}']
+    for x in states:
+        lines.append(''.join('1' if S[x][0]!=S[y][0] or touch(x,y) else '0' for y in states))
+    for k,r,s in hist:
+        lines.append(' '.join(map(str,[k,*map(ix.get,r),*s])))
+    data=('\n'.join(lines)+'\n').encode()
+    scans=subprocess.check_output([str(Path(sys.argv[2]).resolve())],input=data)
+    counts=[list(map(int,line.split())) for line in scans.decode().splitlines()]
+    assert len(counts)==2 and all(sum(z)==12875466 for z in counts)
+    print('pair scans',counts,'table sizes',[list(map(len,h)) for h in blocks],flush=True)
+    return blocks
+
+
+def numbers(plan,tables,books,claim,links):
+    cutoff=plan['numerator']
+    assert 3*DEN<cutoff<4*DEN and cutoff==claim['threshold']
+    assert len(plan['x'])==len(plan['u'])==36
+    price=dict(zip(T,plan['x']))
+    u=dict(zip(T,plan['u']))
+    assert all(type(k) is int and 0<k<2*DEN for k in plan['x']+plan['u'])
+    # Common denominator instead of a grid of lower powers.
+    powers=[DEN**(5*d)*cutoff**(300-5*d) for d in range(61)]
+    def wt(poly):return G*sum(powers[i]*v for i,v in poly.items())//powers[0]
+    pay=Counter()
+    places=defaultdict(list)
+    need=defaultdict(Counter)
+    alternatives=Counter()
+    for g,policy in enumerate(plan['policies']):
+        for n,j,*w in policy:
+            if j<0:
+                for a in range(2):places[g,a].append(((w[0],a),n*1000))
+                continue
+            for roles,d in books[tuple(w)].items():
+                rest=[(k,a) for i,(k,a) in enumerate(zip(w,roles,strict=True)) if i!=j and k<19]
+                num=n*wt(d)*prod(price[k] for k in rest)//(P*DEN**len(rest))
+                assert num>0
+                group=g,roles[j]
+                pay[group]+=num
+                alternatives[group]+=1
+                for z in rest:need[group][z]+=num
+
+    basis=[int(w,16) for w in claim['basis']]
+    assert len(basis)==37 and basis[0]>0
+    offset=dict(zip(T,basis[1:],strict=True))
+    def multiplier(sig):
+        assert len(sig)<=2
+        v=basis[0]+sum(offset[t] for t in sig)
+        assert v>0
+        return v*DEN**(2-len(sig))*prod(u[t] for t in sig)
+    # A block contributes its integer mass and the ordered requests
+    # actually placed. Use only its explicit terms of positive weight.
+    def expand(cell):
+        for (S,A),p in cell.items():
+            x=wt(p)*G**(2-len(S)-len(A))*prod(pay[g] for g in A)
+            if not x:continue
+            assert all(places[h] for h in S)
+            for t in product(*(places[h] for h in S)):
+                y=x*prod(c for r,c in t)
+                yield tuple(r for r,c in t),A,y
+    L,R=tables
+    left=Counter()
+    right=Counter()
+    tiny=large=0
+    for i,j in links:
+        frontier=[(sig,ask,w*multiplier(sig)) for sig,ask,w in expand(L[i])]
+        backs=list(expand(R[j]))
+        assert all(not s for s,_,_ in backs)
+        front=sum(w for _,_,w in frontier)
+        back=sum(w for _,_,w in backs)
+        for sig,A,w in frontier:
+            left[sig]+=w*back
+            for g in A:right[g]+=w*back
+        for _,A,w in backs:
+            for g in A:right[g]+=front*w
+        tiny+=len(frontier)*len(backs)
+        large+=prod(sum(prod(alternatives[t] for t in A) for _,A,_ in hist)
+                    for hist in (frontier,backs))
+    supplies=Counter()
+    for s,m in left.items():
+        for k in s:supplies[k]+=m
+    orders=Counter()
+    for g,v in right.items():
+        q,r=divmod(v,pay[g])
+        assert not r
+        for k,n in need[g].items():orders[k]+=q*n
+    assert supplies==orders and list(map(supplies.get,T))==[int(h,16) for h in claim['demand']]
+    assert set(T)==set(supplies) and min(supplies.values())>0
+    Z=sum(left.values())
+    assert 0<sum(supplies.values())<2*Z and Z==int(claim['total'],16)
+    print('choices',tiny,'expanded',large,'balances',len(supplies),flush=True)
+    gains={}
+    for s in sorted(left):
+        top=Z
+        bot=multiplier(s)*G**6
+        for k,a in s:
+            top*=DEN*supplies[k,a]
+            bot*=price[k,a]*(supplies[k,0]+supplies[k,1])
+        assert top*10**12>bot*(10**12+1)
+        gains[s]=(top*10**35)//bot-10**35
+    assert list(gains.values())==claim['gains']
+    print('total SHA-256',sha256(hex(Z).encode()).hexdigest(),flush=True)
+    print('PASS',cutoff,len(gains),'gain floors',min(gains.values()),min(gains,key=gains.get))
+
+
+def run():
+    assert len(sys.argv) in (3,5)
+    folder=ROOT/'matching'
+    plan=read(Path(sys.argv[3]) if len(sys.argv)==5 else folder/'both-plan.json')
+    edits=read(folder/'slots.json')
+    spec,physical=check_policies(plan)
+    doc=read(ROOT/'marks'/'ingredients.json.gz')
+    cubes,stats,books=input_books(doc)
+    states,contact=expressions(doc,cubes,books)
+    tables=structure(doc,states,contact,plan,spec,edits)
+    frames=systems(doc['auxiliary'],cubes,stats)
+    dims=set(physical.values())
+    sizes=extras(plan,doc,frames)
+    joint=joint_sequences(doc,frames,{w for w in dims if len(w)>1},sizes=sizes)
+    joint.update(short_lists(doc,books,unpack,{w for w in dims if len(w)==1 and w[0]<=9}))
+    for w in dims:
+        if len(w)!=1 or w[0]<10:continue
+        k=w[0]-9
+        p,q=1,0
+        for _ in range(k):p,q=322*p+45*q,45*p+322*q
+        joint[w]={(0,):{k:p},(1,):{k:q}}
+    assert set(joint)==dims
+    arrays={z:joint[k] for z,k in physical.items()}
+    print('joint lists',len(arrays),len(joint),'classes',
+          sum(map(len,arrays.values())),sum(map(len,joint.values())),flush=True)
+    claim=read(Path(sys.argv[4]) if len(sys.argv)==5 else folder/'both-totals.json')
+    numbers(plan,tables,arrays,claim,doc['scheme']['rows'])
+
+
+if __name__=='__main__':run()

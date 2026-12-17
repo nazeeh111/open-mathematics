@@ -42,22 +42,24 @@ given from the bottom up by
  C_0&=S\sum_k b_k+qm_0 .
 \end{aligned}
 \end{equation}
-Each extra copy and every root copy has one left mark and
-no right marks. Choose a fixed completion for each type, with
-a legal first word if none is supplied. A place reserved in
-any copy is specified by the copy index and mark number.
-A word of the required width can be stored there until
-the row determines its slot.
+A root or extra copy is simply an array of $D_*$ letters
+with one place at the beginning for a specified pool. Write
+the incoming word at that place and leave the rest free.
+Use a fixed word of the right width if the place is not
+consumed. Thus no one-mark row in the local tables is
+required. A place is specified abstractly by copy index
+and supply mark number. In a main copy we can store a word
+of the required width until the row determines its slot.
 
 \subsection{Reservations and the schedule}
 
 A schedule is fixed for the whole code. It has two independent
 kinds of entries.
 \begin{enumerate}
-\item For every potential right request at a main copy, indexed
-by that copy, the physical slot and the policy, it chooses one
-list and distinguished entry. Use the corresponding distribution
-$p_{g,b,j}$.
+\item For each main copy, side, physical slot and policy choose
+one instruction. For a supply policy this gives a pool by
+$\pi_{g,k}$. For a request policy it gives a list and
+distinguished entry by $p_{g,b,j}$.
 \item In each of the matching steps below, for each positive
 pool, it supplies a uniform permutation of the available
 places at the beginning of the step. List the places in
@@ -70,17 +72,18 @@ to select one code.
 A parent processes the children in a matching step one by one.
 For one child reserve $m_i$ available places per pool, using
 the first such places in the permuted order. For each child
-copy, right slot and possible policy allow three
+copy, side, slot and possible request policy allow three
 separate places of each pool, in a fixed order. This fits
-since $3\cdot256\cdot3<4096$. For an actual right mark use
-the word in its scheduled list, occupying the right mark and
-the specified places in the parent. Take the other entries
-in list order using the places of their respective pools. Hold all
+since $6\cdot192\cdot3<4096$. At an actual request use a
+word of its scheduled list. It occupies the requesting mark,
+the indicated private intervals and the specified places in
+the parent. Take the parent entries in list order using the
+places of their respective pools. Hold all
 reservations until that child's subtree is complete. Then
 remove the consumed places and release the other reservations.
 Use the induced order on the remaining places.
 
-Require each nonroot node to choose its left signatures
+Require each nonroot node to choose its signatures
 with counts $n_i\lambda_\sigma$, and the alternatives
 $z$ of each such signature with counts
 \begin{equation}\label{exact}
@@ -97,8 +100,9 @@ It has $S b_k+m_0$ places of pool $k$ in a fixed order.
 All consumed places receive the requested words. Complete
 the rest in a fixed way. At a leaf prescribe one ordered
 sequence of signatures with the required counts. Fill its
-left marks with fixed legal words. The choices at a leaf
-still include all right requests in \eqref{exact}.
+supply marks with fixed legal words according to type.
+The choices at a leaf still include requests on both
+sides in \eqref{exact}.
 
 \subsection{An internal node}
 
@@ -142,14 +146,18 @@ The analogous assertion at the root follows with $S$ in
 place of $W$. The construction never requires a reservation
 that depends on a word yet to be selected.
 
-At the end of this procedure the $n_i$ main copies have
-their full left signatures and words. Choose the alternatives
+At this point all main copies of a nonroot node have their
+full signatures and words at supply marks. Choose the alternatives
 in \eqref{exact} in all orders within a signature. For each
 one, choose the rows, their remaining factors and the joint
-words of the indicated classes. At a right mark the instruction
-must be the scheduled one. The parent has kept the necessary
-places reserved throughout. This describes a finite set of
-assignments for every fixed schedule, possibly empty.
+words of the indicated classes. Require agreement with the
+schedule at every mark used, including the pool at each supply
+mark. In particular, we first propose pools at abstract places
+and only now test them at the physical slots determined by
+the chosen rows. The parent has kept the necessary places
+reserved throughout. This describes a finite set of assignments
+for every fixed schedule, possibly empty. No choice among
+unused instructions is included in an assignment.
 
 \begin{lemma}\label{alignment}
 For one fixed schedule all distinct assignments separate.
@@ -159,26 +167,28 @@ Take two completed assignments with no separating coordinate.
 We compare a node under the hypothesis that the same places
 with the same physical locations are reserved in the parent
 for this node. At the root there are no incoming reservations
-and no right marks.
+and no requests.
 
-A conditional witness on the right would occur at the same
-physical slot, width and policy. Whether the mark has the
-same rank in the two rows is immaterial. Each right slot
-has at most one mark, and it starts at the beginning of
-the slot. Both assignments would use the same scheduled
-list in exactly the same coordinates, including the places
-in the parent. Opposite
-roles force distinct joint words, which separate. Thus a
-difference of rows or indices in a copy requires a left
-conditional witness. Such a witness implies agreement of
-the first left location, including slot, pool and width. This
-also holds for identical rows and for absence. Consequently
-all first left locations agree before we compare the children.
+A request witness on either side would occur at the same
+slot, width and policy in the same copy. Each slot has at
+most one mark, at its beginning. The schedule thus gives
+the same list, distinguished position, private intervals and
+reserved places in the parent. Opposite roles force distinct
+joint words, which separate in those common coordinates.
+This rules out a request witness, irrespective of the other
+marks. A fixed witness is also impossible.
+
+A difference of rows or indices in a copy therefore requires
+a supply witness. Whether this is at the first or second
+supply mark, the first supply locations and policies agree.
+The scheduled pools at those locations agree as well. Identical
+rows give the same conclusion, including absence. Thus all
+first locations and pools agree before comparing the children.
 This conclusion concerns the two completed assignments, even
-when the slots were chosen late in producing either one.
+when slots were chosen late in producing them.
 
 Use induction on the height remaining below the node.
-At a leaf both left words, when present, are fixed.
+At a leaf the signatures and supply words are fixed.
 At a nonleaf the first step uses only first marks. Its lists
 of places in the two assignments coincide before and after
 permutation. The first child has the same reservations, so
@@ -187,19 +197,19 @@ words it writes in this node. The same places are released.
 Repeating this argument compares all children in that step.
 
 Before the next step the first tags and words in the
-preceding batch agree. Any still possible left conditional
-witness there must be at the second mark. Thus its location
-or absence agrees at every copy of the batch. The new first
-marks already have equal locations. Both assignments therefore
+preceding batch agree. Any remaining supply witness must
+be at the second mark. Thus its location, policy and pool,
+or its absence, agree at every copy of that batch. The new
+first marks already have equal locations and pools. Both assignments therefore
 form the same ordered lists of places for the next permutations.
 The induction applies step after step. At the root one step
 suffices. At the last batch of an internal node, the fixed
 second choices coincide since their first types do.
 The spare places and unused root places also agree.
 
-All left words and tags now coincide, ruling out a left
-conditional witness. This forces equality of the rows and
-indices. The right requests are the same and their words
+All supply words and tags now coincide, ruling out a supply
+witness. This forces equality of the rows and indices.
+The requests on both sides are the same and their words
 agree by joint separation in their common locations. Any
 difference in the remaining factors would separate inside
 the row. We have proved equality of every choice and of

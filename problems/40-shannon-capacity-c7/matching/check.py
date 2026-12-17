@@ -70,7 +70,7 @@ def balance(V,plan,types=TYPES):
     return {s:n//common for s,n in c.items()}
 
 
-def prove(V,c,plan,types=TYPES):
+def prove(V,c,plan,types=TYPES,degree=4,parameters=None):
     check(set(c)==set(V) and len(c)<=10**4,'rows covered')
     check(all(type(x) is int and x>0 for x in c.values()),'multipliers')
     slots=Counter()
@@ -84,13 +84,13 @@ def prove(V,c,plan,types=TYPES):
     for j,t in enumerate(types):
         check(slots[t]==sum(c[s]*v[j+1] for s,v in V.items()),'ticket total')
     # Gain factor for a left signature s is
-    # total / (c[s] * G^4) times the product of
+    # total / (c[s] * G^degree) times the product of
     # (role frequency among slots of this width) / (price).
     x=dict(zip(types,plan['x'],strict=True))
     ratios={}
     for s in V:
         top=total*prod(slots[t]*DEN for t in s)
-        bot=c[s]*G**4*prod((slots[k,0]+slots[k,1])*x[k,a] for k,a in s)
+        bot=c[s]*G**degree*prod((slots[k,0]+slots[k,1])*x[k,a] for k,a in s)
         ratios[s]=10**35*(top-bot)//bot
     lo=min(ratios.values())
     where=min(ratios,key=ratios.get)
@@ -101,7 +101,7 @@ def prove(V,c,plan,types=TYPES):
     ordered=sorted(V)
     check(ordered[0]==(),'unmarked row')
     return {'threshold':plan['numerator'],'total':total,'demand':[slots[t] for t in types],
-            'basis':[c[()]]+[c[t,] for t in types],
+            'basis':parameters or [c[()]]+[c[t,] for t in types],
             'gains':[ratios[s] for s in ordered]}
 
 

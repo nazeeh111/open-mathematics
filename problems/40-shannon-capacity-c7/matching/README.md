@@ -1,46 +1,56 @@
 # Matching first and second marks in codes for the seven-cycle
 
-[Paper](main.pdf) · [LaTeX](main.tex) · [Source archive and input data](arxiv.tar.gz) · [Credits](NOTICE.md)
+[Paper](main.pdf) · [LaTeX](main.tex) · [Source archive with inputs and checkers](arxiv.tar.gz) · [Credits](NOTICE.md)
 
-The construction gives **$\Theta(C_7)>3.258850451860$**. The [stationary construction](../marks/) lets children fill first marks at their parent. The [first version](https://github.com/nazeeh111/open-mathematics/tree/2dbc72fe72f431d347897fce7f77af1ce68d4137/problems/40-shannon-capacity-c7/matching) pairs the first marks of one batch with the second marks of the preceding batch. By that time a comparison with no separating coordinate has already forced agreement of the first words in the preceding batch.
+**$\Theta(C_7)>3.258851288707$.** In the [stationary construction](../marks/) a child writes parts of its codewords into reserved positions at its parent. The [first matching construction](https://github.com/nazeeh111/open-mathematics/tree/2dbc72fe72f431d347897fce7f77af1ce68d4137/problems/40-shannon-capacity-c7/matching) lets the children use first marks in one batch and second marks in the preceding batch. This delay ensures that the location of the second mark can be compared after the first words agree.
 
-The [new rule](construction.tex) assigns each right request by its physical slot. Two rows can therefore use a common slot for a separating comparison even if the mark is first in one row and second in the other. This change releases 3,498 more positions in the right tables. On the left, two pools for each width let children request different proportions of the two roles. For every comparison that needs a left mark, the slot and pool must agree through the first change of role.
+Here a block can offer places to its children while using places at its parent. An instruction at a mark either selects a pool for an offered place or requests a joint word. Parts of that word can occupy private intervals in the requesting copy. The [separation proof](construction.tex) explains why assignments with opposite roles must use a common code in common physical positions. The [counting proof](count.tex) includes all 1,650 letters per copy, including the 1,350 letters reserved for private entries. Unused letters in those intervals are free.
 
-| Right requests | Left pools | Types | Signatures | Strict threshold |
-|---|---|---:|---:|---:|
-| [By rank](plan.json) | One per width | 18 | 139 | 3.258850315248 |
-| [By slot](slots-plan.json) | One per width | 18 | 139 | 3.258850409347 |
-| [By slot](labels-plan.json) | Two per width | 36 | 295 | **3.258850451860** |
+| Request rule | Pools per width | Types | Signatures | Strict lower bound |
+|---|---:|---:|---:|---:|
+| [Right, by rank](plan.json) | 1 | 18 | 139 | 3.258850315248 |
+| [Right, by slot](slots-plan.json) | 1 | 18 | 139 | 3.258850409347 |
+| [Right, by slot](labels-plan.json) | 2 | 36 | 295 | 3.258850451860 |
+| [Both sides, with private entries](both-plan.json) | 2 | 36 | 333 | **3.258851288707** |
 
-The [counting proof](count.tex) constructs a finite length $d$ and size $M=\lfloor 3.258850451860^d\rfloor+1$ and proves separation of all implicit words. The integer comparison $M^e>K^d$ holds against the preceding witnesses, the realization of Mira’s threshold in [the stationary paper](../marks/main.pdf), and [18 earlier counts](../marks/comparisons.json) at length 700. The 300-coordinate block is one component of a much longer code.
+The [finite parameters](count.tex) determine a length $d$ and a code of size $M=\lfloor 3.258851288707^d\rfloor+1$. The [integer comparisons](integer.tex) give $M^e>K^d$ against the preceding witnesses, the finite realization of Mira’s threshold in [the stationary paper](../marks/main.pdf), the [18 earlier counts](../marks/comparisons.json) and [Liu's count](../data/liu.json) at length 700. The witness at length $d$ is implicit. These calculations prove a strict capacity lower bound. The all-powers upper bound remains Lovász’s.
 
 ## Verification
 
-Run these commands from the parent problem directory or the archived `anc` directory with Python 3.11 or later and a C11 compiler.
+From the parent problem directory or the archived `anc` directory use Python 3.11 or later and a C11 compiler.
 
 ```sh
-python3 -B matching/labels.py
+python3 -B matching/bilateral.py
 cc -O3 -std=c11 audit/allpairs.c -o allpairs
-cc -O3 -std=c11 audit/conditional.c -o conditional
-python3 -IB audit/labels.py ./allpairs ./conditional
-python3 -IB audit/expanded.py
+cc -O3 -std=c11 audit/bilateral.c -o bilateral
+python3 -IB audit/bilateral.py ./allpairs ./bilateral
+python3 -IB audit/spread.py
 ```
 
-The [first computation](labels.py) solves 36 linear equations by integer elimination and checks [the proposed counts](labels-totals.json). The [second computation](../audit/labels.py) rebuilds the input by translated binary cubes and checks the counts by substitution. Both verify required pairs including those with conditional witnesses. The [third computation](../audit/expanded.py) expands all 1,109,113 positive alternatives, counts each repeated request and checks the end estimates by rational arithmetic. It supplements the two geometric checks.
+The [first computation](bilateral.py) checks the required pairs and solves 36 linear equations by integer elimination. It recovers the [counts](both-totals.json). The [second computation](../audit/bilateral.py) rebuilds the input using translates of binary cubes, tests the comparisons directly in C and checks every balance by substitution. The checks cover 63,369,790 side-product pairs, 695 comparisons at unions and 12,875,466 required pairs on each side, as well as the products within the joint codes.
 
-All three give the same minimum among 295 gain floors, $21387750753682559853498514$ in units of $10^{-35}$. The SHA-256 of the total $Z$, serialized by `hex(Z)` in ASCII without a newline, is `ca049afc900cbf24aa97b51f71021ef91a9eef76debd6a8aaa5cb18cb6490db0`. The [integer calculation](integer.tex) explains the representation and why the contributions of all joint words are integral after scaling. Substitute `slots.py` or `check.py` for the first command and `slots.py` or `matching.py`, respectively, for the second Python program to replay the preceding two versions.
+The [third computation](../audit/spread.py) expands each block before multiplying. It counts 9,858,440 positive alternatives, with repeated parent types in at least one block in 4,189,168 of them. It also checks the finite estimates by rational arithmetic. All three give the same minimum over 333 gain floors, $33551350466739013097355521$ in units of $10^{-35}$. The SHA-256 digest of the 29,210-bit total $Z$, serialized by `hex(Z)` in ASCII without a newline, is `b02c32a0d5429926e13af5e002bd2ce2997e8bbcd908b2f071641dbf52d25ba2`.
+
+The repository also supplies a [table-only replay](../audit/two_sides.py) and [small matching tests](../audit/schedule.py) written during a separate Codex review. Run `python3 -IB audit/two_sides.py` and `python3 -IB audit/schedule.py` from the parent problem directory. The latter tests cover 69,120 permutations, 12,607 signature profiles and all 102,080 pairs in two small schedules. They supplement the proof for arbitrary heights and batch sizes.
 
 ## Search
 
-The repository includes [the numerical search](search.py). It starts at the one-pool physical-slot certificate. It uses each required comparison to determine which positions must receive the same label or policy. It prices the two roles separately, divides left classes by relative role weight, and screens all two-, three- and four-entry lists. A linear program selects choices subject to estimated pool sizes. A nonlinear solve updates the type counts and prices.
-
-Use a Python environment with NumPy and SciPy. The following commands write to a new directory and resume the same search from five completed rounds.
+The [resumable numerical search](optimize.py) uses NumPy and SciPy. It starts from the certified policies, groups physical marks by the comparisons requiring equal instructions and evaluates lists with up to three partner entries. A linear program estimates the best instructions and their proportions. A nonlinear solve then balances the types and updates the prices. Run from the parent problem directory.
 
 ```sh
-OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 python3 -B matching/search.py .work/pools --rounds 5
-OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 python3 -B matching/search.py .work/pools --rounds 10
-python3 -B matching/labels.py --plan .work/pools/proposal-009.json --save .work/pools/totals.json
-python3 -IB audit/labels.py ./allpairs ./conditional .work/pools/proposal-009.json .work/pools/totals.json
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+python3 -B matching/optimize.py .work/tune --keep 20 --rounds 6 --emit
+python3 -B matching/optimize.py .work/tune --keep 20 --rounds 25 --emit
 ```
 
-Each round saves its policy, prices, estimated score and price correction. Floating-point selection can vary by solver and platform. Only the exact computations certify a proposal. The repository also includes `python3 -IB audit/place.py` for small tests of the probability and multinomial formulas. The [Lean arithmetic replay](../lean/Matching.md) covers 333 statements with no axiom dependencies, starting at the expanded integer table. The full tree argument uses induction and has not been fully formalized.
+The second run loads completed rounds and extends the same search. The input stamps protect earlier work if the seed, table, search code or shortlist size changes. The final line identifies the proposed plan. Floating-point results can vary across platforms. Only exact checks certify a proposal. For example, for a trial file named `trial-0005.json`, use a fresh totals path.
+
+```sh
+trial=.work/tune/trial-0005.json
+totals=.work/tune/check-0005.json
+python3 -B matching/bilateral.py --plan "$trial" --save "$totals"
+python3 -IB audit/bilateral.py ./allpairs ./bilateral "$trial" "$totals"
+python3 -IB audit/spread.py --plan "$trial" --claim "$totals"
+```
+
+The [earlier numerical search](search.py) and the programs `labels.py`, `slots.py` and `check.py` remain available for the first three rows of the table. The separate [permutation tests](../audit/place.py) check the probability and multinomial formulas on small instances. See [Lean coverage](../lean/Matching.md) for the formal arithmetic and the parts of the argument that remain outside Lean.

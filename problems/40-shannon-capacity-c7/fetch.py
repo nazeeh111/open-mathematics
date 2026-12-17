@@ -7,6 +7,8 @@ from hashlib import sha256
 from pathlib import Path
 
 REMOTE = {
+    "liu": ("devin-liu/c7-700-certificate",
+            "3a124da150dbbc3b75146fc3fab955d67573aaf1"),
     "mira": ("Mira-Cult/math",
              "44be71fb362c08654b3280fdbece605ba0db4583"),
     "wright": ("d3lefts/d3lefts",
