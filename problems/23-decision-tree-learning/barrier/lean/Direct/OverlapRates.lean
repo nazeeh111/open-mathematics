@@ -10,7 +10,7 @@ namespace Direct.Overlap
 
 set_option maxHeartbeats 1600000
 
-variable {U : Type} [Fintype U] {i j : U} {q : ℕ} {R : Finset U}
+variable {U : Type} [Fintype U] [DecidableEq U] {i j : U} {q : ℕ} {R : Finset U}
 
 def retained (q : ℕ) (i : U) (R : Finset U) :=
   univ.filter fun c : U → Fin q => solo c i R

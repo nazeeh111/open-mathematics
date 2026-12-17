@@ -127,7 +127,7 @@ theorem Model.scaled (h : Model w t P v C f) (q a b : ℕ) (pos : 0 < q)
       exact mem_biUnion.mpr ⟨j,mem_filter.mpr ⟨hj,i,ij⟩,ij⟩
     exact (card_le_card sub).trans card_biUnion_le
   refine (Nat.mul_le_mul_right a (sum_le_sum charge)).trans
-    (sum_credits gain R (t*q) q a b pos rate ?_ ?_ ?_)
+    (sum_credits (w := w) gain R (t*q) q a b pos rate ?_ ?_ ?_)
   · intro B m j hj
     simp [R,rivals]
   · intro B m j hj

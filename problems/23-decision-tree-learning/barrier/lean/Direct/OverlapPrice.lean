@@ -36,7 +36,7 @@ theorem rate_ratio (w k s r : ℕ) (half : k = w/2) (cap : r+s ≤ w) :
       conv => rhs; rw [← rhs]
       ring
 
-variable {U : Type} [Fintype U]
+variable {U : Type} [Fintype U] [DecidableEq U]
 
 theorem geometric_rate (w k : ℕ) (half : k = w/2)
     (i : U) (R : Finset U) (r : ℕ) (out : i ∉ R) (cap : r + R.card ≤ w) :

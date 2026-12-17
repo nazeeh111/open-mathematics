@@ -10,7 +10,7 @@ namespace Direct.Overlap
 
 set_option maxHeartbeats 1600000
 
-variable {U : Type} [Fintype U] {i j : U} {w : ℕ}
+variable {U : Type} [Fintype U] [DecidableEq U] {i j : U} {w : ℕ}
 
 def solo (c : U → Fin w) (i : U) (R : Finset U) := ∀ k ∈ R, c k ≠ c i
 
