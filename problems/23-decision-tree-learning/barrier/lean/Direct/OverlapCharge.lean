@@ -68,12 +68,12 @@ theorem unique_credit (dis : (T : Set (Finset I)).Pairwise Disjoint)
   apply clean A _ eq
   exact mem_erase.mpr ⟨ne,mem_image.mpr ⟨i,mem_sdiff.mpr ⟨q,out⟩,host_eq dis mem a⟩⟩
 
-theorem one_color {E : Finset I → Finset J} {y : Finset I → Input I}
+theorem one_color {q : ℕ} {E : Finset I → Finset J} {y : Finset I → Input I}
     (h : Model w t P v C f) (dis : (T : Set (Finset I)).Pairwise Disjoint)
     (off : ∀ B ∈ T, ∀ i ∉ B, y B i = x i)
     (keep : ∀ B ∈ T, ∀ j ∈ E B,
       j ∈ active P v C (y B) ∧ (P j ∩ B).Nonempty)
-    (c : Finset I → Fin w) (u : Fin w) :
+    (c : Finset I → Fin q) (u : Fin q) :
     (∑ B ∈ T.filter (fun B => c B = u),
       ((E B).filter fun j => solo c B (rivals T B (P j))).card) ≤ t := by
   let good := fun B => (E B).filter fun j => solo c B (rivals T B (P j))
@@ -100,10 +100,13 @@ theorem one_color {E : Finset I → Finset J} {y : Finset I → Input I}
 
 variable [Fintype I]
 
-theorem Model.blocks (h : Model w t P v C f) (pos : 0 < w)
+theorem Model.scaled (h : Model w t P v C f) (q a b : ℕ) (pos : 0 < q)
+    (rate : ∀ (B : Finset I) (R : Finset (Finset I)) r,
+      B ∉ R → r + R.card ≤ w → (r*a) * Fintype.card (Finset I → Fin q) ≤
+        (univ.filter fun c : Finset I → Fin q => solo c B R).card * b)
     (dis : (T : Set (Finset I)).Pairwise Disjoint)
     (live : ∀ B ∈ T, delta B f x = true) :
-    (∑ B ∈ T, B.card) ≤ t*w*w := by
+    (∑ B ∈ T, B.card)*a ≤ t*q*b := by
   have witness : ∀ B : Finset I, ∃ y, B ∈ T →
       (∀ i ∉ B, y i = x i) ∧ B ⊆ (active P v C y).biUnion P := by
     intro B
@@ -123,7 +126,8 @@ theorem Model.blocks (h : Model w t P v C f) (pos : 0 < w)
       have ij := mem_inter.mpr ⟨p,hi⟩
       exact mem_biUnion.mpr ⟨j,mem_filter.mpr ⟨hj,i,ij⟩,ij⟩
     exact (card_le_card sub).trans card_biUnion_le
-  refine (sum_le_sum charge).trans (sum_credits gain R (t*w) pos ?_ ?_ ?_)
+  refine (Nat.mul_le_mul_right a (sum_le_sum charge)).trans
+    (sum_credits gain R (t*q) q a b pos rate ?_ ?_ ?_)
   · intro B m j hj
     simp [R,rivals]
   · intro B m j hj
@@ -131,16 +135,27 @@ theorem Model.blocks (h : Model w t P v C f) (pos : 0 < w)
     exact (budget_rivals T B (P j)).trans (h.width j ok)
   intro c
   let g := fun B => ((E B).filter fun j => solo c B (R B j)).card
-  have byColor (u : Fin w) : (∑ B ∈ T.filter (fun B => c B = u), g B) ≤ t :=
+  have byColor (u : Fin q) : (∑ B ∈ T.filter (fun B => c B = u), g B) ≤ t :=
     one_color (E := E) (y := y) (x := x) h dis (fun B m => (why _ m).1)
       (fun _ _ _ hj => mem_filter.mp hj) c u
   calc
-    (∑ B ∈ T, g B) = ∑ B ∈ T, ∑ u : Fin w, if c B = u then g B else 0 := by simp
-    _ = ∑ u : Fin w, ∑ B ∈ T, if c B = u then g B else 0 := sum_comm
-    _ ≤ ∑ _u : Fin w, t := by
+    (∑ B ∈ T, g B) = ∑ B ∈ T, ∑ u : Fin q, if c B = u then g B else 0 := by simp
+    _ = ∑ u : Fin q, ∑ B ∈ T, if c B = u then g B else 0 := sum_comm
+    _ ≤ ∑ _u : Fin q, t := by
       refine sum_le_sum fun u _ => ?_
       rw [← sum_filter]
       exact byColor u
-    _ = t*w := by rw [sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul,Nat.cast_id,mul_comm]
+    _ = t*q := by rw [sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul,Nat.cast_id,mul_comm]
+
+theorem Model.blocks (h : Model w t P v C f) (pos : 0 < w)
+    (dis : (T : Set (Finset I)).Pairwise Disjoint)
+    (live : ∀ B ∈ T, delta B f x = true) :
+    (∑ B ∈ T, B.card) ≤ t*w*w := by
+  have rates : ∀ (B : Finset I) (R : Finset (Finset I)) r,
+      B ∉ R → r + R.card ≤ w → (r*1) * Fintype.card (Finset I → Fin w) ≤
+        (univ.filter fun c : Finset I → Fin w => solo c B R).card * w := by
+    intro B R r o p
+    simpa only [mul_one] using count_solo B R o r p
+  simpa only [mul_one] using h.scaled w 1 w pos rates dis live
 
 end Direct.Overlap

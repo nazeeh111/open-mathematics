@@ -87,14 +87,16 @@ if __name__ == "__main__":
     reject("DepthAcceptance.lean", "(howMany T.run x:ℝ)+1 ≤",
            "(howMany T.run x:ℝ)+2 ≤", TYPE_ERROR)
     reject("OverlapAcceptance.lean", "3 * Fintype.card (Coins n d)",
-           "4 * Fintype.card (Coins n d)", TYPE_ERROR)
-    reject("OverlapAcceptance.lean", "≤ t*w*w ∧",
-           "≤ t*w*w - 1 ∧", TYPE_ERROR)
+           "4 * Fintype.card (Coins n d)", "failed to unify")
+    reject("OverlapAcceptance.lean", "≤ B ∧",
+           "≤ B - 1 ∧", TYPE_ERROR)
     reject("OverlapAcceptance.lean", "(A x).card ≤ t)",
            "(A x).card ≤ t+1)", TYPE_ERROR)
     reject("OverlapAcceptance.lean", "(S j).card ≤ w)",
            "(S j).card ≤ w+1)", TYPE_ERROR)
-    reject("OverlapAcceptance.lean", "2^(2*(t*w*w))) ∧",
-           "2^(t*w*w)) ∧", TYPE_ERROR)
+    reject("OverlapAcceptance.lean", "2^(2*B)) ∧",
+           "2^B) ∧", TYPE_ERROR)
+    reject("OverlapAcceptance.lean", "(k+1)^(k+1)/k^k",
+           "(k+1)^k/k^k", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))

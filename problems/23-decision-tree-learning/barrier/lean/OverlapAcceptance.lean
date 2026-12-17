@@ -16,10 +16,12 @@ theorem coin_count (n d : ℕ) :
 
 def Goal (n w t : ℕ) : Prop :=
   let d := t*w
+  let k := w/2
+  let B := min (t*w*w) (t*(w-k)*(k+1)^(k+1)/k^k)
   ∃ Q : Coins n d → Program (Fin n) (UniformBarrier.Tree (Fin n)),
     (∀ z, (Q z).cost ≤
-      (2^d * (n * ((2^d * (2*n+n*d+2))*2)) + 1) * 2^(2*(t*w*w))) ∧
-    (∀ z f, height ((Q z).run f) ≤ t*w*w ∧ ((Q z).run f).leaves ≤ 2^(t*w*w)) ∧
+      (2^d * (n * ((2^d * (2*n+n*d+2))*2)) + 1) * 2^(2*B)) ∧
+    (∀ z f, height ((Q z).run f) ≤ B ∧ ((Q z).run f).leaves ≤ 2^B) ∧
     ∀ (f : Input (Fin n) → Bool) (m : ℕ)
       (S : Fin m → Finset (Fin n)) (y : Fin m → Input (Fin n)) (H : Finset (Fin m) → Bool),
       let A := fun x : Input (Fin n) => univ.filter fun j => ∀ i ∈ S j, x i = y j i
@@ -30,7 +32,8 @@ def Goal (n w t : ℕ) : Prop :=
 theorem accepted (n w t : ℕ) (p : 0 < w) : Goal n w t := by
   obtain ⟨Q,cost,size,good⟩ := Direct.Overlap.learn_hidden (Fin n) w t p
   refine ⟨Q,?_,size,?_⟩
-  · simpa only [Direct.Overlap.expense,probe,trials,Fintype.card_fin] using cost
+  · simpa only [Direct.Overlap.expense,Direct.Overlap.ceiling,Direct.Overlap.sharpBudget,
+      probe,trials,Fintype.card_fin] using cost
   intro f m S y H A width cap out
   apply good f (Fin m) S y univ
   have same (x : Input (Fin n)) : Direct.Overlap.active S y univ x = A x := by
@@ -49,6 +52,8 @@ theorem accepted (n w t : ℕ) (p : 0 < w) : Goal n w t := by
 #print axioms Direct.Overlap.Model.realize
 #print axioms Direct.Overlap.Model.blocks
 #print axioms Direct.Overlap.count_solo
+#print axioms Direct.Overlap.geometric_rate
+#print axioms Direct.Overlap.Model.optimized
 #print axioms Direct.Overlap.History.more
 #print axioms Direct.Overlap.reads_build
 #print axioms Direct.Overlap.success

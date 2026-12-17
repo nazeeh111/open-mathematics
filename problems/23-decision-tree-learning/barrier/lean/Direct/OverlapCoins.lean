@@ -72,37 +72,39 @@ theorem count_solo (i : U) (R : Finset U) (out : i ∉ R) (r : ℕ)
 variable {V : Type}
 
 theorem sum_credits {A : Finset U} {E : U → Finset V} (gain : U → V → ℕ)
-    (R : U → V → Finset U) (value : ℕ) (pos : 0 < w)
+    (R : U → V → Finset U) (value q a b : ℕ) (pos : 0 < q)
+    (rate : ∀ (i : U) (R : Finset U) r, i ∉ R → r + R.card ≤ w →
+      (r*a) * Fintype.card (U → Fin q) ≤ (univ.filter fun c : U → Fin q => solo c i R).card * b)
     (outside : ∀ i ∈ A, ∀ j ∈ E i, i ∉ R i j)
     (size : ∀ i ∈ A, ∀ j ∈ E i, gain i j + (R i j).card ≤ w)
-    (point : ∀ c : U → Fin w,
+    (point : ∀ c : U → Fin q,
       (∑ i ∈ A, ((E i).filter fun j => solo c i (R i j)).card) ≤ value) :
-    (∑ i ∈ A, ∑ j ∈ E i, gain i j) ≤ value * w := by
-  let N := Fintype.card (U → Fin w)
+    (∑ i ∈ A, ∑ j ∈ E i, gain i j)*a ≤ value * b := by
+  let N := Fintype.card (U → Fin q)
   have npos : 0 < N := Fintype.card_pos_iff.mpr ⟨fun _ => ⟨0,pos⟩⟩
-  let fee (c : U → Fin w) (i : U) (j : V) := if solo c i (R i j) then 1 else (0 : ℕ)
+  let fee (c : U → Fin q) (i : U) (j : V) := if solo c i (R i j) then 1 else (0 : ℕ)
   have each : ∀ i ∈ A, ∀ j ∈ E i,
-      gain i j * N ≤ (∑ c : U → Fin w, fee c i j) * w := by
+      (gain i j*a) * N ≤ (∑ c : U → Fin q, fee c i j) * b := by
     intro i hi j hj
-    have h := count_solo i (R i j) (outside i hi j hj) _ (size i hi j hj)
+    have h := rate i (R i j) _ (outside i hi j hj) (size i hi j hj)
     simpa only [fee,← sum_filter,sum_const,nsmul_eq_mul,mul_one] using h
-  have per : ∀ c : U → Fin w, (∑ i ∈ A, ∑ j ∈ E i, fee c i j) ≤ value := by
+  have per : ∀ c : U → Fin q, (∑ i ∈ A, ∑ j ∈ E i, fee c i j) ≤ value := by
     intro c
     simpa only [fee,← sum_filter,sum_const,nsmul_eq_mul,mul_one] using point c
-  have total : (∑ i ∈ A, ∑ j ∈ E i, ∑ c : U → Fin w, fee c i j) ≤ value*N := by
+  have total : (∑ i ∈ A, ∑ j ∈ E i, ∑ c : U → Fin q, fee c i j) ≤ value*N := by
     calc
-      _ = ∑ i ∈ A, ∑ c : U → Fin w, ∑ j ∈ E i, fee c i j := by
+      _ = ∑ i ∈ A, ∑ c : U → Fin q, ∑ j ∈ E i, fee c i j := by
         exact sum_congr rfl fun _ _ => sum_comm
-      _ = ∑ c : U → Fin w, ∑ i ∈ A, ∑ j ∈ E i, fee c i j := sum_comm
-      _ ≤ ∑ _c : U → Fin w, value := sum_le_sum fun c _ => per c
+      _ = ∑ c : U → Fin q, ∑ i ∈ A, ∑ j ∈ E i, fee c i j := sum_comm
+      _ ≤ ∑ _c : U → Fin q, value := sum_le_sum fun c _ => per c
       _ = _ := by simp only [sum_const,card_univ,nsmul_eq_mul,Nat.cast_id,N]; rw [mul_comm]
   apply Nat.le_of_mul_le_mul_right _ npos
   calc
-    _ ≤ (∑ i ∈ A, ∑ j ∈ E i, ∑ c : U → Fin w, fee c i j) * w := by
+    _ ≤ (∑ i ∈ A, ∑ j ∈ E i, ∑ c : U → Fin q, fee c i j) * b := by
       simp only [Finset.sum_mul]
       exact sum_le_sum fun i hi => sum_le_sum fun j hj => by
         simpa only [Finset.sum_mul] using each i hi j hj
-    _ ≤ value*N*w := Nat.mul_le_mul_right _ total
+    _ ≤ value*N*b := Nat.mul_le_mul_right _ total
     _ = _ := by rw [mul_right_comm]
 
 end Direct.Overlap
