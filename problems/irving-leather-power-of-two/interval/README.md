@@ -10,4 +10,4 @@ Extract the archive into an empty directory. It contains only paper.tex, includi
 pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode -file-line-error paper.tex
 ~~~
 
-Two fresh extractions with TeX Live 2026, SOURCE_DATE_EPOCH=1797310800 and FORCE_SOURCE_DATE=1 produced the same 14-page PDF. Both final logs were clean. All pages were inspected. The PDF SHA-256 is ff5f34087c64618db100bbd73ebacae3a087df42dff24e3a1251acb44a13237f. The computational supplement is pinned to [revision 26fdf2a](https://github.com/nazeeh111/open-mathematics/tree/26fdf2a4ecaf59f7be5199bc48715ebe79270ffe/problems/irving-leather-power-of-two).
+Two fresh extractions with TeX Live 2026, SOURCE_DATE_EPOCH=1797483600 and FORCE_SOURCE_DATE=1 produced the same 14-page PDF. Both final logs were clean. All pages were inspected. The PDF SHA-256 is 5329f5664da1880af66fa562b09d7b7d38836e12e35fa064a6e28075f42ecd9b. The computational supplement is pinned to [revision 26fdf2a](https://github.com/nazeeh111/open-mathematics/tree/26fdf2a4ecaf59f7be5199bc48715ebe79270ffe/problems/irving-leather-power-of-two).

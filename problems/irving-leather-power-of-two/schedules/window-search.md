@@ -26,4 +26,4 @@ c++ -O3 -std=c++17 window-search.cpp -o window-search.local
 diff -u window-results.txt window-replay.local
 ```
 
-For a single window, pass its starting and ending rounds, for example `./window-search.local 1 4`. The computation covers the specified replacements of the canonical profile. The unrestricted size-eight maximum remains open.
+For a single window, pass its starting and ending rounds, for example `./window-search.local 1 4`. The computation covers the specified replacements of the canonical profile. For the unrestricted maximum at eight see [Johnson’s earlier proof and the separate replay](../prior-work.md).

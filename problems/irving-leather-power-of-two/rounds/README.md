@@ -10,6 +10,6 @@ The archive contains only paper.tex, including the references and numerical tabl
 pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error -file-line-error paper.tex
 ~~~
 
-The two clean builds used TeX Live 2026, SOURCE_DATE_EPOCH=1797397200 and FORCE_SOURCE_DATE=1 in separate extractions. The final logs had no warnings or box defects. Both builds produced identical 16-page PDFs. Every rendered page was inspected. The PDF SHA-256 is c179d2d34958997c3ad2a809d66279c09891cd4b7885b22a7ba450f0a1bfccb1.
+The two clean builds used TeX Live 2026, SOURCE_DATE_EPOCH=1797483600 and FORCE_SOURCE_DATE=1 in separate extractions. The final logs had no warnings or box defects. Both builds produced identical 16-page PDFs. Every rendered page was inspected. The PDF SHA-256 is e040449d32635285257e69aa96b5c25a9ad4befb7145f09219be4f0fd62cce38.
 
 The numerical supplement is pinned to [revision dd5236f](https://github.com/nazeeh111/open-mathematics/tree/dd5236fc9c397c960031f58fe3fa2a5bfb44b62c/problems/irving-leather-power-of-two). The [current verification note](../rounds-verify.md) also describes the Lean equivalence for complementary ranks.
