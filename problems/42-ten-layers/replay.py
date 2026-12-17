@@ -28,6 +28,7 @@ import latefree
 import minimal
 import placements
 import weights
+import weighted
 import orders
 import partition
 import sparse
@@ -103,6 +104,8 @@ def generate(name):
         return components.instance(name)
     if name in fourth.DIRECT:
         return instance(18, fourth.prefixes()[fourth.DIRECT[name]], 10)
+    if name in weighted.CASES:
+        return weighted.instance(name)
     if name in levels.CASES:
         return levels.instance(name)
     if name in skeleton.CASES:
@@ -158,7 +161,7 @@ def verify_case(name):
 NAMES = (tuple(merging.CASES) + components.CASES + componentcuts.CASES +
          tuple(fourth.DIRECT) + tuple(skeleton.CASES) + tuple(trajectories.CASES) +
          tuple(trajectories.REPAIRS) + tuple(distance.CASES) + tuple(SELECTORS) + tuple(SPARSE) +
-         tuple(levels.CASES) +
+         tuple(levels.CASES) + tuple(weighted.CASES) +
          sparse.CASES + band.CASES + twelve.CASES + eleven.CASES +
          partition.CASES +
          rows.CASES + tuple(orders.CASES) +
@@ -199,6 +202,7 @@ def basics():
     levels.audit()
     exchange.audit()
     weights.audit()
+    weighted.audit()
     retiming.main()
 
 
@@ -221,6 +225,8 @@ def networks():
                              ("balanced18", 18, 12, 92), ("second18", 18, 11, 90),
                              ("alternate18", 18, 11, 93), ("cyclic18", 18, 11, 97),
                              ("cells18", 18, 11, 95), ("twins18", 18, 11, 80),
+                             ("seventy18", 18, 11, 90), ("fiftyone18", 18, 11, 88),
+                             ("fiftythree18", 18, 11, 88), ("late7", 12, 10, 47),
                              ("late12", 12, 10, 49)):
         layers = transfer.network(name, n, d)
         require(sum(map(len, layers)) == size, "unexpected gate count")
