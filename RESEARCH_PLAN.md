@@ -595,6 +595,8 @@ Determine whether every language accepted in nondeterministic polynomial time ha
 
 **Changing the first column.** At eligible orders $n\ge7$, no three consecutive column rotations of a Latin square all attain. [The Lean theorem](problems/30-latin-square-imbalance/rotations/lean/SmallOrders.lean) allows arbitrary Latin squares. The [paper](problems/30-latin-square-imbalance/rotations/rotations.pdf) shows that the number of attaining rotations is at most $n/2+(\pi/\sqrt6+o(1))\sqrt n$. For position tables $P(i,s)=p(i+s)$ over finite abelian groups this improves to $o(n)$ and to $O(n^{4/5})$ for prime orders. A single attaining rotation remains possible under these restrictions. [Source, checks and coverage](problems/30-latin-square-imbalance/rotations/)
 
+**Four folded blocks.** For prime $p=2m+1$, form a Latin position table of order $2m$ from four folded multiplication tables with any split of ranks, independent unit powers and multipliers, and either orientation per block. For any fixed prime $r$ dividing $m$, the [paper](problems/30-latin-square-imbalance/halves/halves.pdf) proves $I\gg_{r,\varepsilon}p^{11/4-\varepsilon}$ for large $p$. At order 88 a separate grid calculation gives $I\ge23408/3$ in this family. [Lean checks](problems/30-latin-square-imbalance/halves/lean/) cover the certificate inequalities and the final deduction from the row hypothesis. The [enumeration](problems/30-latin-square-imbalance/halves/checks/order88.cpp) is external to Lean. The unrestricted question at order 88 remains open. [Source and coverage](problems/30-latin-square-imbalance/halves/)
+
 **Sources:** [Source paper](https://arxiv.org/abs/2603.08322) · [Problem statement](https://lefttosolve.com/p/aist-latin-square-imbalance-1-mod-3).
 
 <a id="m31"></a>

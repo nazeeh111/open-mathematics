@@ -21,6 +21,10 @@ Large errors remain on excluded pairs. The full attainment question and the orde
 
 [Changing the first column in Latin squares of minimum imbalance](rotations/rotations.pdf) proves that no three consecutive column rotations can all attain at any eligible order $n\ge7$. [Lean 4 checks this claim](rotations/lean/SmallOrders.lean), including orders 7 and 10. The paper gives an upper bound of $n/2+O(\sqrt n)$ on the number of attaining rotations in every Latin square, and $o(n)$ for tables developed over finite abelian groups. These bounds allow a square to attain at a single rotation. [Source archive, verification and credits](rotations/)
 
+## Four folded multiplication tables
+
+[The paper on four folded blocks](halves/halves.pdf) proves that, at order 88, every square in this family has $I\ge23408/3$, more than twice the target $10208/3$. The proof allows every division of ranks into two sets of 44. For prime $p=2m+1$ with a fixed prime $r\mid m$, the family at order $2m$ has $I\gg_{r,\varepsilon}p^{11/4-\varepsilon}$. This still leaves unrestricted Latin squares to consider. [Family definition, code, source bundle and partial Lean coverage](halves/)
+
 ## What equality requires
 
 For symbol $s$ in row $r$, let $p(r,s)$ be its column, numbered from zero. Put
