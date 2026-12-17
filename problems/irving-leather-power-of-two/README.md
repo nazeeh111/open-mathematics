@@ -1,9 +1,10 @@
 # Irving–Leather maxima at powers of two
 
-> **Status for citation (2026-12-16, 2.614ⁿ upper bound).** This unrefereed preprint proves that the number M(n) of stable matchings in an instance with n men and n women satisfies M(n) < (1307/500)^n = 2.614^n for every n ≥ 1. This improves the upper bounds 2.81^n of Ghorbani and Mnich (arXiv:2611.06494), whose method it builds on, and 2.999^n of Kawarabayashi, Wada and Yoneda (arXiv:2611.06604); the best known lower bound has base about 2.28, from Irving and Leather (1986). The result holds as far as checked: the arithmetic certificates and the tail step were checked exactly, and a line-by-line read of the charging argument found no gap. We have high confidence in the arithmetic and moderately high confidence in the full theorem. It has not been refereed. Lean 4 checks supporting lemmas only (the meeting-time lemma and finite tables). An expert read of Lemma 3.2 and §4 is still desirable.
+> **17 December 2026.** The [initial-swap paper](branching/paper.pdf) gives **M(n) < 2.575ⁿ** for every n ≥ 1 in the complete strict model. The order-eight maximum is **268** by the separate [proof using changes of cut](changes/paper.pdf). At sixteen the general bounds are **195,472 ≤ M(16) ≤ 775,491**. The full power-of-two conjecture remains open.
 >
-> Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/irving-leather-power-of-two) · Paper: [paper.pdf](delay/paper.pdf) (blob `9787154`) · [Lean scope](lean/README.md) · [How to cite](#cite)
+> [Pinned paper and certificates](https://github.com/nazeeh111/open-mathematics/tree/89ec91c086c3c29c14ded9ff64ec03ad3c51df9d/problems/irving-leather-power-of-two) · [Lean scope](lean/README.md) · [How to cite](#cite)
 
+The papers are unrefereed. Independent project checks include exact arithmetic and tests on strict rankings. The written arguments supply the structural steps beyond the kernel checks.
 
 ## Eight couples
 
@@ -29,9 +30,11 @@ The unrestricted question remains open. The [even-cycle theorem](rounds/paper.pd
 
 ## A bound for every order
 
-For **all complete strict profiles** with n ≥ 1 on each side, the number of stable matchings is less than 2.614ⁿ. A bound in terms of each participant's number of stable partners gives 195,472 ≤ M(16) ≤ 1,032,648. The proof tracks when a future partner first appears in a participant's causal past. It uses both time directions of the rotation history.
+The proof of the 2.575ⁿ estimate branches on the first omitted swap among up to three initial swaps. When two swaps have outputs meeting at one event, omitting one can make the other the last change of two participants. Summing these savings gives an estimate in terms of each person's number of stable partners. A second choice of weights for at most sixteen couples gives the 775,491 ceiling.
 
-[Meeting-time paper](delay/paper.pdf) · [LaTeX](delay/paper.tex) · [arXiv source](delay/arxiv.tar.gz) · [Exact tests, review and attribution](delay-verify.md)
+[Branching on initial swaps (PDF)](branching/paper.pdf) · [LaTeX](branching/paper.tex) · [Submission archive](branching/arxiv.tar.gz) · [Exact tests, review and credit](branch-verify.md)
+
+The earlier [meeting-time proof](delay/paper.pdf) gave 2.614ⁿ. It uses the degree method of [Ghorbani and Mnich](https://arxiv.org/abs/2611.06494) and payments in both time directions. [LaTeX](delay/paper.tex) · [Submission archive](delay/arxiv.tar.gz) · [Verification record](delay-verify.md)
 
 ## Rank sums over all profiles
 
@@ -50,6 +53,20 @@ Ordering the translations of any finite abelian group of order 2^k gives at most
 [Interval paper](interval/paper.pdf) · [LaTeX](interval/paper.tex) · [arXiv source](interval/arxiv.tar.gz) · [Proof checks and scope](interval-verify.md)
 
 ## Cite
+
+For the initial-swap bound use
+
+```bibtex
+@misc{AbdulHadi2026Branching,
+  author       = {Nazeeh Abdul-Hadi},
+  title        = {Branching on initial swaps and the number of stable matchings},
+  year         = {2026},
+  howpublished = {Unrefereed preprint, GitHub repository nazeeh111/open-mathematics, commit 89ec91c086c3c29c14ded9ff64ec03ad3c51df9d},
+  url          = {https://github.com/nazeeh111/open-mathematics/tree/89ec91c086c3c29c14ded9ff64ec03ad3c51df9d/problems/irving-leather-power-of-two}
+}
+```
+
+For the earlier meeting-time argument use
 
 ```bibtex
 @misc{AbdulHadi2026LeatherStableMatchings,

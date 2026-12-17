@@ -1,5 +1,9 @@
 # Cone duals and the moment-curve subfamily
 
+## Hexagons and heptagons
+
+[HexDirection](HexDirection.lean) proves the integer sign and leading coefficient calculations for the boundary prescription. [HexPairs](HexPairs.lean) handles noncrossing matching and imbalance lemmas. [SevenRim](SevenRim.lean) excludes a spanning order with black excess one given the three white neighborhoods in the obstruction. The translation from the embedded disks, the graph inputs and the geometric deductions are written proofs. [Paper](../hexagonal-cycles.pdf) · [Reproduction commands and exact scope](../hexagon/)
+
 ## Small boundary disks
 
 [RimTree](RimTree.lean) proves the word induction for trivalent nodes and the final matching tests. [RimSharp](RimSharp.lean) proves the correctness of path enumeration by permutations, computes the first two lists of boundary pairs and excludes every pair of endpoints in the six-marker graph. The expanded nodes have a separate finite certificate. [Preprint](../rim-paths.pdf) · [Replay instructions and scope](../dominated/)

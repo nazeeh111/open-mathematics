@@ -20,7 +20,13 @@ variable {K I A D X : Type} [Field K] [Fintype K]
   [Fintype I] [Fintype A] [Fintype D] [Nonempty A]
   [AddCommGroup X] [Module K X] [Fintype X]
 
-/-- A rank-one system of letters. The two families u and v certify that the
+/-- The test functionals which are nonzero on some direction over a given
+letter depend only on the linear span over that letter. -/
+def Same (l : A → K) (u u' : A → D → ℝ) : Prop :=
+  ∀ f : (D → ℝ) →ₗ[ℝ] ℝ, ∀ b, (∃ a, l a = b ∧ f (u a) ≠ 0) ↔
+    (∃ a, l a = b ∧ f (u' a) ≠ 0)
+
+/-- A system of letters with directions. The two families u and v certify that the
 directions span. For each nonzero b we allow different positive weights. -/
 structure Frame (K A D : Type) [Field K] [Fintype K] [Fintype A] [DecidableEq D] where
   C : K → ℝ
@@ -30,8 +36,8 @@ structure Frame (K A D : Type) [Field K] [Fintype K] [Fintype A] [DecidableEq D]
   u : A → D → ℝ
   v : A → D → ℝ
   dual : ∀ d e, ∑ a, v a d * u a e = if d = e then 1 else 0
-  cancel : ∀ b : K, b ≠ 0 → ∃ w : A → ℝ, (∀ a, 0 < w a) ∧
-    ∀ d e t, ∑ a, w a * u a d * u a e * C (letter a * b + t) = 0
+  cancel : ∀ b : K, b ≠ 0 → ∃ w : A → ℝ, ∃ r : A → D → ℝ,
+    (∀ a, 0 < w a) ∧ Same letter u r ∧ ∀ d e t, ∑ a, w a * r a d * r a e * C (letter a * b + t) = 0
 
 lemma sum_zero_by_update [DecidableEq I] (i : I) (f : (I → A) → ℝ)
     (h : ∀ x, ∑ a, f (Function.update x i a) = 0) : ∑ x, f x = 0 := by
@@ -152,14 +158,88 @@ private lemma ortho_at (L w : X →ₗ[K] K) [Decidable (L = w)] :
 def detects (L : I → X →ₗ[K] K) (v : (I → D) → ℝ) (w : X →ₗ[K] K) : Prop :=
   ∃ s, B.assemble L s = w ∧ B.dot v s ≠ 0
 
-def test (L : I → X →ₗ[K] K) (g : I → A → ℝ)
+def varied (u : I → A → D → ℝ) (v : (I → D) → ℝ) (s : I → A) : ℝ :=
+  ∑ t, v t * ∏ i, u i (s i) (t i)
+
+def seen (L : I → X →ₗ[K] K) (v : (I → D) → ℝ) (w : X →ₗ[K] K)
+    (u : I → A → D → ℝ) : Prop := ∃ s, B.assemble L s = w ∧ varied u v s ≠ 0
+
+omit [Nonempty A] [Fintype X] in
+lemma seen_replace (L : I → X →ₗ[K] K) (v : (I → D) → ℝ) (w : X →ₗ[K] K)
+    (u u' : I → A → D → ℝ) (i : I) (ag : ∀ j, j ≠ i → u j = u' j)
+    (hs : Same B.letter (u i) (u' i)) :
+    B.seen L v w u ↔ B.seen L v w u' := by
+  classical
+  let evalAt (s : I → A) : (D → ℝ) →ₗ[ℝ] ℝ :=
+    { toFun := fun r => ∑ t : I → D, (v t * ∏ j ∈ univ.erase i, u j (s j) (t j)) * r (t i)
+      map_add' := by intro r q; simp [mul_add,sum_add_distrib]
+      map_smul' := by
+        intro x r
+        simp only [Pi.smul_apply, RingHom.id_apply, smul_eq_mul, mul_sum]
+        apply Fintype.sum_congr
+        intro t
+        ring }
+  have at_s (s : I → A) (a : A) (d : I → A → D → ℝ) (hd : ∀ j, j ≠ i → u j = d j) :
+      varied d v (Function.update s i a) = evalAt s (d i a) := by
+    apply Fintype.sum_congr
+    intro t
+    rw [← prod_erase_mul _ _ (mem_univ i), Function.update_self, ← mul_assoc]
+    congr 2
+    apply prod_congr rfl
+    intro j hj
+    have ne := (mem_erase.mp hj).1
+    rw [Function.update_of_ne ne, hd j ne]
+  have unchanged (s : I → A) (a : A) (ha : B.letter a = B.letter (s i)) :
+      B.assemble L (Function.update s i a) = B.assemble L s := by
+    apply sum_congr rfl
+    intro j _
+    by_cases e : j = i
+    · subst j
+      rw [Function.update_self,ha]
+    rw [Function.update_of_ne e]
+  have idu (j : I) (_ : j ≠ i) : u j = u j := rfl
+  constructor
+  · rintro ⟨s,eq,ne⟩
+    have nv := at_s s (s i) u idu
+    rw [Function.update_eq_self] at nv
+    obtain ⟨a,ha,na⟩ := (hs (evalAt s) (B.letter (s i))).mp ⟨s i,rfl,nv ▸ ne⟩
+    exact ⟨Function.update s i a,(unchanged s a ha).trans eq,
+      fun e => na ((at_s s a u' ag).symm.trans e)⟩
+  · rintro ⟨s,eq,ne⟩
+    have nv := at_s s (s i) u' ag
+    rw [Function.update_eq_self] at nv
+    obtain ⟨a,ha,na⟩ := (hs (evalAt s) (B.letter (s i))).mpr ⟨s i,rfl,nv ▸ ne⟩
+    exact ⟨Function.update s i a,(unchanged s a ha).trans eq,
+      fun e => na ((at_s s a u idu).symm.trans e)⟩
+
+omit [Nonempty A] [Fintype X] in
+lemma seen_iff (L : I → X →ₗ[K] K) (v : (I → D) → ℝ) (w : X →ₗ[K] K)
+    (u : I → A → D → ℝ) (hs : ∀ i, Same B.letter B.u (u i)) :
+    B.detects L v w ↔ B.seen L v w u := by
+  let d (S : Finset I) (j : I) := if j ∈ S then u j else B.u
+  suffices aux : ∀ S : Finset I, B.detects L v w ↔ B.seen L v w (d S) by
+    simpa only [d, mem_univ, if_true] using aux univ
+  intro S
+  induction S using Finset.induction_on with
+  | empty =>
+    have no (i : I) : i ∉ (∅ : Finset I) := by simp
+    simp only [d, no, if_false]
+    rfl
+  | @insert i S no ih =>
+    rw [ih]
+    apply seen_replace B L v w _ _ i
+    · intro j h
+      simp [d,h]
+    · simpa [d,no] using hs i
+
+def test (L : I → X →ₗ[K] K) (g : I → A → ℝ) (u : I → A → D → ℝ)
     (v : (I → D) → ℝ) (w : X →ₗ[K] K) (x : X) : ℝ :=
-  ∑ s : I → A, ((∏ i, g i (s i)) * (B.dot v s)^2) * B.C (B.assemble L s x - w x)
+  ∑ s : I → A, ((∏ i, g i (s i)) * (varied u v s)^2) * B.C (B.assemble L s x - w x)
 
 omit [Nonempty A] in
-private lemma detects_iff (L : I → X →ₗ[K] K) (g : I → A → ℝ)
+private lemma detects_iff (L : I → X →ₗ[K] K) (g : I → A → ℝ) (u : I → A → D → ℝ)
     (hg : ∀ i a, 0 < g i a) (v : (I → D) → ℝ) (w : X →ₗ[K] K) :
-    B.detects L v w ↔ 0 < ∑ x, B.test L g v w x := by
+    B.seen L v w u ↔ 0 < ∑ x, B.test L g u v w x := by
   classical
   unfold test
   rw [sum_comm]
@@ -189,29 +269,29 @@ private lemma detects_iff (L : I → X →ₗ[K] K) (g : I → A → ℝ)
     intro s _
     split
     next eq =>
-      have e : B.dot v s = 0 := by
+      have e : varied u v s = 0 := by
         exact Classical.byContradiction (fun ne => no ⟨s,eq,ne⟩)
       simp [e]
     next => simp
 
 omit [Fintype X] in
-private lemma test_zero (L : I → X →ₗ[K] K) (g : I → A → ℝ)
+private lemma test_zero (L : I → X →ₗ[K] K) (g : I → A → ℝ) (u : I → A → D → ℝ)
     (v : (I → D) → ℝ) (w : X →ₗ[K] K) (x : X) (i : I)
-    (hi : ∀ d e t, ∑ a, g i a * B.u a d * B.u a e *
+    (hi : ∀ d e t, ∑ a, g i a * u i a d * u i a e *
       B.C (B.letter a * L i x + t) = 0) :
-    B.test L g v w x = 0 := by
+    B.test L g u v w x = 0 := by
   let f (r t : I → D) (s : I → A) :=
-    v r * v t * ((∏ j, g j (s j) * B.u (s j) (r j) * B.u (s j) (t j)) *
+    v r * v t * ((∏ j, g j (s j) * u j (s j) (r j) * u j (s j) (t j)) *
       B.C (B.assemble L s x - w x))
   have hz (r t : I → D) : ∑ s, f r t s = 0 := by
     unfold f
     rw [← mul_sum]
     simp only [assemble, LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul, sub_eq_add_neg]
-    rw [kill_one B.C (fun j a => g j a * B.u a (r j) * B.u a (t j))
+    rw [kill_one B.C (fun j a => g j a * u j a (r j) * u j a (t j))
       (fun j a => B.letter a * L j x) i (hi (r i) (t i)), mul_zero]
-  have he (s : I → A) : (∏ j, g j (s j)) * (B.dot v s)^2 *
+  have he (s : I → A) : (∏ j, g j (s j)) * (varied u v s)^2 *
       B.C (B.assemble L s x - w x) = ∑ r, ∑ t, f r t s := by
-    simp only [dot, ev, pow_two, sum_mul_sum, mul_sum, sum_mul]
+    simp only [varied, pow_two, sum_mul_sum, mul_sum, sum_mul]
     apply Fintype.sum_congr
     intro r
     apply Fintype.sum_congr
@@ -234,17 +314,18 @@ lemma shift (L : I → X →ₗ[K] K) (bad : I → K)
     B.detects L v (w + c • L j) ↔ B.detects L v w := by
   classical
   obtain ⟨y,hy,h⟩ := priv
-  have hμ : ∀ i, ∃ u : A → ℝ, (∀ a, 0 < u a) ∧
-      (i ≠ j → ∀ d e t, ∑ a, u a * B.u a d * B.u a e *
+  have hμ : ∀ i, ∃ u : A → ℝ, ∃ r : A → D → ℝ, (∀ a, 0 < u a) ∧ Same B.letter B.u r ∧
+      (i ≠ j → ∀ d e t, ∑ a, u a * r a d * r a e *
         B.C (B.letter a * (L i y - bad i) + t) = 0) := by
     intro i
     by_cases hi : i = j
-    · exact ⟨fun _ => 1, fun _ => zero_lt_one, fun n => (n hi).elim⟩
-    obtain ⟨u,hu,hs⟩ := B.cancel (L i y - bad i) (sub_ne_zero.mpr (h i hi))
-    exact ⟨u, hu, fun _ => hs⟩
-  choose g hg hc using hμ
-  rw [B.detects_iff L g hg, B.detects_iff L g hg]
-  have eq (x : X) : B.test L g v (w + c • L j) x = B.test L g v w x := by
+    · exact ⟨fun _ => 1, B.u, fun _ => zero_lt_one, fun _ _ => Iff.rfl, fun n => (n hi).elim⟩
+    obtain ⟨u,r,hu,hk,hs⟩ := B.cancel (L i y - bad i) (sub_ne_zero.mpr (h i hi))
+    exact ⟨u,r,hu,hk, fun _ => hs⟩
+  choose g u hg hs hc using hμ
+  rw [B.seen_iff L v _ u hs,B.seen_iff L v w u hs,
+    B.detects_iff L g u hg, B.detects_iff L g u hg]
+  have eq (x : X) : B.test L g u v (w + c • L j) x = B.test L g u v w x := by
     by_cases h0 : L j x = 0
     · simp [test, h0]
     obtain ⟨i,hi⟩ := cover (y - x)
@@ -255,8 +336,8 @@ lemma shift (L : I → X →ₗ[K] K) (bad : I → K)
       rw [hy] at hi
       exact h0 (sub_eq_self.mp hi)
     have h1 : L i x = L i y - bad i := by rw [← hi, sub_sub_cancel]
-    have hz (t : X →ₗ[K] K) : B.test L g v t x = 0 :=
-      B.test_zero L g v t x i (by rw [h1]; exact hc i hn)
+    have hz (t : X →ₗ[K] K) : B.test L g u v t x = 0 :=
+      B.test_zero L g u v t x i (by rw [h1]; exact hc i hn)
     rw [hz,hz]
   rw [Fintype.sum_congr _ _ eq]
 

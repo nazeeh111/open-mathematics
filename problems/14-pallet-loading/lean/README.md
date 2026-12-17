@@ -4,7 +4,7 @@ Run these commands in this directory with Lean 4.19.0 and Lake. The compiled
 cache is optional and avoids building the Mathlib imports locally.
 
 ```sh
-lake exe cache get Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Finset.Lattice.Fold Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Int.Basic Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
+lake exe cache get Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Finset.Lattice.Fold Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Fintype.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Order.WellQuasiOrder Mathlib.Data.Int.Basic Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
 lake build
 ```
 
@@ -13,7 +13,7 @@ fails to launch with a `__DATA_CONST` error, run the cache tool through Lean:
 
 ```sh
 lake build +Cache.Main
-lake env lean --run .lake/packages/mathlib/Cache/Main.lean get Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Finset.Lattice.Fold Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Int.Basic Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
+lake env lean --run .lake/packages/mathlib/Cache/Main.lean get Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Finset.Lattice.Fold Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Fintype.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Order.WellQuasiOrder Mathlib.Data.Int.Basic Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
 lake build
 ```
 
@@ -119,6 +119,17 @@ A second result gives the exact full-grid threshold directly in the original uni
 
 `mixed_levels` proves a two-way vertical change used in Section 25. For $b=Da+r$, $0<2r<a$, and $Na<3b$, the two tile heights $a,b$ may be changed to $2,2D+1$ and the wall $b+Na$ to $2D+1+2N$. Widths and the chosen orientations stay fixed. The proof bounds the number of long tiles on a vertical chain by three and compares every case. The cardinality calculations and the special layouts in the paper remain written arguments.
 
+## A fixed normalized short side
+
+[FixedSide.lean](FixedSide.lean) proves `PalletLoading.Grids.original_fixed`. The order of quantifiers matters. For each positive $a$ there exists $M$ such that for **all** $A,B,u,v,n$ with $u,v>0$, $g=\gcd(u,v)$ and $\min(u/g,v/g)=a$, the following are equivalent.
+
+1. The original board has a real packing of $n$ tiles with the two orientations allowed independently.
+2. On the board with the two quotients rounded down there are at most $M$ separated integral boxes. In each box the lengths are multiples of the oriented tile sides $a,b$, where $b=\max(u/g,v/g)$. The sum of their areas is at least $nab$.
+
+[GridCertificate](GridCertificate.lean) defines the boxes and proves soundness by subdividing each grid and injecting the required finite set of tiles into the resulting positions. Empty grids can be deleted. [GridBoundary](GridBoundary.lean) handles compaction and a single possible orientation. [GridApprox](GridApprox.lean) gives a packing with at most eight grids and waste at most the long-side bar product plus $8a^2 b$. [ResidueTable](ResidueTable.lean) decomposes the missing cells and evaluates a weighted sum. [StretchWeights](StretchWeights.lean) and [GridStretch](GridStretch.lean) select unit lengths and check separation and area under the two coordinate changes. [GridLift](GridLift.lean) restores full strips using at most four more grids.
+
+The final argument assumes failures at arbitrarily large grid caps. A well-quasi-order gives a nondecreasing subsequence of the tagged boards. The first layout in that subsequence supplies a certificate for a later one at a cost of at most one grid per original tile plus four, a contradiction. This proves a grid bound with no unproved problem-specific hypothesis. The proof does not evaluate the bound, implement the finite list or formalize the bit complexity, period corollary or template theorem of the [fixed-side paper](../fixed-side.pdf).
+
 Run the direct admission checks after the default build.
 
 ```sh
@@ -128,6 +139,7 @@ lake env lean -DwarningAsError=true FullGrid.lean
 lake env lean -DwarningAsError=true BarBound.lean
 lake env lean -DwarningAsError=true TightArray.lean
 lake env lean -DwarningAsError=true AxisChange.lean
+lake env lean -DwarningAsError=true FixedSide.lean
 ```
 
-The reports for `check_array`, `normalize_gcd`, `original_array`, `bar_lower`, `Good.tight`, `original_tight`, `full_short_grid`, `no_higher_count`, `change`, `original`, `profiles`, `transfer`, `equivalent` and `mixed_levels` list only `propext`, `Classical.choice` and `Quot.sound`. No admitted proofs or problem-specific axioms are used. These theorems establish mathematical equivalence. Computing the parameters by modular inverses, polynomial bit time, the remaining parts of the exact strip algorithms, one-axis width savings, the uniform Barnes range and the rest of the new manuscript are outside this formalization.
+The reports for `check_array`, `normalize_gcd`, `original_array`, `bar_lower`, `Good.tight`, `original_tight`, `full_short_grid`, `no_higher_count`, `change`, `original`, `profiles`, `transfer`, `equivalent`, `mixed_levels`, `Cert.sound`, `lift`, `compact_bound`, `fixed_side` and `original_fixed` list only `propext`, `Classical.choice` and `Quot.sound`. No admitted proofs or problem-specific axioms are used. These theorems establish mathematical equivalence. Computing the parameters by modular inverses, polynomial bit time, the remaining parts of the exact strip algorithms, one-axis width savings, the uniform Barnes range and the remaining results in the [uniform bounds paper](../pallet.pdf) are outside this formalization.

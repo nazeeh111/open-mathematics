@@ -1,8 +1,15 @@
 # 14 · Binary pallet loading
 
-**TOPP 55 remains open on the unrestricted binary input.** The [paper](pallet.pdf) gives a polynomial-time packing interval for every pallet. The interval contains at most two consecutive counts if the shorter normalized wall is below four long tile sides. Three of the four possible forms of a filling sum give an exact answer there. Different theorems treat two exponentially large walls and a binary number of copies. The [status check](prior-work.md) covers papers, proof threads and repositories through 17 December 2026.
+**For every fixed shorter tile side after gcd reduction, binary pallet loading is in P.** A constant $M(a)$ bounds the number of grids in some optimum, even as the other tile side, the two pallet dimensions and the number of copies vary. [The Lean theorem](lean/FixedSide.lean) quantifies over the five original inputs. The proof does not give a computable bound for $M(a)$ as a function of $a$.
 
-[Paper PDF](pallet.pdf) · [LaTeX](pallet.tex) · [arXiv source bundle](pallet-arxiv.tar.gz) · [Verification and limits](verification.md) · [Lean theorem on the original input](lean/TightArray.lean) · [TOPP statement](https://topp.openproblem.net/p55)
+**Unrestricted TOPP 55 remains open.** The [status check](prior-work.md) covers papers, public proof threads and repositories through 17 December 2026. The first paper below proves the fixed-side result. The second gives a polynomial-time packing interval on every input. When the shorter normalized wall is below four long tile sides, at most two consecutive counts remain. Three of the four possible forms of a filling sum give an exact answer there.
+
+| Paper | Files |
+| --- | --- |
+| A finite basis for pallet loading with one tile side fixed | [PDF](fixed-side.pdf) · [LaTeX](fixed-side.tex) · [arXiv source bundle](fixed-side-arxiv.tar.gz) |
+| Uniform waste bounds and short certificates for pallet loading | [PDF](pallet.pdf) · [LaTeX](pallet.tex) · [arXiv source bundle](pallet-arxiv.tar.gz) |
+
+[Verification and limits](verification.md) · [Lean proofs](lean/) · [TOPP statement](https://topp.openproblem.net/p55)
 
 ## What can be decided or verified?
 
@@ -10,6 +17,8 @@ Divide the tile sides by their gcd, and floor the two scaled wall lengths. Write
 
 | Domain | Result | Proof or implementation |
 | --- | --- | --- |
+| Fixed normalized shorter tile side $a$ | Each fixed value gives a polynomial-time optimization problem. The width period $ab$ holds for $W\ge Q(a)b$ for all heights. | [Finite basis](fixed-side.tex) · [Lift](stretch.py) · [Lean](lean/FixedSide.lean) |
+| At most $k$ grids, $a<b$ | Templates of $O(k\log(2ak))$ bits for at least $n$ tiles. The exact maximum within the cap takes $(2ak)^{O(k)}L^{O(1)}$ bit operations. | [Theorem 4.1](fixed-side.tex) · [Template verifier](grid_kernel.py) · [Tests](test_grid_kernel.py) |
 | $2\le a<b$, $\min(W,H)\ge Cp$ and $WH\ge 5C^2ap^2$, $C=10^{10}$ | Exact optimum from two residue products and an area congruence. Counterexamples show why both scales occur. | [Theorem 1.1](pallet.tex) · [Arithmetic decision](large.py) · [Geometric replay](panel_replay.py) |
 | $2\le a<b$, both lengths at least $10^{20}p$, area at least $(10^{20}p)^2(L_a+1)$ with $L_a$ the bit length of $a$ | Barnes’s bound decides every count below $\lfloor WH/p\rfloor$. At the area floor a further condition depends on $K$. An infinite family shows that the last tile can fail. | [Section 17](pallet.tex) · [Arithmetic](one_tile.py) · [Matched dissections](paired.py) |
 | A packing with $t$ rectangular pieces of waste | At least as many tiles in $O((t+1)^{39})$ grids. Taking $t=K$ gives a parameterized algorithm and polynomial-bit certificates when $K$ is polynomial in $L$. | [Theorem 1.2](pallet.tex) · [Coordinate collapse and grid verifier](cyclic.py) |
@@ -28,6 +37,18 @@ Divide the tile sides by their gcd, and floor the two scaled wall lengths. Write
 | Positive signed products of equal area | The Euclidean construction can save periods in both dimensions for opposite signs. Grouping repeated cuts can reduce the required area by an unbounded factor. The paper also bounds the number of tiles in each orientation. | [Sections 14, 17–18](pallet.tex) · [Two-axis constructions](staircase.py) · [Groups](groups.py) · [Weights](weights.py) |
 | $W\ge30p,\ H\ge3p$ with horizontal and vertical factors of a minimizing bar product modulo $b$ at least $12a,2a^2$ | Exact attainment of Barnes’s bound with a table of unequal bands. Any grid can be read without generating the table. | [Section 15](pallet.tex) · [Indexed runs](unequal.py) |
 | $\min(W,H)\ge C'p$, $WH\ge512(C'p)^2\lceil\log_2(a+1)\rceil$, $C'=10^{13}$ | The optimum is within $\lceil82a/b\rceil$ tiles of Barnes’s upper count. An additional size and residue condition gives equality. | [Section 16](pallet.tex) · [Arithmetic bounds and geometric program](reservoir.py) |
+
+## A fixed short tile side
+
+For each positive $a$, there is one constant $M(a)$ such that **every** instance with normalized short tile side $a$ has an optimum using at most $M(a)$ grids. This holds even when both normalized walls, the other tile side and the count are exponential in the input length. [Lean checks the equivalence on the original dimensions](lean/FixedSide.lean). A finite list suffices to optimize in polynomial bit time for each fixed $a$. The proof does not tell us how to recognize a complete list as $a$ varies.
+
+For example, on a $37\times30$ pallet, three grids of $3\times8$ tiles leave a $5\times6$ hole. Increase the long tile side to $b=8+3m$. There is a packing on every
+$((4+3i)b+5)\times((3+3j)b+6),\qquad i,j,m\ge 0,$
+with the same 30 vacant cells. For $m\ge1$ this proves optimality by area. The first increase gives 57 tiles on $49\times39$ in place of 45. [The replay](verification.md#changing-the-long-tile-side) also uses a long side with 2,050 bits.
+
+The proof sorts boards by a residue table for the vacant cells. A change of tile length preserves the vacancy formula whenever each growing residue class has an uncharged position. Bounded excess and Dickson's lemma reduce the task to finitely many starting layouts. The width period $ab$ then holds beyond width $Q(a)b$ for every height, with increment equal to the greatest usable height.
+
+For a prescribed grid cap $k$ there is an explicit [compression and verification algorithm](grid_kernel.py). For distinct sides use a template of $O(k\log(2ak))$ bits, independent of $W,H,b$. Its best expansion can be checked in polynomial time in the input and template lengths. [Tests](test_grid_kernel.py) include an optimum where the allocation depends on a previous change on the other axis. The [cyclic examples following Theorem 1.4](pallet.tex) explain why a bound by polynomially many explicit grids would fail in general.
 
 ## The last tile in a short strip
 
@@ -204,7 +225,7 @@ The tests compare the thin solver with a cell-mask placement search for pallet d
 
 ## Lean 4 verification scope
 
-The new [original-input theorem](lean/Normalize.lean) proves the gcd reduction and the cyclic equivalence under the positive small-waste and two representation promises. It handles arbitrary real placement and independent quarter turns. The additional bar-equality case and the other new theorems have written proofs. [Exact dependencies and exclusions](lean/README.md)
+[FixedSide](lean/FixedSide.lean) proves the uniform bound on grids for fixed normalized short tile side. [Normalize](lean/Normalize.lean) and [TightArray](lean/TightArray.lean) prove the cyclic criterion on the original input under the small-waste and bar-equality promises. [FullGrid](lean/FullGrid.lean) and [AxisChange](lean/AxisChange.lean) treat the maximum short-side grid count and the transfer of packings between dimensions. The template algorithm, width corollary and complexity estimates have written proofs. [Exact dependencies and exclusions](lean/README.md)
 
 ### Earlier formal results
 

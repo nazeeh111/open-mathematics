@@ -1,0 +1,756 @@
+\documentclass[11pt,reqno]{amsart}
+\PassOptionsToPackage{update=false}{epstopdf}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usepackage[unicode,hidelinks]{hyperref}
+\usepackage{url}
+\hypersetup{pdftitle={A finite basis for pallet loading with one tile side fixed},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb Z_{\ge 0}}
+\newcommand{\opt}{\operatorname{Opt}}
+\newcommand{\remb}[1]{\langle #1\rangle_b}
+\title[One tile side fixed]{A finite basis for pallet loading with one tile side fixed}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 68Q25}
+\keywords{Pallet loading, identical rectangles, packing, well-quasi-order, binary encoding}
+\date{}
+\begin{document}
+\begin{abstract}
+For every fixed positive integer \(a\) there is a constant \(M(a)\)
+such that, for all \(b\ge a\) coprime to \(a\) and all rectangular
+pallets, an optimal orthogonal packing of identical \(a\times b\)
+tiles consists of at most \(M(a)\) homogeneous grids. A finite list
+of packings suffices to construct an optimum by increasing lengths
+on selected residue classes and appending strips. This gives polynomial
+bit time for each fixed normalized short tile side, with no bound on
+the other side or the multiplicity. It also gives an eventual width
+period \(ab\) with a threshold \(Q(a)b\) independent of the height.
+The finiteness argument supplies no computable bound on the lists
+as \(a\) varies. For a prescribed grid cap \(k\) we give an effective
+reduction to templates of \(O(k\log(2ak))\) bits, with polynomial-time
+verification and an exact search in \((2ak)^{O(k)}\) times a polynomial
+in the input length. The general question of membership in NP remains open.
+\end{abstract}
+\maketitle
+
+\section{The question and the results}
+
+The inputs are positive integers \(A,B,a_0,b_0,n\) written in binary.
+Can \(n\) identical rectangles with sides \(a_0,b_0\) be placed in an
+\(A\times B\) rectangle with pairwise disjoint interiors? Translations
+may be real, each rectangle may turn by a quarter turn, and all sides
+must be parallel to the coordinate axes. This is the decision version
+of the manufacturer's pallet loading problem. Problem~55 of The Open
+Problems Project asks whether it belongs to NP \cite{TOPP,Marenco}.
+The difficulty is that a list of \(n\) positions may be exponentially
+long in the total bit length \(L\).
+
+We use a \emph{grid} to mean a filled rectangular array of identically
+oriented tiles, with a corner and two positive multiplicities. Distinct
+grids must have disjoint interiors. No order of cuts is prescribed.
+Surplus tiles can be discarded after checking a witness for at least
+\(n\) tiles. We write \(\opt(W,H;a,b)\) for the maximum number of
+tiles for the indicated dimensions.
+
+\begin{theorem}\label{th:fixeda}
+For each positive integer \(a\) there is a finite integer \(M(a)\)
+such that for every coprime \(b\ge a\) and every integral board
+\(W\times H\), some optimum uses at most \(M(a)\) grids.
+A finite list depending only on \(a\) suffices to evaluate the
+optimum and give the grids in polynomial bit time.
+Consequently, for each fixed shorter tile side after normalization,
+the binary decision problem belongs to \(\mathrm P\).
+\end{theorem}
+
+All of \(b,W,H,n\) may grow. In particular the theorem applies to
+instances with two exponentially large normalized walls.
+It is an existence result for each fixed \(a\). We have a single
+procedure for using any proposed list and no general procedure
+to determine when the list is complete.
+Section~\ref{sec:period} gives a width threshold that also depends
+on just \(a\) when width is measured in units of \(b\).
+Section~\ref{sec:template} gives explicit bounds if the number of
+grids is specified independently of Theorem~\ref{th:fixeda}.
+
+Barnes \cite{Barnes} determined the optimum on sufficiently large
+boards for each fixed coprime \emph{pair} of sides. The partition
+approach groups instances by their one-dimensional feasible sums
+\cite{Minimum,MD}. A fixed-height, fixed-shape transfer argument
+also appears in the public treatment \cite{Gaven}. Earlier work
+\cite{Uniform} gives a quantitative Barnes range and grid bounds
+involving the dimensions of the board or the complexity of the
+uncovered region. Its cyclic examples require unboundedly many
+grids when \(a\) varies. Here we vary the long tile side, changing
+the number of tiles in individual grids. We track the resulting
+waste exactly. The finite-basis proof below is self-contained.
+
+\subsection{Normalization and compaction}
+Divide all lengths by \(g=\gcd(a_0,b_0)\), floor the two pallet
+lengths, and name the new tile sides \(a\le b\). This preserves the
+decision. Indeed, after division, floor both lower coordinates of
+each tile. A separation \(x_i+w_i\le x_j\) is preserved since
+\(w_i\) is integral. The same applies to the other three possible
+separations and to the walls. Conversely scale an integral layout
+back by \(g\).
+
+Compact a normalized wall of length \(Z\) to the greatest
+\emph{filling sum} it admits,
+\begin{equation}\label{eq:compaction}
+ Z_*=\max_{0\le j<a,\ jb\le Z}
+       \left(jb+a\left\lfloor\frac{Z-jb}{a}\right\rfloor\right).
+\end{equation}
+Every nonnegative combination \(ia+jb\) has a representation
+with \(j<a\), by transferring multiples of \(ab\). To see why
+compaction preserves feasibility, fix a true separating inequality
+for every pair of tiles. Along each axis form the directed graph of
+the chosen separations, with edge length equal to the size of the
+preceding tile in that direction. Coordinates strictly increase along
+edges. Move each lower coordinate to the longest path length ending
+there, allowing the empty path. Every required separation still
+holds. Each upper coordinate is a filling sum no larger than the
+old wall. Thus the two changes can be made simultaneously.
+Equation~\eqref{eq:compaction} takes polynomial bit time for fixed \(a\).
+
+The normalized square has \(a=b=1\). If either compacted wall
+has length less than \(b\), at most one orientation fits.
+For a single allowed orientation \(u\times v\), the pairs of indices
+\((\lfloor x/u\rfloor,\lfloor y/v\rfloor)\) of lower corners are
+distinct. Their count is at most
+\(\lfloor W/u\rfloor\lfloor H/v\rfloor\), attained by a grid.
+Thus in Sections~2 and~3 assume \(a<b\) and write \(W,H\) for
+the \emph{compacted} dimensions, both at least \(b\).
+
+\section{Counting vacancies and changing lengths}
+\label{sec:residues}
+
+Write
+\[
+ W=qb+r,\quad H=hb+t,\quad c=b-r,\quad e=b-t,\qquad
+ 0\le r,t<b,\qquad p=ab.
+\]
+Use integral placements and identify unit cells with their lower-left
+corners. Let \(w_{ij}\) count the vacant cells with coordinates
+\(i,j\) modulo \(b\), using least nonnegative residues. A first-axis
+residue is high for \(i<r\) and low otherwise, and on the second
+axis use \(j<t\).
+
+\begin{lemma}\label{lem:table}
+For some choice of sign the table has the form
+\[
+ w_{ij}=\chi_i\psi_j+\lambda_i+\mu_j,\qquad
+ \lambda_i,\mu_j\in\N.
+\]
+The two indicators select both high classes for the plus sign and
+both low classes for the minus sign. With
+\(E=\sum_i\lambda_i+\sum_j\mu_j\), the uncovered area is respectively
+\(rt+bE\) or \(ce+bE\).
+\end{lemma}
+\begin{proof}
+Before tiles are placed, the count is
+\((q+\mathbf1_{i<r})(h+\mathbf1_{j<t})\).
+Every tile of width \(b\) subtracts a function of \(j\) alone.
+Every tile of height \(b\) subtracts a function of \(i\) alone.
+The table therefore has the plus form with integral addends.
+Transfer a constant between them to make \(\min_i\lambda_i=0\).
+If any \(\mu_j<0\), it equals \(-1\), its index is high, and every
+zero of \(\lambda\) has high index. Replace the product by the product
+of the complementary indicators and the addends by
+\(\lambda_i+\mathbf1_{i<r}-1,\ \mu_j+\mathbf1_{j<t}\).
+These are nonnegative. Summing over the table finishes the proof.
+\end{proof}
+\begin{lemma}\label{lem:excess}
+On these compacted boards an optimum has \(E\le 8a^2\), for
+either representation of its vacancy table when both are possible.
+\end{lemma}
+\begin{proof}
+Reduce each wall of length at least \(2p\) by a multiple of \(p\)
+into \([p,2p)\). Both reduced lengths still have filling sums.
+Indeed every integer at least \(p\) has one, by choosing the
+coefficient of \(b\) in \([0,a)\) modulo \(a\).
+A shortened wall can be restored with zero further waste, since
+a strip of width divisible by \(p\) tiles across a wall with a
+filling sum. One places the two kinds of bands in at most two grids.
+This works on the two axes successively.
+
+The smaller board has unchanged \(r,t\) and both lengths in
+\([b,2p)\). Here is the bar construction of \cite{Barnes}. Temporarily write
+\(W,H,q,h\) for this board and its quotients. To leave \(rt\)
+uncovered, take the bottom \(hb\) units in vertical \(1\times b\)
+bars and fill width \(qb\) of the top strip with horizontal bars.
+To leave \(ce\), use the following four rectangles with empty ones
+omitted, using half-open intervals.
+\[
+\begin{array}{ll}
+ [0,b)\times[0,t), & [b,W)\times[0,b),\\
+ {}[r,W)\times[b,H), & [0,r)\times[t,H).
+\end{array}
+\]
+Their interiors are disjoint, each has a side divisible by \(b\),
+and their complement is \([r,b)\times[t,b)\). Take the smaller of
+the two wastes. In each rectangle
+group parallel bars into packets of \(a\), leaving a strip of
+thickness less than \(a\) along its entire length, which is
+less than \(2p\). This loses at most \(8ap\) in all. Hence
+the original optimum waste is at most
+\(\min(rt,ce)+8a^2b\). Each of the two products is at least
+the minimum.
+\end{proof}
+
+\subsection{Increasing the other tile side}
+Write \(d=(q,h,r,c,t,e)\). On six-tuples use coordinatewise order.
+For the following lemma the two boards use the same \(a\), but their
+long tile sides may differ. Primes indicate the second
+instance. Both boards are compacted and have lengths at least their
+respective long tile sides.
+
+\begin{lemma}\label{lem:stretch}
+Suppose \(d\le d'\), corresponding coordinates agree modulo \(a\),
+and an integral packing of the first board has the table above with excess \(E\).
+Assume that any of \(r,c,t,e\) which increases has old value greater
+than \(E\). There is a packing of the second board with waste
+\[
+ r't'+b'E\quad\text{or}\quad c'e'+b'E
+\]
+according to the same sign. From a list of grids for the starting
+packing one can obtain a list for the second packing with at most
+four more grids.
+\end{lemma}
+\begin{proof}
+First keep \(q,h\) fixed. Mark one first-axis residue in each
+of its increasing classes (high if \(r'>r\), low if \(c'>c\)),
+choosing one with \(\lambda_i=0\). This is possible by the
+size hypothesis. Let the increment \(\Delta_i\)
+be \(r'-r\) at the selected high residue if any, \(c'-c\) at the
+selected low one if any, and zero elsewhere. Give every unit interval
+of residue \(i\) length \(u_i=1+\Delta_i\). On the second axis
+do the same with \(t,e\), choosing \(\mu_j=0\) and using lengths
+\(v_j\).
+In particular
+\[
+ \sum_i u_i=\sum_j v_j=b',\qquad
+ \sum_{i<r}u_i=r',\qquad \sum_{j<t}v_j=t'.
+\]
+On the first axis the new coordinate of the integer point \(x\) is
+\begin{equation}\label{eq:point}
+ x+\sum_i\Delta_i\bigl(\lfloor x/b\rfloor+
+       \mathbf1_{i<\remb{x}}\bigr),
+ \qquad \remb{x}=x\bmod b.
+\end{equation}
+It is the sum of the new lengths of the preceding unit intervals.
+Use the analogous rule on the second axis. These two maps are strictly
+increasing and give the board \(qb'+r'\) by \(hb'+t'\).
+With integer endpoints, an interval of length \(b\) becomes one of length \(b'\).
+An interval of length divisible by \(a\) stays of length divisible
+by \(a\), since all increments are multiples of \(a\).
+Consequently every tile becomes a grid of the new tiles. The
+same holds for an entire homogeneous grid, and separation is
+preserved. The waste is now
+\[
+ \sum_{i,j} u_i v_j w_{ij}
+ =(\textstyle\sum_i u_i\chi_i)(\textstyle\sum_j v_j\psi_j)
+   + b'\bigl(\textstyle\sum_i\lambda_i+\sum_j\mu_j\bigr),
+\]
+because the weights equal one on the supports of the addends.
+This gives the displayed waste.
+
+Each intermediate wall still has a filling sum. For example, if
+\(qb+r=ia+jb\), then \(j\le q\) and
+\[
+ qb'+r'=ia+jb'+(q-j)(b'-b)+r'-r .
+\]
+Now add \((q'-q)b'\) to the width followed by \((h'-h)b'\)
+to the height. Both increments are multiples of \(ab'\).
+As in Lemma~\ref{lem:excess}, two grids per direction suffice.
+\end{proof}
+
+\subsection{Finding the increments from a grid list}
+There is no need to supply a vacancy table. We record the argument as
+it will be used again for an effective result.
+
+\begin{lemma}\label{lem:hits}
+For each of the two first-axis classes, a residue minimizing
+\(\lambda_i\) is found by maximizing the number of incidences
+with tiles of width \(a\) among the columns of that residue. A
+list of \(m\) grids permits this search with \(O(m\log(2m))\)
+integer operations and comparisons. The same holds on the other
+axis for \(\mu_j\).
+\end{lemma}
+\begin{proof}
+Summing the table at fixed \(i\) gives
+\(\chi_i\sum_j\psi_j+b\lambda_i+\sum_j\mu_j\).
+The same total is the area in the column class less \(a\) times
+the total number of width-\(b\) tiles and \(b\) times the incidence
+count in question. Only \(\lambda_i\) and that count vary within
+one class. A grid of \(C\) columns and \(R\) rows of width-\(a\)
+tiles on \([x,x+Ca)\) contributes a constant plus \(R\) times
+the indicator of the cyclic interval of residues starting at
+\(x\bmod b\) and of length \((Ca)\bmod b\). Sort the changes
+at the ends of these intervals and accumulate the weights.
+For an interval passing through zero, ignoring the initial value
+only subtracts a class-independent constant. Include the start
+of each nonempty class as a possible maximizer.
+\end{proof}
+
+If the size hypothesis of Lemma~\ref{lem:stretch} is relaxed, the
+same construction still works as long as no empty class has to grow.
+For arbitrary increments the extra waste over its formula is
+\(b'(\sum_i\Delta_i\lambda_i+\sum_j(v_j-1)\mu_j)\).
+Thus the rule of Lemma~\ref{lem:hits} gives an optimum among the
+choices of residues even in this case.
+
+\begin{example}\label{ex:three}
+Take a \(37\times30\) board with \(3\times8\) tiles.
+At the lower left put a \(7\)-column, \(3\)-row grid of
+\(3\times8\) tiles. Put \(2\) columns of \(2\) horizontal tiles
+at \((0,24)\), and \(2\) columns of \(10\) horizontal tiles
+at \((21,0)\). There are \(45\) tiles. The uncovered part has area
+\(30=5\cdot6\) and is precisely \([16,21)\times[24,30)\).
+Its residues modulo \(8\) give the high product, with \(E=0\).
+
+For \(b'=8+3m,\ m\ge 1\), take any
+\(q'=4+3i,\ h'=3+3j\) with \(i,j\ge0\), and walls
+\(W'=q'b'+5,\ H'=h'b'+6\).
+Only the low classes increase. The two initial walls have filling
+sums, so the lemma constructs a packing with the same \(30\) vacant
+cells in at most seven grids. Since \(30<3b'\), the area bound proves
+optimality. Figure~\ref{fig:stretch} shows the first increase.
+The parameters \(m,i,j\) may all be exponential in
+the input length.
+\end{example}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=.145cm,y=.145cm,line width=.32pt]
+\begin{scope}[yshift=.6525cm]
+ \fill[black!27] (0,0) rectangle (21,24);
+ \fill[black!6] (21,0) rectangle (37,30);
+ \fill[black!6] (0,24) rectangle (16,30);
+ \draw[xstep=3,ystep=8] (0,0) grid (21,24);
+ \begin{scope}[shift={(21,0)}]
+  \draw[xstep=8,ystep=3] (0,0) grid (16,30);
+ \end{scope}
+ \begin{scope}[shift={(0,24)}]
+  \draw[xstep=8,ystep=3] (0,0) grid (16,6);
+ \end{scope}
+ \draw (0,0) rectangle (37,30);
+ \node[font=\small] at (18.5,34) {\(37\times30\)};
+ \node[font=\small] at (18.5,-4) {\(45\) tiles};
+\end{scope}
+\begin{scope}[shift={(45,0)}]
+ \fill[black!27] (0,0) rectangle (27,33);
+ \fill[black!6] (27,0) rectangle (49,39);
+ \fill[black!6] (0,33) rectangle (22,39);
+ \draw[xstep=3,ystep=11] (0,0) grid (27,33);
+ \begin{scope}[shift={(27,0)}]
+  \draw[xstep=11,ystep=3] (0,0) grid (22,39);
+ \end{scope}
+ \begin{scope}[shift={(0,33)}]
+  \draw[xstep=11,ystep=3] (0,0) grid (22,6);
+ \end{scope}
+ \draw (0,0) rectangle (49,39);
+ \node[font=\small] at (24.5,43) {\(49\times39\)};
+ \node[font=\small] at (24.5,-4) {\(57\) tiles};
+\end{scope}
+\end{tikzpicture}
+\caption{Changing \(3\times8\) tiles to \(3\times11\) tiles.
+The upright grid gains two columns. The horizontal tiles on
+the right gain three rows.
+The white gap against the top edge remains \(5\times6\).}
+\label{fig:stretch}
+\end{figure}
+
+\section{Finite lists and the width period}\label{sec:period}
+
+\begin{proof}[Proof of Theorem~\ref{th:fixeda}]
+Fix \(a\). For each compacted board and coprime \(b>a\) with both
+walls at least \(b\), choose one integral optimum and a representation
+of its table. Tag the six-tuple \(d\) by the sign, \(E\), the six
+residues modulo \(a\), and the four numbers
+\[
+ \min(r,E+1),\quad\min(c,E+1),\quad\min(t,E+1),\quad\min(e,E+1).
+\]
+There are only finitely many tags by Lemma~\ref{lem:excess}.
+Within a tag there are only finitely many minimal six-tuples.
+Indeed an infinite sequence of natural numbers has an infinite
+nondecreasing subsequence, by taking a constant subsequence or
+successively larger entries. Apply this successively on the six
+coordinates to rule out an infinite antichain. This is the
+finite-dimensional form of Dickson's lemma \cite{Dickson}. Every member
+dominates a minimal one by descent on the coordinate sum.
+
+Store one chosen optimum at each minimum as a list of individual
+tiles, together with its tag. A six-tuple determines its
+board and \(b=r+c\). For every board in the tag, the stretching lemma
+applied to some stored packing gives exactly the chosen optimum waste.
+The number of starting tiles plus four, maximized over these finite
+lists and one, gives \(M(a)\).
+
+To use the lists, check the order, residues and size conditions of
+Lemma~\ref{lem:stretch} on every entry. Find the required residues by
+Lemma~\ref{lem:hits}. There is no need to know the target sign or \(E\). Take the best of all resulting packings.
+No one can exceed the optimum by soundness, and the preceding
+argument supplies equality for at least one entry. Each coordinate
+evaluation needs only division and remainders for the selected
+classes. Filling sums for the new walls follow from the construction
+or modular inversion. The number of entries and grids is constant
+for this fixed \(a\), and the produced fields have \(O(L)\) bits for
+input bit length \(L\). Comparing the count with \(n\) decides the
+original problem. A verifier can check the resulting grids directly
+by containment, pairwise separation and the sum of products of their
+counts. It needs no table or optimality claim.
+\end{proof}
+
+\begin{corollary}\label{cor:period}
+For each fixed \(a\) there is \(Q(a)\ge a\) such that
+\[
+ \opt(W+ab,H;a,b)=\opt(W,H;a,b)+H_*
+ \quad\text{whenever}\quad W\ge Q(a)b .
+\]
+Here \(H_*\) is as in \eqref{eq:compaction}, and \(W,H\) may be
+the normalized lengths before compaction.
+\end{corollary}
+\begin{proof}
+Both widths have filling sums since \(W\ge ab\). Use \(H_*\)
+in place of \(H\). If \(H_*<b\), it is a multiple of \(a\)
+and the result follows from the one-orientation formula.
+The square case is immediate.
+
+For \(H_*\ge b\), take \(Q(a)\) at least every first coordinate
+in the stored list. Every entry qualifying for one width by the
+conditions of Lemma~\ref{lem:stretch} qualifies for the other, since
+\(q\) increases by \(a\) and already exceeds or equals every
+starting quotient. The waste of each qualifying construction is
+unchanged. Consequently each count and their maximum increase by
+\(H_*\).
+\end{proof}
+
+For instance, with \(3\times5\) tiles on \(15k\times7\), the largest
+usable height is six. Two rows of \(3k\) horizontal tiles attain the
+compacted area. On the other hand, even compacted boards need a
+threshold. For \(2\times5\) tiles the optima at \(8\times9\) and
+\(18\times9\) are six and sixteen. At the first width use four
+upright tiles with two horizontal ones above them. At most four
+can be upright since two cannot stack. Seven tiles would therefore
+need three horizontal ones. Each meets two integer rows, and each
+of these six distinct rows must lose at least one unit, whereas
+the area permits just two vacant cells. At the second width use
+four tiles in each of
+\[
+ [0,10)\times[0,4),\quad[10,18)\times[0,5),\quad
+ [8,18)\times[5,9),\quad[0,8)\times[4,9).
+\]
+This attains the area bound.
+
+\subsection{What can be computed from the proof}
+
+For an applicable starting packing with the plus sign,
+\[
+ a\,N_{\rm entry} = qhb+qt+hr-E .
+\]
+Here \(N_{\rm entry}\) denotes the count of that entry after
+expansion. Other entries may give larger counts. For the minus sign
+replace \(-E\) by \(r+t-b-E\). Hence the correction to
+\(qhb+qt+hr\) is the maximum of finitely many affine expressions,
+each subject only to comparisons with constants and congruences
+in the six parameters. Equivalently, a fixed-\(a\) optimum can be
+computed by a finite table and arithmetic.
+
+One can enumerate the boards, optimize on each by exhaustive integer
+search, and retain the current minima by tag. Use a deterministic
+choice of optimum and decomposition. For each \(a\) these finite
+lists eventually stabilize. This reasoning gives no stopping test.
+For comparison, the criterion of Valk and Jantzen
+\cite[Theorem~2.14]{VJ} for computing the basis of an upward-closed
+set asks for a decision about intersection with boxes having some
+unbounded sides. Pointwise membership alone does not give such a
+decision in general. We draw no conclusion of noncomputability for
+the present packing problem.
+\section{An effective reduction for a prescribed number of grids}
+\label{sec:template}
+
+Fix a positive integer \(k\). Let \(P_k(W,H;a,b)\) be the greatest
+number of tiles in at most \(k\) disjoint homogeneous grids, where
+a grid of \(C\) columns and \(R\) rows is a single filled box of
+size \(Cu\times Rv\) with \((u,v)=(a,b)\) or \((b,a)\). Disjointness
+refers to interiors. An empty list is allowed. Corners may be taken
+integral by flooring. Here \(W,H\) need not have filling sums.
+For this section use \(1\le a<b\) with \(\gcd(a,b)=1\).
+
+\begin{theorem}\label{th:templates}
+The value of \(P_k\) and grids attaining it can be found in
+\((2ak)^{O(k)}L^{O(1)}\) bit operations. Whenever \(P_k\ge n\),
+a template of \(O(k\log(2ak))\) bits suffices to certify that
+inequality. The template can be verified and converted to a list of
+at most \(k\) grids in time polynomial in \(k\) and \(L\).
+\end{theorem}
+
+A template has tile sides \(a,d\), walls \(X,Y\) and at most \(k\)
+grids. Its bounds are
+\begin{equation}\label{eq:boundedseed}
+ a<d\le(2k+2)a,\qquad 0<X,Y\le (2k+1)ad.
+\end{equation}
+The template need not realize an optimum for its own dimensions.
+We first give the allowed changes. They need act only on the
+endpoints of the listed grids and the two walls on each axis.
+
+\subsection{Expansion}
+
+Require \(b\ge d\), \(b\equiv d\pmod a\). On the first axis write
+\[
+ X=q_0d+r_0,\quad W=qb+r,\qquad 0\le r_0<d,\quad 0\le r<b.
+\]
+Use the following three budgets, each required to be nonnegative.
+\[
+ r-r_0,\qquad (b-r)-(d-r_0),\qquad (q-q_0)b.
+\]
+The first two must be divisible by \(a\) and the third by \(ab\).
+Distribute the first among the residues below \(r_0\), the second
+among the remaining residues modulo \(d\), in multiples of \(a\).
+An empty class requires zero budget. These are increments to the
+lengths of the corresponding unit intervals as in the stretching
+lemma. An old interval of length \(jd\) now has length \(jb\).
+Also distribute the third budget in multiples of \(ab\) among
+the elementary intervals of the original sorted endpoint list,
+including the two walls. This means lengthening these intervals
+after the periodic change, translating all endpoints from their
+right end onwards. The terminal wall becomes \(W\). Use the same
+rules on the other axis, with its own quotient and remainder.
+
+All the changes preserve strict order on distinct endpoints. A grid
+side that was a multiple of \(a\) remains a multiple of \(a\).
+One that was a multiple of \(d\) and represented long tile sides
+becomes a multiple of \(b\). This proves containment and
+nonoverlap for the new grids with their original orientations.
+
+For a fixed template the total count after expansion is
+\[
+ \sum_\ell C'_\ell R'_\ell.
+\]
+Each \(C'_\ell\) is affine in the first-axis allocations and each
+\(R'_\ell\) affine in the second-axis allocations. Thus, fixing
+all but one budget, transferring the whole budget to a single
+recipient of largest coefficient cannot decrease the count. Make
+these choices successively for all six budgets. It follows that
+some maximizing allocation uses at most one recipient per budget.
+
+The residues for a single budget need not be enumerated. Partition
+\([0,d)\) at the residues of all endpoints, including \(0\) and
+the remainder of the wall length. Every unit residue in a half-open
+part occurs equally often in each grid interval, as follows by
+subtracting the two prefix counts in \eqref{eq:point}. Hence its left
+endpoint suffices as a candidate. There are \(O(k)\) choices for
+each budget. This gives an elementary polynomial-time maximization.
+One can also first decide where to place the whole-period budgets.
+For fixed such choices the lengths of all long grid directions are
+determined, and each term has only one short grid direction. The
+four remaining budgets can now be allocated independently by the
+weighted residue calculation.
+
+\subsection{Compression}
+
+Suppose a nonempty layout with at most \(k\) grids is given on the
+target board. Include the two walls in the list of distinct endpoints
+on each axis. First replace the length \(l>0\) of each elementary
+interval by its representative in \([1,ab]\) modulo \(ab\), preserving
+order. All positive grid sides stay positive and preserve the required
+divisibilities. Both wall lengths are now at most \((2k+1)ab\).
+These changes are reversible by the whole-period budgets.
+
+For the second step consider one axis and take all endpoint residues
+modulo \(b\), together with \(0,b\). There are at most \(2k+2\)
+successive intervals in \([0,b)\). On each interval take as a
+minimum length the positive representative of its length modulo
+\(a\) in \([1,a]\). Write \(B_x,B_y\) for the sums of these minima
+on the respective axes. Both sums are congruent to \(b\) modulo
+\(a\) and at most \(b\). Choose \(d\) to be the largest of these
+two sums and the least integer strictly greater than \(a\) congruent
+to \(b\) modulo \(a\). Then \(a<d\le\min(b,(2k+2)a)\).
+
+On each axis assign the successive intervals lengths totalling \(d\)
+between their minima and their old lengths, congruent to the old
+lengths modulo \(a\). This is possible by adding available multiples
+of \(a\) in order until the total is reached. Let \(\phi\) take every
+listed residue to its new prefix length. Change each endpoint
+\(jb+z\), \(0\le z<b\), to \(jd+\phi(z)\). This is strictly increasing
+on the endpoints, and preserves each endpoint modulo \(a\).
+An interval of length divisible by \(b\) has the same residue at
+both ends, so it acquires the same number of sides of length \(d\).
+Each other grid direction still has length divisible by \(a\).
+The wall bound on this axis follows since the point
+\((2k+1)ab\), at residue zero, maps to \((2k+1)ad\).
+
+To reverse the second change, put every removed multiple of \(a\)
+at the first unit interval of the corresponding new part. Such
+a unit interval exists by positivity. No part straddles the residue
+of the shortened wall. Thus the required high and low budgets
+recover the old endpoint residues and every coordinate before the
+second change. The subsequent whole-period allocations restore the
+given layout. Although this inverse may use several recipients per
+budget, the maximization above attains at least as many tiles.
+
+\begin{proof}[Proof of Theorem~\ref{th:templates}]
+An admissible expansion has at most \(k\) grids. Conversely the
+preceding compression and allocation recover the optimum whenever
+it is positive. The data of a nonempty template comprise \(O(k)\)
+integers of \(O(\log(2ak))\) bits by \eqref{eq:boundedseed}.
+Enumerate these data and check the grid conditions, then optimize
+the allocations for each applicable template. Include zero as an
+option. There is no need to allocate a table of all candidates.
+One can retain the current list and extend it in a fixed order,
+discarding overlaps as each new grid is tried. The search bound follows. For verification use just the
+proposed template, checking its geometry, maximizing its expansion
+on the requested input and comparing the resulting count with
+\(n\). This certifies at least the requested count.
+Discarding tiles is allowed in the original decision problem. A
+different question would require the remaining tiles themselves to
+form at most \(k\) grids. For example five \(1\times2\) tiles fit
+inside a single eight-tile grid on a \(4\times4\) board, but a
+single grid of exactly five would have five rows or five columns.
+A template containing \(m<k\) grids can equally well be
+required to obey the size limits for \(m\), since the proof works
+with the actual number of grids. In particular verification can be
+polynomial in the actual list length and the input length even if
+the cap is specified in binary.
+\end{proof}
+\section{Quantitative consequences and limitations}
+
+The result with a grid cap gives an explicit finite search in
+terms of the \emph{numerical} value of \(a\) and the cap.
+The following implications isolate the missing quantitative problem.
+
+\begin{proposition}\label{prop:equiv}
+A bound \(M(a)\ge1\) in Theorem~\ref{th:fixeda} allows
+\(Q(a)=(2M(a)+1)a\) in Corollary~\ref{cor:period}.
+Conversely, given a bound \(Q(a)\ge a\) as in that corollary, the
+grid bound of \cite[Theorem~1.3]{Uniform} gives an \(M(a)\)
+polynomial in \(Q(a)+a\). In particular the existence of a computable
+bound of either kind would give a uniform fixed-parameter algorithm
+in \(a\).
+\end{proposition}
+\begin{proof}
+Use \(H_*\) as in the corollary. An optimum at width \(W+p\)
+in at most \(M(a)\) grids divides the width into at most
+\(2M(a)+1\) elementary intervals. If \(W\ge(2M(a)+1)p\),
+one such interval has length greater than \(p\). Shorten it by \(p\).
+Each grid that spans it loses exactly its height in tiles, since
+each tile has area \(p\) and both tile sides divide \(p\).
+These heights sum to at most \(H_*\). Thus the optimum can increase
+by at most \(H_*\) on adding \(p\). A full strip gives the reverse
+inequality.
+
+Conversely compact both axes. Shorten each length at least \(Q(a)b\)
+by a multiple of \(p\) into
+\([Q(a)b,(Q(a)+a)b)\). All these shorter walls have filling sums
+since \(Q(a)\ge a\). By transposition and Corollary~\ref{cor:period},
+an optimum on this board extends to an optimum by adding at most
+four grids. The cited grid bound is
+\(O((1+\lfloor W/b\rfloor+\lfloor H/b\rfloor)^7)\)
+on the reduced dimensions, with an explicit constant in its proof.
+The algorithm then follows from Theorem~\ref{th:templates}, or
+from the ratio algorithm in \cite{Uniform}. The elementary search
+in \eqref{eq:compaction} is permitted in this parameter bound.
+\end{proof}
+
+The dependence on \(a\) cannot be ignored. For example, the family
+following Theorem~1.4 in \cite{Uniform} has polynomial-bit cyclic
+witnesses and needs exponentially many grids as a function of the
+input length. That example obstructs a proof of unrestricted NP
+membership by a polynomial number of explicit grids. It does not
+obstruct other types of short certificates.
+
+\subsection{Verification}
+A Lean~4 development using Mathlib proves the grid equivalence
+behind Theorem~\ref{th:fixeda}. For each positive \(a\) the statement
+\texttt{PalletLoading.Grids.original\_fixed} places the grid bound
+before the quantifiers over the five original inputs. On inputs with
+shorter normalized tile side \(a\) it equates real packability with
+the existence of a bounded finite family of grids of total area at
+least \(n\) tile areas on the normalized board. The proof selects
+a pair from an increasing subsequence of counterexamples to any
+proposed bound. It bounds the grid count for the second board by the number
+of individual tiles in the first packing plus four.
+The arithmetic algorithm for using the finite list, the running times,
+the period corollary and the explicit template theorem are written
+proofs outside that formalization.
+
+The programs accompanying this paper separate three tasks. One lifts a specified
+packing, one maximizes over an available list, and one checks a
+proposed template against the original integers. A partial list need
+not contain the optimum. For example a \(3\times3\) board takes four
+dominoes, with three placed horizontally on the left. Increasing both
+walls to \(5\) and the long side to \(3\) gives seven tiles from
+that layout. The four-arm bar construction packs eight. The tests
+include such strict inequalities, exact enumeration on small boards,
+wrong counts and inputs with thousands of bits. Geometry checks on
+the large cases use the actual grid boxes.
+
+\subsection*{Acknowledgments and disclosure}
+Nazeeh Abdul-Hadi selected the problem and directed the investigation
+toward binary certificates when both dimensions can be large. He
+specified the verification and publication requirements. OpenAI
+Codex developed the arguments, wrote the manuscript and software,
+and carried out the formalization, tests and separate automated
+reviews. These checks do not constitute human peer review.
+\begin{thebibliography}{99}
+
+\bibitem{Uniform}
+N. Abdul-Hadi, \emph{Uniform waste bounds and short certificates for
+pallet loading}, preprint, 17 December 2026,
+\href{https://github.com/nazeeh111/open-mathematics/blob/cb76cf3e0f0e9e24a51a4085bc439b8958e90469/problems/14-pallet-loading/pallet.tex}{revision \texttt{cb76cf3}}.
+
+\bibitem{Barnes}
+F.~W. Barnes, \emph{Packing the maximum number of \(m\times n\) tiles in
+a large \(p\times q\) rectangle}, Discrete Math. \textbf{26} (1979),
+93--100. \href{https://doi.org/10.1016/0012-365X(79)90115-8}{doi:10.1016/0012-365X(79)90115-8}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 17 December 2026.
+
+\bibitem{Dickson}
+L.~E. Dickson, \emph{Finiteness of the odd perfect and primitive
+abundant numbers with \(n\) distinct prime factors}, Amer. J. Math.
+\textbf{35} (1913), 413--422.
+\href{https://doi.org/10.2307/2370405}{doi:10.2307/2370405}.
+
+\bibitem{Gaven}
+Gaven (submitter), \emph{Integer compaction and a bit-polynomial
+fixed-strip pallet algorithm}, automated research contribution,
+We-Solve, issue 187 (2026),
+\url{https://github.com/We-Solve/research/issues/187}.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the pallet
+loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{Minimum}
+G.~H.~A. Martins and R.~F. Dell, \emph{The minimum size instance
+of a Pallet Loading Problem equivalence class},
+European J. Oper. Res. \textbf{179} (2007), 17--26.
+\href{https://doi.org/10.1016/j.ejor.2006.03.009}{doi:10.1016/j.ejor.2006.03.009}.
+
+\bibitem{MD}
+G.~H.~A. Martins and R.~F. Dell, \emph{Solving the pallet loading problem},
+European J. Oper. Res. \textbf{184} (2008), 429--440.
+\href{https://doi.org/10.1016/j.ejor.2006.11.012}{doi:10.1016/j.ejor.2006.11.012}.
+
+\bibitem{VJ}
+R. Valk and M. Jantzen, \emph{The residue of vector sets with applications
+to decidability}, Acta Inform. \textbf{21} (1985), 643--674.
+\href{https://www2.informatik.uni-hamburg.de/TGI/publikationen/public/data/1985/Valk\%2B85/Valk\%2B85.pdf}{Author archive}.
+
+\end{thebibliography}
+\end{document}
