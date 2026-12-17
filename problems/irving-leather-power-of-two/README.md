@@ -16,6 +16,12 @@ The [proof by changes of cut](changes/paper.pdf) uses a linear estimate at width
 
 The [older computation](marked-cut.md) and [first weighted proof](weighted-verify.md) are preserved for comparison. The new proof gives a separate basis for the order-eight conclusion. It has received project reviews and no external referee report. Lean 4 checks the interval budget from actual rankings, local histories, piece comparisons and several counting lemmas. The full upper bound is a written proof.
 
+## Minimum support at a rank cutoff
+
+Each exchange is reached from some set of initial couples along chains of people changing partners. The [support theorem](prefixes/paper.pdf) bounds the sum of those set sizes over the first changes of each person. Equality at one common cutoff forces the early changes to join complete blocks of equal size. At full saturation the mean number of men's changes reached from one initial couple is at least $2(n^2-1)/3$. Equality is possible exactly at powers of two. The proof classifies all minimizers, including an example that has no common middle layer. This resolves a structural extremal question. The implication from maximizing the number of ideals to minimizing support remains unproved.
+
+[LaTeX](prefixes/paper.tex) · [Submission archive](prefixes/arxiv.tar.gz) · [Lean proofs, finite tests and credit](prefix-verify.md)
+
 ## Four stable partners per person
 
 The [four-partner theorem](degree/paper.pdf) applies at every order when every person on both sides has at most four partners across the stable matchings. It gives $10^{n/4}$, sharp for all multiples of four, and a stronger bound for mixed list lengths. The proof handles cyclic exchanges of arbitrary length and does not require simultaneous rounds.
