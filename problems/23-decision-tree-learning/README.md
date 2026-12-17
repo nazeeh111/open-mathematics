@@ -10,6 +10,18 @@
 
 The papers below give another SAT reduction and more restricted target classes.
 
+## Short certificates and the cost of learning balanced decision trees
+
+[Paper](normal/normal.pdf) · [Standalone LaTeX](normal/normal.tex) · [arXiv source](normal/normal.tar.gz) · [Code and checks](normal/code/) · [Verification and contributions](normal/verification.md)
+
+**Unconditional bounds.** For binary degree $a$, at most $(a+2)^t$ inclusion-minimal forcing patterns have width at most $t$, counting both labels. The [listing algorithm](normal/code/weighted.py) takes $(a+3)^t\operatorname{poly}(n,M)$ time from $M$ binary monomials. At $t=a$ the maximum is within a constant factor of $a^a$. For depth $d$ we determine the exact maximum for any pair of pin weights. This gives a [correction to a simultaneous explanation bound](normal/verification.md#one-input-versus-all-inputs) and separates it from the maximum at a single input.
+
+**Learning consequences.** The [new paper](normal/) separates two output requirements for hidden unambiguous formulas. Exact DNF learning takes $2^{O(w\log(w+1))}\operatorname{poly}(n)$ time at width $w$, while the corresponding tree upper bound has exponent $O(w^2)$. Under the randomized grid-clique hypothesis the exponents are optimal in the stated regimes, even for approximation. The tree obstruction holds with the formula, three algebraic expansions and all short prime certificates supplied. A [separate formal theorem](barrier/lean/PredicateAcceptance.lean) covers large predicates, the simultaneous guarantee over all accurate output trees and two attempts on a single public oracle.
+
+These are unrefereed results. The [Linux replay](https://github.com/nazeeh111/open-mathematics/actions/runs/49987949208/job/154084424900) checks the finite results. The [verification record](normal/verification.md#formal-verification) distinguishes them from the bit-cost analyses and asymptotic hypotheses.
+
+## Width threshold
+
 **A sharp width threshold for uniform proper learning** (unrefereed author claim)
 
 [Paper](quadratic/quadratic.pdf) · [LaTeX](quadratic/quadratic.tex) · [arXiv source bundle](quadratic/quadratic.tar.gz) · [Code](quadratic/code/) · [Lean and verification scope](quadratic/verification.md) · [Literature](direct/literature.md)

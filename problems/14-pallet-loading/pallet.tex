@@ -61,9 +61,11 @@ We give two polynomial bounds on the number of homogeneous grids needed
 to certify an optimum. The parameters are the number of rectangular
 pieces of waste and the sum of the board dimensions measured in long
 tile sides. A strip of height less than three long tile sides has an exact
-polynomial-time solution and a bounded number of grids. On two
-classes of taller strips, an optimal layout can be indexed even
-when the number of layers is exponential. We also solve the case of
+polynomial-time solution. Below four long sides we determine the
+optimum within one tile, with an exact answer for three of the four
+forms of a filling sum. More generally, two samples of rows give
+an interval and a short certificate for its lower endpoint, with
+direct access even to exponentially many layers. We also solve the case of
 normalized short tile side two. We give a cyclic construction when
 the two board lengths each have at most one
 filling sum and the positive waste is smaller than either tile side.
@@ -211,7 +213,13 @@ algorithm when \(\min(W,H)<2b\) and both orientations fit. Its
 proof uses paths in a directed residue cycle.
 Theorem~\ref{th:three} extends the exact range to
 \(\min(W,H)<3b\) by considering three possible forms
-of a filling sum. Two constructions extend to taller strips.
+of a filling sum. Theorem~\ref{th:four} puts the optimum
+within one tile below four long sides. The last tile is settled
+unless the short wall needs exactly two terms of size \(b\).
+Theorem~\ref{th:farey} gives a constructive interval of length at
+most \(2\lfloor\min(W,H)/b\rfloor\) whenever both orientations
+fit, with sharper bounds using two rational hulls.
+Several constructions extend to taller strips.
 Theorem~\ref{th:generalband} optimizes over a variable number
 of paths by a planar convex hull computation.
 Theorem~\ref{th:manybands} changes the tile heights and combines
@@ -5497,6 +5505,1344 @@ a witness is needed. This proves Theorem~\ref{th:manybands}.
 When \(h=2\), the two outer stacks missing at the endpoints
 leave at most eight grids, including the reserve.
 Together with the preceding cases this proves Theorem~\ref{th:three}.
+\section{Two row samples and a staircase of reserves}\label{sec:farey}
+
+Here we give bounds for every board admitting both orientations.
+They give exact answers for further classes with no bound on either
+long-side ratio. The number of layers in the witnessing packing
+may be exponential. Throughout this section let
+\[
+ \begin{gathered}
+ 2\le a<b,\quad b=Da+\lambda,\quad 0<\lambda<a,\qquad
+ W=qb+r=ma+s,\quad H=hb+\alpha a+\delta,\\
+ q,h\ge1,\qquad 0\le r<b,\quad 0\le\alpha a+\delta<b,\quad 0\le s,\delta<a .
+ \end{gathered}
+\]
+Here \(\alpha=\lfloor\res Hb/a\rfloor\).
+Either board dimension may serve as the width.
+Call a tile of width \(b\) horizontal. Put
+\[
+ P(i)=\lfloor(\lambda i+\delta)/a\rfloor\quad(0\le i\le h),\qquad
+ E(j)=\lceil(\lambda j-s)/a\rceil\quad(0\le j\le q).
+\]
+Write \(P^*\) for the upper hull of the integer graph of \(P\),
+and \(E_*\) for the lower hull of that of \(E\). Define
+\[
+ f=\max_{1\le i\le h}P(i)/i,\qquad
+ J=\min\arg\max_{0\le j\le q}\{fj-E(j)\},\qquad S=fJ-E(J).
+\]
+In particular \(0\le f\le1\). The maximum defining \(J\) is
+over integers. The hulls and these parameters are computable
+in polynomial bit time by Lemma~\ref{lem:flooredge}, using negation
+for \(E\).
+
+\begin{theorem}\label{th:farey}
+There is a polynomial bit-time algorithm giving an integer upper
+bound \(B\) and a packing of \(A\) tiles such that
+\begin{equation}\label{eq:stairgap}
+ B-A\ \le\ \min\left\{\left\lceil m/D\right\rceil-1,\
+ \left\lceil(h+1)S\right\rceil,\
+ \left\lceil J\max_{0\le i\le h}(fi-P(i))\right\rceil\right\}.
+\end{equation}
+If \(E(J)=0\), one can replace the third term by
+\(\lceil J(fh-P(h))\rceil\).
+The certificate has a bounded number of integer parameters with direct
+access to the grids of any layer. Its verifier takes polynomial bit time.
+\end{theorem}
+
+Thus the interval has length at most \(2q\) since
+\(m\le qD+q+D\). One can use the smaller value of \(q\)
+from the two choices. The theorem is exact if \(J=0\), or if
+\(E(J)=0\) and \(fh=P(h)\). For example, suppose \(\delta=0\),
+\(f=1/k\) for some integer \(k>0\), and \(k\mid h\).
+To see that \(E(J)=0\), note that writing \(j=nk+j'\) with \(0\le j'<k\) gives
+\(E(j)\ge n+E(j')\) because \(k\lambda\ge a\), and positive
+\(E(j')\) would give a negative score. Also \(P(h)=fh\).
+In particular this works for \(b=Da+1\) and every positive
+multiple \(h\) of \(a\), independently of the width.
+The first change in the sequence of floors, at
+\(h=\lceil a/\lambda\rceil\), gives another instance with \(k=h\).
+
+\subsection{Upper bound}
+
+For a horizontal count \(j\) in one row the maximum vertical count
+is \(m-Dj-E(j)\). Set
+\[
+ C_t(z)=Dz+\lceil tE_*(z/t)\rceil,\qquad 0\le z\le tq .
+\]
+By Lemma~\ref{lem:flooredge}, applied to \(-E\), the maximum sum of
+vertical capacities over \(t\) rows with total horizontal count \(z\)
+is \(tm-C_t(z)\). Moreover the optimizing row counts have at most
+three distinct values, given by the endpoints of a hull edge and
+possibly one intermediate entry.
+
+Consider an actual packing of \(X\) horizontal and \(Y\) vertical
+tiles. Sampling rows in one of the classes of size \(h\) modulo
+\(b\) gives \(Y\le hm\). For \(t=h,h+1\) let \(z_t\) be the
+largest integer with \(C_t(z_t)\le tm-Y\). Write
+\[
+ v=z_h,\qquad u=z_{h+1},\qquad U=u-v .
+\]
+Then
+\begin{equation}\label{eq:uvbounds}
+ 0\le v\le hq,\qquad q\le U\le\lceil m/D\rceil,\qquad
+ U+v\le(h+1)q.
+\end{equation}
+Indeed one can always add a row of \(q\) horizontal tiles.
+If \(v<hq\) and \(u\ge v+1+\lceil m/D\rceil\), then
+\(u/(h+1)\ge(v+1)/h\) since \(m\ge qD\).
+The nonnegative nondecreasing function \(E_*\) gives
+\(C_{h+1}(u)\ge C_h(v+1)+m\), contradicting maximality.
+For \(v=hq\) the upper bound on \(U\) follows directly.
+
+Let \(\mathcal L\) be the rational affine majorants
+\(\tau+\theta i\) of \(P(i)\) satisfying
+\[
+ 0\le\theta\le f,\qquad 0\le\alpha+\tau\le D+\theta .
+\]
+They include \(fi\). Define
+\[
+ Z(U,v)=\left\lfloor\min_{\mathcal L}(\tau U+\theta v)\right\rfloor .
+\]
+We claim
+\begin{equation}\label{eq:xbonus}
+ X\le \alpha U+Dv+Z(U,v),\qquad
+ Z(U,v)\le \left\lfloor(\delta U+\lambda v)/a\right\rfloor .
+\end{equation}
+For the second inequality use the ordinary line
+\((\delta+\lambda i)/a\) if \(\lambda/a\le f\), and otherwise use \(fi\).
+
+For the first inequality, give the horizontal and vertical tiles new
+heights \(1,D+\theta\), preserving their widths. Give the board
+height \(h(D+\theta)+\alpha+\tau\).
+In the original packing a vertical chain with \(h-i\) vertical
+tiles has at most \(\alpha+Di+P(i)\) horizontal tiles.
+It therefore fits after this change. Select a separation for every
+pair and use longest paths vertically. Multiply the new heights by
+a common denominator \(k'\) so the new packing is integral.
+Modulo \(k'(D+\theta)\) there are \(k'(\alpha+\tau)\) row classes
+of size \(h+1\) and the others have size \(h\). Each meets all
+\(Y\) vertical tiles once. Consequently their horizontal incidence
+counts are bounded respectively by \(u,v\). Summing and dividing by
+\(k'\) gives the claim. The definitions of \(u,v\) depend on \(Y\)
+and the original row capacities alone, even if a type of class is absent.
+
+Our upper bound, optionally limited by the area floor, is the maximum
+over integer pairs in \eqref{eq:uvbounds} of
+\begin{equation}\label{eq:maxscore}
+ \alpha U+Dv+Z(U,v)+
+ \min\{hm-C_h(v),(h+1)m-C_{h+1}(U+v)\}.
+\end{equation}
+For implementation, the lower limit on \(\theta\) is
+\(\max(0,\max_i (P(i)+\alpha-D)/(i+1))\).
+For each slope take \(\tau=\max_i(P(i)-\theta i)\).
+Only the lower limit and the edge slopes of \(P^*\) down to that
+limit are needed, since between them the same vertex maximizes.
+The maximum in \eqref{eq:maxscore} takes polynomial bit time.
+Use integer variables for \(U,v\), the bonus \(Z\) and the vertical
+count. Impose the displayed bounds using every line of the two
+hulls, clear denominators and apply fixed-dimensional integer
+programming \cite{Lenstra}. All coefficients have polynomial bit length.
+
+\subsection{Constructing the packing}
+
+We describe the construction at any pair \(U,v\) of
+\eqref{eq:uvbounds}. It needs two lists of integers
+\[
+ q\ge\gamma_0\ge\cdots\ge\gamma_{h-1}\ge\gamma_h=0,\quad
+ \gamma_i\le z_i\le q,\quad z_h\ge\gamma_0 .
+\]
+The first \(h\) entries of \(\gamma\) and all \(h+1\) entries
+of \(z\) are to minimize the respective costs \(C_h(v)\) and
+\(C_{h+1}(U+v)\) at their prescribed sums.
+
+Use the hull lists described above, sorting the first list
+in decreasing order. Sort the second the same way and move its
+largest element to the last position.
+Indeed \((U+v)/(h+1)\ge v/h\). If the means belong to different
+ordered edges, all the high entries dominate all the low ones.
+On the same edge \([l,r']\), the high sum in excess of \(l\)
+per entry is larger by \(U-l\ge r'-l\). After removing its
+largest entry it still has at least the corresponding low excess.
+Each list distributes that excess by filling the earliest
+entries up to the endpoint first. This proves the required inequalities.
+
+For \(1\le j\le\gamma_0\) put \(d_j=\#\{i:\gamma_i\ge j\}\).
+Reserve the column of width \(b\) starting at \((j-1)b\)
+up to height \(d_j b+\delta\) and put \(Dd_j+P(d_j)\)
+horizontal tiles there. In the rest use the two stacks from
+Section~\ref{sec:three} starting at elevation \(\delta\).
+Precisely, in layer \(i\) the available width starts at
+\(\gamma_i b\). Put
+\[
+ m_i=\lfloor(W-\gamma_i b)/a\rfloor,\qquad
+ c_i=\lfloor(W-z_i b)/a\rfloor .
+\]
+Assign vertical counts \(y_i\) in order, up to \(c_i\) each, until
+the total is \(\min(\sum_{i<h} m_i,\sum_{i\le h} c_i)\).
+With \(l_0=y_0\) use \(l_i=\max(0,l_{i-1}+y_i-m_{i-1})\).
+At elevation \(ib+\delta\) put \(l_i\) vertical tiles at the
+left of the available width, followed by \(z_i-\gamma_i\) columns
+of \(\alpha\) horizontal tiles. Put \(y_i-l_i\) vertical tiles
+ending at elevation \(ib+\delta+\alpha a\) at the right wall.
+
+Here \(m_i\) is nondecreasing, \(c_i\le m_i\), and \(c_h\le m_0\).
+Thus \(0\le l_i\le y_i\). The total cap and, for \(j>0\),
+\(\sum_{i=j}^h y_i\le\sum_{i=j-1}^{h-1}m_i\) give \(l_h=0\).
+The inequality \(l_i+y_{i+1}-l_{i+1}\le m_i\) ensures separation
+in the intervening space, including clearance of the reserve by
+the descending right stack. Within each layer the width test uses
+\(c_i\). This also covers \(\alpha=0\), with empty horizontal
+grids omitted. We have attained the vertical term of
+\eqref{eq:maxscore} and the horizontal count
+\[
+ \alpha U+Dv+\sum_{j=1}^{\gamma_0}P(d_j).
+\]
+
+By \eqref{eq:xbonus} the loss from the score is strictly below \(U\).
+Indeed the fractional parts discarded in the reserve sum to less
+than \(\gamma_0\) when it is positive, and the remaining allowance
+is \((U-\gamma_0)\delta/a\), with \(\gamma_0\le q\le U\).
+For an empty reserve the same strict inequality is immediate.
+This proves the first term of \eqref{eq:stairgap}.
+
+\subsection{Changing the reserve}
+
+Keep \(U\) fixed at a maximizing pair. We may also try \(v=0\),
+and \(v=hJ\) if the original \(v\) was greater. In comparing the
+scores temporarily omit the roundings in the costs and replace
+\(Z\) by \(fv\). This real upper estimate has low and high
+penalties, after cancelling \(Dv\), given by
+\[
+ hE_*(v/h),\qquad DU+(h+1)E_*((U+v)/(h+1))-m .
+\]
+The maximum of the two is subtracted. On dropping \(v\) to zero,
+each penalty decreases by at least \(fv-(h+1)S\).
+For the high penalty use convexity to bound its increment below
+by \((h+1)E_*(v/(h+1))\), since \(E_*(0)=0\).
+The new construction rounds down the resulting total. This proves
+the second term of \eqref{eq:stairgap}.
+
+To the right of \(J\) the slopes of \(E_*\) are at least \(f\).
+For \(v\ge hJ\), both arguments are at least \(J\), since
+\(U\ge q\ge J\). Hence decreasing \(v\) to \(hJ\) does not
+decrease the real upper estimate. The reserve at \(hJ\) consists
+of \(J\) columns of height \(hb+\delta\), so the loss is at most
+\(\lceil J(fh-P(h))\rceil\) after rounding.
+If the original \(v\le hJ\), the reserve uses at most \(J\) columns
+because \(J\) is a hull vertex. Subtract its actual count directly
+from the integer score. This gives the third term of
+\eqref{eq:stairgap}.
+
+Finally suppose \(E(J)=0,\ v\le hJ\) and \(J>0\).
+All entries up to \(J\) have linear cost. Choose \(J\) heights
+in decreasing order with sum \(v\) attaining
+\(\lfloor J P^*(v/J)\rfloor\) in the sum of \(P\), using
+Lemma~\ref{lem:flooredge}. Allow zero heights.
+Take the conjugate list of widths for the reserve. If
+\(U+v\ge(h+1)J\), the usual high entries all reach \(J\).
+Otherwise start them at \(\gamma_i\) with the last one
+raised to \(\gamma_0\), and distribute the remaining total in order
+up to \(J\). This works because \(U\ge\gamma_0\).
+The real loss \(fx-P^*(x)\) is convex on \([0,h]\), zero
+at zero, and nonnegative. Its maximum is at \(h\). Comparing
+\(\lfloor fv\rfloor\) and \(\lfloor J P^*(v/J)\rfloor\)
+proves the improved term.
+
+There is a further useful choice when \(E(J)=0\) and \(J>0\).
+Let \(d\) be the right endpoint of the first edge of \(P^*\).
+If \(q\ge J(h+1-d)\) and \(Jf(h-d)<1\), the answer is exact.
+Up to \(v=Jd\) the reserve heights yield \(\lfloor fv\rfloor\).
+Above \(Jd\) try \(Jd\) itself.
+The low penalty at \(v\) is at least \(\lceil f(v-hJ)\rceil\),
+hence at least \(\lfloor fv\rfloor-fJd\) by the strict inequality
+and integrality of \(fJd\).
+The high penalty drops by at least this amount, since
+\(U+Jd\ge(h+1)J\). The low penalty at \(Jd\) is zero, proving
+the claim.
+
+The lists have a bounded number of constant runs. In the last
+variant the reserve has at most three positive widths and a zero
+suffix. Filling the high counts can split at most one such run
+into three, with a separate last entry. In the original construction
+each hull list has at most three runs before moving the last entry.
+Thus twelve runs suffice for the paired list, including layer \(h\).
+A verifier checks these lists, the order and endpoint conditions,
+and the two capacity sums and the actual horizontal count. It
+does not need the hulls or any asserted optimality. Conjugating
+runs and evaluating the recurrence over constant intervals as in
+Section~\ref{sec:three} give direct access. All coordinates,
+totals and multiplicities have polynomial bit length. This proves
+Theorem~\ref{th:farey}.
+
+\subsection{Three vertical bands}\label{sec:threevertical}
+
+\begin{theorem}\label{th:threevertical}
+If \(q\ge3,\ H=3b+\alpha a,\ 0\le\alpha a<b\),
+there is a polynomial bit-time algorithm for the optimum, with
+a bounded number of grids.
+\end{theorem}
+\begin{proof}
+Here \(h=3,\delta=0\). For \(f=0\) or \(1/3\) apply Theorem~\ref{th:farey}.
+For \(f=1/2\) we have \(J\le1\), since \(2\lambda\ge a\).
+Use the additional choice with \(d=2\) if \(J=1\).
+
+Suppose \(\lambda/a\ge2/3\), so \(f=2/3\). Since \(3\lambda\ge2a\),
+the first maximizer \(J\) is at most two. The cases \(J=0,1\)
+are exact by Theorem~\ref{th:farey}. For \(J=2\) we have
+\[
+ 2\lambda-a\le s<\lambda,\quad E(1)=E(2)=1,\quad E(3)=2 .
+\]
+The first edge of \(E_*\) runs from 0 to 2 with slope \(1/2\),
+and all subsequent slopes are at least \(2/3\).
+Put \(E_t(x)=\lceil tE_*(x/t)\rceil\).
+For an actual packing, using \(fv\) alone in the upper estimate
+gives
+\begin{equation}\label{eq:threeupper}
+ 3m+\alpha U+\lfloor 2v/3\rfloor-
+ \max\{E_3(v),DU+E_4(U+v)-m\}.
+\end{equation}
+One may drop any \(v>6\) to 6 without decreasing this bound.
+Indeed both real penalties decrease by at least \(2(v-6)/3\)
+and the bonus at 6 is integral. Use \(U\ge q,\ U+v\le4q\).
+
+For \(v=0,1,4,5,6\) the construction above attains
+\eqref{eq:threeupper}. The respective nonzero lists of widths are
+empty, \((1)\), \((2,2)\), \((2,2,1)\) and \((2,2,2)\).
+For each such \(v\) test the greatest \(U\) where the low penalty
+dominates, and its successor if feasible. The first exists by
+adding a row of \(q\) tiles. It is computable by linear inequalities
+on the hull. Beyond it the high penalty increases by at least
+\(D\ge\alpha\) per step.
+
+The case \(v=2\) is dominated by zero since the high penalty
+increases by at least one in two steps.
+For \(v=3\) the same comparison works if
+\(E_4(U+3)-E_4(U)\ge2\). This holds for \(U\ge8\)
+by the slopes and for \(U=4,6,7\) by evaluating against the
+line of slope \(1/2\) up to 8 followed by slope \(2/3\).
+At \(U=q\), \(v=6\) already earns \(3m+\alpha q+1\).
+
+Thus the only extra possibility is \(v=3,U=5,q=3,4\).
+Its bound equals
+\[
+ 3m+5\alpha+\min(0,m-5D-2).
+\]
+At \(m\ge5D+3\) use \(v=0,U=5\).
+At \(m\le4D+2\) use \(v=0,U=4\) and \(\alpha\le D\).
+This disposes of \(q=3\), since \(W<4b\) and \(s\ge2\lambda-a\).
+For \(q=4,\ m<5D+2\) take all three reserve widths equal to one
+and all four high entries equal to two. In this packing
+the reserve gives \(3D+2\) tiles and the vertical count
+is \(4m-8D-4\), at most \(3m-3D-3\).
+
+It remains to rule out a strict improvement at
+\[
+ q=4,\quad m=5D+2,\quad \alpha\ge2 .
+\]
+For \(\alpha\le1\) the choice \(U=q,v=6\) suffices.
+At \(U=5,v=0\) we have \(E_4(5)=3\), giving
+\(3m+5\alpha-1\) tiles.
+A strict improvement would require equality in \eqref{eq:threeupper}
+at \(v=3,U=5\). In particular the orientation counts would be
+\[
+ X=5\alpha+p',\qquad Y=4p'-4,\qquad p'=3D+2 .
+\]
+We may use the dimensions
+\begin{equation}\label{eq:canonical3}
+ (W',H',a',b')=(5p'-3,\ 3p'+3\alpha,\ 3,\ p').
+\end{equation}
+Indeed the vertical capacities in chains with \(3-i\)
+vertical tiles agree since \(\lfloor i\lambda/a\rfloor
+=\lfloor2i/3\rfloor\) for \(0\le i\le3\).
+The horizontal capacities agree by
+\((E(0),\ldots,E(4))=(0,1,1,2,3)\).
+Use the longest path change on both axes, retaining orientations.
+
+In each of the \(p'-3\) column classes of size five modulo \(p'\),
+there are \(X\) horizontal incidences and at most twelve vertical
+incidences by total height. In the three classes of size four
+there are at most eight, as \(4H'-3X=9p'-3\alpha\).
+Together the bounds sum to \(3Y\), so every column of a class
+of size five is full. A full column has zero or three vertical
+tiles since \(3\mid H'\) and \(3\nmid p'\).
+Thus among five such columns one contains only horizontal tiles.
+Every row now has a horizontal tile. A class of three rows modulo
+\(p'\) can consequently have at most \(3(4D+1)<Y\) vertical
+incidences. Such a class exists since \(3\alpha<p'\), and it
+must meet every vertical tile. This contradiction proves the theorem.
+\end{proof}
+
+\begin{example}\label{ex:37}
+For \(37\times30\) with \(3\times8\) tiles, the three-band
+theorem gives 45. Here \(q=4,\ m=12,\ \alpha=D=2\).
+The six unused cells allowed by area at 46 would force
+18 horizontal and 28 vertical tiles. Five columns of one
+class would have 12 vertical incidences. With no vacant
+cell in those columns, each vertical count must be zero
+or three. One column would thus consist entirely of horizontal
+tiles, giving the contradiction in the proof.
+\end{example}
+
+\section{Heights divisible by the short side}\label{sec:integerheight}
+
+Continue with \(2\le a<b,\ W=qb+r,\ 0\le r<b\) and
+\(b=Da+\lambda,\ 0<\lambda<a\). We may take \(a\ge3\)
+by Section~\ref{sec:two}.
+
+\begin{theorem}\label{th:integerheight}
+Suppose \(a\ge3,\ q\ge3,\ H=Na,\ 3b\le H<4b\). Then the optimum and
+a packing in a bounded number of grids are computable in
+polynomial bit time.
+\end{theorem}
+
+Put \(r=m_0a+\rho,\ 0\le\rho<a\) and
+\(F(j)=\lfloor(jb+r)/a\rfloor\).
+When \(3\lambda>2a\) the proof of Corollary~\ref{cor:affine}
+applies since it uses only \(q\ge1\) with the stated affine profile,
+and the last band is shorter than \(2b\).
+In the remaining cases write
+\[
+ \tau=\lceil3\lambda/a\rceil,\qquad p'=3D+\tau,\qquad
+ N=p'+c,\qquad 0\le c\le D .
+\]
+In particular \(3b\le p'a\).
+
+\subsection{Three columns of vertical tiles in the count bound}
+
+Assume first \(0<3\lambda\le a\) or \(a<2\lambda,\ 3\lambda\le2a\).
+The two cases have \(\tau=1,2\), respectively. Define
+\[
+ M=\max_{j=0,1,2}\{3F(j)-p'j\}.
+\]
+We will show that the optimum is normally
+\begin{equation}\label{eq:integerheight}
+ qN+\max\left\{M,\ c+\left\lfloor(4M-p')/3\right\rfloor\right\}.
+\end{equation}
+Subtract one from the second entry inside the maximum exactly
+when
+\begin{equation}\label{eq:drop}
+ \tau=2,\quad F(2)=3D+1,\quad m_0=D-1,\quad
+ \big(q<5\ \text{or}\ F(5)<6D+3\big).
+\end{equation}
+
+Indeed a column with \(i\) vertical tiles, \(0\le i\le3\),
+loses \(\lceil ib/a\rceil=\lceil i p'/3\rceil\) horizontal positions.
+Write the horizontal count as \(qN-X\) with \(X\ge0\) by
+a low column class modulo \(b\). Thus with
+\[
+ L=\lfloor 3X/p'\rfloor,\qquad
+ \epsilon=\lfloor 3(X+c)/p'\rfloor-L\in\{0,1\},
+\]
+the vertical incidences on any class are bounded by
+\(L+(3+\epsilon)\mathbf1_{z<r}\). By the path bound of
+Section~\ref{sec:three} take \(3+\epsilon\) nonnegative parts
+\(j_i\) of sum \(L\) such that the vertical count is at most
+\(\sum F(j_i)\).
+For every \(j\ge0\), \(3F(j)-p'j\le M\) by subtracting
+threes since \(F(j+3)\le F(j)+p'\).
+Using \(X\ge p'(L+\epsilon)/3-\epsilon c\) gives
+\eqref{eq:integerheight} as an upper bound.
+
+Fix a maximizing \(j\in\{0,1,2\}\).
+The first entry uses width \(jb+r\) for three rows of
+\(F(j)\) vertical tiles and \(j\) columns of \(c\) horizontal
+tiles above, with \(q-j\) full horizontal columns outside.
+For the second entry use width \((j+1)b+r\) and
+\(q-j-1\) full columns outside. In this width we seek
+\[
+ 4F(j)\ \text{vertical tiles and}\
+ (j+2)c+\lfloor(2-j)p'/3\rfloor\ \text{horizontal tiles}.
+\]
+If \(F(j)\le(j+1)D\), split \(F(j)\) into \(j+1\) nonnegative
+counts at most \(D\). Use one rectangle of height \(b\) for each
+such row of vertical tiles and one more rectangle of size
+\(b\times ca\). Apply Lemma~\ref{lem:multicycle}, using
+\(j+2\) copies of each. This leaves height \(p'a-(j+1)b\),
+at least \((2-j)b\), below the array. Place \(2-j\)
+more rows of \(F(j)\) vertical tiles there, with one column of
+\(\lfloor(2-j)p'/3\rfloor\) horizontal tiles beside them.
+The latter height fits by \(b/a\le p'/3\).
+
+\subsection{When a row is one tile too long}
+
+For a maximizing \(j\) the only cases with \(F(j)>(j+1)D\)
+are
+\[
+ \begin{array}{c|cc}
+ &j&F(j)\\ \hline
+ \tau=2,\ m_0=D &1&2D+1\\
+ \tau=2,\ m_0=D-1 &2&3D+1 .
+ \end{array}
+\]
+To check this, write \(F(j)=Dj+m_0+\lfloor(j\lambda+\rho)/a\rfloor\).
+When \(m_0=D\), \(\rho<\lambda\).
+For \(\tau=1\) the last floor is then zero.
+For \(\tau=2,\ j=2\), a last floor of one gives a score
+below \(j=0\), and a last floor of two requires \(m_0<D\).
+In the second row of the table \(j=2\) is the unique maximizing
+index among the three.
+
+In the first row of the table leave \(q-3\) full horizontal columns
+outside. In the remaining width \(W_0=3b+r\),
+\(\lfloor W_0/a\rfloor=4D+2\) since
+\(a-\lambda\le\rho<\lambda\). Apply the construction of
+Section~\ref{sec:farey} at height \(3b+ca\) with no reserve
+and high entries \(2,2,0,0\). This gives \(4c\)
+horizontal and \(3(4D+2)\) vertical tiles, the required total.
+
+In the second row of the table the second entry of
+\eqref{eq:integerheight} exceeds the first by \(c-1\).
+It suffices to consider \(c\ge2\). The desired total is
+\((q+1)N-4\).
+If \(q\ge5,\ F(5)=6D+3\), leave \(q-5\) columns outside.
+At width \(5b+r\) and height \(3b+ca\) use the same construction
+with high entries \(3,3,0,0\). This gives \(6c\) horizontal
+and \(18D+8\) vertical tiles, as required.
+
+Here is a packing one short in all cases of the second row.
+Leave \(q-3\) full columns outside. Use the prefix coordinates of
+Lemma~\ref{lem:multicycle} in width \(3b+r\) with the following
+four rectangles, ordered as displayed.
+\[
+ Da\times b,\qquad Da\times b,\qquad b\times ca,\qquad (D+1)a\times b.
+\]
+Their widths sum to \(b+F(2)a\le3b+r\), and the heights fit.
+The widths and heights are no longer oppositely ordered.
+Shorten rectangle \((i,j)=(2,1)\) by deleting its rightmost
+vertical tile. Here is a direct separation check using the
+proof of Lemma~\ref{lem:multicycle}.
+The widths are nondecreasing. For \(i<k,\ j<n\) the width
+argument is unchanged. Where the height argument is needed,
+the terms of \([i+j+1,k+n)\) after the wrap have residues
+only 0 and 1, hence height \(b\), and dominate every height.
+For \(i<k,\ j>n\) the same argument as in the lemma leaves
+only \(z=i+j=k+n<4\) with \(h_z>h_i\).
+This forces \(i=2,\ z=3\), so the two positions are
+\((2,1)\) and \((3,0)\). Their left edges differ by
+\(U_1-U_0=Da\), exactly the shortened width.
+Every other separation and the boundary inequalities hold after
+shortening.
+
+\subsection{Necessity of the subtraction}
+
+Suppose now \eqref{eq:drop} and \(c\ge2\).
+Any packing of \((q+1)N-4\) tiles would give one on
+\[
+ W'=(q+1)p'-3,\qquad H'=3N,\qquad a'=3,\quad b'=p' .
+\]
+Indeed the vertical capacities for each number of vertical tiles
+agree. In the horizontal direction the old vertical capacities
+\(F(i)\) in width \(ib+r\) are bounded above by
+\[
+ Di+D-1+\lceil 2i/3\rceil
+   =\left\lfloor((i+1)p'-3)/3\right\rfloor
+\]
+because \(\rho<a,\ 3\lambda\le2a\).
+These are the available lengths after \(q-i\) horizontal tiles
+in the new width. Use longest paths.
+
+We record the orientation counts forced by
+equality before the change of lengths. We must have \(\epsilon=1\).
+Because \(M=3D-1\) and \(4M-p'\) is divisible by three,
+all four parts must have \(3F(j_i)-p'j_i=M\).
+Hence \(j_i\equiv2\pmod3\), and \(\sum j_i=8+3d\) with \(d\ge0\).
+Equality in the bound on \(X\) now forces
+\[
+ \text{horizontal count}=(q-3-d)p'+(q+1)c,\qquad
+ \text{vertical count}=4(p'-1)+dp'.
+\]
+The waste in the new board is \(3(p'-3c)\), the low product
+modulo \(p'\), strictly smaller than the high product since
+\(c\ge2\). By Lemma~\ref{lem:table} every column in any class of
+size \(q+1\) is full. Each contains at least \(c\) horizontal
+tiles. Thus \(d\le q-3\). For \(q=3\) this forces \(d=0\).
+For \(q\ge5\), a maximizing part at least five would imply
+\(F(5)=6D+3\) by repeatedly reducing it by three. Thus again \(d=0\).
+For \(q=4\), only \(d=1\) needs exclusion.
+It would give just \(5c\) horizontal tiles. All \(12c\) rows
+of the high classes modulo \(p'\) are full.
+The number of horizontal tiles in each is at most four and is
+congruent to five modulo three, by the width \(5p'-3\) and
+\(3\nmid p'\). Thus these rows alone need \(24c\) incidences,
+more than \(3\cdot5c\).
+
+In a full column of the new board the number of vertical tiles is
+zero or three. Consequently a full class of \(q+1\) columns has
+exactly \(q-3\) columns consisting solely of horizontal tiles.
+Every row contains at least \(q-3\) distinct horizontal tiles
+because a tile cannot meet two columns of this class.
+But a class of three rows modulo \(p'\) then has at most
+\(3\lfloor(4p'-3)/3\rfloor=4p'-5\) vertical incidences,
+less than \(4(p'-1)\). This proves \eqref{eq:drop}.
+
+\subsection{The intermediate slope}
+
+It remains to consider \(a<3\lambda,\ 2\lambda<a\).
+Then \(p'=3D+2,\ 0\le c\le D-1\). Write
+\(\eta=\mathbf1_{\rho+\lambda\ge a}\).
+The answer is
+\[
+ qN+\max\{3m_0+\eta,\ 4m_0+2\eta+c-D\}.
+\]
+Indeed a column with \(i\le3\) vertical tiles costs
+\(\lceil i(2D+1)/2\rceil\) horizontal positions. With
+\(X\) as above put \(L=\lfloor2X/(2D+1)\rfloor\) and
+\(\epsilon=\lfloor2(X+N)/(2D+1)\rfloor-L-3\).
+Since \(2N-3(2D+1)=1+2c\), again \(\epsilon=0,1\).
+The path bound uses \(3+\epsilon\) parts of sum \(L\).
+Now \(X\ge(2D+1)L/2+\epsilon(D-c)\) and
+\(F(j)-(2D+1)j/2\le m_0+\eta/2\), by splitting the parities.
+This gives the two entries after rounding.
+
+For the first use the earlier construction with \(j=\eta\).
+For the second with \(\eta=0\), leave \(q-1\) full columns
+outside. In width \(b+r\) put two rows of \(m_0\) vertical
+tiles at bottom left and two at top right. At bottom right and
+top left put one column each of \(D+1+c\) horizontal tiles.
+These fit since \(H-2b\ge(D+1+c)a\) and
+\(2(D+1+c)\le N\). For \(\eta=1\) leave \(q-3\)
+columns outside and apply Lemma~\ref{lem:multicycle} with two
+vertical rows whose counts sum to \(F(1)=D+m_0+1\),
+and two horizontal columns whose counts sum to \(D+1+c\).
+Use counts at most \(D\), possible since \(m_0<D\).
+The widths sum to at most \(3b+r\), the heights to at most
+\(H\), and four copies give the required total.
+This proves Theorem~\ref{th:integerheight}.
+\section{Three long sides and one vertical band}\label{sec:onethree}
+
+For this section write
+\[
+ W=qb+r,\quad H=b+Na,\quad 3b\le H<4b,\quad
+ q\ge3,\quad 0\le r<b,\qquad
+ b=Da+\lambda,\quad 0<2\lambda<a .
+\]
+Assume \(a,b\) are coprime. The case \(2\lambda>a\) is covered
+by Theorem~\ref{th:generalband} when \(W\ge H\). The same proof
+applies here when \(W<H\), since the only use of this inequality
+there was \(q\ge g+1=3\). Put
+\[
+ p'=2D+1,\qquad N=p'+c,\quad 0\le c\le D,\qquad
+ r=ma+\rho,\quad 0\le\rho<a .
+\]
+Thus \(H=3b+ca+(a-2\lambda)\).
+As in Section~\ref{sec:three}, set \(F(j)=\lfloor(jb+r)/a\rfloor\)
+and write \(G_k(t)\) for the maximum sum on \(k\) nonnegative
+integer parts of total \(t\).
+
+\begin{theorem}\label{th:onethree}
+The optimum and an optimal packing in a bounded number of grids
+can be computed in polynomial bit time.
+\end{theorem}
+
+All the floor maxima below use Lemma~\ref{lem:flooredge}.
+Each extra unit of total increases \(G_k\) by \(D\) or \(D+1\).
+If a maximizing tuple has a part at least two, decreasing that part
+by two costs at most \(p'\), since \(2\lambda<a\).
+In particular \(G_k(t+2)\le G_k(t)+p'\) for \(t+2>k\).
+
+\subsection{The range of the count corrections}
+
+Write \(qN+R\) for the horizontal count and \(Y\) for the vertical
+count. In a column with \(u\) horizontal and \(1+j\) vertical tiles
+we have
+\[
+ N-u\ge\max(Dj,p'j/2)\qquad(-1\le j\le2).
+\]
+Put \(I(x)=\min(\lfloor x/D\rfloor,\lfloor2x/p'\rfloor)\) and
+\[
+ L=I(N-R),\quad M=-I(-R),\quad T=L+M.
+\]
+Summing over column classes modulo \(b\) gives vertical incidence
+bounds \(q-M+ (T+1)\mathbf1_{z<r}\). Thus \(M\le q\) and
+\[
+ Y\le G_{T+1}(q-M),\qquad
+ R\le\min\{DM,\ \lfloor p'M/2\rfloor,\ N-DL,\ N-\lceil p'L/2\rceil\}.
+\]
+The piecewise linear function underlying \(I\) has slopes
+\(1/D,2/p'\), so \(\lfloor 2N/p'\rfloor\le T\le\lceil N/D\rceil\).
+This permits 2 and 3, and 4 only for \(c=D\).
+
+For each \(T\), bound \(R+Y\) by the largest applicable entry
+in the table.
+\[
+\begin{array}{c|l}
+ T & \text{bounds}\\ \hline
+ 2&G_3(q),\quad D+G_3(q-1)\\
+ 3&c+G_4(q-1),\quad D+c+G_4(q-2),\quad
+       \min(N,3D)+G_4(q-3)\\
+ 3,\ q=3& c-p'+4F(1)\quad\text{(additional)}\\
+ 4& N+G_5(q-4).
+\end{array}
+\]
+Use only nonnegative arguments. Here is the reduction.
+For \(T=2,\ M\ge1\), use \(R\le DM\) and decrease \(M\)
+to 1. For \(M\le0\) reduce \(q-M\) by pairs down to \(q\)
+or \(q+1\), using \(R\le\lfloor p'M/2\rfloor\).
+The possible last step costs at most \(D+1\).
+
+For \(T=3,\ M\ge3\) the two bounds \(DM,N-DL\)
+reduce matters to 3. At 2 use \(N-\lceil p'/2\rceil=D+c\).
+For \(M\le1\) use \(N-\lceil p'(3-M)/2\rceil\).
+An even \(M\le0\) may be increased by one, as the bound on \(R\)
+rises by \(D+1\). Increase a negative odd \(M\) by twos up to 1,
+using the pair inequality. Its only possible failure is at
+\(q=3,\ M=-1\) with four parts all equal to one.
+For \(T=4\) we have \(N=3D+1\).
+If \(R<N\), then \(I(N-R)\le (N-R)/D\), strictly
+when \(N-R\) is a positive multiple of \(D\), and
+\(-I(-R)\le\lceil R/D\rceil\) when \(R\ge0\).
+These inequalities give \(T\le3\) for \(0\le R<N\).
+When \(R<0\) the difference before flooring is \(2N/p'<3\).
+Thus \(R\ge N\) and \(M\ge4\). The bound \(N-DL\)
+now reduces to \(M=4\).
+
+\subsection{Grids for the count bounds}
+
+Use the group construction of Theorem~\ref{th:generalband} with
+a prescribed list of group sizes in rows. A positive turn
+uses at least \(D+1\) rows and gives \(q\) tiles per row.
+A negative turn uses at most \(D\) rows and gives \(q+1\)
+tiles per row. Use positive turns first. The remaining rows
+receive \(q\) tiles each. The proof of separation there requires
+only these size conditions, the total number of rows at most
+\(N\), and a tuple of \(T+1\) parts of sum \(q-M\), where
+\(M\) is the number of negative turns.
+Consequently \(D+G_3(q-1)\) uses group sizes \(D+1,D\),
+and \(D+c+G_4(q-2)\) uses \(D+1,D,c\). The terms with
+\(q-3,q-4\) use only negative turns with the indicated total
+number of rows, distributed in order up to \(D\) per group.
+
+For \(q=3\), the additional bound only matters for
+\(F(1)=D+m+1\), since otherwise it is below \(c+G_4(2)\).
+In this case \(m<D\) and \(F(3)\ge2F(1)\).
+In Section~\ref{sec:farey} take \(\gamma=(2,2,0,0)\) and
+all four high entries equal to 2. The two reserved columns
+each hold \(p'\) horizontal tiles, using \(2b+(a-2\lambda)=p'a\).
+The two capacities are \(2F(1)+F(3),4F(1)\).
+This realizes the additional bound, with \(2p'+4c\)
+horizontal tiles.
+
+If \(c\ge1\), two positive turns of size \(D+1\) attain
+\(G_3(q)\). For \(c\ge1\) one can also attain one less than
+\(c+G_4(q-1)\), using these two turns followed by a negative
+turn of size \(c-1\).
+
+We need two modifications. First take \(q_0 b+r_0=W\) with
+\(q_0\ge0,\ r_0\ge0\), and work initially with \(N=p'\).
+For \(i+j=q_0\), fill \(i\) horizontal columns of \(p'\)
+tiles on the left from elevation zero, and \(j\) on the right
+from elevation \(b\). There are vertical rows in
+\([0,ib+r_0)\) at \(p'a\), \([ib,ib+r_0)\) at \(b\), and
+\([ib,W)\) at zero, each filled as far as possible.
+These fit as \(p'a\ge2b\). For \(q_0=q,\ r_0=r\) we may
+instead use this as two positive turns with a middle part zero
+and append a negative turn of size \(c\).
+Specifically take \(i+j+k=q-1\), keep \(i\) and \(q-i=j+k+1\) horizontal
+columns in the two stacks, raise the stacks and the three vertical rows by \(ca\), and shorten
+the third vertical row to \([ib,(i+j)b+r)\).
+With \(t=(i+j)b\), fill the \(c\) added rows horizontally
+on \([0,t+b)\) from zero and on \([t+r,W)\) from \(b\).
+Put a last vertical row on \([t+b,W)\) from zero.
+The last row is below the raised right stack and the new raised
+rows are beyond the middle vertical row. Thus a zero part in
+a maximizing tuple for \(G_4(q-1)\) gives the full bound
+\(c+G_4(q-1)\).
+
+For the second modification begin with four positive parts
+\(j_i\) of sum \(q_0\), indexed from 1. Let
+\(z=a(\lfloor r_0/a\rfloor+1)\), \(s=z-r_0\), so \(0<s\le a\).
+Take three negative turns of sizes \(D,D,1\), with group \(i\)
+ending on the left at \(b\sum_{t\le i}j_t\) and starting on
+the right \(s\) earlier. The right portions stop at \(W-z\).
+Thus each of these rows has \(q_0\) tiles.
+As in the group construction, the first three vertical rows
+have widths \(j_i b-s\) and the last has width \(j_4 b+r_0\).
+Over the last \(z\) units of width add two rows of vertical
+tiles at elevations \(b,2b\). These are clear of the other groups
+as the last part is positive. With
+\(F_0(j)=\lfloor(jb+r_0)/a\rfloor\), the vertical count is
+\[
+ \sum_{i=1}^4 F_0(j_i)-F_0(0)-1.
+\]
+Again one may append a negative turn with \(c\) rows when
+\(q_0=q,\ r_0=r\). Use five positive parts of sum \(q-1\).
+Raise the three groups and vertical rows by \(ca\), including
+the two extra rows at the wall. Shorten the fourth vertical row
+to end at \(b\sum_{i=1}^4j_i+r=t+r\), and add the last turn
+and vertical row as before. The count correction is
+\(c+\sum_{i=1}^5 F(j_i)-m-1\).
+In particular \(G_5(q-1)>G_4(q-1)+m\) gives the bound with
+four parts, since in this event all five maximizing parts must
+be positive.
+
+\subsection{Three parts at the lowest height}
+
+The first modification gives \(G_2(q)+m\), within one of
+\(Z=G_3(q)\) by merging two parts. We show how to decide whether
+the term \(Z\) is needed. Assume it strictly improves all the other
+available counts, including \(D+G_3(q-1)\). Try both modifications
+with \(q_0=q-e,\ r_0=r+eb\) for \(e=0,1\), optimizing the two
+or four nonnegative parts with \(F_0\) and using the second
+modification only with positive parts. Suppose these attempts do
+not reach \(Z\). In particular
+\[
+ G_2(q)+m<Z,\qquad G_4(q)\le Z+m.
+\]
+Then \(G_3(q+1)\le Z+D\).
+Indeed, if it were larger, decrementing any positive part of a
+maximizing triple would have to cost \(D+1\) and give a
+maximizing triple at \(q\). No part could be zero or one.
+In a maximizing triple at \(q\), the sum of the two remainders
+\(\res{jb+r}a\) on any pair is less than \(\rho\), as merging
+them and inserting zero must lose one. A decremented entry has
+remainder at least \(a-\lambda\), whence \(\rho>a-\lambda\).
+Now remove two from an original part at \(q+1\) and add a part
+one. The loss is at most \(p'-F(1)=D-m\), a contradiction.
+
+Consequently any packing giving \(Z\) via \(T=2,\ M\le0\)
+must have \(M=-2e\) and
+\[
+ X_{\rm hor}=p'(q-e),\qquad Y=Z+p'e=G_3(q+2e)
+\]
+for some \(0\le e\le q\), by equality in the pair reduction.
+Change only the vertical lengths to \(2,p'\), and \(H\) to \(3p'\).
+This is valid since the horizontal counts allowed at vertical
+multiplicities \(0,1,2,3\) are \(3D+1,p',D,0\) in either
+system. In this new packing write \(j_y\) for \(q\) minus the
+horizontal count in row \(y\). Each triple of rows of one residue
+modulo \(p'\) has sum of the \(j_y\)'s at least \(q+2e\),
+since it sees all \(Y\) vertical tiles and \(G_3\) is strictly
+increasing. Summing gives equality throughout. Hence each triple
+maximizes and each row contains \(F(j_y)\) vertical tiles.
+
+In fact \(j_y\ge e\). This is immediate for \(e=0\).
+Otherwise put \(u=(q+2e)b+3r-aY\). By the pair remainder condition
+at \(q\),
+\[
+ u<3\rho/2-e(a-2\lambda)<b .
+\]
+For the last inequality use \(e\ge1,\ \lambda<a/2\).
+The waste in the changed packing is \(p'u\).
+Every column class modulo \(b\) has vacancy count divisible by
+\(p'\), since all horizontal tiles hit it once and their number
+is a multiple of \(p'\). Some class is therefore full.
+Each of its columns has one or three vertical tiles, hence
+\(p'\) or zero horizontal ones. Exactly \(q-e\) columns in it
+have horizontal tiles. Every horizontal tile meets the class, so
+no row has more than \(q-e\) such tiles.
+
+In the bottom \(p'\) rows the horizontal counts agree in successive
+pairs starting from the bottom. Indeed every tile in the first
+row continues into the second. Since each row attains its vertical
+capacity, neither count can increase without the other decreasing.
+Thus the next pair starts afresh for horizontal tiles, and no
+vertical tile ends before \(p'\). Induction gives the assertion.
+The same holds from the top. Each horizontal tile meets one row
+of each parity. Alternating the horizontal counts in order, and
+using the constant sum in each triple to eliminate the middle
+row of each triple, now gives
+\[
+ j_{p'-1}+j_{2p'}=q+e .
+\]
+Indeed each of the two outer alternating sums reduces to its unpaired
+entry, and the alternating sum of the constant \(2(q-e)\) over
+the \(p'\) triples is \(2(q-e)\).
+
+Take the two indicated entries from their respective triples,
+and put the remaining four together. The two lists have sums
+\(q+e,q+3e\). Every entry is at least \(e\) and their combined
+score is \(2(Z+p'e)\).
+When \(e\ge2\), decrease one part of the pair and three parts of
+the quartet by two. This gives the same requirements with
+\(e-2\), allowing the combined score to be greater.
+Thus take \(e=0\) or 1 and subtract \(e\) from every entry,
+using \(q_0,r_0,F_0\) as above. Each list now sums to \(q_0\).
+Either the pair scores at least \(Z+p'e-F_0(0)\), or the
+quartet scores at least \(Z+p'e+F_0(0)+1\).
+In the latter case it has only positive parts, since
+\(G_3(q+2e)\le Z+p'e\).
+One of the two modifications therefore works, a contradiction.
+
+\subsection{The four-part bound}
+
+Put \(V=G_4(q-1)\). To attain \(c+V\) it remains to treat
+the case in which every maximizing tuple has positive parts.
+Thus \(q\ge5\).
+When \(c<D\) and \(q\ge6\), removing two from a part of size
+at least two gives \(c+V\le N+G_4(q-3)\). For \(q=5\)
+only the tuple of four ones needs attention. If \(F(1)=D+m\)
+the same inequality holds by replacing two ones by zeroes.
+Otherwise put \(w=F(1)\), so \(D<w\le2D\). The following grids
+give \(4w\) vertical and \(5p'+6c\) horizontal tiles.
+In the table a quadruple gives the lower left corner followed
+by the number of columns and rows.
+\[
+\begin{array}{ll}
+ \text{vertical}&\text{horizontal}\\
+ (4b,0,w,1)&(0,0,2,N)\\
+ (3b,Da,D,1)&(2b,0,1,2D)\\
+ (4b+Da,b,w-D,2)&(3b,0,1,D)\\
+ (2b,2Da,D,1)&(3b+Da,b,1,2D)\\
+ (0,Na,w,1)&(2b+Da,b+Da,1,D)\\
+ & (wa,b+2Da,3,1)\\
+ & (wa,b+p'a,4,c)
+\end{array}
+\]
+To check the layout, the starts at \(Da,2Da\) follow the two
+shorter horizontal columns. At \(b,b+Da\) the two middle
+horizontal columns fit into the steps at \(3b+Da,2b+Da\).
+The first two long columns end at \(Na\le b+2Da\) since
+\(c<D\). The three-column row clears the last step, since
+\(wa\le b+Da\), and the four-column grid starts at or above
+\(3b\). Its right edge is \(4b+wa\le W\).
+
+\subsection{Candidate counts at the greatest height}
+
+Suppose that \(D+V\) would improve all the constructions so far.
+In particular
+\begin{equation}\label{eq:fivebase}
+ \begin{gathered}
+ q\ge5,\quad G_3(q-1)+m<V,\quad
+ G_5(q-1)\le V+m,\quad D+G_4(q-2)<V,\\
+ G_5(q-4)< V-p'.
+ \end{gathered}
+\end{equation}
+Indeed equality or better in the last comparison would give the
+desired count by four negative turns.
+For an integer \(e\ge0\) write
+\[
+ Q_e=q-1+2e,\qquad V_e=V+ep'.
+\]
+By pair reduction,
+\begin{equation}\label{eq:fivebounds}
+ G_3(Q_e)+m<V_e,\qquad
+ G_4(Q_e)\le V_e,\qquad G_5(Q_e)\le V_e+m .
+\end{equation}
+For the last inequality we use \(Q_1\ge6\).
+
+We also have \(G_4(Q_e+1)\le V_e+D\).
+Otherwise, decrement any positive part of a maximizing tuple
+at \(Q_e+1\). This must cost \(D+1\), giving a maximizing
+tuple at \(Q_e\) with sum of scores \(V_e\).
+All four entries after the decrement are positive.
+Any two have remainder sum strictly below \(\rho\), since merging
+them and inserting zero must lose a tile by \eqref{eq:fivebounds}.
+The changed entry has remainder at least \(a-\lambda\), so
+\(\rho>a-\lambda\).
+Instead remove two units from that original part and add a part
+one. This gives \(G_5(Q_e)\ge V_e+m+1\), impossible.
+
+Consequently an improvement would require \(T=3,\ M=1-2e\)
+for some \(e\ge0\). The preceding inequality excludes every
+nonpositive even \(M\). Equality in the bound for odd \(M\) requires
+\begin{equation}\label{eq:forcedodd}
+ G_4(Q_e)=V_e,\qquad X_{\rm hor}=qN+D-ep',\qquad Y=V_e .
+\end{equation}
+Equality in this floor maximum implies equality also at every
+smaller nonnegative \(e\), by removing two from a part of size
+at least two until the desired sum is reached. Every maximizing
+tuple at such an equality has positive entries, with remainder
+sum strictly below \(\rho\) on each pair.
+
+\subsection{Tests for the last tile}
+
+We will prove that \(D+V\) is attainable under the strict
+improvement assumption precisely if
+\[
+ G_4(q+1)=V+p'
+\]
+and at least one condition in the list below holds.
+\begin{align}
+ F(1)&\ge 2m+2,\label{eq:firstband}\\
+ m&=D-1,\qquad G_4(q+3)=V+2p',\label{eq:secondband}\\
+ m&=D-1,\qquad G_5(q+2)\ge V+p'+m+D+1.\label{eq:middleband}
+\end{align}
+In the last two tests we may suppose \eqref{eq:firstband}
+fails, so \(\rho+\lambda<a\).
+
+Whenever \(\rho+\lambda<a\) and \(G_4(Q_e)=V_e\), each member
+of an optimizing tuple has size at least \(2e+2\).
+A part zero is impossible, and a part one has remainder
+\(\rho+\lambda\), contradicting the pair condition.
+Any smaller member could be reduced to one of these two
+values by at most \(e\) successive pair reductions.
+Also a pair having sum \(J\) has score \(F(J)+m+1\),
+with
+\begin{equation}\label{eq:pairedres}
+ R(J):=\res{Jb+r}a=a-\rho+u ,
+\end{equation}
+where \(u\) is the sum of the two remainders. These last
+identities hold without the assumption on \(\rho+\lambda\).
+When it holds, subtracting \(2e\) from one member gives
+\(u+e(a-2\lambda)<\rho\), since the score drops by exactly
+\(ep'\).
+
+Use vertical lengths \(2,p'\) and height \(4p'-1\).
+This preserves all vertical chain capacities by adding \(D\)
+to the four horizontal capacities of the case \(c=0\).
+It works in both directions. A bounded list of grids in the
+new dimensions can be lifted as whole grids. Keep the
+horizontal intervals, order by bottom coordinate, and raise
+each grid just above the previous ones meeting its horizontal
+interior. Along every vertical path count all the rows of the
+grids it visits. The capacity equivalence then guarantees the
+height bound.
+
+\subsubsection*{The construction}
+We give two pairs of positive integers \((j_i,k_i)\), for
+\(i=1,2\), with sums \(J_i\). There will also be integers \(L\)
+and \(w_i\) with
+\[
+ J_1+J_2+L=Q_e,\qquad w_1=e-1,\quad w_2=0,\qquad
+ \sum_{i=1}^2 (F(j_i)+F(k_i))+F(L)-m=V_e.
+\]
+For \eqref{eq:firstband} take \(e=1,L=0\) and a maximizing
+quadruple at \(Q_1\).
+For \eqref{eq:secondband} take \(e=2,L=0\) and a maximizing
+quadruple at \(Q_2\). In this case \(2\lambda+\rho\ge a\)
+by \(2(a-2\lambda)<\rho\).
+
+For \eqref{eq:middleband} take \(e=1\) and an optimizing
+five-tuple at \(q+2=Q_1+1\). All parts are positive by the
+bound on \(G_4(Q_1+1)\). Decrementing any part must cost
+\(D+1\) and leave score \(V_1+m\) by \eqref{eq:fivebounds}.
+Use the decremented entry for \(L\). Since \(R(L)\ge a-\lambda>\rho\),
+we have \(L>0\) and
+\[
+ F(L)-m=\lfloor Lb/a\rfloor.
+\]
+Adding \(L\) to any of the other four entries gains at least
+this much, producing a maximizing quadruple at \(Q_1\).
+In particular the other four entries give two pairs satisfying
+the pair identity, by adding \(L\) to the opposite pair.
+
+For either pair omit its subscript and put
+\[
+ n=q-J-L+w,\qquad
+ \mu=F(j)+F(k)-F(J-w)=m+1+Dw,\quad x=nb+\mu a,\quad z=x+Lb .
+\]
+The value for \(w=1\) follows from \eqref{eq:pairedres} and
+\(\rho+\lambda<a\). We have \(n\ge0\), since the opposite
+pair has sum at least \(2e-1\). To check \(F(j),F(k)\ge\mu\)
+for \(w=0\) use \(F(1)\ge m+1\). For \(w=1\) use
+\(j,k\ge2e+2\).
+
+For pair 1 use the following grids. Entries give a corner,
+column count and row count. For pair 2 reflect its own list
+in both axes of the pallet, changing only the indicated height
+parameter before reflection.
+\[
+\begin{array}{ll}
+ \text{horizontal}&\text{vertical}\\
+ (0,0,n,p')&(nb,0,\mu,2)\\
+ (x,0,L,z_0)&(z,0,F(j)-\mu,1)\\
+ (W-(k-w)b,0,k-w,D)&(W-(F(k)-\mu)a,p'-1,F(k)-\mu,1)\\
+ (z,p',j-w,D)&
+\end{array}
+\]
+Here \(z_0=D+1\) for pair 1 and \(2D\) for pair 2.
+Finally put one vertical row of \(F(L)-m\) tiles at
+\((x_1,p'+1)\). As usual omit empty grids.
+
+For each unreflected list, from bottom to top, the widths needed
+on \([0,p'-1),[p'-1,p'),[p',2p'-1)\) are bounded by
+\((q-i)b+F(i)a\) for \(i=j,J-w,k\) respectively, each at
+most \(W\). Within those intervals the grids are in increasing
+horizontal order, with possible unused space in the second column
+of horizontal grids when it stops early.
+On the common row at \(2p'-1\), each list uses only its first
+horizontal grid and the stack of width \(\mu a\).
+The space between them is
+\[
+ W-x_1-x_2=(e+L)b+r-(\mu_1+\mu_2)a .
+\]
+It fits the last row precisely when
+\(F(e+L)\ge\mu_1+\mu_2+F(L)-m\), true by the three tests and
+the formulas above. For \(L>0\) its width is at most \(Lb\).
+Below the common row it fits in the vacated interval
+\([x_1,z_1)\). Above it there is just one further unit of height
+to check. On that row the reflected list leaves
+\([W-z_2,W-x_2)\) free, and \(x_1\ge W-z_2\) since
+\(b+r\le 2Da\). This proves disjointness.
+The vertical count is \(V_e\), and the horizontal count is
+\[
+ p'(q-e-L)+NL+D(q+1-L)=qN+D-ep' .
+\]
+This proves sufficiency.
+
+\subsubsection*{Necessity by paired rows}
+
+Take a packing as in \eqref{eq:forcedodd} in the changed lengths.
+Write \(j_y\) for the horizontal deficit from \(q\) in row \(y\).
+Put \(Q=Q_e\). For \(0\le i<p'-1\), the four rows \(i+tp'\),
+\(0\le t<4\), have total deficit at least \(Q\). The remaining
+three rows have total at least \(Q+1\) by \eqref{eq:fivebounds}.
+These bounds account for the entire deficit
+\((4p'-1)q-2(qN+D-ep')\). Hence each quadruple maximizes,
+and each of its rows has \(F(j_y)\) vertical tiles.
+
+Let \(k_i=j_i+j_{i+p'}\). The combined vertical count on these
+two rows is \(F(k_i)+m+1\), which counts precisely the vertical
+tiles starting at or below \(i+p'\). Thus \(k_i\) is nondecreasing.
+Put
+\[
+ J_1=k_0,\qquad J_2=Q-k_{p'-2},\qquad L=k_{p'-2}-k_0 .
+\]
+The two pairs at the ends, with sums \(J_1,J_2\), come from
+potentially different maximizing tuples. Let \(d_1,d_0,d_2\)
+be the deficits at rows \(p'-1,2p'-1,3p'-1\), with respective
+vertical counts \(v_1,v_0,v_2\). Then
+\begin{equation}\label{eq:paritylast}
+ d_0=e+\sum_{0\le i<p'-1,\ i\ {\rm even}}(k_{i+1}-k_i)
+ \le e+L .
+\end{equation}
+Indeed the alternating sum of all deficits is \(q\), since
+every horizontal tile hits one row of each parity.
+In a quadruple the signed sum before multiplication by \((-1)^i\)
+is \(2j_i-2j_{i+3p'}+Q-2k_i\).
+The outer terms cancel over consecutive pairs by the argument
+at the two ends of the board for \(c=0\).
+The other three rows contribute \(q+2e-2d_0\), proving the identity.
+
+For \(i=1,2\),
+\[
+ v_i\le F(J_i)+m+1,\qquad v_i\le F(d_i).
+\]
+For the first bound use the fact that row \(p'-1\) sees only
+vertical tiles starting at or below \(p'\), and reflect for
+the other end. Put
+\[
+ B_0=V_e-\sum_{i=1}^2(F(J_i)+m+1)
+     =F(J_i+L)-F(J_i)\quad(i=1,2).
+\]
+The equality uses the opposite pair in the corresponding
+maximizing quadruple. In particular \(v_0\ge B_0\).
+By taking the two pairs and the part \(L\) in \(G_5(Q)\)
+we obtain \(F(L)-m\le B_0\).
+
+First suppose \(e=0\). If \(d_0=L\) then
+\(d_1+d_2=J_1+J_2+1\), so some \(d_i\le J_i\).
+Thus \(v_0\ge B_0+m+1\), impossible. If \(d_0<L\), then
+\(F(L)\ge v_0+D\). This forces \(m=D\) with equality
+throughout. In particular \(L\) can be reduced by one at
+cost \(D\). Each of the two pairs has both parts at least
+two since \(m=D\) implies \(\rho<\lambda<a-\lambda\).
+Remove two more units from one of them at cost at most \(p'\).
+The resulting five parts give \(G_5(q-4)\ge V-p'\), a
+contradiction.
+
+We now have \(e\ge1\), so the equality at \(q+1\) is necessary.
+Suppose \eqref{eq:firstband} fails. Then \(m=D-1\)
+with \(\rho+\lambda<a\), or \(m=D\).
+For \(m=D-1\) we have \eqref{eq:secondband} if \(e\ge2\).
+Otherwise \(e=1\). If \(d_0=L+1\), then \(d_1+d_2=J_1+J_2\).
+In fact \(v_1+v_2\le F(J_1)+F(J_2)\), since any excess in
+one row is at most \(m+1=D\) while the other loses at least
+\(D\). Thus \(v_0\ge B_0+2D\).
+Using the two pairs and \(L+1\) proves \eqref{eq:middleband}.
+If \(d_0\le L\), then \(d_1+d_2\ge J_1+J_2+1\)
+and at least one of \(d_1,d_2\) might exceed its \(J_i\).
+For \(d_0=L\) one of them still has \(d_i\le J_i\),
+forcing \(v_0\ge B_0+m+1>F(L)\).
+For \(d_0<L\), \(F(d_0)\le F(L)-D<B_0\) directly.
+
+Finally suppose \(m=D\), so \(\rho<\lambda\).
+Define \(D_i=a-R(J_i)\) for \(i=1,2\), and
+\(s_0=Lb+\rho-aB_0\). From \eqref{eq:pairedres}
+and the strengthened pair remainder bound,
+\[
+ e(a-2\lambda)<D_i\le\rho<\lambda,\qquad
+ s_0=\rho+R(J_i+L)-R(J_i)\in(0,2\rho).
+\]
+It follows that \(F(L)=m+B_0\).
+In fact \(s_0<\lambda\). Otherwise \(L>0\)
+and we can remove one unit from it at cost \(D\).
+From one of the pair members remove \(2(e+1)\) units
+at cost at most \((e+1)p'\), since each member is at
+least \(2e+2\). The resulting five parts have sum \(q-4\)
+and score at least \(V-p'\), contrary to \eqref{eq:fivebase}.
+
+Write \(w=d_0-L-1\), so \(w\le e-1\).
+Since \(v_0\ge B_0\) and \(F(L)=D+B_0\), we have \(w\ge-2\).
+Choose \(A_1+A_2=w\) with \(-1\le A_i\le e\) and
+\(v_i\le F(J_i-A_i)\). Indeed start with \(A_i=J_i-d_i\).
+If one is below \(-1\), raise it to \(-1\) and decrease the other.
+This preserves the inequalities since
+\(F(J_i+1)=F(J_i)+D+1\), and gives the indicated range.
+On this range
+\[
+ F(J_i)-F(J_i-A_i)=D A_i+\lfloor A_i/2\rfloor .
+\]
+To see this, the extra term is
+\(\lceil(A_i\lambda+D_i)/a\rceil-1\).
+The numerator divided by \(a\) exceeds \(A_i/2\)
+by an amount strictly between zero and \(1/2\),
+using the bounds on \(D_i\), also at \(-1\).
+On the other hand
+\[
+ F(d_0)-B_0
+ =D+D(w+1)+\left\lfloor\frac{s_0+(w+1)\lambda}{a}\right\rfloor
+ \le D(w+2)+\lfloor(w+1)/2\rfloor
+\]
+since \(s_0<\lambda\), including \(w=-2\).
+The sum of the two floors of \(A_i/2\) is at least
+\(\lfloor(w+1)/2\rfloor-1\), so the three upper bounds add to
+strictly less than \(V_e\).
+This contradiction completes the necessity proof.
+
+The tests and all optimizing parts use polynomial bit time, and
+each layout is a bounded list of grids. Comparing the maximum to
+the prescribed count proves Theorem~\ref{th:onethree}.
+
+\begin{example}\label{ex:mid17}
+For \(81\times27\) with tiles of size \(5\times7\), we have
+\(D=c=1,\ q=11,\ r=4,\ m=0,\ p'=3\).
+The maximum \(G_4(10)=17\) becomes \(G_4(12)=20\)
+on adding two to the sum. Four threes attain the second value.
+We have \(F(1)=2\), so \eqref{eq:firstband} applies.
+Figure~\ref{fig:mid17} shows the packing after restoring the
+original heights. Its 62 tiles attain the area floor.
+\end{example}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.136cm,y=.136cm,line width=.29pt]
+  \draw[fill=white] (0,0) rectangle (81,27);
+  \draw[fill=black!8] (0,0) rectangle (35,15);
+  \foreach \i in {7,14,21,28} \draw (\i,0) -- (\i,15);
+  \foreach \i in {5,10} \draw (0,\i) -- (35,\i);
+  \draw[fill=black!32] (35,0) rectangle (40,14);
+  \foreach \i in {7} \draw (35,\i) -- (40,\i);
+  \draw[fill=black!32] (40,0) rectangle (60,7);
+  \foreach \i in {45,50,55} \draw (\i,0) -- (\i,7);
+  \draw[fill=black!8] (60,0) rectangle (81,5);
+  \foreach \i in {67,74} \draw (\i,0) -- (\i,5);
+  \draw[fill=black!32] (61,5) rectangle (81,12);
+  \foreach \i in {66,71,76} \draw (\i,5) -- (\i,12);
+  \draw[fill=black!8] (40,7) rectangle (61,12);
+  \foreach \i in {47,54} \draw (\i,7) -- (\i,12);
+  \draw[fill=black!8] (46,12) rectangle (81,27);
+  \foreach \i in {53,60,67,74} \draw (\i,12) -- (\i,27);
+  \foreach \i in {17,22} \draw (46,\i) -- (81,\i);
+  \draw[fill=black!32] (41,12) rectangle (46,26);
+  \foreach \i in {19} \draw (41,\i) -- (46,\i);
+  \draw[fill=black!32] (0,15) rectangle (20,22);
+  \foreach \i in {5,10,15} \draw (\i,15) -- (\i,22);
+  \draw[fill=black!8] (20,15) rectangle (41,20);
+  \foreach \i in {27,34} \draw (\i,15) -- (\i,20);
+  \draw[fill=black!32] (21,20) rectangle (41,27);
+  \foreach \i in {26,31,36} \draw (\i,20) -- (\i,27);
+  \draw[fill=black!8] (0,22) rectangle (21,27);
+  \foreach \i in {7,14} \draw (\i,22) -- (\i,27);
+  \draw[line width=.6pt] (0,0) rectangle (81,27);
+  \node[above] at (40.5,27) {\small \(81\)};
+  \node[left] at (0,13.5) {\small \(27\)};
+\end{tikzpicture}
+\caption{The two groups in Example~\ref{ex:mid17}.
+The light grids contain 42 horizontal tiles and the dark grids
+20 vertical ones. The twelve grids leave area 17.}
+\label{fig:mid17}
+\end{figure}
+\section{The last count below four long sides}\label{sec:twothree}
+
+We finish the analysis of short strips with the following bound.
+
+\begin{theorem}\label{th:four}
+For either normalized wall length strictly less than \(4b\), a
+polynomial bit-time algorithm gives an upper bound and a packing
+within one tile of the bound, using a bounded number of grids.
+After replacing the wall lengths by their largest filling sums,
+the algorithm is exact if the shorter length is less than \(3b\)
+or has a filling sum with zero, one or three terms of size \(b\).
+\end{theorem}
+\begin{proof}
+Sort the lengths as \(W\ge H\) after compaction.
+Theorem~\ref{th:three} and the three preceding sections
+give the exact cases, including a single orientation when one
+wall is shorter than \(b\). For the remaining case write
+\[
+ W=qb+r,\quad H=2b+Na,\quad q\ge3,\quad
+ 0\le r<b,\quad b\le Na<2b,\quad b=Da+\lambda,\quad 0<\lambda<a .
+\]
+We use \(F,G\) as in Section~\ref{sec:onethree}. The claimed
+upper bound is
+\begin{equation}\label{eq:beta2}
+ qN+\max\{G_3(2q),\ N+G_4(2q-2)\}.
+\end{equation}
+
+In a column with \(u\) horizontal and \(2+j\) vertical tiles,
+\(-2\le j\le1\),
+\[
+ N-u\ge \max(\theta j,(D+1)j),\qquad
+ \theta=D+\tfrac12\mathbf1_{2\lambda\ge a}.
+\]
+There are \(qN+R\) horizontal tiles in total. With
+\(I(x)=\min(\lfloor x/\theta\rfloor,\lfloor x/(D+1)\rfloor)\)
+put \(M=-I(-R),\ T=I(N-R)+M\).
+Since \(D+1\le N\le2\theta\), the two slopes give \(T=1,2\).
+As in the preceding path count, the vertical count is at most
+\(G_{2+T}(2q-M)\), with \(2q-M\ge0\).
+For \(T=1\), \(R\le\theta M\) and for \(T=2\),
+\(R\le N+\theta(M-2)\). For \(M<0\) we can instead use \(R\le (D+1)M\) for \(T=1\), or
+\(R\le N+(D+1)(M-2)\) for \(T=2\).
+In fact the latter inequality holds for \(M\le2\).
+Reducing a sum by one loses at most \(D+1\).
+Increasing it by two gains at least \(2\theta\), and an extra
+one gains at least \(D\). Comparing with the sums at \(M=0,2\)
+respectively, and using integrality of \(R\), proves \eqref{eq:beta2}.
+
+For the second entry take two parts \(i,j\) of sum \(q-1\)
+attaining \(G_2(q-1)\). Put two rows of \(F(i)\) vertical
+tiles at bottom left and two rows of \(F(j)\) at top right.
+Place \(q-i\) columns of \(N\) horizontal tiles at bottom right,
+and \(q-j\) such columns at top left. The vertical blocks are
+disjoint in width since \((i+j)b+2r\le W\).
+The horizontal blocks are disjoint in height by \(Na<2b\),
+and each corner pair fits by definition. We thus obtain
+\(N(q+1)+2G_2(q-1)\). By Lemma~\ref{lem:flooredge}, using the
+same hull up to \(2q\), the vertical term is at least
+\(G_4(2q-2)-1\).
+
+For the first entry take an optimizing triple \(i,j,k\)
+of sum \(2q\). We may arrange that all three are at most \(q\),
+losing at most one. Indeed if \(k>q\), replace \(i,k\) by
+\(i+k-q,q\). Two floors at fixed total differ in sum by
+at most one. Write the resulting triple as
+\(q-x,q-y,q-z\), with \(x+y+z=q\), choosing \(z=0\)
+when a replacement was made.
+Put \(l=F(x),\ d=\min(F(z),F(x+z)-l)\).
+There are three horizontal stacks, with \(x,y,z\) columns of
+\(N\) tiles each. Place the first against the left wall, the
+last against the right, at elevations \(0,2b\) respectively.
+The middle stack starts at \(\max(xb,la)\) at elevation \(b\).
+It ends by both \(W-zb\) and \(W-da\) since
+\(la\le xb+r,\ da\le zb+r,\ (l+d)a\le(x+z)b+r\).
+Place four vertical rows according to the table.
+\[
+\begin{array}{c|cccc}
+ \text{elevation}&0& b& Na& b+Na\\
+ \text{wall}&\text{right}&\text{right}&\text{left}&\text{left}\\
+ \text{count}& F(q-x)&d&l&F(q-z).
+\end{array}
+\]
+The first and last rows meet only the corresponding outer stack
+in height. The two inside rows are separated from each other and
+from the middle stack by their abscissas. They clear the opposite
+outer stacks by \(la\le(x+z)b+r-da\) together with
+\(la\le xb+r,\ da\le zb+r\).
+The total vertical count loses at most one from the chosen triple
+since \(l+d\ge F(x+z)-1\), with equality to \(F(x+z)\)
+when \(z=0\). This proves the assertion.
+\end{proof}
+
+The last tile can make a difference even with a very short witness.
+For a \(24\times19\) board and \(3\times5\) tiles the upper bound
+is 30. The construction with repeated pairs of rows gives 29.
+One full horizontal column on the right gives six tiles.
+Apply the paired construction again at width 19 with parts
+1 and 1. This gives twelve more horizontal and twelve more
+vertical tiles. The same extra candidate, one horizontal column
+and then the paired construction, can always be checked directly.
 
 \section{Verification and limits}
 
@@ -5521,7 +6867,7 @@ Theorems~\ref{th:stock}, \ref{th:one} and~\ref{th:groups}
 take polynomial bit time. The orientation bounds are necessary
 for the realized assignment. At simultaneous bar equality, rejection
 must cover all choices when there are ties.
-In Sections~\ref{sec:nearall}--\ref{sec:three}, the formulas
+In Sections~\ref{sec:nearall}--\ref{sec:twothree}, the formulas
 fix or bound a constant number of runs of integers. For the
 exchanges the counts and cuts come from the move parameters.
 For the other arrays the verifier uses the stated inequalities
@@ -5561,8 +6907,22 @@ the last unit column of each complete interval of width \(a\)
 and likewise for rows. Each tile meets a sample, every sampled
 line must attain its count bound at equality, and the orientation
 counts then give the two allowances. The construction uses the
-same complementary prefix lemma as the cyclic proof. The remaining
-theorems and the complexity estimates are written arguments.
+same complementary prefix lemma as the cyclic proof.
+
+The formalization also checks changes of both coordinates using
+the two profiles of feasible sums. The argument keeps a given
+orientation function. To change a wall with step lengths \(a,b\)
+to one with step lengths \(c,d\), move a lower coordinate \(x\) to
+\[
+ \max\{ic+jd: i,j\in\N,\ ia+jb\le x\}.
+\]
+Adding a step to a maximizing pair preserves each required
+separation after the change. Inclusion of profiles gives the
+upper wall, and equal profiles give both implications.
+In particular, the one-band change from heights \(a,b\)
+to \(2,2D+1\) in Section~\ref{sec:onethree} is checked in
+both directions. The rest of the new counting and geometric
+arguments, and the complexity estimates, are written proofs.
 
 The local geometric construction was also checked on actual grid
 lists. For example, for \(a=2,b=3\) the dimensions
@@ -5610,7 +6970,7 @@ combinatorial group theory}, J. Combin. Theory Ser.~A \textbf{53}
 \bibitem{TOPP}
 E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
 \emph{The Open Problems Project}, Problem 55, Pallet loading,
-\url{https://topp.openproblem.net/p55}, accessed 16 December 2026.
+\url{https://topp.openproblem.net/p55}, accessed 17 December 2026.
 
 \bibitem{Lenstra}
 H.~W. Lenstra, Jr., \emph{Integer programming with a fixed number of

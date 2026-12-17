@@ -4,7 +4,7 @@ Run these commands in this directory with Lean 4.19.0 and Lake. The compiled
 cache is optional and avoids building the Mathlib imports locally.
 
 ```sh
-lake exe cache get Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Int.Basic Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
+lake exe cache get Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Finset.Lattice.Fold Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Int.Basic Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
 lake build
 ```
 
@@ -13,7 +13,7 @@ fails to launch with a `__DATA_CONST` error, run the cache tool through Lean:
 
 ```sh
 lake build +Cache.Main
-lake env lean --run .lake/packages/mathlib/Cache/Main.lean get Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Int.Basic Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
+lake env lean --run .lake/packages/mathlib/Cache/Main.lean get Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Finset.Lattice.Fold Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Int.Basic Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
 lake build
 ```
 
@@ -113,6 +113,12 @@ The main dependencies are grouped by what they prove.
 
 A second result gives the exact full-grid threshold directly in the original units. Let $0<a<b$, $w=\lfloor W/a\rfloor$ and $h=\lfloor H/a\rfloor$. [`ShortGrid.lean`](ShortGrid.lean) proves $n\le wh$ by sampling unit lines and counts the orientations when equality holds. [`Balanced.lean`](Balanced.lean) proves the converse construction, sharing the separation lemma for complementary prefixes with the cyclic proof. [`FullGrid.lean`](FullGrid.lean) combines the arguments into `PalletLoading.Acceptance.full_short_grid` for $w>0$, and `no_higher_count` excludes any larger count. These are propositions about arbitrary real placements. The one-below theorem is outside this formalization.
 
+## Comparing wall profiles
+
+[`AxisChange.lean`](AxisChange.lean) fixes one orientation for each tile and compares the sets of feasible sums on each axis. The implication `change` permits unrelated target lengths on the two axes. `original` establishes the relation to real placements and `equivalent` proves invariance of the original decision predicate under equality of both wall profiles. `profiles` reduces the inclusion condition to a quotient bound and a comparison of capacities at each admissible multiplicity.
+
+`mixed_levels` proves a two-way vertical change used in Section 25. For $b=Da+r$, $0<2r<a$, and $Na<3b$, the two tile heights $a,b$ may be changed to $2,2D+1$ and the wall $b+Na$ to $2D+1+2N$. Widths and the chosen orientations stay fixed. The proof bounds the number of long tiles on a vertical chain by three and compares every case. The cardinality calculations and the special layouts in the paper remain written arguments.
+
 Run the direct admission checks after the default build.
 
 ```sh
@@ -121,6 +127,7 @@ lake env lean -DwarningAsError=true Normalize.lean
 lake env lean -DwarningAsError=true FullGrid.lean
 lake env lean -DwarningAsError=true BarBound.lean
 lake env lean -DwarningAsError=true TightArray.lean
+lake env lean -DwarningAsError=true AxisChange.lean
 ```
 
-The reports for `check_array`, `normalize_gcd`, `original_array`, `bar_lower`, `Good.tight`, `original_tight`, `full_short_grid` and `no_higher_count` list only `propext`, `Classical.choice` and `Quot.sound`. No admitted proofs or problem-specific axioms are used. These theorems establish mathematical equivalence. Computing the parameters by modular inverses, polynomial bit time, the exact strip algorithms, one-axis width savings, the uniform Barnes range and the rest of the new manuscript are outside this formalization.
+The reports for `check_array`, `normalize_gcd`, `original_array`, `bar_lower`, `Good.tight`, `original_tight`, `full_short_grid`, `no_higher_count`, `change`, `original`, `profiles`, `transfer`, `equivalent` and `mixed_levels` list only `propext`, `Classical.choice` and `Quot.sound`. No admitted proofs or problem-specific axioms are used. These theorems establish mathematical equivalence. Computing the parameters by modular inverses, polynomial bit time, the remaining parts of the exact strip algorithms, one-axis width savings, the uniform Barnes range and the rest of the new manuscript are outside this formalization.

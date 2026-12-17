@@ -99,8 +99,8 @@ theorem inspect_same {x y : Input (Pos m)} {p : Pos m} (eq : Agrees (seen x p) y
 def starts (x : Input (Pos m)) (i : Side m) :=
   univ.filter (fun j : Side m => High x (i,j))
 
-theorem robust {x : Input (Pos m)} {i : Side m}
-    (few : 1024*(holes x (row i)).card < m+m) :
+theorem robust_margin {x : Input (Pos m)} {i : Side m}
+    (few : 384*(holes x (row i)).card < m+m) :
     m < (starts x i).card := by
   let B := (row i).filter (fun p => ¬High x p)
   have sub : B ⊆ B.biUnion (seen x) :=
@@ -129,5 +129,10 @@ theorem robust {x : Input (Pos m)} {i : Side m}
     unfold starts row
     rw [filter_image,card_image_of_injective _ (fun _ _ e => (Prod.mk.inj e).2)]
   omega
+
+theorem robust {x : Input (Pos m)} {i : Side m}
+    (few : 1024*(holes x (row i)).card < m+m) :
+    m < (starts x i).card :=
+  robust_margin (by omega)
 
 end Direct.Windows
