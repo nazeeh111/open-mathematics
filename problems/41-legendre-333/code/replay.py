@@ -200,13 +200,13 @@ def main():
     p.add_argument('--cache',type=Path,default=ROOT/'.replay'/'exact')
     p.add_argument('--workers',type=int,default=1,
                    help='concurrent ranges in the different-action test')
-    for name in ('proof','catalog','descent','closest','paley','lifts','masks','core','phases','inversion','powers','columns','distinct','orthogonal','extra','choices','skew','traces','circle','trace-colors','rotation','inverted','profiles','quartic','three-partner','correlations','erased-three','transfer','all'):
+    for name in ('proof','catalog','descent','closest','paley','lifts','masks','core','phases','inversion','powers','even-powers','columns','distinct','orthogonal','extra','choices','skew','traces','circle','trace-colors','rotation','inverted','profiles','quartic','three-partner','correlations','erased-three','transfer','all'):
         p.add_argument('--'+name,action='store_true')
     args=p.parse_args()
     if args.workers<1:p.error('--workers must be positive')
     from verify import verify
     verify()
-    if not any((args.proof,args.catalog,args.descent,args.closest,args.paley,args.lifts,args.masks,args.core,args.phases,args.inversion,args.powers,args.columns,args.distinct,args.orthogonal,args.extra,args.choices,args.skew,args.traces,args.circle,args.trace_colors,args.rotation,args.inverted,args.profiles,args.quartic,args.three_partner,args.correlations,args.erased_three,args.transfer,args.all)):
+    if not any((args.proof,args.catalog,args.descent,args.closest,args.paley,args.lifts,args.masks,args.core,args.phases,args.inversion,args.powers,args.even_powers,args.columns,args.distinct,args.orthogonal,args.extra,args.choices,args.skew,args.traces,args.circle,args.trace_colors,args.rotation,args.inverted,args.profiles,args.quartic,args.three_partner,args.correlations,args.erased_three,args.transfer,args.all)):
         return
     state=Replay(args.cache)
     if args.proof or args.all:
@@ -299,6 +299,9 @@ def main():
     if args.powers or args.all:
         import power
         power.replay(state)
+    if args.even_powers or args.all:
+        import even_powers
+        even_powers.replay(state)
     if args.columns or args.all:
         import columns
         columns.replay(state)

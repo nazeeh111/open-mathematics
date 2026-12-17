@@ -259,6 +259,9 @@ def verify():
             actual.append((x,','.join(map(str,ib['profiles'][int(n)])),u,p0,p1))
     demand(sorted(show)==sorted(actual) and len(show)==3,"printed reflected sign rows")
     power.verify()
+    import twelve,even_powers
+    twelve.verify()
+    even_powers.verify()
     import cubic
     cubic.verify()
     import distinct
