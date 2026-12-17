@@ -266,6 +266,9 @@ def verify():
     cross_powers.verify()
     import cubic
     cubic.verify()
+    import rational,check_rational
+    rational.verify()
+    check_rational.verify()
     import distinct
     distinct.verify()
     import orthogonal
