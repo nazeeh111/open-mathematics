@@ -22,8 +22,8 @@ def audit(hunter, leaps):
     get = lambda name: blob(hunter, HUNTER, name)
     require(get("LICENSE") == (networks/"LICENSE").read_bytes(), "license text")
     html = [get(base+".html").decode() for base in ("sorting_networks", "sorting_networks_extended")]
-    for name in [str(i) for i in range(2, 19)] + ["size16"]:
-        n = int(name) if name != "size16" else 16
+    for name in [str(i) for i in range(2, 19)] + ["size16", "size18"]:
+        n = int(name.removeprefix("size"))
         path = networks / (name+".txt")
         depth = len(path.read_text().splitlines())
         rows = read_network(path, n, depth)
@@ -39,7 +39,7 @@ def audit(hunter, leaps):
                 found = [[tuple(map(int, pair)) for pair in re.findall(r"\((\d+),(\d+)\)", line)]
                          for line in body.split("<br>") if '(' in line]
                 require(rows == found, f"HTML layers {name}")
-        if n >= 17:
+        if n >= 17 and name.isdigit():
             filename = (f"certificates/sorting-network-depth/"
                         f"sorting-network-depth-{n}-upper-{depth}.yml")
             source = blob(leaps, LEAPS, filename).decode().splitlines()

@@ -30,6 +30,7 @@ import minimal
 import placements
 import weights
 import weighted
+import listed
 import orders
 import partition
 import sparse
@@ -106,6 +107,8 @@ def generate(name):
         return components.instance(name)
     if name in fourth.DIRECT:
         return instance(18, fourth.prefixes()[fourth.DIRECT[name]], 10)
+    if name in listed.CASES:
+        return listed.instance(name)
     if name in weighted.CASES:
         return weighted.instance(name)
     if name in levels.CASES:
@@ -179,7 +182,7 @@ def verify_case(name, entry, progress=None):
 NAMES = (tuple(merging.CASES) + components.CASES + componentcuts.CASES +
          tuple(fourth.DIRECT) + tuple(skeleton.CASES) + tuple(trajectories.CASES) +
          tuple(trajectories.REPAIRS) + tuple(distance.CASES) + tuple(SELECTORS) + tuple(SPARSE) +
-         tuple(levels.CASES) + tuple(weighted.CASES) +
+         tuple(levels.CASES) + tuple(weighted.CASES) + tuple(listed.CASES) +
          sparse.CASES + band.CASES + twelve.CASES + eleven.CASES +
          partition.CASES +
          rows.CASES + tuple(orders.CASES) +
@@ -222,11 +225,13 @@ def basics():
     exchange.audit()
     weights.audit()
     weighted.audit()
+    listed.audit()
     retiming.main()
 
 
 def networks():
     for name, n, d, size in (("17", 17, 10, 74), ("18", 18, 11, 78),
+                             ("size18", 18, 12, 77),
                              ("opening352", 17, 10, 75), ("opposite393", 17, 10, 77),
                              ("Pair521", 18, 11, 90), ("PairLoose", 18, 11, 91),
                              ("Pair541", 18, 11, 91), ("Pair546", 18, 11, 91),
