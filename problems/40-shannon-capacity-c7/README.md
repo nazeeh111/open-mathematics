@@ -16,7 +16,7 @@ The new [physical-slot rule](matching/slots.py) releases 3,498 additional positi
 
 The [counting proof](matching/count.tex) constructs finite witnesses of sizes $M,K$ at lengths $d,e$ with $M^e>K^d$ against the preceding matching and stationary bounds, the finite realization of Mira's threshold, and [18 earlier counts](marks/comparisons.json) in 700 coordinates. The new capacity bound uses many 300-coordinate blocks.
 
-The all-powers upper bound is [Lovász's](https://doi.org/10.1109/TIT.1979.1055985). The width of the interval is less than $0.058816755534095392733208298072381372$. The marked constructions have written proofs and exact executable checks. The [Lean proof](lean/) covers a weaker construction and the upper comparison.
+The all-powers upper bound is [Lovász's](https://doi.org/10.1109/TIT.1979.1055985). The width of the interval is less than $0.058816755534095392733208298072381372$. The marked constructions have written proofs and exact executable checks. [Lean](lean/Matching.md) checks the final integer inequalities from expanded sums and the conversion and comparison lemmas. The [end-to-end Lean proof](lean/) covers a weaker construction and the upper comparison.
 
 ## Earlier partial-word construction
 
@@ -167,6 +167,8 @@ python3 -IB audit/fixed.py
 [The first checker](verify.py) proves separation by cyclic bit shifts and intersects row masks. [The second](audit/cubes.py) uses the fact that two words are confusable precisely when their translates of the binary cube intersect. It scans every pair of rows in C and computes the counts by a different parity formula. The [random-access encoder](encode.py) accepts any integer from zero through $M-1$. The samples in [the controls](check.py) exercise the encoder. The exhaustive arguments below establish separation for the entire code.
 
 ## Formal statements
+
+[Matching coverage](lean/Matching.md) includes 333 declarations on the expanded integer table. The [replay report](lean/matching-audit.json) records no axiom dependencies. The scheduled tree and the derivation of the starting table remain outside the formal proof.
 
 The [Lean 4 entry point](lean/Acceptance.lean) and [independently stated coefficients](lean/Layer.lean) fix the earlier recursive targets. The [audit](lean/acceptance-audit.json) records 404 project modules replayed with `leanchecker` and 31 axiom checks. The proof certifies the direct code, the template recurrence for every length, the finite witness at $10^{33}$, the strict lower cut at 36 decimal places, and the [classical all-powers upper comparison](lean/Upper.lean). It uses only the standard Lean principles listed in the [build instructions](lean/). The optimized $Y$ counts at 700 and 42,000 have separate executable checks.
 

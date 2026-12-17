@@ -43,4 +43,4 @@ python3 -B matching/labels.py --plan .work/pools/proposal-009.json --save .work/
 python3 -IB audit/labels.py ./allpairs ./conditional .work/pools/proposal-009.json .work/pools/totals.json
 ```
 
-Each round saves its policy, prices, estimated score and price correction. Floating-point selection can vary by solver and platform. Only the exact computations certify a proposal. The repository also includes `python3 -IB audit/place.py` for small tests of the probability and multinomial formulas. The proof on the full tree uses induction and has not been fully formalized in Lean.
+Each round saves its policy, prices, estimated score and price correction. Floating-point selection can vary by solver and platform. Only the exact computations certify a proposal. The repository also includes `python3 -IB audit/place.py` for small tests of the probability and multinomial formulas. The [Lean arithmetic replay](../lean/Matching.md) covers 333 statements with no axiom dependencies, starting at the expanded integer table. The full tree argument uses induction and has not been fully formalized.

@@ -1,0 +1,43 @@
+# Formal checks for the matching construction
+
+The [paper](../matching/main.pdf) proves $\Theta(C_7)>3.258850451860$. There are separate Lean 4 results for the final integer test and for conversion of a separated partial code to an ordinary code. The construction of the scheduled partial code is proved in the paper and has no end-to-end Lean proof.
+
+## Integer test
+
+Run the following from this directory with the [pinned Lean distribution](lean-toolchain) and Python 3.11 or newer.
+
+```sh
+python3 -B confirm_marks.py ../.work/verified-counts
+```
+
+The [generator](confirm_marks.py) first runs the [full expansion](../audit/expanded.py) to produce one row for each of the 295 ordered signatures. A row consists of a list of zero-based type indices, its unscaled integer sum $V_\sigma$, and the 36 sums $\sum_z N_{\sigma,z}r_s(z)$. The type index of pool $k$ and role $a$ is $2(k-1)+a$ with roles P and Q numbered 0 and 1. The expansion and the passage from geometric data to this table are external computations. Run the [two geometric checks](../matching/README.md#verification) as well.
+
+Lean checks the following 333 propositions on the integer table, [plan](../matching/labels-plan.json) and [counts](../matching/labels-totals.json).
+
+- `higher` checks the strict increase of the numerator over the one-pool version and the upper test $t<4$.
+- `normalizer` checks $0<Z=\sum_\sigma C_\sigma V_\sigma$.
+- `balance0` through `balance35` check the positive totals, positivity of both prices and equality of supply and demand, including multiplicities.
+- `gain0` through `gain294` check each multiplier and row weight for positivity, check the exact divisions defining two-mark multipliers, and bracket every gain between its recorded floor and the next grid point. Every floor exceeds $10^{23}$ in units of $10^{-35}$.
+
+The proof terms use `decide +kernel`. A separate `leanchecker` replay and `#print axioms` checks passed with **no axiom dependencies** for these declarations. The [report](matching-audit.json) includes the SHA-256 digests of the expanded table and the generated `Settlement.lean`. The output directory contains the source, table and logs. Existing tables are keyed by the input digest. Use a new directory to check from scratch.
+
+## Conversion and comparison
+
+After the [main Lean build](README.md#check-the-proof) with output directory `../.work/lean`, run the commands below from this directory. Adjust `out` if the earlier build used another location.
+
+```sh
+out="$PWD/../.work/lean"
+mkdir -p "$out/extra"
+export LEAN_PATH="$out:$out/extra"
+for m in Marked Mean
+do
+  lean -DwarningAsError=true -j1 -o "$out/extra/$m.olean" "$m.lean"
+  (cd "$out/extra" && leanchecker -v "$m")
+done
+```
+
+[Marked.lean](Marked.lean) proves `from_weight` under the hypotheses of a separated partial code in five-letter groups, no all-free member and strict weight gain. It supplies a finite existence result, with its own choice of length. The lemma `restrict` cuts a larger code down to the prescribed integer size. The lemma `grid_compare` proves $M^e>K^d$ whenever $d>0$, $e\ge100$ and the two floor-plus-one counts come from strictly increasing rates of denominator $10^{30}$ with the earlier rate at least 3.
+
+[Mean.lean](Mean.lean) proves the discrete arithmetic-geometric mean comparison used in the earlier marked constructions. Both modules passed replay. The checked declarations `from_weight`, `grid_compare` and `C7.Mean.strict` use only `propext`, `Classical.choice` and `Quot.sound`.
+
+The matching lemma, the averaging of reservations and permutations, the endpoint estimates for the paper's chosen tree, and the identification of its actual weighted rows with the expansion remain outside the Lean coverage.

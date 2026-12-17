@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Generate Lean declarations for the final matching arithmetic.
+
+Use the weighted sums and request totals before application of the
+multipliers. The finite pair checks and extraction of these sums from the
+words are external to these declarations. This program also checks the
+source against the independent full expansion when reading a fresh table.
+"""
+from hashlib import sha256
+from pathlib import Path
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+
+ROOT=Path(__file__).resolve().parents[1]
+
+
+def combine(xs):
+    if len(xs)==1:return xs[0]
+    cut=len(xs)//2
+    return '('+combine(xs[:cut])+' + '+combine(xs[cut:])+')'
+
+
+def make(plan,totals,rows):
+    types=36
+    if len(rows)!=295 or len(plan['u'])!=types or len(plan['x'])!=types:
+        raise ValueError('shape')
+    if len(totals['basis'])!=types+1 or len(totals['demand'])!=types:
+        raise ValueError('basis or demand')
+    out=['import Init', 'namespace C7.Settlement',
+         'set_option maxRecDepth 10000','set_option maxHeartbeats 10000000',
+         'set_option exponentiation.threshold 10000',
+         'def D : Nat := 10^30','def G : Nat := 10^45']
+    names=[]
+    def nat(value):
+        if type(value) is int and value>=0:return str(value)
+        if isinstance(value,str) and hex(int(value,16))==value:return value
+        raise ValueError('natural number')
+    def theorem(name,stmt):
+        names.append(name)
+        out.append('theorem '+name+' : '+stmt+' := by decide +kernel')
+    out.append('def Z : Nat := '+nat(totals['total']))
+    out.append('def base : Nat := '+nat(totals['basis'][0]))
+    out.append('def cutoff : Nat := '+nat(plan['numerator']))
+    theorem('higher','3258850409347000000000000000000 < cutoff ∧ cutoff < 4*D')
+    for i,(u,x,b) in enumerate(zip(plan['u'],plan['x'],totals['demand'],strict=True)):
+        out += [f'def u{i} : Nat := '+nat(u),
+                f'def x{i} : Nat := '+nat(x),
+                f'def B{i} : Nat := '+nat(b)]
+    seen=set()
+    for n,(s,v,h) in enumerate(rows):
+        if (len(h)!=types or len(s)>2 or any(k not in range(types) for k in s)
+                or tuple(s) in seen):
+            raise ValueError('row')
+        seen.add(tuple(s))
+        out.append(f'-- Signature {s}')
+        if not s:
+            f='base'
+        elif len(s)==1:
+            f=nat(totals['basis'][s[0]+1])
+        else:
+            f=f'base*u{s[0]}*u{s[1]}/D^2'
+        out.append(f'def c{n} : Nat := '+f)
+        out.append(f'def v{n} : Nat := '+nat(v))
+        out.append(f'def N{n} : Nat := c{n}*v{n}')
+    theorem('normalizer','0 < Z ∧ Z = '+combine([f'N{i}' for i in range(len(rows))]))
+    for j in range(types):
+        supplied=[f'N{i}' for i,(s,_,_) in enumerate(rows) for k in s if k==j]
+        demanded=['c'+str(i)+'*'+nat(h[j]) for i,(_,_,h) in enumerate(rows) if h[j]]
+        theorem(f'balance{j}',f'0 < B{j} ∧ 0 < x{j} ∧ 0 < u{j} ∧ B{j} = '+
+                combine(supplied)+f' ∧ B{j} = '+combine(demanded))
+    for n,((s,v,h),gain) in enumerate(zip(rows,totals['gains'],strict=True)):
+        a='Z'+''.join(f'*(D*B{j})' for j in s)
+        b=f'(G^4*c{n})'+''.join(f'*((B{j}+B{j^1})*x{j})' for j in s)
+        out.append(f'def top{n} : Nat := '+a)
+        out.append(f'def bot{n} : Nat := '+b)
+        condition=f'0 < c{n} ∧ 0 < v{n} ∧ '
+        if len(s)==2:
+            condition+=f'c{n}*D^2 = base*u{s[0]}*u{s[1]} ∧ '
+        f=nat(gain)
+        condition+=(f'0 < bot{n} ∧ (10^23:Nat) < {f} ∧ '
+                    f'bot{n}*(10^35+{f}) ≤ top{n}*10^35 ∧ '
+                    f'top{n}*10^35 < bot{n}*(10^35+{f}+1)')
+        theorem(f'gain{n}',condition)
+    out.extend('#print axioms '+name for name in names)
+    out.append('end C7.Settlement')
+    return '\n'.join(out)+'\n',names
+
+
+def digest(f):
+    return sha256(f.read_bytes()).hexdigest()
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('out',type=Path,help='private build directory')
+    p.add_argument('--generate-only',action='store_true')
+    opt=p.parse_args()
+    out=opt.out.resolve()
+    out.mkdir(parents=True,exist_ok=True)
+    plan=ROOT/'matching'/'labels-plan.json'
+    totals=ROOT/'matching'/'labels-totals.json'
+    runner=ROOT/'audit'/'expanded.py'
+    data=[plan,totals,runner,ROOT/'matching'/'slots.json',
+          ROOT/'marks'/'ingredients.json.gz',ROOT/'data'/'exchanges.txt']
+    stamp=sha256(''.join(map(digest,data)).encode()).hexdigest()
+    listing=out/('rows-'+stamp+'.json')
+    receipt=listing.with_suffix('.sha256')
+    if not (receipt.exists() and listing.exists() and receipt.read_text().strip()==digest(listing)):
+        generated=out/('pending-%d.json'%os.getpid())
+        subprocess.run([sys.executable,'-IB',runner,generated],cwd=ROOT,check=True)
+        generated.replace(listing)
+        receipt.write_text(digest(listing)+'\n')
+    source,names=make(*(json.loads(f.read_bytes()) for f in (plan,totals,listing)))
+    f=out/'Settlement.lean'
+    f.write_text(source)
+    print('input',stamp,'proof',digest(f),'declarations',len(names),flush=True)
+    if opt.generate_only:return
+    env=dict(os.environ,LEAN_PATH=str(out))
+    def run(command,log):
+        print(command,flush=True)
+        with (out/log).open('w') as client:
+            r=subprocess.run(command,cwd=out,env=env,stdout=client,stderr=subprocess.STDOUT)
+        text=(out/log).read_text()
+        if r.returncode or re.search(r'(?:^|\s)(?:warning|error):',text,re.M):
+            print(text[:1600],flush=True)
+            raise ValueError(log)
+        return text
+    lean=(Path(subprocess.check_output(['lean','--print-prefix'],text=True).strip())/'bin')
+    version=subprocess.check_output([lean/'lean','--version'],text=True).strip()
+    r=run([lean/'lean','-j2','-DwarningAsError=true','-o','Settlement.olean',f.name],
+          'settlement-build.log')
+    hits=re.findall(r"'C7\.Settlement\.([\w]+)' (?:does not depend on any axioms|"
+                    r"depends on axioms: \[([^\]]*)\])",r)
+    if sorted(a for a,_ in hits)!=sorted(names):raise ValueError('missing axiom lists')
+    deps=sorted({v for _,a in hits if a for v in a.split(', ')})
+    if set(deps)-{'propext','Quot.sound','Classical.choice'}:raise ValueError(deps)
+    rep=run([lean/'leanchecker','-v','Settlement'],'settlement-replay.log')
+    if 'replaying Settlement' not in rep:raise ValueError('no replay')
+    report=dict(version=version,inputs=stamp,table=digest(listing),proof=digest(f),
+                theorems=len(names),axioms=deps,replay=True)
+    (out/'results.json').write_text(json.dumps(report,indent=2)+'\n')
+    print(report)
+
+
+if __name__=='__main__':main()

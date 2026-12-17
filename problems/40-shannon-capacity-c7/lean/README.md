@@ -8,6 +8,10 @@ The [public statements](Acceptance.lean) and [independently stated coefficients]
 
 The [audit](acceptance-audit.json) covers all 404 project modules and 31 axiom checks. The numerical comparisons include 18 independently replayed public counts, including the integer in the Kawane ledger entry, the earlier local codes, 12 side codes, the direct 350-letter code and the recursive family. The bound is the lower endpoint of an interval of width $10^{-36}$ for the positive root of a polynomial.
 
+## Matching certificate
+
+The [additional checks](Matching.md) cover the 36 balance equations, all 295 gain floors and the grid comparison for the higher matching threshold. The arithmetic replay comprises 333 closed theorems with no axiom dependencies. Its starting data are the weighted per-signature sums. The full matching argument remains a written proof.
+
 ## Coverage
 
 - [Checkpoint.lean](Checkpoint.lean) is the independently pinned intermediate result. It uses [the smaller code](../data/checkpoint.json.gz) and [its exact report](../data/checkpoint.json), with rate strictly above $3.258840779684074841572139967079$. All 107 modules compiled and passed separate kernel replay. The eleven axiom checks passed. See the [audit](compact-audit.json).
