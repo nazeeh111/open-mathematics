@@ -60,6 +60,7 @@ import intervals
 import lrat
 import projections
 import pinlast
+import pinpair
 import transfer
 import retiming
 import selection
@@ -193,6 +194,7 @@ def basics():
     controls.examples()
     projections.small()
     pinlast.audit()
+    pinpair.audit()
     intervals.main()
     forcing.main()
     distance.audit()
@@ -244,7 +246,7 @@ def networks():
                              ("cells18", 18, 11, 95), ("twins18", 18, 11, 80),
                              ("seventy18", 18, 11, 90), ("fiftyone18", 18, 11, 88),
                              ("fiftythree18", 18, 11, 88), ("late7", 12, 10, 47),
-                             ("late12", 12, 10, 49)):
+                             ("pinpairs18", 18, 30, 144), ("late12", 12, 10, 49)):
         layers = transfer.network(name, n, d)
         require(sum(map(len, layers)) == size, "unexpected gate count")
         check.check(n, layers)
