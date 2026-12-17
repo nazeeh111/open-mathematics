@@ -11,6 +11,8 @@
 
 ## Partial results on prescribing distances
 
+[Independent distances at almost all shifts of a permutation](independent/independent.pdf) lets one prescribe either equality distance separately at each of $(1-o(1))n/2$ shifts up to sign, in a single cyclic square. For every fixed $\varepsilon>0$ and large enough $n$ the set has at least $(1-\varepsilon)n/2$ shifts, each admitting any even target within $c_\varepsilon n$ of the mean. This improves the number of independent endpoint choices from $n/3-O(1)$. A repeated shift still has a large error. [Proof, archive, reproducible checks and Lean coverage](independent/)
+
 [Prescribing distances on almost all row pairs](intervals/near/near.pdf) gives one Latin square at each sufficiently large order, with any one even distance within $n$ of the mean on all but $O(n(\log n)^C)$ pairs. This includes each endpoint in the question. A variant agrees with the endpoint pattern of a regular graph up to that many exceptions.
 
 [Prescribed row distances and column intervals](intervals/intervals.pdf) treats single cyclic squares, exact averages and necessary conditions. One cyclic square realizes an endpoint on all but $O(n^{8/9}(\log n)^{4/3})$ nonzero shifts at every sufficiently large eligible order. At $n=(q+2)(q^2-1)$ for sufficiently large powers $q$ of nine, a second construction leaves $O(n^{2/3}\log n)$ nonzero shifts. On a different set of $n/3-O(1)$ shifts up to sign, endpoints may be chosen independently.
