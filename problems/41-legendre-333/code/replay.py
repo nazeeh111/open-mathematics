@@ -200,7 +200,7 @@ def main():
     p.add_argument('--cache',type=Path,default=ROOT/'.replay'/'exact')
     p.add_argument('--workers',type=int,default=1,
                    help='concurrent ranges in the different-action test')
-    selections=('proof','catalog','descent','closest','paley','lifts','masks','core','phases','inversion','powers','even-powers','cross-powers','quad111','columns','distinct','orthogonal','extra','choices','skew','traces','circle','trace-colors','rotation','inverted','profiles','quartic','three-partner','correlations','erased-three','transfer','all')
+    selections=('proof','catalog','descent','closest','paley','lifts','masks','core','phases','inversion','powers','even-powers','cross-powers','quad111','quad333','columns','distinct','orthogonal','extra','choices','skew','traces','circle','trace-colors','rotation','inverted','profiles','quartic','three-partner','correlations','erased-three','transfer','all')
     for name in selections:
         p.add_argument('--'+name,action='store_true')
     args=p.parse_args()
@@ -309,6 +309,9 @@ def main():
     if args.quad111 or args.all:
         import quad111
         quad111.verify(state)
+    if args.quad333 or args.all:
+        import quad333
+        quad333.verify(state)
     if args.columns or args.all:
         import columns
         columns.replay(state)

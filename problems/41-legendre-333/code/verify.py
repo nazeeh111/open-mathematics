@@ -271,6 +271,8 @@ def verify():
     check_rational.verify()
     import quad111
     quad111.verify()
+    import quad333
+    quad333.verify()
     import distinct
     distinct.verify()
     import orthogonal
