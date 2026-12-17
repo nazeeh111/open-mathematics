@@ -79,6 +79,10 @@ This checks the finite witness in a list model. It does not transfer that model 
 
 [Meeting.lean](Meeting.lean) proves the meeting-time inequality for permutation sequences. [TwoWay.lean](Marked/TwoWay.lean) and [DelayTable.lean](Marked/DelayTable.lean) check the finite arithmetic used for the 2.614 and 2.648 bounds. The support accounting, analytic estimates, infinite tails and induction remain written proofs. See the [verification scope and commands](../delay-verify.md#lean-4).
 
+## Branching on initial swaps
+
+[NeighborBranch.lean](NeighborBranch.lean) proves the scalar product estimates from two and three swaps, their symmetrization, the single-parent quadratic and the summation over incident links. [BranchTable.lean](Marked/BranchTable.lean) and [BranchSixteen.lean](Marked/BranchSixteen.lean) check the two arithmetic certificates by kernel reduction. The [verification record](../branch-verify.md#lean-4) gives commands, versions and the distinction between these results and the written argument for complete strict profiles.
+
 ## Full layers of even cycles
 
 [CommonRounds.lean](CommonRounds.lean) proves that, for complementary ranks at any order, stable matchings in the complete preference model are equivalent to nested threshold sets invariant under successive relative permutations. It derives the equality of cardinalities. [LayerTransfer.lean](LayerTransfer.lean) gives the weighted recurrence on finite traces, monotonicity, equality propagation, local exclusion rules and the polynomial expansion. [EvenLayer.lean](EvenLayer.lean) checks the nesting and cut-size arguments, the switch and the boundary counts. The [commands and scope](../rounds-verify.md#lean-4) explain which steps rely on the written proof and C++ enumeration.
