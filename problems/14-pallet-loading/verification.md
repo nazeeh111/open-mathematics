@@ -1,6 +1,8 @@
 # Reproducing the pallet-loading results
 
-[Paper](pallet.pdf) · [Source](pallet.tex) · [Source archive](pallet-arxiv.tar.gz) · [Scope and references](prior-work.md) · [Lean](lean/)
+[Finite basis](fixed-side.pdf) · [Source](fixed-side.tex) · [Source archive](fixed-side-arxiv.tar.gz)
+
+[Uniform bounds](pallet.pdf) · [Source](pallet.tex) · [Source archive](pallet-arxiv.tar.gz) · [Scope and references](prior-work.md) · [Lean](lean/)
 
 ## The five inputs
 
@@ -27,6 +29,47 @@ python3 profile_gap.py
 - The dispatcher also shortens each wall length to its largest nonnegative filling sum. This optional second reduction uses the longest paths in the two orders of chosen separations, as in [the period proof](phase-peeling.md). `board` gives the dimensions after both steps. The individual verifiers accept solutions of a smaller board inside the original normalized one.
 - A grid records its lower-left corner, tile width and height, column count and row count. A surplus is allowed. Select any $n$ tiles. The comparison with $n$ is arithmetic and the verification does not allocate the selected tiles.
 - Verifiers take the original input together with the specified typed certificate. A compressed prescription is accepted through its parameter checks and the proved construction, with no externally provided loop body. The file `panel_replay.py` and finite test helpers deliberately reconstruct selected layouts for an additional check.
+
+## Changing the long tile side
+
+Run the example below in this directory. It starts with the three grids in Figure 1 of the [fixed-side paper](fixed-side.pdf). On both larger boards the original tile sides are reversed and have gcd 11. The two original wall lengths have different remainders modulo 11. The count attains the normalized area bound, so the negative check at one higher has independent justification.
+
+```sh
+python3 - <<'PY'
+from cyclic import Grid, verify_grids
+from stretch import Seed, extend
+from grid_kernel import compress, check
+
+seed = Seed(37, 30, 3, 8, (Grid(0, 0, 3, 8, 7, 3),
+                           Grid(0, 24, 8, 3, 2, 2),
+                           Grid(21, 0, 8, 3, 2, 10)))
+assert verify_grids(37, 30, 3, 8, 45, seed.grids)
+for m, i, j in [(1, 0, 0), (2**2048, 2**1024, 2**513)]:
+    b = 8 + 3*m
+    W, H = (4 + 3*i)*b + 5, (3 + 3*j)*b + 6
+    raw = 11*W + 3, 11*H + 7, 11*b, 33
+    n, leftover = divmod(W*H, 3*b)
+    assert leftover == 30
+    grids = extend(*raw, seed)
+    assert verify_grids(*raw, n, grids)
+    assert not verify_grids(*raw, n + 1, grids)
+    template = compress(*raw, grids)
+    assert check(*raw, n, template, len(grids))
+    assert not check(*raw, n + 1, template, len(grids))
+    print(n.bit_length(), len(grids), template.b)
+PY
+python3 -m unittest -v test_stretch test_grid_kernel
+```
+
+The two output lines are `6 3 5` and `3589 6 5`. These report the bit length of the count, the number of grids and the reduced long side of the template.
+
+[Extension](stretch.py) takes a nonempty normalized seed whose two walls are filling sums. In each growing class it maximizes weighted interval hits by sorting changes at grid endpoints. There is no loop over the modulus. Appending full strips adds at most four grids. Use `from_list` to take the best successful extension from a list. A complete list exists on compacted boards with both orientations for each fixed shorter tile side. The code does not contain such a list. For example, the optimal domino seed in `test_partial_list` reaches seven bars on the new board where eight fit.
+
+[Template verification](grid_kernel.py) uses the same record. It can accept walls that fail `Seed.valid()`, since it inserts periods inside elementary intervals instead of appending strips. Theorem 4.1 is about whether **at least** the requested count fits in at most $k$ grids. On a $4\times4$ board, a grid of eight dominoes certifies a request for five. Five dominoes in a single grid would need five columns or five rows. Discarding surplus tiles is valid for the original decision.
+
+* `compress` takes a nonempty tuple of checked grids for distinct tile sides. It shortens endpoint gaps and then the residue intervals on both axes. `expand` maximizes over allocations for that one template, which can improve its count. `check` compares the expanded grid boxes against the five inputs. Its loops are bounded by the actual list length even for a binary cap. A failed template alone leaves the decision open.
+* `best_k` gives the exact maximum with the specified cap. It handles two grids by separating them with a cut and maximizing on a floor hull. For larger caps it may need the exponential search in Theorem 4.1. Reserve this search for small parameters. The program streams candidate grids, retaining a partial choice and its iterators. Square tiles use one ordinary grid.
+* [Tests of the transfer](test_stretch.py) reconstruct vacancies on 216 small compacted optima and check both decompositions whenever available. [Tests of the templates](test_grid_kernel.py) compare against cell masks, check 94 random layouts with large coordinates and reject altered counts, caps and overlapping grids. The very large cases use box arithmetic throughout.
 
 ## Examples with exact positive and negative checks
 
@@ -203,7 +246,9 @@ For a prefix-distance test the proposed lag is an integer parameter. The dispatc
 
 ## Formal boundary and independent review
 
-[Build instructions and theorem dependencies](lean/README.md) use Lean 4.19.0 and the pinned Mathlib revision. [`Acceptance.check_array`](lean/Acceptance.lean) spells out the real-coordinate inequalities. [`Acceptance.original_array`](lean/Normalize.lean) proves the equivalent statement on the original dimensions, with the arithmetic promises after scaling. [`Acceptance.original_tight`](lean/TightArray.lean) now includes both waste promises, with each modulus independently allowed to use the small-waste condition or bar equality. [`Lines.bar_lower`](lean/BarBound.lean) proves the lower bound directly from a real-coordinate packing and the area equation. The equality case uses an entire product of projected vacancy classes, including at ties. Both sides quantify orientations. The arithmetical side uses eight natural numbers. The paper reduces the search to two signed cases using coprimality and modular inverses. [A separate Lean proof](lean/FullGrid.lean) gives the upper bound $wh$ and the necessary and sufficient arithmetic test for $wh$ with the original dimensions, ordered sides $a<b$ and $w,h>0$. It uses sampled lines for necessity and a balanced word for construction. [AxisChange](lean/AxisChange.lean) checks the two-axis implication from inclusion of profiles, the equivalence from equality, and the exact one-band height substitution with the orientation function fixed. The cyclic parameter search, algorithmic complexity, the rest of the strip proofs, one-axis extensions and the other new theorems are outside Lean. The checked dependency reports use only `propext`, `Classical.choice` and `Quot.sound`.
+[Build instructions and theorem dependencies](lean/README.md) use Lean 4.19.0 and the pinned Mathlib revision. [`Acceptance.check_array`](lean/Acceptance.lean) spells out the real-coordinate inequalities. [`Acceptance.original_array`](lean/Normalize.lean) proves the equivalent statement on the original dimensions, with the arithmetic promises after scaling. [`Acceptance.original_tight`](lean/TightArray.lean) now includes both waste promises, with each modulus independently allowed to use the small-waste condition or bar equality. [`Lines.bar_lower`](lean/BarBound.lean) proves the lower bound directly from a real-coordinate packing and the area equation. The equality case uses an entire product of projected vacancy classes, including at ties. Both sides quantify orientations. The arithmetical side uses eight natural numbers. The paper reduces the search to two signed cases using coprimality and modular inverses. [A separate Lean proof](lean/FullGrid.lean) gives the upper bound $wh$ and the necessary and sufficient arithmetic test for $wh$ with the original dimensions, ordered sides $a<b$ and $w,h>0$. It uses sampled lines for necessity and a balanced word for construction. [AxisChange](lean/AxisChange.lean) checks the two-axis implication from inclusion of profiles, the equivalence from equality, and the exact one-band height substitution with the orientation function fixed. [FixedSide](lean/FixedSide.lean) proves the equivalence with a bounded grid family when the normalized shorter side is fixed. This includes the required quantifier order on the original input and both implications. The cyclic parameter search, algorithmic complexity, the remaining strip proofs, the finite-list algorithm, eventual period and explicit template bound are outside Lean. The checked dependency reports use only `propext`, `Classical.choice` and `Quot.sound`.
+
+Three independent automated reviews examined the fixed-side proof, transfer implementation and template reduction separately. The proof review replayed 4,908 eligible extensions on 216 small boards and prompted explicit treatment of the compacted height and of the width threshold. The transfer review included 480,216 residue choices and the seven-versus-eight example. The template review checked the inverse on 96 axes and two finite sets of allocations. It led to clearer count semantics, the distinction between the two validators, a streaming search and the direct two-grid routine. An unbounded stress run of the earlier candidate search and a timed-out sweep are excluded from these counts. The replacement two-grid path has a regression with a 2,049-bit short side. These reviews cover their respective drafts. The regression tests check the distributed code.
 
 Separate fresh-context automated reviews examined the geometry, group equation, numerical thresholds, phase connections, sweeps, strip and side-two optima, array criterion and width savings. These were bounded reviews, with no claim of human refereeing. They prompted the following checks and corrections.
 
@@ -233,21 +278,25 @@ Separate fresh-context automated reviews examined the geometry, group equation, 
 
 Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. See [prior work](prior-work.md) for credits and the distinction from earlier results.
 
-## Rebuild the submission
+## Rebuild the papers
 
-The [archive](pallet-arxiv.tar.gz) contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
+Each [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
 
 ```sh
-out=$(mktemp -d)
-tar -xzf pallet-arxiv.tar.gz -C "$out"
-cmp pallet.tex "$out/pallet.tex"
-(
-  cd "$out"
-  for pass in 1 2 3
-  do
-    pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode pallet.tex || exit 1
-  done
-)
+set -e
+for paper in fixed-side pallet
+do
+  out=$(mktemp -d)
+  tar -xzf "$paper-arxiv.tar.gz" -C "$out"
+  cmp "$paper.tex" "$out/$paper.tex"
+  (
+    cd "$out"
+    for pass in 1 2 3
+    do
+      pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode "$paper.tex"
+    done
+  )
+done
 ```
 
-The distributed PDF was built from a fresh extraction, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.
+Both distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.
