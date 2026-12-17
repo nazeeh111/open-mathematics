@@ -50,5 +50,41 @@ if __name__ == "__main__":
     reject("WindowAcceptance.lean", "2^D ≤ 4 * Fintype.card H",
            "2^D ≤ 2 * Fintype.card H", TYPE_ERROR)
     reject("WindowAcceptance.lean", "2^(1152*k) *", "2^(1024*k) *", TYPE_ERROR)
+    reject("NormalAcceptance.lean", "22 * Fintype.card", "28 * Fintype.card", TYPE_ERROR)
+    reject("NormalAcceptance.lean", "h.terms.length ≤ n^r",
+           "h.terms.length ≤ n^(r+1)", TYPE_ERROR)
+    reject("JointAcceptance.lean", "16 * (univ.filter", "32 * (univ.filter", TYPE_ERROR)
+    reject("JointAcceptance.lean", "let D := q*k", "let D := q*(k+1)", TYPE_ERROR)
+    reject("PrimeAcceptance.lean", "(out r).card ≤ (2*w)^w",
+           "(out r).card ≤ w^w", TYPE_ERROR)
+    reject("PrimeAcceptance.lean", "T.card ≤ w ∧ f x = true",
+           "T.card ≤ w+1 ∧ f x = true", TYPE_ERROR)
+    reject("RankAcceptance.lean", "B.card ≤ g →", "B.card ≤ g+1 →", TYPE_ERROR)
+    reject("RankAcceptance.lean", "S.card ≤ 3*(Nat.log 2 J+1)",
+           "S.card ≤ Nat.log 2 J+1", TYPE_ERROR)
+    reject("PredicateAcceptance.lean", "7*Fintype.card", "10*Fintype.card", TYPE_ERROR)
+    reject("PredicateAcceptance.lean", "(inputs i).card ≤ a",
+           "(inputs i).card ≤ a+1", TYPE_ERROR)
+    reject("PredicateAcceptance.lean", "8*bad.card", "16*bad.card", TYPE_ERROR)
+    reject("WeightAcceptance.lean", "1/((a:ℝ)+2)", "1/((a:ℝ)+1)", TYPE_ERROR)
+    reject("WeightAcceptance.lean", "A.card ≤ (a+2)^t", "A.card ≤ (a+1)^t", TYPE_ERROR)
+    reject("WeightAcceptance.lean", "(P u).card = a ∧", "(P u).card = a+1 ∧", TYPE_ERROR)
+    reject("FlowAcceptance.lean", "z.1.card ≤ p.1.card+9",
+           "z.1.card ≤ p.1.card+8", TYPE_ERROR)
+    reject("FlowAcceptance.lean", "2*(a+3)^t) ∧", "2*(a+2)^t) ∧", TYPE_ERROR)
+    reject("FlowAcceptance.lean", "(2*Fintype.card I+1)^9",
+           "(2*Fintype.card I+1)^8", TYPE_ERROR)
+    reject("FlowAcceptance.lean", "P.card ≤ t ∧ IsPrime",
+           "P.card ≤ t+1 ∧ IsPrime", TYPE_ERROR)
+    reject("DepthAcceptance.lean", "Z b a v T.run ≤ extremal a v d) ∧",
+           "Z b a v T.run ≤ extremal a v (d-1)) ∧", TYPE_ERROR)
+    reject("DepthAcceptance.lean", "2*(1+2/(k:ℝ))",
+           "2*(1+1/(k:ℝ))", TYPE_ERROR)
+    reject("DepthAcceptance.lean", "Fintype.card (Fin t → Fin k) = k^t",
+           "Fintype.card (Fin t → Fin k) = k^(t+1)", TYPE_ERROR)
+    reject("DepthAcceptance.lean", "howMany T.run x ≤ seq j)",
+           "howMany T.run x ≤ seq j - 1)", TYPE_ERROR)
+    reject("DepthAcceptance.lean", "(howMany T.run x:ℝ)+1 ≤",
+           "(howMany T.run x:ℝ)+2 ≤", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
