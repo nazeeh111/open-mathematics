@@ -1,0 +1,143 @@
+\section{Verifying the triangle property}\label{sec:verification}
+
+\begin{proposition}\label{prop:finite}
+Every $4$-vertex-connected quartic atom of order from six through
+$\limitorder$ has the triangle property.
+\end{proposition}
+
+\begin{proof}
+This is a computer-assisted proof by positive certificates.
+For a fixed graph and a fixed triangle, we verify a list
+of partitions at the nonterminals. In combination they must
+witness at least two available triangles for every odd weighting.
+The programs use no upper bound on the number of resulting cycles.
+Table~\ref{tab:coverage} gives the verification counts.
+
+\begin{table}[ht]
+\centering\small
+\caption{The input and the verified certificates. The second column
+includes disconnected graphs. The third counts qualifying graphs
+with at least one triangle. Roots count all choices of triangle,
+without identifying choices under automorphisms.}\label{tab:coverage}
+\begin{tabular}{rrrrrr}
+\hline
+Order&Quartics&Pieces&Roots&Odd classes&Words\\
+\hline
+6&1&1&8&64&99\\
+7&2&1&7&112&122\\
+8&6&3&18&576&399\\
+9&16&11&57&3\,648&1\,576\\
+10&60&39&200&25\,600&6\,835\\
+11&266&188&951&243\,456&40\,269\\
+12&1\,547&1\,170&5\,943&3\,042\,816&306\,792\\
+13&10\,786&8\,656&43\,909&44\,962\,816&2\,741\,856\\
+14&88\,193&73\,985&374\,784&767\,557\,632&27\,945\,027\\
+15&805\,579&698\,638&3\,528\,795&14\,453\,944\,320&311\,155\,412\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection*{Coverage of the input}
+We use the quartic catalogue accompanying \cite{AH}, originally
+generated with the nauty software of McKay and Piperno \cite{MP}.
+Here is the coverage test, which does not require the correctness
+of a graph generator. For each simple quartic graph in the list,
+partition the vertices by counts of closed walks of lengths three
+through nine. Refine the ordered cells by neighbour counts into
+cells until stable, then individualize each possible member of a
+smallest nonsingleton cell in separate branches. Use the first
+eligible cell to break ties and sort the parts of a refined cell
+by count. Repeat to discreteness. The least adjacency string on
+these ordered leaves gives a canonical code. The count of leaves
+giving this minimum is the order of the automorphism group. Indeed,
+isomorphisms preserve the entire branching procedure. Two equal
+leaf codes give an isomorphism, distinct branches give distinct
+orders, and the automorphism group acts freely and transitively
+on the minimizing orders.
+
+Check distinct codes and sum $n!/|\operatorname{Aut}(G)|$ across
+the list of order $n$. To check this sum independently, count
+labelled simple graphs of the desired degree sequence. Remove a
+fixed label of maximum degree $d>0$. Given counts $m_j$ of the
+remaining labels of positive degree $j$, try all choices of $a_j$
+neighbours from each class, with $\sum a_j=d$. Weight the
+recursion by $\prod_j\binom{m_j}{a_j}$ and decrease each chosen
+degree by one. The empty list has count one. This is exhaustive
+and disjoint according to the neighbours of the first vertex.
+The two totals agree at every order. The data, the orbit check
+and the labelled totals are specified in the ancillary files.
+
+The verifier considers all vertex sets of sizes $2$ through
+$\lfloor n/2\rfloor$. It rejects a graph for this test if a set
+has at most four leaving edges or has at most three outside
+neighbours which do not exhaust its complement. The latter test
+detects precisely the required vertex separations, since a smallest
+remaining component has at least two vertices by degree four.
+The search instead explicitly deletes triples and uses an edge
+count on sets avoiding one fixed label. On every qualifying graph,
+the verifier lists the triples spanning triangles directly from
+the edge set and checks that one proof is supplied per triple in
+order, with no other records.
+
+\subsection*{Odd weightings}
+Write $s=n-3$. Removing the triangle edges gives a connected
+graph. Indeed deleting the three triangle vertices leaves a
+connected graph and each terminal has two remaining neighbours.
+Switching at a vertex adds one to the weights on its incident edges.
+This preserves the total and each cycle weight. At a nonterminal it
+does not change any path weight. At terminal $j$ it complements
+precisely the two coordinates of a triangle opposite the other
+two terminals. The same change applies to the sets $B_i$, including
+when the terminal is internal to the second path. Thus the number
+of available triangles is invariant.
+
+Switching along a spanning tree sets all its weights to zero.
+Such a normalization is unique, since switches preserving all
+tree weights are constant on the tree. There are $s+1$ remaining
+edges. The first $s$ weights are free and the last makes the total
+odd. Thus each root requires $2^s$ tests. The verifier uses its
+own tree and cotree ordering. It evaluates path and cycle weights
+as binary linear forms with a constant term in blocks of at most
+$64$ assignments.
+
+\subsection*{Reading a word}
+Order edges by their larger endpoint and then their smaller endpoint.
+At each nonterminal, in increasing vertex order, the next ternary
+digit $d$ of the certificate word, starting with the least significant
+digit, pairs incidence zero with incidence $d+1$ and pairs the other
+two incidences. The edge order induces the incidence order. These
+are all three possibilities. Split the terminals into separate
+ends. Every internal visit in a routing determines one of the
+two pairs at its vertex. Thus all routings under consideration
+admit this encoding, including those with additional internal cycles.
+
+The search follows the paired edges. The verifier independently
+takes equivalence classes of edges generated by the pairs and
+computes degrees within each class. Each class is connected.
+It must be a path with two terminal ends or a simple cycle, as
+verified by the degree checks. In particular a repeated vertex in
+a path or cycle would have degree four and is rejected.
+A cycle meeting one terminal is allowed for the separate cycle at
+a cap. We need only the following two types of words.
+\begin{enumerate}
+\item The three paths have different pairs of terminal ends.
+Only when all residual cycles are balanced do we make the
+following entries. Record their weight triple in $T$. For each $i$, if the two paths incident with $i$ have
+no common nonterminal, their concatenation is simple. Record
+the opposite path's weight in $B_i$.
+\item There is one cycle through a terminal $i$ and two paths
+between the other terminals. If all cycles are balanced, record
+both bits in $B_i$. Indeed the path weights sum to one.
+\end{enumerate}
+These rules only add valid offers. For each weighting the verifier
+intersects the recorded sets as in the definition of $V$ and
+requires two different triples. In particular the proof does not
+require the list of words to be exhaustive. Every required test
+passed.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:split}]
+Every terminal piece has at least five vertices by simplicity.
+At order five it is $K_5$. At larger orders apply
+Proposition~\ref{prop:finite}, then Theorem~\ref{thm:local}.
+\end{proof}

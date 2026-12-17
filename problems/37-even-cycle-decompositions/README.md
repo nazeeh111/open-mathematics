@@ -1,6 +1,12 @@
 # Even-cycle decompositions of triangle-free quartic graphs
 
-**Open in general. Any counterexample has at least 27 vertices.** The computer-assisted theorem proves that every finite simple triangle-free 4-edge-connected 4-regular graph of order at most 26 has an edge partition into simple even cycles. The cycles may share vertices. Their number and lengths are unrestricted.
+**Open in general. A counterexample has at least 31 vertices.** The [separating-triples paper](separators/) gives the bound through order 30. Under the vertex hypothesis of the question it also gives a balanced cycle decomposition for every even binary weighting through order 28. The paper includes sufficient conditions with no bound on the number of vertices.
+
+[New paper](separators/paper.pdf) · [LaTeX and ancillary programs](separators/arxiv.tar.gz) · [Verification record](separators/checks/record.md) · [Lean coverage](separators/lean/) · [Remaining gap](separators/README.md#what-remains-open)
+
+## Earlier theorem through order 26
+
+The computer-assisted theorem below proves that every finite simple triangle-free 4-edge-connected 4-regular graph of order at most 26 has an edge partition into simple even cycles. The cycles may share vertices. Their number and lengths are unrestricted.
 
 [Paper](paper.pdf) · [LaTeX](paper.tex) · [arXiv source archive with ancillary programs](arxiv.tar.gz) · [Verification record and credit](checks/record.md) · [Replay instructions](checks/verification.md) · [Lean coverage](lean/README.md) · [Research plan](../../RESEARCH_PLAN.md#m37)
 

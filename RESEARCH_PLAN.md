@@ -42,7 +42,7 @@ The index covers 41 numbered questions and four unnumbered questions. [20 · Res
 | [34](#m34) | Vertex deletion and 1-isolation in triangle-free cubic graphs | — |
 | [35](#m35) | Broom maximizers in ornamentation lattices | — |
 | [36](#m36) | Nice gluing for four-generator numerical semigroups | — |
-| [37](#m37) | Even-cycle decompositions of triangle-free 4-regular graphs | [Open · counterexamples excluded through order 26](problems/37-even-cycle-decompositions/) |
+| [37](#m37) | Even-cycle decompositions of triangle-free 4-regular graphs | [Open · counterexamples excluded through order 30](problems/37-even-cycle-decompositions/separators/) |
 | [38](#m38) | Rank-one 6×6 matrix recovery with 19 measurements | [Verified prior resolution · yes](problems/38-rank-one-recovery/) |
 | [39](#m39) | Birch–Swinnerton-Dyer rank conjecture | — |
 | [40](#m40) | Shannon capacity of the seven-cycle | [Partial · stronger lower bound](problems/40-shannon-capacity-c7/) |
@@ -665,7 +665,9 @@ Determine whether every language accepted in nondeterministic polynomial time ha
 
 **Source:** [Diko–Mazák, Question 4 (Markström)](https://arxiv.org/html/2611.41240v1).
 
-**Partial result.** The [computer-assisted theorem](problems/37-even-cycle-decompositions/paper.pdf) gives an even-cycle decomposition through order 26 under the weaker assumption of 4-edge-connectivity. This raises the lower bound on the order of a counterexample from 21 to 27. The unrestricted question remains open. [Proof and gap](problems/37-even-cycle-decompositions/) · [LaTeX and ancillary programs](problems/37-even-cycle-decompositions/arxiv.tar.gz) · [Independent replay](problems/37-even-cycle-decompositions/checks/verification.md) · [Formal coverage](problems/37-even-cycle-decompositions/lean/)
+**Partial result.** The [new theorem](problems/37-even-cycle-decompositions/separators/paper.pdf) excludes counterexamples through order 30, extending the [earlier bound of 26](problems/37-even-cycle-decompositions/paper.pdf) and the bound of 20 in Diko–Mazák. The proof allows 4-edge-connectivity in place of 3-vertex-connectivity. Under the original assumptions it also gives a partition into balanced simple cycles for every even binary weighting through order 28.
+
+A counterexample has at least 31 vertices. Its number of proper four-colourings is divisible by 72, and deleting any induced cycle cannot leave a connected bipartite graph. The proofs do not cover all large atoms or their expansions. [Proof and gap](problems/37-even-cycle-decompositions/separators/) · [LaTeX and ancillary programs](problems/37-even-cycle-decompositions/separators/arxiv.tar.gz) · [Replay and credit](problems/37-even-cycle-decompositions/separators/checks/record.md) · [Formal coverage](problems/37-even-cycle-decompositions/separators/lean/)
 
 <a id="m38"></a>
 
