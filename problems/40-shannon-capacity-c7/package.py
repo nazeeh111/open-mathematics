@@ -76,15 +76,15 @@ def entries(which):
             "python3 -IB audit/fixed.py\n\n"
             "See NOTICE.md and data/notices for provenance, credits and licenses.\n").encode()
     if which == 'marks':
-        for name in ['geometry.tex','counting.tex','verification.tex','references.tex']:
+        for name in ['geometry.tex','counting.tex','trees.tex','verification.tex','stationary.tex','references.tex']:
             yield name,(target/name).read_bytes()
         for name in ['check.py','program.py','raw.py','geometry.py','weights.py','grid.py',
-                     'backwards.py','groups.py','comparisons.json']:
+                     'backwards.py','groups.py','flow.py','integral.py','allocation.json','result.json','comparisons.json']:
             yield 'anc/marks/'+name,(target/name).read_bytes().replace(
                 b'ingredients.json.gz',b'ingredients.json')
         yield 'anc/marks/ingredients.json',gzip.decompress((target/'ingredients.json.gz').read_bytes())
         for name in ['verify.py','data/bpz_seed.json','data/rules.json','data/exchanges.txt',
-                     'audit/conditional.c','audit/marked.py','audit/panels.py','audit/allpairs.c']:
+                     'audit/conditional.c','audit/marked.py','audit/panels.py','audit/stationary.py','audit/allpairs.c']:
             yield 'anc/'+name,(ROOT/name).read_bytes().replace(b'ingredients.json.gz',b'ingredients.json')
         helpers=(ROOT/'audit/cubes.py').read_text().split('def side_books(')[0]
         yield 'anc/audit/cubes.py',helpers.encode()
@@ -97,6 +97,8 @@ def entries(which):
             "Run these commands in the ancillary directory with Python 3.11 or later.\n"
             "Only the Python standard library and a C11 compiler are needed.\n\n"
             "python3 -B marks/check.py\n"
+            "python3 -B marks/flow.py\n"
+            "python3 -B marks/integral.py\n"
             "cc -O3 -std=c11 audit/allpairs.c -o allpairs\n"
             "cc -O3 -std=c11 audit/conditional.c -o conditional\n"
             "python3 -IB audit/marked.py ./allpairs ./conditional\n\n"

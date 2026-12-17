@@ -1,7 +1,7 @@
 \documentclass[11pt,reqno]{amsart}
 \usepackage{amsmath,amssymb}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={A joint counting inequality for the Shannon capacity of the seven-cycle},pdfauthor={Nazeeh Abdul-Hadi}}
+\hypersetup{pdftitle={Stationary allocations for the Shannon capacity of the seven-cycle},pdfauthor={Nazeeh Abdul-Hadi}}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -15,12 +15,13 @@
 \newcommand{\om}{\varnothing}
 \newcommand{\old}{3.258849407268533348890148094957}
 \newcommand{\MidRate}{3.258849407503533348890148094957}
-\newcommand{\NewRate}{3.25884941026}
+\newcommand{\PanelRate}{3.25884941026}
+\newcommand{\NewRate}{3.258850165564}
 \setlength{\emergencystretch}{1.3em}
 \raggedbottom
 \allowdisplaybreaks[1]
 
-\title[Joint counting for the seven-cycle]{A joint counting inequality for the Shannon capacity of the seven-cycle}
+\title[Stationary allocations for the seven-cycle]{Stationary allocations for the Shannon capacity of the seven-cycle}
 \author{Nazeeh Abdul-Hadi}
 \date{December 16, 2026}
 \subjclass[2020]{Primary 94A40, 05C69; Secondary 05C76, 94B65}
@@ -29,15 +30,17 @@
 \begin{document}
 \begin{abstract}
 We prove that the Shannon capacity of the seven-cycle is strictly
-greater than $\NewRate$. We change one term in a family of auxiliary
-codes in Mira's construction with marked positions. The change
-preserves the size of that term and increases the number of words
-that avoid a specified even-parity code. We also group secondary marks into lists of lengths up to
-thirteen. A single rational inequality accounts jointly for the weights of the resulting
-fillings and the number of reserved positions they require.
-We give a finite choice of parameters, an integer comparison
-of the resulting codes, and two checks on the geometry and
-on the counts. The exact value of the capacity remains open.
+greater than $\NewRate$. In Mira's construction a joint code
+fills a marked position and a number of reserved positions in
+other copies of a block. We arrange the copies on a finite tree,
+so an internal node both supplies positions to its children and
+requests positions from its parent. A rational stationary
+distribution makes these counts agree at every level. The proof
+shows that every pair of distinct assignments separates, and
+gives explicit finite lengths and sizes. We also vary the
+auxiliary codes and allow reservations to depend on the
+individual rows. Two separate implementations verify the
+finite data. The exact capacity remains open.
 \end{abstract}
 \maketitle
 
@@ -60,15 +63,16 @@ Set
  \begin{aligned}
        t_0&=\old,\\
        t_1&=\MidRate,\\
-       t_2&=\NewRate .
+       t_2&=\PanelRate,\\
+       t_3&=\NewRate .
  \end{aligned}
 \]
 There are finite codes of respective sizes
-$K=\lfloor t_0^e\rfloor+1$ and $M=\lfloor t_2^d\rfloor+1$
-at the lengths $e,d$ defined in Section~\ref{finite}. They satisfy
-$M^e>K^d$. In particular,
+$K=\lfloor t_0^e\rfloor+1$ and $M=\lfloor t_3^d\rfloor+1$
+at the lengths $e,d$ of \eqref{length} and \eqref{treesize},
+respectively. They satisfy $M^e>K^d$. In particular,
 \[
-                   \Theta(C_7)>t_2.
+                   \Theta(C_7)>t_3.
 \]
 \end{theorem}
 
@@ -81,14 +85,18 @@ asymptotic threshold and does not specify an integer count at
 length $300$. The intermediate
 test at $t_1$ uses a single change of product. The test at
 $t_2$ also varies the number of jointly filled marks. It gives
-$t_2-t_0>2.9914\cdot10^{-9}$.
+$t_2-t_0>2.9914\cdot10^{-9}$. The new allocation uses both
+sides of each internal node. The resulting increase is
+\[
+  t_3-t_0=0.000000758295466651109851905043 .
+\]
 The upper bound used throughout is Lov\'asz's \cite{Lovasz},
 \[
  \Theta(C_7)\le
  \vartheta(C_7)=\frac{7\cos(\pi/7)}{1+\cos(\pi/7)}
  =3.31766720739409539\ldots .
 \]
-This leaves a gap of less than $0.058817798$.
+This leaves a gap of less than $0.058817042$.
 
 The starting ingredients include the five-coordinate construction of
 Polak and Schrijver \cite{PS}, the ten-coordinate construction of
@@ -98,7 +106,7 @@ of Gao \cite{Gao}, Buys, Polak and Zuiddam \cite{BPZ} and Tandon
 LVfa \cite{LVfa} and Sparks \cite{Sparks}. We give details of
 the numerical comparisons in Section~\ref{verification}.
 
-Three choices matter here. First, the value of a code used to
+We begin with three local changes. First, the value of a code used to
 fill several marked positions depends on how often its words
 supply a separating coordinate against an external set. In the
 four-entry lists of \cite{Mira} we can change the product
@@ -112,16 +120,61 @@ tests of \cite{Mira} fail for our changed construction at $t_1$. Third, repeated
 product rule gives group sizes tailored to the widths of the
 marks being filled.
 
+The main gain comes from reusing positions at successive
+levels. Two assignments with no separating coordinate must
+first agree on the locations of certain marks. After the
+children have been compared, the words at these marks also
+agree. This order of comparison permits a single stationary
+calculation in place of a new optimization at each depth.
+
 Section~\ref{geometry} specifies the local comparisons needed for
 alignment. Sections~\ref{account} and~\ref{finite} prove the
-counting criterion and the finite conversion. Sections~\ref{arrays}
+counting criterion and the finite conversion for the first
+three rates. Section~\ref{tree} proves the stationary criterion
+and its finite realization. Sections~\ref{arrays}
 and~\ref{verification} give the finite data, the change of product
 and the exact checks. The proof uses the arrays supplied with this
 paper and does not depend on a search finding those arrays.
 
 \input{geometry}
 \input{counting}
+\input{trees}
 \input{verification}
+
+\subsection{Finding the stationary data}
+
+The policies in the certificate resulted from a numerical
+search. For each of the two mark numbers, form a graph
+on the rows with such a mark. Join two rows whenever their
+comparison is required, there is no fixed witness, and the
+first unequal tags occur at or after the chosen mark number.
+We imposed a common policy within each component. This
+leaves $210$ components at the first mark and $282$ at
+the second. Several components can use the same policy.
+
+For fixed $x_s$, each candidate list and distinguished entry
+gives two contributions, one for each role of the right mark.
+We estimated their values using the derivatives of
+$\sum_s\alpha_s\log Y_s$ with respect to the two request
+weights, holding the frequencies fixed. This gives a linear
+objective in the policy probabilities. We imposed one
+probability constraint per component and used the number of
+nondistinguished entries of each width to constrain the
+predicted demand. Singletons allow the search to reduce
+that demand selectively.
+
+After changing the probabilities, we solved the balance
+equations and adjusted the $18$ positive numbers $x_s$ to
+make the ratios
+\[
+                Y_\om/q,\qquad Y_s/(a_k x_s)
+                       \quad(s=(k,a))
+\]
+nearly equal. We alternated these two steps, keeping the
+rounded trials that passed the exact tests. The method
+makes no optimality assertion. In particular, the use of a
+fixed stationary distribution supplies a lower bound even
+if different choices at successive depths could do better.
 
 \section*{Acknowledgments}
 Mira's joint filling and reservation construction is the basis for
@@ -129,5 +182,6 @@ this work. We thank the authors of the earlier constructions for
 making their data available. OpenAI Codex assisted with mathematical
 development, search, implementation, verification and writing.
 
+\clearpage
 \input{references}
 \end{document}

@@ -1,0 +1,145 @@
+\subsection{Stationary calculation}\label{flowtest}
+
+The file \scr{marks/allocation.json} supplies the additional data. Its
+\scr{numerator} equals $10^{30} t_3$. Its vector \scr{x}
+gives $10^{30} x_s$ in increasing order of width, with $P$
+before $Q$. The array \scr{tags} has one list per marked row
+in block order, then row order. Its indices select policies
+in the order of the marks, starting at zero. Each policy is
+a list of instructions
+\[
+                 [n,j,k_1,\ldots,k_m].
+\]
+These give probability $n/10^{42}$, distinguished entry $j$
+(counting from zero), and the widths of a joint code.
+A positive singleton $[k]$ uses the side code of width $k$,
+with $N+A+D$ without any digit map at $k=1$.
+A negative singleton $[-k]$ means one all-free word of
+width $k$, having only role $P$. The longer lists use
+Section~\ref{change} with $\mathrm{ZVAB}$. The secondary
+groups use the target rows of Section~\ref{panels}.
+
+There are $52$ policies with $61$ instructions. Of these,
+$12$ have one entry, $42$ have three and $7$ have four. The
+$41$ different lists have $321$ nonempty role classes.
+Every policy uses a single distinguished width and has
+probability sum one. Replacing each right tag by the tag
+together with its policy gives
+$197,179,155,179,85$ signatures in the five right tables
+after omitting the slot indices. Among pairs that require
+comparison and lack a fixed witness, $6084$ use the first
+mark and $1908$ the second. Agreement of policies through
+the first unequal tags holds in every case. One test inspects
+these pairs directly. The other encodes the policy index $g$,
+slot $j$ and width $k$ by $100g+10j+k$, with opposite signs
+for the two roles. An unequal pair of these signed tags is
+accepted as a witness only when their sum vanishes.
+Each right block includes a row without marks. Every first
+left type occurs, including absence. For the fixed
+completions in Theorem~\ref{stationary}, take such a left
+row and an unmarked row at the paired right index, using
+any legal second word if necessary.
+
+Use the common integer grid of the unequal-group calculation
+at $t_3$. Round down to units of $1/G$ for the left and
+right tables, joint classes, secondary coefficients, each
+summand of \eqref{prices}, each sum $U_\sigma$ and each
+secondary root. As before, the mean of $U_\sigma$ uses
+the sum immediately before its final rounding. Use the exact
+means before root rounding and the rounded summands when
+forming the mean of $Y_s$.
+
+\begin{proposition}\label{balanced}
+At $t_3$ there is a unique rational probability vector
+satisfying \eqref{stat}. It is strictly positive and satisfies
+\eqref{allgain} with $\rho=1+10^{-12}$.
+\end{proposition}
+\begin{proof}
+Set the unnormalized weight of $\om$ equal to one.
+Write $b_t=\mathcal M_{\om,t}$ and
+$J_{s,t}=\mathcal M_{s,t}$ for $s,t\in\mathcal S$.
+In row-vector notation we need $w=b+wJ$. Put $T=10^{75}$.
+The file \scr{marks/result.json} gives integer vectors
+$l,u$ including $l_\om=u_\om=T$. Omitting their first
+entries, the following comparisons hold componentwise,
+\begin{equation}\label{box}
+   0<l\le u,\qquad l\le Tb+lJ,\qquad Tb+uJ<u.
+\end{equation}
+To see why this suffices, use the norm
+$\|v\|=\max_s |v_s|/u_s$. Since $J\ge0$, multiplication
+by $J$ has norm at most $\max_s (uJ)_s/u_s<1$. The affine
+map $v\mapsto Tb+vJ$ preserves the box and is a contraction.
+Its fixed point is rational by invertibility of $I-J$.
+Consequently $l\le Tw\le u$. Normalize $(1,w)$ to sum one
+to get $\alpha$. A solution with zero unmarked mass would
+give a nonzero fixed vector for $J$, which is impossible.
+
+For details of the finite check, \scr{marks/flow.py} constructs
+the matrix from the product rule, retaining eighteen weighted
+counts. For a sum divided by its mass use outward integer
+division. More precisely, write the mean of $Y_s$ as the sum
+of its contributions from the direct $U$ term and from
+each second width. Split the latter into its $P$ and $Q$
+contributions, weighting their means by the expected fractions
+of the two roles in the group. Round each resulting contribution
+outward in units of $1/T$. This gives lower and upper matrices.
+Starting at zero, iterate the lower version of $v\mapsto Tb+vJ$
+with downward division. For the upper matrix iterate with
+downward division and add two units per component at each
+step. The two rounded iterations stabilize at the displayed
+vectors. Direct substitution verifies \eqref{box}.
+Their largest coordinate difference is $10$.
+
+The other check, \scr{audit/stationary.py}, instead starts
+with the two vectors including the unmarked entries. It
+distributes the counts through the secondary choices, then
+through the full products of left and right signatures and
+then through the selected list entries. Each individual
+parent entry receives its count, with repeated types counted
+separately. Use floors on the lower pass and ceilings on the
+upper pass with $80$ further decimal places. The two output
+vectors verify \eqref{box} directly.
+
+Finally, let $H=T+\sum_s l_s$, still omitting the unmarked entry,
+and set
+\[
+       v_\om=T/H,\qquad
+       v_{(k,a)}=x_{(k,a)}(u_{(k,P)}+u_{(k,Q)})/H.
+\]
+These are upper bounds for $q$ and the products $x_s a_k$.
+The two computations of the nineteen weights give
+\[
+ \min_{s\in\mathcal S_0}
+   \left\lfloor10^{35}\left(Y_s/v_s-1\right)\right\rfloor
+             =19624576813798432638283967 .
+\]
+The minimum is at $(4,Q)$ and exceeds $10^{23}$.
+This proves the assertion.
+\end{proof}
+
+As a further check, \scr{marks/integral.py} clears the
+denominators of the $19$ rows of $\mathcal M$. It solves
+\eqref{stat} by integer elimination with exact divisions
+and checks the result by substitution. After normalization
+the common denominator of $\alpha$ has $119783$ bits.
+Beginning with the primitive integer counts, multiply at
+each subdivision by the least positive factor needed to
+make all the new counts integral. For a count $n$ split in
+proportion to integers $w_i$ of sum $w>0$, this factor is
+$w/\gcd(w,n\gcd_i w_i)$. Use the least common multiple over
+the sums at each stage. For a group of size $m$ require
+integrality of the count after division by $m$ as well.
+These steps compute precisely the least common multiple in
+Section~\ref{treelength}, since every valid multiple must
+pass every subdivision.
+
+With the stated pooling there are $61839$ alternatives in
+the multinomials, including the width permutation. All
+eighteen counts requested of the parent agree exactly with
+the corresponding input counts. The common multiple before
+multiplication by $10^{500}$ has $38803$ decimal digits.
+The SHA-256 digest of those digits without a newline is
+\begin{center}
+\footnotesize\ttfamily
+0ca55529df7e25b100724d782354a35a8c59013ce89e866a2369a28a5736b779
+\end{center}

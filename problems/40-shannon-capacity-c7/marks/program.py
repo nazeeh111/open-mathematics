@@ -83,7 +83,7 @@ def block_data(g,markers,blocks,scheme):
     return certify(g,{**scheme,'blocks':[[j] for j in range(5)]},groups)
 
 
-def prepare(doc):
+def prepare(doc,details=False):
     fs=list(map(factor,doc['factors']))
     check(len(fs)==217 and tuple(fs[:7])==SEED,'physical dictionary')
     for f in fs:physical(f)
@@ -94,6 +94,7 @@ def prepare(doc):
     g,marks=parse(doc['grammar'],sides)
     local,plain=block_data(g,marks,doc['blocks'],doc['scheme'])
     frames=frame_tables(fs,doc['auxiliary'])
+    if details:return local,plain,frames,g,marks,sides
     return (local,plain,frames)
 
 

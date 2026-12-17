@@ -130,7 +130,7 @@ def expressions(doc,cubes,books):
     return S,touch
 
 
-def triples(doc,S,touch,marked):
+def triples(doc,S,touch,marked,allocation=None):
     need={(0,1),(0,3),(1,4),(2,3),(2,4)}
     assert tuple(map(tuple,doc['scheme']['rows']))==((0,0),(1,2),(2,3),(3,4),(4,1))
     required=lambda i,j: i==j or (min(i,j),max(i,j)) in need
@@ -138,6 +138,13 @@ def triples(doc,S,touch,marked):
         assert (i!=a and required(i,a)) or (j!=b and required(j,b))
     raw=[]
     value=[]
+    if allocation:
+        assert marked and len(allocation['tags'])==6329
+        widths=[]
+        for choices in allocation['policies']:
+            k,={abs(seq[seq[1]+2]) for seq in choices}
+            widths.append(k)
+        seen=set()
     for group,xs in enumerate(doc['blocks']):
         totals=Counter()
         for a,b,q in xs:
@@ -146,10 +153,22 @@ def triples(doc,S,touch,marked):
             assert all(type(v)==int and 0<=v<len(S) for v in r)
             assert len(order)<=2 and sorted(order)==[j for j,x in enumerate(r) if S[x][5]]
             types=tuple((abs(S[r[j]][5]),int(S[r[j]][5]>0)) for j in order)
-            totals[types]+=prod(S[x][4] for x in r)
-            tags=[(1 if q else -1)*(10*j+k) for j,(k,q) in zip(order,types)]
+            if allocation:
+                selected=allocation['tags'][len(raw)]
+                assert len(selected)==len(types)
+                for c,(k,role) in zip(selected,types):
+                    assert 0<=c<len(widths) and widths[c]==k
+                    seen.add(c)
+                key=tuple((c,t[1]) for c,t in zip(selected,types))
+            else:
+                key=types
+                selected=[0]*len(types)
+            totals[key]+=prod(S[x][4] for x in r)
+            tags=[(1 if q else -1)*(100*c+10*j+k) for c,j,(k,q) in zip(selected,order,types)]
             raw.append((group,r,tags+[0]*(2-len(tags))))
-        value.append({s:unpack(v,30-sum(k for k,q in s)) for s,v in totals.items()})
+        value.append({s:unpack(v,30-sum(widths[k] if allocation else k for k,q in s))
+                      for s,v in totals.items()})
+    if allocation:assert seen==set(range(len(widths)))
     names=sorted({x for i,r,h in raw for x in r})
     ids={t:i for i,t in enumerate(names)}
     lines=[f'{len(raw)} {len(names)}']
@@ -160,7 +179,8 @@ def triples(doc,S,touch,marked):
     data=subprocess.check_output([str(Path(sys.argv[2]).resolve())],input=('\n'.join(lines)+'\n').encode())
     hist=list(map(int,data.split()))
     assert len(raw)==6329 and sum(hist)==comb(len(raw),2)
-    print('marked' if marked else 'ordinary',hist,flush=True)
+    kind='scheduled' if allocation else 'marked' if marked else 'ordinary'
+    print(kind,hist,flush=True)
     return value
 
 
@@ -204,7 +224,7 @@ def systems(aux,occupancy,stats):
     return result
 
 
-def frame_lists(doc,frames,update):
+def frame_lists(doc,frames,update,expect=None):
     scheme=doc['scheme']
     codes={int(k):r.copy() for k,r in doc['auxiliary']['rowsets'].items()}
     if update:
@@ -214,7 +234,7 @@ def frame_lists(doc,frames,update):
     widths.update(tuple(x[1:]) for x in scheme['left'])
     widths.update((k,)*4 for k in range(1,10))
     out={}
-    for w in sorted(widths):
+    for w in sorted(widths if expect is None else expect):
         rows=codes[len(w)]
         assert all(len(x)==len(w) for x in rows)
         for x,y in combinations(rows,2):
@@ -229,7 +249,7 @@ def frame_lists(doc,frames,update):
                 amounts={seq+(j,):v*n for seq,v in amounts.items() for j,n in enumerate([total-q,q])}
             bins.update(amounts)
         out[w]={k:unpack(v,sum(w)) for k,v in bins.items() if v}
-    assert len(out)==29
+    if expect is None:assert len(out)==29
     return out
 
 
@@ -265,6 +285,14 @@ def run():
     digest=serial(expanded)
     assert digest=='9542a26c86c3d9b70d26c11449c3db20f8661d6dc31e1b07c68bb7bef32a9e24'
     print('groups',len(expanded),digest,flush=True)
+    from stationary import short_lists,confirm
+    allocation=read(HERE/'allocation.json')
+    right=triples(doc,S,hit,True,allocation)
+    requested={tuple(rule[2:]) for choices in allocation['policies']
+               for rule in choices}
+    lists=frame_lists(doc,aux,True,{w for w in requested if len(w)>1})
+    lists.update(short_lists(doc,sides,unpack,requested))
+    confirm(doc,marked,right,lists,expanded,allocation,read(HERE/'result.json'))
 
 
 if __name__=='__main__':

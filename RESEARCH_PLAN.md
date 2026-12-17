@@ -672,10 +672,10 @@ Here $\alpha$ is the largest size of an independent set. In the strong power two
 **Partial result.** The [new paper](problems/40-shannon-capacity-c7/marks/main.pdf) and [self-contained source bundle](problems/40-shannon-capacity-c7/marks/arxiv.tar.gz) prove
 
 ```math
-3.25884941026 < \Theta(C_7) \le \vartheta(C_7).
+3.258850165564 < \Theta(C_7) \le \vartheta(C_7).
 ```
 
-The [marked construction](problems/40-shannon-capacity-c7/marks/) builds on [Mira's strict lower bound](https://github.com/Mira-Cult/math/tree/44be71fb362c08654b3280fdbece605ba0db4583/notes/combinatorics/shannon-capacity) of $3.258849407268533348890148094957$. A different four-entry rule, a joint inequality for the cost of reserving positions and groups of varying sizes give an increase of more than $2.9914\cdot10^{-9}$. Two integer computations verify the gain. The paper constructs finite witnesses and proves the cross-power comparison. The lower endpoint is within $0.058817797134095392733208298072381372$ of Lovász's all-powers ceiling. The capacity remains open.
+The [marked construction](problems/40-shannon-capacity-c7/marks/) builds on [Mira's strict lower bound](https://github.com/Mira-Cult/math/tree/44be71fb362c08654b3280fdbece605ba0db4583/notes/combinatorics/shannon-capacity) of $3.258849407268533348890148094957$. In the [stationary construction](problems/40-shannon-capacity-c7/marks/trees.tex) an internal node both requests positions from its parent and supplies positions to its children. The [integer calculation](problems/40-shannon-capacity-c7/marks/integral.py) solves the balance equations exactly and verifies every group count. A [separate calculation](problems/40-shannon-capacity-c7/audit/stationary.py) checks the gain by propagating frequencies. The improvement over Mira’s threshold is $0.000000758295466651109851905043$. The paper gives finite witnesses and proves the strict cross-power comparison, including all implicit words. The lower endpoint is within $0.058817041830095392733208298072381372$ of Lovász’s all-powers ceiling. The capacity remains open.
 
 **Earlier construction.** The four-coefficient recurrence gives $3.258841489579493979977208186164590585 < \lambda \le \Theta(C_7)$.
 
