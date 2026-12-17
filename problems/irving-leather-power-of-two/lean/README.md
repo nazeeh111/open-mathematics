@@ -18,6 +18,14 @@ lake env lean SmallCases.lean
 
 The calculation was checked against the pinned mathlib revision in an existing Lean 4.19.0 package cache. All five printed axiom lists contain only `propext`, `Classical.choice` and `Quot.sound`.
 
+## Eight couples in the strict ranking model
+
+[EightCertificate.lean](EightCertificate.lean) proves `xor_exact` for the complete strict profile with the men ranking by increasing bitwise XOR and the women by decreasing bitwise XOR. It also proves `eight_lower`, the lower inequality in the original conjecture at exponent three. [EightRows.lean](EightRows.lean) checks each of the 268 rows from [Marked/Data.lean](Marked/Data.lean) by kernel reduction. Reading the eight entries as finite indices and writing them back must recover the original row. Injection on a finite set gives a permutation, the pair tests exclude blockers, and strictly increasing base-eight codes give distinctness.
+
+For the upper bound at this **one profile**, [CommonRounds.lean](CommonRounds.lean) identifies stable assignments with compatible sequences of round cuts for complementary ranks. [XorUpper.lean](XorUpper.lean) derives the required equalities from those ranks. [XorSplit.lean](XorSplit.lean) proves that the cuts inject into a list of length 268. A record holds the four choices at the middle transition and the early and late patterns on each half. The proof of this upper bound uses no table of stable assignments. The unrestricted order-eight upper bound is a separate written proof.
+
+Use the [compilation sequence](../changes-verify.md#lean-4) under Lean 4.19.0 with mathlib. The earlier Std experiment below uses a different compiler. Rebuild the data file with the matching compiler before each use.
+
 ## Boundary recurrence
 
 `BoundaryGluing.lean` proves the aligned-sum identity for a finite child-state space, a complement bijection exchanging the empty and full states, and a child weight equal to one at the empty state. The parent weight multiplies its two child weights away from the full state. `gluing` accounts for the two exceptional summands exactly. When the child aligned sum is the parent full-state weight, `recurrence` derives the integer identity giving the Irving–Leather recurrence. `straightenPairs` verifies domination term by term for nonnegative expansion weights given two block perfect matchings.

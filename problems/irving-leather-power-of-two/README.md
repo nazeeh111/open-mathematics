@@ -1,14 +1,16 @@
 # Irving–Leather maxima at powers of two
 
-> **17 December 2026.** The [initial-swap paper](branching/paper.pdf) gives **M(n) < 2.575ⁿ** for every n ≥ 1 in the complete strict model. The order-eight maximum is **268** by the separate [proof using changes of cut](changes/paper.pdf). At sixteen the general bounds are **195,472 ≤ M(16) ≤ 775,491**. The full power-of-two conjecture remains open.
+> **17 December 2026.** The [initial-swap paper](branching/paper.pdf) gives **M(n) < 2.575ⁿ** for every n ≥ 1 in the complete strict model. [Jamar Johnson](https://github.com/alchemist2014/unrestricted-stable-matchings-8/blob/ccd0dd7662cf3cedb30f20b439616438bd6debb3/proof.md) proved **M(8) = 268**. Our [proof using changes of cut](changes/paper.pdf) also classifies the maximizers. At sixteen the construction gives 195,472 and [Tohid Atashbar](https://github.com/tatashbar/cost-of-a-missing-stable-pair/tree/09cdbffff201fe9959c7af30f0f8e4e099321213) reports an unrestricted upper bound of 476,139. The full power-of-two conjecture remains open.
 >
-> [Pinned paper and certificates](https://github.com/nazeeh111/open-mathematics/tree/89ec91c086c3c29c14ded9ff64ec03ad3c51df9d/problems/irving-leather-power-of-two) · [Lean scope](lean/README.md) · [How to cite](#cite)
+> [Pinned paper and certificates](https://github.com/nazeeh111/open-mathematics/tree/467d3347adf02405c45b5811d177b56309e04b81/problems/irving-leather-power-of-two) · [Lean scope](lean/README.md) · [How to cite](#cite)
 
 The papers are unrefereed. Independent project checks include exact arithmetic and tests on strict rankings. The written arguments supply the structural steps beyond the kernel checks.
 
 ## Eight couples
 
-The new [proof by changes of cut](changes/paper.pdf) gives **M(8) = 268** for complete strict rankings. Its upper bound uses a linear estimate at width three and a potential on the six pairs of units at width four. It needs a table on four couples and small polynomial comparisons. It does not use the earlier large searches. A missing stable partnership gives a ceiling of 262. All six maximizing classes have complementary ranks. The coefficient bounds after expansion at one pass to iterated doublings.
+**Priority correction.** [Johnson’s proof](https://github.com/alchemist2014/unrestricted-stable-matchings-8/blob/ccd0dd7662cf3cedb30f20b439616438bd6debb3/proof.md) was posted November 30, before this project’s December papers. The [prior-work check](prior-work.md) explains his two cases and includes a [separate integer replay](johnson-check.py) of his certificates. The [Lean proof](lean/EightCertificate.lean) here shows that the XOR profile has exactly 268 stable assignments in the complete strict model.
+
+The [proof by changes of cut](changes/paper.pdf) uses a linear estimate at width three and a potential on the six pairs of units at width four. Its only numerical inputs are a table on four couples and small polynomial comparisons. Our estimate gives 262 with a missing pair. [Atashbar](https://github.com/tatashbar/cost-of-a-missing-stable-pair/tree/09cdbffff201fe9959c7af30f0f8e4e099321213) reports the sharp value 248 in this case. All six maximizing classes have complementary ranks. The coefficient bounds obtained by expanding at one hold under iterated doubling.
 
 [LaTeX](changes/paper.tex) · [Submission archive](changes/arxiv.tar.gz) · [Proof checks and credit](changes-verify.md) · [Complete rankings and 268 stable assignments](schedules/best.json)
 
@@ -30,7 +32,7 @@ The unrestricted question remains open. The [even-cycle theorem](rounds/paper.pd
 
 ## A bound for every order
 
-The proof of the 2.575ⁿ estimate branches on the first omitted swap among up to three initial swaps. When two swaps have outputs meeting at one event, omitting one can make the other the last change of two participants. Summing these savings gives an estimate in terms of each person's number of stable partners. A second choice of weights for at most sixteen couples gives the 775,491 ceiling.
+The proof of the 2.575ⁿ estimate branches on the first omitted swap among up to three initial swaps. When two swaps have outputs meeting at one event, omitting one can make the other the last change of two participants. Summing these savings gives an estimate in terms of each person's number of stable partners. At sixteen the separate weight table gives 775,491. The stronger finite estimate above uses a different method.
 
 [Branching on initial swaps (PDF)](branching/paper.pdf) · [LaTeX](branching/paper.tex) · [Submission archive](branching/arxiv.tar.gz) · [Exact tests, review and credit](branch-verify.md)
 
@@ -54,6 +56,8 @@ Ordering the translations of any finite abelian group of order 2^k gives at most
 
 ## Cite
 
+For the maximum at eight cite Jamar Johnson, [*The maximum number of stable matchings in an eight-by-eight market*](https://doi.org/10.5281/zenodo.24759637), November 30, 2026, revised December 2. The [reference revision](revised-papers.txt) of the ten project papers is dated December 17.
+
 For the initial-swap bound use
 
 ```bibtex
@@ -61,8 +65,8 @@ For the initial-swap bound use
   author       = {Nazeeh Abdul-Hadi},
   title        = {Branching on initial swaps and the number of stable matchings},
   year         = {2026},
-  howpublished = {Unrefereed preprint, GitHub repository nazeeh111/open-mathematics, commit 89ec91c086c3c29c14ded9ff64ec03ad3c51df9d},
-  url          = {https://github.com/nazeeh111/open-mathematics/tree/89ec91c086c3c29c14ded9ff64ec03ad3c51df9d/problems/irving-leather-power-of-two}
+  howpublished = {Unrefereed preprint, GitHub repository nazeeh111/open-mathematics, commit 467d3347adf02405c45b5811d177b56309e04b81},
+  url          = {https://github.com/nazeeh111/open-mathematics/tree/467d3347adf02405c45b5811d177b56309e04b81/problems/irving-leather-power-of-two}
 }
 ```
 
