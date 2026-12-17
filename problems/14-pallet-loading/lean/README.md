@@ -4,7 +4,7 @@ Run these commands in this directory with Lean 4.19.0 and Lake. The compiled
 cache is optional and avoids building the Mathlib imports locally.
 
 ```sh
-lake exe cache get Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Finset.Lattice.Fold Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Fintype.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Order.WellQuasiOrder Mathlib.Data.Int.Basic Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
+lake exe cache get Mathlib.Algebra.BigOperators.Fin Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Finset.Lattice.Fold Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Fintype.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Order.WellQuasiOrder Mathlib.Data.Int.Basic Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
 lake build
 ```
 
@@ -13,7 +13,7 @@ fails to launch with a `__DATA_CONST` error, run the cache tool through Lean:
 
 ```sh
 lake build +Cache.Main
-lake env lean --run .lake/packages/mathlib/Cache/Main.lean get Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Finset.Lattice.Fold Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Fintype.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Order.WellQuasiOrder Mathlib.Data.Int.Basic Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
+lake env lean --run .lake/packages/mathlib/Cache/Main.lean get Mathlib.Algebra.BigOperators.Fin Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Finset.Lattice.Fold Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Fintype.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Order.WellQuasiOrder Mathlib.Data.Int.Basic Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
 lake build
 ```
 
@@ -130,6 +130,17 @@ A second result gives the exact full-grid threshold directly in the original uni
 
 The final argument assumes failures at arbitrarily large grid caps. A well-quasi-order gives a nondecreasing subsequence of the tagged boards. The first layout in that subsequence supplies a certificate for a later one at a cost of at most one grid per original tile plus four, a contradiction. This proves a grid bound with no unproved problem-specific hypothesis. The proof does not evaluate the bound, implement the finite list or formalize the bit complexity, period corollary or template theorem of the [fixed-side paper](../fixed-side.pdf).
 
+## Short side three
+
+In [the paper](../short-three.pdf), the normalization is performed before the bounds below. All packing statements in this group apply to arbitrary real placements of axis-parallel tiles with independent quarter turns.
+
+- [Samples](Samples.lean) proves the sampled-line intersection count and the inequalities for linear upper bounds on a line's capacity. [ThreeProjection](ThreeProjection.lean) applies these to the quotient pairs $(4,4),(5,4),(3,3)$. [ThreeColumns](ThreeColumns.lean) proves the two additional impossibility results by counting columns modulo three, including the edge restriction for a single vacant cell in a row. Together these are the geometric exclusions in Lemma 3.1. [ThreeExcluded](ThreeExcluded.lean) substitutes the three explicit waste formulas into the projection bounds. Identifying the relevant candidate by division and taking residues is done in the paper.
+- [ThreeSquares](ThreeSquares.lean) proves the exact optima on squares of side $5b-3$. The theorems `one_exact` and `two_exact` handle $b=3d+10$ and $b=3d+11$, $d\ge0$, with optima $25d+72$ and $25d+80$. The theorem `square_62` states $\mathrm{RealPacks}(62,62,3,13,n)\iff n\le97$.
+- [FrameRegions](FrameRegions.lean) composes rectangular regions with bounds on waste. [FrameTable](FrameTable.lean) uses kernel reduction with `decide` for 324 residue and sign choices. The digits encode witnesses for two cuts, checked for the required arm conditions and sum of losses. [FrameArm](FrameArm.lean) proves the arm constructions, including an explicit seven-grid layout. [FrameLarge](FrameLarge.lean) proves `PalletLoading.Regions.large_exact`. For $b>3$, $3\nmid b$, $W,H\ge5b$, one has
+  $\mathrm{RealPacks}(W,H,3,b,n) \iff n(3b)+\min(rt,(b-r)(b-t))\le WH,$
+  where $r=W\bmod b$ and $t=H\bmod b$.
+- Other constructions below the threshold, the hull evaluation, the full algorithm and its bit complexity have written proofs. The formalizations do not verify the Python implementation.
+
 Run the direct admission checks after the default build.
 
 ```sh
@@ -140,6 +151,10 @@ lake env lean -DwarningAsError=true BarBound.lean
 lake env lean -DwarningAsError=true TightArray.lean
 lake env lean -DwarningAsError=true AxisChange.lean
 lake env lean -DwarningAsError=true FixedSide.lean
+lake env lean -DwarningAsError=true ThreeColumns.lean
+lake env lean -DwarningAsError=true ThreeExcluded.lean
+lake env lean -DwarningAsError=true ThreeSquares.lean
+lake env lean -DwarningAsError=true FrameLarge.lean
 ```
 
-The reports for `check_array`, `normalize_gcd`, `original_array`, `bar_lower`, `Good.tight`, `original_tight`, `full_short_grid`, `no_higher_count`, `change`, `original`, `profiles`, `transfer`, `equivalent`, `mixed_levels`, `Cert.sound`, `lift`, `compact_bound`, `fixed_side` and `original_fixed` list only `propext`, `Classical.choice` and `Quot.sound`. No admitted proofs or problem-specific axioms are used. These theorems establish mathematical equivalence. Computing the parameters by modular inverses, polynomial bit time, the remaining parts of the exact strip algorithms, one-axis width savings, the uniform Barnes range and the remaining results in the [uniform bounds paper](../pallet.pdf) are outside this formalization.
+The reports for `check_array`, `normalize_gcd`, `original_array`, `bar_lower`, `Good.tight`, `original_tight`, `full_short_grid`, `no_higher_count`, `change`, `original`, `profiles`, `transfer`, `equivalent`, `mixed_levels`, `Cert.sound`, `lift`, `compact_bound`, `fixed_side`, `original_fixed`, `thin_low`, `thin_high`, `square_62`, `cuts` and `large_exact` list only `propext`, `Classical.choice` and `Quot.sound`. No admitted proofs or problem-specific axioms are used. These theorems establish mathematical equivalence. Computing the parameters by modular inverses, polynomial bit time, the remaining parts of the exact strip algorithms, one-axis width savings, the uniform Barnes range and the remaining results in the [uniform bounds paper](../pallet.pdf) are outside this formalization.

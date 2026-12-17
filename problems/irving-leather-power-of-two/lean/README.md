@@ -106,3 +106,7 @@ This checks the finite witness in a list model. It does not transfer that model 
 ## Two-swap advances on sixteen couples
 
 [ContactTransfer.lean](ContactTransfer.lean) proves identities and comparisons for the two mask recursions, the arithmetic of the width bounds and the update of the signed potential. [ContactTests.lean](Marked/ContactTests.lean) uses kernel reduction to check the finite polynomial and integer inequalities. See the [replay instructions and scope](../contacts-verify.md#lean-4) for the remaining combinatorial and computational steps.
+
+## Cutoffs and support
+
+[PrefixCounts.lean](PrefixCounts.lean), [PrefixReach.lean](PrefixReach.lean) and [PrefixTotal.lean](PrefixTotal.lean) prove the individual cutoff inequality for first meetings in an arbitrary sequence of permutations. [PrefixFuture.lean](PrefixFuture.lean) proves the total and largest reach bounds under saturation. The [commands and scope](../prefix-verify.md#lean-4) distinguish these results from the written classification of equality.

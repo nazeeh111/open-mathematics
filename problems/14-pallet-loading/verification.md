@@ -1,5 +1,7 @@
 # Reproducing the pallet-loading results
 
+[Short side three](short-three.pdf) · [Source](short-three.tex) · [Source archive](short-three-arxiv.tar.gz)
+
 [Finite basis](fixed-side.pdf) · [Source](fixed-side.tex) · [Source archive](fixed-side-arxiv.tar.gz)
 
 [Uniform bounds](pallet.pdf) · [Source](pallet.tex) · [Source archive](pallet-arxiv.tar.gz) · [Scope and references](prior-work.md) · [Lean](lean/)
@@ -19,6 +21,8 @@ python3 classify.py 204 63 7 23 78
 python3 classify.py 204 63 7 23 79
 python3 classify.py 37 30 3 8 46
 python3 classify.py 81 27 5 7 62
+python3 classify.py 62 62 3 13 97
+python3 classify.py 62 62 3 13 98
 python3 -m unittest -v
 python3 profile_gap.py
 ```
@@ -29,6 +33,28 @@ python3 profile_gap.py
 - The dispatcher also shortens each wall length to its largest nonnegative filling sum. This optional second reduction uses the longest paths in the two orders of chosen separations, as in [the period proof](phase-peeling.md). `board` gives the dimensions after both steps. The individual verifiers accept solutions of a smaller board inside the original normalized one.
 - A grid records its lower-left corner, tile width and height, column count and row count. A surplus is allowed. Select any $n$ tiles. The comparison with $n$ is arithmetic and the verification does not allocate the selected tiles.
 - Verifiers take the original input together with the specified typed certificate. A compressed prescription is accepted through its parameter checks and the proved construction, with no externally provided loop body. The file `panel_replay.py` and finite test helpers deliberately reconstruct selected layouts for an additional check.
+
+## Short side three
+
+[The explicit solver](side_three.py) applies after division by the tile gcd whenever the shorter reduced tile side is three. It returns a tuple of grids in normalized coordinates in the original axis order. The two endpoints from [the dispatcher](four.py) then coincide. Each pair of grids is checked for separation before using its multiplicities.
+
+```python
+from four import packing_bounds, optimum, verify_plan
+from samples import sample_table, excluded
+
+for raw, expected in [((62, 62, 3, 13), 97), ((24, 22, 3, 5), 34),
+                      ((125, 125, 26, 6), 97)]:
+    upper, grids = packing_bounds(*raw)
+    assert upper == optimum(grids) == expected
+    assert verify_plan(*raw, expected, grids)
+    assert not verify_plan(*raw, expected + 1, grids)
+
+assert sample_table(62, 62, 3, 13, 98) == ((1, 0, 0, 1), 139)
+assert sample_table(24, 22, 3, 5, 35) == ((1, 0, 0, 0), 3)
+assert not excluded(24, 22, 3, 5, 35)
+```
+
+For the first board 98 would leave 22 cells, fewer than 139. Ten grids realize 97. For the second board 35 would leave three cells. The [sample bound](samples.py) allows that possibility. Counting columns of each color modulo three rules it out. The third board tests gcd reduction, floor rounding and reversed tile sides. The four entries returned by `sample_table` have low-low, low-high, high-low, high-high order on the input axes. The first coordinate selects columns. Their waste bound is on the normalized board before any additional shortening to filling sums.
 
 ## Changing the long tile side
 
@@ -165,6 +191,7 @@ assert len(patches) == 4 and verify_patches(*args, patches)
 | Staggered regions | Section 20 brackets the optimum by consecutive integers when both long-row inequalities hold and the full grid test fails. The higher count can remain unresolved. The schedule fixes the starts of all repeated regions. | [Verifier](stagger.py) · [Replay](test_stagger.py) |
 | Group exchanges | Section 21 derives two linear column bounds. Its walk between full columns counts necessary shifts in the exceptional case. The grid lookup uses a move, a part and a run index. | [Schedules](exchanges.py) · [Tests](test_exchanges.py) |
 | Two row samples and a reserve | Section 23 checks the order and final layer, two sums of vertical capacities, and the sizes of the horizontal runs. Twelve paired runs suffice. The change between the two stacks has a closed recurrence within each run. | [Verifier](farey.py) · [Signed floor sums](integer_strip.py) · [Lattice search](lattice_strip.py) |
+| Normalized short tile side three | At most a constant number of grids. Gaps and excluded counts follow the two residue products, the full-line tests and the color counts in the short-side-three paper. | [Construction tests](test_side_three.py) · [Samples](test_samples.py) |
 | Shorter wall below four long sides | Sections 23–26 use a bounded list of grids under the stated height conditions. The last tile in the two-band case can require a stronger test. | [Dispatcher for the bounds](four.py) · [Tests](test_four.py) |
 | Short strips and taller layers | Section 22 covers the whole strip below three long sides. A hull optimization gives at most three distinct path lengths in the one-band case. For the other large family, the recurrence between layers is evaluated over runs. The verifier checks the sizes and counts without visiting individual layers. | [Solver and verifiers](three.py) · [Tests](test_three.py) |
 | Large board | Two numerical inequalities give room for the geometric construction. The verifier checks those inequalities and the two bar bounds with the area congruence. Rank and selection on arithmetic progressions also allow inspecting one transition. | [Arithmetic](large.py) · [Finite geometric compiler](panel_replay.py) · [Tests](test_large.py) |
@@ -248,6 +275,10 @@ For a prefix-distance test the proposed lag is an integer parameter. The dispatc
 
 [Build instructions and theorem dependencies](lean/README.md) use Lean 4.19.0 and the pinned Mathlib revision. [`Acceptance.check_array`](lean/Acceptance.lean) spells out the real-coordinate inequalities. [`Acceptance.original_array`](lean/Normalize.lean) proves the equivalent statement on the original dimensions, with the arithmetic promises after scaling. [`Acceptance.original_tight`](lean/TightArray.lean) now includes both waste promises, with each modulus independently allowed to use the small-waste condition or bar equality. [`Lines.bar_lower`](lean/BarBound.lean) proves the lower bound directly from a real-coordinate packing and the area equation. The equality case uses an entire product of projected vacancy classes, including at ties. Both sides quantify orientations. The arithmetical side uses eight natural numbers. The paper reduces the search to two signed cases using coprimality and modular inverses. [A separate Lean proof](lean/FullGrid.lean) gives the upper bound $wh$ and the necessary and sufficient arithmetic test for $wh$ with the original dimensions, ordered sides $a<b$ and $w,h>0$. It uses sampled lines for necessity and a balanced word for construction. [AxisChange](lean/AxisChange.lean) checks the two-axis implication from inclusion of profiles, the equivalence from equality, and the exact one-band height substitution with the orientation function fixed. [FixedSide](lean/FixedSide.lean) proves the equivalence with a bounded grid family when the normalized shorter side is fixed. This includes the required quantifier order on the original input and both implications. The cyclic parameter search, algorithmic complexity, the remaining strip proofs, the finite-list algorithm, eventual period and explicit template bound are outside Lean. The checked dependency reports use only `propext`, `Classical.choice` and `Quot.sound`.
 
+Three further independent automated reviews covered the sample bounds, the lower constructions and the implementation for short side three. The first checked the upper cases and flagged signed floor sums and transposed residues for replay. The second reproduced all 360 split outcomes and checked the exchange tables. The third checked the dispatch and grid limits and requested original-input tests, including empty boards after scaling. The repository tests cover those cases with the imported modules present. The verification routine takes a positive request even if the lower endpoint is zero.
+
+The test suite with the short-side-three additions passed 167 tests. [The geometry replay](test_side_three.py) checks 10,318 boards in the two new ranges, compares against a separate skyline recursion on small inputs and includes original dimensions with thousands of bits. [The sample tests](test_samples.py) compare against a separate optimization over line counts. [The Lean checks](lean/README.md#short-side-three) include real-coordinate upper exclusions, an exact theorem above the sharp threshold and exact optima for two infinite families just below it. The full algorithm, finite cases below the threshold and bit costs have written proofs.
+
 Three independent automated reviews examined the fixed-side proof, transfer implementation and template reduction separately. The proof review replayed 4,908 eligible extensions on 216 small boards and prompted explicit treatment of the compacted height and of the width threshold. The transfer review included 480,216 residue choices and the seven-versus-eight example. The template review checked the inverse on 96 axes and two finite sets of allocations. It led to clearer count semantics, the distinction between the two validators, a streaming search and the direct two-grid routine. An unbounded stress run of the earlier candidate search and a timed-out sweep are excluded from these counts. The replacement two-grid path has a regression with a 2,049-bit short side. These reviews cover their respective drafts. The regression tests check the distributed code.
 
 Separate fresh-context automated reviews examined the geometry, group equation, numerical thresholds, phase connections, sweeps, strip and side-two optima, array criterion and width savings. These were bounded reviews, with no claim of human refereeing. They prompted the following checks and corrections.
@@ -280,11 +311,11 @@ Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed cert
 
 ## Rebuild the papers
 
-Each [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
+Each [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
 
 ```sh
 set -e
-for paper in fixed-side pallet
+for paper in short-three fixed-side pallet
 do
   out=$(mktemp -d)
   tar -xzf "$paper-arxiv.tar.gz" -C "$out"
@@ -299,4 +330,4 @@ do
 done
 ```
 
-Both distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.
+All three distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.
