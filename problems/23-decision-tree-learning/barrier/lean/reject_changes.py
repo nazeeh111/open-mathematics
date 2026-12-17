@@ -65,5 +65,9 @@ if __name__ == "__main__":
     reject("PredicateAcceptance.lean", "7*Fintype.card", "10*Fintype.card", TYPE_ERROR)
     reject("PredicateAcceptance.lean", "(inputs i).card ≤ a",
            "(inputs i).card ≤ a+1", TYPE_ERROR)
+    reject("PredicateAcceptance.lean", "8*bad.card", "16*bad.card", TYPE_ERROR)
+    reject("WeightAcceptance.lean", "1/((a:ℝ)+2)", "1/((a:ℝ)+1)", TYPE_ERROR)
+    reject("WeightAcceptance.lean", "A.card ≤ (a+2)^t", "A.card ≤ (a+1)^t", TYPE_ERROR)
+    reject("WeightAcceptance.lean", "(P u).card = a ∧", "(P u).card = a+1 ∧", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))

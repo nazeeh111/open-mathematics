@@ -32,7 +32,7 @@ def run (pred : Fin c → Word m → Prop) (r : ℕ)
   search pred r oracle decode P z.1 z.2.1 <|> search pred r oracle decode P z.1 z.2.2
 
 def Statement (m n a r : ℕ) :=
-  ∃ (D : Type) (_inst : Fintype D) (q : ℕ), ∀ c ≤ m^3,
+  ∃ (D : Type) (samples : Fintype D) (q : ℕ), ∀ c ≤ m^3,
     ∀ (pred : Fin c → Word m → Prop) (inputs : Fin c → Finset (Fin m)),
       (∀ i, (inputs i).card ≤ a) →
       (∀ i x y, (∀ j ∈ inputs i, x j = y j) → pred i x → pred i y) →
@@ -41,6 +41,11 @@ def Statement (m n a r : ℕ) :=
       ((∃ x, ∀ i, pred i x) → ∀ d, ∃ t : UniformBarrier.Tree (Fin n),
         t.leaves ≤ n ∧ ∀ x, t.run x = oracle d x) ∧
       (∀ d t, (decode d t).length ≤ t.leaves*n) ∧
+      ((∃ x, ∀ i, pred i x) →
+        ∃ bad : Finset D, 8*bad.card ≤ @Fintype.card D samples ∧
+          ∀ d ∉ bad, ∀ t : UniformBarrier.Tree (Fin n), t.leaves ≤ n^r →
+            n*(univ.filter fun x => (t.run x != oracle d x) = true).card ≤ 2^n →
+            ∃ x ∈ decode d t, ∀ i, pred i x) ∧
       ∀ k, Nonempty (Fin (2^(q+k+k)) ≃ D × Fin (2^k) × Fin (2^k)) ∧
       ∀ (e : Fin (2^(q+k+k)) ≃ D × Fin (2^k) × Fin (2^k))
         (P : Fin (2^k) → Direct.Dialogue n),
@@ -60,7 +65,7 @@ theorem accepted (r : ℕ) :
   obtain ⟨m₀,every⟩ := Direct.Constraints.finite r
   refine ⟨m₀,?_⟩
   intro m big
-  obtain ⟨s,v,b,E,cal,_,⟨π⟩,all⟩ := every m big
+  obtain ⟨s,v,b,E,cal,code,⟨π⟩,all⟩ := every m big
   have pos : 0 < s.n := (Nat.zero_le _).trans_lt (cal.all 0 (Nat.zero_le _)).precision
   have ha : m ≤ s.a^3 := by
     rw [cal.arity,← pow_mul]
@@ -74,10 +79,22 @@ theorem accepted (r : ℕ) :
     exact few.trans (t.trans (Nat.pow_le_pow_right hp (by decide)))
   obtain ⟨⟨f⟩,ok⟩ := all π c fg pred inputs ⟨cap,uses⟩
   obtain ⟨balanced,small,limit,searchOK⟩ := ok f
-  refine ⟨Plan.oracle f,Plan.trials π f,balanced,small,?_,?_⟩
+  refine ⟨Plan.oracle f,Plan.trials π f,balanced,small,?_,?_,?_⟩
   · intro d t
     rw [limit]
     exact Nat.mul_le_mul_left _ cal.more
+  · intro sat
+    have bounds := cal.all c fg
+    refine ⟨_,Plan.bad E bounds code,?_⟩
+    intro d hd t size acc
+    have good : Plan.valid (s := s) E d := by
+      by_contra no
+      exact hd (mem_filter.mpr ⟨mem_univ _,no⟩)
+    have found := Plan.extract π f bounds (inputs := inputs) ⟨cap,uses⟩ sat d good t
+      ((Nat.mul_le_mul_left 4 size).trans cal.clock) acc
+    unfold Plan.investigate at found
+    obtain ⟨x,mem,ok⟩ := List.find?_isSome.mp found
+    exact ⟨x,mem,of_decide_eq_true ok⟩
   intro k
   obtain ⟨fair,two⟩ := searchOK k
   refine ⟨fair,?_⟩
