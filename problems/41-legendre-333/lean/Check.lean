@@ -9,6 +9,7 @@ import EraseAffine
 import ColumnAlign
 import Skew
 import SkewTransfer
+import EvenTransfer
 import OrbitTests
 
 /-! A downstream client. Re-instantiate the theorem without the
@@ -80,6 +81,8 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.Skew.noPair
 #print axioms Legendre.Skew.noReversing
 #print axioms Legendre.SkewTransfer.transfer
+#print axioms Legendre.EvenTransfer.inherit_corr
+#print axioms Legendre.EvenTransfer.transfer
 #print axioms Legendre.Remaining.criterion
 #print axioms Legendre.Remaining.count
 #print axioms Legendre.Remaining.reduced
