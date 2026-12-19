@@ -42,6 +42,7 @@ def modules():
         yield path, hashlib.sha256(source).hexdigest()
 
     yield from visit("Audit")
+    yield from visit("Sharp")
     if done != set(sources):
         raise ValueError(f"modules outside the audit graph {set(sources) - done}")
 

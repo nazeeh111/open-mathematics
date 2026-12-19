@@ -18,6 +18,26 @@ lake env lean SmallCases.lean
 
 The calculation was checked against the pinned mathlib revision in an existing Lean 4.19.0 package cache. All five printed axiom lists contain only `propext`, `Classical.choice` and `Quot.sound`.
 
+## The lower bound at every power of two
+
+[BinaryProfile.lean](BinaryProfile.lean) proves `binary_exact` and `lower_all_powers` in the complete strict model. For each k the first theorem computes the exact number of stable matchings of an explicit profile on $2^k$ couples. The second theorem gives the lower half of the conjecture. In particular `sixteen_witness` gives a strict profile with exactly 195,472 stable matchings. The construction and count are due to [Irving and Leather](https://doi.org/10.1137/0215048). The earlier [Left to Solve proof](https://github.com/lefttosolve2/open-math-agents/pull/19547) by ppleskov uses three families and a ratio induction to obtain the lower inequality. Its [source](https://github.com/lefttosolve2/open-math-agents/blob/d826301e94543f070ed0c0c4783f0546d2ac9162/proofs/IrvingLeather.irving_leather_pow_two.R2.H1.lean) records its reuse of the earlier reduction.
+
+Our proof uses the exact three-interval count. [BinaryIntervals.lean](BinaryIntervals.lean) proves that a choice using some but not all exchanges at the middle threshold forces every assigned rank into the middle two quarters. The first half, middle half and last half each admit two independent assignments of half the size. Each nonempty pairwise intersection admits four assignments of one quarter the size. Inclusion and exclusion gives `family_count` for all k. [BinaryProfile.lean](BinaryProfile.lean) realizes the words by permutations from women to men, proves complementary ranks and identifies stable matchings with the counted family via [CommonRounds.lean](CommonRounds.lean). Word labels can be any fixed enumeration.
+
+[LatinTransfer.lean](LatinTransfer.lean) proves an unsplit subset recurrence and a threshold test on each positive order under the complementary-rank condition. [DualBound.lean](DualBound.lean) proves forward domination, transposition, safe rejection by one coordinate and exact threshold recovery on finite families of nonnegative integer transfers. [BinaryCheck.lean](BinaryCheck.lean) states the remaining universal inequality in the ranking model and specializes the unsplit test at 195,473. The test is an equivalence. It has not been evaluated in Lean on every Latin square.
+
+Lean 4.19.0 and the pinned mathlib revision suffice. From this folder, in an initialized Lake environment, run the following commands in order.
+
+```sh
+set -eu
+for src in SmallCases CommonRounds DualBound LatinTransfer BinaryIntervals BinaryProfile BinaryCheck
+do
+  LEAN_PATH=. lake env lean -j1 -s 65536 -DwarningAsError=true -o "$src.olean" "$src.lean"
+done
+```
+
+The 19 December replay used the same seven sources in a separate folder with that mathlib cache. Each printed dependency list was a subset of `propext`, `Classical.choice` and `Quot.sound`. There are no admitted proofs, native oracle evaluations or assumed counting formulas in these files. The arbitrary-layer splitting theorem, orbit reductions and finite C++ search at sixteen remain outside Lean.
+
 ## Eight couples in the strict ranking model
 
 [EightCertificate.lean](EightCertificate.lean) proves `xor_exact` for the complete strict profile with the men ranking by increasing bitwise XOR and the women by decreasing bitwise XOR. It also proves `eight_lower`, the lower inequality in the original conjecture at exponent three. [EightRows.lean](EightRows.lean) checks each of the 268 rows from [Marked/Data.lean](Marked/Data.lean) by kernel reduction. Reading the eight entries as finite indices and writing them back must recover the original row. Injection on a finite set gives a permutation, the pair tests exclude blockers, and strictly increasing base-eight codes give distinctness.

@@ -20,3 +20,5 @@ import Direct.OverlapEdit
 import Direct.PoolLaw
 import Direct.PoolInfluence
 import Direct.StableTransfer
+import Direct.WeakFlat
+import Direct.WeakPacking
