@@ -18,6 +18,8 @@ A [Gaussian comparison](../gaussian-comparison/) supplies a [complete Lean proof
 
 A [four-choice comparison](../four-choice-kernel/) proves $T(T-3)(v_{4,T}-v_{4,T+1})>1/50$ by assigning a separate credit for every remaining slot at the forced boundary. Its [formal proof](lean/Prophet58/QuartComplete.lean) includes the corrected lower bound above the limiting value.
 
+The [uniform upper bound](../uniform-differences/) matches the dependence on $k$ and $T$ in the lower bound. The [Lean proof](lean/Prophet58/ScoreComplete.lean) of the upper bound is unconditional.
+
 The [two-choice difference theorem](../adjacent-differences/) identifies the coefficient of a single adjacent drop and locates strict local extrema after normalization.
 
 The [large-capacity limit](../gaussian-limit/) identifies the leading constant of the loss. It estimates weighted averages of the normalized horizon drops. Its [finite reduction](../gaussian-limit/anc/Check.lean) uses the same calibrated policy as the adjacent proof.

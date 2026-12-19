@@ -117,6 +117,20 @@ Import `Prophet58.QuartComplete`. The [direct statements](../../four-choice-kern
 * [RebateSpace](Prophet58/RebateSpace.lean) and [RebateTime](Prophet58/RebateTime.lean) control interpolation. [RebateMove](Prophet58/RebateMove.lean) handles transitions, [RebateCost](Prophet58/RebateCost.lean) bounds the terminal cost and [RebatePool](Prophet58/RebatePool.lean) charges the forced visits.
 * [RebateFinish](Prophet58/RebateFinish.lean) gives the long-horizon comparison. [QuartData](Prophet58/QuartData.lean) and [RebateData](Prophet58/RebateData.lean) check the finite and interpolation data in the kernel.
 
+## Upper bound for every capacity and horizon
+
+Import `Prophet58.ScoreComplete`. For all integers $1\le k\le T$, `IID.score_upper` gives
+
+$$
+v_{k,T}-v_{k,T+1}\le\frac{2}{T}\sqrt{\frac{k}{(T+1)(T+1-k)}} .
+$$
+
+The theorem `IID.score_seeded` permits an arbitrary independent random seed. Both statements are unconditional. The inequality gives an upper bound on the drop. See the [direct application](../../uniform-differences/anc/Check.lean), [paper](../../uniform-differences/bounds.pdf) and [verification record](../../uniform-differences/review.md).
+
+* [Score](Prophet58/Score.lean), [ScoreBeta](Prophet58/ScoreBeta.lean) and [ScoreBound](Prophet58/ScoreBound.lean) prove the Bellman and dilation comparisons at the actual optima.
+* [ScoreTails](Prophet58/ScoreTails.lean) uses a second perturbation to control the tail of the optimizing integrated quantile. [ScoreWeight](Prophet58/ScoreWeight.lean) converts this into a bound on the prophet reward.
+* [ScoreMoment](Prophet58/ScoreMoment.lean), [ScoreInitial](Prophet58/ScoreInitial.lean) and [ScoreSize](Prophet58/ScoreSize.lean) give and combine the scalar estimates. [ScoreComplete](Prophet58/ScoreComplete.lean) covers the single-rejection case and returns to the infima over laws.
+
 ## Local extrema at two choices
 
 Import `Prophet58.DifferencePeak`. With $b_n=n(n+1)(v_{2,n}-v_{2,n+1})$, `IID.normalized_extrema` proves $b_5<b_6>b_7>b_8<b_9$ and `IID.normalized_seed` permits any independent private seed. The bounds `IID.low8` and `IID.high6` place $b_8$ below $0.269$ and $b_6$ above $0.276$.

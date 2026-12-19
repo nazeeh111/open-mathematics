@@ -18,6 +18,14 @@ The [new proof](stopped-moment/) gives a strict lower bound on the longer-horizo
 
 The [verification record](monotonicity/review.md) distinguishes the analytic proof, exact computations, separate replays and [Lean results](monotonicity/lean/).
 
+The [matching upper bound](uniform-differences/bounds.pdf) gives the order of the decrease throughout the parameter range. With $N=T+1$, $M=N-k$ and $D=\sqrt{kM/N}$,
+
+$$
+\frac{23}{20000}<\frac{MT}{D}(v_{k,T}-v_{k,N})\le 2.
+$$
+
+The [Lean application](uniform-differences/anc/Check.lean) proves the **upper** inequality at every horizon and capacity. The lower inequality uses the general computer-assisted argument. A stopped martingale gives a limsup at most $1/\sqrt{2\pi}$ as $\min(k,M)\to\infty$. [LaTeX](uniform-differences/bounds.tex) · [Source archive](uniform-differences/arxiv.tar.gz) · [Reproduction](uniform-differences/) · [Verification](uniform-differences/review.md)
+
 When the numbers of selections and rejections both diverge, the [large-capacity paper](gaussian-limit/limit.pdf) gives a single leading constant. For $D=\sqrt{k(N-k)/N}\ge4$ the bounds are
 
 $$
