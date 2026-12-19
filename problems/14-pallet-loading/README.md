@@ -15,7 +15,7 @@
 | A finite basis for pallet loading with one tile side fixed | [PDF](fixed-side.pdf) · [LaTeX](fixed-side.tex) · [arXiv source bundle](fixed-side-arxiv.tar.gz) |
 | Uniform waste bounds and short certificates for pallet loading | [PDF](pallet.pdf) · [LaTeX](pallet.tex) · [arXiv source bundle](pallet-arxiv.tar.gz) |
 
-[Verification and limits](verification.md) · [Lean proofs](lean/) · [TOPP statement](https://topp.openproblem.net/p55)
+[Verification and limits](verification.md) · [Contributions and review](verification.md#contributions-and-review) · [Lean proofs](lean/) · [TOPP statement](https://topp.openproblem.net/p55)
 
 ## What can be decided or verified?
 

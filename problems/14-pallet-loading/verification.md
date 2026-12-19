@@ -384,7 +384,9 @@ Separate fresh-context automated reviews examined the geometry, group equation, 
 - The two-band review compared 235 small compact inputs with a skyline search. In 68 initial one-tile gaps the upper count fit 39 times and failed 29 times. Additional explicit candidates cover examples such as $24\times19$. None of the tests declares the upper count attainable from the bound alone.
 - These are finite cross-checks by separate automated reviewers. They do not supply completeness beyond the proved domains. Three earlier larger probes for the staggered test reached a search cap and are excluded from its decisions.
 
-Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. See [prior work](prior-work.md) for credits and the distinction from earlier results.
+## Contributions and review
+
+Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. This allocation of work applies to all four papers in this directory. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
 
 ## Rebuild the papers
 
