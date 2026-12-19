@@ -130,3 +130,7 @@ This checks the finite witness in a list model. It does not transfer that model 
 ## Cutoffs and support
 
 [PrefixCounts.lean](PrefixCounts.lean), [PrefixReach.lean](PrefixReach.lean) and [PrefixTotal.lean](PrefixTotal.lean) prove the individual cutoff inequality for first meetings in an arbitrary sequence of permutations. [PrefixFuture.lean](PrefixFuture.lean) proves the total and largest reach bounds under saturation. The [commands and scope](../prefix-verify.md#lean-4) distinguish these results from the written classification of equality.
+
+## Width and an unrestricted exponential bound
+
+[ProfileUpper.lean](ProfileUpper.lean) proves `IrvingLeather.RankHistory.strict_upper`, the bound $M(n)\le (581/200)^n$ in the complete strict model, via the first ratio for antichains proved in [RankRatio.lean](RankRatio.lean). This is an end-to-end formal upper bound at all orders. Its base exceeds the best bound in the [literature](../prior-work.md). The stronger result for exchange histories of width at most $n/5$ uses a separate finite computation. See [all seventeen modules and verification scope](../width-verify.md#lean-4).
