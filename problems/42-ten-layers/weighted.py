@@ -12,7 +12,8 @@ from suffix import window
 
 
 ROOT = Path(__file__).resolve().parent
-CASES = {"Weight51": ("fiftyone18", 5, 50), "Weight53": ("fiftythree18", 5, 52)}
+CASES = {"Weight49": ("fortynine18", 5, 48),
+         "Weight51": ("fiftyone18", 5, 50), "Weight53": ("fiftythree18", 5, 52)}
 
 
 def network(name):
@@ -155,6 +156,13 @@ def controls():
 
 def audit():
     controls()
+    r = network("fortynine18")
+    start = histogram(18, r[:5])
+    require(sorts(18, r) and len(start) == 322 and
+            len(failure_set(18, start, r[5:10])) == 15, "incorrect 49-error witness")
+    require(len(Weighted(18, 5, start, 48).relax) == 111, "wrong exception count")
+    for budget in (48, 49):
+        require(assignment(18, start, r[5:10], budget) == 49, "wrong fixed-prefix cost")
     a, b = network("fiftyone18"), network("fiftythree18")
     require(a[2:] == b[2:] and a[:2] != b[:2], "common layers")
     for q, cost, distribution in ((a, 51, (5, 18, 24, 4)), (b, 53, (5, 20, 24, 4))):

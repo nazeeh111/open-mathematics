@@ -17,6 +17,12 @@ HERE = Path(__file__).resolve().parent
 def diagrams(n, net, depth):
     """Return gate path lengths and possible slots with their truth tables."""
     require(sorts(n, net), "the fixed core must sort")
+    longest, slots = contact_slots(n, net, depth)
+    return longest, [slot[1:] for slot in slots]
+
+
+def contact_slots(n, net, depth):
+    """Insertion data, also valid if some inputs fail in the diagram alone."""
     gates = [e for row in net for e in row]
     m = len(gates)  # also the sentinel for a missing endpoint
     longest = [[0]*(m+1) for _ in range(m+1)]
@@ -54,7 +60,7 @@ def diagrams(n, net, depth):
             changed = state[:]
             changed[i] = 0
             bad = hit & errors(apply((gates[b:],), changed))
-            slots.append((a, b, low, high, hit, bad))
+            slots.append((i, a, b, low, high, hit, bad))
     return longest, slots
 
 

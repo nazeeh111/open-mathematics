@@ -65,6 +65,8 @@ import pinlast
 import pinpair
 import transfer
 import retiming
+import subdiagrams
+import cores
 import selection
 from projections import require
 from suffix import CASES, case, instance
@@ -255,7 +257,8 @@ def networks():
                              ("alternate18", 18, 11, 93), ("cyclic18", 18, 11, 97),
                              ("cells18", 18, 11, 95), ("twins18", 18, 11, 80),
                              ("seventy18", 18, 11, 90), ("fiftyone18", 18, 11, 88),
-                             ("fiftythree18", 18, 11, 88), ("late7", 12, 10, 47),
+                             ("fiftythree18", 18, 11, 88), ("fortynine18", 18, 11, 92),
+                             ("late7", 12, 10, 47),
                              ("pinpairs18", 18, 30, 144), ("late12", 12, 10, 49)):
         layers = transfer.network(name, n, d)
         require(sum(map(len, layers)) == size, "unexpected gate count")
@@ -309,7 +312,9 @@ def proofs(names=NAMES, progress=None):
 
 
 STAGES = {"basics": basics, "networks": networks, "openings": openings,
-          "census": third.main, "families": families, "images": images,
+          "insertions": subdiagrams.audit, "cores": cores.audit,
+          "census": third.main,
+          "families": families, "images": images,
           "marks": marks, "placements": placements.audit,
           "multiplicities": multiplicities.audit, "proofs": proofs}
 
