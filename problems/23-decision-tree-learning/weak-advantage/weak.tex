@@ -1,0 +1,1275 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage{microtype}
+\hypersetup{pdftitle={Weak prediction by decision trees under the uniform distribution},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={From small uniform advantage to approximate constraint satisfaction},
+ pdfkeywords={membership queries, decision trees, affine partitions, constraint satisfaction}}
+\setlength{\textwidth}{33pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\arc}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\ip}{\operatorname{IP}}
+\newcommand{\xor}{\mathbin{\oplus}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\title[Weak prediction by decision trees]{Weak prediction by decision trees
+under the uniform distribution}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 68R05}
+\keywords{Decision trees, membership queries, affine partitions, weak learning}
+
+\begin{document}
+\begin{abstract}
+Suppose a learner with membership queries to an unknown
+depth-$D$ Boolean decision tree returns an explicit tree
+in time $2^{O(D)}$ with uniform advantage
+$2^{-\lceil D/2^w\rceil}$, where
+$w=\lfloor\lceil\log_2 D\rceil^\sigma\rfloor$ and
+$1/2<\sigma<1$ is fixed and rational. For each fixed rational $1/2<\gamma<\sigma$
+we obtain a randomized algorithm on $m$ variables with
+alphabet size $A=2^{\lfloor\lceil\log_2 m\rceil^\gamma\rfloor}$.
+On satisfiable systems of binary constraints it finds
+an assignment satisfying a constant fraction in time
+$2^{O(m\log A/\log\log m)}$ times a polynomial in the
+input length. This extends Wang's fixed-error implication.
+The learner need only handle balanced targets in dimension
+$\Theta(D(\log D)^\eta)$ for any fixed rational $\eta>0$,
+even with a short formula supplied. Its output can partition the cube into affine
+subspaces and predict an affine function on each part.
+The same consequence follows from finding a short set
+of ordinary coordinates giving this advantage at a random
+input. The proof bounds the probability of missing
+many tests after affine conditioning. It uses inner
+products on disjoint blocks and a weighted expansion of
+the joint event. We also give a time and approximation
+tradeoff.
+\end{abstract}
+\maketitle
+
+\section{What a small advantage would imply}\label{sec:statement}
+
+Write $[r]=\{1,\ldots,r\}$ and take logarithms to base
+two. A decision tree tests individual bits and labels
+its leaves by bits. Its depth is its largest number of
+tests on a path. Its size is its number of leaves.
+The target $f$ is Boolean and the domain is the uniform
+cube $\{0,1\}^n$. We allow adaptive membership queries
+at arbitrary points. Advantage $\nu$ means error at
+most $1/2-\nu$. In sign notation this requires correlation
+at least $2\nu$.
+
+Blanc, Lange, Qiao and Tan~\cite[Open Problem~1]{blqt}
+ask for a proper learner polynomial in $n$, the target
+size bound $s$ and the reciprocal error. Their question
+allows larger explicit trees. Wang~\cite[Theorem~1.1
+and Appendix~B]{wang} gives a conditional obstruction
+under a randomized grid-clique hypothesis by taking
+error $1/s$. Wang also proves a separate result at
+any fixed error below $1/2$~\cite[Theorem~D.1]{wang}.
+That theorem gives an algorithm for approximately
+satisfying binary constraints. Here we strengthen
+the latter implication. The assumption needed to turn
+this implication into a lower bound remains separate
+from the grid-clique hypothesis.
+
+Fix rational constants
+\[
+ \tfrac12<\gamma<\sigma<1,\qquad \eta>0,\qquad 0<\alpha<1 .
+\]
+For a depth bound $D$ put
+\begin{equation}\label{eq:parameters}
+ k_D=\ceil{\log D},\quad
+ n=\ceil{D k_D^\eta},\quad w=\floor{k_D^\sigma},\quad
+ \nu=2^{-\ceil{D/2^w}} .
+\end{equation}
+All assertions about these parameters concern sufficiently
+large $D$. Consider two tasks with success probability
+at least $2/3$ on each target.
+\begin{enumerate}
+\item \emph{Global.} Return an explicit decision tree of
+advantage $\nu$. There is no size bound beyond the running time.
+\item \emph{Local.} At an independent uniform input $x$ return
+a set of at most $cD$ coordinates for any fixed $c\ge1$.
+With these coordinates fixed to their values in $x$, the
+uniform probability of the label $f(x)$ must be at least
+$1/2+\nu$. Success here is joint over $x$ and the coins.
+\end{enumerate}
+For the global task we also allow either of the following
+representations.
+\begin{itemize}
+\item A list of disjoint affine subspaces over $\FF_2$
+covering the cube, each given by linear equations and
+labeled by an affine function.
+\item A binary tree whose internal nodes evaluate arbitrary
+Boolean functions of at most $b_0$ affine forms, for any
+fixed $b_0\ge1$. The leaves can also have affine labels.
+\end{itemize}
+Forms are explicit coefficient vectors. Gates are given
+by truth tables. The parity decision tree
+case has $b_0=1$. The local task always uses coordinate pins.
+
+We impose all of the following promises on the targets.
+\begin{enumerate}
+\item An ordinary tree of depth at most $D$ computes $f$.
+The target is balanced. Every coordinate has influence
+at least $\alpha D/n$, where influence is the probability
+a flip changes the label. The sum of the influences is
+at most $D$, since every sensitive coordinate is tested
+on the path of that input.
+\item The learner may be given a list of at most
+$D\,2^w$ conjunctions of at most $w$ literals, with
+$f$ equal to their parity. At most $D/k_D^\delta$
+conjunctions hold on any input, for some fixed
+$\delta>0$ specified below. In particular the polynomial
+over $\FF_2$ has degree at most $w$.
+\end{enumerate}
+The list has at most $D^{1+o(1)}$ terms. The success
+guarantee with this information must hold for every valid
+supplied list. Giving the list makes
+evaluation immediate. The question concerns the cost
+of producing the required form of answer.
+
+For the source problem, let $m$ be the number of variables
+and $F$ the bit length of a system of binary constraints,
+with explicit relations. For sufficiently large $m$ set
+\begin{equation}\label{eq:source}
+ K=\ceil{\log m},\qquad A=2^{\floor{K^\gamma}},\qquad
+ P_0=\frac{m\log A}{\log K}.
+\end{equation}
+For bounded $m$ solve the instance exactly.
+The alphabet has at most $A$ values. There is no degree
+bound. A $\rho$-approximation here must find an assignment
+satisfying at least a fraction $\rho$ of the constraints
+on every satisfiable input, with probability at least $2/3$.
+It may report failure and returns only assignments verified
+at this threshold, on every input.
+
+\begin{theorem}\label{thm:main}
+One can take any rational
+\[
+           0<\delta<\min(\eta,\sigma-\gamma)/30 .
+\]
+If either task can be solved under the above promises
+in time $2^{O(D)}$, there is a $\rho$-approximation for
+some fixed $\rho>0$ in randomized time
+\begin{equation}\label{eq:time}
+                       2^{O(P_0)}\poly(F+1).
+\end{equation}
+If instead the time is effectively bounded by
+$2^{o(D\log\log D)}$, one obtains a
+$1/\ceil{\log K}^2$-approximation in time
+$2^{o(m\log A)}\poly(F+1)$.
+\end{theorem}
+
+A time bound counts bit operations including output.
+In the little-oh statement we require a computable
+envelope that can itself be used as a clock within the
+stated bound. In the first statement $s=2^D$ gives the
+usual polynomial time scale. Any fixed positive advantage,
+and even inverse-polynomial advantage in $D$, suffices
+as well. The first consequence gives one-sided distinction
+between satisfiable inputs and optimum at most $\rho/2$,
+just as in~\cite[Theorem~D.1]{wang}.
+
+\begin{corollary}\label{cor:conditional}
+If for some $\gamma$ as above and all sufficiently small
+constants $\rho>0$ the last distinction is impossible
+with one-sided error in time~\eqref{eq:time}, both tasks
+exclude $2^{O(D)}$ time. Under the separate assumption
+excluding one-sided time $2^{o(m\log A)}\poly(F+1)$ at
+optimum at most $1/(2\ceil{\log K}^2)$, the time exponent
+$D\log\log D$ is tight up to constants in the sense of
+excluding an effective little-oh improvement.
+\end{corollary}
+
+\begin{proof}
+The exclusions follow by verification. For the upper bound
+one can even learn an exact depth-$D$ tree in this dimension.
+Use the prefix search of~\cite[Lemma~F.2]{wang} with all
+partial assignments of size at most $D$. Their number is
+\[
+              \sum_{j=0}^{D}2^j\binom nj
+                  \le 2^{O(D\log(2+n/D))}.
+\]
+For completeness, take $O(2^{2D}(D+1)\log(n+2))$ uniform
+labeled samples. There are at most $(1+2n)^{2D+1}$ partial
+assignments of size at most $2D$. With probability at least
+$2/3$ the sample meets every such subcube, by the union
+bound. Compute feasibility in order of decreasing prefix
+length. Allow a constant if it fits the samples there,
+and at length below $D$ allow a split if both children
+are feasible. The target makes the empty prefix feasible.
+Any error of the resulting tree against a depth-$D$ target
+would occur throughout an intersection of two paths, which
+the sample meets. A path in the exact tree gives a local
+answer. This proves the upper bound without the list.
+\end{proof}
+
+\subsection{Proof strategy and prior work}
+Wang's fixed-error proof attaches independent bits to
+forbidden patterns. At a leaf, a surviving pattern can
+make the answer unpredictable. We attach an inner product
+to each \emph{marker} and take a union before adding the
+corresponding bit. This saves coordinates and prevents
+cancellation even when distinct patterns hold together.
+To bound the worst path length we arrange that many
+reports are necessary to initiate a full test, and limit
+how many reports can pass on any input.
+
+An affine cell can impose relations across all the
+private bits. We pay for exceptional blocks by the rank
+lost in projections. A weighted character estimate then
+controls the joint probability of avoiding many tests.
+An estimate with a fixed additive error would dominate
+the advantage in~\eqref{eq:parameters}. Wang's treatment
+of gates on parities in Appendix~T of~\cite{wang} is for
+a different error scale. Our proof uses his sampling
+and list method, the cyclic tests of~\cite{width,cert,over}
+with fixed slots as in~\cite{few}, and an addressed
+window as in~\cite{few,stable}. We give the details of the
+interactions needed at small advantage.
+
+\section{From constraints to positions}\label{sec:cover}
+
+We use Wang's construction~\cite[Sections~D.2 and D.4]{wang}
+with a relaxed mask test. Its purpose here is to give many
+simultaneous witnesses at \emph{distinct} positions.
+We can pad the alphabet to $[A]$ by duplicating values.
+Use distinct endpoints for every relation, viewing a
+repeated endpoint as a unary constraint with an ignored
+second variable. Return an arbitrary assignment if there
+are no constraints. An empty relation permits immediate
+failure. We handle all bounded values of $m$ by direct
+search. Put
+\begin{equation}\label{eq:b}
+ r=\floor{\log K},\quad R=2^{\floor{\delta r}},\qquad
+ b=16\ceil{\frac{\log A}{\log R}},\qquad
+ J=r^2.
+\end{equation}
+In particular $R=\Theta(K^\delta)$, $J=R^{o(1)}$ and
+$bR=o(K)$. All fixed rational powers in the construction are rounded
+by comparisons of integers.
+
+\subsection{Sampling}
+Let $M$ be the number of constraints and $d_v$ the number
+of occurrences of variable $v$. Use
+$\max(1,\ceil{md_v/M})$ copies of $v$. The number $k$
+of copies satisfies $m\le k\le 3m$. A random test selects
+a uniform constraint and then independent uniform copies
+of its two endpoints. Each particular copy is used with
+probability at most $1/m$.
+
+Use $N=1000mbR$ independent sampled tests. Keep separate
+indices for repetitions. There are $b$ positions per
+copy and $R$ markers per position. Write
+\[
+                       P=kb=\Theta(P_0).
+\]
+A marker consists of a position and one symbol of $[R]$.
+For a fixed code $E\colon[A]\to[R]^b$, chosen below,
+a mask specifies a subset of the symbols at each position.
+Its list at copy $v$ consists of the labels agreeing with
+the mask at $3b/4$ or more positions of $v$. Agreement
+means membership of the respective code symbol. In
+particular full and empty lists are available.
+
+\begin{lemma}\label{lem:sample}
+With probability $1-o(1)$ every copy occurs in at most
+$K^2$ sampled tests. Simultaneously for all masks, the
+sampled fraction of tests admitting a legal pair from the
+two lists differs from its probability under the sampling
+law by at most $1/8$.
+\end{lemma}
+\begin{proof}
+For the degree estimate use the binomial upper tail
+$(eN/(mK^2))^{K^2}$ and sum over at most $3m$ copies.
+For a given mask Hoeffding's inequality~\cite{hoeffding}
+bounds the failure probability by $2\exp(-N/32)$. There
+are at most $2^{3mbR}$ masks. The claimed simultaneous
+event follows. Check the degree limit and abort the trial
+if it fails. For bounded running time, draw uniform integers
+by rejection from the next power of two, aborting after
+$\ceil{4\log(2N)}$ attempts per draw. Coupling to uncapped
+draws loses $o(1)$ probability.
+\end{proof}
+
+\subsection{Redundant witnesses}
+Choose $E$ so that, for each integer $1\le u\le J$,
+any $b$ sets of size at most $u$ receive fewer than $16u$
+labels agreeing on at least $b/2$ positions. To see
+existence, draw independent uniform codewords. The
+probability for one word is at most $2^b(u/R)^{b/2}
+\le R^{-b/3}$ eventually. There are at most $R^{2ub}$
+choices of sets, and $A\le R^{b/16}$. Thus the expected
+number of witnesses to failure is at most
+\[
+             \sum_{u=1}^J R^{2ub}(R^{b/16-b/3})^{16u}
+                       =o(1).
+\]
+Even enumeration of all maps and all relevant lists
+takes $2^{o(m)}$ time since $bA\log R=m^{o(1)}$.
+Fix such a code before sampling.
+
+For each sampled test take all masks on its $2b$ positions.
+A pattern is the index of this test and such a mask.
+Keep a pattern $e$ if its relation admits no pair of
+labels agreeing on at least $3b/4$ positions \emph{at each
+endpoint}. Call such a pattern forbidden. Let $A_e$ be
+the set of markers outside its masks at these positions.
+Call them active in $e$, and call their positions active.
+Each $A_e$ is nonempty. A cover is a set of markers
+meeting every $A_e$. There are at most $N2^{2bR}=m^{1+o(1)}$
+patterns to inspect, using at most $A^2$ pairs per pattern.
+
+\begin{lemma}\label{lem:cover}
+A satisfying assignment supplies one selected marker
+per position and, for each forbidden pattern, more than
+$b/4$ of its selected markers belong to $A_e$.
+On the event of Lemma~\ref{lem:sample}, any cover of size
+at most $CP$, $1\le C=O(\log K)$, gives an assignment
+satisfying a fraction at least $c_0/C^2$ of the original
+constraints for an absolute $c_0>0$. Recovery takes
+polynomial time in $m+F$.
+\end{lemma}
+\begin{proof}
+Use the codewords of the satisfying labels at every copy.
+At one endpoint a forbidden pattern has fewer than
+$3b/4$ agreements. This proves the first assertion.
+
+Conversely let the cover itself specify the mask. Every
+sampled test admits a pair from its lists, since otherwise
+this mask on the two endpoints defines a missed pattern.
+Discard copies with more than $48Cb$ markers in the cover.
+There are at most $k/48\le m/16$ discarded copies.
+On the rest put $u=\ceil{192C}\le J$ eventually.
+Emptying the sets of size above $u$ removes at most
+$b/4$ positions per copy. All labels on the original
+list still agree in at least half the positions, so
+the original list has size less than $H=16u$.
+
+Apply the simultaneous estimate first using full lists on
+retained copies and empty lists elsewhere. At least
+$1-1/16-1/8=13/16$ of the sample avoids discarded copies.
+Then use the original lists on retained copies and empty
+lists elsewhere. At least $13/16$ of the sample admits
+a legal pair, hence the true probability is at least
+$11/16$. For each original variable take a uniform copy
+and then a uniform member of its list, choosing any label
+if empty. The endpoint choices are independent, so the
+expected fraction is at least $11/(16H^2)$. Fix the
+variables successively by conditional expectation, computing
+each remaining expectation by averaging over two explicit
+marginals. All rational calculations use polynomially many
+bits, for example by taking products of the bounded list
+sizes and copy counts as common denominators. One can
+take $c_0=1/(2\cdot(16\cdot193)^2)$.
+\end{proof}
+
+\section{A test with many slots and few successes}\label{sec:slots}
+
+We record the version of the cyclic test that we need.
+The rank method comes from Pabbaraju~\cite{pab}.
+We use the final batches in~\cite[Lemma~5.1]{over},
+with the names and fixed allocation of~\cite[Section~4.1]{few}.
+A proof is included to specify exactly which changes to
+a batch will be possible after conditioning.
+
+\begin{lemma}\label{lem:batch}
+For a sufficiently large power of two $a$, use $a$
+buckets of $a$ logical position bits and $a/8$ logical
+name bits each. Assign at most $a/1024$ distinct slots
+to each bucket. There are tests for these slots with
+the following properties.
+\begin{enumerate}
+\item At most one slot in the batch passes on any input.
+Testing a specified slot reads at most $1002a$ logical bits.
+\item There is an exceptional event of probability at most
+$a^{O(1)}2^{-3a/4}$ for independent fair logical bits.
+Outside this event one can force a specified slot to
+pass by changing only its own bucket, even if fewer
+than $a/1024$ of that bucket's bits, including name
+bits, must retain their original values.
+\item The data and the test for exceptionality can be
+computed in time $2^{O(a)}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+In each bucket read the positions cyclically. A start is
+high if every prefix of lengths $1$ through $a$ has at most
+a $1/64$ fraction of zeros. Inspect a start up to the
+first violation or a full turn. A bucket is eligible when
+at least $a/2$ starts are high. Fewer than $a/384$ zeros
+suffice. Indeed choose a violating interval for each nonhigh
+start, take a longest remaining one and delete those
+meeting it, and repeat. The chosen intervals are disjoint,
+their total length is at most $64$ times the number of
+zeros, and enlarging each by its length on both ends
+covers all the nonhigh starts.
+
+For each ordered pair of distinct buckets $i,j$ rank the
+positions in $i$ by a permutation $\pi_{ij}$ of $[a]$.
+We use ranks so that for each $i$ and each half-set $S$
+in $i$,
+\begin{equation}\label{eq:ranks}
+                \sum_{j\ne i}\min_{x\in S}\pi_{ij}(x)
+                       \le 5a .
+\end{equation}
+Here are details of the construction in~\cite[Section~4]{cert}.
+Start with weight one per half-set. For an outgoing order
+choose successive unused points hitting the greatest weight
+of still unhit sets. Each step hits at least half their
+remaining weight, by averaging. For a set whose first hit
+has zero-based rank $r'$, multiply its weight at the end of
+the order by $(3/2)^{r'}$. In the preceding weighted law
+the tail for $r'\ge h$ is at most $2^{-h}$. Thus
+\[
+  \EE (3/2)^{r'}\le
+       1+\sum_{h\ge1}\tfrac12(3/2)^{h-1}2^{-h}=2.
+\]
+The final total weight is at most $2^{2a}$. Since
+$(3/2)^2>2$, the sum of zero-based ranks of any one set
+is at most $4a$. This proves~\eqref{eq:ranks} and gives
+the bound also for larger sets. The weights have polynomial
+bit length.
+
+An eligible bucket $i$ with high set $S$ inspects in every
+$j\ne i$ the starts $y$ with
+$\pi_{ji}(y)\le\min_{x\in S}\pi_{ij}(x)$. It passes if none
+is high and at most $1000a$ distinct rival position bits
+are read. Cache reads and reject before exceeding the budget.
+Of any two eligible buckets, at least one must count a
+high start of the other or reject for overflow. This
+follows by comparing their two first ranks.
+
+Declare the batch exceptional if there is a high start
+anywhere or, for some $i$ and some hypothetical half-set
+in $i$, the prescribed rival inspections use more than
+$1000a$ distinct bits when allowed to finish. On a fixed
+prefix of length $h$, Markov's inequality applied to
+$16^{-\#\text{zeros}}$ bounds the probability of at most
+$h/64$ zeros by
+\[
+                  (16^{1/64}(1+1/16)/2)^h\le 2^{-3h/4}.
+\]
+A high start must meet the test at $h=a$. For overflow,
+the same disjoint-interval selection across rival circles
+gives disjoint inspection intervals of total length
+exceeding $1000a/3$. A fixed interval of length $h$ is
+reached from its start with probability at most
+$2^{-3(h-1)/4}$. These necessary prefix events are
+independent for disjoint intervals. For each $i$ sum over
+half-sets and disjoint choices, weighting the length sum
+by $2^{1/4}$ per unit and dropping the disjointness
+restriction on the resulting numerical sum. The bound is
+\[
+  2^{a-1000a/12}
+      \left(1+\sum_{h\ge1}2^{h/4-3(h-1)/4}\right)^{5a}
+        \le 2^{-60a}.
+\]
+The union bound proves the stated estimate. Enlarging a
+hypothetical high set only shrinks the prescribed set
+of starts. Thus off the exceptional event every change
+making one bucket eligible, leaving its rivals fixed,
+makes that bucket pass.
+
+Give each slot in its bucket a distinct binary name of
+length $a/8$ as in~\cite[Section~6]{cert}. Use two
+$\log(a/16)$-bit fields and concatenate the evaluations
+of their two binary linear forms at all arguments.
+Distinct names have distance at least $a/32$, since a
+nonzero form is balanced. Require distance at most $a/128$
+from the prescribed name in addition to bucket passage.
+This gives uniqueness. To force a slot set every changeable
+position there to one and every changeable name bit to its
+prescribed value. This proves the second assertion. The
+inspection budget gives $a+a/8+1000a\le1002a$, and the
+half-set enumerations give the time bound.
+\end{proof}
+
+\section{A bounded-depth target}\label{sec:build}
+
+For a Boolean block of $2t$ raw bits define the logical bit
+\[
+  \ip_t(y)=\bigoplus_{h=1}^t y_{h,0}y_{h,1}.
+\]
+Use separate blocks for all such bits. Put
+\begin{equation}\label{eq:hardware}
+  a=R^4,\quad B=R^5,\quad
+  T=\frac{a^2}{1024R}=\frac{R^7}{1024},\quad
+  p=\ceil{\log(K^2+1)},\quad t=20\ceil{\log K}.
+\end{equation}
+Here $t,p=o(R)$ and $T$ is integral eventually.
+
+\subsection{Two groupings}
+Group the $P$ positions into tournaments of capacity $B$,
+requiring the $2b$ positions of each sampled test to
+lie in distinct tournaments. Independently of this
+requirement, group the positions into batches of capacity
+$T$, with the same separation property. For capacity
+$U\in\{B,T\}$ greedy placement needs at most
+\[
+                 P/U+2bK^2+1\le 2P/U
+\]
+groups. Indeed at most $2bK^2$ positions conflict with a
+given position. Each batch uses Lemma~\ref{lem:batch},
+with at most $a/(1024R)$ positions assigned to slots in
+each bucket, one slot per position. In particular all
+$R$ markers of a position use the same slot.
+
+Use the following raw coordinates.
+\begin{enumerate}
+\item In each tournament give every pair of distinct
+markers a comparison bit indicating the winner. There
+are at most $BR$ markers in a tournament. Give each
+marker a private $p$-bit register naming an incident
+sampled test by its local index. Use zero and unused
+indices for invalid reports. Call all these comparison
+and register bits the primary coordinates.
+\item Use $\ip_t$ for each position bit and name bit in
+each batch. Let $X$ comprise the primary coordinates
+and all the raw coordinates of these slots.
+\item Each marker $v$ has a separate tag $z_v=\ip_t$
+on fresh raw coordinates.
+\end{enumerate}
+Every forbidden pattern $e$ at a test $i$ defines a
+gate $G_e(X)$ requiring all of the following.
+\begin{itemize}
+\item Every active marker beats every inactive marker in
+its tournament. Markers outside the test are inactive.
+There are no requirements between two active markers.
+\item Each active marker's register names $i$.
+\item The slot of each active position passes.
+\end{itemize}
+In particular the register records only a sampled test.
+Let
+\begin{equation}\label{eq:core}
+ U_v(X)=\bigvee_{e:\ v\in A_e}G_e(X),
+ \qquad H(X,z)=\bigoplus_v U_v(X) z_v .
+\end{equation}
+We regard $H$ as a function of raw bits. The union ensures
+that every active marker of every true gate contributes
+its tag exactly once. At most
+\begin{equation}\label{eq:tags}
+                     Q=2PR/T
+\end{equation}
+different $U_v$ are one on any input, by the slot limit.
+
+The domain of a sampled test consists of the comparisons
+incident to its markers, their registers and tags, and the
+\emph{whole} batches of its positions. It includes every
+coordinate needed to determine any gate at that test and
+all tags it can contribute. Fix any rational
+$\gamma+9\delta<\omega<\sigma$ and put $W=\floor{K^\omega}$.
+The number of raw coordinates of a domain is
+\begin{equation}\label{eq:cost}
+ O\big(b(BR^2+Rp+Rt+a^2t)\big)
+        =O(bt R^8)\le W .
+\end{equation}
+The full core uses
+\[
+ O\big(P(BR^2+Rp+Rt)+Pa^2t/T\big)
+                         =O(PR^7)=o(PK^\eta)
+\]
+coordinates. Two intersecting domains must use a common
+batch or tournament. Each domain meets at most
+$2b(B+T)K^2\le K^6$ domains, counting itself, for large
+$m$.
+
+\begin{lemma}\label{lem:yes}
+A satisfying source assignment implies an ordinary
+decision tree for $H$ of depth at most $C_1P$ for an
+absolute constant $C_1$.
+\end{lemma}
+\begin{proof}
+Use the selected markers from Lemma~\ref{lem:cover}.
+In each tournament play a knockout on its selected
+markers by successive comparisons. This takes at most $P$
+queries in all. Read each final winner's register and
+test its slot. Keep its report if valid and passing.
+This costs at most $(2P/B)(p+2004at)$ further queries.
+For a true forbidden gate, every selected active marker
+wins. Indeed there is just one selected marker at its
+position and no other active position from this test
+in its tournament. It reports this test. Thus the test
+of every true gate has more than $b/4$ reports.
+
+The winners have distinct positions, so at most $2P/T$
+reports pass. Retain only test indices with more than
+$b/4$ reports each. There are at most $8P/(bT)$ of them.
+For each, read its indicated comparisons, registers and
+tags and evaluate the $2b$ individual slot tests, without
+reading entire batches. The cost per retained index is
+\[
+             O\big(b(BR^2+Rp+Rt+at)\big)=O(bT).
+\]
+With these bits one can determine all true gates, take
+the unions and evaluate~\eqref{eq:core}. This is a
+worst-case bound, including arbitrary reports and
+inconsistent comparison outcomes. It specifies a
+decision tree by unrolling the queries. The constants
+are effective, for instance $C_1=10^8$ suffices for
+$p,t\le R$ and large $R$.
+\end{proof}
+
+\begin{lemma}\label{lem:list}
+Without a source assignment one can supply a parity of
+at most $2bRN2^W$ conjunctions of width at most $W$ for
+$H$, of which at most $Q$ hold at any input. Production
+takes $m^{1+o(1)}$ operations apart from polynomial
+factors for the input and indexing, after the code
+has been chosen.
+\end{lemma}
+\begin{proof}
+For each pair consisting of a test $i$ and a marker $v$
+there, list the assignments to its domain with $z_v=1$
+and at least one true forbidden gate at $i$ using $v$.
+Write one conjunction for each such assignment.
+At most one test can contribute at $v$ by the register.
+Within a test the assignments are disjoint for that
+marker. This gives the formula and the bound~\eqref{eq:tags}.
+Truth tables of size $2^W$ and enumeration of all patterns
+per test cost $m^{o(1)}$ factors by~\eqref{eq:cost}.
+The exceptional event in Lemma~\ref{lem:batch} is not
+needed to evaluate any test.
+\end{proof}
+
+\subsection{Regular inputs}
+Call a core input regular when at most $P/a^2$ of the
+batches are exceptional in the sense of Lemma~\ref{lem:batch}.
+On a regular input adding all the markers in such batches
+to a cover costs at most $PTR/a^2\le P$.
+Let $D=C_2P$ for any fixed positive integer $C_2$,
+to be chosen in Section~\ref{sec:window}. We will repeatedly
+use
+\begin{equation}\label{eq:economy}
+  k_D=K+O(\log K),\quad w\sim K^\sigma,\quad W=o(w),\quad
+  \log(1/\nu)=o\left(\frac{m}{K^{20}2^W}\right).
+\end{equation}
+Indeed $D=O(mK)$ and $w-W$ dominates $\log K$.
+
+\begin{lemma}\label{lem:exception}
+Under uniform raw bits, the probability of an irregular
+core input is at most $\exp(-\Omega(P/a))=o(\nu)$.
+\end{lemma}
+\begin{proof}
+Each independent logical bit has absolute sign mean
+$2^{-t}$, by multiplying over pairs. Thus every logical
+word in a batch has probability at most
+$(1+2^{-t})^{2a^2}\le2$ times its fair probability.
+The probability of exception is at most $2^{-a/2}$
+for large $a$. The batches are independent under uniform
+raw bits. With $j=\floor{P/a^2}+1$ the union bound gives
+\[
+          \binom{\floor{2P/T}}j 2^{-aj/2}
+             \le (2048eR\cdot2^{-a/2})^j
+             =\exp(-\Omega(P/a)).
+\]
+Use~\eqref{eq:economy} to compare this with $\nu$.
+Regularity is a condition on the actual input. We
+will only use this probability estimate before conditioning.
+\end{proof}
+
+\section{Control on affine subspaces}\label{sec:affine}
+
+A cell is a nonempty affine subspace with its uniform
+law. A coordinate projection is uniform on its image,
+since its nonempty fibers are translates of one subspace.
+Fixing coordinates within a cell changes its direction
+independently of the feasible values specified. A cell
+of codimension $c$ has an equation description with $c$
+rows. Thus fixing some coordinates to feasible values
+and projecting onto some remaining coordinates always
+gives codimension at most $c$ in those remaining coordinates.
+
+\begin{lemma}\label{lem:mark}
+Consider a cell of codimension at most $c$ on disjoint
+blocks of $2t$ coordinates each. One can mark at most
+$2c/t$ blocks so that after conditioning on any feasible
+values of their raw bits the following holds. For any
+nonempty set $S$ of unmarked blocks, the parity of the
+$\ip_t$ outputs on $S$ has absolute sign correlation at
+most
+\begin{equation}\label{eq:lambda}
+                   \lambda^{|S|},\qquad \lambda=2^{-t/2},
+\end{equation}
+with every affine function of the raw bits. The same
+marks work on every translate.
+\end{lemma}
+
+\begin{proof}
+For a set $U$ of blocks let $r(U)$ be the codimension
+of the projection of the given cell on $U$, among the
+$2t|U|$ coordinates. For disjoint $M,S$, the codimension
+on $S$ after fixing $M$ is
+\[
+                       r(M\cup S)-r(M).
+\]
+Indeed the dimension lost from the joint projection
+when passing to a fiber over $M$ is precisely the
+dimension on $M$, by rank-nullity. Start with $M$
+empty and add any nonempty disjoint $S$ when the
+increment is at least $t|S|/2$. Since $r(M)\le c$,
+each step preserves $t|M|/2\le r(M)\le c$. Stop when
+no such step exists. All decisions can depend only on
+the direction, with a fixed rule for ties.
+
+For clarity, on $2l$ bits every coefficient of the sign
+of $\ip_l$ in the normalized Walsh basis has absolute
+value $2^{-l}$. Each pair contributes $1/2$ in absolute
+value, by checking its four values. This is the usual
+inner product estimate, cf.~\cite[Theorem~A.1]{cs}.
+Multiplying by an affine sign preserves this bound.
+Summing on a cell defined by $d$ independent equations
+amounts to inserting a product of $d$ indicators, each
+a half-sum of one and an affine sign. Thus the absolute
+sum divided by the size of the full cube is at most
+$2^{-l}$. The absolute mean in the cell is at most
+$2^{d-l}$. If the affine prediction uses further
+coordinates, its sign averages to zero on every fiber of
+the projection to these $2l$ bits or it induces an affine
+sign on that projection. The latter extends by completing
+a basis. Apply the estimate with $l=t|S|$ and
+$d=r(M\cup S)-r(M)<l/2$ at termination.
+\end{proof}
+
+\begin{lemma}\label{lem:clock}
+On either family of blocks in the core, the marks in
+Lemma~\ref{lem:mark} can be found in time $2^{O(P+c)}$.
+\end{lemma}
+\begin{proof}
+There are at most $P K^{O(1)}$ blocks and one need only
+test candidate increments of size at most
+$\floor{2c/t}$. Use elimination to compute projection
+dimensions. For $c=0$ nothing is needed. With
+$u=\ceil{2(P+c)/t}$ and $M'$ blocks, enumerate all
+subsets if $M'\le 2u$. Otherwise the number to inspect
+per step is at most $(u+1)(eM'/u)^u$. Since
+$M'/u\le t K^{O(1)}$ and $t=\Theta(\log K)$, the
+claimed bound follows, including all iterations.
+\end{proof}
+
+\subsection{A product of softened tests}
+The remaining logical bits need not be independent.
+We give a bound useful even when the required correlation
+is much smaller than the error in a marginal probability.
+
+\begin{lemma}\label{lem:moment}
+Let disjoint requests prescribe words on sets of logical
+bits of sizes $\ell_j\le W$. Suppose that for every
+nonempty subset $S$ of their union the absolute mean of
+its parity sign is at most $\lambda^{|S|}$. If
+$(1+\lambda)^W\le3/2$ and $I_j$ indicates a match to
+the $j$th word, then
+\begin{equation}\label{eq:joint}
+        \EE\prod_j (1-I_j/2)\le
+                  \prod_j(1-2^{-\ell_j-2}).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Expand the word indicator as the product over its bits of
+one half times one plus the sign of agreement. In the
+factor $1-I_j/2$ the coefficient of the empty set is
+$1-2^{-\ell_j-1}$ and every nonempty coefficient has
+absolute value $2^{-\ell_j-1}$. Disjointness makes
+the degree of a product character the sum of the
+selected subset sizes. The triangle inequality thus bounds
+the absolute expectation by the product of the weighted
+sums of absolute coefficients. Each is
+\[
+ 1-2^{-\ell_j-1}+2^{-\ell_j-1}
+       \big((1+\lambda)^{\ell_j}-1\big)
+               \le 1-2^{-\ell_j-2}.
+\]
+This includes the empty request. In our application
+$\lambda\le K^{-10}$ and $W\le K$.
+\end{proof}
+
+\section{Recovering a cover from a prediction}\label{sec:extract}
+
+Set
+\[
+              L=\floor{m/K^{20}},\qquad
+                  \xi=\exp(-L2^{-W}/4)=o(\nu)
+\]
+by~\eqref{eq:economy}. A charged set of markers covers a
+pattern if it contains a member of $A_e$. A test is missed
+if it has any forbidden pattern still uncovered.
+
+\begin{lemma}\label{lem:pack}
+Given any charged set, in polynomial time in the explicit
+system either one can complete a cover by adding at most
+$P$ markers, or one can select $L$ missed tests with
+pairwise disjoint domains and one missed pattern in each.
+\end{lemma}
+\begin{proof}
+Take disjoint domains greedily. If fewer than $L$ are
+obtained in a maximal collection, there are at most
+$LK^6$ missed tests by~\eqref{eq:cost} and the intersection
+bound following it. Add all markers at the positions of
+these tests. This costs at most $2bRLK^6=o(P)$. It covers
+every remaining pattern since each $A_e$ is nonempty.
+\end{proof}
+
+\begin{proposition}\label{prop:cell}
+Let $\mathcal A$ be a cell on all core coordinates of
+codimension $c$. It has a refinement into affine cells
+chosen independently of any prediction. For every
+regular anchor in a refined cell $\mathcal B$, one can
+in time $2^{O(P+c)}$ either find a cover of size
+$O(P+c)$ or certify that for every affine label $g$,
+\begin{equation}\label{eq:bias}
+        \left|\EE_{\mathcal B}(-1)^{H+g}\right|\le\xi .
+\end{equation}
+Given the original equations and anchor one need only
+construct the cell of the refinement containing the
+anchor. An explicit system of extra redundant equations
+costs additional polynomial time in its description.
+\end{proposition}
+
+\begin{proof}
+First select two sets of marks.
+\begin{enumerate}
+\item Consider the tag coordinates conditional on \emph{all}
+of $X$. Apply Lemma~\ref{lem:mark} to their direction
+and charge the owners of the marked tags.
+\item Take the marginal on $X$, and there consider the
+slot coordinates conditional on all primary bits. Mark the
+corresponding logical blocks by Lemma~\ref{lem:mark}.
+\end{enumerate}
+Both conditional codimensions are at most $c$ and both
+sets of marks are independent of the conditioning values.
+Each set has at most $2c/t$ members. No tag values have
+been fixed by this procedure.
+
+The refinement fixes the raw coordinates of the marked
+slot blocks to all their possible values. Work in the
+part containing the given anchor. In its projection
+onto the primary coordinates choose pivots so that the
+other primary bits are independent and uniform. This
+uses at most $c$ pivots. Charge both markers at each
+pivot comparison and the owner of each pivot register
+bit. Conditional on the primary bits, the distribution
+of the remaining slots is exactly the one obtained by
+conditioning on the primary bits first and then the
+marked slot coordinates. Hence~\eqref{eq:lambda} applies
+to every subset of unmarked logical bits, for every
+feasible primary choice. This order of conditioning
+is essential to the pivot count.
+
+In each bucket with at least $a/1024$ marked logical
+bits, including name bits, charge all the markers of
+all slots there. They number at most
+$R\cdot a/(1024R)=a/1024$ per such bucket. In addition
+charge all markers in batches exceptional at the anchor.
+Regularity pays for the latter with at most $P$ markers.
+We have charged at most $2c+4c/t+P$ in total.
+
+Apply Lemma~\ref{lem:pack}. If it completes a cover,
+return it. Otherwise fix the $L$ patterns given by that
+lemma. For each of them we describe an event $E_j$.
+\begin{itemize}
+\item Prescribe the primary bits required by its gate.
+Every required comparison has an active endpoint and
+every required register has an active owner. They
+therefore contain no pivot bits. These prescriptions
+are consistent since each comparison is between an
+active and an inactive marker.
+\item In each batch with a required slot, keep the logical
+bits at their anchor values except for the changes in
+Lemma~\ref{lem:batch} forcing that slot. This is possible
+because its bucket is below the marking threshold, its
+batch is regular at the anchor, and distinct positions
+of this test lie in distinct batches. Prescribe the
+resulting word on all unmarked logical bits of these
+batches. The marked bits are already correct in
+$\mathcal B$.
+\end{itemize}
+Thus $E_j$ prescribes $d_j$ free primary bits and
+$\ell_j$ unmarked logical bits with $d_j+\ell_j\le W$.
+Across $j$ the prescribed coordinates are disjoint.
+The word for each event can be chosen once from the
+anchor, independently of subsequent conditioning.
+
+Fix $X$ throughout $\mathcal B$ at any feasible value.
+Every matched event forces its gate and contributes
+at least one unmarked tag, since every owner of a marked
+tag was charged. These tags are distinct for the matched
+events. Even if other gates are true, the unions
+in~\eqref{eq:core} keep all these tags. Condition also
+on the marked tag coordinates. The remaining unmarked
+tags with $U_v=1$ form a set of size at least
+$\sum_j\one_{E_j}$. For a nonempty set apply
+Lemma~\ref{lem:mark} to its parity and the residual affine
+label. Use the trivial bound one for the empty set.
+Averaging first over the marked tag coordinates gives
+\[
+       \left|\EE_{\mathcal B}[(-1)^{H+g}\mid X]\right|
+        \le 2^{-\sum_j\one_{E_j}}
+        =\prod_j(1-\one_{E_j}/2).
+\]
+Here we only used $\lambda\le1/2$ for the tags.
+
+Given the primary bits, apply Lemma~\ref{lem:moment}
+to the events whose primary requests hold. The product
+bound for those events is
+$\prod_{j:\,\text{primary match}}(1-2^{-\ell_j-2})$.
+The free primary bits are independent, so averaging this
+last expression gives
+\[
+        \prod_{j=1}^L(1-2^{-d_j-\ell_j-2})
+                    \le \exp(-L2^{-W}/4).
+\]
+This proves~\eqref{eq:bias}. The rank and packing searches,
+the regularity check and the construction of the charges
+have the asserted cost by Lemmas~\ref{lem:batch}
+and~\ref{lem:clock}.
+\end{proof}
+
+\begin{proposition}\label{prop:pins}
+For a regular anchor, pin $c$ ordinary core coordinates
+to their anchor values. If the absolute mean of the
+sign of $H$ on this subcube exceeds $\xi$, one can
+obtain a cover of size $O(P+c)$ in time $2^{O(P+c)}$.
+\end{proposition}
+\begin{proof}
+Here we must keep the mean on the original subcube.
+Charge the endpoints of pinned comparisons, the owners
+of pinned register bits and every tag owner with even
+one raw pin in its block. Count a logical slot bit as
+marked if any of its raw bits is pinned. Charge the
+buckets meeting the same marking threshold as before
+and all batches exceptional at the anchor.
+
+If packing gives $L$ disjoint missed patterns, perform
+the same forcing for each. In the affected batches set
+every remaining raw bit of the marked blocks to its
+anchor value, as part of that event. Realize the
+requested unmarked logical outputs by any fixed raw
+preimages. Prescribe the necessary primary bits.
+This event uses at most $W$ free raw bits, since we
+counted entire batches in the domains. Under the stated
+pins, these events are independent across the $L$ tests
+and have probability at least $2^{-W}$ each.
+Conditioning on $X$ and the touched tags leaves every
+untouched tag independent with absolute sign mean
+$2^{-t}$. Each matched event contributes a distinct
+such tag. The absolute mean is at most
+$(1-2^{-W}/2)^L\le\xi$, a contradiction. Thus packing
+completes the cover.
+\end{proof}
+
+\section{Balance and large influences}\label{sec:window}
+
+Choose a rational $\alpha<\beta<1$ and a fixed integer
+$C_2>2C_1/(1-\beta)$. Use $D=C_2P$ and~\eqref{eq:parameters}.
+Reserve $h=(\ceil{\eta}+2)\ceil{\log k_D}+3$ address bits and two
+bits $u_0,u_1$. Put the remaining $M'=n-h-2$ bits
+on a circle in public order. For address value
+$j\in\{0,\ldots,2^h-1\}$ use the window of
+$v=\floor{\beta D}$ consecutive bits beginning at
+$\floor{jM'/2^h}$, with positions numbered from zero.
+
+Choose two fixed disjoint intervals of data bits each
+long enough for all raw coordinates of $H$, beginning
+at zero and $\floor{M'/2}$. Every window misses at
+least one of them since both the interval length and
+$v$ are $o(M')$. Use the first missed interval in a
+fixed order for the core, writing $H_j$ for the resulting
+copy. As in~\cite{few,stable}, form
+\begin{equation}\label{eq:window}
+ f=(\text{parity of the window})\xor
+         u_{\text{parity of the address}}\xor H_j .
+\end{equation}
+
+\begin{lemma}\label{lem:wrap}
+For every satisfying source instance the constructed
+target meets all promises in Section~\ref{sec:statement}.
+Its formula and oracle require no satisfying assignment.
+The probability that either candidate interval of a
+uniform input gives an irregular core is $o(\nu)$.
+\end{lemma}
+\begin{proof}
+The depth bound follows from Lemma~\ref{lem:yes} and
+$h+v+1+C_1P\le D$. The selected $u$ bit makes the target
+balanced. Both $u$ bits have influence $1/2$, as does
+each address bit since its flip exchanges independent
+$u$ bits. For each data bit, the fraction of windows
+containing it is at least $v/M'-2^{-h}$ by counting
+equally spaced points in a half-open circular interval of
+length $v$. Each such address gives influence one
+conditionally, since the core avoids the window. Here $2^{-h}=o(k_D^{-\eta})$ and $v/M'\sim\beta k_D^{-\eta}$.
+This gives at least $\alpha D/n$ for large $D$.
+
+For each address, append its literals to each core term
+from Lemma~\ref{lem:list} and to the term giving the
+selected $u$ bit. Split the window into pieces of length
+at most $\floor{w/2}$ and list the odd words on each
+piece with the same address literals. Each conjunction
+has width at most $w$, because $h+W=o(w)$.
+The number is at most
+\[
+         2^h\left(2bRN2^W+1+
+             \ceil{v/\floor{w/2}}2^{\floor{w/2}}\right)
+                         \le D2^w
+\]
+eventually since $2^h$ and $bRN/D$ are polynomial in $K$.
+At most one address contributes and the number of
+simultaneous matches is at most
+\[
+         Q+1+\ceil{v/\floor{w/2}}
+             =O(P/R^6+D/w)=o(D/k_D^\delta).
+\]
+The final assertion follows by applying
+Lemma~\ref{lem:exception} twice.
+\end{proof}
+
+\section{From an explicit answer to an assignment}\label{sec:end}
+
+\subsection{The global output}
+
+\begin{lemma}\label{lem:leaf}
+Fix all address bits and all data outside the selected
+core, including $u_0,u_1$. On this uniform core let
+an explicit global hypothesis of description length
+at most $S$ be given. There is a partition into affine
+cells with affine predictions, locatable at any input
+in time polynomial in $S+n$. Except on mass at most
+$2^{-P}$ the cells have codimension
+$O(P+\log(S+2))$.
+\end{lemma}
+\begin{proof}
+For an affine partition intersect the parts with the
+slice. A nonempty cell of codimension $d$ has conditional
+mass $2^{-d}$, so sum this bound over at most $S$
+parts, taking $d\ge P+\ceil{\log(S+2)}$.
+
+For a tree, maintain all affine answers revealed along the
+path, initially none. If the next branch is determined
+on the current cell, follow it without any refinement.
+Otherwise reveal the values of all the forms of this
+node. They are jointly uniform on some affine image of
+size at most $2^{b_0}$. Thus either prescribed outcome has
+conditional probability at most $1-2^{-b_0}$. The new
+cell has codimension increased by at most $b_0$. Whether
+a branch is determined can be tested by elimination
+on the at most $2^{b_0}$ possible tuples.
+
+For a fixed leaf path, the probability of following it
+and encountering at least $u$ such revelations is at most
+$(1-2^{-b_0})^u$. Indeed, after any matching transcript,
+follow the determined branches until the next revelation
+or termination. At a revelation the matching outcome
+has the indicated upper probability, and one can induct
+on the remaining count for each possible matching tuple.
+Take $u=\ceil{2^{b_0}(P+\log(S+2))}$ and sum over at
+most $S$ leaves. This bounds the tail by $2^{-P}$.
+Each complete transcript defines an affine cell since
+the decision to reveal uses only the preceding transcript.
+The number of transcripts need not be enumerated.
+\end{proof}
+
+\begin{proposition}\label{prop:global}
+From a valid global answer of advantage $\nu$ and length
+at most $S$, with probability $1-o(1)$ one can find a
+cover of size $O(P+\log(S+2))$ in time
+$2^{O(P+\log(S+2))}\poly(F+1)$.
+\end{proposition}
+\begin{proof}
+First partition by the slice in Lemma~\ref{lem:leaf}.
+The address determines which bits are fixed. The target
+on each slice is $H$ up to a constant and the remaining
+bits are uniform. Add that constant to the prediction.
+Apply the lemma and refine the cells under its codimension
+cutoff by Proposition~\ref{prop:cell}. This is a partition
+because the marked blocks are fixed by the original
+cell, independently of the anchor.
+
+Call a refined cell useful if it contains a regular core
+anchor and its absolute sign correlation exceeds $\xi$.
+The total signed correlation is at least $2\nu$. Cells
+outside the cutoff have total mass at most $2^{-P}$,
+and cells with no regular anchor have total mass $o(\nu)$
+by Lemma~\ref{lem:wrap}. Other cells that are not useful
+contribute at most $\xi$ in total. Consequently the
+useful cells have mass at least $2\nu-o(\nu)$. Discarding
+irregular anchors inside them leaves at least $\nu$
+for large $m$. On every such input Proposition~\ref{prop:cell}
+returns a cover, irrespective of which regular anchor in
+the cell was used.
+
+Take $\ceil{P/\nu}$ independent uniform inputs after
+the learner has returned. For each locate the cell and
+try the extraction, skipping inputs beyond the cutoff.
+The probability of missing all the indicated inputs
+is at most $\exp(-P)$. We never estimate the conditional
+correlations. The number of attempts is $2^{o(P)}$ by
+\eqref{eq:economy}, so the time bound follows.
+\end{proof}
+
+\subsection{The local output}
+
+\begin{proposition}\label{prop:local}
+Suppose the two candidate intervals are regular at an
+anchor. From any successful local answer at this anchor
+one can recover a cover of size $O(P)$ in time
+$2^{O(P)}\poly(F+1)$.
+\end{proposition}
+\begin{proof}
+Condition on the given pins. The absolute target sign
+mean is at least $2\nu$. Average over the compatible
+address completions. At least one gives absolute mean
+at least $2\nu$. At that address the selected $u$ bit
+and every window bit must be pinned, since otherwise
+a free independent bit in the parity would give mean
+zero. All bits outside the selected core now contribute
+only a constant or have no effect. Thus the projected
+pins leave absolute mean at least $2\nu$ for $H$ and
+still agree with this core's anchor. Use
+Proposition~\ref{prop:pins}, since $2\nu>\xi$. Try all
+compatible addresses and check the covers explicitly.
+There are only $2^h$ addresses. This argument uses
+regularity at both candidate intervals even if the
+learner selected its pins from the entire anchor.
+\end{proof}
+
+\subsection{Running times and success}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Sample as in Section~\ref{sec:cover}, construct
+\eqref{eq:window} and simulate the algorithm. Answer
+each query by evaluating the supplied parity formula at
+exactly the point requested. This agrees with a single
+fixed oracle on every transcript, including repeated
+and adaptive queries. For a local call generate its
+uniform input independently of the reduction and
+learner randomness. For a global call the fresh
+extraction inputs are independent of the learning run.
+A satisfying source assignment is used only in proving
+the target promise.
+
+Let the algorithm's clock be at most $2^{q(D)}$. Stop it
+at this bound on every instance, including on failed
+promises. Check syntax and stop any malformed traversal
+or extraction at its stated budget. A partition with
+overlaps or missing points need not be recognized
+globally, since only verified source assignments can be
+returned. In the analysis of success the answer is valid.
+In particular $\log(S+2)\le q(D)+2$ after increasing
+the clock by a constant if needed. All auxiliary searches
+may use the explicit counts of the preceding sections.
+
+For a satisfiable instance Lemma~\ref{lem:sample} holds
+with probability $1-o(1)$. Conditional on its good
+draws the learner succeeds with probability at least
+$2/3$. For the global case use
+Proposition~\ref{prop:global} on success. For the
+local case the probability of an irregular interval is
+$o(\nu)$ before conditioning on success, so the joint
+probability of success and regularity is at least
+$2/3-o(1)$. Proposition~\ref{prop:local} then applies.
+In both cases the cover size is at most $CP$ for
+\begin{equation}\label{eq:allowance}
+                C=O(1+q(D)/P),\qquad C\ge1 ,
+\end{equation}
+and the time is at most
+$2^{O(P+q(D))}\poly(F+1)$. This includes construction,
+evaluation of all membership queries, all output
+processing and rounding. For rounding one can use the
+actual cover size divided by $P$, or one if larger
+than that ratio. Abort when the required position-list
+bound exceeds $J$.
+
+If $q(D)=O(D)$ then $C=O(1)$ and Lemma~\ref{lem:cover}
+gives a fixed positive fraction in the time~\eqref{eq:time}.
+If $q(D)=o(D\log\log D)$ then $C=o(\log K)$ since
+$D=\Theta(P_0)$. The guaranteed fraction $c_0/C^2$
+exceeds $1/\ceil{\log K}^2$ eventually, and
+$P+q(D)=o(m\log A)$. Verify each proposed assignment
+on all original constraints before output. Two
+independent trials with the better verified result
+raise $2/3-o(1)$ above $2/3$. Finitely many small
+sizes in either statement can be covered by enumeration.
+\end{proof}
+
+\section{Scope}
+
+The reduction uses the error criterion on the full
+uniform cube. A learner's output can be much larger than
+the realizing tree. In the local conclusion the bound
+concerns pins at a random anchor. Refining arbitrary
+affine constraints chosen for that anchor could change the
+mean being certified, so we have made the affine extension
+only for the global problem. The two running time exclusions
+in Corollary~\ref{cor:conditional} depend on different
+approximation thresholds. Neither follows here from the
+exact grid-clique hypothesis. Proving Wang's grid-clique
+implication at fixed error remains a separate question.
+
+\begin{thebibliography}{99}
+
+\bibitem{width}
+N.~Abdul-Hadi, \emph{A sharp width threshold for uniform proper
+learning},
+\href{https://github.com/nazeeh111/open-mathematics/blob/d9a15e0c3c240cd77828ae7b95c18c02fb305dbe/problems/23-decision-tree-learning/quadratic/quadratic.pdf}{manuscript}, 2026.
+
+\bibitem{cert}
+N.~Abdul-Hadi, \emph{Short certificates and the cost of learning
+balanced decision trees},
+\href{https://github.com/nazeeh111/open-mathematics/blob/0eaf1389aff8e28a5dd7e18623be5b6fb75ebeeb/problems/23-decision-tree-learning/normal/normal.pdf}{manuscript}, 2026.
+
+\bibitem{over}
+N.~Abdul-Hadi, \emph{Learning decision trees from overlapping terms},
+\href{https://github.com/nazeeh111/open-mathematics/blob/a9d5aa6cce691137d32dd3cbd229a9c789f1ed65/problems/23-decision-tree-learning/bounded-overlap/overlap.pdf}{manuscript}, 2026.
+
+\bibitem{few}
+N.~Abdul-Hadi, \emph{Uniform proper learning with few
+relevant variables},
+\href{https://github.com/nazeeh111/open-mathematics/blob/3ed28939e3ecca5d65ebdf158c7792ee1288ce85/problems/23-decision-tree-learning/few-inputs/few.pdf}{manuscript}, 2026.
+
+\bibitem{stable}
+N.~Abdul-Hadi, \emph{Learning decision trees near maximum influence},
+\href{https://github.com/nazeeh111/open-mathematics/blob/47680e4fc674373a6fa3e4a3c187f17dc7744b5f/problems/23-decision-tree-learning/stability/stability.pdf}{manuscript}, 2026.
+
+\bibitem{blqt}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Open problem: Properly learning decision trees in polynomial time?}
+\href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{COLT 2022,
+PMLR \textbf{178}}, 5619--5623.
+
+\bibitem{cs}
+G.~Cohen and I.~Shinkar, \emph{The complexity of DNF of parities},
+\href{https://eccc.weizmann.ac.il/report/2014/099/download/}{ECCC
+TR14-099}, 2014.
+
+\bibitem{hoeffding}
+W.~Hoeffding, \emph{Probability inequalities for sums of
+bounded random variables},
+\href{https://doi.org/10.1080/01621459.1963.10500830}{J. Amer. Statist. Assoc.
+\textbf{58}} (1963), no.~301, 13--30.
+
+\bibitem{pab}
+C.~Pabbaraju, \emph{Optimal unambiguous DNFs and Alon--Saks--Seymour},
+\arc{2608.02533v2}, 2026.
+
+\bibitem{wang}
+M.~Wang, \emph{The cost of returning a decision tree under the
+uniform distribution},
+\href{https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf}{preprint}, 14 December 2026, revised 15 December 2026.
+\end{thebibliography}
+\end{document}
