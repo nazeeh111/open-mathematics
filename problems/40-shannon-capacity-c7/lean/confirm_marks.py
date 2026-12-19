@@ -126,10 +126,13 @@ def main():
     versions.add_argument('--quartets',action='store_true',help='revised four-entry products')
     versions.add_argument('--ports',action='store_true',help='revised five-letter inputs')
     versions.add_argument('--prices',action='store_true',help='revised policies and prices')
+    versions.add_argument('--branches',action='store_true',help='new inputs in selected subtrees')
+    versions.add_argument('--shapes',action='store_true',help='different tree shapes')
+    versions.add_argument('--products',action='store_true',help='selected unions and new assignments')
     opt=p.parse_args()
     out=opt.out.resolve()
     out.mkdir(parents=True,exist_ok=True)
-    thresholds={'prices':3258851982145,'ports':3258851888019,'quartets':3258851873685,
+    thresholds={'products':3258852018161,'shapes':3258852007389,'branches':3258852000221,'prices':3258851982145,'ports':3258851888019,'quartets':3258851873685,
                 'inner':3258851396575,'select':3258851323302,
                 'tuned':3258851288707,'both':3258850451860}
     prefix=next((name for name in thresholds if getattr(opt,name)),'labels')

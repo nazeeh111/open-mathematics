@@ -371,6 +371,9 @@ def run():
         aux=dict(doc['auxiliary'],atoms={c:[keys.index(c)] for c in keys})
         frames=systems(aux,covers,signatures)
     else:frames=systems(doc['auxiliary'],cubes,stats)
+    if 'refinement' in plan:
+        from signed import measured
+        frames=measured(plan,frames)
     dims=set(physical.values())
     sizes=extras(plan,doc,frames)
     revised=closed_books(doc,plan,frames,sizes,books,edits)

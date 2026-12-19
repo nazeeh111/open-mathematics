@@ -28,10 +28,11 @@ ROOT = Path(__file__).resolve().parent
 
 def setup(seed, fixed=False):
     global doc, rows, size, S, extras, ks, ini, types, base, grammar, internal
-    global revised, plates, types_allowed
+    global revised, plates, types_allowed, refinement
     doc = sc.inputs()
     revised = seed.get('quartets', 0)
     plates = seed.get('atoms')
+    refinement = seed.get("refinement")
     if revised not in (0,2):
         raise ValueError('unknown product tables')
     prepared = sc.prepare(doc, True)
@@ -46,6 +47,9 @@ def setup(seed, fixed=False):
     if plates is not None:
         from bilateral import joint_frames
         new = joint_frames(doc, seed)
+        if refinement is not None:
+            from leafdag import refined
+            new = refined(seed, new)
         if not all(rows.frames[k][0] <= new[k][0] for k in new):
             raise ValueError("missing input comparisons")
         rows.frames = new
@@ -567,6 +571,8 @@ def proposal(raw, order=None):
         trial["quartets"] = revised
     if plates is not None:
         trial["atoms"] = plates
+    if refinement is not None:
+        trial["refinement"] = refinement
     return trial
 
 
@@ -677,6 +683,7 @@ def run():
         ROOT / "labels-plan.json",
         ROOT / "search.py",
         ROOT / "bilateral.py",
+        ROOT / "leafdag.py",
         ROOT.parent / "marks" / "raw.py",
         ROOT.parent / "marks" / "ingredients.json.gz",
         Path(__file__),

@@ -120,7 +120,7 @@ def entries(which):
             "All mathematical data are included as text. See NOTICE.md for provenance.\n").encode()
     if which == 'matching':
         for name in ['geometry.tex','construction.tex','count.tex','arrays.tex',
-                     'integer.tex','reassign.tex','quartets.tex','references.tex']:
+                     'integer.tex','reassign.tex','quartets.tex','refinement.tex','references.tex']:
             yield name,(target/name).read_bytes()
         for name in ['check.py','plan.json','totals.json','slots.py','slots.json',
                      'slots-plan.json','slots-totals.json','labels.py',
@@ -128,7 +128,10 @@ def entries(which):
                      'both-plan.json','both-totals.json','tuned-plan.json','tuned-totals.json',
                      'select-plan.json','select-totals.json','inner-plan.json','inner-totals.json',
                      'quartets-plan.json','quartets-totals.json','ports-plan.json',
-                     'ports-totals.json','prices-plan.json','prices-totals.json']:
+                     'ports-totals.json','prices-plan.json','prices-totals.json',
+                     'branches-plan.json','branches-totals.json','shapes-plan.json',
+                     'shapes-totals.json','products-plan.json','products-totals.json',
+                     'leafdag.py']:
             yield 'anc/matching/'+name,(target/name).read_bytes()
         for name in ['program.py','raw.py','geometry.py','weights.py','groups.py',
                      'flow.py','grid.py','backwards.py','comparisons.json','NOTICE.md']:
@@ -142,7 +145,7 @@ def entries(which):
                      'audit/bilateral.py','audit/bilateral.c','audit/spread.py','audit/examples.py',
                      'audit/tree_test.py','audit/quartets.py','data/liu.json',
                      'audit/december.py','audit/december.json','audit/du.py',
-                     'audit/reconstruct.py','fetch.py','sources.json',
+                     'audit/reconstruct.py','audit/signed.py','audit/branches.py','fetch.py','sources.json',
                      'audit/allpairs.c']:
             body=(ROOT/name).read_bytes()
             if name not in ('audit/expanded.py','audit/spread.py'):
@@ -184,12 +187,23 @@ def entries(which):
             "python3 -B matching/bilateral.py --prices\n"
             "python3 -IB audit/bilateral.py ./allpairs ./bilateral matching/prices-plan.json matching/prices-totals.json\n"
             "python3 -IB audit/spread.py --plan matching/prices-plan.json --claim matching/prices-totals.json\n\n"
+            "Run these commands for the three certificates in Section 9.\n"
+            "python3 -B matching/bilateral.py --branches\n"
+            "python3 -IB audit/bilateral.py ./allpairs ./bilateral matching/branches-plan.json matching/branches-totals.json\n"
+            "python3 -IB audit/spread.py --plan matching/branches-plan.json --claim matching/branches-totals.json\n\n"
+            "python3 -B matching/bilateral.py --shapes\n"
+            "python3 -IB audit/bilateral.py ./allpairs ./bilateral matching/shapes-plan.json matching/shapes-totals.json\n"
+            "python3 -IB audit/spread.py --plan matching/shapes-plan.json --claim matching/shapes-totals.json\n\n"
+            "python3 -B matching/bilateral.py --products\n"
+            "python3 -IB audit/bilateral.py ./allpairs ./bilateral matching/products-plan.json matching/products-totals.json\n"
+            "python3 -IB audit/spread.py --plan matching/products-plan.json --claim matching/products-totals.json\n\n"
             "Additional tests of the geometry, tree optimization and failure cases follow.\n"
             "python3 -IB audit/quartets.py\n"
             "python3 -IB audit/examples.py\n"
             "python3 -IB audit/tree_test.py\n"
-            "python3 -IB audit/reconstruct.py\n\n"
-            "Section 9 alone needs Git and internet access on the first run.\n"
+            "python3 -IB audit/reconstruct.py\n"
+            "python3 -IB audit/branches.py\n\n"
+            "Section 10 alone needs Git and internet access on the first run.\n"
             "The pinned inputs for the three external comparisons are downloaded separately.\n"
             "Omit --fetch on later runs. No external verifier is executed.\n"
             "python3 -IB audit/december.py competitors --fetch\n\n"

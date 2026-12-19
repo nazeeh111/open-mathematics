@@ -100,6 +100,33 @@ ba=combine(reflected,T[1])
 T[8]=combine(T[6],ba)
 T[9]=combine(T[6],combine(ba,T[1]))
 
+if 'refinement' in p:
+    # Recompute the full polynomials at each node, classified by both
+    # contact mask and number of specified five-letter groups.
+    s=p['refinement']
+    leaf=dict(T[1])
+    for x,S in s['additional'].items():
+        assert x not in leaf
+        leaf[x]=Counter((1,contact[rot[v]]) for v in S)
+    store=[]
+    for rule in s['nodes']:
+        if type(rule) is str:
+            z=leaf[rule]
+        else:
+            def part(i):
+                assert -9<=i<len(store)
+                return store[i] if i>=0 else star
+            z=plus(fold(part(x),part(y)) for x,y in rule)
+        store.append(z)
+    assert len(s['roots'])==9
+    for k,roots in enumerate(s['roots'],1):
+        old=T[k]
+        T[k]={x:store[j] for x,j in roots.items()}
+        assert set(T[k])==set(old)
+        for x,z in T[k].items():
+            if not s.get('reshaped'):assert plus(roles(z))==plus(roles(old[x]))
+            if k==1:assert z==old[x]
+
 def parse(t):
     # Locate the first balanced substring and recurse on its complement.
     if t in ('a','b'):return 1,T[1] if t=='a' else reflected
@@ -326,6 +353,8 @@ if closed:
 if 'order' in p:
     assert a0**100>(3258851323302*10**18)**100+D**100
 if 'quartets' in p:assert a0**100>(3258851873685*10**18)**100+D**100
+if 'refinement' in p:assert a0**100>(3258852000221*10**18)**100+D**100
+if p.get('refinement',{}).get('reshaped'):assert a0**100>(3258852007389*10**18)**100+D**100
 for pre in [3258850451860000000000000000000,3258850409347000000000000000000,3258850315248000000000000000000,
             3258850165564000000000000000000,3258849407268533348890148094957]:
     assert a0>pre>3*D and 100*3**99*(a0-pre)>D and a0**100>pre**100+D**100

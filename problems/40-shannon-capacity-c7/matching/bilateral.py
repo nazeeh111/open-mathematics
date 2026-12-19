@@ -378,6 +378,9 @@ def inspect(doc,prepared,plan,edits):
     chosen=closed_tables(doc,plan)
     need.update(w for j,w in chosen.values())
     if 'atoms' in plan:frames=joint_frames(doc,plan)
+    if 'refinement' in plan:
+        from leafdag import refined
+        frames=refined(plan,frames)
     if plan.get('private'):
         frames=private(doc['auxiliary'],frames,plan['private'])
     if 'quartets' in plan:
@@ -414,8 +417,11 @@ if __name__=='__main__':
     source.add_argument('--ports',action='store_true',help='use the revised five-letter inputs')
     source.add_argument('--prices',action='store_true',help='use the revised policies and prices')
     p.add_argument('--save',type=Path)
+    source.add_argument('--branches',action='store_true',help='use specialized subtrees')
+    source.add_argument('--shapes',action='store_true',help='choose a different tree at each width')
+    source.add_argument('--products',action='store_true',help='revised product unions and policies')
     args=p.parse_args()
-    stem=next((name for name in ('prices','ports','quartets','inner','select','tuned')
+    stem=next((name for name in ('products','shapes','branches','prices','ports','quartets','inner','select','tuned')
                if getattr(args,name)),'both')
     path=args.plan or ROOT/(stem+'-plan.json')
     plan=json.loads(path.read_bytes())
@@ -427,6 +433,9 @@ if __name__=='__main__':
     if 'quartets' in plan:prior='inner-plan.json'
     if 'atoms' in plan:prior='quartets-plan.json'
     if args.prices:prior='ports-plan.json'
+    if 'refinement' in plan:prior='prices-plan.json'
+    if plan.get('refinement',{}).get('reshaped'):prior='branches-plan.json'
+    if args.products:prior='shapes-plan.json'
     compare(proof,prior)
     if args.save:
         with args.save.open('x') as file:

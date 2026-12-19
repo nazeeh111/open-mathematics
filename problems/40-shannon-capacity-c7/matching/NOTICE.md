@@ -8,7 +8,11 @@ The `select` and `inner` files allow changes to the number and order of offers. 
 
 [The revised four-entry codes](quartets.tex) replace products in Mira’s lists and allow a free last entry in one product. The `ports` and `prices` files replace the eleven initial sets of the joint codes. The search for these sets used [the enumeration of five-letter completions and auxiliary codes](../frames/outside.py), starting with the constructions of Polak and Schrijver, Itty, Rosin, Carstensen and Reichman, and Inan. The new point lists in `atoms` are included explicitly. The [additional check](../audit/quartets.py) verifies the contact counts, all nine cases of the recursive comparison rule and the two product lists.
 
+The [specialized tables](refinement.tex) let different occurrences of the same five-letter input use different sets. The `branches`, `shapes` and `products` plans give all point sets, product lists and output maps. Each uses the same initial inputs as `prices` for private entries. The search assigned a separating position to a pair, screened alternative binary trees, selected mutually separated products at a common split and then retuned the policies. [One implementation](leafdag.py) recomputes the contact polynomials and [a separate implementation](../audit/signed.py) checks all pairs of equal-width nodes and uses signed counts. The [examples](../audit/branches.py) include two specific comparisons that fail after global substitution.
+
 The Wright and Tiruviluamala certificates are external comparisons. See the [pinned data manifest](../audit/december.json) and [independent replay](../audit/december.py). The matching plans do not use their changed side books, schedules or trees. The files are fetched separately from the authors' repositories.
+
+A further Codex review reconstructed the weights in [Section 9](refinement.tex) and found the confusable pair under global substitution. It also showed that restoring just one earlier entry while retaining the new prices breaks all 36 balances even though all the separation tests still pass.
 
 A separate Codex review independently reconstructed the data for Section 8 and contributed [a further verifier and failure tests](../audit/reconstruct.py). This program takes the earlier side-book separation as an input to its argument. The other checkers verify those comparisons.
 
