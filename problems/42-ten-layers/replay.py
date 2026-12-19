@@ -25,6 +25,7 @@ import levels
 import band
 import twelve
 import eleven
+import spanchecks
 import latefree
 import minimal
 import placements
@@ -138,6 +139,8 @@ def generate(name):
         return distance.instance(name)
     if name in SIX:
         return covers.instance(name, SIX[name])
+    if name == "Third11":
+        return spanchecks.instance()
     if name in eleven.CASES:
         return eleven.instance(name)
     if name in twelve.CASES:
@@ -189,7 +192,7 @@ NAMES = (tuple(merging.CASES) + components.CASES + componentcuts.CASES +
          tuple(trajectories.REPAIRS) + tuple(distance.CASES) + tuple(SELECTORS) + tuple(SPARSE) +
          tuple(levels.CASES) + tuple(weighted.CASES) + tuple(listed.CASES) +
          sixth.CASES +
-         sparse.CASES + band.CASES + twelve.CASES + eleven.CASES +
+         sparse.CASES + band.CASES + twelve.CASES + eleven.CASES + ("Third11",) +
          partition.CASES +
          rows.CASES + tuple(orders.CASES) +
          jointmarks.CASES + tuple(SIX) + tuple(CASES) + ("Compact", "CompactA", "CompactB",
@@ -218,6 +221,7 @@ def basics():
     band.audit()
     twelve.audit()
     eleven.audit()
+    spanchecks.audit()
     latefree.controls()
     partition.audit()
     merging.audit()
