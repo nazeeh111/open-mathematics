@@ -47,12 +47,40 @@ sh checkers/verify.sh
 
 Johnson's [verification record](https://github.com/alchemist2014/unrestricted-stable-matchings-8/blob/ccd0dd7662cf3cedb30f20b439616438bd6debb3/verification.md) lists the second implementation of both searches. The [original data and programs](https://github.com/alchemist2014/unrestricted-stable-matchings-8/tree/ccd0dd7662cf3cedb30f20b439616438bd6debb3) are his project's work under CC BY 4.0. The review here does not constitute peer review or an unrestricted Lean proof. Nazeeh Abdul-Hadi directed the investigation and required a prior-work check and certificate replay. OpenAI Codex located the earlier proof through Atashbar's references, reviewed the reduction, prepared this account and wrote the additional checker.
 
+## Full replay of the two implementations
+
+Both of Johnson's nine-step searches were run on the pinned December 2 revision. Their different paths through symmetries produced the following totals. The two programs agreed on the maximum in every case. Paths can repeat a history.
+
+| First changing set | Primary paths | Second program paths | Maximum |
+|---:|---:|---:|---:|
+| 4 | 24,676,032 | 52,592,420 | 268 |
+| 6 | 423,456 | 118,600 | 250 |
+| 8 | 3,834,048 | 1,025,412 | 268 |
+
+I rebuilt both signature tables using the cycle generator and the separate height-layer generator. The latter processed 34,304 histories up to symmetry on five couples and 259,681,708 on six with excess at most six. The resulting 1,893 and 146,546 distinct rows agree exactly. The raw five-couple output from the cycle program contains one trailing space per line, so a direct byte comparison fails. Removing only trailing spaces gave the published data byte for byte. The six-couple file needed no such change. The two normalized SHA-256 values are as follows.
+
+~~~text
+b9510de365abfbf3f0e5c99f0717f590d5a37f9687244377acf25c97b1f03409  five.txt
+d93e50ced93c39fade7f9879519d5f8e4d5caecd728a2ba63db2d3d7aa2f913c  six.txt
+~~~
+
+[Johnson's reproduction commands](https://github.com/alchemist2014/unrestricted-stable-matchings-8/blob/ccd0dd7662cf3cedb30f20b439616438bd6debb3/verification.md) give the separate checks. The external certificate program and our integer checker each gave the two bounds above on the regenerated tables. His schedule program reproduced 14 reduced schedules on three couples and 2,366 on four, including 507 with simultaneous cycles. The independent blocking-pair count matched the full supplied set of 268 assignments. This combines a replay of his computations with a separate calculation of the certificate sums.
+
 ## Subsequent work and remaining scope
 
 Tohid Atashbar, [*The Cost of a Missing Stable Pair*, version 1.3](https://github.com/tatashbar/cost-of-a-missing-stable-pair/tree/09cdbffff201fe9959c7af30f0f8e4e099321213) ([version DOI](https://doi.org/10.5281/zenodo.25317374)), reports a sharp 248 with a missing pair at eight and that the only counts above 248 are 250, 254 and 268. At sixteen he reports a bound of 476,139 for arbitrary strict preferences and the sharp 195,472 for histories with a full crossing by swaps between two otherwise independent groups of eight, without endpoint conditions on their four component histories. This makes a separate unweighted proof of that special case unnecessary. His bound of $2.586559^n$ uses [our meeting-time method](delay/paper.pdf) with new estimates for early arrivals. The [initial-swap method](branching/paper.pdf) gives $2.575^n$ and a weaker finite estimate at sixteen.
+
+### December 19 update
+
+[Version 1.7 of Atashbar's preprint](https://github.com/tatashbar/cost-of-a-missing-stable-pair/tree/fd49202220486f0ab53c4bd7c5f66478db7ed565) ([version DOI](https://doi.org/10.5281/zenodo.25362882)) supersedes the preceding figures. It reports $M(n)<2.475842407^n$ using initial-swap branching together with stronger local estimates, and $M(16)\le445{,}299$ in Theorem 62. Theorem 3 and Corollary 35 include the sharp upper bound 195,472 for histories in which there are two classes of eight and every person's partners change class once, with all initial couples internal. In particular they cover staggered exchanges between two previously completed halves, which the project had been investigating. A saturated history minimizing total support has this form by the [binary classification](prefixes/paper.pdf). This conclusion requires the support condition. A general saturated history need not minimize support.
+
+The order-eight check of his Appendix A reproduced all 57 rows of cost, maximum, states and transitions. It gave 248 through cost 55 and 268 at 56. A macOS format warning on the diagnostic counter prompted a second run changing %lu to %llu for the platform's uint64_t type. The results agreed exactly. I also reproduced the rational and integral tables supporting the older bounds of version 1.3, including the five sets of 24,136 insertion inequalities, the ten-label calculation on 87,682,697 words with 197,889,000 split branches, the caps for pairs and triples, the gate estimates and the separate calculation at 56 gates. The searches for both order-eight results have distinct implementations. Replaying arithmetic does not by itself justify every combinatorial reduction.
 
 The [formal conjecture](https://github.com/google-deepmind/formal-conjectures/blob/3bc39c3ca064f803f3c959ece04039846e6b3b33/FormalConjectures/Paper/IrvingLeatherStableMatchings.lean), [public reduction](https://github.com/lefttosolve2/open-math-agents/pull/18320), [lower-bound proof](https://github.com/lefttosolve2/open-math-agents/pull/19547) and [upper-bound discussion](https://lefttosolve.com/p/IrvingLeather.irving_leather_pow_two.R2.H2) distinguish attainment from the general maximum. The [order-ten counterexample](https://lefttosolve.com/p/oeis-a357271) is outside the powers of two. The [assertion through exponent four](https://qedmarket.com/problems/1135?comment=9f94604f-d540-4e27-8be6-08b311ee1313) offered no proof of the unrestricted upper bound at sixteen that we could verify. Searches found no resolution for all powers of two. This is a scoped status report.
 
 ## Manuscript checks
 
 The December 17 reference revision of the ten manuscripts includes Johnson's work. The papers on changes of cut, weighted antichains and branching also discuss Atashbar's relevant results. [The checksums](revised-papers.txt) identify each LaTeX source, PDF and submission archive. Each archive contains one self-contained `paper.tex`. Under TeX Live 2026 with `SOURCE_DATE_EPOCH=1797483600` and `FORCE_SOURCE_DATE=1`, three pdfLaTeX passes with shell escape disabled in each of two new extraction directories produced identical PDF bytes per paper. The twenty final logs were free of warnings and box defects. The page review covered 169 pages. Every changed rendering was inspected, with unchanged pages matched by PNG hashes to the previously reviewed renderings. There has been no arXiv submission by this project.
+
+
+The [December 19 rebuild](builds-dec19.txt) verifies that the eleven submission archives each contain exactly the current source and compile twice to the deposited PDF. It incorporates the intervening attribution edits in five manuscripts, including the reference to the restricted computation reported by mengxiaoz in the paper on even cycles. Direct access to the board API returned HTTP 403 on December 19. That reported count is not a premise of either proof about full layers. All five corrected archives have two clean final logs. All changed pages were reviewed visually and the other renderings were compared with those already reviewed.
