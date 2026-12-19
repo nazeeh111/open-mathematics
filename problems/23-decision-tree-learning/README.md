@@ -10,6 +10,12 @@
 
 The papers below give another SAT reduction and more restricted target classes.
 
+## Splitting on high-degree monomials
+
+[Paper](degree-splits/splits.pdf) · [LaTeX](degree-splits/splits.tex) · [arXiv source](degree-splits/splits.tar.gz) · [Compiler](degree-splits/code/compiler.py) · [Verification and contributions](degree-splits/verification.md)
+
+A split may use any variable in a monomial of the restricted target whose degree is at least a $1/H$ fraction of the current degree, over any field chosen at that node. For fixed $H\ge2$, at constant uniform error below one half, the worst-case log leaf count is $\Theta(\min\{n,D\log D\})$. This holds even for balanced targets, allowing up to $\lambda D$ arbitrary exceptions per path for any fixed $0\le\lambda<1$. [Theorem 1.1](degree-splits/) also gives the dependence on advantage and a growing factor $H$. [Lean](barrier/lean/BandAcceptance.lean) checks the two simulation bounds and finite parts of the lower bound. A general learner may choose other splits or first approximate the target.
+
 ## Weak prediction under the uniform distribution
 
 [Paper](weak-advantage/weak.pdf) · [LaTeX](weak-advantage/weak.tex) · [arXiv source](weak-advantage/weak.tar.gz) · [Exact checks](weak-advantage/code/) · [Verification and contributions](weak-advantage/verification.md)
