@@ -11,6 +11,8 @@ import sys
 
 from bands import one_dimension, verify_bands
 from crossing import interlace, verify_crossing
+from coordinated import paired_strip
+from three_cells import sharp_grids, sharp_maximum
 from cyclic import (Grid, bar_bound, decide, footprint, normalized,
                     representations, verify_array, verify_grids)
 from defect_family import Packing, Part, verify as check_parts
@@ -243,6 +245,16 @@ def classify(A, B, a, b, n):
             reduced = reduced_decision(*original)
             if reduced is not None:
                 return Answer("YES" if reduced else "NO", "bar equality reduction", board)
+    # The two projections use the same areas but can favor a different
+    # choice of strip axis. The helper checks both against the raw inputs.
+    special = sharp_maximum(*original[:4])
+    if special is not None:
+        if n>special:
+            return Answer("NO", "middle vacancy", board)
+        return layout(sharp_grids(*original[:4]), "three vacant cells excluded")
+    t = paired_strip(*original[:4])
+    if t is not None:
+        return Answer("YES" if t.count>=n else "NO", "paired column lists", board, t)
     upper,plan=packing_bounds(*original[:4])
     if optimum(plan)>=n:
         if not verify_plan(*original,plan):

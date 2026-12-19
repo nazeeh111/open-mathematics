@@ -1,5 +1,7 @@
 # Reproducing the pallet-loading results
 
+[Long strips](long-strips.pdf) · [Source](long-strips.tex) · [Source archive](long-strips-arxiv.tar.gz)
+
 [Variable long side](bar-equality.pdf) · [Source](bar-equality.tex) · [Source archive](bar-equality-arxiv.tar.gz)
 
 [Short side three](short-three.pdf) · [Source](short-three.tex) · [Source archive](short-three-arxiv.tar.gz)
@@ -27,6 +29,10 @@ python3 classify.py 62 62 3 13 97
 python3 classify.py 62 62 3 13 98
 python3 classify.py 54 49 4 11 59
 python3 classify.py 54 49 4 11 60
+python3 classify.py 49512 124 5 11 111626
+python3 classify.py 49512 124 5 11 111627
+python3 classify.py 49512 125 5 11 112527
+python3 classify.py 49512 125 5 11 112528
 python3 -m unittest -v
 python3 profile_gap.py
 ```
@@ -37,6 +43,66 @@ python3 profile_gap.py
 - The dispatcher also shortens each wall length to its largest nonnegative filling sum. This optional second reduction uses the longest paths in the two orders of chosen separations, as in [the period proof](phase-peeling.md). `board` gives the dimensions after both steps. The individual verifiers accept solutions of a smaller board inside the original normalized one.
 - A grid records its lower-left corner, tile width and height, column count and row count. A surplus is allowed. Select any $n$ tiles. The comparison with $n$ is arithmetic and the verification does not allocate the selected tiles.
 - Verifiers take the original input together with the specified typed certificate. A compressed prescription is accepted through its parameter checks and the proved construction, with no externally provided loop body. The file `panel_replay.py` and finite test helpers deliberately reconstruct selected layouts for an additional check.
+
+## Sharp height threshold
+
+The [long-strip paper](long-strips.tex) uses normalized lengths before any optional compaction. Write $p=ab$, and take $4\le a<b$. For $m=a,b$, form the two residues $r=W\bmod m$ and $t=H\bmod m$ and set $K_m=\min(rt,(m-r)(m-t))$. Let $D=\max(K_a,K_b)$ and let $K$ be the smallest integer at least $D$ congruent to $WH\bmod p$. The exact decision is $np+D\le WH$ in either range below, allowing a swap of the pallet axes.
+
+- $H\ge(3a-4)b+4$ and $W\ge30ap$.
+- Both walls at least $(3a-4)b+4$ and $WH\ge400ap^2$.
+
+For $a=2,3$ the same proof through Section 4 uses the cutoff $p+2(a-1)(b-1)$. The [short-side algorithms](#short-side-three) handle every count there. The threshold is sharp for every $a\ge5$ with $b\equiv1\pmod a$. For $Q=3a-4+ia$ and $i\ge0$, take $W=Qb+1$ and $H=(3a-4)b+3$. Attaining $K=3$ would force a drop in horizontal coverage at a cut where no horizontal tile ends. In fact the optimum waste is $p+3$. The companion family $W=Qb+3$, $H=(3a-4)b+1$ has the same waste.
+
+[coordinated.py](coordinated.py) computes the two lists of column heights, then counts distinct ends with arithmetic progressions. It can certify additional inputs using the actual number of steps. The `PairedStrip` fields are the normalized dimensions and an axis flag. `verify_paired` recomputes the plan from the original inputs, including the flag, and compares the requested count without expanding a list, a grid, or a row. A call to `paired_strip` returning `None` means the conditions did not apply.
+
+```python
+from coordinated import paired_strip, verify_paired, reconstruct
+from three_cells import sharp_maximum, sharp_grids
+from cyclic import verify_grids
+
+lower = (49512,124,5,11)
+assert sharp_maximum(*lower) == 111626
+cert = sharp_grids(*lower)
+assert len(cert) == 14
+assert verify_grids(*lower,111626,cert)
+assert not verify_grids(*lower,111627,cert)
+upper = (49512,125,5,11)
+t = paired_strip(*upper)
+assert (t.waste,t.count) == (15,112527)
+assert verify_paired(*upper,112527,t)
+assert not verify_paired(*upper,112528,t)
+grids,holes = reconstruct(*upper)
+assert sum(w*h for x,y,w,h in holes) == 15
+assert verify_grids(*upper,t.count,grids)
+
+# The two placements of the central rectangle in Section 5.
+assert paired_strip(9003,138,5,12).block(1)[1] == ((588,39,1,1),(708,98,1,1))
+assert paired_strip(9762,147,5,13).block(1)[1] == ((636,101,1,1),(766,35,1,1))
+```
+
+The following square from Example 4.3 has $2^{518}$ steps. Its verifier is independent of step enumeration. `block(j)` accesses a bounded list of grids and uncovered rectangles by index. For $0\le j<N$ these are the steps, in the order of the column lists. Subsequent indices through `blocks-1` cover the row joins and external ends. All coordinates are in the original axes in normalized units.
+
+```python
+from coordinated import paired_strip, verify_paired
+
+M = 2**259
+a = M*M
+b = 2*a+1
+p = a*b
+W = 20*M*p+a
+args = W,W,a,b
+t = paired_strip(*args)
+assert t.steps == a and t.waste == a*a
+assert t.schedule == (4*M,M//4,2*p+a)
+assert verify_paired(*args,(W*W-a*a)//p,t)
+first_grid = t.block(0)[0][0]
+middle_join = t.block(t.steps+2*M)
+assert first_grid.columns > 0 and middle_join[0]
+```
+
+The explicit `reconstruct` function is capped and intended for small replays. [The tests](test_coordinated.py) check the grid list against the original inputs, then sweep all the output rectangles and the stated holes to verify a partition of the normalized board. They also replace the step generator by a failing sentinel during verification of large examples. The decision proof is mathematical. The finite checks do not establish the asymptotic cost or completeness.
+
+Five fresh automated readings of successive proof and software snapshots covered the first construction, the vacancy obstruction, the two-position split, the parallel rows and the lower cutoff. One found that trying only the longer width could miss a valid shorter-width plan. Both axis orders are now tested, including $97\times99$ with $3\times4$ tiles. The later readings prompted standalone import checks, stricter assertions on the step count at width $30ap$, and both height-two cases in the new range. The [formal scope](lean/README.md#long-strips) lists the implications checked by the kernel.
 
 ## Variable long side
 
@@ -386,15 +452,15 @@ Separate fresh-context automated reviews examined the geometry, group equation, 
 
 ## Contributions and review
 
-Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. This allocation of work applies to all four papers in this directory. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
+Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. This allocation of work applies to all five papers in this directory. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
 
 ## Rebuild the papers
 
-Each [variable-long-side](bar-equality-arxiv.tar.gz), [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
+Each [long-strip](long-strips-arxiv.tar.gz), [variable-long-side](bar-equality-arxiv.tar.gz), [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
 
 ```sh
 set -e
-for paper in bar-equality short-three fixed-side pallet
+for paper in long-strips bar-equality short-three fixed-side pallet
 do
   out=$(mktemp -d)
   tar -xzf "$paper-arxiv.tar.gz" -C "$out"
@@ -409,4 +475,4 @@ do
 done
 ```
 
-All four distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.
+All five distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.

@@ -151,6 +151,17 @@ The [effective bounds paper](../bar-equality.pdf) uses a simultaneous change of 
 - [BandAcceptance](BandAcceptance.lean) specializes these results. For $k,p\ge0$ the optimum on the $(7+8k)$-square with tiles $4\times(3+4k)$ is $4+4k$. On $(4108p+5134)\times4617$ with tiles $4\times1027$ it is $4617p+5769$. A third theorem uses sides $44,11297$ and walls $11(4108p+5134)+3,11\cdot4617+7$.
 - The finite strip search, the exchange sequences and their scheduling, the two full parameterized algorithms, bit costs and implementation are outside Lean.
 
+## Long strips
+
+[The paper](../long-strips.tex) writes $p=ab$ and $g=(a-1)(b-1)$. Here $a<b$ are coprime reduced sides. The following are the kernel-checked results.
+
+- [BandFronts](BandFronts.lean) proves composition and geometric soundness between two lists of starting abscissas. [BandMotion](BandMotion.lean) and [BandGap](BandGap.lean) move adjacent groups and realize a gap in width $7p$. [BandShelves](BandShelves.lean) checks the split of Section 3 in the remaining case.
+- [JointProfiles](JointProfiles.lean) combines the two orientations. [ColumnTracks](ColumnTracks.lean) proves that the two lists admit a common subdivision, bounds its length, constructs the full packing and proves the decision in Theorem 3.1. `PalletLoading.Fronts.original` accepts the original lengths, either order of each pair, and any requested count. With gcd division and flooring, sorted $W\ge H$, $H\ge p+2g$ and $W\ge30ap$, it proves equivalence of `RealPacks` to the two modular lower bounds on waste.
+- [PhaseCounts](PhaseCounts.lean) proves the column height equation and the prefix formula for each residue at each cut. [MiddleSites](MiddleSites.lean) obtains the three prescribed columns from the two strict bar bounds. [MiddleDrop](MiddleDrop.lean) proves the middle-vacancy contradiction. [TwelveGrids](TwelveGrids.lean) proves packing by the explicit twelve rectangles.
+- [SharpFamilies](SharpFamilies.lean) extends the packing by complete strips and proves both exact families of Proposition 3.4. `PalletLoading.Phases.original_sharp` includes gcd division, flooring and sorted dimensions. Its conclusion is $n(ab)+(ab+3)\le WH$ if and only if the requested real packing exists, with the family and its parameters as arithmetic hypotheses. The positive and negative counts at width 49,512 and height 124 are instantiated.
+
+The extra height range in Section 5, the general parallel construction of Section 4, the bit complexity, access by index, and correspondence to the Python implementation are outside this formal coverage. Section 3 already covers the sharp height for $b=a+1$. See the [numerical and independent checks](../verification.md#sharp-height-threshold).
+
 ## Direct checks
 
 Run the direct admission checks after the default build.
