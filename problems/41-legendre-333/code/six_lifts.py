@@ -123,7 +123,11 @@ def stats(z,x):
 
 @cache
 def rank(i,side):
-    b=sequence(templates[i][1-side])
+    return phase_rank(tuple(sequence(templates[i][1-side])))
+
+
+@cache
+def phase_rank(b):
     variables={};indices={}
     for h in range(111):
         if h%37 and abs(b[h])==1:
@@ -173,6 +177,10 @@ def rowcheck(row,expected):
 def terminal(row,records):
     i,h,x,params=row
     a,b=[sequence(templates[i][k])for k in (h,1-h)]
+    return check_terminals(a,b,x,params,records)
+
+
+def check_terminals(a,b,x,params,records):
     blocks=[Block(x,a,t)for t in range(3)]
     counts=Counter()
     visited=set()

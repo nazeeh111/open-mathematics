@@ -1,10 +1,10 @@
-// Independent phase check for the nine doubly even projected templates.
+// Independent phase check for projected templates at order 111.
 // Sites of a triple are indexed by the residue modulo 111. We expand
 // each sign correlation symbolically and use ordinary arithmetic mod 3.
 #include "audit_six.hpp"
 // The 21 coordinates are packed in 3-bit lanes. On adding two trits,
 // the bit 2 of the sum plus 1 detects exactly the lanes needing subtraction.
-static constexpr int m=21,M=30,F=6,T=729,N=2187;
+static constexpr int m=21,M=32,F=6,T=729,N=2187;
 static constexpr U ones=((U(1)<<63)-1)/7;
 static U add(U x,U y){U t=x+y;return t-3*(((t+ones)>>2)&ones);}
 static U mul(U x,int k){return k==0?0:k==1?x:add(x,x);}
@@ -43,7 +43,7 @@ struct Form{
             linear[18+t][n]=a;
             n++;
         }
-        need(n==28||n==30);
+        need(n>=27&&n<=32);
         for(int j=0;j<18;j++)for(int i=0;i<111;i++){
             int u=(i+lag[j])%111;
             int h=abs(p[i])==1,k=abs(p[u])==1;

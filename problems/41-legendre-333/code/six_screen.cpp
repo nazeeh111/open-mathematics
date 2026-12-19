@@ -1,4 +1,4 @@
-// First side of the common-10 test for the nine H6 projections.
+// First side of the common-10 test. Argument 2 disables reflection when nonzero.
 // Input is the cosine table followed by trial index, X and A per job.
 #include <algorithm>
 #include <cmath>
@@ -19,7 +19,7 @@ constexpr int fine=25846362;
 static int cs[333];
 static void require(bool v){if(!v){cerr<<"sign lift failure\n";exit(2);}}
 static int first=0,last=1000000000;
-static bool direct=false;
+static bool direct=false,reflect=true;
 static int crt(int r,int j){return (37*r+297*j)%333;}
 static I mag(int a,int b){return 4*(I(a)*a+I(a)*b+I(b)*b);}
 static int nearest(int x){return (x+(x<0?-step/2:step/2))/step;}
@@ -202,7 +202,7 @@ struct Screen {
         if(!direct)for(int f=0;f<12;f++)g[f].init(c,f);
         int d=(perm[0]+3-perm[2])%3;
         require(d==1 || d==2);
-        for(int i=first;i<min(na,last);++i)if(mirror(a[i])<=0)for(int j=0;j<nb;++j){
+        for(int i=first;i<min(na,last);++i)if(!reflect||mirror(a[i])<=0)for(int j=0;j<nb;++j){
             visits+=nc;
             const U* cut[36];
             int u[36],v[36],cost[36],order[36];
@@ -259,6 +259,7 @@ int main(int argc,char**argv){
     int cut;require(bool(cin>>cut)&&cut==25846028);
     for(int& x:cs)require(bool(cin>>x)&&abs(x)<=1000000);
     int idx;direct=argc>1&&atoi(argv[1])==1;
+    reflect=argc<3||atoi(argv[2])==0;
     while(cin>>idx){
        clock_t t=clock();
        rows[0]=Pieces{};

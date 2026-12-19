@@ -2,6 +2,7 @@
 // Input is the cosine table followed by indices and two projections.
 #include "audit_six.hpp"
 using Z=int64_t;
+static bool reflect=true;
 static constexpr int R=25846362,scale=500000;
 static int cs[333],at[9][37];
 static int binof(int x){return x<0?-((-x+scale-1)/scale):x/scale;}
@@ -136,12 +137,13 @@ struct Job{
         }
         cout<<"\n";
         preparePlanes();
-        for(int i=0;i<int(d[0].size());i++)if(lead(b[order[0]][i],order[0]))
+        for(int i=0;i<int(d[0].size());i++)if(!reflect||lead(b[order[0]][i],order[0]))
             for(int j=0;j<int(d[1].size());j++)pair(i,j);
         cout<<"visit 0 "<<visits<<" retained "<<kept<<endl;
     }
 };
-int main(){
+int main(int argc,char** argv){
+    reflect=argc<2||atoi(argv[1])==0;
     ios::sync_with_stdio(false);cin.tie(nullptr);
     prepare();
     for(int i=0;i<333;i++)at[i%9][i%37]=i;
