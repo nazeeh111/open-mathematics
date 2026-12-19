@@ -20,6 +20,18 @@ At **170** every nonzero integral Laurent solution would have coefficient energy
 
 [Paper](energy170/energy170.pdf) · [LaTeX](energy170/energy170.tex) · [arXiv source](energy170/energy170-arxiv.zip) · [Replay and formal scope](energy170/) · [Lean sign exclusions](energy170/Terminal.lean)
 
+## Support separation and even denominators
+
+At length **170** the two ternary supports must have at least seven unmatched sites under every relative shift and reflection. When the starts coincide, the symmetric difference must disagree with its reversal in at least six positions. At least three of the normalized rational rotation parameters must have even denominator. At every odd half-length greater than five at least two must. An infinite family passes the support equations but admits no signs by a calculation with eight ordinary lags.
+
+[Paper](reflection/reflection.pdf) · [LaTeX](reflection/reflection.tex) · [arXiv source](reflection/reflection-arxiv.zip) · [Records and replay](reflection/) · [Lean sign obstruction](reflection/Reflection.lean) · [Prior work](status-2026-12-19.md)
+
+## Displaced supports at every length
+
+Split the binary rows twice into ternary rows. Allow either support to be reflected and translate them separately. If the initial positions are different and the supports differ at exactly three sites, the original length is ten. If the supports differ at zero or two sites with any initial positions, the length can be halved. The proof uses an explicit periodic word and has no search bound.
+
+[Paper](mismatch/mismatch.pdf) · [LaTeX](mismatch/mismatch.tex) · [arXiv source](mismatch/mismatch-arxiv.zip) · [Verification](mismatch/) · [Lean lemmas](mismatch/Gap.lean) · [Prior work](status-2026-12-19.md)
+
 ## Integral factors and scalar division at 170
 
 No product of integral complementary pairs of weights at most nineteen or equal to 34 gives binary output at length 170 after division by any power of two. The factors may have arbitrary spans. The same restriction holds for boxes of volume 170. Two searches over 2,374,634,546 assignments give the same two pairs of supports. Both violate the one-site theorem. Larger factors remain possible.
@@ -272,7 +284,7 @@ The runs at primes 5 and 13 are controls. They recover the known primitive lengt
 
 [Mirror.lean](lean/Mirror.lean) proves the all-length mirror and evenness rules from the exact binary complementarity predicate. [OddFold.lean](lean/OddFold.lean) verifies the central-bit calculation in the cubic lift. [FromGolay.lean](lean/FromGolay.lean) now proves the ordinary selector polynomial identity directly from the original binary and complementary hypotheses at every length greater than one, building on [SelectorIdentity.lean](lean/SelectorIdentity.lean). [Length116.lean](lean/Length116.lean) checks the order of 2 modulo 29 and lag regrouping for two length-116 compressions. These proofs use standard Lean 4.19.0 foundations. The complete template derivation, exhaustive enumeration, and full finite nonexistence theorems remain outside the Lean proof.
 
-## Status checked 16 December 2026
+## Status checked 19 December 2026
 
 The [current source check](status-2026-12-19.md), [17 December review](status-2026-12-17.md), [16 December review](status-2026-12-16.md) and [15 December review](status-2026-12-15.md) located no verified prior resolution of the unrestricted question or independent earlier exclusion at 164. The [14 December review](status-2026-12-14.md) includes 212 and 244. The [12 December review](status-2026-12-12.md) records the earlier search. The [December 11 record](length164/split.md#sources-and-status-on-11-december-2026) documents the earlier boundary.
 

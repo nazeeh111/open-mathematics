@@ -141,6 +141,18 @@ In [the paper](../short-three.pdf), the normalization is performed before the bo
   where $r=W\bmod b$ and $t=H\bmod b$.
 - Other constructions below the threshold, the hull evaluation, the full algorithm and its bit complexity have written proofs. The formalizations do not verify the Python implementation.
 
+## Variable long side
+
+The [effective bounds paper](../bar-equality.pdf) uses a simultaneous change of both wall dimensions. The real packing predicate permits a separate orientation for every tile, arbitrary real lower coordinates and contact along boundaries.
+
+- [SignedGeometry](SignedGeometry.lean) proves the signed indicator identity by telescoping over cells. [SignedBoxes](SignedBoxes.lean) uses this identity for containment and separation, discards zero-area images and splits the aligned boxes into tiles. The coordinate maps need only have the right signs on whole tiles and unit vacancies.
+- [SignedPeriod](SignedPeriod.lean) gives the maps on a pair of full residue samples. [SignedEquality](SignedEquality.lean) derives these samples from a strict minimum of the two products and equality of the waste. [BarProgression](BarProgression.lean) proves the equivalence with both dimensions and the second tile side changed, including the count shift $kQS$. The theorem `PalletLoading.Signed.repeat_original` allows a common positive divisor of the original tile sides and floors the scaled walls. The reduced period can be shorter than the other tile side.
+- [LowVacancy](LowVacancy.lean) proves `PalletLoading.Bands.two_periods` from any real packing under the unique filling sum, height quotient and strict negative product hypotheses. The conclusion is $\beta(W\bmod a)\le 2(b-W\bmod b)$. [NineGrids](NineGrids.lean) proves `nine_exact` for specified layer heights $u,v$ and cut $L$ satisfying its arithmetic hypotheses. Identifying these values with a modular inverse in the general statement is in the written proof.
+- [BandAcceptance](BandAcceptance.lean) specializes these results. For $k,p\ge0$ the optimum on the $(7+8k)$-square with tiles $4\times(3+4k)$ is $4+4k$. On $(4108p+5134)\times4617$ with tiles $4\times1027$ it is $4617p+5769$. A third theorem uses sides $44,11297$ and walls $11(4108p+5134)+3,11\cdot4617+7$.
+- The finite strip search, the exchange sequences and their scheduling, the two full parameterized algorithms, bit costs and implementation are outside Lean.
+
+## Direct checks
+
 Run the direct admission checks after the default build.
 
 ```sh
@@ -155,6 +167,10 @@ lake env lean -DwarningAsError=true ThreeColumns.lean
 lake env lean -DwarningAsError=true ThreeExcluded.lean
 lake env lean -DwarningAsError=true ThreeSquares.lean
 lake env lean -DwarningAsError=true FrameLarge.lean
+for mod in SignedGeometry SignedBoxes SignedPeriod SignedEquality BarProgression LowVacancy NineGrids BandAcceptance
+do
+  lake env lean -DwarningAsError=true "$mod.lean" || exit 1
+done
 ```
 
-The reports for `check_array`, `normalize_gcd`, `original_array`, `bar_lower`, `Good.tight`, `original_tight`, `full_short_grid`, `no_higher_count`, `change`, `original`, `profiles`, `transfer`, `equivalent`, `mixed_levels`, `Cert.sound`, `lift`, `compact_bound`, `fixed_side`, `original_fixed`, `thin_low`, `thin_high`, `square_62`, `cuts` and `large_exact` list only `propext`, `Classical.choice` and `Quot.sound`. No admitted proofs or problem-specific axioms are used. These theorems establish mathematical equivalence. Computing the parameters by modular inverses, polynomial bit time, the remaining parts of the exact strip algorithms, one-axis width savings, the uniform Barnes range and the remaining results in the [uniform bounds paper](../pallet.pdf) are outside this formalization.
+The reports for `check_array`, `normalize_gcd`, `original_array`, `bar_lower`, `Good.tight`, `original_tight`, `full_short_grid`, `no_higher_count`, `change`, `original`, `profiles`, `transfer`, `equivalent`, `mixed_levels`, `Cert.sound`, `lift`, `compact_bound`, `fixed_side`, `original_fixed`, `thin_low`, `thin_high`, `square_62`, `cuts`, `large_exact`, `repeat_original`, `two_periods`, `nine_exact`, `original_example` and `square` list only `propext`, `Classical.choice` and `Quot.sound`. No admitted proofs or problem-specific axioms are used. These theorems establish mathematical equivalence. Computing the parameters by modular inverses, polynomial bit time, the remaining parts of the exact strip algorithms, one-axis width savings, the uniform Barnes range and the remaining results in the [uniform bounds paper](../pallet.pdf) are outside this formalization.

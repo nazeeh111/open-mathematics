@@ -1,0 +1,1166 @@
+\documentclass[11pt,reqno]{amsart}
+\PassOptionsToPackage{update=false}{epstopdf}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Effective bounds for pallet loading with a variable long side},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\res}[2]{\langle #1\rangle_{#2}}
+\newcommand{\opt}{\operatorname{Opt}}
+\newcommand{\pp}{\operatorname{poly}}
+\title[Effective bounds for pallet loading]{Effective bounds for pallet loading with a variable long side}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 68Q25}
+\keywords{Pallet loading, rectangle packing, bar bound, fixed-parameter tractability}
+\date{}
+\begin{document}
+\begin{abstract}
+For coprime sides \(a<b\), the longer side gives an elementary lower
+bound on the uncovered area in a packing of \(a\times b\) tiles.
+We give a uniform algorithm for deciding whether this area is
+attainable. Its bit cost is singly exponential in a polynomial in
+\(a\) and polynomial in the binary input length. In particular, the
+dependence on the shorter side is effective. The construction
+shortens one of the two tile orientations, identifies strip boundaries
+after independent increases of their lengths, and then bounds the
+lengths needed for a common packing. For a large vertical remainder
+we use exchanges that move a group of tiles in both directions.
+Our equality theorem concerns waste before rounding to an area
+congruence. We also compute the optimum within the same time
+bound when the smaller compacted pallet dimension is at distance
+at least \(a^3\) from all multiples of \(b\). In the latter
+range a polynomial in \(a\) bounds the number of grids in some optimum.
+\end{abstract}
+\maketitle
+
+\section{The decision problem}
+
+The input to binary pallet loading consists of a rectangular board,
+two tile lengths and a requested number of tiles, all positive integers
+in binary. One can use either axis-parallel orientation independently
+and allow contact along the boundaries. The existence of polynomial
+certificates for all inputs remains open \cite{TOPP,Marenco}. We
+study two promises specified by the input integers.
+
+After division by the greatest common divisor of the tile lengths,
+round the two board lengths down. Write \(W\ge H\) and \(a<b\)
+for the resulting board and tile lengths, and \(L\) for the original
+input bit length. This normalization preserves the decision even with
+real translations. After scaling, flooring the lower coordinates
+preserves the wall inequalities and any true separating inequality
+between two rectangles, since their sides are integral. Scaling back
+proves the converse. We therefore work with integer coordinates and
+unit cells. Equal tile sides reduce to \(1\times1\) and are immediate.
+For a positive modulus \(m\), write \(\res{x}{m}\) for the least
+nonnegative residue and put
+\[
+ D_m=\min\{rt,(m-r)(m-t)\},\qquad
+ r=\res{W}{m},\quad t=\res{H}{m}.
+\]
+Both \(D_a\) and \(D_b\) bound the waste from below
+\cite{Barnes}. A \emph{grid} is a rectangle filled by a rectangular
+array of tiles of one orientation.
+
+\begin{theorem}\label{main}
+On the promise
+\begin{equation}\label{eq:promise}
+           WH-nab=D_b
+\end{equation}
+there is an algorithm with bit cost \(2^{\pp(a)}L^{O(1)}\) deciding
+whether \(n\) tiles fit. Every positive answer has a packing in
+\(2^{\pp(a)}\) grids, which the algorithm can output. One can also
+test attainability of \(D_b\) without a count input.
+\end{theorem}
+
+\begin{theorem}\label{th:away}
+Shorten each normalized board length to the greatest filling sum
+not exceeding it, and let \(H_*\) be the smaller resulting length.
+If the distance from \(H_*\) to every multiple of \(b\) is at
+least \(a^3\), an optimum can be computed in
+\(2^{\pp(a)}L^{O(1)}\) bit time and has a packing in \(\pp(a)\)
+grids. This holds for every requested count.
+\end{theorem}
+
+A filling sum is a nonnegative integer combination of \(a\)
+and \(b\). Such shortening preserves all achievable counts by the
+longest-path coordinate changes in \cite[Section 1]{Basis}.
+Fix one true separation per pair and use the resulting directed
+graph on each axis, weighting each edge by the length of its
+predecessor. The coordinates strictly increase along edges.
+Replacing lower coordinates by longest incoming path lengths
+preserves separation, and all upper endpoints become filling sums.
+For our stated time bound one may try all residues of
+the second coefficient modulo \(a\). For each representative
+in \([0,a)\) use the largest first coefficient that fits, if any.
+
+The running time is uniform in all dimensions. For each fixed shorter
+side, a finite-basis argument gives a polynomial algorithm for every
+count \cite{Basis}, without providing a computable bound on its list
+of initial layouts as the shorter side varies. Here we obtain an
+effective parameter bound in the equality case. The long side, the
+two walls and the requested count can all be exponentially large in
+the bit length. A grid list uses a lower corner, two multiplicities
+and an orientation per entry. Containment, disjoint interiors of the
+boxes, and the sum of the products of the multiplicities can be checked
+in polynomial time in the input and list lengths, without enumerating
+individual tiles. Thus the result gives polynomial-bit certificates
+also for a slowly growing shorter side, for example
+\(a=O(\log\log(L+4))\). Theorem~\ref{th:away} gives
+polynomial-bit certificates even for \(a\) polynomial in \(L\)
+under its distance hypothesis.
+
+If one asks for attainability without a count, the area first gives
+the only candidate, with a nonintegral or negative candidate
+impossible and zero handled separately. The promise in
+\eqref{eq:promise} need not imply \(D_b=D_a\), a hypothesis in one
+of the array criteria of \cite{Uniform}. Conversely the theorem does
+not assume that enough area after the bar tests suffices to pack.
+
+\subsection{The two signs}
+We dispose of the elementary cases first. If neither orientation
+fits, reject every positive request. If only one fits, the ordinary grid gives the maximum. For the upper bound,
+bin the lower coordinates independently by the oriented widths and
+heights. Two tiles in the same pair of bins overlap. For \(a=1\) the bar
+tilings described in \cite[Section 2]{Basis}
+suffice. For \(a=2\) use \cite[Section 8]{Uniform}. For the
+remaining cases take \(a\ge3\) and \(W,H\ge b\).
+To test for a filling sum \(Z=\alpha a+\beta b\) take the least
+possible nonnegative residue of \(\beta\) modulo \(a\). A perfect tiling requires a filling sum
+on each axis and \(D_a=D_b=0\). These conditions suffice. If
+the two divisibilities occur on different axes, use a single grid.
+If both occur on one axis, it is divisible by \(ab\) and a filling
+sum across it gives two grids. This also proves the rule used below
+for adding complete strips of width a multiple of \(ab\).
+
+For positive \(D_b\), test each sign \(s\in\{1,-1\}\) for which
+\begin{equation}\label{eq:coordinates}
+ W=Qb+sD,\qquad H=Sb+sF,\qquad 0<D,F<b,\qquad DF=D_b .
+\end{equation}
+Here \(Q,S,D,F\) are determined by the sign. A column residue
+modulo \(b\) is called special if it occurs \(Q+s\) times,
+and ordinary if it occurs \(Q\) times. Thus the special residues
+are the first \(D\) for the positive sign, and the last \(D\)
+for the negative sign. Similarly there are \(F\) special row
+residues. A sample consists of all lines in one residue class.
+A full sample has no vacant cell on any of its lines.
+
+\begin{lemma}\label{lem:vacancy}
+For \eqref{eq:promise} with positive waste, any packing has a
+sign in \eqref{eq:coordinates} for which precisely the pairs of
+special residues have one vacant cell each. All other pairs
+have none.
+\end{lemma}
+\begin{proof}
+For residues \(i,j\) let \(Q_i,S_j\) count the columns and rows
+and \(w_{ij}\) count their vacant intersections. A tile of
+width \(b\) uses one column of each residue and a tile of height
+\(b\) uses one row of each residue. Thus
+\(w_{ij}=Q_iS_j-u_i-v_j\) for some \(u_i,v_j\).
+Group each axis by whether its sample size is the ceiling or the
+floor. In the resulting four blocks, the sum of the minima
+of the ceiling--ceiling and floor--floor blocks exceeds that of
+the mixed blocks by one. Indeed one can choose the minimizing
+indices separately in each class. One same-type block therefore
+has all entries positive. This proves the lower bound \(D_b\),
+and equality forces the stated form, including in a tie.
+The same proof works modulo \(a\).
+\end{proof}
+
+\section{Shortening one orientation}\label{sec:shorten}
+
+We allow horizontal tiles of width \(b\) and height \(a\),
+and vertical tiles of width \(a\) and height \(c\). The width
+of the board is still \(Qb+sD\) but the height is \(Y=Sc+sF\),
+with \(F<c\). The row modulus is now \(c\). We will also use
+\(c<a\). Special and ordinary classes on each axis are defined
+using its own modulus. A packing with vacancies confined to pairs
+of special residues has exactly one vacancy at each such pair,
+by taking two differences of the intersection formula in
+Lemma~\ref{lem:vacancy}.
+
+The following variation allows excess waste. Suppose some ordinary
+row sample is full. Subtract its row-sample entries in the table \(w_{ij}\)
+from the others, with \(i\) indexing the first axis. Then
+\begin{equation}\label{eq:extra}
+ w_{ij}=\mathbf1_{i\ \mathrm{special}}\mathbf1_{j\ \mathrm{special}}
+          +\mu_j,\qquad \mu_j\ge0.
+\end{equation}
+Indeed \(Q_i=Q+s\mathbf1_{i\ \mathrm{special}}\) and the change of
+row count is \(s\mathbf1_{j\ \mathrm{special}}\). The addend
+is the count for any ordinary \(i\). The waste is \(DF+bE\),
+where \(E=\sum_j\mu_j\). It is enough to check one full ordinary
+row sample and a total of \(E\) vacancies in one ordinary column
+sample. In particular \(E=0\) is exactly the specified pattern
+of Lemma~\ref{lem:vacancy} for this sign.
+
+\begin{lemma}\label{lem:contract}
+Start with \(c=b\), and require a full ordinary row sample and
+waste \(DF+bE\). One may replace \(c\) by the least positive
+integer congruent to \(b\) modulo \(a\) and greater than \(F+E\),
+if this decreases \(c\). This preserves existence in both directions.
+A grid list for the shorter problem lifts without increasing the
+number of grids.
+\end{lemma}
+\begin{proof}
+Consider a downward step from \(c\) to \(c-a>F+E\).
+Select an ordinary full row sample. Move each integer endpoint \(y\)
+to
+\[
+     y-a\,\#\{\text{selected rows strictly below }y\}.
+\]
+This formula on endpoints need not be monotone on all integers.
+To verify it, look down a single column, subdivided into tiles and
+vacant unit cells. Every vertical tile meets exactly one selected row
+and loses \(a\) units of height. Every horizontal tile meets at most
+one, and is either unchanged in height or deleted. A vacant unit cell
+never meets a selected row. All lengths of the subdivision remain
+nonnegative. Each surviving tile uses the same new endpoints in
+every column in which it occurs. This proves separation and
+containment. The height loses \(Sa\), and the waste is unchanged.
+
+Each old row residue containing a vacancy maps to a single new
+residue because shifting by \(c\) shifts its image by \(c-a\).
+There were at most \(F+E\) such residues. The special interval
+maps to the special interval, since the chosen residue is ordinary
+and \(c-a>F\). The vacancies therefore occupy at most \(E\)
+ordinary row residues. Some ordinary sample is still full and
+the step can be repeated.
+
+To expand, choose a full ordinary row sample in the smaller
+problem and increase each selected unit row's height by
+\(b-c\) in one operation. Each vertical tile gains this much
+height. The height of each horizontal tile remains a positive
+multiple of \(a\), so divide it into horizontal tiles. The space
+added is filled and the full ordinary sample gives a full ordinary
+sample after expansion. For a grid the same argument applies to the
+whole box. At an endpoint the number of earlier selected rows is
+a quotient with a remainder correction. This computes the lift
+in polynomial bit time.
+\end{proof}
+
+\subsection{A simultaneous change on both axes}
+
+For clarity we give the signed version of the geometric argument.
+It applies to any partition into boxes, with the individual vacant
+cells treated as additional boxes. For integer coordinate changes
+\(f,g\), send
+\[
+ [x,x+w)\times[y,y+h)\quad\text{to}\quad
+ [f(x),f(x+w))\times[g(y),g(y+h)).
+\]
+\begin{lemma}\label{lem:signed}
+Assume \(f(0)=g(0)=0\), the two new wall lengths \(f(W),g(H)\)
+are nonnegative and every box has nonnegative new width and height.
+Then the images, after dropping empty boxes, partition the new board.
+\end{lemma}
+\begin{proof}
+For a point \((u,v)\) put \(P(x)=\mathbf1_{u<f(x)}\) and
+\(R(y)=\mathbf1_{v<g(y)}\). The image of a box has indicator
+\[
+             (P(x+w)-P(x))(R(y+h)-R(y)).
+\]
+Expand this as a sum of products of first differences over the unit
+cells of the original box. The individual summands can be negative.
+After summing over all boxes, telescope over the original board.
+The result is exactly the indicator of the new board. The summands
+indexed by whole boxes are nonnegative indicators, so this identity
+proves containment as well as disjointness.
+\end{proof}
+
+\begin{theorem}\label{th:progress}
+Let \(a,c,Q,S,D,F\) be positive integers, \(D+F<c\), and
+\(s\in\{1,-1\}\). Write \(W=Qc+sD\), \(H=Sc+sF\).
+Suppose that \(WH=nac+DF\) for an integer \(n\ge0\).
+For any integer \(k\ge0\), the following are equivalent.
+\begin{enumerate}
+\item \(n\) tiles of size \(a\times c\) fit in \(W\times H\).
+\item \(n+kQS\) tiles of size \(a\times(c+ka)\) fit in
+\((W+kaQ)\times(H+kaS)\).
+\end{enumerate}
+One may lift a grid certificate in a single operation of polynomial
+bit cost even when \(k\) is exponential. No ordering of \(a,c\)
+or coprimality is required.
+\end{theorem}
+\begin{proof}
+The displayed dimensions give the same waste \(DF\) throughout.
+At each period \(d=c+ja\) the competing product
+\((d-D)(d-F)\) is strictly larger. Lemma~\ref{lem:vacancy}
+uses no ordering or coprimality and shows that every ordinary
+sample is full in any packing with this waste.
+
+Choose one ordinary sample on each axis. Lengthen each selected
+column and row by \(ka\) to prove the forward direction directly.
+Each tile becomes an aligned grid and the gaps are unchanged.
+The same holds for a grid of tiles. The only endpoint computations
+are counts of a single residue in an interval and multiplication
+by \(ka\).
+
+For the reverse step \(d\to d-a\), \(j\ge1\), subtract \(a\)
+at every selected column and row, using the two endpoint formulas
+of Lemma~\ref{lem:contract}. A length \(d\) becomes \(d-a\).
+A length \(a<d\) meets at most one selected line and becomes
+\(a\) or zero. Each vacant cell keeps its two unit lengths.
+Apply Lemma~\ref{lem:signed}. All surviving tiles have the
+required dimensions and all vacancies are accounted for.
+Iteration proves the equivalence.
+\end{proof}
+
+For a strict positive product at \(b>a\) we can therefore
+reduce \(b\) in one step to the least \(c>D+F\) in its
+residue class modulo \(a\), with the two sample sizes fixed.
+If \(c<a\) the roles of the tile sides can change. To reduce
+again, recompute the conditions for the new longer side. Each
+interchange follows one Euclidean division, since then
+\(c=\res ba\). A step without interchange ends the procedure.
+Hence the whole sequence of arithmetic equivalences takes
+polynomial bit time. As an example, the square of side seven
+packs four \(4\times3\) tiles around a unit vacancy. Thus the
+optimum on a square of side \(7+8k\) for \(4\times(3+4k)\)
+tiles is \(4+4k\), also the area floor.
+
+\section{Pumping with two horizontal lengths}\label{sec:pump}
+
+We give the effective bound underlying the small-\(F\) case.
+The sign is prescribed and the two products need not be ordered.
+
+\begin{theorem}\label{th:pump}
+Let \(a<b\) be coprime, \(W,H\ge b\), and take the representation
+in \eqref{eq:coordinates} without the restriction \(DF=D_b\).
+For \(E\in\N\), the existence of an integral packing with
+waste \(DF+bE\) and some full ordinary row sample is decidable in
+\[
+                2^{\pp(a+S+F+E)} L^{O(1)}
+\]
+bit operations. Here \(L\) includes the input \(E\). A packing
+with that property can be returned in at most
+\(2^{\pp(a+S+F+E)}\) grids.
+\end{theorem}
+
+In this theorem the extra condition concerns integer coordinates.
+It comes for free in the application of Lemma~\ref{lem:vacancy}.
+By Lemma~\ref{lem:contract} take \(c\le F+E+a\), so
+\(Y=Sc+sF\) is polynomial in the parameter. Keep the witness
+index of the full row sample fixed during the following argument.
+In the horizontal period \([0,b)\) distinguish the two consecutive
+parts, special and ordinary, of lengths \(D,C=b-D\), in the order
+prescribed by the sign. Use the first ordinary column in each
+period as the reference, so exactly \(E\) vacant cells in the
+board lie on reference columns.
+
+\subsection{Joining two cuts}
+
+A horizontal length change is specified by replacing each unit
+column in a period by a positive number congruent to one modulo
+\(a\). Use the same changes in every period. This enlarges the
+period to \(b'\), and \(D,C\) to \(D',C'\). Horizontal tiles now
+have width \(b'\), and the width of each vertical tile remains a
+multiple of \(a\). Split it into vertical tiles of width \(a\).
+The required rows remain full. Each reference column is mapped
+to a run whose first column is the new reference, with the same
+vacancies there.
+
+Use the cuts \(x=ib\), \(0\le i<Q\), including the left wall.
+At each cut record the following data.
+\begin{enumerate}
+\item Record \(i\bmod a\), and the number of vacancies so far
+on reference columns strictly to the left.
+\item For each tile straddling the cut, record its orientation
+and vertical interval. For a vertical tile record its remaining
+width in \(\{1,\ldots,a-1\}\).
+\item The right edges of straddling horizontal tiles have offsets
+in \((0,b)\) from the cut. Record the weak order of these offsets
+together with the part boundary and both ends of the period, and
+their residues modulo \(a\). For any part declared fixed, record
+also the exact positions within that part.
+\end{enumerate}
+If all fixed parts have size at most \(T\) (take \(T=0\) if
+there are none), a convenient upper bound on the number of records is
+\[
+       N(T)=a(E+1)\big(10a^2(Y+3)^4(T+1)\big)^{Y+3}.
+\]
+Indeed at most \(Y\) tiles straddle the cut. In increasing vertical
+order store their endpoints, a flag, one of at most \(Y+3\)
+ranks, a residue or remaining width and, if used, a position.
+Empty slots and the rank of the boundary fit the displayed bound.
+
+\begin{lemma}\label{lem:pump}
+Two equal records allow a decrease of \(Q\) by a positive multiple
+of \(a\), possibly increasing the nonfixed horizontal parts by
+multiples of \(a\). The full sample and reference count are preserved.
+\end{lemma}
+\begin{proof}
+Let the cuts be \(ib,jb\), with \(i<j\). Keep the portion before
+the first cut and the portion after the second cut. Use two copies
+of the original board to enlarge these portions independently.
+In each part, the positive distances between consecutive distinct
+recorded offsets, including its two ends, are congruent modulo \(a\)
+in the two copies. Increase each to the larger of the two, by
+stretching one unit column in that distance. Fixed parts do not
+change. The new periods and all recorded offsets agree exactly.
+
+After subdivision, a straddling vertical tile leaves a unique
+straddling tile with the same remaining width as before, since
+both portions have unchanged residues modulo \(a\). A horizontal
+tile straddles with the new matched offset, since its left edge
+is one period before its right edge. Thus the two portions join
+by matching the cut tiles. No other tile crosses the join. Moving
+the later portion left by \((j-i)b'\) now gives \(Q'=Q-j+i\ge1\).
+The ordinary sample of rows is still full, and the prefix counts
+of reference vacancies agree. The total on reference columns
+therefore remains \(E\).
+\end{proof}
+
+\subsection{A bound on the enlarged lengths}
+
+We must bound the lengths after the joins in order to return to
+the original problem. For each period mark the part endpoints and
+the two ends of its reference column, and mark the offsets modulo
+the period of all horizontal tile ends on the board. Transfer the
+same marks to every copy. As each horizontal tile uses one column
+in a specified residue, there are at most \((Q+1)Y\) of them.
+There are at most \((Q+1)Y+4\) subintervals per period.
+
+\begin{lemma}\label{lem:cap}
+Given \(Q\le N\), any nonfixed part can be replaced by a positive
+congruent length at most
+\[
+     B(N)=\big((N+1)Y+4\big)\,a(a+1)^Y
+\]
+without increasing it or changing the other part. If needed,
+it can then be increased by any multiple of \(a\).
+\end{lemma}
+\begin{proof}
+Between consecutive marks the set of rows occupied by horizontal
+tiles is constant within each copy. The other rows use vertical
+tiles or vacancies, subject to the full-row requirement. A vertical
+tile occupies \(c\) successive rows for \(a\) columns. At each
+unit cut store, for every row, the remaining width of any such
+continuing tile, or zero. Consecutive equal positive entries are
+grouped from the bottom into intervals of height \(c\), which
+recovers the straddling tiles. The transitions consume a column,
+decrease pending widths, and start any new vertical tiles in
+available rows. There are at most \(M=(a+1)^Y\) states.
+
+Keep the reference column unchanged. In any other positive
+subinterval of length \(l\), a path of length \(l\) between
+the prescribed states exists in each copy. There is a positive
+such path of length at most \(aM\), congruent to \(l\) modulo
+\(a\) and no longer than \(l\). Indeed take a shortest positive
+path with the required residue by augmenting the state by time
+modulo \(a\). This includes the case of a shortest nonempty
+return. Further, any positive path can be lengthened by multiples
+of \(a\) with the same end states. Repeat one column an additional
+\(a\) times, dividing the elongated vertical tiles again at width
+\(a\). This also works for tiles entering or leaving the interval,
+because the prescribed unfinished widths at its ends are unchanged.
+
+Use the largest of the short lengths for all copies of this
+subinterval. Only copies actually on the board need be considered.
+If there is none, take the least positive representative. No
+partial copy is cut in its interior, since the wall remainder is
+a part boundary. The subintervals now join with their old vertical
+states, and their horizontal tiles still have width one new
+period. The reference count and the full sample persist. The
+number of subintervals gives the bound. The final increase is
+the horizontal length change used above.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:pump}]
+Set \(T_0=0\) and \(T_{i+1}=T_i+B(N(T_i))+a\) for \(i=0,1,2\).
+One of the intervals \((T_i,T_{i+1}]\) contains neither of the two
+original lengths \(D,C\). Declare lengths at most \(T_i\) fixed.
+The others are greater than \(T_{i+1}\). Use Lemma~\ref{lem:pump}
+repeatedly until \(Q'\le N(T_i)\), keeping \(Q'\equiv Q\bmod a\).
+Lemma~\ref{lem:cap} then reduces the nonfixed parts to lengths
+at most \(T_{i+1}\), hence below their original lengths.
+There is no need to compute bounds larger than the input lengths.
+One may replace \(N(T_i)\) by its minimum with \(Q\), and cap
+\(T_{i+1}\) at \(\max(C,D)\). If this last cap is reached,
+the next stage can hold both parts fixed. If the height has
+no filling sum, reject immediately for \(Q>E\).
+Even without clipping, all bounds have bit length polynomial in \(a+S+F+E\), since
+there are just three iterations.
+
+Enumerate \(1\le Q'\le\min(Q,N(T_i))\) and the bounded part
+lengths just specified, retaining the residues modulo \(a\).
+Require the original height \(H\) to have a filling sum when
+\(Q'<Q\). If \(Q\le N(T_i)\) we can keep \(Q'=Q\), so
+the requirement cannot obstruct completeness. When the reduction
+of \(Q\) is needed, \(Q>N(T_i)>E\) and one of the original
+\(Q\) reference columns is full. Try all ordinary row samples
+as candidates for the required full one. For each small board
+use a column scan as in Lemma~\ref{lem:cap}, now allowing both
+kinds of tiles and keeping the orientation with each pending
+width. Prohibit vacancies on the chosen rows. Count vacancies on
+reference columns up to \(E\), rejecting a larger total and
+requiring equality at the end. This tests precisely the stated
+conditions by \eqref{eq:extra}. The scan starts and ends without
+pending tiles. Each dimension, the number of states and the number
+of choices for a new column are bounded by \(2^{\pp(a+S+F+E)}\),
+since the height is polynomial and the other numbers have
+polynomial bit length.
+
+Conversely, enlarge the horizontal parts to their original lengths,
+restore the tile height by Lemma~\ref{lem:contract}, then append a
+completely filled strip of width \((Q-Q')b\). The strip needs
+at most two grids, and adds a multiple of \(a\) whole periods.
+These operations preserve a full ordinary row sample and give
+the required waste by \eqref{eq:extra}. The finite scan may
+store one predecessor per state and column. Each tile found
+becomes just one grid under the length changes. A change in
+a part can be concentrated at one unit column and evaluated at
+any endpoint by division. Neither large dimension must be scanned.
+\end{proof}
+
+\section{Changing the phases of the bands}\label{sec:loop}
+
+Assume \(a\ge3\) and \eqref{eq:coordinates}, with a filling sum
+\begin{equation}\label{eq:sum}
+ H=U+\beta b,\qquad U=mb+sF,\quad m=S-\beta,\quad a\mid U.
+\end{equation}
+We now construct packings when \(F\) is large. A band of height
+a multiple of \(a\) uses horizontal tiles, and a vertical band of
+height \(b\) uses vertical tiles. Its phase is the residue of its
+starting coordinate modulo the tile width.
+
+\begin{lemma}\label{lem:loop}
+Let \(m,\beta\ge1\), \(Z=a+S+4\), \(Q>Z^{18}\),
+\(F\ge Z^3\). Set \(\varepsilon=\res{\beta W+s mD}{a}\).
+Take \(\varepsilon_1=\varepsilon\), all other
+\(\varepsilon_j=0\), and \(r_j=\res{s(\varepsilon_j-W)}{a}\).
+Here \(1\le j\le\beta\). A packing of waste \(DF+b\varepsilon\)
+in \(\pp(Z)\) grids can
+be found in polynomial time in \(Z,L\) in any of the following
+cases.
+\begin{enumerate}
+\item \(mD\ge\sum_j r_j\).
+\item \(s=1\).
+\item \(s=-1\) and \(m\ge3\).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We use the adjacent exchanges of \cite[Sections 15 and 21]{Uniform}
+and \cite[Section 5]{Three}. A group of horizontal bands of
+combined height \(u\) and common phase exchanges places with one
+adjacent vertical band. The horizontal group ends at \(x\) and
+resumes at \(x+\delta\). The vertical band ends at \(x+\delta\)
+and resumes at \(x\). The condition is
+\[
+                    \delta(u-b)\ge0,
+\]
+and this quantity is exactly the waste. Indeed, advance both parts
+in whole tiles to their specified ends. When \(\delta>0\), the old
+and new vertical bands in the intervening strip occupy opposite
+ends of its height \(u+b\), leaving \(u-b\) between. When
+\(\delta<0\), the horizontal groups instead occupy opposite ends.
+This argument in terms of the free regions to the right of the
+starts also permits splitting horizontal groups along tile lines.
+
+There is always a suitable \(x\) between the largest current
+start plus \(b\) and that number plus \(ab\), for
+\(|\delta|\le b\), by the Chinese remainder theorem. Zero shifts
+let us choose any interleaving of the two lists of bands, keeping
+their orders within each kind. In particular any consecutive
+interval on the horizontal list with a common phase can meet any
+one specified vertical band. One may take a common end for
+several horizontal runs even if their starts differ by multiples
+of \(b\).
+
+Begin with a list of horizontal bands of total height \(U\) and
+\(\beta\) vertical bands, all with phase zero. We will give every
+horizontal row net displacement \(sD\). If the shifts experienced
+by vertical band \(j\) use horizontal displacements summing to
+\(sC_j\), that band resumes with phase \(-sC_j\). Thus the required
+conditions on the signed integers \(C_j\) are
+\[
+   C_j\equiv r_j\pmod a,\qquad \sum_{j=1}^{\beta}C_j=mD .
+\]
+These allow us to finish every horizontal band at \(W\) and
+vertical band \(j\) at \(W-\varepsilon_j\). Compatibility follows
+from \((WH-DF)/b=\beta W+Q U+s mD\).
+Write \(R_0=\sum_j r_j\), \(\rho=\res{-sb}{a}\), so
+\(1\le\rho<a\) and \(F\equiv m\rho\pmod a\).
+
+When \(mD\ge R_0\), choose \(C_j\) nonnegative by adding the
+extra multiple of \(a\) to the first of the \(r_j\).
+Split \(F\) into \(m\) positive numbers \(t_i\) by using \(\rho\)
+for the first \(m-1\) and the remainder for the last. The groups of
+heights \(b+s t_i\) have sum \(U\) and each is a positive multiple
+of \(a\). Allocate \(D\) units from each group to the vertical
+bands with these column sums \(C_j\). For example intersect the
+two partitions of the integer interval of length \(mD\) into
+the prescribed row and column lengths. For an entry \(d_{ij}\)
+use a shift \(s d_{ij}\). Each group stays intact, and the interior loss
+is \(\sum_{ij}d_{ij}t_i=DF\).
+
+Now suppose \(mD<R_0\). Set \(J=R_0-mD\), a positive
+multiple of \(a\). Use \(C_1=r_1-J\) and \(C_j=r_j\) for \(j>1\).
+We will have \(R_0\) forward moves of shift \(s\) and \(J\)
+return moves of shift \(-s\). Give \(r_j\) forward moves to
+vertical band \(j\) and all the returns to the first band. The
+horizontal list needs \(D\) passes, each advancing every row by
+\(s\). The small numerical bound \(D<\beta a\) is essential here.
+
+In a pass trace a prefix of the horizontal list from height \(0\)
+to \(U\). On a forward move increase its length by \(b+s t\),
+and on a return decrease it by \(b-s t\), with the following
+values of \(t\). Normally use \(\rho\) for a forward move and
+\(a-\rho\) for a return. Add whatever is needed on the last
+forward move to make the sum of the \(t\)'s in the pass \(F\).
+This increment is a nonnegative multiple of \(a\) since the
+initial sum is at most \(m\rho+Ja\le Z^3\). In each move exchange
+exactly the difference of the two prefixes. This is a consecutive
+group of height a positive multiple of \(a\). The prefix has
+advanced by \(s\) from its phase at the beginning of the pass,
+and the suffix retains the original phase. These assertions are
+preserved on both kinds of move. The cost of a move is \(t\).
+
+Use \(m\) forward moves on every pass, with \(J\) extra
+forward--return pairs on the first pass only. For the positive
+sign put these pairs before the ordinary moves. For the negative
+sign put them immediately after the first ordinary forward move.
+Indeed the prefix length at each step is \(kb+sT\), where \(k\)
+counts forward moves minus returns so far and \(T\) is the partial
+sum of the \(t\)'s. In the positive case \(0\le k\le m\) keeps it
+in \([0,U]\). In the negative case \(1\le k\le m-1\) between
+the endpoints, since \(m\ge3\). Hence every move is possible.
+The passes cost \(DF\). In either construction the terminal
+gaps cost another \(b\varepsilon\).
+
+For a width check there are at most \(3Z^3\) specified exchanges
+in either construction. Cutting the horizontal list at all their
+endpoints gives at most \(6Z^3+1\) pieces. Each desired interleaving
+uses at most \((6Z^3+1+\beta)^2\) zero exchanges by sorting the
+two lists. Each exchange increases the largest start by at most
+\(ab+2b\). Their product, including the specified exchanges,
+is less than \((Z^{18}-1)b\), so the terminal runs fit even after reserving \(\varepsilon< a\)
+units of the width. Recording the runs as grids proves the claimed complexity.
+\end{proof}
+
+\begin{corollary}\label{cor:all}
+With the hypotheses of Lemma~\ref{lem:loop}, including one of
+its three conditions and \(DF=D_b\), the optimum for arbitrary
+requested counts is \(\fl{(WH-DF)/(ab)}\). Its value takes
+polynomial bit time to compute.
+\end{corollary}
+\begin{proof}
+The area after subtracting \(DF\) is divisible by \(b\), and
+the construction uses exactly the quotient rounded down.
+The bar bound proves optimality. All tests and the quotient
+use binary arithmetic. For the existence of a suitable \(\beta\)
+in the second and third conditions one can take the least positive
+coefficient in a filling sum.
+\end{proof}
+
+\section{The remaining tests for a large remainder}\label{sec:largeF}
+
+Assume \(W,H\ge b\). We require the specific vacancy pattern in
+Lemma~\ref{lem:vacancy} for the chosen sign. In particular all
+ordinary columns and rows are full, so \(H\) must have a filling
+sum. If possible choose the \emph{least positive} coefficient
+\(\beta\) of \(b\) in a filling sum of \(H\). It is at most \(a\).
+If no positive coefficient is possible, use \(\beta=0\).
+Set \(m=S-\beta\).
+
+\begin{lemma}\label{lem:limit}
+Suppose \(H=U+\beta b\) is its only filling sum.
+\begin{enumerate}
+\item If \(\beta=0\), the positive sign and \(a\mid D\) are
+necessary and sufficient.
+\item If \(m=0\), necessarily \(s=1\) and \(a\mid W\).
+\item If \(s=-1,\ m=1,2\) and \(a\ge3\), then
+\(mD\ge\beta\res{W}{a}\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Write \(U=\alpha a\). Every ordinary column has exactly
+\(\alpha\) horizontal tiles and \(\beta\) vertical ones.
+On any one ordinary column sample, each
+horizontal tile occurs once. If \(\beta=0\), every row needs \(Q\) horizontal tiles, so the
+negative sign is impossible. On an ordinary full row the remaining
+width \(D\) is a multiple of \(a\). Conversely tile \(Qb\times H\)
+horizontally and add vertical tiles in \(D\times Sb\), leaving
+the special product. If \(m=0\), the positive sign is necessary
+since \(U\ge0\).
+
+Let \(X,Y_v\) be the counts of horizontal and vertical tiles. One
+ordinary sample of columns gives \(X=Q\alpha\), whence
+\begin{equation}\label{eq:Yv}
+           aY_v=\beta W+s mD .
+\end{equation}
+When \(m=0\), each column has at most \(S=\beta\) vertical tiles,
+so equality holds on every column. On an ordinary row sample
+the vertical tiles occupy every cell. This forces \(a\mid W\).
+
+We show that for the negative sign with \(m=1,2\), again every
+column has at most \(\beta\) vertical tiles. For \(m=1\) this is
+the height limit. For \(m=2\) a column with
+a vacancy must have one at a special row residue. This residue
+selects \(S-1=\beta+1\) rows. Every vertical tile in the column
+meets exactly one of those rows, and one place is vacant. Hence
+the column has at most \(\beta\) vertical tiles. On a full
+column the count is exactly \(\beta\) by uniqueness.
+
+In the last two cases of the negative sign, take a smallest
+class of columns modulo \(a\). Every vertical tile meets it
+once, so \(Y_v\le\beta\fl{W/a}\). Apply \eqref{eq:Yv} to finish.
+\end{proof}
+
+\begin{theorem}\label{th:long}
+Suppose \(a\ge3\), \(W,H\ge b\), \(Z=a+S+4\),
+\(Q>2Z^{18}\), \(F\ge Z^3\), and \(ab\mid WH-DF\).
+For the sign in \eqref{eq:coordinates}, the following tests decide
+the existence of the specified vacancy pattern in polynomial
+\emph{bit} time.
+\begin{enumerate}
+\item Reject if \(H\) has no filling sum. If \(\beta=0\), accept
+exactly for \(s=1,\ a\mid D\).
+\item If \(\beta=a\), accept.
+\item For \(1\le\beta<a\), if \(m=0\) accept exactly when
+\(a\mid W\). For \(s=-1,\ m=1,2\), accept exactly when
+\(mD\ge\beta\res{W}{a}\). In all other cases accept.
+\end{enumerate}
+In positive cases a grid list can be produced in time polynomial
+in \(Z,L\).
+\end{theorem}
+\begin{proof}
+For \(1\le\beta<a\) with \(m\le2\), \(U<3b\le ab\),
+so the filling sum is unique. For \(m=0\) with \(a\mid W\),
+tile \(W\times\beta b\) vertically and \(Qb\times F\)
+horizontally. Otherwise use Lemmas~\ref{lem:loop}
+and~\ref{lem:limit}. When \(\beta=0\) apply the first part of
+Lemma~\ref{lem:limit}.
+
+For \(\beta=a\), \(H\) is divisible by \(a\). Shorten \(W\)
+by fewer than \(a\) multiples of \(b\) to make it divisible by
+\(a\) as well. This preserves the area congruence, the sign,
+\(D,F\) and the required width in Lemma~\ref{lem:loop}.
+The first case of that lemma now applies for \(m>0\), and the
+direct construction works for \(m=0\). Restore the removed
+width with horizontal tiles.
+
+Each construction leaves the prescribed pattern. For the
+exchanges, all defects lie in the special columns because
+the common end of a horizontal group has residue equal to its
+current phase, and the moves of a pass use only the unit interval
+between successive phases. In the nonnegative allocation each
+group moves monotonically from \(0\) to \(sD\). All intervals
+of waste therefore project inside the \(D\) special residues.
+The intersection formula and total waste \(DF\) give the
+required pattern, as one ordinary column sample is full.
+Restoring complete strips changes no vacancy residues. Finally,
+the decisions use only arithmetic and modular inversion on
+integers of polynomial bit length.
+\end{proof}
+
+\subsection{Nine grids below the upper count}
+
+\begin{proposition}\label{prop:nine}
+Suppose \(3\le a<b\) are coprime, and
+\[
+ W=Qb-D,\qquad H=(\beta+2)b-F,\qquad
+ 0<D,F<b,\quad D+F<b,\quad 2\le\beta<a .
+\]
+Set \(r=\res Wa,\ \rho=\res ba\). Suppose
+\[
+  2\rho\le F\equiv2\rho\pmod a,\qquad
+  D\le r,\qquad \beta r=a+2D.
+\]
+Let \(i\) be the least positive integer with \(ib\equiv D\pmod a\).
+If \(Q>i\), the optimum is \((WH-DF)/(ab)-1\), attained with at
+most nine grids.
+\end{proposition}
+\begin{proof}
+The filling sum \(H=(2b-F)+\beta b\) is unique since
+\(2b-F<ab\) and \(\beta<a\). At waste \(DF\), the negative
+sign is forced. By Lemma~\ref{lem:limit}, \(2D\ge\beta r\)
+would be necessary, a contradiction.
+
+For \(t=\rho,F-\rho\) respectively make one layer of height
+\(u+b\), with \(u=b-t>0\) divisible by \(a\).
+Write \(x=ib\). In coordinates relative to the bottom of each layer
+use the following four boxes.
+\[
+\begin{array}{cc|cc|l}
+ \text{left}&\text{bottom}&\text{width}&\text{height}&\text{tiles}\\ \hline
+ 0&0&x&u&\text{horizontal}\\
+ 0&u&x-D&b&\text{vertical}\\
+ x-D&b&W-x+D&u&\text{horizontal}\\
+ x&0&W-r+D-x&b&\text{vertical}
+\end{array}
+\]
+The last width is \((Q-i)b-r>0\), divisible by \(a\).
+All other lengths also fit their orientations by construction.
+The two gaps have areas \(Dt\) and \((r-D)b\). Stack the two
+layers and add a vertical grid of width \(W-r\) and height
+\((\beta-2)b\), omitted if empty. The total waste is
+\(DF+b(\beta r-2D)=DF+ab\), proving integrality of the proposed
+count and its optimality.
+\end{proof}
+
+\begin{example}\label{ex:nine}
+Take \(a=4,\ b=11,\ W=54,\ H=49\).
+Here \(\beta=3,\ D=1,\ F=6,\ r=2,\ i=3\).
+The count 60 passes the area and bar tests. A column containing
+a vacancy would have a vacancy at a residue occurring four
+times, so could contain at most three vertical tiles. A full
+column also contains three. The smallest class of columns
+modulo four therefore allows at most \(13\cdot3=39\) vertical
+tiles, whereas \eqref{eq:Yv} requires 40. Figure~\ref{fig:grid}
+packs 59.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.151cm,y=.151cm]
+ \foreach \x/\y/\w/\h/\n/\m in
+ {0/0/11/4/3/2,0/8/4/11/8/1,32/11/11/4/2/2,33/0/4/11/5/1,
+  0/19/11/4/3/2,0/27/4/11/8/1,32/30/11/4/2/2,33/19/4/11/5/1,
+  0/38/4/11/13/1}{
+   \ifnum\w=4\def\shadeval{34}\else\def\shadeval{11}\fi
+   \foreach \i in {1,...,\n}{
+    \foreach \j in {1,...,\m}{
+       \draw[line width=.25pt,fill=black!\shadeval]
+         ({\x+(\i-1)*\w},{\y+(\j-1)*\h}) rectangle ++(\w,\h);
+    }
+   }
+ }
+ \draw[line width=.65pt] (0,0) rectangle (54,49);
+ \draw[line width=.65pt] (0,19)--(54,19) (0,38)--(54,38);
+ \node[right] at (55,9.5) {\(23\)};
+ \node[right] at (55,28.5) {\(23\)};
+ \node[right] at (55,43.5) {\(13\)};
+\end{tikzpicture}
+\caption{Two layers of height 19 and a terminal grid. The numbers
+on the right count the tiles in each part. The two interior gaps
+have size \(1\times3\). The gaps on the right have total area 44.}
+\label{fig:grid}
+\end{figure}
+
+A second instance, with \(b=1027,\ H=4617\) and
+\(W=4108p+5134\), has optimum \(4617p+5769\) for every \(p\ge0\).
+Here \(F=518\) and the two layers use horizontal groups of
+heights 1024 and 512.
+
+\section{Uniform bounds and examples}\label{sec:uniform}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+We use two previous estimates to restrict the width and height
+parameters. For
+\[
+                    q=1+\fl{W/b}+\fl{H/b}
+\]
+an optimum has at most \(200q^3(q+1)^2(6+2q^2)\) grids
+\cite[Section 6]{Uniform}. For a specified cap \(k\), the best
+packing within that cap can be computed in
+\((2ak)^{O(k)}L^{O(1)}\) bit operations \cite[Theorem 4.1]{Basis}.
+In particular whenever \(q\) is polynomially bounded in \(a\)
+we can solve the problem with the required bounds.
+
+Put \(C_0=10^{10}\), \(M_0=4C_0 a^2\).
+If both lengths are at least \(M_0 b\), shorten each by multiples of
+\(ab\) into \([M_0 b,(M_0+a)b)\). Both boards meet the conditions
+\(\min(W,H)\ge C_0ab\) and \(WH\ge5C_0^2a(ab)^2\).
+The optimum waste on each is the least integer congruent to its
+area modulo \(ab\) and at least \(\max(D_a,D_b)\)
+\cite[Theorem 1.1]{Uniform}. The residues and hence those optima
+in waste agree. Each shortened length has a filling sum, since
+all lengths at least \(ab\) have one. Thus after solving the
+bounded problem we may restore the strips in four grids.
+
+Otherwise \(S\le M_0\) for either sign in
+\eqref{eq:coordinates}. If \(Q\le2(a+S+4)^{18}\), the
+bounded-\(q\) algorithm applies. It solves the original board
+without having to prescribe the sign. In the remaining cases,
+try the available signs. If \(F\ge(a+S+4)^3\), use
+Theorem~\ref{th:long}. Otherwise use Theorem~\ref{th:pump} with
+\(E=0\). A success gives a packing, and Lemma~\ref{lem:vacancy}
+ensures that some sign succeeds whenever a packing exists.
+The arguments on the normalized board and the scaling and grid
+checks of Section 1 complete the proof.
+\end{proof}
+
+\begin{example}\label{ex:loops}
+For any odd \(a\ge7\), take
+\[
+ b=16a^3-1,\quad F=8a^3+1,\quad H=3b+F,\quad W=Qb+1,\qquad
+ Q\equiv(a+3)/2\pmod a .
+\]
+Take \(Q>2(a+7)^{18}\). The positive sign has \(m=1,\ \beta=2\)
+and \(D=1\). Indeed \(a\mid b+F\), and \(W\equiv-(a+1)/2\pmod a\).
+The ordinary nonnegative allocation needs at least \(a+1\) units
+from a total of one. The first pass uses \(a\) forward--return
+pairs and one final forward move. It realizes waste \(F\).
+\end{example}
+
+\begin{example}\label{ex:no}
+For \(a\ge10,\ a\equiv1\pmod3\), let
+\[
+ b=16a^3+1,\quad F=8a^3+2,\quad H=5b-F,\quad W=Qb-1,\qquad
+ Q\equiv1+(a+2)/3\pmod a .
+\]
+Take \(Q\ge6\). The negative sign has \(m=2,\ \beta=3,\ D=1\).
+The proposed count \((WH-F)/(ab)\) is integral since \(a\mid 2b-F\)
+and \(3W\equiv2\pmod a\). The other product is strictly larger.
+Yet \(2<3\res W a=a+2\), so Lemma~\ref{lem:limit} rules it out.
+Both tile sides and both board dimensions may grow exponentially
+in the input length in these two examples.
+\end{example}
+
+\section{All counts away from multiples of the long side}
+\label{sec:all}
+
+We now work on compacted boards and denote their lengths by
+\(W\ge H\). Write \(b=da+\lambda\), \(0<\lambda<a\).
+
+\begin{lemma}\label{lem:closed}
+Let \(3\le a<b\) be coprime, \(W=Qb-D\), \(0\le D<b\),
+\(H=U+\beta b\), \(U=\alpha a\), \(1\le\beta\le a\).
+For \(D>0\) assume \(U=2b-F\), \(2\lambda\le F<b\),
+and put \(K_0=DF\). For \(D=0\) put \(K_0=0\).
+In both cases assume
+\[
+         \alpha\ge d+a\beta,\quad d\ge a\beta,\qquad
+         Q>(a+\beta+8)^{18}.
+\]
+Put \(r=\res Wa\). For \(1\le e\le a\) with
+\(e\equiv\beta r-2D\pmod a\), a packing of waste \(K_0+be\)
+exists in \(\pp(a)\) grids. The applicability test and count
+take polynomial bit time.
+\end{lemma}
+\begin{proof}
+Use the closed sequence of \cite[Section 21]{Uniform} without
+assuming the two slope conditions on the column counts. Put
+\(v=a\beta\). Index the horizontal rows from zero, in units of
+\(a\). For \(i=0,\ldots,v-1\) give the interval
+\([i,i+d+1)\) displacement \(+e\), and, except at the last
+step, give its last \(d\) rows displacement \(-e\).
+The next interval thus starts in a single phase. After the last
+step, the first \(d+v\) rows all have displacement \(e\).
+Return them by \(-e\) in two groups of lengths \(v,d\).
+All moves are feasible by the adjacent exchange rule,
+as \(ad<b<a(d+1)\) and \(v\le d\).
+The net horizontal motion on each row is zero, but the sum of the
+signed displacements of the groups is \(-e\).
+Summing the exchange costs \(\delta(u-b)\) therefore gives waste
+\(be\).
+
+For \(D>0\), move each of the groups of \(d,\alpha-d\) rows
+by \(-D\). Indeed \(0<\alpha-d\le d\) by the bounds on \(F\)
+and \(\alpha\). This costs \(D(2b-\alpha a)=DF\), and gives
+every horizontal row its required phase. In either case the
+total group displacement is now \(-e-2D\), with positive
+displacements summing to \(ve\).
+
+Each move can be split, preserving its sign, among several vertical
+bands. Specify the net displacement allocated to band \(j\) as
+\(aC_j-r\), so its phase becomes \(r\). We require
+\[
+                \sum C_j=C=(\beta r-e-2D)/a<\beta .
+\]
+For positive \(C\), use \(C\) ones and the rest zero. Otherwise
+give \(C\) to the first band and zero to the others. The positive
+parts of the prescribed displacements sum to at most
+\(\beta a\le ve\). Their negative parts therefore fit as well,
+by the equation for the total. Assign surplus quantities of each
+sign to the first band in a cancelling pair and split the moves
+according to these totals. This preserves all final phases and costs.
+One may also shorten the closed sequence by using
+\[
+      v=\max\{1,\lceil\max(0,C)(a-r)/e\rceil\}
+\]
+in place of \(a\beta\). This is the smallest positive length
+providing the required positive displacement.
+
+The moves use at most \(2v+3\) groups before splitting.
+With the two signs allocated by intersection of consecutive
+intervals, the number of exchanges after splitting is at most
+\(2v+3+2\beta\). To position the groups and bands use the zero
+exchanges in Lemma~\ref{lem:loop}. The same width estimate
+applies with \(Z=a+\beta+8\), since there are fewer than
+\(3Z^3\) specified exchanges. Horizontal groups not used in a
+move may be arbitrarily tall. They need only a single grid for
+each straight run. All terminal bands can finish exactly.
+\end{proof}
+
+
+\begin{proof}[Proof of Theorem~\ref{th:away}]
+As before, dispose of single orientations and \(a\le2\).
+The reduction to bounded \(S\) in Section~\ref{sec:uniform}
+applies to the optimum without any promise on waste.
+We may therefore assume \(\lceil H/b\rceil\le 4C_0a^2\)
+and \(\fl{W/b}>2(a+\lceil H/b\rceil+8)^{18}\).
+The complementary cases already have polynomial grid bounds
+in \(a\). Write \(H=hb+t\). We have
+\[
+                   t,\ b-t\ge a^3 .
+\]
+Take the least positive coefficient \(\beta\) of \(b\)
+in a filling sum of \(H\) if there is one, and zero otherwise.
+Write \(U=H-\beta b\).
+
+Suppose first \(H<ab\) and either \(\beta=0\) or \(U<b\).
+Here Theorem 13.1 of \cite{Uniform} supplies a polynomial
+grid bound. It gives a width threshold \(P(a)b\) for the period
+\(ab\), with \(P\) an explicit polynomial. In particular, the
+parameter \(E\) in that expression for \(P\) is \(16a^2\).
+Together with the grid cap algorithm quoted in
+Section~\ref{sec:uniform}, this gives the stated bit complexity.
+In all other cases \(\beta>0\), since \(H\ge ab\) ensures
+a positive coefficient. If \(U<b\) then \(H\ge ab\) and
+\(\beta=a\).
+
+If \(b\mid W\), the case \(U<b\) gives a perfect grid since
+\(a\mid H\). For \(U\ge b\), apply Lemma~\ref{lem:closed} with
+\(D=0\). Its size conditions follow from \(b\ge2a^3\) and
+\(U\ge b+t\). The area divided by \(b\) has residue
+\(\beta r\) modulo \(a\). When this residue is nonzero we
+achieve the area floor. Otherwise test perfect tiling as in
+Section 1. If that test fails, \(e=a\) gives one below the
+area floor, which is then optimal.
+
+Now suppose \(b\nmid W\). Choose a minimizing sign in
+\eqref{eq:coordinates}, preferring the positive one in a tie.
+When \(\beta=a\), reduce \(W\) by fewer than \(a\) multiples
+of \(b\) to make it divisible by \(a\), as in
+Theorem~\ref{th:long}. This preserves the residue
+\(\varepsilon\) of \((WH-DF)/b\) modulo \(a\), since \(a\mid H\).
+For \(m=0\) use the direct construction there. For \(m\ge1\)
+the first case of Lemma~\ref{lem:loop} applies, since
+\(R_0=\res{mD}a\le mD\), subject to the height check below.
+Restore the completely tiled strip to attain the upper count.
+
+To justify the height check also for general \(\beta\), if
+\(m>a+2\) reduce \(m\) by multiples of \(a\) into
+\([3,a+2]\). This shortens the height by multiples of \(ab\).
+The width has a filling sum and the strips can be restored.
+The value of \(\varepsilon\) is unchanged. For \(1\le m\le a+2\)
+the proof of Lemma~\ref{lem:loop} works already for \(F\ge a^3\).
+Indeed \(m\rho<a^3\), and if \(J>0\) then
+\[
+   m\rho+Ja\le m(a-1)+\big(\beta(a-1)-m\big)a < a^3 .
+\]
+This is the only use of the larger lower bound for \(F\)
+in that proof.
+
+It remains to treat \(\beta<a\), with \(U\ge b\).
+The positive sign gives \(m\ge1\), and the negative sign gives
+\(m\ge2\). Thus Lemma~\ref{lem:loop} attains the upper count
+except possibly when \(s=-1,\ m=2\). In this last case,
+\(U=b+t\) and \(F=b-t\). All conditions of
+Lemma~\ref{lem:closed} hold, including
+\(\alpha-d=(t+\lambda)/a\ge a^2\).
+If \(\varepsilon>0\), take \(e=\varepsilon\) for the upper
+count. For \(\varepsilon=0\) and \(2D\ge\beta r\), \(r=\res Wa\),
+use the first allocation in Lemma~\ref{lem:loop} again.
+Otherwise the strict minimum and Lemma~\ref{lem:limit} exclude
+the upper count, and \(e=a\) attains exactly one fewer.
+The height sum in this last exclusion is unique as \(U<2b\)
+and \(\beta<a\). This proves the theorem.
+\end{proof}
+
+In the long-width case of this proof, outside the application
+of Theorem 13.1 of \cite{Uniform}, the value alone takes
+polynomial bit time even if \(a\) is exponential in \(L\).
+Indeed the minimum positive coefficient in a filling sum is
+obtained by modular inversion and comparison. The period counts, sign,
+obstruction tests and final divisions use integers of \(O(L)\)
+bits. No exchanges need be generated to verify that value.
+
+For completeness, to compact a wall of length \(z\) in polynomial
+bit time, subtract the least \(\res{z-ia}b\) for
+\(0\le i<N=1+\fl{z/a}\). Binary search for this minimum.
+The number of residues at most \(u\) is
+\[
+ T(N,b,-a,z)-T(N,b,-a,z-u-1),\qquad
+ T(N,m,r,t)=\sum_{i=0}^{N-1}\fl{(ir+t)/m}.
+\]
+Reduce \(r,t\) modulo \(m\), summing the quotient terms directly.
+Return zero for the reduced sum if \(r=0\) or \(N=0\).
+Otherwise, counting the indices with \(ir+t\ge jm\) for
+\(1\le j\le k=\fl{((N-1)r+t)/m}\) gives
+\[
+              T(N,m,r,t)=kN-T(k,r,m,m-t+r-1).
+\]
+The moduli follow the Euclidean algorithm, \(k\le N\), and
+the intermediate integers have \(O(L)\) bits.
+
+\section{Verification and scope}
+The accompanying implementation distinguishes three operations.
+One tests the signed band conditions and reductions by arithmetic
+on the binary input. A second checks an explicit list of grids or
+a smaller packing under Theorem~\ref{th:pump}. It counts marked
+lines through each box by division, applies the length changes to
+the endpoints, and checks the resulting boxes on the original
+input. The third operation searches for a witness. Its worst-case
+bounds are large. The programs provide limits for demonstrations
+and signal an incomplete search when a limit is reached.
+
+The finite checks include 1128 instances of
+Proposition~\ref{prop:nine}, comparisons of the mixed scan to a
+separate cell search, and original-input checks in both axis orders.
+The tests also use a prefix walk with more than \(2^{1300}\) shifts
+and a mixed certificate with more than \(2^{900}\) tiles in a
+single block. These two checks do not generate the shifts or the
+tiles.
+
+The Lean 4 proofs with Mathlib include the signed coordinate argument
+for tiles with unit vacancies, the progression equivalence with
+real coordinates, the vacancy bound used for \(m=2\) and the
+nine-grid optimum with explicit arithmetic cut and height parameters.
+The checks include both infinite families with \(b=1027\) and
+with square side \(7+8k\). The written proofs cover the
+finite-state construction, the general walks, their scheduling bounds
+and the running time. The implementations have been tested separately.
+These arguments and programs are outside the Lean formalization.
+The two main theorems leave open the dependence on the short
+side for arbitrary requests. In particular,
+a vacancy table with positive additional terms on both axes may lack
+any full sample.
+
+\begin{thebibliography}{99}
+
+\bibitem{Uniform}
+N. Abdul-Hadi, \emph{Uniform waste bounds and short certificates for
+pallet loading}, preprint, 17 December 2026,
+\href{https://github.com/nazeeh111/open-mathematics/blob/cb76cf3e0f0e9e24a51a4085bc439b8958e90469/problems/14-pallet-loading/pallet.tex}{revision \texttt{cb76cf3}}.
+
+\bibitem{Barnes}
+F.~W. Barnes, \emph{Packing the maximum number of \(m\times n\) tiles in
+a large \(p\times q\) rectangle}, Discrete Math. \textbf{26} (1979),
+93--100. \href{https://doi.org/10.1016/0012-365X(79)90115-8}{doi:10.1016/0012-365X(79)90115-8}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 19 December 2026.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the pallet
+loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{Basis}
+N. Abdul-Hadi, \emph{A finite basis for pallet loading with one tile
+side fixed}, preprint, 17 December 2026,
+\href{https://github.com/nazeeh111/open-mathematics/blob/8983f741cb72e21d12c7cab8c3d9eaf05cd90a94/problems/14-pallet-loading/fixed-side.tex}{revision \texttt{8983f74}}.
+
+\bibitem{Three}
+N. Abdul-Hadi, \emph{Pallet loading with tiles of short side three},
+preprint, 17 December 2026,
+\href{https://github.com/nazeeh111/open-mathematics/blob/e8f3efb53976bfe56f722bc340ef6a574f3bc5ac/problems/14-pallet-loading/short-three.tex}{revision \texttt{e8f3efb}}.
+
+\end{thebibliography}
+\end{document}

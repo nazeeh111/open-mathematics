@@ -1,5 +1,34 @@
 # Cone duals and the moment-curve subfamily
 
+## Gluing along a two-factor
+
+The [paper](../collars.pdf) gives proofs of the geometric statements and the graph construction. Three Lean 4.19.0 modules check parts of those proofs and the associated finite data using Lean's kernel. From this directory run
+
+```sh
+lean -s 40000 -j 1 PortSwitches.lean
+lean -s 40000 -j 1 CollarDisk.lean
+lean -s 40000 -j 1 Fragment38.lean
+```
+
+- [PortSwitches.lean](PortSwitches.lean) proves necessity of connectivity of the union of alternatives and sufficiency under the even-cut hypothesis. It works for arbitrary lists of quadruples, including repeated labels. It does not assume that an appropriate two-factor of the given polytope has been found.
+- [CollarDisk.lean](CollarDisk.lean) checks 23 oriented triangles, directed edge cancellation, projected area data, strict support at height 8, the precise coplanarity at height 9, three orders on the 20 triangles missing the apex, and three orders on all 23 faces. These are the local orders in Proposition 4.4 and Corollary 5.7.
+- [Fragment38.lean](Fragment38.lean) constructs the dual edge table from the triangles of the [fragment data](../collars/fragment.json) and proves that no selection meets every proper cut and has degree two everywhere. The degree and cut constraints imply a finite clause system. The soundness proof reduces a refutation to ordinary case splits on edge selections. A kernel check certifies the refutation tree and verifies the incidence and cut tables. The [generator](../collars/fragment.py) and JSON reader provide data to check, with no assumption of correctness of the proposed proof tree.
+
+The 22 named declarations were checked both from source and after import of the compiled modules. The axiom reports contain at most `propext`, `Classical.choice` and `Quot.sound`. The orientation and coverage lemmas, the derivation of the two-layer graph, the spanning tree argument, the transfer to arbitrary retained cones, and the general existence problem are outside this formalization. See [mesh verification](../collars/README.md) for independent integer checks.
+
+## Reconstruction from prescribed cells
+
+[BoundaryCompletion.lean](geometry/BoundaryCompletion.lean) proves propagation across intersecting lists in a connected graph of lists. For real coefficients with integral local differences it proves the common shifts, uniqueness with a zero at each minimum, and integrality. The geometric derivation of the incidence lists and equations and the existence of those zeros are written proofs in [Sections 2 and 3](../reconstruction.pdf). [InteriorBounds.lean](InteriorBounds.lean) checks the bound on distinct labels in four-sets ordered by intersection and the final inequalities for paths and cycles. It does not prove geometric connectedness or the pentagon count.
+
+Use Lean 4.19.0 and the mathlib revision in [geometry/lakefile.toml](geometry/lakefile.toml). From this directory run
+
+```sh
+lean -s 40000 InteriorBounds.lean
+(cd geometry && lake env lean -s 40000 BoundaryCompletion.lean)
+```
+
+Both files built and were imported from their compiled modules. The nine axiom reports use subsets of `propext`, `Quot.sound` and `Classical.choice`. The [exact program checks](../interior/) are separate.
+
 ## Edge subdivisions and sparse graphs
 
 [LadderContacts](LadderContacts.lean) proves that every marked position and turn, at arbitrary strip length, has both alternatives of one of the ten exterior tests in the abstract contact model. [LadderStrategy](LadderStrategy.lean) proves by induction that a decision tree works for every outside matching and every simultaneous choice of local offers. [SparseExtension](SparseExtension.lean) verifies extension of two induced forests in a graph with at most `2n−2` edges on each nonempty set of `n` vertices, given a precolored set of `r` vertices inducing at least `2r−3` edges. It includes the case of a nonconstant coloring of a triangle. All three files built and were imported together in Lean 4.19.0. Thirteen axiom reports use only standard Lean axioms or none. The geometry behind the contact rules, the edge separation theorem, the four-sided disk argument and evaluation of the [catalogue](../ladders/) are outside the formal proofs.
@@ -43,6 +72,8 @@
 ## Four contacts with coplanarities
 
 [FlatSigns.lean](FlatSigns.lean) checks the sign deductions and positive orders in the [four-contact classification](../four-passages.pdf), including the 214 polygonal replacements. [FlatExclusion.lean](FlatExclusion.lean) checks the seven restricted censuses and the resulting augmented dual tests. Use Lean 4.19.0 with `-s 40000` from here. [FourContactGeometry.lean](geometry/FourContactGeometry.lean) uses the pinned mathlib revision for the real-coordinate separation, feasibility and determinant lemmas. [Replay and limits](../flat/)
+
+A new direct compilation of `FlatExclusion.lean` and a separate import finished on 17 December 2026 under Lean 4.19.0. The source SHA-256 was `3afea2ef265001bb3d42318601481d25d0c24a03de6612b8344fd90f61eeb6da` and the [kernel input](../flat/kernel.txt) SHA-256 was `32c1dee09209e9616b79b379ff7f4076b22c1938fdfe2a5e01478de6d3daa55e`. The imported declaration `FlatWindows.inputs` reported no axioms. Each of `FlatWindows.excludeQ` through `FlatWindows.excludeW` reported only `propext`. This covers the seven restricted censuses, with the geometric reductions still outside that file.
 
 ## Gluing along triangular sections
 
