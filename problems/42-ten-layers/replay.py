@@ -26,6 +26,8 @@ import band
 import twelve
 import eleven
 import spanchecks
+import ranklimits
+import rankbands
 import latefree
 import minimal
 import placements
@@ -141,6 +143,8 @@ def generate(name):
         return distance.instance(name)
     if name in SIX:
         return covers.instance(name, SIX[name])
+    if name in rankbands.CASES:
+        return rankbands.instance(name)
     if name == "Third11":
         return spanchecks.instance()
     if name in eleven.CASES:
@@ -195,6 +199,7 @@ NAMES = (tuple(merging.CASES) + components.CASES + componentcuts.CASES +
          tuple(levels.CASES) + tuple(weighted.CASES) + tuple(listed.CASES) +
          sixth.CASES +
          sparse.CASES + band.CASES + twelve.CASES + eleven.CASES + ("Third11",) +
+         tuple(rankbands.CASES) +
          partition.CASES +
          rows.CASES + tuple(orders.CASES) +
          jointmarks.CASES + tuple(SIX) + tuple(CASES) + ("Compact", "CompactA", "CompactB",
@@ -224,6 +229,8 @@ def basics():
     twelve.audit()
     eleven.audit()
     spanchecks.audit()
+    ranklimits.audit()
+    rankbands.audit()
     latefree.controls()
     partition.audit()
     merging.audit()
