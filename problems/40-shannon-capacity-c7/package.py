@@ -132,7 +132,9 @@ def entries(which):
                      'branches-plan.json','branches-totals.json','shapes-plan.json',
                      'shapes-totals.json','products-plan.json','products-totals.json',
                      'leafdag.py','paired-plan.json','paired-totals.json',
-                     'rebalance-plan.json','rebalance-totals.json']:
+                     'rebalance-plan.json','rebalance-totals.json',
+                     'revised-plan.json','revised-totals.json',
+                     'offers-plan.json','offers-totals.json']:
             yield 'anc/matching/'+name,(target/name).read_bytes()
         for name in ['program.py','raw.py','geometry.py','weights.py','groups.py',
                      'flow.py','grid.py','backwards.py','comparisons.json','NOTICE.md']:
@@ -148,6 +150,7 @@ def entries(which):
                      'audit/december.py','audit/december.json','audit/du.py',
                      'audit/reconstruct.py','audit/signed.py','audit/branches.py',
                      'audit/couplings.py','audit/paired.py','audit/paired_examples.py',
+                     'audit/reassignments.py','audit/group_order.py',
                      'fetch.py','sources.json',
                      'audit/allpairs.c']:
             body=(ROOT/name).read_bytes()
@@ -206,6 +209,12 @@ def entries(which):
             "python3 -B matching/bilateral.py --rebalance\n"
             "python3 -IB audit/bilateral.py ./allpairs ./bilateral matching/rebalance-plan.json matching/rebalance-totals.json\n"
             "python3 -IB audit/spread.py --plan matching/rebalance-plan.json --claim matching/rebalance-totals.json\n\n"
+            "python3 -B matching/bilateral.py --revised\n"
+            "python3 -IB audit/bilateral.py ./allpairs ./bilateral matching/revised-plan.json matching/revised-totals.json\n"
+            "python3 -IB audit/spread.py --plan matching/revised-plan.json --claim matching/revised-totals.json\n\n"
+            "python3 -B matching/bilateral.py --offers\n"
+            "python3 -IB audit/bilateral.py ./allpairs ./bilateral matching/offers-plan.json matching/offers-totals.json\n"
+            "python3 -IB audit/spread.py --plan matching/offers-plan.json --claim matching/offers-totals.json\n\n"
             "Additional tests of the geometry, tree optimization and failure cases follow.\n"
             "python3 -IB audit/quartets.py\n"
             "python3 -IB audit/examples.py\n"
@@ -213,7 +222,9 @@ def entries(which):
             "python3 -IB audit/reconstruct.py\n"
             "python3 -IB audit/branches.py\n"
             "python3 -IB audit/couplings.py\n"
-            "python3 -IB audit/paired_examples.py\n\n"
+            "python3 -IB audit/paired_examples.py\n"
+            "python3 -IB audit/reassignments.py\n"
+            "python3 -IB audit/group_order.py\n\n"
             "Section 11 alone needs Git and internet access on the first run.\n"
             "The pinned inputs for the three external comparisons are downloaded separately.\n"
             "Omit --fetch on later runs. No external verifier is executed.\n"

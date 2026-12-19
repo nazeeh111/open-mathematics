@@ -22,7 +22,32 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def emit(rows):
+END_NAMES = ["table_limits", "leaf_estimate", "scale_estimate"]
+END_SOURCE = """
+theorem table_limits : 0 < Z ∧ Z ≤ 2^30000 ∧ table.length ≤ 333 ∧
+    D ≤ cutoff ∧ cutoff ≤ 4*D := by decide +kernel
+
+theorem leaf_estimate {s : List Row} {k : Nat}
+    (refinement : s.map compress = table) (pos : 0 < k) :
+    let t := s.map (repeatRow k)
+    let p := pools.map (repeatBucket k)
+    ((10^12+1)*G^6)^(k*Z) * prices p ≤
+      (k*Z+1)^(t.length + classes t) * (10^12*t.length)^(k*Z) *
+        D^(places p) * ways t := by
+  have size : (amounts s).sum = Z :=
+    (compressed s (fun _ => false)).1.symm.trans (by rw [refinement]; exact table_sum)
+  exact leaf ((total s k).trans (congrArg (k * ·) size)) (batch_estimate refinement pos)
+
+theorem scale_estimate {T S P h : Nat}
+    (height : h ≤ 10^24) (tree : T = (10^80)^h)
+    (main : S = 10^500 * Z * T)
+    (count : P ≤ 2*10^30*10^40*T) :
+    0 < S ∧ (S+1)^P ≤ 2^S :=
+  Budget.scale table_limits.1 table_limits.2.1 (by decide) height tree main count
+"""
+
+
+def emit(rows, endpoints):
     """All numerical constants come from the settlement. Only indices are read here."""
     source = [
         "import Settlement",
@@ -59,7 +84,11 @@ def emit(rows):
         Pool.multi (amounts t) * ways t :=
   interior_of_table refinement table_sum table_funded table_balance table_gains pos""",
     ])
-    source.extend("#print axioms C7.CheckedBatch." + name for name in NAMES)
+    if endpoints:
+        source.insert(2, "import Budget")
+        source.extend(["set_option exponentiation.threshold 80000", END_SOURCE])
+    source.extend("#print axioms C7.CheckedBatch." + name
+                  for name in NAMES + (END_NAMES if endpoints else []))
     source.append("end C7.CheckedBatch")
     return "\n".join(source) + "\n"
 
@@ -91,7 +120,8 @@ def check(directory, label, reuse):
     assert base["theorems"] == 59 + len(rows)
     src = directory / (MODULE + ".lean")
     obj = directory / (MODULE + ".olean")
-    code = emit(rows)
+    endpoints = label in ('revised', 'offers')
+    code = emit(rows, endpoints)
     assert not re.search(r"\b(sorry|admit|axiom|native_decide|unsafe)\b", code)
     if not src.exists() or src.read_text() != code:
         src.write_text(code)
@@ -118,13 +148,18 @@ def check(directory, label, reuse):
         uses = match[2].split(", ") if match[2] else []
         assert set(uses) <= {"propext", "Quot.sound", "Classical.choice"}
         reports[match[1]] = uses
-    assert sorted(reports) == sorted(NAMES)
+    assert sorted(reports) == sorted(NAMES + (END_NAMES if endpoints else []))
+    for name in ["table_sum", "table_funded", "table_balance", "table_gains"]:
+        assert not reports[name]
+    if endpoints:
+        assert not reports["table_limits"]
+    modules = ["Batch", "BatchTable"] + (["Ends", "Budget"] if endpoints else [])
     result = dict(
         version=version,
         certificate=label,
         settlement=base["proof"],
         source=digest(src),
-        lemmas={p: digest(ROOT / (p + ".lean")) for p in ["Batch", "BatchTable"]},
+        lemmas={p: digest(ROOT / (p + ".lean")) for p in modules},
         rows=len(rows), dependencies=reports, replay=True,
     )
     (directory / "batch-result.json").write_text(json.dumps(result, indent=2) + "\n")
@@ -136,7 +171,7 @@ if __name__ == "__main__":
         raise RuntimeError("assertions required")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    parser.add_argument("--label", choices=["paired", "rebalance"], default="rebalance")
+    parser.add_argument("--label", choices=["paired", "rebalance", "revised", "offers"], default="rebalance")
     parser.add_argument("--inventory", action="store_true",
                         help="validate existing build logs after checking the source")
     args = parser.parse_args()

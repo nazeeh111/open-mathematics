@@ -131,10 +131,12 @@ def main():
     versions.add_argument('--products',action='store_true',help='selected unions and new assignments')
     versions.add_argument('--paired',action='store_true',help='two distinguished entries')
     versions.add_argument('--rebalance',action='store_true',help='more groups and new assignments')
+    versions.add_argument('--revised',action='store_true',help='five revised joint lists')
+    versions.add_argument('--offers',action='store_true',help='additional second marks')
     opt=p.parse_args()
     out=opt.out.resolve()
     out.mkdir(parents=True,exist_ok=True)
-    thresholds={'rebalance':3258852084906,'paired':3258852020451,
+    thresholds={'offers':3258852123322,'revised':3258852122977,'rebalance':3258852084906,'paired':3258852020451,
                 'products':3258852018161,'shapes':3258852007389,'branches':3258852000221,'prices':3258851982145,'ports':3258851888019,'quartets':3258851873685,
                 'inner':3258851396575,'select':3258851323302,
                 'tuned':3258851288707,'both':3258850451860}

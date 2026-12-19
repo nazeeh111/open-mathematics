@@ -1,6 +1,6 @@
 # Formal checks for the matching construction
 
-The [paper](../matching/main.pdf) proves $\Theta(C_7)>3.258852122977$. Its first two-sided schedule gives $3.258851288707$. The preceding [two-pool version](https://github.com/nazeeh111/open-mathematics/tree/7681ab9a0fd9be6d22d02e5e2c314e0019016aba/problems/40-shannon-capacity-c7/matching) gave $3.258850451860$. There are separate Lean 4 results for the final integer test, for alignment subject to local hypotheses, for counting permutations and types and for conversion of a separated partial code to an ordinary code. The construction of the scheduled partial code is proved in the paper and has no end-to-end Lean proof.
+The [paper](../matching/main.pdf) proves $\Theta(C_7)>3.258852124626$. Its first two-sided schedule gives $3.258851288707$. The preceding [two-pool version](https://github.com/nazeeh111/open-mathematics/tree/7681ab9a0fd9be6d22d02e5e2c314e0019016aba/problems/40-shannon-capacity-c7/matching) gave $3.258850451860$. There are separate Lean 4 results for the final integer test, for alignment subject to local hypotheses, for counting permutations and types and for conversion of a separated partial code to an ordinary code. The construction of the scheduled partial code is proved in the paper and has no end-to-end Lean proof.
 
 ## Two-sided schedules
 
@@ -19,6 +19,8 @@ python3 -B confirm_marks.py ../.work/verified-shapes --shapes
 python3 -B confirm_marks.py ../.work/verified-products --products
 python3 -B confirm_marks.py ../.work/verified-paired --paired
 python3 -B confirm_marks.py ../.work/verified-rebalance --rebalance
+python3 -B confirm_marks.py ../.work/verified-revised --revised
+python3 -B confirm_marks.py ../.work/verified-offers --offers
 ```
 
 The [block expansion](../audit/spread.py) gives the pre-multiplier sums and the 36 weighted request counts per signature. For the [first schedule](../matching/both-plan.json), the [replay report](both-audit.json) covers 392 closed statements with no axiom dependencies. These comprise two statements about the threshold and the total, 21 cross-power comparisons with finite counts, 36 balances, and 333 gain floors. The signed basis is handled in natural numbers by separating the positive and negative terms in each multiplier and checking their exact difference. The [299-signature schedule](../matching/tuned-plan.json) of Corollary 6.2 has a [separate replay report](tuned-audit.json). Its 358 closed theorems include all 36 balances, 299 gain floors, 21 comparisons, the strict threshold increase and the total. Each has no axiom dependencies. The generated file was checked against the expanded table again after an interrupted file read during the checker run. Replaying the compiled module succeeded.
@@ -30,6 +32,8 @@ In Theorem 8.1 the [last calculation](prices-audit.json) at $3.258852000221$ pas
 For Theorem 9.1 the [first](branches-audit.json) and [second](shapes-audit.json) tables each have 356 declarations. The [last](products-audit.json) at $3.258852020451$ has 350, comprising 291 gain floors, 36 balances, 21 direct comparisons, the threshold comparison with $3.258852018161$ and the total. The checks use `decide +kernel` and pass separate replay with no axiom dependencies. The [order choice](select-audit.json) and the first two tables of Theorem 8.1 also have reports for [the four-entry lists](quartets-audit.json) and [the new five-letter sets](ports-audit.json).
 
 The [33 groups](paired-audit.json) and [46 groups](rebalance-audit.json) in Theorem 10.1 have 350 declarations each, under the same breakdown. In particular the second set of tests uses the 291 expanded sums at $3.258852122977$ and compares directly with $3.258852084906$. The comparison with earlier thresholds at unequal lengths uses the separate lemma `grid_compare`.
+
+Theorem 10.3 has [350 statements](revised-audit.json) at $3.258852123322$ and [354](offers-audit.json) at $3.258852124626$. The second set uses 295 signatures, with four additional ordered pairs of types ending in pool 18. Each replay includes the strict increase from the immediately preceding threshold.
 
 The `both` and `tuned` reports record the [earlier expansion program](https://github.com/nazeeh111/open-mathematics/blob/004f591a8f2dcf05e36ddf692dcf8927b6a3be93/problems/40-shannon-capacity-c7/audit/spread.py). Its later extension to Theorem 7.1 changes the `inputs` digest for these two plans. Likewise the extension to Theorem 8.1 changes the input digest from the [earlier version used for the internal codes](https://github.com/nazeeh111/open-mathematics/blob/07db919dc5e5a4a19c0be695aa00807ab70da568/problems/40-shannon-capacity-c7/audit/spread.py). The [next version](https://github.com/nazeeh111/open-mathematics/blob/5cff250eaae912bf14c87a22ccad2adebaceeaa2/problems/40-shannon-capacity-c7/audit/spread.py) was used for `ports` and `prices`. Intermediate revisions added tests for the thresholds in Theorem 9.1. These changed the input hash during the replays of `select`, `quartets`, `branches` and `shapes`. For `products` the generator used [the version before the two-slot extension](https://github.com/nazeeh111/open-mathematics/blob/9b23a935b405889254f9ac02833ccf4b8a4ee461/problems/40-shannon-capacity-c7/audit/spread.py). Compare the table and proof hashes separately.
 
@@ -62,7 +66,7 @@ After the [main Lean build](README.md#check-the-proof) with output directory `..
 out="$PWD/../.work/lean"
 mkdir -p "$out/extra"
 export LEAN_PATH="$out:$out/extra"
-for m in Marked Mean Alignment Pool Multinomial Realization Contacts Coupled Batch BatchTable
+for m in Marked Mean Alignment Pool Multinomial Realization Contacts Coupled Batch BatchTable Ends Budget Across
 do
   lean -DwarningAsError=true -j1 -o "$out/extra/$m.olean" "$m.lean"
   (cd "$out/extra" && leanchecker -v "$m")
@@ -128,7 +132,7 @@ The proof uses a factorial comparison for the largest binomial term and then spl
 [Batch.lean](Batch.lean) combines the weighted multinomial bound, the supply frequencies and the gain inequalities. [BatchTable.lean](BatchTable.lean) reduces the hypotheses to a finite table of row sums. To instantiate the result, keep `LEAN_PATH` as above and use the output directories of the corresponding `confirm_marks.py` runs.
 
 ```sh
-for v in paired rebalance
+for v in paired rebalance revised offers
 do
   python3 -IB confirm_batch.py "../.work/verified-$v" --label "$v"
 done
@@ -157,4 +161,36 @@ $$
 
 This gives the factor $(1+10^{-12})^W$ before the displayed polynomial loss and the cost of spare ranks. The list lengths in the loss are those of the refinement, even when only one sum per signature is given to Lean. The [first](paired-batch.json) and [second](rebalance-batch.json) replays for Theorem 10.1 check the total, membership in the pools, equality of tag counts and sufficient gain for all 291 signatures without axiom dependencies. The batch inequality uses only `propext`, `Classical.choice` and `Quot.sound`. Both use the same generated source, with different imported `Settlement` modules.
 
+The two tables of Theorem 10.3 have separate replays for [the five changed lists](revised-batch.json) and [the additional second supplies](offers-batch.json). They also discharge `table_limits` with no axiom dependencies, including $0<Z\le2^{30000}$, the bound on the number of signatures and the range of the rate. Their `leaf_estimate` and `scale_estimate` instantiate the leaf and polynomial bounds below.
+
 The estimate concerns the product of counts after the signature multinomial has been formed. Identifying the refinements with the geometrically allowed choices, interpreting the price factors as actual demands, scheduling the whole tree and paying for the exceptional batches, leaves and root are separate steps of the [paper](../matching/count.tex).
+
+## Leaves, spare places and the average over schedules
+
+[Ends.lean](Ends.lean) derives `leaf` from the batch estimate by bounding the signature multinomial by $|\Sigma|^W$ and dropping the role binomials. This pays for the prescribed order at a leaf. The theorem `spare` proves
+
+$$
+\binom{a+m}{m}\le (16r)^m
+\qquad (r>0,\ a\le 2rm)
+$$
+
+in integers. One way to see it is to keep the $a$-th term in the expansion of $(2r+1)^{a+m}$. The inequality $(2r+1)^r\le 2(2r)^r$ bounds the ratio over each of at most $3m$ groups of $r$ factors. Here $a=Wb_k$, $m=m_i$ and $r=R=10^{40}$. In particular $a\le 2W$ and $W\le Rm_i$.
+
+[Budget.lean](Budget.lean) gives a second estimate of the losses, without logarithms. Write $T=F^h$, $S=10^{500}ZT$, $F=10^{80}$ and $h=10^{24}$. Over the internal nonroot nodes put
+
+$$
+ E=\sum_{i=1}^{h-1} F^i W_i,\qquad
+ K=\sum_{i=1}^{h-1} F^i q L m_i .
+$$
+
+The copy bounds in Section 4 imply $E\le S$ and $K\le S$ since $(h-1)/L<1$ and $147456(h-1)/R<1$. Take $P=2(J+|\Sigma|+1)LT$ to cover the polynomial factors, including a separate distribution of alternatives within each batch. The estimate `scale` proves $(S+1)^P\le2^S$ using $P\le 2\cdot 10^{30}LT$ and a bound on the number of bits of $Z$. The loss used in `surplus` is
+
+$$
+ \mathcal L=(S+1)^P19^E(16R)^K333^S4^{2100(2E+K+4S)}.
+$$
+
+In order, these factors pay for the type estimates, the first step without a preceding batch, the spare ranks, the signatures at leaves and all fixed completions. With $f=10^{12}$ and $j=(10^{24}-1)S$, Lean proves $2^{10^{11} S}\mathcal L f^j < (f+1)^j$.
+
+[Across.lean](Across.lean) takes a finite list of schedules with natural weights of positive sum. Suppose their average partial-code weight is at least $(f+1)^j/(\mathcal L f^j)$, in the equivalent integer form in `from_average`. Lean selects a schedule, proves no member can be entirely free, proves both weight conditions of `Realization.finite_code` and gives exactly $\lfloor t^{mn}\rfloor+1$ words at length $mn$ for $m\ge10^{40}$. Here $n$ is in letters, five times the row length in Lean. This uses an upper bound $n\le10^{28}S$, the hypotheses on the losses above, fixed row length, distinct assignments and the local, routing and root conditions of `Alignment.lean`.
+
+All three modules passed kernel replay using only `propext`, `Classical.choice` and `Quot.sound`. The main remaining counting step is to derive the aggregate average from the actual schedule and the constituent counts. The paper proves it by summing over proposed instructions and revealing the permutations in order. The assignment of geometric data to the formal row, list and routing hypotheses is also external.

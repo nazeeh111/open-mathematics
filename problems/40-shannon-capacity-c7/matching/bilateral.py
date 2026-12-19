@@ -476,8 +476,10 @@ if __name__=='__main__':
     source.add_argument('--products',action='store_true',help='revised product unions and policies')
     source.add_argument('--paired',action='store_true',help='couple two local entries on the right')
     source.add_argument('--rebalance',action='store_true',help='reassign requests with the enlarged groups')
+    source.add_argument('--revised',action='store_true',help='change five group lists and enlarge one tree')
+    source.add_argument('--offers',action='store_true',help='supply the second mark in twelve more rows')
     args=p.parse_args()
-    stem=next((name for name in ('rebalance','paired','products','shapes','branches','prices','ports','quartets','inner','select','tuned')
+    stem=next((name for name in ('offers','revised','rebalance','paired','products','shapes','branches','prices','ports','quartets','inner','select','tuned')
                if getattr(args,name)),'both')
     path=args.plan or ROOT/(stem+'-plan.json')
     plan=json.loads(path.read_bytes())
@@ -494,6 +496,8 @@ if __name__=='__main__':
     if args.products:prior='shapes-plan.json'
     if 'couplings' in plan:prior='products-plan.json'
     if args.rebalance:prior='paired-plan.json'
+    if args.revised:prior='rebalance-plan.json'
+    if args.offers:prior='revised-plan.json'
     compare(proof,prior)
     if args.save:
         with args.save.open('x') as file:

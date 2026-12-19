@@ -2,7 +2,7 @@
 
 [Paper](main.pdf) · [LaTeX](main.tex) · [Source archive with inputs and checkers](arxiv.tar.gz) · [Credits](NOTICE.md)
 
-**$\Theta(C_7)>3.258852122977$**. In the [stationary construction](../marks/) a child writes parts of its codewords into reserved positions at its parent. The [first matching construction](https://github.com/nazeeh111/open-mathematics/tree/2dbc72fe72f431d347897fce7f77af1ce68d4137/problems/40-shannon-capacity-c7/matching) lets the children use first marks in one batch and second marks in the preceding batch. This delay ensures that the location of the second mark can be compared after the first words agree.
+**$\Theta(C_7)>3.258852124626$**. In the [stationary construction](../marks/) a child writes parts of its codewords into reserved positions at its parent. The [first matching construction](https://github.com/nazeeh111/open-mathematics/tree/2dbc72fe72f431d347897fce7f77af1ce68d4137/problems/40-shannon-capacity-c7/matching) lets the children use first marks in one batch and second marks in the preceding batch. This delay ensures that the location of the second mark can be compared after the first words agree.
 
 Here a block can offer places to its children while using places at its parent. An instruction at a mark either selects a pool for an offered place or requests a joint word. Parts of that word can occupy private intervals in the requesting copy. The [separation proof](construction.tex) explains why assignments with opposite roles must use a common code in common physical positions. The [counting proof](count.tex) includes the 300 letters of the two blocks and the 1,350 letters reserved for private entries. The [internal construction](reassign.tex) adds 450 more private letters inside two local codes. Every copy, including a root or an extra copy, then has 2,100 coordinates. Unused letters in the private intervals are free.
 
@@ -22,9 +22,11 @@ Here a block can offer places to its children while using places at its parent. 
 | [Trees chosen by width](shapes-plan.json) | 2 | 36 | 297 | 3.258852018161 |
 | [New unions of products](products-plan.json) | 2 | 36 | 291 | 3.258852020451 |
 | [33 groups with two distinguished entries](paired-plan.json) | 2 | 36 | 291 | 3.258852084906 |
-| [46 groups and reassigned policies](rebalance-plan.json) | 2 | 36 | 291 | **3.258852122977** |
+| [46 groups and reassigned policies](rebalance-plan.json) | 2 | 36 | 291 | 3.258852122977 |
+| [Five revised lists](revised-plan.json) | 2 | 36 | 291 | 3.258852123322 |
+| [Twelve additional second positions](offers-plan.json) | 2 | 36 | 295 | **3.258852124626** |
 
-The [finite parameters](count.tex) determine a length $d$ and a code of size $M=\lfloor 3.258852122977^d\rfloor+1$ in Theorem 10.1, using the [last total and proportions](rebalance-totals.json) in equations (7) and (13). The [integer comparisons](integer.tex) give $M^e>K^d$ against the preceding witnesses, the finite realization of Mira’s threshold in [the stationary paper](../marks/main.pdf), the [18 earlier counts](../marks/comparisons.json) and [Liu's count](../data/liu.json) at length 700. Section 11 compares the [three December refinements](../README.md#december-comparisons) of Mira’s construction by the same integer test. The witness at length $d$ is implicit. These calculations prove a strict capacity lower bound. The all-powers upper bound remains Lovász’s.
+The [finite parameters](count.tex) determine a length $d$ and a code of size $M=\lfloor 3.258852124626^d\rfloor+1$ in Theorem 10.3, using the [last total and proportions](offers-totals.json) in equations (7) and (13). The [integer comparisons](integer.tex) give $M^e>K^d$ against the preceding witnesses, the finite realization of Mira’s threshold in [the stationary paper](../marks/main.pdf), the [18 earlier counts](../marks/comparisons.json) and [Liu's count](../data/liu.json) at length 700. Section 11 compares the [three December refinements](../README.md#december-comparisons) of Mira’s construction by the same integer test. The witness at length $d$ is implicit. These calculations prove a strict capacity lower bound. The all-powers upper bound remains Lovász’s.
 
 ## Verification
 
@@ -39,7 +41,7 @@ python3 -IB audit/spread.py
 python3 -B matching/bilateral.py --tuned
 python3 -IB audit/bilateral.py ./allpairs ./bilateral matching/tuned-plan.json matching/tuned-totals.json
 python3 -IB audit/spread.py --plan matching/tuned-plan.json --claim matching/tuned-totals.json
-for version in select inner quartets ports prices branches shapes products paired rebalance
+for version in select inner quartets ports prices branches shapes products paired rebalance revised offers
 do
   python3 -B matching/bilateral.py "--$version"
   python3 -IB audit/bilateral.py ./allpairs ./bilateral "matching/$version-plan.json" "matching/$version-totals.json"
@@ -52,6 +54,8 @@ python3 -IB audit/reconstruct.py
 python3 -IB audit/branches.py
 python3 -IB audit/couplings.py
 python3 -IB audit/paired_examples.py
+python3 -IB audit/reassignments.py
+python3 -IB audit/group_order.py
 ```
 
 The [first computation](bilateral.py) checks the required pairs and solves 36 linear equations by integer elimination. It recovers the [counts](both-totals.json). The [second computation](../audit/bilateral.py) rebuilds the input using translates of binary cubes, tests the comparisons directly in C and checks every balance by substitution. The checks cover 63,369,790 side-product pairs, 695 comparisons at unions and 12,875,466 required pairs on each side, as well as the products within the joint codes.
@@ -74,6 +78,8 @@ For the [selected offers](select-totals.json) and [internal codes](inner-totals.
 | `products` | 5,912,756 | 524,688 | 36628286317945972464612506 | 27,168 |
 | `paired` | 5,986,979 | 524,688 | 41676050880016443079331042 | 27,096 |
 | `rebalance` | 6,250,188 | 532,998 | 36567229503166356642077843 | 26,833 |
+| `revised` | 5,879,567 | 498,314 | 38823629921602063236351573 | 26,853 |
+| `offers` | 5,851,822 | 495,220 | 35827536329619829948906773 | 26,614 |
 
 - `select` gives `ae080413c67cdee776bc752138575b6064e122fee36b3d65712c8f117e4ee4bc`.
 - `inner` gives `8444534bc7c3a2b9824fce28109179fb591463c7b39b211786b77b07e9af09cc`.
@@ -82,13 +88,17 @@ The digests for `quartets` through `prices` are in [Section 8](quartets.tex). Th
 
 The digests for `branches` through `products` are in [Section 9](refinement.tex). The [product test](leafdag.py) checks five-letter neighborhoods and recursively tests unions at common splits. The [second test](../audit/signed.py) uses binary cubes and signed counts. There are 207 required comparisons at the outputs of each table. The [example calculation](../audit/branches.py) checks the change from 824 to 860 words of role Q at one entry, the loss of two separations and an actual collision under global replacement.
 
-[Section 10](coupled.tex) gives the last two digests and the new placement rule. The [row-group check](../audit/couplings.py) verifies the prefixes, role partition and five required comparisons inside each group, including 230 comparisons in the last plan. It rejects a reversal of the slots and a change of width in the example. Both geometry checkers also scan every required comparison with the other rows. A [further reconstruction](../audit/paired.py) verifies the row pairs and the exact thresholds directly from the underlying data. The [example program](../audit/paired_examples.py) runs this reconstruction first, then tests words differing only in the filled prefix of row 495 and pairs that separate only in the parent or private entry. These tests came from the independent review of Section 10.
+[Section 10](coupled.tex) gives the last four digests and the new placement rule. The [row-group check](../audit/couplings.py) verifies the prefixes, role partition and five required comparisons inside each group, including 230 comparisons in the last plan. It rejects a reversal of the slots and a change of width in the example. Both geometry checkers also scan every required comparison with the other rows. A [further reconstruction](../audit/paired.py) verifies the row pairs and the exact thresholds directly from the underlying data. The [example program](../audit/paired_examples.py) runs this reconstruction first, then tests words differing only in the filled prefix of row 495 and pairs that separate only in the parent or private entry. These tests came from the independent review of Theorem 10.1.
+
+The [new tests](../audit/reassignments.py) check all five changes to the grouped lists and the twelve changes to the left supply order. They rebuild both plans of Theorem 10.3 and check the exact comparison at exponent 100. Changing the supply order to increasing physical slot order at these twelve rows loses six required witnesses. Dropping the parent entries in the grouped requests upsets the four type balances in pools 2 and 13. Adding false demands for all secondary local entries upsets 14 balances.
+
+The [terminal test](../audit/group_order.py) explains a limitation of the totals. In 28 groups, including the group starting at 522, kind one precedes kind zero. Assuming kind zero always comes first would give 56 incorrect roles while leaving all the remaining-factor tables unchanged. Both geometric checks determine the roles directly from the physical prefixes.
 
 The [example tests](../audit/examples.py) distinguish the prescribed supply order from physical slot order. Sorting the offers loses 63 required comparisons for `inner`. They also check an example where the projections are confusable and a common private interval supplies the witness. The [private tree search](trees.py) uses the 21 label comparisons verified by these tests. The [recurrence test](../audit/tree_test.py) compares its exact answers against all 550 trees through width five for 19 objectives and two rates. It also tests width 15 at the stated rational lower bound.
 
 The repository also supplies a [table-only replay](../audit/two_sides.py) and [small matching tests](../audit/schedule.py) written during a separate Codex review. Run `python3 -IB audit/two_sides.py`, `python3 -IB audit/two_sides.py --tuned` and `python3 -IB audit/schedule.py` from the parent problem directory. The latter tests cover 69,120 permutations, 12,607 signature profiles and all 102,080 pairs in two small schedules. They supplement the proof for arbitrary heights and batch sizes.
 
-The [Lean 4 replay](../lean/Matching.md) starts from the expanded sums. It covers [350 arithmetic statements](../lean/rebalance-audit.json) for the last certificate, [358](../lean/tuned-audit.json) for Corollary 6.2 and [392](../lean/both-audit.json) for the first two-sided schedule, all without axiom dependencies. [Local proofs](../lean/products-contacts.json) cover the new product trees and role counts. [Coupled.lean](../lean/Coupled.lean) proves separation in the two slots under a common placement. [Alignment.lean](../lean/Alignment.lean) proves the delayed comparison argument under local hypotheses. [Pool.lean](../lean/Pool.lean) and [Multinomial.lean](../lean/Multinomial.lean) verify the matching probability, cancellation and type bounds. [BatchTable.lean](../lean/BatchTable.lean) gives the interior batch estimate for all refinements of the checked sums. The [concrete replays](../lean/Matching.md#an-interior-batch-at-the-certified-prices) include both plans of Theorem 10.1. The paper proves the local hypotheses and combines the estimates.
+The [Lean 4 replay](../lean/Matching.md) starts from the expanded sums. It covers [354 arithmetic statements](../lean/offers-audit.json) for the last certificate, [358](../lean/tuned-audit.json) for Corollary 6.2 and [392](../lean/both-audit.json) for the first two-sided schedule, all without axiom dependencies. [Local proofs](../lean/products-contacts.json) cover the new product trees and role counts. [Coupled.lean](../lean/Coupled.lean) proves separation in the two slots under a common placement. [Alignment.lean](../lean/Alignment.lean) proves the delayed comparison argument under local hypotheses. [Pool.lean](../lean/Pool.lean) and [Multinomial.lean](../lean/Multinomial.lean) verify the matching probability, cancellation and type bounds. [BatchTable.lean](../lean/BatchTable.lean) gives the interior batch estimate for all refinements of the checked sums. The [concrete replays](../lean/Matching.md#an-interior-batch-at-the-certified-prices) include both plans of Theorem 10.1 and both of Theorem 10.3. The [endpoint bounds and weighted average](../lean/Matching.md#leaves-spare-places-and-the-average-over-schedules) give the code at the stated length from the aggregate count. The paper proves the local hypotheses and derives that count.
 
 ## Search
 
@@ -133,8 +143,8 @@ python3 -B matching/optimize.py .work/products --seed matching/products-plan.jso
 For a plan with two distinguished entries, `--fixed-offers` keeps the groups and their instructions. The program differentiates the sum with these groups present and reserves their demands when it solves the linear program for the other policies. To resume from the last verified plan, use the same directory twice.
 
 ```sh
-python3 -B matching/optimize.py .work/joint --seed matching/rebalance-plan.json --keep 21 --relax .52 --fixed-offers --rounds 2 --emit
-python3 -B matching/optimize.py .work/joint --seed matching/rebalance-plan.json --keep 21 --relax .52 --fixed-offers --rounds 9 --emit
+python3 -B matching/optimize.py .work/offers --seed matching/offers-plan.json --keep 32 --relax .55 --fixed-offers --rounds 1 --emit
+python3 -B matching/optimize.py .work/offers --seed matching/offers-plan.json --keep 32 --relax .55 --fixed-offers --rounds 4 --emit
 ```
 
 The [earlier numerical search](search.py) and the programs `labels.py`, `slots.py` and `check.py` remain available for the first three rows of the table. The separate [permutation tests](../audit/place.py) check the probability and multinomial formulas on small instances. See [Lean coverage](../lean/Matching.md) for the formal arithmetic and the parts of the argument that remain outside Lean.

@@ -300,7 +300,8 @@ for k,root in enumerate(base['refinement']['roots'],start=1):
 assert len(roots)==9
 
 
-def private_tree(expr):
+def private_tree(expr, leaves=(a,b)):
+    a,b=leaves
     it=iter(expr)
     def read():
         tok=next(it)
@@ -664,7 +665,7 @@ def ordinary_widths(plan):
     return result,n
 
 
-def row_tables(plan):
+def row_tables(plan, added=False):
     ordinary,counts=ordinary_widths(plan)
     grouped,cases,classes,placements=groups_for(plan)
     g0=len(ordinary)
@@ -720,7 +721,10 @@ def row_tables(plan):
                 else:
                     raise AssertionError(('unwitnessed',x,y))
         if left:
-            assert used=={'ask1':352,'ask2':3304,'supply0':6210,'supply1':1900}
+            if added:
+                assert used=={'ask1':348,'ask2':3300,'supply0':6210,'supply1':1908}
+            else:
+                assert used=={'ask1':352,'ask2':3304,'supply0':6210,'supply1':1900}
         else:
             assert used=={'ask0':5490,'ask1':919,'ask2':5357}
             for g,c in enumerate(plan['couplings'],start=g0):
@@ -748,7 +752,7 @@ def rounder(a):
     return lambda p:value(tuple(sorted(p.items())))
 
 
-def request_choices(plan,classes,rnd):
+def request_choices(plan,classes,rnd,allowed=(3,)):
     # Each record has an integer d, a list of charged pool types (with repetitions),
     # and the second local type for the erroneous-demand control.
     reqs=defaultdict(list)
@@ -774,7 +778,7 @@ def request_choices(plan,classes,rnd):
             c=classify(i,j,roles)
             assert roles in classes[g][c]
             charges=tuple(sid(k,r) for pos,(k,r) in enumerate(zip(keys,roles)) if pos not in (i,j) and k<=18)
-            assert len(charges)<=1 and all(u//2==2 for u in charges)
+            assert len(charges)<=1 and all(1+u//2 in allowed for u in charges)
             nvec[c]+=1
             add_term(g,c,PD,p,charges,sid(keys[j],roles[j]))
         assert all(len(reqs[g,c])==nvec[c]==len(classes[g][c]) for c in range(3))
@@ -815,15 +819,17 @@ def expand_one(table,supplies,reqs,rnd):
     return totals,counts,demand,grouped_demand,wrong_local,paired_two
 
 
-def check_plan(name):
+def check_plan(name, *, counts=None, pools=None, signatures=291):
+    if pools is None:
+        pools=(3,) if name=='rebalance' else ()
     plan=plans[name]
     claim=load('matching/'+name+'-totals')
     assert len(plan['x'])==len(plan['u'])==36 and min(plan['x']+plan['u'])>0
     assert plan['numerator']==claim['threshold']
     print('plan',name,'threshold numerator',plan['numerator'],flush=True)
-    (left,right),classes=row_tables(plan)
+    (left,right),classes=row_tables(plan,added=(name=='offers'))
     rnd=rounder(plan['numerator'])
-    supplies,reqs=request_choices(plan,classes,rnd)
+    supplies,reqs=request_choices(plan,classes,rnd,pools)
     # Each left block occurs once in the outer pairing. The paired right block
     # has empty supply signature. Expand both sides separately, retaining type sums.
     V=Counter()
@@ -849,8 +855,10 @@ def check_plan(name):
             for local,n in h[()].items():
                 wrong[sig][local]+=weight*n
             two[sig]+=weight*q[()]
-    assert J=={'paired':5986979,'rebalance':6250188}[name]
-    assert len(V)==291 and max(map(len,V))==2
+    if counts is None:
+        counts={'paired':5986979,'rebalance':6250188}[name]
+    assert J==counts
+    assert len(V)==signatures and max(map(len,V))==2
     f0,*fs=[int(s,16) for s in claim['basis']]
     assert len(fs)==36
     C={s:(f0+sum(fs[j] for j in s))*D**(2-len(s))*prod(plan['u'][j] for j in s) for s in V}
@@ -895,14 +903,15 @@ def check_plan(name):
     assert badZ<Z and actual+phantom!=expected
     assert len(phantom)==14 and all(n>0 for n in phantom.values())
     assert all(n>0 for n in missing.values())
-    assert set(missing)==({sid(3,P),sid(3,Q)} if name=='rebalance' else set())
+    assert set(missing)=={sid(k,a) for k in pools for a in (P,Q)}
     print('controls: adding second local types breaks',len(phantom),
           'balances, removing grouped parent demand breaks',len(missing),
           'balances, omitting extra power of G changes Z by', (Z-badZ).bit_length(),'bits of integer difference',flush=True)
     return Z,J
 
 
-def finite(z,j):
+def finite(z,j,signatures=291):
+    assert 0<signatures<=333
     L=R=10**40
     height=10**24
     Dstar=2100
@@ -912,7 +921,7 @@ def finite(z,j):
     assert N%z==0 and N%L==0 and 1+Fraction(1,L)+Fraction(147456,R)<2
     assert 2+Fraction(147456,L*R)<3
     assert Dstar*(3+2*height)<10**28
-    Pstar=j+291+1
+    Pstar=j+signatures+1
     assert Pstar<10**30
     # Lower partial sums for exp give all elementary upper bounds for logs used here.
     def exp_lower(x):

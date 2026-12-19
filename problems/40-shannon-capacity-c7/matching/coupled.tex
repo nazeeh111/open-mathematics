@@ -7,14 +7,14 @@ joint word in both branches. It fills both slots even
 when only the first has a mark.
 
 \begin{theorem}\label{pairedthm}
-Put $t_{10}=\paired$ and $t_{11}=\best$. For $j=10,11$
+Put $t_{10}=\paired$ and $t_{11}=\rebalance$. For $j=10,11$
 there is a code of length $d_j$ from \eqref{length} with
 $D_*=2100$ and cardinality $M_j=\lfloor t_j^{d_j}\rfloor+1$.
 Using $M_9,d_9$ from Theorem~\ref{custom}, we have
 \[
  M_{10}^{d_9}>M_9^{d_{10}},\qquad
  M_{11}^{d_{10}}>M_{10}^{d_{11}},\qquad
- \Theta(C_7)>\best.
+ \Theta(C_7)>\rebalance.
 \]
 \end{theorem}
 
@@ -54,7 +54,7 @@ of $s$, and any parent entries use the reservations
 of $s,g$ in list order. The same rule applies in all
 four rows. There is no second instruction at $t$.
 
-As an example, in the last plan take rows
+As an example, in version $11$ take rows
 $495,496,1664,4272$ in the numbering of Section~\ref{integer}.
 Here $(s,t)=(2,1)$, $b=(6,8,3,39)$, $(i,j)=(1,0)$.
 The prefixes in these rows have the kinds $0,1,2,2$ in
@@ -268,8 +268,167 @@ resulting classes occurring together in the rows.
 For each eligible group we estimated the effect of
 a list on the sum in \eqref{sum}, keeping the prices
 fixed. Changing many groups at once can upset the
-balance of the pools. In the last calculation we
+balance of the pools. In version $11$ we
 included the parent entries of all the chosen groups
 as fixed demands in the linear program for the other
 instructions, updating the demands as the prices
 changed. The proof uses only the final data.
+
+\subsection{Reassigning the two positions}\label{lasttwo}
+
+The local code need not use a parent place of the same
+width as the one in the initial search. The width of an
+entry assigned to the parent need only agree with the
+width of its own pool. A different change is to offer a
+second position to a child where the first position has
+a common tag in every comparison using the second.
+
+\begin{theorem}\label{assignment}
+Let $t_{12}=\revised$ and $t_{13}=\best$. For $j=12,13$
+there is a code with
+\[
+  d_j=10^{40}\cdot 2100\sum_{i=0}^h F^i C_i,\qquad
+  M_j=\lfloor t_j^{d_j}\rfloor+1
+\]
+coordinates and codewords, respectively, with $C_i$ as in
+\eqref{sizes} for the corresponding data. With
+$d_{11},M_{11}$ from Theorem~\ref{pairedthm} we have
+\[
+   M_{12}^{d_{11}}>M_{11}^{d_{12}},\qquad
+   M_{13}^{d_{12}}>M_{12}^{d_{13}},\qquad
+   \Theta(C_7)>\best.
+\]
+\end{theorem}
+
+\begin{proof}
+Use prefixes \scr{revised} and \scr{offers}, respectively.
+In both versions retain the same $46$ groups of rows and
+both slots in each group. Append to the private trees
+the following tree with label $49$.
+\[
+\mathtt{((((((ab)b)b)(ba))(b(ab)))((ba)(a(ba))))}
+\]
+It has width $14$, which fits in a private interval.
+Change exactly the following five lists from version $11$.
+The first row identifies the group. The columns $i,j$
+give the distinguished indices and $b$ gives the ordered list.
+\[
+\begin{array}{r|rr|l|l}
+\text{row}&i&j& b & \text{parent pool}\\\hline
+495&1&0&(6,8,13,40)&13\\
+497&1&0&(6,9,2,39)&2\\
+518&3&2&(25,34,5,9)&\text{none}\\
+520&1&0&(6,9,2,39)&2\\
+522&2&1&(49,7,9)&\text{none}
+\end{array}
+\]
+Determine kind from the two prefixes in the indicated
+slot order. In $18$ groups the first two rows have kinds
+$0,1$, and in $28$ they have kinds $1,0$. For example,
+row $522$ has $QP$ and row $523$ has $P*$.
+The distinction is invisible in the totals. In each
+group both rows have index zero and the same remaining
+factors after stripping marks and free terminals and
+flattening concatenations. For rows $522,523$ the factors
+by slot are $(241),(415),(3,1,1)$ in the grammar numbering.
+Thus interchanging kinds preserves the numerical tables
+but can assign the wrong roles. The program
+\scr{audit/group_order.py} checks all $46$ groups.
+
+For instance, in row $495$ the parent entry now occupies
+four groups of five letters in pool $13$. The second
+local entry still occupies six groups, even when its role
+is hidden. There are three lists with one private entry
+and no parent, three with one private and one parent entry,
+and forty with two private entries and no parent. All
+$230$ comparisons within the groups pass as before.
+
+Version $12$ keeps the previous supply order.
+For version $13$ change the orders in exactly the following
+triples of left rows. Each displayed order adds the last
+slot to the previous order.
+\[
+\begin{array}{c|c|c}
+ \text{rows}&\text{slots in order}&\text{pools in order}\\\hline
+ 381,1589,4197&(1,2)&(1,18)\\
+ 410,1608,4216&(1,2)&(2,18)\\
+ 511,1676,4284&(2,1)&(1,18)\\
+ 513,1677,4285&(2,1)&(2,18)
+\end{array}
+\]
+Within each triple the indices are $0,1,3$ and the
+new second roles are $P,Q,Q$. The first tags agree,
+with role $Q$. Thus the two required comparisons of
+the triple can use the second position. The other
+comparison is on $13$, outside \eqref{edges}. These
+changes introduce exactly four new signatures,
+$((k,Q),(18,a))$ for $k=1,2$ and $a=P,Q$.
+
+To see why the order matters, compare rows $510,511$.
+Their first marks are both in slot two, in pool one,
+with opposite roles. Row $510$ has a free prefix at
+slot one and no second mark. Sorting the slots of $511$
+would put its new mark first, losing the witness.
+The program \scr{audit/reassignments.py} finds six such
+failures when sorting the twelve changed orders. This
+test concerns the witness rule, without asserting an
+actual collision for every incorrect order.
+
+Both plans have $18$ ordinary supply policies, each
+with one instruction, and $60$ ordinary request policies
+with $78$ instructions. Together with the grouped
+policies the total is $124$. Keep the products of
+Section~\ref{branches}, including the closed entries.
+Recompute the other policies, prices and multipliers
+using the data for each plan. The two geometric
+computations check all the joint codes and all
+$12\,875\,466$ required row pairs on each side.
+Relative to version $11$ the witness counts are
+unchanged, except that in version $13$ the left side
+has $3648$ request witnesses and $6210,1908$ first
+and second supply witnesses. In particular the
+new orders also pass the comparisons outside the
+triples. Lemma~\ref{twowitness} applies.
+
+The sizes of the left tables in both cases are
+$307,280,250,280,226$. Those of the right tables
+are $428,341,267,341,261$ and $430,343,267,343,261$,
+respectively. The computations of Section~\ref{integer}
+with \eqref{pairmass} give all $36$ exact balances and
+the following counts and minima. Both minima occur
+at the empty signature.
+\[
+\begin{array}{r|r|r|r|r}
+ j & |\Sigma| & J& \text{bits of }Z&\text{minimum in \eqref{score}}\\\hline
+12&291&5879567&26853&38823629921602063236351573\\
+13&295&5851822&26614&35827536329619829948906773
+\end{array}
+\]
+The digests of $Z$ are
+\begin{center}
+\footnotesize\ttfamily
+7c5f4ca9eee5f7a0ec8c666c9f3258eb122dfb74125a7e2978eae9b5dc8829f4\\
+130358e11fd3f82f7074c89a290731149b3b064167ba07f945750960ee47a159
+\end{center}
+The inventories include the three new parent entries.
+Omitting these demands breaks both balances in each of
+pools two and thirteen. In both versions the primary and
+secondary local entries have no demand.
+
+Thus both certificates meet \eqref{rho} with
+$\rho=1+10^{-12}$. All widths, numbers of entries,
+probabilities and numbers of alternatives meet the
+bounds of Section~\ref{explicit}. With $N=10^{500}Z$
+the divisibilities follow from \eqref{localcount}.
+Using the respective totals in \eqref{estimate} gives
+$\log W_*>10^{10}S$ and $n<10^{28}S$. The fixed
+schedule and the continuation in Lemma~\ref{conversion}
+give $H_{d_j}>t_j^{d_j}$, with pairwise separation, and
+restriction gives $M_j$ words. Finally, for
+$e=d_{j-1}\ge100$,
+\[
+ t_j^e-t_{j-1}^e\ge100\cdot3^{99}(t_j-t_{j-1})>1.
+\]
+Hence $M_{j-1}<t_j^e$ and $M_j>t_j^{d_j}$. Taking
+integer powers gives both comparisons.
+\end{proof}
