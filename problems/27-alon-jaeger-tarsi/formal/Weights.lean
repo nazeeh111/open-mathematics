@@ -237,7 +237,7 @@ def test (L : I → X →ₗ[K] K) (g : I → A → ℝ) (u : I → A → D → 
   ∑ s : I → A, ((∏ i, g i (s i)) * (varied u v s)^2) * B.C (B.assemble L s x - w x)
 
 omit [Nonempty A] in
-private lemma detects_iff (L : I → X →ₗ[K] K) (g : I → A → ℝ) (u : I → A → D → ℝ)
+lemma detects_iff (L : I → X →ₗ[K] K) (g : I → A → ℝ) (u : I → A → D → ℝ)
     (hg : ∀ i a, 0 < g i a) (v : (I → D) → ℝ) (w : X →ₗ[K] K) :
     B.seen L v w u ↔ 0 < ∑ x, B.test L g u v w x := by
   classical
@@ -275,7 +275,7 @@ private lemma detects_iff (L : I → X →ₗ[K] K) (g : I → A → ℝ) (u : I
     next => simp
 
 omit [Fintype X] in
-private lemma test_zero (L : I → X →ₗ[K] K) (g : I → A → ℝ) (u : I → A → D → ℝ)
+lemma test_zero (L : I → X →ₗ[K] K) (g : I → A → ℝ) (u : I → A → D → ℝ)
     (v : (I → D) → ℝ) (w : X →ₗ[K] K) (x : X) (i : I)
     (hi : ∀ d e t, ∑ a, g i a * u i a d * u i a e *
       B.C (B.letter a * L i x + t) = 0) :
