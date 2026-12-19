@@ -87,6 +87,8 @@ No [product of integral complementary pairs](problems/10-golay-pairs/normalizati
 
 For the two ternary supports obtained by splitting a binary Golay pair twice, [three unmatched sites after a nonzero relative shift](problems/10-golay-pairs/mismatch/mismatch.pdf) force length ten. Zero or two unmatched sites imply descent to half the length.
 
+At 170 the split supports must differ at [at least seven sites under every relative shift and reflection](problems/10-golay-pairs/reflection/reflection.pdf), and at least three normalized rotation parameters must have even denominator.
+
 At 164 two complete traversals of the balanced cases agree on 303 nonregular pairs of masks. [Lean 4](problems/10-golay-pairs/lean/Search164.lean) derives the reduction to length 82 or 22 cases and separately checks all 2,635 sign exclusions. [Certificates and reproduction](problems/10-golay-pairs/length164/reproduction.md) document which computations remain outside Lean. Earlier work gives [half-period descent](problems/10-golay-pairs/length164/descent.pdf) for lengths $4m$ with $m$ odd and [signed affine symmetry](problems/10-golay-pairs/odd-affine-symmetry.md) at every odd half-length greater than one.
 
 The [single reflected change theorem](problems/10-golay-pairs/swaps/swaps.pdf) proves that moving one agreement site to its reflection permits only lengths 4, 10 and 26 from the first half and only 4 and 10 from the even sites, for half-lengths greater than one.
