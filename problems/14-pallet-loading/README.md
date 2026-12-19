@@ -1,13 +1,16 @@
 # 14 · Binary pallet loading
 
+**The new [variable-long-side paper](bar-equality.pdf) gives an effective bound in the shorter tile side $a$ for two classes of inputs.** First, decide whether the lower bound on waste from the longer tile side $b$ can be met exactly, before rounding. Second, compute the optimum for every requested count when the shorter compacted pallet wall is at least $a^3$ from every multiple of $b$. Both algorithms take $2^{\mathrm{poly}(a)}L^{O(1)}$ bit time, where $L$ is the input bit length. In the second class some optimum uses only $\mathrm{poly}(a)$ grids. [Lean](lean/README.md#variable-long-side) checks the simultaneous change of dimensions and two families of exact decisions.
+
 **For every fixed shorter tile side after gcd reduction, binary pallet loading is in P.** A constant $M(a)$ bounds the number of grids in some optimum, even as the other tile side, the two pallet dimensions and the number of copies vary. [The Lean theorem](lean/FixedSide.lean) quantifies over the five original inputs. The proof does not give a computable bound for $M(a)$ as a function of $a$.
 
 **For normalized tiles $3\times b$ we now give an explicit algorithm.** It constructs an optimum on every pallet in polynomial bit time. Both walls at least $5b$ guarantee the classical bar bound. A sequence of squares of side $5b-3$ shows the threshold factor is sharp. [Lean proves both statements about the threshold](lean/README.md#short-side-three).
 
-**Unrestricted TOPP 55 remains open.** The [status check](prior-work.md) covers papers, public proof threads and repositories through 17 December 2026. The uniform bounds paper gives a polynomial-time packing interval on every input. When the shorter normalized wall is below four long tile sides, at most two consecutive counts remain. Three of the four possible forms of a filling sum give an exact answer there.
+**Unrestricted TOPP 55 remains open.** The [status check](prior-work.md) covers papers, public proof threads and repositories through 19 December 2026. The uniform bounds paper gives a polynomial-time packing interval on every input. When the shorter normalized wall is below four long tile sides, at most two consecutive counts remain. Three of the four possible forms of a filling sum give an exact answer there.
 
 | Paper | Files |
 | --- | --- |
+| Effective bounds for pallet loading with a variable long side | [PDF](bar-equality.pdf) · [LaTeX](bar-equality.tex) · [arXiv source bundle](bar-equality-arxiv.tar.gz) |
 | Pallet loading with tiles of short side three | [PDF](short-three.pdf) · [LaTeX](short-three.tex) · [arXiv source bundle](short-three-arxiv.tar.gz) |
 | A finite basis for pallet loading with one tile side fixed | [PDF](fixed-side.pdf) · [LaTeX](fixed-side.tex) · [arXiv source bundle](fixed-side-arxiv.tar.gz) |
 | Uniform waste bounds and short certificates for pallet loading | [PDF](pallet.pdf) · [LaTeX](pallet.tex) · [arXiv source bundle](pallet-arxiv.tar.gz) |
@@ -20,6 +23,8 @@ Divide the tile sides by their gcd, and floor the two scaled wall lengths. Write
 
 | Domain | Result | Proof or implementation |
 | --- | --- | --- |
+| $a<b$, $K=D_b$ | Uniform decision and grid construction in $2^{\mathrm{poly}(a)}L^{O(1)}$ bit time. | [Theorem 1.1](bar-equality.tex) · [Decision](equality.py) · [Mixed strip](mixed_strip.py) |
+| Shorter compacted wall at distance at least $a^3$ from $b\mathbb Z$ | All counts in the same time bound, with $\mathrm{poly}(a)$ grids in an optimum. | [Theorem 1.2](bar-equality.tex) · [Long strips](distant.py) · [Tests](test_distant.py) |
 | $a=3$ | Explicit optimum for all inputs, including both walls exponential in $L$. For $b>3$ the bar bound holds with equality from $5b$ in both axes. | [Theorems 1.1–1.3](short-three.tex) · [Construction](side_three.py) · [Tests](test_side_three.py) |
 | $a<b\le\min(W,H)$ | A necessary test for the requested count from four kinds of intersections. Polynomial bit time even when a sample has exponential size. | [Section 2](short-three.tex) · [Sample test](samples.py) · [Tests](test_samples.py) |
 | Fixed normalized shorter tile side $a$ | Each fixed value gives a polynomial-time optimization problem. The width period $ab$ holds for $W\ge Q(a)b$ for all heights. | [Finite basis](fixed-side.tex) · [Lift](stretch.py) · [Lean](lean/FixedSide.lean) |
@@ -42,6 +47,16 @@ Divide the tile sides by their gcd, and floor the two scaled wall lengths. Write
 | Positive signed products of equal area | The Euclidean construction can save periods in both dimensions for opposite signs. Grouping repeated cuts can reduce the required area by an unbounded factor. The paper also bounds the number of tiles in each orientation. | [Sections 14, 17–18](pallet.tex) · [Two-axis constructions](staircase.py) · [Groups](groups.py) · [Weights](weights.py) |
 | $W\ge30p,\ H\ge3p$ with horizontal and vertical factors of a minimizing bar product modulo $b$ at least $12a,2a^2$ | Exact attainment of Barnes’s bound with a table of unequal bands. Any grid can be read without generating the table. | [Section 15](pallet.tex) · [Indexed runs](unequal.py) |
 | $\min(W,H)\ge C'p$, $WH\ge512(C'p)^2\lceil\log_2(a+1)\rceil$, $C'=10^{13}$ | The optimum is within $\lceil82a/b\rceil$ tiles of Barnes’s upper count. An additional size and residue condition gives equality. | [Section 16](pallet.tex) · [Arithmetic bounds and geometric program](reservoir.py) |
+
+## Variable long side
+
+Let $r=W\bmod b$, $t=H\bmod b$ and $D_b=\min(rt,(b-r)(b-t))$. An attainable count need not attain the bound $D_b$. On a $54\times49$ pallet with $4\times11$ tiles, 60 would leave exactly $D_b=6$ cells empty. In that case a full column would contain three vertical tiles. In a column with a vacancy, the vacancy's row residue occurs four times and each vertical tile meets one of those rows. So every column has at most three vertical tiles. A smallest column class modulo four gives room for at most $13\cdot3=39$ of them. Counting the horizontal tiles on a full column sample forces 40 vertical ones. [Nine grids](signed_bands.py) pack 59. The same argument proves an exact optimum of $4617p+5769$ for $4\times1027$ tiles on $(4108p+5134)\times4617$, for every integer $p\ge0$.
+
+[Theorem 1.1](bar-equality.tex) decides $K=D_b$ on the normalized pallet. At such equality the gaps occur in a product of two residue sets. One can remove entire groups of rows and columns along a full sample, even when the endpoint map reverses order within a unit interval. A signed sum of indicators proves that the surviving tiles still fit. A second reduction shortens only one tile orientation. It matches cuts on the shortened strip after lengthening selected columns independently on the two sides of a join.
+
+[Theorem 1.2](bar-equality.tex) uses the shorter wall after replacing each length by its largest filling sum $ia+jb$ with $i,j\ge0$. This promise does not depend on $n$. On sufficiently long strips with the stated filling sum conditions, [the arithmetic test](distant.py) checks the exact optimum without generating the sequence of band exchanges. The [replay examples](verification.md#variable-long-side) include both an exponential number of exchanges and a change of scale across both axes.
+
+The time bounds depend on the numerical value of $a$. A short certificate for arbitrary binary $a$ and arbitrary waste remains missing. With extra waste a table of vacancy counts may have no full sample. Shortening across a vacant unit cell can give it negative length, invalidating the partition proof.
 
 ## Short side three
 
@@ -237,6 +252,8 @@ python3 profile_gap.py
 The tests compare the thin solver with a cell-mask placement search for pallet dimensions through 7 and tile dimensions through 5, check signed floor sums against direct summation, and exercise the equality counterexample and a thousand-bit count. The frontier solver is separately compared with exhaustive placements through width 7 and height 4, a scaled pinwheel instance, and large binary dimensions. The profile script checks both marginal lists, the color counts and eight explicit placements. The proofs above provide the universal statements.
 
 ## Lean 4 verification scope
+
+[BarProgression](lean/BarProgression.lean) proves the two-way reduction on the original inputs. [LowVacancy](lean/LowVacancy.lean) and [NineGrids](lean/NineGrids.lean) prove the upper and lower bounds behind the nine-grid optimum. [BandAcceptance](lean/BandAcceptance.lean) includes the infinite families with tile sides $4,3+4k$ and $4,1027$. The two full algorithms and the complexity analysis have written proofs.
 
 [FrameLarge](lean/FrameLarge.lean) proves the exact decision at and above the sharp threshold for short side three. [ThreeSquares](lean/ThreeSquares.lean) gives both infinite families just below it. [ThreeProjection](lean/ThreeProjection.lean) and [ThreeColumns](lean/ThreeColumns.lean) exclude the upper candidates in the exceptional cases. The remaining constructions and bit costs are proved in the [paper](short-three.tex).
 

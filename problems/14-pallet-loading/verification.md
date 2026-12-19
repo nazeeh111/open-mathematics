@@ -1,5 +1,7 @@
 # Reproducing the pallet-loading results
 
+[Variable long side](bar-equality.pdf) · [Source](bar-equality.tex) · [Source archive](bar-equality-arxiv.tar.gz)
+
 [Short side three](short-three.pdf) · [Source](short-three.tex) · [Source archive](short-three-arxiv.tar.gz)
 
 [Finite basis](fixed-side.pdf) · [Source](fixed-side.tex) · [Source archive](fixed-side-arxiv.tar.gz)
@@ -23,6 +25,8 @@ python3 classify.py 37 30 3 8 46
 python3 classify.py 81 27 5 7 62
 python3 classify.py 62 62 3 13 97
 python3 classify.py 62 62 3 13 98
+python3 classify.py 54 49 4 11 59
+python3 classify.py 54 49 4 11 60
 python3 -m unittest -v
 python3 profile_gap.py
 ```
@@ -33,6 +37,77 @@ python3 profile_gap.py
 - The dispatcher also shortens each wall length to its largest nonnegative filling sum. This optional second reduction uses the longest paths in the two orders of chosen separations, as in [the period proof](phase-peeling.md). `board` gives the dimensions after both steps. The individual verifiers accept solutions of a smaller board inside the original normalized one.
 - A grid records its lower-left corner, tile width and height, column count and row count. A surplus is allowed. Select any $n$ tiles. The comparison with $n$ is arithmetic and the verification does not allocate the selected tiles.
 - Verifiers take the original input together with the specified typed certificate. A compressed prescription is accepted through its parameter checks and the proved construction, with no externally provided loop body. The file `panel_replay.py` and finite test helpers deliberately reconstruct selected layouts for an additional check.
+
+## Variable long side
+
+The [first theorem](bar-equality.tex) tests $WH-nab=D_b$ after division by the tile gcd and flooring both pallet lengths. Here, for $r=W\bmod b$ and $t=H\bmod b$, $D_b=\min(rt,(b-r)(b-t))$. The equality is checked **before** optional compaction. The [second theorem](bar-equality.tex) uses a different promise, based on the smaller compacted length. Its answer covers all counts on that board.
+
+The first example checks a positive layout and excludes one more tile. With 60 tiles on the first board, the only filling sum of the height is $4\cdot4+3\cdot11$. A full sample of five columns forces $5\cdot4=20$ horizontal tiles. A column meeting a vacancy at one of the six low row residues can contain at most three vertical tiles. Hence so can any column, since full columns also contain three. Each vertical tile spans all residues modulo four. A color occurring 13 times thus allows only 39 vertical tiles, fewer than the required 40. The same obstruction applies to every member of the second family. The test of $n+1$ against the grid list alone would only show that list to be too small. The separate upper-bound test matters.
+
+```python
+from cyclic import verify_grids
+from signed_bands import Strip, nine, long_decision, verify_rule
+
+p = 2**900
+for W,H,b,n in [(54,49,11,59), (4108*p+5134,4617,1027,4617*p+5769)]:
+    t = Strip(W,H,4,b,-1)
+    g = nine(t)
+    assert len(g) == 9
+    assert verify_grids(W,H,4,b,n,g)
+    for args in [(W,H,4,b), (11*H+7,11*W+3,11*b,44)]:
+        assert verify_rule(*args,n,t)
+        assert long_decision(*args,n+1) is False
+```
+
+The simultaneous change of dimensions can interchange the long and short sides. In the square example the smaller packing has a single vacant cell. [The transformation](equality.py) increases the two lengths of each grid by counting marked rows and columns with division. The second input in the next example uses the [mixed strip](mixed_strip.py) with allowed tile shapes $7\times5$ and $5\times2$. It checks the sample on the shorter board and restores the grids in the original axis order.
+
+```python
+from cyclic import verify_grids
+from equality import shorten, lift, decide
+from mixed_strip import find, replay
+from side_three import side_three
+from signed_bands import Strip
+
+k = 2**2026
+w = 7+8*k
+raw = (5*w+1, 5*w+4, 5*(3+4*k), 20, 4+4*k)
+seed = shorten(*raw)
+assert seed == (7,7,4,3,4)
+assert verify_grids(*raw,lift(*raw,side_three(*seed[:4])))
+assert decide(*raw)
+assert not decide(103,76,7,13,86)
+
+t = Strip(19,15,5,7,1)
+z = find(t)
+assert z.c == 2 and t.S*z.c + t.F == 5
+original = (76,62,28,20,8)
+assert verify_grids(*original,replay(*original,t,0,z))
+assert replay(76,62,28,20,9,t,0,z) is None
+```
+
+[The long strip verifier](distant.py) uses arithmetic on the original input. Its conditions include both a width threshold and a test on the shorter compacted wall. Independent grid generation is practical for small $a$. A second example checks a band exchange prescription with more than $2^{1300}$ shifts using no loop over the shifts.
+
+```python
+from cyclic import verify_grids
+from distant import long_maximum, long_grids, verify_long
+from signed_bands import Strip, verify_rule
+
+W = 133*(4*10**60+3)-1
+for H,loss in [(599,1), (1131,0)]:
+    args = W,H,4,133
+    n = (W*H-66)//532-loss
+    assert long_maximum(*args) == n
+    assert verify_long(*args,n) and not verify_long(*args,n+1)
+    assert verify_grids(*args,n,long_grids(*args))
+
+a = 2**1300+1
+b = 16*a**3-1
+Q = a**21+(a+3)//2
+s = Strip(Q*b+1,3*b+8*a**3+1,a,b,1)
+assert verify_rule(s.H,s.W,b,a,s.upper,s)
+```
+
+[The dispatcher](classify.py) invokes just the arithmetic rules. The full decision procedures also use a finite search. Default resource limits on `equality.decide`, `mixed_strip.find` and `distant.away_maximum` can raise `SearchLimit`, which carries no decision. The mathematical searches correspond to `Budget(None,None)` for the first two and `exhaustive=True` for the third. The grid cap alone can be enormous on small inputs. The size of the mixed state space depends on the numerical height after shortening. The examples use the bounded defaults.
 
 ## Short side three
 
@@ -275,6 +350,8 @@ For a prefix-distance test the proposed lag is an integer parameter. The dispatc
 
 [Build instructions and theorem dependencies](lean/README.md) use Lean 4.19.0 and the pinned Mathlib revision. [`Acceptance.check_array`](lean/Acceptance.lean) spells out the real-coordinate inequalities. [`Acceptance.original_array`](lean/Normalize.lean) proves the equivalent statement on the original dimensions, with the arithmetic promises after scaling. [`Acceptance.original_tight`](lean/TightArray.lean) now includes both waste promises, with each modulus independently allowed to use the small-waste condition or bar equality. [`Lines.bar_lower`](lean/BarBound.lean) proves the lower bound directly from a real-coordinate packing and the area equation. The equality case uses an entire product of projected vacancy classes, including at ties. Both sides quantify orientations. The arithmetical side uses eight natural numbers. The paper reduces the search to two signed cases using coprimality and modular inverses. [A separate Lean proof](lean/FullGrid.lean) gives the upper bound $wh$ and the necessary and sufficient arithmetic test for $wh$ with the original dimensions, ordered sides $a<b$ and $w,h>0$. It uses sampled lines for necessity and a balanced word for construction. [AxisChange](lean/AxisChange.lean) checks the two-axis implication from inclusion of profiles, the equivalence from equality, and the exact one-band height substitution with the orientation function fixed. [FixedSide](lean/FixedSide.lean) proves the equivalence with a bounded grid family when the normalized shorter side is fixed. This includes the required quantifier order on the original input and both implications. The cyclic parameter search, algorithmic complexity, the remaining strip proofs, the finite-list algorithm, eventual period and explicit template bound are outside Lean. The checked dependency reports use only `propext`, `Classical.choice` and `Quot.sound`.
 
+The suite with the variable long side additions passed 191 tests. Four independent automated reviews examined the proof and implementation. The reviews requested a direct treatment when neither orientation fits, a clearer distinction between optional and necessary shortening, and confirmation of the earlier width polynomial's constant $E=16a^2$ in [Section 13](pallet.tex). The code review found that a large search bound was computed before the size check. The corrected version tests the height first, caps powers during evaluation and rejects a missing filling sum as soon as the reference count forces a full column. [Regression tests](test_mixed_strip.py) cover each branch. Further [tests](test_distant.py) check that removing a period cannot turn an attainable upper count into an apparent one-tile loss. The [signed tests](test_signed_bands.py) replay 1,128 nine-grid instances. The [equivalence tests](test_equality.py) include both signs, ties, and a smaller problem where the changed ordering invalidates the next promise. The [Lean proofs](lean/README.md#variable-long-side) cover the signed change of dimensions, a necessary inequality and specified exact decisions. Neither automated review nor finite replay establishes the general algorithms.
+
 Three further independent automated reviews covered the sample bounds, the lower constructions and the implementation for short side three. The first checked the upper cases and flagged signed floor sums and transposed residues for replay. The second reproduced all 360 split outcomes and checked the exchange tables. The third checked the dispatch and grid limits and requested original-input tests, including empty boards after scaling. The repository tests cover those cases with the imported modules present. The verification routine takes a positive request even if the lower endpoint is zero.
 
 The test suite with the short-side-three additions passed 167 tests. [The geometry replay](test_side_three.py) checks 10,318 boards in the two new ranges, compares against a separate skyline recursion on small inputs and includes original dimensions with thousands of bits. [The sample tests](test_samples.py) compare against a separate optimization over line counts. [The Lean checks](lean/README.md#short-side-three) include real-coordinate upper exclusions, an exact theorem above the sharp threshold and exact optima for two infinite families just below it. The full algorithm, finite cases below the threshold and bit costs have written proofs.
@@ -311,11 +388,11 @@ Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed cert
 
 ## Rebuild the papers
 
-Each [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
+Each [variable-long-side](bar-equality-arxiv.tar.gz), [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
 
 ```sh
 set -e
-for paper in short-three fixed-side pallet
+for paper in bar-equality short-three fixed-side pallet
 do
   out=$(mktemp -d)
   tar -xzf "$paper-arxiv.tar.gz" -C "$out"
@@ -330,4 +407,4 @@ do
 done
 ```
 
-All three distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.
+All four distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.

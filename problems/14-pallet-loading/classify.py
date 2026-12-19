@@ -23,6 +23,9 @@ from one_tile import last_tile, phase_exclusion, paired_threshold
 from one_vacancy import find_hole, one_vacancy_grids
 from period import fitting_height
 from samples import excluded as sample_exclusion
+from signed_bands import long_decision, signs, verify_rule
+from equality import reduced_decision
+from distant import long_maximum
 from side_three import side_three
 from slots import near_grid, verify_patches
 from staircase import product_threshold, staircase, verify_stair
@@ -221,6 +224,25 @@ def classify(A, B, a, b, n):
         gs = column_grids(W,H,a,b,transpose=axis)
         if verify_grids(*original, gs):
             return Answer("YES", "two grids", board, gs)
+    # Read the signed formulas on the original normalized board. Previous
+    # decisions may use the compacted board, which has the same capacity.
+    if a>=4:
+        raw_w,raw_h,_,_,_ = normalized(*original)
+        long_count = long_maximum(*original[:4])
+        if long_count is not None:
+            return Answer("YES" if n<=long_count else "NO", "long strip optimum", board)
+        long_result = long_decision(*original)
+        if long_result is True:
+            for t in (*signs(raw_w,raw_h,a,b),*signs(raw_h,raw_w,a,b)):
+                if verify_rule(*original,t):
+                    return Answer("YES", "signed band exchanges", board, t)
+            raise ArithmeticError("missing signed construction")
+        if long_result is False:
+            return Answer("NO", "signed residue obstruction", board)
+        if raw_w*raw_h-n*p == bar_bound(raw_w,raw_h,b):
+            reduced = reduced_decision(*original)
+            if reduced is not None:
+                return Answer("YES" if reduced else "NO", "bar equality reduction", board)
     upper,plan=packing_bounds(*original[:4])
     if optimum(plan)>=n:
         if not verify_plan(*original,plan):
