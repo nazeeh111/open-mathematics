@@ -42,7 +42,7 @@ The index covers 41 numbered questions and four unnumbered questions. [20 · Res
 | [34](#m34) | Vertex deletion and 1-isolation in triangle-free cubic graphs | — |
 | [35](#m35) | Broom maximizers in ornamentation lattices | — |
 | [36](#m36) | Nice gluing for four-generator numerical semigroups | — |
-| [37](#m37) | Even-cycle decompositions of triangle-free 4-regular graphs | [Open · through order 30](problems/37-even-cycle-decompositions/separators/) · [Cycle removal](problems/37-even-cycle-decompositions/removal/) |
+| [37](#m37) | Even-cycle decompositions of triangle-free 4-regular graphs | [Open · through order 30](problems/37-even-cycle-decompositions/separators/) · [Cycle removal](problems/37-even-cycle-decompositions/removal/) · [Small separators](problems/37-even-cycle-decompositions/distant/) |
 | [38](#m38) | Rank-one 6×6 matrix recovery with 19 measurements | [Verified prior resolution · yes](problems/38-rank-one-recovery/) |
 | [39](#m39) | Birch–Swinnerton-Dyer rank conjecture | — |
 | [40](#m40) | Shannon capacity of the seven-cycle | [Partial · stronger lower bound](problems/40-shannon-capacity-c7/) |
@@ -716,6 +716,8 @@ A counterexample has at least 31 vertices. Its number of proper four-colourings 
 **An additional necessary condition.** No counterexample can split into an induced 2-vertex-connected bipartite graph and an induced connected unicyclic graph. The [proof](problems/37-even-cycle-decompositions/unicycle/paper.pdf) uses a parity argument on rooted trees and bonds and allows triangles. [Source bundle](problems/37-even-cycle-decompositions/unicycle/arxiv.tar.gz) · [Examples and checks](problems/37-even-cycle-decompositions/unicycle/checks/record.md) · [Lean coverage](problems/37-even-cycle-decompositions/unicycle/lean/)
 
 **Cycle removal.** In a counterexample we could delete an even cycle, then suppress degree-two vertices to get a smaller loopless 4-edge-connected quartic multigraph with no four-clique. With weights given by the path lengths modulo two, at most one parallel class has both weights. The smaller graph would have no balanced cycle partition. This condition does not characterize counterexamples. For each prime p at least 13 there is a decomposable graph of order 10p+11 with two shortest even cycles, one extending to a partition and one leaving an obstruction. [Paper](problems/37-even-cycle-decompositions/removal/paper.pdf) · [Source bundle](problems/37-even-cycle-decompositions/removal/arxiv.tar.gz) · [141-vertex example](problems/37-even-cycle-decompositions/removal/checks/prime13.json) · [Verification and credit](problems/37-even-cycle-decompositions/removal/checks/record.md) · [Lean coverage](problems/37-even-cycle-decompositions/removal/lean/)
+
+**Small separators and balanced cycles.** Count the edges leaving a vertex set in pairs at each outside vertex, rounding up. For a counterexample of even order or girth at least 48, at least three disjoint sets must each have at most five outside neighbours and at most ten leaving edges, with four or more vertices on each side. The new paper also treats a family with arbitrarily many such sets. [Paper](problems/37-even-cycle-decompositions/distant/paper.pdf) · [Source bundle](problems/37-even-cycle-decompositions/distant/arxiv.tar.gz) · [Verification and credit](problems/37-even-cycle-decompositions/distant/checks/record.md) · [Lean coverage](problems/37-even-cycle-decompositions/distant/lean/)
 
 <a id="m38"></a>
 
