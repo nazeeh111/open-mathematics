@@ -1,6 +1,8 @@
 # 14 · Binary pallet loading
 
-**The new [variable-long-side paper](bar-equality.pdf) gives an effective bound in the shorter tile side $a$ for two classes of inputs.** First, decide whether the lower bound on waste from the longer tile side $b$ can be met exactly, before rounding. Second, compute the optimum for every requested count when the shorter compacted pallet wall is at least $a^3$ from every multiple of $b$. Both algorithms take $2^{\mathrm{poly}(a)}L^{O(1)}$ bit time, where $L$ is the input bit length. In the second class some optimum uses only $\mathrm{poly}(a)$ grids. [Lean](lean/README.md#variable-long-side) checks the simultaneous change of dimensions and two families of exact decisions.
+**A sharp height threshold holds for arbitrarily large binary inputs.** For coprime tile sides $4\le a<b$, put $p=ab$ and $H_0=(3a-4)b+4$. The [long-strip paper](long-strips.pdf) gives an exact polynomial-bit decision for $H\ge H_0,\ W\ge30ap$, and for $\min(W,H)\ge H_0,\ WH\ge400ap^2$. Its certificate has linear bit length even when the number of rows and steps per row are both exponential. For every $a\ge5,\ b\equiv1\bmod a$, height $H_0-1$ fails to attain the modular bound at arbitrarily large widths. [Reproduce the threshold, its sharpness and direct access](verification.md#sharp-height-threshold).
+
+**The [variable-long-side paper](bar-equality.pdf) gives an effective bound in the shorter tile side $a$ for two classes of inputs.** First, decide whether the lower bound on waste from the longer tile side $b$ can be met exactly, before rounding. Second, compute the optimum for every requested count when the shorter compacted pallet wall is at least $a^3$ from every multiple of $b$. Both algorithms take $2^{\mathrm{poly}(a)}L^{O(1)}$ bit time, where $L$ is the input bit length. In the second class some optimum uses only $\mathrm{poly}(a)$ grids. [Lean](lean/README.md#variable-long-side) checks the simultaneous change of dimensions and two families of exact decisions.
 
 **For every fixed shorter tile side after gcd reduction, binary pallet loading is in P.** A constant $M(a)$ bounds the number of grids in some optimum, even as the other tile side, the two pallet dimensions and the number of copies vary. [The Lean theorem](lean/FixedSide.lean) quantifies over the five original inputs. The proof does not give a computable bound for $M(a)$ as a function of $a$.
 
@@ -10,6 +12,7 @@
 
 | Paper | Files |
 | --- | --- |
+| A sharp height threshold for pallet loading on long strips | [PDF](long-strips.pdf) · [LaTeX](long-strips.tex) · [arXiv source bundle](long-strips-arxiv.tar.gz) |
 | Effective bounds for pallet loading with a variable long side | [PDF](bar-equality.pdf) · [LaTeX](bar-equality.tex) · [arXiv source bundle](bar-equality-arxiv.tar.gz) |
 | Pallet loading with tiles of short side three | [PDF](short-three.pdf) · [LaTeX](short-three.tex) · [arXiv source bundle](short-three-arxiv.tar.gz) |
 | A finite basis for pallet loading with one tile side fixed | [PDF](fixed-side.pdf) · [LaTeX](fixed-side.tex) · [arXiv source bundle](fixed-side-arxiv.tar.gz) |
@@ -23,6 +26,8 @@ Divide the tile sides by their gcd, and floor the two scaled wall lengths. Write
 
 | Domain | Result | Proof or implementation |
 | --- | --- | --- |
+| $4\le a<b$, $H\ge H_0$ and either $W\ge30ap$ or $W\ge H_0,\ WH\ge400ap^2$ | The two bar bounds and the area congruence suffice. Exact optimization and direct access in polynomial bit time. | [Theorem 1.1](long-strips.tex) · [Certificates](coordinated.py) · [Tests](test_coordinated.py) |
+| $a\ge5,\ b\equiv1\bmod a$, $Q=3a-4+ia$ for $i\ge0$, $(W,H)=(Qb+1,(3a-4)b+3)$ or $(Qb+3,(3a-4)b+1)$ | Optimum waste $p+3$ in at most 14 grids, while the bar and area tests allow waste 3. | [Proposition 3.4](long-strips.tex) · [Grids](three_cells.py) · [Lean](lean/README.md#long-strips) |
 | $a<b$, $K=D_b$ | Uniform decision and grid construction in $2^{\mathrm{poly}(a)}L^{O(1)}$ bit time. | [Theorem 1.1](bar-equality.tex) · [Decision](equality.py) · [Mixed strip](mixed_strip.py) |
 | Shorter compacted wall at distance at least $a^3$ from $b\mathbb Z$ | All counts in the same time bound, with $\mathrm{poly}(a)$ grids in an optimum. | [Theorem 1.2](bar-equality.tex) · [Long strips](distant.py) · [Tests](test_distant.py) |
 | $a=3$ | Explicit optimum for all inputs, including both walls exponential in $L$. For $b>3$ the bar bound holds with equality from $5b$ in both axes. | [Theorems 1.1–1.3](short-three.tex) · [Construction](side_three.py) · [Tests](test_side_three.py) |

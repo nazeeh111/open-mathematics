@@ -1,5 +1,17 @@
 # Cone duals and the moment-curve subfamily
 
+## Opposite edges of hexagons
+
+[Paired36.lean](Paired36.lean) reads [forced.json](../pairs/forced.json). It checks the graph and label data, proves soundness of a finite search-tree checker and proves that every connected spanning two-factor hitting the four displayed pairs contains edge 18, the dual edge between nodes 9 and 10. Connectedness means meeting every proper nonempty cut. Eight explicit cuts suffice for the checked proof. The file also checks the two positive orders before splitting and three after splitting by adjacency and coverage.
+
+From this directory, using Lean 4.19.0 without mathlib, run
+
+```sh
+lean -s 40000 -j 1 Paired36.lean
+```
+
+All ten axiom reports were checked both directly and by importing a fresh compiled module. The finite decisions use kernel reduction. The proof uses at most `propext` and `Quot.sound`, with no placeholders, native decision procedure or problem-specific axioms. The identification of the input files with the manuscript tables, total cycle counts, general complexity results, realization, substitutions and tetrahedralization arguments remain outside this Lean check. The [companion audit](../pairs/) gives the independent finite checks.
+
 ## Gluing along a two-factor
 
 The [paper](../collars.pdf) gives proofs of the geometric statements and the graph construction. Three Lean 4.19.0 modules check parts of those proofs and the associated finite data using Lean's kernel. From this directory run
