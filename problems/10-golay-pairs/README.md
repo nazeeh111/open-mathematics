@@ -20,6 +20,12 @@ At **170** every nonzero integral Laurent solution would have coefficient energy
 
 [Paper](energy170/energy170.pdf) · [LaTeX](energy170/energy170.tex) · [arXiv source](energy170/energy170-arxiv.zip) · [Replay and formal scope](energy170/) · [Lean sign exclusions](energy170/Terminal.lean)
 
+## Integral factors and scalar division at 170
+
+No product of integral complementary pairs of weights at most nineteen or equal to 34 gives binary output at length 170 after division by any power of two. The factors may have arbitrary spans. The same restriction holds for boxes of volume 170. Two searches over 2,374,634,546 assignments give the same two pairs of supports. Both violate the one-site theorem. Larger factors remain possible.
+
+[Paper](normalization/normalization.pdf) · [LaTeX](normalization/normalization.tex) · [arXiv source](normalization/normalization-arxiv.zip) · [Programs and records](normalization/) · [Lean identities](normalization/Transport.lean) · [Source check](status-2026-12-19.md)
+
 ## Dyadic rotation parameters
 
 If every parameter in the unique rational rotation list has a power-of-two denominator, the list consists of the stated blocks of sizes two and ten. The resulting lengths are exactly $2^a10^b$, without a bound on the number of exceptional stages. For any pair the least scalar denominator in a construction by constant integral rotations and signed shifts is the product of the reduced denominators. At length twenty, 1,024 of the 1,088 ordered pairs are dyadic.
@@ -268,7 +274,7 @@ The runs at primes 5 and 13 are controls. They recover the known primitive lengt
 
 ## Status checked 16 December 2026
 
-The [current source check](status-2026-12-16.md) and [15 December review](status-2026-12-15.md) located no verified prior resolution of the unrestricted question or independent earlier exclusion at 164. The [14 December review](status-2026-12-14.md) includes 212 and 244. The [12 December review](status-2026-12-12.md) records the earlier search. The [December 11 record](length164/split.md#sources-and-status-on-11-december-2026) documents the earlier boundary.
+The [current source check](status-2026-12-19.md), [17 December review](status-2026-12-17.md), [16 December review](status-2026-12-16.md) and [15 December review](status-2026-12-15.md) located no verified prior resolution of the unrestricted question or independent earlier exclusion at 164. The [14 December review](status-2026-12-14.md) includes 212 and 244. The [12 December review](status-2026-12-12.md) records the earlier search. The [December 11 record](length164/split.md#sources-and-status-on-11-december-2026) documents the earlier boundary.
 
 The [research plan](../../RESEARCH_PLAN.md#m10) asks for a binary pair at positive length outside the products of 2, 10 and 26, or a universal proof of exclusion. Schmidt describes the known family and the finite exclusion in §5 of [Sequences with small correlation](https://arxiv.org/abs/1602.03722). Borwein and Ferguson carried out the [search through length 100](https://www.norbertwiener.umd.edu/crowds/documents/borwein_ferguson.pdf). Jedwab identifies 106 as the first open length in [What can be used instead of a Barker sequence?](https://www.sfu.ca/~jed/Papers/Jedwab.%20Barker%20Sequence%20Alternatives.%202008.pdf).
 
