@@ -11,6 +11,7 @@ import Skew
 import SkewTransfer
 import EvenTransfer
 import Sharp
+import Plane
 import OrbitTests
 
 /-! A downstream client. Re-instantiate the theorem without the
@@ -86,6 +87,10 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.EvenTransfer.transfer
 #print axioms Legendre.Sharp.witness
 #print axioms Legendre.Sharp.cubic_lags
+#print axioms Legendre.Plane.count
+#print axioms Legendre.Plane.invariance
+#print axioms Legendre.Plane.divisible
+#print axioms Legendre.Plane.smaller_box
 #print axioms Legendre.Remaining.criterion
 #print axioms Legendre.Remaining.count
 #print axioms Legendre.Remaining.reduced
