@@ -19,6 +19,12 @@
 
 Large errors remain on excluded pairs. The full attainment question and the order-88 case remain open. See [both source bundles, reproducible tests, Lean coverage and credits](intervals/).
 
+## Controlling every pair
+
+[Row distances in Latin squares after deleting rows and symbols](deletions/deletions.pdf) gives a Latin square with maximum absolute distance error $O(n^{101/80}\sqrt{\log n})$ for every order $n\ge2$. The bound is $O_\varepsilon(n^{41/40+\varepsilon})$ on a set of orders of density one. The allowed errors still grow with $n$.
+
+Deleting one row and symbol from a perfectly balanced table and repairing the result with root mean square movement $o(\sqrt n)$ ranks gives $I\ge(\pi/36-o(1))n^3$. A single repair attains this asymptotic constant and the sharp constants for every fixed error moment, including the maximum, for a folded multiplication table when $2n+3$ is prime. [Source bundle, tests, Lean coverage and credits](deletions/)
+
 ## Changing the first column
 
 [Changing the first column in Latin squares of minimum imbalance](rotations/rotations.pdf) proves that no three consecutive column rotations can all attain at any eligible order $n\ge7$. [Lean 4 checks this claim](rotations/lean/SmallOrders.lean), including orders 7 and 10. The paper gives an upper bound of $n/2+O(\sqrt n)$ on the number of attaining rotations in every Latin square, and $o(n)$ for tables developed over finite abelian groups. These bounds allow a square to attain at a single rotation. [Source archive, verification and credits](rotations/)
