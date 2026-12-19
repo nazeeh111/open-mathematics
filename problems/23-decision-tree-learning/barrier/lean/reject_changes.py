@@ -136,5 +136,21 @@ if __name__ == "__main__":
            "Fintype.card X * (3 * v)", TYPE_ERROR)
     reject("WeakAcceptance.lean", "(big : L*d < S.card)",
            "(big : L*d ≤ S.card)", TYPE_ERROR)
+    reject("BandAcceptance.lean", "L.leaves ≤ 2^(t*Direct.Band.height T)",
+           "L.leaves < 2^(t*Direct.Band.height T)", TYPE_ERROR)
+    reject("BandAcceptance.lean", "2*(2:ℚ)^(Fintype.card I)",
+           "3*(2:ℚ)^(Fintype.card I)", TYPE_ERROR)
+    reject("BandAcceptance.lean", "< H^t*(r+1)",
+           "≤ H^t*(r+1)", TYPE_ERROR)
+    reject("BandAcceptance.lean", "8192*P.card",
+           "4096*P.card", TYPE_ERROR)
+    reject("BandAcceptance.lean", "a ≤ 64*(P ∩ view i).card",
+           "a ≤ 128*(P ∩ view i).card", TYPE_ERROR)
+    reject("BandAcceptance.lean", "j ≤ 2 := by",
+           "j ≤ 1 := by", TYPE_ERROR)
+    reject("BandAcceptance.lean", "3^t*d < 2^t*m",
+           "3^t*d ≤ 2^t*m", TYPE_ERROR)
+    reject("BandAcceptance.lean", ".card * 2^L ≤",
+           ".card * 2^(L+1) ≤", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))

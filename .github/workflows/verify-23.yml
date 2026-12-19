@@ -60,6 +60,10 @@ jobs:
           python3 -BO ../stability/code/allocate.py
           python3 -BO ../weak-advantage/code/affine.py --check
           python3 -BO ../weak-advantage/code/target.py --check
+          for tool in check groups histories; do
+            python3 -B "../degree-splits/code/$tool.py" | cmp - "../degree-splits/code/$tool.json"
+          done
+          echo "::notice title=Degree split certificates::Match for compiler, grouped tree, geometry and histories"
           echo "::notice title=Checked input::$(git rev-parse HEAD) on $(uname -s)"
       - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
         with:
@@ -97,13 +101,13 @@ jobs:
       - name: Typecheck independent formulations and report axioms
         run: |
           set -euo pipefail
-          for file in Acceptance DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance LearnAcceptance ExactAcceptance WindowAcceptance NormalAcceptance JointAcceptance PrimeAcceptance RankAcceptance PredicateAcceptance WeightAcceptance FlowAcceptance DepthAcceptance OverlapAcceptance PoolAcceptance StabilityAcceptance WeakAcceptance ProfileAcceptance; do
+          for file in Acceptance DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance LearnAcceptance ExactAcceptance WindowAcceptance NormalAcceptance JointAcceptance PrimeAcceptance RankAcceptance PredicateAcceptance WeightAcceptance FlowAcceptance DepthAcceptance OverlapAcceptance PoolAcceptance StabilityAcceptance WeakAcceptance BandAcceptance ProfileAcceptance; do
             if ! lake env lean -DwarningAsError=true "$file.lean" 2>&1 | tee "$RUNNER_TEMP/$file.log"; then
               echo "::error title=$file::$(head -c 2100 "$RUNNER_TEMP/$file.log" | tr '\n' ' ')"
               exit 1
             fi
           done
-          for file in DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance LearnAcceptance ExactAcceptance WindowAcceptance NormalAcceptance JointAcceptance PrimeAcceptance RankAcceptance PredicateAcceptance WeightAcceptance FlowAcceptance DepthAcceptance OverlapAcceptance PoolAcceptance StabilityAcceptance WeakAcceptance ProfileAcceptance; do
+          for file in DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance LearnAcceptance ExactAcceptance WindowAcceptance NormalAcceptance JointAcceptance PrimeAcceptance RankAcceptance PredicateAcceptance WeightAcceptance FlowAcceptance DepthAcceptance OverlapAcceptance PoolAcceptance StabilityAcceptance WeakAcceptance BandAcceptance ProfileAcceptance; do
             echo "::notice title=$file::$(grep '\.accepted' "$RUNNER_TEMP/$file.log" | head -1)"
           done
       - name: Replay safe declarations and run the original smoke tests
@@ -114,6 +118,8 @@ jobs:
             exit 1
           fi
           echo "::notice title=Replayed endpoints::$(grep -E '^Replayed (Direct[.](uniform_|Weak[.](simultaneous|joint_contraction|flat_projection|soft_moment|advantage|good_mass|pack_domains|survives|report_budget)|Stability[.](minimum_learn|total_learn|local_success|stable|find_prefix|freeze|redirect_cost)|Storage[.](prescribe|equal_fibers|ceiling_influence)|Oracle[.](hidden_formula|nonadaptive)|Batch[.]realized|Rankings[.]short|Pivots[.]refine_affine|Normal[.](overlap|pure_box|capture|uniform)|Parity[.](uniform_rank|compress|joint_witness)|Constraints[.](finite|Plan[.]adaptive)|Overlap[.](learn_hidden|Model[.](realize|small|blocks|optimized)|reads_build|count_solo|geometric_rate)|Primes[.](kraft|complete|learned|weighted|count_sharp|Grid[.]many|Price[.]prices|Depth[.](count|upper|Address[.]many|Selector[.]optimal|Point[.](mean|attains|strict))|Flow[.](listed|equal_search|short_rules|update_limit))|Windows[.](balance_switch|spill|separation|graph_thickness|spare_row|clause_thickness|joint))|Profile[.]Private[.]cubic)' "$RUNNER_TEMP/replay.log" | tr '\n' ' ')"
+          echo "::notice title=Degree split results::$(grep -c '^Replayed Direct[.]Band[.]' "$RUNNER_TEMP/replay.log") named theorems"
+          echo "::notice title=Excluded helpers::$(grep 'unsafe or partial compiler declarations' "$RUNNER_TEMP/replay.log")"
           echo "::notice title=Kernel replay::$(grep 'safe declarations from' "$RUNNER_TEMP/replay.log")"
           echo "::notice title=Transitive audit::$(grep 'Transitive axioms' "$RUNNER_TEMP/replay.log")"
           lake env lean -DwarningAsError=true --run Smoke.lean | tee "$RUNNER_TEMP/smoke.log"
@@ -125,4 +131,6 @@ jobs:
             echo "::error title=Negative controls::$(tail -c 2200 "$RUNNER_TEMP/negative.log" | tr '\n' ' ')"
             exit 1
           fi
+          echo "::notice title=Rejection totals::$(grep -c ' rejected ' "$RUNNER_TEMP/negative.log") across all suites"
+          echo "::notice title=Degree split controls::$(grep '^BandAcceptance' "$RUNNER_TEMP/negative.log" | tr '\n' ' ')"
           echo "::notice title=Negative controls::$(tr '\n' ' ' < "$RUNNER_TEMP/negative.log")"

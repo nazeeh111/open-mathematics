@@ -22,3 +22,4 @@ import Direct.PoolInfluence
 import Direct.StableTransfer
 import Direct.WeakFlat
 import Direct.WeakPacking
+import Direct.BandPrice
