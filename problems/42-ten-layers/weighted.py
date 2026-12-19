@@ -12,7 +12,8 @@ from suffix import window
 
 
 ROOT = Path(__file__).resolve().parent
-CASES = {"Weight49": ("fortynine18", 5, 48),
+CASES = {"Weight45": ("fortyfive18", 5, 44),
+         "Weight49": ("fortynine18", 5, 48),
          "Weight51": ("fiftyone18", 5, 50), "Weight53": ("fiftythree18", 5, 52)}
 
 
@@ -156,6 +157,20 @@ def controls():
 
 def audit():
     controls()
+    v = network("fortyfive18")
+    state = histogram(18, v[:5])
+    require(sorts(18, v) and sum(map(len, v[:10])) == 88 and len(state) == 307,
+            "bad 45-error network")
+    require(len(failure_set(18, state, v[5:10])) == 12 and
+            len(Weighted(18, 5, state, 44).relax) == 95, "wrong cut data")
+    for budget in (44, 45):
+        require(assignment(18, state, v[5:10], budget) == 45, "wrong 45-error assignment")
+    final = histogram(18, v[:10])
+    targets = {((1 << 18) - (1 << k)) ^ (3 << (k-1)): m
+               for k, m in zip((6, 8, 10, 12), (5, 12, 22, 6))}
+    require({y: final[y] for y in failure_set(18, final, ())} == targets,
+            "wrong inversion profile")
+    require(errors(apply(v[:10], masks(18))).bit_count() == 45, "wrong error count")
     r = network("fortynine18")
     start = histogram(18, r[:5])
     require(sorts(18, r) and len(start) == 322 and
