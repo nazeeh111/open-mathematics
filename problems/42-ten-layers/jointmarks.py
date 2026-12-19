@@ -105,12 +105,15 @@ def small(process, k, total):
                                                (373, 2478, 3774, 18834),
                                                (374, 2622, 4074, 20430),
                                                (375, 2874, 4578, 23202),
-                                               (379, 3990, 5730, 27738)):
+                                               (379, 3990, 5730, 27738),
+                                               (380, 4809, 7341, 36693),
+                                               (381, 4809, 7485, 37269),
+                                               (382, 5673, 9069, 46341)):
             partial = {r for r in rows if measure(r) <= limit}
             require((len(partial.intersection(maximum)), len(partial),
                      len({m for r in partial for m in extensions(r, n)})) ==
                     (best, lowered, expanded), "wrong projection census")
-        pairs = Counter(profile for profile in found.values() if sum(profile) <= total)
+        pairs = Counter(profile for profile in found.values() if sum(profile) <= TOTAL)
         expected = EXPECTED | {
             (352, 393): 504, (371, 371): 144, (373, 373): 576, (354, 395): 1152,
             (374, 374): 156, (375, 375): 252, (355, 396): 288, (376, 376): 72,
@@ -137,7 +140,7 @@ def small(process, k, total):
 def audit(process):
     for k, s, count in ((1, 24, 1), (2, 94, 124)):
         require(len(small(process, k, s)) == count, "small control count")
-    lifted = small(process, 3, TOTAL)
+    lifted = small(process, 3, 765)
     found = {r: pair for r, pair in lifted.items() if sum(pair) <= 741}
     require(Counter(found.values()) == EXPECTED, "wrong counts through 741")
     base = basis(3)
@@ -151,7 +154,7 @@ def audit(process):
                          ("row350", {"OddY": 18})):
         for row in mappings(label, names, full):
             known.update(orbit(row))
-    closed = cube_census(process, full, known)
+    closed, later = cube_census(process, full, known)
     rest = set(found)-known
     require(len(rest) == 108, "wrong number beyond previous families")
     targets = {}
@@ -181,8 +184,8 @@ def audit(process):
     additional(lifted, full, closed)
     positives(lifted)
     off_pair(process, lifted, closed)
-    print("Joint projection controls at 6 and 10 wires and all 18-wire cases passed.",
-          flush=True)
+    print("Joint projection controls at 6 and 10 wires passed.", flush=True)
+    return lifted, full, closed, later
 
 
 def further(lifted, full):
@@ -265,18 +268,28 @@ def positives(found):
     print("Twelve separate 17-wire completions verified after endpoint placement.", flush=True)
 
 
+def full_census(process, full):
+    _, maximum = enumerate_rows(process, 18, full, 545)
+    require(len(maximum) == 3414 and Counter(v for v in maximum.values() if v > 539) ==
+            {540: 576, 541: 504, 543: 144, 544: 504}, "perfect counts through 545")
+    selected = {}
+    for row, y in variants(full, maximum, 545):
+        # Repeating the isolated pair changes nothing in either projection.
+        r = tuple(edge for edge in row if edge != (16, 17))
+        require(selected.setdefault(r, len(y)) == len(y), "repeat changed size")
+    return maximum, selected
+
+
 def cube_census(process, full, known):
     """Every fourth matching through the full-image threshold, including all submatchings."""
-    _, maximum = enumerate_rows(process, 18, full, FOURTH)
+    maximum, selected = full_census(process, full)
+    later = {r: v for r, v in selected.items() if v > FOURTH}
+    selected = {r: v for r, v in selected.items() if v <= FOURTH}
+    maximum = {r: v for r, v in maximum.items() if v <= FOURTH}
     perfect = {504: 6, 506: 36, 509: 108, 512: 144, 515: 72, 518: 72,
                521: 24, 527: 36, 529: 72, 530: 396, 531: 144,
                532: 72, 533: 144, 535: 36, 538: 180, 539: 144}
     require(Counter(maximum.values()) == perfect, "wrong perfect cube count")
-    selected = {}
-    for row, y in variants(full, maximum, FOURTH):
-        # Repeating the isolated pair changes nothing in either projection.
-        r = tuple(edge for edge in row if edge != (16, 17))
-        require(selected.setdefault(r, len(y)) == len(y), "repeat changed size")
     expected = {504: 6, 506: 36, 509: 144, 512: 396, 515: 576, 518: 288,
                 521: 24, 527: 36, 529: 144, 530: 432, 531: 288,
                 532: 72, 533: 540, 535: 144, 536: 432, 538: 288, 539: 576}
@@ -358,7 +371,7 @@ def cube_census(process, full, known):
     require(not remaining, "missing cube matching")
     print(f"Cubes and a pair through {FOURTH},", len(maximum), "perfect and",
           len(selected), "allowing idles and deleting repeats. All excluded.", flush=True)
-    return set(selected)
+    return set(selected), later
 
 
 def higher(lifted, full):
@@ -427,7 +440,7 @@ def additional(lifted, full, closed):
     print("All 5,226 lifts through 359 and all 5,706 lifts through sum 759 excluded.", flush=True)
 
 
-def off_pair(process, lifted, closed):
+def cube_pin(process, cutoff):
     """Pin through a cube instead of through the ordered outside pair."""
     from third import direct
 
@@ -438,7 +451,7 @@ def off_pair(process, lifted, closed):
         # Keep all full words whose second cube is nonempty. Its top is one.
         full = outputs(n, base)
         gone = n-3
-        limit = 497 if k == 3 else expect + 4
+        limit = cutoff if k == 3 else expect + 4
         domain = outputs(n-1, drop(base, gone))
         pin = {x & ((1 << gone)-1) | (x >> (gone+1) << gone) for x in full if x >> gone & 1}
         require(domain == pin, "bad cube pin")
@@ -474,6 +487,11 @@ def off_pair(process, lifted, closed):
             truth = {r for r in matchings(range(n))
                      if len(image_after(forced, r)) <= limit}
             require(rows == truth, "missing lift")
+    return maxima, keep, rows, full
+
+
+def off_pair(process, lifted, closed):
+    maxima, keep, rows, full = cube_pin(process, 497)
     scores = Counter(size(full, r) for r in rows)
     require((len(maxima), len(keep), len(rows)) == (1227, 1533, 3678) and scores == {
         506: 36, 509: 144, 512: 396, 515: 576, 518: 288, 521: 12, 527: 18, 529: 108,

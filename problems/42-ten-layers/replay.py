@@ -20,6 +20,7 @@ import coupling
 import marked
 import mates
 import jointmarks
+import refine
 import slices
 import levels
 import band
@@ -36,6 +37,8 @@ import weighted
 import fortyfive
 import capacity
 import listed
+import products
+import triroots
 import sixth
 import orders
 import partition
@@ -79,7 +82,7 @@ from suffix import CASES, case, instance
 SELECTORS = {"Second9": (2, 5), "Third9": (3, 5),
              "Fourth9": (4, 6), "Median9": (5, 6)}
 SPARSE = {"One9": 1, "Both9": 2}
-SIX = {**factors.TESTS, **jointmarks.SIDE, "Lift17": 17, "GreenA": 17, "GreenB": 17, "GreenC": 17,
+SIX = {**refine.TESTS, **factors.TESTS, **jointmarks.SIDE, "Lift17": 17, "GreenA": 17, "GreenB": 17, "GreenC": 17,
        "Side371": 17, "Direct17": 17, "MateA17": 17, "Opp417": 17, "Opp517": 17,
        **{f"Cut{j}": 18 for j in range(3, 9)},
        **{tag: 18 for tag in fourth.SHARED},
@@ -117,6 +120,8 @@ def generate(name):
         return instance(18, fourth.prefixes()[fourth.DIRECT[name]], 10)
     if name in sixth.CASES:
         return sixth.instance(name)
+    if name in triroots.CASES:
+        return triroots.instance(name)
     if name in listed.CASES:
         return listed.instance(name)
     if name in weighted.CASES:
@@ -197,6 +202,7 @@ NAMES = (tuple(merging.CASES) + components.CASES + componentcuts.CASES +
          tuple(fourth.DIRECT) + tuple(skeleton.CASES) + tuple(trajectories.CASES) +
          tuple(trajectories.REPAIRS) + tuple(distance.CASES) + tuple(SELECTORS) + tuple(SPARSE) +
          tuple(levels.CASES) + tuple(weighted.CASES) + tuple(listed.CASES) +
+         tuple(triroots.CASES) +
          sixth.CASES +
          sparse.CASES + band.CASES + twelve.CASES + eleven.CASES + ("Third11",) +
          tuple(rankbands.CASES) +
@@ -302,7 +308,7 @@ def families():
         coupling.reach()
         coupling.middle(process)
         mates.audit(process)
-        jointmarks.audit(process)
+        refine.audit(process, *jointmarks.audit(process), SIX)
 
 
 def images():
@@ -328,6 +334,8 @@ def proofs(names=NAMES, progress=None):
 STAGES = {"basics": basics, "networks": networks, "openings": openings,
           "insertions": subdiagrams.audit, "cores": cores.audit,
           "endings": capacity.audit, "repairs": fortyfive.audit,
+          "ternary": triroots.audit,
+          "products": products.audit,
           "census": third.main,
           "families": families, "images": images,
           "marks": marks, "placements": placements.audit,
