@@ -142,6 +142,8 @@ Earlier results cover two transitive parts, deletion of four vertices, and cycli
 
 [Row distances after deleting rows and symbols](problems/30-latin-square-imbalance/deletions/) bounds every row-pair error in one Latin square by $O(n^{101/80}\sqrt{\log n})$ for every order $n\ge2$. After one deletion from a perfectly balanced square, restoring the Latin conditions with root mean square movement $o(\sqrt n)$ ranks costs at least $(\pi/36-o(1))n^3$ in total imbalance. This constant is sharp.
 
+[Uniform row distances at prime-minus-one orders](problems/30-latin-square-imbalance/smoothing/) gives one cyclic Latin square with maximum absolute error $o(n)$ and total imbalance at most $n^{2+o(1)}$ when $n+1$ is prime. A lower bound for small changes to the starting Williams design explains why the construction still misses exact attainment.
+
 [Changing the first column](problems/30-latin-square-imbalance/rotations/) proves that no three consecutive column rotations of any Latin square attain the bound at eligible orders $n\ge7$. This result is verified in Lean 4. The paper bounds the number of attaining rotations by $n/2+O(\sqrt n)$ in general and by $o(n)$ for tables developed over finite abelian groups.
 
 [Four folded multiplication tables](problems/30-latin-square-imbalance/halves/) give a restricted family with imbalance at least $23408/3$ at order 88. The proof allows every split of the ranks and independent powers in the blocks. The target $10208/3$ remains open at order 88 for general Latin squares.
