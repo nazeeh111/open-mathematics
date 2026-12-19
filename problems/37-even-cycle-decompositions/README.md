@@ -8,6 +8,8 @@
 
 **Removing a cycle.** The [removal theorem](removal/) gives a smaller 4-edge-connected graph with a binary weighting. A balanced partition there would lift to the original graph. A family of triangle-free quartic atoms shows why the choice of cycle matters. On the same graph one shortest even cycle occurs in a partition and another occurs in none. [Paper](removal/paper.pdf) · [LaTeX and ancillary programs](removal/arxiv.tar.gz) · [141-vertex example](removal/checks/prime13.json) · [Independent checks](removal/checks/record.md) · [Lean coverage](removal/lean/)
 
+**Small separators and balanced cycles.** Count the edges leaving a vertex set in pairs at each outside vertex, rounding up. For a counterexample of even order or girth at least 48, at least three disjoint sets must each have at most five outside neighbours and at most ten leaving edges, with four or more vertices on each side. The new paper also treats a family with arbitrarily many such sets. Its [two-tree construction](distant/contact.tex) has independently checked partitions on 60, 98, 152 and 304 vertices. [Statement and gap](distant/) · [Paper](distant/paper.pdf) · [Source](distant/arxiv.tar.gz) · [Verification record](distant/checks/record.md) · [Lean coverage](distant/lean/)
+
 ## Earlier theorem through order 26
 
 The computer-assisted theorem below proves that every finite simple triangle-free 4-edge-connected 4-regular graph of order at most 26 has an edge partition into simple even cycles. The cycles may share vertices. Their number and lengths are unrestricted.
