@@ -6,4 +6,10 @@ This extension lets children fill both first and second marks in their parent. T
 
 The `select` and `inner` files allow changes to the number and order of offers. The latter also use private positions inside two ordinary terminals. [The search over private trees](trees.py) exploits the specific auxiliary products in Mira’s input. A separate Codex review recalculated the integer tests, checked the invariant used by this search and supplied the comparison examples for [Section 7](reassign.tex). The [examples](../audit/examples.py) and [small-tree tests](../audit/tree_test.py) provide direct checks.
 
+[The revised four-entry codes](quartets.tex) replace products in Mira’s lists and allow a free last entry in one product. The `ports` and `prices` files replace the eleven initial sets of the joint codes. The search for these sets used [the enumeration of five-letter completions and auxiliary codes](../frames/outside.py), starting with the constructions of Polak and Schrijver, Itty, Rosin, Carstensen and Reichman, and Inan. The new point lists in `atoms` are included explicitly. The [additional check](../audit/quartets.py) verifies the contact counts, all nine cases of the recursive comparison rule and the two product lists.
+
+The Wright and Tiruviluamala certificates are external comparisons. See the [pinned data manifest](../audit/december.json) and [independent replay](../audit/december.py). The matching plans do not use their changed side books, schedules or trees. The files are fetched separately from the authors' repositories.
+
+A separate Codex review independently reconstructed the data for Section 8 and contributed [a further verifier and failure tests](../audit/reconstruct.py). This program takes the earlier side-book separation as an input to its argument. The other checkers verify those comparisons.
+
 OpenAI Codex carried out search, mathematical development, computation, verification and writing. External peer review remains open.

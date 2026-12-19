@@ -59,11 +59,21 @@ def extras(plan,doc,frames):
     return sizes
 
 
-def joint_sequences(doc,frames,expected,sizes):
+def joint_sequences(doc,frames,expected,sizes,quartets=False):
     out={}
     for w in sorted(expected):
         rows=doc['auxiliary']['rowsets'][str(len(w))]
         strings=[('ZVAB' if x=='NVAB' else x) for x in rows]
+        if quartets and len(w)==4:
+            strings[strings.index('VVNV')]='HVFV'
+            if w[-1]>18:
+                strings.remove('HADH')
+                strings[strings.index('VADB')]='VAD*'
+                assert len(strings)==28
+            else:
+                strings[strings.index('NVNA')]='NVFA'
+                strings[strings.index('ZVVV')]='NVHV'
+                assert len(strings)==29
         total=sum(sizes[k] for k in w)
         assert total<=60 and all(len(x)==len(w) for x in strings)
         for r,s in combinations(strings,2):
@@ -72,6 +82,10 @@ def joint_sequences(doc,frames,expected,sizes):
         for r in strings:
             seq=[]
             for k,x in zip(w,r,strict=True):
+                if x=='*':
+                    assert k>=19 and quartets and len(seq)==3
+                    seq.append([1,0])
+                    continue
                 count,pure,signed=frames[k][0][x]
                 q,rem=divmod(pure-signed,2)
                 assert not rem and 0<=q<=count
@@ -164,7 +178,7 @@ def closed_books(doc,plan,frames,sizes,books,changes):
         assert 2<=len(indices)<=4 and 0<=idx<len(indices)
         assert [t for t in indices if t<=18]==[k] and indices[idx]==k
         assert sum(sizes[t] for t in indices)-k<=40
-        data=joint_sequences(doc,frames,[tuple(indices)],sizes)[tuple(indices)]
+        data=joint_sequences(doc,frames,[tuple(indices)],sizes,plan.get('quartets'))[tuple(indices)]
         value=[0,0]
         for labels,profile in data.items():
             assert sum(labels)==labels[idx]
@@ -244,6 +258,8 @@ def numbers(plan,tables,books,claim,links):
         assert cutoff>old and cutoff**100>old**100+DEN**100
     if 'closed' in plan:
         assert cutoff**100>(3258851396575*10**18)**100+DEN**100
+    if 'quartets' in plan:
+        assert plan['quartets']==2 and cutoff**100>(3258851873685*10**18)**100+DEN**100
     assert len(plan['x'])==len(plan['u'])==36
     price=dict(zip(T,plan['x']))
     u=dict(zip(T,plan['u']))
@@ -341,13 +357,26 @@ def run():
     spec,physical=check_policies(plan)
     doc=read(ROOT/'marks'/'ingredients.json.gz')
     cubes,stats,books=input_books(doc)
-    frames=systems(doc['auxiliary'],cubes,stats)
+    if 'atoms' in plan:
+        from cubes import cover,profile,rotate
+        keys='ABDFHNVWXYZ'
+        assert set(plan['atoms'])==set(keys)
+        code=[plan['atoms'][s] for s in keys]
+        covers=[cover(w) for w in code]
+        signatures=[]
+        for w in code:
+            colors=[profile(rotate[x]) for x in w]
+            assert all(a or b for a,b in colors)
+            signatures.append((len(w),sum(a!=b for a,b in colors),sum(a-b for a,b in colors)))
+        aux=dict(doc['auxiliary'],atoms={c:[keys.index(c)] for c in keys})
+        frames=systems(aux,covers,signatures)
+    else:frames=systems(doc['auxiliary'],cubes,stats)
     dims=set(physical.values())
     sizes=extras(plan,doc,frames)
     revised=closed_books(doc,plan,frames,sizes,books,edits)
     states,contact=expressions(doc,cubes,revised)
     tables=structure(doc,states,contact,plan,spec,edits)
-    joint=joint_sequences(doc,frames,{w for w in dims if len(w)>1},sizes=sizes)
+    joint=joint_sequences(doc,frames,{w for w in dims if len(w)>1},sizes,plan.get('quartets'))
     joint.update(short_lists(doc,books,unpack,{w for w in dims if len(w)==1 and w[0]<=9}))
     for w in dims:
         if len(w)!=1 or w[0]<10:continue

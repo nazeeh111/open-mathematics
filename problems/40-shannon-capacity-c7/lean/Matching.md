@@ -1,6 +1,6 @@
 # Formal checks for the matching construction
 
-The [paper](../matching/main.pdf) proves $\Theta(C_7)>3.258851873685$. Its first two-sided schedule gives $3.258851288707$. The preceding [two-pool version](https://github.com/nazeeh111/open-mathematics/tree/7681ab9a0fd9be6d22d02e5e2c314e0019016aba/problems/40-shannon-capacity-c7/matching) gave $3.258850451860$. There are separate Lean 4 results for the final integer test, for alignment subject to local hypotheses, for counting permutations and types and for conversion of a separated partial code to an ordinary code. The construction of the scheduled partial code is proved in the paper and has no end-to-end Lean proof.
+The [paper](../matching/main.pdf) proves $\Theta(C_7)>3.258852000221$. Its first two-sided schedule gives $3.258851288707$. The preceding [two-pool version](https://github.com/nazeeh111/open-mathematics/tree/7681ab9a0fd9be6d22d02e5e2c314e0019016aba/problems/40-shannon-capacity-c7/matching) gave $3.258850451860$. There are separate Lean 4 results for the final integer test, for alignment subject to local hypotheses, for counting permutations and types and for conversion of a separated partial code to an ordinary code. The construction of the scheduled partial code is proved in the paper and has no end-to-end Lean proof.
 
 ## Two-sided schedules
 
@@ -11,13 +11,18 @@ python3 -B confirm_marks.py ../.work/verified-both --both
 python3 -B confirm_marks.py ../.work/verified-tuned --tuned
 python3 -B confirm_marks.py ../.work/verified-select --select
 python3 -B confirm_marks.py ../.work/verified-inner --inner
+python3 -B confirm_marks.py ../.work/verified-quartets --quartets
+python3 -B confirm_marks.py ../.work/verified-ports --ports
+python3 -B confirm_marks.py ../.work/verified-prices --prices
 ```
 
 The [block expansion](../audit/spread.py) gives the pre-multiplier sums and the 36 weighted request counts per signature. For the [first schedule](../matching/both-plan.json), the [replay report](both-audit.json) covers 392 closed statements with no axiom dependencies. These comprise two statements about the threshold and the total, 21 cross-power comparisons with finite counts, 36 balances, and 333 gain floors. The signed basis is handled in natural numbers by separating the positive and negative terms in each multiplier and checking their exact difference. The [299-signature schedule](../matching/tuned-plan.json) of Corollary 6.2 has a [separate replay report](tuned-audit.json). Its 358 closed theorems include all 36 balances, 299 gain floors, 21 comparisons, the strict threshold increase and the total. Each has no axiom dependencies. The generated file was checked against the expanded table again after an interrupted file read during the checker run. Replaying the compiled module succeeded.
 
 For the [internal codes](../matching/inner-plan.json) at $3.258851873685$, [356 closed statements](inner-audit.json) passed kernel replay with no axiom dependencies. These comprise 297 gain floors, 36 type balances, 21 comparisons with stated finite counts, the total and the strict increase of the cutoff over $3.258851396575$. The generator checks the signed differences in the gain multipliers and the positivity of the quantities involved. Each result starts at the expanded sums.
 
-The `both` and `tuned` reports record the [earlier expansion program](https://github.com/nazeeh111/open-mathematics/blob/004f591a8f2dcf05e36ddf692dcf8927b6a3be93/problems/40-shannon-capacity-c7/audit/spread.py). Its later extension to Theorem 7.1 changes the `inputs` digest for these two plans. Compare the table and proof hashes separately.
+In Theorem 8.1 the [last calculation](prices-audit.json) at $3.258852000221$ passed 356 closed checks and a separate kernel replay with no axiom dependencies. Its 297 gain tests use the exact table produced from the [prices plan](../matching/prices-plan.json) and [totals](../matching/prices-totals.json). The 36 balance tests and 21 direct comparisons are separate declarations. The other two statements compare the threshold with $3.258851982145$ and check the total. Each run generates its own `Settlement.lean` and records the input, table and proof digests.
+
+The `both` and `tuned` reports record the [earlier expansion program](https://github.com/nazeeh111/open-mathematics/blob/004f591a8f2dcf05e36ddf692dcf8927b6a3be93/problems/40-shannon-capacity-c7/audit/spread.py). Its later extension to Theorem 7.1 changes the `inputs` digest for these two plans. Likewise the extension to Theorem 8.1 changes the input digest from the [earlier version used for the internal codes](https://github.com/nazeeh111/open-mathematics/blob/07db919dc5e5a4a19c0be695aa00807ab70da568/problems/40-shannon-capacity-c7/audit/spread.py). Compare the table and proof hashes separately.
 
 These arithmetic declarations take the expanded sums as inputs. The pair checks, extraction of those sums and the scheduling argument are separate.
 
@@ -48,7 +53,7 @@ After the [main Lean build](README.md#check-the-proof) with output directory `..
 out="$PWD/../.work/lean"
 mkdir -p "$out/extra"
 export LEAN_PATH="$out:$out/extra"
-for m in Marked Mean Alignment Pool Multinomial
+for m in Marked Mean Alignment Pool Multinomial Realization
 do
   lean -DwarningAsError=true -j1 -o "$out/extra/$m.olean" "$m.lean"
   (cd "$out/extra" && leanchecker -v "$m")
@@ -58,6 +63,8 @@ done
 [Marked.lean](Marked.lean) proves `from_weight` under the hypotheses of a separated partial code in five-letter groups, no all-free member and strict weight gain. It supplies a finite existence result, with its own choice of length. The lemma `restrict` cuts a larger code down to the prescribed integer size. The lemma `grid_compare` proves $M^e>K^d$ whenever $d>0$, $e\ge100$ and the two floor-plus-one counts come from strictly increasing rates of denominator $10^{30}$ with the earlier rate at least 3.
 
 [Mean.lean](Mean.lean) proves the discrete arithmetic-geometric mean comparison used in the earlier marked constructions. Both modules passed replay. The checked declarations `from_weight`, `grid_compare` and `C7.Mean.strict` use only `propext`, `Classical.choice` and `Quot.sound`.
+
+[Realization.lean](Realization.lean) proves the integer recurrence bound `stages`, the exact-length restriction `finite_code` and `scheduled_code`. The last combines the comparison theorem with the restriction. For a template of $D$ five-letter groups it constructs exactly $\lfloor(c/10^{30})^{5mD}\rfloor+1$ messages in $5mD$ letters. It assumes a common schedule, a local separation rule, a fixed input and complete readout at the root, nonempty fixed parts in each template, a duplicate-free list of members and the two integer weight inequalities. The paper proves these hypotheses in the application. The three results passed kernel replay and use only standard Lean axioms.
 
 ## Alignment
 

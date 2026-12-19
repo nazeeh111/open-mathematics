@@ -33,9 +33,9 @@ REMOTE = {
 PINS = json.loads(Path(__file__).with_name("sources.json").read_text())
 
 
-def materialize(root, label, repo, rev):
+def materialize(root, label, repo, rev, pins=PINS):
     missing = []
-    for name, expected in PINS.items():
+    for name, expected in pins.items():
         prefix, path = name.split("/",1)
         if prefix != label:
             continue

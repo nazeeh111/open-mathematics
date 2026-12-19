@@ -87,6 +87,10 @@ for size,rows in a['side'].items():
     sides[int(size)]=roles(agg)
 aux=a['auxiliary']
 T={1:{x:plus(stats[i] for i in v) for x,v in aux['atoms'].items()}}
+if 'atoms' in p:
+    assert set(p['atoms'])==set(T[1])
+    T[1]={k:Counter((1,contact[rot[x]]) for x in w) for k,w in p['atoms'].items()}
+    assert all(set(d)<={(1,1),(1,2),(1,3)} for d in T[1].values())
 reflected={x:T[1][u] for x,u in aux['flip'].items()}
 def combine(x,y):
     L={**x,'*':star}
@@ -113,6 +117,9 @@ for j,expr in enumerate(p.get('private',[]),19):
     T[j]=t
 
 def select(k,u):
+    if u=='*':
+        assert k>18 and p['quartets']==2
+        return ({0:1},{})
     if k<19 or not p.get('private'):return roles(T[width(k)][u])
     return (plus(roles(T[k][u])),{})
 lists={tuple(r[2:]) for group in p['policies'] for r in group if r[1]>=0}
@@ -138,8 +145,16 @@ for w in lists:
             joint[w]={(0,):{0:1}} if k<0 else {(i,):z for i,z in enumerate(sides[k])}
     else:
         Q=defaultdict(Counter)
-        for row in aux['rowsets'][str(len(w))]:
-            sel=[select(k,u) for k,u in zip(w,row.replace('NVAB','ZVAB'),strict=True)]
+        rows=[s.replace('NVAB','ZVAB') for s in aux['rowsets'][str(len(w))]]
+        if 'quartets' in p and len(w)==4:
+            assert p['quartets']==2
+            diff={'VVNV':'HVFV'}
+            diff.update({'HADH':'','VADB':'VAD*'} if w[3]>18 else
+                        {'NVNA':'NVFA','ZVVV':'NVHV'})
+            assert set(diff)<=set(rows)
+            rows=[diff.get(x,x) for x in rows if diff.get(x,x)]
+        for row in rows:
+            sel=[select(k,u) for k,u in zip(w,row,strict=True)]
             for e in it.product(range(2),repeat=len(w)):
                 y=poly(*(x[z] for x,z in zip(sel,e,strict=True)))
                 if y:Q[e].update(y)
@@ -310,6 +325,7 @@ if closed:
     assert a0**100>(3258851396575*10**18)**100+D**100
 if 'order' in p:
     assert a0**100>(3258851323302*10**18)**100+D**100
+if 'quartets' in p:assert a0**100>(3258851873685*10**18)**100+D**100
 for pre in [3258850451860000000000000000000,3258850409347000000000000000000,3258850315248000000000000000000,
             3258850165564000000000000000000,3258849407268533348890148094957]:
     assert a0>pre>3*D and 100*3**99*(a0-pre)>D and a0**100>pre**100+D**100

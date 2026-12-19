@@ -332,15 +332,58 @@ def prove_tables(plan,v):
     return proof
 
 
+def joint_frames(doc,plan):
+    """Replace only the five-letter inputs to the joint-code tables."""
+    from raw import frame_tables
+    from verify import physical
+    data=plan['atoms']
+    aux=doc['auxiliary']
+    keys=sorted(aux['atoms'])
+    check(sorted(data)==keys,'joint labels')
+    codes=[]
+    for k in keys:
+        w=data[k]
+        check(type(w) is list and all(type(t) is int and 0<=t<7**5 for t in w),'joint input')
+        physical(tuple(w))
+        codes.append(tuple(w))
+    return frame_tables(codes,{**aux,'atoms':{k:[i] for i,k in enumerate(keys)}})
+
+
+def revised_books(doc,frames,sides,need):
+    """Change each quartet according to its final entry."""
+    from raw import list_books
+    result=codebooks(doc,frames,sides,{b for b in need if len(b)!=4})
+    before=set(doc['auxiliary']['rowsets']['4'])
+    check(len(before)==29 and 'NVAB' in before,'four-entry input')
+    common=(before-{'NVAB','VVNV'})|{'ZVAB','HVFV'}
+    last_free=sorted((common-{'HADH','VADB'})|{'VAD*'})
+    last_mark=sorted((common-{'NVNA','ZVVV'})|{'NVFA','NVHV'})
+    check(len(last_free)==28 and len(last_mark)==29,'quartet size')
+    tables=frames.copy()
+    for k,(edges,labels) in frames.items():
+        if k>18:
+            tables[k]=edges,{**labels,'*':({},{0:1},{},{})}
+    for flag,rows in [(True,last_free),(False,last_mark)]:
+        shapes={b for b in need if len(b)==4 and (b[3]>18)==flag}
+        result.update(list_books(tables,{4:rows},shapes))
+        print('quartet length',len(rows),'distinct shapes',len(shapes),flush=True)
+    check(set(result)==need,'coverage of joint codes')
+    return result
+
+
 def inspect(doc,prepared,plan,edits):
     _,_,frames,g,marks,sides=prepared
     specs,need=decode(plan)
     check(tuple(map(tuple,doc['scheme']['rows']))==LINKS,'outer indices')
     chosen=closed_tables(doc,plan)
     need.update(w for j,w in chosen.values())
+    if 'atoms' in plan:frames=joint_frames(doc,plan)
     if plan.get('private'):
         frames=private(doc['auxiliary'],frames,plan['private'])
-    terms=codebooks(doc,frames,sides,need)
+    if 'quartets' in plan:
+        check(plan['quartets']==2 and plan.get('private'),'quartet version')
+        terms=revised_books(doc,frames,sides,need)
+    else:terms=codebooks(doc,frames,sides,need)
     value=substitute(g,chosen,terms) if chosen else None
     left=blocks(doc,g,marks,edits,specs,plan['left'],True,plan.get('order'),value)
     right=blocks(doc,g,marks,edits,specs,plan['tags'],False,value=value)
@@ -367,9 +410,13 @@ if __name__=='__main__':
     source.add_argument('--tuned',action='store_true',help='check the second certificate')
     source.add_argument('--select',action='store_true',help='choose the order at each row')
     source.add_argument('--inner',action='store_true',help='use internal private partners')
+    source.add_argument('--quartets',action='store_true',help='replace four-entry products')
+    source.add_argument('--ports',action='store_true',help='use the revised five-letter inputs')
+    source.add_argument('--prices',action='store_true',help='use the revised policies and prices')
     p.add_argument('--save',type=Path)
     args=p.parse_args()
-    stem='inner' if args.inner else 'select' if args.select else 'tuned' if args.tuned else 'both'
+    stem=next((name for name in ('prices','ports','quartets','inner','select','tuned')
+               if getattr(args,name)),'both')
     path=args.plan or ROOT/(stem+'-plan.json')
     plan=json.loads(path.read_bytes())
     edits=json.loads((ROOT/'slots.json').read_bytes())
@@ -377,6 +424,9 @@ if __name__=='__main__':
     proof=inspect(doc,prepare(doc,True),plan,edits)
     prior=('select-plan.json' if 'closed' in plan else 'tuned-plan.json' if 'order' in plan
            else 'both-plan.json' if args.tuned else 'labels-plan.json')
+    if 'quartets' in plan:prior='inner-plan.json'
+    if 'atoms' in plan:prior='quartets-plan.json'
+    if args.prices:prior='ports-plan.json'
     compare(proof,prior)
     if args.save:
         with args.save.open('x') as file:

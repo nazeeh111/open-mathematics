@@ -26,19 +26,31 @@ Z = sc.PROB
 ROOT = Path(__file__).resolve().parent
 
 
-def setup(seed):
+def setup(seed, fixed=False):
     global doc, rows, size, S, extras, ks, ini, types, base, grammar, internal
+    global revised, plates, types_allowed
     doc = sc.inputs()
+    revised = seed.get('quartets', 0)
+    plates = seed.get('atoms')
+    if revised not in (0,2):
+        raise ValueError('unknown product tables')
     prepared = sc.prepare(doc, True)
     g = grammar = prepared[3]
     internal = seed.get("closed", [])
     edits = json.loads((ROOT / "slots.json").read_bytes())
     old = json.loads((ROOT / "labels-plan.json").read_bytes())
-    base = old["numerator"] / 1e30
+    base = (seed if revised else old)["numerator"] / 1e30
     rows = sc.Rows(doc, prepared, edits, old)
     size = len(rows.classes)
     S = rows.labels
+    if plates is not None:
+        from bilateral import joint_frames
+        new = joint_frames(doc, seed)
+        if not all(rows.frames[k][0] <= new[k][0] for k in new):
+            raise ValueError("missing input comparisons")
+        rows.frames = new
     extras = seed["private"]
+    types_allowed = [True]*18 + [orientation(w) == 1 for w in extras]
     ks = rows.width * 2
     ini = []
     types = []
@@ -65,6 +77,9 @@ def setup(seed):
         ini.append([[Z, j, d]])
         types.append(h)
     ini += rows.start
+    if fixed:
+        for i, policy in enumerate(initial(seed)["menu"][:size]):
+            types[i] = 0 if policy[0][1] < 0 else 2
     local.cache_clear()
     basepoly.cache_clear()
 
@@ -104,6 +119,8 @@ def local(t):
     table = {
         x: sum(len(doc["factors"][i]) for i in idx) / t**5 for x, idx in aux["atoms"].items()
     }
+    if plates is not None:
+        table = {x: len(v) / t**5 for x, v in plates.items()}
     mirrored = {x: table[y] for x, y in aux["flip"].items()}
 
     def read(it):
@@ -126,6 +143,36 @@ def local(t):
     return np.array([[vals[s] for s in S] for vals in out])
 
 
+def orientation(expr):
+    """Track the extra comparisons FH and FV at the root of a private tree."""
+    stack = []
+    for c in expr:
+        if c in "ab":
+            stack.append(1 if c == "a" else -1)
+        elif c == ")":
+            r, l = stack.pop(), stack.pop()
+            stack.append(l if l == -r else 0)
+        elif c != "(":
+            raise ValueError("private tree")
+    only, = stack
+    return only
+
+
+def rowset(n, private_end):
+    if n != 4 or not revised:
+        return rows.words[n]
+    result = set(rows.words[4])
+    result.remove("VVNV")
+    result.add("HVFV")
+    if private_end:
+        result.difference_update(["HADH", "VADB"])
+        result.add("VAD*")
+    else:
+        result.difference_update(["NVNA", "ZVVV"])
+        result.update(["NVFA", "NVHV"])
+    return sorted(result)
+
+
 def classify(w):
     return tuple(c if c > 18 or len(w) == 1 else sc.phys(c) for c in w)
 
@@ -141,10 +188,13 @@ def profiles(rows, t, menu):
             table[cols] = {r: sc.lookup(p, t) for r, p in rows.singleton[cols].items()}
             continue
         mat = np.zeros((2,) * len(cols))
-        for word in rows.words[len(cols)]:
+        if revised and len(cols) == 4 and not types_allowed[cols[2]-1]:
+            raise ValueError("missing FH test at third position")
+        for word in rowset(len(cols), cols[-1] > 18):
             cur = 1.0
             for c, z in zip(cols, word, strict=True):
-                cur = np.multiply.outer(cur, w[:, (c - 1 if c <= 9 else c - 10), rows.ind[z]])
+                term = [1.0, 0.0] if z == "*" else w[:, (c-1 if c <= 9 else c-10), rows.ind[z]]
+                cur = np.multiply.outer(cur, term)
             mat += cur
         table[cols] = {r: mat[r] for r in product((0, 1), repeat=len(cols)) if mat[r] > 0}
     return table
@@ -194,12 +244,22 @@ class Candidates:
             lens = (idx < 18).sum(axis=0).ravel().astype(np.int8)
             for j in range(n):
                 top = np.zeros((len(S),) + (self.m,) * (n - 1))
-                for labels in rows.words[n]:
-                    rest = [vals[:, rows.ind[z]] for l, z in enumerate(labels) if l != j]
-                    part = rest[0]
-                    for r in rest[1:]:
-                        part = np.multiply.outer(part, r)
-                    top[rows.ind[labels[j]]] += part
+                partition = revised and n == 4 and j != 3
+                for private_end in ([False, True] if partition else [False]):
+                    for labels in rowset(n, private_end):
+                        rest = [np.ones(self.m) if z == "*" else vals[:, rows.ind[z]]
+                                for l, z in enumerate(labels) if l != j]
+                        if partition:
+                            rest[-1] = rest[-1] * ((np.arange(self.m) >= 18) == private_end)
+                        part = rest[0]
+                        for r in rest[1:]:
+                            part = np.multiply.outer(part, r)
+                        top[rows.ind[labels[j]]] += part
+                if revised and n == 4 and j != 2:
+                    # Axis zero holds the labels of the distinguished entry.
+                    loc = [slice(None)] * n
+                    loc[3-int(j < 2)] = ~np.array(types_allowed, dtype=bool)
+                    top[tuple(loc)] = 0
                 slots.append((j, n, count, count + len(lens), lens, top.reshape(len(S), -1)))
                 count += len(lens)
         self.slots = slots
@@ -503,6 +563,10 @@ def proposal(raw, order=None):
         trial["order"] = order
     if internal:
         trial["closed"] = internal
+    if revised:
+        trial["quartets"] = revised
+    if plates is not None:
+        trial["atoms"] = plates
     return trial
 
 
@@ -594,7 +658,9 @@ def run():
     parser.add_argument(
         "--emit", action="store_true", help="write a trial certificate for the best score"
     )
-    parser.add_argument("--reorder", action="store_true", help="vary which marks supply places")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--reorder", action="store_true", help="vary which marks supply places")
+    mode.add_argument("--fixed-offers", action="store_true", help="preserve the supply lists")
     parser.add_argument("--library", type=Path, help="plan extending the seed's private tables")
     parser.add_argument("--closed", type=Path, help="plan also giving the internal instructions")
     parser.add_argument("--relax", type=float, default=1.0, help="scale the price correction")
@@ -610,6 +676,8 @@ def run():
         ROOT / "slots.json",
         ROOT / "labels-plan.json",
         ROOT / "search.py",
+        ROOT / "bilateral.py",
+        ROOT.parent / "marks" / "raw.py",
         ROOT.parent / "marks" / "ingredients.json.gz",
         Path(__file__),
     ]
@@ -619,6 +687,7 @@ def run():
     stamp = dict(
         keep=opt.keep,
         reorder=opt.reorder,
+        fixed=opt.fixed_offers,
         relax=opt.relax,
         library=opt.library is not None,
         internal=opt.closed is not None,
@@ -639,11 +708,16 @@ def run():
             seed["private"] = data["private"]
     if opt.closed is not None:
         seed["closed"] = data["closed"]
-    vary = opt.reorder or "order" in seed or "closed" in seed
+    vary = (opt.reorder or "order" in seed or "closed" in seed) and not opt.fixed_offers
     eligible = needs = None
     saved = None
     best = None
     initialized = False
+
+    def prepare():
+        setup(seed, opt.fixed_offers)
+        return permitted_supplies() if vary else (None, None)
+
     for i in range(opt.rounds):
         target = dest / ("round-%04d.json" % i)
         if target.exists():
@@ -651,9 +725,7 @@ def run():
             print("resume", i, saved["score"], flush=True)
         else:
             if not initialized:
-                setup(seed)
-                if vary:
-                    eligible, needs = permitted_supplies()
+                eligible, needs = prepare()
                 initialized = True
             state = initial(seed) if saved is None else saved
             saved = advance(state, opt.keep, eligible, opt.relax)
@@ -670,10 +742,8 @@ def run():
         trial = dest / ("trial-%04d.json" % best[1])
         if not trial.exists():
             if not initialized:
-                setup(seed)
-                if vary:
-                    eligible, needs = permitted_supplies()
-            order = supply_order(best[2], eligible, needs) if vary else None
+                eligible, needs = prepare()
+            order = supply_order(best[2], eligible, needs) if vary else seed.get("order")
             sc.save(trial, proposal(best[2], order))
         print("trial plan", trial, flush=True)
 

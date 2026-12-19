@@ -123,13 +123,18 @@ def main():
     versions.add_argument('--tuned',action='store_true',help='second certificate with the same physical rows')
     versions.add_argument('--select',action='store_true',help='reordered offers')
     versions.add_argument('--inner',action='store_true',help='private partners at internal terminals')
+    versions.add_argument('--quartets',action='store_true',help='revised four-entry products')
+    versions.add_argument('--ports',action='store_true',help='revised five-letter inputs')
+    versions.add_argument('--prices',action='store_true',help='revised policies and prices')
     opt=p.parse_args()
     out=opt.out.resolve()
     out.mkdir(parents=True,exist_ok=True)
-    both=opt.both or opt.tuned or opt.select or opt.inner
-    prefix=('inner' if opt.inner else 'select' if opt.select else 'tuned' if opt.tuned else
-            'both' if opt.both else 'labels')
-    previous=3258851396575*10**18 if opt.inner else 3258851323302*10**18 if opt.select else None
+    thresholds={'prices':3258851982145,'ports':3258851888019,'quartets':3258851873685,
+                'inner':3258851396575,'select':3258851323302,
+                'tuned':3258851288707,'both':3258850451860}
+    prefix=next((name for name in thresholds if getattr(opt,name)),'labels')
+    both=prefix!='labels'
+    previous=thresholds[prefix]*10**18 if both else None
     plan=ROOT/'matching'/(prefix+'-plan.json')
     totals=ROOT/'matching'/(prefix+'-totals.json')
     runner=ROOT/'audit'/('spread.py' if both else 'expanded.py')
