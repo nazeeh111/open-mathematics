@@ -103,3 +103,27 @@ by the four-fold terminal table. The two lengths are
 $20(6+11+8)=500$ and $20(7+15+12)=680$. The calculation matches the
 pinned decimal claims and verifies all pairs by the preceding induction,
 including words represented only through the product rules.
+
+## A second code in 680 coordinates
+
+[André Röhrig's seven-instruction refinement](https://github.com/AndreRoehrig/optimization-constants-certificates/blob/812a0aa62e5ca32d6c3d09efa98045dca0bc6489/notes/c9.md)
+uses the same terminal rule, now with arguments of widths $8,15,11$.
+Rerun with the additional [JSON data](https://github.com/AndreRoehrig/optimization-constants-certificates/blob/812a0aa62e5ca32d6c3d09efa98045dca0bc6489/certificates/c9.json)
+using the command below.
+
+```sh
+python3 -IB audit/tang.py .work/heterogeneous --roehrig --fetch
+```
+
+The checker verifies the identities of all seven instructions, including
+the reused $g_1$ and the two label reversals. Each additional level of
+nesting uses the same shared-main-set test and measures the transformed
+side against the ordinary neutral class at the new level. For instance
+the last side for $g_5$ has 121942473833101309174511 words, with
+44431175826547604084615 avoiding the neutral set. The two mask
+evaluations agree. Separation follows at all depths from the preceding
+product and replacement checks. After the 680-coordinate terminal
+product, the 349-digit size agrees exactly with the pinned claim. It
+exceeds Tang's size and its 680th root rounds down to
+$3.258839160955833304357738395172$ at 30 places. The strict upper
+comparison against $t^{680}$ is checked with integers.

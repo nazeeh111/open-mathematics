@@ -2,7 +2,7 @@
 """Reconstruct the 500- and 680-coordinate codes from public JSON data.
 
 Uses project seed geometry and the public BPZ tables, independently of
-the two original verifiers. No program from a downloaded source runs.
+the original verifiers. No program from a downloaded source runs.
 """
 from collections import Counter
 from dataclasses import dataclass
@@ -31,12 +31,19 @@ SOURCES = {
 }
 
 
-def get(root, fetch):
+ADDITIONAL = {"roeh/certificates/c9.json":
+              "bbd4224dfca15519cbc2340a195c11295aa904719c643ced277738688abe0d67"}
+
+
+def get(root, fetch, extra=False):
     if fetch:
         for name, (repo, revision) in SOURCES.items():
             materialize(root, name, repo, revision, PINS)
+        if extra:
+            materialize(root, "roeh", "AndreRoehrig/optimization-constants-certificates",
+                        "812a0aa62e5ca32d6c3d09efa98045dca0bc6489", ADDITIONAL)
     tables = {}
-    for name, expected in PINS.items():
+    for name, expected in (PINS | (ADDITIONAL if extra else {})).items():
         blob = (root/name).read_bytes()
         assert sha256(blob).hexdigest() == expected, name
         tables[Path(name).stem] = json.loads(blob)
@@ -367,8 +374,9 @@ def replay(tables):
     # Tang. Rebuild every main product and its alternative with the
     # identical main rows. Each stage's side is measured afresh against
     # the neutral set of the ordinary product at that stage.
-    def nested(first,chosen,choices,second,third,last):
-        for part in (second,third):
+    def nested(first,chosen,choices,*chunks):
+        *successive,last=chunks
+        for part in successive:
             new=combine(first,part)
             variant=combine(first,part,chosen,choices)
             assert new.ref and new.head==variant.head
@@ -406,6 +414,39 @@ def replay(tables):
     target=read(ROOT/"matching"/"offers-plan.json")["numerator"]
     assert target**d>m*10**(30*d) and target**e>k*10**(30*e)
     print("PASS Tang",e,len(str(k)),"digits and both exact comparisons",flush=True)
+    if "c9" in tables:
+        spec=tables["c9"]
+        instructions=[
+            dict(name="g0",op="hetgao",pattern="N<N<N<S<G15X,G5,P15X>,G5>,G5>,G5>",R="G5"),
+            dict(name="g1",op="hetgao",pattern="N<S<G15AX,G5,P15A8>,G5>",R="G5"),
+            dict(name="g2",op="hetgao",pattern="N<S<G15DX,G15AX,P15D>,G15AX>",R="g1"),
+            dict(name="g3",op="gao",L="sG5",R="G5"),
+            dict(name="g4",op="sigma",of="g3"),
+            dict(name="g5",op="hetgao",pattern="N<N<N<S<G15AX,G5,P15A5>,G5>,sG10A>,sG10A>",R="g4"),
+            dict(name="g6",op="sigma",of="g5"),
+        ]
+        assert spec["gadgets"]==instructions
+        assert spec["top"]==dict(rule="S3b",rule_inputs=["Phi(g0)","Phi(g2)","Phi(g6)"],terminal_code="K4a")
+        # The g1 instruction is unchanged. The swap preserves the neutral
+        # set and the union of the two one-sided sets at each step.
+        r0=nested(g,main,(book,book),base,base,base,base,base)
+        r2=nested(back,rev,(other,book),rot,rot,g1)
+        r4=oriented.turned()
+        r5=nested(rot,alt,(book,other),base,base,r4,r4,r4)
+        assert [r0.width,r2.width,r5.width]==[8,15,11]
+        f,h=top(r0,r2,r5.turned())
+        assert f==spec["dimension"]==680 and h==int(spec["M"]) and len(str(h))==349
+        assert h>k and h**e>k**f and target**f>h*10**(30*f)
+        digits=30
+        lo,hi=3*10**digits,4*10**digits
+        while hi-lo>1:
+            v=(hi+lo)//2
+            if v**f < h*10**(f*digits):
+                lo=v
+            else:
+                hi=v
+        assert hi**f>h*10**(f*digits) and lo//10**13==325883916095583330
+        print("PASS Röhrig",f,"30-place floor",lo,"digits",len(str(h)),flush=True)
     return {"Tandon":{"dimension":d,"M":str(m)},"Tang":{"dimension":e,"M":str(k)}}
 
 
@@ -413,9 +454,10 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inputs",type=Path)
     parser.add_argument("--fetch",action="store_true")
+    parser.add_argument("--roehrig", action="store_true", help="also verify the seven-instruction code")
     parser.add_argument("--save",type=Path)
     args=parser.parse_args()
-    totals=replay(get(args.inputs,args.fetch))
+    totals=replay(get(args.inputs,args.fetch,args.roehrig))
     if args.save:
         with args.save.open("x") as out:
             out.write(json.dumps(totals,indent=2)+"\n")
