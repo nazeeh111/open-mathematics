@@ -124,5 +124,17 @@ if __name__ == "__main__":
            "P.cost < Q.cost", TYPE_ERROR)
     reject("StabilityAcceptance.lean", ".card * 2^S.card",
            ".card * 2^(S.card-1)", TYPE_ERROR)
+    reject("WeakAcceptance.lean", "s*M.card ≤",
+           "s*M.card <", TYPE_ERROR)
+    reject("WeakAcceptance.lean", "(2:ℤ)^(s*S.card)",
+           "(2:ℤ)^(s*S.card+1)", TYPE_ERROR)
+    reject("WeakAcceptance.lean", "else 0| ≤ (2:ℤ)^t",
+           "else 0| < (2:ℤ)^t", TYPE_ERROR)
+    reject("WeakAcceptance.lean", "(1-1/(4*2^W))",
+           "(1-1/(3*2^W))", TYPE_ERROR)
+    reject("WeakAcceptance.lean", "Fintype.card X * (2 * v)",
+           "Fintype.card X * (3 * v)", TYPE_ERROR)
+    reject("WeakAcceptance.lean", "(big : L*d < S.card)",
+           "(big : L*d ≤ S.card)", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
