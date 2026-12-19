@@ -20,6 +20,12 @@ At **170** every nonzero integral Laurent solution would have coefficient energy
 
 [Paper](energy170/energy170.pdf) · [LaTeX](energy170/energy170.tex) · [arXiv source](energy170/energy170-arxiv.zip) · [Replay and formal scope](energy170/) · [Lean sign exclusions](energy170/Terminal.lean)
 
+## Support separation and even denominators
+
+At length **170** the two ternary supports must have at least seven unmatched sites under every relative shift and reflection. When the starts coincide, the symmetric difference must disagree with its reversal in at least six positions. At least three of the normalized rational rotation parameters must have even denominator. At every odd half-length greater than five at least two must. An infinite family passes the support equations but admits no signs by a calculation with eight ordinary lags.
+
+[Paper](reflection/reflection.pdf) · [LaTeX](reflection/reflection.tex) · [arXiv source](reflection/reflection-arxiv.zip) · [Records and replay](reflection/) · [Lean sign obstruction](reflection/Reflection.lean) · [Prior work](status-2026-12-19.md)
+
 ## Displaced supports at every length
 
 Split the binary rows twice into ternary rows. Allow either support to be reflected and translate them separately. If the initial positions are different and the supports differ at exactly three sites, the original length is ten. If the supports differ at zero or two sites with any initial positions, the length can be halved. The proof uses an explicit periodic word and has no search bound.
