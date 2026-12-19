@@ -17,6 +17,8 @@ $$
 $$
 Writing $a=1/\beta-1$ and $g(y)=a+y-y\log y$, the leading coefficient is $d=\beta^2/(2\int_0^1 g(y)^{-2}\,dy)$. The constant $w$ is given in equation (4.8). The proof isolates the endpoint of the Hill–Kertz recursion and controls the remaining errors by a summable sequence. This theorem is proved in the paper, with rational bounds for the numerical enclosure.
 
+[Dongchen Li](https://arxiv.org/pdf/2612.28096v1#page=50) also obtains the coefficients $d$ and $-d/6$ with an $O(n^{-2})$ remainder. The further constant term here gives the limit of the adjacent differences. The [first version](https://github.com/nazeeh111/open-mathematics/blob/875966b5a5506d667063f3a5f17315fd211e8a36/problems/22-multi-unit-prophet-inequality/one-choice-kernel/one.pdf) and Li's preprint are dated December 14 and December 17, 2026, respectively.
+
 ## Reproduce
 
 Use Python 3 in this directory. The first two checks are also in the submission. The separate checks in `audit` use Bernstein coefficients and a different quadrature rule.

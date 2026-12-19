@@ -6,6 +6,10 @@ Theorem 1.1 of the [preprint](one.pdf) holds for the original infimum over known
 
 Theorem 1.2 gives the second-order expansion and the limit of the scaled adjacent differences. It has a mathematical proof with a rational enclosure for the limiting coefficient. The formal claim is restricted to Theorem 1.1. This manuscript treats a single selection. See the [multi-unit paper](../monotonicity/monotonicity.pdf) for the general comparison and its [verification scope](../monotonicity/lean/).
 
+## Comparison with Li
+
+In [Theorems 1.1 and B.1 of Dongchen Li's preprint](https://arxiv.org/pdf/2612.28096v1#page=50), the integral $D_\star$ equals $J$ and the limit $\Gamma^\star$ equals $\beta$. Substitution gives $C_{\rm iid}=\beta^2/(2J)=d$. The logarithmic correction is $-d(\log n)/(6n^2)$ in both works. Li's equation (113) has an $O(n^{-2})$ remainder. The additional constant and $o(n^{-2})$ remainder here resolve individual differences at that scale. Li's [first arXiv version](https://arxiv.org/abs/2612.28096v1) was posted December 17. The [December 14 version of this paper](https://github.com/nazeeh111/open-mathematics/blob/875966b5a5506d667063f3a5f17315fd211e8a36/problems/22-multi-unit-prophet-inequality/one-choice-kernel/one.tex) already contains the expansion and the adjacent theorem. The December 19 revision adds the comparison and reference. Its proofs and all 102 ancillary files are unchanged.
+
 ## Independent readings
 
 Two separate Codex reviewers read a fixed packet in fresh contexts. One examined the original experiment, the finite estimates, certificate directions and formal statements. The other reconstructed the expansion, including the endpoint estimates, and computed the coefficient by independent quadrature. Both found the finite proof sound. These were bounded internal AI reviews. External mathematical review remains outstanding.
@@ -41,9 +45,9 @@ The [submission archive](arxiv.tar.gz) contains the [amsart manuscript](one.tex)
 
 | File | SHA-256 |
 | --- | --- |
-| `one.tex` | `d885802bbccb6946fe7c70cad32543e68b09d1f8678cbc0f41f1ecd06ef2f87b` |
-| `one.pdf` | `b3d59ce8bc3024019a0c216b7b41bb76395501147e9542019e8711c592d8832b` |
-| `arxiv.tar.gz` | `f3d877499846b65ba3b866217f743dd5c50d1a54bd3a297ccbd9030c5be21648` |
+| `one.tex` | `6adb69ecfb02568e62b3b9e29bc07fb6a0205f8fd570c18ce0bb5f3d30c1b4f4` |
+| `one.pdf` | `123ddb80774edeaf99cc7b6cb1492e4b37552533f4329b1d3d69721edd981ba0` |
+| `arxiv.tar.gz` | `be379e93bb5149d4f2e562867d2c1bf1851de2bb92d4e0327ffe81726c47ffbb` |
 
 ## Contributions
 
