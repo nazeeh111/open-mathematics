@@ -24,8 +24,8 @@ Theorem 7.1 uses two spanning trees on a graph of contacts and variable local ke
 
 | Artifact | SHA-256 |
 |---|---|
-| PDF | `a0505fa8ee3940e23a58e600839fc6d94a7835545fa7bc9f135882e47cc5d817` |
-| Source archive | `ced340532b86e877f07d62a071c1f36341944ec5dae6b8ed510515073bda7cdf` |
+| PDF | `8110213917a7853031c715ab326cf4ce0dcd9fb180c8e8034696c3f78e59bd5a` |
+| Source archive | `3c7c9135fc2881a342cdf4837d6af0899f1b1f6d326a63461e130bdded1ffeb2` |
 
 ## Sources and contributions
 
