@@ -24,6 +24,8 @@ The [two-choice difference theorem](../adjacent-differences/) identifies the coe
 
 The [large-capacity limit](../gaussian-limit/) identifies the leading constant of the loss. It estimates weighted averages of the normalized horizon drops. Its [finite reduction](../gaussian-limit/anc/Check.lean) uses the same calibrated policy as the adjacent proof.
 
+The [sharp asymptotic](../sharp-differences/) gives the limit $\kappa/2$ for a single normalized drop as both budgets grow. The [Lean proof](lean/Prophet58/CrossComplete.lean) covers the finite interpolation comparisons used in this result.
+
 The [comparison of individual laws](../individual-laws/) shows why the beta identity for the shorter prophet alone gives no pointwise comparison for every input. It also gives an asymptotic sign test and ten exact finite examples for the transformation preserving normalized prophet excess.
 
 The laws can vary between the two infima. For example, for the uniform law on $\{0,1,2\}$ with two selections the ratio **increases** from $117/125$ to $16/17$ between horizons four and five.

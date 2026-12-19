@@ -201,6 +201,13 @@ example (k T : ℕ) (hk : 1 ≤ k) (ht : k ≤ T) :
 #check IID.score_upper
 #check IID.score_seeded
 
+example (k T : ℕ) (hk : 1 ≤ k) (ht : k < T) :
+    Crossing.Comparison k T (IID.ratioInf k T) (IID.ratioInf k (T+1)) :=
+  IID.crossing hk ht
+
+#check IID.crossing
+#check IID.crossing_seeded
+
 #check IID.moment_loss
 #check IID.moment_seeded
 #check IID.dual_every_law
@@ -967,3 +974,54 @@ example (k T : ℕ) (hk : 1 ≤ k) (ht : k ≤ T) :
 #print axioms Prophet58.Score.single
 #print axioms Prophet58.IID.score_upper
 #print axioms Prophet58.IID.score_seeded
+
+#print axioms Prophet58.Crossing.surplus
+#print axioms Prophet58.Crossing.expand
+#print axioms Prophet58.Crossing.attain
+#print axioms Prophet58.Crossing.Visits.mono
+#print axioms Prophet58.Crossing.Visits.add
+#print axioms Prophet58.Crossing.Visits.scale
+#print axioms Prophet58.Crossing.Visits.sub
+#print axioms Prophet58.Crossing.Visits.line
+#print axioms Prophet58.Crossing.call_ge
+#print axioms Prophet58.Crossing.call_eq
+#print axioms Prophet58.Crossing.gain_eq
+#print axioms Prophet58.Crossing.gap_nonneg
+#print axioms Prophet58.Crossing.continuous_dilate
+#print axioms Prophet58.Crossing.price_nonneg
+#print axioms Prophet58.Crossing.dilate_pay
+#print axioms Prophet58.Crossing.change
+#print axioms Prophet58.Crossing.diff_nonneg
+#print axioms Prophet58.Crossing.lengthen_line
+#print axioms Prophet58.Crossing.shorten_line
+#print axioms Prophet58.Crossing.mix_price
+#print axioms Prophet58.Crossing.forward_le
+#print axioms Prophet58.Crossing.backward_le
+#print axioms Prophet58.Crossing.forward_nonneg
+#print axioms Prophet58.Crossing.frac
+#print axioms Prophet58.Crossing.lengthen_start
+#print axioms Prophet58.Crossing.shorten_start
+#print axioms Prophet58.Crossing.Visits.line_le
+#print axioms Prophet58.Crossing.regular_line
+#print axioms Prophet58.Crossing.regular_unpaid
+#print axioms Prophet58.Crossing.regular_energy
+#print axioms Prophet58.Crossing.small_rate
+#print axioms Prophet58.Crossing.slack_nonneg
+#print axioms Prophet58.Crossing.drift
+#print axioms Prophet58.Crossing.square
+#print axioms Prophet58.Crossing.potential_nn
+#print axioms Prophet58.Crossing.energy_point
+#print axioms Prophet58.Crossing.energy_le
+#print axioms Prophet58.Crossing.both
+#print axioms Prophet58.Crossing.regular_defect
+#print axioms Prophet58.Crossing.defect_eq
+#print axioms Prophet58.Crossing.reward_attained
+#print axioms Prophet58.Crossing.regular_local
+#print axioms Prophet58.Crossing.forward_pair
+#print axioms Prophet58.Crossing.backward_pair
+#print axioms Prophet58.Crossing.backward_formula
+#print axioms Prophet58.Crossing.forward_identity
+#print axioms Prophet58.Crossing.backward_identity
+#print axioms Prophet58.Crossing.finite
+#print axioms Prophet58.IID.crossing
+#print axioms Prophet58.IID.crossing_seeded

@@ -117,6 +117,14 @@ Import `Prophet58.QuartComplete`. The [direct statements](../../four-choice-kern
 * [RebateSpace](Prophet58/RebateSpace.lean) and [RebateTime](Prophet58/RebateTime.lean) control interpolation. [RebateMove](Prophet58/RebateMove.lean) handles transitions, [RebateCost](Prophet58/RebateCost.lean) bounds the terminal cost and [RebatePool](Prophet58/RebatePool.lean) charges the forced visits.
 * [RebateFinish](Prophet58/RebateFinish.lean) gives the long-horizon comparison. [QuartData](Prophet58/QuartData.lean) and [RebateData](Prophet58/RebateData.lean) check the finite and interpolation data in the kernel.
 
+## Interpolation at two adjacent optimizers
+
+For $1\le k<T$, `IID.crossing` and `IID.crossing_seeded` in [CrossComplete](Prophet58/CrossComplete.lean) give the two finite comparisons for the original infima. Each has a calibrated visit functional, an exact identity and a lower bound on the defect. The reverse inequality includes the weighted energy bound. The [paper](../../sharp-differences/point.pdf) uses these estimates to obtain an asymptotic for individual steps when both budgets grow. That limit is outside the formal proof. See the [application](../../sharp-differences/anc/Check.lean) and [verification record](../../sharp-differences/review.md).
+
+* [CrossVisits](Prophet58/CrossVisits.lean) and [CrossCalibrate](Prophet58/CrossCalibrate.lean) construct the state-dependent sums and their calibration.
+* [CrossCall](Prophet58/CrossCall.lean) and [CrossInterp](Prophet58/CrossInterp.lean) retain the Jensen gaps under interpolation in both directions.
+* [CrossEnergy](Prophet58/CrossEnergy.lean) and [CrossTransfer](Prophet58/CrossTransfer.lean) give the weighted variance bound and assemble the two comparisons.
+
 ## Upper bound for every capacity and horizon
 
 Import `Prophet58.ScoreComplete`. For all integers $1\le k\le T$, `IID.score_upper` gives

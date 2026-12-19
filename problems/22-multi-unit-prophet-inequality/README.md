@@ -34,6 +34,14 @@ $$
 
 The paper characterizes the optimizer, estimates weighted averages of adjacent drops and studies the large-capacity behavior of the fixed-capacity expansion. The [formal proof](monotonicity/lean/Prophet58/VirtualComplete.lean) covers the finite comparison used to reach the Brownian problem. [LaTeX](gaussian-limit/limit.tex) · [Source archive](gaussian-limit/arxiv.tar.gz) · [Reproduction](gaussian-limit/) · [Scope and verification](gaussian-limit/review.md)
 
+The [sharp one-step asymptotic](sharp-differences/point.pdf) determines the leading constant for an individual adjacent decrease. For any sequence with $\min(k,N-k)\to\infty$,
+
+$$
+\frac{(N-k)(N-1)}{D}(v_{k,N-1}-v_{k,N})\longrightarrow\frac{\kappa}{2}.
+$$
+
+The same constant controls differences over arbitrary intervals through Corollary 1.2. The proof compares the two finite optimizer tables and uses the strict spreading of the limiting price quantiles. [LaTeX](sharp-differences/point.tex) · [Source archive](sharp-differences/arxiv.tar.gz) · [Checks](sharp-differences/) · [Formal scope](sharp-differences/review.md)
+
 The [extremal laws paper](reward-profiles/profiles.pdf) describes exactly which sequences attain the leading loss as $D\to\infty$. When at most $s$ distinct values are allowed, the limiting scaled loss $\kappa_s$ increases strictly from $s=2$ onward, with $\kappa_3=0.132447139880686\ldots$ and $\kappa-\kappa_s\sim K/s^2$ for an explicit $K>0$. The paper includes [exact three-value tests](reward-profiles/verified/three.txt). [LaTeX](reward-profiles/profiles.tex) · [Source archive](reward-profiles/arxiv.tar.gz) · [Reproduction](reward-profiles/) · [Scope and verification](reward-profiles/review.md)
 
 For **individual laws**, matching the expected top-$k$ sum and imposing an affine upper bound on the integrated quantile can force every output to have a strictly larger ratio. The [paper](individual-laws/transport.pdf) proves this for every pair $1\le k<n<N$, including a three-point output. The [Lean proof](monotonicity/lean/Prophet58/EnvelopeComplete.lean) establishes the obstruction for arbitrarily small perturbations. The paper also locates a sign transition for a second transformation when $n-k$ is of order $\sqrt{n\log n}$. These tests explain why replacing the calibrated policy comparison by a prescribed map on laws can fail. [LaTeX](individual-laws/transport.tex) · [Source archive](individual-laws/arxiv.tar.gz) · [Reproduction](individual-laws/) · [Verification](individual-laws/review.md)
