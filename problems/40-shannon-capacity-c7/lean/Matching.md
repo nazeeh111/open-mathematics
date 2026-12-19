@@ -62,7 +62,7 @@ After the [main Lean build](README.md#check-the-proof) with output directory `..
 out="$PWD/../.work/lean"
 mkdir -p "$out/extra"
 export LEAN_PATH="$out:$out/extra"
-for m in Marked Mean Alignment Pool Multinomial Realization Contacts Coupled
+for m in Marked Mean Alignment Pool Multinomial Realization Contacts Coupled Batch BatchTable
 do
   lean -DwarningAsError=true -j1 -o "$out/extra/$m.olean" "$m.lean"
   (cd "$out/extra" && leanchecker -v "$m")
@@ -122,3 +122,39 @@ $$
 $$
 
 The proof uses a factorial comparison for the largest binomial term and then splits off one class at a time. Both modules passed separate kernel replay. The checked declarations in `Multinomial.lean` use only `propext`, `Quot.sound` and `Classical.choice`.
+
+## An interior batch at the certified prices
+
+[Batch.lean](Batch.lean) combines the weighted multinomial bound, the supply frequencies and the gain inequalities. [BatchTable.lean](BatchTable.lean) reduces the hypotheses to a finite table of row sums. To instantiate the result, keep `LEAN_PATH` as above and use the output directories of the corresponding `confirm_marks.py` runs.
+
+```sh
+for v in paired rebalance
+do
+  python3 -IB confirm_batch.py "../.work/verified-$v" --label "$v"
+done
+```
+
+Write $D=10^{30}$, $G=10^{45}$, $f=10^{12}$ and $g=f+1$. The price numerator is $x_s=D$ times the price of type $s$. Use the row multipliers $C_\sigma$, sums $V_\sigma$, pool counts $B_s$ and total $Z$ from the [integer certificate](../matching/integer.tex). Choose any $k>0$ and any lists of natural numbers $N_{\sigma,z}$ summing to $V_\sigma$ in each row. Put
+
+$$
+ m_{\sigma,z}=k C_\sigma N_{\sigma,z},\qquad
+ w_\sigma=k C_\sigma V_\sigma,\qquad
+ W=kZ,\qquad U_s=kB_s.
+$$
+
+Let $J$ be the total length of these lists. For pool $i$ write $a_i=U_{(i,P)}$ and $b_i=U_{(i,Q)}$. The generated theorem `C7.CheckedBatch.batch_estimate` proves
+
+$$
+\begin{aligned}
+ &(gG^6)^W\prod_i \binom{a_i+b_i}{a_i} x_{(i,P)}^{a_i}x_{(i,Q)}^{b_i}\\
+ &\quad\le (W+1)^{|\Sigma|+J} f^W D^{\sum_s U_s}
+    \binom{W}{(w_\sigma)_\sigma}
+    \prod_\sigma\left[
+      \binom{w_\sigma}{(m_{\sigma,z})_z}
+      \prod_z N_{\sigma,z}^{m_{\sigma,z}}\right].
+\end{aligned}
+$$
+
+This gives the factor $(1+10^{-12})^W$ before the displayed polynomial loss and the cost of spare ranks. The list lengths in the loss are those of the refinement, even when only one sum per signature is given to Lean. The [first](paired-batch.json) and [second](rebalance-batch.json) replays for Theorem 10.1 check the total, membership in the pools, equality of tag counts and sufficient gain for all 291 signatures without axiom dependencies. The batch inequality uses only `propext`, `Classical.choice` and `Quot.sound`. Both use the same generated source, with different imported `Settlement` modules.
+
+The estimate concerns the product of counts after the signature multinomial has been formed. Identifying the refinements with the geometrically allowed choices, interpreting the price factors as actual demands, scheduling the whole tree and paying for the exceptional batches, leaves and root are separate steps of the [paper](../matching/count.tex).
