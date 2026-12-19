@@ -2,6 +2,8 @@
 
 The [paper](branching/paper.pdf) gives the bound $M(n)<(103/40)^n$ for complete strict preferences and $n\ge1$. It also gives $195\,472\le M(16)\le775\,491$. The upper bound at sixteen uses a separate certificate. [Atashbar, version 1.3](https://github.com/tatashbar/cost-of-a-missing-stable-pair/tree/09cdbffff201fe9959c7af30f0f8e4e099321213) reports the stronger bound 476,139 by a different method. It does not assume full layers or saturation. Neither estimate settles the conjectured maxima at all powers of two.
 
+[Atashbar, version 1.7](https://github.com/tatashbar/cost-of-a-missing-stable-pair/tree/fd49202220486f0ab53c4bd7c5f66478db7ed565) has since combined this branching method with further estimates, reporting $M(n)<2.475842407^n$ and a separate bound of 445,299 at sixteen. The original bound and all the verification commands below remain valid.
+
 ## Exact replay
 
 Run in this directory with Python 3.10 or later and a C++17 compiler. The paper contains all numerical inputs, ranges and reductions to finite comparisons.
