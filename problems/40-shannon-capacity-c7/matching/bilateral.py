@@ -177,7 +177,32 @@ def substitute(g,chosen,terms):
     return weight
 
 
-def blocks(doc,g,markers,edits,specs,policy_rows,left,order=None,value=None):
+def coupled_rows(plan,need):
+    """Index the deterministic requests with two distinguished entries."""
+    pairs=plan.get('couplings',[])
+    ids={}
+    start=len(plan['policies'])
+    check(start+len(pairs)<=192,'too many policies')
+    for h,record in enumerate(pairs,start):
+        a,b=record['slots']
+        j,k,*w=record['query']
+        check(all(type(i)is int for i in (a,b,j,k,*w)), 'paired integer data')
+        check(0<=a<3 and 0<=b<3 and a!=b,'paired slots')
+        check(0<=j<len(w)<=4 and 0<=k<len(w) and j!=k,
+              'paired instructions')
+        check(all(1<=v<=18+len(plan['private']) for v in w) and max(w[j],w[k])<=9,
+              'paired widths')
+        need.add(physical(tuple(w),plan['private']))
+        check(len(record['rows'])>0,'empty pairing')
+        for i in record['rows']:
+            check(type(i)is int and 0<=i<6329 and i not in ids,'paired row')
+            ids[i]=(h,a,b,w[j],w[k])
+    if ids:
+        print('two-entry requests',len(pairs),len(ids),'rows',flush=True)
+    return ids
+
+
+def blocks(doc,g,markers,edits,specs,policy_rows,left,order=None,value=None,paired=None):
     if order is not None:
         check(left and type(order) is list and len(order)==6329,'supply order')
     replace={(j,x):y for j,x,y in edits}
@@ -208,18 +233,37 @@ def blocks(doc,g,markers,edits,specs,policy_rows,left,order=None,value=None):
                       and len(set(js))==len(js),'ordered subset of marked slots')
             supply={}
             demand=[]
+            joint=None
+            if paired and n in paired:
+                check(not left,'two distinguished entries on the right')
+                code,A,B,u,w=paired[n]
+                check(A in marked and markers[row[A]][0]==u,'first paired width')
+                first=markers[row[A]][1]
+                if first==0:
+                    check(marked==[A],'expected only the primary mark')
+                    v=row[B]
+                    while g.ops[v][0]=='x':
+                        v=g.ops[v][1]
+                    check(tuple(g.ops[v])==('*',w),'no leading free interval')
+                    kind=0
+                else:
+                    check(set(marked)=={A,B} and markers[row[B]][0]==w,'second paired width')
+                    kind=1+markers[row[B]][1]
+                joint=(code,kind)
             for s,h in zip(marked,policy_rows[n],strict=True):
                 check(type(h) is int and 0<=h<len(specs),'policy index')
                 k,a=markers[row[s]]
                 check(specs[h]==(left and s in js,k),'incorrect form or width')
                 if specs[h][0]:supply[s]=(s,h,a)
                 else:
+                    if joint is not None:h=joint[0]
                     jobs[s][h,a]|=1<<n
                     demand.append((s,h,a))
             offer=tuple(supply[s] for s in js) if left else ()
             check(len(offer)==len(supply),'ordered support')
             requests[len(offer),len(demand)]+=1
-            key=(tuple(t[1:] for t in offer),tuple(t[1:] for t in demand))
+            key=(tuple(t[1:] for t in offer),
+                 (joint,) if joint is not None else tuple(t[1:] for t in demand))
             nums=[value(s,t) if value else g.value[t] for s,t in enumerate(row)]
             pool[key].update(times(*nums))
             index.append((i,row,offer,demand))
@@ -274,6 +318,15 @@ def sum_orders(plan,joint,wt):
                 cost=n*wt(p)*prod(prices[r] for r in used)//(PROB*DEN**len(used))
                 check(cost>0,'request rounding')
                 requests[h,roles[j]].append(scale(cost,(1,)+tuple(used.count(t) for t in TYPES)))
+    for h,record in enumerate(plan.get('couplings',[]),len(plan['policies'])):
+        j,k,*w=record['query']
+        for r,poly in joint[physical(tuple(w),plan['private'])].items():
+            tag=1+r[k] if r[j] else 0
+            used=tuple((v,a) for d,(v,a) in enumerate(zip(w,r,strict=True))
+                       if d not in (j,k) and v<=18)
+            cost=wt(poly)*prod(prices[t] for t in used)//DEN**len(used)
+            check(cost>0,'paired request rounding')
+            requests[h,tag].append(scale(cost,(1,)+tuple(used.count(t) for t in TYPES)))
     check(G%PROB==0,'probability denominator')
     return offers,{t:add(v) for t,v in requests.items()}
 
@@ -374,6 +427,7 @@ def revised_books(doc,frames,sides,need):
 def inspect(doc,prepared,plan,edits):
     _,_,frames,g,marks,sides=prepared
     specs,need=decode(plan)
+    paired=coupled_rows(plan,need)
     check(tuple(map(tuple,doc['scheme']['rows']))==LINKS,'outer indices')
     chosen=closed_tables(doc,plan)
     need.update(w for j,w in chosen.values())
@@ -389,7 +443,7 @@ def inspect(doc,prepared,plan,edits):
     else:terms=codebooks(doc,frames,sides,need)
     value=substitute(g,chosen,terms) if chosen else None
     left=blocks(doc,g,marks,edits,specs,plan['left'],True,plan.get('order'),value)
-    right=blocks(doc,g,marks,edits,specs,plan['tags'],False,value=value)
+    right=blocks(doc,g,marks,edits,specs,plan['tags'],False,value=value,paired=paired)
     print('policies',len(specs),'supply',sum(a for a,k in specs),
           'physical lists',len(terms),'role profiles',sum(map(len,terms.values())),flush=True)
     v=evaluate(left,right,terms,plan)
@@ -420,8 +474,10 @@ if __name__=='__main__':
     source.add_argument('--branches',action='store_true',help='use specialized subtrees')
     source.add_argument('--shapes',action='store_true',help='choose a different tree at each width')
     source.add_argument('--products',action='store_true',help='revised product unions and policies')
+    source.add_argument('--paired',action='store_true',help='couple two local entries on the right')
+    source.add_argument('--rebalance',action='store_true',help='reassign requests with the enlarged groups')
     args=p.parse_args()
-    stem=next((name for name in ('products','shapes','branches','prices','ports','quartets','inner','select','tuned')
+    stem=next((name for name in ('rebalance','paired','products','shapes','branches','prices','ports','quartets','inner','select','tuned')
                if getattr(args,name)),'both')
     path=args.plan or ROOT/(stem+'-plan.json')
     plan=json.loads(path.read_bytes())
@@ -436,6 +492,8 @@ if __name__=='__main__':
     if 'refinement' in plan:prior='prices-plan.json'
     if plan.get('refinement',{}).get('reshaped'):prior='branches-plan.json'
     if args.products:prior='shapes-plan.json'
+    if 'couplings' in plan:prior='products-plan.json'
+    if args.rebalance:prior='paired-plan.json'
     compare(proof,prior)
     if args.save:
         with args.save.open('x') as file:

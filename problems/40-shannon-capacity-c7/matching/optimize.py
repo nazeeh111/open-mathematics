@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parent
 
 def setup(seed, fixed=False):
     global doc, rows, size, S, extras, ks, ini, types, base, grammar, internal
-    global revised, plates, types_allowed, refinement
+    global revised, plates, types_allowed, refinement, couplings, grouped, bound
     doc = sc.inputs()
     revised = seed.get('quartets', 0)
     plates = seed.get('atoms')
@@ -43,6 +43,27 @@ def setup(seed, fixed=False):
     base = (seed if revised else old)["numerator"] / 1e30
     rows = sc.Rows(doc, prepared, edits, old)
     size = len(rows.classes)
+    couplings = seed.get("couplings", [])
+    grouped, bound = {}, set()
+    if couplings and not fixed:
+        raise ValueError("use --fixed-offers for a plan with paired requests")
+    for h, item in enumerate(couplings):
+        v, w = item["slots"]
+        i, j, *b = item["query"]
+        for r in item["rows"]:
+            assert r not in grouped
+            marks = {s: (k,a) for s,k,a in rows.right[r][2]}
+            assert marks[v][0] == b[i]
+            if w in marks:
+                assert marks[v][1] and marks[w][0] == b[j]
+                case = 1 + marks[w][1]
+            else:
+                assert not marks[v][1]
+                case = 0
+            grouped[r] = (h, case)
+            bound.update(size + c for c in rows.code[r])
+    for i in bound:
+        assert all(r in grouped for r,j in rows.classes[i - size])
     S = rows.labels
     if plates is not None:
         from bilateral import joint_frames
@@ -362,6 +383,10 @@ class Mixed:
         self.p = basepoly(t)
         books = profiles(rows, t, [[a for a in rules if a[1] >= 0] for rules in opt])
 
+        paired = profiles(rows, t, [[[Z, *a["query"][1:]]] for a in couplings]) if couplings else {}
+        start = 2 * len(opt)
+        self.start = start
+
         def layer():
             for c, ch in enumerate(opt):
                 for prob, j, *w in ch:
@@ -380,6 +405,14 @@ class Mixed:
                                 ],
                             )
 
+            for h, item in enumerate(couplings):
+                i, j, *b = item["query"]
+                for tags, weight in paired[classify(b)].items():
+                    entry = 1 + tags[j] if tags[i] else 0
+                    rest = [2*w - 2 + tags[l] for l,w in enumerate(b)
+                            if l not in (i,j) and w <= 18]
+                    yield start + 3*h + entry, weight, rest
+
         def block():
             binned = defaultdict(float)
             for ix, (_, b, tags) in enumerate(rows.right):
@@ -391,11 +424,14 @@ class Mixed:
                             for j, (_, k, a) in enumerate(tags)
                         ),
                     )
+                    if side and ix in grouped:
+                        h, a = grouped[ix]
+                        key = (b + 5, (start + 3*h + a,))
                     binned[key] += self.p[side, ix]
             for (b, I), v in binned.items():
                 yield b, v, I
 
-        n = 2 * len(opt)
+        n = start + 3 * len(couplings)
         self.acts = sc.Monomials(72, n, layer())
         self.blks = sc.Monomials(n, 10, block())
 
@@ -427,12 +463,24 @@ class Mixed:
         for i, (_, block, tags) in enumerate(rows.right):
             for j, (_, k, a) in enumerate(tags):
                 for f in range(2):
+                    if f and i in grouped:
+                        continue
                     use = (l[block] if f else r[rows.layout[block]]) * self.p[f, i] / score
                     if len(tags) > 1:
                         c = self.ids[rows.code[i][1 - j] + f * size]
                         use *= v[2 * c + tags[1 - j][2]]
                     A[rows.code[i][j] + f * size, a] += use
         return A, b, d
+
+    def committed(self, x, u):
+        if not couplings:
+            return np.zeros(18)
+        v, J = self.acts.pair(np.r_[x, u])
+        w, K = self.blks.pair(v)
+        l, r = w[:5], w[5:]
+        target = (np.r_[r,l] @ K / np.where(v>0, v, 1))[self.start:]
+        orders = target @ J[self.start:, :36] / (l @ r)
+        return orders.reshape(18,2).sum(axis=1)
 
 
 def select(model, x, u, keep=12, eligible=None):
@@ -460,6 +508,13 @@ def select(model, x, u, keep=12, eligible=None):
             if k != w:
                 continue
             known = model.menu[c]
+            if c in bound:
+                assert not np.any(costs[c])
+                active.append((c, (0,k)))
+                profit.append(0)
+                prices.append(0)
+                usage.append(np.zeros(18))
+                continue
             old_supply = c < size and types[c] < 2
             may_offer = old_supply if eligible is None else c in eligible
             allowed = set()
@@ -497,7 +552,7 @@ def select(model, x, u, keep=12, eligible=None):
         opt = linprog(
             -np.array(profit) * 1e10,
             A_eq=vstack([A, D], format="csc"),
-            b_eq=np.r_[np.ones(n), np.zeros(18)],
+            b_eq=np.r_[np.ones(n), -1000 * model.committed(x, u)],
             A_ub=csc_matrix(lower),
             b_ub=-200 * budget,
             method="highs",
@@ -513,6 +568,8 @@ def select(model, x, u, keep=12, eligible=None):
     for p, (c, act) in zip(opt.x, active):
         if p > 1e-10:
             chosen[c].append([round(float(p) * 1e15) * 10**27, *act])
+    for c in bound:
+        chosen[c] = [line[:] for line in model.menu[c]]
     for row in chosen:
         largest = max(row)
         largest[0] += Z - sum(r[0] for r in row)
@@ -546,7 +603,7 @@ def proposal(raw, order=None):
     num = math.floor(t * 1e12) - 3
     X, U, score = Mixed(num / 1e12, menu).solve(X, U)
     used, ids = methods(menu)
-    assert len(used) <= 192
+    assert len(used) + len(couplings) <= 192
     entries = [[[ids[c + i * size] for c in cs] for cs in rows.code] for i in (0, 1)]
     if order is None:
         assert all(
@@ -573,6 +630,8 @@ def proposal(raw, order=None):
         trial["atoms"] = plates
     if refinement is not None:
         trial["refinement"] = refinement
+    if couplings:
+        trial["couplings"] = couplings
     return trial
 
 
@@ -580,7 +639,7 @@ def advance(raw, keep, eligible=None, relaxation=1.0):
     X, U, tilt = map(np.array, (raw["x"], raw["u"], raw["tilt"]))
     menu = raw["menu"]
     model = Mixed(base, menu)
-    if "score" not in raw:
+    if "score" not in raw and not couplings:
         X, U, _ = model.solve(X, U)
     X = X * np.exp(tilt.repeat(2))
     U = U / np.exp(tilt.repeat(2))

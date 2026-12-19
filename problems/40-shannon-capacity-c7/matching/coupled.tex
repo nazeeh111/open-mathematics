@@ -1,0 +1,275 @@
+\section{Two distinguished entries in one request}\label{twolocal}
+
+In some rows the role at one slot determines whether
+a second slot has a mark. In the branch without a second
+mark the corresponding letters can be free. We use one
+joint word in both branches. It fills both slots even
+when only the first has a mark.
+
+\begin{theorem}\label{pairedthm}
+Put $t_{10}=\paired$ and $t_{11}=\best$. For $j=10,11$
+there is a code of length $d_j$ from \eqref{length} with
+$D_*=2100$ and cardinality $M_j=\lfloor t_j^{d_j}\rfloor+1$.
+Using $M_9,d_9$ from Theorem~\ref{custom}, we have
+\[
+ M_{10}^{d_9}>M_9^{d_{10}},\qquad
+ M_{11}^{d_{10}}>M_{10}^{d_{11}},\qquad
+ \Theta(C_7)>\best.
+\]
+\end{theorem}
+
+\subsection{Grouping the rows}\label{examplepair}
+Use the same marks as in Section~\ref{branches}.
+Change only requests on the right in this step. Choose disjoint
+groups of rows. Within one group fix two distinct physical
+slots $s,t$ and two widths $k,l$. The only marks allowed
+are the following, with one row of each of the first two
+kinds and two of the third.
+\[
+\begin{array}{c|cc|c|c}
+ \text{kind}& \text{slot }s & \text{slot }t
+   &\text{right index}& \text{permitted roles}\\ \hline
+ 0&P& *&0&PP,\ PQ\\
+ 1&Q&P&0&QP\\
+ 2&Q&Q&1,\ 3&QQ
+\end{array}
+\]
+The star here means an actual free prefix of width $l$.
+Require the indicated prefixes of widths $k,l$ to be
+terminals followed only by concatenations up to their
+respective slot roots. Use one new policy $g$ per group,
+distinct from every ordinary policy. Replace all the
+request instructions in each of the four rows by a
+single deterministic instruction of $g$.
+
+The instruction is a list $b$ with two distinct distinguished
+indices $i,j$ of widths $k,l$, respectively. Use a joint
+code $J_b$ as in Section~\ref{arrays}, with the changes in
+Sections~\ref{quartet} and~\ref{branches}. Place entries
+$i,j$ at the beginnings of slots $s,t$, respectively.
+All other entries use the rule of Section~\ref{geometry}
+with requesting slot $s$ and policy $g$. In particular,
+any private entries use successive private intervals
+of $s$, and any parent entries use the reservations
+of $s,g$ in list order. The same rule applies in all
+four rows. There is no second instruction at $t$.
+
+As an example, in the last plan take rows
+$495,496,1664,4272$ in the numbering of Section~\ref{integer}.
+Here $(s,t)=(2,1)$, $b=(6,8,3,39)$, $(i,j)=(1,0)$.
+The prefixes in these rows have the kinds $0,1,2,2$ in
+that order. The width-eight entry goes in slot two. The
+width-six entry goes in slot one, including at the start
+of state $1241$ in row $495$. The third entry of
+$b$ uses a place in pool $3$ at the parent.
+The label $39$ denotes a private entry of slot two.
+
+The apparently unused entry in row $495$ matters.
+For example, two words of $\mathrm{BBBB}$ have identical
+entries except at index zero. There they have
+\[
+ \begin{array}{l}
+ (5848,6533,6533,6533,12864,15910),\\
+ (5848,6533,6533,6533,12864,6533),
+ \end{array}
+\]
+respectively, where each integer encodes five letters
+\emph{after} the digit map. Their roles in slot order
+$(s,t)$ are $PP$ and $PQ$. Both therefore select row
+$495$. Omitting the width-six entry would identify these
+two choices. Other pairs for this same list separate
+only in the parent entry or only in the private entry.
+The program \scr{audit/paired_examples.py} constructs
+and checks all three examples.
+
+\begin{lemma}\label{twowitness}
+For comparisons retain the old roles of the marks and give
+each of them the group policy. Assign no tag to the star.
+Test all required pairs as in Section~\ref{geometry}. If the
+tests pass, the separation proof of Lemma~\ref{alignment}
+applies with the grouped requests.
+\end{lemma}
+\begin{proof}
+Filling the free prefix in a row of kind zero preserves
+every fixed comparison. Such a comparison could not have
+used a free letter. All marks retain their prescribed
+roles, so the other fixed comparisons hold as well.
+
+Consider the induction in Lemma~\ref{alignment} under
+equal incoming reservations. A request witness using a
+group policy has the same group in both assignments.
+Consequently \emph{both} slots agree, and so do the list
+and all private and parent locations. A witness in $s$
+distinguishes kind zero from one of the other two kinds.
+A witness in $t$ distinguishes kinds one and two. In either
+case the two sets of permitted role vectors are disjoint.
+The joint words thus differ and separate somewhere on the
+common locations. This includes the case where only a
+parent or private entry separates. No witness between
+the two rows of kind two is needed on this side, since
+$13$ is absent from \eqref{edges}.
+
+The same argument within a fixed row distinguishes any
+two different joint words. In particular it distinguishes
+the two possibilities at $t$ in kind zero. After the
+joint word is fixed, the remaining factors form a
+partial code by the original rule, with the free prefix
+removed where necessary. There was exactly one free
+word there and no choice within it. The supply tests
+and the delayed order are unchanged. This proves every
+additional local step of the separation argument.
+\end{proof}
+
+\subsection{Counting one instruction}
+For the new request put $(g,c)$ in $T'$ for a row of
+kind $c$. Its remaining factors enter $\ell'$ as before,
+since the old free prefix had weight one. Define
+\[
+ \kappa(a_i,a_j)=
+ \begin{cases}
+   0&a_i=P,\\
+   1&(a_i,a_j)=(Q,P),\\
+   2&(a_i,a_j)=(Q,Q).
+ \end{cases}
+\]
+Let $A$ be the set of positions in $b$ assigned to the
+parent, excluding both distinguished positions. Define
+$D_{g,c}$ as the sum over $\kappa(a_i,a_j)=c$ of terms
+\begin{equation}\label{pairmass}
+ H_b(\mathbf a)\prod_{h\in A}x_{(k_h,a_h)} .
+\end{equation}
+All role vectors in this sum are distinct alternatives.
+The two distinguished entries have their weights in
+$H_b$ and make no demand on the parent. Each term uses
+the rounding rule of Section~\ref{integer} with probability
+one. Count the request once in $r$ in \eqref{localcount}.
+
+For clarity, if both entries had been marks making
+separate requests, their two price factors $d/G$ in
+\eqref{localcount} have now been replaced by one. The
+numerator therefore has one more factor $G$ from
+$G^{4-r}$. The denominator is still $G^6$.
+Kind zero already had one request. The formula
+\eqref{orders} uses only the multiplicities from $A$ for
+this group.
+
+The schedule need only supply a deterministic instruction
+at the common address. There are at most two remaining
+entries, hence enough private intervals and reservations
+even with the original limits. A kind-zero row has no
+unrecorded choice of a role at its second slot, since
+the full vector occurs in the alternative. The probabilities
+of unused ordinary instructions sum to one. Thus the
+count over the alternatives and the charge for the
+joint word in Section~\ref{finite} apply exactly once,
+also in this case. The batch sizes and numbers of extra
+copies are unchanged. The numbers of requested places
+of each type in the whole node are fixed by \eqref{balance} and \eqref{exact}, as before.
+
+\subsection{Data and proof of the bound}
+
+\begin{proof}[Proof of Theorem~\ref{pairedthm}]
+Use prefixes \scr{paired} and \scr{rebalance}, respectively,
+in the file names of Section~\ref{integer}. The local
+product expressions, private tables, internal codes,
+slot edits and supply order are those of version $9$.
+Use the list \scr{couplings}. Read \scr{slots} as $[s,t]$,
+\scr{query} as $[i,j,b_0,\ldots,b_{m-1}]$, and \scr{rows}
+as the indices of the grouped rows, numbering all right
+rows consecutively from zero. Use successive new policy
+numbers after the ordinary ones. On these rows the
+group policy supersedes the ordinary entries of
+\scr{tags}. Ignore the latter in both the comparison
+and the weight calculation.
+
+For each row check the two prefixes by descending the
+first factor of each concatenation and test the widths.
+Check that the groups do not intersect and that their
+roles and indices are as in the table. For version $10$
+there are $33$ groups. Of these, three use one private
+entry and thirty use two. For version $11$ there are
+$46$ groups, including the original $33$. Nine new groups
+use two private entries, and four use one private entry
+and one place in pool $3$. Thus the two plans have $132$
+and $184$ affected rows, respectively. In each group
+there are three comparisons in the primary slot and
+two in the secondary slot. The program \scr{audit/couplings.py}
+checks the groups, role partitions and example directly.
+
+Version $10$ retains the $76$ ordinary policies of
+version $9$. Version $11$ has $18$ supply policies with
+one instruction each and $56$ ordinary request policies
+with $74$ instructions. In both cases the total number
+of policies, including the new ones, is below $192$.
+Use all three computations of Section~\ref{integer}
+with \eqref{pairmass}. Both geometric computations
+check the joint codes and all $12\,875\,466$ required
+row pairs on each side. For both plans the left side
+again has $3656$ request witnesses and $6210,1900$
+supply witnesses. On the right there are $12\,863\,700$
+fixed witnesses and $5490,919,5357$ request witnesses
+in the three slots, testing in physical order.
+This verifies Lemma~\ref{twowitness}.
+
+Here are the sizes of the tables of remaining factors.
+\[
+\begin{array}{c|c|c}
+ j & \ell &\ell'\\\hline
+10 &(313,286,250,286,226)&(412,337,263,337,259)\\
+11 &(307,280,250,280,226)&(426,339,263,339,259)
+\end{array}
+\]
+There are $291$ positive signatures for each plan.
+All $36$ equalities \eqref{orders} hold, with positive
+counts. The following are the number $J$ of positive
+alternatives after expansion, bit length of $Z$,
+minimum in \eqref{score} and one minimizing signature.
+\[
+\begin{array}{c|r|r|r|l}
+ j&J&\text{bits}&\text{minimum}&\text{signature}\\\hline
+ 10&5986979&27096&41676050880016443079331042&((5,Q),(15,P))\\
+ 11&6250188&26833&36567229503166356642077843&((8,Q),(15,P))
+\end{array}
+\]
+The digests of $Z$ in the same order are
+\begin{center}
+\footnotesize\ttfamily
+c805c3437fa8604438fd8972a97cdb5a2f4de41e4ceaf7ef2f5807eb803756e9\\
+f8c47afcf2a466ec2e39e7709cc1120078093015d48649364baf1798af350714
+\end{center}
+
+As a further check, \scr{audit/paired.py} reconstructs
+both plans from the input sets and expressions. Introducing
+a demand in the pool indexed by the secondary width for
+each secondary entry, with the weights unchanged, upsets
+$14$ balances in each plan. Dropping the actual parent
+demands of the grouped requests upsets both balances in
+pool $3$ in version $11$. These checks distinguish local
+and parent entries even when the widths agree.
+
+The two minima give \eqref{rho} for $\rho=1+10^{-12}$.
+Use $N=10^{500}Z$ with each respective total. The
+integrality identity of Section~\ref{integer} still
+holds since we used \eqref{localcount}, including its
+factor for the number of requests. Apply \eqref{estimate}
+with the parameters in Section~\ref{explicit}. As in
+Theorem~\ref{inner}, $\log W_*>10^{10}S$ and
+$n<10^{28}S$. Lemma~\ref{conversion} gives the
+required lengths and sizes after restriction, including
+separation within every continuation.
+Finally $100\cdot3^{99}(t_j-t_{j-1})>1$ for $j=10,11$,
+so $M_{j-1}<t_j^{d_{j-1}}$ and $M_j>t_j^{d_j}$.
+These are the asserted strict comparisons.
+\end{proof}
+
+To find the groups we joined requests required to
+agree in a comparison, then looked for pairs of the
+resulting classes occurring together in the rows.
+For each eligible group we estimated the effect of
+a list on the sum in \eqref{sum}, keeping the prices
+fixed. Changing many groups at once can upset the
+balance of the pools. In the last calculation we
+included the parent entries of all the chosen groups
+as fixed demands in the linear program for the other
+instructions, updating the demands as the prices
+changed. The proof uses only the final data.

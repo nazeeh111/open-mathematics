@@ -128,6 +128,15 @@ def check_policies(plan):
             kinds.add((j==-1,k-9 if k>9 else k))
         it,=kinds
         inventory.append(it)
+    assert len(policies)+len(plan.get('couplings',[]))<=192
+    for pair in plan.get('couplings',[]):
+        u,v=pair['slots']
+        s,t,*z=pair['query']
+        assert all(type(i)is int for i in [u,v,s,t,*z])
+        assert {u,v}<=set(range(3)) and u!=v
+        assert 0<=s<len(z)<=4 and 0<=t<len(z) and s!=t
+        assert 1<=min(z)<=max(z)<=limit and z[s]<=9 and z[t]<=9
+        actions[tuple(z)]=tuple(x if x>=19 else 1+(x-1)%9 for x in z)
     return inventory,actions
 
 
@@ -200,6 +209,17 @@ def structure(doc,S,touch,plan,keys,changes):
         table[j,x]=y
     assert len(table)==46
     hist=[]
+    paired={}
+    for h,rec in enumerate(plan.get('couplings',[]),len(keys)):
+        assert rec['rows']
+        for i in rec['rows']:
+            assert type(i)is int and i not in paired and 0<=i<6329
+            paired[i]=(h,rec)
+    pair_cases=Counter()
+    free=[k for _,k in keys]
+    for pair in plan.get('couplings',[]):
+        i,j,*w=pair['query']
+        free.append(w[i]+w[j])
     if 'order' in plan:
         assert type(plan['order']) is list and len(plan['order'])==6329
     blocks=[[],[]]
@@ -227,14 +247,40 @@ def structure(doc,S,touch,plan,keys,changes):
                     if j not in gives:flags[j]=(k+1)*(1 if sign>0 else -1)
                 inputs=tuple(stamp[j] for j in gives)
                 jobs=tuple(stamp[j] for j in slots if j not in gives)
+                if side==1 and len(hist) in paired:
+                    h,rec=paired[len(hist)]
+                    u,v=rec['slots']
+                    a,c,*dim=rec['query']
+                    signs=[S[x][5] for x in row]
+                    assert abs(signs[u])==dim[a] and u in slots
+                    if signs[u]<0:
+                        assert slots==[u]
+                        # Expand only deterministic concatenations. A leading
+                        # union cannot be exchanged for an unmarked word.
+                        f=S[row[v]]
+                        while f[1]:
+                            assert len(f[1])==1 and len(f[1][0])==2
+                            f=S[f[1][0][0]]
+                        assert list(f[2])==['*',dim[c]]
+                        state=0
+                    else:
+                        assert sorted([u,v])==slots and abs(signs[v])==dim[c]
+                        state=1 if signs[v]<0 else 2
+                    pair_cases[state]+=1
+                    assert sum(bool(s) for s in flags)==len(slots)
+                    for t in slots:flags[t]=h+1 if signs[t]>0 else -h-1
+                    jobs=((h,state),)
                 nums=[(1000*(s+1)+ids[s]+1)*(1 if S[row[s]][5]>0 else -1) for s in gives]
                 tests+=nums+[0]*(2-len(nums))+flags
                 bins[side][inputs,jobs]+=prod(S[x][4] for x in row)
             hist.append((b,row,tests))
         for v,group in zip(blocks,bins):
-            v.append({(a,c):unpack(z,(70 if 'closed' in plan else 30)-sum(keys[u][1] for u,t in a+c))
+            v.append({(a,c):unpack(z,(70 if 'closed' in plan else 30)-sum(free[u] for u,t in a+c))
                       for (a,c),z in group.items()})
     assert len(hist)==len(plan['left'])==len(plan['tags'])==6329
+    if paired:
+        assert sum(pair_cases.values())==len(paired)
+        print('paired rows by class',dict(pair_cases),flush=True)
     states=sorted({x for _,w,_ in hist for x in w})
     ix={v:i for i,v in enumerate(states)}
     lines=[f'{len(hist)} {len(states)}']
@@ -253,6 +299,9 @@ def structure(doc,S,touch,plan,keys,changes):
 def numbers(plan,tables,books,claim,links):
     cutoff=plan['numerator']
     assert 3*DEN<cutoff<4*DEN and cutoff==claim['threshold']
+    if 'couplings' in plan:
+        previous=3258852084906 if len(plan['couplings'])>33 else 3258852020451
+        assert cutoff**100>(previous*10**18)**100+DEN**100
     if 'order' in plan:
         old=3258851323302*10**18
         assert cutoff>old and cutoff**100>old**100+DEN**100
@@ -286,6 +335,16 @@ def numbers(plan,tables,books,claim,links):
                 alternatives[group]+=1
                 for z in rest:need[group][z]+=num
 
+    for h,record in enumerate(plan.get('couplings',[]),len(plan['policies'])):
+        f,g,*z=record['query']
+        for roles,d in books[tuple(z)].items():
+            group=(h,0 if roles[f]==0 else 1+roles[g])
+            rest=Counter((c,r)for i,(c,r)in enumerate(zip(z,roles,strict=True))if i!=f and i!=g and c<=18)
+            num=wt(d)*prod(price[c]**n for c,n in rest.items())//DEN**sum(rest.values())
+            assert num>0
+            pay[group]+=num
+            alternatives[group]+=1
+            for i,n in rest.items():need[group][i]+=n*num
     basis=[int(w,16) for w in claim['basis']]
     assert len(basis)==37 and basis[0]>0
     offset=dict(zip(T,basis[1:],strict=True))

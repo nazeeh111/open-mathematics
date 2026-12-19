@@ -150,6 +150,19 @@ def select(k,u):
     if k<19 or not p.get('private'):return roles(T[width(k)][u])
     return (plus(roles(T[k][u])),{})
 lists={tuple(r[2:]) for group in p['policies'] for r in group if r[1]>=0}
+shared={}
+for h,record in enumerate(p.get('couplings',[]),len(p['policies'])):
+    s,t=record['slots']
+    v,w,*A=record['query']
+    assert all(type(j) is int for j in (s,t,v,w,*A))
+    assert 0<=v<len(A)<=4 and 0<=w<len(A) and v!=w
+    assert s!=t and {s,t}<=set(range(3))
+    assert max(A[v],A[w])<=9 and 0<min(A)<=max(A)<=18+len(p['private'])
+    lists.add(tuple(A))
+    assert record['rows']
+    for row in record['rows']:
+        assert type(row) is int and 0<=row<6329 and row not in shared
+        shared[row]=h,s,t,A[v],A[w]
 closed=p.get('closed',[])
 if 'closed' in p:
     assert len(closed)==2
@@ -233,6 +246,19 @@ for block in a['blocks']:
             labels={j:(g,tags[j][1]) for j,g in zip(tags,ids,strict=True)}
             sig=tuple(labels[j] for j in offers)
             demand=tuple(labels[j] for j in tags if j not in offers)
+            if store is r and offset in shared:
+                h,v,w,k,b=shared[offset]
+                assert not sig and tags[v][0]==k
+                if w in tags:
+                    assert set(tags)=={v,w} and tags[v][1] and tags[w][0]==b
+                    case=1+tags[w][1]
+                else:
+                    assert tags=={v:(k,0)}
+                    head=a['grammar'][chosen[w]]
+                    while head[0]=='x':head=a['grammar'][head[1]]
+                    assert head==['*',b]
+                    case=0
+                demand=((h,case),)
             store[sig,demand].update(poly(*(side[x] for x in chosen)))
         offset+=1
     L.append(l); R.append(r)
@@ -267,6 +293,14 @@ for g,rows in enumerate(p['policies']):
             d=mass(z)*prob*prod(x[y] for y in entries)//(P*D**len(entries))
             assert d>0
             order[g,e[j]].append((d,entries,(tuple(w),j,e)))
+for g,rec in enumerate(p.get('couplings',[]),len(p['policies'])):
+    j,k,*w=rec['query']
+    for roles,z in joint[tuple(w)].items():
+        key=(g,1+roles[k] if roles[j] else 0)
+        entries=tuple((w[i],u) for i,u in enumerate(roles) if i not in (j,k) and w[i]<=18)
+        num=mass(z)*prod(x[y] for y in entries)//D**len(entries)
+        assert num>0
+        order[key].append((num,entries,(tuple(w),j,k,roles)))
 for group in order.values():assert len({t for d,e,t in group})==len(group)
 
 V=Counter()
@@ -353,6 +387,7 @@ if closed:
 if 'order' in p:
     assert a0**100>(3258851323302*10**18)**100+D**100
 if 'quartets' in p:assert a0**100>(3258851873685*10**18)**100+D**100
+if 'couplings' in p:assert a0**100>(3258852020451*10**18)**100+D**100
 if 'refinement' in p:assert a0**100>(3258852000221*10**18)**100+D**100
 if p.get('refinement',{}).get('reshaped'):assert a0**100>(3258852007389*10**18)**100+D**100
 for pre in [3258850451860000000000000000000,3258850409347000000000000000000,3258850315248000000000000000000,

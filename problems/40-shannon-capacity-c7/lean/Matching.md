@@ -1,6 +1,6 @@
 # Formal checks for the matching construction
 
-The [paper](../matching/main.pdf) proves $\Theta(C_7)>3.258852020451$. Its first two-sided schedule gives $3.258851288707$. The preceding [two-pool version](https://github.com/nazeeh111/open-mathematics/tree/7681ab9a0fd9be6d22d02e5e2c314e0019016aba/problems/40-shannon-capacity-c7/matching) gave $3.258850451860$. There are separate Lean 4 results for the final integer test, for alignment subject to local hypotheses, for counting permutations and types and for conversion of a separated partial code to an ordinary code. The construction of the scheduled partial code is proved in the paper and has no end-to-end Lean proof.
+The [paper](../matching/main.pdf) proves $\Theta(C_7)>3.258852122977$. Its first two-sided schedule gives $3.258851288707$. The preceding [two-pool version](https://github.com/nazeeh111/open-mathematics/tree/7681ab9a0fd9be6d22d02e5e2c314e0019016aba/problems/40-shannon-capacity-c7/matching) gave $3.258850451860$. There are separate Lean 4 results for the final integer test, for alignment subject to local hypotheses, for counting permutations and types and for conversion of a separated partial code to an ordinary code. The construction of the scheduled partial code is proved in the paper and has no end-to-end Lean proof.
 
 ## Two-sided schedules
 
@@ -17,6 +17,8 @@ python3 -B confirm_marks.py ../.work/verified-prices --prices
 python3 -B confirm_marks.py ../.work/verified-branches --branches
 python3 -B confirm_marks.py ../.work/verified-shapes --shapes
 python3 -B confirm_marks.py ../.work/verified-products --products
+python3 -B confirm_marks.py ../.work/verified-paired --paired
+python3 -B confirm_marks.py ../.work/verified-rebalance --rebalance
 ```
 
 The [block expansion](../audit/spread.py) gives the pre-multiplier sums and the 36 weighted request counts per signature. For the [first schedule](../matching/both-plan.json), the [replay report](both-audit.json) covers 392 closed statements with no axiom dependencies. These comprise two statements about the threshold and the total, 21 cross-power comparisons with finite counts, 36 balances, and 333 gain floors. The signed basis is handled in natural numbers by separating the positive and negative terms in each multiplier and checking their exact difference. The [299-signature schedule](../matching/tuned-plan.json) of Corollary 6.2 has a [separate replay report](tuned-audit.json). Its 358 closed theorems include all 36 balances, 299 gain floors, 21 comparisons, the strict threshold increase and the total. Each has no axiom dependencies. The generated file was checked against the expanded table again after an interrupted file read during the checker run. Replaying the compiled module succeeded.
@@ -27,7 +29,9 @@ In Theorem 8.1 the [last calculation](prices-audit.json) at $3.258852000221$ pas
 
 For Theorem 9.1 the [first](branches-audit.json) and [second](shapes-audit.json) tables each have 356 declarations. The [last](products-audit.json) at $3.258852020451$ has 350, comprising 291 gain floors, 36 balances, 21 direct comparisons, the threshold comparison with $3.258852018161$ and the total. The checks use `decide +kernel` and pass separate replay with no axiom dependencies. The [order choice](select-audit.json) and the first two tables of Theorem 8.1 also have reports for [the four-entry lists](quartets-audit.json) and [the new five-letter sets](ports-audit.json).
 
-The `both` and `tuned` reports record the [earlier expansion program](https://github.com/nazeeh111/open-mathematics/blob/004f591a8f2dcf05e36ddf692dcf8927b6a3be93/problems/40-shannon-capacity-c7/audit/spread.py). Its later extension to Theorem 7.1 changes the `inputs` digest for these two plans. Likewise the extension to Theorem 8.1 changes the input digest from the [earlier version used for the internal codes](https://github.com/nazeeh111/open-mathematics/blob/07db919dc5e5a4a19c0be695aa00807ab70da568/problems/40-shannon-capacity-c7/audit/spread.py). The [next version](https://github.com/nazeeh111/open-mathematics/blob/5cff250eaae912bf14c87a22ccad2adebaceeaa2/problems/40-shannon-capacity-c7/audit/spread.py) was used for `ports` and `prices`. Intermediate revisions added tests for the thresholds in Theorem 9.1. These changed the input hash during the replays of `select`, `quartets`, `branches` and `shapes`. Compare the table and proof hashes separately.
+The [33 groups](paired-audit.json) and [46 groups](rebalance-audit.json) in Theorem 10.1 have 350 declarations each, under the same breakdown. In particular the second set of tests uses the 291 expanded sums at $3.258852122977$ and compares directly with $3.258852084906$. The comparison with earlier thresholds at unequal lengths uses the separate lemma `grid_compare`.
+
+The `both` and `tuned` reports record the [earlier expansion program](https://github.com/nazeeh111/open-mathematics/blob/004f591a8f2dcf05e36ddf692dcf8927b6a3be93/problems/40-shannon-capacity-c7/audit/spread.py). Its later extension to Theorem 7.1 changes the `inputs` digest for these two plans. Likewise the extension to Theorem 8.1 changes the input digest from the [earlier version used for the internal codes](https://github.com/nazeeh111/open-mathematics/blob/07db919dc5e5a4a19c0be695aa00807ab70da568/problems/40-shannon-capacity-c7/audit/spread.py). The [next version](https://github.com/nazeeh111/open-mathematics/blob/5cff250eaae912bf14c87a22ccad2adebaceeaa2/problems/40-shannon-capacity-c7/audit/spread.py) was used for `ports` and `prices`. Intermediate revisions added tests for the thresholds in Theorem 9.1. These changed the input hash during the replays of `select`, `quartets`, `branches` and `shapes`. For `products` the generator used [the version before the two-slot extension](https://github.com/nazeeh111/open-mathematics/blob/9b23a935b405889254f9ac02833ccf4b8a4ee461/problems/40-shannon-capacity-c7/audit/spread.py). Compare the table and proof hashes separately.
 
 These arithmetic declarations take the expanded sums as inputs. The pair checks, extraction of those sums and the scheduling argument are separate.
 
@@ -58,7 +62,7 @@ After the [main Lean build](README.md#check-the-proof) with output directory `..
 out="$PWD/../.work/lean"
 mkdir -p "$out/extra"
 export LEAN_PATH="$out:$out/extra"
-for m in Marked Mean Alignment Pool Multinomial Realization Contacts
+for m in Marked Mean Alignment Pool Multinomial Realization Contacts Coupled
 do
   lean -DwarningAsError=true -j1 -o "$out/extra/$m.olean" "$m.lean"
   (cd "$out/extra" && leanchecker -v "$m")
@@ -85,6 +89,12 @@ done
 [Contacts.lean](Contacts.lean) defines the product rule for weighted counts of partial words by parity contact and proves separation from the opposite parity. The [generator](confirm_contacts.py) emits the physical five-letter data, expressions for the unions and products, proofs that each union is separated and proofs of the required comparisons. The [first](branches-contacts.json), [second](shapes-contacts.json) and [last](products-contacts.json) reports cover 418, 422 and 422 declarations. They include one check per input key, 207 comparisons between outputs, 99 applications of the role and counting theorem and 99 profile evaluations at radix $2^{1024}$. The kernel replays use only `propext`, `Classical.choice` and `Quot.sound`.
 
 The generated declarations concern the concrete lists and expressions emitted into Lean. Parsing the plans, identifying those lists with the intended external data, using the tables in the larger construction and decoding the packed counts are separate steps. The [point-based](../matching/leafdag.py) and [cube-based](../audit/signed.py) checks and the proof in [Section 9](../matching/refinement.tex) address those steps.
+
+## Two distinguished entries
+
+[Coupled.lean](Coupled.lean) treats the three visible states P with the second mark absent, QP and QQ. It proves that two different states have opposite visible tags, that the three weighted classes partition the four role pairs and that distinct joint words written in common positions separate. The lemma `C7.Coupled.joint` supplies the request implication of `Tree.Local` given the routing of the request to one book at common positions under equal inputs. The six checked declarations passed replay using at most `propext`, `Classical.choice` and `Quot.sound`.
+
+The [group checker](../audit/couplings.py) verifies the actual heads of the slots in the four-row groups. The full geometric checks include comparisons with all other rows. These checks and the routing of the parent entries for the particular plans remain external.
 
 ## Alignment
 

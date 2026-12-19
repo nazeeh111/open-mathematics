@@ -129,10 +129,13 @@ def main():
     versions.add_argument('--branches',action='store_true',help='new inputs in selected subtrees')
     versions.add_argument('--shapes',action='store_true',help='different tree shapes')
     versions.add_argument('--products',action='store_true',help='selected unions and new assignments')
+    versions.add_argument('--paired',action='store_true',help='two distinguished entries')
+    versions.add_argument('--rebalance',action='store_true',help='more groups and new assignments')
     opt=p.parse_args()
     out=opt.out.resolve()
     out.mkdir(parents=True,exist_ok=True)
-    thresholds={'products':3258852018161,'shapes':3258852007389,'branches':3258852000221,'prices':3258851982145,'ports':3258851888019,'quartets':3258851873685,
+    thresholds={'rebalance':3258852084906,'paired':3258852020451,
+                'products':3258852018161,'shapes':3258852007389,'branches':3258852000221,'prices':3258851982145,'ports':3258851888019,'quartets':3258851873685,
                 'inner':3258851396575,'select':3258851323302,
                 'tuned':3258851288707,'both':3258850451860}
     prefix=next((name for name in thresholds if getattr(opt,name)),'labels')
