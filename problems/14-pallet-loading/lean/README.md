@@ -170,6 +170,12 @@ The extra height range in Section 5, the general parallel construction of Sectio
 
 Both files compile with warnings treated as errors. Their axiom reports list only `propext`, `Classical.choice` and `Quot.sound`. The two-band timetable and count formula, the hull and integer programming algorithms, implementation checks and running times are outside these Lean results.
 
+## Sampled phase words
+
+- [WallWords](WallWords.lean) uses the existing `PhaseEquivalent` relation. `Words.invariant` proves that each equivalence preserves the reduced word. `Words.wall_bound` bounds the number of changes starting at the wall letter by twice the number of complete blocks allowed by the length. `Words.unique_boundary` separates different horizontal boundary indices below the modulus.
+- [TwoTurns](TwoTurns.lean) proves `TwoTurns.original`. If $4\le a<b$ and $ad=b+1$, then after dividing out the common factor and flooring the walls the board $(3b+1+abj)\times(4b+3)$ admits the requested count exactly when $n\le12d+(4b+3)j$. The proof constructs the seven grids, checks all separations and uses the area bound for the reverse direction.
+- Both modules are default Lake targets. Their dependency reports use only `propext`, `Classical.choice` and `Quot.sound`. The interpretation of selected rows as words, the two resizings, applications of sample bounds and bit complexity remain written arguments in the [paper](../wall-words.pdf).
+
 ## Circle covers
 
 The new modules have separate conclusions. All use Lean 4.19.0, the pinned Mathlib revision and only `propext`, `Classical.choice` and `Quot.sound` in their printed axiom reports.

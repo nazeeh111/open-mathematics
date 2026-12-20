@@ -1,5 +1,7 @@
 # Reproducing the pallet-loading results
 
+[Sampled phase words](wall-words.pdf) · [Source](wall-words.tex) · [Source archive](wall-words-arxiv.tar.gz)
+
 [Circle covers](turns.pdf) · [Source](turns.tex) · [Source archive](turns-arxiv.tar.gz)
 
 [Below four long sides](four-heights.pdf) · [Source](four-heights.tex) · [Source archive](four-heights-arxiv.tar.gz)
@@ -49,6 +51,36 @@ python3 profile_gap.py
 - The dispatcher also shortens each wall length to its largest nonnegative filling sum. This optional second reduction uses the longest paths in the two orders of chosen separations, as in [the period proof](phase-peeling.md). `board` gives the dimensions after both steps. The individual verifiers accept solutions of a smaller board inside the original normalized one.
 - A grid records its lower-left corner, tile width and height, column count and row count. A surplus is allowed. Select any $n$ tiles. The comparison with $n$ is arithmetic and the verification does not allocate the selected tiles.
 - Verifiers take the original input together with the specified typed certificate. A compressed prescription is accepted through its parameter checks and the proved construction, with no externally provided loop body. The file `panel_replay.py` and finite test helpers deliberately reconstruct selected layouts for an additional check.
+
+## Sampled phase words
+
+The [paper](wall-words.pdf) uses the board after dividing lengths by the tile gcd, flooring the scaled pallet lengths, and shortening both walls to their greatest filling sums. For reduced tile sides $a<b$, write $r=W\bmod b$ and $t=H\bmod b$ on these compacted walls. Put $D_b=\min(rt,(b-r)(b-t))$. [effective.decide](effective.py) combines the earlier cases with the new width reduction. With `exhaustive=True` it decides every input with $WH-nab\le D_b+b$ and every count for $a\le6$. The equal-side case is elementary. The bound is $2^{2^{\mathrm{poly}(a)}}L^{O(1)}$ and exhaustive search can be impractical. The default can raise `SearchLimit`. Treat that as inconclusive. An input outside the supported cases can give `ValueError`. [six_maximum](effective.py) returns the count.
+
+```sh
+python3 -m unittest -v test_wall_words test_effective
+python3 audit_words.py
+python3 - <<'PY'
+from cyclic import verify_grids
+from effective import decide, six_maximum
+from wall_words import two_turns, word_core, word_grids
+
+board = 50, 31, 4, 7
+assert six_maximum(*board, exhaustive=True) == 55
+assert decide(*board, 55) and not decide(*board, 56)
+assert verify_grids(*board, 55, two_turns(*board))
+p = 2**900
+args = 22, 3*(11+10*p)+2, 15, 6, 7*(1+p)
+plan = word_core(*args)
+assert plan.flip and plan.excess == 1 and plan.core.removed_periods > p//2
+assert verify_grids(*args, word_grids(*args))
+PY
+```
+
+[The reduction](wall_words.py) applies to a unique filling sum with the indicated nonzero remainders and sufficient sample bounds. The returned core is equivalent for the specified count. This alone makes no assertion about the optimum at other counts. `restore_core` checks the reduced witness, restores completely tiled strips, transposes back if necessary, and checks against all five original integers. The reductions use the existing numerical period when it is the smaller bound. The new bound can be much larger than any practical test width. The search uses the proved ratio grid cap. For a smaller requested count, a singleton grid per retained tile also suffices.
+
+[The cell audit](audit_words.py) reads 8,002 selected words on 14 actual layouts. In one example it joins cuts to reduce eight width periods to five. The vertical period grows from 23 to 47 and returns to 23. Other examples exchange a vertical band with two horizontal groups. This replay checks every cell of the example join. Its return to the original height uses the specific row structure. The general return argument, the existence of a bounded record and the complexity bounds are mathematical proofs in the article.
+
+Three independent automated reviews covered the geometry, the application to all short sides through six, and the decision code. The geometric review led to naming the distinguished sample explicitly in the return argument. The second reader checked the sample inequalities by direct arithmetic and integer enumeration. Tests on the installed modules verify a restored witness, rejection of damaged witnesses, finite search exhaustion and the exact seven-grid family, including a tile side above 500 bits. [Lean coverage](lean/README.md#sampled-phase-words) includes the phase-word invariant and the separate exact family.
 
 ## Circle covers
 
@@ -595,15 +627,15 @@ Separate fresh-context automated reviews examined the geometry, group equation, 
 
 ## Contributions and review
 
-Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. This allocation of work applies to all seven papers in this directory. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
+Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. This allocation of work applies to all eight papers in this directory. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
 
 ## Rebuild the papers
 
-Each [circle-cover](turns-arxiv.tar.gz), [short-strip](four-heights-arxiv.tar.gz), [long-strip](long-strips-arxiv.tar.gz), [variable-long-side](bar-equality-arxiv.tar.gz), [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
+Each [sampled-word](wall-words-arxiv.tar.gz), [circle-cover](turns-arxiv.tar.gz), [short-strip](four-heights-arxiv.tar.gz), [long-strip](long-strips-arxiv.tar.gz), [variable-long-side](bar-equality-arxiv.tar.gz), [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
 
 ```sh
 set -e
-for paper in turns four-heights long-strips bar-equality short-three fixed-side pallet
+for paper in wall-words turns four-heights long-strips bar-equality short-three fixed-side pallet
 do
   out=$(mktemp -d)
   tar -xzf "$paper-arxiv.tar.gz" -C "$out"
@@ -618,4 +650,4 @@ do
 done
 ```
 
-All seven distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.
+All eight distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.
