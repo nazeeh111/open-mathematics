@@ -194,5 +194,27 @@ if __name__ == "__main__":
            "< ((L : ℚ)^q)^j", TYPE_ERROR)
     reject("FirstAcceptance.lean", "a ≤ i → i < b → w i = 0",
            "a ≤ i → i ≤ b → w i = 0", TYPE_ERROR)
+    reject("ExplainAcceptance.lean", "2^l * Walk.failure",
+           "2^(l+1) * Walk.failure", TYPE_ERROR)
+    reject("ExplainAcceptance.lean", "(4*2^d)",
+           "(3*2^d)", TYPE_ERROR)
+    reject("ExplainAcceptance.lean", "^(d+1-1-S.card)",
+           "^(d+1-2-S.card)", TYPE_ERROR)
+    reject("ExplainAcceptance.lean", "2^(2+t+S.card+T.card)",
+           "2^(1+t+S.card+T.card)", TYPE_ERROR)
+    reject("ExplainAcceptance.lean", "(U.misses S).card ≤ 2",
+           "(U.misses S).card ≤ 1", TYPE_ERROR)
+    reject("ExplainAcceptance.lean", "3 ≤ (V.misses S).card",
+           "4 ≤ (V.misses S).card", TYPE_ERROR)
+    reject("ExplainAcceptance.lean", "T.card < 2*t",
+           "T.card < t", TYPE_ERROR)
+    reject("ExplainAcceptance.lean", "x 0 < 2^b",
+           "x 0 ≤ 2^b", TYPE_ERROR)
+    reject("ExplainAcceptance.lean", "12*u ≤ V.card",
+           "11*u ≤ V.card", TYPE_ERROR)
+    reject("ExplainAcceptance.lean", "2^(3*t-t/16)",
+           "2^(3*t)", TYPE_ERROR)
+    reject("ExplainAcceptance.lean", "rows.card ≤ 85",
+           "rows.card ≤ 84", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
