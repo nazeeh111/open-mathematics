@@ -73,6 +73,8 @@ The [complementary-divisor theorem](problems/10-golay-pairs/energy170/energy170.
 
 The [rotation theorem](problems/10-golay-pairs/rotations/rotations.pdf) classifies all lengths attainable with exactly two exceptional parameters. At every length $85\cdot2^a$ the [two-pole argument](problems/10-golay-pairs/threepoles/threepoles.pdf) raises the required number of parameters with odd factors in their denominators to **four**. Some denominator contains a prime outside the length. [Checks and Lean scope](problems/10-golay-pairs/threepoles/)
 
+At 170 the [denominator bound](problems/10-golay-pairs/poles170/poles170.pdf) is **six**. The last two products, each with factors of weights five and seventeen, fail the required counts modulo seventeen. [Reproduction, independent checks and formal scope](problems/10-golay-pairs/poles170/)
+
 The [rank criterion](problems/10-golay-pairs/modthree/modthree.pdf) recovers two shorter binary pairs from a matrix of rank at most three over an odd field. At 170, at least eleven rotation parameters must remain nonzero modulo three.
 
 The [prefix Gram criterion](problems/10-golay-pairs/prefix/prefix.pdf) gives descent by 10, 20, 26 or 40 from a primitive reciprocal filter of effective degree at most 16. At 170, each orientation requires both effective degrees to reach 17 and at least one ordinary degree to reach 19. Two searches agree on [all 87 groups](problems/10-golay-pairs/prefix/records/pade.txt).
