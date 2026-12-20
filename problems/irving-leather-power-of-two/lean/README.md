@@ -158,3 +158,7 @@ In a fresh directory with the pinned mathlib library path, compile `Meeting`, `R
 ## Groups of eight
 
 [GroupThreshold](GroupThreshold.lean) derives the threshold equalities, invariance under the paired group changes and the one-step propagation from the strict blocking-pair predicate. [GroupCell](GroupCell.lean), [GroupRow](GroupRow.lean), [GroupColumn](GroupColumn.lean), [GroupMarked](GroupMarked.lean), [GroupOne](GroupOne.lean) and [GroupProduct](GroupProduct.lean) prove the scalar, row, column, product and overlap comparisons under the indicated numerical hypotheses. [GroupPacking](GroupPacking.lean) proves the disjoint replacement inequality at a fixed marking. The [build order and scope](../groups-verify.md#lean-4) distinguish the profile-level statements from numerical implications. The complete extremal theorem, including the use of the external computations, remains a written proof.
+
+## Directed extensions and the bound at sixteen
+
+[DirectedWindows](DirectedWindows.lean) proves the upper-set and end comparisons on selected chains. [DirectedFinish](DirectedFinish.lean) checks the numerical consequences of the four signed combinations and the last case split. See the [verification record](../extensions-verify.md#lean-4) for the build, the negative control and the distinction between formal lemmas and imported mathematical inputs. The unrestricted estimate of 433,339 is computer-assisted. The full conjecture and the exact unrestricted maximum at sixteen remain open.
