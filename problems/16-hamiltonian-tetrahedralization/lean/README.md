@@ -1,5 +1,20 @@
 # Cone duals and the moment-curve subfamily
 
+## Lifting heights and vertex transversals
+
+[PanelFlow.lean](PanelFlow.lean) proves the existence of a cut crossing from a positive edge under the two propagation implications and a strictly increasing coordinate. It proves the counting inequalities for ordered lists of ranks and lists of mixed disks, the endpoint arithmetic and the three-slot estimate at five marks. The graph traversal is stated for abstract vertices with natural number order indices.
+
+[HeightVariation.lean](geometry/HeightVariation.lean) proves a linear algebra lemma over the reals. If an allowed substitution can be detected by a common annihilator at every row, and no substitution can strictly enlarge the row span, then the original rows are independent. Adding a vector detected by the annihilator gives the dimension contradiction for a square system. The ratio formulation, cross-multiplied support comparison, bracket inequalities and a planar sector comparison are included.
+
+From this directory with Lean 4.19.0 and the [pinned mathlib](geometry/lakefile.toml) available, run
+
+```sh
+lean -s 40000 -j 1 PanelFlow.lean
+(cd geometry && lake env lean -s 40000 -j 1 HeightVariation.lean)
+```
+
+The recorded audit used Lean 4.19.0 and the same mathlib revision via `LEAN_PATH`. Direct compilation and downstream imports each checked 13 and 6 axiom reports, respectively. The only dependencies listed are drawn from `propext`, `Classical.choice` and `Quot.sound`. Neither file uses a placeholder or any problem-specific axiom. The conversion of geometry to ordered ranks and propagation, simultaneous genericity, the regular splice, the three-exit argument and the connection to the [integer example](../lifts/) are written or computational checks. See the [paper](../affine-lifts.pdf) for precise hypotheses.
+
 ## Opposite edges of hexagons
 
 [Paired36.lean](Paired36.lean) reads [forced.json](../pairs/forced.json). It checks the graph and label data, proves soundness of a finite search-tree checker and proves that every connected spanning two-factor hitting the four displayed pairs contains edge 18, the dual edge between nodes 9 and 10. Connectedness means meeting every proper nonempty cut. Eight explicit cuts suffice for the checked proof. The file also checks the two positive orders before splitting and three after splitting by adjacency and coverage.
