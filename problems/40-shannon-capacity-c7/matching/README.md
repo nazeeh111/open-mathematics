@@ -73,6 +73,18 @@ Use `--augmented` in all three commands for the first plan of the theorem. To re
 
 The [additional product checks](../audit/product_examples.py) expand all 12,236 words at node 171. The program checks its 74,853,730 internal pairs and the 1,293,455,324 pairs with node 85 using one bit per word. Changing the second factor of one product from node 7 to node 3 would allow a collision. The same program uses four actual partial words at node 202 to reconstruct 217 continuations at length 37. It checks their 23,436 pairs, including six that first differ after five common choices. Run `python3 -IB audit/product_examples.py` from the parent problem directory.
 
+### Unequal probabilities
+
+The [new numerical plan](biased-plan.json) uses the same physical addresses and product codes as Theorem 12.1. It expands eleven menus, adds 23 instructions and assigns the two phases probabilities $0.510355184922410$ and $0.489644815077590$. The exact weighted sums and the [independent polynomial check](../audit/multiplicity.py) agree at $3.258852129544913$. The table has 790 signatures and 88 balances. The [paper](main.pdf) in this revision stops at Theorem 12.1.
+
+From the problem directory use the following commands. The optional checkpoint in the last command binds a partial traversal to its inputs, expansion and program. Omit that option for a fresh replay.
+
+```sh
+python3 -IB matching/partition.py --biased --derive
+python3 -IB audit/multiplicity.py --biased
+python3 -IB audit/partition.py --biased --checkpoint biased.state
+```
+
 ### Comparing all nine split-pool plans
 
 Use Python 3.11 or later from the parent problem directory or the extracted `anc` directory. These commands require no network or numerical optimizer.

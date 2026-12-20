@@ -21,6 +21,21 @@ if not __debug__:
 # Expected results are pinned independently of each totals file.
 wide35 = [1, 2, 4, 4, 4, 4, 10, 11, 12, 12, 13, 14, 14, 15, 15, 15, 15]
 CASES = {
+    "biased": dict(
+        prior="recombined", cut=3258852129544913, delta=1271,
+        split=wide35 + [1, 1, 5, 6, 8, 9, 10, 11, 11],
+        supply=(51, 76), requests=(63, 126), physical=(103, 429),
+        left=[552, 506, 370, 506, 370], right=[430, 343, 263, 343, 259],
+        product=[
+            (1180, 2667), (1104, 2066), (759, 2415), (1104, 3172), (1122, 2415),
+            (1890, 2439), (1795, 1562), (1210, 2211), (1795, 2400), (1913, 2211),
+        ],
+        rows=790, total=32098880, repetitions=1769912,
+        errors=(88, 88), margin=794615379985, mistakes=(22, 78, 488), residues=(73617172, 832421477),
+        changes={(1, 0): 81, (2, 0): 7, (1, 2): 2}, bits=(1009, 4554, 5563), floor=(104386731676754496824231, (3, 6)),
+        norm="ab69fde8402a94c419c57bfbba6a078eff7441455e172e40c4c3682d48531771",
+        table="6c7b24ce286f91eb6f8800d06e6d7db767266c3ee58d57725802ca16988642df",
+    ),
     "recombined": dict(
         prior="augmented",
         cut=3258852129543642,
@@ -304,7 +319,7 @@ def read(stem):
 p = read(stem + "-plan")
 o = read(prior + "-plan")
 D, T, G, PROB = 10**30, p["numerator"], 10**45, 10**42
-unit = 10**15 if stem in ("phased", "augmented", "recombined") else 10**16
+unit = 10**15 if stem in ("phased", "augmented", "recombined", "biased") else 10**16
 assert T == CHECK["cut"] * unit
 assert T - o["numerator"] == CHECK["delta"] * unit
 assert all(o[k] == p[k] for k in ["order", "private", "closed", "quartets", "atoms"])
@@ -340,8 +355,20 @@ assert p["quartets"] == 2
 q = 18 + len(p["split"])
 for k in ("u", "x"):
     assert len(p[k]) == 2 * q and all(type(t) is int and t > 0 for t in p[k])
-if stem in ("phased", "augmented", "recombined"):
-    assert all(p[k] == o[k] for k in ("left", "tags", "policies", "split"))
+if stem in ("phased", "augmented", "recombined", "biased"):
+    if stem == "biased":
+        assert p.keys() == o.keys()
+        assert {k for k in p if p[k] != o[k]} == {"policies","phases","x","u","numerator"}
+        changes = []
+        for i, (a, b) in enumerate(zip(o["policies"], p["policies"], strict=True)):
+            assert [r[1:] for r in b[:len(a)]] == [r[1:] for r in a]
+            if len(b) != len(a):
+                changes.append((i, len(b)-len(a)))
+        assert changes == [(11,1),(12,1),(21,1),(30,1),(46,2),(47,1),(55,1),
+                           (92,5),(93,4),(97,1),(108,5)]
+        assert [n for n, row in p["phases"]] == [510355184922410,489644815077590]
+    else:
+        assert all(p[k] == o[k] for k in ("left", "tags", "policies", "split"))
 elif stem == "shared":
     # The update factors through the preceding policy labels. The three
     # former right-side policies 85, 86 and 87 now use the same request.
@@ -1033,12 +1060,12 @@ assert len(bad_sort) == 69 and (510, 511) in bad_sort
 
 # Expand each side and retain the pair (multiplicity, integer coefficient)
 # indexed by full ordered supply and the multiset of actual charged entries.
-def collapse(table, half=False):
+def collapse(table, numerator=1, denominator=1):
     out = defaultdict(lambda: [0, 0])
     for (s, t), poly in table.items():
         assert len(s) + len(t) <= 2 and all(supplies[k] for k in s)
         z = val(poly)
-        multiplier = (z >> int(half)) * G ** (2 - len(s) - len(t))
+        multiplier = (numerator * z // denominator) * G ** (2 - len(s) - len(t))
         axes = [supplies[x] for x in s] + [requests[x] for x in t]
         for choices in product(*axes):
             sig = tuple(x for _, x in choices[: len(s)])
@@ -1051,7 +1078,7 @@ def collapse(table, half=False):
 
 
 def combine_halves():
-    if stem not in ("phased", "augmented", "recombined"):
+    if stem not in ("phased", "augmented", "recombined", "biased"):
         assert "phases" not in p
         return [(collapse(left_table[i]), collapse(right_table[j])) for i, j in links]
 
@@ -1060,8 +1087,9 @@ def combine_halves():
     # from each conditional probability vector and the previously tested support.
     fixed_calls = {z: a for z, a in requests.items() if z[0] >= len(policy)}
     halves = []
+    denominator = sum(n for n, _ in p["phases"])
     for n, rows0 in p["phases"]:
-        assert type(n) is int and n == 1
+        assert type(n) is int and (n > 0 if stem == "biased" else n == 1)
         supplies.clear()
         requests.clear()
         requests.update(fixed_calls)
@@ -1080,9 +1108,9 @@ def combine_halves():
                         supplies[g, role].append((w0 * (G // PROB), 2 * (k - 1) + role))
                 else:
                     parse_call(g, w0, (j,), tuple(seq))
-        assert idx == len(rows0) == 41
+        assert idx == len(rows0) == (48 if stem == "biased" else 41)
         for i, j in links:
-            halves.append((collapse(left_table[i]), collapse(right_table[j], half=True)))
+            halves.append((collapse(left_table[i]), collapse(right_table[j], n, denominator)))
     return halves
 
 
@@ -1238,11 +1266,13 @@ S, U = usage()
 assert S == U and len(S) == 2 * q and min(S) > 0
 removed = sum(cuts.values())
 Z0 = sum(supply_mass.values())
+if stem == "biased":
+    assert (10**24 * removed) // Z0 == 1291109300
 if stem == "recombined":
     assert (10**24 * removed) // Z0 == 1471046978
 assert (
     removed * (10**16 if stem == "consolidated" else 10**15)
-    < (22 if stem == "augmented" else 17 if stem == "phased" else 2 if stem in ("consolidated", "partition", "recombined") else 1) * Z0
+    < (22 if stem == "augmented" else 17 if stem == "phased" else 2 if stem in ("consolidated", "partition", "recombined", "biased") else 1) * Z0
 )
 assert min(max_cut[k] // m for k, m in cuts.items()) == CHECK["margin"]
 Y = math.lcm(*C.values())

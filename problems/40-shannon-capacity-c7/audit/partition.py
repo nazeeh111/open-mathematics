@@ -13,6 +13,8 @@ import json
 from math import gcd, lcm, prod
 from pathlib import Path
 import sys
+from tempfile import NamedTemporaryFile
+import zlib
 
 if not __debug__:
     raise RuntimeError("assertions required")
@@ -91,12 +93,17 @@ CASES = {
 }
 
 
+CASES["biased"] = dict(CASES["recombined"], prior="recombined", units=3258852129544913,
+                       rows=790, cuts=90, count=32098880,
+                       least=(104386731676754496824231, (3, 6)))
+
+
 def physical_projection(plan, case):
     prior = p.load("matching/offers-plan")
     for key in ("closed", "atoms", "private", "order", "couplings", "quartets", "refinement"):
-        if key == "refinement" and case["prior"] in ("phased","augmented"):
+        if key == "refinement" and case["prior"] in ("phased","augmented","recombined"):
             assert plan[key] == p.base[key]
-        elif key == "couplings" and case["prior"] in ("refit","reroute","refined","shared","phased","augmented"):
+        elif key == "couplings" and case["prior"] in ("refit","reroute","refined","shared","phased","augmented","recombined"):
             expected = prior[key].copy()
             assert expected[43]["query"] == [2,1,49,7,9]
             expected[43] = dict(expected[43],query=[1,0,7,9,1,39])
@@ -232,7 +239,7 @@ def products(plan, case, tables, classes, aliases, rnd):
                    list(enumerate_side(tables[1][j], offers, asks, right)))
 
 
-def direct(plan, cuts, case):
+def direct(plan, cuts, case, checkpoint=None):
     tables, classes, aliases = physical_projection(plan, case)
     types = 2*(18+len(aliases))
     assert len(plan["x"]) == len(plan["u"]) == types
@@ -271,7 +278,32 @@ def direct(plan, cuts, case):
     kept = Counter()
     demand = {s:[0]*types for s in sigs}
     total = reduced = deleted = partial = repeated = 0
+    resume_at = 0
+    if checkpoint:
+        # The usual replay takes no checkpoint. A local working file binds
+        # the processed prefix to the exact alternative lists and proof data.
+        script = sha256(Path(__file__).read_bytes()).hexdigest()
+        prefix = sha256(json.dumps([script,plan,cuts,sides],separators=(",",":")).encode()).digest()
+        if checkpoint.is_file():
+            data = checkpoint.read_bytes()
+            if data[:32] != sha256(prefix+data[32:]).digest():
+                raise ValueError("changed expansion or damaged local checkpoint")
+            state = json.loads(zlib.decompress(data[32:]))
+            resume_at, total, reduced, deleted, partial, repeated, initial, pending, amounts = state
+            assert 0 < resume_at <= len(sides)
+            assert total == sum(len(c)*len(d) for c,d in sides[:resume_at])
+            assert len(amounts) == len(sigs)
+            for s, (mass, row) in zip(sigs, amounts, strict=True):
+                assert len(row) == types and mass >= 0 and min(row) >= 0
+                kept[s], demand[s] = mass, row
+            budget.clear()
+            for s, a, n in pending:
+                budget[tuple(s)][tuple(a)] = n
+            print("resume after", resume_at, "products", total, "choices", flush=True)
+            del state, amounts, data
     for ix, (left, right) in enumerate(sides):
+        if ix < resume_at:
+            continue
         assert all(not s for s,_,_ in right)
         print("outer", p.schemes[ix % len(p.schemes)], "product", len(left), len(right), flush=True)
         total += len(left)*len(right)
@@ -305,6 +337,15 @@ def direct(plan, cuts, case):
                 kept[s] += w
                 for j in charges:
                     row[j] += w
+        if checkpoint and ix+1 < len(sides):
+            pending = [(s,a,n) for s,h in budget.items() for a,n in h.items()]
+            state = [ix+1,total,reduced,deleted,partial,repeated,initial,pending,
+                     [(kept[s],demand[s]) for s in sigs]]
+            data = zlib.compress(json.dumps(state,separators=(",",":")).encode(),1)
+            with NamedTemporaryFile(dir=checkpoint.parent,delete=False) as out:
+                out.write(sha256(prefix+data).digest()+data)
+            Path(out.name).replace(checkpoint)
+            print("saved", ix+1, "products", total, "choices", flush=True)
     assert not any(budget.values()) and reduced == sum(n for s,t,n in cuts)
     assert all(v > 0 for v in kept.values())
     assert len(cuts) == case["cuts"] and total == case["count"]
@@ -376,6 +417,7 @@ def parameters(t, z, choices, case):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--checkpoint", type=Path, help="optional local file for resuming the expansion")
     parser.add_argument("--rows", type=Path, help="write the retained table to a new file")
     choice = parser.add_mutually_exclusive_group()
     choice.add_argument("--consolidated", action="store_true", help="use the first 35-pool plan")
@@ -386,6 +428,7 @@ def main():
     choice.add_argument("--phased", action="store_true", help="use the common draw for each copy")
     choice.add_argument("--augmented", action="store_true", help="change the nonprivate product codes")
     choice.add_argument("--recombined", action="store_true", help="use the recombined product codes")
+    choice.add_argument("--biased", action="store_true", help="check the expanded menus and unequal phases")
     args = parser.parse_args()
     stem = "shared" if args.shared else "refined" if args.refined else "reroute" if args.reroute else "refit" if args.refit else "consolidated" if args.consolidated else "partition"
     if args.phased:
@@ -394,10 +437,17 @@ def main():
         stem = "augmented"
     if args.recombined:
         stem = "recombined"
-    initialize(stem)
+    if args.biased:
+        stem = "biased"
+    initialize("recombined" if args.biased else stem)
     plan = p.load("matching/"+stem+"-plan")
     cuts = p.load("matching/"+stem+"-cuts")
-    rows, total, reduced = direct(plan, cuts, CASES[stem])
+    if args.biased:
+        previous = p.load("matching/recombined-plan")
+        assert plan.keys() == previous.keys()
+        assert {k for k in plan if plan[k]!=previous[k]} == {"policies","x","u","numerator","phases"}
+        assert [n for n,_ in plan["phases"]] == [510355184922410,489644815077590]
+    rows, total, reduced = direct(plan, cuts, CASES[stem], args.checkpoint)
     z = verify(plan, rows, total, reduced, stem)
     parameters(plan["numerator"], z, total, CASES[stem])
     data = (json.dumps(rows, separators=(",",":"))+"\n").encode()
