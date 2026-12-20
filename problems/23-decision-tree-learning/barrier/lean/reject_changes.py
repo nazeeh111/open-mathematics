@@ -250,5 +250,35 @@ if __name__ == "__main__":
            "/ trials I ≤ 1/512", TYPE_ERROR)
     reject("AnchorAcceptance.lean", "U.card < 6*d → cf f U = cf g U",
            "U.card < 5*d → cf f U = cf g U", TYPE_ERROR)
+    reject("FanAcceptance.lean", "= 9 * 3",
+           "= 9 * 2", TYPE_ERROR)
+    reject("FanAcceptance.lean", "= 4 * 3",
+           "= 5 * 3", TYPE_ERROR)
+    reject("FanAcceptance.lean", "= (c.choose k : ℝ)",
+           "= (c.choose k : ℝ) + 1", TYPE_ERROR)
+    reject("FanAcceptance.lean", "(2:ℝ)^q ≤ B^2",
+           "(3:ℝ)^q ≤ B^2", TYPE_ERROR)
+    reject("FanAcceptance.lean", "a ≤ q + w + if c = 0 then 1 else 0",
+           "a ≤ q + w", TYPE_ERROR)
+    reject("FanAcceptance.lean", "a ps.length q + w) ≤ N^2",
+           "a ps.length q + w + 1) ≤ N^2", TYPE_ERROR)
+    reject("FanAcceptance.lean", "q+1+a ≤ 5*weight",
+           "q+1+a ≤ 4*weight", TYPE_ERROR)
+    reject("FanAcceptance.lean", "(3/4:ℚ)^(3*",
+           "(3/4:ℚ)^(2*", TYPE_ERROR)
+    reject("FanAcceptance.lean", "≤ (t.leaves : ℝ)",
+           "< (t.leaves : ℝ)", TYPE_ERROR)
+    reject("FanAcceptance.lean", "stake a x n t ≤ scale I n",
+           "stake a x n t ≤ scale I n / 2", TYPE_ERROR)
+    reject("FanAcceptance.lean", "≤ 2^r * scale I n",
+           "≤ 1^r * scale I n", TYPE_ERROR)
+    reject("FanAcceptance.lean", "let n := 3*(1+10*k+m)",
+           "let n := 2*(1+10*k+m)", TYPE_ERROR)
+    reject("FanAcceptance.lean", "(trim n t).leaves ≤ 2^n",
+           "(trim n t).leaves ≤ 1^n", TYPE_ERROR)
+    reject("FanAcceptance.lean", "loss (trim n t) u ≤ (Fintype.card (Input I) : ℚ) * e",
+           "loss (trim n t) u ≤ (Fintype.card (Input I) : ℚ) * (e/2)", TYPE_ERROR)
+    reject("FanAcceptance.lean", "let d := 3*(1+10*k+m)",
+           "let d := 0*(1+10*k+m)", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
