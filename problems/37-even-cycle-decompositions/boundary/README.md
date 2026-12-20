@@ -15,9 +15,7 @@ The large-girth theorem gives a different sufficient condition. For example, eve
 
 The unrestricted question allows smaller cuts. In particular, it includes graphs with nontrivial cuts of size four or six. Even for larger cuts the sufficient bounds above can fail. The [33-vertex example](checks/graph33.json) attains equality in the square calculation and has a partition into ten simple even cycles.
 
-[Main source](paper.tex) · [Checks](checks/) · [Lean 4 coverage](lean/) · [Verification and credit](checks/record.md)
-
-The source is complete. Independent kernel replay and the visual check of the PDF are in progress.
+[Paper](paper.pdf) · [LaTeX archive](arxiv.tar.gz) · [Main source](paper.tex) · [Checks](checks/) · [Lean 4 coverage](lean/) · [Verification and credit](checks/record.md)
 
 ## Reproduction
 
