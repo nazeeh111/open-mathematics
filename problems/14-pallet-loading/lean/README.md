@@ -4,7 +4,7 @@ Run these commands in this directory with Lean 4.19.0 and Lake. The compiled
 cache is optional and avoids building the Mathlib imports locally.
 
 ```sh
-lake exe cache get Mathlib.Algebra.BigOperators.Fin Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Finset.Lattice.Fold Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Fintype.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Order.WellQuasiOrder Mathlib.Data.Int.Basic Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
+lake exe cache get Mathlib.Algebra.BigOperators.Fin Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Finset.Lattice.Fold Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Fintype.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Order.WellQuasiOrder Mathlib.Data.Int.Basic Mathlib.Data.Int.GCD Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Data.ZMod.Basic Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
 lake build
 ```
 
@@ -13,7 +13,7 @@ fails to launch with a `__DATA_CONST` error, run the cache tool through Lean:
 
 ```sh
 lake build +Cache.Main
-lake env lean --run .lake/packages/mathlib/Cache/Main.lean get Mathlib.Algebra.BigOperators.Fin Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Finset.Lattice.Fold Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Fintype.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Order.WellQuasiOrder Mathlib.Data.Int.Basic Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
+lake env lean --run .lake/packages/mathlib/Cache/Main.lean get Mathlib.Algebra.BigOperators.Fin Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Finset.Lattice.Fold Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Fintype.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Order.WellQuasiOrder Mathlib.Data.Int.Basic Mathlib.Data.Int.GCD Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Data.ZMod.Basic Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
 lake build
 ```
 
@@ -170,6 +170,17 @@ The extra height range in Section 5, the general parallel construction of Sectio
 
 Both files compile with warnings treated as errors. Their axiom reports list only `propext`, `Classical.choice` and `Quot.sound`. The two-band timetable and count formula, the hull and integer programming algorithms, implementation checks and running times are outside these Lean results.
 
+## Circle covers
+
+The new modules have separate conclusions. All use Lean 4.19.0, the pinned Mathlib revision and only `propext`, `Classical.choice` and `Quot.sound` in their printed axiom reports.
+
+- [ArcExample](ArcExample.lean) proves `PalletLoading.Arc.sharp`. For all $j,n\ge0$, a real packing on $(131+522j)\times148$ with independent orientations of $18\times29$ tiles exists exactly when $n\le36+148j$. The proof constructs the packing and uses probe columns for the exclusion. `Arc.original` covers a common scale and both floored wall lengths.
+- [CircleRoute](CircleRoute.lean) proves `PalletLoading.Circle.return_path`. A balance identity against integer potentials gives a return path using at most the given number of forward hops and at most one traversal of each exceptional unit link. [CircleCover](CircleCover.lean) proves `Circle.cover_bound` from the multiplicities of circular intervals. With an ordinary good position chosen as the cut it derives $D+vb+l\equiv r\pmod a$ for $v\le u$ and $l+r\le\lambda$.
+- [ColumnSlopes](ColumnSlopes.lean) proves `PalletLoading.Slopes.sample_bound`. It uses minima over the indicated index ranges, the column congruences and bounds, and the differences of two sample totals. It proves $(zL+k\tau)\mu\ge\tau(mL-kF)$ without assuming a formula for the determinant.
+- [HeightCases](HeightCases.lean) proves `PalletLoading.Height.height_cases`. With signed length $t$ coprime to $a\ge4$, $2\beta\ge a-2$, $\beta<m\le a$, $F>0$ and $a\mid F+mt$, either a split slope exists or residue one occurs by index $\beta$ for the opposite sign. If $m<a$, the latter branch gives the strict minimum or the two-gap arithmetic with one middle copy. `Height.bridge_cost` proves the phase and area identities for arbitrary multiplicities. This does not verify the geometry of the schedule.
+
+These general lemmas are stated for abstract intervals or integer arrays. Except for the explicit family, the derivation from a packing, the other lemmas, the height theorem, the indexed algorithms and complexity bounds have written proofs in the [paper](../turns.pdf). Lean does not verify the Python implementation.
+
 ## Direct checks
 
 Run the direct admission checks after the default build.
@@ -188,7 +199,7 @@ lake env lean -DwarningAsError=true ThreeSquares.lean
 lake env lean -DwarningAsError=true FrameLarge.lean
 lake env lean -DwarningAsError=true SamplePeaks.lean
 lake env lean -DwarningAsError=true TwoBandExample.lean
-for mod in SignedGeometry SignedBoxes SignedPeriod SignedEquality BarProgression LowVacancy NineGrids BandAcceptance
+for mod in ArcExample CircleRoute CircleCover ColumnSlopes HeightCases SignedGeometry SignedBoxes SignedPeriod SignedEquality BarProgression LowVacancy NineGrids BandAcceptance
 do
   lake env lean -DwarningAsError=true "$mod.lean" || exit 1
 done

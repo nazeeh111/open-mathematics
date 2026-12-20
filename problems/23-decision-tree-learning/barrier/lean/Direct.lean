@@ -24,3 +24,7 @@ import Direct.WeakFlat
 import Direct.WeakPacking
 import Direct.BandPrice
 import Direct.PeakExit
+import Direct.FirstAlgebra
+import Direct.FirstFill
+import Direct.FirstDecoder
+import Direct.FirstMinor

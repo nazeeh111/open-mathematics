@@ -146,3 +146,11 @@ This checks the finite witness in a list model. It does not transfer that model 
 ## Crossing layers
 
 In a fresh directory with the pinned mathlib library path, compile `Meeting`, `ReachHoles`, `CrossingReach`, `CrossingSums`, `BridgePrice` and `BridgeThreshold` in that order. [Build commands and checks](../bridges-verify.md#lean-4) give the exact scope. The proofs include the implication from three or fewer missing partnerships to at most one missing connection per row or column, propagation through a layer whose events meet both halves, the two separate subset sums, and the arithmetic for the induction over powers of two. They do not formalize the finite transfer computation or the complete upper bound for this class.
+
+## Crossings with idle participants
+
+[The partial-crossing checks](../separators-verify.md#lean-4) use `CrossingSums`, `Separator`, `SeparatorIdeals` and `SeparatorBounds` in this order. They identify the pairs of filters over a prescribed choice of crossing events, separate the two sides by sums of squares and verify the local identities, the final charge for proper subsets and the scalar implications of the price ranges. The computations on eight lines and the passage from profiles to the stated upper bound are outside these formal proofs.
+
+## Maximal orders under increasing injections
+
+[IdealInjection](IdealInjection.lean), [CutRigidity](CutRigidity.lean) and [SwapSeparation](SwapSeparation.lean) prove a rigidity criterion for maps of ideal orders, ending with `IrvingLeather.Maximal.Word.rigid_target`. The [proof scope and reproduction commands](../embeddings-verify.md#lean-4) specify the conditions on a nonreturning word of swaps and its full antichains. The examples, asymptotic estimates and correspondence from stable profiles to ideal orders use the written proof.

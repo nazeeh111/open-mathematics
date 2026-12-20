@@ -1,0 +1,2274 @@
+\documentclass[11pt,reqno]{amsart}
+\PassOptionsToPackage{update=false}{epstopdf}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Circle covers and width reductions for pallet loading},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\res}[2]{\langle #1\rangle_{#2}}
+\newcommand{\opt}{\operatorname{Opt}}
+\newcommand{\pp}{\operatorname{poly}}
+\setlength{\emergencystretch}{1.6em}
+\raggedbottom
+\allowdisplaybreaks[2]
+\title[Circle covers for pallet loading]{Circle covers and width reductions for pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15}
+\keywords{Pallet loading, orthogonal packing, binary encoding,
+fixed-parameter algorithms}
+\date{}
+\begin{document}
+\begin{abstract}
+We consider the maximum number of congruent axis-parallel rectangles
+that fit in a rectangular pallet, allowing quarter turns. After
+normalization let the tile sides be \(a<b\), and write the shorter
+compacted pallet side as \(H=\alpha a+\beta b\) with \(0\le\alpha<b\).
+We give a uniform fixed-parameter algorithm in \(a\) if
+\(\beta=0\), \(\alpha a<(\beta+2)b\) or \(2\beta\ge a-2\).
+In particular the result applies to every
+\(H\ge\lfloor3(a-1)/2\rfloor b\)
+and every height with more than one filling sum.
+We derive lower bounds on waste by counting projections on a
+circle, and match them on long pallets up to a possible one-tile
+decision with a full sample of rows. In a class of heights near a multiple of the longer side
+we shorten the width by joining columns after changing the two
+horizontal lengths independently. The general question of
+polynomial-size certificates remains open.
+\end{abstract}
+\maketitle
+
+\section{The decision question}
+
+Problem~55 of the Open Problems Project \cite{TOPP} asks whether
+a rectangular pallet of dimensions \(A,B\) admits \(n\) identical
+rectangles of sides \(u,v\). One may translate by real vectors
+and independently interchange the two tile sides. All sides are
+parallel to the pallet axes and interiors must be disjoint.
+All five inputs are positive integers in binary, of total bit
+length \(L\). In particular \(n\) can be exponential in \(L\).
+Membership in \(\mathsf{NP}\) remains open \cite{Marenco}.
+
+Divide the lengths by \(\gcd(u,v)\), floor the two pallet
+dimensions and write \(a\le b\) for the reduced tile lengths.
+This preserves the attainable counts. After division floor
+both lower coordinates of every tile. Since the widths and
+heights are integral, every true separation and wall inequality
+is preserved. Conversely, rescale the integral layout. We use
+half-open rectangles with integral endpoints, and index unit
+rows and columns from zero.
+
+A \emph{filling sum} is a nonnegative integer combination of
+\(a,b\). Compact both dimensions to the greatest filling sums they
+admit, and call the results \(W,H\), usually with \(W\ge H\).
+For each pair of tiles choose one true separation on one axis.
+On that axis use an edge from the earlier to the later tile,
+of length equal to the earlier tile's size in that direction.
+Each axis has an acyclic graph. Replace every lower coordinate
+by the longest path length ending there, allowing the empty path.
+These coordinates preserve the separations, only decrease,
+and give upper coordinates that are filling sums. This proves
+the compaction rule. It uses polynomial bit time by two-variable
+integer optimization \cite{Lenstra}. A zero wall excludes all
+positive counts.
+
+Put \(p=ab\). A \emph{grid} is a rectangular array of gapless
+copies in a single orientation. A list of grids certifies an
+attainable count by containment of the boxes, pairwise interior
+disjointness and the sum of the products of the grid multiplicities.
+One may discard any surplus. Let \(\opt(W,H;a,b)\) be the maximum
+tile count. Write \(\res{x}m\) for the least nonnegative residue
+of \(x\) modulo \(m\), and \(\|x\|_m\) for the distance to the
+nearest multiple of \(m\).
+
+\begin{theorem}\label{main}
+Write the compacted height as
+\[
+          H=\alpha a+\beta b,\qquad 0\le\alpha<b,\qquad
+          \beta\ge0,\qquad U=\alpha a .
+\]
+For \(W\ge H\), if any of
+\[
+       \beta=0,\qquad U<(\beta+2)b,\qquad 2\beta\ge a-2
+\]
+holds, an optimum
+can be computed in
+\[
+                   2^{2^{\pp(a)}} L^{O(1)}
+\]
+bit operations. Some optimum uses at most \(2^{\pp(a)}\) grids,
+with an effective bound.
+This includes all heights
+\[
+             H\ge\lfloor3(a-1)/2\rfloor b
+\]
+and all heights with at least two distinct filling sums.
+\end{theorem}
+
+The coefficients in the theorem exist by reducing the coefficient
+of \(a\) modulo \(b\). They are unique with the indicated bounds.
+Nonuniqueness without the bounds is equivalent to \(\beta\ge a\).
+The height assertion follows from \(H<(\beta+a)b\) and
+\(a+\lceil(a-2)/2\rceil-1=\lfloor3(a-1)/2\rfloor\).
+
+A qualitative finite-basis argument \cite{Basis} gives a
+polynomial-time algorithm for each fixed short side, with no
+explicit procedure to find all the finite lists. Earlier uniform
+results include the ratio bound \cite{Uniform}, a test at equality
+with a bar bound and an algorithm away from multiples of \(b\)
+\cite{Equality}, and decisions on sufficiently long strips
+\cite{Sharp,Four}. Here the parameter dependence is effective
+also for the indicated compacted heights arbitrarily close to
+multiples of \(b\). Both walls may be exponentially large.
+We give bit-polynomial decisions on subsets by arithmetic
+alone, with direct access to the grids in their certificates.
+
+\subsection{Samples and loss}
+
+Call a tile of width \(b\) horizontal, one of height \(b\)
+vertical. Assume \(1<a<b\) and \(W,H\ge b\) unless stated otherwise.
+A column sample of residue \(i\) consists of all columns
+\(x\equiv i\bmod b\). Use the same convention for rows.
+Loss or waste means the uncovered area.
+For \(s\in\{1,-1\}\) write
+\[
+ W=Qb+sD,\qquad H=Sb+sF,\qquad 0\le D,F<b,\qquad m=S-\beta .
+\]
+Thus \(U=mb+sF\). For \(D,F>0\) the other sign gives
+\((b-D)(b-F)=DF+b(b-D-F)\).
+An ordinary sample has size \(Q\) or \(S\), respectively.
+The other samples are called special. The loss is at least
+the smaller product, taking zero if a remainder vanishes
+\cite{Barnes}. Indeed the vacancy counts at pairs of residues
+have the form
+\[
+                d_i f_j+c_i+r_j ,
+\]
+where \(d_i,f_j\) indicate special samples and the addends
+are integral. The board gives \((Q+sd_i)(S+sf_j)\) cells,
+each horizontal tile subtracts a function of \(j\) alone,
+and each vertical tile a function of \(i\) alone.
+Normalize \(\min c_i=0\). Either all addends are nonnegative,
+or some \(r_j=-1\), in which case every zero of \(c_i\)
+is special. Replace the product of indicators by that of
+their complements and the addends by \(c_i+d_i-1,r_j+f_j\).
+This proves the bound and also shows that strict equality
+with a strictly smaller product forces all ordinary samples
+for that sign to be full.
+
+The quantity \(\ell=\res ba\) will occur in both the upper
+and lower bounds, with \(d=\lfloor b/a\rfloor\).
+We first give obstructions applying at every width \(W\ge b\).
+The constructions and the proof of Theorem~\ref{main} follow.
+
+\section{Intervals on two circles}\label{sec:winding}
+
+We first describe two ways of extracting information from projections
+of tiles. A circle of integral length has unit positions indexed
+cyclically from zero. All arcs have integral endpoints. Multiplicity
+counts each visit separately.
+
+\begin{lemma}\label{lem:winding}
+Let \(b=da+\ell,\ 0<\ell<a<b,\ 0\le D<b\).
+Suppose a multiset of intervals of length \(a\) on the
+circle of length \(b\) has multiplicity \(u+[i<D]\)
+at every position \(i\) apart from at most \(\lambda\) exceptions.
+Here \(u,\lambda\) are nonnegative integers and brackets denote
+indicators. Suppose some \(i\ge D\) is nonexceptional.
+There is an integer \(v\in[0,u]\) with
+\[
+                     \|D+vb\|_a\le\lambda .
+\]
+If \(mb+F\) is a multiple of \(a\), with integers \(m>0,\ F\ge0\),
+there is an integer \(v'\in[0,m)\) with \(v'\le u\) and
+\(v'F+\|D+v'b\|_a\le uF+\lambda\).
+\end{lemma}
+
+\begin{proof}
+Unroll one turn starting at a nonexceptional position outside
+the marked interval of length \(D\).
+Let \(M\) be the number of interval starts. The \(u\) intervals
+at the initial position have remaining lengths
+\(j_1,\ldots,j_u\in[1,a]\). For each residue \(z\) modulo \(a\),
+count total coverage at positions of that residue in the turn.
+Counting whole intervals starting in the turn would give \(M\).
+For each \(j_h\) replace the contribution of \([b,b+j_h)\)
+by that of \([0,j_h)\). The correction on the circle of length
+\(a\) is
+\[
+ [z\in[0,j_h)]-[z\in[\ell,\ell+j_h)]
+   =[z\in[0,\ell)]-[z\in[j_h,j_h+\ell)] .
+\]
+All cyclic intervals use their indicated lengths. The formula
+includes a start at zero, with \(j_h=a\).
+The baseline \(u\) contributes \(ud+u[z\in[0,\ell)]\).
+On this shorter circle consider the \(u+1\) arcs
+\[
+  [j_h,j_h+\ell)\quad(1\le h\le u),\qquad [x,x+r),
+      \qquad r=\res Da ,
+\]
+where \(x\) is the start of the marked interval, reduced
+modulo \(a\). The calculation shows that their combined multiplicity
+is the constant \(M-ud-\lfloor D/a\rfloor\), except possibly at
+residues of the original exceptions.
+
+Use the \(a\) integer endpoints as vertices and each arc as a
+directed edge from its start to its end, retaining loops.
+The outgoing degree minus the incoming degree at \(z\) is
+the change in multiplicity from the preceding unit position.
+Identify the endpoints of each exceptional unit interval.
+The resulting directed multigraph is balanced.
+Indeed the sum of the changes over an identified component
+telescopes between two good positions, or over the whole circle.
+Each edge of a balanced finite directed multigraph belongs to a
+simple directed cycle. Take one through the length-\(r\) edge
+and let \(v\) be its number of other edges. At each visited
+vertex, join the arriving endpoint to the departing one along
+identified unit intervals, using either direction as necessary.
+No vertex is used twice, so these connections have total absolute
+length at most \(\lambda\). The closed walk on the circle has
+signed length a multiple of \(a\), proving the first assertion.
+For the second take \(v'=\res vm\).
+Removing each \(m\) from \(v\) can increase the distance by at
+most \(F\), while saving \(mF\) in the linear term.
+\end{proof}
+
+\begin{lemma}\label{lem:path}
+Mark some columns of a board good. Among the good columns specify
+some as peaks. Let \(V(x)\) be the number of vertical tiles in
+column \(x\). Take a maximal nonempty block of peaks consecutive
+in good-column order, and call them \(x_1<\cdots<x_n\).
+Denote the values of \(V\) at its two neighboring good columns
+by \(L,R\), using zero for an absent neighbor.
+Suppose that for each such block
+\[
+ V(x_1)-\sum_{i=2}^n\max(0,V(x_{i-1})-V(x_i))>L+R.
+\]
+Then one can select vertical tiles whose horizontal projections
+cover each good peak once and each other good column zero times.
+\end{lemma}
+\begin{proof}
+Within one block declare 0 reachable. From a reachable \(i\)
+one can reach \(j>i\) if some vertical tile meets exactly
+\(x_{i+1},\ldots,x_j\) among all good columns.
+If \(n\) is unreachable, write \(r_i\) for the indicator of
+reachability. Weight \(x_i\) by \(r_{i-1}-r_i\).
+A tile meeting a nonempty consecutive segment of this block
+contributes at most one, and contributes at most zero unless
+it also meets a neighboring good column. The weighted sum of
+\(V\) is thus at most \(L+R\). But summing by parts gives
+\[
+ V(x_1)+\sum_{i=1}^{n-1}r_i(V(x_{i+1})-V(x_i))>L+R.
+\]
+A path to \(n\) therefore gives the desired selection.
+Chosen tiles for distinct blocks cannot coincide.
+\end{proof}
+
+\section{Columns near a multiple of the long side}\label{sec:base}
+
+Take a height \(H=U+\beta b\) with \(U=\alpha a\),
+\(0<\alpha<b,\ 0<\beta<a\).
+All decomposition parameters are integral.
+Set \(C=b-D\) and suppose
+\[
+ \beta<m<a,\quad U=mb+sF,\quad 0<F<a,\quad
+ W=Qb+sD\ge b,\quad 0\le D<b .
+\]
+We assume in this section the strict minimum condition
+\begin{equation}\label{eq:min}
+      F=\res{-sm\ell}a<\res{-sj\ell}a\qquad(1\le j<m).
+\end{equation}
+Write \(N=U/a\), \(r=m-\beta\) and put
+\[
+ \tau=\min_{1\le j<m}\res{s j\ell}a,\qquad
+ \tau=\res{s z\ell}a,\quad 1\le z<m,\qquad h=m-z .
+\]
+
+\begin{lemma}\label{lem:adjacent}
+One has
+\[
+      m\tau+zF=a,\qquad zN-mR=s,\qquad R=(zb-s\tau)/a.
+\]
+If \(g,t\) are integers with \(-m<g\le m,\ t\ge0\),
+\(t+gb\equiv0\bmod a\) and \(g<m\) when \(s=-1\), then
+there are nonnegative integers \(A,J\) with
+\[
+                s g=mA-zJ,\qquad t=FA+\tau J .
+\]
+\end{lemma}
+
+\begin{proof}
+First \(m,N\) are coprime, since a common divisor greater
+than one would give a smaller positive residue by dividing
+\(aN-mb=sF\). Take \(1\le z'<m\) with \(z'N\equiv s\bmod m\)
+and let \(R_0=(z'N-s)/m\). Then
+\(s(z'b-aR_0)=(a-z'F)/m\). This is nonzero, and if negative
+its absolute value would be less than \(F\), again impossible.
+For any \(1\le j<m\) put \(q_j=\res{s j b}a\).
+Then \(m q_j+jF\) is a positive multiple \(v a\), where
+\(v\equiv sjN\bmod m\). Thus \(j\equiv v z'\bmod m\),
+\(j\le v z'\) and \(q_j\ge v(a-z'F)/m\).
+This proves the identities.
+Take \(A=(s\tau g+zt)/a,\ J=(mt-sFg)/a\).
+Both are integral by congruence.
+Since \(m\tau<a\), one has \(A>-1\).
+For \(s g\le0\) clearly \(J\ge0\), and for \(s g>0\)
+condition~\eqref{eq:min} gives \(t\ge F\), so \(J\ge0\).
+\end{proof}
+
+\subsection{Sample sums}
+
+For each column \(x\), let \(V(x)\) and \(B(x)\) be the numbers
+of vertical and horizontal tiles there, \(g_x=V(x)-\beta\)
+and \(t_x\) its loss. For \(0\le i<b\) let \(d_i\) indicate
+the special column samples. Write \(G_i,K_i\) for the sums
+of \(g_x,t_x\) on the column sample of residue \(i\).
+The total horizontal count \(X\) gives
+\(K_i=(Q+s d_i)U-aX-bG_i\).
+Define
+\[
+ G=\max_i (G_i-smd_i),\quad \lambda_i=G+smd_i-G_i,\quad
+ \mu=QU-aX-bG,\quad \lambda=\sum_i\lambda_i.
+\]
+The loss has form \(DF+be\), with
+\begin{equation}\label{eq:sample}
+  G_i=G+smd_i-\lambda_i,\qquad
+  K_i=\mu+Fd_i+b\lambda_i,\qquad e=\mu+\lambda .
+\end{equation}
+Call a sample clean when \(\lambda_i=0\), and every column
+of a clean sample good. At least one sample is clean.
+Suppose \(e<C-F\). Some ordinary sample is clean since
+otherwise \(\mu\ge-F,\ \lambda\ge C\). Thus \(\mu\ge0\).
+If \(\lambda=0\), there is a full ordinary row sample.
+Indeed \(K_i-Fd_i\) is constant, so the column addends
+in the vacancy table are constant. Absorb them into the row
+addends. These are nonnegative by an ordinary column and have
+sum \(\mu\le e<b-F\).
+If \(e<D\), some special sample is also clean.
+
+Apply Lemma~\ref{lem:adjacent} at each column, since
+\(t_x+g_x b=U-a B(x)\) and \(-\beta\le g_x\le m\), with
+\(g_x\le m-1\) for \(s=-1\).
+Write \(A_x,J_x\) for the two coefficients. Then
+\[
+            B(x)=N(1-s A_x)+sR J_x .
+\]
+On clean samples the corresponding coefficient sums are
+\(u+d_i,v\) for fixed nonnegative integers \(u,v\), by
+inverting the equations for \(G_i,K_i\).
+In particular \(\mu=uF+v\tau\).
+We also use the physical order of the columns. Define
+\[
+             P(x)=\sum_{l\ge0,\ x-lb\ge0}B(x-lb).
+\]
+This counts horizontal tiles with left endpoint at most \(x\).
+If \(x<y,\ y-x<b\), all those starting in \((x,y]\)
+cover \(y\). In particular
+\begin{equation}\label{eq:start}
+   \max(0,B(y)-B(x))\le P(y)-P(x)\le B(y).
+\end{equation}
+Successive good columns are less than \(b\) apart since
+\(\lambda\le e<b-F\).
+
+\subsection{The positive sign}
+
+When \(\min(z,h)\le\beta\), use one applicable row in the table
+\begin{equation}\label{eq:ct}
+\begin{array}{c|cc}
+ \text{condition}&c& T\\\hline
+ z\le\beta &\lceil r/z\rceil & c\tau\\
+ h\le\beta &\lceil r/h\rceil & c(F+\tau)-F .
+\end{array}
+\end{equation}
+When both are applicable they give \(c=1,\ T=\tau\).
+In particular some row is available if \(m\le2\beta\).
+
+\begin{theorem}\label{th:forward}
+Assume \eqref{eq:min}, \(s=1\), and \(\min(z,h)\le\beta\).
+Every packing has loss at least \(DF+bL_0\), where
+\[
+ L_0=\min\left\{C-F,\ T,\
+             \min_{0\le w<m}\big(wF+\|D+wb\|_a\big)\right\}.
+\]
+If its loss is \(DF+be\) with \(e\le T,\ e<C-F\),
+then either some ordinary row sample is full or there is
+a \(w\in[0,m)\) with \(wF<e\) and
+\(e\ge wF+\|D+wb\|_a\).
+\end{theorem}
+
+\begin{proof}
+It suffices to consider \(e\le T,\ e<C-F\).
+First suppose \(\mu<T\), permitting \(\lambda=0\).
+For a good column \(x\) write \(j(x)\) for the prefix
+sum of \(J\) in its sample up to and including \(x\).
+Thus \(J_x\le j(x)\le v\).
+
+\emph{Case \(z\le\beta\).}
+We have \(v<c\), so \(zv<r\) and \(vR<N\).
+Every good column has \(A_x=0\) or \(1\), by \(g_x\le m\).
+Mark those with \(A_x=1\) as peaks. A good nonpeak has
+\(V(x)\le\beta\), and a peak has
+\[
+             V(x)=\beta+m-z J_x,\qquad B(x)=R J_x .
+\]
+We have \(P(x)\equiv R j(x)\pmod N\).
+On consecutive good peaks \(x,y\) of a block as in
+Lemma~\ref{lem:path} one has
+\[
+                   P(y)-P(x)=R(j(y)-j(x)).
+\]
+Indeed adding \(N\) or more to the right gives at least
+\(N-vR+R J_y> B(y)\), and subtracting \(N\)
+makes it negative. Hence \(j\) is nondecreasing on the
+block, and each increase of \(J_x\) is bounded by the
+corresponding increase of \(j\), by \eqref{eq:start}.
+The first \(J\) plus all its positive variations is at most
+\(v\). Consequently the left side in Lemma~\ref{lem:path}
+is at least \(\beta+m-zv>2\beta\).
+The selection given by the lemma has multiplicity \(u+d_i\)
+on the good residues after projection modulo \(b\).
+
+\emph{Case \(z>\beta,\ h\le\beta\).}
+Write \(g_x=m(A_x-J_x)+hJ_x\).
+In an ordinary clean sample one has \(A_x\ge J_x\).
+Otherwise with \(i=J_x-A_x\ge1\) the bound
+\(g_x\ge-\beta\) would give \(J_x\ge c+i-1\)
+and \(t_x=J_x(F+\tau)-iF\ge T\).
+It follows that \(u\ge v\) and
+\(v(F+\tau)\le\mu<T\), so \(v<c,\ hv<r\).
+This same bound on \(J_x\) now excludes \(A_x<J_x\)
+in every clean sample.
+The only good columns with \(A_x>J_x\) have \(A_x=1,J_x=0\)
+and \(g_x=m\). Mark these as peaks. Their horizontal count
+is zero. Elsewhere on good samples,
+\[
+          V(x)=\beta+hJ_x,\qquad B(x)=N-R'J_x,\qquad R'=N-R.
+\]
+Here \(mR'-hN=1\), in particular \(\gcd(R',N)=1\).
+Also \(2v<N\). For \(h\ge2\) this follows from \(hv<r\)
+and \(N\ge m\), and for \(h=1\) use
+\(R'=(b+F+\tau)/a\ge2,\ N=mR'-1\).
+
+In the same prefix notation \(P(x)\equiv-R'j(x)\pmod N\).
+Between the good column just before a peak block and the last
+peak, \(P\) stays constant by \eqref{eq:start}.
+If there are good neighbors \(x,y\) on both sides,
+the last step to \(y\) increases \(P\) by precisely
+\(B(y)=N-R'J_y\), by the same inequality.
+Thus \(j(x)+J_y\equiv j(y)\bmod N\).
+All quantities being between zero and \(2v<N\), we get
+\(J_x+J_y\le v\).
+The same bound on the sum holds with an absent neighbor counted
+as zero. Hence the boundary contribution is at most
+\(2\beta+hv<\beta+m\). The peaks all have
+\(V=\beta+m\), and Lemma~\ref{lem:path} applies again.
+The projected multiplicities are \(u-v+d_i\) at the good residues.
+
+In both cases the baseline of the selection is at most \(u\).
+By Lemma~\ref{lem:winding} there is a \(w<m\) with
+\(w\le u\) and
+\[
+             wF+\|D+wb\|_a\le uF+\lambda\le e .
+\]
+For \(\lambda>0\) this has \(wF<e\).
+Finally, if \(\mu\ge T\), then \(e=T,\lambda=0\), so the
+earlier argument for full samples applies.
+\end{proof}
+
+\subsection{A short interval obstruction}
+
+The next example uses the same interval observation even when
+the board is too short for a long-strip construction. We include
+a direct proof to compare with the formal verification.
+
+\begin{proposition}\label{prop:arc}
+For every \(j\ge0\),
+\[
+       \opt(131+522j,148;18,29)=36+148j .
+\]
+\end{proposition}
+\begin{proof}
+At width 131 use a \(58\times144\) grid of 16 horizontal tiles
+beside a \(72\times145\) grid of 20 vertical ones.
+A strip of width \(522j\) takes horizontal tiles to height
+90 and vertical tiles in the other 58 units.
+
+For the upper bound, Theorem~\ref{th:forward} applies with
+\(\beta=2,\ m=3,\ F=3,\ D=15,\ \tau=4\).
+Here \(L_0=3\), whereas the next tile would leave
+\(74=45+29\) cells vacant.
+We give the direct argument as well. Suppose there were
+\(X+Y=37+148j\) tiles, with \(X\) horizontal.
+On one column let their counts be \(h,v\). From
+\(18h+29v\le148\) one gets
+\[
+                3h+5v\le25,\qquad 2h+3v\le16 .
+\]
+There are 14 low samples with \(4+18j\) columns and 15 high
+samples with \(5+18j\). A sample with \(q\) columns meets
+all \(X\) exactly once. Its sum of vertical counts is at most
+\[
+             \min\left(\fl{(25q-3X)/5},\fl{(16q-2X)/3}\right).
+\]
+Summing the inequalities without flooring, the required
+\(18Y\) vertical incidences give \(19\le X-90j\le24\).
+For these six values the sums of the floored bounds minus
+\(18Y\) are respectively \(-17,1,-10,-21,-3,-14\).
+Thus \(X=20+90j\), and at most one sample misses its bound.
+The low and high bounds are now \(8+36j\) and \(13+36j\).
+
+A low sample attaining its bound has \(3h+5v=25\) in every
+column, whence \(v\ge2\), and by the sum \(v=2\) throughout.
+In each pair of residues \(\{27,28\},\{15,16\}\) choose one
+such sample. Every vertical tile meeting a high column must
+reach the preceding or following chosen column since the distance
+between them is at most 18. In the first period the right one
+alone suffices. A probe outside the right wall sees zero tiles.
+Thus \(v\le4\) at every high column. This strengthens the bound
+there to \(h+2v\le9\), so every high sample has at most
+\(12+36j\) vertical incidences, a contradiction.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.26cm,y=.39cm,>=stealth, font=\small]
+\fill[black!10] (0,0) rectangle (15,1);
+\fill[black!30] (-2,0) rectangle (0,1);
+\fill[black!30] (15,0) rectangle (17,1);
+\draw (-4,0) rectangle (20,1);
+\foreach \x in {-3,...,19} \draw[thin] (\x,0) -- (\x,1);
+\foreach \x in {-1.5,16.5} {
+ \draw[thick] (\x,-.4) -- (\x,3.2);
+ \fill (\x,.5) circle (2pt);
+}
+\draw[thick] (-2,1.45) rectangle (16,2.05);
+\draw[thick] (-1,2.45) rectangle (17,3.05);
+\node at (7.5,-.65) {15 high columns};
+\node[anchor=east] at (-2.5,2.55) {width 18};
+\node[anchor=west] at (18,2.5) {width 18};
+\node at (-2.2,-.83) {\(27,28\)};
+\node at (17.6,-.83) {\(15,16\)};
+\end{tikzpicture}
+\caption{Two intervals meeting the high columns. The probes
+shown are as far apart as possible. Even at this separation
+a tile cannot avoid both.}
+\label{fig:probe}
+\end{figure}
+
+At \(j=2\) the joint sample bounds of \cite{Four} alone permit
+the excluded count 333. In the notation of that test the
+following table gives a witness, with the pairs ordered by
+increasing sample size.
+\[
+\begin{array}{c|rr|rr|rr}
+ \text{modulus}&X_m&Y_m&U_0&U_1&V_0&V_1\\\hline
+ 29&200&133&80&85&120&160\\
+ 18&133&200&320&328&200&265
+\end{array}
+\]
+For example, the first row uses column sample sizes \(40,41\)
+and row sizes \(5,6\). The second uses \(65,66\) and \(8,9\).
+The capacity and intersection inequalities are direct
+substitutions. To check the four convex hull constraints in
+each row, use the following pairs of feasible one-line vectors
+bracketing the given average. The two lines for each modulus
+refer to columns and rows respectively.
+\[
+\begin{array}{c|cc}
+29 & (0,5),(5,2)& (0,5),(5,2)\\
+   & (25,25),(33,20)& (0,40),(25,25)\\[1pt]
+18 & (2,5),(5,0)&(2,5),(3,3)\\
+   & (0,65),(25,25)& (0,65),(25,25)
+\end{array}
+\]
+Linear interpolation at the first coordinate gives at least
+the required second coordinate, and the hull is downward closed.
+Thus using the actual spans of the intervals adds information.
+
+\section{A deficit on the final part of the circle}\label{sec:negative}
+
+We give the corresponding test for the negative sign. One of
+the cases requires a second cover calculation. Put
+\(C=b-D\) and \(\ell=\res ba\) as before.
+
+\begin{lemma}\label{lem:deficit}
+Suppose intervals of length \(a<b\) on the circle of length
+\(b\) have multiplicity \(f\). Outside at most \(\lambda\) exceptional
+unit positions,
+\[
+ f=u\text{ on }[0,C),\qquad f\le u-1\text{ on }[C,b).
+\]
+Here \(u\ge1,\ \lambda< a/2,\ \lambda<\min(C,D)\).
+For \(u=1\) we have \(\|b-D\|_a\le\lambda\).
+For \(u\ge2\), at least one of the following holds.
+\begin{enumerate}
+\item There is an integer \(1\le w\le u\) with
+\(\|wb-D\|_a\le\lambda\).
+\item There are positive integers \(w_1,w_2\), \(w_1+w_2\le u\),
+and \(1\le R\le b\) with
+\[
+ |D-R|\le\lambda,\qquad
+ \res{R-w_1 b}a+\res{R-w_2 b}a\le R .
+\]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For \(u=1\) apply Lemma~\ref{lem:winding} with baseline
+zero and marked interval of length \(C\).
+Suppose \(u\ge2\). Unroll one turn from a good position in
+\([0,C)\), using \(M\) for the number of interval starts
+and \(j_1,\ldots,j_u\) for the initial remaining lengths.
+As in Lemma~\ref{lem:winding}, the total deficit \(u-f\)
+on residue \(t\) modulo \(a\), measured from the cut, is
+\begin{equation}\label{eq:deficit}
+        Z(t)=ud-M+\sum_{i=1}^u[t\in[j_i,j_i+\ell)] .
+\end{equation}
+
+\emph{Short final interval.}
+Let \(D+\lambda<a\). Rotate the \(a\)-circle so that the
+residues of the final interval form \([0,D)\).
+Away from the at most \(\lambda\) exceptional residues,
+\(Z\) vanishes outside this interval and is at least one
+on it. Form directed edges for the \(u\) arcs of length \(\ell\)
+in \eqref{eq:deficit}. Add a reverse edge from \(D\) to 0.
+For every good position \(t\) in \([0,D)\) add \(Z(t)-1\)
+reverse unit edges from \(t+1\) to \(t\).
+Contract the exceptional unit intervals. The graph is balanced
+since the signed multiplicity is constant at the good positions.
+On a simple cycle through the distinguished reverse edge, the
+rest is a path from 0 to \(D\). As before the total absolute
+length of connections through contracted intervals is at most
+\(\lambda\).
+
+Cut this path at every reverse unit edge, omitting these edges.
+Each remaining part starts and ends at specified points of
+\([0,D]\), including the connections, and uses some \(n_i\)
+arcs of length \(\ell\). If its endpoint minus its start in
+\([0,D]\) is \(d_i\), then
+\[
+    \sum_i d_i\ge D,\qquad d_i-e_i\equiv n_i b\pmod a,\qquad
+    \sum_i |e_i|\le\lambda ,
+\]
+where \(e_i\) is the signed contribution of the connections.
+Discard all nonpositive \(d_i-e_i\). The remaining numbers
+\(p_i=d_i-e_i\) still have sum at least \(D-\lambda\).
+They are at most \(D+\lambda<a\), so each uses \(n_i\ge1\).
+If one reaches \(D-\lambda\), use it in the first alternative.
+Otherwise accumulate these positive numbers until reaching
+\(D-\lambda\) for the first time. Let \(p,q\) be the preceding
+sum and the last summand. They are positive and less than
+\(D-\lambda\), and have residues \(w_1 b,w_2 b\) respectively,
+with \(w_1+w_2\le u\). Take \(R=\min(D,p+q)\).
+Then the two residues in the second alternative are \(R-p,R-q\),
+as required.
+
+\emph{Longer final interval.}
+Suppose \(D+\lambda\ge a\). If \(D+\lambda\ge a+\ell\)
+use \(w_1=w_2=1,\ R=\max(D,a+\ell)\).
+This works since for \(a+\ell\le R<2a\) each residue is
+\(R-a-\ell\), and for \(R\ge2a\) the sum is always less
+than \(R\). Also \(a+\ell\le b\).
+
+Suppose therefore \(a\le D+\lambda<a+\ell\).
+We claim \(D-\lambda\le u\ell\).
+It is immediate if \(D\le\ell\). Otherwise choose
+\(z\in[0,a+\ell-D)\) for which
+\(z,z+a,\ldots,z+(d-1)a\) are all good and in \([0,C)\).
+There are more than \(\lambda\), and at most \(a\),
+initial choices, so at most \(\lambda\) are lost.
+Each interval can hit only one of the \(d\) points. Hence
+\(M\ge ud\). Take the cut at \(z\).
+If \(D\le a\), at least \(D-\lambda\) residues have positive
+deficit, proving the claim by \eqref{eq:deficit}.
+
+For \(D>a\), some residues meet the final interval twice.
+If \(M>ud\), outside at most \(\lambda\) residues the
+indicator sum in \eqref{eq:deficit} is at least one plus
+the number of final-interval positions there. Hence
+\(u\ell\ge a+D-3\lambda>D-\lambda\).
+If \(M=ud\), each interval hits one of the specified points.
+At a double occurrence \(x,x+a\) in the final interval, only
+intervals hitting the last specified point can reach \(x\),
+and only those hitting the first can reach \(x+a\), even
+cyclically. Hence \(f\le u\) on both, including when exceptional.
+In fact \(Z\) on that residue is at least two minus its number
+of exceptions. This follows directly if every earlier occurrence
+is good, and \(Z\ge0\) suffices if there are two or more exceptions.
+If just one earlier occurrence is exceptional, both final positions
+are good. The residue occurs \(d+1\) times in the turn. Each
+interval can meet at most one occurrence unless split at the cut.
+Even then it meets at most two, and a double visit must include
+the last occurrence \(x+a\), since the end piece has length at
+most \(a\). Thus there are at most \(u-1\) double visits and
+\(Z\ge(d+1)u-M-(u-1)=1\).
+A residue meeting the final interval just once requires at least
+one indicator unless exceptional. Summing proves the claim.
+
+If \(D-\lambda\le\ell\), then \(|D-\ell|\le\lambda\)
+by \(D+\lambda\ge a\), giving the first alternative.
+Otherwise put \(w=\lceil(D-\lambda)/\ell\rceil\),
+\(R=\min(D,w\ell)\), \(w_1=1,w_2=w-1\).
+Then \(2\le w\le u\), \(R\ge D-\lambda\) and
+\(0\le R-w_i\ell<a\) for both indices.
+The residues sum to \(2R-w\ell\le R\), as desired.
+\end{proof}
+
+\subsection{The negative sign under the strict minimum condition}
+
+\begin{theorem}\label{th:negative}
+Use \eqref{eq:min} with \(s=-1\) and the notation of
+Section~\ref{sec:base}. Suppose either \(z\le\beta\), or
+\(z>\beta\ge h,\ r\le2h\). Take \(c,T\) as in \eqref{eq:ct}.
+For \(z\le\beta\) put \(L_0=\min(D,C-F,T)\).
+For \(z>\beta\), one has \(c=2,\ T=F+2\tau\).
+In that case minimize over \(D,C-F,T\) and the additional terms
+\begin{align}
+  & w\tau+\|wb-D\|_a &&(1\le w\le a),\label{eq:one}\\
+  & (w_1+w_2)\tau+|D-R_0|
+        &&(w_1,w_2\ge1,\ w_1+w_2\le a).\label{eq:two}
+\end{align}
+In \eqref{eq:two}, require \(1\le R_0\le b\) and
+\(\res{R_0-w_1 b}a+\res{R_0-w_2 b}a\le R_0\).
+All parameters in the minima are integers.
+Every packing has loss at least \(DF+bL_0\).
+If the bound is attained without a full ordinary row sample,
+then \(D\) or \(C-F\) minimizes, or there is a minimizing term
+of \eqref{eq:one} or \eqref{eq:two} whose distance or absolute
+value is positive.
+\end{theorem}
+\begin{proof}
+We need only treat \(e<\min(D,C-F)\) and \(e\le T\).
+Thus there are clean samples of both kinds.
+If \(\mu=T\), then \(e=T,\lambda=0\), giving a full ordinary
+row sample. Assume \(\mu<T\).
+
+For \(z\le\beta\), we get \(v<c\), so \(zv<r\).
+On every good column \(g_x=zJ_x-m A_x\ge-\beta\)
+forces \(A_x=0\). This contradicts the sum \(u+1\) on
+a clean special sample.
+
+Suppose \(z>\beta\ge h,\ r\le2h\).
+If \(u\ge1\), then \(uF+v\tau<F+2\tau\) implies \(v\le1\).
+But \(J_x=0\) forces \(A_x=0\), and \(J_x=1\) allows
+at most \(A_x=1\). This again contradicts the sum \(u+1\).
+Hence \(u=0\), \(v\ge1\), \(\mu=v\tau\).
+On an ordinary clean sample \(A_x=0\), so \(J_x\) is
+zero or one since \(2z>m\). There are \(v\) columns with
+\(g_x=z\), the rest having \(g_x=0\).
+In a special clean sample exactly one column has \(A_x=1\).
+There \(J_x=j\ge1\) and \(g_x=jz-m\). On the other columns
+there are \(v-j\) increments \(z\) and the rest zero.
+
+List the horizontal projections of all vertical tiles by
+increasing start, breaking ties in a fixed order, and color
+cyclically with \(\beta+z\) colors. In each column the covering
+intervals are consecutive on the list since all have length \(a\).
+Consider a maximal run of columns with \(V(x)>\beta\).
+Choose one color absent at both neighboring columns. This is
+possible since \(\beta+z>2\beta\). Keep all intervals of this
+color meeting the run. They stay inside the run and cover a
+column with \(V(x)=\beta+z\) once. More generally they cover
+any column of the run at most
+\(\lceil V(x)/(\beta+z)\rceil\) times.
+
+For the column with \(A_x=1\), no interval is kept there
+if \(j=1\). For \(j\ge2\),
+\[
+         \beta+jz-m\le(j-1)(\beta+z).
+\]
+It follows that the multiplicity modulo \(b\) is \(v\)
+at every ordinary clean residue and at most \(v-1\) at
+every special clean residue. Apply Lemma~\ref{lem:deficit}.
+Indeed
+\(\lambda=e-v\tau\le F+\tau<a/2\) by
+\(a=z(F+\tau)+h\tau,\ z\ge2\).
+Since \(v\tau\le e\le T<a\), the resulting term is among
+the ones tested. It is at most \(v\tau+\lambda=e\).
+At equality without a full ordinary row sample one has
+\(\lambda>0\), so this term must have positive correction.
+\end{proof}
+
+\subsection{Two slopes for the negative sign}\label{sec:non}
+
+For \(s=-1\) the case \(z\le\beta\) has a useful extension.
+Keep \(1\le\beta<m\le a,\ 0<F<b,\ U=mb-F,\ W=Qb-D\ge b\),
+without assuming \eqref{eq:min}. Keep \(z,\tau\) defined
+by the minimum of \(\res{-ib}a\) on \(1\le i<m\).
+Let \(k\) attain the minimum \(L=\res{kb}a\) on \(1\le i\le\beta\).
+
+\begin{lemma}\label{lem:slopes}
+If \(z\le\beta\) then \(zL+k\tau=a\), \(k+z>\beta\) and
+\((m-z)\tau<a\).
+For nonnegative cost \(t\) with \(t+gb\equiv0\bmod a\),
+\[
+  zt\ge\tau g\quad(g<m),\qquad kt\ge-Lg\quad(g\ge-\beta).
+\]
+\end{lemma}
+
+\begin{proof}
+For the first slope take \(0<g<m\), so \(t\ge\tau\).
+If \(g>z\) subtract \((z,\tau)\) from \((g,t)\) and use
+induction. The second slope follows by reversing the sign
+and taking the other minimum.
+
+Consider the lattice of pairs \((g,t)\) satisfying the congruence.
+It has index \(a\) in \(\mathbb Z^2\). The vectors
+\((-k,L),(z,\tau)\) span a parallelogram of area \(zL+k\tau\).
+If this exceeded \(a\), the half-open parallelogram with
+coefficients in \([0,1)\) would contain a nonzero lattice point
+\((g,t)\). Then \(-k<g<z,\ 0<t<L+\tau\le a\), the last
+inequality following by testing index one in both minima.
+For \(g<0\) one has \(t\ge L\), and subtracting \((-k,L)\)
+gives a positive index at most \(\beta\) with cost below \(\tau\).
+For \(g>0\) subtract \((z,\tau)\) in the same way.
+The case \(g=0\) is impossible. This proves the identity.
+If \(k+z\le\beta\), subtracting the two vectors in the direction
+giving nonnegative cost also contradicts one of the minima.
+Repeat the determinant and sum arguments with \(\beta\)
+increased to \(m-1\), leaving \(z,\tau\) unchanged.
+The new \(k\) is at least \(m-z\), proving the last bound.
+\end{proof}
+
+\begin{theorem}\label{th:slopes}
+Suppose \(z\le\beta\) and \(mL>kF\).
+There are positive integers \(q,n\) given by
+\[
+ q=(m\tau+zF)/a,\qquad n=(mL-kF)/a,\qquad
+ m=qk+nz,\qquad F=qL-n\tau .
+\]
+Put \(T=n\tau,\ L_0=\min(D,C-F,T)\).
+Every packing has loss at least \(DF+bL_0\).
+If the bound is attained with \(L_0<\min(D,C-F)\),
+there is a full ordinary row sample. One has \(T<a,\ F<a^2\).
+\end{theorem}
+\begin{proof}
+Integrality follows from \(F\equiv mb\bmod a\).
+The two identities follow from Lemma~\ref{lem:slopes}.
+Here \(n\le m-z\) because \(m\ge1+nz\), proving \(T<a\).
+Also \(F<qL<a^2\).
+
+The sample calculation \eqref{eq:sample}, including its
+consequences about clean and full samples, still applies.
+For \(e<\min(D,C-F)\) choose a clean sample of each kind.
+Use the first slope on every column in the ordinary one,
+and the second in the special one, with \(g=V(x)-\beta\).
+The two sums give
+\[
+        z\mu\ge\tau G,\qquad k(\mu+F)\ge L(m-G).
+\]
+Thus \(a\mu=(zL+k\tau)\mu\ge\tau(mL-kF)=aT\).
+At equality with the loss bound \(\lambda=0\), as required.
+\end{proof}
+
+Under \eqref{eq:min} with \(z\le\beta\), one has \(q=1\)
+by Lemma~\ref{lem:adjacent} and \(n=(m-k)/z=\lceil(m-\beta)/z\rceil>0\)
+since \(k\le\beta<k+z\).
+This recovers the corresponding case of Theorem~\ref{th:negative}.
+
+\subsection{A short initial interval}
+
+Here take the positive sign, \(1\le\beta<m<a,\ 0<F<b\),
+\(U=mb+F,\ W=Qb+D\ge b\) and \(0<D<a\).
+We use the two minima on \(1\le i\le\beta\)
+\[
+       L=\res{-kb}a=\min_i\res{-ib}a,\qquad
+       \tau=\res{zb}a=\min_i\res{ib}a .
+\]
+Suppose \(mL>kF\). As above we have \(zL+k\tau=a\) and
+\(m=qk+nz,\ F=qL-n\tau\) for positive integers
+\(q=(m\tau+zF)/a,\ n=(mL-kF)/a\).
+In particular \(F<a^2\). Write \(T=n\tau\).
+
+\begin{theorem}\label{th:short}
+Let \(L_0=\min(D,a-D,C-F,T)\). Suppose
+\[
+             \min_{1\le j\le m}\res{-jb}a\ge L_0 .
+\]
+Every packing has loss at least \(DF+bL_0\).
+If this loss is attained with \(L_0<\min(D,a-D,C-F)\),
+there is a full ordinary row sample.
+\end{theorem}
+\begin{proof}
+Suppose \(e\le L_0,\ e<\min(D,a-D,C-F)\).
+As before take a clean sample of each kind.
+If \(\mu\ge L_0\) then \(e=L_0,\lambda=0\) and we are done.
+Otherwise every good ordinary column has at most \(\beta\)
+vertical tiles. A positive increment \(g\) would cost at least
+\(\res{-gb}a\ge L_0\).
+
+Choose the closest clean ordinary residues to either side of
+the marked interval. In successive periods their separation
+across that interval is at most \(D+1+\lambda\le a\), since
+the omitted ordinary residues are disjoint and all dirty.
+In the first period only the probe on the right is needed.
+Beyond the walls count zero. Every vertical tile meeting
+a special column meets one of the probes, so the special
+columns have at most \(2\beta\) vertical tiles.
+Consequently \(k t_x\ge Lg_x\) on the special sample,
+and \(z t_x\ge-\tau g_x\) on the ordinary one.
+Adding gives \(a\mu\ge\tau(mL-kF)\), contradicting
+\(\mu<L_0\).
+\end{proof}
+
+\subsection{Minimizing the two terms}\label{sec:cost}
+
+Here is a shorter arithmetic form of
+\eqref{eq:one}--\eqref{eq:two}. In taking the minimum we only
+need \eqref{eq:two} with \(R_0=D>0\).
+Retain \eqref{eq:one} as written.
+To see this, in any pair term put
+\[
+              p_i=R_0-\res{R_0-w_i b}a,\qquad i=1,2 .
+\]
+Then \(p_i\le R_0\) and \(p_1+p_2\ge R_0\), so \(p_i\ge0\).
+If either \(p_i\) lies between \(D\) and \(R_0\) inclusive,
+\eqref{eq:one} at \(w_i\) is strictly cheaper since the
+distance is at most \(|D-R_0|\).
+In particular if \(R_0>D\) either this happens or the pair
+is feasible more cheaply at \(D\). Indeed for a pair it suffices
+to have representatives \(p_i\equiv w_i b\bmod a\)
+in \([0,D]\) of sum at least \(D\), since taking the
+largest such representatives only helps.
+For \(R_0<D\) increase \(R_0\) to
+\(\min(D,p_1+p_2)\) if this is larger. If \(R_0=p_1+p_2\),
+use \eqref{eq:one} at \(w_1+w_2\).
+This is no more expensive and preserves a positive correction
+on a minimizing tie. Thus all necessary positive corrections
+are retained.
+
+For \(D>0\) the least total weight at \(R_0=D\), allowing
+one part as well, can be computed by two floor hulls.
+Let \(t=\res{b^{-1}}a\).
+A part \(p\in[1,D]\) has weight
+\[
+       f(p)=tp-a\lfloor(tp-1)/a\rfloor ,
+\]
+the smallest positive integer \(w\) with \(wb\equiv p\bmod a\).
+One part \(D\) has weight at most \(a\) and is available by
+\eqref{eq:one}. Zero parts can be discarded, since the other
+part must then equal \(D\).
+Allow any number of positive parts with sum \(M\in[D,2D]\).
+Choose \(q\in[1,D]\) minimizing \(f(q)/q\), and set
+\(k=\lfloor(tq-1)/a\rfloor\).
+For fixed \(M\) the minimum weight is
+\begin{equation}\label{eq:cover}
+              tM-a\lfloor kM/q\rfloor .
+\end{equation}
+Indeed every weight is at least \(Mf(q)/q\) and congruent
+to \(tM\) modulo \(a\). Repeating \(q\) and using the nonzero
+remainder if present gives a weight strictly less than
+\(Mf(q)/q+a\), proving the formula.
+For a minimizing \(M\) no proper prefix can reach \(D\)
+by positivity. Thus we may combine all parts except the last
+into one of length less than \(D\), adding their weights.
+This gives a valid one- or two-part answer.
+The upper hull of \((p,\lfloor(tp-1)/a\rfloor)\) suffices to
+choose \(q\), by maximizing the slope from the origin. A second
+upper hull on \([D,2D]\) minimizes \eqref{eq:cover}.
+The polynomial bit complexity follows from
+\cite[Lemma 22.2]{Uniform}.
+
+\section{Completing the construction on a long board}
+\label{sec:attain}
+
+For the rest of this section suppose \(4\le a<b\) are coprime,
+\(p=ab,\ b=da+\ell,\ d\ge4a^2\).
+We take \(H\) to be a filling sum less than \(3p\) and choose
+\[
+ H=U+\beta b,\qquad U=\alpha a,\qquad 0\le\alpha<b.
+\]
+Thus \(\beta<3a\). Assume \(W\ge800a^4 b\).
+All our lists of grids in this section have length polynomial
+in \(a\), apart from invocations of the earlier full-sample
+algorithm. Section~\ref{sec:frames} checks the width. Here we describe packings
+on the original height, allowing both dimensions to be large.
+
+\subsection{Elementary moves}
+
+Horizontal rows of height \(a\) and vertical bands of height \(b\)
+are filled with whole tiles, ending at cuts in one phase modulo
+the corresponding tile width. Initially all phases are zero.
+Interleavings of the two lists may be changed by adjacent exchanges
+with no displacement \cite[Section 21]{Uniform}.
+More generally move a group of rows in one phase, of height \(u\),
+across \(k\) consecutive vertical bands in one phase. Advance
+the horizontal phase by \(\delta\), and each of the \(k\)
+vertical phases by \(-\delta\), when
+\[
+          |\delta|\le b,\qquad \delta(u-kb)\ge0.
+\]
+The cost in waste is \(\delta(u-kb)\). Indeed the old horizontal
+and vertical runs end at \(x,x+\delta\), respectively, and resume
+at \(x+\delta,x\) in the opposite order. For \(\delta>0\)
+two vertical stacks occupy the opposite ends of the joint
+height \(u+kb\) during this interval. For \(\delta<0\) the two
+horizontal groups do. Choose the earlier cut in the \(ab\)
+positions beginning at the largest active start by coprimality.
+This argument includes displacement zero. A positive shift with
+\(k=0\) leaves a simple gap of area \(\delta u\).
+
+When \(k=1\) a move can be split among the vertical bands.
+Split \(\delta\) with the same sign, and use free exchanges
+to bring the group against each specified band in turn.
+We give two ways to finish the phases using such moves.
+First suppose all horizontal phases are \(W\bmod b\), and
+there are \(B\ge1\) remaining vertical bands, in arbitrary
+phases \(z_j\), with \(B\le3a\). Put
+\(r_j=\res{W-z_j}a\). Assume there are at least \(d+aB\)
+horizontal rows. At cost \(be\), where
+\[
+                  1\le e\le a,\qquad e\equiv\sum_j r_j\bmod a ,
+\]
+one can finish exactly at \(W\).
+
+Here is the closed walk of \cite[Section 7]{Equality}.
+Take \(v=aB\) and for \(i=0,\ldots,v-1\) move
+\([i,i+d+1)\) by \(e\), each time except the last
+returning the last \(d\) rows of that interval by \(-e\).
+Use row indices starting at zero. Return the first \(d+v\)
+rows, now in one phase, by \(-e\) in two groups of lengths
+\(v,d\). Since \(v\le d\), the height requirements hold.
+All horizontal rows have zero net motion, the sum of group shifts
+is \(-e\), and their cost is \(be\).
+
+To allocate the shifts we give a general observation. Let their
+positive sum be \(P\), negative magnitude \(N\), with
+\(P-N\equiv-\sum r_j\bmod a\). To make the bands finish
+exactly, their allocations of signed horizontal displacement should
+be \(aC_j-r_j\), with \(\sum C_j=(P-N+\sum r_j)/a\).
+When the latter sum is at most zero, put it on the first band.
+When it is between zero and \(B\), use zeros and ones.
+When it is at least \(B\), use positive integers.
+The required positive total is at most \(\max(aB,P-N)\).
+Thus \(P\ge aB\) suffices. The negative magnitudes then fit as
+well. Allocate unused amounts of both signs in a cancelling
+pair to the first band, and distribute by intersecting the
+ordered intervals of supply and demand for each sign separately.
+In the closed walk \(P=ve\ge aB\). In any construction where
+only final vertical phases remain, the congruence of the
+required extra loss modulo \(ab\) with \(b\sum r_j\)
+also follows by filling each last run as far as possible,
+since the resulting loss is congruent to \(WH\) modulo \(ab\).
+
+\subsection{An exchange with one extra multiple of the shift}
+
+The next construction pays one additional unit of \(b\) in
+loss per unit of displacement. This permits many returns
+even when the original height remainder is small.
+Suppose \(1\le\beta<a,\ v=a\beta\) and a consecutive group
+of \(\alpha\) horizontal rows initially has a single phase.
+We will use the construction also for a subgroup, in which
+case read \(\alpha\) here as its number of rows.
+For \(1\le D\le b\) the following two moves can be implemented
+using individual vertical bands, with positive sum at least \(v\).
+\begin{enumerate}
+\item At height \(U=\alpha a=mb\pm F,\ 2\le m\le a,\ 0<F<a^2\),
+advance all rows by \(D\) with total shift \((m-1)D\) and
+cost \(D(U-(m-1)b)\).
+\item At height \(U=\alpha a=mb\pm F,\ 2\le m\le a,\ 0<F<a^2\)
+with \(\alpha\ge2d\), advance all rows by \(-D\) with total
+shift \(-(m+1)D\) and cost \(D((m+1)b-U)\).
+\end{enumerate}
+In the first case use \(v\) pairs. Advance \(d+1\) consecutive
+rows by \(D\), starting at the end of the advanced prefix,
+then return the last \(d\) of these by \(-D\). The prefix grows
+by one per pair. Advance the rest by \(D\) in \(m-1\)
+groups each with at least \(d+1\) rows. There is room since
+\(\alpha\ge md-a\) and \(d\ge v+m+a\).
+In the second case first move \(d\) rows by \(-D\). Use \(v\)
+pairs, in each extending the prefix by \(d\) rows with
+shift \(-D\), then returning the last \(d+1\) by \(D\).
+The prefix stays in \([0,2d]\) and ends at \(d-v\).
+Move the remaining rows by \(-D\) in \(m\) positive groups
+of at most \(d\) rows. Indeed
+\[
+             m\le\alpha-d+v\le md ,
+\]
+since \(2d\le\alpha\le md+m+a\) and \(d\ge v+m+a\).
+Throughout, only consecutive rows in a common phase move.
+The costs follow by summing \(\delta(u-b)\) and using the
+net shift on each row.
+
+Another allowed operation, at height \(mb+F\) with \(F>0\),
+is to advance a horizontal group by an arbitrary nonnegative
+multiple \(P\) of \(a\). Leave a gap of that width in the runs
+and tile its first \(mb\) units of height with vertical tiles.
+The cost is \(PF\). This operation does not use or change any
+of the other bands.
+
+\subsection{Full samples and the decision}
+
+We use the following result from \cite[Theorem 3.1]{Equality}.
+Write \(W=Qb+sD,\ H=Sb+sF\), \(s=\pm1,\ 0<D,F<b\).
+For any nonnegative \(E\), one can decide in
+\(2^{\pp(a+S+F+E)}L^{O(1)}\) bit time whether loss \(DF+bE\)
+can be realized with an ordinary row sample full. Ordinary
+residues occur \(S\) times. The algorithm also returns a
+packing in \(2^{\pp(a+S+F+E)}\) grids within this time bound.
+Indeed the scan in the proof of that theorem keeps one
+predecessor per state per column on the shortened board.
+Tracing them back gives at most one tile per cell. There are
+only \(2^{\pp(a+S+F+E)}\) cells there. The length changes
+map each tile to one grid by division at its endpoints, and
+the restored strip adds at most two grids. No minimizing
+hypothesis on the sign is required.
+
+\begin{theorem}\label{th:next}
+Use the bounds on \(a,b,W,H\) in this section.
+Choose the sign giving the smaller bar product, positive
+in a tie or when a remainder vanishes. Assume one of
+Theorems~\ref{th:forward}, \ref{th:negative},
+\ref{th:slopes} and~\ref{th:short} applies, and take its \(L_0\). Let \(e_0\) be the least integer at least \(L_0\)
+satisfying
+\[
+                  DF+be_0\equiv WH\pmod{ab}.
+\]
+The minimum loss is either \(DF+be_0\) or \(DF+b(e_0+a)\).
+The exact value and a packing are obtained in
+\(2^{\pp(a)}L^{O(1)}\) bit operations.
+\end{theorem}
+
+\begin{proof}
+Here \(\beta<m\le a,\ \alpha\ge2d\).
+Indeed \(F<a^2\) gives \(\alpha\ge md-a\), sufficient
+for \(m\ge3\). For \(m=2\) we have \(F<a\) on the
+negative side since \(mL>kF\) with \(k=1\) implies
+\(F=2L-a\) there when Theorem~\ref{th:slopes} applies.
+On the positive side \(\alpha\ge md\) directly.
+If \(D=0\), both the lower bound and \(L_0\) are zero.
+For \(e_0=0\) test perfect tiling by the two bar bounds
+and the two filling sums as in \cite[Section 1]{Equality}.
+For \(e_0>0\), or at \(e=a\) if the tiling test fails,
+take the closed walk alone.
+Indeed \(\alpha\ge2d\), so \(\alpha\ge d+a\beta\).
+
+Suppose \(D>0\).
+For each term in the minimum we first bring the horizontal
+rows to phase \(W\) modulo \(b\). At a nonzero correction
+specified below there is enough positive supply in the last
+walk to finish the vertical phases as well, provided the loss
+is congruent to the board area. Otherwise we specify the
+additional test at the end.
+
+\emph{Changing sign or using an extra shift.}
+For \(C-F\) move the entire group by \(-sC\) using the
+construction with one extra multiple of the shift.
+This costs \(C(b-F)=DF+b(C-F)\).
+For the negative sign the term \(D\) uses the same device
+at shift \(-D\). Either move gives a direct congruent finish.
+
+\emph{Mixed signs.}
+For the term \(T\) in \eqref{eq:ct} partition the horizontal
+rows as follows. A group with index \(i\) moves against the
+first \(i\) vertical bands. The order is nonincreasing in \(i\),
+so each required set of bands is in common phase. If
+\(z\le\beta\), use
+\[
+\begin{array}{c|c|c|c}
+ \text{copies}& i&\text{height}&\text{shift}\\\hline
+ c& z&zb-s\tau&-sC\\
+ 1&m-cz&(m-cz)b+s(F+c\tau)&sD .
+\end{array}
+\]
+If instead \(z>\beta,\ h\le\beta\), use
+\[
+\begin{array}{c|c|c|c}
+ \text{copies}& i&\text{height}&\text{shift}\\\hline
+ c&h&hb+s(F+\tau)&sD\\
+ 1&m-ch&(m-ch)b-sT&-sC .
+\end{array}
+\]
+The last index is in \([1,\beta]\) in each case by rounding
+\(r=m-\beta\) up to a multiple of \(z\) or \(h\).
+All heights are positive multiples of \(a\), since the
+adjustments have magnitude at most \((a+1)2a<b\)
+and have the stated residues.
+In Theorems~\ref{th:slopes} and~\ref{th:short} take
+\(n\) groups of height \(zb-s\tau\) with shift \(-sC\)
+across \(z\) bands, and \(q\) groups of height \(kb+sL\)
+with shift \(sD\) across \(k\) bands.
+This again uses only two sizes, each positive and at most \(\beta\)
+in band count. In all cases the cost is \(DF+bT\).
+
+\emph{One group filled across a gap.}
+For the positive sign write \(D+wb=P+\delta\)
+where \(P\ge0\) is a nearest multiple of \(a\).
+First advance the entire group of height \(U\) by \(P\),
+at cost \(PF\). In Theorem~\ref{th:short} take \(w=0\),
+giving the lesser of \(D,a-D\) for the correction. For \(\delta\ne0\) implement the signed
+shift \(\delta\) by the construction with one extra multiple
+of the shift. The total cost is \(DF+b(wF+|\delta|)\).
+For \eqref{eq:one} first move \(hb-F-\tau\) units of the
+horizontal height by \(-D\) across \(h\) bands.
+The remaining height is \(zb+\tau\), with \(z\ge2\).
+Advance it by \(wb-D=P+\delta\), using exactly the preceding
+two operations on this subgroup. The total cost is
+\[
+            D(F+\tau)+(wb-D)\tau+b|\delta|
+                        = DF+b(w\tau+|\delta|).
+\]
+In both cases a nonzero \(\delta\) gives a direct congruent finish.
+
+\emph{Two gaps.}
+For \eqref{eq:two} take \(R_0=D\) by Section~\ref{sec:cost}.
+Here \(h<r\le2h\) and \(h\le\beta<z\).
+Divide the horizontal rows into groups \(Y,X,Z\) in that order,
+of respective heights
+\[
+            hb-F-\tau,\quad (m-2h)b+F+2\tau,\quad hb-F-\tau .
+\]
+All are positive multiples of \(a\).
+The middle group together with either neighbor has height
+\(zb+\tau\).
+Put \(t_i=\res{D-w_i b}a,\ P_i=w_i b-D+t_i\),
+and \(w=D-t_1-t_2\ge0\).
+First advance \(Y,X\) together by the multiple \(P_1\) of \(a\),
+filling height \(zb\) in the gap. Make the following three
+moves, in nonincreasing order of the number of bands.
+\[
+\begin{array}{c|c|c}
+ \text{group}&\text{shift}&\text{initial bands used}\\\hline
+ Y&-t_1&h\\ X&w&m-2h\\ Z&-t_2&h.
+\end{array}
+\]
+The ordering is possible since the groups are disjoint.
+The \(Y\) phase now agrees with \(W\).
+The \(X,Z\) phases are both \(-t_2\bmod b\), so advance
+them together by \(P_2\) with the same gap filling.
+All phases of horizontal rows now agree with \(W\), and
+the total loss so far is
+\[
+ (P_1+P_2)\tau+(t_1+t_2)(F+\tau)+w(F+2\tau)
+                   =DF+b(w_1+w_2)\tau .
+\]
+
+\emph{Decision.}
+If \(e_0>L_0\), use the closed walk at \(e=e_0-L_0\)
+to finish the vertical phases. For \(e_0=L_0\), choose
+a minimizing term allowing a direct finish whenever possible.
+Also test the terminal phases of the tied schedules described
+above. A finish is immediate if the vertical phases already
+agree with \(W\bmod a\). If none of these constructions applies, test for a full ordinary
+row sample at \(E=e_0\). This is needed only for \(0\le e_0<a\).
+Indeed the positive sign has the bound \(\|D\|_a\).
+For the negative sign \(T<a\), since \(c\tau\le m\tau<a\)
+in the first row of \eqref{eq:ct}, and \(F+2\tau<a\)
+in the second case. Theorem~\ref{th:slopes} gives the same
+strict upper bound on \(T\).
+The lower bounds force a full ordinary sample
+in the absence of a direct finish. For the positive sign
+a term satisfying \(wF<e_0\) and
+\(wF+\|D+wb\|_a\le e_0=L_0\) would necessarily minimize
+with nonzero correction. For the negative sign the simplification
+in Section~\ref{sec:cost} preserves every required direct tie.
+Consequently a negative answer from the full-sample test
+is conclusive. In that case attain the next smaller count with
+the same minimizing term and a closed walk of cost \(ab\).
+\end{proof}
+
+\section{Other height sums and the size of the certificate}\label{sec:frames}
+
+As in Section~\ref{sec:attain} assume \(4\le a<b\),
+\(H<3p,\ d\ge4a^2,\ W\ge800a^4b\).
+Choose a minimizing sign, positive when either remainder is
+zero, and put \(m=S-\beta\). We have \(0\le m\le a\),
+\(0\le\beta<3a\). The next construction includes the cases
+where the vertical height has several filling sums.
+
+\begin{proposition}\label{prop:easy}
+Suppose \(\beta>0\) and at least one of
+\(\alpha\ge d+a\beta,\ \beta\ge a\) holds. If one of the following conditions holds,
+the optimum is computable in \(2^{\pp(a)}L^{O(1)}\) bit time.
+\begin{enumerate}
+\item \(D=0\) or \(m\le\beta\).
+\item \(m>\beta\) and \(m\) has a partition into positive integers
+\(k_i\le\beta\) with
+\(\sum_i\res{-s k_i b}a\le F\).
+\end{enumerate}
+In these cases put \(e=\res{(WH-DF)/b}a\).
+For \(e>0\) the minimum loss is \(DF+be\).
+For \(e=0\) it is \(DF\) or \(DF+p\).
+\end{proposition}
+
+\begin{proof}
+First suppose \(\alpha\ge d+a\beta\). We move all horizontal rows
+to phase \(W\bmod b\) at cost \(DF\), postponing the finish
+of the vertical bands. For \(D=0\) do nothing.
+For \(1\le m\le\beta\) shift the whole horizontal group by
+\(sD\) across the first \(m\) bands. For \(m=0\) the sign
+is positive and we can leave a gap of width \(D\).
+In the partition case take groups of heights
+\(k_i b+s\res{-s k_i b}a\), adding \(s\) times the unused
+part of \(F\) to the last. This adjustment is a multiple
+of \(a\), and each height stays positive since \(F<b\).
+Order the sizes \(k_i\) nonincreasingly and move the groups
+in this order, always across the first \(k_i\) bands.
+The common-phase condition follows from nesting.
+We obtain the required cost in every case.
+
+If \(e>0\), finish the vertical phases by the closed walk,
+using \(B=\beta\). Otherwise test equality at the bar bound
+by \cite[Theorem 1.1]{Equality}. If it fails, use the
+closed walk with correction \(a\). These losses are optimal
+by congruence.
+
+Suppose next that \(\beta\ge a\) and \(\alpha<d+a\beta\).
+Then \(\alpha<2d,\ m\le2\). We use only the first vertical
+band before the correction. For \(m=0,1\) the construction
+is as above. For \(m=2\) the sign is negative. Take two
+groups of \(d,\alpha-d\) rows and shift each by \(-D\)
+against this same band, again at total cost \(DF\).
+
+When \(\beta>a\), put \(a\) unused vertical bands together at
+the bottom, filling their combined height \(ab\) with
+vertical tiles up to a cut congruent to zero modulo \(a\)
+and to \(W\) modulo \(b\). Beyond the cut use \(b\)
+horizontal rows. We now have \(\beta-a\) vertical bands
+and \(\alpha+b\ge d+a(\beta-a)\) horizontal rows in their
+final phase. The same final correction or equality test applies.
+
+When \(\beta=a\), shorten \(W\) by fewer than \(a\)
+multiples of \(b\) to \(W'\) divisible by \(a\).
+This preserves \(D\) and \(e\), since \(a\mid H\).
+Use the preceding moves at width \(W'\), leaving the first
+vertical band with terminal gap
+\(\res{s m D}a=e\) and the others with none.
+Restore the removed part with horizontal tiles.
+This attains the upper count even when \(e=0\).
+\end{proof}
+
+In case 2 the partition test takes polynomial bit time.
+For \(1\le k\le\beta<a\) put \(r_k=\res{-s k b}a\)
+and choose \(q\) minimizing \(r_k/k\).
+Take \(\lfloor m/q\rfloor\) parts \(q\) and, if positive,
+the remainder \(m\bmod q\). Every cost is at least
+\(mr_q/q\) and congruent to \(F\) modulo \(a\), and this
+choice costs less than \(mr_q/q+a\). It is therefore optimal.
+In particular if \(m\le2\beta\) and \(F\ge a\), a suitable
+two-part split always exists. Any such sum of two residues is
+less than \(2a\) and congruent to \(F\).
+
+
+\subsection{Two filled gaps with a return move}\label{sec:bridge}
+
+The following case also admits the bound and the algorithm of
+Proposition~\ref{prop:easy}. We keep the long-board assumptions
+of this section and the minimizing sign.
+
+\begin{proposition}\label{prop:bridge}
+Let \(s=1,\ 1\le\beta<m<a,\ D\ge a,\ F>0\).
+Let \(k,z\in[1,\beta]\) be integers and put
+\(L=\res{-kb}a,\ \tau=\res{zb}a\).
+Suppose there are positive integers \(q,n\) with
+\[
+ m=qk+nz,\qquad F=qL-n\tau,\qquad
+ n\tau\le\lfloor q/2\rfloor L .
+\]
+Then the horizontal rows can be brought to phase \(D\bmod b\)
+at cost \(DF\). The conclusions of Proposition~\ref{prop:easy}
+follow.
+\end{proposition}
+
+\begin{proof}
+Let \(i=\lfloor q/2\rfloor,\ j=q-i\) and put
+\[
+        \delta=\res Da,\quad P=D-\delta,\quad
+        u=kb+L,\qquad v=zb-\tau .
+\]
+The horizontal height is \(q u+n v\). Use three consecutive
+groups \(X,Y,Z\) of heights \(iu,nv,ju\), respectively.
+Both \(u,v\) are positive multiples of \(a\).
+First advance \(X,Y\) together by \(P\), filling the gap to
+height \((ik+nz)b\). This fits because \(iL\ge n\tau\).
+Use the following moves, in nonincreasing order of the number
+of bands. Within each group take its copies from bottom to top.
+\[
+\begin{array}{c|c|c|c|c}
+ \text{group}&\text{copies}&\text{height per copy}&
+ \text{bands per move}&\text{shift}\\\hline
+ X&i&u&k&\delta\\
+ Y&n&v&z&\delta-a\\
+ Z&j&u&k&D-a
+\end{array}
+\]
+The shifts obey the required signs even if one vanishes.
+The groups are disjoint and the initial segments of bands
+are nested, so each move has common phases on both sides.
+The phase of \(X\) is now \(D\). Those of \(Y,Z\) are both
+\(D-a\). Advance the latter two together by \(a\), filling the
+gap to height \((nz+jk)b\), possible since \(jL\ge n\tau\).
+This finishes the horizontal phases. The cost is
+\[
+ \begin{aligned}
+ & P(iL-n\tau)+i\delta L+n(a-\delta)\tau
+         +j(D-a)L+a(jL-n\tau)\\
+ &\hspace{2em}= D(qL-n\tau)=DF .
+ \end{aligned}
+\]
+Since \(\alpha\ge md\ge2d\), the same final correction or
+equality test as in Proposition~\ref{prop:easy} applies.
+\end{proof}
+
+We use this proposition with the two minima on \(1\le i\le\beta\)
+from Section~\ref{sec:non}, reversing the sign there.
+If the partition test fails, \(mL>kF\) by the minimum slope
+argument. The determinant identity gives
+\[
+            q=(m\tau+zF)/a,\qquad n=(mL-kF)/a
+\]
+as in Theorem~\ref{th:short}, independently of \(D\).
+The minima suffice to recognize the existence of such indices
+when the partition test fails. To see this, write \(K,Z,L_*,\tau_*\)
+for the minimizing data and \(q_*,n_*\) for the corresponding
+coefficients. For any indices as in the proposition, set
+\[
+        A=(k\tau_*+ZL)/a,\qquad B=(z\tau_*-Z\tau)/a .
+\]
+These are integers by congruence and \(A>0\).
+The slope inequalities \(kL_*\le KL,\ z\tau_*\le Z\tau\)
+give \(A L_*\le L,\ B\le0\).
+Hence \(q_*=qA+nB\le qA\), so
+\[
+    \lceil q_*/2\rceil L_*
+      \le A\lceil q/2\rceil L_*\le\lceil q/2\rceil L\le F.
+\]
+This is the required inequality for \(q_*,n_*\), using
+\(F=q_*L_*-n_*\tau_*\). It need not preserve terminal phases.
+
+A verifier can instead use any supplied \(k,z,q\), deriving
+\(n\) by exact division and checking the displayed conditions.
+For instance, take
+\[
+ (W,H,a,b)=(6714179604,20499,8,2049).
+\]
+Here \(\beta=3,\ m=7,\ D=12,\ F=9\).
+The minimizing indices \((k,z,q,n)=(3,1,2,1)\)
+leave vertical phases \(4,0,0\) modulo 8.
+The choice \((2,3,2,1)\) leaves \(4,4,4\), all congruent
+to \(W\). Thus with this certificate no further test is
+needed for the optimum of \(8396410914\) tiles.
+
+There is also a simpler construction at any \(a\mid D\).
+Use one filled gap on the whole horizontal group, of width
+\(D\) and tiled height \(mb\), at cost \(DF\).
+
+\subsection{Compressed verification and access to a grid}
+
+\begin{theorem}\label{th:access}
+On the domains of Propositions~\ref{prop:easy} and~\ref{prop:bridge}
+and Theorem~\ref{th:next} with the long-board
+bounds, the arithmetic gives two consecutive counts or a single
+count in polynomial bit time. The upper endpoint is an upper
+bound, and the lower endpoint has a certificate of \(O(L)\)
+bits. Whenever a direct construction at the upper endpoint
+applies one may take both endpoints equal to it. The verifier
+works in polynomial bit time, as does access to any given
+grid of the certified layout. The possible extra test using
+a full row sample or equality at the bar bound is separate.
+\end{theorem}
+
+\begin{proof}
+The floor hull algorithm of \cite[Lemma 22.2]{Uniform}
+computes the upper hull of
+\((i,\lfloor(Pi+T)/a\rfloor)\) on any integral interval
+in polynomial bit time. Maximizing the slope from the origin
+for \(P=-sb,T=0\) gives the preceding ratio test, including
+zero in the hull and using a nonzero endpoint. Minimizing
+\(ci+\res{Pi+T}a\) uses a linear objective on this hull.
+Two choices of sign suffice for a nearest multiple. In
+Theorem~\ref{th:forward} and \eqref{eq:one} take the smallest
+minimizing \(w\) when testing for a nonzero correction. If a
+minimizing term has positive distance, this choice does too,
+since its linear coefficient is positive. The second minimum
+in Theorem~\ref{th:negative} is handled by
+Section~\ref{sec:cost}. The slope tests and the strict residue
+conditions also use only these hulls. For Proposition~\ref{prop:bridge}
+we can check any supplied indices by arithmetic, or use the two
+minima just described.
+All arithmetic takes polynomial bit time.
+
+Use as certificate the dimensions in compacted units, the sign
+and coefficients, the chosen term and its indices if any, and
+the resulting minimum bound, correction and counts.
+Prioritize nonzero corrections and the two direct shifts.
+Then check for matching vertical phases on each tied family,
+using one band of each constant-phase interval. A single
+representative suffices for pairs at \(R_0=D\), since their sum
+\(w_1+w_2\) is fixed by the cost, hence \(t_1+t_2\) is fixed
+modulo \(a\). The phases use only that sum, adding \(t_1+t_2\)
+on the first \(h\) bands and \(-w\) on the first \(m-2h\).
+For the positive sign use Theorem~\ref{th:forward} in
+preference to Theorem~\ref{th:short} when both apply. Settle
+any remaining ties by a fixed order.
+
+For Proposition~\ref{prop:bridge}, use the specified indices
+if given. The default arithmetic test uses the two residue minima.
+It need not find every direct finish available with other indices.
+
+We mention two optional direct finishes. At a tie \(C=F\)
+with positive sign, \(2\le m<a,\ 0<\beta<a,\ 0<F<a^2\),
+the opposite shift works also in Proposition~\ref{prop:easy}.
+In a mixed partition ending with one or more copies of a group
+moving against one band, suppose their total displacement in
+absolute value is at least \(a\beta\) and no correction
+remains. Distribute these shifts among the bands by the
+allocation rule in Section~\ref{sec:attain}. Indeed, with
+only positive shifts the prescribed quotient sum is at least
+\(\beta\), and with only negative shifts it is nonpositive.
+Thus the requirements are all of the available sign. In each
+case the congruence holds by the choice of count.
+
+The verifier checks types and recomputes every parameter
+from the five original integers. It accepts a positive request
+at most the guaranteed count. Soundness and completeness up to
+that count follow from the constructions and deletion of any
+surplus. A request above the upper endpoint is impossible by
+the loss bounds. At a remaining single count use the separate
+decision already specified, with its own grid certificate for
+a positive answer. For a zero product at zero correction, perfect
+tiling is checked directly. Both walls have filling sums, so
+it suffices that at least one wall be divisible by \(a\)
+and at least one by \(b\). If it fails, the closed walk for
+correction \(a\) gives the optimum. When appropriate, exchange
+the axes back for the output.
+
+We detail the schedule to check that the moves fit, and that
+one need not enumerate them even to locate a particular grid.
+Call a single move before splitting its displacement a frame.
+Use width \(T=(32\beta+40)p\) per frame, starting at
+\(iT\) for frame \(i\), with all horizontal rows below the
+vertical ones at the start and end. A phase \(z\) with tile
+width \(w\) begins at \(iT+\res zw\) and finishes at
+\((i+1)T+\res{z'}w\) for final phase \(z'\).
+The last frame continues to the greatest compatible end at
+or below the working width. The unused bottom region in a
+conversion has height \(p\). Choose its change of orientation
+in \([0,p)\) by the two congruences and continue its new rows
+to the regular boundary after the initial frames, or all the
+way to \(W\) when no closed walk follows.
+
+The selected rows have one phase. Both their prefix and their
+suffix on the horizontal list have at most three constant-phase
+pieces each. This follows directly in the splits by processing
+groups in order. In either walk there is an advanced prefix
+and the unchanged rest, with at most one additional group
+outside a walk on a subgroup. In the three-group construction
+the only outside groups are drawn from \(X,Y,Z\).
+Move each suffix piece in turn, starting at the top, past all
+the vertical bands by zero exchanges. Move the selection past
+the vertical bands in order, using the allocated displacements,
+or past the specified initial group at once. Return it with
+zero shifts and undo the suffix exchanges in reverse order.
+A simple gap, possibly furnished with vertical tiles, is
+made at the start of its frame and needs no swaps.
+
+There are at most \(8\beta\) elementary swaps per frame.
+For swap number \(j\), starting at zero, take the horizontal end
+in the \(p\) consecutive positions starting at \(iT+2p(j+1)\).
+It meets the current horizontal congruence and, after adding
+the shift, the vertical congruence. This determines both ends
+by coprimality. Each new start is the opposite end, and the
+reserve suffices since shifts have magnitude at most \(b\).
+The gaps filled separately have length at most \(p+a\).
+The initial group construction takes at most \(a+5\) frames.
+An extra-shift walk takes at most \(2a\beta+a+1\) frames and
+is used only for \(\beta<a\). A closed walk uses at most
+\(2a\beta+1\). Hence at most \(7a^2\) frames suffice, using
+\(\beta<3a,\ a\ge4\) and omitting the extra-shift walk when
+\(\beta\ge a\). Even with the shortened width one has
+\[
+                  (7a^2+1)T+p<800a^4 b .
+\]
+
+Here are indexing details for the nonconstant lists. The
+partition from the ratio test repeats one size and then has
+a possible last size. The mixed partition uses at most two sizes, each repeated
+a prescribed number of times. For either partition the vertical
+phases follow from at most two additions to initial segments,
+each multiplied by the number of completed copies.
+In Proposition~\ref{prop:bridge} there are at most \(a\) copies
+between the two filled gaps. The phase additions from the
+three groups are computed separately using the same rule.
+Outside the current copy, each side of its group has constant
+phase, and each other group is in a single phase. Thus there
+are at most three pieces to either side of the selection. In the walks, the selected interval and the two
+cumulative shift supplies follow by quotient and remainder
+on the pairs. In the positive walk use \(d+1\) rows for each
+final group except the last. In the negative walk divide the
+remaining \(R\) rows by the cuts
+\(\lfloor jR/m\rfloor,\ 0\le j\le m\).
+For the closed walk return the last \(v\) rows first.
+If a closed walk will follow, direct any individual shifts
+in the preceding walk to the first band. Thus before the last
+walk the vertical phases have a bounded number of constant
+pieces. In the allocation rule put any surplus positive or
+negative quotient on the first band and the ones before the
+zeros. Prefix sums of the required displacements of either
+sign now take a constant number of operations. Intersection
+of their prefix intervals with the supply prefixes gives
+the current phase of any one band and the part of any one
+shift it receives. The same calculation for all earlier bands
+gives the current horizontal phase within a split shift.
+
+Index a frame by the selected horizontal piece and the pieces
+of its prefix and suffix in bottom-to-top order, then the
+numbered vertical bands and the optional gap filling.
+For each piece index its straight runs between swaps.
+The horizontal runs encounter the bands first in increasing,
+then decreasing order. Their elevations are obtained by adding
+\(b\) times the number of bands currently below them.
+The vertical bands encounter at most three suffix pieces and
+the selection in each direction. Their elevations change by
+the corresponding horizontal heights. Thus the two bounding
+swaps of a requested run are found by arithmetic, giving its
+endpoints by the congruences above. Zero lengths are ignored.
+The conversion and restoration rectangles take only a constant
+number of further slots. Each index and endpoint has \(O(L)\)
+bits, and the total number of grids is polynomial in \(a\).
+\end{proof}
+
+\section{An effective reduction with one slot per ordinary residue}\label{sec:slot}
+
+Here we no longer need a lower bound on \(W\) other than \(b\).
+Take
+coprime positive integers \(1<a<b\) and a height
+\[
+ H=\alpha a+\beta b,\qquad 0<\alpha<b,\quad 0\le\beta<a,\qquad
+ \alpha a=b+F,\qquad 0\le F<b .
+\]
+The height has just this one filling sum by coprimality and the
+bounds on the coefficients. Put \(S=\beta+1\) and \(W=Qb+D\),
+\(0\le D<b\).
+
+\begin{theorem}\label{th:slot}
+If there is a packing with waste at most \(E b\), \(E\ge0\)
+integral, some optimum uses at most \(2^{\pp(\Pi)}\)
+grids, for \(\Pi=2+a+F+E\). The bound is effective.
+\end{theorem}
+
+We prove Theorem~\ref{th:slot} in the rest of this section.
+Start with an optimum. Assume \(b>4\Pi^2\), since
+for smaller \(b\) the earlier width-period theorem reduces the
+board to a width polynomial in the numerical height and tile
+lengths, plus complete strips of period \(ab\). We take as known
+also the grid bound from the ratio to the longer tile side,
+Theorem 1.3 of \cite{Uniform}, that some optimum uses
+\(O((1+\lfloor W/b\rfloor+\lfloor H/b\rfloor)^7)\) grids.
+
+Call column residues below \(D\) special and write \(d_j\)
+for their indicator. Ordinary row residues are those at least
+\(F\), with \(S\) rows. By averaging choose one such residue
+\(t_*\) with a total of \(\lambda\le2E\) vacancies. Protect the
+column residues containing these vacancies. Choose an unprotected
+reference residue \(\rho\) whose column sample contains a total
+\(c\le2E\) of vacancies, again by averaging.
+Protect \(\rho\) also. Write \(\mu=c-Fd_\rho\), possibly negative.
+There are no vacancies at the intersections of these samples.
+The original waste is
+\[
+                     DF+b\mu+b\lambda,
+\]
+as follows either directly from counting occupied intersections
+or from the calculation below.
+
+\subsection{Ordering the offsets}
+
+At each full reference column the horizontal tiles are ordered
+from the bottom, as are the vertical tiles, separately. On deleting
+the vertical tiles the projected horizontal intervals are
+\([ia,(i+1)a)\) for \(0\le i<\alpha\).
+The actual interval of rank \(i\) is a translate by a multiple
+of \(b\). It therefore meets precisely the \(a\) residues of this
+fixed interval modulo \(b\). Every ordinary residue meets exactly
+one horizontal tile by \(S=\beta+1\).
+Record the horizontal rank meeting \(t_*\), and every horizontal
+rank whose residue interval has no ordinary member. This is a fixed
+set of at most \(1+2F\) ranks.
+
+At a full reference column the offset of a tile is the distance
+from the left edge of the column to the exclusive right edge of
+the tile. Horizontal offsets lie in \([1,b]\), vertical offsets
+in \([1,a]\). For two full reference columns \(l,r=l+qb\) assume
+that all intermediate reference columns are full and that there
+are no vacancies on the \(t_*\) lines over \([l,r)\). Let
+\(X_i,Y_i\) be the horizontal offsets at the two columns, and
+write a star for the rank meeting \(t_*\).
+
+\begin{lemma}\label{dom}
+If rank \(i\) meets an ordinary residue, for every \(0\le d<b\)
+one has
+\[
+ [Y_i\le d]-[X_i\le d]\le [Y_*\le d]-[X_*\le d].
+\]
+\end{lemma}
+\begin{proof}
+Use the columns \(l+zb+d,\ 0\le z<q\). For an ordinary row
+residue meeting rank \(i\), each column has \(S\) cells of that
+residue. Each vertical tile there contributes one. Its horizontal
+tiles come either from the reference column just passed or the
+next one, since a tile of width \(b\) meets one reference.
+The total horizontal contribution in this row sample is therefore
+\(q+[Y_i\le d]-[X_i\le d]\) by telescoping. The same is true
+of \(t_*\). The vertical count is independent of the row residue,
+and the latter sample has no vacancies, proving the inequality.
+\end{proof}
+
+We allow the horizontal period to increase to \(B\equiv b\bmod a\),
+with vertical period still \(b\). Split a period at its ends,
+the special/ordinary boundary and both ends of every protected
+unit column. These cuts are used cyclically starting at \(\rho\).
+Declare either whole part of lengths \(D,b-D\) fixed or flexible,
+as specified later. An increase replaces each unit column in a
+flexible part, except protected columns, by \(1+ha\) unit columns,
+using the same replacements in all periods of that copy of the
+board. Subdivide the widened vertical tiles back into tiles of
+width \(a\). Horizontal widths become \(B\). The number of vacancies
+in the reference column sample is unchanged, and so is the
+number in the row sample \(t_*\), by protection.
+
+At a full cut store the period index modulo \(a\), the prefix
+totals of vacancies in the two samples, all \(\beta\) vertical
+offsets in order, and the weak order of the recorded horizontal
+offsets and period cuts, with residues modulo \(a\).
+Record also exact positions relative to the cut subintervals belonging to fixed parts whenever
+an offset is there. With fixed lengths at most \(T\), the number
+of records is at most
+\[
+ N(T)=\big(100(\Pi+1)^4(T+1)\big)^{30(\Pi+1)}.
+\]
+We use the same period cuts everywhere. The estimate follows by ranking fewer than \(10(\Pi+1)\) named offsets and cuts, storing a value for each fixed part from \([0,T]\) and a residue for each horizontal mark, and using at most \(a^{\beta+1}(2E+1)^2\) possibilities for the vertical offsets, period residue and two prefix totals. At most \(c\)
+reference columns are not full.
+
+\begin{lemma}
+At two equal records one can make independent increases on the
+left and right copies, to the same new part lengths, such that
+the starred offset matches and every other horizontal offset
+satisfies \(X'_i\le Y'_i\).
+\end{lemma}
+
+\begin{proof}
+Use vacancies in columns strictly before each cut for the prefix totals.
+The prefix conditions give Lemma~\ref{dom}. First consider its
+consequences. If \(X_*<Y_*\), all ranks with an ordinary member
+have \(X_i\le X_*,Y_i\ge Y_*\). Indeed one applies the lemma at all integral offsets from the first starred offset up to the second, excluding the latter. Thus when the starred offsets
+are matched the desired inequality follows. If \(X_*\ge Y_*\),
+any such rank with \(X_i>Y_i\) has \(Y_*\le Y_i<X_i\le X_*\).
+For the other ranks with ordinary members it suffices to construct
+increasing maps \(\phi,\psi\) on offsets for the left and right
+copies with \(\phi(z)\le\psi(z)\) at every common original offset
+\(z\), and with \(\phi(X_*)=\psi(Y_*)\).
+
+If \(X_*<Y_*\), match the ordered recorded marks exactly as
+in the two-length pumping lemma of \cite{Equality}. Corresponding positive distances
+have the same residues modulo \(a\). Increase each to the larger
+of the two, leaving fixed parts and protected columns unchanged.
+Suppose next that \(X_*\ge Y_*\). Match the starred marks plus
+the protected columns, period ends and the part boundary.
+Within each flexible unprotected interval between these anchors
+use a sufficiently large common length in the required congruence
+class. Put all surplus in the last unit column of the left copy
+and in the first of the right copy. Each left anchor originally
+lay weakly to the right of its paired right anchor. A common
+argument strictly inside both corresponding intervals consequently
+has \(\phi(z)\le\psi(z)\). If the two intervals of \(z\) differ,
+the left interval is earlier. The same holds at anchors, and
+on fixed parts the maps agree. For every recorded offset strictly
+inside a flexible interval, the enlarged right value is at least
+the enlarged left one, since the common length can exceed the sum
+of the original lengths. Recorded marks within fixed parts or
+at the anchors agree. This gives the required ordering also for the recorded offsets.
+\end{proof}
+
+A full cut means a full reference column. Use the first full cut in a left-to-right scan and jump to the
+last occurrence of its record if it recurs. Resume scanning at the
+next cut. A record used in this way cannot occur again afterwards.
+There are at most \(N(T)\) jumps and at most \(N(T)+c+2\)
+periods left. Partial periods at the walls are retained. The
+intervals between jumps, called chambers, are each expanded
+by a single period map. The conditions on adjacent chambers can
+be met simultaneously. Indeed after joining a sequence of chambers,
+amalgamate its map on the last chamber with the map required there
+by the next join. Take the larger length for each original unit
+column, extending by multiples of \(a\). Apply the extra changes
+on each side to every chamber already on that side, using identical
+changes at the same expanded period offsets. Protected columns
+and fixed parts agree as marked intervals, and an increasing
+common change preserves all inequalities and equalities.
+This proves the assertion by induction on the number of joins.
+
+Call the resulting horizontal period \(B\) and the special length
+\(D'\). Identify the two full reference columns of each jump,
+retaining only one such column with a seam down its middle as in
+the width reduction of Section~13 of \cite{Uniform}. Pair like
+ranks in each orientation. The vertical tiles meeting the columns
+have matching offsets, as they retain their residues and widths
+after subdivision. For the horizontal tiles keep the left offsets,
+shortening the right portions. Nonoverlap in each chamber follows
+from the inequalities above. The vertical translations across a
+seam are multiples of \(b\) for the horizontal tiles.
+Neither half of the seam column is deficient. Successive seams
+are at least \(B\) apart. The number of periods removed is a
+multiple of \(a\).
+
+To count, each horizontal tile still meets one reference column,
+and each vertical tile contributes a total of \(a\) cells on the
+\(t_*\) sample. Even a vertical tile changing height at the seam
+meets exactly one such row in each unit of width, interpreting
+the two half-columns with weight one half. The starred horizontal
+tile has unchanged offset, and no other horizontal tile crossing
+the seam can touch \(t_*\). The counts of vacancies on the two
+samples are therefore still \(Fd_\rho+\mu,\lambda\), with
+none at their intersections. The sample identity now gives loss
+\[
+                       D'F+B\mu+b\lambda.
+\]
+More explicitly if \(A,V\) are the numbers of tiles and \(R,C\)
+the numbers of reference columns and selected rows, use
+\(RH=aA+bV_\rho+Fd_\rho+\mu\),
+\(CW'=aV+B A_*+\lambda\), \(RC=V_\rho+A_*\).
+Multiply the first equality by \(B\), the second by \(b\) and
+subtract \(BbRC\). The uncovered area differs from the resulting
+two vacancy terms by \((W'-BR)(H-bC)\), giving the formula.
+
+
+
+\subsection{Bounding the period after the joins}
+
+We use three operations, in this order. They are needed because
+the vertical dimension \(H\) is still numerical and a state with
+one entry per unit of that dimension would be too large.
+
+First group the starts of the horizontal tiles at the reference
+columns. There are \(q\le N(T)+c+2\) periods of width \(B\)
+after the joins. We give the details of the regrouping to specify
+the dependence on \(q\). In each reference column the horizontal
+tiles lie in consecutive runs of height-\(a\) slots. The number of
+runs is at most \(2+S+c\), since the total vacancies there
+are at most \(c\) and a column contains at most \(S+1\)
+vertical tiles. At a seam divide the runs on both sides where
+necessary to pair by translation in projected order. This at most
+doubles the bound. Keep every vertical tile meeting a seam fixed.
+Mark all run endpoints and all endpoints in height of fixed tile
+pieces, with residues taken modulo \(b\). Mark also zero, \(b\)
+and the board-height remainder. There are \(O((1+q)(1+S+c))\)
+slabs between consecutive marks.
+
+In a slab the tracks \(j b+z\), for \(z\) running through it, are
+fixed. Within each chamber a given track meets the same horizontal
+runs throughout. A slot for each run there changes horizontal
+position only at boundaries spaced \(a\) apart. Its tile contains
+the same reference column. On a seam, links through these slots
+pair tracks on opposite sides in increasing order, since the
+translations in height are multiples of \(b\). The links are
+constant in a slab. They form paths of horizontal lines,
+with fixed vertical-tile pieces at the remaining seam ends.
+Each path has at most \(q+1\) slots, in a fixed order.
+There are \(O((1+S)(1+q))\) paths. They admit a total order that
+preserves vertical order in every chamber, by inserting new paths
+into the order of the continuing paths in successive chambers.
+
+An unfixed vertical tile lies in one chamber. As \(z\) increases
+it either stays on one track or moves once to the preceding track.
+This is a move to an earlier path and its abscissa does not change.
+We can therefore use the first and last snapshots of the slab,
+preserving both configurations and leaving stationary each vertical
+tile that meets both snapshots on the same track. Proceed as follows.
+Process paths in their total order. On a path all departing vertical
+tiles have left and no arriving one has yet come in. Move slots
+leftwards from left to right, then rightwards from right to left,
+waiting at most \(a\) steps per slot for a permitted boundary.
+A leftwards move does not hit its right neighbor, and the left
+neighbor is at or before its final position. The reverse assertion
+holds for a rightwards move. Fixed obstacles and vertical tiles
+still present are compatible with both snapshots and need be
+avoided only at the old and new positions. Then take all incoming
+vertical tiles together. This changes their starts in height while
+preserving height \(b\), since each change is from a higher track
+to the preceding one. Adjacent slabs keep their end snapshots.
+A horizontal interval covering its fixed reference cannot reach
+a different seam, and the two pieces of a linked slot change at
+a common boundary. For a slab too short to allow this schedule,
+leave it unchanged. In either case the number of horizontal runs
+with a constant abscissa, summed over all slabs and tracks, is
+bounded by a polynomial in \(q+\Pi\), with absolute exponent.
+A slot straddling the end of a slab retains its endpoint position, so these transitions join. The count and orientations are unchanged.
+
+At each seam insert an interval of width a multiple of \(aB\).
+At the two mouths, refine the runs within each orientation in
+common projected order. Match the different interleavings by
+successive swaps of adjacent unlike runs. A common end is at
+distance at most \(aB\) by coprimality of \(a,B\). Finish at the
+desired phases with straight continuations, reserving \(2aB\)
+extra to allow for the tiles cut by the seam. This fills the
+added interval without waste. The total number of periods is
+now bounded by a polynomial in \(q+\Pi\), as is the number of
+horizontal grids. The new number of periods is still congruent to
+\(Q\) modulo \(a\). In particular the two realigned parts of a
+vertical tile with different elevations are no longer identified
+as a single tile.
+
+Second, compact the vertical tiles vertically with the horizontal
+grids fixed. For each vertical tile, preserve its order relative
+to every horizontally overlapping object. Process from bottom to
+top, treating each horizontal grid as one fixed rectangle. Place
+a vertical tile at the greatest top of a previously processed
+object below it with overlapping horizontal projection, or at
+zero if there is none. All positions weakly decrease and the
+instructions preserve disjointness, including separation from all
+higher fixed objects. Each new lower coordinate is therefore an
+integer multiple of \(b\) above zero or above the top of a
+horizontal grid. The number of possible coordinates lies in
+\(\pp(q+\Pi)\), since \(H/b\le S+1\).
+
+Third, mark the start and end of every horizontal grid modulo
+\(B\) and the boundaries of the two parts, in every copy of the
+period. On a subinterval between consecutive marks the rows occupied
+by horizontal tiles are fixed, though possibly different in different
+copies. In a copy let the total vertical capacity be the sum of
+the floors of the lengths of the complementary intervals divided
+by \(b\). At a unit cut the vertical tiles straddling it are
+specified by at most \(S+1\) lower coordinates and the remaining
+widths less than \(a\). Thus the number \(M'\) of possible states
+is at most \((q+\Pi+2)^{O(S+1)}\).
+
+For any such subinterval of positive length \(z\), trim to a
+positive length \(z'\equiv z\bmod a\) between
+\(2aM'+1\) and \(z\) whenever this range applies. The same
+\(z'\) can be used in all copies. In each copy mark a single column
+of maximum vertical occupancy. On each side of it shorten the
+sequence of states by removing loops with repeated state and time
+modulo \(a\), preserving the terminal states and the marked column.
+This leaves length at most \(2aM'+1\). Repeat the marked column
+an extra multiple of \(a\) times to reach \(z'\), subdividing the
+enlarged vertical tiles. No outside state changes. The number
+of vertical tiles lost in that copy is at most the capacity times
+\((z-z')/a\). Indeed each deleted loop has the same incoming and
+outgoing remaining widths and loses at most its length times the
+maximum occupancy divided by \(a\), and the expansion recovers
+the maximum rate. Horizontal grids simply take the new horizontal
+lengths, with their tiled widths still multiples of the new period.
+
+To see the effect on waste, let \(A\) be the number of horizontal
+tiles on the whole board just before trimming, and \(Q'\) its
+number of periods in signed notation. Summed over the copies of
+a subinterval in a part with indicator \(d\), the height available
+for vertical tiles and gaps at a column residue is
+\[
+                     (Q'+d)H-aA .
+\]
+This is congruent to \(Fd+\mu\) modulo \(b\), using the
+reference count before regrouping and the fact that inserting
+a filled interval adds zero to the waste. To avoid an assumption
+about preservation of the reference count during insertion,
+one can compute this congruence directly by counting horizontal
+tiles in one reference sample. At each insertion of width \(a B n\)
+the count of horizontal tiles increases by \(n a\alpha\)
+if the total height in horizontal rows is \(\alpha a\)
+at the two mouths and throughout the insertion. This is precisely
+the case for the swaps. Thus the expression changes by
+\(na(H-\alpha a)=na\beta b\), as required.
+It follows by nonnegativity that at least \(Fd+\mu\) of
+this aggregate height lies beyond the vertical capacities times
+\(b\). Here \(Fd+\mu<b\), and a negative lower bound can simply
+be discarded. Decreasing the length by \(z-z'\) consequently
+decreases the waste by at least \((z-z')(Fd+\mu)\).
+This argument uses the untrimmed capacities, and the count of
+horizontal tiles does not change on trimming. The trimming maps
+are uniform on the marked subintervals, while state choices
+inside a subinterval are independent between copies.
+
+There are only \(\pp(q+\Pi)\) marked subintervals.
+Each nonfixed part can therefore be shortened to any prescribed
+positive congruent length at least
+\[
+                     B_0(q)=R_0^{200(S+1)},\qquad R_0=100(q+\Pi+1)
+\]
+that does not increase its expanded length. Here are crude
+bounds to make the estimate effective. There are fewer than
+\(R_0^3\) slabs, fewer than \(R_0^2\) paths per slab, and fewer
+than \(R_0^5\) times per slab at which positions need change.
+Each path contains at most \(q+1\) slots, so fewer than
+\(R_0^{12}\) horizontal runs suffice. The number of swaps per
+insertion is at most \(R_0^{14}\) since there are at most \(S\)
+vertical tiles at either mouth. Using the first available common
+cut and rounding the width up to a multiple of \(aB\) with the
+two reserves, the new quotient is at most \(R_0^{20}\). The
+total number of horizontal grids is below \(R_0^{40}\), counting
+one additional straight piece per participating run and swap,
+and the number of possible vertical elevations is below
+\(R_0^{43}\). Hence \(M'\le R_0^{50(S+1)}\), and there are fewer
+than \(R_0^{42}\) subintervals.
+Retain subintervals
+that are shorter than the threshold and otherwise allow a
+least remaining length at most \(2aM'+a\). The allowable
+decreases are contiguous multiples of \(a\).
+Return both parts to their original lengths. The final waste is
+at most \(DF+b(\lambda+\mu)\).
+
+\subsection{Computing a width bound}
+
+As in the cap for a prescribed full row sample, take
+\(T_0=0,\ T_{i+1}=T_i+B_0(N(T_i)+2E+2)+1\)
+for \(0\le i<3\). Some \((T_i,T_{i+1}]\) omits both
+original lengths. Fix all parts of length at most \(T_i\).
+Each remaining original length exceeds the bound for returning.
+All three \(T_i\) have polynomial bit length in \(\Pi\).
+The number \(Q'\) of periods after the insertions is bounded by
+\(2^{\pp(\Pi)}\). If \(Q\) is already below
+that bound we use the original board. Otherwise restore the
+original width by adding a completely tiled rectangle of width
+\((Q-Q')b\). It is a multiple of \(ab\) and \(H\) is a filling sum.
+In either case the grid bound for the ratio to the longer side
+now gives the claimed result, applied to an optimum before any
+final extension. A surplus of tiles in such a layout is harmless.
+
+
+For the small-\(b\) branch use the earlier numerical width threshold
+separately. In the large-\(b\) branch taking the largest \(R_0^{20}\) in these bounds gives a uniform
+upper limit on the compressed width quotient. If that limit is \(J\)
+and the original \(Q>J\), test instead the width
+\[
+                    (J+\res{Q-J}{a})b+D .
+\]
+It lies between the constructed width and the original one and
+differs from both by multiples of \(ab\), which can be completely
+tiled across the given height. Thus we may compute the optimum
+with this replacement and restore the omitted area. One can
+use the explicit grid bound and the bounded-grid algorithm of
+\cite{Basis} to obtain a uniform procedure with bit complexity
+\(2^{2^{\pp(\Pi)}}L^{O(1)}\).
+
+For the application to Theorem~\ref{main} take a compacted height with
+\(b<\alpha a=b+F\), \(F<a^3\) and \(a,b\) as above.
+For the compacted widths \(W\ge b\) strip multiples of \(ab\)
+to leave width \(qb+D\) in \([b,b+ab)\), with \(q\le a\).
+Use a horizontal grid across the first \(qb\) units, then a
+vertical grid in the remaining \(D\). Since \(S=\beta+1\le a\),
+the waste is
+\[
+ q b\res Ha+D F+S b\res Da\le (F+2a(a-1))b .
+\]
+Thus take \(E=F+16a^2\). Restoring the deleted periods filled
+completely preserves this bound. This gives effective
+fixed-parameter tractability in \(a\) for the stated height class.
+
+\section{Putting the bounds together}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Use the normalized compacted board. When \(a=b\), the reduced
+tile is the unit square. For \(a=1,2,3\) use respectively
+the bar construction \cite{Barnes}, \cite[Section 8]{Uniform}
+and \cite{Three}. If \(H<b\), a single grid is optimal since
+only one orientation is possible. For \(a\ge4,\ H\ge b\),
+we may first dispose of \(W<800a^4 b\) using the explicit grid
+bound of \cite[Section 6]{Uniform} with
+\(1+\lfloor W/b\rfloor+\lfloor H/b\rfloor\) polynomial in
+\(a\). Apply the search of \cite[Theorem 4.1]{Basis}. With
+a cap of \(k\) grids it takes \((2ak)^{O(k)}L^{O(1)}\)
+bit operations. For \(W\ge800a^4b,\ H\ge3p\) use
+\cite[Theorem 1.1]{Sharp}.
+
+Thus \(H<3p\). If \(b<4a^3\), the numerical height and tile
+sides are polynomial in \(a\). The original width-period
+bound \cite{Period} uses \(r=\lfloor H/a\rfloor\),
+\(k=\lfloor H/p\rfloor\), \(D_0=H(b-1)\), and
+\(E_0=(4k+1)\binom r2+4k\). It shortens the width to at most
+\((D_0+1)(1+p(E_0+1))\), restoring complete strips.
+Here \(k\le2,\ r<3b\). Again use the
+explicit grid bound and search. In the remaining cases
+\(d\ge4a^2\).
+
+For \(\beta=0\), or \(\beta<a\) and \(U<b\), one has
+\(H<p\) and the uniform width reduction in
+\cite[Section 13]{Uniform} applies. For \(\beta\ge a\) take
+\(m=S-\beta\le a\) at the minimizing sign and use
+Proposition~\ref{prop:easy}.
+
+We have left \(1\le\beta<a,\ U>b\), since \(U=b\)
+is impossible by coprimality. We can first remove \(H<4b\)
+by \cite{Four}. If \(b<U<b+a^3\) use Section~\ref{sec:slot}.
+Otherwise \(\alpha\ge d+a\beta\). Choose a minimizing sign
+as in Section~\ref{sec:frames}. If \(m\le\beta\) or \(D=0\)
+apply Proposition~\ref{prop:easy}. Otherwise \(m>\beta\) and
+\(F>0\), since \(0<U<ab\) is a multiple of \(a\).
+Always use the partition of that proposition if possible.
+
+Write \(p_i=\res{-sib}a\). For the remaining cases take
+\(k\le\beta\) minimizing \(L=p_k\) over positive indices
+at most \(\beta\). We have \(mL>kF\) by the partition test
+and the slope argument of Lemma~\ref{lem:slopes} with
+the appropriate sign.
+
+\emph{When \(U<(\beta+2)b\).}
+Since \(H\ge4b\), here \(\beta\ge2\).
+We have \(m=\beta+1\) or \(m=\beta+2\), the latter only
+with negative sign. Thus \(m\le2\beta\), so \(F<a\)
+by the two-part observation, and \(m<a\) since \(U\)
+is a multiple of \(a\). If \eqref{eq:min} holds we may use
+Theorem~\ref{th:next}. Indeed \(z\le\beta\) or,
+in the second case, \(h=1,\ r=2\).
+Otherwise \(p_i<F\) for some \(1\le i<m\), whence
+\(p_i+p_{m-i}=F\). Since the partition test failed
+we must have \(m=\beta+2,\ p_1=\ell<F,\ p_2>F\).
+Now \(2\ell<a\) and
+\[
+    \res{-(m-2)b}a=2\ell-F<\ell<
+       \res{-(m-1)b}a=a-F+\ell .
+\]
+Hence \(z\le\beta\) and Theorems~\ref{th:slopes}
+and~\ref{th:next} apply.
+
+\emph{When \(2\beta\ge a-2\).}
+Let \(a\ge4\) as above.
+Let \(i_0\in[1,a)\) have \(p_{i_0}=1\).
+Then \(Fi_0\equiv m\bmod a\), so \(Fi_0\ge m\)
+since \(F>0,\ m\le a\).
+Thus \(i_0>\beta\), since otherwise its slope would permit
+the partition. We have \(z=a-i_0\le a-\beta-1\le\beta+1\).
+Equality with \(\beta+1\) would require \(a=2\beta+2\)
+and \(i_0=a/2\), impossible since \(i_0\) is a unit modulo
+\(a\). Therefore \(z\le\beta,\ \tau=1\).
+This suffices for the negative sign by Theorem~\ref{th:slopes},
+including \(m=a\) if it occurs.
+
+For the positive sign \(m<a\) since \(U<ab\).
+The determinant and sum calculation of Lemma~\ref{lem:slopes} applied to
+the two minima on \([1,\beta]\) gives
+\[
+        k+z>\beta,\qquad a=zL+k,\qquad
+        m=qk+nz,\quad F=qL-n
+\]
+with \(q,n\) positive integers as in Theorem~\ref{th:short}.
+Here we only use the arithmetic, without restricting \(D\).
+If \(q\ge2\), then \(n=1\), since otherwise
+\(m\ge2(k+z)\ge2\beta+2\ge a\).
+For \(D\ge a\), Proposition~\ref{prop:bridge} applies because
+\(n\tau=1\le\lfloor q/2\rfloor L\).
+For \(0<D<a\), Theorem~\ref{th:short} applies since
+\(T=1\) and every \(p_j\) for \(1\le j\le m\) is positive.
+In either case we have the required algorithm, using
+Theorem~\ref{th:next} in the short case.
+
+Finally suppose \(q=1\), so \(m+zF=a\).
+For \(1\le j<m\), the integer \(j+zp_j\) is a positive
+multiple of \(a\). Consequently \(p_j>F\).
+This is \eqref{eq:min}, so Theorems~\ref{th:forward}
+and~\ref{th:next} complete the decision.
+
+All grid bounds and algorithms used here are effective.
+The doubly exponential bound is needed in this argument
+only for the width reduction of Section~\ref{sec:slot}.
+The result is a uniform bound in the numerical value of
+\(a\). Even a polynomial in this value need not be polynomial
+in \(L\).
+\end{proof}
+
+\subsection{Verification and limits}
+
+The arithmetic routines for the circle tests return a proved
+count interval. Resolving the last count can require a search.
+A resource limit on a search gives no exclusion.
+The implementation of the indexed constructions computes
+each requested grid separately at the guaranteed count.
+A separate upper-count witness routine searches for the full
+sample and lifts the resulting grids. For exact bar loss it
+tries both signs if the products tie, as allowed by the
+vacancy calculation in Section~1. At bar equality this optional
+search can take longer than the decision algorithm. Explicit replays check all
+their boxes for containment and separation, and count tiles
+using the original five input integers. The width reduction
+of Section~\ref{sec:slot} is an existence proof with an
+explicit search bound.
+
+A Lean 4 verification using Mathlib proves
+Proposition~\ref{prop:arc} for arbitrary real translations
+and either orientation of each tile, including the reduction
+when a common scale is divided out and the pallet lengths are
+floored. It uses the two probe columns and proves the existence
+of the lower packing. Independent abstract lemmas in Lean
+prove the bounded return path and the modular conclusion of
+Lemma~\ref{lem:winding} after choosing the cut, and the two-sample
+inequality in Theorem~\ref{th:slopes} from the column assumptions.
+Further arithmetic lemmas verify the large-\(\beta\) alternatives
+from the coprimality and residue hypotheses, and the phase and
+cost identities in Proposition~\ref{prop:bridge}.
+The other circle arguments, the two-length changes, scheduling
+and running times are written proofs. The programs are tested separately.
+
+The argument still leaves some unique height sums
+with \(0<2\beta<a-2\) and \(U\ge(\beta+2)b\).
+A row residue can then meet several horizontal slots in a
+full reference column. The telescoping inequality controls
+the sum of their indicators, while the join in
+Section~\ref{sec:slot} needs an ordering for each individual
+slot. Even a uniform parameter bound at every height would
+leave the binary dependence on \(a\) to be addressed.
+
+\begin{thebibliography}{99}
+
+\bibitem{Uniform}
+N. Abdul-Hadi, \emph{Uniform waste bounds and short certificates
+for pallet loading}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/cc5a47c2131f64c17ae304062ac0a94f03879309/problems/14-pallet-loading/pallet.tex}{revision \texttt{cc5a47c}}.
+
+\bibitem{Period}
+N. Abdul-Hadi, \emph{Period reduction by full-column phases},
+research note (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/cc5a47c2131f64c17ae304062ac0a94f03879309/problems/14-pallet-loading/phase-peeling.md}{revision \texttt{cc5a47c}}.
+
+\bibitem{Basis}
+N. Abdul-Hadi, \emph{A finite basis for pallet loading with
+one tile side fixed}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/cc5a47c2131f64c17ae304062ac0a94f03879309/problems/14-pallet-loading/fixed-side.tex}{revision \texttt{cc5a47c}}.
+
+\bibitem{Three}
+N. Abdul-Hadi, \emph{Pallet loading with tiles of short side
+three}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/cc5a47c2131f64c17ae304062ac0a94f03879309/problems/14-pallet-loading/short-three.tex}{revision \texttt{cc5a47c}}.
+
+\bibitem{Sharp}
+N. Abdul-Hadi, \emph{A sharp height threshold for pallet loading on
+long strips}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/cc5a47c2131f64c17ae304062ac0a94f03879309/problems/14-pallet-loading/long-strips.tex}{revision \texttt{cc5a47c}}.
+
+\bibitem{Equality}
+N. Abdul-Hadi, \emph{Effective bounds for pallet loading with a variable long side}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/cc5a47c2131f64c17ae304062ac0a94f03879309/problems/14-pallet-loading/bar-equality.tex}{revision \texttt{cc5a47c}}.
+
+\bibitem{Four}
+N. Abdul-Hadi, \emph{Pallet loading below four long sides}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/cc5a47c2131f64c17ae304062ac0a94f03879309/problems/14-pallet-loading/four-heights.tex}{revision \texttt{cc5a47c}}.
+
+\bibitem{Barnes}
+F.~W. Barnes, \emph{Packing the maximum number of \(m\times n\) tiles in
+a large \(p\times q\) rectangle}, Discrete Math. \textbf{26} (1979),
+93--100. \href{https://doi.org/10.1016/0012-365X(79)90115-8}{doi:10.1016/0012-365X(79)90115-8}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 20 December 2026.
+
+\bibitem{Lenstra}
+H.~W. Lenstra, Jr., \emph{Integer programming with a fixed number of
+variables}, Math. Oper. Res. \textbf{8} (1983), 538--548.
+\href{https://doi.org/10.1287/moor.8.4.538}{doi:10.1287/moor.8.4.538}.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the pallet
+loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\end{thebibliography}
+\end{document}

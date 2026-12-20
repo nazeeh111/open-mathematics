@@ -1,8 +1,8 @@
 # Three-row map folding
 
-> **Status for citation (2026-12-16).** Deciding static flat foldability of a fully mountain–valley-labelled 3×n square-grid map is NP-complete, in the static layer-order model of Morgan's thesis on map folding. Two rows are polynomial by Morgan's algorithm, and Bern and Hayes proved NP-completeness for general flat-foldable crease patterns. The statement is Lean-verified in Lean's one-tape machine model of NP (ThreeRows.Bounded.Tableau.np_complete, standard axioms); the equivalence of that model with standard NP is a written argument. We have high confidence in the finite core and moderately high confidence in the full write-up. This is an unrefereed preprint.
+> **Status for citation (2026-12-20).** Deciding static flat foldability of a fully mountain–valley-labelled 3×n square-grid map is NP-complete, in the static layer-order model of Morgan's thesis on map folding. The polynomial-time two-row algorithm of Demaine and Morgan appears in [Morgan’s thesis, Chapter 4](https://erikdemaine.org/theses/tmorgan.pdf#page=31). Lean verifies the three-row statement in the project’s one-tape machine model of NP (`ThreeRows.Bounded.Tableau.physical_classification`, standard axioms). Equivalence of that model with standard NP is a written argument. We have high confidence in the finite core and moderately high confidence in the full write-up. This is an unrefereed preprint.
 >
-> Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/09-map-folding) · Paper: [grid-hardness.pdf](grid-hardness.pdf) (blob `e6c9541`) · [Lean theorems](lean/MachineCompleteness.lean) · [Verification notes](verification.md) · [How to cite](#cite)
+> [Revised paper](grid-hardness.pdf) · [Release 1.0.1](https://github.com/nazeeh111/open-mathematics/releases/tag/map-folding-v1.0.1) · [Lean theorem](lean/PhysicalClassification.lean) · [Verification notes](verification.md) · [How to cite](#cite)
 
 
 **Resolved in a research preprint on 14 December 2026.** Deciding unrestricted static flat foldability of a fully mountain–valley-labeled $3\times n$ square grid is **NP-complete**. A polynomial-time recognizer exists if and only if P = NP. The paper also states the same classification at every fixed height of at least three; that extension and the other secondary theorems have not been independently reviewed.
@@ -33,6 +33,14 @@ The [replay guide](verification.md) distinguishes the kernel proofs, written com
 
 The [review record](review.md) documents Nazeeh Abdul-Hadi’s contributions, the independent AI checks and the corrections they prompted. The preprint has not undergone human peer review.
 
+## Corrections of 20 December 2026
+
+Lemma 4.4 now specifies that both paths alternate between the **same two matching pages**. The application uses the two longitudinal pages. In Theorem 3.1 the proof now skips zero-weight source vectors before allocating any nodes. On a page switch it also skips a zero point evaluation. Both checks were already in the implementation. Neither change alters the results or the software.
+
+The companion abstract in the original `map-folding-v1.0.0` source tree incorrectly said that unrestricted recognition remained open. The separate counting release had already removed that sentence. The revised paper cites the three-row NP-completeness proof. See the [revised companion](https://github.com/nazeeh111/open-mathematics/releases/tag/three-row-map-folds-v1.0.1).
+
+Bern and Hayes’s [1996 proof](https://www.osti.gov/biblio/416799) for general crease patterns contained errors. Akitaya, Cheung, Demaine, Horiyama, Hull, Ku, Tachi and Uehara identified the faulty 45° crossover and the incorrect seven-layer bound in [*Box Pleating Is Hard*, §3](https://erikdemaine.org/papers/BoxPleatingHard_JCDCGG2015full/paper.pdf#page=5). [Their paper](https://erikdemaine.org/papers/BoxPleatingHard_JCDCGG2015full/) gives corrected hardness proofs for assigned and unassigned patterns using box pleating. The three-row reduction uses a fully creased square grid with every mountain or valley prescribed.
+
 ## Earlier results and exact algorithms
 
 The notes below record the investigation leading to the reduction. Statements about open recognition in earlier dated files describe the status at the time of writing.
@@ -43,7 +51,7 @@ The notes below record the investigation leading to the reduction. Statements ab
 
 [LaTeX](changing-page.tex) · [arXiv source archive](changing-page-arxiv.tar.gz) · [Algorithm and proofs](changing-page.md) · [Python counter](changing_page.py) · [Checks](check_changing_page.py) · [Lean scope](lean/ChangingPage.lean)
 
-Run `python3 check_changing_page.py` from this directory. The checks include the [PR 11](https://github.com/nazeeh111/open-mathematics/pull/11) equal-moment fixtures, independent permutation counts, and all prefix and suffix combinations in the selected families at arm lengths 2, 4 and 6. To rebuild the preprint, unpack the archive in a clean directory and run `pdflatex changing-page.tex` twice or `tectonic changing-page.tex`. The archive contains the single source with its bibliography. The published PDF was built with Tectonic 0.17.0. The two Lean modules verify local stack operations and their weighted identities. The full algorithm and asymptotic results have written proofs.
+Run `python3 check_changing_page.py` from this directory. The checks include the [PR 11](https://github.com/nazeeh111/open-mathematics/pull/11) equal-moment fixtures, independent permutation counts, and all prefix and suffix combinations in the selected families at arm lengths 2, 4 and 6. To rebuild the preprint, unpack the archive in a clean directory and run `pdflatex changing-page.tex` twice or `tectonic changing-page.tex`. The archive contains the single source with its bibliography. Both revised PDFs were built directly with pdfLaTeX from clean extractions of their source packages. The two Lean modules verify local stack operations and their weighted identities. The full algorithm and asymptotic results have written proofs.
 
 Given only the MV labels, recognition and witness construction take polynomial time in the width and the numbers of topological orders of the two strip hinge graphs. These counts may grow exponentially. A uniform horizontal seam also admits polynomial-time recognition. [Algorithm, proof and exhaustive checks](gap-runs.md) General inputs admit an exact search in $O^*(45.845^n)$ time and $O(n)$ working bits by encoding the three longitudinal paths. [Proof, numerical source and independent elementary bound](longitudinal-code.md) Two counterexamples identify information lost by a decomposition into overlapping strips.
 
@@ -95,7 +103,7 @@ If the fractional comparisons arise from ordered groups of tied cells, a checker
 
 The input consists of three rows of $n\ge1$ unit squares with one mountain or valley label on each of the $5n-3$ internal unit segments. Every crease folds through 180 degrees. The question is existence of a static flat state with no self-crossing. Eppstein explicitly identified the three-row case as open in the 26 October 2026 ACM at UCI talk. The [12 December status check](verification.md#status-and-prior-work) found no prior resolution of this exact model. [Eppstein, *Computational Complexities of Folding*, slide “Grid dimension is the wrong parameter”](https://ics.uci.edu/~eppstein/pubs/ACM-UCI-2026.pdf)
 
-Morgan's thesis gives an $O(n^9)$ algorithm for two rows and a general algorithm parameterized by the entropy of the order constraints. Simple-fold recognition has polynomial algorithms, while upward book embedding with four arbitrary matching pages is NP-hard. Neither result settles this fixed grid with its prescribed pages. Research on random locally foldable assignments estimates probabilities of global foldability. [Morgan, §§1.1.3, 4 and 6](https://erikdemaine.org/theses/tmorgan.pdf) · [Arkin et al.](https://erikdemaine.org/papers/MapFolding/) · [Akitaya et al.](https://arxiv.org/abs/1708.06730) · [Hull, Michelen and Yap](https://arxiv.org/abs/2502.04279)
+Morgan's thesis presents the $O(n^9)$ algorithm of Demaine and Morgan for two rows and a general algorithm parameterized by the entropy of the order constraints. Simple-fold recognition has polynomial algorithms, while upward book embedding with four arbitrary matching pages is NP-hard. Neither result settles this fixed grid with its prescribed pages. Research on random locally foldable assignments estimates probabilities of global foldability. [Morgan, §§1.1.3, 4 and 6](https://erikdemaine.org/theses/tmorgan.pdf) · [Arkin et al.](https://erikdemaine.org/papers/MapFolding/) · [Akitaya et al.](https://arxiv.org/abs/1708.06730) · [Hull, Michelen and Yap](https://arxiv.org/abs/2502.04279)
 
 Da Lozzo, Frati and Rutter also proved NP-completeness for upward book embedding with two prescribed pages on general digraphs. Their algorithm for a prescribed planar embedding and their hardness reduction use a different input from the four fixed parity matchings of a rectangular grid. [SoCG 2026, *Upward Book Embeddings of Partitioned Digraphs*](https://doi.org/10.4230/LIPIcs.SoCG.2026.36)
 
@@ -147,7 +155,7 @@ Every total order compares cells 0 and 3. Propagation rejects after adding $0<3$
 
 ## Positive results and limits
 
-- A locally valid assignment with a uniform label on either horizontal seam reduces exactly to its other two rows. Its complexity is $O(n^9)$, by Morgan. Boundary deletion also yields a linear preprocessing scan. Requiring all columns to be consecutive blocks in the layer order gives a subclass recognizable and constructible in $O(n)$. [Algorithm and proofs](algorithm.md)
+- A locally valid assignment with a uniform label on either horizontal seam reduces exactly to its other two rows. Its complexity is $O(n^9)$, by Demaine and Morgan. Boundary deletion also yields a linear preprocessing scan. Requiring all columns to be consecutive blocks in the layer order gives a subclass recognizable and constructible in $O(n)$. [Algorithm and proofs](algorithm.md)
 - One explicit family has at least $2^{n/7}$ different middle-row orders for a single assignment. Another has a unique valid order that leaves $n$ hinges simultaneously open on one side. These examples identify costs of explicit enumeration and uncompressed stacks. [Order family](algorithm.md) · [Depth and padding lemmas](hardness.md)
 - A padding reduction transfers hardness from a fixed width to larger widths. The earlier analysis explains why the arbitrary-graph four-page theorem alone did not give hardness on the prescribed grid. The new proof builds its own comparison tests. [Reduction analysis](hardness.md)
 
@@ -279,6 +287,20 @@ Lean checks the equivalence of the executable rank checker with the existence of
 For a prescribed pair of nine-column strip orders, some interior cut is necessary even after arc-consistency pruning. Lean separately computes the surviving domains, checks the full witness, and rules out assignments using only their extrema. [Argument and reproduction](cut-merge.md#restricting-every-cut-to-its-least-or-greatest-surviving-value) · [Lean certificate](lean/CutExtrema.lean)
 
 ## Cite
+
+For the revision with the clarified hypothesis use the [1.0.1 release](https://github.com/nazeeh111/open-mathematics/releases/tag/map-folding-v1.0.1). The [original PDF](https://github.com/nazeeh111/open-mathematics/blob/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/09-map-folding/grid-hardness.pdf) is preserved with its archival citation.
+
+```bibtex
+@misc{AbdulHadi2026MapFoldingRevised,
+  author       = {Nazeeh Abdul-Hadi},
+  title        = {Flat foldability of three-row maps is {NP}-complete},
+  year         = {2026},
+  howpublished = {Preprint, revision 1.0.1, 20 December},
+  url          = {https://github.com/nazeeh111/open-mathematics/releases/tag/map-folding-v1.0.1}
+}
+```
+
+### Original version
 
 ```bibtex
 @misc{AbdulHadi2026MapFolding,
