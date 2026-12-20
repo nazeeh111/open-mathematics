@@ -1,19 +1,30 @@
 # Latin squares of small imbalance
 
-> **Status for citation (2026-12-16).** Xia, Gomes, Selman and Szeider showed that Latin squares of order n ≡ 1 (mod 3) have imbalance at least 4n(n−1)/9, showed in their Theorem 6 (arXiv:2603.08322) that the bound is attained at every eligible order up to 52, and asked whether it is always attained. Using the permutations collected by Trlstanc through order 79 and retiredrats' order-85 permutation, together with a new cyclic certificate at order 82, we extend this to every eligible order up to 85. A certificate at order 97, built with retiredrats' idea, attains it there too. The lower bound, the equality criterion and the order-82 and order-97 certificates, together with attainment at every eligible order through 85, are Lean-verified in Lean 4. We have high confidence in these certificate results. The paper also proves general upper bounds, including M(n) ≪ n^{73/29+ε} for every n and a prime-order bound of order n² log² n; these proofs have not been independently checked. Whether equality holds at every eligible order remains open; the first open order is 88. This is an unrefereed preprint.
->
-> Pinned commit: [`9e370f9`](https://github.com/nazeeh111/open-mathematics/tree/9e370f9007efd167b4b3524d967d9963dfd6dd23/problems/30-latin-square-imbalance) · Paper: [imbalance.pdf](imbalance.pdf) (blob `a666828`) · [Lean statements](lean/Acceptance.lean) · [How to cite](#cite)
+**Open problem · Investigation paused on 20 December 2026.** For every positive $n\equiv1\pmod3$, must some Latin square attain $I=4n(n-1)/9$? Every eligible order through 85 and order 97 has an exact certificate. **Order 88 is the first gap.** No eligible order has been excluded for unrestricted squares.
 
+[Consolidated paper](symmetries/symmetries.pdf) · [Source archive and certificates](symmetries/symmetries-arxiv.zip) · [Verification and formal scope](symmetries/) · [Research index](../../RESEARCH_PLAN.md#m30)
 
-**Open in general.** Every eligible order through 85 attains the bound. Orders n ≤ 52 were covered earlier by arXiv:2603.08322, Theorem 6. An order-82 square fills the gap in this range. A second new certificate gives order 97. The first order left by these certificates is 88.
+## What is settled
 
-[Preprint](imbalance.pdf) · [arXiv source bundle](imbalance-arxiv.zip) · [LaTeX](paper/imbalance.tex) · [Lean statements](lean/Acceptance.lean) · [Research index](../../RESEARCH_PLAN.md#m30)
+All positions are measured on a line. Equality holds exactly when each distinct pair of rows has distance $a=(n(n+1)-2)/3$ or $a+2$. The upper distance occurs $(n-1)/3$ times at each row. The condition is empty at $n=1$. The [Lean files](symmetries/lean/SymmetryCheck.lean) verify the criterion and the 30 attaining examples.
+
+[Xia, Gomes, Selman and Szeider](https://arxiv.org/html/2603.08322v2#S4) proved the lower bound and gave examples from 4 through 52. The certificate set uses the permutations collected by Trlstanc through 79, retiredrats’ order-85 permutation and Abdul-Hadi’s order-82 and order-97 certificates. Order 97 uses retiredrats’ quarter-turn construction. [Full credit](#prior-work-and-credit)
 
 ## Symmetry and extending a smaller square
 
-[Row symmetry and transversal extensions of Latin squares with small imbalance](symmetries/symmetries.pdf) proves that deleting a symbol without moving the others leaves no transitive set of more than four rows at equality. The bound is sharp. A quantitative extension gives $I\ge(1/32-o(1))n^3$ when, after one row and symbol are removed, the remaining table can be edited to one with transitive row distances under the movement bounds of Theorem 1.2.
+[Row symmetry and transversal extensions of Latin squares with small imbalance](symmetries/symmetries.pdf) gives three restrictions on construction.
 
-Extending *any* group position table along one transversal fails to attain at every eligible order greater than one, for any ordering of the ranks. At order 88 these extensions have $I\ge8800$. The target $10208/3$ remains open for unrestricted squares. [Source archive](symmetries/symmetries-arxiv.zip) · [Reproduction, credits and Lean scope](symmetries/)
+* After removing one symbol without changing any other positions, no set of more than four rows can have transitive distances at equality. Four occur at order seven.
+* After one row and one symbol are removed, suppose edits produce transitive distances. If the product of the two movement bounds in Theorem 1.2 is $o(n^2)$, the original square has $I\ge(1/32-o(1))n^3$.
+* Extending a group position table along one transversal fails at every eligible order greater than one, for every ordering of the ranks. At order 88 these extensions have $I\ge8800$. The target is $10208/3$.
+
+At order 109, [four examples and integer proofs](symmetries/checks/near109/) show why changing every position by at most one need not suffice, even for noncyclic repairs. These are four local exclusions. Other order-109 squares remain possible.
+
+### Original paper and citation
+
+[Latin squares of small imbalance](imbalance.pdf) · [Source archive](imbalance-arxiv.zip) · [LaTeX](paper/imbalance.tex) · [Lean statements](lean/Acceptance.lean) · [How to cite](#cite)
+
+The original unrefereed preprint is pinned at [revision 9e370f9](https://github.com/nazeeh111/open-mathematics/tree/9e370f9007efd167b4b3524d967d9963dfd6dd23/problems/30-latin-square-imbalance) with PDF blob `a666828`. Its bounds include $M(n)\ll_\varepsilon n^{73/29+\varepsilon}$ at all orders and $M(n)\ll n^2\log^2 n$ when **$n+1$ is prime**. The verification of the finite certificates does not extend to those analytic proofs. The follow-ups below have separate source archives, assumptions and verification records.
 
 ## Partial results on prescribing distances
 
@@ -190,6 +201,10 @@ Run `python3 package_preprint.py` to rebuild the [source archive](imbalance-arxi
 These checks do not constitute external peer review.
 
 ## Cite
+
+For the symmetry and repair results cite Nazeeh Abdul-Hadi, [*Row symmetry and transversal extensions of Latin squares with small imbalance*](symmetries/symmetries.pdf), unrefereed preprint, 2026, Theorems 1.1–1.3 and Proposition 6.2. The [archive](symmetries/symmetries-arxiv.zip) contains the numerical inputs and proofs.
+
+For the original paper use the entry below.
 
 ```bibtex
 @misc{AbdulHadi2026LatinSquareImbalance,

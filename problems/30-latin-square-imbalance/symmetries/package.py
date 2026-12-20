@@ -15,11 +15,13 @@ while queue:
     queue.extend(x+".tex" for x in re.findall(r"\\input\{(\w+)\}", files[name].decode()))
 assert set(f.name for f in root.glob("*.tex")) == {f for f in files if f.endswith(".tex")}
 
-for name in ("Balance", "Equality"):
+for name in ("Balance", "Equality", "Cyclic", "Witnesses"):
     files["anc/lean/"+name+".lean"] = (root.parent/"lean"/(name+".lean")).read_bytes()
 for folder, pattern in (("lean", "*.lean"), ("checks", "*.py"), ("checks", "*.cpp")):
     for f in (root/folder).glob(pattern):
         files["anc/symmetries/"+folder+"/"+f.name] = f.read_bytes()
+for f in (root/"checks"/"near109").glob("*.txt"):
+    files["anc/symmetries/checks/near109/"+f.name] = f.read_bytes()
 for name in ("lake-manifest.json", "lakefile.toml", "lean-toolchain"):
     files["anc/symmetries/lean/"+name] = (root/"lean"/name).read_bytes()
 

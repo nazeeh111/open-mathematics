@@ -1,6 +1,7 @@
 import Orbit
 import Shift
-import Consequence
+import Excess
+import Witnesses
 
 /-! Expected statements in the original conventions, checked as consumers. -/
 open Balance
@@ -29,6 +30,10 @@ example {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 #print axioms Layout.lower
 #print axioms Layout.equality
 #print axioms Layout.long_degree
+#print axioms Layout.exact_excess
+#print axioms Cyclic.sound
+#print axioms through85
+#print axioms order97
 #print axioms rank_bound
 #print axioms after_one
 #print axioms clip_identity
@@ -43,3 +48,4 @@ example {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 #print axioms Order88.at_rank
 #print axioms Order88.penalty
 #print axioms Order88.final_value
+#print axioms Order88.conditional_bound

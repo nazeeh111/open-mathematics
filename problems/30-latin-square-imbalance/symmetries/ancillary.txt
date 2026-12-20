@@ -1,31 +1,55 @@
 Row symmetry and transversal extensions of Latin squares with small imbalance
 Nazeeh Abdul-Hadi, December 2026
 
-At the root of this archive compile the manuscript three times with
+Reproduction from a fresh extraction
+
+At the root of this archive run the following command three times.
 
     pdflatex -no-shell-escape -halt-on-error symmetries.tex
 
-The bibliography is inline. The checks below run separately.
+All seven TeX files belong in that directory. The bibliography is inline.
+The remainder of this archive is ancillary material.
 
-From that same root, with Python 3.10 or later and a C++17 compiler, run
+Finite checks
 
+From the root, use Python 3.10 or later and a C++17 compiler.
+
+    python3 -B anc/symmetries/checks/tables.py
     python3 -B anc/symmetries/checks/replay.py
     python3 -B anc/symmetries/checks/bounds.py
     c++ -O3 -std=c++17 anc/symmetries/checks/small.cpp -o small
     ./small
 
-The Python checks use only the standard library. The replay verifies
-the attaining order-seven example and transitivity on four rows after
-one deletion, evaluates the sorted-row median sum using integer ranks
-and tests the group identities on Latin position tables. The bounds
-program evaluates the cut tests at sizes 12 through 93 and the two
-rational tests at order 88. The compiled program tests the remaining
-small groups exhaustively. Its output uses the model numbering in
-the code, with 0 for cyclic groups, 2 for the nonabelian group of
-order six, 1 for the elementary abelian group of order nine and
-0 through 4 in the order of the list in the paper at order twelve.
+All programs use only their language's standard library.
 
-For Lean 4.19.0, change directory from the archive root with
+The tables program reads the 30 numerical inputs from anc/lean/Witnesses.lean.
+It constructs and inverts each Latin square, checks every pair by ordinary
+distance, and separately computes all shifts up to sign by counting cuts.
+For order 109 each list in anc/symmetries/checks/near109 gives the
+ranks p(0) through p(108), in increasing argument order. The files
+proof1.txt through proof4.txt are the integer certificates of Section 6.
+The program verifies 170, 202, 268 and 307 leaves respectively. No solver
+or search transcript is needed. None of these four squares attains.
+
+The replay program checks the order-seven example and its transitive
+quartet, the median calculation at 512 (half sum 8922566352), and the
+group identities on 35 extensions and 74010 ordered pairs of old rows.
+
+The bounds program checks 755 cut cases (28 endpoint, 386 row and 341
+variance exclusions), the numerical starting point at 96 and all 44
+insertion positions up to reversal at order 88. The least final squared
+gap is 91129804576/628575 at b = 19.
+
+The compiled program enumerates the remaining small cases. It uses
+model 0 for cyclic groups, 2 for the nonabelian group of order six,
+1 for the elementary abelian group of order nine and 0 through 4 in
+the order of the list in Section 4 at order twelve. The ten counts
+after the shift test are 4, 160, 24, 15048, 10368, 102192, 29280, 0,
+93264 and 2496. No complete assignment survives.
+
+Formal verification
+
+Use Lean 4.19.0. Change directory from the archive root as follows.
 
     cd anc/symmetries/lean
     lake exe cache get
@@ -33,20 +57,20 @@ For Lean 4.19.0, change directory from the archive root with
     lake env lean -DwarningAsError=true SymmetryCheck.lean
 
 The manifest pins mathlib at c44e0c8ee63ca166450922a373c7409c5d26b00b.
-An initial build may need network access to retrieve the stated
-dependencies. Keep the relative paths unchanged.
+A first build may need network access to download dependencies. Keep
+the relative paths unchanged. The parent modules are in anc/lean.
 
-The consumer file checks the one-deletion theorem for an injected
-row set of an actual Latin square. It also checks the total distance
-over a group shift. There are 17 dependency reports, including the
-previous lower bound, equality and degree theorems from anc/lean.
-Orbit.lean proves the upper bound four. Shift.lean proves the overlap
-and grouped distance identities. Arithmetic.lean checks all 44 finite
-tests for order 88 by Lean kernel reduction. Consequence.lean proves
-the penalty bound from the two estimates after scaling and converts it
-to a bound on three times the imbalance.
+The consumer checks the single-deletion result for an injected row set
+of an actual Latin square and the total distance over a group shift.
+Its 22 dependency reports include the earlier general lower bound,
+equality and degree criteria and all 30 attaining examples through
+theorems through85 and order97. Orbit.lean proves the four-row upper
+bound. Shift.lean proves the overlap and group distance identities.
+Arithmetic.lean checks the 44 cases at order 88 by kernel reduction.
+Consequence.lean and Excess.lean derive the imbalance bound for an
+actual Latin square under the two scaled estimates in Section 5.
 
-The analytic arguments, the several-symbol bound, the proof of the
-two estimates before scaling, the finite cut computations and the
-small-group enumeration remain outside the Lean verification.
-Attainment at arbitrary eligible orders remains open.
+The several-symbol bound, the analytic arguments, the derivations of
+the two estimates, the finite cut exclusions, the small-group search
+and the order-109 repair certificates are outside the Lean proof.
+The existence question remains open for unrestricted Latin squares.
