@@ -20,3 +20,9 @@ Every cut has size at least four. In fact the graph is connected after deleting 
 Each such side contains a tree on three vertices. For every disjoint pair of these trees the reader verifies an eight-unit flow from one triple to the other. It maintains signed unit capacities on the undirected edges. Each augmentation uses a residual path, cancelling an opposite flow if present. Only the checked final edge set matters. The reader verifies capacity, conservation off the triples and total divergence eight at the first triple and minus eight at the second. Summing divergence on a side containing the first triple and disjoint from the second proves the cut bound. Thus no cut below the threshold is missed.
 
 The certificate passed 6,018 deletion tests and 15,518 flow checks. The ten cycle lengths are 12, 8, 6, 14, 6, 4, 4, 4, 4 and 4. Controls reject a duplicate edge, intersecting sets, a repeated cycle vertex, a missing cycle and a graph with two triples separated by a bridge.
+
+## Enumerating the small cuts independently
+
+Run `python3 -B tree.py ../example.tex` in the repository or `python3 -B tree.py ../../../example.tex` in the extracted archive. The second reader starts from the displayed cycles in the paper and compares them with the JSON and its full edge list. It builds a spanning tree in that order, independently of the previous tests.
+
+Choose a side for vertex zero. A subset of tree edges determines exactly one cut, by changing sides along precisely these tree edges. The two masks for the cut are obtained by adding the corresponding fundamental cuts modulo two, one mask on vertices and the other on all edges. Each cut of size less than eight uses at most six tree edges because every cut is even. The 1,149,017 subsets of size at most six gave only the empty cut, 33 cuts of size four isolating a vertex, and 66 cuts of size six isolating adjacent pairs among the cuts below eight. A changed printed cycle is rejected.

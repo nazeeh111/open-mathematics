@@ -1,0 +1,92 @@
+\section{A square attaining the bound}\label{sec:example}
+
+The upper bound $\sigma_C\le4$ in the square proof cannot
+be reduced using its graph hypotheses alone. We give a graph
+with $\sigma_C=4$ at the specified square. This concerns
+the weight, independently of the existence of any unsatisfied
+family.
+
+\begin{proposition}\label{prop:example}
+There is a simple triangle-free quartic graph of order $33$
+with all cuts leaving at least three vertices on each side
+of size at least eight, and a square $C$ with $\sigma_C=4$.
+\end{proposition}
+\begin{proof}
+Use vertices $0$ through $32$. Start with the square
+$C=(0,1,2,3)$. For $i=0,1$ put $a=4+8i$ and take two sets
+$\{a,\ldots,a+3\}$ and $\{a+4,\ldots,a+7\}$. Join them
+by a complete bipartite graph less the four edges
+$(a+t,a+4+t)$ for $0\le t<4$. For each such $t$, join $t$
+to $a+t$ and join $a+4+t$ to $20+2i+\lfloor t/2\rfloor$.
+
+Take the complete bipartite graph between
+$\{24,\ldots,27\}$ and $\{28,\ldots,32\}$ and remove the edges
+\[
+ (24,32),\ (25,32),\ (26,28),\ (26,29),\ (27,30),\ (27,31).
+\]
+Join vertices $20,21,22,23$ respectively to the pairs
+\[
+ (26,27),\qquad(28,29),\qquad(30,32),\qquad(31,32).
+\]
+These lists give a simple quartic graph with no triangle.
+The two sets of eight vertices beginning at $4$ and $12$
+have $c=4$ and $t=2$ in the weight definition, so they
+give total weight four once the cut condition is checked.
+
+Here are the details of the small finite cut check. The
+ancillary file \texttt{checks/replay.py} checks all $6\,018$
+deletions of zero through three vertices for connectivity.
+In particular the graph is $4$-edge-connected. A cut of size
+below eight has connected sides, as each component on one
+side would need four edges. A connected side with at least
+three vertices contains a path on three vertices.
+List the $33\binom42=198$ triples of a vertex and two
+neighbours. They are all distinct by triangle-freeness.
+For each of the $15\,518$ disjoint unordered pairs of triples
+the program finds an eight-unit flow between the two triples.
+
+Specifically, start with zero and augment eight times along
+a path of residual edges from any vertex of the first triple
+to any vertex of the second. Each edge is unused or carries
+one unit in one direction. Traversing a used edge backwards
+cancels its unit. Check that no undirected edge is used twice,
+all vertices outside the triples have zero divergence and
+the triples have total divergences $8,-8$. Summing over
+a side containing the first triple and missing the second
+proves that at least eight edges leave that side. This
+covers all the required cuts, so the calculation of
+$\sigma_C$ is complete.
+
+For an independent check, \texttt{checks/tree.py} reads
+the cycles printed below. Build a spanning tree by taking
+edge occurrences in this order whenever they join distinct
+components. Fix the side of vertex zero and select from
+zero through six tree edges to cross the cut. This determines
+the sides of all vertices by following the tree paths. Every
+cut smaller than eight occurs since all cuts have even size.
+Among the $\sum_{i=0}^6\binom{32}i=1\,149\,017$ choices,
+the only nonempty cuts below eight are $33$ of size four
+isolating vertices and $66$ of size six isolating adjacent
+pairs.
+\end{proof}
+
+For example the two lists below give a partition of the
+graph into bipartite even-degree subgraphs. Each parenthesis
+denotes a cycle, returning from the last vertex to the first.
+\begin{align*}
+ \mathcal C_1\quad & (0,3,15,17,12,19,13,1,2,6,9,4)\\
+ & \qquad (13,16,22,17,14,19,23,18)\ (20,26,31,23,32,27)\\[3pt]
+ \mathcal C_2\quad & (0,1,5,11,21,10,7,3,2,14,16,15,18,12)\ (5,8,6,11,4,10)\\
+ & \qquad (7,8,20,9)\ (21,28,24,29)\ (22,30,26,32)\\
+ & \qquad (25,28,27,29)\ (30,24,31,25).
+\end{align*}
+
+\section*{Scope of verification}
+The general theorems use no graph enumeration.
+The cut check in Proposition~\ref{prop:example} and the
+displayed cycles can be reproduced with the ancillary files.
+The Lean~4 proofs cover parts of the local linear algebra,
+the implication from spanning data to a partition,
+the counting inequalities and the square argument.
+The graph-theoretic derivation of the inputs to these proofs
+and the cited theorems are outside the formalization.
