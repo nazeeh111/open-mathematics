@@ -1,4 +1,8 @@
-# Lean certificate
+# Lean verification
+
+The [mathlib project](mathlib/) contains the universal ququart discrimination proof, its [operational statement](mathlib/AcceptanceDirect.lean) and a [clean build and kernel replay](mathlib/verify_direct.py).
+
+## Earlier standard-library certificates
 
 Run from this directory with Lean 4.19.0. The files use only its bundled
 standard library. The `lean-toolchain` file selects that version for Elan users.
@@ -111,8 +115,8 @@ are in the writeup.
 The geometric dimension count and LOCC arguments are in the mathematical
 writeups.
 
-The [optional mathlib certificates](mathlib/) check the real Gram cubic
-crossing, quaternionic Schur determinant identity, and Moore Gram cubic.
+The [mathlib project](mathlib/) also preserves checks of the real Gram cubic
+crossing, quaternionic Schur determinant identity and Moore Gram cubic.
 
 `BellTagWeights.lean` checks which label weight vanishes for every pair
 of nonzero Bloch components, and that all surviving labels force an axis.

@@ -36,3 +36,14 @@ The primary source [defines the score in terms of filtration steps and gives the
 ## Independent checks
 
 A separate adversarial review recomputed the filtered signed boundary reductions over the rationals and fields of orders 2, 3, 5, 7 and 101. It found 25 and 24 positive-length bars respectively, with the last deaths at step 57. It also exposed the false implication about maximum bar count in the earlier text. [The two counterchecks](../maximum_bars.py) reproduce the affected orders. These checks are diagnostic. The all-field assertion follows from the Lean proof.
+
+## Publication record
+
+The eight Lean sources, checker and verification transcript are unchanged from [the proof commit](https://github.com/nazeeh111/open-mathematics/commit/5c3d3f8e8fd305c3ff8ced7deba9fc7e56ee86f0). The three manuscript checksums in the manifest track the typeset GitHub edition. The preprint edition includes the following paragraph immediately before the bibliography. It records the research tools used to produce this work.
+
+~~~tex
+\paragraph{Research tools.}
+OpenAI Codex contributed substantially to the discovery of the
+example, development of the proofs, computational checks, Lean
+formalization and preparation of this manuscript.
+~~~

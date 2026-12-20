@@ -10,6 +10,20 @@
 
 The papers below give another SAT reduction and more restricted target classes.
 
+## First matches and the length of a decoded path
+
+[Paper](first-match/matches.pdf) · [LaTeX](first-match/matches.tex) · [arXiv source](first-match/matches.tar.gz) · [Checks](first-match/code/) · [Lean](barrier/lean/FirstAcceptance.lean) · [Verification and contributions](first-match/verification.md)
+
+For width $d$ on $n$ bits, scan until the $d$-th one and record the one positions. If fewer occur, record the full set. **Theorem 1.1** proves that for every budget of $t$ stopping indices, this example minimizes the mass covered by the $t$ most common indices. The result extends to first nonzero polynomial tests of degree at most $d$ over any common field. It determines a face-filling threshold for every number of vacancies.
+
+**Theorem 5.1 and Proposition 6.1** show that the order $q\log Q/\log q$ of the path length for $q$ choices from $[Q]$, with $Q\ge q$, is optimal within the stated class of common tests and candidate lists. This limits a method of strengthening the conditional barrier. Wang’s Appendix U.2 already gives sharp fractional moments and the limiting example. The exact finite comparison and the applications are in the [new paper](first-match/). The general matrix argument is a written proof. The [kernel replay](https://github.com/nazeeh111/open-mathematics/actions/runs/50605253325/job/156149019556) covers the signed conjunction theorem, the signed minor recurrence and the finite decoding inequality, with scope detailed in the verification note.
+
+## The cost of maximum-degree splits
+
+[Paper](near-top/peak.pdf) · [LaTeX](near-top/peak.tex) · [arXiv source](near-top/peak.tar.gz) · [Tree simulation](near-top/code/phases.py) · [Verification and contributions](near-top/verification.md)
+
+How large must a prediction tree be if every question uses a bit in a maximum-degree monomial of the current target? [Theorem 1.1](near-top/) gives the sharp worst-case log leaf count $\Theta(\min\{n,D^2\})$ at ordinary depth $D$. The lower bound permits changing fields, $\lambda D$ exceptions per path for fixed $\lambda<1$, and uniform advantage down to $2^{-\xi D}$ for some $\xi>0$. Allowing a term up to $g$ degrees below the maximum replaces $D^2$ by $D^2/(g+1)$. Theorem 1.2 also treats relative slack. [Lean](barrier/lean/PeakAcceptance.lean) checks the finite simulation guarantees and parts of the lower bound. Unrestricted learning allows other output trees.
+
 ## Splitting on high-degree monomials
 
 [Paper](degree-splits/splits.pdf) · [LaTeX](degree-splits/splits.tex) · [arXiv source](degree-splits/splits.tar.gz) · [Compiler](degree-splits/code/compiler.py) · [Verification and contributions](degree-splits/verification.md)

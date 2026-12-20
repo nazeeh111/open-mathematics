@@ -1,0 +1,1949 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage{microtype}
+\hypersetup{
+ pdftitle={The cost of maximum-degree splits in decision trees},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Sharp leaf bounds under the uniform distribution},
+ pdfkeywords={decision trees, multilinear degree, query complexity, weak prediction}}
+\setlength{\textwidth}{33pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\Nae}{\operatorname{NAE}}
+\newcommand{\adv}{\operatorname{adv}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\xor}{\mathbin{\oplus}}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\arc}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\calL}{\mathcal{L}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\parn}[1]{\left(#1\right)}
+\title[Maximum-degree splits in decision trees]{The cost of maximum-degree splits\\ in decision trees}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q17, 68Q32, 68W20}
+\keywords{Decision trees, multilinear degree, query complexity, weak prediction}
+
+\begin{document}
+
+\begin{abstract}
+Suppose each test in a decision tree must use a variable of a
+maximum-degree monomial of the current restriction of the target.
+The field can change after every answer. For Boolean targets of
+ordinary depth at most $D$ on $n\ge D$ bits, the worst-case
+logarithm of the minimum leaf count is $\Theta(\min\{n,D^2\})$.
+The upper bound gives exact computation. The lower bound holds
+for balanced targets, for prediction under the uniform distribution
+with advantage as small as $2^{-\xi D}$, and even with $\lambda D$
+unrestricted tests per path, for any fixed $\lambda<1$ and some
+$\xi>0$ depending on $\lambda$. We also determine how the bound
+changes under additive and relative slack in the required degree.
+For example, reducing the required degree by $g$ gives the sharp
+order $\min\{n,D^2/(g+1)\}$ for $0\le g\le D$.
+The construction uses a colored binary tree from online set cover.
+We encode the information needed at its boundary so that an
+ordinary tree can recover a candidate on every input, while a
+tree obeying the degree rule must pay for many incorrect
+predictions of the address.
+\end{abstract}
+\maketitle
+
+\section{A restriction on the next test}
+
+A Boolean function $f$ has a decision tree of depth $D$. We want
+to predict it on a uniform input. A natural way to choose the
+next bit is to look at the terms of largest degree in the
+multilinear polynomial of the remaining function. How large a
+tree can this choice force, if we are free to break ties as well
+as possible?
+
+For the rule with no slack, a simple upper bound on depth is $D^2$.
+One can remove the terms of largest degree with at most $D$ tests,
+then start again. We show that this repeated cost is necessary,
+even in the logarithm of the number of leaves, for predictors with
+very small advantage. We first state the result for the strict
+rule.
+
+Write $D(f)$ for minimum ordinary decision tree depth. We count
+leaves, and each test reads one bit. For a prediction tree $T$ put
+\[
+ \adv(T,f)=\Pr[T(x)=f(x)]-\tfrac12,\qquad
+ x\text{ uniform on }\{0,1\}^n .
+\]
+A \emph{pin} fixes one coordinate to its observed value. The
+current target at a node is $f$ with the pins on that path.
+A strict split tests a variable in a maximum-degree monomial
+of the current target over some field. Every other test counts
+as an exception. We only count reachable nodes. Logs are to
+base two, except that $\ln$ denotes the natural logarithm.
+
+\begin{theorem}\label{thm:strict}
+Fix $0\le\lambda<1$. There is $\xi>0$ such that, uniformly for
+$n\ge D$ as $D$ grows, the following statements hold.
+\begin{enumerate}
+\item Every $f$ with $D(f)\le D$ has an exact tree of depth at most
+$\min\{n,D^2\}$ using only strict splits, even with one fixed field.
+\item Some balanced $f$ with $D(f)\le D$ requires
+$2^{\Omega_\lambda(\min\{n,D^2\})}$ leaves for advantage
+at least $2^{-\xi D}$, even allowing different fields and
+$\floor{\lambda D}$ exceptions per path.
+\end{enumerate}
+\end{theorem}
+
+Here and throughout, a balanced function takes each value on
+exactly half the cube. In particular $n=\Theta(D^2)$ already
+suffices to attain the full logarithmic cost.
+
+\subsection{The transition with slack}
+
+Over a field $K$ write the unique multilinear polynomial of a
+current target $f'$ as
+\[
+       \sum_{S} c_{K,S}\prod_{a\in S}x_a,\qquad
+       d_K=\max(\{0\}\cup\{|S|:c_{K,S}\ne0\}).
+\]
+The input and output bits are $0,1$. At relative slack
+$0\le h\le1$ and integer additive slack $0\le g\le D$, the
+split on $a$ is allowed if, for some field $K$ and some $S$,
+\begin{equation}\label{eq:rule}
+          a\in S,\quad c_{K,S}\ne0,\quad (1+h)|S|+g\ge d_K .
+\end{equation}
+Both the field and the witness are chosen anew at each node.
+At $h=g=0$ this is the strict rule. Over the reals one may
+equivalently use the Walsh expansion of the sign function.
+Indeed, invertible affine changes of the individual variables
+and output preserve the degree and each maximum degree involving
+a given variable, by substitution in both directions. The rule
+always concerns the true restricted target, even when the
+predictor makes errors.
+
+Let $\calL_\lambda(n,D,h,g,u)$ be the largest, over $D(f)\le D$
+on $n$ bits, of the minimum number of leaves of a tree of
+advantage at least $2^{-u}$ making at most $\floor{\lambda D}$
+exceptions to~\eqref{eq:rule} on each path. For $u\ge0$ set
+\begin{equation}\label{eq:scale}
+ \begin{aligned}
+ F_h(t)&=\begin{cases}\ln(1+ht)/h& h>0,\\ t&h=0,\end{cases}\\
+ M_u&=\frac{D}{g+1+hu},\qquad
+ W_u=\min\{n/D,F_h(M_u)\}.
+ \end{aligned}
+\end{equation}
+We use $W_0$ for the scale of exact computation.
+
+\begin{theorem}\label{thm:full}
+Fix $0\le\lambda<1$. For some $\xi>0$ depending only on
+$\lambda$, uniformly for $n\ge D$, $h,g$ as above and
+integers $1\le u\le \xi D$,
+\[
+ \Omega_\lambda(DW_u)\ \le\ \log\calL_\lambda(n,D,h,g,u)
+                        \ \le\ O(DW_0).
+\]
+The upper bound holds for exact computation with no exceptions.
+For $\lambda>0$ one has
+\[
+               \log\calL_\lambda(n,D,h,g,u)
+                      =\Theta_\lambda(DW_u).
+\]
+More precisely, for each choice of the parameters there is a
+balanced target as above such that every tree of advantage
+$\nu\ge2^{-u}$ has probability at least $2\nu-o(2^{-u})$ of
+making at least $c_\lambda DW_u$ distinct tests or more than
+$\lambda D$ exceptions, for some $c_\lambda>0$.
+\end{theorem}
+
+When $h=0$, $DW_u=\min\{n,D^2/(g+1)\}$ for every $u$.
+This gives the lower bound of Theorem~\ref{thm:strict}
+by taking $g=0$ and reducing $\xi$ to allow rounding.
+For every fixed $0<\alpha<1$ the logarithmic bounds agree
+up to constant factors for $u\le D^\alpha$ even if
+$\lambda=0$. To see this, put $x=hD/(g+1)$. If
+$x\le D^{(1-\alpha)/2}$, then $hu/(g+1)\le1$. Otherwise
+$hM_u\ge\frac12\min\{x,D/u\}$, so $\ln(1+hM_u)$ is at
+least a constant fraction of $\ln(1+x)$. The constants in
+this observation may depend on $\alpha$.
+
+\subsection{Relation to learning and to previous bounds}
+
+Blanc, Lange, Qiao and Tan~\cite[Open Problem~1]{blqt}
+ask for a polynomial-time proper learner using membership
+queries. They allow the output tree to have more leaves than
+the target. Wang~\cite[Theorem~1.1 and Appendix~B]{wang}
+gives a conditional negative answer for general explicit
+trees. Here we study a restriction on the output, with no
+restriction on the information available to the builder.
+For instance take $s=2^D$ and $n=D^2$. Even given an exact
+realizing tree for free, a successful run subject to the strict
+rule in Theorem~\ref{thm:strict} has to write
+$s^{\Omega(\log s)}$ leaves. Its membership queries during
+training can be arbitrary. General proper learning allows other
+splits, and can also apply the rule to a different target that is
+close to $f$. We return to the latter distinction in
+Section~\ref{sec:scope}.
+
+The query algorithm of Midrijanis~\cite[p.~3]{mid} selects a
+maximum-degree monomial and tests its variables as a batch.
+Our eligibility test is individual. After just one answer, the
+other variables of the old monomial may no longer be eligible.
+In~\cite[Theorem~1.1]{splits} the requirement was a
+$1/H$ fraction of the largest degree for integer $H\ge2$.
+At $H=2$ and constant error that result gives order
+$\min\{n,D\log D\}$ for log size. Applying it to the strict
+rule left a gap up to $\min\{n,D^2\}$.
+Our result closes that gap and treats factors approaching
+one together with an additive allowance.
+
+\subsection{Why a boundary appears}
+
+The proof has $q$ successive degrees. At a stage with high
+degree we keep a term alive whenever a certain test can still
+be made to succeed on a completion. The variables that choose
+the next address occur only at lower degrees. The predictor
+must do enough work to prevent success before it may freely
+learn the address. At the same time it needs many of the
+address bits to predict the usual label.
+
+The tension is that an ordinary tree of depth $D$ must resolve
+\emph{all} the stages. We draw on the inner instance in Levin's
+online set cover lower bound~\cite[Section~3]{levin}, in
+particular its boundary, coloring and loss on the wrong side
+of a path. See also Doron-Arad and Naor~\cite{dn}. With the
+address known, a single path through a binary tree hits
+every relevant boundary. Without it, one must spend on both
+possible continuations or make a prediction.
+
+A label at a boundary can require logarithmically many bits.
+Simply reading such a label at every vertex would lose a
+logarithmic factor in the strict bound. We use short pointers
+to shared longer words. We cap the cost of scanning them,
+even on adversarial inputs, using an extra lookup if the cap
+is reached. An exact transcript for the earlier part of the
+scan enters the polynomial comparison. It ends early enough
+that the most recent address choices are still free, and it
+is padded together with the boundary test. These two details
+allow the comparison to survive partial assignments.
+
+\section{The upper bounds}\label{sec:upper}
+
+We give the simulation explicitly. The following form of the
+argument of~\cite[Lemma~2.1]{splits} allows a general cutoff.
+Fix one field. Let $b$ be a nondecreasing integer-valued
+function on the nonnegative integers with $b(t)\ge t$.
+Allow a variable in a term of size $t$ if the current degree
+is at most $b(t)$.
+
+\begin{lemma}\label{lem:phase}
+Suppose $f'$ has a realizing tree of depth at most $D$ and
+degree at most $b(t)$, where $t\ge1$. At most $D$ allowed
+tests per path suffice to bring its degree below $t$.
+\end{lemma}
+\begin{proof}
+Simulate the realizing tree with repetitions pruned.
+Keep agreement of all coefficients of degree at least $t$
+between the true current restriction and the simulated subtree.
+While the current degree is at least $t$, consider the simulated
+tree's next bit. If it belongs to an actual term of size at
+least $t$, test it and follow the answer. This is permitted
+since restriction cannot increase degree. The difference
+between the two functions has degree less than $t$ and keeps
+this property after the test. Otherwise follow the simulated
+zero child for free. This preserves agreement because neither
+function has any term of size at least $t$ containing that
+bit. The actual target keeps the bit free. A constant simulated
+leaf implies the degree is below $t$.
+\end{proof}
+
+For~\eqref{eq:rule} take $b(t)=t+g+\floor{ht}$.
+Starting with $B_0=r+1$, set $B_{a+1}=b(B_a)+1$.
+If $D<B_a$, at most $a$ applications of Lemma~\ref{lem:phase}
+bring the degree to at most $r$. Indeed the largest initial
+degree is at most $D$ by expanding the leaf indicators.
+Use the cutoffs $B_{a-1},\ldots,B_0$ in that order and
+restart each simulation with only the true pins imposed.
+For the strict rule, $r=0$ gives $B_D=D+1$ and the exact
+depth bound $D^2$. Pruning repetitions gives the other
+bound $n$.
+
+For general $g,h$ we have $B_a=r+1+a(g+1)$ for $h=0$.
+For $h>0$,
+\[
+ B_{a+1}\ge(1+h/2)B_a+(g+1)/2,\qquad
+ hB_a+g+1\ge(1+h/2)^a(hr+g+1).
+\]
+The first inequality averages the bounds $B_a+g+1$ and
+$(1+h)B_a+g$. As $\ln(1+h/2)\ge h/3$, it suffices to use
+$O(1+F_h(M_r))$ phases. Here $M_r$ is given
+by~\eqref{eq:scale}. With $r=0$ we are done. With
+$r=u\le\lambda D$, use the real field and allow the last
+$r$ tests to be arbitrary. At each remaining nonconstant
+subproblem choose a top term $S$ of size $a\le r$.
+Its coefficient $c$ is a nonzero integer by
+inclusion-exclusion. The correlation of $2f'-1$ with
+$\prod_{i\in S}(2x_i-1)$ equals $2c/2^a$ since every other
+term misses a bit of $S$. The better sign of this parity
+has advantage at least $2^{-r}$. The same guarantee holds
+for constants and hence for the full tree by averaging.
+For $r\le D$, $W_r$ is bounded below by an absolute positive
+constant. Pruning repetitions proves the claimed log size
+bounds, choosing $\xi\le\lambda$ when $\lambda>0$.
+
+\section{Scales and a label that requires the address bits}\label{sec:scales}
+
+We prove the lower bound of Theorem~\ref{thm:full}.
+We use existence arguments to choose public tables. All are
+fixed before the predicting tree is chosen. An ordinary
+realizing tree can perform arbitrary deterministic computation
+on bits already seen, as this just determines which test or
+leaf to put at a node.
+
+\subsection{Sizes used in the construction}
+
+Choose $\mu,\theta<1$ positive and $\beta>0$ with
+$\theta\mu>\lambda+40\beta$. Write
+\[
+ L=\ceil{\log D},\quad U=\max\{u,L\},\quad Y=D/U,\quad
+ M=M_u,\quad W=W_u,\quad X=hM .
+\]
+We will require $Y$ at least a sufficiently large constant,
+by taking $\xi$ small. We have $X\le D/u$.
+With $c>0$ small let $q=\floor{cW}$. If $q$ is less than
+a sufficiently large constant $q_0$, then $W=O(1)$.
+Use parity on $D$ coordinates. Every leaf omitting one of
+these has exactly zero advantage, so at least $2\nu$ of
+the mass reaches leaves with $D$ or more distinct tests.
+There are at least $2^{D-u+1}$ such leaves in total.
+
+For $q\ge q_0$ we use $r$ copies of an address of length $q$.
+There is also a separate population of $N$ players. We put
+\begin{equation}\label{eq:scales}
+ \begin{aligned}
+ R&=\ceil{K(1+X)^{1/8}},&
+ r&=2^{\ceil{\log(R+C_7U/q)}},\\
+ N&=Rq,& p&=rq,\\
+ m&=\floor{\delta D/R},&
+ k&=\floor{\delta D/r}.
+ \end{aligned}
+\end{equation}
+The constants $K,C_7$ are large and $\delta>0$ is small.
+We summarize their order of choice in
+Section~\ref{sec:constants}. The different sizes have distinct
+roles. The total ordinary budget for inspecting addresses and
+their associated data is proportional to $D$. The quantity
+$k$ is the budget scale in one copy, whereas $m$ is the
+scale for verifying one surviving player.
+
+We list the estimates that justify these choices. At $X=0$
+take the continuous limit of the ratio below. Since
+$\ln(1+x)\le x/\sqrt{1+x}$ for $x\ge0$ by differentiation,
+\begin{equation}\label{eq:ratio}
+ \frac qD\le\frac qM\le c\,\frac{\ln(1+X)}{X}
+          \le\frac c{\sqrt{1+X}}.
+\end{equation}
+In particular $R^2q/D\le(K+1)^2c$ and
+$p/D\le 2((K+1)c+C_7/Y)$. By choosing $c$ and $\xi$ small
+after fixing the other constants, we may require $q/k$,
+$N/m$ and $p/D$ to be as small as needed. We have
+\begin{equation}\label{eq:resources}
+ k\le m,\qquad m=\Omega(D^{7/8}),\qquad
+ pk,\ Nm\ \in\ [\delta Dq/2,\delta Dq].
+\end{equation}
+We can require $m/U$ arbitrarily large, using $X\le Y$ if
+$u\ge L$ and $m=\Omega(D^{7/8})$ otherwise. We require
+$k\ge k_0$ for a sufficiently large fixed $k_0$. Although
+$k$ can stay bounded as $D$ grows, all our estimates in $k$
+will hold for every $k\ge k_0$. For example, we can require
+$(\log k)^{20}/k$ arbitrarily small.
+
+\subsection{Control cells and the usual label}
+
+Give every pair $(a,i)\in[r]\times[q]$ a cell of
+$A=\floor{\mu D/p}$ independent raw control bits.
+The $i$th address direction $y_{ai}$ is their parity.
+All cells are disjoint. Thus
+\begin{equation}\label{eq:controls}
+  \mu D-p\le pA\le\mu D,\qquad
+  \theta pA\ge(\lambda+39\beta)D.
+\end{equation}
+In addition there is a fresh bit $v$.
+Usually the label will be $v\xor Z$, for a function $Z$
+of the control bits. We need the following quantitative
+variant of~\cite[proof of Proposition~3.4]{splits}.
+
+\begin{lemma}\label{lem:usual}
+There is a Boolean $Z$ with degree over every field at most
+\[
+         O\big(D(\log Y/Y)^{1-\log_3 2}\big).
+\]
+For any prediction tree, allowing additional independent
+input bits, its advantage $\nu_0$ for $v\xor Z$ satisfies
+\[
+  2\nu_0\le\Pr[\text{at least $\theta pA$ distinct control
+                            bits tested}]+o(2^{-u}).
+\]
+\end{lemma}
+\begin{proof}
+Use $T=\ceil{C_2U}$ blocks with $C_2$ sufficiently large.
+Take $w'$ initially a large integer multiple of
+$\ceil{\log Y}$, then the largest power of three $B$
+with $TBw'\le pA$, then reset $w'=\floor{pA/(TB)}$.
+Here $B=\Theta(Y/\log Y)$ and $w'=\Theta(\log Y)$.
+The blocks use $TBw'>(pA-TB)$ bits. Choose a constant
+$\theta_1$ strictly between $\theta$ and $1$ so that
+$\theta pA\le\theta_1 TBw'$ for all sufficiently large $Y$.
+Unused bits can be ignored.
+
+In each block apply a sparse test to each of $B$ disjoint
+words of length $w'$. Fix small constants $\kappa,\zeta>0$,
+with $\kappa=(1-\theta_1)/16$ and $\zeta$ sufficiently small
+in terms of $\kappa$. On every subcube of one word leaving
+at least $\kappa w'$ positions free, require the test's
+success probability in $[\zeta/(2B),2\zeta/B]$.
+Such a test exists by choosing the truth table independently
+with density $\zeta/B$. The probability of a violation is at
+most $2\cdot 3^{w'}\exp(-2^{\kappa w'}\zeta/(12B))<1$
+by the multiplicative Chernoff bound for a sufficiently large
+initial multiplier in $w'$. Take the block output to be a
+complete ternary not-all-equal tree on these $B$ results.
+It is zero on zero and one on unit vectors, and
+\[
+    \Nae(x,y,z)=x+y+z-xy-xz-yz
+\]
+over every field. Let $Z$ be the parity of the block outputs.
+Its degree is at most $Tw'B^{\log_3 2}$, as claimed.
+
+Call a block active when any word test succeeds. Its probability
+of activity is at most $2\zeta$. At a terminal transcript with
+fewer than $\theta pA$ control pins, at least $4\kappa T$ blocks
+each have at least $\kappa B$ words with $\kappa w'$ or more
+free bits. Otherwise the free fraction in the used bits is at
+most $4\kappa+\kappa+\kappa<1-\theta_1$. Given the transcript,
+the unpinned bits remain independent and fair. If one such
+block has conditional activity probability at most $1/2$,
+its output is zero with probability at least $1/2$ and one
+with probability at least $\kappa\zeta/4$. Indeed, the
+probability of exactly one success is the probability of
+no successes times the sum of the individual odds.
+
+On any transcript with fewer than $\kappa T$ such useful
+blocks, the conditional expected number of active blocks
+is at least $\kappa T$. Thus conditionally the chance of
+at least $\kappa T/2$ active blocks is at least $\kappa/2$.
+Unconditionally this many active blocks has probability
+$\exp(-\Omega(T))$ by independence. The total mass of the
+deficient short transcripts is therefore $\exp(-\Omega(T))$.
+On the other short transcripts the conditional sign mean
+has magnitude at most $(1-\kappa\zeta/2)^{\kappa T}$, by
+independence and multiplication of the sign means. Including
+$v$ can only decrease this bound. Summing over leaves proves
+the lemma with $C_2$ large, since $U\ge u$ and $U\ge L$.
+\end{proof}
+
+\subsection{Outline of the exceptional labels}
+
+A player has a row of bits and a separate packet of bits.
+The row tests ensure that at most one player can win.
+A specific packet can certify a win and name a copy $a$,
+a stage $i$, and a prefix $z$ for that address. It can also
+specify conditions on the data of the copy that guarantee
+discovery of the player's name by scanning the actual address,
+provided $z=y_{a,<i}$. We call satisfaction of all the tests
+an activation. Only on activation do we replace $Z$ by a
+function of a private group of bits for stage $i$.
+
+For the ordinary evaluation, the costly step is locating
+a possible player without testing all the rows. For the
+degree comparison, we need a different property. Even after
+many pins, we want to be able to write a packet certifying a
+win at a desired stage, while preserving a term of a specific
+degree. We give the two sides of each device together.
+
+\section{Certifying a player and comparing claims}\label{sec:contest}
+
+\subsection{Row tests}
+We adapt the ranking idea of Pabbaraju~\cite{pab} and the
+cyclic tests of~\cite[Section~3]{width},
+\cite[Section~4]{cert} and~\cite[Section~5]{over}. We need
+two additional features. The certificate specifies actual bit
+values, and even two mutually inconsistent reports can be
+compared without reading a whole row.
+
+Each of $N$ players has a private circle of $m$ independent
+bits. A position is high if every nonempty prefix starting
+there, up to a full turn, has at most a $1/64$ fraction of
+zeros. Otherwise it is low. For each ordered pair of distinct
+players $j,l$, fix an ordering of $j$'s positions toward $l$.
+The rank of a position starts at one.
+
+\begin{lemma}\label{lem:orders}
+One can choose the orders so that for each $j$ and every set
+of at least $m/2$ positions in its row, the sum over $l\ne j$
+of the first ranks meeting this set is at most $10m$.
+\end{lemma}
+\begin{proof}
+Choose independent random permutations. For a fixed set
+the first rank $a$ has $\Pr[a>t]\le 2^{-t}$, hence
+$\EE[(3/2)^a]\le3$. A union bound on the failure probability
+gives $N2^m3^{N-1}(3/2)^{-10m}<1$, since $N\le m$.
+\end{proof}
+
+A claim $J$ by player $j$ specifies a rank $u_l\in[m]$
+for each $l\ne j$ with $\sum_l u_l\le10m$. It gives exact
+values for $j$'s entire row. The position of rank $u_l$
+toward $l$ must be high for every $l$. In row $l$ call the
+first $u_l$ starts in the order toward $j$ inspected starts.
+The claim gives partial values in all the rival rows, at most
+$1000m$ bits in total, subject to two conditions.
+\begin{enumerate}
+\item For each inspected start it specifies all bits up to
+some violation of the high condition, so that the start is low.
+\item In the cyclic gap from each inspected start up to but
+excluding the next inspected start, the specified bits form a
+prefix. The gap for a unique start is a full turn.
+\end{enumerate}
+These requirements are checked on the claim alone. For a valid
+claim write $R_{j,J}$ for the conjunction matching all the
+specified bits.
+
+\begin{lemma}\label{lem:signals}
+At most one player has a true claim. Except on a set of
+probability $\exp(-\Omega(m))$, no row has a high start, and
+the following holds simultaneously for all pins to the input
+values. If fewer than $m/500$ bits of a row are pinned, some
+valid claim of that player can be made true by filling its free
+bits and keeping all other rows unchanged.
+\end{lemma}
+\begin{proof}
+For two players compare their mutual ranks. The position at
+the smaller rank in its owner's row would have to be both high
+and low. Ties can be resolved either way.
+
+For any family of intervals on circles, retain a longest
+interval and discard all that meet it, repeating to exhaustion.
+Tripling the retained intervals covers the union. In particular
+if a row has $z$ zeros, it has at most $192z$ low starts.
+Apply the selection to one violating interval at each low
+start. The disjoint intervals have total length at most $64z$.
+Thus filling free bits with ones in the stated row leaves at
+least half its starts high. Lemma~\ref{lem:orders} supplies
+the required rank vector.
+
+Here are the probability estimates for the rival checks. On
+a fixed length-$t$ interval the chance of at most $t/64$ zeros
+is at most $[16^{1/64}(1+1/16)/2]^t\le 2^{-3t/4}$
+by the exponential moment bound. This excludes high starts
+by taking $t=m$ and summing over $Nm$ positions.
+For each inspected start read to the first violation or
+through the full row. Reaching length $t$ has probability
+at most $2^{-3(t-1)/4}$. If the union uses more than $1000m$
+bits for a fixed player and fixed rank vector, it contains
+a disjoint selection of such intervals of total length over
+$1000m/3$. For prescribed disjoint intervals the probabilities
+of reaching the specified lengths multiply. Weight each chosen
+length $t$ by $2^{t/4}$ and then drop the disjointness
+restriction in the numerical sum. The probability is at most
+\[
+ 2^{-1000m/12}
+ \left(1+\sum_{t\ge1}2^{t/4-3(t-1)/4}\right)^{10m}
+ < 2^{-50m}.
+\]
+There are at most $N2^{11m}$ choices of player and vector by
+unary encoding. The union of the required intervals in each
+gap is a prefix, since every interval starts at an inspected
+position. Taking the actual values there proves the claim.
+\end{proof}
+
+\subsection{Packets that can be filled after pins}\label{sec:packet}
+
+The following storage observation will be used twice. The
+logical message is a string of data. Physical probes read
+individual input bits of the packet.
+
+\begin{lemma}\label{lem:packet}
+For all sufficiently large $b$ a $b$-bit packet has a
+deterministic decoder with either an invalid output or a pair
+consisting of a salt in $[O(b)]$ and a message of
+$\Omega(b)$ logical bits. For any pins on at most $\gamma' b$
+positions, one salt can be chosen from their locations alone
+so that every message can be realized with that salt.
+Here $\gamma'>0$ is an absolute constant.
+Given a putative salt, one can read any specified interval of
+$O(\log b)$ message bits with $O(\log b)$ physical probes,
+correctly for a valid packet with that salt. Any malformed
+local read can be given a default value.
+\end{lemma}
+\begin{proof}
+Use a small fixed fraction $\tau$ of the packet as its front.
+Encode the salt there by binary words of length
+$b_f=\floor{\tau b}$ with pairwise distance at least $b_f/5$.
+Use a separate permutation of the remaining positions for each
+salt. In permuted order divide them into blocks of length
+$C_6\ceil{\log b}$, ignoring the last incomplete block.
+Use a binary code of positive constant rate and relative
+distance at least $1/5$ on each block. Such codes, and more
+than enough front words, exist by repeatedly selecting a word
+and deleting a Hamming ball of radius one fifth the length.
+The volume is exponentially smaller than the full cube by
+the binomial tail bound. Decode within radius $1/20$ of
+the relevant length and reject if decoding fails. For local
+reads, use the supplied permutation and decode just the
+blocks needed, without checking the front.
+
+For a fixed set of at most $\gamma'b$ positions a random
+permutation gives more than a $1/20$ fraction of them in a
+given block of length $t$ with probability at most
+$2^t(2\gamma')^{t/20}$. This follows by specifying the
+offending positions and sampling without replacement.
+Take $\tau<1/4$, then $\gamma'$ sufficiently small compared
+to $\tau$, and $C_6$ large. The probability that any block
+fails is below $1/2$. Among $2b$ independent permutations
+some choice works simultaneously for all pin sets in the
+sense that each has a good permutation, by a union bound.
+Choose its salt and put the desired codewords in all unpinned
+slots. The errors in the front also lie within the decoding
+radius. We can take the payload rate bounded below independently
+of how small a fixed $\tau$ was used.
+\end{proof}
+
+Player $j$ has a separate packet of length $b=C_5m$. It will
+encode its claim $J$ and further fields in $O(m)$ logical
+bits. We take $C_5$ large enough to accommodate all of them.
+In particular, the salt can be fixed \emph{before} choosing a
+message whose contents depend on that salt. We call the pair
+$(j,\text{salt})$ a name.
+
+\begin{lemma}\label{lem:compare}
+The claims can be stored in $O(m)$ logical bits so that two
+names of distinct players can be compared in $O(L^3)$ probes
+on every input. The comparison removes one of the two names.
+It cannot remove a name with a valid packet, the correct salt
+and a true claim.
+\end{lemma}
+\begin{proof}
+We describe the index in detail since the length of a single
+violation can be as large as $m$. All indices and sums fit in
+$O(L)$ bits. Encode a list of nonnegative integers by writing
+that many zeros followed by one for each entry. Divide this
+string into blocks of $L$ bits and store the cumulative number
+of ones at block boundaries. For strings of length $O(m)$
+the space is $O(m)$. To find a specified terminator, binary
+search the counts and read one last block. This uses $O(L)$
+accesses to fields of $O(L)$ bits. Adjacent terminators give
+an entry and individual terminators give partial sums.
+
+Use this index for the ranks, and for the lengths of the
+specified prefixes of the gaps. Order the latter by rival and,
+within each rival, by increasing physical coordinate of the
+inspected starts. Store the specified bits consecutively in
+that order. Store the whole claimed row of the player in a
+second string. From a rival and an inspected rank one can
+compute the position in the list of lengths. Indeed the sum
+of the earlier ranks gives the offset, and the order of this
+rival's inspected positions follows from the public permutation
+and the current rank. A constant number of partial sums now
+gives the start in the compressed bits and both ends of the
+rival's segment.
+
+Give a zero bit weight $63$ and a one bit weight $-1$.
+The first violation is the first strictly positive partial
+sum. Put a balanced binary tree on the blocks of each bit
+string. At each node store the sum and maximum prefix sum
+of its interval. There are $O(m/L)$ nodes. A query on an
+interval uses $O(L)$ node records and at most two partial
+blocks, combining adjacent summaries by addition and a
+maximum. Cyclic queries use at most two pieces. Starting from
+an inspected position, search the compressed segment of that
+rival cyclically for the first violation. It must occur before
+skipping any unspecified position in a valid claim, because
+every bit through a violation is specified. A binary search
+on prefix maxima finds the length using $O(L)$ interval
+queries. The segment boundaries are computed just once.
+A truthful row owner also supports any interval sum on its
+entire circle.
+
+Read the two alleged mutual ranks with the supplied salts,
+using default ranks in $[m]$ if necessary. Let the smaller
+rank belong to $j$ against $l$, breaking ties arbitrarily.
+Then $j$ claims a high start, and if $l$ is truthful it
+claims low at exactly that start, even if $j$ lies about
+its rank. Ask $l$ for a violating length in $[m]$ and both
+players for the sum on that interval. The result from $l$
+must be positive, and the one from $j$ nonpositive. Discard
+a claimant that fails its required check. Otherwise bisect the
+interval, asking both for the two subinterval sums. Discard
+a claimant if its answers do not add to its old sum. If
+both pass, on some child the report from $l$ still strictly
+exceeds that from $j$. Continue there. At a single position
+read the actual bit of $j$ and discard a false report.
+
+Both the violation search and the bisection cost $O(L^3)$
+physical probes by Lemma~\ref{lem:packet}. All data structures
+have fixed maximum lengths and can use padding. Check the
+entire encoding, including the auxiliary indices, in a full
+verification. During a comparison cap every lookup by its
+specified bounds. Reject invalid lengths or requests from
+the responsible reporter. In particular a purported violation
+cannot demand a length outside $[m]$ from the row owner.
+Consequently a malformed index on one side cannot require
+the other side to answer an invalid question.
+\end{proof}
+
+A list of names can now be reduced by one comparison per
+removed name until at most one player identity remains.
+We remove just the compared name, since another salt of
+that player may be correct. If only one identity remains,
+we can read its actual packet in full.
+
+\section{Locating a name on an address path}\label{sec:markers}
+
+In the next three sections we build a collection of tests
+with two properties. If a test is true, an ordinary tree
+scanning the actual addresses obtains the right name in
+its list. Conversely, if no test for a desired name is
+available after pins, there is a record of substantial
+work. This record will be used to forecast an address bit.
+
+\subsection{Words}
+
+Let $w$ be the power of two in
+$[C_1\ceil{\log k}^4,2C_1\ceil{\log k}^4)$.
+The symbols of a top word will be names if $k\ge D^{1/20}$.
+In the other case they will be local salts from
+Section~\ref{sec:route}. In both cases the alphabet size
+is polynomial in $k$, with fixed exponent. We first give
+a small device that is also used later in the degree
+construction.
+
+\begin{lemma}\label{lem:word}
+For each sufficiently large integer $s$ and a set of at most
+$2^{.001s}$ symbols there is a function on $s$ bits returning
+a symbol or blank. Each symbol has $2^{\floor{s/100}}$
+terms, each specifying $d(s)=\floor{.65s}$ bit values, such
+that the function returns that symbol precisely when one
+of those terms holds. All the terms, including those for
+different symbols, have distinct supports and are mutually
+incompatible. For $\gamma=10^{-4}$, any set of at most
+$\gamma s$ positions misses a whole term for each symbol.
+On a uniform word the probability of a nonblank is at
+most $2^{-.6s}$.
+\end{lemma}
+\begin{proof}
+Choose supports uniformly without replacement within a
+term, independently across terms, then choose independent
+literal signs. Two supports intersect in at least $.29s$
+positions, so the chance of compatibility is at most
+$2^{-.29s}$. The chance of coincidence of supports is
+$1/\binom{s}{d(s)}$. For a fixed set of at most $\gamma s$
+positions the probability of avoiding all of them is at
+least $(1/5)^{\gamma s}$, by exposing whether those positions
+are outside a random support in succession. Thus for one
+symbol the probability of missing no term is at most
+$\exp(-2^{\floor{s/100}}(1/5)^{\gamma s})$.
+A union bound proves existence. Summing the probabilities
+of the individual terms gives the last assertion.
+\end{proof}
+
+\subsection{Scan, guard and boundary}\label{sec:scan}
+
+For now suppose $q\ge w^2$. We treat $q<w^2$ below.
+Take $w_0$ a large fixed power of two. At each vertex of a
+complete binary tree, use words of lengths
+$w_0,2w_0,\ldots,w$. All are as in Lemma~\ref{lem:word}.
+At a length $s<w$ the symbols are offsets from $0$ to
+$s^2-1$. These alphabets fit by taking $w_0,C_1,k_0$
+sufficiently large in order. We use positions starting
+at one for the root. The last position is $q+k+2$.
+In copy $a$, the path from the root takes the $q$ directions
+$y_{a1},\ldots,y_{aq}$ and then zero directions.
+A vertex at position $i$ is specified by a prefix $z$
+of length $i-1$. All regular scan words along any one
+root-to-leaf path have disjoint physical coordinates. Other paths may
+share coordinates as described in Section~\ref{sec:allocation}.
+
+To scan a position, read its shortest word. While a nonblank
+offset is returned, move that many positions toward the root
+and read the next longer word there. Stop on blank or if the
+offset would pass the root. On reaching a top word, add its
+nonblank symbol, if any, to a list. Cache all words over the
+whole scan. There is no need to list a symbol again from
+the same top word. Each new starting position costs at
+most $2w$ probes.
+
+\begin{lemma}\label{lem:scan}
+On a uniform input, scanning every position of the path
+costs at most $C_0 k$ except with probability
+$\exp(-\Omega(k))$, for a fixed $C_0$.
+\end{lemma}
+\begin{proof}
+Condition on the controls. The cost is at most $w_0$
+per vertex plus $2s$ for each nonblank word of length
+$s<w$ on the path. Indeed every read above the shortest
+level requires a pointer from the preceding level. These
+nonblank indicators are independent. For a small fixed
+$t>0$ the exponential moment for these extra charges at
+one vertex is at most
+\[
+  \prod_{s<w}(1+2^{-.6s} e^{2st})
+  \le \exp\left(\sum_{s<w}2^{-.6s} e^{2st}\right)=O(1),
+\]
+with the products and sums over the word lengths.
+There are $O(k)$ vertices. Markov's inequality gives the
+claim.
+\end{proof}
+
+Put $H=\floor{k/(8w)}$. The \emph{guard} of a stage $i$
+with prescribed prefix $z$ is the exact cached transcript
+of scanning positions $1$ through $\max(0,i-1-H)$ on
+that prefix. The guard must cost at most $C_0k$.
+A packet gives all its answers. We check that they describe
+the indicated computation and require the corresponding
+literal equalities. This is a partial assignment on distinct
+coordinates. Truncating a valid guard for stage $j$ to
+a stage $i\le j$ uses a subset of its positions and answers.
+Even changing the last $\min(H,i-1)$ preceding directions
+at the earlier stage leaves this truncation unchanged.
+
+We must still find a symbol on inputs where a normal scan
+would cost too much. Give every vertex an emergency array of
+$k$ bits, separate from the words of the scan. Use complete
+$w$-bit top words in this array. Positions within an
+array are distinct. Different emergency arrays may overlap,
+even on the same path. For the ordinary evaluation,
+scan through the first position $s$ where the cumulative cost
+exceeds $(C_0+1)k$, or to the end if this never happens.
+In the event of overflow with $s\ge2H+1$, read also the
+emergency array at the vertex of position
+\begin{equation}\label{eq:checkpoint}
+             t=1+H\floor{(s-1-H)/H}.
+\end{equation}
+List the nonblank symbols there as well. The cost on every
+input is $O(k)$, and there are $O(k/w)$ reports since each
+top word listed costs $w$ bits.
+
+For a stage $i$ let $v_i$ be the vertex specified by the
+prescribed prefix. Choose a set $S$ of at most $k$ vertices
+below and including $v_i$, closed under ancestors up to
+$v_i$. We allow $S=\varnothing$. Its boundary $\partial S$
+consists of the children just outside it, or $v_i$ itself
+in the empty case. A valid certificate must have all
+$|S|+1$ boundary vertices present in the finite tree.
+In the multilevel case this follows from the size bound since
+$i+|S|\le q+k$. A \emph{checkpoint} is a vertex in $S$
+at position $1$ modulo $H$ with a descendant in $S$ at
+distance at least $H$. There are at most $k/H$ checkpoints,
+by taking $H$ vertices on one such downward path from each.
+The resulting segments are disjoint.
+
+A certificate of a specified symbol requires the following.
+\begin{enumerate}
+\item At every boundary vertex the scan starting there
+must be forced to reach a top word with this symbol. All
+required words are between $v_i$ and the boundary vertex,
+inclusive.
+\item At every checkpoint an emergency word must be forced
+to give the same symbol.
+\end{enumerate}
+The certificate itself lists individual terms from
+Lemma~\ref{lem:word} for the required words. One can
+therefore check these properties using the prescribed path
+segments and terms alone, before testing any input literal.
+
+\begin{lemma}\label{lem:recover}
+If the actual path has prefix $z$ and both guard and
+certificate hold, the ordinary evaluation lists the symbol.
+\end{lemma}
+\begin{proof}
+Every continuation exits $S$ at the boundary. If the scan
+stops earlier, there was an overflow at $s$ before the exit.
+Then $s\ge i+2H$. Otherwise at most $3H$ further starting
+positions beyond the guarded part would have been scanned,
+at cost at most $6Hw\le k$ beyond the guard. Hence
+\[
+     H\le s-t<2H,\qquad i\le t\le s-H .
+\]
+The vertex at $t$ and its descendant at $s$ both lie in
+$S$. The indicated emergency lookup recovers the symbol.
+\end{proof}
+
+\subsection{When no record has been obtained}\label{sec:boundary}
+
+Fix pins on raw input bits. From $v_i$ explore in order of
+increasing depth with ties always in left-to-right order.
+Call a word at a visited vertex \emph{obstructed} if more
+than a $\gamma$ fraction of its coordinates belong to the
+union of the pins and all the words at previously visited
+vertices of this exploration. Give the vertex weight the
+largest length of an obstructed word there, or zero if
+there is none. Stop descending at weight zero. Otherwise
+place the vertex in $S$ and visit its children, unless the
+sum of the positive weights has reached $k$. In that case
+the stage at this prefix is \emph{ready}. Its record consists
+of those positive vertices with their weights. The weight
+is in $[k,k+w)$.
+
+If this stopping condition is never reached, the resulting
+$S$ has total weight below $k$ and every boundary vertex
+has all words unobstructed. For each checkpoint in the same
+order, choose a complete emergency word with at most a
+$\gamma$ fraction of positions pinned or used in earlier
+chosen emergency words. Reserve the whole chosen word.
+If this fails at a checkpoint declare readiness instead,
+with a record of that single vertex of weight $k$.
+At least $\gamma k/2$ positions of its emergency array
+are then pinned. Indeed earlier emergency words occupy at
+most $(k/H)w=O(w^2)\le\gamma k/4$ positions for sufficiently
+large $k_0$, and the unused tail has length less than $w$.
+Fix all choices by deterministic orders. The definition of
+readiness never uses the symbol we wish to force.
+
+\begin{lemma}\label{lem:boundary}
+If the stage at this prefix is not ready, one can certify
+any specified symbol with $O(k)$ literal tests on distinct
+unpinned bits disjoint from the guard. The certificate has
+a description of $O(k)$ bits given the copy and prefix.
+The constants are uniform in the number of word lengths.
+\end{lemma}
+\begin{proof}
+We select words in the finite tree $S\cup\partial S$.
+For each level of length $s>w_0$, partition the integer
+positions into consecutive intervals of length
+$T_s=(s/2)^2$ with a common shift. Thus the intervals nest.
+Pick the shift uniformly modulo $T_w$ for the moment.
+
+For each boundary vertex $u$, start at the largest level.
+Select the first vertex on the path from $v_i$ to $u$
+in the interval of $u$ with an unobstructed top word.
+Next select the first vertex on the same path at or below
+that choice, in $u$'s interval for the next length, with
+the corresponding word unobstructed. Continue downward in
+length, taking the bottom word at $u$ itself. All choices
+exist since $u$ is available. Both ends of a pointer from
+length $s$ to length $2s$ are in the same interval of
+length $s^2$. The requested offset is therefore legal.
+If two paths select the same shorter word, they require
+the same pointer. Indeed their intervals at all larger
+lengths coincide, and their paths coincide from $v_i$ up
+through the shared word. The choices on that segment
+coincide inductively starting at the largest level.
+
+Write $A_s$ for the number of distinct selected words
+at level $s$, $I_s$ for the number of vertices at interval
+starts and $O_s$ for the number of obstructed words.
+For $s>w_0$, setting $A_{2w}=0$, we have
+\begin{equation}\label{eq:entrances}
+              A_s\le A_{2s}+1+I_s+O_s .
+\end{equation}
+Indeed the search for an $s$-word starts either at the
+previous choice, at $v_i$ or at the beginning of the new
+interval on a path. From any distinct starting vertex it
+stops at the first unobstructed word. Merge searches at
+the same vertex. Each vertex visited in this search either
+stops it or branches to at most two children, and branching
+requires an obstruction. This gives~\eqref{eq:entrances}.
+
+Let $V=\sum_{s>w_0}s A_s$. The inherited terms on the
+right contribute at most $V/2$. Also $\sum_s s O_s<2k$
+by the geometric sum at each vertex. We have
+$\EE I_s\le(2k+1)/T_s$, and $\sum_{s>w_0}s/T_s=O(1)$.
+It follows that $\EE V=O(k)$, so some shift has this
+cost. Bottom words add at most $w_0(k/w_0+1)$, since
+each vertex in $S$ has weight at least $w_0$.
+
+Use Lemma~\ref{lem:word} to choose a term for every selected
+word, avoiding the pins and all earlier words of the search.
+Words at a common vertex are disjoint, and the guard uses
+only proper ancestors, disjoint from all these positions.
+The emergency words allow the same choice by their reservation
+rule. This produces jointly consistent terms.
+
+Encode the ordered tree with child bits. At each vertex a
+mask up to the largest selected level specifies the levels
+present. Encoding the mask length in unary and then the mask
+costs at most a constant times one plus the sum of selected
+word lengths there. Each term uses $O(s)$ bits to describe
+at length $s$, including its symbol. Emergency indices are
+local, using $O(\log k)$ bits each. Their total cost with
+the terms is $O((k/H)(w+\log k))=O(w^2)$, within the same
+budget.
+\end{proof}
+
+\subsection{The case of few stages}\label{sec:short}
+
+If $q<w^2$, use only the top level of length $w$ and use
+$q+\ceil{k/w}+2$ positions. Set $H=q+1$. The guard is
+empty. Checkpoints and emergency arrays apply only in the
+multilevel case. Here we read the whole
+path at cost $O(qw+k)=O(k)$, as $w^3\le k$. In this case the verifier requires
+\begin{equation}\label{eq:shortcheck}
+                  w|S|<k
+\end{equation}
+for every packet. Thus $i+|S|<q+\ceil{k/w}+2$, and every
+continuation must exit $S$ in the tree. Merely retaining
+the multilevel bound $|S|\le k$ could let a packet include
+a whole path to a terminal vertex. The size condition holds at
+nonreadiness because every positive weight is $w$ and
+their sum is less than $k$. In this case simply force the desired
+symbol at each boundary vertex, using at most $k+w$ bits.
+This gives Lemmas~\ref{lem:recover} and~\ref{lem:boundary}
+in this case as well.
+
+\section{Sharing coordinates and paying for records}
+\label{sec:allocation}
+
+In each copy allocate $C_8 qk$ bits for all the regular
+words of the scan, and as many again for all the emergency
+arrays if present. Pools in different copies are disjoint.
+A public list specifies which coordinates each word uses.
+This replaces the single color of a vertex in the inner
+instance of~\cite{levin} by lists for several word lengths.
+
+\begin{lemma}\label{lem:allocation}
+There are lists with disjoint regular scan words along each path
+and the following property. Take at most $q$ records per copy,
+at arbitrary stages and prefixes, obtained with pins contained
+in a final pin set. In these records mark subsets of the
+recorded vertices. Assume the marked vertices within each
+copy are all distinct, and the total marked weight is
+$M'\ge\beta pk/2$. Then at least $\gamma M'/4$ distinct
+coordinates are pinned.
+\end{lemma}
+\begin{proof}
+Assign vertices in order of depth with the same tie order
+as in the explorations. For a vertex choose a uniform ordered
+sample without replacement for all its words from the pool,
+excluding the words of proper ancestors. Independently
+choose a uniform ordered sample of $k$ different coordinates
+from the emergency pool for each array. Excluding ancestors
+and other words of the vertex leaves ample space. In the
+multilevel case these exclusions use $O(kw)$ positions,
+which is $O(qk/w)$, and in the single-level case they use
+$O(qw+k)=O(k)$. Take $C_8$ sufficiently large.
+
+We count possible descriptions before exposing any choices.
+An ordinary record can specify its root with $O(q)$ bits.
+Its visited tree has at most $1+2k/w_0+2$ vertices in the
+multilevel case, or $O(1+k/w)$ in the single-level case.
+We can include the stopping location, ordered shape, marks
+and positive weights in $O(k)$ bits, for instance by writing
+weights in unary. This also specifies which previously
+visited vertices were used at each obstruction. A record
+with only an emergency vertex uses $O(k)$ bits even for its
+whole path. Allowing empty records as padding, there are
+at most $\exp(C'pk)$ descriptions of a collection with marks,
+for a fixed $C'$ independent of $C_8$.
+
+Fix a description satisfying the size and distinctness
+requirements, without conditioning on its realizability.
+For each marked vertex consider the word of the indicated
+weight, or its whole emergency array for an emergency record.
+Expose their $M'$ positions in the global assignment order,
+also generating earlier vertex data as needed. Call a
+position a repeat if its raw coordinate already occurred in
+an earlier marked word or array, or, for a regular word, in
+any word at an earlier visited vertex of its own exploration.
+All these earlier lists are known when we generate the word.
+Even if the same vertex has other roles in other records,
+it is marked only once.
+
+The conditional chance of a repeat at each exposure is at
+most $C''/C_8$. Indeed there are at most $2qk$ earlier marked
+positions in this copy, and earlier visited words of the
+given search use $O(kw)$ positions, or $O(k)$ in the
+single-level case. At least $C_8qk/2$ choices remain, even
+accounting for sampling without replacement. Thus the
+probability of at least $\gamma M'/4$ repeats is at most
+\[
+             2^{M'}(C''/C_8)^{\gamma M'/4}.
+\]
+Choose $C_8$ large in terms of $\beta,\gamma,C',C''$.
+The sum over descriptions is less than one. Fix lists
+avoiding every such event.
+
+For realized records, at least $\gamma M'/2$ of the
+positions are pinned or repeats by the two obstruction
+criteria. Nonrepeats use distinct raw coordinates. This
+proves the assertion simultaneously for all pins.
+\end{proof}
+
+\subsection{Padding the guard and the certificate together}
+\label{sec:padding}
+
+Set $P=C_9 k$ with a sufficiently large fixed integer $C_9$.
+In each copy use $q$ new disjoint chunks of $2P$ bits for
+padding. Count the number of distinct guard bits plus
+the number of literal positions in the certificate of
+Lemma~\ref{lem:boundary}. Require their disjointness and
+pad this sum to $P$ with positive literals from one chunk.
+By construction $P$ suffices. The padding can be encoded by
+a chunk index and a mask of $2P$ bits. Call a copy exhausted
+when every chunk has fewer than $P$ unpinned positions.
+Exhaustion costs at least $qP$ pins in that copy.
+
+For a compatible guard let $b_i$ count the distinct positions
+of that guard already pinned. The degree of the combined
+conjunction after pins is at most $P-b_i$ in every field.
+In a nonexhausted copy at a prefix that is not ready, we can
+attain this bound for \emph{any} desired symbol. Use unpinned
+positions in the certificate and in the padding. The
+remaining literals are on distinct bits, so their full
+monomial has coefficient $1$ or $-1$. A later guard
+extending this computation loses at least the same $b_i$
+positions. This last comparison is why the guard is included
+in the fixed total.
+
+\section{From short symbols to global names}\label{sec:route}
+
+If $k\ge D^{1/20}$, top words specify names directly.
+There are $O(Nb)$ names, polynomial in $k$. The scans
+of all copies give $O(rk/w)$ reports, so the cost of all
+comparisons from Lemma~\ref{lem:compare} is $O(rk)$ since
+$w=\Omega(L^4)$ in this case. No further storage is needed.
+
+When $k<D^{1/20}$, even $\log D$ can be much larger than
+$k$. We describe how to pass a short symbol through a
+sequence of packets to obtain a name. The packets have two
+requirements. A few pins should leave some symbol available
+for reaching any specified name. On the other hand the
+ordinary tree must reduce many reported symbols to a short
+list before it reads large packets.
+
+\newpage
+\subsection{Comparing two salts}
+
+\begin{lemma}\label{lem:salts}
+For a packet of length $b'$ sufficiently large, one can
+implement Lemma~\ref{lem:packet} with an additional check
+in the definition of validity, still allowing a message of
+$\Omega(b')$ bits. Two distinct proposed salts of the same
+packet can then be compared using $O(\log^2 b')$ probes,
+discarding one without discarding the salt of a valid packet.
+\end{lemma}
+\begin{proof}
+Use the encoding of Lemma~\ref{lem:packet}. In the decoded
+rear part include the cumulative number of errors in the
+actual front relative to the ideal word of the salt, at
+every boundary of blocks of $\ceil{\log b'}$ front bits
+and at the end. Include zero at the beginning. Require these
+counts to be correct. This takes $O(\tau b')$ bits for
+$b'$ large, with constant independent of $\tau$. Thus a
+small fixed $\tau$ leaves the required space. To fill a
+packet under pins, first choose a spreading salt, then fill
+the front, then encode the true counts along with the desired
+message in the rear part.
+
+For two proposed salts the ideal words are public. Read
+each claimed final error count through its proposed salt.
+It must be within the decoding radius. The Hamming distance
+of the ideal words exceeds the sum of those radii. Thus
+on the full front their distance exceeds the sum of the
+claimed errors. Bisect at block boundaries, obtaining the
+claimed errors on each side by subtraction. Discard any
+claimant with inconsistent counts. Otherwise at least one
+half retains the strict inequality since all three quantities
+add. Continue there. At a single block, read its raw bits.
+The triangle inequality shows that at least one claimed
+error count is false. There are $O(\log b')$ steps using
+$O(\log b')$ probes each, with the same convention for
+invalid local reads as before.
+\end{proof}
+
+\subsection{The groups of copies}
+
+Allocate $qk$ new bits per copy. The number $r$ is a power
+of two. Form nested groups of consecutive copies of sizes
+\[
+ t_1=2^{\ceil{\log k}},\qquad t_{l+1}=t_l^2,
+\]
+stopping at the first $t_J\ge D^{1/8}$. Then
+$t_J\le D^{1/4}$ for sufficiently large $D$. These sizes
+divide $r$ as $r\ge\delta D/(2k)$.
+
+For a copy $a$ the packet at level $l$ uses the new bits
+of all copies in the \emph{opposite half} of its group of
+size $t_l$. Its length is $b_l'=qkt_l/2$. On a single
+route these packets are disjoint, since each earlier
+group lies in the half containing $a$ at the next level.
+Their total length is bounded by
+\begin{equation}\label{eq:route}
+            \sum_{l=1}^J b'_l\le 2qk t_J\le2D^{.35}.
+\end{equation}
+Across copies they may overlap. This costs $rqk$ physical
+bits in total.
+
+Use the packets of Lemma~\ref{lem:salts}. The first salt is
+the short symbol in the markers. There are polynomially many
+possible first salts in $k$. Each message is the next salt,
+or the global name at the last level. It uses $O(\log b'_l)$
+bits, since $\log b'_{l+1}=O(\log b'_l)$ and
+$\log b'_J=\Omega(L)$. At verification the global packet
+specifies exact raw strings for all packets on its declared
+route. Check syntax, including the chain of messages leading
+to the global name of this very packet, and require equality
+to the specified raw strings.
+
+Call a copy affected if some packet on its route has more
+than a $\gamma'$ fraction of pins. Otherwise any desired
+name is possible. Choose all the spreading salts, fill the
+routing packets with the required messages and use the first
+salt in the marker certificate. This works even for a global
+name whose salt was itself just chosen to allow all payloads.
+All these raw strings and literal choices are included in
+the global payload only after making these choices.
+
+\begin{lemma}\label{lem:route}
+The cost of obtaining a list of global names and reducing
+it to at most one player identity is $O(rk)$ probes on all
+inputs. If at least a fraction $\beta$ of the copies are
+affected, there are $\Omega(pk)$ distinct pins.
+\end{lemma}
+\begin{proof}
+Group the first reports by the packet to which they refer.
+Remove duplicate salts in the same packet. Reduce distinct
+salts there by Lemma~\ref{lem:salts} to at most one. With
+a remaining salt read the short message by
+Lemma~\ref{lem:packet} and pass the report to the next
+level. The next packet is determined by the current one,
+since every copy served by the same packet belongs to the
+same half of the same group. Invalid messages can be dropped.
+Every valid reported chain survives these operations.
+
+The initial comparisons and reads cost
+$O((rk/w)\log^2 k)$. At level $l\ge2$ there are at most
+$2r/t_{l-1}$ incoming reports and the cost per report is
+$O(\log^2 t_{l-1})$. Their sum is $O(r)$, since
+$\sum_l(\log^2 t_l)/t_l$ is bounded by the convergent
+sum over all powers of two. The final comparisons of global
+names cost $O(rL^3/t_J)=O(r)$.
+
+For the pin count, retain the inclusion-maximal halves
+whose packets exceed the pin threshold. They are disjoint.
+Every affected copy is in a parent group of a retained
+half. Indeed, if a heavy half lies strictly in a larger one,
+its parent group lies in that larger half. The union of the
+retained halves therefore has at least $\beta r/2$ copies.
+Their bits give the claimed cost.
+\end{proof}
+
+In the direct case $k\ge D^{1/20}$ we call no copy affected
+and take the length of all routing data to be zero.
+
+\section{Private data of the stages}\label{sec:grades}
+
+All copies share the same data group at each stage. Within
+one stage we must distinguish even two packets of the same
+player which differ by just one raw bit. We specify functions
+whose highest-degree supports do this simultaneously over
+all fields.
+
+Fix $\delta_0>0$ much smaller than $1-\mu$.
+Each stage has a disjoint group of $\floor{\delta_0 D}$ bits.
+Let $c_6>0$ be small compared to $\delta_0$ and set
+\begin{equation}\label{eq:grades}
+ d_i^*=c_6 D\exp(-4(h+1/q)i),\qquad d_i=\floor{d_i^*},
+       \qquad d_*=\min_{1\le i\le q} d_i^* .
+\end{equation}
+Since $hq\le c\ln(1+X)$, for $4c\le .02$ we have
+\begin{equation}\label{eq:dmin}
+       d_*\ge c_7D(1+X)^{-.02},\qquad c_7=c_6 e^{-4}.
+\end{equation}
+Each label consists of a global player $j$ and its exact raw
+packet string $t$ of length $b=C_5m$. The packet has fields
+for a permutation index and some extra positions as described
+next. These fields have fixed formats independent of the
+functions being constructed.
+
+\begin{lemma}\label{lem:grades}
+There are Boolean functions $G_{i,j,t}$ on the data group
+of stage $i$ for all syntactically valid labels there, with
+the following properties.
+\begin{enumerate}
+\item Each has degree at most $d_i$ over every field.
+The families of supports of size $d_i$ with nonzero
+coefficients are disjoint between different labels, including
+across fields.
+\item Given at most $\gamma''D$ pins in the group, there are
+choices of the two fields in the packet, of total length
+$o(m)$, such that every label using those choices retains
+a coefficient $1$ or $-1$ of degree $d_i$ over every field.
+Here $\gamma''>0$ is a fixed constant.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Put $b_0=\floor{\delta_0D/2}$ and take $w_D$ the power of
+two in $[CL^4,2CL^4)$ for a sufficiently large fixed $C$.
+Write $d_0=d(w_D)$ as in Lemma~\ref{lem:word}. Use the
+largest integer $a\ge0$ with
+\[
+ b_0(d_0/w_D)(2/3)^a\ge d_i^* .
+\]
+It exists by the choice of $c_6$. Set
+\[
+  l=\floor{d_i^*/(2^a d_0)},\qquad d'=l2^a d_0,
+  \qquad e_i=d_i-d'.
+\]
+Then $l3^a w_D\le b_0$. Furthermore $2^a=O(D^{.035})$
+by~\eqref{eq:dmin}, since $.02\ln 2/\ln(3/2)<.035$.
+In particular $0\le e_i<2^a d_0$ and $e_i L=o(m)$.
+We have $d'=(1-o(1))d_i^*$ and $l\ge1$.
+
+Permute the first $b_0$ coordinates and group them into
+words of length $w_D$. As in Lemma~\ref{lem:packet}, a
+family of $O(D)$ permutations suffices to make every word
+meet at most $\gamma w_D$ pins for at least one permutation,
+given any $\gamma''D$ pins. Indeed choose $\gamma''$ small
+enough in terms of $\gamma,\delta_0$ so the failure
+probability for one random permutation is below $1/2$.
+The permutation index in the packet selects the permutation.
+Use $l$ disjoint ternary $\Nae$ trees of height $a$, each
+on $3^a$ words. Each word computes the indicator of a single
+symbol as in Lemma~\ref{lem:word}. Take the AND of all
+these tree outputs. Finally AND this with $e_i$ distinct
+bits specified by the packet in the second $b_0$ positions.
+These can all be chosen unpinned. The two fields use
+$O((1+e_i)L)=o(m)$ bits. This last adjustment brings the
+degree exactly to $d_i$ even when consecutive target degrees
+differ by only a constant.
+
+At each used word a full term survives the light pins and
+has coefficient $\pm1$, since the DNF is disjoint and all
+supports distinct. At a ternary node the top supports use
+a pair of children, by the displayed identity for $\Nae$
+in Lemma~\ref{lem:usual}. Distinct pairs give different
+supports, since each child has positive degree and they use
+disjoint coordinates. The AND operations take products
+on disjoint sets. Consequently the indicated top supports
+all have coefficients $\pm1$, also in characteristic two.
+A restriction cannot create new supports at the full degree.
+
+It remains to obtain disjoint families of top supports across
+labels. Independently for each label and each of its used
+words draw the single-symbol test from the construction
+of Lemma~\ref{lem:word} conditioned on its good properties.
+This distribution is invariant under permutations within
+the word. On the first $b_0$ bits a label has at most
+\[
+       3^{l(2^a-1)}2^{(w_D/100)l2^a}\le 2^{.04d'}
+\]
+supports of size $d'$. A fixed set of $d'$ positions can
+occur only if it uses $l2^a$ different words with exactly
+$d_0$ positions per word. In that case the probability is
+at most
+\[
+    \left(\frac{2^{w_D/100}}{\binom{w_D}{d_0}}\right)^{l2^a}
+                      \le 2^{-1.1d'} .
+\]
+The inequality follows, for example, from Stirling's formula.
+These bounds hold conditional on any prescribed permutation
+indices of the labels, even equal ones. By~\eqref{eq:dmin}
+and~\eqref{eq:scales}, $b+\log N\le .1d'$ if $K$ is
+sufficiently large. A union bound over pairs of labels proves
+the claim already on the first $b_0$ positions.
+\end{proof}
+
+\section{The target and its ordinary evaluation}\label{sec:target}
+
+The following defines a single target on all inputs.
+In addition to the control cells and $v$, use the rows and
+packets, marker data, emergency arrays, padding, routing
+bits when needed and private stage groups described above.
+All separate pools are disjoint. Apply
+Lemma~\ref{lem:allocation} before choosing the input.
+
+The global packet of a player $j$ contains its claim and
+indices, copy $a$, stage $i$, prefix $z$ of length $i-1$,
+the guard transcript, a marker certificate with its padding,
+any routing strings, and the two fields from
+Lemma~\ref{lem:grades}. The prefix and guard use $O(q+k)$
+bits, the certificate uses $O(k)$ bits, and indices for
+the stage and copy use $O(L)$ bits. The claim and all other
+fields use $O(m)$ bits in total by~\eqref{eq:route} and
+Lemma~\ref{lem:grades}. Thus the logical message fits the
+packet. Its decoded salt and $j$ specify the required final
+name. In the routed case the first salt must appear in the
+marker certificate and all intermediate messages must be
+correct. All descriptions are checked for validity as
+specified, including all size caps, the full boundary,
+condition~\eqref{eq:shortcheck} in the single-level case,
+disjoint literal positions and the exact total $P$ for the combined guard,
+certificate and padding. Fix a unique parsing convention,
+rejecting malformed packets.
+
+For a syntactically valid $(j,t)$ define $E_{j,t}$ to be
+the indicator of the conjunction of the following conditions.
+\begin{enumerate}
+\item The raw packet of $j$ equals $t$, and the signal bits
+agree with its claim $J$, so $R_{j,J}=1$.
+\item The address has $y_{a,<i}=z$.
+\item All $P$ combined literal tests hold, and the routing
+bits equal the specified strings if present.
+\end{enumerate}
+The fields $a,i,z,J$ here are decoded from $(j,t)$.
+At most one $E_{j,t}$ is true, since different players
+cannot both have true claims and one player has one raw
+packet. Define
+\begin{equation}\label{eq:target}
+       f=v\xor F,\qquad
+       F=\begin{cases}
+          G_{i,j,t}& E_{j,t}=1\text{ for some }(j,t),\\
+          Z&\text{otherwise}.
+       \end{cases}
+\end{equation}
+This is balanced. By Lemma~\ref{lem:signals} it agrees with
+$v\xor Z$ except on a set of probability $\exp(-\Omega(m))$.
+
+\begin{proposition}\label{prop:ordinary}
+The target has ordinary depth at most $D$ and uses at most
+$n$ coordinates.
+\end{proposition}
+\begin{proof}
+Read $v$ and the control bits. Scan the actual path in each
+copy. Every true activation supplies the prescribed symbol
+by Lemma~\ref{lem:recover}. Apply Section~\ref{sec:route}
+to these reports, then Lemma~\ref{lem:compare}. If a player
+remains read its packet and check all the conditions directly,
+testing only the indicated positions. The syntax tests can
+be performed on the packet and public data. On activation
+read just the one group of stage data. If there is no
+activation, the control bits suffice for $Z$. The proof
+that a true player survives did not assume any regularity
+of the input.
+
+The cost is at most
+\[
+              1+\mu D+O(rk+m)+\delta_0 D .
+\]
+First take $\delta_0$ sufficiently small, then $\delta$
+sufficiently small for this to be at most $D$.
+The input count is bounded by
+\[
+       1+\mu D+O(rqk+Nm+qD)=O(Dq),
+\]
+including the padding and routing pools. There is no factor
+for the number of vertices using a word or the number of
+labels using stage data. As $q\le cn/D$, the bits fit for
+small $c$. Add unused variables up to $n$.
+\end{proof}
+
+\section{Which control bits may be tested?}\label{sec:exclude}
+
+Call an input signal-regular when it has the properties of
+Lemma~\ref{lem:signals}. Consider any prefix of an arbitrary
+predicting tree on such an input. Fix the field and impose
+just the actual pins. We will assume fewer than $a_0Dq$
+distinct bits have been pinned, for a sufficiently small
+fixed $a_0>0$.
+
+\subsection{A common score}
+
+Maximize over all players $j$ and valid signal claims $J$
+of $j$ for which $R_{j,J}$ is still nonzero, and put
+\[
+ B=\max_{j,J}\big\{\text{free bits in $j$'s packet}
+                           +\deg R_{j,J}\big\}.
+\]
+Some player has fewer than $m/500$ pins on its own row and
+fewer than $\gamma'b/4$ packet pins. Otherwise there are
+$\Omega(Nm)$ pins by disjointness, violating the assumption
+by~\eqref{eq:resources}. Its claim is feasible by
+Lemma~\ref{lem:signals}. Thus
+\[
+          b-\gamma'b/4\le B\le b+1001m .
+\]
+Taking $C_5$ large enough that $1001m<3\gamma'b/4$, we see
+that every maximizing player has fewer than $\gamma'b$
+packet pins. Its maximizing claim may use a heavily pinned
+row. All we need is that the claim is feasible.
+
+For a fixed copy write $a_i$ for the sum of the residual
+degrees of its first $i-1$ control parities in this field.
+Every compatible prefix equality of length $i-1$ has
+exact degree $a_i$. A constant factor on a compatible
+cell is one, a nonconstant parity and its complement have
+the same degree, and cells use disjoint coordinates. In
+particular
+\begin{equation}\label{eq:add}
+       0\le a_i\le qA,\qquad a_j-a_i\le(j-i)A
+                       \quad(j>i).
+\end{equation}
+Here $j$ indexes stages in inequalities between degrees.
+
+Say a pair $(a,i)$ is \emph{paid} at these pins if any
+of the following holds.
+\begin{enumerate}
+\item The group of stage $i$ has more than $\gamma''D$ pins.
+\item Copy $a$ is exhausted or affected as defined in
+Sections~\ref{sec:padding} and~\ref{sec:route}.
+\end{enumerate}
+Payment is monotone along a path. Readiness at a particular
+address is a separate condition.
+
+\begin{lemma}\label{lem:score}
+Suppose $(a,i)$ is unpaid and we have a compatible prefix
+$z$ for it and a compatible valid guard transcript. If this
+stage at $z$ is not ready, then the current degree is at
+least
+\begin{equation}\label{eq:score}
+                  B+P-b_i+a_i+d_i ,
+\end{equation}
+where $b_i$ is the number of distinct pinned guard bits.
+\end{lemma}
+\begin{proof}
+Choose a maximizing player and claim. Choose a spreading
+salt for its packet from the pin locations. With the name
+now fixed, choose any needed routing strings giving that
+name, then the marker literals for the corresponding symbol,
+then the padding. Section~\ref{sec:padding} gives combined
+degree $P-b_i$. Choose the stage data fields by
+Lemma~\ref{lem:grades}. The packet lemma allows all
+these choices at once. Fix one compatible raw string $t$.
+The activation indicator is a product on disjoint pools,
+so its degree is at least $B+P-b_i+a_i$. This uses the
+exact packet equality on its free bits. Routing can only
+add to this degree.
+
+Over the chosen field we have the identity
+\begin{equation}\label{eq:expansion}
+ f=v+(1-2v)\left[ Z+
+       \sum_{j,t} E_{j,t}\big(G_{i(j,t),j,t}-Z\big)\right].
+\end{equation}
+It holds pointwise since there is at most one activation.
+Take the surviving support of size $d_i$ in the indicated
+data group. In the expansion in that group's variables, its
+coefficient is $\pm(1-2v)$ times the selected activation
+indicator. Indeed no other label has that support, even
+after restriction, and the other groups are disjoint. The
+factor $1-2v$ is nonzero even in characteristic two and
+whether or not $v$ has been pinned. This proves the bound.
+\end{proof}
+
+\subsection{Degree separation}
+
+Let $V=2D^{.35}$ if $k<D^{1/20}$, and $V=0$ otherwise.
+The estimate~\eqref{eq:route} covers all routing costs.
+Put $D_1=B+P+qA$. We have
+\begin{equation}\label{eq:common}
+       D_1\le C'D/R,\qquad Vq/d_*=o(1),
+\end{equation}
+with $C'$ independent of $K,c,\xi$. For the second assertion,
+when routing is needed we have $q\le k<D^{1/20}$
+and $d_*=\Omega(D^{.98})$.
+
+\begin{lemma}\label{lem:separate}
+With the constants chosen as above, write $d_{\min}=\min_i d_i$.
+Then
+\begin{gather}
+ (1+h)(1+D_1+V+\deg Z)+g < d_{\min},
+     \label{eq:smallZ}\\
+ d_i-(1+h)d_j > hD_1+(1+h)(1+(j-i)A+V)+g
+               \quad(i<j). \label{eq:gap}
+\end{gather}
+\end{lemma}
+\begin{proof}
+Put $l=j-i\ge1$ and $z_0=\min\{1,l(h+1/q)\}$. Then
+$z_0\ge h$, $z_0\ge l/q$ and $qz_0\ge1$.
+Using $1+h\le e^h$ and concavity of $1-e^{-3x}$,
+\[
+ d_i-(1+h)d_j
+       \ge (1-e^{-3})z_0 d_*-1 .
+\]
+Only one rounding unit is lost, by the final $e_i$ bits
+in Lemma~\ref{lem:grades}. The right side of~\eqref{eq:gap}
+plus one is at most
+\[
+               (C'+2)z_0D/R+2V+g+3 .
+\]
+After division by $z_0d_*$, the first term is at most
+$(C'+2)/(Kc_7)$ and the second is $o(1)$.
+By~\eqref{eq:ratio} and $g+3\le3D/M$, the rest is at most
+\[
+       \frac{3q(1+X)^{.02}}{c_7M}\le\frac{3c}{c_7}.
+\]
+This proves~\eqref{eq:gap} for large $K$ and small $c$.
+
+For~\eqref{eq:smallZ} the same bounds handle the common
+terms, with fixed factors absorbed by the choices of $K,c$.
+The ratio $\deg Z/d_*$ can be made as small as needed.
+By Lemma~\ref{lem:usual} it is at most a constant times
+$(1+X)^{.02}(\log Y/Y)^{1-\log_3 2}$.
+For $u\ge L$ use $X\le Y$ and take $Y$ sufficiently large.
+For $u<L$ use $Y=D/L$ and $X\le D$. These estimates also
+absorb the rounding in $d_{\min}$.
+\end{proof}
+
+\begin{proposition}\label{prop:forcing}
+Suppose the current degree is at least $d_{\min}$ in every
+field. If a test of a control bit in $(a,s)$ is allowed, there
+is a single compatible activation in copy $a$ at some stage
+$j>s$ with the following property. For every $i\le s$ such
+that $(a,i)$ is unpaid, truncate its prescribed prefix before
+$i$. Replace any of the last $\min(H,i-1)$ preceding directions
+in this truncation in any way compatible with the current
+control pins. Then the stage at the resulting prefix is ready.
+\end{proposition}
+\begin{proof}
+Fix the field witnessing the allowed test. In
+\eqref{eq:expansion} every term from the baseline or from a
+product involving $Z$ is too small by~\eqref{eq:smallZ}.
+Only an activation in this copy at a stage $j>s$ can contain
+the bit in a product with stage data. Hence some nonzero such
+summand contributes to the witnessing coefficient. Fix it.
+
+After any indicated change at $i$, the truncated guard is
+unchanged. It has $b_i$ pinned positions and the later guard
+has at least this many. By~\eqref{eq:add}, the size of the
+witnessing monomial is at most
+\[
+         1+B+P-b_i+a_i+(j-i)A+V+d_j .
+\]
+If the earlier stage were not ready, Lemma~\ref{lem:score}
+would apply at its changed prefix. But multiplying the
+displayed upper bound by $1+h$ and adding $g$ gives strictly
+less than~\eqref{eq:score}, by~\eqref{eq:gap}. This contradicts
+the rule. The same choice of later summand works for all
+the truncations.
+\end{proof}
+
+\section{Counting the work of a predictor}\label{sec:cost}
+
+Fix a prediction tree before drawing the input. Prune repeated
+tests by following the consistent child. This cannot increase
+its size or exception count, and preserves all distinct tests
+and labels on actual paths. A copy is good if its complete
+true scan costs at most $C_0 k$ in the multilevel case.
+All copies are good in the single-level case. By independence
+of the copies and Lemma~\ref{lem:scan},
+\begin{equation}\label{eq:bad}
+ \Pr[\text{at least $\beta r$ copies are bad}]
+          \le 2^r\exp(-\Omega(\beta rk))=\exp(-\Omega(D)).
+\end{equation}
+Here $k_0$ is sufficiently large. The estimate holds on the
+full input space and we will use it only after estimating
+the probabilities for the following process.
+
+\subsection{Ordered disclosure}\label{sec:disclose}
+
+For analysis only, keep a history including extra disclosures
+of control bits. These do not become pins of the predicting
+tree. In each copy disclose the cells in increasing order of
+stage. There is no predetermined order between copies.
+To process a cell, first check whether it is paid. If paid,
+disclose all its remaining raw bits without a forecast.
+Otherwise we will specify a ready prefix, with a record.
+Whenever at least one bit in the cell is still unqueried,
+make a forecast before disclosing the cell. If all its bits
+were already queried, simply mark it disclosed.
+
+Use the following schedule. Fix deterministic orders in all
+choices, including simultaneous events.
+\begin{enumerate}
+\item At every prefix, process the first undisclosed cell of
+each copy whenever it is paid, or the stage at the actual
+prefix is ready. Repeat until neither condition applies.
+The previous actual directions are known from earlier
+disclosures.
+\item Before an allowed test in an undisclosed cell $(a,s)$,
+use a witnessing summand as in Proposition~\ref{prop:forcing}.
+Process the outstanding cells through $s$ in that copy, in
+order. At each unpaid $i$ use the truncated prefix of the
+summand, changing its last $\min(H,i-1)$ directions to
+their actual values. Those directions are now known and
+are compatible with all tree pins.
+\end{enumerate}
+If the required summand or readiness witness is missing,
+freeze extra disclosures in that copy for the rest of the
+path. It can be recognized from the tree pins and past
+disclosures whether the required objects exist. In
+particular the summand can be selected from a finite list
+by whether some field and some coefficient witness the
+test through it. No implementation of this selection is
+needed.
+
+On a signal-regular input with fewer than $a_0Dq$ tree
+pins so far, a good copy cannot freeze. Indeed immediately
+after step one, if there is an unresolved cell in that
+copy, the first one is unpaid and not ready at its actual
+prefix. Its true guard is valid. Lemma~\ref{lem:score}
+gives degree at least $d_{\min}$ in every field, so
+Proposition~\ref{prop:forcing} applies to any allowed
+controller test there in step two. This argument holds
+at every prefix before a putative first freeze in the
+copy. In particular any test made in that copy on control
+bits before their disclosure must be an exception.
+
+\subsection{Forecasts}
+
+For a record at a vertex choose the child whose subtree
+contains more recorded weight, breaking ties in a fixed
+way. Forecast the direction of that child. If the forecast
+is wrong, at least $k/2$ weight is outside the actual child
+subtree, counting the vertex itself if it carries weight.
+Call these the lost vertices of the record. This applies
+also to a record with just an emergency vertex.
+
+All choices before a forecast depend only on exposed bits.
+A history fixes those bits and leaves the others independent
+and fair, since every action is determined by the preceding
+history. A fresh cell parity with even one unexposed bit is
+therefore fair at the time of the forecast. Denote by $F_1$
+the number of forecasts and by $J_1$ the number of mistakes.
+Counting a factor $4/3$ on a correct prediction and $2/3$
+on an error gives
+\begin{equation}\label{eq:mart}
+ \EE[(4/3)^{F_1}2^{-J_1}]=1,\qquad
+ \Pr[F_1\ge9\beta p,\ J_1\le2\beta p]
+ \le e^{-(9\ln(4/3)-2\ln 2)\beta p}.
+\end{equation}
+There are at most $p$ forecasts, and subsequent steps after
+termination can be assigned factor one. We have not conditioned
+on signal regularity, goodness, final payments or success of
+the tree.
+
+\begin{lemma}\label{lem:needed}
+Suppose the input is signal-regular with fewer than $\beta r$
+bad copies. If the tree pins at least $\theta pA$ control
+bits and uses at most $\lambda D$ exceptions, it makes at
+least $a_0Dq$ distinct tests or there are at least $9\beta p$
+forecasts, for $a_0$ small enough.
+\end{lemma}
+\begin{proof}
+On a shorter path, by~\eqref{eq:controls} and
+Section~\ref{sec:disclose}, at least
+\[
+          \theta pA-\lambda D-\beta pA\ge38\beta D
+\]
+control tests occur after disclosure. Thus at least
+$38\beta p$ cells had an unqueried bit at disclosure,
+since $A\le D/p$. Each was paid or gave a forecast.
+If there are at least $\beta p$ paid cells, write $s$
+for the final number of heavily pinned stage groups and
+$t$ for the number of exhausted or affected copies. Then
+$rs+qt\ge\beta p$. At least a constant fraction of the
+$q$ stage groups or a constant fraction of the $r$ copies
+must have been charged. These possibilities all cost
+$\Omega(Dq)$ by the definition of the stage threshold,
+Section~\ref{sec:padding}, Lemma~\ref{lem:route} and
+\eqref{eq:resources}. In applying Lemma~\ref{lem:route}
+one can replace $\beta$ by $\beta/4$ in its counting proof.
+Taking $a_0$ smaller than these constants rules out this
+case. The remaining number of forecasts suffices.
+\end{proof}
+
+\subsection{How often can one vertex be used twice?}
+
+The prefix at which a record is obtained may differ from
+the true address. Its last $\min(H,i-1)$ preceding
+directions at stage $i$ are nevertheless correct. Within
+one copy, if $i<j\le i+H$, a lost vertex from a mistake
+at $i$ cannot belong to the record at $j$. Indeed the
+later root either lies outside the earlier subtree, or
+continues into the actual child of the earlier root.
+
+For more distant stages one has to account for chance
+matches. A bound on a single match would be too weak at
+our smallest advantage. We estimate many matches at once.
+
+\begin{lemma}\label{lem:reuse}
+Except with probability $\exp(-\Omega(p))$, one can remove
+at most $\beta p/2$ forecasts so that all lost vertices
+at the remaining mistakes are distinct within each copy.
+\end{lemma}
+\begin{proof}
+If $q\le H$ there is nothing to prove. Otherwise choose
+$0<\rho<\beta/16$. Call a forecast at $j>H$ sparse if
+the preceding window $[j-H,j-1]$ of the copy contains
+fewer than $\rho H$ forecasts. In each consecutive block
+of $H$ stages at most the first $\ceil{\rho H}$ forecasts
+can be sparse. Hence their total is at most
+$2p(\rho+1/H)\le\beta p/4$.
+
+Call a nonsparse forecast at $j>H$ spoiled if its record
+intersects any earlier forecast record at $i<j-H$ in the
+same copy. If at least $\beta p/4$ are spoiled, select
+\[
+                    s=\ceil{\beta p/(8H)}
+\]
+of them with disjoint preceding windows within each copy.
+Indeed, repeatedly take the earliest remaining one in a copy
+and discard later ones there whose windows intersect its
+window. Each selection accounts for at most $H$ end points.
+For each selected end point specify an earlier index $i$
+and an index into its record of a common vertex, using a
+fixed ordering of the vertices. The number of descriptions
+is at most
+\begin{equation}\label{eq:descriptions}
+      \binom ps(2qk)^s\le(16eHk^2/\beta)^s .
+\end{equation}
+We need not specify the full path to any vertex.
+
+Fix one description, without assuming it is realized.
+At a forecast in one of its windows use the designated
+vertex from the older record. That record, if present, is
+already known by ordered disclosure. Multiply a running
+weight, initially one, by two if the actual parity agrees
+with the direction prescribed by the vertex at this stage,
+and by zero otherwise. Use factor one if the required earlier
+forecast, vertex or direction is missing, and at all steps
+where there is no wager. No forecast is used twice. All
+decisions to wager and choices of direction are determined
+before seeing the parity. The expected final weight is one,
+even when the windows of different copies are processed in
+interleaved order.
+
+If the description witnesses the stated intersections,
+the indicated older vertex extends the later root. All the
+directions in that window agree with the actual ones.
+Thus all the wagers win, with at least $\rho Hs$ wagers.
+The probability is at most $2^{-\rho Hs}$. Summing using
+\eqref{eq:descriptions} gives at most
+$2^{-\rho Hs/2}=\exp(-\Omega(p))$ since $H/\log k$ can
+be made sufficiently large for all $k\ge k_0$. Removing
+the sparse and spoiled forecasts proves the lemma by the
+nearby case.
+\end{proof}
+
+\subsection{Completion of the lower bound}\label{sec:constants}
+
+Except on the events bounded in~\eqref{eq:bad},
+\eqref{eq:mart}, Lemmas~\ref{lem:signals} and~\ref{lem:reuse},
+the hypotheses on tests and exceptions in
+Lemma~\ref{lem:needed} force $\Omega(Dq)$ distinct pins.
+Indeed, in the forecast case we retain at least $\beta p$
+mistakes. Mark their lost vertices. Their total weight is
+at least $\beta pk/2$ and Lemma~\ref{lem:allocation} gives
+at least $\gamma\beta pk/8$ pins.
+
+Here are the dependencies in the choice of constants.
+Choose $\mu,\theta,\beta,\rho$ first, then $C_2,C_7$
+sufficiently large. The exponent in Lemma~\ref{lem:reuse}
+can be taken to be $\rho\beta p\ln 2/16$. Hence the two
+forecast failures are $o(2^{-u})$ since $p\ge C_7U$.
+Choose fixed word, code, allocation and padding constants,
+including $\gamma,\gamma',C_0,C_1,C_8,C_9$. For the word
+alphabet it suffices to cover a fixed power of $k$.
+The multiplicative constants in the number of names can
+be absorbed by increasing $k_0$ or the threshold on $D$.
+Fix $\delta_0,c_6,\gamma''$ as required for the data
+groups. Take $C_5$ large enough for the payload and the
+maximizing-player argument, and $\delta$ sufficiently
+small for depth. Take $K$ sufficiently large for the score
+and label comparisons. Choose $k_0$ large for all local
+estimates, and $c$ small for the remaining comparisons,
+input count and resource ratios. We may fix $q_0\ge2$.
+Finally choose $\xi$ small and $D$ sufficiently large.
+The lower bounds required on $Y$, $m/U$ and $k$ can all
+be met in this order. In particular the errors
+$\exp(-\Omega(m))$ and $\exp(-\Omega(D))$ are
+$o(2^{-u})$ uniformly, since $m/U$ can be made sufficiently
+large and $U\ge L$. This also fixes the uniformity when
+$u$ is linear in $D$ and $k$ stays bounded.
+
+Let $a>0$ be smaller than all the resulting constants
+in the lower bounds on pins in units of $Dq$. It can be
+chosen independently of $\xi$. By decreasing $\xi$ if
+needed, require $\xi<a/2$ and $\xi<1/2$. A predictor
+of advantage $\nu$ for $f$ has advantage at least
+$\nu-\exp(-\Omega(m))$ for $v\xor Z$. Using
+Lemma~\ref{lem:usual} and the bounds just proved yields
+\[
+ \Pr[\text{at least $aDq$ distinct tests or more than
+                 $\lambda D$ exceptions}]\ge2\nu-o(2^{-u}).
+\]
+Here $Dq=\Theta(DW)$ in the construction. A reachable leaf
+with $d$ distinct tests has mass $2^{-d}$. If the exception
+budget is respected, the log leaf count is at least
+$aDq-u+1-o(1)\ge aDq/2$. Together with the bounded-$q$
+case and Section~\ref{sec:upper}, this proves
+Theorem~\ref{thm:full}.
+
+\section{Scope}\label{sec:scope}
+
+The strict rule can exploit any one of the high coefficients
+over any field. The construction makes the rule expensive
+even though the events responsible for those coefficients
+are rare. In fact, replacing the target by $v\xor Z$ changes
+only $\exp(-\Omega(m))$ of the labels. For this replacement,
+recursively querying any variable in a top term until the
+function is constant gives an exact tree of depth at most
+$1+pA$, since only these bits are relevant. A preliminary
+approximation can therefore remove this obstruction. The
+proof gives no unconditional lower bound against unrestricted
+proper learning.
+
+For positive relative slack and no exceptions, the upper
+and lower orders can still differ at very small advantages.
+The final parity used in the weak upper bound need not
+obey the individual split rule. A different question is
+whether one can implement a degree-reduction phase from
+membership queries alone with comparable running time to
+a simulation given a realizing tree.
+
+\subsection*{Verification and authorship}
+The proof above is mathematical. Separate formal checks cover
+the simulations and parts of the lower bound, including the
+finite exit condition, coefficient isolation, and the two
+forecast estimates. They do not verify the full construction
+or the asymptotic lower bound. Nazeeh Abdul-Hadi selected the
+problem and directed the investigation and its verification.
+An AI assistant developed the arguments, formal components,
+tests and manuscript under that direction.
+
+\newpage
+\begin{thebibliography}{99}
+\bibitem{width}
+N.~Abdul-Hadi, \emph{A sharp width threshold for uniform proper
+learning},
+\href{https://github.com/nazeeh111/open-mathematics/blob/d9a15e0c3c240cd77828ae7b95c18c02fb305dbe/problems/23-decision-tree-learning/quadratic/quadratic.pdf}{manuscript}, 2026.
+
+\bibitem{cert}
+N.~Abdul-Hadi, \emph{Short certificates and the cost of learning
+balanced decision trees},
+\href{https://github.com/nazeeh111/open-mathematics/blob/0eaf1389aff8e28a5dd7e18623be5b6fb75ebeeb/problems/23-decision-tree-learning/normal/normal.pdf}{manuscript}, 2026.
+
+\bibitem{over}
+N.~Abdul-Hadi, \emph{Learning decision trees from overlapping terms},
+\href{https://github.com/nazeeh111/open-mathematics/blob/a9d5aa6cce691137d32dd3cbd229a9c789f1ed65/problems/23-decision-tree-learning/bounded-overlap/overlap.pdf}{manuscript}, 2026.
+
+\bibitem{splits}
+N.~Abdul-Hadi, \emph{Splitting on high-degree monomials in
+decision trees},
+\href{https://github.com/nazeeh111/open-mathematics/blob/73d1db0126db4418f7ba3927a48b4dd7c1edf33b/problems/23-decision-tree-learning/degree-splits/splits.pdf}{manuscript}, 2026.
+
+\bibitem{blqt}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Open problem: Properly learning decision trees in polynomial time?}
+\href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{COLT 2022,
+PMLR \textbf{178}}, 5619--5623.
+
+\bibitem{dn}
+I.~Doron-Arad and J.~(Seffi)~Naor,
+\emph{A tight $\widetilde{\Omega}(\sqrt{m})$ information-theoretic
+lower bound for randomized online set cover}, \arc{2609.12183},
+2026.
+
+\bibitem{levin}
+R.~Levin, \emph{An $\widetilde{\Omega}(\log n\log m)$
+information-theoretic lower bound for randomized online set
+cover}, \arc{2609.20610}, 2026.
+
+\bibitem{mid}
+G.~Midrijanis, \emph{Exact quantum query complexity for total
+Boolean functions}, \arc{quant-ph/0403168v2}, 2004.
+
+\bibitem{pab}
+C.~Pabbaraju, \emph{Optimal unambiguous DNFs and Alon--Saks--Seymour},
+\arc{2608.02533v2}, 2026.
+
+\bibitem{wang}
+M.~Wang, \emph{The cost of returning a decision tree under the
+uniform distribution},
+\href{https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf}{preprint}, 14 December 2026, revised 15 December 2026.
+\end{thebibliography}
+\end{document}

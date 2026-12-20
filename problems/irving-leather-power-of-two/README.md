@@ -16,6 +16,14 @@ The [proof by changes of cut](changes/paper.pdf) uses a linear estimate at width
 
 The [older computation](marked-cut.md) and [first weighted proof](weighted-verify.md) are preserved for comparison. The new proof gives a separate basis for the order-eight conclusion. It has received project reviews and no external referee report. Lean 4 checks the interval budget from actual rankings, local histories, piece comparisons and several counting lemmas. The full upper bound is a written proof.
 
+## Crossing layers at powers of two
+
+The [crossing-layer theorem](bridges/paper.pdf) gives the conjectured maximum $I_n$ when the men split into halves before and after a full middle layer, every event of the layer meets both halves, and this division repeats down to size eight. Inside each eight-man block other than an initial or final block, the missing paths from first events to last events must form a partial matching. In particular, up to three missing partnerships per interior block are allowed. At sixteen the condition on the blocks is vacuous.
+
+In this class the maximum with a missing stable pair is $I_n-D_n$, where $D_8=20$ and $D_{2m}=I_mD_m$. At sixteen this is 190,112. The proof extends [Atashbar's results for recursive histories](https://github.com/tatashbar/cost-of-a-missing-stable-pair/tree/fd49202220486f0ab53c4bd7c5f66478db7ed565). The hypotheses on the middle layers are additional restrictions on a complete rotation sequence.
+
+[LaTeX](bridges/paper.tex) · [Submission archive](bridges/arxiv.tar.gz) · [Computation, Lean scope and credit](bridges-verify.md)
+
 ## Minimum support at a rank cutoff
 
 Each exchange is reached from some set of initial couples along chains of people changing partners. The [support theorem](prefixes/paper.pdf) bounds the sum of those set sizes over the first changes of each person. Equality at one common cutoff forces the early changes to join complete blocks of equal size. At full saturation the mean number of men's changes reached from one initial couple is at least $2(n^2-1)/3$. Equality is possible exactly at powers of two. The proof classifies all minimizers, including an example that has no common middle layer. This resolves a structural extremal question. The implication from maximizing the number of ideals to minimizing support remains unproved.
@@ -73,6 +81,18 @@ Ordering the translations of any finite abelian group of order 2^k gives at most
 ## Cite
 
 For the maximum at eight cite Jamar Johnson, [*The maximum number of stable matchings in an eight-by-eight market*](https://doi.org/10.5281/zenodo.24759637), November 30, 2026, revised December 2. The [reference revision](revised-papers.txt) of the ten project papers is dated December 17.
+
+For the recursively split class with crossing layers use
+
+```bibtex
+@misc{AbdulHadi2026Crossing,
+  author       = {Nazeeh Abdul-Hadi},
+  title        = {Crossing layers in exchange histories and extremal stable matchings},
+  year         = {2026},
+  howpublished = {Unrefereed preprint, GitHub repository nazeeh111/open-mathematics, commit 012b73e7e4196cd3db86fe2f33bd2d58c1e8993f},
+  url          = {https://github.com/nazeeh111/open-mathematics/blob/012b73e7e4196cd3db86fe2f33bd2d58c1e8993f/problems/irving-leather-power-of-two/bridges/paper.pdf}
+}
+```
 
 For the current unrestricted estimate at sixteen use
 

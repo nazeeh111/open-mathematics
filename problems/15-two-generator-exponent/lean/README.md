@@ -77,3 +77,14 @@ The direct formula in `eighth_translation` explains the low bits in the table. T
 From the [problem directory](../), `python3 -B audit_data.py` repeats the reconstruction of the coefficients, compares the generated and literal Lean data, compiles the C++ verifier and runs it on the manuscript and four corrupted copies. The [arithmetic log](../arithmetic.txt) covers all 3,916 bad images directly. This separate implementation uses no symmetry reduction for the tested images and reads no stored potentials.
 
 The [earlier verification notes](earlier.md) cover other constructions and auxiliary results. In particular, the native program for the ten-plane example is outside the proof above.
+
+## Publication record
+
+The Lean sources, the twelve rows read by the arithmetic verifier and the verification transcript are unchanged from [the proof commit](https://github.com/nazeeh111/open-mathematics/commit/50f690870613830425dc22e71207b808fe595250). The preprint edition includes the following paragraph immediately before the bibliography. It records the research tools used to produce this work.
+
+~~~tex
+\paragraph{Research tools.}
+OpenAI Codex assisted with the construction, the coefficient search,
+the mathematical arguments, the Lean formalization and the preparation
+of this manuscript.
+~~~
