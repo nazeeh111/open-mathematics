@@ -9,7 +9,7 @@
 
 [Paper (PDF)](dense-cuts.pdf) · [LaTeX](dense-cuts.tex) · [Source and certificates](dense-cuts-arxiv.tar.gz) · [Verification and references](dense-cuts.md) · [Lean 4](lean/dense/README.md)
 
-**[Open in general, 16 December 2026](reversal-status.md).** Every nontransitive tournament through [order thirteen](thirteen.md) has an arc whose reversal strictly decreases the total number of simple directed cycles, counted once up to rotation. At arbitrary order, the [structural reductions](dense-cuts.md) apply also to prime tournaments.
+**[Open in general, 20 December 2026](reversal-status.md).** Every nontransitive tournament through [order thirteen](thirteen.md) has an arc whose reversal strictly decreases the total number of simple directed cycles, counted once up to rotation. At arbitrary order, the [structural reductions](dense-cuts.md) apply also to prime tournaments.
 
 Write $b(T)$ for the fewest backward arcs in a linear order. Every strong counterexample must have $b(T)>n/20$. Along any sequence of increasing orders it must also have $b(T)=o(n^2)$. In particular, a fixed positive linear lower bound on **either** minimum indegree or minimum outdegree suffices at large orders. Deleting $k$ vertices to obtain a transitive tournament would require $n\le 8k^2-6k+1$.
 
@@ -17,11 +17,25 @@ For sufficiently large tournaments with uniformly dense cuts, maximizing a diago
 
 The [separator tests](basin-cuts.md) give six reversals that each strictly decrease **every length** in the prime examples of orders 18 and 27, where all three root reversals fail. Separate proofs cover an arbitrary number of separating vertices under degree conditions and cuts with dispersed backward arcs, even in the presence of exceptional vertices.
 
+## Small directed cuts
+
+[Paper](terminal-cuts.pdf) · [LaTeX](terminal-cuts.tex) · [Source and checks](terminal-cuts-arxiv.tar.gz) · [Verification](terminal-cuts.md)
+
+Every cut with both shores of size at least three in a strong counterexample must have at least eight arcs in each direction. Every nonempty set of up to seven vertices must have at least four external in-neighbors and four external out-neighbors. Thus a three-vertex separator leaves first and last strong components of size at least eight each. The proof checks [3,024 terminal tournaments](terminal-cuts.txt) and [10,746,970 one-sided configurations](separator-side.txt). In the [order-18 example](terminal-basins.txt), the induced terminals give the wrong sign for the whole cut until exterior paths are counted.
+
 ## A choice at order thirteen
 
 [Paper](thirteen.pdf) · [LaTeX](thirteen.tex) · [Source and checks](thirteen-arxiv.tar.gz) · [Census and verification](thirteen.md)
 
 For minimum semidegree four or five, take the converse if needed so the minimum is attained at an outdegree. From any such tail choose a head having at least two wins in the tail's out-neighborhood. Among these, every head maximizing its full outdegree works. There are [nine exceptions](thirteen-audit.txt) to the arbitrary eligible choice. All have proper modules. The unrestricted eligible choice already fails on a [prime tournament of order fourteen](fourteen-mark.txt) with vertex connectivity four. Both tests on the [two prime examples](thirteen-basins.txt) give descent.
+
+## Rises in the score order
+
+[Paper](sparse.pdf) · [LaTeX](sparse.tex) · [Source and checks](sparse-arxiv.tar.gz) · [Verification](sparse.md)
+
+In nondecreasing outdegree order, let $G$ be the greatest rank increase along an arc. Near the tail of every such longest arc, a strong counterexample needs more than $G^{2-\delta}$ increasing arcs for each fixed $\delta>0$ and sufficiently large $G$. In particular $G=O_\epsilon(\operatorname{pw}(T)^{1+\epsilon})$ for every $\epsilon>0$, where $\operatorname{pw}$ is directed pathwidth. A local version can force descent at a specified vertex. It gives 22 decreasing arcs on a family of prime tournaments.
+
+The [interval score tests](sparse-basins.txt) check all tie orders on the two prime basin examples. A unique maximizer can still fail at orders eight and eleven.
 
 ## Backward arcs in any order
 
@@ -209,7 +223,7 @@ Every regular two-vertex extension of a vertex-transitive tournament has a speci
 
 ## Remaining question
 
-A smallest counterexample would have at least thirteen vertices, with all indegrees and outdegrees at least four, and it would remain strongly connected after any two vertex deletions. The bounded minimum-degree result at order ten has a counterexample at order twenty as a prescribed-pivot rule. Every vertex in it would have cyclic in- and out-neighborhoods, by the transitive-neighborhood argument and its edge-reversed dual. The missing step is to find descent even when every arc on a minimum cut has a shortcut and the backward arcs on every cut between two nonsingleton shores number at least six. The seven-vertex example already requires a different comparison from the length-preserving injection. The open asymptotic case has subquadratic feedback arc number and no large region located by a positive limiting prefix cut. On every cut with $q>0$ backward arcs some vertex is incident to more than $\sqrt q/18$ of them. The [verification record](dense-cuts.md) gives the additional restrictions after deleting arbitrary vertices. None of the finite enumerations gives an upper bound on the order of a smallest counterexample.
+A smallest counterexample would have at least fourteen vertices, with all indegrees and outdegrees at least four, and it would remain strongly connected after any two vertex deletions. The bounded minimum-degree result at order ten has a counterexample at order twenty as a prescribed-pivot rule. Every vertex in it would have cyclic in- and out-neighborhoods, by the transitive-neighborhood argument and its edge-reversed dual. One remaining case has a shortcut at every arc, at least seven arcs in either direction on every cut between nonsingleton shores and at least eight when both shores have at least three vertices. Through order eighteen a smallest counterexample must remain strong after any three deletions. The seven-vertex example already requires a different comparison from the length-preserving injection. The open asymptotic case has subquadratic feedback arc number and no large region located by a positive limiting prefix cut. On every cut with $q>0$ backward arcs some vertex is incident to more than $\sqrt q/18$ of them. The [verification record](dense-cuts.md) gives the additional restrictions after deleting arbitrary vertices. None of the finite enumerations gives an upper bound on the order of a smallest counterexample.
 
 ## Regular tournaments and induced minors
 
