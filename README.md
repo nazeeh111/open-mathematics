@@ -146,6 +146,8 @@ Earlier results cover two transitive parts, deletion of four vertices, and cycli
 
 [Approximate Dirichlet inversion and distances in Latin squares](problems/30-latin-square-imbalance/rational/) improves that maximum error to $n\exp(-\log n/(\log\log n)^C)$ with $I(L)\le n^{2+o(1)}$ for the same square. This is $o(n/(\log n)^a)$ for every fixed $a$. The proof also shows that the maximum error of this construction still grows at least as $n^{1-o(1)}$.
 
+[Four rows in Latin squares of minimum imbalance](problems/30-latin-square-imbalance/quartets/) shows that in any attaining square of even eligible order at least 64, two four-row sets that split every symbol evenly between the two halves of the columns share at most one row. In abelian translation squares each such set must be a coset of order four. Existence of such sets is not assumed in the original question.
+
 [Row distances in Latin squares and equidistant sets on a torus](problems/30-latin-square-imbalance/phases/) gives maximum error $O(n)$ for $n=(3p-1)/2$ at every odd prime $p$. A prefix-count identity proves that the imbalance in this construction still has order $n^3$. The associated equidistant sets in dimension $k$ have a sharp asymptotic upper ratio of size to dimension of $\pi^2/3$.
 
 [Changing the first column](problems/30-latin-square-imbalance/rotations/) proves that no three consecutive column rotations of any Latin square attain the bound at eligible orders $n\ge7$. This result is verified in Lean 4. The paper bounds the number of attaining rotations by $n/2+O(\sqrt n)$ in general and by $o(n)$ for tables developed over finite abelian groups.

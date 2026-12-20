@@ -52,6 +52,8 @@ All distances are ordinary distances. For $n=3k+1$, set $a=3k(k+1)$. The lower b
 
 Indeed, each row has fixed distance sum $(n-1)n(n+1)/3$. Each distance is even, since its signed summands add to zero. Write $D=a+2x$ and $z=3D-n(n+1)=6x-2$. The integer penalty $3|z|-z-8$ is $-24x$ for $x\le0$ and $12(x-1)$ for $x\ge1$. The sum of the penalties is $9I-4n(n-1)$. Zero total forces every individual penalty to vanish. The degree count follows by substituting the two distances in the row sum.
 
+[Four rows in Latin squares of minimum imbalance](quartets/) shows that in any attaining square of even eligible order at least 64, two four-row sets that split every symbol evenly between the two halves of the columns share at most one row. In abelian translation squares each such set must be a coset of order four. Existence of such sets is not assumed in the original question.
+
 ## Order 82
 
 In the [certificate](paper/parts/certificates.tex), $U$ lists the arguments of the lower ranks. The map $T(x)=9x+41$ modulo 82 sends these arguments to the other half. Set $\sigma(u_i)=i$ and $\sigma(Tu_i)=81-i$. This misses the window only at shift 41. Reorder the arguments at ranks 0, 1 and 2 from $(4,45,37)$ to $(45,37,4)$, keeping all other ranks fixed. Only the cut after the first two ranks changes its overlap counts. The distance at 41 increases by four and the distances at the two shifts $\pm8$ decrease by two each.
