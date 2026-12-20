@@ -1,0 +1,64 @@
+Nearly linear maximum distance error in Latin squares
+Nazeeh Abdul-Hadi, December 2026
+
+At the archive root, run three passes of
+
+    pdflatex -no-shell-escape -halt-on-error kernels.tex
+
+No bibliography processor is required. The supporting tests are
+independent of compilation.
+
+From the same directory run the following with assertions enabled.
+
+    python3 -B anc/kernels/checks/response.py
+    python3 -B anc/kernels/checks/replay.py
+
+The first uses only the Python standard library and exact rational
+arithmetic. The second uses Python 3.11 or later and NumPy, tested
+with NumPy 2.3.5. It can be restricted to individual examples by
+passing one or more indices 0, 1 and 2 as further arguments.
+
+These are finite tests of distinct parts of the proof. The response
+test integrates cubics between all changes of branch and tests the
+transfer of the second frequency. The replay samples cell values in
+bundles. It solves for the potentials at a finite grid of thresholds,
+checks both marginal equations and monotonicity there and interpolates
+linearly between thresholds. Reflected logistic tails are truncated.
+The chosen widths and integer flow capacities are tested directly.
+No assertion about the asymptotic hypotheses at these sample sizes
+or about exact attainment follows. The large-order proof uses
+independent samples and full continuous densities at every stage.
+
+At orders 220 and 262 the replay uses one sampling step. At order
+608 the widths of the prime grids differ. The finite test conditions
+the first draw to stay within one rank of the old center in the
+same bin, then tests a second correction at half the width and
+samples freely. This finite conditioning matters. Unrestricted
+first draws followed by narrower kernels at small orders can give
+nonmonotone cumulative values, and the program rejects such data.
+All final flow, edge coloring, Latin and pair distance checks are
+integral. The output 3I denotes three times the imbalance.
+The flow code adapts the routines from the author's earlier
+articles on deletions and on simultaneous bounds.
+
+With Lean 4.19.0 and the pinned mathlib run
+
+    cd anc/kernels/lean
+    lake exe cache get
+    lake build
+    lake env lean -DwarningAsError=true KernelCheck.lean
+
+Balance, Equality and Fold supply the Latin layout, lower bound,
+equality criterion and folded identity. JointGrid contains the
+earlier equal-weight grid cancellation. Transport checks the
+change of index at twice the phase, the sum identities and the
+two-frequency calculation under explicit finite hypotheses.
+Marginal verifies both corrected marginal equations given the
+potentials, compatibility, gauge invariance, the quadratic form
+and the signed perturbation test on a common integer scale.
+KernelCheck lists the dependency reports.
+
+The existence and estimates of the potentials, distribution of
+primes, sampling, limits, flow and matching arguments remain
+written proofs. The cited external proof concerning Dirichlet
+L-functions is separate from these files.

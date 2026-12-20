@@ -1,0 +1,139 @@
+\section{Exact certificates and the remaining gap}\label{s:certificates}
+
+For comparison with the exclusions, we give the positive data
+and a finite test of how far four other tables can be repaired.
+The positive examples are from earlier work. The repair test
+below concerns the specified tables only.
+
+\subsection{Attaining squares}
+If $p$ is a permutation of the residues modulo $N$, use the
+ordinary representatives $0,\ldots,N-1$ as ranks. Then
+\[
+ Q(i,c)=p(i+c),\qquad L(i,j)=p^{-1}(j)-i\pmod N
+\]
+are the position table and its Latin square. Indeed, for
+fixed $i$ the two row maps are inverse, and for fixed $c$
+the values of $Q(i,c)$ are distinct. For $h\ne0$ write
+$D_p(h)=\sum_x|p(x+h)-p(x)|$. With
+$S_t=\{x:p(x)<t\}$ one has
+\begin{equation}\label{e:prefix}
+ D_Q(i,i+h)=D_p(h)=
+       2\sum_{t=1}^{N-1}\big(t-|S_t\cap(S_t+h)|\big).
+\end{equation}
+Each threshold counts the positions separated by its cut.
+The two directions across the cut occur equally often.
+
+\begin{proposition}[{\cite{Xia,Trl,RR,AH}}]\label{p:data}
+There are attaining squares at all positive orders congruent
+to one modulo three through $85$, and at order $97$.
+\end{proposition}
+\begin{proof}
+The numerical certificates in \texttt{Witnesses.lean} are
+included in the ancillary files. For each stated $N$, let $w$
+be the nonnegative hexadecimal integer in the declaration
+\texttt{order}$N$. Set $p(i)=\lfloor w/256^i\rfloor\bmod256$
+for $0\le i<N$. The following integer test gives the indicated
+counts. It includes zero bytes at either end.
+\begin{enumerate}
+\item Check that sorting the $N$ values gives $0,\ldots,N-1$.
+\item For each $h=1,\ldots,N-1$ sum $|p(x+h)-p(x)|$ over $x$.
+The count at $3k(k+1)$ is $2k$ and the count at $3k(k+1)+2$
+is $k$ for $k=(N-1)/3$.
+\end{enumerate}
+There are $30$ permutations, with no tests of nonzero shifts
+at $N=1$. For example, the last three give
+\[
+\begin{array}{c|rr|rr}
+ N&a&a+2&\#\{h:D_p(h)=a\}&\#\{h:D_p(h)=a+2\}\\ \hline
+ 82&2268&2270&54&27\\
+ 85&2436&2438&56&28\\
+ 97&3168&3170&64&32
+\end{array}
+\]
+The file \texttt{tables.py} also constructs $L$, recovers the
+positions, and compares every row pair with \eqref{e:prefix}.
+The equality criterion proves the assertion.
+\end{proof}
+
+\subsection{A restriction on repairs}
+At $N=109$ the allowed distances are $3996$ and $3998$.
+Consider the four permutations in the ancillary directory
+\texttt{near109}, in index order starting with \texttt{ranks1.txt}.
+Each list gives $p(0),\ldots,p(108)$. They were obtained by
+searching the orderings in the quarter-turn construction of
+\cite{RR}. We use only the supplied permutations, so the
+verification is independent of the search.
+
+\begin{proposition}\label{p:repair}
+Each of these squares has $I=17440/3$. For none of them is
+there an attaining Latin position table $\widetilde Q$ with
+$|\widetilde Q(i,c)-Q(i,c)|\le1$ for every $i,c$.
+\end{proposition}
+\begin{proof}
+For each permutation the counts of nonzero shifts at $3994$,
+$3996$ and $3998$ are respectively $4,64,40$, by
+\eqref{e:prefix}. Multiplying the absolute deviations by these
+counts and then by $109/2$ gives the claimed imbalance. The
+first two columns below specify the failing shifts up to sign.
+\[
+\begin{array}{c|c|r}
+ \text{Table}&\{h:1\le h\le54,\ D_p(h)=3994\}
+     &\text{Leaves of the certificate}\\ \hline
+ 1&7,\ 13&170\\
+ 2&12,\ 40&202\\
+ 3&21,\ 39&268\\
+ 4&41,\ 45&307
+\end{array}
+\]
+
+We first justify testing a common rank permutation even though
+$\widetilde Q$ is arbitrary. In each row the change is a product
+of disjoint adjacent swaps. Indeed the least moved rank must
+exchange with its successor, after which one can remove that
+pair and repeat. Fix $t$ and put $x=p^{-1}(t)$,
+$y=p^{-1}(t+1)$. In symbol column $c$ the original occurrences
+of these two ranks are in rows $x-c,y-c$. Only a swap of
+$t,t+1$ can move a rank across the cut at $t+1$. Since the
+column count below this cut is unchanged, these two rows must
+agree on that swap. As $c$ varies, the nonzero difference
+$y-x$ generates $\Z/109\Z$. Thus each swap is used in all
+rows or none.
+
+Here are details of the integer certificates for the resulting
+systems. Write $z_h=(D_p(h)-3996)/2$ for $1\le h\le54$.
+Let $v_{ht}$ be the change in $z_h$ on exchanging the outputs
+$t,t+1$ of $p$, $0\le t\le107$. Disjoint swaps change
+different cuts in \eqref{e:prefix}, so their contributions add.
+Discard variables with $v_{ht}=0$ for every $h$. Setting these
+to zero preserves every distance and cannot create a conflict.
+For each remaining $t$ write $u_t\in\{0,1\}$ for its swap
+indicator. In order of increasing $h$, enter the two inequalities
+\[
+ \sum_t v_{ht}u_t\le 1-z_h,\qquad
+ -\sum_t v_{ht}u_t\le z_h.
+\]
+Append $u_t+u_{t+1}\le1$ in increasing order of retained $t$,
+with absent variables zero.
+
+The files \texttt{proof1.txt} through \texttt{proof4.txt}
+encode binary trees in preorder. Row numbers in the inequality
+list start at zero. At a line $\mathtt{B}\ t$ append $u_t\le0$
+for the first subtree and $-u_t\le-1$ for the second, dropping
+the added row on return. This covers both values. At a line
+$\mathtt{L}$ the following pairs give row numbers and positive
+integer multipliers. For their weighted sum $\sum_t c_tu_t\le r$
+verify the strict inequality
+\[
+                      r<\sum_t\min(0,c_t).
+\]
+This excludes the entire leaf even for $0\le u_t\le1$.
+The ancillary checker recomputes the coefficients by
+\eqref{e:prefix} and verifies all $947$ leaves, using all lines
+of each file. Thus no allowed repair exists.
+\end{proof}
+
+At order $88$ the group-table restriction leaves squares without
+such a transversal representation untreated. At order $109$
+the last proposition permits no conclusion about larger changes
+or a different starting square. Neither the finite tests nor the
+asymptotic obstruction settle attainment at every eligible order.
