@@ -305,6 +305,8 @@ def verify():
     orthogonal_extra.verify()
     import lag_reflections
     lag_reflections.verify()
+    import norms_nine
+    norms_nine.verify()
     import transcript_controls,columns
     transcript_controls.verify()
     columns.verify()

@@ -394,3 +394,14 @@ lists before applying the repeated-total filter, compares both lists for
 each of 15 groups, runs two projection joins and verifies each selected
 sign test by both implementations. The phase count after linear
 elimination is 40,149,132,469. No reflection of a sign word is assumed.
+
+## Norms at the prime three
+
+The script [norms_nine.py](code/norms_nine.py) multiplies the conjugates
+of a word with nine formal coefficients. It checks the relative quadratic
+norm formula, the cubic congruence modulo three, the norm congruence
+modulo nine and the low binomial coefficients. The
+[positive control](code/norms_nine_control.py) uses the polynomial
+$1+X+Z$ and checks the support of the relevant ideals and all 36
+cubic sums at active places. These are arithmetic controls. The local
+arguments, reciprocity law and nonvanishing are proved in the manuscript.
