@@ -241,6 +241,8 @@ The [mean-three classification](problems/10-golay-pairs/spectra/spectra.pdf) res
 
 The [rotation theorem](problems/10-golay-pairs/rotations/rotations.pdf) classifies all lengths attainable with exactly two exceptional parameters. At every length $85\cdot2^a$ the [two-pole argument](problems/10-golay-pairs/threepoles/threepoles.pdf) raises the required number of parameters with odd factors in their denominators to **four**. Some denominator contains a prime outside the length. Lean derives the rational product from the binary lag equations and checks the algebraic contradiction at two simple poles under the endpoint hypotheses proved in the paper. [Normalization](problems/10-golay-pairs/rotations/) · [Two-pole verification](problems/10-golay-pairs/threepoles/)
 
+For **every** length $85\cdot2^a$ the [common-gap theorem and integral factor argument](problems/10-golay-pairs/fourpoles/fourpoles.pdf) raise the lower bound to **five**, with no bound on the number of ordinary rotations. [Reproduction and formal scope](problems/10-golay-pairs/fourpoles/)
+
 At 170 the [denominator bound](problems/10-golay-pairs/poles170/poles170.pdf) is **six**. The last two products, each with factors of weights five and seventeen, fail the required counts modulo seventeen. [Reproduction, independent checks and formal scope](problems/10-golay-pairs/poles170/)
 
 The [rank criterion](problems/10-golay-pairs/modthree/modthree.pdf) recovers two shorter binary pairs from a matrix of rank at most three over an odd field. At 170, at least eleven rotation parameters must remain nonzero modulo three. Through nine active parameters, the possible lengths are exactly $2^a10^b26^c$ with $a+4b+9c\le9$. [Two enumerations, lag checks and formal scope](problems/10-golay-pairs/modthree/)
