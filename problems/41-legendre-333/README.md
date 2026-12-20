@@ -54,7 +54,10 @@ Several conclusions hold even when both groups are trivial.
   eight are nonzero modulo three. At two there are
   [two possible classes](paper/ternary.tex). The
   [exclusion of five](paper/residue-five.tex) compares 18,020,625,810
-  individual rows in six lists before the Fourier test.
+  individual rows in six lists before the Fourier test. At eight the
+  [template classification](paper/residue-eight.tex) reduces the search
+  to 23 residue pairs and 769 classes after assigning the eight
+  exceptional entries.
 
 - If the disagreement set admits a reflection in any alignment,
   its [affine multiplier group](paper/disagreement-actions.tex) has

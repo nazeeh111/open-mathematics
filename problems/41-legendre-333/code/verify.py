@@ -327,6 +327,8 @@ def verify():
     check_disagreement_four.verify()
     import residue_five
     residue_five.verify()
+    import eight_templates
+    eight_templates.verify()
     import column_phases
     column_phases.verify()
     import residue

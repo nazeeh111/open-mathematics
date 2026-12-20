@@ -77,6 +77,7 @@ mixed and skew tests automatically request the catalogue.
 | Switch | Calculation |
 |---|---|
 | `--proof` | Published subgroups, compression counts, coordinate reflections, order-nine descent, joins and the large individual group screens |
+| `--eight-templates` | Regenerate all weight-eight residue pairs by two independent enumerations and check the 769 template classes |
 | `--five` | Regenerate both six-list searches, compare every mask and run both joins for the five-residue exclusion |
 | `--catalog` | Centering checks, profiles at nine, all 13 energy splits for two order-three words at 37 and the order-six subset |
 | `--closest` | Independent distance check by enumerating vectors in the prescribed lattice cosets |
@@ -368,6 +369,25 @@ pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error paper.tex
 
 The bibliography is in the TeX sources. No shell commands are invoked
 by the paper. The TeX build does not need the computations or Lean.
+
+## Eight nonzero residues
+
+The [template checker](code/eight_templates.py) expands
+[23 representatives](evidence/eight-templates.txt) into 2,340 centered
+pairs and tests the correlations modulo three. A line gives the
+zero-based index, a number of initial free positions, then both words
+encoded by adding one to the signed residue. The checker constructs
+all replacements allowed by the energy, compares two orbit calculations
+and tests that all 769 classes occur in the 62 products of lists.
+It also counts the individual assignments by binomial coefficients.
+
+The full template replay independently reconstructs the residue pairs.
+[One program](code/eight_centers.cpp) sets both first moments to zero.
+[Another](code/eight_anchors.cpp) fixes three positions and compares
+signed distances. The case of sizes one and seven is checked by
+the first program and separately by the unitary calculation in the
+paper. Template coverage alone does not decide whether the integer
+equations have a solution at weight eight.
 
 ## Five nonzero residues
 
