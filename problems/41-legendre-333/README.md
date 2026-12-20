@@ -15,6 +15,20 @@ nonzero directed difference 165 times. A solution would imply a Hadamard
 matrix of order 668. The [other constructions at that order](https://hexagonmath.org/pdf/2611.00637v1#page=20)
 leave this question open.
 
+## An equivalent Hadamard problem
+
+A real Hadamard matrix of order 668 has a signed automorphism of order
+333 exactly when it is equivalent to the two-circulant construction
+from a length-333 Legendre pair. In that case the cyclic subgroup of
+order 333 is unique. The two cores in Table A2 of the
+[order-668 construction](https://hexagonmath.org/pdf/2611.00637v1)
+have no Hadamard completion admitting even an automorphism of order 37.
+The result concerns those two sets of generators. It leaves open the
+existence of another matrix with the required action.
+
+[Companion article](automorphisms/paper.pdf) · [TeX](automorphisms/paper.tex) ·
+[Source bundle](automorphisms/arxiv.tar.gz) · [Verification](automorphisms/anc/README.md)
+
 ## What the results restrict
 
 A unit $u$ is a multiplier of $a$ if $i\mapsto ui+c$ preserves $a$ for
@@ -212,7 +226,11 @@ the shorter alignment test using 1,331 rotations and integer
 autocorrelation inequalities. Another review reconstructed all 2,048 counts
 for the last disagreement action using a finite field of size 512 and
 supplied the independent sign test on two intervals. These checks
-are internal to the project.
+are internal to the project. The companion article was developed in
+the same investigation. Further separate reviews checked its group
+argument and its arithmetic, including an independent check of the
+norm equation. One observed that the inner products of core rows
+already force the required border properties.
 The [references and acknowledgments](paper/references.tex) distinguish
 prior mathematical results and searches, including the contributors to
 the original multiplier exclusions.
