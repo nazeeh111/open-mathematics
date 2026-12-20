@@ -30,7 +30,7 @@ Every full Lean build under `verify-grid.sh`, with or without this additional re
 LRAT=1 PARALLEL=1 REPLAY=1 sh verify-grid.sh .verification/parallel
 ```
 
-The revised source archive includes the supplementary [check of the physical statement](lean/PhysicalClassification.lean) added on 16 December. Run it with Lean 4.19.0 from this directory after the parallel build above.
+The repository includes a supplementary [check of the physical statement](lean/PhysicalClassification.lean) added after the source archive was built. Run it with Lean 4.19.0 from this directory after the parallel build above.
 
 ```sh
 LEAN_PATH="$PWD/.verification/parallel" lean -j 1 -s 131072 -DwarningAsError=true lean/PhysicalClassification.lean
