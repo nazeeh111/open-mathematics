@@ -621,7 +621,9 @@ Determine whether every language accepted in nondeterministic polynomial time ha
 
 **Sources:** [Problem statement](https://lefttosolve.com/p/opg-a-nowhere-zero-point-in-a-linear-mapping) · [Finite-field results](https://arxiv.org/abs/2604.26320) · [August 2026 preprint](https://www.preprints.org/manuscript/202608.1194).
 
-**Partial results.** [Affine fibres and nowhere-zero vectors over the five-element field](problems/27-alon-jaeger-tarsi/fibres.pdf) proves affine avoidance at five through dimension 22. The first unresolved order here is 23. [LaTeX](problems/27-alon-jaeger-tarsi/fibres.tex) · [Source and checks](problems/27-alon-jaeger-tarsi/fibres-arxiv.zip) · [Lean arithmetic](problems/27-alon-jaeger-tarsi/fibres/Profiles.lean)
+**Partial results.** [Pivots, parity checks and nowhere-zero vectors over the five-element field](problems/27-alon-jaeger-tarsi/pivots.pdf) proves affine avoidance over F₅ through dimension 23 and homogeneous avoidance with one extra form through rank 18. The next unresolved order here is 24. · [LaTeX](problems/27-alon-jaeger-tarsi/pivots.tex) · [Source and checks](problems/27-alon-jaeger-tarsi/pivots-arxiv.zip) · [Lean arithmetic](problems/27-alon-jaeger-tarsi/pivots/Profiles.lean) · [Lean affine equivalence](problems/27-alon-jaeger-tarsi/pivots/Acceptance.lean)
+
+[Affine fibres and nowhere-zero vectors over the five-element field](problems/27-alon-jaeger-tarsi/fibres.pdf) proves affine avoidance at five through dimension 22. [LaTeX](problems/27-alon-jaeger-tarsi/fibres.tex) · [Source and checks](problems/27-alon-jaeger-tarsi/fibres-arxiv.zip) · [Lean arithmetic](problems/27-alon-jaeger-tarsi/fibres/Profiles.lean)
 
 [Collisions in projections and nowhere-zero vectors in dimension twenty-one](problems/27-alon-jaeger-tarsi/collisions.pdf) proves the affine result through dimension 21 over F₅. [LaTeX](problems/27-alon-jaeger-tarsi/collisions.tex) · [Source and checks](problems/27-alon-jaeger-tarsi/collisions-arxiv.zip) · [Lean arithmetic](problems/27-alon-jaeger-tarsi/collisions/Profiles.lean)
 

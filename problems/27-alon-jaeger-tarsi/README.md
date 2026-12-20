@@ -1,12 +1,16 @@
 # 27 · Alon–Jaeger–Tarsi nowhere-zero vectors
 
-**Partial resolution, 20 December 2026.** In every dimension over every finite field of order at least four **other than five**, each invertible matrix sends some nowhere-zero vector to a nowhere-zero vector. Over the five-element field the result here reaches **dimension 22**, including arbitrary forbidden values at every input and output coordinate. The first unresolved case here is dimension 23 over F₅. [Lean 4 theorem outside F₅](formal/Sharp/Field.lean) · [Replay record](formal/replay.txt) · [Verification and credits](verification.md)
+**Partial resolution, 20 December 2026.** In every dimension over every finite field of order at least four **other than five**, each invertible matrix sends some nowhere-zero vector to a nowhere-zero vector. Over the five-element field the result here reaches **dimension 23**, including arbitrary forbidden values at every input and output coordinate. The first unresolved case here is dimension 24 over F₅. [Lean 4 theorem outside F₅](formal/Sharp/Field.lean) · [Replay record](formal/replay.txt) · [Verification and credits](verification.md)
+
+[Pivots, parity checks and nowhere-zero vectors over the five-element field](pivots.pdf) · [LaTeX](pivots.tex) · [Source and checks](pivots-arxiv.zip) · [Lean arithmetic](pivots/Profiles.lean) · [Lean affine equivalence](pivots/Acceptance.lean)
+
+The new proof also gives homogeneous avoidance with one extra form through rank 18. It uses the freedom to change a pivot when a projected code seems feasible. In dimension 23 the last pair of integer certificates gives at least 93 and 388 solutions in the respective seven-check systems. The [replay guide](pivots/) separates the geometric proof, the finite calculations and the Lean statements. [Verification and credits](verification.md) include the independent checks.
+
+### Earlier projection results
 
 [Affine fibres and nowhere-zero vectors over the five-element field](fibres.pdf) · [LaTeX](fibres.tex) · [Source and checks](fibres-arxiv.zip) · [Lean arithmetic](fibres/Profiles.lean)
 
 In a first failure at order 22, no nonzero evaluation could have weight below eight and every two-dimensional subcode would use at least twelve positions. A projection supplied by Wu and Peng would then have one of nineteen parameter triples. In small projections we solve repeated directions first. In the last case we fix two sums of ten variables, each with three allowed values. Each of four further exclusions removes at most 11/45 of the same fibre. Since 4 · 11/45 < 1, a choice remains. The [exact checks](fibres/) include an independent enumeration. The geometric and character-sum arguments are written proofs.
-
-### Earlier projection results
 
 [Collisions in projections and nowhere-zero vectors in dimension twenty-one](collisions.pdf) · [LaTeX](collisions.tex) · [Source and checks](collisions-arxiv.zip) · [Lean arithmetic](collisions/Profiles.lean)
 
