@@ -37,6 +37,11 @@ import weighted
 import fortyfive
 import capacity
 import listed
+import nines
+import block611
+import fourminimum
+import spancuts
+import thirdmirror
 import balanced
 import invariant
 import reflection
@@ -130,6 +135,12 @@ def generate(name):
         return eldenk.instance(name)
     if name in balanced.CASES:
         return balanced.instance(name)
+    if name in spancuts.CASES:
+        return spancuts.instance(name)
+    if name in block611.CASES:
+        return block611.instance(name)
+    if name in nines.CASES:
+        return nines.instance(name)
     if name in listed.CASES:
         return listed.instance(name)
     if name in weighted.CASES:
@@ -213,6 +224,9 @@ NAMES = (tuple(merging.CASES) + components.CASES + componentcuts.CASES +
          tuple(triroots.CASES) +
          tuple(eldenk.CASES) +
          tuple(balanced.CASES) +
+         tuple(spancuts.CASES) +
+         tuple(block611.CASES) +
+         tuple(nines.CASES) +
          sixth.CASES +
          sparse.CASES + band.CASES + twelve.CASES + eleven.CASES + ("Third11",) +
          tuple(rankbands.CASES) +
@@ -350,6 +364,11 @@ STAGES = {"basics": basics, "networks": networks, "openings": openings,
           "mirror": reflection.audit,
           "invariant": invariant.audit,
           "balanced": balanced.audit,
+          "thirdmirror": thirdmirror.audit,
+          "span": spancuts.audit,
+          "fourminimum": fourminimum.audit,
+          "block611": block611.audit,
+          "nines": nines.audit,
           "census": third.main,
           "families": families, "images": images,
           "marks": marks, "placements": placements.audit,
@@ -406,7 +425,10 @@ def main():
             if stage == "proofs":
                 proofs(progress=progress)
             else:
-                function()
+                if function is fourminimum.audit:
+                    function(progress)
+                else:
+                    function()
                 if progress:
                     progress.record(job)
             print("Passed", stage, flush=True)

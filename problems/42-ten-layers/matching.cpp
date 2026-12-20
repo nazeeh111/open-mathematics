@@ -232,6 +232,7 @@ template<int m> void control() {
 }
 } // namespace
 
+#ifndef D18_MATCHING_LIBRARY
 int main() {
     small.fill(-1);
     control<18>();
@@ -250,3 +251,4 @@ int main() {
     }
     return std::cin.eof() ? 0 : 1;
 }
+#endif
