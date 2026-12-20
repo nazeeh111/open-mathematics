@@ -37,3 +37,6 @@ import Direct.ExplainSeparated
 import Direct.ExplainSingle
 import Direct.ExplainSurvivors
 import Direct.ExplainTail
+import Direct.ExplainPins
+import Direct.ExplainPath
+import Direct.ExplainRobust

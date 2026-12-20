@@ -216,5 +216,11 @@ if __name__ == "__main__":
            "2^(3*t)", TYPE_ERROR)
     reject("ExplainAcceptance.lean", "rows.card ≤ 85",
            "rows.card ≤ 84", TYPE_ERROR)
+    reject("ExplainAcceptance.lean", "(V.misses S).card < k",
+           "(V.misses S).card + 1 < k", TYPE_ERROR)
+    reject("ExplainAcceptance.lean", "T.card ≤ 4*s",
+           "T.card ≤ 3*s", TYPE_ERROR)
+    reject("ExplainAcceptance.lean", "^d) < Fintype.card I ^ d",
+           "^d) ≤ Fintype.card I ^ d", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))

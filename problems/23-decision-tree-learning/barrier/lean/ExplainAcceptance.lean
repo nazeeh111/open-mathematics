@@ -1,3 +1,6 @@
+import Direct.ExplainPath
+import Direct.ExplainRobust
+import Direct.ExplainPins
 import Direct.ExplainBlocks
 import Direct.ExplainFrequency
 import Direct.ExplainNarrow
@@ -53,11 +56,11 @@ variable {M G L P B : Type} [Fintype M] [Fintype G] [Nonempty G] [Fintype L] [No
   [DecidableEq B] {s : ℕ} {V : Table I M}
 
 omit [Fintype I] [Fintype E] in
-theorem extends_three (a : Plane.Local U V G L P s) (short : S.card ≤ s)
+theorem extends_three (a : Plane.Local U V G L P s 3) (short : S.card ≤ s)
     {e : E} (miss : Disjoint (U.B e) S) :
-    3 ≤ (V.misses S).card := a.three S short miss
+    3 ≤ (V.misses S).card := a.many S short miss
 
-theorem project (a : Plane.Local U V G L P s) {R : E → Finset B} {C : I → Finset B}
+theorem project (a : Plane.Local U V G L P s 3) {R : E → Finset B} {C : I → Finset B}
     (charge : U.Charges R C) (enough : t ≤ s) (thin : V.Thin t)
     (degree : totalBelow t p) (m : Map J Bool) (b : Bool) (good : V.Accurate t p m b)
     (answer : Walk.answer p S) :
@@ -91,6 +94,42 @@ theorem small (pos : 0 < t) (rows : Finset E) (pin : Finset I) (A : E → Finset
     (narrow : ∀ i ∈ rows, 2*(A i \ pin).card ≤ t) :
     rows.card ≤ 85 := Short.survivors pos rows pin A cut width thin narrow
 
+
+theorem weighted_recovery {k : ℕ} (a : Plane.Local U V G L P s k)
+    {R : E → Finset B} {C : I → Finset B}
+    (charge : U.Charges R C) (enough : d ≤ s) (thin : V.Thin t)
+    (degree : totalBelow (d+1) p) (smallDegree : d < t)
+    (m : Map J Bool) (b : Bool)
+    (good : V.leakage p m b * 2^(2+t+d) < k * (size I * size J))
+    (ok : Walk.answer p S) :
+    S.card ≤ d ∧ (V.misses S).card < k ∧
+    ∃ Y, Table.covers R Y ∧ Y.card ≤ 2*S.card :=
+  a.robust (m := m) (b := b) enough thin charge degree smallDegree good ok
+
+omit [Fintype M] [Fintype I] in
+theorem decode_path {q k : ℕ} (a : Plane.Local U V G L P s q)
+    {R : E → Finset B} {C : I → Finset B}
+    (charge : U.Charges R C)
+    (costG : (k+2)*s < Fintype.card G*k*(a.u+1))
+    (costL : (k+2)*s*a.q ≤ Fintype.card G*(Fintype.card L*a.v))
+    (witness : ∀ e g l j, ∀ D ⊆ a.W g, D.card ≤ a.u →
+      ∃ i, ∀ x ∈ V.B i, x ∈ U.B e ∨ x ∈ a.guard e g l j ∨
+        (x ∈ a.W g ∧ x ∉ D ∧ x ∈ V.tag i))
+    (Z : Finset I) (small : S.card ≤ 2*s) (few : Z.card ≤ s)
+    (bad : ∀ i, ∃ x ∈ V.B i, x ∈ S ∧ (x ∈ Z ↔ x ∈ V.tag i)) :
+    ∃ T, Table.covers R T ∧ T.card ≤ 4*s :=
+  a.path charge costG costL witness S Z small few bad
+
+omit [Fintype E] in
+theorem short_pin (A : E → Finset I) (rows : Finset E)
+    (few : (∑ e ∈ rows, (Fintype.card I - (A e).card)^d) < Fintype.card I ^ d) :
+    ∃ T : Finset I, T.card ≤ d ∧ (∀ i ∈ T, ∃ e ∈ rows, i ∈ A e) ∧
+      ∀ e ∈ rows, ∃ i ∈ T, i ∈ A e :=
+  Short.pin A rows d few
+
+#print axioms weighted_recovery
+#print axioms decode_path
+#print axioms short_pin
 #print axioms algorithm
 #print axioms one_round
 #print axioms one_step

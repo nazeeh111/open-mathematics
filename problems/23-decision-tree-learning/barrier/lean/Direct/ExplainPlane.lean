@@ -18,9 +18,9 @@ variable {I G L P E M : Type} [Fintype G] [Nonempty G] [Fintype L] [Nonempty L]
 /-- The base support includes all charged address bits. P indexes
 the guards within one group and line. M indexes the final terms.
 Local tests involve only bounded subsets of one group or one line.
-The guard relation records the three distinct suffix witnesses. -/
+The guard relation records a specified number of distinct suffix witnesses. -/
 structure Local (U : Table I E) (V : Table I M) (G L P : Type)
-    [Fintype G] [Fintype L] (s : ℕ) where
+    [Fintype G] [Fintype L] (s k : ℕ) where
   W : G → Finset I
   A : G → L → Finset I
   guard : E → G → L → P → Finset I
@@ -35,14 +35,14 @@ structure Local (U : Table I E) (V : Table I M) (G L P : Type)
   slot : ∀ e g l p, guard e g l p ⊆ A g l
   avoid : ∀ e g l, ∀ D ⊆ A g l, D.card ≤ v → ∃ p, Disjoint (guard e g l p) D
   finish : ∀ e g l p, ∀ D ⊆ W g, D.card ≤ u →
-    ∃ T : Finset M, 3 ≤ T.card ∧ ∀ j ∈ T,
+    ∃ T : Finset M, k ≤ T.card ∧ ∀ j ∈ T,
       V.B j ⊆ U.B e ∪ guard e g l p ∪ (W g \ D)
 
 variable {U : Table I E} {V : Table I M} {s : ℕ}
 
 omit [Fintype E] in
-theorem Local.three (a : Local U V G L P s) (S : Finset I) (short : S.card ≤ s)
-    {e : E} (miss : Disjoint (U.B e) S) : 3 ≤ (V.misses S).card := by
+theorem Local.many {k : ℕ} (a : Local U V G L P s k) (S : Finset I) (short : S.card ≤ s)
+    {e : E} (miss : Disjoint (U.B e) S) : k ≤ (V.misses S).card := by
   obtain ⟨g,l,hg,hl⟩ := locate a.W a.A a.groups a.lines a.inside a.sizeG a.sizeL S short
   obtain ⟨p,hp⟩ := a.avoid e g l (S ∩ a.A g l) inter_subset_right hl
   obtain ⟨T,big,hT⟩ := a.finish e g l p (S ∩ a.W g) inter_subset_right hg
@@ -57,7 +57,7 @@ theorem Local.three (a : Local U V G L P s) (S : Finset I) (short : S.card ≤ s
     exact disjoint_left.mp hp h (mem_inter.mpr ⟨ins,a.slot _ _ _ _ h⟩)
   exact (mem_sdiff.mp off).2 (mem_inter.mpr ⟨ins,(mem_sdiff.mp off).1⟩)
 
-theorem Local.cover {B : Type} [DecidableEq B] (a : Local U V G L P s)
+theorem Local.cover {B : Type} [DecidableEq B] (a : Local U V G L P s 3)
     {R : E → Finset B} {C : I → Finset B} (cost : U.Charges R C)
     (S : Finset I) (short : S.card ≤ s) (few : (V.misses S).card ≤ 2) :
     ∃ T, covers R T ∧ T.card ≤ 2*S.card := by
@@ -66,12 +66,12 @@ theorem Local.cover {B : Type} [DecidableEq B] (a : Local U V G L P s)
     simp only [not_mem_empty,iff_false]
     intro he
     exact not_le_of_gt (show 2 < (V.misses S).card from
-      a.three S short (e := e) (mem_filter.mp he).2) few
+      a.many S short (e := e) (mem_filter.mp he).2) few
   simpa [emp] using cost.cover S
 
 variable {J K : Type} [Fintype I] [Fintype J] [DecidableEq J] [Field K]
 
-theorem Local.answer {B : Type} [DecidableEq B] (a : Local U V G L P s)
+theorem Local.answer {B : Type} [DecidableEq B] (a : Local U V G L P s 3)
     {R : E → Finset B} {C : I → Finset B} (cost : U.Charges R C)
     {t : ℕ} (enough : t ≤ s) (h : V.Thin t)
     {p : Finset I → Finset J → K} {m : Map J Bool} {b : Bool}

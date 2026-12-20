@@ -83,11 +83,12 @@ def guard_system():
 
 def scaled():
     guards = guard_system()
-    groups, width = 16384, 32768
+    groups, width = 32768, 32768
     slots = 7*4*9
     outcomes = 8
     prefixes = groups*7*4
-    abits = (prefixes-1).bit_length() + 3
+    pbits = (prefixes-1).bit_length()
+    abits = pbits + 6
     front = 1 + abits + 45
     tail = width - front
     count = 2*prefixes*outcomes
@@ -98,9 +99,9 @@ def scaled():
     # fixed-length intervals, disjoint by their computed offsets.
     ensure(256*front <= width and 4*count <= 2**(width//3))
     ensure(8*(1+abits+9) <= width)
-    ensure(width//groups == 2 and outcomes-2 >= 3)
+    ensure(2*width//groups == 2 and outcomes-2 >= 3)
     ensure(all(len(pins) == 45 for pins in guards.values()))
-    # Hence any width many raw positions missing a base row and its
+    # Hence any 2*width raw positions missing a base row and its
     # address leave a group of load ≤2, and a line with load ≤1.
     # The guard check above gives an avoiding prefix. At most two of
     # its eight suffix intervals are hit by those two positions.
@@ -119,8 +120,13 @@ def scaled():
 
     def plant(e, word):
         data = {e: 1-e}
-        for i in range(abits):
-            data[2+abits*e+i] = (word >> i) & 1
+        first, last = divmod(word, 8)
+        addr = 2+abits*e
+        for i in range(pbits):
+            data[addr+i] = (first >> i) & 1
+        for i in range(3):
+            data[addr+pbits+2*i] = (last >> i) & 1
+            data[addr+pbits+2*i+1] = 1-((last >> i) & 1)
         v = labels(e, word)
         if v is not None:
             off, rules, end = v
@@ -136,7 +142,12 @@ def scaled():
         for e in range(2):
             if read(e) != 1-e:
                 continue
-            word = sum(read(2+e*abits+i) << i for i in range(abits))
+            addr = 2+e*abits
+            first = sum(read(addr+i) << i for i in range(pbits))
+            pairs = [(read(addr+pbits+2*i), read(addr+pbits+2*i+1)) for i in range(3)]
+            if any(a == b for a, b in pairs):
+                continue
+            word = first*8 + sum(a << i for i, (a, _) in enumerate(pairs))
             triple = labels(e, word)
             if triple is None:
                 continue
@@ -162,13 +173,17 @@ def scaled():
         data[i] ^= 1
         samples.append(oracle(data))
     samples.append(oracle(plant(0, prefixes*outcomes)))
-    ensure(samples == [1, 1, 0, 1, 1, 1, 1, 0], samples)
+    for value in (0, 1):
+        invalid = dict(first)
+        invalid[2+pbits] = invalid[2+pbits+1] = value
+        samples.append(oracle(invalid))
+    ensure(samples == [1, 1, 0, 1, 1, 1, 1, 0, 0, 0], samples)
     return {"base_rows": 2, "auxiliary_groups": groups, "guards_per_group": len(guards),
-            "guard_conflicts_per_group": comb(len(guards), 2), "prefix_bits": abits-3,
+            "guard_conflicts_per_group": comb(len(guards), 2), "prefix_bits": pbits, "digit_width": 2,
             "valid_prefixes_per_row": prefixes, "width": width,
             "raw_dimension_by_interval_count": dimension, "full_terms": count,
             "maximum_possible_intersection": front,
-            "untouched_extensions_guaranteed": outcomes-2,
+            "tested_budget": 2*width, "untouched_extensions_guaranteed": outcomes-2,
             "oracle_answers": samples}
 
 def suffixes():
