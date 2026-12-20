@@ -474,3 +474,18 @@ lists all factors in increasing order with one copy of the largest
 omitted. A dot denotes the empty list. Checkpoints cover 500 labels
 at a time with a possibly shorter last block. The [index](evidence/one-divisors.json)
 records the hashes, label counts and four outcomes.
+
+## Controls for the primitive ideal calculation
+
+Run `python3 -B code/one_controls.py` from this directory. The
+[controls](evidence/one-controls.json) select 89 of the labelled
+assignments, including every one with a place of degree three
+over the residual rational prime in the degree-eighteen field.
+The checker reconstructs the signs and carries out the entire
+three-factor multiplication as a cyclic convolution at length 333.
+It checks every supplied prime on these examples by trial division
+or a recursively verified element of order $p-1$. It then recomputes
+the locations, the possible variations after the rank test and the
+last test used on each control. The [extra vectors](evidence/one-vectors-high.json)
+supply 22 more residue certificates. These individual checks do
+not establish coverage of the 228,960 assignments.
