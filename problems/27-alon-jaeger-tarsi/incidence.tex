@@ -1,0 +1,1336 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Incidences of short equations and nowhere-zero vectors in dimension twenty-four},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathcal E}
+\newcommand{\spn}[1]{\langle #1\rangle}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\PG}{PG}
+\raggedbottom
+\begin{document}
+
+\title[Incidences and nowhere-zero vectors]{Incidences of short equations and nowhere-zero vectors in dimension twenty-four}
+\author{Nazeeh Abdul-Hadi}
+\date{December 20, 2026}
+\subjclass[2020]{05B25, 11T06, 05B35, 94B05}
+\keywords{Alon--Jaeger--Tarsi conjecture, affine avoidance, linear codes, finite geometry}
+
+\begin{abstract}
+We prove affine Alon--Jaeger--Tarsi avoidance over the field
+of five elements through dimension twenty-four. The proof
+reduces a putative failure to one of several projections.
+A circuit among the repeated directions can be solved
+separately or retained through a smaller affine problem.
+For the two largest systems of parity checks, we bound
+the number of short equations by counting trees on the
+unit positions and lines in a projective plane. We give
+six integer certificates, with a separate calculation
+of their residual bounds in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+The Alon--Jaeger--Tarsi conjecture asks whether every
+invertible matrix over a finite field of size at least
+four sends some vector with all coordinates nonzero to
+another such vector. We obtain the following bound.
+\begin{theorem}\label{matrix}
+Let $1\le n\le24$, $A\in\GL_n(\F_5)$ and
+$\alpha,\beta\in\F_5^n$. There exists $x\in\F_5^n$ with
+\[
+    x_i\ne\alpha_i,\qquad (Ax)_i\ne\beta_i
+             \quad (1\le i\le n).
+\]
+\end{theorem}
+
+Alon and Tarsi \cite{AT} proved the conjecture for nonprime
+fields. For prime fields see Nagy and Pach \cite{NP} and
+Peng and Wu \cite{PW}. All primes at least seven are covered
+in \cite{Seven} and independently by Wu and Peng \cite{WP}.
+At five see TCSExam \cite{TCS}, Oli Research \cite{Oli}
+and the SII MathRSI team \cite{RSI}. We build on
+\cite{Small,Supports,Proj,Coll,Fibr,Piv,Res}.
+The new matrix order relative to those papers is twenty-four.
+
+Two facts about a genuine projected code will be important.
+First, fixing one equation on a small set of columns leaves
+a second system whose target is constrained by the original
+matrix. We keep track of the values still free when choosing
+that target. Second, the common zero columns of several
+parity equations have bounded rank. This gives restrictions
+on the incidence of the supports of different equations
+which are lost on recording only the weight distribution.
+
+\subsection{Conventions and inputs}
+Let $M$ be a list of nonzero vectors, called labels, in a
+space $V$ over $\F_5$. A \emph{witness} is a functional
+nonzero on every label. A list without one is
+\emph{blocking}. Write $M(S)$ for the sublist in $S\le V$.
+The \emph{slack} of $S$ is $\delta(S)=2\dim S-|M(S)|$,
+and its \emph{surplus} is $-\delta(S)$. The total surplus
+is the surplus of $V$. In affine avoidance one value is
+forbidden for each label. We use the following inputs.
+\begin{enumerate}
+\item For nonpositive maximum surplus, affine avoidance
+holds through rank twenty-three. Partition the list into
+two independent lists by matroid partition \cite{Ed}, complete
+to bases and use \cite[Theorem~1.1]{Piv}.
+\item Write $\E(t)$ for homogeneous avoidance in rank at
+most $t$ when maximum surplus is at most one. We have
+$\E(19)$ by \cite{Res}. In rank at most nineteen the
+\emph{surplus test} gives homogeneous avoidance for maximum
+surplus at most two if every space attaining two has
+dimension one or between three and fourteen. Indeed solve
+a smallest space attaining two by \cite{Small,Proj,Res}
+and extend by affine avoidance, as in \cite[Lemma~3.1]{Proj}.
+\item In ranks five through ten a blocking list with
+total surplus three and proper surplus at most two,
+attaining two only above dimension two, has nonpositive
+proper surplus by the recognition lemma
+\cite[Lemma~9.1]{Small}. The latter lists are excluded
+through rank nine in this range by \cite{Small,Res}.
+\end{enumerate}
+
+One can work in a larger ambient space when applying these
+tests, checking surplus on all its subspaces. To extend a
+witness on $S$, extend it arbitrarily and seek a correction
+in $(V/S)^*$. Each label outside $S$ forbids one value
+there. The projected surplus of a subspace with preimage
+$F$ is $\delta(S)-\delta(F)$. To homogenize affine
+exclusions $f(v)\ne b_v$, append one new label $z$ and
+use $v-b_v z$. A witness rescales to value one on $z$.
+
+The evaluation code consists of all words $(f(v))_{v\in M}$.
+Its dual is the relation code. The smallest size of the union
+of supports of an $i$-dimensional evaluation subcode is $d_i$.
+We call a two-dimensional subcode a pencil. We use the
+Griesmer bound $d_i\ge\sum_{j=0}^{i-1}\lceil d_1/5^j\rceil$
+as in \cite[Section~2]{Proj}. Girth is minimum relation
+weight. A simple list has distinct projective directions.
+A circuit is a minimally dependent list.
+
+\subsection{Projection and pivot bounds}
+For clarity we recall the precise input from Wu and Peng
+\cite[Sections~2 and~3]{WP}, following \cite[Section~2]{Piv}.
+For a simple blocking list of rank $n$ and size $m=2n+b$
+with $b=0$, choose a minimal vanishing subproduct in
+$\mathrm{Sym}(V)/(v^5:v\in V)$. Such a product exists
+since a surviving monomial of the full product would also
+survive reduction by $X_i^5=X_i$, by total degree.
+For any chosen root of the subproduct there are integers
+$q,h$ and a space $U$ spanned by labels, containing the
+root, with $a=\dim U<n$ and
+\[
+  0\le h\le q,\qquad a\le1+2q+h,\qquad
+  |M(U)|\ge a+h,\qquad B(U)\le m-5-5q-h,
+\]
+where $B(U)$ counts nonzero directions modulo $U$.
+
+For a subproduct of length $m_0$ the root step gives a
+nonzero cohomology group $H^q(C_{m_0-5-5q,q})$ on the
+simplified projection from the root. Here $C_{d,x}$ in degree $j$ is the direct sum over
+independent $j$-sets of $\mathrm{Sym}^d(L/W)\otimes
+\bigwedge^x(L/W)$, where $L$ is the current space
+and $W$ the span of the set. The differential is the
+alternating sum of restrictions upon adding one label. A parallel pair permits deletion
+of one copy without cost or contraction costing one
+cohomological degree. In a simple list we may specify any
+pivot. Some row of the following table preserves nonzero
+cohomology, with the decreases indicated for $H^j(C_{d,x})$.
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+Operation & Rank contracted & $\Delta j$ & $\Delta d$ & $\Delta x$\\
+\midrule
+Paid deletion & 0&0&1&0\\
+Exterior contraction&1&0&0&1\\
+Support contraction&$s$&$s$&0&0\\
+Shifted contraction&$s$&$s-1$&1&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+All weights in the complex are one. In the last two rows
+$s\ge2$ independent points minimally span the pivot.
+The final space $U$ is the total contracted space and
+$h$ counts the shifts. A successful sequence means one
+of these continuations to the empty list, keeping nonzero
+cohomology. Every final nonzero direction needs a separate
+payment, since a freely deleted representative can be
+followed through its surviving parallel copy. Restoring
+any omitted factors increases the direction count by at
+most $m-m_0$. This explains why the bounds apply to every
+successful sequence, with the original multiplicities.
+
+\section{The projection test in order twenty-four}\label{initial}
+
+Suppose there is a first homogeneous failure at order twenty-four over
+$\F_5$. As in \cite{Piv}, take the two labelled bases of
+coordinate forms and rows of the matrix. The list $M$ spans
+the twenty-four-dimensional space $V$ and has no witness.
+Indeed a witness would be evaluation at a vector
+$x$ with $x$ and $Ax$ nowhere zero.
+
+\begin{lemma}\label{initial24}
+We have girth at least five, $d_1\ge8$ and $d_2\ge12$.
+Proper slack is at least three from dimension three on
+and at least four in dimension seven and from dimension
+eleven on.
+\end{lemma}
+\begin{proof}
+Apply the proof of \cite[Lemma~4.1]{Piv}, with the new
+rank bounds. Every earlier matrix order is available by
+\cite{Piv}. The contraction of eight in dimension five has
+rank twenty-one and maximum surplus zero. The single-axis
+contraction for any other proper space of slack two and
+dimension at least three has rank at most nineteen and
+maximum surplus one. Weight six leads to rank twenty-two
+and maximum surplus zero. Weight seven leads to rank
+twenty-one and total surplus zero, with proper surplus one
+possible only through rank nineteen since the last
+hyperplane is excluded by distance six.
+
+The two-axis argument for dimension seven gives rank
+nineteen with maximum surplus one. For slack three in
+dimension $r\ge11$ the single-axis contraction has rank
+$25-r\le14$ with surplus two. The complementary rank
+$k=24-r$ is at least five by the Griesmer bound on
+$2k+3$ positions, so $r\le19$ and the surplus test applies
+after using $\E(19)$ locally.
+
+The pencil calculation of \cite[Section~3]{Fibr} now uses
+a common kernel of dimension twenty-two. For support ten,
+the two mergers leave thirty-nine labels in rank twenty-one
+or thirty-eight in rank twenty. For support eleven we have
+thirty-eight in rank twenty or thirty-seven in rank nineteen
+or twenty. All have nonpositive total surplus. Proper
+surplus one needs only ranks at most nineteen, since at
+rank twenty-one the proper surplus is nonpositive after
+simplifying lines. Proper surplus two is impossible from
+dimension fifteen on by slack four in high dimensions,
+exactly as in \cite[Lemma~4.1]{Piv}. This leaves the same
+exceptional plane and the same nine patterns handled by
+the cited pencil calculation.
+\end{proof}
+
+Apply \cite[Section~2]{Piv}. Write $U$ for a successful
+projection space, $a=\dim U$, $k=24-a$ and $k+c$ for the
+actual number of nonzero directions. We have
+\[
+      a\le 1+2q+h,\quad
+      c\le19-5q-h+a\le20-3q,\quad
+      w=48-|M(U)|\le24+k-h .
+\]
+Again $0\le h\le q$. We use the weight inequalities
+of \cite[Section~2]{Proj}. Here are the details in the notation
+we need. The evaluation code on the $k+c$ projected
+directions is the kernel of a rank-$c$ parity check
+matrix. Give each position weight equal to the number
+of original labels in that direction. A dependency among
+the check columns has weight at least eight. Two independent
+dependencies have union of weight at least twelve.
+Indeed, repeating entries in each group and inserting
+zeros on $U$ gives the original evaluation subcode
+vanishing on $U$. Thus for weights $p_i$ in increasing
+order,
+\[
+ \sum_{i\le c+1}p_i\ge8,\qquad
+ \sum_{i\le c+2}p_i\ge12
+\]
+when the indicated positions exist. For $k\ge5,c\ge2$,
+project the check columns modulo the first $c-2$ columns
+and use two dependent images among the next seven, or
+a dependence among the first $c-2$. This gives
+$\sum_{i\le c-2}p_i+p_{c+4}+p_{c+5}\ge8$.
+
+After choosing a witness on $U$ and extending it linearly,
+each group forbids at most $p_i$ values for the corresponding
+entry of a correction in the projected evaluation code.
+We call groups of size one, two and three units, doubles
+and triples. In the absence of any further constraints
+we seek a correction in these lists of permitted values.
+
+\subsection{Merging and solving the small projections}
+Normalize the labels in each outside group to a common
+representative modulo $U$. Identify two labels by requiring
+the local witness to kill their difference. The conclusions
+of \cite[Lemmas~4.2, 5.1 and 5.2]{Piv} apply with the
+following extensions.
+\begin{lemma}\label{mergers24}
+In $U$ of dimension at most sixteen, given at least six
+distinct groups of size at least two, one can choose two
+of the groups and identify one pair in each. Among ten groups of size two
+one may identify the members of at least three groups.
+\end{lemma}
+\begin{proof}
+Choose a difference from each group. They are projectively
+distinct and none belongs to the span of two marks, that is,
+labels inside $U$. The unmarked joining line argument for
+six differences in \cite[Lemma~4.2]{Fibr} uses only girth
+and slack three. Contract the two differences on such a
+line and use $\E(19)$.
+
+For ten differences apply the proof of
+\cite[Lemma~5.2]{Piv}. Here is why independence of all
+ten projected directions is unnecessary. If a space $F$
+in $U$ contains $b$ chosen differences, adjoining any
+$j\le b$ representatives adds at most $j$ dimensions
+and at least $2j$ labels. In particular if $\dim F\le7$
+and $\dim F+b\ge7$, use $j=7-\dim F$. If the dimension
+gain is smaller, slack drops by at least two, so the
+same bound $\delta(F)\ge4$ still holds by slack three
+in the enlarged space. The rank-five and rank-six
+slack-four exclusion of \cite[Lemma~5.1]{Piv} uses
+only three distinct pair directions modulo $F$, with
+the first two differences spanning an unmarked plane.
+Those directions remain distinct. Its affine rank $l$ is
+now at most nineteen. In the case of nonpositive
+proper surplus and total surplus at most one the
+homogenization can have rank twenty, but has nonpositive
+total surplus. Positive surplus is possible only on a
+proper space of dimension $l$ missing the new label.
+Use $\E(19)$ there and extend, or use affine avoidance
+if none occurs. In the other branches the homogenized
+rank is at most nineteen after splitting at a positive
+proper space or fixing the third double.
+
+Thus the six-vertex graph argument and all six searches
+of \cite[Lemma~5.2]{Piv} apply unchanged to find a triple
+with unmarked span. In the quotient by its differences,
+of rank at most thirteen when contracting a three-space,
+surplus three can occur only through dimension seven
+since its preimage has slack three. Dimensions two and
+three cannot even have surplus two by the same slack-four
+exclusion. After simplifying lines, recognition and the
+three-surplus tests apply to a smallest space attaining
+three, as in the cited proof. The surplus test applies
+otherwise. A dependent triple needs just the two-dimensional
+contraction.
+\end{proof}
+
+For $q\le2$ one may also take differences within a group
+from the same fixed member. Each difference killed then
+saves a separate exclusion. The two-difference argument
+only needs six such differences in total, since by girth
+their projective points are distinct and none lies on a
+join of marks. With this convention the argument of \cite[Lemmas~4.3, 4.4]{Piv}
+applies with the direction bound $k+14$. In detail, the
+affine auxiliary problem with nonpositive proper surplus
+and total surplus at most three is now used through rank
+twenty-three. At surplus three require rank at least
+thirteen. Solve on doubles to reach rank at most thirteen.
+At surplus three at least one double remains, since the
+initial number is at least $k+3-14$. Homogenize to rank
+at most fourteen and apply the surplus test. For $q=1$ the
+two identifications give total surplus at most one.
+At positive surplus there are enough doubles to reach
+rank eighteen, where homogenization permits $\E(19)$.
+For $q=2$, $3\le a\le7$, slack at most five and the
+same six-difference lower bound hold. Any maximizing
+proper positive subspace of the correction problem has
+dimension at most seventeen since its preimage has
+codimension at least four. At surplus two it has
+dimension at most seven by the higher slack. Thus the
+homogenizations, the exceptional plane argument and the
+reduction to slack three all remain in range. This
+excludes $q\le2$. As a check, \texttt{directions.py}
+enumerates the weights satisfying the three preceding
+inequalities for $3\le q\le6$. It uses all actual direction
+counts from $k$ to $43-5q-h$ and all totals up to
+$24+k-h$. There are respectively $3\,675$, $90$, $144$
+and $2$ profiles, counting $q,h,a$ as part of the profile.
+
+\section{One possible extra direction}
+\begin{proposition}\label{three24}
+There is no successful projection with $q=3$.
+\end{proposition}
+\begin{proof}
+Here $a\le7+h$, $k\ge17-h\ge14$, $c\le11$ and
+$\delta=\delta(U)\le7$. We have the observation of
+\cite[Proposition~5.3]{Piv}. In any further quotient
+of dimension $l\ge2$ with at most $2l+7$ outside labels
+there are at least $l+10$ directions, since otherwise the
+first eleven or fewer weights sum to at least twelve
+and the total is at least $12+2(l-2)$. Thus $10\le c\le11$.
+Every subspace of dimension $j\le k-2$ carrying at least
+$2j$ outside labels carries at most $j+c-10$ directions,
+by passing to the quotient by that space. Also $a\ge6+h$.
+
+Let $s,t,g$ be the numbers of groups of sizes one, two,
+and greater than two, and $e$ the number of labels in
+the last groups in excess of two per group. Put
+$b=\delta-e$. Counting gives
+\[
+      s=2c-b,\qquad d=t+g=k-c+b\le k-3 .
+\]
+The span $J$ of the $d$ nonsingleton directions has
+dimension $d-\mu$ and contains $\epsilon$ singletons,
+with $\mu+\epsilon\le c-10\le1$. Its preimage has slack
+$b-2\mu-\epsilon\ge3$. In particular
+\[
+     3\le b\le7,\qquad g\le e\le7-b,\qquad
+     t\ge 2b-4 .
+\]
+At $c=10$ this is precisely the situation handled in
+\cite[Proposition~5.3]{Piv}. We give the details for both
+counts.
+
+If $\mu+\epsilon=1$, the directions in $J$ have just one
+circuit $C$. A circuit of nonsingletons costs $2$ units
+of slack and the case with a singleton costs one. We
+will sometimes solve the entire circuit at once. This
+is possible by Cauchy--Davenport. Indeed with $\mu=1$
+we have $e\le2$, so the sum of allowed sizes minus one
+per direction is at least $2|C|-e\ge4$. With
+$\epsilon=1$, the singleton contributes three to this
+sum, giving at least $2|C|+1-e\ge4$. In either case
+all allowed lists are made nonempty below.
+
+Choose a local witness identifying $j_0=\max(0,b-4)$
+of the doubles. For $b=7$ we have at least ten doubles
+and use Lemma~\ref{mergers24}. For $b=6$ use its two
+identifications, and for $b=5$ contract one difference.
+For $b=3,4$ there is at most one group of size above
+four. It has size five or six. Identify two or three
+members respectively, possible by girth and slack three,
+to leave at most four exclusions. For $b=5$ with a
+circuit of nonsingletons make the chosen identification
+outside that circuit if it contains just one double. This
+is possible since $t\ge6$. Let $P$ be the set of the
+$j_0$ chosen doubles. Extend the witness arbitrarily.
+Treat the directions of $P$ as units, retaining the option
+of imposing an extra exclusion when convenient.
+
+First consider the following situation. We can reserve a
+double outside $P$ so that after reserving it together with
+$P$ and all singletons, at least two elements of the circuit,
+if present, are reserved. Then the remaining nonsingletons
+are independent and their span contains no reserved direction.
+Solve on these nonsingletons and pass to the residual affine
+problem. Count the reserved double with two distinct exclusions,
+adding one if necessary. This leaves
+\[
+         l=c+1-b+j_0,\qquad
+         m'=s+j_0+2,\qquad m'-2l=b-j_0
+\]
+for its rank, length and surplus. Here $l=7,8,9$, and
+$l=9$ occurs only at surplus three. The reservation is
+possible without a circuit. With a circuit through a
+singleton, reserve another member of the circuit if $P$
+does not already give one, provided there is a double
+in the circuit. With a circuit of nonsingletons this works
+whenever $P$ meets it. Indeed it then contains a second
+double, by $e\le7-b$ and the choice made at $b=5$.
+
+In the remaining cases solve the whole circuit, keeping
+no direction of $P$ on it. For $\mu=1$ we know $P$
+misses it and $|P|=b-4\ge1$. For $\epsilon=1$ the
+circuit has no double and $e\ge2$, so $4\le b\le5$.
+Put $b'=b-2\mu-\epsilon$. The number of independent
+nonsingletons outside the circuit suffices to reserve
+$j'=\max(0,b'-4)$ identified doubles and one other
+double. Indeed in the first case $b'=b-2$ and
+$|P|\ge j'+1$. In the second case $j'=0$ and all
+doubles are off the circuit. Solve on the remaining
+nonsingletons and the circuit, including its singleton
+if present. No other direction lies in their span.
+The rank, length and surplus left are
+\[
+       l=11-b'+j',\qquad m'=20-b'+j'+2,\qquad
+       m'-2l=b'-j' .
+\]
+Here $l=7,8$, with rank eight only at surplus three.
+
+In both situations the proper surplus left is at most
+one. For codimension at least two consider the preimage
+before fixing the solved directions. If it originally
+had fewer labels than twice its dimension, subtract at
+least two labels per dimension removed. Otherwise the
+initial observation leaves at most one more direction
+than the residual dimension, counting even uncombined
+directions that have become parallel. Only one is still
+a double. In a hyperplane use distance eight and subtract
+at least twice the solved dimension plus $e$, in the
+original counts. This gives at most $b+2-8\le1$.
+
+Homogenize, appending one label. At residual surplus
+three the new total surplus is two, and at surplus four
+it is three. Proper surplus above one can only occur
+in dimension $l$, projecting onto the entire residual
+space, and is at most the total surplus because the
+double loses a label there. At total surplus two use
+the surplus test. Otherwise the ambient dimension is
+eight or nine. If a proper space attains surplus three,
+solve it by recognition and the three-surplus exclusion,
+then extend. If none does so use recognition and the
+same exclusion on the whole list. This contradiction
+settles $q=3$.
+\end{proof}
+
+\section{The remaining numbers of directions}
+
+Take $q\ge4$. Since $0\le c\le20-3q$, we have $q\le6$.
+\begin{lemma}\label{six}
+The case $q=6$ is impossible.
+\end{lemma}
+\begin{proof}
+Here $k\ge11-h\ge5$, $c\le2$ and $w\le24+k-h$.
+If $c\le1$ the first two weights must sum to eight or
+more, giving $4(k+1)\le24+k-h$ when $c=1$, impossible.
+For $c=0$ we need $8k$ labels. Hence $c=2$, $k=11-h$,
+$w\le35-2h$. The first four weights total at least twelve,
+giving $3(k+2)\le35-2h$, so $h\ge4$. We strengthen this
+using the parity check matrix of two rows. Among any seven
+columns two are dependent, so the sixth and seventh weights
+sum to at least eight. We must have seventh weight at least
+four, giving total at least $12+2\cdot3+4(k-4)=4k+2$.
+Hence $h=6$, $k=5$. The total is at most twenty-three
+and the fifth weight is at least three. Consequently the
+first four sum to twelve, the fifth is three, and the
+last two sum to eight. The two patterns are $3333335$
+and $3333344$. There is no zero column of the check matrix
+and only the pair of total weight eight can be proportional
+(with a choice of the three in the first pattern). Thus
+a nonzero row word has support at least five. In particular
+any three of the seven projected directions are independent.
+
+Every continuation has the same parameters $q=h=6$,
+$a=19$ and seven actual directions. No label can be
+omitted initially, since none is a singleton at the end.
+Every prescribed contraction absorbs exactly the minimum
+number of labels, since the root, six exterior steps and
+six triangles already account for the twenty-five inside.
+Every payment covers one whole final class. As in
+\cite[Section~7]{Piv} the pivot alternatives now allow
+only singletons or completed classes, as long as no
+payment has been made. Indeed a nonsingleton cannot be
+absorbed. By specifying singletons reach the last contraction
+with no payment.
+
+At an exterior last step the current rank is six and
+there are twenty-four original labels left. Under a successful
+projection from $P$ call a group split if it has more than
+one point before projection. In each split group there is
+a singleton since the largest group has size five and
+nonsingleton points of weight two are impossible. If two
+groups are split, pivot on a singleton in one of them.
+Under the new exterior step the image of $P$ and all other
+groups remain separate, each of those groups retaining
+its number of points. This follows by independence of
+any three group directions modulo $P$. Since another
+group is split, there would be more than seven directions.
+
+Thus six groups are unsplit. Each has weight three, since
+annihilating any four of their points leaves at least
+twelve labels by the pencil bound. In particular the
+last group has weight five and is split. The six points
+$Q_i$ of weight three form a basis since a hyperplane
+containing them all would miss at most six labels.
+The remaining six labels are on a projective line $L$
+through $P$. In the coordinates given by this basis, each
+coordinate functional is nonzero on at least five of
+these six labels by distance eight. Its restriction to
+$L$ is nonzero and no two restrictions can be proportional,
+since a combination killing $L$ would be supported on
+at most six labels. Thus the six kernels exhaust the line,
+and the six labels on it are distinct.
+
+Go back to the original space and the contracted
+eighteen-space at this stage. Choose a nontrivial relation
+on three of the six line points. Its lift is nonzero in
+the eighteen-space by girth. We can take a local witness
+nonzero on that lift as well, by $\E(19)$ and the proper
+slack. Extend it arbitrarily. On the two variables of
+$L$ the six exclusions now form six affine lines in
+different directions, not concurrent by this choice.
+They leave at least four points uncovered. Indeed if
+$m$ lines concur with $3\le m\le5$, after their union
+of size $1+4m$ each other line adds at most $5-m$
+points if the concurrence is maximal. This gives at most
+twenty-one points. If no three concur there are just fifteen.
+
+On the other hand each $Q_i$ has at least two allowed
+values. Restricting the corrections to $L$ gives a sum
+of six two-element lists in six distinct directions in
+$\F_5^2$. Such a sum covers at least twenty-two points.
+Indeed translate to contain zero, take representatives
+$(1,t)$ for $t\in\F_5$ and $(0,1)$ and use steps one
+or two up to sign. Of the $64$ step assignments, $24$
+give size twenty-two and $40$ size twenty-five by direct
+addition in \texttt{directions.py}. Thus a permitted
+correction exists, excluding the exterior case.
+
+At a final shift we have rank seven and twenty-six labels.
+There are at least three split groups, since five unsplit
+groups would leave a pencil on at most eleven positions.
+Each split group contains a singleton, as above.
+Let $L$ be a successful line.
+From any split group $A_i$ one can prescribe a singleton,
+whose successful line $L_i$ is inside the plane of $A_i$
+and $L$, by independence of any three group directions.
+It absorbs three labels, leaving at least three labels
+in its plane. The other six groups project separately
+and each has to collapse. They lie on lines through
+$L\cap L_i$. A third split group shows that any two
+of these centers coincide. All groups lie on lines
+through this common point $O$, and $L_i$ contains its
+whole group. Therefore $O$ is unlabelled since the group
+alone has at least three labels. Keep two points of $L$,
+two of each split group and one per unsplit group. At
+least twelve remain and there is no triangle. Each
+deletion gives an injection on $H^1(C_{8,0})$ since
+projection from the deleted point leaves at least eleven
+directions, by the same independence property. The
+triangle-free list has zero such cohomology by the pivot
+alternatives, a contradiction.
+\end{proof}
+
+\subsection{The five and eight checks}
+For $q=4,5$ the $(c+2)$nd smallest weight must be two.
+Indeed $c\le8$ gives the lower bound, while three or
+more gives $w\ge3k+6$ against $w\le2k+9$ for $q=4$
+and $w\le2k+11$ for $q=5$. We use $k\ge11,8$,
+respectively. Also $c\ge4$. Let $s$ be the number of
+units and $e$ the sum of the excesses above two. Then
+\[
+       s\le2c-8,\qquad
+       2(k+c)-s+e=w.
+\]
+Thus $e\le1$ at $q=4$ and $e\le3$ at $q=5$.
+
+For $q=4$ we have $4\le c\le8$. If $c\le6$ the
+$c-3$ lightest columns have total weight at most three
+since $s\ge2c-9$. Project the parity check columns
+modulo these columns. At least $k+3$ columns remain.
+Omit the possible triple and take twelve of weight at
+most two. A projected dependence on a pair would lift to
+weight at most seven, and four collinear points would lift
+to a pencil of weight at most eleven. This gives the
+impossible twelve points of \cite[Lemma~7.1]{Proj}, as in
+\cite[Proposition~4.1]{Res}. At $c=7$ there are five
+units and at least thirteen doubles, or six units,
+at least eleven doubles and possibly one triple. The
+first is impossible by projection modulo the five units
+as in \cite[Section~8]{Piv}. The second is solved by
+the same six-unit argument with ten doubles. The local
+dimension is at most thirteen, and any discarded list has
+size at least two. Hence $c=8$, with seven units and at
+least twelve doubles, or eight units, at least ten
+doubles and possibly one triple.
+
+At $q=5$, $c=4$ leaves only doubles and at most three
+excess labels, giving at least nine doubles. At most
+one group has size five. If necessary first identify
+one pair in it locally. Thus each group has permitted
+values, and the nine-double test of
+\cite[Proposition~4.1]{Res} solves the system. For
+$c=5$ there are at most two units and $e\le s+1$.
+We now treat these five-check systems and the eight-check
+systems left above.
+
+\section{Five checks}\label{five}
+Take a full parity check matrix $H$ on the actual directions.
+We seek to solve $Hy=z$ with allowed lists on the coordinates.
+As in \cite[Section~8]{Piv}, a unit gives a four-element
+list, and a double gives at least three allowed values.
+After identifying a pair, its list has size four, but the
+weight in any support test is still two. Similarly a fully
+identified triple has a four-element list but weight three.
+The distinction is essential for the support bounds on
+dependencies of the columns of $H$.
+
+We give the integer checks in Section~\ref{orbit} below.
+The following table describes the instances for five
+checks. We use three kinds of positions, $s$ true units,
+$r$ further four-element lists of weight $w_0$ and $t$
+doubles with lists restricted to size three. In this
+section $g$ is the minimum number of these columns on which
+a nonzero linear functional on the check space is nonzero.
+In each row the full syndrome space is covered for every
+choice of the indicated lists if this minimum is at least
+the bound shown. Here and below we require the original
+distance and pencil inequalities on column dependencies.
+\begin{center}
+\begin{tabular}{ccccccl}
+\toprule
+Case&$s$&$r$&$w_0$&$t$&$g$&Solutions at least\\
+\midrule
+$F_0$&0&3&2&9&4&33\\
+$F_1$&1&2&2&8&3&2\\
+$F_2$&2&0&2&9&3&24\\
+$F_3$&2&1&3&8&3&23\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{proposition}\label{five24}
+The case of five checks at $q=5$ is impossible.
+\end{proposition}
+\begin{proof}
+There are at least thirteen directions and $e\le s+1$,
+where $s=0,1,2$ counts actual units. For $s=0$ use
+Lemma~\ref{mergers24} on the at least twelve doubles
+to get $F_0$. With one unit we have at least ten doubles.
+Identify two pairs to get $F_1$. With two units, use
+$F_2$ whenever there are at least nine doubles. If there
+is a group of size five, identify one pair in that group
+to leave a nonempty list. With only eight doubles there
+must be three triples. Identify all labels in one triple.
+The two differences span a space containing no local mark
+by girth. The usual slack-three estimate and $\E(19)$
+apply, giving $F_3$. All local problems are within rank
+sixteen.
+
+We check that any failure of the bound $g$ already
+solves the problem. Here we keep the values at discarded
+positions free to help solve the first equation. Take the kernel of a nonzero functional
+on the check space which contains at least nine of the
+retained columns. These nine have weights at most two with
+at most one of weight three. They form nine distinct
+points with no three collinear and no five coplanar
+by the two support bounds. Indeed three have total
+weight at most seven, and five at most eleven.
+They therefore span this hyperplane and solve every
+target there with three-element lists by the nine-column
+test of \cite[Proposition~4.1]{Res}.
+The remaining scalar equation on all columns outside
+the hyperplane is solvable by Cauchy--Davenport.
+There are at least three such columns of the full
+matrix, since its row space consists of relations on
+distinct nonzero directions. All $s$ true units must
+occur among them. A unit among nine retained zeros
+with at least five doubles would give a pencil on at
+most eleven positions by taking that unit and five
+of the lightest other columns there. Thus the sum of
+allowed sizes minus one per outside column is at least
+$2\cdot3+s-e\ge5$. Solve there, fix unused list
+positions arbitrarily and complete on the hyperplane.
+\end{proof}
+
+\section{Eight checks}\label{eight}
+There are two cases. Retain all $s$ units and $t$
+doubles, with $(s,t)=(8,10)$ or $(7,12)$, respectively.
+The possible triple and any surplus doubles will be fixed
+at permitted values, chosen as part of the argument. The retained matrix $H$ has rank eight
+since rank seven would give a pencil on nine columns of
+weight at most eleven. Write $D$ for the row space of $H$.
+In this section let $(i,j)$ record the numbers of nonzero
+entries of a word of $D$ on units and doubles. Every
+projective word counts four nonzero scalar multiples.
+In particular the following observation applies to any
+$p$ independent words. Their common zero columns have
+rank at most $8-p$, so if they number at least $10-p$,
+the lightest $10-p$ have weight at least twelve.
+
+\subsection{Reducing a short equation}
+\begin{lemma}\label{short}
+In a failure the following types of nonzero row words
+are impossible.
+\[
+    i=0,\ j<t-(s=7),\qquad
+    i=1,\ j\le 2,\qquad i=2,\ j\le1 .
+\]
+Here $(s=7)$ denotes one or zero according as the statement
+is true or false. In particular $D$ has minimum distance
+at least three.
+\end{lemma}
+\begin{proof}
+For $i=0$ use the common-zero observation and similarly
+for $s=8,i=1$, when $j\ge t-1$. For $s=7,i=1$ the row may have lost
+some doubles when columns were discarded. Its original
+support includes at least two doubles since the full row
+is a relation on distinct directions.\par
+After a row operation put the short word first. When
+$i=1$, choose values on the
+participating doubles, including discarded ones, and
+determine the unit value from the equation. Avoiding the
+one forbidden unit value removes at most one choice at
+each such double for fixed values elsewhere. The remaining columns give a
+seven-check problem on six units and at least ten doubles.
+For $i=2$ fix the participating double, if present, and
+express one unit in terms of the other. There are at least
+three choices for the remaining parameter, which now
+counts as one double. The residual system has seven
+checks on $s-2$ units and $t-j+1$ doubles. Every
+column dependency lifts by the homogeneous substitution,
+preserving weighted support for both single words and
+pencils. On retaining six units and ten doubles,
+or five units and twelve doubles, rank below seven
+would contradict the pencil bound on the five lightest
+units and three doubles.
+
+Use the seven-check arguments in \cite[Section~8]{Piv}
+on six units and ten doubles or on five units and
+twelve doubles. In the five-unit case we can instead
+exclude more than twelve doubles immediately by projection
+modulo the units as there. We give some detail for their
+applicability here.
+\begin{itemize}
+\item The low-support and incidence arguments there require
+only the support bounds except that the five-unit case
+assumes row distance three. This follows here too.
+A row of support at most two would have zeros of rank at
+most six. Five unit zeros already contradict the pencil
+bound since at least ten doubles vanish. In the other
+cases there are at least three unit zeros and fifteen
+zeros in total. Project away three zero unit columns.
+They are independent by distance, leaving at least
+twelve points in a plane. No two can coincide, by
+distance eight, and no four can be collinear, by the
+pencil bound. This is impossible by
+\cite[Lemma~7.1]{Proj}.
+\item The numerical transform there is valid when at most
+two pure triple equations have zero target for six units,
+and at most one for five units. The respective numbers
+of projective triple equations are at most five and
+four, as proved there. A triple equation in the reduced
+system lifts to an original row by taking the same
+combination of the last seven rows and subtracting a
+multiple of the first. When two units have been fused and the
+parameter retained, its coefficient is zero, so this
+subtraction kills both original unit coefficients.
+If the parameter was discarded, subtract to kill the
+eliminated unit, keeping the parameter as a free choice. For one removed unit
+use the subtraction to kill its coefficient. Thus the
+target is the contribution of the three remaining units,
+plus contributions from the discarded positions and the
+values chosen to solve the short equation.
+\end{itemize}
+A reduced triple row with zero coefficients on all the
+free choices being fixed therefore gives a relation on
+three original unit positions. Its lift into $U$ is
+nonzero by girth. For up to three such rows require the
+local witness to avoid their lifts. This is possible by
+slack two and $\E(19)$ after adjoining the three labels
+and simplifying lines. The number of these rows that
+can still have zero target is at most $\max(0,R-3)$
+if there are $R$ such rows.
+
+For all other rows, choose the free discarded values
+uniformly from their lists. In the one-unit reduction
+condition on permitting the determined unit value.
+After fixing all other choices, a double in that equation
+has at least two remaining options. Thus a nontrivial
+linear equation on the discarded values holds with
+probability at most $1/2$. In the two-unit reduction
+the fused parameter, if retained, is absent from a triple
+row. If there are excess doubles, discard the fused
+parameter first. If its coefficient is nonzero use its
+at least three permitted choices after fixing the other
+variables. Otherwise the equation is independent of the
+fused parameter. This gives the same probability bound
+$1/2$, improved to $1/3$ in the five-unit case since the
+original system then had only units and doubles. The
+expected number of zero triple targets is at most
+\[
+ \max(0,R-3)+(5-R)/2<3
+\]
+in the six-unit case and $\max(0,R-3)+(4-R)/3<2$ in the
+five-unit case. Thus the required targets can be attained.
+\end{proof}
+
+\subsection{A further restriction at seven units}
+Suppose $s=7$. For any set $J$ of at most three double
+positions, the row subspace supported on the units and
+$J$ has dimension at most three in a failure. Otherwise
+the remaining at least nine doubles lie in rank at most
+four. Their rank is exactly four since five in rank three
+would violate the pencil bound. Thus they can solve any
+target in that four-space. It suffices first to solve
+the complementary four checks on the seven units and
+$J$. In this smaller system, the space of solutions of
+the homogeneous equations has dimension $3+|J|$.
+Any $p$-dimensional space of row equations, $1\le p\le4$,
+has union of supports including at least $2p-1$ units
+by the common-zero observation on the full system,
+since at least nine double columns vanish.
+
+It follows that the coordinate forms on that solution
+space, counted with multiplicities one and two, have
+maximum surplus at most one. Indeed for a set consisting
+of $u$ units and $v$ doubles, let $p$ be the dimension
+of the relations supported there. The rank is $u+v-p$,
+so the surplus is $2p-u\le1$. There are no zero forms
+by the lower bound on row support size. For a prescribed
+right side start with an arbitrary solution and vary
+by the kernel. These affine exclusions are solvable by
+homogenization and $\E(19)$. This proves the restriction.
+
+Let $\rho$ be the dimension of the subspace supported
+on units alone. In fact $\rho\le2$. If $\rho=3$,
+choose the local witness identifying three among the
+twelve doubles by Lemma~\ref{mergers24}. The three
+equations on the units are solvable as just shown by the
+same support estimate. The remaining check space on the
+doubles has dimension five. A nonzero row of this system
+has at least four nonzeros, since otherwise it would give
+a fourth equation supported on the units and at most
+three doubles. Thus $F_0$ solves it. In particular there
+are at most $24$ nonzero words with $j=0$.
+There are at most $100$ words with $j=1$. Indeed if
+$\rho=2$ at most one double position can support such a
+word, allowing $4\cdot25$ choices. At $\rho=1$ there are
+at most two such positions, allowing $2\cdot4\cdot5$.
+At $\rho=0$ there are at most four, since five independent
+equations on distinct such positions would leave seven
+double zeros of rank at most three.
+
+\subsection{Triples in the unit positions}
+We can exclude four collinear units in the generator
+matrix of $\ker H$. Its columns are distinct in direction
+and nonzero by Lemma~\ref{short}. For any target begin
+with a solution and vary it on those four positions by
+adding words of $\ker H$. This requires avoiding four
+affine lines in dimension two, which is possible by
+counting. Upon fixing these positions the remaining checks
+have rank six, since the dimension of the kernel has
+dropped by two. With eight initial units apply the
+four-unit and ten-double argument of \cite[Section~3]{Piv}.
+With seven, projection modulo the three remaining unit
+check columns would give twelve points in dimension
+three with no four collinear, impossible.
+
+For $s=8$ we can also exclude six unit positions of rank
+three. Since no four are collinear, these six directions
+have nonpositive surplus on all subspaces. Vary the initial
+solution as above by affine avoidance in rank three.
+The remaining check matrix has rank five, with two units
+and ten doubles. Use $F_2$ after dropping one double.
+If a nonzero functional vanishes on nine of the retained
+columns, both units must be outside its kernel by the
+pencil test, as in Proposition~\ref{five24}. Their two
+lists already solve the scalar equation. Complete on
+the nine inside columns by the nine-column test.
+
+There are at most three projective words of type $(3,0)$.
+Indeed their triples cannot share a pair, by the exclusion
+of four collinear positions. Any three words are independent,
+since a dependence would require every occupied coordinate
+at least twice, leaving at most four coordinates. At $s=7$
+we have already shown $\rho\le2$, so in fact there
+are at most two such projective words. At $s=8$, if four such
+words are dependent their union has at most six positions,
+as each must occur at least twice. This gives at most rank three on
+six positions, or rank at most two on five, also impossible.
+If independent their union has eight positions by the
+common-zero observation. The eight unit directions have
+rank four, since five checks cannot all vanish on ten
+doubles. Their proper flats have nonpositive surplus
+by the exclusions of four on a line and six in a plane.
+Solve on these eight positions by affine avoidance and
+use the nine-column test on the remaining four checks
+with ten doubles.
+
+\subsection{Choosing an attainable target}
+Each triple just counted, represented by $\lambda H$,
+gives a target $\lambda z$ after translating the unit
+lists to $\F_5^\times$ and moving the discarded values
+and translations to the right side $z$. We may arrange
+that the number of projective triples with $\lambda z=0$
+is at most one for $s=8$ and zero for $s=7$.
+
+Indeed let $R$ count the triples with $\lambda$ vanishing
+on every discarded column. As in Lemma~\ref{short}, require
+a local witness nonzero on all $R$ lifts. Choose the
+discarded values independently and uniformly from the
+permitted lists. When $s=8$ every remaining equality
+has probability at most $1/2$, so the expected number
+is less than two. When $s=7$ the lists have size at least
+three and there are at most two triples. This gives
+expectation at most $2/3$ as required.
+
+\subsection{Incidences of short equations}
+
+At $s=8$, the projective words with $i=2,j\le3$ occupy
+disjoint unit pairs. Indeed two words sharing a unit
+would leave at least five unit zeros and four double zeros
+in rank at most six, impossible. There are therefore at
+most four such projective words. For $i=3,j\le2$,
+a fixed pair of units lies in at most two of the triples.
+Two different words cannot use the same triple by the
+same rank test. Three triples containing a pair would
+be independent by their three private positions, leaving
+three unit zeros and at least four double zeros in rank
+at most five, again impossible. Thus there are at most
+$\lfloor2\binom82/3\rfloor=18$ projective words of this type.
+
+For $s=7$ there is at most one projective word with
+$i=1,j\le4$. Two would leave at least five unit zeros and
+four double zeros in rank at most six. More generally,
+among $i=1,j\le5$ at most two projective words occur,
+and if two occur both must have $j=5$. Indeed every two
+must have at least ten double positions in their union.
+In particular three words would need fifteen positions.
+
+Make a graph on seven vertices by using the unit pairs
+of the projective words with $i=2,j\le3$. There is at
+most one word even through $j\le4$ per pair by the preceding
+rank argument. Three edges forming a tree on four vertices
+give three independent words by leaf elimination. Their
+union must include at least nine doubles, since four
+common double zeros together with three unit zeros would
+be impossible in rank five. Hence such edges use pairwise
+disjoint triples of doubles. In any component on at least
+four vertices, any two adjacent edges can be extended to
+such a tree. For an edge $uv$ all the edges touching $u$
+or $v$ therefore use disjoint triples, including two
+nonadjacent edges since together with $uv$ they form a
+tree. Thus $d(u)+d(v)\le5$ on those components. The same
+inequality holds on smaller components. Summing and using
+Cauchy--Schwarz gives $4|E|^2\le7\sum_v d(v)^2\le35|E|$,
+so there are at most eight edges. Edges with $j\le2$
+occur only in components on at most three vertices,
+giving at most six such edges.
+
+If there is a projective word with $i=1,j\le4$, its
+unit cannot meet any edge by the rank-six argument.
+For any two adjacent edges their words and this word
+give three independent equations with at least three
+common unit zeros. Thus the three double supports must
+have union of size at least nine. In particular the
+edges with $j\le2$ are a matching, of size at most three.
+
+Write $n$ for the number of edges, $N_2$ for the number
+with $j\le2$ and $P$ for the number of projective
+words with $i=1,j\le4$. We use
+\[
+             N_2+3P\le6,\qquad n+N_2+3P\le12 .
+\]
+For the second inequality, if all components have at
+most three vertices then $n\le6$ by counting on seven
+vertices. Use the first inequality. Otherwise at most
+three vertices outside a large component are available
+for edges counted by $N_2$, so $N_2\le3$. If $P=1$
+only two vertices are available for such edges, giving
+$N_2\le1$. Now use $n\le8$.
+For the next bound restrict to projective words of types
+$i\le3,j\le2$. Let $N_2,N_3$ count them for $i=2,3$
+respectively. For each of the seven unit positions $v$
+let $n_v$ count these words vanishing there. If they span
+at least four dimensions, any four independent such words
+must use eight doubles in total. Otherwise they leave
+one unit and at least five doubles in rank at most four.
+Thus every two use disjoint pairs of doubles, since they
+extend to four, whence $n_v\le6$. At rank at most two
+we likewise have $n_v\le6$ by counting projective words.
+
+At rank three the unit restrictions have rank three, as
+any combination of three words uses at most six doubles.
+Together they use five or six units. Fewer leave three
+units and at least four doubles in rank at most five.
+Take the nonzero columns of the three-row generator on
+the units, as projective points in a plane. At six
+points the counted words correspond to lines through at
+least three positions. If a point has multiplicity at
+least three, there are at most six such lines through it
+and at most one more. Otherwise each counted line uses
+at least two pairs of distinct points, giving at most
+seven lines. At five points, we count lines through
+two or three positions. With distinct points there are
+at most ten. With a repeated point there are at most
+six through it and three more unless a second point is
+repeated. In that case the two pencils suffice and their
+common line is ineligible, again giving at most ten.
+In particular
+\[
+           5N_2+4N_3=\sum_v n_v\le70 .
+\]
+
+\section{Integer certificates}\label{orbit}
+Here are details of the computation, using the method
+of \cite[Section~8]{Piv}. Write $H$ for the retained
+matrix of $c$ rows. Translate the four-element lists
+to $\F_5^\times$. Translate and scale each three-element
+list to $\{0,1,-1\}$, absorbing the scaling in its column.
+All these changes preserve the support bounds. Move the
+translations and values at discarded positions to the
+right side $z$. We need $Hy=z$ in the prescribed lists.
+
+Use the augmented code and its orthogonal code
+\[
+     D^+=\{(\lambda H,-\lambda z)\},\qquad
+     (D^+)^\perp=\{(y,u):Hy=uz\}.
+\]
+Their coordinates are divided into $s$ units, $r$ further
+four-element lists of weight $w_0$, $t$ doubles and a
+last letter. A type $(i,j,a,b,l)$ records weights on the
+first two blocks, counts of letters in $\{1,-1\}$ and
+$\{2,-2\}$ on the doubles, and the last letter, up to
+common scaling. Choose $l=1$ for nonzero last letter and
+otherwise $l=0$, $a\ge b$. The type consists of all words
+having these statistics up to scale. For types $R,C$
+set
+\[
+         N_{R,C}=\sum_{y\text{ of type }R}
+           \exp(2\pi\mathrm i\, y\cdot x/5)
+\]
+for any $x$ of type $C$. The entries are independent of
+representative by permutations within blocks, independent
+coordinate scalings in the first two blocks, signs on doubles and common scaling.
+They are integers since the four nonzero dot-product
+counts agree. In \texttt{check.py} the first two blocks
+give ordinary quinary Krawtchouk factors. For the other
+blocks multiply the contributions one letter at a time,
+recording both counts and the dot product modulo five.
+
+For the column $Y$ counting words in $D^+$, $NY$ gives
+$5^c$ times the counts in the orthogonal code. A
+source type other than the all-zero type must have
+$i+j+a+b\ge g$, and the check columns on its zeros
+apart from the last letter must fit in rank $c-1$.
+For any proposed rank bound $d$, we reject a set when
+the lightest $d+1$ positions present have weight below
+eight, or the lightest $d+2$ have weight below twelve.
+Indeed they would support a dependence or a pencil. The
+eight-check arguments also exclude some source types
+and give upper count rows $BY\le h$ as specified there.
+In the five-check tests no extra rows are needed.
+
+Let $G$ sum the rows of $N$ with $i=s,j=r,b=0,l=1$.
+Then $GY$ equals $4\cdot5^c$ times the number of desired
+solutions. For each file use the supplied integers
+$M,\alpha,\beta$ to form
+\[
+       R=MG-\alpha N+\beta B .
+\]
+We check $\beta\ge0$ and $\alpha\ge0$ except where
+$l=0$ and $0<i+w_0 j+2(a+b)<8$, impossible for an
+orthogonal word. Since $Y_0=1$, $\sum Y=5^c$,
+\[
+ M GY\ge R_0+(5^c-1)\min_{C\ne0}R_C-\beta h
+\]
+over the permitted source types. The five-check
+numerators with $M=10^{11}$ are respectively
+\[
+\begin{gathered}
+41178547929305620,\quad 1825649085911620,\\
+28961804928113680,\quad 28546978201697680.
+\end{gathered}
+\]
+
+At eight checks $r=0$. A source row is subject to
+Lemma~\ref{short}. Exclude type $(3,0,0,0,0)$ at seven
+units by the target choice. For the remaining restrictions
+write $T_{ij}$ for the number of projective words with $i$
+nonzero units and at most $j$ nonzero doubles. Use the
+following bounds from Section~\ref{eight}, multiplying
+projective counts by four to pass to actual words.
+\begin{center}
+\begin{tabular}{cll}
+\toprule
+$s$&Key&Bound\\
+\midrule
+8&\texttt{pp}, \texttt{triple}&$T_{23}\le4,\ T_{32}\le18$\\
+8&\texttt{zero}&at most one pure triple with zero target\\
+7&\texttt{pure}, \texttt{jone}&at most $24,100$ nonzero words with $0,1$ doubles\\
+7&\texttt{near}&$T_{15}+T_{14}\le2$\\
+7&\texttt{fourTwo}&$T_{24}\le21$\\
+7&\texttt{total2}&$T_{23}+T_{22}+3T_{14}\le12$\\
+7&\texttt{mix}&$T_{22}+3T_{14}\le6$\\
+7&\texttt{joint}&$5T_{22}+4T_{32}\le70$\\
+\bottomrule
+\end{tabular}
+\end{center}
+A numerical key $(x,y,m)$ applies to words supported on a
+fixed choice of $x$ units and $y$ doubles, ignoring the last
+letter. Their dimension is at most $m$ if the complementary
+columns fail the test for rank $7-m$, or if $x+y-2\le m$
+by the distance-three bound. The latter follows by deleting
+two positions, which is injective for these words. Counting
+all choices gives the row
+\[
+ \sum_{i,a,b,l} Y_{(i,0,a,b,l)}
+    \binom{s-i}{x-i}\binom{t-a-b}{y-a-b}
+       \le 5^m\binom sx\binom ty
+\]
+with the convention that a negative lower index gives zero.
+
+The two eight-check numerators with $M=10^{13}$ are
+\[
+ 1451279980503962731592,\qquad
+ 5381024976157452436632,
+\]
+in order of decreasing $s$. Thus there are at least
+$93$ and $345$ solutions respectively in the normalized lists.
+
+\subsection{Second computation of the numerators}
+The ancillary Lean files use a different calculation of
+the character sums. Put $\tau=2\cos(2\pi/5)$ and
+$\tau'=-1-\tau$, so $\tau^2=1-\tau$. For source double
+counts $a,b$ form
+\[
+   (1+2X+2Y)^{t-a-b}
+   (1+\tau X+\tau'Y)^a(1+\tau'X+\tau Y)^b .
+\]
+If the coefficient at output counts $p,q$ is $u+v\tau$,
+the swapped coefficient is its conjugate. At output last
+letter zero the factor is $2u-v$, halved when $p=q$.
+At output last letter one the factor is $4u-2v$ or
+$3v-u$ according as the source last letter is zero or one.
+These follow by summing over the last letter together with
+its action on the two counts.
+
+For efficiency the calculation packs the polynomial into
+integers. Substitute $X=B=2^{160}$ and $Y=B^{t+1}$.
+For the multipliers of $MG-\alpha N$, use the reversed
+exponents $t(t+2)-p-(t+1)q$, including the two ordinary
+Krawtchouk factors in the multipliers. The central digit,
+of index $t(t+2)$, gives twice the required sum when
+using the doubled factors above. Indeed $p+(t+1)q$
+distinguishes all pairs, and every signed coefficient
+in the univariate product is bounded in absolute value by
+\[
+   8\cdot5^{s+r+t}\left(M(t+1)+\sum|\alpha|\right)
+   < 8\cdot5^{19}\cdot 2^{71}<2^{120}.
+\]
+The first bound follows by taking absolute values of
+the two ordinary character sums and the two real
+embeddings of each circular coefficient. The bound on
+the multipliers is by addition in the six files.
+The lower digits thus contribute less than one half
+after division by the central power. Round to the
+nearest integer, take the centered residue modulo $B$
+and divide by two. This explains the integer operations
+in \texttt{Transform.lean}.
+
+\section{Conclusion and verification}
+\begin{proof}[Proof of Theorem~\ref{matrix}]
+By the preceding orders, any first homogeneous failure
+would have order twenty-four. It yields a successful
+projection. Section~\ref{initial} excludes $q\le2$,
+Proposition~\ref{three24} excludes $q=3$ and
+Lemma~\ref{six} excludes $q=6$. The remaining cases
+reduce to the five- and eight-check systems in
+Sections~\ref{five} and~\ref{eight}. The positive
+bounds in Section~\ref{orbit} give a correction in
+each, hence a witness. This proves the homogeneous result.
+
+For the affine assertion use the rank-one change of
+\cite{RSI}. Write $t=A\alpha-\beta$ and choose
+$c\in\F_5^\times$ such that $B=A+ct e_1^{\mathsf T}$
+is invertible. Its determinant is affine in $c$ and
+nonzero at zero. For a homogeneous witness $y$ of $B$
+put $x=\alpha+y/(cy_1)$. Then $x-\alpha$ and
+$Ax-\beta=By/(cy_1)$ are nowhere zero.
+\end{proof}
+
+The ancillary programs reproduce the weight counts,
+the sumsets on six directions, the transform bounds
+and tests on actual matrices. The Lean~4 files verify
+the six numerical residual bounds and their final
+inequalities. A separate file proves the integer trace identity for
+any finite list of candidates with a syndrome in $\F_5^c$.
+Use $4$ at a zero dot product and $-1$ elsewhere, giving
+four times the character sum on any scalar orbit.
+Summing over the $5^c$ row combinations leaves only zero syndromes.
+The file also proves that a positive residual bound forces
+a selected candidate, given the pointwise inequalities
+and the sum bound on the penalty. Here the syndrome
+is $Hy-uz$ and all terms in the bound are scaled by four.
+The identification of the packed calculation with the
+character sums, the geometric restrictions and the
+projection argument remain written proofs. The general
+affine equivalence was formalized in the ancillary
+files of \cite{Piv}. The unrestricted problem over
+$\F_5$ remains beyond this result.
+
+\section*{Contributions}
+Nazeeh Abdul-Hadi directed the investigation, specified the
+starting reductions at dimension fifteen and required
+independent checks and formal verification. OpenAI Codex
+developed the proofs, code and manuscript. Separate Codex
+sessions reviewed the arguments and replicated calculations
+within the project.
+
+\begin{thebibliography}{99}
+
+\bibitem{Small}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/a29bbe54b9e6418bc311226dcde9b7f8ef0c8af2/problems/27-alon-jaeger-tarsi/nowhere-zero.tex}{\emph{Nowhere-zero vectors and small hyperplane covers over the
+five-element field}}, preprint (2026), GitHub revision a29bbe5.
+
+\bibitem{Supports}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/a29bbe54b9e6418bc311226dcde9b7f8ef0c8af2/problems/27-alon-jaeger-tarsi/supports.tex}{\emph{Small supports and restricted grids in the Alon--Jaeger--Tarsi problem}},
+preprint (2026), GitHub revision a29bbe5.
+
+\bibitem{Seven}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/a29bbe54b9e6418bc311226dcde9b7f8ef0c8af2/problems/27-alon-jaeger-tarsi/seven.tex}{\emph{Nowhere-zero vectors over the seven-element field}},
+preprint (2026), GitHub revision a29bbe5.
+
+\bibitem{Proj}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/658881e1c970d18469790008ca68f40cd568d2c3/problems/27-alon-jaeger-tarsi/projections.tex}{\emph{Projections and nowhere-zero vectors over the five-element field}},
+preprint (2026), GitHub revision 658881e.
+
+\bibitem{AT}
+N.~Alon and M.~Tarsi,
+\href{https://doi.org/10.1007/BF02125351}{A nowhere-zero point in linear mappings},
+\emph{Combinatorica} \textbf{9} (1989), 393--395.
+
+\bibitem{Fibr}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/a1206ab25dda70f8c40eecdca4dd5c36f5c58830/problems/27-alon-jaeger-tarsi/fibres.tex}{\emph{Affine fibres and nowhere-zero vectors over the five-element field}},
+preprint (2026), GitHub revision a1206ab.
+
+\bibitem{Piv}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/7315b34e46a9c235e84f97a7670fb40328c67de2/problems/27-alon-jaeger-tarsi/pivots.tex}{\emph{Pivots, parity checks and nowhere-zero vectors over the five-element field}},
+preprint (2026), GitHub revision 7315b34.
+
+\bibitem{Res}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/a1384b40a91fc40f9519675340258092e5773a41/problems/27-alon-jaeger-tarsi/residues.tex}{\emph{Residues on triangles and quartic forms in the Alon--Jaeger--Tarsi problem}},
+preprint (2026), GitHub revision a1384b4.
+
+\bibitem{Oli}
+Oli Research,
+\href{https://github.com/skishore23/Oli-Research/blob/a9eeee107f576bb1c7bf2a5b3645434fc51fd72e/studies/alon-jaeger-tarsi-uniform/MANUSCRIPT.md}{\emph{Uniform exponential Alon--Jaeger--Tarsi bounds}},
+preprint (2026), GitHub revision a9eeee1.
+
+\bibitem{Coll}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/4736fad32d4b9b2e6759e91af1a408f7ac53ddd1/problems/27-alon-jaeger-tarsi/collisions.tex}{\emph{Collisions in projections and nowhere-zero vectors in
+dimension twenty-one}}, preprint (2026), GitHub revision 4736fad.
+
+\bibitem{Ed}
+J.~Edmonds, Matroid partition, in \emph{Mathematics of the Decision
+Sciences, Part I}, Lectures in Applied Mathematics, vol.~11,
+American Mathematical Society, 1968, 335--345.
+
+\bibitem{TCS}
+Y.~Luo, Z.~Liu, Y.~Yuan, Z.~Yang and A.~C.-C.~Yao,
+TCSExam: Evaluating frontier LLMs on the full range of TCS research,
+\href{https://arxiv.org/abs/2611.07962}{arXiv:2611.07962} (2026).
+
+\bibitem{NP}
+J.~Nagy and P.~P.~Pach,
+\href{https://doi.org/10.4171/JEMS/1640}{The Alon--Jaeger--Tarsi conjecture via group ring identities},
+\emph{J. Eur. Math. Soc.}, published online (2025).
+
+\bibitem{PW}
+Q.~Peng and P.~Wu,
+\href{https://doi.org/10.5281/zenodo.25056221}{\emph{The Alon--Jaeger--Tarsi conjecture for primes at least 37}},
+preprint (2026), doi:10.5281/zenodo.25056221.
+
+\bibitem{RSI}
+SII MathRSI Team,
+\href{https://github.com/lisresearchgroup/math-rsi/blob/8db0fda3c6357d7e6d132e1a67956b36a8d7ba2d/case-studies/ajt/paper.tex}{\emph{The Alon--Jaeger--Tarsi conjecture over the five-element
+field in dimensions ten through thirteen}}, preprint (2026),
+GitHub revision 8db0fda.
+
+\bibitem{WP}
+P.~Wu and Q.~Peng,
+\href{https://github.com/zxcipo753/alon-jaeger-tarsi-f7-independent-face-cohomology/blob/3fdc5c9445b754c335da6ae91cc9be8dd455ae05/main.tex}{\emph{Independent-face cohomology and the Alon--Jaeger--Tarsi
+conjecture over $\F_7$}}, preprint (2026), version 1.1.0,
+\href{https://doi.org/10.5281/zenodo.25404076}{doi:10.5281/zenodo.25404076}.
+
+\end{thebibliography}
+\end{document}

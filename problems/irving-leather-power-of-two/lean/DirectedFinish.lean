@@ -1,0 +1,120 @@
+import GateArithmetic
+
+/-! Integer, kernel-checked consequences of the four new certificate totals.
+The derivation of the totals and the imported antichain estimates is external.
+The last implication uses the same case distinctions as WindowFinish. -/
+namespace IrvingLeather.DirectedFinish
+open IrvingLeather.GateArithmetic
+set_option maxHeartbeats 1300000
+
+theorem ceilings :
+    59894800768261918689498 / (21 * scale) = 28521 ∧
+    59951290188727738328236 / (21 * scale) = 28548 ∧
+    59750197071926965605360 / (21 * scale) = 28452 ∧
+    59671530932213269047239 / (21 * scale) = 28415 := by decide
+
+theorem highest : charge 119 3041 28548 1583 = 433339 := by decide
+
+private theorem z53 {m z swaps : ℕ} (steps : z = 0 ∨ 8 + 2*z ≤ swaps)
+    (used : swaps ≤ m) (cap : m ≤ 115) : z ≤ 53 := by omega
+
+private theorem exactly116 {m : ℕ} (a : ¬ m ≤ 114) (b : m ≠ 115) (c : m ≤ 116) :
+    m = 116 := by omega
+
+private theorem z54 {m z swaps : ℕ} (steps : z = 0 ∨ 8 + 2*z ≤ swaps)
+    (used : swaps ≤ m) (cap : m ≤ 117) : z ≤ 54 := by omega
+
+private theorem z55 {m z swaps : ℕ} (steps : z = 0 ∨ 8 + 2*z ≤ swaps)
+    (used : swaps ≤ m) (cap : m = 119) (lo : ¬ z ≤ 53) (mid : z ≠ 54) : z = 55 := by
+  omega
+
+private theorem large54 {m z swaps : ℕ} (used : swaps ≤ m)
+    (needed : 8 + 2*z + 1 ≤ swaps) (cap : m ≤ 118) : z ≤ 54 := by omega
+
+private theorem large55 {m z swaps : ℕ} (used : swaps ≤ m)
+    (needed : 8 + 2*z + 1 ≤ swaps) (cap : m ≤ 120) : z ≤ 55 := by omega
+
+private theorem remaining {m : ℕ} (cap : m ≤ 120)
+    (a : ¬ m ≤ 116) (b : m ≠ 117) (c : m ≠ 118) (d : m ≠ 119) :
+    m = 120 := by omega
+
+private theorem high {z : ℕ} (hi : ¬ z ≤ 54) : 54 ≤ z := by omega
+private theorem high' {z : ℕ} (hi : ¬ z ≤ 55) : 55 ≤ z := by omega
+
+private theorem binary54 {m z : ℕ} (cap : m ≤ 119) (lo : 54 ≤ z) :
+    m ≤ 8+2*z+3 := by omega
+
+private theorem binary55 {m z : ℕ} (cap : m ≤ 120) (lo : 55 ≤ z) :
+    m ≤ 8+2*z+3 := by omega
+
+/-- Assemble the eight cases. With no full cut use z = f = 0 and
+large = false. For a nonempty chain, large records a step changing
+at least three swaps. -/
+theorem terminal (m z u v f swaps J : ℕ) (large : Bool)
+    (capacity : m ≤ 120)
+    (used : swaps ≤ m)
+    (steps : z = 0 ∨ 8 + 2*z ≤ swaps)
+    (extra : large = true → 8 + 2*z + 1 ≤ swaps)
+    (binary : large = false → 54 ≤ z → m ≤ 8+2*z+3 → J ≤ 195472 + 7*14432)
+    (p114 : m ≤ 114 → u ≤ 2943 ∧ v ≤ 28454)
+    (p115 : m = 115 → u ≤ 2944 ∧ v ≤ 27922)
+    (p116 : m = 116 → u ≤ 2972 ∧ v ≤ 28188)
+    (p117 : m = 117 → u ≤ 3003 ∧ v ≤ 28451)
+    (p118 : m = 118 → u ≤ 3022 ∧ v ≤ 28521)
+    (p119 : m = 119 → u ≤ 3041 ∧ v ≤ 28548)
+    (p120 : m = 120 → u ≤ 3044 ∧ v ≤ 28415)
+    (ps : m = 119 → swaps = m → u ≤ 3037 ∧ v ≤ 28452)
+    (c53 : z ≤ 53 → f ≤ 1547)
+    (c54 : z ≤ 54 → f ≤ 1588)
+    (c55 : z ≤ 55 → f ≤ 1638)
+    (e54 : z = 54 → large = true → f ≤ 1583)
+    (e55 : z = 55 → large = true → f ≤ 1613)
+    (bound : J ≤ charge m u v f) : J ≤ 433339 := by
+  have reg (lo : 54 ≤ z) (hi : m ≤ 8+2*z+3) (h : large = false) :
+      J ≤ 433339 := (binary h lo hi).trans (by decide)
+  by_cases r : m ≤ 114
+  · have g := z53 steps used (r.trans (by decide))
+    exact bound.trans ((charge_le r (p114 r).1 (p114 r).2 (c53 g)).trans (by decide))
+  by_cases s : m = 115
+  · have g := z53 steps used s.le
+    exact bound.trans ((charge_le s.le (p115 s).1 (p115 s).2 (c53 g)).trans (by decide))
+  by_cases a : m ≤ 116
+  · have g := z54 steps used (a.trans (by decide))
+    have h := p116 (exactly116 r s a)
+    exact bound.trans ((charge_le a h.1 h.2 (c54 g)).trans (by decide))
+  by_cases b : m = 117
+  · have g := z54 steps used b.le
+    exact bound.trans ((charge_le b.le (p117 b).1 (p117 b).2 (c54 g)).trans (by decide))
+  by_cases c : m = 118
+  · by_cases hi : z ≤ 54
+    · exact bound.trans ((charge_le c.le (p118 c).1 (p118 c).2 (c54 hi)).trans (by decide))
+    · cases hs : large with
+      | false => exact reg (high hi) (binary54 (c.le.trans (by decide)) (high hi)) hs
+      | true => exact (hi (large54 used (extra hs) c.le)).elim
+  by_cases d : m = 119
+  · obtain ⟨h,k⟩ := p119 d
+    by_cases lo : z ≤ 53
+    · exact bound.trans ((charge_le d.le h k (c53 lo)).trans (by decide))
+    cases hs : large with
+    | false =>
+      have q : 54 ≤ z := lt_of_not_ge lo
+      exact reg q (binary54 d.le q) hs
+    | true =>
+      by_cases r : z = 54
+      · exact bound.trans ((charge_le d.le h k (e54 r hs)).trans (by decide))
+      have zz := z55 steps used d lo r
+      have val := ps d (allSwaps m z swaps d zz (extra hs) used)
+      exact bound.trans ((charge_le d.le val.1 val.2 (e55 zz hs)).trans (by decide))
+  have e := remaining capacity a b c d
+  by_cases hi : z ≤ 55
+  · exact bound.trans ((charge_le e.le (p120 e).1 (p120 e).2 (c55 hi)).trans (by decide))
+  cases hs : large with
+  | false =>
+    have lo := high' hi
+    exact reg ((show 54 ≤ 55 by decide).trans lo) (binary55 capacity lo) hs
+  | true => exact (hi (large55 used (extra hs) capacity)).elim
+
+#print axioms ceilings
+#print axioms highest
+#print axioms terminal
+end IrvingLeather.DirectedFinish

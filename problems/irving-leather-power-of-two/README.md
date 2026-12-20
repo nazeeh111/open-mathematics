@@ -1,10 +1,47 @@
 # Irving–Leather maxima at powers of two
 
-> **20 December 2026.** [Jamar Johnson](https://github.com/alchemist2014/unrestricted-stable-matchings-8/blob/ccd0dd7662cf3cedb30f20b439616438bd6debb3/proof.md) proved **M(8) = 268**. Our [separate proof](changes/paper.pdf) also classifies the maximizers. At sixteen the [paper on nested windows](windows/paper.pdf) gives **195,472 ≤ M(16) ≤ 434,560** for complete strict preferences, using estimates of [Tohid Atashbar](https://github.com/tatashbar/cost-of-a-missing-stable-pair/tree/fd49202220486f0ab53c4bd7c5f66478db7ed565). The unrestricted maximum at sixteen and the general power-of-two conjecture remain open.
+> **Paused with partial results on 20 December 2026.** [Jamar Johnson](https://github.com/alchemist2014/unrestricted-stable-matchings-8/blob/ccd0dd7662cf3cedb30f20b439616438bd6debb3/proof.md) proved **M(8) = 268**. Our [separate proof](changes/paper.pdf) also classifies the maximizers. At sixteen the [consolidated paper](extensions/paper.pdf) gives **195,472 ≤ M(16) ≤ 433,339** for complete strict preferences, using estimates of [Tohid Atashbar](https://github.com/tatashbar/cost-of-a-missing-stable-pair/tree/fd49202220486f0ab53c4bd7c5f66478db7ed565). The unrestricted maximum at sixteen and the general power-of-two conjecture remain open.
 >
-> [Papers and certificates at the cited revision](https://github.com/nazeeh111/open-mathematics/tree/52a8342fd79a0db127cb029e62c76672959e15d6/problems/irving-leather-power-of-two) · [Lean scope](lean/README.md) · [How to cite](#cite)
+> [Papers and certificates at the cited revision](https://github.com/nazeeh111/open-mathematics/tree/0bdecb613786209ad40662e770ee0850a33dbf87/problems/irving-leather-power-of-two) · [Lean scope](lean/README.md) · [How to cite](#cite)
 
 The papers are unrefereed. The [Lean construction](lean/BinaryProfile.lean) gives the exact number of stable matchings in a strict example at every power of two. [Lean also proves](lean/ProfileUpper.lean) the unrestricted upper bound $M(n)\le(581/200)^n$. The sharper estimates below include mathematical arguments and finite calculations outside Lean.
+
+## Consolidated results and limits
+
+[Paper](extensions/paper.pdf) · [LaTeX](extensions/paper.tex) · [Self-contained submission archive](extensions/arxiv.tar.gz) · [Verification and attribution](extensions-verify.md)
+
+For $n=2^k$, write $I_n=a_k$, where $a_0=1$, $a_1=2$ and $a_{k+2}=3a_{k+1}^2-2a_k^4$. The goal is $M(n)=I_n$ over all complete strict profiles. The investigation is paused. The first unsettled power is sixteen.
+
+| Hypothesis | Result | Independent checks |
+|---|---|---|
+| All complete strict profiles at sixteen | $195472\le M(16)\le433339$ | [Directed extensions, two enumerations and integer multipliers](extensions-verify.md) |
+| A complete rotation sequence in full layers at sixteen | Maximum 195,472 with 2,373,632 equality classes under separate relabeling. With a missing stable pair the bounds are 170,737 to 190,111. | [Full-layer proof](layers/paper.pdf) · [LaTeX](layers/paper.tex) · [Archive](layers/arxiv.tar.gz) · [Replay](layers-verify.md) |
+| Binary orders of the groups, arbitrary internal rankings in every aligned block of eight, $n\ge8$ a power of two | Maximum $I_n$. A family omitting a pair has sharp maximum $I_n-D_n$, where $D_8=20$ and $D_{2s}=I_sD_s$. | [Group proof](groups/paper.pdf) · [LaTeX](groups/paper.tex) · [Archive](groups/arxiv.tar.gz) · [Replay](groups-verify.md) |
+
+The full-layer result includes complementary ranks, where the two ranks of each pair sum to seventeen. It permits cycles of arbitrary length. The group result also holds at 32 for orders of the four groups prescribed by any complete strict four-couple profile. At 64 it allows arbitrary eight-group profiles if the first choices are distinct on both sides within each eight-by-eight cell. That last requirement is unnecessary for binary group orders. In these group-order classes the three possible whole-family counts above the missing-pair threshold are $I_n-9D_n/10$, $I_n-7D_n/10$ and $I_n$.
+
+Deleting a single final swap at sixteen gives 190,112 assignments. The last layer is then incomplete, so the upper bound of 190,111 for full layers with a missing pair does not apply. The two shorter papers above are separate versions of parts of the consolidated paper. The consolidated version is the reference for all three results.
+
+**Rebuilding the paper.** The [source-only submission archive](extensions/arxiv.tar.gz) contains just `paper.tex`, with the bibliography included. From this problem directory, the following builds the manuscript in an empty directory.
+
+~~~sh
+set -eu
+paper=$(mktemp -d)
+tar -xzf extensions/arxiv.tar.gz -C "$paper"
+cmp extensions/paper.tex "$paper/paper.tex"
+(
+    cd "$paper"
+    export SOURCE_DATE_EPOCH=1797724800 FORCE_SOURCE_DATE=1
+    for pass in 1 2 3
+    do
+        pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error -recorder -file-line-error paper.tex
+    done
+)
+~~~
+
+Two clean TeX Live 2026 builds gave the same 46-page [PDF](extensions/paper.pdf), with SHA-256 `50a889d968634b92c168c5cdbbf0cc5fc73bf5216055434a9a47ec7b41511d27`. The last passes reported no warnings, missing characters, undefined references or box errors. All rendered pages were inspected. Byte equality across different TeX environments is not required. This package has not been submitted to arXiv.
+
+**Remaining obstruction.** The order comparisons used for full layers lose information when a participant sits out an intervening layer. No reduction of arbitrary rankings to a prescribed order of groups has been proved. In the unrestricted calculation the largest upper estimate comes from 119 rotations and a maximal chain of 54 changes of full cut, including a change of at least three swaps. The proof bounds several counts separately. It does not produce a history attaining those estimates. Even the bound on incomparable triples for 120 events is 28,415, compared with 17,592 in the binary history.
 
 ## Eight couples
 
@@ -48,7 +85,7 @@ The [antichain theorem](separators/paper.pdf) gives the sharp maximum 195,472 wh
 
 [LaTeX](separators/paper.tex) · [Submission archive](separators/arxiv.tar.gz) · [Corrected transfer, replay, Lean scope and credit](separators-verify.md)
 
-The [paper on nested windows](windows/paper.pdf) gives **195,472 ≤ M(16) ≤ 434,560** without restrictions on the rotations. On one participant’s line, count the events incomparable with a run of seven chosen exchanges. Even after raising each count to at least 16, the sum for nine overlapping runs is at most 191, or 190 for swaps. The proof tracks who returns from an outside partnership when the run is shortened. It improves the bound on triples at 119 events from 29,093 to 28,637. The unrestricted bound depends on the full-cut result below and on Atashbar’s computer-assisted inequalities.
+The earlier [paper on nested windows](windows/paper.pdf) gave **195,472 ≤ M(16) ≤ 434,560** without restrictions on the rotations. On one participant’s line, count the events incomparable with a run of seven chosen exchanges. Even after raising each count to at least 16, the sum for nine overlapping runs is at most 191, or 190 for swaps. The proof tracks who returns from an outside partnership when the run is shortened. It improves the bound on triples at 119 events from 29,093 to 28,637. The unrestricted bound depends on the full-cut result below and on Atashbar’s computer-assisted inequalities.
 
 [LaTeX](windows/paper.tex) · [Submission archive](windows/arxiv.tar.gz) · [Search coverage, exact arithmetic, Lean scope and credit](windows-verify.md)
 
@@ -128,7 +165,19 @@ For the recursively split class with crossing layers use
 }
 ```
 
-For the current unrestricted estimate at sixteen use
+For the consolidated results and the unrestricted estimate at sixteen use
+
+~~~bibtex
+@misc{AbdulHadi2026Powers,
+  author       = {Nazeeh Abdul-Hadi},
+  title        = {Stable matchings at powers of two and an upper bound at order sixteen},
+  year         = {2026},
+  howpublished = {Unrefereed preprint, GitHub repository nazeeh111/open-mathematics, commit 0bdecb613786209ad40662e770ee0850a33dbf87},
+  url          = {https://github.com/nazeeh111/open-mathematics/blob/0bdecb613786209ad40662e770ee0850a33dbf87/problems/irving-leather-power-of-two/extensions/paper.pdf}
+}
+~~~
+
+For the earlier seven-event estimates use
 
 ```bibtex
 @misc{AbdulHadi2026NestedWindows,
