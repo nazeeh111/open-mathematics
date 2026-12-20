@@ -192,5 +192,7 @@ if __name__ == "__main__":
            " ≤ (chance p S E)^(j+1)", TYPE_ERROR)
     reject("FirstAcceptance.lean", "≤ ((L : ℚ)^q)^j",
            "< ((L : ℚ)^q)^j", TYPE_ERROR)
+    reject("FirstAcceptance.lean", "a ≤ i → i < b → w i = 0",
+           "a ≤ i → i ≤ b → w i = 0", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))

@@ -1,3 +1,4 @@
+import Direct.FirstMinor
 import Direct.FirstAlgebra
 import Direct.FirstFill
 import Direct.FirstDecoder
@@ -77,6 +78,13 @@ theorem obstruction (X : Finset (Word q Q)) (A : Word q Q → Point n)
     (X.card : ℚ)^j * ((p^d)^j * (α - (1/2 : ℚ)^n*r - k*β)^q) ≤ ((L : ℚ)^q)^j :=
   tolerant X A C F lo hi mass jp size len signal budget err leak safe
 
+theorem intervals {K : Type} [Field K] (a b : ℕ) (w : ℕ → K) (le : a ≤ b)
+    (vanish : ∀ s, s < b-a →
+       Minor.row (fun i => (-1:K)^Minor.digitCount i) s a b w = 0) :
+    ∀ i, a ≤ i → i < b → w i = 0 :=
+  Minor.signed_interval a b w le vanish
+
+#print axioms intervals
 #print axioms dimensions
 #print axioms signed
 #print axioms polynomial
