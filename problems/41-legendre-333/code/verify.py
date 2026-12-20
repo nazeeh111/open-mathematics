@@ -323,6 +323,8 @@ def verify():
     weight_classes.verify()
     import disagreement_actions
     disagreement_actions.verify()
+    import check_disagreement_four
+    check_disagreement_four.verify()
     import residue_five
     residue_five.verify()
     import column_phases

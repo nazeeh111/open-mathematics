@@ -9,7 +9,7 @@ with assertions enabled. A C++17 compiler with the GCC or Clang builtins
 for bit counts and trailing zeros is needed for the exhaustive searches.
 The certificate checks use Python's standard library. For the searches use
 a 64-bit environment with GCC or Clang supporting 128-bit integers. They
-use exact or outward-bounded arithmetic for the exclusions. The external
+use exact or outward-bounded arithmetic for the exclusions. The exhaustive primitive norm check uses PARI/GP. The external
 DRAT replay and Lean build have their own requirements below.
 
 ## Start with the certificates
@@ -98,6 +98,7 @@ mixed and skew tests automatically request the catalogue.
 | `--one-sign` | Regenerate the 29 short words and compare both sign programs on all 202 blocks of supplied projection tuples |
 | `--one-affine` | Recover the cases with different centers from the length-37 catalogue and rerun all 16 mixed projection searches |
 | `--one-moving` | Reconstruct the 4,691 additional projection records, including all retained valuation choices |
+| `--one-divisors` | Reconstruct every surviving sign label and prove the asserted prime factorizations and local tests |
 | `--lag-reflections` | Rebuild both lists and joins for additional lag reflections under a common order-three action, including the earlier tests on which the cover depends |
 | `--orthogonal`, `--extra` | The reflection on the coordinate modulo nine paired with order three, with `--extra` including the first calculation |
 | `--skew`, `--choices` | Skew words and the supplementary small-pattern tests |
@@ -383,6 +384,16 @@ with the archive. The reflection hypothesis concerns the set of positions
 where the two signs differ in a given alignment. Neither sign word is
 assumed to have that reflection.
 
+The eighth group uses 27 free bits and two central bits forced
+by the order-three and order-nine evaluations. The two public
+implementations gave identical counts for every one of the
+2,048 new intervals. Of 5,334,832 sign assignments, 300,656 had
+both sums one. Direct comparisons at the cyclic lags rejected all
+of them. A [separate calculation](code/check_disagreement_four.py)
+uses three field entries in the field of size 512 to reconstruct all
+2,048 interval counts through the inversion step. It also solves the
+sign systems directly in intervals 1965 and 2047, indexed from zero.
+
 ## Additional lag reflections
 
 The [short checker](code/lag_reflections.py) reads the 11,113 projected
@@ -440,3 +451,26 @@ coordinate is ignored in mixed cases. Reopening 26,578 preliminary
 negatives changed 62 intermediate records and left the final alternatives
 unchanged. Use [the stage counts and hashes](evidence/one-moving.json)
 to compare a fresh run.
+
+## Divisors of the primitive norms
+
+The initial tests in the section on primitive norms leave 228,960 assignments.
+The default check validates the file identities, number of entries and
+subtotals. Run `--one-divisors` for the arithmetic replay. The code
+computes the three-conjugate product for each sign assignment and takes
+a six-dimensional determinant. It proves primality with PARI/GP
+`isprime` on the supplied bases and the remaining quotients. Use
+`gp` on the search path or set `LP333_LIBPARI` to the path of a
+local PARI shared library. Set `LP333_LIBGMP` if the library needs
+an explicit GMP preload. The library option was tested with PARI 2.19.1.
+
+The files `one-factors-f0.txt` through `one-factors-f5.txt` use the
+six rows of the first list in the sign calculation. The files with
+`m` in place of `f` use the corresponding rows of the second list.
+In increasing order of the pair (projection index, trit code), a
+minus sign indicates a nonpositive norm. An exclamation mark followed
+by a prime records a single local contradiction. Otherwise each line
+lists all factors in increasing order with one copy of the largest
+omitted. A dot denotes the empty list. Checkpoints cover 500 labels
+at a time with a possibly shorter last block. The [index](evidence/one-divisors.json)
+records the hashes, label counts and four outcomes.

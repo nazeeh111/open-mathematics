@@ -13,7 +13,7 @@ if not __debug__:
     raise SystemExit('Assertions are required.')
 
 E=Path(__file__).resolve().parents[1]/'evidence'
-BOOK='8314da85e0ff3059cd11b11077a14833139d89d018ec313259f5df4d932ffb9d'
+BOOK='70776f21c3623555c37bd05f90787c7482958abea7d22b55d0e1a8a5b44b6807'
 LIMIT=(22,20,20,19,17,17,20,27)
 DIV=(3,9,37,111,333)
 U=tuple(i for i in range(1,333) if gcd(i,333)==1)
@@ -115,9 +115,16 @@ def verify(state=None,subset=None):
     data=(E/'disagreement-actions.json').read_bytes()
     assert sha256(data).hexdigest()==BOOK
     tables=json.loads(data)
-    assert len(tables)==7
+    assert len(tables)==8
+    paper=E.parent/'paper/disagreement-actions.tex'
+    if not paper.exists():paper=E.parent.parent/'disagreement-actions.tex'
+    lines=paper.read_text().splitlines()
     for i,t in enumerate(tables):
-        print('Disagreement actions',i,report(t,i),flush=True)
+        v=report(t,i)
+        a,b,c,d,e,r,z,k,u,l=v
+        row='$'+str(i)+'$&'+'&'.join(map(str,[a,a-b,a-b-c,r,k,u]))
+        assert lines.count(row+('\\\\'if i!=7 else ''))==1
+        print('Disagreement actions',i,v,flush=True)
         if state is None:continue
         for j,row in enumerate(t):
             if subset is not None and (i,j) not in subset:continue

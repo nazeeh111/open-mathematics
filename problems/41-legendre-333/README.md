@@ -56,6 +56,10 @@ Several conclusions hold even when both groups are trivial.
   [exclusion of five](paper/residue-five.tex) compares 18,020,625,810
   individual rows in six lists before the Fourier test.
 
+- If the disagreement set admits a reflection in any alignment,
+  its [affine multiplier group](paper/disagreement-actions.tex) has
+  order at most 18 and each element has order at most six. This
+  restriction does not require either sign word to admit a reflection.
 - The Hamming distance in either orientation and every relative shift
   lies between **8 and 326**. Neither Fourier coefficient vanishes
   at a nonprincipal character. A rational multiple of $\pi$ as the
@@ -197,7 +201,10 @@ OpenAI Codex developed the arguments, search programs, certificates,
 Lean files and manuscript for this investigation. Separate fresh-context
 Codex reviews checked selected arguments and computations. One supplied
 the shorter alignment test using 1,331 rotations and integer
-autocorrelation inequalities. These checks are internal to the project.
+autocorrelation inequalities. Another review reconstructed all 2,048 counts
+for the last disagreement action using a finite field of size 512 and
+supplied the independent sign test on two intervals. These checks
+are internal to the project.
 The [references and acknowledgments](paper/references.tex) distinguish
 prior mathematical results and searches, including the contributors to
 the original multiplier exclusions.
