@@ -103,4 +103,14 @@ theorem independent (i : I) (t : DT I) (no : avoids i t)
       have off : toggle i x j = x j := Function.update_of_ne (Ne.symm no.1) _ _
       rw [stake,stake,off,ih r no.2.2,ih l no.2.1]
 
+/-- Record these reductions in the defining module. This also shares
+Lean's generated equations across all consumers in kernel replay. -/
+theorem charge_agrees (b : Bool) : fee b b = 1 := by
+  simp [fee]
+
+omit [DecidableEq I] in
+theorem fresh_literal (i : I) (b : Bool) :
+    fresh (UniformBarrier.Tree.ask i (.leaf b) (.leaf (!b))) := by
+  simp [fresh,avoids]
+
 end Direct.Fan

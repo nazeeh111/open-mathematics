@@ -529,6 +529,8 @@ private def directTargets : List Name := [
   `Direct.Fan.stake_bad,
   `Direct.Fan.twice,
   `Direct.Fan.independent,
+  `Direct.Fan.charge_agrees,
+  `Direct.Fan.fresh_literal,
   `Direct.Fan.finite_safe,
   `Direct.Fan.scalar,
   `Direct.Fan.head_test,
