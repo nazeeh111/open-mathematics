@@ -15,7 +15,7 @@ The [supplementary Lean proof](lean/PhysicalClassification.lean) states recognit
 
 [Verification note](two-rows.pdf) · [Lean statements and reproduction](two-rows.md) · [Source package](two-rows-arxiv.tar.gz)
 
-The Demaine–Morgan algorithm is polynomial for two rows. The Lean development now uses a common physical language at both heights. It verifies the local ray scan and finite tabulation for supplied regions. The map-to-region correspondence and one-tape time bound for two rows remain to be formalized.
+The Demaine–Morgan algorithm is polynomial for two rows. The Lean development now uses a common physical language at both heights. It verifies the greedy ray scan, the physical endpoint representation, and deterministic polynomial-time one-tape evaluation for tables specified by fixed bounded expressions. A [checked stack for ENWS](lean/ENWS.lean) corrects the width-five example in the thesis. The [candidate interval recurrence](lean/BoundaryParser.lean) reads the physical bits and has a verified polynomial clock. The [missing statement](lean/BoundaryTarget.lean) is its equivalence to physical foldability on all well-formed inputs.
 
 ## What the two seams transmit
 

@@ -55,6 +55,22 @@ python3 length164/replay.py --work "$work" --stage controls
 
 The controls build the native sources. They compare selected intervals with full scalar elimination, include known positive mask outputs in both traversals for each balanced orientation, and exercise the regular second-mask exception. A positive mask control still fails the subsequent sign tests.
 
+## Repeat the 18 high-multiplicity cases separately
+
+The [targeted comparison](compare_high.py) permits a fresh check of all 138 high intervals without waiting for the two full balanced traversals. From the problem directory, start with a separate work directory. The last two commands add optional samples of the first mixed interval in each orientation.
+
+~~~sh
+set -eu
+mkdir -p .run
+work=$(mktemp -d .run/high164.XXXXXX)
+python3 -Bu length164/replay.py --stage high --threads 5 --work "$work"
+python3 -B length164/compare_high.py "$work"
+python3 -Bu length164/vector_run.py "$work/mixed" "$work/bin/mixed" 3 --first 0 --stop 1 --threads 6
+python3 -B length164/compare_high.py "$work" --mixed-samples
+~~~
+
+The comparison checks the local build hashes, every interval statistic, and the full list of raw output rows in each interval against the archive. The high intervals visit 8,583,643,134 masks and emit 8,472 raw rows. These include regular cases removed before the 2,332 sign tests. Each mixed sample covers $2^{25}$ prefixes and emits no rows. The full archive replay checks the partner equations and the regular reductions.
+
 ## Recompute all intervals
 
 Use a 64-bit C++17 compiler supporting unsigned 128-bit integers and 128-bit vector operations. The original computations used Apple Clang on arm64 with the compact vector eliminations. The jobs are CPU searches. No GPU or external solver is required. The following is the expensive part of reproduction.

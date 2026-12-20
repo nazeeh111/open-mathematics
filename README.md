@@ -73,6 +73,8 @@ The [complementary-divisor theorem](problems/10-golay-pairs/energy170/energy170.
 
 The [rotation theorem](problems/10-golay-pairs/rotations/rotations.pdf) classifies all lengths attainable with exactly two exceptional parameters. At every length $85\cdot2^a$ the [two-pole argument](problems/10-golay-pairs/threepoles/threepoles.pdf) raises the required number of parameters with odd factors in their denominators to **four**. Some denominator contains a prime outside the length. [Checks and Lean scope](problems/10-golay-pairs/threepoles/)
 
+At 170 the [denominator bound](problems/10-golay-pairs/poles170/poles170.pdf) is **six**. The last two products, each with factors of weights five and seventeen, fail the required counts modulo seventeen. [Reproduction, independent checks and formal scope](problems/10-golay-pairs/poles170/)
+
 The [rank criterion](problems/10-golay-pairs/modthree/modthree.pdf) recovers two shorter binary pairs from a matrix of rank at most three over an odd field. At 170, at least eleven rotation parameters must remain nonzero modulo three.
 
 The [prefix Gram criterion](problems/10-golay-pairs/prefix/prefix.pdf) gives descent by 10, 20, 26 or 40 from a primitive reciprocal filter of effective degree at most 16. At 170, each orientation requires both effective degrees to reach 17 and at least one ordinary degree to reach 19. Two searches agree on [all 87 groups](problems/10-golay-pairs/prefix/records/pade.txt).
@@ -155,6 +157,10 @@ Earlier work gives a [counterexample to greedy size bounds and a learner paramet
 </details>
 
 [Ádám’s conjecture for tournaments](problems/adams-tournaments/) remains open. **Cycle descent holds through order thirteen.** The [classification](problems/adams-tournaments/thirteen.pdf) finds exactly nine failures of the arbitrary eligible choice in the new nonregular case. All are nonprime, and maximizing the head outdegree among the eligible choices works in every case. [Source and checks](problems/adams-tournaments/thirteen-arxiv.tar.gz) · [Census](problems/adams-tournaments/thirteen.md) · [Prime obstruction to the arbitrary choice at fourteen](problems/adams-tournaments/fourteen-mark.txt)
+
+In a strong counterexample, [every directed cut](problems/adams-tournaments/terminal-cuts.pdf) with both shores of size at least three has at least eight arcs in each direction. A three-vertex separator would have to leave first and last strong components of order at least eight each. [Source and checks](problems/adams-tournaments/terminal-cuts-arxiv.tar.gz) · [Finite searches and examples](problems/adams-tournaments/terminal-cuts.md)
+
+The [score-order reduction](problems/adams-tournaments/sparse.pdf) bounds the largest rank increase along an arc of a strong counterexample by $O_\epsilon(\operatorname{pw}(T)^{1+\epsilon})$ for every $\epsilon>0$, where $\operatorname{pw}$ is directed pathwidth. It also locates decreasing arcs at a specified vertex on an infinite prime family. [LaTeX and tests](problems/adams-tournaments/sparse-arxiv.tar.gz) · [Verification](problems/adams-tournaments/sparse.md)
 
 In any order of a counterexample, a [backward span](problems/adams-tournaments/span.pdf) has length at most $d\exp(O(\sqrt{\log(2d)}))$ if at most $d$ backward arcs meeting it are incident to any vertex. In particular the maximum upward score gap is $O_\delta(w^{1+\delta})$ for every $\delta>0$ in terms of degreewidth $w$. [Source and checks](problems/adams-tournaments/span-arxiv.tar.gz) · [Verification](problems/adams-tournaments/span.md)
 

@@ -1,3 +1,4 @@
+import Sparse
 import Selection
 import Span
 import BalanceSigns
@@ -129,3 +130,9 @@ example {n : ℕ} (adj : Fin n → Fin n → Prop)
 #print axioms Adam.Marked.out_sum
 #print axioms Adam.Marked.choose_head
 #print axioms Adam.Marked.heavier
+#print axioms Adam.Sparse.exchanges
+#print axioms Adam.Sparse.exchange_test
+#print axioms Adam.Sparse.Cuts.all_eleven
+#print axioms Adam.Sparse.Cuts.choose
+#print axioms Adam.Sparse.iterate_ratio
+#print axioms Adam.Sparse.descent
