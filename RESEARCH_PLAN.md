@@ -18,7 +18,7 @@ The index covers 41 numbered questions and four unnumbered questions. [20 · Res
 | [02](#m02) | Binary avoidability of ABCDADC.CDADCBA | [Resolved · index 2](problems/02-formula-avoidability/) |
 | [03](#m03) | Five-cut tangram avoidance | [Resolved · t(5) = 5](problems/03-five-cut-tangrams/) |
 | [05](#m05) | The 2n−2 state-avoidance bound | [Disproved · superlinear state avoidance](problems/05-state-avoidance/) |
-| [06](#m06) | Extremal total H1 persistence | `problems/06-extremal-persistence` |
+| [06](#m06) | Extremal total H1 persistence | [Counterexample · 520 versus 519 on 12 vertices](problems/06-extremal-persistence/) |
 | [08](#m08) | Order of the universal four-involution group | [Resolved in preprint · order $2^{268}$](problems/08-universal-involution-group/) |
 | [09](#m09) | Complexity of 3×n map folding | [Resolved · NP-complete](problems/09-map-folding/) |
 | [10](#m10) | A new binary aperiodic Golay length | [Finite result · classified through 169](problems/10-golay-pairs/) |
