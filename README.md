@@ -10,7 +10,7 @@ Public repository for open research in mathematics.
 - [21 · Hebbian learning stability](RESEARCH_PLAN.md#m21)
 - [22 · Multi-unit prophet inequality](RESEARCH_PLAN.md#m22) · [Partial result in open PR #1](https://github.com/nazeeh111/open-mathematics/pull/1)
 - [28 · Catch-Up optimal draw](RESEARCH_PLAN.md#m28)
-- [30 · Latin-square imbalance at orders 1 modulo 3](RESEARCH_PLAN.md#m30) · [Partial results](problems/30-latin-square-imbalance/) · [Prescribed row distances](problems/30-latin-square-imbalance/intervals/) · [Column rotations](problems/30-latin-square-imbalance/rotations/) · [Four folded blocks](problems/30-latin-square-imbalance/halves/) · [Independent shifts](problems/30-latin-square-imbalance/independent/) · [Dirichlet inversion](problems/30-latin-square-imbalance/rational/)
+- [30 · Latin-square imbalance at orders 1 modulo 3](RESEARCH_PLAN.md#m30) · [Partial results](problems/30-latin-square-imbalance/) · [Prescribed row distances](problems/30-latin-square-imbalance/intervals/) · [Column rotations](problems/30-latin-square-imbalance/rotations/) · [Four folded blocks](problems/30-latin-square-imbalance/halves/) · [Independent shifts](problems/30-latin-square-imbalance/independent/) · [Dirichlet inversion](problems/30-latin-square-imbalance/rational/) · [Equidistant sets](problems/30-latin-square-imbalance/phases/)
 - [32 · Morley tetrahedra with four equal cross edges](RESEARCH_PLAN.md#m32)
 - [33 · Four-color bound for 2-homogeneous cubic graphs](RESEARCH_PLAN.md#m33)
 - [34 · Vertex deletion and 1-isolation in triangle-free cubic graphs](RESEARCH_PLAN.md#m34)
@@ -145,6 +145,8 @@ Earlier results cover two transitive parts, deletion of four vertices, and cycli
 [Uniform row distances at prime-minus-one orders](problems/30-latin-square-imbalance/smoothing/) gives one cyclic Latin square with maximum absolute error $o(n)$ and total imbalance at most $n^{2+o(1)}$ when $n+1$ is prime. A lower bound for small changes to the starting Williams design explains why the construction still misses exact attainment.
 
 [Approximate Dirichlet inversion and distances in Latin squares](problems/30-latin-square-imbalance/rational/) improves that maximum error to $n\exp(-\log n/(\log\log n)^C)$ with $I(L)\le n^{2+o(1)}$ for the same square. This is $o(n/(\log n)^a)$ for every fixed $a$. The proof also shows that the maximum error of this construction still grows at least as $n^{1-o(1)}$.
+
+[Row distances in Latin squares and equidistant sets on a torus](problems/30-latin-square-imbalance/phases/) gives maximum error $O(n)$ for $n=(3p-1)/2$ at every odd prime $p$. A prefix-count identity proves that the imbalance in this construction still has order $n^3$. The associated equidistant sets in dimension $k$ have a sharp asymptotic upper ratio of size to dimension of $\pi^2/3$.
 
 [Changing the first column](problems/30-latin-square-imbalance/rotations/) proves that no three consecutive column rotations of any Latin square attain the bound at eligible orders $n\ge7$. This result is verified in Lean 4. The paper bounds the number of attaining rotations by $n/2+O(\sqrt n)$ in general and by $o(n)$ for tables developed over finite abelian groups.
 

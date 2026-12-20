@@ -29,6 +29,8 @@ Deleting one row and symbol from a perfectly balanced table and repairing the re
 
 [Approximate Dirichlet inversion and distances in Latin squares](rational/rational.pdf) improves the maximum error at those orders to $n\exp(-\log n/(\log\log n)^C)$ with $I(L)\le n^{2+o(1)}$ for the same square. A converse for rank changes on arithmetic progressions proves that these squares still have at least one error of size $p^{1-o(1)}$ and cannot give equality for sufficiently large eligible orders. [LaTeX, source bundle, tests and partial Lean verification](rational/)
 
+[Row distances in Latin squares and equidistant sets on a torus](phases/phases.pdf) proves $E_{\max}=O(n)$ at all orders $n=(3p-1)/2$ for odd primes $p$ and gives further families by adding several rows simultaneously. For a fixed number $g>1$ of groups and $s=o(\sqrt n)$ additions, the constructed squares have $I\ge((g-1)/(3g)-o(1))n^3$. The paper also gives two squares differing in only two rows with asymptotically equal total imbalance and maximum errors of orders at most $n$ and at least a constant times $n^2$, respectively. [Proofs, source bundle, computations and partial Lean verification](phases/)
+
 ## Changing the first column
 
 [Changing the first column in Latin squares of minimum imbalance](rotations/rotations.pdf) proves that no three consecutive column rotations can all attain at any eligible order $n\ge7$. [Lean 4 checks this claim](rotations/lean/SmallOrders.lean), including orders 7 and 10. The paper gives an upper bound of $n/2+O(\sqrt n)$ on the number of attaining rotations in every Latin square, and $o(n)$ for tables developed over finite abelian groups. These bounds allow a square to attain at a single rotation. [Source archive, verification and credits](rotations/)
