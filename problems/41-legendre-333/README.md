@@ -4,7 +4,7 @@
 the sufficiency of compression tests. There is no claimed Legendre pair of
 length 333 and no unrestricted nonexistence proof.
 
-[Preprint](paper.pdf) · [arXiv source and certificates](arxiv.tar.gz) ·
+[Manuscript source](paper/paper.tex) · [Certificates](evidence/) ·
 [Verification guide](verification.md) · [Lean scope](lean/README.md) ·
 [Research index](../../RESEARCH_PLAN.md#m41)
 
@@ -187,7 +187,7 @@ The [references and acknowledgments](paper/references.tex) distinguish
 prior mathematical results and searches, including the contributors to
 the original multiplier exclusions.
 
-This is a partial preprint. The source archive contains the manuscript
-and its supporting code and data. The proof of the individual group
+This is a partial preprint. This research checkpoint contains the manuscript sources,
+proofs, code and data. Integration and checks are continuing. The proof of the individual group
 bound uses mathematical arguments and finite computations beyond the
 [formalized subset](lean/README.md).
