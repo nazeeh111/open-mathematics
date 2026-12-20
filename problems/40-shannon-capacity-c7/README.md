@@ -166,7 +166,7 @@ For Hermitian weighted adjacency matrices whose entries depend only on the diffe
 
 [Paper](pencils/main.pdf) · [LaTeX](pencils/main.tex) · [Source archive](pencils/arxiv.tar.gz) · [Checks](pencils/)
 
-For $H_j=H_{j-1}\otimes B+I\otimes A_j$ with fixed $B$ we determine the optimum asymptotic inertia bound in terms of sums of powers of singular values. The hollow additive matrices $A_j$ can depend on the position and the terminal length. Single letters give 4 on the seven-cycle. Allowing any fixed block size gives an infimum of $7/2$ per letter. These are restrictions on the method. The proof leaves arbitrary weighted adjacency matrices on the strong powers open.
+For $H_j=H_{j-1}\otimes B_j+I\otimes A_j$ we determine the optimal rate of the inertia bound with a fixed leading matrix. [Theorem 1.3](pencils/main.tex) allows the leading matrix and the hollow increment to change at every step and terminal length. On the seven-cycle the optimum is 4 on single letters, even for varying unit-diagonal coefficients with arbitrarily large edge weights. Over fixed block sizes the infimum is $7/2$ per letter with fixed coefficients or the stated uniform norm bound. Both exceed Lovász’s bound. Unrestricted inertia bounds remain open.
 
 ## Tensor powers on constant-composition codes
 

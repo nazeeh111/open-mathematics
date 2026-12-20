@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Small exact tests for the pencil and determinant proofs. No external packages."""
 
 from fractions import Fraction as F
@@ -40,7 +39,11 @@ def inertia(a):
 def extend(h, b, a):
     n, m = len(h), len(b)
     return [
-        [h[i][j] * b[u][v] + (a[u][v] if i == j else 0) for j in range(n) for v in range(m)]
+        [
+            h[i][j] * b[u][v] + (a[u][v] if i == j else 0)
+            for j in range(n)
+            for v in range(m)
+        ]
         for i in range(n)
         for u in range(m)
     ]
@@ -143,10 +146,11 @@ def blocks():
         rows = [i for i in range(n) for _ in range(rng.randint(1, 3))]
         cols = [i for i in range(n) for _ in range(rng.randint(1, 3))]
         x = [
-            [rng.randint(-3, 3) if (i - j) % n in (0, 1, n - 1) else 0 for j in cols] for i in rows
+            [rng.randint(-3, 3) if (i - j) % n in (0, 1, n - 1) else 0 for j in cols]
+            for i in rows
         ]
 
-        def part(rs, cs):
+        def part(rs, cs, rows=rows, cols=cols, x=x, t=t):
             return determinant(
                 [
                     [z for z, j in zip(row, cols, strict=True) if j in cs]
@@ -170,10 +174,170 @@ def blocks():
         cases += 1
     # A chord making a triangle can break the cycle inequality.
     assert determinant([[1, 1, 1]] * 3, 100) ** 2 < determinant([[1]], 100) ** 3
-    print("rectangular determinant tests", cases, "and forbidden chord control verified")
+    print(
+        "rectangular determinant tests", cases, "and forbidden chord control verified"
+    )
+
+
+def varying():
+    """Normalize changing signs and compare directly with the full matrix."""
+    trials = [
+        [(2, 3, 1), (-3, 0, 0), (1, 600, -1200), (-2, -2, 5)],
+        [(-2, 3, -2), (5, -9000, 37), (-1, 1, -3), (-2, 0, 0)],
+        [(1, -1, 3), (-2, 876, 8), (-1, -733, 27), (2, 2, 1)],
+    ]
+    for trial in trials:
+        h = [[0]]
+        for b, u, t in trial:
+            h = extend(h, [[b, b * u], [b * u, b]], [[0, t], [t, 0]])
+        neg, zero, pos = inertia(h)
+        for target, want in ((-1, neg), (1, pos)):
+            sign = target
+            shifts = []
+            for b, _, t in reversed(trial):
+                shifts.append(sign * t)
+                if b < 0:
+                    sign = -sign
+            scale = 1
+            paths = [F(0)]
+            for (b, u, _), t in zip(trial, reversed(shifts), strict=True):
+                scale *= abs(b)
+                shift = F(t, scale)
+                paths = [y + z for y in paths for z in (u * y + shift, -u * y - shift)]
+            assert sum(x > 0 for x in paths) == want
+            assert sum(x == 0 for x in paths) == zero
+    print("varying pencils", len(trials), "both terminal signs verified")
+
+
+def orders():
+    """Two interleaved spectra, with the large step normalized using P = I."""
+    from itertools import combinations
+
+    def next_pair(x, large, j):
+        # E is hollow and nonconstant at the bounded steps.
+        base = F(3, 4) * x
+        if large:
+            a = 512 * (base + F(j + 1, 8))
+        else:
+            a = 2 * base + F((-1) ** (j // 2), 1)
+        return sorted((base + a, base - a), reverse=True)
+
+    total = 0
+    for big in combinations(range(8), 4):
+        small = [i for i in range(8) if i not in big]
+        addresses = set()
+        for bneg, sneg in product(combinations(big, 2), combinations(small, 2)):
+            y = F(32768)
+            steps = []
+            for j in range(8):
+                assert abs(y) > 10
+                i = int(j in bneg + sneg)
+                pos = i if y > 0 else 1 - i
+                steps.append(pos)
+                z = next_pair(y, j in big, j)[pos]
+                assert (y * z < 0) == (i == 1)
+                y = z
+            assert y > 32768
+            addresses.add(tuple(steps))
+        assert len(addresses) == 36
+        total += len(addresses)
+    assert total == 2520
+    print("interleaved signed paths", total)
+
+
+def large_edges():
+    """Test compression and a noncommuting bounded remainder by congruence."""
+    rng = Random(2512)
+    tested = 0
+    for m in (5, 7, 9, 11, 13):
+        for ix in range(4):
+            c = [[F(1 + i % 3 if i == j else 0) for j in range(m)] for i in range(m)]
+            p = [row[:] for row in c]
+            p[1][2] = p[2][1] = F(1, 3)
+            for i in range(m):
+                j = (i + 1) % m
+                edge = (
+                    F(rng.randrange(-30, 31), 7)
+                    if i
+                    else F((-1) ** ix * 10 ** (ix + 5))
+                )
+                c[i][j] = c[j][i] = edge
+            assert inertia(p) == (0, 0, m)
+            assert c[0][1] * p[1][2] != 0
+            sq = [
+                [
+                    sum(c[i][k] * c[k][j] for k in range(m)) - int(i == j)
+                    for j in range(m)
+                ]
+                for i in range(m)
+            ]
+            # At least (m+1)/2 singular values are at least one.
+            assert m - inertia(sq)[0] >= (m + 1) // 2
+            for x in [F(-5), F(-1, 4), F(0), F(3, 7), F(8)]:
+                # u=1. Test the lower bound on the largest child at
+                # the peak and the uniform lower bound away from it.
+                z = max(-3 * m, m * x if x > 0 else 1 if x >= -F(1, 4) else -3 * m)
+                h = [
+                    [(x + 1) * c[i][j] - p[i][j] - z * int(i == j) for j in range(m)]
+                    for i in range(m)
+                ]
+                assert inertia(h)[0] < m
+                tested += 1
+    print("large-edge comparisons", tested)
+
+
+def cancellation():
+    """A negative subtree stays fixed. Multiplicity at the frozen value matters."""
+    from collections import Counter
+
+    # Q swaps three disjoint pairs and vanishes on the remaining vertex.
+    # The pencil is x I + T (x+h) Q.  Check the full count recurrence,
+    # including both signed rescalings of an array of nine steps.
+    counts = Counter({0: 1})
+    for j in range(1, 10):
+        t = 10 ** (j + 2)
+        h = 1 if j == 1 else 1000
+        nxt = Counter()
+        for x, weight in counts.items():
+            nxt[x] += weight
+            nxt[x + t * (x + h)] += 3 * weight
+            nxt[x - t * (x + h)] += 3 * weight
+        counts = nxt
+        factor = 7 ** (j - 1)
+        yes = sum(n for x, n in counts.items() if x > 0)
+        no = sum(n for x, n in counts.items() if x < 0)
+        assert (yes, counts[0], no) == (2 * factor + 1, 1, 5 * factor - 2)
+        assert counts[-1000] == 3 * factor
+    for end in (-1, 1):
+        raw = Counter({0: 1})
+        sign = end
+        signed = []
+        for j in range(9, 0, -1):
+            signed.append(sign)
+            sign *= (-1) ** j
+        product_scale = 1
+        for j, sign in enumerate(reversed(signed), 1):
+            scale = (-10) ** j
+            product_scale *= abs(scale)
+            t = 10 ** (j + 2)
+            h = 1 if j == 1 else 1000
+            a = sign * product_scale * h * t
+            nxt = Counter()
+            for x, weight in raw.items():
+                for u, mult in ((-1, 3), (0, 1), (1, 3)):
+                    nxt[x * scale * (1 + t * u) + u * a] += mult * weight
+            raw = nxt
+        assert raw == Counter({end * product_scale * x: n for x, n in counts.items()})
+    print(
+        "C7 cancellation after nine steps", yes, counts[0], no, "frozen", counts[-1000]
+    )
 
 
 if __name__ == "__main__":
     matrix_tests()
+    varying()
+    orders()
+    large_edges()
+    cancellation()
     branches()
     blocks()
