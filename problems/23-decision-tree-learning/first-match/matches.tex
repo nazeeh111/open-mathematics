@@ -1,0 +1,1162 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage{microtype}
+\hypersetup{
+ pdftitle={First matches in decision lists and the limits of decoding from a tree path},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Majorization, interpolation and uniform learning},
+ pdfkeywords={decision lists, uniform distribution, bootstrap percolation, decision trees}}
+\setlength{\textwidth}{33pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\capm}{\mathcal C}
+\newcommand{\topm}{\mathcal T}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\vol}{B}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\title[First matches in decision lists]{First matches in decision lists and the limits of decoding from a tree path}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 05D05, 68Q17}
+\keywords{Decision lists, majorization, polynomial method, uniform learning, bootstrap percolation}
+
+\begin{document}
+\begin{abstract}
+Which decision list of width $d$ spreads its first matches most
+evenly over the uniform Boolean cube? We prove that the answer,
+simultaneously for every dimension and every number of retained
+rules, is to record the positions of the first $d$ ones.
+The resulting vector of cell sizes is least in majorization.
+The bound holds even for first nonvanishing tests of degree at
+most $d$ over any common field. We use interpolation at distinct
+point labels and count the rank added by each successive power
+of the label. The formula also gives the exact number of initial
+vertices needed to fill the cube by completing faces with at most
+$m$ missing vertices, for every $m$.
+
+We apply the result to reductions that recover a constraint
+assignment from a single short path of an accurate decision tree.
+For a class of reductions including Wang's construction, we prove
+that encoding $q$ choices from $[Q]$ costs order
+$q\log Q/\log q$ bits in the length of the path, for $Q\ge q$
+and the stated list and precision bounds. The lower bound
+allows small errors in the tests for valid assignments.
+It limits this method of obtaining conditional hardness for
+proper learning under the uniform distribution.
+\end{abstract}
+\maketitle
+
+\section{The least concentrated first-match distribution}\label{sec:law}
+
+A decision list asks questions in order and stops at the first
+affirmative answer. A question of width $d$ tests a conjunction
+of at most $d$ literals, with either sign allowed. We require
+a match at every input. An empty conjunction at the end suffices.
+On $\{0,1\}^n$ write $A_i$ for the inputs that stop at rule $i$
+and $c_i=|A_i|$. Empty cells are harmless. For example, even a list
+with just two output labels can have a large number of different
+stopping indices.
+
+Which list forces us to keep the most indices to cover a prescribed
+fraction of all inputs? There is one answer for all fractions.
+For $1\le d\le n$, scan the input until the $d$-th one, recording
+the positions of the ones seen. If fewer occur, record the entire
+set of ones. This is implemented by the list of positive
+$d$-literal terms in lexicographic order of their increasing
+tuples, followed by all shorter positive terms in decreasing
+order of length. The multiset $c^*$ of cell sizes is
+\begin{equation}\label{eq:law}
+ \begin{array}{cl}
+  2^{n-\ell} &\text{with multiplicity }\binom{\ell-1}{d-1},
+                \quad d\le\ell\le n,\\[2pt]
+  1 &\text{with additional multiplicity }\vol(n,d-1),
+ \end{array}
+ \qquad
+ \vol(n,d)=\sum_{i=0}^d\binom ni.
+\end{equation}
+Indeed the first $d-1$ ones precede position $\ell$ and the
+suffix after $\ell$ is arbitrary. The extra cells have no
+$d$-th one. For $d=0$, use one cell of size $2^n$.
+All logarithms without a subscript are binary. A binomial
+coefficient with nonnegative upper index is zero outside its
+usual range.
+
+For a vector $c$ of nonnegative integer counts, pad with zeros
+as needed. Let $\topm_t(c)$ be the sum of its $t$ largest entries
+and put $\capm_m(c)=\sum_i\min(c_i,m)$. Thus $\topm_t$ specifies
+the best coverage by $t$ indices. The caps count how many points
+can be selected if we take at most $m$ from each cell.
+
+\begin{theorem}[Simultaneous majorization]\label{th:main}
+For every width-$d$ decision list on $n$ bits, $0\le d\le n$,
+\[
+  \capm_m(c)\le\capm_m(c^*)\quad(m\ge0),\qquad
+  \topm_t(c)\ge\topm_t(c^*)\quad(t\ge0),
+\]
+where the indices $m,t$ are integers. Both statements hold more
+generally for any ordered partition $(A_i)$ for which, over one
+common field, each $i$ admits a polynomial of
+degree at most $d$ that is nonzero throughout $A_i$ and zero
+on every later cell.
+\end{theorem}
+
+The more general formulation includes tests for the nonvanishing
+of a polynomial. For a signed conjunction take the product of
+the factors $x_j$ or $1-x_j$. A useful way to evaluate the answer
+is to start at $M(0)=0$, where $M(m)=\capm_m(c^*)$, and use
+\begin{align}
+ M(1)&=\vol(n,d),\label{eq:first}\\
+ M(h+1)-M(h)&=\binom{n-b(h)}d,\qquad
+ b(h)=1+\floor{\log h},\quad 1\le h<2^n.\label{eq:inc}
+\end{align}
+For $d\ge1$, the cells with more than $h$ points are indexed by
+$d$-subsets of the first $n-b(h)$ positions. This also proves
+the formulas for $d=0$ with the convention above. For instance,
+with $n=4,d=2$ the cap values at $m=0,1,2,3,4$ are
+$0,11,14,15,16$. The third increment matters even though the
+scan has no cell of size three.
+
+\subsection{Where the question comes from}
+Lovett, Wu and Zhang~\cite{lwz} approximate width-$d$ lists by
+short sublists, using the distribution of the first satisfied
+term. They give the size bound
+$(2+d^{-1}\log(1/\varepsilon))^{O(d)}$ and lower bounds
+matching the order in the exponent. Their method relates
+the probability of a first hit to survival under a random
+restriction. Rossman~\cite[Section~3.2]{rossman} sharpens
+the counting of surviving rules.
+
+Wang~\cite[Appendix~U.2, equation~(46)]{wang} proves the sharp
+moment inequality
+\begin{equation}\label{eq:wang}
+ \sum_i (2^\lambda-1)^{d_i}p_i^\lambda\le1,
+ \qquad p_i=2^{-n}c_i,\quad 0<\lambda\le1,
+\end{equation}
+for conjunctions of lengths $d_i$. He identifies the positive
+$d$-sets in lexicographic order as asymptotic extremizers.
+Thus the example and the sharp fractional moments are prior.
+For a common width bound, Theorem~\ref{th:main} gives the finite
+extremum for \emph{every} concave sum, vanishing at zero, including each individual
+cap. It also applies when the stopping sets are defined by
+polynomials. Equation~\eqref{eq:wang} retains the distinct
+information of the individual widths.
+
+Our application concerns the problem of Blanc, Lange, Qiao and
+Tan~\cite[Open Problem~1]{blqt}. Given membership queries to
+a Boolean target with at most $s$ leaves, one seeks an explicit
+decision tree of uniform error at most $\varepsilon$, with
+probability at least $2/3$, in time polynomial in $n,s,1/\varepsilon$.
+The output may use the entire time allowance for its size.
+Wang~\cite[Theorem~1.1 and Appendix~B]{wang} proves that such a
+learner gives one-sided randomized $2^{O(q)}$-time search for
+$q\times q$ Clique. His reduction already allows adaptive queries
+and uses $\varepsilon=1/s$. It gives a conditional negative answer
+under the randomized grid-clique hypothesis, which excludes
+one-sided randomized $2^{o(q\log q)}$-time decision for this
+problem. For binary constraints on $q$ variables over $[Q]$ the
+corresponding search time is
+$2^{O(q\log(2Q)/\log(2+q))}$ times a polynomial in input length.
+
+The exponent raises a question about the reduction itself.
+Could one compress the witness into much shorter paths, reaching,
+for example, a clock of the form $f(q)Q^{O(1)}$? We give a
+lower bound for reductions with a common family of tests and
+a short list of candidates obtained before checking the original
+constraints. In Section~\ref{sec:code} we isolate the hypotheses
+and use Theorem~\ref{th:main} to make the argument tolerant of
+errors without accumulating a loss over all $Q^q$ assignments.
+Section~\ref{sec:wang} checks the hypotheses in Wang's reduction.
+
+\section{Interpolation with a separate cap at each cell}\label{sec:rank}
+
+We first prove the theorem in characteristic two.
+Section~\ref{sec:allfields} treats every other characteristic.
+Fix a field $K$ of characteristic two. Extend scalars to $K(u)$,
+where $u$ is an indeterminate. Number the coordinates from $0$ to
+$n-1$ and view all polynomials as functions on the Boolean cube.
+Write $x_S=\prod_{i\in S}x_i$ and let $P_d$ be the space spanned
+by these monomials for $|S|\le d$, with $P_{-1}=0$. Since
+$x_i^2=x_i$, the space contains every polynomial function of
+degree at most $d$. Define
+\[
+ z=\sum_{i=0}^{n-1}u^i x_i,\qquad
+ V_m=\sum_{0\le h<m} z^h P_d .
+\]
+The value of $z$ distinguishes every pair of inputs.
+
+\begin{lemma}[Selection]\label{lem:select}
+Suppose $A_i$ have witnesses as in Theorem~\ref{th:main}.
+Choose any $r_i\le m$ distinct points from each $A_i$.
+Evaluation of $V_m$ on the selected points is surjective.
+\end{lemma}
+
+\begin{proof}
+Let $g_i\in P_d$ be the witness for $A_i$. Use the evaluation
+columns $g_i z^h$ with $0\le h<r_i$. In cell order the resulting
+square matrix is block upper triangular, since $g_i$ vanishes
+on all later cells. Each diagonal block is a Vandermonde
+matrix on distinct tags, multiplied on the left by a diagonal
+matrix of nonzero values of $g_i$. Thus the columns span the
+entire space of evaluations. Cells with $r_i=0$ contribute
+no rows or columns.
+\end{proof}
+
+It remains to bound the dimension of $V_m$. At $m=1$ the
+ordinary count of multilinear monomials suffices. At each later
+step there are two savings. The previous columns absorb every
+degree below $d$, and some of the coordinates become unnecessary
+even in degree $d$.
+
+\begin{lemma}[Each new power]\label{lem:increment}
+For $1\le h<2^n$ and $b=b(h)$,
+\[
+   \dim V_{h+1}-\dim V_h\le\binom{n-b}{d}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $L_j=z^{2^j}$. The use of characteristic two is the identity
+\begin{equation}\label{eq:powers}
+  L_j=\sum_{i=0}^{n-1}(u^{2^j})^i x_i.
+\end{equation}
+In particular $L_jP_{d-1}\subseteq P_d$ for every $j\ge0$.
+Since $2^{b-1}\le h<2^b$, factoring $z^h$ as
+$z^{h-2^{b-1}}L_{b-1}$ gives $z^hP_{d-1}\subseteq V_h$.
+
+We claim further that
+\begin{equation}\label{eq:carry}
+ z^h L_j P_{d-1}\subseteq V_h\qquad(0\le j<b).
+\end{equation}
+Write $h+2^j=a+2^r$ with $0\le a<h$. If $h+2^j\ge2^b$, take
+$r=b$. Otherwise $j<b-1$, so taking $r=b-1$ works. In either
+case $z^h L_j=z^a L_r$, proving~\eqref{eq:carry}. For example,
+when $h=6$ the decompositions $6+1=3+4$ and $6+2=0+8$ use the
+two different cases.
+
+In the first $b$ columns of~\eqref{eq:powers}, the matrix for
+$j=0,\ldots,b-1$ is Vandermonde on the distinct elements
+$u^{2^j}$. Hence each of $x_0,\ldots,x_{b-1}$ is a linear
+combination of $L_0,\ldots,L_{b-1}$ and the remaining coordinates.
+In $z^h x_S$ with $|S|=d$, substitute for one of these first
+$b$ coordinates. All summands involving the new $L_j$ belong to
+$V_h$ by~\eqref{eq:carry}, applied to the other $d-1$ factors.
+Every remaining product uses fewer of the first $b$ coordinates.
+Repeated variables reduce the degree. Iterating leaves only
+$z^h x_S$ with $S\subseteq\{b,\ldots,n-1\}$ of size $d$,
+as asserted. This argument uses the indicated products
+explicitly, since $V_h$ need not be an ideal.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main} in characteristic two]
+Choose $r_i=\min(c_i,m)$ in Lemma~\ref{lem:select}.
+Then $\capm_m(c)\le\dim V_m$. The starting bound
+$\dim V_1\le\vol(n,d)$ and Lemma~\ref{lem:increment}
+give $\dim V_m\le M(m)$ by~\eqref{eq:first}--\eqref{eq:inc}
+for $1\le m\le2^n$. Equality in this dimension calculation
+follows by applying the first inequality to the scan itself.
+The caps $m=0$ and $m>2^n$ are immediate.
+
+For any nonnegative integer vector of sum $2^n$,
+\begin{equation}\label{eq:dual}
+ \topm_t(c)=\min_{0\le m\le 2^n}
+          \{tm+2^n-\capm_m(c)\}.
+\end{equation}
+Indeed $\sum_i(c_i-m)_+=2^n-\capm_m(c)$.
+Bounding each of the $t$ selected entries by $m$ plus its
+excess proves one direction. Taking $m$ equal to the
+$(t+1)$-st largest entry gives equality, including ties.
+The cap comparison therefore has the claimed direction
+for $\topm_t$.
+\end{proof}
+
+\subsection{Adaptive tests}
+Consider a binary tree with a polynomial at each node. Take the
+first child when the polynomial is nonzero and the second
+otherwise. On each path charge the degrees only at the tests
+where the first child was taken.
+
+\begin{corollary}\label{cor:tree}
+If every path has charge at most $d$ over one common field, its leaf counts in units of cube points
+majorize~\eqref{eq:law}. In particular there are at most
+$\vol(n,d)$ reachable leaves.
+\end{corollary}
+
+\begin{proof}
+Order the leaves by placing each first subtree before its
+sibling. For a leaf multiply the polynomials at the charged
+steps, using the constant one for an empty product. The product
+is nonzero throughout that cell. A later leaf diverges at a
+step where the first path took the charged branch and the
+later one took the zero branch. Apply Theorem~\ref{th:main}
+and use the cap $m=1$.
+\end{proof}
+
+The first-match list can itself be run as a tree, taking a
+nonzero branch to a leaf and continuing on the other branch.
+Thus the charge bound gives the same exact extremum. The cost
+of the zero answers is absent from this parameter. There is
+no bound here on the time to evaluate a path or on the number
+of coordinate queries needed to implement the tests.
+
+\subsection{Completing faces}\label{s:bootstrap}
+
+Let a move on $\{0,1\}^n$ fill a face of codimension $d$ if at
+most $m$ vertices there are vacant. Begin with a chosen set of
+occupied vertices. For $m=1$ and $d<n$, this is the cube case of the
+hypergraph bootstrap rule studied by Balogh, Bollob\'as,
+Morris and Riordan~\cite[Theorem~1]{bbmr}.
+
+\begin{corollary}\label{cor:fill}
+The minimum number of initially occupied vertices permitting
+complete filling is $2^n-M(m)$. Allowing every face of
+codimension at most $d$ gives the same answer.
+\end{corollary}
+
+\begin{proof}
+Record the faces in order of use. Append all remaining
+codimension-$d$ faces so that the list covers the entire
+cube, including points already occupied at the beginning.
+Each initially vacant point is charged to its first face.
+At most $\min(m,c_i)$ such points are charged to face $i$.
+Theorem~\ref{th:main} bounds the total by $M(m)$.
+
+Conversely, leave $\min(m,c_i^*)$ arbitrary points vacant
+in each scan cell. When a face is reached all earlier cells
+are filled, so only its own cell can still supply vacancies
+there. This realizes the bound with faces of codimension
+at most $d$. Any face of smaller codimension can be
+partitioned into faces of codimension $d$ by fixing additional
+coordinates. If the parent face has at most $m$ vacancies,
+each piece can be filled in turn.
+\end{proof}
+
+For $m=1$ the answer is
+$2^n-\vol(n,d)=\vol(n,n-d-1)$ with $\vol(n,-1)=0$.
+For $m\ge 2^{n-d}$ no initial points are needed.
+
+\section{Polynomial witnesses over any field}\label{sec:allfields}
+
+The scalar proof used $z^{2^j}$ to do two jobs. Multiplying
+distinct such factors, in binary order, gave interpolation at
+every sample of points. Squaring a repeated factor produced
+another linear function. Over an arbitrary field we use signed
+permutation matrices to retain both properties. These auxiliary
+matrices will be large. The dimension bound divides out their
+size.
+
+\subsection{A signed binary matrix}
+For integers $s,h\ge0$ write $s\preceq h$ when every one-bit
+of $s$ is a one-bit of $h$. Write $|s|_2$ for the number of
+one-bits. Define
+\begin{equation}\label{eq:binary}
+ B_{s,h}=\begin{cases}
+  (-1)^{I(s,h)}&s\preceq h,\\
+  0&\text{otherwise},
+ \end{cases}
+\end{equation}
+where $I(s,h)$ counts pairs of bit positions $i<j$ such that
+$i$ is in $h$ but outside $s$, and $j$ is in $s$. The subscripted
+$B_{s,h}$ is a matrix entry, distinct from the binomial sum $B(n,d)$.
+
+\begin{lemma}\label{lem:signs}
+For all integers $a,b\ge0$, rows $0,\ldots,b-1$ and columns
+$a,\ldots,a+b-1$ of~\eqref{eq:binary} have determinant $1$
+or $-1$.
+\end{lemma}
+
+\begin{proof}
+The four parity cases are
+\begin{align*}
+ B_{2s,2h}&=B_{s,h},&
+ B_{2s+1,2h}&=0,\\
+ B_{2s+1,2h+1}&=B_{s,h},&
+ B_{2s,2h+1}&=(-1)^{|s|_2}B_{s,h}.
+\end{align*}
+The last sign comes from the new lowest bit preceding every
+one-bit of the row. Use induction on $b$, with $b=0,1$
+immediate. Put the even rows and even columns first. The
+lower left block vanishes. If $b$ is even or $a$ is even,
+the two diagonal blocks are square, and each is a smaller
+minor of the required type.
+
+In the remaining case $b=2r+1\ge3$ and $a=2w+1$.
+For $0\le s<r$, subtract $(-1)^{|s|_2}$ times row $2s+1$
+from row $2s$. The $r$ modified rows have zero in all odd
+columns, and their even columns give the minor of size $r$
+starting at $w+1$. In the odd columns, the $r$ odd rows
+followed by row $2r$ give the minor of size $r+1$ starting
+at $w$, up to a sign on the final row. This proves the
+remaining induction step.
+\end{proof}
+
+\subsection{Interpolation with matrices}
+Let $K$ be any field, and adjoin independent indeterminates
+$t_0,\ldots,t_{n-1}$. Write $N=2^n$. On the basis $e_A$
+indexed by subsets of $\{0,\ldots,n-1\}$, define
+\[
+ \Gamma_i e_A=(-1)^{|\{k\in A:k<i\}|}e_{A\mathbin{\triangle}\{i\}}.
+\]
+Toggling $i$ leaves its own sign unchanged. For $i<j$ it
+reverses the sign for $j$, while toggling $j$ leaves the sign
+for $i$ unchanged. Thus
+$\Gamma_i^2=I$ and $\Gamma_i\Gamma_j=-\Gamma_j\Gamma_i$
+for distinct indices, with the same identities in
+characteristic two. Set
+\begin{equation}\label{eq:cliff}
+ L_j(x)=\sum_i t_i^{2^j} x_i\Gamma_i,\qquad
+ G_h(x)=\prod_{j:\,2^j\preceq h} L_j(x),
+\end{equation}
+in order of increasing $j$ from left to right. In particular
+$G_0=I$.
+
+\begin{lemma}[Block interpolation]\label{lem:block}
+For any $r$ distinct points $x_1,\ldots,x_r$ of the
+cube the $rN$ by $rN$ matrix of blocks
+\[
+        \bigl(G_h(x_i)\bigr)_{1\le i\le r,\ 0\le h<r}
+\]
+is invertible over $K(t_0,\ldots,t_{n-1})$.
+\end{lemma}
+
+\begin{proof}
+Use induction on the number of available coordinates, keeping
+the original matrix size $N$ when a coordinate is deleted.
+The assertion includes products formed using only a subset of
+coordinates and the corresponding $\Gamma_i$. With no coordinates
+there is at most one point. The empty matrix and the single
+block $G_0$ have determinant one.
+
+Split on any available coordinate $i$ and order the points with
+$a$ zeros there first and $b$ ones there last, $a+b=r$.
+Write $y$ for the point after deletion and $G'_s$ for the
+product using the remaining coordinates. On the zero side the
+blocks are $G'_h(y)$. On the one side expansion gives
+\begin{equation}\label{eq:shift}
+ G_h(y,1)=\sum_{s\preceq h}
+      G'_s(y) B_{s,h}\Gamma_i^{|h|_2-|s|_2} t_i^{h-s}.
+\end{equation}
+Indeed, select the old factors at the bits of $s$ and the
+new summands at the other bits of $h$. Moving each new
+$\Gamma_i$ to the right past the later old factors produces
+exactly the sign in~\eqref{eq:binary}.
+
+Expand the determinant along the $aN$ top rows. In the remaining
+$bN$ rows, equation~\eqref{eq:shift} gives a product with first
+factor the $bN$ by $rN$ array of $G'_s(y)$, $0\le s<r$.
+Use Cauchy--Binet on this product with the selected $bN$
+columns. In any nonzero contribution the exponent of $t_i$
+is the sum of the selected column indices $h$ minus the sum
+of the selected intermediate indices $s$, with $N$ copies
+of each index available. This is at most $Nab$. Equality
+forces every copy of $h=a,\ldots,a+b-1$ and every copy of
+$s=0,\ldots,b-1$.
+
+Consequently the leading coefficient at degree $Nab$ is, up
+to sign, a product of three determinants. Two are the
+projected interpolation determinants on the zero and one
+sides, for the first $a$ and first $b$ products respectively.
+These are nonzero by induction since points are distinct
+within each side. The third has blocks
+$B_{s,h}\Gamma_i^{|h|_2-|s|_2}$ on the indicated consecutive
+minor. Factor $\Gamma_i^{-|s|_2}$ from block row $s$ and
+$\Gamma_i^{|h|_2}$ from block column $h$. The remaining
+matrix has blocks $B_{s,h}I$ and is invertible by
+Lemma~\ref{lem:signs}. There are no other selections of the
+two sets of columns at this degree. The leading coefficient
+is nonzero.
+\end{proof}
+
+\subsection{Counting the remaining columns}
+Now form
+\[
+     \mathcal V_m=\sum_{0\le h<m} G_h P_d^N ,
+\]
+a space of vector-valued functions. Here $P_d$ is taken over
+the rational function extension just used. If $r_i\le m$ points
+are selected in cell $i$ and $g_i$ is the degree-at-most-$d$
+witness, take $G_h g_i e_A$ for every basis vector and
+$0\le h<r_i$. The upper triangular argument of
+Lemma~\ref{lem:select} and block interpolation show that
+$N\sum_i r_i\le\dim\mathcal V_m$.
+
+\begin{lemma}\label{lem:matrixrank}
+For $0\le m\le2^n$ we have $\dim\mathcal V_m\le N M(m)$.
+\end{lemma}
+
+\begin{proof}
+The initial cost is at most $N\vol(n,d)$ for $m=1$.
+Fix $1\le h<2^n$, put $b=b(h)$ and $t=b-1$. Factoring off the
+rightmost $L_t$ shows $G_hP_{d-1}^N\subseteq\mathcal V_h$.
+For $j<b$ we also have
+\begin{equation}\label{eq:move}
+           G_hL_jP_{d-1}^N\subseteq\mathcal V_h .
+\end{equation}
+In fact, $L_j^2$ and $L_k L_j+L_j L_k$ are scalar matrices
+whose scalars have degree at most one. Terms with different
+coordinates cancel by anticommutation, and $x_i^2=x_i$.
+Slide the final $L_j$ of $G_hL_j$ to the left past factors
+with larger indices. At a swap past $L_k$, the correction
+uses the scalar anticommutator times the original ordered
+product with bit $k$ removed. Its index is $h-2^k<h$ and
+the scalar increases the degree of the input vector by at
+most one. If bit $j$ was present, the square removes that
+bit in the same way. Otherwise the ordered product has
+index $h+2^j$ and ends with $L_t$, since $j<t$. Absorb this
+last matrix into the vector. The remaining index is
+$h+2^j-2^t<h$. This proves~\eqref{eq:move}.
+
+Finally $(t_i^{2^j})_{0\le j,i<b}$ is invertible since its
+determinant expansion has distinct monomials. Solve the
+first $b$ equations in~\eqref{eq:cliff} for $x_i\Gamma_i$,
+$i<b$, then multiply on the right by $\Gamma_i$. This
+expresses $x_i I$ as a sum of $L_j$ times constant matrices
+on the right, plus tail coordinates times constant matrices.
+In $G_h x_S e_A$ for $|S|=d$, substitute for one small
+coordinate immediately to the right of $G_h$. The terms
+with $L_j$ are covered by~\eqref{eq:move}. Repeating on
+the remaining products leaves only squarefree degree-$d$
+monomials in the $n-b$ tail coordinates. At most
+$N\binom{n-b}d$ dimensions are added. Equations
+\eqref{eq:first} and~\eqref{eq:inc} finish the proof.
+\end{proof}
+
+This proves Theorem~\ref{th:main} for any common field, by
+taking $r_i=\min(c_i,m)$ and dividing by $N$. In particular
+the extra matrix dimension has no effect on the cap.
+
+\section{How many matches must one keep?}\label{sec:compression}
+
+A list may assign an arbitrary constant output to each index.
+Define the integer
+\begin{equation}\label{eq:tstar}
+ t(n,d,\varepsilon)=
+ \min\{t:\topm_t(c^*)\ge (1-\varepsilon)2^n\},
+ \qquad 0<\varepsilon<1 .
+\end{equation}
+The minimum exists even when the required mass is less than
+one point.
+
+\begin{corollary}\label{cor:retained}
+The least budget that always permits keeping the first match on
+a $1-\varepsilon$ fraction of the cube is $t(n,d,\varepsilon)$.
+With distinct labels on the scan, even an arbitrary list with
+constant outputs needs at least this many rules for prediction
+at error $\varepsilon$. Every list admits an approximating list
+with at most this many rules if the last retained test may be
+changed to a default.
+\end{corollary}
+
+\begin{proof}
+Keep the indices with largest cells in their original order.
+No earlier retained rule can steal a point from a retained
+cell. Replacing the last retained test by a default preserves
+the outputs on all retained cells. For the scan with distinct
+labels every rule of the approximator can supply at most one
+of these labels, so its covered mass is bounded by the
+corresponding top sum.
+\end{proof}
+
+The first assertion allows a failure symbol on uncovered inputs.
+If the original default must be retained literally, append it
+when necessary, at a cost of at most one further rule. A disjunction
+of conjunctions is a list with a single negative default. Deleting
+terms gives a subformula with no false positives. Write
+\[
+ \ell=\min\{j\ge d:\Pr[\Bin(j,1/2)<d]\le\varepsilon\},
+ \qquad T(d,\varepsilon)=\binom{\ell}{d}.
+\]
+In what follows $d\ge1$. Adding dummy coordinates when $n<\ell$
+does not change the distribution of any index. On the scan with
+$n\ge\ell$, the cells ending by time $\ell$ alone cover the
+required mass and there are $T(d,\varepsilon)$ of them.
+Consequently at most $T(d,\varepsilon)$ terms of any width-$d$
+DNF suffice for one-sided approximation. Simply ignore the
+negative default in counting the retained positive terms. The
+binomial tail bound gives $\ell=O(d+\log(1/\varepsilon))$.
+All these are bounds on available sublists. Access to a target's
+values alone need not give access to its rules.
+
+\begin{proposition}[Fixed accuracy]\label{prop:normal}
+For fixed $0<\varepsilon<1$ and $n\ge\ell$, as $d$ tends to
+infinity,
+\begin{equation}\label{eq:second}
+ \log t(n,d,\varepsilon)=2d+
+  \Phi^{-1}(1-\varepsilon)\sqrt{2d}
+       -\tfrac12\log d+O_\varepsilon(1),
+\end{equation}
+where $\Phi$ is the standard normal distribution function.
+\end{proposition}
+
+\begin{proof}
+The time of the $d$-th one is a sum of $d$ independent geometric
+waiting times, each supported on the positive integers, of mean
+two, variance two and finite third absolute moment. The normal
+approximation with uniform error $O(d^{-1/2})$~\cite{berry}
+and the positive normal density at the fixed quantile give
+$\ell=2d+\Phi^{-1}(1-\varepsilon)\sqrt{2d}+O_\varepsilon(1)$.
+Indeed one can move a bounded number of integer steps in each
+direction from the indicated center to dominate the approximation
+error. By minimality of $\ell$, keeping the cells through
+$\ell-1$ does not suffice. Those cells are largest, so
+\[
+ \binom{\ell-1}d < t(n,d,\varepsilon)\le\binom{\ell}d .
+\]
+The endpoints have bounded ratio for large $d$. Stirling's
+formula at $d=\ell/2+O_\varepsilon(\sqrt{\ell})$ gives the claim.
+\end{proof}
+
+\subsection{Boolean labels}
+With two labels, preserving a first hit may require more
+information than predicting its label. We give bounds that
+keep the distinction explicit. Fix $0<\varepsilon<1/2$.
+Let $D_{\rm bool}(d,\varepsilon)$ be the maximum, over input
+dimensions and width-$d$ Boolean decision lists, of the
+minimum number of rules in a Boolean decision list of conjunctions
+approximating the target at error $\varepsilon$. Allow arbitrary
+widths in the approximator.
+
+\begin{proposition}\label{prop:bool}
+At fixed $0<\varepsilon<1/2$,
+\begin{align*}
+ 2d+\Phi^{-1}(1-2\varepsilon)\sqrt{2d}-O_\varepsilon(\log d)
+ &\le \log D_{\rm bool}(d,\varepsilon)\\
+ &\le 2d+\Phi^{-1}(1-\varepsilon)\sqrt{2d}
+      -\tfrac12\log d+O_\varepsilon(1).
+\end{align*}
+For an arbitrary fixed $0<\varepsilon<1$, the worst-case
+number of original terms needed to approximate a monotone
+width-$d$ DNF from below is $4^{d+o(d)}$.
+\end{proposition}
+
+\begin{proof}
+The upper bounds follow from the preceding results. For the
+Boolean list lower bound we use random labels as in
+\cite[Section~3]{lwz}, placed on the small cells of the scan.
+Let $z=\Phi^{-1}(1-2\varepsilon)$ and
+$h=\floor{2d+z\sqrt{2d}}-C$ for a sufficiently large fixed
+integer $C$. Use $n=3d$. Declare as small all cells whose
+$d$-th one occurs after $h$, including the cases of fewer
+than $d$ ones. By the same normal approximation, for large $d$
+their total mass $v$ is at least
+$2\varepsilon+c_\varepsilon/\sqrt d$ for some $c_\varepsilon>0$.
+Each mass $p_i$ in this group is at most $2^{-h}$.
+
+Give these cells independent fair signs. Against a fixed Boolean
+predictor the error on the small cells has mean $v/2$. Its
+centered contributions are independent symmetric variables
+of absolute values at most $p_i/2$, even for a predictor
+varying within a cell. Since $\sum p_i^2\le2^{-h}$ on the
+group, the probability of error at most $\varepsilon$ is at
+most $\exp(-c'_\varepsilon 2^h/d)$. This follows by multiplying
+the exponential moments and using $\cosh u\le\exp(u^2/2)$.
+An approximator with $t$ rules has at most $(2\cdot3^n)^t$
+descriptions, counting an empty conjunction as a possible term
+and padding shorter lists. Contradictory terms can be dropped.
+A union bound at $t=\floor{c''_\varepsilon 2^h/d^2}$ with
+$c''_\varepsilon$ small proves the lower estimate.
+
+For the DNF claim take the threshold of at least $d$ ones
+on $n=2d+\ceil{C\sqrt d}$ bits, represented by all positive
+$d$-sets. Choose fixed $C,C'$ such that the band
+$d\le |x|\le d+C'\sqrt d$ has mass at least $\varepsilon+c$
+for some $c>0$ and all large $d$. This is possible by the
+normal approximation. Any retained term covers at most
+$\sum_{j\le C'\sqrt d}\binom{n-d}{j}=2^{O_\varepsilon(\sqrt d\log d)}$
+inputs in that band. At least $c2^n$ band inputs must be
+covered, proving the claimed exponential rate.
+\end{proof}
+
+\subsection{An adaptive source of certificates}\label{sub:adaptive}
+Consider the complete-input model of Wang~\cite[Appendix~U.3]{wang}.
+Each call uses a fresh uniform point. If the point is in a fixed
+region $U$, a rule returns a satisfied conjunction of width at
+most $d$ with probability at least $\gamma>0$, conditionally on
+the history and the point. The choice of conjunction may change
+with the entire history. We only measure how much of $U$ the
+returned terms miss. Statements about false positives would
+require another condition. Wang obtains a recurrence using
+\eqref{eq:wang}. The cap formula gives a binomial tail in a
+different recurrence. The leading upper rate $4^{d+o(d)}$
+for fixed accuracy also follows by optimizing Wang's inequality.
+In fact the poor-term mass in the proof below is at most
+$2^{-\ell(1-\lambda)}(2^\lambda-1)^{-d}$ by~\eqref{eq:wang}.
+Taking $\lambda=1-d^{-1/2}$ for large $d$ and
+$\ell=\ceil{2d+C_\varepsilon\sqrt d}$ bounds this by
+$\varepsilon/2$ for $C_\varepsilon$ sufficiently large, by
+expanding $\log(2^\lambda-1)$ at $1$. The same one-step
+argument then suffices for that rate. We give the finite
+profile and a matching lower exponential rate.
+
+\begin{proposition}\label{prop:calls}
+Let $b_\ell=2^{-\ell}\vol(\ell,d)$ for $\ell\ge d$ and
+$b_{d-1}=1$. If $v_m$ is the expected remaining mass after
+$m$ calls, then for every $\ell\ge d$
+\[
+ v_{m+1}\le v_m-\gamma 2^{-\ell}(v_m-b_\ell)_+.
+\]
+For $H$ least with $b_H\le\varepsilon$, expected remaining mass
+at most $\varepsilon$ is guaranteed by $O(2^H/\gamma)$ calls.
+At constant $\gamma,\varepsilon\in(0,1)$ the worst-case
+number of calls is $4^{d+o(d)}$.
+\end{proposition}
+
+\begin{proof}
+Fix the history and let $V$ of mass $v$ be the remaining region.
+Call a term poor when it covers mass at most $2^{-\ell}$ of $V$.
+Order every poor term and take first hits. The part of $V$
+covered by their union has mass at most $b_\ell$. Indeed,
+each first-hit contribution is at most its cell mass capped
+at $2^{-\ell}$. We can pad to $n\ge\ell$ and append a default.
+On the scan the sum of these capped masses, now including
+the default, is
+\begin{equation}\label{eq:dyadic}
+   2^{-n}M(2^{n-\ell})=2^{-\ell}\vol(\ell,d).
+\end{equation}
+The cells finished by $\ell$ contribute $2^{-\ell}\binom{\ell}d$,
+and the rest contribute their full mass
+$2^{-\ell}\vol(\ell,d-1)$. Any success at a point of $V$ outside
+the poor union gains at least $2^{-\ell}$. Taking expectations
+and using convexity of the positive part proves the recurrence.
+
+At stage $\ell=d+1,\ldots,H+1$, use
+$\ceil{2^\ell\ln(3)/\gamma}$ calls with the same value of
+$\ell$ in the estimate. The positive part of $v_m-b_\ell$
+contracts by a factor of at least three over this stage.
+Set $\Delta_\ell=b_{\ell-1}-b_\ell=2^{-\ell}\binom{\ell-1}{d}$
+for $\ell>d$, with $\Delta_d=0$. As
+$\Delta_{\ell-1}\le 2\Delta_\ell$, a stage starting at most at
+$b_{\ell-2}$ ends at most at $b_{\ell-1}$. Summation proves the
+upper bound. The normal estimate for $d+1$ successes gives
+$H=2d+O_\varepsilon(\sqrt d)$. For the lower bound use the
+threshold example from Proposition~\ref{prop:bool} and let the
+source return only its positive terms, failing off the threshold.
+The band count applies to every collection of returned terms,
+and therefore also to the expected remaining mass.
+\end{proof}
+
+\section{Coding a solution into a short path}\label{sec:code}
+
+We now give a limitation on a method of reducing constraint
+search to decision-tree learning. A path will mean a consistent
+partial assignment or \emph{pin} of coordinates in a common
+Boolean cube. Its length counts distinct coordinates. Densities
+on pins are conditional probabilities under uniform input.
+In this section $d$ bounds the pin length and $N$ denotes
+the dimension of the common cube.
+
+\subsection{The tests}
+There are $q$ rows and $Q$ values per row, with assignments
+$y\in[Q]^q$. For each row $i$ and each $C\subseteq[Q]$ of
+size at most $L<Q$, consider the constraint
+\[
+                       y_i\notin C .
+\]
+Assume $q,d,L\ge1$ and $N\ge d$. Let $F_{i,C}$ be any Boolean
+function on $\{0,1\}^N$ representing an obstruction for this
+constraint. We require neither a DNF representation nor a
+time bound for the test. There are $M$ assignments in a
+set $\mathcal X\subseteq[Q]^q$, each equipped with a pin
+$\rho_y$ of length at most $d$ through a common point $z$.
+We impose two conditions for numbers $0\le\beta<\alpha\le1$.
+
+\begin{enumerate}
+\item For each $y\in\mathcal X$ and every constraint it
+satisfies, the density of $F_{i,C}$ on $\rho_y$ is at most
+$\beta$.
+\item For each $x\in\mathcal X$ and every $i$, there is
+a $C_{x,i}$ of size at most $L$ such that the density of
+$F_{i,C_{x,i}}$ on $\rho_x$ is at least $\alpha$.
+\end{enumerate}
+
+For example, suppose a decoder given only a pin produces a
+list of at most $L$ assignments, containing a solution for
+every test whose density on the pin is less than $\alpha$.
+For $C_{x,i}$ take the $i$-th values in that list. No listed
+assignment satisfies the corresponding constraint, proving
+condition 2. This use of the list requires the candidates
+before final verification against the constraint. The
+assumptions do not require recovery of a unique codeword.
+
+\begin{theorem}[Size of the assignment space]\label{th:decoder}
+In the exact case $\beta=0$ put $a=\alpha$. In general choose
+$0<\delta<1$ and put
+\begin{equation}\label{eq:tolerant}
+            a=\alpha-\delta-2^d T(d,\delta)\beta .
+\end{equation}
+When all the pins have the same length one can replace $2^d$
+by $1$. If $a>0$, then for every positive integer $j$
+\begin{equation}\label{eq:count}
+          M\le L^q (1-2^{-1/j})^{-d}a^{-q/j}.
+\end{equation}
+In~\eqref{eq:tolerant} the finite budget $t(N,d,\delta)$
+can replace $T(d,\delta)$.
+\end{theorem}
+
+\begin{proof}
+Write $A_y$ for the coordinates of $\rho_y$. Describe a
+Boolean input by the set of coordinates on which it agrees
+with $z$. Fix $x$ and include all of $A_x$. Among the other
+coordinates take a random subset $R$, each coordinate
+independently included with probability $p$. Write $E_i$
+for the event
+\[
+    A_y\nsubseteq A_x\cup R
+    \quad\text{for every }y\in\mathcal X
+              \text{ with } y_i\notin C_{x,i}.
+\]
+This event is decreasing in $R$. Set $F=F_{i,C_{x,i}}$ for
+the moment.
+
+At $p=1/2$ the sampling is uniform on $\rho_x$. If $\beta=0$,
+a positive point of $F$ cannot agree with the pin of any
+indicated $y$, so $\Pr_{1/2}(E_i)\ge\alpha$. For the general
+case, failure of $E_i$ is the disjunction of the positive
+conjunctions $A_y\setminus A_x$, of width at most $d$.
+Use Corollary~\ref{cor:retained} to keep at most $T(d,\delta)$
+of them with error at most $\delta$. We may use $N$ bits
+by ignoring the unused coordinates of $A_x$. For each kept
+$y$, the unconditional mass of positive points of $F$
+agreeing with $\rho_y$ is at most $2^{-|A_y|}\beta$.
+Conditioning on $\rho_x$ gives the bound
+$2^{|A_x|-|A_y|}\beta$. Thus
+\[
+      \Pr_{1/2}(E_i)\ge a .
+\]
+Only the retained terms enter this sum, regardless of how
+many assignments pass the constraint.
+
+Now put $p=1-2^{-1/j}$. The union of $j$ independent samples
+at this bias is unbiased. A decreasing event true on the
+union must be true on every sample. Hence
+$\Pr_p(E_i)\ge a^{1/j}$. The Harris inequality~\cite{harris}
+gives
+\[
+        \Pr_p\left(\bigcap_i E_i\right)\ge a^{q/j}.
+\]
+For completeness, two decreasing events are positively
+correlated by induction on the number of independent bits.
+Condition on one bit and apply the induction hypothesis on
+each slice. The covariance of the two conditional means is
+nonnegative, since it is $p(1-p)$ times the product of two
+differences of the same sign. Intersections remain decreasing,
+giving the assertion for any number of events.
+
+Finally take a single $p$-random subset of \emph{all} $N$
+coordinates. Count $x$ if it contains $A_x$ and all the
+exclusions for $x$ hold. The probability for each $x$ is at
+least $p^d a^{q/j}$. If any $x$ is counted, every $y$ whose
+$A_y$ is contained must have $y_i\in C_{x,i}$ for every $i$.
+At most $L^q$ assignments can therefore be counted at once.
+Taking expectations proves~\eqref{eq:count}.
+\end{proof}
+
+\begin{corollary}\label{cor:price}
+Assume $M\ge2^{-d}Q^q$ and write $w=\log(1/a)$. Then
+\begin{equation}\label{eq:trade}
+      q\log(Q/L)\le d\big[3+\log(1+qw/d)\big].
+\end{equation}
+If $w=O(d)$, this gives
+$d=\Omega(q\log(Q/L)/\log(2q))$.
+If $Q=q$, $M\ge2^{-d}q^q$, $L\le q^{1-\kappa}$ and
+$d\le Cq$ for fixed $0<\kappa\le1$, $C>0$, then
+\[
+                w\ge C\big(q^{\kappa/C}/8-1\big).
+\]
+\end{corollary}
+
+\begin{proof}
+Take $j=\max(1,\ceil{qw/d})$. The inequality
+$1-2^{-1/j}\ge1/(2j)$ follows from
+$(1-1/(2j))^j\ge1/2$. In~\eqref{eq:count} use $qw/j\le d$,
+$j\le1+qw/d$ and the assumed lower bound on $M$.
+This gives~\eqref{eq:trade}. For the last assertion the
+right side of~\eqref{eq:trade} is nondecreasing in $d$,
+by $\ln(1+x)\ge x/(1+x)$ for $x\ge0$. Substitute $Cq$
+and rearrange.
+\end{proof}
+
+In particular, under exact completion a constant or
+inverse-polynomial signal cannot suffice in the last
+regime. Here the signal refers specifically to the density
+on a single pin. It is not an error requirement for every
+possible reduction. In the tolerant setting the first
+lower bound on $d$ still applies when $\log(1/\alpha)=O(d)$,
+$\delta=\alpha/4$ and
+$\beta\le\alpha/(4\cdot2^d T(d,\delta))$.
+For fixed $q$ the bound in the regime $w=O(d)$ permits
+$d=O_q(\log Q)$. It excludes one bound
+$d\le f(q)+C\log Q$ for all sufficiently large $q$ and
+arbitrarily large $Q$ at each such $q$, with fixed $C$,
+uniform constants and $L$ bounded by a function of $q$.
+Indeed choose $q$ large and then let $Q$ grow.
+
+\subsection{Obtaining the common point}
+When there is one qualifying pin per assignment with no
+common point specified, a uniform point belongs on average
+to at least $2^{-d}Q^q$ pins. Restrict to the pins through
+a point attaining this average or better.
+
+A stronger bound is available in the tree setting. Suppose
+that for each assignment $y$ there is a Boolean function
+$g_y$ of density at most $1/8$ with an $s$-leaf tree, and
+$g_y$ dominates every $F_{i,C}$ for which $y_i\notin C$.
+Suppress repeated queries and put $d=\ceil{\log s}+3$.
+Leaves of depth greater than $d$ have total mass at most
+$s2^{-d}\le1/8$. Thus for each $y$ a uniform point gives
+a zero pin of length at most $d$ with probability at least
+$3/4$. A common point works for at least $(3/4)Q^q$
+assignments. If domination holds up to error
+$\Pr[F_{i,C}=1,\,g_y=0]\le\eta$ separately for each
+passing constraint, every such zero pin gives condition 1
+with $\beta=2^d\eta$. No simultaneous sampling of all
+constraints is required.
+
+\subsection{A bound from literal witnesses}
+In the exact case there is a second estimate if each positive
+signal has a compatible certificate of at most $w_0$ literals
+forcing its test to one. It can be sharper for small $w_0$.
+\begin{proposition}\label{prop:pairs}
+Under this extra hypothesis,
+$M\le L^q\binom{d+qw_0}{d}$.
+\end{proposition}
+\begin{proof}
+Use the permutation argument for set pairs~\cite{boll}.
+For each $x$ select one certificate per row and let $B_x$ be
+the union of the coordinates on which these certificates
+disagree with $z$. Then $A_x\cap B_x=\varnothing$ and
+$|B_x|\le qw_0$. If $y_i\notin C_{x,i}$ for some $i$, that
+certificate must conflict with $\rho_y$, giving
+$A_y\cap B_x\ne\varnothing$.
+
+Choose one uniform ordering of the coordinates. The probability
+that every member of $A_x$ precedes every member of $B_x$
+is at least $\binom{d+qw_0}d^{-1}$. Among successes take an
+$x$ with latest last element of $A_x$, giving an empty $A_x$
+last rank zero. Every successful $A_y$ then avoids $B_x$.
+This leaves at most $L^q$ successes. Taking expectations
+proves the bound.
+\end{proof}
+
+
+\subsection{The scale in the two test conditions}
+A direct example with $L=1$ illustrates the dependence on both
+length and signal. For positive integers $k$ and $w_0$, take
+$d=qk$ and $Q\le\binom{k+w_0}{k}$. In each row use a separate
+block of $k+w_0$ bits. Assign each row value $c$ a distinct
+$k$-set $S_c$ of positions. Pin the positions $S_{y_i}$ to
+one in row $i$ for each $i$, through the common all-ones point.
+Let $F_{i,\{c\}}$ require zeros throughout the complement of
+$S_c$ in that block, and take $F_{i,\varnothing}=0$.
+For $y_i\ne c$, some pinned one is required to be zero.
+On the pin of $x$ the test for $c=x_i$ has density exactly
+$2^{-w_0}$. Thus $M=Q^q$ and $\beta=0$.
+
+At the largest $Q$ the logarithm of this example is within
+$O(q\log(k+1))$ of the upper bound in
+Proposition~\ref{prop:pairs}. Indeed with $u=w_0/k$,
+Stirling's formula gives
+\[
+ \log\binom{k+w_0}k =
+ k\big((1+u)\log(1+u)-u\log u\big)+O(\log(k+1))
+\]
+uniformly in $w_0\ge1$, since $kw_0/(k+w_0)$ lies between
+$1/2$ and $k$. The main term for $\binom{qk+qw_0}{qk}$ is
+exactly $q$ times as large.
+
+In particular, for $Q\ge q$ and large $q$, take
+$R=\floor{\sqrt q}$, $k=\ceil{\log Q/\log R}$ and
+$w_0=k(R-1)$. There are at least $R^k$ available subsets,
+by picking one position in each of $k$ disjoint groups
+of size $R$. This gives $d=\Theta(q\log Q/\log q)$ and
+$w_0=o(d)$ even with singleton lists. The example meets the
+two conditions on the specified pins. A search reduction
+would also have to implement its tests with a small tree
+on satisfiable instances and recover candidates on arbitrary
+short output paths.
+
+\section{Comparison with the uniform-query reduction}\label{sec:wang}
+
+We verify the parameters by specializing the public construction
+of Wang~\cite[Appendix~B]{wang}. The point of the comparison
+is that one can fix the same coding data for all the tests
+in Section~\ref{sec:code}. A separate existence argument for
+each test would not by itself give this property.
+
+\begin{proposition}\label{prop:wang}
+Let $Q\ge q$ and let $q$ grow. For the public parameters of
+Wang's binary-constraint reduction, the hypotheses of
+Theorem~\ref{th:decoder} hold with
+\begin{align*}
+ d&=\Theta(q\log Q/\log q),&
+ L&=q^{o(1)},\\
+ M&\ge (3/4)Q^q,&
+ \beta&=0,\qquad \log(1/\alpha)=o(d).
+\end{align*}
+Consequently the order of $d$ is optimal within the stated
+model of completion and decoding, even if the latter precision
+bound is relaxed to $O(d)$ and $L\le q^{1-\kappa}$ for any
+fixed $0<\kappa<1$.
+\end{proposition}
+
+\begin{proof}
+Use $b=\ceil{\log Q}$ bits per row, with domain checks,
+and write $N_0=qb$ for the number of constraint bits. Put
+$j_0=\floor{(\log q)/8192}$ and $R=2^{j_0}$. For large $q$,
+$N_0\ge R^{8192}$ and $\floor{N_0/R^{4096}}\ge 2b$.
+Theorem~B.1 of~\cite{wang} therefore applies, including to the
+unary constraints forbidding the \emph{value} $y_i$ from
+belonging to $C$. In Wang's notation we have
+\[
+ D=4P=(10240+o(1))N_0/j_0,\quad s=2^D,\quad
+ W\le D/R^{11},\quad d=D+3 .
+\]
+Here $P$ is the number of symbol positions and $W$ the
+term-width bound. The input dimension of our Boolean tests
+is $N=\Theta(DR^4)$.
+
+\emph{Common input bits.}
+Fix the bit placement, graph and code choices of
+\cite[Appendices~B.2--B.5]{wang} for these parameters.
+Their defining conditions concern the encoding data.
+The predicate values enter the check of legality once the
+locally visible variables have been recovered. In
+Appendix~B.6 the buckets, comparison bits, record formats and
+assignment of buckets to a connected set can all be fixed in
+advance. A test $F_{i,C}$ is the DNF for the domain constraints
+and $y_i\notin C$.
+
+For each $y$, take the system containing the domain checks
+and \emph{all} the unary tests passed by $y$. Its Boolean
+function $g_y$ dominates each test passed by $y$. Indeed, adding
+constraints can only shrink the set of locally legal tables.
+A forbidden list pattern remains forbidden, and the term that
+implements that pattern has the same literals. The joint system
+is satisfiable, so Lemmas~B.7 and~B.8 give density at most $1/8$
+and at most $s$ leaves. The number of predicates can affect
+the time for checking legality, but does not enter this leaf
+bound. The joint system is used only for existence of the
+common pins. The averaging argument of Section~\ref{sec:code}
+gives $M\ge (3/4)Q^q$ and exact completion.
+
+\emph{Common candidate list.}
+Take any pin of at most $D+3$ bits. If a test has conditional
+density less than $\alpha=2^{-W}$, no term of that DNF can
+survive the pin. Every compatible term would be true with
+conditional probability at least $2^{-W}$. As in
+Lemma~B.9, charge a register bit to its owner and a
+comparison to the observed loser. This gives a single marker
+set that covers the forbidden patterns for every such test.
+Its size is at most $D+3\le5Pj_0$.
+
+The recovery proof of Lemma~B.6 produces candidates before
+checking the original predicates. Discarding overloaded
+objects, listing matching valid words, removing further vertices,
+selecting a seed and fixing the repair plans depend only on
+the markers and the public data. In particular the plans of
+Lemma~B.2 depend on the erasures. Each internally consistent
+seed assignment then gives one proposed word of $N_0$ bits.
+Use fixed choices to break ties throughout. If a required
+preliminary condition fails, output the empty list. Such a
+failure is excluded by the proof of Lemma~B.6 whenever the
+marker set is a cover for any of the tests. Discard candidates
+not representing valid row values. For every test of density
+below $\alpha$, there is a remaining candidate solving that
+test. Different tests may use different candidates.
+
+The bound in Appendix~B.3 and Lemma~B.4 is fewer than $K_0$
+candidates, where $H=16j_0^4$,
+$K_0=4(H+1)^{s_1}$ and $s_1=O(\log(H+1))$.
+Thus $\log K_0=O((\log j_0)^2)=o(\log q)$.
+Take $L=K_0$. The inner map of Appendix~B.5 need not be
+injective. Projecting the full candidate list on each row
+gives condition 2. Corollary~\ref{cor:price} proves the last
+assertion since $\log(Q/L)\ge\kappa\log Q$ for
+$Q\ge q$ and $0<\kappa\le1$. Wang's example itself meets the
+list bound for every fixed $0<\kappa<1$. At $\kappa=1$ the
+lower bound still applies, with a matching example for the
+two abstract conditions in Section~\ref{sec:code}.
+\end{proof}
+
+\subsection{What the comparison says about learning}
+For the learning implication, the simulated target is the DNF
+for the actual constraint system, as distinct from the auxiliary
+joint systems used for averaging. Wang's simulation evaluates
+this DNF at every adaptively chosen input, stops the learner
+at its time bound even outside the promise, and verifies the
+candidate on the original instance. On a satisfiable input
+the size promise holds. On an unsatisfiable input verification
+always rejects. At $1/s$ error his short-path extraction applies
+even to output trees much larger than $s$.
+This explains the conditional obstruction for weakly proper
+output.
+
+The lower bound here concerns the dependence of the path length
+on the number of rows and on the alphabet. It does not require
+a conjecture about clique. It leaves open ways of combining
+information from many paths, using constraint-dependent lists,
+or changing the tests so that one assignment no longer gives
+a common pin. In particular it does not rule out a stronger
+hardness implication by another method, or settle the
+fixed-error question under the same exact-search hypothesis.
+
+\begin{thebibliography}{99}
+
+\bibitem{bbmr}
+J.~Balogh, B.~Bollob\'as, R.~Morris and O.~Riordan,
+\emph{Linear algebra and bootstrap percolation},
+J. Combin. Theory Ser.~A \textbf{119} (2012), 1328--1335.
+\doi{10.1016/j.jcta.2012.03.005}. \arx{1107.1410}.
+
+\bibitem{berry}
+A.~C.~Berry, \emph{The accuracy of the Gaussian approximation
+to the sum of independent variates},
+Trans. Amer. Math. Soc. \textbf{49} (1941), 122--136.
+\doi{10.1090/S0002-9947-1941-0003498-3}.
+
+\bibitem{blqt}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Open problem: Properly learning decision trees in polynomial time?}
+\href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{COLT 2022,
+PMLR \textbf{178}}, 5619--5623.
+
+\bibitem{boll}
+B.~Bollob\'as, \emph{On generalized graphs},
+Acta Math. Acad. Sci. Hungar. \textbf{16} (1965), 447--452.
+\doi{10.1007/BF01904851}.
+
+\bibitem{harris}
+T.~E.~Harris, \emph{A lower bound for the critical probability
+in a certain percolation process}, Proc. Cambridge Philos. Soc.
+\textbf{56} (1960), 13--20. \doi{10.1017/S0305004100034241}.
+
+\bibitem{lwz}
+S.~Lovett, K.~Wu and J.~Zhang,
+\emph{Decision list compression by mild random restrictions},
+J. ACM \textbf{68} (2021), no.~6, Art.~45, 1--17.
+\doi{10.1145/3485007}. \arx{1909.10658v2}.
+
+\bibitem{rossman}
+B.~Rossman, \emph{Shrinkage of decision lists and DNF formulas},
+ITCS 2021, LIPIcs \textbf{185}, 70:1--70:14.
+\doi{10.4230/LIPIcs.ITCS.2021.70}.
+
+\bibitem{wang}
+M.~Wang, \emph{The cost of returning a decision tree under the
+uniform distribution},
+\href{https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf}{preprint},
+14 December 2026, revised 15 December 2026.
+\end{thebibliography}
+\end{document}

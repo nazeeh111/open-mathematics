@@ -10,6 +10,14 @@
 
 The papers below give another SAT reduction and more restricted target classes.
 
+## First matches and the length of a decoded path
+
+[Paper](first-match/matches.pdf) · [LaTeX](first-match/matches.tex) · [arXiv source](first-match/matches.tar.gz) · [Checks](first-match/code/) · [Lean](barrier/lean/FirstAcceptance.lean) · [Verification and contributions](first-match/verification.md)
+
+For width $d$ on $n$ bits, scan until the $d$-th one and record the one positions. If fewer occur, record the full set. **Theorem 1.1** proves that for every budget of $t$ stopping indices, this example minimizes the mass covered by the $t$ most common indices. The result extends to first nonzero polynomial tests of degree at most $d$ over any common field. It determines a face-filling threshold for every number of vacancies.
+
+**Theorem 5.1 and Proposition 6.1** show that the order $q\log Q/\log q$ of the path length for $q$ choices from $[Q]$, with $Q\ge q$, is optimal within the stated class of common tests and candidate lists. This limits a method of strengthening the conditional barrier. Wang’s Appendix U.2 already gives sharp fractional moments and the limiting example. The exact finite comparison and the applications are in the [new paper](first-match/). The general matrix argument is a written proof. The [kernel replay](https://github.com/nazeeh111/open-mathematics/actions/runs/50605253325/job/156149019556) covers the signed conjunction theorem, the signed minor recurrence and the finite decoding inequality, with scope detailed in the verification note.
+
 ## The cost of maximum-degree splits
 
 [Paper](near-top/peak.pdf) · [LaTeX](near-top/peak.tex) · [arXiv source](near-top/peak.tar.gz) · [Tree simulation](near-top/code/phases.py) · [Verification and contributions](near-top/verification.md)
