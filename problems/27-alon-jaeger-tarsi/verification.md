@@ -1,5 +1,35 @@
 # Verification and status, 20 December 2026
 
+[Residues on triangles and quartic forms in the Alon–Jaeger–Tarsi problem](residues.pdf) by Nazeeh Abdul-Hadi · [LaTeX](residues.tex) · [Source and checks](residues-arxiv.zip) · [Lean arithmetic](residues/Arithmetic.lean)
+
+## One extra homogeneous form through rank 19
+
+The [proof](residues.pdf) works with nonzero labels spanning a space over F₅. It establishes the following three statements.
+
+* At rank 9 and length 21, a functional nonzero on every label exists if each proper subspace of dimension `j` contains at most `2j` labels.
+* The same holds at rank 14 and length 30.
+* At rank at most 19, allowing `2j+1` labels on every subspace of dimension `j`, including the entire span, still permits a witness. Equivalently the labels can be partitioned into two independent lists and at most one additional label.
+
+The last result applies in particular to the coordinate forms, rows of an invertible matrix and one further nonzero homogeneous linear form. It is an input to the next matrix order. The matrix theorem through order 23 over F₅ remains the latest established here. The earlier paper treats every other eligible field in arbitrary dimension.
+
+### Reproduction
+
+Use the [clean source archive](residues-arxiv.zip) and [replay instructions](residues/). Three pdfLaTeX passes without shell escape produced the 27-page paper. All pages were inspected. The checks use the following data.
+
+* [The rank-nine verifier](residues/support.py) and [multipliers](residues/rainbow.json) count field-value histograms on the eight active positions, allowing translations on evaluations. An independent enumeration of all 390,625 eight-letter words for each of thirty representatives reproduced both residuals and the three positive bounds.
+* [The grid check](residues/grid.py) returns coefficients 3, 0, 1. The first identification controls the rank of the lifted relations. Two identifications on positions in different rows and columns then yield a nonzero coefficient. The optional sumset computation covers all 3,125 targets in all 128 list patterns.
+* [The nine-column test](residues/nine.cpp) excludes the 732 exceptional ninth points of the preceding paper. A separate computation with truncated polynomials confirmed the complete count. [The degree-four kernel](residues/core.cpp) has dimension nine on all 74 normalized cases. An independent computation from nullspaces reproduced the ranks 1, 6, 21, 56 and 117 for multiplication in degrees zero through four. [The quartic check](residues/quartic.py) expands both sides on all 8,855 degree-four monomials in twenty variables.
+* [The instance tests](residues/instances.py) exhibit partitions into two bases for all 1,330 and 435 sublists in the two examples. Each test evaluates the proposed witness directly on the original matrix and the extra forms. These instances are sanity checks. The proof covers every admissible list.
+* [Lean 4.19.0 with Std](residues/Arithmetic.lean) checks the final scalar certificate deductions, the rank-14 parameter inequalities, the three sums on the array, the tensor rank table and the last numerical contradiction. The printed dependencies are contained in `propext`, `Classical.choice` and `Quot.sound`. The geometry, cohomology, finite searches and deduction of the avoidance theorem remain outside Lean. There is no use of `sorry` or a problem-specific axiom in the new file.
+
+### Independent checks and provenance
+
+Six bounded reviews used fresh Codex sessions reading pinned local packets. One found incorrect merger counts and a genuine gap for intersecting lines in rank five. The corrected argument treats both skew lines and a concurrent configuration. Another review verified all 6,944 normalized skew fillings and all 81 ordered coefficient pairs. A third finding concerned the actual number of directions in the rank-19 seven-check case. The proof now eliminates the smaller counts by projection to a plane. The last two reviews covered the annihilator induction and the quartic identity with its component count. These are independent internal checks, with earlier results assumed in their stated ranges.
+
+The proof builds on the preceding papers and [Wu and Peng’s resolution on independent faces](https://github.com/zxcipo753/alon-jaeger-tarsi-f7-independent-face-cohomology/blob/3fdc5c9445b754c335da6ae91cc9be8dd455ae05/main.tex). The 20 December search included [their indexed paper](https://aixiv.online/abs/2612.07124), [TCSExam](https://moonshotai.github.io/TCSExam/tasks/alon-jaeger-tarsi/), the public proof discussions, repository and preprint searches recorded below. It located no verified unrestricted proof at five, counterexample or matching rank-19 extra-form result. This is a bounded search. No priority claim is made.
+
+Nazeeh Abdul-Hadi directed the project, specified the starting dimension-15 reductions and required independent and formal checks. OpenAI Codex developed the new arguments, programs and manuscript.
+
 [Pivots, parity checks and nowhere-zero vectors over the five-element field](pivots.pdf) by Nazeeh Abdul-Hadi · [LaTeX](pivots.tex) · [Source and checks](pivots-arxiv.zip) · [Lean arithmetic](pivots/Profiles.lean) · [Lean affine equivalence](pivots/Acceptance.lean)
 
 ## The five-element field through dimension 23
