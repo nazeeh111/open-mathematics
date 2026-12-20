@@ -2,7 +2,7 @@
 
 [Paper](main.pdf) · [LaTeX](main.tex) · [Source archive with inputs and checkers](arxiv.tar.gz) · [Credits](NOTICE.md)
 
-**$\Theta(C_7)>3.258852127116$**. In the [stationary construction](../marks/) a child writes parts of its codewords into reserved positions at its parent. The [first matching construction](https://github.com/nazeeh111/open-mathematics/tree/2dbc72fe72f431d347897fce7f77af1ce68d4137/problems/40-shannon-capacity-c7/matching) lets the children use first marks in one batch and second marks in the preceding batch. This delay ensures that the location of the second mark can be compared after the first words agree.
+**$\Theta(C_7)>3.25885212821363$**. In the [stationary construction](../marks/) a child writes parts of its codewords into reserved positions at its parent. The [first matching construction](https://github.com/nazeeh111/open-mathematics/tree/2dbc72fe72f431d347897fce7f77af1ce68d4137/problems/40-shannon-capacity-c7/matching) lets the children use first marks in one batch and second marks in the preceding batch. This delay ensures that the location of the second mark can be compared after the first words agree.
 
 Here a block can offer places to its children while using places at its parent. An instruction at a mark either selects a pool for an offered place or requests a joint word. Parts of that word can occupy private intervals in the requesting copy. The [separation proof](construction.tex) explains why assignments with opposite roles must use a common code in common physical positions. The [counting proof](count.tex) includes the 300 letters of the two blocks and the 1,350 letters reserved for private entries. The [internal construction](reassign.tex) adds 450 more private letters inside two local codes. Every copy, including a root or an extra copy, then has 2,100 coordinates. Unused letters in the private intervals are free.
 
@@ -26,32 +26,52 @@ Here a block can offer places to its children while using places at its parent. 
 | [Five revised lists](revised-plan.json) | 2 | 36 | 291 | 3.258852123322 |
 | [Twelve additional second positions](offers-plan.json) | 2 | 36 | 295 | 3.258852124626 |
 | [Split pools](partition-plan.json) | 2–7 | 76 | 664 | 3.258852126518 |
-| [Reassigned partners](consolidated-plan.json) | 2–7 | 70 | 636 | **3.258852127116** |
+| [Reassigned partners](consolidated-plan.json) | 2–7 | 70 | 636 | 3.258852127116 |
+| [Refitted distributions](refit-plan.json) | 2–7 | 70 | 564 | 3.25885212785586 |
+| [One new grouped list](reroute-plan.json) | 2–7 | 70 | 525 | 3.25885212789638 |
+| [Pools by role frequency](refined-plan.json) | 2–7 | 88 | 659 | **3.25885212821363** |
 
-The [finite parameters](count.tex) determine a length $d$ and a code of size $M=\lfloor 3.258852127116^d\rfloor+1$ in Theorem 11.3, using the [final totals](consolidated-totals.json) in equations (7) and (13). The [integer comparisons](integer.tex) give $M^e>K^d$ against the preceding witnesses, the finite realization of Mira’s threshold in [the stationary paper](../marks/main.pdf), the [18 earlier counts](../marks/comparisons.json) and [Liu's count](../data/liu.json) at length 700. Section 12 compares the [three December refinements](../README.md#december-comparisons) of Mira’s construction by the same integer test. The witness at length $d$ is implicit. These calculations prove a strict capacity lower bound. The all-powers upper bound remains Lovász’s.
+The [finite parameters](count.tex) determine a length $d$ and a code of size $M=\lfloor 3.25885212821363^d\rfloor+1$ in Theorem 11.5, using the [final totals](refined-totals.json) in equations (7) and (13). The [integer comparisons](integer.tex) give $M^e>K^d$ against the preceding witnesses, the finite realization of Mira’s threshold in [the stationary paper](../marks/main.pdf), the [18 earlier counts](../marks/comparisons.json) and [Liu's count](../data/liu.json) at length 700. Section 12 compares the [three December refinements](../README.md#december-comparisons) of Mira’s construction by the same integer test. The witness at length $d$ is implicit. These calculations prove a strict capacity lower bound. The all-powers upper bound remains Lovász’s.
 
 ## Verification
 
-### The two split-pool plans
+### The five split-pool plans
 
 Use Python 3.11 or later from the parent problem directory or the extracted `anc` directory. These commands require no network or numerical optimizer.
 
 ```sh
-python3 -IB matching/partition.py --consolidated --derive
-python3 -IB audit/partition.py --consolidated
-python3 -IB audit/multiplicity.py --consolidated
+python3 -IB matching/partition.py --refined --derive
+python3 -IB audit/partition.py --refined
+python3 -IB audit/multiplicity.py --refined
 ```
 
-Omit `--consolidated` to reproduce the 38-pool plan. The [first program](partition.py) checks the input arrays and all row witnesses. It recomputes the reductions in integer mass. The [second program](../audit/partition.py) reconstructs the local words and visits each alternative individually. The [third](../audit/multiplicity.py) imports no project code. It checks physical separation by intersections of binary cubes, evaluates polynomials for the multiplicities of parent types and checks the length by two recurrences. It includes tests of incorrect pool indices, role frequencies and multiplicities.
+Use `--reroute`, `--refit` or `--consolidated` in place of `--refined` for the three 35-pool plans. Omit the flag to reproduce the 38-pool plan. The [first program](partition.py) checks the input arrays and all row witnesses. It recomputes the reductions in integer mass. The [second program](../audit/partition.py) reconstructs the local words and visits each alternative individually. The [third](../audit/multiplicity.py) imports no project code. It checks physical separation by intersections of binary cubes, evaluates polynomials for the multiplicities of parent types and checks the length by two recurrences. It includes tests of incorrect pool indices, role frequencies and multiplicities.
 
 | Plan | Types | Signatures | Alternatives | With repeated parent types | Minimum floor of $10^{35}$ times the excess in (19) |
 |---|---:|---:|---:|---:|---:|
 | [38 pools](partition-totals.json) | 76 | 664 | 17,380,225 | 812,938 | 2228117976496129617029536 |
 | [35 pools](consolidated-totals.json) | 70 | 636 | 20,420,324 | 1,457,480 | 9567907724875777810848747 |
+| [Refit](refit-totals.json) | 70 | 564 | 28,731,780 | 3,205,908 | 126476269907607877197446 |
+| [Reroute](reroute-totals.json) | 70 | 525 | 25,749,614 | 2,980,786 | 117905883135000642461931 |
+| [44 pools](refined-totals.json) | 88 | 659 | 34,767,742 | 2,874,818 | 174756985246919078340683 |
 
 The [78 decreases](partition-cuts.json) and [70 decreases](consolidated-cuts.json) are taken from classes of alternatives with a fixed ordered supply and a fixed multiset of requests. They lower the estimated weights while leaving all words in each chosen class available. In the second plan each correction acts on a single balance. The [proof](partition.tex) shows why the corrections are feasible and how the integer frequencies determine the tree. With $Z=Y Z_0$ the final normalizers have 4,556 and 4,373 bits. The retained tables have SHA-256 digests `f8f734217dfd831a7fb29626916ca9b69b17a28bdd9d51581726cf5bc95c2ffe` and `8141ac95bd34f2cebe558b0dd4992a9197ecc2836b3477b1c94f23d4121b562f` in the `--rows` output of the direct enumeration.
 
+**Theorems 11.4 and 11.5.** The refit changes the probabilities and partner choices. The next step changes group 43 on right rows 522, 523, 1682 and 4290. Instead of one private partner of width 14 it uses a parent position of width one in pool 1 and a private entry of width 13. The first distinguished entry is second in the list. Its location in the word stays fixed. Only the parent partner incurs a demand. All four entries contribute to the word weight.
+
+The last step partitions requests of the same width by the fraction of their weight in each role, splits supply instructions and balances the roles again. This gives 51 supply policies, 65 ordinary request policies and 46 groups. Of 88 initial imbalances, 21 are positive and 67 negative. Two of the [88 decreases](refined-cuts.json) act jointly on types 3 and 6. The decreases for $([3,6],\varnothing)$ and $([29],[6,29])$ have sizes $v$ and $w$ with $w>v$. They remove $v e_3+(v-w)e_6$ from the imbalance. Treating each record as a separate correction to one type would fail here. Counting a repeated request only once would break 26 balances. The minimizing signature is $((11,Q),(15,Q))$.
+
+The following are SHA-256 digests of the retained tables from `--rows`. Each table was independently regenerated from the physical data. The last length $d$ has residues $229502623$ and $22950164$ modulo $1000000007$ and $1000000009$, respectively.
+
+| Option | Bits of $Z$ | SHA-256 |
+|---|---:|---|
+| `--refit` | 4,294 | `96af52a72c5ae37d6ae760910e292c329669941a834d0a7c896efc39a0459f2c` |
+| `--reroute` | 4,276 | `6b7a4b49e8d8a200ac88721fd094f3e942cac624bee29713584fb8c3386d41f9` |
+| `--refined` | 4,938 | `9f634537cd7de857e61cc1c9bcdee86074af70ce8ef15ab24692965908557247` |
+
 A check suggested by the second independent Codex review uses left rows 799 and 1036, numbered from zero. Both rows have first tag $(0,0,Q)$ and opposite second roles at slot 1. In the first plan both supplies use policy 0 in pool 27. In the second, policy 0 gives pool 25 or 10 and policy 42 gives pool 10. Thus row 1036 realizes the minimizing signature $((27,Q),(27,Q))$ in the first plan and can realize $((10,Q),(10,Q))$ in the second. The first instruction must be shared when comparing the two rows.
+
+The [group 43 test](../audit/partner.py) comes from the independent review. Run `python3 -IB audit/partner.py` from the repository's problem directory. In the 44-pool plan pair left row 19 with right row 523. The supplies have type indices $(83,0)$, numbered from zero. Neither $[0]$ nor $[1]$ is cut at this signature. The four entries of widths $(7,9,1,13)$ permit the all-$B$ product. Use the mapped atom 6877 throughout. Replacing just the last five-letter unit in the width-seven entry by 24 changes the second local role to $Q$, still in row 523. Omitting the free prefix would identify these words. Replacing just the parent unit or the last private unit by 5152 instead keeps every role. Each change gives a pair that separates only at the altered entry.
 
 ### Earlier plans
 
@@ -126,6 +146,20 @@ The repository also supplies a [table-only replay](../audit/two_sides.py) and [s
 The [Lean 4 replay](../lean/Matching.md) starts from the expanded sums. It covers [354 arithmetic statements](../lean/offers-audit.json) for the second certificate of Theorem 10.3, [358](../lean/tuned-audit.json) for Corollary 6.2 and [392](../lean/both-audit.json) for the first two-sided schedule, all without axiom dependencies. [Local proofs](../lean/products-contacts.json) cover the new product trees and role counts. [Coupled.lean](../lean/Coupled.lean) proves separation in the two slots under a common placement. [Alignment.lean](../lean/Alignment.lean) proves the delayed comparison argument under local hypotheses. [Pool.lean](../lean/Pool.lean) and [Multinomial.lean](../lean/Multinomial.lean) verify the matching probability, cancellation and type bounds. [BatchTable.lean](../lean/BatchTable.lean) gives the interior batch estimate for all refinements of the checked sums. The [concrete replays](../lean/Matching.md#an-interior-batch-at-the-certified-prices) include both plans of Theorem 10.1 and both of Theorem 10.3. The [endpoint bounds and weighted average](../lean/Matching.md#leaves-spare-places-and-the-average-over-schedules) give the code at the stated length from the aggregate count. The paper proves the local hypotheses and derives that count.
 
 ## Search
+
+The [pool refinement program](refine_pools.py) uses NumPy and SciPy. Its [partition search](split_pools.py) sorts uses of a pool by the share of role $Q$ at the current prices. Each request stays whole. It optimizes cuts between successive requests and allocates extra pools across widths by two dynamic programs. The [price calculation](role_prices.py) differentiates the logarithm of the score, solves for price changes, then applies the resulting quadratic approximation on the probability simplices. Each accepted change is balanced again. Neither a numerical optimum nor the prediction of a gain proves the bound.
+
+The following run starts at the second plan of Theorem 11.4. The search which produced Theorem 11.5 split 35 pools into 45, ran five linear updates, took six steps with the analytic derivatives, then alternated probability changes, deleting a sparsely used pool and changing partner lists. The mixed phase stopped after 15 steps. The final rounding changes the threshold and recomputes the physical weights there. Solver versions and floating-point arithmetic can affect the path.
+
+```sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+python3 -B matching/refine_pools.py split matching/reroute-plan.json .work/p45 --extra 10
+python3 -B matching/refine_pools.py linear .work/p45/step-000.json .work/lin45 --rounds 5
+python3 -B matching/refine_pools.py newton .work/lin45/step-004.json .work/new45 --rounds 6 --check
+python3 -B matching/refine_pools.py mixed .work/new45/step-005.json .work/mix44 --rounds 15 --emit
+```
+
+Use the same command to resume an interrupted phase. Increasing `--rounds` extends a run. Inputs and the preceding plan are checked before each restart. The `--check` option tests directional derivatives by symmetric finite differences. Use `--emit` to request a candidate. If the program produces `.work/mix44/trial-015.json`, run `python3 -IB matching/partition.py --trial .work/mix44/trial-015.json` before independent certification. To continue from the best verified plan, use the split phase with `matching/refined-plan.json`, a fresh directory and `--mass 0.000001`. Omitting `--extra` selects an available split by estimated gain.
 
 For the [35-pool search](pool_search.py) use the same directory for successive runs. This varies the distributions on the ordinary instructions and the partner lists. Offers and requests retain their kinds. At each step a linear program accounts for the parent demand of the grouped requests and proposes new policies. The solver then balances both roles of each pool. With `--refine` it also solves for active probabilities. A higher score at the seed threshold is a search signal only. The `--emit` option recomputes the lists at a proposed new threshold.
 

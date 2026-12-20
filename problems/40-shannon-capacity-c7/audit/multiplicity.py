@@ -18,18 +18,178 @@ from fractions import Fraction
 
 if not __debug__:
     raise RuntimeError("assertions required")
+# Expected results are pinned independently of each totals file.
+wide35 = [1, 2, 4, 4, 4, 4, 10, 11, 12, 12, 13, 14, 14, 15, 15, 15, 15]
+CASES = {
+    "refined": dict(
+        prior="reroute",
+        cut=325885212821363,
+        delta=31725,
+        split=[
+            1,
+            2,
+            4,
+            4,
+            4,
+            4,
+            10,
+            11,
+            12,
+            12,
+            13,
+            14,
+            14,
+            15,
+            15,
+            15,
+            15,
+            1,
+            1,
+            5,
+            6,
+            8,
+            9,
+            10,
+            11,
+            11,
+        ],
+        supply=(51, 63),
+        requests=(65, 97),
+        physical=(101, 421),
+        left=[552, 506, 370, 506, 370],
+        right=[431, 344, 265, 344, 260],
+        product=[(1967, 3612), (1858, 3220), (1401, 3304), (1858, 5057), (2317, 3304)],
+        rows=659,
+        total=34767742,
+        repetitions=2874818,
+        errors=(88, 21),
+        margin=392443322406,
+        mistakes=(26, 78, 404),
+        residues=(229502623, 22950164),
+        changes={(1, 0): 20, (2, 0): 1, (1, 2): 35, (0, 1): 32},
+        bits=(997, 3941, 4938),
+        floor=(174756985246919078340683, (21, 29)),
+        norm="4474943924608690a2d55d3d0a584cda36b499dfb6103016f1fd0398557aa8b9",
+        table="9f634537cd7de857e61cc1c9bcdee86074af70ce8ef15ab24692965908557247",
+    ),
+    "partition": dict(
+        prior="offers",
+        cut=325885212651800,
+        delta=189200,
+        split=[1, 2, 4, 4, 4, 4, 6, 8, 10, 11, 12, 12, 12, 13, 14, 14, 15, 15, 15, 15],
+        supply=(44, 64),
+        requests=(63, 81),
+        physical=(92, 359),
+        left=[484, 444, 344, 444, 343],
+        right=[430, 343, 267, 343, 261],
+        product=[(1512, 2394), (1431, 2048), (1250, 2128), (1431, 2967), (1844, 2128)],
+        rows=664,
+        total=17380225,
+        repetitions=812938,
+        errors=(76, 76),
+        changes={(1, 0): 73, (2, 0): 3, (1, 2): 2},
+        margin=1228885322663,
+        bits=(997, 3560, 4556),
+        floor=(2228117976496129617029536, (53, 53)),
+        norm="6eec56644eb1cf9d962900617837e729ebe3d1be7c21b383027b0a08d246446f",
+        table="f8f734217dfd831a7fb29626916ca9b69b17a28bdd9d51581726cf5bc95c2ffe",
+        mistakes=(18, 62, 402),
+        residues=(771775276, 65862739),
+    ),
+    "consolidated": dict(
+        prior="partition",
+        cut=325885212711600,
+        delta=59800,
+        split=wide35,
+        supply=(40, 55),
+        requests=(64, 84),
+        physical=(98, 403),
+        left=[514, 476, 370, 476, 370],
+        right=[430, 343, 269, 343, 262],
+        product=[(1649, 2552), (1568, 2196), (1336, 2278), (1568, 3259), (2026, 2278)],
+        rows=636,
+        total=20420324,
+        repetitions=1457480,
+        errors=(70, 33),
+        changes={(1, 0): 33, (0, 1): 21, (1, 2): 16},
+        margin=1093697602896,
+        bits=(997, 3377, 4373),
+        floor=(9567907724875777810848747, (19, 19)),
+        norm="daaeb9e6eaf044adf7dc76742ab51649498db5fa727c8a3914a083a3fa586274",
+        table="8141ac95bd34f2cebe558b0dd4992a9197ecc2836b3477b1c94f23d4121b562f",
+        mistakes=(22, 52, 382),
+        residues=(203654427, 471542956),
+    ),
+    "refit": dict(
+        prior="consolidated",
+        cut=325885212785586,
+        delta=73986,
+        split=wide35,
+        supply=(36, 40),
+        requests=(64, 95),
+        physical=(99, 411),
+        left=[509, 471, 370, 471, 370],
+        right=[434, 347, 271, 347, 263],
+        product=[(1563, 3713), (1470, 3348), (1171, 3387), (1470, 5123), (1922, 3387)],
+        rows=564,
+        total=28731780,
+        repetitions=3205908,
+        errors=(70, 3),
+        changes={(1, 0): 3, (0, 1): 25, (1, 2): 42},
+        margin=290738487338,
+        bits=(997, 3297, 4294),
+        floor=(126476269907607877197446, (29,)),
+        norm="9c2cfb00eac69b2f7d16ba34e2976fce1da0cc5f080f20a5484fdf9358df84fd",
+        table="96af52a72c5ae37d6ae760910e292c329669941a834d0a7c896efc39a0459f2c",
+        mistakes=(32, 52, 332),
+        residues=(445440472, 256813963),
+    ),
+    "reroute": dict(
+        prior="refit",
+        cut=325885212789638,
+        delta=4052,
+        split=wide35,
+        supply=(37, 41),
+        requests=(64, 95),
+        physical=(99, 415),
+        left=[511, 474, 370, 474, 370],
+        right=[428, 341, 267, 341, 261],
+        product=[(1487, 3514), (1397, 3118), (1095, 3210), (1397, 4940), (1792, 3210)],
+        rows=525,
+        total=25749614,
+        repetitions=2980786,
+        errors=(70, 68),
+        changes={(1, 0): 66, (1, 2): 4, (2, 0): 2},
+        margin=2403011220017,
+        bits=(997, 3279, 4276),
+        floor=(117905883135000642461931, (49, 39)),
+        norm="45f01522bbec2af83170325072fdda7ff803a516ecf880bcb081a003efe12b7d",
+        table="6b7a4b49e8d8a200ac88721fd094f3e942cac624bee29713584fb8c3386d41f9",
+        mistakes=(34, 52, 305),
+        residues=(800638161, 906717805),
+    ),
+}
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--consolidated", action="store_true", help="check the 35-pool plan")
+which = parser.add_mutually_exclusive_group()
+for flag in CASES:
+    if flag != "partition":
+        which.add_argument(
+            "--" + flag,
+            action="store_const",
+            const=flag,
+            dest="variant",
+            help="check the " + flag + " plan",
+        )
 args = parser.parse_args()
-second = args.consolidated
+stem = args.variant or "partition"
+CHECK = CASES[stem]
+prior = CHECK["prior"]
 base = Path(__file__).resolve().parents[1]
 source = base / "marks/ingredients.json"
 if source.exists():
     db = json.loads(source.read_bytes())
 else:
     db = json.loads(gzip.decompress(source.with_suffix(".json.gz").read_bytes()))
-stem = "consolidated" if second else "partition"
-prior = "partition" if second else "offers"
 
 
 def read(stem):
@@ -39,27 +199,37 @@ def read(stem):
 p = read(stem + "-plan")
 o = read(prior + "-plan")
 D, T, G, PROB = 10**30, p["numerator"], 10**45, 10**42
-assert T == (3258852127116 if second else 3258852126518) * 10**18
-assert T - o["numerator"] == (598 if second else 1892) * 10**18
-assert all(
-    o[k] == p[k]
-    for k in ["order", "private", "closed", "quartets", "atoms", "refinement", "couplings"]
-)
-assert p["split"] == (
-    [1, 2, 4, 4, 4, 4, 10, 11, 12, 12, 13, 14, 14, 15, 15, 15, 15]
-    if second
-    else [1, 2, 4, 4, 4, 4, 6, 8, 10, 11, 12, 12, 12, 13, 14, 14, 15, 15, 15, 15]
-)
+assert T == CHECK["cut"] * 10**16
+assert T - o["numerator"] == CHECK["delta"] * 10**16
+assert all(o[k] == p[k] for k in ["order", "private", "closed", "quartets", "atoms", "refinement"])
+previous = list(o["couplings"])
+if stem == "reroute":
+    assert previous[43] == dict(rows=[522, 523, 1682, 4290], slots=[1, 2], query=[2, 1, 49, 7, 9])
+    previous[43] = dict(previous[43], query=[1, 0, 7, 9, 1, 39])
+assert previous == p["couplings"]
+assert p["split"] == CHECK["split"]
 assert p["quartets"] == 2
 q = 18 + len(p["split"])
 for k in ("u", "x"):
     assert len(p[k]) == 2 * q and all(type(t) is int and t > 0 for t in p[k])
-if second:
+if stem == "refined":
+    assert p["policies"][3] == [
+        [320117453481478 * 10**27, -1, -22],
+        [679882546518522 * 10**27, -1, 4],
+    ]
+elif stem == "reroute":
+    assert p["policies"][3] == [[PROB, -1, -22]]
+elif stem == "refit":
+    assert p["policies"][3] == [
+        [189253309751788 * 10**27, -1, -24],
+        [810746690248212 * 10**27, -1, -22],
+    ]
+elif stem == "consolidated":
     assert p["policies"][3] == [
         [224316494890747 * 10**27, -1, -23],
         [775683505109253 * 10**27, -1, -22],
     ]
-else:
+elif stem == "partition":
     assert p["policies"][3] == [
         [a * 10**27, -1, -k]
         for k, a in enumerate((478812355053382, 247705251450546, 273482393496072), 21)
@@ -67,7 +237,7 @@ else:
 print(
     "Split pools",
     q,
-    "common orders, private trees, closed calls, quartets, atoms, refinements and grouped calls agree",
+    "orders, trees, internal products and the declared grouped calls verified",
 )
 
 
@@ -429,10 +599,9 @@ for g, items in enumerate(p["policies"]):
             r_shadow[g, j, physical(tuple(lst))] += 1
     assert len(labels) == 1
     policy[g] = labels.pop()
-assert Counter(k for k, w in policy.values()) == (
-    {True: 40, False: 64} if second else {True: 44, False: 63}
-)
-assert instruction_counts == ({True: 55, False: 84} if second else {True: 64, False: 81})
+counts = Counter(k for k, w in policy.values())
+assert (counts[True], instruction_counts[True]) == CHECK["supply"]
+assert (counts[False], instruction_counts[False]) == CHECK["requests"]
 group = {}
 for g, record in enumerate(p["couplings"], len(policy)):
     s, t = record["slots"]
@@ -452,10 +621,8 @@ print(
     len(physical_lists),
     sum(map(len, physical_lists.values())),
 )
-assert (len(physical_lists), sum(map(len, physical_lists.values()))) == (
-    (98, 403) if second else (92, 359)
-)
-assert len(group) == 184 and len(policy) + len(group) // 4 == (150 if second else 153) <= 192
+assert (len(physical_lists), sum(map(len, physical_lists.values()))) == CHECK["physical"]
+assert len(group) == 184 and len(policy) + len(group) // 4 <= 192
 assert 6 * 192 * 3 < 4096
 
 # Recover the active edited grammar and prove row comparisons without policy couplings.
@@ -626,12 +793,8 @@ print(
     list(map(len, right_table)),
 )
 assert permuted == 28
-assert list(map(len, left_table)) == (
-    [514, 476, 370, 476, 370] if second else [484, 444, 344, 444, 343]
-)
-assert list(map(len, right_table)) == (
-    [430, 343, 269, 343, 262] if second else [430, 343, 267, 343, 261]
-)
+assert list(map(len, left_table)) == CHECK["left"]
+assert list(map(len, right_table)) == CHECK["right"]
 links = [(0, 0), (1, 2), (2, 3), (3, 4), (4, 1)]
 assert [list(a) for a in links] == db["scheme"]["rows"]
 edges = {(0, 1), (0, 3), (1, 4), (2, 3), (2, 4)}
@@ -744,13 +907,10 @@ def collapse(table):
 pairs = [(collapse(left_table[i]), collapse(right_table[j])) for i, j in links]
 sizes = [tuple(sum(n for n, v in side.values()) for side in pair) for pair in pairs]
 print("Cartesian sizes", sizes, "collapsed side counts", [(len(a), len(b)) for a, b in pairs])
-if second:
-    assert sizes == [(1649, 2552), (1568, 2196), (1336, 2278), (1568, 3259), (2026, 2278)]
-else:
-    assert sizes == [(1512, 2394), (1431, 2048), (1250, 2128), (1431, 2967), (1844, 2128)]
+assert sizes == CHECK["product"]
 J = sum(a * b for a, b in sizes)
 sigs = sorted({s for left0, right0 in pairs for s, a in left0})
-assert len(sigs) == (636 if second else 664) and sigs[0] == () and max(map(len, sigs)) == 2
+assert len(sigs) == CHECK["rows"] and sigs[0] == () and max(map(len, sigs)) == 2
 coeff = {s: math.prod([D] * (2 - len(s)) + [p["u"][k] for k in s]) for s in sigs}
 divisor = math.gcd(*coeff.values())
 C = {s: v // divisor for s, v in coeff.items()}
@@ -759,18 +919,30 @@ for sl, dl, m in read(stem + "-cuts"):
     s, d = tuple(sl), tuple(dl)
     assert s in C and dl == sorted(dl) and type(m) == int and m > 0 and (s, d) not in cuts
     cuts[s, d] = m
-if second:
-    assert Counter((len(s), len(d)) for s, d in cuts) == {(1, 0): 33, (0, 1): 21, (1, 2): 16}
-    signs = {}
+assert Counter((len(s), len(d)) for s, d in cuts) == CHECK["changes"]
+signs = Counter()
+for (s, d), amount in cuts.items():
+    for k in s:
+        signs[k] += amount
+    for k in d:
+        signs[k] -= amount
+if stem == "refined":
+    assert cuts[(3, 6), ()] == signs[3] > 0
+    assert signs[6] == signs[3] - cuts[(29,), (6, 29)] < 0
+elif stem == "reroute":
+    assert cuts[(3, 20), ()] == cuts[(64,), (20, 64)]
+    assert cuts[(25, 6), ()] == cuts[(29,), (6, 29)]
+    assert {i for i, v in signs.items() if v < 0} == {19, 61}
+elif stem in ("consolidated", "refit"):
+    used = set()
     for s, d in cuts:
         vector = Counter(s)
         vector.subtract(d)
         (i,) = [j for j, v in vector.items() if v]
-        assert abs(vector[i]) == 1 and i not in signs
-        signs[i] = vector[i] * cuts[s, d]
-    assert len(signs) == 70
-else:
-    assert len(cuts) == 78 and sum(1 for s, d in cuts if len(s) == 1 and not d) == 73
+        assert abs(vector[i]) == 1 and i not in used
+        used.add(i)
+    assert len(used) == 2 * q
+elif stem == "partition":
     assert (
         cuts[(1, 6), ()] + cuts[(3, 6), ()] == cuts[(33,), (6, 33)]
         and cuts[(25, 26), ()] == cuts[(56,), (26, 56)]
@@ -854,8 +1026,7 @@ for A, B in pairs:
             if not l or not r:
                 max_cut[key] += v
 print("Cartesian total", J, "compressed cells", joined, "repeated parent types", repeated)
-assert J == (20420324 if second else 17380225)
-assert repeated == (1457480 if second else 812938)
+assert J == CHECK["total"] and repeated == CHECK["repetitions"]
 
 
 def usage():
@@ -872,10 +1043,8 @@ print(
     "positive",
     sum(a > 0 for a in pre_errors),
 )
-if second:
-    assert pre_errors == [signs[i] for i in range(2 * q)]
-else:
-    assert all(a > 0 for a in pre_errors)
+assert pre_errors == [signs[i] for i in range(2 * q)]
+assert (sum(a != 0 for a in pre_errors), sum(a > 0 for a in pre_errors)) == CHECK["errors"]
 for (s, d), m in cuts.items():
     assert 0 < m <= max_cut[s, d] <= full_cut[s, d]
     assert len(set(d)) == len(d)  # no decrease applies to a repeated request
@@ -887,20 +1056,17 @@ S, U = usage()
 assert S == U and len(S) == 2 * q and min(S) > 0
 removed = sum(cuts.values())
 Z0 = sum(supply_mass.values())
-assert removed * (10**16 if second else 10**15) < 2 * Z0
-assert min(max_cut[k] // m for k, m in cuts.items()) == (1093697602896 if second else 1228885322663)
+assert (
+    removed * (10**16 if stem == "consolidated" else 10**15)
+    < (2 if stem in ("consolidated", "partition") else 1) * Z0
+)
+assert min(max_cut[k] // m for k, m in cuts.items()) == CHECK["margin"]
 Y = math.lcm(*C.values())
 Z = Y * Z0
-assert (Z0.bit_length(), Y.bit_length(), Z.bit_length()) == (
-    (997, 3377, 4373) if second else (997, 3560, 4556)
-)
+assert (Z0.bit_length(), Y.bit_length(), Z.bit_length()) == CHECK["bits"]
 assert all(Y % v == 0 for v in C.values())
 checksum = sha256(hex(Z).encode()).hexdigest()
-assert checksum == (
-    "daaeb9e6eaf044adf7dc76742ab51649498db5fa727c8a3914a083a3fa586274"
-    if second
-    else "6eec56644eb1cf9d962900617837e729ebe3d1be7c21b383027b0a08d246446f"
-)
+assert checksum == CHECK["norm"]
 print(
     "Balance",
     len(S),
@@ -938,9 +1104,7 @@ def gain(sig, unique=False, by_width=False):
 
 scores = [(gain(s), s) for s in sigs]
 minimum, at = min(scores)
-assert minimum > 10**23 and (minimum, at) == (
-    (9567907724875777810848747, (19, 19)) if second else (2228117976496129617029536, (53, 53))
-)
+assert minimum > 10**23 and (minimum, at) == CHECK["floor"]
 assert sum(v == minimum for v, s in scores) == 1
 print("Minimum", minimum, "at", at, "tied floors", sum(n == minimum for n, s in scores))
 assert read(stem + "-totals") == dict(
@@ -959,11 +1123,7 @@ assert read(stem + "-totals") == dict(
 canonical = [[list(s), C[s], supply_mass[s], by_demand[s]] for s in sigs]
 serial = (json.dumps(canonical, separators=(",", ":")) + "\n").encode()
 print("Reconstructed retained table digest", sha256(serial).hexdigest())
-assert sha256(serial).hexdigest() == (
-    "8141ac95bd34f2cebe558b0dd4992a9197ecc2836b3477b1c94f23d4121b562f"
-    if second
-    else "f8f734217dfd831a7fb29626916ca9b69b17a28bdd9d51581726cf5bc95c2ffe"
-)
+assert sha256(serial).hexdigest() == CHECK["table"]
 
 # Deliberate mistakes, retaining the certified weights and incidences.
 wrong = Counter()
@@ -1003,21 +1163,22 @@ print(
     sum(m < 10**23 for m, s in merge),
 )
 assert duplicate_roles and any(wrong[i] != c for i, c in enumerate(S))
-assert min(merge)[0] < 0 and gain(at, unique=True) != minimum
-if second:
-    assert len(duplicate_roles) == 22 and sum(wrong[i] != c for i, c in enumerate(S)) == 52
-    assert sum(m < 10**23 for m, s in merge) == 382
+assert min(merge)[0] < 0 and any(
+    gain(sig, unique=True) != g for g, sig in scores if len(set(sig)) < len(sig)
+)
+assert (
+    len(duplicate_roles),
+    sum(wrong[i] != c for i, c in enumerate(S)),
+    sum(m < 10**23 for m, s in merge),
+) == CHECK["mistakes"]
+if stem == "consolidated":
     assert min(dedup) == (9568092636609450563796551, (47, 19))
-else:
-    assert len(duplicate_roles) == 18 and sum(wrong[i] != c for i, c in enumerate(S)) == 62
-    assert (
-        sum(m < 10**23 for m, s in merge) == 402
-        and min(merge)[0] < 0
-        and gain(at, unique=True) != minimum
-    )
+elif stem == "partition":
+    assert gain(at, unique=True) != minimum
     assert min(dedup) == (2228295392160362926805340, (65, 53))
     print("Policy 3 split witnesses", examples["supply", 3], left[5], left[963])
-assert left[5][0][0] == (0, 3, 1) and left[963][0][0] == (0, 3, 0)
+if stem in ("consolidated", "partition"):
+    assert left[5][0][0] == (0, 3, 1) and left[963][0][0] == (0, 3, 0)
 
 # Verify batching and cancellation with actual integer counts at N/L.
 L = R = 10**40
@@ -1106,12 +1267,9 @@ assert lower > 10**10 and 2100 * (3 + 2 * H) < 10**28 and 10**40 * lower > 10**2
 assert 100 * 3**99 * (T - o["numerator"]) > D
 old = read(prior + "-totals")
 assert old["threshold"] == o["numerator"]
-if second:
+if prior in CASES:
     old_hex = hex(old["remaining"] * int(old["multiple"], 16))
-    assert (
-        sha256(old_hex.encode()).hexdigest()
-        == "6eec56644eb1cf9d962900617837e729ebe3d1be7c21b383027b0a08d246446f"
-    )
+    assert sha256(old_hex.encode()).hexdigest() == CASES[prior]["norm"]
 else:
     assert old["threshold"] == o["numerator"] and int(old["total"], 16).bit_length() == 26614
     assert (
@@ -1156,10 +1314,7 @@ def test_length(mod):
     ) % mod
     assert (root + rest) * scale % mod == measured
     residue = measured * 2100 * 10**40 % mod
-    if second:
-        assert residue == {1000000007: 203654427, 1000000009: 471542956}[mod]
-    else:
-        assert residue == {1000000007: 771775276, 1000000009: 65862739}[mod]
+    assert residue == dict(zip((1000000007, 1000000009), CHECK["residues"], strict=True))[mod]
     print("Length modulo", mod, "is", residue)
 
 

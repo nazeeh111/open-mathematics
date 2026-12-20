@@ -33,13 +33,34 @@ CASES = {
                          supplies=40, requests=64, left=[514,476,370,476,370],
                          right=[430,343,269,343,262], rows=636, cuts=70, count=20420324,
                          least=(9567907724875777810848747, (19,19))),
+    "refined": dict(prior="reroute", units=325885212821363, digits=14,
+                    parents=[1,2,4,4,4,4,10,11,12,12,13,14,14,15,15,15,15,1,1,5,6,8,9,10,11,11],
+                    supplies=51, requests=65, left=[552,506,370,506,370],
+                    right=[431,344,265,344,260], rows=659, cuts=88, count=34767742,
+                    least=(174756985246919078340683, (21,29))),
+    "reroute": dict(prior="refit", units=325885212789638, digits=14,
+                    parents=[1,2,4,4,4,4,10,11,12,12,13,14,14,15,15,15,15],
+                    supplies=37, requests=64, left=[511,474,370,474,370],
+                    right=[428,341,267,341,261], rows=525, cuts=72, count=25749614,
+                    least=(117905883135000642461931, (49,39))),
+    "refit": dict(prior="consolidated", units=325885212785586, digits=14,
+                  parents=[1,2,4,4,4,4,10,11,12,12,13,14,14,15,15,15,15],
+                  supplies=36, requests=64, left=[509,471,370,471,370],
+                  right=[434,347,271,347,263], rows=564, cuts=70, count=28731780,
+                  least=(126476269907607877197446, (29,))),
 }
 
 
 def physical_projection(plan, case):
     prior = p.load("matching/offers-plan")
     for key in ("closed", "atoms", "private", "order", "couplings", "quartets", "refinement"):
-        assert plan[key] == prior[key]
+        if key == "couplings" and case["prior"] in ("refit","reroute"):
+            expected = prior[key].copy()
+            assert expected[43]["query"] == [2,1,49,7,9]
+            expected[43] = dict(expected[43],query=[1,0,7,9,1,39])
+            assert plan[key] == expected
+        else:
+            assert plan[key] == prior[key]
         if key not in ("private", "order", "couplings"):
             assert plan[key] == p.base[key]
     assert plan["private"][:-1] == p.base["private"]
@@ -150,15 +171,24 @@ def direct(plan, cuts, case):
         assert type(n) is int and n > 0
         assert tuple(s) in coef and use == sorted(use) and tuple(use) not in budget[tuple(s)]
         budget[tuple(s)][tuple(use)] = n
-    if case["cuts"] == types:
-        coordinates = set()
-        for s, use, n in cuts:
-            d = Counter(s)
-            d.subtract(use)
-            k, = [i for i,z in d.items() if z]
-            assert abs(d[k]) == 1
-            coordinates.add(k)
-        assert coordinates == set(range(types))
+    # Only the first two 35-pool plans have one signed unit vector per type.
+    # In particular 88 decreases at 88 types need not be a diagonal system.
+    signed = Counter()
+    single = []
+    for s, use, n in cuts:
+        d = Counter(s)
+        d.subtract(use)
+        vector = {i:z for i,z in d.items() if z}
+        assert vector and all(0 <= i < types for i in vector)
+        for i,z in vector.items():
+            signed[i] += z*n
+        if len(vector)==1 and abs(next(iter(vector.values())))==1:
+            single.append(next(iter(vector)))
+    if case["prior"] in ("partition","consolidated"):
+        assert sorted(single) == list(range(types))
+    if case["prior"] == "reroute":
+        assert budget[(3,6)][()] == signed[3] > 0 > signed[6]
+        assert len(single) == 87 and sum(t>0 for t in signed.values()) == 21
     initial = [0]*types
     kept = Counter()
     demand = {s:[0]*types for s in sigs}
@@ -200,7 +230,7 @@ def direct(plan, cuts, case):
     assert not any(budget.values()) and reduced == sum(n for s,t,n in cuts)
     assert all(v > 0 for v in kept.values())
     assert len(cuts) == case["cuts"] and total == case["count"]
-    assert any(initial)
+    assert initial == [signed[i] for i in range(types)] and all(initial)
     print("choices", total, "repeated demand", repeated, "deleted", deleted,
           "partial", partial, "original imbalances", sum(bool(z) for z in initial), flush=True)
     return [(s, coef[s], kept[s], demand[s]) for s in sigs], total, reduced
@@ -236,7 +266,7 @@ def verify(plan, rows, total, reduced, stem):
 
 
 def parameters(t, z, choices, case):
-    assert t == case["units"]*10**18
+    assert t == case["units"]*10**(30-case.get("digits",12))
     old = p.load("matching/"+case["prior"]+"-plan")["numerator"]
     assert t > old >= 3*D and 100*3**99*(t-old) > D and t**100 > old**100+D**100
     base = list(p.load("marks/comparisons").values())
@@ -269,9 +299,13 @@ def parameters(t, z, choices, case):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rows", type=Path, help="write the retained table to a new file")
-    parser.add_argument("--consolidated", action="store_true", help="use 35 pools")
+    choice = parser.add_mutually_exclusive_group()
+    choice.add_argument("--consolidated", action="store_true", help="use the first 35-pool plan")
+    choice.add_argument("--refit", action="store_true", help="use the revised 35-pool plan")
+    choice.add_argument("--reroute", action="store_true", help="change the partners in group 43")
+    choice.add_argument("--refined", action="store_true", help="check the 44-pool certificate")
     args = parser.parse_args()
-    stem = "consolidated" if args.consolidated else "partition"
+    stem = "refined" if args.refined else "reroute" if args.reroute else "refit" if args.refit else "consolidated" if args.consolidated else "partition"
     plan = p.load("matching/"+stem+"-plan")
     cuts = p.load("matching/"+stem+"-cuts")
     rows, total, reduced = direct(plan, cuts, CASES[stem])

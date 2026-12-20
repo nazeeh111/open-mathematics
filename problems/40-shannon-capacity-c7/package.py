@@ -136,7 +136,10 @@ def entries(which):
                      'revised-plan.json','revised-totals.json',
                      'offers-plan.json','offers-totals.json',
                      'partition.py','partition-plan.json','partition-cuts.json','partition-totals.json',
-                     'consolidated-plan.json','consolidated-cuts.json','consolidated-totals.json']:
+                     'consolidated-plan.json','consolidated-cuts.json','consolidated-totals.json',
+                     'refit-plan.json','refit-cuts.json','refit-totals.json',
+                     'reroute-plan.json','reroute-cuts.json','reroute-totals.json',
+                     'refined-plan.json','refined-cuts.json','refined-totals.json']:
             yield 'anc/matching/'+name,(target/name).read_bytes()
         for name in ['program.py','raw.py','geometry.py','weights.py','groups.py',
                      'flow.py','grid.py','backwards.py','comparisons.json','NOTICE.md']:
@@ -170,6 +173,17 @@ def entries(which):
         yield 'anc/README.txt',(
             "The local tests use Python 3.11 or later. Some older tests need a C11 compiler.\n"
             "Run the following commands in this directory.\n\n"
+            "To check the strongest bound, Theorem 11.5 (44 pools), run the next three commands.\n"
+            "python3 -IB matching/partition.py --refined --derive\n"
+            "python3 -IB audit/partition.py --refined\n"
+            "python3 -IB audit/multiplicity.py --refined\n\n"
+            "For the two 35-pool plans in Theorem 11.4, use these commands.\n"
+            "python3 -IB matching/partition.py --reroute --derive\n"
+            "python3 -IB audit/partition.py --reroute\n"
+            "python3 -IB audit/multiplicity.py --reroute\n\n"
+            "python3 -IB matching/partition.py --refit --derive\n"
+            "python3 -IB audit/partition.py --refit\n"
+            "python3 -IB audit/multiplicity.py --refit\n\n"
             "The three checks of Theorem 11.3 (35 pools) are independent of earlier runs.\n"
             "python3 -IB matching/partition.py --consolidated --derive\n"
             "python3 -IB audit/partition.py --consolidated\n"
@@ -252,7 +266,7 @@ def entries(which):
         with zipfile.ZipFile(ROOT/'data/notices.zip') as notices:
             for name in ('bpz/LICENSE','bpz/source-header.txt','lvfa/licenses/APACHE-2.0.txt'):
                 yield 'anc/data/notices/'+name,notices.read(name)
-    if which == 'energy':
+    if which in ('energy','pencils'):
         yield 'anc/check.py',(target/'check.py').read_bytes()
     if which == 'symmetry':
         for name in ('check.py','audit.cpp'):
@@ -276,8 +290,8 @@ def entries(which):
 
 
 def release(which):
-    if which not in ('energy','matching','marks','symmetry','windows','frames','paper','trace-bound','inertia','tensor','rigidity','autocorrelation'):
-        raise ValueError('choose energy, matching, marks, symmetry, windows, frames, paper, trace-bound, inertia, tensor, rigidity or autocorrelation')
+    if which not in ('pencils','energy','matching','marks','symmetry','windows','frames','paper','trace-bound','inertia','tensor','rigidity','autocorrelation'):
+        raise ValueError('choose pencils, energy, matching, marks, symmetry, windows, frames, paper, trace-bound, inertia, tensor, rigidity or autocorrelation')
     out = ROOT/which
     work = ROOT/'.work'
     work.mkdir(exist_ok=True)

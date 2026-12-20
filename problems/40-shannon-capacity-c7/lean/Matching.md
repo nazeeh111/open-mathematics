@@ -1,6 +1,6 @@
 # Formal checks for the matching construction
 
-The [paper](../matching/main.pdf) proves $\Theta(C_7)>3.258852127116$. Its first two-sided schedule gives $3.258851288707$. The preceding [two-pool version](https://github.com/nazeeh111/open-mathematics/tree/7681ab9a0fd9be6d22d02e5e2c314e0019016aba/problems/40-shannon-capacity-c7/matching) gave $3.258850451860$. There are separate Lean 4 results for the final integer test, for alignment subject to local hypotheses, for counting permutations and types and for conversion of a separated partial code to an ordinary code. The construction of the scheduled partial code is proved in the paper and has no end-to-end Lean proof.
+The [paper](../matching/main.pdf) proves $\Theta(C_7)>3.25885212821363$. Its first two-sided schedule gives $3.258851288707$. The preceding [two-pool version](https://github.com/nazeeh111/open-mathematics/tree/7681ab9a0fd9be6d22d02e5e2c314e0019016aba/problems/40-shannon-capacity-c7/matching) gave $3.258850451860$. There are separate Lean 4 results for the final integer test, for alignment subject to local hypotheses, for counting permutations and types and for conversion of a separated partial code to an ordinary code. The construction of the scheduled partial code is proved in the paper and has no end-to-end Lean proof.
 
 ## Two-sided schedules
 
@@ -66,7 +66,7 @@ After the [main Lean build](README.md#check-the-proof) with output directory `..
 out="$PWD/../.work/lean"
 mkdir -p "$out/extra"
 export LEAN_PATH="$out:$out/extra"
-for m in Marked Mean Alignment Pool Multinomial Realization Contacts Coupled Batch BatchTable Ends Budget Across Wide Ledger Depth
+for m in Marked Mean Alignment Pool Multinomial Realization Contacts Coupled Batch BatchTable Ends Budget Across Wide Ledger Depth ExposureTree PathCount
 do
   lean -DwarningAsError=true -j1 -o "$out/extra/$m.olean" "$m.lean"
   (cd "$out/extra" && leanchecker -v "$m")
@@ -208,3 +208,11 @@ is bounded by $\mathcal L$ above with $K$ replaced by $S$. This is the loss used
 [Depth.lean](Depth.lean) sums the copy counts after multiplying each count by the number of nodes at its depth. In order, `fits` uses the bounds on copies, first batches and spare places. Then `endpoint` proves the length and charge bounds, including $2K\le S$. The theorem `polynomial` bounds the product of type losses given the total batch sizes, the maximum exponent per batch, the size lower bound $10^{500}Z$ and $Z\le2^{30000}$. The theorem `from_levels` gives the ordinary code, with exact floor-plus-one cardinality, from these data, the checked batch conditions, the raw average inequality and the routing and local assumptions.
 
 These three modules passed `leanchecker` with dependencies contained in `propext`, `Classical.choice` and `Quot.sound`. The theorem does not on its own extract a table from the words, build the tree of schedules or establish the raw counting inequality for those schedules. These steps use the geometric checks and the paper.
+
+## Counting schedules by successive choices
+
+[ExposureTree.lean](ExposureTree.lean) proves how to combine conditional estimates in a finite tree. Each node carries a nonnegative integer mass after common scaling. At each step the sum of the children's masses must dominate the current mass times a stated ratio. The children may depend on everything exposed so far. The lemma `ranks` obtains the local inequality for a pool from the permutation count in [Pool.lean](Pool.lean), assuming the stated group profile and child count. The lemma `collect` uses distinct terminal outcomes. The lemma `schedules` rewrites the resulting sum over pairs of schedule and member as the weighted sum of the scores of schedules.
+
+[PathCount.lean](PathCount.lean) separates the factors for choosing rows, assigning signatures and matching roles. It checks their products against [Ledger.lean](Ledger.lean) for interior batches and leaves. Its lemma `raw` proves the required estimate on the weighted sum, given a tree with these local inequalities, the starting mass, distinct valid terminal outcomes and a permutation grouping the chronological factors with sufficient products.
+
+Both modules passed kernel replay with dependencies contained in `propext`, `Classical.choice` and `Quot.sound`. The resulting argument is conditional. Constructing the exposure tree from the actual schedules, proving the placement and comparison hypotheses for the concrete rows and extracting the numerical terms from the words are among the steps still supplied by the paper and executable checks.
