@@ -1,0 +1,783 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Nazeeh Abdul-Hadi},
+  pdftitle={The cost of deleting one observation in multi-unit i.i.d. prophet inequalities}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\eu}{\mathrm e}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\Be}{\operatorname{Beta}}
+\newcommand{\replay}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/2d42a5c91de4a70db4cfa75708934f4a2d836898/problems/22-multi-unit-prophet-inequality/#1}{#2}}
+\title[Deleting one observation in prophet inequalities]{The cost of deleting one observation in multi-unit i.i.d.\ prophet inequalities}
+\author{Nazeeh Abdul-Hadi}
+\date{December 19, 2026}
+\subjclass[2020]{60G40, 60E15, 60F05, 68V15}
+\keywords{Prophet inequality, optimal stopping, Poisson binomial distribution, absolute deviation, formal verification}
+
+\begin{document}
+\begin{abstract}
+We study the cost of shortening a selection policy by one observation in the multi-unit i.i.d.\ prophet inequality. With $M$ rejections and no restriction on the number of selections, the supremum of this cost is the expected excess above the mean of a limit of sums of independent Bernoulli variables. We prove a strict upper bound with sharp leading term $\sqrt{7M/(108\pi)}$ for all $M\ge2$. A second-order expansion gives the relative correction $-d/M$, where $0.55397454<d<0.55397455$. The proof uses interlacing of zeros in a discretization of the control problem and an absolute deviation bound for Poisson binomial laws of integer mean. For $M\ge4$ and $k\ge8M$ the estimate gives a comparison of adjacent worst-case prophet ratios without pricing individual selection probabilities. A Lean~4 proof covers a quantitative subrange in the original probability model.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A decision maker observes $n$ independent draws from a known law $F$ on $[0,\infty)$, with mean $\mu\in(0,\infty)$. At most $k$ observations may be selected. Each selection must be made when its value is observed, using the observed prefix and possibly independent randomness. Write $V_{k,n}(F)$ for the largest expected sum attainable this way and $P_{k,n}(F)$ for the expected sum of the $k$ largest observations. The sharp ratio is
+\[
+ v_{k,n}=\inf_F V_{k,n}(F)/P_{k,n}(F),\qquad 1\le k\le n.
+\]
+ORd\H{o}s Problem~58~\cite{ordos} asks whether $v_{k,n}$ is nonincreasing in $n$. Each horizon has its own infimum. For a single law even the direction can change. Under the uniform law on $\{0,1,2\}$ the two-choice ratios at four and five draws are $117/125$ and $16/17$, respectively.
+
+We use the longer horizon $N$, writing
+\begin{equation}\label{budgets}
+ M=N-k,\qquad D=\sqrt{kM/N},\qquad C=k(1-v_{k,N}).
+\end{equation}
+A policy that fills all $k$ slots can reject $M$ observations. To simulate such a policy on $N-1$ draws one can delete a rejection before seeing a real observation. If a deletion is still required when the policy has no rejections left, a forced selection must be forgone. For $M\ge2$ the construction in~\cite{all} gives a cost $Z$ for this event, with the implication
+\begin{equation}\label{principle}
+ Z\le C\quad\Longrightarrow\quad
+ M(N-1)(v_{k,N-1}-v_{k,N})\ge C-Z .
+\end{equation}
+The probability of a selection at each visit affects the cost. The previous general comparison controls it by imposing charges on these probabilities and bounding the total charge. Here we determine what one can prove when all these charges are removed.
+
+\subsection{The unrestricted cost}
+Fix $M\ge2$, set $m=M-1$, and define, for $0\le y\le M$,
+\begin{equation}\label{fg}
+ f(y)=m(y/M)^{M/m},\qquad g(y)=1+f(y)-y,\qquad r(y)=1-g(y).
+\end{equation}
+The state consists of $b$ remaining rejections, $j$ remaining selections and a real number $y\in[0,M]$. The conditional probability that a deletion is still required is $y/M$. A boundary with $b=0$ pays $y$ and a boundary with $j=0$ pays zero. Both budgets start positive and a transition decreases just one of them.
+
+At an interior state choose a selection probability $p\in(0,1)$ and put $\eta=1-p$. If $y\ge\eta$, solve
+\begin{equation}\label{step}
+ y=w+\eta g(w)=p w+\eta(1+f(w)).
+\end{equation}
+There is exactly one solution in $[0,M]$ since the right side increases strictly from $\eta$ to $M$. With probability $p$ go to $(b,j-1,w)$ and with probability $\eta$ go to $(b-1,j,f(w))$. If $y<\eta$, set both new real coordinates to zero. This is called clipping and gives zero future payoff. The choices of $p$ may depend on the whole past. Let $Z_M$ be the supremum of expected payoff from $(M,j,M)$ over all positive integers $j$ and all such controls. In particular the calibrated tree in~\eqref{principle} satisfies $Z\le Z_M$.
+
+Put
+\begin{equation}\label{constants}
+ c=\sqrt{\frac7{108\pi}},\qquad
+ \xi_M=\max\left\{\frac3{10},\frac{69}{100}-\frac{73}{1000}\sqrt M\right\}.
+\end{equation}
+
+\begin{theorem}\label{main}
+For every integer $M\ge2$,
+\begin{equation}\label{upper}
+ Z_M<c\sqrt M\,(1-\xi_M/M).
+\end{equation}
+Moreover
+\begin{equation}\label{second}
+ Z_M=c\sqrt M\left(1-\frac dM+
+       O\left(\frac{\log M}{M^2}\right)\right),
+\end{equation}
+where $d=894194837206061519/1614144280000000000$.
+The stronger choice $\xi_M=3/5$ in~\eqref{upper} fails already at $M=7$.
+\end{theorem}
+
+The constant $c$ is sharp for this supremum. The actual cost in~\eqref{principle} has the additional constraints of a fixed selection budget and the required distribution of the cutoffs. We make no assertion that such a tree attains $Z_M$.
+
+\begin{theorem}\label{application}
+For any positive integers $k,M$ with $k\ge8M$, set $N=k+M$ and $D$ as in~\eqref{budgets}. Then
+\begin{equation}\label{gap}
+ \frac{M(N-1)}{D}(v_{k,N-1}-v_{k,N})
+ >\frac{15265}{100000}
+    -c\sqrt{1+\max\{1/10,M/k\}} .
+\end{equation}
+In particular the normalized difference exceeds $0.00030$ for $k\ge8M$, $0.00124$ for $k\ge9M$ and $0.002$ for $k\ge10M$.
+\end{theorem}
+
+Our purpose in~\eqref{gap} is to separate the deletion calculation from the constraints on the cutoffs. The first of these three coefficients is smaller than the unrestricted coefficient $23/20000$ in~\cite{moment}. The other two improve it on their stated ranges. For $M\ge4$ our proof of~\eqref{gap} uses the loss estimate in~\cite{moment} and does not use the cost estimates of~\cite{all}. The first three increments follow from~\cite{affine}.
+
+\subsection{Prior work}
+Jiang, Ma and Zhang~\cite{jmz} characterize the finite worst-case ratios by simultaneous coverage and ask about the infimum over horizons. Brustle, Perez-Salazar and Verdugo~\cite{bpv} give a threshold formulation. Fang~\cite{fang} proves strict separation from the limit at two choices. The calibrated threshold dual in~\cite{dual} and the splitting rule of~\cite{all} reduce the adjacent comparison to a stopped cost. Sections~4--6 of~\cite{all} use a finite recursion and a spline comparison with charges. The affine method of~\cite{affine} treats the first twelve increments. The constant $c$ here concerns the unrestricted control in~\eqref{step}. The limiting loss of the original i.i.d.\ problem when both budgets grow is a different constant~\cite{brownian}.
+
+We use three classical facts in specific forms. The real-rootedness result of Chudnovsky and Seymour~\cite{cs} for claw-free graphs has a weighted version due to Engstr\"om, discussed by Leake and Ryder~\cite{lr}. Up to normalization, Ahlberg and Alexandersson~\cite[Lemma~42]{aa} prove the interlacing used here. We include a proof. The relation between real nonpositive zeros and sums of independent Bernoulli variables is classical, as reviewed in~\cite{tt}. The extremal reduction at fixed mean is the Chebyshev--Hoeffding theorem~\cite{hoeffding,mattner}. For binomial absolute deviations and their expansions see Elezovi\'c~\cite{elezovic}. We use the reduction to bound the absolute deviation in terms of the variance for arbitrary Bernoulli parameters. The expansion in~\eqref{second} also requires the variation of the cumulants with the deletion state.
+
+Section~\ref{representation} identifies the supremum and the limiting counting law. Sections~\ref{deviations} and~\ref{variance} give finite estimates. Section~\ref{asymptotics} proves the second-order formula, and Sections~\ref{small} and~\ref{translate} give the finite certificates and transfer to the original ratios.
+
+\section{Counting laws for the unrestricted control}\label{representation}
+
+We construct the same family of counting laws for every remaining budget $b$. This permits a comparison of the two branches of~\eqref{step} at a single argument. Write $u_+=\max(u,0)$.
+
+\subsection{Ordered predecessors}
+For an integer $R\ge1$ put $\delta=1/R$ and $y_i=i\delta$ for $0\le i\le MR$. Let
+\[
+ L_i=\lfloor R f(y_i)\rfloor,\qquad
+ f_i=y_{L_i},\qquad g_i=1+f_i-y_i .
+\]
+Since $0\le f'\le1$, $f(y)<y$ for $y>0$ and $f(y)\ge y-1$, we have $L_i<i$ for $i\ge1$, $L_i-L_{i-1}\in\{0,1\}$ and $g_i\ge0$. Set $P_0(z)=1$. For $i\ge1$ define
+\begin{equation}\label{pgf}
+ P_i(z)=(1-q_i)P_{i-1}(z)+q_i zP_{L_i}(z),
+ \qquad q_i=\frac{\delta}{\delta+g_i}.
+\end{equation}
+Here $q_i$ is the probability of the branch that adds one to the count. It is unrelated to the selection probability $p$ of~\eqref{step}. Let $Y_i$ have probability generating polynomial $P_i$. Induction gives
+\[
+ \E Y_i=(1-q_i)y_{i-1}+q_i(1+f_i)=y_i .
+\]
+
+\begin{lemma}\label{roots}
+Each $Y_i$ has the law of a sum of independent Bernoulli variables. Write $p_{i,l}$ for their parameters, with deterministic ones allowed. If $h$ is continuously differentiable on $[0,1]$ with $h(0)=0$, then for $i\ge j$,
+\begin{equation}\label{lip}
+ \left|\sum_l h(p_{i,l})-\sum_l h(p_{j,l})\right|
+ \le \|h'\|_\infty (y_i-y_j).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix $z\in\mathbb C\setminus(-\infty,0]$. The set
+\[
+ S_z=\{a+bz:a,b\ge0,\ a+b>0\}
+\]
+does not contain zero. It is closed under convex combinations and the map $w\mapsto z/w$, since $z/(a+bz)=(b|z|^2+az)/|a+bz|^2$. We claim that $P_i(z)\ne0$ and $P_i(z)/P_j(z)\in S_z$ whenever $L_i\le j\le i$. This holds at zero index. If $L_i\le j<i$, both $P_{i-1}/P_j$ and $P_j/P_{L_i}$ belong to $S_z$ by induction, using $L_{i-1}\le L_i$ and $L_j\le L_i$. Divide~\eqref{pgf} by $P_j$. The claim follows, including nonvanishing by taking $j=i-1$. The ratio at $j=i$ is one.
+
+All the roots are real and nonpositive. Factorization and $P_i(1)=1$ give
+\[
+ P_i(z)=\prod_l(1-p_{i,l}+p_{i,l}z),\qquad 0<p_{i,l}\le1 .
+\]
+For $z$ in the upper half-plane the sum of the arguments of these factors, minus the corresponding sum for $P_{i-1}$, lies in $[0,\arg z]$. Indeed the ratio belongs to $S_z$, and this continuous choice of argument agrees with the one in the sector near the positive real axis. Approaching $-t$ from above, for $t>0$ away from a zero of either polynomial, identifies the difference divided by $\pi$ with
+\[
+ \#\{l:p_{i,l}>1/(1+t)\}
+ -\#\{l:p_{i-1,l}>1/(1+t)\}.
+\]
+Thus this difference of counts is zero or one. As a function of the threshold in $(0,1)$ its integral is $y_i-y_{i-1}$. Integrating against $h'$ and summing over adjacent indices gives~\eqref{lip}.
+\end{proof}
+
+\begin{remark}
+For $0<q_i<1$, division by $\prod_{j\le i}(1-q_j)$ makes~\eqref{pgf} a weighted independence polynomial recurrence. Connect $i$ to the earlier vertices $L_i+1,\ldots,i-1$ and use vertex weight $q_i/\prod_{L_i<j\le i}(1-q_j)$. Earlier neighbors of a vertex form a clique by the ordering of the $L_i$, and so do its later neighbors. This explains the connection with~\cite{cs,lr}. The sector proof allows $q_i=1$ directly and supplies the comparison of counts.
+\end{remark}
+
+\subsection{A differential equation}
+Linearly interpolate the polynomials in $y$ and denote the result by $P^{(R)}(y,z)$. All grid limits in this section keep $M$ fixed.
+\begin{proposition}\label{limitlaw}
+The functions $P^{(R)}$ converge locally uniformly on $[0,M]\times\mathbb C$ to a family of probability generating functions $P(y,z)$, entire in $z$. For $0\le y<M$,
+\begin{equation}\label{delay}
+ g(y)P_y(y,z)=zP(f(y),z)-P(y,z),\qquad P(0,z)=1 .
+\end{equation}
+If $X_y$ denotes the limiting count at $y$, then $\E X_y=y$. For each fixed $j\ge1$ its $j$th cumulant $K_j(y)$ is Lipschitz on $[0,M]$ with a constant independent of $M$.
+\end{proposition}
+\begin{proof}
+By factorization, $|P_i(z)|\le\exp(y_i|z-1|)$. Sort each parameter list in decreasing order and pad with zeros. Lemma~\ref{roots} and its proof show that each parameter is nondecreasing with $i$. The successive sums of absolute parameter differences equal $\delta$. Telescoping the products therefore bounds $|P_i(z)-P_{i-1}(z)|$ by $\delta|z-1|\exp(2M|z-1|)$. These estimates and the Cauchy estimates in $z$ give local uniform compactness.
+
+On a cell $[y_{i-1},y_i]$ the interpolation satisfies
+\[
+ P^{(R)}(y,z)+(1+f_i-y)P_y^{(R)}(y,z)=z P^{(R)}(f_i,z)
+\]
+with the slope on that cell. Here $|f_i-f(y)|\le\delta$. On any compact interval short of $M$, $g$ is bounded away from zero, so the slopes converge along each convergent subsequence to the right derivative prescribed by~\eqref{delay}. Integrate to obtain that equation. For each $z$, uniqueness on $[0,a]$, $a<M$, follows by applying Gronwall's inequality to the running maximum of the difference of two solutions, since $f(y)\le y$. Continuity determines the value at $M$. Hence the whole sequence converges.
+
+Convergence of coefficients and of the first derivative at one proves the probability and mean assertions. For cumulants take
+\[
+ h_j(p)=\left.\frac{\partial^j}{\partial t^j}\log(1+p(\eu^t-1))\right|_{t=0}.
+\]
+These are polynomials vanishing at zero. At grid points the cumulants are sums of $h_j$, so~\eqref{lip} applies. Approximating any two arguments by grid points gives the last assertion by convergence of moments.
+\end{proof}
+
+\subsection{The value of the control}
+For integers $b\ge0$ put
+\[
+ U_b(y)=\E(X_y-b)_+ .
+\]
+The identity $(j-b)_+=j-b+(b-j)_+$ expresses this expectation in terms of the mean and finitely many coefficients. In particular $U_0(y)=y$ and $U_b(0)=0$. Thus~\eqref{delay} gives
+\begin{equation}\label{premium}
+ U_b(y)+g(y)U_b'(y)=U_{b-1}(f(y))\quad(b\ge1).
+\end{equation}
+
+\begin{lemma}\label{convex}
+Each $U_b$ is convex and nondecreasing, with Lipschitz constant at most one. Its derivative extends continuously to the endpoints as a one-sided derivative.
+\end{lemma}
+\begin{proof}
+Interpolate $A_{b,i}=\E(Y_i-b)_+$ on the grid and write $s_{b,i}$ for the slope on cell $i$, $1\le i\le MR$. For $b=0$ the slopes are one. At $b\ge1$ the first slope vanishes and~\eqref{pgf} gives
+\[
+ A_{b,i}+g_i s_{b,i}=A_{b-1,L_i}.
+\]
+For $i\ge2$ subtract the preceding relation. Then
+\[
+ (g_i+\delta)s_{b,i}=g_{i-1}s_{b,i-1}
+    +A_{b-1,L_i}-A_{b-1,L_{i-1}} .
+\]
+The second term on the right vanishes or equals $\delta s_{b-1,L_i}$, and $g_i+\delta=g_{i-1}+f_i-f_{i-1}$. Induct first on $b$, then on $i$. At the preceding cell the slope is at most $s_{b-1,L_{i-1}+1}$. Thus the new slope is at least the preceding slope and at most $s_{b-1,L_i+1}$, with all slopes in $[0,1]$. This proves the grid assertions. Passing to the limit gives convexity and the stated slope bounds. Equation~\eqref{premium} gives continuity of the derivative away from $M$. The left limit at $M$ exists by monotonicity and boundedness and equals the left derivative.
+\end{proof}
+
+\begin{proposition}\label{sup}
+The exact unrestricted value is $Z_M=U_M(M)$.
+\end{proposition}
+\begin{proof}
+At any step without clipping, convexity gives
+\begin{align*}
+ U_b(y)&\ge U_b(w)+\eta g(w)U_b'(w)\\
+       &=p U_b(w)+\eta U_{b-1}(f(w)).
+\end{align*}
+At $w=M$ the equality follows by continuity. At clipping both children pay zero. At the two boundaries $U_b$ dominates the payoff, so backward induction gives $Z_M\le U_M(M)$.
+
+For the reverse bound use the constant probability $p=1-\eta$. Let $\omega$ be a common modulus of continuity of $U_b'$ for $1\le b\le M$. At each step before clipping the slack above is at most $\eta\omega(\eta)$ because $0\le g\le1$. The expected sum of $\eta$ over these steps is at most $M$ by counting rejections. At first clipping the remaining potential is at most $\eta$. The loss at exhaustion is at most $M$ times the probability of fewer than $M$ rejections in the first $j+M-1$ independent trials, since $j$ selections must occur before the $M$th rejection. Send $j$ to infinity at fixed $\eta$, then send $\eta$ to zero. The total slack tends to zero.
+\end{proof}
+
+The limiting count in Proposition~\ref{sup} need not be realized on the probability space of a particular calibrated policy. Its law gives the supremum over controls, including those with arbitrarily many selections.
+
+\section{An absolute deviation inequality}\label{deviations}
+
+A Poisson binomial law is the distribution of a sum of finitely many independent Bernoulli variables. We allow parameters zero and one. The following estimate uses the integer location of the mean.
+\begin{theorem}\label{mad}
+Let $X$ be Poisson binomial, with integer mean $a$ and variance $v$. Put
+\[
+ \lambda=\tfrac14\log(4/\pi),\qquad
+ F(v)=
+ \begin{cases}
+  v/2,&0\le v\le1/2,\\
+  \sqrt{v/(2\pi)}\exp(-\lambda/v),&v\ge1/2 .
+ \end{cases}
+\]
+Then $\E(X-a)_+=\frac12\E|X-a|\le F(v)$. The constant $\lambda$ cannot be increased in the exponential bound for $v\ge1/2$.
+\end{theorem}
+
+\begin{proof}
+The two expressions agree at $1/2$. The function is nondecreasing and concave. Indeed on the second interval, writing $u=\lambda/v$, one has
+\[
+ \frac{v F'(v)}{F(v)}=\tfrac12+u,\qquad
+ \frac{v^2 F''(v)}{F(v)}=-\tfrac14-u+u^2 .
+\]
+Here $0.060<\lambda<0.061$, so the right derivative at $1/2$ is smaller than the left derivative and the second derivative is negative thereafter.
+
+We include the extremal reduction~\cite{hoeffding,mattner}. On a fixed cube of Bernoulli parameters with sum $a$, maximize
+$\E(X-a)_+-F(v)$, breaking ties by maximizing the sum of squares of the parameters. Compactness gives such a point. With all but two parameters $p,q$ fixed, and $p+q$ fixed, the expectation and $v$ are affine in $pq$. This follows by conditioning on the remaining variables and using the probabilities of zero, one and two successes. The objective is convex in $pq$. If $p,q$ are distinct and strictly interior, their product lies strictly between the extreme values, so both endpoints must be maximizers. Decreasing the product increases the sum of squares, a contradiction. All interior parameters are therefore equal.
+
+After a deterministic shift, the count is either zero or binomial with $n=k+s$ trials, $k,s$ positive integers, and success probability $p=k/n$. Then $v=ks/n\ge1/2$. For $B\sim\Bin(n,p)$,
+\begin{equation}\label{deviation}
+ \E(B-k)_+=v\Prob(B=k).
+\end{equation}
+Indeed, with $Y\sim\Bin(n-1,p)$ the left side is $k(\Prob(Y\ge k-1)-\Prob(B\ge k))$. This equals $k(1-p)\Prob(Y=k-1)$, and $\Prob(Y=k-1)=\Prob(B=k)$.
+
+Write
+\[
+ R_j=\log(j!)-(j+\tfrac12)\log j+j-\tfrac12\log(2\pi).
+\]
+The remainder bound in Stirling's expansion~\cite[Section~5.11]{dlmf} gives
+\[
+ \frac1{12j}-\frac1{360j^3}<R_j<\frac1{12j}.
+\]
+Consequently
+\[
+ \Prob(B=k)=(2\pi v)^{-1/2}\exp(R_n-R_k-R_s),
+\]
+and the remainder above satisfies
+\begin{equation}\label{logrem}
+ v(R_k+R_s-R_n)>
+ \frac{1-ks/n^2}{12}-\frac1{360\min(k,s)^2}.
+\end{equation}
+Here we used $v(1/k+1/s)=1$. If $\min(k,s)\ge2$, the right side exceeds $0.061$. If $\min(k,s)=1$ and $\max(k,s)\ge2$, use $ks/n^2\le2/9$ to obtain the same conclusion. Finally $k=s=1$ gives the premium $1/4$, exactly $F(1/2)$. This also proves sharpness of the exponential coefficient. Centering gives the asserted identity with half the absolute deviation.
+\end{proof}
+
+\begin{corollary}\label{limitmad}
+Writing $V(y)=K_2(y)$, one has $Z_M\le F(V(M))$.
+\end{corollary}
+\begin{proof}
+At the last grid point the mean is the integer $M$ for every $R$. Both the premium and the variance pass to the limit by Proposition~\ref{limitlaw}. Apply Theorem~\ref{mad} there and use Proposition~\ref{sup}.
+\end{proof}
+
+\section{Variance of the limiting count}\label{variance}
+
+Define the operator
+\[
+ (\mathcal D H)(y)=g(y)H'(y)+H(y)-H(f(y)).
+\]
+We use it on continuous functions differentiable for $0<y<M$. If $H(0)=0$ and $\mathcal D H\ge0$, then $H\ge0$. Indeed, $\mathcal D y=1$, so $H(y)+\varepsilon y$ has strictly positive image for $\varepsilon>0$. A negative minimum on $[0,a]$, $a<M$, would have nonpositive derivative from the left and nonpositive difference from the value at $f(y)$. Send $\varepsilon$ to zero and $a$ to $M$.
+
+Let $L(y,t)=\log P(y,\eu^t)$ near $t=0$. Equation~\eqref{delay} gives
+\begin{equation}\label{logode}
+ g(y)L_y(y,t)=\exp\{t+L(f(y),t)-L(y,t)\}-1 .
+\end{equation}
+The derivatives at zero give the cumulants. The differentiations commute on compact intervals short of $M$ by~\eqref{delay} and the Cauchy formula. Since the first cumulant is $y$, the second satisfies
+\begin{equation}\label{vode}
+ \mathcal D V=g^2,\qquad V(0)=0 .
+\end{equation}
+
+\subsection{Two integral comparisons}
+Write
+\[
+ A(y)=\int_0^y g(s)^2\dd s,\qquad
+ a(y)=g(y)(1-f'(y)).
+\]
+Then $a$ is nonincreasing and $(g^2)'=-2a$. Put $J(s)=M\min\{s/m,1\}^{m/M}$. This is the inverse of $f$ up to $m$ and is $M$ thereafter. Define
+\[
+ H_+(s)=r(s)^2 a(J(s)),\qquad
+ H_-(s)=r(\min\{M,s+1\})^2 a((s-1)_+).
+\]
+
+\begin{lemma}\label{trap}
+For $0\le y\le M$,
+\begin{equation}\label{trapformula}
+ A(y)-\int_0^y H_-(s)\dd s
+ \le V(y)\le
+ A(y)-\int_0^y H_+(s)\dd s .
+\end{equation}
+\end{lemma}
+\begin{proof}
+As $g(y)+r(y)=1$,
+\[
+ \mathcal D A(y)-g(y)^2=\int_{f(y)}^y(g(s)^2-g(y)^2)\dd s .
+\]
+The integral is between $r(y)^2a(y)$ and $r(y)^2a(f(y))$, by integrating $-2a$. For $f(y)\le s\le y$ we have $J(s)\ge y$, so $H_+(s)\le r(y)^2a(y)$. In the same interval $s+1\ge y$ and $(s-1)_+\le f(y)$, so $H_-(s)\ge r(y)^2a(f(y))$. For a primitive of either integrand the operator takes the weighted average
+\[
+ g(y)H_\pm(y)+\int_{f(y)}^y H_\pm(s)\dd s .
+\]
+The two estimates now follow by comparison with~\eqref{vode}.
+\end{proof}
+
+\begin{lemma}\label{vsharp}
+Uniformly on $[0,M]$ as $M\to\infty$,
+\begin{equation}\label{uniformvar}
+ V(y)=A(y)-\int_0^y r(s)^2a(s)\dd s
+           +O\left(\frac{\log M}{M}\right).
+\end{equation}
+In particular,
+\begin{equation}\label{rootvar}
+ V(M)=\frac{7M+1}{54}+O\left(\frac{\log M}{M}\right).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Put $\varepsilon=r(1)=1-(1-1/M)M^{-1/m}=O(\log M/M)$. By concavity and monotonicity of $r$, shifting an argument by at most one changes $r$ by at most $\varepsilon$. Moreover $\int_0^M a=1/2$ and $a(1)\le 1-M^{-1/m}\le\varepsilon$. Replacing the squared $r$ factor in $H_-$ by $r(s)^2$ costs at most $2\varepsilon\int_0^M a((s-1)_+)\dd s\le3\varepsilon$. On $[0,2]$ the factor $r(s)^2$ is at most $4\varepsilon^2$. On $[2,M]$, both shifted arguments of $a$ lie between $s-1$ and $\min(M,s+1)$, because $s\le J(s)\le s+1$. Extending $a$ by zero past $M$, the integral of $a(s-1)-a(s+1)$ over this interval is at most $2a(1)$. Thus both bounds in~\eqref{trapformula} give~\eqref{uniformvar}.
+
+At $M$ the subtracted integral is $\int_0^1 t^2(1-t)\dd t=1/12$ by $t=r(s)$. Integrating the terms of $g^2$ gives
+\begin{equation}\label{area}
+ A(M)=\frac{M^3(7M-5)}{3(2M-1)(3M-1)(3M-2)}
+     =\frac{7M}{54}+\frac{11}{108}+O(M^{-1}).
+\end{equation}
+This proves~\eqref{rootvar}.
+\end{proof}
+
+\subsection{An explicit inequality}
+\begin{proposition}\label{large}
+Inequality~\eqref{upper} holds for $M\ge29$.
+\end{proposition}
+\begin{proof}
+For $s=mu$ with $0\le u\le1$, put $x=u^{1/M}$. Then $J(s)=M u^{1-1/M}$ and $f'(J(s))=x$. Since $s\le J(s)$,
+\[
+ r(s)=s(1-(m/M)f'(s))\ge (m/M)u(1+m(1-x)).
+\]
+Consequently $\int_0^M H_+(s)\dd s\ge L_M$, where
+\begin{equation}\label{lowercor}
+ L_M=\left(\frac mM\right)^2\int_0^1
+ u^2(1+m(1-x))^2 (1+mu-Mu^{1-1/M})\,m(1-x)\dd u .
+\end{equation}
+This expression is nondecreasing in $M$. For fixed $0<u\le1$ and $t=-\log u$,
+\[
+ m(1-x)=\frac mM\int_0^t \eu^{-s/M}\dd s,\qquad
+ 1+mu-Mu^{1-1/M}=1-u-u\int_0^t \eu^{s/M}\dd s .
+\]
+Each expression is nonnegative and nondecreasing.
+
+For an exact evaluation substitute $u=x^M$ in~\eqref{lowercor}. Expanding $1+m(1-x)$ and integrating gives
+\[
+ L_M=\frac{m^3}{M}(J_2-J_3),\qquad
+ J_j=\sum_{i=0}^j
+ \binom ji\frac{m^i(i+1)!}{\prod_{h=0}^{i+1}((j+1)m+3+h)}.
+\]
+In particular $L_{29}=884393944/13211962335>0.066$. Also $A(M)-7M/54<0.104$ for $M\ge29$. With $w=M-29$, the numerator of $7M/54+13/125-A(M)$ over the denominator in~\eqref{area} multiplied by $6750$ is
+\[
+ 612270+678891w+45384w^2+783w^3 .
+\]
+By Lemma~\ref{trap}, $V(M)<B=7M/54+0.038$. We have $B>3$ and $2\lambda>0.12$. The monotonicity of $F$ and $\eu^{-x}\le1-x+x^2/2$ for $x\ge0$ give
+\begin{align*}
+ 2\pi Z_M^2
+ &\le2\pi F(B)^2
+ \le B-0.12+\frac{0.0072}{B}\\
+ &< \frac{7M}{54}\left(1-\frac{3}{10M}\right)^2 .
+\end{align*}
+For $M\ge29$ the maximum defining $\xi_M$ is $3/10$, proving the claim.
+\end{proof}
+
+\section{The second term}\label{asymptotics}
+
+For fixed $M$ put $\Delta H(y)=H(f(y))-H(y)$. We first compute the leading terms of the third and fourth cumulants. Only averaged estimates on the third cumulant will be needed.
+
+\begin{lemma}\label{average}
+Let $w$ be a fixed polynomial and $H$ have Lipschitz constant at most $B$. Then
+\begin{equation}\label{substitute}
+ \int_0^M w(g)\Delta H\dd y
+ =-\int_0^M w(g)r H'\dd y+O_w(B).
+\end{equation}
+In particular one may replace $H'$ by $\mathcal D H$ on the right at the same order of error.
+\end{lemma}
+\begin{proof}
+Write $\Delta H(y)=-\int_{f(y)}^y H'(s)\dd s$. Fubini's theorem gives the weight $\int_s^{J(s)} w(g(y))\dd y$ on $-H'(s)$. Replacing the integrand by $w(g(s))$ costs at most
+\[
+ \|w'\|_{\infty,[0,1]}
+ \big(r(\min\{s+1,M\})-r(s)\big)
+\]
+at each $s$, since $J(s)\le s+1$. This bound integrates to at most $\|w'\|_{\infty,[0,1]}$. For $0\le s\le M-1$ we have $J(s)-s=r(J(s))$, so replacing the length by $r(s)$ has an error bounded by the same difference of $r$ values. On the remaining unit interval both lengths lie in $[0,1]$. This proves~\eqref{substitute}. Since $\mathcal D H=gH'-\Delta H$, the estimate gives
+\[
+ \int_0^M w(g)\mathcal D H\dd y
+ =\int_0^M w(g)H'\dd y+O_w(B).
+\]
+Apply this identity with weight $w(g)(1-g)$.
+\end{proof}
+
+Define $G(u)=1-u+u\log u$ on $[0,1]$ by continuity, $I_j=\int_0^1 G(u)^j\dd u$, and
+\begin{equation}\label{Bs}
+ B_2=I_2,\qquad B_3=3I_4-2I_3,\qquad B_4=6I_4-20I_5+15I_6 .
+\end{equation}
+\begin{proposition}\label{cumulants}
+For $j=3,4$,
+\[
+ K_j(M)=M B_j+O(\log M).
+\]
+\end{proposition}
+\begin{proof}
+With $\varepsilon=r(1)$ as in Lemma~\ref{vsharp}, that lemma gives
+\[
+ \Delta V=-rg^2+O(\varepsilon)
+\]
+uniformly. Indeed the interval $[f(y),y]$ has length $r(y)\le1$, and $g^2$ varies by at most $2\varepsilon$ on it. The correction integrand $r^2a$ is bounded by $\varepsilon^2$ below one and by $\varepsilon$ above one.
+
+Differentiate~\eqref{logode} three and four times at zero to get
+\begin{align}
+ \mathcal D K_3 &=g^3+3g\Delta V,\label{third}\\
+ \mathcal D K_4 &=g^4+6g^2\Delta V+3(\Delta V)^2+4g\Delta K_3.\label{fourth}
+\end{align}
+In particular $\mathcal D K_3=g^3(1-3r)+O(\varepsilon)$. Proposition~\ref{limitlaw} provides the uniform Lipschitz bounds for Lemma~\ref{average}. Thus $K_3(M)$ is the integral of the last expression up to $O(1)$, and the integral of $g\Delta K_3$ equals that of $-gr\mathcal D K_3$ up to $O(1)$. Using~\eqref{fourth} now gives
+\[
+ K_4(M)=\int_0^M g^4(1-10r+15r^2)\dd y+O(\log M).
+\]
+Finally $g(Mu)=G(u)+O(1/M)$ uniformly. To see this, write $u=\eu^{-t}$ and use
+\[
+ 0\le g(Mu)-G(u)=u\{t-m(1-\eu^{-t/m})\}
+ \le ut^2/(2m).
+\]
+This proves the formulas in~\eqref{Bs} after expanding $r=1-g$.
+\end{proof}
+
+\subsection{A lattice calculation}
+The following formula keeps the contribution of the integer lattice. It applies to triangular arrays with arbitrary Bernoulli parameters.
+\begin{lemma}\label{fourier}
+Let $X$ be a sum of independent Bernoulli variables with integer mean $a$, variance $v$ and third and fourth cumulants $\kappa_3,\kappa_4$. As $v\to\infty$,
+\begin{equation}\label{edgeworth}
+ \E(X-a)_+=\sqrt{\frac{v}{2\pi}}
+ \left[1-\frac{2+\kappa_4/v-(\kappa_3/v)^2}{24v}
+ +O(v^{-2})\right]
+\end{equation}
+with an absolute implied constant. The same formula holds for $X_M$ at $a=M$.
+\end{lemma}
+\begin{proof}
+Put $\phi(t)=\E\exp(\mathrm i t(X-a))$. For integers $j$, integration of a squared geometric sum gives
+$\int_0^\pi(1-\cos jt)/(1-\cos t)\dd t=\pi |j|$. Thus
+\begin{equation}\label{integral}
+ \E(X-a)_+=\frac1{2\pi}\int_0^\pi
+     \frac{1-\Re\phi(t)}{1-\cos t}\dd t .
+\end{equation}
+The characteristic function satisfies $|\phi(t)|\le\exp(-v(1-\cos t))$, by multiplying the bounds on the squared moduli of the factors. For a parameter $p$ the centered logarithm
+\[
+ h(z)=\log(1+p(\eu^z-1))-pz
+\]
+has $h(0)=h'(0)=0$ and $h''(z)=p(1-p)\eu^z/(1+p(\eu^z-1))^2$. On a common complex disk about zero the latter is bounded by a constant times $p(1-p)$. Taylor's theorem therefore bounds every fixed cumulant of order at least two by $O_j(v)$ and gives uniform remainders. For $X_M$ these estimates and~\eqref{integral} pass to the limit from the grid. For example, $1-\cos(jt)\le j^2(1-\cos t)$ bounds the grid integrands by the corresponding variances, at most $M$. In particular the logarithm can be taken on a common disk, since the bound on its second derivative and the two zero initial conditions give a uniform lower bound on the modulus there at each fixed $M$.
+
+Set $t=x/\sqrt v$. For $0\le x\le v^{1/24}$, taking the real and imaginary parts of the logarithm separately gives
+\begin{equation}\label{localphi}
+ \Re\phi(t)=\eu^{-x^2/2}
+ \left(1+\frac{\kappa_4t^4}{24}
+ -\frac{\kappa_3^2t^6}{72}
+ +O\left(\frac{x^6+x^{12}}{v^2}\right)\right).
+\end{equation}
+Indeed the real part after $-x^2/2$ is $\kappa_4t^4/24+O(vt^6)$ and the imaginary part is $-\kappa_3t^3/6+O(vt^5)$. Expanding the exponential of the first and the cosine of the second gives~\eqref{localphi}.
+
+Subtract from~\eqref{integral} the normal value given by
+\[
+ \frac1{2\pi}\int_0^\infty\frac{2(1-\eu^{-vt^2/2})}{t^2}\dd t
+ =\sqrt{\frac v{2\pi}},
+\]
+where the equality follows by integration by parts. The constant terms cancel since
+$\int_0^\pi((1-\cos t)^{-1}-2/t^2)\dd t=2/\pi$.
+The difference, up to an exponentially small normal tail past $\pi$, is therefore
+\[
+ \frac1{2\pi}\int_0^\pi
+ \left(\frac{2\eu^{-vt^2/2}}{t^2}
+           -\frac{\Re\phi(t)}{1-\cos t}\right)\dd t .
+\]
+The part with $x>v^{1/24}$ is smaller than every negative power of $v$ by $1-\cos t\ge2t^2/\pi^2$ for $0\le t\le\pi$. On the remaining part use $(1-\cos t)^{-1}=2/t^2+1/6+O(t^2)$ and~\eqref{localphi}. After the change of variables the difference is
+\[
+ -\frac1{2\pi\sqrt v}\int_0^\infty\eu^{-x^2/2}
+ \left(\frac16+\frac{\kappa_4 x^2}{12v}
+             -\frac{\kappa_3^2 x^4}{36v^2}\right)\dd x
+ +O(v^{-3/2}).
+\]
+The errors are integrable at zero by the powers of $x$ in~\eqref{localphi}. The three Gaussian integrals have ratio $1:1:3$, which proves~\eqref{edgeworth}.
+\end{proof}
+
+\begin{proof}[Proof of~\eqref{second}]
+Expansion of $G^j$ and integration of $u^i(-\log u)^h$ give
+\[
+ I_j=\sum_{i=0}^j(-1)^i\binom ji
+ \sum_{h=0}^i\frac{i!}{(i-h)!(i+1)^{h+1}} .
+\]
+Consequently
+\[
+ B_2=\frac7{54},\qquad
+ B_3=\frac{26857}{1800000},\qquad
+ B_4=-\frac{106498297273}{20012094900000}.
+\]
+In~\eqref{edgeworth} insert~\eqref{rootvar} and Proposition~\ref{cumulants}. The constant term $1/54$ in the variance contributes $1/(14M)$ to the relative expansion of its square root. The result follows from Proposition~\ref{sup} with
+\[
+ d=\frac{2+B_4/B_2-(B_3/B_2)^2}{24B_2}-\frac1{14}.\qedhere
+\]
+\end{proof}
+
+\section{The finite range and a test of the correction}\label{small}
+
+We prove~\eqref{upper} for $2\le M\le28$ by an integer computation. The grid in this section is used to bound the limiting functions $U_b$ directly. Unlike~\eqref{pgf}, the recurrence uses an interpolation at the unrounded argument.
+
+\begin{proposition}\label{smallbounds}
+For $2\le M\le28$,
+\begin{equation}\label{smallup}
+ U_M(M)<\frac{359}{2500}
+ \left(\frac{M-69/100}{\sqrt M}+\frac{73}{1000}\right).
+\end{equation}
+At $M=7$ one also has
+\begin{equation}\label{smalllo}
+ U_7(7)\ge \frac{382560567823}{2^{40}}
+ > c\sqrt7\left(1-\frac{3}{35}\right).
+\end{equation}
+\end{proposition}
+\begin{proof}
+We describe the entire computation in \texttt{anc/bounds.py}. Use $R=128$, $Q=2^{20}$ and $H=2^{40}$. The grid points are $y_i=i/R$ and the height unit is $1/H$. Write $u_{b,i}$ for an integer upper bound on $H U_b(y_i)$. Start with $u_{0,i}=Hi/R$ and $u_{b,0}=0$. For $b,i\ge1$ use convexity at $y_i$ and~\eqref{premium} to get
+\begin{equation}\label{euler}
+ (1+R g(y_i))U_b(y_i)
+ \le R g(y_i) U_b(y_{i-1}) + U_{b-1}(f(y_i)).
+\end{equation}
+At the last point the equation holds by continuity. A chord through the previous row of upper bounds majorizes $H U_{b-1}$ on its cell by convexity.
+
+Enclose $RQ f(y_i)$ between consecutive integers, using a singleton at exact equality. The lower endpoint is the largest integer $j$ satisfying
+\[
+ j^m(MR)^M\le(m R Q)^m i^M .
+\]
+For either endpoint write $j=lQ+a$, $0\le a<Q$, and put $B=(R-i)Q+j\ge0$. The update takes the larger of the rounded bounds
+\begin{equation}\label{round}
+ \left\lceil\frac{B u_{b,i-1}+(Q-a)u_{b-1,l}+a u_{b-1,l+1}}
+ {B+Q}\right\rceil .
+\end{equation}
+Indeed, interpolation makes the quotient in~\eqref{euler} a ratio of affine functions of the subcell coordinate, with positive denominator. The subcell lies in a single interpolation cell, so the ratio is bounded by its endpoint values. This proves the update inductively.
+
+For $U=u_{M,MR}/H$, put $z=2500 U/359-73/1000$. The computation gives $z\ge0$ and
+\[
+ (M-69/100)^2-Mz^2>0.18 .
+\]
+There are $1\,973\,538$ endpoint evaluations in~\eqref{round}, with the minimum of the displayed difference at $M=3$. This proves~\eqref{smallup}.
+
+For the lower bound change $R$ to $4096$ and use the same height unit. Begin with the exact zeroth row. At $y_i$ with $0\le i<MR$ set
+\[
+ l=\lfloor R f(y_i)\rfloor,\qquad a=R-i+l+1 .
+\]
+Then $a\ge1$ and $g(y_i)\le a/R$. Monotonicity and the supporting line at $y_i$ give
+\[
+ U_b(y_{i+1})\ge U_b(y_i)+a^{-1}g(y_i)U_b'(y_i)
+ \ge (1-a^{-1})U_b(y_i)+a^{-1}U_{b-1}(y_l).
+\]
+Two further lower bounds are $U_b(y_i)$ and $U_{b-1}((y_{i+1}-1)_+)$. The latter follows by taking $p\downarrow0$ in the upper comparison of Proposition~\ref{sup} and using continuity. Take the largest of the three bounds computed from lower entries, rounding down to the height unit. The final integer is $382560567823$, giving~\eqref{smalllo} after squaring.
+
+There is also a finite policy witnessing~\eqref{smalllo}. Set $R=8192$, $j=7R$ and use $a,l$ as in the lower computation. Maintain a grid index $i+1$ with current real coordinate at least $y_{i+1}$. Initially the index is $7R$. Choose
+\[
+ \eta=\frac{4095}{4096a}.
+\]
+Then $0<\eta<1$ and $y_i+\eta g(y_i)\le y_{i+1}$. Thus $w\ge y_i$, so selection allows index $i$ and rejection allows index $l$. Each transition decreases the index by at least one. The slot budget therefore suffices until the index reaches zero, after which any admissible actions give nonnegative payoff. Starting with the same zeroth row as before, round the weighted sum of the two lower entries down at each step. This gives the stronger lower bound $382684028521/2^{40}$.
+
+The elementary numerical constants here and in the other sections are checked by rational arithmetic. The program uses $3.14159<\pi<3.14160$, obtained by alternating sums in Machin's formula $\pi=16\arctan(1/5)-4\arctan(1/239)$. In particular $359/2500<c$.
+\end{proof}
+
+For $M\le28$ the second term in the maximum defining $\xi_M$ is the larger one. Thus Proposition~\ref{smallbounds} proves the remaining cases of~\eqref{upper} as well as the failure of the proposed $3/5$ correction. Together with Proposition~\ref{large} and the expansion proved in Section~\ref{asymptotics}, this completes the proof of Theorem~\ref{main}.
+
+\section{Transfer to the two infima}\label{translate}
+
+We recall the inputs about the original problem. Put $\gamma=v_{k,N}$. The calibration in~\cite[Lemma~2.1]{all}, also obtained by the threshold dual in~\cite{dual}, uses a single policy tree at the longer horizon. Its live visits are the visits where at least one slot remains. Each such visit carries a random label $P\in[0,1]$. Summing the conditional laws with visit probabilities gives the measure $N\gamma\,\Be(k,M)$. At an interior visit its conditional mean is the selection probability $p\in(0,1)$. At forced visits the expected sum of $1-P$ is $C$. The underlying policy fills its $k$ slots.
+
+\begin{lemma}\label{transfer}
+For $M\ge2$ use~\eqref{step} along this tree. The resulting cost $Z$ satisfies, for every admissible shorter law $F$,
+\begin{equation}\label{direct}
+ V_{k,N-1}(F)\ \ge\
+ \gamma P_{k,N-1}(F)+\frac{\mu}{M}(C-Z).
+\end{equation}
+\end{lemma}
+\begin{proof}
+We give the splitting calculation of~\cite[Proposition~2.2]{all} to record the common incoming probability at each visit. Use uniform upper quantiles, with ties broken uniformly in atoms. For a layer of upper mass $q$, the expected number selected from this layer by the shorter prophet is $\E\min(k,\Bin(N-1,q))$. This equals $(N-1)\E\min(q,Q)$ for $Q\sim\Be(k,M-1)$, by differentiating in $q$ and evaluating at zero.
+
+At a live visit take $B\sim\Be(M-1,1)$ independent of the label, and $W=P+(1-P)B$. Under the normalized pooled law, $P/W$ and $W$ are independent with respective distributions $\Be(k,M-1)$ and $\Be(N-1,1)$. This follows by writing $P=U/(U+V+T)$ and $B=V/(V+T)$ for independent rate-one gamma variables of shapes $k,M-1,1$. Thus the sum of the expectations of $\min(P,qW)$ over visits, weighted by their probabilities, equals $\gamma$ times the shorter prophet's layer count.
+
+Simulate the longer policy on the shorter horizon, with the deletion pending conditionally on a given binary history with probability $y/M$. At an interior visit with $y\ge\eta$ put $v=w/M$ in~\eqref{step}. Use the following joint masses conditional on the binary history, with a skip counted as a rejection in that history.
+\[
+\begin{array}{lccc}
+\toprule
+ &\text{real selection}&\text{real rejection}&\text{skip}\\
+\midrule
+ \text{pending} &pv&\eta f(w)/M&\eta/M\\
+ \text{already deleted}&p(1-v)&\eta(m-f(w))/M&0\\
+\bottomrule
+\end{array}
+\]
+The two row sums are $y/M$ and $1-y/M$. The skip decision is made before seeing the next observation. Within each real row use a cutoff giving the indicated selection fraction. Conditioning on selection or rejection yields respectively $w/M$ and $f(w)/M$ for the probability of still requiring a deletion. In particular the two rows use the same incoming $y$.
+
+The first two masses in the pending row are the integrals of $P$ and $(1-P)B$ on $B^m\le v$ under the visit law. The other real row gives their integrals on the complement. In each row the minimum of the selection mass and $q$ times the real mass dominates the integral of $\min(P,qW)$ over that part. At clipping, skip on every pending history and otherwise use cutoff $p/(1-y/M)$. This retains selection mass $p$ with at least as much real mass as the table for $v=0$. These choices preserve the probabilities of the longer binary histories. An interior visit has at least two virtual positions remaining, so a real draw is available whenever required.
+
+Write $J$ for the expected number of forced visits. The contribution of the forced suffix to actual coverage is $q(J-Z/M)$, omitting one draw if the deletion is pending on entry. Its target is at most $q(J-C/M)$ since $\E[W\mid P]=1-(1-P)/M$. At exhaustion the deletion can be made from the unused observations. The simulation gives a surplus of at least $q(C-Z)/M$ on every layer. Integrating over heights gives~\eqref{direct}. All randomizations are independent of future observations, and conditioning on an independent seed cannot outperform the optimal online value.
+\end{proof}
+
+In particular, if $C\ge Z$, divide by $P_{k,N-1}(F)\le(N-1)\mu$ in the correction term and take the infimum over $F$ to obtain~\eqref{principle}.
+
+\begin{proof}[Proof of Theorem~\ref{application}]
+For $M\le3$ the coefficient $1/400$ in~\cite[Theorem~1.1]{affine} exceeds the right side of~\eqref{gap}. Suppose $M\ge4$. We invoke the stopped-moment estimate of~\cite{moment}, valid for $k,M\ge4$. With $d_0=D/M$ and $e=D/k$, it states that
+\begin{equation}\label{loss}
+ C/D>0.15265+0.1175e-0.015e^2-0.1d_0e-0.103d_0^2 .
+\end{equation}
+Write $\rho=M/k\le1/8$ and $x=1/\sqrt M$. Then $e=\rho d_0$ and $d_0=x/\sqrt{1+\rho}\ge0.94x$. The right side of~\eqref{loss} is at least
+\begin{equation}\label{lossfloor}
+ 0.15265-0.103x^2+0.11\rho x
+\end{equation}
+because $0.003\rho-0.015\rho^2\ge0$. On the other hand, Theorem~\ref{main} gives
+\[
+ Z/D\le Z_M/D<c\sqrt{1+\rho}\,(1-\xi_M/M).
+\]
+For $1/10\le\rho\le1/8$ the correction offsets the negative term in~\eqref{lossfloor}, since
+\[
+ 0.11\rho\sqrt M+c\sqrt{1+\rho}\,\xi_M
+ \ge0.011\sqrt M+0.15(0.69-0.073\sqrt M)>0.103 .
+\]
+Here $c\sqrt{1.1}>0.15$ and $\xi_M\ge0$. For $0\le\rho\le1/10$ the difference between~\eqref{lossfloor} and $c\sqrt{1+\rho}\,(1-\xi_M/M)$ decreases with $\rho$. Its derivative is at most
+\[
+ 0.055-\frac{0.1436(1-0.55/4)}{2\sqrt{1.1}}<0
+\]
+by $M\ge4$ and $\xi_M\le0.55$. Thus $(C-Z)/D$ exceeds the right side of~\eqref{gap} throughout. This is positive by the bounds on $\pi$ above, and~\eqref{principle} proves the assertion.
+\end{proof}
+
+\section{A finite proof and verification scope}\label{formal}
+
+A second argument avoids the limit of the counting laws. It gives a smaller range of parameters in exchange for a proof using finite polynomials and elementary inequalities throughout the cost estimate.
+
+\begin{theorem}\label{kernel}
+For $M\ge13$ every finite tree obeying~\eqref{step}, including the clipping rule, satisfies
+\begin{equation}\label{easycost}
+ Z\le\frac{399}{1000}\sqrt{7M/54}.
+\end{equation}
+If in addition $k\ge8M$ and either $M\ge57$ or $k\ge8M+640$, then
+\begin{equation}\label{easygap}
+ v_{k,N-1}-v_{k,N}>\frac{D}{4000M(N-1)} .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $A_b^R$ interpolate $A_{b,i}$ as in Lemma~\ref{convex}. The proof there shows that its slopes are in $[0,1]$ and nondecreasing. For $w$ on cell $i$,
+\[
+ A_{b+1}^R(w)+(1+f_i-w)s_{b+1,i}=A_b^R(f_i).
+\]
+Since $|f_i-f(w)|\le\delta$ and both slopes in the comparison are in $[0,1]$,
+\[
+ A_b^R(f(w))\le A_{b+1}^R(w)+g(w)s_{b+1,i}+\delta .
+\]
+Convexity and~\eqref{step} thus give a one-step upper bound with error $\eta\delta$. At clipping the future payoff is zero. Induction gives
+\begin{equation}\label{mesh}
+ Z\le A_M^R(M)+M\delta .
+\end{equation}
+
+Write $v_i=\Var Y_i$ for the variance at a grid point in~\eqref{pgf}. The two conditional means give
+\[
+ v_i=(1-q_i)v_{i-1}+q_i v_{L_i}+\delta g_i .
+\]
+The expected decrease of the grid coordinate is $q_i$. The function $A(y)+\delta y$ has derivative at least $g_i^2+\delta$ below $y_i$, so its expected decrease is at least
+$q_i(g_i^2+\delta)\ge\delta g_i$. This proves $v_i\le A(y_i)+\delta y_i$. Formula~\eqref{area} yields
+\[
+ A(M)\le 7M/54+0.1066,\qquad M\ge13,
+\]
+by clearing denominators and expanding at $13$.
+
+For a Poisson binomial count $X$ of integer mean $a$, put $v=\Var X$, $c_1=0.399$ and $\sigma=0.1066$. We claim that for $t^2\ge c_1^2\sigma$,
+\begin{equation}\label{line}
+ 2t\,\E(X-a)_+\le t^2+c_1^2(v-\sigma).
+\end{equation}
+Apply the extremal reduction in Theorem~\ref{mad} to the expectation of
+$2t(X-a)_+-c_1^2(X-a)^2$. The deterministic case is immediate. For a shifted nondegenerate binomial it suffices to prove
+$(\E(X-a)_+)^2\le c_1^2(v-\sigma)$.
+For two fair trials check this directly. In all other cases~\eqref{deviation} and~\eqref{logrem} bound the square by $c_1^2 v\exp(-0.12/v)$. For $0\le s\le2$ we have
+\[
+ (1-\sigma s)\left(1+0.12s+\frac{(0.12s)^2}{2}
+         +\frac{(0.12s)^3}{6}\right)\ge1 ,
+\]
+as is seen by bounding the negative terms of degrees $j=2,3,4$ with $s^j\le2^{j-1}s$. Take $s=1/v$.
+
+In~\eqref{line} take $t=c_1\sqrt{7M/54}$ and the count at grid point $MR$. Then
+$2tA_M^R(M)\le2t^2+c_1^2 M\delta$. Combining with~\eqref{mesh} and using arbitrarily large integers $R$ proves~\eqref{easycost}.
+
+For the comparison use $\rho,x$ from the proof of Theorem~\ref{application}. Squaring gives
+\[
+ c_1\sqrt{(7/54)(1+\rho)}\le0.143773+0.069\rho .
+\]
+Indeed $4(0.069)(0.143773-0.069)>c_1^2\cdot7/54$. Thus by~\eqref{lossfloor}
+\[
+ (C-Z)/D>0.008877-0.103x^2+\rho(0.11x-0.069).
+\]
+The right side is at least $1/4000$. For $M\ge57$ use $\rho\le1/8$ and $x\le 2/15$. In the other case use $\rho(8+640x^2)\le1$ and
+\[
+ (8+640x^2)(0.008627-0.103x^2)-0.069+0.11x\ge0 ,
+\]
+which follows by expanding and applying $x^4\le x^2/13$ and $x\le5/18$. Apply~\eqref{principle}.
+\end{proof}
+
+The proof of~\eqref{line} in the Lean~4 project uses elementary factorial bounds in place of Stirling's expansion. For clarity, let
+\[
+ S_n=\log(n!)+n-(n+\tfrac12)\log n .
+\]
+The estimate $\log(1+u)\ge 2z+2z^3/3$ for $u\ge0$, $z=u/(2+u)$, follows by differentiation. With $u=1/n$ this shows that $S_n-0.08/n$ is nonincreasing from $n=2$ onwards, since
+$1/(3(2n+1)^2)\ge0.08/(n(n+1))$. The complementary inequality
+\[
+ \log(1+u)\le 2z+\frac{u^3}{6(1+u)(2+u)}
+\]
+also follows by differentiation and shows that $S_n-1/(12n)$ is nondecreasing. Its value at $4$ exceeds $-\log c_1$ by a finite Taylor sum for the exponential. Thus $S_n\ge-\log c_1+0.08/n$ for all $n\ge2$, and at $n=1$ this follows from $-\log c_1<0.92$. For $k\ge2$ and $s\ge1$, subtracting the estimates yields
+\[
+ S_k+S_s-S_{k+s}\ge-\log c_1+
+ 0.08\left(\frac1k+\frac1s-\frac1{k+s}\right)
+ \ge-\log c_1+\frac{0.06}{v}.
+\]
+Symmetry covers $s\ge2$.
+
+\subsection{Scope and reproduction}
+The Lean application in \texttt{anc/Check.lean} concerns Theorem~\ref{kernel}. It includes both infima over probability laws and an independent-seed version. It uses the proof of~\eqref{loss} in the shared project, including its arithmetic subdivision. The fundamental theorem of algebra is supplied by Mathlib. The proof of the cost estimate uses arbitrarily fine grids and no tabulated upper prices. The limiting counting law, its cumulant expansion, the bound with sharp leading coefficient and the larger range of Theorem~\ref{application} use separate mathematical arguments.
+
+The source archive contains the relevant local Lean modules and the toolchain and dependency pins. Run \texttt{sh anc/verify.sh} to check the formal application and \texttt{python3 -I -B anc/bounds.py} to repeat the finite tests and the rational evaluations. The latter uses only Python integer and fraction arithmetic. No empirical optimization is required. This control alone cannot prove all adjacent comparisons. As $M$ grows at fixed $k$, its cost grows like $\sqrt M$ while $C\le k$.
+\begin{thebibliography}{99}
+\bibitem{moment}
+N. Abdul-Hadi, \emph{A fourth-degree bound for stopped binomial sums and a sharper i.i.d.\ prophet inequality}, \replay{stopped-moment/moment.pdf}{preprint}, 2026.
+\bibitem{dual}
+N. Abdul-Hadi, \emph{An exact threshold dual for multi-unit i.i.d.\ prophet inequalities}, \replay{threshold-duality/duality.pdf}{preprint}, 2026.
+\bibitem{affine}
+N. Abdul-Hadi, \emph{Affine bounds for deleting an observation in multi-unit prophet inequalities}, \replay{affine-bounds/affine.pdf}{preprint}, 2026.
+\bibitem{brownian}
+N. Abdul-Hadi, \emph{The sharp large-capacity loss in the i.i.d.\ prophet inequality}, \replay{gaussian-limit/limit.pdf}{preprint}, 2026.
+\bibitem{all}
+N. Abdul-Hadi, \emph{Strict horizon monotonicity for the multi-unit i.i.d.\ prophet inequality}, \replay{monotonicity/monotonicity.pdf}{preprint}, 2026.
+\bibitem{aa}
+J. Ahlberg and P. Alexandersson, \emph{Polynomials from tilings of rectangles}, preprint, \href{https://arxiv.org/abs/2605.03473v2}{arXiv:2605.03473v2}, 2026.
+\bibitem{bpv}
+J. Brustle, S. Perez-Salazar and V. Verdugo, \emph{Splitting guarantees for prophet inequalities via nonlinear systems}, Math. Oper. Res. \textbf{51} (2026), no.~2, 877--904. \href{https://doi.org/10.1287/moor.2024.0413}{doi:10.1287/moor.2024.0413}.
+\bibitem{cs}
+M. Chudnovsky and P. Seymour, \emph{The roots of the independence polynomial of a clawfree graph}, J. Combin. Theory Ser. B \textbf{97} (2007), no.~3, 350--357. \href{https://doi.org/10.1016/j.jctb.2006.06.001}{doi:10.1016/j.jctb.2006.06.001}.
+\bibitem{elezovic}
+N. Elezovi\'c, \emph{The mean absolute deviation of the classical discrete distributions: collapse identities, complete asymptotic expansions, and enveloping series}, \href{https://arxiv.org/abs/2608.06232v1}{arXiv:2608.06232v1}, 2026.
+\bibitem{fang}
+Y. Fang, \emph{The infinite horizon is worst for the two-choice i.i.d.\ prophet inequality}, \href{https://hexagonmath.org/pdf/2612.00548v1}{hexagon:2612.00548v1}, 2026.
+\bibitem{hoeffding}
+W. Hoeffding, \emph{On the distribution of the number of successes in independent trials}, Ann. Math. Statist. \textbf{27} (1956), no.~3, 713--721. \href{https://doi.org/10.1214/aoms/1177728178}{doi:10.1214/aoms/1177728178}.
+\bibitem{jmz}
+J. Jiang, W. Ma and J. Zhang, \emph{Tightness without counterexamples: A new approach and new results for prophet inequalities}, Math. Oper. Res. \textbf{51} (2026), no.~2, 956--987. \href{https://doi.org/10.1287/moor.2023.0221}{doi:10.1287/moor.2023.0221}.
+\bibitem{lr}
+J. D. Leake and N. R. Ryder, \emph{Generalizations of the matching polynomial to the multivariate independence polynomial}, Algebr. Comb. \textbf{2} (2019), no.~5, 781--802. \href{https://doi.org/10.5802/alco.63}{doi:10.5802/alco.63}.
+\bibitem{mattner}
+L. Mattner, \emph{Extreme expectations of Bernoulli convolutions given their first few moments are attained at shifted convolutions of as few binomials}, \href{https://arxiv.org/abs/2204.06040v1}{arXiv:2204.06040v1}, 2022.
+\bibitem{dlmf}
+National Institute of Standards and Technology, \emph{Digital Library of Mathematical Functions}, \href{https://dlmf.nist.gov/5.11}{Section~5.11, Asymptotic expansions of the gamma function}.
+\bibitem{ordos}
+ORd\H{o}s Problems, \emph{Monotonicity in $T$ of the tight $k$-unit IID prophet ratio}, \href{https://ordos-problems.github.io/problems/kunit-prophet-iid-monotonicity-in-T.html}{Problem~58}, contributed by W. Ma.
+\bibitem{tt}
+W. Tang and F. Tang, \emph{The Poisson binomial distribution---old \& new}, Statist. Sci. \textbf{38} (2023), no.~1, 108--119. \href{https://doi.org/10.1214/22-STS852}{doi:10.1214/22-STS852}.
+\end{thebibliography}
+\end{document}

@@ -20,6 +20,7 @@ import Prophet58.VirtualComplete
 import Prophet58.DifferencePeak
 import Prophet58.ScoreComplete
 import Prophet58.CrossComplete
+import Prophet58.CoinComplete
 import Prophet58.MomentComplete
 import Prophet58.AffineComplete
 import Prophet58.HeatComplete
@@ -74,6 +75,9 @@ Formal components of the adjacent comparison.
 * 'IID.crossing' gives the forward and backward interpolation
   identities with calibrated visits, Jensen inequalities and the
   weighted energy bound. 'IID.crossing_seeded' allows a private seed.
+* 'IID.coin_bound' gives an adjacent decrease for a large selection
+  budget via a finite real-rooted polynomial comparison.
+  'IID.coin_seeded' allows any independent private seed.
 * 'IID.moment_loss' and 'IID.moment_seeded' give a strict loss
   bound when both budgets are at least four. 'IID.dual_every_law'
   proves the shared correction with the same tree for all laws.

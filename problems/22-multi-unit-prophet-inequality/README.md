@@ -1,6 +1,6 @@
 # Adjacent horizons in the IID multi-unit prophet inequality
 
-**ORdős Problem 58, 17 December 2026.** The [computer-assisted proof](monotonicity/monotonicity.pdf) and [sharper bound](stopped-moment/moment.pdf) give strict decrease for every integer $1\le k\le T$. Each horizon has its own infimum over known nonnegative i.i.d. laws of finite positive mean.
+**ORdős Problem 58, 19 December 2026.** The [computer-assisted proof](monotonicity/monotonicity.pdf) and [sharper bound](stopped-moment/moment.pdf) give strict decrease for every integer $1\le k\le T$. Each horizon has its own infimum over known nonnegative i.i.d. laws of finite positive mean.
 
 The unrestricted result is an author claim in an unrefereed preprint. Frontier's review concerns the [two-choice theorem](two-choice-kernel/) only. The [Lean proof of that theorem](monotonicity/lean/Prophet58/PairComplete.lean) covers the infimum over laws. Other formal results have their own verification records below. The general proof uses additional integer calculations outside Lean.
 
@@ -33,6 +33,14 @@ $$
 $$
 
 The paper characterizes the optimizer, estimates weighted averages of adjacent drops and studies the large-capacity behavior of the fixed-capacity expansion. The [formal proof](monotonicity/lean/Prophet58/VirtualComplete.lean) covers the finite comparison used to reach the Brownian problem. [LaTeX](gaussian-limit/limit.tex) · [Source archive](gaussian-limit/arxiv.tar.gz) · [Reproduction](gaussian-limit/) · [Scope and verification](gaussian-limit/review.md)
+
+The [deletion cost paper](deletion-polynomials/coins.pdf) determines the supremum $Z_M$ for a deletion with $M=N-k$ rejections and arbitrary finite selection budgets. For $M\ge2$,
+
+$$
+Z_M < \sqrt{\frac{7M}{108\pi}}\left(1-\frac{\max\{0.3,0.69-0.073\sqrt M\}}{M}\right).
+$$
+
+The leading coefficient is sharp. The normalized adjacent decrease $M(N-1)(v_{k,N-1}-v_{k,N})/D$ exceeds $0.00124$ if $k\ge9M$ and $0.002$ if $k\ge10M$. For $M\ge13$ and $k\ge8M$ with either $M\ge57$ or $k\ge8M+640$, a [separate finite argument in Lean](deletion-polynomials/anc/Check.lean) proves that the normalized decrease exceeds $1/4000$. [LaTeX](deletion-polynomials/coins.tex) · [Archive](deletion-polynomials/arxiv.tar.gz) · [Reproduction](deletion-polynomials/) · [Verification](deletion-polynomials/review.md)
 
 The [sharp one-step asymptotic](sharp-differences/point.pdf) determines the leading constant for an individual adjacent decrease. For any sequence with $\min(k,N-k)\to\infty$,
 
@@ -84,6 +92,7 @@ Write $v_{k,T}=\mathrm{val}(k,T)$, $N=T+1$, $M=N-k$ and $D=\sqrt{kM/N}$ for adja
 | $N\ge160000$, $D\ge90$ or $k\ge64M$ | $v_{k,N-1}-v_{k,N}\ge D/(10000M(N-1))$ | [Preprint](finite-reduction/transfer.pdf) · [Proof and certificates](finite-reduction/) · [LaTeX](finite-reduction/transfer.tex) · [Submission archive](finite-reduction/arxiv.tar.gz) · [Lean scope](finite-reduction/lean/) |
 | $N\ge T+2$ with $T$ and $N-k$ sufficiently large | $v_{k,T}-v_{k,N}\ge (\sqrt k/25000)(1/T-1/N)$ | [Preprint](horizon-expansion/comparison.pdf) · [Proof and certificates](horizon-expansion/) · [LaTeX](horizon-expansion/comparison.tex) · [Submission archive](horizon-expansion/arxiv.tar.gz) · [Lean scope](horizon-expansion/lean/) |
 | $1\le M\le12$ | $v_{k,T}-v_{k,T+1}>D/(400MT)$ | [Preprint](affine-bounds/affine.pdf) · [Complete Lean proof](monotonicity/lean/Prophet58/AffineComplete.lean) · [Checks](affine-bounds/) |
+| $M\ge13$, $k\ge8M$ and either $M\ge57$ or $k\ge8M+640$ | $MT(v_{k,T}-v_{k,T+1})>D/4000$ | [Preprint](deletion-polynomials/coins.pdf) · [Complete Lean proof](monotonicity/lean/Prophet58/CoinComplete.lean) · [Checks](deletion-polynomials/) |
 | $D\ge50$ | $MT(v_{k,T}-v_{k,T+1})>0.0069D-0.32\ge D/2000$ | [Preprint](gaussian-comparison/heat.pdf) · [Complete Lean proof](monotonicity/lean/Prophet58/HeatComplete.lean) · [Checks](gaussian-comparison/) |
 | $D\ge10^4$ | $MT(v_{k,T}-v_{k,T+1})/D>0.0071-14.6/D>1/200$ | [Preprint](large-budgets/bulk.pdf) · [Lean proof of Theorem 1.1](monotonicity/lean/Prophet58/BulkComplete.lean) · [Checks](large-budgets/) |
 | Earlier estimate for two diverging budgets | $v_{k,T+1}<v_{k,T}$ with a rescaled lower limit of at least $1/200$ | [Preprint](growing-budgets/transfer.pdf) · [Proof and certificates](growing-budgets/) · [LaTeX](growing-budgets/transfer.tex) · [Submission archive](growing-budgets/arxiv.tar.gz) · [Lean scope](growing-budgets/lean/) |

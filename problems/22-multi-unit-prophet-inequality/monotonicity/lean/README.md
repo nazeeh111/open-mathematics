@@ -20,7 +20,7 @@ Use Lean 4.19.0 and the committed [Lake manifest](lake-manifest.json). Mathlib i
 sh verify.sh
 ```
 
-The script compares the two general data modules with the archived scalar outputs. It also regenerates the one-choice knot data, the 19 two-choice data modules, the 51 three-choice data modules, the 400 coefficients in the large-budget comparison 39 subdivision modules in the stopped-moment estimate, 28 affine data modules and 27 four-choice data modules. It compares each file byte for byte. It builds the library, checks [the acceptance file](Acceptance.lean), and rejects axiom reports containing anything outside `propext`, `Classical.choice` and `Quot.sound`. No problem-specific postulates, proof holes or native decision axioms are used. The table proofs use `decide +kernel`. The input integers are definitions. The script does not run the C++ computations that generated them.
+The script compares the two general data modules with the archived scalar outputs. It also regenerates the one-choice knot data, the 19 two-choice data modules, the 51 three-choice data modules, the 400 coefficients in the large-budget comparison, 39 subdivision modules in the stopped-moment estimate, 28 affine data modules and 27 four-choice data modules. It compares each file byte for byte. It builds the library, checks [the acceptance file](Acceptance.lean), and rejects axiom reports containing anything outside `propext`, `Classical.choice` and `Quot.sound`. No problem-specific postulates, proof holes or native decision axioms are used. The table proofs use `decide +kernel`. The input integers are definitions. The script does not run the C++ computations that generated them.
 
 The [joint check](verify_joint.py) runs the same examples and signature checks and computes the union of axiom dependencies using Lean's built-in traversal of the checked environment. It visits shared proofs once. After `lake build`, run `python3 -I -B verify_joint.py`. The [dependency record](../verified/lean.txt) includes individual `#print axioms` results for the declarations in the acceptance file. When extending the library, the individual reports from the preceding revision apply to unchanged imports. New reports come from direct checks of the standalone application against the same sources. The joint traversal covers the entire combined list, and `sh verify.sh` reprints the individual reports from scratch.
 
@@ -107,7 +107,7 @@ Import `Prophet58.HeatComplete`. Under $k(T+1-k)\ge2500(T+1)$, `IID.heat_bound` 
 * [HeatTaylor](Prophet58/HeatTaylor.lean) gives the local estimate for the Gaussian potential. [HeatSkew](Prophet58/HeatSkew.lean) keeps the sign of the mixed cubic. [HeatWalk](Prophet58/HeatWalk.lean) proves the comparison up to clipping or a boundary.
 * [HeatMargin](Prophet58/HeatMargin.lean) compares this cost with the stopped-moment bound, and [HeatLimit](Prophet58/HeatLimit.lean) gives the harmonic correction. The proof uses the checked subdivision for the loss and no general numerical cost table.
 
-For strict monotonicity, the remaining cases without a general kernel argument are contained in $k\ge5$, $M\ge13$ and $D<50$. At least one of $k,M$ is then below $5000$. The unrestricted mathematical comparison uses the separate integer calculations.
+For strict monotonicity, the remaining cases without a general kernel argument are contained in $k\ge5$, $M\ge13$ and $D<50$, with $\bigl(k<8M\bigr)$ or $\bigl(M<57\ \text{and}\ k<8M+640\bigr)$. At least one of $k,M$ is then below $5000$. The unrestricted mathematical comparison uses the separate integer calculations.
 
 ## Four selections
 
@@ -116,6 +116,15 @@ Import `Prophet58.QuartComplete`. The [direct statements](../../four-choice-kern
 * [QuartTable](Prophet58/QuartTable.lean) and [QuartCosts](Prophet58/QuartCosts.lean) give the two-sided bounds for the finite data. [QuartStep](Prophet58/QuartStep.lean) compares the reciprocal intervals.
 * [RebateSpace](Prophet58/RebateSpace.lean) and [RebateTime](Prophet58/RebateTime.lean) control interpolation. [RebateMove](Prophet58/RebateMove.lean) handles transitions, [RebateCost](Prophet58/RebateCost.lean) bounds the terminal cost and [RebatePool](Prophet58/RebatePool.lean) charges the forced visits.
 * [RebateFinish](Prophet58/RebateFinish.lean) gives the long-horizon comparison. [QuartData](Prophet58/QuartData.lean) and [RebateData](Prophet58/RebateData.lean) check the finite and interpolation data in the kernel.
+
+## Large selection budgets
+
+Write $N=T+1$ and $M=N-k$. For $M\ge13$, `Coin.deletion_cost` proves the unrestricted upper bound $(399/1000)\sqrt{7M/54}$ using finite polynomials. If $k\ge8M$ and either $M\ge57$ or $k\ge8M+640$ in this range, `IID.coin_bound` in [CoinComplete](Prophet58/CoinComplete.lean) proves that $v_{k,T}-v_{k,T+1}>D/(4000MT)$. Use `IID.coin_seeded` for private randomization. See the [direct applications](../../deletion-polynomials/anc/Check.lean), [paper](../../deletion-polynomials/coins.pdf) and [verification record](../../deletion-polynomials/review.md).
+
+* [CoinSector](Prophet58/CoinSector.lean), [CoinLaw](Prophet58/CoinLaw.lean) and [CoinFactor](Prophet58/CoinFactor.lean) give the real zeros and the Bernoulli representation.
+* [CoinExtremal](Prophet58/CoinExtremal.lean) and [CoinPremium](Prophet58/CoinPremium.lean) reduce the test to binomial laws and apply the corrected peak estimate.
+* [CoinWalk](Prophet58/CoinWalk.lean), [CoinVariance](Prophet58/CoinVariance.lean) and [CoinCost](Prophet58/CoinCost.lean) bound every finite tree by taking arbitrarily fine grids.
+* [CoinRegion](Prophet58/CoinRegion.lean) and [CoinTransfer](Prophet58/CoinTransfer.lean) compare with the stopped-moment lower bound and apply the policy transfer.
 
 ## Interpolation at two adjacent optimizers
 
