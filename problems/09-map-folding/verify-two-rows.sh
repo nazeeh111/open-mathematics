@@ -22,7 +22,7 @@ done
 for file in "$base"/*.lean; do
     cmp "$file" "lean/$(basename "$file")"
 done
-modules='PhysicalClassification HeightLanguage MorganChart MorganPorts MorganRays MorganRegions MorganUsage MorganCases MorganTunnels MorganFailure'
+modules='PhysicalClassification HeightLanguage MorganChart MorganPorts MorganRays MorganRegions MorganUsage MorganCases MorganTunnels MorganFailure AdaptiveTable UniformChart ExplicitChart ChartWord ChartEquivalence TunnelDiagram ENWS ChartSyntax BoundaryParser BoundaryTarget'
 mkdir "$out/additions"
 for name in $modules KernelReplay; do
     cp "lean/$name.lean" "$out/additions/"

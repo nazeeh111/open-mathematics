@@ -10,6 +10,14 @@ At every length $85\cdot2^a$, including **170**, at least **four** normalized ra
 
 [Paper](threepoles/threepoles.pdf) · [LaTeX](threepoles/threepoles.tex) · [arXiv source](threepoles/threepoles-arxiv.zip) · [Exact checks and formal scope](threepoles/) · [Source and replay check](status-2026-12-20.md) · [Direct binary verification of the sign tables at 82 and 164](length164/direct_signs.py)
 
+The [infinite-family extension](fourpoles/fourpoles.pdf) excludes exactly four at **every** length $85\cdot2^a$. Thus the uniform bound is now **five**. Reflections constrain the internal delays. Cutting at the remaining gaps leaves integral factors. Every possible factor containing an exceptional rotation has weight five or ten, so their product cannot have the required factor seventeen.
+
+[LaTeX](fourpoles/fourpoles.tex) · [arXiv source](fourpoles/fourpoles-arxiv.zip) · [Records, independent checks and Lean scope](fourpoles/)
+
+At **170** the [six-position bound](poles170/poles170.pdf) excludes four and five as well. The two remaining products, each with factors of weights five and seventeen, fail a necessary count of their support positions modulo seventeen. For any fixed odd part and number of nondyadic positions, the exceptional magnitudes come from a finite list independent of the power of two.
+
+[LaTeX](poles170/poles170.tex) · [arXiv source](poles170/poles170-arxiv.zip) · [Lists, independent replays and Lean scope](poles170/) · [Fresh check of every high-multiplicity interval at 164](length164/compare_high.py)
+
 ## Four times a prime
 
 At lengths **212 and 244**, three complete traversals give the same 666 and 42,144 ordered mask pairs, respectively, after normalization, ordering and regular descent. In each table one pair of masks survives sign parity. A single proof for the whole family forces a nonzero ordinary lag. The regular cases descend to lengths 106 and 122. At each of 212 and 244 exactly 512 ordered sign pairs have all positive-lag sums divisible by 64, and none attain 128.

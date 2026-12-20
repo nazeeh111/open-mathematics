@@ -1,6 +1,6 @@
 # Three-row recognition requires linear memory in a constant number of passes
 
-A randomized algorithm that reads the prescribed crease labels in $p$ left-to-right passes and recognizes unrestricted flat foldability with worst-case error at most $1/3$ requires $\Omega(n/p)$ bits of state for a $3\times n$ grid (counting finite control). This holds even on a family with a uniform horizontal seam. A deterministic one-pass algorithm can store the labels and decide the problem using $O(n)$ total working bits by [enumerating succinct certificates](succinct.md). Processing time after the pass is unrestricted in this space statement. The general polynomial-time classification remains open.
+A randomized algorithm that reads the prescribed crease labels in $p$ left-to-right passes and recognizes unrestricted flat foldability with worst-case error at most $1/3$ requires $\Omega(n/p)$ bits of state for a $3\times n$ grid (counting finite control). This holds even on a family with a uniform horizontal seam. A deterministic one-pass algorithm can store the labels and decide the problem using $O(n)$ total working bits by [enumerating succinct certificates](succinct.md). Processing time after the pass is unrestricted in this space statement. The later [three-row preprint](grid-hardness.pdf) proves NP-completeness for unrestricted recognition with only the crease labels supplied.
 
 ## An exact comparison in Morgan's ray diagram
 

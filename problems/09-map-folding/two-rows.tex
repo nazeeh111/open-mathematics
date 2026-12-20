@@ -17,9 +17,12 @@ differences, and give a finite tabulation algorithm for a supplied
 system of regions. We verify the usage of prescribed events by
 multiset equality. A common language of rectangular maps specializes
 at height three to the previously verified NP-complete language.
-We give a two-row obstruction at width five. The correspondence
-between physical orders and generated regions and the full machine
-time bound for two rows remain to be formalized.
+We give a two-row obstruction at width five. The tabulation runs in deterministic polynomial time on one
+tape for alternatives specified by fixed bounded expressions. We give a positive
+stack for the word ENWS, which is described as nonfoldable in
+the thesis. We construct a polynomial-time interval test acting directly on
+the crease labels. Its equivalence to physical foldability remains
+unproved. Exhaustive comparisons give agreement through width ten.
 \end{abstract}
 \maketitle
 
@@ -97,6 +100,71 @@ $(8,7;0,1)$ gives an immediate contradiction.
 Thus $6<8$. Now $(9,8;6,7)$ forces $6<9$, and
 $(4,9;6,1)$ forces $6<4$. This contradicts $(6,7;4,3)$.
 \end{proof}
+
+\subsection{A positive example}
+We follow the compass convention of \cite[Section~1.1.1]{M}.
+Each interior vertex is labelled by the position of its minority
+crease. The first seam crease is a valley. The example in
+\cite[pp.~20--21, Figs.~2-8 and 2-9]{M} merits a check because
+an incorrect negative test could reject valid outputs of a
+recognizer.
+
+\begin{proposition}
+The word $\mathrm{ENWS}$ admits a static folded state.
+\end{proposition}
+\begin{proof}
+The physical input is $\mathtt{1110101111010}$. Its four tuples in
+north, east, south, west order are
+\[
+ (1,0,1,1),\quad(1,0,0,0),\quad(1,1,1,0),\quad(1,1,0,1).
+\]
+Assign the following ranks, increasing from bottom to top.
+\[
+ \begin{pmatrix}4&3&5&0&9\\1&2&6&7&8\end{pmatrix}.
+\]
+Each comparison obeys the indicated crease. The intervals on
+the three occupied pages are
+\begin{align*}
+ 0&:\quad [3,4], [0,5], [1,2], [6,7],\\
+ 1&:\quad [3,5], [0,9], [2,6], [7,8],\\
+ 2&:\quad [1,4], [2,3], [5,6], [0,7], [8,9].
+\end{align*}
+Every pair on a common page is nested or disjoint.
+\end{proof}
+
+One can also check the ray convention directly. Start at $(2,1)$,
+turn down at $x=3$ to height zero, go left past $N$ at $x=1$,
+turn up at $x=0$ to height two, and go right past $S$ at $x=4$
+to $(5,2)$. Neither downward ray hits another strand. The initial
+segment is constrained but sees no interior marker, and the segment
+from $W$ to $S$ overhangs on the right. Thus the displayed example
+in the thesis cannot justify rejection of every arrangement.
+This observation concerns the example alone.
+
+\subsection{Changing coordinates}
+Assign each column $i$ two endpoints $t(i,0)<t(i,1)$.
+In a column the seam arrow identifies the upper endpoint uniquely.
+At a cut match lower to lower and upper to upper if the two
+orientations agree, and reverse this matching otherwise. Orient each
+matched pair by the arrow in the row of its left endpoint.
+
+\begin{lemma}
+A fold exists exactly when the endpoints admit distinct ranks
+such that seam intervals are laminar, all cut arrows increase,
+and matched intervals on cuts of the same parity do not alternate,
+including pairs on one cut.
+\end{lemma}
+\begin{proof}
+A fold supplies these ranks by sorting each column. A fixed row
+changes its endpoint index precisely when the orientations differ.
+Conversely, assigning each endpoint to the row determined by its
+seam arrow recovers the two physical rows. The stipulated matching
+connects each cell to the same row at the next column. The two
+parity tests therefore check the two longitudinal pages, and
+laminarity checks the only transverse page. These assignments are
+inverse on physical cells.
+\end{proof}
+
 
 \section{Matching rays}
 In the terminology of \cite[Appendix A]{M}, let $A$ and $B$ be
@@ -189,6 +257,218 @@ conservation of multiplicities. In particular, if the target
 has distinct entries no child can repeat an event. A child list
 is strictly shorter whenever the vertex contributes an event.
 
+\section{A deterministic machine for the table}
+We use the one-tape convention and the bounded expression language
+of \cite[Section~10]{A}. A bounded expression has fixed syntax,
+nonnegative integer registers, arithmetic, tests, bit queries and
+sums with a computed upper bound. Division and remainder use the
+natural number conventions of Lean. An input of length $N$
+is available through its length and bits. Bits beyond a word
+are zero.
+
+\begin{lemma}
+Let a bounded expression on the input prescribe a number $L$
+of bits to write. At step $k<L$ a fixed bounded expression
+receives $k$, the input and read access to the first $k$ bits
+already written. Append one if its value is one and zero otherwise.
+A final bounded expression on $L$, the input and the resulting
+word tests acceptance by equality to one. This computation is
+deterministic polynomial time on one tape.
+\end{lemma}
+\begin{proof}
+Reserve a separate bit track, initially zero. Store $L$, the
+remaining count and the current position in three unary registers.
+The simulator in \cite{A} computes a bounded expression, restoring
+its scratch registers. Its cost proof applies to every bit
+assignment on the auxiliary track. In particular the bit queries
+have values at most one even when this track is a computed
+prefix. At step $k$ the three registers hold $L,L-k,k$.
+Compute the new bit, seek the end of the position register,
+write the bit and return to the origin. After the bit is chosen, seeking, writing and returning
+take $4k+3$ transitions in this implementation. Clear the
+result register, increment the position and decrement the
+remaining count. Induction gives the required prefix at each step.
+All registers used as arguments are bounded by a polynomial
+in $N$, as is $L$. Fixed expression evaluation therefore has a
+uniform polynomial clock. The bounded loop composition of
+\cite{A} gives a polynomial clock for all $L$ steps. Evaluate
+the final test, read the resulting flag at the origin and enter a
+stationary state. This last step also covers $L=0$.
+\end{proof}
+
+\begin{theorem}
+Let $s>0$ and $m$ be counts given by fixed bounded expressions.
+Assume fixed bounded tests for enabling alternative $a<m$ at
+port $i<s$ and for membership of $j<s$ in its list of children.
+Then existence of a derivation at port zero is decidable in
+deterministic polynomial time on one tape.
+\end{theorem}
+\begin{proof}
+Write $s+1$ rows of $s$ bits each. The first row is zero.
+At position $k\ge s$ let $i=k\bmod s$ and $b=k-i-s$.
+Read the old mark at $b+i$. If it is absent, test whether
+some enabled alternative at $i$ has no required child $j$
+with bit zero at $b+j$. Bounded sums of indicators implement
+the two quantifiers. All these reads are strictly before $k$.
+By induction on the row and preservation of previously written
+bits, the row of index $r$ equals the marks after $r$ rounds.
+By Theorem~3.1 the answer is the bit at position $s^2$.
+The preceding lemma applies to both the row program and this
+final query.
+\end{proof}
+
+\subsection{A binary interface}
+Set $P(i,a)=(i+a)^2+i$. The ranges for distinct values of
+$i+a$ are disjoint, and for fixed sum the value determines $i$.
+Use bit $2P(i,a)$ for enabling and bit $2P(P(i,a),j)+1$
+for membership of child $j$. On a word of length $N$ use
+$s=m=N+1$. These tests are fixed bounded expressions.
+
+To encode supplied rules, shift each port by one and assign
+the root alternatives to zero. For each enabled alternative
+list its address and the addresses of all its children. Use
+a word of length one plus the original port count, the total
+number of alternatives, and the sum of the listed addresses.
+Set exactly the listed bits. This length covers each address
+and each needed index, and is polynomial in the explicit list
+size since pairing has fixed nesting depth. Extra slots are
+disabled. Induction on a derivation in either representation
+translates every enabled choice and all its children. Repetitions
+of a child merely repeat an identical existence requirement.
+This proves correctness on the encoded tables. The formal
+equivalence includes the region checks and event accounting
+before encoding. The machine theorem measures time in the
+encoded input length.
+
+
+\section{An interval recurrence on the crease word}
+We now specify a candidate reduction. This section separates
+two questions. Can a deterministic polynomial-time machine
+evaluate the recurrence starting from the physical bits?
+Does the resulting language equal $L_2$? We prove the first
+statement. The second is the remaining geometric problem.
+
+\subsection{The doubled boundary}
+Reject a word unless its length is $3n-2$ for $n>0$ and each
+vertex has an odd number of valley creases. The latter test
+is necessary by Lemma~1.2. Read the $n-1$ minority positions.
+Begin a list with $R$ and a direction pointing right.
+Copy $N,S$ unchanged. At an $E$ write $C$ if pointing right
+and $R$ otherwise. At a $W$ do the reverse. Reverse direction
+after each $E$ or $W$. Append $R$ for the far endpoint, then
+the $n-1$ symbols already generated in reverse order, exchanging
+$C$ and $R$ and leaving $N,S$ unchanged. This cyclic list of
+length $2n$ describes the two sides of the path in
+\cite[Section~4.2]{M}. We use $C$ for a convex corner and $R$
+for a reflex corner. The two copies of a turn have opposite types.
+
+Try each occurrence of $R$ followed by a rightward piece as an
+anchor. The initial endpoint is eligible. At each anchor delete
+that occurrence and take the remaining symbols cyclically, starting
+immediately after it. Prepend $CC$ to form a word $T$ of length
+$L=2n+1$. The initial two corners represent the unbounded exterior.
+For a cut $x$ between symbols, let $d(x)$ be positive if the
+prefix of length $x$ contains evenly many corners, negative
+otherwise. This sign agrees with the direction of traversal.
+In particular $d(0)$ is positive.
+
+\subsection{Interval rules}
+Use states $(i,j,s)$ for the half-open interval $[i,j)$ in
+$T$ and a signed balance $-L\le s\le L$. Reject states unless
+$0\le i<j\le L$ and $d(i)\ne d(j)$. The two ends of an interval
+are its first and last symbols. If $d(i)$ is positive, call
+the first end upper and the last lower. Otherwise interchange
+these names. An upper or lower child of a split means the
+child retaining that end of the interval. At $i=1$, where the
+lower side faces infinity, the requested balance may be chosen
+freely before applying a rule. The complete question is whether
+$(0,L,0)$ succeeds at any eligible anchor.
+
+A leaf succeeds for one $C$ at balance zero. The other rules
+consume at least one symbol. Every child must succeed.
+\begin{enumerate}
+\item Skip a lower $N$ or $S$. Pass $s$ minus its weight to the
+remaining interval. At $i=0$ require zero balance and pass zero
+instead.
+\item At zero balance remove equal upper and lower letters from
+$\{N,S\}$ and pass zero.
+\item At $i=1$ remove an upper $N$ or $S$ and pass zero.
+\item Remove a strictly interior $R$, splitting the interval
+there. Pass $s$ to the upper child and zero to the lower.
+In particular the former value is free at $i=1$.
+\item At zero balance remove an upper $R$ and split the remainder
+into two nonempty pieces. Pass opposite balances, chosen freely.
+\item Remove a lower $R$ and split the remainder into two nonempty
+pieces. Pass $s$ to the piece containing the old upper end and
+zero to the other.
+\end{enumerate}
+
+The balance convention records the signed sum back toward the
+current cut. A matched pair resets this sum. The free value
+in the interior split matters. Requiring the upper child to have
+balance zero there when $i=1$ loses, among others, the folded
+word of Proposition~1.4. The rules define a finite language test
+without reference to a drawing.
+
+\begin{theorem}
+The interval recurrence has a deterministic polynomial-time
+implementation on the one-tape machine of Section~4.
+\end{theorem}
+\begin{proof}
+Let $B=2L+1$. Reserve port zero for the root and ports $1$
+through $n-1$ for the local parity checks. Number the other
+ports by
+\[
+ n+((kB+i)B+j)B+(s+L),
+\]
+where $k$ is an anchor index in the cyclic list. Include one
+unused port at the upper bound $n+2nB^3$. Disable invalid
+intervals and out-of-range anchor indices. The root tests the
+length and anchor, and requires the local checks and the full
+interval for this anchor. Each parity check reads four bits.
+A slot number below $7B^2$ gives a rule number modulo seven,
+a split position and a balance digit. Ignore unused fields.
+At the root use the slot number itself as a candidate anchor.
+
+All symbols and signs have direct access formulas. On the first
+traversal the direction immediately following position $r<n$
+is rightward exactly when the seam label in column $r$ equals
+that in column zero. This follows because a turn is exactly a
+change of label. On the return traversal use the opposite direction
+at column $2n-1-r$. The symbol at a nonendpoint position is
+computed from the minority position and the incoming direction,
+with the corner exchange on the return traversal. Rotation uses
+remainder modulo $2n$. Thus no scan of an unbounded prefix is
+needed.
+
+The guards and the addresses of the at most two interval children
+use bounded arithmetic, bit reads and conditionals. A child query
+compares the proposed address with those addresses. In the
+unbounded case $i=1$ the lower end is the artificial $C$, so the
+skip of a lower letter cannot apply. Of the rules passing an
+undetermined balance from that end only the interior split needs
+an extra digit, which is available in its slot. Reject overflow
+before shifting a balance. Empty intervals have no successful
+alternative. At an endpoint split a zero-length piece therefore
+cannot give a successful choice. The bounds and the two queries
+are fixed expressions as required in Theorem~4.2. Repeated
+children impose the same condition just once. This proves the
+machine bound.
+\end{proof}
+
+\subsection{What remains to be proved}
+The intended interpretation is a cut joining the two exposed
+pieces of the boundary. A split is meant to place the next gluing
+line, and a matched letter is meant to extend a ray through that
+cut. A proof must show that the two copies of each run in an
+accepting derivation can be identified consistently, including
+the order of every gluing and the alignment of the two copies of
+each marker. It must also construct physical ranks satisfying
+Lemma~1.5. Conversely one needs a way to obtain an accepted
+decomposition from the existence of such ranks. The polynomial
+bound uses neither implication.
+
+
 \section{Finite comparisons and scope}
 We tested the physical interpretation independently of the chart.
 Starting with an empty order, insert the two cells of each new
@@ -218,7 +498,10 @@ pair but lacking a full order. There are $2\cdot 4^{n-1}$ locally
 admissible words. Indeed, choose the first seam label, then the two
 row labels at each cut. The lemma determines the next orientation,
 and both placements it describes can be realized on the four cells.
-Thus the width-five example occurs at the first possible width.
+Thus the width-five obstruction occurs at the first possible width.
+With the first seam fixed to valley the four excluded words at
+width five are $\mathrm{NEWN},\mathrm{NEWS},\mathrm{SEWN}$ and
+$\mathrm{SEWS}$.
 
 Separately we compared the greedy scan with enumeration of every
 increasing choice of matched positions, stopping at the first
@@ -227,18 +510,28 @@ lower lengths zero through five, both boundary differences in
 $\{-2,-1,0,1,2\}$, and both signs at each position. The two
 procedures agreed in all $31\cdot63\cdot25=48\,825$ cases.
 
+We independently compared the interval test with physical insertion
+at widths two through ten. Fixing the first seam to valley loses
+no case up to reversal of every label and reversal of the entire
+order. The compass word then uniquely determines the labels. The
+counts of positive compass words at widths seven through ten were
+$3780$, $14\,416$, $54\,516$ and $204\,728$. At width ten we
+checked $4\,690\,920$ physical orders and compared the two
+decisions on all $262\,144$ compass words. These comparisons
+test implementations of the rules. They do not enumerate the
+states of the one-tape machine.
+
 \subsection{Verification boundary}
-The Lean files accompanying this note prove the shared language
-identity, the adjacent comparison rule, the obstruction, the
-greedy criterion, and the tabulation statements for supplied
-data. The visit count is for an explicit mathematical cost
-function. The physical two-row theorem still needs an enumeration
-of the gluing lines with a proof of separation and a reconstruction
-of a single global layer order from compatible regions. In the
-opposite direction every fold must yield such a derivation.
-The time proof must also account for constructing the chart and
-implementing it on the machine of \cite{A}. Thus these checks do
-not yet yield a formal proof of the full two-row algorithm.
+The Lean files prove the common language identity at height three,
+the endpoint representation and both physical examples, the
+ordered gap criterion, the finite chart algorithm, and the
+deterministic machine theorem for the specified expressions.
+They also prove a polynomial clock for the proposed expression
+on the physical bits. The geometric interpretation of the last
+recurrence remains conjectural. In particular, the missing
+statement is equality of its language and $L_2$ on well-formed
+lengths. The formalization rules out any discrepancy on malformed
+lengths. The finite counts and ray drawing are separate checks.
 
 \begin{thebibliography}{9}
 \bibitem{A} N. Abdul-Hadi, \emph{Flat foldability of three-row maps

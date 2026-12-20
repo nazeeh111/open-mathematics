@@ -6,7 +6,7 @@ $$
 $$
 Thus one input admits all $7^k$ register states and every fold agrees at the two readouts. Setting the third bit of each triple to zero gives $2k$ independently selectable Boolean bits. There are no additional comparison constraints in the input. An even number of frames also permits arbitrarily many passes of the same register, as described below.
 
-This proves identity copying. The [midpoint hardness reduction](column-logic.md#what-additional-input-would-yield-np-completeness) supplies a variable permutation of comparisons as extra input; its realization with MV labels remains open.
+This proves identity copying. The [midpoint hardness reduction](column-logic.md#what-additional-input-would-yield-np-completeness) supplies a variable permutation of comparisons as extra input; this identity construction does not implement that permutation.
 
 ## Labels and readouts
 
@@ -77,4 +77,4 @@ python3 guard_transfer.py --double-cap --solver /path/to/cadical --lrat-checker 
 
 On platforms that do not use the macOS linker, omit `-Wl,-no_data_const`. The checker verifies the generated CNFs against LRAT proofs from CaDiCaL. Its soundness theorem uses Lean's standard LRAT soundness result. All seven obligations were replayed this way. This is execution of a proved checker; the physical-to-CNF translation, its periodicity argument and the all-length induction are written mathematics. The seven explicit capped stacks, their directions, noncrossing, exact projections and inner-boundary exposure are separately kernel-checked with no axioms. No general polynomial algorithm or hardness classification follows from the construction.
 
-**Routing limit.** Mirroring a half with unchanged directed data always permits a synchronous double of each of its valid stacks. Hence such a mirror cannot force a specified nonidentity permutation on freely selectable coordinates when the interface uses the fixed reflected readout positions: a synchronous choice differing on the exchanged coordinates is a counterexample. Renaming ports or adding more identical read passes does not implement a physical switch. Compiling the source-dependent permutation, or a different native reduction that excludes polynomial recognition, remains open.
+**Routing limit.** Mirroring a half with unchanged directed data always permits a synchronous double of each of its valid stacks. Hence such a mirror cannot force a specified nonidentity permutation on freely selectable coordinates when the interface uses the fixed reflected readout positions: a synchronous choice differing on the exchanged coordinates is a counterexample. Renaming ports or adding more identical read passes does not implement a physical switch. The later [NP-completeness proof](grid-hardness.pdf) implements comparisons on a common permutation without requiring that particular switch.
