@@ -1,0 +1,60 @@
+import Region
+import Transfer
+import Small
+import Estimates
+
+#print axioms Quartic.Region.existsLevel
+#print axioms Quartic.Region.monotone
+#print axioms Quartic.Region.step
+#print axioms Quartic.Region.permit
+#print axioms Quartic.Region.shortcut
+#print axioms Quartic.Region.firstBall
+#print axioms Quartic.Region.secondBall
+#print axioms Quartic.Region.manyBalls
+#print axioms Quartic.Region.room
+#print axioms Quartic.Region.rootedCost
+#print axioms Quartic.Region.layerOne
+#print axioms Quartic.Region.layerTwo
+#print axioms Quartic.Region.radiusGrowth
+#print axioms Quartic.Region.expand
+#print axioms Quartic.Transfer.fixedBound
+#print axioms Quartic.Transfer.allPaired
+#print axioms Quartic.Transfer.signedGain
+#print axioms Quartic.Transfer.noGain
+#print axioms Quartic.Transfer.doubledVisit
+#print axioms Quartic.Transfer.treeSide
+#print axioms Quartic.Transfer.noPureForest
+#print axioms Quartic.Transfer.afterForest
+#print axioms Quartic.Transfer.manyPieces
+#print axioms Quartic.Transfer.components
+#print axioms Quartic.Transfer.newEdge
+#print axioms Quartic.Transfer.matchedExit
+#print axioms Quartic.Transfer.closingCycle
+#print axioms Quartic.Transfer.retainedMark
+#print axioms Quartic.Small.stageAt
+#print axioms Quartic.Small.startingOrder
+#print axioms Quartic.Small.firstDrop
+#print axioms Quartic.Small.step27
+#print axioms Quartic.Small.step25
+#print axioms Quartic.Small.step23
+#print axioms Quartic.Small.step22
+#print axioms Quartic.Small.cascade
+#print axioms Quartic.Small.rankOne
+#print axioms Quartic.Small.unicycle
+#print axioms Quartic.Small.tree
+#print axioms Quartic.Small.extendsOutside
+#print axioms Quartic.Small.treeOrder
+#print axioms Quartic.Small.secondBall
+#print axioms Quartic.Small.retainedEdges
+#print axioms Quartic.Small.retainedDegree
+#print axioms Quartic.Estimates.region
+#print axioms Quartic.Estimates.initialDensity
+#print axioms Quartic.Estimates.baseRows
+#print axioms Quartic.Estimates.baseWalks
+#print axioms Quartic.Estimates.levelEndpoints
+#print axioms Quartic.Estimates.radiusFactors
+#print axioms Quartic.Estimates.largeSets
+#print axioms Quartic.Estimates.largeMoore
+#print axioms Quartic.Estimates.nearWalks
+#print axioms Quartic.Estimates.denseDegrees
+#print axioms Quartic.Estimates.smallMoore
