@@ -1,5 +1,7 @@
 # Reproducing the pallet-loading results
 
+[Circle covers](turns.pdf) · [Source](turns.tex) · [Source archive](turns-arxiv.tar.gz)
+
 [Below four long sides](four-heights.pdf) · [Source](four-heights.tex) · [Source archive](four-heights-arxiv.tar.gz)
 
 [Long strips](long-strips.pdf) · [Source](long-strips.tex) · [Source archive](long-strips-arxiv.tar.gz)
@@ -35,6 +37,8 @@ python3 classify.py 49512 124 5 11 111626
 python3 classify.py 49512 124 5 11 111627
 python3 classify.py 49512 125 5 11 112527
 python3 classify.py 49512 125 5 11 112528
+python3 classify.py 1175 148 18 29 332
+python3 classify.py 1175 148 18 29 333
 python3 -m unittest -v
 python3 profile_gap.py
 ```
@@ -45,6 +49,89 @@ python3 profile_gap.py
 - The dispatcher also shortens each wall length to its largest nonnegative filling sum. This optional second reduction uses the longest paths in the two orders of chosen separations, as in [the period proof](phase-peeling.md). `board` gives the dimensions after both steps. The individual verifiers accept solutions of a smaller board inside the original normalized one.
 - A grid records its lower-left corner, tile width and height, column count and row count. A surplus is allowed. Select any $n$ tiles. The comparison with $n$ is arithmetic and the verification does not allocate the selected tiles.
 - Verifiers take the original input together with the specified typed certificate. A compressed prescription is accepted through its parameter checks and the proved construction, with no externally provided loop body. The file `panel_replay.py` and finite test helpers deliberately reconstruct selected layouts for an additional check.
+
+## Circle covers
+
+The [paper](turns.pdf) gives an effective algorithm parameterized by the shorter reduced tile side $a$. Shorten both walls to their greatest filling sums, let $H$ be the shorter resulting wall and write $H=\alpha a+\beta b$, with $0\le\alpha<b$ and $a<b$. Theorem 1.1 applies when $\beta=0$, $\alpha a<(\beta+2)b$, or $2\beta\ge a-2$. Its time bound is $2^{2^{\mathrm{poly}(a)}}L^{O(1)}$ for input length $L$. Some optimum uses at most $2^{\mathrm{poly}(a)}$ grids. The bound is effective and can be very large.
+
+The [circle tests](turns.py) return an upper count or an arithmetic certificate on the domains of the paper. The short example below has two grids at width 131 and two more at larger widths. The older test using both moduli admits 333 on the second board. The span of a vertical tile rules it out.
+
+```python
+from cyclic import verify_grids
+from sample_peaks import projection
+from turns import arc_grids, circle_upper
+
+for j in (0, 2, 2**256):
+    board = (131+522*j, 148, 18, 29)
+    opt = 36+148*j
+    assert circle_upper(*board) == opt
+    assert verify_grids(*board, opt, arc_grids(*board))
+assert projection(1175, 148, 18, 29, 333).fits(200)
+```
+
+For a long strip, $4\le a<b$, $b\ge4a^3$, $b\le H<3ab$ and $W\ge800a^4b$ are required by the indexed implementation. The additional height and residue tests are in Sections 3–6. The function `circle` returns `None` outside its domain. Otherwise it returns a canonical certificate with one guaranteed count and an upper bound at most one greater. The verifier reconstructs the arithmetic from the five original inputs. It accepts any positive count at most the guaranteed count. Deleting surplus tiles preserves feasibility. A rejected certificate alone gives no exclusion.
+
+```python
+from arc_schedule import Schedule, circle_grids
+from turns import circle, exact_circle, last_grids, verify_circle
+from cyclic import verify_grids
+
+board = (2637266640, 6869, 7, 1373)
+p = circle(*board)
+assert p.lower == p.upper == 1884859489
+assert verify_circle(*board, p.upper, p)
+assert not verify_circle(*board, p.upper+1, p)
+assert verify_grids(*board, p.upper, circle_grids(*board))
+
+board = (251003017, 3515, 5, 502)
+p = circle(*board)
+assert (p.lower, p.upper) == (351504224, 351504225)
+grids = last_grids(*board)
+assert verify_grids(*board, p.upper, grids)
+assert not verify_grids(*board, p.upper+1, grids)
+
+a = 2**521+1
+b = 4*a**3+1
+m = (a-1)//2
+huge = (800*a**4*b+1, 2*m*b+a-m, a, b)
+s = Schedule(*huge)
+assert s.moves > 2**1041
+assert verify_circle(*huge, s.count, s.plan)
+i = s.moves-1
+one = s.grid_at(i, 0, 0)
+assert one is not None and verify_grids(*huge, 1, (one,))
+```
+
+The [schedule](arc_schedule.py) certifies `lower`. Index frames from zero through `moves` inclusive, then use `parts(i)`, `runs(i,j)` and `grid_at(i,j,r)`. The last frame holds any extra grids. Empty slots give `None`. All indices, grid endpoints and multiplicities have $O(L)$ bits. The requested grid is computed without expanding earlier ones. Only `circle_grids` and the independent audit explicitly enumerate the schedule.
+
+Two choices for the same board can leave different vertical phases. In Proposition 6.2 the default schedule uses residue minima. The verifier also accepts proposed indices $k,z,q$ after checking the conditions and deriving the number of middle copies by exact division. Finding a certificate does not require enumerating all triples to get the one-count interval. Individual choices can close it.
+
+```python
+from turns import bridge, circle, verify_circle
+from arc_schedule import circle_grids
+from cyclic import verify_grids
+
+args = (6714179604, 20499, 8, 2049)
+p = circle(*args)
+assert (p.lower, p.upper) == (8396410913, 8396410914)
+proposal = bridge(*args, 2, 3, 2)
+assert verify_circle(*args, p.upper, proposal)
+assert not verify_circle(*args, p.upper+1, proposal)
+assert verify_grids(*args, p.upper, circle_grids(*args, plan=proposal))
+```
+
+For a remaining count, `exact_circle` returns the optimum count. The separate `last_grids` searches for a layout at the upper count and lifts the grids to the normalized board in the input axis order. Its first trial takes the smallest positive representatives for the horizontal lengths and number of periods. A negative trial invokes the complete full-sample search. At exact bar loss with a tie it checks both signs. This optional witness search at bar equality can cost more than the equality decision. For either function a finite budget can raise `SearchLimit`. Only `Budget(None,None)` removes both limits. Exhausting resources is inconclusive.
+
+The separate `one_slot_core` routine implements the width cutoff in Section 7 for a compacted height with $b<\alpha a<2b$ and $0\le\beta<a$. It returns a width and a tile credit. Optimizing the reduced board still requires a search. The Python dispatcher uses arithmetic tests and explicit witnesses. It does not run every exhaustive search in Theorem 1.1.
+
+```sh
+python3 -m unittest -v test_turns
+python3 audit_turns.py
+```
+
+The [tests](test_turns.py) compare the residue optimizations to finite enumeration and the partition bound to dynamic programming. The [independent sweep](audit_turns.py) reconstructs complete indexed schedules, scales their grid boxes by the gcd of the supplied tile sides, checks orientations and containment, tests disjoint interiors with a sweep, and verifies the requested count by total area. The [Lean scope](lean/README.md#circle-covers) includes the entire 18 by 29 family on real placements, a general modular obstruction, a two-sample inequality, and the arithmetic alternatives for $2\beta\ge a-2$.
+
+The full suite passed 238 tests on 20 December 2026. The sweep covered 331 schedules with 702,660 grid boxes, including 31 cases using two filled gaps. It separately verified the two choices on the same board above and the recovered 11-grid upper packing. These finite checks exercise both axis orders and nontrivial common scales. The general guarantees depend on the proofs.
 
 ## Below four long sides
 
@@ -502,19 +589,21 @@ Separate fresh-context automated reviews examined the geometry, group equation, 
 - The integer-height review covered 209,860 boards. We repeated that range with the repository imports, including the ordinary strip solver used on 80,380 affine profiles. All counts and bounding rectangles passed. The four-generator test in [test_four.py](test_four.py) also checks 480 linear inequalities for the shortened layout.
 - The first one-band audit checked 758,884 signed corrections. A second review of the last-count proof tested 12,736,780 possible horizontal totals using a relaxation on 60,424 boards. Its 8,640 strict cases agreed with the three final tests. Independent geometry checks covered 100,901 ordered maximizing tuples before and after changing the heights. A further direct sweep checked 106,250 selected inputs representing 75,081,787 tiles by grid arithmetic.
 - The two-band review compared 235 small compact inputs with a skyline search. In 68 initial one-tile gaps the upper count fit 39 times and failed 29 times. Additional explicit candidates cover examples such as $24\times19$. None of the tests declares the upper count attainable from the bound alone.
+- Separate readers reviewed the one-slot width reduction, interval bounds, terminal phases, geometric schedule, and height branches of the circle-cover paper. Revisions state the integer hypotheses and multiplicities, treat a repeated residue with an exceptional earlier occurrence, discard nonpositive path segments, and preserve all necessary ties with positive correction. The recovery argument uses predecessors in the shortened-board search.
+- An independent reader checked 31,479 instances of the height branches after the partition test failed, through $a=54$, and 20,579 choices of two-gap indices through $a=21$. The review also gave a board on which the two minimizing indices miss a direct finish. The alternative certificate above reproduces the optimum. Further regressions close the arithmetic count at 66,048,960, 251,600,505, 1,884,859,489 and 4,665,936,650,300 on the four phase examples in [test_turns.py](test_turns.py). The [separate geometry check](audit_turns.py) reads the original dimensions and materialized grids.
 - These are finite cross-checks by separate automated reviewers. They do not supply completeness beyond the proved domains. Three earlier larger probes for the staggered test reached a search cap and are excluded from its decisions.
 
 ## Contributions and review
 
-Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. This allocation of work applies to all six papers in this directory. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
+Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. This allocation of work applies to all seven papers in this directory. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
 
 ## Rebuild the papers
 
-Each [short-strip](four-heights-arxiv.tar.gz), [long-strip](long-strips-arxiv.tar.gz), [variable-long-side](bar-equality-arxiv.tar.gz), [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
+Each [circle-cover](turns-arxiv.tar.gz), [short-strip](four-heights-arxiv.tar.gz), [long-strip](long-strips-arxiv.tar.gz), [variable-long-side](bar-equality-arxiv.tar.gz), [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
 
 ```sh
 set -e
-for paper in four-heights long-strips bar-equality short-three fixed-side pallet
+for paper in turns four-heights long-strips bar-equality short-three fixed-side pallet
 do
   out=$(mktemp -d)
   tar -xzf "$paper-arxiv.tar.gz" -C "$out"
@@ -529,4 +618,4 @@ do
 done
 ```
 
-All six distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.
+All seven distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.
