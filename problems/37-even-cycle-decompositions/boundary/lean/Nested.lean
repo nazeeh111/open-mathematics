@@ -1,7 +1,7 @@
 import Std
 
 /- Functional form of the selection argument. All linear maps into the
-   field are represented by Bool functions. A `Family` gives a span by
+   field are represented by Bool functions. The predicate `Span` uses
    closure under sums. The proof does not use a coordinate encoding. -/
 namespace Boundary.Nested
 variable {E : Type}
@@ -86,8 +86,8 @@ theorem partition :
 /-- Passage to a partition on all vertices.
     C vertices carry label true. The two maps record whether the local
     coordinates are nonzero before and after restriction. -/
-theorem lift {V : Type} (C X : V → Bool)
-    (A B : E → V → Bool) (L : E → Prop) (p : E → E) (q : E → Bool)
+theorem lift {V T : Type} (C X : V → Bool)
+    (A : T → V → Bool) (B : E → V → Bool) (L : T → Prop) (p : T → E) (q : T → Bool)
     (restrict : ∀ x, L x → ∀ v, B (p x) v = (!C v && A x v))
     (projects : ∀ x, L x → d.U (p x))
     (closed : ∀ x, L x → (∀ v, C v = true → A x v = false) → d.W (p x))

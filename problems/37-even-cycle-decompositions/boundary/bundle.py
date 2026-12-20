@@ -16,7 +16,9 @@ import tempfile
 ROOT = Path(__file__).resolve().parent
 STAMP = 1797724800  # 2026-12-20 00:00 UTC
 INSTRUCTIONS = """Typeset the single top-level source paper.tex using pdfLaTeX.
-No ancillary program is needed to typeset the paper.
+No ancillary program is needed to typeset the paper. To check
+the example and run the partial formal proofs, see the notes
+in anc/boundary/checks and anc/boundary/lean.
 """
 
 
@@ -36,6 +38,10 @@ def inputs():
                 continue
             name = "anc/boundary/" + p.relative_to(ROOT).as_posix()
             files[name] = p.read_bytes()
+    for name in ('Linear', 'Cycles', 'Duality'):
+        files['anc/lean/' + name + '.lean'] = (ROOT.parent/'lean'/(name + '.lean')).read_bytes()
+    for name in ('Split', 'Ordinary'):
+        files['anc/splits/lean/' + name + '.lean'] = (ROOT.parent/'splits'/'lean'/(name + '.lean')).read_bytes()
     digest = "".join(f"{sha256(b).hexdigest()}  {name}\n" for name,b in sorted(files.items()))
     files["anc/SHA256SUMS"] = digest.encode()
     return files
