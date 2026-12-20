@@ -121,3 +121,20 @@ if __name__=='__main__':
         missing=set(local(n))-c.keys()
         assert len(c)+len(missing)==2*4**(n-1)
         print('width, foldable, orders, local failures',n,len(c),sum(c.values()),sorted(missing)[:5],len(missing),flush=True)
+        if n==5:
+            def compass(bits):
+                letters=[]
+                for i in range(4):
+                    vertex=bits[2*i]+bits[min(2*i+3,8)]+bits[9+i]+bits[2*i+1]
+                    assert vertex.count('1') in (1,3)
+                    minority='1' if vertex.count('1')==1 else '0'
+                    letters.append('NESW'[vertex.index(minority)])
+                return ''.join(letters)
+            masks={compass(w):w for w in local(n) if w[1]=='1'}
+            assert len(masks)==256
+            rejected=sorted(word for word,w in masks.items() if not c[w])
+            assert rejected==['NEWN','NEWS','SEWN','SEWS']
+            enws=masks['ENWS']
+            assert enws=='1110101111010' and c[enws]==1
+            assert bitword([4,-1,-2,2,1,3,-3,-4,-5,5],5)==enws
+            print('ENWS folds. Width-five exclusions',rejected,flush=True)
