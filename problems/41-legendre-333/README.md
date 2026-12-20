@@ -1,7 +1,7 @@
 # Length-333 Legendre pairs
 
-**Open.** The results here give necessary conditions and counterexamples to
-the sufficiency of compression tests. There is no claimed Legendre pair of
+**Open.** The results include two equivalent problems, necessary conditions
+and counterexamples to the sufficiency of compression tests. There is no claimed Legendre pair of
 length 333 and no unrestricted nonexistence proof.
 
 [Manuscript source](paper/paper.tex) · [Certificates](evidence/) ·
@@ -28,6 +28,25 @@ existence of another matrix with the required action.
 
 [Companion article](automorphisms/paper.pdf) · [TeX](automorphisms/paper.tex) ·
 [Source bundle](automorphisms/arxiv.tar.gz) · [Verification](automorphisms/anc/README.md)
+
+## An equivalent short-vector problem
+
+Take two integer words $x,y$ of length 333, each of sum zero. Their
+combined squared norm must be 334. Require their combined cyclic
+correlation to vanish modulo 167 at every shift and to be nonzero
+over the integers at shift one. Require both first moments
+$\sum_i i x_i,\sum_i i y_i$ to equal 167 modulo 333.
+
+These conditions are necessary and sufficient. A determinant argument
+forces the combined correlation to be $-167$ at shifts $1$ and $-1$
+and zero at all other nonzero shifts. Taking cyclic antiderivatives
+of sum 167 then recovers two binary indicators. The characterization
+requires no multiplier, but the lattice search at length 333 remains
+open.
+
+[Short-vector article](roots/paper.pdf) · [TeX](roots/paper.tex) ·
+[Source bundle](roots/arxiv.tar.gz) · [Small checks](roots/anc/check.py) ·
+[Length-13 enumeration](roots/anc/roots13.py)
 
 ## What the results restrict
 
@@ -231,12 +250,14 @@ the shorter alignment test using 1,331 rotations and integer
 autocorrelation inequalities. Another review reconstructed all 2,048 counts
 for the last disagreement action using a finite field of size 512 and
 supplied the independent sign test on two intervals. These checks
-are internal to the project. The companion article was developed in
-the same investigation. The review of the individual binary
+are internal to the project. Both companion articles were developed
+in the same investigation. The short-vector review contributed the
+length-21 examples showing why both additional conditions are needed
+and the independent check at lengths 9, 13 and 21. The review of the individual binary
 rank supplied two late failures now checked by direct products in
-`binary_lines.py`. Further separate reviews checked its group
-argument and its arithmetic, including an independent check of the
-norm equation. One observed that the inner products of core rows
+`binary_lines.py`. Separate reviews of the Hadamard article checked
+the group argument and the arithmetic, including an independent check
+of the norm equation. One observed that the inner products of core rows
 already force the required border properties.
 The [references and acknowledgments](paper/references.tex) distinguish
 prior mathematical results and searches, including the contributors to
