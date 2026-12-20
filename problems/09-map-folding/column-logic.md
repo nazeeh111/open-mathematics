@@ -53,7 +53,7 @@ The [reduction script](column_equalities.py) emits the full MV bit string, the t
 
 Lean proves the Boolean encoding and decoding equivalence on occurrence cycles: the two positive-port links imply bit equality around each cycle, and a coloring constructs the compatible clause and variable bits. The physical all-length assembly, the construction of the permutation and the complexity-theoretic reduction are written proofs. [MidpointMatching.lean](lean/MidpointMatching.lean)
 
-**Scope.** Forgetting the equality pairs makes every grid in this reduction foldable, including the image of a non-bicolorable hypergraph. To obtain hardness for the original problem, the equality connections would need a polynomial-size realization by crease labels in a common three-row rectangle, with a simultaneous extension proof. Fixed-capacity [comparison copying](register-copy.md) does not supply that construction. Unrestricted MV-only recognition remains open.
+**Scope.** Forgetting the equality pairs makes every grid in this reduction foldable, including the image of a non-bicolorable hypergraph. To obtain hardness for the original problem, the equality connections would need a polynomial-size realization by crease labels in a common three-row rectangle, with a simultaneous extension proof. Fixed-capacity [comparison copying](register-copy.md) does not supply that construction. The later [three-row preprint](grid-hardness.pdf) proves NP-completeness for unrestricted recognition with only the crease labels supplied.
 
 
 ## Direct repetition of the eleven-column register

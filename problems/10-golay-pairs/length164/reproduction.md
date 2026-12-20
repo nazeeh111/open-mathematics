@@ -71,6 +71,26 @@ python3 -B length164/compare_high.py "$work" --mixed-samples
 
 The comparison checks the local build hashes, every interval statistic, and the full list of raw output rows in each interval against the archive. The high intervals visit 8,583,643,134 masks and emit 8,472 raw rows. These include regular cases removed before the 2,332 sign tests. Each mixed sample covers $2^{25}$ prefixes and emits no rows. The full archive replay checks the partner equations and the regular reductions.
 
+## Rerun every positive balanced prefix
+
+From the same work directory, the [positive-prefix check](positive_prefixes.py) recovers all the balanced outputs that require signs. It needs only the binaries from the build stage and the sign table.
+
+~~~sh
+python3 -Bu length164/positive_prefixes.py "$work"
+~~~
+
+The program takes all 303 nonregular balanced pairs, divides the two masks by their claimed factors and checks the ordinary polynomial identity. It groups the results by each native search prefix. For the first traversal the prefixes are the low 34 or 32 bits of the first quotient after omitting its initial bit. For the opposite traversal they are the low 33 bits of the second mask after omitting its initial bit. The program regenerates every extension at each selected prefix. The full sets of nonregular output triples must agree.
+
+| Multiplicity tag | Primary prefixes | Opposite prefixes | Outputs per traversal |
+|---|---:|---:|---:|
+| 042 | 92 | 92 | 109 |
+| 132 | 39 | 42 | 43 |
+| 312 | 46 | 46 | 50 |
+| 402 | 84 | 78 | 101 |
+| Total | 261 | 258 | 303 |
+
+These checks use the known outputs to select prefixes. The two full traversals establish that the other prefixes do not contribute further nonregular outputs.
+
 ## Recompute all intervals
 
 Use a 64-bit C++17 compiler supporting unsigned 128-bit integers and 128-bit vector operations. The original computations used Apple Clang on arm64 with the compact vector eliminations. The jobs are CPU searches. No GPU or external solver is required. The following is the expensive part of reproduction.
