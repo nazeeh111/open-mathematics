@@ -342,6 +342,36 @@ run. For the last program `--extra 1` adds nine trials to the base set,
 reusing cached jobs. The shipped results suffice for checking the
 reported candidates without duplicating these trials.
 
+In a further [exchange Monte Carlo search](code/sign_temper.cpp),
+each replica holds two full sign words. A move exchanges two unlike
+entries of the same word with indices equal modulo $t$. Taking $t=1$
+permits every such exchange. Transpositions within a residue class
+connect all words with the same sums on those classes. At $t=37$ or
+$111$ the run searches lifts of the specified margins. All nonzero
+lags contribute to the objective through the sum of $e(s)^2$ on
+$1\le s\le166$. Reversal of the lag gives the other half.
+
+The [40 records](evidence/sign-trials.txt) each cover 20,275,200
+proposals. The lowest score is 370 at seed 47500102, with 240 failed
+nonzero lags. These trials give no nonexistence inference. To check
+all records and the single-swap repairs at lengths 9 and 37, run
+
+```sh
+mkdir -p .replay
+c++ -O3 -std=c++17 code/sign_temper.cpp -o .replay/sign_temper
+python3 -B code/sign_trials.py .replay/sign_temper
+```
+
+To reproduce a run or extend it, use
+`python3 -B code/sign_temper.py .replay/sign_temper .replay/temper 0 40 4400`.
+The endpoints select a half-open range of trial numbers. For a fixed
+sweep count, extend the second endpoint to add seeds. The driver
+checks the recorded inputs and output before reusing a trial. The
+trajectory uses floating point and can vary by platform. Acceptance
+requires integer verification of both sums and all 332 lags. The
+checker compares direct sign products with a separate tally of
+ordered differences.
+
 For the positive partial examples, [find111.cpp](code/find111.cpp) seeks
 compatible projected words. [lift.py](code/lift.py) splits their three-sign
 fibers. [axis.cpp](code/axis.cpp) combines six lists from the two words

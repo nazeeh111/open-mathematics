@@ -380,6 +380,8 @@ def verify():
     import rotation
     rotation.check()
     walks()
+    import sign_trials
+    sign_trials.verify()
     import reflect_search
     reflect_search.evidence()
     import rrr
