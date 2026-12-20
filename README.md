@@ -57,6 +57,8 @@ The [algorithm below four long sides](problems/14-pallet-loading/four-heights.pd
 
 [10 · Binary aperiodic Golay lengths](problems/10-golay-pairs/). The [length-164 paper](problems/10-golay-pairs/length164/golay164.pdf) completes the two remaining multiplicity patterns and rechecks the higher ones. The [earlier paper](problems/10-golay-pairs/paper.pdf) excludes 106, 116, 122, 130, 136, 146 and 148. The next unresolved candidate is 170. The unrestricted conjecture remains open.
 
+**Investigation paused.** The [finite descent paper](problems/10-golay-pairs/descent/descent.pdf) classifies the case of at most three normalized rotation parameters outside $0,\pm1$. For exactly $e\le3$ exceptions the lengths are precisely $2^j10^e$ for $j\ge0$. For any positive $e$, a pair longer than $2^{10e-4}$ yields two smaller Golay lengths. Shortening the gaps between mixed radix digits gives a finite existence test for any fixed odd part and fixed count of nondyadic parameters. That count has no general upper bound in this argument. [Sources, verification and credit](problems/10-golay-pairs/descent/) · [Status and remaining obstruction](problems/10-golay-pairs/status-2026-12-20.md)
+
 The [paper on lengths 212 and 244](problems/10-golay-pairs/fourprime/fourprime.pdf) excludes both lengths. At each length exactly 512 ordered pairs have all positive-lag sums divisible by 64. None have all of them divisible by 128. [Three exhaustive traversals, sign certificates and Lean scope](problems/10-golay-pairs/fourprime/)
 
 The [short-gap classification](problems/10-golay-pairs/gaps/gaps.pdf) covers every length when one through five sites are missing within the agreement span. Exactly five missing sites are impossible.
