@@ -617,7 +617,9 @@ Determine whether every language accepted in nondeterministic polynomial time ha
 
 **Sources:** [Problem statement](https://lefttosolve.com/p/opg-a-nowhere-zero-point-in-a-linear-mapping) · [Finite-field results](https://arxiv.org/abs/2604.26320) · [August 2026 preprint](https://www.preprints.org/manuscript/202608.1194).
 
-**Partial results.** [Collisions in projections and nowhere-zero vectors in dimension twenty-one](problems/27-alon-jaeger-tarsi/collisions.pdf) proves the affine result through dimension 21 over F₅. The general case remains open here from dimension 22. [LaTeX](problems/27-alon-jaeger-tarsi/collisions.tex) · [Source and checks](problems/27-alon-jaeger-tarsi/collisions-arxiv.zip) · [Lean arithmetic](problems/27-alon-jaeger-tarsi/collisions/Profiles.lean)
+**Partial results.** [Affine fibres and nowhere-zero vectors over the five-element field](problems/27-alon-jaeger-tarsi/fibres.pdf) proves affine avoidance at five through dimension 22. The first unresolved order here is 23. [LaTeX](problems/27-alon-jaeger-tarsi/fibres.tex) · [Source and checks](problems/27-alon-jaeger-tarsi/fibres-arxiv.zip) · [Lean arithmetic](problems/27-alon-jaeger-tarsi/fibres/Profiles.lean)
+
+[Collisions in projections and nowhere-zero vectors in dimension twenty-one](problems/27-alon-jaeger-tarsi/collisions.pdf) proves the affine result through dimension 21 over F₅. [LaTeX](problems/27-alon-jaeger-tarsi/collisions.tex) · [Source and checks](problems/27-alon-jaeger-tarsi/collisions-arxiv.zip) · [Lean arithmetic](problems/27-alon-jaeger-tarsi/collisions/Profiles.lean)
 
 [Projections and nowhere-zero vectors over the five-element field](problems/27-alon-jaeger-tarsi/projections.pdf) proves affine avoidance through dimension 20 over F₅ and homogeneous avoidance with one extra form through rank 17. [LaTeX](problems/27-alon-jaeger-tarsi/projections.tex) · [Source and checks](problems/27-alon-jaeger-tarsi/projections-arxiv.zip) · [Lean arithmetic](problems/27-alon-jaeger-tarsi/projections/Profiles.lean)
 
