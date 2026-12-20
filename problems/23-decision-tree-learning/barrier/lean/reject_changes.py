@@ -152,5 +152,23 @@ if __name__ == "__main__":
            "3^t*d ≤ 2^t*m", TYPE_ERROR)
     reject("BandAcceptance.lean", ".card * 2^L ≤",
            ".card * 2^(L+1) ≤", TYPE_ERROR)
+    reject("PeakAcceptance.lean", "L.leaves ≤ 2^(t*Direct.Band.height T)",
+           "L.leaves < 2^(t*Direct.Band.height T)", TYPE_ERROR)
+    reject("PeakAcceptance.lean", "2*(2:ℚ)^(Fintype.card I)",
+           "3*(2:ℚ)^(Fintype.card I)", TYPE_ERROR)
+    reject("PeakAcceptance.lean", "d : x.a < x.b",
+           "d : x.a ≤ x.b", TYPE_ERROR)
+    reject("PeakAcceptance.lean", "≤ 2*(∑ i ∈ range n, 2^i*B i)",
+           "≤ (∑ i ∈ range n, 2^i*B i)", TYPE_ERROR)
+    reject("PeakAcceptance.lean", "cap : S.card*w < k",
+           "cap : S.card ≤ k", TYPE_ERROR)
+    reject("PeakAcceptance.lean", "(4/3 : ℚ)^f",
+           "(5/3 : ℚ)^f", TYPE_ERROR)
+    reject("PeakAcceptance.lean", "2^f * (S.filter",
+           "2^(f+1) * (S.filter", TYPE_ERROR)
+    reject("PeakAcceptance.lean", "i+H ≤ j",
+           "i+H < j", TYPE_ERROR)
+    reject("PeakAcceptance.lean", "2^d ≤ T.leaves",
+           "2^(d+1) ≤ T.leaves", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))

@@ -10,6 +10,12 @@
 
 The papers below give another SAT reduction and more restricted target classes.
 
+## The cost of maximum-degree splits
+
+[Paper](near-top/peak.pdf) · [LaTeX](near-top/peak.tex) · [arXiv source](near-top/peak.tar.gz) · [Tree simulation](near-top/code/phases.py) · [Verification and contributions](near-top/verification.md)
+
+How large must a prediction tree be if every question uses a bit in a maximum-degree monomial of the current target? [Theorem 1.1](near-top/) gives the sharp worst-case log leaf count $\Theta(\min\{n,D^2\})$ at ordinary depth $D$. The lower bound permits changing fields, $\lambda D$ exceptions per path for fixed $\lambda<1$, and uniform advantage down to $2^{-\xi D}$ for some $\xi>0$. Allowing a term up to $g$ degrees below the maximum replaces $D^2$ by $D^2/(g+1)$. Theorem 1.2 also treats relative slack. [Lean](barrier/lean/PeakAcceptance.lean) checks the finite simulation guarantees and parts of the lower bound. Unrestricted learning allows other output trees.
+
 ## Splitting on high-degree monomials
 
 [Paper](degree-splits/splits.pdf) · [LaTeX](degree-splits/splits.tex) · [arXiv source](degree-splits/splits.tar.gz) · [Compiler](degree-splits/code/compiler.py) · [Verification and contributions](degree-splits/verification.md)
