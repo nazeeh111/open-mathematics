@@ -38,6 +38,7 @@ from stagger import stagger, verify_stagger
 from strip import strip_grids
 from three import many_domain, optimal_strip, optimum, verify_strip
 from triangle import column_grids
+from turns import arc_grids, circle, circle_upper, verify_circle
 from two import two_grids
 from unequal import unequal, verify_unequal
 from weights import weight_exclusion
@@ -278,6 +279,20 @@ def classify(A, B, a, b, n):
         return Answer("NO", "sample intersections", board)
     if projection(*original).excluded():
         return Answer("NO", "coupled sample maxima", board)
+    upper = circle_upper(*original[:4])
+    if upper is not None and n>upper:
+        return Answer("NO", "intervals on a circle", board)
+    gs = arc_grids(*original[:4])
+    if gs is not None:
+        return layout(gs, "four grids between probe columns")
+    c = circle(*original[:4])
+    if c is not None:
+        if n>c.upper:
+            return Answer("NO", "circle arithmetic", board)
+        if n<=c.lower:
+            if not verify_circle(*original,c):
+                raise ArithmeticError("circle certificate failed")
+            return Answer("YES", "circle arithmetic", board, c)
     return Answer("UNKNOWN", "no applicable decision or witness", board)
 
 
