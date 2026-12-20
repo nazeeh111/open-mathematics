@@ -170,5 +170,27 @@ if __name__ == "__main__":
            "i+H < j", TYPE_ERROR)
     reject("PeakAcceptance.lean", "2^d ≤ T.leaves",
            "2^(d+1) ≤ T.leaves", TYPE_ERROR)
+    reject("FirstAcceptance.lean", "(n-bits h).choose d",
+           "(n-bits h).choose (d+1)", TYPE_ERROR)
+    reject("FirstAcceptance.lean", "(region o i).card m ≤ limit",
+           "(region o i).card m < limit", TYPE_ERROR)
+    reject("FirstAcceptance.lean", "Algebra.cell o i).card m",
+           "Algebra.cell o i).card (m+1)", TYPE_ERROR)
+    reject("FirstAcceptance.lean", "m = limit n d m :=",
+           "m = limit n d m + 1 :=", TYPE_ERROR)
+    reject("FirstAcceptance.lean", "J ≤ covered o T",
+           "J < covered o T", TYPE_ERROR)
+    reject("FirstAcceptance.lean", "V.card ≤ limit n d m",
+           "V.card < limit n d m", TYPE_ERROR)
+    reject("FirstAcceptance.lean", "V.card = limit n d m",
+           "V.card = limit n d m + 1", TYPE_ERROR)
+    reject("FirstAcceptance.lean", "W.card ≤ k ∧",
+           "W.card < k ∧", TYPE_ERROR)
+    reject("FirstAcceptance.lean", "^A.card * chance",
+           "^(A.card+1) * chance", TYPE_ERROR)
+    reject("FirstAcceptance.lean", " ≤ (chance p S E)^j",
+           " ≤ (chance p S E)^(j+1)", TYPE_ERROR)
+    reject("FirstAcceptance.lean", "≤ ((L : ℚ)^q)^j",
+           "< ((L : ℚ)^q)^j", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
