@@ -120,7 +120,7 @@ def entries(which):
             "All mathematical data are included as text. See NOTICE.md for provenance.\n").encode()
     if which == 'matching':
         for name in ['geometry.tex','construction.tex','count.tex','arrays.tex',
-                     'integer.tex','reassign.tex','quartets.tex','refinement.tex','coupled.tex','partition.tex','recombined.tex','biased.tex','profiles.tex','references.tex']:
+                     'integer.tex','reassign.tex','quartets.tex','refinement.tex','coupled.tex','partition.tex','recombined.tex','biased.tex','profiles.tex','mixture.tex','phasecost.tex','references.tex']:
             yield name,(target/name).read_bytes()
         for name in ['check.py','plan.json','totals.json','slots.py','slots.json',
                      'slots-plan.json','slots-totals.json','labels.py',
@@ -144,7 +144,8 @@ def entries(which):
                      'phased-plan.json','phased-cuts.json','phased-totals.json',
                      'augmented-plan.json','augmented-cuts.json','augmented-totals.json',
                      'recombined-plan.json','recombined-cuts.json','recombined-totals.json',
-                     'biased-plan.json','biased-cuts.json','biased-totals.json']:
+                     'biased-plan.json','biased-cuts.json','biased-totals.json',
+                     'mixture-plan.json','mixture-cuts.json','mixture-totals.json']:
             yield 'anc/matching/'+name,(target/name).read_bytes()
         for name in ['program.py','raw.py','geometry.py','weights.py','groups.py',
                      'flow.py','grid.py','backwards.py','comparisons.json','NOTICE.md']:
@@ -163,7 +164,7 @@ def entries(which):
                      'audit/reassignments.py','audit/group_order.py',
                      'audit/partition.py','audit/multiplicity.py','data/earlier-powers.json',
                      'audit/phase_examples.py','audit/pulikkoonattu.py','audit/product_examples.py',
-                     'audit/table_examples.py',
+                     'audit/table_examples.py','audit/phase_cost.py','audit/four_phases.py',
                      'fetch.py','sources.json',
                      'audit/allpairs.c']:
             body=(ROOT/name).read_bytes()
@@ -180,7 +181,19 @@ def entries(which):
         yield 'anc/README.txt',(
             "The local tests use Python 3.11 or later. Some older tests need a C11 compiler.\n"
             "Run the following commands in this directory.\n\n"
-            "For the strongest bound in Theorem 13.1 use the first three commands.\n"
+            "For the strongest bound in Theorem 15.1 use the first three commands.\n"
+            "python3 -IB matching/partition.py --mixture --derive\n"
+            "python3 -IB audit/multiplicity.py --mixture\n"
+            "python3 -IB audit/partition.py --mixture\n\n"
+            "The direct enumeration accepts --checkpoint mixture.state to resume.\n"
+            "To compare retained tables, append --rows A.json to the second command\n"
+            "and --rows B.json to the third command, with two unused file names.\n"
+            "Run an independent reconstruction from the physical inputs with\n"
+            "python3 -IB audit/four_phases.py\n"
+            "Append --rows A.json to compare an existing file from the second command.\n"
+            "For the shared choice bounds in Section 16 run\n"
+            "python3 -IB audit/phase_cost.py\n\n"
+            "For Theorem 13.1 with two phases use the next three commands.\n"
             "python3 -IB matching/partition.py --biased --derive\n"
             "python3 -IB audit/multiplicity.py --biased\n"
             "python3 -IB audit/partition.py --biased\n\n"

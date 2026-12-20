@@ -1,0 +1,223 @@
+\section{How many shared choices are needed?}\label{phasecost}
+
+The reduction in Theorem~\ref{few} can change the distribution
+of the instructions. We now ask what is needed to preserve it.
+Let $P$ be the joint law of the complete left and right
+instruction arrays of one main copy in Theorem~\ref{mixresult}.
+Omit the phase from both arrays. This is the distribution
+before any tests of agreement and without conditioning on a
+selected row. It excludes the random permutations.
+
+A distribution has a representation with $r$ shared choices
+if it is a mixture of $r$ product distributions across
+the two sides. The two sides can use arbitrary private
+randomness. In particular the addresses on one side need
+not be conditionally independent. This is the nonnegative
+rank formulation of classical distribution generation
+\cite{Jain}. We use total variation distance, one half the
+sum of the absolute differences.
+
+\begin{proposition}\label{fournecessary}
+For every $m\ge1$, reproducing the support of $P^{\otimes m}$
+requires at least $4^m$ shared choices, even when each side
+can choose all $m$ arrays jointly. This number suffices to
+reproduce the distribution exactly. For $m=1$, every mixture
+with at most three shared choices has total variation distance
+greater than $1/24$ from $P$.
+\end{proposition}
+
+\begin{proof}
+Use the addresses of left row $970$ and right row $768$,
+both of block index zero. These are the policy pairs $(3,12)$
+and $(87,92)$ in physical slot order, in slots $(0,2)$
+and $(0,1)$ respectively. Number instructions in a menu
+from zero. Use the following four events on each side,
+specifying the instructions at the two addresses.
+\[
+\begin{array}{c|cccc}
+  &1&2&3&4\\\hline
+ \text{left}&(0,4)&(1,4)&(1,3)&(1,5)\\
+ \text{right}&(0,0)&(2,1)&(1,3)&(1,5)
+\end{array}
+\]
+Let $A$ be the matrix of joint probabilities of these
+events. Its entries are sums over $b$ of $\eta_b$ times
+the four conditional probabilities multiplied together.
+With the floor applied entrywise, the result is
+\[
+ \lfloor 10^6 A\rfloor=
+ \begin{pmatrix}
+ 101437&133240&0&0\\
+ 0&115698&41520&0\\
+ 0&0&84529&16\\
+ 0&0&0&105973
+ \end{pmatrix}.
+\]
+All displayed zeros are exact zeros before rounding. Indeed
+the four right events have positive probability only in
+phases $1,0,3,2$, respectively. In that phase order the
+first three left events each occur in their own phase
+and the next, and the last occurs in its own phase alone.
+
+Under a product law the event matrix has rank at most one.
+In lexicographic order $A^{\otimes m}$ is triangular with
+positive diagonal. Any law of the same support gives the
+same zero pattern for these events, hence rank $4^m$.
+Taking independent phases for the $m$ copies attains the
+bound.
+
+For the distance statement, every entry of $A^{-1}$ has
+absolute value less than $12$. Indeed, writing $d_i$
+and $c_i$ for the diagonal and superdiagonal, respectively,
+the absolute entry in position $i\le j$ is
+$\prod_{k=i}^{j-1}c_k/\prod_{k=i}^j d_k$. The largest is
+$1/d_3$. The displayed intervals already imply the bound.
+If $B$ is the event matrix of a mixture of at most three
+products, take a real vector $v$ with $Bv=0$ and
+$\|v\|_\infty=1$. Then
+\[
+ 1=\|A^{-1}(A-B)v\|_\infty
+        <12\sum_{i,j}|A_{ij}-B_{ij}|.
+\]
+Since the joint events are disjoint, the sum is at most
+twice the total variation distance, proving the claim.
+\end{proof}
+
+\subsection{Approximate generation of many copies}
+
+We give a more precise comparison when a vanishing error
+in total variation is allowed. Use bits in this subsection.
+Write $R(P)$ for the infimum of
+$\limsup_{m\to\infty}m^{-1}\log_2 r_m$ over sequences of
+mixtures with $r_m$ shared choices approximating $P^{\otimes m}$
+in this sense. This is a problem of common information and
+distributed synthesis \cite{Wyner,Cuff}. For related questions
+about exact generation and erasures see \cite{Kumar}. We
+include a direct argument for the estimates we use.
+
+\begin{theorem}\label{costbound}
+For the probabilities $\eta$ in Theorem~\ref{mixresult},
+\[
+ (1-10^{-9})H(\eta)\le R(P)\le H(\eta).
+\]
+In particular $1.954491835<R(P)<1.954491838$.
+\end{theorem}
+
+\begin{proof}
+For the upper bound, restrict the $m$ independent phase
+choices to sequences with probability at least
+$2^{-m(H(\eta)+\epsilon)}$ and renormalize. Their total
+probability tends to one by the law of large numbers
+applied to $-\log_2\eta_b$. Their number is at most
+$2^{m(H(\eta)+\epsilon)}$. Use the original conditional
+laws on these sequences. The discarded mass bounds the
+total variation distance. Let $\epsilon\downarrow0$.
+
+For the lower bound, use one address per policy in the
+following table. A row number specifies the occurrence
+in the block of index zero. Sample the entire arrays as
+above, including unused addresses.
+\[
+\begin{array}{c|rrrrrrr}
+ \text{left policy}&3&21&46&55&71\\
+ \text{row}&5&50&282&324&795\\ \hline
+ \text{right policy}&91&92&93&94&95&96&113\\
+ \text{row}&323&324&326&327&328&330&684
+\end{array}
+\]
+On each side announce the phase if precisely one phase
+can produce the observed instructions, and otherwise
+announce an erasure $*$. Policies $55$ and $94$ each
+distinguish $\{0,1\}$ from $\{2,3\}$. Thus for true phase
+$b$ there is only one possible rival $c$ in its pair.
+The conditional erasure probability is exactly
+\[
+        \prod_g\sum_{j:\ p_{c,g}(j)>0}p_{b,g}(j),
+\]
+where $g$ ranges over the chosen policies on that side.
+
+Let $\gamma=10^{-9}$ and put
+\[
+ u=(3/5,1/5,1/100,1/100),\qquad v_b=\gamma/u_b.
+\]
+Evaluating the products gives these strict upper bounds
+on the conditional erasure probabilities.
+\[
+\begin{array}{c|cccc}
+ b&0&1&2&3\\\hline
+ \text{left}&0.536&0.164&0.000014&0.000024\\
+ \text{right}&4\cdot10^{-10}&6\cdot10^{-10}&10^{-11}&8\cdot10^{-8}
+\end{array}
+\]
+Thus on each side we can further erase some identified
+phases by private randomization to obtain erasure
+probabilities exactly $u_b$ on the left and $v_b$ on the
+right. In fact for initial and target probabilities $e,e'$
+the additional probability upon identification is
+$(e'-e)/(1-e)$. The two resulting outputs are independent
+given $b$. Applying these channels separately to any
+mixture preserves its representation with the same number
+of choices and cannot increase total variation distance.
+
+Write $Q$ for the resulting two-output distribution.
+Its support is the union of the four rectangles
+$\{b,*\}\times\{b,*\}$. On each such rectangle put
+\[
+\begin{aligned}
+ W(b,b)&=(1-u_b)(1-v_b),& W(b,*)&=(1-u_b)v_b,\\
+ W(*,b)&=u_b(1-v_b),& W(*,*)&=\gamma .
+\end{aligned}
+\]
+This is consistent on the common cell. The sum of $W$
+on any rectangle in the support is at most one. Indeed
+a rectangle meeting the ordinary diagonal is contained in
+the corresponding displayed rectangle. A remaining rectangle
+is contained in the erasure row or the erasure column,
+where the sums are at most $\sum_b u_b$ and $\sum_b v_b$,
+both less than one.
+
+Put $f=-\log_2 W$ on the support and $f=0$ elsewhere.
+For any product law $D$ supported there,
+$H(D)\le\mathbb E_D f$ by the nonnegativity of relative
+entropy after normalizing $W$ on the rectangle. There is
+equality for each conditional output law given the phase.
+Consequently
+\[
+ H(Q)-\mathbb E_Q f=(1-\gamma)H(\eta),
+\]
+since a pair of outputs reveals the phase except on
+$(*,*)$, where its posterior is still $\eta$.
+
+Now consider approximating mixtures $Q_m$ with distance
+$\epsilon_m\to0$ from $Q^{\otimes m}$. Condition on their
+shared choice $J$. At any coordinate the conditional law
+of the pair is a product. Its expected mass outside
+the support of $Q$ is at most $\epsilon_m$. Uniformly over
+all product laws with mass at most $\delta$ outside that
+support, $H(D)-\mathbb E_D f$ is at most $o(1)$ as
+$\delta\downarrow0$, by compactness and continuity.
+Take $\delta=\sqrt{\epsilon_m}+1/m$. Markov's inequality
+bounds the exceptional probability by $\epsilon_m/\delta$,
+and entropy is at most $\log_2 25$ there. By conditional
+subadditivity this gives
+\[
+ H(Q_m)\le \log_2 r_m +m\mathbb E_Q f+o(m).
+\]
+Here the marginal expectations of the bounded function $f$
+differ from $\mathbb E_Q f$ by $o(1)$ uniformly. Also
+$|H(Q_m)-mH(Q)|\le1+\epsilon_m m\log_2 25$, by coupling
+the common mass and conditioning on whether the outputs
+agree. This proves the lower bound.
+
+To verify the numerical interval, bound $\log x$ for
+$x=2$ and $x=1/\eta_b$ by summing the first $48$ terms
+of $2\sum_{j\ge0}y^{2j+1}/(2j+1)$ with $y=(x-1)/(x+1)$.
+The omitted tail is at most $2y^{97}/(97(1-y^2))$.
+The integer and rational checks for this section are in
+\scr{audit/phase_cost.py}.
+\end{proof}
+
+These conclusions concern the particular distribution of
+instructions. The final code uses a fixed schedule.
+Another distribution with fewer phases might give an equal
+or higher capacity bound.
