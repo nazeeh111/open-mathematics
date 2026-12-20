@@ -1,5 +1,31 @@
 # Verification and status, 20 December 2026
 
+[Incidences of short equations and nowhere-zero vectors in dimension twenty-four](incidence.pdf) by Nazeeh Abdul-Hadi · [LaTeX](incidence.tex) · [Source and checks](incidence-arxiv.zip) · [Lean certificates](incidence/Verify.lean) · [Trace bound](incidence/TraceBound.lean)
+
+## Affine avoidance through dimension 24
+
+For each invertible matrix of order at most 24 over F₅ and each pair of prescribed vectors `a,b`, some `x` avoids `a` on the input and `b` on the output, coordinate by coordinate. Taking both vectors zero gives the original assertion. The proof uses [order 23](pivots.pdf), [one extra form through rank 19](residues.pdf) and [Wu and Peng’s independent-face argument](https://github.com/zxcipo753/alon-jaeger-tarsi-f7-independent-face-cohomology/blob/3fdc5c9445b754c335da6ae91cc9be8dd455ae05/main.tex). The next matrix order to test over F₅ is 25.
+
+### Reproduction and scope
+
+The [source archive](incidence-arxiv.zip) contains the standalone LaTeX and [ancillary checks](incidence/). Three pdfLaTeX passes with shell escape disabled produced the 20-page PDF. All pages were inspected.
+
+* [Projection calculation](incidence/directions.py) counts 3,911 possible profiles for the four remaining values of `q`. These include all actual group counts and weight totals allowed by the bounds. Of 64 step choices for six directions, 24 give a sumset of size 22 and 40 cover all 25 points.
+* [Integer replay](incidence/check.py) verifies six certificates without an optimizer. The five-check systems give at least 33, 2, 24 and 23 solutions under their minimum row support hypotheses. If that hypothesis fails, the proof keeps the values at discarded positions free to solve the remaining scalar equation. The eight-check estimates of 93 and 345 apply to the right sides chosen by the proof. They count solutions of normalized systems, with no implication that arbitrary targets meet the same bounds.
+* [Matrix tests](incidence/matrix.py) check both homogeneous and affine witnesses directly in 16 deterministic order-24 examples and solve 12,000 translated order-two systems. They also detect the failure over F₃. The cases are tests of the formulation and the rank-one transfer, separate from the proof over all inputs.
+* [Lean 4.19.0 with Std](incidence/Verify.lean) uses [integer polynomial evaluation](incidence/Transform.lean) to recompute the six residual bounds. The six equalities and the final inequalities print no axiom dependencies. The data [emitter](incidence/emit.py) reproduces the signed inputs byte for byte. [TraceBound.lean](incidence/TraceBound.lean) proves the general trace identity and the positive-margin implication for finite lists with a syndrome, using [TraceShell](lean/TraceShell.lean). Its dependencies are contained in `propext`, `Classical.choice` and `Quot.sound`. There is no `sorry`, native decision or problem-specific axiom in these proofs. The identification of the packed arithmetic with the character sums, the incidence and projection arguments and the application of the bounds to all quinary matrices are written proofs. The [fixed-order affine equivalence](pivots/Acceptance.lean) is proved separately.
+* A separate rebuild checked all 70 entries of the [formal replay plan](formal/replay.py) on Lean 4.19.0 with mathlib revision `c44e0c8ee63ca166450922a373c7409c5d26b00b`. The [original and affine matrix theorems outside F₅](formal/Sharp/Field.lean) use only the three standard axioms listed above.
+
+### Audit and sources
+
+Five bounded internal reviews used fresh Codex sessions with pinned inputs. They checked the transfer of rank ranges, 2,421 single-circuit counting profiles, the last pivot alternatives, the small-support reductions and attainable targets, and the incidence and arithmetic arguments. In the slack-four reduction, homogenization may reach rank 20. The rank-19 input is needed only on a proper subspace in that branch. When projecting to a plane we explicitly omit the possible triple. In the seven-unit system there are at most two pure triples, so the target expectation is already at most 2/3.
+
+The independent replays compared all 533,425 entries of the four smaller transforms, all 2,097,124 entries of the two larger transforms and the 48,196 upper-bound entries in the latter two. Another calculation checked the integer digit extraction for all 3,473 source types. The largest absolute coefficient required 107 bits against the proven bound of 120. Normalization agreed with direct counts on 62,500 translated list and target tests of a two-row system. The archive verifier rejected eight control files with invalid signs, changed numerators, deleted multipliers or unsupported rank bounds. These reviews take earlier results as inputs in their stated ranges and are internal checks.
+
+The 20 December follow-up covered the [problem tracker](https://aixiv.online/problems/alon-jaeger-tarsi-conjecture), [Wu and Peng](https://aixiv.online/abs/2612.07124), [TCSExam](https://moonshotai.github.io/TCSExam/tasks/alon-jaeger-tarsi/), [SII MathRSI](https://github.com/lisresearchgroup/math-rsi/tree/8db0fda3c6357d7e6d132e1a67956b36a8d7ba2d/case-studies/ajt), [Oli Research](https://github.com/skishore23/Oli-Research/tree/a9eeee107f576bb1c7bf2a5b3645434fc51fd72e/studies/alon-jaeger-tarsi-uniform), [the public support discussion](https://github.com/1337isnot1337/solved-conjectures/issues/303), [a group-ring investigation](https://github.com/the-omega-institute/trureturing/issues/14273) and further paper, repository and issue searches. It located no verified unrestricted solution at five, counterexample or earlier matching order-24 result. This search is incomplete and no priority claim is made.
+
+Nazeeh Abdul-Hadi directed the investigation, specified the dimension-15 reductions and requested independent and formal checks. OpenAI Codex developed the new arguments, calculations, Lean files and manuscript.
+
 [Residues on triangles and quartic forms in the Alon–Jaeger–Tarsi problem](residues.pdf) by Nazeeh Abdul-Hadi · [LaTeX](residues.tex) · [Source and checks](residues-arxiv.zip) · [Lean arithmetic](residues/Arithmetic.lean)
 
 ## One extra homogeneous form through rank 19
@@ -10,7 +36,7 @@ The [proof](residues.pdf) works with nonzero labels spanning a space over F₅. 
 * The same holds at rank 14 and length 30.
 * At rank at most 19, allowing `2j+1` labels on every subspace of dimension `j`, including the entire span, still permits a witness. Equivalently the labels can be partitioned into two independent lists and at most one additional label.
 
-The last result applies in particular to the coordinate forms, rows of an invertible matrix and one further nonzero homogeneous linear form. It is an input to the next matrix order. The matrix theorem through order 23 over F₅ remains the latest established here. The earlier paper treats every other eligible field in arbitrary dimension.
+The last result applies in particular to the coordinate forms, rows of an invertible matrix and one further nonzero homogeneous linear form. It is an input to the order-24 proof above. The earlier paper treats every other eligible field in arbitrary dimension.
 
 ### Reproduction
 
@@ -52,7 +78,7 @@ The [source archive](pivots-arxiv.zip) contains the auxiliary data and [replay i
 
 Three fresh-context Codex reviews separately checked the rank-18 theorem, the other projection cases and the seven-check system. The first reproduced the five profiles and gave the short inequality proof now used in the text. The second found an incorrect heading for the search depths. The corrected table reports calls at four, five and six selected points, including the rank-five rows. An independent projective search and direct polynomial multiplication reproduced the counts. The last review independently reconstructed the character transforms using the quadratic equation for a fifth root plus its inverse, checked their squares and reproduced the two integer bounds. These are internal proof checks. Nazeeh Abdul-Hadi directed the investigation, specified its starting reductions at dimension 15 and required independent and formal checks. OpenAI Codex developed the proofs, verification code and manuscript.
 
-The 20 December search included [the current problem listing](https://aixiv.online/problems/alon-jaeger-tarsi-conjecture), [Wu and Peng](https://aixiv.online/abs/2612.07124), [TCSExam](https://moonshotai.github.io/TCSExam/tasks/alon-jaeger-tarsi/), preprint and repository searches and the proof threads listed below. No verified unrestricted resolution, counterexample, or matching order-23 or rank-18 extra-form theorem was located. This is a bounded search and makes no priority claim. The next case in the matrix argument is dimension 24 over F₅.
+The 20 December search included [the current problem listing](https://aixiv.online/problems/alon-jaeger-tarsi-conjecture), [Wu and Peng](https://aixiv.online/abs/2612.07124), [TCSExam](https://moonshotai.github.io/TCSExam/tasks/alon-jaeger-tarsi/), preprint and repository searches and the proof threads listed below. No verified unrestricted resolution, counterexample, or matching order-23 or rank-18 extra-form theorem was located. This is a bounded search and makes no priority claim. The dimension-24 argument above continues from this point.
 
 ## Previous result through order 22
 
