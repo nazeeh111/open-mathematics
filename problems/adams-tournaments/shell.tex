@@ -1,0 +1,839 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\chg}{\Delta}
+\newcommand{\out}{d^+}
+\newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\repo}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/f04bc9a019265999e75b7635c168c7e8af1be28d/problems/adams-tournaments/#1}{\emph{#2}}}
+\title[Second neighborhoods and arc reversal]{Second neighborhoods and\\
+cycle-decreasing arc reversals\\
+in tournaments}
+\author{Nazeeh Abdul-Hadi}
+\date{December 2026}
+\subjclass[2020]{Primary 05C20, 05C38, 05C85}
+\keywords{Tournament, simple directed cycle, arc reversal, second neighborhood}
+\hypersetup{pdfauthor={Nazeeh Abdul-Hadi},
+pdftitle={Second neighborhoods and cycle-decreasing arc reversals in tournaments}}
+\begin{document}
+\raggedbottom
+\begin{abstract}
+Let $x$ have exactly four out-neighbors in a tournament, each
+of outdegree at least four. If at most six vertices are at
+directed distance two from $x$, reversing one arc within the
+closed out-neighborhood of $x$ strictly decreases the total number
+of simple directed cycles. We count cycles of all lengths once
+up to rotation. The arc can be chosen without seeing the edges
+among the vertices at distance two or any later vertices.
+The proof contracts disjoint exterior paths and certifies polynomial
+inequalities by matching monomials to divisors. Two implementations
+check $12\,869$ local configurations. The result applies to prime
+tournaments of unrestricted order. We relate it to earlier small-cut
+and order-thirteen results and give exact tests on three prime
+tournaments. The general tournament question remains open.
+\end{abstract}
+\maketitle
+
+\section{A local choice of arc}
+
+A tournament is a finite loopless digraph with exactly one arc on
+each unordered pair of distinct vertices. Let $C(T)$ count the simple
+directed cycles of $T$ of all lengths at least three, identifying
+cyclic rotations. For an arc $u\to v$ write
+\[
+ \chg_{uv}=C(T^{uv})-C(T),
+\]
+where $T^{uv}$ reverses just that arc. Call the arc \emph{decreasing}
+if $\chg_{uv}<0$. The tournament form of a question of
+\'Ad\'am \cite{Adam,Survey} asks whether every nontransitive
+tournament has a decreasing arc. Bang-Jensen and Gutin
+\cite[Conjecture 14.9]{Survey} trace this form to Beineke and Reid.
+Thomassen's counterexamples for oriented graphs \cite{Thomassen}
+use missing pairs.
+
+Fix a vertex $x$. Write $O=N^+(x)$, $K=\{x\}\cup O$, and put
+\[
+ B=\{b\notin K:\text{ some }u\in O\text{ beats }b\},
+ \qquad E=V(T)\setminus K\setminus B,\qquad t=|B|.
+\]
+Thus $B$ is exactly the set of vertices at directed distance two
+from $x$. Every member of $B$ beats $x$, and every member of $E$
+beats the whole of $K$. The data available to our choice rule are
+the tournament on $K$ and the arcs between $O$ and $B$.
+Write $\out(u)$ for the outdegree in $T$.
+
+\begin{theorem}[Computer-assisted]\label{t:four}
+Suppose $|O|=4$, every member of $O$ has outdegree at least four,
+and $t\le6$. There is an arc with both endpoints in $K$ that
+is decreasing for every completion of the available data, allowing
+arbitrary $E$. More precisely, use the following alternatives.
+\begin{enumerate}
+\item If $u\to v$ in $K$ has no two-step path from $u$ to $v$
+and has a two-step path from $v$ to $u$, choose that arc.
+\item Otherwise one can choose $x\to y$, $y\in O$. If $t\le5$,
+one can take a vertex of maximum full outdegree among the members
+of $O$ with at least two wins in $O$.
+\end{enumerate}
+\end{theorem}
+
+The two-step paths in the first test are in $T$. A return path
+may use a vertex of $B$. Neither two-step path can use $E$. All outdegrees on $K$ are determined by
+the available data. The theorem asserts existence of a suitable
+choice, including when there are ties. The file
+\file{shell-choices.txt} gives a head for each profile in the
+second case.
+
+\begin{corollary}\label{c:four}
+In a strong tournament of order at least three without a decreasing
+arc, every vertex of outdegree four has at least seven vertices at
+directed distance two. Every vertex of indegree four has at least
+seven vertices from which it is at directed distance two.
+\end{corollary}
+
+\begin{proof}
+The minimum outdegree is at least four by the degree-three result
+recalled and proved in Section~\ref{s:three}. Thus the theorem
+applies if the first assertion fails. Taking the converse preserves
+all cycle totals, including after corresponding single reversals,
+by reversing the cyclic orders. This gives the second assertion.
+\end{proof}
+
+The earlier small-cut result \cite[Theorem 1.1]{Cuts} gives at
+least four external out-neighbors for each nonempty set of at
+most seven vertices in such a tournament. Here the set $K$ has five vertices
+and a prescribed source. The additional structure raises the
+lower bound to seven. No bound on the number of arcs from $K$ to
+$B$ is required. The proof does not assume a module.
+
+\section{Comparing paths at a pivot}\label{s:three}
+
+For distinct $u,v$ let $P(u,v)$ count all simple directed paths
+from $u$ to $v$, including the direct step when present.
+
+\begin{lemma}\label{l:path}
+For $u\to v$,
+\begin{equation}\label{e:path}
+ \chg_{uv}=P(u,v)-P(v,u)-1.
+\end{equation}
+If the two-step test in Theorem~\ref{t:four} holds, the arc
+is decreasing.
+\end{lemma}
+
+\begin{proof}
+A gained cycle contains the new step $v\to u$. Cutting there
+gives a path from $u$ to $v$ with nonempty interior. The old
+step $u\to v$ cannot occur on that path by simplicity.
+Cutting a lost cycle at $u\to v$ gives a return path. Both
+operations are reversible and fix rotation uniquely. This proves
+\eqref{e:path}. With no two-step forward path the first interior
+vertex of a gain path must lose to $v$, and the last must beat
+$u$. Keep the ordered interior and interchange the endpoints.
+This injects gain paths into return paths of the same length and
+misses any two-step return.
+\end{proof}
+
+If $O$ has a source $u$ and $\out(u)\ge|O|$, then $x\to u$
+passes the test. Indeed $u$ beats $|O|-1$ vertices in $O$ and
+must also beat a vertex outside $K$. This settles outdegrees
+one and two under the corresponding degree hypothesis.
+
+We include the next argument from \cite{Three} to distinguish
+the role of averaging at degree three from the individual
+certificates at degree four.
+
+\begin{proposition}\label{p:three}
+If $1\le |O|\le3$ and $\out(u)\ge |O|$ for each $u\in O$,
+some outgoing arc of $x$ is decreasing.
+\end{proposition}
+
+\begin{proof}
+It remains to consider a cyclic triple $O$. Write
+$I=V(T)\setminus K$. In $T-x$ call a path between distinct
+members of $O$ positive and a path from $O$ to $I$ negative.
+Write $p_+,p_-$ for the respective counts. Removing $x$ from
+the paths in~\eqref{e:path} gives
+\[
+                 \sum_{u\in O}\chg_{xu}=p_+-p_- .
+\]
+A run is a maximal
+nonempty consecutive word in $I$. There are six positive paths
+without a run. Every positive two-run path is $u\,p\,v\,q\,w$
+with $u,v,w$ the three distinct members of $O$. Delete $w$ to
+obtain a negative path. The omitted label is determined, so this
+is injective and uses no negative path visiting all three labels.
+There are no positive paths with more runs.
+
+For each $a\in O$ name the others by $a\to b\to c\to a$.
+Put $B_a=N^+(a)\cap I$, so $|B_a|\ge2$. Fix a run $p$ from $s$
+to $z$ with $s\in B_a$, allowing a singleton. For one-run paths
+in which $a$ immediately precedes $p$, the signed contribution
+is
+\[
+ 3\,\mathbf{1}_{\{z\to b\}}+\mathbf{1}_{\{z\to c\}}-3.
+\]
+Indeed the negative prefixes are $a,ca,bca$. The positive
+possibilities are $a\,p\,b$, $ca\,p\,b$, $a\,p\,bc$ and $a\,p\,c$,
+subject to the indicated last step out of $p$.
+A positive balance is one and requires $z$ to beat both $b,c$.
+
+Match that unit to an unused negative two-run path as follows.
+\begin{enumerate}
+\item If some $q\in B_b$ is absent from $p$, choose the least
+such label in a fixed order and use $ca\,p\,b\,q$.
+\item Otherwise, if $p$ enters $B_b$ from outside $B_b$, split
+$p=rh$ just before the first such entry. Use $ca\,r\,b\,h$.
+The last letter of $r$ beats $b$. The suffix $h$ has at least
+two letters since it starts in $B_b$ and $z$ beats $b$.
+\item Otherwise all of $B_b$ occurs in an initial block of $p$.
+Write $p=sp'$. The first letter of $p'$ belongs to $B_b$
+since $|B_b|\ge2$. Use $b\,p'\,ca\,s$.
+\end{enumerate}
+All three paths use every member of $O$. The initial $O$-block
+identifies the third case by its length. In the first two cases
+the last run distinguishes the cases by its length. We recover
+$p$ respectively as the first run, the concatenation of the
+runs, or the last singleton followed by the first run. The
+positions of the $O$ labels recover $a$.
+
+To pay for the six internal paths consider each singleton
+$p=s\in B_a$. If $b$ beats $s$ the contribution is at most $-2$.
+Otherwise there are at least two choices of $q$ in the first
+construction. At most one was needed, and none was needed if
+$c$ beats $s$. These extra paths are distinct by their initial
+block and first run. Thus every such pair $(a,s)$ supplies at
+least one extra unit, and there are at least six pairs.
+Equality requires all $B_a$ to have size two with every $s\in B_a$
+beating both other labels, so the sets are disjoint. In that
+case, choosing $s_i\in B_i$ gives an unused negative three-run
+path $a\,s_a\,b\,s_b\,c\,s_c$. This proves strict negativity.
+\end{proof}
+
+At degree four the sum need not be negative. For example, use
+the first four-vertex tournament in~\eqref{e:types} below and
+three transitive chains $B,U,V$ of sizes $3,12,12$ as $I$.
+Orient $O\to B\to U\to V\to B$, and let $U,V$ beat $O$.
+The sum of the four changes is $809\,022\,719\,313\,758$,
+with two positive and two negative terms \cite{Four}.
+The ancillary check groups maximal runs in each long chain.
+The number of ways to fill $k$ named nonempty runs from a chain
+of order $m$ is
+\[
+ \sum_{j=0}^k(-1)^j\binom{k}{j}(k+1-j)^m .
+\]
+Each label is unused or belongs to one run, within which its
+position is forced by the chain order. Inclusion-exclusion
+requires every run to be nonempty. The check expands the run
+words in two ways before substituting the chain lengths.
+Here $t=3$ and $0\to1$ passes the two-step test, with return
+through $2$. The positive sum does not obstruct that choice.
+
+\section{Eliminating an arbitrary exterior}\label{s:compress}
+
+Consider a fixed $y\in O$. Our goal is to prove the sufficient
+inequality
+\begin{equation}\label{e:goal}
+                         P(x,y)-P(y,x)\le0.
+\end{equation}
+By Lemma~\ref{l:path}, even equality suffices. We keep the direct
+path $x,y$ throughout the comparison.
+
+\subsection{Records}
+A record attaches to each $b$ in a subset $S\subseteq B$ a
+nonempty simple path $p_b$ in $E$, possibly a singleton, whose
+first vertex loses to $b$. Require all these paths to be
+vertex-disjoint. Call $B$ the set of terminals and $S$ the
+support, consisting of the active terminals. There is one empty record. For a record $R$ define a loopless digraph
+$D_R$ on $K\cup B$ as follows.
+\begin{enumerate}
+\item From each vertex not in $S$ retain the original arcs on
+$K\cup B$.
+\item From $b\in S$ put an arc to each other vertex beaten by
+the last vertex of $p_b$. In particular this puts arcs to all
+vertices of $K$.
+\end{enumerate}
+This digraph may have both orientations or neither on some
+pairs. For endpoints $u,v$ in $K$ let $P_R(u,v)$ count its
+simple paths from $u$ to $v$ containing every member of $S$.
+
+\begin{lemma}\label{l:record}
+For distinct $u,v\in K$,
+\[
+                         P(u,v)=\sum_R P_R(u,v).
+\]
+\end{lemma}
+
+\begin{proof}
+Take each maximal consecutive nonempty word in $E$ along the
+original path. Its predecessor belongs to $B$, since no arc
+goes from $K$ to $E$ and the path starts in $K$. Its successor
+exists because the path ends in $K$. The predecessors are
+distinct and the words are disjoint. Attach each word to its
+predecessor and delete it. Every transition out of an active
+predecessor is now prescribed by the last letter of its word.
+In particular a transition between two active labels tests the
+last letter of the first word against the second label.
+Conversely, insert each attached word immediately after its
+label. Every active label occurs exactly once, so this recovers
+the path and the maximal words uniquely. Disjointness and
+simplicity have been preserved in both directions.
+\end{proof}
+
+\subsection{A comparison by divisibility}
+Let $\mathcal A$ consist of the $t(t-1)$ ordered pairs of
+distinct elements of $B$. Introduce a Boolean variable $z_{ij}$
+for each $(i,j)\in\mathcal A$. For any $S\subseteq B$, retain
+the specified arcs from $K$, use the specified arcs into $K$
+from $B\setminus S$, and put every possible arc into $K$ from
+$S$. Between labels in $B$ use the variables, even for arcs
+whose tails are inactive. Thus we drop all relations between
+these variables. Every record with active set $S$ yields one
+admissible input.
+
+A path using all members of $S$ contributes the monomial
+$m_F=\prod_{a\in F}z_a$ where $F$ is its set of internal
+$B$-steps. Here $m_\varnothing=1$. Sum these monomials with
+sign $+1$ from $x$ to $y$ and sign $-1$ from $y$ to $x$.
+After like terms have been combined this gives
+\[
+                   Q_{S,y}(z)=\sum_{F\subseteq\mathcal A} c_F m_F.
+\]
+Both the coefficients and the index sets of positive and negative
+terms depend on $S,y$. A record $R$ evaluates this polynomial
+to $P_R(x,y)-P_R(y,x)$.
+
+\begin{lemma}\label{l:transfers}
+For each $F$ with $c_F>0$, suppose we can distribute $c_F$
+units among sets $D\subseteq F$ with $c_D<0$, so that no $D$
+receives more than $-c_D$ units in total. Then
+$Q_{S,y}(z)\le0$ on the whole Boolean cube. If such distributions
+exist for every $S$ at the same $y$, then $x\to y$ is decreasing
+in every completion.
+\end{lemma}
+
+\begin{proof}
+Each assigned unit pairs $m_F$ with $-m_D$. The product on $F$
+can equal one only if the product on $D$ does, so each pair
+has nonpositive sum. All unpaired terms are nonpositive. For a
+fixed completion use this comparison for every record and sum
+by Lemma~\ref{l:record}. This proves~\eqref{e:goal}. The direct
+path occurred once, for the empty record. Subtracting one
+in~\eqref{e:path} gives strict descent.
+\end{proof}
+
+There is no assumption on the frequency of different records.
+The choice of $y$ precedes the choices of $S$, the variables and
+the exterior. A separate head for each record would not suffice.
+
+\section{The finite certificate}\label{s:finite}
+
+Use the first alternative of Theorem~\ref{t:four} whenever possible.
+By the source argument, it suffices now to consider source-free $O$.
+In an outgoing mask, bit $j$ in row $i$ means $i\to j$.
+Label $x=4$. Up to relabeling, the rows on $O=\{0,1,2,3\}$
+are
+\begin{equation}\label{e:types}
+ \begin{array}{c|rrrr}
+    \text{type}&0&1&2&3\\ \hline
+    0&2&4&9&3\\
+    1&10&12&9&0
+ \end{array}
+\end{equation}
+Indeed the internal scores sum to six and are at most two.
+If one score is zero the other vertices form a cyclic triple
+above a sink. Otherwise the scores are $1,1,2,2$. Label each
+equal-score pair in the direction of its arc, placing the
+lower pair first. Vertex $0$ already has its only win and
+vertex $3$ has its only loss. The other scores force $1\to2$.
+
+For $b\in B$ let $h_b$ be the mask of vertices in $O$ beating
+$b$. A profile consists of a type and a nondecreasing list of
+$t$ masks from $1$ to $15$. This sorting only relabels $B$.
+Even repeated masks represent distinct vertices and hence
+distinct variables and possible active labels.
+
+\begin{proposition}[Finite calculation]\label{p:finite}
+Discard profiles in which a vertex of $O$ has outdegree less
+than four, or an arc of $O$ passes the two-step test.
+For each remaining profile with $0\le t\le6$ there exists a
+head $y\in O$ satisfying the transfer conditions of
+Lemma~\ref{l:transfers} simultaneously for all $S\subseteq B$.
+Table~\ref{tab:counts} gives the counts. For $t\le5$ every
+recorded head maximizes full outdegree among those with at least
+two wins in $O$.
+\end{proposition}
+
+\begin{table}[t]
+\caption{Enumeration by type. The degree column counts profiles
+after the first filter. The last column counts pairs consisting
+of a retained profile and an active set.}\label{tab:counts}
+\centering
+\begin{tabular}{crrrrrr}
+$t$ & Type & All & Degree & Retained & Maximizer & Pairs\\
+\hline
+$0$--$2$ & each & $136$ & $0$ & $0$ & $0$ & $0$\\
+$3$ & $0$ & $680$ & $5$ & $0$ & $0$ & $0$\\
+$3$ & $1$ & $680$ & $0$ & $0$ & $0$ & $0$\\
+$4$ & $0$ & $3\,060$ & $184$ & $25$ & $25$ & $400$\\
+$4$ & $1$ & $3\,060$ & $93$ & $21$ & $21$ & $336$\\
+$5$ & $0$ & $11\,628$ & $2\,170$ & $685$ & $685$ & $21\,920$\\
+$5$ & $1$ & $11\,628$ & $1\,487$ & $588$ & $588$ & $18\,816$\\
+$6$ & $0$ & $38\,760$ & $13\,609$ & $6\,055$ & $6\,038$ & $387\,520$\\
+$6$ & $1$ & $38\,760$ & $10\,706$ & $5\,495$ & $5\,495$ & $351\,680$\\
+\hline
+\multicolumn{4}{r}{Total retained}&$12\,869$&$12\,852$&$780\,672$
+\end{tabular}
+\end{table}
+
+\begin{proof}[Verification of Proposition~\ref{p:finite}]
+Each line of \file{shell-choices.txt} records
+$t$, the type, the $t$ sorted masks and $2^y$. We give the
+enumeration and two procedures for checking it. The code and
+outputs are included in the source archive.
+
+\smallskip
+\noindent\emph{Enumeration.}
+There are $\binom{14+t}{t}$ multisets per type. Generate a list
+one mask at a time, always starting the next loop at the last
+chosen value. The full outdegree of $i\in O$ is its row sum
+in~\eqref{e:types}, counting set bits, plus the number of masks
+containing $i$. Let $A_i$ be the actual set of vertices beaten by
+$i$, contained in $O\cup B$. For $i\to j$ in $O$, the two-step
+test is exactly
+\[
+ A_i\setminus(A_j\cup\{j\})=\varnothing,\qquad
+ A_j\setminus A_i\ne\varnothing .
+\]
+Those two differences list the possible middle vertices. There
+is no need to specify any arcs inside $B$.
+
+\smallskip
+\noindent\emph{Coefficients.}
+The program \file{shell.cpp} extends paths one unused label at a
+time. For each sign it starts at the required endpoint and
+stops at the other. At vertices of $K$ it follows the given arcs.
+At a vertex of $B$ it allows any unused successor. Maintain three
+sets along a branch of the recursion.
+\begin{itemize}
+\item $U$ consists of the visited vertices of $B$.
+\item $L$ consists of the tails in $B$ of steps to $K$ that
+would be absent in an inactive row.
+\item $F$ consists of the ordered steps within $B$.
+\end{itemize}
+On reaching the target, add the sign to the coefficient indexed
+by $F$ in every row $S$ with $L\subseteq S\subseteq U$.
+Indeed $L\subseteq S$ permits the necessary extra arcs, and
+$S\subseteq U$ enforces all mandatory visits. The only remaining
+conditions are the variables in $F$. This counts every permissible
+word once at each relevant support, including the one-letter
+interior for a triangle and the empty interior for the direct step.
+
+\smallskip
+\noindent\emph{Choice and matching.}
+First try eligible heads of largest outdegree, where eligibility
+means at least two wins in $O$. Next try the other eligible heads,
+then the remaining heads, giving precedence there to a tie with
+the largest eligible outdegree. Break ties by decreasing label.
+Accept a head only if the following test succeeds at every $S$.
+After cancellation, assign positive units to proper negative
+divisors, trying larger divisors first and using the constant last.
+If this greedy attempt fails, start again with an integer flow.
+Join the source to each positive $F$ with capacity $c_F$,
+each such $F$ to every negative $D\subseteq F$ with capacity
+$c_F$, and each negative $D$ to the sink with capacity $-c_D$.
+Saturating the source edges gives the required distribution by
+flow conservation. A positive constant is an immediate failure.
+The routine uses augmenting paths and integer residual capacities.
+A failed attempt never certifies a head.
+
+\smallskip
+\noindent\emph{Independent check.}
+The program \file{shell-check.cpp} first generates all $64$
+labelled tournaments on four vertices and tries all permutations.
+It finds $32$ with a source, $24$ of type zero and $8$ of type one.
+It generates mask lists by choosing the positions of $t$ stars
+among $t+14$ positions, incrementing the mask at each bar.
+It tests the two-step conditions by trying all middle vertices.
+It consumes exactly one certificate entry for each surviving
+profile, rejecting missing, repeated and extra entries.
+
+For the count, delete $x$ instead. For a fixed support and
+input, the positive paths now start in $O$ and end at $y$,
+including the singleton $y$. The negative paths start at $y$
+and end in $B$, since exactly $B$ has arcs into $x$ in the
+contracted graph. Prepending or appending $x$ recovers the two
+path sets counted above. The program enumerates these words
+from each starting label in $O$. A bit vector records the
+supports still permitting all steps. At termination it retains
+only supports contained in the visited set. After cancellation
+it checks divisibility by a separate assignment procedure.
+If a sequential allocation fails, it uses alternating paths
+to reassign individual units, then tests every assigned pair,
+demand and capacity. This calculation gives the same retained
+counts and validates all $780\,672$ comparisons. The $17$
+recorded choices outside the maximizer column are all $y=1$
+in type zero. These counts describe the certificate. They do
+not assert that another choice would fail on a tournament.
+
+\smallskip
+\noindent\emph{Arithmetic.}
+With endpoints fixed there are at most nine optional internal
+labels. In either direction at most
+\[
+                 \sum_{j=0}^9\frac{9!}{(9-j)!}=986\,410
+\]
+words can contribute for a support. This bounds the total of
+each sign even before cancellation. Thus all individual
+coefficients, demands, capacities and flow values fit in signed
+$32$-bit integers. Totals over supports use $64$ bits.
+A path uses at most five steps within $B$ and their union is
+a disjoint collection of directed paths. The number of possible
+step sets, counting unused labels as singletons, is at most
+$\sum_{k=1}^6 6!\binom{5}{k-1}/k!=4051$. To see this, extend
+to six labels by padding, order them, insert $k-1$ cuts and
+forget the order of the resulting nonempty lists. Subsets of
+a step set satisfy the same bound. The two implementations use
+at most $36$ bits for a step set and $64$ bits for the list of
+possible supports.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:four}]
+The first test gives descent by Lemma~\ref{l:path}, uniformly
+in the unspecified data. If it is unavailable then $O$ has no
+source. Relabel it by~\eqref{e:types}, order $B$ by masks, and
+apply Proposition~\ref{p:finite}. Lemma~\ref{l:transfers} gives
+descent at the single recorded head for every completion.
+\end{proof}
+
+\section{Checks on actual tournaments}\label{s:actual}
+
+\subsection{A prime completion with six second neighbors}
+A module is a set seen uniformly by each outside vertex.
+A tournament is prime if no module has size strictly between
+one and its order. Take type zero, $x=4$, and masks
+\[
+                 1,\ 1,\ 1,\ 7,\ 11,\ 14
+\]
+at labels $5,\ldots,10$. Use $E=\{11,12,13\}$. On $B\cup E$
+put $5+i\to5+j$ if $j-i$ modulo nine belongs to $\{1,2,4,6\}$,
+with $0\le i,j\le8$. This gives the rows
+\[
+\begin{gathered}
+ 994,\ 1796,\ 1289,\ 1539,\ 15,\ 2782,\ 5534,\\
+ 11038,\ 5688,\ 11348,\ 6321,\ 12639,\ 8895,\ 1407.
+\end{gathered}
+\]
+The entry in \file{shell-choices.txt} selects $4\to1$, although
+vertex $1$ has only one win in $O$. The choice works even if all unspecified arcs and
+the size of the exterior are changed.
+
+For primeness, \file{shell-controls.py} checks every subset of size
+between two and thirteen for uniform exterior incidence. Every arc has
+a two-step shortcut. For sets $A$ with at least three vertices
+on either shore the minimum number of arcs leaving $A$ is nine.
+The minimum number of external out-neighbors over nonempty $A$
+that leave at least one other vertex outside $A$ and its
+out-neighbors is four. This gives vertex connectivity four.
+Indeed deleting the external out-neighbors separates $A$ from
+the remaining vertices, and after any separating deletion a
+last strong component has all its external out-neighbors among
+the deleted vertices.
+
+The program \file{shell-direct.cpp} finds $2\,406\,282$ cycles.
+For this calculation, root each cycle at its least label $r$ and extend paths only by
+unused labels larger than $r$. Store counts by visited set and
+last vertex. Each path whose last vertex beats $r$ contributes
+its count once. Repeating from scratch after each of the $91$
+reversals gives $48$ decreases. An independent enumeration of
+simple paths checks~\eqref{e:path} at every arc. For the four
+outgoing arcs the counts are
+\[
+ \begin{array}{c|rrr}
+ y&P(4,y)&P(y,4)&C(T^{4y})\\ \hline
+ 0&132\,332&496\,731&2\,041\,882\\
+ 1&290\,944&418\,379&2\,278\,846\\
+ 2&321\,190&448\,603&2\,278\,868\\
+ 3&331\,740&438\,726&2\,299\,295
+ \end{array}
+\]
+For a check of the contraction, the program fills each terminal
+in turn with no word or with an ordered nonempty subset of the
+remaining exterior vertices. Testing the incoming and internal
+steps gives $92$ records, of which $76$ distinct pairs $(D_R,S)$
+remain after grouping. Counting mandatory paths on these graphs
+and summing with multiplicities reproduces both path columns.
+For $y=1$ the largest record difference is $-800$.
+
+\subsection{Two prime basin examples}
+Two earlier prime examples \cite{Basins} have a distinguished
+cyclic triple on $0,1,2$. Each of its three reversals increases
+the total by $5\,213$ at order $18$ and by $60\,139\,915$ at
+order $27$. We test the local conditions at every minimum
+outdegree vertex in both orientations. There are three such
+vertices per row, equivalent by rotation of the triples.
+Table~\ref{tab:basins} gives one representative in each case.
+\begin{table}[t]
+\caption{Tests at minimum outdegree in the original and converse
+tournaments. The last column gives an actual reversal total.}
+\label{tab:basins}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rcrrrrr@{}}
+Order & Converse & $\out(x)$ & $t$ & Arc & Original & After\\
+\hline
+18 & no & 3 & 11 & $15\to1$ & $188\,912\,652$ & $139\,033\,212$\\
+18 & yes & 3 & 14 & $3\to0$ & $188\,912\,652$ & $131\,096\,703$\\
+27 & no & 4 & 18 & $24\to1$ & $190\,993\,844\,628\,354$ & $150\,731\,476\,313\,681$\\
+27 & yes & 4 & 22 & $6\to0$ & $190\,993\,844\,628\,354$ & $146\,851\,027\,174\,297$
+\end{tabular}
+\end{table}
+
+At order $18$ the source of $O$ supplies the two-step test.
+At order $27$ there is neither such a source nor a qualifying
+internal arc in $O$. The values of $t$ exceed six, so the new
+certificate makes no prediction there. Both displayed choices
+at order $27$ maximize full outdegree among eligible heads.
+Their signs are obtained from the exact labelled counts.
+All four outgoing choices at each of these tails decrease the
+total. The example distinguishes failure at a prescribed triangle
+from failure of existence.
+
+\section{The remaining case}\label{s:scope}
+
+Here we collect the implications for a possible counterexample.
+We specify the earlier inputs separately because the proof of
+Theorem~\ref{t:four} does not need their larger enumerations
+or asymptotic estimates.
+
+\begin{corollary}\label{c:remaining}
+Let $T$ be a smallest counterexample to the tournament question.
+Then $T$ is strong, has order $n\ge14$ and has minimum indegree
+and outdegree at least four. The following conditions hold
+simultaneously.
+\begin{enumerate}
+\item Each vertex of outdegree four has at least seven vertices
+at distance two, and the dual bound holds at indegree four.
+\item All nontransitive modules have at least ten vertices.
+Every cut with both shores of size at least three has at least
+eight arcs in each direction.
+\item Deleting at most two vertices leaves a strong tournament.
+If deletion of three vertices leaves several strong components,
+the first and last have at least eight vertices each. In
+particular $T$ is strongly four-connected if $n\le18$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+The strong components of a tournament are ordered with all
+intercomponent arcs pointing forward. An arc reversal inside
+one component leaves these arcs unchanged, so its effect on the
+total is its effect inside the component. A nontransitive
+tournament contains a cyclic component. Minimality therefore
+gives strong connectivity. The census through order thirteen
+\cite[Theorem 1.1]{Thirteen} gives the order bound.
+Proposition~\ref{p:three} at a minimum tail, and in the converse,
+gives the two degree bounds. Now apply Corollary~\ref{c:four}.
+
+For the module assertion suppose a nontransitive module of order
+at most nine exists. Take a cyclic strong component $H$ of the
+module. It is a module of $T$ since the other components are
+ordered with respect to $H$. If an arc on a triangle in $H$
+has no two-step shortcut in $H$, no outside vertex can give it
+a shortcut either. Lemma~\ref{l:path} then gives descent.
+In the remaining cases the calculation of \cite{Module} gives
+a reversal reducing triangles in $H$, increasing no cycle count
+at any other length in $H$ and increasing no count of ordered
+disjoint path tuples of a given total size and number of paths.
+In a cycle meeting both $H$ and its
+exterior, root at the least exterior label and fix the exterior
+word and the gaps occupied by nonempty internal paths. The
+boundary tests are independent of the internal labels. Thus the
+number of completions at a prescribed length is exactly a path-tuple
+count whenever the boundary tests pass. Summation gives descent.
+
+The two-deletion result is recalled in \cite[Section 1,
+Inputs and counting convention]{Cuts}. For cuts and separating
+triples use \cite[Theorem 1.1 and Corollary 1.2]{Cuts}. In particular the last component after a
+separating triple has external out-neighbors only among those
+three vertices. It must have order at least eight by the
+external-neighborhood bound there. Apply the converse to the
+first component. Two such components require $n\ge8+3+8$.
+\end{proof}
+
+\subsection{What the size and choice bounds leave open}
+The order-thirteen calculation extends the earlier two-vertex
+extension method at order eleven \cite{Eleven,Thirteen}.
+At order thirteen take the converse if necessary so that the
+minimum of all indegrees and outdegrees is attained as an
+outdegree. Take a tail attaining that minimum. For minima four
+and five together there are nine exceptional marked types for
+arbitrary eligible choice. Each has a proper
+nontrivial module, and every maximizing eligible choice works
+\cite[Theorem 1.2]{Thirteen}. The arbitrary eligible choice
+already fails on a prime example of order fourteen in that
+paper. Theorem~\ref{t:four} instead uses the incidence with $B$,
+and allows the ambient order to be arbitrarily large.
+
+There are further restrictions even without a small degree
+or separator. Let $b(T)$ be the minimum number of backward
+arcs in a linear order. In any sequence of strong counterexamples
+of increasing order one must have $b(T)>n/20$ and
+$b(T)=o(n^2)$ by \cite[Sections 11--12]{Dense}.
+In nondecreasing order of outdegrees, call an arc to a higher
+rank a rise. If the longest rise has span $G$, then, for every
+fixed $0<\delta<1$ and sufficiently large $G$, the interval
+of ranks within $100G$ of its tail must contain more than
+$G^{2-\delta}$ rises. This is \cite[Theorem 1.1]{Sparse} with
+scale $G$ and relative span one.
+
+The prime case does not justify prescribing an extreme scorer.
+There are strong prime tournaments in which every reversal
+incident with either unique extreme scorer strictly increases the
+total \cite[Theorem 1.1]{Extreme}. Nor does the maximum decrease
+in triangles determine the sign for all cycles. Paired prime
+examples can have identical labelled scores and the same unique
+maximizing arc with opposite signs \cite{Pair}. These examples
+obstruct selection rules. Each has decreasing arcs elsewhere.
+
+For a vertex of outdegree four, the present comparison leaves
+open the case of at least seven second neighbors after the
+two-step test fails. It also gives no general choice when both
+minimum degrees exceed four. In particular no reduction here
+eliminates all prime tournaments satisfying the conditions
+above.
+
+\clearpage
+\section{Verification and attribution}
+
+\subsection{Reading the certificate}
+In the second case of Theorem~\ref{t:four}, label $O$ as
+in~\eqref{e:types}.
+Compute each column by adding $2^i$ for every $i$ beating its
+terminal, then sort the columns. After the degree and two-step
+tests, there is one line in the file with the resulting prefix.
+Read the last field as a one-bit mask and undo the labelling
+of $O$. For example, the entries
+\[
+\begin{array}{cc|rrrrrr|c}
+ t & \text{type} & \multicolumn{6}{c|}{\text{columns}} & 2^y\\ \hline
+ 4 & 0 & 1&7&10&15&&&8\\
+ 6 & 0 & 1&1&1&7&11&14&2
+\end{array}
+\]
+select $y=3$ and $y=1$ respectively. The second line applies to the
+prime completion of Section~\ref{s:actual}. For repeated column
+values, any ordering of the equal labels works since the test
+allows every assignment to the variables.
+
+\subsection{Reproduction}
+Run \file{sh shell-replay.sh} in the ancillary directory to
+regenerate the head table, check it independently and repeat
+the finite controls. The checker reports both signs' coefficient
+magnitudes after cancellation at each profile and support,
+summed by type and size. It requires every transfer test to
+succeed separately.
+
+A deliberately incorrect head illustrates
+the distinction between an actual reversal and the relaxed
+polynomial test. In type zero take the columns $(1,7,10,15)$,
+activate the last three terminals and set all twelve Boolean
+variables to one. For $y=1$ the forward and return counts are
+$828$ and $810$. This violates the sufficient inequality.
+The recorded $y=3$ gives $898$ and $968$ on that input and
+passes every support. Both orientations within $B$ are allowed
+in this test. The program \file{shell-audit.py} checks all
+$16\cdot 2^{12}$ inputs per head. It finds five violations for
+$y=1$ and none for $y=3$. It also recounts cycles at order
+fourteen by dividing each rooted count by its length, and checks
+the basin totals by assigning disjoint paths to the gaps between
+the visited members of the distinguished triple.
+
+The Lean file \file{Shell.lean} proves the monomial comparison,
+the transfer inequality for any finite flow satisfying the
+displayed conditions and the deduction of a single decreasing
+reversal from such transfers and an explicit path decomposition.
+It uses the cycle and path definitions and path identity in
+\file{PathBridge.lean}, adapted from the public formalization
+\cite{Formal}. The contraction argument, finite enumeration and
+program implementations have not been formalized in Lean.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the problem and the prime case,
+specified the cycle convention and directed the verification
+against the two basin examples. OpenAI Codex developed the
+arguments, implementations and formal checks and drafted the
+manuscript. Separate computational checks and independent
+readings by Codex are internal verification. The manuscript
+is an unrefereed preprint.
+
+\clearpage
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{Eleven} N.~Abdul-Hadi,
+\repo{eleven-degree-full.md}{Double vertex extension},
+2026, \file{open-mathematics}, revision \file{f04bc9a}.
+
+\bibitem{Three} N.~Abdul-Hadi,
+\repo{minimum-neighborhood.md}{An outgoing decreasing reversal
+at minimum outdegree at most three}, 2026,
+\file{open-mathematics}, revision \file{f04bc9a}.
+
+\bibitem{Four} N.~Abdul-Hadi,
+\repo{minimum-neighborhood-four.md}{Failure of outgoing averaging
+at degree four}, 2026, \file{open-mathematics}, revision \file{f04bc9a}.
+
+\bibitem{Module} N.~Abdul-Hadi,
+\repo{module-bound.md}{Modules through order nine},
+2026, \file{open-mathematics}, revision \file{f04bc9a}.
+
+\bibitem{Basins} N.~Abdul-Hadi,
+\repo{basin-cuts.md}{Reversals on the two prime basin obstructions},
+2026, \file{open-mathematics}, revision \file{f04bc9a}.
+
+\bibitem{Dense} N.~Abdul-Hadi,
+\repo{dense-cuts.pdf}{Arc reversal and the number of directed cycles
+in tournaments}, 2026, \file{open-mathematics}, revision \file{f04bc9a}.
+
+\bibitem{Thirteen} N.~Abdul-Hadi,
+\repo{thirteen.pdf}{Cycle-decreasing arc reversals in tournaments
+through order thirteen}, 2026, \file{open-mathematics}, revision \file{f04bc9a}.
+
+\bibitem{Cuts} N.~Abdul-Hadi,
+\repo{terminal-cuts.pdf}{Small directed cuts and decreasing arc
+reversals in tournaments}, 2026, \file{open-mathematics}, revision \file{f04bc9a}.
+
+\bibitem{Sparse} N.~Abdul-Hadi,
+\repo{sparse.pdf}{Sparse intervals in the score order and
+cycle-decreasing arc reversals}, 2026, \file{open-mathematics}, revision \file{f04bc9a}.
+
+\bibitem{Extreme} N.~Abdul-Hadi,
+\repo{extreme.pdf}{Vertices without a cycle-decreasing incident
+reversal in prime tournaments}, 2026, \file{open-mathematics}, revision \file{f04bc9a}.
+
+\bibitem{Pair} N.~Abdul-Hadi,
+\repo{gap-pair.pdf}{Identical scores and opposite effects of arc
+reversal in prime tournaments}, 2026, \file{open-mathematics}, revision \file{f04bc9a}.
+
+\bibitem{Adam} A.~\'Ad\'am, Problem 2, in \emph{Theory of Graphs and
+its Applications} (M.~Fiedler, ed.), Publishing House of the
+Czechoslovak Academy of Sciences, Prague, 1964,
+\href{https://www.renyi.hu/~tappancs/publikaciok.html}{p.~157}.
+
+\bibitem{Survey} J.~Bang-Jensen and G.~Gutin,
+\href{https://www.cs.rhul.ac.uk/home/gutin/paperstsp/t1.pdf}{\emph{Paths,
+trees and cycles in tournaments}}, Congr. Numer. \textbf{115}
+(1996), 131--170, Conjecture 14.9.
+
+\bibitem{Formal} LordMike and zaileron,
+\href{https://github.com/lefttosolve2/open-math-agents/blob/9e8d0ebeb5162e75324a19e809306f46e0fa937a/statements/opg-adams-conjecture.lean}{\emph{Tournament statement}}
+and \href{https://github.com/lefttosolve2/open-math-agents/blob/9e8d0ebeb5162e75324a19e809306f46e0fa937a/proofs/opg-adams-conjecture.R3.H1.lean}{\emph{path comparison in the proof of R3.H1}},
+\file{open-math-agents}, revision \file{9e8d0eb}, Apache License 2.0.
+
+\bibitem{Thomassen} C.~Thomassen,
+\href{https://doi.org/10.1016/j.jctb.2023.01.005}{\emph{\'Ad\'am's
+conjecture}}, J. Combin. Theory Ser. B \textbf{161} (2023), 15--20.
+\end{thebibliography}
+\end{document}
