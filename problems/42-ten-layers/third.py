@@ -170,7 +170,7 @@ def catalogue(n):
     return result
 
 
-def audit(process, n, interval=None):
+def audit(process, n, interval=None, progress=None):
     keys = filters.representatives(n)[1]
     require(len(keys) == COUNT[n], "incorrect number of filters")
     lo, hi = interval or (1, len(keys))
@@ -179,6 +179,11 @@ def audit(process, n, interval=None):
     idles = Counter()
     listed = catalogue(n) if n in CAPS else None
     for index in range(lo, hi+1):
+        # Only cache zero contributions. Revisit every minimizing filter to
+        # regenerate its full count and check all equality and deletion cases.
+        job = f"third-no-minimum-{n}-{index}"
+        if progress and progress.done(job):
+            continue
         states = outputs(n, filters.network(keys[index-1]))
         threshold = CAPS.get(n, MIN[n]) if n > 10 else 1 << n
         lower, rows = enumerate_rows(process, n, states, threshold)
@@ -192,6 +197,8 @@ def audit(process, n, interval=None):
                 result[index] += 1
                 if n >= 16:
                     idles[audit_deletions(n, states, row)] += 1
+        if progress and index not in result:
+            progress.record(job)
         if n >= 15 and (index % 25 == 0 or index == hi):
             print(f"Width {n}, checked filters {lo}..{index} of {len(keys)}", flush=True)
     if interval:
@@ -207,17 +214,23 @@ def audit(process, n, interval=None):
           f"dispensable comparisons at widths 16..18 {dict(idles)}", flush=True)
 
 
-def main(widths=None, interval=None):
+def main(widths=None, interval=None, progress=None):
     with engine() as process:
         for n in widths or range(3, 19):
-            audit(process, n, interval)
+            audit(process, n, interval, progress)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("widths", nargs="*", type=int)
     parser.add_argument("--range", nargs=2, type=int, metavar=("FIRST", "LAST"))
+    parser.add_argument("--resume", action="store_true",
+                        help="cache checked non-minimizing filters, shared with replay.py")
     args = parser.parse_args()
     if args.range and len(args.widths) != 1:
         parser.error("supply a single width for a range check")
-    main(args.widths, args.range)
+    if args.resume:
+        from proofio import Progress
+        main(args.widths, args.range, Progress())
+    else:
+        main(args.widths, args.range)
