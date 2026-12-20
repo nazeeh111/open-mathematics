@@ -1,5 +1,33 @@
 # Cone duals and the moment-curve subfamily
 
+## Parallel paths and marked insertion
+
+[Preprint](../parallel-passages.pdf) · [Exact checks](../slits/)
+
+The main geometric statement verified here is [Proposition 6.4](geometry/MeshInsertion.lean). Given a host traversal and a traversal through a second convex hull, `PolytopeGeometry.insertion_mesh` proves that splicing the second list in place of one tetrahedron gives a [HamiltonianMesh](geometry/PolytopeGeometry.lean) on the full hull. The two hulls must cover the desired solid and overlap exactly in the old tetrahedron. Each face shared with a retained cell has a linear support on the second vertex set with strict inequality elsewhere. The new list has to own the specified entrance and exit faces at the correct ends. Empty contacts and one-cell lists are allowed. The proof derives all intersections across the join, distinctness, coverage and the path order.
+
+Two additional files use only Lean 4.19.0 and its standard library.
+
+- [SlitPotential.lean](SlitPotential.lean) proves existence of shortest walks and the largest normalized potential from reachability and nonnegativity of closed walks, the current bounds, triangular sums and equality on all tight predecessors of an optimal face.
+- [SlitOrder.lean](SlitOrder.lean) proves the index permutation and the adjacencies after the two-step joins for every slit length. It proves the parity criterion for regular assignments along a strip and classifies the two possible exceptions at the bottom.
+
+From this directory, with Lean 4.19.0 and the pinned mathlib dependencies in `geometry`, run
+
+```sh
+out=$(mktemp -d)
+for m in SlitPotential SlitOrder
+do
+  lean -j 1 -s 40000 -DwarningAsError=true -o "$out/$m.olean" "$m.lean" || exit 1
+done
+(
+  cd geometry || exit 1
+  lake build MeshInsertion || exit 1
+  lake env lean -j 1 -s 40000 -DwarningAsError=true MeshInsertion.lean
+)
+```
+
+All 26 reported declarations were checked directly and again from an importing file. The axiom lists are subsets of `propext`, `Classical.choice` and `Quot.sound`. The replay used the pinned sources with a local build of the required mathlib modules. The file checks do not construct the two input meshes from the combinatorial hypotheses. Planarity, the slit, the linked paths, the geometric star and ladder changes, the verification of support hypotheses at a cut, and Theorem 1.1 remain written proofs. The [finite certificates](../slits/) use separate programs.
+
 ## Triangle transversals
 
 [Paper](../triangle-transversals.pdf) · [Programs and exact meshes](../triangle-edges/)
