@@ -126,7 +126,7 @@ def wide(v, plans):
         else:
             rest.append((g, None))
     cost = sum(plans[g].cost for g, _ in rest)
-    bound = max(1, cost) if k == 1 and bad == 0 else cost + bad + k
+    bound = max(1, cost) if k == 1 and bad == 0 else cost + min(len(first), bad+k)
     return Plan("threshold", bound, (first+rest, k, flip))
 
 

@@ -201,7 +201,35 @@ def bridge():
     raise ValueError("no test gate")
 
 
+def cap_regression():
+    # The number of side charges cannot exceed the number of cheap blocks.
+    v = [variable(1 << j) for j in range(30)]
+    target = threshold(3, [threshold(6, v[i:i+6]) for i in range(0, 30, 6)])
+    plan = prepare(target, 4)
+    cost = plan[target].cost
+    report = Output(0, cost, 3*(cost+1))
+    t = build(target, plan, report)
+    demand(cost == 5 and report.cutoff == 18 and report.leaves == 988)
+    todo = [(t, 0, (1 << 30)-1)]
+    unresolved = Fraction(0)
+    while todo:
+        node, lo, hi = todo.pop()
+        if type(node) is bool:
+            if target(lo) != target(hi):
+                unresolved += Fraction(1, 1 << (30-(lo ^ hi).bit_count()))
+            else:
+                demand(target(lo) == node)
+        else:
+            bit, l, r = node
+            b = 1 << bit
+            demand((lo ^ hi) & b)
+            todo.extend(((l, lo, hi ^ b), (r, lo | b, hi)))
+    demand(unresolved == report.unfinished <= Fraction(1, 2))
+    return dict(cost=cost, depth=report.cutoff, leaves=report.leaves,
+                charged=report.paid, unresolved=str(unresolved))
+
+
 if __name__ == "__main__":
     out = dict(checking=[exact_small(i) for i in range(5)], ranks=check_growth(),
-               selectors=selector_cases(), grouping=bridge())
+               selectors=selector_cases(), grouping=bridge(), cap=cap_regression())
     print(json.dumps(out, indent=2, sort_keys=True))
