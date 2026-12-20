@@ -45,7 +45,7 @@ The index covers 41 numbered questions and five unnumbered questions. [20 · Res
 | [37](#m37) | Even-cycle decompositions of triangle-free 4-regular graphs | [Open · paused · consolidated paper](problems/37-even-cycle-decompositions/transitions/) · [Through order 30](problems/37-even-cycle-decompositions/separators/) · [Cycle removal](problems/37-even-cycle-decompositions/removal/) · [Small separators](problems/37-even-cycle-decompositions/distant/) · [Interpolation](problems/37-even-cycle-decompositions/routing/) · [Two layers](problems/37-even-cycle-decompositions/splits/) · [Conditional through 90](problems/37-even-cycle-decompositions/flows/) · [Cyclic cuts](problems/37-even-cycle-decompositions/boundary/) · [Girth 16](problems/37-even-cycle-decompositions/neighbourhoods/) |
 | [38](#m38) | Rank-one 6×6 matrix recovery with 19 measurements | [Verified prior resolution · yes](problems/38-rank-one-recovery/) |
 | [39](#m39) | Birch–Swinnerton-Dyer rank conjecture | — |
-| [40](#m40) | Shannon capacity of the seven-cycle | [Partial · stronger lower bound](problems/40-shannon-capacity-c7/) |
+| [40](#m40) | Shannon capacity of the seven-cycle | [Paused · strict lower bound](problems/40-shannon-capacity-c7/) |
 | [41](#m41) | Length-333 Legendre pairs | — |
 | [42](#m42) | Ten Layers — optimal sorting depth on 18 inputs | — |
 
@@ -843,9 +843,18 @@ A counterexample has at least 31 vertices. Its number of proper four-colourings 
 
 Here $\alpha$ is the largest size of an independent set. In the strong power two distinct words are adjacent exactly when every coordinate has distance at most one.
 
-**Bounds checked 12 December 2026.** [Itty, Rosin, Carstensen and Reichman, v2](https://arxiv.org/abs/2607.21517v2) give 134,753 words of length 10. [Buys, Polak and Zuiddam](https://arxiv.org/abs/2607.29681) and [Tandon](https://arxiv.org/abs/2608.30273) give stronger product constructions. [Lovász’s theta bound](https://doi.org/10.1109/TIT.1979.1055985) gives $\Theta(C_7)\le 7\cos(\pi/7)/(1+\cos(\pi/7))\approx3.3176672074$ across all powers.
+**Bounds checked 20 December 2026.** [Itty, Rosin, Carstensen and Reichman, v2](https://arxiv.org/abs/2607.21517v2) give 134,753 words of length 10. [Buys, Polak and Zuiddam](https://arxiv.org/abs/2607.29681) and [Tandon](https://arxiv.org/abs/2608.30273) give stronger product constructions. [Lovász’s theta bound](https://doi.org/10.1109/TIT.1979.1055985) gives $\Theta(C_7)\le 7\cos(\pi/7)/(1+\cos(\pi/7))\approx3.3176672074$ across all powers.
 
-**Partial result.** The [length-700 construction](problems/40-shannon-capacity-c7/) gives
+**Partial result, investigation paused.** [Theorem 15.1](https://github.com/nazeeh111/open-mathematics/blob/80a9bf59750a694337c95bc579e6775626cd42fc/problems/40-shannon-capacity-c7/matching/main.pdf) of *Matching first and second marks in codes for the seven-cycle* proves
+```math
+3.258852129545237 < \Theta(C_7) \le \vartheta(C_7).
+```
+
+The construction extends Mira’s marked codes, uses Rethna Pulikkoonattu’s refinement of the products, and chooses one of four phases in each main copy. The [source bundle and data](https://github.com/nazeeh111/open-mathematics/blob/80a9bf59750a694337c95bc579e6775626cd42fc/problems/40-shannon-capacity-c7/matching/arxiv.tar.gz) give the finite dimension $d_{24}$ and $M_{24}=\lfloor 3.258852129545237^{d_{24}}\rfloor+1$. Different partial choices separate in a specified position that all continuations preserve. The proof checks $M_{24}^e>K^{d_{24}}$ against each earlier size $K$ at length $e$. The increase over [Pulikkoonattu’s second threshold](https://github.com/nazeeh111/open-mathematics/blob/80a9bf59750a694337c95bc579e6775626cd42fc/problems/40-shannon-capacity-c7/audit/pulikkoonattu.md) is $0.00000000376837137$. The [replay](https://github.com/nazeeh111/open-mathematics/blob/80a9bf59750a694337c95bc579e6775626cd42fc/problems/40-shannon-capacity-c7/README.md#replay-prior-work) includes the December 7 certificate of Zach Sparks and its successors.
+
+The [integer checks](https://github.com/nazeeh111/open-mathematics/blob/80a9bf59750a694337c95bc579e6775626cd42fc/problems/40-shannon-capacity-c7/matching/README.md#four-phases) cover 39,837,111 alternatives, 88 balances and 800 gains. [Lean 4](https://github.com/nazeeh111/open-mathematics/blob/80a9bf59750a694337c95bc579e6775626cd42fc/problems/40-shannon-capacity-c7/lean/Matching.md#four-phases) verifies 915 arithmetic statements starting at the retained table. Deriving the physical choices and the required schedule count for this specific construction remains a written argument. [Section 16](https://github.com/nazeeh111/open-mathematics/blob/80a9bf59750a694337c95bc579e6775626cd42fc/problems/40-shannon-capacity-c7/matching/phasecost.tex) bounds the shared randomness needed to reproduce this particular distribution. It gives no converse for arbitrary codes. The [status note](https://github.com/nazeeh111/open-mathematics/blob/80a9bf59750a694337c95bc579e6775626cd42fc/problems/40-shannon-capacity-c7/PAUSED.md) records the remaining gap and review limits.
+
+**Earlier finite result.** The [length-700 construction](problems/40-shannon-capacity-c7/) gives
 ```math
 3.258840828519472217045278549235 < M^{1/700} \le \Theta(C_7).
 ```
@@ -865,7 +874,7 @@ The [thirteen exact replays](problems/40-shannon-capacity-c7/data/replays.json) 
 
 **Fourth power.** The [rank rigidity theorem](problems/40-shannon-capacity-c7/rigidity/main.pdf) confines the Haemers minrank of $C_7^{\boxtimes 4}$ to $[175,189]$ over every field. This sharpens the iterated rank lower estimate of $172$. The fourth minrank and the capacity are both undetermined. [Source archive with the covering check](problems/40-shannon-capacity-c7/rigidity/arxiv.tar.gz).
 
-**Remaining question.** A code of size $L$ in $d$ coordinates improves this rate precisely if $L^{700}>M^d$. A better ceiling must cover every positive power. Matching bounds would determine the capacity.
+**Remaining question.** For a new code of size $L$ in $j$ coordinates, the comparison with Theorem 15.1 is $L^{d_{24}}>M_{24}^j$. The width of the interval up to Lovász’s bound is less than $0.058815077848858392733208298072381372$. An improved ceiling must hold across all powers.
 
 <a id="m41"></a>
 
