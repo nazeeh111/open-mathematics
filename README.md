@@ -16,7 +16,6 @@ Public repository for open research in mathematics.
 - [34 · Vertex deletion and 1-isolation in triangle-free cubic graphs](RESEARCH_PLAN.md#m34)
 - [35 · Broom maximizers in ornamentation lattices](RESEARCH_PLAN.md#m35)
 - [36 · Nice gluing for four-generator numerical semigroups](RESEARCH_PLAN.md#m36)
-- [37 · Even-cycle decompositions of triangle-free 4-regular graphs](RESEARCH_PLAN.md#m37) · [Through order 30](problems/37-even-cycle-decompositions/separators/) · [Cycle removal and its limits](problems/37-even-cycle-decompositions/removal/)
 - [39 · Birch–Swinnerton-Dyer rank conjecture](RESEARCH_PLAN.md#m39)
 - [41 · Length-333 Legendre pairs](RESEARCH_PLAN.md#m41)
 - [42 · Ten Layers — optimal sorting depth on 18 inputs](RESEARCH_PLAN.md#m42)
@@ -206,7 +205,9 @@ The [seven-element field paper](problems/27-alon-jaeger-tarsi/seven.pdf) proves 
 
 [31 · Selecting three rows from six in a real isometry](problems/31-real-gtz/) gives a computer-assisted proof of the real (6,3) case only of the Goreinov–Tyrtyshnikov–Zamarashkin conjecture. The mathematical reduction is Lean-checked conditional on one finite computation; the weighted (6,3) case and general rank 3 remain open. [Conditional theorem](problems/31-real-gtz/lean/GTZ/Theorem.lean). [Preprint](problems/31-real-gtz/paper.pdf) · [LaTeX and interval proof](problems/31-real-gtz/arxiv.tar.gz) · [Certificate and audit](problems/31-real-gtz/verification.md)
 
-[37 · Even-cycle decompositions](problems/37-even-cycle-decompositions/) remains open. Every simple triangle-free 4-edge-connected quartic graph through order 30 has a partition into simple even cycles. A counterexample to Markström’s question needs at least 31 vertices. For the 3-vertex-connected graphs in the question, every binary edge weighting of even total decomposes into balanced simple cycles through order 28. [Paper](problems/37-even-cycle-decompositions/separators/paper.pdf) · [Source archive](problems/37-even-cycle-decompositions/separators/arxiv.tar.gz) · [Verification](problems/37-even-cycle-decompositions/separators/checks/record.md) · [Lean coverage](problems/37-even-cycle-decompositions/separators/lean/)
+[37 · Even-cycle decompositions](problems/37-even-cycle-decompositions/) remains open. The investigation is paused. Every simple triangle-free 4-edge-connected quartic graph through order 30 has a partition into simple even cycles. A counterexample to Markström’s question needs at least 31 vertices. For the 3-vertex-connected graphs in the question, every binary edge weighting of even total decomposes into balanced simple cycles through order 28. [Paper](problems/37-even-cycle-decompositions/separators/paper.pdf) · [Source archive](problems/37-even-cycle-decompositions/separators/arxiv.tar.gz) · [Verification](problems/37-even-cycle-decompositions/separators/checks/record.md) · [Lean coverage](problems/37-even-cycle-decompositions/separators/lean/)
+
+The [consolidated paper](problems/37-even-cycle-decompositions/transitions/paper.pdf) proves that the existence question is unchanged if one requires only that deleting one vertex destroy every triangle. It also gives a contraction rule at four-edge cuts and sufficient conditions for splicing graphs. [Research plan](RESEARCH_PLAN.md#m37) · [Source bundle](problems/37-even-cycle-decompositions/transitions/arxiv.tar.gz) · [Proof limits and credit](problems/37-even-cycle-decompositions/transitions/checks/record.md)
 
 A [further result at all orders](problems/37-even-cycle-decompositions/unicycle/) applies if the vertices split into an induced 2-connected bipartite graph and an induced connected graph with exactly one cycle. Two bipartite subgraphs of even degrees then cover the edges disjointly.
 
