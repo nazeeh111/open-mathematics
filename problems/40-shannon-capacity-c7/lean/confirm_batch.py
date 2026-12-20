@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Apply the interior-batch theorem to a kernel-checked settlement file.
 
 Use the output directory of confirm_marks.py. Lean and leanchecker must
@@ -9,9 +8,9 @@ import argparse
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import subprocess
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 MODULE = "CheckedBatch"
@@ -47,7 +46,7 @@ theorem scale_estimate {T S P h : Nat}
 """
 
 
-def emit(rows, endpoints):
+def emit(rows, endpoints, *, types=36, cap=333, denominator="G^6"):
     """All numerical constants come from the settlement. Only indices are read here."""
     source = [
         "import Settlement",
@@ -58,14 +57,14 @@ def emit(rows, endpoints):
         "set_option maxRecDepth 20000",
         "set_option exponentiation.threshold 10000",
     ]
-    for j in range(36):
+    for j in range(types):
         l = j - j % 2
         source.append(f"def t{j} : Tag := ⟨x{j},B{j},B{l}+B{l+1}⟩")
-    pots = [f"⟨B{j},B{j+1},x{j},x{j+1}⟩" for j in range(0, 36, 2)]
+    pots = [f"⟨B{j},B{j+1},x{j},x{j+1}⟩" for j in range(0, types, 2)]
     source.append("def pools : List Bucket := [" + ",\n  ".join(pots) + "]")
     ids = []
     for i, (sig, _, _) in enumerate(rows):
-        assert len(sig) <= 2 and all(type(j) is int and 0 <= j < 36 for j in sig)
+        assert len(sig) <= 2 and all(type(j) is int and 0 <= j < types for j in sig)
         tags = ",".join("t" + str(j) for j in sig)
         source.append(f"def row{i} : Row := ⟨[{tags}],c{i},[v{i}]⟩")
         ids.append("row" + str(i))
@@ -90,15 +89,22 @@ def emit(rows, endpoints):
     source.extend("#print axioms C7.CheckedBatch." + name
                   for name in NAMES + (END_NAMES if endpoints else []))
     source.append("end C7.CheckedBatch")
-    return "\n".join(source) + "\n"
+    text = "\n".join(source) + "\n"
+    return text.replace("≤ 333 ∧", f"≤ {cap} ∧").replace("G^6", denominator)
 
 
 def run(cmd, log, env):
+    # A stopped leanchecker may already have printed its only line.
+    # Publish the reusable log only after the process exits successfully.
+    pending = log.with_name(log.name + ".partial")
+    if log.exists():
+        log.replace(pending)
     for attempt in range(6):
-        result = subprocess.run(cmd, env=env, cwd=log.parent, text=True,
+        result = subprocess.run(cmd, env=env, cwd=log.parent, text=True, check=False,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        log.write_text(result.stdout)
+        pending.write_text(result.stdout)
         if result.returncode == 0:
+            pending.replace(log)
             return result.stdout.strip().splitlines()
         if attempt >= 5 or "interrupted system call" not in result.stdout.lower():
             raise RuntimeError(result.stdout[:2300])
@@ -154,14 +160,14 @@ def check(directory, label, reuse):
     if endpoints:
         assert not reports["table_limits"]
     modules = ["Batch", "BatchTable"] + (["Ends", "Budget"] if endpoints else [])
-    result = dict(
-        version=version,
-        certificate=label,
-        settlement=base["proof"],
-        source=digest(src),
-        lemmas={p: digest(ROOT / (p + ".lean")) for p in modules},
-        rows=len(rows), dependencies=reports, replay=True,
-    )
+    result = {
+        "version": version,
+        "certificate": label,
+        "settlement": base["proof"],
+        "source": digest(src),
+        "lemmas": {p: digest(ROOT / (p + ".lean")) for p in modules},
+        "rows": len(rows), "dependencies": reports, "replay": True,
+    }
     (directory / "batch-result.json").write_text(json.dumps(result, indent=2) + "\n")
     print("PASS", label, reports, flush=True)
 

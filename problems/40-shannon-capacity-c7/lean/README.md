@@ -14,6 +14,8 @@ The [additional checks](Matching.md) cover 36 balance equations and all gain flo
 
 [The Section 11 estimates](Matching.md#copy-counts-and-integer-products-for-up-to-63-pools) allow a further division of the pools. [Ledger.lean](Ledger.lean) combines integer estimates for interior and leaf batches. [Depth.lean](Depth.lean) bounds the total charges and length from per-level data and gives the exact code conditional on the geometric, routing, table and counting hypotheses. [ExposureTree.lean](ExposureTree.lean) and [PathCount.lean](PathCount.lean) derive the raw average inequality from local estimates, the distinctness and validity of terminal outcomes and a grouping of the factors. These results have passed kernel replay. The full numerical construction in Section 11 has a written proof and three executable checks.
 
+The [retained table for Theorem 11.6](shared-audit.json) gives 840 arithmetic statements without axiom dependencies and 25 further checks through the specified length. The [coverage and replay instructions](Matching.md#from-a-retained-table-to-the-specified-length) give the remaining geometric and counting hypotheses. [WeightedPhase.lean](WeightedPhase.lean) proves the finite mixture identity and an example with unequal phase probabilities.
+
 ## Entropy estimates
 
 [Holder.lean](Holder.lean), [Interpolation.lean](Interpolation.lean) and [Renyi.lean](Renyi.lean) verify finite inequalities with positive rational exponents cleared. The [replay commands and scope](../energy/) distinguish the algebraic statements from the asymptotic entropy criterion. Its hypothesis remains open for the seven-cycle.

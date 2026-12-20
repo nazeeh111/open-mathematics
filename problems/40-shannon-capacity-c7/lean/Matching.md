@@ -246,3 +246,30 @@ The proof still takes the geometry, schedule realization and local counting step
 [Phases.lean](Phases.lean) treats each address as a finite list of instructions with integer ticket counts in each phase. An observation is either an instruction index or no test. The theorem `phase` evaluates the sum over the entire schedule, including unused addresses. For a specified bit it gives the product of the corresponding conditional counts. The theorem `fair` gives the total mass $2D^k$ for $k$ addresses with $D$ tickets in each menu. Together these identities supply the factor $1/2$ exactly once, including at $k=0$. The theorem `fixed` shows that two passing proposals for the same schedule agree on the bit, and `down` checks rounding the right factor down after division by two.
 
 For a local replay use the loop above with `Phases` as the sole module. This file imports only `Init`. The checked theorems use only `propext` and `Quot.sound`. The application to the geometry requires the distinct-address property and the correspondence between the proposed alternatives and a fixed schedule. These are proved in [the manuscript](../matching/partition.tex).
+
+## From a retained table to the specified length
+
+The [split-pool replay](confirm_partition.py) reads the table produced by [direct enumeration](../audit/partition.py). For the [shared policies of Theorem 11.6](shared-audit.json), the 840 distinct arithmetic statements have no axiom dependencies. These comprise the increase over the preceding threshold, 23 comparisons with explicit finite counts, the total, 88 type balances, 725 gain inequalities, the minimum threshold test and attainment of that floor. The split build imports previously checked statements. Its per-module theorem counts overlap.
+
+Write $v_\sigma$ for the retained mass before scaling and $C_\sigma$ for its coefficient. With $Y$ the least common multiple of the coefficients, Lean checks $C_\sigma(Y/C_\sigma)=Y$ and uses $(Y/C_\sigma)v_\sigma$ in the batch table. The common denominator for the physical weights is $YG^6$. Demand columns are summed with all their multiplicities. The replay rejects replacing the total by $Z+1$.
+
+The 25 further checks are in `CheckedBatch`, `AcceptPartition`, [`ApplyBatch`](templates/ApplyBatch.lean.in) and [`WithLength`](templates/WithLength.lean.in). They instantiate the batch, loss and exact-length results at the concrete prices. The proofs use at most `propext`, `Quot.sound` and `Classical.choice`. The theorem `from_assignments` still requires the actual refinement of these sums by physical choices, distinct members of equal length, schedules and local routing with faithful readout, and the accounting hypotheses of [`PathCount`](PathCount.lean). The proof of these facts for the concrete construction is in the paper.
+
+For a replay, use the pinned Lean toolchain with the dependencies through [`ExactLength`](ExactLength.lean) on an absolute `LEAN_PATH`. Run in this directory. Save the rows once, then reuse the second command after an interruption.
+
+```sh
+mkdir -p ../.work
+python3 -IB ../audit/partition.py --shared --rows ../.work/shared-rows.json \
+    --checkpoint ../.work/shared.state
+python3 -IB confirm_partition.py ../.work/shared-rows.json ../.work/verified-shared \
+    --shared --split --resume
+cmp ../.work/verified-shared/report.json shared-audit.json
+```
+
+The example uses the same Lean build as the report. A different platform can change the version string. Use a separate proof directory for a different table. The flag `--split` saves a module for each group of at most eleven balances. Only a successful compiler or checker exit publishes its reusable log.
+
+## Unequal phase weights
+
+[WeightedPhase.lean](WeightedPhase.lean) proves the exact finite mixture identity for any finite list of phases with integer weights. In the two-phase application, summing over complete arrays gives the number of tickets of the proposed phase times the product of its conditional counts. Unused addresses contribute their full mass. With no addresses the count is exactly the phase weight. Two passing observations of one schedule agree on the phase. The rounding lemma charges the phase weight once.
+
+For [the unequal probabilities](../matching/biased-plan.json) the two ticket counts sum to $10^{15}$. In the example of policies 55 and 87 the offer of pool 32 and the first request are individually possible. The proof `incompatible` computes zero joint mass from the two menus, after collecting all other requests into one outcome. Identification of these menus with the input data is checked separately. The module passed kernel replay with dependencies contained in `propext` and `Quot.sound`. Use the loop above with `Phases WeightedPhase` to repeat the check.

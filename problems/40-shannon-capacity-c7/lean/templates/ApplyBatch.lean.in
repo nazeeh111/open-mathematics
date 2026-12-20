@@ -1,0 +1,77 @@
+import PathCount
+import CheckedBatch
+
+/-!
+Apply the level and batch argument to the actual charged table.
+CheckedBatch and Settlement are the generated modules for one certificate.
+Only the counting and local routing data and the level parameters remain.
+-/
+namespace C7.ApplyBatch
+open C7.Depth C7.Ledger C7.CheckedBatch C7.Settlement
+set_option maxRecDepth 20000
+set_option maxHeartbeats 60000000
+set_option exponentiation.threshold 30000
+
+theorem checked : Checked Z Marked.base R0 table pools :=
+  ⟨table_sum, table_funded, table_balance, table_gains, table_limits.2.2.1⟩
+
+theorem prices_valid : 0 < R0 ∧ fundedPrices pools = true := by decide +kernel
+
+open Seven Seven.Template C7.Across
+variable {Ω A N C R L I O : Type}
+
+theorem from_schedule {d S T r top : Nat} {l : List BatchData}
+    (valid : ∀ a ∈ l, admissible S Z table a)
+    (interior : count (inside Z) l = (10^24-1)*S) (leaves : count (boundary Z) l ≤ S)
+    (height : r = 10^24) (nodes : T = (10^80)^r) (main : S = 10^500*Z*T)
+    (enough : ∀ a ∈ l, 10^500*Z ≤ Ledger.size Z a ∧ power a ≤ 10^30)
+    (ls : List Level) (schedule : fits S ls) (deep : ls.length = 10^24-1)
+    (root : 10^80*(top-2*S) ≤ 4096*63*head S ls)
+    (extent : 5*d ≤ 2100*(top+sum Level.copies ls+S))
+    (plans : List Ω) (w : Ω → Nat)
+    (tree : Ω → Delay.Tree A N C R L I O)
+    (members : Ω → List A) (encode : Ω → A → Seven.Template.Row)
+    (unique : ∀ i ∈ plans, (members i).Nodup)
+    (size : ∀ i ∈ plans, ∀ x ∈ members i, (encode i x).length = d)
+    (scheduled : ∀ i ∈ plans, (tree i).Schedule)
+    (localRules : ∀ i ∈ plans, (tree i).Local (fun x y => apart (encode i x) (encode i y)))
+    (fixed : ∀ i ∈ plans, ∀ x y,
+        (tree i).input x (tree i).root = (tree i).input y (tree i).root)
+    (complete : ∀ i ∈ plans, ∀ x y,
+        (tree i).output x (tree i).root = (tree i).output y (tree i).root → x = y)
+    (total : 0 < (plans.map w).sum)
+    (paths : PathCount.accounted cutoff Marked.base
+      (PathCount.costs S (sum Level.first ls) (sum Level.reserve ls) ++
+       PathCount.book Z Marked.base R0 pools l) d plans w members encode) :
+    Code (Marked.smallest cutoff (5*(10^40*d))) (5*(10^40*d)) := by
+  exact from_levels checked prices_valid.1 prices_valid.2 valid interior leaves
+    table_limits.2.1 table_limits.1 height nodes main enough ls schedule deep root extent
+    plans w tree members encode unique size scheduled localRules fixed complete (Nat.le_refl _)
+    table_limits.2.2.2.1 table_limits.2.2.2.2 total (PathCount.raw paths)
+
+/-- The predecessor is read back from the pinned plan. -/
+def preceding : Nat := PREVIOUS_NUMERATOR
+
+theorem prior_smaller : 3*Marked.base ≤ preceding ∧ preceding < cutoff := by decide +kernel
+
+theorem comparison {a d e : Nat} (first : 3*Marked.base ≤ a)
+    (prior : a ≤ preceding) (hd : 0 < d) (he : 100 ≤ e) :
+    Beats (Marked.smallest cutoff d) d (Marked.smallest a e) e :=
+  Marked.grid_compare first (Nat.lt_of_le_of_lt prior prior_smaller.2) he hd
+
+theorem direct {K d e : Nat} (hd : 0 < d) (he : 0 < e)
+    (old : K*D^e < cutoff^e) : Beats (Marked.smallest cutoff d) d K e :=
+  compare_rates (Nat.ne_of_gt hd) (Nat.ne_of_gt he) (Marked.floor_cut _ _) old
+
+theorem lower {d : Nat} (hd : 0 < d) (code : Code (Marked.smallest cutoff d) d) :
+    BelowCapacity cutoff D :=
+  ⟨by decide, d, _, hd, code, Marked.floor_cut _ _⟩
+
+#print axioms C7.ApplyBatch.prior_smaller
+#print axioms C7.ApplyBatch.comparison
+#print axioms C7.ApplyBatch.direct
+#print axioms C7.ApplyBatch.lower
+#print axioms C7.ApplyBatch.checked
+#print axioms C7.ApplyBatch.prices_valid
+#print axioms C7.ApplyBatch.from_schedule
+end C7.ApplyBatch

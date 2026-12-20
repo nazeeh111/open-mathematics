@@ -1,0 +1,70 @@
+import ApplyBatch
+import ExactLength
+
+/-!
+For a specific checked table, specialize the exact length including
+all intermediate batches. The remaining hypotheses describe a refinement
+by actual alternatives and a counted family of valid schedules.
+-/
+namespace C7.WithLength
+open C7.CheckedBatch C7.Settlement Seven Seven.Template
+set_option maxRecDepth 20000
+set_option maxHeartbeats 60000000
+set_option exponentiation.threshold 30000
+
+def depth : Nat := 10^24-1
+def span : Nat := ExactLength.span table Z pools.length depth
+def dimension : Nat := ExactLength.length table Z pools.length depth
+def words : Nat := Marked.smallest cutoff dimension
+
+theorem limits : pools.length ≤ 63 ∧ ExactLength.short table = true := by
+  decide +kernel
+
+theorem positive : 0 < dimension :=
+  ExactLength.positive table_limits.1 table pools.length depth
+
+theorem integer : Above cutoff D words dimension := Marked.floor_cut _ _
+
+theorem compare {a e : Nat} (lo : 3*Marked.base ≤ a)
+    (hi : a ≤ ApplyBatch.preceding) (large : 100 ≤ e) :
+    Beats words dimension (Marked.smallest a e) e :=
+  ApplyBatch.comparison lo hi positive large
+
+theorem direct {K e : Nat} (he : 0 < e) (upper : K * D^e < cutoff^e) :
+    Beats words dimension K e :=
+  ApplyBatch.direct positive he upper
+
+variable {Ω A N C R L I O : Type}
+
+theorem from_assignments {s : List Batch.Row}
+    (refinement : s.map Batch.compress = table)
+    (classes_ok : s.length + Batch.classes s ≤ 10^30)
+    (plans : List Ω) (w : Ω → Nat)
+    (tree : Ω → Delay.Tree A N C R L I O)
+    (members : Ω → List A) (encode : Ω → A → Seven.Template.Row)
+    (unique : ∀ i ∈ plans, (members i).Nodup)
+    (size : ∀ i ∈ plans, ∀ x ∈ members i, (encode i x).length = span)
+    (scheduled : ∀ i ∈ plans, (tree i).Schedule)
+    (localRules : ∀ i ∈ plans, (tree i).Local (fun x y => apart (encode i x) (encode i y)))
+    (fixed : ∀ i ∈ plans, ∀ x y,
+      (tree i).input x (tree i).root = (tree i).input y (tree i).root)
+    (complete : ∀ i ∈ plans, ∀ x y,
+      (tree i).output x (tree i).root = (tree i).output y (tree i).root → x = y)
+    (total : 0 < (plans.map w).sum)
+    (paths : PathCount.accounted cutoff Marked.base
+      (ExactLength.bill table s Z R0 pools depth) span plans w members encode) :
+    Code words dimension ∧ BelowCapacity cutoff D := by
+  have h : Code words dimension := ExactLength.code
+    (r := depth) (c := cutoff) ApplyBatch.checked table_limits.1
+    ApplyBatch.prices_valid.1 table_limits.2.1 ApplyBatch.prices_valid.2 limits.1 limits.2
+    refinement classes_ok (by decide) table_limits.2.2.2.1 table_limits.2.2.2.2
+    plans w tree members encode unique size scheduled localRules fixed complete total paths
+  exact ⟨h, ApplyBatch.lower positive h⟩
+
+#print axioms C7.WithLength.limits
+#print axioms C7.WithLength.positive
+#print axioms C7.WithLength.integer
+#print axioms C7.WithLength.compare
+#print axioms C7.WithLength.direct
+#print axioms C7.WithLength.from_assignments
+end C7.WithLength
