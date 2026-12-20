@@ -16,4 +16,4 @@ python3 verify.py > certificate.local
 cmp best.json certificate.local
 ```
 
-The search covers at most two intercalate trades from every ordered XOR schedule. The unrestricted size-eight maximum and the universal power-of-two conjecture remain open in this study.
+The search covers at most two intercalate trades from every ordered XOR schedule. The unrestricted maximum at eight was determined by [Johnson](../prior-work.md). The general power-of-two conjecture remains open.

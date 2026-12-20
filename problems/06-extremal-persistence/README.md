@@ -1,31 +1,42 @@
 # A counterexample to the Beers–Botnan total persistence conjecture
 
-On twelve vertices the filtration through the unbalanced complete bipartite graph beats the Section 7 construction by one unit over every coefficient field. Each of the 66 steps adds exactly one edge, and each snapshot contributes its flag complex's first Betti number.
+**An unbalanced complete bipartite graph wins by one on twelve vertices.** Order the 66 edges of the complete graph and take the flag complex after each insertion. The same edge order beats every representative of the Section 7 construction over every coefficient field.
 
-| Pivot | Steps through the pivot | Sum through the pivot | Sum after the pivot | Total |
+| Complete bipartite stage | Step | Sum through that step | Later sum | Total |
 |---|---:|---:|---:|---:|
-| Section 7, balanced 6 + 6 | 36 | 395 | 124 | 519 |
-| Counterexample, 5 + 7 | 35 | 370 | 150 | **520** |
+| Proposed order through $K_{6,6}$ | 36 | 395 | 124 | 519 |
+| Competitor through $K_{5,7}$ | 35 | 370 | 150 | **520** |
 
-Read the [two-page proof](paper.pdf) or its [LaTeX source](paper.tex). Theorem 31 of Beers–Botnan identifies the balanced reference filtration. The argument evaluates both filtrations by graph cycle rank until the pivot and by the product of reduced component counts afterward. The unrestricted optimum on twelve vertices and the smallest order of a counterexample remain undetermined by this proof.
+The two Betti sequences agree for 35 steps. After the bipartite stage, growing a clique on the larger side first earns the competitor 26 extra units, enough to make up for the balanced order's extra snapshot of dimension 25.
 
-## Reproduce
+[Paper](paper.pdf) · [TeX](paper.tex) · [TeX archive](paper-source.tar.gz) · [Lean theorem](homology/Acceptance.lean) · [Verification](homology/README.md) · [Both edge lists and traces](filtrations.json)
 
-From this directory, use Python 3 with its standard library. The first command emits both complete edge orders and both Betti sequences as JSON. The [reference output](filtrations.json) records the expected 132 nonempty snapshots. The second reproduces the bipartite search that suggested the example.
+## Statement and scope
+
+The target is [Beers and Botnan, SoCG 2025, Conjecture 34](https://doi.org/10.4230/LIPIcs.SoCG.2025.14), numbered Conjecture 2 in the [full paper](https://arxiv.org/abs/2502.21294). Its Section 7 construction uses their Definition 13, equation (5) and Theorem 31. The counterexample refutes the proposed global maximum. It gives a lower bound for the unrestricted optimum without identifying that optimum or the smallest possible counterexample.
+
+The Lean theorem `FlagPersistence.beers_botnan_counterexample` uses signed flag chains and the dimension of the quotient of cycles by triangle boundaries. It proves validity of the two edge orders, both scores, strict comparison with the full prescribed class, and failure of the proposed optimum for an arbitrary field. Each of the first 56 prescribed graphs may be relabeled independently. The last ten insertions may be in any order.
+
+The revised manuscript corrects a background statement in [the earlier note](https://hexagonmath.org/2612.02788v1). A maximum number of bars need not force a balanced graph at step 36. Swapping steps 36 and 37 preserves the 25 bars but puts a triangle at step 36. Section 3 gives a separate exchange argument and proves the upper bound 519 for **all** orders with 25 bars. That extension is a written proof outside the Lean theorem.
+
+## Reproduction
+
+Use Python 3 without optimization for the independent calculations. Run from this directory.
 
 ```sh
-python3 search_verify.py
-python3 joins.py
+python3 -B search_verify.py | cmp - filtrations.json
+python3 -B maximum_bars.py
+python3 -B joins.py
 ```
 
-The first calculation enumerates all triangle boundaries as signed integer rows in the edge basis, applies unit-pivot elimination and checks that the residual vanishes. Each pivot survives passage to every field. Together with the component counts this gives the degree-one Betti number for each snapshot independently of the join formula. The empty and complete graphs both contribute zero. The search script enumerates partition sizes and clique-growth schedules. The disproof needs only the exhibited pair.
+- [Signed boundary check](search_verify.py) computes both first-homology traces from scratch by unit-pivot elimination. A nonzero residual without a unit pivot makes this check fail.
+- [Bar counts](maximum_bars.py) checks the swap, a second order tying 519 with a different two-edge graph, and the arithmetic of the upper bound in Section 3.
+- [Bipartite search](joins.py) reproduces the schedules that led to the example. This search has a restricted domain and is unnecessary for the refutation.
 
-The [Lean files](lean/) kernel-check both complete signed boundary traces and the strict score comparison; see [verification scope](lean/README.md) for commands and the boundary of the formal result. Compile the standalone manuscript with `tectonic paper.tex` or a standard PDFLaTeX installation.
+Run the [Lean 4.33.1 verification](homology/README.md) in `homology/`. The independent [Lean 4.19.0 calculations](lean/README.md) are retained for comparison. Neither the Python outputs nor the earlier Lean modules are inputs to the new proof.
 
-## Source and status check
+To rebuild the paper, extract `paper-source.tar.gz` in an empty directory and run `tectonic paper.tex` or run `pdflatex paper.tex` twice. The bibliography is inline.
 
-Checked on November 29, 2026, before investigating and again before publication. The published target is Conjecture 34 in Section 8 about the constructions of Section 7. In the full version it is Conjecture 2. The earlier restricted optimum requires a maximum number of bars. Searches by paper title, authors, conjecture numbers, total persistence, unbalanced bipartite filtrations, counterexamples and the two exact scores located no earlier resolution of this precise conjecture. This records the search outcome without asserting priority. [SoCG paper](https://doi.org/10.4230/LIPIcs.SoCG.2025.14) · [arXiv version history](https://arxiv.org/abs/2502.21294)
+## Source check
 
-A formalization indexed under the same preprint concerns a single graph's Betti bound. Its statement has no edge order or sum over filtration steps. [Formalization record](https://lefttosolve.com/p/arxiv-2502.21294)
-
-This repository hosts an unrefereed manuscript.
+The published conjecture, the full version and the earlier note were checked again on 16–17 December 2026. Searches by authors, conjecture number, filtration, total persistence and both numerical scores located the earlier note and no distinct prior proof of this comparison. A single-graph Betti bound is a different problem. This is an unrefereed preprint. No claim of priority is made.

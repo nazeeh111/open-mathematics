@@ -43,7 +43,7 @@ The formal result includes the bound $\lfloor\log_2 n\rfloor\lfloor\log_2 m\rflo
 
 ### Extension from general CNF
 
-The printed verification section describes the original 3-CNF endpoint. The following extension was checked after the PDF was frozen.
+The original paper formalized the 3-CNF endpoint. The revised verification section also records the extension to general CNF below.
 
 * [Direct.Chain.fiber](../barrier/lean/Direct/Chain.lean) handles every general CNF with $L$ literal occurrences and names in a space of size $L$. Renumbering variables by first occurrence suffices. It produces $L+2$ triples on $2L+1$ bits. A sentinel is forced to zero, and an empty clause also requires it to be one. On each nonempty clause the first link starts a search for a true literal. Every following link passes an unsatisfied prefix to the next occurrence. The last link can only terminate with a true literal. The equivalence holds above each original assignment for every bijective numbering of the wires and triples, even at $L=0$.
 * [Direct.uniform_cnf](../barrier/lean/Direct/General.lean) gives the adaptive search implication directly on these formulas. [Projection](../barrier/lean/Direct/Length.lean) sends every returned assignment to a valid original assignment and preserves the successful-tape count. The simulation uses the same $22/27$ guarantee as the 3-CNF variant.
@@ -97,6 +97,8 @@ Run the [commands in the README](README.md#reproduction) with Python 3.10 or new
 All large numbers in the scale checks are represented by inequalities or compressed exponents. These experiments do not construct the enormous asymptotic instances. They are controls on the proofs. The [companion study](../profile/) has separate checks for the unrestricted learning reduction and its simultaneous approximation guarantees.
 
 ## Review and contributions
+
+Wang’s [Theorem 1.1 and Appendix B](../prior/) already imply the general uniform barrier and, by specialization, the stated 3-SAT search rate. This paper supplies a separate reduction by position sampling, repair paths and a cubic basis. The general implication carries no claim of priority.
 
 Nazeeh Abdul-Hadi set the research question and specified the precise access, error and output model. He directed the independent check of the published mixed-depth claim, the extension of the unrestricted-target investigation, the search for existing resolutions and the requirements for formal verification and publication.
 

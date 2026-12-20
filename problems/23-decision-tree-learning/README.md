@@ -4,8 +4,77 @@
 >
 > Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/23-decision-tree-learning) · Paper: [paper.pdf](paper.pdf) (blob `9e94614`) · [LaTeX source](paper.tex) · [How to cite](#cite)
 >
-> Scope: this statement covers only [paper.pdf](paper.pdf). The other papers in this folder, including the conditional barrier below, have not been independently reviewed.
+## Resolution of the conditional-barrier question
 
+[Molei Wang, Theorem 1.1 and Appendix B](https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf) gives a conditional negative answer to Open Problem 1 with adaptive membership queries, uniform error and arbitrary explicit output size within the clock. The [prior-work audit](prior/) explains the SAT consequence and the [separate replay (not by a third party)](https://github.com/nazeeh111/open-mathematics/actions/runs/49798206356/job/153423161626) of Wang’s finite proof. The new search corrects an earlier omission. I found no unconditional algorithm or impossibility theorem. Wang’s fixed-error implication uses a separate approximation hypothesis. Obtaining the exact grid-clique consequence at fixed error remains open here.
+
+The papers below give another SAT reduction and more restricted target classes.
+
+## Short formulas and one reliable polynomial region
+
+[Paper](descriptions/tradeoff.pdf) · [LaTeX](descriptions/tradeoff.tex) · [arXiv bundle](descriptions/tradeoff.tar.gz) · [Checks](descriptions/code/) · [Lean](barrier/lean/ExplainAcceptance.lean) · [Verification and contributions](descriptions/verification.md)
+
+How much does it help to know every coefficient of the target? In the [signed-term class](descriptions/) of binary degree $t$, set $\lambda=\lceil n/t\rceil$ and $A=\lambda\lceil\log_2(2+B)\rceil/t$ for the public description length $B$ in bits. The accuracy is $4^{-t}$ and the tree size bound is $4^t$. Every fixed cap on $A$ permits polynomial-time tree output. Finding just one nonzero polynomial support of degree below $t$ with at most $4^{-t}$ mass on the wrong label has a sharp cap at $1/\ln 2$ under the randomized grid-clique hypothesis, even with free choice of field and label. The conditional lower bounds extend Wang's construction.
+
+The [Linux replay](https://github.com/nazeeh111/open-mathematics/actions/runs/50643133661/job/156267635985) checks the finite polynomial search with retained inputs, leakage, adaptive exposure and local recovery. The asymptotic reduction and leading constants are proved in the paper.
+
+## First matches and the length of a decoded path
+
+[Paper](first-match/matches.pdf) · [LaTeX](first-match/matches.tex) · [arXiv source](first-match/matches.tar.gz) · [Checks](first-match/code/) · [Lean](barrier/lean/FirstAcceptance.lean) · [Verification and contributions](first-match/verification.md)
+
+For width $d$ on $n$ bits, scan until the $d$-th one and record the one positions. If fewer occur, record the full set. **Theorem 1.1** proves that for every budget of $t$ stopping indices, this example minimizes the mass covered by the $t$ most common indices. The result extends to first nonzero polynomial tests of degree at most $d$ over any common field. It determines a face-filling threshold for every number of vacancies.
+
+**Theorem 5.1 and Proposition 6.1** show that the order $q\log Q/\log q$ of the path length for $q$ choices from $[Q]$, with $Q\ge q$, is optimal within the stated class of common tests and candidate lists. This limits a method of strengthening the conditional barrier. Wang’s Appendix U.2 already gives sharp fractional moments and the limiting example. The exact finite comparison and the applications are in the [new paper](first-match/). The general matrix argument is a written proof. The [kernel replay](https://github.com/nazeeh111/open-mathematics/actions/runs/50605253325/job/156149019556) covers the signed conjunction theorem, the signed minor recurrence and the finite decoding inequality, with scope detailed in the verification note.
+
+## The cost of maximum-degree splits
+
+[Paper](near-top/peak.pdf) · [LaTeX](near-top/peak.tex) · [arXiv source](near-top/peak.tar.gz) · [Tree simulation](near-top/code/phases.py) · [Verification and contributions](near-top/verification.md)
+
+How large must a prediction tree be if every question uses a bit in a maximum-degree monomial of the current target? [Theorem 1.1](near-top/) gives the sharp worst-case log leaf count $\Theta(\min\{n,D^2\})$ at ordinary depth $D$. The lower bound permits changing fields, $\lambda D$ exceptions per path for fixed $\lambda<1$, and uniform advantage down to $2^{-\xi D}$ for some $\xi>0$. Allowing a term up to $g$ degrees below the maximum replaces $D^2$ by $D^2/(g+1)$. Theorem 1.2 also treats relative slack. [Lean](barrier/lean/PeakAcceptance.lean) checks the finite simulation guarantees and parts of the lower bound. Unrestricted learning allows other output trees.
+
+## Splitting on high-degree monomials
+
+[Paper](degree-splits/splits.pdf) · [LaTeX](degree-splits/splits.tex) · [arXiv source](degree-splits/splits.tar.gz) · [Compiler](degree-splits/code/compiler.py) · [Verification and contributions](degree-splits/verification.md)
+
+A split may use any variable in a monomial of the restricted target whose degree is at least a $1/H$ fraction of the current degree, over any field chosen at that node. For fixed $H\ge2$, at constant uniform error below one half, the worst-case log leaf count is $\Theta(\min\{n,D\log D\})$. This holds even for balanced targets, allowing up to $\lambda D$ arbitrary exceptions per path for any fixed $0\le\lambda<1$. [Theorem 1.1](degree-splits/) also gives the dependence on advantage and a growing factor $H$. [Lean](barrier/lean/BandAcceptance.lean) checks the two simulation bounds and finite parts of the lower bound. A general learner may choose other splits or first approximate the target.
+
+## Weak prediction under the uniform distribution
+
+[Paper](weak-advantage/weak.pdf) · [LaTeX](weak-advantage/weak.tex) · [arXiv source](weak-advantage/weak.tar.gz) · [Exact checks](weak-advantage/code/) · [Verification and contributions](weak-advantage/verification.md)
+
+[Theorem 1.1](weak-advantage/) extends Wang’s separate fixed-error implication. It suffices to achieve a specified advantage $2^{-D^{1-o(1)}}$ for ordinary depth-$D$ targets in time $2^{O(D)}$, even with a short formula supplied. The answer can be a partition into affine subspaces with affine predictions. Another version asks for a short set of coordinate pins at a random input. Both imply a fast constant-fraction solver on satisfiable binary constraint systems. The exclusion depends on an approximation hypothesis. [Lean](barrier/lean/WeakAcceptance.lean) checks the affine bound and finite parts of the extraction.
+
+## Learning decision trees near maximum influence
+
+[Paper](stability/stability.pdf) · [LaTeX](stability/stability.tex) · [arXiv source](stability/stability.tar.gz) · [Learner](stability/code/learner.py) · [Verification and contributions](stability/verification.md)
+
+For dimension $(D-a+1)2^a-1$ the largest possible minimum influence at depth $D$ is $2^{-a}$. Near this value or near total influence $D$, the [exact learner](stability/) uses parity stability to limit the sets of queries in its search. The paper gives matching conditional time exponents in a growing range. The local problem permits a larger influence deficit. [Lean](barrier/lean/StabilityAcceptance.lean) checks the finite algorithms and parts of the transfer.
+
+## Uniform proper learning with few relevant variables
+
+[Paper](few-inputs/few.pdf) · [LaTeX](few-inputs/few.tex) · [arXiv source](few-inputs/few.tar.gz) · [Checks](few-inputs/code/) · [Verification and contributions](few-inputs/verification.md)
+
+For targets of depth at most $D$ on $Dh$ relevant bits, [Theorem 1.2](few-inputs/) gives the matching time exponent $\min\{tw^2,D\log h\}$ in its stated range. The hidden terms have width at most $w$, with at most $t$ matches per input. Even if $h$ tends to infinity arbitrarily slowly, the lower bounds allow every relevant bit to have influence close to the maximum possible average. They also apply to finding a short approximate certificate at a random anchor. [Lean](barrier/lean/PoolAcceptance.lean) verifies finite parts of the shared parity construction and the influence estimate.
+
+## Learning decision trees from overlapping terms
+
+[Paper](bounded-overlap/overlap.pdf) · [LaTeX](bounded-overlap/overlap.tex) · [arXiv source](bounded-overlap/overlap.tar.gz) · [Code](bounded-overlap/code/) · [Verification and contributions](bounded-overlap/verification.md)
+
+Suppose at most $t$ terms of width $w$ hold at each input. Even with the terms and their Boolean readout hidden, a learner can return an exact tree in $2^{O(tw^2)}\operatorname{poly}(n+1)$ time. The paper gives the leading constant $e/4$ for a specific splitting strategy as $w$ grows. The [Lean statement](barrier/lean/OverlapAcceptance.lean) checks the optimized finite depth bound, a randomized membership-query learner, and a sharp count for overlapping rules with an exceptional set.
+
+For balanced targets of depth at most $D$, $n=s=2^D$, the exponent is conditionally optimal in the [stated range](bounded-overlap/). The lower bound permits a supplied disjunction or parity formula, all three algebraic expansions and every prime certificate through width $\lfloor D/\lceil\log w\rceil\rfloor$. The parity construction permits DNF or CNF output as well as trees and graph partitions. Theorem 7.1 gives a separate unconditional output-size example without a small-tree promise.
+
+## Short certificates and the cost of learning balanced decision trees
+
+[Paper](normal/normal.pdf) · [Standalone LaTeX](normal/normal.tex) · [arXiv source](normal/normal.tar.gz) · [Code and checks](normal/code/) · [Verification and contributions](normal/verification.md)
+
+**Unconditional bounds.** For binary degree $a$, at most $(a+2)^t$ inclusion-minimal forcing patterns have width at most $t$, counting both labels. The [listing algorithm](normal/code/weighted.py) takes $(a+3)^t\operatorname{poly}(n,M)$ time from $M$ binary monomials. At $t=a$ the maximum is within a constant factor of $a^a$. For depth $d$ we determine the exact maximum for any pair of pin weights. This gives a [correction to a simultaneous explanation bound](normal/verification.md#one-input-versus-all-inputs) and separates it from the maximum at a single input.
+
+**Learning consequences.** The [new paper](normal/) separates two output requirements for hidden unambiguous formulas. Exact DNF learning takes $2^{O(w\log(w+1))}\operatorname{poly}(n)$ time at width $w$, while the corresponding tree upper bound has exponent $O(w^2)$. Under the randomized grid-clique hypothesis the exponents are optimal in the stated regimes, even for approximation. The tree obstruction holds with the formula, three algebraic expansions and all short prime certificates supplied. A [separate formal theorem](barrier/lean/PredicateAcceptance.lean) covers large predicates, the simultaneous guarantee over all accurate output trees and two attempts on a single public oracle.
+
+These are unrefereed results. The [Linux replay](https://github.com/nazeeh111/open-mathematics/actions/runs/49987949208/job/154084424900) checks the finite results. The [verification record](normal/verification.md#formal-verification) distinguishes them from the bit-cost analyses and asymptotic hypotheses.
+
+## Width threshold
 
 **A sharp width threshold for uniform proper learning** (unrefereed author claim)
 
@@ -167,7 +236,7 @@ A [projection study](diagonal-projections.pdf) ([LaTeX](diagonal-projections.tex
 
 Fitting each table separately loses the guarantee. A hidden permutation of the addressing function makes polynomially many fixed-budget tests accept even when every tree at that budget fails the global error threshold. The proof applies to arbitrary prechosen signed identifications at inverse-polynomial accuracy, and gives a constant-error example for independent uniform colorings. It leaves algorithms that combine information across tables unrestricted.
 
-[Panel acquisition and candidate checks](code/diagonal_panels.py) · [Reproduction tests](code/test_diagonal_panels.py) · [Lean certificate](lean/DiagonalPanels.lean). The tests include all 51,104 signed panels in the stated small cases. Lean proves the shallow-leaf and aggregate error counts under explicit finite hypotheses. The matching and perfect-hash arguments are proved on paper.
+[Panel acquisition and candidate checks](code/diagonal_panels.py) · [Reproduction tests](code/test_diagonal_panels.py) · [Lean certificate](lean/DiagonalPanels.lean). The tests include all 51,104 signed panels in the stated small cases. Lean checks the shallow-leaf and aggregate error counts under explicit finite hypotheses. The matching and perfect-hash arguments are proved on paper.
 
 ## A limit on converting Fourier expansions to ordinary trees
 

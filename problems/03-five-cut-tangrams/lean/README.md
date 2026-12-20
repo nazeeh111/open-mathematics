@@ -12,7 +12,7 @@ Use Lean 4.19.0, pinned in [lean-toolchain](lean-toolchain), Python 3 and the Le
 python3 replay.py ExactAudit Sharpness
 ```
 
-The driver calls `lean` or, where configured, `nstack-extra lean`. It builds the local import graph from source, writes object files and logs to `build/replay/`, and prints the final axiom audits. A full build of this formalization has not yet been independently reproduced. Set `--jobs 1` to run one Lean process at a time. The full certificate build is computationally substantial. The [C++ and Python replay](../verify.sh) gives a faster independent check.
+The driver calls `lean` or, where configured, `nstack-extra lean`. It builds the local import graph from source, writes object files and logs to `build/replay/`, and prints the final axiom audits. A full build of this formalization has not yet been independently reproduced. Set `--jobs 1` to run one Lean process at a time. The full certificate build is computationally substantial. The [C++ and Python replay](../verify.sh) gives a faster separate check (by the author).
 
 The author's build reported the following axiom dependencies; this output has not yet been independently reproduced.
 

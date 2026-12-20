@@ -1,0 +1,1174 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage{microtype}
+\hypersetup{pdftitle={Splitting on high-degree monomials in decision trees},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Sharp leaf bounds for splitting on high-degree monomials under uniform inputs},
+ pdfkeywords={decision trees, polynomial degree, uniform distribution, weak prediction}}
+\setlength{\textwidth}{33pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\arc}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\xor}{\mathbin{\oplus}}
+\newcommand{\adv}{\operatorname{adv}}
+\newcommand{\Nae}{\operatorname{NAE}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\calL}{\mathcal L}
+\title[Splitting on high-degree monomials]{Splitting on high-degree monomials in decision trees}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q17, 68Q32, 68W20}
+\keywords{Decision trees, polynomial degree, uniform distribution, weak prediction}
+
+\begin{document}
+\begin{abstract}
+How large a decision tree do we need if each split must use a variable
+from a high-degree monomial? At a node we may choose any field, take
+the multilinear polynomial of the restricted target, and use any
+variable in a monomial of degree at least a $1/H$ fraction of its
+degree. For targets of depth at most $D$ on $n\ge D$ bits, the worst
+case logarithm of the minimum number of leaves is
+$\Theta(\min\{n,D(1+\log_H D)\})$ for integer $H\ge2$.
+The upper bound gives exact prediction. The lower bound holds for
+constant uniform error below one half, even for balanced targets,
+with full information and up to $\lambda D$ arbitrary splits per
+path for any fixed $\lambda<1$. With $0<\lambda<1$, we also
+determine this logarithm for advantage $2^{-u}$, uniformly for
+integers $1\le u\le D/2$. The logarithm inside the bound changes to
+$\log_H(D/u)$. For the upper bound we simulate a realizing tree while
+preserving only its high coefficients. For the lower bound we reuse
+the same input bits in several groups. Knowing the addresses makes
+one group suffice for locating all possible successes. The degree
+condition forces the tree to test many groups before it can read
+their addresses.
+\end{abstract}
+\maketitle
+
+\section{The price of a restriction on splits}
+
+Consider a Boolean target $f$ on $n$ bits. A tree predicting $f$
+asks for one input bit at a time and returns a bit at a leaf.
+Write $D(f)$ for the least possible depth of an exact tree.
+We measure the size of a tree by its number of leaves. Every
+probability on inputs is uniform. Write
+\[
+ \adv(T,f)=\Pr[T(X)=f(X)]-\tfrac12.
+\]
+Logs are to base two unless indicated otherwise, and $[m]=\{1,\ldots,m\}$.
+
+At each reachable node let $g$ be the restriction of $f$ obtained by
+fixing the input bits asked so far. For a field $K$ let
+\[
+ g(x)=\sum_{S} c_{K,S}\prod_{j\in S}x_j,\qquad
+ d_K(g)=\max\bigl(\{0\}\cup\{|S|:c_{K,S}\ne0\}\bigr)
+\]
+be its unique multilinear representation and degree over $K$. The
+bits are $0,1$. Say a split on $i$ is \emph{allowed} at factor $H$
+if, for some field $K$, there is a set $S\ni i$ with
+\begin{equation}\label{eq:rule}
+ c_{K,S}\ne0,\qquad H|S|\ge d_K(g).
+\end{equation}
+We call any other split an exception. In particular the field and
+the monomial may vary even between consecutive queries. Degree
+and maximum degree among terms containing $i$ are unchanged by
+invertible affine recodings of the individual coordinates and of
+the output. Indeed, substitution cannot increase either maximum for
+nonconstant terms, and the inverse substitution gives the reverse
+inequality. Over the reals this includes using the Walsh expansion
+of a sign function. We always apply the rule to the \emph{target},
+including when the tree only approximates it.
+
+For fixed $0\le\lambda<1$, let $\calL_\lambda(n,D,H,u)$ be the
+maximum, over all $f$ with $D(f)\le D$, of the minimum number
+of leaves of a tree $T$ with $\adv(T,f)\ge 2^{-u}$ and at most
+$\floor{\lambda D}$ exceptions on every reachable path. This is
+a representation question. A tree builder may know the entire
+target, a realizing tree, or both. For $n\ge D$, put
+\[
+       W(n,D,H,u)=\min\{n,D(1+\log_H(D/u))\}.
+\]
+
+\begin{theorem}\label{thm:main}
+Fix $0<\zeta<1$. For $0<\lambda<1$, uniformly over integers
+$n\ge D$, $H\ge2$, $1\le u\le\zeta D$, as $D$ grows,
+\[
+     \log\calL_\lambda(n,D,H,u)
+                 =\Theta_{\lambda,\zeta}\bigl(W(n,D,H,u)\bigr).
+\]
+For $\lambda=0$ the same lower bound holds. With no exceptions,
+exact computation always uses at most
+\[
+       2^{\min\{n,D(1+\floor{\log_H D})\}}
+\]
+leaves. In particular, for any fixed $0<\alpha<1$, for all
+$1\le u\le D^\alpha$ and all $0\le\lambda<1$ fixed, the sharp
+order of the logarithm is $\min\{n,D(1+\log_H D)\}$.
+
+All lower bounds hold on balanced targets. More precisely there are
+such targets for which \emph{every} predicting tree of advantage at
+least $\nu=2^{-u}$ has probability at least $2\nu-o(\nu)$ of making
+$\Omega_{\lambda,\zeta}(W)$ distinct tests or more than $\lambda D$
+exceptions. The little-oh is uniform in the parameters above.
+\end{theorem}
+
+The lower bound also applies to $H=1$ by using $H=2$ in its
+construction. For constant advantage and constant $H\ge2$,
+even $n=\Theta(D\log D)$ is enough to force
+$2^{\Omega(D\log D)}$ leaves. Writing $s=2^D$, these targets have
+ordinary trees with at most $s$ leaves. They rule out any
+polynomial-time method required to \emph{return} a tree following
+the rule, even with a fixed fraction of exceptional tests. The
+learner's membership queries during training can be completely
+arbitrary. The conclusion concerns the explicit output on a
+successful run.
+
+\paragraph{Relation to proper learning.}
+Blanc, Lange, Qiao and Tan~\cite{blqt} ask for a proper learner
+with membership queries and allow the output to have more leaves
+than the target. Wang~\cite[Theorem~1.1 and Appendix~B]{wang}
+gives a conditional barrier for general output trees and proves
+separate bounds for influence-based splits. The obstruction here is
+unconditional and restricted to~\eqref{eq:rule}. At the dimension
+$n=\Theta(D\log D)$ arbitrary depth-$D$ trees can even be learned
+to error $2^{-D}$ in time $2^{O(D\log\log D)}$ by fitting over
+partial assignments of size at most $D$
+\cite[Lemma~F.2]{wang}. Our lower bound would be false for such
+unrestricted outputs. Our hard targets also admit simple
+approximations if one first changes the target on a rare set and
+applies the degree rule to the changed function.
+
+\paragraph{Earlier split rules.}
+Blanc, Lange and Tan~\cite{blt} studied limitations of
+top-down induction. A classical deterministic query algorithm of
+Midrijanis~\cite[p.~3]{mid} takes a maximum-degree monomial and
+queries its variables as a batch. In~\eqref{eq:rule} we recompute
+eligibility after every answer. The remaining variables of a batch
+need not stay eligible. Our theorem concerns this individual test
+condition only. A four-bit example for $H=1$ over $\FF_2$ in
+\cite[Section~2]{back} gives a gap of ten versus nine leaves.
+The analysis here allows slack in the degree, changes of field,
+exceptions, and error simultaneously.
+
+\paragraph{Idea of the proof.}
+Successive layers have geometrically decreasing degrees.
+Each can be made decisive on a suitable completion of the tested
+bits. Until the tree makes enough tests to prevent this, the
+address of the next layer occurs only in terms of too low a degree
+to be used. A small tree might hope to ignore the layers,
+since they almost never change the answer. We arrange that
+predicting the usual answer requires reading nearly all the bits
+that carry the addresses. Even very weak advantage then forces
+substantial testing on a corresponding fraction of inputs.
+
+The main difficulty is that all these layers must admit one
+ordinary depth-$D$ tree. We give them nested families of groups,
+selected by the addresses. When the addresses are known, reading
+one group in the smallest family identifies the only candidate
+worth checking in all larger families. Before each address is
+known, most witnesses for work done in a family fall outside its
+selected child. Using a different set of coordinates for every
+group would require many more than $D\log D$ input bits. Instead
+we give each group a view of a common array. Two views agree
+rarely enough for the work on distinct groups to add up to within
+a constant factor.
+
+\subsection{A small example uniform over fields}\label{sec:small}
+The following gap persists even if the field can change.
+Take four disjoint groups of $m$ variables, let $z_j$ be the AND
+of group $j$ for $0\le j<4$, and use two further bits to select
+an index $a$. Consider the Boolean function
+\begin{equation}\label{eq:toy}
+               1-z_a+z_0z_1z_2z_3 .
+\end{equation}
+The two terms $1-z_a$ and $z_0z_1z_2z_3$ have disjoint
+supports. Reading the address, then the selected group, then
+the remaining groups only if the selected group passes, uses
+$4(4m+1)$ leaves.
+
+\begin{proposition}\label{prop:small}
+For $m\ge3$, every exact tree following~\eqref{eq:rule} with
+$H=2$ and no exceptions for~\eqref{eq:toy} uses at least
+\[
+          1+\sum_{j=0}^{2m-5}(3m-j+1)
+\]
+leaves, even with changes of field. At $m=6$ this gives
+at least $125$ leaves versus the $100$ above.
+\end{proposition}
+\begin{proof}
+Follow the path answering one to all tests, after removing
+repetitions. With $j<2m-4$ data bits tested and no address bit
+yet tested, the product still has degree $4m-j>2(m+2)$.
+The other terms have degree at most $m+2$ over every field.
+The next test must therefore be a data bit. On its zero branch
+the product disappears and every untested variable of each
+of the three other groups is relevant, by selecting that group
+and setting its remaining bits to one except for the variable
+in question. At least $3m-j$ variables are relevant there.
+Each relevant variable needs a node, so this branch needs at least
+$3m-j+1$ leaves. These branches are disjoint and there is at
+least one further leaf.
+\end{proof}
+
+The example concerns exact labels. The product in~\eqref{eq:toy}
+can vanish after just one test. To make the cost persist on
+uniform inputs, we will need high degree to survive even after
+many queries on a typical path.
+
+\section{Simulation at successively lower degrees}\label{sec:sim}
+
+The following argument also applies to fixed $H=1$ if we decrease
+the degree one unit per phase. We use the term \emph{pin} for
+fixing an input coordinate to its observed value.
+
+\begin{lemma}\label{lem:phase}
+Fix a field and a positive integer $k$. If the target has a
+realizing tree of depth at most $D$ and degree $d\le Hk$, one
+can reduce its degree below $k$ on every path using at most $D$
+allowed tests per path.
+\end{lemma}
+\begin{proof}
+Simulate a realizing tree after eliminating repeated tests.
+At any time there are two functions on the remaining bits, the
+actual target and the function at the current node of the
+simulation. We require that their coefficients of degrees at
+least $k$ agree. Initially the functions are identical. Variables
+ignored by one of them can be included formally.
+
+End the phase as soon as the actual degree is less than $k$.
+Otherwise, at the next test $i$ in the simulation, if $i$ occurs
+in an actual term of degree at least $k$, ask for its value and
+follow the answer. The degree has not increased, so the split is
+allowed. Restricting both functions preserves the invariant since
+their difference has degree less than $k$. If $i$ occurs in no
+such term, take the zero child without asking. In this case
+setting $i$ to zero in the simulated function preserves all its
+coefficients of degree at least $k$, including the zero
+coefficients of terms containing $i$. Thus the invariant still
+holds, even though $i$ remains free in the target. The simulation
+cannot reach a constant leaf with actual degree at least $k$.
+\end{proof}
+
+\begin{proposition}\label{prop:upper}
+For $H\ge2$ and integers $t,r\ge0$ with $D<(r+1)H^t$, there is
+a tree of depth at most $Dt+r$ using only allowed tests except
+for a final subtree of depth at most $r$ on each path. For $r=0$
+the tree is exact. For $r\ge1$ it achieves advantage at least
+$2^{-r}$.
+\end{proposition}
+\begin{proof}
+Use the real field. While the degree $d$ exceeds $r$, run
+Lemma~\ref{lem:phase} with $k=\ceil{d/H}$. At the end the
+degree is at most $\floor{d/H}$. Restart from the original tree
+with just the actual pins imposed. In particular discard all
+choices made at skipped tests. The initial degree is at most
+$D$, by expanding the indicator of each positive leaf as a
+product of literals. Hence at most $t$ phases suffice.
+
+A constant target can be returned exactly. Otherwise take a
+maximum-degree monomial $S$ in the residual function $g$, of
+degree $m\le r$. Its coefficient $a$ is a nonzero integer by
+inclusion-exclusion. In the sign function $2g-1$, the correlation
+with $\prod_{i\in S}(2x_i-1)$ is $2a/2^m$, since no other
+monomial contains $S$. The better sign of this parity has
+advantage at least $2^{-m}$ and costs $m$ tests. These conditional
+guarantees average over the leaves of the first part of the tree.
+\end{proof}
+
+For $\lambda>0$ put $r=\min\{u,\floor{\lambda D}\}$.
+Then $r+1\ge\lambda u$, so $t=O_\lambda(1+\log_H(D/u))$
+suffices. With $r=0$ take $t=1+\floor{\log_H D}$.
+Omitting repeated tests gives depth at most $n$ as well.
+This proves the upper bounds. For $H=1$, using $k=d$ gives an
+exact upper bound of $D^2$ on depth. Each construction can be
+implemented given the realizing tree. At a prefix the expansions
+of all its leaf indicators use at most $4^D$ terms before they are
+combined, with integer coefficients of $O(D+1)$ bits. Thus for
+Proposition~\ref{prop:upper} the time is
+$\poly(n+1)2^{O(D+Dt+r)}$ using polynomial overhead for reading
+the parameters. One can cap $H$ at $D$ when $D\ge2$.
+
+\section{Bits that require many queries to predict}\label{sec:bits}
+
+We first give a way to use the same bits as hard-to-predict
+labels and as choices of one of several groups. Throughout the
+proof a prediction tree is fixed before the uniform input is
+drawn. Conditional on a path prefix, all unpinned bits are still
+independent and fair.
+
+\subsection{Sparse words and compositions}
+
+Fix constants $0<\kappa,\xi<1/8$. Let $B$ be sufficiently large
+and let $w$ be a sufficiently large constant times $\log B$,
+rounded to an integer. We will use words of $w$ raw bits.
+
+\begin{lemma}\label{lem:sparse}
+For $1\le N\le B$ there is a Boolean test of a word such that on
+every subcube with at least $\kappa w$ free bits its probability
+of success is in
+\[
+                  [\xi/(2N),2\xi/N].
+\]
+For fixed rational constants the table is constructible in
+polynomial time in $B$.
+\end{lemma}
+\begin{proof}
+Choose each entry independently with probability $\xi/N$ of
+one. For a subcube of size $m$, the multiplicative Chernoff bounds
+give failure probability at most $2\exp(-m\xi/(12N))$. There
+are at most $3^w$ subcubes and $2^{\kappa w}\ge B^3$ for a
+sufficiently large constant. The expected number of failures
+is less than one. Set entries in a fixed order to keep the
+conditional expectation from increasing. For each subcube
+we sum a binomial tail with parameters given by the remaining
+entries and the already fixed count. These are rational
+computations with polynomial bit lengths since $2^w$ is
+polynomial in $B$. Take the sum of both tails when appropriate.
+\end{proof}
+
+A block consists of $N$ such independent words. On their test
+bits run a Boolean function $b_N$ which is zero at the all-zero
+vector and one at each vector of weight one. Our main choice is
+the complete ternary not-all-equal tree on $N=3^t$ inputs.
+Writing $\rho=\log_3 2$, we have
+\[
+  \Nae(x,y,z)=x+y+z-xy-xz-yz,\qquad \deg(b_N)\le 2^t=N^\rho
+\]
+over every field. Both required values follow inductively.
+A block is \emph{active} if \emph{any} word test succeeds.
+Its output may still be zero. The probability of activity is
+at most $2\xi$.
+
+\begin{lemma}\label{lem:post}
+Fix $0<\theta<1$ and $0<\eta<1$. Put
+$\kappa=(1-\theta)/16$ and choose $\xi>0$ sufficiently small
+in terms of $\eta,\kappa$. Make $p$ disjoint arrays, each
+containing $T$ disjoint blocks as above. Let a tree inspect any
+of their raw coordinates and any independent bits, in any order.
+An array is \emph{unsaturated} at a prefix if fewer than
+$\theta TNw$ of its raw bits are pinned.
+
+Except with probability $(L+1)\exp(-\Omega(pT))$, at every
+visited prefix through depth $L$ fewer than $\eta p$
+unsaturated arrays fail the following property. At least
+$\kappa T$ of their block outputs have conditional means in
+$[c_1,1-c_1]$, where $c_1=\kappa\xi/4$. The property is
+determined by the pins in the array alone. All distinct block
+outputs are conditionally independent given a prefix.
+\end{lemma}
+\begin{proof}
+In an unsaturated array there are at least $4\kappa T$ blocks
+each with at least $\kappa N$ words having at least $\kappa w$
+unpinned positions. Indeed, if there were fewer, even allowing
+those blocks to be wholly free, the free fraction would be
+at most $4\kappa+\kappa+\kappa<1-\theta$.
+In any such block with conditional activity probability at
+most $1/2$, the output is zero with probability at least $1/2$.
+If $p_j$ are the conditional word probabilities, the probability
+of exactly one success is
+\[
+         \prod_j(1-p_j)\sum_j\frac{p_j}{1-p_j}
+                      \ \ge\ \tfrac12\sum_j p_j\ \ge\ c_1.
+\]
+Thus a failing unsaturated array has at least $\kappa T$ blocks
+with conditional activity probability above $1/2$.
+
+Stop at a fixed depth, keeping a terminal transcript if the tree
+has already stopped. On any transcript with at least $\eta p$
+failing unsaturated arrays the conditional expected number of
+active blocks in all arrays is at least $\eta\kappa pT/2$.
+Since this number is at most $pT$, the conditional probability
+of at least $\eta\kappa pT/4$ actual active blocks is at least
+$\eta\kappa/4$. Unconditionally the latter event has probability
+$\exp(-\Omega(pT))$ by independence and $2\xi<\eta\kappa/8$.
+Sum over the transcripts at this depth, weighted by their
+probabilities, and then over depths. There is no factor for the
+number of paths. Conditional independence follows from the
+product distribution on the unpinned positions.
+\end{proof}
+
+\subsection{Two uses of the same block outputs}
+
+The sign of the XOR of independent bits with means $p_j$ has
+absolute mean $\prod_j |1-2p_j|$. Thus every unsaturated
+array satisfying Lemma~\ref{lem:post} contributes a factor
+$\exp(-\Omega(T))$. For selecting a group we use a sum modulo
+a fixed integer $R\ge2$.
+
+\begin{lemma}\label{lem:cycle}
+Let $B_j$ be independent bits with means $p_j$. If
+$\sum_j p_j(1-p_j)>R^4$, no residue of $\sum_j B_j$ modulo
+$R$ has probability greater than $2/R$.
+\end{lemma}
+\begin{proof}
+Adding one bit of mean $p$ to a distribution $(a_i)$ on
+the cycle replaces $a_i$ by $(1-p)a_i+p a_{i-1}$. The maximum
+does not increase, and the sum of squares decreases by
+$p(1-p)\sum_i(a_i-a_{i-1})^2$. If the maximum exceeds $2/R$,
+some other mass is at most $1/R$, so telescoping along the cycle
+gives a difference of magnitude greater than $1/R^2$ on an edge.
+If the final maximum exceeded $2/R$, the total loss would exceed
+one, which is impossible.
+\end{proof}
+
+In particular $\kappa T c_1/2>R^4$ suffices for our good
+unsaturated arrays. We record a separate consequence of the
+prediction argument.
+
+\begin{proposition}\label{prop:cost}
+Suppose an $\ell$-input Boolean function vanishes at zero and
+is one on every unit vector, with real degree $d<\ell$.
+Put $\beta=\log_\ell d$. For every fixed $0<\theta_0<1$,
+$0<\alpha<1$ and all sufficiently large $n$, there are balanced
+functions on $n$ bits of degree at most
+\[
+          O\bigl(n^{\beta+\alpha(1-\beta)}
+                    (\log n)^{1-\beta}\bigr)
+\]
+over every field, such that a tree making fewer than $\theta_0 n$
+distinct queries on every path has advantage less than
+$2^{-n^\alpha}$. In fact any tree of advantage $\nu\ge2^{-n^\alpha}$
+makes at least $\theta_0 n$ distinct queries on a fraction
+$2\nu-o(\nu)$ or more of its inputs.
+\end{proposition}
+
+\begin{proof}
+Use one array with $T=\ceil{C n^\alpha}$ blocks, for a sufficiently
+large fixed $C$. For its block map take a complete composition
+of the given function. We explain the rounding to avoid losing
+a fixed fraction of the coordinates. Let $w_0$ be a sufficiently
+large integer multiple of $\ceil{\log n}$ and let $N=\ell^t$
+be maximal with $TNw_0\le n-1$. Set
+$w=\floor{(n-1)/(TN)}$, so $w_0\le w<\ell w_0$ and
+$TNw=(1-o(1))n$. Lemma~\ref{lem:sparse} applies with $B=n$.
+Take the XOR of all block outputs and one fresh bit, ignoring
+surplus bits. This is balanced. Multilinear coefficients of a
+Boolean function are integers, so the upper degree bound for
+the given function holds in every field. The total degree is at
+most $1+Tw d^t$, which gives the stated estimate.
+
+Apply Lemma~\ref{lem:post} with $p=1$, $\eta=1/2$ and
+$\theta_0<\theta<1$. Prune repeated tests. On any terminal
+transcript with fewer than $\theta_0 n$ queries, outside the
+exceptional event, the conditional sign has absolute mean at most
+$(1-2c_1)^{\kappa T}$. Averaging, twice the advantage is at most
+the mass of longer paths plus $(n+1)\exp(-\Omega(T))$.
+Taking $C$ large enough gives the result.
+\end{proof}
+
+In particular one may take $\beta=\log_6 3$ by the six-input
+function of Kushilevitz \cite[Example~6.3.2]{hkp}. For the
+remaining sections the ternary function suffices.
+
+\section{Degree after partial assignments}\label{sec:guard}
+
+We next give the functions that will be used at different degree
+scales. For this purpose replace the sparse tests by ordinary
+thresholds. Call a word \emph{high} if at least $7/8$ of its
+bits are one. A uniform word is high with probability at most
+$\exp(-c_2 w)$ for an absolute $c_2>0$ by the binomial tail
+bound. In a block of $N=3^t$ words, apply the height-$t$ ternary
+tree to the high-word indicators. In this section activity
+means that the block has a high word. A collection of $T$
+disjoint blocks gives a function $G$ by testing whether at
+least $\ceil{3T/4}$ of their outputs are one.
+
+\begin{lemma}\label{lem:robust}
+Write $d=Tw2^t$. The degree of $G$ is at most $d$ in every
+field. Suppose that at an input $x$ fewer than $T/32$ blocks
+are active. After fixing at most $TNw/2048$ bits at their
+values in $x$, the degree of the restriction is at least
+$c_*d$ in every field, for an absolute $c_*>0$ and sufficiently
+large $T$.
+\end{lemma}
+\begin{proof}
+The upper bound follows by composition. Fix a field. To
+certify the lower bound we may impose additional pins, since
+no restriction increases degree.
+
+In an inactive block with at most $Nw/64$ pins, at least
+$3N/4$ words have at most $w/16$ pins each. In each of these
+words let $b$ be the number of pinned ones. Leave
+$\ceil{7w/8}-b$ free positions and fix every other free
+position to zero. There are enough positions since at most
+$w/16$ zeros were fixed. The threshold becomes an AND of at
+least $w/2$ bits. In every other word restore the remaining bits
+of $x$, making its indicator zero.
+
+All subtrees now vanish at the zero assignment to the remaining
+bits. At a ternary node the degree is at least two thirds the
+sum of the child degrees. Indeed, if at least two children are
+nonconstant, multiply a highest-degree monomial of each of the
+two of largest degree. The product has a nonzero coefficient
+from their pair term, even in characteristic two. All other
+terms miss the variables of one of the children. If there is
+only one nonconstant child, the node returns it. Thus the
+degree of this block after our extra pins is at least
+\[
+       (2/3)^t(3N/4)(w/2)=(3/8)w2^t.
+\]
+Each such block still attains both outputs.
+
+At most $T/32$ blocks have more than $Nw/64$ pins. Thus at
+least $15T/16$ blocks meet the preceding conditions. Fix all
+other blocks at $x$, contributing $b'$ ones. Of the good blocks
+retain $\ceil{3T/4}-b'$ and set the rest to output zero.
+For large $T$ the number retained lies between $T/2$ and
+$15T/16$. The result is the AND of the retained block maps.
+Degrees add under products of nonzero polynomials on disjoint
+variables. This proves the claim, for example with $c_*=1/8$.
+\end{proof}
+
+\section{How to share the data}\label{sec:data}
+
+We will use many groups of the same dimensions and need to test
+a specified row much more cheaply than reading a group. The
+comparison of ranks below uses the method of Pabbaraju~\cite{pab}.
+Related tests appear in~\cite[Section~4]{cert} and
+\cite[Section~5]{over}. Here we can afford a larger cost per
+row. Using lines in an affine plane gives elementary deterministic
+orders, and a separate construction with field projections allows
+the groups themselves to overlap.
+
+\subsection{One group}
+Let $a$ be a power of four and use an array of $a$ rows each
+containing $a$ words of length $w$. A row is eligible if at least
+half its words are high. For row $s$ and each rival row $r\ne s$
+fix a permutation $\pi_{sr}$ of the word positions in $s$.
+For eligible $s$ let $t_{sr}$ be the first rank of a high word in
+this order, starting at one. Row $s$ \emph{passes} if it is
+eligible and for each $r\ne s$ there is no high word among the
+first $t_{sr}$ positions of row $r$ in order $\pi_{rs}$.
+
+\begin{lemma}\label{lem:rank}
+At most one row passes. There are explicit permutations for
+which testing any specified row uses $O(a^{3/2} w)$ bit queries.
+If all other rows have no high words and fewer than $aw/64$
+bits in row $s$ are pinned, setting every free bit there to one
+makes $s$ pass.
+\end{lemma}
+\begin{proof}
+If two rows passed, each would have a strictly earlier first
+rank than the other in the comparisons of that pair. For the
+cost bound let $l=\sqrt a$ and identify the positions with
+$\FF_l^2$. For each fixed $s$, assign distinct nonvertical lines
+to the $a-1$ rivals and put the assigned line first in the
+corresponding order. Complete the orders arbitrarily.
+
+Every set of at least $a/2$ positions is missed by at most
+$4l$ of the $a$ nonvertical lines. For a uniform line $y=mx+b$,
+the number of points of the set on the line has expectation at
+least $l/2$ and variance at most $l$. Each point has probability
+$1/l$ and two distinct points have joint probability at most
+$1/l^2$. Chebyshev's inequality gives the bound. Hence for an
+eligible row the sum of first ranks is at most $al+4la$.
+Reading the whole row and all indicated rival words suffices.
+For the last assertion every word failing after filling costs
+more than $w/8$ pinned zeros, so fewer than $a/8$ words fail.
+\end{proof}
+
+\subsection{Several views of the same coordinates}
+
+Fix $q\ge1$ and let $Q$ be the least power of two at least $q$.
+For $m\le a$ and $Q\le a$ we use $m$ views per array. The
+physical storage for \emph{one row} has $aQ$ words, indexed by
+$\FF_a\times\FF_2^{\log Q}$. Fix a surjective binary linear
+projection $\pi:\FF_a\to\FF_2^{\log Q}$. Index views by $m$
+distinct field elements. In view $j$ the positions of every row
+are the words
+\[
+               (x,\pi(jx)),\qquad x\in\FF_a.
+\]
+Each view is a group as above. For $j\ne k$ exactly $a/Q$
+positions agree since multiplication by $j-k$ is invertible.
+This includes $Q=1$ when we will charge at most one view per
+row. Both finite fields here and in Lemma~\ref{lem:rank} can
+be constructed in polynomial time in $a$, for example by trial
+of binary irreducible polynomials and trial division.
+
+\begin{lemma}\label{lem:row}
+Fix one row and $r\le q$ distinct views. If in each of them at
+least $aw/64$ bits of the row are pinned, then at least $raw/8192$
+distinct physical bits of the row are pinned.
+\end{lemma}
+\begin{proof}
+Let $m_x$ be the multiplicity of a pinned bit $x$ among the
+views. We have
+\[
+ \sum_x m_x\ge raw/64,\qquad
+ \sum_x m_x^2\le raw+r(r-1)aw/Q\le 2raw.
+\]
+Cauchy--Schwarz gives the result, which is trivial for $r=0$.
+\end{proof}
+
+\section{The target}\label{sec:target}
+
+We now prove the lower bound in Theorem~\ref{thm:main}.
+Here and below a choice of constants may depend on $\lambda$
+and $\zeta$, but never on $H,n,D,u$. Choose rational constants
+\[
+    0<\tau<\theta<1,\quad 0<\mu<1,\quad 0<\eta<1/100
+\]
+so that
+\begin{equation}\label{eq:slack}
+  \theta-\tau>2\eta,\qquad
+  \mu(\theta+\tau-1-20\eta)>\lambda.
+\end{equation}
+This is possible by taking $\theta,\tau,\mu$ close enough to one
+before choosing $\eta$. Take rational $\delta>0$ with
+$\mu+2\delta<1$. Choose an integer $R\ge2$ so large that
+$2(4/R)^\eta<1/2$. The address alphabet will always have
+exactly $R$ letters.
+
+\subsection{Scales}
+Use $p$ copies and $q$ stages indexed by $h\in[p]$ and
+$i=0,\ldots,q-1$. Let
+\[
+ \begin{split}
+   p&=\ceil{\sqrt{Du}},\qquad B=D/p,\qquad
+   k=\ceil{\log_{3/2}(C_0 H)},\\
+   q&=\floor{c\,\min\{\log B/(k+\ceil{\log R}),\,n/D\}},
+       \qquad m=R^q.
+ \end{split}
+\]
+Here $C_0$ is a fixed integer greater than $10/c_*$ in
+Lemma~\ref{lem:robust}, and $c>0$ is a sufficiently small
+rational constant. We have
+\begin{equation}\label{eq:pb}
+  p\ge\sqrt D,\qquad p\ge Bu,\qquad
+  B\le\sqrt{D/u}\le 2B,\qquad D\ge B^2 u.
+\end{equation}
+For $q=0$, $W=O(D)$. Indeed $k+\ceil{\log R}=\Theta(\log H)$
+and $\log(D/u)$ differs from $2\log B$ by at most two.
+In that case use parity on $D$ bits. Any leaf missing one of
+these bits has zero conditional advantage. Thus at least
+$2\nu$ of the mass must read all $D$, giving at least
+$2^{D-u+1}$ leaves. Here $D-u\ge(1-\zeta)D$.
+
+Henceforth $q\ge1$. Then $Dq=\Theta(W)$, with constants
+allowed to depend on $c$. Choosing $c$ small ensures
+\begin{equation}\label{eq:small}
+ q\le\log B,\qquad m\le B^{1/100},\qquad H\le B^{1/100},
+       \qquad 3^{kq}\le B^{1/25}.
+\end{equation}
+It also ensures $B\ge B_0$ for any needed constant $B_0$.
+We choose $c$ last. All estimates in $B$ will hold for all
+$B\ge B_0$, using only~\eqref{eq:small}, independently of
+the final choice of $c$. In particular $o(1)$ in a size
+estimate in terms of $B$ denotes a quantity tending to zero as
+$B$ increases. We do not require that $B$ tend to infinity
+along every sequence of parameters.
+
+Use $w=C\ceil{\log B}$ with $C$ a sufficiently large fixed
+integer for Lemma~\ref{lem:sparse} and all high-word tail
+estimates below. Use the constants $\kappa,\xi$ chosen in
+Lemma~\ref{lem:post} for $\theta,\eta$.
+
+\subsection{Controls and output blocks}
+Allocate to each $(h,i)$ one array $Y_{hi}$ of $T$ blocks
+using the sparse tests of Lemma~\ref{lem:sparse} followed by
+the ternary map. Here $N$ is the largest power of three at most
+$\sqrt B$ and
+\[
+    T=\floor{\frac{\mu B}{qNw}},\qquad A=TNw.
+\]
+Thus each array has $A$ raw bits,
+$pqA=(\mu-o(1))D$, and $T$ tends to infinity with $B$.
+Write $J_{hi}$ for the sum modulo $R$ of the $T$ outputs in
+this array, and $Z$ for the XOR of all $pqT$ block outputs.
+The same physical bits supply both the addresses and $Z$.
+Any function of the $pqT$ block outputs has degree at most
+\begin{equation}\label{eq:control}
+    pqT w N^\rho=O(D B^{-(1-\rho)/2})
+\end{equation}
+over each field. Expand the function as a multilinear polynomial
+in the block outputs and substitute their representations.
+
+At each stage $i$ use one function $G_i$ of Section~\ref{sec:guard},
+shared by the copies, with
+\[
+ N_i=3^{ki},\qquad T_i=\floor{\frac{\delta D}{N_i w}},\qquad
+ d_i=T_i w2^{ki}.
+\]
+It uses at most $\delta D$ bits and has degree at most $d_i$.
+Uniformly in $i$,
+\begin{equation}\label{eq:levels}
+ d_i=(\delta-o(1))D(2/3)^{ki},\quad
+ d_i\ge(\delta/2)D B^{-1/25},\quad
+ d_{i+1}\le\frac{2d_i}{C_0 H}
+\end{equation}
+when the indicated indices exist. These follow from
+$N_i\le B^{1/25}$ and $D=pB$. In particular $T_i\ge p$
+for $B$ large enough.
+
+\subsection{Groups and marks}
+In each copy, build the $m$ views of Section~\ref{sec:data}.
+Take the largest power of four $a$ with $a^2 w\le\delta B$,
+so that
+\begin{equation}\label{eq:storage}
+    \delta B/16<a^2 w\le\delta B,\qquad m,Q\le a.
+\end{equation}
+At each stage in each copy, give each of its $a$ rows a private
+\emph{mark} consisting of $aw$ further bits. The mark is high
+if at least $7/8$ of these bits are one. Except for the reuse of
+coordinates explicitly described, all arrays, output functions,
+marks and the single additional bit $v$ below use disjoint inputs.
+
+Set $S_{h0}=[m]$. Given $S_{hi}$, partition it in its public
+order into $R$ equal parts, numbered from zero. Let $S_{h,i+1}$
+be the part numbered $J_{hi}$. Then $S_{hq}$ is a singleton.
+Define the following predicates.
+\begin{itemize}
+\item $E_{hi}$ holds if some row of copy $h$ has a high mark
+for stage $i$ and passes in every view in $S_{hi}$.
+\item $L_i$ holds if at least $\ceil{\eta p}$ copies satisfy
+$E_{hi}$.
+\end{itemize}
+Let $F$ return $G_i$ at the first stage with $L_i$ true,
+and $Z$ if no such stage exists. The target is
+\[
+                         f=v\xor F.
+\]
+The fresh bit $v$ makes the target balanced.
+
+\begin{lemma}\label{lem:depth}
+The target fits the input budget $n$ and admits a decision tree
+of depth at most $D$. A description of the target and a procedure
+for choosing the next query of this tree can be constructed in
+polynomial time in $D$ and the parameter bit lengths.
+\end{lemma}
+\begin{proof}
+There are at most $1+\mu D+4\delta Dq$ physical bits, since
+$Q\le2q$. As $q\le cn/D$, they fit for $c$ sufficiently small.
+Pad by ignored coordinates. Read $v$ and all controls, thereby
+learning every $S_{hi}$ and $Z$. In each copy read the entire
+view in $S_{hq}$, at cost at most $\delta B$. By nesting, every
+row that can witness an $E_{hi}$ must pass in this view. It
+identifies at most one row. Check that row, if present, in every
+other view and inspect its marks. Lemma~\ref{lem:rank} bounds
+the additional cost per copy by
+\[
+                  O(ma^{3/2}w+qaw)=o(B).
+\]
+We now know the first successful stage if it exists. Read just
+its output block, at cost at most $\delta D$. Total depth is
+at most $1+(\mu+2\delta+o(1))D\le D$.
+All operations have the claimed construction cost by the explicit
+orders, the projections and Lemma~\ref{lem:sparse}. The floors
+in the parameters can be taken by integer comparisons of powers,
+using the rational constants. One can first cap $H$ at $D$.
+We construct a procedure for evaluating the tree. Listing every
+leaf may of course require exponential time.
+\end{proof}
+
+\subsection{Which tests can be allowed?}
+A copy is \emph{regular} at an input if no word in its physical
+group storage is high and none of its marks is high. An input is
+\emph{regular} if at most $\eta p/4$ copies fail this condition
+and, in every $G_i$, fewer than $T_i/32$ blocks are active.
+Every regular input has $f=v\xor Z$.
+
+\begin{lemma}\label{lem:usual}
+The probability of an irregular input is at most
+$(q+1)\exp(-\Omega(p))$.
+\end{lemma}
+\begin{proof}
+The union bound in a single copy is at most
+$a^2 Q e^{-c_2 w}+qa e^{-c_2 aw}=o(1)$, using the same
+binomial tail for marks. Copies use disjoint data. For $G_i$
+the activity probability per block is at most
+$N_i e^{-c_2 w}=o(1)$, and its blocks are independent. Taking
+$C$ sufficiently large in $w$ and applying binomial tails to
+both counts proves the bound since $T_i\ge p$.
+\end{proof}
+
+\begin{lemma}\label{lem:low}
+Every monomial containing a control bit of stage $i$ has degree
+strictly less than $c_*d_i/H$, in every field and under every
+pinning.
+\end{lemma}
+\begin{proof}
+For fixed control outputs, the predicate $E_{hj}$ is a sum over
+rows of products of one mark test and $|S_{hj}|$ passing tests.
+At most one summand is one, by Lemma~\ref{lem:rank}, so the
+sum is valid over every field. Each passing test has degree
+$O(a^{3/2}w)$ by its decision tree bound. The mark adds at most
+$aw$. Overlap of variables does not increase the sum-of-degrees
+bound. Thus every Boolean function of the $pq$ predicates, the
+control outputs and $v$ has degree at most
+\begin{equation}\label{eq:smallterms}
+ b=1+pqT w N^\rho+O(pqm a^{3/2}w)=O(D B^{-3/25}).
+\end{equation}
+Indeed, sum over choices of the control outputs, multiplying
+each fixed choice formula by its indicator on the block outputs,
+and use~\eqref{eq:control}. With addresses fixed, expand in
+the $pq$ predicate values and $v$. This argument concerns degree
+only, regardless of the number of summands.
+
+Put $P_j=L_j\prod_{\ell<j}(1-L_\ell)$ and
+$P_*=\prod_\ell(1-L_\ell)$. The identity
+\[
+         f=v+(1-2v)\left(\sum_j P_jG_j+P_* Z\right)
+\]
+holds on the cube in every field. For $j\le i$, $P_j$ uses
+only controls at stages strictly before $i$, since $S_{hj}$
+depends only on stages before $j$. Thus a monomial using a
+stage-$i$ control has degree at most $b+\max_{j>i}d_j$, with
+empty maximum zero. By~\eqref{eq:small} and~\eqref{eq:levels},
+$bH/d_i=O(B^{-7/100})$. The choice of $C_0$ gives the strict
+bound. Fixing variables cannot introduce the specified variable
+into a term that did not contain it, nor increase a term's degree.
+\end{proof}
+
+\section{What the output tree must read}\label{sec:reading}
+
+Fix an arbitrary predicting tree. Redundant tests can be removed
+by following the known answer. This preserves the distinct tests
+and can only decrease the number of exceptions per input. If
+there are dummy bits, fix all of them for now and remove their
+tests as well. This does not change eligibility on the other
+variables, and we will average over the dummy bits at the end.
+The depth to consider is therefore $O(Dq)$.
+
+\subsection{Two ways to remove a high degree}
+
+Follow the tree on an input $x$. At a prefix say that copy $h$
+has a \emph{view hit} at stage $i$ if at least $a/4$ rows each
+have at least $aw/64$ pinned bits in \emph{some} view in
+$S_{hi}$. These sets of views are defined by the actual input
+$x$ even when its addresses have yet to be read. The witnessing
+view can differ from row to row. A \emph{mark hit} of $(h,i)$
+means at least $a/4$ rows each have at least $aw/64$ pins
+in their private mark for that stage.
+
+Define $t_i$ to be the first number of tests after which at
+least $\ceil{(1-4\eta)p}$ copies have a view hit at stage $i$,
+or $\infty$ if this never happens. Since the families are nested,
+\[
+                      t_0\le t_1\le\cdots\le t_{q-1}.
+\]
+Call stage $i$ \emph{paid} if on the \emph{whole} path at least
+$\eta p$ copies get a mark hit there, or if at least
+$\delta D/4096$ bits of $G_i$ are tested. Every paid stage costs
+$\Omega(D)$ distinct tests on data private to that stage. Indeed
+a mark hit costs at least $a^2w/256$, and~\eqref{eq:storage}
+applies. The definition of a paid stage is only for counting.
+It will never be used to condition an address distribution.
+
+\begin{lemma}\label{lem:force}
+If $x$ is regular and stage $i$ is unpaid, every test of a bit
+of a $Y_{hi}$ at a prefix of length strictly less than $t_i$
+is an exception.
+\end{lemma}
+\begin{proof}
+There are more than $4\eta p$ copies without a view hit.
+Discard all irregular copies and those with a mark hit. More than
+$\eta p$ remain. In each of them choose a row with fewer than
+$aw/64$ pins in every view in $S_{hi}$ and fewer than $aw/64$
+pins in its private mark for this stage. At most $a/4$ rows
+are lost to each condition.
+
+Fix $v$ and the controls at their values in $x$. In each chosen
+row set all free storage bits and all free bits of its stage-$i$
+mark to one. Keep other storage and marks at $x$. The mark
+becomes high. By Lemma~\ref{lem:rank} the row passes in every
+required view. Its rival rows still have no high words, and all
+the fillings in the same row agree on the shared coordinates.
+Thus $L_i$ holds. At earlier stages the original low marks
+of the regular copies have not been changed. Irregular copies
+alone cannot meet the threshold. The output is therefore $G_i$
+or its complement on the remaining bits of that block.
+Since $T_iN_iw\ge\delta D/2$, the number of pins there
+permits Lemma~\ref{lem:robust}. The original prefix thus has
+degree at least $c_*d_i$ over every field. Lemma~\ref{lem:low}
+excludes all the claimed tests.
+\end{proof}
+
+\subsection{Predicting the usual answer}
+Apply Lemma~\ref{lem:post} at each stage, with the actual tree
+as the observation procedure. Call a controller good at a
+prefix if its conditional block means meet that lemma's
+requirement. With probability at least
+$1-\poly(D)\exp(-\Omega(p))$, simultaneously at every visited
+prefix in each stage fewer than $\eta p$ unsaturated controllers
+are not good. We use $q\le\log B$ and the depth bound here.
+This probability statement concerns only ordinary histories.
+
+Let $C$ be the number of controller bits tested on the path.
+At a terminal transcript with $C<\tau pqA$, more than
+$(1-\tau/\theta)pq$ controllers are unsaturated. Unless the
+preceding posterior bound fails there, at least $\eta pq$ are
+also good by~\eqref{eq:slack}. The outputs forming $Z$ are
+conditionally independent. The absolute conditional sign mean
+of $v\xor Z$ is thus at most $(1-2c_1)^{\kappa T\eta pq}$.
+The bit $v$ is either fixed or independent and fair.
+
+The prediction is fixed at the leaf. By averaging and using
+Lemma~\ref{lem:usual} to replace $v\xor Z$ by the target,
+\begin{equation}\label{eq:corr}
+              2\adv(T_{\rm out},f)
+             \le \Pr[C\ge\tau pqA]+\poly(D)e^{-\Omega(p)},
+\end{equation}
+where $T_{\rm out}$ denotes the predicting tree. Indeed,
+changing a label on a set of probability $\gamma$ changes a
+sign correlation by at most $2\gamma$. No estimate here
+assumes independence of the addresses and $Z$.
+
+\subsection{How much can the next family reuse?}
+
+For analysis only, at finite time $t_i$ record all the copies
+with a view hit at this stage. For each, take $a/4$ witnessing
+rows, recording one witnessing view for each row. Use fixed
+orders for these choices. Then reveal the entire stage-$i$
+controller arrays, including their unqueried bits. Use the
+revealed addresses to determine the next families. Process ties
+in order of increasing stage, with no intervening test.
+
+Call a record for copy $h$ \emph{overlapping} if at least
+half of its recorded views, counted with multiplicities, belong
+to $S_{h,i+1}$. Charge such an overlap in this subsection only
+when $Y_{hi}$ is good and unsaturated at the time of the record.
+
+\begin{lemma}\label{lem:stopping}
+Except with probability at most $q\exp(-\Omega(p))$, no stage
+has as many as $\eta p$ charged overlaps.
+\end{lemma}
+\begin{proof}
+Consider the augmented history just before the stage-$i$
+disclosure, including the current records. The tree itself uses
+only the raw answers. The families $S_{hi}$ depend on the
+previously disclosed stages. Given these, one recognizes the
+first crossing and can make all the records from the raw path
+prefix. In particular, changing the unqueried stage-$i$ bits
+arbitrarily does not change the path so far, any previous
+disclosure, the crossing time or the records. This statement
+also holds at a tie, since the preceding disclosure then takes
+place at the same raw prefix. Consequently the unqueried
+stage-$i$ bits are still independent and uniform given this
+history. We have not conditioned on regularity, future pins,
+any later crossing, or the eventual success of the prediction.
+
+Goodness and saturation at the record are determined by the
+pins. For a good unsaturated controller the sum of conditional
+variances of its block outputs is at least $\kappa T c_1/2>R^4$
+for sufficiently large $B_0$. Lemma~\ref{lem:cycle} bounds
+the probability of any child by $2/R$. At most two children can
+contain half the recorded views, so the chance of a charged
+overlap for that copy is at most $4/R$. The conditional events
+for distinct copies depend on disjoint remaining bits. The
+conditional probability of at least $\eta p$ charged overlaps
+is at most
+\[
+                       2^p (4/R)^{\eta p}\le 2^{-p}.
+\]
+Average over histories reaching this disclosure, and sum over
+stages. Stages with no crossing have no records.
+\end{proof}
+
+\subsection{Counting distinct queries}
+
+We work outside the exceptional events for regularity, posterior
+means and Lemma~\ref{lem:stopping}. Suppose $C\ge\tau pqA$ and
+there are at most $\lambda D$ exceptions. Of the controller
+tests on this path, count only the first $\floor{\theta A}$
+in each controller, or all if there are fewer. Their total is
+at least
+\begin{equation}\label{eq:cap}
+              (\tau+\theta-1)pqA-pq
+                      \ \ge\ \lambda D+16\eta pqA
+\end{equation}
+for sufficiently large $B_0$, by~\eqref{eq:slack} and
+$pqA=(\mu-o(1))D$.
+
+If at least $\eta q$ stages are paid, their private data
+already cost $\Omega(Dq)$ tests. Otherwise discard counted tests
+in all paid stages, losing at most $\eta pqA$. In an unpaid
+stage every counted test made before the crossing is an
+exception by Lemma~\ref{lem:force}. A crossing is caused by
+a storage test, so no control test can cause a crossing.
+Discard the exceptions. We have at least $15\eta pqA$ counted
+tests left, each after its stage's finite crossing. These tests
+belong to at least $15\eta pq$ controllers, each unsaturated
+at its crossing. At most $4\eta pq$ of these have no record
+there. Fewer than $\eta pq$ are not good there, and at most
+$\eta pq$ more have a charged overlap. In particular at least
+$\eta pq$ records remain, each with at least $a/8$ witnessing
+rows whose recorded views lie in
+\[
+                          S_{hi}\setminus S_{h,i+1}.
+\]
+For fixed copy and row these particular views are distinct
+across stages, since the displayed differences are disjoint.
+Each had at least $aw/64$ pins in the row at its crossing.
+They still have those pins at the leaf. Apply Lemma~\ref{lem:row}
+to the at most $q$ charged views of each physical row and add
+over copies and rows. The total number of distinct bits tested
+is at least
+\[
+                     \eta pq\,\frac{a}{8}\,\frac{aw}{8192}
+                         =\Omega(Dq).
+\]
+This count remains valid when several stages cross at once.
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:main}]
+In either case there is a constant $\gamma>0$ independent of $c$
+such that the path has at least $\gamma Dq$ distinct tests.
+Let $\mathcal E$ denote the event of making at least
+$\gamma Dq$ distinct tests or more than $\lambda D$ exceptions.
+Combining the preceding count with~\eqref{eq:corr} gives
+\begin{equation}\label{eq:gain}
+  2\adv(T_{\rm out},f)
+  \le\Pr[\mathcal E]+\poly(D)e^{-c_3p}
+\end{equation}
+for a constant $c_3>0$ independent of $c$. This linear inequality
+also holds before fixing any ignored coordinates, by averaging.
+All constants used up to here can be fixed using
+$q\le\log B$ and~\eqref{eq:small} without specifying the final
+small $c$. Increase $B_0$ to meet all size requirements and
+ensure $c_3 B_0\ge2$ and $B_0^{-2}<\gamma/2$, then take $c$
+small enough that $q\ge1$ implies $B\ge B_0$. By~\eqref{eq:pb}
+the last term of~\eqref{eq:gain} is $o(2^{-u})$ uniformly.
+Thus advantage at least $\nu$ implies the claimed probability
+bound. If all paths satisfy the exception budget, each long
+leaf has probability at most $2^{-\gamma Dq}$, and consequently
+\[
+       \log(\text{number of leaves})
+            \ge \gamma Dq-u+ \log(2-o(1))
+            \ge \tfrac{\gamma}{2}Dq
+\]
+for all large $D$. Together with the parity case and
+Section~\ref{sec:sim} this proves the theorem.
+\end{proof}
+
+\section{Scope of the separation}
+
+For the targets with $q\ge1$, the function $v\xor Z$ agrees
+with $f$ except on a set of probability at most
+$(q+1)\exp(-\Omega(p))$. It uses at most $1+\mu D$ bits.
+For this function itself, recursively testing any variable of a
+maximum-degree term until reaching a constant gives an exact tree
+of depth at most $1+\mu D$. Thus changing a small fraction of
+the labels before choosing the splits can remove the obstruction.
+The membership-query question allows this freedom.
+
+Two questions within the split model remain. For $H=1$ and
+constant error there is a gap between $D\log D$ and $D^2$ in
+the bounds on log size when the dimension is large. For $H\ge2$
+the last parity step of Proposition~\ref{prop:upper} can use
+exceptions. With no exceptions, our orders need not match for
+$u=D^{1-o(1)}$. A separate algorithmic question is how much
+of a realizing tree one can recover from queries if one needs
+only to lower the degree, as in Lemma~\ref{lem:phase}.
+The simulation there starts with a realizing tree.
+
+
+\appendix
+\section{A finite recurrence}\label{sec:recurrence}
+The small example in Section~\ref{sec:small} admits a short
+independent calculation. The following values are for $m=6$.
+The proof of Theorem~\ref{thm:main} uses none of these counts.
+\[
+\begin{array}{l|r}
+\text{permitted tests} & \text{minimum leaves}\\ \hline
+\text{arbitrary}&100\\
+H=1&290\\
+H=2&231\\
+H=2,\ \text{one exception per path}&146\\
+H=2,\ \text{two exceptions per path}&100
+\end{array}
+\]
+In the four constrained rows the field can be chosen anew at
+every node.
+
+Encode a state by the four group lengths $s_j$, the remaining
+address table $A$, and the remaining exception count $b$.
+The value $-1$ means a zero was found, $0$ means the group
+is known to be all ones, and positive lengths count free bits.
+Keep the possible group indices in binary order of the unpinned
+address bits. To obtain the polynomial at a state, replace $z_j$
+in~\eqref{eq:toy} by zero for $s_j=-1$, one for $s_j=0$, and a
+single formal bit for $s_j>0$. Interpolate by inclusion-exclusion
+in these formal bits and the remaining address bits. Count the
+formal bit for group $j$ with weight $s_j$, and every address bit
+with weight one. The weights give the actual degrees, since
+distinct formal monomials expand to distinct monomials in the
+raw bits. For eligibility take the union over characteristic
+zero and primes dividing some nonzero integer coefficient.
+Every other field gives the same support as characteristic zero.
+
+A constant state costs one. For any other state minimize the
+sum of the two child costs over the following tests, subtracting
+one from $b$ in both children for an exception and disallowing
+negative budgets.
+\begin{enumerate}
+\item For $s_j>0$ test any bit in group $j$, replacing $s_j$
+by $-1$ and by $s_j-1$, respectively.
+\item For a free address bit restrict $A$ in turn to its two
+values, preserving order.
+\end{enumerate}
+In the arbitrary case charge no exceptions. Omitted data bits in
+failed groups can be dropped since testing one cannot improve an
+optimum. This recursion decreases the number of available bits
+and considers every other test up to symmetry, which proves it
+computes the minimum. Starting it at $s_j=6$ and $A=(0,1,2,3)$
+gives the displayed values.
+
+\begin{thebibliography}{99}
+
+\bibitem{back}
+N.~Abdul-Hadi, \emph{Proper learning after hidden restrictions
+to bounded binary degree},
+\href{https://github.com/nazeeh111/open-mathematics/blob/7b00d037972d4bbb625fff8f6e1ad67c7cb9396b/problems/23-decision-tree-learning/degree-backdoors.pdf}{manuscript}, 2026.
+
+\bibitem{cert}
+N.~Abdul-Hadi, \emph{Short certificates and the cost of learning
+balanced decision trees},
+\href{https://github.com/nazeeh111/open-mathematics/blob/0eaf1389aff8e28a5dd7e18623be5b6fb75ebeeb/problems/23-decision-tree-learning/normal/normal.pdf}{manuscript}, 2026.
+
+\bibitem{over}
+N.~Abdul-Hadi, \emph{Learning decision trees from overlapping terms},
+\href{https://github.com/nazeeh111/open-mathematics/blob/a9d5aa6cce691137d32dd3cbd229a9c789f1ed65/problems/23-decision-tree-learning/bounded-overlap/overlap.pdf}{manuscript}, 2026.
+
+\bibitem{blt}
+G.~Blanc, J.~Lange and L.-Y.~Tan, \emph{Top-down induction
+of decision trees: Rigorous guarantees and inherent limitations},
+\href{https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ITCS.2020.44}{ITCS 2020, LIPIcs \textbf{151}},
+44:1--44:44.
+
+\bibitem{blqt}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Open problem: Properly learning decision trees in polynomial time?}
+\href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{COLT 2022,
+PMLR \textbf{178}}, 5619--5623.
+
+\bibitem{hkp}
+P.~Hatami, R.~Kulkarni and D.~Pankratov, \emph{Variations on
+the sensitivity conjecture},
+\href{https://theoryofcomputing.org/articles/gs004/}{Theory of Computing,
+Graduate Surveys \textbf{4}} (2011), 1--27.
+
+\bibitem{mid}
+G.~Midrijanis, \emph{Exact quantum query complexity for total
+Boolean functions}, \arc{quant-ph/0403168v2}, 2004.
+
+\bibitem{pab}
+C.~Pabbaraju, \emph{Optimal unambiguous DNFs and Alon--Saks--Seymour},
+\arc{2608.02533v2}, 2026.
+
+\bibitem{wang}
+M.~Wang, \emph{The cost of returning a decision tree under the
+uniform distribution},
+\href{https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf}{preprint}, 14 December 2026, revised 15 December 2026.
+\end{thebibliography}
+\end{document}

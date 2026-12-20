@@ -41,7 +41,8 @@ give strict inequality. We derive two alternative linear tests on
 the twenty squared maximal minors. An integer interval computation
 confines a possible extremizer to three types of regions. Within each
 region a rational linear estimate and the signed cofactor identities
-force the small minors to vanish.
+force the small minors to vanish. A Lean~4 formalization uses
+a second certificate for the finite step.
 \end{abstract}
 \maketitle
 
@@ -536,7 +537,7 @@ is computer-assisted. The enumeration concerns real matrices of this
 size only.
 
 \subsection*{A second certificate for the finite step}
-The \href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/31-real-gtz/lean}{Lean 4 project}
+The \href{https://github.com/nazeeh111/open-mathematics/tree/1cee36373faf4c71544a213569a6e1430108f8c4/problems/31-real-gtz/lean}{Lean 4 project}
 uses the same twenty signed minors but a different partition for
 Proposition~\ref{prop:cover}. Here we describe the inequalities that
 allow an independent check of the partition.
@@ -566,8 +567,15 @@ identities and determinant expansions gives linear inequalities in
 the same variables. Before choosing an alternative at $i$, one may
 already use $125q_i\le25a_i+q_{i^c}$, which follows from either one.
 
-Each branch splits a signed interval at a threshold or uses the
-two alternatives of \eqref{eq:alternative}.
+Branch either on a signed coordinate threshold or on the sign of
+$D_i$. In the latter case the first child assumes $D_i\le0$.
+The other child may impose all three inequalities
+\[
+ D_i\ge0,\qquad 10q_i\le a_i,\qquad 25q_i\le b_i.
+\]
+Indeed, the last two must hold if $D_i>0$. Every point with
+$D_i=0$ remains in the first child. This extra sign constraint
+avoids repeatedly treating a negative score as a second alternative.
 An endpoint can also be tightened by giving a nonnegative integer
 combination of available inequalities equal to a positive multiple
 of the proposed inequality after clearing denominators. At a leaf
@@ -589,8 +597,16 @@ Reduction modulo $2^{112}$ forces the constant coefficient to
 vanish. Division and induction then force every coefficient to
 vanish. This gives an exact test even for signed coefficients.
 
-For the connection with the original optimization problem, the
-formalization takes the minimum of $\|U_Jx\|^2$ over the unit sphere.
+The \href{https://github.com/nazeeh111/open-mathematics/tree/1cee36373faf4c71544a213569a6e1430108f8c4/problems/31-real-gtz/certificate}{archived certificate}
+uses endpoints in units of $2^{-20}$. It contains $117$ branches on
+scores and $892$ splits of signed intervals, with $1\,010$ leaves.
+The $17\,373$ endpoint bounds and the leaves give $18\,383$ integer
+identities. The Lean kernel checks the identities and joins the
+subtrees by equality of the starting bounds and the hypotheses.
+This verification is independent of the subdivision in Section~4.
+
+\subsection*{The extremal value}
+To connect with the original optimization problem, the formalization takes the minimum of $\|U_Jx\|^2$ over the unit sphere.
 Compactness gives a minimizer $v$. If $H=U_J^{\topT}U_J$ and the
 minimum is $r$, then $(y+tv)^{\topT}(H-rI)(y+tv)\ge0$ for every
 $y$ and every real $t$. The coefficient of $t^2$ is zero, so the
@@ -598,6 +614,14 @@ linear coefficient must vanish. Taking $y=(H-rI)v$ gives $Hv=rv$.
 Every real eigenvalue is at least $r$ by normalization of an
 eigenvector. Taking the maximum over injections of three row labels
 therefore gives the same $m(U)$ as in Section~1.
+
+The formal statements cover Theorem~\ref{thm:result} and
+Corollary~\ref{cor:directions}, including attainment, sharpness and
+uniqueness of the equality class. The
+\href{https://github.com/nazeeh111/open-mathematics/blob/1cee36373faf4c71544a213569a6e1430108f8c4/problems/31-real-gtz/lean/Audit.lean}{audit file}
+checks the statements with explicit row indices and reports their
+axiom dependencies. The proof uses only propositional extensionality,
+classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \bibitem{gtz}

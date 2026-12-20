@@ -20,8 +20,8 @@ structure Holds (x : Domain) (p : Vector20) : Prop where
   hi : ∀ i, (D : ℝ) * p i ≤ x.hi i
   yes : ∀ i, x.yes i = true → scoreAt (squares p) i ≤ 0
   no : ∀ i, x.no i = true →
-    10 * squares p i ≤ nearSum (squares p) i ∧
-    25 * squares p i ≤ nearSum (squares p) (opp i)
+    (10 * squares p i ≤ nearSum (squares p) i ∧
+    25 * squares p i ≤ nearSum (squares p) (opp i)) ∧ 0 ≤ scoreAt (squares p) i
 
 def Valid (p : Vector20) (c : Code) := ∃ t : ℝ, Rep (weight p) c t ∧ 0 ≤ t
 

@@ -1,10 +1,203 @@
-# Verification and status, 15 December 2026
+# Verification and status, 20 December 2026
+
+[Pivots, parity checks and nowhere-zero vectors over the five-element field](pivots.pdf) by Nazeeh Abdul-Hadi · [LaTeX](pivots.tex) · [Source and checks](pivots-arxiv.zip) · [Lean arithmetic](pivots/Profiles.lean) · [Lean affine equivalence](pivots/Acceptance.lean)
+
+## The five-element field through dimension 23
+
+[The paper](pivots.pdf) proves the affine statement for every invertible matrix of order at most 23 over F₅. It also proves homogeneous avoidance with one extra form through rank 18. It builds on [order 22](fibres.pdf), [the earlier extra-form and two-surplus reductions](projections.pdf), and [Wu and Peng’s weighted root lemma and its pivot alternatives](https://github.com/zxcipo753/alon-jaeger-tarsi-f7-independent-face-cohomology/blob/3fdc5c9445b754c335da6ae91cc9be8dd455ae05/main.tex).
+
+The original matrix gives the two bases of coordinate forms and rows. A functional on the dual space is evaluation at a vector, so a witness on the union gives exactly the desired vector. The [rank-one argument of the SII MathRSI team](https://github.com/lisresearchgroup/math-rsi/blob/8db0fda3c6357d7e6d132e1a67956b36a8d7ba2d/case-studies/ajt/paper.tex) gives the affine version at the same order. Conversely, zero exclusions give the original statement.
+
+### What the additional constraints do
+
+* At rank 18, two disjoint weights of eight survive the numerical tests. Equality in the cohomological bounds controls every continuation with a chosen pivot. At the last contraction another permissible pivot would require eight distinct points on a line with only five available positions.
+* At order 23, the projection calculation leaves 310 profiles. In the seven-check case an ordinary distance test misses restrictions on overlapping supports of check equations and on the targets that can be chosen by a local witness. The [integer verifier](pivots/verify7.py) uses incidence bounds and counts the last coordinate of an augmented code. The exact positive lower numerators are 29012140832202058998848 and 121179155305018722712276. Dividing by the certificate scale and by four times 5⁷ gives at least 93 and 388 solutions after rounding up. These are counts in the projected systems.
+* The [dimension-15 rational point](dimension15/README.md) still illustrates a different loss of information. The 354 occupancy checks pass, but the table lacks the integral orbit counts and the covariance identities of an actual matrix and its inverse. The earlier proof removes both ranks using short circuits and full relation cosets. Rejecting one rational point in isolation would be insufficient.
+
+### Verification and credit
+
+The [source archive](pivots-arxiv.zip) contains the auxiliary data and [replay instructions](pivots/README.md). Three pdfLaTeX passes from a clean extraction with shell escape disabled produced the 23-page PDF. All pages were inspected. The checks cover 11,251 partitions for the extra form, 45,015 for order 23, all 32,768 six-vertex graphs, six searches for ten points, and 175,976 normalized four-dimensional column sets. Among the latter, 47,980 have vanishing first coefficient. There are 732 exceptional ninth points and at most one per set. The [matrix test](pivots/matrix.py) uses direct multiplication in 12,000 translated order-two cases and on 16 deterministic invertible examples of order 23, with the ternary failure as a negative control.
+
+[Lean 4.19.0 and Std](pivots/Profiles.lean) check the compressed projection parameters, support arithmetic, some numerical steps of the incidence argument, and the final inequalities from the residual bounds. [The separate transfer proof](pivots/Transfer.lean) and [matrix callers](pivots/Acceptance.lean) prove the homogeneous and affine matrix assertions equivalent at a fixed order, including an explicit ZMod 5 specialization. The printed axiom reports contain at most `propext`, `Classical.choice` and `Quot.sound`. The new Lean files use no `sorry` or problem-specific axioms. The cohomology, geometry, transform computation and bounded existence theorem remain outside this Lean verification.
+
+Three fresh-context Codex reviews separately checked the rank-18 theorem, the other projection cases and the seven-check system. The first reproduced the five profiles and gave the short inequality proof now used in the text. The second found an incorrect heading for the search depths. The corrected table reports calls at four, five and six selected points, including the rank-five rows. An independent projective search and direct polynomial multiplication reproduced the counts. The last review independently reconstructed the character transforms using the quadratic equation for a fifth root plus its inverse, checked their squares and reproduced the two integer bounds. These are internal proof checks. Nazeeh Abdul-Hadi directed the investigation, specified its starting reductions at dimension 15 and required independent and formal checks. OpenAI Codex developed the proofs, verification code and manuscript.
+
+The 20 December search included [the current problem listing](https://aixiv.online/problems/alon-jaeger-tarsi-conjecture), [Wu and Peng](https://aixiv.online/abs/2612.07124), [TCSExam](https://moonshotai.github.io/TCSExam/tasks/alon-jaeger-tarsi/), preprint and repository searches and the proof threads listed below. No verified unrestricted resolution, counterexample, or matching order-23 or rank-18 extra-form theorem was located. This is a bounded search and makes no priority claim. The next case in the matrix argument is dimension 24 over F₅.
+
+## Previous result through order 22
+
+[Affine fibres and nowhere-zero vectors over the five-element field](fibres.pdf) · [LaTeX](fibres.tex) · [Source and checks](fibres-arxiv.zip) · [Lean arithmetic](fibres/Profiles.lean)
+
+[Collisions in projections and nowhere-zero vectors in dimension twenty-one](collisions.pdf) by Nazeeh Abdul-Hadi · [LaTeX](collisions.tex) · [Source and checks](collisions-arxiv.zip) · [Lean arithmetic](collisions/Profiles.lean)
+
+[Projections and nowhere-zero vectors over the five-element field](projections.pdf) by Nazeeh Abdul-Hadi · [LaTeX](projections.tex) · [Source and checks](projections-arxiv.zip) · [Lean arithmetic](projections/Profiles.lean)
+
+[Nowhere-zero vectors over the seven-element field](seven.pdf) by Nazeeh Abdul-Hadi · [LaTeX](seven.tex) · [Self-contained arXiv package](seven-arxiv.zip) · [Exact arithmetic](seven/check.py) · [Lean statement](formal/Sharp/Field.lean)
+
+[Irredundant coset covers and the Alon–Jaeger–Tarsi problem](generic.pdf) by Nazeeh Abdul-Hadi · [LaTeX](generic.tex) · [Self-contained source package](generic-arxiv.zip) · [Checks](generic/) · [Lean 4 proof and replay](formal/)
+
+[The new paper](fibres.pdf) starts from the [order-21 result](collisions.pdf), [one extra form through rank 17](projections.pdf), the earlier small-surplus exclusions and [Wu and Peng, Lemma B](https://github.com/zxcipo753/alon-jaeger-tarsi-f7-independent-face-cohomology/blob/3fdc5c9445b754c335da6ae91cc9be8dd455ae05/main.tex). It proves the homogeneous conclusion for the union of the coordinate forms and the rows of the actual invertible matrix. The [MathRSI rank-one argument](https://github.com/lisresearchgroup/math-rsi/blob/8db0fda3c6357d7e6d132e1a67956b36a8d7ba2d/case-studies/ajt/paper.tex) then gives arbitrary input and output exclusions. Setting both vectors of exclusions to zero gives the original statement.
+
+The order-21 weight-eight contraction would ask for the extra-form theorem one rank too high. Section 2 instead excludes eight labels of rank five directly. Section 3 works with distance eight and excludes all nine multiplicity patterns on ten or eleven positions. Section 4 solves directions with two forbidden values before homogenizing. Section 5 bounds the conditional probability of a forbidden value by 11/45 using a quadratic character sum. This argument is independent of the larger enumeration.
+
+### Checks, limitations and credit
+
+Use the [replay commands](fibres/README.md) here or in the source archive. The final PDF was built with shell escape disabled in three passes from an extracted archive and all 17 pages were inspected.
+
+* Python checks 33,103 weight partitions, of which 412 survive on 19 triples. It checks four slope cases, eleven coefficient rows of rank three, 38 Fourier inequalities and four character identities.
+* The optional C++ enumeration gives 352 and 176 normalized lifts. It tests 13,516,800 fibres. The largest conditional fractions are 504/2360 and 503/2361. A separate implementation with centered three-element lists reproduced both counts and fractions.
+* Lean 4.19.0 with Std checks the compressed parameter table, the two numerical deductions on the tails, and arithmetic for the character estimates and the union bound. The axiom reports for the table and Fourier comparisons are empty. The other reports use at most `propext`, `Classical.choice` and `Quot.sound`. The geometric proof, application of the projection lemma, Fourier inversion and the order-22 theorem are outside these checks.
+* In the repository, `python3 -I -B fibres/matrix.py` tests the transfer on 480 invertible matrices of order two and every translated output shift at five, giving 12,000 cases. It also checks original and affine witnesses by direct multiplication for 16 deterministic examples of order 22. The ternary two-by-two failure serves as a negative control. These tests are examples, separate from the universal proof.
+* The earlier chart enumeration, both dimension-15 rational checks, all 354 occupancy inequalities, `check_higher.py`, the order-20 and order-21 projection programs and the order-21 C++ searches were replayed. The two covariance minors of the [stored rational point](dimension15/README.md) are negative on primal bins (7,9) and dual bins (4,5). The one-extra-form argument for ranks eleven and twelve uses the short-relation inequalities and the complete coset calculation after compression. The defect in a single rational point alone would not prove the matrix theorem.
+
+Three fresh-context Codex reviews covered the pencil argument, the projection and counting steps, then the revised proof as a whole. The first identified a shared counting error in two cases. Five active labels in dimension five allow **two** additional marks under slack three. In pattern 112223 a second independent relation leaves room for none, and otherwise two marks can spoil at most two choices. In 32222 a midpoint line missing the fixed target determines one common edge, with no uniqueness assumption on the marks. The final review independently reproduced the arithmetic and found no outstanding gap under the stated inputs. These are internal reviews. Nazeeh Abdul-Hadi directed the investigation, specified the initial reductions and required independent and formal checks. OpenAI Codex developed the arguments, code and manuscript.
+
+The 20 December 2026 search covered current papers and preprints, repository, issue and commit searches, [MathOverflow](https://mathoverflow.net/questions/311958/a-nowhere-zero-point-in-a-linear-mapping-conjecture), [TCSExam](https://moonshotai.github.io/TCSExam/tasks/alon-jaeger-tarsi/), the [Davis project thread](https://github.com/1337isnot1337/solved-conjectures/issues/303) and the public sources below. [Wu and Peng](https://doi.org/10.5281/zenodo.25404077) explicitly leave the unrestricted case at five open. No verified unrestricted resolution at five, counterexample or matching prior order-22 theorem was located. Search coverage cannot prove priority. The two support bounds admit a rank-four projection with weights 4,4,4,4,5. Section 7 of the order-23 proof excludes it by allowing a second choice of pivot. A feasible numerical profile need not come from a blocking matrix.
+
+## Earlier proof through dimension 21
+
+The coordinate forms and the rows of A are two labelled bases. A functional nonzero on all their labels is evaluation at a vector x with all coordinates of x and Ax nonzero. Section 7 of the [paper](collisions.pdf) then applies the [MathRSI rank-one reduction](https://github.com/lisresearchgroup/math-rsi/blob/8db0fda3c6357d7e6d132e1a67956b36a8d7ba2d/case-studies/ajt/paper.tex) for arbitrary forbidden values.
+
+A first failure in dimension 21 would have evaluation distance at least nine and second generalized Hamming weight at least twelve. The proof uses the extra-form theorem only through rank 17. Two reductions are particularly important. The first partitions the labels of a hypothetical dense seven-dimensional subspace into three groups. The second selects three differences in a projection whose span misses the labels already in the contracted space. The other surviving case of the projection test contradicts the [quinary code bound](https://www.moi.math.bas.bg/moiuser/~iliya/pdf_site/DIS_MAIN_iliya.pdf#page=175) used in the earlier paper.
+
+### Independent checks and formal scope
+
+Use the [replay instructions](collisions/README.md) with Python 3.11 or later, GCC or Clang with C++17, and Lean 4.19.0. The seven files in the [submission archive](collisions-arxiv.zip) include all the ancillary code. Only the LaTeX source is needed to build the paper.
+
+* The projection calculation enumerates 23,374 sorted partitions and leaves eleven triples. The [Lean file](collisions/Profiles.lean) uses kernel reduction for the compressed table, with no axioms. Its two tail inequalities are one further theorem using only propext, Classical.choice and Quot.sound.
+* For ten positions, all 1,608,309 normalized completions have a partition passing the deletion-rank test. An independent enumeration ordered the parts by size and reached the same conclusion.
+* The selection search uses seven configurations of marks in ranks four and five. The first-point orbit counts are 54, 40, 15, 80, 29, 71 and 24. No search reaches eight points. A separate search fixing a basis among the eight points instead of normalizing the marks also found no solution.
+* The last search checks the two possible largest hyperplane sizes for thirteen columns. Its initial direction counts are 111 and 90. A calculation using projective joins of differences reproduced the full call counts. This verifies a known coding obstruction, with no new coding bound claimed.
+
+Three fresh Codex reviews separately checked Sections 1–4, Sections 5–7 and the finite programs. They accepted the argument in their respective scopes. The text specifies the space of global evaluations in the witness count to avoid conflating a linear subspace with its subset of witnesses. These are independent readings within the project. Lean does not verify the geometric reasoning, the C++ searches or the order-21 conclusion. Nazeeh Abdul-Hadi directed the investigation, specified the original reductions and requested independent and formal checks. OpenAI Codex developed the proofs, programs and manuscript.
+
+The 19 December recheck of public papers, repository and commit searches, [TCSExam](https://moonshotai.github.io/TCSExam/tasks/alon-jaeger-tarsi/), [ProofAtlas](https://www.proofatlas.ai/collaboration/alon-jaeger-tarsi-conjecture/) and the [public discussion](https://github.com/1337isnot1337/solved-conjectures/issues/303) yielded no verified unrestricted solution at five, counterexample or earlier matching order-21 matrix theorem. This is a bounded search, with no priority claim. This left order 22 at the time. For example, applying the order-21 weight-eight contraction one order higher would leave a problem with an extra form in rank 18, outside the current theorem.
+
+## Earlier proof through dimension 20
+
+The coordinate forms and the rows of an invertible matrix form two labelled bases of the dual space. A functional on this space is evaluation at a vector x. Nonvanishing at the labels says exactly that all coordinates of x and Ax are nonzero. With t = Aα − β, choose nonzero c so A + ct e₁ᵀ is invertible. A homogeneous witness z for that matrix gives x = α + z/(cz₁) with xᵢ ≠ αᵢ and (Ax)ᵢ ≠ βᵢ. This last step is due to [MathRSI](https://github.com/lisresearchgroup/math-rsi/blob/8db0fda3c6357d7e6d132e1a67956b36a8d7ba2d/case-studies/ajt/paper.tex).
+
+The proof uses [Wu and Peng, Lemma B](https://github.com/zxcipo753/alon-jaeger-tarsi-f7-independent-face-cohomology/blob/3fdc5c9445b754c335da6ae91cc9be8dd455ae05/main.tex) on a minimal vanishing product. It first excludes blocking lists of 28 labels in rank 13 with at most twice the dimension in each proper subspace. It then proves the one-extra-form assertion through rank 17, followed by the matrix cases 18, 19 and 20. The [earlier proof](nowhere-zero.pdf) supplies the starting bounds. The [small-support paper](supports.pdf) supplies several local arguments. The new proof checks their rank ranges.
+
+The last obstruction uses the dual distance as well as the minimum distance. A quinary [15,5,9] code [exists](https://www.codetables.de/BKLC/BKLC.php?k=5&n=15&q=5). Independence of every four generator columns would give a [15,10] dual of distance at least five, contrary to the [known upper bound](https://www.codetables.de/BKLC/BKLC.php?k=10&n=15&q=5). See [Bouyukliev, proof of Theorem 7.16](https://www.moi.math.bas.bg/moiuser/~iliya/pdf_site/DIS_MAIN_iliya.pdf#page=175) for the shorter [13,8,5] obstruction. The paper includes a direct finite proof of the needed special case. No new coding bound is claimed.
+
+### Replay and scope
+
+Run the following commands here with Python 3.11 or later and Lean 4.19.0. In the extracted paper archive, replace `projections/` with `anc/`.
+
+```sh
+python3 -I -B projections/check.py
+python3 -I -B projections/cap.py
+lean -j1 -DwarningAsError=true projections/Profiles.lean
+```
+
+* The direct enumeration examines 50,561 weight partitions and agrees with the six rows of Table 1. The same script checks 1,600 normalized list assignments in the parity plane and 4,368 five-point subsets of the projective torus.
+* The affine search has 90 initial directions. The numbers of calls at sizes 2 through 9 are 90, 3,190, 27,981, 2,144, 0, 0, 0, 0. A separate calculation using proportionality after projection from each point at infinity reproduced the counts. A search with a different coordinate order again found no completion.
+* The six kernel reductions in [Profiles.lean](projections/Profiles.lean) have empty axiom reports. They verify the arithmetic of Table 1 only. The matrix implication, the geometric lemmas, the independent-face argument and the search are outside these six checks. The general [Lean theorem for other fields](formal/Sharp/Field.lean) excludes exactly five among field sizes at least four.
+* Separate Codex reviews of the geometry, the matrix induction and the finite checks found no remaining gap within their scopes. The manuscript now specifies the surplus of the zero subspace and gives the eight-point partition argument by hand. These were bounded reviews within the project. Nazeeh Abdul-Hadi directed the investigation and specified the initial reductions and verification goals. OpenAI Codex developed the projection argument, prepared the programs and drafted the text.
+
+The search on 19 December included papers, repository and commit searches, [ProofAtlas](https://www.proofatlas.ai/collaboration/alon-jaeger-tarsi-conjecture/), [Left to Solve](https://lefttosolve.com/p/opg-a-nowhere-zero-point-in-a-linear-mapping), [TCSExam](https://moonshotai.github.io/TCSExam/tasks/alon-jaeger-tarsi/) and the [public proof thread](https://github.com/1337isnot1337/solved-conjectures/issues/303). I did not locate a verified unrestricted proof at five, a counterexample or an earlier matching matrix theorem through twenty. This search does not establish priority. The arithmetic exclusions depend on the dimension. The subsequent paper above settles order 21.
+
+## Unrestricted dimensions outside the five-element field
+
+For every finite field of order at least four **other than five**, every invertible square matrix A and any input and output exclusions a and b, there is an x with xⱼ ≠ aⱼ and (Ax)ᵢ ≠ bᵢ for every j and i. Taking a = b = 0 gives the original nowhere-zero vector. The theorem includes proper finite extensions in characteristics five and seven. The polynomial argument for nonprime fields follows [Alon and Tarsi](https://doi.org/10.1007/BF02125351). See also [Jafari](https://arxiv.org/abs/2608.23647) for multiple mappings and prescribed values over extensions.
+
+For every odd prime p, the [one-frequency paper](seven.pdf) proves that an irredundant cover by m affine hyperplanes of rank r satisfies **pʳ hᵐ⁻¹ ≤ pᵐ⁻¹** for h = (p − 1)/2. Near the tangent nodes, complex weights of arbitrarily small argument cancel one frequency. Their products have strictly positive real parts. After deleting any one label, the tensors of the remaining letters span on every fibre simultaneously for generic parameters. At seven the ratio 7/3 lies below √7. The resulting inequality and a line through a private point give m ≥ 2r+3 for all p ≥ 7. Thus the matrix problem in this range permits two more proper affine hyperplanes to be forbidden.
+
+The [coset paper](generic.pdf) gives another estimate for the same covers. For every odd prime p they satisfy **pʳ ≤ 3ᵐ⁻²**. The first step replaces separate open sets of positive weights by a common open set of maximal ranks. It uses the rank of the concatenated column matrix as well as each of the two ranks separately. The second step uses the squared tangents of the half set of nontrivial angles. The off-diagonal sums vanish by interpolation. Evaluating another interpolation identity at negative squares and integrating makes both diagonal blocks strictly negative definite. The alternative proof of this ratio in Proposition 3.3 uses two complementary matrices. A signed permutation at each frequency gives strict negativity of the diagonal blocks. The orthogonality of the row spaces cancels the mixed block throughout the parameter space.
+
+For m ≥ 2 cosets covering a finite abelian group irredundantly, the index of the intersection of the underlying subgroups is at most **max(2ᵐ⁻¹, 3ᵐ⁻²)**. The bound is sharp for m = 2, 3 and 4 and strict for m ≥ 5. The proof reduces to prime-field covers using maximal subgroups and an induction on slices, following the reductions of [Szegedy](https://arxiv.org/abs/math/0411244) and [Nagy, Pach and Tomon](https://doi.org/10.1090/tran/9483). This establishes the logarithmic bounds of Conjectures 2 and 3 in Szegedy’s preprint for finite abelian groups. The claims concern the size of the intersection index and the finite abelian setting.
+
+The seven-element paper improves the general index estimate to **strictly less than (5/2)ᵐ⁻¹** for m ≥ 2. For the ternary step we checked the exact support threshold in [Yu, Theorem 7(A)](https://arxiv.org/pdf/2510.01300v2#page=5) at k = 0 and the signed lists in [Zhou, Corollary 8](https://hexagonmath.org/pdf/2612.03157v1#page=6). In codimension d the threshold is 4d − 2. Neither result is used in the matrix proof.
+
+### Scope of formal verification
+
+[Sharp/Field.lean](formal/Sharp/Field.lean) states the affine and homogeneous conclusions using the actual entries of the input matrix. The proof takes only the field and size conditions, finite index type, matrix, invertibility and the prescribed values as applicable. [Sharp/Seven.lean](formal/Sharp/Seven.lean) proves the two extra exclusions. [Sharp/Bound.lean](formal/Sharp/Bound.lean) handles the single-deletion bound for p ≥ 5, using polynomial paths and a real recurrence with auxiliary offsets. [Sharp/Hyperplanes.lean](formal/Sharp/Hyperplanes.lean) verifies the two-deletion estimate for all odd primes. [Sharp/Group.lean](formal/Sharp/Group.lean) proves the maximum bound and strictness in the coset paper. The improvement to base 5/2 in the seven-element paper is a written argument, as are the lower bounds for the two rank ratios.
+
+The earlier [finite systems](formal/Generic.lean) and [coordinate callers](formal/Audit.lean) remain in the replay. Their proof keeps all m members in the count and handles primes from 11 on together with proper extensions.
+
+The replay used Lean 4.19.0 and [Mathlib c44e0c8](https://github.com/leanprover-community/mathlib4/tree/c44e0c8ee63ca166450922a373c7409c5d26b00b). The axiom reports list only `propext`, `Classical.choice` and `Quot.sound`. The 70 project modules are reachable from the callers. The [replay record](formal/replay.txt) lists all 70 source digests and 113 axiom reports. The final run checked the import paths and source bytes in the repository, including all three coordinate statements. The two generators reproduce all seven data modules. The numerical proofs use kernel reduction and exact real inequalities. [Instructions and module guide](formal/README.md)
+
+### Independent checks
+
+A fresh-context Codex review rederived the single-frequency argument, the two additional exclusions and the finite abelian application. It independently matched all 2,900 exact moment identities at odd primes through 31, all 98,784 invertible affine maps of the plane at seven with minimum 24 admissible points, and all 200 rank-128 deletion fibres modulo 1009 for an eight-line cover at five. Direct elimination and the faster implementation in the archive gave identical results.
+
+Several fresh-context Codex reviews checked the local rank argument, the signed pairs, the perturbation on the moment curve, the squared-tangent sign argument, the group induction including the ternary equality case and the sharp ratio obstruction. A separate reader reviewed the Lean statements and proof graph and independently recomputed the finite arithmetic. These checks were internal to this project. They do not constitute external peer review.
+
+Run the following from this directory with Python 3.11 or later and Node.js. Both archives contain the manuscript with its embedded bibliography and the optional Python checks for that paper. The other programs below use the repository checkout.
+
+~~~sh
+python3 -I -B package_seven.py
+python3 -I -B seven/check.py
+python3 -I -B package_generic.py
+python3 -I -B generic/check.py
+python3 -I -B generic/tangents.py
+node generic/bounds.mjs
+node generic/slices.mjs
+python3 -I -B formal/independent.py
+~~~
+
+* [Printed data](generic/check.py) checks all nonzero frequencies in the tables at 13 and 17, the signed permutations and the strict costs. It exercises 21,576 configurations at prime orders from 7 through 101. The proof for arbitrary primes is symbolic.
+* [Squared tangents](generic/tangents.py) uses only integers to isolate all positive zeros of the polynomial obtained by dividing the imaginary part of (1 + ix)ᵖ by x. They are the tangent magnitudes. At the nine primes from 5 through 31 it verifies 73 root isolations, 64 mixed moments by enclosure, 73 strict positive pivots for the negated blocks and 146 signed permutations. Exact vanishing of the mixed moments follows symbolically in the paper.
+* [Group and matrix tests](generic/bounds.mjs) enumerate 93,196 irredundant covers by proper cosets in the abelian groups of orders 2 through 12. All 239 equality cases with m ≥ 3 have m = 3 or 4. The code checks 624,071 deletions against the intersection and 375 two-deletion rank tests over the field of order 1009. It checks the original affine conditions for all 181,440 invertible matrices of order three over the field of order four and all 64 output shifts after input translation. Floating-point tests of signs and moments are diagnostics only.
+* [Slice tests](generic/slices.mjs) independently follow 1,748,348 choices of enlargement, 1,782,316 initial subcovers and 561,187 slice steps.
+* [Integer replay](formal/independent.py) reads the eight hashed Lean sources directly. It checks seven root brackets, 19 small-prime systems with 1,855 enclosure tests, 214 line and 223 plane positivity checks, 18,660 signed convolution coefficients and 6,940 pairs of dilations and translations for the four explicit scalar alphabets. It uses neither of the data generators.
+
+The 9-page seven-element paper and the 16-page coset paper were compiled directly from fresh extractions of their respective archives with three pdfLaTeX passes and shell escape disabled. The final pass had no warnings or overfull or underfull boxes. All rendered pages were inspected. No arXiv submission is implied.
+
+### Remaining problem and prior art
+
+The lower bound in Theorem 3.2 rules out an improvement by optimizing the stated locally balancing rank ratio alone. At a generic parameter two opposite modulations of a d-dimensional space have zero intersection, by applying the frequency 2b condition at a suitable point. At frequency b both modulations lie in the orthogonal complement of the original space. Hence every such system has at least 3d columns. Theorem 3.2 attains it at every odd prime. The single-frequency method escapes this obstruction at seven. Its own lower bound in Proposition 2.2 of the seven-element paper forces a ratio at least 5/2 at five, which exceeds √5. The general case at five remains unresolved here.
+
+The [MathRSI affine reduction](https://github.com/lisresearchgroup/math-rsi/blob/8db0fda3c6357d7e6d132e1a67956b36a8d7ba2d/case-studies/ajt/paper.tex) converts a homogeneous result for all invertible matrices of a fixed order into the affine result at that order. After translating the input, replace A by A + c t eᵢᵀ for a suitable nonzero c and the desired shift t. Its determinant is affine in c and nonzero at zero. If the witness is x, rescale it by 1/(c xᵢ) to obtain the shifted one. Applying this to the affine fibres paper gives affine avoidance at five through twenty-two. The [MathRSI transpose reduction](https://github.com/lisresearchgroup/math-rsi/blob/8db0fda3c6357d7e6d132e1a67956b36a8d7ba2d/case-studies/ajt/formal/Task/TransposeHalf.lean) then gives the symmetric case through 45. [Oli Research](https://github.com/skishore23/Oli-Research/blob/aa02930ce4c62a2c370f0baf27ea2b9fb4a9be75/studies/alon-jaeger-tarsi-uniform/MANUSCRIPT.md) reports a uniform coefficient result through 7·2ᵖ⁻⁴ − 2, hence through 54 at seven. The MathRSI reduction and the Oli manuscript were read separately. The external Lean projects were not rebuilt here.
+
+On 19 December the renewed search found [Peiwei Wu and Qian Peng, Independent-face cohomology and the Alon–Jaeger–Tarsi conjecture over F₇](https://github.com/zxcipo753/alon-jaeger-tarsi-f7-independent-face-cohomology/blob/3fdc5c9445b754c335da6ae91cc9be8dd455ae05/main.tex), version 1.1.0. They prove nonvanishing for products of 2-sparse lists in the Frobenius-truncated symmetric algebra at p ≥ 7. The coordinate forms and the rows of an invertible matrix together obey the density hypothesis. Reduction modulo Xᵢᵖ − Xᵢ preserves the surviving top coefficient after arbitrary translations. This gives the same affine conclusion without the two extra exclusions. Their Theorem 2 gives sufficient conditions at five. The full two-basis assertion there is explicitly left open. The two proofs at seven use different arguments. No priority claim is made.
+
+We checked the weighted root lemma from its restriction complex, including the shift on the polynomial side of the exact sequence, and the projection potential in the proof of Theorem 1. A replay of [their verifier](https://github.com/zxcipo753/alon-jaeger-tarsi-f7-independent-face-cohomology/blob/3fdc5c9445b754c335da6ae91cc9be8dd455ae05/verify.py) passed 414 pivot tests, the 31 and 57 minimal rank-two vanishing lists at five and seven, and the normalized three-dimensional basis tests. The [export](https://github.com/zxcipo753/alon-jaeger-tarsi-f7-independent-face-cohomology/releases/tag/v1.1.0) and all eleven Lean sources matched the [manifest](https://github.com/zxcipo753/alon-jaeger-tarsi-f7-independent-face-cohomology/blob/3fdc5c9445b754c335da6ae91cc9be8dd455ae05/audit/verification_manifest.txt). A local replay of the exported proof with Nanoda checked 26,088 declarations using only the three standard axioms. We inspected the [matrix statements](https://github.com/zxcipo753/alon-jaeger-tarsi-f7-independent-face-cohomology/blob/3fdc5c9445b754c335da6ae91cc9be8dd455ae05/lean/AJTF7Lean/SpecGate.lean). This replay checks their published export. We did not rebuild their Lean 4.35.0 project from source. Our own Lean 4.19.0 proof imports none of it.
+
+The 19 December recheck covered current paper and literature searches, GitHub repositories, commits and issues, the six comments in the [Davis discussion](https://github.com/1337isnot1337/solved-conjectures/issues/303), [ProofAtlas](https://www.proofatlas.ai/collaboration/alon-jaeger-tarsi-conjecture/) and [Left to Solve](https://lefttosolve.com/p/opg-a-nowhere-zero-point-in-a-linear-mapping). No unrestricted resolution at five or counterexample was verified.
+
+The 17 December recheck included papers, public commits and repositories, the [Davis project discussion](https://github.com/1337isnot1337/solved-conjectures/issues/303), [TCSExam](https://moonshotai.github.io/TCSExam/tasks/alon-jaeger-tarsi/), [ProofAtlas](https://www.proofatlas.ai/collaboration/alon-jaeger-tarsi-conjecture/) and the prior sources below. For the cover conjectures the published [Nagy–Pach–Tomon paper](https://doi.org/10.1090/tran/9483) gives the earlier bound of order r log p / log log p. A [separate preprint](https://arxiv.org/abs/2205.03389v2) announcing a logarithmic bound was withdrawn because of an error in Claim 4.5. The search found no verified prior unrestricted resolution, counterexample, matching three-prime proof or unwithdrawn proof of the two logarithmic conjectures. Search coverage cannot establish priority.
+
+## Earlier papers
 
 [Nowhere-zero vectors and small hyperplane covers over the five-element field](nowhere-zero.pdf) by Nazeeh Abdul-Hadi proves the matrix conjecture through order seventeen, the one-extra-form assertion through rank fifteen over F₅, and two bounds for sparse hyperplane covers. [LaTeX](nowhere-zero.tex) · [Source package](nowhere-zero-arxiv.zip)
 
 [Small supports and restricted grids in the Alon–Jaeger–Tarsi problem](supports.pdf) · [LaTeX](supports.tex) · [Self-contained arXiv package](supports-arxiv.zip) · [Order-eighteen certificates](pencils/README.md)
 
 [Cyclic flats and nowhere-zero vectors in positive characteristic](cyclic.pdf) · [LaTeX](cyclic.tex) · [Self-contained arXiv package](cyclic-arxiv.zip) · [Exact examples](cyclic_check.py)
+
+[Positive matrix weights for the Alon–Jaeger–Tarsi problem](matrix-weights.pdf) · [LaTeX](matrix-weights.tex) · [Self-contained arXiv package](matrix-weights-arxiv.zip) · [Exact checks](matrix-weights/)
+
+## The prime fields of orders 19, 23, 29 and 31
+
+Theorem 1.1 of the matrix-weight paper allows a separate forbidden value in every input and output coordinate of an arbitrary invertible matrix. At zero it gives the original conjecture. For 19, 23, 29 and 31 the proof uses new systems of matrix weights. At primes at least 37 the scalar systems are from [Peng and Wu](https://github.com/zxcipo753/alon-jaeger-tarsi-all-primes-at-least-37/tree/2e069587999e6eb9169818ad57d84a95aedbe86b). The affine translation argument with two deletions is due to [Wu and Peng](https://github.com/zxcipo753/alon-jaeger-tarsi-below-thirty-seven-barriers-and-codes/tree/c0672ffcbff6ce13cbb7d13d96ad0fa08e44a9e6).
+
+For a minimal cover, let m count its labels and r denote the rank of its normals. The proof shows that pʳ ≤ (s/d)ᵐ⁻², where d is the common matrix size and s is the sum of the ranks over the letters. The two lists of normals are independent separately, so m ≤ 2r. The strict inequalities s² < pd² in the following table give the contradiction.
+
+| p | d | s | Frequencies up to sign | Positive blocks | Leading minors | Lower bound in millionths |
+|---|---|---|---|---|---|---|
+| 19 | 3 | 13 | 9 | 72 | 117 | 47,225 |
+| 23 | 3 | 14 | 11 | 88 | 154 | 51,078 |
+| 29 | 3 | 16 | 14 | 112 | 224 | 53,162 |
+| 31 | 2 | 11 | 15 | 165 | 165 | 1,000,000 |
+
+Run these commands here with Python 3.11 or later. The first two checks are also available as `interval.py` and `cyclic_ring.py` in the archive’s `anc` directory. The third reads the printed tables directly from the repository’s TeX source.
+
+~~~sh
+python3 -I -B package_matrix.py
+python3 -I -B matrix-weights/interval.py
+python3 -I -B matrix-weights/cyclic_ring.py
+python3 -I -B matrix-weights/printed.py
+~~~
+
+The first calculation uses outward-rounded integer intervals, Gaussian elimination and leading principal minors. The second expands determinants in an integral cyclic group ring, checks 6,375 coefficient equations and certifies signs with polynomial derivative bounds. The third uses quadratic forms at coordinate vectors and their pairwise sums, expands maximal minors by recursion on column subsets and checks all 12,750 coefficients for both signs. It compares all four TeX tables to the JSON input. All 49 square systems pass and all 660 leading minors exceed 1/25. The proof gives slightly rounded lower bounds for ease of reading.
+
+Two fresh-context Codex reviews considered the case of 31 and then the full four-prime argument. They checked the private hyperplanes, invariance of subspaces, rank count and reduction from the matrix statement. The second review independently derived the third calculation. It pointed out that the semicircle obstruction should explicitly choose the standard primitive root. The final paper makes this choice and records the row permutations in the polynomial check. These internal reviews do not amount to external peer review. The source archive was compiled in a fresh directory with three pdfLaTeX passes without shell escape, and each page of the PDF was inspected. No arXiv upload is asserted.
+
+[Lean 4](formal/README.md) proves an all-dimensional implication from a finite family of weighted directions with exact translated cancellations to affine matrix avoidance. It proves the version of the count retaining all m labels. For the strict inequality here this suffices. The complete matrix replay now also supplies the numerical constructions. The sharper exponent m − 2 is proved in the paper.
+
+The method alone has a quantitative obstruction at five. Every interval of two consecutive residues must carry subspaces spanning the whole space. Summing forces s/d ≥ 5/2 > √5. This rules out this choice of rank criterion at five. It says nothing about whether a counterexample exists.
 
 ## The cyclic-flat criterion
 
@@ -23,20 +216,30 @@ python3 -I -B cyclic_check.py
 
 The program uses elimination over F₅ and F₇, computes the chain dimensions and boundary ranks in small examples, and tests coefficient pairs, repeated-row permanents and affine avoidance independently. The input translation reduces the last check to varying every output target over the nonzero input grid. In a four-dimensional example the degree-two complex has 122, 83 and 20 dimensions in positive chain degrees, with differential ranks 59, 63 and 20. A separate reviewer tested all 480 invertible matrices of order two over F₅, including the 64 with zero original permanent. The proof does not depend on computation. The geometric theorem has no Lean formalization here. The archive was built from its single AMS article and inspected after a clean three-pass pdfLaTeX build without shell escape.
 
+### Lean proof of the coefficient implication
+
+[Certificate.lean](formal/Certificate.lean) proves the implication from a top coefficient to a vector over any field with the specified finite grid. It also proves the homogeneous specialization on a finite field and the implication from the row coefficient in (1.1) for equal-sized index sets. It uses Mathlib’s combinatorial Nullstellensatz. The three theorems take coefficient nonvanishing as an explicit premise. They do not assume an avoidance theorem or prove coefficient existence for arbitrary matrices.
+
+The file compiled with warnings as errors using Lean 4.19.0 and Mathlib commit `c44e0c8ee63ca166450922a373c7409c5d26b00b`. All three axiom reports list only `propext`, `Classical.choice` and `Quot.sound`. The [replay notes](formal/README.md) distinguish the local source build from the optional Lake setup.
+
 ### The order-eighteen reduction and the prime-field restriction
 
-The second paper starts from an assumed matrix failure and the first paper’s cover theorems. It excludes small two-dimensional supports by restricting the forms to affine planes and contracting actual subspaces. In Section 7, counting dependencies on the same subsets in a code and its dual eliminates the need for a separate numerical optimization. Section 8 forces at least 7,554 pencils supported on 13–15 coordinates, or at least 7,622 if the minimum distance is ten. No claim is made that these conditions have been shown inconsistent.
+The second paper starts from an assumed matrix failure and the first paper’s cover theorems. It excludes small two-dimensional supports by restricting the forms to affine planes and contracting actual subspaces. In Section 7, counting dependencies on the same subsets in a code and its dual eliminates the need for a separate numerical optimization. Section 8 gives initial packing bounds. Section 9 uses the positive kernels of the Johnson scheme, incidence bounds through each projective word and point–line identities on each three-dimensional subcode. It requires at least 155,004 pencils on 13–15 positions and 4,416 three-dimensional subcodes on 14–17 positions. At distance ten the counts increase to 164,441 and 7,658. The calculation leaves simultaneous realizability unresolved.
 
-From the problem directory or from `anc` of the second archive, run both integer checks with Python 3.11 or later.
+From the problem directory or from `anc` of the second archive, run all four exact checks with Python 3.11 or later.
 
 ~~~sh
 python3 -I -B pencils/replay.py
 python3 -I -B pencils/audit.py
+python3 -I -B pencils/incidence.py
+python3 -I -B pencils/incidence_audit.py
 ~~~
 
-The ordered and triangular replays agree on all three numerators and both maximal charges. Both reject an added graph term in the distance-eleven file. The ordered check also verifies the affine line distributions and cyclic gaps. Separate fresh-context Codex reviews examined the contractions, the case of support twelve, the small-support counts, the dense-subspace argument and the Fourier claims. A review caught a potential undercount of secants through one marked point. The proof counts the secants at each such point separately. The bound still gives the required strict inequality. These are internal checks.
+For Section 8 the ordered and triangular replays agree on all three numerators and both maximal charges. Both reject an added graph term in the distance-eleven file. The ordered check also verifies the affine line distributions and cyclic gaps. Separate fresh-context Codex reviews examined the contractions, the case of support twelve, the small-support counts, the dense-subspace argument and the Fourier claims. A review caught a potential undercount of secants through one marked point. The proof counts the secants at each such point separately. The bound still gives the required strict inequality. These are internal checks.
 
-Section 9 gives a common set of output hyperplanes for all one-coordinate enlargements and common rescalings of each specified grid. This set can change with the independent dilations, so the argument does not exclude an unrestricted cover. The fibre result there assumes a homogeneous obstruction chosen first by minimum length and then by maximum rank.
+For Section 9 two implementations agree on the fourteen bounds. The second uses falling factorials, ordered weight pairs and labelled projective lines. A fresh-context Codex review reproduced the bounds with polynomial recurrences and a dynamic program on multiplicity histograms. It checked the 31 projective lines and all point pairs, and tested all 361 unsymmetrized split equations on six diagonal copies of the matrix with rows (1,0,0), (0,1,1), (1,0,1) over F₅. The example has 2,176,782,336 full-weight words. Retaining that cell tests precisely where the matrix failure hypothesis enters. The review accepted the earlier geometric inputs and identified an ambiguous diagnostic for the distance-nine case in the earlier replay. The corrected output reports the exact distance used by the circuit bound. This is internal verification.
+
+Section 10 gives a common set of output hyperplanes for all one-coordinate enlargements and common rescalings of each specified grid. This set can change with the independent dilations, so the argument does not exclude an unrestricted cover. The fibre result there assumes a homogeneous obstruction chosen first by minimum length and then by maximum rank.
 
 For the optional Lean 4.19.0 checks, work in `lean` with `HigherWeights.olean` and `Higher.olean` built as below, or follow the self-contained instructions in the second archive.
 
@@ -48,9 +251,12 @@ lean -DwarningAsError=true -o Pencils.olean Pencils.lean
 python3 -I emit_eleven.py | cmp - ElevenWeights.lean
 lean -DwarningAsError=true -o ElevenWeights.olean ElevenWeights.lean
 lean -DwarningAsError=true Eleven.lean
+python3 -I emit_incidence.py | cmp - IncidenceWeights.lean
+lean -DwarningAsError=true -o IncidenceWeights.olean IncidenceWeights.lean
+lean -DwarningAsError=true Incidence.lean
 ~~~
 
-All eight new `#print axioms` reports were empty. These check numerical inputs and comparisons. They do not formalize the enumeration algorithms, geometry, Fourier arguments or deductions from a matrix. Run `python3 -I -B package_supports.py` to rebuild the archive. Three pdfLaTeX passes from a fresh extraction with shell escape disabled produced the distributed PDF. All 23 pages were inspected.
+All twelve `#print axioms` reports for this paper were empty. The new file `Incidence.lean` checks the four unconditional entries of Table 2 by kernel reduction. The Python replays include every conditional row. These checks concern numerical inputs and comparisons. They do not formalize the enumeration algorithms, geometry, Fourier arguments or deductions from a matrix. Run `python3 -I -B package_supports.py` to rebuild the archive. Three pdfLaTeX passes from a fresh extraction with shell escape disabled produced the distributed PDF. All 27 pages were inspected.
 
 ## What the order-seventeen calculation establishes
 
@@ -96,11 +302,11 @@ The [Peng–Wu preprint and verifier](https://github.com/zxcipo753/alon-jaeger-t
 
 The [Wu–Peng companion](https://github.com/zxcipo753/alon-jaeger-tarsi-below-thirty-seven-barriers-and-codes/tree/c0672ffcbff6ce13cbb7d13d96ad0fa08e44a9e6) proves further affine ranges and describes limitations on fixed alphabets. Its full deterministic verifier passed here as well. Its reported affine bounds at five and seven are eleven and forty-eight. The [MathRSI case study](https://github.com/lisresearchgroup/math-rsi/tree/8db0fda3c6357d7e6d132e1a67956b36a8d7ba2d/case-studies/ajt) also reports affine avoidance through thirteen at five.
 
-Rechecks of arXiv, GitHub repositories and the public [Left to Solve](https://lefttosolve.com/p/opg-a-nowhere-zero-point-in-a-linear-mapping), [ProofAtlas](https://www.proofatlas.ai/collaboration/alon-jaeger-tarsi-conjecture/) and [TCSExam](https://moonshotai.github.io/TCSExam/tasks/alon-jaeger-tarsi/?filter=open) material yielded no verified general solution, counterexample or matching order-sixteen or order-seventeen proof. The [Lean4Human repository](https://github.com/lean4human/L4H-20261210-022850-8160-AlonJaegerTarsiConjecture) had an accepted problem statement without a merged proof. The [April group-ring note](https://arxiv.org/abs/2604.26320) gives a sufficient conjecture. A [withdrawn manuscript](https://arxiv.org/abs/2205.03389) was excluded as a proof source. The search is incomplete and establishes no priority. The unbounded prime cases left by the checked results are 5, 7, 11, 13, 17, 19, 23, 29 and 31.
+Rechecks of arXiv, GitHub repositories and the public [Left to Solve](https://lefttosolve.com/p/opg-a-nowhere-zero-point-in-a-linear-mapping), [ProofAtlas](https://www.proofatlas.ai/collaboration/alon-jaeger-tarsi-conjecture/) and [TCSExam](https://moonshotai.github.io/TCSExam/tasks/alon-jaeger-tarsi/?filter=open) material yielded no verified general solution, counterexample or matching order-sixteen or order-seventeen proof. The [Lean4Human repository](https://github.com/lean4human/L4H-20261210-022850-8160-AlonJaegerTarsiConjecture) had an accepted problem statement without a merged proof. The [April group-ring note](https://arxiv.org/abs/2604.26320) gives a sufficient conjecture. A [withdrawn manuscript](https://arxiv.org/abs/2205.03389) was excluded as a proof source. The search is incomplete and establishes no priority. A further search on 16 December covered public papers, code and the [AJT proof discussion](https://github.com/1337isnot1337/solved-conjectures/issues/303). I found no earlier proof of all four new prime cases or of the full conjecture. That stage left five prime sizes. The 17 December paper reduced these to five and seven. The results above now leave only five.
 
 ## Contributions
 
-Nazeeh Abdul-Hadi selected and directed the problem, specified the starting dimension, the one-extra-form reduction and the rational realizability question, and requested independent verification, formal checks and publication. OpenAI Codex developed the arguments and computational certificates in this continuation, implemented and ran the checks, performed the bounded reviews and prepared the three manuscripts. The underlying literature and prior project revisions are credited in the paper.
+Nazeeh Abdul-Hadi selected and directed the problem, specified the starting dimension, the one-extra-form reduction and the rational realizability question, and requested independent verification, formal checks and publication. OpenAI Codex developed the arguments and computational certificates in this continuation, implemented and ran the checks, performed the bounded reviews and prepared the five manuscripts and the 16 December revision of the second paper. For the fourth paper this work included the subspace argument, search for balancing matrices, exact checks and Lean development. For the fifth it included the local polynomial families, the optimal interpolation argument, the moment-curve construction, the finite abelian group bound and the all-dimensional Lean proofs. The manuscripts credit the underlying literature and prior project work.
 
 ## Earlier verification record, 11 December 2026
 

@@ -9,7 +9,7 @@ Let the affine quotient act on a disjoint union with a natural 16-point first-co
 | Same six-color orbit with signed transport | 112 | Two at determinant one | 4,439, 4,480 |
 | Twisted 80-point spread | 96 | Three at determinant one, three at determinant ω | 3,368, 110, 3,303 and 3,261, 3,264, 3,254 |
 
-**Every lift of an invertible translation has eighth power one in these four actions.** The [independent verifier](verify.py) checks each mixed-origin expression by direct collection of signed words in the full action. The rest of the deduction uses the action symmetries and the quadratic scaled power formula.
+**Every lift of an invertible translation has eighth power one in these four actions.** The [separate verifier (by the author)](verify.py) checks each mixed-origin expression by direct collection of signed words in the full action. The rest of the deduction uses the action symmetries and the quadratic scaled power formula.
 
 ## From mixed origins to all words
 

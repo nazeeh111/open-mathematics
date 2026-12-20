@@ -1,0 +1,157 @@
+\section{Graphs without induced hexagons}\label{sec:without}
+
+Here we complete the order bound without relying on a list from the
+earlier census.
+
+\begin{lemma}\label{lem:squares}
+Let $G$ be simple, quartic, triangle-free and of order $n\le23$.
+If $G$ has no induced hexagon, some vertex lies on at least four
+distinct squares.
+\end{lemma}
+\begin{proof}
+Write $q$ for the number of squares. There are $18n$ unoriented
+paths of length three, by starting in either direction and observing
+that a nonbacktracking walk of length three is simple. Exactly $4q$
+have adjacent ends. For nonadjacent ends $x,y$, the paths correspond
+to edges between the two exclusive neighbourhoods
+$N(x)\setminus N(y)$ and $N(y)\setminus N(x)$. Two disjoint edges
+with neither cross edge would induce a hexagon together with $x,y$.
+Consequently if there are $m>0$ such edges, they form a connected
+graph after ignoring isolated vertices. At least $m-1$ unordered
+pairs of edges therefore meet, by connectivity of its line graph.
+
+Each such meeting pair is a square extended by an edge at one of
+its vertices. For a given square there are at most eight extensions,
+since at each of four vertices two edges leave the square. The
+extension determines the two paths, whose ends are the new vertex
+and the square vertex opposite the attachment. Summing
+over at most $n(n-5)/2$ unordered nonadjacent pairs gives
+\[
+          18n-4q-\frac{n(n-5)}2\le 8q.
+\]
+Hence $4q/n\ge(41-n)/6\ge3$. At $n=23$ equality with three
+would require $4q=69$. Thus the average is strictly greater than
+three throughout.
+\end{proof}
+
+\begin{proposition}[Computer-assisted]\label{prop:without}
+Every simple triangle-free quartic graph of order $16$ through $23$
+with the cut bound and no induced hexagon has an even-cycle
+decomposition.
+\end{proposition}
+\begin{proof}
+Here the finite certificate is a transition word for each completion
+of the following partial adjacency search. It suffices to keep at
+least one labelling of each graph, and the counts below allow
+isomorphic repetitions.
+
+\emph{Initial neighbourhoods.}
+Take a vertex $0$ on a maximum number of squares, and number its
+four neighbours $1$ through $4$. They are independent. Each distance-two
+vertex has a nonempty subset of these four as its known neighbours.
+Take the multiset of those subsets. Each index occurs exactly three
+times, and the number of squares through zero equals
+$\sum_D\binom{|D|}{2}$, where $D$ ranges over the multiset.
+By Lemma~\ref{lem:squares} the sum is at least four. Represent a
+subset by the sum of $2^{i-1}$ over its indices. Sort the masks in
+decreasing order and use the lexicographically greatest list among
+the $24$ permutations of the indices. This is just a choice of
+labelling. Number the distance-two vertices consecutively in this
+order. All other vertices begin with no known edges.
+
+The two programs enumerate the multisets independently, by appending
+masks in decreasing order or by assigning a multiplicity from zero to
+three to each mask. There are $81$ lists. Any set of $t$ vertices
+with $3\le t\le n-3$ already spanning more than $2t-4$ edges violates
+the cut bound. Checking this at the root leaves $56$ lists. In
+particular, with the root and a fixed set of at least two of its
+neighbours, the maximum excess over $2t-4$ is attained by also taking
+every distance-two vertex with at least three contacts in that set.
+This uses at most nine vertices, so the bound applies throughout
+the range of orders. The replay scans the subsets containing the
+root directly.
+
+\emph{Extension.}
+An unfinished vertex needs $d>0$ further neighbours. Its available
+set consists of the other unfinished vertices that are nonadjacent to
+it and have no common neighbour with it yet. All further neighbours
+must lie in this set. Reject a deficit larger than the available set.
+Among unfinished vertices of positive current degree, process a forced
+choice first, otherwise minimize $100d$ plus the number of available
+vertices of positive current degree. Break ties by the least vertex
+label. If this rule has no candidate but there is still a deficit,
+the currently exposed part cannot be connected to the rest.
+
+Choose all $d$ new neighbours at once. They must be pairwise
+nonadjacent. Within each class of identical current neighbourhoods,
+take an initial segment by label. Indeed every permutation within
+such a class fixes the partial graph, so the corresponding branches
+are isomorphic, including all their possible completions. The
+choice fixes the whole row, hence the recursion is finite.
+
+Discard a branch if the current number of squares through any
+vertex exceeds that at zero. The search counts them via pairs of
+neighbours and their other common neighbours. The reader counts
+them via opposite vertices and pairs of common neighbours through
+order $22$. At order $23$ it counts each square on insertion of
+its last edge, once for each three-edge path between the ends
+already present. Both
+discard any six-cycle whose three opposite pairs are already
+nonedges outside the available sets. Such a cycle is necessarily
+induced in any triangle-free completion, since chords at distance
+two are impossible. The search tests this at two neighbours of a
+common vertex. The reader examines an unavailable opposite pair
+and looks for two independent edges between the neighbourhoods
+whose cross edges are unavailable too. At order $23$ after the
+initial check the reader may restrict to opposite pairs with at
+least one endpoint incident to an edge just added. A newly formed
+hexagon contains such a vertex. An old hexagon newly forced to be
+induced also does, since a diagonal becomes unavailable only by
+saturation at one of its ends or by a new common neighbour.
+At completion this test
+excludes every induced hexagon. No branch needed for the proposition
+is lost.
+
+\emph{Positive witnesses.}
+The search covers the edges by simple even cycles, growing one
+cycle through a chosen free edge and recursing on the remaining
+edges. This can realize every partition by choosing the cycle
+containing that edge at each step. We need only one per completion.
+The separate verifier re-creates the completion list and checks the
+transition word of each in the edge order of Section~\ref{sec:finite},
+including orbit simplicity, parity and exact use of all edges.
+It rejects missing and unused records. The verified numbers of
+labelled completions are given in Table~\ref{tab:hex}.
+\end{proof}
+
+\begin{table}[ht]
+\caption{Labelled completions checked in the branch without an induced
+hexagon. These counts allow isomorphic repetitions.}\label{tab:hex}
+\centering
+\begin{tabular}{r@{\quad}rrrrrrrr}
+\hline
+Order & 16 & 17 & 18 & 19 & 20 & 21 & 22 & 23\\
+Completions & 12 & 5 & 27 & 13 & 400 & 979 & 3627 & 13\,761\\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:order}]
+If the graph splits, apply Theorem~\ref{thm:split26}.
+Corollary~\ref{cor:oneextra} handles all orders through $17$,
+and Theorem~\ref{thm:even} handles the even-order atoms.
+For an atom of order $25$, use Theorem~\ref{thm:arms} if there
+is a six-edge cut separating two sets of at least three vertices.
+Otherwise the cut bound holds. Apply Theorem~\ref{thm:square25}
+if there is a square, and Theorem~\ref{thm:five25} if there is none.
+
+This leaves atoms of orders $19$, $21$ and $23$.
+If there is a six-edge cut with at least
+three vertices on each side, each side has at least six vertices.
+If both have at least eight, each has at most fifteen and
+Theorem~\ref{thm:six} applies. For a smaller side use
+Lemma~\ref{lem:tiny} and the observation following it.
+If no such cut exists, the cut bound holds. Use
+Theorem~\ref{thm:hexagon} in the presence of an induced hexagon
+and Proposition~\ref{prop:without} in its absence.
+\end{proof}

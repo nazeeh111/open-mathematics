@@ -27,6 +27,7 @@ inductive Facet where
   | nearA (i : Index)
   | nearB (i : Index)
   | away (s : Shape)
+  | reverseScore (i : Index)
 
 private def orderPair : Fin 4 → Index × Index := ![(1,2),(2,3),(2,4),(4,7)]
 
@@ -49,6 +50,9 @@ def Facet.code (x : Domain) : Facet → Code
   | .nearB i => if x.no i then (near (opp i)).sub ((Q i).mul 25) else zero
   | .away s => if ∀ i : Index, s.active i = true → x.yes i = true then
       ((inactive s).mul 160000).sub (Q 0)
+    else zero
+  | .reverseScore i => if x.no i then
+      (((((Q i).mul 125).sub ((near i).mul 25)).add ((near (opp i)).mul 5))).sub (Q (opp i))
     else zero
 
 variable {p : Vector20}
@@ -133,14 +137,14 @@ theorem facet_valid {p : Vector20} {x : Domain} (hp : Candidate p) (hx : Holds x
     next hi =>
       refine ⟨_, (repNear p i).sub ((repQ p i).mul 10), sub_nonneg.mpr ?_⟩
       rw [Int.cast_ofNat, mul_comm]
-      exact (hx.no i hi).1
+      exact (hx.no i hi).1.1
     exact hz
   · rename_i i
     split
     next hi =>
       refine ⟨_, (repNear p (opp i)).sub ((repQ p i).mul 25), sub_nonneg.mpr ?_⟩
       rw [Int.cast_ofNat, mul_comm]
-      exact (hx.no i hi).2
+      exact (hx.no i hi).1.2
     exact hz
   · rename_i s
     split
@@ -148,6 +152,14 @@ theorem facet_valid {p : Vector20} {x : Domain} (hp : Candidate p) (hx : Holds x
       refine ⟨_, ((repInactive p s).mul 160000).sub h1, sub_nonneg.mpr ?_⟩
       rw [Int.cast_ofNat, mul_comm]
       exact GTZ.away hp.hc hp.hn s (fun i hi => hx.yes i (hs i hi))
+    exact hz
+  · rename_i i
+    split
+    next hi =>
+      refine ⟨_, ((((repQ p i).mul 125).sub ((repNear p i).mul 25)).add
+        ((repNear p (opp i)).mul 5)).sub (repQ p (opp i)), ?_⟩
+      simp only [Int.cast_ofNat]
+      linarith only [score_formula (squares p) i, (hx.no i hi).2]
     exact hz
 
 /-- The first entry has dyadic lower bound 47/64. -/

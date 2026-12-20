@@ -4,9 +4,6 @@
 >
 > Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/adams-tournaments) · Paper: [gap-pair.pdf](gap-pair.pdf) (blob `ce16a0a`) · [Construction and checks](gap-pair.md) · [How to cite](#cite)
 >
-> Scope: this statement covers only [gap-pair.pdf](gap-pair.pdf). The other results in this folder have not been independently reviewed.
-
-
 [Paper (PDF)](dense-cuts.pdf) · [LaTeX](dense-cuts.tex) · [Source and certificates](dense-cuts-arxiv.tar.gz) · [Verification and references](dense-cuts.md) · [Lean 4](lean/dense/README.md)
 
 **[Open in general, 20 December 2026](reversal-status.md).** Every nontransitive tournament through [order thirteen](thirteen.md) has an arc whose reversal strictly decreases the total number of simple directed cycles, counted once up to rotation. At arbitrary order, the [structural reductions](dense-cuts.md) apply also to prime tournaments.

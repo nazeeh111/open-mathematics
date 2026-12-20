@@ -4,11 +4,17 @@
 
 [Length-164 paper](length164/golay164.pdf) · [LaTeX](length164/golay164.tex) · [arXiv package](length164/golay164-arxiv.zip) · [Certificates and Lean scope](length164/reproduction.md) · [Earlier exclusions at 106, 116, 122, 130, 136, 146 and 148](paper.pdf) · [Portfolio entry](https://nazeeh111.github.io/research/golay-lengths/)
 
+## Odd factors in rotation denominators
+
+At every length $85\cdot2^a$, including **170**, at least **four** normalized rational rotation parameters must have an odd prime in their reduced denominators. This counts positions. Repeated primes are allowed. A local obstruction at two poles of the same prime and a bound on the coefficients of repeated products exclude all 19 lists for exactly three such positions. The exponent $a$ and the delays are unrestricted.
+
+[Paper](threepoles/threepoles.pdf) · [LaTeX](threepoles/threepoles.tex) · [arXiv source](threepoles/threepoles-arxiv.zip) · [Exact checks and formal scope](threepoles/) · [Source and replay check](status-2026-12-20.md) · [Direct binary verification of the sign tables at 82 and 164](length164/direct_signs.py)
+
 ## Four times a prime
 
 At lengths **212 and 244**, three complete traversals give the same 666 and 42,144 ordered mask pairs, respectively, after normalization, ordering and regular descent. In each table one pair of masks survives sign parity. A single proof for the whole family forces a nonzero ordinary lag. The regular cases descend to lengths 106 and 122. At each of 212 and 244 exactly 512 ordered sign pairs have all positive-lag sums divisible by 64, and none attain 128.
 
-At **164**, after imposing divisibility by 32, fifteen fixed lags suffice to rule out divisibility by 64. This is the minimum number of individual lag tests. The analogous minimum at 82, from modulus 16 to 32, is ten. Lean proves both lower bounds from actual sign rows. The upper bounds use the exhaustive mask tables.
+At **164**, after imposing divisibility by 32, fifteen fixed lags suffice to rule out divisibility by 64. This is the minimum number of individual lag tests. The analogous minimum at 82, from modulus 16 to 32, is ten. Lean checks both lower bounds from actual sign rows. The upper bounds use the exhaustive mask tables.
 
 [Paper](fourprime/fourprime.pdf) · [LaTeX](fourprime/fourprime.tex) · [arXiv package](fourprime/fourprime-arxiv.zip) · [Reproduction and Lean scope](fourprime/) · [All records](fourprime/certified/) · [Status and credit](status-2026-12-14.md)
 
@@ -20,11 +26,75 @@ At **170** every nonzero integral Laurent solution would have coefficient energy
 
 [Paper](energy170/energy170.pdf) · [LaTeX](energy170/energy170.tex) · [arXiv source](energy170/energy170-arxiv.zip) · [Replay and formal scope](energy170/) · [Lean sign exclusions](energy170/Terminal.lean)
 
+## Support separation and even denominators
+
+At length **170** the two ternary supports must have at least seven unmatched sites under every relative shift and reflection. When the starts coincide, the symmetric difference must disagree with its reversal in at least six positions. At least three of the normalized rational rotation parameters must have even denominator. At every odd half-length greater than five at least two must. An infinite family passes the support equations but admits no signs by a calculation with eight ordinary lags.
+
+[Paper](reflection/reflection.pdf) · [LaTeX](reflection/reflection.tex) · [arXiv source](reflection/reflection-arxiv.zip) · [Records and replay](reflection/) · [Lean sign obstruction](reflection/Reflection.lean) · [Prior work](status-2026-12-19.md)
+
+## Displaced supports at every length
+
+Split the binary rows twice into ternary rows. Allow either support to be reflected and translate them separately. If the initial positions are different and the supports differ at exactly three sites, the original length is ten. If the supports differ at zero or two sites with any initial positions, the length can be halved. The proof uses an explicit periodic word and has no search bound.
+
+[Paper](mismatch/mismatch.pdf) · [LaTeX](mismatch/mismatch.tex) · [arXiv source](mismatch/mismatch-arxiv.zip) · [Verification](mismatch/) · [Lean lemmas](mismatch/Gap.lean) · [Prior work](status-2026-12-19.md)
+
+## Integral factors and scalar division at 170
+
+No product of integral complementary pairs of weights at most nineteen or equal to 34 gives binary output at length 170 after division by any power of two. The factors may have arbitrary spans. The same restriction holds for boxes of volume 170. Two searches over 2,374,634,546 assignments give the same two pairs of supports. Both violate the one-site theorem. Larger factors remain possible.
+
+[Paper](normalization/normalization.pdf) · [LaTeX](normalization/normalization.tex) · [arXiv source](normalization/normalization-arxiv.zip) · [Programs and records](normalization/) · [Lean identities](normalization/Transport.lean) · [Source check](status-2026-12-19.md)
+
+## Dyadic rotation parameters
+
+If every parameter in the unique rational rotation list has a power-of-two denominator, the list consists of the stated blocks of sizes two and ten. The resulting lengths are exactly $2^a10^b$, without a bound on the number of exceptional stages. For any pair the least scalar denominator in a construction by constant integral rotations and signed shifts is the product of the reduced denominators. At length twenty, 1,024 of the 1,088 ordered pairs are dyadic.
+
+[Paper](dyadicfilters/dyadicfilters.pdf) · [LaTeX](dyadicfilters/dyadicfilters.tex) · [arXiv source](dyadicfilters/dyadicfilters-arxiv.zip) · [Separate checks](dyadicfilters/) · [Lean prime restriction from ordinary lag sums](dyadicfilters/DyadicLength.lean)
+
+## Spacing of the determinant congruence
+
+At **170**, write $C=(X+Y)/2$ and $E=(X-Y)/2$ for the disjoint rows. If $E/C$ is a monomial times a rational function of $z^h$, then $h=1$ over the field of 17 elements and $h\le4$ over the field of five elements. At every length $2m>4$, spacing above one in the full congruence modulo $m$ gives descent by two or four, or the exceptional length ten. The argument does not force a nontrivial spacing.
+
+[Paper](spacing/spacing.pdf) · [LaTeX](spacing/spacing.tex) · [arXiv source](spacing/spacing-arxiv.zip) · [Records and replay](spacing/) · [Lean reduction at 170](spacing/Length170.lean) · [Lean binary test](spacing/Powers.lean)
+
+## Products with binary output on a box
+
+For an arbitrarily long product of primitive ternary factors of weights at most 19, binary output on a box forces digits of sizes 2, 10, 20 and 26, each on one axis. Every side has classical length. Two ternary complementary rows whose supports differ at just one site have total weight one or five. Even after dividing an entire product of the small factors once by two, volume **170** is impossible. A hypothetical unrestricted pair need not have such a factorization.
+
+[Paper](chains/chains.pdf) · [LaTeX](chains/chains.tex) · [arXiv source](chains/chains-arxiv.zip) · [Replay](chains/) · [Lean one-site theorem](chains/OneSite.lean) · [Lean projection lemmas](chains/Box.lean)
+
+## Affine symmetries of antipodal products
+
+At length **170** compare each row’s products at opposite positions, $X_i X_{i+85}$, with their reversal. The two rows give the same disagreement mask. Its only affine symmetries after centering are the identity and negation. The three multiplier checks cover 349,226,258 distinct unordered systems. For every odd half-length greater than one, the mask has no proper period of size at most 25. The uniform test uses 45,965,556 systems in 84 groups.
+
+[Paper](affine170/affine170.pdf) · [LaTeX](affine170/affine170.tex) · [arXiv source](affine170/affine170-arxiv.zip) · [Records and replay](affine170/) · [Lean reduction](affine170/Selectors.lean) · [Source check](status-2026-12-17.md)
+
+## Integral complementary pairs and three residue classes
+
+For integral complementary pairs of norms **13 and 17**, all common nonzero roots of a row and its reciprocal lie on the unit circle. At norm 17 an explicit integral family has unbounded reduced span. The family uses coefficients of magnitude two.
+
+For a binary pair of length $26d$ or $34d$ with $d>1$ odd, a determinant direction modulo $d$ at spacing at least five forces at least four classes in the shifted ternary split. At **170** and $d=5$, this leaves four or five classes. Lean proves the extraction of a square factor in the descent. The classification is computational.
+
+[Paper](triple/triple.pdf) · [LaTeX](triple/triple.tex) · [arXiv source](triple/triple-arxiv.zip) · [Records and replay](triple/) · [Lean extraction](triple/Square.lean) · [Source check](status-2026-12-17.md)
+
+## Standard periods of rank-two Hermitian forms
+
+At every divisor of the half-length, the congruence on the disjoint rows has reduced minimum one at periods **1 through 5**, for either sign. In the larger class of rank-two positive definite unimodular Laurent forms, the first failure can be any period from 6 on. The finite sets of standard periods are exactly the sets containing 1 through 5 closed under all divisors for the cyclic sign, or under division by odd factors for the negacyclic sign. The realizations concern Hermitian forms. Existence of the sign rows at 170 remains open.
+
+[Paper](smallperiods/smallperiods.pdf) · [LaTeX](smallperiods/smallperiods.tex) · [arXiv source](smallperiods/smallperiods-arxiv.zip) · [Tests and formal scope](smallperiods/) · [Lean bound](smallperiods/Seed.lean) · [Source check](status-2026-12-17.md)
+
+## Signed reductions of the disjoint rows
+
+At **170**, reducing the determinant module modulo either $z^k-1$ or $z^k+1$ gives minimum mass at least two for every $k\ge151$ at both divisors 5 and 17. Consequently an integral solution of energy 15 or 51, respectively, has zero combined autocorrelation at every lag greater than 150. This bounds the nonzero lags, allowing the span to be larger.
+
+Two searches in each finite range agree on 752 groups. After accounting for four repeated masks across the ranges, 310 masks are nonunits and 857 fail the ordinary polynomial identity. The long-period equivalence applies at every even length.
+
+[Paper](periods/periods.pdf) · [LaTeX](periods/periods.tex) · [arXiv source](periods/periods-arxiv.zip) · [Records, checks and proof scope](periods/) · [Lean factor identities](periods/SignedFactor.lean)
+
 ## Prefix determinants and reciprocal filters
 
 A primitive reciprocal filter of effective degree at most 16 forces descent by 10, 20, 26 or 40. This holds for arbitrary lengths and spacings. In a hypothetical pair at **170**, let $u,v$ denote the degrees over the fields of 5 and 17 elements. Each orientation must satisfy $u,v\ge17$ and $5^{84-u}17^{84-v}\le84!$. Reversal sends $(u,v)$ to $(169-u,169-v)$.
 
-Two successive ranks detect a primitive filter. The Smith factors of the prefix matrix give the exact threshold for lifting it through powers of the prime. Lean verifies the one-modulus and two-modulus factorial bounds, the prime cutoffs and the joint degree exclusions from the filter equations. The finite search and descent are separate.
+Two successive ranks detect a primitive filter. The Smith factors of the prefix matrix give the exact threshold for lifting it through powers of the prime. Lean verifies the one-modulus and two-modulus factorial bounds, the prime cutoffs and the joint degree exclusions from the filter equations. Two searches agree on all 87 degree and prime combinations. The finite search and descent are separate from the Lean proof.
 
 [Paper](prefix/prefix.pdf) · [LaTeX](prefix/prefix.tex) · [arXiv source](prefix/prefix-arxiv.zip) · [Searches, records and verification scope](prefix/) · [Lean joint bound](prefix/Simultaneous.lean)
 
@@ -40,7 +110,7 @@ For any direct sum of two sets giving the whole interval, rank at most three of 
 
 Write the normalized pair as a product of delays and rational rotations. A parameter outside $\{0,1,-1\}$ is exceptional. With exactly two exceptions the lengths are **precisely** $25\cdot2^a$ for $a\ge2$. Both exceptions have magnitude $1/2$ and sit in disjoint equally spaced triples.
 
-At every length $85\cdot2^a$, including **170**, at least three parameters have an odd divisor greater than one in their reduced denominators. Some denominator has a prime congruent to one modulo four outside the prime divisors of the length. The paper places no bound on the number of delays.
+The original lower bound of three parameters with an odd divisor greater than one in their reduced denominators at odd part 85 has since been [raised to four](threepoles/). Some denominator has a prime congruent to one modulo four outside the prime divisors of the length. The paper places no bound on the number of delays.
 
 [Paper](rotations/rotations.pdf) · [LaTeX](rotations/rotations.tex) · [arXiv source](rotations/rotations-arxiv.zip) · [Independent checks](rotations/) · [Lean normalization](rotations/BinaryChain.lean) · [Prior work](status-2026-12-15.md)
 
@@ -220,9 +290,9 @@ The runs at primes 5 and 13 are controls. They recover the known primitive lengt
 
 [Mirror.lean](lean/Mirror.lean) proves the all-length mirror and evenness rules from the exact binary complementarity predicate. [OddFold.lean](lean/OddFold.lean) verifies the central-bit calculation in the cubic lift. [FromGolay.lean](lean/FromGolay.lean) now proves the ordinary selector polynomial identity directly from the original binary and complementary hypotheses at every length greater than one, building on [SelectorIdentity.lean](lean/SelectorIdentity.lean). [Length116.lean](lean/Length116.lean) checks the order of 2 modulo 29 and lag regrouping for two length-116 compressions. These proofs use standard Lean 4.19.0 foundations. The complete template derivation, exhaustive enumeration, and full finite nonexistence theorems remain outside the Lean proof.
 
-## Status checked 16 December 2026
+## Status checked 19 December 2026
 
-The [current source check](status-2026-12-16.md) and [15 December review](status-2026-12-15.md) located no verified prior resolution of the unrestricted question or independent earlier exclusion at 164. The [14 December review](status-2026-12-14.md) includes 212 and 244. The [12 December review](status-2026-12-12.md) records the earlier search. The [December 11 record](length164/split.md#sources-and-status-on-11-december-2026) documents the earlier boundary.
+The [current source check](status-2026-12-19.md), [17 December review](status-2026-12-17.md), [16 December review](status-2026-12-16.md) and [15 December review](status-2026-12-15.md) located no verified prior resolution of the unrestricted question or independent earlier exclusion at 164. The [14 December review](status-2026-12-14.md) includes 212 and 244. The [12 December review](status-2026-12-12.md) records the earlier search. The [December 11 record](length164/split.md#sources-and-status-on-11-december-2026) documents the earlier boundary.
 
 The [research plan](../../RESEARCH_PLAN.md#m10) asks for a binary pair at positive length outside the products of 2, 10 and 26, or a universal proof of exclusion. Schmidt describes the known family and the finite exclusion in §5 of [Sequences with small correlation](https://arxiv.org/abs/1602.03722). Borwein and Ferguson carried out the [search through length 100](https://www.norbertwiener.umd.edu/crowds/documents/borwein_ferguson.pdf). Jedwab identifies 106 as the first open length in [What can be used instead of a Barker sequence?](https://www.sfu.ca/~jed/Papers/Jedwab.%20Barker%20Sequence%20Alternatives.%202008.pdf).
 

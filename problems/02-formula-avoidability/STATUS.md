@@ -18,7 +18,7 @@ corpus. The latter studies other formulas on the same source word.
 [Math Discoveries corpus](https://mathdiscoveries.org/corpus) ·
 [Related binary image of the five-letter source](https://mathdiscoveries.org/results/transitive-tournament-five)
 
-An independent search and a repeat search for the exact target and
+A separate search and a repeat search for the exact target and
 candidate found no earlier binary resolution. This is a dated search
 outcome. Unindexed results and equivalent constructions described under
 different notation could have been missed.

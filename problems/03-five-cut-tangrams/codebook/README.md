@@ -2,7 +2,7 @@
 
 The main proof uses the eleven words in [candidate.txt](candidate.txt). Each line is one source symbol’s 256-letter image, in order from 0 to 10. The upper checks can be run together with the lower proof using [verify.sh](../verify.sh).
 
-[anchor.py](anchor.py) indexes literal window strings across all distinct ordered joins and checks phase and decoded symbol. [local.cpp](local.cpp) tries every pair covering the first uncovered position. Its interval maximum is computed from all disjoint matches and propagated from subintervals. [review/verify.cpp](review/verify.cpp) independently follows a left-to-right traversal with a list of opened pairs. The two pruning rules and the common-refinement argument are described in the [paper](../paper.pdf).
+[anchor.py](anchor.py) indexes literal window strings across all distinct ordered joins and checks phase and decoded symbol. [local.cpp](local.cpp) tries every pair covering the first uncovered position. Its interval maximum is computed from all disjoint matches and propagated from subintervals. [review/verify.cpp](review/verify.cpp) separately follows a left-to-right traversal with a list of opened pairs. The two pruning rules and the common-refinement argument are described in the [paper](../paper.pdf).
 
 ## Discovery
 

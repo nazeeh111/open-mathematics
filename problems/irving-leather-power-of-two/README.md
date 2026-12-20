@@ -1,35 +1,76 @@
 # Irving–Leather maxima at powers of two
 
-> **Status for citation (2026-12-16, 2.614ⁿ upper bound).** This unrefereed preprint proves that the number M(n) of stable matchings in an instance with n men and n women satisfies M(n) < (1307/500)^n = 2.614^n for every n ≥ 1. This improves the upper bounds 2.81^n of Ghorbani and Mnich (arXiv:2611.06494), whose method it builds on, and 2.999^n of Kawarabayashi, Wada and Yoneda (arXiv:2611.06604); the best known lower bound has base about 2.28, from Irving and Leather (1986). The result holds as far as checked: the arithmetic certificates and the tail step were checked exactly, and a line-by-line read of the charging argument found no gap. We have high confidence in the arithmetic and moderately high confidence in the full theorem. It has not been refereed. Lean 4 checks supporting lemmas only (the meeting-time lemma and finite tables). An expert read of Lemma 3.2 and §4 is still desirable.
+> **20 December 2026.** [Jamar Johnson](https://github.com/alchemist2014/unrestricted-stable-matchings-8/blob/ccd0dd7662cf3cedb30f20b439616438bd6debb3/proof.md) proved **M(8) = 268**. Our [separate proof](changes/paper.pdf) also classifies the maximizers. At sixteen the [paper on nested windows](windows/paper.pdf) gives **195,472 ≤ M(16) ≤ 434,560** for complete strict preferences, using estimates of [Tohid Atashbar](https://github.com/tatashbar/cost-of-a-missing-stable-pair/tree/fd49202220486f0ab53c4bd7c5f66478db7ed565). The unrestricted maximum at sixteen and the general power-of-two conjecture remain open.
 >
-> Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/irving-leather-power-of-two) · Paper: [paper.pdf](delay/paper.pdf) (blob `9787154`) · [Lean scope](lean/README.md) · [How to cite](#cite)
->
-> Scope: this statement covers only [delay/paper.pdf](delay/paper.pdf). The other results in this folder, including the order-eight classification, have not been independently reviewed.
+> [Papers and certificates at the cited revision](https://github.com/nazeeh111/open-mathematics/tree/52a8342fd79a0db127cb029e62c76672959e15d6/problems/irving-leather-power-of-two) · [Lean scope](lean/README.md) · [How to cite](#cite)
 
+The papers are unrefereed. The [Lean construction](lean/BinaryProfile.lean) gives the exact number of stable matchings in a strict example at every power of two. [Lean also proves](lean/ProfileUpper.lean) the unrestricted upper bound $M(n)\le(581/200)^n$. The sharper estimates below include mathematical arguments and finite calculations outside Lean.
 
-**At order eight, exactly six profile classes attain the maximum of 268** (author claim, not independently reviewed). This holds for all complete strict preferences, up to separate relabeling of the two sides. All six classes have complementary ranks. At order sixteen, exactly 2,373,632 classes have the canonical stable lattice and hence 195,472 stable matchings (author claim, not independently reviewed). The maximum over all lattice types remains open.
+## Eight couples
 
-[Classification and weighted bounds (PDF)](weighted/paper.pdf) · [LaTeX](weighted/paper.tex) · [arXiv source](weighted/arxiv.tar.gz) · [Replay, independent checks and contributions](weighted-verify.md) · [Lean scope](lean/README.md)
+**Priority correction.** [Johnson’s proof](https://github.com/alchemist2014/unrestricted-stable-matchings-8/blob/ccd0dd7662cf3cedb30f20b439616438bd6debb3/proof.md) was posted November 30, before this project’s December papers. The [prior-work check](prior-work.md) explains his two cases and includes a [separate integer replay](johnson-check.py) of his certificates. The [Lean proof](lean/EightCertificate.lean) here shows that the XOR profile has exactly 268 stable assignments in the complete strict model.
 
-> **Status (INV-085, cleared with scope).** A computer-assisted preprint by Nazeeh Abdul-Hadi argues that the maximum number of stable matchings between eight men and eight women with complete strict preferences is 268, matching the Irving–Leather construction (1986). The lower bound is certified in Lean; the upper bound rests on exhaustive searches whose main and audit runs replay exactly, but which have not been independently re-implemented or refereed. The conjecture at powers of two from sixteen onward remains open.
+The [proof by changes of cut](changes/paper.pdf) uses a linear estimate at width three and a potential on the six pairs of units at width four. Its only numerical inputs are a table on four couples and small polynomial comparisons. Our estimate gives 262 with a missing pair. [Atashbar](https://github.com/tatashbar/cost-of-a-missing-stable-pair/tree/fd49202220486f0ab53c4bd7c5f66478db7ed565) reports the sharp value 248 in this case. All six maximizing classes have complementary ranks. The coefficient bounds obtained by expanding at one hold under iterated doubling.
 
-**Original order-eight proof.** The marked-interval computation showed M(8) = 268 using 59 threshold comparisons. The follow-up lowers the target by one and uses 63 comparisons to rule out equality below rank twelve.
+[LaTeX](changes/paper.tex) · [Submission archive](changes/arxiv.tar.gz) · [Proof checks and credit](changes-verify.md) · [Complete rankings and 268 stable assignments](schedules/best.json)
 
-[Order-eight paper](paper.pdf) · [LaTeX](paper.tex) · [arXiv source](arxiv.tar.gz) · [Pruning audit](marked-cut.md) · [Explicit rankings and 268 stable matchings](schedules/best.json)
+The [older computation](marked-cut.md) and [first weighted proof](weighted-verify.md) are preserved for comparison. The new proof gives a separate basis for the order-eight conclusion. It has received project reviews and no external referee report. Lean 4 checks the interval budget from actual rankings, local histories, piece comparisons and several counting lemmas. The full upper bound is a written proof.
 
-## Full layers at order sixteen
+## Maximal orders near the construction count
 
-**The maximum is 195,472** if a complete sequence of rotations can be arranged in layers covering every participant, with each cycle of even length. The equality cases are exactly the hierarchical profiles. In particular, the bound holds for every ordering of the translations of any group of order sixteen, including nonabelian groups. A criterion using normal subgroups characterizes which orders attain the bound.
+An increasing injection preserves comparisons between stable matchings, ordered by the men's preferences. The [maximal orders theorem](embeddings/paper.pdf) gives $n^{\Theta_\epsilon(n^2)}$ nonisomorphic orders with $(1-\epsilon)I_n\le J<I_n$ for any fixed $0<\epsilon<1$, along powers of two. Each is maximal under increasing injections at the same market size. This holds separately for complementary ranks and for orders admitting no increasing injection into any profile with full layers. The latter include explicit examples with 224 matchings at eight and 169,760 at sixteen. Thus reducing all orders to full layers by such injections cannot prove the conjecture. The result leaves open a direct comparison of cardinalities.
 
-The [reduction to pairs](even-cycles.md) works at every even order. Compatible Euler tours preserve the time available to groups exchanging partners in isolation. At sixteen a [calculation with at most 250 states per layer](rounds.md) bounds each coefficient of the antichain polynomial expanded at one. This inequality persists under repeated doubling. Odd cycles and histories that cannot be arranged in full layers remain outside the argument.
+[LaTeX](embeddings/paper.tex) · [Submission archive](embeddings/arxiv.tar.gz) · [Tests on strict rankings, Lean scope and credit](embeddings-verify.md)
 
-[Even-cycle paper](rounds/paper.pdf) · [LaTeX](rounds/paper.tex) · [arXiv source](rounds/arxiv.tar.gz) · [Replay, Lean checks and attribution](rounds-verify.md)
+## Crossing layers at powers of two
+
+The [crossing-layer theorem](bridges/paper.pdf) gives the conjectured maximum $I_n$ when the men split into halves before and after a full middle layer, every event of the layer meets both halves, and this division repeats down to size eight. Inside each eight-man block other than an initial or final block, the missing paths from first events to last events must form a partial matching. In particular, up to three missing partnerships per interior block are allowed. At sixteen the condition on the blocks is vacuous.
+
+In this class the maximum with a missing stable pair is $I_n-D_n$, where $D_8=20$ and $D_{2m}=I_mD_m$. At sixteen this is 190,112. The proof extends [Atashbar's results for recursive histories](https://github.com/tatashbar/cost-of-a-missing-stable-pair/tree/fd49202220486f0ab53c4bd7c5f66478db7ed565). The hypotheses on the middle layers are additional restrictions on a complete rotation sequence.
+
+[LaTeX](bridges/paper.tex) · [Submission archive](bridges/arxiv.tar.gz) · [Computation, Lean scope and credit](bridges-verify.md)
+
+## Minimum support at a rank cutoff
+
+Each exchange is reached from some set of initial couples along chains of people changing partners. The [support theorem](prefixes/paper.pdf) bounds the sum of those set sizes over the first changes of each person. Equality at one common cutoff forces the early changes to join complete blocks of equal size. At full saturation the mean number of men's changes reached from one initial couple is at least $2(n^2-1)/3$. Equality is possible exactly at powers of two. The proof classifies all minimizers, including an example that has no common middle layer. This resolves a structural extremal question. The implication from maximizing the number of ideals to minimizing support remains unproved.
+
+[LaTeX](prefixes/paper.tex) · [Submission archive](prefixes/arxiv.tar.gz) · [Lean proofs, finite tests and credit](prefix-verify.md)
+
+## Four stable partners per person
+
+The [four-partner theorem](degree/paper.pdf) applies at every order when every person on both sides has at most four partners across the stable matchings. It gives $10^{n/4}$, sharp for all multiples of four, and a stronger bound for mixed list lengths. The proof handles cyclic exchanges of arbitrary length and does not require simultaneous rounds.
+
+[LaTeX](degree/paper.tex) · [Submission archive](degree/arxiv.tar.gz) · [Numerical tests, formal scope and credit](degree-verify.md)
+
+## Sixteen couples
+
+The [antichain theorem](separators/paper.pdf) gives the sharp maximum 195,472 when the men can be split into halves so that the exchanges meeting both halves are pairwise incomparable in the order generated by shared men. The maximum with a missing stable pair is 190,112. If any man misses all the exchanges between halves, the bound is 190,110. Any excess over 195,472 would require comparable exchanges across every balanced split on either side.
+
+[LaTeX](separators/paper.tex) · [Submission archive](separators/arxiv.tar.gz) · [Corrected transfer, replay, Lean scope and credit](separators-verify.md)
+
+The [paper on nested windows](windows/paper.pdf) gives **195,472 ≤ M(16) ≤ 434,560** without restrictions on the rotations. On one participant’s line, count the events incomparable with a run of seven chosen exchanges. Even after raising each count to at least 16, the sum for nine overlapping runs is at most 191, or 190 for swaps. The proof tracks who returns from an outside partnership when the run is shortened. It improves the bound on triples at 119 events from 29,093 to 28,637. The unrestricted bound depends on the full-cut result below and on Atashbar’s computer-assisted inequalities.
+
+[LaTeX](windows/paper.tex) · [Submission archive](windows/arxiv.tar.gz) · [Search coverage, exact arithmetic, Lean scope and credit](windows-verify.md)
+
+The [full-cut paper](gates/paper.pdf) bounds the number of eight-event antichains by **1,713** in every exchange history. Equality forces exactly 195,472 ideals in the order generated by shared men's lines. A profile with at least 195,472 stable matchings must have at least 66 rotations. The upper bound 440,937 uses the retained-link and window estimates from [Atashbar's version 1.7](https://github.com/tatashbar/cost-of-a-missing-stable-pair/tree/fd49202220486f0ab53c4bd7c5f66478db7ed565). He proves 445,299 in that version and announces 442,016 and the sharp full-cut count from unpublished work. Our proofs do not use the announcements.
+
+[LaTeX](gates/paper.tex) · [Submission archive](gates/arxiv.tar.gz) · [Proof dependencies, independent checks and credit](gates-verify.md)
+
+The [two-swap theorem](contacts/paper.pdf) gives exactly **195,472** when a complete rotation history begins and ends with full swap cuts and admits a chain changing exactly two swaps per advance. This includes every history admitting 56 strict advances. The proof allows participants to move at different times. It reduces the count to weighted antichains on eight positions. Equality forces a doubling of a binary history on eight couples.
+
+[LaTeX](contacts/paper.tex) · [Submission archive](contacts/arxiv.tar.gz) · [Independent replay, Lean scope and credit](contacts-verify.md) · [Five complete example profiles](contacts-instances.cpp)
+
+The unrestricted question remains open. The [even-cycle theorem](rounds/paper.pdf) gives exactly 195,472 if a complete rotation sequence can be arranged in full layers of even cycles. This covers the translation orders of every group of order sixteen. The [replay and formal scope](rounds-verify.md) give the numerical and structural checks.
 
 ## A bound for every order
 
-For **all complete strict profiles** with n ≥ 1 on each side, the number of stable matchings is less than 2.614ⁿ. A bound in terms of each participant's number of stable partners gives 195,472 ≤ M(16) ≤ 1,032,648. The proof tracks when a future partner first appears in a participant's causal past. It uses both time directions of the rotation history.
+The [width theorem](width/paper.pdf) rules out any history of width at most $n/5$ for a profile on $n=2^k\ge4$ couples that reaches even a quarter of the Irving–Leather count. Width here refers to the order generated by shared men's lines. The [width verification](width-verify.md) separates this calculation from the unrestricted upper bound in Lean. [LaTeX](width/paper.tex) · [Submission archive](width/arxiv.tar.gz)
 
-[Meeting-time paper](delay/paper.pdf) · [LaTeX](delay/paper.tex) · [arXiv source](delay/arxiv.tar.gz) · [Exact tests, review and attribution](delay-verify.md)
+[Atashbar](https://github.com/tatashbar/cost-of-a-missing-stable-pair/tree/fd49202220486f0ab53c4bd7c5f66478db7ed565) gives $M(n)<2.475842407^n$ for positive $n$, combining the initial-swap argument with sharper local estimates. Our earlier proof of the 2.575ⁿ estimate branches on the first omitted swap among up to three initial swaps. When two swaps have outputs meeting at one event, omitting one can make the other the last change of two participants. Summing these savings gives an estimate in terms of each person's number of stable partners. At sixteen the separate weight table gives 775,491. The stronger finite estimate above uses a different method.
+
+[Branching on initial swaps (PDF)](branching/paper.pdf) · [LaTeX](branching/paper.tex) · [Submission archive](branching/arxiv.tar.gz) · [Exact tests, review and credit](branch-verify.md)
+
+The earlier [meeting-time proof](delay/paper.pdf) gave 2.614ⁿ. It uses the degree method of [Ghorbani and Mnich](https://arxiv.org/abs/2611.06494) and payments in both time directions. [LaTeX](delay/paper.tex) · [Submission archive](delay/arxiv.tar.gz) · [Verification record](delay-verify.md)
 
 ## Rank sums over all profiles
 
@@ -43,95 +84,87 @@ Weight each stable matching by q raised to the sum of the men's zero-based partn
 
 > **Status (INV-084, cleared with scope).** A preprint by Nazeeh Abdul-Hadi argues that ordering the translations of any finite abelian group of order 2^k gives at most a_k stable matchings, where a_k is the Irving–Leather count, with equality exactly for elementary abelian groups ordered by a complete flag; it also gives interpolated bounds at other orders. The argument assumes a 'complete reach' condition on intervals of the exchange history, which general strict preferences need not satisfy. Lean checks only scalar inequalities; the result is not refereed, and it does not settle the unrestricted maximum.
 
-Ordering all translations of **any finite abelian group** of order 2^k gives at most a_k stable matchings. The maximizing orders are precisely the binary ones compatible with a complete flag. The proof works when tracing backward through every interval reaches the entire component of each starting man. It also supplies bounds at intermediate sizes and permits idle participants under the component-size condition.
+Ordering the translations of any finite abelian group of order 2^k gives at most a_k stable matchings when the complete-reach condition holds. The maximizing orders are precisely the binary ones compatible with a complete flag. The proof works when tracing backward through every interval reaches the entire component of each starting man. It also supplies bounds at intermediate sizes and permits idle participants under the component-size condition.
 
 [Interval paper](interval/paper.pdf) · [LaTeX](interval/paper.tex) · [arXiv source](interval/arxiv.tar.gz) · [Proof checks and scope](interval-verify.md)
 
-## Classification and larger powers
-
-The [antichain polynomial](weighted-proof.md) of any order-eight history is at most 1 + 28x + 114x² + 100x³ + 25x⁴ for every real x ≥ 1. The doubling law propagates the inequality. The [substitution theorem](substitution.md) allows independent templates of orders two, four and eight and arbitrary connections between groups at every scale. Its endpoint and grouping hypotheses are essential to the proof. The [canonical lattice theorem](canonical-lattice.md) characterizes all profiles with that lattice, with no grouping hypothesis, and counts the [equivalence classes](dyadic-orbits.txt).
-
-For every k the maximum **within recursively split Latin schedules** is exactly a_k. At eight people per side this gives 268. The proof permits independent partitions in the four quadrants at every depth and cycles of arbitrary length at the joins. A finite extension permits any eight-person blocks whose transitions are paired exchanges.
-
-**At order eight, the maximum over all Latin profiles is 268.** In this class the two one-based ranks of every pair sum to nine. A meet-in-the-middle enumeration over 194 graph classes covers every ordered Latin square. When the graph formed by the first four rounds is connected, the sharp maximum is 250. Up to separate relabeling of men and women, six classes attain 268. The next count is 254, attained by 32 classes. A separate argument allows arbitrary independent rankings inside four quadrants of size four and again gives a sharp bound of 268. The marked-interval proof now covers arbitrary rankings.
-
-[Complete Latin enumeration](latin-half.md) · [Connected case](latin-connected.md) · [Maximizing profiles](latin-maximizers.md) · [Balanced-cut proof](quadrant-cut.md) · [Unrestricted threshold decision](history-decision.md)
-
-[Four-block extremal argument](splice.md) · [Recursive theorem](recursive.md) · [Eight-person block extension](paired-boundary.md) · [Independent review](review.md)
-
-**Fixing seven men's rankings also gives exactly 268.** Seven men use their canonical XOR rankings. The eighth man and all eight women have arbitrary complete strict lists. Two finite searches gave the same maximum. More generally, the same bound applies if only the stable-partner lists of those seven men embed in the canonical rankings. For any order, the one-sided common-circle class instead has sharp maximum F_(n+1).
-
-[Seven fixed lists](fixed-xor-seven.md) · [Stable-list test](xor-subsequence.md) · [Exact Fibonacci maximum](circular-forest.md) · [Two exceptions to circular order](circular-exceptions.md)
-
-The earlier [budget calculation](four-side-exact.md) required all 64 partnerships for an excess and left the range 268–278. The [residual graph search](saturation.md) supplies a saturation control. The new [marked search](marked-side.hpp) also admits the smaller budgets and proves the sharp ceiling.
-
-A full cut consists of four incomparable swaps. Its **rank** in the table below means the number of strict advances in a longest chain of full cuts, measured after normalization. The follow-up excludes equality in ranks five through eight.
-
-| Full-cut lattice | Stable matching count | Evidence |
-|---|---:|---|
-| No full cut, or rank 0 | ≤252 | [Width-three and unique-cut checks](unique-cut.md) |
-| Rank 1 or 2 | ≤252 | [Two-cut comparisons](two-cuts.md) |
-| Rank 3 | ≤261 | [Exact surviving cuts](rank-three.md) |
-| Rank 4 | ≤266 | [Exact surviving cuts](rank-three-exact.txt) |
-| Rank 5 | ≤267 | [Refined comparisons](classify-join.txt) |
-| Rank 6 | ≤267 | [Refined comparisons](classify-join.txt) |
-| Rank 7 | ≤267 | [Refined comparisons](classify-join.txt) |
-| Rank 8 | ≤267 | [Refined comparisons](classify-join.txt) |
-| Rank 9 | Exactly 230 | [Exhaustive search and witness](cut-chain-search.md) |
-| Ranks 10, 11 and 12 | Exactly 250, 254 and 268 respectively | [Exhaustive search and witnesses](rank-ten.md) |
-
-The [cut lattice](cut-lattice.md) has at most [25 full cuts](maximum-cuts.md); equality forces complementary ranks. The [underlying sparse-market proof](sparse-upper.md) gives the normalization and initial estimates. [Lean verification scope](lean/README.md).
-
-With [six fixed men's lists](fixed-six.md), the maximum is 268 for all seven choices of the free pair's XOR difference if there are at least 26 rotations.
-
-At size sixteen, stable-pair graph components of at most eleven men give at most 195,024 stable matchings, below the construction’s 195,472. At every power of two from sixteen onward, components of at most nine men give strictly fewer than the conjectured maximum. [Component proof and replay](component-powers.md)
-
-A [braid search](braid-search.md) exhausts six local replacements from each maximizing Latin representative. It includes complete rankings and direct matching lists for two further profiles. All 880 distinct saturated histories recovered by these searches can also be used as quadrants in the [enlarged size-sixteen splice family](braid-splice.md), whose exact maximum remains 195,472. The [rank-nine splice computation](rank-nine-splice.md) allows all normalized order-eight blocks of cut rank at least nine as additional quadrant choices and gives the same sharp maximum.
-
-## Exact question and status
-
-Write M(n) for the maximum over all complete strict profiles on n participants per side. The question is M(2^k)=a_k, where a_0=1, a_1=2, and a_(k+2)=3a_(k+1)^2−2a_k^4. Irving and Leather constructed the lower bound. The maxima M(1)=1, M(2)=2 and M(4)=10 are known. The new finite computation settles k = 3. No unrestricted proof for k ≥ 4 follows. The [weighted extension](marked-cut.md#beyond-eight) excludes a family with small components at a full swap cut for every larger power.
-
-The cited public reduction separates the lower and upper bounds. See the [status review and references](weighted-verify.md#review-attribution-and-status) for the limits of the novelty search.
-
-[Formal statement](https://github.com/google-deepmind/formal-conjectures/blob/3bc39c3ca064f803f3c959ece04039846e6b3b33/FormalConjectures/Paper/IrvingLeatherStableMatchings.lean) · [Exact live registry](https://lefttosolve.com/api/problems/IrvingLeather.irving_leather_pow_two) · [Reduction](https://github.com/lefttosolve2/open-math-agents/pull/18320) · [Irving and Leather](https://doi.org/10.1137/0215048) · [Thurber](https://doi.org/10.1016/S0012-365X(01)00194-7) · [Kawarabayashi et al., §1.2](https://arxiv.org/html/2611.06604v1) · [Ghorbani and Mnich, Theorem 1](https://arxiv.org/html/2611.06494v1)
-
-## Computations and verification
-
-| Domain | Result | Replay |
-|---|---:|---|
-| Full layers of even cycles at sixteen | Sharp maximum 195,472 with equality classification | [Transfer, coloring and direct stability checks](rounds-verify.md) |
-| All order-four profiles, through normalized rotation histories | Maximum 10; 1,859 histories checked against direct enumeration | [Argument and complete witness](size-four.md) |
-| Order-eight profiles with at most nine rotations of length two | At most 265 | [Rotation bound](upper.md) |
-| All order-eight complementary-rank Latin profiles | Maximum 268; connected first half has maximum 250 | [Finite proof](latin-half.md) |
-| Opposite home/away group priorities with arbitrary quadrant rankings | Maximum 268; at most 249 when the groups are not four on every side | [Sharp cut](quadrant-cut.md) |
-| One entire shore arbitrary, other shore fixed to any of the 38 high-count Latin tables | Six exact maxima of 268 and 32 of 254 | [Fixed-side solver](fixed-xor-sides.md) |
-| Order-eight profiles with at most 44 stable pairs | At most 261 by the finite-degree bound | [Calculation](cut-ranges.md) |
-| Four incomparable swaps with preceding and succeeding components of size at most six | At most 268 | [Boundary computation](cut-six.md) |
-| Profiles retaining seven ordered rounds of an XOR seed or a one-trade neighbor | Maximum 268; noncomplementary maximum 248 over 435 chain classes | [Gap search](gap-trade.md) |
-| All order-eight Latin schedules with only paired transitions | Maximum 268; 24,576 schedules after normalizing the first transition | [Boundary certificate](paired-boundary.md) |
-| Order-eight Latin schedules with one length-eight cycle at the middle transition | At most 200 | [Three-transition bound](schedules/middle-cycle.md) |
-| Order-eight ordered XOR schedules within two intercalate trades | Maximum 268; 145,668 distinct normalized tables after two successive trades, including returns | [Enumeration](schedules/README.md) |
-| Any one man's and one woman's complete rankings replaced in the canonical size-eight profile | Maximum 248 if either ranking changes | [Exact subset optimization](schedules/dual-edit.md) |
-| Asynchronous replacements across any two or three consecutive transitions of the canonical size-eight profile | Maximum 268 in all eleven windows | [Complete window search](schedules/window-search.md) |
-| Size-16 join with independent blocks from 149,144 order-eight history records | Maximum 195,472 over all four choices and labelings | [Boundary-vector enumeration](splice-catalog.md) |
-| Size-32 join of four canonical size-16 blocks | Maximum 104,310,534,400 | [Permutation reduction and numerical replay](schedules/splice-search.md) |
-
-The [order-eight certificate](schedules/best.json) contains both sides' complete rankings and every one of its 268 distinct stable matchings. The [independent checker](schedules/verify.py) enumerates all 40,320 bijections. The count meets the conjectured value.
-
-[Lean 4 verification](lean/README.md) covers the unrestricted equalities at sizes one and two, ten distinct stable matchings at size four, and algebraic and wiring steps of the recursive theorem. Lean also checks fixed matched-participant sets in unbalanced markets and the final arithmetic of the [balanced-cut theorem](lean/Quadrant.md). An [independent local replay of the external proof](lean/ExternalFour.md) verified the unrestricted equality M(4)=10 in Lean 4.33.1 and printed only standard axioms. The finite size-four upper bound also has a separate Python enumeration. The complete recursive extremal argument is written in mathematics. The full upstream all-k declaration remains unproved.
-
-## Where the upper-bound argument stops
-
-The recursive proof controls the number of ways agents in a subset can advance through the schedule. Even a convex combination of canonical boundaries fails to bound every Latin profile on every subset. In the [eight-person example](boundary-obstruction.txt), men 0, 1 and 2 exchange among themselves in each of the first two transitions. Stopping before both, after the first, or after both gives at least three choices on those three men alone. A canonical boundary gives at most two on any triple, under every labeling. The example has 35 stable matchings by [direct enumeration](boundary-obstruction.py). It disproves this proposed intermediate domination property. It leaves the conjectured maximum intact.
-
-A global maximizer with collision-free compressed stable ranks on either shore must be saturated and have complementary ranks. The [synchronization proof and Lean scope](lean/Synchronized.md) give this implication at every order. At order eight the equality classification now forces complementary ranks for every maximizer. The [endpoint degree restriction](endpoint-degrees.md) gives additional conditions on an extremal support graph.
-
-The [common-round reduction](common-rounds.md) transfers the Latin bound to profiles whose stable pairs are covered by disjoint stable matchings. The [finite decision encoding](history-decision.md) also covers cases without disjoint rounds.
-
-The [224-matching control](saturated-control.txt) has all 64 stable pairs and 28 length-two rotations. Its rank sums vary, it has no nontrivial two-group cut, and each of its 17 four-swap antichains leaves an eight-person component on at least one side. The [checker](saturated-control.py) enumerates its stable matchings, extracts a maximal chain, and tests every four-swap antichain using the shared-men order (exact here because all partners are stable). A general upper bound must handle profiles outside the recursive structure, including normalized chains of unsynchronized rotations. The [asynchronous half-history bound](async-envelope.md) still leaves 104 and 256 candidate endpoint pairs in two tested connected graphs. The marked search handles this gap at eight. At sixteen, the even-cycle proof removes the need to prescribe a split in advance for one class of histories. The general question still requires control of histories outside that class. No claim of priority is made for the restricted results.
-
 ## Cite
+
+For the maximum at eight cite Jamar Johnson, [*The maximum number of stable matchings in an eight-by-eight market*](https://doi.org/10.5281/zenodo.24759637), November 30, 2026, revised December 2. The [reference revision](revised-papers.txt) of the ten project papers is dated December 17.
+
+For maximal orders near the construction count use
+
+```bibtex
+@misc{AbdulHadi2026Maximal,
+  author       = {Nazeeh Abdul-Hadi},
+  title        = {Stable matching lattices maximal under order-preserving injections},
+  year         = {2026},
+  howpublished = {Unrefereed preprint, GitHub repository nazeeh111/open-mathematics, commit 52a8342fd79a0db127cb029e62c76672959e15d6},
+  url          = {https://github.com/nazeeh111/open-mathematics/blob/52a8342fd79a0db127cb029e62c76672959e15d6/problems/irving-leather-power-of-two/embeddings/paper.pdf}
+}
+```
+
+For a balanced split with incomparable exchanges use
+
+```bibtex
+@misc{AbdulHadi2026Antichain,
+  author       = {Nazeeh Abdul-Hadi},
+  title        = {An antichain of exchanges between two halves of a marriage market},
+  year         = {2026},
+  howpublished = {Unrefereed preprint, GitHub repository nazeeh111/open-mathematics, commit 1d4721c96083614a419db931c6691e1d5b387fd7},
+  url          = {https://github.com/nazeeh111/open-mathematics/blob/1d4721c96083614a419db931c6691e1d5b387fd7/problems/irving-leather-power-of-two/separators/paper.pdf}
+}
+```
+
+For the recursively split class with crossing layers use
+
+```bibtex
+@misc{AbdulHadi2026Crossing,
+  author       = {Nazeeh Abdul-Hadi},
+  title        = {Crossing layers in exchange histories and extremal stable matchings},
+  year         = {2026},
+  howpublished = {Unrefereed preprint, GitHub repository nazeeh111/open-mathematics, commit 012b73e7e4196cd3db86fe2f33bd2d58c1e8993f},
+  url          = {https://github.com/nazeeh111/open-mathematics/blob/012b73e7e4196cd3db86fe2f33bd2d58c1e8993f/problems/irving-leather-power-of-two/bridges/paper.pdf}
+}
+```
+
+For the current unrestricted estimate at sixteen use
+
+```bibtex
+@misc{AbdulHadi2026NestedWindows,
+  author       = {Nazeeh Abdul-Hadi},
+  title        = {Nested windows in exchange histories and stable matchings on sixteen couples},
+  year         = {2026},
+  howpublished = {Unrefereed preprint, GitHub repository nazeeh111/open-mathematics, commit 907150490b6f717a89d9aefb445345d2cd1aa0be},
+  url          = {https://github.com/nazeeh111/open-mathematics/blob/907150490b6f717a89d9aefb445345d2cd1aa0be/problems/irving-leather-power-of-two/windows/paper.pdf}
+}
+```
+
+For the sharp bound on full cuts use
+
+```bibtex
+@misc{AbdulHadi2026FullCuts,
+  author       = {Nazeeh Abdul-Hadi},
+  title        = {Full cuts in exchange histories and an upper bound for stable matchings on sixteen couples},
+  year         = {2026},
+  howpublished = {Unrefereed preprint, GitHub repository nazeeh111/open-mathematics, commit 6415219929be780e32a10290318a66075127b21b},
+  url          = {https://github.com/nazeeh111/open-mathematics/blob/6415219929be780e32a10290318a66075127b21b/problems/irving-leather-power-of-two/gates/paper.pdf}
+}
+```
+
+For the initial-swap bound use
+
+```bibtex
+@misc{AbdulHadi2026Branching,
+  author       = {Nazeeh Abdul-Hadi},
+  title        = {Branching on initial swaps and the number of stable matchings},
+  year         = {2026},
+  howpublished = {Unrefereed preprint, GitHub repository nazeeh111/open-mathematics, commit 467d3347adf02405c45b5811d177b56309e04b81},
+  url          = {https://github.com/nazeeh111/open-mathematics/tree/467d3347adf02405c45b5811d177b56309e04b81/problems/irving-leather-power-of-two}
+}
+```
+
+For the earlier meeting-time argument use
 
 ```bibtex
 @misc{AbdulHadi2026LeatherStableMatchings,

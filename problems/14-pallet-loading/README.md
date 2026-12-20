@@ -1,8 +1,33 @@
 # 14 · Binary pallet loading
 
-**TOPP 55 remains open on the unrestricted binary input.** The [paper](pallet.pdf) proves exact tests with both pallet dimensions and the tile count exponentially large. At a smaller area threshold only the last tile permitted by area can remain undecided. There are families where it must be lost. The [status check](prior-work.md) covers papers, proof threads and repositories through 16 December 2026.
+**[Sampled phase words](wall-words.pdf) give a decision procedure through the first excess over the bar bound.** With coprime reduced sides $a<b$, let $W,H$ be the compacted walls. Put $r=W\bmod b$, $t=H\bmod b$ and $D_b=\min(rt,(b-r)(b-t))$. The new case is $WH-nab=D_b+b$. The [effective algorithm](effective.py) also covers every requested count for $a\le6$. The bound depends on the numerical value of $a$. [Reproduce the checks](verification.md#sampled-phase-words) · [Lean scope](lean/README.md#sampled-phase-words)
 
-[Paper PDF](pallet.pdf) · [LaTeX](pallet.tex) · [arXiv source bundle](pallet-arxiv.tar.gz) · [Verification and limits](verification.md) · [Lean theorem on the original input](lean/Normalize.lean) · [TOPP statement](https://topp.openproblem.net/p55)
+**[Circle covers and width reductions](turns.pdf) give an effective algorithm parameterized by the shorter reduced tile side $a$.** With coprime sides $a<b$, it covers every shorter compacted wall of length $H\ge\lfloor3(a-1)/2\rfloor b$ and additional smaller heights. Both pallet dimensions can be exponentially large. On the long strips covered by the arithmetic tests, the [verifier](turns.py) checks a packing within one tile of a proved upper bound. It uses a linear number of bits and [computes any one grid](arc_schedule.py) without expanding the layout. The last count can require a separate search. [Replay the certificates](verification.md#circle-covers) · [Lean scope](lean/README.md#circle-covers)
+
+**An exact algorithm covers long strips of height below four long tile sides.** After gcd normalization let $a\le b$ be the tile sides and $W,H$ the pallet dimensions in either order. When $H<4b$ and $W\ge80(a+1)ab$, the optimum takes polynomial bit time. The [proof](four-heights.pdf) resolves the last two-band case in this range. It gives [direct access to the grids](two_band.py) without expanding a sequence of exchanges. For $H<4b$ at every width there is now an effective bound polynomial in $a$ on the number of grids in some optimum. [Reproduce the results](verification.md#below-four-long-sides).
+
+**A sharp height threshold holds for arbitrarily large binary inputs.** For coprime tile sides $4\le a<b$, put $p=ab$ and $H_0=(3a-4)b+4$. The [long-strip paper](long-strips.pdf) gives an exact polynomial-bit decision for $H\ge H_0,\ W\ge30ap$, and for $\min(W,H)\ge H_0,\ WH\ge400ap^2$. Its certificate has linear bit length even when the number of rows and steps per row are both exponential. For every $a\ge5,\ b\equiv1\bmod a$, height $H_0-1$ fails to attain the modular bound at arbitrarily large widths. [Reproduce the threshold, its sharpness and direct access](verification.md#sharp-height-threshold).
+
+**The [variable-long-side paper](bar-equality.pdf) gives an effective bound in the shorter tile side $a$ for two classes of inputs.** First, decide whether the lower bound on waste from the longer tile side $b$ can be met exactly, before rounding. Second, compute the optimum for every requested count when the shorter compacted pallet wall is at least $a^3$ from every multiple of $b$. Both algorithms take $2^{\mathrm{poly}(a)}L^{O(1)}$ bit time, where $L$ is the input bit length. In the second class some optimum uses only $\mathrm{poly}(a)$ grids. [Lean](lean/README.md#variable-long-side) checks the simultaneous change of dimensions and two families of exact decisions.
+
+**For every fixed shorter tile side after gcd reduction, binary pallet loading is in P.** A constant $M(a)$ bounds the number of grids in some optimum, even as the other tile side, the two pallet dimensions and the number of copies vary. [The Lean theorem](lean/FixedSide.lean) quantifies over the five original inputs. The proof does not give a computable bound for $M(a)$ as a function of $a$.
+
+**For normalized tiles $3\times b$ we now give an explicit algorithm.** It constructs an optimum on every pallet in polynomial bit time. Both walls at least $5b$ guarantee the classical bar bound. A sequence of squares of side $5b-3$ shows the threshold factor is sharp. [Lean proves both statements about the threshold](lean/README.md#short-side-three).
+
+**Unrestricted TOPP 55 remains open.** The [status check](prior-work.md) covers papers, public proof threads and repositories through 20 December 2026. The uniform bounds paper gives a polynomial-time packing interval on every input. When the shorter normalized wall is below four long tile sides, at most two consecutive counts remain. For three of the four possible forms of a filling sum the interval is a single count. The two-band test also resolves the fourth form on sufficiently long strips.
+
+| Paper | Files |
+| --- | --- |
+| Sampled phase words and the first excess in pallet loading | [PDF](wall-words.pdf) · [LaTeX](wall-words.tex) · [arXiv source bundle](wall-words-arxiv.tar.gz) |
+| Circle covers and width reductions for pallet loading | [PDF](turns.pdf) · [LaTeX](turns.tex) · [arXiv source bundle](turns-arxiv.tar.gz) |
+| Pallet loading below four long sides | [PDF](four-heights.pdf) · [LaTeX](four-heights.tex) · [arXiv source bundle](four-heights-arxiv.tar.gz) |
+| A sharp height threshold for pallet loading on long strips | [PDF](long-strips.pdf) · [LaTeX](long-strips.tex) · [arXiv source bundle](long-strips-arxiv.tar.gz) |
+| Effective bounds for pallet loading with a variable long side | [PDF](bar-equality.pdf) · [LaTeX](bar-equality.tex) · [arXiv source bundle](bar-equality-arxiv.tar.gz) |
+| Pallet loading with tiles of short side three | [PDF](short-three.pdf) · [LaTeX](short-three.tex) · [arXiv source bundle](short-three-arxiv.tar.gz) |
+| A finite basis for pallet loading with one tile side fixed | [PDF](fixed-side.pdf) · [LaTeX](fixed-side.tex) · [arXiv source bundle](fixed-side-arxiv.tar.gz) |
+| Uniform waste bounds and short certificates for pallet loading | [PDF](pallet.pdf) · [LaTeX](pallet.tex) · [arXiv source bundle](pallet-arxiv.tar.gz) |
+
+[Verification and limits](verification.md) · [Contributions and review](verification.md#contributions-and-review) · [Lean proofs](lean/) · [TOPP statement](https://topp.openproblem.net/p55)
 
 ## What can be decided or verified?
 
@@ -10,11 +35,31 @@ Divide the tile sides by their gcd, and floor the two scaled wall lengths. Write
 
 | Domain | Result | Proof or implementation |
 | --- | --- | --- |
+| On compacted walls, $WH-nab\le D_b+b$, or $a\le6$ at any count | Effective decision with $2^{2^{\mathrm{poly}(a)}}L^{O(1)}$ bit cost. Enable exhaustive mode for completeness. | [Theorems 1.1 and 1.2](wall-words.tex) · [Decision](effective.py) · [Sample tests](wall_words.py) · [Replay](audit_words.py) |
+| $4\le a<b$, $ad=b+1$, board $(3b+1+abj)\times(4b+3)$ for $j\ge0$ | Exact optimum $12d+(4b+3)j$ in seven grids. | [Proposition 6.1](wall-words.tex) · [Lean](lean/TwoTurns.lean) · [Tests](test_wall_words.py) |
+| Shorter compacted wall $H=\alpha a+\beta b$, $0\le\alpha<b$, with $\beta=0$, $\alpha a<(\beta+2)b$ or $2\beta\ge a-2$ | Exact algorithm in $2^{2^{\mathrm{poly}(a)}}L^{O(1)}$ bit time. Some optimum has at most $2^{\mathrm{poly}(a)}$ grids. | [Theorem 1.1](turns.tex) · [One-slot width reduction and arithmetic tests](turns.py) · [Independent replay](audit_turns.py) |
+| $W=131+522j,\ H=148,\ j\ge0,\ (a,b)=(18,29)$ | Optimum $36+148j$ in at most four grids. At $j=2$ the joint sample test allows 333 but the span of a tile excludes it. | [Proof](turns.tex) · [Lean](lean/ArcExample.lean) · [Tests](test_turns.py) |
+| $H<4b,\ W\ge80(a+1)ab$ | Exact polynomial-time decision, including the two-band case. All widths with $H<4b$ have an algorithm with bit cost $2^{\mathrm{poly}(a)}L^{O(1)}$. | [Theorem 1.1](four-heights.tex) · [Two-band verifier](two_band.py) · [Tests](test_two_band.py) |
+| $a<b\le\min(W,H)$ | A necessary test in ten integer variables. For every $j\ge0$ the board $(105+84j)\times45$ holds exactly $55+45j$ tiles of size $7\times12$. | [Theorem 3.1 and Proposition 3.2](four-heights.tex) · [Projection](sample_peaks.py) · [Lean](lean/TwoBandExample.lean) |
+| $4\le a<b$, $H\ge H_0$ and either $W\ge30ap$ or $W\ge H_0,\ WH\ge400ap^2$ | The two bar bounds and the area congruence suffice. Exact optimization and direct access in polynomial bit time. | [Theorem 1.1](long-strips.tex) · [Certificates](coordinated.py) · [Tests](test_coordinated.py) |
+| $a\ge5,\ b\equiv1\bmod a$, $Q=3a-4+ia$ for $i\ge0$, $(W,H)=(Qb+1,(3a-4)b+3)$ or $(Qb+3,(3a-4)b+1)$ | Optimum waste $p+3$ in at most 14 grids, while the bar and area tests allow waste 3. | [Proposition 3.4](long-strips.tex) · [Grids](three_cells.py) · [Lean](lean/README.md#long-strips) |
+| $a<b$, $K=D_b$ | Uniform decision and grid construction in $2^{\mathrm{poly}(a)}L^{O(1)}$ bit time. | [Theorem 1.1](bar-equality.tex) · [Decision](equality.py) · [Mixed strip](mixed_strip.py) |
+| Shorter compacted wall at distance at least $a^3$ from $b\mathbb Z$ | All counts in the same time bound, with $\mathrm{poly}(a)$ grids in an optimum. | [Theorem 1.2](bar-equality.tex) · [Long strips](distant.py) · [Tests](test_distant.py) |
+| $a=3$ | Explicit optimum for all inputs, including both walls exponential in $L$. For $b>3$ the bar bound holds with equality from $5b$ in both axes. | [Theorems 1.1–1.3](short-three.tex) · [Construction](side_three.py) · [Tests](test_side_three.py) |
+| $a<b\le\min(W,H)$ | A necessary test for the requested count from four kinds of intersections. Polynomial bit time even when a sample has exponential size. | [Section 2](short-three.tex) · [Sample test](samples.py) · [Tests](test_samples.py) |
+| Fixed normalized shorter tile side $a$ | Each fixed value gives a polynomial-time optimization problem. The width period $ab$ holds for $W\ge Q(a)b$ for all heights. | [Finite basis](fixed-side.tex) · [Lift](stretch.py) · [Lean](lean/FixedSide.lean) |
+| At most $k$ grids, $a<b$ | Templates of $O(k\log(2ak))$ bits for at least $n$ tiles. The exact maximum within the cap takes $(2ak)^{O(k)}L^{O(1)}$ bit operations. | [Theorem 4.1](fixed-side.tex) · [Template verifier](grid_kernel.py) · [Tests](test_grid_kernel.py) |
 | $2\le a<b$, $\min(W,H)\ge Cp$ and $WH\ge 5C^2ap^2$, $C=10^{10}$ | Exact optimum from two residue products and an area congruence. Counterexamples show why both scales occur. | [Theorem 1.1](pallet.tex) · [Arithmetic decision](large.py) · [Geometric replay](panel_replay.py) |
 | $2\le a<b$, both lengths at least $10^{20}p$, area at least $(10^{20}p)^2(L_a+1)$ with $L_a$ the bit length of $a$ | Barnes’s bound decides every count below $\lfloor WH/p\rfloor$. At the area floor a further condition depends on $K$. An infinite family shows that the last tile can fail. | [Section 17](pallet.tex) · [Arithmetic](one_tile.py) · [Matched dissections](paired.py) |
 | A packing with $t$ rectangular pieces of waste | At least as many tiles in $O((t+1)^{39})$ grids. Taking $t=K$ gives a parameterized algorithm and polynomial-bit certificates when $K$ is polynomial in $L$. | [Theorem 1.2](pallet.tex) · [Coordinate collapse and grid verifier](cyclic.py) |
 | $q=1+\lfloor W/b\rfloor+\lfloor H/b\rfloor$ | An optimum in $O(q^7)$ grids and fixed-parameter tractability in $q$. The number of tiles can be exponential even for small $q$. | [Theorem 1.3](pallet.tex) · [Two sweeps](sweep.py) |
-| $\min(W,H)<2b$ or $a\le 2$ | A polynomial-time decision and a bounded number of grids. For $a=2$ the formula identifies two exceptional families. | [Strips](strip.py) · [Two by odd](two.py) · [Triangle of profiles](triangle.py) |
+| Any two wall lengths at least $b$ | In polynomial bit time the difference between the computed upper bound and a packing is at most $2\lfloor\min(W,H)/b\rfloor$. Sharper bounds from two floor functions are sometimes zero even for exponentially many layers. | [Section 23](pallet.tex) · [Layer certificates](farey.py) · [Tests](test_farey.py) |
+| $\min(W,H)<4b$ | Within one tile. Exact below $3b$, and also for a compacted short wall between $3b$ and $4b$ with a filling sum using zero, one or three long sides. | [Sections 23–26](pallet.tex) · [Interval and verification](four.py) · [Tests](test_four.py) |
+| $\min(W,H)<3b$ or $a\le2$ | Exact optimum in polynomial bit time. A bounded number of grids suffices. The strip proof uses the three possible coefficients of $b$ in a filling sum. | [Section 22](pallet.tex) · [Strip solver](three.py) · [Two by odd](two.py) |
+| $W\ge H=b+\alpha a$, $g=\lfloor\alpha a/b\rfloor\ge1$, $g(a-(b\bmod a))<a$, $2\le a<b$ | Exact optimum from paths on column residues and a convex hull of floor values. Three runs of path lengths suffice, even if $g$ is exponential. | [One vertical band](three.py) · [Floor and geometry tests](test_three.py) |
+| $W\ge H=h b+\alpha a$, $0\le\alpha a<b$, with the floor condition in Section 22 | Exact optimum for an arbitrary number of bands. A change of heights gives the upper bound. The verifier checks counts on a bounded number of runs. | [Layer solver](three.py) · [Replay](test_three.py) |
+| Long strips satisfying the two column inequalities in Section 21 | A walk between full columns decides whether the last tile fits. The construction gives the grid at a specified move, part and run. | [Exchange schedules](exchanges.py) · [Tests](test_exchanges.py) |
+| $(w-1)b\le W$, $(h-1)b\le H$ with $w=\lfloor W/a\rfloor$, $h=\lfloor H/a\rfloor$, $a<b$ | The optimum is one of two consecutive counts when the full grid fails. Section 20 gives exact tests for subcases and indexed constructions. | [Staggered regions](stagger.py) · [Tests](test_stagger.py) |
 | Each length has at most one filling sum $ia+jb$ with $i,j\ge0$, and either $0<K<a$ or both bar bounds equal the positive waste | A necessary and sufficient six-integer cyclic array. Its indices permit direct access to any grid. | [Theorem 1.4](pallet.tex) · [Array verifier](cyclic.py) · [Formal scope](lean/) |
 | Only one length has at most one filling sum, with the same waste conditions | For a fixed height and fixed signed residues the bounds leave at most one possible width undecided. The two-layer test and a path count give exact answers there for further families. | [Sections 10–11, 19](pallet.tex) · [Bands](bands.py) · [Crossing table](crossing.py) · [Split arrays](layers.py) |
 | $w=\lfloor W/a\rfloor,\ h=\lfloor H/a\rfloor,\ a<b$ | Exact test for $wh$ tiles. Exact at $wh-1$ if $w,h\ge2$, $(w-1)b\le W$ and $(h-1)b\le H$. An additional interval has an optimum formula. | [Section 12](pallet.tex) · [Balanced arrays](slots.py) · [Lean proof for $wh$](lean/FullGrid.lean) |
@@ -22,6 +67,84 @@ Divide the tile sides by their gcd, and floor the two scaled wall lengths. Write
 | Positive signed products of equal area | The Euclidean construction can save periods in both dimensions for opposite signs. Grouping repeated cuts can reduce the required area by an unbounded factor. The paper also bounds the number of tiles in each orientation. | [Sections 14, 17–18](pallet.tex) · [Two-axis constructions](staircase.py) · [Groups](groups.py) · [Weights](weights.py) |
 | $W\ge30p,\ H\ge3p$ with horizontal and vertical factors of a minimizing bar product modulo $b$ at least $12a,2a^2$ | Exact attainment of Barnes’s bound with a table of unequal bands. Any grid can be read without generating the table. | [Section 15](pallet.tex) · [Indexed runs](unequal.py) |
 | $\min(W,H)\ge C'p$, $WH\ge512(C'p)^2\lceil\log_2(a+1)\rceil$, $C'=10^{13}$ | The optimum is within $\lceil82a/b\rceil$ tiles of Barnes’s upper count. An additional size and residue condition gives equality. | [Section 16](pallet.tex) · [Arithmetic bounds and geometric program](reservoir.py) |
+
+## Below four long sides
+
+A $105\times45$ board would lose just 21 squares at 56 tiles of size $7\times12$. Only four vertical counts need to be tested after summing two height inequalities. Of these, 28, 30 and 31 require too many hits on the columns spaced 12 apart. The remaining count 29 needs 27 horizontal tiles. Those would give 324 hits on columns spaced seven apart, where at most 322 are possible. Four grids attain 55. The [same argument in Lean](lean/TwoBandExample.lean) and an extra tiled strip work after adding any multiple of 84 to the width.
+
+The [two-band construction](two_band.py) deals with a different class of boards. Its arithmetic upper bound applies at all widths of at least $b$ when $H=2b+Na$ and $b<Na<2b$. For instance, a $15890\times40$ board holds exactly 9,629 tiles of size $6\times11$. The residue test for the vertical count must distinguish odd negative corrections. Testing just a correction of one would accept an impossible extra tile. See the [diagram and proof](https://nazeeh111.github.io/research/pallet-loading/#two-bands) and [verification record](verification.md#below-four-long-sides).
+
+## Variable long side
+
+Let $r=W\bmod b$, $t=H\bmod b$ and $D_b=\min(rt,(b-r)(b-t))$. An attainable count need not attain the bound $D_b$. On a $54\times49$ pallet with $4\times11$ tiles, 60 would leave exactly $D_b=6$ cells empty. In that case a full column would contain three vertical tiles. In a column with a vacancy, the vacancy's row residue occurs four times and each vertical tile meets one of those rows. So every column has at most three vertical tiles. A smallest column class modulo four gives room for at most $13\cdot3=39$ of them. Counting the horizontal tiles on a full column sample forces 40 vertical ones. [Nine grids](signed_bands.py) pack 59. The same argument proves an exact optimum of $4617p+5769$ for $4\times1027$ tiles on $(4108p+5134)\times4617$, for every integer $p\ge0$.
+
+[Theorem 1.1](bar-equality.tex) decides $K=D_b$ on the normalized pallet. At such equality the gaps occur in a product of two residue sets. One can remove entire groups of rows and columns along a full sample, even when the endpoint map reverses order within a unit interval. A signed sum of indicators proves that the surviving tiles still fit. A second reduction shortens only one tile orientation. It matches cuts on the shortened strip after lengthening selected columns independently on the two sides of a join.
+
+[Theorem 1.2](bar-equality.tex) uses the shorter wall after replacing each length by its largest filling sum $ia+jb$ with $i,j\ge0$. This promise does not depend on $n$. On sufficiently long strips with the stated filling sum conditions, [the arithmetic test](distant.py) checks the exact optimum without generating the sequence of band exchanges. The [replay examples](verification.md#variable-long-side) include both an exponential number of exchanges and a change of scale across both axes.
+
+The time bounds depend on the numerical value of $a$. A short certificate for arbitrary binary $a$ and arbitrary waste remains missing. With extra waste a table of vacancy counts may have no full sample. Shortening across a vacant unit cell can give it negative length, invalidating the partition proof.
+
+## Short side three
+
+On a $62\times62$ board, 98 tiles of size $3\times13$ would leave 22 cells empty. Each of the 100 choices of two residues from 0 through 9 selects five columns and five rows modulo 13. For some choice the 25 intersections would all be occupied.
+
+Count the tiles using a long side on each of the ten lines. Those ten counts must add up to 25. A line with $i$ long sides has room for at most $20,16,12,7,3$ short sides for $i=0,1,2,3,4$ respectively. Summing the supporting bound $21-9i/2$ gives at most $97.5$ short sides. Every tile contributes exactly once. The [ten-grid packing](verification.md#short-side-three) attains 97.
+
+The [construction](side_three.py) uses four rectangles around a gap above the threshold. Below it, the algorithm also uses stacks and exchanges of rows with columns. The upper bounds in Sections 2 and 3 explain when the last tile is lost. [Lean](lean/ThreeSquares.lean) proves feasibility on the example for exactly the requests up to 97.
+
+## A fixed short tile side
+
+For each positive $a$, there is one constant $M(a)$ such that **every** instance with normalized short tile side $a$ has an optimum using at most $M(a)$ grids. This holds even when both normalized walls, the other tile side and the count are exponential in the input length. [Lean checks the equivalence on the original dimensions](lean/FixedSide.lean). A finite list suffices to optimize in polynomial bit time for each fixed $a$. The proof does not tell us how to recognize a complete list as $a$ varies.
+
+For example, on a $37\times30$ pallet, three grids of $3\times8$ tiles leave a $5\times6$ hole. Increase the long tile side to $b=8+3m$. There is a packing on every
+$((4+3i)b+5)\times((3+3j)b+6),\qquad i,j,m\ge 0,$
+with the same 30 vacant cells. For $m\ge1$ this proves optimality by area. The first increase gives 57 tiles on $49\times39$ in place of 45. [The replay](verification.md#changing-the-long-tile-side) also uses a long side with 2,050 bits.
+
+The proof sorts boards by a residue table for the vacant cells. A change of tile length preserves the vacancy formula whenever each growing residue class has an uncharged position. Bounded excess and Dickson's lemma reduce the task to finitely many starting layouts. The width period $ab$ then holds beyond width $Q(a)b$ for every height, with increment equal to the greatest usable height.
+
+For a prescribed grid cap $k$ there is an explicit [compression and verification algorithm](grid_kernel.py). For distinct sides use a template of $O(k\log(2ak))$ bits, independent of $W,H,b$. Its best expansion can be checked in polynomial time in the input and template lengths. [Tests](test_grid_kernel.py) include an optimum where the allocation depends on a previous change on the other axis. The [cyclic examples following Theorem 1.4](pallet.tex) explain why a bound by polynomially many explicit grids would fail in general.
+
+## The last tile in a short strip
+
+The two wall lengths and the tile sides go to [`packing_bounds`](four.py). It returns an upper bound and a packing. Compare the requested fifth integer with the two endpoints. An upper bound by itself supplies no placement.
+
+```python
+from four import packing_bounds, optimum, verify_plan
+from classify import classify
+
+for args, expected in [((37, 30, 3, 8), 45), ((81, 27, 5, 7), 62),
+                       ((830, 113, 12, 29), 269)]:
+    upper, plan = packing_bounds(*args)
+    assert upper == optimum(plan) == expected
+    assert verify_plan(*args, expected, plan)
+    assert not verify_plan(*args, expected + 1, plan)
+    assert classify(*args, expected + 1).result == "NO"
+```
+
+A 37 × 30 board has space by area for 46 tiles measuring 3 × 8. This would require 28 vertical tiles. Every column in a full five-column class contains zero or three vertical tiles. One of those columns must consist entirely of horizontal tiles. That forces a horizontal tile in every row, cutting the vertical limit in a three-row class to 27. The displayed lower count of 45 is attained by three grids.
+
+For 81 × 27 with tiles 5 × 7 the last tile fits. Two opposite groups and a change of heights give 62 tiles in twelve grids. On 830 × 113 with tiles 12 × 29 the groups share a row of twelve vertical tiles. [The one-band routine](one_three.py) handles both cases in time polynomial in the binary input. [The height transformation](lean/AxisChange.lean) has a Lean proof.
+
+The classification of short strips uses the largest filling sum $ia+jb$ at most each wall length. Between $3b$ and $4b$, the [integer-height construction](integer_height.py) handles $j=0$, the one-band routine and the earlier [path construction](three.py) handle $j=1$, and [the three-band criterion](farey.py) handles $j=3$. Only a wall requiring $j=2$ can leave the [two-band bounds](two_three.py) one tile apart. For $a=3$ the new algorithm closes this last gap. These routines work with normalized grid coordinates.
+
+## One strip, two decisions
+
+On a $32 \times 26$ pallet the area permits 25 tiles of size $3 \times 11$. The exact optimum is **24**. The code below checks the count, validates the geometry from the parameters and tests the next count. It does not loop over the slots.
+
+```python
+from three import optimal_strip, optimum, verify_strip
+from classify import classify
+
+plan = optimal_strip(32, 26, 3, 11)
+assert optimum(plan) == 24
+assert verify_strip(32, 26, 3, 11, 24, plan)
+assert classify(32, 26, 3, 11, 25).result == "NO"
+print(plan.grid_at(2))
+```
+
+For a taller strip, the floor condition uses $D=\lfloor b/a\rfloor$. For one fixed $\sigma$ equal to zero or one, $\lfloor jb/a\rfloor=Dj+\lfloor\sigma j/2\rfloor$ must hold for $0\le j\le h$. The parity tests in [three.py](three.py) require only the largest indices of each parity. The height change and the physical packing are proved separately. The [earlier strip algorithm](strip.py) and the [triangle test](triangle.py) remain available.
+
+## Running the other tests
 
 To try the polynomial-time tests on the original five integers, run the following from this directory.
 
@@ -156,7 +279,11 @@ The tests compare the thin solver with a cell-mask placement search for pallet d
 
 ## Lean 4 verification scope
 
-The new [original-input theorem](lean/Normalize.lean) proves the gcd reduction and the cyclic equivalence under the positive small-waste and two representation promises. It handles arbitrary real placement and independent quarter turns. The additional bar-equality case and the other new theorems have written proofs. [Exact dependencies and exclusions](lean/README.md)
+[BarProgression](lean/BarProgression.lean) proves the two-way reduction on the original inputs. [LowVacancy](lean/LowVacancy.lean) and [NineGrids](lean/NineGrids.lean) prove the upper and lower bounds behind the nine-grid optimum. [BandAcceptance](lean/BandAcceptance.lean) includes the infinite families with tile sides $4,3+4k$ and $4,1027$. The two full algorithms and the complexity analysis have written proofs.
+
+[FrameLarge](lean/FrameLarge.lean) proves the exact decision at and above the sharp threshold for short side three. [ThreeSquares](lean/ThreeSquares.lean) gives both infinite families just below it. [ThreeProjection](lean/ThreeProjection.lean) and [ThreeColumns](lean/ThreeColumns.lean) exclude the upper candidates in the exceptional cases. The remaining constructions and bit costs are proved in the [paper](short-three.tex).
+
+[FixedSide](lean/FixedSide.lean) proves the uniform bound on grids for fixed normalized short tile side. [Normalize](lean/Normalize.lean) and [TightArray](lean/TightArray.lean) prove the cyclic criterion on the original input under the small-waste and bar-equality promises. [FullGrid](lean/FullGrid.lean) and [AxisChange](lean/AxisChange.lean) treat the maximum short-side grid count and the transfer of packings between dimensions. The template algorithm, width corollary and complexity estimates have written proofs. [Exact dependencies and exclusions](lean/README.md)
 
 ### Earlier formal results
 

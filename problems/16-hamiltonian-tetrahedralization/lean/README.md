@@ -1,5 +1,135 @@
 # Cone duals and the moment-curve subfamily
 
+## Triangle transversals
+
+[Paper](../triangle-transversals.pdf) · [Programs and exact meshes](../triangle-edges/)
+
+The following modules build with Lean 4.19.0 and the standard library.
+
+- [PeelParity.lean](PeelParity.lean) proves that switching on a sequence of even edge sets, each exposing at most three previously uncovered edges, yields a spanning selection with unchanged cut parities.
+- [CutDemand.lean](CutDemand.lean) obtains a connected selection for any list of paired parity demands. It proves the transfer to one or two ignored edges, controlling the two possible odd endpoints.
+- [DiskOrder.lean](DiskOrder.lean) takes edge labels, their primal endpoints in deletion order and the closed incidence walks of the interior vertices in the weak dual. It derives the switching hypotheses and proves `all_pairs` and `trail_parity`. Connectedness here means that every nonconstant binary cut has a selected crossing.
+- [TriangleBounds.lean](TriangleBounds.lean) checks the inequalities used in the two counting arguments and proves correctness of the coloring rule for all outside colors of a diamond.
+
+From this directory run
+
+```sh
+export LEAN_PATH="$(mktemp -d)"
+for f in PeelParity CutDemand DiskOrder TriangleBounds
+do
+  lean -j 1 -s 40000 -DwarningAsError=true -o "$LEAN_PATH/$f.olean" "$f.lean" || exit 1
+done
+printf '%s\n' 'import DiskOrder' 'import TriangleBounds' \
+  '#print axioms DiskOrder.all_pairs' '#print axioms DiskOrder.trail_parity' \
+  '#print axioms TriangleBounds.diamond' > "$LEAN_PATH/Check.lean"
+lean -j 1 -s 40000 -DwarningAsError=true "$LEAN_PATH/Check.lean"
+unset LEAN_PATH
+```
+
+[SurfaceCone.lean](geometry/SurfaceCone.lean) proves the real-coordinate coning step. Its input `HullRows` is a finite half-space description of the convex hull. The `SupportedPath` input gives nondegenerate triangles on supporting planes missing the apex, their coverage of the opposite surface, their proper intersections and an edge-adjacent order. The supporting planes may differ. From these data `cone_supported_path` proves [HamiltonianMesh](geometry/PolytopeGeometry.lean) on the full hull. The proof derives a supporting row hit by each ray, covers the solid, verifies affine span, proves intersections equal the convex hulls of common vertices, and checks distinctness and three shared vertices per step. The plane-span lemma in [PolytopeCone.lean](geometry/PolytopeCone.lean) is now public so the two coning theorems share its proof.
+
+Use the [geometry subproject](geometry/lakefile.toml) with its pinned mathlib revision. From this directory run
+
+```sh
+(cd geometry && lake build SurfaceCone)
+```
+
+For the recorded checks we used the same Lean and mathlib versions via `LEAN_PATH`, made fresh local builds and reimported the compiled modules. Axiom reports for the 27 graph and arithmetic declarations and the five new real-coordinate declarations use at most `propext`, `Classical.choice` and `Quot.sound`. The geometric data and incidence and degree conditions are hypotheses of the transfer lemmas. Selecting the apex, constructing those data from the triangle bound, realizing polygon passages and proving the full section replacement remain written arguments. None of these files proves `UniversalExistence`.
+
+## Two prescribed turns
+
+[Paper](../two-turns.pdf) · [Graph and mesh checks](../turns/)
+
+[TurnSigns.lean](TurnSigns.lean) proves the integer density bounds, face counts in the disk on the left of a path, parity and sign invariance for the assignments, and noncancellation for arbitrary lists of reversal orbits satisfying the displayed numerical conditions. The proof uses the coefficient formula in [HexDirection.lean](HexDirection.lean). It includes the opposite-offset check explaining the restriction in the sign table.
+
+[TurnSurgery.lean](TurnSurgery.lean) checks compatibility of the three cut choices when each side excludes at most one, parity under shortening an odd arc, and the counts, positions and substitutions for the hexagon. The simultaneous opposite chords are included. [TurnCheck.lean](TurnCheck.lean) imports both modules, checks the expected statements and proves that the unrepaired contact choice in that case fails its bound.
+
+[TurnSplice.lean](TurnSplice.lean) proves injectivity, surjectivity and all adjacencies after replacing an arbitrary slot of a spanning path. The theorem `cone_splice` takes a path through triangular bases and proves the result for the cones using [ConeBridge.lean](ConeBridge.lean). It uses intersection in exactly three vertices for cell adjacency and includes the end slots. Its inputs specify that the bases miss the tip, the new cells are fresh, and the incident old neighbors meet the new ends in the indicated contacts.
+
+Run with Lean 4.19.0 in this directory. The output directory should be empty initially.
+
+```sh
+export LEAN_PATH="$(mktemp -d)"
+for f in HexDirection ConeBridge TurnSigns TurnSurgery TurnCheck TurnSplice
+do
+  lean -s 40000 -j 1 -DwarningAsError=true -o "$LEAN_PATH/$f.olean" "$f.lean" || exit 1
+done
+printf '%s\n' 'import TurnCheck' 'import TurnSplice' \
+  '#print axioms TurnSigns.noncancellation' '#print axioms TurnSurgery.all_turns' \
+  '#print axioms TurnSplice.cone_splice' > "$LEAN_PATH/Acceptance.lean"
+lean -s 40000 -j 1 -DwarningAsError=true "$LEAN_PATH/Acceptance.lean"
+```
+
+The reported dependencies are subsets of `propext`, `Classical.choice` and `Quot.sound`. The plane graph arguments supplying the numerical data, the determinant interpretation and the geometric partition into tetrahedra remain written proofs. The files do not formalize the full graph theorem or the unrestricted existence problem.
+
+## Lifting heights and vertex transversals
+
+[PanelFlow.lean](PanelFlow.lean) proves the existence of a cut crossing from a positive edge under the two propagation implications and a strictly increasing coordinate. It proves the counting inequalities for ordered lists of ranks and lists of mixed disks, the endpoint arithmetic and the three-slot estimate at five marks. The graph traversal is stated for abstract vertices with natural number order indices.
+
+[HeightVariation.lean](geometry/HeightVariation.lean) proves a linear algebra lemma over the reals. If an allowed substitution can be detected by a common annihilator at every row, and no substitution can strictly enlarge the row span, then the original rows are independent. Adding a vector detected by the annihilator gives the dimension contradiction for a square system. The ratio formulation, cross-multiplied support comparison, bracket inequalities and a planar sector comparison are included.
+
+From this directory with Lean 4.19.0 and the [pinned mathlib](geometry/lakefile.toml) available, run
+
+```sh
+lean -s 40000 -j 1 PanelFlow.lean
+(cd geometry && lake env lean -s 40000 -j 1 HeightVariation.lean)
+```
+
+The recorded audit used Lean 4.19.0 and the same mathlib revision via `LEAN_PATH`. Direct compilation and downstream imports each checked 13 and 6 axiom reports, respectively. The only dependencies listed are drawn from `propext`, `Classical.choice` and `Quot.sound`. Neither file uses a placeholder or any problem-specific axiom. The conversion of geometry to ordered ranks and propagation, simultaneous genericity, the regular splice, the three-exit argument and the connection to the [integer example](../lifts/) are written or computational checks. See the [paper](../affine-lifts.pdf) for precise hypotheses.
+
+## Opposite edges of hexagons
+
+[Paired36.lean](Paired36.lean) reads [forced.json](../pairs/forced.json). It checks the graph and label data, proves soundness of a finite search-tree checker and proves that every connected spanning two-factor hitting the four displayed pairs contains edge 18, the dual edge between nodes 9 and 10. Connectedness means meeting every proper nonempty cut. Eight explicit cuts suffice for the checked proof. The file also checks the two positive orders before splitting and three after splitting by adjacency and coverage.
+
+From this directory, using Lean 4.19.0 without mathlib, run
+
+```sh
+lean -s 40000 -j 1 Paired36.lean
+```
+
+All ten axiom reports were checked both directly and by importing a fresh compiled module. The finite decisions use kernel reduction. The proof uses at most `propext` and `Quot.sound`, with no placeholders, native decision procedure or problem-specific axioms. The identification of the input files with the manuscript tables, total cycle counts, general complexity results, realization, substitutions and tetrahedralization arguments remain outside this Lean check. The [companion audit](../pairs/) gives the independent finite checks.
+
+## Gluing along a two-factor
+
+The [paper](../collars.pdf) gives proofs of the geometric statements and the graph construction. Three Lean 4.19.0 modules check parts of those proofs and the associated finite data using Lean's kernel. From this directory run
+
+```sh
+lean -s 40000 -j 1 PortSwitches.lean
+lean -s 40000 -j 1 CollarDisk.lean
+lean -s 40000 -j 1 Fragment38.lean
+```
+
+- [PortSwitches.lean](PortSwitches.lean) proves necessity of connectivity of the union of alternatives and sufficiency under the even-cut hypothesis. It works for arbitrary lists of quadruples, including repeated labels. It does not assume that an appropriate two-factor of the given polytope has been found.
+- [CollarDisk.lean](CollarDisk.lean) checks 23 oriented triangles, directed edge cancellation, projected area data, strict support at height 8, the precise coplanarity at height 9, three orders on the 20 triangles missing the apex, and three orders on all 23 faces. These are the local orders in Proposition 4.4 and Corollary 5.7.
+- [Fragment38.lean](Fragment38.lean) constructs the dual edge table from the triangles of the [fragment data](../collars/fragment.json) and proves that no selection meets every proper cut and has degree two everywhere. The degree and cut constraints imply a finite clause system. The soundness proof reduces a refutation to ordinary case splits on edge selections. A kernel check certifies the refutation tree and verifies the incidence and cut tables. The [generator](../collars/fragment.py) and JSON reader provide data to check, with no assumption of correctness of the proposed proof tree.
+
+The 22 named declarations were checked both from source and after import of the compiled modules. The axiom reports contain at most `propext`, `Classical.choice` and `Quot.sound`. The orientation and coverage lemmas, the derivation of the two-layer graph, the spanning tree argument, the transfer to arbitrary retained cones, and the general existence problem are outside this formalization. See [mesh verification](../collars/README.md) for independent integer checks.
+
+## Reconstruction from prescribed cells
+
+[BoundaryCompletion.lean](geometry/BoundaryCompletion.lean) proves propagation across intersecting lists in a connected graph of lists. For real coefficients with integral local differences it proves the common shifts, uniqueness with a zero at each minimum, and integrality. The geometric derivation of the incidence lists and equations and the existence of those zeros are written proofs in [Sections 2 and 3](../reconstruction.pdf). [InteriorBounds.lean](InteriorBounds.lean) checks the bound on distinct labels in four-sets ordered by intersection and the final inequalities for paths and cycles. It does not prove geometric connectedness or the pentagon count.
+
+Use Lean 4.19.0 and the mathlib revision in [geometry/lakefile.toml](geometry/lakefile.toml). From this directory run
+
+```sh
+lean -s 40000 InteriorBounds.lean
+(cd geometry && lake env lean -s 40000 BoundaryCompletion.lean)
+```
+
+Both files built and were imported from their compiled modules. The nine axiom reports use subsets of `propext`, `Quot.sound` and `Classical.choice`. The [exact program checks](../interior/) are separate.
+
+## Edge subdivisions and sparse graphs
+
+[LadderContacts](LadderContacts.lean) proves that every marked position and turn, at arbitrary strip length, has both alternatives of one of the ten exterior tests in the abstract contact model. [LadderStrategy](LadderStrategy.lean) proves by induction that a decision tree works for every outside matching and every simultaneous choice of local offers. [SparseExtension](SparseExtension.lean) verifies extension of two induced forests in a graph with at most `2n−2` edges on each nonempty set of `n` vertices, given a precolored set of `r` vertices inducing at least `2r−3` edges. It includes the case of a nonconstant coloring of a triangle. All three files built and were imported together in Lean 4.19.0. Thirteen axiom reports use only standard Lean axioms or none. The geometry behind the contact rules, the edge separation theorem, the four-sided disk argument and evaluation of the [catalogue](../ladders/) are outside the formal proofs.
+
+## Hexagons and heptagons
+
+[HexDirection](HexDirection.lean) proves the integer sign and leading coefficient calculations for the boundary prescription. [HexPairs](HexPairs.lean) handles noncrossing matching and imbalance lemmas. [SevenRim](SevenRim.lean) excludes a spanning order with black excess one given the three white neighborhoods in the obstruction. The translation from the embedded disks, the graph inputs and the geometric deductions are written proofs. [Paper](../hexagonal-cycles.pdf) · [Reproduction commands and exact scope](../hexagon/)
+
+## Small boundary disks
+
+[RimTree](RimTree.lean) proves the word induction for trivalent nodes and the final matching tests. [RimSharp](RimSharp.lean) proves the correctness of path enumeration by permutations, computes the first two lists of boundary pairs and excludes every pair of endpoints in the six-marker graph. The expanded nodes have a separate finite certificate. [Preprint](../rim-paths.pdf) · [Replay instructions and scope](../dominated/)
+
 ## A triangulated inner polygon
 
 [PolygonSelection](PolygonSelection.lean) verifies the induction on arbitrary ordered polygon decompositions and all comparisons for the 79-row invariant. [Preprint](../inner-polygon.pdf) · [Independent checks, build commands and scope](../polygon/)
@@ -31,6 +161,8 @@
 ## Four contacts with coplanarities
 
 [FlatSigns.lean](FlatSigns.lean) checks the sign deductions and positive orders in the [four-contact classification](../four-passages.pdf), including the 214 polygonal replacements. [FlatExclusion.lean](FlatExclusion.lean) checks the seven restricted censuses and the resulting augmented dual tests. Use Lean 4.19.0 with `-s 40000` from here. [FourContactGeometry.lean](geometry/FourContactGeometry.lean) uses the pinned mathlib revision for the real-coordinate separation, feasibility and determinant lemmas. [Replay and limits](../flat/)
+
+A new direct compilation of `FlatExclusion.lean` and a separate import finished on 17 December 2026 under Lean 4.19.0. The source SHA-256 was `3afea2ef265001bb3d42318601481d25d0c24a03de6612b8344fd90f61eeb6da` and the [kernel input](../flat/kernel.txt) SHA-256 was `32c1dee09209e9616b79b379ff7f4076b22c1938fdfe2a5e01478de6d3daa55e`. The imported declaration `FlatWindows.inputs` reported no axioms. Each of `FlatWindows.excludeQ` through `FlatWindows.excludeW` reported only `propext`. This covers the seven restricted censuses, with the geometric reductions still outside that file.
 
 ## Gluing along triangular sections
 

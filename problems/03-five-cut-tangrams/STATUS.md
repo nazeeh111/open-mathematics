@@ -6,6 +6,6 @@ The computational preprint proves the two matching bounds. Its contributions are
 
 The author’s assessment and submission decision remain open.
 
-## Lean formalization (build not yet reproduced)
+## Lean formalization
 
-A Lean 4 formalization is included; its full build and axiom check have not yet been independently reproduced. The exact result is computer-checked by the Python and C++ computations. The formalization uses the seventeen-word codebook, the elementary source existence proof, and the direct cut semantics. The separate length-31 witness theorem also passed. The public result is an unrefereed preprint. [Acceptance theorem at revision 3772b16](https://github.com/nazeeh111/open-mathematics/blob/3772b161d344515067d6f8e53abb27285c743409/problems/03-five-cut-tangrams/lean/ExactAudit.lean)
+Partial. A Lean 4 formalization is included, but it has not been confirmed by a complete rebuild, so the result is not claimed as Lean-verified; it rests on separate Python and C++ re-enumerations (both by the author). The formalization uses the seventeen-word codebook, the elementary source existence proof, and the direct cut semantics. The public result is an unrefereed preprint. [Acceptance theorem at revision 3772b16](https://github.com/nazeeh111/open-mathematics/blob/3772b161d344515067d6f8e53abb27285c743409/problems/03-five-cut-tangrams/lean/ExactAudit.lean)

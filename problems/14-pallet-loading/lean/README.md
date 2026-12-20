@@ -4,7 +4,7 @@ Run these commands in this directory with Lean 4.19.0 and Lake. The compiled
 cache is optional and avoids building the Mathlib imports locally.
 
 ```sh
-lake exe cache get Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Int.Basic Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
+lake exe cache get Mathlib.Algebra.BigOperators.Fin Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Finset.Lattice.Fold Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Fintype.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Order.WellQuasiOrder Mathlib.Data.Int.Basic Mathlib.Data.Int.GCD Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Data.ZMod.Basic Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
 lake build
 ```
 
@@ -13,7 +13,7 @@ fails to launch with a `__DATA_CONST` error, run the cache tool through Lean:
 
 ```sh
 lake build +Cache.Main
-lake env lean --run .lake/packages/mathlib/Cache/Main.lean get Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Int.Basic Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
+lake env lean --run .lake/packages/mathlib/Cache/Main.lean get Mathlib.Algebra.BigOperators.Fin Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Finset.Lattice.Fold Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Fintype.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Order.WellQuasiOrder Mathlib.Data.Int.Basic Mathlib.Data.Int.GCD Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Data.ZMod.Basic Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
 lake build
 ```
 
@@ -101,14 +101,93 @@ with geometric feasibility are outside these Lean statements.
 
 The public statement `PalletLoading.Acceptance.original_array` uses the original $A,B,a,b,n$ on the packing side. The arithmetic promise and the eight natural-number layout parameters use the scaled dimensions. The normalized tile sides are distinct, $n>0$, each board length has **at most** one nonnegative filling sum, and $0<K<\min(a',b')$ for the normalized waste. Existence of a filling sum follows from a packing. The theorem proves both implications with an independent orientation choice per tile. [`Acceptance.lean`](Acceptance.lean) also spells out the normalized theorem with all real-coordinate inequalities visible.
 
+The stronger original-input statement [`PalletLoading.Acceptance.original_tight`](TightArray.lean) also accepts equality in the bar bound. Keep the positive waste, distinct reduced sides and at most one filling sum per length. For **each** reduced side $m$ separately it suffices that $K<m$ or $K=D_m$. For board dimensions $W,H$ after scaling, $D_m=\min(rs,(m-r)(m-s))$ where $r=W\bmod m$ and $s=H\bmod m$. The theorem includes ties. It establishes existence of a layout and the converse, allowing arbitrary real coordinates in the input predicate.
+
 The main dependencies are grouped by what they prove.
 
 - [`CyclicGeometry`](CyclicGeometry.lean) and [`CyclicPacking`](CyclicPacking.lean) give arbitrary-pair separation, wall bounds, the disjoint family of tiles and its count.
 - [`EmptyLines`](EmptyLines.lean) and [`LineBalance`](LineBalance.lean) count the missing cells and the orientation totals on vacancy-free residue classes.
+- [`BarBound`](BarBound.lean) proves the lower bound from the real predicate. A signed count forces the vacancy projection to contain one whole product of classes. At positive equality this gives a vacancy-free class on each axis. [`TightArray`](TightArray.lean) converts these into the arithmetic and geometric equivalence.
 - [`ArrayArithmetic`](ArrayArithmetic.lean) and [`BuildArray`](BuildArray.lean) obtain the signs, factorizations and layout divisibilities.
 - [`CyclicCriterion`](CyclicCriterion.lean) and [`SmallWaste`](SmallWaste.lean) assemble necessity and sufficiency, including board lengths with no filling sum.
 
 A second result gives the exact full-grid threshold directly in the original units. Let $0<a<b$, $w=\lfloor W/a\rfloor$ and $h=\lfloor H/a\rfloor$. [`ShortGrid.lean`](ShortGrid.lean) proves $n\le wh$ by sampling unit lines and counts the orientations when equality holds. [`Balanced.lean`](Balanced.lean) proves the converse construction, sharing the separation lemma for complementary prefixes with the cyclic proof. [`FullGrid.lean`](FullGrid.lean) combines the arguments into `PalletLoading.Acceptance.full_short_grid` for $w>0$, and `no_higher_count` excludes any larger count. These are propositions about arbitrary real placements. The one-below theorem is outside this formalization.
+
+## Comparing wall profiles
+
+[`AxisChange.lean`](AxisChange.lean) fixes one orientation for each tile and compares the sets of feasible sums on each axis. The implication `change` permits unrelated target lengths on the two axes. `original` establishes the relation to real placements and `equivalent` proves invariance of the original decision predicate under equality of both wall profiles. `profiles` reduces the inclusion condition to a quotient bound and a comparison of capacities at each admissible multiplicity.
+
+`mixed_levels` proves a two-way vertical change used in Section 25. For $b=Da+r$, $0<2r<a$, and $Na<3b$, the two tile heights $a,b$ may be changed to $2,2D+1$ and the wall $b+Na$ to $2D+1+2N$. Widths and the chosen orientations stay fixed. The proof bounds the number of long tiles on a vertical chain by three and compares every case. The cardinality calculations and the special layouts in the paper remain written arguments.
+
+## A fixed normalized short side
+
+[FixedSide.lean](FixedSide.lean) proves `PalletLoading.Grids.original_fixed`. The order of quantifiers matters. For each positive $a$ there exists $M$ such that for **all** $A,B,u,v,n$ with $u,v>0$, $g=\gcd(u,v)$ and $\min(u/g,v/g)=a$, the following are equivalent.
+
+1. The original board has a real packing of $n$ tiles with the two orientations allowed independently.
+2. On the board with the two quotients rounded down there are at most $M$ separated integral boxes. In each box the lengths are multiples of the oriented tile sides $a,b$, where $b=\max(u/g,v/g)$. The sum of their areas is at least $nab$.
+
+[GridCertificate](GridCertificate.lean) defines the boxes and proves soundness by subdividing each grid and injecting the required finite set of tiles into the resulting positions. Empty grids can be deleted. [GridBoundary](GridBoundary.lean) handles compaction and a single possible orientation. [GridApprox](GridApprox.lean) gives a packing with at most eight grids and waste at most the long-side bar product plus $8a^2 b$. [ResidueTable](ResidueTable.lean) decomposes the missing cells and evaluates a weighted sum. [StretchWeights](StretchWeights.lean) and [GridStretch](GridStretch.lean) select unit lengths and check separation and area under the two coordinate changes. [GridLift](GridLift.lean) restores full strips using at most four more grids.
+
+The final argument assumes failures at arbitrarily large grid caps. A well-quasi-order gives a nondecreasing subsequence of the tagged boards. The first layout in that subsequence supplies a certificate for a later one at a cost of at most one grid per original tile plus four, a contradiction. This proves a grid bound with no unproved problem-specific hypothesis. The proof does not evaluate the bound, implement the finite list or formalize the bit complexity, period corollary or template theorem of the [fixed-side paper](../fixed-side.pdf).
+
+## Short side three
+
+In [the paper](../short-three.pdf), the normalization is performed before the bounds below. All packing statements in this group apply to arbitrary real placements of axis-parallel tiles with independent quarter turns.
+
+- [Samples](Samples.lean) proves the sampled-line intersection count and the inequalities for linear upper bounds on a line's capacity. [ThreeProjection](ThreeProjection.lean) applies these to the quotient pairs $(4,4),(5,4),(3,3)$. [ThreeColumns](ThreeColumns.lean) proves the two additional impossibility results by counting columns modulo three, including the edge restriction for a single vacant cell in a row. Together these are the geometric exclusions in Lemma 3.1. [ThreeExcluded](ThreeExcluded.lean) substitutes the three explicit waste formulas into the projection bounds. Identifying the relevant candidate by division and taking residues is done in the paper.
+- [ThreeSquares](ThreeSquares.lean) proves the exact optima on squares of side $5b-3$. The theorems `one_exact` and `two_exact` handle $b=3d+10$ and $b=3d+11$, $d\ge0$, with optima $25d+72$ and $25d+80$. The theorem `square_62` states $\mathrm{RealPacks}(62,62,3,13,n)\iff n\le97$.
+- [FrameRegions](FrameRegions.lean) composes rectangular regions with bounds on waste. [FrameTable](FrameTable.lean) uses kernel reduction with `decide` for 324 residue and sign choices. The digits encode witnesses for two cuts, checked for the required arm conditions and sum of losses. [FrameArm](FrameArm.lean) proves the arm constructions, including an explicit seven-grid layout. [FrameLarge](FrameLarge.lean) proves `PalletLoading.Regions.large_exact`. For $b>3$, $3\nmid b$, $W,H\ge5b$, one has
+  $\mathrm{RealPacks}(W,H,3,b,n) \iff n(3b)+\min(rt,(b-r)(b-t))\le WH,$
+  where $r=W\bmod b$ and $t=H\bmod b$.
+- Other constructions below the threshold, the hull evaluation, the full algorithm and its bit complexity have written proofs. The formalizations do not verify the Python implementation.
+
+## Variable long side
+
+The [effective bounds paper](../bar-equality.pdf) uses a simultaneous change of both wall dimensions. The real packing predicate permits a separate orientation for every tile, arbitrary real lower coordinates and contact along boundaries.
+
+- [SignedGeometry](SignedGeometry.lean) proves the signed indicator identity by telescoping over cells. [SignedBoxes](SignedBoxes.lean) uses this identity for containment and separation, discards zero-area images and splits the aligned boxes into tiles. The coordinate maps need only have the right signs on whole tiles and unit vacancies.
+- [SignedPeriod](SignedPeriod.lean) gives the maps on a pair of full residue samples. [SignedEquality](SignedEquality.lean) derives these samples from a strict minimum of the two products and equality of the waste. [BarProgression](BarProgression.lean) proves the equivalence with both dimensions and the second tile side changed, including the count shift $kQS$. The theorem `PalletLoading.Signed.repeat_original` allows a common positive divisor of the original tile sides and floors the scaled walls. The reduced period can be shorter than the other tile side.
+- [LowVacancy](LowVacancy.lean) proves `PalletLoading.Bands.two_periods` from any real packing under the unique filling sum, height quotient and strict negative product hypotheses. The conclusion is $\beta(W\bmod a)\le 2(b-W\bmod b)$. [NineGrids](NineGrids.lean) proves `nine_exact` for specified layer heights $u,v$ and cut $L$ satisfying its arithmetic hypotheses. Identifying these values with a modular inverse in the general statement is in the written proof.
+- [BandAcceptance](BandAcceptance.lean) specializes these results. For $k,p\ge0$ the optimum on the $(7+8k)$-square with tiles $4\times(3+4k)$ is $4+4k$. On $(4108p+5134)\times4617$ with tiles $4\times1027$ it is $4617p+5769$. A third theorem uses sides $44,11297$ and walls $11(4108p+5134)+3,11\cdot4617+7$.
+- The finite strip search, the exchange sequences and their scheduling, the two full parameterized algorithms, bit costs and implementation are outside Lean.
+
+## Long strips
+
+[The paper](../long-strips.tex) writes $p=ab$ and $g=(a-1)(b-1)$. Here $a<b$ are coprime reduced sides. The following are the kernel-checked results.
+
+- [BandFronts](BandFronts.lean) proves composition and geometric soundness between two lists of starting abscissas. [BandMotion](BandMotion.lean) and [BandGap](BandGap.lean) move adjacent groups and realize a gap in width $7p$. [BandShelves](BandShelves.lean) checks the split of Section 3 in the remaining case.
+- [JointProfiles](JointProfiles.lean) combines the two orientations. [ColumnTracks](ColumnTracks.lean) proves that the two lists admit a common subdivision, bounds its length, constructs the full packing and proves the decision in Theorem 3.1. `PalletLoading.Fronts.original` accepts the original lengths, either order of each pair, and any requested count. With gcd division and flooring, sorted $W\ge H$, $H\ge p+2g$ and $W\ge30ap$, it proves equivalence of `RealPacks` to the two modular lower bounds on waste.
+- [PhaseCounts](PhaseCounts.lean) proves the column height equation and the prefix formula for each residue at each cut. [MiddleSites](MiddleSites.lean) obtains the three prescribed columns from the two strict bar bounds. [MiddleDrop](MiddleDrop.lean) proves the middle-vacancy contradiction. [TwelveGrids](TwelveGrids.lean) proves packing by the explicit twelve rectangles.
+- [SharpFamilies](SharpFamilies.lean) extends the packing by complete strips and proves both exact families of Proposition 3.4. `PalletLoading.Phases.original_sharp` includes gcd division, flooring and sorted dimensions. Its conclusion is $n(ab)+(ab+3)\le WH$ if and only if the requested real packing exists, with the family and its parameters as arithmetic hypotheses. The positive and negative counts at width 49,512 and height 124 are instantiated.
+
+The extra height range in Section 5, the general parallel construction of Section 4, the bit complexity, access by index, and correspondence to the Python implementation are outside this formal coverage. Section 3 already covers the sharp height for $b=a+1$. See the [numerical and independent checks](../verification.md#sharp-height-threshold).
+
+## Below four long sides
+
+[SamplePeaks.lean](SamplePeaks.lean) proves `PalletLoading.Peaks.both`. A real packing with independent orientations gives a single split into the two tile counts and maxima of the sampled line counts at both moduli. The inequalities of Theorem 3.1 in the [paper](../four-heights.pdf) hold for every valid nonnegative integral line support. The proof counts incidences, including a tile repeated across columns of the same residue, and couples the two maxima using the intersection cells. The maxima over absent sample classes can be taken as zero.
+
+[TwoBandExample.lean](TwoBandExample.lean) proves `PalletLoading.Peaks.forty_five` for all nonnegative period counts and requested counts. On a board of width $105+84j$ and height 45 with tiles of size $7\times12$, the real packing predicate is equivalent to $n\le55+45j$. The upper proof uses three supporting inequalities. The lower proof uses four initial boxes and an extension by two grids. `PalletLoading.Peaks.original` also covers division by any common scale and the flooring of the two wall lengths.
+
+Both files compile with warnings treated as errors. Their axiom reports list only `propext`, `Classical.choice` and `Quot.sound`. The two-band timetable and count formula, the hull and integer programming algorithms, implementation checks and running times are outside these Lean results.
+
+## Sampled phase words
+
+- [WallWords](WallWords.lean) uses the existing `PhaseEquivalent` relation. `Words.invariant` proves that each equivalence preserves the reduced word. `Words.wall_bound` bounds the number of changes starting at the wall letter by twice the number of complete blocks allowed by the length. `Words.unique_boundary` separates different horizontal boundary indices below the modulus.
+- [TwoTurns](TwoTurns.lean) proves `TwoTurns.original`. If $4\le a<b$ and $ad=b+1$, then after dividing out the common factor and flooring the walls the board $(3b+1+abj)\times(4b+3)$ admits the requested count exactly when $n\le12d+(4b+3)j$. The proof constructs the seven grids, checks all separations and uses the area bound for the reverse direction.
+- Both modules are default Lake targets. Their dependency reports use only `propext`, `Classical.choice` and `Quot.sound`. The interpretation of selected rows as words, the two resizings, applications of sample bounds and bit complexity remain written arguments in the [paper](../wall-words.pdf).
+
+## Circle covers
+
+The new modules have separate conclusions. All use Lean 4.19.0, the pinned Mathlib revision and only `propext`, `Classical.choice` and `Quot.sound` in their printed axiom reports.
+
+- [ArcExample](ArcExample.lean) proves `PalletLoading.Arc.sharp`. For all $j,n\ge0$, a real packing on $(131+522j)\times148$ with independent orientations of $18\times29$ tiles exists exactly when $n\le36+148j$. The proof constructs the packing and uses probe columns for the exclusion. `Arc.original` covers a common scale and both floored wall lengths.
+- [CircleRoute](CircleRoute.lean) proves `PalletLoading.Circle.return_path`. A balance identity against integer potentials gives a return path using at most the given number of forward hops and at most one traversal of each exceptional unit link. [CircleCover](CircleCover.lean) proves `Circle.cover_bound` from the multiplicities of circular intervals. With an ordinary good position chosen as the cut it derives $D+vb+l\equiv r\pmod a$ for $v\le u$ and $l+r\le\lambda$.
+- [ColumnSlopes](ColumnSlopes.lean) proves `PalletLoading.Slopes.sample_bound`. It uses minima over the indicated index ranges, the column congruences and bounds, and the differences of two sample totals. It proves $(zL+k\tau)\mu\ge\tau(mL-kF)$ without assuming a formula for the determinant.
+- [HeightCases](HeightCases.lean) proves `PalletLoading.Height.height_cases`. With signed length $t$ coprime to $a\ge4$, $2\beta\ge a-2$, $\beta<m\le a$, $F>0$ and $a\mid F+mt$, either a split slope exists or residue one occurs by index $\beta$ for the opposite sign. If $m<a$, the latter branch gives the strict minimum or the two-gap arithmetic with one middle copy. `Height.bridge_cost` proves the phase and area identities for arbitrary multiplicities. This does not verify the geometry of the schedule.
+
+These general lemmas are stated for abstract intervals or integer arrays. Except for the explicit family, the derivation from a packing, the other lemmas, the height theorem, the indexed algorithms and complexity bounds have written proofs in the [paper](../turns.pdf). Lean does not verify the Python implementation.
+
+## Direct checks
 
 Run the direct admission checks after the default build.
 
@@ -116,6 +195,20 @@ Run the direct admission checks after the default build.
 lake env lean -DwarningAsError=true Acceptance.lean
 lake env lean -DwarningAsError=true Normalize.lean
 lake env lean -DwarningAsError=true FullGrid.lean
+lake env lean -DwarningAsError=true BarBound.lean
+lake env lean -DwarningAsError=true TightArray.lean
+lake env lean -DwarningAsError=true AxisChange.lean
+lake env lean -DwarningAsError=true FixedSide.lean
+lake env lean -DwarningAsError=true ThreeColumns.lean
+lake env lean -DwarningAsError=true ThreeExcluded.lean
+lake env lean -DwarningAsError=true ThreeSquares.lean
+lake env lean -DwarningAsError=true FrameLarge.lean
+lake env lean -DwarningAsError=true SamplePeaks.lean
+lake env lean -DwarningAsError=true TwoBandExample.lean
+for mod in ArcExample CircleRoute CircleCover ColumnSlopes HeightCases SignedGeometry SignedBoxes SignedPeriod SignedEquality BarProgression LowVacancy NineGrids BandAcceptance
+do
+  lake env lean -DwarningAsError=true "$mod.lean" || exit 1
+done
 ```
 
-The reports for `check_array`, `normalize_gcd`, `original_array`, `full_short_grid` and `no_higher_count` list only `propext`, `Classical.choice` and `Quot.sound`. No admitted proofs or problem-specific axioms are used. These theorems establish mathematical equivalence. Computing the parameters by modular inverses, polynomial bit time, the separate simultaneous-bar-equality case, one-axis width savings, the uniform Barnes range and the rest of the new manuscript are outside this formalization.
+The reports for `check_array`, `normalize_gcd`, `original_array`, `bar_lower`, `Good.tight`, `original_tight`, `full_short_grid`, `no_higher_count`, `change`, `original`, `profiles`, `transfer`, `equivalent`, `mixed_levels`, `Cert.sound`, `lift`, `compact_bound`, `fixed_side`, `original_fixed`, `thin_low`, `thin_high`, `square_62`, `cuts`, `large_exact`, `repeat_original`, `two_periods`, `nine_exact`, `original_example` and `square` list only `propext`, `Classical.choice` and `Quot.sound`. No admitted proofs or problem-specific axioms are used. These theorems establish mathematical equivalence. Computing the parameters by modular inverses, polynomial bit time, the remaining parts of the exact strip algorithms, one-axis width savings, the uniform Barnes range and the remaining results in the [uniform bounds paper](../pallet.pdf) are outside this formalization.

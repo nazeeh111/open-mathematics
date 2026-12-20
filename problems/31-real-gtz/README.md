@@ -1,22 +1,44 @@
 # Selecting three rows from six in a real isometry
 
-[Revised preprint](paper.pdf) · [LaTeX](paper.tex) · [arXiv package](arxiv.tar.gz) · [Reproduction](verification.md) · [Lean project](lean/) · [Cite](#cite)
+[Preprint](paper.pdf) · [LaTeX](paper.tex) · [arXiv package](arxiv.tar.gz) · [Lean theorem](lean/GTZ/Theorem.lean) · [Verification](verification.md) · [Cite](#cite)
 
-**Yes.** For every real $6\times 3$ matrix $U$ with orthonormal columns,
+Every real $6\times3$ matrix $U$ with $U^{\mathsf T}U=I_3$ has three rows whose smallest singular value is at least $1/\sqrt6$. The constant is sharp. In squared form,
 
 $$
-\max_{|J|=3}\lambda_{\min}(U_J^{\mathsf T}U_J)\ge\frac16.
+m(U)=\max_{|J|=3}\lambda_{\min}(U_J^{\mathsf T}U_J)\ge\frac16.
 $$
 
-The constant is sharp. Up to signed row permutations and orthogonal changes of column basis there are four equality classes. Each has repeated row directions. If all six rows have distinct nonzero directions, one triple gives a positive definite $6U_J^{\mathsf T}U_J-I_3$.
+The mathematical reduction is Lean-checked conditional on one finite computation, 0 < GTZ.Grid.check 121, which is evaluated by compiled code and reproduced by the repository's C++ verifier. The preprint classifies the four equality classes. The [audit](lean/Audit.lean) checks the conditional theorem with the original row indices.
 
-**Verification status.** The paper gives a computer-assisted proof. Lean checks the reduction to the finite cover, the four examples and their inequivalence, and the exact connection to the least eigenvalue. The [new certificate checker](lean/GTZ/Checker.lean) proves how to establish the cover with integer linear combinations. A full kernel replay of the covering computation is still outstanding. The example in [CertificateControls](lean/CertificateControls.lean) covers just one subinterval.
+## When does equality hold?
+
+Up to signed row permutations and a right orthogonal change of basis, the only possibilities are the four [isometries](lean/GTZ/Four.lean) associated to the charts in Theorem 1.1. Every nonsingular triple in each of these frames is sharp. Let $d_i$ be the squared norm of row $i$. The [invariant](lean/GTZ/Classes.lean) in the last column distinguishes the classes.
+
+| Chart | Nonsingular triples | $\sum_i d_i^3$ |
+| --- | ---: | ---: |
+| $A$ | 10 | $43/36$ |
+| $B$ | 12 | $929/972$ |
+| $B^{\mathsf T}$ | 12 | $961/972$ |
+| $C$ | 13 | $183/196$ |
+
+## Check the theorem
+
+From this directory, with Lean 4.19.0 and the pinned mathlib dependencies, run
+
+```sh
+cd lean
+lake exe cache get
+lake build GTZ.Theorem
+lake env lean -DwarningAsError=true Audit.lean
+```
+
+The complete proof data are checked in. For the [Python audit](certificate/audit.py), regeneration comparison and regression tests as well, run [`./verify.sh`](verify.sh) from the problem directory. [Setup and proof map](lean/)
 
 ## Why the search is finite
 
-A maximum-volume triple writes the subspace as the graph of a real $3\times 3$ matrix $X$. All entries, signed cofactors and the determinant of $X$ lie in $[-1,1]$. In the twenty squared minors, a candidate for equality or worse has to satisfy one of two sets of linear inequalities at every triple. Both alternatives matter even on exact equality frames.
+A triple of maximum absolute determinant writes the subspace as the graph of a $3\times3$ matrix. Its entries, cofactors and determinant lie in $[-1,1]$. A frame with $m(U)\le1/6$ must pass one of two linear tests at each of its twenty squared maximal minors.
 
-The [integer interval program](cover.cpp) covers the continuum by closed boxes. It rules out 2,453,211 boxes and leaves 976 in three types of regions. At each type, [rational multipliers](local.py) bound the changes of the large squared minors by $11t^2$, where $t$ is the largest small minor in absolute value. Signed real cofactor identities then give $t\le 300t^2$ with $0\le t\le 1/400$, forcing $t=0$. The paper identifies the remaining matrices explicitly.
+The paper checks a cover by [integer intervals](cover.cpp). The formal proof establishes the same covering statement using [18,383 integer identities](certificate/). Both methods leave only small neighborhoods of the equality supports. [Rational bounds](lean/GTZ/Weights.lean) and [signed minor identities](lean/GTZ/Local.lean) then force every small minor to vanish exactly.
 
 ## Scope and credit
 
@@ -24,11 +46,11 @@ This computer-assisted preprint resolves the real $(n,k)=(6,3)$ case. The genera
 
 The [verification record](verification.md) separates the interval computations from the Lean results. [Original question and sources](../../RESEARCH_PLAN.md#m31).
 
-The question comes from [Goreinov, Tyrtyshnikov and Zamarashkin, equation (2.6)](https://doi.org/10.1016/S0024-3795%2896%2900301-1). [Sengupta and Pautov](https://arxiv.org/abs/2604.05944v5) proved the two-column case. [Sun](https://arxiv.org/abs/2611.34506v1) gave a constructive weighted proof. [Holden, Theorem 7.2](https://github.com/ajt60gaibb/OpenProblemsInNLA/tree/main/references/holden-ra18-2026-09-13/manuscript) covers at most five real row directions here and separately treats complex counterexamples. [Nesterenko](https://arxiv.org/abs/2511.02387v2) gave extremal examples using weighted series-parallel graphs. The new assertions concern the unrestricted real bound and the exhaustive equality list.
+The question comes from [Goreinov, Tyrtyshnikov and Zamarashkin, equation (2.6)](https://doi.org/10.1016/S0024-3795%2896%2900301-1). [Sengupta and Pautov](https://arxiv.org/abs/2604.05944v5) proved the two-column case. [Sun](https://arxiv.org/abs/2611.34506v1) gave a constructive weighted proof. [Holden, Theorem 7.2](https://github.com/ajt60gaibb/OpenProblemsInNLA/tree/main/references/holden-ra18-2026-09-13/manuscript) covers at most five real row directions here and separately treats complex counterexamples. [Nesterenko](https://arxiv.org/abs/2511.02387v2) gave extremal examples using weighted series-parallel graphs. The new assertions concern only the real (6,3) bound and its four equality classes. Rank 3 in general, the weighted (6,3) case, other dimensions and the general conjecture remain open.
 
 ## Cite
 
-The 16 December revision expands the classification argument and describes the certificate checker. The [first version](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/31-real-gtz/) remains available. The original citation and archival identifier appear below.
+The 16 December revision includes the formal proof and its certificate. The [first version](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/31-real-gtz/) remains available. The original citation and archival identifier appear below.
 
 ```bibtex
 @misc{AbdulHadi2026RealGtzRevised,
@@ -36,7 +58,7 @@ The 16 December revision expands the classification argument and describes the c
   title        = {Selecting three rows from six in a real isometry},
   year         = {2026},
   note         = {Unrefereed preprint, revised December 16, 2026},
-  url          = {https://github.com/nazeeh111/open-mathematics/blob/433b23b764bd323612609bd30227959b58377e96/problems/31-real-gtz/paper.pdf}
+  url          = {https://github.com/nazeeh111/open-mathematics/blob/86b2bb37b892a42e87a9be19ee32baf1784a5a9c/problems/31-real-gtz/paper.pdf}
 }
 ```
 

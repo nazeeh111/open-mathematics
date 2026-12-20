@@ -1,5 +1,7 @@
 # From uniform proper learning of decision trees to exact satisfiability
 
+**Related result.** [Molei Wang, Theorem 1.1 and Appendix B](https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf) gives a conditional barrier for the general learning problem. See the [proof comparison and Lean replay](../prior/).
+
 [Paper](direct-sat.pdf) · [LaTeX](direct-sat.tex) · [arXiv source bundle](direct-sat.tar.gz) · [Verification](verification.md) · [Literature check](literature.md) · [Mixed-depth audit](mixed-depth.md)
 
 **A direct conditional barrier.** A randomized polynomial-time solution to [Blanc, Lange, Qiao and Tan’s Open Problem 1](https://proceedings.mlr.press/v178/open-problem-blanc22a/open-problem-blanc22a.pdf) would find a satisfying assignment to any satisfiable 3-CNF $F$ on $m$ variables in time
@@ -50,6 +52,6 @@ python3 -B code/scales.py
 python3 -B code/multiplicity.py
 ~~~
 
-The [replay](code/replay.py) reconstructs the [checked packet](code/certificates.json). The [independent verifier](code/independent.py) imports no construction code. The [verification record](verification.md) details the finite ranges, the Lean 4 commands, the scope of the proofs and the contributions.
+The [replay](code/replay.py) reconstructs the [checked packet](code/certificates.json). The [separate verifier (by the author)](code/independent.py) imports no construction code. The [verification record](verification.md) details the finite ranges, the Lean 4 commands, the scope of the proofs and the contributions.
 
-The [archive](direct-sat.tar.gz) contains a standalone amsart source with its bibliography. Extract it into a new directory and run pdfLaTeX three times. The [packager](package_preprint.py) compiles two independent extractions, checks the logs and compares both PDFs byte for byte. Run <code>python3 -B package_preprint.py</code> with pdfLaTeX on the path. Use <code>--keep PATH</code> for a new directory of build logs.
+The [archive](direct-sat.tar.gz) contains a standalone amsart source with its bibliography. Extract it into a new directory and run pdfLaTeX three times. The [packager](package_preprint.py) compiles two separate extractions (both by the author), checks the logs and compares both PDFs byte for byte. Run <code>python3 -B package_preprint.py</code> with pdfLaTeX on the path. Use <code>--keep PATH</code> for a new directory of build logs.

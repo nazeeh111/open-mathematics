@@ -11,20 +11,34 @@ import sys
 
 from bands import one_dimension, verify_bands
 from crossing import interlace, verify_crossing
+from coordinated import paired_strip
+from three_cells import sharp_grids, sharp_maximum
 from cyclic import (Grid, bar_bound, decide, footprint, normalized,
                     representations, verify_array, verify_grids)
 from defect_family import Packing, Part, verify as check_parts
+from exchanges import exchanges, verify_exchanges
+from four import packing_bounds, verify_plan
 from groups import drift_exclusion, grouped_threshold
 from large import BUDGET, large_decide, separated_obstruction
 from layers import layers, verify_layers
 from one_tile import last_tile, phase_exclusion, paired_threshold
 from one_vacancy import find_hole, one_vacancy_grids
 from period import fitting_height
+from sample_peaks import projection
+from two_band import two_band, two_band_upper, verify_two_band
+from samples import excluded as sample_exclusion
+from signed_bands import long_decision, signs, verify_rule
+from equality import reduced_decision
+from distant import long_maximum
+from side_three import side_three
 from slots import near_grid, verify_patches
 from staircase import product_threshold, staircase, verify_stair
 from reservoir import stock_bounds
+from stagger import stagger, verify_stagger
 from strip import strip_grids
+from three import many_domain, optimal_strip, optimum, verify_strip
 from triangle import column_grids
+from turns import arc_grids, circle, circle_upper, verify_circle
 from two import two_grids
 from unequal import unequal, verify_unequal
 from weights import weight_exclusion
@@ -87,6 +101,8 @@ def classify(A, B, a, b, n):
         return layout(strip_grids(W,H,a,b), "single orientation")
     if a == 2:
         return layout(two_grids(W,H,a,b), "short side two")
+    if a == 3:
+        return layout(side_three(W,H,a,b), "short side three")
     if min(W,H) < 2*b:
         return layout(strip_grids(W,H,a,b), "two end stacks")
     if a == 1:
@@ -166,6 +182,28 @@ def classify(A, B, a, b, n):
         if not verify_patches(*original,patches):
             raise ArithmeticError("balanced patch certificate failed")
         return Answer("YES", "balanced patches", board, patches)
+    plan=stagger(W,H,a,b,n)
+    if plan is False:
+        return Answer("NO", "two residue samples", board)
+    if plan is not None:
+        if not verify_stagger(*original,plan,board):
+            raise ArithmeticError("staggered region certificate failed")
+        return Answer("YES", "staggered regions", board, plan)
+    band_plan=exchanges(W,H,a,b,n)
+    if band_plan is False:
+        return Answer("NO", "two column slopes", board)
+    if band_plan is not None:
+        if not verify_exchanges(*original,band_plan):
+            raise ArithmeticError("group exchange certificate failed")
+        return Answer("YES", "group exchanges", board, band_plan)
+    if min(W,H)<3*b or (min(W,H)-b)%a==0 or many_domain(min(W,H),a,b):
+        plan = optimal_strip(W,H,a,b)
+        if plan is not None:
+            if optimum(plan)<n:
+                return Answer("NO", "strip optimum", board)
+            if not verify_strip(*original,plan):
+                raise ArithmeticError("strip certificate failed")
+            return Answer("YES", "strip optimum", board, plan)
     if (separated_obstruction(W,H,a,b,n) or
             separated_obstruction(H,W,a,b,n)):
         return Answer("NO", "separated phases", board)
@@ -191,6 +229,70 @@ def classify(A, B, a, b, n):
         gs = column_grids(W,H,a,b,transpose=axis)
         if verify_grids(*original, gs):
             return Answer("YES", "two grids", board, gs)
+    # Read the signed formulas on the original normalized board. Previous
+    # decisions may use the compacted board, which has the same capacity.
+    if a>=4:
+        raw_w,raw_h,_,_,_ = normalized(*original)
+        long_count = long_maximum(*original[:4])
+        if long_count is not None:
+            return Answer("YES" if n<=long_count else "NO", "long strip optimum", board)
+        long_result = long_decision(*original)
+        if long_result is True:
+            for t in (*signs(raw_w,raw_h,a,b),*signs(raw_h,raw_w,a,b)):
+                if verify_rule(*original,t):
+                    return Answer("YES", "signed band exchanges", board, t)
+            raise ArithmeticError("missing signed construction")
+        if long_result is False:
+            return Answer("NO", "signed residue obstruction", board)
+        if raw_w*raw_h-n*p == bar_bound(raw_w,raw_h,b):
+            reduced = reduced_decision(*original)
+            if reduced is not None:
+                return Answer("YES" if reduced else "NO", "bar equality reduction", board)
+    # The two projections use the same areas but can favor a different
+    # choice of strip axis. The helper checks both against the raw inputs.
+    special = sharp_maximum(*original[:4])
+    if special is not None:
+        if n>special:
+            return Answer("NO", "middle vacancy", board)
+        return layout(sharp_grids(*original[:4]), "three vacant cells excluded")
+    t = paired_strip(*original[:4])
+    if t is not None:
+        return Answer("YES" if t.count>=n else "NO", "paired column lists", board, t)
+    t = two_band(*original[:4])
+    if t is not None:
+        if n>t.count:
+            return Answer("NO", "two-band optimum", board)
+        if not verify_two_band(*original,t):
+            raise ArithmeticError("invalid two-band certificate")
+        return Answer("YES", "two-band optimum", board, t)
+    upper,plan=packing_bounds(*original[:4])
+    if optimum(plan)>=n:
+        if not verify_plan(*original,plan):
+            raise ArithmeticError("row and column certificate failed")
+        return Answer("YES", "row and column bounds", board, plan)
+    if n>upper:
+        return Answer("NO", "row and column bounds", board)
+    ub = two_band_upper(*original[:4])
+    if ub is not None and n>ub:
+        return Answer("NO", "two-band count obstruction", board)
+    if sample_exclusion(*original):
+        return Answer("NO", "sample intersections", board)
+    if projection(*original).excluded():
+        return Answer("NO", "coupled sample maxima", board)
+    upper = circle_upper(*original[:4])
+    if upper is not None and n>upper:
+        return Answer("NO", "intervals on a circle", board)
+    gs = arc_grids(*original[:4])
+    if gs is not None:
+        return layout(gs, "four grids between probe columns")
+    c = circle(*original[:4])
+    if c is not None:
+        if n>c.upper:
+            return Answer("NO", "circle arithmetic", board)
+        if n<=c.lower:
+            if not verify_circle(*original,c):
+                raise ArithmeticError("circle certificate failed")
+            return Answer("YES", "circle arithmetic", board, c)
     return Answer("UNKNOWN", "no applicable decision or witness", board)
 
 

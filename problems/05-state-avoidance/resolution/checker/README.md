@@ -1,4 +1,4 @@
-# Independent replay of the concrete binary DFA
+# Separate replay (not by a third party) of the concrete binary DFA
 
 This checker reconstructs the clock and gate as two explicit 20,481-entry
 transition rows. State 0 is the target. The next 10,240 states make up

@@ -22,7 +22,7 @@ structure PlanarTrianglePath (S : Finset Space) {n : ℕ} (t : Fin n → Finset 
   follows : ∀ i j, i.val + 1 = j.val → (t i ∩ t j).card = 2
 
 /-- A plane and one point off it span all real three-space. -/
-private theorem cone_span {T : Set Space} {p : Space}
+theorem cone_span {T : Set Space} {p : Space}
     (height : Space →ₗ[ℝ] ℝ) (level : ℝ) (off : height p ≠ level)
     (nonempty : T.Nonempty) (on_plane : ∀ a ∈ T, height a = level)
     (spans : {x | height x = level} ⊆ (affineSpan ℝ T : Set Space)) :
@@ -135,5 +135,6 @@ theorem cone_planar_path {S : Finset Space} {n : ℕ} {t : Fin n → Finset Spac
     rw [Finset.filter_mem_eq_inter, common]
     simp [nin, base.follows i j hij]
 
+#print axioms cone_span
 #print axioms cone_planar_path
 end PolytopeGeometry

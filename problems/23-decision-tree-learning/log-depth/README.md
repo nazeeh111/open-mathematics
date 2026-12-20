@@ -1,5 +1,7 @@
 # Uniform proper learning at logarithmic decision tree depth
 
+**Related result.** [Molei Wang, Theorem 1.1 and Appendix B](https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf) gives a conditional barrier for the general learning problem. See the [proof comparison and Lean replay](../prior/).
+
 [Paper](log-depth.pdf) · [LaTeX](log-depth.tex) · [arXiv source](log-depth.tar.gz) · [Finite checks](code/) · [Lean statement](../barrier/lean/GateAcceptance.lean) · [Proof and verification record](verification.md)
 
 **Conditional hardness at fixed depth.** Even for balanced targets of depth at most $\log_2 n$, a polynomial-time weakly proper learner in [Blanc, Lange, Qiao and Tan’s Open Problem 1](https://proceedings.mlr.press/v178/open-problem-blanc22a/open-problem-blanc22a.pdf) would find a satisfying assignment of any satisfiable $m$-variable 3-CNF $F$ in randomized time
@@ -47,4 +49,4 @@ python3 -BO code/variations.py
 python3 -B package_preprint.py
 ~~~
 
-The two checkers compare new calculations with [checks.json](code/checks.json) and [variations.json](code/variations.json) byte for byte. The optional paper build needs pdfLaTeX, amsart, amssymb, hyperref and microtype. It compiles two independent extractions of the standalone LaTeX source, checks the logs and requires identical PDFs. The [verification record](verification.md) separates the paper theorems, kernel checks, finite examples, prior work and contributions.
+The two checkers compare new calculations with [checks.json](code/checks.json) and [variations.json](code/variations.json) byte for byte. The optional paper build needs pdfLaTeX, amsart, amssymb, hyperref and microtype. It compiles two separate extractions (both by the author) of the standalone LaTeX source, checks the logs and requires identical PDFs. The [verification record](verification.md) separates the paper theorems, kernel checks, finite examples, prior work and contributions.

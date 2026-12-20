@@ -50,5 +50,177 @@ if __name__ == "__main__":
     reject("WindowAcceptance.lean", "2^D ≤ 4 * Fintype.card H",
            "2^D ≤ 2 * Fintype.card H", TYPE_ERROR)
     reject("WindowAcceptance.lean", "2^(1152*k) *", "2^(1024*k) *", TYPE_ERROR)
+    reject("NormalAcceptance.lean", "22 * Fintype.card", "28 * Fintype.card", TYPE_ERROR)
+    reject("NormalAcceptance.lean", "h.terms.length ≤ n^r",
+           "h.terms.length ≤ n^(r+1)", TYPE_ERROR)
+    reject("JointAcceptance.lean", "16 * (univ.filter", "32 * (univ.filter", TYPE_ERROR)
+    reject("JointAcceptance.lean", "let D := q*k", "let D := q*(k+1)", TYPE_ERROR)
+    reject("PrimeAcceptance.lean", "(out r).card ≤ (2*w)^w",
+           "(out r).card ≤ w^w", TYPE_ERROR)
+    reject("PrimeAcceptance.lean", "T.card ≤ w ∧ f x = true",
+           "T.card ≤ w+1 ∧ f x = true", TYPE_ERROR)
+    reject("RankAcceptance.lean", "B.card ≤ g →", "B.card ≤ g+1 →", TYPE_ERROR)
+    reject("RankAcceptance.lean", "S.card ≤ 3*(Nat.log 2 J+1)",
+           "S.card ≤ Nat.log 2 J+1", TYPE_ERROR)
+    reject("PredicateAcceptance.lean", "7*Fintype.card", "10*Fintype.card", TYPE_ERROR)
+    reject("PredicateAcceptance.lean", "(inputs i).card ≤ a",
+           "(inputs i).card ≤ a+1", TYPE_ERROR)
+    reject("PredicateAcceptance.lean", "8*bad.card", "16*bad.card", TYPE_ERROR)
+    reject("WeightAcceptance.lean", "1/((a:ℝ)+2)", "1/((a:ℝ)+1)", TYPE_ERROR)
+    reject("WeightAcceptance.lean", "A.card ≤ (a+2)^t", "A.card ≤ (a+1)^t", TYPE_ERROR)
+    reject("WeightAcceptance.lean", "(P u).card = a ∧", "(P u).card = a+1 ∧", TYPE_ERROR)
+    reject("FlowAcceptance.lean", "z.1.card ≤ p.1.card+9",
+           "z.1.card ≤ p.1.card+8", TYPE_ERROR)
+    reject("FlowAcceptance.lean", "2*(a+3)^t) ∧", "2*(a+2)^t) ∧", TYPE_ERROR)
+    reject("FlowAcceptance.lean", "(2*Fintype.card I+1)^9",
+           "(2*Fintype.card I+1)^8", TYPE_ERROR)
+    reject("FlowAcceptance.lean", "P.card ≤ t ∧ IsPrime",
+           "P.card ≤ t+1 ∧ IsPrime", TYPE_ERROR)
+    reject("DepthAcceptance.lean", "Z b a v T.run ≤ extremal a v d) ∧",
+           "Z b a v T.run ≤ extremal a v (d-1)) ∧", TYPE_ERROR)
+    reject("DepthAcceptance.lean", "2*(1+2/(k:ℝ))",
+           "2*(1+1/(k:ℝ))", TYPE_ERROR)
+    reject("DepthAcceptance.lean", "Fintype.card (Fin t → Fin k) = k^t",
+           "Fintype.card (Fin t → Fin k) = k^(t+1)", TYPE_ERROR)
+    reject("DepthAcceptance.lean", "howMany T.run x ≤ seq j)",
+           "howMany T.run x ≤ seq j - 1)", TYPE_ERROR)
+    reject("DepthAcceptance.lean", "(howMany T.run x:ℝ)+1 ≤",
+           "(howMany T.run x:ℝ)+2 ≤", TYPE_ERROR)
+    reject("OverlapAcceptance.lean", "3 * Fintype.card (Coins n d)",
+           "4 * Fintype.card (Coins n d)", "failed to unify")
+    reject("OverlapAcceptance.lean", "≤ B ∧",
+           "≤ B - 1 ∧", TYPE_ERROR)
+    reject("OverlapAcceptance.lean", "(A x).card ≤ t)",
+           "(A x).card ≤ t+1)", TYPE_ERROR)
+    reject("OverlapAcceptance.lean", "(S j).card ≤ w)",
+           "(S j).card ≤ w+1)", TYPE_ERROR)
+    reject("OverlapAcceptance.lean", "2^(2*B)) ∧",
+           "2^B) ∧", TYPE_ERROR)
+    reject("OverlapAcceptance.lean", "(k+1)^(k+1)/k^k",
+           "(k+1)^k/k^k", TYPE_ERROR)
+    reject("OverlapAcceptance.lean", "((U ∩ F) ∪ B).card * 2^v",
+           "(U ∩ F).card * 2^v", TYPE_ERROR)
+    reject("PoolAcceptance.lean", "d*B.card ≤ 5*S.card",
+           "d*B.card ≤ 3*S.card", TYPE_ERROR)
+    reject("PoolAcceptance.lean", "8*S.card ≤ d*N",
+           "S.card ≤ d*N", "application type mismatch")
+    reject("PoolAcceptance.lean", "∀ A ⊆ L \\ B, A.card ≤ N",
+           "∀ A ⊆ L \\ B, A.card ≤ N+1", "application type mismatch")
+    reject("PoolAcceptance.lean", "limit : A.card ≤ N",
+           "limit : A.card ≤ N+1", "application type mismatch")
+    reject("PoolAcceptance.lean", "(A.card + 1 - 2^a)*m",
+           "(A.card + 2 - 2^a)*m", TYPE_ERROR)
+    reject("StabilityAcceptance.lean", "d*2^n ≤ (A.card+1-2^a)*m + t",
+           "d*2^n ≤ (A.card+2-2^a)*m + t", TYPE_ERROR)
+    reject("StabilityAcceptance.lean", "2^b*(2^a*t) < 2^n",
+           "2^b*t < 2^n", TYPE_ERROR)
+    reject("StabilityAcceptance.lean", "total f + k*2^n",
+           "total f + (k+1)*2^n", TYPE_ERROR)
+    reject("StabilityAcceptance.lean", "2*2^n ≤ 3*",
+           "2*2^n ≤ 2*", TYPE_ERROR)
+    reject("StabilityAcceptance.lean", "height T ≤ d+a ∧ (∀ x,",
+           "height T ≤ d+a-1 ∧ (∀ x,", TYPE_ERROR)
+    reject("StabilityAcceptance.lean", "P.cost ≤ Q.cost",
+           "P.cost < Q.cost", TYPE_ERROR)
+    reject("StabilityAcceptance.lean", ".card * 2^S.card",
+           ".card * 2^(S.card-1)", TYPE_ERROR)
+    reject("WeakAcceptance.lean", "s*M.card ≤",
+           "s*M.card <", TYPE_ERROR)
+    reject("WeakAcceptance.lean", "(2:ℤ)^(s*S.card)",
+           "(2:ℤ)^(s*S.card+1)", TYPE_ERROR)
+    reject("WeakAcceptance.lean", "else 0| ≤ (2:ℤ)^t",
+           "else 0| < (2:ℤ)^t", TYPE_ERROR)
+    reject("WeakAcceptance.lean", "(1-1/(4*2^W))",
+           "(1-1/(3*2^W))", TYPE_ERROR)
+    reject("WeakAcceptance.lean", "Fintype.card X * (2 * v)",
+           "Fintype.card X * (3 * v)", TYPE_ERROR)
+    reject("WeakAcceptance.lean", "(big : L*d < S.card)",
+           "(big : L*d ≤ S.card)", TYPE_ERROR)
+    reject("BandAcceptance.lean", "L.leaves ≤ 2^(t*Direct.Band.height T)",
+           "L.leaves < 2^(t*Direct.Band.height T)", TYPE_ERROR)
+    reject("BandAcceptance.lean", "2*(2:ℚ)^(Fintype.card I)",
+           "3*(2:ℚ)^(Fintype.card I)", TYPE_ERROR)
+    reject("BandAcceptance.lean", "< H^t*(r+1)",
+           "≤ H^t*(r+1)", TYPE_ERROR)
+    reject("BandAcceptance.lean", "8192*P.card",
+           "4096*P.card", TYPE_ERROR)
+    reject("BandAcceptance.lean", "a ≤ 64*(P ∩ view i).card",
+           "a ≤ 128*(P ∩ view i).card", TYPE_ERROR)
+    reject("BandAcceptance.lean", "j ≤ 2 := by",
+           "j ≤ 1 := by", TYPE_ERROR)
+    reject("BandAcceptance.lean", "3^t*d < 2^t*m",
+           "3^t*d ≤ 2^t*m", TYPE_ERROR)
+    reject("BandAcceptance.lean", ".card * 2^L ≤",
+           ".card * 2^(L+1) ≤", TYPE_ERROR)
+    reject("PeakAcceptance.lean", "L.leaves ≤ 2^(t*Direct.Band.height T)",
+           "L.leaves < 2^(t*Direct.Band.height T)", TYPE_ERROR)
+    reject("PeakAcceptance.lean", "2*(2:ℚ)^(Fintype.card I)",
+           "3*(2:ℚ)^(Fintype.card I)", TYPE_ERROR)
+    reject("PeakAcceptance.lean", "d : x.a < x.b",
+           "d : x.a ≤ x.b", TYPE_ERROR)
+    reject("PeakAcceptance.lean", "≤ 2*(∑ i ∈ range n, 2^i*B i)",
+           "≤ (∑ i ∈ range n, 2^i*B i)", TYPE_ERROR)
+    reject("PeakAcceptance.lean", "cap : S.card*w < k",
+           "cap : S.card ≤ k", TYPE_ERROR)
+    reject("PeakAcceptance.lean", "(4/3 : ℚ)^f",
+           "(5/3 : ℚ)^f", TYPE_ERROR)
+    reject("PeakAcceptance.lean", "2^f * (S.filter",
+           "2^(f+1) * (S.filter", TYPE_ERROR)
+    reject("PeakAcceptance.lean", "i+H ≤ j",
+           "i+H < j", TYPE_ERROR)
+    reject("PeakAcceptance.lean", "2^d ≤ T.leaves",
+           "2^(d+1) ≤ T.leaves", TYPE_ERROR)
+    reject("FirstAcceptance.lean", "(n-bits h).choose d",
+           "(n-bits h).choose (d+1)", TYPE_ERROR)
+    reject("FirstAcceptance.lean", "(region o i).card m ≤ limit",
+           "(region o i).card m < limit", TYPE_ERROR)
+    reject("FirstAcceptance.lean", "Algebra.cell o i).card m",
+           "Algebra.cell o i).card (m+1)", TYPE_ERROR)
+    reject("FirstAcceptance.lean", "m = limit n d m :=",
+           "m = limit n d m + 1 :=", TYPE_ERROR)
+    reject("FirstAcceptance.lean", "J ≤ covered o T",
+           "J < covered o T", TYPE_ERROR)
+    reject("FirstAcceptance.lean", "V.card ≤ limit n d m",
+           "V.card < limit n d m", TYPE_ERROR)
+    reject("FirstAcceptance.lean", "V.card = limit n d m",
+           "V.card = limit n d m + 1", TYPE_ERROR)
+    reject("FirstAcceptance.lean", "W.card ≤ k ∧",
+           "W.card < k ∧", TYPE_ERROR)
+    reject("FirstAcceptance.lean", "^A.card * chance",
+           "^(A.card+1) * chance", TYPE_ERROR)
+    reject("FirstAcceptance.lean", " ≤ (chance p S E)^j",
+           " ≤ (chance p S E)^(j+1)", TYPE_ERROR)
+    reject("FirstAcceptance.lean", "≤ ((L : ℚ)^q)^j",
+           "< ((L : ℚ)^q)^j", TYPE_ERROR)
+    reject("FirstAcceptance.lean", "a ≤ i → i < b → w i = 0",
+           "a ≤ i → i ≤ b → w i = 0", TYPE_ERROR)
+    reject("ExplainAcceptance.lean", "2^l * Walk.failure",
+           "2^(l+1) * Walk.failure", TYPE_ERROR)
+    reject("ExplainAcceptance.lean", "(4*2^d)",
+           "(3*2^d)", TYPE_ERROR)
+    reject("ExplainAcceptance.lean", "^(d+1-1-S.card)",
+           "^(d+1-2-S.card)", TYPE_ERROR)
+    reject("ExplainAcceptance.lean", "2^(2+t+S.card+T.card)",
+           "2^(1+t+S.card+T.card)", TYPE_ERROR)
+    reject("ExplainAcceptance.lean", "(U.misses S).card ≤ 2",
+           "(U.misses S).card ≤ 1", TYPE_ERROR)
+    reject("ExplainAcceptance.lean", "3 ≤ (V.misses S).card",
+           "4 ≤ (V.misses S).card", TYPE_ERROR)
+    reject("ExplainAcceptance.lean", "T.card < 2*t",
+           "T.card < t", TYPE_ERROR)
+    reject("ExplainAcceptance.lean", "x 0 < 2^b",
+           "x 0 ≤ 2^b", TYPE_ERROR)
+    reject("ExplainAcceptance.lean", "12*u ≤ V.card",
+           "11*u ≤ V.card", TYPE_ERROR)
+    reject("ExplainAcceptance.lean", "2^(3*t-t/16)",
+           "2^(3*t)", TYPE_ERROR)
+    reject("ExplainAcceptance.lean", "rows.card ≤ 85",
+           "rows.card ≤ 84", TYPE_ERROR)
+    reject("ExplainAcceptance.lean", "(V.misses S).card < k",
+           "(V.misses S).card + 1 < k", TYPE_ERROR)
+    reject("ExplainAcceptance.lean", "T.card ≤ 4*s",
+           "T.card ≤ 3*s", TYPE_ERROR)
+    reject("ExplainAcceptance.lean", "^d) < Fintype.card I ^ d",
+           "^d) ≤ Fintype.card I ^ d", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))

@@ -5,20 +5,47 @@ namespace GTZ.Pack
 
 def radix : ℕ := 2^112
 
-/-- The mass bounds the absolute value of every coefficient, even after cancellation. -/
+/-- We keep positive and negative contributions separate so that the kernel
+can compute each packed sum using natural number arithmetic. The mass bounds
+the absolute value of every coefficient, even after cancellation. -/
 structure Code where
-  val : ℤ
+  pos : ℕ
+  neg : ℕ
   mass : ℕ
 
-def atom (i : ℕ) : Code := ⟨(radix : ℤ)^i, 1⟩
+def Code.val (a : Code) : ℤ := (a.pos : ℤ) - a.neg
 
-def zero : Code := ⟨0, 0⟩
+def atom (i : ℕ) : Code := ⟨Nat.shiftLeft 1 (Nat.mul 112 i), 0, 1⟩
 
-def Code.add (a b : Code) : Code := ⟨a.val + b.val, a.mass + b.mass⟩
+def zero : Code := ⟨0, 0, 0⟩
 
-def Code.sub (a b : Code) : Code := ⟨a.val - b.val, a.mass + b.mass⟩
+def Code.add (a b : Code) : Code :=
+  ⟨Nat.add a.pos b.pos, Nat.add a.neg b.neg, Nat.add a.mass b.mass⟩
 
-def Code.mul (a : Code) (k : ℤ) : Code := ⟨a.val * k, a.mass * k.natAbs⟩
+def Code.sub (a b : Code) : Code :=
+  ⟨Nat.add a.pos b.neg, Nat.add a.neg b.pos, Nat.add a.mass b.mass⟩
+
+def Code.mul (a : Code) : ℤ → Code
+  | .ofNat n => ⟨Nat.mul a.pos n, Nat.mul a.neg n, Nat.mul a.mass n⟩
+  | .negSucc n => ⟨Nat.mul a.neg n.succ, Nat.mul a.pos n.succ, Nat.mul a.mass n.succ⟩
+
+private theorem val_atom (i : ℕ) : (atom i).val = (radix : ℤ)^i := by
+  change ((1 <<< (112 * i) : ℕ) : ℤ) - (0 : ℕ) = _
+  simp [Nat.shiftLeft_eq, pow_mul, radix]
+
+private theorem val_add (a b : Code) : (a.add b).val = a.val + b.val := by
+  simp [Code.val, Code.add]
+  ring
+
+private theorem val_sub (a b : Code) : (a.sub b).val = a.val - b.val := by
+  simp [Code.val, Code.sub]
+  ring
+
+private theorem val_mul (a : Code) (k : ℤ) : (a.mul k).val = a.val * k := by
+  cases k <;> simp [Code.mul, Code.val, Int.negSucc_eq] <;> ring
+
+private theorem mass_mul (a : Code) (k : ℤ) : (a.mul k).mass = a.mass * k.natAbs := by
+  cases k <;> rfl
 
 /-- Both evaluations use the same coefficients. Allowing any sufficiently long
 prefix lets us combine representations by taking the larger of their lengths. -/
@@ -33,12 +60,16 @@ theorem rep_atom (w : ℕ → ℝ) (i : ℕ) : Rep w (atom i) (w i) := by
     by_cases hj : j = i <;> simp [hj, atom]
   · intro n hn
     have hi : i < n := hn
-    simp [atom, ite_mul, hi]
+    simp [val_atom, ite_mul, hi]
 
 theorem rep_zero (w : ℕ → ℝ) : Rep w zero 0 := by
-  refine ⟨fun _ => 0, ?_, 0, ?_⟩ <;> simp [zero]
+  refine ⟨fun _ => 0, ?_, 0, ?_⟩ <;> simp [zero, Code.val]
 
 variable {w : ℕ → ℝ} {a b : Code} {x y : ℝ}
+
+theorem Rep.replace (h : Rep w a x) (hv : b.val = a.val) (hm : b.mass = a.mass) :
+    Rep w b x := by
+  simpa only [Rep, hv, hm] using h
 
 theorem Rep.add (ha : Rep w a x) (hb : Rep w b y) : Rep w (a.add b) (x + y) := by
   obtain ⟨f, hf, m, hfm⟩ := ha
@@ -48,7 +79,7 @@ theorem Rep.add (ha : Rep w a x) (hb : Rep w b y) : Rep w (a.add b) (x + y) := b
   intro l hl
   obtain ⟨hfv, hfx⟩ := hfm l (le_trans (le_max_left _ _) hl)
   obtain ⟨hgv, hgy⟩ := hgn l (le_trans (le_max_right _ _) hl)
-  simp only [Code.add, Int.cast_add, add_mul, Finset.sum_add_distrib, hfv, hfx, hgv, hgy,
+  simp only [val_add, Int.cast_add, add_mul, Finset.sum_add_distrib, hfv, hfx, hgv, hgy,
     and_self]
 
 theorem Rep.sub (ha : Rep w a x) (hb : Rep w b y) : Rep w (a.sub b) (x - y) := by
@@ -59,18 +90,18 @@ theorem Rep.sub (ha : Rep w a x) (hb : Rep w b y) : Rep w (a.sub b) (x - y) := b
   intro l hl
   obtain ⟨hfv, hfx⟩ := hfm l (le_trans (le_max_left _ _) hl)
   obtain ⟨hgv, hgy⟩ := hgn l (le_trans (le_max_right _ _) hl)
-  simp only [Code.sub, Int.cast_sub, sub_mul, Finset.sum_sub_distrib, hfv, hfx, hgv, hgy,
+  simp only [val_sub, Int.cast_sub, sub_mul, Finset.sum_sub_distrib, hfv, hfx, hgv, hgy,
     and_self]
 
 theorem Rep.mul (ha : Rep w a x) (k : ℤ) : Rep w (a.mul k) (x * (k : ℝ)) := by
   obtain ⟨f, hf, m, hfm⟩ := ha
   refine ⟨fun i => f i * k, ?_, m, ?_⟩
   · intro i
-    rw [Int.natAbs_mul]
+    rw [Int.natAbs_mul, mass_mul]
     exact Nat.mul_le_mul_right _ (hf i)
   · intro n hn
     obtain ⟨hfv, hfx⟩ := hfm n hn
-    simp only [Code.mul, Int.cast_mul, ← hfv, ← hfx, Finset.sum_mul]
+    simp only [val_mul, Int.cast_mul, ← hfv, ← hfx, Finset.sum_mul]
     constructor <;> exact Finset.sum_congr rfl (fun _ _ => mul_right_comm _ _ _)
 
 private theorem coeff_zero (n : ℕ) (f : ℕ → ℤ)

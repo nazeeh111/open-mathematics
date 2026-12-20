@@ -1,6 +1,8 @@
 # Certificate for the exponent-240 counterexample
 
-The two lines of [labels.txt](labels.txt) specify a character that vanishes on every bad eighth power and takes value two on the distinguished eighth power. The [paper](../../../../paper.pdf) constructs the finite group and proves why this character rules out every two-generated subgroup of exponent 240.
+The two lines of [labels.txt](labels.txt) specify a character that vanishes on every bad eighth power and takes value two on the distinguished eighth power. The [earlier paper](paper.tex) constructs the finite group and proves why this character rules out every two-generated subgroup of exponent 240.
+
+The [current manuscript](../../../../paper.pdf) uses a different set of coefficients. The checks below concern this directory’s original construction. The [earlier PDF](https://github.com/nazeeh111/open-mathematics/blob/62330fde94969b2b1e95459d97682b2e781e614c/problems/15-two-generator-exponent/paper.pdf) and its [source package](https://github.com/nazeeh111/open-mathematics/blob/62330fde94969b2b1e95459d97682b2e781e614c/problems/15-two-generator-exponent/paper-source.tar.gz) remain available. For the soluble case cited in the older manuscript, the direct reference is [Lucchini, Morigi and Shumyatsky, Theorem E](https://www.research.unipd.it/retrieve/ff98d086-e8a5-492e-8ad3-48371cc392b1/10.1515_form.2011.092.pdf#page=3).
 
 ## Replay
 

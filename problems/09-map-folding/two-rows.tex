@@ -1,0 +1,251 @@
+\documentclass[10pt]{amsart}
+\usepackage{amssymb,url}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\DeclareMathOperator{\bal}{bal}
+\begin{document}
+\title[Two-row map folding]{Verifying the hidden tree recurrence\\
+for two-row map folding}
+\author{Nazeeh Abdul-Hadi}
+\date{December 20, 2026}
+\begin{abstract}
+We formalize parts of the Demaine--Morgan algorithm for static
+flat foldability of two-row maps. We prove an ordered matching
+criterion for a pair of visible segments, including both boundary
+differences, and give a finite tabulation algorithm for a supplied
+system of regions. We verify the usage of prescribed events by
+multiset equality. A common language of rectangular maps specializes
+at height three to the previously verified NP-complete language.
+We give a two-row obstruction at width five. The correspondence
+between physical orders and generated regions and the full machine
+time bound for two rows remain to be formalized.
+\end{abstract}
+\maketitle
+
+\section{The physical language}
+Morgan's thesis \cite[Chapters 2 and 4]{M} presents the algorithm of
+Erik Demaine and Tom Morgan for two rows, with a running time of
+$O(n^9)$. Our purpose is to identify and verify the steps needed to
+express that result and the three-row hardness theorem \cite{A}
+in one machine model. We use the static criterion of
+\cite[Section 1.1.3]{M}. A fold is a total order of cells. Number rows from the top and columns from the left. At every
+mountain the incident cell of even checkerboard parity lies below
+the odd cell. At a valley the direction is reversed. Consecutive
+columns $c,c+1$ have page $c\bmod 2$ and consecutive rows $r,r+1$
+have page $2+(r\bmod 2)$, with indices starting at zero.
+No two edges on one page may alternate in the order.
+
+Read cells in row order, writing the east crease and then the south
+crease when present. Zero denotes a mountain. For fixed height
+$h>0$ let $L_h$ consist of the words of length $(2h-1)n-h$ for some
+$n>0$ whose decoded map folds. A word of any other length is rejected.
+
+\begin{proposition}
+The language $L_3$ equals the physical language of \cite{A} on all
+words. In particular it is NP-complete in the polynomially clocked
+one-tape model of that paper.
+\end{proposition}
+\begin{proof}
+The candidate width is the integer quotient of the length plus $h$
+by $2h-1$. The length test with positive width is exact. Each full
+row contributes $2n-1$ bits, with a final south bit at offset $2n-2$.
+In the last row only east bits occur. Thus at height three the
+arrows agree with the original decoder on every segment. The
+equivalence of a ranking by distinct natural numbers and a strict
+total order follows by sorting in one direction and counting
+predecessors in the other. The crossing conditions coincide because
+the rank test considers both orders of each edge pair.
+The machine theorem of \cite{A} now applies.
+\end{proof}
+
+\subsection{Two adjacent tunnels}
+For a column its tunnel is the interval between its two ranks.
+Write $a,b$ for the top and bottom ranks of one column and $c,d$
+for those of its right neighbor. Call the two vertical comparisons
+$a<b$ and $c<d$ their orientations.
+
+\begin{lemma}
+If orientations differ, the intervals are disjoint and both rows
+compare in the same direction. If orientations agree, one interval
+strictly contains the other and the rows compare in opposite directions.
+\end{lemma}
+\begin{proof}
+The seam edges exclude alternation. For disjoint intervals, equal
+orientations would cause the two row edges to alternate on their
+common page. For nested intervals, opposite orientations would do
+the same. The remaining comparisons follow from the order of the
+four distinct endpoints.
+\end{proof}
+
+Local feasibility does not suffice. For instance take
+$\mathtt{0000010001001}$. Number the top cells $0$ through $4$ and
+the bottom cells $5$ through $9$. Each adjacent pair admits the
+indicated disjoint or nested placement in isolation.
+\begin{proposition}
+This word does not belong to $L_2$.
+\end{proposition}
+\begin{proof}
+Write $i<j$ for the order of cells. The directed edges require
+\[
+ 0<5<6<7<2<1,\qquad 4<9<8<3,\qquad 8<7,\qquad 2<3.
+\]
+Each pair of edges $(a,b;c,d)$ below shares a page and forbids $a<c<b<d$ on a common page.
+If $0<8$, the pair $(0,5;8,3)$ forces $5<8$, and
+$(5,6;8,7)$ forces $6<8$. If $8<0$, the pair
+$(8,7;0,1)$ gives an immediate contradiction.
+Thus $6<8$. Now $(9,8;6,7)$ forces $6<9$, and
+$(4,9;6,1)$ forces $6<4$. This contradicts $(6,7;4,3)$.
+\end{proof}
+
+\section{Matching rays}
+In the terminology of \cite[Appendix A]{M}, let $A$ and $B$ be
+the upper and lower sequences of north and south rays in a single
+region. Give north weight $1$ and south weight $-1$, and let
+$\bal(U)$ be the sum of the weights of a word $U$.
+For $A=a_1\cdots a_k$ with $k>0$, a placement with boundary
+differences $l,r$ is a factorization
+\[
+ B=U_0 a_1 U_1\cdots a_k U_k,\qquad
+ l+\bal(U_0)=0,\quad \bal(U_i)=0\ (0<i<k),\quad \bal(U_k)=r .
+\]
+For $k=0$ we carry the balance across the entire region and require
+$l+\bal(B)=r$. This convention must be checked when identifying
+the regions at an endpoint.
+
+\begin{theorem}
+Start the balance at $l$. Scan $B$ once. At balance zero, if the
+current symbol is the next required symbol of $A$, consume both.
+Otherwise consume the lower symbol alone and add its weight to
+the balance. The scan finishes with all of $A$ consumed and balance
+$r$ if and only if a placement exists.
+\end{theorem}
+\begin{proof}
+In any placement each lower symbol is skipped or matched.
+A match has equal symbols and zero incoming balance, and leaves
+the balance zero. Conversely, grouping consecutive skips recovers
+the displayed factorization. Suppose the first available match
+is skipped by a successful placement. Move its later match to
+the current position, skipping that later occurrence instead.
+All intervening symbols were skipped. The two equal symbols have
+equal weights, so the balance after the later position is unchanged.
+This also preserves the final balance if there are no more matches.
+Thus a placement exists after making the greedy choice. At every
+other step skipping is necessary. Induction on the remaining lower
+word proves the assertion.
+\end{proof}
+
+The scan checks the last match as required in Section 4.2.4(a).
+Equation (A.1) ends one index early. Algorithm 2 as printed
+also lacks an advance of the lower cursor after a match. At zero
+boundary differences $N$ fits $N$, whereas $NN$ cannot fit $NS$.
+Omitting the advance reverses both answers. These tests concern
+the pseudocode alone.
+
+\section{Finite tabulation}
+The input to this step is a list of alternatives for each of $s$
+ports. Each alternative has an enabling test and a list of child
+ports. A derivation chooses an enabled alternative and supplies
+a finite derivation at every listed child. The root has its own
+list of alternatives. An empty child list expresses a leaf.
+For the edge recurrence of \cite[pp.~34--35]{M} we use the
+nonleaf case of the proof. It requires a valid edge and at least
+one remaining port. The disjunction printed inside (4.1) could
+otherwise permit an invalid edge when two child ports succeed.
+A leaf requires its own test.
+
+\begin{theorem}
+Starting with no marked ports, repeatedly retain every mark
+and simultaneously mark ports having an enabled alternative
+all of whose children were marked. After $s$ rounds the marks
+are exactly the ports having a derivation.
+\end{theorem}
+\begin{proof}
+Induction on the round constructs a derivation for each mark.
+Every nonstationary round increases the number of marks.
+Equality in any round persists. Hence the table is stationary
+after $s$ rounds. Induction on a finite derivation now proves
+that its root is marked. Applying the same test to the root
+alternatives concludes the decision.
+\end{proof}
+
+For a supplied table with at most $m$ alternatives per port
+and at most $d$ children per alternative, initialization and
+$s$ full rounds take at most
+\[
+ s+s^2(1+m(1+d))
+\]
+visits, counting one per entry, alternative and child inspected.
+This bound follows by summation. It excludes generating and
+checking the alternatives, testing roots, and machine simulation.
+
+A region test compares its ordered events with a prescribed list
+and applies the matching theorem to each pair of exposed segments.
+An additional test assigns a list of events to each port. At a
+vertex the multiset union of its own events and the lists at its
+children must equal its prescribed list. The same rule at the
+root uses the full target list. Induction on a derivation proves
+conservation of multiplicities. In particular, if the target
+has distinct entries no child can repeat an event. A child list
+is strictly shorter whenever the vertex contributes an event.
+
+\section{Finite comparisons and scope}
+We tested the physical interpretation independently of the chart.
+Starting with an empty order, insert the two cells of each new
+column at every pair of positions, in both orientations. Discard an
+order if a new edge alternates with another edge on its page.
+Deletion of the last column preserves all remaining constraints,
+including the page indices. Hence this enumeration generates each
+uncrossed order once. Each such order induces exactly one label word.
+The first four rows of the following table were also checked by
+enumerating all permutations without insertion pruning.
+\begin{center}
+\begin{tabular}{rrrr}
+\hline
+Width & Foldable words & Orders & Local failures\\
+\hline
+1 & 2 & 2 & 0\\
+2 & 8 & 8 & 0\\
+3 & 32 & 60 & 0\\
+4 & 128 & 320 & 0\\
+5 & 504 & 1980 & 8\\
+6 & 1964 & 10512 & 84\\
+\hline
+\end{tabular}
+\end{center}
+A local failure here is a word passing the test on every adjacent
+pair but lacking a full order. There are $2\cdot 4^{n-1}$ locally
+admissible words. Indeed, choose the first seam label, then the two
+row labels at each cut. The lemma determines the next orientation,
+and both placements it describes can be realized on the four cells.
+Thus the width-five example occurs at the first possible width.
+
+Separately we compared the greedy scan with enumeration of every
+increasing choice of matched positions, stopping at the first
+successful choice. The tests cover upper lengths zero through four,
+lower lengths zero through five, both boundary differences in
+$\{-2,-1,0,1,2\}$, and both signs at each position. The two
+procedures agreed in all $31\cdot63\cdot25=48\,825$ cases.
+
+\subsection{Verification boundary}
+The Lean files accompanying this note prove the shared language
+identity, the adjacent comparison rule, the obstruction, the
+greedy criterion, and the tabulation statements for supplied
+data. The visit count is for an explicit mathematical cost
+function. The physical two-row theorem still needs an enumeration
+of the gluing lines with a proof of separation and a reconstruction
+of a single global layer order from compatible regions. In the
+opposite direction every fold must yield such a derivation.
+The time proof must also account for constructing the chart and
+implementing it on the machine of \cite{A}. Thus these checks do
+not yet yield a formal proof of the full two-row algorithm.
+
+\begin{thebibliography}{9}
+\bibitem{A} N. Abdul-Hadi, \emph{Flat foldability of three-row maps
+is NP-complete}, preprint, revision 1.0.1, 2026.
+\par\nobreak\url{https://github.com/nazeeh111/open-mathematics/releases/tag/map-folding-v1.0.1}.
+\bibitem{M} T. Morgan, \emph{Map Folding}, M.Eng. thesis,
+Massachusetts Institute of Technology, 2012.
+\par\nobreak\url{https://erikdemaine.org/theses/tmorgan.pdf}.
+\end{thebibliography}
+\end{document}
