@@ -182,6 +182,8 @@ The [seven-element field paper](problems/27-alon-jaeger-tarsi/seven.pdf) proves 
 
 A [further result at all orders](problems/37-even-cycle-decompositions/unicycle/) applies if the vertices split into an induced 2-connected bipartite graph and an induced connected graph with exactly one cycle. Two bipartite subgraphs of even degrees then cover the edges disjointly.
 
+The [two-layer theorem](problems/37-even-cycle-decompositions/splits/) rules out all even-order 4-vertex-connected counterexamples with no three disjoint sides of nontrivial four-edge cuts. Under 3-vertex-connectivity, an even-order counterexample with no such cuts would need six disjoint connected regions each attached to exactly three outside neighbours by two edges apiece. [Paper](problems/37-even-cycle-decompositions/splits/paper.pdf) · [Verification](problems/37-even-cycle-decompositions/splits/checks/record.md)
+
 The [interpolation theorem](problems/37-even-cycle-decompositions/routing/) gives balanced simple cycle partitions for graphs assembled from pieces with three terminals. Two binary rank tests per piece suffice when the pattern of identifications is a simple 3-edge-connected cubic graph. The [145-vertex example](problems/37-even-cycle-decompositions/routing/checks/witness/unit.json) has 33 simple even cycles, although its edges cannot be split into two bipartite graphs of even degrees.
 
 The [small-separator theorem](problems/37-even-cycle-decompositions/distant/) forces every even-order counterexample, and every counterexample of girth at least 48, to have at least three disjoint sets with at most five outside neighbours each and at least four vertices on either side. A separate construction handles graphs with arbitrarily many such sets.
