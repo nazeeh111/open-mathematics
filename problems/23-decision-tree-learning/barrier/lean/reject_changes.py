@@ -222,5 +222,33 @@ if __name__ == "__main__":
            "T.card ≤ 3*s", TYPE_ERROR)
     reject("ExplainAcceptance.lean", "^d) < Fintype.card I ^ d",
            "^d) ≤ Fintype.card I ^ d", TYPE_ERROR)
+    reject("AnchorAcceptance.lean", "t.leaves = 27",
+           "t.leaves = 26", TYPE_ERROR)
+    reject("AnchorAcceptance.lean", "(p a).card = 5",
+           "(p a).card = 4", TYPE_ERROR)
+    reject("AnchorAcceptance.lean", " 2^20 < ratMass",
+           " 2^19 < ratMass", TYPE_ERROR)
+    reject("AnchorAcceptance.lean", "then 2^j",
+           "then 3^j", TYPE_ERROR)
+    reject("AnchorAcceptance.lean", "(2/3:ℚ)^d :=\n  truncate",
+           "(1/2:ℚ)^d :=\n  truncate", TYPE_ERROR)
+    reject("AnchorAcceptance.lean", "followsOne t a y z d → difficult t d",
+           "followsOne t a y z d → difficult t (d+1)", TYPE_ERROR)
+    reject("AnchorAcceptance.lean", "6*d ≤ U.card",
+           "5*d ≤ U.card", TYPE_ERROR)
+    reject("AnchorAcceptance.lean", "trials I * 2^d)",
+           "trials I * 2^(d-1))", TYPE_ERROR)
+    reject("AnchorAcceptance.lean", "within n (trained K t d n a) := train_depth",
+           "within (n-1) (trained K t d n a) := train_depth", TYPE_ERROR)
+    reject("AnchorAcceptance.lean", "(quota : (d-1)^k * m < d^k)",
+           "(quota : (d-1)^k * m ≤ d^k)", TYPE_ERROR)
+    reject("AnchorAcceptance.lean", "(3 * (t.leaves : ℚ)",
+           "(2 * (t.leaves : ℚ)", TYPE_ERROR)
+    reject("AnchorAcceptance.lean", "toss n k := scarce_bound",
+           "toss n (k-1) := scarce_bound", TYPE_ERROR)
+    reject("AnchorAcceptance.lean", "/ trials I ≤ 1/64",
+           "/ trials I ≤ 1/512", TYPE_ERROR)
+    reject("AnchorAcceptance.lean", "U.card < 6*d → cf f U = cf g U",
+           "U.card < 5*d → cf f U = cf g U", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))

@@ -2,9 +2,13 @@
 
 **Partial resolution, 20 December 2026.** In every dimension over every finite field of order at least four **other than five**, each invertible matrix sends some nowhere-zero vector to a nowhere-zero vector. Over the five-element field the result here reaches **dimension 23**, including arbitrary forbidden values at every input and output coordinate. The first unresolved case here is dimension 24 over F₅. [Lean 4 theorem outside F₅](formal/Sharp/Field.lean) · [Replay record](formal/replay.txt) · [Verification and credits](verification.md)
 
+[Residues on triangles and quartic forms in the Alon–Jaeger–Tarsi problem](residues.pdf) · [LaTeX](residues.tex) · [Source and checks](residues-arxiv.zip) · [Lean arithmetic](residues/Arithmetic.lean)
+
+**One extra form through rank 19.** For any list of nonzero linear forms over F₅ in that range, a common nonzero evaluation exists if every rank-`r` subspace contains at most `2r+1` labels. The proof rules out two smaller covers, then uses a quartic identity for a projection with five groups of four. The [replay guide](residues/) lists the finite checks, including examples tested directly on inputs, outputs and extra forms. [Verification and credits](verification.md) describe the independent reviews and Lean scope.
+
 [Pivots, parity checks and nowhere-zero vectors over the five-element field](pivots.pdf) · [LaTeX](pivots.tex) · [Source and checks](pivots-arxiv.zip) · [Lean arithmetic](pivots/Profiles.lean) · [Lean affine equivalence](pivots/Acceptance.lean)
 
-The new proof also gives homogeneous avoidance with one extra form through rank 18. It uses the freedom to change a pivot when a projected code seems feasible. In dimension 23 the last pair of integer certificates gives at least 93 and 388 solutions in the respective seven-check systems. The [replay guide](pivots/) separates the geometric proof, the finite calculations and the Lean statements. [Verification and credits](verification.md) include the independent checks.
+This earlier proof also gives homogeneous avoidance with one extra form through rank 18. It uses the freedom to change a pivot when a projected code seems feasible. In dimension 23 the last pair of integer certificates gives at least 93 and 388 solutions in the respective seven-check systems. The [replay guide](pivots/) separates the geometric proof, the finite calculations and the Lean statements. [Verification and credits](verification.md) include the independent checks.
 
 ### Earlier projection results
 

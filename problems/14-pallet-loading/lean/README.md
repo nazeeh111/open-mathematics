@@ -170,6 +170,18 @@ The extra height range in Section 5, the general parallel construction of Sectio
 
 Both files compile with warnings treated as errors. Their axiom reports list only `propext`, `Classical.choice` and `Quot.sound`. The two-band timetable and count formula, the hull and integer programming algorithms, implementation checks and running times are outside these Lean results.
 
+## Interval selection
+
+- [IntervalFlow](IntervalFlow.lean) proves `Rounding.round_net` by augmenting paths. `Rounding.intervals` selects a subfamily of multiplicity $J$ from multiplicity $zJ+\beta$ with $0\le\beta<z$. `Rounding.cheap` extracts a unit of an integral scaled demand at most at its average cost. `Rounding.layer` applies this to a circular coverage profile with two constant levels. In the paper, contraction of the exceptional positions and insertion of unit arcs reduce the original family to this profile. The Lean statements start with the profile.
+- [ThreeProbes](ThreeProbes.lean) proves `ThreeProbes.original` from the original real-coordinate problem. For a common divisor $g>0$ of the tile dimensions, take the quotients of the two tile sides to be 7 and 17 in this order. With $\lfloor A/g\rfloor=164+119j,\ \lfloor B/g\rfloor=115$, a packing exists exactly when $n\le157+115j$. Orientation is independent for each tile. This route uses a seed layout of nine grids, an added strip, column inequalities, and parity at three probe columns.
+- Both modules are default targets. Their printed proofs use only `propext`, `Classical.choice` and `Quot.sound`. The general application of the flow lemmas, the phase tests and the complexity bounds remain written proofs in the [paper](../intervals.pdf).
+
+## Sampled phase words
+
+- [WallWords](WallWords.lean) uses the existing `PhaseEquivalent` relation. `Words.invariant` proves that each equivalence preserves the reduced word. `Words.wall_bound` bounds the number of changes starting at the wall letter by twice the number of complete blocks allowed by the length. `Words.unique_boundary` separates different horizontal boundary indices below the modulus.
+- [TwoTurns](TwoTurns.lean) proves `TwoTurns.original`. If $4\le a<b$ and $ad=b+1$, then after dividing out the common factor and flooring the walls the board $(3b+1+abj)\times(4b+3)$ admits the requested count exactly when $n\le12d+(4b+3)j$. The proof constructs the seven grids, checks all separations and uses the area bound for the reverse direction.
+- Both modules are default Lake targets. Their dependency reports use only `propext`, `Classical.choice` and `Quot.sound`. The interpretation of selected rows as words, the two resizings, applications of sample bounds and bit complexity remain written arguments in the [paper](../wall-words.pdf).
+
 ## Circle covers
 
 The new modules have separate conclusions. All use Lean 4.19.0, the pinned Mathlib revision and only `propext`, `Classical.choice` and `Quot.sound` in their printed axiom reports.
@@ -199,7 +211,7 @@ lake env lean -DwarningAsError=true ThreeSquares.lean
 lake env lean -DwarningAsError=true FrameLarge.lean
 lake env lean -DwarningAsError=true SamplePeaks.lean
 lake env lean -DwarningAsError=true TwoBandExample.lean
-for mod in ArcExample CircleRoute CircleCover ColumnSlopes HeightCases SignedGeometry SignedBoxes SignedPeriod SignedEquality BarProgression LowVacancy NineGrids BandAcceptance
+for mod in IntervalFlow ThreeProbes WallWords TwoTurns ArcExample CircleRoute CircleCover ColumnSlopes HeightCases SignedGeometry SignedBoxes SignedPeriod SignedEquality BarProgression LowVacancy NineGrids BandAcceptance
 do
   lake env lean -DwarningAsError=true "$mod.lean" || exit 1
 done

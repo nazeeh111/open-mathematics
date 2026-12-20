@@ -22,6 +22,14 @@ The resulting seed has total weight 35. The eight cells at $\{10,11,20,21\}\time
 
 Color cells by $(x+y)\bmod5$. Each tile contains four cells of each color. The seed contains 140 cells of color 4: the full blocks of five rows or columns have balanced colors, and the remaining $2\times2$ corner has no cell of color 4. Each added strip contains 88 cells of that color. Thus four times the LP objective is at most $140+88k$, proving optimality.
 
+## The weightmap question in the updated TOPP entry
+
+[Friedrich’s final discussion](https://drops.dagstuhl.de/storage/00lipics/lipics-vol366-fun2026/html/LIPIcs.FUN.2026.18/LIPIcs.FUN.2026.18.html) asks whether the best nonnegative weightmap can exceed the integer optimum by at least one. The [16 December 2026 TOPP revision](https://topp.openproblem.net/p55) records the question. This family gives a difference of exactly one.
+
+Give each cell of color 4 weight $1/4$ and every other cell weight zero. Every permitted integer placement has weight one, and the total is $35+22k$. Conversely, multiply each placement inequality of any feasible weightmap by the corresponding fractional placement weight above and sum. At each cell the coefficient on its nonnegative weight is at most one. Thus the weightmap total is at least $35+22k$. The ordinary optimum is $34+22k$ by the construction and exclusion in this note.
+
+[Letchford and Amaral, pp. 591–592](https://doi.org/10.1016/S0377-2217(00)00163-6) already list the $32\times22$ instance and the integer optimum 34, and discuss a possible bound of **at most** one. The example reaches that value. It answers the strict inequality question about this relaxation and leaves the five-integer NP question open.
+
 ## Why the four unused cells cannot be whole
 
 Suppose a fractional solution at this objective had only zero or one cell coverages. It would leave exactly four unit cells vacant. All positive-weight placements avoid those cells. The residue-table calculation in the [separated-vacancy proof](separated-vacancies.md#a-residue-constraint-on-every-integer-packing) applies with **real** additive row and column contributions: each placement has a side equal to the modulus 5. The vacancy table itself has four integral units, hence an empty residue row and column. Since both pallet dimensions are 2 modulo 5, its support must be the $2\times2$ product of high residues; the low-residue product would require nine vacancies. Each of residual row classes 0 and 1 therefore contains exactly two vacancies.

@@ -103,6 +103,8 @@ class _Frame:
     minus: int = 0
     floor: int = 0      # region reserved for a conversion
 
+    stack: int = 1      # vertical tiles above one another in a moving band
+
     @property
     def B(self):
         return sum(n for n,_ in self.z)
@@ -190,7 +192,7 @@ class _Frame:
                     j = 2*extent-1-t if back else t
                     return self.event(a,b,start,index,j,back)
 
-                y += min(run,2*extent-run)*b*(self.joint if self.joint and selected else 1)
+                y += min(run,2*extent-run)*b*self.stack*(self.joint if self.joint and selected else 1)
                 if run:
                     l = at(run-1)[2]
                 if run<2*extent:
@@ -205,8 +207,8 @@ class _Frame:
         elif index<n+self.B:
             j = index-n
             v,delta,_ = self.mode(j)
-            size,w,h = 1,a,b
-            y = self.floor+a*self.height(n)+j*b
+            size,w,h = self.stack,a,b
+            y = self.floor+a*self.height(n)+j*b*self.stack
             l,r = start+v%a,end(a,v-delta)
             if self.moving:
                 move = self.supply is not None or j<self.joint

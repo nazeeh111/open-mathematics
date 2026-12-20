@@ -1,5 +1,41 @@
 # Cone duals and the moment-curve subfamily
 
+## Triangle transversals
+
+[Paper](../triangle-transversals.pdf) · [Programs and exact meshes](../triangle-edges/)
+
+The following modules build with Lean 4.19.0 and the standard library.
+
+- [PeelParity.lean](PeelParity.lean) proves that switching on a sequence of even edge sets, each exposing at most three previously uncovered edges, yields a spanning selection with unchanged cut parities.
+- [CutDemand.lean](CutDemand.lean) obtains a connected selection for any list of paired parity demands. It proves the transfer to one or two ignored edges, controlling the two possible odd endpoints.
+- [DiskOrder.lean](DiskOrder.lean) takes edge labels, their primal endpoints in deletion order and the closed incidence walks of the interior vertices in the weak dual. It derives the switching hypotheses and proves `all_pairs` and `trail_parity`. Connectedness here means that every nonconstant binary cut has a selected crossing.
+- [TriangleBounds.lean](TriangleBounds.lean) checks the inequalities used in the two counting arguments and proves correctness of the coloring rule for all outside colors of a diamond.
+
+From this directory run
+
+```sh
+export LEAN_PATH="$(mktemp -d)"
+for f in PeelParity CutDemand DiskOrder TriangleBounds
+do
+  lean -j 1 -s 40000 -DwarningAsError=true -o "$LEAN_PATH/$f.olean" "$f.lean" || exit 1
+done
+printf '%s\n' 'import DiskOrder' 'import TriangleBounds' \
+  '#print axioms DiskOrder.all_pairs' '#print axioms DiskOrder.trail_parity' \
+  '#print axioms TriangleBounds.diamond' > "$LEAN_PATH/Check.lean"
+lean -j 1 -s 40000 -DwarningAsError=true "$LEAN_PATH/Check.lean"
+unset LEAN_PATH
+```
+
+[SurfaceCone.lean](geometry/SurfaceCone.lean) proves the real-coordinate coning step. Its input `HullRows` is a finite half-space description of the convex hull. The `SupportedPath` input gives nondegenerate triangles on supporting planes missing the apex, their coverage of the opposite surface, their proper intersections and an edge-adjacent order. The supporting planes may differ. From these data `cone_supported_path` proves [HamiltonianMesh](geometry/PolytopeGeometry.lean) on the full hull. The proof derives a supporting row hit by each ray, covers the solid, verifies affine span, proves intersections equal the convex hulls of common vertices, and checks distinctness and three shared vertices per step. The plane-span lemma in [PolytopeCone.lean](geometry/PolytopeCone.lean) is now public so the two coning theorems share its proof.
+
+Use the [geometry subproject](geometry/lakefile.toml) with its pinned mathlib revision. From this directory run
+
+```sh
+(cd geometry && lake build SurfaceCone)
+```
+
+For the recorded checks we used the same Lean and mathlib versions via `LEAN_PATH`, made fresh local builds and reimported the compiled modules. Axiom reports for the 27 graph and arithmetic declarations and the five new real-coordinate declarations use at most `propext`, `Classical.choice` and `Quot.sound`. The geometric data and incidence and degree conditions are hypotheses of the transfer lemmas. Selecting the apex, constructing those data from the triangle bound, realizing polygon passages and proving the full section replacement remain written arguments. None of these files proves `UniversalExistence`.
+
 ## Two prescribed turns
 
 [Paper](../two-turns.pdf) · [Graph and mesh checks](../turns/)

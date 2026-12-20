@@ -1,5 +1,9 @@
 # 14 · Binary pallet loading
 
+**[Interval selection and repeated exchanges](intervals.pdf) give an exact formula with a polynomial-bit certificate even when the number of exchanges is exponential.** Theorem 1.1 allows all five inputs to grow. A [grid lookup](gap_ladder.py) takes the index directly. For example, nine grids fit 157 tiles of size $7\times17$ on a $164\times115$ board. [Lean](lean/ThreeProbes.lean) excludes a 158th and proves the optimum for every extension by a multiple of 119 in width. A larger class of long boards has a [guaranteed count and upper bound](gap_return.py) at most one apart. The last count may remain undecided. [Reproduction](verification.md#interval-selection) · [Lean scope](lean/README.md#interval-selection)
+
+**[Sampled phase words](wall-words.pdf) give a decision procedure through the first excess over the bar bound.** With coprime reduced sides $a<b$, let $W,H$ be the compacted walls. Put $r=W\bmod b$, $t=H\bmod b$ and $D_b=\min(rt,(b-r)(b-t))$. The new case is $WH-nab=D_b+b$. The [effective algorithm](effective.py) also covers every requested count for $a\le6$. The bound depends on the numerical value of $a$. [Reproduce the checks](verification.md#sampled-phase-words) · [Lean scope](lean/README.md#sampled-phase-words)
+
 **[Circle covers and width reductions](turns.pdf) give an effective algorithm parameterized by the shorter reduced tile side $a$.** With coprime sides $a<b$, it covers every shorter compacted wall of length $H\ge\lfloor3(a-1)/2\rfloor b$ and additional smaller heights. Both pallet dimensions can be exponentially large. On the long strips covered by the arithmetic tests, the [verifier](turns.py) checks a packing within one tile of a proved upper bound. It uses a linear number of bits and [computes any one grid](arc_schedule.py) without expanding the layout. The last count can require a separate search. [Replay the certificates](verification.md#circle-covers) · [Lean scope](lean/README.md#circle-covers)
 
 **An exact algorithm covers long strips of height below four long tile sides.** After gcd normalization let $a\le b$ be the tile sides and $W,H$ the pallet dimensions in either order. When $H<4b$ and $W\ge80(a+1)ab$, the optimum takes polynomial bit time. The [proof](four-heights.pdf) resolves the last two-band case in this range. It gives [direct access to the grids](two_band.py) without expanding a sequence of exchanges. For $H<4b$ at every width there is now an effective bound polynomial in $a$ on the number of grids in some optimum. [Reproduce the results](verification.md#below-four-long-sides).
@@ -16,6 +20,8 @@
 
 | Paper | Files |
 | --- | --- |
+| Interval selection and repeated exchanges in pallet loading | [PDF](intervals.pdf) · [LaTeX](intervals.tex) · [arXiv source bundle](intervals-arxiv.tar.gz) |
+| Sampled phase words and the first excess in pallet loading | [PDF](wall-words.pdf) · [LaTeX](wall-words.tex) · [arXiv source bundle](wall-words-arxiv.tar.gz) |
 | Circle covers and width reductions for pallet loading | [PDF](turns.pdf) · [LaTeX](turns.tex) · [arXiv source bundle](turns-arxiv.tar.gz) |
 | Pallet loading below four long sides | [PDF](four-heights.pdf) · [LaTeX](four-heights.tex) · [arXiv source bundle](four-heights-arxiv.tar.gz) |
 | A sharp height threshold for pallet loading on long strips | [PDF](long-strips.pdf) · [LaTeX](long-strips.tex) · [arXiv source bundle](long-strips-arxiv.tar.gz) |
@@ -32,6 +38,10 @@ Divide the tile sides by their gcd, and floor the two scaled wall lengths. Write
 
 | Domain | Result | Proof or implementation |
 | --- | --- | --- |
+| Repeated exchanges under Theorem 1.1, including $(164+119j)\times115$ with $7\times17$ tiles | Polynomial bit time and direct access to an optimal layout. This example takes $157+115j$ tiles. | [Paper](intervals.tex) · [Lookup and verifier](gap_ladder.py) · [Lean](lean/ThreeProbes.lean) |
+| Height and residue conditions (1)–(3) of the interval paper | Upper bound at any width. Theorem 2.2 gives consecutive counts on long boards. Theorem 8.1 tests a single filled gap exactly. | [Bounds](gap_return.py) · [Indexed geometry](gap_schedule.py) · [Audit](audit_gaps.py) |
+| On compacted walls, $WH-nab\le D_b+b$, or $a\le6$ at any count | Effective decision with $2^{2^{\mathrm{poly}(a)}}L^{O(1)}$ bit cost. Enable exhaustive mode for completeness. | [Theorems 1.1 and 1.2](wall-words.tex) · [Decision](effective.py) · [Sample tests](wall_words.py) · [Replay](audit_words.py) |
+| $4\le a<b$, $ad=b+1$, board $(3b+1+abj)\times(4b+3)$ for $j\ge0$ | Exact optimum $12d+(4b+3)j$ in seven grids. | [Proposition 6.1](wall-words.tex) · [Lean](lean/TwoTurns.lean) · [Tests](test_wall_words.py) |
 | Shorter compacted wall $H=\alpha a+\beta b$, $0\le\alpha<b$, with $\beta=0$, $\alpha a<(\beta+2)b$ or $2\beta\ge a-2$ | Exact algorithm in $2^{2^{\mathrm{poly}(a)}}L^{O(1)}$ bit time. Some optimum has at most $2^{\mathrm{poly}(a)}$ grids. | [Theorem 1.1](turns.tex) · [One-slot width reduction and arithmetic tests](turns.py) · [Independent replay](audit_turns.py) |
 | $W=131+522j,\ H=148,\ j\ge0,\ (a,b)=(18,29)$ | Optimum $36+148j$ in at most four grids. At $j=2$ the joint sample test allows 333 but the span of a tile excludes it. | [Proof](turns.tex) · [Lean](lean/ArcExample.lean) · [Tests](test_turns.py) |
 | $H<4b,\ W\ge80(a+1)ab$ | Exact polynomial-time decision, including the two-band case. All widths with $H<4b$ have an algorithm with bit cost $2^{\mathrm{poly}(a)}L^{O(1)}$. | [Theorem 1.1](four-heights.tex) · [Two-band verifier](two_band.py) · [Tests](test_two_band.py) |

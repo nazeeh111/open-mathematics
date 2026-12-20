@@ -1,0 +1,1218 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage{microtype}
+\hypersetup{
+ pdftitle={Random shifts of decision trees and the cost of splitting by monomial counts},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Decision trees under the uniform distribution},
+ pdfkeywords={Decision trees, random shifts, certificates, multilinear polynomials, property testing}}
+\setlength{\textwidth}{33pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\cd}{\operatorname{cd}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\title[Random shifts of decision trees]{Random shifts of decision trees and the cost of splitting by monomial counts}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 05A16}
+\keywords{Decision trees, random shifts, certificates, multilinear polynomials, property testing}
+
+\begin{document}
+\begin{abstract}
+Let a Boolean tree with at most $s$ leaves be shifted by a uniform
+bit string. We determine, up to absolute factors, the worst
+probability that adaptive restrictions leave a function whose
+shortest certificate at zero has size at least $d$. The same bound
+holds for the probability that deleting terms of degree at least
+$d$ changes the value at a uniform point, over any field.
+For $s\ge2d$ the answer is $\min\{1,s(2/3)^d/\sqrt d\}$ up to
+constants. A common tree witnesses both lower bounds. A 27-leaf
+example contradicts a stronger adaptive estimate in the literature.
+
+We give a nonadaptive procedure that recovers low-degree integer
+coefficients at a fresh random shift. They suffice to evaluate a
+decision tree of depth $O(\log^2(s/\epsilon))$ and uniform error
+at most $\epsilon$ after polynomial-time training, and give a
+one-batch tester with query complexity independent of the dimension.
+For splitting by maximum monomial count, quadratic depth in $\log s$
+is necessary even at constant error, allowing arbitrary Boolean
+shifts, fields and mixtures of the scores.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+Consider a decision tree on $n\ge1$ bits with Boolean leaf labels.
+Each internal vertex queries one input bit. We count leaves,
+and may remove redundant tests so no index repeats on a path.
+Let $f$ denote the computed function and let the positive integer
+$s$ bound the number of leaves. Write $\log$ for the binary logarithm and
+$\ln$ for the natural logarithm. All distances are uniform
+probabilities of disagreement. For computation we take rational
+accuracy parameters and allow their bit lengths in the time bounds.
+
+Bshouty and Mansour~\cite{bm} used a random translation to
+make small monomials of a tree accessible to a learner.
+Bshouty and Haddad-Zaknoon~\cite{bhfull,bh} used this idea for
+testing, following a path in a tree defined by occurrences of
+variables in a changing list of monomials. There is a subtle
+dependence in this procedure. The learner sees the translation
+before choosing which bits to read. Fresh fair answers preserve
+the distribution of the unread bits of the test input, but can
+bias the point obtained by completing with the translation.
+Here we quantify the effect, give a correction and study the
+limits of this splitting rule.
+
+\subsection{Two experiments}
+Let $A,Y$ be independent uniform strings and write
+$T_A(y)=f(A\oplus y)$. For any Boolean function $u$, let
+$\cd(u)$ be the least number of variables that must be set to
+zero to make $u$ constant. This is certificate complexity at zero.
+Fix an integer $d\ge1$.
+\begin{enumerate}
+\item Reveal distinct coordinates of $Y$ adaptively. The rule knows
+$f,A$ and all previous answers, with private coins independent
+of $Y$. After each reveal restrict the corresponding variable of
+$T_A$ to that value. Does $\cd$ ever reach $d$ or more, including
+at time zero?
+\item Write $T_A$ in the unique multilinear basis over a field
+$K$. Delete every term of degree at least $d$. Does the resulting
+polynomial disagree with $T_A$ at $Y$?
+\end{enumerate}
+The second experiment compares values in $K$. Both probabilities
+average over $A$. For $d\le\ell$ put
+\[
+ a(\ell,d)=\binom{\ell}{d}2^{d-2\ell},\qquad
+ V(s,d)=\min\left\{1,\max_{d\le\ell<s}(s-\ell)a(\ell,d)\right\},
+\]
+with an empty maximum equal to zero.
+
+\begin{theorem}\label{thm:tails}
+The two worst probabilities over all dimensions and trees with
+at most $s$ leaves, and over rules in the first experiment, are
+each $\Theta(V(s,d))$ with absolute constants. A single example
+in at most $2s$ variables gives both lower bounds. In the second
+experiment it admits an event of this order giving disagreement
+simultaneously in all characteristics. In the first, the lower
+bound holds even at a single final time specified in advance.
+For $s\ge2d$ the common order is
+\[
+                  \min\{1,s(2/3)^d/\sqrt{d}\}.
+\]
+\end{theorem}
+
+The length of the walk is unrestricted here. A prescribed short
+horizon can change the answer. Section~\ref{sec:source} gives a
+five-step example and locates the dependence in the published
+estimate. Sections~\ref{sec:path}--\ref{sec:construction} prove
+Theorem~\ref{thm:tails}. The one-path calculation also gives a
+leading constant depending on the characteristic.
+
+\subsection{Learning from a single batch}
+A membership query gives the bit $f(x)$ at a chosen point. In a
+nonadaptive algorithm all query points are fixed before receiving
+any answers. We distinguish an explicit decision tree from a
+program which, after training, simulates a path of one fixed tree.
+In the latter case no further oracle calls are made.
+
+\begin{theorem}\label{thm:algo}
+Let $0<\epsilon\le1$. A randomized polynomial-time algorithm
+makes $\poly(s/\epsilon)\log(2n)$ nonadaptive membership queries
+and returns a program for a tree of depth
+$L=O(\log^2(2s/\epsilon))$. Its error is at most $\epsilon/8$
+with probability at least $9/10$ on every target of size at most
+$s$. The program runs in polynomial time per input. The tree can
+also be written out in time $2^L\poly(n,s/\epsilon)$.
+
+There is a nonadaptive tester with $\poly(s/\epsilon)$ queries
+and running time $n\poly(s/\epsilon)$ that accepts size-$s$ trees
+and rejects functions at distance at least $\epsilon$ from every
+tree of at most $2^L$ leaves, each with probability at least $2/3$.
+\end{theorem}
+
+Section~\ref{sec:walk} specifies $L$ and the rule on an exact
+table. Section~\ref{sec:batch} recovers the table from a batch
+chosen independently of the shift. This is an integer recovery
+statement, so one can select the characteristic afterwards.
+Section~\ref{sec:testing} gives the tester. For orientation,
+Blanc, Lange and Tan~\cite{blt} studied local reconstruction
+and tolerant testing. The size relaxation in our tester is
+of the order stated in~\cite{bh}. We give an independent proof,
+make the queries nonadaptive and distinguish the test used here
+from the placement of the last test in the published pseudocode.
+
+\subsection{Output size}
+In Section~\ref{sec:lower} we show that for the smallest eligible
+index and for approximate maximization of occurrences, even
+depth-$D$ functions can force depth $\Omega(D^2)$ for any fixed
+advantage. This concerns monomial supports after Boolean translation.
+For other top-down rules see~\cite{topdown,wang}. In particular,
+Wang's Fourier score results concern a different representation.
+
+Blanc, Lange, Qiao and Tan~\cite{blqt} ask for a polynomial-time
+algorithm returning an explicit tree, allowing polynomial inflation
+in size. Wang~\cite[Theorem 1.1]{wang} gives a conditional obstruction
+to this under the randomized grid-clique hypothesis, with uniform
+inputs, adaptive membership queries and error $1/s$. The program
+in Theorem~\ref{thm:algo} can represent a tree far larger than
+its own description. The lower bound here is unconditional and
+restricted to the indicated splitting rules.
+
+\section{The effect of choosing indices after the shift}\label{sec:source}
+
+Lemma 13 of~\cite[pp.~17:9--17:10]{bh} and Lemma 23
+of~\cite{bhfull} allow the next index to depend on the translated
+function, the shift, the earlier indices and the earlier answers,
+independently of the current and future fair answers. At a fixed
+time $j$ the claimed bound for $\cd>h$ is $s2^{-h}$.
+The proof treats the point completed with the shift as uniform.
+For instance, a rule can prefer positions whose anchor bit is
+zero. Updating these bits to independent fair values raises the
+expected weight of the completion.
+
+\begin{proposition}\label{prop:counter}
+For $s=27$, $h=20$ and $j=5$ the bound $s2^{-h}$ fails even
+when the whole set of distinct indices is chosen from the shift
+before seeing any answers.
+\end{proposition}
+\begin{proof}
+Use the conjunction of 26 variables, with its chain of 27 leaves.
+If the shift has exactly five zeros, choose those five positions
+in increasing order. Otherwise use any fixed five positions.
+On the specified event, if all five answers are one, the
+corresponding original bits are now one. The other 21 bits form
+a conjunction at their all-ones input. Constancy requires all
+21 to be pinned. The probability of this event is
+\[
+ \binom{26}{5}2^{-31}=65780\,2^{-31}>
+ 55296\,2^{-31}=27\,2^{-20}.
+\]
+Here $h=2\log(s/\epsilon)$ for $\epsilon=27/1024$.
+\end{proof}
+
+The corrected exponent still allows useful estimates in the
+parameter range of~\cite{bh}. For example, at
+$h=2\log(s/\epsilon)$ put $d=\floor h+1$. The path estimate
+below, even without the factor $1/\sqrt d$, bounds the probability
+of any crossing in $O(1/\epsilon)$ walks by
+\[
+ O\!\left((\epsilon/s)^{\,2\log(3/2)-1}\right)=o(1)
+ \qquad (s/\epsilon\longrightarrow\infty).
+\]
+Fresh answers in each walk suffice for this union bound.
+We give explicit constants for a modified procedure below.
+
+\section{The contribution of a path}\label{sec:path}
+
+A path fixes $\ell$ coordinates to specified bits. Call a
+position a match if $A$ agrees with its specified bit, and a
+mismatch otherwise. For $m\le\ell$ use the notation $a(\ell,m)$
+from the introduction. Set
+\[
+ b(\ell,d)=\sum_{m=d}^{\ell}a(\ell,m).
+\]
+We interpret empty sums as zero.
+
+\begin{lemma}\label{lem:path}
+Each experiment has a necessary event which is a union over
+paths, with probability $b(\ell,d)$ for each path of length
+$\ell$. The event for adaptive certificates holds simultaneously
+for all choices of the revealed set, using the same table of
+answers. The event for truncation can use just the paths to
+leaves labeled one and holds simultaneously over fields.
+\end{lemma}
+\begin{proof}
+For any revealed set, complete the other bits of the shifted
+input with zeros. If the certificate cost is at least $d$, the
+path taken in the original tree on this completion has at least
+$d$ unrevealed coordinates. Otherwise pinning its unrevealed
+coordinates to zero would certify the value. Each unrevealed
+coordinate is a match. Every mismatch on the path must have
+$Y_i=1$. Thus a necessary event for the path is to have at
+least $d$ matches and to have every mismatch covered by a one
+of $Y$. The counted option has probability $1/2$, the other
+allowed option probability $1/4$, independently by position.
+This gives $b(\ell,d)$, without a union over times.
+
+For truncation, write the function as a sum of translated path
+indicators over the leaves labeled one. The factors of a path
+indicator are $y_i$ for mismatches and $1-y_i$ for matches.
+A discarded monomial can contribute at $Y$ only if every mismatch
+is covered and at least $d$ positions have $Y_i=1$. Now the
+counted option is $Y_i=1$ and the other allowed option is a match
+with $Y_i=0$. This gives the same probability. If there are exactly
+$d$ ones and all mismatches are covered, precisely one discarded
+monomial from that path contributes, with coefficient $1$ or
+$-1$. In particular this yields disagreement over every field
+when there is no other path meeting the necessary condition.
+\end{proof}
+
+For a conjunction we can realize every successful event for its
+path to one by probing all mismatches and leaving the matches alone.
+When $\ell\ge d$ we can use exactly $\ell-d$ probes by padding
+successful searches with irrelevant coordinates and cutting off
+unsuccessful ones. The event for the path to one is necessary
+for a large certificate of a one output. In the zero case a
+conjunction has a certificate of size at most one. We next
+compute the loss from cancellation for the second experiment.
+
+\begin{lemma}\label{lem:max}
+For every $\ell$ and $d$, $b(\ell,d)\le (2/3)^d$. With
+$\ell_d=\floor{4d/3}$ and $B_d=\sqrt{2/(\pi d)}(2/3)^d$,
+\[
+ \max_\ell a(\ell,d)=a(\ell_d,d)\sim B_d,\qquad
+ \max_\ell b(\ell,d)\sim3 B_d.
+\]
+The first maximum ranges over $\ell\ge d$.
+\end{lemma}
+\begin{proof}
+Use
+\[
+ a(\ell,m)=(2/3)^m\Pr[\Bin(\ell,3/4)=m].
+\]
+This gives the first bound after summing over $m$. The ratio
+$a(\ell+1,d)/a(\ell,d)$ equals
+$(\ell+1)/(4(\ell+1-d))$, so the stated $\ell_d$ is a maximizer.
+Stirling's formula gives the first equivalent. For the second,
+bound $b$ above by $\sum_{j\ge0}a(\ell_{d+j},d+j)$, whose ratio
+to $B_d$ tends to three by geometric domination. For the lower
+bound use $\ell=\ell_d$ and any fixed number of terms, since
+$a(\ell_d,d+j)/B_d\to (2/3)^j$ for fixed $j$. Then let the number
+of terms increase.
+\end{proof}
+
+\begin{proposition}\label{prop:field}
+Consider a conjunction of $\ell$ bits, maximizing over $\ell$,
+in the truncation experiment. In fixed characteristic $p$ the
+maximum error is asymptotic to $C_pB_d$, attained to first order
+already at $\ell=\ell_d$. Here $C_0=3$ and for a prime $p$,
+\[
+ C_p=\sum_{j\ge0}(2/3)^j\prod_{i\ge0}(1-j_i/p),
+ \qquad j=\sum_{i\ge0}j_ip^i,\quad 0\le j_i<p .
+\]
+\end{proposition}
+\begin{proof}
+Condition on the path event with exactly $m=d+j$ ones.
+Then the number $r$ of mismatches is $\Bin(m,1/2)$ since
+the anchor bits at ones are unrestricted. If $r=m$ the entire
+path value is discarded and is one. For $r<m$, summing the
+integer coefficients of omitted live terms gives
+\begin{equation}\label{eq:binomial}
+ \sum_{k=\max(0,d-r)}^{m-r}(-1)^k\binom{m-r}{k}
+ =(-1)^{d-r}\binom{m-r-1}{j},
+\end{equation}
+where a binomial with lower entry exceeding its upper entry is
+zero. This follows by Pascal's identity and also covers $r\ge d$.
+
+For each fixed $j$, $\Pr[r\ge d]\to0$. Thus the conditional
+error tends to one in characteristic zero. In characteristic
+$p$ take $q=p^u>j$ fixed. The integer $m-r-1$ becomes uniform
+modulo $q$ in the limit. Indeed, at any nontrivial $q$th root
+of unity $\zeta$, its Fourier coefficient has absolute value
+$|(1+\zeta)/2|^m\to0$. By Lucas's theorem~\cite{lucas}, the
+binomial in \eqref{eq:binomial} is nonzero modulo $p$ exactly
+when each of the corresponding base-$p$ digits of $m-r-1$ is
+at least $j_i$. This also follows by factoring $(1+x)^{m-r-1}$
+digit by digit using $(1+x)^p=1+x^p$. Exclude the negligible
+case $r=m$ in applying this test. The limiting probability is
+the displayed product.
+
+These conditional probabilities depend only on $m,d,p$.
+Multiply them by $a(\ell,d+j)$ and sum. The geometric upper
+bound and the fixed-length lower estimate in
+Lemma~\ref{lem:max} apply termwise and give the conclusion.
+\end{proof}
+
+\section{From paths to trees}\label{sec:construction}
+
+\subsection{Upper bound}
+When $s\le d$ every path has length less than $d$ and there
+is nothing to prove. Suppose $s>d$. For $d\le\ell\le\ell_d$,
+successive terms in $b(\ell,d)$ have ratio at most
+$2(\ell-d)/(d+1)\le2/3$, so $b(\ell,d)\le3a(\ell,d)$.
+For $\ell\ge\ell_d$, Lemma~\ref{lem:max} bounds $b(\ell,d)$ by
+an absolute multiple of $a(\ell_d,d)$.
+
+Set $m=\min\{\ell_d,s-1\}$ and cap all depths at $m$. For
+$d\le\ell\le m$, at most $2(s-\ell)$ leaves have capped depth
+at least $\ell$. Indeed if such a leaf exists, at least
+$\ell-1$ internal vertices are strictly above level $\ell-1$.
+There are at most $s-\ell$ internal vertices at or below that
+level, each with at most two leaf children. Using
+Lemma~\ref{lem:path} and summing the increments of the
+nondecreasing weights $a(\ell,d)$, we obtain a bound by an
+absolute constant times
+\begin{equation}\label{eq:summation}
+          (s-m)a(m,d)+\sum_{\ell=d}^{m-1}a(\ell,d).
+\end{equation}
+For clarity, take $a(d-1,d)=0$, multiply each increment by
+$2(s-\ell)$ and telescope.
+
+The sequence $u_j=a(m-j,d)$, extended by zeros after $m-d$,
+is nonincreasing and log-concave by the ratio in
+Lemma~\ref{lem:max}. Let $r$ be the first index with
+$u_r<u_0/2$. The ratios over successive blocks of length $r$
+give $u_{kr}\le2^{-k}u_0$, hence $\sum_j u_j\le2ru_0$.
+At $\ell=m-r+1$ the value of $(s-\ell)a(\ell,d)$ is at least
+$ru_0/2$. This proves the upper bound after capping at one.
+For $s\ge2d$ the choice $\ell=\ell_d$ and
+Lemma~\ref{lem:max} give the stated simpler order.
+
+\subsection{A family with many useful paths}
+Choose a maximizer $\ell$ of $(s-\ell)a(\ell,d)$ with
+$\ell\le\ell_d$. Such a maximizer exists by the ratio test.
+Write $a=a(\ell,d)$. For an absolute constant $c>0$ to be
+chosen small, take the largest $k\ge0$ with
+\begin{equation}\label{eq:number}
+             2^k\le\min\{(s-\ell)/8,c/a\},
+\end{equation}
+defaulting to $k=0$ if the set is empty. We have
+$2^k a\gtrsim V(s,d)$ with an absolute constant depending
+only on the chosen $c$. Here $\gtrsim$ means a lower
+bound up to a positive constant. We may take $d$ sufficiently
+large, since for bounded $d$ a single conjunction of length $d$
+gives probability at least $2^{-d}$ when $s>d$.
+
+Use a fresh variable at each internal vertex. At a splitting
+level both children continue. At a one-sided level only the one
+child continues, and the zero child is a zero leaf. Each path
+which continues to the end has length $\ell$ and label one.
+There will be $k$ splitting levels. When $3k\le\ell$, start with
+$\ell-3k$ one-sided levels followed by $k$ blocks, each consisting
+of a split and two one-sided levels.
+
+If $3k>\ell$, then $s\ge8\cdot2^{\ell/3}$ by
+\eqref{eq:number}. By maximality, for large $d$,
+\[
+ a\ge\frac{s-\ell_d}{s-\ell}a(\ell_d,d)
+   \ge a(\ell_d,d)/2,\qquad
+ k\le d\log(3/2)+O(\log d)<0.61d .
+\]
+Take $u=\ceil{(3k-\ell)/2}$ consecutive splitting levels at the
+beginning, then $\ell-3k+2u\in\{0,1\}$ one-sided levels and
+$k-u$ blocks as above. We have $u\le0.42d$ and $u<k$ for large
+$d$, since $\ell\ge d$. In the first case put $u=0$.
+
+The tree has $2^k$ one leaves. For $k=0$ it has $\ell+1$ leaves
+in total. For $k\ge1$ each block with $2^j$ entries uses
+$5\cdot2^j$ internal vertices. The initial levels use at most
+$\ell+2\cdot2^u$ internal vertices. Adding one to the number
+of internal vertices shows that the leaf count is at most
+$\ell+8\cdot2^k\le s$. Each child of a split has a zero leaf
+below it. At every vertex of a continuing path the opposite
+subtree has a zero leaf, possibly at its root.
+
+\subsection{An adaptive search}
+For the first experiment call a path feasible if it ends at
+one, has at least $d$ matches and has all mismatches covered.
+We claim a rule can attain certificate cost at least $d$ whenever
+there exists a feasible path. The rule only sees $A$ and the
+answers it requests.
+
+Search a subtree with a target $t$ for the number of matches.
+At a leaf succeed exactly for label one and $t=0$. At a vertex
+first search the child indicated by the anchor with target
+$\max(0,t-1)$. On success leave the variable unread. Otherwise
+read its $Y$ bit. A zero means failure. On a one search the
+opposite child with unchanged target $t$. By induction, for
+every preassigned table of answers the search succeeds precisely
+when the subtree has a feasible path for this target. Indeed
+the children have disjoint sets of variables, and the test at
+the vertex is fresh after the first search.
+
+On success the completion with zeros follows the successful
+path. Every match on it is unqueried and its opposite subtree
+has been left untouched. For each such match form a set of
+variables consisting of that test and all variables in its
+opposite subtree. The sets are disjoint. A certificate with no
+pin in one of them would permit switching that test and following
+a zero path, keeping every other bit of the completion fixed
+outside the set. This contradicts constancy. Thus any certificate
+has size at least $d$, including one that skips some tests of
+the path itself. We may pad up to exactly $s-1$ probes with
+$s-1$ irrelevant bits, using at most $2s$ variables altogether.
+
+\subsection{Isolation}
+For either experiment fix a continuing path and condition on
+all its bits in $A,Y$ so that the path event in
+Lemma~\ref{lem:path} holds with exactly $d$ counted positions.
+This set of assignments has total probability $a$.
+We bound the probability of any other continuing path satisfying
+its necessary event, given such a conditioning.
+
+If the first divergence is at an initial split $i\le u$,
+ignore all conditions up to and including this split. The
+conditional probability of some competing path there is at most
+\[
+ 2^{k-i} b(\ell-i,d-i)
+   \le Cc(3/4)^i
+\]
+for an absolute $C$. Indeed $d-i\ge d/2$, and in the case $u>0$
+we have $a\ge a(\ell_d,d)/2$, so the inequality follows from
+\eqref{eq:number} and Lemma~\ref{lem:max}. Choose $c$ so these
+bounds are all at most $1/2$.
+
+For a split in a block with $r$ further blocks there are $2^r$
+paths in the other child and $3r+2$ remaining positions. Each
+must be allowed, even ignoring the target count. This bounds the
+probability by
+\[
+                 2^r(3/4)^{3r+2}=(9/16)(27/32)^r.
+\]
+Conditional on the chosen path, the different opposite subtrees
+use disjoint variables and hence are independent. The sum of the
+bounds is bounded by an absolute constant and each is at most
+$9/16$. Their complementary probabilities therefore have product
+bounded below by an absolute positive constant, by
+$\ln(1-x)\ge-x/(1-x)$.
+
+We have obtained disjoint events, one per continuing path, each
+of probability at least a constant times $a$. In the adaptive
+experiment the search succeeds on their union. In the polynomial
+experiment the sole contributing path gives a single discarded
+term of value $1$ or $-1$. This gives both lower bounds of order
+$2^k a$ and completes the proof of Theorem~\ref{thm:tails}.
+
+\section{Walking on a truncated polynomial}\label{sec:walk}
+
+Write $y^U=\prod_{i\in U}y_i$. For a Boolean table $T$,
+its multilinear coefficients are integers before reduction in
+any field, by the formula
+\[
+ c_U(T)=\sum_{V\subseteq U}(-1)^{|U|-|V|} T(\one_V).
+\]
+Here $\one_V$ has ones exactly on $V$. Let $P_{<r}(T)$ denote
+the sum over $|U|<r$. For the algorithm choose integer budgets as follows.
+\begin{equation}\label{eq:walk-budget}
+\begin{aligned}
+ d&=\min\{j\ge1:s(2/3)^j\le\epsilon/4096\},\qquad
+ M=512s\,2^d,\\
+ z&=\min\{j\ge1:M(d-1)^j<d^j\},\\
+ L&=\min\{t\ge1:\Pr[\Bin(t,1/2)<z]\le(2/3)^d\}.
+\end{aligned}
+\end{equation}
+These are computable by integer comparisons for rational
+$\epsilon$. In particular $d=\Theta(\log(2s/\epsilon))$ and
+\begin{equation}\label{eq:depth}
+                  L=2d(\ln s+d\ln2)+O(d^{3/2}).
+\end{equation}
+Indeed $z=d(\ln s+d\ln2)+O(d)$ by taking logarithms.
+We have $L\ge 2z-1$ by symmetry, while the binomial lower
+tail at $2z+C\sqrt{zd}$ is at most $(2/3)^d$ for a sufficiently
+large absolute $C$, by the Chernoff bound and rounding up.
+
+\subsection{The rule}
+Take a uniform anchor $A$. Initially store $P=P_{<6d}(T_A)$
+in a fixed field and mark each present nonconstant term of
+degree below $d$. Use the input $Y=X\oplus A$, which amounts to
+swapping children at the indices where $A_i=1$. This defines an
+ordinary tree on the original inputs $X$.
+
+If there are no marks or the depth has reached $L$, output one
+if the constant coefficient of $P$ is nonzero and zero otherwise.
+Else choose a free index in at least a $1/d$ fraction of the
+marked terms. If there is none, output zero. Use any deterministic
+rule among eligible indices. Read that bit of $Y$, substitute
+in $P$ and collect coefficients. A surviving nonconstant term is
+marked exactly when at least one formerly marked term has mapped
+to it under substitution, and its collected coefficient is
+nonzero. In particular a zero answer kills the terms containing
+the selected index. A one answer erases the index from their
+supports. Repeat with the resulting polynomial and marks.
+
+The use of two degree ranges and the choice by frequencies
+follow~\cite{bh}. We separate the constant, keep one polynomial
+and specify how marks pass through collisions. The coefficient
+table alone determines the procedure.
+
+\begin{proposition}\label{prop:walk}
+Suppose the initial table is exact. Write $H$ for the number
+of initial marks and $R_A$ for the error of the resulting tree.
+Then
+\begin{equation}\label{eq:trained}
+                   \Pr_A[H>M\ \text{or}\ R_A>\epsilon/8]\le1/64.
+\end{equation}
+More generally, for any positive integers $d,M,z,L$ with
+$M(d-1)^z<d^z$, and any $\rho>0$,
+\[
+ \Pr_A[H>M\ \text{or}\ R_A>\rho]
+ \le\frac{s2^{d-1}}{M+1}
+ +\frac{3s(2/3)^d+\Pr[\Bin(L,1/2)<z]}{\rho}.
+\]
+\end{proposition}
+\begin{proof}
+First consider a path of length $\ell$ in the original tree.
+For its translated indicator to contribute a given monomial
+$y^U$, the set $U$ must lie on the path and every position
+outside $U$ on that path must match the anchor. The probability
+is $2^{|U|-\ell}$. Summing over the at most $2^\ell$ sets
+of size at most $d-1$ gives an expected count at most $2^{d-1}$.
+Thus $\EE H\le s2^{d-1}$.
+
+We use three bad events for independent $A,Y$. Each has probability
+at most $s(2/3)^d$. First, some restriction obtained by revealing
+bits of $Y$ has $\cd\ge d$. Second, an initial monomial of
+$T_A$ of degree at least $d$ is live, meaning that its support
+lies inside the ones of $Y$. Both bounds follow from
+Lemmas~\ref{lem:path} and~\ref{lem:max}.
+
+The third event is that some true monomial of degree at least
+$6d$ has at most $d$ positions outside the ones of $Y$. A path
+contributing to that coefficient has at least $5d$ ones of $Y$,
+and at most $d$ mismatches with $Y_i=0$. To bound this event,
+multiply independent factors along the path. Use $5/4$ at a
+one of $Y$, $1/2$ at a mismatch with $Y_i=0$, and one otherwise.
+Their respective probabilities are $1/2,1/4,1/4$, so the product
+has expectation one. The indicated event for the path requires
+a product at least $(5/4)^{5d}2^{-d}$. Its probability is at most
+$(2/(5/4)^5)^d\le(2/3)^d$. Sum over paths.
+
+Work outside these events. At every stage the current polynomial
+has the correct coefficients in degrees below $d$ for the true
+restricted function. Indeed any missing initial term of degree
+at least $6d$ reaching such a coefficient would have lost all
+but fewer than $d$ positions to substitutions of ones, causing
+the third event. All marked terms have degree below $d$, so
+they are true nonconstant terms. A certificate at zero must hit
+each such term, since after pinning zeros all disjoint monomials
+remain with their coefficients unchanged. A certificate of size
+less than $d$ therefore gives an eligible coordinate whenever any
+mark remains.
+
+Next, every nonconstant term of the stored polynomial live on
+the remaining input is marked. This holds initially by exclusion
+of the second event. At a later stage any such term has a
+surviving parent which was nonconstant and live, and hence marked.
+This argument includes collisions and cancellation. When the marks
+are exhausted, the stored polynomial consequently has its constant
+value at the remaining input. This value equals $T_A(Y)$ because
+all initially omitted terms were zero there.
+
+The number of marks never increases. After a zero reply the
+new count is at most $(1-1/d)$ times the old. Starting at $H\le M$, after
+$z$ such replies the count is strictly below one. Fresh replies
+are fair given the anchor and the past. Pad after stopping with
+independent tosses. The probability of reaching the cap with
+marks still present is bounded, apart from the preceding events
+and $H>M$, by $\Pr[\Bin(L,1/2)<z]$.
+
+Thus $\EE_A[\one_{\{H\le M\}}R_A]$ is bounded by the numerator
+of the second fraction in the claim. Markov's inequality here
+and for $H$ gives the general bound. With \eqref{eq:walk-budget}
+the first term is at most $1/1024$ and the second at most $1/128$,
+proving \eqref{eq:trained}.
+\end{proof}
+
+All three path exclusions used in this proof are independent
+of the field if one takes their pathwise supersets. The initial
+integer support bounds the support after any reduction. Thus the
+same probability estimate applies to a choice of field made
+from the anchor and training information independent of $Y$.
+For the computational claim we may simply use $\FF_2$.
+
+\section{Recovering coefficients at a fresh shift}\label{sec:batch}
+
+We now construct the training algorithm. We use the normalized
+Walsh coefficients $\widehat f(S)=\EE_X f(X)\chi_S(X)$, where
+$\chi_S(X)=(-1)^{\sum_{i\in S}X_i}$ and $f$ takes values in
+$\{0,1\}$. Our use of the spectrum for trees follows
+Kushilevitz and Mansour~\cite{km}. The measurement step uses
+hashing of frequencies and recovery by shifted measurements,
+as in the sparse Walsh transform literature
+\cite{ci,spright}. See also~\cite{cl} for general nonadaptive
+sparse transforms. Here even an index of a Fourier coefficient
+is an $n$-bit string. We use the small weight of the important
+indices to pay only a logarithm of $n$ in query count.
+
+\begin{theorem}\label{thm:batch}
+For an integer $r\ge1$ and $0<\delta<1$, a single nonadaptive batch
+independent of the anchor suffices to recover the list of all
+nonzero integer coefficients of $P_{<r}(T_A)$ at an independent
+uniform $A$, with joint probability at least $1-\delta$. Set
+\[
+ \tau=\left(\frac{\delta}{16s\,10^r}\right)^2,\qquad
+ H=s/\tau.
+\]
+The number of membership queries is
+$O(H\log^3(2H/\delta)\log(2n))$. The running time is polynomial
+in $n,H,1/\delta$. The same data suffice for $q$ independent
+anchors with all lists correct except with probability $\delta$,
+using the parameters for $\delta/q$.
+\end{theorem}
+
+\subsection{A Walsh approximation}
+The following three estimates control the calculation.
+\begin{equation}\label{eq:spectrum}
+ \sum_S|\widehat f(S)|\le s,\qquad
+ |\widehat f(S)|\le s2^{-|S|},\qquad
+ \sum_S 2^{|S|}\widehat f(S)^2\le s .
+\end{equation}
+Indeed a path indicator on $\ell$ bits has $2^\ell$ coefficients
+of magnitude $2^{-\ell}$ on subsets of the path. Summing gives
+the first two bounds. For the last one let $J$ be the random
+depth of the leaf. For $k\ge1$, replacing every subtree at
+level $k-1$ by zero whenever it has a test there gives a polynomial
+of degree below $k$ with squared error at most $\Pr[J\ge k]$.
+By orthogonality the Fourier tail from $k$ on has at most that
+mass. Multiply by $2^{k-1}$ and sum over $k$, including also
+the total squared mass with weight one. This gives at most
+$\EE 2^J\le s$, since each leaf at depth $j$ has mass $2^{-j}$.
+
+\begin{lemma}\label{lem:hash}
+With the query and time bounds of Theorem~\ref{thm:batch} we
+can obtain a real Walsh polynomial $h$ with frequencies of
+size at most $w=\ceil{\log H}$ such that with probability
+at least $1-\delta/2$, simultaneously for every $S$,
+\begin{equation}\label{eq:entry}
+        |\widehat f(S)-\widehat h(S)|
+                \le\min\{|\widehat f(S)|,3\tau\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Identify a set with its binary incidence vector. Choose $B=2^b$
+the smallest power of two at least $16H$ and take a uniformly
+random binary $b$-by-$n$ matrix $R$. For any offset $v$, query
+at $v\oplus R^\top u$ for all binary strings $u$ of length $b$.
+The normalized transform on these $B$ values, at bucket $z$,
+equals
+\begin{equation}\label{eq:bucket}
+                 \sum_{RS=z}\widehat f(S)\chi_S(v)
+\end{equation}
+by expanding in characters. This identity holds even when $R$
+has deficient rank. For a fixed $S$ the expected sum of absolute
+values of other coefficients in its bucket is at most $s/B$,
+since $R(S+T)=0$ has probability $1/B$ for each $T\ne S$.
+Thus with probability at least $15/16$ the interfering mass is
+at most $\tau$, for all offsets simultaneously.
+
+Call $S$ heavy if $|\widehat f(S)|>3\tau$. There are at most
+$H$ heavy sets and each has size at most $w$, by
+\eqref{eq:spectrum}. Independently assign the $n$ indices to
+$C$ colors, where $C$ is the least power of two at least
+$8w^2$. For each fixed heavy $S$ the chance of a repeated
+color on $S$ is at most $1/16$. In addition to offset zero
+use, for each color and each bit of the binary representation
+of the indices $1,\ldots,n$, the indicator vector of the indices
+of that color having a one in that bit.
+
+Discard buckets with zero measurement at offset zero. For each
+remaining bucket and offset, encode one if the measurement
+times its offset-zero counterpart is negative and zero otherwise.
+Read one index per color, reserving zero for an empty color.
+Discard malformed results and require size at most $w$ and the
+correct bucket. On the two good events for a heavy $S$ this
+decodes $S$ exactly, since the signs recover $\chi_S(v)$.
+This includes the possibility of the empty frequency. With
+$O(\log(2H/\delta))$ independent trials the chance of missing
+any heavy set is at most $\delta/4$ by a union bound.
+
+For validation take fresh independent matrices, using only
+offset zero. Conditional on the proposals, each proposed set has
+an estimate within $\tau$ with probability at least $15/16$
+per matrix by \eqref{eq:bucket}. Use the median over an odd
+number $O(\log(2H/\delta))$ of matrices. A binomial bound and a
+union bound over at most $O(B\log(2H/\delta))$ proposals give
+simultaneous accuracy except with probability $\delta/4$.
+Retain the estimate if it has magnitude at least $2\tau$ and
+put zero elsewhere. Every retained frequency has true magnitude
+at least $\tau$, and every heavy set is retained. This proves
+\eqref{eq:entry}. All validation points can be queried in the
+original batch. The number of offsets per proposal matrix is
+$O(w^2\log(2n))$, giving the stated query bound.
+\end{proof}
+
+\subsection{Rounding after translation}
+For a real-valued function $g$ put $g_A(y)=g(A\oplus y)$.
+Since $\chi_S(y)=\prod_{i\in S}(1-2y_i)$, we have
+\[
+             c_U(g_A)=(-2)^{|U|}\sum_{S\supseteq U}
+                       \chi_S(A)\widehat g(S).
+\]
+In particular, averaging over an independent $A$ eliminates
+all cross terms.
+\begin{equation}\label{eq:round}
+ \EE_A\sum_{|U|<r}|c_U(g_A)|^2
+ =\sum_S\widehat g(S)^2
+             \sum_{j<r}4^j\binom{|S|}{j}.
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:batch}]
+Condition on a successful Walsh approximation and set $g=f-h$.
+The inner sum in \eqref{eq:round} is at most
+$10^{r-1}(1+4/10)^{|S|}\le10^{r-1}2^{|S|/2}$.
+Also $\sum_S\widehat g(S)^2\le3\tau s$ by
+\eqref{eq:entry}, and $\sum_S2^{|S|}\widehat g(S)^2\le s$.
+Cauchy--Schwarz therefore bounds the expectation in
+\eqref{eq:round} by $10^{r-1}s\sqrt{3\tau}$. With probability
+at least $1-\delta/2$ the sum of squares is less than $1/4$,
+by Markov's inequality and the choice of $\tau$. Rounding
+$c_U(h_A)$ to the nearest integer now gives every true
+coefficient in the stated range.
+
+Enumerate subsets of the retained frequencies, filling implicit
+zeros elsewhere. There are at most $2^w\le2H$ subsets per
+frequency. Hashing, transforms, validation and the final sums
+use binary vectors and dyadic arithmetic of polynomial bit
+length. In particular enumerating all $B$ entries per transform
+and using even a direct transform is polynomial. All loops
+are bounded on arbitrary Boolean oracles. The argument for a
+list of anchors follows by a union bound without repeating the
+training batch.
+\end{proof}
+
+\begin{proof}[Proof of the learning assertion in Theorem~\ref{thm:algo}]
+Use $r=6d$ and $\delta=1/64$, then reduce the integer table
+modulo two. On recovery the resulting tree is exactly the
+one in Proposition~\ref{prop:walk}. Use a union bound with that
+proposition, without conditioning the law of the anchor on
+successful recovery. The parameter $H$ of
+Theorem~\ref{thm:batch} is polynomial in $s/\epsilon$. Substitution
+never increases the size of the stored list. Following one path
+therefore takes polynomial time, and expanding both children
+recursively gives the explicit bound.
+\end{proof}
+
+\section{Testing and the location of the final check}\label{sec:testing}
+
+\subsection{Why checking one final leaf is insufficient}
+Algorithm 1 of~\cite[p.~17:12]{bh} ends its loop over walks at
+line 19. The conditional probability test in line 20 follows
+this loop. The proof of Lemma 23 there uses repetition to
+amplify rejection at a leaf. We examine the printed order with
+an exact list supplied at line 2 and exact conditional probabilities.
+This isolates the soundness question for the postprocessing.
+The discussion on p.~17:4 of~\cite{bh} suggests testing each leaf,
+which would change the procedure.
+
+\begin{proposition}\label{prop:placement}
+Fix $\epsilon=1/32$. There are inputs at distance greater than
+$\epsilon$ from all trees of size $2^{O(\log^2 s)}$ for which
+the exact-list procedure just specified accepts with probability
+at least $7/8-o(1)$. Here the distance assertion applies to
+every fixed constant in the exponent for all sufficiently large
+$s$.
+\end{proposition}
+\begin{proof}
+Take $s$ a power of two and $m=s-5$. Put three gate bits
+first, followed by a bit $z$ and $m$ majority bits. On the gate
+$111$ output majority of the $m$ bits. Everywhere else output
+$z$. We use that $m$ is odd. Write $r=\log(s/\epsilon)$.
+With the constant $c=2$ allowed in~\cite[Section~4.2]{bh}, the list
+cutoff there is $K=16(16cr)$. The argument works for any
+$K=O(\log s)$ with the small range already including degree
+four and any walk cap greater than four.
+
+We use the elementary bound
+$\max_j\Pr[\Bin(t,1/2)=j]\le1/\sqrt{t+1}$. For even $t=2u$ it
+follows by induction from the ratio $(2u+1)/(2u+2)$ from one
+even central mass to the next. The intervening odd maximum
+equals the next even one. Except with probability at most
+$(2K+1)/\sqrt{m+1}$, the anchor weight on the majority bits
+is farther than $K$ from $m/2$. Hence on the whole radius-$K$
+ball about that anchor, majority can be replaced by the constant
+$b$ taken at the anchor. The formula for $c_U$ gives exactly the
+same coefficients through degree $K$ after this replacement.
+
+In original coordinates the replacement is the four-bit
+polynomial $z+x_1x_2x_3(b-z)$. Over $\FF_2$, even after
+translation, the term involving all four bits has coefficient
+one. There are at most 16 terms and the auxiliary higher-degree
+list is empty. Until the gate fails or has been fully set,
+each remaining gate bit occurs in the term involving all
+remaining gate bits and $z$. Thus for $2r\ge16$ the smallest
+eligible index rule with threshold $1/(2r)$ reads the gate
+bits in order. Once a zero in the original gate is found it
+reads $z$ and stops. On $111$ it stops with no majority bit read.
+This argument allows either convention on including an initial
+constant in the list. Every walk ends in at most four tests.
+Only the last walk is checked for conditional bias. With
+probability $7/8$ that last walk fixes the value of the true
+function. This proves the acceptance bound.
+
+For the distance claim, fix the gate at $111$ in a proposed
+tree with at most $2^R$ leaves. Remove repeated queries. The
+mass of leaves beyond depth $2R$ in this restricted tree is
+at most $2^{-R}$, for integral $R$. At the other leaves at most
+$2R$ majority bits are known and the others remain independent
+and fair. By symmetry and the same binomial mass bound the
+conditional probability of one differs from $1/2$ by at most
+$(2R+1)/\sqrt{m-2R+1}$. Hence for $2R<m$ the original error is
+at least
+\[
+ \frac18(1-2^{-R})
+       \left(\frac12-\frac{2R+1}{\sqrt{m-2R+1}}\right).
+\]
+This tends to $1/16$ for $R$ growing as any positive constant
+times $\log^2 s$. For example, $s=2^{128}$ gives $r=133$ and
+$K=68096$. Even at $R=2^{20}r^2$ the lower bound exceeds
+$0.0624$, and the acceptance lower bound exceeds $0.874$.
+\end{proof}
+
+This is a claim about line 20 with the list supplied. An actual
+learning step could fail and reject on functions outside its
+promise. We make no inference about all such implementations.
+Instead we validate the tree as a whole on independent inputs.
+
+\subsection{Removing the dimension from the query count}
+We use a simple preliminary test and an independent compression.
+For background on testing by random partitions and on reductions
+for concise classes, see~\cite{blais,bsh}. Call a function of
+at most $s$ coordinates an $s$-junta.
+
+\begin{lemma}\label{lem:screen}
+Given membership access and $0<\eta<1$, a nonadaptive test with
+$\poly(s/\eta)$ queries accepts every $s$-junta surely and rejects
+with probability at least $0.95$ if the function has distance
+at least $\eta$ from all $s$-juntas. Its time is $n\poly(s/\eta)$.
+\end{lemma}
+\begin{proof}
+For this proof only, write $F=1-2f$ and sample a conceptual
+set $S$ with law $\widehat F(S)^2$. No Fourier sampling oracle
+is needed. For any set $I$ of at most $s$ coordinates the mass
+of $S\not\subseteq I$ is the mean conditional variance of $F$
+given the coordinates of $I$, by orthogonality. Rounding the
+conditional expectation to a sign has error at most this variance
+on average. Thus in the far case this mass is at least $\eta$.
+
+Take $b=\ceil{100(s+1)/\eta}$ independent conceptual samples,
+selecting one new coordinate whenever possible until $s+1$
+have been selected. The expected time to collect them is at
+most $(s+1)/\eta$ by the preceding observation. Markov's
+inequality gives failure probability at most $1/100$ by time $b$.
+Independently hash all coordinates uniformly and independently
+into $m$ buckets, with $m$ the least power of two at least
+$256(s+1)^2$. With probability at least $0.99$ the selected
+coordinates are separated, by the union bound. For a fixed
+partition give bucket $J$ weight $w_J=\Pr[S\cap J\ne\varnothing]$.
+With probability at least $0.99$ no sample meets a bucket of
+weight below $\alpha=1/(100mb)$, again by a union bound. Thus
+with probability at least $0.97$ over the partition alone there
+are more than $s$ buckets of weight at least $\alpha$.
+
+For the actual test resample the bits in each bucket independently
+at a uniform input. The disagreement probability of the two
+labels is $w_J/2$, by expanding their sign correlation in the
+Walsh basis. With $\ceil{2\ln(100m)/\alpha}$ trials per bucket,
+the chance of missing any bucket of weight at least $\alpha$
+is at most $0.01$. Reject if more than $s$ buckets ever show
+a disagreement. On an $s$-junta at most $s$ buckets can do so.
+All pairs can be chosen in advance.
+\end{proof}
+
+\begin{proof}[Proof of the testing assertion in Theorem~\ref{thm:algo}]
+Use Lemma~\ref{lem:screen} with $\eta=\epsilon/128$.
+Independently choose another hash $h$ to $m$ buckets with the
+same parameters and an independent uniform string $A$.
+Define the compressed oracle on $m$ bits by
+\[
+          f^*(y)=f\big((A_i\oplus y_{h(i)})_{i=1}^n\big).
+\]
+Train the program of Theorem~\ref{thm:algo} on $f^*$ with
+parameters $s,\epsilon$. Validate it against $f^*$ on a fresh
+set of $O(\epsilon^{-2})$ uniform inputs. Accept only if the
+preliminary test passes and empirical error is at most
+$\epsilon/4$. Take enough inputs for an additive error strictly
+less than $\epsilon/8$ with probability at least $0.99$ by
+Hoeffding's inequality. All points, including the validation
+inputs, are chosen independently of oracle answers. Use only
+training answers to construct the predictor.
+
+In the yes case there are at most $s-1$ relevant coordinates,
+and compression preserves the size bound by substituting
+variables and swapping edges. The preliminary test passes
+surely. The training and validation bounds give the claimed
+acceptance probability.
+
+In the far case the preliminary test suffices unless there
+exists a fixed $s$-junta $J$ within $\epsilon/128$ of $f$.
+The hash is injective on its relevant coordinates with
+probability at least $0.99$. Also
+$\EE_{h,A}\operatorname{dist}(f^*,J^*)\le\epsilon/128$
+since for every fixed $h,y$ the original input is uniform over
+$A$. Thus with probability at least $1-1/32$ this distance is
+at most $\epsilon/4$. If validation succeeds on its good event,
+the learned tree has distance less than $\epsilon/2$ from $f^*$
+and hence less than $3\epsilon/4$ from $J^*$. Fix the synthetic
+coordinates outside the image of the relevant set to a single
+assignment giving at most this average error to $J^*$. Upon
+undoing the signed renaming, we obtain a tree with at most $2^L$
+leaves at distance less than $3\epsilon/4+\epsilon/128$ from $f$,
+a contradiction. This argument uses only the depth bound off
+promise. The union of the stated exceptions has probability
+less than $1/3$. Since $m=O((s+1)^2)$, generating each original
+query costs $n\poly(s/\epsilon)$ time and the query count has
+no dimension dependence.
+\end{proof}
+
+\section{A lower bound for splitting by monomial counts}\label{sec:lower}
+
+How many input probes does the walk really need? We consider both
+the smallest eligible index and the rule that maximizes the number
+of occurrences. For the latter we allow approximation, changes of
+field and shift from node to node, and averaging of scores.
+
+For a Boolean restriction $u$ and a field $K$, translate the free
+bits by any \emph{Boolean} vector $a$. Throughout this section,
+translation means $x\mapsto x\oplus a$ on the cube, followed by
+multilinear expansion over $K$. Give each free index $i$ one point for
+each nonzero monomial of the resulting multilinear polynomial
+containing $i$. Call this score $C_i(u,a,K)$. No coefficient
+magnitudes are used. Consider two rules.
+\begin{enumerate}
+\item[(i)] Take the smallest index in at least a $1/d$ fraction
+of the nonconstant monomials, for $d\ge D$, with data indices
+ordered first as specified below.
+\item[(ii)] Fix $0<\beta\le1$. Take any index scoring at least
+$\beta$ times the maximum. Use any one of the scores above or a
+convex combination of such score vectors, with all choices made
+afresh at each node.
+\end{enumerate}
+Stopping and predicting is always permitted. These are rules on
+the true target. The lower bound will hold where the entire
+polynomial lies below the cutoff of the walk.
+
+\begin{theorem}\label{thm:counts}
+For all large $D$, there is a balanced depth-at-most-$D$ function on
+$O_\beta(D^2)$ bits such that under either rule all leaves at depth
+less than $c_\beta D^2$ are exactly balanced, for some $c_\beta>0$.
+Consequently a tree with uniform error $1/2-\gamma$, $\gamma>0$,
+has at least $2\gamma\,2^{c_\beta D^2}$ leaves and expected cost
+at least $2\gamma c_\beta D^2$. The same assertions hold for
+any fixed input order in (i) upon relabeling the example.
+\end{theorem}
+
+The proof uses two elementary properties of polynomial supports.
+First, for the data we need individual coordinates to occur often,
+uniformly under restrictions. Second, for the other coordinates
+we need the opposite property. For a polynomial $P$ let $|P|_0$
+count its nonzero monomials, including the constant if present.
+Products on disjoint variable sets multiply this count.
+
+\begin{lemma}\label{lem:six}
+Let $g$ be the indicator that the Hamming weight of a block is
+divisible by six. Over every field, after any restriction leaving
+$r\ge6$ free bits and any Boolean shift of these bits, each free
+index occurs in at least $2^{r-6}$ monomials.
+\end{lemma}
+\begin{proof}
+Regard the indicator of residue zero as a function $b$ on
+$\mathbb Z/6\mathbb Z$ with values in $K$. If $E$ shifts the
+argument by one, the coefficient of a subset is obtained by
+applying one difference $E^{\sigma}-1$ per member, for signs
+$\sigma\in\{-1,1\}$ determined by the translation, and evaluating
+at the base weight. No such product applied to $b$ is identically
+zero. Indeed the six shifts of $b$ are a basis, so this is
+multiplication in $K[z]/(z^6-1)$. Evaluate at a nontrivial sixth
+root of unity in an extension field. Such a root always exists
+since at least one of two and three is prime to the characteristic.
+
+Fix an index $i$ and reserve five other free bits. Take any
+subset of the unreserved bits containing $i$. Its differences
+give a nonzero function on the residues. If every extension by a
+subset of the five reserved bits gave a zero coefficient, then
+multilinear inversion would make this function vanish at the base
+weight plus every signed subset sum of those five bits. These
+sums include six consecutive integers. Each of the $2^{r-6}$
+choices therefore gives at least one distinct monomial.
+\end{proof}
+
+\begin{lemma}\label{lem:control}
+For each $\theta>0$ there is a balanced Boolean function $v$ on
+a constant number $B=B(\theta)$ of bits such that for every
+Boolean shift and field, in each of
+\[
+                 v,\qquad 1-v,\qquad 1-2v
+\]
+every index occurs in at most a $\theta$ fraction of all nonzero
+monomials.
+\end{lemma}
+\begin{proof}
+Take $h$ players. Each unordered pair plays a match decided by
+the parity of a private block of $h$ fair bits. If a player wins
+all its matches, output the parity $p_i$ of an additional private
+block of $h$ bits for that player. Otherwise output a separate
+fair bit $z$. This is balanced by conditioning on the matches.
+With $J_i$ the product of the win indicators, the polynomial is
+\[
+                      v=z+\sum_{i=1}^h J_i(p_i-z).
+\]
+This identity also holds after any translation, with the factors
+translated individually.
+
+Write $b=h$ in characteristic two and $b=2^h-1$ otherwise. A parity
+or its complement has exactly $b$ nonconstant terms in any shift.
+In odd or zero characteristic this follows by expanding
+$(1-\prod_j(1-2x_j))/2$, and in characteristic two by linearity.
+Each $J_i$ therefore has between $b^{h-1}$ and $(b+1)^{h-1}$
+terms. The terms involving the private output block for $i$
+survive without cancellation and supply at least $b^h$ terms
+per player. Each of the three polynomials has at least $hb^h$
+terms, except for $1-2v=1$ in characteristic two, which has
+zero occurrences for every index. A match index occurs in at
+most $2(b+1)^{h-1}(b+2)$ terms, since it occurs in only two
+summands and the translated $p_i-z$ has at most $b+2$ terms. A private output index occurs in
+at most $(b+1)^h$ terms. The default bit occurs in at most
+$1+h(b+1)^{h-1}$ terms. After division by $hb^h$ all ratios
+are $O(1/h)$ since $b\ge h$. In fact $h\ge\max\{2,12/\theta\}$ suffices, using
+$(1+1/b)^{h-1}\le e<3$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:counts}]
+Choose $\theta=\beta/1024$ and take $B$ from
+Lemma~\ref{lem:control}. Put $M=\floor{D/(68B)}$ and
+$L=64BM$. Arrange a second tournament, on $M$ players, now
+using one private copy of $v$ per match. Write $E_i$ for the
+indicator that player $i$ wins every match. Use an additional
+private copy $v_i$ for each player and a fair fallback bit $z$.
+The data variables come first in the ordering and consist of
+$M$ disjoint blocks of $L$ bits, with functions $g_i$ as in
+Lemma~\ref{lem:six}. All other bits are called control bits.
+The output on a win by $i$ is $v_i\oplus g_i$ and otherwise
+it is $z$. In particular, even after fixing arbitrary data,
+the function is balanced. Its polynomial is
+\begin{equation}\label{eq:outer}
+                z+\sum_{i=1}^M E_i\big(v_i-z+(1-2v_i)g_i\big).
+\end{equation}
+A winner, when one exists, can be found by $M-1$ elimination
+matches followed by at most $M-1$ verification matches, as a
+loss rules out a player. Thus the ordinary depth is at most
+$2B(M-1)+L+B+1\le D$. The dimension is $O_\beta(D^2)$.
+
+Fix fewer than $ML/2$ data bits and no control bits. Call a
+block large if at least six data bits remain. For a large
+block let $W_i$ count the terms in \eqref{eq:outer} involving
+its data bits, and put $W_i=0$ for the other blocks. Write $U$
+for the count of all remaining terms. For any shift and field,
+the counted terms of block $i$ are a disjoint product of the
+terms of $E_i$, of $1-2v_i$, and of the nonconstant part of
+$g_i$, with no cancellation against other summands. Thus every
+free data bit in a large block scores at least $W_i/64$.
+Every control bit occurs in the counted terms of at most two
+blocks, say $i,j$, and scores at most
+\begin{equation}\label{eq:small-control}
+                    \theta(W_i+W_j)+U,
+\end{equation}
+using zero for absent blocks. The relevant pair is fixed
+independently of shift and field.
+
+One fixed block $k$ has at least $L/2$ free bits. Thus
+$W_k\ge 2^{L/2-6}$. For $U$, each player's remaining contribution
+uses at most $BM+6$ bits, including a possible default bit and
+at most five data bits. Hence
+\[
+                  U\le 1+M2^{BM+6}=o(W_k).
+\]
+All the inequalities just used persist under common averaging
+over shifts and fields. With $W=\max_i W_i$ after any such
+averaging, each control thus scores strictly below
+$\beta W/64$ for large $D$. This proves that (ii) must continue
+with data whenever it continues. For (i), the total nonconstant
+count is at most $(M+1)W$, so a data bit is eligible since
+$64(M+1)\le D$. It comes before the controls.
+
+Induction now shows that every leaf at depth less than $ML/2$
+is balanced. Such leaves contribute no advantage. At least
+$2\gamma$ of the input mass must reach depth $ML/2$ and each
+leaf there or deeper has mass at most $2^{-ML/2}$. This proves
+both bounds.
+\end{proof}
+
+In particular take $s=2^D$ and $d$ as in
+\eqref{eq:walk-budget}. Since $d>D$, every nonconstant term
+is marked throughout any walk on an exact table. The lower bound
+applies at every shift, including a shift selected after seeing
+the entire function. This obstruction is specific to the choice of
+splits. An ordinary tree of depth $D$ computes the target.
+For an ambient dimension $n$, taking a smaller construction of
+scale $\min\{D,c'_\beta\sqrt n\}$ and adding unused bits gives
+the same lower bound with $\min\{n,D^2\}$ in place of $D^2$,
+when this minimum is sufficiently large.
+
+\begin{thebibliography}{99}
+\bibitem{blais}
+E.~Blais, \emph{Improved bounds for testing juntas}, APPROX/RANDOM
+2008, Lecture Notes in Comput. Sci. \textbf{5171}, 317--330.
+\href{https://doi.org/10.1007/978-3-540-85363-3_26}{\texttt{10.1007/978-3-540-85363-3\_26}}.
+
+\bibitem{blqt}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Open problem: Properly learning decision trees in polynomial time?}
+\href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{COLT 2022,
+PMLR \textbf{178}}, 5619--5623.
+
+\bibitem{topdown}
+G.~Blanc, J.~Lange and L.-Y.~Tan, \emph{Top-down induction of
+decision trees: Rigorous guarantees and inherent limitations},
+ITCS 2020, LIPIcs \textbf{151}, 44:1--44:44.
+\doi{10.4230/LIPIcs.ITCS.2020.44}.
+
+\bibitem{blt}
+G.~Blanc, J.~Lange and L.-Y.~Tan, \emph{Reconstructing decision
+trees}, ICALP 2022, LIPIcs \textbf{229}, 24:1--24:17.
+\doi{10.4230/LIPIcs.ICALP.2022.24}.
+
+\bibitem{bsh}
+N.~H.~Bshouty, \emph{Almost optimal testers for concise
+representations}, APPROX/RANDOM 2020, LIPIcs \textbf{176}, 5:1--5:20.
+\doi{10.4230/LIPIcs.APPROX/RANDOM.2020.5}.
+
+\bibitem{bhfull}
+N.~H.~Bshouty and C.~A.~Haddad-Zaknoon, \emph{On learning and
+testing decision tree}, preprint (2021). \arx{2108.04587v1}.
+
+\bibitem{bh}
+N.~H.~Bshouty and C.~A.~Haddad-Zaknoon, \emph{On testing
+decision tree}, STACS 2022, LIPIcs \textbf{219}, 17:1--17:16.
+\doi{10.4230/LIPIcs.STACS.2022.17}.
+
+\bibitem{bm}
+N.~H.~Bshouty and Y.~Mansour, \emph{Simple learning algorithms
+for decision trees and multivariate polynomials}, SIAM J. Comput.
+\textbf{31} (2002), 1909--1925. \doi{10.1137/S009753979732058X}.
+
+\bibitem{ci}
+M.~Cheraghchi and P.~Indyk, \emph{Nearly optimal deterministic
+algorithm for sparse Walsh--Hadamard transform}, preprint (2015).
+\arx{1504.07648}.
+
+\bibitem{cl}
+M.~Cheraghchi and J.~Lyu, \emph{A nonadaptive sparse Fourier
+transform in every dimension}, preprint (2026). \arx{2611.25334v1}.
+
+\bibitem{km}
+E.~Kushilevitz and Y.~Mansour, \emph{Learning decision trees
+using the Fourier spectrum}, SIAM J. Comput. \textbf{22} (1993),
+1331--1348. \doi{10.1137/0222080}.
+
+\bibitem{spright}
+X.~Li, J.~K.~Bradley, S.~Pawar and K.~Ramchandran,
+\emph{SPRIGHT: A fast and robust framework for sparse
+Walsh--Hadamard transform}, preprint (2015). \arx{1508.06336}.
+
+\bibitem{lucas}
+R.~Me\v{s}trovi\'c, \emph{Lucas' theorem: Its generalizations,
+extensions and applications (1878--2014)}, preprint (2014).
+\arx{1409.3820}.
+
+\bibitem{wang}
+M.~Wang, \emph{The cost of returning a decision tree under the
+uniform distribution},
+\href{https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf}{preprint},
+15 December 2026 revision.
+\end{thebibliography}
+\end{document}
