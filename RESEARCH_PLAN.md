@@ -45,7 +45,7 @@ The index covers 41 numbered questions and four unnumbered questions. [20 · Res
 | [37](#m37) | Even-cycle decompositions of triangle-free 4-regular graphs | — |
 | [38](#m38) | Rank-one 6×6 matrix recovery with 19 measurements | [Verified prior resolution · yes](problems/38-rank-one-recovery/) |
 | [39](#m39) | Birch–Swinnerton-Dyer rank conjecture | — |
-| [40](#m40) | Shannon capacity of the seven-cycle | [Partial · stronger lower bound](problems/40-shannon-capacity-c7/) |
+| [40](#m40) | Shannon capacity of the seven-cycle | [Paused · strict lower bound](problems/40-shannon-capacity-c7/) |
 | [41](#m41) | Length-333 Legendre pairs | — |
 | [42](#m42) | Ten Layers — optimal sorting depth on 18 inputs | — |
 
@@ -669,10 +669,10 @@ Here $\alpha$ is the largest size of an independent set. In the strong power two
 
 **Bounds checked 20 December 2026.** [Itty, Rosin, Carstensen and Reichman, v2](https://arxiv.org/abs/2607.21517v2) give 134,753 words of length 10. [Buys, Polak and Zuiddam](https://arxiv.org/abs/2607.29681) and [Tandon](https://arxiv.org/abs/2608.30273) give stronger product constructions. [Lovász’s theta bound](https://doi.org/10.1109/TIT.1979.1055985) gives $\Theta(C_7)\le 7\cos(\pi/7)/(1+\cos(\pi/7))\approx3.3176672074$ across all powers.
 
-**Partial result.** The [matching paper](problems/40-shannon-capacity-c7/matching/main.pdf) and [self-contained source bundle](problems/40-shannon-capacity-c7/matching/arxiv.tar.gz) prove
+**Partial result, investigation paused.** The [matching paper](problems/40-shannon-capacity-c7/matching/main.pdf) and [self-contained source bundle](problems/40-shannon-capacity-c7/matching/arxiv.tar.gz) prove
 
 ```math
-3.258852129544913 < \Theta(C_7) \le \vartheta(C_7).
+3.258852129545237 < \Theta(C_7) \le \vartheta(C_7).
 ```
 
 [Mira’s marked construction](https://github.com/Mira-Cult/math/tree/44be71fb362c08654b3280fdbece605ba0db4583/notes/combinatorics/shannon-capacity) gives $3.258849407268533348890148094957$. The [stationary construction](problems/40-shannon-capacity-c7/marks/) uses first marks and reaches $3.258850165564$. Matching second marks after a delay, scheduling requests by physical slot and using two pools per width gave [the preceding threshold](https://github.com/nazeeh111/open-mathematics/tree/7681ab9a0fd9be6d22d02e5e2c314e0019016aba/problems/40-shannon-capacity-c7/matching) of $3.258850451860$.
@@ -693,7 +693,13 @@ The [two-sided construction](problems/40-shannon-capacity-c7/matching/) reached 
 
 [Theorem 12.1](problems/40-shannon-capacity-c7/matching/recombined.tex) gives $\Theta(C_7)>3.258852129543642$. Refitting the two conditional distributions with [Pulikkoonattu’s new products](problems/40-shannon-capacity-c7/audit/pulikkoonattu.md) gives $3.258852129259142$. In the [recombined plan](problems/40-shannon-capacity-c7/matching/recombined-plan.json), two unions change and 21 further nodes supply new output choices. The gain over Pulikkoonattu’s second threshold is $0.00000000376677637$. The [direct expansion](problems/40-shannon-capacity-c7/audit/partition.py) and the [multiplicity calculation](problems/40-shannon-capacity-c7/audit/multiplicity.py) agree on the 701 retained masses and 61,688 demand cells. Of the 35,989,286 alternatives, 2,423,234 use a type repeatedly.
 
-[Theorem 13.1](problems/40-shannon-capacity-c7/matching/biased.tex) gives **$\Theta(C_7)>3.258852129544913$**. The [phase probability and eleven menus](problems/40-shannon-capacity-c7/matching/biased-plan.json) change together. The [independent checks](problems/40-shannon-capacity-c7/matching/README.md#unequal-probabilities) give identical retained tables for all 790 signatures and 88 types. Of 32,098,880 alternatives, 1,769,912 use at least one type repeatedly. The [table theorem and price formula](problems/40-shannon-capacity-c7/matching/profiles.tex) show that 89 deterministic tables suffice for the asymptotic test on these local data. The finite comparison keeps the original distribution. The gain over Pulikkoonattu’s second threshold is $0.00000000376804737$. The [formal length argument](problems/40-shannon-capacity-c7/lean/ExactLength.lean) derives the finite dimension and cardinality under local and counting hypotheses. The improvement over Mira’s threshold is $0.000002722276379651109851905043$. The [December comparisons](problems/40-shannon-capacity-c7/README.md#december-comparisons) include Wright and both versions from Tiruviluamala. The new threshold exceeds the second version by $0.0000027214298894$. The interval up to Lovász’s ceiling has width less than $0.058815077849182392733208298072381372$. The exact value remains open.
+[Theorem 13.1](problems/40-shannon-capacity-c7/matching/biased.tex) gives $\Theta(C_7)>3.258852129544913$. The [phase probability and eleven menus](problems/40-shannon-capacity-c7/matching/biased-plan.json) change together. The [independent checks](problems/40-shannon-capacity-c7/matching/README.md#unequal-probabilities) give identical retained tables for all 790 signatures and 88 types. Of 32,098,880 alternatives, 1,769,912 use at least one type repeatedly. The [table theorem and price formula](problems/40-shannon-capacity-c7/matching/profiles.tex) show that 89 deterministic tables suffice for the asymptotic test on these local data. The finite comparison keeps the original distribution.
+
+[Theorem 15.1](problems/40-shannon-capacity-c7/matching/mixture.tex) proves **$\Theta(C_7)>3.258852129545237$**. Retaining all menus and selecting one of four phases per main copy raises the threshold by $0.000000000000324$. The [checks](problems/40-shannon-capacity-c7/matching/README.md#four-phases) cover 39,837,111 alternatives and 88 exact balances. A [separate reconstruction](problems/40-shannon-capacity-c7/audit/four_phases.py) recovers all 800 retained masses and 70,400 demand entries. The proof assigns the first $\lfloor t^d\rfloor+1$ words in lexicographic order at the finite length of equations (7) and (13). At the first unequal choice every continuation preserves a separating coordinate. For each earlier size $K$ at length $e$ the proof compares $M^e>K^d$.
+
+The improvement over [Pulikkoonattu’s second threshold](problems/40-shannon-capacity-c7/audit/pulikkoonattu.md) is $0.00000000376837137$. The increase over Mira is $0.000002722276703651109851905043$ and over [Tiruviluamala’s revised threshold](problems/40-shannon-capacity-c7/README.md#december-comparisons) it is $0.0000027214302134$. [Section 16](problems/40-shannon-capacity-c7/matching/phasecost.tex) shows that the support of $m$ independent copies of the unconditioned instruction law requires $4^m$ product components across the two sides. The approximate rate lies between $1.954491835$ and $1.954491838$ bits per copy. This result concerns that law alone.
+
+The [Lean 4 replay](problems/40-shannon-capacity-c7/lean/Matching.md#four-phases) proves 915 arithmetic statements without axioms from the retained table and 25 further statements through the specified dimension. The physical interpretation, local comparisons, schedule and assignment count are hypotheses of the final implication. The [investigation is paused](problems/40-shannon-capacity-c7/PAUSED.md). The gap to Lovász’s upper bound is below $0.058815077848858392733208298072381372$. The exact value is open.
 
 **Recursive inertia bounds.** The [matrix pencil theorem](problems/40-shannon-capacity-c7/pencils/main.pdf) determines the optimal rate with a fixed leading matrix and arbitrary hollow increments. It gives $a+1$ for $C_{2a+1}$ with $a\ge2$ and $(2a+1)/2$ over all fixed block sizes. Theorem 1.3 permits a different matrix at each position and terminal length under a uniform normalized norm bound. For single letters on odd cycles with unit diagonal, even this norm restriction can be removed. Both rates exceed the Lovász number for $C_7$. The [proof and examples](problems/40-shannon-capacity-c7/pencils/) leave the unrestricted inertia bound open.
 
@@ -727,7 +733,7 @@ The [paper](problems/40-shannon-capacity-c7/paper/main.pdf) and [source archive]
 
 **Fourth power.** The [rank rigidity theorem](problems/40-shannon-capacity-c7/rigidity/main.pdf) confines the Haemers minrank of $C_7^{\boxtimes 4}$ to $[175,189]$ over every field. This sharpens the iterated rank lower estimate of $172$. The fourth minrank and the capacity are both undetermined. [Source archive with the covering check](problems/40-shannon-capacity-c7/rigidity/arxiv.tar.gz).
 
-**Remaining question.** A code of size $L$ in $d$ coordinates improves this rate precisely if $L^{700}>M^d$. A better ceiling must cover every positive power. Matching bounds would determine the capacity.
+**Remaining question.** Write $M_{24},d_{24}$ for the size and dimension in Theorem 15.1. A code of size $L$ in $j$ coordinates beats this witness precisely if $L^{d_{24}}>M_{24}^j$. A better ceiling must cover every positive power. Matching bounds would determine the capacity.
 
 <a id="m41"></a>
 

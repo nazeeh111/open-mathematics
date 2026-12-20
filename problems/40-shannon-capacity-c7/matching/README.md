@@ -2,7 +2,7 @@
 
 [Paper](main.pdf) · [LaTeX](main.tex) · [Source archive with inputs and checkers](arxiv.tar.gz) · [Credits](NOTICE.md)
 
-**$\Theta(C_7)>3.258852129544913$**. In the [stationary construction](../marks/) a child writes parts of its codewords into reserved positions at its parent. The [first matching construction](https://github.com/nazeeh111/open-mathematics/tree/2dbc72fe72f431d347897fce7f77af1ce68d4137/problems/40-shannon-capacity-c7/matching) lets the children use first marks in one batch and second marks in the preceding batch. This delay ensures that the location of the second mark can be compared after the first words agree.
+**$\Theta(C_7)>3.258852129545237$**. In the [stationary construction](../marks/) a child writes parts of its codewords into reserved positions at its parent. The [first matching construction](https://github.com/nazeeh111/open-mathematics/tree/2dbc72fe72f431d347897fce7f77af1ce68d4137/problems/40-shannon-capacity-c7/matching) lets the children use first marks in one batch and second marks in the preceding batch. This delay ensures that the location of the second mark can be compared after the first words agree.
 
 Here a block can offer places to its children while using places at its parent. An instruction at a mark either selects a pool for an offered place or requests a joint word. Parts of that word can occupy private intervals in the requesting copy. The [separation proof](construction.tex) explains why assignments with opposite roles must use a common code in common physical positions. The [counting proof](count.tex) includes the 300 letters of the two blocks and the 1,350 letters reserved for private entries. The [internal construction](reassign.tex) adds 450 more private letters inside two local codes. Every copy, including a root or an extra copy, then has 2,100 coordinates. Unused letters in the private intervals are free.
 
@@ -34,9 +34,10 @@ Here a block can offer places to its children while using places at its parent. 
 | [One common bit per copy](phased-plan.json) | 2–7 | 88 | 701 | 3.258852128230299 |
 | [Common bit with Pulikkoonattu’s products](augmented-plan.json) | 2–7 | 88 | 701 | 3.258852129259142 |
 | [Recombined products](recombined-plan.json) | 2–7 | 88 | 701 | 3.258852129543642 |
-| [Unequal phase probabilities](biased-plan.json) | 2–7 | 88 | 790 | **3.258852129544913** |
+| [Unequal phase probabilities](biased-plan.json) | 2–7 | 88 | 790 | 3.258852129544913 |
+| [Four phases](mixture-plan.json) | 2–7 | 88 | 800 | **3.258852129545237** |
 
-The [finite parameters](count.tex) determine a length $d$ and a code of size $M=\lfloor 3.258852129544913^d\rfloor+1$ in Theorem 13.1, using the [final totals](biased-totals.json) in equations (7) and (13). The [integer comparisons](integer.tex) give $M^e>K^d$ against the preceding witnesses, the finite realization of Mira’s threshold in [the stationary paper](../marks/main.pdf), the [18 earlier counts](../marks/comparisons.json) and [Liu's count](../data/liu.json) at length 700. Section 12 also compares both [certificates of Pulikkoonattu](../audit/pulikkoonattu.md). Section 15 compares the [three December refinements](../README.md#december-comparisons) of Mira’s construction by the same integer test. The witness at length $d$ is implicit. These calculations prove a strict capacity lower bound. The all-powers upper bound remains Lovász’s.
+The [finite parameters](count.tex) determine a length $d$ and a code of size $M=\lfloor 3.258852129545237^d\rfloor+1$ in Theorem 15.1, using the [final totals](mixture-totals.json) in equations (7) and (13). The [integer comparisons](integer.tex) give $M^e>K^d$ against the preceding witnesses, the finite realization of Mira’s threshold in [the stationary paper](../marks/main.pdf), the [18 earlier counts](../marks/comparisons.json) and [Liu's count](../data/liu.json) at length 700. Section 12 also compares both [certificates of Pulikkoonattu](../audit/pulikkoonattu.md). Section 17 compares the [three December refinements](../README.md#december-comparisons) of Mira’s construction by the same integer test. The witness at length $d$ is implicit. These calculations prove a strict capacity lower bound. The all-powers upper bound remains Lovász’s.
 
 ## Verification
 
@@ -91,17 +92,31 @@ python3 -IB audit/table_examples.py
 python3 -IB audit/partition.py --biased --checkpoint biased.state
 ```
 
-### Four phases under test
+### Four phases
 
-The [four-phase plan](mixture-plan.json) keeps every instruction of [Theorem 13.1](biased.tex). Its threshold is $3.258852129545237$. The integer test and the separate polynomial calculation agree on all 800 gains and 88 balances. The [90 decreases](mixture-cuts.json) include adjustments in two rare types. In each case the available class is checked explicitly. The current [paper](main.pdf) gives the two-phase result. The four-phase data are a numerical checkpoint pending the separate direct traversal and written proof.
+**[Theorem 15.1](mixture.tex)** proves $\Theta(C_7)>3.258852129545237$. The increase over Theorem 13.1 is $0.000000000000324$. The [four-phase plan](mixture-plan.json) keeps all its physical codes, addresses and menus. A single phase is chosen per main copy. Conditional on that phase, each address draws an independent instruction. The four phase weights have numerators $331730466397045,178625356372334,200669880905659,288974296324962$ over $10^{15}$. Unused addresses sum out. Even for no tests, the phase probability enters once. At a fixed schedule two accepted proposals cannot disagree about the phase.
+
+There are 526, 527, 634 and 567 positive supply signatures by phase, with 800 in their union. Before the [90 reductions](mixture-cuts.json), demand exceeds supply at types 27, 29, 35 and 85 only. The smallest integer part of the available mass divided by the required reduction is $1832612318748$. The class has supply $[29]$ and demand $[6,29]$. After reduction all 88 types balance. The least floor in (19) is $116749991390117148889256$ at $((2,Q),(4,P))$. Counting each repeated request once breaks 24 balances and replacing pool frequencies by width frequencies fails 493 gain tests.
+
+Use Python 3.11 or later in the problem directory or the extracted `anc` directory. All inputs for the lower bound are included. The literal traversal saves a checkpoint after each product. Use fresh output names, and reuse the traversal command after an interruption.
 
 ```sh
+mkdir -p .work
 python3 -IB matching/partition.py --mixture --derive
-python3 -IB audit/multiplicity.py --mixture
-python3 -IB audit/partition.py --mixture --checkpoint mixture.state
+python3 -IB audit/multiplicity.py --mixture --rows .work/polynomial.json
+python3 -IB audit/partition.py --mixture --checkpoint .work/mixture.state --rows .work/literal.json
+cmp .work/polynomial.json .work/literal.json
+python3 -IB audit/four_phases.py --rows .work/literal.json
+python3 -IB audit/phase_cost.py
 ```
 
-### Comparing all ten split-pool plans
+The [reviewer's reconstruction](../audit/four_phases.py) also runs without `--rows`. It imports no project modules. It checks the 223-node graph and 103 physical lists, verifies all 12,875,466 required comparisons per side, and rebuilds the table of 800 retained masses and 70,400 demands. The full table occupies 16,326,944 bytes. Solving (7) by a geometric sum gives the length $d_{24}$ modulo $1000000007$ and $1000000009$ as $350343799$ and $741739541$. These residues check the length calculation. The proof uses the integer recurrence itself.
+
+**[Proposition 16.1 and Theorem 16.2](phasecost.tex)** concern the law $P$ of all instructions on the two sides before agreement tests, with the phase omitted. Matching the support of $m$ independent copies requires exactly $4^m$ product components. For one copy a mixture of three is at total variation distance greater than $1/24$. With error tending to zero the asymptotic rate lies strictly between $1.954491835$ and $1.954491838$ bits per copy. The [probability checks](../audit/phase_cost.py) and the independent reconstruction certify the event matrix, erasure probabilities and entropy bounds. A different instruction law may still give as high a capacity bound with fewer choices.
+
+The [Lean 4 replay](../lean/Matching.md#four-phases) starts from the retained entries. The written proof supplies their physical meaning and the counting and routing hypotheses.
+
+### Comparing all eleven split-pool plans
 
 Use Python 3.11 or later from the parent problem directory or the extracted `anc` directory. These commands require no network or numerical optimizer.
 
@@ -111,7 +126,7 @@ python3 -IB audit/partition.py --shared
 python3 -IB audit/multiplicity.py --shared
 ```
 
-Use `--phased`, `--augmented`, `--recombined` and `--biased` for the four plans with a common bit. Replace `--shared` by `--refined` to check the preceding 44-pool plan. Use `--reroute`, `--refit` or `--consolidated` for the three 35-pool plans. Omit the flag to reproduce the 38-pool plan. The [first program](partition.py) checks the input arrays and all row witnesses. It recomputes the reductions in integer mass. The [second program](../audit/partition.py) reconstructs the local words and visits each alternative individually. The [third](../audit/multiplicity.py) imports no project code. It checks physical separation by intersections of binary cubes, evaluates polynomials for the multiplicities of parent types and checks the length by two recurrences. It includes tests of incorrect pool indices, role frequencies and multiplicities.
+Use `--mixture` for the four-phase plan. Use `--phased`, `--augmented`, `--recombined` and `--biased` for the four plans with a common bit. Replace `--shared` by `--refined` to check the preceding 44-pool plan. Use `--reroute`, `--refit` or `--consolidated` for the three 35-pool plans. Omit the flag to reproduce the 38-pool plan. The [first program](partition.py) checks the input arrays and all row witnesses. It recomputes the reductions in integer mass. The [second program](../audit/partition.py) reconstructs the local words and visits each alternative individually. The [third](../audit/multiplicity.py) imports no project code. It checks physical separation by intersections of binary cubes, evaluates polynomials for the multiplicities of parent types and checks the length by two recurrences. It includes tests of incorrect pool indices, role frequencies and multiplicities.
 
 | Plan | Types | Signatures | Alternatives | With repeated parent types | Minimum floor of $10^{35}$ times the excess in (19) |
 |---|---:|---:|---:|---:|---:|
@@ -125,6 +140,7 @@ Use `--phased`, `--augmented`, `--recombined` and `--biased` for the four plans 
 | [Augmented](augmented-totals.json) | 88 | 701 | 35,989,286 | 2,423,234 | 138276285823339219984317 |
 | [Recombined](recombined-totals.json) | 88 | 701 | 35,989,286 | 2,423,234 | 144857569520821728459162 |
 | [Unequal probabilities](biased-totals.json) | 88 | 790 | 32,098,880 | 1,769,912 | 104386731676754496824231 |
+| [Four phases](mixture-totals.json) | 88 | 800 | 39,837,111 | 1,918,092 | 116749991390117148889256 |
 
 The [78 decreases](partition-cuts.json) and [70 decreases](consolidated-cuts.json) are taken from classes of alternatives with a fixed ordered supply and a fixed multiset of requests. They lower the estimated weights while leaving all words in each chosen class available. In the second plan each correction acts on a single balance. The [proof](partition.tex) shows why the corrections are feasible and how the integer frequencies determine the tree. With $Z=Y Z_0$ the final normalizers have 4,556 and 4,373 bits. The retained tables have SHA-256 digests `f8f734217dfd831a7fb29626916ca9b69b17a28bdd9d51581726cf5bc95c2ffe` and `8141ac95bd34f2cebe558b0dd4992a9197ecc2836b3477b1c94f23d4121b562f` in the `--rows` output of the direct enumeration.
 
@@ -148,6 +164,7 @@ The following are SHA-256 digests of the retained tables from `--rows`. Each tab
 | `--augmented` | 5,308 | `ddbcc7e82a812d7a7f69e172c0182a6a98968b3edad434c0e849c4c29706d810` |
 | `--recombined` | 5,432 | `74c016b62b7aafe606be97254113fce8349c8d91900eb0897e5005c02c908180` |
 | `--biased` | 5,563 | `6c7b24ce286f91eb6f8800d06e6d7db767266c3ee58d57725802ca16988642df` |
+| `--mixture` | 5,438 | `215bdb2802822f27422eeed4b717ba7a159d56d3f641ba763b5be1c52cca7548` |
 
 A check suggested by the second independent Codex review uses left rows 799 and 1036, numbered from zero. Both rows have first tag $(0,0,Q)$ and opposite second roles at slot 1. In the first plan both supplies use policy 0 in pool 27. In the second, policy 0 gives pool 25 or 10 and policy 42 gives pool 10. Thus row 1036 realizes the minimizing signature $((27,Q),(27,Q))$ in the first plan and can realize $((10,Q),(10,Q))$ in the second. The first instruction must be shared when comparing the two rows.
 
@@ -226,6 +243,15 @@ The repository also supplies a [table-only replay](../audit/two_sides.py) and [s
 The [Lean 4 replay](../lean/Matching.md) starts from the expanded sums. It covers [354 arithmetic statements](../lean/offers-audit.json) for the second certificate of Theorem 10.3, [358](../lean/tuned-audit.json) for Corollary 6.2 and [392](../lean/both-audit.json) for the first two-sided schedule, all without axiom dependencies. [Local proofs](../lean/products-contacts.json) cover the new product trees and role counts. [Coupled.lean](../lean/Coupled.lean) proves separation in the two slots under a common placement. [Alignment.lean](../lean/Alignment.lean) proves the delayed comparison argument under local hypotheses. [Pool.lean](../lean/Pool.lean) and [Multinomial.lean](../lean/Multinomial.lean) verify the matching probability, cancellation and type bounds. [BatchTable.lean](../lean/BatchTable.lean) gives the interior batch estimate for all refinements of the checked sums. The [concrete replays](../lean/Matching.md#an-interior-batch-at-the-certified-prices) include both plans of Theorem 10.1 and both of Theorem 10.3. The [endpoint bounds and weighted average](../lean/Matching.md#leaves-spare-places-and-the-average-over-schedules) give the code at the stated length from the aggregate count. [ExactLength.lean](../lean/ExactLength.lean) now derives the tree size and number of batches from the table and height. [Phases.lean](../lean/Phases.lean) checks the probability and uniqueness of a proposed phase for one copy, including copies with no instruction tests. The paper proves the local hypotheses and the count for the concrete schedules.
 
 ## Search
+
+The [four-phase search](mixture_search.py) starts with the [unequal two-phase plan](biased-plan.json), splits each phase and fits the resulting conditional probabilities. For reproducibility, the saved search used NumPy and SciPy, with one numerical thread. Running the two commands in sequence reproduced the certified plan byte for byte. A repeated invocation verifies the receipt against the saved file. Verification above uses no optimizer.
+
+```sh
+export OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1
+python3 -B matching/mixture_search.py .work/four --steps 4
+python3 -B matching/mixture_search.py .work/four --steps 18 --emit
+cmp .work/four/phase4-18.json matching/mixture-plan.json
+```
 
 The [search for unequal phase probabilities](lottery_search.py) starts with [the recombined products](recombined-plan.json). The first fit moves the probability of a phase together with the probabilities of its instructions. The second fits an enlarged set of menus. It keeps 23 of the 28 additional instructions on the short list. The list is a search input. Neither optimality nor an exhaustive search is needed for the integer proof.
 

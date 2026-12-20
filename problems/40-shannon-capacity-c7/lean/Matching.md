@@ -1,6 +1,6 @@
 # Formal checks for the matching construction
 
-The [paper](../matching/main.pdf) proves $\Theta(C_7)>3.258852129544913$. Its first two-sided schedule gives $3.258851288707$. The preceding [two-pool version](https://github.com/nazeeh111/open-mathematics/tree/7681ab9a0fd9be6d22d02e5e2c314e0019016aba/problems/40-shannon-capacity-c7/matching) gave $3.258850451860$. There are separate Lean 4 results for the final integer test, for alignment subject to local hypotheses, for counting permutations and types and for conversion of a separated partial code to an ordinary code. The construction of the scheduled partial code is proved in the paper and has no end-to-end Lean proof.
+The [paper](../matching/main.pdf) proves $\Theta(C_7)>3.258852129545237$. Its first two-sided schedule gives $3.258851288707$. The preceding [two-pool version](https://github.com/nazeeh111/open-mathematics/tree/7681ab9a0fd9be6d22d02e5e2c314e0019016aba/problems/40-shannon-capacity-c7/matching) gave $3.258850451860$. There are separate Lean 4 results for the final integer test, for alignment subject to local hypotheses, for counting permutations and types and for conversion of a separated partial code to an ordinary code. The construction of the scheduled partial code is proved in the paper and has no end-to-end Lean proof.
 
 ## Two-sided schedules
 
@@ -273,3 +273,34 @@ The example uses the same Lean build as the report. A different platform can cha
 [WeightedPhase.lean](WeightedPhase.lean) proves the exact finite mixture identity for any finite list of phases with integer weights. In the two-phase application, summing over complete arrays gives the number of tickets of the proposed phase times the product of its conditional counts. Unused addresses contribute their full mass. With no addresses the count is exactly the phase weight. Two passing observations of one schedule agree on the phase. The rounding lemma charges the phase weight once.
 
 For [the unequal probabilities](../matching/biased-plan.json) the two ticket counts sum to $10^{15}$. In the example of policies 55 and 87 the offer of pool 32 and the first request are individually possible. The proof `incompatible` computes zero joint mass from the two menus, after collecting all other requests into one outcome. Identification of these menus with the input data is checked separately. The module passed kernel replay with dependencies contained in `propext` and `Quot.sound`. Use the loop above with `Phases WeightedPhase` to repeat the check.
+
+## Four phases
+
+[FourPhases.lean](FourPhases.lean) specializes the common phase identity to the exact four probabilities in [Theorem 15.1](../matching/mixture.tex). For any finite list of addresses, `count` gives the phase tickets times the product of conditional counts and `normalization` gives $10^{15}D^k$ for $k$ menus of mass $D$. The file proves the empty case, agreement on the proposed phase, and the rounding inequality. The entries of four actual menus give the millionth floors and exact support of the $4\times4$ event matrix in [Proposition 16.1](../matching/phasecost.tex). The [library check](confirm_library.py) compares the literal weights and menus with the plan at policies 3, 12, 87 and 92. It builds the 30 dependencies and entry modules of `ExactLength` and `FourPhases`, checks the imports and replays each module with `leanchecker`. All nine printed statements in `FourPhases` use at most `propext` and `Quot.sound`. Identifying the physical addresses, tensoring the support argument and proving the asymptotic information estimate are separate steps in the manuscript and [numerical checks](../audit/phase_cost.py).
+
+For the retained table, the [four-phase report](mixture-audit.json) records 915 arithmetic statements with no axiom dependencies. There are 800 gains, 88 balances, 23 integer comparisons against explicit finite counts, one increase over the preceding threshold, one total and two checks of the minimum. The subsequent 25 checks instantiate the estimates through the length $d_{24}$. As above, the last implication still takes the physical interpretation, local alignment, faithful routing and the count of valid assignments as hypotheses. No new axiom or admission is used. The [earlier recursive bound](README.md) remains the strongest unconditional capacity lower bound in this formalization.
+
+From this directory, with Lean 4.36.0 on the path, use the following commands. If a retained table was already obtained with `--rows`, use its path and omit the traversal. The split build can resume in the same proof directory for the same inputs. Start in an empty directory for a fresh replay.
+
+```sh
+mkdir -p ../.work
+python3 -IB confirm_library.py ../.work/split-lib
+export LEAN_PATH="$(cd ../.work/split-lib && pwd)"
+python3 -IB ../audit/partition.py --mixture --rows ../.work/literal.json \
+    --checkpoint ../.work/mixture.state
+python3 -IB confirm_partition.py ../.work/literal.json ../.work/verified-mixture \
+    --mixture --split --resume
+cmp ../.work/verified-mixture/report.json mixture-audit.json
+```
+
+The reports below all include rejection of the incorrect total $Z+1$. The second column counts distinct arithmetic checks, excluding the same 25 subsequent checks for each application. Each table is identified by its full SHA-256 digest in the corresponding report.
+
+| Table and replay option | Arithmetic checks |
+|---|---:|
+| [`--refined`](refined-audit.json) | 774 |
+| [`--shared`](shared-audit.json) | 840 |
+| [`--phased`](phased-audit.json) | 816 |
+| [`--augmented`](augmented-audit.json) | 816 |
+| [`--recombined`](recombined-audit.json) | 816 |
+| [`--biased`](biased-audit.json) | 905 |
+| [`--mixture`](mixture-audit.json) | 915 |
