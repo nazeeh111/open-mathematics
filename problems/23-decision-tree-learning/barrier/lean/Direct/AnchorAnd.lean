@@ -1,5 +1,6 @@
 import Direct.AnchorReach
 import Direct.AnchorPoint
+import Direct.AnchorScore
 
 /-! A fixed number of fresh probes, chosen after seeing the anchor. -/
 

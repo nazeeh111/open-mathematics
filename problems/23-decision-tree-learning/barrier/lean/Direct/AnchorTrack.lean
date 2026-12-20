@@ -1,4 +1,5 @@
 import Direct.AnchorOrigin
+import Direct.AnchorIsolate
 
 /-! Marked monomials persist under restriction until the recorded constant suffices. -/
 
