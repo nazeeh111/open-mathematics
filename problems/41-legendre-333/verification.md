@@ -95,6 +95,7 @@ mixed and skew tests automatically request the catalogue.
 | `--paley` | Character margins at 37, the power-256 obstruction and both censuses at 111 |
 | `--lifts` | Fixed-projection tests on all sign words in the specified cases |
 | `--distinct` | Different order-three groups, projection join and two sign-lift calculations |
+| `--lag-reflections` | Rebuild both lists and joins for additional lag reflections under a common order-three action, including the earlier tests on which the cover depends |
 | `--orthogonal`, `--extra` | The reflection on the coordinate modulo nine paired with order three, with `--extra` including the first calculation |
 | `--skew`, `--choices` | Skew words and the supplementary small-pattern tests |
 | `--circle`, `--trace-colors` | Boolean functions of four circle characters and independent trace functions on the three classes |
@@ -378,3 +379,18 @@ C++ programs on every block of 65,536 masks and compares their outputs
 with the archive. The reflection hypothesis concerns the set of positions
 where the two signs differ in a given alignment. Neither sign word is
 assumed to have that reflection.
+
+## Additional lag reflections
+
+The [short checker](code/lag_reflections.py) reads the 11,113 projected
+pairs, recovers the admissible labels at length nine and constructs a
+graph in which each endpoint is a test of one sign word. It checks that
+the selected endpoints and previously excluded cases cover all 206,786
+edges. The stored counts give the expected outcomes of 168,199 new
+tests. Checking these counts alone does not recompute the sign searches.
+
+A full replay begins from the length-37 catalogue, finishes the opposite
+lists before applying the repeated-total filter, compares both lists for
+each of 15 groups, runs two projection joins and verifies each selected
+sign test by both implementations. The phase count after linear
+elimination is 40,149,132,469. No reflection of a sign word is assumed.

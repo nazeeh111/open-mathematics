@@ -303,6 +303,8 @@ def verify():
     orthogonal.verify()
     import orthogonal_extra
     orthogonal_extra.verify()
+    import lag_reflections
+    lag_reflections.verify()
     import transcript_controls,columns
     transcript_controls.verify()
     columns.verify()
