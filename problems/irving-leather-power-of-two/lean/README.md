@@ -142,3 +142,7 @@ This checks the finite witness in a list model. It does not transfer that model 
 ## Nested windows
 
 [ChainWindows](ChainWindows.lean), [Episodes](Episodes.lean) and [NestedBounds](NestedBounds.lean) prove link, charging and propagation lemmas for the bound at sixteen. [WindowPrices](WindowPrices.lean) proves the line-length inequalities including the integer payments for all lists with the required total. [WindowFinish](WindowFinish.lean) verifies the numerical deductions from the stated inequalities. [WindowAcceptance](WindowAcceptance.lean) checks the imported statements on the types and data used. See the [build instructions and scope](../windows-verify.md#lean-4). The proof of the unrestricted bound 434,560 still depends on arguments and computations outside Lean.
+
+## Crossing layers
+
+In a fresh directory with the pinned mathlib library path, compile `Meeting`, `ReachHoles`, `CrossingReach`, `CrossingSums`, `BridgePrice` and `BridgeThreshold` in that order. [Build commands and checks](../bridges-verify.md#lean-4) give the exact scope. The proofs include the implication from three or fewer missing partnerships to at most one missing connection per row or column, propagation through a layer whose events meet both halves, the two separate subset sums, and the arithmetic for the induction over powers of two. They do not formalize the finite transfer computation or the complete upper bound for this class.
