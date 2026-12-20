@@ -1,0 +1,61 @@
+Uniform row distances in Latin squares of prime-minus-one order
+
+The main source file is smoothing.tex. Run pdfLaTeX three times without
+shell escape. All other TeX files are included by the main file. The
+ancillary checks are independent of typesetting. Preserve the two
+subdirectories of anc.
+
+From anc, run the following with Python 3.10 or later. No third-party
+packages are required.
+
+    python3 -B smoothing/checks/williams.py
+    python3 -B smoothing/checks/response.py
+    python3 -B smoothing/checks/frequencies.py
+    python3 -B smoothing/checks/permutation.py
+
+williams.py checks the compressed ranks and exact distances at all
+nonidentity ratios for every odd prime through 251. It also inverts
+position tables and recomputes distances from the squares through p=43.
+response.py integrates a trigonometric polynomial against the sign
+function by dividing at all possible ties. It checks positive and
+negative denominators and the separate case of the ratio -1.
+frequencies.py compares the original series to the two cosine terms
+on a small divisor-closed set. It checks the parity filter for the
+primitive pairs. These two tests use floating point for the integrals
+and trigonometric sums.
+permutation.py checks the odd displacements and one illustrative
+rounding of a six-frequency input. For p=89 and 251 the maximum errors
+decrease, and for p=503 and 1013 they increase. These finite examples
+check the rank exchanges. They are outside the asymptotic estimates,
+which use different parameters.
+
+To check the formal parts, use the pinned Lean 4.19.0 toolchain and
+mathlib revision in the manifest. From anc run
+
+    cd smoothing/lean
+    lake exe cache get
+    lake build
+    lake env lean -DwarningAsError=true SmoothingCheck.lean
+
+The shared sources under anc/lean are from the earlier work on Latin
+squares of small imbalance cited in the paper. They include the
+definitions and equality theorem. In the compressed Williams formula
+those sources use the opposite orientation of the input residue,
+which amounts to negating every symbol.
+
+BaseFormula.lean proves the exact starting distance formulas and
+preservation of the Latin property under the edits.
+Frequency.lean checks the unique zero frequency for reduced signed
+ratios, factor conditions and main coefficient arithmetic.
+RankChange.lean proves that alternating odd jumps retained within their
+own run form a permutation with the claimed displacement.
+RatioLayout.lean transfers these edits to multiplication tables, proves
+the inverse-ratio and total-error identities and gives the conditional
+two-distance criterion.
+SignCost.lean bounds the error of the linearization in terms of the
+number of possible crossings.
+SmoothingCheck.lean reports the logical dependencies of the results.
+
+The analytic estimates, existence of the smoothed profile, choice by
+concentration and asymptotic theorems have written proofs in the paper.
+The Lean files do not formalize those arguments or give exact attainment.

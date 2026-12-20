@@ -1,0 +1,129 @@
+\section{An exact obstruction at order 88}\label{sec:finite}
+
+Here $m=44$, $n=88$, $p=89$, $a=2610$. Use the interval
+$J=[2610,2612]$ and write $q(y)=\dist(y,J)$ for a real number
+$y$. The following calculation involves only integers.
+
+\begin{lemma}\label{lem:finite}
+For any rank split, any two profiles in \eqref{eq:T} and all
+parameters in \eqref{eq:F}, one has
+\[
+ \sum_x q(F(x))>116.
+\]
+\end{lemma}
+
+\begin{proof}
+The ancillary program \texttt{order88.cpp} verifies the lemma.
+We give the complete algorithm and intermediate counts.
+Use exponents of $3$ modulo sign as coordinates on $G$. The
+$44$ folded values of $3^i$ for $0\le i<44$ are checked to be
+distinct. There are $20$ units modulo $44$, so we have $80$
+profiles, each specified by one exponent and two signs.
+Write a pair of profiles as $T,U$, and use $s$ for the exponent
+of the argument of $T$. The argument of $U$ has exponent
+$y=rs+b_0\bmod44$ for one of $20$ units $r$ and $44$ offsets $b_0$.
+This gives $80^2\cdot20\cdot44=5\,632\,000$ choices, before
+selecting the ranks.
+
+Each split is a path from $(0,0)$ to $(44,44)$ with steps
+$(1,0)$ or $(0,1)$, recording membership in $A$ or $B$
+in order of increasing rank. At a vertex $(i,j)$ put
+$w(i,j)=(i-j)^2$. Write $C^T_s(i,j)$ for the number of
+crossings at this vertex. Explicitly put $L(x)=\ell(3^x)$,
+$L_+=L$ and $L_-=45-L$. For $T$ with parameters $d,\sigma,\tau$,
+\[
+ C^T_s(i,j)=\sum_{x=0}^{43}
+   |\one_{\{L_\sigma(x)\le i\}}-
+     \one_{\{L_\tau(dx+s)\le j\}}|.
+\]
+The sums of $w$ and $C^T_s$ along the path are $W$ and $T(3^s)$.
+For a pair of profiles let $C_s=C^T_s+C^U_y$ and write $D_s$
+for its path sum. Thus $D_s=F(3^s)$. For any integer vertex
+cost $c$ used below, the minimum path sum $M(c)$ is given by
+\begin{equation}\label{eq:dp}
+ V(i,j)=c(i,j)+\min\{V(i-1,j),V(i,j-1)\},\quad V(0,0)=0 ,
+\end{equation}
+omitting unavailable predecessors, with $M(c)=V(44,44)$.
+All the costs vanish at the origin. The recurrence follows
+by removing the last step.
+
+Suppose $\sum_s q(D_s)\le116$. Then
+$44\cdot2610-116\le\sum_s D_s\le44\cdot2612+116$.
+By \eqref{eq:mean}, $1160\le W\le1480$.
+For each profile and shift compute an interval $[l_s^T,u_s^T]$
+for $T(3^s)$ using, for both signs $\delta=\pm1$,
+\[
+ 256\delta\, T(3^s)\ \ge\
+ M(256\delta C^T_s+\lambda w)-
+ \max(1160\lambda,1480\lambda)
+\]
+for $\lambda=-1,0,1,2,3,4,6,9,15,24$. Take the strongest
+integer bounds, starting with $[0,44\cdot87]$.
+Discard the parameter choice if
+\[
+ \sum_{s=0}^{43}\max\{0,l_s^T+l_y^U-2612,\ 2610-u_s^T-u_y^U\}>116 .
+\]
+Exactly $27\,200$ choices remain.
+
+For each remaining choice we find integer weights $z_s$ with
+\begin{equation}\label{eq:cert}
+ M\Big(\sum_s z_s C_s\Big)>
+ \sum_s z_s c_s+116\max_s|z_s|,
+ \qquad
+ c_s=\begin{cases}2612&z_s\ge0,\\2610&z_s<0.\end{cases}
+\end{equation}
+Such weights contradict the supposition since
+$z_sD_s\le z_s c_s+|z_s|q(D_s)$.
+Start with $z_s$ equal to the sum of the two $D_s$ from the two
+alternating paths minus $5222$. Test \eqref{eq:cert} by
+\eqref{eq:dp}. If it fails, take a minimizing path, breaking
+ties during backtracking by choosing predecessor $(i,j-1)$.
+With its $D_s$ replace $z_s$ by $z_s+D_s-c_s$ for every $s$
+and repeat. The counts by the first round proving
+\eqref{eq:cert}, with the initial test numbered zero, are
+\[
+\begin{array}{r|rrrrrrr}
+ \text{round}&0&1&2&3&4&5&6\\ \hline
+ \text{count}&0&7940&17692&1272&0&16&0\\[3pt]
+ \text{round}&7&8&9&10&11&12&13\\ \hline
+ \text{count}&0&0&0&104&112&48&16
+\end{array}
+\]
+These account for all remaining choices. No assertion of
+convergence for other inputs is needed. The verification uses
+signed $64$-bit sums. Each profile pairs the $88$ ranks, so its sum of distances is
+at most $44^2$, the sum of the largest $44$ ranks less the sum of
+the smallest $44$. Thus $D_s\le3872$ and each weight stays below
+$16\cdot 44\cdot 88$ in modulus through these rounds,
+and each partial path distance is at most $88^2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite}]
+For $n\equiv1\bmod3$ the supporting-line calculation of
+Section~1 gives the exact identity
+\begin{equation}\label{eq:penalty}
+ 9I-4n(n-1)
+   =6\sum_{i<j}\big(2(a-D(i,j))_++(D(i,j)-a-2)_+\big),
+\end{equation}
+where $x_+=\max(0,x)$. Indeed subtract $2+2x$ from $|6x-2|$
+on the two integer ranges $x\le0$, $x\ge1$.
+
+We exploit the row sums once more to strengthen the estimate
+from \eqref{eq:penalty}. In either half, for any fixed row
+$i$ we have
+\[
+ Q_i=\sum_{j\ne i}q(D(i,j))\ge118.
+\]
+Indeed we can interchange the two halves of both the rows and
+the symbols, so Lemma~\ref{lem:finite} applies to pairs with
+the opposite half in either case. All distances are even.
+Put $z_j=3D(i,j)-88\cdot89$ for $j\ne i$. Then
+\[
+ |z_j|=3q(D(i,j))+2+2\one_{\{D(i,j)\ge2612\}} .
+\]
+The $z_j$ are nonzero even integers with sum zero. Some $z_j$
+is positive, so $\sum_{j\ne i}|z_j|\ge3\cdot118+2\cdot87+2=530$.
+This sum is twice the sum of the positive $z_j$, hence a
+multiple of four and at least $532$. Summing over the $88$ rows
+gives $6I\ge88\cdot532$, as required.
+\end{proof}
