@@ -9,6 +9,12 @@
 
 [Preprint](imbalance.pdf) · [arXiv source bundle](imbalance-arxiv.zip) · [LaTeX](paper/imbalance.tex) · [Lean statements](lean/Acceptance.lean) · [Research index](../../RESEARCH_PLAN.md#m30)
 
+## Symmetry and extending a smaller square
+
+[Row symmetry and transversal extensions of Latin squares with small imbalance](symmetries/symmetries.pdf) proves that deleting a symbol without moving the others leaves no transitive set of more than four rows at equality. The bound is sharp. A quantitative extension gives $I\ge(1/32-o(1))n^3$ when, after one row and symbol are removed, the remaining table can be edited to one with transitive row distances under the movement bounds of Theorem 1.2.
+
+Extending *any* group position table along one transversal fails to attain at every eligible order greater than one, for any ordering of the ranks. At order 88 these extensions have $I\ge8800$. The target $10208/3$ remains open for unrestricted squares. [Source archive](symmetries/symmetries-arxiv.zip) · [Reproduction, credits and Lean scope](symmetries/)
+
 ## Partial results on prescribing distances
 
 [Independent distances at almost all shifts of a permutation](independent/independent.pdf) lets one prescribe either equality distance separately at each of $(1-o(1))n/2$ shifts up to sign, in a single cyclic square. For every fixed $\varepsilon>0$ and large enough $n$ the set has at least $(1-\varepsilon)n/2$ shifts, each admitting any even target within $c_\varepsilon n$ of the mean. This improves the number of independent endpoint choices from $n/3-O(1)$. A repeated shift still has a large error. [Proof, archive, reproducible checks and Lean coverage](independent/)
