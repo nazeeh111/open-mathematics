@@ -24,6 +24,8 @@ The [two-choice difference theorem](../adjacent-differences/) identifies the coe
 
 The [large-capacity limit](../gaussian-limit/) identifies the leading constant of the loss. It estimates weighted averages of the normalized horizon drops. Its [finite reduction](../gaussian-limit/anc/Check.lean) uses the same calibrated policy as the adjacent proof.
 
+For $N=n+1\ge130000$ the [long-horizon comparison](../long-horizons/) gives a [kernel proof](lean/Prophet58/ChannelComplete.lean) of strict decrease at every capacity, with constant $1/500$. Corollary 7.1 describes the remaining finite verification problem for Lean. The separate arithmetic proof here includes those pairs.
+
 The [bounded additive comparison](../additive-comparison/) gives a further [formal characterization](lean/Prophet58/RegretComplete.lean) of every ratio $v_{k,N}$ with $k<N$. It is the largest weight for which the corresponding minimum excess equals zero.
 
 The [deletion cost paper](../deletion-polynomials/) removes the charges in the large selection budget regime and obtains a sharp expansion for the unrestricted control. Its [finite argument](lean/Prophet58/CoinComplete.lean) proves the sign in Lean for $M=N-k\ge13$ and $k\ge8M$ when either $M\ge57$ or $k\ge8M+640$.

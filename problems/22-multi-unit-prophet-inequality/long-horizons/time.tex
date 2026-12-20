@@ -1,0 +1,655 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Nazeeh Abdul-Hadi},
+  pdftitle={A uniform comparison of long horizons in the multi-unit i.i.d. prophet inequality}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\Be}{\operatorname{Beta}}
+\newcommand{\live}{\mathrm{live}}
+\newcommand{\inter}{\mathrm{int}}
+\newcommand{\remq}{\mathcal R}
+\newcommand{\lev}{\mathcal L}
+\newcommand{\replay}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/ae6b9cc665e53b9f65db65d8096e5e1bf44e080a/problems/22-multi-unit-prophet-inequality/#1}{#2}}
+\title[Long horizons in the i.i.d.\ prophet inequality]{A uniform comparison of long horizons in the multi-unit i.i.d.\ prophet inequality}
+\author{Nazeeh Abdul-Hadi}
+\date{December 20, 2026}
+\subjclass[2020]{60G40, 60E15, 68V15}
+\keywords{Prophet inequality, multiple stopping, finite horizon, convex order, formal verification}
+
+\begin{document}
+\begin{abstract}
+Let $v_{k,n}$ be the infimum, over known nonnegative i.i.d.\ reward laws of positive finite mean, of the optimal online reward with $k$ selections divided by the expected sum of the $k$ largest rewards. We prove that for $N\ge130\,000$ and $1\le k<N$ the difference $v_{k,N-1}-v_{k,N}$ exceeds $\sqrt{k/(N(N-k))}/(500(N-1))$. The estimate is uniform up to both ends of the range of capacities. We price a power of the conditional odds of selection and use a convex potential measured in units of $\sqrt{k}$. A correction for increases of its time derivative permits a single finite verification for an unbounded set of rejection budgets. Two endpoint tests suffice on each interval of step sizes. We give integer certificates and a Lean~4 verification, including the passage to the two infima and an explicit finite reduction of the general formal verification problem.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A decision maker observes $n$ independent rewards drawn from a known probability law $F$ on $[0,\infty)$ with mean in $(0,\infty)$. The decision to select a reward must be made on observing it, using the observed prefix and possibly an independent random seed. Write $V_{k,n}(F)$ for the greatest expected total reward with at most $k$ selections and $P_{k,n}(F)$ for the expected sum of the $k$ largest observations. Define
+\[
+ v_{k,n}=\inf_F\frac{V_{k,n}(F)}{P_{k,n}(F)},\qquad 1\le k\le n.
+\]
+The problem posed by Ma as ORd\H{o}s~58~\cite{ordos} is whether
+$v_{k,n+1}\le v_{k,n}$ for all $n\ge k$. Each horizon has its own infimum.
+
+Take $N=n+1$ and write
+\[
+ M=N-k,\qquad D=\sqrt{\frac{kM}{N}},\qquad
+ G_{k,N}=\frac{M(N-1)}{D}\bigl(v_{k,N-1}-v_{k,N}\bigr).
+\]
+Here $M$ is the number of rejections when all slots are used in the longer experiment.
+
+\begin{theorem}\label{main}
+For every $N\ge130\,000$ and $1\le k<N$,
+\begin{equation}\label{claim}
+ G_{k,N}>\frac1{500}.
+\end{equation}
+In particular, for every $k\ge1$ the sequence is strictly decreasing from $n=\max(k,129\,999)$ onwards.
+\end{theorem}
+
+This estimate improves the uniform bound $23/20\,000$ of~\cite{moment} on the indicated range. It also gives a finite reduction in formal mathematics. The all-horizon proof in~\cite{moment,all} uses two computer-assisted estimates of the cost of shortening a selection rule. For the range in Theorem~\ref{main}, the proof below replaces both estimates. All the resulting inequalities are amenable to kernel reduction or symbolic proof in Lean.
+
+\begin{corollary}\label{lim}
+For fixed $k$, write $\beta_k=\lim_{j\to\infty}v_{k,j}$. If $n\ge k$ and $n+1\ge130\,000$, then
+\[
+ v_{k,n}-\beta_k>
+ \frac{\sqrt{k}}{250n(1+\sqrt{1-k/(n+1)})}.
+\]
+\end{corollary}
+
+\subsection{Prior work}
+Hill and Kertz~\cite{hk} characterized the ratios for one choice. The finite-horizon comparison in this case is discussed in Correa et al.~\cite{correa} and Jiang, Ma and Zhang~\cite{jmz}. For one choice Li~\cite[Theorems~1.1 and~B.1]{li} gives the leading and logarithmic terms of the convergence to the limit. Jiang, Ma and Zhang formulate the multiple-selection problem in terms of simultaneous coverage of reward levels and ask whether the infimum over horizons agrees with the limiting ratio. Fang~\cite{fang} answers this question for two choices and identifies the first correction to the limit. His formulation distinguishes that comparison from the comparison of consecutive horizons.
+
+The proof here starts from the calibrated threshold dual~\cite{dual} and the deletion identity in~\cite{all}. Three further results enter the argument. The stopped-moment inequality~\cite{moment} gives a lower bound for the loss of the longer experiment. A fourth-moment estimate~\cite{heat} treats the regime of large $D$. A real-rooted polynomial estimate~\cite{coins} bounds the deletion cost when $k$ is large compared with $M$. We also use separate proofs for a few selections~\cite{one,pair,quart,trio} or a few rejections~\cite{affine}. The size of an adjacent difference is studied in~\cite{point,uniform}. Our constant is chosen for a uniform estimate. For example, when both budgets grow, the asymptotic in~\cite{point} gives a larger limiting value for $G_{k,N}$.
+
+\subsection{The range that requires a new argument}
+The main difficulty occurs when $M$ is arbitrarily large and the number of selections can be small. Our new estimate, proved in Section~\ref{verification}, covers the whole strip
+\begin{equation}\label{strip}
+ 5\le k\le4449,\qquad M\ge B,\qquad B=125\,000.
+\end{equation}
+We take the supporting line at the point reached after a rejection. This removes the selection probability from a spatial remainder at the expense of a factor proportional to the odds of selection. The pooled labels of a calibrated policy bound a power of these odds exactly. We use the same potential for every $M$ in~\eqref{strip} within a given band of capacities. The times of the discrete process need not be knots of the potential. A correction of order $1/M$ accounts for all upward changes of the time derivative.
+
+\section{A charge on the selection odds}\label{charge}
+
+\subsection{Calibration and the common incoming state}
+Put $r=v_{k,N}$ and $C=k(1-r)$. We recall the form of the comparison used below. A cutoff selects a specified fraction of the upper quantiles of the next reward, with randomization inside an atom as necessary. A visit to a decision tree is called interior when both budgets remain positive, forced when all the remaining observations must be selected, and live in either of these cases. We write $\E\sum$ for the expectation of a sum over visits on the realized path.
+
+\begin{proposition}[Calibration and deletion, {\cite[Section~2]{all}}]\label{cal}
+Suppose $M\ge2$. There is a cutoff policy for the longer experiment with $k$ selections and labels on its live visits. The pooled label measure is $Nr\,\Be(k,M)$. At an interior visit the label has mean $\alpha$, the conditional selection probability. There is a common $p<1$ such that all interior labels lie in $[0,p]$ and $0<\alpha\le p$. At the forced visits the expected sum of one minus the label is $C$.
+
+Let $y$ be the state of the following process on this tree, initially $M$. Put $\eta=1-\alpha$ and
+\[
+ f_M(w)=(M-1)(w/M)^{M/(M-1)}.
+\]
+When $y\ge\eta$, solve the equation
+\begin{equation}\label{feedback}
+ y=\alpha w+\eta(1+z),\qquad z=f_M(w),\quad 0\le w\le M .
+\end{equation}
+The selection leads to $w$ and the rejection to $z$. When $y<\eta$, set both new states to zero. Let $Z$ be the expected state on entry to the forced suffix, with zero contribution on exhaustion of the selection budget. Then for every eligible $F$,
+\begin{equation}\label{transfer}
+ M V_{k,n}(F)\ge MrP_{k,n}(F)+(\E_F X)(C-Z).
+\end{equation}
+Consequently $C>Z$ implies $G_{k,N}\ge(C-Z)/D$.
+\end{proposition}
+
+We recall why calibration is used before the shorter infimum. For a reward layer of probability $q$ the shorter target is
+\[
+ rn\,\E\min(q,P'),\qquad P'\sim\Be(k,M-1).
+\]
+If $P\sim\Be(k,M)$ and $A\sim\Be(M-1,1)$ are independent, set $W=P+(1-P)A$. Then $P/W$ and $W$ are independent with laws $\Be(k,M-1)$ and $\Be(n,1)$. This follows by writing $P$ and $A$ as fractions of sums of three independent gamma variables of shapes $k,M-1,1$. Thus the target equals $Nr\,\E\min(P,qW)$.
+
+At a given visit $P$ now denotes its own label, and $A$ is a fresh copy. The conditional probability of a pending deletion is $y/M$. At an interior visit split the label calculation according to $A^{M-1}\le w/M$ and its complement. The masses of a real selection, a real rejection and a skipped observation are respectively
+\[
+ \begin{array}{ccc}
+ \alpha w/M&\eta z/M&\eta/M\\
+ \alpha(1-w/M)&\eta(M-1-z)/M&0 .
+ \end{array}
+\]
+Their row sums are $y/M$ and $1-y/M$ by~\eqref{feedback}. Indeed $\PP(A^{M-1}\le w/M)=w/M$ and the integral of $A$ on that event is $z/M$. Conditional on a pending deletion, skip with probability $\eta/y$ before seeing the offer. A skip counts as a virtual rejection. Thus the two child probabilities of a pending deletion are $w/M$ and $z/M$. Using an upper cutoff among real observations in each row covers the integral of $\min(P,qW)$ on that part, by concavity of the minimum. Both rows therefore contribute at the same binary history. The split requires only the combined calibration there. When $y<\eta$, skipping whenever the deletion is pending supplies at least as much real mass as the split at $w=0$ and keeps the selection mass $\alpha$. The forced suffix contributes a surplus of at least $q(C-Z)/M$ after the pending deletions are made. Integration over layers gives~\eqref{transfer}. Finally $P_{k,n}(F)\le n\E_F X$ and the same tree works for every $F$. The full statement and proof in~\cite{all} include the construction of the labels. This use of a common state at a history is important when the two classes in a decision-word dual have a shared separator.
+
+\begin{lemma}[Stopped loss, {\cite[Theorem~1.1]{moment}}]\label{loss}
+For $k,M\ge4$ one has $C>D\,c(D/M,D/k)$, where
+\[
+ c(d,e)=0.15265+0.1175e-0.015e^2-0.1de-0.103d^2.
+\]
+\end{lemma}
+
+All terminating decimals in the estimates are exact rational numbers.
+
+\subsection{A power moment with no truncation error}
+At an interior visit define
+\[
+ \lambda=\frac{M}{k}\frac{\alpha}{1-\alpha}.
+\]
+For integers $2\le j\le B$ and $l\ge1$, put
+\[
+ H_j(l,B)=\prod_{i=0}^{j-1}\frac{1+i/l}{1-i/B}.
+\]
+
+\begin{lemma}\label{power}
+If $k\ge l$ and $M\ge B$, then
+\[
+ \E\sum_{\inter}\frac{\eta}{M}\lambda^j\le r H_j(l,B).
+\]
+\end{lemma}
+\begin{proof}
+The perspective $x^j/(1-x)^{j-1}$ of the power function is nonnegative and convex for $0\le x<1$. Apply Jensen's inequality at each interior visit and then include the forced visits. For $P\sim\Be(k,M)$ the result is bounded by
+\[
+ \frac{Nr}{M}\left(\frac{M}{k}\right)^j
+ \E\frac{P^j}{(1-P)^{j-1}}
+ =r\prod_{i=0}^{j-1}\frac{1+i/k}{1-i/M}.
+\]
+The identity follows from the beta integral, finite even for $j=M$. Each factor is nonincreasing in each budget. In the formal proof, if $p<1$ bounds the interior labels from above, we use the continuous function
+\[
+ x\left(\frac{x}{\max(1-p,1-x)}\right)^{j-1}.
+\]
+It agrees with the perspective on $[0,p]$ and is bounded by it elsewhere. This permits the same integral bound using only continuous test functions.
+\end{proof}
+
+\section{A potential on a common time interval}\label{potential}
+
+Put $h=k^{-1/2}$. For a differentiable convex function $U$ on $\R$, use the remainder
+\[
+ \remq(U;x,z)=U(x-z)+zU'(x)-U(x),\qquad z\ge0.
+\]
+It is nonnegative, convex and nondecreasing in $z$, since it is convex and minimized at zero.
+
+\subsection{The two transitions}
+Measure time by $t=b/M$, where $b$ is the number of rejections remaining. Set $\Delta=1/M$. On an unclipped visit put
+\[
+ x=h(1+z-b),\qquad g=1+z-w,
+\]
+where $w,z$ are as in~\eqref{feedback}. In the coordinates $(t,h(y-b))$ the incoming point and its two successors are
+\begin{equation}\label{points}
+ (t,x-\alpha hg),\qquad (t,x-hg),\qquad(t-\Delta,x).
+\end{equation}
+Initially the point is $(1,0)$. At the forced boundary it is $(0,hy)$.
+
+For an interval of capacities $l\le k\le u$, let $a=\lceil\sqrt u\rceil$ and $\epsilon=(1+2a)/B$. Use
+\[
+ \psi(X)=1-X+X\log X,\qquad 0\le X\le1,
+\]
+with $0\log 0=0$. We call a displacement $g$ admissible at $(t,x)$ if $0\le g\le1$ and, when $x>-2$, there is some $X\in[0,1]$ such that
+\begin{equation}\label{slow}
+ X\ge t-\epsilon,\qquad g\le\psi(X).
+\end{equation}
+
+\begin{lemma}\label{jump}
+Every displacement in~\eqref{points} is admissible when $M\ge B$ and $l\le k\le u$.
+\end{lemma}
+\begin{proof}
+Write $w=Mv^{M-1}$, $z=(M-1)v^M$, with $0\le v\le1$. The function $1+(M-1)v^M-Mv^{M-1}$ decreases from one to zero. Put $X=v^M$. For $v>0$,
+\[
+ g=1-X-MX(v^{-1}-1)\le1-X+X\log X,
+\]
+by $\log(v^{-1})\le v^{-1}-1$. At zero this holds by continuity. If $x>-2$, then $z>b-1-2\sqrt k$. Hence $X\ge z/M\ge t-\epsilon$.
+\end{proof}
+
+\subsection{The derivative correction}
+Let $W(t,x)$ be continuous on $[0,1]\times\R$, convex and continuously differentiable in $x$, and piecewise quadratic in $t$ on a fixed finite partition. At an interior time knot use the derivative from the left. Write $W_t$ for the time derivative and $W(t)$ for the function of $x$. Suppose that
+\begin{equation}\label{potentialconditions}
+ W(t,x)\ge x_+,\qquad L(t)\ge0,
+\end{equation}
+where $L$ is nondecreasing, piecewise affine and may jump at the knots. Require $W_t(t,x)-L(t)$ to be nonincreasing in time for each $x$. We take the left value of $L$ at the right endpoint of each interval and use the right values at zero. Thus for $0\le s<t\le1$,
+\begin{equation}\label{timeineq}
+ W(t,x)-W(s,x)\ge(t-s)\bigl(W_t(t,x)-L(t)+L(s)\bigr).
+\end{equation}
+Indeed the integrand $W_t(v,x)$ for $s<v<t$ is bounded below by the expression in parentheses.
+
+\begin{proposition}\label{local}
+Assume~\eqref{potentialconditions} and~\eqref{timeineq} and let $\mu>0$ and $2\le j\le B$. Suppose that for all $t>0$, all $x$, all admissible $g$ and all $\lambda\ge0$,
+\begin{equation}\label{pde}
+ \frac{\lambda}{h^2}\remq(W(t);x,hg)
+       \le W_t(t,x)+\mu\lambda^j.
+\end{equation}
+Then, throughout the specified band with $M\ge B$,
+\begin{equation}\label{cost}
+ hZ\le W(1,0)+\frac{L(1)}{M}+r\mu H_j(l,B).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Use $W(t,x)+\Delta L(t)$ as potential in~\eqref{points}. For the incoming point use the supporting line to $W(t)$ at $x$. The conditional increase in potential is at most
+\begin{align*}
+ &\alpha\remq(W(t);x,hg)
+    -\eta\bigl(W(t,x)-W(t-\Delta,x)
+                 +\Delta(L(t)-L(t-\Delta))\bigr)\\
+ &\qquad\le\alpha\remq(W(t);x,hg)-\eta\Delta W_t(t,x)
+ \le \eta\Delta\mu\lambda^j,
+\end{align*}
+where $\alpha=\eta\Delta\lambda/h^2$. On the forced boundary the potential is at least $hy$. On exhaustion of the slots or before clipping, zero is a lower bound and the subsequent cost is zero. The sum of the nonnegative charges over the visits used here is bounded by the sum over all interior visits. Lemma~\ref{power} gives~\eqref{cost}.
+\end{proof}
+
+The correction is paid at the initial point only. In particular, it remains valid when a discrete time step crosses more than one knot, regardless of how small the first time interval is.
+
+\section{Reducing the comparison to finitely many tests}\label{finite}
+
+Throughout this section $5\le l\le k\le u\le4449$. We describe a certificate for~\eqref{pde} on the whole band. All interpolation weights are nonnegative. Individual spatial remainders in Bernstein form may have negative coefficients.
+
+\subsection{Step sizes and displacements}
+Put
+\[
+ h_0=u^{-1/2},\qquad h_1=l^{-1/2},\qquad
+ I=1+\frac{(u-l)^2}{16lu}.
+\]
+
+\begin{lemma}\label{endpoints}
+Fix $U,x$, let $Q(z)=\remq(U;x,z)$, and take $0\le g\le G$. If $\lambda,A\ge0$ and
+\[
+ I\lambda Q(h_iG)\le h_i^2 A,\qquad i=0,1,
+\]
+then $\lambda Q(hg)\le h^2 A$ for every $h\in[h_0,h_1]$.
+\end{lemma}
+\begin{proof}
+Write $h=(1-v)h_0+vh_1$ with $0\le v\le1$, also possible when the endpoints coincide. Convexity and monotonicity give
+\[
+ I\lambda Q(hg)\le A\bigl((1-v)h_0^2+vh_1^2\bigr)
+     = A\bigl((h_0+h_1)h-h_0h_1\bigr).
+\]
+The expression in the last parentheses is at most $Ih^2$. In fact,
+\[
+ 4h_0h_1 I-(h_0+h_1)^2
+   =\frac{(h_1-h_0)^4}{4h_0h_1}\ge0,
+\]
+so the required quadratic is nonnegative.
+\end{proof}
+
+At a knot $t_i$ use a rational upper bound $G_i\in[0,1]$ for $\psi((t_i-\epsilon)_+)$. On an interval starting at $t_i<\epsilon$, require $G_i=G_{i+1}=1$. On every other interval the linear interpolation
+\begin{equation}\label{jumpchord}
+ G=(1-\tau)G_i+\tau G_{i+1},\qquad
+ \tau=(t-t_i)/(t_{i+1}-t_i),
+\end{equation}
+bounds all $g$ satisfying~\eqref{slow}, by monotonicity and convexity of $\psi$ on $[0,1]$. The separate rule at the junction is essential. Extending $\psi$ constantly to the left of zero would destroy convexity.
+
+Here and below the spatial grid has $R$ cells per unit. For $\kappa=l,u$, round $RG_i/\sqrt{\kappa}$ upwards to $z_i(\kappa)$. At $h=\kappa^{-1/2}$ the left side of the endpoint test in Lemma~\ref{endpoints}, divided by $h^2$, is bounded by
+\begin{equation}\label{twoends}
+ I\lambda\kappa\Bigl((1-\tau)\remq(W(t);x,z_i(\kappa)/R)
+     +\tau\remq(W(t);x,z_{i+1}(\kappa)/R)\Bigr).
+\end{equation}
+This follows by a second application of convexity and monotonicity in the displacement. We will use $A=W_t+\mu\lambda^j$, with $W_t\ge0$.
+
+\subsection{Quadratic splines}
+For $0\le s\le1$ write
+\[
+ [a,b,c]_s=(1-s)^2a+2s(1-s)b+s^2c.
+\]
+Take a vector $v=(v_0,\ldots,v_{2J})$ and extend it to integer indices by constant values at the left and increments $1/R$ at the right. Define $U_v$ by
+\begin{equation}\label{space}
+ U_v(x)=\left[\frac{v_{i-1}+v_i}{2},v_i,
+                     \frac{v_i+v_{i+1}}2\right]_s,\qquad
+ Rx+J+\tfrac12=i+s.
+\end{equation}
+Suppose the ordinates are nonnegative, $v_{2J}\ge J/R$ and the increments of the extension are nondecreasing. The endpoint derivatives with respect to $s$ are $v_i-v_{i-1}$ and $v_{i+1}-v_i$. Hence $U_v$ is convex and $C^1$. It is nonnegative. On its right tail its slope is one and its intercept is $v_{2J}-J/R\ge0$, so it majorizes $x_+$ on the whole line.
+
+On an interval of length $\delta=t_{i+1}-t_i$ use three rows $a,b,c$ with these properties and $a\le b\le c$ coordinatewise. Set
+\begin{equation}\label{time}
+ W(t,x)=[U_a(x),U_b(x),U_c(x)]_\tau .
+\end{equation}
+The last row agrees with the first row of the next interval. The endpoint time derivatives have control vectors
+\[
+ d_0=2(b-a)/\delta,\qquad d_1=2(c-b)/\delta.
+\]
+They have constant extensions at both tails since differences cancel the common slope. These derivatives are nonnegative. To construct $L$, list the two derivative vectors of each successive interval in order. Starting with zero, at each change $d\to d'$ add at least
+\[
+ \max\left(0,\max_{0\le i\le 2J}(d'_i-d_i)\right).
+\]
+Use the resulting values at the corresponding interval endpoints, with linear interpolation inside each interval. The corrected derivative is nonincreasing on each interval and across each junction, coordinatewise. The nonnegative weights in~\eqref{space} sum to one, so the assertion holds at every $x$.
+
+We impose $2J+1\le4R$. For $\chi=Rx+J+1/2\le0$, the spatial remainder vanishes by constancy. In particular this covers $x\le-2$. For $\chi\ge 2J+\lfloor R/2\rfloor+3$ it vanishes at the actual displacement since $Rhg\le R/2$ and the right affine tail starts at $2J+1$. Thus we need to test only the cells
+\begin{equation}\label{cells}
+ 0\le i\le 2J+\lfloor R/2\rfloor+2 .
+\end{equation}
+This tail argument is applied to the actual displacement before rounding.
+
+\subsection{A shift across one knot}
+For a spatial cell in~\eqref{space}, take a shift $z\ge0$ in cells. Write $z=m+\rho$ with $m$ integral and $0\le\rho<1$. As a function of $s$, the translated spline $H(s)=U_v(x-z/R)$ is quadratic on either side of $s=\rho$. It is continuously differentiable there.
+
+\begin{lemma}\label{translated}
+For every such $H$,
+\[
+ H(s)\le[H(0),b_*,H(1)]_s,\qquad
+ b_*=\max\left\{H(0)+\tfrac12 H'(0),
+                         H(1)-\tfrac12 H'(1)\right\}.
+\]
+\end{lemma}
+\begin{proof}
+Extend the left quadratic to a polynomial $P$ on the cell. Matching the value and derivative gives $H(s)=P(s)+c(s-\rho)_+^2$. For $c\ge0$, the inequality $(s-\rho)_+\le(1-\rho)s$ gives a quadratic majorant matching both values and the left derivative. Its middle ordinate is the first entry in the maximum. For $c<0$, reverse the variable, using the right quadratic and the coefficient $-c$ of the truncated square. The reflected argument gives the second ordinate. The formula is exact for a single quadratic.
+\end{proof}
+
+To bound $\remq(U_v;x,z/R)$, subtract the coefficients of~\eqref{space} and add $z$ times the coefficients of its derivative in $s$. The latter derivative is linear, with quadratic Bernstein coefficients its two endpoint values and their average in the middle. Denote the three resulting upper coefficients by $Q_v(z)$. Use $V_v$ for the three original coefficients of $U_v$. Both are local to the cell.
+
+\subsection{The four time coefficients}
+Return to one time interval, write $v_0=a,v_1=b,v_2=c$ and, at either capacity endpoint $\kappa$, abbreviate $z=z_i(\kappa)$ and $z'=z_{i+1}(\kappa)$. For $p=0,1,2,3$ put $\theta=p/3$ and form the triples
+\begin{align}
+ q_p&=I\kappa\bigl((1-\theta)Q_{v_{\min(p,2)}}(z)
+                  +\theta Q_{v_{\max(p-1,0)}}(z')\bigr),\label{cubicq}\\
+ y_p&=\frac{2}{\delta}\bigl((1-\theta)(V_b-V_a)
+                  +\theta(V_c-V_b)\bigr).\label{cubicy}
+\end{align}
+The middle ordinate in each shifted coefficient is maximized independently of the other shift.
+
+\begin{remark}\label{failure}
+Taking a common endpoint for the two middle ordinates can fail. For example, take $R=6$, $J=3$ and the same row
+\[
+ v=(0,0,1,2,5,8,11)/18
+\]
+for the two shifts. In spatial cell $3$ use displacements $5/4$ and $3/4$ in cell units with weights $2/3$ and $1/3$. The weighted sum of the translated splines is, up to an affine term,
+\[
+ f(s)=\frac{(1/4-s)_+^2+(s-3/4)_+^2}{54}.
+\]
+Indeed the second derivative of the sum is $1/27$ on the first and last quarters and zero between them. Both endpoint prescriptions in Lemma~\ref{translated}, if applied directly to $f$, give $-1/288$ for the middle ordinate. The resulting quadratic has value $-1/864$ at the midpoint, where $f$ is zero. Adding an affine term does not change the error. The common choice also fails on the actual data at $k=5$, interval $2$, cell $80$ and $p=2$, with indices starting at zero. The exact comparisons are in \texttt{anc/opposite.py}.
+\end{remark}
+
+\begin{proposition}\label{test}
+Suppose that for every capacity endpoint, time interval, spatial cell and $p$, each pair $(q,y)$ of corresponding entries in~\eqref{cubicq} and~\eqref{cubicy} satisfies
+\begin{equation}\label{testpair}
+ \lambda q\le y+\mu\lambda^j\qquad(\lambda\ge0).
+\end{equation}
+Then~\eqref{pde} holds throughout the band.
+\end{proposition}
+\begin{proof}
+First take the quadratic Bernstein combination in space. Lemma~\ref{translated} gives an upper bound for the two translated terms and the derivative term in~\eqref{cubicy} is exact. Now take the cubic Bernstein combination in time, with weights $\binom3p\tau^p(1-\tau)^{3-p}$. Multiplying a quadratic in Bernstein form by $1-\tau$ or $\tau$ gives the factors $1-p/3$ or $p/3$ in~\eqref{cubicq}. Because the remainder is linear in the spline, this combination bounds~\eqref{twoends}. The combination in~\eqref{cubicy} is just the linear time derivative in degree three. Finally the common term $\mu\lambda^j$ is unchanged. The conclusion follows from Lemma~\ref{endpoints} and the tail calculation after~\eqref{time}.
+\end{proof}
+
+\section{Integer certificates for the unbounded strip}\label{verification}
+
+We give the finite checks and enough detail to implement them directly from the integer data. The proof uses the accompanying integers. Their construction by a numerical search need not be reproduced.
+
+\subsection{A finite set of prices}
+For each band the data supply pairs $(p_i,c_i)$ with $0\le p_1\le\cdots\le p_s$, $c_i\ge0$ and $c_1=0$. They also supply nonnegative numbers $b_i$ for $1\le i\le s$. Put
+\[
+ L_b(p)=\mu\bigl(jb^{j-1}p-(j-1)b^j\bigr).
+\]
+This is the tangent to $\mu p^j$ at $b$. Check that
+\begin{equation}\label{prices}
+ \begin{gathered}
+ c_i\le L_{b_i}(p_i)\quad(1\le i\le s),\qquad
+ c_{i+1}\le L_{b_i}(p_{i+1})\quad(1\le i<s),\\
+ j\mu b_s^{j-1}\ge15 .
+ \end{gathered}
+\end{equation}
+The coefficient checks for each pair in Proposition~\ref{test} are
+\begin{equation}\label{polygon}
+ 0\le y,\qquad q\le15,\qquad p_iq\le y+c_i\quad(1\le i\le s).
+\end{equation}
+They imply~\eqref{testpair}. On $[0,p_1]$ use the endpoints and $c_1=0$. On $[p_i,p_{i+1}]$ the affine function $\lambda q-y$ lies below the tangent $L_{b_i}$ at both endpoints. On $[p_s,\infty)$ it stays below the last tangent by the slope test. This verifies the bound for arbitrarily large selection odds.
+
+\subsection{Data and scales}
+The files \texttt{solver0.txt} through \texttt{solver29.txt} in the ancillary data directory correspond to the bands in Table~\ref{bands}, in order. Put
+\[
+ S=10^6,\quad T=10^8,\quad P=10^9,\quad U=10^{11},\quad A=10^{14}.
+\]
+In this subsection $T$ is a denominator for time. The first line of each file gives $l,u,j,R,J,d,A\mu,s$, where $d$ counts the time intervals. Read the following lines in order.
+\begin{enumerate}
+\item The $s$ price records give $Pp_i,Pc_i,Ub_i$.
+\item Each of $d+1$ knot records gives $Tt_i,S\ell_i,SG_i,Sz_i(l),Sz_i(u)$.
+\item The $2d+1$ control rows give the ordinates multiplied by $RU$. In zero-based indexing, interval $i$ uses rows $2i,2i+1,2i+2$.
+\end{enumerate}
+Check the order and endpoints of time, the shape and ordering of the rows, and~\eqref{prices}. To check a knot put $v=(t_i-\epsilon)_+$. We require $0\le\ell_i<256$ and
+\begin{equation}\label{logtest}
+ v(256+\ell_i)^{128}\le(256-\ell_i)^{128},
+ \qquad 1-v(1+\ell_i)\le G_i\le1.
+\end{equation}
+For $v>0$ the first condition implies $\log v\le-\ell_i$ by
+$\log((1+y)/(1-y))\ge2y$ for $0\le y<1$. Thus $G_i\ge\psi(v)$, with the same conclusion at zero. Check the additional condition preceding~\eqref{jumpchord} concerning the interval that contains $\epsilon$ and check
+\[
+ z_i(\kappa)\ge0,\qquad
+ \kappa z_i(\kappa)^2\ge R^2G_i^2
+       \quad(\kappa=l,u).
+\]
+In the construction of $L$, round each nonnegative increase upwards to a multiple of $1/S$.
+
+\subsection{The shifted ordinates}
+Here is a formula avoiding evaluation of a spline at nonintegral arguments. Write $Sz=mS+r$, $0\le r<S$, and $w=S-r$. For a row of integers $a_i=RUv_i$ with the indicated extensions, set
+\begin{align*}
+ B_i&=r^2a_{i-m-2}+(S^2+2rw)a_{i-m-1}+w^2a_{i-m},\\
+ E_i&=S\bigl(r(a_{i-m-1}-a_{i-m-2})+
+                      w(a_{i-m}-a_{i-m-1})\bigr).
+\end{align*}
+At the left edge, $B_i$ gives $2RUS^2H(0)$ and $E_i$ gives $RUS^2H'(0)$ for the function in Lemma~\ref{translated}. Hence the left and middle entries of $2RUS^2 Q_v(z)$ are
+\begin{align*}
+ &B_i-S^2(a_{i-1}+a_i)+2S^2z(a_i-a_{i-1}),\\
+ &\max(B_i+E_i,B_{i+1}-E_{i+1})-2S^2a_i
+                      +S^2z(a_{i+1}-a_{i-1}).
+\end{align*}
+The right entry is the next left entry. The integer $Sz$ is used throughout. The coefficients of $2RU V_v$ begin with $a_{i-1}+a_i,2a_i$.
+
+The price inequalities can now be tested by multiplication and addition. One uses denominator $6RUS^2(16lu)$ for $q$ in~\eqref{cubicq} and $6RU(T\delta)$ for $y$ in~\eqref{cubicy}. For example, the numerator of $q$ is
+\[
+ (16lu+(u-l)^2)\kappa\bigl((3-p)Q_{\rm left}+pQ_{\rm right}\bigr)
+\]
+when the two $Q$ entries are in units of $1/(2RUS^2)$. The numerator of $y$ is $2T((3-p)(b-a)+p(c-b))$ when $a,b,c$ denote the corresponding entries of $2RU V$.
+
+\subsection{A lower bound for the loss and an upper bound for the price}
+We use downward rounding to multiples of $1/S$, denoted by $\lfloor\cdot\rfloor_S$, and upward rounding denoted by $\lceil\cdot\rceil_S$. For a band $[l,u]$ put
+\begin{align*}
+ s_0&=\left\lfloor\sqrt{\frac B{B+u}}\right\rfloor_S,&
+ e_0&=\left\lfloor\sqrt{\frac B{u(B+u)}}\right\rfloor_S,\\
+ h_0'&=\left\lfloor\frac1{\sqrt u}\right\rfloor_S,&
+ d_0&=\frac{\lceil\sqrt u\rceil}B .
+\end{align*}
+All square-root bounds are checked by squaring nonnegative numbers. On the whole band with $M\ge B$,
+\[
+ s_0\le hD\le1,\quad e_0\le D/k\le1/2,\quad
+ h'_0\le h,\quad D/M\le d_0\le1 .
+\]
+On $0\le d\le1$, $0\le e\le1/2$, the function $c(d,e)$ of Lemma~\ref{loss} is positive, decreasing in $d$ and increasing in $e$, by differentiation. Consequently
+\[
+ hC>C_0=\lfloor s_0 c(d_0,e_0)\rfloor_S,
+ \qquad r=1-h(hC)\le r_0=\lceil 1-C_0 h_0'\rceil_S .
+\]
+Set $A_0=\lceil W(1,0)\rceil_S$ and $F_0=\lceil\mu H_j(l,B)\rceil_S$. Our final lower bound is
+\begin{equation}\label{rounding}
+ \sigma=C_0-A_0-L(1)/B-r_0F_0 .
+\end{equation}
+The central ordinate at time one is the weighted average of three entries of the last row with indices $J-1,J,J+1$ and weights $1/8,6/8,1/8$.
+
+\begin{proposition}\label{stripproof}
+For~\eqref{strip}, $C-Z>D/500$.
+\end{proposition}
+\begin{proof}
+We check $\sigma>1/500$ on each band in Table~\ref{bands} as follows.
+\begin{enumerate}
+\item Check the parameters, the endpoints and the price and displacement inequalities as above.
+\item In each interval, check convexity, monotonicity in time and the affine extensions. Compute the two endpoint derivatives and accumulate the increases bounding $L$.
+\item For each spatial cell in~\eqref{cells}, each of the two values of $\kappa$ and each $p=0,\ldots,3$, check~\eqref{polygon} on the entries of~\eqref{cubicq} and~\eqref{cubicy}. Use one more left edge for the last right endpoint.
+\item Compute~\eqref{rounding} and check that the bands cover all the integers from $5$ to $4449$.
+\end{enumerate}
+The arithmetic is given in \texttt{anc/check.py}. A separate realization using packed nonnegative integers is described in Section~\ref{formal}. There are $1090$ time intervals in all. The least rounded margin occurs on $2891\le k\le3440$. On this band,
+\[
+ S(C_0,r_0,A_0,F_0,L(1))=
+ (152536,997400,149376,893,1344001),
+\]
+so $\sigma=0.002258569792$. By Propositions~\ref{test} and~\ref{local}, $h(C-Z)>\sigma$. Since $hD\le1$, this proves the claim.
+\end{proof}
+\begin{table}[tbp]
+\centering
+\caption{Bands in the strip calculation. The last column of each block gives $\lfloor 10^6\sigma\rfloor$ with $\sigma$ as in~\eqref{rounding}.}
+\label{bands}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{rrrrr@{\qquad}rrrrr}
+\toprule
+$[l,u]$ & $j$ & $R$ & $d$ & $\lfloor 10^6\sigma\rfloor$ & $[l,u]$ & $j$ & $R$ & $d$ & $\lfloor 10^6\sigma\rfloor$\\
+\midrule
+$5$ & 5 & 32 & 40 & 3377 & $89$--$123$ & 18 & 32 & 40 & 3235 \\
+$6$ & 5 & 32 & 40 & 3833 & $124$--$172$ & 21 & 32 & 40 & 3303 \\
+$7$ & 6 & 32 & 40 & 3961 & $173$--$240$ & 25 & 32 & 40 & 3249 \\
+$8$ & 6 & 32 & 40 & 4087 & $241$--$343$ & 29 & 34 & 35 & 2949 \\
+$9$ & 6 & 32 & 40 & 4114 & $344$--$485$ & 35 & 35 & 33 & 2815 \\
+$10$--$11$ & 7 & 36 & 45 & 2305 & $486$--$690$ & 41 & 38 & 34 & 2829 \\
+$12$--$13$ & 7 & 32 & 40 & 2472 & $691$--$985$ & 50 & 42 & 30 & 2622 \\
+$14$--$15$ & 8 & 32 & 40 & 2951 & $986$--$1370$ & 57 & 46 & 29 & 2629 \\
+$16$--$18$ & 8 & 32 & 40 & 2421 & $1371$--$1820$ & 67 & 48 & 28 & 2429 \\
+$19$--$22$ & 9 & 32 & 40 & 2416 & $1821$--$2350$ & 78 & 52 & 28 & 2287 \\
+$23$--$27$ & 10 & 32 & 40 & 2622 & $2351$--$2890$ & 90 & 58 & 28 & 2324 \\
+$28$--$34$ & 11 & 32 & 40 & 2667 & $2891$--$3440$ & 97 & 64 & 28 & 2258 \\
+$35$--$45$ & 12 & 32 & 40 & 2641 & $3441$--$3910$ & 104 & 72 & 30 & 2498 \\
+$46$--$63$ & 13 & 32 & 40 & 2741 & $3911$--$4220$ & 111 & 72 & 30 & 2354 \\
+$64$--$88$ & 16 & 32 & 40 & 2967 & $4221$--$4449$ & 115 & 72 & 32 & 2328 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Completing the comparison}
+
+\subsection{Two selections}
+The constant in the two-choice bound of~\cite{pair} alone would give $G_{2,N}>1/(500D)$. We refine the estimate of the forced suffix in that proof.
+
+\begin{lemma}\label{pairbound}
+For $k=2$ and $M\ge640$, $C-Z>3/1000$.
+\end{lemma}
+\begin{proof}
+Let $J_*$ be the length of the forced suffix. Sections~5 and~6 of~\cite{pair} give, for $M\ge254$,
+\[
+ C>0.319,\qquad
+ 2.8(Z-0.23\,\E J_*)\le0.47^2+0.3635+0.0895 .
+\]
+Indeed the last summand bounds the expected sum of the squared hinge charges at interior visits. We change only the first-power hinge used at forced visits. For $0\le p<1$, each forced label $x$ satisfies $1-p\le1-x+(x-p)_+$. Thus
+\begin{align*}
+ (1-p)\E J_* &\le C+Nr\E(P-p)_+\\
+  &=C+r(1-p)^{M+1}(2+Mp),
+   \qquad P\sim\Be(2,M).
+\end{align*}
+The last identity follows by integrating the density $M(M+1)x(1-x)^{M-1}$. At $p=1/50$ the factor multiplying $r$ decreases with $M$ by division of consecutive terms, and is below $10^{-4}$ at $640$ by integer arithmetic. As $r\le1$,
+\[
+ C-Z\ge C-\frac{0.23}{0.98}(C+10^{-4})
+             -\frac{0.47^2+0.3635+0.0895}{2.8}>0.003.\qedhere
+\]
+\end{proof}
+
+\subsection{Small rejection budgets}
+For $1\le M\le12$ we have $G_{k,N}>1/400$ by~\cite[Theorem~1.1]{affine}. We extend its affine comparison by two grids.
+
+\begin{lemma}\label{unrestricted}
+If $13\le M\le4449$ and $k\ge125\,000$, then $G_{k,N}>1/500$.
+\end{lemma}
+\begin{proof}
+When $M=13,14$, use the affine tests in~\cite[Sections~3--5]{affine} with $32$ subdivisions per unit, lower parameter $999999/10^6$ and upper parameter $1$. The latter permits every interior selection probability. The upper bounds on $Z$ are respectively
+\[
+ 509616983053/10^{12},\qquad 530704103884/10^{12}.
+\]
+The program \texttt{anc/grid.py} generates the grids. The program \texttt{anc/ends.py} verifies the endpoints. A direct comparison with the loss suffices. Since $D/M\le1/\sqrt M$ and $D/k\le1/2$, Lemma~\ref{loss} gives
+\begin{equation}\label{easyC}
+ C/D>0.15265-0.103/M .
+\end{equation}
+Substituting $D\ge\sqrt{125000M/(125000+M)}$ into the upper bound for $Z/D$ gives $(C-Z)/D>1/400$ in both cases.
+
+For $M\ge15$ use the bound $Z\le0.399\sqrt{7M/54}$ from~\cite[Theorem~8.1]{coins}. Hence
+\[
+ \frac{Z}{D}\le0.143657\left(1+\frac{M}{250000}\right).
+\]
+The difference between the right side of~\eqref{easyC} and this upper bound is concave in $M$. Both endpoint values on $[15,4449]$ exceed $1/500$. Apply Proposition~\ref{cal}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+For $k=1,3,4$ we have $DG_{k,N}>1/100$ by~\cite{one,quart,trio} and $D\le2$. For $k=2$ apply Lemma~\ref{pairbound} and $D<3/2$. When $5\le k\le4449$, we have $M\ge B$, and Proposition~\ref{stripproof} applies. When $M\le4449$ we have $k\ge B$, and use the preceding comparisons for small rejection budgets.
+
+It remains to consider $k,M\ge4450$. Expanding $(k-4450)(M-4450)\ge0$ gives
+\[
+ D^2\ge4450(1-4450/N)>(131/2)^2.
+\]
+The estimate in~\cite[Theorem~1.1]{heat} applies whenever $D\ge50$ and gives
+\[
+ G_{k,N}>0.0069-0.32/D>1/500 .
+\]
+This exhausts the cases.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{lim}]
+The decreasing tail is bounded below by zero. Put $x_n=\sqrt{1-k/(n+1)}$ and $b_n=2/(n(1+x_n))$. For $x=x_n$ and $y=x_{n+1}$,
+\[
+ 2nx(y-x)\le n(y^2-x^2)=\frac{n(1-x^2)}{n+2}
+     \le(1-x)(1+y).
+\]
+It follows that
+\[
+ n(n+1)x(b_n-b_{n+1})=
+ \frac{2x}{1+x}+\frac{2nx(y-x)}{(1+x)(1+y)}\le1.
+\]
+Thus $v_{k,n}-\sqrt k\, b_n/500$ is strictly decreasing in the stated range and tends to $\beta_k$. The first strict step gives the strict inequality over the limit.
+\end{proof}
+
+\section{Verification and limitations}\label{formal}
+
+\subsection{Separate arithmetic checks}
+The arithmetic in Section~\ref{verification} uses only integers and fractions. For an independent check, \texttt{anc/independent.py} reconstructs the translated terms from the successive differences of the spatial slopes. In cell coordinates, if $f$ denotes the spline and $z$ the number of cells of displacement, then
+\[
+ f(s-z)+zf'(s)-f(s)=\int_0^z(z-r)f''(s-r)\,\dd r.
+\]
+The second derivative is piecewise constant. At an edge the formula is a sum over whole cells and at most one partial cell. The two middle ordinates are then recovered from the endpoint derivatives. This calculation uses the actual control rows and ignores all the price records. After rounding $q$ upwards and $y$ downwards it tests, for $q>0$,
+\[
+ (j-1)^{j-1}q^j\le j^j\mu y^{j-1},
+\]
+obtained by maximizing $\lambda q-\mu\lambda^j$. It also bounds the logarithms independently using positive partial sums of the series for $2\operatorname{arctanh}$. This replay gives $2\,220\,848$ coefficient checks, counting both endpoints of a singleton capacity band and retaining the extra final middle entry. It finds $1\,662\,428$ positive arguments. The slightly different rounding of the scalar estimates gives a least margin exceeding $0.0022603$.
+
+\subsection{Formal statement}
+The accompanying Lean~4 development uses the original product probability spaces. The measurable online decisions obey the budget, and the prophet receives the maximum over subsets of cardinality $k$. The use of exactly $k$ elements for the latter is harmless by nonnegativity. The statements \texttt{IID.long\_bound} and \texttt{IID.long\_seeded} compare the infima at consecutive horizons. The second includes any independent probability space as a private random seed. The proof of the limit estimate uses the infimum over the decreasing tail.
+
+A row of data in the formal calculation uses radix $2^{256}$. For each linear combination of rows the proof keeps separate nonnegative sums and an upper bound for every digit. At a comparison the bound must be below $2^{255}$, and the proof checks the corresponding digit of the difference after adding $2^{255}$ in each place. The digit bound excludes carries and borrows between places. The test for an entire row is therefore a single identity of natural numbers. This permits the use of kernel reduction on each time interval. The independent choices in Lemma~\ref{translated} are checked in all four combinations for the middle entry. The two end entries need no choice. No numerical solver is called by the kernel.
+
+\begin{corollary}\label{reduce}
+The weak adjacent inequality for all $k,n$ is equivalent to its restriction to the finite set defined by~\eqref{remain}, where $N=k+M=n+1$.
+\begin{equation}\label{remain}
+ \begin{gathered}
+ k\ge5,\quad M\ge13,\quad N<130\,000,\quad kM<2500N,\\
+ k<8M\quad\text{or}\quad(M<57\ \text{and}\ k<8M+640).
+ \end{gathered}
+\end{equation}
+In fact strict decrease holds outside this set.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{main}, the four individual comparisons in~\cite{one,pair,quart,trio}, and the first twelve steps in~\cite{affine}. For $kM\ge2500N$ apply~\cite{heat}. For $M\ge13$, $k\ge8M$ and either $M\ge57$ or $k\ge8M+640$, use~\cite[Theorem~8.1]{coins}. All these inequalities are strict.
+\end{proof}
+
+This is a statement about the scope of the formal proofs. The mathematical argument of~\cite{moment,all} already covers the pairs in~\eqref{remain}, with separate computational estimates. The formal equivalence in \texttt{IID.finite\_reduction} does not use those estimates. The set in~\eqref{remain} has $383\,369\,970$ pairs, a count that can be checked by summing the lengths of integer intervals at fixed $M$. Its size is a reason to seek further uniform comparisons. The present thresholds are sufficient bounds, and the proof makes no optimality claim for them.
+
+The archive includes a Lean project and integer inputs. From the extracted directory run \texttt{python3 -I -B anc/check.py} for the finite arithmetic or \texttt{sh anc/verify.sh} for the formal verification with the specified versions of Lean and Mathlib.
+
+\begin{thebibliography}{99}
+\bibitem{one}
+N. Abdul-Hadi, \emph{Adjacent differences and a second-order expansion for the i.i.d.\ prophet constants}, \replay{one-choice-kernel/one.pdf}{preprint}, 2026.
+\bibitem{affine}
+N. Abdul-Hadi, \emph{Affine bounds for deleting an observation in multi-unit prophet inequalities}, \replay{affine-bounds/affine.pdf}{preprint}, 2026.
+\bibitem{coins}
+N. Abdul-Hadi, \emph{The cost of deleting one observation in multi-unit i.i.d.\ prophet inequalities}, \href{https://github.com/nazeeh111/open-mathematics/blob/48267e2873573e186dfc37588e255e5304617361/problems/22-multi-unit-prophet-inequality/deletion-polynomials/coins.pdf}{preprint}, 2026.
+\bibitem{dual}
+N. Abdul-Hadi, \emph{An exact threshold dual for multi-unit i.i.d.\ prophet inequalities}, \replay{threshold-duality/duality.pdf}{preprint}, 2026.
+\bibitem{pair}
+N. Abdul-Hadi, \emph{A formal proof of strict horizon monotonicity for two i.i.d.\ prophet selections}, \replay{two-choice-kernel/two.pdf}{preprint}, 2026.
+\bibitem{moment}
+N. Abdul-Hadi, \emph{A fourth-degree bound for stopped binomial sums and a sharper i.i.d.\ prophet inequality}, \replay{stopped-moment/moment.pdf}{preprint}, 2026.
+\bibitem{heat}
+N. Abdul-Hadi, \emph{A fourth-moment estimate for adjacent horizons in the i.i.d.\ prophet problem}, \replay{gaussian-comparison/heat.pdf}{preprint}, 2026.
+\bibitem{point}
+N. Abdul-Hadi, \emph{The sharp one-step asymptotic for multi-unit i.i.d.\ prophet ratios}, \replay{sharp-differences/point.pdf}{preprint}, 2026.
+\bibitem{all}
+N. Abdul-Hadi, \emph{Strict horizon monotonicity for the multi-unit i.i.d.\ prophet inequality}, \replay{monotonicity/monotonicity.pdf}{preprint}, 2026.
+\bibitem{quart}
+N. Abdul-Hadi, \emph{A terminal credit for the four-choice i.i.d.\ prophet inequality}, \replay{four-choice-kernel/four.pdf}{preprint}, 2026.
+\bibitem{uniform}
+N. Abdul-Hadi, \emph{Uniform bounds for adjacent differences of i.i.d.\ prophet ratios}, \replay{uniform-differences/bounds.pdf}{preprint}, 2026.
+\bibitem{trio}
+N. Abdul-Hadi, \emph{A verified comparison of adjacent horizons for three i.i.d.\ prophet selections}, \replay{three-choice-kernel/three.pdf}{preprint}, 2026.
+\bibitem{correa}
+J. Correa, P. Foncea, R. Hoeksma, T. Oosterwijk and T. Vredeveld, \emph{Posted price mechanisms and optimal threshold strategies for random arrivals}, Math. Oper. Res. \textbf{46} (2021), no.~4, 1452--1478. \href{https://doi.org/10.1287/moor.2020.1105}{doi:10.1287/moor.2020.1105}.
+\bibitem{fang}
+Y. Fang, \emph{The infinite horizon is worst for the two-choice i.i.d.\ prophet inequality}, \href{https://hexagonmath.org/pdf/2612.00548v1}{hexagon:2612.00548v1}, 2026.
+\bibitem{hk}
+T. P. Hill and R. P. Kertz, \emph{Comparisons of stop rule and supremum expectations of i.i.d.\ random variables}, \href{https://www.jstor.org/stable/2243434}{Ann. Probab.} \textbf{10} (1982), no.~2, 336--345.
+\bibitem{jmz}
+J. Jiang, W. Ma and J. Zhang, \emph{Tightness without counterexamples: A new approach and new results for prophet inequalities}, Math. Oper. Res. \textbf{51} (2026), no.~2, 956--987. \href{https://doi.org/10.1287/moor.2023.0221}{doi:10.1287/moor.2023.0221}.
+\bibitem{li}
+D. Li, \emph{Sharp $1/n$ convergence rates in prophet inequalities}, \href{https://arxiv.org/abs/2612.28096v1}{arXiv:2612.28096v1}, 2026.
+\bibitem{ordos}
+ORd\H{o}s Problems, \emph{Monotonicity in $T$ of the tight $k$-unit IID prophet ratio}, \href{https://ordos-problems.github.io/problems/kunit-prophet-iid-monotonicity-in-T.html}{Problem~58}, contributed by W. Ma.
+\end{thebibliography}
+\end{document}

@@ -117,6 +117,16 @@ Import `Prophet58.QuartComplete`. The [direct statements](../../four-choice-kern
 * [RebateSpace](Prophet58/RebateSpace.lean) and [RebateTime](Prophet58/RebateTime.lean) control interpolation. [RebateMove](Prophet58/RebateMove.lean) handles transitions, [RebateCost](Prophet58/RebateCost.lean) bounds the terminal cost and [RebatePool](Prophet58/RebatePool.lean) charges the forced visits.
 * [RebateFinish](Prophet58/RebateFinish.lean) gives the long-horizon comparison. [QuartData](Prophet58/QuartData.lean) and [RebateData](Prophet58/RebateData.lean) check the finite and interpolation data in the kernel.
 
+## Long horizons
+
+[Theorem 1.1](../../long-horizons/time.pdf) holds for all capacities whenever the longer horizon is at least 130,000. [ChannelComplete](Prophet58/ChannelComplete.lean) gives the original and seeded estimates, a limit correction and the finite equivalence. The [application](../../long-horizons/anc/Check.lean) has 329 [axiom reports](../../long-horizons/verified/lean.txt).
+
+* [ChannelPower](Prophet58/ChannelPower.lean), [ChannelBill](Prophet58/ChannelBill.lean) and [ChannelCost](Prophet58/ChannelCost.lean) relate the odds prices and potential to the deletion process.
+* [ChannelPanel](Prophet58/ChannelPanel.lean) and [ChannelDigits](Prophet58/ChannelDigits.lean) handle interpolation and the packed integer operations. [ChannelData](Prophet58/ChannelData.lean) assembles the thirty certified bands. [ChannelOpposite](Prophet58/ChannelOpposite.lean) demonstrates the defect in a common endpoint shortcut.
+* [ChannelLong](Prophet58/ChannelLong.lean) assembles the interior and edge cases. [ChannelLimit](Prophet58/ChannelLimit.lean) gives the passage to the tail infimum.
+
+The [encoder](../../long-horizons/anc/encode.py) compares the data files with the packed input declarations before the project build. The Lean kernel checks the interval tests. The earlier general bounds for the finite remainder are separate.
+
 ## Additive comparison and the zero criterion
 
 For $1\le k<n$ and $0\le s\le1$, let $A(s)$ be the largest value of $sP-V$ for known laws on $[0,1]$. Here $P$ is the expected top-$k$ sum and $V$ the optimal online reward. In [RegretComplete](Prophet58/RegretComplete.lean), `IID.difference_minimum` proves an attained virtual minimum equal to $A(s)$ and the equivalence $A(s)=0$ if and only if $s\le v_{k,n}$. The second value uses all nonnegative laws of finite positive mean. `IID.difference_seeded` covers independent private randomness. For $n\ge k+2$, `IID.additive_exact` identifies $A(1)$ with the previous `Virtual.excess`. See the [paper](../../additive-comparison/additive.pdf), [direct applications](../../additive-comparison/anc/Check.lean) and [scope](../../additive-comparison/review.md).

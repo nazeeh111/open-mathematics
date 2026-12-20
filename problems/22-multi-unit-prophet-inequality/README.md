@@ -34,6 +34,14 @@ $$
 
 The paper characterizes the optimizer, estimates weighted averages of adjacent drops and studies the large-capacity behavior of the fixed-capacity expansion. The [formal proof](monotonicity/lean/Prophet58/VirtualComplete.lean) covers the finite comparison used to reach the Brownian problem. [LaTeX](gaussian-limit/limit.tex) · [Source archive](gaussian-limit/arxiv.tar.gz) · [Reproduction](gaussian-limit/) · [Scope and verification](gaussian-limit/review.md)
 
+For $N=n+1\ge130000$ the [long-horizon theorem](long-horizons/time.pdf) proves, for every $1\le k\le n$,
+
+$$
+v_{k,n}-v_{k,n+1}>\frac{1}{500n}\sqrt{\frac{k}{N(N-k)}}.
+$$
+
+The [Lean proof](monotonicity/lean/Prophet58/ChannelComplete.lean) gives an equivalence between the full weak comparison and its restriction to a specified set of 383,369,970 pairs. The general mathematical proof covers that finite set using separate numerical estimates. [LaTeX](long-horizons/time.tex) · [Archive](long-horizons/arxiv.tar.gz) · [Reproduction](long-horizons/) · [Verification](long-horizons/review.md)
+
 The [additive comparison](additive-comparison/additive.pdf) identifies the virtual minimum in the Brownian analysis with the largest additive prophet gap $A$ for rewards in $[0,1]$. Write $C=k(1-v_{k,N})$, $M=N-k$ and $D=\sqrt{kM/N}$. The difference $C-A$ is nonnegative and $O(M/N)$ uniformly. As $D\to\infty$,
 
 $$

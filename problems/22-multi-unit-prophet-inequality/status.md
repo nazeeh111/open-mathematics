@@ -167,3 +167,9 @@ The [updated one-choice manuscript](one-choice-kernel/one.pdf) compares its expa
 The [finite additive dual](additive-comparison/) identifies the largest unit-interval additive gap with the virtual excess from the [large-capacity analysis](gaussian-limit/). Its weighted version can also recover the unrestricted ratio at each finite horizon. The [direct Lean statements](additive-comparison/anc/Check.lean) use the product model at both stages, with separate law domains.
 
 The [preprint](additive-comparison/additive.pdf) gives the leading difference between the two losses as both budgets grow, the leading term of an individual additive step, and strict growth and sharp adjacent asymptotics of the Poisson additive constants. These rely on mathematical arguments outside Lean. A [separate computation](additive-comparison/verified/independent.txt) independently tests the two-selection enclosures using whole intervals of coverage and exact reward words. A local minimum of the scaled discrepancy between the losses at four draws coexists with strict ratio decreases at both steps.
+
+## Long horizons, 20 December 2026
+
+The [long-horizon theorem](long-horizons/time.pdf) gives the strict gap with constant $1/500$ for every longer horizon $N\ge130000$. The proof uses a power of the odds and a correction for increases of the time derivative of a convex potential. The [two independent calculations](long-horizons/verified/) check thirty parameter bands and 1,090 time intervals.
+
+[The formal result](monotonicity/lean/Prophet58/ChannelComplete.lean) covers the original law model with or without an independent random seed, proves the tail estimate and identifies a finite set sufficient for the general formal question. Its 383,369,970 pairs are included in the earlier [mathematical proof](monotonicity/).

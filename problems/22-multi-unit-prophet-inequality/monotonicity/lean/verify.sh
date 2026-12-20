@@ -72,6 +72,7 @@ for name, data in tables.items():
     if path.read_bytes() != data.encode('utf-8'):
         raise SystemExit(f'{path} differs from the four-choice certificate')
 PYTHON
+python3 -I -B ../../long-horizons/anc/encode.py Prophet58
 lake build
 lake env lean --version
 python3 -I -B - <<'PY'
