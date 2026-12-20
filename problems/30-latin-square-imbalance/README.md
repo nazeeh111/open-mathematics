@@ -21,6 +21,8 @@ Large errors remain on excluded pairs. The full attainment question and the orde
 
 ## Controlling every pair
 
+[Simultaneous bounds on imbalance and row distances](joint/) gives one square at every order with total imbalance at most $n^{5/2}$ and largest error at most $n^{3/2}$, up to logarithmic factors. Another choice gives $n^{11/4}$ and $n^{5/4}$ respectively. These exponents use the Riemann hypothesis for Dirichlet $L$-functions. The paper also gives a version using an older prime interval estimate. Exact attainment remains open.
+
 [Row distances in Latin squares after deleting rows and symbols](deletions/deletions.pdf) gives a Latin square with maximum absolute distance error $O(n^{101/80}\sqrt{\log n})$ for every order $n\ge2$. The bound is $O_\varepsilon(n^{41/40+\varepsilon})$ on a set of orders of density one. The allowed errors still grow with $n$.
 
 Deleting one row and symbol from a perfectly balanced table and repairing the result with root mean square movement $o(\sqrt n)$ ranks gives $I\ge(\pi/36-o(1))n^3$. A single repair attains this asymptotic constant and the sharp constants for every fixed error moment, including the maximum, for a folded multiplication table when $2n+3$ is prime. [Source bundle, tests, Lean coverage and credits](deletions/)

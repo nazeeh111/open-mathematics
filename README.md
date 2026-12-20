@@ -140,6 +140,8 @@ Earlier results cover two transitive parts, deletion of four vertices, and cycli
 
 [Independent distances at almost all shifts](problems/30-latin-square-imbalance/independent/) lets one assign the two equality distances separately to $(1-o(1))n/2$ shifts up to sign in one cyclic square. For each fixed density below one it permits every even target within $c n$ of the mean, with $c>0$ depending on the density. A large error at the repeated shift prevents attainment by this construction.
 
+[Simultaneous bounds on imbalance and row distances](problems/30-latin-square-imbalance/joint/) gives one square at every order with total imbalance at most $n^{5/2}$ and largest error at most $n^{3/2}$, up to logarithmic factors. Another choice gives $n^{11/4}$ and $n^{5/4}$ respectively. These exponents use the Riemann hypothesis for Dirichlet $L$-functions. The paper also gives a version using an older prime interval estimate. Exact attainment remains open.
+
 [Row distances after deleting rows and symbols](problems/30-latin-square-imbalance/deletions/) bounds every row-pair error in one Latin square by $O(n^{101/80}\sqrt{\log n})$ for every order $n\ge2$. After one deletion from a perfectly balanced square, restoring the Latin conditions with root mean square movement $o(\sqrt n)$ ranks costs at least $(\pi/36-o(1))n^3$ in total imbalance. This constant is sharp.
 
 [Uniform row distances at prime-minus-one orders](problems/30-latin-square-imbalance/smoothing/) gives one cyclic Latin square with maximum absolute error $o(n)$ and total imbalance at most $n^{2+o(1)}$ when $n+1$ is prime. A lower bound for small changes to the starting Williams design explains why the construction still misses exact attainment.
