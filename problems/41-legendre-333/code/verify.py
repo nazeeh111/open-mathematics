@@ -312,6 +312,8 @@ def verify():
     one_affine.verify()
     import one_screen
     one_screen.verify()
+    import one_divisors
+    one_divisors.verify()
     import transcript_controls,columns
     transcript_controls.verify()
     columns.verify()
