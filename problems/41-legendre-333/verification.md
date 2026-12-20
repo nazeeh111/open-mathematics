@@ -91,6 +91,7 @@ mixed and skew tests automatically request the catalogue.
 | `--powers` | Order nine on the projected correlations |
 | `--columns`, `--traces` | Column alignment calculations and low-trace tests at 167 |
 | `--disagreement-actions` | Replay both sign searches for reflected disagreement sets with specified extra multipliers |
+| `--binary-lines` | Both full sign searches at binary rank one over the field of size $2^{36}$ |
 | `--masks`, `--core` | Binary run tests and multipliers on the erased words |
 | `--phases` | Lifts of projections to signs for order six and the mixed symmetry tests |
 | `--paley` | Character margins at 37, the power-256 obstruction and both censuses at 111 |
@@ -563,3 +564,42 @@ This excludes a full sign solution with 260 and an order-three
 multiplier on one word, even when the partner has no multiplier.
 The Klein four group on one word with a trivial partner group
 remains a possibility.
+
+## Binary rank of a single word
+
+For each sign word take the binary indicator of its negative support.
+Add its shift through nine in characteristic two. The translates of
+that sum must have dimension at least 72, even with a completely
+unrestricted partner. The [proof](paper/binary-lines.tex) splits the
+binary convolution along the 37-coordinate and explains how the
+remaining field dimension one yields actual length-333 sign words.
+
+Each [record](evidence/binary-lines.txt) begins with the method,
+the order $h$, and a half-open range of exponents. For each order and
+implementation the ranges form a partition starting at zero. No
+exponent in the final range is least in its orbit. Both methods report
+the sum of orbit sizes, the number of least exponents, a preliminary
+bound on row sums, the count of sign masks after the initial tests,
+the count through order nine, and the number surviving all tests.
+
+- The [cyclic calculation](code/binary_lines.cpp) uses the tag
+  `done`. It inserts the number of nonzero field elements covered
+  after the orbit mass. It inserts two more counts after order nine,
+  for the first one and first six nonzero 37-frequencies. Two
+  checksums of the final list follow its size.
+- The [field calculation](code/check_binary_lines.cpp) uses the tag
+  `audit`. It omits the early absolute row bound of 21, which follows
+  later from the sum and norm. It tests the order-nine bound with a
+  different allowance for rounding. Both runs match on the initial
+  mask counts and give empty final lists.
+
+Run `python3 -B code/binary_lines.py` for the field arithmetic and
+coverage checks on the records. This also constructs two complete sign
+words from labels that pass the first six nonzero frequencies on the
+37-coordinate. Computing the 333 autocorrelations directly shows
+their first power failures in the next two frequency blocks.
+Use `python3 -B code/replay.py --binary-lines`
+to recompute all 32 intervals. The 16 intervals per method include
+both orders. The two bit representations, orbit tests, joins of sign
+choices and Fourier calculations are separate. Neither search assumes
+a multiplier on the original signs.

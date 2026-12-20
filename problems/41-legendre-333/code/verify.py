@@ -221,6 +221,8 @@ def verify():
     import runs
     runs.verify()
     nine()
+    import binary_lines
+    binary_lines.verify()
     counts()
     six37.verify()
     import mixed,classified,reflection

@@ -87,6 +87,11 @@ Several conclusions hold even when both groups are trivial.
   at a nonprincipal character. A rational multiple of $\pi$ as the
   relative angle is possible only at order 37 with the two translated
   quadratic-character margins.
+- The translates of the negative support of **each** sign word have
+  [binary rank at least 72](paper/binary-lines.tex). This still holds
+  after adding the shift by nine modulo two. Two independent
+  enumerations tested 68,955,133 labels for full sign words after
+  the initial restrictions.
 - The two circulants have equal rank, either 297 or 333, over
   $\mathbb F_{167}$. The span of the binary disagreement word's
   translates is the whole even-weight space in at least 321 of
@@ -227,7 +232,9 @@ autocorrelation inequalities. Another review reconstructed all 2,048 counts
 for the last disagreement action using a finite field of size 512 and
 supplied the independent sign test on two intervals. These checks
 are internal to the project. The companion article was developed in
-the same investigation. Further separate reviews checked its group
+the same investigation. The review of the individual binary
+rank supplied two late failures now checked by direct products in
+`binary_lines.py`. Further separate reviews checked its group
 argument and its arithmetic, including an independent check of the
 norm equation. One observed that the inner products of core rows
 already force the required border properties.
