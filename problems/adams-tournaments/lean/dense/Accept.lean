@@ -1,3 +1,4 @@
+import Shell
 import Sparse
 import Selection
 import Span
@@ -136,3 +137,6 @@ example {n : ℕ} (adj : Fin n → Fin n → Prop)
 #print axioms Adam.Sparse.Cuts.choose
 #print axioms Adam.Sparse.iterate_ratio
 #print axioms Adam.Sparse.descent
+#print axioms Adam.Shell.divisor
+#print axioms Adam.Shell.cover
+#print axioms Adam.Shell.descent

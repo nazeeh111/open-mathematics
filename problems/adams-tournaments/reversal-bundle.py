@@ -350,6 +350,64 @@ the asymptotic construction. See the article for the analytic inputs.
                 "score-basin-W.cpp", "score-basin-W.txt", "score-basin-harden-all.cpp",
                 "score-basin-harden-all.txt", "score-basin-harden-check.txt")
         lean = ()
+    elif base == "shell":
+        note = """Run from this directory with Python 3.10+ and a C++17 compiler
+supporting 32-bit int, 64-bit uint64_t and __int128 for the two basin
+tables. Keep assertions enabled. Use a fresh writable extraction.
+
+sh shell-replay.sh controls
+sh shell-replay.sh check
+sh shell-replay.sh full
+
+The modes are cumulative. The first rebuilds the order-fourteen
+example and both basin tables, verifies the path contractions, checks
+the older averaging example, and rejects an altered first head.
+The independent audit also recounts all 91 changes at order fourteen
+and the displayed reversals on both orientations of the basin graphs.
+It evaluates all supports and all Boolean inputs for two heads in
+the first profile.
+The second also verifies every supplied head and rejects missing,
+extra or repeated profiles. The last regenerates all profiles and
+chosen heads as well. Each run writes in a new check-shell.* directory.
+
+Every line of shell-choices.txt gives t, type (0 or 1), t sorted
+incidence masks and one bit for the selected head. The core has
+labels 0 through 3 and the pivot has label 4. Bit i of a column
+means that i beats the corresponding terminal. The generator and
+verifier have independent code. Both count a direct forward step
+before applying the correction in the paper. Numeric totals in
+shell-check.txt are sums of positive and negative magnitudes after
+cancellation, for diagnostics. They do not replace the matching test.
+
+To check the supplied head table alone:
+
+c++ -std=c++17 -O3 -Wall -Wextra shell-check.cpp -o checker
+./checker < shell-choices.txt > checked.txt
+diff -u shell-check.txt checked.txt
+
+In shell-direct.txt all 91 triples are tail, head and the total
+number of simple cycles after that single reversal. The base graph
+is encoded by outgoing masks. This is a positive test of the theorem.
+""" + LEAN + """
+export LEAN_PATH="$PWD:$LEAN_PATH"
+lean -o PathBridge.olean PathBridge.lean
+lean Shell.lean
+
+Shell checks monomial divisibility, the implication from a flow to
+pointwise comparison, and the deduction for the original cycle count
+under explicit decomposition and transfer hypotheses. The compression
+argument and enumeration are outside Lean. See the source headers in
+PathBridge.lean and LICENSE-OMA for upstream attribution.
+"""
+        data = ("shell.cpp", "shell.txt", "shell-choices.txt", "shell-check.cpp",
+                "shell-check.txt", "shell-direct.cpp", "shell-direct.txt",
+                "shell-controls.py", "shell-controls.txt", "shell-replay.sh",
+                "shell-audit.py", "shell-audit.txt",
+                "minimum-neighborhood-four.py", "minimum-neighborhood-four.txt",
+                "marked-direct.hpp", "separator-side-check.py", "score-basin-W.cpp",
+                "score-basin-W.txt", "score-basin-harden-check.txt",
+                "score-basin-harden-all.cpp", "score-basin-harden-all.txt")
+        lean = ("PathBridge.lean", "Shell.lean", "LICENSE-OMA")
     else:
         raise ValueError(base)
     files["anc/README.txt"] = note.encode()
@@ -375,7 +433,7 @@ def archive(files):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("paper", choices=["components", "score-gaps", "gap-pair", "span", "thirteen", "sparse", "terminal-cuts", "extreme"])
+    parser.add_argument("paper", choices=["components", "score-gaps", "gap-pair", "span", "thirteen", "sparse", "terminal-cuts", "extreme", "shell"])
     parser.add_argument("--work", type=Path, default=ROOT/".build")
     args = parser.parse_args()
     base = args.paper

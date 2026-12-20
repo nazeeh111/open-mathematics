@@ -6,13 +6,23 @@
 >
 [Paper (PDF)](dense-cuts.pdf) · [LaTeX](dense-cuts.tex) · [Source and certificates](dense-cuts-arxiv.tar.gz) · [Verification and references](dense-cuts.md) · [Lean 4](lean/dense/README.md)
 
-**[Open in general, 20 December 2026](reversal-status.md).** Every nontransitive tournament through [order thirteen](thirteen.md) has an arc whose reversal strictly decreases the total number of simple directed cycles, counted once up to rotation. At arbitrary order, the [structural reductions](dense-cuts.md) apply also to prime tournaments.
+**[Open in general. Investigation paused on 20 December 2026.](reversal-status.md)** Every nontransitive tournament through [order thirteen](thirteen.md) has an arc whose reversal strictly decreases the total number of simple directed cycles, counted once up to rotation. At arbitrary order, the [structural reductions](dense-cuts.md) apply also to prime tournaments.
 
 Write $b(T)$ for the fewest backward arcs in a linear order. Every strong counterexample must have $b(T)>n/20$. Along any sequence of increasing orders it must also have $b(T)=o(n^2)$. In particular, a fixed positive linear lower bound on **either** minimum indegree or minimum outdegree suffices at large orders. Deleting $k$ vertices to obtain a transitive tournament would require $n\le 8k^2-6k+1$.
 
 For sufficiently large tournaments with uniformly dense cuts, maximizing a diagonal scaling quotient gives a single reversal decreasing every upper tail of lengths. In large regular tournaments every arc works and also decreases each length at least $\log_{\pi/2}n+8$. The leading constant is sharp. Large regular and near-regular modules have reversals working in every exterior.
 
 The [separator tests](basin-cuts.md) give six reversals that each strictly decrease **every length** in the prime examples of orders 18 and 27, where all three root reversals fail. Separate proofs cover an arbitrary number of separating vertices under degree conditions and cuts with dispersed backward arcs, even in the presence of exceptional vertices.
+
+## Four out-neighbors and a local choice
+
+[Consolidated paper](shell.pdf) · [LaTeX](shell.tex) · [Source and checks](shell-arxiv.tar.gz) · [Verification](shell.md) · [Head table](shell-choices.txt)
+
+Suppose $x$ has four out-neighbors, each of outdegree at least four. If at most six vertices are at directed distance two from $x$, one reversal among $x$ and its four out-neighbors strictly decreases the total number of simple directed cycles. The arc can be chosen without knowing the edges between second neighbors or the rest of the tournament. In a strong counterexample every degree-four vertex therefore has **at least seven second neighbors** in the corresponding direction.
+
+The [independent check](shell-check.txt) verifies all 12,869 retained profiles and 780,672 profile and support pairs. In a [prime 14-vertex example](shell-direct.txt) with a shortcut on every arc, the selected reversal lowers the total from 2,406,282 to 2,278,846. The [obstruction tests](shell-controls.txt) distinguish actual decreases in the two prime basins from the scope of the theorem.
+
+The investigation is paused. The unrestricted problem remains open, including the prime case with larger second neighborhoods and no two-step witness. [Status, evidence and contributions](reversal-status.md) · [Lean scope](lean/dense/README.md)
 
 ## Small directed cuts
 
