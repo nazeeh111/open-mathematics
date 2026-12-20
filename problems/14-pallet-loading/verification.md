@@ -1,5 +1,7 @@
 # Reproducing the pallet-loading results
 
+[Band movements](band-moves.pdf) · [Source](band-moves.tex) · [Source archive](band-moves-arxiv.tar.gz)
+
 [Interval selection](intervals.pdf) · [Source](intervals.tex) · [Source archive](intervals-arxiv.tar.gz)
 
 [Sampled phase words](wall-words.pdf) · [Source](wall-words.tex) · [Source archive](wall-words-arxiv.tar.gz)
@@ -55,6 +57,51 @@ python3 profile_gap.py
 - The dispatcher also shortens each wall length to its largest nonnegative filling sum. This optional second reduction uses the longest paths in the two orders of chosen separations, as in [the period proof](phase-peeling.md). `board` gives the dimensions after both steps. The individual verifiers accept solutions of a smaller board inside the original normalized one.
 - A grid records its lower-left corner, tile width and height, column count and row count. A surplus is allowed. Select any $n$ tiles. The comparison with $n$ is arithmetic and the verification does not allocate the selected tiles.
 - Verifiers take the original input together with the specified typed certificate. A compressed prescription is accepted through its parameter checks and the proved construction, with no externally provided loop body. The file `panel_replay.py` and finite test helpers deliberately reconstruct selected layouts for an additional check.
+
+## Band movements
+
+[Theorem 1.1](band-moves.pdf) gives the exact count for every integer $d\ge1,j\ge0$ when the normalized tile sides are 7 and $b=7d+3$, the width is $(13+7j)b-4$ and the height is $8b-1$. Eight grids suffice at $j=0$. A full strip of width $7jb$ adds two grids and $j(8b-1)$ tiles. The optimum is $104d+37+j(8b-1)$. The [Lean proof](lean/README.md#band-movements) establishes necessity from arbitrary real placements and sufficiency from the grids.
+
+```sh
+python3 classify.py 196 79 7 10 220
+python3 classify.py 196 79 7 10 221
+python3 -m unittest -v test_phases
+python3 audit_phases.py
+```
+
+The first command gives a packing and the second rules out one more tile. For the second command the previous joint sample test alone accepts the orientation counts. The new argument uses the actual spans of the vertical tiles. It forces four columns with zero vertical tiles and an odd count at every other column. Every positive stretch must have length divisible by seven.
+
+The remaining results allow both reduced tile sides to vary. All input calls below take the original positive integers. A plan uses the scaled, compacted walls, possibly transposed. The indexed grids are returned on the normalized axes in their original order. Multiply grid coordinates and tile lengths by the original tile gcd to place them on the original pallet. Extra units lost in normalization or compaction stay unused.
+
+```python
+from audit_phases import family
+from phase_bounds import PhaseSchedule, optimum_plan, upper, verify_plan
+
+t = 2**1200
+W, H, a, b = family(t)
+p = PhaseSchedule(W, H, a, b)
+q = optimum_plan(W+a, H, a, b)
+assert p.frames == 7*t+7
+assert p.count+a == q.count
+assert (p.plan.error, q.error) == (1, a+1)
+for args, plan in [((W, H, a, b), p.plan), ((W+a, H, a, b), q)]:
+    assert upper(*args) == plan.count
+    assert verify_plan(*args, plan.count, plan)
+    assert not verify_plan(*args, plan.count+1, plan)
+i = p.frames//2
+box = p.grid_at(i, 0, 0)
+assert box.x + box.w*box.columns <= W
+assert box.y + box.h*box.rows <= H
+```
+
+Here the [movement criterion](band_walk.py) uses the unique path in a cycle with one vertex removed. It needs $7t(12t+2)$ forward steps. The first pallet supplies exactly that many. Increasing its width by $a$ decreases this supply by $a$ without changing the target phase. The admissible upper count increases by $a+1$, but the new obstruction removes the last tile. This gives two decisions for which the older arithmetic test left a choice between consecutive counts.
+
+* [Theorem 2.1](band-moves.tex) treats exactly prescribed numbers of forward and backward steps with two group sizes. The procedure reconstructs an ordered route even if the premise permits arbitrary groups of equal phase. A rejected route excludes a packing only after proving that every candidate packing forces the given costs.
+* [Theorem 4.2](band-moves.tex) gives such a reduction at two tight slopes, with a separate filled-gap alternative on one positive tie. The [indexed exchange code](band_geometry.py) intersects the list of available shifts and the list of requested turns by sign. It locates one frame using binary search and division. The same mechanism also tests sufficient constructions between two filled gaps from the earlier papers.
+* [Theorem 5.2](band-moves.tex) treats equality with the smaller residue product. When the net forward motion falls short, each of several residue classes requires a certain number of joint returns. The [pass construction](per_pass.py) assigns them to unit advances of the horizontal rows. The necessary price condition for rejecting equality is stronger than the condition for the direct construction. Theorem 5.4 turns this into a decision for all counts when $(-sb)\bmod a=1$ and the size and sign hypotheses hold.
+* [The arithmetic interface](phase_bounds.py) returns an exact plan only on matching bounds. A missing plan or upper bound gives no conclusion. A request below a verified optimum is certified by deletion. Frame, part and run indices are zero-based. In each frame call `parts(i)`, `runs(i,j)` and `grid_at(i,j,k)`. A run in the older circle construction can be empty. Expansion by `grids` is separately capped and raises `SearchLimit` at the cap.
+
+The [independent audit](audit_phases.py) compares the arithmetic with a search on all words for at most four tokens and all population states through nine tokens. The budgets range from zero through eight for moduli one through four and through six for moduli five through seven. It checks the ordered turns of every acceptance. A separate sweep scales and transposes complete layouts, checks the tile area against the requested count and checks every pair of simultaneously active boxes by ordered endpoints. It also checks random access on the two boards above. These finite tests supplement the written proofs.
 
 ## Interval selection
 
@@ -695,17 +742,19 @@ Separate fresh-context automated reviews examined the geometry, group equation, 
 - An independent reader checked 31,479 instances of the height branches after the partition test failed, through $a=54$, and 20,579 choices of two-gap indices through $a=21$. The review also gave a board on which the two minimizing indices miss a direct finish. The alternative certificate above reproduces the optimum. Further regressions close the arithmetic count at 66,048,960, 251,600,505, 1,884,859,489 and 4,665,936,650,300 on the four phase examples in [test_turns.py](test_turns.py). The [separate geometry check](audit_turns.py) reads the original dimensions and materialized grids.
 - These are finite cross-checks by separate automated reviewers. They do not supply completeness beyond the proved domains. Three earlier larger probes for the staggered test reached a search cap and are excluded from its decisions.
 
+Three independent automated readings checked the movement criterion and geometry, the two height arguments, and the program against the manuscript. Review identified a clearance estimate that assumed $a\ge2$, clarified the necessity condition for rejecting a return schedule, and made the positive tie argument independent of the existence of a packing. The short-board code originally missed a usable filled gap when the two-size route needed extra width or the shorter wall was the useful width. Tests now certify 92 tiles on $(90,41,5,8)$, 118 on $(91,100,7,11)$ and 16 on $(14,89,7,11)$, including transposed and scaled versions. The software review isolated the new classifier branches. The repository suite separately exercises the complete dispatchers.
+
 ## Contributions and review
 
-Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. This allocation of work applies to all nine papers in this directory. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
+Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. This allocation of work applies to all ten papers in this directory. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
 
 ## Rebuild the papers
 
-Each [interval-selection](intervals-arxiv.tar.gz), [sampled-word](wall-words-arxiv.tar.gz), [circle-cover](turns-arxiv.tar.gz), [short-strip](four-heights-arxiv.tar.gz), [long-strip](long-strips-arxiv.tar.gz), [variable-long-side](bar-equality-arxiv.tar.gz), [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
+Each [band-movement](band-moves-arxiv.tar.gz), [interval-selection](intervals-arxiv.tar.gz), [sampled-word](wall-words-arxiv.tar.gz), [circle-cover](turns-arxiv.tar.gz), [short-strip](four-heights-arxiv.tar.gz), [long-strip](long-strips-arxiv.tar.gz), [variable-long-side](bar-equality-arxiv.tar.gz), [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
 
 ```sh
 set -e
-for paper in intervals wall-words turns four-heights long-strips bar-equality short-three fixed-side pallet
+for paper in band-moves intervals wall-words turns four-heights long-strips bar-equality short-three fixed-side pallet
 do
   out=$(mktemp -d)
   tar -xzf "$paper-arxiv.tar.gz" -C "$out"
@@ -720,4 +769,4 @@ do
 done
 ```
 
-All nine distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.
+All ten distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.

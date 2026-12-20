@@ -26,6 +26,8 @@ from layers import layers, verify_layers
 from one_tile import last_tile, phase_exclusion, paired_threshold
 from one_vacancy import find_hole, one_vacancy_grids
 from period import fitting_height
+from phase_bounds import (eight_grids, optimum_plan as phase_plan,
+                          upper as phase_upper, verify_plan as verify_phase)
 from sample_peaks import projection
 from two_band import two_band, two_band_upper, verify_two_band
 from samples import excluded as sample_exclusion
@@ -308,6 +310,19 @@ def classify(A, B, a, b, n):
         if not verify_gap(*original, step):
             raise ArithmeticError("filled gap schedule", original)
         return Answer("YES", "filled gap schedule", board, step)
+    upper = phase_upper(*original[:4])
+    if upper is not None and n > upper:
+        return Answer("NO", "band phases", board)
+    gs = eight_grids(*original[:4])
+    if gs is not None:
+        return layout(gs, "eight grids and full periods")
+    step = phase_plan(*original[:4])
+    if step is not None:
+        if n > step.count:
+            return Answer("NO", "band phases", board)
+        if not verify_phase(*original, step):
+            raise ArithmeticError("phase certificate failed")
+        return Answer("YES", "band phases", board, step)
     return Answer("UNKNOWN", "no applicable decision or witness", board)
 
 

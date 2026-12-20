@@ -1,5 +1,7 @@
 # 14 · Binary pallet loading
 
+**[Band movements and sharp bounds](band-moves.pdf) settle the last count on two classes of long pallets in polynomial bit time.** The [movement test](band_walk.py) decides whether two prescribed totals can be distributed among consecutive groups of bands. A [second test](per_pass.py) counts the possible returns as the rows advance. A direct [grid lookup](phase_bounds.py) works even when the number of movements is exponential. Eight grids fit 141 rectangles of size $7\times10$ on a $126\times79$ board. At width 196 the optimum is 220. [Lean](lean/ZeroColumns.lean) checks both bounds for the whole two-parameter family. [Verification](verification.md#band-movements) · [Lean scope](lean/README.md#band-movements)
+
 **[Interval selection and repeated exchanges](intervals.pdf) give an exact formula with a polynomial-bit certificate even when the number of exchanges is exponential.** Theorem 1.1 allows all five inputs to grow. A [grid lookup](gap_ladder.py) takes the index directly. For example, nine grids fit 157 tiles of size $7\times17$ on a $164\times115$ board. [Lean](lean/ThreeProbes.lean) excludes a 158th and proves the optimum for every extension by a multiple of 119 in width. A larger class of long boards has a [guaranteed count and upper bound](gap_return.py) at most one apart. The last count may remain undecided. [Reproduction](verification.md#interval-selection) · [Lean scope](lean/README.md#interval-selection)
 
 **[Sampled phase words](wall-words.pdf) give a decision procedure through the first excess over the bar bound.** With coprime reduced sides $a<b$, let $W,H$ be the compacted walls. Put $r=W\bmod b$, $t=H\bmod b$ and $D_b=\min(rt,(b-r)(b-t))$. The new case is $WH-nab=D_b+b$. The [effective algorithm](effective.py) also covers every requested count for $a\le6$. The bound depends on the numerical value of $a$. [Reproduce the checks](verification.md#sampled-phase-words) · [Lean scope](lean/README.md#sampled-phase-words)
@@ -20,6 +22,7 @@
 
 | Paper | Files |
 | --- | --- |
+| Band movements and sharp bounds for pallet loading | [PDF](band-moves.pdf) · [LaTeX](band-moves.tex) · [arXiv source bundle](band-moves-arxiv.tar.gz) |
 | Interval selection and repeated exchanges in pallet loading | [PDF](intervals.pdf) · [LaTeX](intervals.tex) · [arXiv source bundle](intervals-arxiv.tar.gz) |
 | Sampled phase words and the first excess in pallet loading | [PDF](wall-words.pdf) · [LaTeX](wall-words.tex) · [arXiv source bundle](wall-words-arxiv.tar.gz) |
 | Circle covers and width reductions for pallet loading | [PDF](turns.pdf) · [LaTeX](turns.tex) · [arXiv source bundle](turns-arxiv.tar.gz) |
@@ -38,6 +41,7 @@ Divide the tile sides by their gcd, and floor the two scaled wall lengths. Write
 
 | Domain | Result | Proof or implementation |
 | --- | --- | --- |
+| Two tight slopes or a limited number of returns per pass under the band movement hypotheses | Exact decisions on long pallets and endpoint exclusions at every width. The [paper](band-moves.tex) gives the precise ranges in Theorems 4.2, 5.2 and 5.4. [Verifier](phase_bounds.py) · [Audit](audit_phases.py) |
 | Repeated exchanges under Theorem 1.1, including $(164+119j)\times115$ with $7\times17$ tiles | Polynomial bit time and direct access to an optimal layout. This example takes $157+115j$ tiles. | [Paper](intervals.tex) · [Lookup and verifier](gap_ladder.py) · [Lean](lean/ThreeProbes.lean) |
 | Height and residue conditions (1)–(3) of the interval paper | Upper bound at any width. Theorem 2.2 gives consecutive counts on long boards. Theorem 8.1 tests a single filled gap exactly. | [Bounds](gap_return.py) · [Indexed geometry](gap_schedule.py) · [Audit](audit_gaps.py) |
 | On compacted walls, $WH-nab\le D_b+b$, or $a\le6$ at any count | Effective decision with $2^{2^{\mathrm{poly}(a)}}L^{O(1)}$ bit cost. Enable exhaustive mode for completeness. | [Theorems 1.1 and 1.2](wall-words.tex) · [Decision](effective.py) · [Sample tests](wall_words.py) · [Replay](audit_words.py) |
@@ -283,6 +287,8 @@ python3 profile_gap.py
 The tests compare the thin solver with a cell-mask placement search for pallet dimensions through 7 and tile dimensions through 5, check signed floor sums against direct summation, and exercise the equality counterexample and a thousand-bit count. The frontier solver is separately compared with exhaustive placements through width 7 and height 4, a scaled pinwheel instance, and large binary dimensions. The profile script checks both marginal lists, the color counts and eight explicit placements. The proofs above provide the universal statements.
 
 ## Lean 4 verification scope
+
+[ZeroColumns](lean/ZeroColumns.lean) proves Theorem 1.1 of the band movements paper, including the packing and the exclusion of one more tile. The general tests for two group sizes and for returns are written proofs.
 
 [BarProgression](lean/BarProgression.lean) proves the two-way reduction on the original inputs. [LowVacancy](lean/LowVacancy.lean) and [NineGrids](lean/NineGrids.lean) prove the upper and lower bounds behind the nine-grid optimum. [BandAcceptance](lean/BandAcceptance.lean) includes the infinite families with tile sides $4,3+4k$ and $4,1027$. The two full algorithms and the complexity analysis have written proofs.
 

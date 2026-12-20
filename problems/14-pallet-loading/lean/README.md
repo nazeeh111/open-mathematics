@@ -170,6 +170,16 @@ The extra height range in Section 5, the general parallel construction of Sectio
 
 Both files compile with warnings treated as errors. Their axiom reports list only `propext`, `Classical.choice` and `Quot.sound`. The two-band timetable and count formula, the hull and integer programming algorithms, implementation checks and running times are outside these Lean results.
 
+## Band movements
+
+[ZeroColumns.lean](ZeroColumns.lean) proves Theorem 1.1 of the [band movements paper](../band-moves.pdf). The file takes $d$ starting at zero, so the paper's parameter is $d+1$. In the namespace `PalletLoading.ZeroColumns`, the sides are 7 and $b=7d+10$, the walls are $W=(13+7j)b-4$, $H=8b-1$, and the count is $104d+141+jH$.
+
+* `residue` proves that the number of columns with no width-$a$ tile is congruent to the pallet width modulo $a$ if every nonzero count has a common nonzero residue. It uses the change in active phases at each boundary.
+* `exclude` derives the two column supports and their equality conditions from a putative extra tile. The four zero columns contradict `residue`.
+* `sharp` checks the eight grids, the extension by a strip of width $7jb$ and the equivalence for every requested count, starting from real placements. `original` restores common scale and the floored pallet dimensions.
+
+These theorems use only `propext`, `Classical.choice` and `Quot.sound`. The general two-size movement test, the indexed exchanges, the pass construction, complexity and Python verifier are outside this formalization.
+
 ## Interval selection
 
 - [IntervalFlow](IntervalFlow.lean) proves `Rounding.round_net` by augmenting paths. `Rounding.intervals` selects a subfamily of multiplicity $J$ from multiplicity $zJ+\beta$ with $0\le\beta<z$. `Rounding.cheap` extracts a unit of an integral scaled demand at most at its average cost. `Rounding.layer` applies this to a circular coverage profile with two constant levels. In the paper, contraction of the exceptional positions and insertion of unit arcs reduce the original family to this profile. The Lean statements start with the profile.

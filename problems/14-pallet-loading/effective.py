@@ -11,6 +11,7 @@ from equality import decide as at_equality
 from grid_kernel import best_k
 from mixed_strip import Budget, SearchLimit
 from period import reduce_width
+from phase_bounds import eight_grids, optimum_plan, upper as phase_upper
 from seams import core_width
 from side_three import side_three
 from signed_bands import Strip
@@ -83,6 +84,14 @@ def decide(A, B, u, v, n, *, exhaustive=False):
         return True
     if two_turns(W, H, a, b) is not None:
         return True  # the footprint test already checked the area floor
+    ub = phase_upper(A, B, u, v)
+    if ub is not None and n > ub:
+        return False
+    if eight_grids(A, B, u, v) is not None:
+        return True  # the bound just checked is attained on this family
+    plan = optimum_plan(A, B, u, v)
+    if plan is not None:
+        return n <= plan.count
     budget = Budget(None, None) if exhaustive else Budget()
     if loss == bar_bound(W, H, b):
         return at_equality(W, H, a, b, n, budget)
