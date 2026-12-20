@@ -1,6 +1,6 @@
 # Formal checks for the matching construction
 
-The [paper](../matching/main.pdf) proves $\Theta(C_7)>3.25885212822841$. Its first two-sided schedule gives $3.258851288707$. The preceding [two-pool version](https://github.com/nazeeh111/open-mathematics/tree/7681ab9a0fd9be6d22d02e5e2c314e0019016aba/problems/40-shannon-capacity-c7/matching) gave $3.258850451860$. There are separate Lean 4 results for the final integer test, for alignment subject to local hypotheses, for counting permutations and types and for conversion of a separated partial code to an ordinary code. The construction of the scheduled partial code is proved in the paper and has no end-to-end Lean proof.
+The [paper](../matching/main.pdf) proves $\Theta(C_7)>3.258852128230299$. Its first two-sided schedule gives $3.258851288707$. The preceding [two-pool version](https://github.com/nazeeh111/open-mathematics/tree/7681ab9a0fd9be6d22d02e5e2c314e0019016aba/problems/40-shannon-capacity-c7/matching) gave $3.258850451860$. There are separate Lean 4 results for the final integer test, for alignment subject to local hypotheses, for counting permutations and types and for conversion of a separated partial code to an ordinary code. The construction of the scheduled partial code is proved in the paper and has no end-to-end Lean proof.
 
 ## Two-sided schedules
 
@@ -216,3 +216,31 @@ These three modules passed `leanchecker` with dependencies contained in `propext
 [PathCount.lean](PathCount.lean) separates the factors for choosing rows, assigning signatures and matching roles. It checks their products against [Ledger.lean](Ledger.lean) for interior batches and leaves. Its lemma `raw` proves the required estimate on the weighted sum, given a tree with these local inequalities, the starting mass, distinct valid terminal outcomes and a permutation grouping the chronological factors with sufficient products.
 
 Both modules passed kernel replay with dependencies contained in `propext`, `Classical.choice` and `Quot.sound`. The resulting argument is conditional. Constructing the exposure tree from the actual schedules, proving the placement and comparison hypotheses for the concrete rows and extracting the numerical terms from the words are among the steps still supplied by the paper and executable checks.
+
+## The length determined by the retained table
+
+[Heights.lean](Heights.lean) defines the bottom-up recurrence (7) in units of one copy. The index $r$ counts levels above the leaves. The first nonroot level has index $r$ when the height is $r+1$. The proof multiplies each count by the number of nodes at that depth. It checks the extra copies, spare places, root bound, the length sum in (13) and positivity.
+
+[RowBatches.lean](RowBatches.lean) creates the list of batches from that same height. At each nonleaf there are $10^{40}$ batches. It derives the total interior and boundary counts and checks the size of each batch and the exponent in its counting loss.
+
+[ExactLength.lean](ExactLength.lean) computes the weight of signatures of length two and the total number of places from the table. It proves the bounds needed by the recurrence for any table with at most two tags per row. The theorem `C7.ExactLength.code` then obtains the ordinary code of size $\lfloor t^d\rfloor+1$ at the resulting $d$, given the checked ledger, the actual list of alternatives refining that ledger, the price and size conditions, the local comparison hypotheses and the schedule count formulated in `PathCount.accounted`. It uses the fixed height $10^{24}$, $2,100$ letters per copy and $10^{40}$ continuation periods.
+
+All three modules passed independent kernel replay in Lean 4.36.0 with dependencies contained in `propext`, `Classical.choice` and `Quot.sound`. To repeat the check after the preceding modules are on `LEAN_PATH` using absolute paths, run the following from this directory with a fresh output directory.
+
+```sh
+build=$(mktemp -d ../.work/height-check.XXXXXXXX)
+export LEAN_PATH="$(cd "$build" && pwd):$LEAN_PATH"
+for module in Heights RowBatches ExactLength
+do
+  lean -j1 -DwarningAsError=true -o "$build/$module.olean" "$module.lean" || exit 1
+  (cd "$build" && leanchecker -v "$module") || exit 1
+done
+```
+
+The proof still takes the geometry, schedule realization and local counting steps as hypotheses. The arithmetic bound for the latest matching construction is not an unconditional Lean theorem.
+
+## A common bit and two conditional menus
+
+[Phases.lean](Phases.lean) treats each address as a finite list of instructions with integer ticket counts in each phase. An observation is either an instruction index or no test. The theorem `phase` evaluates the sum over the entire schedule, including unused addresses. For a specified bit it gives the product of the corresponding conditional counts. The theorem `fair` gives the total mass $2D^k$ for $k$ addresses with $D$ tickets in each menu. Together these identities supply the factor $1/2$ exactly once, including at $k=0$. The theorem `fixed` shows that two passing proposals for the same schedule agree on the bit, and `down` checks rounding the right factor down after division by two.
+
+For a local replay use the loop above with `Phases` as the sole module. This file imports only `Init`. The checked theorems use only `propext` and `Quot.sound`. The application to the geometry requires the distinct-address property and the correspondence between the proposed alternatives and a fixed schedule. These are proved in [the manuscript](../matching/partition.tex).

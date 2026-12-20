@@ -457,9 +457,10 @@ class Model:
 
 
 class Mix(Model):
-    def __init__(self, menu):
-        super().__init__(menu)
-        bb = Extra()
+    def __init__(self, menu, bb=None, R=None):
+        super().__init__(menu, bb=bb, R=R)
+        if bb is None:
+            bb = Extra()
         self.groups = []
         self.lists = []
         weights = []

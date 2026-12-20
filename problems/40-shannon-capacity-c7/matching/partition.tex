@@ -678,14 +678,173 @@ lexicographic order. At $e=d_{18}\ge100$,
 Hence $M_{18}<t_{19}^e$, giving the claimed comparison.
 \end{proof}
 
+\subsection{A common random choice in one copy}\label{phase}
+
+So far the ordinary instructions at distinct addresses have been
+independent. Their contributions multiply inside the sum over
+index pairs. We can increase this sum by correlating the two
+sides of a copy, provided the count uses the joint probability
+and the reservations still match. We implement the correlation
+by a bit in the schedule.
+
+\begin{theorem}\label{phasedresult}
+Put $t_{20}=\phasedrate$. At the finite length $d_{20}$ specified
+by \eqref{sizes} and \eqref{length} with the data below, there
+is a code of size $M_{20}=\lfloor t_{20}^{d_{20}}\rfloor+1$.
+In particular,
+\[
+ M_{20}^{d_{19}}>M_{19}^{d_{20}},\qquad
+ \Theta(C_7)>t_{20}.
+\]
+\end{theorem}
+
+\begin{proof}
+Keep the addresses, the $44$ pools and the lists of instructions
+from Theorem~\ref{sharedresult}. Draw a fair bit independently
+for each main copy. We call its value the phase of the copy.
+Given the bits, draw the ordinary instructions independently
+at all the original addresses with the probabilities for the
+respective phases. Keep the $46$ grouped requests fixed and
+draw the permutations independently as before.
+
+Use \scr{matching/phased-plan.json}. In the field \scr{phases}
+each of two records has weight one and a list of $41$ vectors
+for the policies with more than one instruction, in increasing
+order of policy index. Divide the entries by $10^{42}$.
+Within each vector the order is that of \scr{policies}.
+These probabilities replace the previous ones. A zero disables
+the instruction in that phase. The two phases have $141$ and
+$146$ positive ordinary instructions, respectively.
+
+For example, in the index pair $(0,0)$ take left row $178$
+and right row $236$. The left mark uses policy $35$ and
+the right mark uses policy $87$. The first instructions of
+these policies offer pool $24$ and request the list $(6,8,40)$
+with the first entry distinguished. Their probabilities are
+\[
+ \begin{array}{c|cc}
+ &35&87\\ \hline
+ 0&1&0.209304687866162\\
+ 1&0.035241576895640&0
+ \end{array}
+\]
+The joint probability is
+$0.209304687866162/2$, which exceeds the product of the
+two marginal probabilities.
+
+Include the proposed phase in the alternative $z$ of every
+main copy, including copies with no ordinary marks.
+For any fixed schedule the phase is already specified at
+each copy, so two accepted assignments cannot differ only
+by these proposals. The scheduled instructions still agree at
+every common address in the proof of Lemma~\ref{alignment}.
+In particular this holds before the roles are compared and
+for the two distinguished positions in Lemma~\ref{twowitness}.
+The same reservations suffice. No space is used for a bit in
+the word.
+
+To average, fix the proposed assignment to ranks, including
+the phases and all instructions used. The probability of its
+instruction tests in one copy with proposed phase $b$ is
+\[
+       \frac12\prod_{a\ \mathrm{used}}p_{b,a}(j_a),
+\]
+where $j_a$ is the proposed instruction at address $a$ and
+$p_{b,a}$ its conditional distribution. Indeed the bit must
+agree, the used addresses are distinct and every unused entry
+sums to one. This also gives $1/2$ for the empty product.
+These factors multiply over copies. The permutation argument
+in Section~\ref{finite} is unchanged. A proposal still reads
+no entry in advance, and the numbers of places, ranked
+requests and their labels are prescribed by the counts. The
+phase only refines the last choice of alternative within the
+full signature in \eqref{exact}. Summing over the proposals
+therefore counts each successful assignment once in a fixed
+schedule, even if both phases would have permitted all its
+instructions.
+
+Use \eqref{localcount} in each phase with its own probabilities
+and replace $L'$ by $\lfloor L'/2\rfloor$. This includes the
+bit exactly once with downward rounding. Pair left and right
+terms only within the same phase. The resulting numbers of
+alternatives, in the order of \eqref{outer}, are the products
+of the entries in the following pairs.
+\[
+\begin{array}{c|rr|rr}
+ &\multicolumn{2}{c|}{b=0}&\multicolumn{2}{c}{b=1}\\
+ (i,j)&\text{left}&\text{right}&\text{left}&\text{right}\\\hline
+ (0,0)&1296&2670&1688&2636\\
+ (1,2)&1212&2198&1594&2190\\
+ (2,3)&871&2406&1133&2380\\
+ (3,4)&1212&3362&1594&3474\\
+ (4,1)&1346&2406&1799&2380
+\end{array}
+\]
+The sum is $35\,989\,286$, of which $2\,423\,234$ have
+a repeated demand. The two sets of signatures have sizes
+$522$ and $629$ and their union has size $701$.
+
+Add the two contributions before computing $C_\sigma$
+and taking the decreases in \scr{phased-cuts.json}.
+Include the phase in the lexicographic order within a class.
+All $88$ initial supply counts are smaller than their
+corresponding demands. There are $89$ decreases, one
+with a single supply, $38$ with a single demand, two
+with two demands and $48$ with a supply and two demands.
+For each type the sum of the decreases times the signed
+multiplicity (supplies minus demands) equals its initial
+imbalance. The least floor of the one-sided availability
+divided by the required decrease is $2718942590$.
+The total decrease is less than $17\cdot10^{-15} Z_0$.
+
+Every retained signature and inventory is positive. The
+minimum floor of $10^{35}$ times the excess of
+\eqref{trimratio} over one and an attaining signature are
+\[
+   127516139489679794430976,\qquad
+   \sigma=((41,Q),(16,Q)).
+\]
+The bit lengths of $Z_0,Y,Z$ are $1008,4398,5406$.
+The digest of $Z$, computed as above from the values
+in \scr{phased-totals.json}, is
+\begin{center}
+\footnotesize\ttfamily
+f4421d0b820b8a362985cca4b029a61f2577cade54e4ca4dae7659f7e770c58e
+\end{center}
+
+Lemma~\ref{reduced} now gives exact balance and permits
+$\rho=1+10^{-12}$. There are still $160$ policies including
+the grouped requests, $q\le63$, $Z<2^{30000}$ and
+$P_*<10^{30}$ even counting both phases. Take $N=10^{500}Z$,
+$D_*=2100$ and the remaining parameters of
+Section~\ref{explicit}. By the estimates of
+Theorem~\ref{partitionresult}, the maximizing schedule gives
+a partial code with $\log W_*>10^{10} S$ and $n<10^{28}S$.
+The first different partial members in the continuation
+separate in specified positions. Up to that choice the free
+positions and suffix are identical. Thus Lemma~\ref{conversion}
+gives at least
+\[
+      t_{20}^{d_{20}-n}W_*^{10^{40}}>t_{20}^{d_{20}}
+\]
+distinct separated words. Keep the first $M_{20}$ in
+lexicographic order. For $e=d_{19}\ge100$,
+\[
+ t_{20}^e-t_{19}^e\ge 100\cdot 3^{99}\cdot
+                 0.000000000001889>1.
+\]
+Hence $M_{19}<t_{20}^e$ and
+$M_{20}^{e}>t_{20}^{d_{20}e}>M_{19}^{d_{20}}$.
+\end{proof}
+
 \subsection{Counting repetitions}
 
 Each of the three verification programs selects version $14$
-by default. For versions $15$ through $19$, respectively,
+by default. For versions $15$ through $20$, respectively,
 use \scr{--consolidated}, \scr{--refit}, \scr{--reroute},
-\scr{--refined} or \scr{--shared}.
+\scr{--refined}, \scr{--shared} or \scr{--phased}.
 
-We also check all six certificates without using any of the
+We also check all seven certificates without using any of the
 preceding programs. The program \scr{audit/multiplicity.py}
 reads the data, tests separation by intersections of binary
 cubes and rebuilds the tables for each plan. For each type $s$
@@ -704,11 +863,11 @@ each decrease across the two sides.
 The following tests hold the remaining masses fixed and
 deliberately change one convention at a time. Replacing the
 additional pools in requests by the old pools used to define
-their widths breaks $62,52,52,52,78,78$ balances in versions
-$14$ through $19$, respectively. Counting each requested
-type at most once breaks $18,22,32,34,26,30$. Using role
+their widths breaks $62,52,52,52,78,78,78$ balances in versions
+$14$ through $20$, respectively. Counting each requested
+type at most once breaks $18,22,32,34,26,30,26$. Using role
 frequencies aggregated by width in \eqref{trimratio} makes
-$402,382,332,305,404,448$ signature tests fail. Treating the supply
+$402,382,332,305,404,448,431$ signature tests fail. Treating the supply
 signature as a set changes the product for some signatures
 in each version. This error changes the minimum in the first
 two versions, even though the tests against $\rho$ still pass.
@@ -724,7 +883,8 @@ give the same residues for \eqref{length},
  d_{16}&445440472&256813963\\
  d_{17}&800638161&906717805\\
  d_{18}&229502623&22950164\\
- d_{19}&44040692&641449801
+ d_{19}&44040692&641449801\\
+ d_{20}&47800924&677705529
 \end{array}
 \]
 The comparison in each theorem uses the exact lengths.

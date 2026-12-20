@@ -140,7 +140,8 @@ def entries(which):
                      'refit-plan.json','refit-cuts.json','refit-totals.json',
                      'reroute-plan.json','reroute-cuts.json','reroute-totals.json',
                      'refined-plan.json','refined-cuts.json','refined-totals.json',
-                     'shared-plan.json','shared-cuts.json','shared-totals.json']:
+                     'shared-plan.json','shared-cuts.json','shared-totals.json',
+                     'phased-plan.json','phased-cuts.json','phased-totals.json']:
             yield 'anc/matching/'+name,(target/name).read_bytes()
         for name in ['program.py','raw.py','geometry.py','weights.py','groups.py',
                      'flow.py','grid.py','backwards.py','comparisons.json','NOTICE.md']:
@@ -174,7 +175,11 @@ def entries(which):
         yield 'anc/README.txt',(
             "The local tests use Python 3.11 or later. Some older tests need a C11 compiler.\n"
             "Run the following commands in this directory.\n\n"
-            "To check the strongest bound, Theorem 11.6 (44 pools), run the next three commands.\n"
+            "To check the strongest bound, Theorem 11.7 (one bit per copy), run the next three commands.\n"
+            "python3 -IB matching/partition.py --phased --derive\n"
+            "python3 -IB audit/partition.py --phased\n"
+            "python3 -IB audit/multiplicity.py --phased\n\n"
+            "For the common policy changes of Theorem 11.6, use these commands.\n"
             "python3 -IB matching/partition.py --shared --derive\n"
             "python3 -IB audit/partition.py --shared\n"
             "python3 -IB audit/multiplicity.py --shared\n\n"

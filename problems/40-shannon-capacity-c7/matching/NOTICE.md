@@ -32,4 +32,6 @@ A separate Codex review of Theorems 11.4 and 11.5 rebuilt the word and row calcu
 
 [Theorem 11.6](partition.tex) starts from the [first 44-pool version](https://github.com/nazeeh111/open-mathematics/tree/eea189628da2150c252d6278f29711fa6d37a5f7/problems/40-shannon-capacity-c7/matching). The new search retains common policy labels during a change of distributions and then fits the active probabilities again. Three ordinary request policies coincide after this step. The 44 pools and all physical tables are unchanged.
 
+[Theorem 11.7](partition.tex) uses the [version with common policy updates](https://github.com/nazeeh111/open-mathematics/tree/e4ce60a774acbcf6fa2cc172728576c1d2b9c820/problems/40-shannon-capacity-c7/matching) as its starting point. The search correlates the two sides with one fair bit per copy and then refits both probability vectors. The [numerical checkpoint](https://github.com/nazeeh111/open-mathematics/tree/74ce5a9449300550e67e7ec4ad78379edb2d726b/problems/40-shannon-capacity-c7/matching) gives the raw integers. The [direct enumeration](../audit/partition.py) and [polynomial reconstruction](../audit/multiplicity.py) give identical retained tables.
+
 OpenAI Codex carried out search, mathematical development, computation, verification and writing. External peer review remains open.
