@@ -10,7 +10,7 @@ The listed result folders are defaults for new work. Existing folders containing
 
 ## Mathematics — nazeeh111/open-mathematics
 
-The index covers 41 numbered questions and five unnumbered questions. [20 · Research engine](#m20) is a separate methods project. The [eight prior investigations](#prior-work) retain their original statements and research records.
+The index covers 41 numbered questions and six unnumbered questions. [20 · Research engine](#m20) is a separate methods project. The [eight prior investigations](#prior-work) retain their original statements and research records.
 
 | ID | Research target | Default result folder |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ The index covers 41 numbered questions and five unnumbered questions. [20 · Res
 | [41](#m41) | Length-333 Legendre pairs | — |
 | [42](#m42) | Ten Layers — optimal sorting depth on 18 inputs | — |
 
-Other unnumbered targets · [Irving–Leather power-of-two conjecture](#irving-leather-power-of-two) · [APN family and CCZ-equivalence to permutations](#apn-ccz) · [Ádám’s conjecture for tournaments](#adams-tournaments) · [Off-diagonal books sharing a triangle](#off-diagonal-books).
+Other unnumbered targets · [Antiferromagnetic biclique maximization for cubic graphs](#cubic-biclique) · [Irving–Leather power-of-two conjecture](#irving-leather-power-of-two) · [APN family and CCZ-equivalence to permutations](#apn-ccz) · [Ádám’s conjecture for tournaments](#adams-tournaments) · [Off-diagonal books sharing a triangle](#off-diagonal-books).
 
 ## Prior work
 
@@ -904,6 +904,14 @@ The paper leaves IDs 0, 1, 2, 3, 4, 5, 7, 9 and 10 undecided. A [separate report
 **Bounds checked 11 December 2026.** [Ehlers and Müller, Theorem 1 and §5](https://arxiv.org/abs/1501.06946) establish $D(17)=10$. Fixing wire 18 to a maximum keeps it there, so its comparisons can be erased to give a 17-wire sorter of no greater depth. Hence $D(18)\ge10$. [Dobbelaere’s 78-comparator network](https://bertdobbelaere.github.io/sorting_networks.html#N18L78D11) achieves 11 layers. [Leaps in Bounds](https://leapsinbounds.org/constants/sorting-network-depth-18/) records the checked upper construction and the lower bound of 10. The remaining question is whether one parallel step can be saved, with no limit of 78 on the size.
 
 **Resolution.** A ten-layer witness must list all pairs, satisfy the layer rules and sort all $2^{18}=262{,}144$ binary inputs. The zero-one principle applies because thresholding commutes with every comparator and can expose any inverted output pair. To establish 11, an impossibility proof must exhaust every legal ten-layer network, justify each symmetry reduction and supply checkable exclusions, including certificates for any computational cases. Idle layers allow padding shorter networks.
+
+<a id="cubic-biclique"></a>
+
+## Antiferromagnetic biclique maximization for cubic graphs
+
+**Cubic case proved in a preprint, December 2026.** For a finite simple 3-regular graph $G$ and a real symmetric entrywise nonnegative matrix $H$ with exactly one positive eigenvalue counting multiplicity, let $Z(G,H)$ sum the edge-weight products over all spin assignments. The [paper](problems/cubic-biclique/paper.pdf) proves $Z(G,H)^6\le Z(K_{3,3},H)^{|V(G)|}$. If $H$ has rank greater than one, the bound gains a factor strictly below one per triangle. Lemma 2.1 normalizes the spin law, Proposition 3.1 controls a four-cycle with a common neighbour, and Theorem 4.3 removes triangles while preserving the common measure on surviving triangles.
+
+**Scope.** This settles the degree-three restriction of [Sah, Sawhney, Stoner and Zhao, Conjecture 1.16](https://arxiv.org/pdf/1809.09462v3#page=7). The [irregular obstruction of Kripner et al.](https://hexagonmath.org/2610.00241v1) uses three different degrees on one triangle. The proof does not settle the regular question in every degree or the general double-cover comparison. [Result and contributions](problems/cubic-biclique/) · [Source bundle](problems/cubic-biclique/arxiv.tar.gz) · [Exact checks](problems/cubic-biclique/checks/README.md) · [Prior work](problems/cubic-biclique/prior-work.md)
 
 <a id="off-diagonal-books"></a>
 
