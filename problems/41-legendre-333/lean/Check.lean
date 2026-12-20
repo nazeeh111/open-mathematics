@@ -17,6 +17,7 @@ import MarginBudget
 import Five
 import OrbitTests
 import NormBridge
+import CubicValues
 
 /-! A downstream client. Re-instantiate the theorem without the
 abbreviation for the length-111 relaxation. -/
@@ -111,3 +112,8 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.NormBridge.value_norm
 #print axioms Legendre.NormBridge.upper_close
 #print axioms Legendre.NormBridge.lower_norm
+#print axioms Legendre.NormBridge.sub_atZ
+#print axioms Legendre.NormBridge.cubic_substitution
+#print axioms Legendre.NormBridge.norm_substitution
+#print axioms Legendre.NormBridge.product_value
+#print axioms Legendre.NormBridge.full_product
