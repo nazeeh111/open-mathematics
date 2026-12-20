@@ -37,6 +37,10 @@ import weighted
 import fortyfive
 import capacity
 import listed
+import morewide
+import onecontact
+import xfactors
+import tenpins
 import nextnine
 import halves
 import meeting
@@ -151,6 +155,12 @@ def generate(name):
         return halves.instance(name)
     if name in nextnine.CASES:
         return nextnine.instance(name)
+    if name in xfactors.CASES:
+        return xfactors.instance(name)
+    if name in onecontact.CASES:
+        return onecontact.instance(name)
+    if name in morewide.CASES:
+        return morewide.instance(name)
     if name in listed.CASES:
         return listed.instance(name)
     if name in weighted.CASES:
@@ -240,6 +250,9 @@ NAMES = (tuple(merging.CASES) + components.CASES + componentcuts.CASES +
          tuple(earlymax.CASES) +
          tuple(halves.CASES) +
          tuple(nextnine.CASES) +
+         tuple(xfactors.CASES) +
+         tuple(onecontact.CASES) +
+         tuple(morewide.CASES) +
          sixth.CASES +
          sparse.CASES + band.CASES + twelve.CASES + eleven.CASES + ("Third11",) +
          tuple(rankbands.CASES) +
@@ -386,6 +399,10 @@ STAGES = {"basics": basics, "networks": networks, "openings": openings,
           "meeting": meeting.audit,
           "halves": halves.audit,
           "nextnine": nextnine.audit,
+          "tenpins": tenpins.audit,
+          "xfactors": xfactors.audit,
+          "onecontact": onecontact.audit,
+          "wide12": morewide.audit,
           "census": third.main,
           "families": families, "images": images,
           "marks": marks, "placements": placements.audit,
@@ -444,7 +461,7 @@ def main():
             else:
                 if function is third.main:
                     third.main(progress=progress)
-                elif function is fourminimum.audit:
+                elif function in (fourminimum.audit, morewide.audit):
                     function(progress)
                 else:
                     function()

@@ -37,7 +37,7 @@ def prefix(lengths):
     return first, second
 
 
-def constrain(f, x, k):
+def propagate(f, x):
     l, r = window(x, f.n)
     states = {i: (1 if x >> i & 1 else -1) for i in range(f.n)}
     for t in range(f.d):
@@ -57,11 +57,16 @@ def constrain(f, x, k):
             f.add(-g, -q, a, b)
             f.add(-g, -p, q)
         states = after
+    return states
+
+
+def constrain(f, x, k):
+    states = propagate(f, x)
     for i in range(f.n):
         f.add(states[i] if i >= k else -states[i])
 
 
-def formula(sizes, depth):
+def early_tree(sizes, depth):
     first, second = prefix(sizes)
     n = 2*len(first)
     m = n // 4
@@ -79,6 +84,13 @@ def formula(sizes, depth):
     for t in range(m.bit_length()-1, f.d):
         for i in range(n-1):
             f.add(-f.edge(t, i, n-1))
+    return f, (first, second)
+
+
+def formula(sizes, depth):
+    f, (first, second) = early_tree(sizes, depth)
+    n = f.n
+    m = n//4
     k = n-m
     tests = {x for x in outputs(n, (first, second)) if x.bit_count() == m}
     for x in sorted(tests, key=lambda w: (window(w, n)[1]-window(w, n)[0], w)):

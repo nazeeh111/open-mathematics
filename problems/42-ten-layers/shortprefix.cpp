@@ -10,7 +10,7 @@
 #include <vector>
 
 namespace {
-constexpr int width = 9;
+constexpr int width = 10;
 using U = std::uint64_t;
 using Row = std::vector<std::pair<int, int>>;
 using List = std::vector<int>;
@@ -23,15 +23,15 @@ void require(bool ok) {
     if (!ok) throw std::runtime_error("prefix cover check failed");
 }
 
-// There are at most 126 words of any one nonconstant weight.
-// Store one count per byte, ignoring the two constant words.
-bool fits(U a, U b) {
-    constexpr U high = UINT64_C(0x8080808080808080);
+// At most 252 words of one nonconstant weight, in nine-bit lanes.
+using Counts = __uint128_t;
+bool fits(Counts a, Counts b) {
+    constexpr Counts high = (((Counts(1) << 81) - 1) / 511) << 8;
     return (((high | b) - a) & high) == high;
 }
 
 struct Bits {
-    std::array<U, 8> data{};
+    std::array<U, 16> data{};
 
     void add(int x) { data[x / 64] |= U(1) << (x % 64); }
     bool has(int x) const { return data[x / 64] >> (x % 64) & 1; }
@@ -52,14 +52,14 @@ struct Bits {
 struct Image {
     Bits bits;
     List words;
-    U total = 0;
-    std::array<U, width> ones{};
+    Counts total = 0;
+    std::array<Counts, width> ones{};
     Index above{};  // j in above[i] means x_i <= x_j on all words
 
     explicit Image(const Bits& s) : bits(s), words(s.words()) {
         above.fill(mask);
         for (int x : words) if (x != 0 && x != mask) {
-            U unit = U(1) << (8*(size(x)-1));
+            Counts unit = Counts(1) << (9*(size(x)-1));
             total += unit;
             for (int u = x; u; u &= u-1) {
                 int i = first(u);
@@ -225,6 +225,7 @@ void build(int layers, int pairs, int second) {
         std::cout << "layer " << layer << ' ' << next.size() << ' ' << stop-next.begin()
                   << ' ' << keep.size() << '\n';
         family.swap(keep);
+        std::cout.flush();
     }
     for (const auto& image : family) {
         std::cout << "set";
