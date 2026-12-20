@@ -37,6 +37,10 @@ import weighted
 import fortyfive
 import capacity
 import listed
+import balanced
+import invariant
+import reflection
+import eldenk
 import products
 import triroots
 import sixth
@@ -122,6 +126,10 @@ def generate(name):
         return sixth.instance(name)
     if name in triroots.CASES:
         return triroots.instance(name)
+    if name in eldenk.CASES:
+        return eldenk.instance(name)
+    if name in balanced.CASES:
+        return balanced.instance(name)
     if name in listed.CASES:
         return listed.instance(name)
     if name in weighted.CASES:
@@ -203,6 +211,8 @@ NAMES = (tuple(merging.CASES) + components.CASES + componentcuts.CASES +
          tuple(trajectories.REPAIRS) + tuple(distance.CASES) + tuple(SELECTORS) + tuple(SPARSE) +
          tuple(levels.CASES) + tuple(weighted.CASES) + tuple(listed.CASES) +
          tuple(triroots.CASES) +
+         tuple(eldenk.CASES) +
+         tuple(balanced.CASES) +
          sixth.CASES +
          sparse.CASES + band.CASES + twelve.CASES + eleven.CASES + ("Third11",) +
          tuple(rankbands.CASES) +
@@ -336,6 +346,10 @@ STAGES = {"basics": basics, "networks": networks, "openings": openings,
           "endings": capacity.audit, "repairs": fortyfive.audit,
           "ternary": triroots.audit,
           "products": products.audit,
+          "eldenk": eldenk.audit,
+          "mirror": reflection.audit,
+          "invariant": invariant.audit,
+          "balanced": balanced.audit,
           "census": third.main,
           "families": families, "images": images,
           "marks": marks, "placements": placements.audit,

@@ -86,7 +86,8 @@ def orders(n, domain):
             for j in range(n):
                 if x >> j & 1 and x ^ (1 << j) in domain:
                     yield from go(x ^ (1 << j), path+(j,))
-    yield from go((1 << n)-1, ())
+    if (1 << n)-1 in domain:
+        yield from go((1 << n)-1, ())
 
 
 def transfers(n, images, cap3, cap4):
