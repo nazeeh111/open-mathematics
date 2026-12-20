@@ -24,6 +24,7 @@ import Prophet58.CoinComplete
 import Prophet58.RegretComplete
 import Prophet58.ChannelComplete
 import Prophet58.ReachComplete
+import Prophet58.GateComplete
 import Prophet58.MomentComplete
 import Prophet58.AffineComplete
 import Prophet58.HeatComplete
@@ -90,6 +91,8 @@ Formal components of the adjacent comparison.
 * 'IID.outer_gap' and 'IID.outer_seeded' give the uniform lower
   coefficient 1/400 on the stated union of ranges. 'IID.two_scaled'
   includes every horizon with two selections.
+* 'Gate.finite_bound' treats the cutoff relaxation with both budgets.
+  'Gate.poisson_bound' applies to the calibrated comparison trees.
 * 'IID.moment_loss' and 'IID.moment_seeded' give a strict loss
   bound when both budgets are at least four. 'IID.dual_every_law'
   proves the shared correction with the same tree for all laws.

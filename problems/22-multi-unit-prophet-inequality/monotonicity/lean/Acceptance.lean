@@ -248,6 +248,10 @@ example (t : ℕ) (ht : 2 ≤ t) :
 #check IID.two_scaled
 #check Reach.allowed_rectangle
 
+#check Gate.finite_bound
+#check Gate.poisson_bound
+#check Gate.envelope
+
 #check IID.moment_loss
 #check IID.moment_seeded
 #check IID.dual_every_law
@@ -1611,3 +1615,30 @@ example (t : ℕ) (ht : 2 ≤ t) :
 #print axioms Prophet58.Reach.central
 #print axioms Prophet58.Affine.Grid.wide_span
 #print axioms Prophet58.Affine.Grid.wide_drop
+
+#print axioms Prophet58.Gate.atom_step
+#print axioms Prophet58.Gate.atom_nonneg
+#print axioms Prophet58.Gate.atom_deriv
+#print axioms Prophet58.Gate.below_deriv
+#print axioms Prophet58.Gate.left_deriv
+#print axioms Prophet58.Gate.below_anti
+#print axioms Prophet58.Gate.below_zero
+#print axioms Prophet58.Gate.below_range
+#print axioms Prophet58.Gate.left_formula
+#print axioms Prophet58.Gate.left_zero
+#print axioms Prophet58.Gate.left_pos
+#print axioms Prophet58.Gate.left_tangent
+#print axioms Prophet58.Gate.value_nonneg
+#print axioms Prophet58.Gate.value_ge
+#print axioms Prophet58.Gate.tangent
+#print axioms Prophet58.Gate.adjacent
+#print axioms Prophet58.Gate.increase
+#print axioms Prophet58.Gate.move
+#print axioms Prophet58.Gate.envelope
+#print axioms Prophet58.Gate.at_root
+#print axioms Prophet58.Gate.step
+#print axioms Prophet58.Gate.cost_bound
+#print axioms Prophet58.Gate.poisson_bound
+#print axioms Prophet58.Gate.pay_bound
+#print axioms Prophet58.Gate.pay_exists
+#print axioms Prophet58.Gate.finite_bound

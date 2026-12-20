@@ -74,6 +74,8 @@ for name, data in tables.items():
 PYTHON
 python3 -I -B ../../long-horizons/anc/encode.py Prophet58
 python3 -I -B ../../uniform-lower-bound/anc/encode.py Prophet58
+python3 -I -B ../../cutoff-constraints/anc/check.py
+python3 -I -B ../../cutoff-constraints/anc/alternate.py
 lake build
 lake env lean --version
 python3 -I -B - <<'PY'

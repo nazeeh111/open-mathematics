@@ -53,6 +53,8 @@ $$
 
 The [Lean application](additive-comparison/anc/Check.lean) proves the finite minimum under convex order and relates its zero set to the infimum over all admissible laws. The [exact checks](additive-comparison/verified/check.txt) give a strict local minimum of the scaled difference at four draws with two slots. [LaTeX](additive-comparison/additive.tex) · [Archive](additive-comparison/arxiv.tar.gz) · [Reproduction](additive-comparison/) · [Scope](additive-comparison/review.md)
 
+The [cutoff comparison](cutoff-constraints/gate.pdf) keeps both budgets. Even the true cutoff can be insufficient for the deletion estimate. At $k=2$, $M=2^{512}$ the relaxed cost exceeds $1/2$ and the loss $C$ is less than $1/2$. The adjacent infima still decrease. As both budgets grow, a single quadratic constraint gives the sharp normalized cost $\sqrt{7/(108\pi)}$ for that relaxation. The fully calibrated cost has a strictly smaller leading coefficient. The [Lean application](cutoff-constraints/anc/Check.lean) proves the finite Poisson upper bound on the relaxation. [LaTeX](cutoff-constraints/gate.tex) · [Source archive](cutoff-constraints/arxiv.tar.gz) · [Verification](cutoff-constraints/review.md)
+
 The [deletion cost paper](deletion-polynomials/coins.pdf) determines the supremum $Z_M$ for a deletion with $M=N-k$ rejections and arbitrary finite selection budgets. For $M\ge2$,
 
 $$

@@ -117,6 +117,15 @@ Import `Prophet58.QuartComplete`. The [direct statements](../../four-choice-kern
 * [RebateSpace](Prophet58/RebateSpace.lean) and [RebateTime](Prophet58/RebateTime.lean) control interpolation. [RebateMove](Prophet58/RebateMove.lean) handles transitions, [RebateCost](Prophet58/RebateCost.lean) bounds the terminal cost and [RebatePool](Prophet58/RebatePool.lean) charges the forced visits.
 * [RebateFinish](Prophet58/RebateFinish.lean) gives the long-horizon comparison. [QuartData](Prophet58/QuartData.lean) and [RebateData](Prophet58/RebateData.lean) check the finite and interpolation data in the kernel.
 
+## Deletion with an upper cutoff
+
+[GateComplete](Prophet58/GateComplete.lean) proves nonemptiness and an upper bound for the supremum over admissible expected payoffs, with the action zero allowed. At $k$ selections, the bound is $k^{k+1}e^{-k}/k!$. The [standalone application](../../cutoff-constraints/anc/Check.lean) and [28 reports](../../cutoff-constraints/verified/lean.txt) include that statement and the comparison for marked trees.
+
+* [GateMean](Prophet58/GateMean.lean) differentiates the finite exponential sum. [GateSlope](Prophet58/GateSlope.lean) gives the supporting lines across successive budgets.
+* [GateCost](Prophet58/GateCost.lean) applies the local inequality to the original marked tree and treats both stopping boundaries and clipping.
+
+The [preprint](../../cutoff-constraints/gate.pdf) also gives a strict refinement and asymptotic comparisons [outside Lean](../../cutoff-constraints/review.md).
+
 ## Uniform lower coefficient
 
 [ReachComplete](Prophet58/ReachComplete.lean) proves the coefficient $1/400$ from [Theorem 1.1](../../uniform-lower-bound/reach.pdf) whenever at least one of $k\le4$, $M\le12$, $k\ge44M$, $D\ge73$ holds, for $N=n+1$, $M=N-k$, $D^2=kM/N$. The original-law statements are `IID.outer_gap`, `IID.outer_seeded` and `IID.two_scaled`. The [application](../../uniform-lower-bound/anc/Check.lean) gives [49 individual reports](../../uniform-lower-bound/verified/lean.txt).

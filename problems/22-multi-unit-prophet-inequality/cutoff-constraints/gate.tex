@@ -1,0 +1,812 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Nazeeh Abdul-Hadi},
+  pdftitle={Cutoff constraints and the cost of shortening an i.i.d. prophet policy}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\Be}{\operatorname{Beta}}
+\newcommand{\Poi}{\operatorname{Pois}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\inter}{\mathrm{int}}
+\newcommand{\pr}{\mathsf P}
+\newcommand{\op}{o_{\pr}}
+\newcommand{\Op}{O_{\pr}}
+\newcommand{\capcost}{U_{k,M}}
+\newcommand{\both}{Q_{k,M}}
+\newcommand{\rightcost}{Q^+_{k,M}}
+\newcommand{\replay}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/ba80a250be0e77e3e97c470bf745d007b9b6a537/problems/22-multi-unit-prophet-inequality/#1}{#2}}
+\title[Cutoffs and the cost of shortening a prophet policy]{Cutoff constraints and the cost of\\ shortening an i.i.d.\ prophet policy}
+\author{Nazeeh Abdul-Hadi}
+\date{December 20, 2026}
+\subjclass[2020]{60G40, 60G42, 60F05, 68V15}
+\keywords{Prophet inequality, martingale, Poisson approximation, multiple stopping}
+\begin{document}
+\begin{abstract}
+The comparison of adjacent i.i.d.\ prophet ratios by deletion gives a control problem with $k$ selections and $M$ rejections. We study what is lost by retaining only an upper bound on each selection probability. For fixed $k$ the sharp cost tends to the expected excess of a Poisson variable of mean $k$ above its mean. This is strictly too large for the comparison. When both budgets grow, the normalized cost has a limit determined by $(\log M)/k$. We locate the transition at which this relaxed bound ceases to prove a decrease. A single quadratic constraint on the selection probabilities removes the transition. The resulting sharp leading coefficient is $\sqrt{7/(108\pi)}$ at all relative rates of growth. Under the full calibration the cost has a strictly smaller leading coefficient. We identify the joint limiting law of the payoff and the two unused budgets. We include an exact example with two selections and a Lean~4 proof of the finite Poisson bound.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+An online policy may accept at most $k$ observations in an i.i.d.\ sequence of length $n$. The law $F$ is known, nonnegative and has mean $\mu\in(0,\infty)$. Each decision is irrevocable and measurable with respect to the observations so far and an optional independent random seed. Let $V_{k,n}(F)$ be the optimal expected reward and $P_{k,n}(F)$ the expected sum of the largest $k$ observations. We consider the infimum over these laws,
+\[
+ v_{k,n}=\inf_F V_{k,n}(F)/P_{k,n}(F).
+\]
+Ma's question in ORd\H{o}s Problem~58~\cite{ordos} concerns the sign of $v_{k,n}-v_{k,n+1}$. The optimizing laws at the two horizons may be different.
+
+For the longer horizon $N=n+1$ put
+\begin{equation}\label{parameters}
+\begin{gathered}
+ M=N-k,\qquad a=k/N,\qquad d=1-a,\qquad D=\sqrt{kM/N},\\
+ r=v_{k,N},\qquad C=k(1-r),\qquad
+ G=\frac{M(N-1)}D(v_{k,N-1}-v_{k,N}).
+\end{gathered}
+\end{equation}
+Thus $M$ is the number of rejections when all slots are used. We take $M\ge2$. The case $M=1$ has shorter ratio one.
+
+The proof of strict decrease in~\cite{all} transfers a policy at the longer horizon by deleting one observation. The comparison has the form
+\begin{equation}\label{basic}
+ Z<C\quad\Longrightarrow\quad G\ge (C-Z)/D
+\end{equation}
+for a cost $Z$ on the decision tree. Each interior selection probability is bounded by a common number $p<1$. There are also constraints on the distribution of these probabilities, which permit the use of charges in estimating $Z$. It is natural to retain just the cutoff $p$, since this removes the calculation of the charges. How much does the estimate lose, even if the number of selections remains bounded by $k$?
+
+\subsection{The control problem}
+
+We recall the process and define the relaxations. The state has $j$ selections and $b$ rejections left and a coordinate $y\in[0,M]$, initially $(j,b,y)=(k,M,M)$. The conditional probability that the deletion is still required is $y/M$. At $j=0$ the payoff is zero. At $b=0$ the payoff is $y$, since every remaining draw would be selected.
+
+At an interior visit choose a probability $\alpha\in[0,p]$ as a function of past decisions. Write $\eta=1-\alpha$ and
+\[
+ f(w)=(M-1)(w/M)^{M/(M-1)},\qquad g(w)=1+f(w)-w .
+\]
+If $y<\eta$ the continuation pays zero. Otherwise solve
+\begin{equation}\label{feedback}
+ y=\alpha w+\eta(1+f(w))=w+\eta g(w).
+\end{equation}
+There is a unique $w\in[0,M]$ since the right side increases strictly from $\eta$ to $M$. The two continuations are
+\[
+ \begin{array}{lll}
+ \text{selection} & (j-1,b,w) & \text{with probability }\alpha,\\
+ \text{rejection} & (j,b-1,f(w)) & \text{with probability }\eta .
+ \end{array}
+\]
+Both new real coordinates are in $[0,y]$. The comparison uses the specific cutoff given by
+\begin{equation}\label{cutoff}
+ Mr\,\PP\{\Bin(N,p)<k\}=C .
+\end{equation}
+Section~\ref{model} recalls why this is the relevant cutoff and how the calibration implies a quadratic constraint.
+
+Write $\capcost(p)$ for the supremum of expected payoff. In two further suprema impose, respectively,
+\begin{align}
+ \E\sum_{\inter}(\alpha-a)^2 &\le ad &&\text{for }\both(p),\label{two}\\
+ \E\sum_{\inter}(\alpha-a)_+^2 &\le ad &&\text{for }\rightcost(p).\label{one}
+\end{align}
+Here $x_+=\max(x,0)$ and the sums run over interior visits up to and including the decision to clip at $y<\eta$, if it occurs. The expectation is over realized paths. It suffices to use deterministic choices of $\alpha$ given each binary history in all lower bounds below. The upper bounds also hold for randomized choices.
+
+\subsection{Results}
+
+\begin{theorem}\label{fixed}
+For every $k\ge1$, $M\ge2$ and cutoff $0<p<1$,
+\begin{equation}\label{poisson}
+ \capcost(p)\le \Pi_k
+ :=\E(\Poi(k)-k)_+=\frac{k^{k+1}e^{-k}}{k!}.
+\end{equation}
+For fixed $k$, with $p$ from~\eqref{cutoff},
+\begin{equation}\label{fixedlimit}
+ \lim_{M\to\infty}\capcost(p)=\Pi_k>
+ \limsup_{M\to\infty} C .
+\end{equation}
+Thus for each fixed $k$ the cutoff alone eventually fails the sufficient test in~\eqref{basic}. In particular $\capcost(p)>1/2>C$ when $k=2$ and $M=2^{512}$.
+\end{theorem}
+
+For the next theorem define
+\begin{equation}\label{variance}
+ \psi(t)=1-t+t\log t,\quad
+ J(x)=x\int_0^{1/x}\psi(t)^2\dd t,\quad
+ c(x)=\sqrt{J(x)/(2\pi)} ,
+\end{equation}
+where $0\le t\le1$, $0\log 0=0$ and $1\le x\le\infty$, with $J(\infty)=1$. The function $J$ is strictly increasing since it averages the strictly decreasing function $\psi^2$ over a shortening initial interval. Put
+\[
+ I(x)=x-1-\log x,\qquad 1\le x\le\infty,\qquad I(\infty)=\infty .
+\]
+The inverse below is taken on this interval.
+
+\begin{theorem}\label{growing}
+Suppose $k,M\to\infty$ and use~\eqref{cutoff}.
+\begin{enumerate}
+\item If $(\log M)/k\to\ell\in[0,\infty]$, then
+\begin{equation}\label{phase}
+ \frac{\capcost(p)}D\longrightarrow c(I^{-1}(\ell)).
+\end{equation}
+\item With no condition on relative growth,
+\begin{equation}\label{quadratic}
+ \frac{\both(p)}D,\quad\frac{\rightcost(p)}D
+       \longrightarrow c(1)=\sqrt{\frac7{108\pi}} .
+\end{equation}
+In fact the lower bound in~\eqref{quadratic} can be realized to leading order with $\alpha\le a$ and expected sum in~\eqref{two} at most $(5/8+o(1))ad$.
+\end{enumerate}
+\end{theorem}
+
+Write $\kappa$ for the constant in $C/D\to\kappa$ as both budgets grow~\cite[Theorem~1.1]{brownian}. In particular $0.15535<\kappa<0.1575$. For $c(1)<u<c(\infty)$ define
+\[
+ \ell(u)=I(c^{-1}(u)).
+\]
+\begin{corollary}\label{application}
+Along the sequences in Theorem~\ref{growing}(1), the test $\capcost(p)<C$ holds eventually for $\ell<\ell(\kappa)$, and $\capcost(p)>C$ eventually for $\ell>\ell(\kappa)$. The transition satisfies
+\[
+ 0.01296<\ell(\kappa)<0.01809 .
+\]
+With the single condition~\eqref{one}, the comparison~\eqref{basic} gives
+\[
+ \liminf_{k,M\to\infty}G\ge \kappa-\sqrt{7/(108\pi)}>0.0117 .
+\]
+\end{corollary}
+
+The inequalities at the transition concern the precision of an upper bound on $Z$. They cannot reverse the horizon inequality. We specify the limiting cost at equality without asserting a sign for a lower-order difference. The sharp limit of $G$ itself is $\kappa/2$~\cite{point}, which is larger than the last bound.
+
+Theorem~\ref{actual} identifies the leading coefficient of $Z$ under the full conditions~\eqref{labels}. It is a Brownian expectation $\zeta$ with
+\[
+ \kappa/2<\zeta<\sqrt{7/(108\pi)}.
+\]
+Consequently~\eqref{basic} with the true cost gives a strictly stronger asymptotic lower estimate than either quadratic relaxation and still falls strictly short of the sharp asymptotic for $G$.
+
+\subsection{Prior work}
+
+Jiang, Ma and Zhang~\cite{jmz} characterize the ratio by simultaneous guarantees over reward layers. The exact threshold dual of~\cite{dual} provides the calibration used in the adjacent comparison. Fang~\cite{fang} proves strict separation from the limiting ratio for two selections and distinguishes this from comparison at consecutive horizons.
+
+The previous cost bounds use prices for the interior selections~\cite{all,long,reach} or an estimate from a fourth moment~\cite{heat}. The example in~\cite[Proposition~5.1]{reach} concerns an enlarged cutoff, unrestricted selections and an allowance decreased by a prescribed margin. Here the cutoff in~\eqref{cutoff} uses the true longer infimum, we retain the budget of $k$ selections and we compare directly with $C$. If both the cutoff and the selection budget are discarded, the sharp cost is asymptotic to $c(1)\sqrt M$~\cite{coins}. The scale in~\eqref{quadratic} is instead $D$.
+
+The Poisson quantity $\Pi_k$ is classical. In the correlation gap calculation of Yan~\cite[Lemma~4.2]{yan}, $k-\Pi_k$ is the limiting capped mean of a binomial variable with mean $k$. We use a Poisson function of the remaining budget and the current martingale to bound an adaptive control. To separate its value from the actual loss we also use a small change to a constant threshold at two successive time intervals.
+
+\section{The comparison at the two infima}\label{model}
+
+\begin{proposition}\label{transfer}
+For $k\ge1$ and $M\ge2$, equation~\eqref{cutoff} has a unique solution in $(0,1)$. In~\eqref{basic} one can take $Z$ to be the expected payoff of a policy satisfying this cutoff and~\eqref{two}. In particular
+\[
+ Z\le\both(p)\le\rightcost(p)\le\capcost(p).
+\]
+\end{proposition}
+\begin{proof}
+Here are the ingredients we use from the calibrated comparison~\cite[Section~2]{all} and the threshold dual~\cite{dual}. A decision tree at $N$ has labels $P$ at live visits, those before exhaustion of the selection budget. At an interior visit $\alpha$ is the conditional mean of $P$. The remaining visits, after the rejection budget runs out, are forced selections. The two groups of labels are separated by $p<1$, with the lower labels in the interior. For $P_0\sim\Be(k,M)$ and continuous $H$ we have
+\begin{equation}\label{labels}
+ \E\sum_{\mathrm{live}} H(P)=Nr\,\E H(P_0),\qquad
+ \E\sum_{\mathrm{forced}}(1-P)=C .
+\end{equation}
+The cutoff lies strictly between zero and one. Indeed the interior has positive mass and the forced part has positive mass by strict positivity of the rejection probabilities on the path of $M$ consecutive rejections. The beta law has no atoms. Weighting the upper part of~\eqref{labels} by $1-P$ gives $C=Mr\,\PP\{\Be(k,M+1)>p\}$, which is~\eqref{cutoff}. The beta tail is strictly decreasing on $[0,1]$.
+
+For the square in~\eqref{two}, conditional Jensen followed by~\eqref{labels} gives
+\[
+ \E\sum_{\inter}(\alpha-a)^2\le Nr\,\E(P_0-a)^2
+        =\frac{Nr}{N+1}ad\le ad.
+\]
+Discarding any visits after clipping preserves the bound.
+
+For clarity, the comparison in~\cite[Proposition~2.2]{all} uses the same tree at every shorter law. A visit has one incoming probability $y/M$ of needing a deletion given its binary history. At an unclipped visit the joint masses of a real selection, a real rejection and a deletion, multiplied by $M$, are
+\[
+ \begin{array}{lccc}
+ &\text{selection}&\text{rejection}&\text{deletion}\\
+ \text{pending}&\alpha w&\eta f(w)&\eta\\
+ \text{completed}&\alpha(M-w)&\eta(M-1-f(w))&0 .
+ \end{array}
+\]
+The top row sums to $y$ by~\eqref{feedback}. A deletion is a virtual rejection. The two successors have conditional pending probabilities $w/M$ and $f(w)/M$. This pooling at a common history permits the use of the combined label measure even at a cell shared by the two continuations of a dual comparison.
+
+To recall the layer calculation, take an independent $A\sim\Be(M-1,1)$ and $W=P+(1-P)A$. For a layer of probability $u$ the target at a visit is the conditional expectation of $\min(P,uW)$. The two real masses in the top row, divided by $M$, are the integrals of $P$ and $(1-P)A$ over $A^{M-1}\le w/M$. The complementary event gives the bottom row. Using the top quantiles in each row covers the target by concavity of the minimum. At clipping one deletes whenever pending and the available real mass increases relative to the split at $w=0$. On pooling, $P_0/(P_0+(1-P_0)A)$ has law $\Be(k,M-1)$ and is independent of the denominator, of mean $(N-1)/N$, by the beta-gamma identity. Thus the pooled target is $r$ times the shorter prophet layer. The forced visits contribute a surplus of at least $u(C-Z)/M$, since the charge for the pending deletion there is $uZ/M$ and their target is at most $u$ times their expected number less $uC/M$.
+
+Integrating the layer bound gives, for every eligible shorter law,
+\[
+ M V_{k,N-1}(F)\ge Mr P_{k,N-1}(F)+\mu(C-Z).
+\]
+If $C>Z$, divide by $MP_{k,N-1}(F)$, use $P_{k,N-1}(F)\le(N-1)\mu$, and take the infimum over $F$. This gives~\eqref{basic}.
+\end{proof}
+
+\section{A Poisson bound with a finite selection budget}\label{pois}
+
+\subsection{A comparison function}
+
+Let $S$ be the indicator of selection at an interior visit, of conditional mean $\alpha$. In the coordinate $X=y-b$ the two transitions of~\eqref{feedback} read
+\begin{equation}\label{innovation}
+ X'=X+g(w)(\alpha-S),\qquad j'=j-S.
+\end{equation}
+We have $0\le g(w)\le1$ since $g(0)=1$, $g(M)=0$ and $g'\le0$.
+
+\begin{lemma}\label{envelope}
+For integers $j\ge0$ put
+\[
+ F_j(x)=
+ \begin{cases}
+   \E(j-\Poi(j-x))_+,&x\le j,\\
+   x,&x>j .
+ \end{cases}
+\]
+These functions are convex and majorize $x_+$. For $j\ge1$, $0\le h,\alpha\le1$ and $x\in\R$,
+\begin{equation}\label{super}
+ \alpha F_{j-1}(x-(1-\alpha)h)
+ +(1-\alpha)F_j(x+\alpha h)\le F_j(x).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The majorization follows from Jensen's inequality. We have $F_0(x)=x_+$. For $j\ge1$ and $x<j$, differentiation of the finite sum gives
+\[
+ F_j'(x)=\PP\{\Poi(j-x)<j\}.
+\]
+This derivative increases to one as $x\uparrow j$, so convexity holds on the whole line. The difference of the two truncated expectations at the same rate gives
+\begin{equation}\label{adjacent}
+ F_{j-1}(z-1)=F_j(z)-F_j'(z)
+\end{equation}
+also for $z\ge j$, by the linear extension. Evaluating the tangent to $F_j$ at $z+1$ one unit to its left shows that $F_{j-1}(z)\le F_j(z)$. Interpolate these two inequalities using convexity of $F_{j-1}$ to get
+\[
+ F_{j-1}(z-h)\le F_j(z)-hF_j'(z).
+\]
+Take $z=x+\alpha h$ and apply the supporting line inequality for $F_j$ at $z$ to obtain~\eqref{super}.
+\end{proof}
+
+By~\eqref{innovation}, Lemma~\ref{envelope} bounds the expected payoff by $F_k(0)$, including at clipping or exhaustion since the cost there is zero. For a Poisson variable $Y$ of mean $k$, summation gives $\E(k-Y)_+=k\PP(Y=k)$. The two deviations from the mean have equal expectations. This proves~\eqref{poisson}.
+
+\begin{proposition}\label{strict}
+For every $0<p<1$ put $R_M(p)=\sum_{i=1}^M(1-p)^{-i}$. Then
+\[
+ \capcost(p)\le \Pi_k\left(1-\frac1{2kR_M(p)}\right).
+\]
+\end{proposition}
+\begin{proof}
+Follow the branch of rejections only. Write $x_i$ for $X$ after $i$ such decisions. We have $x_0=x_1=0$, since $g(M)=0$. These values are nondecreasing by~\eqref{innovation}, so clipping never occurs along this branch. Put $u_i=\min(x_i,1)$, and set $u_{M+1}=1$.
+
+In~\eqref{super} the last step of the proof uses the tangent at $x_{i+1}$ evaluated at $x_i$. For $0<t<1$,
+\[
+ F_k''(t)=\frac{(k-t)^{k-1}e^{-(k-t)}}{(k-1)!}
+          \ge\frac{\Pi_k}k .
+\]
+Integrate $(t-x_i)F_k''(t)$ from $x_i$ to $x_{i+1}$ to see that the slack is at least $\Pi_k(u_{i+1}-u_i)^2/(2k)$. The same bound holds for the terminal slack $F_k(x_M)-x_M$ by using the tangent at $k$ when $x_M<1$, and nonnegativity otherwise.
+
+The probability of the prefix of $i$ rejections is at least $(1-p)^i$. Sum the corresponding slacks by telescoping expected potentials, discarding the other nonnegative terms. Cauchy--Schwarz gives
+\[
+ \sum_{i=1}^M(1-p)^i(u_{i+1}-u_i)^2
+       \ge\frac{(u_{M+1}-u_1)^2}{R_M(p)} .
+\]
+The same calculation holds conditional on any private seed, and proves the assertion.
+\end{proof}
+
+\subsection{A policy supported on the last rejections}
+
+For $0\le u\le1$,
+\begin{equation}\label{gpsi}
+ 0\le g(Mu)-\psi(u)\le\frac1{M-1}.
+\end{equation}
+Indeed for $u>0$ and $t=-\log u$ the difference is
+$(M-1)u(e^{-t/(M-1)}-1+t/(M-1))$. Use
+$0\le e^{-s}-1+s\le s^2/2$ for $s\ge0$ and $t^2e^{-t}\le2$.
+
+\begin{lemma}\label{back}
+For $0<v\le p$ and $1\le L\le M$,
+\begin{equation}\label{last}
+ \capcost(p)\ge
+ \sum_{i=0}^{k-1}\binom{L+i-1}{i}(1-v)^L v^i
+ \bigl(vL\psi(L/M)-(1-v)i\bigr)_+ .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take $\alpha=0$ until $b=L$. Then $y=b=L$, since each rejection decreases $y$ by one. Use $\alpha=v$ until a boundary or clipping. In this part $w\le L$ and $g(w)\ge g(L)\ge\psi(L/M)$. For independent Bernoulli trials of parameter $v$, the probability of $i$ selections before the $L$th rejection is the weight in~\eqref{last}. Fix a path in this event with $i<k$. Before any clipping, after $l$ rejections and at most $i$ selections,~\eqref{innovation} gives
+\[
+ y\ge L-l+lv\psi(L/M)-(1-v)i.
+\]
+If the positive part in~\eqref{last} has positive argument, this bound exceeds $1-v$ for $l<L$. Such a path does not clip and reaches the forced suffix. The bound at $l=L$ proves the claim.
+\end{proof}
+
+\subsection{The loss at a fixed capacity}
+
+\begin{lemma}\label{static}
+At each fixed $k\ge1$,
+\[
+ 0<\liminf_{M\to\infty}C\le\limsup_{M\to\infty}C<\Pi_k.
+\]
+\end{lemma}
+\begin{proof}
+For the first inequality take a law giving each of the values one and two probability $1/N$, and otherwise zero. With probability bounded away from zero the first $\lfloor N/2\rfloor$ observations contain exactly $k$ values of one and no value of two. In the remaining draws consider the events that all values are zero or that a single value is two and the rest zero. Each has conditional probability bounded away from zero. An online rule either missed a one, losing at least one unit in the first continuation, or filled its budget, losing at least one unit in the second. This argument holds conditional on any seed. The prophet earns at most $2k$.
+
+For the other inequality write $B(s)=\E\min(k,\Poi(s))$ and $H(s)=B'(s)=\PP\{\Poi(s)<k\}$. The function $H$ is strictly decreasing, and $B(k)=k-\Pi_k$. We construct a policy whose limiting guarantee exceeds $B(k)/k$. Use the cutoff $u/N$ during the first $\lfloor N/2\rfloor$ observations and $v/N$ during the rest, as long as selections remain, with $0<u<k<v$. Put $\lambda=(u+v)/2$. The expected number of selections tends to $B(\lambda)$ by the Poisson limit. The expected fraction of live observations tends to
+\[
+ L(u,v)=\frac{B(u/2)}u+\frac{B(\lambda)-B(u/2)}v
+       =\int_0^1 H\bigl(u\min(t,1/2)+v(t-1/2)_+\bigr)\dd t .
+\]
+The expression with $B$ uses the expected selections in each block divided by its rate.
+
+At $u=k-z$, $v=k+z$ for small $z>0$, this last integral is strictly greater than $B(k)/k$ because the accumulated rate is below $kt$ for $0<t<1$. Increase $v$ slightly to keep the strict improvement and make $B(\lambda)>B(k)$. On a layer of probability $q\le u/N$ the policy obtains $q$ times the expected live time and the prophet obtains at most $Nq$. For $q\ge v/N$ compare the expected number selected with $k$. On the middle interval the policy earns at least its coverage at $u/N$, while the prophet earns at most $\E\min(k,\Bin(N,v/N))$. The ratio of these bounds tends to $uL(u,v)/B(v)$, which approaches one as the two rates approach $k$. Thus the rates can be fixed so that all three limiting lower bounds strictly exceed $B(k)/k$. The bounds hold uniformly within each interval. Integrating over layers proves the claim.
+\end{proof}
+
+\begin{proof}[Proof of the limit in Theorem~\ref{fixed}]
+By Lemma~\ref{static} the binomial probability in~\eqref{cutoff} is of order $1/M$. Hence $p\to0$, since for $p$ bounded below by a positive constant the probability is exponentially small. Also $Mp\to\infty$, since otherwise the probability of no selections would be bounded away from zero on a subsequence. In Lemma~\ref{back} take $v=p$, $L=\lfloor k/p\rfloor$. We have $L/M\to0$ and $pL\to k$. For each fixed $i$ the weight converges to $e^{-k}k^i/i!$, and the positive part to $k-i$ for $i<k$. This proves the limit by~\eqref{poisson}.
+\end{proof}
+
+\subsection{An exact example with two choices}\label{example}
+Set $k=2$, $M=2^{512}$. We give the details so that a failure of the sufficient comparison can be checked without estimating either infimum numerically.
+
+Use the two equal blocks in Lemma~\ref{static}, now with $u=1.6$ and $v=2.64$. Write $A_1,A_2$ for the numbers of selections in expectation by the end of each block. Replacing independent Bernoulli variables by Poisson variables of the same respective means decreases the expectation of every capped count. Indeed the chord from zero to one of a concave function majorizes the function at every nonnegative integer. Apply this conditionally on the other variables, one at a time. Thus
+\begin{equation}\label{actualcounts}
+ A_1\ge B(0.8)>0.741,\qquad A_2\ge B(2.12)>1.505 ,
+\end{equation}
+where $B(s)=2-(2+s)e^{-s}$. The live fraction in expectation is
+$A_1/u+(A_2-A_1)/v>0.752$, using $u<v$. To bound the prophet from above we use
+\[
+ \E\min(2,\Bin(N,s/N))\le B(s)+s^2/N .
+\]
+For a Poisson variable of mean $h\le1$, the indicator that it is positive can be enlarged to a Bernoulli variable of mean $h$ by randomizing on its zero event. The expected absolute difference between the new Bernoulli variable and the original count is $2(h-1+e^{-h})\le h^2$. Use this coupling independently at all positions.
+
+On each layer $q=s/N$ the online coverage $L$ and the prophet coverage $P$ therefore satisfy the following bounds.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Range & Lower bound on $L$ & Upper bound on $P$\\
+\midrule
+$0<s\le 1.6$ & $0.752s$ & $s$\\
+$1.6<s\le 2.2$ & $0.752\cdot 1.6$ & $1.536$\\
+$2.2<s\le 2.64$ & $0.741+(1.505-0.741)\cdot 2.2/2.64$ & $1.670$\\
+$2.64<s\le N$ & $1.505$ & $2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The third line uses $L=A_1+(A_2-A_1)s/v$ in the interval between the cutoffs. The ratio of the two bounds in every row exceeds $3/4$. This gives $r>3/4$ and $C<1/2$.
+
+Next put $v_0=256/M$ and $L_0=M/128$. Since $\log(1-z)\ge-z/(1-z)$ for $0\le z<1$,
+\[
+ (1-v_0)^N\ge e^{-Nv_0/(1-v_0)}>e^{-257}>1/M .
+\]
+Thus $Mr\,\PP\{\Bin(N,v_0)<2\}>C$, so $v_0<p$. In~\eqref{last} we have $v_0 L_0=2$,
+\[
+ (1-v_0)^{L_0}>e^{-2.001}>0.135,\qquad
+ \psi(1/128)>0.953 .
+\]
+The terms with $i=0,1$ give
+\[
+ \capcost(p)>0.135(6\cdot 0.953-2)>1/2 .
+\]
+For all decimal bounds above one may use $0.69<\log 2<0.70$ and sum the exponential series through degree~24 with a geometric upper bound on the tail. This completes Theorem~\ref{fixed}.
+
+\section{Upper bounds from the predictable variance}\label{upper}
+
+From now on both $k$ and $M$ tend to infinity. Thus $D\to\infty$ and $D=o(\min(k,M))$. We first allow any cutoffs, which can vary with the two budgets.
+
+\subsection{A normal comparison}
+We record the elementary martingale facts used below. For a finite martingale difference array with sums $Z$ and increments $\zeta_i$, write $V=\sum_i\E_{i-1}\zeta_i^2$, where the subscript denotes conditioning on the past.
+\begin{lemma}\label{mart}
+Suppose $|\zeta_i|\le\epsilon$ with $\epsilon\to0$ along the rows.
+\begin{enumerate}
+\item If $V\to v$ in probability for a constant $v\ge0$, then $Z$ converges in distribution to $\mathcal N(0,v)$.
+\item If $\E V=O(1)$ and $(V-v)_+\to0$ in probability, then $\limsup\E Z_+\le\sqrt{v/(2\pi)}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+In the first assertion stop before the variance sum would exceed $v+1$. This is a predictable stopping rule which changes the sum with vanishing probability. For the stopped array and fixed real $t$, put $a_i=\E_{i-1} e^{\mathrm{i}t\zeta_i}$, where $\mathrm{i}^2=-1$. Taylor expansion gives
+\[
+ a_i=1-\tfrac12 t^2\E_{i-1}\zeta_i^2+
+            O_t(\epsilon\E_{i-1}\zeta_i^2).
+\]
+The product of these factors converges in probability to $e^{-t^2v/2}$, by taking logarithms and using $\max_i\E_{i-1}\zeta_i^2\le\epsilon^2$. The partial products of $e^{\mathrm{i}t\zeta_i}/a_i$ are martingales of mean one, bounded in modulus by a deterministic constant depending only on $v,t$ for all sufficiently late rows. Multiplying by the product of the $a_i$ and taking expectations gives convergence of characteristic functions, hence the first assertion.
+
+For the second assertion fix $\delta>0$. Stop before the variance sum would exceed $v+\delta$. The resulting change of the expected positive part tends to zero by Cauchy--Schwarz, since both sums have bounded second moments and the probability of a change tends to zero. Append $m$ independent fair signs, each multiplied by $\sqrt{(v+\delta-V_{\rm stop})/m}$, where $V_{\rm stop}$ is the variance sum at stopping, with $m\to\infty$. The extended row has total predictable variance $v+\delta$, jumps tending uniformly to zero and bounded second moment. Its expected positive part converges to $\sqrt{(v+\delta)/(2\pi)}$ by the first assertion and uniform integrability. Conditional Jensen gives the upper bound on the stopped sum. Let $\delta$ decrease to zero.
+\end{proof}
+
+\subsection{Accounting for selections and rejections}
+We stop the process at a boundary or just before clipping. Write $\tau$ for the number of transitions before stopping. The choice at each visit is made before seeing its outcome. All sums up to $\tau$ below exclude a clipped visit. We may use zero increments after stopping and a deterministic horizon $N$. Write $S_i$ for the selection indicator and set
+\[
+ B_l=\sum_{i\le l\wedge\tau}(S_i-\alpha_i),\qquad
+ X_l=-\sum_{i\le l\wedge\tau}g(w_i)(S_i-\alpha_i).
+\]
+These are martingales. By~\eqref{innovation}, $X_l$ is the stopped value of $y-b$. The payoff is bounded by $(X_N)_+$. It equals this bound except possibly on exhaustion of the selections, since $y<\eta\le1$ at clipping with $b\ge1$.
+
+\begin{lemma}\label{variancebound}
+Let $b_i$ be the number of rejections left immediately before transition $i$. Write $H(t)=\psi(t)^2$. For arbitrary admissible controls we have
+\begin{align}
+ A&=\sum_{i\le\tau}\alpha_i(1-\alpha_i)
+   \le D^2+|B_N|,\qquad \E A\le D^2,\label{counts}\\
+ V_X&=\sum_{i\le\tau}\alpha_i(1-\alpha_i)g(w_i)^2
+   =\sum_{i\le\tau\,:\,S_i=0}\alpha_i H(b_i/M)+\op(D^2),\label{timing}\\
+ \sum_{i\le\tau\,:\,S_i=0}\alpha_i&\le D^2+\Op(D).
+ \label{massbudget}
+\end{align}
+\end{lemma}
+\begin{proof}
+For $\alpha\in[0,1]$ one has
+\[
+ \alpha(1-\alpha)=d^2\alpha+a^2(1-\alpha)-(\alpha-a)^2 .
+\]
+Since $\sum_{i\le\tau}\alpha_i\le k-B_N$ and $\sum_{i\le\tau}(1-\alpha_i)\le M+B_N$, this gives
+$A\le d^2 k+a^2 M+(a^2-d^2)B_N=D^2+(a-d)B_N$.
+Taking expectations proves~\eqref{counts}. By the martingale maximal inequality the maxima of $|X_l|$ and $|B_l|$ are $\Op(D)$. Since $0\le y_i-w_i\le1$ for the incoming state $y_i$, we have $\max_{i\le\tau}|w_i-b_i|=\Op(D)$. By~\eqref{gpsi} and uniform continuity of $\psi$ on $[0,1]$,
+\[
+ \max_{i\le\tau}|g(w_i)-\psi(b_i/M)|=\op(1).
+\]
+Thus replacing the squared jumps by $H(b_i/M)$ in $V_X$ changes it by $\op(D^2)$. Replacing $1-\alpha_i$ by $1-S_i$ in this new sum gives a martingale error of second moment at most $\E A$. This proves~\eqref{timing}. The same replacement without $H$ gives~\eqref{massbudget}.
+\end{proof}
+
+\begin{proposition}\label{caps}
+If $p/a\to x\in[1,\infty]$, then $\limsup\capcost(p)/D\le c(x)$. For any choice of $p$, $\limsup\rightcost(p)/D\le c(1)$.
+\end{proposition}
+\begin{proof}
+In~\eqref{timing} the indices $b_i$ on rejections are distinct. At index $b$ assign weight $u_b=\alpha_i$ if such a rejection occurs, and zero otherwise. Thus $0\le u_b\le p$. For finite $x$ put $z=1/x$. Since $H$ is decreasing,
+\[
+ \sum_b u_b H(b/M)
+ \le H(z)\sum_b u_b
+          +p\sum_{b=1}^M(H(b/M)-H(z))_+ .
+\]
+Divide by $D^2=aM$ and apply~\eqref{massbudget}. The resulting upper bound, with the first sum replaced by $D^2+\Op(D)$, converges in probability to
+\[
+ H(z)+x\int_0^z(H(t)-H(z))\dd t=J(x).
+\]
+For $x=\infty$ use $V_X\le A$. Thus in all cases
+$(V_X/D^2-J(x))_+\to0$ in probability.
+
+Under~\eqref{one} we have
+$\E\sum_{i\le\tau}(\alpha_i-a)_+\le\sqrt{Nad}=D$
+by Cauchy--Schwarz. In the sum in~\eqref{timing} the excess above $a$ therefore contributes $\op(D^2)$, and the rest is at most $a\sum_{b=1}^M H(b/M)$. This gives the same bound with $J(1)$.
+
+Apply Lemma~\ref{mart} to $X_N/D$, using~\eqref{counts} to bound its second moment. Both arguments apply to any sequence of controls, in particular to controls with expected payoffs within one unit of their respective suprema.
+\end{proof}
+
+\section{Maintaining the selection budget}\label{lower}
+
+A policy using $\alpha=a$ has the correct local variance. It may, however, exhaust its selections when $X$ is positive and forfeit the payoff. We now lower $\alpha$ in response to past fluctuations. The adjustment is chosen so that a positive terminal value of $X$ on the scale $D$ leaves some selections unused.
+
+\begin{proposition}\label{save}
+If $p\ge a$, then
+\[
+ \liminf_{k,M\to\infty}\both(p)/D\ge c(1).
+\]
+More precisely there are controls with all $\alpha\le a$ satisfying the energy bound in Theorem~\ref{growing}(2) and attaining $c(1)$ in the limit.
+\end{proposition}
+
+\subsection{The adjustment}
+
+For the analysis, generate a full row of $N$ indicators even after stopping. The policy uses only the part up to stopping. Put
+\[
+ t_i=1-i/N,\qquad
+ h_i=
+ \begin{cases}1-\log t_i,&i<N,\\0,&i=N.\end{cases}
+\]
+Thus $t_i h_i=1-\psi(t_i)$ even at $i=N$. Set $T_0=0$ and let
+\begin{equation}\label{adjust}
+ \alpha_i=a-\min\{a,(T_{i-1})_+/N\},\qquad
+ T_i=T_{i-1}+h_i(S_i-\alpha_i).
+\end{equation}
+Here the $S_i$ are generated in sequence with conditional means $\alpha_i$. In particular~\eqref{adjust} is available on the binary tree. The adjustment is one-sided, so it meets the cutoff even at $p=a$.
+
+\begin{lemma}\label{energy}
+For the full row in~\eqref{adjust},
+\begin{align}
+ \E\sum_{i=1}^N(\alpha_i-a)^2&\le (5/8+o(1))ad,\label{budget}\\
+ \sum_{i=1}^N S_i-k
+  &\le \sum_{i=1}^N\psi(t_i)(S_i-\alpha_i)+R,\quad R\ge0,\quad \E R=O(1).
+ \label{coupling}
+\end{align}
+\end{lemma}
+\begin{proof}
+Let $K=(\E T_N^2)^{1/2}$. We have
+$\E|a-\alpha_i|\le K/N$ by orthogonality. The function $u(1-u)$ is $1$-Lipschitz on $[0,1]$, and
+\[
+ \frac1N\sum_{i=1}^N h_i^2\le\int_0^1(1-\log t)^2\dd t=5 .
+\]
+It follows that $K^2\le5(D^2+K)$ and $K=O(D)$.
+
+Fix $s\in(0,1)$ and write $m=\lfloor Ns\rfloor$. Up to $m$ the $h_i$ are uniformly bounded. The predictable variance of $T_m/D$ tends in $L^1$ to
+\[
+ v(s)=\int_0^s(1-\log(1-u))^2\dd u.
+\]
+Indeed, replacing each $\alpha_i(1-\alpha_i)$ by $ad$ costs at most $5K/D^2$ in expectation, and the remaining sum is a Riemann sum. Lemma~\ref{mart} gives convergence to a centered normal variable with variance $v(s)$. The second moments also converge by the $L^1$ calculation, so
+$\E(T_m)_+^2/D^2\to v(s)/2$. These expectations are bounded by $K^2/D^2$ uniformly in $s$. Integration over $s$ gives
+\[
+ \lim\frac1{ND^2}\sum_{i=1}^N\E(T_{i-1})_+^2
+ =\frac12\int_0^1 t(1-\log t)^2\dd t=\frac58.
+\]
+Use~\eqref{adjust} and $D^2=Nad$ to obtain~\eqref{budget}.
+
+For~\eqref{coupling}, summing in reverse order gives the pathwise identity
+\[
+ \frac1N\sum_{i=1}^N T_{i-1}
+  =\sum_{i=1}^N (1-\psi(t_i))(S_i-\alpha_i).
+\]
+On the other hand $N(a-\alpha_i)\ge T_{i-1}-(T_{i-1}-k)_+$. Thus~\eqref{coupling} holds with
+$R=N^{-1}\sum_i(T_{i-1}-k)_+$.
+Its expectation is at most $K^2/k=O(1)$ since $D^2\le k$.
+\end{proof}
+
+\subsection{The terminal payoff}
+
+\begin{proof}[Proof of Proposition~\ref{save}]
+Let
+\[
+ Y=-\sum_{i=1}^N\psi(t_i)(S_i-\alpha_i).
+\]
+As in Lemma~\ref{energy}, its predictable variance divided by $D^2$ tends in $L^1$ to $J(1)$. The replacement error is at most $K/D^2$ in expectation. By Lemma~\ref{mart} and boundedness of the second moments,
+$\E Y_+/D\to c(1)$.
+
+We claim that the stopped value $X_N$ satisfies
+\begin{equation}\label{tracking}
+ \E(X_N-Y)^2=o(D^2).
+\end{equation}
+To prove it, the sum of the $a-\alpha_i$ is nonnegative with expectation at most $K$, and the martingale of centered indicators for the full row has final second moment at most $D^2+K$. The maximal inequality therefore gives
+\[
+ \max_{l\le N}\left|\sum_{i=1}^l S_i-la\right|=\Op(D).
+\]
+The rejection counts have the same bound around $ld$. Consequently at every time $l\le\tau$, the remaining budgets are $k(1-l/N)+\Op(D)$ and $M(1-l/N)+\Op(D)$, with errors uniform in $l$. The case of clipping has at most $1+\max_l|X_l|=\Op(D)$ rejections left at the stopping time. This proves $\tau/N\to1$ in probability in all cases, since $D=o(\min(k,M))$.
+
+For $i\le\tau$, the estimate of Lemma~\ref{variancebound} and $b_i/M=t_i+\Op(D/M)$ imply
+$\max_{i\le\tau}|g(w_i)-\psi(t_i)|=\op(1)$.
+The coefficients of the martingale difference $X_N-Y$ are predictable, bounded in absolute value by one, and the average of their squares converges to zero in probability and hence in expectation. In the second moment replace the conditional variances by $ad$ with total error at most $K$. This proves~\eqref{tracking}.
+
+On exhaustion of the selection budget the full row has $\sum_i S_i\ge k$, so $Y\le R$ by~\eqref{coupling}. On clipping, $X_N\le0$. At the other boundary the payoff equals $X_N$. Thus in every case the payoff is at least
+\[
+ Y_+-|X_N-Y|-R.
+\]
+Taking expectations gives the lower bound. By~\eqref{budget} the policy satisfies~\eqref{two} for all sufficiently large budgets. For earlier pairs one can simply use $\alpha=a$ whenever an interior decision is required. Proposition~\ref{caps} gives the matching upper bound.
+\end{proof}
+
+\section{The cutoff and the growth of the horizon}\label{tail}
+
+\subsection{Use of the final part of the horizon}
+
+\begin{proposition}\label{fill}
+Suppose that $a\to0$ and the relative cutoff $p/a$ tends to a limit $x\in(1,\infty]$. Then $\liminf\capcost(p)/D\ge c(x)$.
+\end{proposition}
+\begin{proof}
+Fix $1<\lambda<x$. Put $v=\lambda a/(d+\lambda a)$ and
+\[
+ L=\left\lfloor \frac{(k-k^{3/4})(1-v)}v\right\rfloor .
+\]
+Eventually $v\le p$, and $L/M\to1/\lambda$. As in Lemma~\ref{back}, start with deterministic rejections until $y=b=L$, then take $\alpha=v$. In independent trials of parameter $v$ the number of selections before the $L$th rejection has mean $Lv/(1-v)\le k-k^{3/4}$ and variance $Lv/(1-v)^2=O(k)$, by summing the counts before successive rejections. The probability of running out of selections is therefore $o(1)$, even without stopping at clipping.
+
+In~\eqref{timing} the weights on rejections above $L$ are zero. Except on exhaustion, the weights $v$ occur at every index up to $L$ other than those left at clipping. The latter number is $\Op(D)$ as before. Therefore
+\[
+ \frac{V_X}{D^2}=
+ \frac{v}{D^2}\sum_{b=1}^L H(b/M)+\op(1)
+ \longrightarrow \lambda\int_0^{1/\lambda}H(t)\dd t=J(\lambda)
+\]
+in probability. Here we used $D^2=aM$ and $v/a\to\lambda$. The exceptional event of exhaustion contributes $o(D)$ to $\E(X_N)_+$ by Cauchy--Schwarz and~\eqref{counts}. Lemma~\ref{mart} and uniform integrability now give convergence of the normalized payoff in expectation to $c(\lambda)$. Let $\lambda$ increase to $x$.
+\end{proof}
+
+\subsection{The calibrated cutoff}
+
+\begin{lemma}\label{ratio}
+If $(\log M)/k\to\ell$ and $k,M\to\infty$, then the solution of~\eqref{cutoff} satisfies $p\ge a$ eventually and $p/a\to I^{-1}(\ell)$.
+\end{lemma}
+\begin{proof}
+By~\cite[Theorem~1.1]{brownian}, $C/D\to\kappa>0$. Thus $r\to1$ and $C/(Mr)\to0$. In contrast, $\PP\{\Bin(N,a)<k\}\to1/2$ by Lemma~\ref{mart} applied to the centered trials divided by $D$. Hence $p>a$ eventually.
+
+For fixed $x>1$ with $ax\le1$ the exponential Markov inequality gives
+\[
+ \PP\{\Bin(N,ax)<k\}\le x^k(1-ax+ a)^N\le e^{-kI(x)}.
+\]
+Also $\log(Mr/C)/k\to\ell$ since $D\le\sqrt k$. This gives the required upper bound for each $x$ with $I(x)>\ell$, including indices with $ax>1$ where $p/a<x$ automatically.
+
+For $\ell>0$ we have $a\to0$. At each fixed $x>1$ the single mass at $k-1$ yields
+\[
+ \frac1k\log\PP\{\Bin(N,ax)=k-1\}=-I(x)+o(1).
+\]
+Indeed in the falling factorial of length $k-1$ the logarithm differs from $(k-1)\log N$ by $O(k^2/N)$, and $(N-k+1)\log(1-ax)=-kx+o(k)$. Apply Stirling's formula to $(k-1)!$. For every $x$ with $I(x)<\ell$ this mass exceeds $C/(Mr)$ eventually, so $p/a>x$. This also handles $\ell=\infty$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{growing} and Corollary~\ref{application}]
+The quadratic limit follows from Propositions~\ref{caps} and~\ref{save} since $p\ge a$ eventually. The latter fact needs no assumption on $(\log M)/k$, as seen in the first paragraph of the proof of Lemma~\ref{ratio}. For $\ell=0$ the upper bound for the cutoff alone coincides with the lower bound for the quadratic problem. For $\ell>0$ combine Propositions~\ref{fill} and~\ref{caps} with Lemma~\ref{ratio}.
+
+Since $C/D\to\kappa$, the strict comparisons away from $\ell(\kappa)$ now follow from strict increase of $c$ and $I$. The bound on $G$ follows from Proposition~\ref{transfer} and~\eqref{quadratic}. To check the constants put $z=1/x$ and integrate in~\eqref{variance} to obtain
+\begin{equation}\label{primitive}
+ J(x)=1+z(\log z-3/2)
+       +z^2\left(\frac{(\log z)^2}3-\frac89\log z+\frac{17}{27}\right).
+\end{equation}
+In particular $J(1)=7/54$. At $x=1.16979$ we have $c(x)<0.15535$ and $I(x)>0.01296$. At $x=1.20244$ we have $c(x)>0.1575$ and $I(x)<0.01809$. These strict bounds give the stated enclosure. The rational calculations are described in Section~\ref{checks}.
+\end{proof}
+
+\section{The cost under full calibration}\label{calibrated}
+
+The two quadratic conditions in Theorem~\ref{growing} lose information about the end of the policy. We now keep all of~\eqref{labels}. This identifies the cost in~\eqref{basic} itself and separates it from both the relaxed cost and the leading difference of the ratios.
+
+\subsection{Brownian data}
+
+Let $W$ be a standard Brownian motion on canonical Wiener space with its usual augmented filtration $(\mathcal F_t)$. A progressive process $L$ has pooled law given by the distribution of $L_t$ at an independent uniform time $t$. Write $L\preceq_{\rm cx}\gamma$ if this law is dominated in convex order by the standard normal law $\gamma$, that is, it is centered and $\int_0^1\E(L_t-x)_+\dd t\le\E(W_1-x)_+$ for every $x\in\R$. We recall from~\cite[Theorems~1.1--1.2 and Section~5]{brownian} that
+\begin{equation}\label{brownian}
+ \kappa=\min_{L\preceq_{\rm cx}\gamma}
+             \E\left(W_1-\int_0^1 L_t\dd t\right)_+ .
+\end{equation}
+The minimizer $L^*$ is unique in the space of square-integrable processes with measure $\dd t\,\dd\PP$. Its pooled law is $\gamma$, and every minimizing sequence converges to it in this space. Set
+\[
+ R_t=W_t-\int_0^t L_s^*\dd s,\qquad
+ H=\one_{\{R_1>0\}},\qquad Y_t=\E[H\mid\mathcal F_t].
+\]
+Here $H$ is a terminal indicator, unrelated to the function $H$ of Section~\ref{upper}. The variable $R_1$ has no atom at zero. For $0<t<1$, $Y_t$ has no atoms and any two points $(x,y),(x',y')$ in the support of $(R_t,Y_t)$ satisfy $(x-x')(y-y')\ge0$.
+
+Define
+\begin{equation}\label{price}
+ h(s)=\psi(1-s),\quad A_t=\int_0^t h(s)\dd W_s,\quad
+ \zeta=\E[(A_1)_+ H] .
+\end{equation}
+In particular $\E(A_1)_+=c(1)$.
+
+\begin{theorem}\label{actual}
+For each $k,M$ take any of the binary trees of Proposition~\ref{transfer}, with interior label laws conditional on the binary history and with~\eqref{labels}. Let $Z_{\rm path}$ be its realized deletion payoff, and $J$ and $I$ the numbers of positions remaining on entry into the forced suffix and on exhaustion of the selections, respectively, each zero on the other event. Use the full tree to define $J,I$ even if the deletion process clips. As $k,M\to\infty$,
+\begin{equation}\label{joint}
+ \frac1D(Z_{\rm path},dJ,aI)
+ \ \Longrightarrow\ \big((A_1)_+H,(R_1)_+,(-R_1)_+\big)
+\end{equation}
+with convergence of first moments. In particular $Z/D\to\zeta$ independently of the choice of tree, and
+\begin{equation}\label{distinct}
+ 0.096<\zeta<c(1),\qquad
+ \kappa-c(1)<\lim\frac{C-Z}D=\kappa-\zeta<\kappa/2.
+\end{equation}
+\end{theorem}
+
+Thus even exact calculation of this cost leaves a strict loss of precision in the sufficient inequality~\eqref{basic} relative to the limit $G\to\kappa/2$ in~\cite[Theorem~1.1]{point}.
+
+\subsection{A signed terminal count}
+
+At an interior visit draw the label $P_i$ from its given conditional law, using independent randomization, then count $S_i=\one_{\{U_i\le P_i\}}$ at a fresh uniform rank $U_i$. This generates the required branch with probability $\alpha_i$ of a selection. After clipping continue to follow the tree for the purpose of counting. In a forced suffix sample the corresponding labels and continue to count with these thresholds, following the original forced path irrespective of the count. After the selections run out use $P_i=a$. All auxiliary samples can be produced with independent uniform variables. In the resulting full row let
+\[
+ K_N=k-\sum_{i=1}^N S_i,\qquad H_N=\one_{\{J>0\}} .
+\]
+In a forced suffix $K_N$ counts failures, and on exhaustion $-K_N$ counts the additional successes. In particular
+\begin{equation}\label{virtual}
+ \E(K_N)_+=C,\qquad \E(-K_N)_+=a\E I=C .
+\end{equation}
+Indeed the first identity is~\eqref{labels}. The second follows from $\E I=N(1-r)$ by the total mass of the live labels. The pooled law of $P_i$ is $r\Be(k,M)+(1-r)\delta_a$. Hence
+\begin{equation}\label{pooled}
+ \E\sum_i(P_i-a)^2\le ad,\qquad
+ \E\sum_i |P_i-a|\le D .
+\end{equation}
+
+The expected absolute error in replacing $(K_N)_+$ by $dJ$ is $O(\sqrt D)$. To see this, first observe that
+\[
+ |C-d\E J|\le(\E J\cdot ad)^{1/2}
+\]
+by~\eqref{pooled}, so $d\E J=O(D)$. The same Cauchy--Schwarz bound applies to the expected absolute error in replacing the sum of $1-P_i$ over the forced suffix by $dJ$. The martingale error in counting the failures has second moment at most $C$ by~\eqref{virtual}. In the same way the expected absolute error in replacing $(-K_N)_+$ by $aI$ is at most $\sqrt C$.
+
+\subsection{A coupling that preserves the sign}
+
+Write $B_i^0=\one_{\{U_i\le a\}}$ and put
+\begin{equation}\label{reference}
+ W^N=\frac1D\sum_i(a-B_i^0),\qquad
+ A^N=\frac1D\sum_i h(i/N)(a-B_i^0).
+\end{equation}
+
+\begin{lemma}\label{lift}
+One can couple the full rows with $W$ so that
+\[
+ W^N\longrightarrow W_1,\qquad A^N\longrightarrow A_1,\qquad
+ K_N/D\longrightarrow R_1
+ \quad\text{in }L^2 .
+\]
+\end{lemma}
+\begin{proof}
+We give the coupling argument since convergence of an optimal expected loss alone does not identify the sign in~\eqref{joint}. View $L^N_i=N(P_i-a)/D$ as a process constant on the $i$th time interval of length $1/N$. By~\eqref{pooled},
+\begin{equation}\label{approxK}
+ \left\|K_N/D-W^N+\int_0^1 L^N_s\dd s\right\|_2^2\le1/D.
+\end{equation}
+Indeed the unscaled difference is a sum of centered indicator differences of conditional variance at most $|P_i-a|$.
+
+The pooled law of $L^N$ converges in quadratic Wasserstein distance to $\gamma$. For the standardized beta component this follows, for example, from the gamma representation. Subtract $a$ times the total from the first gamma variable and divide by $D$. The coefficients of the two independent standardized gamma variables are $\sqrt d,-\sqrt a$. The central limit theorem along subsequences on which $a$ converges, and division by the total scaled by $N$, give the standard normal limit. The pooled second moment is $rN/(N+1)\to1$. Thus the increasing coupling converges in mean square, by convergence of quantiles almost everywhere and of their squared norms. Apply this coupling to the pooled law at each time, randomizing within atoms. This gives a step process $T^N$ of pooled law $\gamma$ with
+$\E\int_0^1|T^N_s-L^N_s|^2\dd s=o(1)$.
+Each transformed label is known before the current rank.
+
+Take $\lfloor D\rfloor$ consecutive blocks of draw indices with sizes differing by at most one, using the corresponding subintervals of $[0,1]$. Write $\theta_j$ for their lengths, with $\max_j\theta_j\to0$. Couple the increments of $W^N$ within each block to the corresponding increments of $W$, using independent pairs across blocks. Here the increment of $W^N$ means its partial sum over the block. Writing these increments as $\Delta W^N_j$ and $\Delta W_j$, the binomial coupling of~\cite[Section~4]{brownian} gives $\E|\Delta W^N_j-\Delta W_j|^2\le D^{-2}$. Such a joint law is obtained by generating the uniforms in each block conditionally on the coupled binomial count and using independent auxiliary randomization. The sum of the errors is centered with second moment tending to zero. This proves the first convergence. For the second use the left endpoint value of $h$ on each block. Both approximation errors tend to zero in $L^2$ by uniform continuity, the Brownian isometry and independence of the reference indicators.
+
+Let $L_j'$ be the conditional expectation of the average of $T^N$ in block $j$ given the original uniforms and auxiliary variables in the preceding blocks. The errors in the block integrals are martingale differences of total second moment at most
+$(\max_j\theta_j)\E\int_0^1(T^N_s)^2\dd s=o(1)$.
+Now put $L_j''=\E[L_j'\mid W]$, conditioning on the whole Brownian path. By construction this depends only on the preceding Brownian increments. The corresponding process $L''$ on the Brownian space is progressive and satisfies $L''\preceq_{\rm cx}\gamma$ by Jensen. Conditional Jensen, the comparison of the endpoints and~\eqref{approxK} give
+\[
+ \kappa\le\E\left(W_1-\int_0^1 L_s''\dd s\right)_+
+ \le \E(K_N/D)_++o(1)\longrightarrow\kappa .
+\]
+Thus $L''\to L^*$ in the process $L^2$ norm. To return to the original control, apply orthogonality at each of the two projections. This gives
+\[
+ \E\int_0^1(T_s^N-L_s')^2\dd s
+ +\E\int_0^1(L_s'-L_s'')^2\dd s
+ =1-\E\int_0^1(L_s'')^2\dd s\longrightarrow0,
+\]
+where $L'$ has the values $L_j'$. We used that $L^*$ has pooled second moment one. Hence the integrals of $L^N$ converge to that of $L^*$ in mean square. Equation~\eqref{approxK} proves the last convergence.
+\end{proof}
+
+\subsection{The payoff and the strict inequalities}
+
+\begin{proof}[Proof of Theorem~\ref{actual}]
+Since $K_N$ is nonnegative when $H_N=1$ and nonpositive when $H_N=0$, Lemma~\ref{lift} and $\PP(R_1=0)=0$ imply $H_N\to H$ in probability. The estimates following~\eqref{virtual} give convergence of the last two coordinates in~\eqref{joint} in $L^1$ on the coupling.
+
+For the first coordinate, $X_N$ still denotes the process stopped at clipping or the first boundary. As in~\eqref{tracking}, the uniform count fluctuation is $\Op(D)$ since~\eqref{pooled} bounds the sum of absolute deviations in expectation and the centered selection count has second moment $O(D^2)$. Hence $\tau/N\to1$ in probability and
+$\max_{i\le\tau}|g(w_i)-h(i/N)|=\op(1)$.
+Before stopping one can replace $\alpha_i-S_i$ by $a-B_i^0$ in $X_N$ with mean square error at most $D$. Indeed, conditional on the past before sampling the current label, the difference is centered and has variance at most the conditional probability of $S_i\ne B_i^0$. Sum and use~\eqref{pooled}. For this step the factors $g(w_i)$ are known before the current label is sampled. Replacing these factors, extended by zero after stopping, by $h(i/N)$ now costs $o(D^2)$ in mean square since the reference variance is $ad$ and the average squared difference of the factors tends to zero in expectation. Thus $X_N/D-A^N\to0$ in $L^2$. The pathwise payoff is $(X_N)_+H_N$, including on paths with clipping. This proves~\eqref{joint} with convergence in $L^1$.
+
+By reflection of $W$ and uniqueness in~\eqref{brownian}, $(A_1,H)$ has the same law as $(-A_1,1-H)$. Consequently
+\begin{equation}\label{sym}
+ 2\zeta=c(1)+\E[H A_1] .
+\end{equation}
+The process $L_t=W_t$ is feasible in~\eqref{brownian}, by conditional Jensen applied to $W_1$. The derivative at $L^*$ in this feasible direction, using $\PP(R_1=0)=0$, gives
+\[
+ \E\left[H\int_0^1 s\dd W_s\right]
+   =\E\left[H\left(W_1-\int_0^1 W_s\dd s\right)\right]\ge\kappa.
+\]
+Now $\int_0^1 s h(s)\dd s=7/36$ and
+$\int_0^1(h(s)-2s/3)^2\dd s=1/54$. The negative part of the corresponding centered normal variable has expectation $1/\sqrt{108\pi}$. Since $0\le H\le1$,
+\[
+ \zeta\ge\frac12\left(c(1)+2\kappa/3-1/\sqrt{108\pi}\right)>0.096>\kappa/2.
+\]
+
+Finally suppose $\zeta=c(1)$. By~\eqref{sym} we must have $H=\one_{\{A_1>0\}}$ almost surely. Then $Y_t$ is a function of $A_t$ for every $0<t<1$ by independence of future increments. The monotone support condition and atomlessness of $Y_t$ imply that $R_t$ is a function of $Y_t$ almost surely. Indeed, at each value $v$ of the second coordinate take the open interval between the infimum and supremum of $\{u:(u,v)\in\operatorname{supp}(R_t,Y_t)\}$ when this section is nonempty. These intervals are ordered and disjoint by monotonicity. Every nonempty interval contains a rational, so the sections are singletons except at countably many $v$. Thus the conditional distribution of $R_t$ given $Y_t$ is a point mass almost surely. We obtain
+\[
+ \E\operatorname{Var}(W_t\mid A_t)
+    \le\E(W_t-R_t)^2\le t\int_0^t\E(L_s^*)^2\dd s=o(t).
+\]
+But Gaussian regression gives
+\[
+ \frac1t\E\operatorname{Var}(W_t\mid A_t)
+ =1-\frac{(\int_0^t h(s)\dd s)^2}{t\int_0^t h(s)^2\dd s}
+ \longrightarrow \frac49,
+\]
+since $h(s)\sim s^2/2$ at zero. This contradiction proves strictness. Equation~\eqref{distinct} now follows.
+\end{proof}
+
+\section{Verification and scope}\label{checks}
+
+Both programs in the ancillary directory use only integer or rational operations. Run
+\begin{verbatim}
+python3 -I -B anc/check.py
+python3 -I -B anc/alternate.py
+\end{verbatim}
+with Python~3 and assertions enabled.
+
+For Section~\ref{example} the first program checks the Poisson bounds and all four layer comparisons. The second works directly with the two unequal binomial blocks. With block length $m=N/2$ and probabilities $p_1,p_2$, the exact expected capped count is
+\[
+ 2-\big(2(1-p_1)(1-p_2)+mp_1(1-p_2)+mp_2(1-p_1)\big)
+                   (1-p_1)^{m-1}(1-p_2)^{m-1}.
+\]
+Repeated squaring with outward rounding in units of $2^{-1200}$ encloses these probabilities, the zero count in the cutoff test and the weights in~\eqref{last}. A left sum on $4096$ equal intervals for $1/t$ on $[1,2]$ bounds $\log 2$ from above. This calculation gives $\capcost(p)>0.504$.
+
+For~\eqref{primitive} the first calculation expands $\log x$ in odd powers of $(x-1)/(x+1)$ with a geometric remainder. The other one computes the complementary integral from $1/x$ to one by using
+\[
+ \psi(1-u)=\sum_{i\ge2}\frac{u^i}{i(i-1)} .
+\]
+Truncating at $i=20$ gives pointwise error at most $u^{21}/(1-u)$. For the square use twice this error, since both quantities are between zero and one. Bounds on $\pi$ use the alternating arctangent series and, respectively,
+\[
+ \frac\pi4=\arctan(1/2)+\arctan(1/3)
+          =4\arctan(1/5)-\arctan(1/239).
+\]
+The comparisons give the strict transition bounds without numerical root finding. For the lower bound in~\eqref{distinct} we also check $c(1)>0.14363$ and $1/\sqrt{108\pi}<0.05430$.
+
+Lean~4 proves the bound by the closed formula in~\eqref{poisson} for the supremum over binary-history controls, including action zero, and for the marked trees of the original comparison. It uses the original feedback at a common incoming state. The extension by conditioning on a private seed and the interpretation as a Poisson expectation are informal. The strict refinement in Proposition~\ref{strict}, the finite example, the asymptotics and the application to the two infima are outside the Lean proof. The bounds on $\kappa$ come from~\cite{brownian}.
+
+The examples where the cutoff is insufficient are bounds on a relaxation. The joint law in Theorem~\ref{actual} instead uses the full calibration. That theorem identifies the leading cost without giving a rate or a finite approximation to its Brownian expectation.
+
+\begin{thebibliography}{99}
+\bibitem{coins}
+N. Abdul-Hadi, \emph{The cost of deleting one observation in multi-unit i.i.d.\ prophet inequalities}, \replay{deletion-polynomials/coins.pdf}{preprint}, 2026.
+\bibitem{dual}
+N. Abdul-Hadi, \emph{An exact threshold dual for multi-unit i.i.d.\ prophet inequalities}, \replay{threshold-duality/duality.pdf}{preprint}, 2026.
+\bibitem{heat}
+N. Abdul-Hadi, \emph{A fourth-moment estimate for adjacent horizons in the i.i.d.\ prophet problem}, \replay{gaussian-comparison/heat.pdf}{preprint}, 2026.
+\bibitem{reach}
+N. Abdul-Hadi, \emph{A stronger lower bound on adjacent differences of i.i.d.\ prophet ratios}, \replay{uniform-lower-bound/reach.pdf}{preprint}, 2026.
+\bibitem{brownian}
+N. Abdul-Hadi, \emph{The sharp large-capacity loss in the i.i.d.\ prophet inequality}, \replay{gaussian-limit/limit.pdf}{preprint}, 2026.
+\bibitem{point}
+N. Abdul-Hadi, \emph{The sharp one-step asymptotic for multi-unit i.i.d.\ prophet ratios}, \replay{sharp-differences/point.pdf}{preprint}, 2026.
+\bibitem{all}
+N. Abdul-Hadi, \emph{Strict horizon monotonicity for the multi-unit i.i.d.\ prophet inequality}, \replay{monotonicity/monotonicity.pdf}{preprint}, 2026.
+\bibitem{long}
+N. Abdul-Hadi, \emph{A uniform comparison of long horizons in the multi-unit i.i.d.\ prophet inequality}, \replay{long-horizons/time.pdf}{preprint}, 2026.
+\bibitem{fang}
+Y. Fang, \emph{The infinite horizon is worst for the two-choice i.i.d.\ prophet inequality}, \href{https://hexagonmath.org/pdf/2612.00548v1}{hexagon:2612.00548v1}, 2026.
+\bibitem{jmz}
+J. Jiang, W. Ma and J. Zhang, \emph{Tightness without counterexamples: A new approach and new results for prophet inequalities}, Math. Oper. Res. \textbf{51} (2026), no.~2, 956--987. \href{https://doi.org/10.1287/moor.2023.0221}{doi:10.1287/moor.2023.0221}.
+\bibitem{ordos}
+ORd\H{o}s Problems, \emph{Monotonicity in $T$ of the tight $k$-unit IID prophet ratio}, \href{https://ordos-problems.github.io/problems/kunit-prophet-iid-monotonicity-in-T.html}{Problem~58}, contributed by W. Ma.
+\bibitem{yan}
+Q. Yan, \emph{Mechanism design via correlation gap}, \href{https://arxiv.org/abs/1008.1843v2}{arXiv:1008.1843v2}, 2010.
+\end{thebibliography}
+\end{document}
