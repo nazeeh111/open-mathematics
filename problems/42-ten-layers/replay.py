@@ -37,6 +37,8 @@ import weighted
 import fortyfive
 import capacity
 import listed
+import pulses
+import crossings
 import morewide
 import onecontact
 import xfactors
@@ -381,6 +383,11 @@ def proofs(names=NAMES, progress=None):
         verify_case(name, entries[name], progress)
 
 
+def signed_projections():
+    pulses.audit()
+    crossings.audit()
+
+
 STAGES = {"basics": basics, "networks": networks, "openings": openings,
           "insertions": subdiagrams.audit, "cores": cores.audit,
           "endings": capacity.audit, "repairs": fortyfive.audit,
@@ -403,6 +410,7 @@ STAGES = {"basics": basics, "networks": networks, "openings": openings,
           "xfactors": xfactors.audit,
           "onecontact": onecontact.audit,
           "wide12": morewide.audit,
+          "pulses": signed_projections,
           "census": third.main,
           "families": families, "images": images,
           "marks": marks, "placements": placements.audit,
@@ -414,6 +422,7 @@ def main():
     parser.add_argument("cases", nargs="*", metavar="CASE", help="individual clausal proofs")
     options = parser.add_mutually_exclusive_group()
     options.add_argument("--list", action="store_true", help="list case names")
+    options.add_argument("--stages", action="store_true", help="list all replay stages in order")
     options.add_argument("--dimacs", choices=NAMES, metavar="CASE", help="write just the CNF")
     options.add_argument("--lrat", choices=NAMES, metavar="CASE", help="stream uncompressed LRAT")
     options.add_argument("--checks", action="store_true", help="skip clausal proofs")
@@ -425,6 +434,11 @@ def main():
     parser.add_argument("--resume", action="store_true",
                         help="reuse completed local stages and refutations in .build/verified")
     args = parser.parse_args()
+    if args.stages:
+        if args.cases or args.skip_third or args.resume:
+            parser.error("use --stages by itself")
+        print(" ".join(STAGES))
+        return
     if args.list:
         print(" ".join(NAMES))
         return
