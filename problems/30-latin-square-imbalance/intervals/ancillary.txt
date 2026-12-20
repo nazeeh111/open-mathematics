@@ -1,0 +1,89 @@
+Reproducing the source and checks
+=================================
+
+The archive contains one paper. From the extracted root run pdfLaTeX
+three times on the main file named above, with shell escape off.
+All the TeX files needed for the paper are in this directory. The two
+companion manuscripts share the verification files in anc/.
+
+From the extracted root, the following runs the exact and finite tests
+with the Python standard library. Use Python 3.11 or later with asserts
+enabled. The scripts need no solver, network or private data.
+
+    for test in anc/intervals/checks/*.py
+    do
+        python3 -B "$test" || exit 1
+    done
+
+From anc/intervals/lean, with elan available, run
+
+    lake exe cache get
+    lake build
+    lake env lean -DwarningAsError=true Verification.lean
+    lake env lean -DwarningAsError=true PrefixCheck.lean
+
+The pinned toolchain is Lean 4.19.0. The manifest specifies the exact
+Mathlib revision. The project imports eight local modules in anc/lean
+from the earlier article Latin squares of small imbalance. Witnesses.lean
+records the provenance of the permutations. The axioms audit covers the
+imported equality characterization and finite certificates as well as
+the new formal results.
+
+Formal coverage
+---------------
+
+PrefixCheck, Prefix, Orthogonal, RankBlocks and Displacement cover
+integer forms of the prefix and orthogonal-cut estimates, and stable
+partition inequalities for equal sizes. Shift and Correction concern
+cyclic tables, the antipode, and disjoint indices for integer changes.
+Delay and Twelve give an integral right inverse for the actual four-
+interval difference equations, with coefficient and support bounds.
+They verify all twelve residues by kernel reduction. Insert proves
+the exact distance change for inserting ranks at ordered heights
+when no two inserted sites are joined. Levels proves the two-run
+slope identity, cancellation formula, and integer tuning with a
+consecutive list of ranks. TracePairs proves that under a field
+involution, two trace coordinates list all pairs in the fixed field
+except (0,0) exactly once on a nonzero orbit, provided the multiplier
+is not fixed. It also checks two algebraic cancellations.
+
+The other modules verify the passage from suitable slot assignments to
+a Latin position table and its inverse, including the balanced allocation
+of ranks, integral rounding, unequal widths, even and odd intervals,
+and the distance formula for rows separated in every class. The formula
+precedes the individual residue exchanges in the proof.
+
+These are partial formalizations. The asymptotic existence arguments,
+sign and operator estimates, construction of the full prescriptions,
+packing of twelve-block permutations, subsquare estimates, projective
+obstruction and unrestricted attainment are outside this formal coverage.
+
+Selected finite checks
+----------------------
+
+structure.py checks the degenerate order, all 576 Latin squares of order
+four, all archived witness orders through 85 and at 97, and a noncyclic
+example. groups.py includes an order-88 lift meeting the indicated 81
+pair constraints. It does not give attainment at 88. changes.py tests
+margin adjustments, correlations, rounding and integral routing.
+
+shifts.py, interval_shifts.py and reserves.py check shifts and terminal
+corrections. twelve.py expands the Laurent determinants, computes the
+inverses, constructs permutations in all residue classes, and compares
+actual distances on their prescribed intervals. twelve_lean.py compares
+the input coefficients to the independently checked Lean data.
+periods.py tests an earlier digit construction, the insertion formula and
+actual orders 12796 and 35881 on two directed residue classes each.
+trace.py checks the two-coordinate formula with and without carries
+in extension fields of orders 16 and 81. Its order-147598 example
+uses both endpoints on six pairs of residues, again by direct
+summation. reflected.py checks the single-orbit calculation on 14
+selected shifts and the antipode at order 544480. These tests use
+reduced parameters. They do not certify attainment. ternary.py tests
+the Gram and incidence estimates, including the first dimensions.
+
+averages.py, batches.py, switches.py, spectra.py and products.py test the
+averaging and product constructions. anchors.py constructs tables with
+unequal widths and checks rank exchanges at both parities. schedules.py
+checks schedules for the remainder. Finite checks of proof components
+use small or synthetic parameters and do not establish asymptotic claims.

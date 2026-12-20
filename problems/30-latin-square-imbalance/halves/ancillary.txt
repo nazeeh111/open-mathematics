@@ -1,0 +1,50 @@
+Imbalance of Latin squares assembled from four folded multiplication tables
+
+Typeset halves.tex with pdfLaTeX at least twice. The paper does not use
+the ancillary files during compilation. All commands below start in the
+anc directory after unpacking the archive.
+
+Order 88
+
+    c++ -O2 -std=c++17 halves/checks/order88.cpp -o order88
+    ./order88
+
+The verifier uses only the standard library and integer arithmetic.
+It checks 5,632,000 parameter choices. The first test retains 27,200.
+The counts of strict separations at rounds 0 through 13 should be
+
+    0 7940 17692 1272 0 16 0 0 0 0 104 112 48 16
+
+All counts are checked in the program, including builds with NDEBUG.
+The rank sets are handled by the lattice path argument in Section 2.
+
+Additional tests
+
+    python3 halves/checks/profiles.py
+
+These tests of formulas and small cases use the standard library.
+Numerical comparisons with complex numbers are for testing only.
+
+Formalized deductions
+
+    cd halves/lean
+    lake exe cache get
+    lake build
+    lake env lean -DwarningAsError=true HalvesCheck.lean
+
+The manifest pins Mathlib for Lean 4.19.0. The project imports the
+shared files Balance.lean and Equality.lean in anc/lean. HalvesCheck
+prints 16 dependency reports. No additional axioms are introduced.
+
+Penalties proves the pair penalty formula and derives the lower bound
+23408/3 on the imbalance of an actual Latin layout of order 88 under
+the hypothesis that every row has sum of distances to the target
+interval greater than 116 across the opposite half. GridPaths verifies
+the potential inequalities from the grid recurrence, the scaled price
+test, and linearity of path cost. GridBound proves the mean-to-energy
+implication, the interval test and the strict separation test.
+
+The four-block reduction, enumeration of parameters, production of
+certificates and asymptotic argument are outside the Lean coverage.
+The finite verification consists of the mathematical proof in the
+paper and the C++ program above.

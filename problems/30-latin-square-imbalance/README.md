@@ -1,13 +1,64 @@
 # Latin squares of small imbalance
 
-> **Status for citation (2026-12-16).** Xia, Gomes, Selman and Szeider showed that Latin squares of order n ≡ 1 (mod 3) have imbalance at least 4n(n−1)/9, showed in their Theorem 6 (arXiv:2603.08322) that the bound is attained at every eligible order up to 52, and asked whether it is always attained. Using the permutations collected by Trlstanc through order 79 and retiredrats' order-85 permutation, together with a new cyclic certificate at order 82, we extend this to every eligible order up to 85. A certificate at order 97, built with retiredrats' idea, attains it there too. The lower bound, the equality criterion and the order-82 and order-97 certificates, together with attainment at every eligible order through 85, are Lean-verified in Lean 4. We have high confidence in these certificate results. The paper also proves general upper bounds, including M(n) ≪ n^{73/29+ε} for every n and a prime-order bound of order n² log² n; these proofs have not been independently checked. Whether equality holds at every eligible order remains open; the first open order is 88. This is an unrefereed preprint.
->
-> Pinned commit: [`9e370f9`](https://github.com/nazeeh111/open-mathematics/tree/9e370f9007efd167b4b3524d967d9963dfd6dd23/problems/30-latin-square-imbalance) · Paper: [imbalance.pdf](imbalance.pdf) (blob `a666828`) · [Lean statements](lean/Acceptance.lean) · [How to cite](#cite)
+**Open problem · Investigation paused on 20 December 2026.** For every positive $n\equiv1\pmod3$, must some Latin square attain $I=4n(n-1)/9$? Every eligible order through 85 and order 97 has an exact certificate. **Order 88 is the first gap.** No eligible order has been excluded for unrestricted squares.
 
+[Consolidated paper](symmetries/symmetries.pdf) · [Source archive and certificates](symmetries/symmetries-arxiv.zip) · [Verification and formal scope](symmetries/) · [Research index](../../RESEARCH_PLAN.md#m30)
 
-**Open in general.** Every eligible order through 85 attains the bound. Orders n ≤ 52 were covered earlier by arXiv:2603.08322, Theorem 6. An order-82 square fills the gap in this range. A second new certificate gives order 97. The first order left by these certificates is 88.
+## What is settled
 
-[Preprint](imbalance.pdf) · [arXiv source bundle](imbalance-arxiv.zip) · [LaTeX](paper/imbalance.tex) · [Lean statements](lean/Acceptance.lean) · [Research index](../../RESEARCH_PLAN.md#m30)
+All positions are measured on a line. Equality holds exactly when each distinct pair of rows has distance $a=(n(n+1)-2)/3$ or $a+2$. The upper distance occurs $(n-1)/3$ times at each row. The condition is empty at $n=1$. The [Lean files](symmetries/lean/SymmetryCheck.lean) verify the criterion and the 30 attaining examples.
+
+[Xia, Gomes, Selman and Szeider](https://arxiv.org/html/2603.08322v2#S4) proved the lower bound and gave examples from 4 through 52. The certificate set uses the permutations collected by Trlstanc through 79, retiredrats’ order-85 permutation and Abdul-Hadi’s order-82 and order-97 certificates. Order 97 uses retiredrats’ quarter-turn construction. [Full credit](#prior-work-and-credit)
+
+## Symmetry and extending a smaller square
+
+[Row symmetry and transversal extensions of Latin squares with small imbalance](symmetries/symmetries.pdf) gives three restrictions on construction.
+
+* After removing one symbol without changing any other positions, no set of more than four rows can have transitive distances at equality. Four occur at order seven.
+* After one row and one symbol are removed, suppose edits produce transitive distances. If the product of the two movement bounds in Theorem 1.2 is $o(n^2)$, the original square has $I\ge(1/32-o(1))n^3$.
+* Extending a group position table along one transversal fails at every eligible order greater than one, for every ordering of the ranks. At order 88 these extensions have $I\ge8800$. The target is $10208/3$.
+
+At order 109, [four examples and integer proofs](symmetries/checks/near109/) show why changing every position by at most one need not suffice, even for noncyclic repairs. These are four local exclusions. Other order-109 squares remain possible.
+
+### Original paper and citation
+
+[Latin squares of small imbalance](imbalance.pdf) · [Source archive](imbalance-arxiv.zip) · [LaTeX](paper/imbalance.tex) · [Lean statements](lean/Acceptance.lean) · [How to cite](#cite)
+
+The original unrefereed preprint is pinned at [revision 9e370f9](https://github.com/nazeeh111/open-mathematics/tree/9e370f9007efd167b4b3524d967d9963dfd6dd23/problems/30-latin-square-imbalance) with PDF blob `a666828`. Its bounds include $M(n)\ll_\varepsilon n^{73/29+\varepsilon}$ at all orders and $M(n)\ll n^2\log^2 n$ when **$n+1$ is prime**. The verification of the finite certificates does not extend to those analytic proofs. The follow-ups below have separate source archives, assumptions and verification records.
+
+## Partial results on prescribing distances
+
+[Independent distances at almost all shifts of a permutation](independent/independent.pdf) lets one prescribe either equality distance separately at each of $(1-o(1))n/2$ shifts up to sign, in a single cyclic square. For every fixed $\varepsilon>0$ and large enough $n$ the set has at least $(1-\varepsilon)n/2$ shifts, each admitting any even target within $c_\varepsilon n$ of the mean. This improves the number of independent endpoint choices from $n/3-O(1)$. A repeated shift still has a large error. [Proof, archive, reproducible checks and Lean coverage](independent/)
+
+[Prescribing distances on almost all row pairs](intervals/near/near.pdf) gives one Latin square at each sufficiently large order, with any one even distance within $n$ of the mean on all but $O(n(\log n)^C)$ pairs. This includes each endpoint in the question. A variant agrees with the endpoint pattern of a regular graph up to that many exceptions.
+
+[Prescribed row distances and column intervals](intervals/intervals.pdf) treats single cyclic squares, exact averages and necessary conditions. One cyclic square realizes an endpoint on all but $O(n^{8/9}(\log n)^{4/3})$ nonzero shifts at every sufficiently large eligible order. At $n=(q+2)(q^2-1)$ for sufficiently large powers $q$ of nine, a second construction leaves $O(n^{2/3}\log n)$ nonzero shifts. On a different set of $n/3-O(1)$ shifts up to sign, endpoints may be chosen independently.
+
+Large errors remain on excluded pairs. The full attainment question and the order-88 case remain open. See [both source bundles, reproducible tests, Lean coverage and credits](intervals/).
+
+## Controlling every pair
+
+[Nearly linear maximum distance error in Latin squares](kernels/) gives a square at every order with every distance within $Cn(\log(2n))^C$ of the mean, using the Riemann hypothesis for Dirichlet $L$-functions. An earlier prime interval estimate gives $O_\varepsilon(n^{16/15+\varepsilon})$. The result controls the maximum separately from the total bounds below. Exact attainment remains open.
+
+[Simultaneous bounds on imbalance and row distances](joint/) gives one square at every order with total imbalance at most $n^{5/2}$ and largest error at most $n^{3/2}$, up to logarithmic factors. Another choice gives $n^{11/4}$ and $n^{5/4}$ respectively. These exponents use the Riemann hypothesis for Dirichlet $L$-functions. The paper also gives a version using an older prime interval estimate. Exact attainment remains open.
+
+[Row distances in Latin squares after deleting rows and symbols](deletions/deletions.pdf) gives a Latin square with maximum absolute distance error $O(n^{101/80}\sqrt{\log n})$ for every order $n\ge2$. The bound is $O_\varepsilon(n^{41/40+\varepsilon})$ on a set of orders of density one. The allowed errors still grow with $n$.
+
+Deleting one row and symbol from a perfectly balanced table and repairing the result with root mean square movement $o(\sqrt n)$ ranks gives $I\ge(\pi/36-o(1))n^3$. A single repair attains this asymptotic constant and the sharp constants for every fixed error moment, including the maximum, for a folded multiplication table when $2n+3$ is prime. [Source bundle, tests, Lean coverage and credits](deletions/)
+
+[Uniform row distances in Latin squares of prime-minus-one order](smoothing/smoothing.pdf) proves a sublinear maximum error at every sufficiently large order $n$ with $n+1$ prime. For each fixed $\varepsilon>0$, one cyclic square has maximum error $O_\varepsilon(n(\log\log n)(\log\log\log n)/\log n)$ and $I\le n^{2+\varepsilon}$. The proof permits prescribed limiting errors divided by $n+1$ at any fixed finite list of rational ratios. A converse shows why these edits of a shifted Williams table cannot attain the two exact distances for large eligible orders. [LaTeX, archive, tests and Lean coverage](smoothing/)
+
+[Approximate Dirichlet inversion and distances in Latin squares](rational/rational.pdf) improves the maximum error at those orders to $n\exp(-\log n/(\log\log n)^C)$ with $I(L)\le n^{2+o(1)}$ for the same square. A converse for rank changes on arithmetic progressions proves that these squares still have at least one error of size $p^{1-o(1)}$ and cannot give equality for sufficiently large eligible orders. [LaTeX, source bundle, tests and partial Lean verification](rational/)
+
+[Row distances in Latin squares and equidistant sets on a torus](phases/phases.pdf) proves $E_{\max}=O(n)$ at all orders $n=(3p-1)/2$ for odd primes $p$ and gives further families by adding several rows simultaneously. For a fixed number $g>1$ of groups and $s=o(\sqrt n)$ additions, the constructed squares have $I\ge((g-1)/(3g)-o(1))n^3$. The paper also gives two squares differing in only two rows with asymptotically equal total imbalance and maximum errors of orders at most $n$ and at least a constant times $n^2$, respectively. [Proofs, source bundle, computations and partial Lean verification](phases/)
+
+## Changing the first column
+
+[Changing the first column in Latin squares of minimum imbalance](rotations/rotations.pdf) proves that no three consecutive column rotations can all attain at any eligible order $n\ge7$. [Lean 4 checks this claim](rotations/lean/SmallOrders.lean), including orders 7 and 10. The paper gives an upper bound of $n/2+O(\sqrt n)$ on the number of attaining rotations in every Latin square, and $o(n)$ for tables developed over finite abelian groups. These bounds allow a square to attain at a single rotation. [Source archive, verification and credits](rotations/)
+
+## Four folded multiplication tables
+
+[The paper on four folded blocks](halves/halves.pdf) proves that, at order 88, every square in this family has $I\ge23408/3$, more than twice the target $10208/3$. The proof allows every division of ranks into two sets of 44. For prime $p=2m+1$ with a fixed prime $r\mid m$, the family at order $2m$ has $I\gg_{r,\varepsilon}p^{11/4-\varepsilon}$. This still leaves unrestricted Latin squares to consider. [Family definition, code, source bundle and partial Lean coverage](halves/)
 
 ## What equality requires
 
@@ -21,6 +72,8 @@ $$
 All distances are ordinary distances. For $n=3k+1$, set $a=3k(k+1)$. The lower bound $4n(n-1)/9$ is attained **if and only if** every distinct row pair has distance $a$ or $a+2$. Each row then has exactly $k$ partners at distance $a+2$. The criterion holds for arbitrary Latin squares. There are no pairs when $n=1$.
 
 Indeed, each row has fixed distance sum $(n-1)n(n+1)/3$. Each distance is even, since its signed summands add to zero. Write $D=a+2x$ and $z=3D-n(n+1)=6x-2$. The integer penalty $3|z|-z-8$ is $-24x$ for $x\le0$ and $12(x-1)$ for $x\ge1$. The sum of the penalties is $9I-4n(n-1)$. Zero total forces every individual penalty to vanish. The degree count follows by substituting the two distances in the row sum.
+
+[Four rows in Latin squares of minimum imbalance](quartets/) shows that in any attaining square of even eligible order at least 64, two four-row sets that split every symbol evenly between the two halves of the columns share at most one row. In abelian translation squares each such set must be a coset of order four. Existence of such sets is not assumed in the original question.
 
 ## Order 82
 
@@ -148,6 +201,10 @@ Run `python3 package_preprint.py` to rebuild the [source archive](imbalance-arxi
 These checks do not constitute external peer review.
 
 ## Cite
+
+For the symmetry and repair results cite Nazeeh Abdul-Hadi, [*Row symmetry and transversal extensions of Latin squares with small imbalance*](symmetries/symmetries.pdf), unrefereed preprint, 2026, Theorems 1.1–1.3 and Proposition 6.2. The [archive](symmetries/symmetries-arxiv.zip) contains the numerical inputs and proofs.
+
+For the original paper use the entry below.
 
 ```bibtex
 @misc{AbdulHadi2026LatinSquareImbalance,
