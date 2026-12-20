@@ -11,6 +11,12 @@
 
 The [supplementary Lean proof](lean/PhysicalClassification.lean) states recognition directly as the existence of a physical grid and a valid order. The [replay instructions](verification.md#reproduce-the-result) cover both the archived proof and the additional check of all binary inputs.
 
+## Two rows
+
+[Verification note](two-rows.pdf) · [Lean statements and reproduction](two-rows.md) · [Source package](two-rows-arxiv.tar.gz)
+
+The Demaine–Morgan algorithm is polynomial for two rows. The Lean development now uses a common physical language at both heights. It verifies the local ray scan and finite tabulation for supplied regions. The map-to-region correspondence and one-tape time bound for two rows remain to be formalized.
+
 ## What the two seams transmit
 
 The reduction from 3SAT uses a strip of stamps with comparison tests. It then implements every test by ordinary labeled grid edges. A guard forces corresponding cells of the passes into a common permutation. At an even aligned column the row orders are $P$, its reverse, and $P$ again. The attainable permutations are exactly the feasible strip orders. The orders read at the guards encode exactly the satisfying assignments. One permutation has a polynomial-size description. Choosing a feasible one is NP-hard.
