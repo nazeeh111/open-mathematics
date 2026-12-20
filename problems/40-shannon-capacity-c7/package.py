@@ -120,7 +120,7 @@ def entries(which):
             "All mathematical data are included as text. See NOTICE.md for provenance.\n").encode()
     if which == 'matching':
         for name in ['geometry.tex','construction.tex','count.tex','arrays.tex',
-                     'integer.tex','reassign.tex','quartets.tex','refinement.tex','coupled.tex','partition.tex','references.tex']:
+                     'integer.tex','reassign.tex','quartets.tex','refinement.tex','coupled.tex','partition.tex','recombined.tex','references.tex']:
             yield name,(target/name).read_bytes()
         for name in ['check.py','plan.json','totals.json','slots.py','slots.json',
                      'slots-plan.json','slots-totals.json','labels.py',
@@ -141,7 +141,9 @@ def entries(which):
                      'reroute-plan.json','reroute-cuts.json','reroute-totals.json',
                      'refined-plan.json','refined-cuts.json','refined-totals.json',
                      'shared-plan.json','shared-cuts.json','shared-totals.json',
-                     'phased-plan.json','phased-cuts.json','phased-totals.json']:
+                     'phased-plan.json','phased-cuts.json','phased-totals.json',
+                     'augmented-plan.json','augmented-cuts.json','augmented-totals.json',
+                     'recombined-plan.json','recombined-cuts.json','recombined-totals.json']:
             yield 'anc/matching/'+name,(target/name).read_bytes()
         for name in ['program.py','raw.py','geometry.py','weights.py','groups.py',
                      'flow.py','grid.py','backwards.py','comparisons.json','NOTICE.md']:
@@ -159,6 +161,7 @@ def entries(which):
                      'audit/couplings.py','audit/paired.py','audit/paired_examples.py',
                      'audit/reassignments.py','audit/group_order.py',
                      'audit/partition.py','audit/multiplicity.py','data/earlier-powers.json',
+                     'audit/phase_examples.py','audit/pulikkoonattu.py',
                      'fetch.py','sources.json',
                      'audit/allpairs.c']:
             body=(ROOT/name).read_bytes()
@@ -175,7 +178,20 @@ def entries(which):
         yield 'anc/README.txt',(
             "The local tests use Python 3.11 or later. Some older tests need a C11 compiler.\n"
             "Run the following commands in this directory.\n\n"
-            "To check the strongest bound, Theorem 11.7 (one bit per copy), run the next three commands.\n"
+            "For the strongest bound in Theorem 12.1 use the first three commands.\n"
+            "python3 -IB matching/partition.py --recombined --derive\n"
+            "python3 -IB audit/partition.py --recombined\n"
+            "python3 -IB audit/multiplicity.py --recombined\n\n"
+            "For the other bound in Theorem 12.1 run the same checks with --augmented.\n"
+            "python3 -IB matching/partition.py --augmented --derive\n"
+            "python3 -IB audit/partition.py --augmented\n"
+            "python3 -IB audit/multiplicity.py --augmented\n\n"
+            "For the optional external comparisons in Section 12, use Python 3.11 or later,\n"
+            "a C11 compiler and the four pinned JSON inputs. Only --fetch needs a network.\n"
+            "python3 -IB audit/pulikkoonattu.py rp-data --fetch\n\n"
+            "For two small examples with an explicit decoder run the following command.\n"
+            "python3 -IB audit/phase_examples.py\n\n"
+            "For Theorem 11.7 (one bit per copy) run the next three commands.\n"
             "python3 -IB matching/partition.py --phased --derive\n"
             "python3 -IB audit/partition.py --phased\n"
             "python3 -IB audit/multiplicity.py --phased\n\n"

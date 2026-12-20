@@ -1,6 +1,6 @@
 # Formal checks for the matching construction
 
-The [paper](../matching/main.pdf) proves $\Theta(C_7)>3.258852128230299$. Its first two-sided schedule gives $3.258851288707$. The preceding [two-pool version](https://github.com/nazeeh111/open-mathematics/tree/7681ab9a0fd9be6d22d02e5e2c314e0019016aba/problems/40-shannon-capacity-c7/matching) gave $3.258850451860$. There are separate Lean 4 results for the final integer test, for alignment subject to local hypotheses, for counting permutations and types and for conversion of a separated partial code to an ordinary code. The construction of the scheduled partial code is proved in the paper and has no end-to-end Lean proof.
+The [paper](../matching/main.pdf) proves $\Theta(C_7)>3.258852129543642$. Its first two-sided schedule gives $3.258851288707$. The preceding [two-pool version](https://github.com/nazeeh111/open-mathematics/tree/7681ab9a0fd9be6d22d02e5e2c314e0019016aba/problems/40-shannon-capacity-c7/matching) gave $3.258850451860$. There are separate Lean 4 results for the final integer test, for alignment subject to local hypotheses, for counting permutations and types and for conversion of a separated partial code to an ordinary code. The construction of the scheduled partial code is proved in the paper and has no end-to-end Lean proof.
 
 ## Two-sided schedules
 
@@ -84,13 +84,15 @@ done
 After the command above, keep `LEAN_PATH` set and run the following from the same directory.
 
 ```sh
-for v in branches shapes products
+for v in branches shapes products recombined
 do
   python3 -IB confirm_contacts.py "../matching/$v-plan.json" "../.work/contacts-$v" --replay
 done
 ```
 
-[Contacts.lean](Contacts.lean) defines the product rule for weighted counts of partial words by parity contact and proves separation from the opposite parity. The [generator](confirm_contacts.py) emits the physical five-letter data, expressions for the unions and products, proofs that each union is separated and proofs of the required comparisons. The [first](branches-contacts.json), [second](shapes-contacts.json) and [last](products-contacts.json) reports cover 418, 422 and 422 declarations. They include one check per input key, 207 comparisons between outputs, 99 applications of the role and counting theorem and 99 profile evaluations at radix $2^{1024}$. The kernel replays use only `propext`, `Classical.choice` and `Quot.sound`.
+[Contacts.lean](Contacts.lean) defines the product rule for weighted counts of partial words by parity contact and proves separation from the opposite parity. The [generator](confirm_contacts.py) emits the physical five-letter data, expressions for the unions and products, proofs that each union is separated and proofs of the required comparisons. The [first](branches-contacts.json), [second](shapes-contacts.json) and [third](products-contacts.json) reports cover 418, 422 and 422 declarations. They include one check per input key, 207 comparisons between outputs, 99 applications of the role and counting theorem and 99 profile evaluations at radix $2^{1024}$. The kernel replays use only `propext`, `Classical.choice` and `Quot.sound`.
+
+The [recombined table](recombined-contacts.json) in Theorem 12.1 adds one physical input, Pulikkoonattu’s 19-word component. It has 223 nodes. Lean checks 18 input declarations, 207 comparisons, 99 role and counting applications and 99 profile evaluations. All three modules passed `leanchecker`. The 423 checks concern the local product codes. The count of the assignments across the entire tree and the data-to-code argument still use the written proof.
 
 The generated declarations concern the concrete lists and expressions emitted into Lean. Parsing the plans, identifying those lists with the intended external data, using the tables in the larger construction and decoding the packed counts are separate steps. The [point-based](../matching/leafdag.py) and [cube-based](../audit/signed.py) checks and the proof in [Section 9](../matching/refinement.tex) address those steps.
 
