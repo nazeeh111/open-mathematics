@@ -1,5 +1,7 @@
 # Reproducing the pallet-loading results
 
+[Interval selection](intervals.pdf) · [Source](intervals.tex) · [Source archive](intervals-arxiv.tar.gz)
+
 [Sampled phase words](wall-words.pdf) · [Source](wall-words.tex) · [Source archive](wall-words-arxiv.tar.gz)
 
 [Circle covers](turns.pdf) · [Source](turns.tex) · [Source archive](turns-arxiv.tar.gz)
@@ -21,6 +23,8 @@
 Give the board width $A$, board height $B$, tile sides $a_0,b_0$ and count $n$ in that order. All are positive integers. Decimal, `0b` binary and `0x` hexadecimal are accepted. Only the Python standard library is needed. Python 3.10 or newer supports the test suite.
 
 ```sh
+python3 classify.py 164 115 7 17 157
+python3 classify.py 164 115 7 17 158
 python3 classify.py 0b100110 0b100101 0b1000 0b111 0b11001
 python3 classify.py 531 124 13 24 211
 python3 classify.py 165 132 9 13 186
@@ -51,6 +55,72 @@ python3 profile_gap.py
 - The dispatcher also shortens each wall length to its largest nonnegative filling sum. This optional second reduction uses the longest paths in the two orders of chosen separations, as in [the period proof](phase-peeling.md). `board` gives the dimensions after both steps. The individual verifiers accept solutions of a smaller board inside the original normalized one.
 - A grid records its lower-left corner, tile width and height, column count and row count. A surplus is allowed. Select any $n$ tiles. The comparison with $n$ is arithmetic and the verification does not allocate the selected tiles.
 - Verifiers take the original input together with the specified typed certificate. A compressed prescription is accepted through its parameter checks and the proved construction, with no externally provided loop body. The file `panel_replay.py` and finite test helpers deliberately reconstruct selected layouts for an additional check.
+
+## Interval selection
+
+The [paper](intervals.pdf) gives a formula in Theorem 1.1 and an interval of two consecutive counts in Theorem 2.2. Its height and residue conditions are (1)–(3). The packing in Proposition 5.1 works without the long-board threshold. The bound on waste in Theorem 2.1 and the necessity direction of Theorem 8.1 also hold without that threshold.
+
+For a short example, let $j\ge0$. The optimum on $(164+119j)\times115$ with tiles $7\times17$ is $157+115j$. The arithmetic query uses the [repeated exchanges](gap_ladder.py). The [separate formal proof](lean/ThreeProbes.lean) uses three probes within each period and parity. This family was inconclusive for the earlier dispatcher at 158 on the initial board. A scaled and transposed replay and a much larger example follow.
+
+```python
+from gap_ladder import ladder, ladder_grids, verify_ladder
+from cyclic import verify_grids
+
+for args in ((164, 115, 7, 17), (579, 821, 85, 35)):
+    p = ladder(*args)
+    assert p.lower == p.upper == 157
+    assert verify_ladder(*args, 157, p)
+    assert not verify_ladder(*args, 158, p)
+    grids = ladder_grids(*args)
+    assert len(grids) == 9 and verify_grids(*args, 157, grids)
+
+h = 2**1200
+a = 4*h+1
+b = a*(h+2)+2*h
+W = (2*h+1)*b-4*h
+H = (3*h+1)*b-h*(2*h-1)
+n = (W*H-4*h*h*(2*h-1)-2*h*b)//(a*b)
+p = ladder(W, H, a, b)
+assert p.slots == 3*h+4 and p.upper == n
+assert verify_ladder(W, H, a, b, n, p)
+assert p.grid_at(3*h+3) is None
+assert verify_grids(W, H, a, b, 1, (p.grid_at(h),))
+```
+
+The number of nonempty grids in this construction is $3h+3$. The zero-based slot count includes one empty terminal slot. Division by three finds the appropriate exchange for any of the first $3h$ slots. The verifier checks a bounded number of derived integers, including both original axes and the count. Verification uses the universal separation and area proof for the generated grids. Testing some indices is a separate implementation check.
+
+For the larger class the [arithmetic planner](gap_return.py) works with $4\le a<b$, $b\ge4a^3$, $W\ge800a^4b$ and the additional tests in Section 2. The [indexed geometry](gap_schedule.py) evaluates one run at a time. The following pair of widths illustrates why the congruence condition in Section 8 matters. In the first case, two stacks of two bands can split a displacement of 14 as 13 and 1. In the second, both stacks would require 4 modulo 12. That is impossible at this total. The returned upper count already incorporates that exclusion.
+
+```python
+from gap_return import gap_plan, gap_upper, verify_gap
+from gap_schedule import GapSchedule, gap_grids
+from cyclic import verify_grids
+
+for W, e in ((114778052485, 2), (114778031728, 14)):
+    args = W, 76108, 12, 6919
+    p = gap_plan(*args)
+    assert p.error == e and p.lower == p.upper == gap_upper(*args)
+    assert verify_gap(*args, p.lower, p)
+    assert not verify_gap(*args, p.lower+1, p)
+    assert verify_grids(*args, p.lower, gap_grids(*args))
+    s = GapSchedule(*args)
+    assert s.count == p.lower
+```
+
+For $[W,H,a,b]=[251000497,2507,5,502]$ both constructions give the optimum 250,700,495. The shorter prescription uses nine grids. For the long-board procedure an inconclusive interval can remain. On $[2860598462502,411563,19,27438]$ the guaranteed count is 2,258,328,796,832 and the upper count is one higher. The earlier arithmetic tests and these two new constructions do not decide that last count. This is an obstruction to this approach only.
+
+- `gap_upper` checks both axis orders. `None` adds no upper bound. `ladder` and `gap_plan` return `None` outside their respective domains. For a returned plan the arithmetic certificate is complete for requests through `lower`. Above `upper` a request is impossible.
+- `gap_maximum` and `gap_last` implement the last-count tests with `exhaustive=True` on the sample promises in Theorem 2.2. The latter returns grids on a positive answer and `None` only on complete exclusion. The unrestricted search may be prohibitively large. `SearchLimit` is inconclusive. A missing domain or search promise gives `ValueError`. No decision depends on timing out.
+- [Regression cases](test_gap_return.py) check costs by enumeration, rejection of damaged records, both outcomes of the congruence test, original scale and access to large indices. [The geometry audit](audit_gaps.py) uses an independent sweep in original units. It expands selected tests only. [Lean scope](lean/README.md#interval-selection)
+
+```sh
+python3 -m unittest -v test_gap_return
+python3 audit_gaps.py
+```
+
+The suite passed 259 tests. The audit checked 3,317 compact layouts with 42,736 grids, compared 45,744 sets of arithmetic parameters and materialized 244 further schedules containing 363,491 grids. These finite checks cover all five types of long-board construction. The tests exercise both resource limits. The full searches were not exhausted on the large unresolved instances.
+
+Separate automated readings of the obstruction and the constructions found an incorrect intermediate inequality in a draft. In the case $c=h=1$, $G$ may be below $\theta+L$. The corrected paragraph after Theorem 2.2 uses $B_*\le\min(M\theta,\theta+L)=G_0$. The regression suite includes both reported examples. A fresh review of Theorem 8.1 checked the corrected implication and the layer argument. The text now states the separate strict price comparison in (19).
 
 ## Sampled phase words
 
@@ -627,15 +697,15 @@ Separate fresh-context automated reviews examined the geometry, group equation, 
 
 ## Contributions and review
 
-Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. This allocation of work applies to all eight papers in this directory. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
+Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. This allocation of work applies to all nine papers in this directory. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
 
 ## Rebuild the papers
 
-Each [sampled-word](wall-words-arxiv.tar.gz), [circle-cover](turns-arxiv.tar.gz), [short-strip](four-heights-arxiv.tar.gz), [long-strip](long-strips-arxiv.tar.gz), [variable-long-side](bar-equality-arxiv.tar.gz), [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
+Each [interval-selection](intervals-arxiv.tar.gz), [sampled-word](wall-words-arxiv.tar.gz), [circle-cover](turns-arxiv.tar.gz), [short-strip](four-heights-arxiv.tar.gz), [long-strip](long-strips-arxiv.tar.gz), [variable-long-side](bar-equality-arxiv.tar.gz), [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
 
 ```sh
 set -e
-for paper in wall-words turns four-heights long-strips bar-equality short-three fixed-side pallet
+for paper in intervals wall-words turns four-heights long-strips bar-equality short-three fixed-side pallet
 do
   out=$(mktemp -d)
   tar -xzf "$paper-arxiv.tar.gz" -C "$out"
@@ -650,4 +720,4 @@ do
 done
 ```
 
-All eight distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.
+All nine distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.

@@ -18,6 +18,8 @@ from cyclic import (Grid, bar_bound, decide, footprint, normalized,
 from defect_family import Packing, Part, verify as check_parts
 from exchanges import exchanges, verify_exchanges
 from four import packing_bounds, verify_plan
+from gap_ladder import ladder, verify_ladder
+from gap_return import gap_plan, gap_upper, verify_gap
 from groups import drift_exclusion, grouped_threshold
 from large import BUDGET, large_decide, separated_obstruction
 from layers import layers, verify_layers
@@ -293,6 +295,19 @@ def classify(A, B, a, b, n):
             if not verify_circle(*original,c):
                 raise ArithmeticError("circle certificate failed")
             return Answer("YES", "circle arithmetic", board, c)
+    upper = gap_upper(*original[:4])
+    if upper is not None and n > upper:
+        return Answer("NO", "interval selection", board)
+    step = ladder(*original[:4])
+    if step is not None and n <= step.lower:
+        if not verify_ladder(*original, step):
+            raise ArithmeticError("repeated exchanges", original)
+        return Answer("YES", "repeated exchanges", board, step)
+    step = gap_plan(*original[:4])
+    if step is not None and n <= step.lower:
+        if not verify_gap(*original, step):
+            raise ArithmeticError("filled gap schedule", original)
+        return Answer("YES", "filled gap schedule", board, step)
     return Answer("UNKNOWN", "no applicable decision or witness", board)
 
 
