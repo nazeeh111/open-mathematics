@@ -1,15 +1,20 @@
 # Three maximally entangled states in local dimension four
 
-> **Status for citation (2026-12-16).** Every triple of mutually orthogonal maximally entangled states on C⁴⊗C⁴ is perfectly distinguishable by one-copy LOCC with at most three classical messages. Nathanson (arXiv:1310.4220) had shown that three maximally entangled states can require two-way LOCC and are always PPT-distinguishable. Whether two messages suffice is open. The main proof steps were read without finding a gap, and the density specialization was recomputed exactly with independent code; we have moderate to high confidence. Lean checks supporting lemmas only; the full theorem is not formalized. This is an unrefereed preprint.
->
-> Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/12-locc-triples) · Paper: [main.pdf](paper/main.pdf) (blob `3d3e022`) · [Reproduction and formal verification scope](verification.md) · [How to cite](#cite)
+**Either party can start.** Every triple of mutually orthogonal maximally entangled pure states on $\mathbb C^4\otimes\mathbb C^4$ can be distinguished perfectly from one copy by local operations and at most three classical messages, without additional shared entanglement. The final receiver learns the label. One further announcement suffices if both parties must know it. The optimal worst-case message count is between two and three.
 
+[Paper (PDF)](paper/main.pdf) · [Standalone LaTeX](paper/main.tex) · [Source archive](paper/paper-source.tar.gz) · [Reproduction and Lean scope](verification.md) · [How to cite](#cite)
 
-**Yes.** Every triple of mutually orthogonal maximally entangled pure states on $\mathbb C^4\otimes\mathbb C^4$ can be distinguished perfectly from one copy by local operations and at most three classical messages, without additional shared entanglement. The final receiver learns the label. A further announcement suffices if both parties must know it. Whether two messages always suffice remains open.
+The [Lean 4 proof](lean/mathlib/AcceptanceDirect.lean) starts with arbitrary state amplitudes and derives exact normalized readout probabilities for either sender. See the [proof map and kernel replay](lean/mathlib/). This manuscript is an unrefereed preprint.
 
-[Paper (PDF)](paper/main.pdf) · [Standalone LaTeX](paper/main.tex) · [Reproduction and formal verification scope](verification.md)
+## Choosing a protocol
 
-After normalization the encodings determine three real planes in dimension six. If they contain three mutually perpendicular lines, a common basis gives a one-message protocol. Otherwise a pair of bilinear forms on two of the planes has no common zero at nonzero arguments. On one of two signed eigenspaces, a real two-by-two matrix calculation then selects a rank-two first measurement whose two outcomes both allow an exact two-message continuation. The generic protocol acts on the supplied local systems. Compactness of a fixed finite measurement tree gives an **attained** protocol on exceptional inputs, including degeneracies.
+The three pairwise relative unitaries determine real subspaces in the six-dimensional exterior-square representation. Mutually perpendicular representatives give a one-message protocol. This includes every case of repeated relative spectrum.
+
+Otherwise a real two-by-two compression $A$ has two distinct eigenlines. Their scores have opposite signs, and the successful line supplies a rank-two first projection with two usable outcomes. A trace polynomial of degree at most three determines Bob's binary filter on each outcome. Alice's qubit measurement then leaves orthogonal vectors for Bob's readout.
+
+The [signed transfer tests](check_signed_transfer.py) include examples where the skew compression $A^T-A$ vanishes and $A$ has zero, one or two endpoint eigenvalues. The [exact Kraus replay](check_endpoint_tree.py) verifies a complete tree over the Gaussian rationals for the two-endpoint example. Section 5 identifies this triple with [Nathanson's family, Eq. (3)](https://arxiv.org/pdf/1310.4220#page=8) at $\omega=-i$, $\gamma=-(3+4i)/5$ up to local unitaries and phases. These finite examples supplement the general proof.
+
+[Construct a numerical protocol](verification.md#construct-and-replay-a-tree) from three input matrices. The solver returns all local Kraus operators and reports floating-point errors after replaying the entire tree. Its message count describes the computed tree only. An exact one-way decision or minimum message count requires a separate argument.
 
 The [one-way discriminant](directional-discriminator.md) gives the same verdict in either direction. Inputs where it is negative require feedback. On the explicit input with $m_{21}=-3/2$, the [exact node test](check_node_traces.py) selects a successful line and the [numerical replay](replay_node_protocol.py) checks all eight transcripts directly on the three original states.
 
@@ -50,7 +55,7 @@ The target quantifies over all orthogonal triples of pure maximally entangled st
 - Lim gives a one-copy, two-message protocol in all sufficiently large dimensions. The bound involves unevaluated constants, and the discussion explicitly leaves smaller dimensions unresolved. [Lim, Theorem 1 and discussion](https://arxiv.org/html/2610.04288v1)
 - Liu, Chen and Chen discuss an entanglement-assisted two-qubit no-go result in Section 3, a two-round protocol for their state set in Section 4 (Theorem 2), and a general cardinality bound in Section 5. The accessible abstract and publisher introduction do not state a universal protocol for unassisted ququart triples. The full hypotheses of Theorem 2 were unavailable in this check. [Publisher record and section preview](https://doi.org/10.1016/j.aop.2026.170432)
 
-Searches included “three orthogonal maximally entangled states C4 C4 two-way LOCC”, “ququad triple one copy”, and work appearing after Lim's October preprint through 3 December 2026, including a further search for arbitrary ququart triples and unrestricted two-way protocols before the final proof. No prior resolution of the exact dimension-four problem was located.
+Searches included “three orthogonal maximally entangled states C4 C4 two-way LOCC”, “ququad triple one copy”, and work appearing after Lim's October preprint through 3 December 2026, including a further search for arbitrary ququart triples and unrestricted two-way protocols before the final proof. On 17 December 2026 we rechecked the primary sources and searched for subsequent unassisted one-copy protocols for arbitrary ququart triples. No earlier resolution was located in these searches. This is a dated search record, with no assertion of priority.
 
 ## A universal binary projective first measurement
 
@@ -92,21 +97,22 @@ Take $U_j=I_2\otimes V_j$ for $V_j\in\{I,X,Z\}$. The state factors into a known 
 
 This also tests the idea of choosing an arbitrary extreme orthogonality-preserving first effect. The trace-normalized bad effects are extreme: on each support, orthogonality forces the traces against $X,Z,XZ$ to vanish. The Hermitian matrix is then scalar, so the normalized slice on that support is a singleton. A positive convex decomposition cannot extend beyond the support. The first measurement is therefore a genuine failure of that selection rule. It supplies no negative conclusion about alternative protocols for the original input.
 
-## Reproduction and remaining question
+## Reproducing the parity example
 
-Run `python3 check_branches.py` from this directory. It uses unnormalized integer amplitudes to test orthogonality, branch weights and perfect final discrimination in the parity protocol. The [Lean directory](lean/) records its separate formal scope.
+Run `python3 check_branches.py` from this directory. It uses unnormalized integer amplitudes to test orthogonality, branch weights and perfect final discrimination in the parity protocol. The [Lean directory](lean/) documents the universal proof and earlier examples.
 
 The early parity example illustrates why a valid first measurement needs a separate continuation proof. The [universal construction](paper/main.pdf) selects such a measurement and bounds the total message count.
 
 ## Cite
+
+The [earlier version at `a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/12-locc-triples) uses a dense family followed by compactness. The present revision treats singular inputs directly. For a permanent link, use the GitHub permalink of the version consulted.
 
 ```bibtex
 @misc{AbdulHadi2026LoccTriples,
   author       = {Nazeeh Abdul-Hadi},
   title        = {Three classical messages suffice to distinguish three orthogonal maximally entangled ququart states},
   year         = {2026},
-  howpublished = {Unrefereed preprint, GitHub repository nazeeh111/open-mathematics, commit a74b35411980e7a84a0ff5a30eed9ea5ec312ae7},
-  url          = {https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/12-locc-triples},
-  note         = {Software Heritage: swh:1:dir:5fcde0b01c8e4ab3b789dc1c9190bad7639829a9;origin=https://github.com/nazeeh111/open-mathematics;anchor=swh:1:rev:bfb5c3c5485b08bee48c68d0f61a86b1cf41222d;path=/problems/12-locc-triples/}
+  howpublished = {Unrefereed preprint, revised December 2026},
+  url          = {https://github.com/nazeeh111/open-mathematics/tree/main/problems/12-locc-triples}
 }
 ```
