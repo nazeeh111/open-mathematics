@@ -37,6 +37,8 @@ import weighted
 import fortyfive
 import capacity
 import listed
+import nextnine
+import halves
 import meeting
 import earlymax
 import nines
@@ -145,6 +147,10 @@ def generate(name):
         return nines.instance(name)
     if name in earlymax.CASES:
         return earlymax.instance(name)
+    if name in halves.CASES:
+        return halves.instance(name)
+    if name in nextnine.CASES:
+        return nextnine.instance(name)
     if name in listed.CASES:
         return listed.instance(name)
     if name in weighted.CASES:
@@ -232,6 +238,8 @@ NAMES = (tuple(merging.CASES) + components.CASES + componentcuts.CASES +
          tuple(block611.CASES) +
          tuple(nines.CASES) +
          tuple(earlymax.CASES) +
+         tuple(halves.CASES) +
+         tuple(nextnine.CASES) +
          sixth.CASES +
          sparse.CASES + band.CASES + twelve.CASES + eleven.CASES + ("Third11",) +
          tuple(rankbands.CASES) +
@@ -376,6 +384,8 @@ STAGES = {"basics": basics, "networks": networks, "openings": openings,
           "nines": nines.audit,
           "earlymax": earlymax.audit,
           "meeting": meeting.audit,
+          "halves": halves.audit,
+          "nextnine": nextnine.audit,
           "census": third.main,
           "families": families, "images": images,
           "marks": marks, "placements": placements.audit,
