@@ -117,6 +117,16 @@ Import `Prophet58.QuartComplete`. The [direct statements](../../four-choice-kern
 * [RebateSpace](Prophet58/RebateSpace.lean) and [RebateTime](Prophet58/RebateTime.lean) control interpolation. [RebateMove](Prophet58/RebateMove.lean) handles transitions, [RebateCost](Prophet58/RebateCost.lean) bounds the terminal cost and [RebatePool](Prophet58/RebatePool.lean) charges the forced visits.
 * [RebateFinish](Prophet58/RebateFinish.lean) gives the long-horizon comparison. [QuartData](Prophet58/QuartData.lean) and [RebateData](Prophet58/RebateData.lean) check the finite and interpolation data in the kernel.
 
+## Uniform lower coefficient
+
+[ReachComplete](Prophet58/ReachComplete.lean) proves the coefficient $1/400$ from [Theorem 1.1](../../uniform-lower-bound/reach.pdf) whenever at least one of $k\le4$, $M\le12$, $k\ge44M$, $D\ge73$ holds, for $N=n+1$, $M=N-k$, $D^2=kM/N$. The original-law statements are `IID.outer_gap`, `IID.outer_seeded` and `IID.two_scaled`. The [application](../../uniform-lower-bound/anc/Check.lean) gives [49 individual reports](../../uniform-lower-bound/verified/lean.txt).
+
+* [ReachPair](Prophet58/ReachPair.lean) pays for both types of visits from one pooled charge. [ReachFew](Prophet58/ReachFew.lean) includes the comparison for the two-choice middle range.
+* [ReachWide](Prophet58/ReachWide.lean) combines seven affine grids and [ReachRay](Prophet58/ReachRay.lean) compares the unrestricted cost and the fourth-moment estimate with the required margin. The [encoder](../../uniform-lower-bound/anc/encode.py) checks the seven grids.
+* [ReachMono](Prophet58/ReachMono.lean) proves the monotonicity of the amount allowed for the cost in both variables.
+
+The general coefficient also depends on [two computations](../../uniform-lower-bound/verified/) outside Lean. The direct statements need no such computations.
+
 ## Long horizons
 
 [Theorem 1.1](../../long-horizons/time.pdf) holds for all capacities whenever the longer horizon is at least 130,000. [ChannelComplete](Prophet58/ChannelComplete.lean) gives the original and seeded estimates, a limit correction and the finite equivalence. The [application](../../long-horizons/anc/Check.lean) has 329 [axiom reports](../../long-horizons/verified/lean.txt).

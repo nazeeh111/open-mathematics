@@ -1,27 +1,29 @@
 # Adjacent horizons in the IID multi-unit prophet inequality
 
-**ORdős Problem 58, 19 December 2026.** The [computer-assisted proof](monotonicity/monotonicity.pdf) and [sharper bound](stopped-moment/moment.pdf) give strict decrease for every integer $1\le k\le T$. Each horizon has its own infimum over known nonnegative i.i.d. laws of finite positive mean.
+**ORdős Problem 58, 20 December 2026.** The [computer-assisted proof](monotonicity/monotonicity.pdf) and [uniform lower bound](uniform-lower-bound/reach.pdf) give strict decrease for every integer $1\le k\le T$. Each horizon has its own infimum over known nonnegative i.i.d. laws of finite positive mean.
 
 The unrestricted result is an author claim in an unrefereed preprint. Frontier's review concerns the [two-choice theorem](two-choice-kernel/) only. The [Lean proof of that theorem](monotonicity/lean/Prophet58/PairComplete.lean) covers the infimum over laws. Other formal results have their own verification records below. The general proof uses additional integer calculations outside Lean.
 
 $$
 \mathrm{val}(k,T)-\mathrm{val}(k,T+1)>
-\frac{23}{20000T}\sqrt{\frac{k}{(T+1)(T+1-k)}} .
+\frac{1}{400T}\sqrt{\frac{k}{(T+1)(T+1-k)}} .
 $$
 
 For every capacity the all-horizon infimum equals the limit $\beta_k$, and
 $$
-v_{k,T}>\beta_k+\frac{23\sqrt{k}}{10000T(1+\sqrt{1-k/(T+1)})}.
+v_{k,T}>\beta_k+\frac{\sqrt{k}}{200T(1+\sqrt{1-k/(T+1)})}.
 $$
 
-The [new proof](stopped-moment/) gives a strict lower bound on the longer-horizon loss and a direct dual comparison valid for every shorter law. Lean verifies these two ingredients. The [sharper uniform theorem](stopped-moment/review.md) uses the earlier estimates for the cost of deleting a draw. [LaTeX](stopped-moment/moment.tex) · [Source archive](stopped-moment/arxiv.tar.gz)
+The [proof with coefficient $1/400$](uniform-lower-bound/) uses a single convex charge for the two-choice calculation. The [direct Lean application](uniform-lower-bound/anc/Check.lean) covers $k\le4$, $M\le12$, $k\ge44M$ or $D\ge73$, with $N=T+1$, $M=N-k$ and $D^2=kM/N$. The [two arithmetic replays](uniform-lower-bound/verified/) check the remaining cost estimates. An exact example at $(k,T)=(5,21)$ shows why omitting the charge can invalidate the comparison of intermediate bounds. [LaTeX](uniform-lower-bound/reach.tex) · [Source archive](uniform-lower-bound/arxiv.tar.gz) · [Review](uniform-lower-bound/review.md)
+
+The [stopped-moment proof](stopped-moment/) gives a strict lower bound on the longer-horizon loss and a direct dual comparison valid for every shorter law. Lean verifies these two ingredients. The [earlier bound with coefficient $23/20000$](stopped-moment/review.md) uses the earlier estimates for the cost of deleting a draw. [LaTeX](stopped-moment/moment.tex) · [Source archive](stopped-moment/arxiv.tar.gz)
 
 The [verification record](monotonicity/review.md) distinguishes the analytic proof, exact computations, separate replays and [Lean results](monotonicity/lean/).
 
 The [matching upper bound](uniform-differences/bounds.pdf) gives the order of the decrease throughout the parameter range. With $N=T+1$, $M=N-k$ and $D=\sqrt{kM/N}$,
 
 $$
-\frac{23}{20000}<\frac{MT}{D}(v_{k,T}-v_{k,N})\le 2.
+\frac{1}{400}<\frac{MT}{D}(v_{k,T}-v_{k,N})\le 2.
 $$
 
 The [Lean application](uniform-differences/anc/Check.lean) proves the **upper** inequality at every horizon and capacity. The lower inequality uses the general computer-assisted argument. A stopped martingale gives a limsup at most $1/\sqrt{2\pi}$ as $\min(k,M)\to\infty$. [LaTeX](uniform-differences/bounds.tex) · [Source archive](uniform-differences/arxiv.tar.gz) · [Reproduction](uniform-differences/) · [Verification](uniform-differences/review.md)

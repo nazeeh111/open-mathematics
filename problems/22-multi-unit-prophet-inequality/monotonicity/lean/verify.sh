@@ -73,6 +73,7 @@ for name, data in tables.items():
         raise SystemExit(f'{path} differs from the four-choice certificate')
 PYTHON
 python3 -I -B ../../long-horizons/anc/encode.py Prophet58
+python3 -I -B ../../uniform-lower-bound/anc/encode.py Prophet58
 lake build
 lake env lean --version
 python3 -I -B - <<'PY'

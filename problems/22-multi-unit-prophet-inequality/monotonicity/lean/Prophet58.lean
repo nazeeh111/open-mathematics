@@ -23,6 +23,7 @@ import Prophet58.CrossComplete
 import Prophet58.CoinComplete
 import Prophet58.RegretComplete
 import Prophet58.ChannelComplete
+import Prophet58.ReachComplete
 import Prophet58.MomentComplete
 import Prophet58.AffineComplete
 import Prophet58.HeatComplete
@@ -86,6 +87,9 @@ Formal components of the adjacent comparison.
 * 'IID.long_bound' proves the uniform strict comparison at every
   longer horizon of at least 130000. 'IID.finite_reduction' gives
   the exact equivalence with the stated finite subproblem.
+* 'IID.outer_gap' and 'IID.outer_seeded' give the uniform lower
+  coefficient 1/400 on the stated union of ranges. 'IID.two_scaled'
+  includes every horizon with two selections.
 * 'IID.moment_loss' and 'IID.moment_seeded' give a strict loss
   bound when both budgets are at least four. 'IID.dual_every_law'
   proves the shared correction with the same tree for all laws.

@@ -238,6 +238,16 @@ example (k n : ℕ) (hk : 1 ≤ k) (hn : k ≤ n) (hx : 130000 ≤ n+1) :
 #check IID.long_limit
 #check IID.finite_reduction
 
+example (t : ℕ) (ht : 2 ≤ t) :
+    1/(400*(t:ℝ))*Real.sqrt (2/(((t:ℝ)+1)*((t:ℝ)+1-2))) <
+      IID.ratioInf 2 t-IID.ratioInf 2 (t+1) :=
+  IID.two_scaled ht
+
+#check IID.outer_gap
+#check IID.outer_seeded
+#check IID.two_scaled
+#check Reach.allowed_rectangle
+
 #check IID.moment_loss
 #check IID.moment_seeded
 #check IID.dual_every_law
@@ -1567,3 +1577,37 @@ example (k n : ℕ) (hk : 1 ≤ k) (hn : k ≤ n) (hx : 130000 ≤ n+1) :
 #print axioms Prophet58.Channel.move
 #print axioms Prophet58.Channel.ray
 #print axioms Prophet58.Channel.prices_sound
+
+#print axioms Prophet58.Affine.Grid.tail15_ok
+#print axioms Prophet58.Affine.Grid.tail15_root
+#print axioms Prophet58.Affine.Grid.tail16_ok
+#print axioms Prophet58.Affine.Grid.tail16_root
+#print axioms Prophet58.Affine.Grid.tail17_ok
+#print axioms Prophet58.Affine.Grid.tail17_root
+#print axioms Prophet58.Affine.Grid.tail18_ok
+#print axioms Prophet58.Affine.Grid.tail18_root
+#print axioms Prophet58.Affine.Grid.tail19_ok
+#print axioms Prophet58.Affine.Grid.tail19_root
+#print axioms Prophet58.Reach.scaled
+#print axioms Prophet58.IID.outer_gap
+#print axioms Prophet58.IID.outer_seeded
+#print axioms Prophet58.IID.two_scaled
+#print axioms Prophet58.Reach.mid_pair
+#print axioms Prophet58.Reach.pair
+#print axioms Prophet58.Reach.few
+#print axioms Prophet58.Reach.three_four
+#print axioms Prophet58.Reach.budget_value
+#print axioms Prophet58.Reach.budget_mono
+#print axioms Prophet58.Reach.allowed_right
+#print axioms Prophet58.Reach.allowed_rectangle
+#print axioms Prophet58.Reach.tangent
+#print axioms Prophet58.Reach.label_charge
+#print axioms Prophet58.Reach.charged
+#print axioms Prophet58.Reach.pool_bound
+#print axioms Prophet58.Reach.pair_surplus
+#print axioms Prophet58.Reach.pair_scaled
+#print axioms Prophet58.Reach.ray_scalar
+#print axioms Prophet58.Reach.ray
+#print axioms Prophet58.Reach.central
+#print axioms Prophet58.Affine.Grid.wide_span
+#print axioms Prophet58.Affine.Grid.wide_drop

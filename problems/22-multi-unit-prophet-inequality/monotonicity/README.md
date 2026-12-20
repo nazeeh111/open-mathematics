@@ -10,6 +10,8 @@ $$
 
 This gives an affirmative answer to [ORdős Problem 58](https://github.com/ordos-problems/ordos-problems.github.io/blob/main/api/problems/kunit-prophet-iid-monotonicity-in-T.json). In particular, the infimum over all horizons equals the limit $\beta_k$, and $v_{k,T}\ge\beta_k+\sqrt{k}/(1000T)$.
 
+The [uniform estimate](../uniform-lower-bound/reach.pdf) strengthens the lower coefficient to $1/400$ for every horizon, with strict inequality. The [verification record](../uniform-lower-bound/review.md) separates the formal estimates, the two cost computations and an obstruction to the uncharged calculation.
+
 The [subsequent stopped-moment estimate](../stopped-moment/moment.pdf) improves $1/1000$ to $23/20000$ with a strict inequality. This improvement uses the separate deletion-cost bounds in Sections 4–6 of the present paper. The [proof and checks](../stopped-moment/) include a direct dual argument for every shorter law.
 
 For $1\le M\le12$ the [affine method](../affine-bounds/) gives a [complete Lean proof](lean/Prophet58/AffineComplete.lean) with constant $1/400$ at every capacity. It applies directly to upper samples of the cost and avoids constructing an exact solution of the implicit recursion in Section 5.
