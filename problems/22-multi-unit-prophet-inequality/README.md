@@ -34,6 +34,15 @@ $$
 
 The paper characterizes the optimizer, estimates weighted averages of adjacent drops and studies the large-capacity behavior of the fixed-capacity expansion. The [formal proof](monotonicity/lean/Prophet58/VirtualComplete.lean) covers the finite comparison used to reach the Brownian problem. [LaTeX](gaussian-limit/limit.tex) · [Source archive](gaussian-limit/arxiv.tar.gz) · [Reproduction](gaussian-limit/) · [Scope and verification](gaussian-limit/review.md)
 
+The [additive comparison](additive-comparison/additive.pdf) identifies the virtual minimum in the Brownian analysis with the largest additive prophet gap $A$ for rewards in $[0,1]$. Write $C=k(1-v_{k,N})$, $M=N-k$ and $D=\sqrt{kM/N}$. The difference $C-A$ is nonnegative and $O(M/N)$ uniformly. As $D\to\infty$,
+
+$$
+\frac{N(C-A)}{M}\longrightarrow\omega>0,\qquad
+A_{k,N}-A_{k,N-1}\sim\frac{\kappa kD}{2MN}.
+$$
+
+The [Lean application](additive-comparison/anc/Check.lean) proves the finite minimum under convex order and relates its zero set to the infimum over all admissible laws. The [exact checks](additive-comparison/verified/check.txt) give a strict local minimum of the scaled difference at four draws with two slots. [LaTeX](additive-comparison/additive.tex) · [Archive](additive-comparison/arxiv.tar.gz) · [Reproduction](additive-comparison/) · [Scope](additive-comparison/review.md)
+
 The [deletion cost paper](deletion-polynomials/coins.pdf) determines the supremum $Z_M$ for a deletion with $M=N-k$ rejections and arbitrary finite selection budgets. For $M\ge2$,
 
 $$

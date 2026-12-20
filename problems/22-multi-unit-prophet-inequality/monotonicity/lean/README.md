@@ -117,6 +117,14 @@ Import `Prophet58.QuartComplete`. The [direct statements](../../four-choice-kern
 * [RebateSpace](Prophet58/RebateSpace.lean) and [RebateTime](Prophet58/RebateTime.lean) control interpolation. [RebateMove](Prophet58/RebateMove.lean) handles transitions, [RebateCost](Prophet58/RebateCost.lean) bounds the terminal cost and [RebatePool](Prophet58/RebatePool.lean) charges the forced visits.
 * [RebateFinish](Prophet58/RebateFinish.lean) gives the long-horizon comparison. [QuartData](Prophet58/QuartData.lean) and [RebateData](Prophet58/RebateData.lean) check the finite and interpolation data in the kernel.
 
+## Additive comparison and the zero criterion
+
+For $1\le k<n$ and $0\le s\le1$, let $A(s)$ be the largest value of $sP-V$ for known laws on $[0,1]$. Here $P$ is the expected top-$k$ sum and $V$ the optimal online reward. In [RegretComplete](Prophet58/RegretComplete.lean), `IID.difference_minimum` proves an attained virtual minimum equal to $A(s)$ and the equivalence $A(s)=0$ if and only if $s\le v_{k,n}$. The second value uses all nonnegative laws of finite positive mean. `IID.difference_seeded` covers independent private randomness. For $n\ge k+2$, `IID.additive_exact` identifies $A(1)$ with the previous `Virtual.excess`. See the [paper](../../additive-comparison/additive.pdf), [direct applications](../../additive-comparison/anc/Check.lean) and [scope](../../additive-comparison/review.md).
+
+* [RegretLaw](Prophet58/RegretLaw.lean), [RegretSamples](Prophet58/RegretSamples.lean) and [RegretApprox](Prophet58/RegretApprox.lean) handle bounded laws and approximation by admissible finite laws.
+* [RegretDual](Prophet58/RegretDual.lean) compares a virtual plan with the sharp objective and proves the supporting inequality.
+* [RegretBalance](Prophet58/RegretBalance.lean) and [RegretTree](Prophet58/RegretTree.lean) allocate the combined supply, retain the component after exhaustion and recover a feasible tree satisfying the full family of convex tests.
+
 ## Large selection budgets
 
 Write $N=T+1$ and $M=N-k$. For $M\ge13$, `Coin.deletion_cost` proves the unrestricted upper bound $(399/1000)\sqrt{7M/54}$ using finite polynomials. If $k\ge8M$ and either $M\ge57$ or $k\ge8M+640$ in this range, `IID.coin_bound` in [CoinComplete](Prophet58/CoinComplete.lean) proves that $v_{k,T}-v_{k,T+1}>D/(4000MT)$. Use `IID.coin_seeded` for private randomization. See the [direct applications](../../deletion-polynomials/anc/Check.lean), [paper](../../deletion-polynomials/coins.pdf) and [verification record](../../deletion-polynomials/review.md).

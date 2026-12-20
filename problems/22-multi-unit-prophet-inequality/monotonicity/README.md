@@ -24,6 +24,8 @@ The [two-choice difference theorem](../adjacent-differences/) identifies the coe
 
 The [large-capacity limit](../gaussian-limit/) identifies the leading constant of the loss. It estimates weighted averages of the normalized horizon drops. Its [finite reduction](../gaussian-limit/anc/Check.lean) uses the same calibrated policy as the adjacent proof.
 
+The [bounded additive comparison](../additive-comparison/) gives a further [formal characterization](lean/Prophet58/RegretComplete.lean) of every ratio $v_{k,N}$ with $k<N$. It is the largest weight for which the corresponding minimum excess equals zero.
+
 The [deletion cost paper](../deletion-polynomials/) removes the charges in the large selection budget regime and obtains a sharp expansion for the unrestricted control. Its [finite argument](lean/Prophet58/CoinComplete.lean) proves the sign in Lean for $M=N-k\ge13$ and $k\ge8M$ when either $M\ge57$ or $k\ge8M+640$.
 
 The [sharp asymptotic](../sharp-differences/) gives the limit $\kappa/2$ for a single normalized drop as both budgets grow. The [Lean proof](lean/Prophet58/CrossComplete.lean) covers the finite interpolation comparisons used in this result.

@@ -1,0 +1,796 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Nazeeh Abdul-Hadi},
+  pdftitle={Additive and multiplicative losses in multi-unit i.i.d. prophet inequalities}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\Be}{\operatorname{Beta}}
+\newcommand{\Poi}{\operatorname{Pois}}
+\newcommand{\F}{\mathcal F}
+\newcommand{\av}{\overline{\mathbb E}}
+\newcommand{\cx}{\preceq_{\rm cx}}
+\newcommand{\live}{\mathrm{live}}
+\newcommand{\past}{\mathrm{past}}
+\newcommand{\replay}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/a1d24d869fa67e176c7826fff66db009b8b28e42/problems/22-multi-unit-prophet-inequality/#1}{#2}}
+\title[Additive and multiplicative prophet losses]{Additive and multiplicative losses in multi-unit i.i.d.\ prophet inequalities}
+\author{Nazeeh Abdul-Hadi}
+\date{December 19, 2026}
+\subjclass[2020]{60G40, 60F05, 62L15, 68V15}
+\keywords{Prophet inequality, optimal stopping, additive regret, convex order, horizon monotonicity}
+
+\begin{document}
+\begin{abstract}
+For $k$ selections from $n$ i.i.d.\ nonnegative draws, let $C$ be $k$ times the worst relative loss and $A$ the worst additive loss for rewards bounded by one. We express $A$, and more generally the support function comparing the two expected rewards, as a minimum expected excess number of acceptances under a constraint on the distribution of the cutoffs. A finite form is verified in Lean~4. We prove $0\le C-A=O((n-k)/n)$ and identify the strictly positive limiting coefficient as both $k$ and $n-k$ tend to infinity. We also determine the sharp leading term of a single adjacent difference of $A$ in this regime. The corresponding additive Poisson constants increase strictly at every capacity, with successive differences asymptotic to $\kappa/(2\sqrt{k})$, where $\kappa$ is the Brownian loss constant.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+An observer sees $n$ independent draws from a known law $F$ on $[0,\infty)$ and may select up to $k$ of them. Each decision is irrevocable and uses only the observations so far and, optionally, independent private randomness. Write $V_{k,n}(F)$ for the optimal expected sum and $P_{k,n}(F)$ for the expected sum of the $k$ largest observations. We compare
+\begin{align}
+ v_{k,n}&=\inf_{0<\E_F X<\infty} V_{k,n}(F)/P_{k,n}(F),
+ & C_{k,n}&=k(1-v_{k,n}),\label{ratio}\\
+ A_{k,n}(s)&=\sup_{F([0,1])=1}
+       \big\{sP_{k,n}(F)-V_{k,n}(F)\big\},
+ & A_{k,n}&=A_{k,n}(1),\label{additive}
+\end{align}
+where $0\le s\le1$. Thus $C$ measures relative loss in units of the selection budget, while $A$ measures the disadvantage of online selection for rewards in the unit interval. The two optimizations, and those for neighboring horizons, allow different laws.
+
+For $1\le k<n$ put
+\begin{equation}\label{units}
+\begin{gathered}
+ m=n-k,\qquad a=k/n,\qquad b=m/n,\\
+ D=\sqrt{km/n},\qquad \sigma=D/n,\qquad e=D/k,\qquad d=D/m .
+\end{gathered}
+\end{equation}
+Here $D^{-2}=1/k+1/m$, $De=b$ and $Dd=a$. We suppress indices when there is no ambiguity. In particular, $r=v_{k,n}$.
+
+\subsection{An exact finite comparison}
+Take independent uniform upper ranks $U_i$ on $[0,1]$, with small ranks corresponding to large offers. A virtual rule chooses $p_i\in[0,1]$ before seeing $U_i$, using the past and independent randomization. It counts $S_j=\sum_{i\le j}\one_{\{U_i\le p_i\}}$, continuing even after $k$ successes. Its pooled law is the distribution of $p_I$ at an independent uniform index $I\in\{1,\ldots,n\}$. Write
+\[
+ \nu_s=s\Be(k,m)+(1-s)\delta_0.
+\]
+The notation $p\cx\nu_s$ means that the pooled expectation of each continuous convex function of $p_i$ is at most its integral under $\nu_s$.
+
+\begin{theorem}\label{virtual}
+For every $1\le k<n$ and $0\le s\le1$,
+\begin{equation}\label{duality}
+ A_{k,n}(s)=\min_{p\cx\nu_s}\E(S_n-k)_+
+    =\min_{p\ \mathrm{of\ pooled\ law}\ \nu_s}\E(S_n-k)_+ .
+\end{equation}
+In the first minimum it suffices to use a deterministic cutoff at each binary history, constant along any branch after exhaustion of the slots. Moreover $A_{k,n}(s)=0$ if and only if $s\le v_{k,n}$.
+\end{theorem}
+
+The case $s=1$ identifies the virtual excess used in~\cite[Section~2]{brownian}. There the excess was compared with $C$ up to an error of order $\sqrt D$. The identification leads to a much smaller error and a formula for the leading discrepancy.
+
+\subsection{The limiting constant}
+We recall the Brownian problem of~\cite[Theorems~1.1 and~1.2]{brownian}. Let $W$ be standard Brownian motion on canonical Wiener space with its usual augmented filtration. For a progressive process $X$ the pooled law is now its law at an independent uniform time in $[0,1]$. Use $\av X=\int_0^1\E X_t\dd t$ and let $\gamma$ be standard normal measure, with density $\phi$ and distribution function $\Phi$. Then
+\[
+ \kappa=\min_{X\cx\gamma}
+     \E\left(W_1-\int_0^1 X_t\dd t\right)_+,\qquad
+ 0.15535<\kappa<0.1575 .
+\]
+Convex order on the real line means equality of means and comparison of all expected positive parts after subtraction of a constant. With $X^*$ the unique minimizer set
+\begin{equation}\label{forecast}
+ H=\one_{\{W_1>\int_0^1 X_t^*\dd t\}},\qquad
+ Y_t=\E[H\mid\F_t].
+\end{equation}
+Use the continuous version of $Y$. Its pooled distribution function $F_Y$ is continuous and strictly increasing on $[0,1]$. Write $Q_Y$ for its inverse and define
+\begin{equation}\label{omega}
+ q(y)=\Phi^{-1}(F_Y(y)),\qquad
+ J=\int_{\R}(1-\Phi(z))Q_Y(\Phi(z))\dd z,\qquad
+ \omega=\kappa J .
+\end{equation}
+
+\begin{theorem}\label{comparison}
+Uniformly for $1\le k<n$ one has
+\begin{equation}\label{order}
+ 0\le C_{k,n}-A_{k,n}=O(b).
+\end{equation}
+As $D\to\infty$, with no restriction on the ratio of the budgets,
+\begin{equation}\label{limit}
+ \frac{C_{k,n}-A_{k,n}}{b}\longrightarrow\omega,
+ \qquad \kappa(\phi(0)+\kappa)<\omega<\infty .
+\end{equation}
+The additive loss satisfies $A_{k,n}=A_{m,n}$. Consequently
+\begin{equation}\label{asymmetry}
+ C_{k,n}-C_{m,n}=(1-2a)\omega+o(1).
+\end{equation}
+\end{theorem}
+
+The common leading term of $C$ and $A$ is $\kappa D$. The error in the available estimate of either loss is of order $\sqrt D$. To resolve the smaller scale in~\eqref{limit} we integrate the derivative of~\eqref{additive} from $r$ to one. This requires control of an unbounded range of the rescaled upper quantile, including laws optimizing at values of $s$ close to $r$.
+
+\begin{theorem}\label{step}
+As $D\to\infty$,
+\begin{equation}\label{stepformula}
+ A_{k,n}-A_{k,n-1}\ \sim\ \frac{\kappa}{2}\frac{kD}{mn}.
+\end{equation}
+Thus the sharp bounded additive loss is strictly increasing in the horizon once both budgets are sufficiently large.
+\end{theorem}
+
+This conclusion requires a separate comparison at adjacent horizons. The error in~\eqref{limit} can be much larger than the step in~\eqref{stepformula}. We use a second identity for the calibrated virtual rules and the crossing analysis of~\cite{point}.
+
+\subsection{Prior work}
+Hill and Kertz~\cite{hk} compared stopping and maximum expectations for one choice, including the sharp bounded difference. Kertz~\cite{kertz} studied the full comparison by conjugate duality. For several choices Jiang, Ma and Zhang~\cite{jmz} formulated simultaneous coverage of reward levels, and Brustle, Perez-Salazar and Verdugo~\cite{bpv} developed a threshold formulation. The duality in~\cite{dual} calibrates live visits for the ratio problem. Here we prescribe a distribution across all visits, including visits after exhaustion.
+
+ORd\H{o}s Problem~58~\cite{ordos}, contributed by Will Ma, concerns the sign of $v_{k,n-1}-v_{k,n}$. The strict finite comparison of~\cite{all,moment} and the asymptotic in~\cite{point} concern this ratio. Section~\ref{poisson} applies the comparison to additive Poisson constants using the fixed-rejection limit from~\cite{diagonal}. We include a proof of that passage to the limit. For the asymptotic results we use the limiting control in~\cite{brownian}, the characterization of extremizing reward laws in~\cite{profiles} and the lattice estimates in~\cite{point}. Section~\ref{checks} treats a finite comparison that fails and states which results are formalized.
+
+\section{The finite dual}\label{proofdual}
+
+For a law supported on $[0,1]$ let $g$ be its right-continuous decreasing upper quantile and let $f(p)=\int_0^p g(u)\dd u$. For an arbitrary continuous function $f$ on $[0,1]$ define $W(f)$ to be the largest value of
+\begin{equation}\label{game}
+ \E\left[\sum_{i=1}^n f(p_i)-(S_n-k)_+\right]
+\end{equation}
+over all virtual rules, without a constraint on their pooled law. Write $P\sim\Be(k,m)$ for the beta variable, using subscripts on $P_{k,n}$ for a prophet expectation. All ranks can be generated from the observations by independent randomization within ties.
+
+\begin{lemma}\label{online}
+For an integrated upper quantile $f$ of a law $F$ supported on $[0,1]$,
+\[
+ P_{k,n}(F)=n\E f(P),\qquad W(f)=V_{k,n}(F).
+\]
+\end{lemma}
+\begin{proof}
+A rank $u$ contributes to the prophet precisely when fewer than $k$ of the other ranks are smaller. This has probability
+\[
+ \PP(\Bin(n-1,u)<k)=\PP(P>u),
+\]
+by the order statistic representation of the beta variable. Integrate against $g$. For the second identity, charge one unit at each hit strictly after the first $k$. Once the slots are exhausted, $f(p)-p\le0$ and the zero cutoff earns zero. At a live visit, for any given selection probability $p$ the top fraction of mass $p$ gives the greatest current reward. Its expected value is $f(p)$. Backwards induction gives the result.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{virtual}]
+Since $f$ in Lemma~\ref{online} is concave and $f(0)=0$, every rule with $p\cx\nu_s$ satisfies
+\[
+ \E\sum_i f(p_i)\ge n\int f\dd\nu_s=sP_{k,n}(F).
+\]
+Equation~\eqref{game} proves the required lower bound on the expected excess.
+
+Consider pairs consisting of the pooled law and the expected excess under an arbitrary rule. These form a compact convex set in the space of signed measures with the weak topology, times $\R$. Indeed at each time and success count use the nonnegative measure giving the joint mass of this state and its action. Its total mass is the incoming probability. The outgoing masses are the integrals of $p$ and $1-p$. These finitely many flow constraints are weakly closed on measures of mass at most one on a compact interval. They suffice by using the normalized measures as conditional action laws. Both coordinates are continuous linear functions of these measures. Using independent actions of law $\nu_s$ shows feasibility.
+
+Let $B$ be the smallest cost with this exact pooled law. For each $z<B$, strictly separate $(\nu_s,z)$ from the compact set. The coefficient of cost, with the point on the lower side, is strictly positive by feasibility at $(\nu_s,B)$. Normalize it to one. The measure coordinate of the separating functional is integration against a continuous function $-nf$. It follows that
+\begin{equation}\label{separate}
+ z<n\int f\dd\nu_s-W(f).
+\end{equation}
+
+We reduce the function in~\eqref{separate} to an integrated quantile. With $i$ draws remaining and $h$ previous hits, let $B_{i,h}$ be the optimal continuation for~\eqref{game}, starting at $B_{0,h}=-(h-k)_+$. Thus
+\[
+ B_{i+1,h}=\max_{p\in[0,1]}
+ \{f(p)+(1-p)B_{i,h}+p B_{i,h+1}\}.
+\]
+For any feasible state pair $0\le B_{i,h}-B_{i,h+1}\le1$ by induction, comparing the same actions. Take the lower envelope of
+\[
+ B_{i+1,h}-(1-p)B_{i,h}-pB_{i,h+1}
+\]
+over all states $0\le i<n$, $0\le h\le n-i-1$. It dominates $f$ and has the same optimal value, since the old table remains an upper bound. Subtract its value at zero. This does not change the right side of~\eqref{separate} for the envelope, since both terms change by $n$ times the same constant. The new function is concave and piecewise affine, vanishes at zero and has slopes in $[0,1]$. These slopes are the upper quantile of a law on $[0,1]$. By Lemma~\ref{online}, $z<A_{k,n}(s)$. Let $z$ tend to $B$.
+
+At every live binary history one can replace the random cutoff by its conditional mean, preserving the history probabilities. Upon exhaustion take the conditional mean of the average of all remaining cutoffs and use it at each remaining visit. The expected number of later hits is unchanged and Jensen's inequality gives the convex order assertion. Conversely the rule so obtained was included in the first minimum.
+
+The value~\eqref{additive} is nonnegative, by the zero law. For $s\le r$ it vanishes. If $s>r$, an admissible law has $sP_{k,n}>V_{k,n}$. Truncation at a sufficiently large constant preserves strictness, since the reduction in the prophet value is bounded by the expected total truncated excess and the optimal online value cannot increase. For the latter fact one may simulate the truncated observations from the originals. Rescaling gives a law in the unit interval.
+\end{proof}
+
+\begin{lemma}\label{compression}
+For $r<s\le1$,
+\[
+ A_{k,n}(s)\ge k(s-r)^2/32 .
+\]
+\end{lemma}
+\begin{proof}
+Put $\delta=s-r$. Choose a law with ratio below $r+\delta/4$ and normalize $P_{k,n}=k$. Put $u=a\delta/8$. Replace the upper quantile on $(0,u)$ by its average $M_0$ there. All integrated upper quantiles decrease weakly by concavity, so the online value cannot increase, by the cutoff recursion. For $0<t<u$,
+\[
+ \PP(P\le t)=\PP(\Bin(n-1,t)\ge k)\le u/a .
+\]
+It follows from the prophet integral that $nuM_0(1-u/a)\le k$, and that the prophet decreases by at most $nuM_0(u/a)\le k\delta/7$. These formulas hold for integrable laws by the rank argument of Lemma~\ref{online}. After the replacement the support is bounded by $M_0\le16/\delta$. The difference before rescaling is at least $k\delta(3/4-1/7)>k\delta/2$. Multiplication by $\delta/16$ gives the stated bound.
+\end{proof}
+
+\subsection{The first cutoff interval}
+The supremum in~\eqref{additive} is attained. The two objectives are continuous under weak convergence on $[0,1]$, by the finite recursion and continuity of the top-$k$ sum. Fix $s>r$, any optimizer $F$ and a rule attaining the second minimum in~\eqref{duality}. Write $V_{i,j}$ for the optimal online value of $i$ draws with $j$ slots, including the convention $V_{i,0}=0$. A visit with no slot left is called exhausted. At a visit with $i$ draws left, including the present one, put
+\begin{equation}\label{price}
+ z_{i,j}=V_{i-1,j}-V_{i-1,j-1}\quad(j>0),\qquad z_{i,0}=1 .
+\end{equation}
+The slot count is kept at zero after exhaustion. Every cutoff maximizes $f(p)-z_{i,j}p$ almost surely. Indeed the sum of the nonnegative expected Bellman slacks in~\eqref{game} is zero by~\eqref{duality}.
+
+\begin{lemma}\label{top}
+Put $p_*=\PP_F(X=1)$. Then $p_*>0$. The cutoffs on exhausted visits are at most $p_*$, and those at live visits are at least $p_*$. In particular
+\begin{equation}\label{mass}
+ A_{k,n}(s)=sn\E[P\one_{\{P\le p_*\}}].
+\end{equation}
+If $L$ denotes the number of exhausted visits, then
+\begin{equation}\label{live}
+ a\E L\ge k(1-s)+A_{k,n}(s)\ge A_{k,n}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The optimizer is nonconstant and has essential supremum one, since its objective is positive and one could otherwise rescale. At every live visit $z_{i,j}<1$. Indeed the value of an extra slot is at most the expected maximum of $i-1$ offers, taken as zero for an empty sample. A policy with one fewer slot can imitate the larger policy except for its last allowed acceptance. This proves strictness because the law is nonconstant.
+
+At price one the maximizing cutoffs are exactly $[0,p_*]$. At each smaller price the maximizers are at least $p_*$. Strict positivity of the expected excess implies $p_*>0$. Since $\nu_s$ has no atom at $p_*$, the entire lower part of $\nu_s$, including the atom at zero, belongs to the exhausted visits. Its unnormalized first moment is the excess. This proves~\eqref{mass}. The mean of the lower part of the beta law is at most $a$, so
+\[
+ a\E L=k(1-s)+sk\PP(P\le p_*)\ge k(1-s)+A_{k,n}(s).
+\]
+The last inequality in~\eqref{live} follows from $P_{k,n}(F)\le k$ for every law supported on $[0,1]$.
+\end{proof}
+
+\section{A bound at the upper end of the reward distribution}\label{uniform}
+
+The following constants are absolute unless noted otherwise. We use the results of~\cite[Theorem~1.1 and Proposition~2.2]{brownian}, with the identification in Theorem~\ref{virtual}, in the form
+\begin{equation}\label{coarse}
+ C=\kappa D+O(\sqrt D),\qquad
+ C-\sqrt D\le A\le C\qquad(D\ge4).
+\end{equation}
+In fact $A\le C$ at all sizes by~\eqref{ratio} and $P_{k,n}(F)\le k$ for laws supported on $[0,1]$.
+
+Parametrize the interval of positive gaps by
+\begin{equation}\label{window}
+ s=r+\theta(1-r),\qquad e^{3/2}\le\theta\le1 .
+\end{equation}
+Here and below $e=D/k$ is the small parameter from~\eqref{units}. We take $D$ sufficiently large, uniformly in this window. In particular $1-r=C/k\asymp e$. For each optimizer in~\eqref{additive} use the upper quantile $g$ and the notation of Lemma~\ref{top}. The goal of this section is the following estimate.
+\begin{proposition}\label{tail}
+For $0\le u<a/\sigma$,
+\begin{equation}\label{left}
+ 1-g(a-\sigma u)\le
+ K\big(\sqrt e+(1+u)^{-6}\big)
+ \one_{\{u\le K e^{-5/12}\}}
+\end{equation}
+with an absolute $K$. Consequently
+\begin{equation}\label{deficiency}
+ 0\le k-P_{k,n}(F)=O(D).
+\end{equation}
+\end{proposition}
+
+\subsection{The extreme atom}
+The twelfth moment satisfies $\E(P-a)^{12}\le K\sigma^{12}$. Indeed, with $m_j=\E(P-a)^j$, integration of the derivative of $p^k(1-p)^m(p-a)^j$ gives
+\[
+ (n+j)m_{j+1}=j\{ab\,m_{j-1}+(1-2a)m_j\},\qquad j\ge1 .
+\]
+After division by $n\sigma^{j+1}$ the coefficients on the right are bounded in terms of $j$, since $ab=n\sigma^2$ and $n\sigma=D$. Start with $m_0=1,m_1=0$. Now
+\[
+ \PP(P\le p_*)\ \ge\ \frac{A_{k,n}(s)}{sk}
+ \ \ge\ \frac{(s-r)^2}{32}\ \ge\ c e^5 .
+\]
+The first inequality uses~\eqref{mass} and the conditional mean bound $\E[P\mid P\le p_*]\le a$. The second uses Lemma~\ref{compression}. The moment estimate yields
+\begin{equation}\label{floor}
+ \frac{(a-p_*)_+}{\sigma}\le K e^{-5/12},
+ \qquad \delta:=(1-p_*/a)_+\le K e^{7/12}.
+\end{equation}
+The first bound accounts for the indicator in~\eqref{left}. A bound on its support alone would still allow a divergent integral.
+
+\subsection{Many prices close to one}
+Use a Markov rule with pooled law $\nu_s$ attaining the minimum in Theorem~\ref{virtual}. Modify it after exhaustion by setting each remaining cutoff to $a$. Write $\widehat p_i$ and $\widehat S_l$ for the resulting cutoffs and counts. Define
+\[
+ Z_l=(\widehat S_l-al)/D .
+\]
+This modification is used only to estimate the states seen by the original rule. It does not affect the time of exhaustion. By~\eqref{live} and~\eqref{coarse},
+\begin{equation}\label{surplus}
+ \E(Z_n)_+=a\E L/D\ge A/D\ge\tfrac12\kappa .
+\end{equation}
+By the pooled law of the original rule and the exclusion of zero cutoffs at live visits,
+\begin{equation}\label{square}
+ \E\sum_{i=1}^n(\widehat p_i-a)^2\le ns\operatorname{Var}P\le ab .
+\end{equation}
+For $1\le i\le n$ put $t=i/n$. Split $D(Z_n-Z_{n-i})$ into centered Bernoulli increments and the predictable sum of $\widehat p_l-a$ over the last $i$ draws. The second moment of the latter sum is at most $iab=tD^2$. The second moment of the former is at most $iab+\sqrt{iab}$, by $p(1-p)\le ab+|p-a|$, orthogonality and~\eqref{square}. Thus
+\begin{equation}\label{increment}
+ \E(Z_n-Z_{n-i})^2\le4t+2\sqrt t/D\le6\sqrt t .
+\end{equation}
+
+\begin{lemma}\label{high}
+There exist $c_0,t_0>0$ and $K<\infty$ such that for $1/n\le i/n=t\le t_0$ the price~\eqref{price} is at least $1-K\sqrt t-e$ with probability at least $c_0$.
+\end{lemma}
+\begin{proof}
+By~\eqref{surplus},~\eqref{increment} with $i=n$ and Cauchy--Schwarz there are $\eta,c_0>0$ such that $\PP(Z_n>2\eta)>3c_0$. Therefore, for small enough $t_0$, the event $Z_{n-i}>3\eta/2$ has probability at least $2c_0$ for $t\le t_0$. Its intersection with $\{Z_n\le\eta\}$ has probability at most $24\sqrt t/\eta^2$. By conditioning on the history at time $n-i$, there is a set of histories of probability at least $c_0$ on which
+\[
+ \PP(Z_n>\eta\mid\F_{n-i})\ge1-K\sqrt t .
+\]
+Here $\F_l$ is the history up to draw $l$ in the modified experiment. We prove the required price estimate on these histories. At already exhausted states it holds by definition. At live states all past draws and decisions agree with the original experiment.
+
+From such a live history, run the modified rule and thin each hit after exhaustion independently with retention probability $\min(p_*,a)/a$. This implements a cutoff $\min(p_*,a)$ in distribution after exhaustion. It is optimal there for~\eqref{game}, and the policy up to exhaustion is also optimal. On $Z_n>\eta$ at least $\lfloor\eta D\rfloor$ hits beyond the quota were available. The chance of losing all of them is at most $\delta^{\lfloor\eta D\rfloor}\le e$ for large $D$, by~\eqref{floor}. Indeed $K e^{7/12}\le\sqrt e$ eventually and $\lfloor\eta D\rfloor\ge2$. The thinning can be realized with the same independent uniforms, since conditional on the modified hits after exhaustion their ranks are independent and uniform on $[0,a]$.
+
+Suppose there are $j>0$ slots left. With one more slot one can imitate this optimal virtual rule, keeping the old count for the actions. In~\eqref{game} the extra slot saves exactly one on strict overfill. Thus
+\[
+ V_{i,j+1}-V_{i,j}\ge1-K\sqrt t-e.
+\]
+Finally $V_{i,j+1}-V_{i,j}\le V_{i-1,j}-V_{i-1,j-1}$. To see this, put $H(x)=\E_F(X-x)_+$. If $u,v$ are the marginal values of slots $j,j+1$ at time $i-1$, the new marginal at $j+1$ is $v+H(v)-H(u)$, between $v$ and $u$ when $v\le u$. The first marginal increases, so induction from time zero proves the asserted interlacing and hence the price bound.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{tail}]
+For $x=a-\sigma u>0$ let $h=\nu_s([0,x])$. Choose $i=\lceil 2n(h+1/n)/c_0\rceil$. If $i/n\le t_0$, the pooled probability of a visit with price at least $1-K\sqrt{i/n}-e$ is at least $c_0 i/n>h$ by the last $i$ steps. Some of these visits must use a cutoff strictly larger than $x$. At such a maximizing cutoff the upper quantile at $x$ is at least the price, by concavity of its integral. This also applies to exhausted visits. Hence
+\[
+ 1-g(x)\le K'\sqrt{h+1/n}+e.
+\]
+The same bound, after increasing $K'$, holds trivially when $i/n>t_0$ for sufficiently large $n$. We have $1/n\le e$ and
+\[
+ h\le 1-s+\PP(P\le a-\sigma u)\le K''(e+(1+u)^{-12}).
+\]
+Combining with~\eqref{floor} proves~\eqref{left}.
+
+Since $k=n\E P$, subtracting the prophet integral gives
+\begin{equation}\label{topint}
+ \frac{k-P_{k,n}(F)}D=\int_{-a/\sigma}^{b/\sigma}
+    (1-g(a+\sigma z))\PP(P>a+\sigma z)\dd z .
+\end{equation}
+On $z\ge0$ the beta probability is bounded by $K(1+z)^{-12}$. On $z<0$ use~\eqref{left}. The term $\sqrt e$ integrated over the indicated support is $O(e^{1/12})$. This gives~\eqref{deficiency} and uniform control of the tails of~\eqref{topint} as $D\to\infty$.
+\end{proof}
+
+\section{Resolving the difference of the two losses}\label{constant}
+
+\begin{lemma}\label{limits}
+As $D\to\infty$, uniformly under~\eqref{window}, every optimizer of $A_{k,n}(s)$ satisfies
+\begin{equation}\label{limitsformula}
+ g(a+\sigma z)\longrightarrow 1-Q_Y(\Phi(z)),\qquad
+ \frac{k-P_{k,n}(F)}{D}\longrightarrow J <\infty ,
+\end{equation}
+where the first convergence is uniform on compact $z$ intervals.
+\end{lemma}
+\begin{proof}
+For an optimizer $F$ abbreviate its prophet and online rewards by $P_F,V_F$. Then
+\[
+ P_F-V_F=A_{k,n}(s)+(1-s)P_F\ge A-(1-s)(k-P_F).
+\]
+By Proposition~\ref{tail}, $P_F/k=1-O(e)$, and by~\eqref{coarse} this gives
+\[
+ \frac{k}{D}(V_F/P_F-r)\longrightarrow0 .
+\]
+Use the characterization of near-extremal laws in~\cite[Theorem~1.1]{profiles}. It gives the first convergence in~\eqref{limitsformula} with $g$ multiplied by $k/P_F$, which tends to one. The standardized beta variable $(P-a)/\sigma$ converges to a standard normal variable. For instance, write $P$ as the ratio of a sum of $k$ mean-one exponentials to that sum plus an independent sum of $m$ such exponentials. The standardized numerator after subtracting $a$ times the denominator is the sum of the two standardized fluctuations with coefficients $\sqrt b$ and $-\sqrt a$, and the denominator divided by $n$ tends to one in probability. Apply the central limit theorem on subsequences where $a$ converges. The second limit follows from~\eqref{topint} and its tail estimates. All steps apply along arbitrary sequences in the indicated range, proving uniformity.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{comparison}]
+The function $A_{k,n}(s)$ is convex and $k$-Lipschitz. At points of differentiability every maximizing law gives the derivative $P_F$, by the supporting affine function in~\eqref{additive}. Since $A_{k,n}(r)=0$ and $b=D^2/k$,
+\begin{equation}\label{differentiate}
+ \frac{C-A}{b}=
+ \frac{C}{D}\int_0^1\frac{k-A_{k,n}'(r+\theta(1-r))}{D}\dd\theta .
+\end{equation}
+In the integral the interval $0<\theta< e^{3/2}$ contributes at most $e^{3/2}k/D=\sqrt e$. On the rest use Lemma~\ref{limits}. This yields~\eqref{limit} apart from the explicit lower bound.
+
+For this bound we use the Brownian identities of~\cite[Theorem~1.2]{brownian}. The pooled law of $X^*$ is standard normal and $X^*_t=q(Y_t)$ almost everywhere. The law of $Y_t$ is symmetric about $1/2$. Indeed changing $W$ to $-W$ and the sign of the control preserves the objective by centering. Uniqueness and the absence of an atom at zero of $W_1-\int_0^1 X_t^*\dd t$ give the reflection of~\eqref{forecast}. Thus $q(1-y)=-q(y)$. Conditioning and using the increasing coupling with the normal variable give
+\begin{equation}\label{pairing}
+ \kappa=\E(HW_1)-I,\qquad
+ I=\av(Y X^*)=\int_0^1\phi(q(y))\dd y .
+\end{equation}
+For the last equality write $Y_t$ as the integral of $\one_{\{Y_t>y\}}$ and integrate $x\phi(x)$ over $x>q(y)$.
+
+By Tonelli's theorem, with $Z$ standard normal,
+\begin{align*}
+ J&=\int_0^1\E(Z-q(y))_+\dd y\\
+  &=\int_0^1\{\phi(q(y))+q(y)(\Phi(q(y))-1/2)\}\dd y .
+\end{align*}
+The second equality averages the integrands at $y$ and $1-y$. For $x\ne0$,
+\[
+ 2\phi(x)+x(\Phi(x)-1/2)>2\phi(0).
+\]
+Indeed the left side is even with derivative $\Phi(x)-1/2-x\phi(x)>0$ at $x>0$. Hence $J>2\phi(0)-I\ge\phi(0)+\kappa$ since $\E(HW_1)\le\phi(0)$.
+
+For the symmetry of $A$ we may impose exactly $k$ acceptances, filling all remaining slots when necessary. Rejecting the other $m$ draws is equivalent to selecting $m$ observations from the law of $1-X$. For either the online or the prophet objective the expected reward changes by $m-n\E X$ on passing to the complementary problem. This proves the symmetry and~\eqref{asymmetry} by subtraction.
+
+It remains to check the uniform order for bounded $D$. We give a useful finite estimate, as in~\cite[Section~1]{diagonal}. Normalize any law in~\eqref{ratio} to have mean one and write $B=(1-X)_+$. In selecting $k$ offers one rejects exactly $m$. Relative to accepting everything and subtracting $m$, the prophet's saving is at most $P_{m,n}(B)$. An online rule can achieve a saving of at least $V_{m,n-m}(B)$ by selecting positive savings during the first $n-m$ draws and completing any missing rejections on the last $m$, whose expected saving per rejection is zero. Choosing a uniform set of $m$ omitted positions and simulating fresh draws there proves
+\[
+ V_{m,n-m}(B)\ge (1-m/n)V_{m,n}(B).
+\]
+Indeed each selection of the simulated full rule survives with probability $1-m/n$, since the full simulated sequence is independent of the set. Consequently, using $P_{k,n}(F)\ge k$ and $V_{m,n}(B)\le m$,
+\begin{equation}\label{complement}
+ C\le A_{m,n}+m^2/n=A_{k,n}+mb .
+\end{equation}
+Here $P_{m,n}(B)$ and $V_{m,n}(B)$ refer to the law of $B$. For $m\le k$ we have $m\le2D^2$. For $k\le m$ use $b\ge1/2$ and $C\le k\le2D^2$. Together with~\eqref{limit} this proves~\eqref{order}.
+\end{proof}
+
+\begin{corollary}\label{means}
+For an optimizer $F$ of $A_{k,n}$ with mean $\mu$,
+\[
+ n\mu=k+o(D).
+\]
+\end{corollary}
+\begin{proof}
+The complemented law is also an optimizer at the complementary capacity. Apply~\eqref{limitsformula} at $\theta=1$ to both laws. Their prophet rewards differ by $m-n\mu$, and the terms $JD$ cancel.
+\end{proof}
+
+\section{Interpolation of the additive problem}\label{interp}
+
+We prove Theorem~\ref{step} in this and the next section. The two-horizon calculation of~\cite[Sections~4--7]{point} uses an optimal ratio law and the occupation measure at the other horizon. We detail the change to bounded additive optimizers. The post-exhaustion cost in the dual and the normalization of the reward both enter the calculation.
+
+Fix a base horizon $n$ and a neighbor $N=n+\epsilon$, $\epsilon=\pm1$. In this proof $a,b,d,e,\sigma,D$ refer to $n$, and $\rho=n/N$. At each horizon choose an optimizer of the bounded additive gap and a Markov rule attaining the second minimum in~\eqref{duality} for $s=1$. At the base horizon let
+\[
+ f(p)=\mu^{-1}\int_0^p g(u)\dd u,\qquad
+ \mathcal P_l(h)=l\E h(P_l),\qquad P_l\sim\Be(k,l-k).
+\]
+Here $\mu$ is the mean in Corollary~\ref{means}. Thus $f(1)=1$, $f(p)\le p/\mu$ and $a/\mu\to1$. Extend $f$ constantly after one and set $f_\rho(p)=\rho f(p/\rho)$.
+
+For this section write $V_{i,j}$ for the value table of the \emph{normalized} law, with $i$ draws and $j$ slots. Use zero on both boundaries. For $j\ge1$ define
+\[
+\begin{aligned}
+ M_{i,j}&=V_{i,j}-V_{i,j-1},  &Z_{i,j}&=1-aM_{i,j},\\
+ T_{i,j}&=V_{i+1,j}-V_{i,j},   &B_{i,j}&=T_{i,j}-T_{i,j-1},\\
+ L_n(y)&=\max_{0\le p\le1}\{f(p)-(1-y)p/a\},&T_{i,j}&=L_n(Z_{i,j}).
+\end{aligned}
+\]
+In particular $T_{i,0}=0$. By price interlacing and the monotonicity of $L_n$,
+\begin{equation}\label{moves}
+ Z_{i+1,j}=Z_{i,j}-aB_{i,j},\qquad B_{i,j}\ge0,\qquad
+ 0\le T_{i+1,j}\le T_{i,j}\le1.
+\end{equation}
+
+\begin{lemma}\label{comparisonidentity}
+At the new horizon interpolate the old table by
+\[
+ U_{i,j}=(1-i/N)V_{i,j}+(i/N)V_{i-\epsilon,j}
+\]
+with zero-weight terms omitted. At live visits with $i+1$ draws left put
+\[
+ E_{i,j}(p)=U_{i+1,j}-(1-p)U_{i,j}-pU_{i,j-1}-f_\rho(p).
+\]
+Then
+\begin{align}
+ \frac{A_{k,N}-A_{k,n}}{\mu}
+ &=\mathcal P_N(f_\rho)-\mathcal P_n(f)
+ +\E_N\sum_{\live} E_{i,j}(p)\notag\\
+ &\quad+\E_N\sum_{\past}\big(p/\mu-f_\rho(p)\big),
+ \label{transfer}
+\end{align}
+where the expectation uses the neighboring rule and the last sum is over exhausted visits. Its summands are nonnegative.
+\end{lemma}
+\begin{proof}
+The live values telescope from $U_{N,k}=V_{n,k}$ to zero. The complete sum of $f_\rho$ in expectation is $\mathcal P_N(f_\rho)$ by the prescribed pooled law. The sum of $p$ on exhausted visits has expectation $A_{k,N}$. Substitute $V_{n,k}=\mathcal P_n(f)-A_{k,n}/\mu$. The sign follows from $f_\rho(p)\le p/\mu$.
+\end{proof}
+
+\subsection{The prophet term}
+
+\begin{lemma}\label{prophetchange}
+With $I$ as in~\eqref{pairing},
+\[
+ \frac{\mathcal P_n(f)-\mathcal P_N(f_\rho)}{d}
+   \longrightarrow \frac{\epsilon I}{2}.
+\]
+\end{lemma}
+\begin{proof}
+Write $f(p)=\int_{(0,1]}\min(p,u)\chi(\dd u)$, using the distribution of layer lengths with height measure divided by $\mu$ and omitting zero lengths. Thus $\int u\chi(\dd u)=1$. The measures $u\chi(\dd u)$ in the coordinate $(u-a)/\sigma$ converge weakly to the law of $q(U)$ for a uniform $U$ on $(0,1)$. In fact
+\[
+ a\chi((a+\sigma z,1])=(a/\mu)g(a+\sigma z)
+       \longrightarrow 1-Q_Y(\Phi(z))
+\]
+at fixed $z$ by Lemma~\ref{limits}. The weight $u/a$ tends to one on compact sets and the limit has total mass one.
+
+For $l=\min(n,N)$ the difference of the two expected layer counts, with the shorter count first and $x=nu\le l$, is
+\begin{equation}\label{layer}
+ l(l+1)\int_{x/(l+1)}^{x/l}
+      (v-x/(l+1))\PP(\Bin(l-1,v)=k-1)\dd v .
+\end{equation}
+This follows by integrating the derivative of the expected capped count and subtracting the contribution of one extra trial at $x/l$, as in~\cite[Lemma~5.1]{point}. Uniformly on compact standardized intervals,~\eqref{layer} divided by $d\cdot u$ tends to $\phi(z)/2$ for $u=a+\sigma z$. Indeed the binomial mass multiplied by $D$ tends uniformly to $\phi(z)$ by Stirling's formula and the remaining weight integrates to $l(x/l)^2/(2(l+1))$. Outside such intervals the quotient is uniformly bounded, by $v\PP(\Bin(l-1,v)=k-1)=(k/l)\PP(\Bin(l,v)=k)$ and the central binomial mass bound. When $x>l$, only $l=n-1$ can occur. The count at $l$ equals $k$, and the loss at $n$ is at most $\E(\Bin(n,1/n)-m)_+\le1/m!$ by factorial moments. Its quotient tends uniformly to zero since $u>1-1/n$ and $1/d=m/D$. Integration proves the claim.
+\end{proof}
+
+\subsection{The data for the local comparison}
+Define
+\[
+ J_0(z)=\int_0^z(1-Q_Y(\Phi(u)))\dd u,\qquad
+ R_s=W_s-\int_0^s X_v^*\dd v.
+\]
+For $t>0$ and $x\in\R$ set
+\begin{equation}\label{field}
+ \mathcal V(t,x)=\sup_X\E\left[
+   \int_0^t J_0(X_s)\dd s-
+     \left(\int_0^t X_s\dd s-W_t-x\right)_+\right]
+\end{equation}
+over square-integrable progressive processes. Use the functions
+\[
+ u=1-\mathcal V_x,\qquad v=u_x,\qquad
+ \xi(t,y)=u(t,\cdot)^{-1}(y),\qquad z(t,y)=v(t,\xi(t,y)).
+\]
+Write $\ell(t,\cdot)$ for the density of $R_{1-t}$. We use the following results about this same Brownian problem from~\cite[Proposition~3.1, Lemma~3.2 and Section~4]{point}. The functions $u,v$ are continuous and $u(t,\cdot)$ is a distribution function with strictly positive density $v(t,\cdot)$. The density $\ell$ is jointly continuous for $0<t<1$. The law of $u(t,R_{1-t})$ pooled in $t$ is $F_Y$. For $c\ge1$ and $0<y<1$,
+\begin{equation}\label{spread}
+ z(ct,y)\le c^{-1/2}z(t,y),\qquad
+ z(t,y)\le t^{-1/2}\phi(\Phi^{-1}(y)).
+\end{equation}
+In particular $z$ is strictly decreasing in time at each such $y$.
+
+Let $w^{(n)}_{i,j}$ be the probability of a live visit with $i+1$ draws and $j$ slots remaining. Define $w^{(N)}$ at the neighboring horizon in the same way. Write $x_{i,j}=(j-ai)/D$. We record the local estimates used below, since the change of the objective changes which rule supplies the visit probabilities.
+
+\begin{lemma}\label{local}
+Locally uniformly for $0<t<1$ and $x\in\R$ in the coordinates $(t,x)=(i/n,x_{i,j})$,
+\begin{equation}\label{localdisplay}
+ Z_{i,j}\to u(t,x),\qquad D B_{i,j}\to v(t,x),\qquad
+ D w^{(n)}_{i,j},\ D w^{(N)}_{i,j}\to\ell(t,x).
+\end{equation}
+For the first limit continue the normalized Bellman recursion to all draw and slot counts. That limit holds locally for $t>0$, including $t=1$. The measures with masses $w^{(n)}_{i,j}/n$ and $w^{(N)}_{i,j}/N$ are asymptotically tight in the open strip, with total masses tending to one. Uniformly for $y$ in compact subsets of $(0,1)$ every maximizing cutoff for $L_n(y)$ satisfies
+\begin{equation}\label{action}
+ (p-a)/\sigma=q(y)+o(1).
+\end{equation}
+\end{lemma}
+\begin{proof}
+We verify the inputs to the local argument of~\cite[Propositions~2.2 and~4.2]{point}. Lemma~\ref{limits} and Corollary~\ref{means} give $af'_+(a+\sigma z)\to J_0'(z)$ locally uniformly. The same is true of left derivatives by monotonicity and continuity of the limit. The strict decrease from one to zero gives~\eqref{action} by bracketing every maximizer. The centered reward satisfies
+\[
+ \frac{f(a+\sigma z)-f(a)}e\longrightarrow J_0(z).
+\]
+By~\eqref{deficiency}, $n^{-1}\mathcal P_n(f)\to1$, whence $f(a)\to1$ by concavity and $f(1)=1$.
+
+At sites with $i/n\to t>0$ and $x_{i,j}\to x$, put $a'=j/i$ and use primes for the scales in~\eqref{units} for $(j,i)$. Then $D'/D\to\sqrt t$, $\sigma'/\sigma\to1/\sqrt t$ and $(a'-a)/\sigma\to x/t$. The normalized prophet expectation per offer at these sites tends to one by concavity, $f(a')\to1$ and the beta variance. Thus the limiting profile there is
+\[
+ \sqrt t\{J_0(x/t+z/\sqrt t)-J_0(x/t)\}.
+\]
+Apply the individual-law limit~\cite[Theorem~2.3]{profiles} and Brownian scaling, exactly as in the proof of~\cite[Proposition~2.2]{point}. It gives
+\[
+ \frac aD(V_{i,j}-i f(a))\longrightarrow\mathcal V(t,x).
+\]
+Here the laws are ordinary laws throughout. Concavity in $j$ gives convergence of the marginal values by taking secants on either side at fixed spatial distances and then letting the distances decrease to zero. Both secants use the continued table, so this proves the first limit of~\eqref{localdisplay} also at $t=1$.
+
+For the second limit the increments $Z_{i,j}-Z_{i,j-1}$ have bounded local mass and are nonnegative. They evolve by moving one position with probability equal to $a$ times the secant slope of $L_n$ between those endpoints, using a supporting slope at coincidence, by~\eqref{moves}. On compact sets this probability equals $a+\sigma(q(u)+o(1))$ by~\eqref{action}. The lattice smoothing lemma~\cite[Lemma~4.1]{point} gives local boundedness and equicontinuity of the increments multiplied by $D$, in the asymptotic sense of that lemma. Summation identifies every limit with $v$. Since the secant slopes tend to one, $DB_{i,j}$ has the same limit.
+
+For the visits, the transition probability at a live state is the conditional mean of its cutoff. It satisfies the same local estimate because each cutoff maximizes at that price. This is the only optimality condition on the policy used in the forward part of~\cite[Proposition~4.2]{point}. For clarity, on each compact set the increments of the spatial position in chronological order are $(a-\one_{\{U\le p\}})/D$ with the conditional mean cutoff $p$. Replacing the centered part by the centered indicator at $a$ costs $O(n\sigma/D^2)=O(1/D)$ in expected squared maximum up to exit. The latter centered walk converges to Brownian motion by the triangular array invariance principle, with jumps bounded by $1/D$. The drift in the limit is $-q(u(1-s,x))$ at chronological time $s$. The localization argument in~\cite[Section~4]{point} applies up to each time $1-\eta$, $\eta>0$. It uses the growth bound for the drift, uniqueness by spatial monotonicity, and the fact that exhaustion before this time requires exit from every fixed compact spatial interval as $D\to\infty$. The limit is $R$ by~\cite[Lemma~3.2]{point}. This proves tightness and convergence of the live time fraction to one. The same smoothing lemma in reflected coordinates gives the asserted local limit of the masses. At $N=n\pm1$ the change of the standardized coordinates on compact sets is $o(1)$ and the ratio of the two $D$'s tends to one.
+\end{proof}
+
+\section{Contribution of the price crossings}\label{crossings}
+
+Write $t=i/N$ at a target visit. For $i>0$ set
+\[
+ J_{i,j}=(1-t)L_n(Z_{i,j})+tL_n(Z_{i-\epsilon,j})
+             -L_n((1-t)Z_{i,j}+tZ_{i-\epsilon,j}),
+\]
+and set $J_{0,j}=0$. The call $L_n$ is convex, so these terms are nonnegative. Direct subtraction, using the interpolated price in the call and the recursion~\eqref{moves}, gives
+\begin{equation}\label{localgap}
+ E_{i,j}(p)\ge \rho J_{i,j}+L^\epsilon_{i,j},\qquad
+ \begin{cases}
+ L^+_{i,j}=\dfrac{t}{N}(T_{i-1,j}-T_{i,j}),\\[5pt]
+ L^-_{i,j}=-\dfrac{1-t}{N}(T_{i,j}-T_{i+1,j}),
+ \end{cases}
+\end{equation}
+with $L^+_{0,j}=0$. Indeed the time increments of $U$ are respectively $tT_{i-1,j}+(1-t-1/N)T_{i,j}$ and $(1-t)T_{i,j}+(t+1/N)T_{i+1,j}$. For the plus sign a trial $p/\rho>1$ can be truncated to one in bounding its contribution at a nonnegative price.
+
+For a continuous function $\psi$ of compact support in $(0,1)\times\R$, $0\le\psi\le1$, write $\psi_{i,j}=\psi(i/n,x_{i,j})$. Put
+\[
+\begin{aligned}
+ \mathcal R(t)&=\int_{\R}v(t,x)\ell(t,x)\dd x,\\
+ \mathcal J&=\frac12\int_0^1t(1-t)\int_0^1
+       \ell(t,\xi(t,y))z(t,y)\dd q(y)\dd t .
+\end{aligned}
+\]
+We use the Brownian identities from~\cite[Lemma~7.1]{point},
+\begin{equation}\label{dissipation}
+ \int_0^1\mathcal R(t)\dd t=\E(HW_1),\qquad
+ 2\mathcal J=\int_0^1(1-2t)\mathcal R(t)\dd t.
+\end{equation}
+Both integrals are finite by~\eqref{spread}. By~\eqref{localdisplay} and~\eqref{action}, the secant slopes of $L_n$ in the compact region tend uniformly to one. Equation~\eqref{moves} and summation give, with $\omega_+(t)=t,\ \omega_-(t)=t-1$,
+\begin{equation}\label{linear}
+ \frac1d\E_N\sum_{\live}\psi_{i,j}L^\epsilon_{i,j}
+  \longrightarrow\int_0^1\!\!\int_{\R}\psi(t,x)\omega_\epsilon(t)
+                  v(t,x)\ell(t,x)\dd x\dd t .
+\end{equation}
+
+\begin{lemma}\label{crossing}
+For either neighbor and any increasing exhaustion by such cutoffs,
+\[
+ \lim_{\psi\uparrow1}\liminf_{D\to\infty}
+ \frac1d\E_N\sum_{\live}\psi_{i,j}\rho J_{i,j}\ \ge\ \mathcal J .
+\]
+\end{lemma}
+
+\begin{proof}
+We give the details that allow the use of the averaging argument of~\cite[Section~6]{point}. In the interior of the price interval the second derivative measure $\nu=L_n''/e$ is atomic. For a compact subinterval of $(0,1)$ and $y$ in it,
+\begin{equation}\label{atoms}
+ \nu(\{y\})=\frac{1+o(1)}{n\phi(q(y))}
+             \sum_{i_0,j_0:\,Z_{i_0,j_0}=y} w^{(n)}_{i_0,j_0}.
+\end{equation}
+Indeed the maximizing cutoff interval $[p_-,p_+]$ gives an atom of size $(p_+-p_-)/\sigma$. At distinct prices the open intervals are disjoint. A positive visit mass cannot choose a singleton since the pooled law is diffuse. The price after exhaustion in these coordinates is $1-a/\mu=o(1)$. Thus on the compact interval for large $n$ every cutoff in the open interval must come from a live visit at price $y$, up to null sets. Conversely these visits use only this interval up to null sets. Their total weight equals $n\PP(p_-<P_n<p_+)$. By~\eqref{action}, both endpoints in standardized coordinates tend uniformly to $q(y)$. The standardized beta density tends to $\phi$ locally uniformly by the binomial density formula and Stirling's formula. This proves~\eqref{atoms}. There is no other interior curvature there, since the pooled law has full support and there are only finitely many state prices.
+
+For both $t_j=j/k$ and $y$ ranging in compact subintervals of $(0,1)$, let $\tau_j(y)$ be the crossing of level $y$ by the linearly interpolated row $i\mapsto Z_{i,j}$, in lattice units. By Lemma~\ref{local} it exists uniquely for large $n$ and
+\begin{equation}\label{speed}
+ \frac{j-a\tau_j(y)}D=\xi(t_j,y)+o(1),\qquad
+ \frac{Z_{i,j}-Z_{i+1,j}}d=z(t_j,y)+o(1)
+\end{equation}
+for $|i-\tau_j(y)|$ bounded. Indeed $(j-ai)/D$ has mesh $d$ and in any bounded spatial interval $i/n=t_j+O(e)$. The positive derivative $v$ and~\eqref{moves} give strict decrease near each crossing.
+
+The chord of $L_n$ with high endpoint $y_+$ of weight $\lambda$ and low endpoint $y_-$ has Jensen gap
+\[
+ e(y_+-y_-)\int_{[y_-,y_+]}
+       H_\lambda\left(\frac{y_+-y}{y_+-y_-}\right)\nu(\dd y),
+ \quad H_\lambda(\theta)=\min\{\lambda\theta,(1-\lambda)(1-\theta)\},
+\]
+as follows by computing the gap for a hinge and integrating. Take the gap to be zero for a constant chord. Extend $H_\lambda$ periodically from $[0,1]$.
+
+Consider an atom from a base visit $(i_0,j_0)$, and put $t_0=i_0/n$, $x_0=x_{i_0,j_0}$, $y_0=Z_{i_0,j_0}$. Over compact subsets of the variables $(t_j,t_0,x_0)$ in the open domain, the measures assigning weight $w^{(n)}_{i_0,j_0}/(kn)$ to each triple converge to
+\[
+ \dd t\,\ell(t_0,x_0)\dd t_0\dd x_0 .
+\]
+The variable $\tau_j(y_0)$ modulo one converges jointly to an independent uniform variable. To check this last assertion, test against a continuous compactly supported amplitude and a nonconstant integer character of frequency $h$. Reindex $i_0$ by a fixed nonnegative integer $l$. The weights and amplitudes can be restored at cost $o(1)$, since $Dw^{(n)}$ has the continuous local limit in~\eqref{localdisplay}, $x_0$ changes by $-ld$, and there are $O(nD)$ source sites in the compact region. By~\eqref{speed} the phase increases by
+\[
+ l\,\frac{z(t_0,u(t_0,x_0))}{z(t_j,u(t_0,x_0))}+o(1).
+\]
+The denominator is bounded below on the chosen compact set, so only a bounded number of mesh intervals are crossed. Average over $0\le l<L$, first passing to the lattice limit for fixed $L$. The absolute value of the limiting contribution is bounded in limit superior by the integral of the absolute amplitude times
+\[
+ \left|\frac1L\sum_{l=0}^{L-1}
+  \exp\left(2\pi\mathrm i h l\,
+    \frac{z(t_0,u(t_0,x_0))}{z(t,u(t_0,x_0))}\right)\right|.
+\]
+For fixed $t_0,x_0$ the ratio is strictly increasing in $t$ by~\eqref{spread}. Dominated convergence gives zero as $L\to\infty$. Uniform trigonometric approximation proves the assertion for continuous periodic tests.
+
+Insert~\eqref{atoms} into the chord formula. Restrict the triple by a compactly supported continuous cutoff $0\le\chi\le1$. There is only one crossing interval for each level and row, with zero contribution if the crossing is at a knot. By~\eqref{speed} the high-end weight tends to $\lambda_+(t_j)=t_j$ or $\lambda_-(t_j)=1-t_j$. The normalized restricted sum is, with $\xi_0=\xi(t_j,y_0)$,
+\[
+ \frac{ke}{D}\frac1{kn}\sum_{j,i_0,j_0}w^{(n)}_{i_0,j_0}
+ \frac{\chi\,\psi(t_j,\xi_0)\ell(t_j,\xi_0)z(t_j,y_0)}
+      {\phi(q(y_0))}
+ H_{\lambda_\epsilon(t_j)}(\tau_j(y_0))+o(1).
+\]
+Here $ke/D=1$. We have used the visit limit at $N$ for the crossing interval. The period average of $H_{\lambda_\epsilon(t)}$ is $t(1-t)/2$. In the limiting amplitude $y_0$ becomes $u(t_0,x_0)$. On removing the cutoffs, the latter variable has pooled measure $\dd F_Y(y)=\phi(q(y))\dd q(y)$, canceling the denominator. All terms are nonnegative. Monotone convergence now proves the claim.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{step}]
+For the plus sign~\eqref{localgap} is nonnegative everywhere. Thus~\eqref{linear}, Lemma~\ref{crossing} and~\eqref{dissipation} give
+\[
+ \liminf\frac1d\E_N\sum_{\live}E_{i,j}(p)
+   \ge\int_0^1t\mathcal R(t)\dd t+\mathcal J=\tfrac12\E(HW_1).
+\]
+For the minus sign we check the required tail estimate. Put $h=p/\rho$,
+$e_i=T_{i,j}+hM_{i,j}-f(h)\ge0$ and similarly for $e_{i+1}$. Directly,
+\begin{equation}\label{reverse}
+ E_{i,j}(p)=(1-t)e_i+(t+1/N)e_{i+1}
+      -(1-t)pB_{i,j}/n .
+\end{equation}
+The argument in~\cite[Lemma~5.2]{point} uses $0\le T\le1$ and the moment bound
+\[
+\begin{aligned}
+ \E_N\sum_{\live}(p/(1-p))^2&\le N\E(P_N/(1-P_N))^2\\
+ &=N\frac{k(k+1)}{(N-k-1)(N-k-2)}=O(N(a/b)^2).
+\end{aligned}
+\]
+These hold by~\eqref{moves} and the exact pooled law. More explicitly, set $U=\E_N\sum_{\live}(1-t)e_i$. At a transition the conditional upward drift of the process $T_{i+1,j}$ to $T_{i,j-\one_{\{\mathrm{hit}\}}}$ is at most $e_i$, using $p\ge h$ and the call inequality at $h$. The conditional variance is $p(1-p)B_{i,j}^2$. Telescoping the squared distance from one with the nondecreasing chronological weights $1-t$, extending by zero after exhaustion, yields
+\[
+ \E_N\sum_{\live}(1-t)p(1-p) B_{i,j}^2\le1+2U .
+\]
+Therefore for $0\le l_{i,j}\le1$ two applications of Cauchy--Schwarz give
+\[
+ \frac1{nd}\E_N\sum_{\live}l_{i,j}(1-t)p B_{i,j}
+ \le K\sqrt{1+2U}
+     \left(N^{-1}\E_N\sum_{\live} l_{i,j}^2\right)^{1/4}.
+\]
+Use~\eqref{localgap} with weight $(1-\delta)\psi_{i,j}$ for $0<\delta<1$, and~\eqref{reverse} for the rest. The latter part after normalization contributes at least
+\[
+ \delta U/d-K(\delta+\eta_\psi^{1/4})\sqrt{1+2U},\qquad
+ \eta_\psi=N^{-1}\E_N\sum_{\live}(1-\psi_{i,j}).
+\]
+This follows by bounding the negative term separately with weights one and $1-\psi_{i,j}$. Minimization over $U\ge0$ costs at most $K(\delta+\eta_\psi^{1/4})+O(d/\delta)$. Use tightness, then let $\delta$ decrease to zero. We obtain the lower bound
+\[
+ \liminf\frac1d\E_N\sum_{\live}E_{i,j}(p)
+ \ge \int_0^1(t-1)\mathcal R(t)\dd t+\mathcal J=-\tfrac12\E(HW_1).
+\]
+Consequently~\eqref{transfer}, Lemma~\ref{prophetchange} and~\eqref{pairing} imply
+\[
+ \liminf\frac{A_{k,n+\epsilon}-A_{k,n}}{a d}
+ \ge\epsilon\,\frac{\kappa}{2}.
+\]
+Here we used $\mu/a\to1$. The plus comparison started at $n-1$ and the minus comparison started at $n$ give matching bounds, since the ratio of successive normalizing factors tends to one. This proves~\eqref{stepformula}.
+\end{proof}
+
+\section{Additive Poisson constants}\label{poisson}
+
+Consider a Poisson process on $[0,1]$ with independent marks in $[0,1]$ and a finite rate. The observer sees arrival times and marks, knowing the rate and the mark distribution. Let $\gamma_j$ be the supremum of the prophet expectation minus the optimal online expectation with $j$ selections over all such rates and distributions. Put $\gamma_0=0$. We first give the limiting argument from~\cite{diagonal} to specify the order of the optimizations.
+
+\begin{lemma}\label{poissonlimit}
+For each fixed $j\ge1$,
+\[
+ \lim_{n\to\infty} A_{j,n}=\lim_{k\to\infty} C_{k,k+j}=\gamma_j.
+\]
+\end{lemma}
+\begin{proof}
+For a mark $X$ and rate $\lambda$, the online values with $l$ slots and time $t$ remaining solve
+\[
+ U_0=0,\qquad U_l(0)=0,\qquad
+ U_l'(t)=\lambda\E(X+U_{l-1}(t)-U_l(t))_+,\qquad l\ge1 .
+\]
+This follows by conditioning on the first arrival, whose waiting time is exponential, and differentiating the resulting integral with continuous integrand. Continuity also follows from a loss of at most $\lambda h$ upon omitting a time interval of length $h$. The field is Lipschitz in the finite vector of values for fixed $\lambda$. Euler steps of length $1/n$ for $n\ge\lambda$ give precisely the discrete recursion with a fresh draw equal to $X$ with probability $\lambda/n$ and zero otherwise. Hence for fixed process the online values converge. The prophet values converge by integrating the capped binomial counts over heights, by bounded convergence and the Poisson limit. This proves the lower limit bound by taking the supremum over fixed processes.
+
+For the upper bound, given any $n$-draw law take its mark law and $\lambda=n$. The online Poisson value is at most the discrete value. Indeed, $U_l-U_{l-1}$ is nondecreasing in remaining time by the interlacing of the discrete marginals on arbitrarily fine Euler meshes, with $\lambda$ fixed in this argument. Thus $U_l'$ is nonincreasing. A step of length $1/n$ overestimates the exact increment from a given point on the solution. The Euler update is nondecreasing in both input coordinates at that step size, proving the comparison by induction.
+
+At a layer of probability $p$ replace $n$ Bernoulli variables of parameter $p$ successively by independent Poisson variables of mean $p$. Conditional on the other counts summing to $l<j$, the loss under capping at $j$ is at most $\E(\Poi(p)-1)_+\le p^2/2$, and it is zero if $l\ge j$. At every replacement the probability of $l<j$ is at most
+$\exp(j-1-(1-\exp(-1))(n-1)p)$ by an exponential moment. Thus the total loss is $O_j(1/n)$ uniformly over $p$. Integrating on $[0,1]$ gives $A_{j,n}\le\gamma_j+O_j(1/n)$. Finally use the symmetry and~\eqref{complement} at $m=j$.
+\end{proof}
+
+\begin{corollary}\label{poissonstep}
+For every integer $j\ge1$,
+\begin{equation}\label{gammagap}
+ \frac{23}{20000}\le \sqrt j\,(\gamma_j-\gamma_{j-1})\le 2.
+\end{equation}
+Moreover
+\begin{equation}\label{gammalim}
+ \gamma_j=\kappa\sqrt j+O(j^{1/4}),\qquad
+ \lim_{j\to\infty}\sqrt j\,(\gamma_j-\gamma_{j-1})=\kappa/2 .
+\end{equation}
+\end{corollary}
+\begin{proof}
+For a fixed $j$ set $n=k+j$. The strict comparison of~\cite[Theorem~1.2]{moment} and the uniform upper bound of~\cite{uniform} give
+\[
+ \frac{23}{20000}<
+ \frac{j(n-1)}D(v_{k,n-1}-v_{k,n})\le2.
+\]
+As $k\to\infty$, $k(v_{k,n-1}-v_{k,n})$ tends to $\gamma_j-\gamma_{j-1}$ by Lemma~\ref{poissonlimit}, with $v_{k,k}=1$ at $j=1$. This proves~\eqref{gammagap}. The first part of~\eqref{gammalim} follows from~\eqref{coarse} by letting $k$ tend to infinity for each fixed large $j$.
+
+For the last statement choose for each $j\ge2$ an integer $k_j\ge j^2$ so large that at $n=k_j+j$ both $A_{k_j,n}$ and $A_{k_j,n-1}$ are within $1/j$ of their limits. Apply Theorem~\ref{step} on this sequence. The factor $aD/\sqrt j$ tends to one. This gives the asserted pointwise limit.
+\end{proof}
+
+\section{A finite test and scope of verification}\label{checks}
+
+Convergence in~\eqref{limit} suggests comparing the scaled discrepancy at successive horizons. Both individual losses increase in the following example, but their scaled discrepancy has a strict local minimum.
+
+\begin{proposition}\label{finite}
+For $k=2$ put $R_n=(C_{2,n}-A_{2,n})n/(n-2)$. Then
+$R_3>R_4<R_5$. The following entries are the integer parts of the indicated quantities, each strictly between the displayed integer and its successor.
+\[
+\begin{array}{crrr}
+\toprule
+ n&10^8 v_{2,n}&10^{10} A_{2,n}&10^6 R_n\\
+\midrule
+ 3&93365316& 776105021&165249\\
+ 4&90688051&1087841945&154909\\
+ 5&89184990&1228984607&155669\\
+\bottomrule
+\end{array}
+\]
+\end{proposition}
+\begin{proof}
+The two programs \texttt{anc/check.py} and \texttt{anc/ratios.py} verify the bounds by rational arithmetic. Each horizon uses two cutoff policies and two ordinary laws. For the ratios at four and five draws we use the trials of~\cite[Section~8]{point}. The bounds need no optimality assumption on a proposed policy or law.
+
+At layer probability $x$ the two-slot prophet selects in expectation
+\[
+ B(x)=2-2(1-x)^n-nx(1-x)^{n-1}.
+\]
+For a policy let $w_i,p_i$ be the live visit masses and cutoffs, taking $p_i=1$ on the forced suffix. Forward propagation starts with unit mass and sends fractions $p_i,1-p_i$ to the two successors. The coverage is $U(x)=\sum_i w_i\min(x,p_i)$. On each interval between consecutive cutoffs, including the boundary points zero and one, it is affine. An upper tangent $T$ to $B$ on that interval gives
+\[
+ \sup_x(B(x)-U(x))\le\max_x(T(x)-U(x))
+\]
+with both extrema restricted to that interval. Evaluate the right side at the endpoints. In the additive test the point of tangency is chosen by 62 bisections on the derivative, targeting the slope of $U$. The choice only affects the quality of the bound. The largest of the resulting bounds and zero bounds $A_{2,n}$ from above, by integration over the unit height interval.
+
+In the ratio calculation, certify $U\ge r_0 T$ by the two endpoint tests. On the initial interval use the tangent at zero. Integration over all heights gives $v_{2,n}\ge r_0$. To obtain the reverse bounds, for each proposed law compute the capped counts on its layers and use
+\[
+ V_{i+1,j}=\sum_x\PP(X=x)\max\{V_{i,j},x+V_{i,j-1}\}
+\]
+with zero initial and boundary values. This gives a lower bound on $A_{2,n}$ for the unit-interval law and an upper bound on $v_{2,n}$ for the ratio law. The ratio laws have a finite top atom of probability $10^{-14}$. These comparisons and interval subtraction give all entries of the table.
+\end{proof}
+
+The scaled discrepancy in Proposition~\ref{finite} is an auxiliary quantity. The independent brackets in the first column of results give the strict decrease of the original ratio at both steps. They also illustrate why the two extrema in~\eqref{ratio} and~\eqref{additive} should be taken separately.
+
+\subsection{An example with a variable weight}
+For one slot and two draws the complete function in~\eqref{additive} can be read off from the pooled law. Set $s_0=(1+1/\sqrt2)/2$. For $s_0\le s\le1$ put
+\[
+ t=\frac{4s-3}{4s-2},\qquad l=t-\frac1{4s},\qquad u=t+\frac1{4s}.
+\]
+Then $0\le l<u<1$ and $A_{1,2}(s)=s l^2$. In fact $\nu_s$ is the mixture of the uniform law and a mass at zero. Use the continuous part of $2\nu_s$ restricted to $[l,u]$ at the first draw. This restriction is a probability law with mean $t$. On acceptance sample the next cutoff from the normalized restriction to $[0,l]$, leaving its atom at zero in this part when $l=0$. On rejection use the normalized restriction to $(u,1]$. The first of the two remaining masses is $2(1-s)+2sl=t$, so the pooled law is correct and the expected excess is $s l^2$.
+
+For equality take rewards $1,h,0$ of respective probabilities $l,u-l,1-u$ with $h=l/(1-u+l)$. The mean is $h$. Thus the first cutoff is optimal at price $h$, and the later cutoffs are optimal at prices one and zero. The dual calculation is exact. The value is zero at $s_0$ and positive immediately above it, recovering $v_{1,2}=s_0$.
+
+\subsection{Formal scope}
+In \texttt{anc/Check.lean}, Lean~4 proves the first minimum in~\eqref{duality} in binary-history form and the zero criterion for every $1\le k<n$, including independent private randomness. The proof uses the original product measure and top-$k$ sums, including zero separately for the zero law in~\eqref{additive}. The convex tests admit affine supports on the unit interval. These include every piecewise affine convex test there and hence suffice. For $m\ge2$ the case $s=1$ identifies the virtual minimum in~\cite{brownian}.
+
+The proof uses positive extension to obtain the flow and approximates a concave majorant by bounded empirical laws. The exact pooled law, limit theorems and Poisson comparison use separate mathematical arguments. Theorem~\ref{step} gives no explicit threshold. In the extracted archive run \texttt{sh anc/verify.sh} for the formal proof or \texttt{python3 -I -B anc/check.py} for the arithmetic alone.
+
+\begin{thebibliography}{99}
+\bibitem{moment}
+N. Abdul-Hadi, \emph{A fourth-degree bound for stopped binomial sums and a sharper i.i.d.\ prophet inequality}, \replay{stopped-moment/moment.pdf}{preprint}, 2026.
+\bibitem{dual}
+N. Abdul-Hadi, \emph{An exact threshold dual for multi-unit i.i.d.\ prophet inequalities}, \replay{threshold-duality/duality.pdf}{preprint}, 2026.
+\bibitem{profiles}
+N. Abdul-Hadi, \emph{Extremal reward laws and the cost of finite support in the i.i.d.\ prophet inequality}, \replay{reward-profiles/profiles.pdf}{preprint}, 2026.
+\bibitem{diagonal}
+N. Abdul-Hadi, \emph{From two forced rejections to three in the iid prophet inequality}, \replay{near-capacity/three-rejections/diagonal.pdf}{preprint}, 2026. See also \replay{near-capacity/fixed-rejections.md}{the fixed-rejection limit}.
+\bibitem{brownian}
+N. Abdul-Hadi, \emph{The sharp large-capacity loss in the i.i.d.\ prophet inequality}, \replay{gaussian-limit/limit.pdf}{preprint}, 2026.
+\bibitem{point}
+N. Abdul-Hadi, \emph{The sharp one-step asymptotic for multi-unit i.i.d.\ prophet ratios}, \replay{sharp-differences/point.pdf}{preprint}, 2026.
+\bibitem{all}
+N. Abdul-Hadi, \emph{Strict horizon monotonicity for the multi-unit i.i.d.\ prophet inequality}, \replay{monotonicity/monotonicity.pdf}{preprint}, 2026.
+\bibitem{uniform}
+N. Abdul-Hadi, \emph{Uniform bounds for adjacent differences of i.i.d.\ prophet ratios}, \replay{uniform-differences/bounds.pdf}{preprint}, 2026.
+\bibitem{bpv}
+J. Brustle, S. Perez-Salazar and V. Verdugo, \emph{Splitting guarantees for prophet inequalities via nonlinear systems}, Math. Oper. Res. \textbf{51} (2026), no.~2, 877--904. \href{https://doi.org/10.1287/moor.2024.0413}{doi:10.1287/moor.2024.0413}.
+\bibitem{hk}
+T. P. Hill and R. P. Kertz, \emph{Comparisons of stop rule and supremum expectations of i.i.d.\ random variables}, \href{https://www.jstor.org/stable/2243434}{Ann. Probab.} \textbf{10} (1982), no.~2, 336--345.
+\bibitem{jmz}
+J. Jiang, W. Ma and J. Zhang, \emph{Tightness without counterexamples: A new approach and new results for prophet inequalities}, Math. Oper. Res. \textbf{51} (2026), no.~2, 956--987. \href{https://doi.org/10.1287/moor.2023.0221}{doi:10.1287/moor.2023.0221}.
+\bibitem{kertz}
+R. P. Kertz, \emph{Stop rule and supremum expectations of i.i.d.\ random variables: A complete comparison by conjugate duality}, J. Multivariate Anal. \textbf{19} (1986), no.~1, 88--112. \href{https://doi.org/10.1016/0047-259X(86)90095-3}{doi:10.1016/0047-259X(86)90095-3}.
+\bibitem{ordos}
+ORd\H{o}s Problems, \emph{Monotonicity in $T$ of the tight $k$-unit IID prophet ratio}, \href{https://ordos-problems.github.io/problems/kunit-prophet-iid-monotonicity-in-T.html}{Problem~58}, contributed by W. Ma.
+\end{thebibliography}
+\end{document}

@@ -161,3 +161,9 @@ The [new estimate](deletion-polynomials/coins.pdf) uses a real-rooted polynomial
 For $M=N-k$ and $k\ge8M$ the estimate implies the [adjacent comparison](deletion-polynomials/), with improved coefficients for $k\ge9M$ and $k\ge10M$. The [Lean proof](deletion-polynomials/anc/Check.lean) includes the original infima for $M\ge13$ and $k\ge8M$ with either $M\ge57$ or $k\ge8M+640$. The [complete computer-assisted comparison](monotonicity/) remains the basis for the sign outside the formally covered ranges.
 
 The [updated one-choice manuscript](one-choice-kernel/one.pdf) compares its expansion with [Li's Theorems 1.1 and B.1](https://arxiv.org/pdf/2612.28096v1#page=50). The proofs and all 102 ancillary files are unchanged. See the [coefficient comparison](one-choice-kernel/review.md).
+
+## Comparing both losses, 19 December 2026
+
+The [finite additive dual](additive-comparison/) identifies the largest unit-interval additive gap with the virtual excess from the [large-capacity analysis](gaussian-limit/). Its weighted version can also recover the unrestricted ratio at each finite horizon. The [direct Lean statements](additive-comparison/anc/Check.lean) use the product model at both stages, with separate law domains.
+
+The [preprint](additive-comparison/additive.pdf) gives the leading difference between the two losses as both budgets grow, the leading term of an individual additive step, and strict growth and sharp adjacent asymptotics of the Poisson additive constants. These rely on mathematical arguments outside Lean. A [separate computation](additive-comparison/verified/independent.txt) independently tests the two-selection enclosures using whole intervals of coverage and exact reward words. A local minimum of the scaled discrepancy between the losses at four draws coexists with strict ratio decreases at both steps.

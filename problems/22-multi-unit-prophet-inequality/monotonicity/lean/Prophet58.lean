@@ -21,6 +21,7 @@ import Prophet58.DifferencePeak
 import Prophet58.ScoreComplete
 import Prophet58.CrossComplete
 import Prophet58.CoinComplete
+import Prophet58.RegretComplete
 import Prophet58.MomentComplete
 import Prophet58.AffineComplete
 import Prophet58.HeatComplete
@@ -78,6 +79,9 @@ Formal components of the adjacent comparison.
 * 'IID.coin_bound' gives an adjacent decrease for a large selection
   budget via a finite real-rooted polynomial comparison.
   'IID.coin_seeded' allows any independent private seed.
+* 'IID.difference_minimum' gives the sharp comparison of bounded
+  rewards as the least possible excess of a virtual policy.
+  'IID.difference_seeded' treats the independent seed model.
 * 'IID.moment_loss' and 'IID.moment_seeded' give a strict loss
   bound when both budgets are at least four. 'IID.dual_every_law'
   proves the shared correction with the same tree for all laws.
