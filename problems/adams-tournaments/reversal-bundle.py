@@ -296,6 +296,60 @@ conditions on the exterior, are in the article.
                 "score-basin-harden-all.txt", "score-basin-W.cpp",
                 "score-basin-harden-all.cpp")
         lean = ()
+    elif base == "extreme":
+        note = """From this directory use Python 3.10 or newer with assertions,
+and a C++17 compiler with popcount and ctz builtins. With errors fatal:
+
+set -e
+for p in extreme-count extreme-control; do
+  c++ -std=c++17 -O3 -Wall -Wextra "$p.cpp" -o "$p"
+done
+./extreme-count > count.out
+diff -u extreme-count.txt count.out
+./extreme-control < count.out > control.out
+diff -u extreme-control.txt control.out
+for p in extreme-basins extreme-family; do
+  python3 -B "$p.py" > "$p.out"
+  diff -u "$p.txt" "$p.out"
+done
+
+Arc masks are outgoing, with bit j corresponding to vertex j, from zero.
+In extreme-count.txt the change is the total after one reversal minus
+the initial total. The forward path count includes the direct edge.
+The second program uses an adjoint recurrence for rooted cycles.
+The two basin tables are used by extreme-basins.py, which reads all
+labelled changes and checks every pivot and both orientations.
+To regenerate these two reference tables with __int128 support:
+
+c++ -std=c++17 -O3 score-basin-W.cpp -o b18
+./b18 > b18.out
+diff -u score-basin-W.txt b18.out
+c++ -std=c++17 -O3 score-basin-harden-all.cpp -o b27
+./b27 < score-basin-harden-check.txt > b27.out
+diff -u score-basin-harden-all.txt b27.out
+
+The longer direct check rebuilds all 551 reversed tournaments. To use
+the included direct counts without the longer run, omit the first
+three commands. The last two still compare every entry and audit
+both marked sets, the two extensions, primeness and connectivity.
+
+c++ -std=c++17 -O3 -Wall -Wextra extreme-direct.cpp -o direct
+./direct < extreme-count.txt > direct.out
+diff -u extreme-direct.txt direct.out
+python3 -B extreme-audit.py > audit.out
+diff -u extreme-audit.txt audit.out
+
+The family tests cover the structure and the integer actions of S
+and its square. They do not certify signs for any specific order of
+the asymptotic construction. See the article for the analytic inputs.
+"""
+        data = ("extreme-count.cpp", "extreme-count.txt", "extreme-control.cpp",
+                "extreme-control.txt", "extreme-family.py", "extreme-family.txt",
+                "extreme-direct.cpp", "extreme-direct.txt", "extreme-audit.py", "extreme-audit.txt",
+                "extreme-basins.py", "extreme-basins.txt", "separator-side-check.py",
+                "score-basin-W.cpp", "score-basin-W.txt", "score-basin-harden-all.cpp",
+                "score-basin-harden-all.txt", "score-basin-harden-check.txt")
+        lean = ()
     else:
         raise ValueError(base)
     files["anc/README.txt"] = note.encode()
@@ -321,7 +375,7 @@ def archive(files):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("paper", choices=["components", "score-gaps", "gap-pair", "span", "thirteen", "sparse", "terminal-cuts"])
+    parser.add_argument("paper", choices=["components", "score-gaps", "gap-pair", "span", "thirteen", "sparse", "terminal-cuts", "extreme"])
     parser.add_argument("--work", type=Path, default=ROOT/".build")
     args = parser.parse_args()
     base = args.paper

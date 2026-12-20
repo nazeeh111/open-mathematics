@@ -20,6 +20,14 @@ The [separator tests](basin-cuts.md) give six reversals that each strictly decre
 
 Every cut with both shores of size at least three in a strong counterexample must have at least eight arcs in each direction. Every nonempty set of up to seven vertices must have at least four external in-neighbors and four external out-neighbors. Thus a three-vertex separator leaves first and last strong components of size at least eight each. The proof checks [3,024 terminal tournaments](terminal-cuts.txt) and [10,746,970 one-sided configurations](separator-side.txt). In the [order-18 example](terminal-basins.txt), the induced terminals give the wrong sign for the whole cut until exterior paths are counted.
 
+## When both extreme scores fail
+
+[Paper](extreme.pdf) · [LaTeX](extreme.tex) · [Source and checks](extreme-arxiv.tar.gz) · [Verification](extreme.md)
+
+A vertex is stable when no incident reversal strictly decreases the total. For sufficiently large $n$ and $256\le D\le\epsilon n$, the maximum number of stable vertices in prime tournaments of order $n$ and score range at most $D$ lies between $(D-11)/4$ and $1+\lfloor D/2\rfloor$. The lower examples are self-converse. All incident reversals at the unique least and greatest scorers strictly increase every upper tail.
+
+The [same strong prime tournament of order nineteen](extreme-count.txt) violates both [marked-path hypotheses](https://github.com/lefttosolve2/open-math-agents/pull/326220/files) with different seven-vertex markings. The base and both extensions have decreasing arcs. A [direct recount](extreme-direct.txt) checks all 551 reversals. The [two basin checks](extreme-basins.txt) give no stable vertex.
+
 ## A choice at order thirteen
 
 [Paper](thirteen.pdf) · [LaTeX](thirteen.tex) · [Source and checks](thirteen-arxiv.tar.gz) · [Census and verification](thirteen.md)
