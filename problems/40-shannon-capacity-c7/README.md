@@ -1,13 +1,26 @@
 # Shannon capacity of the seven-cycle
 
-**Lower bound.** There is an explicit independent set, a code of size [M](data/verified.json) in 700 coordinates with
+**Investigation paused on 20 December 2026.** The [new paper](https://github.com/nazeeh111/open-mathematics/blob/80a9bf59750a694337c95bc579e6775626cd42fc/problems/40-shannon-capacity-c7/matching/main.pdf) proves
+```math
+3.258852129545237 < \Theta(C_7) \le \frac{7\cos(\pi/7)}{1+\cos(\pi/7)}.
+```
+
+[LaTeX, data and checks](https://github.com/nazeeh111/open-mathematics/blob/80a9bf59750a694337c95bc579e6775626cd42fc/problems/40-shannon-capacity-c7/matching/arxiv.tar.gz) · [Research revision](https://github.com/nazeeh111/open-mathematics/tree/80a9bf59750a694337c95bc579e6775626cd42fc/problems/40-shannon-capacity-c7/) · [Status and obstacles](https://github.com/nazeeh111/open-mathematics/blob/80a9bf59750a694337c95bc579e6775626cd42fc/problems/40-shannon-capacity-c7/PAUSED.md) · [Lean coverage](https://github.com/nazeeh111/open-mathematics/blob/80a9bf59750a694337c95bc579e6775626cd42fc/problems/40-shannon-capacity-c7/lean/Matching.md#four-phases) · [Contributions](https://github.com/nazeeh111/open-mathematics/blob/80a9bf59750a694337c95bc579e6775626cd42fc/problems/40-shannon-capacity-c7/matching/NOTICE.md)
+
+Theorem 15.1 keeps the earlier menus and coordinates the two sides of each copy with a choice among four phases. The [verification](https://github.com/nazeeh111/open-mathematics/blob/80a9bf59750a694337c95bc579e6775626cd42fc/problems/40-shannon-capacity-c7/matching/README.md#four-phases) includes a traversal of 39,837,111 alternatives and a [separate reconstruction](https://github.com/nazeeh111/open-mathematics/blob/80a9bf59750a694337c95bc579e6775626cd42fc/problems/40-shannon-capacity-c7/audit/four_phases.py) of all 800 retained masses and 70,400 demands. The exact capacity is open. The interval up to Lovász’s bound has width below $0.058815077848858392733208298072381372$.
+
+Nazeeh Abdul-Hadi’s construction builds on Mira’s marked codes and Rethna Pulikkoonattu’s product refinement. OpenAI Codex assisted with the mathematics, search, verification and writing. The linked preprint received a separate internal Codex review. Its local geometry and counting hypotheses have a written proof. External peer review and an end-to-end Lean proof of the new threshold remain open.
+
+## Earlier 700-coordinate certificate
+
+The files in this directory preserve the earlier construction. The links above point to the later research revision. There is an explicit independent set, a code of size [M](data/verified.json) in 700 coordinates with
 
 ```math
 3.258840828519472217045278549235
 < M^{1/700} < 3.258840828519472217045278549236.
 ```
 
-The Shannon capacity of C₇ remains open, and the construction builds on earlier collaborative work credited in the repository. The Lean development does not yet discharge all numerical hypotheses. Both powers have dimension 700. The two exact counts satisfy $M^{700}>K^{700}$. The second decimal bounds this particular code. The all-powers ceiling is still [Lovász's](https://doi.org/10.1109/TIT.1979.1055985) $7\cos(\pi/7)/(1+\cos(\pi/7))$. The remaining interval has width between $0.058826378874623175687929748836812844$ and $0.058826378874623175687929748836812846$. The capacity remains open.
+The decimal interval here bounds this particular code. Its two exact counts at dimension 700 are compared below. The earlier construction builds on the collaborative work credited in this directory. The original Lean development here leaves numerical hypotheses to be checked separately.
 
 [Lower-bound paper](paper/main.pdf) · [LaTeX](paper/main.tex) · [Tables](paper/numbers.tex) · [Source archive with the certificate](paper/arxiv.tar.gz)
 
