@@ -115,3 +115,12 @@ The build sandbox kept an empty temporary directory. The verifier checked that a
 ## Manuscript
 
 From the `paper` folder run `tectonic main.tex` with a standard LaTeX bundle (or `pdflatex -halt-on-error main.tex` twice with TeX Live). References are embedded in the [LaTeX source](paper/main.tex). The supplied PDF is the compiled manuscript. The repository release is an unrefereed preprint.
+
+## Publication record
+
+The direct Lean sources and the transcript are unchanged from [the proof commit](https://github.com/nazeeh111/open-mathematics/commit/993f1253fe8b7e8a3e478300c5d04058e51efe1f). The preprint edition includes the following paragraph immediately before the bibliography. It records the research tools used to produce this work.
+
+~~~tex
+\paragraph{Research tools.}
+OpenAI Codex assisted in deriving the direct argument, developing the Lean proofs, testing the construction and preparing this manuscript.
+~~~
