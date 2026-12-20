@@ -154,3 +154,7 @@ In a fresh directory with the pinned mathlib library path, compile `Meeting`, `R
 ## Maximal orders under increasing injections
 
 [IdealInjection](IdealInjection.lean), [CutRigidity](CutRigidity.lean) and [SwapSeparation](SwapSeparation.lean) prove a rigidity criterion for maps of ideal orders, ending with `IrvingLeather.Maximal.Word.rigid_target`. The [proof scope and reproduction commands](../embeddings-verify.md#lean-4) specify the conditions on a nonreturning word of swaps and its full antichains. The examples, asymptotic estimates and correspondence from stable profiles to ideal orders use the written proof.
+
+## Groups of eight
+
+[GroupThreshold](GroupThreshold.lean) derives the threshold equalities, invariance under the paired group changes and the one-step propagation from the strict blocking-pair predicate. [GroupCell](GroupCell.lean), [GroupRow](GroupRow.lean), [GroupColumn](GroupColumn.lean), [GroupMarked](GroupMarked.lean), [GroupOne](GroupOne.lean) and [GroupProduct](GroupProduct.lean) prove the scalar, row, column, product and overlap comparisons under the indicated numerical hypotheses. [GroupPacking](GroupPacking.lean) proves the disjoint replacement inequality at a fixed marking. The [build order and scope](../groups-verify.md#lean-4) distinguish the profile-level statements from numerical implications. The complete extremal theorem, including the use of the external computations, remains a written proof.
