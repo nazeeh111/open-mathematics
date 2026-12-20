@@ -1,25 +1,9 @@
-# Manuscript source and checked PDF
+# Three classical messages suffice
 
-`main.tex` is a standalone LaTeX source, including the bibliography and all proof sections. `main.pdf` is its compiled 11-page version. No external TeX inputs, bibliography database, shell escape, or generated mathematical data are needed to compile it.
+[The paper](main.pdf) gives a direct construction with either party initiating, at most three classical messages, one copy and no extra shared entanglement. The final receiver learns the label. One further announcement suffices to inform the other party.
 
-From this directory:
+The [source archive](paper-source.tar.gz) contains the standalone [LaTeX source](main.tex) with its bibliography. From this directory, or after extracting the archive, run `tectonic main.tex`, or use `pdflatex -halt-on-error main.tex` twice. The standard `article` class and the `geometry`, `amsmath`, `amssymb`, `amsthm` and `hyperref` packages suffice. The paper requires no generated data, external figures, shell escape or bibliography database.
 
-```sh
-tectonic --keep-logs main.tex
-```
+The archive also includes 16 Python files in `anc/`. After extraction, follow `anc/README.txt` for the exact calculations and the numerical regression tests. The exact example checks use the standard library. The floating-point tests also require NumPy.
 
-The standard `article`, `geometry`, `amsmath`, `amssymb`, `amsthm`, and `hyperref` packages are used. Ordinary LaTeX installations can also compile the source with `pdflatex` twice.
-
-The theorem gives at most three classical messages for one party to learn the label; reporting the final label to the other party costs at most one further message. It concerns one copy of three orthogonal maximally entangled states on two ququarts and no extra shared entanglement. The manuscript makes no universal three-message lower-bound claim.
-
-## Verification on December 3, 2026
-
-- Tectonic compiled the final source with no warnings, undefined references, or overfull/underfull boxes.
-- All eleven rendered PDF pages were visually inspected, including the long score identities, density specialization, provenance statement, and references. Title and author PDF metadata were checked.
-- `python3 ../check_node_traces.py` passed the exact rational checks for all three simple relative spectra and both required nonzero skew compressions.
-- `../replay_node_protocol.py`, run with NumPy, replayed eight communication transcripts. Its maximum absolute probability error was `1.22e-15`; this is a numerical cross-check, not an exact proof premise.
-- The paper names [NodeWinding](../lean/mathlib/NodeWinding.lean), [NodeScore](../lean/mathlib/NodeScore.lean), [SpinCrossing](../lean/mathlib/SpinCrossing.lean), and [SpinSchur](../lean/mathlib/SpinSchur.lean) for selected algebraic identities. [ClosedSuccess](../lean/mathlib/ClosedSuccess.lean) formalizes compact-parameter exact-success closedness and its dense-to-all implication. [QuquartTree](../lean/mathlib/QuquartTree.lean) formalizes the concrete four-dimensional Kraus tree with message arities 4/2/2 and terminal three-label readout: entry boundedness, compactness, exact-success closedness in either initiating direction, and extension from a dense successful family. Both new modules passed the pinned Lean checks with only standard mathlib axioms. The geometric constructions and dense-family coverage/success remain written proofs; the entire theorem is not claimed to be formalized.
-
-Primary pages for Nathanson, Xiong et al. (April 2026 revision), Lim, Walgate et al., and Donaldson's lecture notes were consulted for the reference scopes.
-
-This is a manuscript artifact for human review and adoption. It has not been submitted to arXiv or a journal, and no peer review is claimed.
+The [verification guide](../verification.md) describes the [formal proof](../lean/mathlib/AcceptanceDirect.lean), its kernel replay, the exact endpoint example and a numerical protocol constructor for general input. The manuscript is an unrefereed preprint.
