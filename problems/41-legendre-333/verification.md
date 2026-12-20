@@ -99,6 +99,7 @@ mixed and skew tests automatically request the catalogue.
 | `--one-sign` | Regenerate the 29 short words and compare both sign programs on all 202 blocks of supplied projection tuples |
 | `--one-affine` | Recover the cases with different centers from the length-37 catalogue and rerun all 16 mixed projection searches |
 | `--one-moving` | Reconstruct the 4,691 additional projection records, including all retained valuation choices |
+| `--one-primitive` | Include `--one-divisors` and test every assignment requiring further primitive ideal comparisons |
 | `--one-divisors` | Reconstruct every surviving sign label and prove the asserted prime factorizations and local tests |
 | `--lag-reflections` | Rebuild both lists and joins for additional lag reflections under a common order-three action, including the earlier tests on which the cover depends |
 | `--orthogonal`, `--extra` | The reflection on the coordinate modulo nine paired with order three, with `--extra` including the first calculation |
@@ -512,3 +513,23 @@ the locations, the possible variations after the rank test and the
 last test used on each control. The [extra vectors](evidence/one-vectors-high.json)
 supply 22 more residue certificates. These individual checks do
 not establish coverage of the 228,960 assignments.
+
+## Closing the order-six case on one sign word
+
+The [primitive calculation](code/one_primitive.py) continues with
+each of the 228,960 labels that pass the divisor tests without an
+immediate decision. The cubic equations force invariance on 209,672.
+The remaining 19,288 require testing the differences of valuations
+or treating an exceptional prime. The [ledger](evidence/one-primitive.json)
+gives counts, the prime shapes by list, and hashes including projection
+index, trit code, tests applied and prime shapes. The default verification
+checks these totals and the selected controls. Use `--one-primitive`
+to reconstruct the lists and verify the hashes. The replay includes
+all sign phases from the prescribed inputs and uses PARI as above.
+Run `--one-affine`, `--one-moving` and `--one-sign` for the
+input generation and the independent comparison of sign lists.
+
+This excludes a full sign solution with 260 and an order-three
+multiplier on one word, even when the partner has no multiplier.
+The Klein four group on one word with a trivial partner group
+remains a possibility.

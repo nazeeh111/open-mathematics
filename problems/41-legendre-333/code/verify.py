@@ -314,6 +314,8 @@ def verify():
     one_screen.verify()
     import one_divisors
     one_divisors.verify()
+    import one_primitive
+    one_primitive.verify()
     import transcript_controls,columns
     transcript_controls.verify()
     columns.verify()

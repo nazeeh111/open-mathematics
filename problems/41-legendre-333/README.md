@@ -19,8 +19,11 @@ leave this question open.
 
 A unit $u$ is a multiplier of $a$ if $i\mapsto ui+c$ preserves $a$ for
 some $c$. For a common multiplier the rows may use different translations.
-Let $G_a,G_b$ denote the two groups. **Each has order at most six**,
-with no hypothesis on the other. Even at length 111 one projected word
+Let $G_a,G_b$ denote the two groups. **Each has order at most four**
+and every element has order at most three, with no hypothesis on the
+other word. The [primitive ideal calculation](paper/one-primitive.tex)
+excludes the remaining elements of order six. Equality at four would
+require $\{1,73,260,332\}$ on one word and the trivial group on its partner. Even at length 111 one projected word
 cannot have a multiplier of order four or nine. This latter statement
 concerns individual elements. An order-four subgroup can instead have
 three involutions.
