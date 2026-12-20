@@ -120,7 +120,7 @@ def entries(which):
             "All mathematical data are included as text. See NOTICE.md for provenance.\n").encode()
     if which == 'matching':
         for name in ['geometry.tex','construction.tex','count.tex','arrays.tex',
-                     'integer.tex','reassign.tex','quartets.tex','refinement.tex','coupled.tex','partition.tex','recombined.tex','references.tex']:
+                     'integer.tex','reassign.tex','quartets.tex','refinement.tex','coupled.tex','partition.tex','recombined.tex','biased.tex','profiles.tex','references.tex']:
             yield name,(target/name).read_bytes()
         for name in ['check.py','plan.json','totals.json','slots.py','slots.json',
                      'slots-plan.json','slots-totals.json','labels.py',
@@ -143,7 +143,8 @@ def entries(which):
                      'shared-plan.json','shared-cuts.json','shared-totals.json',
                      'phased-plan.json','phased-cuts.json','phased-totals.json',
                      'augmented-plan.json','augmented-cuts.json','augmented-totals.json',
-                     'recombined-plan.json','recombined-cuts.json','recombined-totals.json']:
+                     'recombined-plan.json','recombined-cuts.json','recombined-totals.json',
+                     'biased-plan.json','biased-cuts.json','biased-totals.json']:
             yield 'anc/matching/'+name,(target/name).read_bytes()
         for name in ['program.py','raw.py','geometry.py','weights.py','groups.py',
                      'flow.py','grid.py','backwards.py','comparisons.json','NOTICE.md']:
@@ -161,7 +162,8 @@ def entries(which):
                      'audit/couplings.py','audit/paired.py','audit/paired_examples.py',
                      'audit/reassignments.py','audit/group_order.py',
                      'audit/partition.py','audit/multiplicity.py','data/earlier-powers.json',
-                     'audit/phase_examples.py','audit/pulikkoonattu.py',
+                     'audit/phase_examples.py','audit/pulikkoonattu.py','audit/product_examples.py',
+                     'audit/table_examples.py',
                      'fetch.py','sources.json',
                      'audit/allpairs.c']:
             body=(ROOT/name).read_bytes()
@@ -178,7 +180,14 @@ def entries(which):
         yield 'anc/README.txt',(
             "The local tests use Python 3.11 or later. Some older tests need a C11 compiler.\n"
             "Run the following commands in this directory.\n\n"
-            "For the strongest bound in Theorem 12.1 use the first three commands.\n"
+            "For the strongest bound in Theorem 13.1 use the first three commands.\n"
+            "python3 -IB matching/partition.py --biased --derive\n"
+            "python3 -IB audit/multiplicity.py --biased\n"
+            "python3 -IB audit/partition.py --biased\n\n"
+            "The last command accepts --checkpoint biased.state to resume a local run.\n"
+            "For small checks of phases, table support and prices in Sections 13 and 14 use\n"
+            "python3 -IB audit/table_examples.py\n\n"
+            "For the recombined products of Theorem 12.1 use the next three commands.\n"
             "python3 -IB matching/partition.py --recombined --derive\n"
             "python3 -IB audit/partition.py --recombined\n"
             "python3 -IB audit/multiplicity.py --recombined\n\n"
@@ -189,7 +198,8 @@ def entries(which):
             "For the optional external comparisons in Section 12, use Python 3.11 or later,\n"
             "a C11 compiler and the four pinned JSON inputs. Only --fetch needs a network.\n"
             "python3 -IB audit/pulikkoonattu.py rp-data --fetch\n\n"
-            "For two small examples with an explicit decoder run the following command.\n"
+            "For checks of explicit products and continuations run these commands.\n"
+            "python3 -IB audit/product_examples.py\n"
             "python3 -IB audit/phase_examples.py\n\n"
             "For Theorem 11.7 (one bit per copy) run the next three commands.\n"
             "python3 -IB matching/partition.py --phased --derive\n"
@@ -277,7 +287,7 @@ def entries(which):
             "python3 -IB audit/paired_examples.py\n"
             "python3 -IB audit/reassignments.py\n"
             "python3 -IB audit/group_order.py\n\n"
-            "Section 12 alone needs Git and internet access on the first run.\n"
+            "Fetching data for the comparisons in Section 15 requires Git and internet access.\n"
             "The pinned inputs for the three external comparisons are downloaded separately.\n"
             "Omit --fetch on later runs. No external verifier is executed.\n"
             "python3 -IB audit/december.py competitors --fetch\n\n"
