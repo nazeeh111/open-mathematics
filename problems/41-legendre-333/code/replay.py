@@ -54,7 +54,7 @@ class Replay:
         args=[self.cxx,'-std=c++17','-O3','-Wall','-Wextra','-Wpedantic']
         version=subprocess.check_output([self.cxx,'--version'])
         inputs=cpp.read_bytes()
-        for name in ('trits.hpp','sextic.hpp','ortho.hpp','audit_arith.hpp','audit_six.hpp'):
+        for name in ('trits.hpp','sextic.hpp','ortho.hpp','audit_arith.hpp','audit_six.hpp','rank_even.hpp','even_ball.hpp'):
             if ('"'+name+'"').encode() in inputs:
                 inputs+=(CODE/name).read_bytes()
         key=sha256(inputs+str(args).encode()+version).hexdigest()[:20]
@@ -200,7 +200,7 @@ def main():
     p.add_argument('--cache',type=Path,default=ROOT/'.replay'/'exact')
     p.add_argument('--workers',type=int,default=1,
                    help='concurrent ranges in the different-action test')
-    selections=('proof','catalog','descent','closest','paley','lifts','masks','core','phases','inversion','powers','even-powers','cross-powers','quad111','quad333','six-lifts','rank-three','columns','distinct','orthogonal','extra','choices','skew','traces','circle','trace-colors','rotation','inverted','profiles','quartic','three-partner','correlations','erased-three','transfer','all')
+    selections=('proof','catalog','descent','closest','paley','lifts','masks','core','phases','inversion','inversion-more','powers','even-powers','cross-powers','quad111','quad333','diagonal','four-orbits','quartic-power','six-lifts','mixed-ten','rank-three','rank-even','columns','ternary','five','column-phases','distinct','orthogonal','extra','choices','skew','traces','circle','conics','split-characters','trace-colors','rotation','inverted','profiles','quartic','three-partner','correlations','erased-three','transfer','all')
     for name in selections:
         p.add_argument('--'+name,action='store_true')
     args=p.parse_args()
@@ -227,11 +227,14 @@ def main():
     if args.traces or args.all:
         import traces
         traces.replay(state)
+        import trace_audit
+        trace_audit.replay(state)
     if args.rank_three or args.all:
         import rank_three
         rank_three.verify(state)
-        import trace_audit
-        trace_audit.replay(state)
+    if args.rank_even or args.all:
+        import rank_even
+        rank_even.verify(state)
     if args.rotation or args.all:
         import rotation
         rotation.replay(state)
@@ -239,6 +242,12 @@ def main():
         import circle,check_circle
         check_circle.verify()
         circle.replay(state)
+    if args.conics or args.all:
+        import conics
+        conics.verify(state)
+    if args.split_characters or args.all:
+        import split_characters
+        split_characters.verify(state)
     if args.trace_colors or args.all:
         import linear_trace,check_trace_color
         linear_trace.replay(state)
@@ -300,6 +309,9 @@ def main():
     if args.inversion or args.all:
         import inversion
         inversion.replay(state)
+    if args.inversion_more or args.all:
+        import inversion_more
+        inversion_more.verify(state)
     if args.powers or args.all:
         import power
         power.replay(state)
@@ -315,13 +327,36 @@ def main():
     if args.quad333 or args.all:
         import quad333
         quad333.verify(state)
+    if args.diagonal or args.all:
+        import diagonal
+        diagonal.verify(state)
+    if args.four_orbits or args.all:
+        import check_four_orbits
+        check_four_orbits.replay(state)
+    if args.quartic_power or args.all:
+        import check_quartic_power
+        check_quartic_power.run()
     if args.six_lifts or args.all:
         import six_lifts
         six_lifts.verify()
         six_lifts.replay(state)
+    if args.mixed_ten or args.all:
+        import mixed_ten
+        mixed_ten.verify()
+        mixed_ten.replay(state)
     if args.columns or args.all:
         import columns
         columns.replay(state)
+    if args.ternary or args.all:
+        import ternary,unitary_counts
+        ternary.verify(state)
+        unitary_counts.verify(state)
+    if args.five or args.all:
+        import residue_five
+        residue_five.verify(state)
+    if args.column_phases or args.all:
+        import column_phases
+        column_phases.verify(state)
     if args.closest or args.all:
         state.python('closest',EVIDENCE/'separation.json',expected='closest.txt',
                      inputs=[EVIDENCE/'separation.json'])

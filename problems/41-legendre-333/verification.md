@@ -77,6 +77,7 @@ mixed and skew tests automatically request the catalogue.
 | Switch | Calculation |
 |---|---|
 | `--proof` | Published subgroups, compression counts, coordinate reflections, order-nine descent, joins and the large individual group screens |
+| `--five` | Regenerate both six-list searches, compare every mask and run both joins for the five-residue exclusion |
 | `--catalog` | Centering checks, profiles at nine, all 13 energy splits for two order-three words at 37 and the order-six subset |
 | `--closest` | Independent distance check by enumerating vectors in the prescribed lattice cosets |
 | `--descent` | One order-six symmetry at 111, mixed norm character tests and the reflection descent |
@@ -361,3 +362,7 @@ pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error paper.tex
 
 The bibliography is in the TeX sources. No shell commands are invoked
 by the paper. The TeX build does not need the computations or Lean.
+
+## Five nonzero residues
+
+The short checker in [residue_five.py](code/residue_five.py) verifies the support reduction, the 192 interval sizes and samples, including the integer Fourier bound. The data include SHA-256 digests of both mask lists in each interval and the two join reports. A full run with the selector above regenerates the two sets of lists, verifies the digests, compares the sorted masks without repetitions and checks both joins. The list files take about 2.5 GB during a full replay. The short checker does not regenerate them.

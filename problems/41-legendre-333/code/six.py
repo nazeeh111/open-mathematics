@@ -1,5 +1,5 @@
 """All normalized order-six invariant projected pairs of length 111."""
-from itertools import product
+from itertools import product,permutations
 from collections import defaultdict
 from lift import check, project, wide
 from pathlib import Path
@@ -65,6 +65,30 @@ def catalog():
     assert sum(map(len,first.values()))==count==26511
     assert (len(first),len(profiles),raw,len(solutions))==(26448,26439,27,9)
     return sorted(solutions)
+
+
+def labelled(cases):
+    """Restore one fixed ordering of the two character margins."""
+    result=set()
+    expected=[1]+[3 if pow(j,18,37)==1 else -3 for j in range(1,37)]
+    weights={}
+    def options(q):
+        for p in permutations(range(3)):
+            x=tuple(q[INDEX[j%37]][p[j%3]] for j in range(111))
+            if x not in weights:
+                weights[x]=tuple(sum(x[j]*x[j-d] for j in range(111))for d in range(56))
+            yield x
+    other=[1]+[-u for u in expected[1:]]
+    for a,b in cases:
+        for j in range(6):
+            x,y=rotate(a,j),rotate(b,j)
+            if j%2:x,y=y,x
+            for w,v in product(options(x),options(y)):
+                assert project(w,37)==expected and project(v,37)==other
+                assert all(c+d==668*(k==0)-6 for k,(c,d) in enumerate(zip(weights[w],weights[v])))
+                result.add((w,v))
+    assert len(result)==1944
+    print('Ordered H6 projections for fixed character margins',len(result))
 
 
 if __name__=="__main__":

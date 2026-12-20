@@ -167,6 +167,7 @@ def counts():
     demand(sum(int(v.split()[-3]) for v in lines)==1777795)
     demand(sum(int(v.split()[-1]) for v in lines)==85285434)
     demand(json.loads(json.dumps(six.catalog()))==record('six.json'))
+    six.labelled(record('six.json'))
     print("length 37 under H3: totals agree for all 13 splits")
     print("length 111 under H6: nine classes recomputed")
 
@@ -234,6 +235,8 @@ def verify():
     inventory=census.verify(census.read())
     import inversion,power
     inversion.verify(inventory)
+    import inversion_more
+    inversion_more.verify()
     import quartic,quartic_last
     quartic.verify()
     import check_quartic_last
@@ -273,10 +276,27 @@ def verify():
     check_rational.verify()
     import quad111
     quad111.verify()
+    import sharp
+    sharp.verify()
+    cf=re.findall(r"\\texttt\{([0-3]{37})\}",paper_source('sharp.tex'))
+    expected=[''.join(str((x+3)//2)for x in w)for w in sharp.example()]
+    demand(cf==[a[i:i+37]for a in expected for i in range(0,111,37)],
+           "printed length-111 cubic example")
+    demand(str(sharp.MINIMUM) in paper_source('sharp.tex'),"printed cubic lift bound")
     import quad333
     quad333.verify()
+    import diagonal,pure_37,pure_nine
+    diagonal.verify()
+    pure_37.verify()
+    pure_nine.verify()
+    import check_four_orbits
+    check_four_orbits.verify()
+    import quartic_power
+    quartic_power.verify()
     import six_lifts
     six_lifts.verify()
+    import mixed_ten
+    mixed_ten.verify()
     import distinct
     distinct.verify()
     import orthogonal
@@ -286,6 +306,14 @@ def verify():
     import transcript_controls,columns
     transcript_controls.verify()
     columns.verify()
+    import ternary,unitary_counts,weight_classes
+    ternary.verify()
+    unitary_counts.verify()
+    weight_classes.verify()
+    import residue_five
+    residue_five.verify()
+    import column_phases
+    column_phases.verify()
     import residue
     residue.verify()
     import choices
@@ -306,8 +334,14 @@ def verify():
     traces.verify()
     import rank_three
     rank_three.verify()
+    import rank_even
+    rank_even.verify()
     import circle
     circle.verify()
+    import conics
+    conics.verify()
+    import split_characters
+    split_characters.verify()
     import linear_trace
     linear_trace.verify()
     demand(proper.ordinary(inventory)==(292999458020289012418441392,

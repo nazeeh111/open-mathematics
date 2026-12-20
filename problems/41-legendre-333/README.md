@@ -41,6 +41,16 @@ actions checks the lifts of all 945 surviving projected pairs.
 
 Several conclusions hold even when both groups are trivial.
 
+- The squared Fourier magnitudes at primitive characters of orders
+  333 and 111 have degrees at least **six** and **three** over
+  the rationals. The [length-111 example](paper/sharp.tex) attains the
+  second bound for the projected problem.
+- Across both length-37 margins, either exactly two entries or at least
+  eight are nonzero modulo three. At two there are
+  [two possible classes](paper/ternary.tex). The
+  [exclusion of five](paper/residue-five.tex) compares 18,020,625,810
+  individual rows in six lists before the Fourier test.
+
 - The Hamming distance in either orientation and every relative shift
   lies between **8 and 326**. Neither Fourier coefficient vanishes
   at a nonprincipal character. A rational multiple of $\pi$ as the
@@ -187,7 +197,7 @@ The [references and acknowledgments](paper/references.tex) distinguish
 prior mathematical results and searches, including the contributors to
 the original multiplier exclusions.
 
-This is a partial preprint. This research checkpoint contains the manuscript sources,
-proofs, code and data. Integration and checks are continuing. The proof of the individual group
+This research checkpoint includes the manuscript sources, proofs, code and data.
+Integration and checks are continuing. The proof of the individual group
 bound uses mathematical arguments and finite computations beyond the
 [formalized subset](lean/README.md).
