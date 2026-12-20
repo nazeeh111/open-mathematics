@@ -97,6 +97,7 @@ mixed and skew tests automatically request the catalogue.
 | `--distinct` | Different order-three groups, projection join and two sign-lift calculations |
 | `--one-sign` | Regenerate the 29 short words and compare both sign programs on all 202 blocks of supplied projection tuples |
 | `--one-affine` | Recover the cases with different centers from the length-37 catalogue and rerun all 16 mixed projection searches |
+| `--one-moving` | Reconstruct the 4,691 additional projection records, including all retained valuation choices |
 | `--lag-reflections` | Rebuild both lists and joins for additional lag reflections under a common order-three action, including the earlier tests on which the cover depends |
 | `--orthogonal`, `--extra` | The reflection on the coordinate modulo nine paired with order three, with `--extra` including the first calculation |
 | `--skew`, `--choices` | Skew words and the supplementary small-pattern tests |
@@ -426,4 +427,16 @@ exceptions and checks the final relative orientations, including
 translations of the margin. The full alignment replay also recovers
 the four constant-residue pairs from the length-37 lists and rebuilds
 the mixed solutions by elimination on the twelve noncentral slots.
-Neither check by itself proves that the projection table is complete.
+The [moving-ideal calculation](code/one_screen.py) covers the remaining
+case. The default check tests the 5,557 period certificates, 2,405
+additional vectors, active residue comparisons and the two characters
+on the 4,691 final entries. The full replay uses the length-37
+catalogue and the first-side sieve of `--three-partner`. It recomputes
+the mixed targets, residue symbols, orientation choices and comparisons
+at the two places above three. In particular it evaluates both kinds
+of primes congruent to 1 modulo 37 together, keeping the factor of
+two at those congruent to 2 modulo 3. The preliminary flag for that
+coordinate is ignored in mixed cases. Reopening 26,578 preliminary
+negatives changed 62 intermediate records and left the final alternatives
+unchanged. Use [the stage counts and hashes](evidence/one-moving.json)
+to compare a fresh run.

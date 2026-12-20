@@ -310,6 +310,8 @@ def verify():
     import one_cases,one_affine
     one_cases.verify()
     one_affine.verify()
+    import one_screen
+    one_screen.verify()
     import transcript_controls,columns
     transcript_controls.verify()
     columns.verify()
