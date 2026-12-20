@@ -87,13 +87,30 @@ TARGETS = {
         "Quartic.System.nestedSplit",
         "Quartic.System.nestedWeighted",
         "Quartic.System.nestedOrdinary"
+    ],
+    "EvenGirth": [
+        "Boundary.EvenGirth.maximal",
+        "Boundary.EvenGirth.parity",
+        "Boundary.EvenGirth.saturation",
+        "Boundary.EvenGirth.shape",
+        "Boundary.EvenGirth.sixCases",
+        "Boundary.EvenGirth.oneCentre",
+        "Boundary.EvenGirth.noWaste",
+        "Boundary.EvenGirth.smallRegion",
+        "Boundary.EvenGirth.contactBound",
+        "Boundary.EvenGirth.sumBound",
+        "Boundary.EvenGirth.exposed",
+        "Boundary.EvenGirth.finalCut",
+        "Boundary.EvenGirth.twoBound",
+        "Boundary.EvenGirth.shortcut",
+        "Boundary.EvenGirth.residual"
     ]
 }
 
 
 def audit(build, modules):
     build = Path(build).resolve(strict=True)
-    names = re.findall(r"^#print axioms (\S+)$", "\n".join((HERE/p).read_text() for p in ("Inspect.lean",)), re.M)
+    names = re.findall(r"^#print axioms (\S+)$", "\n".join((HERE/p).read_text() for p in ("Inspect.lean", "GirthAudit.lean")), re.M)
     if len(names) != len(set(names)) or sorted(names) != sorted(k for v in TARGETS.values() for k in v):
         raise ValueError("unexpected audit names")
     results = []

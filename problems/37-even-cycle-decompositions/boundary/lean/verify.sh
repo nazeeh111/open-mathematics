@@ -6,7 +6,7 @@ root=$(mktemp -d "$PWD/../.build/lean.XXXXXXXX")
 export LEAN_PATH="$root" LEAN_NUM_THREADS=1
 lean --version
 printf 'Output in %s\n' "$root"
-modules="Linear Cycles Duality Split Ordinary Witness Nested Charge Accounting Square Signed Incidence Inspect"
+modules="Linear Cycles Duality Split Ordinary Witness Nested Charge Accounting Square Signed Incidence Inspect EvenGirth GirthAudit"
 for m in $modules; do
   echo "compiling $m"
   dir=.
