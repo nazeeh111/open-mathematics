@@ -120,7 +120,7 @@ def entries(which):
             "All mathematical data are included as text. See NOTICE.md for provenance.\n").encode()
     if which == 'matching':
         for name in ['geometry.tex','construction.tex','count.tex','arrays.tex',
-                     'integer.tex','reassign.tex','quartets.tex','refinement.tex','coupled.tex','references.tex']:
+                     'integer.tex','reassign.tex','quartets.tex','refinement.tex','coupled.tex','partition.tex','references.tex']:
             yield name,(target/name).read_bytes()
         for name in ['check.py','plan.json','totals.json','slots.py','slots.json',
                      'slots-plan.json','slots-totals.json','labels.py',
@@ -134,7 +134,9 @@ def entries(which):
                      'leafdag.py','paired-plan.json','paired-totals.json',
                      'rebalance-plan.json','rebalance-totals.json',
                      'revised-plan.json','revised-totals.json',
-                     'offers-plan.json','offers-totals.json']:
+                     'offers-plan.json','offers-totals.json',
+                     'partition.py','partition-plan.json','partition-cuts.json','partition-totals.json',
+                     'consolidated-plan.json','consolidated-cuts.json','consolidated-totals.json']:
             yield 'anc/matching/'+name,(target/name).read_bytes()
         for name in ['program.py','raw.py','geometry.py','weights.py','groups.py',
                      'flow.py','grid.py','backwards.py','comparisons.json','NOTICE.md']:
@@ -151,10 +153,11 @@ def entries(which):
                      'audit/reconstruct.py','audit/signed.py','audit/branches.py',
                      'audit/couplings.py','audit/paired.py','audit/paired_examples.py',
                      'audit/reassignments.py','audit/group_order.py',
+                     'audit/partition.py','audit/multiplicity.py','data/earlier-powers.json',
                      'fetch.py','sources.json',
                      'audit/allpairs.c']:
             body=(ROOT/name).read_bytes()
-            if name not in ('audit/expanded.py','audit/spread.py','audit/couplings.py','audit/paired.py'):
+            if name not in ('audit/expanded.py','audit/spread.py','audit/couplings.py','audit/paired.py','audit/multiplicity.py'):
                 body=body.replace(b'ingredients.json.gz',b'ingredients.json')
             yield 'anc/'+name,body
         helpers=(ROOT/'audit/cubes.py').read_text().split('def side_books(')[0]
@@ -165,8 +168,17 @@ def entries(which):
                     yield 'anc/data/notices/'+name,notices.read(name)
         yield 'anc/matching/NOTICE.md',(target/'NOTICE.md').read_bytes()
         yield 'anc/README.txt',(
-            "The three computations use only Python 3.11 or later and a C11 compiler.\n"
+            "The local tests use Python 3.11 or later. Some older tests need a C11 compiler.\n"
             "Run the following commands in this directory.\n\n"
+            "The three checks of Theorem 11.3 (35 pools) are independent of earlier runs.\n"
+            "python3 -IB matching/partition.py --consolidated --derive\n"
+            "python3 -IB audit/partition.py --consolidated\n"
+            "python3 -IB audit/multiplicity.py --consolidated\n\n"
+            "For Theorem 11.1 (38 pools) use the following commands.\n"
+            "python3 -IB matching/partition.py --derive\n"
+            "python3 -IB audit/partition.py\n"
+            "python3 -IB audit/multiplicity.py\n\n"
+            "The following commands reproduce the earlier constructions.\n"
             "python3 -B matching/bilateral.py\n"
             "cc -O3 -std=c11 audit/allpairs.c -o allpairs\n"
             "cc -O3 -std=c11 audit/bilateral.c -o bilateral\n"
@@ -225,7 +237,7 @@ def entries(which):
             "python3 -IB audit/paired_examples.py\n"
             "python3 -IB audit/reassignments.py\n"
             "python3 -IB audit/group_order.py\n\n"
-            "Section 11 alone needs Git and internet access on the first run.\n"
+            "Section 12 alone needs Git and internet access on the first run.\n"
             "The pinned inputs for the three external comparisons are downloaded separately.\n"
             "Omit --fetch on later runs. No external verifier is executed.\n"
             "python3 -IB audit/december.py competitors --fetch\n\n"

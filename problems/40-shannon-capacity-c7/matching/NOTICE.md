@@ -20,4 +20,8 @@ A further Codex review reconstructed the weights in [Section 9](refinement.tex) 
 
 A separate Codex review independently reconstructed the data for Section 8 and contributed [a further verifier and failure tests](../audit/reconstruct.py). This program takes the earlier side-book separation as an input to its argument. The other checkers verify those comparisons.
 
+The [split pools](partition.tex) preserve the five-letter inputs, orders and grouped requests of [the preceding version](https://github.com/nazeeh111/open-mathematics/tree/ffbc04b1c67e78dae57adee7db004afead1590aa/problems/40-shannon-capacity-c7/matching). This extension assigns some positions of the same width to different pools. An integer subtraction in each of 78 classes makes the balances exact. The [direct replay](../audit/partition.py) uses the separate physical and row checks from the grouped-plan review. The [earlier counts](../data/earlier-powers.json) are due to [Ravi Tandon](https://arxiv.org/abs/2608.30273) and [L. Tang](https://github.com/gomyway/c9-shannon-c7-lower-bound-certificate/tree/b5d6c2c2c981f89f5c62f3db9d26dab045464f81).
+
+A separate Codex review of Theorem 11.1 reconstructed all the active geometry from the JSON inputs and supplied the multiplicity calculation, length residues, and tests of incorrect indexing. The [standalone checker](../audit/multiplicity.py) adapts that work for the two plans and the archive layout. Theorem 11.3 moves the requests again after dropping three pools of negligible mass. The 35-pool plan has 70 corrections, one per type.
+
 OpenAI Codex carried out search, mathematical development, computation, verification and writing. External peer review remains open.

@@ -1,0 +1,1239 @@
+#!/usr/bin/env python3
+"""Independent physical checks, multiplicity polynomials and finite tests.
+
+Adapted from the separate Codex review of the split-pool construction.
+All inputs are data files. No project Python module is imported.
+"""
+
+import argparse
+import gzip
+import json
+import math
+from pathlib import Path
+from collections import Counter, defaultdict
+from functools import cache
+from itertools import combinations, product
+from hashlib import sha256
+from fractions import Fraction
+
+if not __debug__:
+    raise RuntimeError("assertions required")
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--consolidated", action="store_true", help="check the 35-pool plan")
+args = parser.parse_args()
+second = args.consolidated
+base = Path(__file__).resolve().parents[1]
+source = base / "marks/ingredients.json"
+if source.exists():
+    db = json.loads(source.read_bytes())
+else:
+    db = json.loads(gzip.decompress(source.with_suffix(".json.gz").read_bytes()))
+stem = "consolidated" if second else "partition"
+prior = "partition" if second else "offers"
+
+
+def read(stem):
+    return json.loads((base / "matching" / f"{stem}.json").read_bytes())
+
+
+p = read(stem + "-plan")
+o = read(prior + "-plan")
+D, T, G, PROB = 10**30, p["numerator"], 10**45, 10**42
+assert T == (3258852127116 if second else 3258852126518) * 10**18
+assert T - o["numerator"] == (598 if second else 1892) * 10**18
+assert all(
+    o[k] == p[k]
+    for k in ["order", "private", "closed", "quartets", "atoms", "refinement", "couplings"]
+)
+assert p["split"] == (
+    [1, 2, 4, 4, 4, 4, 10, 11, 12, 12, 13, 14, 14, 15, 15, 15, 15]
+    if second
+    else [1, 2, 4, 4, 4, 4, 6, 8, 10, 11, 12, 12, 12, 13, 14, 14, 15, 15, 15, 15]
+)
+assert p["quartets"] == 2
+q = 18 + len(p["split"])
+for k in ("u", "x"):
+    assert len(p[k]) == 2 * q and all(type(t) is int and t > 0 for t in p[k])
+if second:
+    assert p["policies"][3] == [
+        [224316494890747 * 10**27, -1, -23],
+        [775683505109253 * 10**27, -1, -22],
+    ]
+else:
+    assert p["policies"][3] == [
+        [a * 10**27, -1, -k]
+        for k, a in enumerate((478812355053382, 247705251450546, 273482393496072), 21)
+    ]
+print(
+    "Split pools",
+    q,
+    "common orders, private trees, closed calls, quartets, atoms, refinements and grouped calls agree",
+)
+
+
+def pid(label):
+    assert type(label) is int and (1 <= label <= 18 or -q <= label <= -19)
+    return abs(label)
+
+
+def poolwidth(k):
+    return ((k if k <= 18 else p["split"][k - 19]) - 1) % 9 + 1
+
+
+def physical(word):
+    if len(word) == 1:
+        return word
+    return tuple(poolwidth(pid(e)) if e <= 18 else e for e in word)
+
+
+# Sparse polynomials. A contact state is the set of parities {0}, {1} or {0,1}
+# encoded by bits 1, 2 or 3. Every active leaf is checked to have a contact.
+one = {0: 1}
+
+
+def polyadd(*args):
+    out = defaultdict(int)
+    for a in args:
+        for d, v in a.items():
+            out[d] += v
+    return dict(out)
+
+
+def polymul(*args):
+    result = one
+    for a in args:
+        out = defaultdict(int)
+        for i, u in result.items():
+            for j, v in a.items():
+                out[i + j] += u * v
+        result = out
+    return dict(result)
+
+
+exact_weights = [D ** (5 * d) * T ** (5 * (70 - d)) for d in range(71)]
+h = [10**350]
+for _ in range(70):
+    h.append(h[-1] * D**5 // T**5)
+
+
+@cache
+def val0(poly):
+    assert all(0 <= d <= 70 and v > 0 for d, v in poly)
+    n = sum(h[d] * v for d, v in poly) * G // h[0]
+    assert n > 0
+    # Check the conservative estimate against a direct rational evaluation.
+    direct = G * sum(v * exact_weights[d] for d, v in poly) // exact_weights[0]
+    assert n <= direct
+    return n
+
+
+def val(poly):
+    return val0(tuple(sorted(poly.items())))
+
+
+def parity_mul(*args):
+    u = {(0, 1): 1}
+    for profile in args:
+        v = Counter()
+        for (d, i), a in u.items():
+            for (f, j), b in profile.items():
+                mask = 3 if 3 in (i, j) else (1 if i == j else 2)
+                v[d + f, mask] += a * b
+        u = v
+    return u
+
+
+def splitrole(profile, private=False):
+    d = defaultdict(Counter)
+    for (deg, mask), n in profile.items():
+        d[-1 if private else int(mask == 2)][deg] += n
+    return d
+
+
+# Physical comparisons via binary cube intersection. C7 arithmetic is cyclic.
+@cache
+def cube(x):
+    assert type(x) is int and 0 <= x < 7**5
+    cells = 1
+    for unit in (1, 7, 49, 343, 2401):
+        digit = (x // unit) % 7
+        cells = (cells << (unit * digit)) | (cells << (unit * ((digit + 1) % 7)))
+    return cells
+
+
+def covered(points):
+    cells = 0
+    for x in points:
+        c = cube(x)
+        assert cells & c == 0
+        cells |= c
+    assert cells.bit_count() == 32 * len(points)
+    return cells
+
+
+def moved(x):
+    a, b, c, d, e = [(x // (7**i)) % 7 for i in range(5)]
+    return a + 7 * ((2 - c) % 7) + 49 * e + 343 * b + 2401 * ((2 - d) % 7)
+
+
+raw = db["factors"]
+seed = [covered(s) for s in raw[:7]]
+assert [len(s) for s in raw[:7]] == [359, 322, 19, 26, 8, 8, 8]
+even = seed[1]
+odd = covered(raw[2] + raw[3])
+assert even & odd == 0
+
+
+def profile(points, remap=True):
+    words = [moved(x) if remap else x for x in points]
+    cover = covered(words)
+    types = Counter((1, int(bool(cube(x) & even)) + 2 * int(bool(cube(x) & odd))) for x in words)
+    assert not types[(1, 0)]
+    return cover, types
+
+
+# Only positive singleton requests 1,9,11,12,13,15 are active.
+singleton = {k: {(0,): one} for k in range(-9, 0)}
+for k in [1, 11, 12, 13, 15]:
+    width = (k - 1) % 9 + 1
+    singleton[k] = {(i,): {width: (367**width + (-1) ** i * 277**width) // 2} for i in (0, 1)}
+# Width 9 side code. Test all pairs by intersecting sets of nonseparated rows.
+calls = db["side"]["9"]
+assert len(calls) == 9786
+used = set().union(*(set(row) for row in calls))
+factors = {i: profile(raw[i]) for i in used if i != 217}
+factors[217] = ((1 << (7**5)) - 1, {(0, 3): 1})
+compat = []
+for column in zip(*calls, strict=True):
+    occurrences = defaultdict(int)
+    for idx, v in enumerate(column):
+        occurrences[v] |= 1 << idx
+    compat.append(
+        {
+            i: sum(occurrences[j] for j in occurrences if factors[i][0] & factors[j][0])
+            for i in occurrences
+        }
+    )
+assert len(compat) == 9
+side9 = Counter()
+for idx, row in enumerate(calls):
+    mask = (1 << len(calls)) - 1
+    for col, f in enumerate(row):
+        mask &= compat[col][f]
+    assert mask == 1 << idx
+    side9.update(parity_mul(*(factors[f][1] for f in row)))
+singleton[9] = {(i,): a for i, a in splitrole(side9).items()}
+print("Active side width 9 pairs", math.comb(len(calls), 2), "contact profile", dict(side9))
+
+# Build the nonprivate refinement and the private trees in one checked product graph.
+# Negative references encode free strings. The optional empty projection is never charged.
+nodes = []
+profiles = {-i: {(0, 3): 1} for i in range(1, 16)}
+widths = {-i: i for i in range(1, 16)}
+
+
+@cache
+def apart(i, j):
+    assert widths[i] == widths[j]
+    if i == j or min(i, j) < 0:
+        return False
+    u, v = nodes[i], nodes[j]
+    if widths[i] == 1:
+        return (u & v) == 0
+    if widths[u[0][0]] != widths[v[0][0]]:
+        return False
+    return all(apart(a, c) or apart(b, d) for a, b in u for c, d in v)
+
+
+def leaf(points):
+    i = len(nodes)
+    cover, counts = profile(points)
+    nodes.append(cover)
+    profiles[i] = counts
+    widths[i] = 1
+    return i
+
+
+def join(terms):
+    i = len(nodes)
+    assert terms and all(a in widths and b in widths for a, b in terms)
+    cuts = {(widths[a], widths[b]) for a, b in terms}
+    assert len(cuts) == 1
+    counts = Counter()
+    for a, b in terms:
+        counts.update(parity_mul(profiles[a], profiles[b]))
+    for (a, b), (c, d) in combinations(terms, 2):
+        assert apart(a, c) or apart(b, d)
+    nodes.append(tuple(terms))
+    profiles[i] = counts
+    widths[i] = sum(cuts.pop())
+    return i
+
+
+ref = p["refinement"]
+all_atoms = p["atoms"] | ref["additional"]
+assert not (p["atoms"].keys() & ref["additional"].keys())
+for i, node in enumerate(ref["nodes"]):
+    if isinstance(node, str):
+        assert leaf(all_atoms[node]) == i
+    else:
+        assert all(type(t) is int and -9 <= t < i for ab in node for t in ab)
+        assert join(node) == i
+books = {i: t for i, t in enumerate(ref["roots"], 1)}
+extra = "AD AF AH AN AW AX AZ BH BV DF DN DV DW DY DZ HN HY HZ NV VW VX FH HW".split()
+for k, t in books.items():
+    assert t.keys() == p["atoms"].keys() and all(widths[v] == k for v in t.values())
+    assert all(apart(t[a], t[b]) for a, b in extra)
+print("Checked refinement nodes", len(nodes), "output gates", len(books) * len(extra))
+aux = db["auxiliary"]
+assert books[1] == {k: ref["nodes"].index(k) for k in p["atoms"]}
+
+
+@cache
+def tree(expr):
+    if expr == "a":
+        return books[1]
+    if expr == "b":
+        return {a: books[1][b] for a, b in aux["flip"].items()}
+    assert expr[0] == "(" and expr[-1] == ")"
+    depth = 0
+    for i in range(1, len(expr) - 1):
+        depth += int(expr[i] == "(") - int(expr[i] == ")")
+        if depth == 0:
+            break
+    a, b = tree(expr[1 : i + 1]), tree(expr[i + 1 : -1])
+    aw = {widths[v] for v in a.values()}
+    assert len(aw) == 1
+    a = a | {"*": -aw.pop()}
+    return {key: join([(a[x], b[y]) for x, y in terms]) for key, terms in aux["binary"].items()}
+
+
+for i, expr in enumerate(p["private"], 19):
+    books[i] = tree(expr)
+    assert all(1 <= widths[v] <= 15 for v in books[i].values())
+
+
+def products_for(seq):
+    n = len(seq)
+    assert 2 <= n <= 4
+    result = set(aux["rowsets"][str(n)])
+    if n == 4:
+        result.remove("NVAB")
+        result.remove("VVNV")
+        result.update(("ZVAB", "HVFV"))
+        if seq[-1] >= 19:
+            result.remove("HADH")
+            result.remove("VADB")
+            result.add("VAD*")
+            assert len(result) == 28
+        else:
+            result.remove("NVNA")
+            result.remove("ZVVV")
+            result.update(("NVFA", "NVHV"))
+            assert len(result) == 29
+    out = []
+    for s in sorted(result):
+
+        def get(k, a):
+            if a != "*":
+                return books[k][a]
+            assert k >= 19
+            return -widths[books[k]["A"]]
+
+        out.append(tuple(get(k, a) for k, a in zip(seq, s, strict=True)))
+    return out
+
+
+physical_lists = {}
+
+
+def classes(seq):
+    if seq in physical_lists:
+        return physical_lists[seq]
+    if len(seq) == 1:
+        result = singleton[seq[0]]
+    else:
+        result = defaultdict(Counter)
+        words = products_for(seq)
+        for a, b in combinations(words, 2):
+            assert any(apart(i, j) for i, j in zip(a, b, strict=True))
+        for word in words:
+            pieces = [splitrole(profiles[node], k >= 19) for k, node in zip(seq, word, strict=True)]
+            for roles in product(*pieces):
+                result[roles].update(
+                    polymul(*(part[i] for i, part in zip(roles, pieces, strict=True)))
+                )
+    assert result and all(result.values())
+    physical_lists[seq] = result
+    return result
+
+
+# Decode the instructions at the full pool addresses. The physical map enters only classes().
+closed = {}
+for j, *lst in p["closed"]:
+    assert 0 <= j < len(lst) and all(19 <= u <= 49 for a, u in enumerate(lst) if a != j)
+    for roles, poly in classes(tuple(lst)).items():
+        assert (lst[j], roles[j]) not in closed
+        closed[lst[j], roles[j]] = poly
+assert set(closed) == set(product((2, 3), (0, 1)))
+supplies = defaultdict(list)
+requests = defaultdict(list)
+policy = {}
+instruction_counts = Counter()
+sup_shadow = Counter()
+r_shadow = Counter()
+
+
+def parse_call(g, prob, loc, seq):
+    assert len(loc) in (1, 2) and len(set(loc)) == len(loc)
+    assert len(loc) <= len(seq) <= 4 and all(0 <= j < len(seq) for j in loc)
+    if len(seq) == 1:
+        assert seq[0] in singleton
+        w = poolwidth(abs(seq[0]))
+    else:
+        assert all(1 <= seq[j] <= 9 for j in loc)
+        w = seq[loc[0]]
+    for roles, poly in classes(physical(seq)).items():
+        assert len(roles) == len(seq) and all(roles[j] in (0, 1) for j in loc)
+        demands = tuple(
+            2 * (pid(k) - 1) + roles[j] for j, k in enumerate(seq) if j not in loc and k <= 18
+        )
+        assert all(x in range(2 * q) for x in demands)
+        a = roles[loc[0]]
+        if len(loc) == 2:
+            a = 0 if a == 0 else 1 + roles[loc[1]]
+        price = math.prod(p["x"][k] for k in demands)
+        cost = val(poly) * price * prob // (D ** len(demands) * PROB)
+        assert cost > 0
+        requests[g, a].append((cost, demands))
+    return w
+
+
+for g, items in enumerate(p["policies"]):
+    assert 0 < len(items) <= 512 and sum(row[0] for row in items) == PROB
+    assert len({tuple(row[1:]) for row in items}) == len(items)
+    labels = set()
+    for prob, j, *lst in items:
+        assert all(type(a) is int for a in (prob, j, *lst)) and 0 < prob <= PROB
+        if j == -1:
+            instruction_counts[True] += 1
+            assert len(lst) == 1 and G * prob % PROB == 0
+            k = pid(lst[0])
+            labels.add((True, poolwidth(k)))
+            sup_shadow[g, poolwidth(k)] += 1
+            for a in (0, 1):
+                supplies[g, a].append((G * prob // PROB, 2 * (k - 1) + a))
+        else:
+            instruction_counts[False] += 1
+            labels.add((False, parse_call(g, prob, (j,), tuple(lst))))
+            r_shadow[g, j, physical(tuple(lst))] += 1
+    assert len(labels) == 1
+    policy[g] = labels.pop()
+assert Counter(k for k, w in policy.values()) == (
+    {True: 40, False: 64} if second else {True: 44, False: 63}
+)
+assert instruction_counts == ({True: 55, False: 84} if second else {True: 64, False: 81})
+group = {}
+for g, record in enumerate(p["couplings"], len(policy)):
+    s, t = record["slots"]
+    i, j, *lst = record["query"]
+    assert 0 <= s < 3 and 0 <= t < 3 and s != t
+    parse_call(g, PROB, (i, j), tuple(lst))
+    assert len(record["rows"]) == 4
+    for row in record["rows"]:
+        assert row not in group and 0 <= row < 6329
+        group[row] = (g, s, t, lst[i], lst[j])
+print(
+    "Instructions",
+    instruction_counts,
+    "groups",
+    len(group) // 4,
+    "physical lists/classes",
+    len(physical_lists),
+    sum(map(len, physical_lists.values())),
+)
+assert (len(physical_lists), sum(map(len, physical_lists.values()))) == (
+    (98, 403) if second else (92, 359)
+)
+assert len(group) == 184 and len(policy) + len(group) // 4 == (150 if second else 153) <= 192
+assert 6 * 192 * 3 < 4096
+
+# Recover the active edited grammar and prove row comparisons without policy couplings.
+rules = read("slots")
+edits = {(j, x): y for j, x, y in rules}
+assert len(edits) == len(rules) == 46
+Gm = db["grammar"]
+blocks = []
+rows = []
+active = set()
+changes = 0
+for j, block in enumerate(db["blocks"]):
+    for _, rawrow, _ in block:
+        row = tuple(edits.get((slot, x), x) for slot, x in enumerate(rawrow))
+        changes += sum(x != z for x, z in zip(row, rawrow, strict=True))
+        active.update(row)
+        rows.append(row)
+        blocks.append(j)
+assert changes == 3498 and len(rows) == 6329
+for i in reversed(range(len(Gm))):
+    op, *args = Gm[i]
+    if op in ("+", "x"):
+        assert all(0 <= x < i for x in args)
+        if i in active:
+            active.update(args)
+size = {}
+parity = {}
+mark = {}
+internal = {}
+weight = {}
+prefix = {}
+for i in sorted(active):
+    op, *xs = Gm[i]
+    parity[i] = None
+    mark[i] = None
+    internal[i] = frozenset()
+    if op == "x":
+        a, b = xs
+        assert mark[b] is None and not (internal[a] and internal[b])
+        mark[i] = mark[a]
+        prefix[i] = prefix[a]
+        internal[i] = internal[a] | frozenset((d + size[a], w) for d, w in internal[b])
+        size[i] = size[a] + size[b]
+        weight[i] = polymul(weight[a], weight[b])
+        if None not in (parity[a], parity[b]):
+            parity[i] = parity[a] ^ parity[b]
+    elif op == "+":
+        assert all(mark[x] is None and size[x] == size[xs[0]] for x in xs)
+        prefix[i] = None
+        internal[i] = frozenset().union(*(internal[x] for x in xs))
+        size[i] = size[xs[0]]
+        weight[i] = polyadd(*(weight[x] for x in xs))
+        if len(set(parity[x] for x in xs)) == 1:
+            parity[i] = parity[xs[0]]
+    else:
+        (k,) = xs
+        prefix[i] = op, k
+        size[i] = k if op != "seed" else 1
+        if op == "seed":
+            parity[i] = {1: 0, 2: 1, 3: 1}.get(k)
+            weight[i] = {1: len(raw[k])}
+        elif op in ("P", "Q"):
+            weight[i] = closed[k, int(op == "Q")]
+            internal[i] = frozenset([(0, k)])
+        else:
+            assert op in ("*", "markP", "markQ")
+            if op != "*":
+                mark[i] = (k, int(op == "markQ"))
+            weight[i] = one
+
+
+@cache
+def fixed(i, j):
+    assert size[i] == size[j]
+    if i == j:
+        return False
+    u, *xs = Gm[i]
+    v, *ys = Gm[j]
+    if u == v == "seed":
+        return not (seed[xs[0]] & seed[ys[0]])
+    if parity[i] != None and parity[j] != None and parity[i] != parity[j]:
+        return True
+    if {u, v} == {"P", "Q"}:
+        return True
+    if u in ("Q", "markQ") and parity[j] == 0 or v in ("Q", "markQ") and parity[i] == 0:
+        return True
+    if u == "+":
+        return all(fixed(x, j) for x in xs)
+    if v == "+":
+        return all(fixed(i, y) for y in ys)
+    if u == v == "x" and size[xs[0]] == size[ys[0]]:
+        return any(fixed(x, y) for x, y in zip(xs, ys, strict=True))
+    return False
+
+
+for i in active:
+    op, *xs = Gm[i]
+    if op == "+":
+        for a, b in combinations(xs, 2):
+            assert fixed(a, b)
+roww = []
+inside_count = 0
+for row in rows:
+    assert tuple(size[x] for x in row) == (7, 13, 10)
+    assert not internal[row[0]] and not internal[row[2]]
+    assert internal[row[1]] <= {(9, 2), (9, 3)}
+    inside_count += bool(internal[row[1]])
+    roww.append(polymul(*(weight[x] for x in row)))
+assert inside_count == 6055
+assert max(max(a) for a in roww) <= 70
+assert len(p["left"]) == len(p["order"]) == len(p["tags"]) == len(rows)
+left = []
+right = []
+group_kinds = defaultdict(list)
+
+
+def blocktable():
+    return [defaultdict(Counter) for i in range(5)]
+
+
+left_table = blocktable()
+right_table = blocktable()
+for i, row in enumerate(rows):
+    tags = {j: mark[x] for j, x in enumerate(row) if mark[x] is not None}
+    assert len(tags) <= 2
+    order = p["order"][i]
+    assert len(set(order)) == len(order) and set(order) <= tags.keys()
+
+    def apply(ids, offers):
+        named = dict(zip(tags, ids, strict=True))
+        for j, g in named.items():
+            assert policy[g] == (j in offers, tags[j][0])
+        return {j: (g, tags[j][1]) for j, g in named.items()}
+
+    lt = apply(p["left"][i], order)
+    offers = tuple((j, *lt[j]) for j in order)
+    asks = {j: lt[j] for j in tags if j not in order}
+    left.append((offers, asks))
+    left_table[blocks[i]][tuple(lt[j] for j in order), tuple(asks.values())].update(roww[i])
+    if i in group:
+        g, s, t, k, l = group[i]
+        assert tags.keys() in ({s}, {s, t}) and tags[s][0] == k
+        assert prefix[row[s]] == ("mark" + "PQ"[tags[s][1]], k)
+        if tags[s][1] == 0:
+            assert t not in tags and prefix[row[t]] == ("*", l)
+            kind = 0
+        else:
+            assert tags[t][0] == l and prefix[row[t]] == ("mark" + "PQ"[tags[t][1]], l)
+            kind = 1 + tags[t][1]
+        group_kinds[g].append((i, kind, blocks[i]))
+        rt = {j: (g, tags[j][1]) for j in tags}
+        rtkey = ((g, kind),)
+    else:
+        rt = apply(p["tags"][i], [])
+        rtkey = tuple(rt.values())
+    right.append(((), rt))
+    right_table[blocks[i]][(), rtkey].update(roww[i])
+for g, data in group_kinds.items():
+    assert sorted((c, b) for i, c, b in data) == [(0, 0), (1, 0), (2, 1), (2, 3)]
+permuted = sum(data[0][1] for data in group_kinds.values())
+print(
+    "Grouped rows",
+    len(group_kinds),
+    "groups with kind 1 first",
+    permuted,
+    "table sizes",
+    list(map(len, left_table)),
+    list(map(len, right_table)),
+)
+assert permuted == 28
+assert list(map(len, left_table)) == (
+    [514, 476, 370, 476, 370] if second else [484, 444, 344, 444, 343]
+)
+assert list(map(len, right_table)) == (
+    [430, 343, 269, 343, 262] if second else [430, 343, 267, 343, 261]
+)
+links = [(0, 0), (1, 2), (2, 3), (3, 4), (4, 1)]
+assert [list(a) for a in links] == db["scheme"]["rows"]
+edges = {(0, 1), (0, 3), (1, 4), (2, 3), (2, 4)}
+assert all(
+    tuple(sorted((i, j))) in edges or tuple(sorted((u, v))) in edges
+    for (i, u), (j, v) in combinations(links, 2)
+)
+# Compute candidate row pairs using bit sets. Then test exact ordered tags with full policy IDs.
+neigh = []
+for col in zip(*rows, strict=True):
+    ix = defaultdict(int)
+    for i, x in enumerate(col):
+        ix[x] |= 1 << i
+    neigh.append({x: sum(ix[y] for y in ix if not fixed(x, y)) for x in ix})
+admit = {
+    j: sum(1 << i for i, b in enumerate(blocks) if j == b or (j, b) in edges) for j in range(5)
+}
+tested = 0
+nf = []
+for i, word in enumerate(rows):
+    z = admit[blocks[i]] & ~((1 << (i + 1)) - 1)
+    tested += z.bit_count()
+    for k, x in enumerate(word):
+        z &= neigh[k][x]
+    while z:
+        f = z & -z
+        nf.append((i, f.bit_length() - 1))
+        z ^= f
+assert tested == 12875466 and tested - len(nf) == 12863700
+
+
+def witness(a, b, sort_order=False):
+    ls, lr = a
+    rs, rr = b
+    for j in lr:
+        if j in rr and lr[j][0] == rr[j][0] and lr[j][1] != rr[j][1]:
+            return ("request", j, lr[j][0])
+    if sort_order:
+        ls, rs = sorted(ls), sorted(rs)
+    for k, (x, y) in enumerate(zip(ls, rs)):
+        if x[:2] != y[:2]:
+            return None
+        if x[2] != y[2]:
+            return ("supply", k, x[1])
+    return None
+
+
+examples = {}
+bad_sort = []
+for side, expected in [(left, (3648, 6210, 1908)), (right, (11766, 0, 0))]:
+    counts = Counter()
+    group_wit = Counter()
+    many = Counter()
+    for i, j in nf:
+        wit = witness(side[i], side[j])
+        assert wit, (i, j)
+        kind, slot, g = wit
+        counts[kind, slot] += 1
+        if g >= len(policy):
+            group_wit[g] += 1
+        elif len(p["policies"][g]) > 1:
+            many[kind] += 1
+            examples.setdefault((kind, g), (i, j, slot))
+        if side is left and not witness(side[i], side[j], True):
+            bad_sort.append((i, j))
+    print(
+        "Witnesses",
+        dict(counts),
+        "grouped",
+        sum(group_wit.values()),
+        "multi-instruction",
+        dict(many),
+    )
+    assert (
+        sum(counts["request", i] for i in range(3)),
+        counts["supply", 0],
+        counts["supply", 1],
+    ) == expected
+    if side is right:
+        assert sum(group_wit.values()) == 230 and set(group_wit.values()) == {5}
+print(
+    "Wrong supply sort failures",
+    len(bad_sort),
+    "examples",
+    bad_sort[:3],
+    "policy 3 example",
+    examples.get(("supply", 3)),
+)
+assert len(bad_sort) == 69 and (510, 511) in bad_sort
+
+
+# Expand each side and retain the pair (multiplicity, integer coefficient)
+# indexed by full ordered supply and the multiset of actual charged entries.
+def collapse(table):
+    out = defaultdict(lambda: [0, 0])
+    for (s, t), poly in table.items():
+        assert len(s) + len(t) <= 2 and all(supplies[k] for k in s)
+        multiplier = val(poly) * G ** (2 - len(s) - len(t))
+        axes = [supplies[x] for x in s] + [requests[x] for x in t]
+        for choices in product(*axes):
+            sig = tuple(x for _, x in choices[: len(s)])
+            ask = tuple(sorted(k for _, array in choices[len(s) :] for k in array))
+            local = multiplier * math.prod(w for w, x in choices)
+            assert local > 0
+            out[sig, ask][0] += 1
+            out[sig, ask][1] += local
+    return out
+
+
+pairs = [(collapse(left_table[i]), collapse(right_table[j])) for i, j in links]
+sizes = [tuple(sum(n for n, v in side.values()) for side in pair) for pair in pairs]
+print("Cartesian sizes", sizes, "collapsed side counts", [(len(a), len(b)) for a, b in pairs])
+if second:
+    assert sizes == [(1649, 2552), (1568, 2196), (1336, 2278), (1568, 3259), (2026, 2278)]
+else:
+    assert sizes == [(1512, 2394), (1431, 2048), (1250, 2128), (1431, 2967), (1844, 2128)]
+J = sum(a * b for a, b in sizes)
+sigs = sorted({s for left0, right0 in pairs for s, a in left0})
+assert len(sigs) == (636 if second else 664) and sigs[0] == () and max(map(len, sigs)) == 2
+coeff = {s: math.prod([D] * (2 - len(s)) + [p["u"][k] for k in s]) for s in sigs}
+divisor = math.gcd(*coeff.values())
+C = {s: v // divisor for s, v in coeff.items()}
+cuts = {}
+for sl, dl, m in read(stem + "-cuts"):
+    s, d = tuple(sl), tuple(dl)
+    assert s in C and dl == sorted(dl) and type(m) == int and m > 0 and (s, d) not in cuts
+    cuts[s, d] = m
+if second:
+    assert Counter((len(s), len(d)) for s, d in cuts) == {(1, 0): 33, (0, 1): 21, (1, 2): 16}
+    signs = {}
+    for s, d in cuts:
+        vector = Counter(s)
+        vector.subtract(d)
+        (i,) = [j for j, v in vector.items() if v]
+        assert abs(vector[i]) == 1 and i not in signs
+        signs[i] = vector[i] * cuts[s, d]
+    assert len(signs) == 70
+else:
+    assert len(cuts) == 78 and sum(1 for s, d in cuts if len(s) == 1 and not d) == 73
+    assert (
+        cuts[(1, 6), ()] + cuts[(3, 6), ()] == cuts[(33,), (6, 33)]
+        and cuts[(25, 26), ()] == cuts[(56,), (26, 56)]
+    )
+supply_mass = Counter()
+by_demand = {s: [0] * (2 * q) for s in sigs}
+max_cut = Counter()
+full_cut = Counter()
+duplicate_roles = Counter()
+repeated = 0
+joined = 0
+
+
+# For each type i, encode a separate polynomial in a formal variable u.
+# A monomial's degree is its number of i occurrences. Multiply left and right
+# polynomials at a large integer, then unpack nonnegative coefficients.
+# Coefficients are bounded by the corresponding value at u=1, checked below.
+def contributions(side):
+    totals = Counter()
+    bytype = defaultdict(Counter)
+    for (s, bill), (num, w) in side.items():
+        totals[s] += w
+        for k, m in Counter(bill).items():
+            bytype[s][k] += w * ((1 << (1024 * m)) - 1)
+    return totals, bytype
+
+
+for A, B in pairs:
+    lh, ld = contributions(A)
+    rh, rd = contributions(B)
+    assert list(rh) == [()]
+    joined += len(A) * len(B)
+    for sig, h0 in lh.items():
+        rawmass = h0 * rh[()]
+        assert 0 < rawmass < 1 << 1024
+        supply_mass[sig] += rawmass * C[sig]
+        for k in ld[sig].keys() | rd[()].keys():
+            encoded = (h0 + ld[sig][k]) * (rh[()] + rd[()][k])
+            reps = m = check = duplicates = 0
+            while encoded:
+                val_i = encoded & ((1 << 1024) - 1)
+                encoded >>= 1024
+                check += val_i
+                reps += m * val_i
+                if m > 1:
+                    duplicates += (m - 1) * val_i
+                m += 1
+            assert check == rawmass
+            if duplicates:
+                duplicate_roles[k] += C[sig] * duplicates
+            by_demand[sig][k] = by_demand[sig][k] + C[sig] * reps
+    # Count alternatives with repeated demands by excluding disjoint, internally
+    # distinct pairs. Label every right alternative, including multiplicities.
+    masks = defaultdict(int)
+    pos = 0
+    valid = 0
+    for (_, bill), (num, _) in B.items():
+        mask = ((1 << num) - 1) << pos
+        pos += num
+        if len(set(bill)) == len(bill):
+            valid |= mask
+            for k in bill:
+                masks[k] |= mask
+    for (_, bill), (num, _) in A.items():
+        good = valid if len(set(bill)) == len(bill) else 0
+        for k in bill:
+            good &= ~masks[k]
+        repeated += num * (pos - good.bit_count())
+    # Directly enumerate all multiset splits of each proposed decrease.
+    for key in cuts:
+        sig, bill = key
+        for l, r in {
+            (
+                tuple(t for t, z in zip(bill, bits) if z),
+                tuple(t for t, z in zip(bill, bits) if not z),
+            )
+            for bits in product((0, 1), repeat=len(bill))
+        }:
+            v = A.get((sig, l), (0, 0))[1] * B.get(((), r), (0, 0))[1] * C[sig]
+            full_cut[key] += v
+            if not l or not r:
+                max_cut[key] += v
+print("Cartesian total", J, "compressed cells", joined, "repeated parent types", repeated)
+assert J == (20420324 if second else 17380225)
+assert repeated == (1457480 if second else 812938)
+
+
+def usage():
+    s = [sum(v * row.count(i) for row, v in supply_mass.items()) for i in range(2 * q)]
+    d = [sum(col[i] for col in by_demand.values()) for i in range(2 * q)]
+    return s, d
+
+
+before, owed = usage()
+pre_errors = [a - b for a, b in zip(before, owed, strict=True)]
+print(
+    "Unbalanced types before decreases",
+    sum(a != 0 for a in pre_errors),
+    "positive",
+    sum(a > 0 for a in pre_errors),
+)
+if second:
+    assert pre_errors == [signs[i] for i in range(2 * q)]
+else:
+    assert all(a > 0 for a in pre_errors)
+for (s, d), m in cuts.items():
+    assert 0 < m <= max_cut[s, d] <= full_cut[s, d]
+    assert len(set(d)) == len(d)  # no decrease applies to a repeated request
+    supply_mass[s] -= m
+    for k in d:
+        by_demand[s][k] -= m
+assert min(supply_mass.values()) > 0 and min(min(c) for c in by_demand.values()) >= 0
+S, U = usage()
+assert S == U and len(S) == 2 * q and min(S) > 0
+removed = sum(cuts.values())
+Z0 = sum(supply_mass.values())
+assert removed * (10**16 if second else 10**15) < 2 * Z0
+assert min(max_cut[k] // m for k, m in cuts.items()) == (1093697602896 if second else 1228885322663)
+Y = math.lcm(*C.values())
+Z = Y * Z0
+assert (Z0.bit_length(), Y.bit_length(), Z.bit_length()) == (
+    (997, 3377, 4373) if second else (997, 3560, 4556)
+)
+assert all(Y % v == 0 for v in C.values())
+checksum = sha256(hex(Z).encode()).hexdigest()
+assert checksum == (
+    "daaeb9e6eaf044adf7dc76742ab51649498db5fa727c8a3914a083a3fa586274"
+    if second
+    else "6eec56644eb1cf9d962900617837e729ebe3d1be7c21b383027b0a08d246446f"
+)
+print(
+    "Balance",
+    len(S),
+    "minimum one-sided cut availability / requested (floor)",
+    min(max_cut[k] // m for k, m in cuts.items()),
+    "removed/Z0 * 10^21 (floor)",
+    10**21 * removed // Z0,
+    "Z bits",
+    Z.bit_length(),
+    "digest",
+    checksum,
+)
+
+
+def gain(sig, unique=False, by_width=False):
+    rational = Fraction(Z0, C[sig] * G**6)
+    for i in set(sig) if unique else sig:
+        if by_width:
+            agg = [
+                sum(
+                    S[j]
+                    for j in range(2 * q)
+                    if j % 2 == role and poolwidth(j // 2 + 1) == poolwidth(i // 2 + 1)
+                )
+                for role in (0, 1)
+            ]
+            b = agg[i % 2]
+            bk = sum(agg)
+        else:
+            b = S[i]
+            bk = S[i ^ 1] + b
+        rational *= Fraction(D * b, p["x"][i] * bk)
+    return ((rational - 1) * 10**35).__floor__()
+
+
+scores = [(gain(s), s) for s in sigs]
+minimum, at = min(scores)
+assert minimum > 10**23 and (minimum, at) == (
+    (9567907724875777810848747, (19, 19)) if second else (2228117976496129617029536, (53, 53))
+)
+assert sum(v == minimum for v, s in scores) == 1
+print("Minimum", minimum, "at", at, "tied floors", sum(n == minimum for n, s in scores))
+assert read(stem + "-totals") == dict(
+    threshold=T,
+    choices=J,
+    signatures=len(C),
+    reductions=len(cuts),
+    removed=removed,
+    remaining=Z0,
+    multiple=hex(Y),
+    scaled_bits=Z.bit_length(),
+    supply=S,
+    minimum=minimum,
+    at=list(at),
+)
+canonical = [[list(s), C[s], supply_mass[s], by_demand[s]] for s in sigs]
+serial = (json.dumps(canonical, separators=(",", ":")) + "\n").encode()
+print("Reconstructed retained table digest", sha256(serial).hexdigest())
+assert sha256(serial).hexdigest() == (
+    "8141ac95bd34f2cebe558b0dd4992a9197ecc2836b3477b1c94f23d4121b562f"
+    if second
+    else "f8f734217dfd831a7fb29626916ca9b69b17a28bdd9d51581726cf5bc95c2ffe"
+)
+
+# Deliberate mistakes, retaining the certified weights and incidences.
+wrong = Counter()
+for i, c in enumerate(U):
+    dest = 2 * (p["split"][i // 2 - 18] - 1) + i % 2 if i >= 36 else i
+    wrong[dest] += c
+print(
+    "Wrong alias in request counts breaks",
+    sum(wrong[i] != c for i, c in enumerate(S)),
+    "of",
+    2 * q,
+    "balances",
+)
+print(
+    "Wrong removal of repeated parent types breaks",
+    len(duplicate_roles),
+    "of",
+    2 * q,
+    "balances, indices",
+    sorted(duplicate_roles),
+)
+dedup = [(gain(s, unique=True), s) for s in sigs]
+merge = [(gain(s, by_width=True), s) for s in sigs]
+print(
+    "Wrong per-signature unique product at",
+    at,
+    gain(at, unique=True),
+    "minimum",
+    min(dedup),
+    "failures",
+    sum(m < 10**23 for m, s in dedup),
+)
+print(
+    "Wrong width-based role frequencies minimum",
+    min(merge),
+    "failures",
+    sum(m < 10**23 for m, s in merge),
+)
+assert duplicate_roles and any(wrong[i] != c for i, c in enumerate(S))
+assert min(merge)[0] < 0 and gain(at, unique=True) != minimum
+if second:
+    assert len(duplicate_roles) == 22 and sum(wrong[i] != c for i, c in enumerate(S)) == 52
+    assert sum(m < 10**23 for m, s in merge) == 382
+    assert min(dedup) == (9568092636609450563796551, (47, 19))
+else:
+    assert len(duplicate_roles) == 18 and sum(wrong[i] != c for i, c in enumerate(S)) == 62
+    assert (
+        sum(m < 10**23 for m, s in merge) == 402
+        and min(merge)[0] < 0
+        and gain(at, unique=True) != minimum
+    )
+    assert min(dedup) == (2228295392160362926805340, (65, 53))
+    print("Policy 3 split witnesses", examples["supply", 3], left[5], left[963])
+assert left[5][0][0] == (0, 3, 1) and left[963][0][0] == (0, 3, 0)
+
+# Verify batching and cancellation with actual integer counts at N/L.
+L = R = 10**40
+F = L * R
+H = 10**24
+N = 10**500 * Z
+assert N % (Z0 * L) == 0 and N // (Z0 * L) == 10**460 * Y
+K0 = N // (L * Z0)
+batches = {s: K0 * m for s, m in supply_mass.items()}
+assert sum(batches.values()) == N // L
+roles = Counter()
+pool = Counter()
+first = Counter()
+first_group = -1
+for sig, n in batches.items():
+    group_id = first_group
+    for i in range(2):
+        if i >= len(sig):
+            pool[group_id, 0] += n
+            break
+        k, role = divmod(sig[i], 2)
+        roles[group_id, k + 1, role] += n
+        pool[group_id, k + 1] += n
+        if i == 0:
+            first[sig[i]] += n
+        group_id = sig[i]
+assert [sum(roles[g, k // 2 + 1, k % 2] for g in range(-1, 2 * q)) for k in range(2 * q)] == [
+    K0 * b for b in S
+]
+assert sum(first.values()) <= N // L
+two = sum(supply_mass[s] for s in sigs if len(s) == 2)
+assert sum(z for (g, k), z in pool.items() if g != -1 and k) > 0
+assert sum(z for (g, k), z in pool.items() if g != -1 and k) == K0 * two
+beta = sum(S)
+assert 0 < two < Z0 and 0 < beta < 2 * Z0
+
+
+# Cancellation of formal factorial symbols on each side of the collapse identity.
+def multi(n, parts):
+    parts = list(parts)
+    assert sum(parts) == n
+    result = Counter([n])
+    result.subtract(parts)
+    return result
+
+
+lhs = Counter()
+for g in range(-1, 2 * q):
+    lhs.update(multi(N // L if g < 0 else first[g], (pool[g, k] for k in range(0, q + 1))))
+    for k in range(1, q + 1):
+        lhs.update(multi(pool[g, k], (roles[g, k, 0], roles[g, k, 1])))
+lhs.subtract(multi(N // L, batches.values()))
+assert not any(expo for n, expo in lhs.items() if n > 1)
+print(
+    "Actual formal factorials cancel at N/L, count multiplier bits",
+    K0.bit_length(),
+    "second fraction floor * 1e9",
+    10**9 * two // Z0,
+    "total places floor * 1e9",
+    10**9 * beta // Z0,
+)
+
+
+# Separate finite loss terms using rational bounds. e^(7/10)>2 and e^(5/2)>10 by series.
+def exp_cut(x):
+    return sum(x**i / math.factorial(i) for i in range(9))
+
+
+assert exp_cut(Fraction(7, 10)) > 2 and exp_cut(Fraction(5, 2)) > 10
+assert 1 + 2 * R < 10**41 and 1 + 126 + 126**2 < 2**14
+assert 300 + (6 * 3 + 2 * 3) * 75 == 2100 and 3 * D < T < 4 * D
+K = 8192 * 63
+assert (
+    q <= 63 and K == 516096 and 1 + Fraction(1, L) + Fraction(K, R) < 2 and 2 + Fraction(K, F) < 3
+)
+loss = (
+    Fraction(5, L)
+    + 2100 * (Fraction(2, L) + Fraction(K, R)) * Fraction(7, 5)
+    + Fraction(124 * K, R)
+)
+assert loss < Fraction(1, 10**30)
+assert J + len(C) + 1 < 10**30 and Z < 2**30000
+assert 2 * 10**30 * L * (2 * N.bit_length() + 200 * H) < N
+lower = (H - 1) * (Fraction(1, 10**12 + 1) - loss) - 10 - 4 * 2100 * Fraction(7, 5) - 1
+assert lower > 10**10 and 2100 * (3 + 2 * H) < 10**28 and 10**40 * lower > 10**28 * Fraction(7, 5)
+assert 100 * 3**99 * (T - o["numerator"]) > D
+old = read(prior + "-totals")
+assert old["threshold"] == o["numerator"]
+if second:
+    old_hex = hex(old["remaining"] * int(old["multiple"], 16))
+    assert (
+        sha256(old_hex.encode()).hexdigest()
+        == "6eec56644eb1cf9d962900617837e729ebe3d1be7c21b383027b0a08d246446f"
+    )
+else:
+    assert old["threshold"] == o["numerator"] and int(old["total"], 16).bit_length() == 26614
+    assert (
+        sha256(old["total"].encode()).hexdigest()
+        == "130358e11fd3f82f7074c89a290731149b3b064167ba07f945750960ee47a159"
+    )
+print("Rational upper loss x 1e40", loss * 10**40, "log(W*)/S exceeds", int(lower), "height", H)
+
+
+# Evaluate the code length modulo a fixed integer twice. The matrix recurses on C_i, F^(h-i), V_i,
+# where V_i=sum_{j=i}^h F^(j-i) C_j. The scalar method sums per-depth normalized costs.
+def test_length(mod):
+    a = 4096 * q * L
+    count = N + K0 * two
+    A = [[a, count * F, 0], [0, F, 0], [a, count * F, F]]
+    v = [[N], [1], [N]]
+
+    def mult(U, V):
+        return [
+            [sum(x * y for x, y in zip(row, col, strict=True)) % mod for col in zip(*V)]
+            for row in U
+        ]
+
+    h = H - 1
+    while h:
+        if h % 2:
+            v = mult(A, v)
+        h //= 2
+        A = mult(A, A)
+    c1, fp, v1 = (row[0] for row in v)
+    assert fp == pow(F, H - 1, mod)
+    measured = (N // Z0 * beta * fp * F + 4096 * q * c1 + F * v1) % mod
+    scale = N * pow(F, H, mod) % mod
+    inv = lambda z: pow(z, -1, mod)
+    g = 4096 * q * inv(R) % mod
+    unit = (1 + two * inv(Z0 * L)) % mod
+    first = (unit * (1 - pow(g, H - 1, mod)) * inv(1 - g) + pow(g, H - 1, mod)) % mod
+    root = (beta * inv(Z0) + g * first * inv(L)) % mod
+    rest = (
+        (1 - pow(g, H, mod)) * inv(1 - g)
+        + unit * (H - 1 - H * g + pow(g, H, mod)) * inv(1 - g) ** 2
+    ) % mod
+    assert (root + rest) * scale % mod == measured
+    residue = measured * 2100 * 10**40 % mod
+    if second:
+        assert residue == {1000000007: 203654427, 1000000009: 471542956}[mod]
+    else:
+        assert residue == {1000000007: 771775276, 1000000009: 65862739}[mod]
+    print("Length modulo", mod, "is", residue)
+
+
+test_length(1000000007)
+test_length(1000000009)
+
+# Small exact test of the spare and role matching formula in equal-width pools.
+from itertools import permutations
+
+assert poolwidth(21) == poolwidth(22)
+# Two groups of two active positions, two spares, consumed ranks 0,2,3,5.
+taken = {0: 1, 2: 1, 3: 0, 5: 0}
+count_perm = 0
+for perm in permutations(range(6)):
+    positions = {perm[k]: r for k, r in taken.items()}
+    if positions.keys() == {0, 1, 2, 3} and positions[0] + positions[1] == 1:
+        count_perm += 1
+assert Fraction(count_perm, math.factorial(6)) == Fraction(
+    math.comb(2, 1) ** 2, math.comb(6, 2) * math.comb(4, 2)
+)
+print("Sparse consumed rank check", count_perm, "out of", math.factorial(6))
+
+
+# Directly exercise the continuation on three partial words from the packet's width-9 side.
+def firstword(row):
+    result = []
+    for v in row:
+        if v == 217:
+            result.extend([None] * 5)
+        else:
+            x = moved(raw[v][0])
+            result.extend(x // (7**k) % 7 for k in range(5))
+    return tuple(result)
+
+
+def separates(a, b):
+    return any(
+        x is not None and y is not None and (x - y) % 7 in {2, 3, 4, 5}
+        for x, y in zip(a, b, strict=True)
+    )
+
+
+example = [firstword(next(row for row in calls if row.count(217) == j)) for j in (0, 1, 3)]
+assert all(separates(x, y) for x, y in combinations(example, 2))
+length = 45
+test_t = Fraction(101, 100)
+weight_star = sum(test_t ** (z.count(None) - length) for z in example)
+assert weight_star > 1
+
+
+@cache
+def ordinary(j):
+    if j < length:
+        return [(0,) * j]
+    result = []
+    for word in example:
+        for suffix in ordinary(j - length + word.count(None)):
+            src = iter(suffix)
+            result.append(tuple(x if x != None else next(src) for x in word) + tuple(src))
+    return result
+
+
+counts = []
+for j in range(151):
+    words = ordinary(j)
+    expected = 1 if j < length else sum(counts[j - length + w.count(None)] for w in example)
+    assert expected == len(words) == len(set(words)) and all(len(w) == j for w in words)
+    assert len(words) >= test_t ** (j - length) * weight_star ** (j // length)
+    assert all(separates(x, y) for x, y in combinations(words, 2))
+    counts.append(len(words))
+print(
+    "Continuation finite check through length 150, H_150",
+    counts[-1],
+    "partial specified lengths",
+    [length - w.count(None) for w in example],
+)
+print("PASS independent multiplicity and finite tests", stem)

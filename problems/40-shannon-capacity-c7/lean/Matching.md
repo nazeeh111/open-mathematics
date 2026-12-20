@@ -1,6 +1,6 @@
 # Formal checks for the matching construction
 
-The [paper](../matching/main.pdf) proves $\Theta(C_7)>3.258852124626$. Its first two-sided schedule gives $3.258851288707$. The preceding [two-pool version](https://github.com/nazeeh111/open-mathematics/tree/7681ab9a0fd9be6d22d02e5e2c314e0019016aba/problems/40-shannon-capacity-c7/matching) gave $3.258850451860$. There are separate Lean 4 results for the final integer test, for alignment subject to local hypotheses, for counting permutations and types and for conversion of a separated partial code to an ordinary code. The construction of the scheduled partial code is proved in the paper and has no end-to-end Lean proof.
+The [paper](../matching/main.pdf) proves $\Theta(C_7)>3.258852127116$. Its first two-sided schedule gives $3.258851288707$. The preceding [two-pool version](https://github.com/nazeeh111/open-mathematics/tree/7681ab9a0fd9be6d22d02e5e2c314e0019016aba/problems/40-shannon-capacity-c7/matching) gave $3.258850451860$. There are separate Lean 4 results for the final integer test, for alignment subject to local hypotheses, for counting permutations and types and for conversion of a separated partial code to an ordinary code. The construction of the scheduled partial code is proved in the paper and has no end-to-end Lean proof.
 
 ## Two-sided schedules
 
@@ -66,7 +66,7 @@ After the [main Lean build](README.md#check-the-proof) with output directory `..
 out="$PWD/../.work/lean"
 mkdir -p "$out/extra"
 export LEAN_PATH="$out:$out/extra"
-for m in Marked Mean Alignment Pool Multinomial Realization Contacts Coupled Batch BatchTable Ends Budget Across
+for m in Marked Mean Alignment Pool Multinomial Realization Contacts Coupled Batch BatchTable Ends Budget Across Wide Ledger Depth
 do
   lean -DwarningAsError=true -j1 -o "$out/extra/$m.olean" "$m.lean"
   (cd "$out/extra" && leanchecker -v "$m")
@@ -194,3 +194,17 @@ In order, these factors pay for the type estimates, the first step without a pre
 [Across.lean](Across.lean) takes a finite list of schedules with natural weights of positive sum. Suppose their average partial-code weight is at least $(f+1)^j/(\mathcal L f^j)$, in the equivalent integer form in `from_average`. Lean selects a schedule, proves no member can be entirely free, proves both weight conditions of `Realization.finite_code` and gives exactly $\lfloor t^{mn}\rfloor+1$ words at length $mn$ for $m\ge10^{40}$. Here $n$ is in letters, five times the row length in Lean. This uses an upper bound $n\le10^{28}S$, the hypotheses on the losses above, fixed row length, distinct assignments and the local, routing and root conditions of `Alignment.lean`.
 
 All three modules passed kernel replay using only `propext`, `Classical.choice` and `Quot.sound`. The main remaining counting step is to derive the aggregate average from the actual schedule and the constituent counts. The paper proves it by summing over proposed instructions and revealing the permutations in order. The assignment of geometric data to the formal row, list and routing hypotheses is also external.
+
+## Copy counts and integer products for up to 63 pools
+
+[Wide.lean](Wide.lean) allows 64 first-step choices and 16,384 signatures. With $2K\le S$ and $E\le S$, the increased loss
+$$
+ (S+1)^P64^E(16R)^K16384^S4^{2100(2E+K+4S)}
+$$
+is bounded by $\mathcal L$ above with $K$ replaced by $S$. This is the loss used in Section 11.
+
+[Ledger.lean](Ledger.lean) proves the product estimate batch by batch. Interior batches can prescribe all alternatives separately. For each signature the prescribed counts add to the counts for the whole node, since the batch size is divisible by $Z$. The hypothesis `admissible` asks for a refinement of each weighted row with the right sum and a positive scaling factor. At a leaf, `one` uses the estimate without the multinomial for choosing signatures. The other inequality in `from_batches` involves the raw products of integer factors, before replacing them with their gain lower bounds.
+
+[Depth.lean](Depth.lean) sums the copy counts after multiplying each count by the number of nodes at its depth. In order, `fits` uses the bounds on copies, first batches and spare places. Then `endpoint` proves the length and charge bounds, including $2K\le S$. The theorem `polynomial` bounds the product of type losses given the total batch sizes, the maximum exponent per batch, the size lower bound $10^{500}Z$ and $Z\le2^{30000}$. The theorem `from_levels` gives the ordinary code, with exact floor-plus-one cardinality, from these data, the checked batch conditions, the raw average inequality and the routing and local assumptions.
+
+These three modules passed `leanchecker` with dependencies contained in `propext`, `Classical.choice` and `Quot.sound`. The theorem does not on its own extract a table from the words, build the tree of schedules or establish the raw counting inequality for those schedules. These steps use the geometric checks and the paper.

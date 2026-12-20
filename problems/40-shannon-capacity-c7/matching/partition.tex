@@ -1,0 +1,383 @@
+\section{Splitting pools of the same width}\label{partition}
+
+Two positions of the same width accept exactly the same
+words of a given role. This leaves freedom to choose which
+requests compete for which positions. For instance, the cost of
+matching many $Q$ requests can be smaller if they use a pool
+where $Q$ is already frequent. To exploit this, we allow more
+than two pools of a given width. The price of this change is
+that both role counts must balance in \emph{each} new pool.
+
+\begin{theorem}\label{partitionresult}
+Let $t_{14}=\partitioned$. At the length $d_{14}$ of
+\eqref{length} with the data below there is a code with
+\[
+ M_{14}=\lfloor t_{14}^{d_{14}}\rfloor+1
+ \quad\text{words},\qquad
+ M_{14}^{d_{13}}>M_{13}^{d_{14}} .
+\]
+In particular $\Theta(C_7)>t_{14}$.
+\end{theorem}
+
+\subsection{The new addresses}
+The input is \scr{matching/partition-plan.json}.
+Keep the physical tests, joint codes, supply orders and
+two-entry requests of version $13$ in
+Theorem~\ref{assignment} \cite{OfferVersion}. Use $q=38$.
+The first $18$ pools retain their widths. The field \scr{split}
+lists the old pools whose widths are used for $19$ through $38$,
+in order,
+\[
+ 1,2,4,4,4,4,6,8,10,11,12,12,12,13,14,14,15,15,15,15.
+\]
+To distinguish the added pools from private tables, write $-k$
+for pool $k>18$ in a supply instruction or a parent entry.
+Private tables have positive labels starting at $19$.
+The negative singleton convention in Section~\ref{arrays}
+is unchanged. The index of type $(k,a)$ in the arrays is
+$2(k-1)+a$ starting at zero, with $P=0,Q=1$.
+
+For example, policy $3$ offers a place in pool $21$, $22$
+or $23$. All have width four. The respective probabilities
+have numerators
+\[
+ 478812355053382,\quad247705251450546,\quad273482393496072
+\]
+with denominator $10^{15}$. The probabilities do not depend
+on the role at the offer. At the first unequal supply tag of
+a comparison, the slot and policy agree. The same entry of
+the schedule is therefore read, and gives the same pool
+including its full index. At a request witness the same
+argument fixes all partner pools in the list. Reserve ranks
+and count repeated entries within the actual pool, using
+separate permutations even when widths agree. Thus the proof
+of Lemma~\ref{alignment}, including the extension in
+Lemma~\ref{twowitness}, uses identical addresses in the two
+assignments wherever needed.
+
+For testing only the physical codes, replace each additional
+pool by the indicated old pool. This changes no width or
+legal role class. Within a policy one may combine probabilities
+of instructions with identical images for this test. Retain
+the distinct policy indices, and use the original instructions
+with their own probabilities throughout the count.
+There are $44$ supply policies with $64$ instructions,
+$63$ ordinary request policies with $81$ instructions, and
+$46$ grouped requests. There are $92$ physical lists
+including the closed ones, with $359$ nonempty role vectors.
+The five left tables have sizes $484,444,344,444,343$ and
+the right ones $430,343,267,343,261$. On each side
+$12\,863\,700$ of the $12\,875\,466$ required pairs have a
+fixed witness. The other witnesses have exactly the counts
+of version $13$. The tests compare the policies before
+any choice among the instructions, including for each of
+the $230$ witnesses within the two-entry groups.
+
+\subsection{Decreasing weights to meet the balances}
+We describe a second way to achieve exact equality
+in \eqref{balance}. It applies even when the corrections
+are different for different alternatives with the same
+signature. Use \eqref{localcount} and \eqref{pairmass}.
+For a signature $\sigma$ of positive weight set
+\[
+ C_\sigma=\frac{a_\sigma}{\gcd_\tau a_\tau},
+ \qquad a_\sigma=D^{2-|\sigma|}\prod_{s\in\sigma}u_s ,
+\]
+where $u_s$ are the integers in \scr{u}. Start with integer
+mass $C_\sigma N_{\sigma,z}$ for each alternative. A record
+$[\sigma,r,m]$ of \scr{matching/partition-cuts.json}
+subtracts $m$ units from the class of alternatives with
+this signature and this sorted list $r$ of parent types,
+including repetitions. Use the alternatives in lexicographic
+order within that class, taking at most the current mass of
+each until $m$ has been taken. Any order has the same effect
+on the totals below. Denote the remaining masses by $v_{\sigma,z}$
+and omit zero terms. Put
+\[
+ \begin{aligned}
+ V'_\sigma&=\sum_z v_{\sigma,z},&
+ Z_0&=\sum_\sigma V'_\sigma,&
+ B'_s&=\sum_\sigma V'_\sigma m_s(\sigma),\\
+ \lambda_\sigma&=V'_\sigma/Z_0,&
+ w'_{\sigma,z}&=\frac{v_{\sigma,z}}{C_\sigma G^6},&
+ U'_\sigma&=\sum_z w'_{\sigma,z}.
+ \end{aligned}
+\]
+Here $B'_k=B'_{(k,P)}+B'_{(k,Q)}$ denotes a pool total.
+
+\begin{lemma}\label{reduced}
+Suppose the subtractions are possible, all $V'_\sigma$ and
+$B'_s$ are positive and $B'_s=\sum_{\sigma,z}v_{\sigma,z}r_s(z)$.
+With the new weights, \eqref{balance} holds. The left side of
+\eqref{rho} is
+\begin{equation}\label{trimratio}
+ \frac{Z_0}{C_\sigma G^6}
+   \prod_{s=(k,a)\in\sigma}\frac{B'_s}{B'_k x_s}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+One has $\lambda_\sigma w'_{\sigma,z}/U'_\sigma=v_{\sigma,z}/Z_0$.
+Summing with multiplicities gives the asserted balance, and
+$U'_\sigma/\lambda_\sigma=Z_0/(C_\sigma G^6)$ gives the ratio.
+In the proof of Section~\ref{finite}, prescribe the new
+proportions in \eqref{exact}. Each actual summand is still at
+least $w'_{\sigma,z}$ because $0\le v_{\sigma,z}\le
+C_\sigma N_{\sigma,z}$. No partial word is divided or copied.
+The proportions govern the number of copies using each
+class, and all words inside that class are still available.
+\end{proof}
+
+\subsection{Verification}
+\begin{proof}[Proof of Theorem~\ref{partitionresult}]
+The weights and the incidences are calculated by
+\scr{matching/partition.py}. In the left and right factors of
+\eqref{sum} group the terms by signature and sorted list
+of demands. For each index pair write $A_\sigma(r)$
+for the resulting left sum and $D_0(r)$ for the right sum,
+using integer numerators. For each side use the corresponding
+$L$ or $L'$, the factors for its instructions, and $G^{2-l}$
+when there are $l$ instructions on that side, counting a
+grouped request once. Their product is exactly
+\eqref{localcount}. To sum the masses and demands over all
+terms use the product rule of Proposition~\ref{numerics}.
+To justify a subtraction in class $(\sigma,r)$ it suffices
+to use only alternatives where all parent types come
+from one side. Thus a lower bound on its available mass is
+\[
+ C_\sigma\sum_{(i,j)\in\R}
+ \bigl(A_\sigma(r)D_0(\om)
+ +{\bf1}_{r\ne\om} A_\sigma(\om)D_0(r)\bigr),
+\]
+with the dependence on $i,j$ suppressed. The two products have
+disjoint supports when both are included.
+
+There are $78$ distinct records. Each amount is positive and
+at most the displayed lower bound. Their total is below
+$2\cdot10^{-15} Z_0$. To see how such records were found,
+write the imbalance of a class as its supply vector minus
+its demand vector. Decreasing a class subtracts this vector
+times the decrease. There are $73$ records with a single
+supply and no demand. For the other three type indices
+$1,3,25$ use two supplies and a cancellation. For example
+$([1,6],\om)$ and $([33],[6,33])$ have imbalances
+$e_1+e_6$ and $-e_6$, where $e_i$ is the unit vector at
+index $i$. The same cancellation works for index $3$,
+and for $25$ use $([25,26],\om)$ and $([56],[26,56])$.
+
+Independently, \scr{audit/partition.py} forms the products
+one alternative at a time, keeping a remaining subtraction
+amount for each class. The sizes of the Cartesian products,
+in the order of \eqref{outer}, are
+\[
+ 1512\cdot2394,\quad1431\cdot2048,\quad1250\cdot2128,\quad
+ 1431\cdot2967,\quad1844\cdot2128 .
+\]
+They sum to $17\,380\,225$. Of these, $812\,938$ have
+some repeated parent type. The subtractions exhaust all
+the prescribed amounts. Adding each remaining mass once
+per occurrence of each type gives agreement in all $76$
+balances, and all the $B'_s$ and all $664$ values of
+$V'_\sigma$ are positive. The minimum of the floor of
+$10^{35}$ times the excess of \eqref{trimratio} over one is
+\[
+       2228117976496129617029536 ,
+       \qquad \sigma=((27,Q),(27,Q)).
+\]
+Here both occurrences in the product are essential. Hence
+Lemma~\ref{reduced} gives the test with $\rho=1+10^{-12}$.
+
+To specify one common normalization set $Y=\operatorname{lcm}_\sigma
+C_\sigma$ and $Z=Y Z_0$. Equivalently use integer numerators
+$(Y/C_\sigma)v_{\sigma,z}$ with denominator $Y G^6$ for
+the weights. Then
+\[
+       Z\lambda_\sigma w'_{\sigma,z}/U'_\sigma=Yv_{\sigma,z}.
+\]
+The bit lengths of $Z_0,Y,Z$ are respectively $997,3560,4556$.
+The digest of $Z$ in the convention of Section~\ref{integer} is
+\begin{center}
+\footnotesize\ttfamily
+6eec56644eb1cf9d962900617837e729ebe3d1be7c21b383027b0a08d246446f
+\end{center}
+
+We give the changes to the finite estimates explicitly.
+For $q\le63$ the per-pool reservation uses the same
+$6\cdot192\cdot3<4096$ bound. Equations~\eqref{sizes},
+\eqref{hyper} and \eqref{collapse} are unchanged. Bound the
+loss of second-pool choices in the first step by $64^W$
+and the number of signatures by $1+126+126^2<16384$.
+Use $L,R,h$ as in Section~\ref{explicit} and $N=10^{500}Z$.
+The displayed integrality gives all the counts in
+\eqref{exact}, also after division by $L$. In the induction
+for $C_i$ use $8192q\le516096$ in place of $147456$.
+The bound $C_i\le2n_i$ for $i>0$ and $C_0\le3S$ still follows.
+In \eqref{estimate} we may therefore take
+\[
+ \begin{aligned}
+ D(L,R)={}&\frac{\log64}{L}
+   +2100\left(\frac2L+\frac{516096}R\right)\log t_{14}\\
+   &+\frac{516096}R(1+\log(1+2R)) < 10^{-30}.
+ \end{aligned}
+\]
+Indeed $\log 64<5$, $\log4<7/5$ and $\log(1+2R)<123$.
+We have $P_*<10^{30}$ even using the number of alternatives
+before subtraction. Since $Z<2^{30000}$,
+$2P_*L(2\log N+200h)/N<1$.
+With $\log|\Sigma|<10$ and $\log\rho>10^{-13}$,
+\eqref{estimate} gives $\log W_*>10^{10}S$ as before.
+
+Choose the maximizing schedule as in Section~\ref{explicit}.
+The common-address argument above and the row tests give
+separation of all its partial words. The length
+$n$ in \eqref{length} satisfies
+$n\le2100(3+2h)S<10^{28}S$. Thus Lemma~\ref{conversion}
+gives a separated code of size at least
+$t_{14}^{d_{14}-n}W_*^{10^{40}}>t_{14}^{d_{14}}$.
+Keep its first $M_{14}$ words. Finally
+$t_{14}-t_{13}=0.000000001892$ and $e=d_{13}\ge100$, so
+\[
+ t_{14}^e-t_{13}^e\ge100\cdot3^{99}(t_{14}-t_{13})>1 .
+\]
+It follows that $M_{13}<t_{14}^e$ and
+$M_{14}^e>t_{14}^{e d_{14}}>M_{13}^{d_{14}}$.
+\end{proof}
+
+\subsection{Reallocating the requests}\label{consolidated}
+
+The assignment to pools can change as the frequencies change.
+In a second calculation we vary both the supply probabilities
+and the partner lists, keeping fixed which marks are offers.
+Three pools receive almost no mass in the numerical search.
+We remove them and solve again for all the frequencies.
+The following result uses the final rational data alone.
+
+\begin{theorem}\label{consolidatedresult}
+Let $t_{15}=\consolidatedrate$. With the data below,
+\eqref{length} gives a finite length $d_{15}$ at which there is
+a code of size $M_{15}=\lfloor t_{15}^{d_{15}}\rfloor+1$.
+One has
+\[
+ M_{15}^{d_{14}}>M_{14}^{d_{15}},\qquad
+ \Theta(C_7)>t_{15}.
+\]
+\end{theorem}
+
+\begin{proof}
+Use \scr{consolidated} in place of \scr{partition} in the
+three JSON filenames for the plan, decreases and totals.
+The only changed inputs are the threshold, prices, integers
+$u_s$, ordinary policies, assignments of ordinary policies to
+marks, and the list of additional pools. For pools $19$ through
+$35$ use the widths of the following pools in order,
+\[
+ 1,2,4,4,4,4,10,11,12,12,13,14,14,15,15,15,15 .
+\]
+There are $40$ supply policies with $55$ instructions,
+$64$ ordinary request policies with $84$ instructions and
+the same $46$ grouped requests. There are $98$ physical lists
+with $403$ nonempty role vectors. Repeating the tests gives
+the same three witness counts on the left and the same slot
+counts on the right as in version $14$. In particular, all
+$230$ group comparisons still use a common joint code.
+For an example of the full pool test, rows $5$ and $963$
+have first supply tags $(0,3,Q)$ and $(0,3,P)$, respectively.
+In both versions the physical slot and policy, hence the
+schedule entry, agree. The choices for policy $3$ in version
+$15$ are pools $23$ and $22$, with probabilities
+$0.224316494890747$ and $0.775683505109253$.
+
+The sizes of the left tables are $514,476,370,476,370$ and
+those on the right are $430,343,269,343,262$.
+The five products of counts of alternatives are
+\[
+ 1649\cdot2552,\quad1568\cdot2196,\quad1336\cdot2278,\quad
+ 1568\cdot3259,\quad2026\cdot2278.
+\]
+Of the $20\,420\,324$ alternatives, $1\,457\,480$ have a
+repeated parent type. There are $636$ signatures.
+
+In the initial mass table there are $33$ positive and $37$
+negative supply-minus-demand differences. Each of the $70$
+decreases has a signed unit vector as its imbalance, with
+each coordinate used once. Indeed $33$ classes consist of
+one supply with no demands, $21$ consist of one demand with
+no supplies and $16$ have one supply and two demands, one
+of which cancels the supply. The signed amounts are the
+initial differences exactly. For each record divide the
+one-sided lower bound of the preceding proof by the
+prescribed decrease and take the floor. The minimum is
+$1093697602896$. Thus every decrease is possible. Their sum
+is below $2\cdot10^{-16}Z_0$.
+
+The recomputed inventories and all signature masses are
+positive. The minimum floor for \eqref{trimratio}, in the
+same units as before, is
+\[
+   9567907724875777810848747,\qquad
+   \sigma=((10,Q),(10,Q)).
+\]
+The bit lengths of $Z_0,Y,Z$ are $997,3377,4373$.
+The digest of $Z$ is
+\begin{center}
+\footnotesize\ttfamily
+daaeb9e6eaf044adf7dc76742ab51649498db5fa727c8a3914a083a3fa586274
+\end{center}
+
+Lemma~\ref{reduced} now gives \eqref{rho} with
+$\rho=1+10^{-12}$. All the estimates at the end of the
+preceding proof apply since $q=35\le63$, the policy count
+is at most $192$, $Z<2^{30000}$ and $P_*<10^{30}$.
+Take $N=10^{500}Z$ with this new integer $Z$.
+The schedule and the induction of Lemma~\ref{alignment}
+give pairwise separation of the partial code, with
+$\log W_*>10^{10}S$ and $n<10^{28}S$.
+Retaining the first $M_{15}$ words from the separated
+continuations of Lemma~\ref{conversion} is therefore possible.
+For $e=d_{14}\ge100$ the difference $t_{15}-t_{14}$
+is $0.000000000598$, so $t_{15}^e-t_{14}^e>1$.
+Consequently
+\[
+ M_{15}^e>t_{15}^{e d_{15}}>M_{14}^{d_{15}} .
+\]
+\end{proof}
+
+\subsection{Counting repetitions}
+
+We also check both certificates without using any of the
+preceding programs. The program \scr{audit/multiplicity.py}
+reads the data, tests separation by intersections of binary
+cubes and rebuilds the tables for either plan. For each type $s$
+replace a side term of integer weight $v$ and demand $b$ for
+$s$ by the monomial $vX^b$. Add within each signature and
+multiply the two sides. The value at $X=1$ gives the total,
+and the derivative at $1$ gives the mass counted once per
+occurrence of $s$. For these calculations one can recover
+every coefficient from one multiplication at $X=2^{1024}$.
+Before multiplying by $C_\sigma$ the value at $1$ for
+each product is below $2^{1024}$, as checked directly.
+All coefficients are nonnegative, so no carry occurs.
+The program also tries all ways to split the demands of
+each decrease across the two sides.
+
+The following tests hold the remaining masses fixed and
+deliberately change one convention at a time. Replacing the
+additional pools in requests by the old pools used to define
+their widths breaks $62$ balances in version $14$ and $52$
+in version $15$. Counting each requested type at most once
+breaks $18$ and $22$, respectively. Using role frequencies
+aggregated by width in \eqref{trimratio} makes $402$ and
+$382$ signature tests fail. Treating the supply signature
+as a set in the product there changes the minimum in both
+versions even though the tests against $\rho$ still pass.
+
+As a check on the length, computing \eqref{sizes} by matrix
+powering and summing the geometric progression for $C_i/n_i$
+give the same residues for \eqref{length},
+\[
+\begin{array}{c|rr}
+ &\bmod\,1000000007&\bmod\,1000000009\\\hline
+ d_{14}&771775276&65862739\\
+ d_{15}&203654427&471542956
+\end{array}
+\]
+The comparison in each theorem uses the exact lengths.
