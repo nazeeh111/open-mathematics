@@ -329,6 +329,8 @@ def verify():
     residue_five.verify()
     import eight_templates
     eight_templates.verify()
+    import eight_pair
+    eight_pair.verify()
     import column_phases
     column_phases.verify()
     import residue

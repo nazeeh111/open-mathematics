@@ -386,8 +386,11 @@ The full template replay independently reconstructs the residue pairs.
 [Another](code/eight_anchors.cpp) fixes three positions and compares
 signed distances. The case of sizes one and seven is checked by
 the first program and separately by the unitary calculation in the
-paper. Template coverage alone does not decide whether the integer
-equations have a solution at weight eight.
+paper. The [weight-eight witness](evidence/eight-pair.json) solves
+the margin equations. Run `python3 -B code/eight_pair.py` to check
+all signed correlations and all projected directed difference counts
+independently. The two sums are one and the two energies are 325.
+This check makes no assertion of a lift to length 111 or 333.
 
 ## Five nonzero residues
 

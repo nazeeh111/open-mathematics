@@ -57,7 +57,9 @@ Several conclusions hold even when both groups are trivial.
   individual rows in six lists before the Fourier test. At eight the
   [template classification](paper/residue-eight.tex) reduces the search
   to 23 residue pairs and 769 classes after assigning the eight
-  exceptional entries.
+  exceptional entries. The [explicit pair](evidence/eight-pair.json)
+  attains eight in the length-37 equations. Neither word has a
+  nontrivial multiplier. A lift to length 333 is unknown.
 
 - If the disagreement set admits a reflection in any alignment,
   its [affine multiplier group](paper/disagreement-actions.tex) has
