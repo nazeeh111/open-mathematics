@@ -44,6 +44,8 @@ A fresh internal review of Theorem 11.7 reconstructed all the retained masses, t
 
 ## December comparisons
 
+Rethna Pulikkoonattu's [higher threshold](https://github.com/geekymode/shannon_capacity_graph_c7/tree/8e9446aa274c273e123cf8eac1af0bf78192bd04/matching-9a) and [two changed queries](https://github.com/geekymode/shannon_capacity_graph_c7/tree/9bcb02390c2ca937592cdd9e6fb9f618d8f09c8c/matching-coupled-9a) give $3.2588521256608499$ and $3.25885212577686563$ for the earlier 18-pool matching construction. The [replay](audit/pulikkoonattu.md) regenerates both integer proof files byte for byte from four pinned JSON inputs. The separate local geometry and expansion calculations give the same 295 gains and 36 balances in each case. Theorem 11.7 exceeds the second threshold by $0.00000000245343337$. Neither external calculation is an input to that theorem.
+
 | Witness | Strict lower bound | Integer lower estimate for $10^{35}\mathcal E$ |
 |---|---:|---:|
 | [Devin Wright, two width-eight replacements](https://github.com/d3lefts/d3lefts/blob/5af85ce04219e68f5b7cadf3f8e3546dce21c153/research/optimization-constants/2026-12-17/replays-h/9a.zip) | 3.258849407268554 | 140615129871738137750821 |
