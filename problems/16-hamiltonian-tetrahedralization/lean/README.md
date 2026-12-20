@@ -1,5 +1,31 @@
 # Cone duals and the moment-curve subfamily
 
+## Two prescribed turns
+
+[Paper](../two-turns.pdf) · [Graph and mesh checks](../turns/)
+
+[TurnSigns.lean](TurnSigns.lean) proves the integer density bounds, face counts in the disk on the left of a path, parity and sign invariance for the assignments, and noncancellation for arbitrary lists of reversal orbits satisfying the displayed numerical conditions. The proof uses the coefficient formula in [HexDirection.lean](HexDirection.lean). It includes the opposite-offset check explaining the restriction in the sign table.
+
+[TurnSurgery.lean](TurnSurgery.lean) checks compatibility of the three cut choices when each side excludes at most one, parity under shortening an odd arc, and the counts, positions and substitutions for the hexagon. The simultaneous opposite chords are included. [TurnCheck.lean](TurnCheck.lean) imports both modules, checks the expected statements and proves that the unrepaired contact choice in that case fails its bound.
+
+[TurnSplice.lean](TurnSplice.lean) proves injectivity, surjectivity and all adjacencies after replacing an arbitrary slot of a spanning path. The theorem `cone_splice` takes a path through triangular bases and proves the result for the cones using [ConeBridge.lean](ConeBridge.lean). It uses intersection in exactly three vertices for cell adjacency and includes the end slots. Its inputs specify that the bases miss the tip, the new cells are fresh, and the incident old neighbors meet the new ends in the indicated contacts.
+
+Run with Lean 4.19.0 in this directory. The output directory should be empty initially.
+
+```sh
+export LEAN_PATH="$(mktemp -d)"
+for f in HexDirection ConeBridge TurnSigns TurnSurgery TurnCheck TurnSplice
+do
+  lean -s 40000 -j 1 -DwarningAsError=true -o "$LEAN_PATH/$f.olean" "$f.lean" || exit 1
+done
+printf '%s\n' 'import TurnCheck' 'import TurnSplice' \
+  '#print axioms TurnSigns.noncancellation' '#print axioms TurnSurgery.all_turns' \
+  '#print axioms TurnSplice.cone_splice' > "$LEAN_PATH/Acceptance.lean"
+lean -s 40000 -j 1 -DwarningAsError=true "$LEAN_PATH/Acceptance.lean"
+```
+
+The reported dependencies are subsets of `propext`, `Classical.choice` and `Quot.sound`. The plane graph arguments supplying the numerical data, the determinant interpretation and the geometric partition into tetrahedra remain written proofs. The files do not formalize the full graph theorem or the unrestricted existence problem.
+
 ## Lifting heights and vertex transversals
 
 [PanelFlow.lean](PanelFlow.lean) proves the existence of a cut crossing from a positive edge under the two propagation implications and a strictly increasing coordinate. It proves the counting inequalities for ordered lists of ranks and lists of mixed disks, the endpoint arithmetic and the three-slot estimate at five marks. The graph traversal is stated for abstract vertices with natural number order indices.

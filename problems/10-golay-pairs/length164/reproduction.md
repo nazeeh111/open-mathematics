@@ -15,6 +15,22 @@ The input is **two binary rows of length 164**. At every ordinary lag $d=1,\ldot
 
 The receipts record computations. They cannot by themselves establish that a program reported every output. The full reproduction commands below rerun the traversals and the independent checks.
 
+## Direct check on the original binary rows
+
+From the problem directory run the following with Python 3.10 or later.
+
+~~~sh
+python3 -B length164/direct_signs.py
+~~~
+
+[This independent verifier](direct_signs.py) reads just the TSV tables and the JSON lag selections from the archive. It solves no mask search. It checks the original binary lags for all 76 records at 82 and all 2,635 at 164. It also compares its bit counts with literal sums on all 16 joint sign choices of a length-eight control.
+
+Let $S$ mark agreement and $T$ mark agreement with the second row reversed. Each mask chooses one of each pair of reflected sites. For $i\in S$ set $X_i=Y_i=1$, $X_{n-1-i}=(-1)^{T_i}$ and $Y_{n-1-i}=-X_{n-1-i}$. Independently negating all four values in any reflected pair gives every signing of these masks. At a lag $d$, the contribution from a pair with just one endpoint in $S$ is zero. Each pair of sites of $S$ at distance $d$, together with its reflection, contributes zero if their $T$ bits differ and $4X_i X_{i+d}$ if their $T$ bits agree.
+
+On any affine space of these sign choices over the binary field, each lag sum is therefore a sum of terms $4\epsilon\prod_{i\in A}(1-2u_i)$, with $\epsilon$ a sign and $u_i$ the free bits. Modulo 16 the terms of degree two and higher vanish. Modulo 32 the terms of degree three and higher vanish. A multilinear polynomial of degree at most $k$ is determined by its values on inputs with at most $k$ ones, by subtraction on subsets, over either ring.
+
+For a parity certificate the selected lag sum is 8 modulo 16 on the base point and every single change. For a second-stage certificate the verifier first restricts the affine space by enforcing each individual lag modulo 16. A selected sum is then 16 modulo 32 on the base point and every single and double change. The remaining record at 164 has a constant original lag-four sum of **$-288$** throughout its affine space. The checker groups the original signed products by their actions under the remaining generators. All nonconstant groups have sum zero. The factor of four compared with the paper's $-72$ comes from the two sign splittings. These contradictions are independent of how the lag subsets were found.
+
 ## Replay stored evidence
 
 Use Python 3.10 or later with assertions enabled, from `problems/10-golay-pairs`. No third-party Python packages are required.

@@ -1,6 +1,12 @@
 # 27 · Alon–Jaeger–Tarsi nowhere-zero vectors
 
-**Partial resolution, 19 December 2026.** In every dimension over every finite field of order at least four **other than five**, each invertible matrix sends some nowhere-zero vector to a nowhere-zero vector. Over the five-element field the result here reaches **dimension 21**, including arbitrary forbidden values at every input and output coordinate. The first unresolved case here is dimension 22 over F₅. [Lean 4 theorem outside F₅](formal/Sharp/Field.lean) · [Replay record](formal/replay.txt) · [Verification and credits](verification.md)
+**Partial resolution, 20 December 2026.** In every dimension over every finite field of order at least four **other than five**, each invertible matrix sends some nowhere-zero vector to a nowhere-zero vector. Over the five-element field the result here reaches **dimension 22**, including arbitrary forbidden values at every input and output coordinate. The first unresolved case here is dimension 23 over F₅. [Lean 4 theorem outside F₅](formal/Sharp/Field.lean) · [Replay record](formal/replay.txt) · [Verification and credits](verification.md)
+
+[Affine fibres and nowhere-zero vectors over the five-element field](fibres.pdf) · [LaTeX](fibres.tex) · [Source and checks](fibres-arxiv.zip) · [Lean arithmetic](fibres/Profiles.lean)
+
+In a first failure at order 22, no nonzero evaluation could have weight below eight and every two-dimensional subcode would use at least twelve positions. A projection supplied by Wu and Peng would then have one of nineteen parameter triples. In small projections we solve repeated directions first. In the last case we fix two sums of ten variables, each with three allowed values. Each of four further exclusions removes at most 11/45 of the same fibre. Since 4 · 11/45 < 1, a choice remains. The [exact checks](fibres/) include an independent enumeration. The geometric and character-sum arguments are written proofs.
+
+### Earlier projection results
 
 [Collisions in projections and nowhere-zero vectors in dimension twenty-one](collisions.pdf) · [LaTeX](collisions.tex) · [Source and checks](collisions-arxiv.zip) · [Lean arithmetic](collisions/Profiles.lean)
 
@@ -24,7 +30,7 @@ For every irredundant cover of a finite abelian group G by m ≥ 2 cosets, the i
 
 ### The remaining field
 
-At five the new ratio 5/2 exceeds √5. Proposition 2.2 of the [seven-element paper](seven.pdf) proves that this ratio is optimal under its narrow-sector condition. The [bounded-dimension proof](collisions.pdf) uses additional structure of the two bases. No counterexample has been found here.
+At five the new ratio 5/2 exceeds √5. Proposition 2.2 of the [seven-element paper](seven.pdf) proves that this ratio is optimal under its narrow-sector condition. The [bounded-dimension proof](fibres.pdf) uses the geometry of two-dimensional supports and conditional counts. No counterexample has been found here.
 
 ### Earlier matrix constructions
 
@@ -54,7 +60,7 @@ For arbitrary matrices the paper gives a sufficient condition in terms of finite
 
 Alon and Tarsi proved the assertion over nonprime fields of the stated sizes. Nagy and Pach proved the result for primes above 61 except 79. Their April 2026 note proposes a sufficient group-ring conjecture. The December preprint by [Peng and Wu](https://github.com/zxcipo753/alon-jaeger-tarsi-all-primes-at-least-37/tree/2e069587999e6eb9169818ad57d84a95aedbe86b) proves it for **all primes at least 37**, including 79. The verification record describes the proof check and certificate replay. The [companion preprint by Wu and Peng](https://github.com/zxcipo753/alon-jaeger-tarsi-below-thirty-seven-barriers-and-codes/tree/c0672ffcbff6ce13cbb7d13d96ad0fa08e44a9e6) gives further affine bounds. The papers on matrix weights, coset covers and single-frequency cancellation handle eight of the nine primes left in that work.
 
-The TCSExam authors report a Lean proof in dimension nine over F₅, including a separate rebuild. The [SII MathRSI team](https://github.com/lisresearchgroup/math-rsi/tree/8db0fda3c6357d7e6d132e1a67956b36a8d7ba2d/case-studies/ajt) independently reports the homogeneous and affine problems through thirteen. The collision argument above takes the result at five through twenty-one. [TCSExam, Appendix F.3](https://moonshotai.github.io/TCSExam/paper/tcsexam.pdf#page=45) [Original paper](https://web.math.princeton.edu/~nalon/PDFS/Publications/A%20nowhere-zero%20point%20in%20linear%20mappings.pdf) · [JEMS theorem](https://ems.press/journals/jems/articles/14298707) · [Group-ring implication](https://arxiv.org/abs/2604.26320) · [Dimension bound](https://www.preprints.org/manuscript/202608.1194) · [Tracked problem and formal statement](https://lefttosolve.com/p/opg-a-nowhere-zero-point-in-a-linear-mapping)
+The TCSExam authors report a Lean proof in dimension nine over F₅, including a separate rebuild. The [SII MathRSI team](https://github.com/lisresearchgroup/math-rsi/tree/8db0fda3c6357d7e6d132e1a67956b36a8d7ba2d/case-studies/ajt) independently reports the homogeneous and affine problems through thirteen. The affine fibre argument above takes the result at five through twenty-two. [TCSExam, Appendix F.3](https://moonshotai.github.io/TCSExam/paper/tcsexam.pdf#page=45) [Original paper](https://web.math.princeton.edu/~nalon/PDFS/Publications/A%20nowhere-zero%20point%20in%20linear%20mappings.pdf) · [JEMS theorem](https://ems.press/journals/jems/articles/14298707) · [Group-ring implication](https://arxiv.org/abs/2604.26320) · [Dimension bound](https://www.preprints.org/manuscript/202608.1194) · [Tracked problem and formal statement](https://lefttosolve.com/p/opg-a-nowhere-zero-point-in-a-linear-mapping)
 
 The problem registry marks its nonprime-field reduction R1.H2 as proved. Its source and pinned dependencies were unavailable for an independent Lean rebuild here. The project now has its own [nonprime-field proof in Lean](formal/MatrixWeights/Extension.lean) using the Frobenius argument of Alon and Tarsi. [Registry and reduction](https://lefttosolve.com/p/opg-a-nowhere-zero-point-in-a-linear-mapping)
 
@@ -64,7 +70,7 @@ In a least failure of order seventeen over F₅ the code of evaluations has mini
 
 In a least failure of order sixteen the evaluation distance is at least nine. A split weight inequality then forces at least 60 five-circuits. Two of them would share a pair, whereas the quotient by a suitable plane would turn that overlap into a forbidden short relation. The [order-sixteen proof](dimension16/README.md) gives the counts and the intermediate one-extra-form result through rank thirteen.
 
-For a putative rank-fifteen failure with one extra form, a two-block inequality forces a circuit of size five. A matroid partition makes any such circuit the unique relation on the larger side. A [three-block inequality](extra15/README.md) then requires 45 five-circuits, more than the 43 allowed by counting at each label. The first unresolved rank for the extra-form assertion here is sixteen.
+For a putative rank-fifteen failure with one extra form, a two-block inequality forces a circuit of size five. A matroid partition makes any such circuit the unique relation on the larger side. A [three-block inequality](extra15/README.md) then requires 45 five-circuits, more than the 43 allowed by counting at each label. The later projection argument proves the extra-form assertion through rank seventeen.
 
 The proof also excludes blocking lists with all proper subspaces of dimension r containing at most 2r labels, for 2m+2 labels in ranks 3–12 and 2m+3 labels in ranks 5–8. Eleven labels in rank four are a genuine exception to the second range. Section 8 of the [paper](nowhere-zero.pdf) classifies this configuration and excludes its lifts in the induction.
 
@@ -72,7 +78,7 @@ The proof also excludes blocking lists with all proper subspaces of dimension r 
 
 [December 11 preprint](fifteen.pdf) · [Source](fifteen.tex) · [Archived package](fifteen-arxiv.zip)
 
-The [one-extra-form theorem](small-covers/ten_cover.md) was first established through rank twelve. A least compressed cover would have distance at least eight. In rank ten that forces at least 163 five-circuits and an overlap on seven labels. The [split coset certificate](small-covers/distance.md) excludes such a cover. This closes the [order-fifteen reduction](dimension15/README.md), even though the averaged rational constraints there remain feasible.
+The [one-extra-form theorem](small-covers/ten_cover.md) was first established through rank twelve. A least compressed cover would have distance at least eight. In rank ten that forces at least 163 five-circuits and an overlap on seven labels. The [split coset certificate](small-covers/distance.md) excludes such a cover. This closes the [order-fifteen reduction](dimension15/README.md), even though the averaged rational constraints there remain feasible. A matrix would also require integral scalar orbits and a positive semidefinite histogram covariance of rank at most one. The saved rational point fails both tests. The general exclusion uses the common realization of overlapping circuits and all extensions in a coset of the local relation code.
 
 The [general descent](prime-descent.md) gives a distance condition for least obstructions to a stronger problem over primes p≥7. The single-frequency argument now handles the matrix question throughout that range.
 

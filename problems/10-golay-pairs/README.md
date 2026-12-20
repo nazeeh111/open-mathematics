@@ -4,6 +4,12 @@
 
 [Length-164 paper](length164/golay164.pdf) · [LaTeX](length164/golay164.tex) · [arXiv package](length164/golay164-arxiv.zip) · [Certificates and Lean scope](length164/reproduction.md) · [Earlier exclusions at 106, 116, 122, 130, 136, 146 and 148](paper.pdf) · [Portfolio entry](https://nazeeh111.github.io/research/golay-lengths/)
 
+## Odd factors in rotation denominators
+
+At every length $85\cdot2^a$, including **170**, at least **four** normalized rational rotation parameters must have an odd prime in their reduced denominators. This counts positions. Repeated primes are allowed. A local obstruction at two poles of the same prime and a bound on the coefficients of repeated products exclude all 19 lists for exactly three such positions. The exponent $a$ and the delays are unrestricted.
+
+[Paper](threepoles/threepoles.pdf) · [LaTeX](threepoles/threepoles.tex) · [arXiv source](threepoles/threepoles-arxiv.zip) · [Exact checks and formal scope](threepoles/) · [Source and replay check](status-2026-12-20.md) · [Direct binary verification of the sign tables at 82 and 164](length164/direct_signs.py)
+
 ## Four times a prime
 
 At lengths **212 and 244**, three complete traversals give the same 666 and 42,144 ordered mask pairs, respectively, after normalization, ordering and regular descent. In each table one pair of masks survives sign parity. A single proof for the whole family forces a nonzero ordinary lag. The regular cases descend to lengths 106 and 122. At each of 212 and 244 exactly 512 ordered sign pairs have all positive-lag sums divisible by 64, and none attain 128.
@@ -104,7 +110,7 @@ For any direct sum of two sets giving the whole interval, rank at most three of 
 
 Write the normalized pair as a product of delays and rational rotations. A parameter outside $\{0,1,-1\}$ is exceptional. With exactly two exceptions the lengths are **precisely** $25\cdot2^a$ for $a\ge2$. Both exceptions have magnitude $1/2$ and sit in disjoint equally spaced triples.
 
-At every length $85\cdot2^a$, including **170**, at least three parameters have an odd divisor greater than one in their reduced denominators. Some denominator has a prime congruent to one modulo four outside the prime divisors of the length. The paper places no bound on the number of delays.
+The original lower bound of three parameters with an odd divisor greater than one in their reduced denominators at odd part 85 has since been [raised to four](threepoles/). Some denominator has a prime congruent to one modulo four outside the prime divisors of the length. The paper places no bound on the number of delays.
 
 [Paper](rotations/rotations.pdf) · [LaTeX](rotations/rotations.tex) · [arXiv source](rotations/rotations-arxiv.zip) · [Independent checks](rotations/) · [Lean normalization](rotations/BinaryChain.lean) · [Prior work](status-2026-12-15.md)
 
