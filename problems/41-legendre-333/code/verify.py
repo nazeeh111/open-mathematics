@@ -307,6 +307,9 @@ def verify():
     lag_reflections.verify()
     import norms_nine
     norms_nine.verify()
+    import one_cases,one_affine
+    one_cases.verify()
+    one_affine.verify()
     import transcript_controls,columns
     transcript_controls.verify()
     columns.verify()

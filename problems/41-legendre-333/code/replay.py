@@ -200,7 +200,7 @@ def main():
     p.add_argument('--cache',type=Path,default=ROOT/'.replay'/'exact')
     p.add_argument('--workers',type=int,default=1,
                    help='concurrent ranges in the different-action test')
-    selections=('proof','catalog','descent','closest','paley','lifts','masks','disagreement-actions','core','phases','inversion','inversion-more','powers','even-powers','cross-powers','quad111','quad333','diagonal','four-orbits','quartic-power','six-lifts','mixed-ten','rank-three','rank-even','columns','ternary','five','column-phases','distinct','orthogonal','extra','lag-reflections','choices','skew','traces','circle','conics','split-characters','trace-colors','rotation','inverted','profiles','quartic','three-partner','correlations','erased-three','transfer','all')
+    selections=('proof','catalog','descent','closest','paley','lifts','masks','disagreement-actions','core','phases','inversion','inversion-more','powers','even-powers','cross-powers','quad111','quad333','diagonal','four-orbits','quartic-power','six-lifts','mixed-ten','rank-three','rank-even','columns','ternary','five','column-phases','distinct','orthogonal','extra','lag-reflections','one-sign','one-affine','choices','skew','traces','circle','conics','split-characters','trace-colors','rotation','inverted','profiles','quartic','three-partner','correlations','erased-three','transfer','all')
     for name in selections:
         p.add_argument('--'+name,action='store_true')
     args=p.parse_args()
@@ -213,7 +213,7 @@ def main():
     if args.proof or args.all:
         proof(state)
     paths=None
-    if args.catalog or args.distinct or args.orthogonal or args.extra or args.lag_reflections or args.skew or args.all:
+    if args.catalog or args.distinct or args.orthogonal or args.extra or args.lag_reflections or args.one_affine or args.skew or args.all:
         paths=catalog(state)
     if args.distinct or args.all:
         import distinct
@@ -227,6 +227,12 @@ def main():
     if args.lag_reflections or args.all:
         import lag_reflections
         lag_reflections.replay(state,paths,args.extra or args.all)
+    if args.one_sign or args.all:
+        import one_cases
+        one_cases.verify(state)
+    if args.one_affine or args.all:
+        import one_affine
+        one_affine.verify(state,paths)
     if args.traces or args.all:
         import traces
         traces.replay(state)

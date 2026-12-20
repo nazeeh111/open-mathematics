@@ -95,6 +95,8 @@ mixed and skew tests automatically request the catalogue.
 | `--paley` | Character margins at 37, the power-256 obstruction and both censuses at 111 |
 | `--lifts` | Fixed-projection tests on all sign words in the specified cases |
 | `--distinct` | Different order-three groups, projection join and two sign-lift calculations |
+| `--one-sign` | Regenerate the 29 short words and compare both sign programs on all 202 blocks of supplied projection tuples |
+| `--one-affine` | Recover the cases with different centers from the length-37 catalogue and rerun all 16 mixed projection searches |
 | `--lag-reflections` | Rebuild both lists and joins for additional lag reflections under a common order-three action, including the earlier tests on which the cover depends |
 | `--orthogonal`, `--extra` | The reflection on the coordinate modulo nine paired with order three, with `--extra` including the first calculation |
 | `--skew`, `--choices` | Skew words and the supplementary small-pattern tests |
@@ -405,3 +407,23 @@ modulo nine and the low binomial coefficients. The
 $1+X+Z$ and checks the support of the relevant ideals and all 36
 cubic sums at active places. These are arithmetic controls. The local
 arguments, reciprocity law and nonvanishing are proved in the manuscript.
+
+## Two prescribed actions on one word
+
+The [sign calculation](code/one_cases.py) assumes the additional
+projection rows in [the input table](evidence/one-projections.json).
+The first list comes from the four relevant parts of the lag tables.
+The default check reconstructs the labels and counts the assignments
+by multinomial sums. The full sign replay compares the trits and
+their projection labels and checks the digests of the associated
+norm coefficients. Different labels can give the same vector of
+coefficients. The count of 762,109 measures labelled assignments
+surviving a necessary test.
+
+The [alignment check](code/one_affine.py) tests the case of an
+invariant mixed ideal. It recovers the input systems from the stated
+exceptions and checks the final relative orientations, including
+translations of the margin. The full alignment replay also recovers
+the four constant-residue pairs from the length-37 lists and rebuilds
+the mixed solutions by elimination on the twelve noncentral slots.
+Neither check by itself proves that the projection table is complete.
