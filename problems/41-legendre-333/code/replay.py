@@ -200,7 +200,7 @@ def main():
     p.add_argument('--cache',type=Path,default=ROOT/'.replay'/'exact')
     p.add_argument('--workers',type=int,default=1,
                    help='concurrent ranges in the different-action test')
-    selections=('proof','catalog','descent','closest','paley','lifts','masks','core','phases','inversion','inversion-more','powers','even-powers','cross-powers','quad111','quad333','diagonal','four-orbits','quartic-power','six-lifts','mixed-ten','rank-three','rank-even','columns','ternary','five','column-phases','distinct','orthogonal','extra','choices','skew','traces','circle','conics','split-characters','trace-colors','rotation','inverted','profiles','quartic','three-partner','correlations','erased-three','transfer','all')
+    selections=('proof','catalog','descent','closest','paley','lifts','masks','disagreement-actions','core','phases','inversion','inversion-more','powers','even-powers','cross-powers','quad111','quad333','diagonal','four-orbits','quartic-power','six-lifts','mixed-ten','rank-three','rank-even','columns','ternary','five','column-phases','distinct','orthogonal','extra','choices','skew','traces','circle','conics','split-characters','trace-colors','rotation','inverted','profiles','quartic','three-partner','correlations','erased-three','transfer','all')
     for name in selections:
         p.add_argument('--'+name,action='store_true')
     args=p.parse_args()
@@ -277,6 +277,9 @@ def main():
     if args.masks or args.all:
         import runs
         runs.replay(state)
+    if args.disagreement_actions or args.all:
+        import disagreement_actions
+        disagreement_actions.verify(state)
     if args.core or args.all:
         import core
         core.replay(state)

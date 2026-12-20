@@ -89,6 +89,7 @@ mixed and skew tests automatically request the catalogue.
 | `--inversion`, `--inverted` | A reflected sign word paired with a symmetric partner, and a reflection and three-cycle on the same word |
 | `--powers` | Order nine on the projected correlations |
 | `--columns`, `--traces` | Column alignment calculations and low-trace tests at 167 |
+| `--disagreement-actions` | Replay both sign searches for reflected disagreement sets with specified extra multipliers |
 | `--masks`, `--core` | Binary run tests and multipliers on the erased words |
 | `--phases` | Lifts of projections to signs for order six and the mixed symmetry tests |
 | `--paley` | Character margins at 37, the power-256 obstruction and both censuses at 111 |
@@ -366,3 +367,14 @@ by the paper. The TeX build does not need the computations or Lean.
 ## Five nonzero residues
 
 The short checker in [residue_five.py](code/residue_five.py) verifies the support reduction, the 192 interval sizes and samples, including the integer Fourier bound. The data include SHA-256 digests of both mask lists in each interval and the two join reports. A full run with the selector above regenerates the two sets of lists, verifies the digests, compares the sorted masks without repetitions and checks both joins. The list files take about 2.5 GB during a full replay. The short checker does not regenerate them.
+
+## Reflections of the disagreement set
+
+The [short checker](code/disagreement_actions.py) derives three orbit
+counts independently of the sign searches, checks the digest and interval
+coverage of [the tables](evidence/disagreement-actions.json), and checks
+the consistency of the remaining counts. The full selector reruns both
+C++ programs on every block of 65,536 masks and compares their outputs
+with the archive. The reflection hypothesis concerns the set of positions
+where the two signs differ in a given alignment. Neither sign word is
+assumed to have that reflection.

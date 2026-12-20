@@ -310,6 +310,8 @@ def verify():
     ternary.verify()
     unitary_counts.verify()
     weight_classes.verify()
+    import disagreement_actions
+    disagreement_actions.verify()
     import residue_five
     residue_five.verify()
     import column_phases
