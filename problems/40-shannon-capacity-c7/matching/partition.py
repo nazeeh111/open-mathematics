@@ -129,15 +129,15 @@ def instructions(plan, books):
     return val, supplies, requests
 
 
-def expand(plan, tables):
+def expand(plan, tables, ratio=(1, 1)):
     left, right, books = tables
     val, supplies, requests = instructions(plan, books)
 
-    def part(table):
+    def part(table, share=(1, 1)):
         out = defaultdict(Counter)
         count = Counter()
         for (s, t), word in table.items():
-            v = val(word)*G**(2-len(s)-len(t))
+            v = (val(word)*share[0]//share[1])*G**(2-len(s)-len(t))
             assert v > 0
             asks = Counter()
             cnt = 0
@@ -166,7 +166,7 @@ def expand(plan, tables):
     lookup = []
     for i, j in b.LINKS:
         a, ca = part(left[i])
-        d, cb = part(right[j])
+        d, cb = part(right[j], ratio)
         assert set(d) == {()}
         d = d[()]
         m, right_req = moments(d)
@@ -185,6 +185,52 @@ def expand(plan, tables):
     print("signatures", len(V), "alternatives before reductions", choices, flush=True)
     return V, demand, choices, lookup
 
+
+def stages(plan):
+    """Read a common phase once per copy. The ordinary policies specify
+    the supports for the geometry test, including unused possibilities.
+    Only the probabilities in each phase enter the mass calculation.
+    """
+    phases = plan["phases"]
+    assert isinstance(phases, list) and 1 <= len(phases) <= 256
+    assert all(type(n) is int and n > 0 for n, _ in phases)
+    total = sum(n for n, _ in phases)
+    for n, weights in phases:
+        assert type(weights) is list
+        row = iter(weights)
+        menus = []
+        for actions in plan["policies"]:
+            if len(actions) == 1:
+                menus.append(actions)
+                continue
+            nums = next(row)
+            assert type(nums) is list and all(type(v) is int and v >= 0 for v in nums)
+            assert sum(nums) == PROB
+            menus.append([[v, *r[1:]] for v, r in zip(nums, actions, strict=True) if v])
+        assert list(row) == []
+        yield (n, total), dict(plan, policies=menus)
+
+
+def combined(plan, tables):
+    """Sum phase-tagged alternatives, retaining phases in the lookup
+    of budgets so that only pairs from the same phase are counted.
+    """
+    if "phases" not in plan:
+        return expand(plan, tables)
+    value = Counter()
+    used = defaultdict(Counter)
+    choices = 0
+    lookup = []
+    for ratio, local in stages(plan):
+        x, y, count, pairs = expand(local, tables, ratio)
+        value.update(x)
+        for sig, seq in y.items():
+            used[sig].update(seq)
+        choices += count
+        lookup.extend(pairs)
+    assert 0 < len(value) < 16384 and () in value and choices+len(value)+1 < 10**30
+    print("joint signatures", len(value), "alternatives", choices, flush=True)
+    return value, used, choices, lookup
 
 
 def initial(plan, raw):
@@ -312,6 +358,7 @@ def main():
     choice.add_argument("--reroute", action="store_true", help="change the partners in group 43")
     choice.add_argument("--refined", action="store_true", help="check the 44-pool certificate")
     choice.add_argument("--shared", action="store_true", help="check the shared-policy update")
+    choice.add_argument("--phased", action="store_true", help="use the common draw for each copy")
     choice.add_argument("--trial", type=Path, help="test a search plan directly, without saving files")
     args = parser.parse_args()
     stem = "consolidated" if args.consolidated else "partition"
@@ -324,14 +371,18 @@ def main():
         stem, previous = "refined", "reroute"
     if args.shared:
         stem, previous = "shared", "refined"
+    if args.phased:
+        stem, previous = "phased", "shared"
     if args.trial:
         assert not args.generate
         previous = "shared"
     path = args.trial or ROOT/(stem+"-plan.json")
     plan = json.loads(path.read_bytes())
     print("plan SHA-256", sha256(path.read_bytes()).hexdigest(), flush=True)
+    if not args.trial:
+        assert ("phases" in plan) == args.phased
     doc = b.inputs()
-    raw = expand(plan, geometry(plan, doc, b.prepare(doc, True)))
+    raw = combined(plan, geometry(plan, doc, b.prepare(doc, True)))
     corrections = ROOT/(stem+"-cuts.json")
     totals = ROOT/(stem+"-totals.json")
     if args.generate or args.trial:

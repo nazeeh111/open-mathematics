@@ -23,6 +23,11 @@ from paired import D, G, PD
 
 # Independent checks on the outputs of each reconstruction.
 CASES = {
+    "phased": dict(prior="shared", units=3258852128230299, digits=15, phases=2,
+                   parents=[1,2,4,4,4,4,10,11,12,12,13,14,14,15,15,15,15,1,1,5,6,8,9,10,11,11],
+                   supplies=51, requests=63, left=[552,506,370,506,370],
+                   right=[430,343,263,343,259], rows=701, cuts=89, count=35989286,
+                   least=(127516139489679794430976, (81,31))),
     "shared": dict(prior="refined", units=325885212822841, digits=14,
                    parents=[1,2,4,4,4,4,10,11,12,12,13,14,14,15,15,15,15,1,1,5,6,8,9,10,11,11],
                    supplies=51, requests=63, left=[552,506,370,506,370],
@@ -59,7 +64,7 @@ CASES = {
 def physical_projection(plan, case):
     prior = p.load("matching/offers-plan")
     for key in ("closed", "atoms", "private", "order", "couplings", "quartets", "refinement"):
-        if key == "couplings" and case["prior"] in ("refit","reroute","refined"):
+        if key == "couplings" and case["prior"] in ("refit","reroute","refined","shared"):
             expected = prior[key].copy()
             assert expected[43]["query"] == [2,1,49,7,9]
             expected[43] = dict(expected[43],query=[1,0,7,9,1,39])
@@ -157,15 +162,51 @@ def enumerate_side(block, offers, asks, rnd):
                 yield s, w*prod(z for z,_ in tt), uses
 
 
+def products(plan, case, tables, classes, aliases, rnd):
+    """Independently reconstruct the product for each common draw.
+    Include the draw probability once in the right factor. The support
+    table is also the input to the geometric comparisons.
+    """
+    def lottery():
+        if not case.get("phases"):
+            assert "phases" not in plan
+            yield plan, Fraction(1)
+            return
+        rows = plan["phases"]
+        assert isinstance(rows, list) and len(rows) == case["phases"]
+        assert all(type(item[0]) is int and item[0] > 0 for item in rows)
+        denominator = sum(item[0] for item in rows)
+        split = [i for i, menu in enumerate(plan["policies"]) if len(menu) > 1]
+        for n, probabilities in rows:
+            menus = list(plan["policies"])
+            assert isinstance(probabilities, list) and len(probabilities) == len(split)
+            for i, nums in zip(split, probabilities, strict=True):
+                assert len(nums) == len(menus[i])
+                assert all(type(z) is int and 0 <= z <= PD for z in nums)
+                assert sum(nums) == PD
+                menus[i] = [[z]+menus[i][j][1:] for j, z in enumerate(nums) if z != 0]
+            yield dict(plan, policies=menus), Fraction(n, denominator)
+
+    for local, share in lottery():
+        offers, asks = parts(local, classes, aliases, rnd)
+
+        def right(poly):
+            amount = int(share * rnd(poly))
+            assert amount > 0
+            return amount
+
+        for i,j in p.schemes:
+            yield (list(enumerate_side(tables[0][i], offers, asks, rnd)),
+                   list(enumerate_side(tables[1][j], offers, asks, right)))
+
+
 def direct(plan, cuts, case):
     tables, classes, aliases = physical_projection(plan, case)
     types = 2*(18+len(aliases))
     assert len(plan["x"]) == len(plan["u"]) == types
     assert all(type(n) is int and 0 < n < 2*D for n in plan["x"]+plan["u"])
     rnd = p.rounder(plan["numerator"])
-    offers, asks = parts(plan, classes, aliases, rnd)
-    sides = [(list(enumerate_side(tables[0][i], offers, asks, rnd)),
-              list(enumerate_side(tables[1][j], offers, asks, rnd))) for i,j in p.schemes]
+    sides = list(products(plan, case, tables, classes, aliases, rnd))
     sigs = sorted({s for left, right in sides for s,_,_ in left if right})
     factors = [prod(plan["u"][s] for s in sig)*D**(2-len(sig)) for sig in sigs]
     common = gcd(*factors)
@@ -200,7 +241,7 @@ def direct(plan, cuts, case):
     total = reduced = deleted = partial = repeated = 0
     for ix, (left, right) in enumerate(sides):
         assert all(not s for s,_,_ in right)
-        print("outer", p.schemes[ix], "product", len(left), len(right), flush=True)
+        print("outer", p.schemes[ix % len(p.schemes)], "product", len(left), len(right), flush=True)
         total += len(left)*len(right)
         for s, v, a in left:
             row = demand[s]
@@ -251,7 +292,7 @@ def verify(plan, rows, total, reduced, stem):
     requested = [sum(d[i] for s,c,v,d in rows) for i in range(types)]
     assert B == requested and all(n > 0 for n in B)
     assert z*y < 2**30000
-    assert 0 < reduced*10**15 < 2*z
+    assert 0 < reduced*10**15 < (17 if stem == "phased" else 2)*z
     assert all(y%c == 0 for s,c,v,d in rows)
 
     def gain(s,c):
@@ -310,8 +351,11 @@ def main():
     choice.add_argument("--reroute", action="store_true", help="change the partners in group 43")
     choice.add_argument("--shared", action="store_true", help="check the shared-policy update")
     choice.add_argument("--refined", action="store_true", help="check the 44-pool certificate")
+    choice.add_argument("--phased", action="store_true", help="use the common draw for each copy")
     args = parser.parse_args()
     stem = "shared" if args.shared else "refined" if args.refined else "reroute" if args.reroute else "refit" if args.refit else "consolidated" if args.consolidated else "partition"
+    if args.phased:
+        stem = "phased"
     plan = p.load("matching/"+stem+"-plan")
     cuts = p.load("matching/"+stem+"-cuts")
     rows, total, reduced = direct(plan, cuts, CASES[stem])

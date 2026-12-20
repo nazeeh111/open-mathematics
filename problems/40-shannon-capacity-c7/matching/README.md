@@ -36,6 +36,20 @@ The [finite parameters](count.tex) determine a length $d$ and a code of size $M=
 
 ## Verification
 
+### A common phase in each copy
+
+The [phase plan](phased-plan.json) is a numerical checkpoint at $t=3.258852128230299$. The current paper states the preceding bound. The new plan keeps the physical instructions, policies and grouped calls of [version 19](shared-plan.json). Each copy uses one independent fair bit. For each value of the bit, the list of vectors in `phases` gives the probabilities in the nonsingleton menus in order, with denominator $10^{42}$. Zero entries disable individual instructions. Conditional on this bit the schedule entries are independent, including at separate addresses using the same policy.
+
+The integer calculation uses the two conditional tables separately. In each right table it replaces $L'$ by $\lfloor L'/2\rfloor$ before multiplying. The bit belongs to the alternative and is tested against the schedule exactly once. No left term from one phase is paired with a right term from the other. The [89 decreases](phased-cuts.json) apply to the sum of the two products. [Totals](phased-totals.json) give 701 positive signatures and 88 balanced types. The independent polynomial calculation counts 35,989,286 alternatives, including 2,423,234 with a repeated demand.
+
+From the parent problem directory, run the following commands.
+
+```sh
+python3 -IB matching/partition.py --phased --derive
+python3 -IB audit/multiplicity.py --phased
+python3 -IB audit/partition.py --phased
+```
+
 ### The six split-pool plans
 
 Use Python 3.11 or later from the parent problem directory or the extracted `anc` directory. These commands require no network or numerical optimizer.
