@@ -1107,7 +1107,8 @@ private def auditAxioms (env : Environment) (items : Std.HashMap Name ConstantIn
 /-- A private helper in each of two files may have the same display name.
 Lean 4.19's asynchronous index requires such names to be unique within
 one module. Carry the checked kernel environment across actual module
-boundaries, rebuilding only the elaborator wrapper. No project module
+boundaries, rebuilding only the elaborator wrapper. Use kernel lookups for declarations already
+replayed because the wrapper holds no previous async tasks. No project module
 is imported, no declarations are renamed or skipped. -/
 private structure UnitData where
   name : Name
@@ -1125,7 +1126,7 @@ private def replayUnits (base : Environment) (work : List UnitData)
     for part in left do
       if part.before.all fun n => done.contains n then
         for (name, _) in part.entries.toList do
-          if env.contains name then
+          if (env.toKernelEnv.find? name).isSome then
             throw <| IO.userError s!"Already present before replay {name}"
         let checked ← env.replay part.entries
         env := Environment.ofKernelEnv checked.toKernelEnv
@@ -1139,7 +1140,7 @@ private def replayUnits (base : Environment) (work : List UnitData)
   unless total == items.size do
     throw <| IO.userError s!"Replayed {total} of {items.size} safe declarations"
   for (name, _) in items.toList do
-    unless env.contains name do
+    unless (env.toKernelEnv.find? name).isSome do
       throw <| IO.userError s!"Missing safe declaration after replay {name}"
   return env
 
@@ -1192,12 +1193,12 @@ def main (args : List String) : IO Unit := do
     if (base.getModuleIdx? mod).isSome then
       throw <| IO.userError s!"Already imported {mod}"
   for name in expected do
-    unless items.contains name && !base.contains name do
+    unless items.contains name && !(base.toKernelEnv.find? name).isSome do
       throw <| IO.userError s!"Missing or previously imported target {name}"
   let fresh ← replayUnits base work items
   auditAxioms fresh items
   for name in expected do
-    let some (.thmInfo _) := fresh.find? name
+    let some (.thmInfo _) := fresh.toKernelEnv.find? name
       | throw <| IO.userError s!"Missing replayed theorem {name}"
     IO.println s!"Replayed {name}"
   IO.println s!"Replayed {items.size} safe declarations from {seen.length} project modules"
