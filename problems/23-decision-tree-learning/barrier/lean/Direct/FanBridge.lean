@@ -39,14 +39,14 @@ theorem feed_gate [DecidableEq I] {high : Input I} {os ws ts : List (DT I)}
   refine ⟨x,safeX,?_⟩
   rw [signal_interp,v,pass_perm (List.perm_append_comm)]
 
-abbrev recordTrees (l : List (DT I × Rose)) := l.map Prod.fst
-def recordRegs (l : List (DT I × Rose)) := l.map (fun p => table p.2)
+abbrev recordTrees (l : List (DT I × Reg)) := l.map Prod.fst
+def recordRegs (l : List (DT I × Reg)) := l.map Prod.snd
 
-def sound (high : Input I) (t : DT I) (z : Rose) : Prop :=
-  proper z ∧ fresh t ∧ (∀ a ∈ (table z).out, hits t a) ∧
-    ∀ x, count high x t ≤ (table z).budget
+def sound (high : Input I) (t : DT I) (z : Reg) : Prop :=
+  proper z ∧ fresh t ∧ (∀ a ∈ z.out, hits t a) ∧
+    ∀ x, count high x t ≤ z.budget
 
-theorem batch {high : Input I} {l : List (DT I × Rose)}
+theorem batch {high : Input I} {l : List (DT I × Reg)}
     (h : ∀ p ∈ l, sound high p.1 p.2) :
     (∀ z ∈ l.map Prod.snd, proper z) ∧ (∀ t ∈ recordTrees l, fresh t) ∧
     (∀ xs, feeds (recordRegs l) xs → List.Forall₂ hits (recordTrees l) xs) ∧

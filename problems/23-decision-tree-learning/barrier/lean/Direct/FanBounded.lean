@@ -53,11 +53,11 @@ theorem truncate_guarantee {high : Input I} {t : DT I} {r : ℕ} (h : fresh t)
 may be different ordinary trees with the same truth table. -/
 theorem transfer {u t : DT I}
     {P : Point I → ℂ} (p : flat P) (rep : realizes P u)
-    {z : Rose} (ok : proper z)
-    (embed : ∀ a ∈ (table z).out, ∃ x, (∀ i, safe (x i)) ∧ P x = a)
+    {z : Reg} (ok : proper z)
+    (embed : ∀ a ∈ z.out, ∃ x, (∀ i, safe (x i)) ∧ P x = a)
     {k : ℕ} (given : u.leaves ≤ 2^k)
     (agree : ∀ x, t.run x = u.run x) (h : fresh t)
-    {high : Input I} (c : ∀ x, count high x t ≤ (table z).budget)
+    {high : Input I} (c : ∀ x, count high x t ≤ z.budget)
     (m : ℕ) {e : ℚ} (accuracy : (1/2:ℚ)^m ≤ e) :
     let b := 3*(1+10*k+m)
     (trim b t).leaves ≤ 2^b ∧ loss (trim b t) u ≤ (Fintype.card (Input I) : ℚ) * e := by

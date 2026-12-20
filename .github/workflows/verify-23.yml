@@ -80,10 +80,10 @@ jobs:
             python3 -BO "../random-shifts/code/$tool.py" | cmp - "../random-shifts/code/$tool.json"
           done
           echo "::notice title=Anchor outputs::7 output files reproduced"
-          for tool in gates queries deep pivotal; do
+          for tool in gates queries deep pivotal mixed; do
             python3 -BO "../monotone/code/$tool.py" | cmp - "../monotone/code/$tool.json"
           done
-          echo "::notice title=Fan outputs::4 output files reproduced"
+          echo "::notice title=Fan outputs::5 output files reproduced"
           echo "::notice title=Checked input::$(git rev-parse HEAD) on $(uname -s)"
       - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
         with:
@@ -139,6 +139,7 @@ jobs:
           fi
           echo "::notice title=Replayed endpoints::$(grep -E '^Replayed (Direct[.](uniform_|Weak[.](simultaneous|joint_contraction|flat_projection|soft_moment|advantage|good_mass|pack_domains|survives|report_budget)|Stability[.](minimum_learn|total_learn|local_success|stable|find_prefix|freeze|redirect_cost)|Storage[.](prescribe|equal_fibers|ceiling_influence)|Oracle[.](hidden_formula|nonadaptive)|Batch[.]realized|Rankings[.]short|Pivots[.]refine_affine|Normal[.](overlap|pure_box|capture|uniform)|Parity[.](uniform_rank|compress|joint_witness)|Constraints[.](finite|Plan[.]adaptive)|Overlap[.](learn_hidden|Model[.](realize|small|blocks|optimized)|reads_build|count_solo|geometric_rate)|Primes[.](kraft|complete|learned|weighted|count_sharp|Grid[.]many|Price[.]prices|Depth[.](count|upper|Address[.]many|Selector[.]optimal|Point[.](mean|attains|strict))|Flow[.](listed|equal_search|short_rules|update_limit))|Windows[.](balance_switch|spill|separation|graph_thickness|spare_row|clause_thickness|joint))|Profile[.]Private[.]cubic)' "$RUNNER_TEMP/replay.log" | tr '\n' ' ')"
           echo "::notice title=Degree split results::$(grep -c '^Replayed Direct[.]Band[.]' "$RUNNER_TEMP/replay.log") named theorems"
+          if grep -iE 'PANIC at|uncaught exception' "$RUNNER_TEMP/replay.log"; then exit 1; fi
           test "$(grep -c '^Replayed Direct[.]Peak[.]' "$RUNNER_TEMP/replay.log")" -eq 71
           echo "::notice title=Maximum degree results::$(grep -c '^Replayed Direct[.]Peak[.]' "$RUNNER_TEMP/replay.log") named theorems"
           test "$(grep -c '^Replayed Direct[.]First[.]' "$RUNNER_TEMP/replay.log")" -eq 106

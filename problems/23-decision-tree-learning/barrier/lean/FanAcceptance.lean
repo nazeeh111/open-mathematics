@@ -45,7 +45,7 @@ theorem numeric (a c q : ℕ) :
     (weight a c q ≠ 0 → q+1+a ≤ 5*weight a c q) :=
   weight_enough a c q
 
-theorem rose (t : Rose) (ok : proper t) : (table t).good :=
+theorem rose (t : Reg) (ok : proper t) : t.good :=
   rose_sound ok
 
 theorem reduction (r m : ℕ) :
@@ -69,7 +69,7 @@ theorem clipping (a : Input I) (t : DT I) (r : ℕ) (h : fresh t)
     loss (trim n t) t ≤ 2^r * scale I n :=
   error_count h c n
 
-theorem mixed (a : Input I) (t u : DT I) (z : Rose)
+theorem mixed (a : Input I) (t u : DT I) (z : Reg)
     (given : Fits a t z) (agree : ∀ x, t.run x = u.run x)
     (k : ℕ) (size : u.leaves ≤ 2^k) (m : ℕ) (e : ℚ) (acc : (1/2:ℚ)^m ≤ e) :
     let n := 3*(1+10*k+m)
@@ -83,7 +83,7 @@ theorem pure_case (a : Input I) (t : DT I) (b : Bool)
   pure_conversion given k m acc
 
 omit [Fintype I] in
-theorem lift (a : Input I) (t : DT I) (z : Rose)
+theorem lift (a : Input I) (t : DT I) (z : Reg)
     (given : Fits a t z) : sound a t z :=
   semantics given
 

@@ -1104,6 +1104,45 @@ private def auditAxioms (env : Environment) (items : Std.HashMap Name ConstantIn
       throw <| IO.userError s!"Unapproved transitive axiom {name}"
   IO.println s!"Transitive axioms of all safe project declarations: {audit.axioms}"
 
+/-- A private helper in each of two files may have the same display name.
+Lean 4.19's asynchronous index requires such names to be unique within
+one module. Carry the checked kernel environment across actual module
+boundaries, rebuilding only the elaborator wrapper. No project module
+is imported, no declarations are renamed or skipped. -/
+private structure UnitData where
+  name : Name
+  before : List Name
+  entries : Std.HashMap Name ConstantInfo
+
+private def replayUnits (base : Environment) (work : List UnitData)
+    (items : Std.HashMap Name ConstantInfo) : IO Environment := do
+  let mut env := base
+  let mut left := work
+  let mut done : NameSet := {}
+  let mut total := 0
+  while !left.isEmpty do
+    let mut future : List UnitData := []
+    for part in left do
+      if part.before.all fun n => done.contains n then
+        for (name, _) in part.entries.toList do
+          if env.contains name then
+            throw <| IO.userError s!"Already present before replay {name}"
+        let checked ← env.replay part.entries
+        env := Environment.ofKernelEnv checked.toKernelEnv
+        done := done.insert part.name
+        total := total + part.entries.size
+      else
+        future := part :: future
+    unless future.length < left.length do
+      throw <| IO.userError "Project imports did not admit a replay order"
+    left := future.reverse
+  unless total == items.size do
+    throw <| IO.userError s!"Replayed {total} of {items.size} safe declarations"
+  for (name, _) in items.toList do
+    unless env.contains name do
+      throw <| IO.userError s!"Missing safe declaration after replay {name}"
+  return env
+
 def main (args : List String) : IO Unit := do
   unless args = [] || args = ["direct"] || args = ["all"] do
     throw <| IO.userError "Expected no argument, direct, or all"
@@ -1118,15 +1157,19 @@ def main (args : List String) : IO Unit := do
   let mut deps : Array Import := #[]
   let mut items : Std.HashMap Name ConstantInfo := {}
   let mut skipped := 0
+  let mut work : List UnitData := []
   while !todo.isEmpty do
     let mod := todo.head!
     todo := todo.tail!
     if seen.contains mod then continue
     seen := mod :: seen
     let (data, _) ← readModuleData (← findOLean mod)
+    let mut before := []
+    let mut unit : Std.HashMap Name ConstantInfo := {}
     for i in data.imports do
       if (`Barrier).isPrefixOf i.module || (includeDirect && (`Direct).isPrefixOf i.module) ||
           (includeProfile && (`Profile).isPrefixOf i.module) then
+        before := i.module :: before
         todo := i.module :: todo
       else if !(deps.any fun j => i.module == j.module) then
         deps := deps.push i
@@ -1142,6 +1185,8 @@ def main (args : List String) : IO Unit := do
         if items.contains ci.name then
           throw <| IO.userError s!"Duplicate declaration {ci.name}"
         items := items.insert ci.name ci
+        unit := unit.insert ci.name ci
+    work := ⟨mod,before,unit⟩ :: work
   let base ← importModules deps {} (trustLevel := 0)
   for mod in seen do
     if (base.getModuleIdx? mod).isSome then
@@ -1149,7 +1194,7 @@ def main (args : List String) : IO Unit := do
   for name in expected do
     unless items.contains name && !base.contains name do
       throw <| IO.userError s!"Missing or previously imported target {name}"
-  let fresh ← base.replay items
+  let fresh ← replayUnits base work items
   auditAxioms fresh items
   for name in expected do
     let some (.thmInfo _) := fresh.find? name
