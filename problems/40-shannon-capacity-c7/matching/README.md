@@ -53,6 +53,10 @@ python3 -IB audit/partition.py --phased
 
 Run `python3 -IB audit/phase_examples.py` from the parent problem directory for the two additional [examples](../audit/phase_examples.py) contributed by the independent review. The first sums the probabilities over 165,888 successful two-step paths with the two conditional menus of policies 35 and 87. The second encodes and decodes 361 continuations at length 180, using four actual partial words, and checks all 64,980 pairs. The examples test the rules used in the proof. The size of the full witness is determined by the theorem.
 
+### Revised product codes
+
+The [augmented plan](augmented-plan.json) applies [Pulikkoonattu’s revised product graph](../audit/pulikkoonattu.md) to the common-bit construction, with new prices and probability vectors. The numerical certificate at $3.258852129259142$ passed both independent reconstructions. The next manuscript revision will give the proof and finite comparison. Run the three commands above with `--augmented` to check its 701 signatures, 88 exact balances and 35,989,286 alternatives. The two retained tables agree byte for byte. Their SHA-256 digest is `ddbcc7e82a812d7a7f69e172c0182a6a98968b3edad434c0e849c4c29706d810`.
+
 ### Comparing all seven split-pool plans
 
 Use Python 3.11 or later from the parent problem directory or the extracted `anc` directory. These commands require no network or numerical optimizer.

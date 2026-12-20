@@ -17,12 +17,33 @@ import sys
 if not __debug__:
     raise RuntimeError("assertions required")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import paired as p
-from paired import D, G, PD
+def initialize(stem):
+    global p, D, G, PD
+    if stem == "augmented":
+        import runpy
+        from types import SimpleNamespace
+        path = Path(__file__).resolve()
+        data = json.loads((path.parents[1]/"matching/augmented-plan.json").read_bytes())
+        graph = data["refinement"]
+        assert len(graph["nodes"]) == 202
+        raw = json.dumps(graph,sort_keys=True,separators=(",",":")).encode()
+        assert sha256(raw).hexdigest() == "7dcfeeb22a6aca30df6511f0a9ef085e843b4ebbe4138f6c346b5ae6a6575bcb"
+        namespace = runpy.run_path(str(path.with_name("paired.py")),
+                                  init_globals={"PRODUCT_INPUT":graph})
+        p = SimpleNamespace(**namespace)
+    else:
+        import paired
+        p = paired
+    D, G, PD = p.D, p.G, p.PD
 
 
 # Independent checks on the outputs of each reconstruction.
 CASES = {
+    "augmented": dict(prior="phased", units=3258852129259142, digits=15, phases=2,
+                      parents=[1,2,4,4,4,4,10,11,12,12,13,14,14,15,15,15,15,1,1,5,6,8,9,10,11,11],
+                      supplies=51, requests=63, left=[552,506,370,506,370],
+                      right=[430,343,263,343,259], rows=701, cuts=92, count=35989286,
+                      least=(138276285823339219984317, (81,28))),
     "phased": dict(prior="shared", units=3258852128230299, digits=15, phases=2,
                    parents=[1,2,4,4,4,4,10,11,12,12,13,14,14,15,15,15,15,1,1,5,6,8,9,10,11,11],
                    supplies=51, requests=63, left=[552,506,370,506,370],
@@ -64,7 +85,9 @@ CASES = {
 def physical_projection(plan, case):
     prior = p.load("matching/offers-plan")
     for key in ("closed", "atoms", "private", "order", "couplings", "quartets", "refinement"):
-        if key == "couplings" and case["prior"] in ("refit","reroute","refined","shared"):
+        if key == "refinement" and case["prior"] == "phased":
+            assert plan[key] == p.base[key]
+        elif key == "couplings" and case["prior"] in ("refit","reroute","refined","shared","phased"):
             expected = prior[key].copy()
             assert expected[43]["query"] == [2,1,49,7,9]
             expected[43] = dict(expected[43],query=[1,0,7,9,1,39])
@@ -292,7 +315,7 @@ def verify(plan, rows, total, reduced, stem):
     requested = [sum(d[i] for s,c,v,d in rows) for i in range(types)]
     assert B == requested and all(n > 0 for n in B)
     assert z*y < 2**30000
-    assert 0 < reduced*10**15 < (17 if stem == "phased" else 2)*z
+    assert 0 < reduced*10**15 < (22 if stem == "augmented" else 17 if stem == "phased" else 2)*z
     assert all(y%c == 0 for s,c,v,d in rows)
 
     def gain(s,c):
@@ -352,10 +375,14 @@ def main():
     choice.add_argument("--shared", action="store_true", help="check the shared-policy update")
     choice.add_argument("--refined", action="store_true", help="check the 44-pool certificate")
     choice.add_argument("--phased", action="store_true", help="use the common draw for each copy")
+    choice.add_argument("--augmented", action="store_true", help="change the nonprivate product codes")
     args = parser.parse_args()
     stem = "shared" if args.shared else "refined" if args.refined else "reroute" if args.reroute else "refit" if args.refit else "consolidated" if args.consolidated else "partition"
     if args.phased:
         stem = "phased"
+    if args.augmented:
+        stem = "augmented"
+    initialize(stem)
     plan = p.load("matching/"+stem+"-plan")
     cuts = p.load("matching/"+stem+"-cuts")
     rows, total, reduced = direct(plan, cuts, CASES[stem])

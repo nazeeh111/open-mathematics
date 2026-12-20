@@ -359,6 +359,7 @@ def main():
     choice.add_argument("--refined", action="store_true", help="check the 44-pool certificate")
     choice.add_argument("--shared", action="store_true", help="check the shared-policy update")
     choice.add_argument("--phased", action="store_true", help="use the common draw for each copy")
+    choice.add_argument("--augmented", action="store_true", help="use the revised products and common bit")
     choice.add_argument("--trial", type=Path, help="test a search plan directly, without saving files")
     args = parser.parse_args()
     stem = "consolidated" if args.consolidated else "partition"
@@ -373,6 +374,8 @@ def main():
         stem, previous = "shared", "refined"
     if args.phased:
         stem, previous = "phased", "shared"
+    if args.augmented:
+        stem, previous = "augmented", "phased"
     if args.trial:
         assert not args.generate
         previous = "shared"
@@ -380,7 +383,7 @@ def main():
     plan = json.loads(path.read_bytes())
     print("plan SHA-256", sha256(path.read_bytes()).hexdigest(), flush=True)
     if not args.trial:
-        assert ("phases" in plan) == args.phased
+        assert ("phases" in plan) == (args.phased or args.augmented)
     doc = b.inputs()
     raw = combined(plan, geometry(plan, doc, b.prepare(doc, True)))
     corrections = ROOT/(stem+"-cuts.json")

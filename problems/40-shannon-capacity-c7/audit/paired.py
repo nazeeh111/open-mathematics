@@ -39,6 +39,11 @@ for key,values in plans.items():
 assert all(base[k] == plans['paired'][k] for k in ('policies','left','tags'))
 assert all(c in plans['rebalance']['couplings'] for c in plans['paired']['couplings'])
 assert base['quartets'] == 2
+
+# A fresh run of this module can test another set of nonprivate
+# products. All atom tests and root comparisons below use this input.
+if "PRODUCT_INPUT" in globals():
+    base = dict(base, refinement=globals()["PRODUCT_INPUT"])
 G=10**45
 D=10**30
 PD=10**42
