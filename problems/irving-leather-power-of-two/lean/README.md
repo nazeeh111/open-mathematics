@@ -150,3 +150,7 @@ In a fresh directory with the pinned mathlib library path, compile `Meeting`, `R
 ## Crossings with idle participants
 
 [The partial-crossing checks](../separators-verify.md#lean-4) use `CrossingSums`, `Separator`, `SeparatorIdeals` and `SeparatorBounds` in this order. They identify the pairs of filters over a prescribed choice of crossing events, separate the two sides by sums of squares and verify the local identities, the final charge for proper subsets and the scalar implications of the price ranges. The computations on eight lines and the passage from profiles to the stated upper bound are outside these formal proofs.
+
+## Maximal orders under increasing injections
+
+[IdealInjection](IdealInjection.lean), [CutRigidity](CutRigidity.lean) and [SwapSeparation](SwapSeparation.lean) prove a rigidity criterion for maps of ideal orders, ending with `IrvingLeather.Maximal.Word.rigid_target`. The [proof scope and reproduction commands](../embeddings-verify.md#lean-4) specify the conditions on a nonreturning word of swaps and its full antichains. The examples, asymptotic estimates and correspondence from stable profiles to ideal orders use the written proof.
