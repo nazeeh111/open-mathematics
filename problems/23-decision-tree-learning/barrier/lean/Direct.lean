@@ -40,3 +40,6 @@ import Direct.ExplainTail
 import Direct.ExplainPins
 import Direct.ExplainPath
 import Direct.ExplainRobust
+import Direct.AnchorAll
+import Direct.AnchorExample
+import Direct.AnchorOutput

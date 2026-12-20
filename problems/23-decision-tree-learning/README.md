@@ -10,6 +10,14 @@
 
 The papers below give another SAT reduction and more restricted target classes.
 
+## Random shifts and the cost of counting monomials
+
+[Paper](random-shifts/shifts.pdf) · [LaTeX](random-shifts/shifts.tex) · [arXiv source](random-shifts/shifts.tar.gz) · [Checks](random-shifts/code/) · [Lean](barrier/lean/AnchorAcceptance.lean) · [Verification and contributions](random-shifts/verification.md)
+
+Choosing which bits to read after a random shift can bias the point at which a certificate is needed. A 27-leaf conjunction contradicts [Bshouty and Haddad-Zaknoon, Lemma 13](https://doi.org/10.4230/LIPIcs.STACS.2022.17). [Theorem 1.1](random-shifts/) gives the sharp order of the corrected probability. Deleting monomials of degree at least $d$ has the same worst error rate over every field. One construction witnesses both lower bounds.
+
+A single nonadaptive batch of membership queries suffices to train a program for a fixed tree of depth $O(\log^2(2s/\epsilon))$, and a related tester uses a query count independent of dimension. **Theorem 8.1** forces quadratic depth in $\log s$ at constant error for two rules based on monomial counts, allowing Boolean shifts. The output program can be exponentially more compact than its tree. The [kernel replay](https://github.com/nazeeh111/open-mathematics/actions/runs/50666833616/job/156341765529) covers the finite counterexample, path estimates, adaptive search and traversal from an exact coefficient table.
+
 ## Short formulas and one reliable polynomial region
 
 [Paper](descriptions/tradeoff.pdf) · [LaTeX](descriptions/tradeoff.tex) · [arXiv bundle](descriptions/tradeoff.tar.gz) · [Checks](descriptions/code/) · [Lean](barrier/lean/ExplainAcceptance.lean) · [Verification and contributions](descriptions/verification.md)
