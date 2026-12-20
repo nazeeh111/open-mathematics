@@ -12,6 +12,8 @@ import SkewTransfer
 import EvenTransfer
 import Sharp
 import Plane
+import Supports
+import MarginBudget
 import OrbitTests
 
 /-! A downstream client. Re-instantiate the theorem without the
@@ -91,6 +93,9 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.Plane.invariance
 #print axioms Legendre.Plane.divisible
 #print axioms Legendre.Plane.smaller_box
+#print axioms Legendre.Supports.product
+#print axioms Legendre.MarginBudget.divisible
+#print axioms Legendre.MarginBudget.budget
 #print axioms Legendre.Remaining.criterion
 #print axioms Legendre.Remaining.count
 #print axioms Legendre.Remaining.reduced
