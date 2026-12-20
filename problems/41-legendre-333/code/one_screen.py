@@ -35,6 +35,41 @@ def needed(rows):
     return ordinary,extension
 
 
+def audit_mixed(tag,inputs,mixed):
+    """Count the effect of ignoring the preliminary l flag in a mixed splitting."""
+    restored={}
+    for line in inputs:
+        if line.startswith(b'done '):break
+        row=line.split()
+        if row[1]!=b'0':continue
+        if {p%3 for z in row[4:]if (p:=int(z))%37==1}=={1,2}:
+            restored[row[0]]=row[4:]
+    changed=[]
+    broad=[]
+    for line in mixed:
+        q=line.split()
+        if q[0] not in restored or not int(q[2]):continue
+        if int(q[2])!=(1<<37)-1:
+            changed.append(q[0])
+            continue
+        # The former rule already returned all residues in these cases.
+        # The degree-two root with trace 7 at 73 gives two zeros for
+        # the total multiplicity three. This test is independent of l.
+        assert int(q[1])==1 and restored[q[0]].count(b'73')==3
+        w=periods.unpack(tag,int(q[0]))
+        t=[2,7]
+        for i in range(36):t.append((7*t[-1]-t[-2])%73)
+        assert t[37]==2
+        zero=sum((w[0]+sum(w[i]*t[(i<<j)%37] for i in range(1,19)))%73==0
+                 for j in range(6))
+        assert zero==2
+        broad.append(q[0])
+    expected=[(3508,11),(4053,10),(4622,3),(5510,2),(3311,34),(5574,2)]
+    assert (len(restored),len(changed))==expected[tag]
+    assert len(broad)==(4 if tag==4 else 0)
+    return changed
+
+
 def symbolic(primes):
     return ''.join(f'{p}\n' for p in primes).encode()
 
@@ -173,6 +208,8 @@ def replay(state,paths):
                         sources=[u,v],stdin=inputs[i])
         assert describe(mixed.read_bytes())==r['mixed']
         assert mixed.read_bytes().count(b'\n')==r['nonempty']+1
+        with inputs[i].open('rb')as f,mixed.open('rb')as g:
+            audit_mixed(i,f,g)
         raw=state.job(f'one-join-{i}',[state.compile('one_join'),i,mixed,x,*paths],
                       sources=[mixed,x,*paths],stdin=E/'cosines.txt').read_bytes()
         assert describe(raw)==r['joined']
