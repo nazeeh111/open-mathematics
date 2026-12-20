@@ -10,6 +10,14 @@
 
 The papers below give another SAT reduction and more restricted target classes.
 
+## Short formulas and one reliable polynomial region
+
+[Paper](descriptions/tradeoff.pdf) · [LaTeX](descriptions/tradeoff.tex) · [arXiv bundle](descriptions/tradeoff.tar.gz) · [Checks](descriptions/code/) · [Lean](barrier/lean/ExplainAcceptance.lean) · [Verification and contributions](descriptions/verification.md)
+
+How much does it help to know every coefficient of the target? In the [signed-term class](descriptions/) of binary degree $t$, set $\lambda=\lceil n/t\rceil$ and $A=\lambda\lceil\log_2(2+B)\rceil/t$ for the public description length $B$ in bits. The accuracy is $4^{-t}$ and the tree size bound is $4^t$. Every fixed cap on $A$ permits polynomial-time tree output. Finding just one nonzero polynomial support of degree below $t$ with at most $4^{-t}$ mass on the wrong label has a sharp cap at $1/\ln 2$ under the randomized grid-clique hypothesis, even with free choice of field and label. The conditional lower bounds extend Wang's construction.
+
+The [Linux replay](https://github.com/nazeeh111/open-mathematics/actions/runs/50643133661/job/156267635985) checks the finite polynomial search with retained inputs, leakage, adaptive exposure and local recovery. The asymptotic reduction and leading constants are proved in the paper.
+
 ## First matches and the length of a decoded path
 
 [Paper](first-match/matches.pdf) · [LaTeX](first-match/matches.tex) · [arXiv source](first-match/matches.tar.gz) · [Checks](first-match/code/) · [Lean](barrier/lean/FirstAcceptance.lean) · [Verification and contributions](first-match/verification.md)

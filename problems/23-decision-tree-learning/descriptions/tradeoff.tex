@@ -1,0 +1,1752 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage{microtype}
+\hypersetup{
+ pdftitle={From short formulas to decision trees and polynomial explanations},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Decision trees under the uniform distribution},
+ pdfkeywords={proper learning, certificates, grid clique, multilinear polynomials}}
+\setlength{\textwidth}{33pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\leak}{\operatorname{leak}}
+\newcommand{\Tree}{\textnormal{\textsc{Tree}}}
+\newcommand{\One}{\textnormal{\textsc{One}}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\title[Short formulas, trees and explanations]{From short formulas to decision trees and polynomial explanations}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 05D05}
+\keywords{Decision trees, proper learning, uniform distribution, multilinear polynomials, certificate complexity}
+
+\begin{document}
+\begin{abstract}
+For a class of width-$t$ term parities with small intersections
+and a known mask, the learner receives the formula and the
+full binary polynomial. Write $s=4^t$ for the tree size bound,
+$B$ for the description length, $\lambda=\lceil n/t\rceil$,
+$A=\lambda\lceil\log_2(2+B)\rceil/t$, and
+$L=\min\{1+A,\log_2(2+\lambda)\}$.
+A tree of uniform error $1/s$ can be returned in
+$2^{O(tL)}\operatorname{poly}(n)$ time. Under the randomized
+grid-clique hypothesis no uniform algorithm achieves
+$2^{o(tL)}\operatorname{poly}(n)$ time even with adaptive
+membership queries.
+
+Every fixed cap on $A$ permits tree output in polynomial time
+in $n,s$. For finding one nonempty polynomial support of degree
+below $t$ with at most $1/s$ mass on the wrong label, the exact
+cap under the same hypothesis is $1/\ln2$. The algorithm
+may choose the field and label. We extend Wang's reduction
+using projective planes and tournaments. We also find a maximal
+monomial in selected variables of a degree-$d$ polynomial with
+$O(2^d\log((n+2)/\delta))$ Boolean evaluations and failure
+probability at most $\delta$.
+\end{abstract}
+\maketitle
+
+\section{Two output problems}\label{sec:intro}
+
+Blanc, Lange, Qiao and Tan~\cite[Open Problem~1]{blqt} ask
+whether membership queries suffice to learn an $s$-leaf Boolean
+decision tree under the uniform distribution in randomized
+$\poly(n,s,1/\varepsilon)$ time when the hypothesis must itself
+be a decision tree. The hypothesis may have more than $s$ leaves.
+Wang~\cite[Theorem~1.1 and Appendix~B]{wang} gives a conditional
+negative answer at $\varepsilon=1/s$.
+
+We ask how that answer changes when the learner also receives
+an explicit formula and every coefficient of the target polynomial
+over $\FF_2$. Evaluating the target then takes no queries at all.
+One might try to recover the whole tree by first locating one
+simple region on which a single prediction is safe. We find a
+range in which constructing an accurate tree is efficient and
+locating even one such region of slightly smaller degree is hard.
+
+\subsection{Promises and notation}
+All logarithms are binary except $\ln$. All probabilities on
+Boolean inputs refer to independent fair bits. A decision tree
+uses coordinate tests, and its size is its number of leaves.
+A term is a conjunction of distinct signed variables. We call its
+set of variables its support. For a polynomial, support on the
+cube means its set of nonzero inputs. Polynomial degree throughout
+is that of the unique multilinear representative on the cube.
+
+Fix rational constants
+\[
+ 0<c,\rho<1,\qquad 0<\beta<c,\qquad \beta\le2(1-\rho).
+\]
+Let $t$ be a sufficiently large positive integer and let $n\ge 2t$.
+Put $s=4^t$, $\varepsilon=4^{-t}$ and $m=\floor{2\rho t}$.
+We use $X$ for the first $n-m$ variables, called raw variables,
+and $Z$ for the last $m$. The target is
+\begin{equation}\label{eq:target}
+ f(X,Z)= F(X)\oplus\bigoplus_{i=1}^m Z_i,\qquad
+ F(X)=\bigoplus_{e=1}^M U_e(X).
+\end{equation}
+Here $M\ge1$ and the terms $U_e$ have supports $B_e$ satisfying
+the following conditions.
+\begin{enumerate}
+\item Each $B_e$ has size $t$, with at least $7t/8$ positive literals.
+\item For $e\ne j$, $|B_e\cap B_j|\le t/256$.
+\item Two distinct terms that can hold simultaneously have disjoint
+supports.
+\end{enumerate}
+The raw function $F$ has a tree with at most $2^{\beta t}$ leaves.
+Testing the parity at every leaf gives a tree for $f$ with at
+most $s$ leaves. The binary degree of $f$ is exactly $t$ since
+the top terms of the expansion are distinct. Every restriction
+fixing fewer than $m$ coordinates leaves the target balanced.
+
+The input comprises $n,t,m$, the signed term list and the list
+of all distinct nonzero squarefree monomials of $f$ over $\FF_2$.
+Use an unpadded binary encoding with indices, one sign bit per
+literal, and lengths or delimiters. Write $B$ for its bit length.
+For definiteness use fixed-width indices of $\ceil{\log(n+1)}$
+bits and self-delimiting binary integers for counts and lengths
+(a unary bit length, a separator, then the bits). Nothing in the bounds
+uses the order of entries. We use the parameters
+\begin{equation}\label{eq:parameters}
+ b=\ceil{\log(2+B)}\le t,\qquad
+ \lambda=\ceil{n/t},\qquad A=\frac{\lambda b}{t},\qquad
+ L_*=\min\{1+A,\log(2+\lambda)\}.
+\end{equation}
+The bound on $b$ is a promise. The learner also has unrestricted
+adaptive membership queries to $f$.
+
+\subsection{Tasks}
+In \Tree\ the required output is an explicit tree $H$ with
+$\err_f(H)=\Prob[H\ne f]\le4^{-t}$. There is no further size
+restriction. In \One\ the output is a label $y\in\{0,1\}$ and
+a polynomial $p$ over any field, nonzero somewhere on the cube,
+with
+\begin{equation}\label{eq:one}
+ \deg p<t,\qquad
+ \leak_y(p)=\Prob[p(X,Z)\ne0,\ f(X,Z)\ne y]\le4^{-t}.
+\end{equation}
+We call this pair an explanation. The output need not contain
+a particular input. Requiring the same bound on error conditional
+on the support is stronger. For example, the indicator of any
+nonempty cell of an accurate predictor with a single label on
+the cell has the required leakage. Its degree may be too high.
+
+The simplest output format for $p$ is the complete list of
+nonzero monomials and their coefficients. We also allow an exact
+evaluation program. A Boolean cell program may omit its field
+if the indicator has the promised degree over some field.
+We require a fixed polynomial in $n,2^t$ and the answer
+length to bound the bit cost of evaluating the program at
+\emph{every} Boolean input, including writing the value. The same
+uniform bound must cover field subtraction and equality testing
+and the intermediate encodings in the differences of order at
+most $t$ below. The algorithms implementing these operations
+must be uniform. This includes the evaluation of a Boolean cell
+when the field is unspecified. Without the evaluation requirement,
+a purported learner could simply return a program that performs
+the whole search when run.
+
+The threshold in \eqref{eq:one} has two distinct meanings.
+At degree $t$, the supplied polynomial $f$ for $y=1$ or $1+f$
+for $y=0$ gives zero leakage, even through any input of the
+respective label. At degree below $t$ there are still abundant
+exact explanations in the promise. In a reduced raw tree, leaves
+deeper than $\floor{ct}-1$ have total mass at most
+$2^{\beta t-\floor{ct}+1}$. The indicator of any other leaf,
+multiplied over $\FF_2$ by a test of the mask parity, gives a
+zero-leakage explanation of degree at most $\floor{ct}$ through
+any desired input at that leaf. We work for sufficiently large
+$t$ to ensure this slack and a nonempty mask. At $t=1$ a balanced
+target has no degree-zero explanation with leakage at most $1/4$.
+
+\subsection{Main results}
+We use Wang's randomized grid-clique hypothesis (RGCH). In a
+graph on $[k]\times[k]$ one must select a clique with one vertex
+per row. Columns may repeat. The hypothesis excludes a randomized
+$2^{o(k\log k)}$-time algorithm that accepts each yes instance
+with probability at least $2/3$ and never accepts a no instance.
+A learner must succeed with probability at least $2/3$ on each
+promised target. Running times include writing the answer and
+use effective worst-case clocks, so that the simulations can
+be stopped outside the promise.
+
+Call a positive integer function admissible if it is nondecreasing
+and unbounded and its values capped at the argument are computable
+in time polynomial in the argument. Throughout the lower bounds
+one may impose
+\[
+                  n\le 2t g(t)
+\]
+for any fixed admissible $g$. Upper bounds do not need this cap.
+Little-oh bounds on the classes below are uniform as $t$ grows.
+
+\begin{theorem}[Tree output]\label{thm:tree}
+There is a deterministic algorithm for \Tree\ taking time
+\[
+                   2^{O(tL_*)}\poly(n).
+\]
+For every admissible $h$, even on the subclass $A\le h(\lambda)$,
+RGCH excludes an algorithm of time
+$2^{o(t\log(2+\lambda))}\poly(n)$ guaranteeing a tree with
+at most $2^{o(tL_*)}$ leaves. In particular, it excludes either
+$2^{o(tL_*)}\poly(n)$ time or $2^{O(t)}\poly(n)$ time with
+arbitrary explicit output size within the time bound.
+\end{theorem}
+
+Thus every constant upper bound on $A$ admits polynomial time
+in $n,s$. Every admissible enlargement of that range precludes
+such a learner under RGCH. The term involving $\log(2+\lambda)$
+is the familiar restriction count. The other term measures
+the benefit of having a short description.
+
+\begin{theorem}[One explanation]\label{thm:one}
+There is a deterministic algorithm for \One\ taking time
+$2^{O(t\log(2+\lambda))}\poly(n)$, and time $2^{O(t)}\poly(n)$
+on
+\[
+                            A\le 1/\ln 2 .
+\]
+For every fixed $A_0>1/\ln 2$, RGCH excludes
+$2^{o(t\log(2+\lambda))}\poly(n)$ time for \One\ on $A\le A_0$.
+The lower bound holds also if the learner receives the particular
+accurate tree constructed in Section~\ref{sec:list} on this range.
+\end{theorem}
+
+Thus the threshold for polynomial time is a threshold on
+\emph{classes} obtained by varying the cap. Individual instances
+with arbitrarily large $A$ can still have very simple explanations.
+
+\begin{corollary}[An existence gap]\label{cor:gap}
+Take any $A_0>1/\ln 2$. Keep the public input conditions including
+$A\le A_0$ and remove the tree promise. Consider the following
+two cases.
+\begin{enumerate}
+\item The raw tree promise holds. In particular, explanations over
+$\FF_2$ of degree at most $\floor{ct}$ and zero leakage cover
+all but at most $2^{\beta t-\floor{ct}+1}$ of the cube.
+\item No nonzero polynomial over any field satisfies
+\eqref{eq:one} for either label. The minimum degree at the stated
+leakage is exactly $t$.
+\end{enumerate}
+Distinguishing the cases with two-sided error at most $1/3$
+has the same time bounds as in Theorem~\ref{thm:one} on this
+constant range.
+\end{corollary}
+
+The second case involves no computational restrictions on the
+field or on evaluation. A gap algorithm has obligations on both
+sides. A learner may behave arbitrarily whenever the tree
+promise is false.
+
+\subsection{Leading constants}\label{sec:constants}
+We give two refinements. The first concerns the error allowance
+for an explanation. The second concerns the size of a tree that
+an efficient algorithm can be guaranteed to return.
+
+\begin{theorem}[Leakage scale]\label{thm:robust}
+For any fixed $\eta>0$, the lower bound of
+Theorem~\ref{thm:one} holds even if one may choose any
+integer $0\le d<t$ and give a nonempty polynomial support
+of degree at most $d$ with
+\begin{equation}\label{eq:robust}
+ \leak_y(p)\le\max\left\{4^{-t},\
+        M2^{-t-d}\exp\bigl(-(1+\eta)t/\lambda\bigr)\right\}.
+\end{equation}
+The gap lower bound still holds when the second case excludes
+every such choice of $d$ and $p$. Conversely, for bounded $A$
+and $\lambda\to\infty$ one can construct a binary polynomial
+with $d=t-1$ and
+\[
+ \leak_y(p)\le M2^{-t-d}\exp\bigl(-(1-o(1))t/\lambda\bigr)
+\]
+in deterministic $2^{O(t)}\poly(n)$ time.
+\end{theorem}
+
+Write $\Delta_*=\max_{e\ne j}|B_e\cap B_j|/t$, using zero
+for a single term.
+
+\begin{theorem}[Leading tree cost]\label{thm:leading}
+In the joint regime
+\[
+                 A\longrightarrow\infty,\qquad
+                 \Delta_*\longrightarrow0 ,
+\]
+a deterministic algorithm for \Tree\ takes time
+$2^{(2\ln2+o(1))At}\poly(n)$ and outputs a tree with at most
+$2^{(2\ln2+o(1))At}$ leaves.
+
+Under RGCH, for each $0<\xi<2\ln2$, no algorithm of time
+$2^{o(t\log(2+\lambda))}\poly(n)$ can guarantee at most
+$2^{\xi At}$ leaves on every sequence in this regime. Here
+one may require in addition $A\le h(\lambda)$ for any admissible
+$h$, $A=o(\log(2+\lambda))$ and
+$\Delta_*\le(\log(2+\lambda))^{-1/4}$.
+\end{theorem}
+
+The asymptotic size guarantee in the last assertion means success
+probability at least $2/3$ on every sufficiently late input of
+each such sequence. The excluded clock is uniform. This gives a
+leading constant in the part of the exponent controlled by
+description length. No leading constant for the full dimension
+term is asserted.
+
+\subsection{Proof strategy and related work}
+Theorem~\ref{thm:tree} concerns the computational cost of producing
+a tree. The target already comes with an exact predictor. The
+construction will admit direct replies to all membership queries
+on every instance, including instances for which no solution to
+the underlying constraint problem exists.
+
+Our starting point is Wang's recovery of a grid clique from
+a short path in a learned tree~\cite[Appendix~B]{wang}.
+Wang also proves hardness for returning a certificate and for
+trees whose tests use boundedly many linear forms
+\cite[Theorems~T.3 and T.4]{wang}. We keep the base reduction
+intact. Each base term acquires many extensions of width $t$.
+The new positions in these extensions must allow two competing
+operations. A tree knowing a solution must find every true
+extension at low cost. A short set of coordinates trying to
+meet the supports must be unable to use these new positions
+to avoid the original recovery argument.
+
+We resolve this tension with two parts of an address. A test
+selected by the first part limits how many second parts the tree
+will read. These tests use the projective-plane construction for
+unambiguous certificates of G\"o\"os~\cite[Section~4]{goos},
+also developed by Ben-David, Hatami and Tal~\cite[Section~4.3]{bht}.
+There, a point can indicate only one incident line. Here each
+point has several slots and a line can use different subsets of
+them. In a slot a tournament gives many ways to indicate a
+line while using just one negative literal. This last feature
+controls the size of the expanded binary polynomial.
+We choose all addresses and tests deterministically by solving
+finite problems within individual groups of bits.
+
+The certification problem of Blanc, Koch, Lange and
+Tan~\cite{bklt} asks for a coordinate certificate at a specified
+input. Probabilistic explanations of a given tree also involve a
+specified input~\cite{arenas}. Our output may choose its location,
+and a region can be the nonzero set of a field polynomial.
+Such sets occur in the nondeterministic polynomial degree of
+de Wolf~\cite{dw}. In particular, the proof of
+\cite[Lemma~50]{kayal} uses polynomials nonzero at a designated
+point and zero on inputs with the opposite value. We study the
+time to find one polynomial with the absolute error allowance
+in \eqref{eq:one}. Our argument uses a maximal monomial, as in
+Laso\'n's extension of the combinatorial
+Nullstellensatz~\cite{lason}, and charges the terms its raw
+support misses. Neither the field nor the sign of the explanation
+is fixed in advance.
+
+A separate ingredient is an algorithm for finding a maximal
+monomial when some coordinates play the role of parameters.
+Black-box algorithms for monomial enumeration include
+interpolation methods with evaluations away from the Boolean
+cube~\cite{stro}. Here the oracle is defined only on Boolean
+points. We use differences and retain a point from one successful
+test to guide the next. The following statement is independent
+of the hardness assumption.
+
+\begin{theorem}[Maximal monomial search]\label{thm:walk}
+Let $p(X,Z)$ be nonzero on the Boolean cube, of degree at most
+$d$ over a field, with $v$ raw variables $X$ and any finite
+number of other variables $Z$. Write
+\[
+                      p(X,Z)=\sum_S X_S Q_S(Z),\qquad
+                      X_S=\prod_{i\in S} X_i .
+\]
+An inclusion-maximal $S$ with $Q_S\ne0$ can be found with failure
+probability at most $\delta$, $0<\delta<1$, using
+\[
+                O\bigl(2^d\log((v+2)/\delta)\bigr)
+\]
+Boolean evaluations and the same order of field subtractions
+and equality tests. The additional bit work is polynomial in
+this bound and the number of input bits.
+\end{theorem}
+
+Section~\ref{sec:upper} proves the upper bounds.
+Sections~\ref{sec:leak} and~\ref{sec:walk} treat polynomial
+supports and their extraction. Sections~\ref{sec:base}
+through~\ref{sec:assemble} give the hard instances.
+Section~\ref{sec:finish} proves the lower bounds.
+
+\section{Constructing a tree or one region}\label{sec:upper}
+
+\subsection{Using the polynomial}
+Under a coordinate restriction, substitute the fixed bits in the
+binary polynomial and cancel repeated monomials in pairs. This
+tests constancy exactly in $\poly(n,B)$ time by uniqueness of
+the multilinear representative.
+
+For \Tree, minimize the mass left on nonconstant restrictions
+at depth $4t$. A constant restriction costs zero. At the depth
+limit a nonconstant restriction costs one in its conditional
+measure. Elsewhere take the minimum, over free coordinates, of
+the mean of the two child costs. The recurrence is exact by
+induction. Store minimizing choices and use arbitrary leaf
+labels on unresolved inputs. After removing repeated queries
+on each path of a size-$s$ target tree, truncation leaves
+unresolved mass at most $s2^{-4t}=4^{-t}$. The constructed
+tree therefore suffices and has at most $2^{4t}$ leaves.
+
+As in~\cite[Corollary~B.10]{wang}, the number of states is at most
+\[
+            \sum_{i=0}^{\min(n,4t)} 2^i\binom ni
+            \le 2^{O(t\log(2+\lambda))}.
+\]
+Use $3^n$ for $n\le8t$ and the usual binomial bound otherwise.
+The factor $\poly(B)$ is absorbed since $b\le t$.
+For \One, enumerate the raw pins of length at most
+$\floor{\beta t}$ and test for constancy with $Z=0$.
+Such a pin exists since a binary tree with at most $2^{\beta t}$
+leaves has a path of that length or shorter. Multiply its
+indicator by an appropriate affine parity test over $\FF_2$.
+The degree is at most $\floor{\beta t}+1\le\floor{ct}$.
+The same search decides the gap in Corollary~\ref{cor:gap}
+since a successful test excludes its second case.
+
+\subsection{From the list length to a constant pin}\label{sec:pin}
+Write $k_e$ for the number of negative literals of $U_e$.
+When expanded over $\FF_2$, the term contributes $2^{k_e}$
+monomials, all on at least $7t/8$ coordinates. No monomial
+can be supplied by another term since their supports meet in at
+most $t/256$ positions. Nor can one be canceled by the mask.
+Thus
+\begin{equation}\label{eq:negative}
+                 \sum_e 2^{k_e}\le\frac{8B}{7t},
+                 \qquad \max_e k_e\le b .
+\end{equation}
+In fact the polynomial alone determines the signed list for
+large $t$. Take its degree-$t$ supports. For each such support
+$B_e$ and $i\in B_e$, the coefficient on $B_e\setminus\{i\}$
+is one exactly when $i$ is negative in $U_e$. The linear terms
+are the mask. All of this can be read in polynomial time in
+$n,B$. We continue to measure $B$ with both lists included.
+
+Suppose $A\le1/\ln2$. Sample $t-2$ independent uniform indices
+from $[n]$ with replacement. Pin the sampled raw variables to
+zero, ignoring mask indices. The expected number of surviving
+terms is
+\begin{align*}
+ \sum_e \left(1-\frac{t-k_e}{n}\right)^{t-2}
+ &\le \exp\bigl(-(t-2)/\lambda\bigr)\sum_e 2^{k_e}\\
+ &\le \frac{8\exp(2/\lambda)}{7t}<1 .
+\end{align*}
+Here $t/n\ge1/\lambda$, $(t-2)/n\le1/2<\ln2$ and
+$b\ln2\le t/\lambda$. Choose each index to minimize the
+conditional expectation given the preceding choices.
+The exact expectation is a sum of rational powers over the
+terms still live, with a common denominator dividing $n^{t-2}$.
+The resulting pin forces $F=0$. Its indicator times the
+appropriate mask test has degree at most $t-1$. This proves
+the short-description upper bound in Theorem~\ref{thm:one}.
+One may always try this construction first, check that no term
+survives and fall back on enumeration if needed. The algorithm
+never has to compare $A$ with an irrational constant.
+
+For the upper bound in Theorem~\ref{thm:robust}, there are at
+least $t-2$ raw bits eventually. Take $t-2$ \emph{distinct}
+zero pins on raw bits. Give each live term weight two to the
+power of its number of pinned negative literals. Initially the
+weight sum is $M$. For a uniform free raw bit the expected new
+weight of each term is at most its present weight times
+\[
+                         1-\frac{t-2b}{n}.
+\]
+Indeed, at least $t-b$ positive coordinates remain in that term,
+at most $b$ free negative ones double its weight, and $t>2b$
+eventually by the two asymptotic conditions. Minimize the new
+weight sum deterministically at each step. On the final pin
+the conditional probability that $F=1$ is at most $2^{-t}$
+times the weight sum by the union bound. Add an affine test
+selecting the mask parity equal to the desired label, giving
+support of mass $2^{-d}$ with $d=t-1$. We obtain
+\[
+ \leak_y(p)\le M2^{-t-d}
+       \exp\left(-\left(1-\frac{2b}{t}\right)
+                     \left(1-\frac2t\right)\frac{t}{\lambda}\right).
+\]
+Both constructions take time $\poly(n,B,2^t)$, including
+expanding the pin polynomial if required.
+
+\subsection{Short descriptions and explicit trees}\label{sec:list}
+The next construction does not use a tree promise.
+For \Tree, put $a=\max\{1,\ceil{A}\}$. If $b>t/16$,
+then $n\le16at$ and the whole cube can be read in the required
+time. Suppose $b\le t/16$. A term is \emph{live} at a node
+if no answer so far falsifies it. A live term is \emph{wide}
+if at least $t/2$ of its coordinates are still free.
+
+While a wide term remains and fewer than $16at$ raw probes have
+been made, choose a pair consisting of a free coordinate and
+an answer to it which kills as many wide terms as possible.
+Query that coordinate. Call the chosen answer favorable.
+If there are $q$ wide terms, they contribute at least $qt/2$
+incidences among at most $2n$ pairs. Thus a favorable answer
+removes at least a $1/(4\lambda)$ fraction. The count cannot
+increase on the other answer. Each block of $4\lambda$
+favorable answers at least halves it, so $4\lambda b\le4at$
+such answers suffice to end the search.
+
+If a wide term remains at the cap, allow an error. The probability
+of each favorable answer, conditional on its history, is $1/2$.
+After an early stop, pad the count with independent fair trials.
+With $Y$ the total number of favorable answers we obtain
+\begin{equation}\label{eq:tail}
+ \Prob[Y<4at]\le 2^{4at}\EE[2^{-Y}]
+       =\bigl(16(3/4)^{16}\bigr)^{at}<2^{-5t/2}.
+\end{equation}
+At any stop with no wide terms, including on the last probe,
+allow an error if at least six terms are live. Otherwise
+evaluate all remaining terms exactly and compute the mask.
+
+\begin{lemma}\label{lem:six}
+The second error event has probability at most $2^{-5t/2}$,
+independently of the adaptive choices among free bits.
+\end{lemma}
+\begin{proof}
+Fix six terms. If all six are live and none is wide, the number
+of distinct tested positions in the union of their supports is
+at least
+\[
+             6(t/2)-\binom62\,t/256 .
+\]
+Before any member dies, at each query in this union the conditional
+probability of keeping all six alive is at most $1/2$.
+It is zero if there are contradictory requirements. Condition
+on the histories just before the successive queries in the union.
+Inductively the probability of reaching and surviving $i$ such
+queries is at most $2^{-i}$, since failing to reach the next
+query cannot increase that probability. A union bound now gives
+\[
+       M^6\,2^{-3t+15t/256}
+          \le 2^{6t/16-3t+15t/256}\le 2^{-5t/2} .
+       \qedhere
+\]
+\end{proof}
+
+Together the two error allowances are at most $4^{-t}$ for
+$t\ge2$. Depth is at most $(16a+7)t$, and the choice at each
+node takes polynomial time in $n,B$. Expanding the algorithm
+into an explicit tree proves the $2^{O(t(1+A))}\poly(n)$ bound.
+This proof uses only the width and intersection assumptions
+on the raw terms. Choosing the less costly of the two depth
+or state bounds proves the upper half of Theorem~\ref{thm:tree}.
+
+For $a=1$ one can even finish exactly whenever the wide terms
+are gone. If $86$ narrow survivors remained, their queried
+positions would number at least
+$43t-\binom{86}{2}t/256>16t$. Thus there are at most 85.
+
+
+\subsection{The leading upper constant}\label{sec:gamma}
+
+We refine the last algorithm to prove the upper bound in
+Theorem~\ref{thm:leading}. When $A^2\ge\lambda$, use the
+restriction algorithm. On this branch $A\to\infty$ implies
+$\lambda\to\infty$ since $A\le\lambda$, and
+$\log(2+\lambda)=o(A)$. The cost is $2^{o(At)}\poly(n)$.
+On the remaining branch $b/t=A/\lambda<1/\sqrt\lambda$.
+Round
+\[
+               \max\{A^{-1/4},\Delta_*^{1/4},(b/t)^{1/3}\}
+\]
+up to the next power of two, allowing negative powers and
+leaving a power of two unchanged. Call the result $\gamma$.
+For $\gamma>1/4$ use the preceding general algorithm.
+Otherwise let $q=8/\gamma$ and take a rational
+$\ln2\le l\le\ln2+\gamma/4$. These choices are effective
+by raising rational numbers to fixed powers and by summing
+$\ln2=\sum_{i\ge1}2^{-i}/i$ with a geometric tail bound.
+
+Call a live term wide now if it has at least $(1-\gamma)t$
+free \emph{positive} literals. Query the most frequent such bit
+among wide terms, so a zero decreases their number by at least a
+$(1-\gamma)/\lambda$ fraction. Use a cap of
+\[
+                D_*=\ceil{2(l+\gamma)At/(1-\gamma)}
+\]
+probes. At least $(\ln2)At/(1-\gamma)$ zeros suffice to remove
+all wide terms, because $M<2^b$ and $At=\lambda b$.
+We have $D_*\le4At$, using $A\ge\gamma^{-4}$.
+After padding as in \eqref{eq:tail}, the expected number of zeros
+exceeds the required count by at least $\gamma At$. The usual
+fair-coin tail bound $\Prob[Y\le D_*/2-u]\le\exp(-2u^2/D_*)$
+gives failure probability at most
+$\exp(-\gamma^2At/2)\le\exp(-8t)$.
+
+If no wide terms remain, allow error when at least $q$ are live.
+Each live term has at least $\gamma t-b$ tested positions by
+\eqref{eq:negative}. The proof of Lemma~\ref{lem:six} for a fixed
+$q$-set, followed by a union bound, gives probability at most
+\[
+ 2^{qb-q(\gamma t-b)+\binom q2\Delta_*t}
+     \le 2^{-(8-48\gamma^2)t}\le 2^{-5t}.
+\]
+All other cases are finished exactly in at most $(q+2)t$
+more probes. These two error charges suffice. In the indicated
+joint regime $\gamma\to0$ and $q/A\to0$, so the depth
+is at most $(2\ln2+o(1))At$. The polynomial processing per
+node costs $2^{o(At)}\poly(n)$. This proves the claimed
+uniform algorithm.
+
+\section{Leakage of a polynomial support}\label{sec:leak}
+
+The following finite estimate permits simultaneous true terms.
+This is important because we keep the degree of the target low
+by taking a parity. We will need lower bounds for both labels,
+regardless of the value or complexity of the mask.
+
+\begin{lemma}[Free coordinates]\label{lem:free}
+If $X_S$ is an inclusion-maximal nonzero monomial of a
+multilinear polynomial over a field, then every fixing of the
+coordinates off $S$ leaves a nonzero value attainable on $S$.
+Consequently, a nonzero polynomial on the Boolean cube of degree
+at most $a$ is nonzero on a fraction at least $2^{-a}$.
+\end{lemma}
+\begin{proof}
+The coefficient on $S$ after the fixing is unchanged. Only
+a strict superset of $S$ could have supplied another contribution.
+The alternating sum of the restricted values over the subcube
+on $S$ gives this coefficient. Thus those values cannot all
+vanish. Apply this argument to a highest-degree monomial for
+the second assertion.
+\end{proof}
+
+Consider distinct terms of width $t$ with supports $B_e$.
+For this section the hypotheses are
+\begin{equation}\label{eq:thin}
+ |B_e\cap B_j|\le t/3\quad(e\ne j),\qquad
+ 4M\le2^{\ceil{t/3}},
+\end{equation}
+and disjoint supports for simultaneously satisfiable distinct
+terms. Write $F$ for their parity. Let $f(X,Z)=F(X)\oplus h(Z)$
+for an arbitrary Boolean function $h$ on separate variables.
+
+\begin{theorem}[Leakage estimate]\label{thm:leak}
+Let $p=\sum_U X_U Q_U(Z)$ be nonzero on the cube over any field.
+Choose an inclusion-maximal $S$ among the raw supports with
+$Q_S\ne0$, and set
+\[
+ r=|S|<t,\qquad a=\deg Q_S,\qquad
+ K=\#\{e:B_e\cap S=\varnothing\}.
+\]
+For each label $y$,
+\begin{equation}\label{eq:leak}
+             \leak_y(p)\ \ge\ K\,2^{-t-r-a-2}.
+\end{equation}
+In particular, leakage at most $4^{-t}$ and $r+a<t$ imply $K\le2$.
+\end{theorem}
+
+\begin{proof}
+First expose only the raw coordinates outside $S$.
+Every term retains at least one position. At most one term
+retains fewer than $\ceil{t/3}$ positions. Otherwise two
+terms each use more than $2t/3$ positions in $S$, and their
+intersection contains more than $t/3$ positions there.
+Thus the probability that some term is still possible is at most
+\[
+                         1/2+M2^{-\ceil{t/3}}\le 3/4 .
+\]
+With probability at least $1/4$, every completion on $S$
+has $F=0$.
+
+For each of the $K$ missed terms, impose its literals outside
+$S$. This costs probability $2^{-t}$. All incompatible terms
+are now false and each compatible rival uses disjoint positions
+from the imposed term. The same union bound on the rivals
+therefore leaves probability at least $1/4$, conditionally,
+that no other term is possible. Every completion on $S$
+then has precisely this term true. These events for different
+imposed terms are disjoint. Thus for either required value of
+$F$ there is probability at least $K2^{-t-2}$ that all
+completions give that value, using $K\le 2^t$ for the value zero.
+
+By Lemma~\ref{lem:free}, the event $Q_S(Z)\ne0$ has probability
+at least $2^{-a}$. Fix such a $Z$ and choose the raw value of
+$F$ that makes $f\ne y$. Maximality of $S$ implies that for
+every assignment outside $S$ at least one completion has
+$p\ne0$. Pay a further factor $2^{-r}$ for this completion.
+Multiplication proves \eqref{eq:leak}. Finally
+$t+r+a+2\le 2t+1$ when $r+a<t$, giving the assertion.
+\end{proof}
+
+
+There is a useful strengthening at the original accuracy.
+For $K>0$, after imposing a missed term the probability charged
+to rivals is at most $1/2+(M-1)2^{-\ceil{t/3}}<3/4$.
+The forced-one lower bound in the proof is then strict. The
+forced-zero bound is also strict relative to $K2^{-t-2}$ since
+$K<2^t$. Thus $K\le1$ at leakage $4^{-t}$ and $r+a<t$.
+
+For a balanced mask and $t\ge3$ we in fact have $K=0$ at this
+accuracy. If $r=t-1$, then $Q_S$ is a nonzero constant. On
+half the masks a forced raw zero is adverse to the chosen label,
+giving leakage at least $2^{-t-2}>4^{-t}$. Otherwise $r\le t-2$,
+so even the exceptional term in the union bound retains at least
+two positions. The rival probability is then less than $1/2$,
+and the forced-zero probability is at least $1/2$.
+If $K>0$, the probability of either forced raw value is
+strictly greater than $K2^{-t-1}$. Thus leakage is strictly
+greater than $K2^{-t-r-a-1}\ge4^{-t}$.
+We retain the quantitative version \eqref{eq:leak} to handle
+the substantially larger allowance in \eqref{eq:robust}.
+
+For comparison, with an unbalanced mask the value $K=1$ can
+occur in the sparse relaxation. Let $t=9$, $S=[8]$, take the
+terms $x_9X_S$ and $V=\prod_{i=10}^{18}x_i$, and let $h=y=0$.
+Over $\FF_2$ put $H_0=x_9 V$ and
+\[
+                  p=H_0X_S+(1+H_0)\prod_{i\in S}(1+x_i).
+\]
+The coefficient on $S$ is one, and no strict superset occurs.
+When $H_0=1$, nonzero $p$ forces both terms to hold. Otherwise
+it forces the first term false. There is exactly one leaking
+input, with $V=1$, $x_9=0$ and the first eight bits zero.
+
+The argument permits other coefficients of $p$ to have very large
+degree. In the sparse output format it is enough that \emph{one}
+inclusion-maximal $S$ have $|S|+\deg Q_S<t$. Group all nonzero
+monomials by raw support, discard supports strictly contained in
+another, and check the largest mask degree in each remaining
+group. Selecting an arbitrary maximal group without this last
+check would be unjustified. For evaluation access alone we use
+the total degree promise, which implies the desired inequality
+for every maximal group.
+
+\section{Finding a maximal raw monomial}\label{sec:walk}
+
+We prove Theorem~\ref{thm:walk}. The distinction between maximality
+and maximum size is essential here. We need only the former, but
+we must treat the coefficients as functions of \emph{all} the
+auxiliary variables.
+
+\subsection{Differences and retained values}
+For a raw coordinate $i$ let $\Delta_i$ be restriction to one
+minus restriction to zero. These differences commute on distinct
+coordinates. Maintain a set $S$, initially empty, and a nonzero
+function
+\[
+       g=\Delta_Sp=\sum_{U\supseteq S} X_{U\setminus S}Q_U(Z).
+\]
+At $r=|S|$, a value of $g$ costs $2^r$ evaluations by the
+alternating sum. Define the residual raw degree $j$ to be the
+largest $|U|-r$ in this sum with $Q_U\ne0$. This number is
+used only in the analysis. It is at most $d-r$, and $j=0$
+is equivalent to a correct answer.
+
+Given $g(x,z)\ne g(y,z)$, locate a differing edge by bisection
+along a path that changes the differing coordinates one by one.
+At each step compare the midpoint with the first endpoint and
+keep a half with unequal endpoint values. This costs at most
+$\ceil{\log v}$ new values for $v\ge1$. The edge direction $i$
+is outside $S$. Add $i$ to $S$. Subtract the endpoint values
+in the order one minus zero to obtain a nonzero value of the
+new $g$ at either endpoint. The residual degree decreases by
+at least one. Call this operation a step.
+
+A round starts with independent uniform $X,Y,Z$. Compare
+$g(X,Z)$ and $g(Y,Z)$. If equal, end the round. Otherwise
+take a step and retain the resulting point and nonzero value.
+As long as the round continues, compare that value with
+$g(Y',Z)$ for a fresh uniform raw point $Y'$ at the \emph{same}
+mask. Equality ends the round. Inequality gives another step
+and a new retained point. At $r=d$ we may return immediately.
+Equivalently we may keep drawing fruitless rounds for purposes
+of the analysis. The cases $v=0$ or $d=0$ need no evaluations.
+
+\begin{lemma}[Progress in a round]\label{lem:progress}
+Conditional on the history at the start of a round, the expected
+residual degree after the round is at most
+\[
+                         j(1-2^{r-d}/4).
+\]
+\end{lemma}
+\begin{proof}
+Assume $j>0$ and fix one raw monomial of degree $j$ in $g$.
+Its coefficient has degree at most $d-r-j$ in the auxiliary
+variables. By Lemma~\ref{lem:free}, on a fraction at least
+$2^{r+j-d}$ of masks this coefficient is nonzero. Fix any
+such $z$. Write
+\[
+              q=\Prob_{X,Y}[g(X,z)\ne g(Y,z)] .
+\]
+For each fixed $y$, the polynomial $g(X,z)-g(y,z)$
+has degree $j$ and is nonzero. Thus $q\ge2^{-j}$.
+
+If $q\ge j2^{-j}/4$, the initial comparison alone gives the
+desired conditional expected decrease of at least $j2^{-j}/4$.
+Otherwise set $l=\ceil{j/2}$. We bound the chance of making
+$l$ steps given a first discrepancy at this mask.
+
+For every direction $i$, the nonzero fraction of $\Delta_i g$
+on the slice is at most $2q$. Indeed, compare the two endpoints
+of a uniform $i$-edge each with the same independent uniform
+reference point. Their probabilities of differing from that
+reference sum to $2q$, and if the endpoints differ, at least
+one comparison differs. Every further difference at most doubles
+the nonzero fraction, by the union bound on the two endpoints.
+These bounds are simultaneous over the choices of directions,
+including those made by bisection using observed values.
+
+After $k\ge1$ steps, the next retained-point comparison can fail
+to extend only if a fresh raw input has the same nonzero value.
+Conditional on any successful history its probability is at most
+$2^k q$. Thus the conditional probability of gaining fewer than
+$l$ degrees is at most
+\[
+        \sum_{k=1}^{l-1}2^k q\le 2^l q
+            \le \frac{j}{4\cdot2^{\floor{j/2}}}\le\frac12 .
+\]
+Here $j\le2\cdot2^{\floor{j/2}}$. If the residual degree
+reaches zero earlier, all the required decrease has already
+occurred. The conditional expected decrease on the slice is
+therefore at least $q l/2\ge j2^{-j}/4$. Average over the
+chosen masks, using nonnegative progress on all other masks.
+\end{proof}
+
+\subsection{A deterministic evaluation budget}
+Set $D_0=4\cdot2^d$. In one epoch start with $W=0$, and while
+$W<D_0$ take a round, adding to $W$ the weight $w=2^r$
+\emph{at its start}. At round ends the potential
+$(D_0+W)j$ is nonincreasing in conditional expectation since
+\[
+            (D_0+W+w)(1-w/D_0)\le D_0+W .
+\]
+Freeze it at the end of the epoch and compare expectations
+after $D_0$ rounds, a deterministic upper bound. The expected
+remaining degree is at most half its initial value.
+Reset only $W$ and repeat for $\ceil{\log((v+2)/\delta)}$
+epochs. Return $S$. Since the initial degree is at most $v$,
+the probability of positive remaining degree is at most $\delta$.
+
+The last round can take the weight past the quota by at most
+$2^d$. Initial comparisons cost twice the total weight.
+Over the \emph{entire} run there is at most one retained-point
+comparison per increased value of $r$, and at most one
+bisection per departed value. Their combined cost is at most
+\[
+             (2+\ceil{\log v})2^d .
+\]
+This proves Theorem~\ref{thm:walk}. For bit implementations one
+can supply an integer number of epochs meeting the displayed
+confidence bound. No real arithmetic is required.
+
+The exponential dependence already occurs with one raw variable.
+For $d\ge1$, compare the constant 1 with
+$1+x\one[Z=z_*]$ on $d-1$ auxiliary bits. Their answers must
+be $\varnothing$ and $\{x\}$ respectively. Couple the random
+coins and take $z_*$ uniformly. A procedure with at most $q$
+queries hits the exceptional point with probability at most
+$q/2^{d-1}$ by considering its run on the constant oracle.
+For success at least $2/3$ on both problems this probability
+must be at least $1/3$. This leaves open the necessity of the
+logarithmic factor in the upper bound.
+
+\subsection{A Boolean cell of unknown characteristic}\label{sec:prime}
+Here it is enough to produce a short list containing a correct
+answer. The final reduction verifies the recovered clique.
+Fix all random choices by a tape and break ties independently
+of the field. Run the algorithm first using integer differences
+on the Boolean cell, stopping at $r=d$ even if the integer
+degree is larger. Record each nonzero difference in an equality
+comparison. Such comparisons occur only on a successful step
+or during a bisection. For $d,v\ge1$ there are
+$O(d\log(v+2))$ of them. Each is an integer of absolute value
+at most $2^d$ by the alternating sum and the stop at $r=d$.
+
+Try also every prime divisor of the recorded nonzero integers,
+using the same tape. A sieve up to $2^d$ and divisibility tests
+suffice. Each recorded value has at most $d$ distinct prime
+divisors. In characteristic zero the original path agrees with
+the desired one. In characteristic $p_0>0$, at the first
+divergence an integer comparison would be nonzero but zero
+modulo $p_0$. Thus either the first run agrees throughout or
+one of the reruns follows exactly the required path. This
+proves the list guarantee for any extension field as well.
+The number of evaluations is at most
+$2^d\poly(d,\log(v+2),\log(1/\delta))$. The procedure need not
+identify a field of minimum degree.
+
+\section{The base reduction}\label{sec:base}
+
+We specify the interface used from Wang~\cite[Appendix~B]{wang}
+and justify two details concerning his explicit formula.
+All quantities in this section are deterministic. We use his
+original alphabet, list bounds, graphs and record format.
+
+\subsection{Parameters}
+Given a grid clique instance of order $k$, put
+$N=k\ceil{\log k}$ and
+\begin{equation}\label{eq:J}
+ J=\floor{\min\left\{\frac{\log k}{8192},
+              \frac{\log \min(g(\floor{\sqrt k}),\floor{\sqrt k})}{20}
+                       \right\}},\qquad R=2^J .
+\end{equation}
+All arguments below concern sufficiently large $k$. Smaller
+orders can be decided by enumeration. The parameter $J$ tends
+to infinity, possibly arbitrarily slowly. We have $N\ge R^{8192}$.
+Use $\ceil{\log k}$ bits per row, test validity of each column,
+and test adjacency for each pair of rows. The constraint arities
+are at most $2\ceil{\log k}\le\floor{N/R^{4096}}$ eventually.
+This meets Theorem~B.1 of~\cite{wang} with its parameter $j=J$.
+The constraint length and evaluation time are polynomial in $N$.
+
+We recall the sizes in that construction. With
+$\Delta=R^{160}$ and $v_0=160J$, set
+\[
+ \begin{aligned}
+ m_0&=800\ceil{N/(5\Delta v_0)},&
+ \ell&=16\Delta v_0/J,& T&=\floor{m_0/R^{16}},\\
+ P&=m_0\ell=(2560+o(1))N/J,&D&=4P .
+ \end{aligned}
+\]
+Here $m_0$ counts objects, each with $\ell$ positions. There
+are $P$ positions in all. Each position has $R$ markers.
+The following properties use the forbidden patterns of
+\cite[Appendix~B.5]{wang}. A marker cover meets the set of
+active markers of every forbidden pattern, with copy indices
+ignored.
+
+\begin{proposition}[Base interface]\label{prop:base}
+In $2^{o(P)}\poly(N)$ time we can construct a family of $M_0$
+consistent base terms, one for each forbidden pattern, with
+the following properties.
+\begin{enumerate}
+\item The number of variables is $\Theta(PR^4)$, each width is
+bounded by $O(P/R^{12})$, and
+\[
+             1\le M_0,\qquad
+             \log M_0=O(\log m_0+T\ell J^5)=o(P/R^{15}).
+\]
+There are $3PR$ marker copies. In each term at least
+$D_1=\floor{T\ell R/2}=\Theta(P/R^{15})$ are active.
+\item Distinct simultaneously satisfiable base terms use
+disjoint buckets, including the buckets of all their active
+copies. Each base coordinate is assigned a fixed set of at most
+two markers. For any term using this coordinate, at least one
+of the assigned markers is active in the term.
+\item A cover of size at most $5PJ$ gives a solution in
+$2^{o(P)}\poly(N)$ time.
+\item On a yes instance a tree with at most $2^D$ leaves
+can report the \emph{entire list} of true base terms.
+At most $O(R^{14})$ terms can be reported on any input.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We recall enough of the construction to check the interface.
+A pattern uses a connected set of $T$ objects in a graph of
+maximum degree 32. At each position of each selected object it
+specifies an ordinary list of at most $J^4$ symbols or a wildcard,
+with at most $\ell/8$ wildcards per object. An object matches
+if its encoded symbols lie in the lists at at least $3\ell/4$
+positions. A pattern is forbidden if no locally legal assignment
+matches at every object. Connected $T$-sets exist by the
+expansion in Lemma~B.5. All lists empty gives a forbidden
+pattern. The connected walk and list counts of Lemma~B.7 give
+\[
+                  M_0\le m_0\,32^{2T}
+                     (R+1)^{(J^4+1)T\ell}.
+\]
+The claimed sharper logarithm follows from $T\ell\le P/R^{16}$,
+$J^5=o(R)$ and $N\ge R^{8192}$. The construction time and dimension are from Theorem~B.1.
+The sharp constant uses the more precise width formula (5)
+on page 17 of~\cite{wang}.
+With comparison group size at most $R^3$ and register length
+$w=O(J^5)=o(R)$, it bounds the width by
+\[
+                T\ell R(R^3+w)=O(P/R^{12}).
+\]
+The cover recovery in part 3 is precisely Lemma~B.6, with the
+original predicates including the column range checks.
+
+For parts 1 and 2, Wang uses three copies of each object, one
+per bucket partition. For the connected set, a prescribed choice
+of copies puts the chosen objects in distinct buckets. The
+markers outside the list at each ordinary position of a chosen
+copy are active. Thus the number of active copies is at least
+$T(7\ell/8)(R-J^4)\ge D_1$. The term fixes a register for
+each active copy and fixes comparisons involving it within the
+same bucket and position. An active marker must beat an
+inactive one. Comparisons between active markers follow a fixed
+order. Assign each register bit to its owner and each comparison
+to both endpoints, dropping copy indices. This gives the asserted
+assignment irrespective of the values of the tested bits.
+
+Suppose two true terms share a bucket. If they use different
+object copies there, take a position ordinary for both and an
+active marker from each. The comparison would have opposite
+required answers. If the object copy agrees, each common ordinary
+position has a common active marker, since $R>2J^4$. Its register
+specifies the same neighbors, copy choices and first ordinary
+position for both patterns. At the common first position another
+common active marker forces equality of the local lists and of
+the successor positions. Iteration gives all lists on the copy,
+including the wildcard locations. Neighbor fields identify exactly
+the adjacent chosen copies. Applying the same argument to those
+copies and using connectedness gives identical patterns. Thus
+distinct true terms have disjoint buckets. All their register
+and comparison coordinates are local to those buckets.
+
+Finally use the tree of Lemma~B.8. Given a solution, the true
+markers used there give starting copies by tournaments.
+Each true term has a start. Strict majorities among registers
+recover each of its chosen copies and all its recorded neighbors.
+Every one of these copies passes the winner checks. The graph
+of accepted copies joined by mutual pointers contains the whole
+selected connected set as a component, since a spurious incoming
+pointer cannot supply an outgoing pointer from this set. The
+final test verifies the actual term for every passing component.
+Consequently keeping all successes reports exactly the true
+terms. The leaf calculation on page 19 of~\cite{wang} already
+budgets for checking every passing component. There are at most
+$G_0/T$ such checks, with $G_0\le6m_0/R^2$. This proves part 4.
+\end{proof}
+
+\subsection{What the extensions must do}
+We give a common construction for the order bounds and the
+leading constants. Fix a rational $a>1/\ln2$. For
+Theorem~\ref{thm:robust} take its given $\eta>0$. Elsewhere
+one can use $\eta=1$. Choose a positive rational $\tau$,
+the reciprocal of an integer, so small that
+\[
+          (a-\tau)\ln2>1+4\tau,\qquad 3\tau<\eta/2 .
+\]
+Fix a rational $\sigma$ satisfying
+\begin{equation}\label{eq:sigma}
+       \max\left\{0,a-\frac{1+\eta/2}{\ln2}\right\}
+              <\sigma<a-\frac{1+3\tau}{\ln2}.
+\end{equation}
+These choices give a positive margin in the estimates below.
+
+Choose a fixed integer $C$ with $1/C<\beta/4$, and put
+\begin{equation}\label{eq:scale}
+ \begin{aligned}
+ t&=CD=4CP,&1&\le z\le\floor{J/(8C)},\\
+ H&=R^{11},& Q&=R^4,\qquad x=zt/H .
+ \end{aligned}
+\end{equation}
+Here $z$ is an integer to be selected in the applications
+and $H$ is a numerical parameter. We have
+\[
+       4zt\le 2PJ,\qquad t\log R=\Theta(N),\qquad
+       \frac{t}{R^{15}\log N}\longrightarrow\infty .
+\]
+All estimates will apply uniformly over the displayed range
+of $z$ unless explicitly restricted to $z=o(J)$.
+
+Give each base term a fixed string of address coordinates, each
+owned by an active marker. Call its original support together
+with these coordinates its \emph{charged set}. Each extension
+of the term will include its literals, pins on all its address
+coordinates and some new tests. We need two forms of avoidance.
+\begin{enumerate}
+\item For $|S|\le zt$, a base term whose charged set is disjoint
+from $S$ must have at least $2^{\floor{\sigma x}}$ extensions
+with supports disjoint from $S$.
+\item For a partial assignment on at most $2zt$ coordinates with
+at most $zt$ zeros, a base term whose charged set is untouched
+must have an extension consistent with the assignment.
+\end{enumerate}
+The second condition allows a path twice as long as the support
+in the first. We will use it only for tree output. Meeting all
+the charged sets with $b'$ coordinates gives a cover of at most
+$2b'$ markers by Proposition~\ref{prop:base} and the address owners.
+
+\section{Two parts of an address}\label{sec:address}
+
+The first part selects a conjunction called a \emph{guard}.
+Within each of a controlled number of groups, at most one
+guard can hold. We pay for reading the second part of an
+address only on a successful guard. A suffix selected by this
+second part supplies the remaining positive literals.
+We first describe the spaces of choices. Sections~\ref{sec:guards}
+and~\ref{sec:padding} show how to make the choices deterministically.
+
+\subsection{Dimensions}
+Use the following parameters. The letter $F$ continues to denote
+the raw target, so we write $f_0$ for the scale of the pools.
+Fix an integer $f_*\ge\max\{16,(16(a+1)/\beta)^2\}$ and put
+\begin{equation}\label{eq:design}
+\begin{aligned}
+ f_0&=\max\{f_*,\ceil{\sqrt{J/z}}\},&
+ r&=\floor{\frac{H}{f_0 z}},\\
+ L&=4\ceil{\frac{64(\tau^{-1}+3) f_0 z^2 t}{J R^{15}}},&
+ W&=f_0 zt,\\
+ P_0&=Q^2+Q+1,&
+ p_0&=J L,\qquad u=\ceil{a x},\\
+ v_1&=\ceil{\log(rP_0)}+p_0,&
+ k_0&=\floor{(\log f_0)/2},\\
+ v_2&=2^{k_0}\ceil{u/k_0}.&&
+\end{aligned}
+\end{equation}
+The estimates
+\[
+ \sqrt J\le f_0 z=O(J),\qquad
+ f_0 z^2/R=o(1),\qquad
+ f_0 z=o(J)\ \text{if }z=o(J)
+\]
+will be used throughout. In the last case $f_0\to\infty$.
+The factor $z^2$ in $L$ pays for the number of tests as well
+as the decrease in the number $r$ of groups.
+
+There are $r$ groups on disjoint new coordinates. Each consists
+of the following two parts.
+\begin{enumerate}
+\item There is a projective plane of order $Q$, with $P_0$
+points and $P_0$ lines. Each point has $L$ slots, each with
+$R^7$ private bits.
+\item There is a separate pool of $W$ bits for suffixes.
+\end{enumerate}
+Since $Q$ is a power of two, use the one- and two-dimensional
+subspaces of $\FF_Q^3$ as points and lines, with incidence by
+containment. There are $(Q^3-1)/(Q-1)=P_0$ points and as many
+lines by duality. Each line has $Q+1$ points and each point
+lies on $Q+1$ lines. Any two distinct lines meet in a point
+by the dimension formula. This plane can be enumerated in
+$\poly(Q)$ time, using for instance an irreducible polynomial
+of degree $\log Q$ found by exhaustive search and trial division
+over $\FF_2$.
+
+For every base term $e$, a valid prefix names a group, a line
+in that group and an index in $[2^{p_0}]$. Encode the group and
+line by a single binary number, followed by the index.
+The $v_1$ prefix bits may have unused settings. Each prefix has
+$2^u$ suffix names. Each valid triple consisting of $e$, a
+prefix and a suffix name gives one extension. Thus
+\begin{equation}\label{eq:count}
+                  M=M_0 r P_0\,2^{p_0+u}.
+\end{equation}
+
+The binary encoding of a suffix name would use too many
+negative literals for a sharp bound on the expanded polynomial.
+Instead pad its $u$-bit string on the left with zeros to a
+multiple of $k_0$ and divide it into digits of $k_0$ bits.
+Use a block of $2^{k_0}$ bits per digit, with a single zero
+at the location it names and ones elsewhere. Read the entire
+block, rejecting invalid encodings and incorrect leading padding.
+Thus an extension uses $v_2$ suffix address bits and exactly
+$\ceil{u/k_0}$ of them are negative. It fixes all $v_1+v_2$
+address bits to the pattern for its two names.
+
+Give each marker copy $\ceil{(v_1+v_2)/D_1}$ new bits.
+Choose for $e$ the first $v_1+v_2$ distinct bits in a fixed
+ordering of all the ones allocated to its active copies.
+Address bits of different base terms can coincide. The assignment
+of such a bit to a marker remains unambiguous, and terms using
+disjoint buckets cannot share any address bit. These coordinates
+are separate from the $r$ groups.
+
+\subsection{A light group and line}
+For a set $S$ of tested positions, let $V\subseteq S$ be the
+positions tested zero. To avoid \emph{all} tested bits in the
+first condition of Section~\ref{sec:base}, take $V=S$.
+The two local budgets are
+\[
+                 d_g=\floor{(1+2\tau)zt/r},\qquad
+                 d_l=\floor{JL/64}.
+\]
+A suffix must avoid sets of at most $d_g$ positions in its
+pool. A guard must avoid sets of at most $d_l$ positions in
+the slots of its line. We call these sets forbidden.
+
+\begin{lemma}\label{lem:light}
+If $|S|\le2zt$ and $|V|\le zt$, there is a group containing
+at most $d_g$ positions of $V$ and, in that group, a line
+whose slots contain at most $d_l$ positions of $S$. Both local
+lists of forbidden sets can be enumerated in
+$2^{o(t)}\poly(N)$ time.
+\end{lemma}
+\begin{proof}
+Choose a group minimizing the number of its positions in $V$
+plus $\tau$ times the number in $S$. This sum is at most
+$(1+2\tau)zt/r$. The group contains at most $d_g$ positions
+in $V$ and at most $(\tau^{-1}+2)zt/r$ in $S$.
+Averaging over its lines gives a line of load in $S$ at most
+\[
+ \frac{Q+1}{Q^2+Q+1}\,\frac{(\tau^{-1}+2)zt}{r}
+   \le (\tau^{-1}+2+o(1))\frac{f_0z^2t}{R^{15}}\le\frac{JL}{64}.
+\]
+A whole group uses $P_0 LR^7+W=O(f_0zt)$ coordinates since
+$P_0 LR^7=O(f_0 z^2 t/J)$.
+Both budgets are $O(f_0z^2t/H)$, so the logarithm of either
+list size is $O(f_0z^2t\log(2+H)/H)=o(t)$.
+\end{proof}
+
+\section{Selecting the guards}\label{sec:guards}
+
+A point in the construction of~\cite[Section~4]{goos} can point
+to one of its incident lines. We allow a line to use only
+three quarters of the slots at each point. It must have many
+possible indications within a slot. In addition to exclusivity,
+we require a quantitative avoidance property, a form of the
+tournament property studied by Erd\H{o}s~\cite{erdos} with
+the arrows reversed.
+
+\subsection{A test with one negative literal}
+Partition $R^7$ vertex names into $Q+1$ parts of sizes differing
+by at most one. All have size at least $R^3/2$ eventually.
+On the names fix a tournament. In a slot, vertex $a$ specifies
+the conjunction
+\begin{equation}\label{eq:slot}
+            x_a=0,\qquad x_b=1\quad\text{for every }a\to b .
+\end{equation}
+Two different vertices give contradictory requirements on
+one of their two bits. At each point index the parts by the
+incident lines in any fixed order. A line may use any vertex
+in its own part at that point. The tournament and partition
+are the same for all slots.
+
+\begin{lemma}\label{lem:tournament}
+The tournament can be chosen so that for each part and any
+set of $i\le J$ forbidden names, at least a $2^{-3i}$ fraction
+of vertices of that part have tests using none of those names.
+It can be found in deterministic time $2^{o(t)}\poly(N)$.
+\end{lemma}
+\begin{proof}
+Orient the edges independently and uniformly. For $i=0$
+there is no condition. For $i\ge1$ each vertex in the part
+outside the forbidden set works with probability $2^{-i}$,
+and these events are independent, using distinct cross edges.
+For part size $a'$ the expected number $\mu$ is at least
+$(a'/2)2^{-i}=\Omega(R^2)$ since $i\le J$.
+Half this expectation is at least $a'2^{-3i}$.
+The probability of falling below half is at most
+$\exp(-\mu/8)$ by the binomial tail bound. A union over at
+most $2^{O(J^2)}$ choices proves existence. Enumerating all
+tournaments and testing all the requirements has logarithmic
+cost $O(R^{14}+J^2)+O(\log N)=o(t)$.
+\end{proof}
+
+\subsection{Many choices with pairwise conflicts}
+A guard for a base term and a prefix selects $3L/4$ distinct
+slots at every point of its line. In each selected slot it
+specifies one test \eqref{eq:slot} in the part of the line.
+Every guard has width at most $(Q+1)LR^7=O(f_0z^2t/(JR^4))=o(t)$
+and at most $(Q+1)L$ negative literals.
+
+\begin{lemma}\label{lem:guards}
+One can assign all guards deterministically in
+$2^{o(t)}\poly(N)$ time so that the following hold.
+\begin{enumerate}
+\item Among all base terms and prefixes using the same group,
+at most one guard can hold on any input.
+\item For every fixed base term, group and line, every set of
+at most $d_l$ forbidden positions in its slots is avoided by
+at least one of the $2^{p_0}$ guards for these choices.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+In one group, guards on different lines share a point and
+there share at least $L/2$ selected slots. They use different
+parts there and hence conflict.
+
+For guards on one line consider drawing independent uniform
+slot subsets of the required size at each point, followed by
+independent uniform allowed vertices in the selected slots.
+Against any earlier fixed guard on the same line the chance
+of compatibility is at most $2^{-(Q+1)L/2}$. Indeed the two
+guards must agree in every common slot, of which there are
+at least $(Q+1)L/2$, and every part has size at least two.
+The logarithm of the number of guards is at most
+\[
+        \log M_0+v_1
+          = O\bigl(\log M_0+J+JL\bigr)=o(QL).
+\]
+This includes all base rows. The probability of compatibility
+with any earlier guard in the group is therefore
+$o(\delta_0)$ for $\delta_0=2^{-JL/8}$.
+
+Fix a forbidden set of size at most $d_l$. At most $L/64$
+slots on the line contain more than $J$ forbidden bits.
+We first omit all these slots. At each point the omitted set
+is a uniform $L/4$-subset. Requiring one more omission,
+given the previous ones, has conditional probability at least
+$(L/4-L/64)/L\ge1/8$. The required omissions together thus
+have probability at least $2^{-3L/64}$. For any choice of slots
+satisfying them, Lemma~\ref{lem:tournament} gives a probability
+at least $2^{-3JL/64}$ of avoiding the forbidden set with the
+chosen tests. The product is at least $\delta_0$.
+
+Now fix the base term, group and line. Keep a list of forbidden
+sets for which no guard has yet succeeded. With $d'$ sets
+remaining, the expected number covered by a new choice is
+at least $d'\delta_0$. Giving zero credit for a guard compatible
+with any earlier one in the group leaves expectation at least
+$d'\delta_0/2$. Choose a valid guard covering at least that many.
+With no requirements left, continue taking any valid guard.
+Each choice can be made by enumeration since the logarithm
+of the number of possible guards on a given line is
+$O(QLJ)=o(t)$.
+
+After $2^{p_0}$ choices at most a fraction
+$\exp(-2^{p_0}\delta_0/2)$ remains. The count is below one since $JL/\log N\to\infty$. All list sizes and the number
+of choices made have logarithms $o(t)$, as required.
+\end{proof}
+
+
+\section{Completing the terms}\label{sec:padding}
+
+Each extension already contains the base term, its full
+address and the prefix guard. The number of coordinates they
+occupy is at most
+\begin{equation}\label{eq:before}
+ O(t/R^{12})+v_1+v_2+(Q+1)LR^7=o(t/J).
+\end{equation}
+Indeed $v_1=O(J+f_0 z^2t/R^{15})=o(x)$,
+$v_2\le\sqrt{f_0}(a+1)x$ eventually and $f_0 z=O(J)$.
+Bring the width up to $t$ with a set of positive literals,
+called the suffix, in the pool of the chosen group.
+Set
+\[
+           b_*=\ceil{J^{1/3}},\qquad v_3=\ceil{t/b_*}.
+\]
+
+\begin{lemma}\label{lem:suffix}
+Suffixes can be chosen deterministically in $2^{o(t)}\poly(N)$
+time with the following properties.
+\begin{enumerate}
+\item Two different suffix sets in the same pool, including
+sets for different base terms or prefixes, meet in fewer than
+$v_3$ positions. All these sets are distinct.
+\item For each fixed base term and prefix, at least
+$2^{\floor{\sigma x}}$ suffix names avoid any given set
+of at most $d_g$ forbidden positions in that pool.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Consider a new suffix uniform of the required size, at most $t$.
+For each earlier set in the pool the probability of intersection
+at least $v_3$ is at most
+\[
+ \binom{t}{v_3}(t/W)^{v_3}\le
+          \left(\frac{\exp(1)b_*}{f_0 z}\right)^{v_3}.
+\]
+Indeed, a fixed $v_3$-subset is contained with probability at
+most $(t/W)^{v_3}$ by sampling without replacement. The base
+on the right is $O(J^{-1/6})$. By \eqref{eq:count},
+$\log M=(a+o(1))x$, since $\log M_0+v_1=o(x)$.
+As $x=o(t/J)$, the expected number of violations against
+all earlier choices is $2^{-\omega(x)}$.
+
+For a fixed forbidden set of size at most $d_g$, the probability
+of avoiding it is at least
+\begin{equation}\label{eq:eta}
+ \left(1-\frac{d_g}{W-t}\right)^t
+          \ge \exp\bigl(-(1+3\tau)x\bigr)=:\eta_0 .
+\end{equation}
+To see this, there are at least $W-t$ remaining positions
+at each draw. We have $t/W\le J^{-1/2}$ and
+\[
+ \frac{d_g}{W-t}\le (1+2\tau+o(1))\,\frac{z}{H}=o(1).
+\]
+Use $\ln(1-y)\ge-y/(1-y)$ for $0\le y<1$.
+The expected violation count above is $o(\eta_0)$.
+
+For each base term and prefix, divide the $2^u$ suffix names
+into $2^{\floor{\sigma x}}$ equal batches. Start each batch
+with a fresh copy of the entire forbidden-set list. Enforce
+the intersection conditions against all previous choices,
+including earlier batches. If $d'$ forbidden sets in the batch
+still need to be avoided, use the integer score
+\[
+             \#\text{ newly avoided sets}
+               -(d'+1)\#\text{ intersection violations}.
+\]
+Its expectation is at least $d'\eta_0/2$ for $d'>0$, and
+greater than $-1$ for $d'=0$. Any violation gives score at
+most $-1$. Attaining at least the expectation therefore meets
+all intersection conditions, including when filling unused
+names. The remaining count falls to zero in each batch, since
+the initial count is $2^{o(t)}$ and
+\[
+   2^{u-\floor{\sigma x}}\eta_0
+   \ge\exp\bigl(((a-\sigma)\ln2-1-3\tau)x\bigr)
+\]
+grows faster than $N$ by \eqref{eq:sigma} and $x/\log N\to\infty$.
+
+To attain the expectation, decide inclusion of each pool bit in
+turn, retaining the better conditional average among feasible
+choices. With $a'$ more elements to select from $b'$, the
+denominator is $\binom{b'}{a'}$. The count avoiding a specified
+set is zero if an element was already taken from it, and otherwise
+$\binom{b'-e}{a'}$ when $e$ remaining elements lie in it.
+For an earlier suffix with $e$ remaining elements and $f'$
+already selected the violation count is
+\[
+             \sum_{j=\max(0,v_3-f')}^{a'}
+                    \binom ej\binom{b'-e}{a'-j}.
+\]
+Use zero for out-of-range binomial coefficients. All integers have
+polynomial bit length in $N$. Iterating over the local lists
+and earlier choices costs $2^{o(t)}\poly(N)$ in total.
+\end{proof}
+
+\begin{corollary}\label{cor:three}
+Both avoidance conditions of Section~\ref{sec:base} hold.
+\end{corollary}
+\begin{proof}
+Let $S,V$ be as in Lemma~\ref{lem:light} and suppose $S$
+misses the charged set of base term $e$. Choose the group
+and line given there. Lemma~\ref{lem:guards} gives a prefix
+for $e$ on this group and line with a guard disjoint from $S$.
+Lemma~\ref{lem:suffix} gives at least $2^{\floor{\sigma x}}$
+suffixes disjoint from $V$. For $V=S$ the entire extensions
+avoid $S$. For $V$ the tested zeros, any suffix coordinates in
+$S$ were tested one and are consistent with the suffix.
+\end{proof}
+
+
+\section{Dimension, description length and exact realization}
+\label{sec:assemble}
+
+Let $F$ be the parity of the extensions and include the
+mask in \eqref{eq:target}. We check the public promises first,
+independently of satisfiability.
+
+\begin{proposition}\label{prop:length}
+The parameters of the resulting instances satisfy
+\[
+ n=\Theta(tH),\quad b=\Theta(x),\quad A=\Theta(z),\qquad
+ t\log(2+\lambda)=\Theta(N).
+\]
+When $z=o(J)$ we have more precisely
+\[
+       \lambda=(1+o(1))H,\qquad b=(a+o(1))x,\qquad
+       A=(a+o(1))z .
+\]
+The instance, including the full binary polynomial, is produced
+in deterministic $2^{o(t)}\poly(N)$ time. Every public formula
+condition of Section~\ref{sec:intro} holds and
+$\Delta_*\le(\log(2+\lambda))^{-1/4}$ eventually.
+\end{proposition}
+\begin{proof}
+Each group contributes $W+P_0LR^7=W(1+O(z/J))$
+positions. There are $r$ groups and $rW=(1+o(1))tH$.
+The address bits contribute at most
+\[
+      3PR\ceil{(v_1+v_2)/D_1}
+            = O\bigl(tR(1+\sqrt{f_0}\,zR^4)\bigr)=o(tH).
+\]
+The base and mask contribute $O(tR^4+t)$.
+This proves the dimension bounds and gives
+$\log(2+\lambda)=11J+O(1)$. In particular $n$ is polynomial
+in $N$, and $\log n=o(x)$. Since $t\ge\floor{\sqrt k}$
+eventually and $R^{20}\le g(\floor{\sqrt k})$,
+we obtain $2t\le n\le 2t g(t)$.
+
+By \eqref{eq:before} and Lemma~\ref{lem:suffix}, the relative
+intersection is at most $o(1/J)+1/b_*$, giving both asserted
+intersection bounds. Different extensions of the same base
+term conflict on their address. Simultaneously true extensions
+of different base terms have disjoint base buckets by
+Proposition~\ref{prop:base}, hence also disjoint address bits.
+Their groups are distinct by Lemma~\ref{lem:guards}. Thus
+all their coordinates are disjoint.
+
+The maximum number of negative literals in a term is bounded by
+\begin{equation}\label{eq:negativecost}
+ O(t/R^{12})+v_1+\ceil{u/k_0}+(Q+1)L=O(x) .
+\end{equation}
+The last summand is $O(f_0zx/J)$. If $z=o(J)$, every
+summand is $o(x)$, using $k_0\to\infty$. In particular the
+sign promise holds throughout the range since $x=o(t)$.
+There are $M$ terms with $\log M=(a+o(1))x$. The log of the
+total description length is bounded above by $\log M$ plus
+the bound in \eqref{eq:negativecost} plus $O(\log n)$,
+by expanding the negative literals. The lower bound $B\ge M$
+suffices. This proves the estimates for $b,A$ and $b\le t$.
+All construction costs including polynomial expansion and
+collection of equal supports have the claimed bound.
+\end{proof}
+
+\begin{proposition}\label{prop:yes}
+On a yes instance the raw function has a tree with at most
+$2^{\beta t}$ leaves.
+\end{proposition}
+\begin{proof}
+Use the tree of Proposition~\ref{prop:base} reporting all true
+base terms. For each, read its prefix bits. An invalid prefix
+contributes zero. Otherwise check the corresponding guard,
+stopping at the first failed literal. This takes at most
+$t+1$ leaves. All prefixes and guards can be processed before
+any suffix. Among the reported terms at most $r$ guards pass
+by Lemma~\ref{lem:guards}. For each success, read the $v_2$
+suffix address bits. Reject invalid encodings and verify
+any designated suffix by a further short-circuit conjunction.
+Output the parity of all final successes. Each base term has
+at most one selected extension, and known answers can be reused.
+
+Successive operations with upper bounds on their leaf counts
+multiply those bounds, by attaching one procedure at each leaf
+of its predecessor. With fixed maximum counts of each operation,
+unused places can be skipped. Thus the logarithm of the number
+of raw leaves is at most
+\begin{align*}
+ &D+O(R^{14})\bigl(v_1+\log(t+1)\bigr)+r\bigl(v_2+\log(t+1)\bigr)\\
+ &\hspace{2em}\le (1/C+o(1)+\beta/16)t<\beta t .
+\end{align*}
+Indeed $R^{14} v_1=O(R^{14}J+f_0z^2t/R)=o(t)$,
+$R^{14}\log(t+1)=o(t)$ and
+$rv_2\le(a+1)t/\sqrt{f_0}\le\beta t/16$.
+The bound holds on all inputs, including ones that pass
+very long conjunction tests.
+\end{proof}
+
+The distinction between $O(R^{14})$ and $r$ is essential
+in this calculation. Reading every suffix address before the
+guard checks would instead introduce $R^{14}v_2$ in the bound.
+
+
+\section{Decoding and lower bounds}\label{sec:finish}
+
+All reductions here answer the learner's queries by evaluating
+the actual public formula. This works even on instances for
+which the learner is outside its promise.
+
+\begin{lemma}[A short path with few zeros]\label{lem:path}
+Fix $0<\delta<2$. From any explicit tree of $S_0$ leaves
+with uniform error at most $4^{-t}$ on the constructed instance
+and $\log S_0\le(2-\delta)zt$, one can recover a clique in
+$2^{o(t)}\poly(N,S_0)$ time with probability at least $3/4$.
+\end{lemma}
+\begin{proof}
+Fix the mask uniformly, restrict the tree and undo the mask
+parity on its leaf labels. With probability at least $3/4$
+the raw error is at most $4\cdot4^{-t}$ by Markov's inequality.
+Let $G$ be the disjunction of the extended terms. It differs
+from their parity only if at least two hold. A compatible pair
+has disjoint supports. Thus the error relative to $G$ is at most
+\[
+                  (4+M^2)4^{-t}<2^{-t-3}
+\]
+eventually, since $\log M=o(t)$.
+
+Apply the short-path argument of \cite[Lemma~B.9]{wang}
+at width $t$. Remove repeated tests. A zero leaf consistent
+with any term has conditional error at least $2^{-t}$ for $G$.
+These leaves have total mass below $1/8$. One leaves have mass
+at most $M2^{-t}+2^{-t-3}<1/4$ eventually. Paths deeper than
+$D'=\ceil{\log S_0}+3$ have mass at most $1/8$.
+
+For large $t$, $D'\le(2-\delta/2)zt$. Complete early stops to
+$D'$ trials with fresh fair coins. Since there are no repeated
+tests, the probability of more than $zt$ zeros in the first
+$D'$ trials is at most $\exp(-\delta^2zt/16)$. Thus there
+is a zero leaf at depth at most $D'$ with at most $zt$
+zero answers and with a path conflicting with every term.
+By Corollary~\ref{cor:three} its queried set meets every charged
+set, giving a cover with at most $4zt\le 2PJ$ markers.
+Enumerate paths, test conflicts against the explicit terms,
+and run Proposition~\ref{prop:base} on the resulting cover.
+Verify every candidate on the original graph.
+\end{proof}
+
+\begin{proof}[Proof of the tree lower bounds]
+For Theorem~\ref{thm:leading} fix $0<\xi<2\ln2$ and choose
+a rational $a>1/\ln2$ sufficiently close to $1/\ln2$ that
+$\xi a<2$. For Theorem~\ref{thm:tree} any fixed such $a$
+suffices. Use the integer
+\[
+          z=\floor{\min\left\{\sqrt J,\sqrt{\min(h(R),R)}\right\}} .
+\]
+It tends to infinity, is $o(J)$ and lies in the allowed range
+eventually. The parameters are computed by integer bit lengths,
+integer roots and rational operations. Proposition~\ref{prop:length}
+gives $A=(a+o(1))z\le h(\lambda)$ eventually since
+$\lambda\ge R$ and $z^2\le h(R)$. In particular
+$A=o(\log(2+\lambda))$, $b/t\to0$, $L_*=\Theta(z)$
+and the intersection promise of Theorem~\ref{thm:leading} holds.
+
+Suppose we have one of the excluded learners under its
+dimension-based clock. On success its output satisfies either
+$\log S_0\le\xi At$ or $\log S_0=o(tL_*)$.
+In either case choose a fixed rational $\delta>0$ so small
+that $\log S_0\le(2-\delta)zt$ eventually. These bounds
+hold for all sufficiently large yes instances. In the sequence
+formulation, an infinite sequence of exceptional yes instances
+would itself violate the guarantee.
+
+Run the learner under its clock. Reject timeouts, malformed
+trees and trees above the size cutoff. The promise holds for
+a yes instance by Proposition~\ref{prop:yes}. From
+Lemma~\ref{lem:path} each trial succeeds with probability at
+least $(2/3)(3/4)=1/2$. Two independent trials suffice.
+Verification on the graph prevents false acceptance. The time
+is $2^{o(N)}$ since $t\log(2+\lambda)=\Theta(N)$ and $n$
+is polynomial in $N$. This contradicts RGCH. Either of the
+two faster clocks in Theorem~\ref{thm:tree} implies
+$\log S_0=o(tz)$ on this sequence just by the writing cost.
+
+The other part of the minimum in Theorem~\ref{thm:tree}
+also occurs. Without the cap on $A$, take
+$z=\floor{J/(8C)}$. Now $A=\Theta(J)$ and an output with
+$2^{o(t\log(2+\lambda))}$ leaves permits the same extraction.
+Thus the dimension exponent is necessary for general inputs
+of the stated form.
+\end{proof}
+
+\begin{proof}[Proof of the explanation lower bounds]
+Take $z=1$ and a rational $a$ with $1/\ln2<a<A_0$. Choose
+$\tau$ and $\sigma$ as in \eqref{eq:sigma}. We have
+$A=a+o(1)\le A_0$ eventually. If desired supply the tree
+constructed in Section~\ref{sec:list}, which costs only
+$2^{O(t)}\poly(n)$ time even without the small-tree promise.
+
+Consider a successful output under the relaxed condition
+\eqref{eq:robust}. Take a maximal raw support $S$ with
+$|S|+\deg Q_S\le d$. By Theorem~\ref{thm:leak},
+the number $K$ of extensions it misses satisfies
+\begin{equation}\label{eq:last}
+ K\le\max\left\{2,\ 4M\exp\bigl(-(1+\eta)t/\lambda\bigr)\right\}
+             <2^{\floor{\sigma x}}
+\end{equation}
+eventually. Indeed $\log M=(a+o(1))x$ and
+$t/\lambda=(1+o(1))x$ at $z=1$, so the log of the second
+quantity in the maximum is at most
+$(a-(1+\eta)/\ln2+o(1))x$. Inequality \eqref{eq:sigma}
+provides strict slack. Since $|S|\le d<t$, Corollary~\ref{cor:three}
+implies a marker cover of size at most $2(t-1)$.
+
+To extract $S$ use Theorem~\ref{thm:walk} with the bound
+$t-1$ and failure probability $1/4$, the list algorithm
+of Section~\ref{sec:prime}, or the direct sparse scan of
+Section~\ref{sec:leak}. For the sparse relaxation require one
+maximal support with $|S|+\deg Q_S\le d$, and include the
+integer $d$ in the answer. In the evaluation model every
+maximal support works even if we run with the larger degree
+bound $t-1$. In each case try every resulting candidate and
+verify any recovered clique.
+
+As in the tree proof take two independent trials. Cap all
+program evaluations, field operations and loop lengths even
+on invalid answers. A time bound $2^{o(t\log(2+\lambda))}\poly(n)$
+makes the output length, all polynomial costs in this length,
+and $2^{O(t)}\poly(n)$ all $2^{o(N)}$. In particular
+$\lambda\to\infty$ gives $t=o(N)$ along these instances, so
+the argument excludes polynomial time in $n,s$ even at the
+stated fixed cap. This contradicts RGCH
+and proves the lower bounds in Theorems~\ref{thm:one}
+and~\ref{thm:robust}.
+\end{proof}
+
+\begin{proof}[Proof of the gap conclusions]
+The map with $z=1$ is deterministic. On yes instances the tree
+exists. On no instances the mere existence of a polynomial
+satisfying \eqref{eq:robust} for any $d<t$ would give a cover
+by \eqref{eq:last} and Corollary~\ref{cor:three}, contradicting
+Proposition~\ref{prop:base}. No algorithm for computations in
+the field is needed here. The degree-$t$ binary polynomial
+always provides the matching upper bound at zero leakage.
+
+For completeness convert two-sided decision into one-sided
+search. For $k\ge2$, try the $k$ choices in each row successively,
+removing all cross-row edges incident to the other vertices of
+that row, preserving earlier restrictions and retaining the
+original grid size. Commit to the first accepted choice or
+reject if none is accepted. Use fresh independent repetitions
+to reduce each decision error to $1/(4k^2)$. On a yes instance
+with probability at least $3/4$ all the at most $k^2$ adaptive
+answers are correct and the final choices give a clique.
+Verify the clique on the original graph. This costs only a
+polynomial factor and never accepts a no instance.
+Section~\ref{sec:upper} gave the algorithmic upper bound.
+\end{proof}
+
+\subsection{Consequences and limits}
+For example, without a prescribed dimension cap set
+$J=\floor{(\log k)/8192}$ and take $z=\floor{J/(8C)}$.
+Then $t=\Theta(k)$ and $n=k^{O(1)}$. A polynomial-time learner
+as asked for in~\cite{blqt} would, even on these instances,
+yield one-sided randomized $2^{O(k)}$-time grid clique search.
+This recovers Wang's implication with the additional input
+promises. For a deterministic learner guaranteed to succeed,
+trying all mask fixings costs only $2^{O(t)}$ more, giving a
+deterministic implication. The same applies to deterministic
+sparse-list explanation algorithms on the $z=1$ construction.
+
+The results concern inverse-size error. Indeed predicting by
+the mask alone has error at most $M2^{-t}=2^{-t+o(t)}$ on the
+hard sequence. These instances therefore leave open fixed-error
+hardness under the same exact-search assumption. Also open here
+are the boundary value of the exponential correction in
+Theorem~\ref{thm:robust} and a leading constant for tree output
+without the vanishing relative intersection hypothesis.
+
+\begin{thebibliography}{99}
+\bibitem{arenas}
+M.~Arenas, P.~Barcel\'o, M.~Romero Orth and B.~Subercaseaux,
+\emph{On computing probabilistic explanations for decision trees},
+\href{https://proceedings.neurips.cc/paper_files/paper/2022/hash/b8963f6a0a72e686dfa98ac3e7260f73-Abstract-Conference.html}{Adv. Neural Inf. Process. Syst. \textbf{35} (2022)}.
+
+\bibitem{bht}
+S.~Ben-David, P.~Hatami and A.~Tal,
+\emph{Low-sensitivity functions from unambiguous certificates},
+ITCS 2017, LIPIcs \textbf{67}, 28:1--28:23.
+\doi{10.4230/LIPIcs.ITCS.2017.28}.
+
+\bibitem{bklt}
+G.~Blanc, C.~Koch, J.~Lange and L.-Y.~Tan,
+\emph{The query complexity of certification},
+STOC 2022, 623--636.
+\doi{10.1145/3519935.3519993}.
+
+\bibitem{blqt}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Open problem: Properly learning decision trees in polynomial time?}
+\href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{COLT 2022,
+PMLR \textbf{178}}, 5619--5623.
+
+\bibitem{dw}
+R.~de Wolf, \emph{Nondeterministic quantum query and communication
+complexities}, SIAM J. Comput. \textbf{32} (2003), 681--699.
+\doi{10.1137/S0097539702407345}.
+
+\bibitem{erdos}
+P.~Erd\H{o}s, \emph{On a problem in graph theory},
+Math. Gaz. \textbf{47} (1963), 220--223.
+\doi{10.2307/3613396}.
+
+\bibitem{goos}
+M.~G\"o\"os, \emph{Lower bounds for clique vs.\ independent set},
+\href{https://eccc.weizmann.ac.il/report/2015/012/}{Electron.
+Colloq. Comput. Complexity, TR15-012 (2015)}.
+
+\bibitem{kayal}
+C.~Kayal, S.~Laplante, \'E.~Larroque, K.~Pr\=usis and
+J.~Vihrovs, \emph{Certification complexity of Boolean functions},
+preprint (2026). \arx{2609.26757v1}.
+
+\bibitem{lason}
+M.~Laso\'n, \emph{A generalization of combinatorial Nullstellensatz},
+Electron. J. Combin. \textbf{17} (2010), Note N32.
+\doi{10.37236/481}.
+
+\bibitem{stro}
+Y.~Strozecki, \emph{On enumerating monomials and other combinatorial
+structures by polynomial interpolation},
+Theory Comput. Syst. \textbf{53} (2013), 532--568.
+\doi{10.1007/s00224-012-9442-z}.
+
+\bibitem{wang}
+M.~Wang, \emph{The cost of returning a decision tree under the
+uniform distribution},
+\href{https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf}{preprint},
+15 December 2026 revision.
+\end{thebibliography}
+\end{document}
