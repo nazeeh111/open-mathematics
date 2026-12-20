@@ -21,6 +21,33 @@ if not __debug__:
 # Expected results are pinned independently of each totals file.
 wide35 = [1, 2, 4, 4, 4, 4, 10, 11, 12, 12, 13, 14, 14, 15, 15, 15, 15]
 CASES = {
+    "recombined": dict(
+        prior="augmented",
+        cut=3258852129543642,
+        delta=284500,
+        split=wide35 + [1, 1, 5, 6, 8, 9, 10, 11, 11],
+        supply=(51, 70),
+        requests=(63, 109),
+        physical=(101, 421),
+        left=[552, 506, 370, 506, 370],
+        right=[430, 343, 263, 343, 259],
+        product=[
+            (1296, 2670), (1212, 2198), (871, 2406), (1212, 3362), (1346, 2406),
+            (1688, 2636), (1594, 2190), (1133, 2380), (1594, 3474), (1799, 2380),
+        ],
+        rows=701,
+        total=35989286,
+        repetitions=2423234,
+        errors=(88, 88),
+        margin=553982270931,
+        mistakes=(26, 78, 431),
+        residues=(159486906, 978253426),
+        changes={(1, 0): 80, (2, 0): 8, (1, 2): 4},
+        bits=(1008, 4424, 5432),
+        floor=(144857569520821728459162, (71, 28)),
+        norm="6092f8761d874dd8c2bc9147a5bb3687ee7654febe7ff27cc9aa2fdaa57d8a63",
+        table="74c016b62b7aafe606be97254113fce8349c8d91900eb0897e5005c02c908180",
+    ),
     "augmented": dict(
         prior="phased",
         cut=3258852129259142,
@@ -277,11 +304,21 @@ def read(stem):
 p = read(stem + "-plan")
 o = read(prior + "-plan")
 D, T, G, PROB = 10**30, p["numerator"], 10**45, 10**42
-unit = 10**15 if stem in ("phased", "augmented") else 10**16
+unit = 10**15 if stem in ("phased", "augmented", "recombined") else 10**16
 assert T == CHECK["cut"] * unit
 assert T - o["numerator"] == CHECK["delta"] * unit
 assert all(o[k] == p[k] for k in ["order", "private", "closed", "quartets", "atoms"])
-if stem == "augmented":
+if stem == "recombined":
+    before, after = o["refinement"], p["refinement"]
+    assert before["additional"] == after["additional"]
+    assert len(before["nodes"]) == 202 and len(after["nodes"]) == 223
+    changes = {i: t for i, t in enumerate(after["nodes"][:202]) if t != before["nodes"][i]}
+    assert changes == {171: [[3, 167], [167, 7]], 191: [[3, 171], [167, 85]]}
+    changed_roots = [(i, k) for i, (a0, a1) in enumerate(
+        zip(before["roots"], after["roots"], strict=True), 1) for k in a0 if a0[k] != a1[k]]
+    assert len(changed_roots) == 20
+    print("Recombined product changes", changed_roots)
+elif stem == "augmented":
     before, after = o["refinement"], p["refinement"]
     assert len(before["nodes"]) == 162 and len(after["nodes"]) == 202
     assert after["nodes"][:162] == before["nodes"]
@@ -303,7 +340,7 @@ assert p["quartets"] == 2
 q = 18 + len(p["split"])
 for k in ("u", "x"):
     assert len(p[k]) == 2 * q and all(type(t) is int and t > 0 for t in p[k])
-if stem in ("phased", "augmented"):
+if stem in ("phased", "augmented", "recombined"):
     assert all(p[k] == o[k] for k in ("left", "tags", "policies", "split"))
 elif stem == "shared":
     # The update factors through the preceding policy labels. The three
@@ -1014,7 +1051,7 @@ def collapse(table, half=False):
 
 
 def combine_halves():
-    if stem not in ("phased", "augmented"):
+    if stem not in ("phased", "augmented", "recombined"):
         assert "phases" not in p
         return [(collapse(left_table[i]), collapse(right_table[j])) for i, j in links]
 
@@ -1201,9 +1238,11 @@ S, U = usage()
 assert S == U and len(S) == 2 * q and min(S) > 0
 removed = sum(cuts.values())
 Z0 = sum(supply_mass.values())
+if stem == "recombined":
+    assert (10**24 * removed) // Z0 == 1471046978
 assert (
     removed * (10**16 if stem == "consolidated" else 10**15)
-    < (22 if stem == "augmented" else 17 if stem == "phased" else 2 if stem in ("consolidated", "partition") else 1) * Z0
+    < (22 if stem == "augmented" else 17 if stem == "phased" else 2 if stem in ("consolidated", "partition", "recombined") else 1) * Z0
 )
 assert min(max_cut[k] // m for k, m in cuts.items()) == CHECK["margin"]
 Y = math.lcm(*C.values())

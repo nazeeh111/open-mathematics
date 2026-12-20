@@ -19,15 +19,19 @@ if not __debug__:
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 def initialize(stem):
     global p, D, G, PD
-    if stem == "augmented":
+    if stem in ("augmented","recombined"):
         import runpy
         from types import SimpleNamespace
         path = Path(__file__).resolve()
-        data = json.loads((path.parents[1]/"matching/augmented-plan.json").read_bytes())
+        data = json.loads((path.parents[1]/"matching"/(stem+"-plan.json")).read_bytes())
         graph = data["refinement"]
-        assert len(graph["nodes"]) == 202
+        size, stamp = {
+            "augmented": (202, "7dcfeeb22a6aca30df6511f0a9ef085e843b4ebbe4138f6c346b5ae6a6575bcb"),
+            "recombined": (223, "9621236f10ff9f28bacb88ab17016b7dec5fd5b3f4dc64e48b9c64fb86b4c9ec"),
+        }[stem]
+        assert len(graph["nodes"]) == size
         raw = json.dumps(graph,sort_keys=True,separators=(",",":")).encode()
-        assert sha256(raw).hexdigest() == "7dcfeeb22a6aca30df6511f0a9ef085e843b4ebbe4138f6c346b5ae6a6575bcb"
+        assert sha256(raw).hexdigest() == stamp
         namespace = runpy.run_path(str(path.with_name("paired.py")),
                                   init_globals={"PRODUCT_INPUT":graph})
         p = SimpleNamespace(**namespace)
@@ -39,6 +43,11 @@ def initialize(stem):
 
 # Independent checks on the outputs of each reconstruction.
 CASES = {
+    "recombined": dict(prior="augmented", units=3258852129543642, digits=15, phases=2,
+                      parents=[1,2,4,4,4,4,10,11,12,12,13,14,14,15,15,15,15,1,1,5,6,8,9,10,11,11],
+                      supplies=51, requests=63, left=[552,506,370,506,370],
+                      right=[430,343,263,343,259], rows=701, cuts=92, count=35989286,
+                      least=(144857569520821728459162, (71,28))),
     "augmented": dict(prior="phased", units=3258852129259142, digits=15, phases=2,
                       parents=[1,2,4,4,4,4,10,11,12,12,13,14,14,15,15,15,15,1,1,5,6,8,9,10,11,11],
                       supplies=51, requests=63, left=[552,506,370,506,370],
@@ -85,9 +94,9 @@ CASES = {
 def physical_projection(plan, case):
     prior = p.load("matching/offers-plan")
     for key in ("closed", "atoms", "private", "order", "couplings", "quartets", "refinement"):
-        if key == "refinement" and case["prior"] == "phased":
+        if key == "refinement" and case["prior"] in ("phased","augmented"):
             assert plan[key] == p.base[key]
-        elif key == "couplings" and case["prior"] in ("refit","reroute","refined","shared","phased"):
+        elif key == "couplings" and case["prior"] in ("refit","reroute","refined","shared","phased","augmented"):
             expected = prior[key].copy()
             assert expected[43]["query"] == [2,1,49,7,9]
             expected[43] = dict(expected[43],query=[1,0,7,9,1,39])
@@ -376,12 +385,15 @@ def main():
     choice.add_argument("--refined", action="store_true", help="check the 44-pool certificate")
     choice.add_argument("--phased", action="store_true", help="use the common draw for each copy")
     choice.add_argument("--augmented", action="store_true", help="change the nonprivate product codes")
+    choice.add_argument("--recombined", action="store_true", help="use the recombined product codes")
     args = parser.parse_args()
     stem = "shared" if args.shared else "refined" if args.refined else "reroute" if args.reroute else "refit" if args.refit else "consolidated" if args.consolidated else "partition"
     if args.phased:
         stem = "phased"
     if args.augmented:
         stem = "augmented"
+    if args.recombined:
+        stem = "recombined"
     initialize(stem)
     plan = p.load("matching/"+stem+"-plan")
     cuts = p.load("matching/"+stem+"-cuts")
