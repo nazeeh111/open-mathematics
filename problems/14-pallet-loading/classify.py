@@ -24,6 +24,8 @@ from layers import layers, verify_layers
 from one_tile import last_tile, phase_exclusion, paired_threshold
 from one_vacancy import find_hole, one_vacancy_grids
 from period import fitting_height
+from sample_peaks import projection
+from two_band import two_band, two_band_upper, verify_two_band
 from samples import excluded as sample_exclusion
 from signed_bands import long_decision, signs, verify_rule
 from equality import reduced_decision
@@ -255,6 +257,13 @@ def classify(A, B, a, b, n):
     t = paired_strip(*original[:4])
     if t is not None:
         return Answer("YES" if t.count>=n else "NO", "paired column lists", board, t)
+    t = two_band(*original[:4])
+    if t is not None:
+        if n>t.count:
+            return Answer("NO", "two-band optimum", board)
+        if not verify_two_band(*original,t):
+            raise ArithmeticError("invalid two-band certificate")
+        return Answer("YES", "two-band optimum", board, t)
     upper,plan=packing_bounds(*original[:4])
     if optimum(plan)>=n:
         if not verify_plan(*original,plan):
@@ -262,8 +271,13 @@ def classify(A, B, a, b, n):
         return Answer("YES", "row and column bounds", board, plan)
     if n>upper:
         return Answer("NO", "row and column bounds", board)
+    ub = two_band_upper(*original[:4])
+    if ub is not None and n>ub:
+        return Answer("NO", "two-band count obstruction", board)
     if sample_exclusion(*original):
         return Answer("NO", "sample intersections", board)
+    if projection(*original).excluded():
+        return Answer("NO", "coupled sample maxima", board)
     return Answer("UNKNOWN", "no applicable decision or witness", board)
 
 

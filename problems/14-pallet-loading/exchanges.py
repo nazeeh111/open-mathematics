@@ -61,8 +61,99 @@ class _Allocation:
         return _portion(plus,p,x-p)-_portion(minus,q,y-q)
 
 
+class _Indexed:
+    """Fixed-width schedule shared by the strip constructions."""
+
+    def grid_at(self, i, part, run):
+        """One grid, or None for an empty part. Indexing starts at zero.
+
+        In each move i the prefix has part 0 and run 0. The active group
+        and suffix have parts 1 and 2 with runs 0..2*beta. Vertical band j
+        has part 3+j with runs 0..4. Coordinates use the original axis order.
+        """
+        beta,a,b = self.beta,self.a,self.b
+        if (not all(type(x) is int for x in (i,part,run))
+                or not 0<=i<self.moves or not 0<=part<3+beta
+                or not 0<=run<=(0 if not part else 2*beta if part<3 else 4)):
+            raise IndexError((i,part,run))
+        p = a*b
+        z = self._move(i)
+        alloc = self._allocation()
+        start = i*self.frame
+        last = i+1==self.moves
+
+        def finish(w, phase):
+            if last:
+                return self.W-(self.W-phase)%w
+            return start+self.frame+phase%w
+
+        def band(j):
+            P,Q = z.plus,z.minus
+            x = alloc.transferred(j,P,Q)
+            y = alloc.transferred(j,P+max(z.shift,0),Q+max(-z.shift,0))
+            return -x,-y
+
+        def ends(stage, j):
+            # Return old and new edges in horizontal, vertical order.
+            u,v = band(j)
+            if stage==1:
+                pos,neg = alloc.prefix(j)
+                passed = (_portion(pos,z.plus,max(0,z.shift))-
+                          _portion(neg,z.minus,max(0,-z.shift)))
+                phase = z.initial+passed
+                shift = u-v
+            else:
+                phase = z.initial+z.shift if stage==2 else 0
+                shift = 0
+            ordinal = stage*beta+(j if stage<2 else beta-1-j)
+            lo = start+2*p*(ordinal+1)
+            dh,dv = max(0,-shift),max(0,shift)
+            xa = (u if stage<2 else v)-dv
+            xb = phase-dh
+            x = lo+(xa-lo+(xb-xa)*pow(a,-1,b)*a)%p
+            return x+dh,x+dv,x+dv,x+dh
+
+        base,top = z.lo*a,(z.lo+z.rows)*a
+        if part==0:
+            left,right = start+z.prefix_phase,finish(b,z.prefix_phase)
+            y,w,h,rows = 0,b,a,z.lo
+        elif part<3:
+            active = part==1
+            rows = z.rows if active else self.alpha-z.lo-z.rows
+            if not rows:
+                return None
+
+            def step(t):
+                up = 1 if active else 0
+                if t<beta:
+                    return ends(up,t)
+                return ends(3-up,2*beta-t-1)
+
+            y = (base if active else top)+min(run,2*beta-run)*b
+            left = step(run-1)[2] if run else start+(z.initial if active else 0)
+            right = (step(run)[0] if run<2*beta else
+                     finish(b,z.initial+z.shift if active else 0))
+            w,h = b,a
+        else:
+            j = part-3
+            before,after = band(j)
+            full = self.alpha*a
+            y = (full,top,base,top,full)[run]+j*b
+            left = ends(run-1,j)[3] if run else start+before%a
+            right = ends(run,j)[1] if run<4 else finish(a,after)
+            w,h,rows = a,b,1
+        if not rows or left==right:
+            return None
+        if left>right or (right-left)%w:
+            raise ArithmeticError("phase or length mismatch")
+        cols = (right-left)//w
+        if self.transpose:
+            return Grid(y,left,h,w,rows,cols)
+        return Grid(left,y,w,h,cols,rows)
+
+
 @dataclass(frozen=True)
-class Exchanges:
+class Exchanges(_Indexed):
     W: int
     H: int
     a: int
@@ -165,93 +256,6 @@ class Exchanges:
             if self.recipe=="high":
                 return advance(i,r,P,Q)
         return _Move(i*D,D if not i else self.alpha-D,-c,r,0,P,Q+i*c)
-
-    def grid_at(self, i, part, run):
-        """One grid, or None for an empty part. Indexing starts at zero.
-
-        In each move i the prefix has part 0 and run 0. The active group
-        and suffix have parts 1 and 2 with runs 0..2*beta. Vertical band j
-        has part 3+j with runs 0..4. Coordinates use the original axis order.
-        """
-        beta,a,b = self.beta,self.a,self.b
-        if (not all(type(x) is int for x in (i,part,run))
-                or not 0<=i<self.moves or not 0<=part<3+beta
-                or not 0<=run<=(0 if not part else 2*beta if part<3 else 4)):
-            raise IndexError((i,part,run))
-        p = a*b
-        z = self._move(i)
-        alloc = self._allocation()
-        start = i*self.frame
-        last = i+1==self.moves
-
-        def finish(w, phase):
-            if last:
-                return self.W-(self.W-phase)%w
-            return start+self.frame+phase%w
-
-        def band(j):
-            P,Q = z.plus,z.minus
-            x = alloc.transferred(j,P,Q)
-            y = alloc.transferred(j,P+max(z.shift,0),Q+max(-z.shift,0))
-            return -x,-y
-
-        def ends(stage, j):
-            # Return old and new edges in horizontal, vertical order.
-            u,v = band(j)
-            if stage==1:
-                pos,neg = alloc.prefix(j)
-                passed = (_portion(pos,z.plus,max(0,z.shift))-
-                          _portion(neg,z.minus,max(0,-z.shift)))
-                phase = z.initial+passed
-                shift = u-v
-            else:
-                phase = z.initial+z.shift if stage==2 else 0
-                shift = 0
-            ordinal = stage*beta+(j if stage<2 else beta-1-j)
-            lo = start+2*p*(ordinal+1)
-            dh,dv = max(0,-shift),max(0,shift)
-            xa = (u if stage<2 else v)-dv
-            xb = phase-dh
-            x = lo+(xa-lo+(xb-xa)*pow(a,-1,b)*a)%p
-            return x+dh,x+dv,x+dv,x+dh
-
-        base,top = z.lo*a,(z.lo+z.rows)*a
-        if part==0:
-            left,right = start+z.prefix_phase,finish(b,z.prefix_phase)
-            y,w,h,rows = 0,b,a,z.lo
-        elif part<3:
-            active = part==1
-            rows = z.rows if active else self.alpha-z.lo-z.rows
-            if not rows:
-                return None
-
-            def step(t):
-                up = 1 if active else 0
-                if t<beta:
-                    return ends(up,t)
-                return ends(3-up,2*beta-t-1)
-
-            y = (base if active else top)+min(run,2*beta-run)*b
-            left = step(run-1)[2] if run else start+(z.initial if active else 0)
-            right = (step(run)[0] if run<2*beta else
-                     finish(b,z.initial+z.shift if active else 0))
-            w,h = b,a
-        else:
-            j = part-3
-            before,after = band(j)
-            full = self.alpha*a
-            y = (full,top,base,top,full)[run]+j*b
-            left = ends(run-1,j)[3] if run else start+before%a
-            right = ends(run,j)[1] if run<4 else finish(a,after)
-            w,h,rows = a,b,1
-        if not rows or left==right:
-            return None
-        if left>right or (right-left)%w:
-            raise ArithmeticError("phase or length mismatch")
-        cols = (right-left)//w
-        if self.transpose:
-            return Grid(y,left,h,w,rows,cols)
-        return Grid(left,y,w,h,cols,rows)
 
 
 def strip_plan(W,H,a,b,transpose=False):

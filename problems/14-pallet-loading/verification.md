@@ -1,5 +1,7 @@
 # Reproducing the pallet-loading results
 
+[Below four long sides](four-heights.pdf) · [Source](four-heights.tex) · [Source archive](four-heights-arxiv.tar.gz)
+
 [Long strips](long-strips.pdf) · [Source](long-strips.tex) · [Source archive](long-strips-arxiv.tar.gz)
 
 [Variable long side](bar-equality.pdf) · [Source](bar-equality.tex) · [Source archive](bar-equality-arxiv.tar.gz)
@@ -43,6 +45,58 @@ python3 profile_gap.py
 - The dispatcher also shortens each wall length to its largest nonnegative filling sum. This optional second reduction uses the longest paths in the two orders of chosen separations, as in [the period proof](phase-peeling.md). `board` gives the dimensions after both steps. The individual verifiers accept solutions of a smaller board inside the original normalized one.
 - A grid records its lower-left corner, tile width and height, column count and row count. A surplus is allowed. Select any $n$ tiles. The comparison with $n$ is arithmetic and the verification does not allocate the selected tiles.
 - Verifiers take the original input together with the specified typed certificate. A compressed prescription is accepted through its parameter checks and the proved construction, with no externally provided loop body. The file `panel_replay.py` and finite test helpers deliberately reconstruct selected layouts for an additional check.
+
+## Below four long sides
+
+For $a<b$ the [two-band formula](two_band.py) applies when the compacted height is $2b+Na$ with $b<Na<2b$ and $a\ge3$. Its upper bound holds at widths at least $b$. With $h=N-\lfloor b/a\rfloor$ the full decision is guaranteed at widths at least $20ab(4\min(h,a)+4)$. Combined with the earlier results for the other filling sums, this proves polynomial bit time for every $H<4b$ with $W\ge80(a+1)ab$.
+
+```python
+from two_band import two_band, two_band_upper, verify_two_band
+from cyclic import verify_grids
+
+args = (15890, 40, 6, 11)
+t = two_band(*args)
+assert t.count == two_band_upper(*args) == 9629
+assert verify_two_band(*args, 9629, t)
+assert not verify_two_band(*args, 9630, t)
+layout = tuple(g for i in range(t.slots) if (g := t.grid_at(i)))
+assert verify_grids(*args, 9629, layout)
+
+a = 2**512
+b = a*a + 1
+huge = (200*a*a*b + 1, 2*b + 2*a*a, b, a)
+u = two_band(*huge)
+assert u.slots > a and verify_two_band(*huge, u.count, u)
+assert not verify_two_band(*huge, u.count + 1, u)
+```
+
+Only the small replay enumerates slots. Empty slots return `None`. The verifier recomputes the sign, count and schedule parameters directly from the five inputs. It can be used when the number of slots is exponential.
+
+The [joint test](sample_peaks.py) places linear constraints on the two orientation counts and on maxima in samples of columns and rows at both moduli. For a proposed number of horizontal tiles, `fits` checks all four directions and moduli against the same split.
+
+```python
+from sample_peaks import projection
+
+for j in (0, 1, 2**256):
+    z = 105 + 84*j, 45, 7, 12
+    assert projection(*z, 55 + 45*j).fits(27 + 21*j)
+    assert projection(*z, 56 + 45*j).excluded() is True
+
+p = projection(49512, 124, 5, 11, 111627)
+assert p.fits(22560)
+```
+
+The last example passes the joint test even though the [middle vacancy proof](long-strips.tex) excludes 111,627 tiles. Only `excluded() is True` proves impossibility. `False` means the test admits a split. `None` means the surviving interval is larger than the default limit of 256. Setting `limit=None` asks for a potentially exponential enumeration. The polynomial-time existence proof for the full ten-variable test uses fixed-dimensional integer programming.
+
+```sh
+python3 -m unittest -v test_two_band test_sample_peaks test_exchanges
+python3 classify.py 105 45 7 12 55
+python3 classify.py 105 45 7 12 56
+python3 classify.py 15890 40 6 11 9629
+python3 classify.py 15890 40 6 11 9630
+```
+
+The [Lean results](lean/README.md#below-four-long-sides) cover the necessary sample inequalities and the exact family of height 45. The two-band theorem is a written proof. Three fresh automated reviews covered the theorem, the indexed construction, and the common orientation test. The text was aligned with the program on the order of the two corrections and the zero-amplitude move. The tests include these two cases, the negative odd correction, a tie between the two choices, the simultaneous exchange followed by a single extra column, and the eight individual line profiles in the failed converse. A separate replay checked all returned grid boxes on 1,200 boards. These checks do not establish completeness on additional boards.
 
 ## Sharp height threshold
 
@@ -452,15 +506,15 @@ Separate fresh-context automated reviews examined the geometry, group equation, 
 
 ## Contributions and review
 
-Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. This allocation of work applies to all five papers in this directory. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
+Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. This allocation of work applies to all six papers in this directory. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
 
 ## Rebuild the papers
 
-Each [long-strip](long-strips-arxiv.tar.gz), [variable-long-side](bar-equality-arxiv.tar.gz), [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
+Each [short-strip](four-heights-arxiv.tar.gz), [long-strip](long-strips-arxiv.tar.gz), [variable-long-side](bar-equality-arxiv.tar.gz), [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
 
 ```sh
 set -e
-for paper in long-strips bar-equality short-three fixed-side pallet
+for paper in four-heights long-strips bar-equality short-three fixed-side pallet
 do
   out=$(mktemp -d)
   tar -xzf "$paper-arxiv.tar.gz" -C "$out"
@@ -475,4 +529,4 @@ do
 done
 ```
 
-All five distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.
+All six distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.

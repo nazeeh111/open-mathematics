@@ -162,6 +162,14 @@ The [effective bounds paper](../bar-equality.pdf) uses a simultaneous change of 
 
 The extra height range in Section 5, the general parallel construction of Section 4, the bit complexity, access by index, and correspondence to the Python implementation are outside this formal coverage. Section 3 already covers the sharp height for $b=a+1$. See the [numerical and independent checks](../verification.md#sharp-height-threshold).
 
+## Below four long sides
+
+[SamplePeaks.lean](SamplePeaks.lean) proves `PalletLoading.Peaks.both`. A real packing with independent orientations gives a single split into the two tile counts and maxima of the sampled line counts at both moduli. The inequalities of Theorem 3.1 in the [paper](../four-heights.pdf) hold for every valid nonnegative integral line support. The proof counts incidences, including a tile repeated across columns of the same residue, and couples the two maxima using the intersection cells. The maxima over absent sample classes can be taken as zero.
+
+[TwoBandExample.lean](TwoBandExample.lean) proves `PalletLoading.Peaks.forty_five` for all nonnegative period counts and requested counts. On a board of width $105+84j$ and height 45 with tiles of size $7\times12$, the real packing predicate is equivalent to $n\le55+45j$. The upper proof uses three supporting inequalities. The lower proof uses four initial boxes and an extension by two grids. `PalletLoading.Peaks.original` also covers division by any common scale and the flooring of the two wall lengths.
+
+Both files compile with warnings treated as errors. Their axiom reports list only `propext`, `Classical.choice` and `Quot.sound`. The two-band timetable and count formula, the hull and integer programming algorithms, implementation checks and running times are outside these Lean results.
+
 ## Direct checks
 
 Run the direct admission checks after the default build.
@@ -178,6 +186,8 @@ lake env lean -DwarningAsError=true ThreeColumns.lean
 lake env lean -DwarningAsError=true ThreeExcluded.lean
 lake env lean -DwarningAsError=true ThreeSquares.lean
 lake env lean -DwarningAsError=true FrameLarge.lean
+lake env lean -DwarningAsError=true SamplePeaks.lean
+lake env lean -DwarningAsError=true TwoBandExample.lean
 for mod in SignedGeometry SignedBoxes SignedPeriod SignedEquality BarProgression LowVacancy NineGrids BandAcceptance
 do
   lake env lean -DwarningAsError=true "$mod.lean" || exit 1

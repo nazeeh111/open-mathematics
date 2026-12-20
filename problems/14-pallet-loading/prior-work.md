@@ -1,6 +1,6 @@
 # What is known about TOPP 55
 
-Checked on 14–19 December 2026. The question uses **five positive binary integers**, independent quarter turns, arbitrary real translations and pairwise disjoint interiors. An optimum for a particular set of dimensions, a polynomial algorithm in the *numerical* dimensions or a short description for a specified class of layouts leaves the unrestricted certificate question open.
+Checked on 14–20 December 2026. The question uses **five positive binary integers**, independent quarter turns, arbitrary real translations and pairwise disjoint interiors. An optimum for a particular set of dimensions, a polynomial algorithm in the *numerical* dimensions or a short description for a specified class of layouts leaves the unrestricted certificate question open.
 
 ## Status
 
@@ -13,6 +13,14 @@ Checked on 14–19 December 2026. The question uses **five positive binary integ
 - [Atlas Lean proposal 41926](https://github.com/facebookresearch/atlas-lean/pull/41926), checked at [1a029c4](https://github.com/facebookresearch/atlas-lean/commit/1a029c488adfc65fa1cfda473745c960009d7929), separates the encoding and certificate questions. Stating those targets does not prove the existence of the requested verifier.
 
 Searches covered the problem name, the TOPP number and identifier, manufacturer’s pallet loading, congruent rectangle packing, short certificates, high multiplicity, recent complexity claims, bar bounds, strip restrictions, width periodicity, shorter tile side two, special strip heights, repeated diagonal blocks, floor and row bounds, and claims about membership in NP. The checks included paper records and accessible full texts, arXiv, public proof discussions, GitHub repositories, issues and pull requests. No verified prior resolution of this precise question was located. The search cannot establish priority or exclude unpublished work.
+
+## Short strips and common orientation counts
+
+The [paper below four long sides](four-heights.tex) extends [Sections 21 and 26 of the uniform bounds paper](https://github.com/nazeeh111/open-mathematics/blob/22030854bae714df2a158cfdafd19fa2a908d1b3/problems/14-pallet-loading/pallet.tex). Section 21 already gives a walk between full columns under two slope conditions. Section 26 leaves a one-tile interval in the two-band case. The new proof gives the upper test without the extra slope hypothesis. It uses a parity distinction at $N=2\lfloor b/a\rfloor+1$ and a construction that can move two vertical bands together.
+
+[Nelißen](https://doi.org/10.1016/0377-2217(95)00030-T) uses a linear program and structural constraints. [Letchford and Amaral](https://doi.org/10.1016/S0377-2217(00)00163-6) analyze upper bounds, including the set packing relaxation. [Martins and Dell](https://doi.org/10.1016/j.ejor.2006.11.012) give exact methods and extensive comparisons by equivalence class. Our [earlier sample test](short-three.tex) already uses line capacities and intersections. The test in Section 3 of the new paper uses the same split between the two orientations in all four directions and moduli, keeping at most ten integer variables. Its polynomial time bound invokes [Lenstra’s theorem](https://doi.org/10.1287/moor.8.4.538). Passing the test does not certify a packing.
+
+On 20 December we checked the TOPP entry and its revision history again, along with public repository branches and searches for identical rectangles, polynomial certificates, small heights, long strips, rotation counts, projection bounds and related proof claims. The latest TOPP source change covered the ISO paper instances. We did not locate a resolution for arbitrary binary inputs or the same two-band theorem. Search coverage is incomplete, and we do not claim priority or general dominance for line-based upper bounds.
 
 ## The long-strip height threshold
 

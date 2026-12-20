@@ -1,0 +1,809 @@
+\documentclass[11pt,reqno]{amsart}
+\PassOptionsToPackage{update=false}{epstopdf}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Pallet loading below four long sides},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\res}[2]{\langle #1\rangle_{#2}}
+\newcommand{\opt}{\operatorname{Opt}}
+\newcommand{\pp}{\operatorname{poly}}
+\setlength{\emergencystretch}{1.6em}
+\raggedbottom
+\allowdisplaybreaks[2]
+\title[Pallet loading below four long sides]{Pallet loading below four long sides}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15}
+\keywords{Pallet loading, bin packing, rectangle packing, binary encoding}
+\date{}
+\begin{document}
+\begin{abstract}
+Can a prescribed number of identical rectangles fit in a rectangular
+pallet if quarter turns are allowed? For coprime tile sides
+\(a<b\) we give a polynomial bit-time algorithm when the pallet has
+height below \(4b\) and width at least \(80(a+1)ab\). The outstanding
+case at these heights had an interval of one tile between the bounds.
+We determine the correction by counting changes between columns
+one long side apart and by distinguishing two parities of a
+vertical tile count. A packing certificate allows direct access to
+its grids, even when their number is exponential. We also give a
+necessary condition at arbitrary dimensions using ten integer
+variables for both orientation counts and the maxima on sampled
+lines. We give an infinite family settled by this condition
+and an explicit counterexample to its sufficiency.
+\end{abstract}
+\maketitle
+
+\section{The packing question}
+
+Problem~55 of the Open Problems Project \cite{TOPP} takes five
+positive integers \(A,B,a_0,b_0,n\) in binary. It asks if \(n\)
+copies of an \(a_0\times b_0\) rectangle can be placed in an
+\(A\times B\) rectangle with pairwise disjoint interiors.
+Translations may be real. Each copy may independently use
+either axis-parallel orientation. The number of tiles in a
+feasible input can be exponential in the total bit length \(L\).
+Membership in \(\mathsf{NP}\) remains open in general
+\cite{Marenco}.
+
+Divide all lengths by the greatest common divisor of the tile
+sides and floor both pallet dimensions. Denote the tile lengths
+by \(a\le b\), and use \(W,H\) for the resulting board dimensions
+in either order. This normalization preserves feasibility. Indeed,
+after division floor both lower coordinates of every tile. Every
+separation on an axis has the form \(x_i+w_i\le x_j\) with
+integral \(w_i\), and is preserved. So are the wall inequalities.
+The converse follows by scaling back. We use half-open rectangles
+and integral positions below. Call tiles of width \(b\) horizontal
+and those of width \(a\) vertical when \(a<b\). Write
+\(\opt(W,H;a,b)\) for the maximum tile count. A grid is a rectangular
+array of identically oriented tiles with no gaps. A list of grids
+is verified by testing containment, separation of the grid boxes
+and the sum of the products of their row and column counts.
+It suffices to certify at least \(n\) tiles, since any surplus can
+be discarded.
+
+\begin{theorem}\label{main}
+For coprime normalized tile sides \(a\le b\), the optimum takes
+polynomial bit time to compute if
+\[
+                  H<4b,\qquad W\ge80(a+1)ab .
+\]
+For \(3\le a<b\) the only additional case needed beyond
+\cite[Theorem 26.1]{Uniform} has a height, after compaction,
+of the form \(2b+Na\) with \(b<Na<2b\). In this case there is
+a certificate of \(O(L)\) bits, verifiable without expanding the
+construction. The test in Theorem~\ref{th:two} also gives
+an upper bound for all \(W\ge b\).
+\end{theorem}
+
+Section~\ref{sec:peaks} gives
+another approach on arbitrary boards, with a polynomial bit-time
+test that can certify impossibility. It uses a common pair of
+orientation counts on every sample of columns and rows.
+Structural upper bounds have a substantial history
+\cite{Nelissen,LA,MD}. In particular one-dimensional line
+capacities and their convex hulls are standard tools. We use
+the earlier intersection identity of \cite[Section 2]{Three}
+and the hull computation of \cite[Section 22]{Uniform}.
+We make no claim of dominance over linear programming bounds.
+
+\subsection{Compaction and height classes}
+
+A filling sum is a nonnegative integral combination of \(a,b\).
+One may compact either wall to its greatest filling sum.
+Choose a true separation for each pair of tiles. On each axis
+make a directed graph with an edge from the earlier tile to
+the later one for each separation chosen on that axis. Give
+it length equal to the size of the earlier tile in that direction.
+The coordinate increases along edges. Set every lower coordinate
+to the length of a longest path ending there, allowing a path
+of length zero. These coordinates preserve all chosen separations
+and do not increase any upper coordinate. Each new upper
+coordinate is a filling sum. This proves the reduction, whose
+numerical part is two-variable integer optimization
+\cite{Lenstra}. For a wall of length \(Z\), binary search for
+the largest \(k\) such that \(k\le ia+jb\le Z\) for nonnegative
+integers \(i,j\).
+
+For \(a=b\) normalization gives unit squares. For \(a=1\) the
+bar construction suffices \cite{Barnes}, and \(a=2\) is covered
+by \cite[Section 8]{Uniform}. If either wall is shorter than
+\(b\), at most one orientation is possible and a single grid
+is optimal. Indeed for an allowed orientation of width \(u\)
+and height \(v\), the pairs \((\lfloor x/u\rfloor,\lfloor
+y/v\rfloor)\) of lower corners must be distinct. For the
+remaining settings, the width in Theorem~\ref{main} is a filling
+sum, by choosing a coefficient of \(b\) below \(a\) by modular
+inversion. For the compacted height try the four possible
+coefficients of \(b\). If that height is below \(3b\) or has
+a filling sum with zero, one or three terms \(b\), the cited
+Theorem 26.1 applies. The remaining case is the one stated
+in Theorem~\ref{main}, since \(a\mid b\) is impossible here.
+Thus Theorem~\ref{th:two} proves Theorem~\ref{main}.
+
+\begin{corollary}
+When \(H<4b\), some optimum uses a number of grids bounded by
+a polynomial in the numerical value of \(a\). The decision problem on
+this entire range is fixed-parameter tractable in \(a\) with
+bit complexity \(2^{\pp(a)} L^{O(1)}\).
+\end{corollary}
+\begin{proof}
+Below the width threshold, the bound
+\(O((1+\lfloor W/b\rfloor+\lfloor H/b\rfloor)^7)\) of
+\cite[Theorem 1.3]{Uniform} gives the grid count. Use the
+bounded-grid search of \cite[Theorem 4.1]{Basis} at the explicit
+cap in \cite[Section 6]{Uniform}. Above the threshold, the
+earlier small-height cases use a bounded number of grids,
+and Theorem~\ref{th:two} uses \(O(a)\) grids.
+\end{proof}
+
+\subsection{Vacancies}
+
+Write \(\res{x}m\) for the least nonnegative remainder
+modulo \(m\), and use brackets for indicators. A sample
+comprises all unit columns, or all unit rows, of a specified
+residue. For \(m=a\) or \(b\), call residues below
+\(W\bmod m\) high on the first axis and the others low.
+Use \(H\bmod m\) on the second axis.
+
+The number of vacant cells at each pair of residues \(i,j\)
+modulo \(m\) has the form
+\[
+                  \chi_i\psi_j+\lambda_i+\mu_j
+\]
+with nonnegative integers \(\lambda_i,\mu_j\), where both
+indicators select high classes or both select low classes
+\cite[Section 2]{Basis}. To recall the proof, multiply the two
+sample sizes before placing tiles. Each tile subtracts a function
+of \(i\) alone or \(j\) alone. This gives the high product with
+integral addends. Transfer a constant to make \(\min_i\lambda_i=0\).
+If some \(\mu_j<0\), then it equals \(-1\), that residue is high
+and all zeros of \(\lambda_i\) are high. Replace the product by
+the low product, adding the first high indicator minus one to
+\(\lambda_i\) and the second high indicator to \(\mu_j\).
+This proves the assertion. In particular waste, the total number
+of vacant cells, is at least the smaller of the two products of
+class counts, the bar bound \cite{Barnes}.
+
+\section{The two-band case below four long sides}\label{sec:two}
+
+Write
+\begin{gather*}
+ b=da+\ell,\quad 0<\ell<a,\quad
+ W=qb+r=ma+s,\quad c=b-r,\quad
+ 0\le r<b,\quad 0\le s<a,\\
+ H=2b+Na,\qquad b<Na<2b,\qquad h=N-d .
+\end{gather*}
+Here \(3\le a<b\) are coprime and \(W\ge b\).
+Then \(1\le h\le d+1\). Write
+\(t=Na-b,\ f=2b-Na=b-t\),
+\(\gamma=\min\{\ell,a-\ell,\res{2\ell}{a}\}\).
+The case \(h=d+1\) can occur only for \(2\ell>a\).
+In that case \(f=2\ell-a\).
+
+For the following two choices use division with floor quotient and
+nonnegative remainder, including in the second line.
+\[
+\begin{array}{c|c|c|c}
+ & aC+E,\quad 0\le E<a & n & WH-abn\\ \hline
+ + & 2s+r   & qN+2m+C      & rt+bE\\
+ - & 2s-2c  & (q+1)N+2m+C  & cf+bE
+\end{array}
+\]
+Thus the larger count \(n_0\) is the bar bound for \(b\), rounded down.
+We test each choice separately. Use the following numbers \(J,P,z\).
+\[
+\begin{array}{c|c|c|c}
+ &J&P&z\\ \hline
+ +&C&hr+\min(d,h)E&s\\
+ -,\ h\le d&C&hE&s\\
+ -,\ h=d+1&\lfloor 2z/a\rfloor&dE&\res{s-c}{a}
+\end{array}
+\]
+A choice \emph{fails} exactly when
+\begin{equation}\label{eq:bad}
+                J=1,\qquad P<a-z,\qquad E<\gamma .
+\end{equation}
+
+\begin{theorem}\label{th:two}
+Let \(M\) be the larger of the two counts after subtracting one from
+each failing count. Then \(\opt(W,H;a,b)\le M\).
+Equality holds for
+\[
+                W\ge 20ab(4\min(h,a)+4).
+\]
+On this range an optimal packing has a description of \(O(L)\)
+bits in which verification and access to any one grid take polynomial
+bit time, even when \(h\) and \(a\) are exponential in \(L\).
+\end{theorem}
+
+This is the filling sum left open by the one-tile interval
+in \cite[Section 26]{Uniform}. The proof in
+\cite[Section 21]{Uniform} covers \(2\ell<a\)
+on a more restricted range of widths and side lengths. We need to
+allow columns with no vertical tiles and \(N+2d+1\) horizontal
+tiles when \(2\ell>a\). A count modulo \(a\) distinguishes the
+two parities of the vertical correction in the last line of the test.
+
+\subsection{When a column sample must be full}
+
+Suppose \(M<n_0\) and \(n_0\) tiles fit.
+Take an integral placement. In a column \(x\) let \(u_x\) and
+\(v_x\) be its horizontal and vertical counts and \(j_x=v_x-2\).
+Then
+\begin{equation}\label{eq:slope}
+\begin{array}{c|rrrr}
+ j_x&-2&-1&0&1\\ \hline
+ N-u_x\text{ at least}&-2d-[2\ell>a]&-d&0&d+1
+\end{array}
+\end{equation}
+by the height inequality. Every full column has \(j_x=0\)
+and \(u_x=N\), by reducing that inequality at equality modulo \(a\).
+Every deficient column has at least \(\gamma\) vacancies, by
+the residues of \(H-v_x b\) modulo \(a\).
+
+By the vacancy table of Section~1 modulo \(b\), the loss is either \(rt+bE\)
+or \(cf+bE\), with \(E\) the sum of the nonnegative addends.
+The product selected by this representation gives a maximizing
+choice. Thus \(E<a\) and the loss is the one in the table for
+that choice. In fact \(E<\gamma\), since the choice failed.
+Call the column residues with zero product indicator ordinary,
+so they are the last \(c\) residues in the positive case and
+the first \(r\) in the negative case. We claim their number exceeds \(E\).
+
+In the positive case \(a-s>r+E\), so \(c>E\).
+For the negative case with \(h\le d\), the equation
+\(2s-2c=a+E\) gives \(c<a/2\), hence \(r>E\) since
+\(\gamma\le a/2\). In the last case suppose \(r\le E\).
+Using \(rt-cf=b(r-f)\), the positive excess would be
+\(E+f-r\), at least \(f\ge\gamma\) and less than
+\((a-\ell)+(2\ell-a)=\ell<a\).
+Thus this would be a maximizing positive choice which passed,
+a contradiction.
+
+Now an ordinary column sample with zero column addend exists.
+It has at most \(E<\gamma\) vacancies in total, so all its columns
+are full. Denote its residue by \(z_0\). Each horizontal tile
+meets that sample exactly once. Therefore, writing \(X,Y\) for
+the two orientation counts in horizontal, vertical order,
+\begin{equation}\label{eq:fixed}
+     X=qN\ \text{or}\ (q+1)N\quad\text{according to sign},
+       \qquad Y=2m+C .
+\end{equation}
+
+\subsection{An upper bound by walks}
+
+First consider \(h\le d\). Apply the walk in
+\cite[Section 21]{Uniform} at the full reference sample \(z_0\).
+Here are the details that permit the change of the first slope
+in \eqref{eq:slope}. For \(i\ne z_0\) compare at columns of
+residue \(i\), one between every two consecutive reference
+columns, continuing the reference columns by a virtual one at
+each end. At a real reference column record the number of its
+horizontal tiles still present at the comparison to its right.
+This lies in \([0,N]\), with value zero for a comparison off
+the board. Set the virtual states to \(0,N\), respectively.
+At every comparison on the board, with states \(l,l'\) on
+its two sides, the horizontal count there is \(l+N-l'\).
+Indeed each horizontal tile meets one reference, and the tiles
+from the following reference are exactly those not surviving
+to the next comparison. The virtual states give no tiles.
+
+Omit comparisons off the board. A missing first comparison
+gives first real state \(N\), and a missing last one gives last
+real state zero, by the two walls. For the positive choice the
+first \(r\) samples go from zero to \(N\).
+For the negative choice the last \(c\) samples go from \(N\)
+to zero. Every other walk has equal endpoints in \(\{0,N\}\).
+The steps have \(l'-l=N-u_x\).
+
+Let \(A_i\) count steps with \(j_x=1\), and \(B_i\)
+sum \(-j_x\) over negative values. By summing the column
+losses \(a(N-u_x)-b j_x\) one finds the sample loss is the
+product contribution (\(t,f\) or zero) plus \(b E_i\), where
+\[
+ E_i=
+ \begin{cases}
+ 1-A_i+B_i &(0\to N),\\
+ -2-A_i+B_i &(N\to0),\\
+ -A_i+B_i &(\text{equal endpoints}).
+ \end{cases}
+\]
+Put \(A_i=B_i=E_i=0\) at the reference residue.
+Thus \(E_i\ge0\) and \(\sum E_i=E\), since both \(t,f<b\).
+
+A positive step (\(j_x=1\)) starts at most at \(h-1\) and ends
+at or above \(d+1\). Between successive positive steps the
+cost in \(B_i\) is at least one. At cost one the next positive
+step starts strictly higher, since a single \(-1\) can decrease
+the state by at most \(d\). Separate runs where this cost
+is at least two. Each run has length at most \(h\).
+For \(k>0\) runs the internal cost is at least \(A_i+k-2\).
+An initial state \(N\) costs two more before the first positive
+step, and a final zero costs two more after the last. This uses
+only the cost of a single \(-1\), and allows a \(-2\) to drop
+as far as necessary. Hence \(A_i\le h(E_i+1)\) for \(0\to N\),
+and \(A_i\le h E_i\) otherwise, including empty runs.
+
+In each of the \(a-s\) short column samples modulo \(a\)
+the sum of \(j_x\) is \(C\), since each vertical tile meets
+that sample once. Thus
+\[
+        (a-s)C\le\sum_i A_i\le P .
+\]
+This contradicts failure.
+
+\subsection{The parity correction at the largest height}
+
+Let \(N=2d+1\). Set \(p_x=\lceil j_x/2\rceil\), so that
+\(p_x=1\) for \(v_x=3\), \(p_x=-1\) for \(v_x=0\) and
+\(p_x=0\) otherwise. Equation~\eqref{eq:slope} gives
+\(d j_x+p_x\le N-u_x\). In the last \(a-s\) column samples
+modulo \(a\), the sum of the \(j_x\)'s is \(C\), in the
+first \(s\) it is \(C-2\). Sum ceilings separately within
+each sample. This gives
+\[
+ a\lceil C/2\rceil-s
+     \le\sum_x p_x\le NW-bX-d(aY-2W)
+ =\begin{cases}
+    (d+1)r+dE &(+),\\
+    -c+dE &(-).
+   \end{cases}
+\]
+The last equality uses \eqref{eq:fixed} and the two equations
+for \(aC+E\). For positive failure \(C=1\), a contradiction.
+For negative failure write \(s-c=ia+z\).
+Then \(C=2i+1\), and the display requires \(a-z\le dE\),
+again impossible. This proves the upper bound at all widths.
+
+\subsection{The construction}
+
+It suffices to treat the choice giving \(M\) after the corrections.
+For a negative choice with \(h=d+1\), first remove a rectangle of
+width \(Z=2x-c\), where \(x\) is the first positive multiple of
+\(b\) with \(x\equiv c\bmod a\). Thus \(c\le b\le x\le ab\).
+In this rectangle put two horizontal grids of width \(x\)
+and height \(Na\) at bottom left and top right. Put two vertical
+grids of width \(x-c\) and height \(2b\) at the other corners.
+These fit because \(Na<2b\). The loss is \(cf\).
+The remaining width \(W-Z\) is divisible by \(b\) and has
+residue \(z\) modulo \(a\). Thus we now have the positive case
+at remainder zero with the same \(E\), using \(J\) as the
+correction. Indeed \(2z=aJ+E\), and the desired total loss
+is still \(cf+bE\) before a possible subtraction of one tile.
+
+Use \(W,q,r,c,m,s\) temporarily for the remaining board (unchanged
+if no rectangle was removed). The positive case now has
+\(aJ+E=2s+r\), the remaining negative case has
+\(aJ+E=2s-2c,\ h\le d\). In both cases \(z=s\).
+Start with \(N\) horizontal rows of height \(a\) and two
+vertical bands of height \(b\), with phases zero.
+A move shifts a consecutive group of horizontal rows in
+one phase by a signed integer \(\delta\), \(|\delta|\le b\).
+It requires at least \(d+1\) rows for positive shift and
+at most \(d\) for negative shift. The opposite change is
+divided among the vertical bands without splitting the sign.
+In units of horizontal displacement, call the signed amount
+assigned to band \(j\) over all moves \(D_j\).
+A band so shifted finishes with \(m+\lfloor(s+D_j)/a\rfloor\)
+tiles. If the total positive and negative magnitudes are \(P',Q'\),
+an integer vertical correction \(C'\) is attainable or exceeded if
+\begin{equation}\label{eq:assign}
+       aC'\le2s+P'-Q',\qquad (a-s)C'\le P'.
+\end{equation}
+In fact first ask for corrections \(C_1,C_2\) with sum \(C'\),
+taking \(C',0\) when \(C'\le1\) and \(C'-1,1\) otherwise.
+The required signed amounts \(aC_j-s\) have positive parts
+summing to \(\max(0,aC'-2s,(a-s)C')\).
+Increase their sum to \(P'-Q'\) by reducing negative magnitudes
+first, then adding any remainder to the first amount.
+The positive parts still fit and so do the negative parts.
+Assign surplus in both signs to the first band as a cancelling
+pair. Intersect the intervals of successive moves of each sign
+with the two consecutive intervals of these allocated lengths.
+
+Here are the moves, in units of rows from index zero.
+For \(w\le h,\ w\ge1\), an open walk of amplitude \(u\in[0,b]\)
+advances all \(N\) rows by \(u\). For \(i=0,\ldots,w-1\)
+advance \([i,i+d+1)\) by \(u\) and return \([i+1,i+d+1)\)
+by \(-u\), except in the last step where the advance runs to
+\(N\) and there is no return. This is possible because the
+first \(i\) rows have advanced at the beginning of step \(i\)
+and the suffix has phase zero. For \(1\le v\le\min(h,d)\)
+a closed walk uses \(v\) steps with the last advance ending
+at \(d+v\). Finally return \([d,d+v)\) and \([0,d)\)
+separately by \(-u\). This restores every horizontal row,
+and the net sum of the group shifts is \(-u\).
+
+Take the following basic moves.
+\begin{enumerate}
+\item In the positive case use the open walk with amplitude
+\(r\). This gives \(qN\) horizontal tiles.
+\item In the negative case advance \([0,d)\) and \([d,N)\)
+separately by \(-c\). This gives \((q+1)N\) horizontal tiles.
+\end{enumerate}
+These counts follow by subtracting the net shift from \(W\)
+on each horizontal row. Prepend a closed walk of amplitude \(E\),
+omitting it if \(E=0\). Use \(w=\min(h,a)\),
+\(v=\min(h,d,a)\) when the respective walks occur.
+For \(r=0\) take \(w=1\), since the open walk then has zero amplitude.
+The first inequality of \eqref{eq:assign} holds with equality
+for \(C'=J\). If \(J\le0\) or \(J\ge2\), the second follows.
+When \(J=1\), the second holds if \(P\ge a-z\). Indeed the
+positive sum is \(wr+vE\) or \(vE\). Truncating a coefficient
+at \(a\) cannot spoil an inequality with right hand side at
+most \(a\).
+
+Suppose then \(J=1,\ P<a-s\). Discard the closed walk.
+The basic moves alone have net group shift \(r\) or \(-2c\).
+Where applicable, make one of the following changes.
+\begin{enumerate}
+\item If \(E\ge\ell\), start by moving \(d\) rows by
+\(-b\). This restores their phase and gains \(d\) horizontal
+tiles. Request \(C'=1-d\le0\). The first inequality of
+\eqref{eq:assign} has slack \(E-\ell\).
+\item If \(E\ge a-\ell\), start by moving \(d+1\) rows by
+\(b\), losing \(d+1\) horizontal tiles. Request \(C'=d+2\).
+The first inequality has slack \(E-(a-\ell)\).
+\item If \(2\ell>a\) and \(E\ge 2\ell-a\), first put a
+single column of \(N+2d+1\) horizontal tiles in width \(b\).
+This costs \(b(2\ell-a)\). On the remaining width the
+remainders modulo \(b\) are unchanged. Replace \(s\) by
+\(s'=\res{s-\ell}a\). Take \(E'=E-(2\ell-a)\).
+The new correction from the same choice is
+\(C'=2[s<\ell]\), by subtracting \(2\ell\) in the equation
+\(a+E=2s+r\) or \(a+E=2s-2c\) before reducing the residue.
+The first inequality now has slack \(E'\).
+\end{enumerate}
+In each case the second inequality follows since the correction
+is outside \(\{1\}\). These alternatives cover \(E\ge\gamma\).
+For the failed test instead take the second move at \(C'=d+1\),
+where the slack is \(E+\ell\), losing just one tile from the
+requested count. In these alternatives only one step of the
+open walk is needed. This proves the counts.
+
+\subsection{The width budget and verification}
+
+For clarity we describe the implementation of a move,
+following \cite[Section 21]{Uniform}. Maintain the two vertical
+bands above the ordered horizontal rows. Except for the group
+being moved, the horizontal list is a prefix and suffix, each
+uniform in phase, allowing empty parts. Pass the suffix up through
+both vertical bands with zero shift, then pass the group upwards
+with the specified shifts and return it with zero shifts.
+Return the suffix last. In an upward exchange of signed amount
+\(\delta\), finish the horizontal and vertical runs respectively at
+\[
+                 x+\max(0,-\delta),\qquad x+\max(0,\delta).
+\]
+Resume at these same abscissas in the opposite order, swapping
+the bands. The two overlapping vertical pieces for \(\delta>0\)
+or the two horizontal pieces for \(\delta<0\) are disjoint in
+height by the group size condition. Downward moves require only
+a common cut. The phases of the two runs specify \(x\) modulo
+\(a,b\). Empty suffixes can be included formally as zero heights.
+
+Each move uses width \(20ab\). For move \(i\) reserve eight
+successive intervals of length \(2ab\) starting at
+\((20i+2)ab\). Choose \(x\) in the first \(ab\) integers of
+the appropriate interval by the Chinese remainder theorem.
+At the boundary of successive moves start each straight run
+at the boundary plus its least phase residue. At the last
+boundary extend as far as possible within the wall.
+The starts and ends so chosen are ordered, including at a change
+in group size, because all displacements are at most \(b\)
+in magnitude and there is room at both ends of the schedule.
+The number of moves is at most \(4\min(h,a)+2\). The initial
+rectangle and single column together use at most \(2ab+b\).
+Thus one spare width of \(20ab\) remains after reserving
+all moves, as required for the final runs.
+
+The verifier normalizes and compacts, tests the hypotheses and
+both choices, and checks the claimed count and choice by these
+formulas. A choice attaining a surplus is allowed. Soundness
+uses the constructed packing and completeness the upper bound.
+For direct access, each move has one run of the prefix,
+at most five runs each of the group, suffix and two vertical
+bands, hence at most 21 slots. There are at most five further
+slots before the timetable. A move index in a walk gives its
+group and the two totals already moved in each sign by division
+by two, using \(i\) advances and returns before step \(i\).
+The interval allocation gives each band phase from these totals.
+All cuts in a move are then obtained by a bounded number of
+modular computations, and empty slots can be identified.
+The number of stored integers is bounded, each of \(O(L)\) bits.
+This completes the proof of Theorem~\ref{th:two}.
+\section{A joint test for both orientation counts}\label{sec:peaks}
+
+In this section \(W,H\ge b>a\). Choose
+\((m,e)=(b,a)\) or \((a,b)\). Use columns and rows indexed
+from zero. In an integral packing call the total number of tiles
+of width \(m\) by \(X_m\), and put \(Y_m=n-X_m\).
+The variables \(X_b=X\) and \(X_a=Y\) of the test are nonnegative
+integers with \(X+Y=n\). They must work in all the inequalities
+simultaneously, with \(Y_b=Y\) and \(Y_a=X\).
+
+For \(z=0,1\) define
+\begin{align*}
+  Q_z&=\fl{W/m}+z, & S_z&=\fl{H/m}+z,\\
+  c_1&=\res{W}m,&d_1&=\res{H}m,\\
+  c_0&=m-c_1,&d_0&=m-d_1 .
+\end{align*}
+A column sample modulo \(m\) consists of every column of a
+specified residue. There are \(c_z\) such samples of size
+\(Q_z\). Similarly \(d_z\) row samples have size \(S_z\).
+For each modulus use nonnegative integer unknowns
+\(U_0,U_1,V_0,V_1\). They represent maxima over the samples
+of each size. Set the maximum for an absent size to zero and
+omit the constraints for that size. In particular the intersection
+inequality below requires both sizes to occur.
+
+For a wall length \(Z\), let \(\mathcal P(Z;e,m)\) be the convex hull
+of all \((u,v)\in\N^2\) with \(eu+mv\le Z\).
+The constraints for this modulus are
+\begin{align}
+ eY_m&\le c_0 U_0+c_1 U_1,&
+ eX_m&\le d_0 V_0+d_1 V_1,\label{eq:peakcount}\\
+ (X_m,U_i)&\in Q_i\,\mathcal P(H;e,m),&
+ (Y_m,V_j)&\in S_j\,\mathcal P(W;e,m),\label{eq:peakshape}\\
+ U_i+V_j&\le Q_i S_j .\label{eq:peakcross}
+\end{align}
+
+\begin{theorem}\label{th:peaks}
+A packing of \(n\) tiles implies feasibility of
+\eqref{eq:peakcount}--\eqref{eq:peakcross} at both moduli with
+the same \(X,Y\). The test for feasibility takes polynomial bit
+time.
+\end{theorem}
+
+\begin{proof}
+Take \(U_i\) to be the greatest number of incidences of tiles
+of width \(e\) with a column sample of size \(Q_i\). An incidence
+uses a single tile and one of its columns. Take \(V_j\) similarly
+for tiles of height \(e\) on row samples. Each such tile has
+\(e\) incidences across the respective samples. This gives
+\eqref{eq:peakcount}. On a maximizing column sample, count
+the two types of tiles on each column there. A tile of width
+\(m\) occurs once. Each column gives an integral point of
+\(\mathcal P(H;e,m)\). Summing the points proves the first part
+of \eqref{eq:peakshape}, and the row proof is identical with
+the roles reversed. A maximizing column sample and a maximizing
+row sample intersect in \(Q_i S_j\) cells. Each of the indicated
+incidences accounts for one cell, because the other side of
+the tile has length \(m\). Distinct incidences use distinct
+cells, even between the two lists since they concern different
+orientations. This proves \eqref{eq:peakcross}.
+
+The upper boundary of the hull at a wall of length \(Z\) uses
+\((u,\lfloor(Z-eu)/m\rfloor)\), \(0\le u\le\lfloor Z/e\rfloor\).
+The Euclidean algorithm of \cite[Lemma 22.2]{Uniform} computes
+its vertices in time polynomial in the bit length. The
+remaining boundaries are supplied by the axes and the upper
+bound on \(u\). Thus each inclusion has a polynomial list of
+linear inequalities with polynomial-bit coefficients.
+There are at most ten integer variables. Apply Lenstra's
+theorem \cite{Lenstra}.
+\end{proof}
+
+\subsection{Checking one orientation count}
+
+Here is a direct way to check a given split. For each occurring
+size, let \(A_i,B_j\) be the largest integer second coordinates
+at the first coordinates in \eqref{eq:peakshape}, rejecting if
+no such coordinate exists. The upper boundary gives these by
+rounding down. The ranges begin at zero.
+When both high sizes exist, try two choices of sign. Use
+\(+\) alone if one is absent. In the positive choice, the low
+sizes are ordinary and the high ones special. In the negative
+choice, interchange the roles. Call the ordinary sizes \(Q,S\),
+put \(\sigma=1,-1\) respectively and write \(p_i,t_j\)
+for the special indicators, so \(Q_i=Q+\sigma p_i\),
+\(S_j=S+\sigma t_j\).
+
+For at least one choice, if \eqref{eq:peakcross} holds, then
+\[
+ U_i+V_j\le Q S+\sigma S p_i+\sigma Q t_j
+\]
+for all occurring pairs. Indeed the sum of the two diagonal
+slacks exceeds that of the two off-diagonal slacks by one,
+so some diagonal slack is positive and we may take its pair
+to be special. If a high size is absent there is no
+high--high constraint. Conversely these tightened bounds
+clearly suffice. They are equivalent to the existence of an
+integer \(u\) with
+\[
+ U_i\le u+\sigma S p_i,\qquad
+ V_j\le QS-u+\sigma Q t_j .
+\]
+To see necessity take \(u=\max_i(U_i-\sigma S p_i)\).
+In particular \(0\le u\le QS\) from the ordinary sizes.
+
+Thus the least \(u\ge0\) needed on the column side is given by
+\begin{equation}\label{eq:split}
+ \sum_i c_i\min(A_i,u+\sigma S p_i)\ge eY_m,
+ \qquad u+\sigma S p_i\ge0 .
+\end{equation}
+Use only occurring indices. The first test expands to at most
+four linear inequalities by choosing one argument in each
+minimum. Find the least value required of \(QS-u\) similarly
+on the row side. Their sum must be at most \(QS\), which
+also suffices.
+This test is repeated for the other modulus. It avoids
+enumerating possible sample totals.
+
+\subsection{An exact example and a limit of the test}
+
+\begin{proposition}\label{prop:forty}
+For every integer \(j\ge0\),
+\[
+             \opt(105+84j,45;7,12)=55+45j .
+\]
+\end{proposition}
+\begin{proof}
+For \(W=105+84j\) the bar bounds after rounding would allow
+\(n=56+45j\), with loss 21. Suppose \(X+Y=n\) in the test.
+Write \(U_1,U_0\) for the two column variables modulo \(12\)
+and \(T\) for the low column variable modulo \(7\).
+The supports \(2u+3v\le12,\ u+2v\le7\) for \(7u+12v\le45\)
+follow by trying \(v=0,1,2,3\). Thus
+\begin{align*}
+  2X+3U_1&\le12(9+7j),&
+  2X+3U_0&\le12(8+7j),\\
+  X+2U_1&\le7(9+7j),&
+  7Y&\le9U_1+3U_0,\\
+  3Y+2T&\le12(15+12j),&
+  12X&\le7T.
+\end{align*}
+Using the first two bounds on the right of \(7Y\le9U_1+3U_0\)
+gives \(Y\ge28+24j\). Using instead the third bound for
+\(U_1\) gives \(Y\le31+24j\).
+Subtract \(21j,24j,14j,14j,36j\) from \(X,Y,U_1,U_0,T\),
+respectively. The resulting inequalities have \(j=0\).
+For \(Y=28,30,31\), the maximum allowed values of
+\(9U_1+3U_0\) are respectively \(192,204,216\),
+all less than \(7Y\). For \(Y=29\) one needs \(T\ge47\)
+and \(T\le46\). Hence no split works.
+
+For \(j=0\), put vertical grids of width \(56,42\) and height
+\(24\) in the lower left and upper right corners of the board.
+Use horizontal grids of width \(48,60\) and height \(21\) in
+the lower right and upper left. These give \(16+12+12+15=55\)
+tiles, as in Figure~\ref{fig:forty}. Extend by a tiled strip
+of width \(84j\) in two grids of heights \(21,24\).
+\end{proof}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=.113cm,y=.113cm,line width=.35pt]
+\foreach \x/\y/\w/\h/\n/\m in
+  {0/0/7/12/8/2,57/0/12/7/4/3,63/21/7/12/6/2,0/24/12/7/5/3}{
+  \ifnum\w=7\def\shadeval{23}\else\def\shadeval{6}\fi
+  \fill[black!\shadeval] (\x,\y) rectangle ++({\w*\n},{\h*\m});
+  \foreach \i in {1,...,\n}{
+    \foreach \j in {1,...,\m}{
+      \draw ({\x+(\i-1)*\w},{\y+(\j-1)*\h}) rectangle ++(\w,\h);
+    }
+  }
+}
+\draw[line width=.65pt] (0,0) rectangle (105,45);
+\node at (52.5,-4.5) {\(105\)};
+\node[left] at (-1,22.5) {\(45\)};
+\end{tikzpicture}
+\caption{Four grids on the initial board of Proposition~\ref{prop:forty}.
+The vacant strips have areas \(21,21,63\), in order from bottom to top.}
+\label{fig:forty}
+\end{figure}
+
+For a limit of the method take \((W,H,a,b)=(49512,124,5,11)\)
+and \(n=111627\). This count would leave just three cells empty.
+It is impossible by \cite[Proposition 3.4]{Sharp}. Nevertheless
+\(X=22560,\ Y=89067\) pass. Substitution in the test uses
+\[
+\begin{array}{c|rr|rr}
+ m& U_0&U_1&V_0&V_1\\ \hline
+ 11 &40484&40495&9027&13528\\
+  5 &49622&49647&188025&197928
+\end{array}
+\]
+Thus the test does not imply the existence of a packing.
+
+\section{Verification and unresolved cases}
+
+For example let \(a=6,\ b=11,\ H=40,\ W=15890\).
+Here \(d=1,\ h=2,\ s=2,\ c=5\). The negative choice gives
+\(9630\) with \(C=-1,\ z=3,\ J=1,\ E=0\). It fails, and the
+positive choice gives at most \(9629\). Thus the optimum is
+\(9629\). Checking only whether \(C=1\) would miss this case.
+
+The accompanying Lean development derives the simultaneous sample
+inequalities from real packings, in the form of bounds for every
+nonnegative integral supporting inequality. It also proves the
+equivalence in Proposition~\ref{prop:forty} and its extension under
+normalization. The Euclidean hull computation, running times,
+Theorem~\ref{th:two} and the programs are outside these formal
+statements. The program for the test in Section~\ref{sec:peaks}
+first restricts \(X\) by linear inequalities and then uses
+\eqref{eq:split} on individual counts. By default it can leave
+a long interval untested. The polynomial running time for the
+full test in Theorem~\ref{th:peaks} uses fixed-dimensional
+integer programming.
+
+Even for the two-band height the timetable may require more width
+than is available on shorter boards. The one-tile interval of
+\cite[Section 26]{Uniform} can then still leave a decision.
+Completeness of polynomial-bit certificates on arbitrary boards
+remains open.
+
+\begin{thebibliography}{99}
+
+\bibitem{Uniform}
+N. Abdul-Hadi, \emph{Uniform waste bounds and short certificates
+for pallet loading}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/22030854bae714df2a158cfdafd19fa2a908d1b3/problems/14-pallet-loading/pallet.tex}{revision \texttt{2203085}}.
+
+\bibitem{Basis}
+N. Abdul-Hadi, \emph{A finite basis for pallet loading with
+one tile side fixed}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/22030854bae714df2a158cfdafd19fa2a908d1b3/problems/14-pallet-loading/fixed-side.tex}{revision \texttt{2203085}}.
+
+\bibitem{Three}
+N. Abdul-Hadi, \emph{Pallet loading with tiles of short side
+three}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/22030854bae714df2a158cfdafd19fa2a908d1b3/problems/14-pallet-loading/short-three.tex}{revision \texttt{2203085}}.
+
+\bibitem{Sharp}
+N. Abdul-Hadi, \emph{A sharp height threshold for pallet loading on
+long strips}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/22030854bae714df2a158cfdafd19fa2a908d1b3/problems/14-pallet-loading/long-strips.tex}{revision \texttt{2203085}}.
+
+\bibitem{Barnes}
+F.~W. Barnes, \emph{Packing the maximum number of \(m\times n\) tiles in
+a large \(p\times q\) rectangle}, Discrete Math. \textbf{26} (1979),
+93--100. \href{https://doi.org/10.1016/0012-365X(79)90115-8}{doi:10.1016/0012-365X(79)90115-8}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 20 December 2026.
+
+\bibitem{Lenstra}
+H.~W. Lenstra, Jr., \emph{Integer programming with a fixed number of
+variables}, Math. Oper. Res. \textbf{8} (1983), 538--548.
+\href{https://doi.org/10.1287/moor.8.4.538}{doi:10.1287/moor.8.4.538}.
+
+\bibitem{LA}
+A.~N. Letchford and A. Amaral, \emph{Analysis of upper bounds for the
+Pallet Loading Problem}, European J. Oper. Res. \textbf{132} (2001),
+582--593.
+\href{https://doi.org/10.1016/S0377-2217(00)00163-6}{doi:10.1016/S0377-2217(00)00163-6}.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the pallet
+loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{MD}
+G.~H.~A. Martins and R.~F. Dell, \emph{Solving the pallet loading problem},
+European J. Oper. Res. \textbf{184} (2008), 429--440.
+\href{https://doi.org/10.1016/j.ejor.2006.11.012}{doi:10.1016/j.ejor.2006.11.012}.
+
+\bibitem{Nelissen}
+J. Neli{\ss}en, \emph{How to use structural constraints to compute an
+upper bound for the pallet loading problem}, European J. Oper. Res.
+\textbf{84} (1995), 662--680.
+\href{https://doi.org/10.1016/0377-2217(95)00030-T}{doi:10.1016/0377-2217(95)00030-T}.
+
+\end{thebibliography}
+\end{document}
