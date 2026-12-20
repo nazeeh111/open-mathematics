@@ -91,6 +91,16 @@ python3 -IB audit/table_examples.py
 python3 -IB audit/partition.py --biased --checkpoint biased.state
 ```
 
+### Four phases under test
+
+The [four-phase plan](mixture-plan.json) keeps every instruction of [Theorem 13.1](biased.tex). Its threshold is $3.258852129545237$. The integer test and the separate polynomial calculation agree on all 800 gains and 88 balances. The [90 decreases](mixture-cuts.json) include adjustments in two rare types. In each case the available class is checked explicitly. The current [paper](main.pdf) gives the two-phase result. The four-phase data are a numerical checkpoint pending the separate direct traversal and written proof.
+
+```sh
+python3 -IB matching/partition.py --mixture --derive
+python3 -IB audit/multiplicity.py --mixture
+python3 -IB audit/partition.py --mixture --checkpoint mixture.state
+```
+
 ### Comparing all ten split-pool plans
 
 Use Python 3.11 or later from the parent problem directory or the extracted `anc` directory. These commands require no network or numerical optimizer.

@@ -268,12 +268,12 @@ def candidates(raw, c):
     return used
 
 
-def propose(raw, initial_data):
+def propose(raw, initial_data, scale=10**12):
     """Find short positive sums of available columns equal to signed unit vectors."""
     Z, c, B, A = initial_data
     viable = {}
     for (s, w), n in candidates(raw, c).items():
-        if n*10**12 <= Z:
+        if n*scale <= Z:
             continue
         delta = Counter(s)
         delta.subtract(w)
@@ -362,6 +362,7 @@ def main():
     choice.add_argument("--augmented", action="store_true", help="use the revised products and common bit")
     choice.add_argument("--recombined", action="store_true", help="use the recombined product codes")
     choice.add_argument("--biased", action="store_true", help="use the fitted phase weight and expanded menus")
+    choice.add_argument("--mixture", action="store_true", help="use four phases on the expanded menus")
     choice.add_argument("--trial", type=Path, help="test a search plan directly, without saving files")
     args = parser.parse_args()
     stem = "consolidated" if args.consolidated else "partition"
@@ -382,6 +383,8 @@ def main():
         stem, previous = "recombined", "augmented"
     if args.biased:
         stem, previous = "biased", "recombined"
+    if args.mixture:
+        stem, previous = "mixture", "biased"
     if args.trial:
         assert not args.generate
         previous = "shared"
@@ -389,17 +392,20 @@ def main():
     plan = json.loads(path.read_bytes())
     print("plan SHA-256", sha256(path.read_bytes()).hexdigest(), flush=True)
     if not args.trial:
-        assert ("phases" in plan) == (args.phased or args.augmented or args.recombined or args.biased)
+        assert ("phases" in plan) == (args.phased or args.augmented or args.recombined or args.biased or args.mixture)
     doc = b.inputs()
     raw = combined(plan, geometry(plan, doc, b.prepare(doc, True)))
     corrections = ROOT/(stem+"-cuts.json")
     totals = ROOT/(stem+"-totals.json")
+    # Small pools can be much rarer than the old candidate filter.
+    # This filter affects discovery only. verify checks all actual budgets.
+    scale = 10**14 if args.mixture or (args.trial and len(plan.get("phases", [])) > 2) else 10**12
     if args.generate or args.trial:
-        cuts = propose(raw, initial(plan, raw))
+        cuts = propose(raw, initial(plan, raw), scale)
     else:
         cuts = json.loads(corrections.read_bytes())
         if args.derive:
-            assert cuts == propose(raw, initial(plan, raw))
+            assert cuts == propose(raw, initial(plan, raw), scale)
     proof = verify(plan, raw, cuts, previous)
     if args.trial:
         print("PASS trial", proof["threshold"], "cuts", len(cuts), flush=True)

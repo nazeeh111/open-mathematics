@@ -98,12 +98,17 @@ CASES["biased"] = dict(CASES["recombined"], prior="recombined", units=3258852129
                        least=(104386731676754496824231, (3, 6)))
 
 
+CASES["mixture"] = dict(CASES["biased"], prior="biased", units=3258852129545237,
+                        phases=4, rows=800, count=39837111,
+                        least=(116749991390117148889256, (3, 6)))
+
+
 def physical_projection(plan, case):
     prior = p.load("matching/offers-plan")
     for key in ("closed", "atoms", "private", "order", "couplings", "quartets", "refinement"):
-        if key == "refinement" and case["prior"] in ("phased","augmented","recombined"):
+        if key == "refinement" and case["prior"] in ("phased","augmented","recombined","biased"):
             assert plan[key] == p.base[key]
-        elif key == "couplings" and case["prior"] in ("refit","reroute","refined","shared","phased","augmented","recombined"):
+        elif key == "couplings" and case["prior"] in ("refit","reroute","refined","shared","phased","augmented","recombined","biased"):
             expected = prior[key].copy()
             assert expected[43]["query"] == [2,1,49,7,9]
             expected[43] = dict(expected[43],query=[1,0,7,9,1,39])
@@ -429,6 +434,7 @@ def main():
     choice.add_argument("--augmented", action="store_true", help="change the nonprivate product codes")
     choice.add_argument("--recombined", action="store_true", help="use the recombined product codes")
     choice.add_argument("--biased", action="store_true", help="check the expanded menus and unequal phases")
+    choice.add_argument("--mixture", action="store_true", help="check four conditional menus at each address")
     args = parser.parse_args()
     stem = "shared" if args.shared else "refined" if args.refined else "reroute" if args.reroute else "refit" if args.refit else "consolidated" if args.consolidated else "partition"
     if args.phased:
@@ -439,7 +445,9 @@ def main():
         stem = "recombined"
     if args.biased:
         stem = "biased"
-    initialize("recombined" if args.biased else stem)
+    if args.mixture:
+        stem = "mixture"
+    initialize("recombined" if stem in ("mixture", "biased") else stem)
     plan = p.load("matching/"+stem+"-plan")
     cuts = p.load("matching/"+stem+"-cuts")
     if args.biased:
@@ -447,6 +455,12 @@ def main():
         assert plan.keys() == previous.keys()
         assert {k for k in plan if plan[k]!=previous[k]} == {"policies","x","u","numerator","phases"}
         assert [n for n,_ in plan["phases"]] == [510355184922410,489644815077590]
+    if args.mixture:
+        previous = p.load("matching/biased-plan")
+        assert plan.keys() == previous.keys()
+        assert {k for k in plan if plan[k]!=previous[k]} == {"x","u","numerator","phases"}
+        assert [n for n,_ in plan["phases"]] == [331730466397045,178625356372334,
+                                               200669880905659,288974296324962]
     rows, total, reduced = direct(plan, cuts, CASES[stem], args.checkpoint)
     z = verify(plan, rows, total, reduced, stem)
     parameters(plan["numerator"], z, total, CASES[stem])

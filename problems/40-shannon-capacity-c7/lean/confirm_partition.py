@@ -33,6 +33,7 @@ def earlier():
 
 
 CASES = {
+    "mixture": (44, 800, 3258852129545237, "biased", 3258852129544913),
     "biased": (44, 790, 3258852129544913, "recombined", 3258852129543642),
     "recombined": (44, 701, 3258852129543642, "augmented", 3258852129259142),
     "augmented": (44, 701, 3258852129259142, "phased", 3258852128230299),
@@ -325,6 +326,9 @@ def main():
     )
     case.add_argument(
         "--refined", action="store_true", help="check the 44-pool certificate"
+    )
+    case.add_argument(
+        "--mixture", action="store_true", help="check the four-phase schedule"
     )
     case.add_argument(
         "--biased", action="store_true", help="check the unequal-phase schedule"

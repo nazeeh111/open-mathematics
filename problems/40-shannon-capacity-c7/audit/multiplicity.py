@@ -21,6 +21,24 @@ if not __debug__:
 # Expected results are pinned independently of each totals file.
 wide35 = [1, 2, 4, 4, 4, 4, 10, 11, 12, 12, 13, 14, 14, 15, 15, 15, 15]
 CASES = {
+    "mixture": dict(
+        prior="biased", cut=3258852129545237, delta=324,
+        split=wide35 + [1, 1, 5, 6, 8, 9, 10, 11, 11],
+        supply=(51, 76), requests=(63, 126), physical=(103, 429),
+        left=[552, 506, 370, 506, 370], right=[430, 343, 263, 343, 259],
+        product=[
+            (1089, 2084), (1018, 1582), (701, 1852), (1018, 2322), (1009, 1852),
+            (1181, 1551), (1106, 1114), (715, 1351), (1106, 1678), (1046, 1351),
+            (1714, 1985), (1623, 1346), (1124, 1769), (1623, 2026), (1768, 1769),
+            (1146, 2017), (1075, 1462), (667, 1793), (1075, 2200), (944, 1793),
+        ],
+        rows=800, total=39837111, repetitions=1918092,
+        errors=(88, 84), margin=1832612318748, mistakes=(24, 78, 493), residues=(350343799, 741739541),
+        changes={(1, 0): 77, (2, 0): 7, (1, 2): 4, (0, 2): 1, (0, 1): 1},
+        bits=(1009, 4429, 5438), floor=(116749991390117148889256, (3, 6)),
+        norm="27caa3cc409fb9ced0c554da09562fc08282a6c9207b78221e653d3791e97cab",
+        table="215bdb2802822f27422eeed4b717ba7a159d56d3f641ba763b5be1c52cca7548",
+    ),
     "biased": dict(
         prior="recombined", cut=3258852129544913, delta=1271,
         split=wide35 + [1, 1, 5, 6, 8, 9, 10, 11, 11],
@@ -300,8 +318,9 @@ for flag in CASES:
             dest="variant",
             help="check the " + flag + " plan",
         )
-args = parser.parse_args()
-stem = args.variant or "partition"
+parser.add_argument("--rows", type=Path, help="write the independently derived retained table to a new file")
+cli = parser.parse_args()
+stem = cli.variant or "partition"
 CHECK = CASES[stem]
 prior = CHECK["prior"]
 base = Path(__file__).resolve().parents[1]
@@ -319,7 +338,7 @@ def read(stem):
 p = read(stem + "-plan")
 o = read(prior + "-plan")
 D, T, G, PROB = 10**30, p["numerator"], 10**45, 10**42
-unit = 10**15 if stem in ("phased", "augmented", "recombined", "biased") else 10**16
+unit = 10**15 if stem in ("phased", "augmented", "recombined", "biased", "mixture") else 10**16
 assert T == CHECK["cut"] * unit
 assert T - o["numerator"] == CHECK["delta"] * unit
 assert all(o[k] == p[k] for k in ["order", "private", "closed", "quartets", "atoms"])
@@ -355,8 +374,13 @@ assert p["quartets"] == 2
 q = 18 + len(p["split"])
 for k in ("u", "x"):
     assert len(p[k]) == 2 * q and all(type(t) is int and t > 0 for t in p[k])
-if stem in ("phased", "augmented", "recombined", "biased"):
-    if stem == "biased":
+if stem in ("phased", "augmented", "recombined", "biased", "mixture"):
+    if stem == "mixture":
+        assert p.keys() == o.keys()
+        assert {k for k in p if p[k] != o[k]} == {"phases","x","u","numerator"}
+        assert [n for n, row in p["phases"]] == [331730466397045,178625356372334,
+                                                 200669880905659,288974296324962]
+    elif stem == "biased":
         assert p.keys() == o.keys()
         assert {k for k in p if p[k] != o[k]} == {"policies","phases","x","u","numerator"}
         changes = []
@@ -1078,18 +1102,18 @@ def collapse(table, numerator=1, denominator=1):
 
 
 def combine_halves():
-    if stem not in ("phased", "augmented", "recombined", "biased"):
+    if stem not in ("phased", "augmented", "recombined", "biased", "mixture"):
         assert "phases" not in p
         return [(collapse(left_table[i]), collapse(right_table[j])) for i, j in links]
 
-    assert len(p["phases"]) == 2
+    assert len(p["phases"]) == (4 if stem == "mixture" else 2)
     # The grouped requests do not change. Build ordinary instructions again
     # from each conditional probability vector and the previously tested support.
     fixed_calls = {z: a for z, a in requests.items() if z[0] >= len(policy)}
     halves = []
     denominator = sum(n for n, _ in p["phases"])
     for n, rows0 in p["phases"]:
-        assert type(n) is int and (n > 0 if stem == "biased" else n == 1)
+        assert type(n) is int and (n > 0 if stem in ("biased", "mixture") else n == 1)
         supplies.clear()
         requests.clear()
         requests.update(fixed_calls)
@@ -1108,7 +1132,7 @@ def combine_halves():
                         supplies[g, role].append((w0 * (G // PROB), 2 * (k - 1) + role))
                 else:
                     parse_call(g, w0, (j,), tuple(seq))
-        assert idx == len(rows0) == (48 if stem == "biased" else 41)
+        assert idx == len(rows0) == (48 if stem in ("biased", "mixture") else 41)
         for i, j in links:
             halves.append((collapse(left_table[i]), collapse(right_table[j], n, denominator)))
     return halves
@@ -1266,13 +1290,15 @@ S, U = usage()
 assert S == U and len(S) == 2 * q and min(S) > 0
 removed = sum(cuts.values())
 Z0 = sum(supply_mass.values())
+if stem == "mixture":
+    assert (10**24 * removed) // Z0 == 578497549
 if stem == "biased":
     assert (10**24 * removed) // Z0 == 1291109300
 if stem == "recombined":
     assert (10**24 * removed) // Z0 == 1471046978
 assert (
     removed * (10**16 if stem == "consolidated" else 10**15)
-    < (22 if stem == "augmented" else 17 if stem == "phased" else 2 if stem in ("consolidated", "partition", "recombined", "biased") else 1) * Z0
+    < (22 if stem == "augmented" else 17 if stem == "phased" else 2 if stem in ("consolidated", "partition", "recombined", "biased", "mixture") else 1) * Z0
 )
 assert min(max_cut[k] // m for k, m in cuts.items()) == CHECK["margin"]
 Y = math.lcm(*C.values())
@@ -1380,11 +1406,12 @@ assert duplicate_roles and any(wrong[i] != c for i, c in enumerate(S))
 assert min(merge)[0] < 0 and any(
     gain(sig, unique=True) != g for g, sig in scores if len(set(sig)) < len(sig)
 )
-assert (
+mistakes = (
     len(duplicate_roles),
     sum(wrong[i] != c for i, c in enumerate(S)),
     sum(m < 10**23 for m, s in merge),
-) == CHECK["mistakes"]
+)
+assert mistakes == CHECK["mistakes"]
 if stem == "consolidated":
     assert min(dedup) == (9568092636609450563796551, (47, 19))
 elif stem == "partition":
@@ -1605,4 +1632,7 @@ print(
     "partial specified lengths",
     [length - w.count(None) for w in example],
 )
+if cli.rows:
+    with cli.rows.open("xb") as stream:
+        stream.write(serial)
 print("PASS independent multiplicity and finite tests", stem)
