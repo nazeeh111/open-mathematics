@@ -4,13 +4,23 @@
 
 [Length-164 paper](length164/golay164.pdf) · [LaTeX](length164/golay164.tex) · [arXiv package](length164/golay164-arxiv.zip) · [Certificates and Lean scope](length164/reproduction.md) · [Earlier exclusions at 106, 116, 122, 130, 136, 146 and 148](paper.pdf) · [Portfolio entry](https://nazeeh111.github.io/research/golay-lengths/)
 
+## Finite descent and the three-exception classification
+
+[Consolidated preprint](descent/descent.pdf) · [LaTeX](descent/descent.tex) · [Source package](descent/descent-arxiv.zip) · [Exact tests, internal review and Lean scope](descent/) · [Source and replay record](status-2026-12-20.md)
+
+Call a normalized rotation parameter **exceptional** if it lies outside $0,\pm1$. For exactly $e$ exceptions with $0\le e\le3$, all denominators are powers of two and the lengths are precisely $2^j10^e$ for nonnegative $j$. The paper proves the case $e=3$ using reflection at an odd prime and the matching at two.
+
+For any $e>0$, a length greater than $2^{10e-4}$ gives two smaller binary Golay lengths whose product is the original length. The same signed exceptional list occurs in order at a length of the same odd part at most $2^{(10e-4)^2}$. For a fixed odd part and a fixed count of parameters with an odd prime in the denominator, this makes existence across all powers of two decidable.
+
+There is no general upper bound here on that count. At 170 it must be at least six. The investigation is **paused** with those cases still open. The formal results cover one change of place value and the numerical inequalities. The manuscript gives the structural proofs.
+
 ## Odd factors in rotation denominators
 
-At every length $85\cdot2^a$, including **170**, at least **four** normalized rational rotation parameters must have an odd prime in their reduced denominators. This counts positions. Repeated primes are allowed. A local obstruction at two poles of the same prime and a bound on the coefficients of repeated products exclude all 19 lists for exactly three such positions. The exponent $a$ and the delays are unrestricted.
+The first step established a lower bound of **four** normalized rational rotation parameters with an odd prime in their reduced denominators for every length $85\cdot2^a$. The current lower bounds are [five for the entire family](fourpoles/) and [six at 170](poles170/). This counts positions. Repeated primes are allowed. A local obstruction at two poles of the same prime and a bound on the coefficients of repeated products exclude all 19 lists for exactly three such positions. The exponent $a$ and the delays are unrestricted.
 
 [Paper](threepoles/threepoles.pdf) · [LaTeX](threepoles/threepoles.tex) · [arXiv source](threepoles/threepoles-arxiv.zip) · [Exact checks and formal scope](threepoles/) · [Source and replay check](status-2026-12-20.md) · [Direct binary verification of the sign tables at 82 and 164](length164/direct_signs.py)
 
-The [infinite-family extension](fourpoles/fourpoles.pdf) excludes exactly four at **every** length $85\cdot2^a$. Thus the uniform bound is now **five**. Reflections constrain the internal delays. Cutting at the remaining gaps leaves integral factors. Every possible factor containing an exceptional rotation has weight five or ten, so their product cannot have the required factor seventeen.
+The [infinite-family extension](fourpoles/fourpoles.pdf) excludes the case of exactly four nondyadic positions at **every** length $85\cdot2^a$. Thus the uniform bound is now **five**. Reflections constrain the internal delays. Cutting at the remaining gaps leaves integral factors. Every possible factor containing an exceptional rotation has weight five or ten, so their product cannot have the required factor seventeen.
 
 [LaTeX](fourpoles/fourpoles.tex) · [arXiv source](fourpoles/fourpoles-arxiv.zip) · [Records, independent checks and Lean scope](fourpoles/)
 
@@ -298,9 +308,9 @@ The runs at primes 5 and 13 are controls. They recover the known primitive lengt
 
 [Mirror.lean](lean/Mirror.lean) proves the all-length mirror and evenness rules from the exact binary complementarity predicate. [OddFold.lean](lean/OddFold.lean) verifies the central-bit calculation in the cubic lift. [FromGolay.lean](lean/FromGolay.lean) now proves the ordinary selector polynomial identity directly from the original binary and complementary hypotheses at every length greater than one, building on [SelectorIdentity.lean](lean/SelectorIdentity.lean). [Length116.lean](lean/Length116.lean) checks the order of 2 modulo 29 and lag regrouping for two length-116 compressions. These proofs use standard Lean 4.19.0 foundations. The complete template derivation, exhaustive enumeration, and full finite nonexistence theorems remain outside the Lean proof.
 
-## Status checked 19 December 2026
+## Status checked 20 December 2026
 
-The [current source check](status-2026-12-19.md), [17 December review](status-2026-12-17.md), [16 December review](status-2026-12-16.md) and [15 December review](status-2026-12-15.md) located no verified prior resolution of the unrestricted question or independent earlier exclusion at 164. The [14 December review](status-2026-12-14.md) includes 212 and 244. The [12 December review](status-2026-12-12.md) records the earlier search. The [December 11 record](length164/split.md#sources-and-status-on-11-december-2026) documents the earlier boundary.
+The [current source check](status-2026-12-20.md), [19 December review](status-2026-12-19.md), [17 December review](status-2026-12-17.md), [16 December review](status-2026-12-16.md) and [15 December review](status-2026-12-15.md) located no verified prior resolution of the unrestricted question or independent earlier exclusion at 164. The [14 December review](status-2026-12-14.md) includes 212 and 244. The [12 December review](status-2026-12-12.md) records the earlier search. The [December 11 record](length164/split.md#sources-and-status-on-11-december-2026) documents the earlier boundary.
 
 The [research plan](../../RESEARCH_PLAN.md#m10) asks for a binary pair at positive length outside the products of 2, 10 and 26, or a universal proof of exclusion. Schmidt describes the known family and the finite exclusion in §5 of [Sequences with small correlation](https://arxiv.org/abs/1602.03722). Borwein and Ferguson carried out the [search through length 100](https://www.norbertwiener.umd.edu/crowds/documents/borwein_ferguson.pdf). Jedwab identifies 106 as the first open length in [What can be used instead of a Barker sequence?](https://www.sfu.ca/~jed/Papers/Jedwab.%20Barker%20Sequence%20Alternatives.%202008.pdf).
 
