@@ -200,7 +200,7 @@ def main():
     p.add_argument('--cache',type=Path,default=ROOT/'.replay'/'exact')
     p.add_argument('--workers',type=int,default=1,
                    help='concurrent ranges in the different-action test')
-    selections=('proof','catalog','descent','closest','paley','lifts','masks','binary-lines','disagreement-actions','core','phases','inversion','inversion-more','powers','even-powers','cross-powers','quad111','quad333','diagonal','four-orbits','quartic-power','six-lifts','mixed-ten','rank-three','rank-even','columns','ternary','five','eight-templates','column-phases','distinct','orthogonal','extra','lag-reflections','one-sign','one-affine','one-moving','one-divisors','one-primitive','choices','skew','traces','circle','conics','split-characters','trace-colors','rotation','inverted','profiles','quartic','three-partner','correlations','erased-three','transfer','all')
+    selections=('proof','catalog','descent','closest','paley','lifts','masks','binary-lines','disagreement-actions','core','phases','inversion','inversion-more','powers','even-powers','cross-powers','quad111','quad333','diagonal','four-orbits','quartic-power','six-lifts','graph-lifts','mixed-ten','rank-three','rank-even','columns','ternary','five','eight-templates','column-phases','distinct','orthogonal','extra','lag-reflections','one-sign','one-affine','one-moving','one-divisors','one-primitive','choices','skew','traces','circle','conics','split-characters','trace-colors','rotation','inverted','profiles','quartic','three-partner','correlations','erased-three','transfer','all')
     for name in selections:
         p.add_argument('--'+name,action='store_true')
     args=p.parse_args()
@@ -364,6 +364,9 @@ def main():
         import six_lifts
         six_lifts.verify()
         six_lifts.replay(state)
+    if args.graph_lifts or args.all:
+        import graph_lifts
+        graph_lifts.replay(state)
     if args.mixed_ten or args.all:
         import mixed_ten
         mixed_ten.verify()

@@ -297,6 +297,8 @@ def verify():
     quartic_power.verify()
     import six_lifts
     six_lifts.verify()
+    import graph_lifts
+    graph_lifts.verify()
     import mixed_ten
     mixed_ten.verify()
     import distinct

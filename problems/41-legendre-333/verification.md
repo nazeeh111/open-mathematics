@@ -93,6 +93,7 @@ mixed and skew tests automatically request the catalogue.
 | `--disagreement-actions` | Replay both sign searches for reflected disagreement sets with specified extra multipliers |
 | `--binary-lines` | Both full sign searches at binary rank one over the field of size $2^{36}$ |
 | `--masks`, `--core` | Binary run tests and multipliers on the erased words |
+| `--graph-lifts` | Two complete graph searches with 28 partner phases and two implementations |
 | `--phases` | Lifts of projections to signs for order six and the mixed symmetry tests |
 | `--paley` | Character margins at 37, the power-256 obstruction and both censuses at 111 |
 | `--lifts` | Fixed-projection tests on all sign words in the specified cases |
@@ -603,3 +604,30 @@ to recompute all 32 intervals. The 16 intervals per method include
 both orders. The two bit representations, orbit tests, joins of sign
 choices and Fourier calculations are separate. Neither search assumes
 a multiplier on the original signs.
+
+## Full sign searches with graph multipliers
+
+Run `python3 -B code/graph_lifts.py` to check the two new cases
+in the manuscript subsection on two further graph searches. This includes the
+projection stabilizer, the sign normalization, all 332 integer
+correlations of each of the 180 surviving sign pairs, and two
+independent proofs that the second Fourier spectrum exceeds the
+required bound. One tests complex amplitudes and the other computes
+a lower bound on the peak by transforming integer correlations.
+
+Use `python3 -B code/replay.py --graph-lifts --cache PATH` to
+regenerate the two complete searches independently. In
+[graph-signs.json](evidence/graph-signs.json) the identifiers 83
+and 85 select multiplication by 121 and 232 respectively. The latter
+generates the same group as 211. Each interval entry gives the
+identifier, graph parameter, half-open range in the first block,
+number of words, number retained, two checksums of the retained
+masks, modular hits, hits after the integer test at length nine
+and full successes. Both executables enumerate every interval.
+The first builds negative-support masks. The second expands sign
+products at different lag representatives. Each recovers planted
+phase assignments before testing the actual right sides. The
+checksums are compared as diagnostics. The final agreement test
+compares sorted lists of both complete words and the first failed
+lag. The two specified ordered pairs of projections and the graph
+actions are restrictions of the calculation.

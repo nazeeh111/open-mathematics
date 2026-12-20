@@ -183,6 +183,17 @@ Two details of the reproduction matter.
   deliberately invalid proof for ID 13. See the
   [reproduction steps](verification.md#released-boolean-proofs).
 
+## Sign searches with both graph actions
+
+A [full sign search](paper/graph-lifts.tex) fixes one ordered set
+of projections at nine and 111. It treats the common actions of
+121 and 211 separately. Of 60,954,156,936 normalized first-word
+choices over the two searches, 5,830,453 passed the first Fourier
+test. Two partner solvers agree on [180 full pairs](evidence/graph-signs.json)
+with these projections and the required congruences modulo 12.
+Every pair fails the second Fourier test and at least 174 exact
+lags. The conclusion is limited to these data and actions.
+
 ## Explicit tests that fall short
 
 Each linked file is an ordered pair of full 333-entry sign arrays.
