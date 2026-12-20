@@ -10,7 +10,7 @@ The listed result folders are defaults for new work. Existing folders containing
 
 ## Mathematics — nazeeh111/open-mathematics
 
-The index covers 41 numbered questions and four unnumbered questions. [20 · Research engine](#m20) is a separate methods project. The [eight prior investigations](#prior-work) retain their original statements and research records.
+The index covers 41 numbered questions and five unnumbered questions. [20 · Research engine](#m20) is a separate methods project. The [eight prior investigations](#prior-work) retain their original statements and research records.
 
 | ID | Research target | Default result folder |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ The index covers 41 numbered questions and four unnumbered questions. [20 · Res
 | [41](#m41) | Length-333 Legendre pairs | — |
 | [42](#m42) | Ten Layers — optimal sorting depth on 18 inputs | — |
 
-Other unnumbered targets · [Irving–Leather power-of-two conjecture](#irving-leather-power-of-two) · [APN family and CCZ-equivalence to permutations](#apn-ccz) · [Ádám’s conjecture for tournaments](#adams-tournaments).
+Other unnumbered targets · [Irving–Leather power-of-two conjecture](#irving-leather-power-of-two) · [APN family and CCZ-equivalence to permutations](#apn-ccz) · [Ádám’s conjecture for tournaments](#adams-tournaments) · [Off-diagonal books sharing a triangle](#off-diagonal-books).
 
 ## Prior work
 
@@ -895,6 +895,14 @@ The paper leaves IDs 0, 1, 2, 3, 4, 5, 7, 9 and 10 undecided. A [separate report
 **Bounds checked 11 December 2026.** [Ehlers and Müller, Theorem 1 and §5](https://arxiv.org/abs/1501.06946) establish $D(17)=10$. Fixing wire 18 to a maximum keeps it there, so its comparisons can be erased to give a 17-wire sorter of no greater depth. Hence $D(18)\ge10$. [Dobbelaere’s 78-comparator network](https://bertdobbelaere.github.io/sorting_networks.html#N18L78D11) achieves 11 layers. [Leaps in Bounds](https://leapsinbounds.org/constants/sorting-network-depth-18/) records the checked upper construction and the lower bound of 10. The remaining question is whether one parallel step can be saved, with no limit of 78 on the size.
 
 **Resolution.** A ten-layer witness must list all pairs, satisfy the layer rules and sort all $2^{18}=262{,}144$ binary inputs. The zero-one principle applies because thresholding commutes with every comparator and can expose any inverted output pair. To establish 11, an impossibility proof must exhaust every legal ten-layer network, justify each symmetry reduction and supply checkable exclusions, including certificates for any computational cases. Idle layers allow padding shorter networks.
+
+<a id="off-diagonal-books"></a>
+
+## Off-diagonal books sharing a triangle
+
+**Question.** Let $B_m^{(3)}$ consist of $m$ copies of $K_4$ with a common triangle and distinct page vertices. For $c=(\sqrt[3]{3}-1)^3$, does $R_n=r(B_{\lfloor cn\rfloor}^{(3)},B_n^{(3)})$ satisfy $R_n/n\to3$ or is the limit superior larger?
+
+**Verified prior resolution, 20 December 2026.** [Lulu Dai, Chunchao Fan and Qizhong Lin, Theorem 1.1](https://arxiv.org/pdf/2612.18277#page=3) gives the upper bound for the ceiling at the crossover. Page deletion and three blue cliques of order $n+2$ give $3n+7\le R_n\le 3n+o(n)$ for large $n$. The [verification record](problems/off-diagonal-books/) checks both classical constructions and the proof for arbitrary colourings. Lean checks the application with the authors’ upper bound as a hypothesis. The [shared-edge case](https://arxiv.org/abs/2610.38515) has a different spine.
 
 <a id="irving-leather-power-of-two"></a>
 
