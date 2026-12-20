@@ -139,7 +139,8 @@ def entries(which):
                      'consolidated-plan.json','consolidated-cuts.json','consolidated-totals.json',
                      'refit-plan.json','refit-cuts.json','refit-totals.json',
                      'reroute-plan.json','reroute-cuts.json','reroute-totals.json',
-                     'refined-plan.json','refined-cuts.json','refined-totals.json']:
+                     'refined-plan.json','refined-cuts.json','refined-totals.json',
+                     'shared-plan.json','shared-cuts.json','shared-totals.json']:
             yield 'anc/matching/'+name,(target/name).read_bytes()
         for name in ['program.py','raw.py','geometry.py','weights.py','groups.py',
                      'flow.py','grid.py','backwards.py','comparisons.json','NOTICE.md']:
@@ -173,7 +174,11 @@ def entries(which):
         yield 'anc/README.txt',(
             "The local tests use Python 3.11 or later. Some older tests need a C11 compiler.\n"
             "Run the following commands in this directory.\n\n"
-            "To check the strongest bound, Theorem 11.5 (44 pools), run the next three commands.\n"
+            "To check the strongest bound, Theorem 11.6 (44 pools), run the next three commands.\n"
+            "python3 -IB matching/partition.py --shared --derive\n"
+            "python3 -IB audit/partition.py --shared\n"
+            "python3 -IB audit/multiplicity.py --shared\n\n"
+            "For the preceding 44-pool plan of Theorem 11.5, use these commands.\n"
             "python3 -IB matching/partition.py --refined --derive\n"
             "python3 -IB audit/partition.py --refined\n"
             "python3 -IB audit/multiplicity.py --refined\n\n"

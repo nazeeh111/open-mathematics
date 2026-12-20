@@ -21,6 +21,30 @@ if not __debug__:
 # Expected results are pinned independently of each totals file.
 wide35 = [1, 2, 4, 4, 4, 4, 10, 11, 12, 12, 13, 14, 14, 15, 15, 15, 15]
 CASES = {
+    "shared": dict(
+        prior="refined",
+        cut=325885212822841,
+        delta=1478,
+        split=wide35 + [1, 1, 5, 6, 8, 9, 10, 11, 11],
+        supply=(51, 70),
+        requests=(63, 109),
+        physical=(101, 421),
+        left=[552, 506, 370, 506, 370],
+        right=[430, 343, 263, 343, 259],
+        product=[(2450, 4408), (2333, 3538), (1545, 4100), (2333, 5764), (2593, 4100)],
+        rows=725,
+        total=49466966,
+        repetitions=3866196,
+        errors=(88, 4),
+        margin=204877621438,
+        mistakes=(30, 78, 448),
+        residues=(44040692, 641449801),
+        changes={(1, 0): 4, (1, 2): 47, (0, 1): 37},
+        bits=(997, 4009, 5006),
+        floor=(151629984638918244268598, (33,)),
+        norm="e75771220064e62ac61bc1d8cac41727f0c907f4eb4e8810a1fcd8bea758086c",
+        table="a4898a7ce679216818660e57656db6135df2f6261845bd7e083f884e845bd1c8",
+    ),
     "refined": dict(
         prior="reroute",
         cut=325885212821363,
@@ -212,7 +236,22 @@ assert p["quartets"] == 2
 q = 18 + len(p["split"])
 for k in ("u", "x"):
     assert len(p[k]) == 2 * q and all(type(t) is int and t > 0 for t in p[k])
-if stem == "refined":
+if stem == "shared":
+    # The update factors through the preceding policy labels. The three
+    # former right-side policies 85, 86 and 87 now use the same request.
+    assert p["left"] == o["left"]
+    old = {j for side in ("left", "tags") for row in o[side] for j in row}
+    assert old == set(range(116))
+    relabel = list(range(85)) + [85, 85, 85] + list(range(86, 114))
+    for side in ("left", "tags"):
+        assert [[relabel[i] for i in r] for r in o[side]] == p[side]
+    assert [sum(r.count(i) for r in o["tags"]) for i in (85, 86, 87)] == [19, 95, 95]
+    assert p["policies"][85] == [[PROB, 0, 9, 48, 47]]
+    assert p["policies"][3] == [
+        [357577167658018 * 10**27, -1, -22],
+        [642422832341982 * 10**27, -1, 4],
+    ]
+elif stem == "refined":
     assert p["policies"][3] == [
         [320117453481478 * 10**27, -1, -22],
         [679882546518522 * 10**27, -1, 4],
@@ -933,7 +972,7 @@ elif stem == "reroute":
     assert cuts[(3, 20), ()] == cuts[(64,), (20, 64)]
     assert cuts[(25, 6), ()] == cuts[(29,), (6, 29)]
     assert {i for i, v in signs.items() if v < 0} == {19, 61}
-elif stem in ("consolidated", "refit"):
+elif stem in ("consolidated", "refit", "shared"):
     used = set()
     for s, d in cuts:
         vector = Counter(s)

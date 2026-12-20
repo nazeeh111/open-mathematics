@@ -311,6 +311,7 @@ def main():
     choice.add_argument("--refit", action="store_true", help="use the revised 35-pool plan")
     choice.add_argument("--reroute", action="store_true", help="change the partners in group 43")
     choice.add_argument("--refined", action="store_true", help="check the 44-pool certificate")
+    choice.add_argument("--shared", action="store_true", help="check the shared-policy update")
     choice.add_argument("--trial", type=Path, help="test a search plan directly, without saving files")
     args = parser.parse_args()
     stem = "consolidated" if args.consolidated else "partition"
@@ -321,9 +322,11 @@ def main():
         stem, previous = "reroute", "refit"
     if args.refined:
         stem, previous = "refined", "reroute"
+    if args.shared:
+        stem, previous = "shared", "refined"
     if args.trial:
         assert not args.generate
-        previous = "refined"
+        previous = "shared"
     path = args.trial or ROOT/(stem+"-plan.json")
     plan = json.loads(path.read_bytes())
     print("plan SHA-256", sha256(path.read_bytes()).hexdigest(), flush=True)

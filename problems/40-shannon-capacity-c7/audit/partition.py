@@ -23,6 +23,11 @@ from paired import D, G, PD
 
 # Independent checks on the outputs of each reconstruction.
 CASES = {
+    "shared": dict(prior="refined", units=325885212822841, digits=14,
+                   parents=[1,2,4,4,4,4,10,11,12,12,13,14,14,15,15,15,15,1,1,5,6,8,9,10,11,11],
+                   supplies=51, requests=63, left=[552,506,370,506,370],
+                   right=[430,343,263,343,259], rows=725, cuts=88, count=49466966,
+                   least=(151629984638918244268598, (33,))),
     "partition": dict(prior="offers", units=3258852126518,
                       parents=[1,2,4,4,4,4,6,8,10,11,12,12,12,13,14,14,15,15,15,15],
                       supplies=44, requests=63, left=[484,444,344,444,343],
@@ -54,7 +59,7 @@ CASES = {
 def physical_projection(plan, case):
     prior = p.load("matching/offers-plan")
     for key in ("closed", "atoms", "private", "order", "couplings", "quartets", "refinement"):
-        if key == "couplings" and case["prior"] in ("refit","reroute"):
+        if key == "couplings" and case["prior"] in ("refit","reroute","refined"):
             expected = prior[key].copy()
             assert expected[43]["query"] == [2,1,49,7,9]
             expected[43] = dict(expected[43],query=[1,0,7,9,1,39])
@@ -184,7 +189,7 @@ def direct(plan, cuts, case):
             signed[i] += z*n
         if len(vector)==1 and abs(next(iter(vector.values())))==1:
             single.append(next(iter(vector)))
-    if case["prior"] in ("partition","consolidated"):
+    if case["prior"] in ("partition","consolidated","refined"):
         assert sorted(single) == list(range(types))
     if case["prior"] == "reroute":
         assert budget[(3,6)][()] == signed[3] > 0 > signed[6]
@@ -303,9 +308,10 @@ def main():
     choice.add_argument("--consolidated", action="store_true", help="use the first 35-pool plan")
     choice.add_argument("--refit", action="store_true", help="use the revised 35-pool plan")
     choice.add_argument("--reroute", action="store_true", help="change the partners in group 43")
+    choice.add_argument("--shared", action="store_true", help="check the shared-policy update")
     choice.add_argument("--refined", action="store_true", help="check the 44-pool certificate")
     args = parser.parse_args()
-    stem = "refined" if args.refined else "reroute" if args.reroute else "refit" if args.refit else "consolidated" if args.consolidated else "partition"
+    stem = "shared" if args.shared else "refined" if args.refined else "reroute" if args.reroute else "refit" if args.refit else "consolidated" if args.consolidated else "partition"
     plan = p.load("matching/"+stem+"-plan")
     cuts = p.load("matching/"+stem+"-cuts")
     rows, total, reduced = direct(plan, cuts, CASES[stem])

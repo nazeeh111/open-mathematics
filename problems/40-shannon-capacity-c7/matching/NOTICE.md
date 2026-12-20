@@ -30,4 +30,6 @@ A separate Codex review of Theorem 11.1 reconstructed all the active geometry fr
 
 A separate Codex review of Theorems 11.4 and 11.5 rebuilt the word and row calculations, the signed reductions and the gain comparisons for all five plans. It supplied the example for group 43 and suggested clarifying the parent demand and the command options.
 
+[Theorem 11.6](partition.tex) starts from the [first 44-pool version](https://github.com/nazeeh111/open-mathematics/tree/eea189628da2150c252d6278f29711fa6d37a5f7/problems/40-shannon-capacity-c7/matching). The new search retains common policy labels during a change of distributions and then fits the active probabilities again. Three ordinary request policies coincide after this step. The 44 pools and all physical tables are unchanged.
+
 OpenAI Codex carried out search, mathematical development, computation, verification and writing. External peer review remains open.
