@@ -389,7 +389,13 @@ The [Lean guide](lean/README.md) identifies the modules and qualifications.
 The formal statement of the question is `Exists333`. The reported
 [axioms](evidence/lean-axioms.txt) are for the stated supporting results.
 The group classification covers arbitrary translations and the trivial
-group. The individual bound and the major computational proofs remain
+group. The integer criterion in [LagProbes](lean/LagProbes.lean)
+works at every modulus $m\ge 56$. It assumes the congruences, the
+error identities and the inequalities specified there. Its proof
+checks the test words, the fourth moment argument and the final
+elimination of a nonzero error. The analytic implication from Fourier
+bounds and the sharper computational thresholds are separate.
+The individual bound and the major computational proofs remain
 outside Lean.
 
 For a PDF build, unpack the source bundle in its own directory, change

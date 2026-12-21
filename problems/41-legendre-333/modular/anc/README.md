@@ -41,3 +41,25 @@ at every shift.
   realize any of the nonzero error vectors.
 
 The computations do not decide the unrestricted existence question.
+
+## Lean
+
+The source archive also contains `lean/Legendre.lean`,
+`lean/LagProbes.lean` and the version file in this directory.
+In the repository these are in the problem's main `lean/` directory.
+The formal statement `Legendre.Lag.criterion` uses the integer
+inequalities with the divided error and includes the explicit probe
+correlations. The Fourier implication and the computer enumerations
+have separate proofs in the paper.
+
+To check only these two modules in an environment with Lean 4.19.0 and
+Mathlib v4.19.0 already on the Lean search path, change to the directory
+with the Lean files and use the following commands.
+
+```sh
+lean -DwarningAsError=true -o Legendre.olean Legendre.lean
+LEAN_PATH="$PWD:$LEAN_PATH" lean -DwarningAsError=true LagProbes.lean
+```
+
+The repository also has a full Lean project with the dependency manifest
+and a client checking all the supporting results together.

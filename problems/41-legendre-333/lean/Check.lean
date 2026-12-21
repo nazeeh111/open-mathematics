@@ -18,6 +18,7 @@ import Five
 import OrbitTests
 import NormBridge
 import CubicValues
+import LagProbes
 
 /-! A downstream client. Re-instantiate the theorem without the
 abbreviation for the length-111 relaxation. -/
@@ -117,3 +118,8 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.NormBridge.norm_substitution
 #print axioms Legendre.NormBridge.product_value
 #print axioms Legendre.NormBridge.full_product
+#print axioms Legendre.Lag.fourth_lower
+#print axioms Legendre.Lag.support
+#print axioms Legendre.Lag.probe_values
+#print axioms Legendre.Lag.exact_zero
+#print axioms Legendre.Lag.criterion

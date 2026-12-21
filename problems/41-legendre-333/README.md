@@ -48,6 +48,25 @@ open.
 [Source bundle](roots/arxiv.tar.gz) · [Small checks](roots/anc/check.py) ·
 [Length-13 enumeration](roots/anc/roots13.py)
 
+## When modular lag counts suffice
+
+For arbitrary sign words of sum one, require each of the 332 directed
+difference counts to equal 165 modulo $m$. **Every $m\ge 75$ suffices** for equality. With both
+individual Fourier powers bounded by 668 at nonprincipal characters,
+$m\ge 56$ suffices. There is also an equivalent integer test at each $m\ge 56$ using
+a fourth moment and at most 19 linear tests in the lag errors.
+These statements require no symmetry.
+
+With the proper projections and the nonunit lags already correct,
+the first two thresholds fall to 36 and 26, respectively. The latter
+falls to 16 if the lag errors are also invariant under 10 or 73.
+The article proves sharp thresholds for the corresponding integer
+error problems. It leaves open which nonzero errors arise from signs.
+
+[Modular tests](modular/paper.pdf) · [TeX](modular/paper.tex) ·
+[Source bundle](modular/arxiv.tar.gz) · [Verification](modular/anc/README.md) ·
+[Lean proof of the integer test](lean/LagProbes.lean)
+
 ## What the results restrict
 
 A unit $u$ is a multiplier of $a$ if $i\mapsto ui+c$ preserves $a$ for
@@ -261,7 +280,7 @@ the shorter alignment test using 1,331 rotations and integer
 autocorrelation inequalities. Another review reconstructed all 2,048 counts
 for the last disagreement action using a finite field of size 512 and
 supplied the independent sign test on two intervals. These checks
-are internal to the project. Both companion articles were developed
+are internal to the project. The three companion articles were developed
 in the same investigation. The short-vector review contributed the
 length-21 examples showing why both additional conditions are needed
 and the independent check at lengths 9, 13 and 21. The review of the individual binary
@@ -269,7 +288,10 @@ rank supplied two late failures now checked by direct products in
 `binary_lines.py`. Separate reviews of the Hadamard article checked
 the group argument and the arithmetic, including an independent check
 of the norm equation. One observed that the inner products of core rows
-already force the required border properties.
+already force the required border properties. A review of the graph
+searches supplied a second spectral bound from the full correlations.
+The modular review independently reconstructed the threshold examples
+and counts.
 The [references and acknowledgments](paper/references.tex) distinguish
 prior mathematical results and searches, including the contributors to
 the original multiplier exclusions.

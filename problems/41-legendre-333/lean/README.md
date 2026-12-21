@@ -57,6 +57,7 @@ the resulting modules. See the [axiom report](../evidence/lean-axioms.txt).
 | [OrbitTests](OrbitTests.lean) | With an affine common action the remaining tests reduce to 34 for 73, 22 for 10, and 24 for either 121 or 211. Both directions and the sizes of the sets of lags are checked. |
 | [NormBridge](NormBridge.lean) | In any commutative ring the relative product at ninth roots has the stated two coordinates. The full norm modulo nine depends only on the three row sums. Two further congruences use a function inducing the third power modulo three. These computations use explicit divisibility witnesses. |
 | [CubicValues](CubicValues.lean) | Substitution of the cube of the second variable in nine arbitrary integer polynomials gives both further congruences with no extra hypothesis. Given the root equations, multiplying all six evaluations at primitive exponents gives the norm. |
+| [LagProbes](LagProbes.lean) | For every modulus at least 56, `Lag.criterion` is equivalent to `IsPair` using an integer error divided by the modulus, its symmetry and zero sums, a fourth moment inequality and two finite sets of linear tests. The proof assumes no multiplier. It includes the correlations of the test words of lengths 3 and 37. The Fourier justification for the inequalities and the sharper computational thresholds are outside this module. |
 | [Check](Check.lean) | A downstream application of compression, the classification and the axiom queries. |
 
 The only dependencies reported for the queried proofs are the standard
