@@ -383,6 +383,21 @@ and tests permutations of each three-row block. These programs search
 for examples. The sign certificates are small enough to check directly
 without their discovery histories.
 
+## Recovering the signs of the 37 columns
+
+Run `python3 -B code/column_products.py`. It verifies the local arithmetic
+in the product theorem by direct powering and a real norm recurrence.
+For one profile from the archived sign arrays it enumerates all
+262,144 pairs of sign columns and obtains 262,143 images. The proof
+for every profile uses the length-nine identities in the paper.
+
+The script also reconstructs the eight sign arrays under
+`evidence/witnesses/`. Each reconstruction fails the independent
+lag test, as expected. Controls with two and three exceptional
+columns give the same encoded data apart from the first moment.
+The decoder checks the sums and energy conditions it uses. Test
+every resulting sign array separately with `check_pair.py`.
+
 ## Formal coverage and typesetting
 
 The [Lean guide](lean/README.md) identifies the modules and qualifications.

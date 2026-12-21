@@ -337,6 +337,8 @@ def verify():
     eight_templates.verify()
     import eight_pair
     eight_pair.verify()
+    import column_products
+    column_products.verify()
     import column_phases
     column_phases.verify()
     import residue

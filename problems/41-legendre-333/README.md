@@ -101,6 +101,13 @@ multiplier and reversal. The [proof](paper/lag-reflections.tex) checks
 
 Several conclusions hold even when both groups are trivial.
 
+- Given the length-nine row totals, one [cyclic product modulo 37](paper/column-products.tex)
+  per pair of nine-sign columns recovers both words once a first
+  moment is fixed. A permutation of the 37 columns that acts by
+  an affine unitary map at each of the nine frequencies must
+  preserve the signs themselves. The [decoder](code/column_products.py)
+  includes checks on the ambiguous columns.
+
 - The squared Fourier magnitudes at primitive characters of orders
   333 and 111 have degrees at least **six** and **three** over
   the rationals. The [length-111 example](paper/sharp.tex) attains the
@@ -291,7 +298,8 @@ of the norm equation. One observed that the inner products of core rows
 already force the required border properties. A review of the graph
 searches supplied a second spectral bound from the full correlations.
 The modular review independently reconstructed the threshold examples
-and counts.
+and counts. The column-product review contributed controls
+with two and three ambiguous columns.
 The [references and acknowledgments](paper/references.tex) distinguish
 prior mathematical results and searches, including the contributors to
 the original multiplier exclusions.
