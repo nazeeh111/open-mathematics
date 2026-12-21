@@ -1,6 +1,10 @@
 # 27 · Alon–Jaeger–Tarsi nowhere-zero vectors
 
-**Partial resolution, 20 December 2026.** In every dimension over every finite field of order at least four **other than five**, each invertible matrix sends some nowhere-zero vector to a nowhere-zero vector. Over the five-element field the result here reaches **dimension 24**, including arbitrary forbidden values at every input and output coordinate. The first unresolved case here is dimension 25 over F₅. [Lean 4 theorem outside F₅](formal/Sharp/Field.lean) · [Replay record](formal/replay.txt) · [Verification and credits](verification.md)
+**Partial resolution, 21 December 2026.** In every dimension over every finite field of order at least four **other than five**, each invertible matrix sends some nowhere-zero vector to a nowhere-zero vector. Over the five-element field the result here reaches **dimension 25**, including arbitrary forbidden values at every input and output coordinate. The first unresolved case here is dimension 26 over F₅. [Lean 4 theorem outside F₅](formal/Sharp/Field.lean) · [Replay record](formal/replay.txt) · [Verification and credits](verification.md)
+
+[Cubic conditions and nowhere-zero vectors in dimension twenty-five](cubic.pdf) · [LaTeX](cubic.tex) · [Source and checks](cubic-arxiv.zip) · [Lean certificates](cubic/Verify.lean) · [Derivative equations](cubic/Equations.lean) · [Excess bound](cubic/Excess.lean)
+
+**Order 25 over F₅.** For any invertible matrix `A` and prescribed input and output vectors `a,b`, some `x` has every coordinate of `x−a` and `Ax−b` nonzero. The final projection has nine parity checks. Restricting to three free coordinates gives a polynomial identity that must hold on every shift supplied by the other columns. The surviving configurations either fail simultaneous derivative identities or admit a smaller system of checks. The [replay guide](cubic/) distinguishes the finite searches, the Lean proofs and the tests on actual matrices.
 
 [Exterior contraction and one extra form in the Alon–Jaeger–Tarsi problem](critical.pdf) · [LaTeX](critical.tex) · [Source and checks](critical-arxiv.zip) · [Lean incidence bounds](critical/Blocks.lean) · [Lean arithmetic](critical/Arithmetic.lean)
 

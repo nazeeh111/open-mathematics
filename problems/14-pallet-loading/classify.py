@@ -28,6 +28,8 @@ from one_vacancy import find_hole, one_vacancy_grids
 from period import fitting_height
 from phase_bounds import (eight_grids, optimum_plan as phase_plan,
                           upper as phase_upper, verify_plan as verify_phase)
+from pass_bounds import (optimum_plan as pass_plan, upper as pass_upper,
+                         verify_plan as verify_pass)
 from sample_peaks import projection
 from two_band import two_band, two_band_upper, verify_two_band
 from samples import excluded as sample_exclusion
@@ -323,6 +325,16 @@ def classify(A, B, a, b, n):
         if not verify_phase(*original, step):
             raise ArithmeticError("phase certificate failed")
         return Answer("YES", "band phases", board, step)
+    upper = pass_upper(*original[:4])
+    if upper is not None and n > upper:
+        return Answer("NO", "sample order", board)
+    step = pass_plan(*original[:4])
+    if step is not None:
+        if n > step.count:
+            return Answer("NO", "sample order", board)
+        if not verify_pass(*original, step):
+            raise ArithmeticError("sample order certificate failed")
+        return Answer("YES", "sample order", board, step)
     return Answer("UNKNOWN", "no applicable decision or witness", board)
 
 

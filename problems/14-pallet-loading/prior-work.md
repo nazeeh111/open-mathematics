@@ -1,6 +1,6 @@
 # What is known about TOPP 55
 
-Checked on 14–20 December 2026. The question uses **five positive binary integers**, independent quarter turns, arbitrary real translations and pairwise disjoint interiors. An optimum for a particular set of dimensions, a polynomial algorithm in the *numerical* dimensions or a short description for a specified class of layouts leaves the unrestricted certificate question open.
+Checked on 14–21 December 2026. The question uses **five positive binary integers**, independent quarter turns, arbitrary real translations and pairwise disjoint interiors. An optimum for a particular set of dimensions, a polynomial algorithm in the *numerical* dimensions or a short description for a specified class of layouts leaves the unrestricted certificate question open.
 
 ## Status
 
@@ -13,6 +13,12 @@ Checked on 14–20 December 2026. The question uses **five positive binary integ
 - [Atlas Lean proposal 41926](https://github.com/facebookresearch/atlas-lean/pull/41926), checked at [1a029c4](https://github.com/facebookresearch/atlas-lean/commit/1a029c488adfc65fa1cfda473745c960009d7929), separates the encoding and certificate questions. Stating those targets does not prove the existence of the requested verifier.
 
 Searches covered the problem name, the TOPP number and identifier, manufacturer’s pallet loading, congruent rectangle packing, short certificates, high multiplicity, recent complexity claims, bar bounds, strip restrictions, width periodicity, shorter tile side two, special strip heights, repeated diagonal blocks, floor and row bounds, and claims about membership in NP. The checks included paper records and accessible full texts, arXiv, public proof discussions, GitHub repositories, issues and pull requests. No verified prior resolution of this precise question was located. The search cannot establish priority or exclude unpublished work.
+
+## Sample order
+
+On 20–21 December 2026 we checked the [problem statement](https://topp.openproblem.net/p55), [Marenco’s discussion](https://www.sciencedirect.com/science/article/abs/pii/S1572528625000507) and the public proof threads listed above. The [fixed-strip argument](https://github.com/We-Solve/research/issues/187) fixes the height and tile sizes. The [explicit witness](https://github.com/JanBartos6/LemmaTrail/pull/2) uses a unary count, and the [Atlas proposal](https://github.com/facebookresearch/atlas-lean/pull/41926) states targets. The [A10 certificate](https://github.com/edemaine/topp/pull/41) settles particular dimensions. Searches for the five-integer problem, identical rectangles, sample order, modular bounds, long strips and short certificates found no prior full resolution or earlier statement of the two tests in [Sections 4–6](sample-order.tex) in the checked material. This is a search result, with no priority claim.
+
+The [previous paper](band-moves.tex) supplies the sample constraints and the elementary exchanges. The new arguments pair advances even when a larger step is cheaper, and use the order of the prefix counts on one exceptional sample. The positive corrections and the final two-slope alternative rely on [circle covers](turns.tex) and [band movements](band-moves.tex). Example 5.3 shows why an assignment of aggregate movements can overestimate the optimum.
 
 ## Band movements
 

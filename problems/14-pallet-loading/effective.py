@@ -10,6 +10,7 @@ from distant import _compact
 from equality import decide as at_equality
 from grid_kernel import best_k
 from mixed_strip import Budget, SearchLimit
+from pass_bounds import optimum_plan as pass_plan, upper as pass_upper
 from period import reduce_width
 from phase_bounds import eight_grids, optimum_plan, upper as phase_upper
 from seams import core_width
@@ -90,6 +91,12 @@ def decide(A, B, u, v, n, *, exhaustive=False):
     if eight_grids(A, B, u, v) is not None:
         return True  # the bound just checked is attained on this family
     plan = optimum_plan(A, B, u, v)
+    if plan is not None:
+        return n <= plan.count
+    ub = pass_upper(A, B, u, v)
+    if ub is not None and n > ub:
+        return False
+    plan = pass_plan(A, B, u, v)
     if plan is not None:
         return n <= plan.count
     budget = Budget(None, None) if exhaustive else Budget()

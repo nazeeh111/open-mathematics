@@ -1,4 +1,30 @@
-# Verification and status, 20 December 2026
+# Verification and status, 21 December 2026
+
+[Cubic conditions and nowhere-zero vectors in dimension twenty-five](cubic.pdf) by Nazeeh Abdul-Hadi · [LaTeX](cubic.tex) · [Source and checks](cubic-arxiv.zip) · [Lean certificates](cubic/Verify.lean) · [Derivative equations](cubic/Equations.lean) · [Excess bound](cubic/Excess.lean)
+
+## Affine avoidance through dimension 25
+
+The [paper](cubic.pdf) proves that for every invertible matrix `A` over F₅ of order at most 25 and any two prescribed vectors `a,b` there exists `x` with `x−a` and `Ax−b` nowhere zero. Taking zero offsets recovers the original problem in these dimensions. The result uses [order 24](incidence.pdf) and [one extra form through rank 20](critical.pdf). The first remaining order here is 26. The separate [all-dimensional formal result](formal/Sharp/Field.lean) covers every other eligible field.
+
+### What is checked
+
+The [source archive](cubic-arxiv.zip) includes the LaTeX and [reproduction instructions](cubic/). A fresh extraction built the 25-page paper in three pdfLaTeX passes with shell escape disabled. The pages were inspected after rendering.
+
+* [Projection candidates](cubic/profiles.py) number 9,582 under the numerical projection and prefix tests. These tests allow unrealizable profiles. [Three checks](cubic/three.cpp) cover 61,160 configurations, of which 784 pass directly and 60,376 after identifying three labels within one group.
+* The [rank-four calculations](cubic/small.cpp) check 9,360 configurations on seven columns, 175,976 on eight and 5,204 frame orbits on nine. For the [conditional counts](cubic/eight.cpp), all 75,980,800 fibres are nonempty, with largest fraction 112/468, strictly below one quarter.
+* The [nine-unit calculation](cubic/cubics.cpp) counts the possible shifts simultaneously. The two nine-unit searches test 11,812 and 29,465 projective points after the linear conditions and rank cutoff. In the basis case four planes survive, all giving three relations supported on six units. In the collinear case none of the 28 sets with 31 points spans a plane. The [ten-unit calculation](cubic/ten.cpp) gives 1,108 planes and 328 satisfying the subset rank bound. The required pair of vanishing coefficients fails in every case.
+* The [integer checker](cubic/check.py) verifies lower bounds of 8, 10, 1,053, 271 and 116 solutions under the five respective sets of hypotheses. Fifteen corruptions involving the claimed numerator, sign or type domain were rejected. The [matrix tests](cubic/matrix.py) verified witnesses on 480 invertible matrices of order two with 12,000 translated affine cases, and on 16 matrices of order 25 for both zero and nonzero offsets. They detected the known failure over F₃. Sampled matrices only test the transfer.
+* In Lean 4.19.0 the [five numerators and their inequalities](cubic/Verify.lean) use no axioms. [Equations.lean](cubic/Equations.lean) checks the five-vertex identity and coefficient equations in characteristic five. [Excess.lean](cubic/Excess.lean) proves the minimal-excess argument for finite coefficient tables under the stated directional hypotheses. Their dependencies are contained in `propext`, `Classical.choice` and `Quot.sound`. The geometric reductions, direction hypotheses, projective searches and the interpretation of the packed transform remain outside Lean. No end-to-end Lean proof at five is claimed.
+
+### Independent audit
+
+Six internal reviews used separate fresh Codex sessions and pinned inputs. The checks included an alternative partition and determinant enumeration, direct multiplication in the truncated ring, exact Fourier fibre counts and a separate evaluation of all 3,037 permitted transform residuals. A second census used Burnside's lemma on 233,259,900 multisets before symmetry reduction in the nine-unit case. The 27 coefficient equations were replayed on all 15,625 shifts in each surviving plane's six-dimensional space. Review corrected a table count and a prototype that normalized projective points by the first free coordinate before using a test that expected the first nonzero coordinate. The final ten-unit counts above use the latter normalization and test every subset size.
+
+### Literature and contributions
+
+The proof uses the [weighted projection lemma of Wu and Peng](https://github.com/zxcipo753/alon-jaeger-tarsi-f7-independent-face-cohomology/blob/3fdc5c9445b754c335da6ae91cc9be8dd455ae05/main.tex) and the [affine transfer of the SII MathRSI team](https://github.com/lisresearchgroup/math-rsi/blob/8db0fda3c6357d7e6d132e1a67956b36a8d7ba2d/case-studies/ajt/paper.tex). The December 20–21 search of papers, [TCSExam](https://moonshotai.github.io/TCSExam/tasks/alon-jaeger-tarsi/), [MathOverflow](https://mathoverflow.net/questions/311958/a-nowhere-zero-point-in-a-linear-mapping-conjecture), [public proof discussions](https://github.com/1337isnot1337/solved-conjectures/issues/303), GitHub repositories and recent commits found no verified unrestricted proof at five or matching order-25 theorem. This bounded search does not establish priority.
+
+Nazeeh Abdul-Hadi initiated and directed the investigation, specified the dimension-15 starting point and requested independent verification. OpenAI Codex developed the new mathematical arguments, manuscript, code and formal checks.
 
 [Exterior contraction and one extra form in the Alon–Jaeger–Tarsi problem](critical.pdf) by Nazeeh Abdul-Hadi · [LaTeX](critical.tex) · [Source and checks](critical-arxiv.zip) · [Lean incidence bounds](critical/Blocks.lean) · [Lean arithmetic](critical/Arithmetic.lean)
 
@@ -10,7 +36,7 @@ The [proof](critical.pdf) treats nonzero linear forms over F₅. A common nonzer
 * For 32 labels in rank 15 the same proper-subspace hypothesis holds.
 * In rank at most 20, every subspace of dimension `r`, including the whole span, contains at most `2r+1` labels.
 
-The third statement applies in particular to the input and output forms of an invertible matrix together with any one nonzero linear form. The proof uses the affine order-24 theorem below. The matrix case at order 25 remains open here.
+The third statement applies in particular to the input and output forms of an invertible matrix together with any one nonzero linear form. The proof uses the affine order-24 theorem below. The later cubic argument above treats matrix order 25.
 
 ### Reproduction
 
