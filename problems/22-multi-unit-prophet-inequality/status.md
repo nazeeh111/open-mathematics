@@ -185,3 +185,9 @@ The [ORdős record](https://github.com/ordos-problems/ordos-problems.github.io/b
 The [cutoff comparison](cutoff-constraints/) studies how much calibration is needed for the deletion argument. It retains the number of selections and uses the cutoff determined by the longer infimum. Its [two-choice example](cutoff-constraints/anc/alternate.py) gives a strict failure of the relaxed cost estimate. The [original two-choice theorem](two-choice-kernel/) continues to apply at this pair.
 
 For diverging budgets, the cutoff calculation has a transition in $(\log M)/k$. A one-sided quadratic constraint removes it. The fully calibrated payoff and the two unused budgets have a joint Brownian limit in Theorem 7.1. The [formal proof](monotonicity/lean/Prophet58/GateComplete.lean) covers the non-strict finite Poisson bound for the cutoff problem. The exact finite obstruction, strict refinement and asymptotics have [separate checks](cutoff-constraints/review.md).
+
+## Changing the independent multiplier, 20 December 2026
+
+The [new comparison](independent-multipliers/) takes the two infima separately and varies how a visit is split between the two real decisions. A second-moment bound on the multiplier is insufficient for simultaneous coverage of every layer, even with two choices. The [exact test](independent-multipliers/anc/Check.lean) concerns a failed comparison of layers, consistent with strict decrease of the [two-choice infima](two-choice-kernel/).
+
+The [asymptotic optimization](independent-multipliers/split.pdf) concerns the deletion inequality. It identifies the best independent multiplier with a charge for missing coverage and determines the possible limiting laws under exact coverage. A Brownian shift argument gives the monotonicity of the covariance used in the calibrated objective. The [verification record](independent-multipliers/review.md) separates these arguments from the Lean theorem about arbitrary continuous splitting profiles.

@@ -117,6 +117,16 @@ Import `Prophet58.QuartComplete`. The [direct statements](../../four-choice-kern
 * [RebateSpace](Prophet58/RebateSpace.lean) and [RebateTime](Prophet58/RebateTime.lean) control interpolation. [RebateMove](Prophet58/RebateMove.lean) handles transitions, [RebateCost](Prophet58/RebateCost.lean) bounds the terminal cost and [RebatePool](Prophet58/RebatePool.lean) charges the forced visits.
 * [RebateFinish](Prophet58/RebateFinish.lean) gives the long-horizon comparison. [QuartData](Prophet58/QuartData.lean) and [RebateData](Prophet58/RebateData.lean) check the finite and interpolation data in the kernel.
 
+## Continuous splitting profiles
+
+[TiltComplete](Prophet58/TiltComplete.lean) fixes a labeled plan before any profile or shorter law is given. Both statements start with the true longer infimum, including the version with independent randomization. The [direct application](../../independent-multipliers/anc/Check.lean) has [42 dependency reports](../../independent-multipliers/verified/lean.txt).
+
+* [TiltLayer](Prophet58/TiltLayer.lean) and [TiltMark](Prophet58/TiltMark.lean) prove the lower envelope comparison, feasibility, masses and prices, including clipped visits.
+* [TiltLoss](Prophet58/TiltLoss.lean) gives the least nonnegative debit for the envelope. [TiltReward](Prophet58/TiltReward.lean) integrates the bound for the shorter law.
+* [TiltOrder](Prophet58/TiltOrder.lean) gives a sufficient condition for zero debit. [TiltCounter](Prophet58/TiltCounter.lean) proves an exact failure of a moment test at two choices and five draws.
+
+See the [paper](../../independent-multipliers/split.pdf) for the order test on products and the asymptotic optimization [outside Lean](../../independent-multipliers/review.md).
+
 ## Deletion with an upper cutoff
 
 [GateComplete](Prophet58/GateComplete.lean) proves nonemptiness and an upper bound for the supremum over admissible expected payoffs, with the action zero allowed. At $k$ selections, the bound is $k^{k+1}e^{-k}/k!$. The [standalone application](../../cutoff-constraints/anc/Check.lean) and [28 reports](../../cutoff-constraints/verified/lean.txt) include that statement and the comparison for marked trees.

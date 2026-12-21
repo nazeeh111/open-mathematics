@@ -25,6 +25,7 @@ import Prophet58.RegretComplete
 import Prophet58.ChannelComplete
 import Prophet58.ReachComplete
 import Prophet58.GateComplete
+import Prophet58.TiltComplete
 import Prophet58.MomentComplete
 import Prophet58.AffineComplete
 import Prophet58.HeatComplete
@@ -93,6 +94,8 @@ Formal components of the adjacent comparison.
   includes every horizon with two selections.
 * 'Gate.finite_bound' treats the cutoff relaxation with both budgets.
   'Gate.poisson_bound' applies to the calibrated comparison trees.
+* 'Tilt.original' and 'Tilt.seeded' apply a continuous splitting profile to
+  the original value. 'Tilt.false_test' refutes a second moment criterion.
 * 'IID.moment_loss' and 'IID.moment_seeded' give a strict loss
   bound when both budgets are at least four. 'IID.dual_every_law'
   proves the shared correction with the same tree for all laws.

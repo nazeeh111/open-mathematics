@@ -252,6 +252,12 @@ example (t : ℕ) (ht : 2 ≤ t) :
 #check Gate.poisson_bound
 #check Gate.envelope
 
+#check Tilt.original
+#check Tilt.seeded
+#check Tilt.Profile.line_free
+#check Tilt.positive_debit
+#check Tilt.false_test
+
 #check IID.moment_loss
 #check IID.moment_seeded
 #check IID.dual_every_law
@@ -1642,3 +1648,43 @@ example (t : ℕ) (ht : 2 ≤ t) :
 #print axioms Prophet58.Gate.pay_bound
 #print axioms Prophet58.Gate.pay_exists
 #print axioms Prophet58.Gate.finite_bound
+
+#print axioms Prophet58.Tilt.Profile.respond_at
+#print axioms Prophet58.Tilt.Profile.joint
+#print axioms Prophet58.Tilt.Profile.floor_cont
+#print axioms Prophet58.Tilt.Profile.floor_le
+#print axioms Prophet58.Tilt.Profile.le_floor
+#print axioms Prophet58.Tilt.Profile.floor_nonneg
+#print axioms Prophet58.Tilt.Profile.floor_label
+#print axioms Prophet58.Tilt.Profile.forced_label
+#print axioms Prophet58.Tilt.Profile.policy
+#print axioms Prophet58.Tilt.Profile.gap_bound
+#print axioms Prophet58.Tilt.Profile.bounded
+#print axioms Prophet58.Tilt.Profile.debit_nonneg
+#print axioms Prophet58.Tilt.Profile.payment
+#print axioms Prophet58.Tilt.Profile.least
+#print axioms Prophet58.Tilt.Profile.debit_zero
+#print axioms Prophet58.Tilt.Profile.mark
+#print axioms Prophet58.Tilt.Profile.masses
+#print axioms Prophet58.Tilt.pivot_le
+#print axioms Prophet58.Tilt.mixed
+#print axioms Prophet58.Tilt.corners
+#print axioms Prophet58.Tilt.beta_pool
+#print axioms Prophet58.Tilt.Profile.dominates
+#print axioms Prophet58.Tilt.Profile.free
+#print axioms Prophet58.Tilt.Profile.line_free
+#print axioms Prophet58.Tilt.moments
+#print axioms Prophet58.Tilt.clip_cont
+#print axioms Prophet58.Tilt.clip_value
+#print axioms Prophet58.Tilt.test_cont
+#print axioms Prophet58.Tilt.test_eq
+#print axioms Prophet58.Tilt.shortfall
+#print axioms Prophet58.Tilt.positive_debit
+#print axioms Prophet58.Tilt.false_test
+#print axioms Prophet58.Tilt.shift
+#print axioms Prophet58.Tilt.Profile.layer_reward
+#print axioms Prophet58.Tilt.Profile.reward
+#print axioms Prophet58.Tilt.Profile.compare
+#print axioms Prophet58.Tilt.Profile.uniform
+#print axioms Prophet58.Tilt.original
+#print axioms Prophet58.Tilt.seeded

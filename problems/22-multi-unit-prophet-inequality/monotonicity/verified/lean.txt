@@ -140,6 +140,46 @@ Prophet58.Gate.poisson_bound {m k : ℕ} {cap : ℝ} {t : Prophet58.Tree} (fit :
   cost (↑m + 2) t ≤ ↑k * (↑k ^ k * rexp (-↑k) / ↑k.factorial)
 Prophet58.Gate.envelope (j : ℕ) (x : ℝ) {p g : ℝ} (hp : 0 ≤ p) (hg : 0 ≤ g) (hu : g ≤ 1) :
   p * Gate.value j (x - (1 - p) * g) + (1 - p) * Gate.value (j + 1) (x + p * g) ≤ Gate.value (j + 1) x
+Prophet58.Tilt.original (k m : ℕ) :
+  let r := IID.ratioInf (k + 1) (k + m + 3);
+  ∃ p ∈ Set.Ioo 0 1,
+    ∃ J,
+      Schedule p (k + 1) (m + 2) J ∧
+        Pooled k m r J ∧
+          ∃ Q,
+            ∀ (G : Tilt.Profile m),
+              ∃ t,
+                Q.matches t ∧
+                  G.Marked p (k + 1) (m + 2) (↑m + 2) J t ∧
+                    (∀ (L : Law),
+                        (↑m + 2) * r *
+                              ∫ (w : IID.Word (k + m + 2)), sSup (IID.topKSums w (k + 1)) ∂IID.draws L (k + m + 2) +
+                            mean L * G.gain k r t ≤
+                          (↑m + 2) * sSup (IID.rewards L (k + m + 2) (k + 1))) ∧
+                      let z := G.gain k r t;
+                      r + min (z / ((↑m + 2) * (↑k + ↑m + 2))) (z / (↑m + 2)) ≤ IID.ratioInf (k + 1) (k + m + 2)
+Prophet58.Tilt.seeded {Ω : Type} [MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
+  [MeasureTheory.IsProbabilityMeasure ν] (k m : ℕ) :
+  let r := IID.seededValue ν (k + 1) (k + m + 3);
+  ∃ p ∈ Set.Ioo 0 1,
+    ∃ J,
+      Schedule p (k + 1) (m + 2) J ∧
+        Pooled k m r J ∧
+          ∃ Q,
+            ∀ (G : Tilt.Profile m),
+              ∃ t,
+                Q.matches t ∧
+                  G.Marked p (k + 1) (m + 2) (↑m + 2) J t ∧
+                    (∀ (L : Law),
+                        (↑m + 2) * r *
+                              ∫ (w : IID.Word (k + m + 2)), sSup (IID.topKSums w (k + 1)) ∂IID.draws L (k + m + 2) +
+                            mean L * G.gain k r t ≤
+                          (↑m + 2) * sSup (IID.seededRewards ν L (k + m + 2) (k + 1))) ∧
+                      let z := G.gain k r t;
+                      r + min (z / ((↑m + 2) * (↑k + ↑m + 2))) (z / (↑m + 2)) ≤ IID.seededValue ν (k + 1) (k + m + 2)
+Prophet58.Tilt.Profile.line_free (k m : ℕ) : (Tilt.Profile.line m).debit k = 0
+Prophet58.Tilt.positive_debit : 5227154733 / 21500743712000 ≤ Tilt.trial.debit 1
+Prophet58.Tilt.false_test : ¬Tilt.trial.sufficient 1
 Prophet58.IID.moment_loss {k N : ℕ} (hk : 4 ≤ k) (hn : k + 4 ≤ N) :
   Moment.estimate (↑k) (↑N - ↑k) < ↑k * (1 - IID.ratioInf k N)
 Prophet58.IID.moment_seeded {k N : ℕ} {Ω : Type} [MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
@@ -303,12 +343,12 @@ Prophet58.Ledger.tables (k M : ℕ) (hk : 1 ≤ k) (hm : 2 ≤ M) : Ledger.Bound
 Prophet58.limit_corollary {k : ℕ} (hk : 0 < k) (step : ∀ (n : ℕ), k ≤ n → requested k n ≤ val k n - val k (n + 1)) :
   (StrictAnti fun i => val k (k + i)) ∧
     Filter.Tendsto (val k) Filter.atTop (nhds (beta k)) ∧ ∀ (n : ℕ), k ≤ n → beta k + tailGain k n ≤ val k n
-Kernel traversal of 1315 declarations gives [propext, Quot.sound, Classical.choice]
-Verified joint dependencies for 1315 declarations
+Kernel traversal of 1354 declarations gives [propext, Quot.sound, Classical.choice]
+Verified joint dependencies for 1354 declarations
 
-The kernel traversal above checks all 1315 declarations together.
-Individual #print axioms results below include 1289 from the preceding library
-and 26 from the new standalone application, with identical imported sources.
+The kernel traversal above checks all 1354 declarations together.
+Individual #print axioms results below include 1315 from the preceding library
+and 39 from the new standalone application, with identical imported sources.
 'Prophet58.Beta.benchmark' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Prophet58.Beta.split_benchmark' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Prophet58.Beta.slice_split' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1624,5 +1664,44 @@ and 26 from the new standalone application, with identical imported sources.
 'Prophet58.Gate.pay_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Prophet58.Gate.pay_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Prophet58.Gate.finite_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.Profile.respond_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.Profile.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.Profile.floor_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.Profile.floor_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.Profile.le_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.Profile.floor_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.Profile.floor_label' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.Profile.forced_label' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.Profile.policy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.Profile.gap_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.Profile.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.Profile.debit_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.Profile.payment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.Profile.least' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.Profile.debit_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.Profile.mark' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.Profile.masses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.pivot_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.corners' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.beta_pool' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.Profile.dominates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.Profile.free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.Profile.line_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.moments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.clip_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.clip_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.test_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.test_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.shortfall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.positive_debit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.false_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.Profile.layer_reward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.Profile.reward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.Profile.compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.Profile.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.original' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Tilt.seeded' depends on axioms: [propext, Classical.choice, Quot.sound]
 
-Validated 1315 axiom reports
+Validated 1354 axiom reports

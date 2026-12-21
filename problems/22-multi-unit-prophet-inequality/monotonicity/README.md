@@ -10,6 +10,8 @@ $$
 
 This gives an affirmative answer to [ORdős Problem 58](https://github.com/ordos-problems/ordos-problems.github.io/blob/main/api/problems/kunit-prophet-iid-monotonicity-in-T.json). In particular, the infimum over all horizons equals the limit $\beta_k$, and $v_{k,T}\ge\beta_k+\sqrt{k}/(1000T)$.
 
+The [multiplier paper](../independent-multipliers/split.pdf) varies the split at a common binary history. It charges the shortfall at each layer to the mean and determines the best leading coefficient within the class of independent multipliers. [Scope and verification](../independent-multipliers/review.md)
+
 The [cutoff analysis](../cutoff-constraints/gate.pdf) describes what the distributional constraints add to the comparison. It identifies the limiting cost of the calibrated tree and gives an exact obstruction with two selections. [Scope and verification](../cutoff-constraints/review.md)
 
 The [uniform estimate](../uniform-lower-bound/reach.pdf) strengthens the lower coefficient to $1/400$ for every horizon, with strict inequality. The [verification record](../uniform-lower-bound/review.md) separates the formal estimates, the two cost computations and an obstruction to the uncharged calculation.
