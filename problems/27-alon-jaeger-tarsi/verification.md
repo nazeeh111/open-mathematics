@@ -1,5 +1,34 @@
 # Verification and status, 20 December 2026
 
+[Exterior contraction and one extra form in the Alon–Jaeger–Tarsi problem](critical.pdf) by Nazeeh Abdul-Hadi · [LaTeX](critical.tex) · [Source and checks](critical-arxiv.zip) · [Lean incidence bounds](critical/Blocks.lean) · [Lean arithmetic](critical/Arithmetic.lean)
+
+## Homogeneous avoidance with one extra form through rank 20
+
+The [proof](critical.pdf) treats nonzero linear forms over F₅. A common nonzero evaluation exists under each of three sets of conditions.
+
+* For 23 labels in rank 10, each proper subspace of dimension `r` contains at most `2r` labels.
+* For 32 labels in rank 15 the same proper-subspace hypothesis holds.
+* In rank at most 20, every subspace of dimension `r`, including the whole span, contains at most `2r+1` labels.
+
+The third statement applies in particular to the input and output forms of an invertible matrix together with any one nonzero linear form. The proof uses the affine order-24 theorem below. The matrix case at order 25 remains open here.
+
+### Reproduction
+
+The [source archive](critical-arxiv.zip) includes the LaTeX and [replay instructions](critical/). Three pdfLaTeX passes on a fresh extraction, with shell escape disabled, produced the 34-page PDF. The renderings were inspected, including the revised pages.
+
+* The [quadratic extension test](critical/planes.cpp) uses exact elimination modulo five. Of 717 initial rank-four frame orbits, 51 pass the cochain test. No length-15 branch reaches a leaf. The two length-16 branches give 14 visits, allowing repetitions. For all 14 the incidence bound is at most 42, while a realization on the preceding list would require at least 48.
+* The [coefficient calculation](critical/fourteen.py) tests 2,400 configurations surviving the line bound. In the last 96, all six coefficients on distinct doubles are nonzero. Translation invariance gives a relation on their original lifts. The [profile calculation](critical/profiles.py) covers 9, 24 and 1,258 proper projection profiles in ranks 10, 15 and 20 respectively. Fourteen of the 16 normalized five-list sums have size 25 and the other two have size 23.
+* The [instance tests](critical/instances.py) certify two disjoint bases in all 1,771, 496 and 41 sublists of size twice the rank for the three examples, then check every coordinate and extra form. The all-input conclusion uses the mathematical argument.
+* [Arithmetic.lean](critical/Arithmetic.lean) checks rank and multiplicity bounds and all 16 final sumset sizes. [Blocks.lean](critical/Blocks.lean) proves the incidence inequalities for two families of sets under explicit intersection and colour conditions. Their printed dependencies in Lean 4.19.0 are contained in `propext`, `Classical.choice` and `Quot.sound`. Neither uses `sorry`, native decision or a problem-specific axiom. The cohomology, geometric reductions, rank-four enumeration and complete quinary theorems remain outside Lean.
+
+### Audit and sources
+
+Seven bounded internal reviews used fresh Codex sessions with pinned inputs. They checked the exterior map, restriction and deletion arguments, transfer of earlier rank bounds, weight-eight mergers, cohomological alternatives, and how the existing integer certificates apply. In particular they checked a second implementation of the rank-four search using interpolation and a different frame rule. It obtained the same 11 weighted orbits. Direct cochain calculations on all 11,476 six-point sets containing a fixed basis found 48 with nonzero classes invisible on the five-point restrictions. All 48 consisted of two complementary triangles. Each of the 6,912 ways to adjoin an off-line point removed that exception. Further checks included 59,724 ordered coefficient completions, the earlier nine-column calculation, and all 15,625 assignments of six affine lines in distinct directions.
+
+The proof builds on [Wu and Peng](https://github.com/zxcipo753/alon-jaeger-tarsi-f7-independent-face-cohomology/blob/3fdc5c9445b754c335da6ae91cc9be8dd455ae05/main.tex) and the earlier [residue](residues.pdf) and [incidence](incidence.pdf) proofs. The 20 December checks of [aiXiv](https://aixiv.online/problems/alon-jaeger-tarsi-conjecture), papers, [public discussion](https://mathoverflow.net/questions/311958/a-nowhere-zero-point-in-a-linear-mapping-conjecture), GitHub repositories, issues and recent commits did not locate an unrestricted resolution at five or a matching extra-form result. This is a bounded search, with no priority claim.
+
+Nazeeh Abdul-Hadi directed the investigation, selected the dimension-15 starting point and required independent verification. OpenAI Codex developed the new proofs, code, formal checks and manuscript.
+
 [Incidences of short equations and nowhere-zero vectors in dimension twenty-four](incidence.pdf) by Nazeeh Abdul-Hadi · [LaTeX](incidence.tex) · [Source and checks](incidence-arxiv.zip) · [Lean certificates](incidence/Verify.lean) · [Trace bound](incidence/TraceBound.lean)
 
 ## Affine avoidance through dimension 24

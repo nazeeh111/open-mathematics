@@ -2,6 +2,10 @@
 
 **Partial resolution, 20 December 2026.** In every dimension over every finite field of order at least four **other than five**, each invertible matrix sends some nowhere-zero vector to a nowhere-zero vector. Over the five-element field the result here reaches **dimension 24**, including arbitrary forbidden values at every input and output coordinate. The first unresolved case here is dimension 25 over F₅. [Lean 4 theorem outside F₅](formal/Sharp/Field.lean) · [Replay record](formal/replay.txt) · [Verification and credits](verification.md)
 
+[Exterior contraction and one extra form in the Alon–Jaeger–Tarsi problem](critical.pdf) · [LaTeX](critical.tex) · [Source and checks](critical-arxiv.zip) · [Lean incidence bounds](critical/Blocks.lean) · [Lean arithmetic](critical/Arithmetic.lean)
+
+**One extra form through rank 20.** Given any invertible matrix over F₅ in that range and any nonzero row `b`, one can require `bx ≠ 0` as well as all coordinates of `x` and `Ax` being nonzero. The proof first treats 23 labels of rank 10 and 32 of rank 15 under the restriction of at most twice the dimension in each proper subspace. The [replay guide](critical/) includes the rank-four computation, matrix examples and Lean scope.
+
 [Incidences of short equations and nowhere-zero vectors in dimension twenty-four](incidence.pdf) · [LaTeX](incidence.tex) · [Source and checks](incidence-arxiv.zip) · [Lean certificates](incidence/Verify.lean) · [Trace bound](incidence/TraceBound.lean)
 
 **Order 24 over F₅.** For an invertible matrix `A` and arbitrary vectors `a,b`, there is an `x` with every coordinate of `x−a` and `Ax−b` nonzero. In the two final projections the supports of short parity equations form restricted families of pairs and triples. Using those restrictions and choosing an attainable right side gives at least 93 and 345 solutions of the respective correction problems. The [replay guide](incidence/) covers the six integer certificates, the original matrix tests and the Lean calculations. The full geometric proof at five remains outside Lean.
