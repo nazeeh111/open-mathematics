@@ -170,6 +170,16 @@ The extra height range in Section 5, the general parallel construction of Sectio
 
 Both files compile with warnings treated as errors. Their axiom reports list only `propext`, `Classical.choice` and `Quot.sound`. The two-band timetable and count formula, the hull and integer programming algorithms, implementation checks and running times are outside these Lean results.
 
+## Sample order
+
+[OrderedColumns.lean](OrderedColumns.lean) proves Theorem 1.2 of the [sample order paper](../sample-order.pdf) from arbitrary real placements in either orientation. In §2 the paper uses $d\ge3$. In the file, $d$ starts at zero and the tile sides are 9 and $b=9d+31$. The walls are $W=(5+9j)b+1$ and $H=8b+24$.
+
+* `PalletLoading.OrderedColumns.progress` proves the bound on the sum of three clipped entries after one column. A rise of three requires the previous sum to be a multiple of three.
+* `exclude` derives the full ordinary columns, the ordered flows and the horizontal prefix levels from a putative extra tile. The last sum would be nine but can be at most seven.
+* `sharp` also proves the matching placement by four grids and an optional full extension. It gives `RealPacks` exactly for $n\le40d+151+jH$. The theorem `original` allows scaling by a common divisor and rounding both scaled walls down.
+
+The default Lake build includes this module. Its axiom reports use only `propext`, `Classical.choice` and `Quot.sound`. Theorems 1.1, 4.1 and 5.2, indexed verification and bit complexity are mathematical proofs in the paper. The Python code is checked separately.
+
 ## Band movements
 
 [ZeroColumns.lean](ZeroColumns.lean) proves Theorem 1.1 of the [band movements paper](../band-moves.pdf). The file takes $d$ starting at zero, so the paper's parameter is $d+1$. In the namespace `PalletLoading.ZeroColumns`, the sides are 7 and $b=7d+10$, the walls are $W=(13+7j)b-4$, $H=8b-1$, and the count is $104d+141+jH$.

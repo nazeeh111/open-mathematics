@@ -1,5 +1,7 @@
 # Reproducing the pallet-loading results
 
+[Sample order](sample-order.pdf) · [Source](sample-order.tex) · [Source archive](sample-order-arxiv.tar.gz)
+
 [Band movements](band-moves.pdf) · [Source](band-moves.tex) · [Source archive](band-moves-arxiv.tar.gz)
 
 [Interval selection](intervals.pdf) · [Source](intervals.tex) · [Source archive](intervals-arxiv.tar.gz)
@@ -57,6 +59,55 @@ python3 profile_gap.py
 - The dispatcher also shortens each wall length to its largest nonnegative filling sum. This optional second reduction uses the longest paths in the two orders of chosen separations, as in [the period proof](phase-peeling.md). `board` gives the dimensions after both steps. The individual verifiers accept solutions of a smaller board inside the original normalized one.
 - A grid records its lower-left corner, tile width and height, column count and row count. A surplus is allowed. Select any $n$ tiles. The comparison with $n$ is arithmetic and the verification does not allocate the selected tiles.
 - Verifiers take the original input together with the specified typed certificate. A compressed prescription is accepted through its parameter checks and the proved construction, with no externally provided loop body. The file `panel_replay.py` and finite test helpers deliberately reconstruct selected layouts for an additional check.
+
+## Sample order
+
+[Theorem 1.2](sample-order.tex) gives the exact optimum for every $d\ge3$ and $j\ge0$ with $b=9d+4$, $H=8b+24$ and $W=(5+9j)b+1$. The count for $9\times b$ tiles is $40d+31+jH$. Four grids at width $5b+1$ and two more for the extension suffice. An additional tile would leave 24 empty unit cells. The order of changes in three column classes forces a final sum of at most seven where nine is necessary. [Lean](lean/README.md#sample-order) checks this family from real placements.
+
+```sh
+python3 classify.py 435 272 9 31 423
+python3 classify.py 435 272 9 31 424
+python3 -m unittest -v test_order
+python3 audit_order.py
+```
+
+These requests return `YES` and `NO`. The six grids cover 118,017 unit cells and leave gaps of areas 99, 186 and 18. The audit uses the [separate sweep](audit_turns.py) on the original dimensions, including transposition and scaling with leftover wall units. It also compares every intermediate phase in small indexed schedules against a dense list of phases.
+
+### Scope of the decision
+
+With reduced coprime sides $4\le a<b$, compact to $W\ge H$ as in the paper. Write $H=U+\beta b$ with $U=\alpha a$ and $0\le\alpha<b$. [Theorem 1.1](sample-order.pdf) gives a polynomial bit-time decision for $0\le\beta<a$, $b\ge4a^3$ and $W\ge800a^4b$ under either condition below.
+
+* $2b<U<3b$, without a further restriction on the residues. The [paired advances](paired_pass.py) can combine several passes. Completing each pass separately misses the examples in Section 4.5.
+* $3b<U<4b$, $\beta\ge1$, $W\bmod b=1$ and $1+(H\bmod b)<b$. The [ordered test](ordered_columns.py) treats one exceptional sample. Example 5.3 explains why a check of the letter totals alone can accept an impossible count.
+
+The individual tests at equality with the unrounded residue product give exclusions at every width in their domains, and sufficient constructions at $W\ge800a^3b$. The [wrapper](pass_bounds.py) checks both minimizing signs on ties. It also accepts cases where a shorter construction fits. Failing the width test leaves that construction unavailable. It gives no upper bound by itself.
+
+### Check a large instance
+
+Run in the problem directory. This is Example 4.3.
+
+```python
+from audit_order import many_pairs
+from pass_bounds import PassSchedule, verify_plan
+t = 2**1200
+args = many_pairs(t, -1)
+s = PassSchedule(*args)
+assert s.frames == 24*t - 4
+assert s.count.bit_length() == 8430
+assert verify_plan(*args, s.count, s.plan)
+assert not verify_plan(*args, s.count+1, s.plan)
+for i in (0, s.frames//2, s.frames-1):
+    assert s.parts(i) == 1
+    assert s.grid_at(i, 0, s.runs(i, 0)-1) is not None
+```
+
+`verify_plan` checks the proposed fields against the original input and recomputes the proved arithmetic branch. It verifies a request without iterating over the number of frames or tiles. `grid_at(i,j,k)` uses zero-based indices within `frames`, `parts(i)` and `runs(i,j)`. It returns a grid in normalized units and the original axis order, or `None` for padding in a delegated schedule. Filter those empty slots for a complete replay. The separate `grids` routine materializes small examples subject to a budget. Exhausting it is inconclusive.
+
+### Checks and credit
+
+The reproducible audit compared 870 one-pass queries with state enumeration, of which 321 passed. It obtained plans for 10,111 long strips, including 789 product ties and 2,932 cases where `circle` alone returned an interval of two consecutive counts. In a further 13,451 inputs it checked 499 complete phase sequences, sweeping 222,390 grids across 159 of them. It queried all four large families through $t=2^{1200}$. The tests include checking that attempts to visit a frame during verification would fail. These finite observations supplement the written proofs.
+
+Three independent automated reviews separately checked the multiple-sample argument, the one-sample order proof and the Python implementation. A review found that some grid slots inherited from the circle algorithm can be empty. The interface now documents this and the regression compares all 2,478 nonempty slots with explicit replay on the affected input. Nazeeh Abdul-Hadi selected the problem and directed the investigation toward short certificates for large binary inputs, independent verification and publication. OpenAI Codex developed the proofs, manuscript, software, formalization and checks. The [status check](prior-work.md#sample-order) found no verified resolution of unrestricted TOPP 55.
 
 ## Band movements
 
@@ -746,15 +797,15 @@ Three independent automated readings checked the movement criterion and geometry
 
 ## Contributions and review
 
-Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. This allocation of work applies to all ten papers in this directory. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
+Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. This allocation of work applies to all eleven papers in this directory. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
 
 ## Rebuild the papers
 
-Each [band-movement](band-moves-arxiv.tar.gz), [interval-selection](intervals-arxiv.tar.gz), [sampled-word](wall-words-arxiv.tar.gz), [circle-cover](turns-arxiv.tar.gz), [short-strip](four-heights-arxiv.tar.gz), [long-strip](long-strips-arxiv.tar.gz), [variable-long-side](bar-equality-arxiv.tar.gz), [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
+Each [sample-order](sample-order-arxiv.tar.gz), [band-movement](band-moves-arxiv.tar.gz), [interval-selection](intervals-arxiv.tar.gz), [sampled-word](wall-words-arxiv.tar.gz), [circle-cover](turns-arxiv.tar.gz), [short-strip](four-heights-arxiv.tar.gz), [long-strip](long-strips-arxiv.tar.gz), [variable-long-side](bar-equality-arxiv.tar.gz), [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
 
 ```sh
 set -e
-for paper in band-moves intervals wall-words turns four-heights long-strips bar-equality short-three fixed-side pallet
+for paper in sample-order band-moves intervals wall-words turns four-heights long-strips bar-equality short-three fixed-side pallet
 do
   out=$(mktemp -d)
   tar -xzf "$paper-arxiv.tar.gz" -C "$out"
@@ -769,4 +820,4 @@ do
 done
 ```
 
-All ten distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.
+All eleven distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.
