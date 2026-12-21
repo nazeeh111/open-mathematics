@@ -12,11 +12,21 @@ The target has a universal quantifier over finite simple **3-regular** source gr
 | [M. Kripner, V. Rozhoň, R. Šámal, M. Šindelář and A. Zámečník, A six-spin obstruction to antiferromagnetic biclique maximization, v1](https://hexagonmath.org/pdf/2610.00241v1) | Theorem 2.1, Lemma 3.2 and Section 5 give the counterexample, its signed expansion and the two-coincident-laws observation. The source has degree sequence $(2,3,4,1,1,1)$. The paper explicitly leaves regular graphs open. |
 | [E. Davies, M. Jenssen, W. Perkins and B. Roberts, Tight bounds on the coefficients of partition functions via stability, v2](https://arxiv.org/pdf/1704.07784v2#page=21) | Proposition 23 proves stability in sampling distance for the cubic antiferromagnetic Potts model. Theorem 1.2 here treats every interaction in the question of rank greater than one, via the joint spin law on one side of the biclique. |
 
+A supplementary check on 21 December verified [H. Hatami, Graph norms and Sidorenko’s conjecture, v1](https://arxiv.org/pdf/0806.0047v1). Theorems 2.8, 2.9(iii) and 2.14 imply the Sidorenko lower bound on the cube. Section 5.4 gives a direct Cauchy–Schwarz calculation with a four-cycle term for the converse in Theorem 1.3. The supplementary search for quantitative cubic stability did not locate the uniform result above.
+
 The literature and public-proof searches included combinations of “antiferromagnetic”, “one positive eigenvalue”, “biclique-maximizing”, “Sah Sawhney Stoner Zhao”, “cubic”, “3-regular”, “homomorphism maxima”, “bipartite double cover”, “six-spin obstruction” and both conjecture numbers. The [regular problem record](https://mathdb.com/p/w99d36f9ef4c/sah-sawhney-stoner-zhao-conjecture-on-antiferromagnetic-homo) and the [general problem record](https://mathdb.com/p/hb590d2255cc/antiferromagnetic-biclique-maximizing-conjecture) were leads. The mathematical comparisons above are based on the primary sources.
 
 ## Repository search
 
 The [28 branch tips](checks/branch-tips.txt) are the heads inspected in the initial search of [open-mathematics](https://github.com/nazeeh111/open-mathematics). The search deduplicated blobs by Git object ID, including changes on non-default branches. It checked paths, 11,337 text and source blobs and extracted text from 292 PDFs. Terms included the above phrases, spelling variants, the paper identifiers, graph partition functions and reverse Sidorenko inequalities. The three text hits for bipartite double covers concerned slope number and star chromatic index. The scan did not index the contents of 203 large blobs excluded by the 3,500,000-byte Git filter, largely certificates and data. Their paths were screened separately.
+
+The [resumable scan](checks/scan_tips.py) and [matching output](checks/scan_tips.txt) record the checked search terms, object counts and candidate paths. Run the following from the problem directory with Git, Python 3.11 or later and Poppler’s pdftotext. Point the scanner to a local clone containing the listed commits, trees and blobs below the size limit.
+
+```sh
+python3 -B checks/scan_tips.py --repo /path/to/open-mathematics --cache /path/to/scan.sqlite
+```
+
+The scan deduplicates by blob ID and reads Git objects directly, with network fetching disabled. A second run with the same cache reuses completed work. Supply a replacement table in the same format with --tips to scan new revisions. Compare the reported counts with the record before interpreting the results. A hit requires inspection of the mathematical statement. A missing blob is outside the content search.
 
 To revisit a tip, use its full hash with `git ls-tree -r` and `git grep -iE` in a clone containing that revision. For PDF-only work, feed `git show REV:PATH` into `pdftotext - -`. Compare the exact class of source graphs, the allowed inertia and the direction of the inequality before crediting a resolution. For a subsequent search, compare those hashes to the current heads and inspect changed statements.
 

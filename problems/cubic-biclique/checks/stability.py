@@ -82,16 +82,16 @@ def audit_graph(g):
                 assert a not in A | adj[t] and z not in adj[t]
         if w not in covered:
             packed.append((w,t))
-            here = ball(adj,{w},8)
-            assert len(here) <= 766
+            here = ball(adj,{w,t},5)
+            assert len(here) <= 188
             covered.update(here)
     assert bad <= covered | near
-    assert len(bad) <= 138*len(tri)+766*len(packed)
+    assert len(bad) <= 138*len(tri)+188*len(packed)
     touched = set()
     for w,t in packed:
-        local = ball(adj,{w,t},2)
-        assert local.isdisjoint(touched)
-        touched.update(local)
+        assert ball(adj,{w,t},2) <= ball(adj,{w},4)
+        assert ball(adj,{w},4).isdisjoint(touched)
+        touched.update(ball(adj,{w,t},1))
     return len(bad),len(packed),switches
 
 
@@ -171,7 +171,7 @@ def main():
         print(f'n={n} labelled cubic graphs={count} with a selected pair={clean}')
     samples = examples() | additional_graphs()
     stats = {name:audit_graph(g) for name,g in samples.items()}
-    assert stats['switch'][2] > 0 and stats['prism'][1] >= 2
+    assert stats['switch'][2] > 0 and stats['prism'][1] >= 3
     for tag in additional_graphs():
         print(tag, 'outside K33, pairs, replacements', *stats[tag])
     print('model floor(10^18 rho) e with 2^(-e-1) < 1-rho < 2^(-e) comparisons')
