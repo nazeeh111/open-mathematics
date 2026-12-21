@@ -43,3 +43,4 @@ import Direct.ExplainRobust
 import Direct.AnchorAll
 import Direct.AnchorExample
 import Direct.AnchorOutput
+import Direct.FanOutput

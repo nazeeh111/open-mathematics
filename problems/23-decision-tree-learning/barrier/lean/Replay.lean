@@ -492,6 +492,140 @@ private def directTargets : List Name := [
   `Direct.Anchor.Hunt.reverse_node,
   `Direct.Anchor.Hunt.succeed,
   `Direct.Anchor.Hunt.wins,
+  `Direct.Fan.blend,
+  `Direct.Fan.average,
+  `Direct.Fan.pin_small,
+  `Direct.Fan.extend_zero,
+  `Direct.Fan.extend_unique,
+  `Direct.Fan.flat_fixed,
+  `Direct.Fan.error_count,
+  `Direct.Fan.cube_rate,
+  `Direct.Fan.truncate_guarantee,
+  `Direct.Fan.transfer,
+  `Direct.Fan.signal_count,
+  `Direct.Fan.signal_interp,
+  `Direct.Fan.signal_fresh,
+  `Direct.Fan.feed_gate,
+  `Direct.Fan.batch,
+  `Direct.Fan.compass,
+  `Direct.Fan.fixed_finite,
+  `Direct.Fan.board_finite,
+  `Direct.Fan.corner_finite,
+  `Direct.Fan.corner_first,
+  `Direct.Fan.reflect_diff,
+  `Direct.Fan.image_pair,
+  `Direct.Fan.center_step,
+  `Direct.Fan.center_min,
+  `Direct.Fan.center_extra,
+  `Direct.Fan.middle,
+  `Direct.Fan.middle_extra,
+  `Direct.Fan.volume_pos,
+  `Direct.Fan.strip,
+  `Direct.Fan.multiply,
+  `Direct.Fan.variation,
+  `Direct.Fan.grow_box,
+  `Direct.Fan.trim_size,
+  `Direct.Fan.stake_pos,
+  `Direct.Fan.stake_bad,
+  `Direct.Fan.twice,
+  `Direct.Fan.independent,
+  `Direct.Fan.charge_agrees,
+  `Direct.Fan.fresh_literal,
+  `Direct.Fan.finite_safe,
+  `Direct.Fan.scalar,
+  `Direct.Fan.head_test,
+  `Direct.Fan.vol_square,
+  `Direct.Fan.zeroes,
+  `Direct.Fan.balanced_box,
+  `Direct.Fan.fuse,
+  `Direct.Fan.sweep_image,
+  `Direct.Fan.raw_hits,
+  `Direct.Fan.raw_count,
+  `Direct.Fan.raw_split,
+  `Direct.Fan.raw_sweep,
+  `Direct.Fan.switch_value,
+  `Direct.Fan.three_value,
+  `Direct.Fan.three_cube,
+  `Direct.Fan.terminal,
+  `Direct.Fan.square_bound,
+  `Direct.Fan.block_cost,
+  `Direct.Fan.apply_branch,
+  `Direct.Fan.cost_branch,
+  `Direct.Fan.interp_branch,
+  `Direct.Fan.branch_area,
+  `Direct.Fan.fresh_branch,
+  `Direct.Fan.bill_ok,
+  `Direct.Fan.join_vol,
+  `Direct.Fan.aggregate,
+  `Direct.Fan.book,
+  `Direct.Fan.safe_zero,
+  `Direct.Fan.safe_one,
+  `Direct.Fan.safe_flip,
+  `Direct.Fan.root_three,
+  `Direct.Fan.unit_tip,
+  `Direct.Fan.flip_tip,
+  `Direct.Fan.tip_safe,
+  `Direct.Fan.tip_eq,
+  `Direct.Fan.tip_gap,
+  `Direct.Fan.tip_cost,
+  `Direct.Fan.gap_switch,
+  `Direct.Fan.gap_majority,
+  `Direct.Fan.impossible,
+  `Direct.Fan.sweep_poly,
+  `Direct.Fan.pass_perm,
+  `Direct.Fan.sweep_uses,
+  `Direct.Fan.sweep_fresh,
+  `Direct.Fan.semantics,
+  `Direct.Fan.conversion,
+  `Direct.Fan.pure_conversion,
+  `Direct.Fan.interp_bool,
+  `Direct.Fan.outside,
+  `Direct.Fan.locality,
+  `Direct.Fan.untouched,
+  `Direct.Fan.multi,
+  `Direct.Fan.pass_cons,
+  `Direct.Fan.gap_cons,
+  `Direct.Fan.gap_step,
+  `Direct.Fan.gap_zero,
+  `Direct.Fan.gap_one,
+  `Direct.Fan.gap_abs,
+  `Direct.Fan.block_ok,
+  `Direct.Fan.general_words,
+  `Direct.Fan.board_parts,
+  `Direct.Fan.append_hits,
+  `Direct.Fan.on_board,
+  `Direct.Fan.rose_sound,
+  `Direct.Fan.tree_total,
+  `Direct.Fan.tree_budget,
+  `Direct.Fan.too_many,
+  `Direct.Fan.one_charge,
+  `Direct.Fan.side_fresh,
+  `Direct.Fan.plain_pair,
+  `Direct.Fan.side_image,
+  `Direct.Fan.square_image,
+  `Direct.Fan.all_high,
+  `Direct.Fan.ones_cube,
+  `Direct.Fan.force_charge,
+  `Direct.Fan.side_cost,
+  `Direct.Fan.add_zeroes,
+  `Direct.Fan.add_ones,
+  `Direct.Fan.and_square,
+  `Direct.Fan.conjunction_probe,
+  `Direct.Fan.at_most_total,
+  `Direct.Fan.at_most_one,
+  `Direct.Fan.charge_front,
+  `Direct.Fan.charge_tail,
+  `Direct.Fan.gate_count,
+  `Direct.Fan.bits_update,
+  `Direct.Fan.more,
+  `Direct.Fan.norm_bound,
+  `Direct.Fan.norm_lift,
+  `Direct.Fan.diameter,
+  `Direct.Fan.weight_enough,
+  `Direct.Fan.weight_lower,
+  `Direct.Fan.volume_one,
+  `Direct.Fan.mixed_envelope,
+  `Direct.Fan.weight_product,
   `Direct.First.tag_coeff,
   `Direct.First.tag_injective,
   `Direct.First.powers_injective,
@@ -970,6 +1104,46 @@ private def auditAxioms (env : Environment) (items : Std.HashMap Name ConstantIn
       throw <| IO.userError s!"Unapproved transitive axiom {name}"
   IO.println s!"Transitive axioms of all safe project declarations: {audit.axioms}"
 
+/-- A private helper in each of two files may have the same display name.
+Lean 4.19's asynchronous index requires such names to be unique within
+one module. Carry the checked kernel environment across actual module
+boundaries, rebuilding only the elaborator wrapper. Use kernel lookups for declarations already
+replayed because the wrapper holds no previous async tasks. No project module
+is imported, no declarations are renamed or skipped. -/
+private structure UnitData where
+  name : Name
+  before : List Name
+  entries : Std.HashMap Name ConstantInfo
+
+private def replayUnits (base : Environment) (work : List UnitData)
+    (items : Std.HashMap Name ConstantInfo) : IO Environment := do
+  let mut env := base
+  let mut left := work
+  let mut done : NameSet := {}
+  let mut total := 0
+  while !left.isEmpty do
+    let mut future : List UnitData := []
+    for part in left do
+      if part.before.all fun n => done.contains n then
+        for (name, _) in part.entries.toList do
+          if (env.toKernelEnv.find? name).isSome then
+            throw <| IO.userError s!"Already present before replay {name}"
+        let checked ← env.replay part.entries
+        env := Environment.ofKernelEnv checked.toKernelEnv
+        done := done.insert part.name
+        total := total + part.entries.size
+      else
+        future := part :: future
+    unless future.length < left.length do
+      throw <| IO.userError "Project imports did not admit a replay order"
+    left := future.reverse
+  unless total == items.size do
+    throw <| IO.userError s!"Replayed {total} of {items.size} safe declarations"
+  for (name, _) in items.toList do
+    unless (env.toKernelEnv.find? name).isSome do
+      throw <| IO.userError s!"Missing safe declaration after replay {name}"
+  return env
+
 def main (args : List String) : IO Unit := do
   unless args = [] || args = ["direct"] || args = ["all"] do
     throw <| IO.userError "Expected no argument, direct, or all"
@@ -984,15 +1158,19 @@ def main (args : List String) : IO Unit := do
   let mut deps : Array Import := #[]
   let mut items : Std.HashMap Name ConstantInfo := {}
   let mut skipped := 0
+  let mut work : List UnitData := []
   while !todo.isEmpty do
     let mod := todo.head!
     todo := todo.tail!
     if seen.contains mod then continue
     seen := mod :: seen
     let (data, _) ← readModuleData (← findOLean mod)
+    let mut before := []
+    let mut unit : Std.HashMap Name ConstantInfo := {}
     for i in data.imports do
       if (`Barrier).isPrefixOf i.module || (includeDirect && (`Direct).isPrefixOf i.module) ||
           (includeProfile && (`Profile).isPrefixOf i.module) then
+        before := i.module :: before
         todo := i.module :: todo
       else if !(deps.any fun j => i.module == j.module) then
         deps := deps.push i
@@ -1008,17 +1186,19 @@ def main (args : List String) : IO Unit := do
         if items.contains ci.name then
           throw <| IO.userError s!"Duplicate declaration {ci.name}"
         items := items.insert ci.name ci
+        unit := unit.insert ci.name ci
+    work := ⟨mod,before,unit⟩ :: work
   let base ← importModules deps {} (trustLevel := 0)
   for mod in seen do
     if (base.getModuleIdx? mod).isSome then
       throw <| IO.userError s!"Already imported {mod}"
   for name in expected do
-    unless items.contains name && !base.contains name do
+    unless items.contains name && !(base.toKernelEnv.find? name).isSome do
       throw <| IO.userError s!"Missing or previously imported target {name}"
-  let fresh ← base.replay items
+  let fresh ← replayUnits base work items
   auditAxioms fresh items
   for name in expected do
-    let some (.thmInfo _) := fresh.find? name
+    let some (.thmInfo _) := fresh.toKernelEnv.find? name
       | throw <| IO.userError s!"Missing replayed theorem {name}"
     IO.println s!"Replayed {name}"
   IO.println s!"Replayed {items.size} safe declarations from {seen.length} project modules"
