@@ -44,3 +44,9 @@ import Direct.AnchorAll
 import Direct.AnchorExample
 import Direct.AnchorOutput
 import Direct.FanOutput
+import Direct.CompareCost
+import Direct.CompareEntropy
+import Direct.CompareGrid
+import Direct.CompareMoment
+import Direct.CompareOutput
+import Direct.CompareStop

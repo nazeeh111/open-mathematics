@@ -280,5 +280,35 @@ if __name__ == "__main__":
            "loss (trim n t) u ≤ (Fintype.card (Input I) : ℚ) * (e/2)", TYPE_ERROR)
     reject("FanAcceptance.lean", "let d := 3*(1+10*k+m)",
            "let d := 0*(1+10*k+m)", TYPE_ERROR)
+    reject("CompareAcceptance.lean", "(terms f).card ≤ t.leaves",
+           "(terms f).card < t.leaves", TYPE_ERROR)
+    reject("CompareAcceptance.lean", "observed K i j :=",
+           "observed K j i :=", TYPE_ERROR)
+    reject("CompareAcceptance.lean", "≤ t.leaves^(Fintype.card J)",
+           "< t.leaves^(Fintype.card J)", TYPE_ERROR)
+    reject("CompareAcceptance.lean", "Fintype.card L ≤ 2^d * t.leaves",
+           "Fintype.card L ≤ 2^d", TYPE_ERROR)
+    reject("CompareAcceptance.lean", "↔ ends f b V j X",
+           "↔ ends f (!b) V j X", TYPE_ERROR)
+    reject("CompareAcceptance.lean", "peaks f (full f) π bound :=",
+           "peaks f (full f) π 0 :=", TYPE_ERROR)
+    reject("CompareAcceptance.lean", "¬ peaks f (full f) π q",
+           "¬ peaks f (full f) π (q+1)", TYPE_ERROR)
+    reject("CompareAcceptance.lean", "* 2^(S.card+1)",
+           "* 2^(S.card+2)", TYPE_ERROR)
+    reject("CompareAcceptance.lean", "(locations t false).card * (locations t true).card",
+           "(locations t false).card * (locations t false).card", TYPE_ERROR)
+    reject("CompareAcceptance.lean", "2 * (∑ x, corr t j A x)",
+           "3 * (∑ x, corr t j A x)", TYPE_ERROR)
+    reject("CompareAcceptance.lean", "B.card + 1 ≤ uses j t",
+           "B.card + 2 ≤ uses j t", TYPE_ERROR)
+    reject("CompareAcceptance.lean", "2 * errors P t u + K",
+           "3 * errors P t u + K", TYPE_ERROR)
+    reject("CompareAcceptance.lean", "≤ value w P t :=",
+           "< value w P t :=", TYPE_ERROR)
+    reject("CompareAcceptance.lean", "result.leaves ≤ s ∧",
+           "result.leaves < s ∧", TYPE_ERROR)
+    reject("CompareAcceptance.lean", "(s*K) + 4*Z",
+           "(s*K) + 3*Z", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
