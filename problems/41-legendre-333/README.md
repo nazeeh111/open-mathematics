@@ -106,7 +106,8 @@ Several conclusions hold even when both groups are trivial.
   moment is fixed. A permutation of the 37 columns that acts by
   an affine unitary map at each of the nine frequencies must
   preserve the signs themselves. The [decoder](code/column_products.py)
-  includes checks on the ambiguous columns.
+  includes checks on the ambiguous columns. The [Lean proof](lean/ColumnProducts.lean)
+  derives uniqueness up to that exception from the sign equations.
 
 - The squared Fourier magnitudes at primitive characters of orders
   333 and 111 have degrees at least **six** and **three** over

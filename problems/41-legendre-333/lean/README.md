@@ -58,6 +58,9 @@ the resulting modules. See the [axiom report](../evidence/lean-axioms.txt).
 | [NormBridge](NormBridge.lean) | In any commutative ring the relative product at ninth roots has the stated two coordinates. The full norm modulo nine depends only on the three row sums. Two further congruences use a function inducing the third power modulo three. These computations use explicit divisibility witnesses. |
 | [CubicValues](CubicValues.lean) | Substitution of the cube of the second variable in nine arbitrary integer polynomials gives both further congruences with no extra hypothesis. Given the root equations, multiplying all six evaluations at primitive exponents gives the norm. |
 | [LagProbes](LagProbes.lean) | For every modulus at least 56, `Lag.criterion` is equivalent to `IsPair` using an integer error divided by the modulus, its symmetry and zero sums, a fourth moment inequality and two finite sets of linear tests. The proof assumes no multiplier. It includes the correlations of the test words of lengths 3 and 37. The Fourier justification for the inequalities and the sharper computational thresholds are outside this module. |
+| [ColumnAlgebra](ColumnAlgebra.lean) | Cyclic product identity for two length-nine columns and Frobenius argument modulo 167. |
+| [ColumnEnergy](ColumnEnergy.lean) | The two energy inequalities and the contradiction for a nonzero product divisible by 74. |
+| [ColumnProducts](ColumnProducts.lean) | `Col.collision` proves uniqueness except for the two opposite constant columns for every admissible odd profile. `Col.opposite_zero` gives their common product and `Col.pair_collision` applies the result to the length-nine projection of any `IsPair`. The first-moment decoder and affine unitary corollary are outside this proof. |
 | [Check](Check.lean) | A downstream application of compression, the classification and the axiom queries. |
 
 The only dependencies reported for the queried proofs are the standard

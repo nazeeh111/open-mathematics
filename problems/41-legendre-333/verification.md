@@ -390,6 +390,9 @@ in the product theorem by direct powering and a real norm recurrence.
 For one profile from the archived sign arrays it enumerates all
 262,144 pairs of sign columns and obtains 262,143 images. The proof
 for every profile uses the length-nine identities in the paper.
+The [Lean collision theorem](lean/ColumnProducts.lean) applies directly
+to `IsPair` through `Col.pair_collision`. Its conclusion allows only
+the two opposite constant pairs as a nontrivial collision.
 
 The script also reconstructs the eight sign arrays under
 `evidence/witnesses/`. Each reconstruction fails the independent

@@ -19,6 +19,7 @@ import OrbitTests
 import NormBridge
 import CubicValues
 import LagProbes
+import ColumnProducts
 
 /-! A downstream client. Re-instantiate the theorem without the
 abbreviation for the length-111 relaxation. -/
@@ -123,3 +124,12 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.Lag.probe_values
 #print axioms Legendre.Lag.exact_zero
 #print axioms Legendre.Lag.criterion
+#print axioms Legendre.Col.norm_product
+#print axioms Legendre.Col.det_corr
+#print axioms Legendre.Col.cube_frob
+#print axioms Legendre.Col.residues_flat
+#print axioms Legendre.Col.no_edge
+#print axioms Legendre.Col.constant_diff
+#print axioms Legendre.Col.collision
+#print axioms Legendre.Col.opposite_zero
+#print axioms Legendre.Col.pair_collision
