@@ -70,6 +70,7 @@ import factors
 import merging
 import components
 import componentcuts
+import largeparts
 import shifts
 import rigidity
 import single
@@ -129,6 +130,8 @@ def checker_tests():
 
 
 def generate(name):
+    if name in largeparts.NAMES:
+        return largeparts.instance(name)
     if name in componentcuts.CASES:
         return componentcuts.instance(name)
     if name in merging.CASES:
@@ -255,6 +258,7 @@ NAMES = (tuple(merging.CASES) + components.CASES + componentcuts.CASES +
          tuple(xfactors.CASES) +
          tuple(onecontact.CASES) +
          tuple(morewide.CASES) +
+         largeparts.NAMES +
          sixth.CASES +
          sparse.CASES + band.CASES + twelve.CASES + eleven.CASES + ("Third11",) +
          tuple(rankbands.CASES) +
@@ -410,6 +414,7 @@ STAGES = {"basics": basics, "networks": networks, "openings": openings,
           "xfactors": xfactors.audit,
           "onecontact": onecontact.audit,
           "wide12": morewide.audit,
+          "largeparts": largeparts.audit,
           "pulses": signed_projections,
           "census": third.main,
           "families": families, "images": images,
