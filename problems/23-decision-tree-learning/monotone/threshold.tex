@@ -1,0 +1,1146 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage{microtype}
+\hypersetup{
+ pdftitle={Learning decision trees from hidden read-once formulas},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Decision trees under the uniform distribution},
+ pdfkeywords={Decision trees, membership queries, monotone functions, read-once formulas, tree rank}}
+\setlength{\textwidth}{33pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\cd}{\operatorname{cd}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\Class}{\mathcal C}
+\newcommand{\Rank}{\operatorname{rk}}
+\newcommand{\NN}{\mathcal N}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\co}{\mathbb C}
+\newcommand{\dt}{\operatorname{dt}}
+\newcommand{\adv}{\operatorname{adv}}
+\newcommand{\dual}[1]{\overline{#1}}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\title[Learning trees from hidden formulas]{Learning decision trees\\from hidden read-once formulas}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 06E30}
+\keywords{Decision trees, membership queries, monotone functions, read-once formulas, tree rank}
+
+\begin{document}
+
+\begin{abstract}
+Fix $d\ge3$. Suppose an increasing Boolean function has a decision
+tree with at most $s$ leaves and also a read-once formula built from
+arbitrary increasing gates of fan-in at most $d$ and unweighted
+threshold gates of any fan-in. Neither representation is given.
+We give a deterministic membership-query algorithm that returns
+an explicit decision tree of uniform error at most $\epsilon$ in time
+polynomial in $n,s,1/\epsilon$. The tree may have more than $s$
+leaves. We recover the formula exactly by checking small restrictions
+and inserting one variable at a time. We then construct an evaluation
+strategy of cost at most $8(d+1)$ times the minimum decision tree
+rank. The key step uses ranks defined separately for the two possible
+outputs. For the threshold basis a second argument uses finite
+differences at complex sixth roots of unity. The learning result
+extends to unknown input signs with success probability at least $2/3$.
+\end{abstract}
+\maketitle
+
+\section{The two representations}
+
+A short formula need not give a small decision tree by direct
+expansion. For example, consider a conjunction of $m$ disjoint
+two-variable disjunctions. Its minimal positive inputs alone force
+$2^m$ leaves in any exact tree. Indeed, if two such inputs reached
+the same leaf, their coordinatewise minimum would also reach it.
+In the other direction, a formula may have many more inputs than the
+logarithm of the smallest tree size. Branching on all of them can be
+exponentially too expensive. The problem here is to exploit a bound on
+the size of a \emph{different}, unavailable tree.
+
+Write $[n]=\{1,\ldots,n\}$ and use the coordinatewise order on
+$\{0,1\}^n$. Increasing means nondecreasing. A decision tree queries
+a single input coordinate at each internal node and returns a bit at
+each leaf. Its size is its number of leaves. Write $\dt(f)$ for the
+minimum size of an exact tree. A membership query chooses any input
+$x$ and receives $f(x)$. All errors are under independent fair input
+bits. Logarithms have base two.
+
+\begin{definition}
+For an integer $d\ge3$, let $\Class_d$ consist of the constants and
+the functions represented by formulas with at most one occurrence of
+each input variable and two kinds of gates. One can use any increasing
+Boolean gate on at most $d$ inputs, and also
+\[
+ T_{m,k}(y)=\one\{y_1+\cdots+y_m\ge k\},
+ \qquad 1\le k\le m,
+\]
+for arbitrary $m$. Write $\mathcal T$ for the class using just the
+second kind. Variables may be unused.
+\end{definition}
+
+\begin{theorem}\label{th:main}
+For each fixed $d\ge3$ there is a deterministic algorithm which, given
+$n$, $s\ge1$, $0<\epsilon\le1$, and membership access to
+$f\in\Class_d$ satisfying $\dt(f)\le s$, returns an explicit decision
+tree of error at most $\epsilon$ in time $\poly_d(n,s,1/\epsilon)$.
+The membership part uses only $(n+1)^{O(d)}$ queries, up to a factor
+depending on $d$. The number of output leaves is at most
+\[
+  2^{3(8(d+1)\ceil{\log s}+\ceil{\log(1/\epsilon)})}.
+\]
+For $\mathcal T$ one can instead use the bound
+$2^{3(1+10\ceil{\log s}+\ceil{\log(1/\epsilon)})}$.
+\end{theorem}
+
+The output is weakly proper in the terminology of
+Blanc, Lange, Qiao and Tan \cite{BLQTopen}. Monotonicity is a
+promise on the target. The prediction tree faces no additional
+monotonicity requirement. The theorem addresses a subclass of the
+monotone case in Section~4 of their question. The class permits
+arbitrarily deep formulas and unbounded thresholds. Our argument
+gives no polynomial bound uniform in $d$. The accuracy input need
+only specify $\ceil{\log(1/\epsilon)}$, and we count the time to
+read all explicit inputs.
+
+\subsection{Prior work and the role of the formula}
+The algorithm of Blanc, Lange, Qiao and Tan
+\cite[Theorem~2]{BLQT} for general monotone targets uses uniform
+labeled examples and returns a size-$s$ tree, with an
+almost-polynomial running time. O'Donnell and Servedio \cite{OS}
+gave a polynomial-time learner at constant accuracy for monotone
+decision trees with a different hypothesis representation.
+Our use of membership queries permits exact discovery of the
+auxiliary formula under the additional structural promise.
+
+Bshouty, Hancock, Hellerstein and Karpinski \cite{BHHK} already gave
+polynomial-time identification of monotone read-once threshold formulas
+with membership queries. Bshouty, Hancock and Hellerstein \cite{BHH}
+treated the union of the bounded fan-in and symmetric bases with
+membership and equivalence queries. Chistikov and Voronenko \cite{CV}
+studied how to simulate equivalence tests by testing restrictions.
+For an increasing target, constancy on any subcube can be checked at
+its two ends. Chistikov \cite[Sections~5--8]{Chi} proved a checking
+theorem for arbitrary \emph{finite} bases. Our proof uses his coloring
+method. We test the different obtainable small tables and show how to
+include threshold gates of unbounded arity. A direct insertion algorithm
+then suffices for exact recovery. All oracle steps are given below.
+
+Even exact identification leaves open the cost of returning an
+ordinary tree. For this part we use the relation between rank and
+prediction mistakes and the weighted composition method of Dahiya and
+Mahajan \cite{DM}. A child of rank one contributes zero in the basic
+composition lower bound. More subtly, a chain of ancestors can all have
+the same rank as a distinguished child. We bound the additional cost
+along such a chain by examining the side assignments on which the
+child matters. The two output-specific ranks allow for progress even
+when the ordinary rank stays fixed.
+
+\begin{example}\label{ex:running}
+Let $A,B$ be increasing functions on disjoint blocks, and let $u,v$
+be two more bits. Consider
+\[
+       (u\wedge v)\ \vee\ (u\wedge A)\ \vee\ (v\wedge B).
+\]
+This display specifies one four-input gate applied to $u,v,A,B$.
+The input $A$ matters precisely on $u=1,v=0$, where the entire
+function equals $A$. Predicting these two answers makes passage to
+$A$ free. Replacing $u$ by a disjunction of two fresh bits changes the
+set of enabling assignments from a subcube to a union of subcubes.
+Lemma~\ref{lem:direction} accounts for this distinction.
+\end{example}
+
+\section{Checking a proposed formula}\label{sec:checking}
+
+We will use two facts about disjoint composition. The first describes
+where an unknown group of variables can occur in a known tree. The
+second allows us to verify a candidate by a polynomial number of
+assignments chosen from the candidate alone.
+
+\subsection{Modules and projections}
+A \emph{projection} pins any subset of the inputs to constants. We
+say that a variable is essential if changing it can change the answer.
+A face on $U$ is obtained by pinning precisely the coordinates outside
+$U$. Its table is \emph{essential} if it depends on every member of
+$U$. We always retain the variable names.
+
+A nonempty set $M$ of essential inputs of an increasing function $h$
+is a \emph{module} if
+\[
+ h(x)=C(H(x_M),x_{\neg M}).
+\]
+Here $\neg M$ denotes the complementary set of positions. We take
+$H,C$ increasing. If an essential increasing function admits such
+a factorization with arbitrary Boolean factors, one can complement
+the inner bit if needed to obtain increasing factors. Indeed, some
+outside context induces a nonconstant unary map on the bit. Its
+composition with $H$ gives an increasing projection of $h$. With
+this orientation, all nonconstant unary contexts are the identity
+and $C$ is increasing in each outside coordinate as well. In
+particular the increasing inner function on $M$ is unique.
+
+A gate with all arguments essential and at least three arguments is
+\emph{prime} if it has no module of cardinality between two and its
+arity minus one. A threshold with $1<k<m$ is prime. Choose two
+positions in a proposed proper module and a third outside. Pin $k-2$
+other inputs to one and all remaining inputs to zero. This gives
+three-bit majority. Varying the third input gives both AND and OR of
+the first two. A single summary bit cannot give these two different
+nonconstant increasing sections.
+
+We normalize formulas by removing constants, unused inputs and unary
+identities. Every bounded gate can be factored recursively along
+proper modules until its factors are binary or prime. These operations
+are finite truth table calculations on at most $d$ variables.
+The only essential increasing binary gates are AND and OR.
+Flatten adjacent AND gates, and similarly for OR. The remaining
+gates are associative gates (AND or OR), bounded primes, and possibly
+large prime thresholds. Every child uses its own nonempty set of
+variables. Such a tree is called \emph{normalized}. We do not require
+a uniqueness theorem about this normalization. Any subtree can be
+exposed as the output by pinning its exterior. At each ancestor set
+the other child outputs to make the distinguished child pivotal,
+using the independence of their inputs. In particular each leaf can
+be exposed. For a threshold gate, set exactly $k-1$ siblings to one.
+
+\begin{lemma}\label{lem:pairs}
+In an increasing prime gate, each specified input participates in
+both a two-input AND projection and a two-input OR projection.
+The partners can differ.
+\end{lemma}
+\begin{proof}
+From a pivotal pair for the input, minimize the set of ones at the
+upper point while preserving value one. The input remains, since
+removing it gave zero even before minimization. The resulting minimal
+set has another member. Otherwise the gate would be the OR of the
+given input and a function of the remaining inputs. Keep two of the
+members free, fix the others to one, and set all positions outside
+the minimal set to zero. This gives AND. Apply the same argument to
+$1-h(1-x)$ for OR.
+\end{proof}
+
+\begin{lemma}[Location of a module]\label{lem:module}
+Let $h$ be normalized. Suppose a set $M$ of its variables has the
+following property. On each set $U$ of at most $d$ inputs, every
+essential table of $h$ obtainable on a $U$-face factors through one
+bit of $U\cap M$ whenever that intersection is nonempty. Then $M$,
+if nonempty, is a subtree support or a union of whole child supports
+at one associative node. In particular this holds for every module.
+\end{lemma}
+\begin{proof}
+Mark the leaves of $M$. At a prime vertex, if two different children
+have marks, every leaf below that vertex must be marked. For a bounded
+prime, take one representative from each child, including the two
+marks, and expose the prime on these representatives. They must all
+be marked since a nontrivial proper grouping is impossible. Vary
+the other representatives. Now a third marked child lets us vary
+the first two in turn. For a large threshold the same argument uses
+the majority projection on any three children.
+
+At an associative vertex with operation $\circ$, suppose two different
+children have marks. If one of these children $v$ contains both marked
+and unmarked leaves, take a mark $x$ in another child. We can expose
+inside $v$ a marked $y$ and unmarked $z$ combined by the opposite
+operation $\bullet$. For a prime $v$, take the input with the mark
+and apply Lemma~\ref{lem:pairs}. Since $v$ is mixed in its markings,
+every other child is unmarked by the preceding paragraph. For an
+associative $v$ the operation is opposite by normalization, and leaves
+of different markings can be chosen from distinct children. Thus one
+can expose
+\[
+                      x\circ(y\bullet z).
+\]
+The other inputs are pinned, using neutral values where necessary.
+The two nonconstant sections in $x,y$ obtained by varying $z$
+are $x$ and $x\circ y$. This rules out a one-bit grouping of $x,y$.
+Hence each child containing a mark is wholly marked.
+
+If $|M|\ge2$, apply these conclusions at the lowest common ancestor
+of the marks. A singleton is already a leaf. For an actual module
+the hypothesis holds because fixing inputs preserves the factorization.
+\end{proof}
+
+\subsection{A checking set}
+
+\begin{theorem}\label{th:check}
+Let $h\in\Class_d$ be given by a formula and depend on all $n$
+variables. For each nonempty set $U$ of at most $d$ variables take
+one $U$-face for each different essential table of $h$ attainable
+there. Use all assignments on each chosen face. Agreement on this set
+forces any $g\in\Class_d$ on the same variables to equal $h$.
+For $n=0$ use the empty assignment. For fixed $d$ the set can be
+constructed in polynomial time and has size at most
+\[
+                  1+\sum_{j=1}^d \binom nj 2^{2^j}2^j .
+\]
+\end{theorem}
+
+\begin{proof}
+For the construction, fix $U$ and work upwards in the formula. At
+each vertex store each obtainable table on its surviving variables
+and one pinning realizing it. For a gate of arity at most $d$ combine
+all choices at its children. At a large threshold at most $d$ children
+meet $U$, and for the rest only the number of ones matters. Each such
+number is attainable by pinning whole child blocks. The tables can be
+formed on at most $2^d$ rows. A child table losing an intended
+variable can be discarded, since that variable has no other occurrence.
+This gives the stated construction and count.
+
+For the proof of sufficiency we use a property inherited by
+subfunctions. For every $U$ and table in the statement suppose there is
+\emph{some} common $U$-face of agreement giving that table. In
+particular the singleton faces force $g$ to depend on all the inputs.
+We prove equality by induction on $n$, with the cases $n=0,1$
+immediate.
+
+Normalize both formulas. Color the variables of $h$ by the $r\ge2$
+root children of $g$ that contain them. In a common face the variables
+of any one color act through one bit in $g$. Lemma~\ref{lem:module}
+therefore applies to each color in $h$. Group the variables of each
+color into the corresponding subfunction $H_i$ of $h$, introducing
+an associative gate where a union of siblings is required. Write
+\[
+ h=Q(H_1,\ldots,H_r), \qquad g=R(G_1,\ldots,G_r),
+\]
+where $R$ is the root gate of $g$. The quotient $Q$ is still
+normalized on the colors. Indeed grouping whole siblings at an
+associative vertex replaces some children by leaves. A vertex
+with several colors retains at least two children, and no new
+adjacency of internal vertices is created.
+
+The common-face property passes to $H_i,G_i$. Expose $H_i$ using
+the exterior of the color and consider any of its essential tables
+on at most $d$ positions. By the hypothesis there is a common face
+giving this table in the full functions. Since it is nonconstant,
+the fixed exterior of either formula must transmit the corresponding
+color bit identically. Restricting this face to the color proves the
+property. Induction gives $H_i=G_i$ for each $i$, including groups
+of siblings.
+
+For $r\le d$, project each $H_i$ to one variable. The essential
+table $Q$ on this transversal must be realized also by $g$. Each of
+its $r$ projected children then acts as the identity, giving $Q=R$.
+
+For $r>d$, $R$ is a threshold. Every essential three-variable
+projection of $Q$ is symmetric. Indeed one can expose it on three
+representatives of distinct colors, and on any corresponding face
+in $g$ the three varying color functions act as the identity.
+If the tree for $Q$ contains adjacent internal gates, choose an edge
+between two of them. Expose a pair at the upper gate involving the
+lower gate and a pair at the lower gate. The two operations can
+be chosen opposite, by Lemma~\ref{lem:pairs} and the flattening
+rule. Exposing individual leaves in the three remaining arguments
+would give a nonsymmetric essential triple. Consequently $Q$ has
+just one gate and is itself a threshold.
+
+Finally, take a common pivotal face on a singleton variable. Both
+thresholds change value there. By the equality of the color
+functions, the number of ones in the other $r-1$ colors is the same
+on either side. Both thresholds equal one plus that number, proving
+$Q=R$ also in this case.
+\end{proof}
+
+If a proposed formula has support $S\subseteq[n]$, run its tests on
+$S$ with the remaining variables fixed first to zero and then to one.
+For an increasing target, agreement implies agreement on the same
+tests at every exterior assignment. Its projections still belong
+to $\Class_d$. Theorem~\ref{th:check} now certifies equality on the
+whole cube. Constants require just the two extreme points.
+
+\section{Identification by adding one variable}\label{sec:insert}
+
+\begin{theorem}\label{th:insert}
+For fixed $d\ge3$ an unknown member of $\Class_d$ can be identified
+exactly, as a formula in that class, by membership queries alone.
+The time and query bounds are $c(d)(n+1)^{O(d)}$ for a function
+$c$ independent of $n$.
+\end{theorem}
+
+\begin{proof}
+Maintain a projection on $S\subseteq[n]$ given by a known formula
+$h$ with every variable of $S$ essential. Store the current pinning
+of the exterior. Start with the constant obtained at the all-zero
+input. If the two exterior checks after Theorem~\ref{th:check} pass,
+we are done. Otherwise walk from the current exterior assignment
+to a failing endpoint one bit at a time. For each intermediate
+assignment run the test of $h$ on $S$. At the first failure the
+previous projection was exactly $h$. Freeing the changed bit $t$
+gives a function $F$ on $S\cup\{t\}$ in which every old input
+remains essential and $t$ is essential too. The one-variable
+procedure below recovers $F$. There can be at most $n$ extensions.
+
+For this procedure assume $F(X,0)=h(X)$. When the known pin is one,
+work with $1-F(1-X,1-t)$ and dualize back. This preserves the class.
+If $S$ is empty the new function is just $t$. Otherwise, in a
+normalized tree for $F$ the parent of $t$ has the form
+\begin{equation}\label{eq:insert}
+                         P(t,Y_1,\ldots,Y_p).
+\end{equation}
+If it is associative, collect its other children into one argument,
+so $p=1$. The function $P(0,\cdot)$ depends on every one of the
+$p$ arguments since no old variable is lost. Let $W$ be the union
+of the supports of the $Y_i$. Each of these supports and $W$ itself
+is a module of $h$.
+
+The algorithm lists polynomially many candidates, skipping invalid
+guesses and requiring the correct support and gate types. It checks
+each candidate against $F$ by Theorem~\ref{th:check}. We show that
+one is correct. In doing so we can use the normalized tree of $h$
+that we have, regardless of how the tree for $F$ was obtained.
+Lemma~\ref{lem:module} locates each actual module in this tree, and
+the increasing function on it is unique. In particular the context
+of $W$ in $h$, with $W$ collapsed to a bit, is exactly the context
+of \eqref{eq:insert} in $F$. Both values of $P(0,\cdot)$ occur, so
+$h$ specifies this context on both bit values for every exterior
+input. Exposing a vertex containing $W$ in the tree of $h$ therefore
+continues to work when $t$ is freed.
+
+\subsection*{A binary insertion}
+For $p=1$ the new parent is OR. Try adjoining $t$ by OR at every
+subtree. The only other possibility is a group of siblings at an
+associative vertex $v$. At an OR vertex adjoining $t$ to $v$ itself
+suffices. At an AND vertex, expose $v$, set $t=1$, and give all its
+children value one except for a single child $j$, which gets zero.
+The result is one precisely when $j$ is in the group $W$. Try this
+at every AND vertex. Each child value is supplied by an all-zero or
+all-one assignment on that child's support.
+
+\subsection*{A large threshold}
+If $p+1>d$ the parent in \eqref{eq:insert} can only be a threshold.
+After the associative case, its parameter $k$ satisfies $2\le k\le p$.
+For $k<p$, the residual threshold on $p$ inputs is prime. Hence $W$
+is a whole subtree and the $Y_i$ are the children of its root.
+Indeed, group the $Y_i$ in the displayed tree on $W$. As in the
+quotient construction above, the quotient stays normalized. Primality
+requires just one prime gate, which rules out a grouping at an
+associative vertex. Thus try adding $t$ to every visible interior
+threshold with unchanged $k$.
+
+For $k=p$ the residual is AND. It follows that within one flattened
+AND vertex $v$, the $Y_i$ group immediate children of $v$, possibly
+leaving some children exterior to $W$. To justify this, the normalized
+quotient on $W$ must be a single AND, since exposing any other gate
+would be impossible in an AND. An AND at the top of this quotient is
+either a real vertex or a grouping at such a vertex, and associativity
+has already been flattened.
+
+Expose $v$ and set $t=1$. As before, failing just child $j$ gives
+one precisely for $j$ inside $W$. Now fail two children inside
+$W$. The output is one precisely if they are in the same group,
+since the new threshold tolerates exactly one failed group. Thus
+single and pair tests recover the groups. Try this at each
+flattened AND.
+
+\subsection*{A bounded gate}
+It remains to treat $2\le p\le d-1$. Guess $p$ distinct leaves,
+one representative per $Y_i$, and let $v$ be their lowest common
+ancestor in $h$. Mark the paths from $v$ to the representatives.
+We describe the correct guess. The representatives may be ordered
+arbitrarily, since their order fixes only the indexing of a table
+we will query.
+
+First, $W$ is the full support of $v$ or a union of child supports
+there. To see this, take the top vertex displaying $W$ as in
+Lemma~\ref{lem:module}. If all the representatives were in one
+child, a group reaching a different child would contain the entire
+first child, impossible for distinct groups. Thus the top vertex
+is $v$.
+
+Consider the marked part down to the first child on each path
+containing a single representative. Call that whole child the
+\emph{core} of the representative. An immediate child containing
+two or more representatives is partitioned internally by its groups.
+Indeed a group meeting it and extending beyond it would contain it
+entirely, by Lemma~\ref{lem:module}. The same argument as at the top
+now shows that this child has at least two marked children. Likewise
+a core cannot contain a variable belonging to a different group.
+The resulting branching tree has $p$ cores and at most $p-1$ other
+vertices.
+
+An unmarked child of a branching vertex $w$ will be called an extra
+child. It must belong as a whole to a group extending to a different
+child of $w$, or be outside $W$ if $w=v$. In either case $w$ is
+associative. For a group extending across children, its representative
+must be in a single-representative child of $w$. Thus the possible
+destinations of an extra child are
+a core immediately below $w$, or the exterior at $v$ when $w=v$.
+A core combines its assigned children by the operation at its parent.
+An exterior child combines directly with \eqref{eq:insert} at $v$.
+
+Expose $v$ and set every extra child to the neutral value of its
+operation. Vary the cores and $t$ independently. The resulting
+$2^{p+1}$ queries recover the whole table of $P$. For each extra
+child, repeat the table with just that child set to the absorbing
+value. For destination $i$ the new table must be $P$ with argument
+$i$ fixed to this value. For the exterior destination it must be the
+constant absorbing value of the top operation. Assign the extra
+child to any matching destination. If none matches, discard the
+guess.
+
+To see why ties are harmless, view the actions just described as
+maps on tables. Fixing input coordinates commutes across coordinates
+and is idempotent. A given coordinate can receive only one prescribed
+value, as its core has only one parent. Replacement by the top
+constant commutes with all these substitutions too. Any two actions
+that agree on $P$ therefore agree after all other actions have been
+applied. For arbitrary values of the extra children, replace the true
+destinations of the absorbing children by the chosen ones one at a
+time. The resulting table is unchanged. With the old exterior context
+this gives $F$ on every input.
+
+The number of guesses at a step is bounded by a polynomial in $n$
+times $\sum_{p\le d} \binom np$. A correct guess always yields a
+candidate of the required form. Disjointness, validity of gate
+tables and support are checked syntactically after normalization.
+The local queries, walking between pins, and testing the candidates
+by Theorem~\ref{th:check} together give the asserted time bound.
+\end{proof}
+
+\section{Rank and the two output values}\label{sec:rank}
+
+Orient a deterministic evaluation tree by predicting an answer before
+each test, and charge one unit for an incorrect prediction. These
+charges concern input bits, independently of whether the predicted
+\emph{label} is correct. The cost of an oriented tree is the largest
+total charge on a path. We may suppress repeated tests and terminate
+as soon as the output is forced. For a function $G$ let $\Rank(G)$ be
+the minimum cost among its exact trees. For any fixed reduced tree
+the best orientation has cost equal to its usual rank. At a node whose
+two subtrees have different ranks one predicts the larger, and equal
+ranks force an increment by one. This is also the prediction game
+interpretation of tree rank \cite{DM}. Predicting the child with more
+leaves in a smallest tree gives
+\begin{equation}\label{eq:size}
+                     \Rank(G)\le\log\dt(G)
+\end{equation}
+since each error at least halves the available leaf count.
+
+For a nonconstant function put $R=\Rank(G)$. Let $R_b(G)$ denote
+the minimum, over all exact oriented trees, of the largest charge on
+an input with output $b$. The two minima may use different trees.
+Then
+\begin{equation}\label{eq:side}
+ R-1\le R_b(G)\le R,\qquad
+ p(G):=R_0(G)+R_1(G)-2(R-1)\in\{0,1,2\}.
+\end{equation}
+Indeed, in a reduced tree attaining the one-sided minimum, the parent
+of any opposite leaf still admits a $b$-input. Thus the charge to
+that leaf is at most $R_b(G)+1$. All three ranks are nonincreasing
+under restrictions that retain both labels, by simulating pinned tests
+at no charge.
+
+Write $G=f(G_1,\ldots,G_m)$ with disjoint, nonconstant children and
+all arguments of $f$ essential. Call the $m$ outputs \emph{logical}
+bits, to distinguish them from raw input bits. Put
+\[
+              r_i=\Rank(G_i),\qquad w_i=r_i-1 .
+\]
+Write $D_w(f)$ for the minimum worst-case sum of weights of the
+logical tests in an exact tree for $f$. Call a child \emph{cheap} if
+$r_i=1$ and \emph{expensive} otherwise. These are definitions for
+the proof. The algorithm will need only to recognize rank one.
+
+\begin{lemma}[Weighted composition]\label{lem:weighted}
+In the preceding setting $D_w(f)\le R-1$.
+\end{lemma}
+\begin{proof}
+We give the simulation underlying the rank composition lower bound
+of Dahiya and Mahajan \cite[Section~6]{DM}, to specify where charges
+can be retained. Run a cost-$R$ raw tree. In each unresolved child
+maintain a nonconstant restriction with accumulated charge in that
+child plus its residual rank at least $r_i$. When a test has a
+nonconstant branch, one may continue in such a branch preserving
+the invariant. In fact the current rank is bounded by the larger of
+the two branch ranks plus their respective test charges. A constant
+branch cannot uniquely maximize this quantity against a nonconstant
+branch.
+
+When both branches are constant, they have opposite values and the
+residual rank is one. At this point query logical bit $i$ and take the
+corresponding answer. At least $w_i$ charges in this child have
+already accrued. Answer any later tests in that block consistently.
+All unresolved logical bits remain jointly free, so the resulting
+logical strategy computes $f$.
+
+Fix any path of this logical strategy and stop at its last logical
+query. Such a query exists by nonconstancy. Just before it all
+weights on the path have already been paid. Taking the raw answer
+opposite to the prediction at this query gains one further charge
+on a feasible raw prefix. Thus the path weight plus one is at most
+$R$, proving the claim.
+\end{proof}
+
+We single out the case in which an expensive child $H$ has rank
+$R$ itself. Its \emph{enabling set} $P$ consists of raw settings of
+all the other children for which the root, as a function of $H$,
+is nonconstant. Since the gate is increasing it then equals $H$.
+
+\begin{lemma}\label{lem:unique}
+If $\Rank(H)=R\ge2$, the enabling set is determined by the cheap
+children alone. For each setting of their outputs, the remaining
+function either ignores $H$ or is exactly $H$. At most one child of
+rank $R$ exists.
+\end{lemma}
+\begin{proof}
+Fix the cheap bits in a logical tree given by
+Lemma~\ref{lem:weighted}. A path testing $H$ cannot test any other
+expensive child, as $H$ itself has weight $R-1$. If $H$ is relevant
+it must therefore be the first test, and there are no further tests
+after it. This proves the first two assertions.
+
+If two such children existed, choose a raw setting of the cheap
+blocks exposing each one. These two contexts pin only cheap blocks
+and separately expose two disjoint rank-$R$ functions. In an optimal
+oriented raw tree preserve both contexts as long as possible. At a
+test inside either of the distinguished children, \emph{both} answers
+still allow projection to the other child of rank $R$. This is
+impossible since one answer incurs a charge. A cheap test on which
+the contexts differ also leaves a rank-$R$ projection on each
+branch. At any other test take an answer retaining both, which must
+itself be free of charge. A leaf cannot retain both projections.
+\end{proof}
+
+A subcube is a set obtained by fixing a subset of coordinates,
+possibly none. There is an extra unit available when the enabling
+set is not a subcube.
+
+\begin{lemma}\label{lem:direction}
+If $\Rank(H)=R\ge2$, then $p(G)\ge p(H)$. If $P$ is not a subcube,
+then $p(G)\ge p(H)+1$.
+\end{lemma}
+\begin{proof}
+Pinning the other inputs in $P$ gives $R_b(G)\ge R_b(H)$ for both
+labels. Suppose there is a point $z^*$ outside $P$ in its smallest
+containing subcube, obtained by fixing just the coordinates common to
+all of $P$. At $z^*$ the output ignores $H$. Choose $b$ opposite
+to this output.
+
+Take any exact oriented tree for $G$. Answer its side queries
+consistently with $P$, taking the nonpredicted answer whenever
+possible. With just the queries to $H$ counted, this simulation is
+an exact oriented algorithm on $H$. Indeed each transcript has
+side answers consistent with a member of $P$, and those settings
+transmit $H$. Hence on some $b$-input the cost within $H$ is at
+least $R_b(H)$. There must also be a side charge. Without one,
+the very first side answer would have been fixed across $P$, and
+inductively the same would hold of all subsequent side answers.
+Then $z^*$ would be consistent with the entire run, a contradiction.
+This gives $R_b(G)\ge R_b(H)+1$ for the fixed label chosen above.
+\end{proof}
+
+\section{A polynomial-time orientation algorithm}\label{sec:algorithm}
+
+\begin{theorem}\label{th:approx}
+Given a formula in $\Class_d$ for $G$, one can construct an implicit
+exact evaluation strategy and a certified upper bound $A(G)$ on
+its cost such that
+\[
+                     A(G)\le8(d+1)\Rank(G).
+\]
+For fixed $d$, preprocessing takes polynomial time in the formula
+length. On any one input the strategy can be executed in polynomial
+time without expanding the full tree.
+\end{theorem}
+
+\begin{proof}
+Read the formula once for normalization, including contraction of all
+unary identities. Bounded gates are given by truth tables, thresholds
+by their arity and parameter. We may now work with at most $n-1$
+internal nodes. Handle constants at cost zero.
+
+Rank one is recognized exactly. At a nonconstant restriction look
+for a bit with a constant branch, testing by the two monotone
+endpoints. If there is such a bit, predict the answer continuing to
+the other branch and repeat there. A successful procedure costs at
+most one. Conversely the first test of any cost-one tree has a
+constant branch, and any choice with such a branch preserves the
+upper bound of one on the remaining restriction. Thus failure
+proves rank greater than one.
+
+Process the tree from the leaves upwards. Give every rank-one
+subformula its exact strategy of cost one. Set $B=d+1$. We prove
+the stronger invariant, for $R=\Rank(G)\ge2$,
+\begin{equation}\label{eq:inv}
+              A(G)\le 8B(R-1)-5B+Bp(G).
+\end{equation}
+In particular the bound for each expensive child is at most
+$8Bw_i-3B$. The ranks above one and the parameters $p$ are used
+only in the analysis.
+
+\subsection*{Bounded gates}
+First evaluate all cheap children. For each setting $y$ of their
+answers, compute a logical tree of minimum worst-case cost for the
+residual gate using weights $A(G_i)$ on the expensive children.
+This is a dynamic program on at most $3^d$ partial assignments. At
+a nonconstant state minimize over tests the sum of the test weight
+and the larger of the two continuation costs. Let $M_y$ be the
+optimum for $y$. The resulting strategy has bound
+$c_0+\max_y M_y$, where $c_0$ counts the cheap children.
+
+We also try a modification for each expensive child $H$. Check by
+the gate table that after every cheap assignment the gate either
+ignores $H$ or equals $H$. When this holds, let $E$ be the set of
+cheap answers of the second kind. Check whether its full inverse
+image on the cheap raw bits is a subcube. This is equivalent to $E$
+being a logical subcube and the fiber for each prescribed logical
+answer being a raw subcube. Indeed the image of a raw subcube under
+disjoint nonconstant functions is a product of sets of bits.
+Conversely, the preimage of a logical subcube is a product of the
+prescribed fibers and unrestricted blocks. Such a product is a
+subcube exactly when its factors are. To test an increasing function's
+fiber, find the positions constant throughout it by testing the two
+coordinate restrictions at their endpoints. Then test constancy on
+the subcube specified by these positions.
+
+When the check succeeds, test the raw pins of this subcube,
+predicting the required answers. If all succeed, evaluate $H$ alone.
+After a first failure use the previous strategy. Previously answered
+bits can always be supplied for free, and the number of charges on
+the resulting run is no more than that certified for the strategy
+being simulated. A valid upper bound is
+\[
+               \max\{A(H),\ 1+c_0+\max_{y\notin E}M_y\},
+\]
+with an empty inner maximum taken as zero. Keep the least of the
+certified bounds, together with its strategy.
+
+To prove \eqref{eq:inv}, compare each $M_y$ to the cost in the
+computed weights of a tree obtained by fixing $y$ in a $w$-optimal
+logical tree. Remove any irrelevant tests. Along each path the set
+$J$ of expensive children tested satisfies $\sum_{i\in J}w_i\le R-1$.
+For $|J|\ge2$ we can afford the full overhead $B$, since
+\[
+ B+\sum_{i\in J} A(G_i)
+ \le B+8B(R-1)-3B|J|\le 8B(R-1)-5B.
+\]
+For an empty $J$ the overhead fits because $R\ge2$. For a singleton
+of rank below $R$ we have at most $B+8B(R-2)-3B$.
+For a singleton of rank $R$, Lemma~\ref{lem:unique} applies. If
+the enabling set is not a subcube, Lemma~\ref{lem:direction} pays
+for the $B$ units by the increase in $p$. Otherwise the modified
+strategy for this child is available. Its successful case costs at
+most $A(H)$, which fits by $p(G)\ge p(H)$. In the failure case $H$
+is irrelevant and no other child has rank $R$. This proves the
+invariant at a bounded gate.
+
+\subsection*{Threshold gates of arbitrary arity}
+We use a separate rule also applicable to small thresholds. By
+complementing all child answers and the gate output locally, suppose
+$k\le(m+1)/2$. This operation only changes the labels used by the
+local strategy. All ranks are unchanged, with the two one-sided ranks
+interchanged under an output complement. Call a cheap child
+\emph{exceptional} when its zero fiber in this convention is not a
+subcube. Let $a$ be their number and put
+\[
+ W=\sum_i w_i,\qquad \Delta=R-W.
+\]
+We claim
+\begin{equation}\label{eq:delta}
+             \Delta\ge k,\qquad \Delta\ge\min(a,m-k).
+\end{equation}
+
+For the first inequality use the simulation in
+Lemma~\ref{lem:weighted}. At the first $k-1$ logical resolutions
+answer each resolving raw test opposite to the prediction. Neither
+logical count can then exceed its quota of $k-1$ ones and $m-k$
+zeros. Continue assigning logical values until both quotas are
+met, retaining nonconstancy. A final logical answer opposite to
+its raw prediction gives one more charge. All children had to be
+resolved, so these $k$ charges are additional to $W$.
+
+For the second inequality reserve $t=\min(a,m-k)$ exceptional children
+for value zero. Within each, keep its zero fiber feasible and answer
+against the prediction whenever possible under that constraint.
+Use the rank simulation on all other children, resolving the
+first $k-1$ of them to one and the remainder to zero. Before these
+first $k-1$ resolutions, the unreserved children alone could still
+reach $k$, since $m-t\ge k$. A completion with $k-1$ ones is also
+possible. After those resolutions, any remaining nonconstant block
+could supply the final success. Thus all blocks must be resolved.
+In each reserved block an all-uncharged run would have fixed only
+bits common to its entire zero fiber. If these bits forced zero,
+the fiber would be a subcube. We have therefore obtained at least
+$t$ additional charges, proving \eqref{eq:delta}.
+
+Evaluate the cheap children first and then the expensive ones, stopping
+as soon as enough successes or failures are seen. In a nonexceptional
+cheap child test the pins of the zero fiber, predicting all of them
+as required. Its cost is zero on failure and one on success. Use
+the rank-one strategy for each exceptional child. Thus $k+a$ bounds
+the local cost. If $a\le m-k$, this is at most $2\Delta$. Otherwise
+the total number of cheap children is at most $m\le2\Delta$, which
+also bounds the local cost. Use the computable bound
+$\min\{k+a,c_0\}$ plus the sum of the expensive child bounds,
+subject to one refinement below.
+
+Let $c=m-c_0$. For $c\ge2$ this costs at most
+\[
+      2\Delta+8BW-3Bc\le8B(R-1)-5B ,
+\]
+using $\Delta\ge1$ and $B\ge4$. For $c=0$ the bound
+$2R\le8B(R-1)-5B$ holds for $R\ge2$. For $c=1$ and $\Delta\ge2$,
+the same calculation gives
+$2\Delta+8BW-3B\le8B(R-1)-5B$.
+
+In the remaining case there is one expensive child $H$ of rank $R$,
+and $k=1$. The enabling set is the product of the cheap zero fibers.
+If any is exceptional, Lemma~\ref{lem:direction} gives the unit
+increase in $p$, sufficient for the overhead $2\Delta=2$. If
+none is exceptional, reaching $H$ costs zero, and stopping early
+costs at most one. Accordingly use $\max\{1,A(H)\}$ whenever
+$c=1$, $k=1$, $a=0$. This refinement is valid independently of
+$\Delta$ and gives \eqref{eq:inv} by $p(G)\ge p(H)$.
+
+All strategies are stored by local plans with calls to the plans
+of their children. Pin tests can be issued in any fixed order.
+Reusing the transcript avoids repeated queries. In particular one
+can compute the next fresh test from a partial assignment by a
+bottom-up pass, returning at each vertex either its output or
+its next unanswered query and prediction. There is no expansion
+of the exact tree in preprocessing. This proves the theorem.
+\end{proof}
+
+\section{A finite complex bound for threshold formulas}\label{sec:complex}
+
+Here we give an independent conversion for $\mathcal T$. It avoids
+the rank comparison and needs no planning over logical decision
+trees. The evaluation order and charged answers can both be fixed
+from the formula alone. The argument also gives a lower bound on the
+number of leaves of any exact tree in terms of a sum of local gate
+weights.
+
+Let $z=(1+i\sqrt3)/2$ and $Z=\{0,1,z,1-z\}$. Use $P_G$ for the
+multilinear extension of $G$ and put
+\[
+        \NN(G)=\tfrac12\max_{x,y\in Z^n}|P_G(x)-P_G(y)|.
+\]
+Multilinear interpolation on the Boolean cube is unique, by fixing all
+but one coordinate in turn. Thus disjoint substitution of multilinear
+extensions gives precisely the extension of the composite. Releasing
+a pin cannot decrease $\NN$, and input and output complements preserve
+it. Each path of a tree with repeated tests removed has a multilinear
+indicator, a product of distinct literals. Since $|u|,|1-u|\le1$
+on $Z$, summing the indicators of the one-leaves gives
+\begin{equation}\label{eq:complex-size}
+                             \NN(G)\le\dt(G).
+\end{equation}
+One may equally use the number of zero-leaves.
+
+\subsection{A local weight}
+A block is \emph{pure} if it is a literal, or an AND or OR of
+literals, and \emph{mixed} otherwise. Work with a nonconstant formula
+with associative gates flattened. Each child can be exposed by
+pinning the others and each child can itself be projected to a bit.
+Consequently a gate with a mixed child is mixed, and every mixed block
+projects to majority of three, $x\wedge(y\vee u)$, or its dual.
+Indeed an interior threshold gives majority, while at a lowest mixed
+AND or OR there must be a nonliteral side of the opposite operation.
+This also identifies the pure blocks syntactically.
+
+For each mixed vertex $v$, let $c$ count its mixed children and call
+its remaining children \emph{sides}. Use local complementation of the
+logical inputs and the output when needed to arrange that the
+threshold $k=q+1$ satisfies $2q+1\le m$, where $m$ is the arity.
+A side that is an AND of at least two literals in this convention
+counts towards $a$. A complemented OR is thus counted as an AND.
+Set
+\begin{equation}\label{eq:weight}
+  \delta=\one\{c=0\},\qquad
+  w_v=\max\{q,\ a-q-\delta,\ \delta\}.
+\end{equation}
+Let $H$ be the coefficient of the product of all $c$ mixed arguments
+in the multilinear polynomial of this oriented gate, leaving the
+sides as inputs. For $c>0$ let $B_v$ be the maximum of $|H|$ over
+side values obtained from raw inputs in $Z$. For $c=0$ use
+$B_v=\NN(G_v)$, where $G_v$ denotes the subformula at $v$.
+
+\begin{lemma}\label{lem:product}
+If $G_1,\ldots,G_c$ are the mixed children of $v$, then
+\[
+       \NN(G_v)\ge B_v\prod_{j=1}^c\NN(G_j).
+\]
+\end{lemma}
+\begin{proof}
+For $c=0$ this is the definition. Otherwise fix the sides attaining
+$B_v$ and take a pair of values realizing each child's diameter.
+All corners of this product are attainable. Form the alternating sum
+of the resulting outputs divided by $2^c$. Its magnitude is at most
+$\NN(G_v)$, since it is half the difference of two equally weighted
+averages, and each cross difference is bounded by the diameter.
+All terms missing any of the $c$ arguments cancel. The remaining
+term has magnitude $B_v$ times the product of the half differences.
+Complementing a child only changes the sign of its difference.
+\end{proof}
+
+\goodbreak
+\begin{lemma}\label{lem:lower}
+At every mixed vertex, $2^{w_v}\le B_v^2$.
+\end{lemma}
+\begin{proof}
+Write $B=B_v$. First, if $c=0$ then $B^2\ge3$. Indeed on the two
+projections listed above, putting all three inputs at $z$ gives
+\[
+         3z^2-2z^3=\tfrac12+\tfrac{3\sqrt3}2 i,\qquad
+         z(2z-z^2)=i\sqrt3.
+\]
+Putting them at $1-z$ gives conjugate values.
+
+The full coefficient in the threshold on $l$ inputs requiring
+$q+1$ successes, for $l\ge q+1$, is
+\[
+       \sum_{j=q+1}^l (-1)^{l-j}\binom lj
+           =(-1)^{l-q-1}\binom{l-1}q .
+\]
+The first equality with the coefficient is Boolean inclusion-exclusion,
+and the displayed identity follows by Pascal's rule and cancellation.
+If $c\ge2q+1$, pin every side to zero. The resulting coefficient
+has magnitude at least $\binom{2q}{q}\ge2^q$. Otherwise retain
+$t=2q+1-c$ sides, project them each to one bit and pin any
+remaining sides to zero. Take the alternating average in these $t$
+bits between $z$ and $1-z$, applied to $H$. Its magnitude is at
+most $B$. When $c=0$ use the half-diameter argument in
+Lemma~\ref{lem:product} directly on the gate. Cancellation gives
+\[
+                 B\ge \binom{2q}{q}(\sqrt3/2)^t.
+\]
+For $c>0$ the right side is at least $(3/2)^q$, yielding $B^2\ge2^q$.
+At $c=0$ the extra factor $\sqrt3/2$ is harmless for $q\ge2$,
+because $\binom{2q}{q}\ge(3/2)2^q$ there. Both binomial inequalities
+follow by starting at $q=0$ or $q=2$ respectively and noting that
+the central coefficient at least doubles at the next index.
+For $c=0$, $q\le1$ use the initial three-bit projection instead.
+
+It remains to account for the AND sides. If $a\le q$ there is
+nothing further to prove. Otherwise pin $q$ sides to one, reserving
+$r=a-q$ nonliteral ANDs. In each reserved AND put two inputs at $z$
+and all others at one, giving the value $z^2$. Set every remaining
+unreserved side to zero. The threshold on the remaining arguments
+is OR. For $c>0$ the absolute full coefficient in the mixed arguments
+is $|1-z^2|^r=3^{r/2}$. When $c=0$, comparing with the attainable
+value one gives $2B\ge3^{r/2}$. For $r\ge2$ we have
+$3^r\ge4\cdot2^{r-1}$, and for $r=1$ the desired contribution
+$2^{r-1}$ is already covered. This proves the lemma.
+\end{proof}
+
+\subsection{The fixed evaluation order}
+
+\begin{proposition}\label{prop:finite}
+For a mixed threshold formula let $W=\sum_v w_v$ over its mixed
+vertices. There is an explicit exact strategy with at most $5W$
+charges on every path, and
+\[
+                  2^W\le \NN(G)^2\le\dt(G)^2.
+\]
+A pure formula needs at most one charge.
+\end{proposition}
+\begin{proof}
+The mixed vertices form a tree. Apply Lemmas~\ref{lem:product}
+and \ref{lem:lower} recursively and then \eqref{eq:complex-size}.
+
+At each mixed gate evaluate the literal and OR sides, then the AND
+sides, then the mixed children. Stop each gate as soon as its answer
+is forced. For a literal or OR side charge the first one, and for an
+AND side charge the first zero, all in the local convention. Each
+queried bit has a designated answer since it belongs to just one
+side. There are at most $k+a$ side charges, as all charges outside
+the $a$ ANDs complete successful sides. If $w_v>0$, then
+\[
+                 k+a\le 1+3w_v+\delta\le5w_v .
+\]
+If $w_v=0$, we have $c\ge1$, $k=1$ and $a=0$. Either there is
+no side charge or the first such charge terminates this gate before
+any mixed child is entered. Every mixed subtree has a terminal
+mixed vertex of positive weight. Thus in the second case the one
+charge is covered by the subtree's total weight. Induction proves
+the $5W$ bound. The pure case is just short circuiting one AND or OR.
+\end{proof}
+
+Formula identification for $\mathcal T$ can use \cite{BHHK}.
+Alternatively Theorem~\ref{th:insert} with $d=3$ suffices. To see
+that $\Class_3=\mathcal T$, a prime ternary increasing gate has
+neither a singleton minterm nor a singleton minimal set of zeros
+forcing zero. It must be zero on all inputs of weight one and one
+on all inputs of weight two, hence is majority.
+
+\section{Uniform truncation and learning}\label{sec:cut}
+
+\begin{lemma}\label{lem:uniform}
+Suppose an implicit exact evaluation tree with a specified orientation
+has cost at most the integer $A$. Write $L$ for the number of fresh
+queries on a uniform input. Then for every integer $b\ge0$,
+\[
+             \Prob[L\ge b]\le 2^A(3/4)^b .
+\]
+\end{lemma}
+\begin{proof}
+Suppress repeated tests, reusing their answers. Conditional on the
+prior transcript, the next fresh answer is uniform. Thus an error in
+the prediction is a fair bit even when the prediction depends on
+the entire transcript. After termination, pad with independent fair
+bits to give $b$ trials. If $J$ counts the errors in these trials,
+$\EE 2^{-J}=(3/4)^b$. On the event in question $J\le A$. Markov's
+inequality proves the claim.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Use Theorem~\ref{th:insert} to learn the formula. For a nonconstant
+target, Theorem~\ref{th:approx} and \eqref{eq:size} give an implicit
+tree of cost at most $8(d+1)\ceil{\log s}$. For $\mathcal T$ use
+Proposition~\ref{prop:finite} and the bound $1+10\ceil{\log s}$.
+Write $A$ for either upper bound. Expand the tree on both branches
+until termination or depth
+\[
+                    b=3(A+\ceil{\log(1/\epsilon)}).
+\]
+Label any unfinished leaf zero. Its contribution to total error is
+accounted for by Lemma~\ref{lem:uniform}, since $(3/4)^3<1/2$.
+The tree has at most $2^b$ leaves, and each expansion step is
+polynomial in $n$ for fixed $d$. The constants are returned exactly
+as single leaves. This proves the claimed time, output and error
+bounds.
+\end{proof}
+
+\begin{corollary}\label{cor:unate}
+Suppose the target becomes a member of $\Class_d$ after complementing
+some unknown set of input bits. With the same size promise there
+is a randomized weakly proper learner of uniform error at most
+$\epsilon$ and success probability at least $2/3$, in worst-case
+time $\poly_d(n,s,1/\epsilon)$.
+\end{corollary}
+\begin{proof}
+Handle $n=0$ directly. Take $T=\ceil{3n/\epsilon}$ independent
+uniform inputs. At each input query the target and also its value
+after flipping each bit whose sign is still unknown. A differing pair
+determines that sign, since the target is unate. Fix every undetected
+coordinate at an independent fair value. On the remaining coordinates
+the signs are correct on every execution. After relabeling, both the
+formula promise and the size promise hold under these pins.
+
+For flip influence $p_i=\Prob[f(X)\ne f(X^{\oplus i})]$, the chance
+that $i$ is undetected is $(1-p_i)^T$. Given the undetected set,
+replacing its coordinates in a fresh uniform input by the random pins
+one at a time changes the label with probability at most the sum of
+$p_i/2$ over that set, averaged over the pins. Each intermediate
+input is uniform, and a replacement flips a bit half the time.
+Averaging also over detection bounds the expected error of pinning by
+\[
+       \tfrac12\sum_i p_i(1-p_i)^T
+         \le \frac{n}{2(T+1)}\le\frac{\epsilon}{6},
+\]
+because $(T+1)p_i(1-p_i)^T$ is a binomial probability.
+By Markov the pinning error exceeds $\epsilon/2$ with probability
+at most $1/3$. Use Theorem~\ref{th:main} with error $\epsilon/2$
+on the pinned function and undo the known input flips by swapping
+children. The triangle inequality gives the result.
+\end{proof}
+
+\section{Scope and verification}
+
+The size guarantee concerns the returned tree. The formula and the
+logical plans are internal to learning. For example, with the gate
+of Example~\ref{ex:running} and majorities of seven and three on
+disjoint inputs for $A$ and $B$, respectively, the activation test
+for $A$ permits a bound of five charges. In the accompanying
+calculation an explicit tree has 78 leaves and matches all 4096 labels.
+Such finite examples check the implementation and are unnecessary
+for the proofs.
+
+The Lean~4 development for the threshold basis proves the complex
+interpolation bound against an arbitrary ordinary comparator, the
+local inequalities, disjoint short-circuit substitution, the charge
+bound and the finite uniform truncation estimate. Its main conversion
+statement takes a derivation of a normalized disjoint threshold
+strategy and equality to a comparator's truth table. It does not
+take a bound on the strategy cost or on its complex values as an
+assumption. The identification argument, the general rank
+approximation for bounded gates, the unate reduction and running
+times above are mathematical proofs. The executable experiments are
+separate from the formal statements.
+
+The restriction to $\Class_d$ has two uses. Small gates can be
+examined by their whole truth tables, while at long gates a count of
+successes determines the output. In the checking argument this forces
+agreement of large quotients from a single common pivotal face after
+their children have been identified. In the orientation argument it
+permits the two quotas in \eqref{eq:delta}. An arbitrary increasing
+prime gate need not be controlled by either calculation.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the problem, directed the investigation
+toward a constructive learner for monotone targets, and specified
+the model, verification and reproducibility requirements. An AI
+assistant developed the arguments, wrote the software and formal
+proofs, and prepared the manuscript. Separate AI reviews tested the
+arguments and suggested the shorter checking proof using a single
+common pivotal face. These checks were internal.
+
+\begin{thebibliography}{99}
+
+\bibitem{BLQT}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Properly learning decision trees in almost polynomial time},
+2021, \arx{2109.00637}.
+
+\bibitem{BLQTopen}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Open problem: Properly learning decision trees in polynomial time?},
+35th Conference on Learning Theory, Proc.\ Mach.\ Learn.\ Res.\
+\textbf{178} (2022), 5619--5623.
+\href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{PMLR}.
+
+\bibitem{BHH}
+N.~H.~Bshouty, T.~R.~Hancock and L.~Hellerstein,
+\emph{Learning Boolean read-once formulas over generalized bases},
+J.\ Comput.\ System Sci.\ \textbf{50} (1995), 521--542.
+\doi{10.1006/jcss.1995.1042}.
+
+\bibitem{BHHK}
+N.~H.~Bshouty, T.~R.~Hancock, L.~Hellerstein and M.~Karpinski,
+\emph{An algorithm to learn read-once threshold formulas, and
+transformations between learning models},
+Comput.\ Complexity \textbf{4} (1994), 37--61.
+\doi{10.1007/BF01205054}.
+
+\bibitem{Chi}
+D.~V.~Chistikov,
+\emph{Checking tests for read-once functions over arbitrary bases},
+version 3, May 2012, \arx{1203.0631}.
+
+\bibitem{CV}
+D.~V.~Chistikov and A.~A.~Voronenko,
+\emph{Learning read-once functions using subcube identity queries},
+2010, \arx{1007.1073}.
+
+\bibitem{DM}
+Y.~Dahiya and M.~Mahajan,
+\emph{On (simple) decision tree rank},
+full version, 2022, \arx{2209.12877}.
+
+\bibitem{OS}
+R.~O'Donnell and R.~A.~Servedio,
+\emph{Learning monotone decision trees in polynomial time},
+SIAM J.\ Comput.\ \textbf{37} (2007), 827--844.
+\doi{10.1137/060669309}.
+
+\end{thebibliography}
+\end{document}

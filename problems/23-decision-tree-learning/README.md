@@ -10,6 +10,14 @@
 
 The papers below give another SAT reduction and more restricted target classes.
 
+## Proper learning for monotone read-once compositions
+
+[Paper](monotone/threshold.pdf) · [LaTeX](monotone/threshold.tex) · [arXiv source](monotone/threshold.tar.gz) · [Learner](monotone/code/oriented.py) · [Lean](barrier/lean/FanAcceptance.lean) · [Verification and contributions](monotone/verification.md)
+
+**Constructive partial result for Section 4.** Suppose the increasing target has a tree of at most $s$ leaves and a read-once formula. Allow arbitrary increasing gates on at most $d$ inputs for fixed $d$ and gates counting at least $k$ successes among arbitrarily many inputs. Neither representation is supplied. The [learner](monotone/) uses only membership queries and returns an ordinary decision tree of uniform error at most $\epsilon$ in deterministic polynomial time in $n,s,1/\epsilon$. The output may be larger than $s$.
+
+Theorem 3.1 identifies the formula. Theorem 5.1 constructs an exact evaluation strategy within a factor $8(d+1)$ of minimum tree rank. The threshold basis has a second conversion using sixth roots of unity, checked in Lean for normalized disjoint strategies. An unknown input-sign extension succeeds with probability at least $2/3$. The identification and general rank arguments have written proofs. Arbitrary monotone trees need not supply the disjoint gate structure required here.
+
 ## Random shifts and the cost of counting monomials
 
 [Paper](random-shifts/shifts.pdf) · [LaTeX](random-shifts/shifts.tex) · [arXiv source](random-shifts/shifts.tar.gz) · [Checks](random-shifts/code/) · [Lean](barrier/lean/AnchorAcceptance.lean) · [Verification and contributions](random-shifts/verification.md)
