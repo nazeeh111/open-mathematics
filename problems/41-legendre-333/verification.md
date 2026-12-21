@@ -89,6 +89,7 @@ mixed and skew tests automatically request the catalogue.
 | `--transfer` | Lifting the action back to 111 at the specified center, with two ternary and two terminal calculations |
 | `--inversion`, `--inverted` | A reflected sign word paired with a symmetric partner, and a reflection and three-cycle on the same word |
 | `--powers` | Order nine on the projected correlations |
+| `--row37` | Both enumerations of pairs of complementary 37-sign rows |
 | `--columns`, `--traces` | Column alignment calculations and low-trace tests at 167 |
 | `--disagreement-actions` | Replay both sign searches for reflected disagreement sets with specified extra multipliers |
 | `--binary-lines` | Both full sign searches at binary rank one over the field of size $2^{36}$ |
@@ -382,6 +383,18 @@ and three residue classes, with sampled intermediate sums.
 and tests permutations of each three-row block. These programs search
 for examples. The sign certificates are small enough to check directly
 without their discovery histories.
+
+## Complementary pairs among the 18 rows
+
+`python3 -B code/row37.py` tests every representative in the
+[three lists](evidence/row-pairs-37.txt), checks the two cosine
+enclosures and compares the [row counts](evidence/row-orbits-37.json)
+with the fixed-point formula. To recompute the lists directly use
+`python3 -B code/row37.py --cache /path/to/cache`. One implementation
+fixes six bits by the centering condition. The second joins two sets of
+eighteen bits and uses a separate integer lower bound. Their different
+outward allowances keep slightly different numbers of single rows.
+Both final lists must match the same archived file byte for byte.
 
 ## Recovering the signs of the 37 columns
 
