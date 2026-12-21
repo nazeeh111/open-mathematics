@@ -2,12 +2,19 @@
 
 **Open.** The checked bounds are $10\le D(18)\le11$. The size of a network is its total number of comparisons. The depth is its number of parallel layers. The [18-input table](https://bertdobbelaere.github.io/sorting_networks.html#N18L78D11) lists 77 comparisons at depth 12 and 78 at depth 11. A depth-ten solution could use up to 90 comparisons under the matching rule. The search imposes no additional size limit.
 
+The classification of the first two layers leaves [411 representatives](prefixes.txt) to examine. Each still has unclassified continuations. [Replay the clausal proofs](#replay-from-a-clean-checkout) or [resume a search](#resume-the-search).
+
+[Research paper](paper.pdf) · [LaTeX source](paper.tex) · [Source bundle](ten-layers-arxiv.zip) · [472 clausal certificates](proofs/index.tsv)
+
+[First encounters and central restrictions](encounters/paper.pdf) · [LaTeX source](encounters/paper.tex) · [Source bundle](encounters/encounters-arxiv.zip) · [Replay guide](encounters/) · [Download the small replay archive](encounters-replay.zip)
+
 ## Reproduce the bounds
 
 From this directory run the following commands with Python 3.10 or later.
 
 ~~~sh
 python3 -B check.py 18 11 networks/18.txt
+python3 -B check.py 17 10 networks/eldenk17.txt
 python3 -B check.py 17 10 networks/17.txt
 python3 -B projections.py
 ~~~
@@ -18,11 +25,25 @@ For any threshold $c$, the map $x\mapsto [x>c]$ commutes with min and max, and t
 
 [Ehlers and Müller, Theorems 1 and 2](https://arxiv.org/abs/1501.06946) proved $D(17)=10$. Fix a maximum on wire 18. It stays there, and a comparison with it leaves the other wire unchanged. Erasing that wire and its incident gates leaves a 17-wire sorter in at most the original depth. This gives the lower bound of ten. We use the published lower-bound computation without repeating its 609 exclusions. [Leaps in Bounds](https://leapsinbounds.org/constants/sorting-network-depth-18/) lists 10 as the literature lower bound, 5 as its separately verified Lean lower bound and 11 as its checked upper bound.
 
-Al-Haj Baddar and Batcher [established the eleven-layer upper bound](https://doi.org/10.1142/S0129626409000092). Bert Dobbelaere supplies the particular reference networks used here. Daniel Munro recorded the [public construction certificate](https://github.com/daniel-munro/leaps-in-bounds/blob/5322d04ee2f8e7b8151d62d16b6473c26f955f8d/certificates/sorting-network-depth/sorting-network-depth-18-upper-11.yml). The numbered files from 2 through 18 and the size-oriented 16-wire example come from [SorterHunter](https://github.com/bertdobbelaere/SorterHunter/tree/96e784d9736f0b83e18eec700bb753a74ec03fc6/Networks/Sorters) under [its MIT license](networks/LICENSE). With local clones containing the two linked revisions, the optional command below compares the gate lists with the JSON objects, the relevant entries in both HTML tables and the 17- and 18-wire Leaps certificates.
+Al-Haj Baddar and Batcher [established the eleven-layer upper bound](https://doi.org/10.1142/S0129626409000092). Bert Dobbelaere supplies the particular reference networks used here. Daniel Munro recorded the [public construction certificate](https://github.com/daniel-munro/leaps-in-bounds/blob/5322d04ee2f8e7b8151d62d16b6473c26f955f8d/certificates/sorting-network-depth/sorting-network-depth-18-upper-11.yml). The numbered files from 2 through 18 and the size-oriented 16- and 18-wire examples come from [SorterHunter](https://github.com/bertdobbelaere/SorterHunter/tree/96e784d9736f0b83e18eec700bb753a74ec03fc6/Networks/Sorters) under [its MIT license](networks/LICENSE). With local clones containing the two linked revisions, the optional command below compares the gate lists with the JSON objects, the relevant entries in both HTML tables and the 17- and 18-wire Leaps certificates.
 
 ~~~sh
 python3 -B sources.py /path/to/SorterHunter /path/to/leaps-in-bounds
 ~~~
+
+## A second proof of the 17-wire bound
+
+The [second paper](encounters/paper.pdf) gives another proof of the known bounds at widths 11, 13 and 17. It also explains the extra difficulty at 18. Its [standalone calculation](encounters/) uses two enumerators, compact branch certificates and no SAT solver. Run it separately from the main replay. To skip the large clausal archives, download and extract [encounters-replay.zip](encounters-replay.zip). Run the following command in the extracted directory or here in a checkout.
+
+~~~sh
+python3 -B encounters/replay.py
+~~~
+
+After the first two layers of a hypothetical nine-layer sorter on 17 wires, nine middle wires would have to sort arbitrary inputs in seven layers. Each of eight exterior wires would also have to work when changed alone, with its two neighbours constrained. The calculation considers all 300 openings needed for the active middle circuits. Even when changes on different inputs are allowed extra freedom, none of the 7,836 circuits can serve six exterior wires. This argument uses no catalogue of 17-wire sorters.
+
+At width 18 and depth ten, eight layers are available after the first two. A [ten-layer example](encounters/exterior18.txt) passes the basic test and every single exterior change. It fails on 44 words at the cut with two exterior changes and on 7,363 binary inputs overall. Thus passing every single change is insufficient.
+
+The [two-layer image calculation](encounters/fibres.cpp) fixes the nine middle bits and describes the possible simultaneous exterior changes as independent choices on paths. Across all 2,410 alternating colourings of the 411 listed openings, simulation gives 14,898,576 distinct words when counted separately by colouring. Of these, 11,529,606 are fixed by both opening layers. In 2,004 colourings restricting the search to the latter words would omit tests.
 
 ## What two projections tell us
 
@@ -32,29 +53,68 @@ After deleting the two endpoints separately, both projected sorters have the sam
 
 [The projection checks](projections.py) include controls at solved widths, exhaustive tests on four wires and both insertions into the fixed 17-wire reference. No assumption of an exhaustive catalogue of optimal 17-wire networks enters these tests.
 
+### Four layers of the two listed constructions
+
+Take the first four timed layers of the [77-comparator sorter](networks/size18.txt) or the [78-comparator sorter](networks/18.txt). For the former, pin input 17 high. For the latter, pin input 9 high. Follow the maximum to the higher output of each comparison and bypass its path. With the remaining labels untangled, the first four layers on 17 wires have 1,512 and 904 binary outputs, respectively. The [two refutations](listed.py) exclude every six-layer continuation of these projected openings. This also excludes a ten-layer completion of the original openings. The minimum depths with four layers fixed are 11 or 12 for the 77-comparator opening and exactly 11 for the 78-comparator opening.
+
+[Transoperability Art Center, Informatica 086](https://www.transoperability.com/research/086/) previously reported exclusions at five and six fixed layers of the 78-comparator network, along with size results. We checked the scope of that public abstract. The four-layer proofs here were generated and verified separately.
+
 ### When only one layer remains
 
 Fix a nine-layer prefix with a full first matching. For **every** first pair, pin a minimum at one input and then, in a separate test, a maximum. After each deletion ask if one layer can finish the projected 17-wire prefix. [All 18 tests together are necessary and sufficient](pinlast.py), even with independently chosen last matchings.
 
 With a pair passing both tests placed at the endpoints, any 16 passing tests allow a last layer with at most two failing binary inputs. With 17 passes the bound is one. These counts are for those marked labels. At width 18 the bounds are sharp for prefixes of unrestricted depth. The examples have 25 and 26 layers, so they give no depth-ten upper bound.
 
+### When two layers remain
+
+A column is good if it never changes from zero to one between two inputs with increasing numbers of zeroes. Join two wires if their minimum and maximum columns are both good. A good wire may stay idle. A two-layer completion exists exactly when a single matching of these edges covers every wire that is not good. At even width the edge and idle choices are precisely the intersection of the corresponding choices under individual extreme pins, with wire labels tracked.
+
+[Independent successes can fail to agree](pinpair.py) at every even width from six on. The [18-wire example](networks/pinpairs18.txt) has 27 initial layers followed by three repair layers. Its 25 cut words have no common two-layer repair. Each of 36 separate restrictions permits one. This example leaves the eight-layer opening question undecided.
+
+## Construction from two half sorters
+
+Complete the first matching and put each first minimum on the left and each first maximum on the right. Record the ones in the left half as one set of tokens and the zeroes in the right half as another. Number the right half in reverse. Internal comparators sort the indicators of each set. A comparator between the halves cancels two tokens if both are present. With no tokens on one side the other side must sort independently.
+
+A depth-ten search on 18 wires can therefore start with two arbitrary nine-wire sorters in nine slots. The [one-token test](pulses.py) builds the graph of possible partners in the first layer. It returns a deficient subset when there is no perfect matching. The [exhaustive calculation](pulsecensus.cpp) recovers the known depth lower bounds at widths 6, 8, 10 and 12. At width 18 even [one common crossing schedule](networks/pulse18.txt) can pass every test where at least one side has at most one token and fail with two on each side.
+
+The [crossing search](crossings.py) processes mixed inputs by total token count. It keeps nonminimal choices of gates. Its `--internal` mode allows additional comparisons inside a half that never exchange when that half runs alone. Such gates can matter after a cancellation. The program uses the more general weight argument in this mode and avoids applying the graph to a half whose internal gates could change.
+
+The following commands replay the small censuses, test a pairing graph and synthesize a nine-layer sorter on 16 wires from two copies of the supplied eight-wire half. Each entry of the final argument list gives the partner of a left input in the reversed right half. A [checked result](networks/cancel16.txt) uses 61 comparisons.
+
+~~~sh
+python3 -B replay.py --stage pulses
+python3 -B pulses.py 8 networks/half8.txt networks/half8.txt
+python3 -B crossings.py networks/half8.txt networks/half8.txt 1 4 3 2 5 7 6 8
+~~~
+
+No enumeration of all nine-wire halves at depth nine has been completed. The two halves can differ, and an exhaustive proof would have to account for their pairings and all legal comparisons between them.
+
 ## Scope of the partial results
 
 Write $V_i$ for the number of distinct binary words after the first $i$ layers. A word with many preimages counts once in this statistic.
 
+- **Last layers.** On 18 wires at most 60 distinct words remain two layers from the end and at most 280 three layers from the end. The [ending count](capacity.cpp) examines 2,574 normalized two-layer forms and 124,452,294 triples. These are upper bounds on prefix images.
 - **Opening layers.** The [two-layer filters](filters.py) are an antichain under inclusion of output sets up to coordinate permutation. The 651 types give [411 representatives](prefixes.txt) under reflection and complementation. The [minimal-image tests](minimal.py) distinguish the definition of saturation from the list of minimal images. Repeating an isolated first pair does nothing. Losing all such pairs from the list would drop 75 necessary orbits.
-- **Endpoint restrictions.** A projection cannot start with the first four layers of [Dobbelaere's 17-wire network](networks/17.txt) or their reflection in a depth-ten solution. When a projection has $V_3=800$, it must have $V_4\ge356$. The full image then has at least 533 words. All 2,442 fourth matchings through 532, counting each once after erasing a repeated outside pair, require total depth eleven. At 531 and 532 the [first eight](proofs/cut531-map.txt) and [last six](proofs/end532-map.txt) orbits have [eight](networks/cut531.txt) and [six](networks/end532.txt) upper witnesses, respectively. The [twelve orbits at 530](networks/cube-small.txt) are excluded by [pinned projections](proofs/cut530-map.txt), two earlier inclusions and a [shared 18-wire test](proofs/shared530-map.txt). On 17 wires alone the smaller values [336](networks/cube17.txt), [350](networks/other17.txt), [352](networks/opening352.txt) and [354](networks/pair-projections.txt) are possible. The [proof maps](proofs/mates.txt) specify which side of each pair of projections supplies the obstruction.
-- **Joint projection test.** Six [prefixes](jointmarks.py) need eleven layers even though both of their endpoint projections [extend separately in ten](networks/pair-projections.txt). These twelve witnesses keep every prefix gate at its original time after marking the first pair and deleting the endpoint. If one projected count is 800 after three layers, then at depth ten the fourth counts must sum to at least 750. The [fourteen additional orbits at 552](networks/shared552.txt) share [two tests on all 18 wires](proofs/shared552-map.txt). If the opposite endpoint lies in one of the two eight-wire cubes, its fourth count must reach 488 and the sum must reach 844. These are conditional restrictions on a particular family.
-- **Single ranks.** [Selection tests](band.py) show that even producing just one specified rank from 6 through 13 on 18 wires takes at least nine layers. Each of those wires must be used in layer nine or ten. Selecting any one rank from 4 through 8 [on eleven inputs](eleven.py) or 4 through 9 [on twelve](twelve.py) takes exactly eight layers. Using this in an [insertion test](latefree.py), every signal in a ten-layer sorter on 18 inputs must depend on at least three inputs after layer five and at least seven after layer six. The largest width where a ten-layer sorter can keep an input untouched through layer six is [twelve](networks/late12.txt).
+- **Another 17-wire construction.** Doğaç Eldenk's [73-comparison sorter](networks/eldenk17.txt) has depth ten. Its first four layers also cannot begin either projection of a depth-ten 18-wire sorter, by [six refutations](eldenk.py).
+- **Endpoint restrictions.** A projection cannot start with the first four layers of [Dobbelaere's 17-wire network](networks/17.txt) or their reflection in a depth-ten solution. When a projection has $V_3=800$, it must have $V_4\ge360$. The [38 additional orbits](proofs/side359-map.txt) at smaller counts 356 through 358 are excluded on one actual projection and have [eleven-layer witnesses](networks/side359.txt). The full image then has at least 540 words. All 4,422 reduced fourth matchings through 539 on the two cubes and an ordered pair require total depth eleven. We count each matching once after erasing a repeated outside pair. At 531 and 532 the [first eight](proofs/cut531-map.txt) and [last six](proofs/end532-map.txt) orbits have [eight](networks/cut531.txt) and [six](networks/end532.txt) upper witnesses, respectively. There are 38 further orbits at [533](networks/end533.txt), [535](networks/end535.txt), [536](networks/end536.txt), [538](networks/end538.txt) and [539](networks/end539.txt). At 536, all 432 matchings use idle wires. The [twelve orbits at 530](networks/cube-small.txt) are excluded by [pinned projections](proofs/cut530-map.txt), two earlier inclusions and a [shared 18-wire test](proofs/shared530-map.txt). On 17 wires alone the smaller values [336](networks/cube17.txt), [350](networks/other17.txt), [352](networks/opening352.txt) and [354](networks/pair-projections.txt) are possible. The [proof maps](proofs/mates.txt) specify which side of each pair of projections supplies the obstruction.
+- **Joint projection test.** Six [prefixes](jointmarks.py) need eleven layers even though both of their endpoint projections [extend separately in ten](networks/pair-projections.txt). These twelve witnesses keep every prefix gate at its original time after marking the first pair and deleting the endpoint. If one projected count is 800 after three layers, then at depth ten the fourth counts must sum to at least 760. The [sum test through 759](proofs/total759-map.txt) covers 5,706 lifts, including 504 in its [final 18 orbits](networks/total759.txt). The [fourteen additional orbits at 552](networks/shared552.txt) share [two tests on all 18 wires](proofs/shared552-map.txt). If the opposite endpoint lies in one of the two eight-wire cubes, its fourth count must reach 498 and the sum must reach 868. The [eight orbits at 541](proofs/off497-map.txt) and [two at 543](proofs/offsum-map.txt) cover the extra cases. These are conditional restrictions on a particular family.
+- **Rank intervals.** After layers five through eight, each of wires 6 through 13 must still be able to carry at least 6, 5, 3 and 2 different ranks, respectively. Thus none can be idle at two successive times in the final four layers. The [forcing estimates](ranklimits.py) use the number of inputs, and the [adjacent rank tests](rankbands.py) allow either output and all matchings. Six [nine-wire witnesses](networks/loose-nine.txt) complement 26 refutations.
+- **Single ranks.** [Selection tests](band.py) show that even producing just one specified rank from 6 through 13 on 18 wires takes at least nine layers. Each of those wires must be used in layer nine or ten. Selecting any one rank from 4 through 8 [on eleven inputs](eleven.py) or 4 through 9 [on twelve](twelve.py) takes exactly eight layers. The [full single-output table](spanchecks.py) through width twelve gives seven layers for rank three on 11 or 12 inputs, and six layers on 10. With four layers left, every signal of a ten-layer sorter at width 18 is confined to an interval of at most 14 ranks. By a separate [insertion test](latefree.py), every signal in a ten-layer sorter on 18 inputs must depend on at least three inputs after layer five and at least seven after layer six. The largest width where a ten-layer sorter can keep an input untouched through layer six is [twelve](networks/late12.txt).
 - **Merging lists.** [The complete classification](merging.py) for three or more nonempty sorted lists in two to five layers uses [25 constructions](networks/merge-lists.txt) and 32 refutations. In five layers at most 16 keys are possible. The first five layers of an 18-wire solution therefore have at most two connected components, even after any two inputs are fixed to extremes and their paths erased. Two more [product tests](components.py) and a late-insertion argument give this stronger conclusion at width 16.
 - **Connectivity.** Every ten-layer sorter on 18 wires must be connected by layer five. Here the graph has one vertex per wire and an edge for every comparison so far. The proof uses [nine product tests](components.py), restrictions on late inputs, [seven- and nine-wire prefix families](shortprefix.cpp) and [six refutations](componentcuts.py) for the remaining splits. This holds with arbitrary first matchings and idle wires. The [disconnected eleven-layer example](networks/merge18.txt) meets this lower bound.
-- **Seventeen-wire partitions.** Through five layers a ten-layer sorter on 17 wires admits none of the partitions $2+15$, $5+12$, $6+11$, $7+10$ and $8+9$. This applies separately to each projection. The [eight refutations](componentcuts.py) use [small image families](shortprefix.cpp) and necessary paths for a late insertion. With a perfect first matching on 18 wires, every partition into two odd parts has at least two crossings by layer five. Erasing a single first edge leaves the five-layer graph connected.
+- **Seventeen-wire projections.** Every ten-layer sorter on 17 wires is connected by layer five, and [four layers do not suffice](networks/cube17.txt) to guarantee this. A singleton contradicts late insertion. The [ten refutations](componentcuts.py) handle all other splits, including $3+14$ and $4+13$ via a [5,739-set cover](proofs/cover9-sparse.txt) obtained by restricting both initial matchings. On 18 wires connectedness persists after deleting any one extreme path or any one first-layer edge. Incomparable words after five layers have Hamming distance at most 16.
+- **Two deletions.** In a ten-layer sorter on 16 wires, a disconnected six-layer prefix must sort two blocks of eight separately. This can be done. The [18 refutations and contact argument](sixth.py) also show that this split cannot arise by deleting an extreme input from a ten-layer sorter on 17 wires. Thus after any two successive extreme deletions at width 18, the remaining 16 wires must be connected by layer six. Deleting any two comparisons of layer one also leaves the six-layer graph connected.
+- **Layer four.** With a perfect first matching, a ten-layer sorter on 18 wires must have a component of at least ten wires by layer four. A first matching can always be completed when searching for existence. With idle first wires, the [two-nine exclusion](halves.py) still applies. If all components have at most eight wires, the [smaller component tests](largeparts.py) leave only groupings of sizes 5 + 5 + 8 or 5 + 6 + 7. If all components have at most six wires at that cut, the [minimum depth](factors.py) is eleven. For the attaining witness, use the first three layers of [the three blocks](networks/cells18.txt) followed by the first line of [the eight-layer completions](networks/cell-tails.txt).
 - **Late inputs.** After fixing six inputs to extremes, record the number fixed low if a free input is still copied after six layers. Two such numbers cannot differ by one or three. The [terminal matching check](shifts.py) verifies the incompatibility. In particular any signal depending on exactly seven inputs at this cut is a single rank among them. In the perfect-first-layer case every signal depends on at least eight, and at equality it takes one of two consecutive ranks.
-- **Endpoint timing.** An endpoint with just one contact after the marked pair must make it in layer five. Only openings 290, 292, 298, 318 and 324 permit the necessary second matching for such a contact.
+- **Endpoint timing.** Each endpoint in a compatible projection must have at least two contacts after the marked first comparison. The [timing argument](latefree.py) restricts a single contact to layer five. The [ten refutations](onecontact.py) exclude that case as well.
+- **Independent parts.** If the first four layers have a $6+12$ split then a ten-layer sorter forces $V_4\ge504$ by the [twelve-wire enumeration](morewide.py). In an $8+10$ split with a minimum 32-word ten-wire factor the other factor must have at least 19 words. [The product tests](xfactors.py) also rule out $V_4=544$ for the split. The [common-test enumeration](tenpins.py) gives a sharp 19-word bound for one common test containing the sorted chain, up to permutation and reflected complement, inside every four-layer ten-wire image, both directly and after fixing one coordinate.
 - **Interaction.** Label the smaller and larger outputs of the nine first comparisons as two rows. If the rows remain separate through layer six, the minimum depth is eleven. The [11-layer example](networks/twins18.txt) attains the bound.
 - **Four remaining patterns.** The first ten layers of [this construction](networks/four18.txt) leave 23 different binary words. Exactly four are unsorted. Each is corrected by a single adjacent swap, at boundaries 6, 8, 10 and 12 respectively. Their preimage counts are 21, 146, 286 and 66. For the specified first five layers, [an exact lower bound](levels.py) requires at least four exceptional zero counts in depth ten. Keeping layers 4–10 of this candidate also permits [no sorting replacement of the first three layers](trajectories.py), regardless of image size. The four-level bound applies only to the specified five-layer prefix.
 - **Small images.** At width 18 the minimum $V_3$ is 1,100. If the first three layers form a connected comparison graph, it is 1,308. Among prefixes with $V_3\le1308$ there are [130 images](image-cases.txt) up to permutation and complementation, 77 minimal under inclusion. With the additional restriction $V_4\le500$, there are [188 images](fourth-cases.txt) and [188 seven-layer sorting completions](networks/fourth-tails.txt). All 188 classes require seven further layers. Consequently a ten-layer sorter with $V_3\le1308$ must have $V_4\ge501$. The 29 shared tests have from 357 to 481 words. The [coordinate maps](proofs/fourth-links.txt) are checked on every test word. Neither restriction on $V_i$ is imposed on the general search.
 - **Near misses.** Keeping layers 4–10 of [one candidate](networks/rank18.txt), no choice of the first three layers sorts. With $V_3\le1308$ the minimum number of failing inputs is 98. The [attaining network](networks/mix18.txt) sorts only after layer eleven. The [weighted enumeration](multiplicities.cpp) checks the full distribution at layer three for every optimum. Separate trajectory proofs exclude repairs of this candidate and two others confined to two layers or to comparisons meeting two wires. For the candidate with 98 failures even three wires are insufficient.
+- **Counting failures.** For a [second fixed seven-layer ending](networks/seventy18.txt) the minimum under $V_3\le1308$ is 70. The [51-error](networks/fiftyone18.txt) and [53-error](networks/fiftythree18.txt) networks have identical images from layer three on, with different multiplicities. For their respective first five layers the errors at depth ten are [minimal over all five-layer endings](weighted.py). The witnesses include a final repair layer.
+- **Forty-five failures.** The first ten layers of [this network](networks/fortyfive18.txt) sort 262,099 of 262,144 inputs. The extra layer repairs all 45 failures. The [weighted proof](weighted.py) excludes every better five-layer ending after that opening. The [nine choices of interior](fortyfive.py) exclude any improvement by arbitrary deletions and retiming inside, combined with new endpoint contacts. Both optima are conditional.
+- **Retiming the endpoints.** The first ten layers of the [49-error network](networks/fortynine18.txt) fail on 5, 16, 24 and 4 inputs at zero counts 6, 8, 10 and 12. For each of the nine choices of an initial pair at the ends, [exhaustive insertion tests](subdiagrams.py) prove 49 is optimal under arbitrary omissions and retiming of its 16-wire interior with new comparisons incident to the ends. Of 1,378 omission sets in range, eight allow better separate costs, but both endpoints then require wire 6 at layer four. On 19 particular 17-wire schedules the same method enumerates all 136 sorting subdiagrams and excludes insertion at either end in depth ten. [Deleting a further extreme](cores.py) gives 333 different 16-wire schedules. None of the 4,306 sorting omission sets admits both endpoint insertions separately, even with different retimings. [Weight49](proofs/Weight49.lrat.xz) also proves the 49-input minimum for the fixed first five layers over every five-layer ending.
 - **Prescribed diagrams.** A solution cannot retain any of [four particular 17-wire diagrams](skeleton.py) after deleting at most two comparisons, even allowing arbitrary additional gates and retiming. Retained gates must respect their original order on each wire, and the placement of the old wires must be order-preserving. A solution with a different interior is not excluded by those tests.
 
 Every [two-layer representative](prefixes.txt) still has unclassified continuations. A partial search with a finite conflict budget proves nothing about unsatisfiability. The [fourth-layer ledger](fourth-frontier.txt) records 264 named embeddings. They directly exclude all 188 classes. The ledger also gives all 47 proper inclusions between classes. The conditions on the numbers of words leave other continuations open.
@@ -70,10 +130,13 @@ python3 -B replay.py
 
 This is an offline replay. It checks the constructions, regenerates the enumerations and the SAT formulas, and verifies the compressed [positive-hint LRAT proofs](proofs/) through the empty clause. It needs no SAT solver, downloaded paper, or saved search directory. C++ helpers build locally under `.build/`. A full replay includes large enumerations and is much longer than the binary check above.
 
-The stages can also be run independently. Keep a record of the stages that passed if a machine may be interrupted.
+For an interruptible local run, use `python3 -B replay.py --resume` from the start and repeat it after interruption. The cache in `.build/verified` is keyed by the programs, enumerations and proof index. Each compressed proof is hashed even when its check is reused. A fresh run without `--resume` ignores these local records. The [proof index](proofs/index.tsv) includes SHA-256 digests, test and clause counts, and proof statistics. `--lrat CASE` expands one proof to standard output, joining numbered pieces where needed.
+
+To run individual stages in the order used by the full replay, use the following loop in a POSIX shell.
 
 ~~~sh
-for part in basics networks openings census families images marks placements multiplicities proofs
+stages=$(python3 -B replay.py --stages) || exit 1
+for part in $stages
 do
     python3 -B replay.py --stage "$part" || exit 1
 done
@@ -84,6 +147,12 @@ For smaller runs, these commands list proof names, check selected proofs, regene
 ~~~sh
 mkdir -p .build
 python3 -B replay.py --list
+python3 -B replay.py Listed77 Listed78
+python3 -B replay.py Divided8-4 Contact4-5 Contact5-6 Contact5-7 Contact5-8
+python3 -B replay.py ThreeFourteen FourThirteen
+python3 -B replay.py Weight45 Weight49 Weight51 Weight53
+python3 -B replay.py Third11 Loose3-1 Loose4-4
+python3 -B pinpair.py
 python3 -B replay.py Direct17 MateA17 Opp417 Opp517
 python3 -B replay.py Pair521 Pair541 Pair546 Pair549A Pair549B Side371
 python3 -B replay.py Side373A Side373B Side373C Side373D Side373E Full486
@@ -94,6 +163,8 @@ python3 -B componentcuts.py
 python3 -B replay.py FourA FourB FourC FourD FivePivot SixSlice
 python3 -B replay.py EightNineA EightNineB EightNineC SevenTenA SevenTenB SixEleven TwoFifteen FiveTwelve
 python3 -B replay.py Levels5 Levels6 FrontFour
+python3 -B replay.py SevenPair00 SevenPair01 SevenPair11 EightPair00 EightPair01 EightPair11
+python3 -B replay.py Together378 Together468
 python3 -B replay.py Band9-1 Band9-20
 python3 -B replay.py Restrict9-1 Rank11-6-20 Rank12-6-34
 python3 -B replay.py --dimacs Direct17 > .build/Direct17.cnf
@@ -107,9 +178,7 @@ The search used [CaDiCaL](https://github.com/arminbiere/cadical/tree/4198d817d0d
 ~~~sh
 mkdir -p .build
 python3 -B replay.py --dimacs Direct17 > .build/Direct17.cnf
-python3 -B -c 'import lzma, shutil, sys
-with lzma.open("proofs/Direct17.lrat.xz") as source:
-    shutil.copyfileobj(source, sys.stdout.buffer)' > .build/Direct17.lrat
+python3 -B replay.py --lrat Direct17 > .build/Direct17.lrat
 lrat-check .build/Direct17.cnf .build/Direct17.lrat
 ~~~
 
