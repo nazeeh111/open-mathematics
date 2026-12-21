@@ -631,3 +631,41 @@ checksums are compared as diagnostics. The final agreement test
 compares sorted lists of both complete words and the first failed
 lag. The two specified ordered pairs of projections and the graph
 actions are restrictions of the calculation.
+
+## Recovering signs from a reflected disagreement set
+
+Use [mask_lifts.py](code/mask_lifts.py) to compare the two sign solvers.
+With `--sample` they each run two nonempty intervals per selected group.
+Omitting this flag requests all intervals. The full calculations are
+substantial and save a separate receipt after each interval.
+
+```sh
+python3 -B code/mask_lifts.py --sample --cache PATH
+```
+
+Each row in this table specifies a group acting on the positions at
+which the two words disagree. Negation is included in every row.
+The actions are centered at the fixed point of this reflection.
+The words themselves may both have trivial multiplier groups.
+
+| `--group` | Further generators | Group order | Classes of invertible masks |
+|---:|---|---:|---:|
+| 0 | 260 and 10 | 12 | 192,992,923 |
+| 1 | 260 and 121 | 12 | 28,917,076 |
+| 2 | 260 and 232 | 12 | 28,917,076 |
+| 3 | 10 and 112 | 18 | 44,029,440 |
+
+The class counts are predictions by orbit counting under common
+decimation and exchange with the inverse binary mask. They are counts
+within each row and the underlying families may overlap. They do not
+assert exclusion of any of the four groups.
+
+The first program projects onto the primitive components over the binary
+field, solves for inverses by elimination and uses a system of linear
+equations for the signs. The second program uses sums on residue classes,
+inversion by powers, edge counts and a decomposition into characters
+over the field of four elements. The driver checks the inventories and compares
+two mask checksums, the number of consistent systems, the largest number
+of free bits and the counts of sign assignments and balanced pairs.
+Both programs test the actual sign condition. If one finds a solution,
+the driver saves the two sign words and the integer check for all 333 shifts.
