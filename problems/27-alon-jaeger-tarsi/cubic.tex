@@ -1,0 +1,1702 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Cubic conditions and nowhere-zero vectors in dimension twenty-five},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathcal E}
+\newcommand{\spn}[1]{\langle #1\rangle}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\PG}{PG}
+\raggedbottom
+\begin{document}
+
+\title[Cubic conditions and nowhere-zero vectors]{Cubic conditions and nowhere-zero vectors in dimension twenty-five}
+\author{Nazeeh Abdul-Hadi}
+\date{December 21, 2026}
+\subjclass[2020]{05B25, 05B35, 11T06, 94B05}
+\keywords{Alon--Jaeger--Tarsi conjecture, finite geometry, linear codes, polynomial method}
+
+\begin{abstract}
+Over the five-element field, every invertible matrix
+of order at most twenty-five admits a vector avoiding
+one prescribed value at each input and output coordinate.
+For the new order the projection argument leads to
+a system of nine checks with unusually few repeated
+directions. We shorten its kernel to three dimensions.
+The coefficient at the product of fourth powers must
+vanish as a cubic on an entire space of possible shifts.
+In the collinear case five double positions impose ten
+simultaneous identities on second derivatives. In the
+other case four configurations survive a plane calculation,
+and each supplies three short equations. We give exact
+finite checks and formalize parts of the proof in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+The Alon--Jaeger--Tarsi conjecture asks whether every
+invertible matrix over a finite field with at least four
+elements takes some vector without zero coordinates to
+another such vector. We prove the following result.
+
+\begin{theorem}\label{matrix}
+For $1\le n\le25$, $A\in\GL_n(\F_5)$ and
+$\alpha,\beta\in\F_5^n$ there is $x\in\F_5^n$ with
+\[
+          x_i\ne\alpha_i,\qquad (Ax)_i\ne\beta_i
+                           \quad(1\le i\le n).
+\]
+\end{theorem}
+
+For nonprime fields the conjecture follows from Alon and
+Tarsi \cite{AT}. For prime fields see Nagy and Pach
+\cite{NP} and Peng and Wu \cite{PW}. All primes at least
+seven are covered by \cite{Seven} and independently by
+Wu and Peng \cite{WP}. At five see TCSExam \cite{TCS},
+Oli Research \cite{Oli} and SII MathRSI \cite{RSI}.
+We use the preceding bounds in
+\cite{Small,Supports,Proj,Coll,Fibr,Piv,Res,Inc,Crit}.
+The last two give the matrix result through order
+twenty-four and avoidance with one additional homogeneous
+form through rank twenty, respectively.
+
+The main difficulty in the next order is that the
+shorter parity check systems inherited from a projection
+need not be among those previously solved. For example,
+there can be nine checks on nine single positions and
+twelve pairs. The multiplicities say little about which
+entries can be prescribed independently. We prove a
+polynomial identity using the full space of shifts of a
+three-dimensional subcode. Different choices of subcode
+impose restrictions on one common space. This step and
+the analysis of a second coefficient in the truncated
+ring are in Sections~\ref{nine} and~\ref{ten}. The
+resulting smaller systems, as well as the six-check
+systems arising directly, are handled in
+Sections~\ref{smallchecks} and~\ref{six}. The final
+integer bounds use only the two support tests and a
+short list of restrictions on individual row words.
+
+\section{The reduction to systems of checks}
+\subsection{The list and its code}
+Suppose there is a first failure of homogeneous avoidance
+over $\F_5$ at matrix order twenty-five. The list $M$
+of coordinate forms and rows of the invertible matrix
+spans a space $V$ of dimension twenty-five. It is the union
+of two labelled bases. A functional on $V$ is evaluation
+at a column $x$. A \emph{witness}, meaning one nonzero
+on every label, would therefore have $x$ and $Ax$ nowhere
+zero. Thus $M$ is \emph{blocking}, meaning it has no witness.
+
+Write $\delta(F)=2\dim F-|M(F)|$ for the slack of a
+subspace, where $M(F)$ is the list in $F$. Surplus is
+the negative of slack. A list of nonzero labels of
+nonpositive maximum surplus partitions into two independent
+lists by matroid partition \cite{Ed}. Completing to bases,
+the order twenty-four theorem \cite{Inc} gives affine
+avoidance through that rank. Here affine avoidance allows
+one prescribed excluded value per label. To extend a
+witness on a subspace, extend arbitrarily and solve the
+remaining affine problem on the quotient. To homogenize,
+replace a label $v$ with excluded value $\alpha$ by
+$v-\alpha z$ and adjoin the new basis vector $z$ as a
+label. A witness rescales to value one on $z$.
+
+Use the following homogeneous results from
+\cite{Small,Proj,Piv,Res,Crit}.
+\begin{enumerate}
+\item $\E(20)$ gives avoidance through rank twenty for
+maximum surplus at most one. Through rank twenty we
+can also allow maximum surplus two, provided equality
+is attained only in dimension one or in dimensions three
+through fifteen. Indeed solve a smallest subspace
+attaining two and extend by affine avoidance, using
+\cite[Lemma~3.1]{Proj} and the rank-fifteen exclusion
+in \cite[Theorem~1.1]{Crit}. We call this the surplus test.
+\item For total surplus three in ranks five through ten,
+with proper surplus at most two attaining two only above
+dimension two, there is a witness. Otherwise the
+recognition lemma \cite[Lemma~9.1]{Small} gives nonpositive
+proper surplus, excluded by \cite{Small,Res,Crit}.
+\end{enumerate}
+These tests also work in a larger specified ambient space
+within the given rank range, checking bounds on all its
+subspaces.
+
+Let $d_i$ be the smallest support size of an $i$-dimensional
+subspace of the evaluation code of $M$, the code of all
+words $(f(v))_{v\in M}$ for linear functionals $f$. Call
+a two-dimensional subcode a pencil. The girth is the
+minimum support size of a nonzero relation.
+
+\begin{lemma}\label{slack}
+The girth is at least five, $d_1\ge8$ and $d_2\ge12$.
+Proper slack is at least three from dimension three on,
+and at least four in dimension seven and from dimension
+eleven on.
+\end{lemma}
+\begin{proof}
+Use the proof of \cite[Lemma~2.1]{Inc}, based on
+\cite[Sections~2 and~3]{Fibr} and \cite[Lemma~4.1]{Piv}.
+We record the changed ranks to check the inputs.
+The smaller matrix orders suffice for the initial slack
+and girth and the first distance bound. Contracting eight
+labels in rank five to two axes leaves rank twenty-two
+with nonpositive maximum surplus. For the other spaces of
+slack two in dimension $r\ge3$, the single-axis contraction
+has rank $26-r\le20$ with maximum surplus one.
+The weight-six contraction has rank twenty-three and
+nonpositive maximum surplus. At weight seven the rank
+is twenty-two, total surplus zero and proper surplus at
+most one. Equality requires rank at most twenty, since
+equality in rank twenty-one would lift to a hyperplane
+of slack at most three, contrary to distance six.
+
+The two-axis contraction for slack three in rank seven
+has rank twenty with maximum surplus one. For slack three
+in rank $r\ge11$, the Griesmer bound with distance eight
+on $2k+3$ positions in dimension $k=25-r$ gives $k\ge5$.
+Thus $r\le20$ and the single-axis argument uses $\E(20)$
+locally and the surplus test in rank $k+1\le15$.
+
+For a pencil the common kernel now has rank twenty-three.
+At support ten the two merger tests give forty-one labels
+in rank twenty-two or forty in rank twenty-one. At support
+eleven they give forty in rank twenty-one or thirty-nine
+in rank twenty or twenty-one. The total surplus is
+nonpositive. In rank twenty-two the proper surplus is
+nonpositive after simplifying lines. Otherwise proper
+surplus one uses only ranks through twenty. Proper surplus
+two from rank sixteen on is impossible by slack four at
+high rank, as in \cite[Lemma~4.1]{Piv}. Thus the same
+surplus tests and exceptional plane argument apply to the
+nine patterns of \cite[Section~3]{Fibr}.
+\end{proof}
+
+\subsection{The projection bound}
+For a subspace $U$ let $a=\dim U$, $k=25-a$, and call
+the labels in $U$ marks. Group the other labels by
+projective direction modulo $U$. Write $k+c$ for the number
+of groups, $p_i$ for their sizes and $w=\sum p_i$.
+By the root lemma of Wu and Peng \cite{WP} there is a
+space $U$ spanned by labels and integers $q,h$ such that
+\begin{equation}\label{WP}
+ 0\le h\le q,\quad 1\le a\le1+2q+h,\quad
+ k+c\le45-5q-h,\quad w\le25+k-h .
+\end{equation}
+Indeed the full product of the labels vanishes in
+$\operatorname{Sym}(V)/(v^5:v\in V)$, since otherwise a
+surviving top monomial also survives reduction by
+$X_i^5=X_i$. Apply the lemma to a minimal vanishing
+subproduct and restore omitted labels as in
+\cite[Section~1]{Inc}. Simplicity follows from girth.
+The space is proper since $5+5q+h\ge2a+3$.
+We obtain $c\le21-3q$, hence $q\le7$ and $k\ge3$.
+
+Normalize the labels in each group to a common image.
+Choose a local witness on $U$ and extend it arbitrarily.
+The possible corrections killing $U$, evaluated once on
+each group, form a linear code of rank $k$. Take a full
+rank $c$-row parity check matrix $H$ of this code.
+We must solve $Hy=0$ with at most $p_i$ values forbidden
+on coordinate $i$. Later, after fixing some coordinates
+or translating lists, the right hand side can be any
+target. A group of size one, two or three is a unit,
+double or triple, respectively.
+
+Any dependency among columns of $H$ has weight at least
+eight and two independent ones have union of weight at
+least twelve, using the actual sizes $p_i$. Indeed one
+gets an evaluation word by repetition in each group
+and insertion of zeros on $U$. Also the row space of $H$
+has minimum distance at least three, as its words are
+relations on distinct nonzero projected directions.
+With weights in increasing order the necessary tests are
+\begin{equation}\label{prefix}
+  \sum_{i\le c+1}p_i\ge8,\quad
+  \sum_{i\le c+2}p_i\ge12,\quad
+  \sum_{i\le c-2}p_i+p_{c+4}+p_{c+5}\ge8,
+\end{equation}
+the last when $c\ge2$ and $k\ge5$. For that test project
+the checks modulo the first $c-2$ columns. If these are
+independent two of the next seven have dependent images,
+and otherwise the assertion is immediate.
+
+\subsection{Identifications}
+Identify two labels within a group by killing their
+difference on $U$. This saves an exclusion. The support
+bounds still use their original weights.
+\begin{lemma}\label{mergers}
+A local witness can identify any one specified pair,
+or all of any three specified labels within one group.
+For $a\le16$, among any six doubles one can identify
+the members of two of them, and among ten doubles the
+members of three.
+\end{lemma}
+\begin{proof}
+A single difference is nonzero and its span is unmarked
+by girth. For three labels the two differences from
+one are independent with unmarked span by girth. In the
+quotient by this span or the one difference, local
+surplus is at most one by slack three and girth. The
+rank is at most twenty when two dimensions are
+contracted. For one difference with $a=22$, use
+nonpositive maximum surplus by slack three and girth
+and apply affine avoidance.
+For two identifications use the unmarked joining line
+argument of \cite[Lemma~4.2]{Fibr}, valid also for six
+differences taken from a fixed member in each group.
+
+For three use \cite[Lemma~2.2]{Inc}. In that proof
+the exclusion in ranks five and six with three pairs
+now uses an affine rank $l\le20$. When proper surplus
+is nonpositive and total surplus at most one, homogenizing
+can give rank twenty-one with nonpositive total surplus.
+Solve a proper subspace of surplus one by $\E(20)$ and
+extend, or use affine avoidance if none occurs. The
+other branches there, splitting first or fixing the third
+double, homogenize in rank at most twenty.
+Thus the unmarked triple argument of
+\cite[Lemma~5.2]{Piv} applies with the same six finite
+checks. Its local quotient has rank at most thirteen
+for an independent triple. Slack four in high rank still
+restricts surplus three to dimensions at most seven, and
+the cited exclusion in ranks five and six prevents even
+surplus two in dimensions two and three. The same
+surplus tests apply.
+\end{proof}
+
+\begin{lemma}\label{small}
+The projection in \eqref{WP} has $q\ge3$.
+\end{lemma}
+\begin{proof}
+Apply \cite[Lemmas~4.3 and~4.4]{Piv} as in
+\cite[Section~2]{Inc}. At rank at most two girth precludes
+any merger. For $q=1$ we have $a=3+h$ and slack three,
+with at least $7-h$ differences from fixed members in
+their groups. Two identifications leave at most one
+total surplus in the affine correction problem, with
+nonpositive proper surplus. At positive surplus after
+simplification, at least $5-h$ doubles remain. Solve
+on enough to reach rank nineteen and homogenize for
+$\E(20)$.
+
+At $q=2$ the number of directions is at most $k+15$.
+The affine auxiliary problem of nonpositive proper surplus
+in \cite[Lemma~4.3]{Piv} can now use ranks four through
+twenty-four, at most fifteen directions above rank and
+total surplus $b\le3$, with rank at least fourteen if
+$b=3$. Indeed at positive surplus there are at least
+$k+b-15$ doubles. Solve successively on doubles to
+reach rank at most fourteen. At surplus three at least
+one double remains, and homogenization uses the surplus
+test through rank fifteen.
+
+Here $3\le a\le7$, $\delta(U)\le5$ and there are at
+least $18+h-2a\ge6$ differences. After two identifications
+the total surplus is at most three and proper surplus
+at most two. A maximizing proper subspace of positive
+surplus has dimension at most eighteen, since its
+preimage has slack at most four and codimension at
+least four by Griesmer. At surplus two the dimension
+is at most seven by high-rank slack four. Thus the
+homogenization and maximality argument of the cited
+proof remains in range. In its exceptional plane case
+the preimage has slack three, dimension at most nine
+and at least six differences, with the direction count
+dropping by at least six. The slack-three case just
+uses two identifications and the same affine auxiliary
+problem. This excludes $q=2$.
+\end{proof}
+
+\section{A span with two extra directions}
+\begin{proposition}\label{threeq}
+No successful projection has $q=3$.
+\end{proposition}
+\begin{proof}
+Here $k\ge18-h\ge15$, $a\le7+h$, $c\le12$,
+and $\delta=\delta(U)\le7$. As in
+\cite[Proposition~3.1]{Inc}, in any further quotient of
+rank $l\ge2$ with at most $2l+7$ labels there must be
+at least $l+10$ directions. Otherwise the first eleven
+or fewer weights have to sum to twelve or more by the
+pencil bound, requiring at least $12+2(l-2)$ labels.
+Consequently $10\le c\le12$. In the first quotient any space
+of dimension $j\le k-2$ carrying at least $2j$ labels
+contains at most $j+c-10$ directions.
+
+Let $s,t,g$ count units, doubles and larger groups. Put
+$e$ equal to the total excess over two of the larger
+groups and $b=\delta-e$. Counting gives
+\[
+    s=2c-b,\qquad d=t+g=k-c+b\le k-3.
+\]
+The preimage of the span of the $d$ nonsingletons has
+slack at most $b$, so $b\ge3$. Their span has rank at
+least $d-2$ by the direction bound. Its preimage therefore
+has dimension at least $25-c+b-2\ge14$, giving
+\[
+       4\le b\le7,\qquad g\le e\le7-b,\qquad
+       t\ge 2b-4.
+\]
+
+Identify the members of $j=b-4$ doubles by a local
+witness. This uses ten doubles for three identifications,
+at least eight for two, or a single difference for one.
+For $b=4$, if there is a group of size five identify
+one pair there instead. Every group now has a nonempty
+allowed list. Treat the $j$ identified doubles as units.
+Let $D$ consist of the $d-j$ other nonsingletons. Its span
+has rank $d-j-\mu$ and contains $\eta$ units, including
+any among the $j$. Then $\mu+\eta\le2$ by the direction
+bound. The preimage has rank $25-c+4-\mu\ge15$ and
+slack at most $b-2\mu-\eta$. Hence
+\[
+              2\mu+\eta\le b-4 .
+\]
+In particular $\mu\le1$.
+
+We first suppose $\mu+\eta>0$. Solve on $D$ and the
+$\eta$ units in its span. At $\mu=0$ choose entries
+independently on $D$. Every included unit depends on
+at least two of them, by distinctness of directions.
+At $\eta=1$ we have $e\le2$ so there is a choice avoiding
+its exclusion. At $\eta=2$ we have $e\le1$, so each
+included unit depends on at least one double having
+three or more choices. Uniform choices give a probability
+at most $1/3$ for each failure.
+
+At $\mu=1$ there is one equation on $D$, involving at
+least three entries. Since $e\le1$, Cauchy--Davenport
+solves the equation. If also $\eta=1$ then $e=0$.
+Shrink all lists on $D$ to size three. The permitted
+solutions span the equation's hyperplane affinely.
+Indeed, hold all but three participating positions
+fixed, arbitrarily within their lists. There are at
+least four solutions on the three. Each value in the
+third list has a representation by the first two,
+and at most two totals have just one representation.
+For the latter assertion there are nine representations
+in all, each total has at most three, and at most one
+total can have three, as a three-set is fixed by no
+nonzero translation. A line meets the grid in at most
+three points. Thus these solutions span the plane on
+the three positions, and the remaining positions can
+range over a whole product of lists. This proves the
+affine spanning assertion, so the additional unit can
+be kept off its forbidden value.
+
+If $\mu=\eta=0$, reserve a double in $D$ and solve on
+the rest. No reserved direction lies in the solved span.
+Keep two distinct exclusions on this double, adding
+one if necessary. In either case pass to the residual
+affine problem after extending the assignments arbitrarily.
+Its rank $l$ and surplus $b'$ are
+\[
+ (l,b')=\begin{cases}
+ (c-4+\mu,4-2\mu-\eta)&\text{if }\mu+\eta>0,\\
+ (c-3,4)&\text{otherwise}.
+ \end{cases}
+\]
+Here $6\le l\le9$, counting all exclusions with multiplicity.
+The solved directions have used at least twice their rank
+plus $e$ original labels.
+
+In a proper hyperplane distance eight gives residual
+surplus at most $b+2-8\le1$. For a subspace of dimension
+$i$ and codimension at least two take its preimage in
+the first quotient. At negative original surplus the
+residual surplus is negative. Otherwise there are at most
+$i+2$ residual directions there, counting distinct directions
+in the first quotient even if they coalesce in the second.
+Only one can carry two exclusions. Thus the surplus is
+at most $3-i$, at most one for $i\ge2$ and at most two
+for $i=1$.
+
+Homogenize with one new label. A subspace containing
+that label loses one unit of surplus compared with its
+projection. A subspace missing it projects injectively.
+After simplifying lines, proper surplus greater than
+one can therefore occur only in dimension $l$, over
+the full residual space. There it is at most three,
+since at $b'=4$ the double loses a label.
+Total surplus is at most three as well. For maximum
+surplus at most two use the surplus test. Otherwise
+apply recognition and the exclusion of three surplus
+labels in ranks six through ten on a smallest space
+attaining three, then extend by affine avoidance.
+\end{proof}
+
+\section{Counting the profiles and solving three checks}
+\subsection{Profiles}
+The table counts candidates passing the projection and
+prefix bounds. It uses unpadded direction counts and
+weights, including all unused degrees and omissions.
+Here $s,t$ count units and doubles and $e$ counts
+labels in excess of two in the larger groups.
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+$q$&$c$&Number&Restrictions\\
+\midrule
+3&$10,11,12$&$5511,2696,979$&Prop.~\ref{threeq}\\
+4&$4,\ldots,9$&$15,20,20,20,20,15$&
+  $2c-9+e\le s\le2c-8$\\
+5&4&78&$s=0,\ e\le3,\ t\ge10$\\
+5&5&120&$s\le2,\ e\le s+1,\ k+c\ge14$\\
+5&6&84&$1\le s\le4,\ e\le s-1,\ t\ge16-2s$\\
+6&3&4&see below\\
+\bottomrule
+\end{tabular}
+\end{center}
+There are no other candidates. We make no realizability claim. In the $c=9$ row there are nine
+units and at least twelve doubles, or ten units and
+at least ten doubles. In the six-check row only the case
+of four units and at least ten doubles can have a group
+above size four, and that group has size five.
+
+For the enumeration in \texttt{profiles.py}, take
+$3\le q\le7$, $0\le h\le q$, $1\le a\le1+2q+h$
+and $k\le d\le45-5q-h$ with $k=25-a$ and $c=d-k$.
+Starting with budget $50-a-h$, take $d$ successive
+positive integers in nondecreasing order, each at most
+the remaining budget divided by the number of positions
+yet to fill, including that position. Subtract the
+chosen weight from the budget. Discard a branch as
+soon as a test of \eqref{prefix} fails and allow any
+final unused budget. This gives $9582$ candidate profiles with
+$q,h,a$ counted.
+
+\subsection{A coefficient test}\label{coeff}
+Suppose $H$ has $c$ rows and columns defining linear
+forms $L_j(X)$ in $c$ variables by the dot product.
+If the lists of permitted values have sizes greater
+than $e_j$, with $\sum e_j=4c$, then it suffices that
+\[
+             [X_1^4\cdots X_c^4]\prod_j L_j(X)^{e_j}\ne0.
+\]
+Indeed by multinomial expansion this is the coefficient
+of $Y^e$ in $\prod_i (HY)_i^4$ times
+$\prod e_j!/(4!)^c$. The factor is nonzero since every
+$e_j\le4$. Use the indicator polynomial
+$\prod_i(1-((HY)_i-z_i)^4)$ for any desired target $z$
+and apply the Combinatorial Nullstellensatz \cite{CN}.
+To test the coefficient one can sum the homogeneous
+polynomial on projective representatives. The sum is a
+nonzero constant multiple of that coefficient, by the
+power sums over $\F_5$.
+
+\begin{proposition}\label{q6}
+The row $q=6$ is impossible.
+\end{proposition}
+\begin{proof}
+The calculation for three checks has the following counts.
+In the last column three members of a single group have
+been identified.
+\begin{center}
+\begin{tabular}{crrr}
+\toprule
+Weights&Configurations&Direct&After identification\\
+\midrule
+$222333333$&784&672&112\\
+$2223333333$&112&112&0\\
+$222333334$&34224&0&34224\\
+$223333333$&26040&0&26040\\
+\bottomrule
+\end{tabular}
+\end{center}
+All columns are nonzero and projectively distinct
+since any two weigh at most seven. The first three
+are independent, also by distance. Send them to a
+basis and take the rest as distinct points from the
+other twenty-eight points of the projective plane,
+in increasing index order within each block of equal
+weight among these remaining positions. Require three
+on a line to weigh at least eight and four on a line
+at least twelve. Test all choices in Section~\ref{coeff}
+with $0\le e_j\le4-p_j$ and sum twelve, stopping on
+success. If necessary increase the upper bound by two
+at one position of weight at least three, trying all
+such positions until success. This is \texttt{three.cpp}.
+The latter test uses Lemma~\ref{mergers}. The position
+can be chosen before fixing the local witness since
+the coefficient only uses the check matrix.
+\end{proof}
+
+\subsection{The earlier check bounds}
+For $q=4$ and $4\le c\le8$ use
+\cite[Sections~4--7]{Inc}. The cases through six checks
+are excluded by the same twelve points in a plane.
+Here $k\ge12$ and at most one triple need be omitted.
+At seven checks there are five units and at least
+fourteen doubles, impossible by projection modulo the
+units, or six units and at least twelve doubles.
+In the latter case use the six-unit argument of
+\cite[Section~8]{Piv}, retaining ten doubles.
+At eight checks there are seven units and at least
+thirteen doubles, or eight units and at least eleven.
+Use the corresponding argument of \cite{Inc} on twelve
+or ten doubles, respectively. In each case discarded
+lists have size at least two and at least three in
+the seven-unit case. In addition to the support
+conditions these arguments require choosing a local
+witness nonzero on up to three lifts of unit triples.
+The lifts of actual three-term relations are nonzero
+by girth. The local dimension is at most thirteen,
+and slack three permits these extra labels by $\E(20)$,
+after simplifying lines.
+
+For $q=5$ at four checks use the nine-column test in
+\cite[Proposition~4.1]{Res}, identifying a pair in the
+only possible group of size five when needed. At five
+checks use the tests of \cite[Section~5]{Inc}. For zero
+units there are at least thirteen doubles, for one unit
+at least eleven and for two units at least nine.
+Thus $F_0,F_1,F_2$ suffice, respectively. The
+identifications follow from Lemma~\ref{mergers}, with
+$a\le16$. At two units one can again identify a pair
+in a group of size five, since $F_2$ needs no other
+identification. The short equation in the cited proof
+is still solvable by the estimate $6+s-e\ge5$.
+
+\section{Four and five check equations}\label{smallchecks}
+We give some tools for the six- and nine-check rows. These
+are statements about covering every target. A double
+normally has three allowed values, and can have four after
+an identification. The word \emph{available} means the
+position is an original double at which we may request
+this identification. The check matrix specifies a required
+single pair or a set of eligible doubles. In the latter
+case the merger lemma selects two or three of that set
+using the differences and local marks. The list tests
+allow every such placement of the identifications. In particular we never choose a second local
+witness based on an intermediate affine target.
+
+\subsection{Integer bounds}
+The following tests will be proved in Section~\ref{cert}.
+The parameters $s,r,t$ count unit columns with four
+allowed values, doubles with four and doubles with
+three, respectively. The two support tests are required
+on the column dependencies, with weights one and two
+as indicated. The row space must have minimum support at
+least $g$ on this list, with the one exception given below.
+The number of independent checks is $c$.
+The last column is a lower bound on the number of solutions
+for each target after shrinking the lists to the specified sizes.
+\begin{center}
+\begin{tabular}{lrrrrrr}
+\toprule
+Test&$c$&$s$&$r$&$t$&$g$&Solutions\\
+\midrule
+$D$&5&0&3&8&5&8\\
+$T$&5&2&2&6&2&10\\
+$S_1$&6&1&3&11&6&1053\\
+$S_2$&6&2&3&9&5&271\\
+$S_3$&6&3&3&7&4&116\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $S_3$ a row word using all three units need not meet
+the bound on $g$. As always a row word means a linear
+combination of the rows, and the minimum concerns nonzero
+words only.
+
+\subsection{Three rank-four calculations}
+Consider columns $v_i$ of rank four with every three
+independent and every five spanning. Write $L_i(X)=v_i^{\mathsf T}X$,
+$P=\prod L_i$ and let $\Lambda$ extract the coefficient at
+$X_1^4X_2^4X_3^4X_4^4$. The following are finite calculations.
+\begin{enumerate}
+\item On seven columns define
+\[
+      Q(b,c)=\Lambda\big(P^2(b^{\mathsf T} X)(c^{\mathsf T}X)\big).
+\]
+Its rank is at least three.
+\item On eight columns, either $\Lambda(P^2)\ne0$ or
+some linear form in $b$ given by
+$\Lambda((P^2/L_i)(b^{\mathsf T}X))$ is nonzero.
+Consequently eight three-element lists suffice after
+at most one identification, provided that the available
+columns span. Indeed in the second case choose an available
+$v_j$ giving nonzero value, and use Section~\ref{coeff}.
+\item On nine columns take heights $h_i$, with the first
+four heights zero in a normalization with the first
+four columns a basis. The linear forms on the remaining
+five heights
+\[
+              \Lambda\left([Z]\prod_{i=1}^9
+                      (L_i+h_iZ)^{e_i}\right),
+ \qquad \sum e_i=17,\quad 0\le e_i\le2
+\]
+span the full dual space if we also allow a single
+exponent to be three.
+\end{enumerate}
+Here are the details of \texttt{small.cpp}. Normalize
+a basis to the four coordinate points. Take the fifth
+point to be $(1,1,1,0)$ or $(1,1,1,1)$ by coordinate
+permutations and scalings. This suffices because no three
+are collinear. Take the remaining points as an unordered
+set among the $156$ projective points, excluding any
+third on a line or fifth on a plane. As in
+\cite[Section~6]{Piv}, evaluate the coefficients up to
+a nonzero factor by summation on the projective points.
+For seven columns we compute the rank of
+$\sum_y P(y)^2yy^{\mathsf T}$. Among $9360$ configurations
+there are $3837$ of rank three and $5523$ of rank four.
+On eight columns $47980$ of $175976$ configurations
+give zero square coefficient. For all of these some
+$\sum_{y:P(y)\ne0}P(y)^2y/L_i(y)$ is nonzero.
+
+At nine columns we can always choose the fifth to have
+all coordinates nonzero. Each coordinate plane contains
+at most one additional point, and there are five to
+choose from. Keep the lexicographically first completion
+under permutations of this five-point frame. The action
+is given by permuting five coordinates modulo the
+all-ones vector. The height calculation is invariant
+since the first four heights can always be cleared by
+a shear. Indeed this amounts to adding a linear combination
+of the four check rows to the heights, and for a degree
+seventeen product the added derivative has coefficient
+zero at $X_1^4\cdots X_4^4$ in characteristic five.
+The rank of the linear forms from exponents bounded
+by two is three, four or five in $410,599,4195$ cases
+respectively. It reaches five in every case when also
+allowing one three. The code sums the first variation
+of the product, including points where a factor
+vanishes to order one.
+
+\begin{lemma}\label{height}
+With five checks, one unit and nine available doubles,
+the support tests suffice for every target after at most
+one identification if the doubles span the check space.
+With two units and eight available doubles, two
+identifications suffice under the support tests.
+\end{lemma}
+\begin{proof}
+In the first case put the unit last in a basis of the
+check space. Project away that unit. The nine columns
+now satisfy the third calculation. Indeed three dependent
+images would lift to weight at most seven and five in rank
+three to a pencil on at most eleven. Clear the first
+four heights as above. The remaining heights cannot
+all be zero, so use an exponent vector giving a nonzero
+value. Take exponent three on the unit. This gives the
+top coefficient for five checks in Section~\ref{coeff}.
+In the second case rank below five or a word of support
+one in the rows would put at least nine columns including
+a unit in rank four. The lightest six would weigh at most
+eleven, impossible. Use Lemma~\ref{mergers} for two
+identifications and test $T$.
+\end{proof}
+
+\begin{lemma}\label{eleven}
+Suppose eleven columns in rank five have every three
+independent and every five of rank at least four. Suppose
+the minimum row support is at least two. Give them lists
+of at least three permitted values, with at least ten
+available doubles. Then identifications as in
+Lemma~\ref{mergers} suffice for every target.
+\end{lemma}
+\begin{proof}
+The two support tests hold with all weights two.
+At minimum row support at least five identify three
+of the available doubles and use $D$.
+Otherwise put a word of least support first by row
+operations. For support two or three, its zero columns
+include eight as in the second calculation. They span
+the hyperplane and their available columns span it too.
+Solve the first equation by Cauchy--Davenport, fix any
+unused positions and solve on the eight.
+
+At support four the seven zero columns give the first
+calculation. Normalize the four outside columns to
+$(1,b_j)$, scaling lists accordingly. The differences
+$b_i-b_j$ span at least two dimensions by independence
+of any three columns. Choose a pair for which this
+difference is outside the radical of $Q$, and an
+available column $v_l$ among the seven with
+$Q(b_i-b_j,v_l)\ne0$. This is possible since the
+available columns span the hyperplane. Identify
+the members of that double.
+
+The two selected outside positions can give at least
+two representations of some sum by counting. Choose
+the other two to complete this sum to the first target
+by Cauchy--Davenport. The two representations provide
+a two-element list in direction $b_i-b_j$ up to translation.
+With the seven inside columns use exponents two,
+increased to three at $l$, and exponent one for
+the additional binary choice. The coefficient is
+$Q(b_i-b_j,v_l)$, proving the claim.
+\end{proof}
+
+\section{Six checks}\label{six}
+\begin{proposition}\label{sixchecks}
+The six-check row at $q=5$ is impossible. More precisely,
+the indicated list systems admit solutions for arbitrary
+targets after suitable identifications. For later use the
+same conclusion holds with three units, at least twelve
+available doubles and no other positions, even without
+assuming minimum row support three. In that version the
+rank must still be six and the two support tests hold.
+\end{proposition}
+\begin{proof}
+Throughout, enough available doubles for a requested
+identification means that the hypotheses on the local list
+in Lemma~\ref{mergers} are satisfied. We are within $a\le16$.
+
+\subsection*{Four units}
+For four units and at least ten doubles use the argument
+of \cite[Proposition~5.2]{Fibr}. The four unit columns
+are independent. Modulo any three of them the other unit
+and ten doubles give distinct points in a plane with no
+four on a line, by the two support tests. Consequently,
+conditional on meeting the first two checks after putting
+the units on the last four axes, each remaining check
+determines a unit value failing its exclusion with
+probability strictly below $1/4$ on the ten three-element
+lists. Thus ten doubles suffice. This argument allows us
+to identify a pair in a group of size five if needed,
+since all other positions besides the four units and ten
+doubles can be fixed arbitrarily at permitted values.
+
+Otherwise retain eight doubles and identify two of
+them by Lemma~\ref{mergers}. Every discarded list is
+nonempty. We need the same conditional estimate for
+eight columns with two four-element lists and six
+three-element lists. For any one determined position,
+project modulo the other three unit columns. The eight
+points together with the vertical point $(0,0,1)$
+are distinct with no four collinear as before. The
+first two coordinates therefore have at most two
+points in each of the six projective directions.
+Normalize multiplicities as in the table, possible
+since any ordered triple of directions can be prescribed
+by a projectivity of the projective line.
+\begin{center}
+\begin{tabular}{crrrr}
+\toprule
+Pattern&Lifts&Fibres&Least size&Largest fraction\\
+\midrule
+$222200$&720&$32256000$&445&$110/464$\\
+$222110$&560&$25088000$&446&$110/462$\\
+$221111$&416&$18636800$&448&$112/468$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here use $(1,0),\ldots,(1,4),(0,1)$ in order.
+As in \cite[Section~5]{Fibr}, shear the last coordinate
+to make the first heights in the first two groups zero
+and scale to make the second height in the first group
+one. Try the other heights in $\F_5$, requiring distinct
+heights in each group and at most three points on each
+line missing the vertical point. For each choice of the
+two four-sets, use $\{0,1,2,3\}$ there and $\{0,b,2b\}$,
+$b=1,2$, at the six others. Translations only shift the
+totals. Starting with the point mass at zero, convolve
+with each list times its column. For each of the twenty-five
+first-coordinate pairs compare four times the largest of
+the five counts with their sum. The table from
+\texttt{eight.cpp} gives the required strict inequalities.
+The four conditional tests use the same fibre on the
+first two rows. Thus some choice succeeds simultaneously.
+
+\subsection*{One to three units}
+We have $s=1,2,3$, at least $16-2s$ doubles and excess
+$e\le s-1$. For the additional assertion at three units
+the minimum row support is at least two. In fact a row
+supported on one double leaves three units and four
+doubles in rank at most five, contradicting the pencil
+bound. For a row on one unit, project its zero columns
+modulo the other two units. Twelve doubles then give
+distinct points of a projective plane with no four
+collinear by the support tests, impossible by
+\cite[Lemma~7.1]{Proj}.
+
+First suppose some eight doubles lie in rank four.
+Their rank and the conditions of the eight-column
+calculation follow from the support bounds. All units
+must lie outside this space, since one unit and five
+doubles in rank four would violate the pencil bound.
+We solve the two quotient checks first. Ignore zero
+columns in the quotient.
+\begin{itemize}
+\item For one unit all lists have size at least three.
+Two parallel columns fill their direction, and at least
+three columns outside that direction suffice by
+Cauchy--Davenport. If there is no parallel pair,
+minimum row support three gives at least four directions.
+Normalize four to the coordinate points and $(1,1),(1,b)$
+with $b\ne0,1$. Exponent two on each works by
+Section~\ref{coeff}, since $1-b+b^2\ne0$.
+\item For two units, if parallel they fill their direction
+and the other check is solvable as before, with at most
+one triple. Otherwise take them as the two axes. Each
+determined value depends on at least two further
+positions by minimum row support three. At least one
+of these has a three-element list. Choosing the further
+values independently and uniformly, each unit fails
+with probability at most $1/3$.
+\item Three units span the quotient, since if they
+were proportional, three units and
+four doubles would lie in rank at most five. If two
+are parallel they fill their direction. The other scalar
+check involves the remaining unit, which contributes
+three to the sum of allowed sizes minus one per position.
+At minimum row support three there are at least two
+further positions, contributing at least $4-e\ge2$.
+At minimum support two in the additional assertion
+there is at least one double besides the unit.
+Otherwise the three unit columns have distinct directions,
+and on the one-dimensional solution set for them
+each of three exclusions removes only one value.
+\end{itemize}
+Here and subsequently any positions not needed for
+the computation are fixed at permitted values. Having
+solved the two checks, complete on the eight doubles
+by the second rank-four calculation.
+
+We may now suppose that no eight doubles lie in rank four.
+Retain all units and $T=16-2s$ doubles. Consider a nonzero functional on the
+six-dimensional check space giving fewer than $g$ nonzeros
+on the retained columns, including the possibility of none. Use the
+corresponding bound $g$ of $S_s$ and exempt words on
+all three units at $s=3$. If no such functional exists,
+the retained columns have full rank. Identify three among
+the retained doubles, fix discarded values and apply
+$S_s$ to obtain a solution.
+
+Suppose there is such a functional. Put its equation
+first by row operations. Write $i,j$ for its numbers
+of participating units and retained doubles.
+Keep the discarded positions free to help on this
+equation. The zero columns may always be used on
+the remaining five equations.
+\begin{enumerate}
+\item For $i=0$, three units are impossible since seven
+zero columns including three units in rank five
+would violate the pencil bound. At $s=1$ we have
+$j\le5$ and can retain nine zero doubles with the unit.
+At $s=2$ we have $j\le4$ and retain eight with the two
+units. Their rank is five, by the exclusion of eight
+doubles in rank four. Solve the first equation on the
+full list by Cauchy--Davenport, since its minimum support
+is three and $e\le1$. Complete by Lemma~\ref{height}.
+\item At $i=1$ with $s=2,3$ we have $j\le3,2$,
+respectively. This again leaves one unit and nine doubles
+or two units and eight doubles. The first equation
+is solvable by Cauchy--Davenport, since the participating
+unit has four choices, and the other positions
+contribute at least $4-e$ to the sum of list sizes
+minus one per position. In the additional assertion
+one other double suffices. Use Lemma~\ref{height}.
+\item At $i=2$ with $s=3$ we have $j\le1$.
+The two units alone solve the first equation after
+the other participating positions are fixed. There
+remain one unit and at least nine doubles, so apply
+Lemma~\ref{height}.
+\item At $i=2$ with $s=2$ we have $j\le2$. After fixing
+any nonunits in the equation, express one unit in
+terms of the other, leaving a parameter with at
+least three choices. If needed, count this parameter
+as a double along with ten of the remaining doubles
+to reach eleven positions.
+\item At $i=1$ with $s=1$ we have $j\le4$.
+For $j\le3$ solve the equation on the full list,
+leaving eleven doubles available. For $j=4$ express
+the unit in terms of one participating double after
+fixing the other three. Choose those three so that
+the forbidden unit value is reached at an excluded
+value of the chosen double, shrinking its list to
+three if needed. This is possible since the three
+other doubles can give any sum. Thus the parameter
+retains three choices and counts as a group of
+weight three. There are ten other available doubles.
+\end{enumerate}
+
+In the last two cases retain the indicated eleven
+columns on the remaining five equations. The homogeneous
+part of any substitution lifts column dependencies
+preserving support weights for both words and pencils.
+Thus every three are independent and every five have
+rank at least four, since at most one column has weight
+three. The retained rank is five and the minimum row
+support at least two. Otherwise at least nine original
+doubles would lie in rank four. Use Lemma~\ref{eleven}.
+A parameter column need never be selected for a local
+identification. The sequence of substitutions on the
+columns and the choice of an eligible set or
+required single pair depend only on the homogeneous matrix.
+The actual identifications use Lemma~\ref{mergers}. This proves all cases.
+\end{proof}
+
+\section{Restricting to three free coordinates}\label{nine}
+Consider $q=4$, $c=9$. Retain all $s=9$ or $10$
+units and all $t$ doubles, with $t\ge12$ or $t\ge10$
+respectively. Only in the second case can a triple
+have been discarded. It has at least two permitted
+values. Write the retained check matrix as $H=(A,B)$,
+with the units first, and put $r=\rk B$. The two
+support tests still apply. The rank of $A$ is at
+least $s-1$ by the pencil bound. The rank of $H$ is
+nine. Indeed rank at most eight would put the ten
+lightest columns, of total weight at most eleven,
+in rank eight.
+
+\subsection{Low ranks on doubles}
+For any $p$ independent row equations, $1\le p\le5$,
+vanishing on at least eight common doubles, the number
+$u$ of units involved satisfies
+\begin{equation}\label{unitsupport}
+                        u\ge s-10+2p.
+\end{equation}
+Otherwise $11-2p$ common zero units and $p$ common
+zero doubles would give a pencil on at most eleven
+positions in rank at most $9-p$.
+
+Suppose eight doubles lie in a four-space. Project the
+equations modulo their span, omitting the eight positions.
+We can solve the quotient equations first. Indeed take
+any initial solution and consider the coordinate forms
+on the kernel. If a set of $u$ units and $v$ doubles
+supports $p$ independent relations and no more, its
+coordinate rank is $u+v-p$. By \eqref{unitsupport}
+its surplus with weights one and two is
+$2p-u\le10-s$. No coordinate form is zero. At
+$s=9$ all columns were retained and the original
+row space has minimum support three. At $s=10$
+use \eqref{unitsupport} for one relation. An omitted
+triple, if present, was fixed separately. Thus
+homogenization has maximum surplus at most one, and
+$\E(20)$ applies since $k\le16$. Complete on the
+eight doubles by Section~\ref{smallchecks}.
+
+The same argument works if $r=5$ and $t\ge12$.
+Use eleven of the doubles. In the absence of eight
+in a four-space, they span the five-space and have
+minimum row support at least four within that space.
+Project away their span as above and complete by
+Lemma~\ref{eleven}. Thus we may assume
+\begin{equation}\label{largeB}
+ \text{no eight doubles in rank four},\qquad
+ r\ge6\ (s=9),\qquad r\ge5\ (s=10).
+\end{equation}
+
+\subsection{A necessary cubic identity for nine units}
+For now let $s=9$. Define
+\[
+  W=\{v\in\F_5^9:Av\in\operatorname{im}B\},\qquad K=\ker B .
+\]
+Then $W$ has dimension $r$, and it is precisely the
+projection of $\ker H$ to the unit positions. No unit
+coordinate vanishes on $W$, since $H$ has no row word
+of weight one. A set of double positions is independent
+as coordinate forms on $K$ if and only if its removal
+from $B$ leaves the same column span. Take any such
+triple $J$. This is possible since $\dim K=t-r\ge3$.
+
+The subcode of $\ker H$ supported on the nine units
+and $J$ has dimension three. In fact $A$ and any one
+double span the check space by the pencil bound on
+the ten columns of weight eleven. Parameterize this
+subcode by $X,Y,Z$. Write its unit forms as
+\[
+          L_i=x_iX+y_iY+z_iZ
+\]
+and the three double forms as $D_j$. The vectors
+$x,y,z$ span a three-space $S$ in $W$ since the three
+columns in $B$ are independent. The three $D_j$ are
+nonzero and pairwise nonproportional. A zero or a
+proportional pair would give a pencil missing at least
+four of the fifteen positions, using a second double
+as well in the zero case. In the projective plane of
+these forms each point has weight at most three
+and each line at most seven, counting a zero form
+everywhere. These are the pencil and distance tests.
+
+\begin{lemma}\label{cubic}
+The following cubic must vanish identically as the shifts
+$\nu\in W$ and $\alpha\in\F_5^3$ vary.
+\[
+  [X^4Y^4Z^4]\prod_{i=1}^9(L_i+\nu_i)
+                       \prod_{j\in J}(D_j+\alpha_j)^2
+\]
+\end{lemma}
+\begin{proof}
+Use the remaining $t-3$ double entries as free variables $T$.
+This is possible since the selected twelve columns span.
+Choose a linear lift of $T$ to $\ker H$. Thus the entries
+at the twelve positions have the displayed form with shifts
+linear in $T$. Take one factor per forbidden value at these
+twelve positions, padding each double to two factors. In
+the top homogeneous part the displayed coefficient is a
+cubic in $T$. If nonzero, a monomial uses exponents at most
+two except possibly one three. Identify that one pair
+when needed. The variables $X,Y,Z$ can take all five
+values, and all the other lists are now larger than the
+corresponding exponents. The Combinatorial Nullstellensatz
+would give a solution. The choice of a monomial precedes
+the choice of local witness.
+
+Translating $X,Y,Z$ preserves the indicated coefficient
+in degree at most fifteen. A higher exponent contributing
+to a fourth power could only be five through seven, with
+binomial coefficient zero in $\F_5$. We may therefore
+use every lift. Their shifts fill $W\times\F_5^3$, since
+the unselected doubles span $\operatorname{im}B$. The
+degree being below five, we have the polynomial identity.
+\end{proof}
+
+Use $m=9$ if no unit form on the restriction is zero, and
+$m=8$ otherwise. At most one can vanish since a zero
+counts at every double point. In the second case cancel
+the corresponding nonzero linear form $\nu_i$ in the
+cubic and project $W$ off that coordinate. Denote the
+resulting space in either case by $W'$, so
+$\dim W'\ge r-(9-m)$. Reindex the $m$ unit forms and
+put $P(\nu)=\prod_{i=1}^m(L_i+\nu_i)$. Taking coefficients
+in the three independent shifts gives on $W'$
+\begin{equation}\label{weights9}
+ [X^4Y^4Z^4]P(\nu)\prod_{j=1}^3 D_j^{a_j}=0,
+              \qquad 0\le a_j\le2 .
+\end{equation}
+
+\subsection{Collinear double forms}
+For $\rk A=9$ we take $D_j=X,Y,Z$. For $\rk A=8$
+the double forms have rank two, since the kernel on
+the units has dimension one. Here the three double
+forms can be taken as $Y,Z,Y+Z$ up to scalars.
+Normalize all double check columns to the same nonzero
+image modulo $\operatorname{im} A$. Write $u$ for
+a generator of $\ker A$. Fix one normalized column $b_0$
+and for each normalized column $b_i$ choose $h_i$
+with $Ah_i=b_0-b_i$. Thus $h_i\in W$. For a triple
+$i,j,k$ as above choose
+\[
+     x=u,\qquad y=h_i-h_k,\qquad z=h_j-h_k .
+\]
+Indeed the three double entries are $Y,Z,-Y-Z$.
+
+For $v\in W$ consider the formal polynomial
+\[
+                 F(v)=[X^4]\prod_{\ell=1}^9(u_\ell X+v_\ell).
+\]
+With all three double exponents two in the original
+cubic of Lemma~\ref{cubic}, we obtain
+\[
+  (\partial_y^2-\partial_y\partial_z+\partial_z^2)F=0
+\]
+for directional derivatives $\partial$. Indeed take
+the coefficient at $Y^2 Z^2$ of $(Y+Z)^2 F(v+Yy+Zz)$
+and multiply by two. This means the sum of the three
+edge values $\partial_{h_a-h_b}^2 F$ on the triple vanishes.
+
+If $\dim K\ge5$, extend the triple to five independent
+coordinate forms on $K$. Every triple among them gives
+the same identity. On five vertices, edge values over
+$\F_5$ summing to zero on every triangle are all zero.
+For a fixed pair of vertices, the differences of their edge
+values to the other three vertices have pairwise sums zero,
+by subtracting triangles. Thus the three differences vanish,
+so all edges have one common value which must vanish.
+Consequently
+\[
+            \partial_y^2F=\partial_y\partial_zF
+                            =\partial_z^2F=0 .
+\]
+At $m=9$, all coefficients $[X^4Y^aZ^b]P(\nu)$ with
+$a+b=2,3$ vanish identically on $W$. For the third
+derivatives differentiate the identities once more.
+
+\subsection{Finite test of the cubic identities}
+We use \texttt{cubics.cpp}. All operations
+are in $\F_5$. Call the arrangements of $D_j$ the basis
+and line cases. Start with the corresponding three
+points of weight two in the projective plane, add
+$9-m$ zeros and enumerate a multiset of $m$ points.
+Use point and line weight bounds three and seven.
+Normalize each nonzero point by its first nonzero
+entry. Identify multisets under the stabilizer of the
+three distinguished points. In the basis case use
+permutations and diagonal scalings modulo scalars,
+of order $96$. In the line case use
+\[
+ (d,e,f)\longmapsto (d,M(e,f)^{\mathsf T}+d\,w),
+\]
+where $w\in\F_5^2$ and $M\in\GL_2(\F_5)$ permutes
+the three specified projective directions. This gives
+$600$ maps. These normalizations change the bases of
+the codes and rescale or permute positions, which
+preserves all the conditions used. In particular
+the coefficient with all exponents four on the
+three-dimensional restriction is invariant under
+a change of coordinates up to a nonzero scalar.
+This follows on passing to the ring modulo fifth
+powers, whose degree-twelve piece is one-dimensional.
+
+Take the points in sorted order. One can prune whenever
+a prefix is not lexicographically first in its orbit,
+since sorting after appending more images only decreases
+the first entries. For $P(\nu)$ write $f_{abc}(\nu)$
+for its coefficient at $X^aY^bZ^c$. It is homogeneous
+of degree $m-a-b-c$ in $\nu$.
+\begin{itemize}
+\item In the basis case require $f_{abc}=0$ for
+$2\le a,b,c\le4$ by \eqref{weights9}.
+\item On a line require $f_{4bc}=0$ for $b+c=4,5$
+and $b,c\le4$. Indeed products of $Y,Z,Y+Z$ with
+exponents at most two span the binary cubics and
+quartics in the respective degrees. For the cubics
+use $Y^2 Z,YZ^2$ and the products of the two squares
+with $Y+Z$. For the quartics use $Y^2Z^2$, the two
+products of $Y^2Z,YZ^2$ with $Y+Z$, and the two
+products of $Y^2,Z^2$ with $(Y+Z)^2$.
+\end{itemize}
+Test first the degree-zero conditions, where $a+b+c=m$.
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Double forms&$m$&Normalized&Retained\\
+\midrule
+Basis&8&120206&93\\
+Line&8&10927&0\\
+Basis&9&1348132&2240\\
+Line&9&146621&685\\
+\bottomrule
+\end{tabular}
+\end{center}
+At $m=8$ in the basis case form the symmetric matrix of
+the polar form of $f_{222}$. The diagonal is zero and its
+$ij$ entry for $i\ne j$ is the coefficient at $X^2Y^2Z^2$
+after omitting factors $i,j$. The smallest rank among the
+$93$ is four. Since the form vanishes on $W'\times W'$,
+we have $\dim W'\le8-4/2=6$, hence $r\le7$.
+
+For $m=9$ compute the linear conditions by omitting
+one factor at a time. On a line their rank is at
+least two, so $r\le7$. This justifies the strengthened
+conditions $f_{4bc}=0$ for $b+c=2,3$, since now
+$\dim K\ge5$. In both cases discard linear ranks above
+three since $W$ has dimension at least six. Take the
+kernel of the linear conditions modulo $S$. The latter lies in
+that kernel by translation, also checked directly.
+Use a complement by setting the three pivot coordinates
+of $S$ to zero. Test the projective points of this
+quotient, at representatives $\nu$ in the complement,
+against the remaining quadratic and cubic equations.
+A representative of any point of $W/S$ has to pass,
+as subtracting a vector of $S$ keeps it in $W$.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Double forms&Points tested&Maximum passing&At least $31$&Planes\\
+\midrule
+Basis&11812&31&4&4\\
+Line&29465&31&28&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+A space $W/S$ needs at least $31$ points since $r\ge6$.
+At that count they must span vector dimension three.
+This leaves just the four basis cases, all with $r=6$.
+Reconstruct $W$ by adjoining the passing representatives
+to $S$. The support of $W^\perp$ has size six
+in each case. A position is in that support precisely
+when its coordinate vector lies outside $W$.
+
+\subsection{Excluding the survivors}
+For $m=9$ the three independent equations on the units
+alone are exactly those defining $W$. Solve on their
+support. The coordinate forms have maximum surplus at
+most one by \eqref{unitsupport} applied to subspaces
+of these equations, and there is no zero form. Thus
+homogenization and $\E(20)$ apply. After fixing these
+unit values the remaining checks have rank six, since
+exactly three equations are supported there. There
+remain three units and at least twelve doubles,
+with both support tests inherited. Apply
+Proposition~\ref{sixchecks}, using its additional assertion
+for three units. All requests for identifications in
+that argument can be decided before fixing the values.
+
+It remains to handle $m=8$. We may assume every
+independent triple of coordinate forms on $K$ has this
+case, since any single triple with $m=9$ would suffice.
+Only the basis case is possible. Thus $A$ is invertible
+and the three vectors $x,y,z$ of unit values on the
+restriction are the negatives of the corresponding
+columns of $A^{-1}B$ in the natural parameterization.
+Each such triple misses one unit position. Any two
+of its columns already miss at most one, by the
+pencil bound with those two doubles. Hence triples
+sharing two positions miss the same unit. The independent
+triples on $K$ are connected by such exchanges, by
+basis exchange in the rank-three truncation.
+All columns except coloops of $B$ occur in some such
+triple. Here a coloop is a column outside the span
+of the other columns, equivalently a coordinate
+vanishing on $K$.
+
+We obtain a check equation supported on one unit and
+coloops. There must be at least two coloops by the
+original minimum row support. Since $r\le7$, two
+coloops when $r=6$ or three when $r=7$ would put at
+least nine doubles in rank at most four. Thus there
+are exactly two, and the equation uses both of them.
+
+Solve this equation by choosing the two doubles and
+determining the unit. Eight checks remain on eight
+units and at least ten doubles. Use the eight-unit
+argument of \cite[Section~6]{Inc}. We spell out the
+attainability issue for the new target. Select ten of
+the remaining doubles. Each of the two doubles in
+the first equation has at least two choices even
+after fixing the other and insisting on the determined
+unit exclusion. Choose their values uniformly on the
+permitted pairs, and choose any other discarded values
+independently and uniformly on their allowed lists.
+Every nonconstant affine equation on the free discarded
+entries has probability at most $1/2$, by conditioning
+on all but a position with nonzero coefficient.
+
+In particular each triple equation on the eight units
+can be lifted by eliminating the removed unit coefficient
+with the first equation. If it is independent of the
+discarded entries, it lifts to a relation on three
+original units. Require the local witness to avoid those
+lifts, up to three, as in the cited proof. Among at most
+three triples, the expected number of zero targets is
+then at most $3/2$, so we can achieve at most one.
+The short equation of the cited proof at eight units
+uses two units and at most one double. After fusion it
+leaves six units and at least ten doubles. A triple row
+there lifts by the same two successive eliminations.
+If the fused parameter is retained it is absent from
+the triple. If discarded, it has at least three choices,
+and is discarded first when there is an excess. Conditional
+on all earlier choices, use those three choices when its
+coefficient is nonzero. Otherwise the preceding bound
+$1/2$ applies to any dependence on free choices.
+For $R$ among the at most five triples independent of
+all choices, avoid up to three of their lifts. The expected
+number of zero targets is at most
+$\max(0,R-3)+(5-R)/2<3$, as required in
+\cite[Section~8]{Piv}. These arguments use no simultaneous
+merger request and the lifts are nonzero by girth.
+Thus the inherited support arguments and integer tests
+apply, completing the nine-unit case.
+
+\section{Two coefficients for ten units}\label{ten}
+Let $s=10$ with \eqref{largeB} in force. The optional
+discarded triple is fixed at an allowed value.
+Here $\rk A=9$. Write $u$ for a generator of $\ker A$
+and choose column lifts $h_j$ such that $Ah_j=-B_j$.
+Thus in the homogeneous solution space the unit entries are
+\[
+                uX+\sum_j h_j Y_j
+\]
+in variables $X$ and the double entries $Y_j$. For a
+general target add a constant vector. Write
+$W=\spn{u,h_1,\ldots,h_t}$ of dimension $r+1$.
+
+Use the truncated ring on the $Y_j$ with $Y_j^5=0$ and put
+\[
+   F_l(Y)=[X^l]\prod_{i=1}^{10}
+                     \left(u_iX+\sum_j(h_j)_i Y_j\right),
+                          \qquad l=3,4 .
+\]
+Linear substitutions and directional derivatives are
+well defined modulo fifth powers. In a failure neither
+polynomial has a monomial with all exponents at most two
+except possibly one three. Indeed a surviving such
+monomial would give a top coefficient for avoiding
+the ten unit exclusions. One prescribed identification at
+a double suffices, since $X$ ranges over $\F_5$.
+For $v\in K=\ker B$ write $\sum_j h_jv_j=\lambda u$.
+Differentiating the product gives
+\begin{equation}\label{der}
+      \partial_v F_4=0,\qquad \partial_v F_3=4\lambda F_4.
+\end{equation}
+
+\begin{lemma}\label{fourth}
+Every term of $F_4$ contains at least four factors from
+coloop positions, counting with multiplicity.
+If $r=5$, then $F_4=F_3=0$ in the truncated ring.
+\end{lemma}
+\begin{proof}
+The degree is six, so the remaining patterns of positive
+exponents are $(4,1,1),(4,2),(3,3)$. Fix a noncoloop $i$,
+so $v_i$ need not vanish for $v\in K$. Taking a coefficient
+of type $(3,1,1)$ with the three at $i$ in $\partial_v F_4$
+shows there is no $(4,1,1)$ term with four at $i$.
+Then at $(4,1)$ on $i,j$ we get $2v_j a_{ij}=0$,
+where $a_{ij}$ is the coefficient at $Y_i^4Y_j^2$.
+If $j$ is a coloop, take the coefficient at $(3,2)$
+instead. It gives
+\[
+                4v_i a_{ij}+3v_j b_{ij}=0,
+\]
+with $b_{ij}$ the coefficient at $Y_i^3Y_j^3$.
+Thus in either case $a_{ij}=0$.
+The same last equation, exchanging indices when needed,
+excludes $b_{ij}$ whenever at least one index is a
+noncoloop. This proves the first assertion.
+
+In rank five every set of two coordinates is independent
+on $K$, since removing two columns leaves at least eight,
+spanning the five-space by \eqref{largeB}. Thus $F_4=0$
+and $F_3$ is annihilated by all derivatives along $K$.
+If $F_3\ne0$ choose a nonzero term of exponent vector
+$\gamma$ minimizing $E=\sum_j\max(\gamma_j-2,0)$.
+We have $E\ge2$, so at most two positions have exponent
+at least two, since the degree is seven. Choose a
+position $i$ of exponent above two and a vector in $K$
+equal to one there and zero at the other such position
+of exponent at least two, if present. In the derivative
+coefficient at $\gamma-\mathbf e_i$ the selected term
+contributes a nonzero multiple, and every other possible
+contributor has smaller $E$. This contradicts \eqref{der}.
+\end{proof}
+
+\subsection{The extension test}
+Choose two distinct noncoloop columns. This is possible
+since $t>r$ and every three double columns are independent.
+Write $b,c$ for their lifts. Use parameters $X,Y,Z$ along
+$u,b,c$ and $S=\spn{u,b,c}$. The ten unit forms on
+these parameters are $u_iX+b_iY+c_iZ$, and the two
+double forms are $Y,Z$. As in Section~\ref{nine}
+each point has weight at most two and each line
+at most six, by the support tests on fourteen positions.
+In particular there are no zero forms.
+
+For each $v\in W$ consider the product
+\[
+  \prod_{i=1}^{10}(u_iX+b_iY+c_iZ+v_iL)
+\]
+in the truncated ring in four variables. Its terms
+at $X^4$ are divisible by $L^4$. Indeed write $v$
+as a combination of $u$ and the lifts $h_j$ and apply
+Lemma~\ref{fourth} with the two noncoloop entries
+varying, and with all coloop entries multiples of $L$.
+Adding a multiple of $u$ to $v$ merely translates $X$
+by a multiple of $L$ and has no effect at $X^4$ in
+the truncated ring. This is the reason for selecting
+two noncoloops.
+
+Use \texttt{ten.cpp} to enumerate the multisets of
+ten points with the preceding incidence bounds,
+keeping $Y,Z$ distinguished as an unordered pair.
+As in the cubic calculation, take the first sorted
+multiset under the stabilizer. There are $800$ maps
+on point coordinates, given by
+\[
+       (d,e,f)\longmapsto(d,ae+sd,hf+td)
+\]
+with $a,h$ nonzero, also allowing the interchange of
+$e,f$. There are $240451$ normalized multisets.
+The exponents of $Y,Z$ at $X^4L^0$ must be
+$(4,2),(3,3)$ or $(2,4)$. Requiring all three
+coefficients to vanish leaves $3410$ multisets.
+
+At $X^4L$ there are four linear equations in $v$.
+Take their kernel modulo $S$, choosing a complement
+by setting three pivot coordinates to zero. For each of the $296460$
+projective points over all these complements test the terms at
+$X^4L^2$ and $X^4L^3$. At most $110$ projective
+points pass in any case. Since $W/S$ must fit among
+them, $r\ge6$ is impossible. Indeed dimension
+$r-2\ge4$ requires at least $156$ points.
+
+Thus $r=5$. By Lemma~\ref{fourth} the coefficients at
+both $X^4$ and $X^3$ vanish on $W$ in the truncated
+ring. More precisely, in any parameterization along
+$u$ and five vectors completing it to a basis of $W$,
+the product of the ten unit forms has no term of
+degree three or four in the parameter along $u$.
+This follows by linear substitution from the lifts,
+since translation of this parameter can affect its
+cubic coefficient only through its quartic coefficient.
+
+For the enumeration now require also vanishing at
+$X^4L^4$. Within the set of passing points enumerate
+all projective planes, using triples in reduced row
+echelon form and checking all $31$ points for each.
+Each of the $1108$ planes gives a possible $W$ by adjoining $S$.
+Discard $W$ if any of the $2^{10}$ subsets of unit
+coordinates has cardinality greater than twice its
+rank on $W$. Indeed its relations are row equations
+on the units alone, so \eqref{unitsupport} forbids
+this. Exactly $328$ candidates remain. Multiplying
+the ten factors on each in six variables modulo
+fifth powers gives a nonzero coefficient at degree
+three or four on the $u$ parameter in every case.
+This is the required contradiction.
+
+\section{Verification of the five list bounds}\label{cert}
+We specify the integer inequalities for the table in
+Section~\ref{smallchecks}. They use the character transform
+of \cite[Section~7]{Inc}. Here the two support tests,
+the minimum row supports and the exception at $S_3$
+are sufficient.
+
+For $H$ of rank $c$ write the equations as $Hy=z$,
+after translating four-sets to $\F_5^\times$ and
+translating and scaling three-sets to $\{0,1,-1\}$.
+The scalings are absorbed into the columns. Consider
+the mutually orthogonal codes
+\[
+     D^+=\{(\lambda H,-\lambda z)\},\qquad
+     (D^+)^\perp=\{(y,u): Hy=uz\}.
+\]
+For either code index the words by type $(i,j,a,b,l)$.
+The numbers $i,j$ count nonzeros on the first $s$ and
+next $r$ positions. On the last $t$ doubled positions
+$a,b$ count letters in $\{\pm1\},\{\pm2\}$ respectively.
+Normalize the extra final letter to $l=1$ if nonzero,
+by common scaling. At $l=0$ scale to give $a\ge b$.
+A type includes all the scalar multiples, counted as
+distinct words for a nonzero word.
+
+For any word $x$ of type $C$ let
+\[
+     N_{R,C}=\sum_{y\text{ of type }R}
+                       \exp(2\pi\mathrm i\, x\cdot y/5),
+\]
+summing over the whole ambient space with the indicated
+type. This depends only on $R,C$ by the permutations,
+scalings in the first two blocks, sign changes and
+common scaling preserving the types. The four nonzero
+dot-product counts agree. Thus these are integer sums.
+In \texttt{check.py} we compute them by two ordinary
+Krawtchouk factors and a convolution counting letters
+and dot products modulo five.
+
+If $Y$ counts types in $D^+$, character orthogonality
+gives $NY$ equal to $5^c$ times the type counts in
+$(D^+)^\perp$. In particular with $G$ the sum of the
+rows of $N$ with $i=s,j=r,b=0,l=1$, we have $GY$
+equal to $4\cdot5^c$ times the solution count. For
+source types other than zero require $i+j+a+b\ge g$
+unless $s=i=3$. The zero columns of the row word,
+excluding the final letter, lie in rank at most $c-1$.
+Reject a source type if the lightest $c$ such columns
+weigh less than eight or the lightest $c+1$ weigh
+less than twelve, when present.
+
+Use each file's positive scale $M$ and multipliers
+$\alpha$. A negative multiplier is allowed only if
+\[
+                   l=0,\qquad 0<i+2(j+a+b)<8,
+\]
+which forces a zero entry in $NY$. Put $R=MG-\alpha N$.
+Since the origin occurs once, this gives
+\[
+               M GY\ge R_0+(5^c-1)\min_{C\ne0} R_C,
+\]
+using the permitted source types. Here are the exact
+right sides.
+\begin{center}
+\begin{tabular}{llrr}
+\toprule
+Test&File&$M$&Numerator\\
+\midrule
+$D$&\texttt{double.json}&$10^{13}$&973809070011859320\\
+$T$&\texttt{two.json}&$10^{13}$&1197191327032673180\\
+$S_1$&\texttt{one6.json}&$10^{14}$&6576029841923414941040\\
+$S_2$&\texttt{two6.json}&$10^{14}$&1692740821144793699920\\
+$S_3$&\texttt{three6.json}&$10^{14}$&720235363909057231540\\
+\bottomrule
+\end{tabular}
+\end{center}
+Dividing by $4\cdot5^c M$ and taking ceilings proves
+the stated bounds. The numerical optimization used
+to find the multipliers is unnecessary for this proof.
+
+The Lean calculation uses the quadratic integer method of
+\cite[Section~7.1]{Inc}. With $\tau=2\cos(2\pi/5)$,
+$\tau'=-1-\tau$ and $\tau^2=1-\tau$, use the polynomial
+\[
+ (1+2X+2Y)^{t-a-b}
+ (1+\tau X+\tau'Y)^a(1+\tau'X+\tau Y)^b .
+\]
+For coefficient $u+v\tau$ at output counts $p,q$,
+the circular factor at final letter zero is $2u-v$,
+halved for $p=q$. At final letter one it is $4u-2v$
+or $3v-u$ according as the source final letter is
+zero or one. For the packed computation take $X=B=2^{160}$
+and $Y=B^{t+1}$, reversing the exponent $p+(t+1)q$
+on the multiplier side about $t(t+2)$. This exponent
+is injective on the pairs. As in the cited proof, the
+central digit gives twice the desired result with
+doubled factors. By the two real embeddings and the
+ordinary character sums every signed coefficient of
+the product has absolute value at most
+\[
+ 8\cdot5^{s+r+t}\left(M(t+1)+\sum|\alpha|\right)
+       <8\cdot5^{15}\cdot2^{60}<2^{100},
+\]
+where the multiplier bound follows by addition in
+the five files. The lower digits therefore contribute
+less than one half after dividing by the central power.
+One rounds, takes the centered residue modulo $B$ and
+divides by two. The ancillary Lean proof checks this
+integer calculation and the inequalities on the five
+numerators.
+
+\section{Conclusion and verification}
+\begin{proof}[Proof of Theorem~\ref{matrix}]
+By \cite{Inc}, any first homogeneous failure through the
+claimed range has order twenty-five. Use the projection
+\eqref{WP}. Lemma~\ref{small}, Proposition~\ref{threeq}
+and Proposition~\ref{q6} together with the profile table
+leave $q=4,5$. After the earlier checks only the cases of
+six and nine checks remain. Proposition~\ref{sixchecks}
+and Sections~\ref{nine} and~\ref{ten} give a contradiction
+in each case. Thus the homogeneous result holds.
+
+For the affine assertion use the rank-one change of
+\cite{RSI}. Put $t=A\alpha-\beta$ and choose $c\ne0$
+such that $B=A+ct e_1^{\mathsf T}$ is invertible.
+The determinant is affine in $c$ and nonzero at zero.
+Given a homogeneous witness $y$ for $B$, put
+$x=\alpha+y/(cy_1)$. Both $x-\alpha$ and
+$Ax-\beta=By/(cy_1)$ are nowhere zero.
+\end{proof}
+
+The ancillary files include all new finite searches and
+the integer multipliers. The earlier results used in the
+reductions have their own checks linked from the references.
+The matrix tests in \texttt{matrix.py} exercise the
+transfer on actual inputs. The proof for all inputs is
+the argument above.
+
+The Lean~4 files verify the five numerical bounds and
+the resulting strict inequalities. They also check the
+triangle calculation over a commutative ring of characteristic
+five, several coefficient equations and the minimal-excess
+argument for a coefficient table annihilated along directions
+projecting onto every pair. The general affine equivalence
+and a character-sum implication were formalized separately
+in \cite{Piv,Inc}. The derivation of the coefficient equations,
+the geometry, the searches and the connection of the packed
+integers with the character transform remain written arguments
+or separate computations. There is no claim of an end-to-end
+formal proof at five. The unrestricted problem over $\F_5$
+remains open here.
+
+\section*{Contributions}
+Nazeeh Abdul-Hadi directed this investigation, specified the
+starting reductions at dimension fifteen and required
+independent checks and formal verification. OpenAI Codex
+developed the proofs, code and manuscript. Separate Codex
+sessions reviewed the arguments and repeated calculations
+within the project.
+
+\clearpage
+\begin{thebibliography}{99}
+
+\bibitem{Small}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/a29bbe54b9e6418bc311226dcde9b7f8ef0c8af2/problems/27-alon-jaeger-tarsi/nowhere-zero.tex}{\emph{Nowhere-zero vectors and small hyperplane covers over the
+five-element field}}, preprint (2026), GitHub revision a29bbe5.
+
+\bibitem{Supports}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/a29bbe54b9e6418bc311226dcde9b7f8ef0c8af2/problems/27-alon-jaeger-tarsi/supports.tex}{\emph{Small supports and restricted grids in the Alon--Jaeger--Tarsi problem}},
+preprint (2026), GitHub revision a29bbe5.
+
+\bibitem{Seven}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/a29bbe54b9e6418bc311226dcde9b7f8ef0c8af2/problems/27-alon-jaeger-tarsi/seven.tex}{\emph{Nowhere-zero vectors over the seven-element field}},
+preprint (2026), GitHub revision a29bbe5.
+
+\bibitem{Proj}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/658881e1c970d18469790008ca68f40cd568d2c3/problems/27-alon-jaeger-tarsi/projections.tex}{\emph{Projections and nowhere-zero vectors over the five-element field}},
+preprint (2026), GitHub revision 658881e.
+
+\bibitem{AT}
+N.~Alon and M.~Tarsi,
+\href{https://doi.org/10.1007/BF02125351}{A nowhere-zero point in linear mappings},
+\emph{Combinatorica} \textbf{9} (1989), 393--395.
+
+\bibitem{Fibr}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/a1206ab25dda70f8c40eecdca4dd5c36f5c58830/problems/27-alon-jaeger-tarsi/fibres.tex}{\emph{Affine fibres and nowhere-zero vectors over the five-element field}},
+preprint (2026), GitHub revision a1206ab.
+
+\bibitem{Piv}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/7315b34e46a9c235e84f97a7670fb40328c67de2/problems/27-alon-jaeger-tarsi/pivots.tex}{\emph{Pivots, parity checks and nowhere-zero vectors over the five-element field}},
+preprint (2026), GitHub revision 7315b34.
+
+\bibitem{Res}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/a1384b40a91fc40f9519675340258092e5773a41/problems/27-alon-jaeger-tarsi/residues.tex}{\emph{Residues on triangles and quartic forms in the Alon--Jaeger--Tarsi problem}},
+preprint (2026), GitHub revision a1384b4.
+
+\bibitem{Inc}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/a983d7d64dc7620925f0fc93725542aa714ad401/problems/27-alon-jaeger-tarsi/incidence.tex}{\emph{Incidences of short equations and nowhere-zero vectors in dimension twenty-four}},
+preprint (2026), GitHub revision a983d7d.
+
+\bibitem{Crit}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/22e4ef867cced390f10fff549ecc2b08e138fe3f/problems/27-alon-jaeger-tarsi/critical.tex}{\emph{Exterior contraction and one extra form in the Alon--Jaeger--Tarsi problem}},
+preprint (2026), GitHub revision 22e4ef8.
+
+\bibitem{CN}
+N.~Alon, \href{https://doi.org/10.1017/S0963548398003411}{Combinatorial Nullstellensatz},
+\emph{Combin. Probab. Comput.} \textbf{8} (1999), 7--29.
+
+\bibitem{Oli}
+Oli Research,
+\href{https://github.com/skishore23/Oli-Research/blob/a9eeee107f576bb1c7bf2a5b3645434fc51fd72e/studies/alon-jaeger-tarsi-uniform/MANUSCRIPT.md}{\emph{Uniform exponential Alon--Jaeger--Tarsi bounds}},
+preprint (2026), GitHub revision a9eeee1.
+
+\bibitem{Coll}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/4736fad32d4b9b2e6759e91af1a408f7ac53ddd1/problems/27-alon-jaeger-tarsi/collisions.tex}{\emph{Collisions in projections and nowhere-zero vectors in
+dimension twenty-one}}, preprint (2026), GitHub revision 4736fad.
+
+\bibitem{Ed}
+J.~Edmonds, Matroid partition, in \emph{Mathematics of the Decision
+Sciences, Part I}, Lectures in Applied Mathematics, vol.~11,
+American Mathematical Society, 1968, 335--345.
+
+\bibitem{TCS}
+Y.~Luo, Z.~Liu, Y.~Yuan, Z.~Yang and A.~C.-C.~Yao,
+TCSExam: Evaluating frontier LLMs on the full range of TCS research,
+\href{https://arxiv.org/abs/2611.07962}{arXiv:2611.07962} (2026).
+
+\bibitem{NP}
+J.~Nagy and P.~P.~Pach,
+\href{https://doi.org/10.4171/JEMS/1640}{The Alon--Jaeger--Tarsi conjecture via group ring identities},
+\emph{J. Eur. Math. Soc.}, published online (2025).
+
+\bibitem{PW}
+Q.~Peng and P.~Wu,
+\href{https://doi.org/10.5281/zenodo.25056221}{\emph{The Alon--Jaeger--Tarsi conjecture for primes at least 37}},
+preprint (2026), doi:10.5281/zenodo.25056221.
+
+\bibitem{RSI}
+SII MathRSI Team,
+\href{https://github.com/lisresearchgroup/math-rsi/blob/8db0fda3c6357d7e6d132e1a67956b36a8d7ba2d/case-studies/ajt/paper.tex}{\emph{The Alon--Jaeger--Tarsi conjecture over the five-element
+field in dimensions ten through thirteen}}, preprint (2026),
+GitHub revision 8db0fda.
+
+\bibitem{WP}
+P.~Wu and Q.~Peng,
+\href{https://github.com/zxcipo753/alon-jaeger-tarsi-f7-independent-face-cohomology/blob/3fdc5c9445b754c335da6ae91cc9be8dd455ae05/main.tex}{\emph{Independent-face cohomology and the Alon--Jaeger--Tarsi
+conjecture over $\F_7$}}, preprint (2026), version 1.1.0,
+\href{https://doi.org/10.5281/zenodo.25404076}{doi:10.5281/zenodo.25404076}.
+
+\end{thebibliography}
+\end{document}
