@@ -10,6 +10,14 @@
 
 The papers below give another SAT reduction and more restricted target classes.
 
+## Pivotal edges and variable comparisons
+
+[Paper](comparisons/orders.pdf) · [LaTeX](comparisons/orders.tex) · [arXiv source](comparisons/orders.tar.gz) · [Algorithms](comparisons/) · [Lean](barrier/lean/CompareAcceptance.lean) · [Verification and contributions](comparisons/verification.md)
+
+**Constructive partial result for Section 4.** Order two variables when changing $01$ to $10$ on them never lowers the value. Suppose the variables of an increasing function fall into $w$ such chains. The [sample learner](comparisons/code/pivotal.py) uses uniform labeled examples and returns at most $s$ leaves with error at most $\epsilon$ and probability at least $2/3$. A [second learner](comparisons/code/compare.py) uses membership queries to recover the target exactly with at most $H^w$ leaves, where $H\le s$ counts the minimal certificates of both labels. Both take polynomial time for fixed $w$.
+
+The paper also treats approximate comparisons, selective recovery of repeated tests, optimal level counts under a common prefix order, and grouping by exchanges. [Wang, Appendix H](https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf) already proves the bounded-occurrence corollary for arbitrary targets from examples and gives the small-influence pruning argument. The [finite Lean result](barrier/lean/Direct/CompareOutput.lean) connects estimation events to the size and error of the fitted tree in that case. These results leave arbitrary increasing targets open.
+
 ## Proper learning for monotone read-once compositions
 
 [Paper](monotone/threshold.pdf) · [LaTeX](monotone/threshold.tex) · [arXiv source](monotone/threshold.tar.gz) · [Learner](monotone/code/oriented.py) · [Lean](barrier/lean/FanAcceptance.lean) · [Verification and contributions](monotone/verification.md)

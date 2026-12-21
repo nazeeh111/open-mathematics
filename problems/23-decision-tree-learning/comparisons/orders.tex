@@ -1,0 +1,1256 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage{microtype}
+\hypersetup{
+ pdftitle={Learning decision trees from pivotal edges and variable comparisons},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Decision trees under the uniform distribution},
+ pdfkeywords={Proper learning, decision trees, pivotal edges, monotone Boolean functions}}
+\setlength{\textwidth}{33pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\cd}{\operatorname{cd}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\Class}{\mathcal C}
+\newcommand{\Rank}{\operatorname{rk}}
+\newcommand{\NN}{\mathcal N}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\co}{\mathbb C}
+\newcommand{\dt}{\operatorname{dt}}
+\newcommand{\adv}{\operatorname{adv}}
+\newcommand{\dual}[1]{\overline{#1}}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\cut}{\mathcal D}
+\newcommand{\pins}{\mathcal A}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\leaf}{\operatorname{leaf}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\size}{\operatorname{size}}
+\newcommand{\Min}{\mathcal M}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\crit}{\mathcal E}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Inf}{\operatorname{Inf}}
+\newcommand{\cnt}{\operatorname{cnt}}
+\newcommand{\peak}{\operatorname{peak}}
+\newcommand{\ord}{\succeq}
+\newcommand{\screen}{\mathcal R}
+\newcommand{\cX}{\{0,1\}^n}
+\newcommand{\wh}{\widehat}
+\title[Pivotal edges and variable comparisons]{Learning decision trees from pivotal edges\\and variable comparisons}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 06E30}
+\keywords{Proper learning, decision trees, pivotal edges, monotone Boolean functions}
+
+\begin{document}
+
+\begin{abstract}
+For an increasing Boolean function, suppose the variables can
+be partitioned into $w$ chains under the relation that replacing
+one variable by another never decreases the output. Using membership
+queries we construct an exact decision tree with at most $H^w$
+leaves in time $\poly(n,H)H^w$, where $H$ counts the minimal
+certificates of both labels. Neither the chains nor the certificates
+are supplied. We bound an exponential moment of the number of
+coordinates that can destroy a pivotal edge. For a target with an $s$-leaf tree,
+this gives a learner using uniform examples. It returns a tree of
+at most $s$ leaves and takes
+time $\poly(n)(s/\eps)^{O(w)}$, with an extension to approximate
+comparisons. We also give a version of Wang's prefix recovery
+method based on filtering pivotal edges. A small number of pins
+may distinguish a test even when many side branches use its
+variable. We give an obstruction to enumerating all short filters
+and a separate algorithm exploiting interchangeable variables.
+Finally we optimize the largest number of leaves ending at one level of a tree
+that reads a common order without skips.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A uniform random input may reveal that the answer to a test
+matters without identifying \emph{where} the test occurs. For
+example, suppose a variable $j$ occurs at three different nodes of a
+hidden decision tree. A pivotal edge in direction $j$ reaches one of
+these nodes. Two earlier answers suffice to isolate any specified
+node from the other two. Among pivotal edges passing that filter,
+all answers on the path to the node are fixed. Some further answers
+may also be fixed. We use the mass of the filtered event to bound
+how many there can be. Enumerating subassignments then gives the
+entire path as one of a short list of candidates.
+
+This paper develops that observation and a second use of pivotal
+edges based on comparisons between variables. Both address the
+monotone-target milestone of Blanc, Lange, Qiao and Tan
+\cite[Section~4]{BLQTopen}. They ask for a polynomial-time
+proper learner and raise the possibility of using only uniform
+labeled examples for monotone targets. Our results give such
+learners under additional conditions. They leave the question for
+arbitrary monotone targets open.
+
+\subsection{Setting}
+A tree is a rooted binary decision tree on $\cX$. An internal node
+queries one variable and has a child for each possible answer.
+Leaves have Boolean labels. We measure size by leaves and return
+explicit trees. Replacing a repeated test on a path by its known
+child never increases size. In reasoning about hidden trees we make
+this simplification throughout. A membership query asks for $f(x)$
+at any chosen input $x$. A labeled example is $(X,f(X))$ with $X$
+uniform on $\cX$. Different examples are independent.
+
+In approximation statements the learner knows $n$, an upper bound
+$s\ge1$ on the number of leaves in a realizing tree and an accuracy
+$0<\eps<1$. A successful output $h$ has
+$\Pr[h(X)\ne f(X)]\le\eps$. We require success probability at
+least $2/3$. We call an output with at most $s$ leaves
+\emph{strongly proper} in the ambient class of decision trees. It
+need not obey further promises on the target, including monotonicity.
+Weakly proper output may use more leaves. The case $n=0$ or $s=1$
+takes a single label, so in the approximation results we can assume
+$n\ge1$ and $s\ge2$. All logarithms have base two unless specified.
+Rational parameters can be rounded conservatively to powers of two
+for the approximation algorithms. Time bounds count oracle calls
+at unit cost and allow the time to read the parameters.
+
+A function is increasing if $x\le y$ coordinatewise implies
+$f(x)\le f(y)$. It is unate if complementing some inputs makes it
+increasing.
+
+For distinct $i,j$, let $f_{ab}$ be the restriction with
+$(x_i,x_j)=(a,b)$, leaving the other coordinates unchanged.
+Write $i\ord j$ when $f_{10}\ge f_{01}$ pointwise and declare
+$i\ord i$. A chain lists variables so each earlier one dominates
+every later one in this sense. Let $w$ be the least number of chains
+in a partition of the variables. For increasing $f$, let $H$ be the
+number of minimal true inputs plus the number of maximal false inputs.
+We will show $H\le s$.
+
+\begin{theorem}\label{th:width}
+For increasing $f$ there are two guarantees.
+\begin{enumerate}
+\item Given a bound $w$ on the number of chains, a strongly proper
+learner uses only labeled examples and takes
+$\poly(n)(s/\eps)^{O(w)}$ time.
+\item A deterministic learner with membership queries returns an
+exact tree of at most $H^w$ leaves in time
+$\poly(n,H)H^w$. It requires neither $w$ nor $H$ nor $s$.
+\end{enumerate}
+Neither learner needs a comparison order.
+\end{theorem}
+
+Section~\ref{sec:moment} gives the first assertion under a weaker
+probabilistic comparison. Section~\ref{sec:chains} proves the second.
+Sections~\ref{sec:terminal} and~\ref{sec:level} treat a further exact
+problem with a different parameter. A common order is used on every
+path and a variable can be skipped only after the value is forced.
+We minimize the maximum number of leaves produced at any one level,
+in time polynomial in $n$ and this optimum. This includes the cost
+of writing the tree.
+
+Call a tree \emph{read-$r$} if, for each variable, at
+most $r$ internal nodes in the whole tree query it. This is the
+convention in \cite{WWW}.
+
+\begin{corollary}[Wang's Theorem H.1]\label{th:read}
+Suppose $f$ has a read-$r$ tree with at most $s$ leaves, $r\ge1$.
+There is a strongly proper learner taking
+\[
+                  (n+1)^{O(r)}\poly(s,1/\eps)
+\]
+time. For unate functions it uses only labeled examples, with no
+signs supplied. For general functions it uses membership queries.
+In both cases the number of observations or queries can be taken
+polynomial in $n,s,1/\eps$ with an exponent independent of $r$.
+\end{corollary}
+
+Wang \cite[Theorem~H.1]{Wang} shows that
+examples suffice even for arbitrary Boolean targets under this
+occurrence bound. We include this consequence to place
+our method in context. The proof in
+Section~\ref{sec:paths} allows the learner to know
+just a bound on the number of answers needed to distinguish certain
+occurrences. It even allows some tests to be inferred from the
+locations of later tests. Section~\ref{sec:address} gives a family
+where this works with no distinguishing answers despite many
+occurrences of a single coordinate.
+
+\subsection{Previous results}
+O'Donnell and Servedio \cite{OS} learn monotone decision trees
+at fixed accuracy in polynomial time from uniform examples with a more general
+hypothesis representation. Blanc, Lange, Qiao and Tan \cite{BLQT}
+give an almost-polynomial-time strongly proper algorithm. We use
+the idea of dynamic programming on candidate restrictions. Our
+selection of states uses the answers common to a filtered collection
+of pivotal edges. Wang \cite{Wang} gives a conditional obstruction
+for general targets, as well as limitations on certain splitting
+rules even for monotone targets. His Appendix~V.2 also explains
+why one cannot assume that all relevant restrictions are covered
+by a bounded number of minimal certificates. We use his
+small-influence pruning argument \cite[Lemma~H.2]{Wang} and
+compare the two prefix searches in Section~\ref{sec:paths}.
+The earlier work on bounded occurrences includes a distinct-data
+address example and the use of descendant witnesses.
+
+The order $\ord$ is classical. Increasing functions admitting a
+single chain are regular, also called $2$-monotonic. Crama
+\cite{Crama} treats dualization in this case. Bioch and Ibaraki
+\cite{BI} relate identification from queries to dualization. Boros,
+Hammer, Ibaraki and Kawakami \cite{BHIK} give polynomial-time
+oracle algorithms for recognizing and identifying $2$-monotonic
+positive functions. Our use of partial lists in both polarities
+and comparisons on the functions generated by them is related to
+their method. The result here builds a tree from a product of
+prefix partitions for several chains. The identification result
+at width one is already known.
+
+Takenaga, Nakajima and Yajima \cite{TNY} study tree-shellability,
+in which the number of positive paths can attain the lower bound
+given by the number of prime implicants. Fiat and Pechyony \cite{FP}
+prove optimality results for tree induction on linear thresholds.
+Positive linear thresholds admit a chain by sorting weights.
+Our interest includes functions without such a global order,
+partial lists learned by queries, and estimates from random examples.
+
+
+\section{Fitting on a family of restrictions}\label{sec:fit}
+
+A restriction or \emph{pattern} is a partial assignment. We identify it
+with its set of pins $(i,b)$ and write $X\models A$ if all pins in $A$
+hold. Let $\cut$ be a finite family of patterns containing the empty
+pattern and closed under taking subsets. Allow queries only at
+patterns in $\cut$. The two children may be leaves even when the
+patterns for those children are outside $\cut$. We call such a tree
+admissible. We can also limit all queries to a given set of variables.
+
+\begin{lemma}\label{lem:fit}
+Given $\cut$ and labeled examples, one can find an admissible
+tree with at most $s$ leaves minimizing the number of mistakes on the
+examples. The time is polynomial in $n,s$, the number of examples
+and $|\cut|$.
+\end{lemma}
+\begin{proof}
+For a pattern $A$ let $c_b(A)$ count examples satisfying $A$ with
+label different from $b$. Put $L(A)=\min(c_0(A),c_1(A))$.
+At budget $a=1$, or when $A\notin\cut$, set $V(A,a)=L(A)$.
+Otherwise take the minimum of $L(A)$ and all sums
+\[
+ V(A\cup\{(i,0)\},a_0)+V(A\cup\{(i,1)\},a-a_0)
+\]
+over unused allowed variables $i$ and integers $1\le a_0<a$.
+These are exactly the options for a first test, since a tree using
+fewer leaves can be assigned the unused budget. Costs are counts,
+so errors in the children add. Induction on the budget proves
+optimality. Each state needs only its minimum and a minimizing
+choice. There are at most $(1+2n)|\cut|$ patterns to consider,
+including boundary children. Evaluate the states in increasing
+order of budget and trace the choices from $(\varnothing,s)$.
+\end{proof}
+
+For later use, there are at most $(16(n+1))^s$ descriptions of
+trees with at most $s$ leaves. Indeed, at $a$ leaves there are at
+most $4^{a-1}$ ordered full binary shapes, $2^a$ leaf labelings and
+$n^{a-1}$ lists of queries. Summing the resulting geometric bound
+gives the claim. A fresh batch of
+\begin{equation}\label{eq:fit}
+ \ceil{8\eps^{-2}\bigl(4+s\ceil{\log(16(n+1))}\bigr)}
+\end{equation}
+examples suffices, by Hoeffding's inequality \cite{Hoeffding} and
+a union bound, for the empirical error rates of \emph{all} such
+trees to be within $\eps/4$ of their true error rates with
+probability at least $5/6$. On this event the tree of
+Lemma~\ref{lem:fit} has true error at most $\eps/2$ above that of
+any admissible competitor of at most $s$ leaves.
+
+\subsection{Charging the loss of an unavailable test}
+For $x\in\cX$, let $x^j$ denote the input with bit $j$ toggled.
+We say $j$ is pivotal at $x$ if $f(x)\ne f(x^j)$. Consider an exact
+tree $T$ without repeated tests on paths. Write $A_v$ for the answers
+on the way to an internal node $v$ and $j_v$ for its test. Define
+\[
+ m_v=\Pr[X\models A_v,\ f(X)\ne f(X^{j_v})].
+\]
+Since $j_v$ is still free, this is the probability of reaching $v$
+times the flip influence at that restriction.
+
+\begin{lemma}[Pruning, cf. {\cite[Lemma~H.2]{Wang}}]\label{lem:prune}
+There exists an admissible tree of size at most $|T|$, where $|T|$
+counts leaves, with uniform error at most
+\[
+             \frac12\sum_{v:A_v\notin\cut}m_v .
+\]
+\end{lemma}
+\begin{proof}
+Work upwards, measuring error in each original cell as a probability
+on the full cube. Leaves require no change. Suppose the test is $j$
+at $A$. The trees $u_0,u_1$ already obtained in the child cells
+avoid $j$ and all variables pinned by $A$. Temporarily join them by
+asking $j$, producing $u$. Its error in the cell is the sum of the
+child errors. If $A\in\cut$, retain this join.
+
+Otherwise write $e_A(t)=\Pr[X\models A,\ t(X)\ne f(X)]$.
+On any $x\models A$ with $x_j=b$, tree $u_b$ answers as $u(x)$.
+Tree $u_{1-b}$ answers as $u(x^j)$ because it ignores $j$.
+The disagreement of $u(x^j)$ with $f(x)$ is bounded by its
+disagreement with $f(x^j)$ plus the indicator that $j$ is pivotal.
+The toggle is a bijection of the cell. Summing gives
+\[
+ e_A(u_0)+e_A(u_1)\le 2e_A(u)+m_v .
+\]
+Use the better child throughout the cell. Erasing $(j,b)$ from
+later patterns keeps them admissible by downward closure. This
+costs at most $m_v/2$ beyond the two child errors, with no increase
+in leaves. Induction proves the lemma.
+\end{proof}
+
+\section{Locating repeated tests}\label{sec:paths}
+
+For $j$ and a pattern $B$ omitting $j$, put
+\[
+ E(j,B)=\{x:x\models B,\ f(x)\ne f(x^j)\},\qquad
+ p(j,B)=\Pr[X\in E(j,B)].
+\]
+The statistic we need can be obtained without seeing any pivotal
+edge in the sample.
+
+\begin{lemma}\label{lem:means}
+If $f$ is unate then
+\[
+ p(j,B)=\left|2\EE\big[(2X_j-1) f(X)\ind_{\{X\models B\}}\big]\right|.
+\]
+\end{lemma}
+\begin{proof}
+On fixing all other variables, the signed conditional expectation
+including the factor two is zero off $B$, and on $B$ is the value
+at $j=1$ minus the value at $j=0$. All nonzero differences have a
+common sign.
+\end{proof}
+
+For general $f$, query $f(X)$ and $f(X^j)$ and use the indicator
+of disagreement on $B$. All $n$ differences at a single word use
+at most $n+1$ queries.
+
+\subsection{The distinguishing answers}
+Every pivotal edge in direction $j$ reaches a unique first test of
+$j$ in $T$. Its two endpoints agree until they reach that test.
+A pattern $B\subseteq A_v$ \emph{isolates} the occurrence $v$ of
+$j$ if
+\[
+                 E(j,B)=E(j,A_v).
+\]
+For example, this holds when every path to another occurrence of
+$j$ contradicts at least one pin in $B$. For each other occurrence
+one can take the answer at the first divergence of the paths.
+No two of the occurrences are comparable by ancestry. Thus at most
+$r-1$ pins suffice in a read-$r$ tree. The equality above also
+allows competing occurrences to have no remaining pivotal inputs.
+
+\begin{theorem}\label{th:masked}
+Set $\eta=\eps/(8s)$. Suppose $f$ has an exact tree $T$ with
+at most $s$ leaves and no repeated tests along a path, satisfying
+the following condition. For every internal node $v$ of this tree with
+$m_v\ge\eta$ there is an internal node $u$ at or below $v$ with
+$m_u\ge\eta$ and an isolating pattern of size at most $k$ for $u$.
+Given $k$, a strongly proper learner runs in time
+\[
+            (n+1)^{O(k+1)}\poly(s,1/\eps)
+\]
+with the access and observation guarantees of
+Corollary~\ref{th:read}.
+\end{theorem}
+\begin{proof}
+Set $\gamma=\eta/(32(n+1))$. For each $j$, enumerate all patterns
+$B$ of at most $k$ pins omitting $j$. Estimate $p(j,B)$ and, for
+each $i\ne j$ and $a\in\{0,1\}$, the probabilities
+\[
+             \Pr[X\in E(j,B),\ X_i=a].
+\]
+The latter are zero for an inconsistent addition and otherwise
+are instances of the same statistic. Require simultaneous accuracy
+$\gamma$. By Lemma~\ref{lem:means} or by direct queries we use means
+of variables in $[-2,2]$, with absolute values taken after averaging
+in the unate case. There are at most $n(1+2n)3^n$ means even if
+all patterns are included. By \cite{Hoeffding},
+\[
+      \ceil{8\gamma^{-2}(6+2n+2\ceil{\log(n+1)})}
+\]
+independent words suffice for probability at least $5/6$.
+This bounds observations even though we only process the specified
+patterns. Condition on this event for the next steps.
+
+Discard a pair $(j,B)$ if its estimated mass is below $3\eta/4$.
+For each remaining pair, if the estimated probability on side $a$
+of $i$ is at most $\gamma$, propose the pin $(i,1-a)$.
+Collect all proposals in $R(j,B)$. Skip a pair if its proposals
+conflict or number more than $L=\ceil{\log(4/\eta)}$.
+Put every subset of each retained $R(j,B)$, and the empty pattern,
+in $\cut$.
+
+Consider the occurrence $u$ and an isolating $B$ from the hypothesis.
+For $j=j_u$ we have $p(j,B)=m_u\ge\eta$, so the pair passes the
+mass test. Since \emph{all} inputs in $E(j,B)$ satisfy $A_u$,
+every pin of $A_u$ is proposed. Any proposed pin removes at most
+$2\gamma$ probability from the event. The total removed is at most
+$4(n-1)\gamma$, allowing both proposals per coordinate. A mass of
+more than $\eta/2$ survives. Consequently there are no conflicting
+pins. By uniformity a pattern of $a$ pins has probability $2^{-a}$,
+so the cap cannot discard this pair either. We have shown
+\[
+             A_v\subseteq A_u\subseteq R(j,B),
+             \qquad A_v\in\cut .
+\]
+The first inclusion explains the use of descendants in the
+hypothesis.
+
+By Lemma~\ref{lem:prune}, some admissible competitor has size at
+most $s$ and error at most $(s-1)\eta/2<\eps/16$.
+Fit on the fresh sample of \eqref{eq:fit}. The two statistical
+events hold jointly with probability at least $2/3$, and the error
+on success is less than $\eps/16+\eps/2$.
+The cap bounds the family size on \emph{every} run by
+\begin{equation}\label{eq:number}
+  1+n 2^L\sum_{a=0}^{\min(k,n-1)}2^a\binom{n-1}{a}.
+\end{equation}
+Each filter takes polynomial work in $n,s,1/\eps$, plus subset
+generation. Lemma~\ref{lem:fit} now gives the claimed bound.
+\end{proof}
+
+Taking $u=v$ and $k=r-1$ proves Corollary~\ref{th:read}. The class
+can have unbounded tree depth even for $r=1$.
+
+\subsection{Relation to recurrence}
+Wang \cite[Appendix~H]{Wang} takes as distinguishing pins exactly
+those earlier answers whose opposite branch also queries the same
+variable. Write $r(u)$ for their number. His sample algorithm uses
+signed first and second moments and a descendant selected by a
+weighted maximum. Bounding the extra candidates there uses a bound
+on the total occurrences per variable. For his membership algorithm
+he uses the sensitive neighbors of an edge, supplementing these
+with guesses for missing ancestors. His extension also allows the
+union of a fixed number of such records.
+
+For a unate function the absolute value in Lemma~\ref{lem:means}
+recovers a nonnegative mass. This has two consequences in the
+argument above. The bound on extra pins uses only the mass, with
+no factor for occurrences. Also an isolating pattern can distinguish
+an occurrence \emph{after} the paths diverge. In particular we have
+a uniform-example guarantee for unate trees in time
+$(n+1)^{O(1+\max r(u))}\poly(s,1/\eps)$ by taking $u=v$, even
+when the occurrence count is exponential in $\max r(u)$.
+The hypothesis in Theorem~\ref{th:masked} can also hold with a
+much smaller $k$ for the same tree.
+
+\subsection{A monotone address function}\label{sec:address}
+The distinct-data construction below also falls under the exact
+variant for nodes with two leaf children in \cite[p.~41]{Wang}.
+Let $d\ge2$, $a=\floor{d/2}$ and $N=\binom da$. Use $d$ selector
+bits $z$ and $N$ data bits $y_S$, one for each $a$-subset $S$.
+Return zero below selector weight $a$, one above it, and
+$y_{\supp z}$ at that weight. This is increasing. Read selectors
+in order until the output is forced or a data test is reached.
+There are at most $2^d+N$ leaves. For each $y_S$ its pivotal set
+is exactly the cell $\supp z=S$, with mass $2^{-d}$. The empty
+pattern isolates this occurrence. Every internal selector node
+of the pruned construction has such a descendant, including when
+only one completion to weight $a$ remains. Hence the promise of
+Theorem~\ref{th:masked} holds with $k=0$ and $s=2^d+N$.
+
+To see the difference between the parameters, let
+$F=\{1,\ldots,a-1\}$ and use one common data bit for all
+addresses $F\cup\{i\}$ with $i\ge a$, leaving other addresses
+distinct. The function remains increasing. For each occurrence
+of the common data bit, the single pin $z_i=1$ isolates it.
+Thus $k=1$ suffices on this tree. But at the occurrence for
+$F\cup\{d\}$, all $d-a$ earlier tests on indices $a$ through
+$d-1$ have the same data bit in their other branch. This gives
+$r(u)\ge d-a$ even at a node with two leaf children. It separates
+the parameters for this representation, without asserting a
+lower bound on any other algorithm or representation.
+
+For the original example one can still use $k=0$ when $s$ is the
+actual size of the tree. Reduce $\eta$ by a factor of $d+1$.
+Indeed, there are at least $N\ge2^d/(d+1)$ leaves, so
+$2^{-d}\ge1/((d+1)s)$. One may always run the filter with a smaller
+$\eta$ and the original fitting budget. The $N$ data variables
+are pairwise incomparable, so bounded comparison width does not
+account for this example.
+
+
+\section{Influence and approximate comparisons}\label{sec:moment}
+
+Suppose $f$ is increasing. Let $s_0,s_1$ count the leaves of each
+label in a fixed realizing tree. Put $p_j=\Pr[f(X)\ne f(X^j)]$ and
+for $i\ne j$ let
+\[
+        q_{ij}=\Pr[f_{01}=1,\ f_{10}=0],
+\]
+where the probability is over the other coordinates. Thus
+$i\ord j$ is equivalent to $q_{ij}=0$. We use the convention that
+a $j$-edge is indexed by its endpoint $x$ with $x_j=0$. Write
+\[
+ \crit_j=\{x:x_j=0,\ f(x)=0,\ f(x^j)=1\}.
+\]
+When $p_j>0$, choose $x$ uniformly from $\crit_j$ and put
+\[
+  K(x,j)=|\{i\ne j:x^i\notin\crit_j\}|,\qquad
+  D_j=\sum_{i\ne j}(1-q_{ij}/p_j).
+\]
+
+\begin{theorem}\label{th:moment}
+The following inequalities hold, omitting indices with $p_j=0$:
+\begin{equation}\label{eq:moment}
+  \sum_j p_j 2^{D_j}
+    \ \le\ \sum_j p_j\EE_{x\in\crit_j}2^{K(x,j)}
+    \ \le\ s_0s_1.
+\end{equation}
+The upper bound on the middle expression holds for any Boolean
+function if one counts only increasing edges and sets
+$p_j=|\crit_j|/2^{n-1}$.
+\end{theorem}
+
+\begin{proof}
+Map an edge to its zero leaf and its one leaf, retaining the
+addresses in the tree. The pair determines the coordinate $j$
+by the first node where the paths separate. For each nonempty
+fiber, intersect the two path patterns on the other $n-1$
+coordinates. This gives exactly one subcube. If its codimension is
+$r$, it has $2^{n-1-r}$ edges. All its free coordinates can be
+toggled without leaving the fiber, so $K(x,j)\le r$ throughout.
+Each pair contributes at most $2^{-r}2^r=1$ to the middle expression.
+This argument does not use monotonicity.
+
+For increasing $f$, both $j$-edges on a two-dimensional face in
+coordinates $i,j$ are pivotal precisely if $f_{01}=1$ and $f_{10}=0$.
+One direction follows from the labels on the two edges. The converse
+uses monotonicity for the other two corners. Thus $0\le q_{ij}\le p_j$,
+and, given $x\in\crit_j$, the probability that $x^i\in\crit_j$
+is $q_{ij}/p_j$. It follows that $\EE K(x,j)=D_j$.
+Convexity gives the first inequality.
+\end{proof}
+
+There is a useful estimate with just one leaf address. Define
+$h(t)=-t\log t-(1-t)\log(1-t)$ by continuity at the endpoints.
+
+\begin{proposition}\label{prop:one}
+For $p_j>0$,
+\begin{equation}\label{eq:one}
+ \sum_{i\ne j}\left(1-h\!\left(\frac{q_{ij}}{2p_j}\right)\right)
+       \le \log\!\left(\frac{\min(s_0,s_1)}{p_j}\right).
+\end{equation}
+In particular, if $d$ other variables dominate $j$, including ties,
+then $p_j\le\min(s_0,s_1)2^{-d}$.
+\end{proposition}
+
+\begin{proof}
+Take $x$ uniform on $\crit_j$. Knowing just its zero leaf, predict
+$x_i=0$ if the leaf pins it to zero, and predict one otherwise.
+An error requires $x_i=0$ at a free coordinate of the zero leaf.
+Raising it there still gives zero. At $x^j$ the value is one,
+so the crossed labels witness a failed comparison. There are at
+most $2^{n-2}q_{ij}$ such errors among $2^{n-1}p_j$ choices of
+$x$ when $i\ne j$. The error probability is at most $q_{ij}/(2p_j)$,
+which is at most $1/2$.
+
+The conditional entropy of each bit given the leaf is at most
+the entropy of its prediction error, hence at most the corresponding
+binary entropy in \eqref{eq:one}. By subadditivity their sum bounds
+the conditional entropy of $x$, which is at least
+$n-1+\log p_j-\log s_0$ because the leaf conveys at most $\log s_0$
+bits. Dualizing by complementing inputs and output preserves the
+comparison probabilities and exchanges $s_0$ and $s_1$.
+This proves \eqref{eq:one}.
+
+For exact dominance one can also count directly. If $q_{ij}=0$,
+the prediction is always right. The leaf and the $n-1-d$ remaining
+bits therefore identify the lower endpoint, giving
+$|\crit_j|\le s_0 2^{n-1-d}$. Apply the same count from above.
+\end{proof}
+
+\begin{theorem}\label{th:approx}
+Fix $0<\delta\le1$. Suppose the positive-influence variables
+can be partitioned into at most $w$ ordered lists, with
+\begin{equation}\label{eq:soft}
+         q_{ij}\le (1-\delta)p_j
+      \quad\text{for every earlier $i$ and later $j$ in a list}.
+\end{equation}
+Given $w,\delta$, there is a strongly proper learner using uniform
+labeled examples in time $\poly(n)(s/\eps)^{O(w/\delta)}$.
+\end{theorem}
+
+\begin{proof}
+Put $\tau=\eps/(16s)$. Every $j$ with $p_j>\tau$ has
+$D_j\le\log(s^2/\tau)$ by \eqref{eq:moment}. Each earlier member of
+its list contributes at least $\delta$. Hence at most
+\[
+        w\bigl(1+\ceil{\ceil{\log(s^2/\tau)}/\delta}\bigr)
+\]
+variables have $p_j>\tau$. For $\delta=1$ use the smaller bound
+$w(1+\ceil{\log(s/\tau)})$ by Proposition~\ref{prop:one}.
+
+Estimate the $p_j$ using Lemma~\ref{lem:means} with no pins, to
+simultaneous accuracy $\tau/2$ except with probability $1/6$.
+This takes $O(\tau^{-2}\log(2n))$ examples. Keep variables whose
+estimate exceeds $2\tau$, returning a constant if their count
+exceeds the indicated bound. On the estimation event no such
+abort occurs and every omitted influence is at most $3\tau$.
+
+The original tree tests at most $s-1$ distinct variables. Replacing
+each omitted variable by an independent fair bit causes expected
+disagreement at most $3s\tau/2$, by replacing the variables one at
+a time. Indeed, before each replacement the input is uniform and
+each bit changes with probability $1/2$ independently of the other
+bits. Some fixed pins therefore give a tree of at most $s$ leaves
+on the retained variables with error below $\eps/8$. If $p$ variables
+are retained, use all $3^p$ restrictions on them, allowing only
+those variables as tests. Fit by Lemma~\ref{lem:fit} and
+\eqref{eq:fit}. The event that both estimates succeed has probability
+at least $2/3$, and the final error on it is at most
+$\eps/8+\eps/2$. The state count gives the claimed time.
+\end{proof}
+
+Condition \eqref{eq:soft} is used only to bound the number of
+variables with influence above $\tau$. In particular, no estimates
+of the $q_{ij}$ or of the partition are required. Theorem~\ref{th:approx}
+with $\delta=1$ proves the first assertion of Theorem~\ref{th:width}.
+
+
+\section{Exact identification from comparison chains}\label{sec:chains}
+
+We return to increasing $f$ and use membership queries. If the
+answers at the two extreme points of a subcube agree, the whole
+subcube has that label. This supplies an exact stopping test, even
+on cells of very small uniform probability.
+
+\subsection{Signed certificates}
+Identify an input with its set of ones. For $X\subseteq[n]$, put
+\[
+   f^1(X)=f(X),\qquad f^0(X)=1-f([n]\setminus X).
+\]
+Thus $X$ is the set of bits favorable to label $b$ in the input
+to $f$ corresponding to $f^b(X)$. Both functions are increasing.
+Write $\Min_b$ for the inclusion-minimal $C$ with $f^b(C)=1$.
+Such a $C$ specifies a minimal certificate for $b$ by pinning all
+its bits to $b$. Conversely every minimal certificate for $b$ is
+of this form, since adverse pins can be released by monotonicity.
+Given $f^b(X)=1$, greedily deleting favorable bits while the answer
+persists gives a member of $\Min_b$ contained in $X$. One pass
+suffices since a failed deletion stays infeasible after further
+deletions.
+
+\begin{lemma}\label{lem:H}
+If an exact tree has $s_b$ leaves labeled $b$, then
+$|\Min_b|\le s_b$. Thus $H=|\Min_0|+|\Min_1|$ is at most the
+number of leaves.
+\end{lemma}
+\begin{proof}
+Route the input with favorable set $C$ for each $C\in\Min_b$.
+If two different ones reached the same leaf, so would the input
+with favorable set their intersection. Each leaf is a subcube.
+The intersection is a proper subset of each set, contradicting
+minimality.
+\end{proof}
+
+\subsection{Comparisons with partial information}
+The comparison $i\ord j$ is identical in the two polarities.
+It is a preorder. To check transitivity for distinct $i,j,k$,
+suppose $i\ord j\ord k$ and the input is true with $k$ present
+and $i$ absent. If $j$ is absent, move the one at $k$ first to
+$j$ and then to $i$. If $j$ is present, move that one to $i$
+and then the one at $k$ to $j$. Neither step can turn a true
+input false. Repeated indices are immediate.
+
+Keep partial lists $K_b\subseteq\Min_b$, initially empty.
+Say a favorable set is covered when it contains a member of $K_b$.
+For $C\in K_b$, $j\in C$ and $i\notin C$, write
+$C-j+i=(C\setminus\{j\})\cup\{i\}$. Close the lists as follows.
+If $C-j+i$ is uncovered and $f^b(C-j+i)=1$, shrink this set to
+a new certificate and insert it. Continue until every successful
+swap out of a listed certificate is covered. This takes polynomial
+time in $n,H$, since there are at most $H$ insertions.
+
+Let $g_b$ be the Boolean function of coverage by $K_b$. Compute
+the intersection $R$ of the comparison preorders of $g_0,g_1$.
+It suffices to check swaps out of the listed terms. Indeed, a
+witness term contained in a true input survives a swap if it omits
+$j$. Otherwise the swapped input contains the swapped term, which
+must be covered for the comparison to hold. The converse follows
+by testing each term as an input. In particular
+\begin{equation}\label{eq:close}
+  i\ord j\ \Longrightarrow\ iRj,\qquad
+  iRj,\quad C\in K_b,\quad j\in C,\quad i\notin C
+      \ \Longrightarrow\ f^b(C-j+i)=1 .
+\end{equation}
+The first implication uses closure. The second follows because a
+covering term is a true certificate.
+
+Find a minimum chain partition for $R$, of size at most $w$.
+For completeness, order tied elements consistently within each
+equivalence class of the preorder. On two copies of the variables
+put a bipartite edge from a left vertex to a right vertex for every
+strict comparison in this refinement. A matching forms disjoint
+directed paths because comparisons are acyclic and both indegrees
+and outdegrees are at most one. A chain partition gives a matching
+by linking consecutive vertices. Thus maximizing the matching
+minimizes the chain count, in polynomial time \cite{HK}. Refining
+ties does not increase the minimum since the tied elements of any
+chain may be reordered.
+
+\subsection{Refining a product}
+For each chain $J$ keep a prefix tree on just those variables, in
+their chain order. An unsplit tree has one leaf. Its leaves at later
+stages partition the assignments on $J$ into prefix cells. Consider
+the products obtained by choosing one leaf on each chain. Test the
+two extreme points of each product. If every product is constant,
+nest the prefix trees in any fixed order, using a fresh copy for
+every occurrence, and label the product leaves by the common answers.
+
+Otherwise take a nonconstant product and travel from its lower to its
+upper endpoint in steps, raising all free coordinates of one chain
+per step. Some step changes the label. It identifies a chain $J$,
+a current prefix cell on $J$, and fixed exterior answers $y$ for all
+other variables. With $y$ fixed, the cell on $J$ is nonconstant.
+Split that cell on its next variable.
+
+For \emph{each} of the two children, still holding $y$ fixed, extend
+its prefix along $J$ until the first constant cell, choosing further
+answers arbitrarily, for instance always zero. The first constant
+cell can be the child itself. Its parent is nonconstant. Call its
+label $b$ and its last test $j$. Form $X$ from the favorable pins
+of the extended prefix and all favorable coordinates of $y$.
+The as-yet untested coordinates in $J$ are taken adverse to $b$.
+Then
+\begin{equation}\label{eq:edge}
+         f^b(X)=1,\qquad f^b(X\setminus\{j\})=0 .
+\end{equation}
+Indeed, the adverse endpoint for the parent cannot have label $b$,
+so $j$ must have been set favorably and its removal gives that
+endpoint.
+
+Shrink $X$ to $C\in\Min_b$. If $C$ is new, add it and restart with
+closure, discarding the prefix trees. Otherwise attach $(b,C)$ to
+the child being certified. The extra tests used to find this
+certificate are for the learner only. They do not split the child.
+A split is complete once both children have certificates.
+
+\begin{lemma}\label{lem:decode}
+After each completed split every chain has at most $H$ leaves.
+\end{lemma}
+\begin{proof}
+Consider a certified child that is still a leaf. Equation
+\eqref{eq:edge} implies $j\in C$. If a favorable earlier pin
+$i$ on $J$ were missing from $C$, then $iRj$ and $C\in K_b$.
+By \eqref{eq:close} the set $C-j+i$ is true in polarity $b$.
+But it is contained in $X\setminus\{j\}$, a contradiction.
+
+Thus $C\cap J$ is exactly the set of favorable positions on the
+extended prefix. Its last member is $j$ and determines the length
+of that prefix. Give its members value $b$ and all other positions
+through $j$ value $1-b$. This recovers the extended prefix using
+only the signed certificate and the chain. It can extend only one
+of the current leaves. This proves the injection even though
+exterior assignments used at different splits may differ. An
+unsplit chain has one leaf and $H\ge1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:width}, second assertion]
+The number of products to check at any stage is at most $H^w$.
+Between restarts there are at most $n(H-1)$ completed splits,
+since each adds one chain leaf. Each provisional split takes only
+polynomial work in $n,H$, including the search for certificates.
+Every restart adds a new signed certificate. Thus there are at
+most $H$ restarts and termination occurs with a verified product
+partition. One can store the output as an ordinary tree in the
+same time bound. For a constant function a single endpoint test
+pair suffices. This proves exactness and the asserted running
+time. At width one Lemma~\ref{lem:H} proves size optimality.
+\end{proof}
+
+
+\section{Terminal patterns for a common order}\label{sec:terminal}
+
+For a permutation $\pi$ the \emph{prefix tree} tests variables
+in that order until the answer is forced, never jumping over a
+variable before stopping. This convention is important. A tree
+allowed to skip irrelevant variables can be much smaller. In the
+rest of this section and the next, $f$ is increasing and nonconstant.
+Constants are detected by two queries and have zero level costs
+under every order.
+
+Write $V_j$ for the set of variables up to and including $j$ in $\pi$.
+For $j\in V$ define
+\[
+ \mathcal T_j^b(V)=
+  \{X\subseteq V: j\in X,\ f^b(X)=1,\ f^b(X\setminus\{j\})=0\}.
+\]
+The index $j$ identifies the variable being read.
+
+\begin{lemma}\label{lem:last}
+Leaves with label $b$ ending at test $j$ in the prefix tree are
+in bijection with $\mathcal T_j^b(V_j)$.
+\end{lemma}
+\begin{proof}
+Map the path to its set of favorable answers. The same extreme-point
+argument as in \eqref{eq:edge} proves membership. Conversely, set
+precisely $X$ favorable on $V_j$. The answer is forced to $b$
+after the last test. Before that test the two inputs with favorable
+sets $X$ and $X\setminus\{j\}$ agree on all pins and give different
+labels. Thus no earlier prefix is constant. Since the entire prefix
+is fixed by $X$ and the order, this is the inverse map.
+\end{proof}
+
+We may charge either one or both labels. Let
+$\varnothing\ne B\subseteq\{0,1\}$ be the set charged and let
+$H_B=\sum_{b\in B}|\Min_b|$. A partial list now consists of
+$K_b\subseteq\Min_b$ for $b\in B$. We will use the following
+common method to find an order.
+
+\begin{lemma}\label{lem:peel}
+For each nonempty $V\subseteq[n]$ and $j\in V$, let $c(j,V)$ be a
+nonnegative cost nondecreasing as $V$ grows with $j$ present.
+Starting with all variables, choose a minimizer of $c(j,V)$ as the
+last variable, remove it, and repeat. The resulting order minimizes
+$\max_j c(j,V_j)$. Its optimum equals
+\[
+            \max_{\varnothing\ne V\subseteq[n]}
+            \min_{j\in V}c(j,V).
+\]
+\end{lemma}
+\begin{proof}
+In any order, the last member of $V$ has its prefix containing $V$,
+so its cost is at least the inner minimum. Conversely each variable
+removed by the algorithm pays exactly the minimum for the current
+set, which will be its prefix.
+\end{proof}
+
+To learn with a partial list, construct the selected prefix tree in
+depth-first order by extreme-point tests. At each charged leaf,
+with favorable set $X$ and output $b$, check whether $X$ contains a
+listed member of $K_b$. If it does not, shrink $X$ to a new member
+of $\Min_b$, insert it, and restart with the updated list. This
+allows at most $H_B$ restarts. Each application below will bound the
+number $R$ of \emph{covered} charged leaves reached in one traversal,
+including an interrupted one.
+
+\begin{lemma}\label{lem:traverse}
+At most $n(R+1)$ internal nodes have been entered at the first
+uncovered charged leaf. On a completed traversal there are at most
+$nR$ internal nodes, and when both labels are charged at most $R$
+leaves.
+\end{lemma}
+\begin{proof}
+An entered internal node is either on the path to the current
+leaf or has its entire subtree finished. A finished internal
+subtree is nonconstant, hence contains both labels and in particular
+a covered charged leaf. Such a leaf has at most $n$ ancestors.
+Count their union, adding the current path only for an interrupted
+traversal. In the completed case with both labels charged, count
+the leaves directly.
+\end{proof}
+
+\subsection{A sufficient condition using single swaps}
+For $C\in\Min_b$, let $j$ be its last variable in $\pi$. Put
+\[
+ e_\pi(b,C)=|\{i\in V_j\setminus C:f^b(C-j+i)=0\}|,\qquad
+ d_B=\min_\pi\max_{b\in B,\ C\in\Min_b}e_\pi(b,C).
+\]
+This number counts failures separately for each term. The same
+earlier variable need not be exceptional for all terms ending at
+$j$.
+
+\begin{proposition}\label{prop:defect}
+In time polynomial in $n,H_B,2^{d_B}$, a deterministic membership
+learner returns an exact prefix tree. Its number of leaves is at
+most $H_B 2^{d_B}$ for both labels charged and at most
+$1+nH_B 2^{d_B}$ for one label.
+\end{proposition}
+\begin{proof}
+For $j\in V$ take the maximum of
+\[
+             |\{i\in V\setminus C:f^b(C-j+i)=0\}|
+\]
+over $b\in B$ and $C\in K_b$ with $j\in C\subseteq V$, or zero if
+there are none. This is nondecreasing in $V$ and can be evaluated
+by polynomially many queries. Each term is charged when its last
+variable is removed in Lemma~\ref{lem:peel}. The order for this
+partial list therefore gives every listed term cost at most $d_B$.
+
+At a covered leaf ending at $j$, take a listed $C\subseteq X$.
+Lemma~\ref{lem:last} implies $j\in C$ and every $i\in X\setminus C$
+satisfies $f^b(C-j+i)=0$. So $(b,C)$ determines $j$, and at most
+$d_B$ candidate variables can supply the extra favorable pins.
+The signed term and the subset of extras recover the whole prefix.
+Thus $R\le H_B2^{d_B}$ at every traversal. Apply
+Lemma~\ref{lem:traverse} and the restart bound.
+\end{proof}
+
+\section{Optimizing the largest terminal level}\label{sec:level}
+
+We can optimize the count itself instead of using the number of
+failed swaps. Define
+\[
+       P_B=\min_\pi\max_j\sum_{b\in B}|\mathcal T_j^b(V_j)|.
+\]
+For $B=\{0,1\}$ abbreviate $P_B$ to $P$. The optimum counts the
+largest number of leaves at a single level, since the identity of
+the test is fixed at each level.
+
+\begin{theorem}\label{th:level}
+Given membership queries, a deterministic algorithm computes
+$P_B$, an attaining order and its exact prefix tree in time
+polynomial in $n,1+P_B$. It also gives a certificate of the lower
+bound checkable by membership queries. The tree has at most $nP$
+leaves for both labels charged and at most $1+n^2P_B$ leaves for
+a single label. In the first case its size is within a factor of
+$n$ of the minimum size of an exact prefix tree.
+\end{theorem}
+\begin{proof}
+For a partial list take the cost
+\[
+ c_K(j,V)=|\{(b,X):b\in B,\ X\in\mathcal T_j^b(V),\
+                         \exists C\in K_b,\ C\subseteq X\}|.
+\]
+It is nondecreasing in $V$ because the two function values tested
+in defining a terminal pattern depend only on $X,j,b$. It is bounded
+by the corresponding full cost. Thus the partial-list optimum is
+at most $P_B$.
+
+\emph{Capped evaluation.}
+We detail how to compute $\min(c_K(j,V),T+1)$ for a positive
+integer $T$, in time polynomial in $n,H_B,T$. A contributing
+term has $j\in C\subseteq V$ by the failed deletion of $j$.
+For each such term, enumerate
+\[
+ X=C\cup E,\qquad E\subseteq V\setminus C,\qquad
+                   f^b((C\setminus\{j\})\cup E)=0 .
+\]
+The allowed sets $E$ are closed under subsets and contain
+$\varnothing$ by minimality. Starting there, extend by elements in
+strictly increasing index order. Prune on failure by monotonicity.
+Every success generates at most $n$ attempts and there is no
+repetition for a fixed term. Accumulate the distinct pairs $(b,X)$
+over the terms, stopping upon $T+1$ distinct pairs. Even if many
+terms contribute the same pair, each individual term has produced
+at most $T+1$ successes before the stop. This proves the evaluation
+bound.
+
+At each removal in Lemma~\ref{lem:peel}, try $T=1,2,4,\ldots$
+until the minimum of the capped costs is at most $T$. A minimizing
+coordinate then attains the true minimum for the partial list.
+The minimum at any removal is at most $P_B$ by the lemma, so
+$T\le 2\max(1,P_B)$ suffices. No large losing cost need be
+computed exactly.
+
+\emph{Completion and verification.}
+Traverse and restart as in Section~\ref{sec:terminal}.
+The partial-list cost at each level bounds the number of completed
+covered charged leaves there, by Lemma~\ref{lem:last}. Thus
+$R\le nP_B$. Also $H_B\le nP_B$ by applying Lemma~\ref{lem:H}
+to an optimal prefix tree and counting charged leaves.
+Lemma~\ref{lem:traverse} bounds the work between restarts.
+On the final traversal every charged terminal pattern is covered.
+The full and partial costs coincide for that order, so its maximum
+is both at most and at least $P_B$. Lemma~\ref{lem:traverse} gives
+the stated leaf bounds. With both labels charged the size of any
+prefix tree is at least $P$.
+
+If $P_B>0$, save a remaining set $V$ at a removal of cost $P_B$
+on the last pass. For each $j\in V$ the capped computation there
+has found at least $P_B$ distinct pairs $(b,X)$. Return that many
+for each $j$. Check distinctness, membership of $j$ in $X\subseteq V$,
+the charged label and the two oracle values for every pair.
+In any order, the last member of $V$ incurs at least this many
+terminal patterns. This certifies the lower bound. The value zero
+needs no such witness.
+\end{proof}
+
+\begin{example}\label{ex:skip}
+In the address example of Section~\ref{sec:address}, pin the
+selectors to request the data bit that comes \emph{last} among the
+$N$ data bits in a proposed order. Every setting of the other
+$N-1$ data bits keeps that bit necessary. A prefix tree must read
+all of them before it can read the requested bit, separating
+$2^{N-1}$ possible prefixes. Thus the prefix-tree guarantee alone
+does not give polynomial time for all small monotone trees.
+The example also shows the importance of permitting queries to
+depend on earlier answers in the fitting algorithm.
+\end{example}
+
+
+\section{When the number of filters is large}\label{sec:limits}
+
+The use of all small patterns in \eqref{eq:number} has a concrete
+limitation. We describe it within a familiar monotone class and give
+a way to exploit exact exchanges of variables instead.
+
+\begin{proposition}\label{prop:tribe}
+Let $f$ be the OR of $r$ conjunctions on disjoint groups of $r$
+variables each. Put $n=r^2$, $s=(r+1)^r$ and $\eps=1/s$. This
+target has a tree of at most $s$ leaves. For all sufficiently large
+$r$, on the simultaneous estimation event of
+Theorem~\ref{th:masked}, success of the algorithm there requires
+$k\ge\log s-3r$. In particular, enumerating all the prescribed
+filters then takes at least $s^{\Omega(\log\log s)}$ time.
+\end{proposition}
+\begin{proof}
+A conjunction has an $(r+1)$-leaf tree, so sequential evaluation
+suffices for the size claim. For a retained pair $(j,B)$, the
+pivotal event on $B$ has mass at least $3\eta/4-\gamma>\eta/2$.
+It requires every other bit of the group of $j$ to be one and
+each other group to fail. Conditional on this event the groups
+are independent. In a different group with a pinned zero, the
+free bits stay fair. Otherwise, when $a\ge2$ bits remain free,
+their conditional law is uniform except for the excluded all-ones
+word. Each side of any one such bit has conditional probability
+at least $(2^{a-1}-1)/(2^a-1)\ge1/3$. The algorithm therefore
+cannot propose a pin there, as the unconditional mass of that side
+in the event exceeds $2\gamma$. In each other group at most one
+new pin can arise. Including $B$ and the group of $j$, the size
+of a proposed pattern is at most $k+2(r-1)$. Every admissible tree
+consequently has depth at most $k+2r-1$.
+
+On a path of any tree without repeated tests, answer one in a group
+until its last bit, then answer zero. Until $r^2$ tests have been
+made, all completed groups fail and there is an unfinished group.
+Given this path, the probability of a success is at least $2^{-r}$
+by completing that group with ones. The probability of failure
+is also at least $2^{-r}$ by giving one still-free bit of each
+unfinished group the value zero. A path ending at depth $D<r^2$
+therefore costs error at least $2^{-D-r}$. Since $\log s<r^2$
+for large $r$, achieving error $1/s$ requires maximum depth
+at least $\log s-r$. This proves the bound on $k$.
+The enumeration then includes every mask on
+$a=\floor{r\log r/2}$ coordinates excluding a fixed $j$.
+Already $\binom{n-1}{a}\ge((n-1)/a)^a=2^{\Omega(r\log^2 r)}$.
+\end{proof}
+
+\subsection{Fitting after grouping interchangeable coordinates}
+Suppose some unknown partition of $[n]$ into nonempty groups of
+sizes $m_1,\ldots,m_\ell$ has the property that $f$ is invariant
+under all permutations within each group. Put
+$U=\prod_{i=1}^{\ell}(m_i+1)$. Singletons count as factors of two.
+Blais, Weinstein and Yoshida \cite{BWY} study testing under
+partial symmetry outside a bounded exceptional set. The parameter
+here treats all groups together.
+
+\begin{theorem}\label{th:orbits}
+For any such Boolean target with an $s$-leaf tree, there is a strongly
+proper membership-query learner with running time
+$\poly(n,s,1/\eps)U^2$. Neither the partition nor $U$ is supplied.
+\end{theorem}
+
+\begin{proof}
+Join a pair of coordinates if a test of their transposition never
+changes the label on a batch of uniform inputs. Let
+$\rho=\eps/(16n^2)$. A batch of
+$\ceil{\rho^{-1}\ln(6n^2)}$ words suffices for probability at least
+$5/6$ that every joined pair disagrees on at most a $\rho$ fraction
+of the cube. Indeed, the chance of missing a larger disagreement is
+at most $\exp(-\rho\,\size(\text{batch}))$ for each pair.
+Use the connected components as groups. True groups never split,
+so the new product $U'$ is at most $U$ even if the tests fail,
+by $a+b+1\le(a+1)(b+1)$.
+
+Let $G$ be the group of permutations inside the new components.
+Every within-component transposition is a product of at most $2n$
+tested edges, by following a simple path and retracing
+all but its final edge in reverse order. Any $\sigma\in G$ is a product of at
+most $n$ within-component transpositions. Uniform measure is
+unchanged after each step. Hence on the good event
+\[
+                 \Pr[f(X)\ne f(\sigma X)]\le 2n^2\rho\le\eps/8
+\]
+for every $\sigma\in G$. With $\sigma$ uniform in $G$ and independent
+of $X$, the risk $\Pr[h(\sigma X)\ne f(X)]$ differs from the
+ordinary uniform risk of $h$ by at most $\eps/8$. This follows by
+comparing to $f(\sigma X)$.
+
+Use fresh examples and minimize the empirical version of this new
+risk, averaging \emph{exactly} over $\sigma$ for each example.
+The average loss per example lies in $[0,1]$, so the same
+simultaneous bound \eqref{eq:fit} applies conditionally on $G$.
+An exact comparator has new risk at most $\eps/8$, and the
+empirical minimizer thus has ordinary risk at most
+$\eps/8+\eps/2+\eps/8$.
+
+To implement the minimization, describe a state by the numbers
+$(a_i,b_i)$ of ones and zeros already pinned in each new group.
+For a group of size $m$ with $w$ ones in an example, the chance
+that its permuted word agrees with prescribed pins of counts
+$(a,b)$ is
+\[
+                     \binom{m-a-b}{w-a}\bigg/\binom mw ,
+\]
+where the numerator is zero outside its range. Multiply across
+groups and sum over examples with the wrong label for a leaf.
+These costs depend only on the state. The recurrence of
+Lemma~\ref{lem:fit} increments one count in the chosen group on
+each branch. Any unused variable of that group represents the
+same option. There are at most $\prod_i\binom{m_i'+2}{2}\le(U')^2$
+states for the new sizes $m_i'$. Exact rational sums have
+polynomial bit length, for instance by multiplying the denominators
+of the finitely many examples. Recover an ordinary tree by
+choosing the first unused index in the requested group along
+each path. There are at most $s$ leaves, so expansion has
+polynomial cost.
+\end{proof}
+
+The function in Proposition~\ref{prop:tribe} has $U=s$ in its
+displayed partition. Thus Theorem~\ref{th:orbits} gives a polynomial
+learner for it even at the stated accuracy. The lower bound concerns
+the choice to enumerate all short filters in the first algorithm.
+It does not restrict membership-query learners in general.
+
+
+\section{Scope of the checks and remaining question}
+
+The finite examples serve to check the constructions. For all
+$7{,}780$ increasing functions on zero through five variables the
+comparison algorithm was run with just a label oracle. Independent
+truth tables gave the certificate counts and the widths by largest
+antichains. The returned trees were evaluated at every input.
+For the $199$ functions on up to four variables, all three choices
+of charged labels were tested against all permutations. In the
+address example with four selectors and six data bits, population
+statistics with $k=0$ generated $63$ patterns. Fitting with budget
+$22$ returned a $20$-leaf tree agreeing with all $1{,}024$ labels.
+For the OR of four disjoint four-bit conjunctions, the swap learner
+inferred the groups and returned a $341$-leaf tree correct on all
+$65{,}536$ inputs.
+
+A Lean~4 development proves the signed certificate injection, the
+comparison and product counts for certified chain leaves, and the
+terminal-pattern and order arguments. It proves the exponential
+edge count by encoding an edge and a subset of its changing
+coordinates in a leaf pair and an input word. For the bounded
+occurrence case it also connects the screening tests, pruning,
+dynamic program and final empirical fit. Its finite output theorem
+takes the simultaneous estimation bounds as hypotheses. To specify
+the normalization, let $N=2^n$, $a=\eta N$ and $m$ be the fresh
+sample count. In units of cube points take
+\[
+ M=\ceil{a/2},\quad K=\ceil a-1,\quad
+ h=\floor{2\gamma N},\quad Z=\floor{mN\eps/4}.
+\]
+Then $M+2nh\le K+1$, since
+$a/2+4n\gamma N\le a$ and $2nh$ is integral. The mass threshold
+is $3a/4$ and the estimation tolerance is $\gamma N$.
+Writing $e$ for the number of wrong cube points of the fitted tree,
+the bound is
+\[
+                  2me+mK\le msK+4Z .
+\]
+Dividing by $2mN$ gives the claimed error bound. The concentration
+estimates, running times, descendant extension, entropy estimate,
+grouping algorithm and full oracle procedures are proved on paper.
+The implementations are separate checks.
+
+It remains open how to keep the search polynomial in $n,s,1/\eps$
+for every monotone tree. The address example has many incomparable
+pairs. Short filters can be too numerous, and so can group counts.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the problem and directed the constructive
+investigation and verification. An AI assistant developed the proofs,
+code and manuscript. Internal AI reviews clarified the one-label
+traversal bound and the requirement that the same tree satisfy
+both the size and path conditions.
+
+\begin{thebibliography}{99}
+
+\bibitem{BI}
+J.~C.~Bioch and T.~Ibaraki,
+\emph{Complexity of identification and dualization of positive
+Boolean functions}, Inform.\ and Comput.\ \textbf{123} (1995),
+50--63. \doi{10.1006/inco.1995.1157}.
+
+\bibitem{BWY}
+E.~Blais, A.~Weinstein and Y.~Yoshida,
+\emph{Partially symmetric functions are efficiently isomorphism
+testable}, SIAM J.\ Comput.\ \textbf{44} (2015), 411--432.
+\doi{10.1137/140971877}.
+
+\bibitem{BLQT}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Properly learning decision trees in almost polynomial time},
+2021, \arx{2109.00637}.
+
+\bibitem{BLQTopen}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Open problem: Properly learning decision trees in polynomial time?},
+35th Conference on Learning Theory, Proc.\ Mach.\ Learn.\ Res.\
+\textbf{178} (2022), 5619--5623.
+\href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{PMLR}.
+
+\bibitem{BHIK}
+E.~Boros, P.~L.~Hammer, T.~Ibaraki and K.~Kawakami,
+\emph{Polynomial-time recognition of $2$-monotonic positive Boolean
+functions given by an oracle}, SIAM J.\ Comput.\ \textbf{26} (1997),
+93--109. \doi{10.1137/S0097539793269089}.
+
+\bibitem{Crama}
+Y.~Crama, \emph{Dualization of regular Boolean functions},
+Discrete Appl.\ Math.\ \textbf{16} (1987), 79--85.
+\doi{10.1016/0166-218X(87)90056-4}.
+
+\bibitem{FP}
+A.~Fiat and D.~Pechyony,
+\emph{Decision trees: More theoretical justification for practical
+algorithms}, Algorithmic Learning Theory, Lecture Notes in Comput.\
+Sci.\ \textbf{3244} (2004), 156--170.
+\href{https://doi.org/10.1007/978-3-540-30215-5_13}{Springer}.
+
+\bibitem{Hoeffding}
+W.~Hoeffding, \emph{Probability inequalities for sums of bounded
+random variables}, J.\ Amer.\ Statist.\ Assoc.\ \textbf{58} (1963),
+13--30. \doi{10.1080/01621459.1963.10500830}.
+
+\bibitem{HK}
+J.~E.~Hopcroft and R.~M.~Karp, \emph{An $n^{5/2}$ algorithm for
+maximum matchings in bipartite graphs}, SIAM J.\ Comput.\
+\textbf{2} (1973), 225--231. \doi{10.1137/0202019}.
+
+\bibitem{OS}
+R.~O'Donnell and R.~A.~Servedio,
+\emph{Learning monotone decision trees in polynomial time},
+SIAM J.\ Comput.\ \textbf{37} (2007), 827--844.
+\doi{10.1137/060669309}.
+
+\bibitem{TNY}
+Y.~Takenaga, K.~Nakajima and S.~Yajima,
+\emph{Tree-shellability of Boolean functions}, Theoret.\ Comput.\
+Sci.\ \textbf{262} (2001), 633--647.
+\doi{10.1016/S0304-3975(00)00369-8}.
+
+\bibitem{WWW}
+A.~Wan, J.~Wright and C.~Wu,
+\emph{Decision trees, protocols, and the Fourier entropy-influence
+conjecture}, 2013, \arx{1312.3003}.
+
+\bibitem{Wang}
+M.~Wang, \emph{The cost of returning a decision tree under the
+uniform distribution}, preprint,
+\href{https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf}{version of December 15, 2026}.
+
+\end{thebibliography}
+\end{document}
