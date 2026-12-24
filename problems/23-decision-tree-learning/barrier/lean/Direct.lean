@@ -55,3 +55,8 @@ import Direct.CrownDisjoint
 import Direct.CrownEnd
 import Direct.CrownMoves
 import Direct.CrownOrder
+import Direct.TollCommon
+import Direct.TollComplete
+import Direct.TollLeader
+import Direct.TollOuter
+import Direct.TollPeaks

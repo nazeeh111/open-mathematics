@@ -92,6 +92,10 @@ jobs:
             python3 -BO "../hierarchies/code/$tool.py" | cmp - "../hierarchies/code/$tool.json"
           done
           echo "::notice title=Crown outputs::4 output files reproduced"
+          for tool in exhaustive parse_costs coefficients families; do
+            python3 -BO "../weighted-gates/code/$tool.py" | cmp - "../weighted-gates/code/$tool.json"
+          done
+          echo "::notice title=Toll outputs::4 output files reproduced"
           echo "::notice title=Checked input::$(git rev-parse HEAD) on $(uname -s)"
       - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
         with:
@@ -129,13 +133,13 @@ jobs:
       - name: Typecheck independent formulations and report axioms
         run: |
           set -euo pipefail
-          for file in Acceptance DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance LearnAcceptance ExactAcceptance WindowAcceptance NormalAcceptance JointAcceptance PrimeAcceptance RankAcceptance PredicateAcceptance WeightAcceptance FlowAcceptance DepthAcceptance OverlapAcceptance PoolAcceptance StabilityAcceptance WeakAcceptance BandAcceptance PeakAcceptance FirstAcceptance ExplainAcceptance AnchorAcceptance FanAcceptance CompareAcceptance CrownAcceptance ProfileAcceptance; do
+          for file in Acceptance DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance LearnAcceptance ExactAcceptance WindowAcceptance NormalAcceptance JointAcceptance PrimeAcceptance RankAcceptance PredicateAcceptance WeightAcceptance FlowAcceptance DepthAcceptance OverlapAcceptance PoolAcceptance StabilityAcceptance WeakAcceptance BandAcceptance PeakAcceptance FirstAcceptance ExplainAcceptance AnchorAcceptance FanAcceptance CompareAcceptance CrownAcceptance TollAcceptance ProfileAcceptance; do
             if ! lake env lean -DwarningAsError=true "$file.lean" 2>&1 | tee "$RUNNER_TEMP/$file.log"; then
               echo "::error title=$file::$(head -c 2100 "$RUNNER_TEMP/$file.log" | tr '\n' ' ')"
               exit 1
             fi
           done
-          for file in DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance LearnAcceptance ExactAcceptance WindowAcceptance NormalAcceptance JointAcceptance PrimeAcceptance RankAcceptance PredicateAcceptance WeightAcceptance FlowAcceptance DepthAcceptance OverlapAcceptance PoolAcceptance StabilityAcceptance WeakAcceptance BandAcceptance PeakAcceptance FirstAcceptance ExplainAcceptance AnchorAcceptance FanAcceptance CompareAcceptance CrownAcceptance ProfileAcceptance; do
+          for file in DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance LearnAcceptance ExactAcceptance WindowAcceptance NormalAcceptance JointAcceptance PrimeAcceptance RankAcceptance PredicateAcceptance WeightAcceptance FlowAcceptance DepthAcceptance OverlapAcceptance PoolAcceptance StabilityAcceptance WeakAcceptance BandAcceptance PeakAcceptance FirstAcceptance ExplainAcceptance AnchorAcceptance FanAcceptance CompareAcceptance CrownAcceptance TollAcceptance ProfileAcceptance; do
             echo "::notice title=$file::$(grep '\.accepted' "$RUNNER_TEMP/$file.log" | head -1)"
           done
       - name: Replay safe declarations and run the original smoke tests
@@ -162,6 +166,8 @@ jobs:
           echo "::notice title=Compare theorems::$(grep -c '^Replayed Direct[.]Compare[.]' "$RUNNER_TEMP/replay.log") named theorems"
           test "$(grep -c '^Replayed Direct[.]Crown[.]' "$RUNNER_TEMP/replay.log")" -eq 176
           echo "::notice title=Crown theorems::$(grep -c '^Replayed Direct[.]Crown[.]' "$RUNNER_TEMP/replay.log") named theorems"
+          test "$(grep -c '^Replayed Direct[.]Toll[.]' "$RUNNER_TEMP/replay.log")" -eq 165
+          echo "::notice title=Toll theorems::$(grep -c '^Replayed Direct[.]Toll[.]' "$RUNNER_TEMP/replay.log") named theorems"
           echo "::notice title=Excluded helpers::$(grep 'unsafe or partial compiler declarations' "$RUNNER_TEMP/replay.log")"
           echo "::notice title=Kernel replay::$(grep 'safe declarations from' "$RUNNER_TEMP/replay.log")"
           echo "::notice title=Transitive audit::$(grep 'Transitive axioms' "$RUNNER_TEMP/replay.log")"
@@ -188,6 +194,8 @@ jobs:
           echo "::notice title=Compare controls::$(grep -c '^CompareAcceptance' "$RUNNER_TEMP/negative.log") expected rejections"
           test "$(grep -c '^CrownAcceptance' "$RUNNER_TEMP/negative.log")" -eq 16
           echo "::notice title=Crown controls::$(grep -c '^CrownAcceptance' "$RUNNER_TEMP/negative.log") expected rejections"
+          test "$(grep -c '^TollAcceptance' "$RUNNER_TEMP/negative.log")" -eq 18
+          echo "::notice title=Toll controls::$(grep -c '^TollAcceptance' "$RUNNER_TEMP/negative.log") expected rejections"
           echo "::notice title=Rejection totals::$(grep -c ' rejected ' "$RUNNER_TEMP/negative.log") across all suites"
           echo "::notice title=Degree split controls::$(grep '^BandAcceptance' "$RUNNER_TEMP/negative.log" | tr '\n' ' ')"
           echo "::notice title=Negative controls::$(tr '\n' ' ' < "$RUNNER_TEMP/negative.log")"
