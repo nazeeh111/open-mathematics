@@ -1,0 +1,1346 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage[expansion=false]{microtype}
+\hypersetup{
+ pdftitle={Forgetting tests in monotone decision tree learning},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Proper learning under the uniform distribution},
+ pdfkeywords={Decision trees, membership queries, monotone functions, Fourier expansion}}
+\setlength{\textwidth}{34pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\cl}[1]{\lceil #1\rceil}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\ee}{\mathbb E}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\calD}{\mathcal D}
+\newcommand{\calG}{\mathcal G}
+\newcommand{\calQ}{\mathcal Q}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\title[Forgetting tests in decision trees]{Forgetting tests in\\monotone decision tree learning}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 06E30}
+\keywords{Decision trees, monotone functions, membership queries, restrictions}
+\begin{document}
+\begin{abstract}
+We study when a search for a decision tree can replace the answers
+on a path by a different restriction of the target. For a set $S$
+of coordinates, let $q(S)$ be the least probability of reading all
+of $S$ on a uniform input, minimized over exact trees. These minima
+need not be simultaneous. Their sum is at most the number of leaves
+of any exact tree. We use local computations of $q$ to learn from
+membership queries when the functions remaining at the nodes can be
+approximated by restrictions to unions of a few sets with large $q$.
+An exact algorithm for increasing functions uses the subsets of
+monomials of the real polynomial, with a separate bound for recovering
+this family.
+
+The distinction between retaining tests and representing their
+effect can be large. For each fixed error below one half we give
+increasing targets with $s$-leaf trees for which, on a constant
+fraction of uniform inputs, covering the tests of any accurate tree
+takes $\Omega((\log s)^{1/(14\log_2 6)})$ sets of positive $q$. Yet one such set per remaining function suffices for
+polynomial-time exact learning on these examples. We prove the
+lower bound by controlling conditional second moments under
+adaptive interleaving.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A learner that knows how to search over short lists of possible
+histories can try each next test and compare the resulting subtrees.
+In an ordinary decision tree, even a useless earlier test has to be
+paid for each time it is made. In a search table we have another
+option. We can forget that test as soon as it has no further effect
+on the function we must compute.
+
+We use the model of Blanc, Lange, Qiao and Tan~\cite[Section~4]{problem}.
+The input consists of a dimension $n$, an upper bound $s\ge1$ on the
+number of leaves of some ordinary tree for an increasing Boolean
+function $f$, and a rational $0<\eps<1$. The learner may ask for
+$f(x)$ at any chosen $x\in\bits^n$, using earlier answers to choose
+later queries. It must write an ordinary tree of uniform error at
+most $\eps$, with probability at least $2/3$, in time polynomial in
+$n,s,1/\eps$. The output may be larger and may compute a function
+that is not increasing. The algorithms here meet these requirements
+under additional hypotheses. They leave the unrestricted question
+open.
+
+A restriction $\rho$ is a partial assignment to coordinates.
+Throughout, $f_\rho$ denotes a function on the \emph{full} cube,
+obtained by overwriting the assigned bits before evaluating $f$.
+Write $\dist$ for disagreement probability on this cube. The path
+to a node $v$ of a comparison tree gives a restriction $\pi_v$.
+A representative $\rho_v$ need not use the same coordinates or even
+be consistent with $\pi_v$. Its quality is measured by
+$\dist(f_{\pi_v},f_{\rho_v})$.
+
+\subsection{Learners}
+Take an exact tree for $f$ with no repeated test on a path. On the
+uniform random input $X$, let $Q_T(X)$ be its set of queries. Define
+\[
+ q_f(S)=\min_{T:\,T=f}\Pr[S\subseteq Q_T(X)],
+ \qquad \calQ_\tau=\{S:q_f(S)\ge\tau\}.
+\]
+The minimum ranges over all exact trees, without a size bound.
+We may suppress repeated tests. For a fixed $S$ there is a tree
+attaining this minimum that reads all coordinates outside $S$ first.
+The difficulty is to learn when the minimizing trees for different
+sets need not agree.
+
+\begin{theorem}[Approximate representatives]\label{th:approx}
+Let $f$ have an exact tree of size at most $s$, and put
+$L=\min(n,\cl{\log_2(4s/\eps)})$. Let $k\ge1$ be an integer and
+$0<\tau\le1$. Suppose an exact tree with fresh tests and at most $s$ leaves,
+truncated at depth $L$, has the following property. At each internal
+node $v$ we can choose $\rho_v$ on the union of at most $k$ members
+of $\calQ_\tau$, with the empty restriction at the root, such that
+\[
+ \sum_{v\ {\rm internal}}2^{-\operatorname{depth}(v)}
+       \dist(f_{\pi_v},f_{\rho_v})\le\eps/4.
+\]
+Given $k,\tau$, one can learn a tree of at most $s$ leaves and error
+at most $\eps$ with probability at least $5/6$ in time
+\[
+        (2s/\tau)^{O(k)}\poly(n,s,1/\eps).
+\]
+On any input satisfying the size promise, a returned tree meets the
+size and error bounds. The learner can report failure. These claims
+also hold for arbitrary Boolean targets. There is a deterministic
+version using the more restrictive Fourier condition in
+Section~\ref{sec:weights}.
+\end{theorem}
+
+The bounds include bit operations, apart from an additive polynomial
+for reading the numerical parameters. One can use dyadic tolerances
+by rounding down and adjusting constants. If $n=0$, a single query
+suffices. A tree is always binary, with a single coordinate at each
+internal node. Every copy of every leaf counts toward size.
+
+For the exact version write the unique multilinear polynomial of $f$
+as $\sum_A c_A x^A$, with $x^A=\prod_{i\in A}x_i$. Its
+\emph{shadow} $\calD$ consists of all subsets of all $A$ with
+$c_A\ne0$. Include the empty set for the zero polynomial. Set
+$M=|\calD|$.
+
+\begin{theorem}[Exact representatives]\label{th:exact}
+For increasing $f$ a deterministic algorithm recovers the polynomial
+and $\calD$ with $O(M^2\log(n+2))$ membership queries and
+$\poly(n,M)$ time. It needs no bound on the degree or on $M$.
+Consider exact trees in which each internal residual $f_{\pi_v}$
+equals some $f_{\rho_v}$, where the domain of $\rho_v$ is a union
+of at most $k$ members of $\calD$. Given $s$ and $k\ge1$, one can
+write a smallest such tree if one has at most $s$ leaves, and detect
+failure otherwise, in
+\[
+                   (2M)^{O(k)}\poly(n,s)
+\]
+total time. For degree $d$, $M\le s2^d$. For nonzero $f$, if the
+two polynomials of $f(x)$ and $f(1-x)$ have respectively $t$ and
+$u$ terms, then $M\le tu$.
+\end{theorem}
+
+In particular the exact algorithm runs in polynomial time at
+logarithmic degree with fixed $k$, under the representation
+condition. It is the remaining functions that must have these
+descriptions. Requiring every actual path to be covered makes a
+substantial difference.
+
+\subsection{A separation}
+Call $i,j$ adjacent if some fixing outside them gives AND or OR
+on the two bits. Write $G_f$ for this graph and $\alpha_f(U)$ for
+the largest number of pairwise nonadjacent vertices in $U$. Here
+$f$ is increasing. The graph is taken before any questions have
+been asked. A set with $q_f(S)>0$ is a clique of $G_f$.
+
+\begin{theorem}[Paths versus representatives]\label{th:separate}
+Put $\eta=1/(14\log_2 6)$. There is a sequence of increasing
+functions $F_t$ on $10^t$ bits with comparison sizes $s=2^{6^t}$.
+Theorem~\ref{th:exact} learns them exactly in $\poly(n,s)$ time
+with $k=1$. For each fixed $0<\eps<1/2$ and all sufficiently large
+$t$, every tree $h$ of uniform error at most $\eps$ satisfies
+\[
+       \Pr\!\left[\alpha_{F_t}(Q_h(X))\ge
+                        c_\eps(\log_2 s)^\eta\right]\ge(1-2\eps)/2
+\]
+for some $c_\eps>0$. In particular this many cliques are necessary
+to cover the queries on those paths. A variant forces a
+superpolynomial number of sets in a search listing all sets up to
+global depth and independence bounds sufficient to permit the
+accurate tree. The variant still admits polynomial-time exact
+learning with $k=1$.
+\end{theorem}
+
+The proof treats an arbitrary order of probes, including repeated
+switches between unfinished subtrees. It places no bound on training
+time or on the number of leaves of $h$. It gives a limitation of a
+particular representation of search states. It gives no
+computational lower bound for the unrestricted learner.
+
+\subsection{Prior work}
+Blanc et al.~\cite{blqt} use dynamic programming on restrictions in
+their almost-polynomial-time proper learner. Kushilevitz and
+Mansour~\cite{km} gave polynomial-time learning via the Fourier
+spectrum, including exact identification for logarithmic depth.
+O'Donnell and Servedio~\cite{os} give a polynomial-time Fourier
+learner for monotone targets using random examples. Computing a
+predictor and writing out a small tree for it are separate tasks.
+
+Wang~\cite[Lemma~I.1]{wang} shows how to assemble an ordinary
+tree from a table of predictors for the remaining functions. In
+particular, his proof already tries both constant replacements
+for a repeated test. We use that step. Our recurrence charges
+disagreements on individual transitions and permits a total
+weighted error across the table entries used by a comparison tree.
+The main question here is which tables can be constructed cheaply.
+Wang's Theorem~V.2 obstructs approximation of certain remaining
+functions by restrictions on a few global minimal certificates.
+That theorem allows the coordinates and their values to be replaced.
+Our lower bound concerns the actual queries on a path and applies
+to all interaction cliques. Our upper bound exploits replacement.
+
+The probability of inspecting a particular bit is central to the
+revealment method of Schramm and Steif~\cite{ss}. Here each set gets
+its own minimizing tree, and we use the joint probabilities as
+indices in a learning algorithm. The lower bound uses the idea of
+tracking conditional values in interleaved local experiments, as
+in Drucker's direct product bounds~\cite{drucker}. A second-moment
+calculation for an outer function and a constraint linking pairs
+of its input blocks will both be needed.
+
+Schapire and Sellie~\cite{sellie} learn sparse polynomial
+representations using membership and equivalence queries.
+Erginbas et al.~\cite[Assumptions~1 and~2]{erginbas} study adaptive
+sparse M\"obius transforms under noncancellation conditions.
+Our reconstruction allows cancellation and uses just membership
+queries to an increasing Boolean target. Its parameter counts
+subsets of monomials and can greatly exceed the number of terms.
+For the comparison between two orientations we apply the
+cone-closed basis construction of Forbes, Ghosh and Saxena~\cite{fgs}
+in its multilinear case.
+
+\section{Finding the sets}\label{sec:weights}
+
+A Boolean function on $m$ variables is \emph{evasive} if its
+minimum worst-case tree depth is $m$. This includes $m=0$.
+
+\begin{lemma}\label{le:joint}
+For a table $g$ on a set $S$ of bits, let $j(g,S)$ be the smallest
+fraction of inputs on which an exact tree for $g$ reads all of $S$.
+For a uniform fixing $Z$ of the bits outside $S$,
+\[
+ q_f(S)=\ee_Z j(f_Z,S),\qquad
+ \sum_S q_f(S)\le s,\qquad q_f(S)\le s2^{-|S|}.
+\]
+In particular $q_f(S)>0$ precisely when some such $f_Z$ is
+evasive. The table computation takes $2^{O(|S|)}$ time.
+\end{lemma}
+\begin{proof}
+For each fixed exterior, shortcut all queries to it in any exact tree
+and retain the probes of the other bits. This gives the lower bound
+by the table minimum. For equality, read the exterior first and
+use a minimizing tree for each of its values. On the empty set the
+minimum is one. On a nonempty constant table it is zero. Otherwise
+minimize over first coordinates the average of the two minima on
+the smaller tables. Memoization uses at most $3^{|S|}$ subcubes.
+All denominators divide $2^{|S|}$. A positive minimum means that
+every tree must sometimes read every bit, which is evasiveness.
+
+For the sum use a \emph{single} exact tree $T$ with at most $s$
+leaves and no repetitions on a path. Then
+\[
+ \sum_{S} q_f(S)
+ \le \ee_X\sum_{S\subseteq Q_T(X)}1
+ =\ee_X 2^{|Q_T(X)|}=|T|.
+\]
+Each leaf contributes one by its uniform mass. The score is
+nonincreasing under adding coordinates. Summing over the subsets
+of $S$ gives the individual estimate.
+\end{proof}
+
+If $i,j$ are nonadjacent in the increasing case, every section on
+them depends on at most one of the two. In any set containing both
+we could test them last and save at least one test. This proves
+the clique assertion in the introduction.
+
+\subsection{A random collection}
+For each proposed $S$, use the same list of
+$\cl{8(n+4)/\tau^2}$ independent uniform words as exteriors,
+overwriting $S$ by all its possible assignments. Average the
+table minima. By Hoeffding's inequality~\cite{hoeffding}, except
+with probability at most
+\[
+        2^{n+1}\exp(-(n+4))<1/6
+\]
+the estimates for \emph{all} sets are within $\tau/4$ of the true
+values. One can use the full cube instead when shorter.
+
+Start at the empty set. Try every one-bit extension of every
+accepted set, never trying a set twice, through size
+$d_0=\min(n,\fl{\log_2(s/\tau)})$. Accept an estimate at least
+$3\tau/4$. Abort if there are more than $2s/\tau$ acceptances.
+On the simultaneous event, Lemma~\ref{le:joint} forbids this
+overflow. Every set of score at least $\tau$ is found, since all
+its subsets qualify as well. Close the accepted family under
+subsets, which costs a further factor at most $2^{d_0}$.
+The truncation and abort ensure a polynomial clock even on a bad
+sample.
+
+\subsection{A deterministic collection}
+Put $\phi=2f-1$. For $A\subseteq[n]$ use the character
+$\chi_A(x)=(-1)^{\sum_{i\in A}x_i}$. Define
+\[
+       W_f(S)=\sum_{A\supseteq S}\widehat\phi(A)^2.
+\]
+This is the mean over exteriors of the squared coefficient of
+$\chi_S$ on the $S$-table. Indeed averaging $\phi\chi_S$ on the
+inside leaves just the exterior polynomial
+\[
+       h_S(z)=\sum_{A\supseteq S}\widehat\phi(A)\chi_{A\setminus S}(z).
+\]
+Orthogonality gives the formula. In a tree for a fixed table,
+leaves omitting any bit in $S$ give zero in the signed average.
+Hence $|h_S(z)|\le j(f_z,S)$ and $W_f(S)\le q_f(S)$.
+The inequality can lose all the signal. For example, the function
+on four bits testing $2x_4+x_1+x_2+x_3\ge3$ has zero full coefficient
+but is evasive. Testing $x_4$ first leaves AND or OR of three bits.
+Testing a light bit first and setting it to zero leaves
+$x_4$ times the disjunction of the other two light bits, of degree
+three. The full coefficient vanishes by expanding
+$x_4(x_1\lor x_2\lor x_3)+(1-x_4)x_1x_2x_3$.
+
+We recall the sample construction of Alon, Goldreich, H{\aa}stad
+and Peralta~\cite[Construction~3]{aghp}. A multiset of words has
+bias at most $\delta$ if the average of each nonconstant character
+has absolute value at most $\delta$. Choose a field of size
+$Q=2^r>n/\delta$ within a factor of two of this threshold and a
+nonzero binary linear functional $\ell$. For each ordered pair
+$(a,b)$ of field elements use the word with coordinates
+$\ell(ba^j)$, $0\le j<n$. For each nonempty parity, average in
+$b$ first. The result is zero unless $a$ is a root of a fixed
+nonzero polynomial of degree at most $n-1$. This proves the bias
+bound. One can construct the field by enumerating monic degree-$r$
+polynomials and testing for factors through degree $\fl{r/2}$,
+in time polynomial in $Q$.
+
+The estimation error for a function of Fourier $\ell_1$ norm $B$
+on this multiset is at most $B\delta$. A subcube indicator has
+norm one by expansion of its fixed literals. Thus $\phi$ has norm
+at most $s$, as does $h_S$. Products have norm at most the product
+of norms by multiplying their expansions. A multiset of bias at
+most $\tau/(4s^2)$ therefore estimates $W_f(S)$ to $\tau/4$ by
+averaging $h_S^2$, computed on all inside corners. This works
+simultaneously for every $S$. The same search and thresholds
+now find every set with $W_f(S)\ge\tau$. The deterministic version
+of Theorem~\ref{th:approx} uses this family in place of $\calQ_\tau$.
+
+\begin{lemma}\label{le:degree}
+For degree $d$ and every $S\in\calD$,
+\[
+            q_f(S)\ge 2^{-d},\qquad W_f(S)\ge4^{-d}.
+\]
+Consequently $M\le s2^d$ and $M\le 8^d$.
+\end{lemma}
+\begin{proof}
+The empty set has both scores one. Inclusion-maximal nonempty
+monomials are the same in the positive and character bases, by
+the invertible affine change in each coordinate. In the positive
+basis the coefficients are integers by inclusion-exclusion.
+Each maximal nonempty monomial therefore gives a sign Fourier
+coefficient of magnitude at least $2^{-d}$. Use any one containing
+$S$ for the second bound. Parseval permits at most $4^d$ maximal
+monomials, each with at most $2^d$ subsets. Constants are immediate.
+
+For the first bound the top coefficient on $S$ as a function of
+the exterior is a nonzero polynomial of degree at most $d-|S|$.
+Any nonzero multilinear polynomial of degree $r$ is nonzero on at
+least a $2^{-r}$ fraction of the cube. Fixing everything outside a
+degree-$r$ monomial preserves that coefficient and hence leaves
+some nonzero value. On every exterior with nonzero top coefficient
+the inside function has full degree. Depth bounds degree by the
+leaf expansion, so the table is evasive and $j\ge 2^{-|S|}$.
+Conclude by Lemma~\ref{le:joint}.
+\end{proof}
+
+\section{Using a table of restrictions}\label{sec:assembly}
+
+We give an adaptation of Wang's assembly lemma~\cite[Lemma~I.1]{wang}.
+It includes the effect of a test being made again after a change
+of representative. All distances in the optimization are measured
+on the full uniform cube.
+
+Let $\calG$ be a table of functions containing $f$ and the two
+constants. Other entries are restrictions $f_\rho$. A plan starts
+at entry $f$. At an internal occurrence with entry $g$ it selects
+a bit $i$ and assigns an arbitrary entry $h_b$ to each child,
+$b=0,1$. Write $g_{i=b}$ for setting bit $i$ in $g$, so this has
+no effect if $g$ already ignores $i$. Charge $\dist(g_{i=b},h_b)$
+on that edge. A leaf with entry $g$ and output $a$ has charge
+$\dist(g,a)$. The objective is the sum of charges, each multiplied
+by $2^{-j}$ at depth $j$, using the child depth for edges.
+These weights are part of the optimization even for plans that
+repeat tests.
+
+\begin{lemma}\label{le:assemble}
+Suppose a comparison tree with fresh probes, depth at most $L$
+and size at most $s$ has error $e$. For its internal nodes take
+$g_v\in\calG$, with $g_{\rm root}=f$, and put
+\[
+         E=\sum_v2^{-\operatorname{depth}(v)}\dist(f_{\pi_v},g_v).
+\]
+Using membership queries and $\calG$, one can write a tree within
+the same bounds $L,s$ of error at most
+\[
+                          e+2E+(4L+2)\gamma
+\]
+in time polynomial in $n,L,s,|\calG|,1/\gamma$, for $0<\gamma<1$.
+No correspondence with the comparison tree is supplied.
+\end{lemma}
+\begin{proof}
+Use a common multiset of bias at most $\gamma/s^2$. Every distance
+needed between two restrictions of $f$, or between a restriction
+and a tree of at most $s$ leaves, is estimated to $\gamma$. Indeed
+the disagreement set is a disjoint union of at most $s^2$ subcubes
+by pairing leaf occurrences. This includes constants and all
+subtrees constructed using the multiset.
+
+Use empirical distances $\widehat d$ to minimize the objective.
+For entry $g$, remaining depth $j$ and leaf budget $a$, a leaf
+option of cost $\min_b\widehat d(g,b)$ is always available. For
+$j\ge1$, $a\ge2$, also minimize over $i,a_0,a_1$ with
+$a_0,a_1\ge1$ and $a_0+a_1\le a$ the quantities
+\[
+ \frac12\sum_{b=0}^1
+       \min_{h\in\calG}\{\widehat d(g_{i=b},h)+C_{j-1,a_b}(h)\}.
+\]
+Store the minimum $C_{j,a}(g)$ and attaining choices. The table
+has at most $(L+1)s|\calG|$ entries and each option is evaluated
+in polynomial time. One may cap budgets by $2^j$ and allocate the
+full capped budget, since the costs are nonincreasing in the
+budget. The multiset size times $2^j$ is a common denominator.
+
+For comparison, take the tests of the given tree and its $g_v$,
+and use at each leaf the constant entry equal to its label. At an
+edge to a child $w$ the triangle inequality gives
+\[
+ \dist((g_v)_{i=b},g_w)\le
+ \dist((g_v)_{i=b},f_{\pi_w})+\dist(f_{\pi_w},g_w).
+\]
+Averaging the first term over the two answers gives exactly the
+parent's discrepancy, since $i$ is free on that path. The second
+term charges the child's discrepancy. The total arrival cost at
+the leaves is the comparison error, by freshness. The true cost
+is at most $e+2E$. In the case of just a root leaf, use entry $f$
+there and charge $e$. The empirical minimum is therefore at most
+$e+2E+(L+1)\gamma$, since the total edge weight per level is at
+most one and the leaf weights sum to one.
+
+Now build a tree separately for every occurrence in the selected
+plan. Build both children recursively. At a test $i$ and for each
+branch $b$, replace every query of $i$ in that child by one common
+constant $c$, shortcutting those tests. Try both values of $c$
+and keep the one of smaller empirical loss against $g_{i=b}$.
+The constant can differ from $b$. The average true loss of the two
+choices is the full-cube loss of the unmodified child against
+$g_{i=b}$, which ignores bit $i$. Empirical selection thus loses
+at most $2\gamma$ beyond the latter. By the triangle inequality
+the latter loss is at most the child's error against its entry
+plus the actual edge charge. Replacing the charge by its estimate
+costs another $\gamma$. In the final tree the child ignores $i$,
+so the actual parent error averages the two branch losses.
+
+Induction on remaining depth $j$ bounds the true error against the
+entry by its selected empirical plan cost plus $(3j+1)\gamma$.
+At a terminal only one $\gamma$ is needed. This proves the bound.
+The plan contains at most $s$ leaves on expansion, since the child
+budgets sum to at most the parent's. Shortcutting never increases
+this number, including on paths of very small probability.
+\end{proof}
+
+\begin{example}
+For the majority of $x,y,z$ consider a plan that reads $z$ and
+then $x$. At $z=1,x=0$ the correct remaining function is $y$.
+Suppose the entry selected there is $f_{z=0}=x\land y$, computed
+exactly. Use exact entries elsewhere. This transition contributes
+$\frac14\dist(y,x\land y)=1/16$. Following the actual answer
+$x=0$ a second time would give total error $1/8$. Fixing the
+child's query of $x$ to one makes this branch exact.
+\end{example}
+
+\begin{proof}[Proof of Theorem~\ref{th:approx}]
+Enumerate assignments to unions of at most $k$ collected sets.
+There are at most $(2s/\tau)^{O(k)}$ assignments by the
+collection bound and the length cutoff $d_0$. Use the resulting
+entries in Lemma~\ref{le:assemble}. One may merge rows with
+identical empirical vectors for the entry and all its single-bit
+restrictions, since all empirical costs and all projection
+comparisons are unchanged. On the successful collection event
+the required entries are present. The mass reaching depth $L<n$
+in the comparison tree is at most $s2^{-L}$, because each such
+prefix has a separate descendant leaf. If $L=n$ a fresh tree has
+already finished. Hence $e\le\eps/4$.
+
+Use $\gamma=\eps/(32(L+1))$. Check the resulting tree against $f$
+on the same multiset and require empirical error plus $\gamma$
+to be at most $\eps$. This check is sound even after selection.
+On success of the collection, empirical error plus $\gamma$ is
+at most $e+2E+(4L+4)\gamma\le7\eps/8$. This proves completeness,
+the probability bound and the asserted time including validation.
+\end{proof}
+
+\section{Exact polynomial recovery and tree output}\label{sec:exact}
+
+A \emph{prime} of an increasing Boolean function is an
+inclusion-minimal certificate. For label $b$ it consists only of
+pins to $b$, since other pins can be dropped by monotonicity.
+We identify it with its set of positions.
+
+\begin{lemma}\label{le:prime}
+Every prime of an increasing Boolean function belongs to its
+shadow. Two distinct variables are adjacent in its interaction
+graph exactly when some prime contains both, or equivalently when
+some real monomial contains both.
+\end{lemma}
+\begin{proof}
+Leave just the coordinates of a nonempty prime free, setting all
+others to the opposite bit. For a positive prime the result is
+the conjunction of the free bits, and for a negative prime it is
+their disjunction. Both have a nonzero full coefficient. The
+restriction could only have obtained it from a monomial containing
+the prime. In particular any two positions in the prime interact.
+An AND section gives a positive prime through the pair by starting
+at the positive corner and deleting unnecessary ones. Both specified
+ones must stay, since changing either to zero already gave zero
+before any deletions. Use the dual argument for OR.
+
+Finally, a monomial containing both positions makes the mixed
+difference in the two bits a nonzero multilinear polynomial.
+Some Boolean exterior gives a nonzero value. Of the increasing
+two-bit tables just AND and OR have this property.
+\end{proof}
+
+Monotonicity in the certificate assertion is necessary. For
+$yx+(1-y)z$, setting $x=z=1$ is a prime, although no monomial
+contains both.
+
+\subsection{Consistency on a downward-closed family}
+
+Start with $\mathcal L=\{\varnothing\}$. Maintain a downward-closed
+subfamily of $\calD$. By membership queries we know $f(1_S)$ for
+$S\in\mathcal L$. Subset inversion gives all true coefficients
+$c_S$ at these sets, using only the same values. Put
+\[
+                    P(x)=\sum_{S\in\mathcal L}c_S x^S .
+\]
+
+\begin{lemma}\label{le:verify}
+In $\poly(n,|\mathcal L|)$ time one can either verify that
+$P=f$ everywhere or obtain $z$ with $P(z)\ne f(z)$. This
+uses at most $|\mathcal L|+1$ additional membership queries.
+\end{lemma}
+\begin{proof}
+First check whether $P$ is Boolean. Multiply out $P(P-1)$,
+combining terms by $x^A x^B=x^{A\cup B}$. If the resulting
+polynomial is nonzero, any inclusion-minimal nonzero coefficient
+gives a witness by setting exactly its positions to one. This
+input must disagree with the Boolean oracle.
+
+For each bit $i$, form $P_{i=1}-P_{i=0}$. Check in the same way
+whether this difference is Boolean. Since $P$ is already Boolean,
+any failure gives a decreasing edge. Query the lower endpoint.
+Either it is a disagreement, or the upper endpoint must be one
+by monotonicity of $f$ and hence gives the disagreement.
+
+We now know $P$ is increasing and Boolean. Its shadow is contained
+in $\mathcal L$, so Lemma~\ref{le:prime} puts every prime there.
+The lower points $1_S$ already agree by interpolation. Check all
+upper points $1_{\overline S}$ with $S\in\mathcal L$. If all
+checks pass, each positive input of $P$ lies above an agreeing
+positive point and each negative input lies below an agreeing
+negative point. This proves equality.
+\end{proof}
+
+\subsection{Extending the family}
+
+Let $R=f-P$. For $S\subseteq[n]$ and a word $z$ supported off
+$S$ denote its mixed difference by
+\[
+       \partial_S R(z)=
+       \sum_{U\subseteq S}(-1)^{|S|-|U|}R(z\lor 1_U).
+\]
+This keeps the monomials containing $S$ and removes their factors
+in $S$. In particular a nonzero value implies $S\in\calD$, since
+$R$ consists only of missing terms of $f$.
+
+At a disagreement begin with $S=\varnothing$. While $S\in\mathcal L$,
+the value at the all-zero exterior is zero. The value at $z$ is
+nonzero. Along a chain from zero to $z$ turning on one bit at a
+time, binary search keeps endpoints with zero and nonzero values,
+respectively. It does not require monotonicity of the mixed
+difference. At adjacent endpoints $y,y\lor 1_{\{i\}}$ their
+difference supplies $\partial_{S\cup\{i\}}R(y)\ne0$. Add $i$ to
+$S$ and continue with $y$. As soon as $S\notin\mathcal L$, add
+all its subsets to $\mathcal L$ and restart the consistency check.
+
+Every restart adds at least one new set. At any point
+$2^{|S|}\le M$. Evaluating a mixed difference costs at most
+$2^{|S|}$ queries. These costs grow geometrically during a descent,
+so the total per descent is $O(M\log(n+2))$. Together with
+Lemma~\ref{le:verify} this proves the query bound. All coefficients
+have absolute value at most $2^d$ by inversion, and every
+arithmetic operation above uses polynomially many bits.
+On termination $\mathcal L=\calD$, since equality of the
+polynomials forces all nonzero coefficients to have been included.
+This algorithm needs neither a degree bound nor an equivalence
+oracle.
+
+\subsection{Two orientations}
+
+The following basis fact is the multilinear instance of
+Forbes, Ghosh and Saxena~\cite[Lemmas~14, 15 and~17]{fgs}.
+We give the short special-case argument to specify the construction
+used in the counting bound.
+
+\begin{lemma}\label{le:basis}
+For a family $\mathcal A$ of subsets of $[n]$, one can choose a
+downward-closed family $\mathcal B(\mathcal A)$ of the same size
+such that the rows
+$(\ind_{\{R\subseteq A\}})_{A\in\mathcal A}$ for
+$R\in\mathcal B(\mathcal A)$ are independent. The choice is
+monotone under inclusion of families.
+\end{lemma}
+\begin{proof}
+For $n=0$ use $\mathcal A$ itself. Split at the last coordinate $i$
+into the two families $\mathcal A_0,\mathcal A_1$ with $i$ absent
+or present, removing $i$ from the latter. Put
+$C=\mathcal A_0\cup\mathcal A_1$ and $D=\mathcal A_0\cap\mathcal A_1$.
+Use the rows from $\mathcal B(C)$ and the rows from $\mathcal B(D)$
+with $i$ added. This preserves the count and is monotone by
+induction. The family is downward closed since
+$\mathcal B(D)\subseteq\mathcal B(C)$.
+
+Suppose a vector indexed by $\mathcal A$ has zero sum on each
+selected row. Extend missing coordinates by zero. The first group
+of rows forces the two entries at $U$ and $U\cup\{i\}$ to sum to
+zero for every $U\in C$. Only pairs indexed by $D$ can now be
+nonzero. The second group of rows forces the upper entries of all
+those pairs to vanish. This proves the required nonsingularity.
+\end{proof}
+
+Let $\mathcal A$ be the nonzero support of $f(x)$, and $\mathcal U$
+that of $f(1-x)$. At $T$ the latter coefficient is
+$(-1)^{|T|}\sum_{A\supseteq T}c_A$. For $S\in\calD$ and $f\ne0$,
+the vector $(c_A\ind_{\{S\subseteq A\}})_{A\in\mathcal A}$ is
+nonzero. By Lemma~\ref{le:basis} some $R\in\mathcal B(\mathcal A)$
+has a nonzero sum on it. Thus $S\cup R\in\mathcal U$ and
+\[
+      S=(S\cup R)\setminus(R\setminus S),
+      \qquad R\setminus S\in\mathcal B(\mathcal A).
+\]
+There are at most $|\mathcal U||\mathcal A|$ possible differences.
+This proves $M\le tu$, including cases of coefficient cancellation.
+For a single nonempty conjunction equality holds.
+
+\subsection{Representatives and the exact optimization}
+
+List all unions of up to $k$ members of $\calD$. For each one list
+all assignments and substitute them in the recovered polynomial,
+dropping zero terms and combining equal monomials. These are exact
+keys for equality on the entire cube. There are at most
+$(2M)^{O(k)}$ choices, since every member of $\calD$ has size
+at most $\log_2 M$. Include the two constants.
+
+Process the distinct functions in order of increasing number of
+relevant variables, given by the union of their nonzero monomials.
+A constant costs one. For every other function $g$, consider
+each relevant $i$ with both $g_{i=0},g_{i=1}$ present. Their
+numbers of relevant variables are strictly smaller. Minimize
+the sum of their costs, assigning infinite cost if no split works.
+One can discard costs above $s$.
+
+Induction proves this is exact for the stated class. In an
+admissible comparison tree, any test of a variable irrelevant at
+that node can be bypassed by either child, preserving every
+remaining function below that child. Conversely, a selected split
+produces the required actual cofactors. A bit that has been tested
+is irrelevant to both and remains so below them. Write a fresh
+copy at every use of a selected split. The output has exactly the
+computed cost. Together with Lemma~\ref{le:degree} and the preceding
+arguments, this proves Theorem~\ref{th:exact}.
+
+\begin{example}\label{ex:price}
+One representative set can cost more than two. Substitute four
+disjoint pairs $x_{2j-1}\land x_{2j}$ for the four inputs of the
+weighted threshold in Section~\ref{sec:weights}. For this example
+the unrestricted minimum size is $29$, the one-set minimum is $39$,
+and two sets give $29$. Here is a reproducible finite calculation.
+Each of the four triples of inputs occurs as a monomial in the
+outer polynomial and the full set does not. Thus the shadow of
+the substituted function consists of the $4^4-3^4=175$ subsets
+missing a whole pair. For $k=1$ evaluate the restrictions on these
+sets on all $256$ words and remove duplicates, including the two
+constants. For $k=2$ use all subsets. In the two cases there are
+respectively $285$ and $419$ distinct functions. Applying the
+recurrence above gives the stated costs. The all-subsets computation
+also gives the unrestricted optimum.
+\end{example}
+
+\section{Forgetting completed blocks}\label{sec:forget}
+
+Here is a useful sufficient condition for the one-set version
+of Theorem~\ref{th:exact}. Suppose an exact strategy has, just
+before every test of $i$, an equivalent restriction with domain
+$S$ such that $S\cup\{i\}\in\calD$. We include the impending test
+to allow the strategy to be used inside other strategies.
+
+\begin{proposition}\label{prop:compose}
+The condition is preserved by disjoint substitution of nonconstant
+increasing functions into the slots of an increasing gate. Use
+strategies satisfying the condition at both levels and finish
+each requested block before going on.
+\end{proposition}
+\begin{proof}
+Discard irrelevant gate slots. Just before a request for slot $i$
+take the outer representative with domain $S$. It can be chosen
+to omit $i$, since the slot is still relevant if all irrelevant
+requests have been suppressed. A pin of any other slot in $S$
+can be realized by an arbitrary prime of the specified sign in
+that block. This substitution gives equality on the entire cube
+even if the pins differ from past answers. Indeed the outer
+identity holds for all values of the unpinned slots. It continues
+to hold on substituting the block functions. This also permits us
+to use the inner representative in slot $i$ at a partial computation
+of that block.
+
+For clarity, if a relevant outer test was preceded by a request
+irrelevant in its residual, suppressing the earlier request keeps
+the same residuals in the chosen child. The same observation
+applies within a block. Each prime used above lies in the block's
+shadow by Lemma~\ref{le:prime}. Choose a maximal outer monomial
+containing $S\cup\{i\}$. For each of its positions choose a
+nonzero, nonconstant inner monomial containing the required
+positions in that block, including the impending raw test for
+slot $i$. Use any nonconstant monomial for unused positions.
+Their product has a nonzero coefficient in the composition.
+Disjointness forces any contributing outer term to include every
+selected slot, and maximality excludes strict supersets. Within
+each block the term is specified uniquely by the product. This
+proves the condition.
+\end{proof}
+
+A version with shared variables will also be useful. Take control
+bits $c_1,\dots,c_m$ and a layer of fixed weight $a$. Below the
+layer return zero and above it return one. At a word $z$ on the
+layer return an increasing function $h_z$ of data bits, which
+may overlap arbitrarily between different $z$. For a nonempty
+data monomial $U$, the coefficient on all controls together with
+$U$ is
+\[
+               (-1)^{m-a}\sum_{|z|=a} [x^U]h_z.
+\]
+This follows by expanding the indicator of each address. If every
+needed monomial of $h_z$ extends to a nonconstant monomial in
+$h_z$ for which this sum does not vanish, the strategy reading all
+controls and then applying the strategy for $h_z$ satisfies the
+condition, provided each payload strategy does so and at least
+one such extension exists. Indeed all the controls are then in
+a single shadow member. At a data test combine the address with
+the payload representative. Here a needed monomial can be any
+one selected to cover the local representative and next query.
+Constant payloads need no data tests. One way to ensure the
+nonvanishing is to use a distinct extra bit $u_z$ at each nonzero
+address and return $u_z\land h_z$, testing $u_z$ first. The
+monomials containing $u_z$ now occur at just one address.
+
+\subsection{A gate on a five-cycle}
+
+Index five control bits $x_i$ and five data bits $y_i$ by residues
+modulo five. Identify a control word with its support, and put
+\[
+      A_i=\{i-1,i+1\},\qquad B_i=A_i\cup\{i\}.
+\]
+Define the gate $F$ by
+\[
+ F(x,y)=
+ \begin{cases}
+   y_i & x=A_i\ \text{or}\ x=B_i,\\
+   \ind_{\{|x|\ge3\}} & \text{otherwise}.
+ \end{cases}
+\]
+The ten special control words are distinct. Each $A_i$ lies in
+$B_i$ and in no other $B_j$. These facts prove monotonicity,
+since the only comparison between special words of different
+weights uses the same data bit, and all nonspecial words below
+weight three have value zero. Balance follows by counting. The
+ten special words average one half, and eleven of the remaining
+twenty-two words give each output.
+
+There is no interaction between $x_i$ and $y_i$. For fixed
+$x_{-i}=A_i$, the answer is $y_i$ regardless of $x_i$. Otherwise
+$y_i$ never affects the answer. A second context,
+$x_{-i}=\{i+2,i-2\}$, forces the answer to be $x_i$. Thus either
+member of this pair can be selected by fixing just four control
+bits outside the pair.
+
+Let $F_0$ be the identity bit and $F_{t+1}$ the composition of
+$F$ with ten disjoint copies of $F_t$.
+
+\begin{proposition}\label{prop:gate}
+For $F_t$ the degree, maximum size of a set with positive $q$,
+and clique number all equal $5^t$. The minimum depth is $6^t$.
+One member of the shadow per internal residual suffices for a tree
+of depth $6^t$.
+\end{proposition}
+\begin{proof}
+For $F$ the monomial on $y_i$ and the four controls other than
+$x_i$ is nonzero. Its coefficient follows from the difference in
+$y_i$, the indicator that $x_{-i}=A_i$. There is also a monomial
+on all five controls. With all data zero, the accepted control
+words have counts $5,5,1$ in weights $3,4,5$. The full coefficient
+is $5-5+1=1$. No monomial uses more than five bits by the five
+missing edges. In particular these coefficients show depth at
+least six. If the first test is $x_i$, the indicated monomial on
+$y_i$ survives both answers. If the first test is $y_i$, the
+monomial on all controls survives both. Reading the controls and
+then at most one data bit achieves six. This strategy also meets
+the condition of Proposition~\ref{prop:compose}. When $y_i$ is
+requested, discard the answer to $x_i$. During the control tests
+use the monomial on all controls.
+
+For disjoint composition the interaction graph is obtained by
+substituting the corresponding graphs at essential slots. For
+pairs within a block, fix the other blocks to make its slot
+pivotal. For pairs across blocks, use an AND or OR witness outside
+and make each inner variable pivotal. Conversely the indicated
+interactions are necessary by fixing all other variables. Thus
+each clique at a parent can meet at most five blocks. The product
+of full-control monomials gives a monomial of degree $5^t$ by
+the noncancellation argument of Proposition~\ref{prop:compose}.
+Lemma~\ref{le:degree} and the clique bound give the two remaining
+equalities involving $5^t$.
+
+For the depth lower bound, an adversary in each block preserves
+the option of either output until at least the block's minimum
+depth has been spent. At depth $r\ge2$, for any requested test
+some answer leaves depth at least $r-1$. At depth one, ignore
+irrelevant requests until the single relevant bit is queried.
+At that point offer the choice of block output to the outer
+adversary and keep later replies consistent. Any assignment of
+the still undecided outputs is possible by disjointness. The
+outer adversary can force at least six such decisions, even if
+the raw queries are interleaved. This gives the product lower
+bound. The matching upper bound and the representation assertion
+follow from the strategy above and Proposition~\ref{prop:compose}.
+\end{proof}
+
+Since $s=2^{6^t}$, the degree estimate in Lemma~\ref{le:degree}
+suffices for the polynomial running time in
+Theorem~\ref{th:separate}. The comparison strategy uses at most $s$ leaves.
+The learner receives no names of blocks or other structural advice.
+As a check on the size of this allowance, the actual minimum leaf
+count for $t\ge1$ is at least $2^{6^{t-1}}$. To see this, consider
+the bottom gates as disjoint blocks in a tree for $F_t$. Every
+single probe leaves either output possible in a fresh bottom gate.
+Predict at each node the child with more leaves and count a mistake
+on going to the other child. Answer the first probe in each bottom
+gate by a mistake, and at the first such touch choose its output
+by the depth adversary for $F_{t-1}$. Complete the block consistently.
+At least $6^{t-1}$ gates must be touched. Each mistake at least
+halves the remaining leaf count.
+
+The depth bound alone already distinguishes two models at small
+error. A shallower tree disagrees somewhere with $F_t$. Their
+difference is a nonzero multilinear polynomial of degree at most
+$6^t$, so its error is at least $2^{-6^t}$ by the argument of
+Lemma~\ref{le:degree}. Covering the longest path at smaller error
+takes at least $(6/5)^t$ cliques. We next prove a fixed-error
+statement.
+
+\section{An adaptive lower bound}\label{sec:lower}
+
+For a deterministic query strategy let its transcript include the
+answers, the chosen variables and the stopping point. Under the
+uniform distribution each fixed transcript gives a subcube.
+Consequently the hidden inputs to disjoint blocks are still
+independent conditional on the transcript, with each local law
+given by the local pins. We use only fresh tests. Repetitions can
+be removed without affecting the function or the set of distinct
+queries.
+
+\subsection{Second moments under separate constraints}
+
+Consider independent input blocks, each giving a hidden balanced
+sign $Z_j$. A local rule specifies the allowed continuations of
+the local queries in each block. It permits stopping and is
+independent of the histories in other blocks. At local transcript
+$x$ in block $j$, put
+\[
+ m_j(x)=\ee[Z_j\mid x],\qquad
+ v_j(x)=\max_{\text{legal continuations}}
+      \ee\!\left[m_j(\text{final local transcript})^2\mid x\right].
+\]
+The maximum exists by finiteness, and $m_j^2\le v_j\le1$ since
+one may stop. Write $u_j$ for the initial $v_j$. At any local
+query the two possible next $m_j$'s average to $m_j$, and the two
+next $v_j$'s average to at most $v_j$, by following the query by
+optimal continuations.
+
+\begin{lemma}\label{le:moment}
+For a real-valued function $H$ of the signs, consider the maximum of
+$\ee[\ee[H(Z)\mid\text{transcript}]^2]$ over all strategies
+obeying the separate constraints. It equals
+\[
+              \sum_A\widehat H(A)^2\prod_{j\in A}u_j .
+\]
+This permits switching between partially observed blocks.
+\end{lemma}
+\begin{proof}
+Use the multilinear expansion of $H$ in sign coordinates. At
+each transcript expand $H^2$ formally, replacing a first power of
+$Z_j$ by $m_j$ and a second power by $v_j$. Denote the resulting
+value by $V$. It is affine in the pair $(m_j,v_j)$ with all other
+moments held fixed.
+
+The coefficient of $v_j$ is nonnegative. Writing
+$H=H_0+Z_j H_1$, this coefficient is obtained by applying the same
+substitution to $H_1^2$ over the remaining variables. It is the
+expectation of a square under independent real variables with
+these first and second moments. Such variables exist, for example
+by adding independent fair signs times $\sqrt{v_i-m_i^2}$ to
+the means. When a global step selects block $j$, only that pair
+of moments changes. Its conditional update inequalities show that
+$V$ cannot increase in expectation. This reasoning holds at each
+transcript of an adaptive strategy.
+
+On stopping, reducing each $v_j$ to $m_j^2$ can only decrease $V$,
+and gives $H(m)^2$. By conditional independence, this is the
+square of the posterior mean. Initially each $m_j=0$, so only
+equal monomials in the square contribute, giving the displayed
+upper bound. Conversely run the optimal local continuations
+independently. The resulting posterior means are independent,
+centered, and have second moments $u_j$. Taking the expectation
+of $H(m)^2$ gives equality.
+\end{proof}
+
+\subsection{The ten-bit calculation}
+
+For the sign function of the outer gate define
+$P(z)=\sum_A\widehat H(A)^2 z^{|A|}$, where the sign coordinates
+have value $2b-1$ at bit $b$. Then
+\begin{equation}\label{eq:noise}
+      P(z)=\frac{65z+30z^2+20z^3+10z^4+3z^5}{128}.
+\end{equation}
+Here are details of the calculation. Average out the data bits,
+getting a function $h$ of the controls with values $0$ at the ten
+special words and $2\ind_{\{|x|\ge3\}}-1$ elsewhere. The other
+terms of $H$ are the five data signs times the indicators of
+$x_{-i}=A_i$. The latter indicators have sixteen coefficients
+of magnitude $1/16$ each, on subsets of the four specified
+controls. For $h$ the squared coefficients summed by degree have
+numerators
+\[
+                   0,\ 125,\ 40,\ 10,\ 0,\ 1
+                   \qquad\text{over }256.
+\]
+For a direct verification use
+\[
+ \widehat h(U)=2^{-5}\!\!\sum_{x\notin\{A_i,B_i:\,0\le i<5\}}
+ (2\ind_{\{|x|\ge3\}}-1)(-1)^{|U\setminus x|}.
+\]
+At degrees one, two, three, four and five the absolute values
+times sixteen are respectively $5,2,1,0,1$ for every set of that
+size. Adding $5z(1+z)^4/256$ for the data terms proves
+\eqref{eq:noise}.
+
+Let $u_t(b)$ be the largest expected square of the posterior mean
+of $2F_t-1$ under the requirement
+\[
+                    \alpha_{F_t}(Q)<b
+\]
+on every path. Here $b$ is a positive integer and $Q$ the set
+probed so far. This strict bound is hereditary on prefixes.
+Each child separately has the same bound. All block outputs are
+independent balanced bits by induction. Dropping any constraints
+between children, Lemma~\ref{le:moment} gives
+\begin{equation}\label{eq:ordinary}
+                    u_{t+1}(b)\le P(u_t(b)).
+\end{equation}
+The essential step is to increase $b$ without losing all control
+of this quantity.
+
+\begin{lemma}\label{le:cross}
+For $b\ge1$,
+\[
+     u_t(b)\le1/100\quad\Longrightarrow\quad
+     u_{t+1}(2b)\le39/40.
+\]
+\end{lemma}
+\begin{proof}
+Put $\delta=1/100$. Consider any legal strategy for the latter
+budget. Stop just \emph{before} the first query that would bring
+the independence number of one child to $b$. This decision uses
+the next query index, which is known without its answer. If no
+such query occurs, stop at the terminal transcript.
+
+Use local $m_j,v_j$ for the constraint strictly below $b$, up to
+this stop. Since each local process is frozen during queries to
+other blocks, conditional averaging gives
+\[
+                    \ee[m_j^2]\le\ee[v_j]\le\delta
+                   \qquad\text{for every child }j .
+\]
+One can extend every stopped path by idle steps to a common
+finite horizon to see the averaging directly.
+
+If a child is about to reach $b$, let $k$ be the \emph{other}
+child in its pair $x_i,y_i$. Otherwise choose a fixed child.
+There are no edges at all across the pair, so the independence
+numbers of the two queried sets add as a lower bound on the
+parent's. Thus on every continuation, block $k$ remains strictly
+below $b$. This includes the case in which the stop was terminal.
+
+Given the stopped transcript, let $W$ be the four other control
+blocks in the forcing context for $k$. Their required values force
+the parent to equal block $k$. The conditional probability of this
+event is at least
+\[
+       2^{-4}\prod_{j\in W}(1-|m_j|)
+               \ \ge\ 2^{-4}\Big(1-\sum_{j\in W}|m_j|\Big).
+\]
+In analyzing the remaining variance, reveal the entire exterior
+of block $k$ in addition to the final transcript. This can only
+decrease expected conditional variance. For each fixed compatible
+exterior, the continuation is a legal strategy on $k$ with its
+present pins and the strict bound $b$. On a forcing exterior, the
+expected final conditional variance of the parent sign, after this
+extra information is granted, is therefore at least $1-v_k$.
+
+It follows that the expected final variance conditional on the
+stopped transcript, without giving the extra information, is at
+least
+\[
+                 \frac{1-\sum_{j\in W}|m_j|-v_k}{16}.
+\]
+Indeed multiply the product lower bound by $1-v_k$ and use that
+all the factors lie in $[0,1]$. The index $k$ and set $W$ are
+adaptive, so use the five control blocks and all ten children
+respectively to obtain
+\[
+ \ee\sum_{j\in W}|m_j|
+ \le \sqrt{4\sum_{j\ {\rm control}}\ee[m_j^2]}
+ \le\sqrt{20\delta}\le1/2,\qquad
+ \ee[v_k]\le10\delta .
+\]
+The expected variance is at least $(1-1/2-1/10)/16=1/40$.
+Since the parent is a sign, the expected square of its conditional
+mean is at most $39/40$.
+\end{proof}
+
+\subsection{Iteration}
+
+Thirteen further steps of~\eqref{eq:ordinary} bring $39/40$ below
+$1/100$. For a check with integers start at $a_0=975000$ and put
+$a_{j+1}=\cl{10^6 P(a_j/10^6)}$. The successive upper numerators are
+\[
+\begin{gathered}
+953993,\ 916646,\ 853084,\ 752746,\ 612450,\ 447829,\ 292015,\\
+172784,\ 95619,\ 50843,\ 26446,\ 13597,\ 6949.
+\end{gathered}
+\]
+All coefficients of $P$ are nonnegative. Since $u_0(1)=0$,
+Lemma~\ref{le:cross} and induction give
+\[
+                      u_{14r}(2^r)\le1/100 .
+\]
+On $[0,1/100]$, $P(z)\le(13/25)z$ by~\eqref{eq:noise}.
+
+For the fixed $\eps$ choose an integer $c\ge0$ such that
+$(13/25)^{c/2}/10\le (1-2\eps)/2$. For $t\ge c$ set
+$r=\fl{(t-c)/14}$. Then $\sqrt{u_t(2^r)}\le(1-2\eps)/2$.
+Truncate any proposed tree just before its queried independence
+number would reach $2^r$. In the correlation calculation assign
+the numerical prediction zero on truncated paths and use the
+original sign elsewhere. This bounded predictor has correlation
+at most $\sqrt{u_t(2^r)}$ by conditioning on its transcript and
+applying Cauchy--Schwarz. Its correlation differs from the original
+one by at most the probability of truncation. Any tree of error
+at most $\eps$ has original correlation at least $1-2\eps$.
+Hence the probability of reaching independence number $2^r$ is
+at least $(1-2\eps)/2$. Since
+\[
+      2^r\ge2^{-1-c/14}(6^t)^{1/(14\log_2 6)},
+\]
+this proves the probability assertion in Theorem~\ref{th:separate}.
+The zero prediction was used only in the inequality.
+
+\section{The cost of listing histories}\label{sec:history}
+
+A natural alternative to the polynomial shadow is to limit the
+number of pairwise nonadjacent tests on a path. For $a\ge1$ write
+\[
+ \mathcal A(a,d)=\{U\subseteq[n]:|U|\le d,\ \alpha_f(U)\le a\}.
+\]
+This permits many different patterns of interactions. In particular
+it includes every set of size at most $d$ covered by $a$ cliques.
+
+\begin{proposition}\label{pr:list}
+Put $m=|\mathcal A(a,n)|$. Given membership queries to an increasing
+$f$, one can optimize exact trees with a bound of $s$ leaves in
+$\poly(n,m,s)$ time in either of two models.
+\begin{enumerate}
+\item Every queried set on a path is in $\mathcal A(a,n)$.
+\item Every internal residual has an equivalent full-cube
+restriction with domain in $\mathcal A(a,n)$.
+\end{enumerate}
+In each model the algorithm writes a minimum-size admissible
+tree or reports that none meets the bound.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{le:prime}, $M\le m$, so the polynomial can be
+recovered and the graph read from its terms. Enumerate the
+family by one-bit extensions, stopping whenever the
+independence bound is exceeded. From any admitted set, the
+cost of checking a proposed extension by trying all its subsets
+is polynomial in $n,m$, since all subsets of the parent were
+admissible. The sum of the numbers of assignments to admitted
+sets is at most $m^2$ by the same downward closure.
+
+In the first case use each set and assignment as a state.
+Test constancy by the two corners of the remaining cube. Otherwise
+minimize the sum of the two costs over fresh probes whose addition
+preserves admissibility. On expansion the depth is at most
+$\fl{\log_2 m}$, so at most $m$ ordinary leaves occur. In the
+second case use exact polynomial keys as in Section~\ref{sec:exact}.
+The size bound is now important on expansion, because the set in
+a key can omit earlier tests.
+\end{proof}
+
+\subsection{An address on pairs}
+
+We complete the proof of Theorem~\ref{th:separate}. Fix $\eps$ and
+take $t\ge1$, $D=6^t$. Use $D$ new control bits, and
+$N=\fl{\sqrt{\binom{D}{D/2}}}$ new data bits. Assign each
+unordered pair of distinct data bits its own control word of
+weight $D/2$. On these words return the conjunction of that
+pair, on the unused middle words return zero, and elsewhere
+return zero below the layer and one above it. Call this increasing
+function $J$. The data bits form a clique. The real coefficient
+on all controls and any particular data pair is
+$(-1)^{D/2}$ by the address calculation in Section~\ref{sec:forget}.
+Thus the strategy testing controls and then the indicated pair
+satisfies Proposition~\ref{prop:compose}'s condition.
+
+Choose an integer $h$ with $p=(1-2^{-h})^2>2\eps$. On two
+fresh disjoint sets of $h$ bits let $A$ be OR and $B$ be AND.
+On disjoint copies of $G=F_t$ and $J$ define
+\[
+                      K=AB\ \lor\ AG\ \lor\ BJ .
+\]
+This function is increasing. Test the switches and then at most
+one of the two blocks. This gives depth at most $2h+D+2$ and a
+comparison size bound $s'=2^{2h+D+2}$. The dimension $n'$ is
+$2h+10^t+D+N=O_\eps(2^D)$. The multilinear identity
+\[
+                 K=AB+A(1-B)G+(1-A)BJ
+\]
+shows that each nonempty monomial of either block extends to
+one containing every switch variable. Indeed its coefficient
+times the corresponding full-switch coefficient is nonzero and
+no other summand involves that block. Thus one shadow member
+suffices for every internal residual of this strategy, including
+during the initial switch tests. The degree is at most $2h+D+2$.
+Theorem~\ref{th:exact} learns $K$ in $\poly(n',s')$ time.
+
+On the event $A=1,B=0$ of probability $p$, the target is $G$.
+For a tree of error at most $\eps$ fix the switches to such a
+setting and all the $J$ variables so that the restricted error
+is at most $\eps/p<1/2$. This is possible by averaging. The graph
+induced on $G$ by $K$ is exactly the graph of $G$, since every
+exterior makes the function of $G$ either constant or $G$ itself.
+The restricted tree must have a path with independence number at
+least $k_t=\fl{c_{\eps/p}D^\eta}$ for all sufficiently large $t$.
+That path lifts to a path in the original tree. Any global bounds
+$a,d$ permitting all its actual queries therefore satisfy
+$a,d\ge k_t$.
+
+Even just the $k_t$-subsets of the data bits of $J$ now give
+\[
+               |\mathcal A(a,d)|\ge\binom{N}{k_t}
+               \ge (N/k_t)^{k_t}.
+\]
+Since $\binom{D}{D/2}\ge 2^D/(D+1)$, the logarithm of this
+quantity is $\Omega_\eps(D^{1+\eta})$. This is superpolynomial
+in the sense that the number of sets exceeds every polynomial in
+$n',s',1/\eps$ as $t$ grows. The same argument works for global
+bounds on the number of cliques in a cover, as the data subsets
+themselves are cliques. This proves the remaining assertion of
+Theorem~\ref{th:separate}. It concerns listing \emph{all} the
+permitted sets. Procedures using a smaller collection or solving
+different subproblems after identifying the switches are not
+subject to this counting argument.
+
+\subsection{Checks on one gate}
+
+For the ten-bit gate, the $x$'s form a clique, the $y$'s form
+an independent set, and $y_i$ has neighbors exactly $x_j$ with
+$j\ne i$. Indeed, for fixed $x$ at most one data bit is live,
+and the other claims follow from the monomials in
+Proposition~\ref{prop:gate}. Hence the graph has $2^5+5\cdot2^4=112$
+cliques including the empty set. All are in the shadow and have
+positive $q$.
+
+The following small calculation compares the two models of
+Proposition~\ref{pr:list}. With literal histories, in addition to
+minimum exact size one can calculate minimum error and maximum
+expected squared posterior mean separately. At each permitted
+assignment let $p$ be the fraction of its completions with value
+one. The stopping options for these two quantities are
+$\min(p,1-p)$ and $(2p-1)^2$. Compare each with the corresponding
+averages of the two child optima over all permitted tests. Use
+the minimum for error and maximum for the second moment. The
+table reports the root results.
+\[
+\begin{array}{c|r|r|c|c|c}
+ a & \text{sets}&\text{assignments}&\text{minimum error}&
+  \text{second moment}&\text{exact leaves}\\ \hline
+ 1 &112 &1053 &1/32 &15/16 &\text{infeasible}\\
+ 2 &512 &12393&0 &1 &22
+\end{array}
+\]
+For one-clique representatives there are $213$ distinct
+polynomial keys and the minimum exact size is $22$. A separate
+optimization with all restrictions gives the same minimum.
+These finite values illustrate the difference between erasing
+a past test and forbidding the test in the first place.
+
+\section{Parameter choices and scope}
+
+The parameters can be tried without advice. For example, at
+integer cost $r\ge1$ allow $2^r$ sets during exact polynomial
+recovery. Abort as soon as the current family exceeds this bound.
+Before adding a set $S$, the preceding set of size $|S|-1$ in
+the descent and all its subsets were already present. Thus
+listing the new subsets costs at most twice the old family size
+in set operations. The same cap controls all preceding mixed
+differences. For a nonconstant function the first successful cost
+is $h=\cl{\log_2 M}$. Retain the polynomial and at multiples of
+$h$ try $k=r/h$ in the exact optimization.
+
+For the deterministic approximate search, at cost $r$ try each
+pair of integers $k\ge1$, $j\ge0$ with
+\[
+               k(1+\cl{\log_2 s}+j)=r,\qquad \tau=2^{-j}.
+\]
+Output only a validated success. By Theorems~\ref{th:approx}
+and~\ref{th:exact} the total time through cost $r$ is
+$2^{O(r)}\poly(n,s,1/\eps)$. Use a single query for $n=0$, and
+two opposite corners suffice to recognize a constant increasing
+target. These trials can be interleaved with other sound learners.
+When using random collection with a specified ceiling on the
+cost, the guarantee needs only the collection event at one
+sufficient pair. The deterministic validation of earlier successes
+is independent of that event.
+
+The search table can represent an earlier decision by a different
+set of pins. The proof of the path lower bound deliberately counts
+every actual query, regardless of when its answer ceases to matter.
+To rule out replacing those histories by other restrictions one
+would have to control their remaining functions as well.
+
+For an unrestricted target, Theorem~\ref{th:approx} would suffice
+if one could always find a comparison with small weighted
+discrepancy and $(2s/\tau)^{O(k)}$ polynomial in the input
+parameters. No such assertion is proved here. Even a failure of
+the one-set optimum in Example~\ref{ex:price} concerns a prescribed
+leaf budget. It presents no obstruction to a polynomial increase
+in output size.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{aghp}
+N.~Alon, O.~Goldreich, J.~H{\aa}stad and R.~Peralta.
+Simple constructions of almost $k$-wise independent random variables.
+\emph{Random Structures Algorithms} \textbf{3} (1992), 289--304.
+\doi{10.1002/rsa.3240030308}.
+
+\bibitem{blqt}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Properly learning decision trees in almost polynomial time.
+\emph{FOCS 2021}, 920--929.
+\ax{2109.00637}.
+
+\bibitem{problem}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Open problem: Properly learning decision trees in polynomial time?
+\emph{COLT 2022}, \href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{PMLR \textbf{178}}, 5619--5623.
+
+\bibitem{drucker}
+A.~Drucker. Improved direct product theorems for randomized query
+complexity. \emph{Comput. Complexity} \textbf{21} (2012), 197--244.
+\ax{1005.0644}.
+
+\bibitem{erginbas}
+Y.~E.~Erginbas, J.~S.~Kang, E.~Polito and K.~Ramchandran.
+Adaptive sparse M\"obius transforms for learning polynomials.
+Preprint, 2026. \ax{2602.06246}.
+
+\bibitem{fgs}
+M.~A.~Forbes, S.~Ghosh and N.~Saxena.
+Towards blackbox identity testing of log-variate circuits.
+\emph{ICALP 2018}, LIPIcs \textbf{107}, 54:1--54:16.
+\doi{10.4230/LIPIcs.ICALP.2018.54}.
+
+\bibitem{hoeffding}
+W.~Hoeffding. Probability inequalities for sums of bounded random
+variables. \emph{J. Amer. Statist. Assoc.} \textbf{58} (1963), 13--30.
+\doi{10.1080/01621459.1963.10500830}.
+
+\bibitem{km}
+E.~Kushilevitz and Y.~Mansour.
+Learning decision trees using the Fourier spectrum.
+\emph{SIAM J. Comput.} \textbf{22} (1993), 1331--1348.
+\doi{10.1137/0222080}.
+
+\bibitem{os}
+R.~O'Donnell and R.~A.~Servedio.
+Learning monotone decision trees in polynomial time.
+\emph{SIAM J. Comput.} \textbf{37} (2007), 827--844.
+\doi{10.1137/060669309}.
+
+\bibitem{sellie}
+R.~E.~Schapire and L.~M.~Sellie.
+Learning sparse multivariate polynomials over a field with queries
+and counterexamples. \emph{J. Comput. System Sci.} \textbf{52}
+(1996), 201--213. \doi{10.1006/jcss.1996.0017}.
+
+\bibitem{ss}
+O.~Schramm and J.~E.~Steif.
+Quantitative noise sensitivity and exceptional times for percolation.
+\emph{Ann. of Math.} \textbf{171} (2010), 619--672.
+\doi{10.4007/annals.2010.171.619}.
+
+\bibitem{wang}
+M.~Wang.
+\emph{The cost of returning a decision tree under the uniform distribution}.
+\href{https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf}{Preprint, revision of 15 December 2026}.
+
+\end{thebibliography}
+\end{document}

@@ -12,7 +12,9 @@ Use Python 3.10 or later. The learners use only the standard library. Run comman
 
 | Call | Use |
 | --- | --- |
-| `adaptive.learn(n, size, epsilon, ask)` | Automatic trials of the three main approaches. [Time and size derivation](../README.md#why-the-combined-entry-point-works). |
+| `adaptive.learn(n, size, epsilon, ask)` | Automatic deterministic trials without structural parameters. [Time and size derivation](../README.md#why-the-combined-entry-point-works). |
+| `shadow.learn(n, size, ask, count=k)` | Recover the multilinear polynomial by membership queries and optimize over residuals described by up to `k` subsets of monomials. To bound the recovery phase alone, use `shadow.recover(n, ask, limit=M)`. |
+| `residual.learn(n, size, epsilon, ask, tau, count=k)` | Randomized collection by joint query probabilities, deterministic validation. Use `fourier=True` for the entirely deterministic trial. The output guarantee holds on success. The respective hypotheses for finding a tree are in [Theorem 1.1 and Section 2](../restrictions.pdf). |
 | `rank_lifts.automatic(n, size, epsilon, ask)` | Extremal-point algorithm with an unknown leaf excess. At most `size` leaves when the target attains its extremal-point bound. |
 | `rank_lifts.learn(n, size, epsilon, ask, exceptions=a, order=q, comparator=S)` | Trial with up to `a` exceptional leaves per sign. A good favorable set is a union of one to `q` global primes. Defaults are zero exceptions, one prime and `S=size`. The optional `trial_rank` tests the local comparison-function condition. |
 | `learner.learn(n, size, epsilon, ask)` | Recover an increasing formula with disjoint inputs and a small number of interchangeable slot classes per gate. Compile using list runs, heavy calls and a global horizon. `learner.identify` returns the formula only. |
@@ -27,6 +29,7 @@ Use Python 3.10 or later. The learners use only the standard library. Run comman
 ## Reproduction and resumption
 
 ```sh
+python3 -B replay.py --only shadow shadow_extra joint joint_cycle interaction forgetting
 python3 -B replay.py --only substitution rank_steps splits dominance
 python3 -B replay.py
 python3 -B replay_census.py
@@ -52,6 +55,24 @@ python3 -B replay_census.py --from-parts "$work/left.jsonl" "$work/right.jsonl"
 ```
 
 The [replay](replay_census.py) checks the smaller layers in each part, rejects gaps and overlaps, sums counts and takes the maximum of the excesses. The 64-bit truth table is sufficient for six variables. The empty and full functions use one leaf. The [seven-bit witness](verify_dominance.py) is verified by a separate Python recursion.
+
+## A test with forgetting
+
+Run this example from the same directory. The target is the ten-bit gate of [the paper](../restrictions.pdf). The algorithm receives no gate, graph or depth bound. A second test moves its variables into a cube of dimension 2,071.
+
+```python
+from shadow import learn
+from trees import predict, summary
+from verify_shadow import crossing
+
+stats = {}
+tree = learn(10, 22, crossing, stats=stats)
+assert summary(tree) == (22, 6)
+assert all(predict(tree, x) == crossing(x) for x in range(1024))
+print(stats)
+```
+
+[interaction.py](interaction.py) also implements a comparison that retains the entire set of actual tests. [verify_forgetting.py](verify_forgetting.py) checks each one-level representative on the whole cube and samples fresh words at two levels. These checks distinguish exact identity, an empirical check on 100 variables and the general inductive proof. The optional `seed` of the randomized learner is for reproducible tests. Its success guarantee assumes independent uniform randomness.
 
 ## Scope of experiments
 

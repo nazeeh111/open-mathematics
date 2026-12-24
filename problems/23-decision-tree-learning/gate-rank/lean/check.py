@@ -28,6 +28,13 @@ CHANGES = {
     'result': ('2^e *', '2^(e+1) *'),
     'address': ('1003*q ≤ a', '1004*q ≤ a'),
     'count_cost': ('2240 * q * n', '2241 * q * n'),
+    'mass': ('≤ t.leaves *', '< t.leaves *'),
+    'reset': ('+ 2 * Reset.penalty', '+ 1 * Reset.penalty'),
+    'moment': ('≤ Moments.kernel', '< Moments.kernel'),
+    'product_support': ('.card ≤', '.card <'),
+    'translate': ('(V \\ S)', '(S \\ V)'),
+    'transfer_budget': ('u (14*t)', 'u (13*t)'),
+    'walsh_certificate': ('1 = 500', '1 = 501'),
     'adaptation': ('≤ 2^d * total', '≤ 1^d * total'),
 }
 

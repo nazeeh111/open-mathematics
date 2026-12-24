@@ -47,6 +47,12 @@ RUNS = {
     'adaptive': 'verify_adaptive.py',
     'adaptive_extra': 'verify_adaptive.py --extra',
     'bipartite': 'verify_bipartite.py',
+    'interaction': 'verify_interaction.py',
+    'joint_cycle': 'verify_residual.py --cycle',
+    'joint': 'verify_residual.py',
+    'shadow_extra': 'verify_shadow.py --extra',
+    'shadow': 'verify_shadow.py',
+    'forgetting': 'verify_forgetting.py',
 }
 
 

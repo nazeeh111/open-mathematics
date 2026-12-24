@@ -26,12 +26,12 @@ theorem contract_or_extend [Fintype I] (s : Tables I J) (x y : Cube I)
   refine_or_keep inc x y a rep lo hi edge z
 end
 
-theorem prime_count (t : Tree I) (f : (I → Bool) → Bool)
+theorem prime_count (t : CubeTree.Tree I) (f : (I → Bool) → Bool)
     (T : Finset (I → Bool)) (exactTree : ∀ x, t.eval x = f x)
     (minimal : ∀ x ∈ T, Extreme f x) : T.card ≤ t.leaves :=
   Tree.count t exactTree T minimal
 
-theorem failed_lifts (t : Tree I) (f : (I → Bool) → Bool)
+theorem failed_lifts (t : CubeTree.Tree I) (f : (I → Bool) → Bool)
     (P : Finset I) (p : I → Bool) (T B : Finset (I → Bool))
     (exactTree : ∀ x, t.eval x = f x)
     (probes : ∀ x, OnFace P p x → ∀ i ∈ P, t.reads x i)
@@ -40,7 +40,7 @@ theorem failed_lifts (t : Tree I) (f : (I → Bool) → Bool)
     T.card + B.card ≤ t.leaves :=
   Tree.excess exactTree probes T B initial localBad
 
-theorem lifted_support (t : Tree I) (f : (I → Bool) → Bool)
+theorem lifted_support (t : CubeTree.Tree I) (f : (I → Bool) → Bool)
     (P : Finset I) (p x : I → Bool) (exactTree : ∀ y, t.eval y = f y)
     (probes : ∀ y, OnFace P p y → ∀ i ∈ P, t.reads y i)
     (minimal : AtFace f P p x) :
@@ -49,7 +49,7 @@ theorem lifted_support (t : Tree I) (f : (I → Bool) → Bool)
   Tree.signature exactTree probes minimal
 
 theorem terminal_search [Fintype I] [DecidableEq I]
-    (ref : Tree I) (P : (I → Bool) → Prop) (xs : List I) (R : RankSearch.Rel I)
+    (ref : CubeTree.Tree I) (P : (I → Bool) → Prop) (xs : List I) (R : RankSearch.Rel I)
     (stop : RankSearch.Stop I) (d k : ℕ)
     (locked : RankSearch.fixed (RankSearch.state P []) xs)
     (sep : ∀ q, stop q 0 = none → Product.Live (RankSearch.state P q) (fun x => ref.eval x))
@@ -78,26 +78,26 @@ theorem mark [DecidableEq I] (K E : Finset I) (f : Finset I → Bool) (i j : I)
   Swaps.bound (Swaps.mark gate change inv)
 
 theorem projection (g : I → (J → Bool) → Bool) (w : I → ℕ)
-    (f : (I → Bool) → Bool) (t : Tree (I × J))
-    (lower : ∀ i, ∀ a : Tree J, (∀ x, a.eval x = g i x) → w i + 1 ≤ a.rank)
+    (f : (I → Bool) → Bool) (t : CubeTree.Tree (I × J))
+    (lower : ∀ i, ∀ a : CubeTree.Tree J, (∀ x, a.eval x = g i x) → w i + 1 ≤ a.rank)
     (real : ∀ x : I → J → Bool, t.eval (fun p => x p.1 p.2) = f (fun i => g i (x i))) :
-    ∃ a : Tree I, a.weighted w ≤ t.rank ∧ ∀ y, a.eval y = f y :=
+    ∃ a : CubeTree.Tree I, a.weighted w ≤ t.rank ∧ ∀ y, a.eval y = f y :=
   Product.composition (g:=g) t (fun i a ok => lower i a (fun x => ok x trivial)) real
 
-theorem valve_bound (f : (I → Bool) → Bool) (v : Bool) (T : Tree (Sum I Bool))
+theorem valve_bound (f : (I → Bool) → Bool) (v : Bool) (T : CubeTree.Tree (Sum I Bool))
     (live : ∃ x, f x = v)
     (ok : ∀ x y, T.eval (Sum.elim x y) = valve v (f x) y) :
-    ∃ a : Tree I, (∀ x, a.eval x = f x) ∧ a.reward v + 1 ≤ T.reward v := by
+    ∃ a : CubeTree.Tree I, (∀ x, a.eval x = f x) ∧ a.reward v + 1 ≤ T.reward v := by
   obtain ⟨x,hx⟩ := live
   obtain ⟨a,ev,c⟩ := valve_cost (f:=f) (v:=v) (P:=fun _ => True) T
     ⟨x,trivial,hx⟩ (fun z y _ => ok z y)
   exact ⟨a,fun z => ev z trivial,c⟩
 
-theorem assembler (t : Tree I) (r j a : ℕ) (hr : r ≥ 2) (debt : j ≤ 2)
+theorem assembler (t : CubeTree.Tree I) (r j a : ℕ) (hr : r ≥ 2) (debt : j ≤ 2)
     (legal : Assembly r j a t) (limit : a ≤ r) : t.rank ≤ 7*r :=
   tree_bound hr debt legal limit
 
-theorem truncation [Fintype I] [DecidableEq I] (t : Tree I) (d : ℕ)
+theorem truncation [Fintype I] [DecidableEq I] (t : CubeTree.Tree I) (d : ℕ)
     (f : (I → Bool) → Bool) (fresh : t.fresh)
     (ok : ∀ x, t.long x d = false → t.eval x = f x) :
     (t.cap d).leaves ≤ 2^d ∧
@@ -107,14 +107,14 @@ theorem truncation [Fintype I] [DecidableEq I] (t : Tree I) (d : ℕ)
 section
 variable [DecidableEq I] [Fintype I]
 
-theorem final_loop (s : ℕ) (f : (I → Bool) → Bool) (t : Tree I)
+theorem final_loop (s : ℕ) (f : (I → Bool) → Bool) (t : CubeTree.Tree I)
     (inc : Up f) (agrees : ∀ x, t.eval x = f x) (bound : t.leaves ≤ s)
     (order : List I) (all : ∀ i, i ∈ order) (build : Builder I)
     (sound : SoundBuilder f s build) :
     learn order f build s [] = f :=
   exact_loop inc agrees bound all sound
 
-theorem result (f : (I → Bool) → Bool) (t ref : Tree I) (s l e r c k : ℕ)
+theorem result (f : (I → Bool) → Bool) (t ref : CubeTree.Tree I) (s l e r c k : ℕ)
     (order : List I) (build : Builder I) (inc : Up f) (real : ∀ x, ref.eval x = f x)
     (size : ref.leaves ≤ s) (bits : s ≤ 2^l) (all : ∀ i, i ∈ order)
     (sound : SoundBuilder f s build) (base : r ≤ ref.rank) (hr : 2 ≤ r)
@@ -157,6 +157,51 @@ theorem adaptation (legal : I → J → J → J → Prop) (test : I → J → Pr
   Interleave.product legal test m V pay super S t x d ok
 end
 
+section
+variable [DecidableEq I]
+
+theorem mass [Fintype I] (t : CubeTree.Tree I) (f : (I → Bool) → Bool)
+    (ok : ∀ x, t.eval x = f x) :
+    (∑ S : Finset I, Tree.necessary f S) ≤ t.leaves * Fintype.card (I → Bool) :=
+  t.necessary_total f ok
+
+theorem reset [Fintype I] {d : ℕ} (p : Reset.Plan I d) (f : Reset.Rule I)
+    (ok : Reset.named p f) :
+    ∃ t : CubeTree.Tree I, t.fresh ∧ t.leaves ≤ Reset.leaves p ∧
+      2^d * Reset.dist f (fun x => t.eval x) ≤ Reset.risk p f + 2 * Reset.penalty p f f :=
+  Reset.comparator p f ok
+
+theorem moment [Fintype J] {X : Type}
+    (A B : I → J → ℚ) (m v : I → X → ℚ) (S : Finset I) (x : I → X) (w : J → ℚ)
+    (ok : I → X → X → X → Prop)
+    (floor : ∀ i z, m i z ^ 2 ≤ v i z)
+    (fair : ∀ i y l r, ok i y l r → m i l + m i r = 2 * m i y)
+    (cost : ∀ i y l r, ok i y l r → v i l + v i r ≤ 2 * v i y)
+    (p : Interleave.Protocol I X) (h : Interleave.Allowed ok p x) :
+    Moments.payout A B m S w p x ≤ Moments.kernel A B m v S x w :=
+  Moments.adaptive A B m v S x w ok floor fair cost p h
+
+theorem product_support (V : Finset I) (a : Shadow.Coeff I) :
+    (Shadow.shadow V a).card ≤
+      (Shadow.support V a).card * (Shadow.support V (Shadow.complement V a)).card :=
+  Shadow.two_orientations V a
+
+theorem translate (V : Finset I) (a : Shadow.Coeff I) (S : Finset I) :
+    Shadow.evaluate (Shadow.complement V a) S = Shadow.evaluate a (V \ S) :=
+  Shadow.at_complement V a S
+end
+
+theorem transfer_budget (u : ℕ → ℕ → ℚ) (nn : ∀ i b, 0 ≤ u i b)
+    (step : ∀ i b, u (i+1) b ≤ Iteration.stabilize (u i b))
+    (cross : ∀ i b, 0 < b → u i b ≤ 1/100 → u (i+1) (2*b) ≤ 39/40)
+    (base : u 0 1 ≤ 1/100) (t : ℕ) : u (14*t) (2^t) ≤ 1/100 :=
+  Iteration.double u nn step cross base t
+
+theorem walsh_certificate :
+    Ten.energy 0 = 0 ∧ Ten.energy 1 = 500 ∧ Ten.energy 2 = 160 ∧
+    Ten.energy 3 = 40 ∧ Ten.energy 4 = 0 ∧ Ten.energy 5 = 4 :=
+  Ten.spectrum
+
 end Acceptance
 
 #print axioms CubeTree.Grid.missing
@@ -166,3 +211,10 @@ end Acceptance
 
 #print axioms CubeTree.Tree.excess
 #print axioms CubeTree.RankSearch.terminal
+
+#print axioms CubeTree.Tree.necessary_total
+#print axioms CubeTree.Reset.comparator
+#print axioms CubeTree.Moments.adaptive
+#print axioms CubeTree.Iteration.double
+#print axioms CubeTree.Ten.spectrum
+#print axioms CubeTree.Shadow.two_orientations

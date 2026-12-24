@@ -9,6 +9,13 @@ For an increasing Boolean function let $L$ be its minimum number of leaves and l
 | [Learning monotone decision trees near the extremal-point bound](profiles.pdf) | Time $2^{O(\log^2(2+L-H))}\operatorname{poly}(n,s,1/\epsilon)$. An exact algorithm uses disjoint obstructions on at most four free variables. | [LaTeX](profiles.tex) · [Source bundle](profiles.tar.gz) · [Algorithms](code/rank_lifts.py) |
 | [Proper learning of monotone decision trees via read-once formulas](monotone.pdf) | Hidden gates with at most $c$ classes of interchangeable inputs each give $2^{O(c)}\operatorname{poly}(n,s,1/\epsilon)$ time. The rank bound is independent of formula depth. Other results cover conflicting pairs, learning from examples and approximate swaps. | [LaTeX](monotone.tex) · [Source bundle](monotone.tar.gz) · [Algorithms](code/learner.py) |
 | [Influences and short certificates in monotone decision tree learning](greedy.pdf) | Mixing two broad split rules can force superpolynomially many leaves at any fixed error below $1/2$. The learner may use arbitrary training and a sublinear per-path budget of exceptions. | [LaTeX](greedy.tex) · [Source bundle](greedy.tar.gz) · [Finite tests](code/verify_greedy.py) |
+| [Forgetting tests in monotone decision tree learning](restrictions.pdf) | Polynomial search with a small family of restrictions representing the functions at internal nodes. Exact recovery of the real polynomial in terms of the number of subsets of monomials. A lower bound separates actual paths from representatives. | [LaTeX](restrictions.tex) · [Source bundle](restrictions.tar.gz) · [Exact](code/shadow.py) · [Approximate](code/residual.py) |
+
+## How the new search forgets tests
+
+A path in the output records real decisions. For planning, the [fourth paper](restrictions.pdf) allows a different restriction of the original function to stand for what remains to be computed. It may overwrite different bits or use different values. The exact learner compares polynomials after restriction. The approximate learner pays for disagreement on each transition, with a factor of $2^{-d}$ for each occurrence at depth $d$. Every output copy counts, even when several nodes use the same plan.
+
+For example, a [ten-bit increasing function](code/verify_interaction.py) has a smallest tree with 22 leaves. Call two coordinates adjacent if fixing the others can make their AND or OR. Requiring that all tests so far form a clique forces at least $1/32$ error. Allowing a clique to describe only the remaining function recovers 22 leaves with zero error. The separation grows under composition at every fixed accuracy below one half.
 
 ## Run the learner
 
@@ -32,19 +39,26 @@ The comparison tree and all structural parameters are hidden. The size bound $s\
 
 ## Why the combined entry point works
 
-The three individual algorithms have sound trials. Their sufficient parameters control when a trial must succeed. A success on an earlier trial still meets the requested accuracy. At integer cost $t$, [adaptive.py](code/adaptive.py) tries the following.
+The individual algorithms have sound trials. Their sufficient parameters control when a trial must succeed. A success on an earlier trial still meets the requested accuracy. At integer cost $t$, [adaptive.py](code/adaptive.py) tries the following.
 
 * For class limit $\ell$ and restart budget $j$ with $\ell-1+j=t$, it uses the [pair](code/combined.py) and [four-bit](code/separated.py) trials. With $j=0$ the second includes the ordinary gate learner. To bound the output size in every case this entry point limits $j$ to $b=\lceil\log_2 s\rceil$.
 * At square costs $t=k^2$ it tries the [certificate learner](code/rank_lifts.py) with exception budget $\min(s,2^k-1)$.
+* Starting at $t=1$, it tries [exact polynomial recovery](code/shadow.py), stopping each attempt at $2^t$ subsets. Let $M$ count all subsets of the nonzero monomial supports. Once $h=\lceil\log_2 M\rceil$ is reached, at each multiple of $h$ it allows representatives on unions of $t/h$ such subsets. A nonconstant target has $h\ge1$.
+* For $k\ge1$, $j\ge0$ with $t=k(1+b+j)$ it tries [approximate representatives](code/residual.py) on unions of up to $k$ sets with large Fourier weight, using threshold $2^{-j}$. The code also offers a separate randomized trial using joint query probabilities.
 
 Let $\mu_\ell$ and $\nu_\ell$ denote the two packing numbers after excluding pairs in a common admissible module, as in Theorem 5.6 of the gate paper and the substitution theorem of the extremal-point paper. Put $p_\ell=\min(\mu_\ell,\nu_\ell)$. For $n\ge1$ a successful trial occurs by
 
 $$
-T=\min\left(\lceil\log_2(1+L-H)\rceil^2,
+T_0=\min\left(\lceil\log_2(1+L-H)\rceil^2,
  \min_{\ell\ge1,\ p_\ell\le b}(\ell-1+p_\ell)\right).
 $$
 
-Indeed $p_\ell=0$ once the entire function admits that class limit, certainly at $\ell=n$. A packing budget $j$ suffices whenever it covers the corresponding packing number. The exception trial suffices at $a\ge L-H$. The end of the loop is therefore safe. Summing the trials gives $2^{O(1+T)}\operatorname{poly}(n,s,1/\epsilon)$ total time. This is polynomial for $T=O(\log(2+ns/\epsilon))$. For the pair and four-bit trials the depth is at most $4b+3(17b+\lceil\log_2(1/\epsilon)\rceil)$. For a certificate trial with $r\le1+b$ there are at most $s\,2^{3(r+\lceil\log_2(8/\epsilon)\rceil)}$ leaves. These bounds count every occurrence. For the strongest individual guarantees, including at most $s$ leaves when $L=H$, use the [specific entry points](code/README.md).
+Indeed $p_\ell=0$ once the entire function admits that class limit, certainly at $\ell=n$. A packing budget $j$ suffices whenever it covers the corresponding packing number. The exception trial suffices at $a\ge L-H$. The end of the loop is therefore safe. Let $T$ be the minimum of $T_0$ and any of the following sufficient costs in the [fourth paper](restrictions.pdf).
+
+1. Use $kh$ if some exact tree of size at most $s$ has all its internal residuals exactly represented using $k$ subsets as above.
+2. Use $k(1+b+j)$ if an $s$-leaf comparator truncated at $\min(n,\lceil\log_2(4s/\epsilon)\rceil)$ admits the approximate representatives of Theorem 1.1 with the deterministic Fourier condition. Their total depth-weighted discrepancy must be at most $\epsilon/4$.
+
+Both new trials return at most $s$ leaves on success. No additional condition is needed for the $T_0$ bound. Summing the trials gives $2^{O(1+T)}\operatorname{poly}(n,s,1/\epsilon)$ total time. This is polynomial for $T=O(\log(2+ns/\epsilon))$. For the pair and four-bit trials the depth is at most $4b+3(17b+\lceil\log_2(1/\epsilon)\rceil)$. For a certificate trial with $r\le1+b$ there are at most $s\,2^{3(r+\lceil\log_2(8/\epsilon)\rceil)}$ leaves. These bounds count every occurrence. For the strongest individual guarantees, including at most $s$ leaves when $L=H$, use the [specific entry points](code/README.md).
 
 ## Evidence and limitations
 
