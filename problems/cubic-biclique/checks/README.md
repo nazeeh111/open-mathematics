@@ -11,6 +11,10 @@ python3 -B checks/rate.py
 python3 -B checks/regular.py --graph k1 --model irregular-H --values
 ```
 
+## Formal proof
+
+The [Lean source and replay instructions](../lean/README.md) cover Theorems 1.1 through 1.3, the variable-measure theorem and the six-spin obstruction. The [verification record](../lean/verification.txt) gives the toolchain, input digest and kernel checks. The Python experiments below are independent of Lean.
+
 ## Exact obstruction
 
 [Code](irregular.py) · [Output](irregular.txt)

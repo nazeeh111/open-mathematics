@@ -30,4 +30,8 @@ The scan deduplicates by blob ID and reads Git objects directly, with network fe
 
 To revisit a tip, use its full hash with `git ls-tree -r` and `git grep -iE` in a clone containing that revision. For PDF-only work, feed `git show REV:PATH` into `pdftotext - -`. Compare the exact class of source graphs, the allowed inertia and the direction of the inequality before crediting a resolution. For a subsequent search, compare those hashes to the current heads and inspect changed statements.
 
-No earlier proof or counterexample with the requested cubic scope was located in this search. A finite search cannot establish priority.
+No earlier proof or counterexample with the requested cubic scope was located in this search. A finite search cannot establish priority.\n\n## Follow-up on 24 December 2026
+
+Eight of the 28 branch heads had moved. I repeated the statement search using the [updated table](checks/branch-tips-2026-12-24.txt) and [scan output](checks/scan-2026-12-24.txt). The 13,594 distinct blobs included 11,796 text or source files and 313 PDFs. Another 235 blobs were unavailable or above the size threshold and were screened by path. Of 13 text hits, eight belonged to this project, two were its index entries, and three were the earlier unrelated double-cover hits. The only matching PDF was the cubic preprint here.
+
+To replay this snapshot, add `--tips checks/branch-tips-2026-12-24.txt` to the previous command using a clone that contains these revisions. The second search of the public literature, including preprint full text, found no separate proof or counterexample at the requested scope. The comparisons here describe the searches and do not establish priority.
