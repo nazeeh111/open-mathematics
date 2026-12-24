@@ -67,6 +67,25 @@ error problems. It leaves open which nonzero errors arise from signs.
 [Source bundle](modular/arxiv.tar.gz) · [Verification](modular/anc/README.md) ·
 [Lean proof of the integer test](lean/LagProbes.lean)
 
+## Variation inside sign triples
+
+For **every alignment**, at least one of $a+b$ and $a-b$ must
+vary on a triple $(i,i+111,i+222)$ in each class of $i$ modulo
+three. A single choice of sign works across the three classes in
+that alignment. This follows already from lag 111 and the combined
+power at one primitive character. It needs no multiplier or
+assumption on the two individual sums.
+
+The [proof](triples/paper.tex) applies also at other lengths of
+the form $9m$ under stated prime and order conditions. Two sign
+examples at 333 have identical proper compressions and correct
+lag 111 but different outcomes under this test. The examples
+fail the full lag equations. The [program](triples/anc/check.py)
+checks them and genuine Legendre pairs of lengths 45 and 117.
+
+[Sign triples article](triples/paper.pdf) · [TeX](triples/paper.tex) ·
+[Source bundle](triples/arxiv.tar.gz) · [Verification](triples/anc/README.md)
+
 ## Lifting pairs of complementary rows
 
 The two sign words can be written as eighteen rows of length 37.
@@ -309,7 +328,7 @@ the shorter alignment test using 1,331 rotations and integer
 autocorrelation inequalities. Another review reconstructed all 2,048 counts
 for the last disagreement action using a finite field of size 512 and
 supplied the independent sign test on two intervals. These checks
-are internal to the project. The three companion articles were developed
+are internal to the project. The four companion articles were developed
 in the same investigation. The short-vector review contributed the
 length-21 examples showing why both additional conditions are needed
 and the independent check at lengths 9, 13 and 21. The review of the individual binary
@@ -323,7 +342,12 @@ The modular review independently reconstructed the threshold examples
 and counts. The column-product review contributed controls
 with two and three ambiguous columns. The review of complementary
 rows independently expanded the catalogues and checked the moment
-identities, role counts and seven first-failure totals.
+identities, role counts and seven first-failure totals. The sign triples review found
+the length-45 control pair, proposed a change on a constant triple
+and gave the initial idea for a 333 example with the same sums
+on triples. The paper uses two compensating changes to keep the
+individual sums in the first example and all proper compressions
+in the second.
 The [references and acknowledgments](paper/references.tex) distinguish
 prior mathematical results and searches, including the contributors to
 the original multiplier exclusions.
