@@ -70,6 +70,8 @@ the resulting modules. See the [axiom report](../evidence/lean-axioms.txt).
 | [CrossRing](CrossRing.lean), [CrossFrob](CrossFrob.lean) | Cyclic products, reversal, coefficient reduction and the prime Frobenius in the ring of cyclic words. |
 | [CrossPhase](CrossPhase.lean), [CrossParity](CrossParity.lean) | The prime-squared divisibility argument and the monomial reduction modulo two for integral words. |
 | [CrossGram](CrossGram.lean), [CrossSigns](CrossSigns.lean) | `Cross.ordered_uniqueness` for lengths $2p-1$ with $p$ an odd prime, given both ordered autocorrelations and the cross-correlation. At 333, `Cross.one_auto_333` uses two `IsPair` proofs and equality of one autocorrelation and the cross-correlation. The determination from only cross-correlation residues in [Theorem 1.1](../cross/paper.pdf) is outside this formalization. |
+| [AxisCounts](AxisCounts.lean), [AxisSites](AxisSites.lean) | Correlation congruences for length-nine support counts. The inverse-mask equations determine the two central columns under the stated mask symmetries. |
+| [AxisBoundary](AxisBoundary.lean), [AxisSigns](AxisSigns.lean) | From `IsPair` and invariance of both binary masks under the coordinate reflections and multiplication by four modulo nine, `Axis.axes_both` proves that rows 3 and 6 differ in sum by 4 modulo 8 in both words. The totals in classes 1 and 2 modulo three also differ by 4 modulo 8. The proof imposes no such invariance on the signs. The mask enumerations remain computational. |
 | [Check](Check.lean) | A downstream application of compression, the classification and the axiom queries. |
 
 The only dependencies reported for the queried proofs are the standard

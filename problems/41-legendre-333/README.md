@@ -198,6 +198,10 @@ Several conclusions hold even when both groups are trivial.
   distinct mask classes. The conclusion requires no symmetry on
   either sign word. The [earlier bound](paper/disagreement-actions.tex)
   on individual elements of the stabilizer is six.
+  If all twelve units fix both masks individually, each sign word
+  has sums on classes 1 and 2 modulo three differing by 4 modulo 8.
+  This [Lean proof](lean/AxisSigns.lean) excludes the smaller
+  order-three powers 64 and 256 under that hypothesis.
 - The Hamming distance in either orientation and every relative shift
   lies between **8 and 326**. Neither Fourier coefficient vanishes
   at a nonprincipal character. A rational multiple of $\pi$ as the

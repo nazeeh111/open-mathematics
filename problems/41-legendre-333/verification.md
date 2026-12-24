@@ -474,6 +474,11 @@ with $p$ an odd prime. At 333 it assumes two actual pairs, equality
 of one individual autocorrelation and equality of the full cross-correlation.
 The modulus 97 test and scalar calculation of the
 [companion article](cross/paper.pdf) are outside that formal statement.
+The [two-mask parity proof](lean/AxisSigns.lean) assumes the full
+`IsPair` equations and the three coordinate symmetries of `Axis.Shape`
+on the disagreement mask and its binary inverse. It derives their
+central columns, a congruence at all eight nonzero residues modulo
+nine, and the difference of the two class totals modulo eight.
 The individual bound and the major computational proofs remain
 outside Lean.
 

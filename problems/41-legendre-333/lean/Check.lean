@@ -22,6 +22,7 @@ import LagProbes
 import ColumnProducts
 import TripVariation
 import CrossSigns
+import AxisSigns
 
 /-! A downstream client. Re-instantiate the theorem without the
 abbreviation for the length-111 relaxation. -/
@@ -173,3 +174,12 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.Cross.ordered_uniqueness
 #print axioms Legendre.Cross.ordered_333
 #print axioms Legendre.Cross.one_auto_333
+#print axioms Legendre.Axis.pair_off_zero
+#print axioms Legendre.Axis.corr_parity
+#print axioms Legendre.Axis.corr_switch
+#print axioms Legendre.Axis.half_relation
+#print axioms Legendre.Axis.pair_at_zero
+#print axioms Legendre.Axis.center
+#print axioms Legendre.Axis.boundary
+#print axioms Legendre.Axis.row_relation
+#print axioms Legendre.Axis.axes_both
