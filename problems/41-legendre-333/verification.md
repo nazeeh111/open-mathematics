@@ -93,6 +93,7 @@ mixed and skew tests automatically request the catalogue.
 | `--row-assembly` | Both searches of full sign arrays from repeated complementary rows |
 | `--columns`, `--traces` | Column alignment calculations and low-trace tests at 167 |
 | `--disagreement-actions` | Replay both sign searches for reflected disagreement sets with specified extra multipliers |
+| `--mask-lifts` | Recompute the eight searches for signs on larger reflected disagreement groups |
 | `--binary-lines` | Both full sign searches at binary rank one over the field of size $2^{36}$ |
 | `--masks`, `--core` | Binary run tests and multipliers on the erased words |
 | `--graph-lifts` | Two complete graph searches with 28 partner phases and two implementations |
@@ -712,48 +713,110 @@ actions are restrictions of the calculation.
 
 ## Recovering signs from a reflected disagreement set
 
-Use [mask_lifts.py](code/mask_lifts.py) to compare the two sign solvers.
-With `--sample` they each run two nonempty intervals per selected group.
-Omitting this flag requests all intervals. The full calculations are
-substantial and save a separate receipt after each interval.
+Use [mask_lifts.py](code/mask_lifts.py) to check the [interval
+records](evidence/mask-lifts.json) and the underlying orbit counts.
+With a cache, the same program compiles both solvers and compares their
+results with the records. The sample uses two nonempty intervals per
+selected group. For the full computation keep the same cache and omit
+`--sample`. Each newly checked interval is saved separately.
 
 ```sh
+python3 -B code/mask_lifts.py
 python3 -B code/mask_lifts.py --sample --cache PATH
+python3 -B code/mask_lifts.py --group 7 --cache PATH
 ```
 
-Each row in this table specifies a group acting on the positions at
-which the two words disagree. Negation is included in every row.
-The actions are centered at the fixed point of this reflection.
-The words themselves may both have trivial multiplier groups.
+The table uses the numbering of the [sign calculation](paper/mask-lifts.tex).
+Every row requires negation to preserve the set of disagreements after
+centering its unique reflection. The generators in the second column fix
+the set. The third column gives the size of the subgroup they generate
+together with negation. The two words themselves can have trivial groups.
 
-| `--group` | Further generators | Group order | Classes of invertible masks |
-|---:|---|---:|---:|
-| 0 | 260 and 10 | 12 | 192,992,923 |
-| 1 | 260 and 121 | 12 | 28,917,076 |
-| 2 | 260 and 232 | 12 | 28,917,076 |
-| 3 | 10 and 112 | 18 | 44,029,440 |
-| 4 | All units at nine, signs at 37, with the exchange below | 12 | 7,500,276 |
+| `--group` | Further generators | Order | Mask classes | Balanced assignments |
+|---:|---|---:|---:|---:|
+| 0 | 260 and 10 | 12 | 192,992,923 | 3,142,633 |
+| 1 | 260 and 121 | 12 | 28,917,076 | 424,152 |
+| 2 | 260 and 232 | 12 | 28,917,076 | 422,784 |
+| 3 | 10 and 112 | 18 | 44,029,440 | 2,523,193 |
+| 4 | 260 and 112 | 12 | 7,500,276 | 266,184 |
+| 5 | 10 | 6 | 495,700 | 5,928 |
+| 6 | 121 | 6 | 473,200 | 3,903 |
+| 7 | 232 | 6 | 473,200 | 4,122 |
 
 Row 4 also requires multiplication by 31 modulo 37, with the
 identity at nine, to exchange the disagreement mask and its
-inverse. The first program tests all symmetric even binary words
-of length 37 for the required inverse. The second enumerates a
-cyclic group of order 513 by powers. They keep only triples with
+binary inverse. The first program tests all symmetric even binary
+words of length 37 for the required inverse. The second enumerates
+a cyclic group of order 513 by powers. They keep only triples with
 full period 18. Shorter periods force a group already excluded
-in the earlier [calculation](paper/disagreement-actions.tex).
-Both methods then solve for the signs on all positions.
+in the [earlier calculation](paper/disagreement-actions.tex).
 
-The class counts are predictions by orbit counting under common
-decimation and exchange with the inverse binary mask. They are counts
-within each row and the underlying families may overlap. They do not
-by themselves assert exclusion of any group.
+Rows 5 through 7 require the indicated group to be the full
+stabilizer of the mask. They also require multiplication by 260 to
+exchange the mask with its inverse. Larger stabilizers in those cases
+are dealt with by rows 0 through 3 and the earlier calculation.
+One program generates the possibilities at orders 333 and 111 by
+cyclic products of orbit indicators. The other uses Fourier inversion
+and field traces.
 
-For groups 0 through 3, the first program projects onto the primitive components over the binary
-field, solves for inverses by elimination and uses a system of linear
-equations for the signs. The second program uses sums on residue classes,
-inversion by powers, edge counts and a decomposition into characters
-over the field of four elements. The driver checks the inventories and compares
-two mask checksums, the number of consistent systems, the largest number
-of free bits and the counts of sign assignments and balanced pairs.
-Both programs test the actual sign condition. If one finds a solution,
-the driver saves the two sign words and the integer check for all 333 shifts.
+For rows 0 through 3 the first program splits the binary words into
+two factors, solves for inverses by elimination and tests affine
+consistency by averaging over a subgroup of odd order. The second
+uses sums on residue classes, inversion by powers, edge counts and a
+decomposition over the field of four elements. Both recover signs
+without imposing the averaging symmetry on those signs.
+
+Each record gives the two endpoints of a half-open interval, the mask
+count before and after the preliminary color-size tests, the number of consistent
+systems, two mask checksums, the largest number of free bits and the
+counts of normalized assignments and balanced pairs. The programs agree
+on all 8,550 intervals. After counting the common intersection of the first
+four rows only once, the search covers **303,736,083 distinct mask classes**.
+The last column counts assignments per row, including repeats between
+rows. None passes all the lag tests. The driver saves any proposed
+solution and runs the independent integer check for all 333 shifts.
+
+The [supplement](evidence/mask-runs.json) preserves the original
+per-program streams without repeating the common columns. It supplies
+their headers, interval order, all other fields (including the number
+of hits), SHA-256 digests and the seven C++ sources used before
+integration. Constant columns are stored once. The following check
+reconstructs the exact stream bytes and verifies their hashes. The
+optional second command exports them and the original sources to a
+new directory. The binary hashes identify the historical builds.
+Compilers on other machines need not reproduce those binaries.
+
+```sh
+python3 -B code/mask_receipts.py
+python3 -B code/mask_receipts.py --extract historical
+```
+
+To test an exported source, compile it with a C++17 compiler and pass
+the group number as its sole argument. Send the two interval endpoints
+on standard input. For example, from the export directory, run
+
+```sh
+c++ -std=c++17 -O3 d18.cpp -o d18
+printf '0 8\n' | ./d18 3
+```
+
+The initial catalogue line precedes the interval report. The original
+paired runs cover every interval. The integrated programs were tested
+on samples. A transcript check alone cannot validate the eliminations
+or establish a negative result independently. For a full verification
+from the integrated sources run both programs through the cache driver
+without `--sample`.
+
+The default replay also runs [a direct control](code/mask_control.py)
+for row 3. This one mask has 16 normalized assignments, of which one
+is fixed by the averaging subgroup and nine are balanced. The fixed
+one is unbalanced. The script constructs the linear system by changing
+one pair of opposite sites at a time and measuring the actual sums
+and autocorrelations. It checks the nine balanced pairs with the
+independent all-lag checker and verifies that every individual word
+has trivial affine multiplier group.
+
+In particular, a group of order greater than eight preserving the
+unordered pair of inverse masks must be the full group of units modulo
+nine times the two signs modulo 37. This surviving possibility and
+the cases with no reflection are outside the exclusion.

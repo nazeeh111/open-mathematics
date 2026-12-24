@@ -29,6 +29,8 @@ def generate(*gens):
 
 
 def group(g):
+    if 5<=g<=7:
+        return generate(10+111*(g-5),-1)
     if g==4:
         return generate(112,260,-1)
     return generate(10,112,-1) if g==3 else generate(10+111*g,260,-1)
@@ -76,10 +78,33 @@ def orbits(H,orders):
     return count
 
 
+def regular(H):
+    # Count masks on which the quotient by H acts freely. A nontrivial
+    # stabilizer in this quotient contains an element of order two or three.
+    groups={generate(*H,u) for u in UNITS}
+    supersets=[a for a in groups if len(a) in (2*len(H),3*len(H))]
+    count=0
+    for pattern in range(1<<len(supersets)):
+        J=H
+        for i,a in enumerate(supersets):
+            if pattern>>i&1:
+                J=generate(*J,*a)
+        count+=(-1)**pattern.bit_count()*prod(invariant(J,260,d) for d in ORDERS)
+    total,r=divmod(count,len(UNITS)//len(H))
+    assert r==0
+    return total
+
+
 @lru_cache(None)
 def inventory(g):
-    assert g in range(5)
+    assert g in range(8)
     H = group(g)
+    if g>=5:
+        assert len(H)==6 and all(invariant(H,260,d)==1 for d in (3,9,37))
+        hi=invariant(H,260,333)
+        low=invariant(H,260,111)
+        assert (hi,low)==(274625 if g==5 else 262145,65)
+        return [g,dimension(H,ORDERS),hi,low,hi,regular(H)]
     if g==4:
         assert len(H)==12 and all(j%37 in (1,36) for j in H)
         assert dimension(H,ORDERS)==56
@@ -100,7 +125,7 @@ def inventory(g):
 
 
 def intervals(g):
-    end,step = inventory(g)[4], (4,4,4,8,16)[g]
+    end,step = inventory(g)[4], (4,4,4,8,16,1024,1024,1024)[g]
     return [(a,min(a+step,end)) for a in range(0,end,step)]
 
 
@@ -135,6 +160,71 @@ def digest(s):
     return sha256(s).hexdigest()
 
 
+RECORDS=Path(__file__).resolve().parents[1]/'evidence'/'mask-lifts.json'
+BOOK_SHA='5d2b10cd384ce43fc76f0dafc4ede057a3f84cf4bdd85aad485c875e0fddc985'
+
+
+EXPECTED=(
+    (192992923,3505599,14,54599254,3142633),
+    (28917076,921920,14,10963052,424152),
+    (28917076,922188,14,11008701,422784),
+    (44029440,2495983,14,46548302,2523193),
+    (7500276,9066,17,3852784,266184),
+    (495700,32246,10,170576,5928),
+    (473200,21352,8,126258,3903),
+    (473200,21657,9,132922,4122)
+)
+
+
+def union_size():
+    # The first four stabilizer requirements have the same pairwise join.
+    H=generate(112,10,260,-1)
+    assert len(H)==36
+    for i in range(4):
+        for j in range(i):
+            assert generate(*group(i),*group(j))==H
+    assert len({group(g) for g in (4,5,6,7)})==4
+    assert orbits(H,ORDERS)==20936
+    assert sum(inventory(g)[-1] for g in range(8))-3*20936==303736083
+    assert sum(len(intervals(g)) for g in range(8))==8550
+
+
+@lru_cache(None)
+def checks():
+    raw=RECORDS.read_bytes()
+    assert digest(raw)==BOOK_SHA
+    data=json.loads(raw)
+    assert set(data)==set(map(str,range(8)))
+    ans={}
+    for g in range(8):
+        rows=data[str(g)]
+        assert all(len(x)==10 and all(type(t) is int and t>=0 for t in x) for x in rows)
+        assert [(x[0],x[1]) for x in rows]==intervals(g)
+        table={(a,b):v for a,b,*v in rows}
+        assert len(table)==len(rows)
+        ans[g]=table
+    return ans
+
+
+def verify(chosen=range(8)):
+    union_size()
+    records=checks()
+    for g in chosen:
+        rows=records[g]
+        count=totals(g,rows)
+        assert count[3]<len(rows)*2**64 and count[4]<len(rows)*2**64
+        assert count[1]==count[0] and tuple([count[0],count[2],*count[5:]])==EXPECTED[g]
+        print('Disagreements',g,'intervals',len(rows),'masks',count[0],
+              'consistent',count[2],'max dimension',count[5],
+              'assignments',count[6],'balanced',count[7],flush=True)
+
+
+def replay(cache):
+    verify()
+    for g in range(8):
+        run(cache,g)
+
+
 def trial(cache,g,todo,name):
     exe = cache.compile(name)
     stamp = digest(exe.read_bytes())
@@ -148,6 +238,7 @@ def trial(cache,g,todo,name):
         a,b=map(int,fields[2:4])
         assert (a,b) not in results
         results[a,b]=common(g,list(map(int,fields[4:])))
+        assert results[a,b]==checks()[g][a,b], (name,g,a,b)
         return a,b
     for a,b in todo:
         f=path(a,b)
@@ -188,7 +279,7 @@ def trial(cache,g,todo,name):
 
 def run(cache,g,example=False):
     todo = intervals(g)
-    if example:todo = [k for k in todo if k[0] in (0,1008 if g==4 else 1000)]
+    if example:todo = [k for k in todo if k[0] in (0,102400 if g>=5 else 1008 if g==4 else 1000)]
     x,y=[trial(cache,g,todo,name)for name in PROGRAMS]
     for key in todo:
         assert x[key]==y[key], (g,key,x[key],y[key])
@@ -199,13 +290,17 @@ def run(cache,g,example=False):
 if __name__=='__main__':
     from replay import Replay
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--group',type=int,choices=range(5),action='append')
+    parser.add_argument('--group',type=int,choices=range(8),action='append')
     parser.add_argument('--sample',action='store_true',help='take two intervals per selected group')
-    parser.add_argument('--cache',type=Path,required=True)
+    parser.add_argument('--cache',type=Path,help='recompute the selected sign searches')
     options = parser.parse_args()
-    chosen = options.group or list(range(5))
+    chosen = options.group or list(range(8))
     assert len(chosen)==len(set(chosen))
-    state = Replay(options.cache)
-    for g in chosen:
-        print('Inventory',inventory(g),flush=True)
-        run(state,g,options.sample)
+    verify(chosen)
+    if options.cache is not None:
+        state = Replay(options.cache)
+        for g in chosen:
+            print('Inventory',inventory(g),flush=True)
+            run(state,g,options.sample)
+    else:
+        assert not options.sample

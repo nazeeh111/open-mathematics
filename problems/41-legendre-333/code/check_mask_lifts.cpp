@@ -508,13 +508,12 @@ static void test(const Bits& v,const int color[],const int sign[]){
     }
     exit(9);
 }
-static void one(Mask a,Mask b,Mask c){
+template<class Color>static void solveColors(Color getColor){
     totals.rows++;
     int color[N]{},sign[N]{};
     vector<int> cells[4];
     for(int j=0;j<N;j++){
-        Mask d=(j%9==0?a:j%3==0?b:c);
-        int k=color[j]=int(((d>>(j%37))&1)+2*((d>>((6*j)%37))&1));
+        int k=color[j]=getColor(j);
         sign[j]=(j<=H||k==0||k==3)?1:-1;
         cells[k].push_back(j);
     }
@@ -554,6 +553,178 @@ static void one(Mask a,Mask b,Mask c){
     require(f<28);
     for(unsigned j=0;j<(1u<<f);j++)test(s.solve(j),color,sign);
 }
+
+static void one(Mask a,Mask b,Mask c){
+    solveColors([=](int j){
+        Mask d=(j%9==0?a:j%3==0?b:c);
+        return int(((d>>(j%37))&1)+2*((d>>((6*j)%37))&1));
+    });
+}
+
+namespace graph {
+static int axis[N];
+static void one(Mask word){
+    solveColors([=](int j){
+        return j?int(((word>>axis[j])&1)+2*((word>>axis[260*j%N])&1)):0;
+    });
+}
+// Even words in F_2[C_37], with the nonprincipal Fourier generator T.
+static constexpr Mask all37=(Mask(1)<<37)-1, unity=all37^1;
+static constexpr Mask sizeMinusOne=(Mask(1)<<36)-1;
+static Mask multiply(Mask x,Mask y){
+    Mask s=0;
+    for(;x;x&=x-1){
+        int j=__builtin_ctzll(x);
+        s^=(y<<j)|(y>>(37-j));
+    }
+    return s&all37;
+}
+static Mask power(Mask x,Mask n){
+    Mask y=unity;
+    for(;n;n>>=1,x=multiply(x,x))if(n&1)y=multiply(x,y);
+    return y;
+}
+static Mask element(int order){
+    require(sizeMinusOne%order==0);
+    for(Mask i=1;i<10000;i++){
+        Mask x=power(2*i+__builtin_parityll(i),sizeMinusOne/order);
+        require(power(x,order)==unity);
+        bool yes=true;
+        for(int p:{3,5,13,37,109})if(order%p==0&&power(x,order/p)==unity)yes=false;
+        if(yes)return x;
+    }
+    abort();
+}
+static Mask omega[N];
+static int dim,least[58],kind;
+static vector<int> group;
+static Mask perm[36][8][256];
+static vector<Mask> upper,lower;
+static Mask fixedBits;
+static Mask bit(int a){return Mask(1)<<a;}
+static Mask mapword(Mask x,int j){
+    Mask r=0;
+    for(int i=0;i<8;i++,x>>=8)r^=perm[j][i][x&255];
+    return r;
+}
+// A Frobenius orbit of H-orbits at nontrivial characters has
+// length f=12 or 36. The trace from degree 36 agrees on this
+// subfield with the trace from degree f (odd relative degree).
+static vector<Mask> layer(const set<int>& roots,int f){
+    require(f==12||f==36);
+    int m=(1<<(f/2))+1;
+    Mask choice=element(m);
+    Mask trace[58]{};
+    for(int i=0;i<dim;i++)for(int r:roots)trace[i]^=omega[r*least[i]%N];
+    for(int i=0;i<dim;i++)require(power(trace[i],Mask(1)<<f)==trace[i]);
+    vector<Mask> values;
+    Mask val=unity;
+    for(int k=0;k<m;k++){
+        Mask z=0;
+        for(int i=0;i<dim;i++)if(__builtin_parityll(val&trace[i]))z|=bit(i);
+        values.push_back(z);
+        val=multiply(val,choice);
+    }
+    require(val==unity);
+    return values;
+}
+static void catalogue(int g){
+    kind=g;
+    int root=10+111*(g-5);
+    require(5<=g&&g<=7);
+    for(int i=1;i<N;i++)if(i==1||i==root||i==root*root%N){
+        group.push_back(i);group.push_back(N-i);
+    }
+    require(group.size()==6);
+    for(int i=0;i<N;i++)absindex[i]=min(i,N-i);
+    fill(axis,axis+N,-1);
+    for(int i=1;i<N;i++)if(axis[i]<0){
+        require(dim<58);least[dim]=i;
+        for(int h:group)axis[i*h%N]=dim;
+        dim++;
+    }
+    set<array<int,58>> perms;
+    for(int t=1;t<N;t++)if(gcd(t,N)==1){
+        array<int,58> a{};
+        for(int j=0;j<dim;j++)a[j]=axis[t*least[j]%N];
+        perms.insert(a);
+    }
+    require(perms.size()==36);
+    int pt=0;
+    for(auto& z:perms){
+        for(int j=0;j<dim;j++)for(int a=1;a<256;a++)
+            if(a>>(j%8)&1)perm[pt][j/8][a]|=bit(z[j]);
+        pt++;
+    }
+    require(mapword(bit(dim)-1,0)==bit(dim)-1);
+    for(int j=0;j<dim;j++)require(mapword(bit(j),0)==bit(j));
+    Mask xi=multiply(all37^2,element(9));
+    require(power(xi,333)==unity&&power(xi,111)!=unity&&power(xi,9)!=unity);
+    omega[0]=unity;
+    for(int j=1;j<N;j++)omega[j]=multiply(omega[j-1],xi);
+    upper={0};lower={0};
+    bool done[N]{};done[0]=true;
+    Mask coeff[58]{};
+    for(int k=1;k<N;k++)if(!done[k]){
+        int order=N/gcd(k,N);
+        if(order<111){
+            done[k]=true;
+            for(int i=0;i<dim;i++)coeff[i]^=omega[k*least[i]%N];
+            continue;
+        }
+        set<int> orbit;
+        for(int u:group)orbit.insert(u*k%N);
+        int f=0;
+        for(int j=k;!done[j];j=j*2%N){
+            for(int x:group)done[x*j%N]=true;
+            f++;
+        }
+        require(orbit.count(260*k%N*int((Mask(1)<<(f/2))%N)%N));
+        vector<Mask> data=layer(orbit,f);
+        auto& entries=order==333?upper:lower;
+        vector<Mask> all;
+        for(Mask a:data)for(Mask b:entries)all.push_back(a^b);
+        entries.swap(all);
+    }
+    for(int i=0;i<dim;i++){
+        require(!coeff[i]||coeff[i]==unity);
+        if(coeff[i])fixedBits|=bit(i);
+    }
+    for(auto row:{&upper,&lower}){
+        sort(row->begin(),row->end());
+        require(adjacent_find(row->begin(),row->end())==row->end());
+    }
+    require(lower.size()==65&&upper.size()==(g==5?274625:262145));
+    cout<<"catalogue "<<kind<<" "<<dim<<" "<<upper.size()<<" "<<lower.size()<<" "<<upper.size()<<endl;
+}
+static void check(Mask w){
+    bitset<N> d,e,s;
+    for(int j=1;j<N;j++){
+        d[j]=w>>axis[j]&1;e[j]=w>>axis[260*j%N]&1;
+    }
+    for(int j=1;j<N;j++)if(d[j])s^=(e<<j)|(e>>(N-j));
+    require(!s[0]&&s.count()==332);
+}
+static void run(int a,int b){
+    require(0<=a&&a<b&&b<=int(upper.size()));
+    auto tm=clock();
+    totals=Stats{};Mask h=0,g=0;
+    for(Mask l:lower)for(int i=b-1;i>=a;i--){
+        Mask w=upper[i]^l^fixedBits;
+        bool yes=true;
+        for(int t=35;t>=1;t--)if(mapword(w,t)<=w){yes=false;break;}
+        if(!yes)continue;
+        if(!(totals.rows%512))check(w);
+        h+=w;g+=w*w;
+        one(w);
+    }
+    auto& z=totals;require(z.rows==z.parity+z.fail+z.accept);
+    cout<<"interval "<<kind<<" "<<a<<" "<<b<<" "<<z.rows<<" "<<z.rows-z.parity<<" "<<z.accept
+        <<" 0 0 0 0 0 "<<h<<" "<<g<<" 0 0 "<<z.accept<<" "<<z.dimension<<" "
+        <<z.signs<<" "<<z.balanced<<" "<<z.hits<<endl;
+    cerr<<"time "<<a<<" "<<b<<" "<<double(clock()-tm)/CLOCKS_PER_SEC<<endl;
+}
+} // namespace graph
 
 static constexpr Mask all37=(Mask(1)<<37)-1;
 static Mask multiply37(Mask x,Mask y){
@@ -633,6 +804,13 @@ static void run(){
 }
 
 int main(int argc,char**argv){
+    if(argc==2&&atoi(argv[1])>=5){
+        exchange37::graph::catalogue(atoi(argv[1]));
+        int a,b;
+        while(cin>>a>>b)exchange37::graph::run(a,b);
+        need(cin.eof());
+        return 0;
+    }
     if(argc==2&&atoi(argv[1])==4){
         exchange37::run();
         return 0;

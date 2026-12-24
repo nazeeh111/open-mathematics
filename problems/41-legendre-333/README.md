@@ -167,10 +167,16 @@ Several conclusions hold even when both groups are trivial.
   attains eight in the length-37 equations. Neither word has a
   nontrivial multiplier. A lift to length 333 is unknown.
 
-- If the disagreement set admits a reflection in any alignment,
-  its [affine multiplier group](paper/disagreement-actions.tex) has
-  order at most 18 and each element has order at most six. This
-  restriction does not require either sign word to admit a reflection.
+- Suppose the disagreement set admits a reflection in any alignment.
+  Center it at the fixed point. The group preserving the disagreement
+  mask and its binary inverse as an unordered pair has **order at
+  most eight** with one possible exception, the full unit group
+  modulo nine times the two signs modulo 37, of order twelve.
+  Two [sign calculations](paper/mask-lifts.tex) agree on
+  [8,550 intervals](evidence/mask-lifts.json) covering 303,736,083
+  distinct mask classes. The conclusion requires no symmetry on
+  either sign word. The [earlier bound](paper/disagreement-actions.tex)
+  on individual elements of the stabilizer is six.
 - The Hamming distance in either orientation and every relative shift
   lies between **8 and 326**. Neither Fourier coefficient vanishes
   at a nonprincipal character. A rational multiple of $\pi$ as the
@@ -350,7 +356,11 @@ the length-45 control pair, proposed a change on a constant triple
 and gave the initial idea for a 333 example with the same sums
 on triples. The paper uses two compensating changes to keep the
 individual sums in the first example and all proper compressions
-in the second.
+in the second. The review of the eight sign searches checked the
+intersection of the first four families, gave the binary product
+proof of the intersection parity and supplied a mask with nine
+balanced lifts that averaging alone misses. The independent
+[sign control](code/mask_control.py) checks all of these lifts.
 The [references and acknowledgments](paper/references.tex) distinguish
 prior mathematical results and searches, including the contributors to
 the original multiplier exclusions.

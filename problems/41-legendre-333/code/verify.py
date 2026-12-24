@@ -331,6 +331,12 @@ def verify():
     disagreement_actions.verify()
     import check_disagreement_four
     check_disagreement_four.verify()
+    import mask_lifts
+    mask_lifts.verify()
+    import mask_receipts
+    mask_receipts.verify()
+    import mask_control
+    mask_control.verify()
     import residue_five
     residue_five.verify()
     import eight_templates

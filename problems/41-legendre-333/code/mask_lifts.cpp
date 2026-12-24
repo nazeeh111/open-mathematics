@@ -74,7 +74,7 @@ struct Summary {
  U patterns=0,gcd=0,counts=0,bad=0,linear=0,assignments=0,balanced=0,solutions=0;
  int free_max=0;
 } ans;
-static bool use37=false;
+static bool directSolve=false;
 static int color[N],theta[N],rep[N];
 static void exact(const Row& v){
     ++ans.assignments;
@@ -159,7 +159,7 @@ static void full(const Poly& D,const Poly& E,U u){
         if(!color[s])flip(v,0);
         // The edge crossing its own reflection has no sign variable.
         flip(v,(s%2)?(N-s)/2:s/2);
-        if((use37?ans.patterns:ans.linear)%10007==0)compare(s,v,z);
+        if((directSolve?ans.patterns:ans.linear)%10007==0)compare(s,v,z);
         if(!r.impose(v,((z+1)/4)&1)){++ans.bad;return;}
     }
     ++ans.linear;
@@ -611,9 +611,139 @@ static void run37(int lo,int hi){
         <<ans.assignments<<" "<<ans.balanced<<" "<<ans.solutions<<endl;
     cerr<<"time "<<lo<<" "<<hi<<" "<<double(clock()-tm)/CLOCKS_PER_SEC<<endl;
 }
+// Three actions with an order-three projection at 37 and an axis
+// reflection carrying the disagreement mask to its inverse.
+namespace graphExchange {
+constexpr int cap=58;
+int dim,orbit[N],powerGroup,op[36],inverseMap;
+vector<int> fibers[cap];
+U table[cap][cap],decode[36][8][256],one,upper,lower,axes;
+vector<U> hiList,loList;
+int first(U x){return __builtin_ctzll(x);}
+U flag(int i){return U(1)<<i;}
+static U permute(U x,int i){
+    U y=0;
+    for(int j=0;j<8;j++,x>>=8)y|=decode[i][j][x&255];
+    return y;
+}
+static void setup(int kind){
+    powerGroup=kind;
+    int t=10+111*(kind-5);
+    need(t*t%N*t%N==1);
+    for(int i=0;i<N;i++){rep[i]=min(i,N-i);orbit[i]=-1;}
+    int units=0;
+    for(int i=1;i<N;i++)if(orbit[i]<0){
+        need(dim<cap);
+        set<int> row;
+        for(int r=0,x=i;r<3;r++,x=x*t%N){
+            row.insert(x);row.insert(N-x);
+        }
+        for(int x:row){need(orbit[x]<0);orbit[x]=dim;fibers[dim].push_back(x);}
+        if(gcd(i,N)==1){need(units<36);op[units++]=i;}
+        if((i%111==0)^(i%9==0)^(i%3==0))upper|=flag(dim);
+        if((i%111==0)^(i%37==0)^(i%3==0)^true)lower|=flag(dim);
+        dim++;
+    }
+    need(dim==(kind==5?58:56)&&units==36);
+    for(int t=0;t<36;t++){
+        if(orbit[op[t]]==orbit[260])inverseMap=t;
+        for(int k=0;k<dim;k++){
+            int j=orbit[op[t]*fibers[k][0]%N];
+            for(int z=0;z<256;z++)if(z>>(k%8)&1)decode[t][k/8][z]|=flag(j);
+        }
+    }
+    need(inverseMap&&op[0]==1);
+    one=flag(dim)-1;axes=one^upper^lower;
+    for(int i=0;i<dim;i++)for(int j=0;j<dim;j++)for(int x:fibers[i]){
+        int v=orbit[(N+fibers[j][0]-x)%N];
+        if(v>=0)table[i][v]^=flag(j);
+    }
+}
+static U product(U x,U y){
+    U v=0;
+    for(;x;x&=x-1){
+        auto t=table[first(x)];
+        for(U s=y;s;s&=s-1)v^=t[first(s)];
+    }
+    return v;
+}
+static vector<U> torus(U id,int f,int count){
+    need(product(id,id)==id&&permute(id,inverseMap)==id);
+    vector<U> values{id};set<U> known{id};
+    U seed=2245;
+    for(int r=0;int(values.size())<count;r++){
+        need(r<dim+256);seed=6364136223846793005ULL*seed+1;
+        U a=product(id,(r<dim?flag(r):seed&one)),g=a;
+        for(int i=1;i<f;i++)g=product(product(g,g),a);
+        if(product(g,permute(g,inverseMap))!=id||known.count(g))continue;
+        const int n=values.size();
+        U mult[8][256]{};
+        for(int i=0;i<dim;i++){
+            U col=product(flag(i),g);
+            for(int j=1;j<256;j++)if(j>>(i&7)&1)mult[i/8][j]^=col;
+        }
+        auto next=[&](U x){
+            U y=0;
+            for(int j=0;j<8;j++,x>>=8)y^=mult[j][x&255];
+            return y;
+        };
+        while(true){
+            int head=int(values.size())-n;
+            if(known.count(next(values[head])))break;
+            for(int j=head;j<head+n;j++){
+                U k=next(values[j]);need(known.insert(k).second);
+                values.push_back(k);
+            }
+            need(int(values.size())<=count);
+        }
+        need(count%int(values.size())==0);
+    }
+    sort(values.begin(),values.end());
+    return values;
+}
+static Poly expand(U x){
+    Poly y{};
+    for(;x;x&=x-1)for(int j:fibers[first(x)])flip(y,j);
+    return y;
+}
+static void block(int a,int b){
+    need(0<=a&&a<b&&b<=int(hiList.size()));
+    auto t=clock();ans=Summary{};
+    U h=0,sq=0;
+    for(int i=a;i<b;i++)for(U f:loList){
+        U d=hiList[i]^f^axes;
+        int j=1;
+        for(;j<36;j++)if(permute(d,j)<=d)break;
+        if(j!=36)continue;
+        U e=permute(d,inverseMap);
+        if(!(ans.patterns%1024))need(product(d,e)==one);
+        h+=d;sq+=d*d;
+        ans.patterns++;
+        full(expand(d),expand(e),d);
+    }
+    need(ans.patterns==ans.counts+ans.bad+ans.linear);
+    cout<<"interval "<<powerGroup<<" "<<a<<" "<<b<<" "<<ans.patterns<<" "<<ans.patterns-ans.counts
+        <<" "<<ans.linear<<" 0 0 0 0 0 "<<h<<" "<<sq<<" 0 0 "<<ans.linear<<" "<<ans.free_max
+        <<" "<<ans.assignments<<" "<<ans.balanced<<" "<<ans.solutions<<endl;
+    cerr<<"time "<<a<<" "<<b<<" "<<double(clock()-t)/CLOCKS_PER_SEC<<endl;
+}
+static void run(int k){
+    need(5<=k&&k<=7);
+    setup(k);hiList=torus(upper,k==5?6:18,k==5?274625:262145);loList=torus(lower,6,65);
+    cout<<"catalogue "<<k<<" "<<dim<<" "<<hiList.size()<<" "<<loList.size()<<" "<<hiList.size()<<endl;
+    int a,b;
+    while(cin>>a>>b)block(a,b);
+    need(cin.eof());
+}
+}
 int main(int argc,char**argv){
+    if(argc==2&&atoi(argv[1])>=5){
+        directSolve=true;
+        graphExchange::run(atoi(argv[1]));
+        return 0;
+    }
     if(argc==2&&atoi(argv[1])==4){
-        use37=true;
+        directSolve=true;
         catalogue37();int a,b;
         while(cin>>a>>b)run37(a,b);
         need(cin.eof());
