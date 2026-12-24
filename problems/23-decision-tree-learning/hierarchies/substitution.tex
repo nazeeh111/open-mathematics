@@ -1,0 +1,1663 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage{microtype}
+\hypersetup{
+ pdftitle={Learning monotone decision trees by disjoint substitution and variable comparisons},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Decision trees under the uniform distribution},
+ pdfkeywords={Proper learning, decision trees, deep formulas, monotone Boolean functions}}
+\setlength{\textwidth}{33pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cc}{\mathcal C}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\ord}{\succeq}
+\newcommand{\terms}{\mathcal P}
+\newcommand{\pairs}{\mathcal E}
+\newcommand{\vol}{\mathcal B}
+\title[Learning by substitution and comparisons]{Learning monotone decision trees by\\disjoint substitution and variable comparisons}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 06E30}
+\keywords{Decision trees, proper learning, membership queries, monotone Boolean functions}
+
+\begin{document}
+
+\begin{abstract}
+We give a deterministic membership-query learner for two classes of
+increasing Boolean functions with an unknown decision tree of at most
+$s$ leaves. The first class allows arbitrary nesting of disjoint
+substitution and tests of a variable that dominates the remaining
+variables. The two branches of a test may use the same variables in
+different ways. We also permit arbitrary increasing gates on $d$ inputs.
+The learner recovers an exact expression and returns an ordinary tree
+of uniform error at most $\eps$ in time
+$2^{O(d)}\poly(n,s,1/\eps)$. The expression is hidden. In particular,
+one may use positive weighted thresholds of unbounded arity and gates
+of logarithmic arity without symmetry assumptions.
+To control the output size we compare the numbers of two-leaf
+subtrees under arbitrary interleavings of input probes.
+A second algorithm finds groups of variables by tracking pairs of
+opposite minimal certificates meeting at a single coordinate.
+It allows an exchange in either certificate, chosen separately for
+each pair. We prove a polynomial bound when each restriction outside
+the first class admits such a group of logarithmic size.
+The hypotheses leave open the general monotone target problem.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Blanc, Lange, Qiao and Tan \cite[Section~4]{BLQTopen} ask whether
+one can properly learn decision trees in polynomial time when the
+target is monotone. We consider the following model. A membership
+query specifies any input to an unknown increasing function
+$f\colon\bits^n\to\bits$ and receives its value. The learner knows
+$n$, an integer $s\ge1$ bounding the number of leaves in some exact
+decision tree for $f$, and an accuracy $0<\eps<1$. A decision tree
+tests a single variable at each internal node and has a bit at each
+leaf. We must write such a tree $T$ satisfying
+\[
+                  \Pr[T(X)\ne f(X)]\le\eps
+        \qquad (X\text{ uniform on }\bits^n).
+\]
+We use the weakly proper convention of \cite{BLQTopen}. The output
+may have more than $s$ leaves and need not be increasing. Time includes
+writing every occurrence in the tree. We take binary logarithms,
+charge for reading the rational accuracy, and can thereafter work with
+$\ceil{\log(2/\eps)}$. Increasing means nondecreasing in each variable.
+
+\subsection{The first class}
+For two input positions write $i\ord j$ if replacing $01$ by $10$
+on the ordered pair $(i,j)$ cannot decrease the value. Say that $i$ is
+\emph{dominant} if $i\ord j$ for every other position $j$.
+The learner must identify a suitable test from incomplete data.
+Its cost also matters, since one test in an expression can stand
+for an entire function of many variables.
+
+\begin{definition}\label{def:class}
+For $d\ge2$ let $\cc_d$ be the least class of increasing Boolean
+functions containing all gates of arity at most $d$ and closed under
+the following operations, renaming variables and adding ignored inputs.
+\begin{enumerate}
+\item \emph{Disjoint substitution.} Substitute a member $J$ into one
+input of a member $g$. The variables of $J$ are disjoint from the
+remaining variables of $g$.
+\item \emph{Dominant test.} A function with a dominant variable belongs
+to the class if both cofactors in that variable do. There is no
+disjointness condition between the two cofactors.
+\end{enumerate}
+An expression records these operations. There is no bound on its depth.
+\end{definition}
+
+\begin{theorem}\label{th:main}
+Given membership access to $f\in\cc_d$ with a tree of at most $s$
+leaves, one can recover an exact expression and the complete lists of
+minimal certificates of both signs in deterministic time
+$2^{O(d)}\poly(n,s)$. In deterministic time
+$2^{O(d)}\poly(n,s,1/\eps)$ one can write an ordinary decision tree
+of error at most $\eps$ and depth at most
+\begin{equation}\label{eq:depth}
+           3\bigl(9\ceil{\log s}+\ceil{\log(2/\eps)}\bigr).
+\end{equation}
+Neither the expression nor $d$ need be supplied.
+\end{theorem}
+
+For example, an increasing weighted threshold with nonnegative
+weights has a dominant position of greatest weight. The cofactors
+are thresholds of the same kind. Thus arbitrary disjoint
+compositions of these thresholds with increasing gates of arity
+$O(\log(2ns/\eps))$ are covered in polynomial time. The two branches
+of a dominant test can even regroup the same variables differently.
+Section~\ref{sec:examples} gives a family for which this extra freedom
+cannot be replaced by using a single read-once formula over the two
+types of gates.
+
+There are two parts to the algorithm. First, we permit tentative
+factorizations. A wrong guess anywhere in a recursive attempt must
+produce a new minimal certificate of the original function. A bound
+on the sum of certificate lengths controls the work even before the
+guesses have been verified. Second, to turn an expression into a tree
+we predict the answers to successive tests. An inexpensive plan has
+few mistakes on every path. We bound the number of mistakes using
+the smallest number of internal nodes with two leaf children in an
+exact tree. That tree may test variables in an arbitrary order and may
+switch between computing different substituted functions. The learner
+never has to find it.
+
+\subsection{The second class}
+A \emph{pivotal pair} consists of minimal certificates of opposite
+signs meeting in just one coordinate $j$. We give a condition on a
+group $A$ of variables that will be queried together. For $j$ outside
+$A$, each member of $A$ absent from both certificates must be able to
+replace some outside member of one of them. The choice of sign can
+depend on the pair and on the absent variable. Section~\ref{sec:pairs}
+gives the precise definition.
+
+\begin{theorem}\label{th:second}
+Suppose every nonconstant restriction of $f$, on its relevant variables,
+either belongs to $\cc_d$ or admits a nonempty group of size at most
+$k$ satisfying the pivotal-pair condition.
+There is a deterministic membership-query learner that writes an
+ordinary tree of error at most $\eps$ in time
+\[
+                      2^{O(k+d)}\poly(n,s,1/\eps).
+\]
+If the group condition holds on every nonconstant restriction, one
+can write an exact tree in time $2^{O(k)}\poly(n,s)$.
+The groupings, $k$ and $d$ need not be supplied.
+\end{theorem}
+
+The counting argument for Theorem~\ref{th:second} allows one
+certificate to occur in many branches. For instance, after making a
+test, the same small positive witness may remain minimal under either
+answer. We bound the number of branches in which an entire pair can
+survive. This leads to a search using only the currently known terms.
+A polynomial leaf bound by itself does not imply either of our
+structural hypotheses.
+
+\subsection{Relation to earlier work}
+Blanc, Lange, Qiao and Tan \cite[Theorem~2]{BLQT} give an
+almost-polynomial algorithm for general targets. In the monotone
+case it uses uniform labeled examples and can return a tree with at
+most $s$ leaves. O'Donnell and Servedio \cite{OS} give a polynomial
+time learner at fixed accuracy with a different output representation.
+Wang \cite[Theorem~1.1]{Wang} obtains a conditional obstruction for
+unrestricted targets. The construction there has no monotonicity
+promise. Appendix~H of \cite{Wang} includes a learner for bounded
+occurrences, and Appendix~V.2 limits a particular way of indexing
+search states by certificates, even for increasing targets.
+
+There is a substantial literature on identifying hidden formulas.
+Bshouty, Hancock, Hellerstein and Karpinski \cite{BHHK} learn
+read-once counting threshold formulas with membership queries.
+Bshouty, Hancock and Hellerstein \cite{BHH} study generalized
+bases with membership and equivalence queries.
+Hancock, Golea and Marchand \cite{HGM} PAC learn nonoverlapping
+networks of weighted thresholds from examples and membership queries.
+Our conclusion uses a separate bound $s$ on an ordinary tree, permits
+overlapping cofactors, and asks for an ordinary tree at output.
+We use the comparison of variables studied in the identification of
+$2$-monotonic functions by Boros et al.\ \cite{BHIK}. Tree-shellability
+\cite{TNY} also relates paths to prime implicants. We will use both
+signs and sometimes charge a pair rather than a single path.
+For rank, weighted depth and composition see Dahiya and Mahajan
+\cite{DM}.
+
+The present work continues two earlier investigations. In
+\cite{Threshold} the hidden formulas use fixed arity and unweighted
+thresholds. In \cite{Orders} the comparisons are imposed on the raw
+variables or used to recover path information. A companion manuscript,
+\emph{Proper learning of monotone decision trees via read-once
+formulas}, handles hidden gates with logarithmically many classes of
+interchangeable inputs. This also covers arbitrary gates of logarithmic
+arity. Both works schedule long chains of tests. That manuscript
+compares decision tree ranks, and its one- and two-coordinate tests
+for enlarging a proposed module motivate Lemma~\ref{le:extend}.
+Here a minimum row suffices in the two-coordinate test. We compare
+counts of two-leaf subtrees and allow dominant tests with overlapping
+cofactors. We include all the arguments needed from this approach.
+
+\section{Minimal certificates and restrictions}\label{sec:terms}
+
+Let $I$ be the current set of coordinates. For $b\in\bits$, the
+\emph{favorable point} for $C\subseteq I$ sets just the positions of
+$C$ to $b$ and all others to $1-b$. We say $C$ forces $b$ if every
+point setting $C$ to $b$ has label $b$. It suffices to test the
+favorable point, by monotonicity. A \emph{term} $(b,C)$ is an
+inclusion-minimal forcing set with its sign. We write $\terms_b(f)$
+for the unsigned sets of sign $b$ and
+$H(f)=|\terms_0(f)|+|\terms_1(f)|$.
+We often omit $f$. In any minimal partial assignment forcing $b$ all
+pins equal $b$, since pins to $1-b$ can be dropped. A positive and a
+negative term must intersect. We abbreviate $C\setminus\{j\}$ to
+$C-j$ and $C\cup\{i\}$ to $C+i$.
+
+\begin{lemma}\label{le:terms}
+If $f$ has an $s$-leaf tree, every restriction $g$ has $H(g)\le s$.
+Given any point of label $b$, one can find a term of sign $b$
+contained in its favorable coordinates in $O(n)$ queries.
+\end{lemma}
+\begin{proof}
+Pinning coordinates and pruning does not increase the number of leaves.
+In an exact tree for $g$, take the leaf reached by each term's
+favorable point. If two terms of the same sign went to the same leaf,
+their intersection's favorable point would also go there. This
+contradicts minimality. Opposite labels require different leaves.
+For the algorithm, greedily try deleting each favorable coordinate
+from the current set, using one query. A failed deletion remains
+impossible after any later deletions. This proves the lemma.
+\end{proof}
+
+For a term $C$, an element $j\in C$ is pivotal on the edge from the
+favorable point to that of $C-j$. For a proposed dominant test $i$
+consider the requirement
+\begin{equation}\label{eq:swap}
+ C-j+i\ \text{forces } b \qquad
+       ((b,C)\text{ a term},\ i\notin C,\ j\in C).
+\end{equation}
+A dominant variable passes, for both signs. For the negative sign
+this follows by contraposition of the comparison.
+Conversely, a failed comparison has a point with $i=0,j=1$ and value
+one which becomes zero on interchanging the two bits.
+Any positive term contained in that point must omit $i$ and use $j$,
+and violates \eqref{eq:swap}. Thus the complete test is exact.
+
+\begin{lemma}[Lifting]\label{le:lift}
+Suppose a restriction fixes $A$ and let $A_b$ be the positions fixed
+to $b$. Each term $R$ of sign $b$ in the restriction lifts to a term
+$C$ of the parent with $C\setminus A=R$ and $C\cap A\subseteq A_b$.
+Conversely, for any parent term $C$, fixing $A$ so that
+$A_b=C\cap A$ gives the term $C\setminus A$ in the restriction.
+\end{lemma}
+\begin{proof}
+Shrink $R\cup A_b$ in the parent. Dropping even one of $R$ would
+contradict its minimality in the cell. In the converse direction,
+the favorable point and all the required single-deletion points are
+precisely the corresponding tests in the parent.
+\end{proof}
+
+During search we maintain a list $K$ of true terms. A candidate
+\emph{respects} $K$ if they are minimal terms of the candidate.
+Checking minimality uses one query at the favorable point and at
+most $n$ deletion queries.
+
+\begin{lemma}[Verification]\label{le:verify}
+Suppose an increasing candidate respects $K$ and we can enumerate
+its distinct terms. In at most $s+1$ term checks we either certify
+equality and obtain the full lists or return a true term outside $K$.
+\end{lemma}
+\begin{proof}
+If a candidate term fails to force its sign in $f$, its favorable
+point is a disagreement. If it has a redundant bit in $f$, the
+deletion point is a disagreement. Shrinking either point in $f$,
+in its actual sign, preserves the disagreement by monotonicity of
+the candidate. The resulting term cannot be in $K$. At most $s$
+different terms pass. If all pass, at each point a candidate term
+certifies its prediction also in $f$.
+\end{proof}
+
+\begin{lemma}[Substitution]\label{le:prodterms}
+Consider an increasing gate on disjoint nonconstant increasing
+functions. To obtain a term of sign $b$, take a term of that sign
+in the gate and form the union of one term of the same sign from
+each selected function. This gives every term exactly once.
+\end{lemma}
+\begin{proof}
+At the favorable point of a minimal certificate, the inputs to the
+gate giving $b$ must form a minimal forcing set. Otherwise one can
+erase a whole selected block. A nonselected block uses no pins, and
+each selected set of pins is minimal within its block. Conversely the
+stated union forces the label. A deletion changes the corresponding
+input to the gate and destroys forcing at the favorable point. The
+selected blocks are recoverable from the union since each selected
+term is nonempty.
+\end{proof}
+
+For explicit lists, products in Lemma~\ref{le:prodterms} have
+polynomial delay. One can stop as soon as the verification lemma
+returns a new term. This avoids generating a long list for an
+incorrect candidate.
+
+\begin{lemma}\label{le:hered}
+The class $\cc_d$ is hereditary under restrictions.
+Consider a nonconstant member on its relevant variables. At the
+outermost operation it can be represented by a gate of arity at most
+$d$, a dominant test, or a substitution of a nonconstant function
+on at least two and fewer than all the variables.
+\end{lemma}
+\begin{proof}
+Apply induction on an expression. Constants propagate through a
+substitution. If a substituted argument becomes irrelevant, discard
+it, and if the remaining outer operation is unary, suppress it.
+A dominant variable stays dominant under restrictions elsewhere.
+If it becomes irrelevant, the residual function is constant, since a
+pivotal edge in any other direction would violate dominance.
+If the test is fixed, use the selected cofactor. Removing ignored
+inputs may be effected by pinning them. Eliminating identities gives
+the last assertion.
+\end{proof}
+
+\section{Finding a possible substitution}\label{sec:groups}
+
+For $S\subseteq I$ call the restriction to $S$ at an exterior assignment
+$y$ the \emph{section} $f_y$. It is \emph{active} if its two extreme
+values differ. We call $M$ a \emph{module} if all active sections on
+$M$ are identical. For a nonconstant function on its relevant
+variables this is exactly the condition for a disjoint substitution
+on $M$. Indeed an increasing unary map is the identity or a constant.
+In the other direction choose the common active section as inner
+function and two comparable inputs where it takes the two different
+values. Using them to represent a bit gives an increasing outer
+function. Call a module \emph{proper} here when its size is between
+two and $|I|-1$.
+
+If $M\supseteq S$ is a module and the $S$-sections at $x,y$ are
+both active, the two exterior assignments on $I\setminus M$ expose
+the same function of $M$. Consequently, replacing in $x$ just the
+coordinates of $M\setminus S$ by their values in $y$ gives the
+$S$-section at $y$.
+
+\begin{lemma}[Forced enlargement]\label{le:extend}
+Given two active $S$-sections and an input $u$ on which they disagree,
+one can find, using $O(n^2)$ queries, a coordinate outside $S$ in
+every module containing $S$.
+\end{lemma}
+\begin{proof}
+Fix one exterior as the reference $x$ and move the second exterior
+$y$ toward it. Try changing one differing bit of $y$. If the new
+section is active and agrees with the reference at $u$, return this
+bit. Indeed, changing a bit outside a containing module cannot change
+one active section into a different active section. If the section
+is active and still disagrees, make the move and repeat. Each move
+reduces the distance.
+
+Suppose no move preserves activity. The set $R$ of remaining changes
+from zero to one consists of moves giving constant one. The set $D$
+of moves from one to zero gives constant zero. This follows from
+monotonicity. For any module $M\supseteq S$, making exactly the
+remaining moves in $M$ gives the active reference section.
+There must be such a move since the sections differ. There must
+also be one of each kind, since any nonempty set of changes in
+a single direction already gives a constant after the first move.
+
+For $i\in R$ let $D_i$ contain those $j\in D$ for which making the
+two moves $i,j$ gives constant one. Test this at the lower corner.
+For every such $M$,
+\[
+  i\in M\ \Longrightarrow\ D_i\subseteq D\cap M,\qquad
+  i\notin M\ \Longrightarrow\ D\cap M\subseteq D_i.
+\]
+For the first implication take $j\notin M$. Its move alone makes
+the whole $M$-section constant zero. Otherwise that section would
+still give the original active section on $S$. Moving $i$ in $M$
+cannot change the zero. For the second implication the move at $i$
+alone makes the $M$-section constant one.
+
+Choose a row of minimum cardinality, say $D_i$. For each $M$
+with $i\notin M$, comparison with a row in $R\cap M$ now gives
+$D_i=D\cap M$. Thus if $D_i$ is nonempty, any element of it
+works simultaneously for all $M$. If $D_i$ is empty, $i$ itself
+works. At most $n$ rounds examine at most $n$ moves apiece, and the
+last matrix has at most $n^2$ entries.
+\end{proof}
+
+\subsection{Testing a split}
+Assume the terms in $K$ together cover $I$. Every $i\in I$ has a
+known pivotal edge, from a term containing it.
+Starting with a pair $S=\{i,j\}$, keep that edge for $i$ fixed.
+For each current $S$ let $g$ be the section at the reference exterior
+of this edge. Write $v_a$ for the interior on this edge with $i=a$.
+Then $g(v_a)=a$. Let $h$ be the restriction on $(I\setminus S)\cup
+\{i\}$ obtained by fixing $S-i$ according to the edge. In this
+second problem $i$ represents the output of $g$.
+
+For each $(b,C)\in K$ put $A=C\cap S$ and $E=C\setminus S$.
+The table specifies which projected sets must be minimal terms
+of sign $b$.
+\begin{center}
+\begin{tabular}{c|cc}
+ & in $g$ & in $h$\\ \hline
+$A\ne\varnothing$ & $A$ & $E+i$\\
+$A=\varnothing$ & no constraint & $E$
+\end{tabular}
+\end{center}
+Use the tests from Section~\ref{sec:terms}. The circumstances of a
+failed test are useful even though we do not know any actual module.
+
+\begin{lemma}\label{le:project}
+Any failure of the table of requirements supplies an active
+$S$-section and an input on which it disagrees with $g$.
+When all requirements pass, substituting $g$ for $i$ in $h$ respects
+$K$. Moreover, a fresh term in either projected problem lifts to a
+fresh parent term.
+\end{lemma}
+\begin{proof}
+Write $F_E$ for the $S$-section with the exterior favorable precisely
+on $E$, using sign $b$. If $A$ is nonempty, it is minimal in $F_E$,
+and $F_E$ is active. A failed inner check therefore gives the desired
+disagreement on the favorable point for $A$ or for a deletion of $A$.
+
+Assume the inner check passed and $A\ne\varnothing$. If $E+i$
+does not force $b$ in $h$, then $F_E(v_b)\ne b$. If $i$ is redundant,
+then $F_E(v_{1-b})=b$. Either supplies the desired input.
+If deleting $k\in E$ still forces $b$ in $h$, then $F_{E-k}$ gives
+$b$ at $v_b$ and $1-b$ at the favorable point for $A$ by minimality
+of $C$. Thus it is active and differs from $g$ at the latter point.
+
+If $A$ is empty, $E$ already forces $b$ in $h$. For a redundant
+$k\in E$, the section $F_{E-k}$ gives $b$ at $v_{1-b}$ and $1-b$ at
+the fully adverse point on $S$. Again it is active and differs from
+$g$, here at $v_{1-b}$.
+
+When the checks pass, respecting $K$ follows from
+Lemma~\ref{le:prodterms}. For freshness, lift by Lemma~\ref{le:lift}.
+A new term of $g$ could only come from a known parent term with
+that same inner projection, a contradiction. For a new term $R$ of
+$h$, a known lift would project in the table to $R$ or, if the lift
+uses $S$ but omits $i$, to $R+i$. The latter is impossible by the
+minimality of the tested outer projection. The former contradicts
+freshness.
+\end{proof}
+
+We try each pair of variables as seed. When a test fails use
+Lemma~\ref{le:extend} to enlarge the set. Stop at a passing proper
+split or abandon this seed when $S=I$. A passing split need not be
+a module. If no seed succeeds then there is no proper module, since
+a seed inside a proper module could never have escaped it.
+
+\section{Exact recovery}\label{sec:recover}
+
+Fix a trial value of $d$. At each task we have a restriction $g$ of
+the original target on a set $I$ and a list $K$ of true terms of $g$.
+The list is empty at the very first root call. A recursive attempt
+can return an exact expression with both complete lists, or a fresh
+term, or a report that the current structural budget does not suffice.
+A fresh term travels all the way up, with a lift across each recursion
+edge. We add it to the list at the root and restart only there.
+An insufficiency report aborts the trial. We describe one attempt.
+
+\subsection{Constants, singleton terms and unused coordinates}
+Check both endpoints and handle constants directly. When all known
+terms are singletons, try the disjunction of the known positive
+singletons if there are any. If there are only negative ones, try
+their conjunction, and for an empty list try zero. Opposite
+singletons can coexist only at the same coordinate. Each proposed
+function therefore respects the known terms. Use Lemma~\ref{le:verify}.
+The disjunction or conjunction can be expressed as successive
+dominant tests.
+
+If some coordinates are missing from the union $R$ of the terms,
+provisionally fix all of $I\setminus R$ to zero. Every term in $K$
+still forces its label. If it loses minimality, shrink it in the
+restriction and lift. The result must be new. Indeed, it intersects
+$R$ in a proper subset of a known term, and every known term lies
+entirely in $R$. If all remain minimal, recurse on the restriction
+with $K$. Any failure by a fresh term lifts freshly, also because all
+known terms are contained in $R$. On success, extend the returned
+function by ignoring the omitted variables and use
+Lemma~\ref{le:verify}. After this step, any task that continues
+has all its variables relevant.
+
+\subsection{Substitution and tests}
+Try Section~\ref{sec:groups}. Upon finding a passing proper split,
+recurse on its two genuine restrictions using the projected lists,
+without duplicates. A fresh term lifts by Lemma~\ref{le:project}.
+On two successes substitute the expressions and use
+Lemma~\ref{le:verify}, generating terms by Lemma~\ref{le:prodterms}.
+This last check is needed because the split was provisional.
+
+If there is no proper split, test \eqref{eq:swap} just on $K$ for
+each variable. If none passes, then there is no dominant variable.
+When $|I|\le d$ use the full table to recover the gate and its lists.
+For $|I|>d$, report insufficiency. This cannot occur on $\cc_d$ by
+Lemma~\ref{le:hered}. If some variable $i$ passes, choose any one of
+them. Send $(b,C)\in K$ to just one child according to the rule
+\[
+ \begin{cases}
+   (b,C-i)\ \text{ to }i=b,& i\in C,\\
+   (b,C)\ \text{ to }i=1-b,& i\notin C.
+ \end{cases}
+\]
+They are genuine by Lemma~\ref{le:lift}.
+
+\begin{lemma}\label{le:test}
+A new child term lifts freshly in this last recursion. If both
+cofactors are recovered exactly then one can either certify the
+chosen dominant test or return a fresh parent term.
+\end{lemma}
+\begin{proof}
+For sign $b$, a new term $R$ at $i=1-b$ lifts unchanged, so a known
+lift would have been sent to that child. At $i=b$ the lift is
+$R+i$ or $R$. A known lift $R+i$ would have projected to $R$.
+If the lift is $R$ and known, then $R$ is nonempty since the parent
+is nonconstant. By the preliminary test, replacing any member
+of $R$ by $i$ still forces $b$. After fixing $i=b$ this contradicts
+minimality of $R$ in the child.
+
+With both child lists complete, add the pin $i$ to terms of its
+assigned sign, take the union of the lists and delete nonminimal
+sets within each sign. All sets before minimization force their
+labels, and every parent term occurs by Lemma~\ref{le:lift}. They
+give the complete parent lists. Now \eqref{eq:swap} tests actual
+dominance. Any violating term must be new. If the test succeeds
+we have the required expression, even if its two branches use many
+of the same variables.
+\end{proof}
+
+\begin{proposition}\label{pr:work}
+The procedure recovers the expression and lists within the first
+time bound of Theorem~\ref{th:main}.
+\end{proposition}
+\begin{proof}
+Every recursive oracle pins coordinates, even in a provisional outer problem,
+where only the representative of the group remains free inside it. Each evaluation uses one original query. Correctness and progress follow by induction from the
+preceding checks.
+
+To count work in one attempt, set
+\[
+              m(K)=\sum_{(b,C)\in K}\max(0,|C|-1).
+\]
+The sum of the children's measures never exceeds the parent's
+measure. In a substitution, a term meeting the inner group pays
+$(|A|-1)+|E|=|C|-1$. In a test, only one child receives a given
+term. Omission keeps the measure unchanged. Duplicates can only
+reduce it. The zero-measure tasks do not recurse. Since the root
+measure is at most $ns$, a level has at most $ns$ recursing tasks
+and at most $2ns$ children. Each edge strictly decreases the number
+of coordinates. This calculation applies to wrong guesses and
+failed trials.
+
+Each task uses $2^{O(d)}\poly(n,s)$ time outside its children by
+the seed search, table check and term bounds. In particular it does
+not enumerate the whole term list of a false composition. We use
+pointers to the two child expressions. There are at most $s$ fresh
+terms returned to the root. Starting at $d=2$, increase the trial
+value only on an insufficiency report. All known root terms remain
+valid. Lemma~\ref{le:hered} ensures success by the promised value.
+\end{proof}
+
+\begin{remark}
+A failed structural test gives an actual restriction on more than $d$ essential variables
+with neither a proper module nor a dominant input. This uses both
+the forced enlargement and the completeness of the swap obstruction
+on the known list in the direction of rejection.
+\end{remark}
+
+\section{Measuring the cost of a test}\label{sec:measure}
+
+Call an internal node with two leaf children a \emph{cherry}.
+Write $V(F)$ for the minimum number of cherries in an exact
+decision tree computing $F$. It is zero for constants and positive
+otherwise. A tree of $s$ leaves gives $2V(F)\le s$.
+We can prune fixed or irrelevant tests. Restriction never increases
+$V$, since pruning that creates a cherry replaces a subtree
+containing at least one. For any test $i$ write $F_a$ temporarily
+for its two cofactors. Joining exact trees yields
+\begin{equation}\label{eq:V}
+ V(F)\le\max\{1,V(F_0)+V(F_1)\}.
+\end{equation}
+For a nonconstant function the minimum over relevant $i$ in
+\eqref{eq:V} is attained with equality, by considering an optimal
+first test.
+
+A nonconstant function has $V=1$ exactly when it has a tree with
+only one continuing branch until a final literal. Call this a
+\emph{chain}. To recognize one, repeatedly look for a variable with
+a constant cofactor. Continue on the other cofactor until a literal
+or failure. If the function was a chain, any such choice works by
+restriction. All the functions to be recognized are increasing,
+so we use the two extreme points to detect constancy. In a chain
+on its relevant variables, at least one assignment to every
+nonfinal test ends the computation immediately.
+
+\subsection{Two directional costs}
+For each $b\in\bits$, put $U_b(c)=\one\{c=b\}$ for constants.
+For nonconstant $F$ let
+\begin{equation}\label{eq:U}
+ U_b(F)=\min\left\{2V(F),\
+     \min_{i\ {\rm relevant}}
+     \bigl(U_b(F_{i=0})+U_b(F_{i=1})\bigr)\right\}.
+\end{equation}
+This is a tree cost allowing an early stop for $2V$ units.
+Each of the three minima may be achieved by a different tree.
+
+\begin{lemma}\label{le:U}
+For nonconstant $F$,
+\[
+                 V(F)\le U_b(F)\le 2V(F).
+\]
+The costs $U_b$ do not increase on restriction. Moreover $U_b(F)=1$
+if and only if the fiber $F^{-1}(b)$ is a subcube.
+\end{lemma}
+\begin{proof}
+For the lower bound use induction and \eqref{eq:V} whenever a
+nonconstant cofactor remains. If both are constant and distinct,
+the sum in \eqref{eq:U} is one. For restriction, prune a minimizing
+tree with early stops. A stopped nonconstant instance that becomes
+constant can be replaced for at most one unit. Otherwise the cost
+of stopping cannot grow, by monotonicity of $V$ under restriction.
+An irrelevant test may be removed by keeping either child.
+
+If the fiber is a subcube, test its pins, stopping with the other
+label at a failure. Only one path contributes. Conversely, a cost of
+one requires a split with a zero-cost child, necessarily constant
+$1-b$. The other child is constant $b$ or has a subcube as its
+$b$-fiber by induction. Adding the tested pin proves the assertion.
+\end{proof}
+
+\subsection{An integer bound}
+Our strategies predict the answer to each raw variable test before
+making it. The cost on a path is the number of wrong predictions.
+Fix a common horizon $L$. A strategy must return the exact answer
+if it stops before $L$ raw tests, and may stop without an answer at
+$L$. A fee $K$ certifies an upper bound on all prefix costs through
+that horizon. It is permissible to use a larger horizon when
+constructing such a strategy. We suppress repeated tests on each
+path, reusing the earlier answers without charging them again.
+
+Define
+\begin{equation}\label{eq:bank}
+             \vol(F)= V(F)^7 U_0(F)U_1(F).
+\end{equation}
+For $V(F)\ge1$ the bounds are
+$V(F)^9\le\vol(F)\le4V(F)^9$. We will construct a strategy with
+\begin{equation}\label{eq:inv}
+ \begin{array}{ll}
+ K(F)=0 &\text{for constants},\\
+ K(F)=1 &\text{for chains},\\
+ 2^{K(F)+6}\le\vol(F)&\text{if }V(F)\ge2.
+ \end{array}
+\end{equation}
+Only the fees and decisions are computed. Neither $V$ nor $U_b$ is
+queried. We record three useful consequences.
+\begin{enumerate}
+\item If $V(F)\ge2$, then $2^{2+6}\le\vol(F)$. Any fee of at most
+two therefore fits.
+\item If $G$ is a restriction of $F$, then $\vol(G)\le\vol(F)$.
+If $0<2V(G)\le V(F)$, then $2\vol(G)\le\vol(F)$.
+\item If $G$ is a restriction of $F$ and for some $b$ we have
+\begin{equation}\label{eq:step}
+         U_b(G)\le V(F),\qquad 2V(G)\le U_b(F),
+\end{equation}
+then $2\vol(G)\le\vol(F)$.
+Indeed, assign six powers of $V(G)$ to six of $V(F)$, use
+\eqref{eq:step} on $2V(G)U_b(G)$, and restrict the remaining factor
+$U_{1-b}$.
+\end{enumerate}
+Multiplication of $\vol$ by two pays for one more mistake in
+\eqref{eq:inv}.
+
+For a chain, predict continuation until the final bit. This costs
+at most one. If one fiber is a subcube, predict all its pins instead
+and stop at the first failure. In this case the prescribed fiber is
+free of charge. An increasing nonconstant function with a subcube
+fiber is a conjunction or disjunction of its relevant variables,
+since all pins have the fiber's sign. Both fibers can be subcubes
+only for a literal. For a literal we may freely choose which answer
+to predict at each use.
+
+\section{A dominant block}\label{sec:dominant}
+
+After substituting disjoint functions into input positions, a
+dominant test may cost many raw probes. Let $J$ be the nonconstant
+function occupying its slot. Write $x$ for the variables of $J$ and
+$z$ for all remaining variables. The problem is
+\[
+                 F(x,z)=Q_{J(x)}(z).
+\]
+The two increasing functions $Q_0\le Q_1$ can depend on overlapping
+subsets of $z$. The formal bit selecting between them dominates
+\emph{each raw side bit}. Indeed, changing a raw bit changes at
+most one input position of the original test, and only in the same
+direction. This gives
+\begin{equation}\label{eq:cross}
+ Q_b(z)=1-b\quad\Longrightarrow\quad Q_{1-b}(z')=1-b
+               \quad\text{if }d_H(z,z')\le1,
+\end{equation}
+where $d_H$ is Hamming distance. The implication includes its dual
+by interchanging the words. It persists on further restrictions.
+If $Q_0=Q_1$ the common function must be constant, as otherwise
+a pivotal edge violates \eqref{eq:cross}. Below we take $F$
+nonconstant. Thus $J$ occurs as a restriction, and both $Q_b$ do
+as well.
+
+\begin{lemma}[Product bound]\label{le:dominant}
+With $J$ nonconstant in the above setting,
+\[
+            V(F)\ge V(J)\max\{1,V(Q_0)+V(Q_1)\}.
+\]
+\end{lemma}
+\begin{proof}
+The first alternative is restriction. We prove the bound with the
+sum by induction on the number of free bits. Consider the first
+test in a minimizing raw tree. We can assume the variable is
+relevant. If it is in $J$ and some residual of $J$ is nonconstant,
+apply induction on the nonconstant residuals, ignoring any constant
+one. The same side functions remain, and the sum of residual
+$V$'s for $J$ is at least $V(J)$ by \eqref{eq:V}. If both residuals
+are constant, $J$ is a literal and the two subtrees compute $Q_0,Q_1$
+in some order.
+
+Suppose the first test is a side bit $j$. If a nonconstant $Q_b$
+has two constant cofactors in $j$, it is that literal.
+Then \eqref{eq:cross} gives $Q_{1-b}\equiv 1-b$ by changing $j$
+as needed. The sum in the claim is one, already treated. Otherwise
+the sum of the two residual $V$'s covers $V(Q_b)$ for each $b$.
+In either branch of the raw test, induction gives $V(J)$ times
+the corresponding sum over $b$. For a constant branch this sum
+vanishes. Adding proves the result.
+\end{proof}
+
+\begin{lemma}[Directional bound]\label{le:dominant2}
+Let $J$ be nonconstant and suppose its $b$-fiber is not a subcube.
+If $Q_b$ is nonconstant, then
+\[
+                V(F)\ge U_b(Q_b),\qquad U_b(F)\ge2V(Q_b).
+\]
+\end{lemma}
+\begin{proof}
+Put $Q=Q_b$. Use induction on the number of free variables. For
+either inequality examine the split of a minimizing tree for its
+left side. For $U_b$ the early stop $2V(F)$ suffices by restriction.
+The function $F$ depends on both sets of variables, so there is
+no first-test literal exception for $F$.
+
+For a probe in $J$, if both outcomes still permit $J=b$, both
+residuals retain $Q$ as a restriction and contribute at least $V(Q)$
+each, enough for both comparisons. If only one outcome permits $b$,
+its residual $b$-fiber still fails to be a subcube. Otherwise the
+original fiber would be that subcube with one extra pin. Induction
+on that branch suffices.
+
+For a probe in the side, write $Q^a$ and $F^a$ for the cofactors.
+For every nonconstant $Q^a$, induction gives both inequalities for
+that branch. If $Q^a$ is constant $b$, there is a point on the
+other side of the probe where $Q=1-b$. Moving across this edge,
+\eqref{eq:cross} gives $Q_{1-b}=1-b$ at a point on side $a$.
+Hence $F^a$ is nonconstant and $V(F^a)\ge1=U_b(Q^a)$.
+A constant $Q^a=1-b$ needs zero. Summing proves the first bound
+by \eqref{eq:U}. A split irrelevant in $Q$ only duplicates its cost.
+
+For the second bound the nonconstant $Q^a$ suffice by \eqref{eq:V}
+unless $Q$ is a literal in the tested bit. Then $Q_{1-b}$ is
+constant $1-b$ as before. The cofactor on which $Q=b$ leaves
+exactly $J$, with $U_b(J)\ge2$ by Lemma~\ref{le:U}, while
+$V(Q)=1$.
+\end{proof}
+
+\begin{proposition}\label{pr:leader}
+Given certified strategies as in \eqref{eq:inv} for $J,Q_0,Q_1$,
+and the ability to recognize constants and chains, one can compute
+a strategy meeting \eqref{eq:inv} for $F$ in polynomial additional
+time. A branch need not be evaluated when its output is already
+determined.
+\end{proposition}
+\begin{proof}
+Handle chains directly, so $V(F)\ge2$. First let $J$ be a literal.
+Predict the branch of higher computed fee. This minimizes the maximum
+of the fees with one unit added to the unpredicted branch. For
+analysis, we could instead have predicted the branch of larger $V$.
+The predicted branch fits by restriction. The other has $V$ at
+most half of $V(F)$ by Lemma~\ref{le:dominant}, so even one added
+unit fits by Section~\ref{sec:measure}. Here and below any continuation
+of fee at most one can absorb an added unit using the bound of two
+at the parent.
+
+If $J$ is a nonliteral chain, make a subcube fiber free if there
+is one. On an answer $b$ of positive cost the fiber is not a subcube.
+A nonconstant continuation $Q_b$ satisfies \eqref{eq:step} by
+Lemma~\ref{le:dominant2}, paying the unit. A free transition
+uses only restriction.
+
+For $V(J)\ge2$ and $V(Q_0)+V(Q_1)\ge2$, evaluate $J$ first.
+On an answer $b$ with $V(Q_b)\ge2$, the fee is at most
+$K(J)+K(Q_b)$. By the product bound,
+\[
+ 2^{K(J)+K(Q_b)+12}\le\vol(J)\vol(Q_b)
+       \le 16 \bigl(V(J)V(Q_b)\bigr)^9 \le 16\vol(F).
+\]
+This leaves two spare units. When $V(Q_b)\le1$ use
+$2V(J)\le V(F)$, which pays for the continuation.
+
+Finally, if the side sum is less than two, either $F=J$ or exactly
+one side is a chain and the other is constant. The latter case is
+a conjunction or a disjunction of $J$ with that chain. Interchange
+the two factors. The chain now leads, and the earlier chain rules
+apply since both inputs of AND or OR are dominant. Recognizing this
+case requires only the tests for constants and chains. In every
+case we combine the certified fees by taking a maximum over answers.
+\end{proof}
+
+\section{Small gates with long input chains}\label{sec:small}
+
+Consider
+\[
+                 F=g(f_1,\ldots,f_m),\qquad m\le d,
+\]
+with nonconstant increasing functions on disjoint sets of variables.
+Assume all positions of the gate are relevant, and that
+\eqref{eq:inv} holds for each input plan. In particular each $f_i$
+is a restriction of $F$, since some settings of the other positions
+expose it. We refer to input positions of $g$ as \emph{slots} and to
+their underlying variables as raw bits. Set $v=V(F)$, $v_i=V(f_i)$.
+A slot is cheap if $v_i=1$ and expensive otherwise. These alternatives
+are recognized by the chain test. We treat a constant or a chain
+$F$ directly, so assume $v\ge2$.
+
+\subsection{The planner}
+An allowed step is either the next raw probe in a fixed chain order
+of a cheap slot or a request for the value of a previously unqueried
+expensive slot. For a raw probe we can choose a prediction, paying
+one if it is wrong. A request at an expensive slot $i$ costs
+$K_i=K(f_i)$ on either answer. The entire plan may interleave
+unfinished chains. Stop on determining the logical value, detectable
+by evaluating $g$ with all unresolved slots set to zero and to one.
+Allow an unanswered stop after $L$ steps.
+
+Minimize the maximum total cost by dynamic programming. For each
+possible next action, including the choice of prediction, take the
+maximum of the cost plus the optimal continuation over the two
+answers. Minimize over the actions. The recurrence is exact by
+induction on the remaining number of steps. A state records that
+number and, at each slot, a known value or an unresolved status.
+For each unfinished chain also record its current prefix length.
+There is just one continuing word of each such length. The sum of
+the recorded lengths is at most $L$. The number of states is at most
+\begin{equation}\label{eq:states}
+               (L+1)3^m\binom{L+m}{m}.
+\end{equation}
+This follows by allowing a length at every slot and using a slack
+variable. In particular a long chain does not give a separate
+factor of $n$ at each slot.
+
+We use one untruncated strategy as a witness for the minimum. Its
+construction may use a hidden comparator, while the dynamic program
+itself uses just the recovered data.
+
+\begin{lemma}[Path prices]\label{le:price}
+There is a finite exact plan with the specified steps such that, on
+every path, if $E$ is the set of expensive requests, $t$ the number
+of wrong predictions on cheap probes and $P=\prod_{i\in E}v_i$, then
+\begin{equation}\label{eq:price}
+                      P\le v,\qquad 2^tP\le 2v.
+\end{equation}
+The same statement holds for any nonconstant restriction of the
+logical gate, with unused slots removed.
+\end{lemma}
+\begin{proof}
+Start with an exact raw tree having $v$ cherries. Maintain a
+subtree, possibly pruned under further pins, which computes the
+remaining gate on the as yet unresolved blocks. On an expensive
+block, some of its raw coordinates may already be pinned in this
+simulation. Both logical values are still attainable until its
+request. Each unfinished cheap block is represented by the remaining
+chain up to a permutation of interchangeable bits. Drop irrelevant
+blocks by any consistent pins. They cannot reappear after other
+positions have been fixed. In particular we stop when the logical
+answer is determined. Pinning and pruning cannot increase the
+number of cherries.
+
+Suppose the current subtree has $c$ cherries. If it probes an
+expensive block whose current function has $w$ cherries at optimum,
+write $c_a$ for the child subtree counts and $w_a$ for the residual
+block optima. Consider first the $a$ with $w_a>0$, if any.
+Each corresponding subtree is nonconstant, because the slot
+matters and the other slots remain independently attainable.
+By \eqref{eq:V} we have $\sum_a w_a\ge w$.
+Also $\sum_a c_a\le c$. We can therefore simulate an answer with
+\[
+                         w_a>0,\qquad c_a/c\le w_a/w .
+\]
+No logical request is made. This step collects the decrease in
+the block's logarithmic cost. When neither residual is nonconstant
+the current block is a literal, of cost $w=1$. Request its value,
+follow the corresponding branch and keep future answers in that
+block consistent with it. The previous decreases on this block
+already paid $\log v_i$ in full. This argument permits arbitrary
+interleavings of the raw probes of different expensive blocks.
+
+Consider a raw probe in a cheap block. If it has a constant cofactor
+in the current chain, we may ask the next canonical bit instead.
+Indeed two distinct bits with constant cofactors in a nonconstant
+increasing function have the same forcing value by compatibility.
+They are interchangeable, since either bit at that value forces the
+answer. A literal needs no relabeling. Predict a branch with the
+larger number of subtree cherries, favoring the nonconstant branch
+if there is one. A wrong answer at least halves $c$ unless we stop.
+Only a final wrong answer may be unpaid.
+
+If neither cofactor of the probed chain bit is constant, both
+subtrees are nonconstant and we may simulate the smaller one,
+halving $c$. Read the actual remaining chain in its canonical order
+with at most one mistake. Either resulting value can be represented
+in the chosen simulated branch. Fix the remaining simulated bits of
+the block accordingly. The function on all other slots agrees with
+the one we must now compute. The simulated pin concerns only the
+comparison tree and imposes no condition on the actual chain input.
+
+All moves advance in a finite comparator or complete a chain.
+Multiply the decrease ratios up to the last nonconstant subtree,
+which has at least one cherry. Every requested expensive slot has
+contributed its full factor, and any unfinished or discarded
+expensive slot has contributed a factor at least one. All but at
+most one cheap mistake have contributed a factor of two. Thus
+$2^{\max(0,t-1)}P\le v$, as required.
+\end{proof}
+
+\subsection{A large child}
+Call a child $J=f_i$ large if $V(J)>v/2$. On each assignment
+to all other raw bits, the remaining function of its block is $J$
+or a constant. Write $D$ for the set of side assignments on which
+it is $J$. This set is nonempty. Its \emph{hull} is the smallest
+subcube containing it, obtained by fixing all common coordinates.
+
+\begin{lemma}\label{le:hull}
+Let $J$ be a nonconstant child. If $D$ is not a subcube, then
+$2\vol(J)\le\vol(F)$.
+\end{lemma}
+\begin{proof}
+Fix a word $z$ of the hull outside $D$ and let $1-b$ be the constant
+on that section. We show
+\[
+                  V(F)\ge U_b(J),\qquad U_b(F)\ge2V(J).
+\]
+The desired result follows by \eqref{eq:step} since $J$ is a
+restriction. Only the copies of $J$ on $D$ and the opposite constant
+at $z$ are needed. We allow all other sections to be arbitrary.
+
+Induct on the total number of free bits and examine a first test
+for each minimum. The early stop for $U_b$ suffices by restriction.
+A side probe with both answers realized in $D$ leaves a copy of
+$J$ in each branch. Both sums are then at least $2V(J)$. If only
+one answer is realized, $z$ has that answer, so we can apply induction
+in its branch with the pinned coordinate removed.
+
+For a probe inside $J$, every nonconstant cofactor $J_a$ gives
+both comparisons by induction. A constant $J_a=b$ still leaves a
+nonconstant overall function because of $z$, contributing at least
+$1=U_b(J_a)$ to the first sum. A constant $J_a=1-b$ needs zero.
+This proves the first comparison by \eqref{eq:U}. For the second
+comparison, sum over the nonconstant cofactors using \eqref{eq:V}.
+The only remaining case is a literal $J$. The branch making $J=b$
+has a $b$-fiber containing $D$ and excluding $z$, and hence that
+fiber cannot be a subcube. Even with unused residual block bits,
+the fiber contains all their completions over $D$ and none over $z$.
+By Lemma~\ref{le:U} this branch alone contributes at least two.
+\end{proof}
+
+\begin{lemma}\label{le:large}
+There is at most one large child. Its enabling set $D$ depends only
+on the cheap slots. If $D$ is a subcube, its pins consist of complete
+cheap chains, each required at a sign with a subcube fiber.
+\end{lemma}
+\begin{proof}
+Fix the cheap outputs. Suppose the residual logical function
+depends on the large child $J$ and is different from the projection
+to $J$. Then the indicator that the slot for $J$ is pivotal is
+nonconstant in the remaining expensive slots. Indeed, an identically
+one indicator would give the projection. An edge where it changes
+exposes an AND or OR of $J$ with a second expensive block $B$ by
+monotonicity. Lemma~\ref{le:dominant} applied to that operation gives
+$v\ge V(J)V(B)\ge2V(J)$, impossible. This proves the dependence
+assertion.
+
+If $J,B$ were both large, choose separate assignments of the cheap
+raw bits exposing just $J$ and just $B$. In a tree of $v$ cherries
+follow a path retaining both contexts. A probe in $J$ preserves a
+copy of $B$ in both branches, already requiring more than $v$
+cherries. The same argument applies to a probe in $B$. A probe
+separating the two cheap assignments preserves different large
+children in its two branches, also impossible. For every other probe
+give the common prescribed value if there is one and an arbitrary
+value otherwise. Both contexts cannot survive to a leaf. This proves
+uniqueness.
+
+Finally the image of a raw subcube under disjoint functions is a
+product of nonempty subsets of $\bits$, hence a subcube on the
+logical slots. The inverse image of the enabling set at that level
+is precisely $D$. Each prescribed slot therefore has its entire
+designated fiber as a factor of $D$. If $D$ is a subcube, each
+such fiber is a subcube and its chain is a pure conjunction,
+disjunction or literal.
+\end{proof}
+
+\subsection{The cost calculation}
+On a path of Lemma~\ref{le:price} let $c=|E|$ and
+$k=\sum_{i\in E}K_i$. The inductive bound at each expensive slot
+gives
+\[
+                    2^{k+4c}\le P^9.
+\]
+Unless $E$ consists of a single large child, the bound below
+leaves a spare unit.
+\begin{equation}\label{eq:spare}
+                  2^{k+t+1+6}\le v^9\le\vol(F).
+\end{equation}
+Indeed $2^tP\le2v$ implies
+$2^{k+t+7}2^{4c}\le 2^8 P^8 v$.
+For $c=0$ use $P=1$ and $v\ge2$. For $c=1$ with no large child,
+$2P\le v$. For $c\ge2$ use $P\le v$ and $2^{4c}\ge2^8$.
+Each case gives \eqref{eq:spare}.
+The calculation still holds if the gate was first restricted to
+a constant value at one slot and the comparator for the remaining
+function has fewer than $v$ cherries. Here $v$ and the definition
+of large still refer to the parent. A constant residual needs no fee.
+
+If the only expensive request is large, then $2^t<4$ and so
+$t\le1$. When the enabling set is not a subcube,
+Lemma~\ref{le:hull} pays this unit. We are left with the case of
+a large $J$ and a subcube $D$. Start by checking all the pins of
+$D$, predicting agreement. This is a legal chain schedule by
+Lemma~\ref{le:large}. On success, ask $J$ alone, within budget by
+restriction. At the first failed pin the output no longer depends
+on $J$. Use the plan of Lemma~\ref{le:price} for the logical gate
+with $J$ fixed to zero. Any earlier answers are replayed without
+further tests or charges. Each already touched chain has been read
+in prefix order. Thus this is a legal plan, including on the branch
+where a chain has just been settled. By uniqueness of the large
+child, \eqref{eq:spare} pays the one wrong prediction.
+
+This last argument is an existence proof for the minimum. One can
+also test for the exceptional option explicitly. For a candidate
+slot consider all opposite pairs of logical terms meeting in just
+that slot. Delete the common bit. The subcubes prescribing the
+remaining pins of each pair cover exactly the pivotal assignments
+on the other slots, by shrinking the two endpoints of a pivotal
+edge. Take the hull of their union. For its least and greatest
+side words $\ell,u$, require
+\[
+                  g(1,\ell)=1,\qquad g(0,u)=0,
+\]
+with the candidate slot written first. These are the two inequalities
+which certify that every side word of the hull enables the slot.
+Check also that all prescribed slots are cheap with the corresponding
+subcube fibers. The indicated plan then combines the candidate fee
+with one plus the fee on failure by taking the maximum. Testing the
+opposite corners would wrongly accept majority on three inputs.
+
+\begin{proposition}\label{pr:small}
+Given its child plans, the planner in Section~\ref{sec:small}
+maintains \eqref{eq:inv} in additional time $2^{O(L+d)}\poly(n,s)$.
+\end{proposition}
+\begin{proof}
+Truncating any of the witness plans after $L$ steps cannot increase
+its total cost. The optimum in the recurrence therefore satisfies
+the same bound. When implemented, each logical step takes at least
+one fresh raw test unless we have already stopped. An expensive
+request uses its child's strategy once, on a disjoint nonconstant
+block. A cutoff in that strategy consumes the whole global allowance.
+A prefix interrupted inside it costs at most its full fee, and all
+other charges are nonnegative. Thus even an interrupted computation
+is covered. If the explicit pin test is used with a separately
+planned failure branch, any simulated probe answered by an old pin
+counts among the distinct tests already made. The failure branch
+has no repetitions of its own. Therefore its horizon cannot be
+exhausted before the global one.
+
+The bound follows from \eqref{eq:states} and $m\le d$. Fees are
+integers. At the roots of the subproblems they are logarithmically
+bounded by \eqref{eq:inv} and $V\le s/2$ on restrictions of the
+target. Even at a nonoptimal choice the recurrence adds at most
+$L$ such fees and unit charges.
+\end{proof}
+
+\section{From the expression to a tree}\label{sec:assembly}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Use Proposition~\ref{pr:work} and suppress constants and irrelevant
+slots. For clarity, compile each expression with a table binding its
+current input positions to functions on disjoint raw variables.
+Initially these functions are literals. For a substitution, compile
+the inner expression first, and bind the designated slot of the
+outer expression to this function and its plan. At a dominant test,
+remove the tested slot from the table, and compile the two branches
+under the remaining bindings. They can use the same bindings. Only
+one branch will be executed. Apply Proposition~\ref{pr:leader}.
+At an ordinary gate apply Proposition~\ref{pr:small}. A chain or a
+constant can always use the direct rule.
+
+There are two useful size checks. First, every live function so
+compiled is a restriction of the expanded target. At a test fix the
+tested slot to the required value, which is attainable. At a
+substitution, a relevant inner function can be exposed by a pivotal
+context of the outer one. All positions are independent before the
+test or substitution, so those settings are jointly attainable.
+This argument is inductive down the syntax. At a gate the same
+argument uses the pivotal context of the relevant slot. Thus the
+$s$ bound applies throughout. Extreme tests and chain recognition
+can use the expanded lists of terms, obtained by
+Lemma~\ref{le:prodterms} from the known lists under the current
+bindings. These lists have size at most $s$. Alternatively evaluate
+the expression at the requested points.
+
+Second, plans for previously bound functions can be referenced
+without copying their expansions. Traverse each occurrence of the
+recovered syntax with its inherited table, once. The running time
+for preparing the plans is $2^{O(L+d)}\poly(n,s)$. To trace a
+single computation use a stack of pending calls and remember all
+raw answers. At each gate there is just one continuing state per
+answer, and each slot is requested at most once. Sharing across
+branches does not cause repeated execution on a path. In the pin
+option the prefix uses only raw pins, followed by one computation.
+This gives polynomial time in the prepared description for tracing
+a prefix. In particular one can restart the trace from the root to
+identify the next new probe.
+
+If $s=1$ return the constant. Otherwise set
+\[
+       r=9\ceil{\log s},\qquad a=\ceil{\log(2/\eps)},\qquad
+       L=3(r+a).
+\]
+By \eqref{eq:inv} and $2V(f)\le s$ the fee at the root is at most
+$r$. Expand the prepared strategy to depth $L$, copying the
+continuation at each occurrence, and label unfinished leaves zero.
+The result is an ordinary tree with at most $2^L$ leaves.
+
+Under uniform inputs every fresh bit is fair conditional on all the
+previous answers, including when the next test and prediction depend
+on them. Pad computations finishing before $L$ with independent
+fair bits and arbitrary predictions. If $W$ counts the mistakes in
+these $L$ steps, then $\EE[2^{-W}]=(3/4)^L$ by iterated conditioning.
+Unfinished paths have $W\le r$. Their mass is at most
+\begin{equation}\label{eq:tail}
+            2^r(3/4)^L\le 2^{-a}\le\eps/2.
+\end{equation}
+This proves the error bound, and $2^L=\poly(s,1/\eps)$ gives the
+time bound. After computing the actual fee, one can also use that
+fee in place of $r$ for the expansion alone.
+\end{proof}
+
+\begin{remark}\label{re:monotone}
+The exact expression is increasing. A depth cutoff in a general
+execution can lose this property. On bits $(q,t,a,b,z)$, let the
+output be $ab$ at $q=0$, and $a(t\vee b\vee z)$ at $q=1$.
+Query $q$, then evaluate $ab$ on the left. On the right query
+$t$, reading $a$ next if $t=1$ and $z$ next otherwise. At depth
+three the unfinished cell $q=1,t=z=0$ contains a point above
+the resolved positive input $(0,0,1,1,0)$ and a point below
+the resolved negative input $(1,1,0,1,0)$. Neither constant label
+there preserves monotonicity. This illustrates the issue for a
+general execution. We only require a weakly proper output.
+\end{remark}
+
+\section{Testing groups by pivotal pairs}\label{sec:pairs}
+
+Here the group consists of raw variables. We do not require the
+subfunctions left by its different assignments to be disjoint.
+For a list $K$ of true signed terms, write
+\[
+ \pairs(K)=\{(P,N): (1,P),(0,N)\in K,\ |P\cap N|=1\}.
+\]
+Let $E(K)=|\pairs(K)|\le s^2$. When $K$ lists all terms we speak
+of the pairs of the function. We call the unique element of $P\cap N$
+the \emph{common bit}. The pair gives a pivotal edge at that bit,
+by satisfying the other pins of both terms. Conversely, any live
+function has a pair. Walk from all zeros to all ones, find a
+pivotal edge, and shrink the two endpoints to terms. They must
+meet, and they can meet only at the changed bit.
+
+\begin{definition}\label{def:group}
+A group $A$ \emph{separates} $K$ if for every $(P,N)\in\pairs(K)$
+with common bit outside $A$, and for each
+$i\in A\setminus(P\cup N)$, at least one of the following exchanges
+is possible.
+\begin{enumerate}
+\item Some $j\in P\setminus A$ has $P-j+i$ forcing one.
+\item Some $j\in N\setminus A$ has $N-j+i$ forcing zero.
+\end{enumerate}
+The pivotal-pair condition of Theorem~\ref{th:second} is separation
+of the complete lists. The swapped sets need not be listed or minimal.
+\end{definition}
+
+Every group whose members dominate all outsiders has this
+property. There are more general examples. In the disjunction of
+two disjoint conjunctions of length $m\ge2$, each negative term
+chooses one bit from each conjunction. For a singleton $A$, use the
+exchange in the negative term with the bit from the same conjunction.
+This proves the condition for every singleton. Cross-block bits
+are incomparable. Thus no nonempty proper group dominates all
+outsiders, because some cross-block pair always crosses its boundary.
+
+A related exchange in just one polarity has a classical
+interpretation. For a singleton $A=\{i\}$, ask that each negative
+term $N$ missing $i$ admit a replacement $N-j+i$ forcing zero.
+The faces of the simplicial complex of false supports are all
+sets of ones giving zero. The facets are the complements of the
+negative terms. The requirement says that for each facet containing
+$i$ one can remove $i$ and add a vertex outside that facet while
+remaining a face. For a vertex this is the shedding condition
+\cite[Section~2]{Woodroofe}, since each smaller face can be extended
+to a facet first. Definition~\ref{def:group} allows a different
+choice between the two polarities even at one coordinate.
+
+\subsection{Discovering the group}
+Start at any singleton $B$. If separation for $K$ fails, add the
+common bit of a violating pair. Repeat up to size $k$. Every
+separating superset of $B$ must contain that common bit.
+Otherwise the same violating member of $B$ would require a swap
+from an even smaller set of available outside bits. Trying every
+seed therefore finds a nonempty separating set of size at most $k$
+if one exists. It takes polynomial time in $n,s$, using just
+membership tests. Failure on $K$ rules out any such set for the
+full lists.
+
+For $x\in\bits^A$, let $A_b(x)$ denote its $b$ positions.
+Transmit a known $(b,C)$ to the cell $x$ if
+$C\cap A\subseteq A_b(x)$ and $C\setminus A$ is minimal there.
+Transmit it as $(b,C\setminus A)$, testing minimality with the oracle.
+Write $K_x$ for the list in this cell after removing duplicates.
+By Lemma~\ref{le:lift}, every fresh term in a cell lifts freshly to
+the parent. A known lift would have passed both transmission tests.
+
+\begin{lemma}[Pair count]\label{le:paircount}
+If $A$ separates $K$, then
+\[
+                \sum_{x\in\bits^A} E(K_x)\le E(K).
+\]
+\end{lemma}
+\begin{proof}
+Choose any transmitting ancestors $P,N$ for a child pair.
+They cannot meet inside $A$, since there their opposite pins
+agree with the same assignment. Thus $(P,N)$ is a parent pair
+with its common bit outside. It determines the two projections.
+It also determines $x$. Its own pins prescribe $x$ on their
+union in $A$. At any other $i\in A$, use the available exchange
+of Definition~\ref{def:group}, say in the term $C$ of sign $b$.
+If $x_i=b$, then in the projected term one could delete the
+exchanged outside bit, since the new forcing set still has all
+its required inside pins. This violates minimality. Therefore
+$x_i=1-b$. The map to parent pairs is injective.
+\end{proof}
+
+\subsection{The outer recursion}
+
+\begin{proof}[Proof of Theorem~\ref{th:second}]
+We may first work with fixed trial parameters. In the exact version
+there is no terminal routine beyond the constant check. In the
+other version a terminal routine is the fixed-budget algorithm
+of Theorem~\ref{th:main}, including its final compilation.
+When successful it supplies exact lists and a tree of the requested
+accuracy. Its time bound also holds on failure under the supplied
+$s$ promise.
+
+Once again a call has three possible outcomes. It returns complete
+lists with a tree, or a fresh term to be lifted up to the root, or
+an insufficiency report. An insufficiency report immediately aborts
+the trial without a lift. Maintain a list $K$ at the root, initially
+empty. The following steps implement an attempt.
+\begin{enumerate}
+\item Check constants at the endpoints. At a live task with
+$E(K)=0$ find a pivotal pair directly. At least one member is fresh,
+so return it.
+\item Use the omission step of Section~\ref{sec:recover} for the
+coordinates outside the union of $K$, if any. For verification use
+the child's \emph{exact lists} to define the extended candidate.
+The approximate prediction tree is used only after success. If
+omission is verified, ignoring these inputs does not change uniform
+error.
+\item With all coordinates essential, try the terminal routine if
+enabled. If it fails, or is disabled, find a group of size at most
+$k$ separating $K$. If none exists, report insufficiency.
+\item Recurse with $K_x$ on each cell. Lift any fresh term as above.
+On complete success, reconstruct the exact parent lists. To each
+child term of sign $b$ add $A_b(x)$ and then retain only minimal
+unions in that sign. These unions force the label. Every true term
+appears by taking $x$ with favorable pins exactly its intersection
+with $A$ and using Lemma~\ref{le:lift}.
+\item Check separation on the complete lists. If it fails, some
+member of a violating pair is absent from $K$. Return that term.
+Otherwise write the complete binary tree on the group followed by
+the respective child trees.
+\end{enumerate}
+The last test is convenient for returning a verified decomposition.
+A completed tree with exact lists would already be correct without it.
+
+In a single attempt the sum of $E(K)$ at a fixed depth is at most
+$s^2$ by Lemma~\ref{le:paircount} and the omission rule. Only tasks
+with positive incoming count can recurse. Each has at most $2^k$
+children. Since depth in the recursion is at most $n$, the number
+of calls is at most $1+n2^k s^2$. The bound includes unsuccessful
+attempts. All tests, list projections and reconstructions fit in
+$2^{O(k)}\poly(n,s)$ time per call, apart from the cost of the
+terminal procedure. There are at most $s$ root additions. A trial
+satisfying the hypothesis cannot report insufficiency, since every
+task is a restriction. The final tree uses the accuracy $\eps$ in
+each terminal cell. Conditioned on reaching that cell the remaining
+raw inputs are still uniform. Averaging over the disjoint cells
+proves the error guarantee.
+
+To eliminate the need for $k,d$, try $k=t$ for successive positive
+integers $t$. At a terminal attempt one may try each budget from
+$2$ through $\max(2,t)$, stopping on success. This covers the
+promised pair by $t=\max(k,d)$ without assuming that the successes
+of a general terminal solver are nested. For our particular solver
+one can use just the largest budget. Its choices for fixed lists are
+independent of that budget until it needs a table, so a larger budget
+preserves every earlier success. In the exact version only $k$ is
+varied. The stated time bounds follow.
+\end{proof}
+
+\begin{corollary}\label{co:batches}
+Suppose a hidden adaptive tree tests groups of at most $k$ bits,
+with each member of a group dominating every outside bit in its
+current cell. Allow any number of levels, followed by terminal
+functions from $\cc_d$. Then Theorem~\ref{th:second} applies.
+\end{corollary}
+\begin{proof}
+Restrictions preserve all comparisons between free bits. When a
+whole group is pinned, follow its child. When a remaining member
+is irrelevant, any outside variable it dominates is irrelevant
+too. Thus after irrelevant variables are suppressed, the first
+remaining relevant group separates the lists, or we have reached
+a restriction of a terminal function.
+\end{proof}
+
+For example, use an even number $r$ of control bits. Below weight
+$r/2$ return zero and above it return one. At weight $r/2$ use any
+one of $\binom{r}{r/2}$ increasing subfunctions on the data, with
+arbitrary overlaps between them. Each control dominates every data
+bit. One can repeat the construction in the subfunctions with other
+choices of controls. The size promise on an exact comparator still
+applies to the entire target.
+
+\section{Examples and limits}\label{sec:examples}
+
+\subsection{Reuse can avoid a large gate}
+Call a gate recursively dominant if it is constant or can test a
+dominant input with both cofactors recursively dominant. This includes
+nonnegative weighted thresholds. All restrictions stay in this class
+by the argument of Lemma~\ref{le:hered}.
+
+\begin{proposition}\label{pr:reuse}
+There are functions in $\cc_4$ on $n$ relevant variables with
+$O(n)$ leaves in an exact decision tree for which a read-once
+formula allowing arbitrary increasing gates of arity at most $d$
+and recursively dominant gates of any arity requires $d\ge n$.
+\end{proposition}
+\begin{proof}
+On four bits put
+\[
+        B(a,b,u,v)=ab\vee au\vee bv ,
+\]
+where products mean AND. For $(a,b)$ equal to $00,11,10,01$ the
+outputs are $0,1,u,v$, respectively.
+The inputs $a,b$ are incomparable, and neither $u$ nor $v$
+dominates both. Thus $B$ has no dominant input.
+
+Start $Z_0$ at a literal. Let $Z_j=B(a_j,b_j,M_j,Z_{j-1})$ for
+$j\ge1$, where $M_j$ is majority on a fresh triple and the two
+control bits are fresh too. Put $Q=M_0 Z_m$ for another fresh
+majority triple, $m\ge1$. Test a new bit $q$ to output $Q$ at zero
+and the OR of all other variables at one. This test is dominant
+because every true input of $Q$ has at least two ones. The function
+is in $\cc_4$, uses $5m+5$ variables, and has an $O(m)$-leaf tree.
+At each level of $Z_j$ just one of the four control words continues
+to $Z_{j-1}$. The top conjunction uses only a constant number of
+copies, and the other branch is a disjunction.
+
+We show that the function has no proper module. If the module
+contains $q$ and another bit, compare the all-zero exterior to
+one having a single one. In both contexts its section is active,
+since $Q$ vanishes when the other interior bits are all zero.
+With $q=1$ and those bits zero, the two results differ.
+
+A module avoiding $q$ must have OR as its common active section,
+by taking $q=1$ and all other exterior bits zero. Thus on pinning
+all but any two of its variables, their two-bit function must be OR
+or constant. In $Q$ every pair can instead be exposed as an AND
+or as just one of the two literals. For two bits of a majority
+fix the third to zero. In different factors of the conjunction,
+expose both bits by pivotal edges and get AND. Within $B$, its
+two controls give AND at $u=v=0$. A control with its own selected
+child gives AND on setting the other control to zero. A control
+with the opposite child gives the control alone by setting the
+other control to zero and its own child to one. Between the two
+children select just one. When both bits are in the same child,
+expose it and continue recursively. Every child used in these
+restrictions is nonconstant on fresh variables. This exhausts the
+pairs.
+
+Finally $B$ itself occurs as a restriction, so the entire function
+is not recursively dominant. In any reduced read-once formula a
+proper inner subformula on at least two bits supplies a proper
+module. The entire function therefore needs a single gate of
+arity $n$ in the indicated basis.
+\end{proof}
+
+\subsection{A family requiring a large group}
+\begin{proposition}\label{pr:cycle}
+For every $m\ge4$ there is an increasing function on $2m$ variables
+with $O(m^2)$ leaves for which both the smallest $d$ of
+Theorem~\ref{th:main} and the smallest nonempty separating group
+at the root have size $2m$.
+\end{proposition}
+\begin{proof}
+Use vertices $X=\{x_i\}$ and $Y=\{y_i\}$ with indices modulo $m$.
+Return one if the support contains an edge of the bipartite graph
+with all cross edges except $x_i y_i$ and $x_i y_{i+1}$.
+Scan $X$ to the first one. If it is $x_i$, check its neighbors
+in $Y$ until a one occurs. Otherwise check the two remaining
+$Y$ bits, then scan the remaining $X$ bits for a neighbor of a
+selected $Y$ vertex. This gives $O(m)$ leaves per possible first
+one and one more leaf if all of $X$ is zero.
+
+Each side has distinct neighborhoods of the same positive size.
+Two vertices on that side are therefore incomparable and no input
+is dominant. A module on just one side cannot contain two such
+vertices. One can expose distinct active disjunctions by selecting
+one vertex of the opposite side at a time. If a proper module meets
+both sides and has an internal edge, the all-zero exterior gives a
+section with no positive singleton. Since the graph is connected,
+a crossing edge gives an active section with a positive singleton
+when its outside endpoint alone is selected. For connectivity note
+that consecutive $X$ vertices have a common neighbor for $m\ge4$.
+If the mixed module has no internal edge, selecting one exterior
+neighbor on each side in turn gives different active disjunctions
+on disjoint nonempty sets. Lemma~\ref{le:hered} gives the arity
+claim.
+
+For each forbidden pair $x_i,y_j$, choose $x_p$ adjacent to $y_j$.
+Take the positive term $\{x_p,y_j\}$ and the negative term $Y$.
+Their common bit is $y_j$. The absent $x_i$ cannot replace either
+bit of the positive term. It cannot replace any bit of $Y$ either,
+since each freed vertex has at least two neighbors. Thus a group
+containing $x_i$ must contain $y_j$. The reverse implication follows
+by symmetry, using the negative term $X$. The forbidden pairs form
+one cycle, so the group must be the whole set.
+\end{proof}
+
+This example limits the two parameters. Its explicit small tree
+also illustrates why the parameter calculation alone gives no
+hardness result for learning.
+
+\section{Unknown orientations}\label{sec:signs}
+
+A function is unate if independently complementing some of its input
+coordinates makes it increasing. The learner need not know these
+complementations.
+
+\begin{corollary}
+Suppose that after some input complementations the target satisfies
+the assumptions of Theorem~\ref{th:main} or Theorem~\ref{th:second}.
+With the same type of deterministic time bound, including polynomial
+dependence on $1/\eps$, one can return an ordinary tree of uniform
+error at most $\eps$ without knowing the complementations.
+\end{corollary}
+\begin{proof}
+We use a deterministic set of edge tests. The case $n=0$ is direct.
+Put $\delta=\eps/(4ns^2)$. On $r\le n$ coordinates we want a
+multiset giving every subcube probability within $\delta$ of uniform.
+For completeness, use the third construction of Alon et al.\
+\cite{AGHP}. Take a power of two $q$ in $[n/\delta,2n/\delta)$
+and take all pairs $u,v$ in $\mathbb F_q$. The word has positions
+$j=0,\ldots,r-1$ given by the binary inner products of the
+coordinate vectors of $u^j$ and $v$ in a fixed basis.
+Every nonempty parity has absolute bias at most $(r-1)/q$.
+Indeed the corresponding sum of powers is a nonzero polynomial
+of degree at most $r-1$, and away from its roots averaging over
+$v$ gives zero bias. The subcube indicator is a product of literal
+indicators, with sum of absolute Walsh coefficients one. This
+gives the stated accuracy. Construction of the field by exhaustive
+search for a binary irreducible polynomial of degree $\log q$,
+using trial division, takes polynomial time in $q$.
+
+On the current restriction, for each free coordinate test the two
+values at all these side words. The disagreement of the cofactors
+is a disjoint union of at most $s^2$ subcubes, from pairs of
+comparator leaves. A detected disagreement gives the true direction
+by unateness. If none occurs for some coordinate, its current flip
+influence is at most $s^2\delta$. Pin it to zero and repeat. Each
+pin costs at most $s^2\delta/2$ in uniform distance when the
+restricted function is extended to ignore that bit. At most $n$
+such changes cost $\eps/8$.
+
+All remaining signs are known. The promised increasing version has
+only been restricted, and the comparator size cannot increase.
+Apply the relevant theorem at accuracy $\eps/2$, then interchange
+the children at every test of a complemented variable. Uniform
+measure is preserved. The triangle inequality gives the claim.
+\end{proof}
+
+\section{Verification and the remaining question}\label{sec:checks}
+
+The finite calculations below concern the algorithms, with proof
+scope distinguished from testing. The signed-term verifier and
+the group procedure with constant terminals were tested separately
+on all $7{,}780$ increasing truth tables in zero through five
+variables. Each used just a membership interface for learning.
+For the group procedure, among the $6{,}894$ five-variable tables
+depending on all five variables, $6{,}864$ had a separating singleton
+and $30$ had minimum group size two. The test compared the growth
+rule with enumeration of all possible groups. In $20{,}620$ of
+$32{,}970$ distinct seed closures counted over these tables, a
+single signed term projected to several cells.
+
+To test the cost inequalities, we independently minimized leaves,
+prediction mistakes, $V$, $U_0$ and $U_1$ by recurrence on raw
+truth tables with every possible next probe. No restriction to the
+proposed groups was used in the minima. The local comparisons of
+Section~\ref{sec:dominant} were tested on $35{,}599$ compositions,
+including $33{,}420$ signed instances of Lemma~\ref{le:dominant2}.
+In a separate test of the planner, $31{,}584$ compositions on up to
+eight bits gave $6{,}535{,}936$ checks against the full truth tables.
+
+For one example let $A=a\vee b$, $B=x\vee uv$ and $C=y\vee wz$ on
+eight distinct bits. For $A(B\vee C)$ the minimum worst number
+of prediction mistakes is two. If we must finish any one of
+$A,B,C$ before switching, each of the three choices has optimum
+three, even if later switches are unrestricted. The small-gate
+planner on this representation gives two. To reproduce the
+optimization, give each possible value of a first block the optimal
+cost of the remaining raw function as a terminal cost. Optimize
+within that block by combining child costs $l,r$ as
+$\max(l,r)+\one\{l=r\}$ and minimizing over first variables.
+These are finite calculations and do not justify imposing an
+atomic-block restriction on a comparator.
+
+Lean~4 checks the forced-coordinate argument, the lifting of fresh
+terms in cells and the inequality of Lemma~\ref{le:paircount}.
+It relates $V$ to actual trees, checks the subcube criterion and
+both dominant-block inequalities, and checks the missing-corner
+argument of Lemma~\ref{le:hull}. It verifies cost arithmetic given
+the path inequalities and the uniform truncation bound given a
+fresh strategy with the stated prediction budget. The recursive
+search, the construction in Lemma~\ref{le:price}, realization of
+the schedules, the time bounds and the unknown-sign extension are
+proved here in writing. The programs are separate implementations.
+
+The unresolved case is an increasing function with only an $s$-leaf
+promise. In particular, this work gives no polynomial search bound
+when large restrictions lack both a useful substitution and an
+inexpensive group of tests. Proposition~\ref{pr:cycle} shows why
+a bound on the number of leaves cannot by itself justify charging
+every surviving pair only once in each group.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the question and directed the investigation,
+the emphasis on a constructive learner and the verification requirements.
+An AI assistant developed the arguments, programs, formal proofs and
+manuscript. Independent AI checks prompted clarification of the
+output class, the endpoint tests for subcubes and the handling of
+unsuccessful parameter trials.
+
+\begin{thebibliography}{99}
+
+\bibitem{Threshold}
+N.~Abdul-Hadi, \emph{Learning decision trees from hidden read-once
+formulas}, preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/533558c6ee57a2fc2d5d5f8d908899510acb5a6c/problems/23-decision-tree-learning/monotone/threshold.pdf}{Manuscript}.
+
+\bibitem{Orders}
+N.~Abdul-Hadi, \emph{Learning decision trees from pivotal edges and
+variable comparisons}, preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/ab79d32185db40d1cf4f404cfc908c8dae4b7a94/problems/23-decision-tree-learning/comparisons/orders.pdf}{Manuscript}.
+
+\bibitem{AGHP}
+N.~Alon, O.~Goldreich, J.~H{\aa}stad and R.~Peralta,
+\emph{Simple constructions of almost $k$-wise independent random
+variables}, Random Structures Algorithms \textbf{3} (1992), 289--304.
+\href{https://johanhastad.se/almostindep.pdf}{Author's copy}.
+
+\bibitem{BLQT}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Properly learning decision trees in almost polynomial time},
+2021, \arx{2109.00637}.
+
+\bibitem{BLQTopen}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Open problem: Properly learning decision trees in polynomial time?},
+35th Conference on Learning Theory, Proc.\ Mach.\ Learn.\ Res.\
+\textbf{178} (2022), 5619--5623.
+\href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{PMLR}.
+
+\bibitem{BHIK}
+E.~Boros, P.~L.~Hammer, T.~Ibaraki and K.~Kawakami,
+\emph{Polynomial-time recognition of $2$-monotonic positive Boolean
+functions given by an oracle}, SIAM J.\ Comput.\ \textbf{26} (1997),
+93--109. \doi{10.1137/S0097539793269089}.
+
+\bibitem{BHH}
+N.~H.~Bshouty, T.~R.~Hancock and L.~Hellerstein,
+\emph{Learning Boolean read-once formulas over generalized bases},
+J.\ Comput.\ System Sci.\ \textbf{50} (1995), 521--542.
+\doi{10.1006/jcss.1995.1042}.
+
+\bibitem{BHHK}
+N.~H.~Bshouty, T.~R.~Hancock, L.~Hellerstein and M.~Karpinski,
+\emph{An algorithm to learn read-once threshold formulas, and
+transformations between learning models},
+Comput.\ Complexity \textbf{4} (1994), 37--61.
+\doi{10.1007/BF01205054}.
+
+\bibitem{DM}
+Y.~Dahiya and M.~Mahajan,
+\emph{On (simple) decision tree rank},
+full version, 2022, \arx{2209.12877}.
+
+\bibitem{HGM}
+T.~R.~Hancock, M.~Golea and M.~Marchand,
+\emph{Learning nonoverlapping perceptron networks from examples
+and membership queries}, Machine Learning \textbf{16} (1994), 161--183.
+\doi{10.1023/A:1022637108202}.
+
+\bibitem{OS}
+R.~O'Donnell and R.~A.~Servedio,
+\emph{Learning monotone decision trees in polynomial time},
+SIAM J.\ Comput.\ \textbf{37} (2007), 827--844.
+\doi{10.1137/060669309}.
+
+\bibitem{TNY}
+Y.~Takenaga, K.~Nakajima and S.~Yajima,
+\emph{Tree-shellability of Boolean functions}, Theoret.\ Comput.\
+Sci.\ \textbf{262} (2001), 633--647.
+\doi{10.1016/S0304-3975(00)00369-8}.
+
+\bibitem{Wang}
+M.~Wang, \emph{The cost of returning a decision tree under the
+uniform distribution}, preprint,
+\href{https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf}{version of December 15, 2026}.
+
+\bibitem{Woodroofe}
+R.~Woodroofe, \emph{Chains of modular elements and shellability},
+2012, \arx{1104.0936}.
+
+\end{thebibliography}
+\end{document}

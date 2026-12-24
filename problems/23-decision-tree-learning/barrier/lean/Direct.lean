@@ -50,3 +50,8 @@ import Direct.CompareGrid
 import Direct.CompareMoment
 import Direct.CompareOutput
 import Direct.CompareStop
+import Direct.CrownBlock
+import Direct.CrownDisjoint
+import Direct.CrownEnd
+import Direct.CrownMoves
+import Direct.CrownOrder
