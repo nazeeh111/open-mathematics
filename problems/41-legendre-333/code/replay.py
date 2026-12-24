@@ -54,7 +54,8 @@ class Replay:
         args=[self.cxx,'-std=c++17','-O3','-Wall','-Wextra','-Wpedantic']
         version=subprocess.check_output([self.cxx,'--version'])
         inputs=cpp.read_bytes()
-        for name in ('trits.hpp','sextic.hpp','ortho.hpp','audit_arith.hpp','audit_six.hpp','rank_even.hpp','even_ball.hpp'):
+        for name in ('trits.hpp','sextic.hpp','ortho.hpp','audit_arith.hpp','audit_six.hpp','rank_even.hpp','even_ball.hpp',
+                     'graph_phase.hpp','check_graph_phase.hpp'):
             if ('"'+name+'"').encode() in inputs:
                 inputs+=(CODE/name).read_bytes()
         key=sha256(inputs+str(args).encode()+version).hexdigest()[:20]
