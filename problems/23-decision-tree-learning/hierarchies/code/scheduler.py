@@ -5,6 +5,7 @@ Plan. Predictions apply only to raw probes. No input to the comparator
 or oracle is available at execution time.
 """
 from dataclasses import dataclass
+from decimal import Decimal
 from math import ceil
 from fractions import Fraction
 from core import Expression, bits, require, run, substitute, support
@@ -280,6 +281,14 @@ def next_test(plan, known, x):
     return None
 
 
+def exact_mass(value):
+    """Report a nonnegative rational without limiting the number of digits."""
+    numerator = str(Decimal(value.numerator))
+    if value.denominator == 1:
+        return numerator
+    return numerator + "/" + str(Decimal(value.denominator))
+
+
 def expand(plan, horizon):
     pending = [(0, 0, 0, 0)]
     formed = []
@@ -325,7 +334,7 @@ def compile_tree(g, s, eps):
     cut = min(plan.raw.bit_count(), 3*(plan.fee+margin))
     tree, worst, lost = expand(plan, cut)
     require(lost <= Fraction(eps)/2)
-    return tree, dict(fee=plan.fee, used=worst, cutoff=cut, unresolved=str(lost),
+    return tree, dict(fee=plan.fee, used=worst, cutoff=cut, unresolved=exact_mass(lost),
                       **stats)
 
 

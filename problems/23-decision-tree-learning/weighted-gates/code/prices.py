@@ -9,6 +9,7 @@ from fractions import Fraction
 from math import ceil
 from recover import identify, paid_depth
 from core import Expression, bits, require, run, substitute, support
+from scheduler import exact_mass
 from scheduler import Plan, Probe, chain, cheap, literal, logical_gate, selector
 
 
@@ -228,7 +229,7 @@ def compile_tree(g, s, eps, d, k):
     require(missed <= Fraction(eps)/2)
     return result, dict(log=dict(log), height=height, horizon=horizon, cutoff=cutoff,
                         scale=scale_of(p), fee=p.fee, bound=certified, used=mistakes,
-                        missing=str(missed))
+                        missing=exact_mass(missed))
 
 
 def learn(n, s, eps, oracle, d=2, k=2):

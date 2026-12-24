@@ -12,6 +12,7 @@ from math import ceil
 from prices import Market, State, scale_of, unfold, width
 from recover import branching, identify
 from core import Expression, bits, require, run, substitute, support
+from scheduler import exact_mass
 from scheduler import (Plan, Probe, chain, cheap, enabling, literal, logical_gate,
                        selector)
 
@@ -212,7 +213,7 @@ def compile_tree(g, s, eps, d, k, rule=large, measure=branching):
     require(missed <= Fraction(eps)/2)
     return result, dict(log=dict(log), height=height, horizon=horizon, cutoff=cutoff,
                         scale=scale_of(p), fee=p.fee, bound=certified, used=mistakes,
-                        missing=str(missed))
+                        missing=exact_mass(missed))
 
 
 def learn(n, s, eps, oracle, d=2, k=2):
