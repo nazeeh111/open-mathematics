@@ -1,0 +1,58 @@
+# Algorithms and deterministic checks
+
+Use Python 3.10 or later. The learners use only the standard library. Run commands from this directory. A [worked call](../README.md#run-the-learner) uses the six-bit counterexample to choosing an arbitrary split with zero immediate increase in the extremal count. It returns a 12-leaf tree with no errors.
+
+## Oracle and output
+
+* Pass nonnegative integer `n`, integer leaf bound `size >= 1`, rational `0 < epsilon < 1` and a function `ask(x)` returning 0 or 1 on an integer input in `range(1 << n)`. Use `fractions.Fraction` for exact rational tolerances. Bit zero is the least significant. The oracle is a promised increasing function except for the general symmetry learner.
+* Internal [nodes](trees.py) have a singleton mask `bit`. Prediction follows `high` if `x & bit` is nonzero and `low` otherwise. Leaves are integer labels. `trees.predict(tree, x)` evaluates the ordinary tree. `trees.summary(tree)` checks the absence of shared internal nodes and repeated path tests, verifies total mass one and returns leaf count and depth.
+* Planning tables and prime lists may be shared. The output writer creates a new node at every test occurrence. The prediction tree needs no further membership calls. A trial returning `None` did not supply a tree at that budget. Success of a trial does not certify minimal structural parameters.
+
+## Entry points
+
+| Call | Use |
+| --- | --- |
+| `adaptive.learn(n, size, epsilon, ask)` | Automatic trials of the three main approaches. [Time and size derivation](../README.md#why-the-combined-entry-point-works). |
+| `rank_lifts.automatic(n, size, epsilon, ask)` | Extremal-point algorithm with an unknown leaf excess. At most `size` leaves when the target attains its extremal-point bound. |
+| `rank_lifts.learn(n, size, epsilon, ask, exceptions=a, order=q, comparator=S)` | Trial with up to `a` exceptional leaves per sign. A good favorable set is a union of one to `q` global primes. Defaults are zero exceptions, one prime and `S=size`. The optional `trial_rank` tests the local comparison-function condition. |
+| `learner.learn(n, size, epsilon, ask)` | Recover an increasing formula with disjoint inputs and a small number of interchangeable slot classes per gate. Compile using list runs, heavy calls and a global horizon. `learner.identify` returns the formula only. |
+| `local.learn(n, ask)` | Exact search using disjoint sets of at most four free coordinates. No numerical bound is needed. |
+| `separated.learn(n, size, epsilon, ask)` | Learn hidden subformulas and use a final gate with one leaf per prime, or restart on a separated obstruction. |
+| `combined.learn(n, size, epsilon, ask)` | Learn hidden subformulas or restart on a pair outside admissible modules. Both restart learners expose `trial(n, size, epsilon, ask, h, budget)` for fixed class and restart limits. |
+| `pairs.learn(n, size, epsilon, ask)` | Resolve pairs exhibiting both AND and OR in restrictions. [samples.fit](samples.py) takes weighted uniform labeled examples for the read-once AND/OR case. |
+| `flat.learn(n, size, epsilon, ask)` | Nonadaptive learner for **arbitrary** Boolean targets with approximate permutation symmetries. `flat.learn_monotone` uses exact classes and adaptive queries on increasing targets. Both respect the original size budget. |
+
+[modules.py](modules.py) implements section comparisons, contraction and capped verification. [orbits.py](orbits.py) closes lists of actual primes under valid swaps and searches for uncovered count vectors. The separate [transversal routine](transversals.py) takes a clutter as integer masks and returns all its minimal hitting sets. [compiler.py](compiler.py) and [counts.py](counts.py) also retain earlier bounded-arity and single-pool experiments. [lifted.py](lifted.py) supplies the upper search and a simpler alternative that compiles a small list of failed terms directly. That alternative has exponential dependence on the exception budget. It is useful for comparing witness rules.
+
+## Reproduction and resumption
+
+```sh
+python3 -B replay.py --only substitution rank_steps splits dominance
+python3 -B replay.py
+python3 -B replay_census.py
+```
+
+[replay.py](replay.py) maps each name to its generating command. It reads [recorded JSON Lines](evidence/) and compares each rerun byte for byte. Supply one or more names to `--only` to resume from any completed group. The full suite includes several exhaustive passes. The earlier reduction audit needs the neighboring [direct](../../direct/) and [log-depth](../../log-depth/) sources in the project checkout. It tests decreasing edges of the actual previous oracles.
+
+Several generators support zero-based half-open ranges. For example, the following two calls partition the 7,581 five-variable tables in the same order as [verify.functions](verify.py).
+
+```sh
+python3 -B verify_rank_lifts.py --dimension 5 --start 0 --stop 2000
+python3 -B verify_rank_lifts.py --dimension 5 --start 2000 --stop 7581
+```
+
+The [six-bit census](census.cpp) is independent of the oracle learners. It needs a C++17 compiler. Its optional bounds split the work by index of the low five-bit cofactor. Save each completed range separately and combine the saved reports. These commands use a fresh local scratch directory.
+
+```sh
+work=$(mktemp -d)
+c++ -O3 -std=c++17 census.cpp -o "$work/census"
+"$work/census" 0 100 > "$work/left.jsonl"
+"$work/census" 100 7581 > "$work/right.jsonl"
+python3 -B replay_census.py --from-parts "$work/left.jsonl" "$work/right.jsonl"
+```
+
+The [replay](replay_census.py) checks the smaller layers in each part, rejects gaps and overlaps, sums counts and takes the maximum of the excesses. The 64-bit truth table is sufficient for six variables. The empty and full functions use one leaf. The [seven-bit witness](verify_dominance.py) is verified by a separate Python recursion.
+
+## Scope of experiments
+
+The [verification record](../verification.md) explains which runs were exhaustive and which supplied the structure. In particular the 804-bit substitution test supplies an outer tree and a conjunction. The 260-bit class learner tests start from membership queries alone. The whole-cube option in the bias-based routines is used when it is cheaper than the explicit ensemble. These implementations prioritize reproducible proofs of concept. Worst-case running times and memory footprints can be large.

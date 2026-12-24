@@ -4,11 +4,29 @@
 >
 > Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/23-decision-tree-learning) · Paper: [paper.pdf](paper.pdf) (blob `9e94614`) · [LaTeX source](paper.tex) · [How to cite](#cite)
 >
+## Monotone targets under uniform error
+
+**Open for unrestricted increasing targets.** The [Section 4 investigation](gate-rank/) gives a deterministic [membership learner](gate-rank/code/adaptive.py) with explicit ordinary tree output. Every promised target has a polynomial output bound. The general search time here is quasipolynomial.
+
+* [Learning near the extremal-point bound](gate-rank/profiles.pdf) takes $2^{O(\log^2(2+L-H))}\operatorname{poly}(n,s,1/\epsilon)$ time, where $L$ is minimum exact size and $H$ counts minimal ones and maximal zeros. The learner needs neither value. When $L=H$ the [certificate algorithm](gate-rank/code/rank_lifts.py) uses at most $s$ leaves. The paper also gives an exact algorithm using disjoint restrictions on at most four free bits.
+* [Proper learning via read-once formulas](gate-rank/monotone.pdf) recovers hidden gates with at most $c$ interchangeable slot classes each in $2^{O(c)}\operatorname{poly}(n,s)$ time. A rank comparison and a cutoff control all copies in the output. The paper also treats pair conflicts, uniform examples and approximate global symmetries.
+* [Influences and short certificates](gate-rank/greedy.pdf) gives increasing targets on which the two choices together can force superpolynomially many ordinary leaves at fixed error, even with a sublinear exception budget. It does not give computational hardness for unrestricted learners.
+
+[Sources and arXiv bundles](gate-rank/README.md) · [Tests](gate-rank/code/README.md) · [Lean 4](gate-rank/lean/README.md) · [Verification and contributions](gate-rank/verification.md) · [Statement and reduction audit](gate-rank/literature.md) · [Remaining gap](gate-rank/research.md)
+
 ## Resolution of the conditional-barrier question
 
 [Molei Wang, Theorem 1.1 and Appendix B](https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf) gives a conditional negative answer to Open Problem 1 with adaptive membership queries, uniform error and arbitrary explicit output size within the clock. The [prior-work audit](prior/) explains the SAT consequence and the [separate replay (not by a third party)](https://github.com/nazeeh111/open-mathematics/actions/runs/49798206356/job/153423161626) of Wang’s finite proof. The new search corrects an earlier omission. I found no unconditional algorithm or impossibility theorem. Wang’s fixed-error implication uses a separate approximation hypothesis. Obtaining the exact grid-clique consequence at fixed error remains open here.
 
 The papers below give another SAT reduction and more restricted target classes.
+
+## Disjoint substitution and variable comparisons
+
+[Paper](hierarchies/substitution.pdf) · [LaTeX](hierarchies/substitution.tex) · [arXiv source](hierarchies/substitution.tar.gz) · [Algorithms](hierarchies/) · [Lean](barrier/lean/CrownAcceptance.lean) · [Verification and contributions](hierarchies/verification.md)
+
+**Two constructive partial results for Section 4.** Theorem 1.2 allows arbitrary nesting of disjoint substitution, increasing gates of arity at most $d$ and tests of a position that dominates every other position. Each branch of such a test may regroup the same remaining variables. This includes positive weighted thresholds of unbounded arity. The [learner](hierarchies/code/scheduler.py) needs only membership queries. It recovers an exact expression and writes a tree of uniform error at most $\epsilon$ in deterministic time $2^{O(d)}\mathrm{poly}(n,s,1/\epsilon)$. It compares the number of internal nodes with two leaf children against an arbitrary hidden tree.
+
+Theorem 1.3 gives a [second learner](hierarchies/code/controls.py) that can pay for groups of tests with pairs of opposite minimal certificates. If each nonconstant restriction admits a separating group of size at most $k$, it returns an exact ordinary tree in $2^{O(k)}\mathrm{poly}(n,s)$ time. One may also combine this search with Theorem 1.2 as a terminal procedure. Neither structural condition follows from a polynomial leaf bound. Proposition 10.2 exhibits a family with only quadratically many leaves for which both parameters are linear.
 
 ## Pivotal edges and variable comparisons
 

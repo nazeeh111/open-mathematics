@@ -1,0 +1,95 @@
+"""Run after lake build, via lake env python3 -B check.py.
+
+The standard Lean environment is already on PATH. Replay and consumer
+checks fail closed on diagnostics. No original source file is edited.
+"""
+from pathlib import Path
+import re
+import subprocess
+from tempfile import NamedTemporaryFile
+
+
+BASE = Path(__file__).resolve().parent
+FLAGS = ['lean', '-j1', '-DwarningAsError=true']
+CHANGES = {
+    'universal': ('→ i ∈ U', '→ i ∉ U'),
+    'contract_or_extend': ('s x v ≠ s y v', 's x v = s y v'),
+    'prime_count': ('T.card ≤ t.leaves', 'T.card < t.leaves'),
+    'failed_lifts': ('T.card + B.card ≤', 'T.card + B.card <'),
+    'lifted_support': ('p i = f x', 'p i ≠ f x'),
+    'terminal_search': ('u.rank ≤ k', 'u.rank < k'),
+    'covering': ('m i ≤ M*s^2', 'm i ≤ M*s'),
+    'mark': ('≤ 2 * E.card', '≤ E.card'),
+    'projection': ('a.weighted w ≤ t.rank', 'a.weighted w < t.rank'),
+    'valve_bound': ('a.reward v + 1 ≤', 'a.reward v + 2 ≤'),
+    'assembler': ('t.rank ≤ 7*r', 't.rank ≤ 6*r'),
+    'truncation': ('4^d *', '5^d *'),
+    'final_loop': ('build s [] = f', 'build 0 [] = f'),
+    'result': ('2^e *', '2^(e+1) *'),
+    'address': ('1003*q ≤ a', '1004*q ≤ a'),
+    'count_cost': ('2240 * q * n', '2241 * q * n'),
+    'adaptation': ('≤ 2^d * total', '≤ 1^d * total'),
+}
+
+
+def run(*args, data=None, good=True):
+    p = subprocess.run([*FLAGS, *args], input=data, cwd=BASE, text=True,
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if (p.returncode == 0) != good or re.search(r'panic|segmentation fault|stack overflow', p.stdout, re.I):
+        raise RuntimeError(f'bad exit or diagnostics in {args}\n{p.stdout[-3500:]}')
+    return p.stdout
+
+
+def controls():
+    src = (BASE / 'Acceptance.lean').read_text()
+    lines = src.splitlines()
+    starts = {m[1]: i for i, line in enumerate(lines, 1)
+              if (m := re.match(r'^theorem (\w+)', line))}
+    if set(starts) != set(CHANGES):
+        raise RuntimeError('every consumer must have one control')
+    sections = list(starts.values()) + [len(lines)+1]
+    # The consumers never reference each other. Test each edit in its own
+    # theorem, in one Lean session, and require one type error in each.
+    for k, name in enumerate(starts):
+        a, b = sections[k]-1, sections[k+1]-1
+        chunk = '\n'.join(lines[a:b])
+        before, after = CHANGES[name]
+        if chunk.count(before) != 1:
+            raise RuntimeError(f'mutation drift in {name}')
+        lines[a:b] = chunk.replace(before, after).split('\n')
+    result = run('--stdin', data='\n'.join(lines)+'\n', good=False)
+    errors = [(int(i), msg) for i, msg in re.findall(r':(\d+):\d+: error: ([^\n]*)', result)]
+    if len(errors) != len(starts):
+        raise RuntimeError(result)
+    for k, name in enumerate(starts):
+        local = [msg for i, msg in errors if sections[k] <= i < sections[k+1]]
+        if len(local) != 1 or 'type mismatch' not in local[0].lower():
+            raise RuntimeError(f'wrong rejection in {name}\n{result}')
+        print('Rejected altered consumer', name, flush=True)
+
+
+def replay():
+    source = (BASE / 'Replay.lean').read_text()
+    names = re.findall(r'`(CubeTree\.\w+(?:\.\w+)*)', source)
+    if not names or len(names) != len(set(names)):
+        raise RuntimeError('empty or duplicate theorem list')
+    log = run('--run', 'Replay.lean')
+    if re.findall(r'^Replayed (CubeTree\..+)$', log, re.M) != names:
+        raise RuntimeError('missing result from kernel replay')
+    print(log, end='', flush=True)
+    token = ', `Quot.sound]'
+    if source.count(token) != 1:
+        raise RuntimeError('axiom allowlist changed')
+    with NamedTemporaryFile('w', dir=BASE / '.lake', suffix='.lean', encoding='utf-8') as tmp:
+        tmp.write(source.replace(token, ']'))
+        tmp.flush()
+        negative = run('--run', tmp.name, good=False)
+    if 'Unapproved transitive axiom Quot.sound' not in negative:
+        raise RuntimeError(negative)
+    print('Rejected altered axiom allowlist')
+
+
+if __name__ == '__main__':
+    print(run('Acceptance.lean'), end='', flush=True)
+    controls()
+    replay()

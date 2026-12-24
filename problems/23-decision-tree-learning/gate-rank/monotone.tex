@@ -1,0 +1,2152 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage{microtype}
+\hypersetup{
+ pdftitle={Proper learning of monotone decision trees via read-once formulas},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Learning Boolean functions under the uniform distribution},
+ pdfkeywords={Decision tree rank, membership queries, read-once formulas, influence}}
+\setlength{\textwidth}{34pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\ee}{\mathbb E}
+\newcommand{\pp}{\mathbb P}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\val}{\operatorname{val}}
+\newcommand{\Inf}{\operatorname{Inf}}
+\newcommand{\ro}{\operatorname{ro}}
+\newcommand{\dom}{\operatorname{dom}}
+\newcommand{\maj}{\operatorname{Maj}}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\cl}[1]{\lceil #1\rceil}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\rjoin}{\mathbin{\star}}
+\newcommand{\size}{\operatorname{size}}
+\title[Proper learning via read-once formulas]{Proper learning of monotone decision trees\\via read-once formulas}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 06E30}
+\keywords{Monotone Boolean function, decision tree, rank, read-once formula}
+\begin{document}
+
+\begin{abstract}
+Let an increasing Boolean function have a decision tree with $s$ leaves.
+Suppose it has a read-once formula of arbitrary depth over increasing
+gates of arbitrary arity. The inputs of each gate
+fall into at most $c$ classes within which any permutation preserves
+the gate. With membership queries alone we construct an ordinary
+decision tree of uniform error at most $\eps$ in deterministic
+time $2^{O(c)}\poly(n,s,1/\eps)$. Both the number of queries and the
+output size are polynomial independently of $c$. No formula or
+classes are supplied. In particular the result covers unbounded
+counting thresholds and arbitrary gates of logarithmic arity.
+We recover an exact formula by comparing restrictions and closing
+partial lists of minimal certificates under swaps. A counting lemma
+on a product of chains makes it possible to test coverage without
+enumerating the entire product.
+A compiler achieves rank at most seven times the optimal decision tree
+rank, without a factor for the formula depth. We show how to keep
+its state space small even when interchangeable inputs stand for
+different subformulas.
+A second algorithm takes time $4^k\poly(n,s,1/\eps)$, where $k$ is the
+maximum number of disjoint pairs that can each realize both AND and OR
+under restrictions. A combined algorithm can ignore such pairs
+inside suitable modules. For $k=0$, uniform examples suffice.
+For global classes of input coordinates, we keep the original leaf
+budget and allow approximate symmetries even for nonmonotone targets.
+We give monotone targets in the polynomial range on which even a mixture
+of influence rankings and intersections of short certificates requires
+superpolynomially many leaves. A polynomial-time algorithm for all
+monotone targets remains open.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A decision tree can use many different orders of reading the same set of
+variables. A formula on disjoint sets of variables gives information about
+useful orders, but evaluating one subformula at a time can lose to a tree
+that switches between them. Even a small increase in cost at each
+composition would be problematic for formulas of unbounded depth.
+
+We study the monotone-target question in Section~4 of Blanc, Lange, Qiao
+and Tan~\cite{problem}. An ordinary decision tree tests a single input bit
+at each internal node, and its size is the number of leaves, counting all
+occurrences. An increasing function $f\colon\bits^n\to\bits$ has
+$f(x)\le f(y)$ whenever $x_i\le y_i$ for all $i$. A learner knows $n$,
+$s\ge1$ and $0<\eps<1$ and may request the value of $f$ at any input.
+The promise is that $f$ has a tree with at most $s$ leaves. The learner
+must write a tree $T$ with
+\[
+  \pp[T(X)\ne f(X)]\le\eps,\qquad X\ \text{uniform on }\bits^n.
+\]
+The output need not be monotone and may have more than $s$ leaves. We call this proper learning, in the weak sense of~\cite{problem}.
+We count the time to write every node. Logarithms are binary unless
+marked $\ln$. We include the bit cost of the supplied rational
+accuracy throughout. Except for the parameter depending on $\eps$
+in Section~\ref{sec:flat}, one can equivalently round down to a
+dyadic accuracy between $\eps/2$ and $\eps$.
+
+\subsection{Results}
+A read-once formula is a tree of gates in which each variable labels at
+most one leaf. We allow unused variables and constants. We work over
+the basis of all increasing Boolean gates. Two input positions of a gate
+are \emph{interchangeable} if their transposition preserves the
+gate. This is an equivalence relation, by conjugating one transposition
+by another. Call its equivalence classes the \emph{classes} of the
+gate. The gate is a function of the numbers of ones in its classes.
+Importantly, inputs in the same class may be computed by quite
+different subformulas.
+
+Write $c(f)$ for the least possible maximum number of classes at
+any gate in such a formula for $f$, taking $c(f)\ge 1$ by convention.
+Define $a(f)$ similarly for the number of slots outside a largest
+class, and $b(f)\ge2$ for maximum arity. A single gate always suffices,
+and $c(f)\le a(f)+1\le b(f)$.
+
+\begin{theorem}[Hidden gates]\label{th:gates}
+There is a deterministic proper learner with running time
+\[
+       2^{O(c(f))}\poly(n,s,1/\eps).
+\]
+It makes $\poly(n,s)$ membership queries, independently of $c(f)$.
+The tree it writes has depth $O(\log(2s/\eps))$ with an absolute
+constant. No formula, partition, list of gates or structural parameter
+is supplied.
+\end{theorem}
+
+The algorithm is polynomial-time for $c(f)=O(\log(2ns/\eps))$.
+In particular, $c(f)=1$ allows arbitrary compositions on disjoint
+variables of unbounded counting thresholds. A logarithmic bound on
+$b(f)$ also suffices, even with no symmetry assumptions. One may mix
+the two kinds of gates, or use several large classes at each gate.
+
+Two steps give the theorem. First, we recover a formula exactly. A proposed
+group of variables can have two different nonconstant truth tables as the
+exterior assignment varies. We show how to find a new variable belonging to
+\emph{every} larger group that acts on the rest of the function through
+one bit. We then infer classes from the sets of minimal
+certificates that we have seen. Testing whether any inputs are
+still uncovered is a dualization problem. Even for logarithmically
+many classes the product of their sizes may be superpolynomial.
+We prove a bound on the product of the sizes of the classes that
+must be used away from their endpoints in a witness to noncoverage.
+Second, we compare the rank of a tree respecting the decomposition to
+the optimum over all trees. The comparison holds with a constant factor
+at the root of the entire formula. A dynamic program implements it with
+a cut on the number of actual input probes. The exact tree in the
+comparison need never be written.
+
+Here is another parameter. Put an edge $ij$ in $G_f$ if there are two
+assignments to the coordinates other than $i,j$ such that the two
+remaining functions are respectively $x_i\land x_j$ and $x_i\lor x_j$.
+Write $k(f)$ for the matching number of $G_f$.
+
+\begin{theorem}[Disjoint pairs]\label{th:pairs}
+A deterministic learner runs in time $4^{k(f)}\poly(n,s,1/\eps)$.
+It returns a tree of depth at most $2k(f)+O(\log(2s/\eps))$
+and does not require $G_f$ as input.
+In particular this applies with $k(f)\le k$ if $f$ has a monotone
+AND/OR formula in which at most $k$ variables occur more than once,
+with no bound on their multiplicities.
+\end{theorem}
+
+\begin{theorem}[Uniform examples]\label{th:samples}
+For $k(f)=0$, a learner using only independent uniform labeled
+examples takes time $\poly(n,s,1/\eps,\log(2/\delta))$ and returns an
+ordinary tree of depth $O(\log(2s/\eps))$ with error at most $\eps$
+with probability at least $1-\delta$, for $0<\delta<1$.
+\end{theorem}
+
+Theorem~\ref{th:together} combines the first two algorithms.
+It need only charge pairs outside modules with few classes per gate.
+The selection of these pairs uses failed attempts at formula
+recovery. Section~\ref{sec:greedy} examines a different
+strategy. A positive and a negative certificate must share a coordinate.
+Even when the learner can choose the two certificates, taking a shared
+coordinate of short certificates can be costly. We prove a lower bound
+allowing the learner to alternate this rule with influence-based choices.
+The target family also illustrates why it matters how many different
+input histories reach a continuation.
+Section~\ref{sec:flat} gives a complementary result for permutations
+of the original coordinates. It keeps the size bound $s$ and uses
+a deterministic batch of membership queries.
+
+\subsection{Prior work}
+Blanc, Lange, Qiao and Tan~\cite{blqt} give an almost-polynomial-time
+algorithm with a size-$s$ output guarantee. Their monotone version uses
+random examples. The polynomial-time result of O'Donnell and
+Servedio~\cite{os} for monotone targets at constant accuracy gives a
+Fourier predictor. The distinction between an efficient predictor and an
+explicit tree is central to the question of~\cite{problem}.
+Wang~\cite{wang}, Theorem~1.1 and Appendix~B, gives a conditional
+obstruction to polynomial-time proper learning for general targets under
+the uniform distribution. The construction uses signed comparisons and
+does not impose increasing targets. The monotone lower bounds
+in~\cite{wang} for particular split rules are relevant here.
+
+Angluin, Hellerstein and Karpinski~\cite{ahk} learn monotone read-once
+AND/OR formulas exactly from membership queries. Bshouty, Hancock,
+Hellerstein and Karpinski~\cite{bhhk} already give exact identification
+by membership queries alone for read-once formulas of unbounded
+counting thresholds. Hancock and
+Hellerstein~\cite{hh} include threshold gates in an extended basis
+learned with membership and equivalence queries. Bshouty, Hancock and
+Hellerstein~\cite{bhh} treat generalized bases, including arbitrary
+constant fan-in, with membership and equivalence queries.
+Chistikov~\cite{chistikov} gives checking tests for arbitrary bases and
+a polynomial query bound for each fixed finite basis using membership
+and subcube identity queries. The latter constancy tests take two
+membership queries for an increasing target. Partial symmetry is
+classical. The special case with at most $a$ positions outside
+one class is called $a$-cosymmetry in~\cite[Definition 1.2]{bwy},
+which studies testing and sampling. The count vectors of classes
+also occur in the theory of simple games~\cite{games}. We use a
+budget on the number of \emph{individual} extremal points, counting
+each orbit with its full multiplicity.
+
+A related manuscript~\cite{threshold}, Theorems 1.2 and 5.1, treats a
+mixture of arbitrary gates of fixed arity bound $d$ and unbounded
+counting thresholds. It uses checking sets and insertion, with a query
+bound of $(n+1)^{O(d)}$ times a function of $d$ that is independent of
+$s$. Its rank comparison has factor $8(d+1)$. The shared ideas include
+charging rank minus one, tracking costs for the two output labels and
+truncating by the number of tests. Here we use the leaf budget also
+during identification. We allow partially symmetric gates, give
+a rank factor of seven independent of all arities, and bound the time
+in terms of $c(f)$. The weight-zero cases require care even when
+$c(f)=1$.
+
+For AND/OR formulas the characterization by intersections of minimal
+certificates is due to Gurvich, see~\cite{gurvich}. The use of
+second moments to find the operations of a read-once formula is
+classical, see Schapire~\cite{schapire}. We also need to control which
+queries remain useful after ignoring variables.
+
+We use the rank of Ehrenfeucht and Haussler~\cite{eh}. Dahiya and
+Mahajan~\cite{dm} bound the rank of a disjoint composition by weighted
+\emph{depth} in both directions. We use their rank-minus-one charges
+in a weighted \emph{rank} recurrence. This keeps the branching contribution
+of queries of weight zero. A second, output-specific rank accounts for
+the case in which an entire subformula has the same optimal rank as
+its parent. The uniform truncation of low-rank trees is standard
+\cite{fkv}. We include a counting proof to track stopping at the cutoff.
+
+\section{Recovering the hidden formula}\label{sec:recover}
+
+For a monotone function call a set $P$ a positive prime if setting its
+bits to one forces output one and no proper subset does so. Negative
+primes $N$ force zero by setting their bits to zero. More generally, a
+certificate is a partial assignment that forces a label. In an
+inclusion-minimal certificate all fixed bits equal the label, by
+monotonicity. We represent primes by their sets of indices.
+A positive prime and a negative prime always intersect.
+
+\begin{lemma}[Prime budget]\label{le:budget}
+An increasing function with an $s$-leaf tree has at most $s$ primes
+of the two polarities combined. The same bound holds after any restriction.
+\end{lemma}
+\begin{proof}
+Take the minimal positive points $1_P$ and the maximal negative points
+$1_{\overline N}$. Two distinct minimal positive points cannot reach the
+same leaf, since their meet would reach it too. Use the join for negative
+points. Opposite labels go to different leaves. A restriction only
+removes parts of the tree.
+\end{proof}
+
+This is the elementary count used also in~\cite[Appendix V.2]{wang}.
+At a positive input, try deleting its ones in order, keeping each
+deletion that preserves the label. An unsuccessful deletion stays
+unsuccessful as other ones are removed. This yields a positive prime.
+The dual procedure gives a negative prime at a negative input. We use
+at most $n+1$ membership queries in either case.
+
+\subsection{Finding a group of inputs}
+Let $B$ be a nonempty set of coordinates. For an exterior assignment
+$c$ let $S_c$ be the truth table on $B$ obtained by fixing the other
+coordinates to $c$. Call a table \emph{active} if it takes both values.
+A \emph{module} is a set $M$ for which
+\[
+ f(x)=G\big(x_{\overline M},H(x_M)\big)
+\]
+with $G,H$ increasing. Equivalently, all active tables on $M$ coincide.
+Indeed each exterior unary map is the identity or a constant. Conversely,
+given an active table one can implement its two values by a comparable
+pair of inputs on $M$ and use the value of $f$ there to define $G$.
+If all tables are constant the module can be ignored.
+
+\begin{lemma}[Extending a group]\label{le:closure}
+Given two distinct active tables $S_c,S_d$, one can find a coordinate
+outside $B$ in every module containing $B$. Given a row witnessing
+the disagreement, this takes $O(n^2)$ membership queries and
+$\poly(n)$ time.
+\end{lemma}
+\begin{proof}
+Keep just three rows in all tables used in this proof, the two
+corners of the $B$-cube and the given distinguishing row.
+By monotonicity this preserves activity, and it preserves every
+factorization through a containing module.
+
+For any such module $M$, both exterior unary maps determined by $c,d$
+outside $M$ must be the identity. Changing only the positions of
+$M\setminus B$ from $c$ to $d$ therefore gives the table $S_d$.
+
+As long as possible move one of $c,d$ toward the other by a single bit,
+keeping two distinct active tables on these rows. Each move reduces
+Hamming distance, and we can test all moves in $O(n)$ queries per step. Let $D$
+be the remaining set of differences. If a single move toward the other
+endpoint still gives an active table, it must change the table, by the
+stopping condition. The bit moved belongs to every $M$, since a change
+outside $M$ between active contexts preserves the table.
+
+It remains to handle the case in which each such move gives a constant.
+Write $c^i$ for a move from $c$ toward $d$ and $c^{ij}$ for two moves.
+By monotonicity the constant at $c^i$ is $d_i$. For opposite colors
+$d_i\ne d_j$, draw $i\to j$ if $S_{c^{ij}}$ is constant $d_i$, draw
+$j\to i$ if it is constant $d_j$, and otherwise draw neither arc.
+
+Fix $M$ and let $U=D\cap M$. It is nonempty. It contains both colors,
+since moving just $U$ gives $S_d$ and any intermediate table between
+two comparable active tables is active. If $i\notin U$ and $j\in U$
+have opposite colors, the move at $i$ alone makes the exterior unary
+map constant. In fact the unchanged inner section at $c$ takes both
+values. Hence the move at $j$ cannot affect the resulting constant,
+and the arc is $i\to j$. No arc leaves $U$, and every vertex outside
+$U$ has an arc into it. Every sink strongly connected component is
+therefore contained in $U$. Any vertex of one such component works
+simultaneously for all $M$. The pair tests fit the same query bound.
+\end{proof}
+
+\subsection{Learning by restrictions}
+Maintain a list of labeled examples. A build at trial parameter $h$
+seeks a formula agreeing with this list. At every stage the working
+target is a restriction of $f$. The coordinates still live stand for
+disjoint formulas on the original variables. Initially they are the
+variables themselves. The examples are expressed on the live coordinates
+and have their original labels.
+
+First try fixing a coordinate to zero, using a query at every transformed
+example to test that all labels are preserved. If this works, drop the
+coordinate and project the examples. Allow any successful choice.
+This includes every irrelevant coordinate. With zero or one coordinate
+left, read the remaining truth table directly.
+
+Otherwise start with each pair of live inputs in turn as a candidate
+$B$. At each example inspect the two corners of its section, skipping
+constant sections. Choose the first active section $S_c$ as anchor.
+Find an edge $z^0<z^1$ with $S_c(z^u)=u$ by walking from all zeros
+to all ones. For each example with active section $S_e$, row $z$ on
+$B$ and label $u=S_e(z)$, test
+\begin{equation}\label{eq:row}
+                    S_c(z)=u,\qquad S_e(z^u)=u .
+\end{equation}
+A failure gives a row on which the two active sections differ.
+Apply Lemma~\ref{le:closure}, enlarge $B$ by the returned coordinate
+and repeat. Both tests matter. The first checks which bit the new
+formula will supply, and the second checks the response to its
+representative in the reduced oracle. With no active section any
+single projection would work.
+
+If the tests pass, we recover the entire anchor section as a gate
+$H$, or prove that it has more than $h$ classes. In the latter case
+abandon \emph{just this seed}, and continue with the next pair at the
+same budget $h$.
+
+\subsection{Finding an uncovered count vector}
+Suppose the slots are divided into $r$ classes of sizes
+$m_1,\ldots,m_r$. We have two disjoint collections of covered
+inputs. One is an upper set specified by positive patterns $p$,
+which cover count vectors $x$ with $p\le x$. The other is a lower
+set specified by negative patterns $q$, which cover $x\le q$.
+We always express a pattern by its \emph{one} counts, so a negative
+prime $N$ gives the counts in the complement of $N$.
+The multiplicity of a pattern $p$ is
+$\prod_i\binom{m_i}{p_i}$. Call $i$ interior in $x$ if $0<x_i<m_i$,
+and write $J(x)$ for the set of such indices.
+
+\begin{lemma}[A small search for noncoverage]\label{le:grid}
+Suppose every listed pattern has multiplicity at most $s$, and let
+$M=\max_i m_i$. If any count vector is uncovered, there is one with
+\[
+                    \prod_{i\in J(x)} m_i\le Ms^2 .
+\]
+\end{lemma}
+\begin{proof}
+Choose an uncovered $x$ minimizing $|J(x)|$. Set $J=J(x)$.
+For $i\in J$, rounding $x_i$ down to zero gives a covered vector.
+It must have a negative witness $q^i$ with $q^i_i<x_i$ and
+$q^i_k\ge x_k$ for $k\ne i$. Rounding $x_i$ up to $m_i$ likewise
+gives a positive witness $p^i$ with $p^i_i>x_i$ and
+$p^i_k\le x_k$ for $k\ne i$.
+
+For every ordered pair of distinct $i,j\in J$ we have
+$p^j\not\le q^i$ by disjointness. The conflict must be at $i$ or
+at $j$. In the first case $0<p^j_i\le x_i<m_i$, so $i\in J(p^j)$.
+In the second case $0<x_j\le q^i_j<m_j$, so $j\in J(q^i)$.
+
+Put $w_i=\log m_i$ and $T=\sum_{i\in J}w_i$. At any listed pattern
+the sum of its interior weights is at most $\log s$, since
+$\binom{m}{u}\ge m$ for $0<u<m$. Sum $w_iw_j$ over the pairs above.
+The first case charges at most $w_j\log s$ per $j$ and the second
+at most $w_i\log s$ per $i$. Thus
+\[
+                 T^2-T\log M\le T^2-\sum_{i\in J}w_i^2
+                              \le 2T\log s .
+\]
+This gives the result, including $J=\varnothing$.
+\end{proof}
+
+Try the $3^r$ specifications of which entries are zero, full or
+interior. Skip any specification violating the bound. Each remaining
+one gives at most $Ms^2$ count vectors to test. In particular this
+is a test of duality for two explicit invariant lists in time
+$2^{O(r)}\poly(n,s)$ when $s$ bounds their combined explicit length.
+The same statement would not follow from a bound on the number of
+patterns alone.
+
+The bound is sharp under the lemma's per-pattern hypothesis.
+Take three classes of size $m\ge2$ indexed cyclically. For both
+signs list the supports consisting of an entire class $j$ and one
+member of class $j-1$, with all choices of this member. Opposite
+supports intersect, and each pattern has multiplicity $s=m$.
+If an uncovered vector had count $m$ at $j$, it would have count
+zero at $j-1$. Likewise a zero forces a full preceding class.
+This alternation is impossible on a three-cycle. Every all-interior
+vector is uncovered and the product is $m^3=Ms^2$.
+
+\subsection{Learning a section}
+\begin{lemma}\label{le:interp}
+Given membership access to an increasing section with at most $s$
+primes, one can recover all its primes and classes, or certify that
+it has more than $h$ classes, in $2^{O(h)}\poly(n,s)$ time and
+$\poly(n,s)$ membership queries.
+\end{lemma}
+\begin{proof}
+Maintain two lists of actual primes, one per sign, initially empty.
+After every addition close the lists under single swaps that give
+actual primes. For every new prime, swap each member of its support
+with each nonmember in turn. Check the resulting set for forcing and minimality with
+at most $n+1$ memberships, at its extreme point and one-bit neighbors.
+Enqueue each new prime once. The total number enqueued is at most
+$s$, including discoveries made in this closure.
+
+Compute the equivalence classes of transpositions preserving both
+lists by checking set membership. Every true gate transposition
+preserves the closed lists. Thus the observed partition is coarser
+than or equal to the true one. If more than $h$ classes appear, we
+may safely report this. Otherwise the listed primes occur in complete
+orbits under permutations within each observed class. Each orbit
+has multiplicity at most $s$. The positive and negative cones do not
+overlap, and the union is tested by Lemma~\ref{le:grid}. This search
+uses no oracle calls.
+
+If there is an uncovered count vector, take any input with those
+counts. Query the section and minimize to a prime of the observed
+sign. It is new, so return to the closure step. If no such input
+exists, the section is determined. Each prime is already listed
+by considering its extremal point. The observed classes are now
+exact, since a permutation preserving the lists preserves the gate.
+\end{proof}
+
+The same proof applies to enumerating minimal transversals of an
+explicit clutter with $h$ interchangeability classes. Use its
+monotone DNF as the oracle. Negative primes are the desired minimal
+transversals, and the supplied edges are precisely the positive primes.
+If the output size is unknown, try doubling bounds on the total
+number of primes. Stop a trial as soon as the budget is exceeded.
+For completeness even with an underestimated budget, check the
+multiplicity hypothesis before the coverage search. The observed
+lists always satisfy it once the closure at that step fits the budget.
+The time is $2^{O(h)}$ times a polynomial in input and output length.
+
+\subsection{Contraction}
+Use $H$ to contract $B$. Replace the group in each example by the
+bit $H(z)$, and on the oracle side represent the new bit $u$ by
+$z^u$. The output formula for the new bit is $H$ applied to the
+formulas of the contracted coordinates. The two tests~\eqref{eq:row}
+preserve each active label. Inactive labels are constant across the
+rows. Since the representatives differ in exactly one position, the
+new oracle is a restriction costing one original query per request.
+This holds even if the proposed group fails to be a module elsewhere.
+Remove inessential gate inputs and suppress unary gates. These operations
+use the prime lists alone. Continue with the smaller problem.
+If every seed fails, this build fails.
+
+\begin{lemma}\label{le:build}
+At trial parameter $h\ge c(f)$ the build succeeds on every list
+of at most $s$ examples labeled by $f$. Its output is a read-once
+formula consistent with the list.
+\end{lemma}
+\begin{proof}
+Fixing some inputs of a gate leaves at most the original number of
+classes, since surviving within-class swaps still preserve the gate.
+This applies also after propagating constants and reducing
+the formula. When no deletion works, all live coordinates are essential.
+In a reduced representation with at least two variables take a bottom
+gate. Its inputs form a module. Starting from two such inputs, every
+extension stays inside this module. Every active section on a subset
+of these inputs is a restriction of this gate, since the outer context
+must pass its answer unchanged. Hence section recovery will succeed when
+the tests pass, at latest on the whole module. The choice actually
+made can be different. Each contraction reduces the number of
+coordinates and preserves the restriction and example invariants.
+Substituting the recorded formulas back proves consistency.
+\end{proof}
+
+\subsection{Verification from membership queries}
+The positive primes of a gate on disjoint nonconstant child functions
+are obtained by choosing a positive prime of the gate and one positive
+prime in each chosen child, and taking the union. To see this, at a
+minimal positive point consider just the children returning one.
+They must constitute a minimal forcing set, and no other bits can be
+present. Conversely each chosen bit is necessary, first in its child
+and then at the gate. The negative argument is dual.
+
+For each color, compute the first $s+1$ distinct primes or the whole list
+if shorter. This takes polynomial time since all the local gate primes
+are already explicit. At each gate form the indicated
+Cartesian products, capping even intermediate lists at $s+1$. Every selected child
+has at least one prime of the required color. Distinct choices give
+distinct sets because the children are nonconstant on disjoint supports.
+The constant formula has the empty prime of its label.
+
+Test each listed extremal point in $f$ both for its label and for
+minimality by moving each fixed bit once. A failed test gives a
+disagreement, including the neighboring point in case of failed
+minimality. At most $s$ distinct primes can pass by
+Lemma~\ref{le:budget}. If every test passes, the lists are complete
+and the two functions are equal by monotonicity. Otherwise move the
+disagreement to a prime point of $f$ by the deletion procedure. The
+candidate remains wrong there by monotonicity, so this gives a new
+labeled example.
+
+Start at $h=1$, keeping every example on subsequent builds and increasing
+$h$ by one only after a failed build. There are at most $s$ additions
+and at most $c(f)-1$ increases. Each build makes at most $n$ reductions, with
+at most $n^2$ seeds and $n$ extensions per seed. Each extension uses
+a scan of the examples and polynomially many further queries. The
+number of membership queries, including verification, is
+$\poly(n,s)$, and the time for exact formula recovery is
+$2^{O(c(f))}\poly(n,s)$.
+
+\section{Rank under composition}\label{sec:rank}
+
+We next explain why a disjoint formula can be used for evaluation
+without paying a factor at each level. In this section we compare
+finite trees, with no restriction on the time to find them.
+
+\subsection{Rank with charges}
+For nonnegative integers put
+\[
+ a\rjoin b =
+ \begin{cases}
+  a+1 & a=b,\\
+  \max(a,b) & a\ne b.
+ \end{cases}
+\]
+This operation is monotone in both arguments and commutes with adding
+a common integer. Ordinary rank assigns zero to each leaf and combines
+the ranks of the two children by $\rjoin$. Write $R(f)$ for minimum
+rank among exact trees for $f$. A rank-$r$ tree has at least $2^r$
+leaves by induction. Tests of fixed bits and repeated tests on a path
+can always be removed. More generally, restricting coordinates or
+identifying several coordinates with one does not increase minimum
+rank. Relabel the queries and prune.
+
+For integer costs $w_i\ge0$ define the weighted rank of a tree by the same
+initialization with internal recurrence
+\[
+             w_i+(a\rjoin b).
+\]
+Write $R_w(g)$ for its minimum. If a single weight increases by one,
+this minimum increases by at most one. Indeed take an optimal tree
+with no repetitions. Below a query to that bit nothing changes. At it
+the cost goes up by one, and above it the increase is at most one by
+monotonicity and translation. Changing the function by a restriction
+cannot increase the minimum with the other weights unchanged.
+
+\begin{lemma}[Weighted projection]\label{le:weight}
+Let $g$ be any Boolean function, with disjoint nonconstant Boolean
+functions $h_i$ substituted for its inputs. Write $F=g(h_1,\ldots,h_m)$.
+Then
+\[
+                    R_w(g)\le R(F),\qquad w_i=R(h_i)-1.
+\]
+\end{lemma}
+\begin{proof}
+Induct on the number of raw inputs, allowing removal of a block
+whenever its output is fixed. With no inputs the statement is immediate.
+Suppose an optimal tree for $F$ first queries a bit of $h_i$, and let
+$r_i=R(h_i)$. If both cofactors of $h_i$ are constant, they are
+opposite, $w_i=0$, and we can query input $i$ of $g$ at zero charge.
+The two resulting weighted ranks are bounded by the ranks of the
+corresponding raw subtrees by induction. Combining gives the claim.
+
+If a nonconstant cofactor retains rank $r_i$, apply induction to that
+branch alone, with the same outside function and weights. This covers
+the case of just one constant cofactor, since combining zero and a
+positive rank gives the latter. Otherwise both cofactors have rank
+$r_i-1\ge1$. Indeed, their ranks are smaller than $r_i$, and
+combining them must give at least $r_i$. Apply induction on both
+branches with $w_i$ reduced by one. Each branch of the original tree
+has rank at least $R_w(g)-1$ by the single-weight observation.
+Combining gives rank at least $R_w(g)$.
+\end{proof}
+
+For nonconstant $g$ every nonempty root-to-leaf path contributes its
+total charge plus at least one to a lower bound on weighted rank.
+Thus Lemma~\ref{le:weight} implies the weighted-depth lower bound
+of Dahiya and Mahajan~\cite[Theorem 6.5]{dm}. The proof follows
+their first-query argument. Retaining $\rjoin$ also accounts for
+paths with the same charges that diverge early.
+
+We use their substitution upper bound in the following form. If the
+two output labels of an ordinary tree of rank $a$ are replaced by
+trees of ranks $p,q$, the result has rank at most
+$a+\max(p,q)$. This follows by putting the common terminal reward
+$\max(p,q)$ on the first tree. It applies even when each occurrence
+gets its own continuation within these bounds.
+
+\subsection{Paying for an extra test}
+For $c\in\bits$ let $V_c(f)$ be minimum rank with initial value one
+on leaves labeled $c$ and zero on the others. Then
+\[
+ R(f)\le V_c(f)\le R(f)+1,\qquad
+ \sigma(f)=V_0(f)+V_1(f)-2R(f)\in\{0,1,2\}.
+\]
+The inequalities follow by monotonicity and translation. The same
+restriction and identification argument applies to $V_c$. For
+nonconstant $f$ this is one plus the minimum worst-case number of
+prediction mistakes on $c$-inputs in~\cite[Section~4]{threshold}.
+To see this, predict a bit value before each test. Minimizing the
+worst number of wrong predictions plus terminal cost gives exactly
+the $\rjoin$ recurrence, by predicting the higher-cost branch.
+In a reduced tree the parent of every opposite leaf also
+admits a $c$-input, so the opposite leaf can cost at most one extra
+mistake.
+
+\begin{lemma}\label{le:valve}
+For nonconstant $h$ and fresh variables $u,v$,
+\[
+\begin{split}
+ V_1\big(h\land(u\lor v)\big)&\ge V_1(h)+1,\\
+ V_0\big(h\lor(u\land v)\big)&\ge V_0(h)+1.
+\end{split}
+\]
+\end{lemma}
+\begin{proof}
+For the first inequality allow any $h$ attaining one. Induct on an
+exact tree for the left side. At a test of $u$ or $v$, both branches
+have $h$ as a restriction, so both have cost at least $V_1(h)$.
+At a test inside $h$, if both cofactors attain one, use induction on
+both and translate by one. If one cofactor is identically zero, the
+other has value of $V_1$ at least one. Its value is at least $V_1(h)$
+since adjoining the zero leaf does not increase it. Use induction on
+that side. A constant output at the root is impossible. The second
+inequality follows by duality.
+\end{proof}
+
+In particular suppose $h$ is a restriction of $f$ with
+$R(h)=R(f)$ and $f$ has a restriction $h\land L$ on disjoint
+variables. If the nonempty set $\{L=1\}$ is increasing and is not a
+subcube, it has two incomparable minimal points. Fix the coordinates
+on which these agree, and identify the two sets of directed differences
+with $u$ and $v$. On the resulting square $L$ is $u\lor v$, since
+the meet of the two points is false. By Lemma~\ref{le:valve},
+$\sigma(f)\ge\sigma(h)+1$. The dual statement holds for $h\lor L$
+when $\{L=0\}$ is not a subcube.
+
+\subsection{Permitted evaluation strategies}
+In a reduced formula all gates depend on every input and each child
+is nonconstant. Every child is a restriction of its parent. Indeed
+one can make a monotone gate act as any one of its essential inputs
+by fixing all the others, and the corresponding child outputs can
+be prescribed independently.
+
+A nonconstant increasing function has rank one exactly when it is a
+decision list of literals. At a rank-one node at least one branch is
+constant. Suppress redundant nodes. If the constant is $a$, the bit
+value giving it must be $a$ by monotonicity. Such a bit is called
+canalizing. The last test is just a literal. Conversely a tree in
+this form has rank one. One can recognize these lists on a supplied
+formula by testing for canalizing bits at the two extreme assignments
+of the remaining variables and peeling any successful test. The surviving
+restriction still has rank at most one. If a list is left with a single
+variable its two answers are immediate. If a list contains several
+canalizing variables, their stop value must be the same. They are
+interchangeable, since any of them at its stop value forces that
+output, and the only remaining case sets all to the other value.
+
+Fix one such list for every rank-one subformula. At a gate call
+children of rank one \emph{light}, and children of rank at least two
+\emph{heavy}. In a permitted evaluation we may interleave raw tests from
+the lists, following the fixed order within each list and stopping its
+tests as soon as it returns. When we request a heavy child, we evaluate
+it to completion by a permitted evaluation and resume with its answer.
+The subsequent strategy depends on the answer alone. This convention
+applies recursively. For a rank-one root just run its list.
+
+Form the \emph{outer function} by substituting the actual lists for
+the light inputs, retaining one distinct formal input for each heavy
+child. Give the list bits charge zero and heavy input $i$ charge
+$w_i=R(h_i)-1$. Lemma~\ref{le:weight}, applied also to singleton
+blocks, yields an outer tree of weighted rank at most the rank of the
+whole function.
+
+\begin{lemma}[List order]\label{le:order}
+An optimal weighted outer tree exists which uses every remaining list
+in prefix order, stopping on absorption, and only asks relevant queries.
+Moreover a list that is a pure conjunction or disjunction can be
+evaluated to completion when first used.
+\end{lemma}
+\begin{proof}
+At a partial computation a list is either settled or a fresh suffix.
+Take an optimal first query and drop irrelevant queries. Suppose it is
+in an unsettled list. If it can settle the list immediately for one
+answer, it is interchangeable with the prescribed first bit.
+If neither answer settles the list, then each cofactor still has
+\emph{both} fixed-list games as restrictions, since both list outputs
+are still attainable on disjoint coordinates. Let the optima of those
+games be $a,b$. Each cofactor has weighted rank at least $\max(a,b)$.
+The proposed query therefore costs at least $1+\max(a,b)$. Reading the
+list first and then using optimal strategies for its two outputs costs
+at most this much by substitution. Apply induction to the remaining
+games. When the list is relevant all probes in this full list evaluation
+are relevant, since each remaining suffix is nonconstant. A heavy
+query just leaves two smaller games.
+
+For the extra assertion consider a first probe in an OR of length
+at least two. Its high branch costs at least $b$ and the low
+branch still has both fixed games as restrictions. The cost is
+therefore at least
+\[
+      \max(a,b)\rjoin b=\max(a,b+1).
+\]
+A full OR evaluation with continuations of ranks $a,b$ realizes this
+bound, by applying $\rjoin$ along the chain. The AND cost is
+$\max(a+1,b)$. Use these whole evaluations in the same induction.
+For a literal the cost is $a\rjoin b$.
+\end{proof}
+
+\subsection{A rank comparison without a depth factor}
+
+\begin{theorem}[Compilation]\label{th:rank}
+For every increasing read-once formula over increasing gates there is
+a permitted exact evaluation of rank at most $7R(f)$, with each
+pure AND or OR list evaluated to completion when first used. For
+$r=R(f)\ge2$ its rank is at most
+\[
+                   B(r,\sigma(f))=7(r-1)-5+\sigma(f).
+\]
+\end{theorem}
+\begin{proof}
+Induct up the formula. Constants and lists are immediate. At a parent
+of rank $r\ge2$, use a weighted outer tree as in Lemma~\ref{le:order},
+with weighted rank at most $r$. For an integer $t$ let
+\[
+ U(0)=0,\qquad U(1)=1,\qquad U(t)=7(t-1)-2\quad(t\ge2).
+\]
+At each node of this tree of weighted rank $t$, we will implement the
+remaining computation within ordinary rank $U(t)$. When $t=r$ we also
+impose the sharper bound $B(r,\sigma(f))$. In that bound $f$ still
+denotes the function at the parent gate, before any outer queries.
+The inequalities
+\[
+      U(r-1)<B(r,0)\le B(r,\sigma(f))\le U(r)
+\]
+hold also at $r=2$.
+
+Proceed from the leaves. A light test combines the two ranks by
+$\rjoin$. Both weighted child ranks are at most $t$ and at least one
+is strictly smaller. Since $U$ is strictly increasing, the two
+bounds propagate, using the strict inequality above at $t=r$.
+
+At a heavy request $i$, write $w=w_i\ge1$ and let $q$ be the
+combination by $\rjoin$ of the weighted ranks of its two continuations.
+Thus $t=w+q$ and $q\ge1$. The induction on the formula provides a
+tree for $h_i$ of rank at most
+\[
+               7w-5+\sigma(h_i)\le7w-3 .
+\]
+If $q\ge2$, its substitution costs at most
+\[
+                  7w-3+U(q)=7(t-1)-5.
+\]
+For $q=1$ the cost is at most $7w-2=U(t)$, as required unless $t=r$.
+
+In the remaining case $q=1$ and $t=r$, the child $h_i$ itself has
+rank $r$. The two continuations have ranks at most one and at least
+one is constant. No further heavy child can be requested in them.
+If both are constant, the residual is $h_i$ by monotonicity and
+relevance. Otherwise it has one of the forms
+\[
+                         h_i\land L,\qquad h_i\lor L
+\]
+with $L$ an increasing light decision list. The residual is a restriction
+of $f$, since earlier queries used disjoint coordinates and any
+completed child values can be realized independently.
+
+Consider $h_i\land L$. If $\{L=1\}$ is a subcube, then $L$ is a
+conjunction. Test its variables first, giving a unique continuation
+to $h_i$ and constant exits. This respects prefix order. In fact,
+each remaining list on which $L$ depends is essential in its entirety,
+and fixing the other lists suitably realizes that list as a restriction
+of $L$. It is therefore itself a conjunction. Take each of the
+required pure lists consecutively. The added chain does
+not raise the rank of the nonconstant child. Also
+$\sigma(h_i)\le\sigma(f)$ because $h_i$ is a restriction of equal rank.
+If $\{L=1\}$ is not a subcube, the observation after
+Lemma~\ref{le:valve} gives $\sigma(h_i)+1\le\sigma(f)$, which pays
+for the one extra unit in the direct substitution. The proof for
+$h_i\lor L$ is dual. This verifies both local bounds and completes
+both inductions.
+\end{proof}
+
+
+\section{From a formula to an explicit tree}\label{sec:compiler}
+
+\subsection{A depth cutoff}
+Call a tree fresh if no path repeats a test. Under a uniform input,
+each successive answer to a fresh test is a fair bit conditional on
+the entire past. For completeness we give the tail estimate we need.
+
+\begin{lemma}\label{le:tail}
+In a fresh tree of rank $a$ the probability of making at least $d$
+queries is at most $2^a(3/4)^d$.
+\end{lemma}
+\begin{proof}
+At each test mark one answer that reduces the rank. Pad an early
+stop with independent mark bits to length $d$. The number $V$ of marks
+in the resulting $d$ trials has law $\operatorname{Bin}(d,1/2)$.
+Making at least $d$ queries requires $V\le a$. Use
+$\ee 2^{-V}=(3/4)^d$.
+\end{proof}
+
+The proof is also the exponential-moment form of low-rank truncation
+\cite{fkv}. In particular, even a very long path in an exact tree
+can be handled without expanding all its continuations.
+
+\subsection{Dynamic program}
+Use the horizon
+\begin{equation}\label{eq:horizon}
+ d=\min\{n,\ 3(7\cl{\log s}+\cl{\log(1/\eps)})\}.
+\end{equation}
+Preprocess the formula as in Section~\ref{sec:rank} to recognize
+rank-one subformulas. A gate with a non-list child cannot itself be
+a list. For a list at the root we write its chain directly, through
+depth $d$. Constants are immediate.
+
+We give the remaining construction at one gate. The subformulas have
+already been processed. Each heavy child $i$ has a certified cost
+$A_i$ for its strategy. Use the following cost for an \emph{outer}
+strategy on raw light bits and logical heavy bits. Leaves cost zero.
+A light probe combines its two costs by $\rjoin$. A heavy query with
+successor costs $p,q$ costs
+\begin{equation}\label{eq:call}
+                         A_i+\max(p,q).
+\end{equation}
+This is an upper bound on the expanded rank by the substitution
+bound in Section~\ref{sec:rank}. An aborted evaluation of a heavy
+child ends the entire computation with cost zero at that leaf, so
+allowing such interruptions in the child can only help this bound.
+In the outer comparison we still allow both answers to a heavy query.
+
+Before imposing any cutoff at this gate, an exact outer strategy
+exists within the inductive bounds of Theorem~\ref{th:rank} for
+this cost rule, provided each $A_i$ satisfies the corresponding child
+bound. Indeed all heavy substitutions in its proof already charge
+the entire sum~\eqref{eq:call}. In the case of a conjunction or
+disjunction preceding a child of equal rank, the unique continuing
+path ends with the heavy query and two constant answers. The cost
+there is $A_i$ and the chain costs at most $\max(A_i,1)$.
+Raw light tests still use the same rule. We can therefore minimize
+the new cost at each gate separately.
+
+\subsection{Four choices in each class}
+The next lemma is about minimizing this outer cost, allowing all
+orders of raw light tests and logical heavy requests. Removing any
+irrelevant test is harmless, and restriction cannot increase the
+optimum. For a light list that is not a single literal, a \emph{run}
+is a maximal consecutive group of equal stop value, counting the
+last literal with the preceding group. Thus the last run has length
+at least two. Its sign is one for OR and zero for AND. Reading a
+run means stopping at the first matching value, called a hit, or
+after all its bits miss. A hit determines the list, while a miss
+either determines it or leaves a list with one fewer run.
+
+\begin{lemma}\label{le:four}
+An optimal strategy exists that uses just the following choices
+within each class of the gate, with ties broken in a fixed order.
+\begin{enumerate}
+\item Request an unopened heavy child of minimum $A_i$.
+\item Read a literal.
+\item Among the remaining lists starting with AND, read the first
+run of one with the largest number of remaining runs.
+\item Do the same among the lists starting with OR.
+\end{enumerate}
+Here literals are kept separate from lists with at least two tests.
+Only relevant slots are used.
+\end{lemma}
+\begin{proof}
+At every node, the still free slots in a class remain interchangeable
+in the logical gate, even if some lists have been partially read.
+The optimum for a fixed strategy is the least possible maximum,
+over paths, of the sum of heavy charges and wrong predictions on
+raw probes. This follows from~\eqref{eq:call} and the prediction
+interpretation of $\rjoin$. If the first request is heavy, exchange
+its identity throughout the strategy with a cheapest one in the
+same class. The answer patterns are merely permuted. On a path
+using both, the sum of their charges is unchanged. On every other
+path the first charge can only decrease. Literal choices are
+equivalent by symmetry.
+
+The prefix argument of Lemma~\ref{le:order} still applies to raw
+probes, since the two restrictions fixing a list can be taken at
+no cost. Suppose the first probe starts a run of sign $b$.
+Let $u$ be the optimum after a hit and $v$ the optimum after missing
+the entire run. For a run of length at least two the miss branch of
+the first probe has both these games as restrictions. Thus the cost
+is at least
+\[
+              u\rjoin\max(u,v)=\max(u+1,v).
+\]
+Taking the full run and then using optimal continuations achieves
+this bound by the chain recurrence. If the run has length one, it
+is nonfinal. The miss leaves a nonconstant suffix, so $v\ge u$ and
+$u\rjoin v=\max(u+1,v)$ again. Consequently we may take runs as
+units. Induction on remaining runs and other slots shows that the
+optimum is independent of individual run lengths. The feasible
+options, successor descriptions, and cost rules use only the signs
+and numbers of remaining runs.
+
+Suppose the optimum is $R$ and a strategy attaining it starts a
+run of sign $b$. The hit then has cost at most $R-1$. Switch to
+a list with the same first sign in the same class and with the
+most remaining runs. After a hit the new game has a shorter or
+equal list in place of a longer one. This cannot raise its cost.
+Indeed normalize every nonfinal run to length one and the final
+run to length two. From a longer list obtain a list with $k$
+runs and the same first sign by retaining its first $k$ tests
+and restricting the remaining suffix to a single literal.
+This uses the monotonicity of cost under restriction, after the
+length normalization. The miss game of the new choice costs at
+most $R$ because it is a restriction of the starting game. The
+full-run recurrence gives cost at most $R$. Induct on the two
+successors to obtain the asserted strategy.
+\end{proof}
+
+\subsection{Finite program and expansion}
+We now impose a local cap of $d$ actions at each gate. Each run,
+literal or heavy request counts once. Check first whether the answer
+is forced. If it is not, abort when the local count reaches $d$.
+Use the choices in Lemma~\ref{le:four} with a fixed tie order.
+For a run use $\max(u+1,v)$ as the certificate even for a one-bit
+run, where aborts may have lowered $v$. This is a valid upper
+bound. For literals and heavy requests use the same rules as before.
+Take the minimum of the offered bounds and store a minimizing
+instruction. A forced return or an abort costs zero.
+
+Imposing the local cap on the normalized comparison strategy
+cannot increase any of its certificates, by monotonicity of the
+rules. The finite dynamic program takes a minimum over options
+including those of this strategy. Bottom-up induction therefore
+certifies the bound of Theorem~\ref{th:rank}, also for the plans
+with local aborts. No optimal rank of any target restriction is
+needed as input.
+
+Store, for each slot, a fixed answer or its current status as an
+unopened heavy request, a literal or a list at some run. Also store
+the local action count. These records determine the residual gate.
+Delete positive primes defeated by a fixed zero, remove fixed ones
+from the remaining primes and minimize by inclusion. These are
+exactly the residual positive primes. They determine constancy
+and all the relevant slots. A nonconstant suffix of a list still
+admits both values, so a free slot's relevance depends only on the
+logical gate with resolved answers fixed.
+
+To count states, each class has its own history of action types
+and answers. The status of all its slots can be reconstructed
+from this history alone. Indeed at a move in a class either all
+its unresolved slots are relevant or none are, and the tie order
+is fixed. The clock is the sum of the history lengths. With $h$
+classes there are at most
+\begin{equation}\label{eq:states}
+                        8^d\binom{d+h}{h}
+\end{equation}
+states, by distributing at most $d$ actions among classes and
+recording one of four types and one bit per action. Gates are
+processed once, with polynomial work per state. Trial evaluation
+and rank-one recognition on the recovered formula also take
+polynomial time. A local abort requires at least $d$ actual raw
+probes. Every run and literal uses a new bit and every completed
+request to a nonconstant child uses at least one. Any earlier
+abort in a child itself terminates the entire computation.
+
+Starting at the root, generate a new node at every actual test and
+follow both answers, with a stack of pending continuations. Count the
+raw tests inside a run one by one for this global cutoff.
+Finish with
+zero at an abort or at the global cutoff if the answer is still
+undetermined. This generates at most $2^d$ leaves and at most $2^{d+1}-1$
+nodes \emph{including all copies}. Table lookups, calls and returns
+between consecutive tests take polynomial time in the formula size
+and table encoding. In particular an unopened nonconstant child
+requires a raw probe before it can return a value. At $d=n$ the
+full input has been read if the cutoff is reached. Finish the returns
+before applying the cutoff, or simply label a depth-$n$ leaf by the
+formula value. At $d<n$ Lemma~\ref{le:tail} and $(3/4)^3<1/2$
+give the error bound. The time is
+\[
+        2^{O(c(f)+d)}\poly(n,s)
+\]
+for the reduced formula, by~\eqref{eq:states}.
+This proves Theorem~\ref{th:gates}.
+
+\subsection{Interleaving can improve rank}
+The comparison in Theorem~\ref{th:rank} cannot in general be replaced
+by equality. Here and below a string of indices stands for the
+conjunction of those bits and a list of strings denotes their
+disjunction.
+
+\begin{proposition}\label{pr:example}
+There is a nine-bit monotone formula of two gates for which the
+unrestricted minimum rank is three and the minimum permitted rank is
+four. There are also formulas for which the ratio is at least
+$3m/(2m+1)$ for every positive integer $m$.
+\end{proposition}
+\begin{proof}
+We give the functions and a finite recurrence for the small integers
+in the proof. Use
+\[
+ g=(123,124,134,15,245),\qquad h=(134,234,125,35,45).
+\]
+Substitute $h$ for the first input of $g$, using separate bits for
+the other inputs. For a second example use
+\[
+ g'=(1,23,34),\qquad h'=(123,124,134,235,345)
+\]
+in the same manner. The triples in the table are $(R,V_0,V_1)$.
+\begin{center}
+\begin{tabular}{lcc}
+\hline
+Function & Ordinary optimum & Finish the inner gate on request\\
+\hline
+$h$ and $h'$ individually & $(2,3,3)$ & $(2,3,3)$\\
+$g(h,\cdot)$ & $(3,4,4)$ & $(4,4,4)$\\
+$g'(h',\cdot)$ & $(3,4,3)$ & $(3,4,4)$\\
+\hline
+\end{tabular}
+\end{center}
+For reproducibility the following recursion suffices to check the
+table. Use $[A]$ for the indicator of $A$.
+For each pair of terminal rewards $(p,q)=(0,0),(1,0),(0,1)$,
+compute $C(F,p,q)$ on all restrictions, returning $p$ or $q$ on
+constant functions. On other restrictions take the minimum over
+relevant $i$ of
+\[
+ C(F_{i=0},p,q)\rjoin C(F_{i=1},p,q).
+\]
+This gives the ordinary column, with at most $3^9$ restrictions for
+either example. For the last column run this recursion on the outer
+gate, replacing $\rjoin$ at its first input by the operation
+$(a,b)\mapsto C(h,a,b)$ or $C(h',a,b)$, respectively. The inner
+recursion uses at most $3^5$ restrictions per reward pair. This
+enumerates all permitted choices since each inner gate has rank two
+and only literal inputs. Each composition has rank greater than one.
+
+For the ratio take an AND of $m$ disjoint copies of the second
+composition, preserving the gate grouping. With terminal rewards
+$(0,t)$, $t\ge1$, any nonconstant function has optimum
+$t-1+V_1$. The same statement holds under the prescribed evaluation
+rule. In a reduced tree every subtree containing a one leaf increases
+its reward by $t-1$ when the terminal one is changed from $1$ to $t$.
+This follows by induction, since a zero-only child can be taken to
+be a leaf. For the prescribed two-gate evaluations the same argument
+applies before and after substitution, with a constant continuation
+when both labels force zero. Equivalently, one can apply the reward
+recursions above. Each copy is heavy. A remaining AND cannot finish
+positively without a positive answer on every copy. Starting at
+$(0,1)$ and working back over completed copies therefore gives
+minimum permitted $V_1$ equal to $1+3m$. It gives unrestricted
+$V_1\le1+2m$ by using the ordinary strategy on each copy. Since
+$V_1-1\le R\le V_1$, the stated ratio follows.
+\end{proof}
+
+
+\section{An alternative parameter from two-bit restrictions}
+\label{sec:pairs}
+
+A pair $i,j$ belongs to a common positive prime precisely when some
+restriction to the pair is AND. For one direction use the other bits
+of the minimal positive point. For the other minimize the positive
+support of the upper corner. Both bits are necessary. The negative
+statement uses OR. Thus $ij$ is an edge of $G_f$ precisely when
+it belongs to primes of both signs. Every edge of a restriction
+is still an edge of $G_f$.
+
+The criterion of Gurvich~\cite{gurvich} says that a monotone
+function is read-once over AND and OR if and only if every positive
+prime meets every negative prime in exactly one point. Here we
+give a search version. We need to return an actual edge if the
+read-once test fails.
+
+\begin{lemma}\label{le:conflict}
+With an $s$-leaf promise and membership queries one can in
+$\poly(n,s)$ time find an exact read-once AND/OR formula or exhibit
+an edge of $G_f$ with prime witnesses of both signs.
+\end{lemma}
+\begin{proof}
+Check constants at the two extremes. Start a catalog with one prime.
+Whenever a variable $i$ occurs in a recorded positive prime $P$,
+we can obtain a negative prime through $i$ by minimizing the zeros
+of $1_{P\setminus\{i\}}$. The result must contain $i$. Do the dual
+operation for newly observed negative primes. Store for each discovered
+variable one witness of each sign, denoted $P_i,N_i$, and for each
+pair together in a prime a witness of that color. Stop on seeing a
+pair of both colors. Whenever new variables are discovered, complete
+the single-variable witnesses and restart the pair tests. At most $n$
+such enlargements occur.
+
+We explain how to color each remaining pair. This extends the
+pair test for read-once formulas in~\cite{ahk}. For an uncolored
+$i,j$ we have, unless already finished,
+\[
+       P_i\cap N_j=\{a\},\qquad P_j\cap N_i=\{b\}.
+\]
+Both intersections are singletons, since two points would give an edge.
+Neither contains $i$ or $j$, and $a\ne b$ since $P_i\cap N_i=\{i\}$.
+Query at the point with zero set $(N_i\cup N_j)\setminus\{i,j\}$.
+A positive answer supplies a positive prime containing $i,j$, by
+intersection with $N_i,N_j$. A negative answer supplies a negative
+prime containing $a,b$, by intersection with $P_i,P_j$. In the latter
+case query also at the point with one set
+$(P_i\cup P_j)\setminus\{i,j\}$. A negative answer supplies a negative
+prime containing $i,j$, and a positive answer supplies a positive prime
+containing $a,b$, giving an edge.
+
+Now regard positive pairs as edges of a graph on the discovered
+variables and negative pairs as nonedges. Suppose $a,b,c,d$ induce
+a four-vertex path in this order. Take positive witnesses for
+$ab,bc,cd$ and negative witnesses for $ac,ad,bd$. Their intersection
+matrix must have the form
+\[
+  \begin{pmatrix}
+  a&a&b\\
+  c&x&b\\
+  c&d&d
+  \end{pmatrix},
+\]
+where $x$ is different from all four vertices, since otherwise a pair
+has two colors. Set $a,d$ to one and $b,c$ to zero. Set positions
+appearing only on the positive side to one, those only on the negative
+side to zero, and all others arbitrarily. A positive prime extracted
+there must use both $a,d$ to meet the first and third columns. It
+then meets the middle column twice. A negative prime must similarly
+use $b,c$ and meets the middle row twice.
+
+In the absence of such a path use the cograph decomposition
+\cite{gurvich}. For clarity, a graph on at least two vertices without
+an induced four-vertex path is disconnected or has disconnected
+complement. To see this, in a connected graph choose a maximal
+vertex set inducing a disconnected graph, unless the graph is
+complete. Every outside vertex has a neighbor in each component
+by maximality. If it has a nonneighbor there as well, take a boundary
+edge within that component and a neighbor in another component.
+Together with the outside vertex they induce the forbidden path.
+Thus all edges across the cut are present, proving the assertion.
+
+Decompose disconnected graphs by OR of components and graphs with
+disconnected complement by AND of complement components. Stop at
+single variables. Induction shows that positive primes of the resulting
+formula are the maximal cliques and negative primes the maximal
+independent sets. Every recorded positive prime is already a maximal
+clique. Indeed each discovered $i$ outside it has a negative witness
+$N_i$ meeting it and so has a nonneighbor in it. Dually each recorded
+negative prime is maximal independent.
+
+Verify the candidate by the prime tests of Section~\ref{sec:recover},
+minimizing the support of every queried extremal point in the target.
+A prime extracted from a mismatch either introduces a new variable,
+gives a conflict, or would be an opposite maximal set disjoint from
+the queried one. The last is impossible, because opposite primes of
+the candidate intersect. A matching label with a smaller subprime
+likewise contradicts maximality in the absence of a conflict.
+After at most $s+1$ such tests the procedure has therefore finished
+or gained a variable. All steps take polynomial time.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:pairs}]
+Apply Lemma~\ref{le:conflict} at the current restriction. On finding
+an edge, ask both bits and continue independently at all four children.
+Otherwise use the formula compiler of Theorem~\ref{th:gates}, with
+the original values of $s$ and $\eps$. Each AND or OR can be
+parenthesized into binary gates. The pairs on each path form a matching
+in the original graph. Thus the number of calls is at most
+$\sum_{j=0}^{k(f)}4^j$, and there are at most $4^{k(f)}$ terminal
+regions. They partition the cube, with a uniform completion in every
+region. The conditional error bounds average to at most $\eps$.
+This construction copies all four continuations even if they happen
+to agree.
+
+Finally two variables occurring just once in a monotone formula
+cannot form an edge. After fixing all other variables the operation
+at their least common ancestor determines the only possible nonconstant
+interaction. Thus the repeated variables meet every edge.
+\end{proof}
+
+\begin{example}[The parameters can differ]\label{ex:parameters}
+An AND of $m$ disjoint majorities of three has $c(f)=1$ and $m$
+disjoint edges. In the other direction consider
+$2a$ address bits, with a fresh data bit for every address of weight
+$a$. Return zero below this level, one above, and the indicated data
+bit on the level. All edges meet the $2a$ address variables, since
+no two data bits ever interact. This increasing function has at most
+$2^{2a+1}$ leaves.
+
+For $a\ge2$ it has no proper module of size at least two.
+A group of at least two data variables alone admits distinct
+projection sections. If a group contains all address positions but
+omits a data bit, changing that bit changes an active section.
+If a group contains some but not all address bits and also contains
+a data bit, set the exterior address as at that data bit's address.
+The section depends on that bit. A different exterior pattern extending
+to a middle address gives an active section independent of this bit
+for suitable exterior data. Indeed, choose the data value at the new
+middle point to distinguish it from a neighbor obtained by flipping
+an interior address bit. Finally, for a group of $p\ge2$ address bits
+alone, fix outside bits so that the middle level requires between one
+and $p-1$ ones inside. Setting all data to zero or all to one gives
+different active threshold sections.
+A reduced formula with a nontrivial internal child would give a proper
+module. Thus the arity here is the entire number of variables.
+No two data inputs are interchangeable, so $c(f)\ge\binom{2a}{a}$.
+Theorem~\ref{th:pairs} applies in polynomial time with the displayed
+size budget.
+\end{example}
+
+\begin{example}[A single exception]
+For $m\ge3$ consider
+\[
+        \bigwedge_{i=1}^m x_i\ \lor\
+                 \left(y\land\bigvee_{i=1}^m x_i\right).
+\]
+A tree testing $y$ first has $2(m+1)$ leaves. Any two of the $x$'s
+form an edge. A group consisting of at least two $x$'s admits both
+their conjunction and their disjunction as sections. For a proper group
+containing $y$ and at least one $x$, fixing the remaining $x$'s first to
+zero and then to one gives different active sections. Thus $b(f)=m+1$
+and $k(f)\ge\fl{m/2}$. Yet $a(f)\le1$, since only $y$ need be
+distinguished. Theorem~\ref{th:gates} gives polynomial time.
+\end{example}
+
+\begin{example}[Two large classes]
+Split $2m$ inputs into two sets of $m\ge3$. Accept weight at least
+three, or a one in each set. Scanning to a third one gives
+$O(m^3)$ leaves. The two sets are precisely the classes of the gate.
+Every cross pair is a positive prime. For a pair in one set, one
+further one in that set realizes AND and one in the other set
+realizes OR. Thus $k(f)\ge2\fl{m/2}$.
+
+There is no proper module of size at least two. For two slots in
+the same set use the preceding sections. For any other such group,
+at zero exterior there is an active section without a positive
+singleton. A single exterior one in a set opposite some member
+of the group gives an active section with a positive singleton.
+Thus $a(f)=m$ while $c(f)=2$.
+\end{example}
+
+\begin{example}[Neither bound is automatic]\label{ex:large}
+For $n\ge7$ return one at weight at least three or when two
+consecutive coordinates on the path $1,\ldots,n$ are one. A
+sequential scan stopping at the third one uses $O(n^3)$ leaves.
+Every pair realizes OR by fixing two nonadjacent exterior ones.
+For AND set all other bits to zero on an adjacent pair. On a
+nonadjacent pair set one exterior bit adjacent to neither to one
+and the rest to zero. Thus $k(f)=\fl{n/2}$.
+
+There is no proper module of size at least two. A group containing
+an edge or at least three vertices has a nonconstant section at
+zero exterior with no singleton positive prime. A single exterior
+one adjacent to the group introduces such a prime. For two
+nonadjacent vertices their nonempty neighbor sets differ, so
+one-hot exteriors give distinct active sections. The root must
+therefore use every input directly. A transposition preserving the
+function would preserve the edges of the path by the weight-two
+test. Its only nonidentity automorphism is reversal, which is
+not a transposition. Hence $c(f)=n$. This is a limitation of
+the parameters only.
+\end{example}
+
+\subsection{Charging only pairs outside small-class modules}
+The two structural parameters can be used in a single algorithm.
+Fix $h\ge1$. In the notation of Section~\ref{sec:recover}, say
+that $M$ is an \emph{admissible module} if we can take
+$c(H)\le h$ in its factorization. No list of modules is given. The whole set is allowed. Under a restriction, every nonempty
+trace of an admissible module is still admissible, by pinning both
+factors. Form $B_h(f)$ from $G_f$ by deleting every edge whose
+endpoints lie together in an admissible module. Write $\mu_h(f)$
+for its matching number. For every restriction $g$ of $f$ we have
+\[
+           B_h(g)\ \subseteq\ B_h(f)
+\]
+on the surviving coordinates.
+
+\begin{theorem}\label{th:together}
+At a given $h$ there is a deterministic membership learner with
+running time $2^{O(h)}4^{\mu_h(f)}\poly(n,s,1/\eps)$ and output
+depth at most $d+2\mu_h(f)$, with $d$ as in~\eqref{eq:horizon}.
+Without a supplied parameter there is a deterministic learner with
+running time $2^{O(1+L)}\poly(n,s,1/\eps)$ and depth at most $d+2L$,
+where
+\[
+                L=\min_{h\ge1}\big(h-1+\mu_h(f)\big).
+\]
+\end{theorem}
+\begin{proof}
+At a current target $F$ run the recovery of Section~\ref{sec:recover}
+at the single budget $h$, until verification succeeds or a build
+fails. The cost is at most $2^{O(h)}\poly(n,s)$ since every
+disagreement adds a new extremal point. On success, apply the
+compiler. On failure, inspect the live oracle $g$ where all seeds
+failed. Every live coordinate is essential, since single-coordinate
+deletions all failed. Even mistaken contractions have kept $g$ an
+actual restriction of $F$, with the live coordinates identified
+by their original raw indices.
+
+No admissible module of $g$ contains two or more coordinates.
+Indeed, otherwise every bit of that module would be essential in
+its inner function, and some outer setting would transmit this
+function. Take a reduced formula with at most $h$ classes per
+gate for the inner function. The slots of any bottom gate form
+a module of $g$. Starting from two such slots, the extension
+procedure stays within this gate, where each active section is a
+restriction of the gate. As in Lemma~\ref{le:build}, this seed
+would succeed. This argument uses no assumption on the formula
+complexity of the rest of $g$.
+
+Apply Lemma~\ref{le:conflict} to $g$. A read-once AND/OR formula is
+impossible since it would make the whole live set admissible. The
+returned edge must therefore be in $B_h(g)$ and hence in $B_h(F)$.
+Discard the entire failed build, including its temporary pins.
+At the root of the problem for $F$ itself ask both original bits
+of this edge, and recurse on all four actual restrictions of $F$.
+
+The pairs on each path form a matching in $B_h(f)$. This bounds the
+number of calls by $\sum_{j=0}^{\mu_h(f)}4^j$. Each terminal call
+uses the original size and accuracy bounds. Its error is conditional
+on the corresponding uniform subcube, so the errors average to at
+most $\eps$. Including every copy gives at most $4^{\mu_h(f)}2^d$
+leaves.
+
+For the automatic version try totals $t=0,1,\ldots$ and each
+$1\le h\le t+1$, stopping an unsuccessful trial when a path needs
+more than $t+1-h$ pairs. Some trial succeeds by $t=L$, and any
+successful trial is correct. Summing these costs proves the second
+claim.
+\end{proof}
+
+\begin{example}\label{ex:combined}
+In Example~\ref{ex:parameters}, let $a\ge2$ and replace each of the
+$M=\binom{2a}{a}$ data bits by a majority of three private bits.
+We can use $s=2^{2a}+5M$ since each selected majority needs six
+leaves. Each triple is an admissible module for $h=1$. Different
+data blocks never interact on two free bits. Thus $\mu_1(f)\le2a$.
+On the other hand $k(f)\ge M$, since selecting a triple and pinning
+its third bit in both ways gives a conflict on the other two.
+Also $c(f)\ge M$ by restricting each triple to one literal and
+using Example~\ref{ex:parameters}. The combined algorithm has
+polynomial running time even though both original bounds are large.
+\end{example}
+
+
+\section{From uniform examples to ordinary trees}\label{sec:examples}
+
+For the rest of this section let $G_f$ be empty. By
+Lemma~\ref{le:conflict}, $f$ has a read-once AND/OR representation.
+We do not use membership queries to recover it. A difficulty with
+recovering a formula approximately is that a small error in the
+formula need not control the size of its exact tree. Our argument
+recovers an \emph{order} of coordinates and skips tests using fresh
+conditional estimates.
+
+\subsection{Terminal gates and orders}
+First propagate all constants in a nonconstant read-once AND/OR
+formula. Suppress unary gates and merge adjacent gates of the
+same operation. Call a gate
+terminal if all its children are variables. Write $t$ for their number,
+including the convention $t=0$ for a lone variable.
+
+\begin{lemma}\label{le:term}
+Every ordinary tree representing this function has at least
+$2^{1+\fl{t/2}}$ leaves.
+\end{lemma}
+\begin{proof}
+For $t\le1$ use nonconstancy. For $t\ge2$ consider any first test.
+An irrelevant test can be discarded. If it is a literal input to gate
+$g$, first consider the neutral answer, which deletes just that input.
+Unless $g$ becomes unary, the count is preserved. When a unary $g$ is
+suppressed, a terminal gate can disappear only if $g$ itself was terminal
+or its one remaining child is a terminal gate now merged into the parent.
+In either case the old subtree at $g$ had exactly one terminal gate.
+If the count decreases, $g$ has a parent because $t\ge2$.
+
+The other answer makes $g$ constant, with a value neutral for the
+parent by alternation. Removing the subtree at $g$ loses one terminal
+gate. Suppressing the parent if it becomes unary can merge its remaining
+child into the grandparent, losing at most one more. Both restrictions
+are nonconstant. Thus either one branch preserves $t$ or both branches
+are nonconstant and retain at least $t-2$ terminal gates. Induction
+on the computing tree gives the claim.
+\end{proof}
+
+Order the variables by a depth-first traversal, visiting literal
+children before gate children at each node. Mark for each variable the
+answer that stops its parent (zero at AND, one at OR).
+For the single variable choose either mark. In the tree on gates,
+there are $t$ terminals and at most $t-1$ vertices with two or more
+gate children. There are at most $2t-1$ maximal chains of vertices
+with just one gate child, by contraction. Each such chain accounts for
+one consecutive run of literal probes. Each other vertex has at most
+one run of its own. Hence for $t\ge1$ there are at most $4t-2$ runs.
+
+\begin{lemma}[Subsequences]\label{le:runs}
+Fix any restriction $h$ of the formula, extending it to the original
+cube by ignoring the fixed coordinates. On any path testing a subsequence
+of the order, if each tested variable is still relevant in $h$ after
+the preceding answers, at most $4t$ marked answers occur for $t\ge1$.
+For a literal at most one occurs.
+\end{lemma}
+\begin{proof}
+A mark in a run makes all later variables of that run irrelevant
+even before imposing the fixed coordinates of $h$. At a gate it
+forces its value, and in a chain it also bypasses the only remaining
+child gate. A tested variable cannot be fixed in $h$. The answers
+are therefore compatible with the fixed coordinates, so the same
+irrelevance holds in $h$. At most one mark per run is possible.
+\end{proof}
+
+\subsection{Recovering an order}
+Write $I_i=\Inf_i(f)=\ee[f_{i=1}-f_{i=0}]$, equal by monotonicity
+to the probability that flipping bit $i$ changes the label.
+Let $D_{ij}=\ee[f_{11}-f_{10}-f_{01}+f_{00}]$ be the mixed difference
+on $i,j$. For two relevant coordinates in a read-once formula,
+\begin{equation}\label{eq:correlation}
+       |D_{ij}|\ge I_i I_j,
+\end{equation}
+and the sign is positive for an AND least common ancestor and negative
+for an OR. To see this, let $a$ be the probability that the ancestor's
+output is passed to the root, $b$ the probability that all its other
+children are neutral, and $c_i,c_j$ the influences within the two
+corresponding children. Disjointness gives $|D_{ij}|=ab c_i c_j$.
+Each first influence is at most $ab$ times the appropriate child
+influence. This proves~\eqref{eq:correlation}. These are the
+lowest-order statistics of the type used for formula learning
+in~\cite{schapire}.
+
+Take $n\ge1$, and put
+\begin{align*}
+ d &=\min\{n,\ 3(8\cl{\log s}+\cl{\log(4/\eps)})\},\\
+ \tau&=\eps/(16n),\qquad \rho=\tau/(16n2^d).
+\end{align*}
+Retain the set $U$ of variables whose estimated first influences
+are at least $\rho$, with estimation error at most $\rho/2$.
+Use estimates of $D_{ij}$ to accuracy $\rho^2/8$ to recover all
+pair signs on $U$. These are correct by~\eqref{eq:correlation}.
+Apply the graph decomposition of Section~\ref{sec:pairs} with AND
+edges. This gives the induced formula on $U$, obtained in a true
+formula by fixing every maximal omitted subtree to the neutral value
+of its parent, then suppressing unary gates and merging equal
+operations. Indeed pair signs are preserved, and the normalized
+formula is recovered by components at each stage: the graph is
+disconnected at an OR root, its complement at an AND root.
+With one retained bit use the literal, and with none use the
+empty order. On inconsistent data one may return a constant.
+
+For $U$ nonempty the induced formula is a restriction of $f$.
+Lemma~\ref{le:term} gives at most $8\cl{\log s}$ marks along
+the paths of Lemma~\ref{le:runs}. A different restriction will be
+used for relevance. Fixing the omitted inputs to a fresh uniform
+string and averaging over that string costs at most
+\[
+           \tfrac12\sum_{i\notin U} I_i\le n\rho
+\]
+in disagreement with $f$. This follows by resampling one coordinate
+at a time. Thus some \emph{single} fixing gives a function $h$ at
+distance at most $n\rho$. This $h$ is a restriction of the induced
+formula. To verify it, consider the omitted child subtrees at a gate.
+If their values are neutral, the projection just continues. If one is
+absorbing, set all retained inputs below that gate to the absorbing
+value, which has the same effect in the induced formula. Applying this
+recursively proves the assertion, also when several gates merge.
+We need not find the fixing.
+
+\subsection{Conditional skipping}
+At a current prefix scan the remaining order. Permanently skip a bit
+on this branch if its estimated conditional influence is less than
+$\tau$. Otherwise test it and resume the scan after that bit on
+each branch. Stop at depth $d$ or the end of the order, using the
+empirical majority label. Suppose the conditional influence estimates
+have error at most $\tau/4$. A tested bit has positive conditional
+influence in $h$, since on a prefix with at most $d$ tests the two
+influences differ by at most $2^{d+1}n\rho$. By
+Lemma~\ref{le:runs} and the proof of Lemma~\ref{le:tail}, reaching
+the cutoff has probability at most $\eps/4$ if $d<n$. At $d=n$
+there can be no unexamined bits at the cutoff.
+
+At any full scan leaf, the minority error is at most the sum of
+the free influences. Indeed one may compare two independent
+completions, resampling one bit at a time. For a skipped bit, the
+conditional influence averages exactly over descendants of its skip
+prefix, as no descendant tests that bit. For each bit these first
+skip prefixes are disjoint. Treat bits outside $U$ as skipped at
+the root. Summing over variables bounds the total minority error
+on full scan leaves by $2n\tau$. Estimating leaf majorities to
+excess error at most $\tau$ therefore suffices.
+
+\begin{proof}[Proof of Theorem~\ref{th:samples}]
+All the estimates can use one batch. With $Z_i=2X_i-1$, the first
+and mixed influences are expectations of $2f(X)Z_i$ and
+$4f(X)Z_i Z_j$, respectively, with the mixed statistic signed.
+For a prefix $\pi$ of length $l\le d$, multiply the first statistic
+by $2^l1_\pi$. Use $2^l1_\pi(2f(X)-1)$ for the majority margin.
+Before multiplication by $2^l$ all summands have absolute value at
+most four. Uniform accuracy $\rho^2/64$ for the unscaled averages
+is sufficient for every stated tolerance, including the sign of any
+majority whose margin exceeds $\tau$. Hoeffding's inequality and a
+union bound over at most $(n+2)^2 3^n$ averages require
+$O(\rho^{-4}(n+\log(2/\delta)))$ examples. The union bound allows
+adaptive choices of subcubes, but only averages used by the algorithm
+are computed. There are at most $2^d$ leaves and $O(n2^d+n^2)$
+averages to compute. In dimension zero a single label suffices.
+\end{proof}
+
+
+\section{Testing greedy choices on monotone targets}\label{sec:greedy}
+
+An intersection rule selects a bit in \emph{both} a short positive
+prime and a short negative prime of the present restriction.
+All possible witnesses, including solutions of arbitrary computational
+cost, are allowed. This condition is different from taking the union
+of the two sets. The distinction matters in the construction below.
+
+Wang~\cite[Theorem 4.1 and Appendices L--P]{wang} proves strong lower
+bounds for influence rules on monotone targets. Appendix~S there
+permits the union with short certificates on general targets, using
+nonmonotone subfunctions. The small examples in that paper also
+separate shortest certificates from optimal roots. We use the switch
+of Appendix~M and the cost cutoff of Appendix~L. Our choice of data
+within the switch gives a joint lower bound on increasing functions,
+including a class covered by Theorem~\ref{th:gates}.
+
+\begin{theorem}\label{th:cost}
+Fix $0<\beta\le1$ and $0\le\rho<1$. For all sufficiently large $D$
+there are increasing functions $f$ of depth at most $D$ with
+\[
+ n=\Theta(D^{3/2}\log D),\qquad
+ b(f)=O(\sqrt D\log D).
+\]
+There are constants $c_1,c_2>0$ with the following property.
+Set $k=\lfloor c_1 D\rfloor$. At a node let $v_k$ be the $k$-th
+largest flip influence, or zero if fewer than $k$ bits remain. Write
+$\ell_+,\ell_-$ for the shortest prime lengths of the two signs.
+Allow either of these choices at each nonconstant node.
+\begin{enumerate}
+\item Ask a bit of influence at least $\beta v_k$.
+\item Ask a bit in $P\cap N$ for opposite primes with
+\[
+          |P|+|N|\le\ell_++\ell_-+c_2\sqrt D\log D.
+\]
+\end{enumerate}
+The choices can be interleaved. In addition we allow up to
+$\rho rw$ arbitrary probes on every path, where the construction
+has $rw=(1/4-o(1))D$. Here $r$ is the number of layers and $w$
+the length of either switch in a layer. If the tree achieves uniform
+error at most $2^{-D}$, its leaf count $L$ satisfies
+\[
+               \log L=\Omega(D^{3/2}/\log D).
+\]
+In particular choosing $s=2^D$ gives a superpolynomial requirement.
+\end{theorem}
+
+The statement concerns the hypothesis tree, irrespective of how it
+is trained. Tests of already fixed variables can be suppressed.
+At a constant node we may replace a subtree by the correct leaf.
+
+\subsection{Data that remain expensive after a few probes}
+Let $p$ tend to infinity through the integers and put
+\[
+  m=\text{nearest integer to }(\ln 2)2^p,\qquad
+  C=mp,\quad Q=m^2,\quad N=C^2.
+\]
+On $mp$ bits form $H$ by taking the AND of $m$ independent
+$p$-bit ORs. For each OR inspect through the first one, or through
+the entire group if it is empty. Require also that the total number
+of inspected bits over these $m$ tests be at most $8m$, returning
+zero on overflow. This additional condition is increasing because
+every length is nonincreasing. Computing $H$ takes at most $8m$
+probes, with early return as soon as a further probe would be required.
+
+Use $mp$ independent copies of $H$ as inputs to an outer OR of
+$m$ trials, each the AND of $p$ copies. Inspect each trial to the
+first zero or the end, and return one on overflow of the same $8m$
+budget, now counted in inner outputs. The outer inspection lengths
+are nondecreasing, so this gives an increasing function $Y$ of $N$
+bits of depth at most $64Q$. It has a read-once formula over two
+levels of $C$-ary gates.
+
+\begin{lemma}\label{le:data}
+For all sufficiently large $p$,
+\[
+          3/8\le\ee Y\le5/8,\qquad
+          \max_i\Inf_i(Y)\le K/Q
+\]
+for an absolute $K$. Except on a set $\mathcal B$ of probability
+$\exp(-\Omega(m))$, every input has a certificate for $Y$ of length
+at most $C$.
+\end{lemma}
+\begin{proof}
+Initially omit both cutoffs. Put $q=2^{-p}$. Each inner output is
+one with probability
+\[
+     z=(1-q)^m=1/2+O(1/m).
+\]
+Thus $z^p=(1+o(1))2^{-p}$ and the uncapped outer output has mean
+$1-(1-z^p)^m=1/2+o(1)$. A pivotal bit must be alone among possible
+ones of its OR (all its other bits are zero), and the other $p-1$
+inner outputs of its trial must pass. These are independent events of
+joint probability $2^{1-p}z^{p-1}=O(m^{-2})$.
+
+Let $\mathcal B$ be the event of any inner overflow or an outer
+overflow calculated on the uncapped flags. In an inner overflow the
+first $8m$ responses include fewer than $m$ ones, since each one
+ends a group. The observations are fresh fair bits. The outer
+argument counts zeros of independent flags, each zero having
+probability $1-z$. Standard binomial tails, padding with fresh draws
+if necessary, give $\pp(\mathcal B)=\exp(-\Omega(m))$ after a union
+bound. The change of mean is at most this probability, and the change
+of any influence at most twice it.
+
+At a positive input off $\mathcal B$ choose a successful trial.
+In each of its $p$ inner copies record the first one of each OR.
+They guarantee success with no increase in those inner costs.
+An outer overflow would also accept. At a negative input take the
+first failing copy in each trial and record all $p$ zeros of an empty
+group there. These failures persist, so the outer cost cannot
+increase. Each certificate uses $mp$ positions.
+\end{proof}
+
+We give the adaptive estimate explicitly. It is the usual replacement
+argument associated with the OSSS inequality~\cite{osss}. If at most
+$t$ bits of a uniform input to $Y$ have been probed, stopping
+adaptively, and $q_*$ is the conditional mean given the transcript,
+then
+\begin{equation}\label{eq:hybrid}
+             \ee |q_*-\ee Y|\le tK/(2Q).
+\end{equation}
+Replace the probed bits by independent copies in query order, keeping
+the queries determined by the original responses. Just before each
+replacement, conditional on the preceding transcript the modified
+input is uniform. The cost of resampling is half a flip influence.
+The final input is uniform conditional on the entire transcript.
+Sum the disagreement probabilities and condition.
+
+\begin{lemma}\label{le:stable}
+For every fixed $\eta>0$ there is an $a>0$ such that, except with
+probability at most $\eta$, throughout the first $\fl{aQ}$ probes
+of \emph{any fixed adaptive strategy} on $Y$, including the initial
+state, the following hold.
+\begin{enumerate}
+\item Both labels have certificates of length at most $C$.
+\item At least $\fl{aQ}$ free bits have influence greater than $1/(8N)$.
+\item Neither label has a certificate of length at most two.
+\end{enumerate}
+Here all statements refer to the restricted data function.
+\end{lemma}
+\begin{proof}
+Stop at the first failure of the property under examination, or at
+$t=\fl{aQ}$, padding the policy if it would end earlier.
+For the first property, if one label lacks an available completion
+outside $\mathcal B$, the absolute change of the posterior mean
+plus the conditional probability of $\mathcal B$ is at least $3/8$.
+Average and use~\eqref{eq:hybrid} and Lemma~\ref{le:data}. A good
+completion gives the desired certificate by deleting fixed bits.
+
+For the second, on failure read all the coordinates above threshold,
+at most $t$ more. Conditional on the stopping prefix, two completions
+agreeing on these coordinates and otherwise independent disagree in
+label with probability at most $1/16$ by resampling the low-influence
+bits. This bounds the expected conditional minority error after the
+extra reads. Consequently the expected absolute change from the
+original mean on that prefix is at least $3/8-1/16$. Apply
+\eqref{eq:hybrid} with $2t$ probes.
+
+For the third, test the at most two pins of a violating certificate
+after stopping. With probability at least $1/4$ its label is forced,
+at posterior distance at least $3/8$ from the original mean.
+Use~\eqref{eq:hybrid} with $t+2$ probes. The three failure probabilities
+sum to $O(a)+o(1)$, proving the assertion.
+\end{proof}
+
+\subsection{The switches and the exceptional event}
+Choose $p$ maximal with $m\le\sqrt D/16$, so $m=\Theta(\sqrt D)$
+and $p=\Theta(\log D)$. Set
+\[
+ \xi=(1+\rho)/2,\qquad w=\cl{B C},\qquad
+ r=\fl{D/(4w)},\qquad h=\cl{\xi w},
+\]
+for a sufficiently large constant $B$ depending on $\rho$.
+In layer $j$ take an OR $A_j$ of $w$ fresh bits, an AND $G_j$ of
+$w$ other bits and an independent copy $Y_j$ of $Y$. Use the recursion
+of~\cite[Appendix M]{wang},
+\[
+ F_{r+1}=1,\qquad
+ F_j=(A_j\land G_j)\lor(A_j\land Y_j)\lor(G_j\land F_{j+1}),
+ \qquad f=F_1 .
+\]
+This is a four-input increasing gate with disjoint input blocks.
+The switch pairs $00,10,01,11$ give $0,Y_j,F_{j+1},1$ respectively.
+Reading the switches first costs at most $2rw+64Q\le D$ probes.
+Only one complete switch transcript continues from each layer.
+The dimension is $r(N+2w)$, and the largest gate arity can be
+taken to be $\max(4,C)$. This verifies the size and arity claims.
+
+Let $E$ be the event that every layer continues. Its probability is
+$2^{-2rw}$. On $E$, $f=1$. A hypothesis of error at most $2^{-D}$
+misses some $G$ bit with conditional probability at most
+$2^{2rw-D}$. Indeed, on such an input with zero prediction charge the
+error to that input. With one prediction flip the first unqueried $G$
+bit in a fixed order. The path stays unchanged and the correct answer
+becomes zero. The map is injective since the flipped position is now
+the unique zero among $G$ bits. Its images are outside $E$.
+
+\subsection{Paying in each layer}
+Condition on $E$ only to select paths. The scores and certificates
+used by the rules are always those of the \emph{whole} prefix cube.
+For a layer $j$, fix all other data. The local probes made by the
+hypothesis are now a deterministic adaptive strategy on its own
+independent uniform data. The bound of Lemma~\ref{le:stable} applies
+even if these probes were interleaved with many others. Thus the
+expected number of layers that fail the lemma along the run is at
+most $\eta r$.
+
+At a good layer, before $t=\fl{aQ}$ local data probes and before
+either switch has received $h$ probes, more than $(1-\xi)w$ bits
+remain free in each switch. Neither switch can be queried by the
+listed rules, as we now show.
+
+First, the probability $p_*$ that all earlier layers continue in a
+uniform completion of the prefix is strictly positive. It multiplies
+the local influence of every bit of this layer in the same way.
+Each switch bit has influence at most
+$p_*2^{1-(1-\xi)w}$ since the other free bits of its switch must
+all take their exceptional values. Each of the $t$ distinguished
+data bits has influence greater than
+\[
+         \frac{p_*}{8N}\big(1-2^{-(1-\xi)w}\big)^2 .
+\]
+Choose $c_1$ small enough that $k\le t$. The first rule thus excludes
+all these switch probes for large $D$, including the stated factor
+$\beta$.
+
+Second, at this layer $F_j$ has primes of both signs of length
+at most $C+1$. Use an $A_j$ one with a positive $Y_j$ certificate,
+or a $G_j$ zero with a negative one. A positive prime of the full
+restriction using a $G_j$ bit needs every remaining $G_j$ bit,
+since otherwise the AND can be set to zero and the proposed bit
+is redundant. Dually, a negative prime using an $A_j$ bit needs every
+remaining $A_j$ bit.
+
+We use the projection argument of~\cite[Lemma S.3(1)]{wang}.
+A prime using a bit of $F_j$ restricts on that subformula to
+a certificate of the same sign for it. In fact, if the
+inner assignment did not force the required sign, the exterior pins
+alone would suffice by monotonicity in the subformula output. This
+would contradict minimality. Moreover the inner part can be replaced
+by \emph{any} local certificate of that sign. Hence for a prime pair
+intersecting on a switch the sum of the two lengths exceeds the
+sum of the two global optima by more than
+$(1-\xi)w-C-1$. Choose $B$ large and then $c_2>0$ small. This excludes
+the second rule.
+
+\begin{proof}[Conclusion of Theorem~\ref{th:cost}]
+For paths reading all $G$ bits, each good layer therefore spends
+at least $t$ data probes or at least $h$ exceptions. With at most
+$\rho rw$ exceptions, at most $(\rho/\xi)r$ layers can take the
+latter option alone. Take $\eta<(1-\rho/\xi)/8$. Markov's inequality
+and the missed-bit bound show that on at least half the conditional
+mass of $E$, at least $(1-\rho/\xi)r/2$ layers spend $t$ data probes.
+An ordinary leaf fixing $u$ distinct data bits has conditional mass
+at most $2^{-u}$ on $E$. It follows that
+\[
+       \log L\ge (1-\rho/\xi)rt/2-1
+                       =\Omega(D^{3/2}/\log D).
+\]
+\end{proof}
+
+\begin{corollary}[Multiplicative slack]\label{co:relative}
+One may also permit pairs whose lengths are separately at most
+$\lambda$ times their respective global minima, for any fixed
+$1\le\lambda<2-\rho$, adjusting the constants in the construction.
+\end{corollary}
+\begin{proof}
+Choose $\rho<\xi<2-\lambda$. Consider a proposed switch query at
+the same good layer $j$. Skip the initial layers where both switches
+are fully fixed to continuation, and let $i\le j$ be the first
+remaining layer. If $i=j$, both global minima are at most $C+1$,
+which suffices for large $B$.
+
+Suppose $i<j$. If $A_i=0$ is fixed, a free $G_i$ bit certifies
+zero on being set to zero. Dually if $G_i=1$ is fixed there is a
+one-bit positive certificate. In either case the corresponding prime
+of a permitted pair has length one. A one-bit prime reaching $F_j$
+would force its label there. Completing $A_j=1,G_j=0$ compatibly
+would give a certificate of length at most one on $Y_j$, contrary to
+Lemma~\ref{le:stable}.
+
+Otherwise let $a_i,g_i$ count the free bits in $A_i,G_i$.
+For a proposed $G_j$ query, a positive prime reaching $F_j$ must set
+all $g_i$ free $G_i$ bits to one. If one were missing it could be
+set to zero, removing the entire suffix independently of its pins,
+contradicting minimality. The global positive minimum is at most
+$g_i+1$ by forcing $A_i=G_i=1$. The positive prime in the pair has
+length greater than $g_i+(1-\xi)w$, which exceeds
+$\lambda(g_i+1)$ since $g_i\le w$ and $1-\xi>\lambda-1$.
+The $A_j$ case uses $a_i$ and the negative prime. This excludes
+the additional choices and leaves the counting argument unchanged.
+\end{proof}
+
+The pathwise and relative qualifications are important. Testing
+the switches by short circuit uses only a bounded unconditional
+expected number of switch probes, since each reached layer costs at
+most four in expectation and continues with probability $2^{-2w}$.
+An additive influence tolerance can also swamp comparisons on a rare
+prefix. Neither observation gives a polynomial bound for the rules
+as stated.
+
+\section{Keeping the original leaf budget under global symmetries}\label{sec:flat}
+
+We turn from classes at individual gates to classes among the
+\emph{original input coordinates}. The two notions can differ
+substantially. For example, two nonisomorphic child formulas at a
+threshold can be interchanged as logical inputs without any
+symmetry between their underlying coordinates.
+
+Section~8 of~\cite{compare} gives a randomized algorithm for
+arbitrary Boolean targets with hidden classes of sizes
+$m_1,\ldots,m_r$. It learns with at most $s$ output leaves in
+time polynomial in the usual parameters and $\prod_i(m_i+1)$.
+We use its swap tests, component permutations and empirical
+optimization. Two changes will make the bound deterministic and
+single exponential in $r$, even when the product is much larger.
+We also give a criterion allowing some deviations from symmetry.
+
+If $n=0$, return the single queried label. Otherwise keep the
+supplied accuracy $\eps$ for the following comparison. Let
+$\tau_{ij}$ exchange coordinates $i,j$ and set
+\[
+       w_{ij}=\pp[f(X)\ne f(\tau_{ij} X)] .
+\]
+Define $r_\eps(f)$ as the least number of components of a forest
+on the $n$ coordinates, including isolated vertices, whose edges
+have total weight at most $\eps/(64n)$. Exact classes supply such
+a forest with weight zero.
+
+\begin{theorem}\label{th:flat}
+For any Boolean target of tree size at most $s$, deterministic
+nonadaptive membership queries suffice to learn a tree of at most
+$s$ leaves and uniform error at most $\eps$ in time
+\[
+                   2^{O(r_\eps(f))}\poly(n,s,1/\eps).
+\]
+There are $\poly(n,s,1/\eps)$ queries. Neither the weights nor any
+classes are given.
+\end{theorem}
+\begin{proof}
+Set $\eta=\eps/(64n^2)$ and $\delta=\eta/s^2$. Use the small-bias
+construction of Alon, Goldreich, H{\aa}stad and Peralta
+\cite[Construction~3]{aghp}. For clarity, put $q$ equal to the
+least power of two at least $n/\delta$. Use the multiset $B$
+of $q^2$ words
+\[
+              \big(x\cdot y^j\big)_{j=0}^{n-1}
+              \qquad(x,y\in\mathbb F_q)
+\]
+where $y^0=1$ and the dot is the binary inner product in a vector
+space basis. The field can be constructed in time polynomial in
+$q$ by testing monic binary polynomials of degree $\log q$ for
+irreducibility by trial division. For any nonempty set $J$ of
+positions, the sum $\sum_{j\in J}y^j$ is zero for at most $n-1$
+values of $y$. At the other values, averaging over $x$ gives zero
+mean for the sign of the parity on $J$. Thus each nonconstant
+parity sign has absolute mean at most $\delta$.
+
+A subcube indicator is a product of literal indicators. Its expansion
+in parity signs has sum of absolute coefficients one. Consequently
+the mass of any subcube on $B$ differs from uniform mass by at most
+$\delta$. Disagreement of two trees of at most $s$ leaves each is a
+disjoint union of at most $s^2$ subcubes, by intersecting their leaves.
+Hence every such disagreement is estimated within $\eta$, including
+after any fixed permutations of the variables. This bound holds
+simultaneously for all the comparisons. If smaller, the whole cube
+will serve as $B$.
+
+Query the labels of $B$ and all its single transpositions. Compute
+the empirical weights $\widehat w_{ij}$ and take a forest with as many
+edges as possible within empirical weight $\eps/(32n)$. Process edges
+in increasing weight, skipping cycles. For each attainable edge count
+this gives a minimum-weight forest. Indeed one can exchange the next
+chosen edge into a minimizing forest containing earlier choices by
+removing an edge of the created cycle outside those choices, or any
+edge outside them if there is no cycle. The removed edge could still
+be added to the earlier choices, so costs at least as much.
+
+The true benchmark forest is feasible since $n\eta=\eps/(64n)$.
+The selected forest has at most $r_\eps(f)$ components and true
+weight at most $3\eps/(64n)$. A permutation $\pi$ within its
+components is a product of at most $n$ transpositions of pairs in
+the same component. Each transposition can be implemented by swaps
+along the connecting path and back, using each edge at most twice.
+Uniform measure is invariant at each step, so
+\[
+                \pp[f(\pi X)\ne f(X)]\le 3\eps/32 .
+\]
+Minimize the average loss
+\[
+       \frac{1}{|B|}\sum_{x\in B}\ee_\pi
+                          \mathbf 1\{T(\pi x)\ne f(x)\}
+\]
+for a uniform permutation in the product of the component permutation
+groups. For every tree under consideration this loss differs from
+its ordinary uniform error by at most $\eta+3\eps/32$, by first
+replacing $B$ by uniform inputs and then comparing $f(X)$ to
+$f(\pi X)$.
+
+Impose size at most $s$ and depth at most
+$d=\min(n,\cl{\log(4s/\eps)})$. An exact fresh comparator cut at
+$d$ has error at most $\eps/4$, since there are at most $s$
+cutoff leaves, each of mass $2^{-d}$, and there is no error when
+$d=n$. Thus the minimizer has error at most
+$\eps/4+2(\eta+3\eps/32)\le\eps$.
+
+In each component store just the numbers $a,b$ of fixed ones and
+zeros. For a word having $u$ ones in a component of size $m$,
+the chance of meeting the prescribed pins under the permutation is
+\[
+                       \frac{\binom{m-a-b}{u-a}}{\binom mu},
+\]
+with an infeasible numerator zero. Multiply over components.
+At a proposed leaf sum the resulting probabilities over wrongly
+labeled words and divide by $|B|$. At each state and positive leaf
+budget, try both constant leaves. If below the depth cap, also
+try each nonexhausted component and every division of the leaf
+budget into two positive parts, adding the optimal costs of the
+two successors. The costs use the original normalization even on
+rare prefixes. The number of count states is at most
+\[
+                 \binom{d+2r_\eps(f)}{d}\le 2^{d+2r_\eps(f)}
+\]
+by the total bound on the counts. A common denominator is $|B|$
+times the product of the component factorials. This has polynomial
+bit length. Reconstruct the minimizing tree by taking the first
+unused bit of the selected component and writing both successor
+occurrences. There are at most $s$ leaves in all.
+\end{proof}
+
+For an increasing target with $r$ exact classes, we can also obtain
+a deterministic adaptive procedure with $\poly(n,s)$ membership
+queries, independent of $\eps$, and $2^{O(r)}\poly(n,s,1/\eps)$ time.
+Apply Lemma~\ref{le:interp} to the whole target with increasing
+budgets until recovery succeeds. Use the same count states with
+$d=\min(n,\cl{\log(s/\eps)})$. Minimize the number of leaves with
+the requirement that every leaf before depth $d$ be correct on
+its entire subcube. Test constancy by the two corners using the
+recovered gate. Return a leaf at a constant state or at depth $d$,
+labeling a full input correctly. Otherwise minimize the sum of the
+two successor sizes over choices of a component. A truncated exact
+comparator is feasible, so at most $s$ leaves are needed, and their
+total error is at most $\eps$ by the same cutoff argument.
+
+\begin{example}
+Take the selector in Example~\ref{ex:combined} with a private majority
+on $m=M+1$ bits per address of weight $a$, where
+$M=\binom{2a}{a}$ is even. Use $s=2^{2a+m}$. There are at most
+$2a+M$ raw classes, giving polynomial time here. Bits from different
+data blocks are inequivalent by selecting one block and exposing a
+pivotal input in it. Thus the product of the exact class sizes plus
+one per factor is at least $(m+1)^M$, superpolynomial in $n,s$.
+\end{example}
+
+Conversely, in Example~\ref{ex:combined} itself a transposition
+across data blocks changes the answer with probability at least
+$2^{-2a}/4$. Select the first block, require its other two bits to
+disagree, and require the swapped bits to differ. For a transposition
+between an address bit and a data bit, take an address of weight $a$
+with this address bit zero, selecting a different block. Require a
+zero majority there and a one at the chosen data bit. This gives
+the same bound. Hence the forest budget allows only
+$O(2^{2a}/n)=O(a)$ such edges, leaving $\Omega(M)$ components.
+The combined algorithm uses symmetries within the hidden formula.
+
+\section{Scope of the remaining problem}
+The positive results use different restrictions on how variables
+can interact. Example~\ref{ex:large} shows that neither $c(f)$ nor
+$k(f)$ is controlled by the logarithm of the ordinary leaf budget.
+A general algorithm would need, for example, a way to process gates
+with many classes more efficiently or to choose
+between different decompositions after partial assignments.
+The lower bound of Theorem~\ref{th:cost} permits unrestricted training
+and limits only how the final tree may split. It does not give a
+computational lower bound for unrestricted proper learners.
+
+There is also a direct obstacle to reusing a reduction based only
+on decoding one short certificate. By Lemma~\ref{le:budget}, under
+uniform completion of any fixed subcube the probability of satisfying
+\emph{any} prime of the restricted function of length at least $d$
+is at most $s2^{-d}$. Membership queries can produce one compatible
+prime by minimization. Thus a decoder that succeeds on every short
+prime on an efficiently sampled event of sufficient mass would need
+to account for this direct procedure. An arbitrary prime need not
+describe a path chosen by any particular small tree. The general
+monotone-target question remains open.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the problem, the learning model and
+the verification goals. An AI assistant developed the arguments,
+prepared the manuscript, and wrote the software and formal proofs.
+Separate AI reviews checked the arguments, identified points
+requiring clarification and supplied the sharp three-class example
+following Lemma~\ref{le:grid}. These were internal checks.
+
+\begin{thebibliography}{99}
+
+\bibitem{threshold}
+N.~Abdul-Hadi.
+Learning decision trees from hidden read-once formulas.
+Preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/533558c6ee57a2fc2d5d5f8d908899510acb5a6c/problems/23-decision-tree-learning/monotone/threshold.pdf}{Version of 21 December, commit \texttt{533558c6}}.
+
+\bibitem{compare}
+N.~Abdul-Hadi.
+Learning decision trees from pivotal edges and variable comparisons.
+Preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/ab79d32185db40d1cf4f404cfc908c8dae4b7a94/problems/23-decision-tree-learning/comparisons/orders.pdf}{Version of 21 December, commit \texttt{ab79d321}}.
+
+\bibitem{aghp}
+N.~Alon, O.~Goldreich, J.~H{\aa}stad and R.~Peralta.
+Simple constructions of almost $k$-wise independent random variables.
+\emph{Random Structures Algorithms} \textbf{3} (1992), 289--304.
+\doi{10.1002/rsa.3240030308}.
+
+\bibitem{ahk}
+D.~Angluin, L.~Hellerstein and M.~Karpinski.
+Learning read-once formulas with queries.
+\emph{J. ACM} \textbf{40} (1993), 185--210.
+\doi{10.1145/138027.138061}.
+
+\bibitem{bwy}
+E.~Blais, A.~Weinstein and Y.~Yoshida.
+Partially symmetric functions are efficiently isomorphism testable.
+\emph{SIAM J. Comput.} \textbf{44} (2015), 411--432.
+\doi{10.1137/140971877}.
+
+\bibitem{bhh}
+N.~H. Bshouty, T.~R. Hancock and L.~Hellerstein.
+Learning Boolean read-once formulas over generalized bases.
+\emph{J. Comput. System Sci.} \textbf{50} (1995), 521--542.
+\doi{10.1006/jcss.1995.1042}.
+
+\bibitem{bhhk}
+N.~H.~Bshouty, T.~R.~Hancock, L.~Hellerstein and M.~Karpinski.
+An algorithm to learn read-once threshold formulas, and transformations
+between learning models.
+\emph{Comput. Complexity} \textbf{4} (1994), 37--61.
+\doi{10.1007/BF01205054}.
+
+\bibitem{blqt}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Properly learning decision trees in almost polynomial time.
+\emph{FOCS 2021}, 920--929.
+\ax{2109.00637}.
+
+\bibitem{problem}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Open problem: Properly learning decision trees in polynomial time?
+\emph{COLT 2022}, \href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{PMLR \textbf{178}}, 5619--5623.
+
+\bibitem{chistikov}
+D.~Chistikov.
+Checking tests for read-once functions over arbitrary bases.
+\emph{CSR 2012}, LNCS \textbf{7353}, 52--63.
+\ax{1203.0631}.
+
+\bibitem{dm}
+Y.~Dahiya and M.~Mahajan.
+On (simple) decision tree rank.
+\emph{Theoret. Comput. Sci.} \textbf{978} (2023), 114177.
+Theorem numbers follow \ax{2209.12877}.
+
+\bibitem{eh}
+A.~Ehrenfeucht and D.~Haussler.
+Learning decision trees from random examples.
+\emph{Inform. and Comput.} \textbf{82} (1989), 231--246.
+\doi{10.1016/0890-5401(89)90001-1}.
+
+\bibitem{fkv}
+V.~Feldman, P.~Kothari and J.~Vondr\'ak.
+Representation, approximation and learning of submodular functions
+using low-rank decision trees.
+\emph{COLT 2013}, \href{https://proceedings.mlr.press/v30/Feldman13.html}{PMLR \textbf{30}}, 711--740.
+
+\bibitem{hh}
+T.~R. Hancock and L.~Hellerstein.
+Learning read-once formulas over fields and extended bases.
+\emph{COLT 1991}, 326--336.
+\doi{10.1016/B978-1-55860-213-7.50033-X}.
+
+\bibitem{gurvich}
+M.~Karchmer, N.~Linial, I.~Newman, M.~Saks and A.~Wigderson.
+Combinatorial characterization of read-once formulae.
+\emph{Discrete Math.} \textbf{114} (1993), 275--282.
+\doi{10.1016/0012-365X(93)90372-Z}.
+
+\bibitem{games}
+S.~Kurz and D.~Samaniego.
+Simple games with minimum.
+Preprint, 2025. \ax{2501.18966}.
+
+\bibitem{osss}
+R.~O'Donnell, M.~Saks, O.~Schramm and R.~A. Servedio.
+Every decision tree has an influential variable.
+\emph{FOCS 2005}, 31--39.
+\doi{10.1109/SFCS.2005.34}.
+
+\bibitem{os}
+R.~O'Donnell and R.~A. Servedio.
+Learning monotone decision trees in polynomial time.
+\emph{SIAM J. Comput.} \textbf{37} (2007), 827--844.
+\doi{10.1137/060669309}.
+
+\bibitem{schapire}
+R.~E. Schapire.
+Learning probabilistic read-once formulas on product distributions.
+\emph{Machine Learning} \textbf{14} (1994), 47--81.
+\doi{10.1007/BF00993162}.
+
+\bibitem{wang}
+M.~Wang.
+\emph{The cost of returning a decision tree under the uniform distribution}.
+\href{https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf}{Preprint, revision of 15 December 2026}.
+
+\end{thebibliography}
+\end{document}

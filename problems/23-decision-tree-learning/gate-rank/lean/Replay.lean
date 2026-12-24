@@ -1,0 +1,261 @@
+import Lean.Replay
+import Lean.Util.CollectAxioms
+import Lean.Util.Path
+
+/-!
+Adapted from this project’s barrier/lean/Replay.lean.
+Check the local declarations again with Lean 4.19's kernel. The only
+modules imported into the base environment are the external dependencies.
+Read the project files as data. Check the replayed environment for the
+requested theorem names, rejecting missing modules and any new axiom in the safe fragment.
+-/
+
+open Lean
+
+private def expected : List Name := [
+  `CubeTree.Activation.transfer,
+  `CubeTree.Activation.activated,
+  `CubeTree.Activation.first,
+  `CubeTree.Activation.work,
+  `CubeTree.Activation.bill,
+  `CubeTree.slack_inc,
+  `CubeTree.slack_strict,
+  `CubeTree.trail_bound,
+  `CubeTree.below_budget,
+  `CubeTree.room,
+  `CubeTree.normal,
+  `CubeTree.bill,
+  `CubeTree.assembled,
+  `CubeTree.tree_bound,
+  `CubeTree.ordinary,
+  `CubeTree.Sections.mix_diag,
+  `CubeTree.Sections.outside_identity,
+  `CubeTree.Sections.exchange,
+  `CubeTree.Sections.single,
+  `CubeTree.Sections.color,
+  `CubeTree.Sections.outer_wins,
+  `CubeTree.Tree.window,
+  `CubeTree.Tree.paid,
+  `CubeTree.Tree.projected,
+  `CubeTree.Tree.price_project,
+  `CubeTree.Tree.valve_fix,
+  `CubeTree.Tree.merge,
+  `CubeTree.Tree.valve_cost,
+  `CubeTree.Sections.select_increasing,
+  `CubeTree.Sections.select_block,
+  `CubeTree.Sections.different,
+  `CubeTree.Sections.inactive,
+  `CubeTree.Sections.preserve,
+  `CubeTree.Sections.backward,
+  `CubeTree.Sections.refine_or_keep,
+  `CubeTree.Tree.all_zero,
+  `CubeTree.Tree.join_sparse,
+  `CubeTree.Tree.sparse_rank,
+  `CubeTree.Tree.sparse_bound,
+  `CubeTree.Tree.in_range,
+  `CubeTree.Tree.same_leaf,
+  `CubeTree.Tree.down,
+  `CubeTree.Tree.injection,
+  `CubeTree.Tree.count,
+  `CubeTree.Grid.cross,
+  `CubeTree.Grid.round_exits,
+  `CubeTree.Grid.neighbors,
+  `CubeTree.Grid.payer,
+  `CubeTree.Grid.charge,
+  `CubeTree.Grid.minimum,
+  `CubeTree.dyadic,
+  `CubeTree.accuracy,
+  `CubeTree.learner,
+  `CubeTree.Interleave.outside,
+  `CubeTree.Interleave.change,
+  `CubeTree.Interleave.pairBound,
+  `CubeTree.Interleave.payout,
+  `CubeTree.Interleave.product,
+  `CubeTree.Tree.mismatch_ok,
+  `CubeTree.Tree.mismatch_bad,
+  `CubeTree.Tree.query_success,
+  `CubeTree.Tree.bounded,
+  `CubeTree.Tree.exact_loop,
+  `CubeTree.Tree.same_answers,
+  `CubeTree.Tree.unchanged,
+  `CubeTree.Tree.required,
+  `CubeTree.Tree.signature,
+  `CubeTree.Tree.merge_face,
+  `CubeTree.Tree.inject_face,
+  `CubeTree.Tree.apart,
+  `CubeTree.Tree.excess,
+  `CubeTree.Grid.compare,
+  `CubeTree.Grid.lower,
+  `CubeTree.Grid.upper,
+  `CubeTree.Grid.logBound,
+  `CubeTree.Grid.missing,
+  `CubeTree.fork_bounds,
+  `CubeTree.fork_mono,
+  `CubeTree.fork_plus,
+  `CubeTree.fork_limit,
+  `CubeTree.pow_fork,
+  `CubeTree.pow_drop,
+  `CubeTree.Tree.size_rank,
+  `CubeTree.Tree.cap_size,
+  `CubeTree.Tree.agree_short,
+  `CubeTree.Tree.plug_size,
+  `CubeTree.Tree.plug_rank,
+  `CubeTree.RankSearch.add_pin,
+  `CubeTree.RankSearch.step_state,
+  `CubeTree.RankSearch.increased,
+  `CubeTree.RankSearch.selected,
+  `CubeTree.RankSearch.missing,
+  `CubeTree.RankSearch.fixed_child,
+  `CubeTree.RankSearch.infeasible,
+  `CubeTree.RankSearch.leaf_valid,
+  `CubeTree.RankSearch.join,
+  `CubeTree.RankSearch.sound,
+  `CubeTree.RankSearch.search,
+  `CubeTree.Sections.inside_both,
+  `CubeTree.Sections.closed,
+  `CubeTree.Sections.reach_min,
+  `CubeTree.Sections.sink,
+  `CubeTree.Sections.shorter,
+  `CubeTree.Sections.closure,
+  `CubeTree.Tree.upward,
+  `CubeTree.Tree.Below.trans,
+  `CubeTree.Tree.drop_le,
+  `CubeTree.Tree.below_drop,
+  `CubeTree.Tree.drop_mono,
+  `CubeTree.Tree.scan,
+  `CubeTree.Tree.extremes_iff,
+  `CubeTree.Tree.counterexample,
+  `CubeTree.Product.self_narrow,
+  `CubeTree.Product.narrow_safe,
+  `CubeTree.Product.narrow_compat,
+  `CubeTree.Product.narrow_reads,
+  `CubeTree.Product.pull,
+  `CubeTree.Product.promote,
+  `CubeTree.Product.request,
+  `CubeTree.Product.split_const,
+  `CubeTree.Product.simulate,
+  `CubeTree.Product.composition,
+  `CubeTree.Swaps.locate,
+  `CubeTree.Swaps.genuine,
+  `CubeTree.Swaps.mark,
+  `CubeTree.Swaps.bound,
+  `CubeTree.RankSearch.terminal,
+  `CubeTree.Tree.flip_long,
+  `CubeTree.Tree.recurrence,
+  `CubeTree.Tree.volume,
+  `CubeTree.Tree.compile,
+  `CubeTree.Tree.exact_of_extreme,
+  `CubeTree.Tree.verified,
+  `CubeTree.Tree.failed,
+  `CubeTree.Tree.progress,
+  `CubeTree.Tree.eval_pin,
+  `CubeTree.Tree.weight_pin,
+  `CubeTree.Tree.eval_prune,
+  `CubeTree.Tree.weight_prune,
+  `CubeTree.Product.hard_live,
+  `CubeTree.Product.live_hard,
+  `CubeTree.Product.loss]
+
+/-- Walk transitive dependencies in the replayed kernel environment,
+including declarations from external modules. Share the visited set
+between all project roots, so each dependency is traversed only once. -/
+private def auditAxioms (env : Environment) (items : Std.HashMap Name ConstantInfo) : IO Unit := do
+  let roots := items.toList.map Prod.fst
+  let (_, audit) := ((roots.forM CollectAxioms.collect).run env).run {}
+  let allowed : List Name := [`propext, `Classical.choice, `Quot.sound]
+  for name in audit.axioms do
+    unless allowed.contains name do
+      throw <| IO.userError s!"Unapproved transitive axiom {name}"
+  IO.println s!"Transitive axioms of all safe project declarations: {audit.axioms}"
+
+/-- A private helper in each of two files may have the same display name.
+Lean 4.19's asynchronous index requires such names to be unique within
+one module. Carry the checked kernel environment across actual module
+boundaries, rebuilding only the elaborator wrapper. Use kernel lookups for declarations already
+replayed because the wrapper holds no previous async tasks. No project module
+is imported, no declarations are renamed or skipped. -/
+private structure UnitData where
+  name : Name
+  before : List Name
+  entries : Std.HashMap Name ConstantInfo
+
+private def replayUnits (base : Environment) (work : List UnitData)
+    (items : Std.HashMap Name ConstantInfo) : IO Environment := do
+  let mut env := base
+  let mut left := work
+  let mut done : NameSet := {}
+  let mut total := 0
+  while !left.isEmpty do
+    let mut future : List UnitData := []
+    for part in left do
+      if part.before.all fun n => done.contains n then
+        for (name, _) in part.entries.toList do
+          if (env.toKernelEnv.find? name).isSome then
+            throw <| IO.userError s!"Already present before replay {name}"
+        let checked ← env.replay part.entries
+        env := Environment.ofKernelEnv checked.toKernelEnv
+        done := done.insert part.name
+        total := total + part.entries.size
+      else
+        future := part :: future
+    unless future.length < left.length do
+      throw <| IO.userError "Project imports did not admit a replay order"
+    left := future.reverse
+  unless total == items.size do
+    throw <| IO.userError s!"Replayed {total} of {items.size} safe declarations"
+  for (name, _) in items.toList do
+    unless (env.toKernelEnv.find? name).isSome do
+      throw <| IO.userError s!"Missing safe declaration after replay {name}"
+  return env
+
+def main : IO Unit := do
+  initSearchPath (← findSysroot)
+  let mut todo : List Name := [`Monotone]
+  let mut seen : List Name := []
+  let mut deps : Array Import := #[]
+  let mut items : Std.HashMap Name ConstantInfo := {}
+  let mut skipped := 0
+  let mut work : List UnitData := []
+  while !todo.isEmpty do
+    let mod := todo.head!
+    todo := todo.tail!
+    if seen.contains mod then continue
+    seen := mod :: seen
+    let (data, _) ← readModuleData (← findOLean mod)
+    let mut before := []
+    let mut unit : Std.HashMap Name ConstantInfo := {}
+    for i in data.imports do
+      if (`Monotone).isPrefixOf i.module then
+        before := i.module :: before
+        todo := i.module :: todo
+      else if !(deps.any fun j => i.module == j.module) then
+        deps := deps.push i
+    for ci in data.constants do
+      -- Lean also stores unsafe runtime helpers (including compiler-only
+      -- extern stubs) in OLean files. The kernel replay checks safe
+      -- declarations in their absence, so cannot rely on such helpers.
+      if ci.isUnsafe || ci.isPartial then
+        skipped := skipped + 1
+      else
+        if let .axiomInfo _ := ci then
+          throw <| IO.userError s!"Unexpected project axiom {ci.name}"
+        if items.contains ci.name then
+          throw <| IO.userError s!"Duplicate declaration {ci.name}"
+        items := items.insert ci.name ci
+        unit := unit.insert ci.name ci
+    work := ⟨mod,before,unit⟩ :: work
+  let base ← importModules deps {} (trustLevel := 0)
+  for mod in seen do
+    if (base.getModuleIdx? mod).isSome then
+      throw <| IO.userError s!"Already imported {mod}"
+  for name in expected do
+    unless items.contains name && !(base.toKernelEnv.find? name).isSome do
+      throw <| IO.userError s!"Missing or previously imported target {name}"
+  let fresh ← replayUnits base work items
+  auditAxioms fresh items
+  for name in expected do
+    let some (.thmInfo _) := fresh.toKernelEnv.find? name
+      | throw <| IO.userError s!"Missing replayed theorem {name}"
+    IO.println s!"Replayed {name}"
+  IO.println s!"Replayed {items.size} safe declarations from {seen.length} project modules"
+  IO.println s!"Excluded {skipped} unsafe or partial compiler declarations"

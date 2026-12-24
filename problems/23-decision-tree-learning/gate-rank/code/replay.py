@@ -1,0 +1,73 @@
+"""Compare deterministic reports byte for byte. Run with Python 3.10 or later."""
+from argparse import ArgumentParser
+from json import loads
+from pathlib import Path
+import subprocess
+import sys
+
+
+HERE = Path(__file__).resolve().parent
+RUNS = {
+    'reuse': 'verify_reuse.py',
+    'samples': 'verify.py --samples',
+    'coupling': 'verify_coupling.py',
+    'ranks': 'verify_ranks.py',
+    'compositions': 'verify_gates.py --classes --composed 32',
+    'class_families': 'verify_classes.py',
+    'greedy': 'verify_greedy.py',
+    'classes': 'verify_gates.py --classes',
+    'pairs': 'verify.py',
+    'pool_compositions': 'verify_gates.py --counts --composed 32',
+    'pool_families': 'verify_counts.py',
+    'pool': 'verify_gates.py --counts',
+    'arity_compositions': 'verify_gates.py --composed 32',
+    'arity_families': 'verify_families.py',
+    'arity': 'verify_gates.py',
+    'flat': 'verify_flat.py',
+    'tail': 'verify_tail.py',
+    'optimum': 'verify_optimum.py',
+    'dual': 'verify_dual.py',
+    'splits': 'verify_splits.py',
+    'combined': 'verify_combined.py',
+    'second_limit': 'verify_combined.py --dimension 4 --limit 2',
+    'address_pairs': 'verify_combined.py --address',
+    'local': 'verify_local.py',
+    'local_extra': 'verify_local.py --extra',
+    'lifted': 'verify_lifted.py',
+    'lifted_extra': 'verify_lifted.py --extra',
+    'separated': 'verify_separated.py',
+    'separated_extra': 'verify_separated.py --extra',
+    'dominance': 'verify_dominance.py',
+    'rank_steps': 'verify_rank_steps.py',
+    'rank_lifts': 'verify_rank_lifts.py',
+    'rank_extra': 'verify_rank_lifts.py --extra',
+    'cycle': 'verify_cycle.py',
+    'cycle_26': 'verify_cycle.py --learn 3',
+    'substitution': 'verify_substitute.py',
+    'adaptive': 'verify_adaptive.py',
+    'adaptive_extra': 'verify_adaptive.py --extra',
+    'bipartite': 'verify_bipartite.py',
+}
+
+
+def check(name):
+    cmd = RUNS[name].split()
+    expected = (HERE / 'evidence' / (name + '.jsonl')).read_bytes()
+    for row in expected.splitlines():
+        loads(row)
+    if not expected:
+        raise ValueError('empty evidence for ' + name)
+    print('Running', ' '.join(cmd), flush=True)
+    actual = subprocess.check_output([sys.executable, '-B', *cmd], cwd=HERE)
+    if actual != expected:
+        print(actual.decode(), file=sys.stderr)
+        raise ValueError('report changed for ' + name)
+    print('Verified', name, flush=True)
+
+
+if __name__ == '__main__':
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('--only', nargs='+', choices=tuple(RUNS))
+    args = parser.parse_args()
+    for name in args.only or RUNS:
+        check(name)
