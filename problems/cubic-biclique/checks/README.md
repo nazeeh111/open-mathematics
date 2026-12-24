@@ -11,6 +11,10 @@ python3 -B checks/rate.py
 python3 -B checks/regular.py --graph k1 --model irregular-H --values
 ```
 
+## Formal proof
+
+The [Lean source and replay instructions](../lean/README.md) cover Theorems 1.1 through 1.3, the variable-measure theorem and the six-spin obstruction. The [verification record](../lean/verification.txt) gives the toolchain, input digest and kernel checks. The Python experiments below are independent of Lean.
+
 ## Exact obstruction
 
 [Code](irregular.py) · [Output](irregular.txt)
@@ -79,6 +83,6 @@ The two TeX Live 2026 builds produced identical twelve-page PDFs. All twelve ren
 
 | Artifact | SHA-256 |
 | --- | --- |
-| LaTeX | `f5196eec801d0a5675077a35263c4229e0770f383495837d370a1f71aeb39963` |
-| Source archive | `d1a3d95afc36d6b37ab13008af1f1a7b30b54a101db6e7d061e5f0d1dee34fca` |
-| PDF | `4f694900901ed4a6895ebfc28c1c476651f009b397e9b75d5b09b23f8298be17` |
+| LaTeX | `c3c729b1a456fe7cd1f7ecd43827d007a19427dc2ef8e80700e111ee51631ca6` |
+| Source archive | `700768b7a0c025d883fe4f576a66289a89b601099cc04aafb2e74de86edcd5aa` |
+| PDF | `21d919573395c49d7022ac129a03e0e08dcf06f30d1dabd4031cc1a8c4002615` |

@@ -1,8 +1,8 @@
 # Antiferromagnetic biclique maximization for cubic graphs
 
-[Paper](paper.pdf) · [LaTeX](paper/main.tex) · [arXiv source bundle](arxiv.tar.gz) · [Verification](checks/README.md) · [Prior work](prior-work.md)
+[Paper](paper.pdf) · [LaTeX](paper/main.tex) · [arXiv source bundle](arxiv.tar.gz) · [Lean 4 proof](lean/README.md) · [Exact checks](checks/README.md) · [Prior work](prior-work.md)
 
-**Result in an unrefereed preprint, December 2026.** For every finite simple 3-regular graph $G$ and every finite real symmetric entrywise nonnegative matrix $H$ with exactly one positive eigenvalue counted with multiplicity,
+**Proved in an unrefereed preprint and verified in Lean 4, December 2026.** For every finite simple 3-regular graph $G$ and every finite real symmetric entrywise nonnegative matrix $H$ with exactly one positive eigenvalue counted with multiplicity,
 
 $$
 Z(G,H)^6 \le Z(K_{3,3},H)^{|V(G)|}.
@@ -42,6 +42,10 @@ Theorem 4.3 records the precise auxiliary statement. The cubic comparison follow
 
 The [six-spin example of Kripner, Rozhoň, Šámal, Šindelář and Zámečník](https://hexagonmath.org/2610.00241v1) uses a triangle whose vertices have degrees 2, 3 and 4. The rank-one factors change the spin laws with the **original** degrees. All selected pendant edges vanish in the centred expansion, but those laws remain. The resulting trace $\operatorname{tr}(\Sigma_2\Sigma_3\Sigma_4)$ is negative. With a common degree the trace is $\operatorname{tr}(\Sigma_d^3)\ge0$. Section 6 and the [integer replay](checks/irregular.py) verify the reversal. This observation explains the earlier construction. The wheel bound supplies the nonperturbative step in the cubic proof.
 
+## Machine verification
+
+The [Lean 4 proof](lean/README.md) covers the cubic comparison, the triangle bound, stability and equality, and both directions of the quantitative estimate in Theorem 1.3. [Cubic.lean](lean/Cubic.lean) includes the formulation with Mathlib’s unordered edges on both sides. [Acceptance.lean](lean/Acceptance.lean) independently fixes the statement with the sums expanded. The [kernel replay](lean/verification.txt) uses only Lean’s standard axioms. The [irregular example](lean/Cubic/Irregular.lean) has its own formal check of the graph, inertia, partition sums, strict real-power comparison and integer excess for the scaled matrix $M=2^{17}H_{1/2}$. The [signed expansion](lean/Cubic/IrregularMechanism.lean) proves the mixed trace is negative for the original degrees and nonnegative at every common degree.
+
 ## Contributions and verification
 
-The paper is by Nazeeh Abdul-Hadi with substantial generative AI assistance in the proof, computations and drafting. The new argument combines the wheel estimate, the restriction on surviving triangle measures, the adjacent-pair deletion and the quantitative same-side test for stability. [Davies, Jenssen, Perkins and Roberts](https://arxiv.org/pdf/1704.07784v2#page=21) previously established stability for the cubic antiferromagnetic Potts model. The path inequality and the irregular obstruction are credited to their original sources. Independent fresh-context AI reviews checked the derivations, and the exact calculations can be repeated from the files here. These checks carry no claim of external peer review or of absolute priority.
+The paper is by Nazeeh Abdul-Hadi with substantial generative AI assistance in the proof, computations, Lean formalization and drafting. The new argument combines the wheel estimate, the restriction on surviving triangle measures, the adjacent-pair deletion and the quantitative same-side test for stability. [Davies, Jenssen, Perkins and Roberts](https://arxiv.org/pdf/1704.07784v2#page=21) previously established stability for the cubic antiferromagnetic Potts model. The path inequality and the irregular obstruction are credited to their original sources. Independent fresh-context AI reviews checked the derivations, and the exact calculations can be repeated from the files here. These checks carry no claim of external peer review or of absolute priority.

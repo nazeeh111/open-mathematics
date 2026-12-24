@@ -10,6 +10,14 @@
 
 The papers below give another SAT reduction and more restricted target classes.
 
+## Disjoint substitution and variable comparisons
+
+[Paper](hierarchies/substitution.pdf) · [LaTeX](hierarchies/substitution.tex) · [arXiv source](hierarchies/substitution.tar.gz) · [Algorithms](hierarchies/) · [Lean](barrier/lean/CrownAcceptance.lean) · [Verification and contributions](hierarchies/verification.md)
+
+**Two constructive partial results for Section 4.** Theorem 1.2 allows arbitrary nesting of disjoint substitution, increasing gates of arity at most $d$ and tests of a position that dominates every other position. Each branch of such a test may regroup the same remaining variables. This includes positive weighted thresholds of unbounded arity. The [learner](hierarchies/code/scheduler.py) needs only membership queries. It recovers an exact expression and writes a tree of uniform error at most $\epsilon$ in deterministic time $2^{O(d)}\mathrm{poly}(n,s,1/\epsilon)$. It compares the number of internal nodes with two leaf children against an arbitrary hidden tree.
+
+Theorem 1.3 gives a [second learner](hierarchies/code/controls.py) that can pay for groups of tests with pairs of opposite minimal certificates. If each nonconstant restriction admits a separating group of size at most $k$, it returns an exact ordinary tree in $2^{O(k)}\mathrm{poly}(n,s)$ time. One may also combine this search with Theorem 1.2 as a terminal procedure. Neither structural condition follows from a polynomial leaf bound. Proposition 10.2 exhibits a family with only quadratically many leaves for which both parameters are linear.
+
 ## Pivotal edges and variable comparisons
 
 [Paper](comparisons/orders.pdf) · [LaTeX](comparisons/orders.tex) · [arXiv source](comparisons/orders.tar.gz) · [Algorithms](comparisons/) · [Lean](barrier/lean/CompareAcceptance.lean) · [Verification and contributions](comparisons/verification.md)
