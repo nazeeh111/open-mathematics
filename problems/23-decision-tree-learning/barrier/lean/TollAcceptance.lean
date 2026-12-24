@@ -3,6 +3,7 @@ import Direct.TollComplete
 import Direct.TollLeader
 import Direct.TollOuter
 import Direct.TollPeaks
+import Direct.TollPrivate
 
 /-! Applications to arbitrary block functions, traces, maximal extensions
 and tree comparators. No hidden optimal tree is an input to the plays. -/
@@ -119,6 +120,27 @@ theorem accuracy {j r : ℕ} {t u : Fan.DT I} (p : 0 < k) (pos : 0 < n)
     Fan.loss (Fan.trim d t) u ≤ (Fintype.card (Input I) : ℚ) * e :=
   Toll.uniform p pos fresh agree size cost below est accuracy
 
+theorem margin (d : Frame S g q f k) :
+    budget q (costs g) ≤ k * U false f := d.improved
+
+theorem priced (d : Frame S g q f k) (prices : Finset J → ℕ)
+    (lo : ∀ A, positiveTerm q A → ∃ w : J → ℕ, (∑ i ∈ A, w i ≤ m) ∧
+      ∀ N ∈ zeros q, ∀ i : J, A ∩ N = {i} → prices N ≤ w i) :
+    (∑ N ∈ zeros q, (∏ i ∈ N, U false (g i)) * prices N) ≤ m * U false f :=
+  d.local_bound lo
+
+theorem arbitrary (d : Frame S g q f k) (prices : Finset J → ℕ)
+    (rate : capacity q prices m) (exactTree : Ch f n) :
+    value prices q (costs g) ≤ m * (2*n) := d.one_sign rate exactTree
+
+omit [Fintype J] in
+theorem lowerBudget (prices : Finset J → ℕ) (enough : capacity q prices n)
+    (e : atBit q p false = Crown.flat false) :
+    capacity (atBit q p true) (Toll.up prices p) (n - prices {p}) :=
+  enough.spend e
+
+#print axioms priced
+#print axioms arbitrary
 #print axioms coverage
 #print axioms overlap
 #print axioms weighted

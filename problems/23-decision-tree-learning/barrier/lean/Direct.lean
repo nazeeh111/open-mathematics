@@ -60,3 +60,4 @@ import Direct.TollComplete
 import Direct.TollLeader
 import Direct.TollOuter
 import Direct.TollPeaks
+import Direct.TollPrivate

@@ -378,5 +378,13 @@ if __name__ == "__main__":
            "(Fan.trim d t).leaves < 2^d", TYPE_ERROR)
     reject("TollAcceptance.lean", "Fan.loss (Fan.trim d t) u ≤",
            "Fan.loss (Fan.trim d t) u <", TYPE_ERROR)
+    reject("TollAcceptance.lean", "budget q (costs g) ≤ k * U false f",
+           "budget q (costs g) < k * U false f", TYPE_ERROR)
+    reject("TollAcceptance.lean", "* prices N) ≤ m * U false f",
+           "* prices N) < m * U false f", TYPE_ERROR)
+    reject("TollAcceptance.lean", "(costs g) ≤ m * (2*n)",
+           "(costs g) < m * (2*n)", TYPE_ERROR)
+    reject("TollAcceptance.lean", "(Toll.up prices p) (n - prices {p})",
+           "(Toll.up prices p) (n - prices {p} - 1)", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
