@@ -61,6 +61,12 @@ the resulting modules. See the [axiom report](../evidence/lean-axioms.txt).
 | [ColumnAlgebra](ColumnAlgebra.lean) | Cyclic product identity for two length-nine columns and Frobenius argument modulo 167. |
 | [ColumnEnergy](ColumnEnergy.lean) | The two energy inequalities and the contradiction for a nonzero product divisible by 74. |
 | [ColumnProducts](ColumnProducts.lean) | `Col.collision` proves uniqueness except for the two opposite constant columns for every admissible odd profile. `Col.opposite_zero` gives their common product and `Col.pair_collision` applies the result to the length-nine projection of any `IsPair`. The first-moment decoder and affine unitary corollary are outside this proof. |
+| [TripEis](TripEis.lean), [TripRing](TripRing.lean), [TripReduction](TripReduction.lean) | Eisenstein integers, cyclic products on 37 positions and the residue calculations. |
+| [TripMatrix](TripMatrix.lean), [TripBounds](TripBounds.lean), [TripDescent](TripDescent.lean) | Two by two matrix identities, the nonconstant coefficient test, and the Frobenius argument modulo 167. |
+| [TripMinimum](TripMinimum.lean), [TripLine](TripLine.lean) | For the full lag equations the matrix entries are actual words. A minimum-energy argument forces one nonzero site in the off-diagonal entry after division by 167. |
+| [TripParity](TripParity.lean), [TripChannels](TripChannels.lean) | The obstruction modulo four in the full cyclic ring. |
+| [TripCoordinates](TripCoordinates.lean), [TripTransform](TripTransform.lean), [TripLag](TripLag.lean) | The passage from signs and exact lag sums to the Eisenstein equations. |
+| [TripVariation](TripVariation.lean) | For any `IsPair a b`, at least one of `a+b` and `a-b` varies on some triple in each of the three classes modulo three. This proves the full-correlation specialization at 333 of the [sign triples article](../triples/paper.pdf). The more general lengths and weaker Fourier hypothesis are outside the formal statement. |
 | [Check](Check.lean) | A downstream application of compression, the classification and the axiom queries. |
 
 The only dependencies reported for the queried proofs are the standard

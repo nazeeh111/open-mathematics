@@ -82,6 +82,9 @@ examples at 333 have identical proper compressions and correct
 lag 111 but different outcomes under this test. The examples
 fail the full lag equations. The [program](triples/anc/check.py)
 checks them and genuine Legendre pairs of lengths 45 and 117.
+The [Lean theorem](lean/TripVariation.lean) proves the conclusion at
+333 from the full sign equations. It leaves the other lengths and
+the weaker Fourier assumption to the article.
 
 [Sign triples article](triples/paper.pdf) · [TeX](triples/paper.tex) ·
 [Source bundle](triples/arxiv.tar.gz) · [Verification](triples/anc/README.md)

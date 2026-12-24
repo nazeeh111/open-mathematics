@@ -20,6 +20,7 @@ import NormBridge
 import CubicValues
 import LagProbes
 import ColumnProducts
+import TripVariation
 
 /-! A downstream client. Re-instantiate the theorem without the
 abbreviation for the length-111 relaxation. -/
@@ -28,6 +29,14 @@ open Legendre
 example (a b : ZMod 333 → ℤ) (h : IsPair a b) (i : ZMod 111) (hi : i ≠ 0) :
     corr (project p111 a) i + corr (project p111 b) i = -6 := by
   simpa [hi] using exact111 h i
+
+example (a b : ZMod 333 → ℤ) (h : IsPair a b) :
+    ∃ w ∈ ({a+b, a-b} : Set (ZMod 333 → ℤ)), ∀ k : ZMod 3,
+      ∃ i : ZMod 333, ZMod.castHom (by decide : 3 ∣ 333) (ZMod 3) i = k ∧
+        w i ≠ w (i+111) := by
+  rcases Trip.sign_triples h with t|t
+  · exact ⟨a+b, Or.inl rfl, t⟩
+  · exact ⟨a-b, Or.inr rfl, t⟩
 
 -- Deliberately use the two affine predicates in the exact group conclusion.
 example (a b : ZMod 333 → ℤ) (h : IsPair a b) :
@@ -133,3 +142,15 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.Col.collision
 #print axioms Legendre.Col.opposite_zero
 #print axioms Legendre.Col.pair_collision
+#print axioms Legendre.Trip.coeff_flat
+#print axioms Legendre.Trip.row_energy
+#print axioms Legendre.Trip.large_gap
+#print axioms Legendre.Trip.offdiag
+#print axioms Legendre.Trip.power_obstruction
+#print axioms Legendre.Trip.no_channels
+#print axioms Legendre.Trip.pack_blocks
+#print axioms Legendre.Trip.full_budget
+#print axioms Legendre.Trip.full_edge
+#print axioms Legendre.Trip.distinct_frozen
+#print axioms Legendre.Trip.no_two
+#print axioms Legendre.Trip.sign_triples

@@ -462,6 +462,11 @@ error identities and the inequalities specified there. Its proof
 checks the test words, the fourth moment argument and the final
 elimination of a nonzero error. The analytic implication from Fourier
 bounds and the sharper computational thresholds are separate.
+The [sign triple theorem](lean/TripVariation.lean) starts from the
+full integer lag equations at 333 and proves that at least one of
+the sum and difference of the words varies on triples in all three
+residue classes. It applies to any alignment satisfying those
+equations. It does not assume the existence of a multiplier.
 The individual bound and the major computational proofs remain
 outside Lean.
 
