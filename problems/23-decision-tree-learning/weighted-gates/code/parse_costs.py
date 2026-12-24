@@ -1,7 +1,7 @@
 """Independent optimal path budgets on small truth tables.
 
 Unlike the learner, this check enumerates all subsets as candidate
-modules, all admissible root tests and all choices of a preferred slot.
+modules, all admissible root tests and all choices of a preferred slot or set.
 """
 from collections import Counter
 from functools import lru_cache
@@ -43,8 +43,28 @@ def splice(v, i, a):
     return v[:i]+(a,)+v[i:]
 
 
+@lru_cache(8192)
+def marks(t, m):
+    """Each section on the selected set must be constant or unary.
+    Use its truth table directly, without comparing pairs of certificates.
+    """
+    found = []
+    for mark in subs(m):
+        if not mark:
+            continue
+        for outside in subs(m ^ mark):
+            if (t >> outside) & 1 or not ((t >> (outside | mark)) & 1):
+                continue
+            which = sum(i for i in bits(mark) if (t >> (outside | i)) & 1)
+            if which.bit_count() != 1 or (t >> (outside | (mark ^ which))) & 1:
+                break
+        else:
+            found.append(mark)
+    return tuple(found)
+
+
 @lru_cache(150000)
-def costs(n, t, d, k):
+def costs(n, t, d, k, multi=False):
     free = ((0,)*n,)
     if n <= d or t == 0 or t+1 == 1 << (1 << n):
         return free
@@ -55,18 +75,22 @@ def costs(n, t, d, k):
         z = m ^ j
         a, b = section(t, z, 0), section(t, z, j)
         if a == b:
-            return tuple(splice(v, i, 0) for v in costs(n-1, a, d, k))
+            return tuple(splice(v, i, 0) for v in costs(n-1, a, d, k, multi))
         # A raw test is dominant if the two-bit swap is always allowed.
         if all(not ((t >> x) & 1) or (t >> ((x ^ p) | j)) & 1
                for x in subs(z) for p in bits(x)):
-            low = costs(n-1, a, d, k)
-            high = costs(n-1, b, d, k)
+            low = costs(n-1, a, d, k, multi)
+            high = costs(n-1, b, d, k, multi)
             for u, v in product(low, high):
                 choices.add(splice(tuple(map(max, u, v)), i, 0))
             if free[0] in choices:
                 return free
     if narrow_table(n, t, k):
-        choices.update(splice((1,)*(n-1), i, 0) for i in range(n))
+        if multi:
+            choices.update(tuple(int(not mark & i) for i in bits(m))
+                           for mark in marks(t, m))
+        else:
+            choices.update(splice((1,)*(n-1), i, 0) for i in range(n))
     for g in range(1, m):
         r = g.bit_count()
         if r < 2:
@@ -82,7 +106,7 @@ def costs(n, t, d, k):
         # Coordinates of the quotient are the exterior in order, then the slot.
         q = sum((row & 1) << i for i, row in enumerate(rows))
         q |= sum((row >> ((1 << r)-1)) << (i+(1 << (n-r))) for i, row in enumerate(rows))
-        for a, b in product(costs(r, inner, d, k), costs(n-r+1, q, d, k)):
+        for a, b in product(costs(r, inner, d, k, multi), costs(n-r+1, q, d, k, multi)):
             merged = {j: price+b[-1] for j, price in zip(bits(g), a)}
             merged.update(zip(bits(h), b[:-1]))
             choices.add(tuple(merged[j] for j in bits(m)))

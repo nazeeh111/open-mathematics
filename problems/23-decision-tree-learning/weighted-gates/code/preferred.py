@@ -157,13 +157,13 @@ def large(g, active, raw, horizon, k, stats):
     plan.scale = node_level
     return plan
 
-def build(g, env, d, k, horizon, log):
+def build(g, env, d, k, horizon, log, rule=large):
     if g.key < 0:
         log["bindings"] += 1
-        h = yield build(g.low, env, d, k, horizon, log)
+        h = yield build(g.low, env, d, k, horizon, log, rule)
         local = {i: env[i] for i in bits(g.exterior())}
         local[-g.key] = h
-        return (yield build(g.high, local, d, k, horizon, log))
+        return (yield build(g.high, local, d, k, horizon, log, rule))
 
     used = support(g.terms)
     active = {i: env[i] for i in bits(used)}
@@ -180,30 +180,30 @@ def build(g, env, d, k, horizon, log):
         out = cheap(raw, tests)
     elif g.key:
         test = active.pop(g.key)
-        low = yield build(g.low, active, d, k, horizon, log)
-        high = yield build(g.high, active, d, k, horizon, log)
+        low = yield build(g.low, active, d, k, horizon, log, rule)
+        high = yield build(g.high, active, d, k, horizon, log, rule)
         out = selector(test, low, high, raw, log)
         out.scale = max(map(scale_of, (test, low, high)))
     elif len(active) <= d:
         out = logical_gate(g, active, raw, horizon, log)
         out.scale = max(map(scale_of, active.values()))
     else:
-        out = large(g, active, raw, horizon, k, log)
+        out = rule(g, active, raw, horizon, k, log)
     out.terms = full
     return out
 
 
-def compile_tree(g, s, eps, d, k):
+def compile_tree(g, s, eps, d, k, rule=large, measure=branching):
     if not support(g.terms):
         return g.outputs(0), {}
     require(0 < eps < 1 and s >= 2)
     margin = (ceil(2/Fraction(eps))-1).bit_length()
-    height = branching(g, d)
+    height = measure(g, d)
     budget = 9*(s-1).bit_length() * factor(k)**height
     horizon = min(support(g.terms).bit_count(), 3*(budget+margin))
     env = {i: literal(i) for i in bits(support(g.terms))}
     log = Counter()
-    p = run(build(g, env, d, k, horizon, log))
+    p = run(build(g, env, d, k, horizon, log, rule))
     require(set(p.terms) == set(g.terms))
     certified = scale_of(p)*p.fee
     require(certified <= budget)

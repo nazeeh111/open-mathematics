@@ -4,6 +4,8 @@ import Direct.TollLeader
 import Direct.TollOuter
 import Direct.TollPeaks
 import Direct.TollPrivate
+import Direct.TollArity
+import Direct.TollMultiple
 
 /-! Applications to arbitrary block functions, traces, maximal extensions
 and tree comparators. No hidden optimal tree is an input to the plays. -/
@@ -47,7 +49,7 @@ theorem inside {X : Type} (d : Bool → X → Bool) (Q : Bool → Fb I) (t : Boo
   ⟨ok.other on,ok.pins on⟩
 
 omit [Fintype J] in
-theorem tallest (c : J) (b : J → ℕ) (le : ∀ i, b i ≤ a i)
+theorem onePeak (c : J) (b : J → ℕ) (le : ∀ i, b i ≤ a i)
     (fit : incurs a p n) (height : ∀ i, b i ≤ b c) :
     incurs b c n := prefer_max le fit height
 
@@ -139,6 +141,52 @@ theorem lowerBudget (prices : Finset J → ℕ) (enough : capacity q prices n)
     capacity (atBit q p true) (Toll.up prices p) (n - prices {p}) :=
   enough.spend e
 
+theorem admissible (u : J → ℕ) (top : ∀ i, u i ≤ n) :
+    (∃ M, separate q M ∧ heightOk u M n) ↔ separate q (tallest u n) :=
+  peak_iff top
+
+theorem single (A Y : Finset J) (inc : increasing q) (ok : separate q A)
+    (off : q (forces Y ∅) = false) (on : q (forces Y A) = true) :
+    ∃ i ∈ A, ∀ x, limited A Y x → (∀ j ∈ Y, x j = true) → q x = x i :=
+  choose_projection inc ok off on
+
+omit [Fintype J] in
+theorem simultaneous (P : Finset I) (A : Finset J) (d : Independent S g)
+    (exposes : ∀ i ∈ A, ∃ z, slice f P z = g i) (raw : Ch f n) :
+    (∑ i ∈ A, V (g i)) ≤ n := selections.additive d exposes raw
+
+theorem keep (Z : Finset J) (history : Reaches q k p ∅ Z a n) (frozen : p ∉ Z) :
+    ∃ w, 2^(a p) ≤ w ∧ Balance (2*k) (total q ∅ a) n w :=
+  history.balance frozen
+
+theorem eligible (Z A : Finset J) (P B C : Finset I) (x y : Input I)
+    (j : J) (u : J → ℕ) (t : ℕ) (trial : Frame S g q (slice f B x) k)
+    (pk : 0 < k) (big : 2 ≤ V f) (copies : selections P f A g)
+    (fees : ∀ i ∈ A, good (g i) (u i)) (chosen : j ∈ A)
+    (member : p ∈ A) (greatest : u p ≤ u j)
+    (exception : p = j → ∃ c z, Span (S j) (g j) f c z)
+    (prices : ∀ i, 2^(a i) ≤ U false (g i)^9) (hold : a p = u p - 1)
+    (history : Reaches q k p ∅ Z a n) (off : p ∉ Z)
+    (side : Frame T h r G k) (charges : ∀ i, 2^(b i) ≤ U false (h i)^9)
+    (meeting : Split (S p) (g p) (meetSides G) (slice f C y)) (pin : t ≤ 1) :
+    paid f (u p + billed k (t+n+limit k (total r ∅ b))) :=
+  marked_exit trial pk big copies fees chosen member greatest exception prices hold
+    history off side charges meeting pin
+
+theorem freeExit (Z : Finset J) (B C : Finset I) (x y : Input I) (t : ℕ)
+    (trial : Frame S g q (slice f B x) k) (pk : 0 < k) (big : 2 ≤ V f)
+    (prices : ∀ i, 2^(a i) ≤ U false (g i)^9) (history : Play q k ∅ Z a n)
+    (side : Frame T h r (slice f C y) k) (charges : ∀ i, 2^(b i) ≤ U false (h i)^9)
+    (pin : t ≤ 1) :
+    paid f (billed k (t+n+limit k (total r ∅ b))) :=
+  plain_exit trial pk big prices history side charges pin
+
+#print axioms admissible
+#print axioms single
+#print axioms simultaneous
+#print axioms keep
+#print axioms eligible
+#print axioms freeExit
 #print axioms priced
 #print axioms arbitrary
 #print axioms coverage

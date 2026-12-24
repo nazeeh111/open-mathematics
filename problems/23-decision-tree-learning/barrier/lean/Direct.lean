@@ -61,3 +61,5 @@ import Direct.TollLeader
 import Direct.TollOuter
 import Direct.TollPeaks
 import Direct.TollPrivate
+import Direct.TollArity
+import Direct.TollMultiple

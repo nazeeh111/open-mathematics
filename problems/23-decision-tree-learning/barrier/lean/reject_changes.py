@@ -386,5 +386,17 @@ if __name__ == "__main__":
            "(costs g) < m * (2*n)", TYPE_ERROR)
     reject("TollAcceptance.lean", "(Toll.up prices p) (n - prices {p})",
            "(Toll.up prices p) (n - prices {p} - 1)", TYPE_ERROR)
+    reject("TollAcceptance.lean", "↔ separate q (tallest u n)",
+           "↔ ¬ separate q (tallest u n)", TYPE_ERROR)
+    reject("TollAcceptance.lean", "→ q x = x i :=",
+           "→ q x ≠ x i :=", TYPE_ERROR)
+    reject("TollAcceptance.lean", "(∑ i ∈ A, V (g i)) ≤ n",
+           "(∑ i ∈ A, V (g i)) < n", TYPE_ERROR)
+    reject("TollAcceptance.lean", "∃ w, 2^(a p) ≤ w ∧ Balance",
+           "∃ w, 2^(a p) < w ∧ Balance", TYPE_ERROR)
+    reject("TollAcceptance.lean", "paid f (u p + billed k",
+           "¬ paid f (u p + billed k", TYPE_ERROR)
+    reject("TollAcceptance.lean", "paid f (billed k (t+n+limit",
+           "¬ paid f (billed k (t+n+limit", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))

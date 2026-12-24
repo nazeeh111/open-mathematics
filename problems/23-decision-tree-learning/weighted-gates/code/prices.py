@@ -33,6 +33,7 @@ class Market:
     cap: int
     k: int
     start: int
+    deferred: int = 0
 
 
 @dataclass(frozen=True)
@@ -61,10 +62,11 @@ class State:
                 if b or mask & self.ones:
                     continue
                 live = mask & free
-                require(live)
+                # A deferred price contributes to weight but cannot be spent.
+                require(live & ~m.deferred)
                 w = 1 << sum(credit[i] for i in bits(live))
                 total += w
-                for i in bits(live):
+                for i in bits(live & ~m.deferred):
                     frequency[i] += w
             i = max(frequency, key=lambda j: (frequency[j], -j))
             require(m.k*frequency[i] >= total)
