@@ -310,5 +310,37 @@ if __name__ == "__main__":
            "result.leaves < s ∧", TYPE_ERROR)
     reject("CompareAcceptance.lean", "(s*K) + 4*Z",
            "(s*K) + 3*Z", TYPE_ERROR)
+    reject("CrownAcceptance.lean", "moduleOn f T → j ∈ T",
+           "moduleOn f T → j ∉ T", TYPE_ERROR)
+    reject("CrownAcceptance.lean", "Compare.minimal f b C ∧ C ∉ K",
+           "Compare.minimal f b C ∧ C ∈ K", TYPE_ERROR)
+    reject("CrownAcceptance.lean", "≤ (pivotalPairs L R).card",
+           "< (pivotalPairs L R).card", TYPE_ERROR)
+    reject("CrownAcceptance.lean", "P ∩ N ⊆ A :=",
+           "P ∪ N ⊆ A :=", TYPE_ERROR)
+    reject("CrownAcceptance.lean", "2 * V f ≤ t.leaves",
+           "3 * V f ≤ t.leaves", TYPE_ERROR)
+    reject("CrownAcceptance.lean", "U b f = 1 ↔ box f b",
+           "U b f = 1 ↔ box f (!b)", TYPE_ERROR)
+    reject("CrownAcceptance.lean", "V J * (V (Q false) + V (Q true)) ≤ V f",
+           "V J * (V (Q false) + V (Q true)) < V f", TYPE_ERROR)
+    reject("CrownAcceptance.lean", "2 * V (Q b) ≤ U b f",
+           "3 * V (Q b) ≤ U b f", TYPE_ERROR)
+    reject("CrownAcceptance.lean", "2 * bank J ≤ bank f",
+           "3 * bank J ≤ bank f", TYPE_ERROR)
+    reject("CrownAcceptance.lean", "paid f (chooseCost m n)",
+           "paid f (chooseCost m n+1)", TYPE_ERROR)
+    reject("CrownAcceptance.lean", "paid f (n+m) :=",
+           "paid f (n+m+1) :=", TYPE_ERROR)
+    reject("CrownAcceptance.lean", "(opposite J b) f :=",
+           "(opposite J (!b)) f :=", TYPE_ERROR)
+    reject("CrownAcceptance.lean", "paid f (spent l+t) :=",
+           "paid f (spent l+t+1) :=", TYPE_ERROR)
+    reject("CrownAcceptance.lean", "paid f (spent l+t+1) :=",
+           "paid f (spent l+t+2) :=", TYPE_ERROR)
+    reject("CrownAcceptance.lean", "(Fan.trim d t).leaves ≤ 2^d",
+           "(Fan.trim d t).leaves < 2^d", TYPE_ERROR)
+    reject("CrownAcceptance.lean", "Fan.loss (Fan.trim d t) u ≤",
+           "Fan.loss (Fan.trim d t) u <", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
