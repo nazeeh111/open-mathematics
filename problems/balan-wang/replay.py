@@ -52,6 +52,18 @@ def comparisons():
             print('verified comparison',m,group,x['lo'],'/',x['den'],'>',c['hi'],'/',c['den'])
 
 
+def criteria():
+    py('criteria/check.py')
+    left,right=[ROOT/'criteria'/('row-k-'+name+'.json') for name in ('direction','gain')]
+    frame,gain=(json.loads(p.read_text()) for p in (left,right))
+    check(frame['rows']==gain['rows'],'rounding directions')
+    check(gain['hi']*10**12 <=10759949797415*gain['den'],'rounded amplification')
+    check(frame['lo']*10**12 >=184407191653*frame['den'],'rounded score')
+    py('design/certify.py',str(left))
+    py('design/independent.py',str(left))
+    py('decoder/check_amplify.py','--direct',str(right))
+
+
 def quick():
     py('design/two_extra.py','5','--digits','17')
     a='certificates/frames/m4.json'
@@ -73,6 +85,7 @@ def rates():
 
 def full(fast):
     py('four/verify.py')
+    criteria()
     rates()
     py('elliptic/finite.py',*files('elliptic/grid-*.json'))
     py('elliptic/check_tight.py',*files('elliptic/tight-*.json'))
@@ -125,7 +138,7 @@ def lean():
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('suite',nargs='?',default='quick',
-                   choices=['quick','tests','rates','full','paley','independent','amplification','lean'])
+                   choices=['quick','tests','rates','full','paley','independent','amplification','lean','criteria'])
     p.add_argument('--fast',action='store_true',help='full only, C++17 integer Schur acceleration')
     a=p.parse_args()
     if a.fast and a.suite!='full':
@@ -137,5 +150,5 @@ if __name__=='__main__':
     elif a.suite=='independent':
         py('design/independent.py',*files('frames/*.json'),*files('elliptic/grid-*.json'))
     else:
-        {'quick':quick,'rates':rates,'tests':tests,'amplification':amplification,'lean':lean}[a.suite]()
+        {'quick':quick,'rates':rates,'tests':tests,'amplification':amplification,'lean':lean,'criteria':criteria}[a.suite]()
     print('Passed',a.suite,flush=True)

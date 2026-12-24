@@ -28,6 +28,8 @@ The lower examples exist in every dimension and can be chosen exactly tight. The
 | [Small singular values on the nonnegative Grassmannian and stability under changes of rank](spectrum.pdf) | Sharp exponent after perturbations of sublinear rank. An obstruction to all the degree-$m$ two-circle evaluations considered there, allowing arbitrary positions. | [LaTeX](spectrum.tex) · [Archive](spectrum-arxiv.tar.gz) |
 | [Exponential concentration in nonnegative subspaces](concentration.pdf) | A positive fraction of a nonnegative plane concentrates on an arbitrarily small fixed fraction of the coordinates. Even a nonnegative subspace of dimension proportional to $m$ suffices for exponential instability. | [LaTeX](concentration.tex) · [Archive](concentration-arxiv.tar.gz) |
 | [The optimal seven real measurements for phase retrieval in dimension four](seven.pdf) | An isolated algebraic optimizer, unique up to signed row permutations and orthogonal changes of variables. Proof data cover all 11 sign classes. | [LaTeX](seven.tex) · [Archive](seven-arxiv.tar.gz) · [Checker](four/) |
+| [Erasing rows near the square threshold](near.pdf) | Deterministic upper bounds one and two measurements above criticality. Exact optimum for six real measurements in dimension three. Fluctuation bounds under volume sampling. | [LaTeX](near.tex) · [Archive](near-arxiv.tar.gz) |
+| [Optimal distortion and least-squares stability for seven real measurements](criteria.pdf) | Sharp optima for three further criteria. One gives the best condition number and a boundary point of the locally positive semidefinite problem. | [LaTeX](criteria.tex) · [Archive](criteria-arxiv.tar.gz) · [Certificates](criteria/) |
 | [Certified frame design and small-noise risk in real phase retrieval](designs.pdf) | Exactly tight designs beat every cyclic column space at $m=4,5,6,8,10$. The risk expansion distinguishes average reconstruction error from the worst-case guarantee. | [LaTeX](designs.tex) · [Archive](designs-arxiv.tar.gz) · [Programs](design/) |
 | [Sharp error bounds for recovery up to sign with unknown noise](recovery.pdf) | A noise-independent decoder attains the small-noise minimax error. An exact spectral formula gives the worst amplification of clipped global least squares. | [LaTeX](recovery.tex) · [Archive](recovery-arxiv.tar.gz) · [Decoder](decoder/) |
 
@@ -54,6 +56,22 @@ The two-circle construction gives $0.4784266948571<\beta_{\rm grid}<0.4784266948
 | 4 | 7 | $0.18452481556396 < \Omega_4 < 0.18452481556397$ |
 
 Among three unoriented lines in the plane two have angle at most $\pi/3$, and equally spaced lines attain the optimum. The three-dimensional value follows from the two-surplus theorem. For dimension four the [winning certificate](four/certificates/class-06.json) specifies a root of a quadratic system, with a proof that it beats the other ten classes.
+
+## How the objective changes the design
+
+For seven measurements in dimension four, [integer certificates](criteria/) determine the following additional optima. Each number in the last column is a lower endpoint with an interval of width $10^{-12}$.
+
+| Objective | Constraint | Endpoint |
+| --- | --- | ---: |
+| Maximize $\omega$ | Orthonormal columns | 0.137689665150 |
+| Minimize $\|A\|_2/\omega$ | Full spark | 7.262709215724 |
+| Maximize $\omega$ | Total squared row lengths at most seven | 0.184961288304 |
+| Minimize least-squares amplification $K$ | Total squared row lengths at most seven | 10.733511643749 |
+| Minimize $K$ | Each row of length at most one | 10.759949797410 |
+
+For the last objective, the [rounded integer directions](criteria/row-k-direction.json) have [certified amplification](criteria/row-k-gain.json) below 10.759949797415. The exact maximizer of $\omega$ under the same row bound has $K>10.769$. This is a strict but small gain for worst-case least squares. It comes with a smaller lower Lipschitz constant.
+
+At $n=2m$ and $n=2m+1$, [near-square erasure bounds](near.pdf) give deterministic upper bounds of orders $m^{-3/2}\log m$ and $m^{-7/6}\log m$ on the real lower Lipschitz constant. At $m=3,n=6$, the maximum under either the row bound or the total squared length bound six is $\sqrt{1-1/\sqrt5}$, attained just by the icosahedral axes up to equivalence. Above the critical count the lower constant uses both sides of a partition, so it may differ from the worst square block.
 
 ## Scope of the comparisons
 

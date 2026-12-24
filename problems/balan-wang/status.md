@@ -38,9 +38,20 @@ $$
 
 Rescale $Q$ to maximum row length one. Thus the full claim is **equivalent** to the existence of a constant $c>0$ with $\log\kappa(A)\ge cm$ for every such array and all sufficiently large $m$. Conversely a family with $\log\kappa=o(m)$ along any unbounded subsequence would disprove it. The [balancing estimate](designs.pdf) shows the same yes-or-no question can be restricted to unit norm tight frames. Its potential loss in the exponential base prevents inferring an optimal rate from the reduction.
 
+### An equivalent spectral problem
+
+The Grassmannian formulation in [Acevedo, Blekherman, Debus, Lee and Riener, Problems 3.1 and 3.22](https://arxiv.org/abs/2612.26932) gives another way to state the target. Let $s_m$ be the maximum of $\omega(Q)$ over matrices with orthonormal columns. Then $s_m\le\Omega_m\le\sqrt{2m-1}\,s_m$. For $m\ge3$ their minimum eigenvalue parameter satisfies
+
+$$
+ t_{2m-1,m-1,m}=-\frac{s_m^2}{1-s_m^2}.
+$$
+
+Indeed $I-(1-t)QQ^\top$ is positive semidefinite on every $(m-1)$-coordinate restriction exactly when $(1-t)(1-\omega(Q)^2)\le1$ for $t<0$. Thus the requested exponential bound is equivalent to exponential decay of the **absolute value** of this parameter. The [comparison paper](criteria.pdf) gives $O(m^{-4})$ for the absolute value and determines $t_{7,3,4}=t_{7,4,3}$ to be between $-0.019324812259$ and $-0.019324812258$. The GTZ problem treated by Acevedo and coauthors seeks a good restriction for every subspace. It has a different order of quantifiers.
+
 ### Where the arguments stop
 
 1. **Geometry.** The [angular proof](paper.pdf) averages over all contractions by $m-2$ rows. For scalar column Gram matrix $\lambda I$, the ratio of the sums of squared volumes at ranks $m-2$ and $m-1$ equals $(m-1)/(2\lambda)$. The aggregate angular estimate then yields an inverse-square upper bound at criticality. Obtaining an exponential gain requires information beyond that volume ratio and the total length of each angular cycle.
+   The [weighted planar reduction](near.pdf) retains a factor $1/\sqrt{\mathcal W_{m+2}}$ in the upper bound. The quantity $\mathcal W_N$ is an infimum over projective point sets in dimension two. It weights inverse squared angular separation by the reciprocal gap to a third projected direction. Divergence would imply $N\Phi(N)\to0$ in the Motzkin–Schmidt strip problem. Independent uniform directions show $\mathcal W_N=O(\log^2 N)$, so this infimum alone can improve the inverse-square bound by at most a logarithmic factor. The logarithmic gain for the inverse Gram moment under volume sampling does not control the missing correlation.
 2. **Determinants.** A small maximal minor controls a product of singular values. It can be exponentially small with every singular value bounded away from zero. A path between two bases may require $m$ exchanges, losing a factor of $m$ in the logarithm. The [seven-row comparison](seven.pdf) treats each sign pattern by a system of local inequalities. No dimension-independent inference from those systems to a linear logarithmic exchange gap is known here.
 3. **Signs and spectrum.** The [positive comparison](positive.pdf) and [spectral transport](spectrum.pdf) use noncancellation of minors. The [concentration theorem](concentration.pdf) only needs a nonnegative subspace of proportional dimension, even after certain projections. Its Gaussian separation shows why finding such a subspace in every design cannot work. A subexponential family would have to avoid this structure after all contractions with both remaining rank and surplus proportional to $m$.
 4. **Constructions.** The [elliptic comparison](elliptic.pdf) optimizes the two-grid class with weights and shifts. The family-wide obstruction in [the spectral paper](spectrum.pdf) allows arbitrary nodes on these two circles. A real curve with a map of bounded degree to the projective line also has a large nonnegative subspace in its complete evaluation space. Moving to more general curves still requires control of all neighboring minors simultaneously, including any additional factors depending on the entire interpolation set.

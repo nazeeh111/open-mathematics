@@ -1,0 +1,687 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,booktabs,microtype}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Optimal distortion and least-squares stability for seven real measurements},pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\smin}{\sigma_{\min}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Frob}{\mathrm F}
+\newcommand{\ran}{\operatorname{range}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title[Optimal distortion and least-squares stability]{Optimal distortion and least-squares stability\\for seven real measurements}
+\author{Nazeeh Abdul-Hadi}
+\date{December 2026}
+\subjclass[2020]{Primary 42C15, 15A18. Secondary 15B48, 65G20, 94A12}
+\keywords{Phase retrieval, distortion, erasures, least squares, Pl\"ucker coordinates}
+\begin{document}
+\begin{abstract}
+For the amplitude map of a real $7\times4$ frame, the minimum
+bi-Lipschitz distortion is $7.262709215724\ldots$. We also determine
+the best lower Lipschitz constant under a total energy budget and
+the least possible worst noise amplification for clipped global least
+squares under either total energy or individual row bounds. Each
+optimizer is unique up to the natural symmetries. Under individual
+row bounds the best design for least squares differs from the best
+one for lower Lipschitz stability. We give global comparison criteria
+in arbitrary rank and check them with integer certificates for all
+eleven determinant sign classes in this dimension. The distortion
+calculation also determines two spectra on the boundary of the
+locally positive semidefinite problem.
+\end{abstract}
+\maketitle
+
+\section{Design objectives}
+
+For a real $n\times m$ matrix $A$, let
+\[
+ \tau(A)=\min_{|B|=m}\smin(A_B),\qquad
+ R_{\max}(A)=\max_i\norm{a_i},\qquad G=A\T A,\quad G_B=A_B\T A_B ,
+\]
+where the rows are $a_i\T$. Vector and operator norms are Euclidean.
+We work with full-spark arrays, meaning that $\tau>0$.
+At $n=2m-1$, $\tau$ is the optimal lower Lipschitz constant of
+$x\mapsto|Ax|$ for $d(x,y)=\min(\norm{x-y},\norm{x+y})$. In fact
+\[
+ \norm{|Ax|-|Ay|}^2=\min_S\big(\norm{A_S(x-y)}^2+\norm{A_{S^c}(x+y)}^2\big).
+\]
+One side has at least $m$ indices. For equality in the lower bound
+take $x-y$ a unit least singular vector of a worst block and $x+y$
+a unit vector in the kernel of the complementary rows. The upper
+constant is $\norm A$ by the triangle inequality and comparison with
+zero. The distortion is therefore $\norm A/\tau(A)$, an objective
+studied in \cite{XXX}. This concerns additive amplitude errors.
+
+Another objective arises from clipping the data at zero and choosing
+a global least-squares estimate. Define
+\begin{equation}\label{eq:K}
+ K(A)^2=\max_{|B|=m}\lambda_{\max}(4G_B^{-1}-3G^{-1}).
+\end{equation}
+At $n=2m-1$ this equals the square of the worst error per unit noise
+for this procedure \cite[Theorem 3.1]{Recovery}. More precisely, if
+$\widehat x$ minimizes $\norm{|Az|-(|Ax|+e)_+}$ over $z$, then
+$\sup_{x,e\ne0}d(\widehat x,x)/\norm e=K(A)$ with any rule for
+choosing among minimizers. The same supremum holds when
+$0<\norm e<\delta\norm x$ is imposed for any fixed $\delta>0$.
+All design comparisons below use the matrix expression \eqref{eq:K}.
+
+The two budgets will be $\norm A_\Frob^2\le n$ and $R_{\max}(A)\le1$.
+Two designs are equivalent up to signed row permutations and right
+orthogonal multiplication. For distortion we also allow a common
+nonzero scale.
+
+\begin{theorem}\label{thm:main}
+For $n=7$, $m=4$ the following optima are attained. Each decimal
+is a strict lower endpoint, with the upper endpoint larger by
+$10^{-12}$. In each row the optimizer is unique up to equivalence.
+\begin{center}
+\begin{tabular}{llr}
+\toprule
+Objective & Constraint & Endpoint\\
+\midrule
+Maximum $\tau$& $A\T A=I$ & $0.137689665150$\\
+Minimum distortion & none & $7.262709215724$\\
+Maximum $\tau$ & $\norm A_\Frob^2\le7$ & $0.184961288304$\\
+Minimum $K$ & $\norm A_\Frob^2\le7$ & $10.733511643749$\\
+Minimum $K$ & $R_{\max}(A)\le1$ & $10.759949797410$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The exact optima are specified by the roots and transformations in
+Sections~\ref{sec:metric} and~\ref{sec:checks}. The maximizer of
+$\tau$ under $R_{\max}(A)\le1$ has $K>10.769$.
+\end{theorem}
+
+The last comparison uses the extremizer in \cite{Seven}, where the
+largest $\tau$ under individual row bounds was found to be
+$0.18452481556396\ldots$. The improvement for least squares here is
+small but strict. It refers to a deterministic supremum and does not
+imply lower risk for a specified probability law of errors.
+
+Our method extends the comparison by adjacent determinant ratios
+in \cite{Seven}. There are two new issues. For distortion the relevant
+objects are subspaces with orthonormal basis matrices, with no
+constraint on the individual row lengths beyond the one implied by
+orthonormality. For $K$ with individual row constraints, a change of
+metric introduces a correction involving the diagonal of a projection
+that varies over the Grassmannian. We control this correction globally
+using the variance of a function of the maximal minors. These
+finite-dimensional results leave the exponential upper bound in
+\cite[Conjecture 5.1]{BW} open.
+
+\section{Metric transformations and locally positive semidefinite matrices}
+\label{sec:metric}
+
+Write $A=QH^{1/2}$ up to a right orthogonal factor, where $Q\T Q=I$
+and $H$ is positive definite. Every $Q_B$ is invertible. Set
+$T_B=(Q_B\T Q_B)^{-1}\succeq I$ and $P=QQ\T$. For $t>0$,
+\begin{align}
+       \tau(A)\ge t&\iff H\succeq t^2 T_B\quad\text{for all }B,\label{eq:tau}\\
+       K(A)\le2/t&\iff H+\eta I\succeq t^2 T_B\quad\text{for all }B,
+                 \qquad \eta=3t^2/4. \label{eq:metric}
+\end{align}
+These follow by inversion and congruence. For distortion,
+$\tau(A)\le\norm A\,\tau(Q)$ by evaluating an inverse on a maximizing
+vector for $Q_B^{-1}$ on a worst $B$. Thus the first two values in
+Theorem~\ref{thm:main} are reciprocals.
+
+For the energy constraint let $L$ be the minimum trace of a symmetric
+matrix dominating all $T_B$. This minimum exists by compactness of
+bounded trace sublevels. The corresponding minimum for $4T_B-3I$
+is $4L-3m$ by the affine bijection $Z\mapsto4Z-3I$.
+It follows as in \cite[Theorem 4.1]{Recovery} that for fixed column
+space the optimum squared score is $n/L$ and the minimum squared
+$K$ is $(4L-3m)/n$. Consequently the global best squared score $u^2$
+and minimum squared $K$ satisfy
+\begin{equation}\label{eq:trace}
+             K_{\rm en}^2=4/u^2-3m/n,\qquad
+             K_{\rm en}^2 H_K=4u^{-2}H_\tau-3I .
+\end{equation}
+The second identity relates the two optimizing metrics on that
+space, in both directions.
+
+For the individual row constraint, \eqref{eq:metric} says that the
+existence of $A$ with $K(A)\le2/t$ is equivalent to that of $Y$ with
+\begin{equation}\label{eq:row}
+       \tau(Y)\ge t,\qquad
+       \norm{y_i}^2\le1+\eta(P_Y)_{ii},\qquad
+       P_Y=Y(Y\T Y)^{-1}Y\T.
+\end{equation}
+Indeed take $Y=Q(H+\eta I)^{1/2}$. Conversely subtract $\eta I$
+from the metric of $Y$, which is at least $t^2 I$ by \eqref{eq:tau}.
+This is a bijection of feasible row Gramians, with
+\begin{equation}\label{eq:rowback}
+                        AA\T=YY\T-\eta P_Y.
+\end{equation}
+The right side is positive definite on the column space.
+
+\begin{corollary}\label{cor:local}
+In the notation of \cite[Problems 3.1 and 3.22]{ABDLR},
+\[
+      t_{7,3,4}=t_{7,4,3}=-\frac{s^2}{1-s^2},\qquad
+      -0.019324812259<t_{7,3,4}<-0.019324812258 ,
+\]
+where $s$ is the first optimum in Theorem~\ref{thm:main}.
+The extremal projections are unique up to signed permutation
+conjugation. More generally, $|t_{2m-1,m-1,m}|$ is $O(m^{-4})$.
+The universal exponential conjecture is equivalent to exponential
+decay of this last sequence.
+\end{corollary}
+\begin{proof}
+For $n=2m-1$, $m\ge3$, a real symmetric matrix with eigenvalues one of
+multiplicity $m-1$ and $z<0$ of multiplicity $m$ has the form
+$I-(1-z)P$ with $P$ a rank-$m$ orthogonal projection. All principal
+$(m-1)$-row restrictions are positive semidefinite exactly when
+\[
+             (1-z)\max_{|C|=m-1}\norm{Q_C}^2\le1.
+\]
+The maximum is $1-\tau(Q)^2$ by taking complements. Minimize $z$
+over the projections. The same value follows on exchanging the two
+ranks, since for an orthogonal completion $[Q,V]$ the square
+restrictions $Q_{C^c}$ and $V_C$ have the same least singular value.
+Indeed their squared minima both equal $1-\norm{Q_C}^2$.
+This also gives the uniqueness claim from the first optimum.
+
+Let $s_m=\max_{Q\T Q=I}\tau(Q)$. The inverse-square estimate of
+\cite{IS} applies to $Q$ with $\tr(Q\T Q)=m$, giving
+$s_m=O(m^{-2})$. Also $s_m\le\Omega_m\le\sqrt{2m-1}\,s_m$, where
+$\Omega_m$ is the best score under $R_{\max}\le1$. The upper
+bound uses $\tau(A)\le\norm A\,\tau(Q)$. Polynomial factors leave
+the exponential question unchanged.
+\end{proof}
+
+The Grassmannian quantity here maximizes a minimum least singular
+value. The GTZ selection problem also discussed in \cite{ABDLR}
+asks for a well-conditioned coordinate restriction for every given
+subspace. The orders of optimization are different.
+
+\section{Comparison on a prescribed sign class}\label{sec:comp}
+
+We give the comparison for general $n>m$. Let $\cB$ be the increasing
+$m$-subsets of the row indices. Use $E_B$ for the embedding of the
+coordinates in $B$ into $\R^n$ in that order. Fix a reference
+$X$ with $\tau(X)=t>0$ and a nonempty family $\cA\subseteq\cB$.
+Require singular pairs satisfying
+\begin{equation}\label{eq:singular}
+ X_B u_B=t v_B,\qquad X_B\T v_B=t u_B,\qquad
+ u_B\ne0,\qquad \sum_{B\in\cA}\norm{u_B}^2=1.
+\end{equation}
+Define $G_X=X\T X$, $P_X=XG_X^{-1}X\T$,
+\[
+    U=[u_B]_{B\in\cA},\qquad R=UU\T\succ0,\qquad
+    S=\sum_{B\in\cA} E_B v_B u_B\T .
+\]
+Positive definiteness of $R$ is a condition. In particular
+$\tr R=1$ and $X\T S=tR$. Use one of the following three sets of
+assumptions. The competitors $Y$ are full spark and have the same
+ordered maximal minor signs as $X$, up to overall sign.
+\begin{enumerate}
+\item \emph{Orthogonal columns.} Require $X\T X=I$, $S=t X R$ and
+$Y\T Y=I$.
+\item \emph{Total energy.} Require $S=tX/n$ and $\norm Y_\Frob^2\le n$.
+Then $R=G_X/n$ implies $\norm X_\Frob^2=n$. Set $D=I/n$ and $\eta=0$.
+\item \emph{Individual bounds for the decoder.} Take $\eta=3t^2/4$.
+Require equality for $X$ and the stated inequality for $Y$ in the row
+constraints in \eqref{eq:row}. For some diagonal $D=\diag(d_i)\succ0$
+require
+\begin{equation}\label{eq:station}
+       S=t\big(DX-\eta(I-P_X)DXG_X^{-1}\big).
+\end{equation}
+\end{enumerate}
+In cases 2 and 3 we have $R=X\T D X$ by left multiplication by
+$X\T$. Put $s(Y)=\tr(DP_Y)$ in these two cases. Set $s=0$ and
+$\eta=0$ in case 1. Let $\gamma=\eta/(2t)$.
+In case 3 the comparison holds at the fixed threshold $t$,
+including in the row constraints. This is sufficient to exclude
+every $K<2/t$ by \eqref{eq:metric}.
+
+\subsection{A linear function of exchanges}
+Define
+\[
+     T=\begin{cases}
+        XU &\text{in case 1},\\
+        DXR^{-1}U&\text{in cases 2 and 3},
+       \end{cases}
+\quad W(Y)=[Y_B^{-1}v_B]_{B\in\cA},\qquad
+ F(Y)=\tr(T\T YW(Y)).
+\]
+
+\begin{lemma}\label{lem:comp}
+At $X$, $F(X)=1/t$ and the differential of $F-\gamma s$ vanishes
+in every matrix direction. Whenever a competitor has $\tau(Y)\ge t$,
+\begin{equation}\label{eq:upper}
+       F(Y)-F(X)\le\gamma\big(s(Y)-s(X)\big).
+\end{equation}
+\end{lemma}
+\begin{proof}
+We have $\norm{W(Y)}_\Frob\le1/t$ by \eqref{eq:singular}, and
+$W(X)=U/t$, $X\T T=U$. In case 1,
+$F(Y)\le\norm{XU}_\Frob\norm{YW(Y)}_\Frob\le1/t$.
+In the other cases $D^{1/2}XR^{-1}U$ times its transpose is a
+projection, so by the Frobenius inner product inequality
+\[
+ F(Y)\le \norm{D^{1/2}Y}_\Frob
+             \norm{D^{1/2}XR^{-1}U W(Y)\T}_\Frob
+ \le t^{-1}\sqrt{1+\eta(s(Y)-s(X))}.
+\]
+For case 3 we used $\tr(X\T DX)=1$ and the individual constraints.
+The tangent to the square root at one proves \eqref{eq:upper}.
+
+For a perturbation $H$, differentiation of the inverse gives
+\[
+   F'(X)[H]=t^{-1}\ip{TU\T}{H}_\Frob-t^{-2}\ip{S}{H}_\Frob ,
+\]
+using $u_B\T X_B^{-1}=v_B\T/t$. Here $\ip{\cdot}{\cdot}_\Frob$
+denotes the Frobenius inner product. In case 1, $TU\T=XR$ and in
+the other cases $TU\T=DX$. Thus the expression vanishes in cases
+1 and 2. In case 3 it equals $\gamma s'(X)[H]$ by \eqref{eq:station}
+since $P'_X[H]=(I-P_X)HG_X^{-1}X\T$ plus its transpose.
+\end{proof}
+
+Let $p_B(Y)=|\det Y_B|$ and $z_B=\log(p_B(Y)/p_B(X))$.
+For an exchange $e=(B,i,j)$, $B\in\cA$, $i\in B$ and $j\notin B$,
+write $B'=B-i+j$ and
+\[
+ q_e=(x_j\T X_B^{-1})_i,\qquad
+ c_e=T_{j,B} v_{B,i} q_e,\qquad l_e(z)=z_{B'}-z_B .
+\]
+Coordinates in $B$ are indexed by their row labels. By Cramer's rule
+and the common signs, $(y_j\T Y_B^{-1})_i=q_e\exp(l_e(z))$.
+Terms with $j\in B$ are constant, so
+\begin{equation}\label{eq:ex}
+     F(Y)-F(X)=\sum_e c_e(\exp(l_e(z))-1).
+\end{equation}
+We require $c_e>0$ on all these exchanges.
+
+\subsection{Automatic exchange signs for isometries}
+
+In case 1 the sign condition is automatic, in any dimension.
+Indeed fix a worst block $B$ and a pair $u,v$ as in \eqref{eq:singular}.
+The coefficients $c=X_B^{-\mathsf T}u=v/t$ have maximal length
+among all expressions of $u$ in a row basis.
+For $j\notin B$ put $q=x_j\T X_B^{-1}$ and $r=qc=x_j\T u/t^2$.
+Exchanging $i\in B$ for $j$ gives new coefficient $a=c_i/q_i$
+at $j$ and remaining coefficients $c-aq\T$ with the zero omitted.
+The comparison of lengths gives $2ar\ge a^2(1+\norm q^2)$.
+Thus $r\ne0$ using any $i$ with $c_i\ne0$. If $c_i=0$, the new
+basis would attain the same norm bound, so its inverse column Gramian
+would also map $u$ to $u/t^2$ by equality in the Rayleigh bound.
+The new coefficient at $j$ would equal $r$, a contradiction.
+Hence $q_i v_i(x_j\T u)>0$. This exchange argument also occurs
+in the least-squares comparison in \cite[Lemma 3.2]{Recovery}.
+
+\subsection{Diagonal projection terms}
+
+In case 3 put
+\[
+ \pi_B=\frac{p_B(X)^2}{\sum_C p_C(X)^2},\qquad
+ d_B=\sum_{i\in B}d_i,\qquad
+ h_B=d_B-\sum_C\pi_C d_C .
+\]
+The diagonal entries of $P_Y$ are the inclusion probabilities under
+the distribution on bases proportional to $p_B(Y)^2$. For example,
+scale one row by $\sqrt{1+v}$ and compare the coefficients of $v$
+in the Cauchy--Binet expansion of $\det(Y\T Y)$ and in the rank-one
+determinant formula. See also \cite[Lemma 3.5]{ABDLR}. Therefore
+\begin{equation}\label{eq:prob}
+ s(Y)-s(X)=\frac{\sum_B \pi_B h_B e^{2z_B}}{\sum_B\pi_B e^{2z_B}},
+ \qquad L_s(z)=2\sum_B\pi_B h_B z_B
+\end{equation}
+with $L_s$ the differential of the displayed ratio at zero.
+Take $L_s=0$ in cases 1 and 2. In all cases the linear form
+\begin{equation}\label{eq:g}
+                g=\sum_e c_e l_e-\gamma L_s
+\end{equation}
+annihilates the tangent space of the realizable $z$ at $X$ by
+Lemma~\ref{lem:comp}.
+
+\section{A certificate of global optimality}\label{sec:certificate}
+
+Every three-term Pl\"ucker relation for the prescribed signs
+expresses one product of absolute minors as a sum of two others.
+Indeed, use a common $(m-2)$-set and four additional indices, project
+off the common rows and expand the two-dimensional determinants.
+Divide by the product on the left at $X$. With $r$ indexing the
+relation, this gives
+\[
+     e^{a_r(z)}=w_r e^{b_r(z)}+(1-w_r)e^{f_r(z)},\qquad 0<w_r<1 .
+\]
+The three forms are sums of pairs of coordinates and $w_r$ is the
+first right product divided by the left product at $X$. Write
+\[
+ M_r=a_r-w_r b_r-(1-w_r)f_r,\qquad N_r=b_r-f_r .
+\]
+As in \cite{Seven}, the logarithm and the second derivative bound
+$1/4$ on $\log(1-w+w e^x)$ imply
+\begin{equation}\label{eq:gap}
+                 0\le M_r(z)\le N_r(z)^2/8.
+\end{equation}
+
+Suppose now that $\tau(Y)\ge t$. Let $C=1,n,1+\eta$ in cases
+1, 2, 3 respectively, so all competitor row lengths are at most
+$\sqrt C$. Applying Cramer's rule to the reverse exchange gives
+\[
+                 l_e(z)\ge-\log(\sqrt C |q_e|/t).
+\]
+Choose $b_e>0$ with $e^x\ge1+x+b_e x^2$ throughout this half-line.
+For signed multipliers $\alpha_r$ with $g=\sum_r\alpha_r M_r$, put
+\begin{equation}\label{eq:Q}
+ \cQ(z)=\sum_e b_e c_e l_e(z)^2
+         -\frac18\sum_r\max(0,-\alpha_r)N_r(z)^2.
+\end{equation}
+Then \eqref{eq:upper}, \eqref{eq:ex} and \eqref{eq:gap} yield
+\begin{equation}\label{eq:fund}
+       \cQ(z)\le \gamma\big(s(Y)-s(X)-L_s(z)\big).
+\end{equation}
+In particular positivity of $\cQ$ off constant vectors already forces
+$z$ to be constant in cases 1 and 2.
+
+\begin{lemma}\label{lem:corr}
+In case 3 suppose
+\begin{equation}\label{eq:checks}
+ \gamma\le0.07,\quad
+ \max_B h_B\le0.054,\quad
+ \sum_B\pi_B h_B^2\le0.03^2,\quad
+ \sum_B\pi_B^2\le0.1 .
+\end{equation}
+Let $w=z-\one(\pi\T z)$, $V=\sum_B\pi_B w_B^2$ and
+$D_0=\min_{s\in\R}\sum_B(z_B-s)^2$. If
+\begin{equation}\label{eq:strength}
+             \cQ(z)>0.08 V + D_0/600
+       \quad\text{for every nonconstant }z ,
+\end{equation}
+then \eqref{eq:fund} forces $z$ to be constant.
+\end{lemma}
+\begin{proof}
+Suppose $z$ is nonconstant. By \eqref{eq:prob} and Cauchy--Schwarz,
+$s(Y)-s(X)\le0.054$ and $|L_s(z)|\le0.06\sqrt V$.
+Writing $x=\sqrt{\cQ(z)}$, we obtain
+$x^2\le0.07(0.054+0.06\sqrt{12.5}\,x)$.
+The right side is smaller than the left at $x=0.07$ and the
+quadratic has just one positive root. Hence $x<0.07$,
+$\sqrt V<0.25$ and $D_0<600\cdot0.07^2$. Subtract the unweighted
+mean of $z$ when evaluating $w_B$. Since
+$\norm{e_B-\pi}^2\le1.1$ for coordinate unit vectors $e_B$,
+we have $w_B^2\le1.1 D_0<4$ for every $B$.
+
+Now $0\le r_B=e^{2w_B}-1-2w_B\le13w_B^2$ on this interval,
+since $(e^x-1-x)/x^2=\int_0^1(1-s)e^{sx}\dd s$ is increasing and
+$e^4<57$ by the exponential series. Using $\sum_B\pi_B w_B=0$ in
+\eqref{eq:prob} gives
+\[
+ s(Y)-s(X)-L_s(z)=
+   \frac{\sum_B\pi_B(h_B-L_s(z))r_B}{1+\sum_B\pi_B r_B}
+   \le (0.054+0.015)\cdot13 V .
+\]
+Multiplication by $0.07$ gives less than $0.08 V$ since $V>0$.
+This contradicts \eqref{eq:fund} and \eqref{eq:strength}.
+\end{proof}
+
+\begin{theorem}\label{thm:comparison}
+Under the reference and exchange conditions of
+Section~\ref{sec:comp}, suppose $g=\sum_r\alpha_r M_r$ and
+$\cQ$ is positive definite modulo constants. In case 3 impose
+also \eqref{eq:checks} and \eqref{eq:strength}. Every competitor
+with $\tau(Y)\ge t$ is of the form $Y=XO$ for an orthogonal $O$.
+\end{theorem}
+\begin{proof}
+We have shown that $z$ must be constant. Cramer's rule in one basis
+then gives $Y=XJ$ for an invertible matrix $J$. This proves the
+claim at once in case 1. In the other cases, put $M=JJ\T$.
+Since the column spaces now agree, the budgets give
+$\tr(RM)=\tr(Y\T DY)\le1$. We also have
+\[
+        \tr(R M^{-1})=\sum_{B\in\cA}\norm{J^{-1}u_B}^2
+                 =t^2\sum_{B\in\cA}\norm{Y_B^{-1}v_B}^2\le1 .
+\]
+Since $R\succ0$, $\tr R=1$ and $M+M^{-1}\succeq 2I$, these
+inequalities force $M=I$.
+\end{proof}
+
+\section{Finite proof in dimension four}\label{sec:checks}
+
+We describe the finite computations in detail. The input and checker
+are supplied in the directories \texttt{criteria} and \texttt{four}.
+Use indices $0$ through $6$, with indices of four-sets starting at zero
+in lexicographic order. The checker uses only integer operations.
+The programs \texttt{generate.py} and \texttt{discover.py} are for
+finding candidates and are not imported by the checker.
+
+\subsection{Covering the signs}
+
+We recall the enumeration of \cite{Seven}. The ordered signs of the
+complementary three-plane are the signs of the four-row complements
+multiplied by $(-1)^{\sum_{i\in S}i}$ on a triple $S$, up to a common
+sign. This follows from complementary minors after orthonormalizing
+the columns. Signed permutations on the two sets of signs correspond
+up to an overall sign. Write $\chi$ for the triple signs, extended
+by antisymmetry. After projecting off row zero in the three-plane,
+reorient the other six directions into a half circle and order them.
+Thus we may set $\chi(0,i,j)=+1$ for $1\le i<j\le6$. For the twenty
+remaining signs branch in lexicographic order and reject any assignment
+making the following three signs equal for distinct $v,a,b,c,d$:
+\[
+ \chi(v,a,b)\chi(v,c,d),\qquad
+ -\chi(v,a,c)\chi(v,b,d),\qquad
+ \chi(v,a,d)\chi(v,b,c).
+\]
+This is necessary by the three-term identity and leaves 908 lists.
+
+To generate normalized representatives from verified data, choose
+an ordered pair of distinct indices as the new zero and one. Choose
+a sign for the new zero and fix the sign at the new one. The remaining
+sign changes are forced by positivity on triples through this pair.
+Order the remaining indices by comparisons through the new zero and
+check all comparisons. Also include the effect of simultaneously
+flipping all rows except the new zero, which covers the other choice
+for the new one. Global reversal of triple signs is itself a row
+reorientation. This covers every normalization. For either collection
+of eleven certificates the resulting sets are disjoint and exhaust
+the 908 lists. The two collections match class by class. The third
+calculation is needed only on the winning class.
+
+\subsection{The equations and their isolated roots}
+
+In every case the reference unknowns are $X,t,u_B,v_B$ with the
+initial four rows of $X$ in lower triangular form. Include
+\eqref{eq:singular} except its inequation. In the equation for $S$ use
+only entries on or below the diagonal. The remaining equations and
+additional unknowns depend on the case.
+\begin{enumerate}
+\item Impose $X\T X=I$ on the upper triangle including its diagonal.
+Use a symmetric unknown $B_0$ in $S=XB_0$.
+\item Use $7S=tX$. There is no additional trace equation.
+\item Write $B_0=\diag(\beta_i)$ with $\beta_i=t d_i$.
+In addition to the seven $\beta_i$, use unknowns $\eta$,
+$Y_0\in\R^{7\times4}$ and $W_0\in\R^{4\times4}$. Impose
+\begin{align*}
+ 4\eta&=3t^2,& Y_0(X\T X)&=X,& W_0&=X\T B_0Y_0,\\
+ \norm{x_i}^2&=1+\eta(Y_0X\T)_{ii},&
+ S&=B_0X-\eta(B_0Y_0-Y_0 W_0).
+\end{align*}
+Thus $Y_0=XG_X^{-1}$ and $Y_0X\T=P_X$.
+\end{enumerate}
+In each case multiplication of the residual of the $S$ equation by
+$X\T$ gives a symmetric matrix, since $X\T S=tR$ and in case 3
+$X\T Y_0=I$. Only the strict upper triangle in the first four rows
+of the residual can be nonzero. The product is therefore strictly
+upper triangular as well, so vanishes by symmetry. The initial block
+is checked invertible. This proves the full equation and in case 1
+gives $B_0=tR$.
+
+Each certificate specifies the active indices and a center vector in
+units of $10^{-60}$. The order is the 22 free entries of $X$ by rows,
+then $t$, all the $u_B$, all the $v_B$ and the additional variables
+just listed. Use the supplied block order, upper triangular row order
+for the symmetric unknown, and row order for the other matrices.
+The systems have $23+8|\cA|$ variables plus respectively $10,0,52$,
+and the same numbers of equations. Their degree is at most three.
+
+For a system $f(z)=0$ with center $z_0$ set $r=10^{-40}$.
+Check that the closed maximum-norm box of radius $r$ is in $[-4,4]$
+in each coordinate. For each equation $j$ let $L_j$ be the sum of
+$|c|p(p-1)4^{p-2}$ over its terms of degree $p\ge2$ and coefficient
+$c$. The row sum of absolute changes in its gradient is bounded by
+$r L_j$ on the box. For a rational approximate inverse $T$ of
+$J=f'(z_0)$, \texttt{systems.py} checks
+\[
+ \norm{T f(z_0)}_\infty<r/2,\qquad
+ \sum_k |(I-TJ)_{ik}|+r\sum_j |T_{ij}|L_j<1/2
+ \quad\text{for each }i .
+\]
+Thus $z\mapsto z-T f(z)$ contracts the box into itself, and
+$TJ$ is invertible. The unique fixed point is exactly the unique
+zero in the box. Here the box coordinates are the polynomial
+unknowns and are unrelated to the logarithms in \eqref{eq:ex}.
+
+\subsection{Tests on the boxes}
+
+Use closed intervals in units of $10^{-60}$ with outward rounding.
+Test the signs of all 35 maximal minors and the positivity of $t$,
+$R$ and the required row weights. For each $B$, check
+\[
+            X_B\T X_B-t^2 I+u_Bu_B\T\succ0 ,
+\]
+using $u_B=0$ off the active set and verifying $u_B\ne0$ on it.
+On the active set the nonzero vector is in the kernel before the
+addition, so this proves simplicity as well as minimality.
+For a symmetric matrix enclosed by intervals, take the hull of
+transposed entries, subtract the row sums of radii on the diagonal
+of the midpoint matrix and check positive definiteness by integer
+leading minors after clearing denominators. The subtraction is
+justified by $2|ab|\le a^2+b^2$.
+
+Check each $c_e>0$ and select $a=j/64$ with $1\le j\le1024$
+satisfying $(1+a/64)^{128}\ge C q_e^2/t^2$. Then $l_e(z)\ge-a$.
+The increasing integral in Lemma~\ref{lem:corr} allows any positive
+$b_e$ at most
+\[
+              \frac{(1-a/64)^{64}-1+a}{a^2},
+\]
+using $e^{-a}\ge(1-a/64)^{64}$. The program uses this expression
+rounded down on its grid. Thus neither the logarithm nor an
+exponential is evaluated numerically in the proof.
+
+For clarity, the exact linear identity for $g$ does not follow from
+a small residual. The 35 logarithmic coordinates have a tangent
+space of dimension 13. The coordinates of the initial basis and
+its twelve single exchanges form local coordinates on the cone
+of maximal minors with fixed signs. Indeed, the twelve ratios
+give the entries of the remaining rows in that basis, which vary
+freely. Common scaling supplies the last coordinate. All other
+minors are recovered smoothly by taking determinants. The forms
+$M_r$ and $g$ vanish on this tangent space by differentiation.
+Consequently it suffices to solve for the multipliers on the
+22 coordinates outside these thirteen. A discrepancy supported on
+the thirteen coordinates and vanishing on the tangent space is zero.
+
+There are 105 relations in order of the common pair and then the
+four additional indices, both lexicographic. Hold 83 multipliers
+at the supplied integer values divided by $10^{60}$ and solve the
+remaining square system by interval elimination, checking the pivots
+avoid zero. This specifies the exact multipliers at the root.
+The checker uses upper bounds for their negative parts in
+\eqref{eq:Q}. To check the form modulo constants, delete row and
+column zero. For case 3, before deletion subtract the forms with
+matrices
+\[
+      \frac2{25}\big(\diag(\pi)-\pi\pi\T\big),\qquad
+      \frac1{600}\left(I-\frac{\one\one\T}{35}\right)
+\]
+and check \eqref{eq:checks} as well. All the forms annihilate
+constant vectors.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Running \texttt{python3 -B -O criteria/check.py} verifies the
+preceding tests on eleven certificates of case 1, eleven of case 2,
+and one of case 3. In cases 1 and 2 Theorem~\ref{thm:comparison}
+makes each $t$ the class optimum. In each list the strictly largest
+value occurs at class 6. The corresponding files are
+\texttt{ortho-06.json} and \texttt{trace-06.json}.
+They give the first and third endpoints. The value for distortion
+is the reciprocal of the first optimum by Section~\ref{sec:metric}.
+For uniqueness normalize $\norm A=1$ and write $A=QH^{1/2}$ as before.
+If $\tau(A)$ equals the best isometric score $s$, then $Q$ is also
+optimal. For each active $B$ of that isometry, with the corresponding
+vectors in the same basis,
+\[
+ \norm{H^{-1/2}u_B}=s\norm{A_B^{-1}v_B}\le\norm{u_B}.
+\]
+But $H\preceq I$ and the $u_B$ span since $R\succ0$, forcing $H=I$.
+Equation~\eqref{eq:trace} gives the fourth endpoint and uniqueness
+under the total energy constraint.
+
+In case 3 let $t$ be the root coordinate for
+\texttt{clipped-06.json}. For each other class with total energy
+optimum $u_j$, the checker verifies
+\[
+                    7t^2>(7+4\eta)u_j^2 .
+\]
+Since \eqref{eq:row} gives $\norm Y_\Frob^2\le7+4\eta$, rescaling
+excludes these classes. Theorem~\ref{thm:comparison} then forces
+every feasible $Y$ to be equivalent to $X$ from the third certificate.
+The transformation \eqref{eq:rowback} gives the unique optimizer.
+At an active block $H+\eta I-t^2 T_B$ is singular, so $K=2/t$.
+The checker compares the reported endpoints by rational arithmetic,
+squaring the endpoints for the positive square root in
+\eqref{eq:trace}.
+
+Finally the checker uses the earlier certificate in \cite{Seven}
+for the maximizer of $\tau$ under the individual bounds. In that
+certificate's coordinates take $B=\{0,1,2,5\}$ and
+$v=(-101,-80,121,984)\T$. The interval calculation gives
+\[
+     v\T(4G_B^{-1}-3G^{-1})v>(10769/1000)^2\norm v^2 .
+\]
+This proves the strict separation from the least-squares optimum.
+\end{proof}
+
+The hypotheses of Theorem~\ref{thm:comparison} are sufficient.
+No assertion that every sign class in general rank admits such
+multipliers is used. In particular, this computation gives no
+uniform decay estimate as the rank grows.
+
+\begin{thebibliography}{99}
+\bibitem{IS}
+N. Abdul-Hadi, \emph{An inverse-square bound for real phase retrieval
+at the injectivity threshold}, preprint, 2026.
+\bibitem{Seven}
+N. Abdul-Hadi, \emph{The optimal seven real measurements for phase
+retrieval in dimension four}, preprint, 2026.
+\bibitem{Recovery}
+N. Abdul-Hadi, \emph{Sharp error bounds for recovery up to sign with
+unknown noise}, preprint, 2026.
+\bibitem{ABDLR}
+J. Acevedo, G. Blekherman, S. Debus, S. Lee and C. Riener,
+\emph{Eigenvalues of locally positive semidefinite matrices: Frames,
+Grassmannians, graphs, and the GTZ conjecture}, 2026,
+\href{https://arxiv.org/abs/2612.26932}{arXiv:2612.26932}.
+\bibitem{BW}
+R. Balan and Y. Wang, \emph{Invertibility and robustness of phaseless
+reconstruction}, Appl. Comput. Harmon. Anal. \textbf{38} (2015),
+469--488,
+\href{https://doi.org/10.1016/j.acha.2014.07.003}{doi:10.1016/j.acha.2014.07.003}.
+\bibitem{XXX}
+Y. Xia, Z. Xu and Z. Xu, \emph{Stability in phase retrieval:
+Characterizing condition numbers and the optimal vector set}, 2024,
+\href{https://arxiv.org/abs/2404.07515}{arXiv:2404.07515}.
+\end{thebibliography}
+\end{document}

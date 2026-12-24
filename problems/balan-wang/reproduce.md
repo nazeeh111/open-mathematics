@@ -16,7 +16,8 @@ The first command tests examples from each family, including the two implementat
 
 | Command after `python3 -B -O` | What is recomputed |
 | --- | --- |
-| `replay.py full` | All 11 sign classes, both asymptotic certificates, analytic examples, all direction and balanced examples, all cyclic brackets, comparisons, the small Paley records through 29 and all five decoder pairs. |
+| `replay.py criteria` | All 23 certificates for seven-row distortion, total energy and least squares. Rechecks both bounds on the rounded row-constrained least-squares example. |
+| `replay.py full` | All 11 sign classes, the criteria suite, both asymptotic certificates, analytic examples, all direction and balanced examples, all cyclic brackets, comparisons, the small Paley records through 29 and all five decoder pairs. |
 | `replay.py full --fast` | Same claims, with one-sided integer Schur elimination and rational retries in place of the fraction-free recursion for the direction and balanced examples. |
 | `replay.py independent` | All direction records, including those underlying the equal elliptic grids, using a separate column-side integer calculation. This can take hours. |
 | `replay.py amplification` | Checks all seven worst-case least-squares intervals and their input directions with C++17 acceleration. The single-record `--direct` alternative in [the decoder guide](decoder/) needs only the standard library. |
@@ -54,6 +55,7 @@ Continue with the detailed guides.
 
 * [Design](design/) covers the changing active set, optimization after contracting a row, exact tightening, support and weight optimization, Paley orbits, reference baselines and synthetic amplitude experiments. The defaults in `bench.py`, `multistart.py`, `experiment.py`, `ensemble.py`, `summary.py` and `paired.py` specify the CSV protocols. Results and seeds are stored separately from proofs. Numerical trajectories can vary between platforms.
 * [Seven measurements](four/) separates numerical discovery from the proof of global optimality. The displayed approximate rows alone do not identify the optimizer.
+* [Other design objectives](criteria/) explains how to realize the column-isometric, trace-constrained and least-squares optimizers and regenerate their certificates.
 * [Elliptic grids](elliptic/) documents generation, equal and unequal counts, rigorous tails, exact balancing and analytic versus rounded frames. Exponentially ill-conditioned numerical outputs can lose rank at finite precision.
 * [Recovery](decoder/) gives the rational observation format, a worked example, the center and least-squares solvers, and the independent verifier for their outputs.
 
