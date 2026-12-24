@@ -468,6 +468,12 @@ full integer lag equations at 333 and proves that at least one of
 the sum and difference of the words varies on triples in all three
 residue classes. It applies to any alignment satisfying those
 equations. It does not assume the existence of a multiplier.
+A [separate proof](lean/CrossSigns.lean) gives uniqueness up to common
+translation from the ordered correlation products for lengths $2p-1$
+with $p$ an odd prime. At 333 it assumes two actual pairs, equality
+of one individual autocorrelation and equality of the full cross-correlation.
+The modulus 97 test and scalar calculation of the
+[companion article](cross/paper.pdf) are outside that formal statement.
 The individual bound and the major computational proofs remain
 outside Lean.
 

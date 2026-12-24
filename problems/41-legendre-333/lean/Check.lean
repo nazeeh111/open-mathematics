@@ -21,6 +21,7 @@ import CubicValues
 import LagProbes
 import ColumnProducts
 import TripVariation
+import CrossSigns
 
 /-! A downstream client. Re-instantiate the theorem without the
 abbreviation for the length-111 relaxation. -/
@@ -37,6 +38,12 @@ example (a b : ZMod 333 → ℤ) (h : IsPair a b) :
   rcases Trip.sign_triples h with t|t
   · exact ⟨a+b, Or.inl rfl, t⟩
   · exact ⟨a-b, Or.inr rfl, t⟩
+
+example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
+    (s : ∀ k, corr a k=corr c k)
+    (t : ∀ k, ∑ i, a (i+k)*b i=∑ i, c (i+k)*d i) :
+    ∃ j, (∀ i, c i=a (i-j)) ∧ ∀ i, d i=b (i-j) :=
+  Cross.one_auto_333 h g s t
 
 -- Deliberately use the two affine predicates in the exact group conclusion.
 example (a b : ZMod 333 → ℤ) (h : IsPair a b) :
@@ -154,3 +161,15 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.Trip.distinct_frozen
 #print axioms Legendre.Trip.no_two
 #print axioms Legendre.Trip.sign_triples
+#print axioms Legendre.Cross.modFrob
+#print axioms Legendre.Cross.frob_step
+#print axioms Legendre.Cross.square_quotient
+#print axioms Legendre.Cross.phase
+#print axioms Legendre.Cross.unit_position
+#print axioms Legendre.Cross.monomial
+#print axioms Legendre.Cross.transfer_laws
+#print axioms Legendre.Cross.indicator_gram
+#print axioms Legendre.Cross.pos_norm
+#print axioms Legendre.Cross.ordered_uniqueness
+#print axioms Legendre.Cross.ordered_333
+#print axioms Legendre.Cross.one_auto_333

@@ -67,6 +67,9 @@ the resulting modules. See the [axiom report](../evidence/lean-axioms.txt).
 | [TripParity](TripParity.lean), [TripChannels](TripChannels.lean) | The obstruction modulo four in the full cyclic ring. |
 | [TripCoordinates](TripCoordinates.lean), [TripTransform](TripTransform.lean), [TripLag](TripLag.lean) | The passage from signs and exact lag sums to the Eisenstein equations. |
 | [TripVariation](TripVariation.lean) | For any `IsPair a b`, at least one of `a+b` and `a-b` varies on some triple in each of the three classes modulo three. This proves the full-correlation specialization at 333 of the [sign triples article](../triples/paper.pdf). The more general lengths and weaker Fourier hypothesis are outside the formal statement. |
+| [CrossRing](CrossRing.lean), [CrossFrob](CrossFrob.lean) | Cyclic products, reversal, coefficient reduction and the prime Frobenius in the ring of cyclic words. |
+| [CrossPhase](CrossPhase.lean), [CrossParity](CrossParity.lean) | The prime-squared divisibility argument and the monomial reduction modulo two for integral words. |
+| [CrossGram](CrossGram.lean), [CrossSigns](CrossSigns.lean) | `Cross.ordered_uniqueness` for lengths $2p-1$ with $p$ an odd prime, given both ordered autocorrelations and the cross-correlation. At 333, `Cross.one_auto_333` uses two `IsPair` proofs and equality of one autocorrelation and the cross-correlation. The determination from only cross-correlation residues in [Theorem 1.1](../cross/paper.pdf) is outside this formalization. |
 | [Check](Check.lean) | A downstream application of compression, the classification and the axiom queries. |
 
 The only dependencies reported for the queried proofs are the standard

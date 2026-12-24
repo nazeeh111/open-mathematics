@@ -103,7 +103,9 @@ equals the common multiplier group of the two words. The proof also
 gives a complete invariant for the full trivial equivalence relation
 when the two orientations are both used. It includes a separate
 argument for lengths $2p-1$ with $p$ an odd prime if both individual
-autocorrelations are supplied.
+autocorrelations are supplied. The [Lean proof](lean/CrossSigns.lean)
+covers that argument. At 333 it needs just one of the two
+autocorrelations in addition to the full cross-correlation.
 
 [Cross-correlation article](cross/paper.pdf) · [TeX](cross/paper.tex) ·
 [Source bundle](cross/arxiv.tar.gz) · [Verification](cross/anc/README.md)
