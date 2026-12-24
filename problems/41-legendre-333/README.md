@@ -89,6 +89,25 @@ the weaker Fourier assumption to the article.
 [Sign triples article](triples/paper.pdf) · [TeX](triples/paper.tex) ·
 [Source bundle](triples/arxiv.tar.gz) · [Verification](triples/anc/README.md)
 
+## Recognizing both sign words from one cross-correlation
+
+Let $K_s=\sum_i a_{i+s}b_i$. Among normalized length-333 Legendre
+pairs, the residues of $(K_{s+9}-K_s)/4$ modulo 97 determine **both
+full words**, up to common translation and the operation
+$(a,b)\mapsto(b^*,a^*)$ of exchanging and reversing both words.
+Every attained datum has exactly 666 ordered preimages. This statement
+requires no symmetry. Which data can actually occur remains unknown.
+
+The affine multiplier group of $K$, even when $K$ is read modulo 97,
+equals the common multiplier group of the two words. The proof also
+gives a complete invariant for the full trivial equivalence relation
+when the two orientations are both used. It includes a separate
+argument for lengths $2p-1$ with $p$ an odd prime if both individual
+autocorrelations are supplied.
+
+[Cross-correlation article](cross/paper.pdf) · [TeX](cross/paper.tex) ·
+[Source bundle](cross/arxiv.tar.gz) · [Verification](cross/anc/README.md)
+
 ## Lifting pairs of complementary rows
 
 The two sign words can be written as eighteen rows of length 37.
@@ -337,7 +356,7 @@ the shorter alignment test using 1,331 rotations and integer
 autocorrelation inequalities. Another review reconstructed all 2,048 counts
 for the last disagreement action using a finite field of size 512 and
 supplied the independent sign test on two intervals. These checks
-are internal to the project. The four companion articles were developed
+are internal to the project. The five companion articles were developed
 in the same investigation. The short-vector review contributed the
 length-21 examples showing why both additional conditions are needed
 and the independent check at lengths 9, 13 and 21. The review of the individual binary
@@ -361,6 +380,9 @@ intersection of the first four families, gave the binary product
 proof of the intersection parity and supplied a mask with nine
 balanced lifts that averaging alone misses. The independent
 [sign control](code/mask_control.py) checks all of these lifts.
+The cross-correlation reviewer independently reproduced both
+counts in the norm calculation, derived the quadratic lift at
+427,423 and suggested the example that tests the cutoff at 97.
 The [references and acknowledgments](paper/references.tex) distinguish
 prior mathematical results and searches, including the contributors to
 the original multiplier exclusions.
