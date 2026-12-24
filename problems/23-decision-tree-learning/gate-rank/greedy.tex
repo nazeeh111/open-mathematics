@@ -1,0 +1,927 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage{microtype}
+\hypersetup{
+ pdftitle={Influences and short certificates in monotone decision tree learning},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Analysis of Boolean functions and learning theory},
+ pdfkeywords={Monotone Boolean functions, decision trees, certificates, influences}}
+\setlength{\textwidth}{34pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\ee}{\mathbb E}
+\newcommand{\pp}{\mathbb P}
+\newcommand{\Inf}{\operatorname{Inf}}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\cl}[1]{\lceil #1\rceil}
+\newcommand{\maj}{\operatorname{Maj}}
+\newcommand{\ind}{\mathbf1}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\wt}[1]{|#1|}
+\newcommand{\term}{\operatorname{term}}
+\title[Influences and short certificates]{Influences and short certificates\\in monotone decision tree learning}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 06E30}
+\keywords{Decision tree, monotone function, certificate, influence}
+\begin{document}
+\begin{abstract}
+Consider a decision tree allowed to split on any of the most
+influential variables or any variable in a short inclusion-minimal
+certificate of either sign. At fixed uniform error below $1/2$ we
+give increasing depth-$D$ targets for which even combining the
+first $cD^{3/2}$ influence ranks with all inclusion-minimal certificates within
+additive $o(D)$ of shortest requires $2^{\omega(D)}$ leaves.
+The conclusion allows arbitrary tie breaking, unrestricted training
+and a sublinear budget of exceptions. We prove a quantitative path
+bound. A recursive monotone construction forces the tree to evaluate
+many subproblems before it can see which of them matter. Small
+amounts of information acquired outside the rules are handled by
+coupling the outcomes of disjoint trials under adaptive inspection.
+\end{abstract}
+\maketitle
+
+\section{The two choices}
+
+Let $f\colon\bits^n\to\bits$ be increasing in each bit. An ordinary
+decision tree tests one bit at a time and labels each leaf by a bit.
+The uniform error is the probability of disagreeing with $f$ on
+independent fair input bits. Size counts \emph{all} leaf occurrences.
+In particular, equal subtrees reached by different transcripts each
+contribute their full size.
+
+Blanc, Lange, Qiao and Tan~\cite{problem} ask for a polynomial-time
+learner with ordinary tree output. One of their milestones concerns
+increasing targets. Their earlier learner~\cite{blqt} gives an
+almost-polynomial bound. We study a restriction on the output, which
+can be imposed even on a procedure given the complete truth table.
+At each node use the restriction $g$ of $f$ to the prefix, with the
+uniform law on the remaining cube. Write $\Inf_i(g)$ for the
+probability that flipping $i$ changes $g$, and let $v_k(g)$ be the
+$k$-th largest such number, zero if fewer than $k$ bits remain.
+
+A certificate fixes a set of coordinates to force an output. A
+\emph{prime} is an inclusion-minimal certificate. By monotonicity all
+bits it fixes equal its output. Write $\ell_z(g)$ for the minimum
+size of a certificate for $z$ when $z$ is attained. For $\Delta\ge0$
+let $\cB_\Delta(g)$ contain the bits occurring in at least one
+prime for either sign $z$ of length at most $\ell_z(g)+\Delta$.
+We allow either test at every nonconstant node,
+\begin{equation}\label{eq:rules}
+  i\in\cB_\Delta(g)
+  \qquad\text{or}\qquad
+  \Inf_i(g)\ge\beta v_k(g)-c/D .
+\end{equation}
+A probe satisfying neither condition is an exception. We suppress
+repeated probes and stop with the correct value if $g$ is constant.
+These conventions can only reduce error, length, size and the
+number of exceptions.
+
+\begin{theorem}\label{th:main}
+Fix $0<\eps<1/2$ and $0<\beta\le1$. There are $c,\gamma>0$ such
+that the following holds for integer $D\ge1$ and $\Delta,E\ge0$
+whenever
+\[
+                      R=\frac{D}{1+\Delta+E}
+\]
+is sufficiently large. There is an increasing target on
+$\Theta(D^{3/2})$ bits with an exact tree of depth at most $D$.
+Take $k=\fl{cD^{3/2}}$ in~\eqref{eq:rules}. For every ordinary
+tree of uniform error at most $\eps$, the number of queries $T$
+and number of exceptions $U$ on a uniform path satisfy
+\[
+             \pp[T\ge cD R^\gamma\ \text{or}\ U>E]\ge c.
+\]
+The target also has a read-once formula over increasing gates of
+maximum arity $O(D)$.
+\end{theorem}
+
+In particular if $U\le E$ on every path, at least $c$ of the input
+mass reaches the indicated depth. Each such leaf has mass at most
+$2^{-cDR^\gamma}$. Thus the logarithm of the size is
+$\Omega(DR^\gamma)$. With $\Delta,E=o(D)$ this costs more than
+every polynomial in the target leaf budget $s=2^D$.
+The same conclusion holds if $\pp[U>E]\le c/2$. The constants
+and the exponent in the proof are conservative.
+
+\subsection{Prior work and strategy}
+Wang~\cite{wang} studies these two sets of choices with exact
+rankings. Appendix~S proves a joint lower bound for general targets,
+allowing even lists of length $o(D^2)$, by a recursion using parity.
+Appendices K and L give the influence threshold $D^{3/2}$ on
+increasing targets at constant accuracy. We show that on increasing
+targets a sufficiently small constant times that threshold still
+gives a lower bound after adjoining all the short primes. At the
+other end, additive slack $D$ already allows every relevant
+coordinate of a depth-$D$ function. At one endpoint of a sensitive
+edge minimize the certificate given by the target path. The
+differing bit must remain.
+
+We use the majority and rare trials of~\cite[Appendix L]{wang}
+and both observations about disjoint blocks of~\cite[Lemma S.3]{wang}.
+We give the details needed with conditional scores and exceptions.
+Our main construction replaces the parity recursion. It uses two
+thresholds on an array $X$, with a function between them that reads
+only a selected subset of $X$ and a second array $Z$. Until many
+entries of $X$ are fixed, certificates using the address can be
+shortened. To reach a further block by a short certificate one
+must then fix many entries \emph{in the selected set} and in $Z$.
+Some of the initial work falls outside the selected set. Repeating
+this loss gives the gap. The last block is a function $W$ that is
+hard for the influence rule alone. Most of the time the whole
+target agrees with $W$. We show that even partial probes of
+subproblems, chosen out of order by either rule, do not circumvent
+the two costs.
+
+All logarithms are binary. Constants in asymptotic notation may
+depend on $\beta,\eps$ and fixed construction constants. We use
+$o(1)$ for bounds uniform as $R$ tends to infinity.
+
+\section{Trials and the function at the last block}
+
+We first describe a way to keep worst-case depth small. In a group
+of $t$ disjoint trials of length $l$ a trial succeeds if all its
+bits are one. Inspect each trial through its first zero or its end.
+Let the group output one if any trial succeeds or the sum of the
+inspection lengths exceeds $8t$. This function is increasing.
+It has depth at most $8t$, since one can accept if a further probe
+would be required. Call the latter length event \emph{overflow}.
+It has probability $\exp(-\Omega(t))$. In an overflow the first
+$8t$ probes see fewer than $t$ zeros, and they read fresh fair bits.
+We may pad with fresh bits whenever the actual scan is shorter.
+The change from removing the overflow provision is confined to
+this event. For any restriction, changes in the probability of
+output one and in a free bit's influence are at most the conditional
+probability of the event and twice that probability, respectively.
+
+\subsection{A function with many competing influences}
+Let $\lambda\in(1,2)$ solve
+$(1+\lambda/2)\exp(-\lambda)=1/2$. The left side decreases
+strictly between these endpoints and crosses $1/2$.
+Use
+\[
+ l=\fl{\log(D/128)},\quad p=2^{-l},\quad
+ g=\fl{\sqrt D/H},\quad t=\fl{\lambda/(gp)},
+\]
+where $H$ is a sufficiently large constant. Take $g$ independent
+groups of $t$ trials each. Attach to each group a data block
+of $d$ fresh bits, where $d$ is the largest odd integer at most
+$D/4$. The block answer is its majority. Define $W$ to be zero
+if no group succeeds, the corresponding block answer if exactly
+one succeeds, and one if at least two succeed. Here success of a
+group includes overflow. This is increasing in all arguments.
+The depth is at most $8gt+d<D/2$. The dimensions and choices of
+constants use $128/D\le p<256/D$, $gtp\to\lambda$, and
+$t=\Theta(\sqrt D)$.
+
+Without overflow each group succeeds independently with probability
+$u=1-(1-p)^t$ and $gu\to\lambda$. Given \emph{all} data with block
+answers $b_i$, the probability of one in this version is
+\[
+  1-(1-u)^g-gu(1-u)^{g-1}
+         +u(1-u)^{g-1}\sum_{i=1}^g b_i .
+\]
+It has mean tending to $1/2$ and variance $O(1/g)$ under the
+data distribution. Any predictor with all data and independent
+information thus has error at least $1/2-o(1)$. The next two
+arguments adapt the resampling and score estimates
+of~\cite[Appendix L, Sections L.1--L.2]{wang}.
+
+\begin{lemma}\label{le:weak}
+A procedure seeing all data, any independent extra inputs and the
+contents of at most $E$ adaptively selected trials has error at
+least $1/2-o(1)$ on $W$.
+\end{lemma}
+\begin{proof}
+Resample all trials touched by the procedure after it stops.
+The resulting trial array is uniform conditional on the transcript
+and all data and extra inputs. This resampling affects the uncapped
+answer only if some selected trial succeeds before or after it.
+Each trial is fresh at first contact. The total exceptional
+probability is at most $2Ep=o(1)$. Removing overflow costs another
+$g\exp(-\Omega(t))$.
+\end{proof}
+
+Consider any adaptive probing procedure, including one using
+independent extra inputs. Call a trial touched as soon as it
+receives a probe. We record a score estimate through the first
+$E$ contacts with distinct trials, including all prefixes before
+contact $E+1$.
+
+\begin{lemma}\label{le:scores}
+For $H$ large enough in terms of $\beta$, there is $a_0>0$ such
+that with probability $1-o(1)$ the following holds simultaneously
+at all those prefixes of length below $a_0 D^{3/2}$.
+At least $a_0D^{3/2}$ free data bits have conditional influence
+in $W$ above $10^4/(\beta D)$, and all bits of untouched trials
+have influence below $600/D$.
+\end{lemma}
+\begin{proof}
+Use the following elementary stopping observation repeatedly.
+If an event has probability $p_0$, the probability that at some
+prefix its conditional probability exceeds $\eta$ is at most
+$p_0/\eta$. Stop at the first crossing and average.
+The event of overflow in any group has conditional probability
+below $D^{-2}$ throughout, with probability $1-o(1)$. The event
+of any success among the first $E$ touched trials has probability
+at most $Ep$. Hence with probability $1-o(1)$, the conditional
+probability that some already touched trial succeeds stays below
+$1/4$ in the specified range. The influence estimate for untouched
+trial bits follows from $2p+2D^{-2}$.
+
+For the data, prepare an independent stream of fair signs for each
+block, used in order of probes within the block. Fill unread bits
+in fixed order at the end. For a small absolute $\alpha>0$, with
+probability at least $1-16\alpha$ every partial sum through
+$\fl{\alpha d}$ terms is at most $\sqrt d/4$ in absolute value.
+Indeed the stopped squared sum has expectation at most $\alpha d$.
+On this event each unread bit at these prefixes has block
+influence at least $a_1/\sqrt d$ for an absolute $a_1>0$.
+The other unread signs must cancel the observed sum. Their number
+is $\ge d-\alpha d-1$, the parity agrees, and the required mass
+is within a constant factor of the central binomial mass by
+Stirling's formula.
+
+With probability $1-o(1)$ at least $7g/8$ blocks have this property,
+by independence of the streams. Fewer than $g/8$ can have more
+than $\alpha d$ probes for sufficiently small $a_0$, and at most
+$2E/t=o(g)$ groups have lost more than half their untouched trials.
+In each remaining group the conditional probability of being the
+unique successful group, ignoring caps, is at least
+\[
+            (3/4)(t/2)p(1-p)^{gt}\ge a_2/g
+\]
+for a constant $a_2>0$ independent of $H$. Use no successful
+touched trial and exactly one successful untouched trial, in
+that group. The two requirements use disjoint bits on the prefix
+cube. Hence the influence of each such data bit is at least
+$a_1a_2/(g\sqrt d)-2D^{-2}$. Choose $H$ large and then $a_0$
+small to obtain both assertions.
+\end{proof}
+
+\subsection{Smaller independent components}
+Let $b$ be a large integer, chosen later. We use a monotone
+function $P_b$ in place of individual bits in the recursion.
+Partition $N$ trials of length $l_b$ into $\lfloor\sqrt N\rfloor$
+groups of sizes as equal as possible, using
+\[
+ l_b=\fl{\log(b/2000)},\qquad
+ N=\text{nearest integer to }(\ln 2)2^{l_b}.
+\]
+Let $V$ be the OR of the group outputs with the preceding caps.
+Take separately $2b+\lfloor b/200\rfloor$ guard bits.
+Return zero below weight $b$, one above weight
+$b+\lfloor b/200\rfloor$, and $V$ between, inclusive.
+This defines $P_b$. A \emph{unit} of $P_b$ is one guard bit
+or one whole trial. We will distinguish probing a new unit from
+continuing within a trial.
+
+\begin{lemma}\label{le:atom}
+The function $P_b$ is increasing, has depth at most $3b$, and
+every prime of either sign has length between $b$ and $1.01b$.
+On a uniform input it agrees with the OR of the uncapped trials
+outside a set of mass $\exp(-\Omega(\sqrt b))$. This OR has
+mean $1/2+O(1/b)$.
+\end{lemma}
+\begin{proof}
+Both extreme guard outcomes are exponentially unlikely by
+binomial tails, and group overflow has the stated bound.
+The mean calculation uses $(1-2^{-l_b})^N=1/2+O(1/b)$.
+The depth of $V$ is at most $8N\le b/200$.
+To force either output one needs at least $b$ guards of that
+sign. With these guards a certificate of $V$ suffices.
+Alternatively $b+\lfloor b/200\rfloor+1$ guards suffice alone.
+These exhaust the possible minimal certificates. Every prime of
+an increasing function of depth $d'$ has length at most $d'$.
+Indeed take the completion assigning every other bit the opposite
+value. The bits of the given sign tested on the path force the
+output and therefore include the entire prime.
+\end{proof}
+
+\section{The monotone recursion}
+
+Here and below a copy means a subfunction on a disjoint fresh
+set of raw input bits. Each copy of $P_b$ is called a component.
+The depth of a formula counts levels of composition only when
+so specified. All other depths count raw probes.
+
+Fix a sufficiently large even integer $q$. There are $j$ levels
+above the components. Use $q_i=q$ for $1\le i<j$ and $q_j=qj^2$.
+Write
+\[
+   C_0=1,\qquad C_i=1900q_i C_{i-1},\qquad
+   M=\prod_{i=1}^j(2200q_i)=j^2(2200q)^j .
+\]
+Take $j$ to be the largest positive integer for which
+$M\le R^{1/20}$, and $b=\fl{D/(500M)}$. We work for $R$ sufficiently
+large. In particular $j\to\infty$, $b\to\infty$,
+$(E+\Delta)/b=o(1)$ and $b\ge D^{19/20}/1000$.
+
+\subsection{One level}
+Level zero is $P_b$. At level $i\ge1$ put $Q=q_i$ and
+$C=C_{i-1}$. Use the following independent inputs.
+\begin{itemize}
+\item Take two arrays $X,Z$ of respectively $2200Q$ and $180Q$
+copies of level $i-1$.
+\item Take $3L$ components as control bits, $L=210QC$. Write $a$
+for their total weight. Take $180Q$ more components as address
+bits $w$. Of the $X$ positions, $1840Q$ belong to every selected
+set $S(w)$. Pair the remaining $360Q$ positions and take the
+member of each pair specified by its own address bit. Thus
+$|S(w)|=2020Q$.
+\item Let $J=20QC$. The final block below the top level is
+the majority of $2J-1$ new components. At the top it has $3J$
+new components. Their total weight selects zero below $J$, one
+above $2J$ and $W$ in the interval $[J,2J]$. This is the only
+occurrence of $W$ in the formula.
+\end{itemize}
+Write $B$ for the answer of this final block. The two functions
+at the extremes are
+\[
+  L_0=\ind\{|X|\ge1200Q+1\},\qquad U_0=\ind\{|X|\ge1000Q\}.
+\]
+Use the first row of the following table whose value is outside
+the indicated interval. If all four values are inside, inclusive
+of endpoints, return $B$.
+\begin{center}
+\begin{tabular}{lccc}
+\hline
+Value & Interval & Below & Above\\
+\hline
+$a$ & $[L,2L]$ & $L_0$ & $U_0$\\
+$|w|$ & $[89Q,91Q]$ & $L_0$ & $U_0$\\
+$|X_{S(w)}|+|w|$ & $[1096Q,1104Q]$ & $0$ & $1$\\
+$|Z|$ & $[88Q,92Q]$ & $0$ & $1$\\
+\hline
+\end{tabular}
+\end{center}
+Let $F$ denote the level-$j$ function. Increasing one address bit
+can lower the selected count by at most one, compensated by the
+increase of $|w|$. Within the address interval, returning one
+requires at least $1005Q$ selected ones, and returning zero requires
+at least $1005Q$ selected zeros. The output therefore lies between
+$L_0$ and $U_0$. This proves monotonicity, including transitions
+between rows.
+
+\begin{lemma}\label{le:resources}
+Below the top level every prime of a level-$i$ function or of
+any restriction of it has length at most $1.01 b C_i$.
+The function $F$ has depth at most $D$, dimension
+$\Theta(D^{3/2})$ and a read-once formula with maximum arity $O(D)$.
+\end{lemma}
+\begin{proof}
+A prime of a restriction lifts by adjoining the fixed coordinates
+and minimizing. Its free pins cannot disappear. Also, in a
+composition of increasing functions on disjoint blocks, a prime
+using a block forces the same sign there. Otherwise the other pins
+alone suffice by monotonicity. The pins within the block must form
+a prime there, and can be replaced by any certificate of that sign
+within the block. In particular a probe justified by
+$\cB_\Delta$ is justified with the same additive slack in every
+containing subformula, even under restrictions. This is the
+projection observation of~\cite[Lemma S.3(1)]{wang}.
+
+For the prime bound, complete the free control and address bits
+to zero for a positive prime and to one for a negative prime.
+The resulting test on child outputs uses at most $1200Q+1$ child
+certificates in a prime. In the last two rows at most $1015Q+1$
+selected entries and $92Q+1$ entries of $Z$ suffice. Indeed each
+threshold either certifies an exit by itself or needs just enough
+pins to reach the next row with a certificate there. By minimality
+at most $2L+1$ control bits, $180Q$ address bits and $J$ final
+majority bits are forced. Apply induction and Lemma~\ref{le:atom},
+using
+\[
+ (1200Q+1)C+2L+1+180Q+J \le 1900QC.
+\]
+For depth, first determine the control and address, then evaluate at
+most $2200Q$ children. At the two extremes use only $X$, and inside
+use only the selected entries and $Z$. There are at most $870QC$
+new components at this level counting the final ones. Summing the
+depth bounds gives, apart from $W$,
+\[
+  3b M\left(1+\frac{870}{2200}
+          \sum_{l\ge0}(1900/2200)^l\right)<12 b M .
+\]
+Adding $D/2$ for $W$ suffices. This counts every probe on a path
+even if a subsequent computation has also been used elsewhere.
+
+The total number $A$ of components is
+$O(j^2(2380q)^j)=O(M^2)$ by the analogous geometric sum using
+all children. In particular $A/b=o(1)$. The components use
+$O(A b\log b)$ inputs, and $W$ alone uses $\Theta(D^{3/2})$.
+Each trial group forms a gate on at most $O(\sqrt D\log D)$ raw
+bits, followed by the indicated combining gates. Each data majority
+has arity $d$, each guard test can be included with its group
+answers in one gate, and the new arities in the recursion are
+$O(M)$. This proves the formula assertion.
+\end{proof}
+
+\subsection{What counts as opening a component}
+For now allow an adaptive procedure with the following additional
+freedoms. It may inspect data of $W$ without restriction. In a
+component, it may use an early probe in any unit and subsequently
+probe that unit freely. In $W$ it may similarly start a trial early
+and then probe it freely. Allow at most $E$ such early units or
+trials in total. A component can also be \emph{opened} by a probe
+in $\cB_\Delta$ and then probed without restriction. This is a
+designation made just before the probe, even if other bits in the
+component have already been read. We allow a final move consisting
+of a probe in $W$ justified by $\cB_\Delta$, which ends the procedure.
+We call this move an opening in $W$. Count all individual probes,
+including those within an early unit. These conventions will be
+used until the first opening in the top final block. A partial
+procedure may stop at any point.
+
+\begin{lemma}\label{le:entry}
+At level $i>0$ the following statements hold for any such run.
+\begin{enumerate}
+\item Before the first opening in this subformula outside its $X$
+children, at least $1000Q$ of these children have already been
+fixed to one common output.
+\item Just before the first opening in its final block, if the
+actual address lies in its interval, at least $1003Q$ entries
+of $S(w)$ and $88Q$ entries of $Z$ have been fixed to one common
+output.
+\end{enumerate}
+Here fixed means the output is determined by the raw prefix.
+An assertion about an opening is required only if it occurs.
+\end{lemma}
+\begin{proof}
+No unopened component is fixed. In such a component it still costs
+at least $b-E$ new pins to force either sign because at most $E$
+guard bits have been seen. Under any restriction, forcing a
+possible sign costs at most $1.01b$ pins by the lifting argument.
+
+For the first assertion use projection to the level in question.
+Suppose a positive prime justifies the probe outside $X$. It must
+force at least $L$ control components to one. Otherwise the low
+control completion shows that its $X$ pins alone suffice. It forces
+at least $1000Q$ entries of $X$ to one because $U_0$ is an upper
+bound. If fewer than $1000Q$ entries are already fixed to zero,
+we can replace all pins outside $X$ by at most $(200Q+1)1.01b C$
+pins, sufficient to force $L_0$. The saving is at least
+\[
+               210QC(b-E)-(200Q+1)1.01 b C>\Delta .
+\]
+For a negative prime interchange zero and one and use the high
+control completion. The bound on $\Delta$ follows from
+$(E+\Delta)/b=o(1)$ and large $q$.
+
+
+For the second assertion consider a positive prime using the
+final block. The prime needs at least $J(b-E)$ pins there, since
+even at the top, regardless of the probes of $W$, it must force
+at least $J$ of the new components to one. Complete unpinned
+raw bits to zero. All four rows must be in their intervals or
+the final pins are redundant. Denote the resulting address by
+$w'$. It need not be comparable to the actual $w$.
+
+Let $v$ be the maximum address attainable under the prefix
+\emph{before} adding this prime, so $v\ge w,w'$.
+If $|v|>91Q$, we can drop the final pins and force the upper
+address exit using at most $2Q+1$ additional address components.
+The existing $X$ pins ensure $U_0=1$. This saves more than
+$\Delta$. Consequently $|v|\le91Q$. Force $v$ using at most
+$2Q$ additional address components. The third-row score cannot
+decrease. If fewer than $1005Q$ of $S(v)$ are already fixed to
+zero, the score can reach $1104Q+1$, since $|v|\ge89Q$.
+At most $8Q+1$ additional selected child certificates suffice.
+Dropping the final pins would save at least
+\[
+       20QC(b-E)-1.01 b\big(2Q+(8Q+1)C\big)>\Delta .
+\]
+All new pins are positive, hence compatible with the existing
+prime. Checking the minimum completion suffices. Thus at least
+$1005Q$ selected entries at $v$ are fixed to zero. At most $2Q$
+are lost in passing from $v$ to $w$. Similarly if fewer than
+$88Q$ of $Z$ were fixed to zero, we could keep $w'$ and reach
+$92Q+1$ with at most $4Q+1$ additional child certificates.
+For a negative prime take the minimum address of the prefix and
+upper completions. The same differences apply, with the inequalities
+reversed and ones counted instead of zeros.
+\end{proof}
+
+\section{Adaptive inspection of the recursion}
+\label{sec:adaptive}
+
+We now prove that opening the final block of the root costs much
+more than $D$ with high probability. Using only the number of
+completed children in Lemma~\ref{le:entry} would lose a factor
+close to two. Their values in the order of completion could be
+heavily selected. We instead count the children that have received
+a certain amount of work or have just reached their own final
+block. We explain why their values in this order behave almost
+like fair bits.
+
+\subsection{Fresh answers after early probes}
+Put $W_0=\lfloor\tau b\rfloor$ for a sufficiently small constant
+$\tau>0$ and
+\[
+         W_i=2240q_i W_{i-1}\qquad(1\le i\le j).
+\]
+In a level-zero component designate the time of probe $W_0$
+as its activation, just before seeing the answer. In a higher
+subformula the activation is just before probe $W_i$ within that
+subformula or just before its first opening in its final block,
+whichever comes first. This definition includes a possible opening
+in $W$ at the top. If a procedure stops early, pad the order of
+siblings that did not activate in a fixed order at the end. There
+is no charge for padding.
+
+Associate to each component a surrogate output. The following
+construction uses the same independence of unused inputs as
+resampling after adaptive trial selection, but keeps track of
+when each answer can be exposed. Prepare an independent ordered
+sequence of whole trial strings for each component. Assign the
+next string when a trial is first touched. Reply from that string
+to every probe in the trial. Complete untouched trials in fixed
+order. The first $N$ strings give the actual uncapped OR regardless
+of assignment order. Provide additional independent strings after
+these $N$.
+
+\begin{enumerate}
+\item In a level-zero component let the surrogate be the OR of
+successes in positions $W_0+1,\ldots,W_0+N$. This has not been
+observed at activation. Call the component bad if any of the first
+$W_0$ or last $W_0$ strings among these $N+W_0$ strings succeeds.
+This event has probability at most $2W_0\,2^{-l_b}$. Apart from
+this event the surrogate equals the actual uncapped OR.
+\item In every other component let $s'$ count trials touched
+before its opening, or throughout the run if never opened.
+Use positions $s'+1,\ldots,s'+N$. The surrogate is fresh just
+before the opening action, even when this action continues a
+touched trial. The probability of any discrepancy with an
+uncapped OR in this second case, over the entire recursion,
+is at most $2E\,2^{-l_b}$. Indeed at most $E$ strings are used
+early, each fresh when assigned. The extra strings beyond $N$
+are independent of the run and there are at most $E$ of them.
+\end{enumerate}
+
+In these definitions the surrogate answers are for analysis only.
+The procedure uses actual observations. Include in a global failure
+event $\cE$ the discrepancies in the second case, any component
+overflow or extreme guard count. We count the bad level-zero
+components separately. Thus
+\begin{equation}\label{eq:couple}
+   \pp(\cE)\le 2E\,2^{-l_b}+A\exp(-\Omega(\sqrt b))=o(1).
+\end{equation}
+For the comparison at level zero we retain the uncapped OR on
+the actual first $N$ strings, including for components counted
+locally as bad.
+
+Here are details on the independence in this experiment. A trial
+string need only be generated at its first use. In the second
+case freeze $s'$ immediately before opening. At that moment the
+next $N$ strings are independent of the entire history, including
+any old strings whose unobserved parts we expose for analysis.
+The same holds at the end for an unopened component. In the first
+case the first $W_0$ strings can be generated in advance but the
+next $N$ can be deferred to activation. Thus one can equivalently
+give every component an independent array of $N$ as yet unseen
+strings, installing it at the indicated time, and a separate
+independent array for earlier probes. The actual first $N$ trials
+in the second case are made of the early strings and the initial
+part of the new array. In particular the output of the new array
+is an independent bit of bias $1/2+O(1/b)$ before the designated
+time. This remains true for random times chosen from the history.
+Tests of eligibility refer to the prefix cube and require no
+access to its actual unobserved completion.
+
+\subsection{A local estimate that permits interleaving}
+
+We use the following form of~\cite[Lemma S.3(2)]{wang}. For
+independent experiments, suppose a local event in experiment $i$
+has probability at most $p_i$ under every local policy. It may
+use all its local randomness, including data completed at the
+end. Under arbitrary interleaving the probability of simultaneous
+occurrence in a specified subset is at most the product of their
+bounds. To see this, give a local history the supremum conditional
+probability of the event under continuations, including immediate
+stopping and completion. At an action only one local history
+changes. Given the joint history its new value has expectation at
+most the old value by independence of the remaining draws and the
+definition of the supremum. More explicitly, fix any scheduler randomness. A joint transcript
+cuts out a product of constraints on the local random tapes.
+Replaying any such tapes reproduces the actions by induction.
+Thus the next local draw obeys the same conditional law as in
+the local experiment. The product is a nonnegative supermartingale. Complete all histories locally at the end, when
+the product dominates the simultaneous indicator. This argument
+allows extra independent observations and internal randomization.
+
+We apply the observation with a larger class of local policies.
+The order of probes, designations of openings and stopping can be
+arbitrary, provided the deferred arrays are fresh at their stated
+times. In particular we do not condition on~\eqref{eq:couple},
+legality of later moves or success of the learner. For the second
+type of component the local experiment can allow any number of
+early trials up to $N$. The bound $E$ is needed to compare the
+surrogates to reality. All local events to be used next are defined
+on independent experiments with local completions.
+
+At a node below the top of positive level, define its reference
+bit to be the majority of the surrogate values in its final
+block. At a level-zero node use its own surrogate. At activation
+of any such node its reference bit can be exposed, since every
+component supplying this bit is still fresh. For a higher node
+activated by the number of probes, some components of its final
+block may only be opened later. One can expose their deferred
+arrays privately now, using the separate independent strings
+for any remaining probes before opening. Their future start
+indices do not affect the reference bit. Its bias differs from
+$1/2$ by $O(A/b)=o(1)$, by coupling with fair bits. We need
+this estimate only for nodes below the top.
+
+Define one more set of outputs for the analysis. Use surrogate
+values for all control, address and final components below the top,
+and for control and address components at the top. At level zero
+use the OR on the actual first $N$ strings. Apply the recursive
+truth functions to these values. Call the resulting values
+comparison outputs. Outside $\cE$ all child outputs equal their
+comparison outputs. The distinction lets us bound failure
+probabilities without conditioning on an event involving many
+children.
+
+
+\begin{lemma}\label{le:adaptive}
+For every procedure of the preceding section the probability
+of an opening in the top final block in fewer than $W_j$ raw
+probes, counting the opening probe, is $o(1)$.
+\end{lemma}
+\begin{proof}
+Choose a fixed $\delta>0$ so small that
+$2380\mathrm e\,\delta<1/10$. Choose $\tau$ so that a
+level-zero component is bad with probability below $\delta$.
+At higher levels declare a node bad if at least one of the following
+conditions holds. The definitions use the names $Q,C$ at that node.
+\begin{enumerate}
+\item With the comparison inputs some row lies outside its interval.
+\item More than $Q$ of its children in the two arrays are bad.
+\item In one of the three lists of children $X,X_{S(w)},Z$,
+in activation order with padding, some prefix has a reference
+count of ones differing from half its length by more than $Q$.
+Here $w$ is the surrogate address.
+\item Prior to the first opening outside the $X$ children within
+the node, record the first $1996Q$ activations of $X$. If necessary
+fill out this list with unused $X$ positions in fixed order at that
+time or at the end if there is no such opening. Fewer than $75Q$
+positions of the resulting list lie outside $S(w)$.
+\end{enumerate}
+For this definition an opening is the one designated by the
+procedure. In particular the last test uses no information from
+after the first opening outside $X$.
+
+We prove by induction that the probability of being bad is
+at most $\exp(-\Omega(Q))\le\delta$ for sufficiently large fixed
+$q$, uniformly over the enlarged policies.
+A child's comparison output differs from its reference bit
+only when the child is bad, by the first condition or the
+level-zero definition.
+The comparison outputs of disjoint children are independent, each
+having mean within $\delta+o(1)$ of $1/2$. Indeed the arrays defining
+those comparison outputs are independent, irrespective of their
+order of exposure. Conditional on the address, the selected
+positions are fixed and their comparison outputs remain independent.
+Hoeffding's inequality therefore bounds the probability of the
+first condition by $\exp(-\Omega(Q))$. For the third row one may
+require separately that the address and selected counts be within
+$Q$ and $3Q$ of half their respective lengths. Use, for example,
+$\delta<10^{-8}$.
+
+By the product observation the second condition has probability
+at most
+\[
+             \binom{2380Q}{Q}\delta^Q
+                      \le(2380\mathrm e\,\delta)^Q.
+\]
+For the third, one can expose the address arrays first, privately
+if needed, and generate each child's reference bit at activation.
+Even the induced order within a selected subset is a fresh sequence
+with the stated bias bound, since the next child is selected
+before observing its reference bit. Padding preserves this property.
+Apply Hoeffding's inequality to each prefix and sum over the
+$O(Q)$ prefixes. For the fourth condition the recorded list is
+independent of the surrogate address by deferred generation.
+Condition on this list. At least $156Q$ recorded positions are
+in pairs. Each pair contributes
+an independent count in $[0,1]$ of positions outside $S(w)$,
+with total mean at least $(78-o(1))Q$. Another application of
+Hoeffding's inequality proves the required bound. This closes
+the probability induction.
+
+We now work outside $\cE$ and prove, deterministically by induction,
+that a node which is not bad cannot have a first opening in its
+final block before its local probe $W_i$. At level zero the
+activation counts precisely $W_0$ probes, and no determination
+can occur sooner by Lemma~\ref{le:atom}. In a higher node a fixed
+child which is not bad must have activated. Indeed, before activation
+at a positive level it has had no opening in its final block.
+Keeping the other raw inputs at their actual values preserves all
+four rows in their intervals. The final majority is still free
+to take both values because no unopened component is fixed.
+This contradicts determination.
+
+It follows that fixing $s$ entries of any one of the three lists
+to a common output requires at least $2(s-2Q)$ activations
+in that list. At most $Q$ fixed children can be bad, and among
+the activated children the number of either reference value is
+at most half the count plus $Q$. Lemma~\ref{le:entry} first
+requires at least $1996Q$ activations of $X$ before any outside
+opening. Of these at least $75Q$ fall outside the selected set.
+At the first opening in the final block the second part of
+Lemma~\ref{le:entry} requires at least $2002Q$ activations
+within the selected set and $172Q$ in $Z$. These counts are
+disjoint. After removing at most $Q$ bad children we still have
+\[
+                  (75+2002+172-1)Q=2248Q
+\]
+children that activated. Each such child has cost at least
+$W_{i-1}$ probes by induction. This exceeds the required
+$2240QW_{i-1}$ threshold in total. The top has $Q=qj^2$, so
+its failure probability is $o(1)$, as is~\eqref{eq:couple}.
+\end{proof}
+
+\section{Combining the rules}
+
+We compare conditional influences in the whole input cube, without
+conditioning the scores on the high-probability events used in
+the proof.
+
+\subsection{Agreement with the last block}
+The probability that $F$ differs from $W$ is
+\begin{equation}\label{eq:agreement}
+              \exp(-\Omega(qj^2))=o(M^{-3})
+\end{equation}
+as an upper bound. To see this, use the actual independent inputs.
+Each component has bias $1/2+O(1/b)$, so any of the final majority
+answers below the top has bias $1/2+O(A/b)$. The row concentration
+argument of Lemma~\ref{le:adaptive} applies directly by induction
+to actual outputs. At the top the extra interval $[J,2J]$ on
+$3J$ components also fails with exponentially small probability.
+Since $\log M=O_q(j+\log j)$, the claim follows.
+By the stopping observation, except on mass $o(1)$, at every prefix
+the conditional probability of disagreement is at most $M^{-2}$.
+
+At a prefix let $b_*$ be the probability, over all raw coordinates
+outside $W$ still free, that changing the value of $W$ from zero to
+one changes the output. For the earlier rows and the extra top
+interval to let $W$ through is independent of all the bits in $W$
+on the prefix cube. Failure of this event has unconditional probability
+bounded as in~\eqref{eq:agreement}. Thus with probability $1-o(1)$
+we have $b_*\ge1-M^{-2}$ at every prefix. In particular each
+influence of a bit within $W$ is multiplied by this same factor
+when measured in $F$.
+
+\subsection{Probes in components that are still closed}
+Use a procedure as above with at most $E$ early units.
+We give a bound on the conditional influence of every raw bit in a
+fresh unit of an unopened component. The estimate is simultaneous
+throughout the run except on total probability $o(1)$.
+
+First, with this probability guarantee the conditional probability
+of any component overflow is below $D^{-2}$ throughout, by the
+stopping observation and $A\exp(-\Omega(\sqrt b))=o(D^{-2})$.
+At most $E$ component trials can be started before their component
+is opened. The probability of any such trial succeeding is at most
+$E\,2^{-l_b}=o(1)$. At every prefix, except on the stated small
+mass, the conditional probability of a success in those already
+started early is thus below $1/10$. Each unopened component has
+at most $E=o(b)$ guard pins, so the conditional probability of
+an extreme guard outcome is $\exp(-\Omega(b))$ by binomial tails.
+
+Consequently each unopened component has conditional probability
+of one in $[1/4,3/4]$. Indeed the chance of a success among its
+untouched trials is $1/2+o(1)$ since at most $E$ have been
+touched. The conditional influence within that component of any
+bit in an untouched trial is at most $2^{1-l_b}+2D^{-2}=O(1/b)$.
+A fresh guard bit can matter only near an extreme of the guard
+weight and has exponentially small influence.
+
+The exterior probability that a change of this component answer
+changes $F$ is at most $4M^{-2}$. For any exterior completion
+where the answer matters, at least one of the two values disagrees
+with the fixed $W$ answer. The component is independent of the
+exterior on the prefix cube. Use the conditional disagreement
+bound~\eqref{eq:agreement} with the stopping observation. It
+follows that each fresh unit in an unopened component has all
+raw influences at most
+\[
+                    O(1/(bM^2))=o(1/D).
+\]
+This argument deliberately gives no bound inside an already
+touched trial.
+
+
+\subsection{Proof of Theorem~\ref{th:main}}
+Take $c$ initially smaller than $\min(1,a_0)$ in the rules.
+The high-probability conclusions of the last two subsections and
+Lemma~\ref{le:scores} imply that before $a_0D^{3/2}$ probes the
+influence alternative cannot start an untouched trial of $W$ or
+a fresh unit of an unopened component, while the stated budgets
+hold. Indeed the $k$-th influence multiplied by $\beta$ exceeds
+$5000/D$, whereas these probes have influence at most $600/D$
+for large $R$.
+
+To make the use of the budgets precise, run the proposed tree
+with the following stopping procedure. Stop just before probe
+\[
+                T_*=\min\{W_j,\fl{a_0D^{3/2}}\}
+\]
+and just before the $(\fl{E}+1)$-st exception, if reached.
+Allow the data of $W$, repeated visits to previously touched
+trials, and further probes in opened components freely.
+For a probe in a fresh unit of an unopened component or in an
+untouched trial of $W$, use a certificate justification if
+available. Open the component unless this would be the first
+opening in the top final block. Stop just before any such opening,
+including a certified trial probe in $W$. Count the proposed probe
+as an opening action for Lemma~\ref{le:adaptive}, with no need
+to read its answer. If only the influence alternative qualifies,
+stop just before that probe. Otherwise charge an early unit to
+the exception. This procedure is within the permissions used
+above, including the bound on trials touched. Each stopping
+decision uses only the current transcript and the fixed tree
+and target.
+
+By the score estimates the extra influence stop has probability
+$o(1)$. By Lemma~\ref{le:adaptive} the stop at the first
+opening in the top final block
+also has probability $o(1)$. The stopped procedure uses information
+from at most $E$ trials of $W$ and may be given all
+its data and all other inputs. It can predict arbitrarily at a
+forced stop and follow the proposed tree's output otherwise.
+Lemma~\ref{le:weak} gives error at least $1/2-o(1)$ on $W$, hence
+also on $F$ by~\eqref{eq:agreement}. The original tree has error
+at most $\eps$. Subtracting proves
+\[
+        \pp[T\ge T_*\ \text{or}\ U>E]\ge1/2-\eps-o(1).
+\]
+
+Finally, $W_j=\lfloor\tau b\rfloor M(2240/2200)^j$.
+Maximality of $j$ gives
+$R^{1/20}<(j+1)^2(2200q)^{j+1}$. For large $R$ we have
+$j\ge\log R/(50\log(2200q))$. We may take
+\[
+           \gamma=\frac{\log(2240/2200)}{50\log(2200q)}>0.
+\]
+Both terms defining $T_*$ are $\Omega(DR^\gamma)$. Decrease
+$c$ as needed. This can only reduce the set of permitted influence
+choices. Lemma~\ref{le:resources} provides the size and structural
+bounds, completing the proof. \hfill$\square$
+
+\section{Discussion}
+The two choice sets allow global optimization within the permitted
+lists, including future choices and all ties. The bound therefore
+applies to arbitrary procedures whose final trees obey the rules.
+It also allows errors on very rare restrictions. A tree that
+stops on enough such restrictions to avoid long paths must still
+satisfy the fixed uniform error requirement.
+
+The role of the exception parameter is quantitative. For example,
+for any function $e(D)=o(D)$ and $\Delta=o(D)$, taking $E=e(D)$
+gives targets on which a polynomial-size tree must exceed that
+budget with probability bounded below. The targets may depend on
+the budget. More precisely, fix an output exponent $C_*>0$.
+Choose $\eta>0$ so small that $1/(2\eta)$ exceeds the threshold
+in Theorem~\ref{th:main} and $c(2\eta)^{-\gamma}>C_*+1$.
+With $E=\eta D$ and $\Delta=o(D)$ we have $R\ge 1/(2\eta)$
+for large $D$. A tree with $2^{C_*D}$ leaves places at most
+$2^{-D}$ mass at depths above $(C_*+1)D$. Hence on the targets
+for this exponent it must exceed $\eta D$ exceptions on at least
+$c-2^{-D}$ of the mass if it achieves the required error.
+The result makes no computational hardness assumption.
+It leaves open the polynomial-time proper learning problem for
+increasing targets with unrestricted choices of coordinates.
+
+\begin{thebibliography}{9}
+\bibitem{blqt}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Properly learning decision trees in almost polynomial time.
+\emph{FOCS 2021}, 920--929.
+\href{https://arxiv.org/abs/2109.00637}{arXiv:2109.00637}.
+
+\bibitem{problem}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Open problem: Properly learning decision trees in polynomial time?
+\emph{COLT 2022},
+\href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{PMLR \textbf{178}},
+5619--5623.
+
+\bibitem{wang}
+M.~Wang.
+\emph{The cost of returning a decision tree under the uniform distribution}.
+\href{https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf}{Preprint, revision of 15 December 2026}.
+\end{thebibliography}
+\end{document}
