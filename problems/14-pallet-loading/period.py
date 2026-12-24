@@ -16,8 +16,13 @@ def fitting_height(height: int, a: int, b: int) -> int:
         return height-min((height-i*b)%a for i in range(height//b+1))
     # The full range of residues contains some j*b with j<a.
     # Past this threshold height-j*b is a multiple of a above -a.
-    if height>=(a-1)*(b-1) and gcd(a,b)==1:
-        return height
+    if gcd(a, b) == 1:
+        if height >= (a-1)*(b-1):
+            return height
+        # The least j with jb congruent to height modulo a gives a
+        # direct certificate even below the Frobenius threshold.
+        if (height*pow(b, -1, a) % a)*b <= height:
+            return height
     count = height // a + 1
     total = floor_sum(count, b, -a, height)
     low, high = 0, b - 1

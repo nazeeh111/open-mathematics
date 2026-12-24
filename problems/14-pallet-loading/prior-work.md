@@ -1,6 +1,6 @@
 # What is known about TOPP 55
 
-Checked on 14–21 December 2026. The question uses **five positive binary integers**, independent quarter turns, arbitrary real translations and pairwise disjoint interiors. An optimum for a particular set of dimensions, a polynomial algorithm in the *numerical* dimensions or a short description for a specified class of layouts leaves the unrestricted certificate question open.
+Checked on 14–24 December 2026. The question uses **five positive binary integers**, independent quarter turns, arbitrary real translations and pairwise disjoint interiors. An optimum for a particular set of dimensions, a polynomial algorithm in the *numerical* dimensions or a short description for a specified class of layouts leaves the unrestricted certificate question open.
 
 ## Status
 
@@ -13,6 +13,12 @@ Checked on 14–21 December 2026. The question uses **five positive binary integ
 - [Atlas Lean proposal 41926](https://github.com/facebookresearch/atlas-lean/pull/41926), checked at [1a029c4](https://github.com/facebookresearch/atlas-lean/commit/1a029c488adfc65fa1cfda473745c960009d7929), separates the encoding and certificate questions. Stating those targets does not prove the existence of the requested verifier.
 
 Searches covered the problem name, the TOPP number and identifier, manufacturer’s pallet loading, congruent rectangle packing, short certificates, high multiplicity, recent complexity claims, bar bounds, strip restrictions, width periodicity, shorter tile side two, special strip heights, repeated diagonal blocks, floor and row bounds, and claims about membership in NP. The checks included paper records and accessible full texts, arXiv, public proof discussions, GitHub repositories, issues and pull requests. No verified prior resolution of this precise question was located. The search cannot establish priority or exclude unpublished work.
+
+## Matched intervals
+
+On 24 December 2026 we checked [TOPP 55](https://topp.openproblem.net/p55) and its [current source](https://github.com/edemaine/topp/blob/main/Problems/P.000055), the five-integer discussion in [Marenco](https://www.sciencedirect.com/science/article/pii/S1572528625000507), the [Atlas expansion](https://github.com/facebookresearch/atlas-lean/pull/41926), both LemmaTrail proposals, We-Solve 187, Conjecture Bench 27 and the A10 update listed above. The Atlas head remained [1a029c4](https://github.com/facebookresearch/atlas-lean/commit/1a029c488adfc65fa1cfda473745c960009d7929). We searched papers including arXiv, public issues, pull requests and repositories for binary pallet loading, congruent rectangles, high multiplicity, ordering, interval matching, modular bounds, four-block arrangements and succinct certificates. The checked sources contained no general proof for the five binary inputs, nor a prior statement of the projected matching and separated-window tests we use. This search does not establish priority.
+
+The [width period](phase-peeling.md) and Section 21 of [Uniform waste bounds](pallet.tex) supply the earlier reduction and group exchanges. [Band movements](band-moves.tex) and [Sample order](sample-order.tex) address unrounded products. The new [paper](matched-intervals.tex) uses a monotone projection when no sample is full, matches its intervals to the vertical tiles and separates possible starts by their residues. The four-corner layout belongs to an established class of patterns, as in the five-block search in [Martins and Dell, 2008](https://doi.org/10.1016/j.ejor.2006.11.012). The contribution in Theorem 8.3 is an exact parameter range with an upper proof for unrestricted placements. Membership in NP in general remains unproved.
 
 ## Sample order
 

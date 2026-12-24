@@ -23,7 +23,7 @@ The index covers 41 numbered questions and six unnumbered questions. [20 · Rese
 | [09](#m09) | Complexity of 3×n map folding | [Resolved · NP-complete](problems/09-map-folding/) |
 | [10](#m10) | A new binary aperiodic Golay length | [Paused · classified through 169 · finite descent](problems/10-golay-pairs/) |
 | [12](#m12) | LOCC discrimination of three maximally entangled states | [Resolved · at most three classical messages](problems/12-locc-triples/) |
-| [14](#m14) | NP membership of pallet loading | [Partial · sample order, interval certificates and strip bounds](problems/14-pallet-loading/) |
+| [14](#m14) | NP membership of pallet loading | [Partial · matched intervals, sample order and strip bounds](problems/14-pallet-loading/) |
 | [15](#m15) | Two generators preserving group exponent | [Negative · exponent 240, pair maximum 120](problems/15-two-generator-exponent/) |
 | [16](#m16) | Hamiltonian tetrahedralizations | `problems/16-hamiltonian-tetrahedralization` |
 | [18](#m18) | Qubit minimum-output-entropy additivity | `problems/18-qubit-entropy-additivity` |
@@ -332,6 +332,8 @@ The [single reflected change theorem](problems/10-golay-pairs/swaps/swaps.pdf) p
 **Question.** Is the following pallet-loading decision problem in NP? Given positive binary-encoded integers $A,B,a,b,n$, can $n$ identical axis-aligned $a\times b$ rectangles fit in an $A\times B$ rectangle without interior overlap, allowing each rectangle a 90-degree rotation?
 
 **Resolution.** Exhibit certificates and a verifier whose lengths and running time are polynomial in the total input bit length, or establish a contrary classification under explicit complexity assumptions. Because $n$ is encoded in binary, listing all placements can be exponentially long. NP-hardness alone does not answer membership in NP.
+
+**24 December 2026.** [Projected columns and matched intervals](problems/14-pallet-loading/matched-intervals.pdf) treats rounded waste bounds even when every sample has a vacancy. Theorem 1.2 gives polynomial bit-time decisions on specified long strips. Proposition 8.2 tests both directions around the residue circle. Theorem 8.3 and Corollary 8.4 give exact families with no extra width threshold and arbitrarily many groups. [Lean](problems/14-pallet-loading/lean/README.md#matched-intervals) proves the one-sample formula and the 68-tile family. The unresolved step is to control simultaneous placements of several partially converted groups. Their incidence counts alone can be feasible when the corresponding packing is impossible.
 
 **21 December 2026.** [Sample order and exact counts](problems/14-pallet-loading/sample-order.pdf) resolves the last tile on two height ranges under the hypotheses of Theorem 1.1. The first permits every width residue, including ties. The second uses a single exceptional column sample. [Indexed certificates](problems/14-pallet-loading/pass_bounds.py) support verification without listing the frames. [Lean](problems/14-pallet-loading/lean/OrderedColumns.lean) proves the exact count for $9\times(9d+4)$ tiles in Theorem 1.2. The obstruction uses the order of intermediate counts. It still needs an extension to neighboring exceptional columns, and arbitrary waste remains open.
 

@@ -28,6 +28,8 @@ from one_vacancy import find_hole, one_vacancy_grids
 from period import fitting_height
 from phase_bounds import (eight_grids, optimum_plan as phase_plan,
                           upper as phase_upper, verify_plan as verify_phase)
+from packet_bounds import (bounds as packet_bounds, edge_grids, four_grids, level_grids,
+                           verify as verify_packet)
 from pass_bounds import (optimum_plan as pass_plan, upper as pass_upper,
                          verify_plan as verify_pass)
 from sample_peaks import projection
@@ -225,6 +227,19 @@ def classify(A, B, a, b, n):
         pass
     else:
         return layout(gs, "affine columns")
+    gs = four_grids(*original[:4]) or level_grids(*original[:4])
+    if gs is not None:
+        return layout(gs, "separated groups of intervals")
+    gs = edge_grids(*original[:4])
+    if gs is not None:
+        return layout(gs, "one sample")
+    upper, step = packet_bounds(*original[:4])
+    if upper is not None and n > upper:
+        return Answer("NO", "matched intervals", board)
+    if step is not None and n <= step.count:
+        if not verify_packet(*original, step):
+            raise ArithmeticError("packet certificate failed")
+        return Answer("YES", "matched intervals", board, step)
     try:
         gs = column_grids(W,H,a,b,transpose=W<H,require_triangle=True)
     except ValueError:

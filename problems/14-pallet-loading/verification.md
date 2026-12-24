@@ -1,5 +1,7 @@
 # Reproducing the pallet-loading results
 
+[Matched intervals](matched-intervals.pdf) · [Source](matched-intervals.tex) · [Source archive](matched-intervals-arxiv.tar.gz)
+
 [Sample order](sample-order.pdf) · [Source](sample-order.tex) · [Source archive](sample-order-arxiv.tar.gz)
 
 [Band movements](band-moves.pdf) · [Source](band-moves.tex) · [Source archive](band-moves-arxiv.tar.gz)
@@ -59,6 +61,63 @@ python3 profile_gap.py
 - The dispatcher also shortens each wall length to its largest nonnegative filling sum. This optional second reduction uses the longest paths in the two orders of chosen separations, as in [the period proof](phase-peeling.md). `board` gives the dimensions after both steps. The individual verifiers accept solutions of a smaller board inside the original normalized one.
 - A grid records its lower-left corner, tile width and height, column count and row count. A surplus is allowed. Select any $n$ tiles. The comparison with $n$ is arithmetic and the verification does not allocate the selected tiles.
 - Verifiers take the original input together with the specified typed certificate. A compressed prescription is accepted through its parameter checks and the proved construction, with no externally provided loop body. The file `panel_replay.py` and finite test helpers deliberately reconstruct selected layouts for an additional check.
+
+## Matched intervals
+
+[Projected columns and matched intervals](matched-intervals.pdf) allows both walls, both tile sides and the requested count to vary in binary. The [code](packet_bounds.py) works on the compacted board in either order. The proofs refer to real coordinates by the flooring and scaling argument on page 1.
+
+| Pallet | Tile | Optimum | Certificate |
+| --- | --- | ---: | --- |
+| $1139\times271$ | $14\times67$ | 328 | Two grids, Theorem 1.1 |
+| $48\times26$ | $5\times8$ | 31 | The third grid in Theorem 1.1 is needed |
+| $118\times97$ | $11\times15$ | 68 | Four grids, Theorem 8.3 |
+| $627\times303$ | $29\times35$ | 186 | Three separated windows in Theorem 8.3 |
+| $120523\times38026$ | $71\times1651$ | 39,096 | Three grids, Corollary 8.4 |
+| $233731\times503$ | $8\times83$ | 177,058 | Two groups with a common band, Example 6.2 |
+
+```sh
+python3 classify.py 118 97 11 15 68
+python3 classify.py 118 97 11 15 69
+python3 classify.py 627 303 29 35 186
+python3 classify.py 627 303 29 35 187
+python3 classify.py 120523 38026 71 1651 39096
+python3 classify.py 120523 38026 71 1651 39097
+python3 -m unittest -v test_packets
+python3 audit_packets.py
+```
+
+Each pair returns `YES` then `NO`. The four grids in the first layout contain $12+4+12+40$ tiles. A 69th tile would leave 61 unit cells. By Section 8, nine starts would form three groups of three. Each group spans at most two columns. At least four starts must have residue zero modulo 11 and at least four must have residue four. No group can meet both residues. Thus both residues need at least two groups.
+
+### Decision and certificate
+
+For coprime $4\le a<b$, set $d=\lfloor b/a\rfloor$, $\lambda=b-da$, $H=(d+k)a+\beta b$ with $2\le\beta<a$, $1\le k\le d$. Let $\tau$ be the least residue of $zb$ modulo $a$ over $1\le z<\beta$. Assume $d\ge\beta-1$ and
+$$
+ W\ge(4\min(k,a\beta)+4)(8\beta+4)ab .
+$$
+Theorem 1.2 leaves at most two consecutive counts. It decides between them in polynomial bit time for every width in this range if $3\tau\ge\min(\lambda,a-\lambda)$ or $12k\tau\ge a\beta$. The theorem also gives tests for individual remainders. Theorems 5.1 and 9.1 use paths obtained by pairing interval endpoints in order. Proposition 8.2 counts extra or omitted arcs of residues. The [search](packet_cost.py) uses integer arithmetic, including for the number of repetitions of a group containing every band. The two-dimensional hull routine halves its modulus at each step. Theorem 1.1, Theorem 8.3 and Corollary 8.4 have their own width hypotheses.
+
+`bounds` returns a proved upper count and a schedule when available. Either field can be `None`. The upper count can exceed the schedule count. For example `(144718751,47745,43,1988)` gives 80,829,123 and 80,829,122 respectively. Only a proved exclusion lowers the upper count. Both maximizing signs must be excluded in a tie. For `(403266,50,7,9)` the negative sign attains 320,052 even though the positive sign fails. Corollary 10.1 explains the guarantees when $d<\beta-1$.
+
+```python
+from packet_bounds import bounds, verify
+from cyclic import verify_grids
+t = 2**1200 + 1
+a = 4*t + 1
+beta = a - 2
+b = 2*beta*a + 2*t
+W, H = (500*a**4 + t)*b, beta*b + (2*beta + 1)*a
+n, p = bounds(W, H, a, b)
+assert n == p.count and p.packets.whole == t
+assert n == (W*H - b*t)//(a*b)
+assert verify(W, H, a, b, n, p)
+assert not verify(W, H, a, b, n+1, p)
+g = p.grid_at(p.moves, 0, 0)
+assert verify_grids(W, H, a, b, 1, [g])
+```
+
+The `Plan` verifier recomputes the parameters, count and width, with both grid enumeration and individual grid lookup disabled in the regression test. The lookup above then reads a single end grid. A tile can be addressed by two more indices inside the grid. Section 10 bounds the certificate size by a linear function of input bit length. Separate direct grid lists are checked with [verify_grids](cyclic.py). The counted grids keep the original axis order in gcd-normalized units.
+
+The [optional audit](audit_packets.py) enumerates 6,467 short-list problems and 12,934 fixed-size comparisons, and reconstructs 146,026 and 21,507 intervals from actual packings. It tests both arc directions against direct enumeration on 69,264 inputs and sweeps 3,000 four-grid and 3,000 width-divisible examples, including transposed scaled copies. It also checks 16,337 bounds and 182 materialized schedules with 114,876 grid boxes. These finite checks supplement the proofs. [Lean scope](lean/README.md#matched-intervals) records the two results formalized through the original real-coordinate predicate.
 
 ## Sample order
 
@@ -755,6 +814,8 @@ For a prefix-distance test the proposed lag is an integer parameter. The dispatc
 
 ## Formal boundary and independent review
 
+Six independent automated reviews covered the matched-interval work in stages. They checked the projection and ordering, the search over costs, the geometry, the dispatchers and the two families in Section 8. A reviewer observed that the rank matching crosses no clean ordinary column. This strengthened Proposition 8.5. Another checked the need for a third grid on $48\times26$. The tests now reject missing or additional certificate fields and invalid intersections of groups. We replayed the two strict group thresholds on both sides, the two maximizing signs in a tie and the original dimensions after scaling. The first arc review used an independent compaction routine. A subsequent review loaded the shipped dependency and compared it with 2,605,215 explicit semigroup maxima.
+
 [Build instructions and theorem dependencies](lean/README.md) use Lean 4.19.0 and the pinned Mathlib revision. [`Acceptance.check_array`](lean/Acceptance.lean) spells out the real-coordinate inequalities. [`Acceptance.original_array`](lean/Normalize.lean) proves the equivalent statement on the original dimensions, with the arithmetic promises after scaling. [`Acceptance.original_tight`](lean/TightArray.lean) now includes both waste promises, with each modulus independently allowed to use the small-waste condition or bar equality. [`Lines.bar_lower`](lean/BarBound.lean) proves the lower bound directly from a real-coordinate packing and the area equation. The equality case uses an entire product of projected vacancy classes, including at ties. Both sides quantify orientations. The arithmetical side uses eight natural numbers. The paper reduces the search to two signed cases using coprimality and modular inverses. [A separate Lean proof](lean/FullGrid.lean) gives the upper bound $wh$ and the necessary and sufficient arithmetic test for $wh$ with the original dimensions, ordered sides $a<b$ and $w,h>0$. It uses sampled lines for necessity and a balanced word for construction. [AxisChange](lean/AxisChange.lean) checks the two-axis implication from inclusion of profiles, the equivalence from equality, and the exact one-band height substitution with the orientation function fixed. [FixedSide](lean/FixedSide.lean) proves the equivalence with a bounded grid family when the normalized shorter side is fixed. This includes the required quantifier order on the original input and both implications. The cyclic parameter search, algorithmic complexity, the remaining strip proofs, the finite-list algorithm, eventual period and explicit template bound are outside Lean. The checked dependency reports use only `propext`, `Classical.choice` and `Quot.sound`.
 
 The suite with the variable long side additions passed 191 tests. Four independent automated reviews examined the proof and implementation. The reviews requested a direct treatment when neither orientation fits, a clearer distinction between optional and necessary shortening, and confirmation of the earlier width polynomial's constant $E=16a^2$ in [Section 13](pallet.tex). The code review found that a large search bound was computed before the size check. The corrected version tests the height first, caps powers during evaluation and rejects a missing filling sum as soon as the reference count forces a full column. [Regression tests](test_mixed_strip.py) cover each branch. Further [tests](test_distant.py) check that removing a period cannot turn an attainable upper count into an apparent one-tile loss. The [signed tests](test_signed_bands.py) replay 1,128 nine-grid instances. The [equivalence tests](test_equality.py) include both signs, ties, and a smaller problem where the changed ordering invalidates the next promise. The [Lean proofs](lean/README.md#variable-long-side) cover the signed change of dimensions, a necessary inequality and specified exact decisions. Neither automated review nor finite replay establishes the general algorithms.
@@ -797,15 +858,15 @@ Three independent automated readings checked the movement criterion and geometry
 
 ## Contributions and review
 
-Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. This allocation of work applies to all eleven papers in this directory. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
+Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. This allocation of work applies to all twelve papers in this directory. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
 
 ## Rebuild the papers
 
-Each [sample-order](sample-order-arxiv.tar.gz), [band-movement](band-moves-arxiv.tar.gz), [interval-selection](intervals-arxiv.tar.gz), [sampled-word](wall-words-arxiv.tar.gz), [circle-cover](turns-arxiv.tar.gz), [short-strip](four-heights-arxiv.tar.gz), [long-strip](long-strips-arxiv.tar.gz), [variable-long-side](bar-equality-arxiv.tar.gz), [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
+Each [matched-intervals](matched-intervals-arxiv.tar.gz), [sample-order](sample-order-arxiv.tar.gz), [band-movement](band-moves-arxiv.tar.gz), [interval-selection](intervals-arxiv.tar.gz), [sampled-word](wall-words-arxiv.tar.gz), [circle-cover](turns-arxiv.tar.gz), [short-strip](four-heights-arxiv.tar.gz), [long-strip](long-strips-arxiv.tar.gz), [variable-long-side](bar-equality-arxiv.tar.gz), [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
 
 ```sh
 set -e
-for paper in sample-order band-moves intervals wall-words turns four-heights long-strips bar-equality short-three fixed-side pallet
+for paper in matched-intervals sample-order band-moves intervals wall-words turns four-heights long-strips bar-equality short-three fixed-side pallet
 do
   out=$(mktemp -d)
   tar -xzf "$paper-arxiv.tar.gz" -C "$out"
@@ -820,4 +881,4 @@ do
 done
 ```
 
-All eleven distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.
+All twelve distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.

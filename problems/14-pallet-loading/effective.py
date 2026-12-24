@@ -10,6 +10,7 @@ from distant import _compact
 from equality import decide as at_equality
 from grid_kernel import best_k
 from mixed_strip import Budget, SearchLimit
+from packet_bounds import bounds as packet_bounds, edge_grids, four_grids, level_grids
 from pass_bounds import optimum_plan as pass_plan, upper as pass_upper
 from period import reduce_width
 from phase_bounds import eight_grids, optimum_plan, upper as phase_upper
@@ -99,6 +100,14 @@ def decide(A, B, u, v, n, *, exhaustive=False):
     plan = pass_plan(A, B, u, v)
     if plan is not None:
         return n <= plan.count
+    gs = four_grids(A, B, u, v) or level_grids(A, B, u, v) or edge_grids(A, B, u, v)
+    if gs is not None:
+        return n <= sum(g.rows*g.columns for g in gs)
+    ub, plan = packet_bounds(A, B, u, v)
+    if ub is not None and n > ub:
+        return False
+    if plan is not None and n <= plan.count:
+        return True
     budget = Budget(None, None) if exhaustive else Budget()
     if loss == bar_bound(W, H, b):
         return at_equality(W, H, a, b, n, budget)

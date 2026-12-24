@@ -170,6 +170,16 @@ The extra height range in Section 5, the general parallel construction of Sectio
 
 Both files compile with warnings treated as errors. Their axiom reports list only `propext`, `Classical.choice` and `Quot.sound`. The two-band timetable and count formula, the hull and integer programming algorithms, implementation checks and running times are outside these Lean results.
 
+## Matched intervals
+
+Two exact results in the [matched intervals paper](../matched-intervals.pdf) reach `RealPacks` in both directions. The arguments start with unrestricted real coordinates in either orientation. Lower bounds use the same rectangle and disjointness predicates as the upper bounds.
+
+* [OneSample.lean](OneSample.lean) proves Theorem 1.1. `PalletLoading.OneSample.complete` covers both values of the extra tile indicator, including the third grid when the inverse is the number of bands. `complete_original` lifts the result through division by a common factor of the two tile sides and floors the wall lengths. The parameters supply the arithmetic equalities displayed in the theorem. `example32`, `example48` and `example1139` prove the optima 26, 31 and 328.
+* [FourArms.lean](FourArms.lean) proves Theorem 8.3 for $h=2$, $z=3$, $\lambda=4$, $g=t=k=1$, all $d\ge1$ and $j\ge0$. With $b=11d+4$, $H=6b+7$ and $W=(8+11j)b-2$, `PalletLoading.FourArms.sharp` gives $48d+20+jH$ for $11\times b$ tiles. `original` includes scaling and `example118` specializes to $118\times97$.
+* [PacketProjection.lean](PacketProjection.lean) checks arithmetic of the projection and its bound on increments. [PacketOrder.lean](PacketOrder.lean) proves the obstruction for nine starts. [PacketProfile.lean](PacketProfile.lean) and [PacketBridge.lean](PacketBridge.lean) connect the column counts and residue restrictions to that obstruction. `PacketBridge.exclude` is used to exclude the next count in the family.
+
+Run `lake build OneSample FourArms` or the full build above. The printed axiom checks on the two end results contain only `propext`, `Classical.choice` and `Quot.sound`. The proof of the general matching and order tests, the parameter search, Corollary 8.4, the full range of Theorem 8.3 and the bit costs remain on paper. The Lean proofs do not check Python or JavaScript execution.
+
 ## Sample order
 
 [OrderedColumns.lean](OrderedColumns.lean) proves Theorem 1.2 of the [sample order paper](../sample-order.pdf) from arbitrary real placements in either orientation. In §2 the paper uses $d\ge3$. In the file, $d$ starts at zero and the tile sides are 9 and $b=9d+31$. The walls are $W=(5+9j)b+1$ and $H=8b+24$.

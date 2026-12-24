@@ -1,0 +1,1765 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Projected columns and matched intervals in pallet loading},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\res}[2]{\langle #1\rangle_{#2}}
+\newcommand{\opt}{\operatorname{Opt}}
+\newcommand{\ind}[1]{[\,#1\,]}
+\setlength{\emergencystretch}{1.6em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title[Matched intervals in pallet loading]{Projected columns and\\ matched intervals in pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 90C10}
+\keywords{Pallet loading, orthogonal packing, interval matching, succinct certificates}
+\date{}
+\begin{document}
+\begin{abstract}
+We give polynomial bit-time tests for several classes of packings of
+congruent rectangles, allowing quarter turns. Let the reduced tile
+lengths be \(a<b\). In the principal class the height has the form
+\(\beta b+(\lfloor b/a\rfloor+k)a\), where \(2\le\beta<a\),
+\(b\ge(\beta-1)a\) and \(1\le k\le\lfloor b/a\rfloor\).
+We treat all sufficiently large widths if
+\(12k\tau\ge a\beta\), with \(\tau\) the least positive residue
+of \(zb\) modulo \(a\) for \(1\le z<\beta\). A finer test
+uses the actual width. Even with no full column sample, an
+integer projection produces a list of auxiliary intervals.
+Matching their endpoints to those of the vertical tiles gives
+a necessary condition. With at most two partially converted groups,
+this condition suffices at large widths. We optimize
+over a potentially exponential number of whole groups and
+give direct access to the resulting grids. Without a width
+threshold we also prove exact formulas using at most four grids.
+Counting arcs of starting residues gives an obstruction invisible
+to the matching alone, even with an unbounded number of groups.
+The unrestricted complexity question remains open.
+\end{abstract}
+\maketitle
+
+\section{Results}
+
+Problem 55 of the Open Problems Project \cite{TOPP} asks for
+the complexity of deciding whether \(n\) identical rectangles
+of sides \(u,v\) fit in a rectangle of sides \(A,B\). The sides
+must be parallel to the axes, each tile may be rotated by a
+quarter turn, and interiors must be disjoint. The five inputs
+are positive integers in binary. In particular a list with one
+entry per tile need not have polynomial length. Membership in
+\(\mathsf{NP}\) remains open \cite{Marenco}.
+
+Write \(\mathcal L\) for the input length. Divide the lengths by
+\(\gcd(u,v)\) and floor the resulting pallet lengths. This
+does not change the answer. In a scaled packing one can floor
+all lower coordinates, since every separating inequality has
+integral offset. The converse follows by scaling back. Write
+\(a\le b\) for the coprime tile lengths. Use half-open
+rectangles with integral coordinates and index cells from zero.
+
+One can also shorten each pallet side to the largest nonnegative
+combination of \(a,b\) no greater than that side. Indeed, choose
+one separating inequality for every pair. On each axis form the
+acyclic graph with edges from the earlier tile to the later one
+for inequalities on that axis. The weight of an edge is the
+length of its earlier tile on that axis. Use as each lower
+coordinate the maximum weight of a path ending at that tile,
+allowing the empty path. This satisfies the chosen inequalities
+and increases no coordinate. Every far edge now has coordinate
+in the required semigroup. The two maximizations take polynomial
+bit time by fixed-dimensional integer programming \cite{Lenstra}.
+
+Call the resulting sides \(W,H\) in either order, and write
+\(\opt(W,H)\) for the maximum count. We use
+\(\res{x}{m}\) for the least nonnegative residue. Put
+\[
+ b=da+\lambda,\qquad 0<\lambda<a,\qquad
+ \kappa=a-\lambda,\qquad r=\res Wa .
+\]
+Call a tile of width \(b\) horizontal and one of width \(a\)
+vertical. Waste is the number of unoccupied cells.
+
+\begin{theorem}\label{wall}
+Let \(5\le a<b,\ z=\res{b^{-1}}a\) and \(2\le z\le a-2\).
+Suppose
+\[
+ H=(d+1)a+\beta b,\quad 2\le\beta<a,\quad
+ W=qb=ma+r,\qquad \beta r=a+1.
+\]
+Then
+\[
+          \opt(W,H)=q(d+1)+m\beta+\ind{z=\beta}.
+\]
+At most three rectangular grids suffice.
+\end{theorem}
+
+For example, with \(a=14,\ b=67,\ W=1139,\ H=271\) the
+optimum is \(328\). Two grids give \(17\cdot5+81\cdot3\)
+tiles. The next count would leave only \(67\) empty cells.
+Section~\ref{one} explains why their distribution is impossible.
+All lengths and both ratios \(W/b,H/b\) can grow exponentially
+in \(\mathcal L\). Take
+\[
+ \beta=2t+1,\quad r=2t,\quad a=\beta r-1,\quad
+ b=ta+(a+1)/2,\quad q=2r,\qquad t\ge1.
+\]
+Here \(z=2\), and \(t=1\) gives the optimum \(26\) for
+\(5\times8\) tiles on a \(32\times34\) board.
+The third grid in the theorem can be essential. For the same tiles
+on \(48\times26\), the formula gives \(31\) tiles.
+Two disjoint grids must be separated along at least one axis.
+Putting \(g(x,y)=\max\{\fl{x/5}\fl{y/8},\fl{x/8}\fl{y/5}\}\),
+the two finite maxima
+\[
+ \max_{0\le i\le48}(g(i,26)+g(48-i,26)),\qquad
+ \max_{0\le j\le26}(g(48,j)+g(48,26-j))
+\]
+are both \(30\), by substitution at integer cuts.
+An integer cut suffices since each grid has integral extent.
+
+The main result concerns the regime
+\begin{equation}\label{setup}
+\begin{gathered}
+4\le a<b,\quad 2\le\beta<a,\quad d\ge\beta-1,\quad
+H=U+\beta b,\qquad U=\alpha a,\\
+\alpha=d+k,\quad 1\le k\le d,\qquad
+F_0=U-b=ka-\lambda,\quad 0<F_0<b .
+\end{gathered}
+\end{equation}
+Here \(\alpha<b\), and \(\beta\) is the residue of \(Hb^{-1}\)
+modulo \(a\). The representation is unique. Put
+\[
+ \nu_z=\res{zb}a,\quad
+ \tau=\min_{1\le z<\beta}\nu_z,\quad
+ v_0=\min(k,a\beta),\quad J=(8\beta+4)ab.
+\]
+For \(W\ge b\) put \(m=\fl{W/a}\). Use the following two
+signs, with the two values of \(D\) adding to \(b\).
+\begin{equation}\label{table}
+\begin{array}{c|ccccc}
+ & Q & D & F & \Delta & D_+\\ \hline
+ + & \fl{W/b} & W-Qb & F_0 & D & D\\
+ - & \fl{W/b}+1 & Qb-W & b-F_0 & -2D & 0
+\end{array}
+\end{equation}
+For each row compute
+\begin{equation}\label{row}
+ e=\res{\beta r+\Delta}a,\qquad
+ c=\frac{\beta r+\Delta-e}{a},\qquad
+ N=Q\alpha+m\beta+c.
+\end{equation}
+Let \(N_0\) be the larger count and choose a maximizing row.
+
+\begin{theorem}\label{main}
+Assume \eqref{setup} and \(W\ge(4v_0+4)J\).
+Then \(\opt(W,H)\) is \(N_0\) or \(N_0-1\).
+There is a polynomial bit-time algorithm determining which
+in each of the following cases.
+\begin{enumerate}
+\item The counts tie, \(e\ge\min(\lambda,\kappa)\), or
+\((a-r)c\le k(D_++e)\).
+\item \(e<3\tau\), or \(D=0\) and \(e=3\tau\).
+\end{enumerate}
+In particular all remainders are covered if
+\begin{equation}\label{easy}
+       3\tau\ge\min(\lambda,\kappa)
+       \qquad\text{or}\qquad 12k\tau\ge a\beta .
+\end{equation}
+On these domains an optimum has an \(O(\mathcal L)\)-bit
+certificate with polynomial bit-time verification and access
+to each individual grid. A rejection of \(N_0\) by the necessary
+tests also applies at widths \(W\ge b\) below the construction
+threshold.
+\end{theorem}
+
+A grid is a rectangular array of equally oriented tiles. A
+packing for a larger count certifies all smaller counts by
+deletion. The first theorem needs only a list of grids.
+The second uses arithmetic instructions, whose verification
+does not visit the individual grids.
+
+The width-period reduction \cite{Period} leaves a finite
+problem with a bound depending on the numerical height.
+The group exchanges of \cite[Section~21]{Uniform} give
+an exact theorem in \eqref{setup} when \(\beta\lambda<a\)
+and \(b\ge2\beta a\).
+When \(\beta\lambda\ge a\), a small positive waste can allow
+several vertical tiles to disappear from a column at very low
+cost. A sample with no vacancies, the starting point of the
+earlier walk argument, need not exist. The tests for equality
+in \cite{Band,Order} concern unrounded products. The present
+argument also treats positive rounding errors. Our projection
+retains information about the order of the columns and reduces
+the geometric question to a matching with signed distances.
+The proof for two proper groups realizes them at opposite
+walls. The four-grid family of Theorem~\ref{four} shows what
+can go wrong with three groups, and with an unbounded number
+of them.
+
+\section{One sample of extra waste}\label{one}
+
+\begin{proof}[Proof of Theorem~\ref{wall}]
+Use \(q\) horizontal tiles in each of \(d+1\) rows of height
+\(a\), and \(m\) vertical tiles in each of \(\beta\) bands of
+height \(b\). This leaves \(r\beta b=(a+1)b\) cells. At most
+one more tile fits. If \(z=\beta\), then \(r=\lambda\).
+On the part of height \(\beta b\), use a column of
+\(\fl{\beta b/a}\) horizontal tiles at the left and fill
+the remaining width \(W-b\) with vertical tiles. This leaves
+just \(b\) cells since \(\nu_\beta=1\).
+
+Suppose \(z\ne\beta\) and the larger count is attained.
+Let \(B_x,V_x,t_x\) be the numbers of horizontal tiles,
+vertical tiles and empty cells in column \(x\). Thus
+\[
+      aB_x+bV_x+t_x=H=(\beta+1)b+\kappa .
+\]
+We have \(V_x\le\beta+1\). If \(t_x\le1\), then
+\begin{equation}\label{onecell}
+ V_x+zt_x=\beta,\qquad
+ B_x=d+1+Lt_x,\qquad L=(zb-1)/a>d+1.
+\end{equation}
+Indeed the first identity holds modulo \(a\), and its left side
+is nonnegative and strictly less than \(\beta+a\).
+For the strict inequality use \(zb-1\ge2b-1>b+\kappa\).
+
+First suppose every column has at most one empty cell.
+There are exactly \(b\) columns with a vacancy. They form a
+single run. To see this, let \(s\) be the first. A horizontal
+tile in column \(x\) reaches column \(x+1\) or starts at
+\(x+1-b\). Thus \(B_x\le B_{x+1}+B_{x+1-b}\), taking zero
+outside the board. If \(s\le x<s+b-1\) and \(t_x=1\),
+then \(B_{x+1-b}\le d+1\). By \eqref{onecell} we must have
+\(t_{x+1}=1\). This proves the run assertion.
+
+At a column record how many of its vertical tiles have left
+coordinate zero modulo \(a\). At column zero all vertical
+tiles are recorded. From column \(x-1\) to \(x\) only the
+population with starting residue \(x\bmod a\) can change.
+Thus the recorded population decreases by at most \(z\) in
+total, counting also a possible deficit at column zero.
+Indeed \(V_x\) has only the one run of deficit \(z\).
+By \eqref{onecell}, \(z\le\beta\), hence \(z<\beta\).
+Some recorded tile must reach the right wall. This contradicts
+\(r>0\).
+
+It remains to consider a column with at least two empty cells.
+A \emph{sample} is the set of columns of one residue modulo
+\(b\). Each sample has \(q\) columns and meets each horizontal
+tile once. Its total waste is therefore constant modulo \(b\).
+Since the grand total is \(b\), a sample is full, and all
+vacancies occur in a single sample of residue \(i\).
+The full sample fixes the number of horizontal tiles at
+\(q(d+1)\) by \eqref{onecell}. There are \(m\beta+1\)
+vertical tiles.
+
+Each of the two residues \(r,r+1\) modulo \(a\) has \(m\)
+columns and meets each vertical tile once. Thus each has a
+column with \(V_x=\beta+1\), where \(B_x=0\) and
+\(t_x=\kappa>0\). Such columns satisfy \(x\equiv i\bmod b\).
+At any one of them let \(T_x\) be the total waste up to and
+including \(x\). Count horizontal tiles starting at or before
+\(x\). Each is met once on the columns of residue \(i\) through
+\(x\), and once on those of residue \(i-1\bmod b\) through
+\(x\), since no horizontal tile crosses column \(x\).
+The first list has one more column when \(i=0\) and the same
+size otherwise. Subtracting the two height sums gives
+\[
+                T_x\equiv H\ind{i=0}\pmod b .
+\]
+Two such columns would give strictly increasing values in
+\([1,b]\) with the same residue. This is impossible.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.0110cm,y=0.0110cm,line join=round]
+\fill[black!7] (0,0) rectangle (1139,70);
+\fill[black!15] (0,70) rectangle (1134,271);
+\draw[thin] (0,0) rectangle (1139,271);
+\foreach \j in {1,...,16} {\draw[thin] (67*\j,0)--(67*\j,70);}
+\foreach \j in {1,...,5} {\draw[thin] (0,14*\j)--(1139,14*\j);}
+\foreach \j in {1,...,81} {\draw[thin] (14*\j,70)--(14*\j,271);}
+\foreach \j in {1,2} {\draw[thin] (0,70+67*\j)--(1134,70+67*\j);}
+\node[fill=white,inner sep=3pt,font=\small] at (565,170) {\(81\times3\)};
+\node[fill=white,inner sep=2pt,font=\small] at (565,35) {\(17\times5\)};
+\draw[<-] (1136,255)--(1099,310) node[anchor=east,font=\small] {width \(5\)};
+\end{tikzpicture}
+\caption{A packing of \(328\) tiles on \(1139\times271\).
+The strip of width \(5\) leaves \(1005\) cells.
+One more tile would require a different arrangement.}
+\label{fig:wall}
+\end{figure}
+
+\section{The two counts and the exceptional case}\label{counts}
+
+Return to \eqref{setup}. A column sample has \(Q\) occurrences
+except on \(D\) \emph{special} residues. Write \(\chi_i\)
+for their indicator. For the positive sign these are the
+residues below \(D\) and they have an extra occurrence.
+For the negative sign they are the last \(D\) residues and
+they have one fewer occurrence. All other residues are ordinary.
+For a packing let \(X\) be the total number of horizontal tiles,
+\(K\) the waste, and \(K_i\) the total waste in sample \(i\).
+Counting each horizontal tile once gives
+\begin{equation}\label{modsample}
+             K_i\equiv QU-aX+F\chi_i\pmod b .
+\end{equation}
+For \(\xi=\res{QU-aX}b\), the least representatives sum to
+\(DF+b\xi\) if \(\xi+F<b\), and to
+\((b-D)(b-F)+b(\xi+F-b)\) otherwise. Thus \(K\) is bounded
+below by the smaller product. These products are the two
+values of \(DF\). This is the residue bound at \(b\)
+(cf.~\cite{Barnes,Uniform}).
+
+A direct calculation in either row gives
+\[
+              WH-abN=DF+be.
+\]
+Thus \(N_0\) is the upper bound obtained by rounding the count
+down for the smaller product. In particular each row formula
+is meaningful even if its own product is the larger one.
+
+Call the following the shift test for a row.
+\begin{equation}\label{basic}
+                 (a-r)c\le k(D_++e).
+\end{equation}
+It holds when \(c\le0\) or \(c\ge\beta\), since in the
+latter case \((a-r)c\le ac-\beta r=\Delta-e\).
+It also holds if \(D\ge\beta a\). For the positive sign
+this follows at once for \(c<\beta\), and for the negative
+sign \(c\le0\). Under \eqref{setup} a tie has at least one passing row, since
+it requires \(c_{+}-c_{-}=\alpha\ge\beta\), whereas
+two failures require both corrections in \((0,\beta)\).
+Section~\ref{construction} will show that a passing row
+attains \(N\) at sufficient width, as does a row with
+\(e\ge\min(\lambda,\kappa)\).
+
+For the necessity argument assume henceforth that the
+maximizing row is unique, that \eqref{basic} fails and that
+\(e<\min(\lambda,\kappa)\). Then
+\begin{equation}\label{hard}
+ 0<c<\beta,\quad D<\beta a,\quad F_0+e<b,\quad D+F+e<b .
+\end{equation}
+The third inequality follows from \(k\le d\). For the last
+one use \(DF+be<(b-D)(b-F)\), since the other rounded
+count is strictly smaller. Suppose a packing attains \(N_0\).
+It follows from \eqref{modsample} and \eqref{hard} that there
+are nonnegative integers \(\mu,\delta_i\) with
+\begin{equation}\label{charges}
+           K_i=\mu+F\chi_i+b\delta_i,\qquad
+           \mu+\sum_i\delta_i=e .
+\end{equation}
+Call a sample clean if \(\delta_i=0\). There is a clean
+ordinary sample since \(b-D>e\).
+
+On a clean ordinary sample, each column has \(t_x\le\mu\).
+It cannot have \(V_x=\beta+1\), since this would cost at
+least \(\kappa\) cells. Thus \(z_x=\beta-V_x\) lies in
+\([0,\beta]\), and
+\begin{equation}\label{packet}
+               t_x=\nu_{z_x},\qquad \sum_x\nu_{z_x}=\mu ,
+\end{equation}
+where the sum is over this sample. We call each nonzero
+\(z_x\) a packet of size \(z_x\), proper if \(z_x<\beta\),
+whole if \(z_x=\beta\). A packet counts a deficit of vertical
+tiles at one occurrence. Sections~\ref{projection} and \ref{matching} explain why
+we can assign its units to distinct paths through a packing.
+
+\section{A monotone projection}\label{projection}
+
+Write \(i=\res xb,\ j=\fl{x/b}\) for a column \(x\).
+Let \(h(x),T(x)\) be the prefix sums of \(\beta-V_y,t_y\)
+on its sample through \(x\). Let \(P(x)\) count the horizontal
+tiles starting at or before \(x\). Summing the height identities
+along the sample gives
+\begin{equation}\label{prefix}
+          aP(x)=(j+1)U+bh(x)-T(x).
+\end{equation}
+Indeed a horizontal tile starting at or before \(x\) meets
+exactly one of these columns. On every clean ordinary sample
+\(h\) ends at the same integer \(Z\) given by
+\[
+                   aX=QU+bZ-\mu.
+\]
+
+Fix a clean ordinary residue \(i_0\) and put
+\[
+ T'(x)=T(x)+U\ind{i\ge i_0},\qquad
+ R(x)=bh(x)-T'(x)=aP(x)-(j+1+\ind{i\ge i_0})U .
+\]
+For the virtual columns \(-b\le x<0\), use \(h=T=P=0\).
+All \(R(x)\) are multiples of \(a\). At consecutive columns
+\(R\) can decrease only on arrival at the residue \(i_0\),
+and then by at most \(U\).
+
+For an integer \(s\ge0\), set \(p=\fl{s/b},\ u=\res sb\).
+Use the \(k\) disjoint intervals of integers
+\begin{equation}\label{windows}
+  [\,ja-\lambda,\ ja-\lambda+\mu\,],\qquad 1\le j\le k.
+\end{equation}
+All lie in \([0,b-1]\) by \eqref{hard}. Let \(\epsilon(u)\)
+indicate membership in their union. Define
+\begin{equation}\label{maps}
+   Y(s)=p-\epsilon(u),\qquad
+   \pi(s)=kp+\min\!\left(k,\fl{(u+\lambda)/a}\right),\qquad
+   G(x)=h(x)-Y(T'(x)).
+\end{equation}
+
+\begin{lemma}\label{monotone}
+The function \(G\) is nondecreasing in the physical column
+order. It is zero for \(x<0\) in its domain and equals \(Z\)
+at and beyond \(W-b\). At every column of every clean ordinary
+sample, \(G(x)=h(x)\).
+\end{lemma}
+\begin{proof}
+First regard \(G\) as a function of \(R\). Writing \(T'=pb+u\)
+gives
+\[
+ R=(h-p)b-u,\qquad G=\ce{R/b}+\epsilon(u),
+ \qquad u=b\ce{R/b}-R .
+\]
+This function is nondecreasing on multiples of \(a\). If the
+ceiling increases, a possible loss of one in \(\epsilon\)
+is harmless. With the ceiling fixed, \(u\) decreases by a
+multiple of \(a\). If it was in an interval in \eqref{windows}
+it remains in one, since subtracting \(a\) from any point in
+the first interval gives a negative integer by \(\mu<\lambda\).
+
+For \(0\le t\le\mu\) we have \(Y(t)=Y(U+t)=0\).
+In fact \(t\) is below the first interval, and \(U+t=b+F_0+t\)
+uses the last. This proves the claim on clean ordinary columns
+and the virtual ones. On reaching \(i_0\) the new value of
+\(R\) is \(bh-T-U\), with \(0\le T\le\mu\). Both this value and
+that value plus \(U\) give \(G=h\). Thus the possible decrease
+in \(R\) cannot decrease \(G\).
+
+All horizontal tiles have started by \(W-b\).
+At this column and subsequently, \(j+1+\ind{i\ge i_0}\)
+is \(Q\) or \(Q+1\), by the location of \(i_0\) in
+\eqref{table}. Consequently \(R=bZ-\mu\) or \(bZ-\mu-U\),
+both of which give \(Z\).
+\end{proof}
+
+Insert \(G(x)-G(x-1)\) auxiliary intervals \([x,x+b)\)
+at each \(0\le x<W\). These are intervals on the width axis,
+without specified heights. They lie on the board and there
+are \(Z\) of them. Include also the width intervals of all
+vertical tiles. Write \(\beta+f_x\) for the multiplicity of
+this combined list at column \(x\).
+
+\begin{lemma}\label{payment}
+The signed excess and the positive excess satisfy
+\begin{equation}\label{budget}
+ \sum_x f_x=\Delta-e+\mu,\qquad
+ \sum_x(f_x)_+\le k(D_++e-\mu),
+ \quad \text{where } t_+=\max(t,0).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The auxiliary multiplicity at \(x\) is \(G(x)-G(x-b)\).
+By the definition of \(h\),
+\[
+               f_x=Y(T'(x-b))-Y(T'(x)).
+\]
+For \(s\le s'\) we have
+\begin{equation}\label{charge}
+        (Y(s)-Y(s'))_+\le\pi(s')-\pi(s).
+\end{equation}
+Indeed \(\pi\) is nondecreasing. There is no drop of \(Y\)
+between different quotients by \(b\). Within one quotient
+a drop requires entry into an interval of \eqref{windows}
+from outside the union, so \(\pi\) increases by at least one.
+
+To telescope on each sample, the following values suffice,
+with \(0\le t\le\mu\) and any integer \(p\) for which
+the displayed argument is nonnegative.
+\[
+\begin{array}{c|cc}
+ s&Y(s)&\pi(s)\\ \hline
+ pb+t & p & kp\\
+ (p+1)b+F_0+t & p & k(p+2)
+\end{array}
+\]
+For residues below \(i_0\), \(T'\) starts at zero. Ordinary
+samples end at \(b\delta_i+\mu\). Special samples here
+are positive and end at \(b\delta_i+F_0+\mu\).
+For residues at or above \(i_0\), the start is \(U\).
+Ordinary samples end at \(U+b\delta_i+\mu\). Special samples
+here are negative and end at \(b(2+\delta_i)+\mu\).
+Thus \(Y\) starts at zero and ends at
+\(\delta_i-\chi_i\) for the positive sign and
+\(\delta_i+2\chi_i\) for the negative sign.
+The increase in \(\pi\) is \(k\delta_i\) plus \(k\) only
+on special samples of the positive sign. Summing proves
+\eqref{budget} by \eqref{charges}.
+\end{proof}
+
+\section{Matching intervals}\label{matching}
+
+\begin{theorem}\label{paths}
+If \(N_0\) tiles fit in the exceptional case of Section~\ref{counts},
+there is a clean ordinary sample with the following property.
+One can assign each packet of size \(z\) in \eqref{packet} to
+\(z\) distinct members of \(\{1,\ldots,\beta\}\). Let \(l_j\)
+be the number of packets assigned to member \(j\). Put
+\[
+ r_j=\res{r-l_j b}a,\qquad
+ S=\Delta-e+\mu,\qquad P_*=k(D_++e-\mu).
+\]
+Then some integers \(d_j\) satisfy
+\begin{equation}\label{signed}
+ d_j\equiv-r_j\pmod a,\qquad
+ \sum_jd_j=S,\qquad \sum_j(d_j)_+\le P_* .
+\end{equation}
+The same matching works for every clean ordinary sample.
+\end{theorem}
+
+\begin{proof}
+Orient all intervals of Lemma~\ref{payment} to the right.
+Make two lists, retaining multiplicities. The first contains
+all right ends and \(\beta\) sources at zero. The second
+contains all left ends and \(\beta\) sinks at \(W\).
+Order each list by coordinate, pair by rank, and direct the
+matching edges from the first list to the second.
+This gives \(\beta\) source-to-sink paths and possibly cycles.
+Identical coordinates still represent distinct entries.
+
+At a cut through the interior of column \(x\), the second
+list has \(f_x\) more entries on the left than the first,
+since every interval crossing the cut adds one and the
+sources subtract \(\beta\). Rank matching therefore gives
+exactly \((f_x)_+\) matching edges crossing backwards.
+The total length of all backwards edges is at most \(P_*\).
+At a clean ordinary column the two values of \(Y\) in
+the proof of Lemma~\ref{payment} both vanish, including
+at a virtual predecessor. Thus \(f_x=0\) there. Both lists
+have equal prefix counts at that cut, so no matching edge
+crosses in either direction.
+
+On every clean ordinary sample the auxiliary
+multiplicity is \(h(x)-h(x-b)=z_x\), by Lemma~\ref{monotone}.
+Every auxiliary interval meets this sample exactly once.
+At any of its columns no path can cross twice to the right
+and no cycle can cross at all, as a backwards crossing would
+then be needed. This gives the required assignment to paths.
+Cycles contain only intervals of length \(a\).
+
+For each path take the sum of its interval lengths minus \(W\).
+Add all cycle interval lengths to the first such difference.
+The resulting \(d_j\) have the required residues. They sum to
+the total interval length minus \(\beta W\), namely \(\sum_xf_x\).
+Their positive parts sum to at most the total backwards length,
+by displacement along each path and cycle. Apply
+Lemma~\ref{payment}.
+\end{proof}
+
+\begin{lemma}\label{price}
+For residues \(r_j\in[0,a)\) and target \(S\), set
+\[
+ C=\frac{\sum_jr_j+S}{a}.
+\]
+If \(C\) is integral, the minimum positive sum for the first
+two conditions of \eqref{signed} is
+\begin{equation}\label{support}
+ A=\max_{v\in\{0,a,r_1,\ldots,r_\beta\}}
+      \left((a-v)C-\sum_j(r_j-v)_+\right).
+\end{equation}
+Otherwise there is no assignment.
+\end{lemma}
+\begin{proof}
+Write \(d_j=ac_j-r_j\). For \(0\le v\le a\),
+\((d_j)_+\ge(a-v)c_j-(r_j-v)_+\).
+For \(0<C<\beta\) choose \(c_j=1\) for the \(C\) largest
+residues and zero elsewhere. Equality holds in the sum at the
+smallest chosen residue. For \(C\le0\) assign all the debt to
+the first member, obtaining zero, the term at \(a\).
+For \(C\ge\beta\) give one to each and the excess to the
+first. This gives \(S\), the term at zero.
+\end{proof}
+
+The empty list gives \eqref{basic}, because
+\(S\le P_*\) and \(C=c\). A list of packets has
+\(\mu\equiv b\sum l_j\bmod a\), so integrality of \(C\)
+is automatic.
+
+\section{Building the packing}\label{construction}
+
+We show how to use \eqref{signed} without knowing any of the
+original tile coordinates. Suppose \(W\ge(4v_0+4)J\).
+The basic geometric operation is the group exchange
+of \cite[Section~21]{Uniform}. We give the details needed for
+the more general boundary conditions here.
+
+\subsection{The two ends}
+
+Use \(\alpha\) horizontal rows of height \(a\) and \(\beta\)
+vertical bands of height \(b\), in that order from the bottom.
+Allow \(t\) whole packets and at most two proper packets of
+sizes \(z,w\). Zero denotes an absent packet. Their possible
+incidences on the paths of Theorem~\ref{paths} are determined,
+up to permutation, by the overlap \(h\) of the two sets.
+The constraints and multiplicities are
+\begin{equation}\label{incidence}
+\begin{gathered}
+ \max(0,z+w-\beta)\le h\le\min(z,w),\\
+ (\#\{j:l_j=t+i\})_{i=0}^2=
+       (\beta-z-w+h,\ z+w-2h,\ h).
+\end{gathered}
+\end{equation}
+Put \(\mu=t\nu_\beta+\nu_z+\nu_w\le e\).
+On the left, replace the first \(tb\) units of all vertical
+bands by \(t\) columns of horizontal tiles, each column with
+\(\fl{\beta b/a}\) tiles. In the next \(b\) units of the first
+\(z\) bands use another such column, of \(\fl{zb/a}\) tiles.
+On the right use the last \(b\) units of bands numbered
+\(z-h,\ldots,z-h+w-1\), numbering from zero, in the same
+way. The two sets intersect in \(h\) bands.
+The waste within these end regions is \(b\mu\).
+If \(L_j,R_j\) count the left and right columns replacing
+band \(j\), then \(l_j=L_j+R_j\).
+
+We also allow a third case. Use no whole packets and three
+proper packets of the same size \(z\), the first two on
+identical sets of bands. Put two successive columns on the
+left of those bands and one column on the right of a set of
+the same size. The multiplicities of \(0,1,2,3\) for \(l_j\)
+are now \(\beta-2z+h,z-h,z-h,h\).
+With \(\mu=3\nu_z\le e\) all formulas for \(L_j,R_j\)
+and the waste continue to hold.
+
+\subsection{Scheduling the shifts}
+
+The phase of a row or band is the horizontal coordinate of
+a cut between tiles, modulo its tile width. The rows start
+in phase zero. Band \(j\) starts at \(L_j b\) and must
+finish at \(W-R_j b\). A move shifts a consecutive group
+of \(s\) rows in a common phase by \(\delta\), with
+\[
+  |\delta|\le b,\qquad s\ge d+1\ \ (\delta>0),
+  \qquad s\le d\ \ (\delta<0).
+\]
+Divide \(\delta\) into portions of the same sign, one for each
+vertical band. A band receiving portion \(v\) changes its phase
+by \(-v\).
+
+To realize one portion, exchange the adjacent group and band.
+For a suitable \(x\), their old ends and new starts are
+\[
+\begin{array}{c|cc}
+ &\text{old end}&\text{new start}\\ \hline
+ \text{group}&x+(-v)_+&x+v_+\\
+ \text{band} &x+v_+&x+(-v)_+
+\end{array}
+\]
+and the order is reversed. The intermediate strip of width
+\(|v|\) has two bands for \(v>0\), or two groups for \(v<0\),
+at opposite ends of the combined height. They fit by the
+condition on \(s\). Coprimality allows the two old phases to
+be prescribed in any \(ab\) consecutive choices of \(x\).
+A zero exchange requires only a common cut.
+
+All moves below have a prefix of rows in one phase and a
+suffix in phase zero outside the selected group. Empty parts
+are allowed. Pass the suffix up through all bands at zero shift,
+then the selected group upwards with the assigned portions.
+Return both, in reverse order, at zero shift. Reserve a frame
+of length \(J\) per move, starting the first frame at \(ab\).
+Inside a frame starting at \(s_0\), the four passes receive
+\(4\beta\) successive intervals of width \(2ab\) starting at
+\(s_0+2ab\), in order of execution. Choose \(x\) in the
+first \(ab\) positions of its interval. At a frame boundary
+use the prescribed phase representative starting at that
+boundary for each run separately. The margins suffice for
+each end and start above. The first runs extend back to the
+left edges specified earlier, as \(L_jb\le ab\).
+Reserve at least one final frame of slack for reaching the
+right edges. This also covers right packets of width \(b\).
+
+For \(1\le v\le k\) and \(0\le x\le b\) the following open
+sequence advances \(d+v\) rows by \(x\). At steps
+\(i=0,\ldots,v-1\) shift \(d+1\) rows starting at row \(i\)
+by \(x\). Except at the last step return the upper \(d\) of
+them by \(-x\). Thus the next group starts in phase zero.
+The sum of shifts is \(x\), the positive sum \(vx\).
+For a closed sequence additionally return the top \(v\) of
+the advanced rows and then the bottom \(d\), each by \(-x\).
+This restores every row, with total shift \(-x\) and unchanged
+positive sum. Both returns are legal since \(v\le k\le d\).
+
+Use \(v=v_0\) and begin with the closed sequence at \(x=e-\mu\).
+For the positive sign follow it with the open sequence at
+\(x=D\), leaving unused rows alone. For the negative sign
+instead shift all \(\alpha\) rows by \(-D\) in two groups of
+sizes \(d,k\), starting with the lower group. In total,
+\begin{equation}\label{supply}
+     \text{sum of shifts}=S,\qquad
+     \text{positive sum}=v_0(D_++e-\mu).
+\end{equation}
+The number of moves is \(4v_0\) or \(2v_0+3\), respectively.
+
+\begin{lemma}\label{realize}
+For any of the lists described in this section, if
+\eqref{signed} holds then the count \(N\) is attainable.
+\end{lemma}
+\begin{proof}
+Choose \(d_j\) by Lemma~\ref{price}. Even with truncation
+from \(k\) to \(v_0\) the positive sum in \eqref{supply}
+suffices. For \(0<C<\beta\) the minimum is less than
+\(a\beta\) and, if positive, the multiplier \(D_++e-\mu\)
+must be at least one. For other \(C\) use \(S\le D_++e-\mu\).
+
+Give band \(j\) portions of total \(d_j\). First assign its
+positive or negative requirement. The surplus of each sign
+is equal by \eqref{supply}. Send both surpluses to the first
+band. For each sign distribute by intersecting consecutive
+intervals of available amounts in move order with consecutive
+intervals of required amounts in band order. This realizes
+the stated divisions. The last band phases are correct by
+\eqref{signed}.
+
+Telescoping the lengths of the runs gives \(Q\) horizontal
+tiles per original row, also for unused rows in the positive
+case. Band \(j\) gives \((W-l_j b+d_j)/a\) vertical tiles.
+The end regions contain \((b\sum l_j-\mu)/a\) horizontal
+tiles. Adding the counts gives \(N\) by \eqref{row}.
+The number of frames and the end margins fit in the stated
+width.
+\end{proof}
+
+\begin{example}\label{overlap}
+For \(W=233731,\ H=503,\ a=8,\ b=83\), one has
+\(\beta=5,\ k=1,\ D=3,\ r=3,\ e=2\) in the positive row.
+The shift test asks for \(10\le5\). A single packet of size
+three still requires \(5\) positive units with only \(4\)
+available. Use two packets of size three with one common band.
+The five residues in band order are \(0,0,5,0,0\).
+Give the common band the three positive units and the others
+zero. This attains \(177058\).
+\end{example}
+
+\subsection{A full shift and the next lower count}
+
+For use with slack, suppose there are no packets, the positive
+sum is \(P\) and the signed sum \(S'\). A correction of
+\(c'\) to the \(m\beta\) vertical tiles is possible whenever
+\begin{equation}\label{slack}
+        ac'\le\beta r+S',\qquad (a-r)c'\le P.
+\end{equation}
+Indeed choose the band amounts \(ac_j-r\) as in
+Lemma~\ref{price} with \(\sum c_j=c'\). Their positive
+sum is at most \(P\) by \eqref{slack} and \(S'\le P\).
+Raise the total to \(S'\), first reducing debts and then
+adding to the first band. The positive sum stays within \(P\).
+Distribute the remaining cancelling amounts as before.
+Extending each band as far as possible gives at least
+\(m+c_j\) tiles on it.
+
+Now suppose \eqref{basic} fails, so \(0<c<\beta\).
+Omit the initial closed sequence, or perform it at zero,
+and make one preliminary move. For \(e\ge\lambda\) shift
+\(d\) rows by \(-b\), restoring their phase and adding \(d\)
+horizontal tiles. Use \(S'=\Delta-b\) and \(c'=c-d\le0\).
+The first inequality of \eqref{slack} has slack \(e-\lambda\).
+For \(e\ge\kappa\) one can instead shift \(d+1\) rows by
+\(b\), losing \(d+1\) horizontal tiles. Here
+\(S'=\Delta+b,\ c'=c+d+1\ge\beta\).
+The first slack is \(e-\kappa\), and
+\((a-r)c'\le ac'-\beta r\le S'\le P\).
+The remaining open sequence or two negative groups are
+unchanged. The extra frame fits as well.
+If \(e<\min(\lambda,\kappa)\), use \(e+a,c-1\)
+instead of \(e,c\) with the preliminary shift \(-b\).
+This attains \(N-1\). In particular \(N_0-1\) is always
+available at sufficient width, by deletion if necessary.
+
+\section{Searching over the packets}\label{search}
+
+Call \(\nu_z\) the price of a packet of size \(z\).
+In the exceptional case we test the following possibilities.
+Each test requires \eqref{signed}.
+\begin{enumerate}
+\item Any number of whole packets, of total price at most \(e\).
+\item Whole packets and one or two proper packets as in
+\eqref{incidence}, with total price at most \(M=\min(e,3\tau)\).
+\item If \(e\ge3\tau\), three copies of the proper packet with
+price \(\tau\), the first two on the same bands.
+\end{enumerate}
+The third test is a one-variable problem in the overlap \(h\).
+With fixed residues and multiplicities affine in the unknowns,
+all the constraints in Lemma~\ref{price} are affine after
+clearing the denominator \(a\). Zero multiplicities may be
+kept in the calculation. If \(e<3\tau\), Theorem~\ref{paths}
+ensures that the first two tests suffice.
+
+We prove that these searches take polynomial bit time. The
+issue is that the whole packet can be much cheaper than every
+proper one. In particular the range of its multiplicity cannot
+in general be scanned.
+
+\subsection{Residues and their convex hull}
+
+A residue constraint \(v=\res{jx+c}a\) has a linear description
+using an integer quotient. We can therefore find the minimum
+residue on an interval of integers, its location, and the
+first or last location meeting a prescribed residue interval,
+in polynomial bit time \cite{Lenstra}. Alternatively the number
+of residues in \([L,U]\subseteq[0,a-1]\) is the sum of
+\[
+         \fl{(jx+c-L)/a}-\fl{(jx+c-U-1)/a}
+\]
+over the interval. Such floor sums can be evaluated by
+Euclidean division. After taking out integer affine terms
+write the sum as \(\sum_{x=0}^{n-1}\fl{(p x+q)/m}\),
+\(0\le p,q<m\). For \(p>0\) transpose the count of pairs
+\((x,y)\) with \(1\le y\le(px+q)/m\).
+Equivalently, with \(pn+q=mh+s,\ 0\le s<m\), the new sum is
+\(\sum_{j=0}^{h-1}\fl{(m j+s)/p}\).
+Indeed for \(y=h-j\) the number of \(x\)'s is
+\(n-\ce{(my-q)/p}\). The zero-slope sum is zero.
+The moduli follow the Euclidean algorithm.
+
+\begin{lemma}\label{hull}
+A list of \(O(1+\log m)\) points containing all vertices of
+the convex hull of
+\[
+    (x,\fl{(px+q)/m}),\qquad 0\le x\le n,\quad x\in\mathbb Z,
+\]
+can be computed in polynomial bit time. The same holds for
+\((x,\res{px+q}m)\).
+\end{lemma}
+\begin{proof}
+The residue graph is an affine image of the floor graph.
+Follow the upper and lower hulls separately. Strip off affine
+terms as above. If \(2p>m\), use
+\[
+ \fl{(px+q)/m}=x-\fl{((m-p)x+m-1-q)/m}
+\]
+and interchange upper and lower. Thus \(p\le m/2\).
+Keep the two endpoints. If the graph is constant we are done.
+
+The ordinates are now \(0,\ldots,H'\) without skips. The
+left endpoint for height \(y\ge1\) is
+\(x_y=\ce{(my-q)/p}\). The other endpoint for height \(y-1\)
+is \(x_y-1\). Every further upper vertex comes from the
+left endpoints, since a supporting objective maximizing the
+ordinate plus a nonnegative multiple of the abscissa already
+has a maximizer at the last endpoint. The exposed left
+endpoints needed for the upper hull lie on the lower hull of
+\((y,x_y)\). Likewise the lower vertices use the upper hull
+of these points, followed by translation and interchange of
+coordinates. Writing \(y=1+j\) again gives a floor graph, now
+with modulus \(p\). Each side uses just one recursion with at
+most half the modulus, adding at most two endpoints per level.
+All graph sizes, coefficients and recovered coordinates have
+polynomial bit length.
+\end{proof}
+
+For whole packets alone let \(\nu=\nu_\beta\),
+\(0\le t\le\fl{e/\nu}\), and put
+\[
+ R=\res{r-tb}a,\qquad C_t=(\beta R+\Delta-e+t\nu)/a.
+\]
+By Lemma~\ref{price} the only possibly restrictive inequality
+is \((a-R)C_t\le k(D_++e-t\nu)\).
+Equivalently
+\begin{equation}\label{whole}
+  (a(k+1)-R)(C_t+k\beta)
+       \le k\bigl(D_++\Delta+a\beta(k+1)\bigr).
+\end{equation}
+Both factors are positive on the hull of \((t,R)\). For
+the second use \(c>0\), which gives \(C_t>-\beta\).
+The logarithm of the product is concave, so a minimum is at
+a hull vertex. Use Lemma~\ref{hull}.
+
+\subsection{When there are few whole packets}
+
+Suppose \(\tau\le2\nu\). For the second test \(t\le6\).
+For fixed \(t\) replace \(r,e\) by \(R,e-t\nu\) and use
+remaining price budget \(M-t\nu\). The possible signed totals
+and positive bounds are unchanged under this substitution
+when only the proper packets are still to be specified.
+One proper packet \(z\) can be tested by integer programming
+in two variables \(z,\fl{zb/a}\). Its two residues are fixed,
+its price and both multiplicities affine.
+
+For two proper packets, both prices are at least \(\tau\).
+If one is \(2\tau\), the other must be \(\tau\), fixing both
+sizes by modular inversion. Test their overlap directly.
+Otherwise both prices lie in \([\tau,2\tau)\). The next
+elementary fact also applies with a shorter price interval.
+
+\begin{lemma}\label{progression}
+The sizes in \([1,\beta-1]\) with prices in an interval of
+diameter less than \(\tau\) form an arithmetic progression,
+possibly empty. Along it the prices decrease arithmetically.
+\end{lemma}
+\begin{proof}
+For two such sizes \(x<y\) the price must decrease, since
+an increase gives a positive residue less than \(\tau\)
+at \(y-x\). Prices cannot tie. Suppose there are at least
+two sizes. Let \(p\) minimize the positive residue
+\(\eta=\res{-pb}a\) for \(1\le p<\beta\).
+Then \(\eta\le\nu_x-\nu_y<\tau\).
+If \(p>y-x\), the positive size \(p-(y-x)\) has residue
+\(\nu_x-\nu_y-\eta\) in \([0,\tau)\), impossible.
+Hence \(x+p\le y\) and \(\nu_{x+p}=\nu_x-\eta\), still
+in the interval. Apply this to each consecutive pair.
+\end{proof}
+
+Find the first and last sizes and the step by the residue
+calculations above. Write the sizes as \(z_0+p i\) for
+\(0\le i\le m_0\). For a fixed sum of the two indices,
+the total size and price are fixed. By \eqref{incidence}
+balancing the indices maximizes the permitted upper bound
+on the overlap and leaves the lower bound unchanged.
+Thus try indices \(i,i+\epsilon\), \(\epsilon=0,1\).
+For each choice of \(\epsilon\) the counts, price and
+overlap constraints are affine in \(i,h\). Apply
+Lemma~\ref{price} and two-variable integer programming.
+
+\subsection{When whole packets are cheap}
+
+Now suppose \(\tau>2\nu\) and write \(\beta b=af+\nu\).
+We have \(\gcd(f,\beta)=1\), since a common divisor greater
+than one would divide \(\nu\) as well and give a cheaper
+proper packet. Choose \(1\le z<\beta\) with \(fz\equiv1\bmod\beta\).
+Then \(\nu_z\le(a+z\nu)/\beta\), so
+\(\tau<a/\beta+\nu\) and \(\tau<2a/\beta\).
+Every eligible proper packet \(z\) now satisfies
+\[
+            0<(\beta\nu_z-z\nu)/a<6.
+\]
+This integer is congruent to \(fz\) modulo \(\beta\).
+Hence there are at most five candidates. Fix \(z,w\) among
+them, allowing an absent second packet, and set
+\[
+ \mu_0=\nu_z+\nu_w,\quad
+ 0\le t\le t_{\max}=\fl{(M-\mu_0)/\nu},\qquad
+ R_i=\res{R-ib}a\quad(0\le i\le2).
+\]
+Skip negative upper limits. We must optimize over both
+the overlap \(h\) and \(t\).
+
+\begin{lemma}\label{pooled}
+For fixed \(R\) the minimum positive cost over the overlaps
+is obtained by applying Lemma~\ref{price} to the following
+list. Put \(l=\max(0,z+w-\beta)\), \(u=\min(z,w)\).
+First take \(\beta-z-w+l,\ z+w-2u,\ l\) copies of
+\(R_0,R_1,R_2\), respectively. For each of \(u-l\) further
+pairs add
+\begin{enumerate}
+\item one \(R_0\) and one \(R_2\) if \(R_0+R_2=2R_1\),
+\item a single residue \(\res{2R_1}a\) otherwise.
+\end{enumerate}
+The required signed total is still \(\Delta-e+\mu_0+t\nu\).
+\end{lemma}
+\begin{proof}
+The \(u-l\) pairs can independently use \((R_1,R_1)\) or
+\((R_0,R_2)\), increasing the overlap for each choice of
+the latter. If the two sums agree, the latter is at least
+as good for every signed amount on that pair. Indeed when
+just one member receives a unit it can go to the larger
+residue, and the costs for nonpositive or at least two units
+agree by Lemma~\ref{price}.
+
+Otherwise the sums differ by \(a\). Write the smaller one
+as \(s\), where \(0\le s<a\). For a combined signed amount
+\(d\equiv-s\bmod a\), the smallest possible positive cost
+is \(d_+\). If \(d\le0\), use the smaller sum and assign
+only nonpositive amounts. If \(d>0\), use the larger sum,
+give both members a unit, and put any further units on one
+of them. The first two units give \(2a-(s+a)=a-s\).
+This realizes exactly the cost of a single residue \(s\).
+\end{proof}
+
+\begin{proposition}\label{fixed}
+For fixed \(z,w\) the test over all \(t,h\) takes polynomial
+bit time, with a successful pair of indices recovered in the
+same bound.
+\end{proposition}
+\begin{proof}
+Partition \(0\le R<a\) at the integer breakpoints
+\[
+  0,\quad \lambda,\quad \res{2\lambda}a,\quad
+  \res{\lambda+\ce{a/2}}a,\quad a .
+\]
+Between consecutive breakpoints, including the left one, all
+residues in Lemma~\ref{pooled} are affine and in a fixed order,
+using larger slope first in ties. Indeed the additional
+residue \(\res{2R-2\lambda}a\) wraps at the two indicated
+breaks and meets \(\res{R-i\lambda}a\) only at
+\(R\equiv(2-i)\lambda\bmod a\). The choice of case in the
+lemma is constant too.
+
+Write the ordered residues as \(v_i=s_iR+b_i\) with
+multiplicities \(m_i\), largest first. The slopes are one
+or two, with \(\sum m_i s_i=\beta\). Write \(C'\) for the
+number of units in Lemma~\ref{price} on this new list. Then
+\[
+  aC'=\beta R+B_0+t\nu,\qquad
+  B_0=\sum m_i b_i+\Delta-e+\mu_0,\qquad
+  C'=\ce{(\beta R+B_0)/a}.
+\]
+The ceiling follows from integrality and \(0\le t\nu<a\).
+Split the integer interval further when the ceiling passes
+zero or a cumulative multiplicity. Thus \(C'\) is nondecreasing
+with \(R\), and the part of the list in which the last unit
+falls is fixed. Values outside the list, including its two
+extremes, satisfy the price test automatically since
+\(S\le P_*\).
+
+On an interior part with last unit in group \(j\), the
+quantity to be made nonpositive is
+\begin{equation}\label{bilinear}
+ \sum_{i<j}m_i(a-v_i)
+  +\left(C'-\sum_{i<j}m_i\right)(a-v_j)
+  -k(D_++e-\mu_0-t\nu).
+\end{equation}
+Replace \(t\nu\) by \(aC'-\beta R-B_0\).
+This expression is affine in each of \(R,C'\) separately,
+increasing in \(C'\), with mixed coefficient \(-s_j<0\).
+
+Within the part, the only possible \(t\) at an integer
+\(R\) is \(\res{(r-R)b^{-1}}a\), since \(t_{\max}<a\).
+Find the least and greatest \(R\) giving \(t\le t_{\max}\).
+If neither exists skip the part. On the interval between
+them form the lower convex hull of \((R,t)\), temporarily
+ignoring the upper limit on \(t\). All lower hull vertices
+satisfy the limit because they lie on or below the chord
+between the endpoints. At fixed \(R\) going down to the
+hull decreases \(C'\) under its affine interpolation and
+cannot increase \eqref{bilinear}. Along a hull segment the
+interpolated \(C'\) is nondecreasing with \(R\) by the ceiling
+formula at the endpoints. Hence \eqref{bilinear} is concave
+on the segment. Its minimum occurs at a vertex.
+Lemma~\ref{hull} supplies the candidates. At any candidate
+recover \(h\) by the original affine inequalities
+\eqref{incidence} and \eqref{support}. This proves the claim.
+\end{proof}
+
+\section{When order matters}\label{ordering}
+
+The assignment to paths in Theorem~\ref{paths} alone can
+admit lists that cannot come from a packing. We first give
+an arc count, an explicit family and further ways of using order.
+The following observation will be useful throughout.
+
+\begin{lemma}\label{groups}
+Suppose the clean ordinary prefix values \(h(x)\) are multiples
+of \(z\) on all but at most \(L\) column residues, counting
+all special or unclean residues among the exceptions. More
+precisely, on each of at least \(b-L>0\) clean ordinary
+residues, every prefix has this divisibility. Then the
+auxiliary intervals in order of start split into groups
+of \(z\) with each group's start coordinates spanning at most
+\(L\).
+\end{lemma}
+\begin{proof}
+The total \(Z\) is a multiple of \(z\). At every indicated
+column the number already started is \(G(x)=h(x)\).
+A group of \(z\) consecutive starts, taken from the beginning
+of the ordered list in disjoint groups, cannot straddle the
+cut after such a column. Between these cuts there are at most
+\(L+1\) possible start positions, including at the walls.
+\end{proof}
+
+\subsection{Counting arcs in two directions}
+
+We give a test that can exclude the upper count even if
+the assignment in Theorem~\ref{paths} succeeds. It will
+also give a sharp family at short widths. Here and for the
+rest of the section we may omit \(d\ge\beta-1\) from
+\eqref{setup}, provided we are working on a maximizing row
+with \eqref{charges}, a clean ordinary sample and
+\(e<\min(\lambda,\kappa)\). For example these hypotheses
+hold for a packing of \(N_0\) tiles when \(D+F+e<b\)
+and the error satisfies the given bound. Indeed
+\(F_0+e<b\) still holds, and the proofs of
+Lemmas~\ref{monotone} and \ref{payment} use only these
+hypotheses.
+
+Suppose \(0<r<a\), and that there is an \(x\in[1,\beta]\)
+with \(\nu_x\le e\). Take \(z\) of least price
+\(t=\nu_z\) on this range, including the whole size.
+Suppose all pairs \((x,\nu_x)\) of price at most \(e\)
+are on the ray through \((z,t)\). They are then integral
+multiples of \((z,t)\). Indeed \(z\) and
+\(J_1=(z\lambda-t)/a\) are coprime, since dividing by a
+common divisor would give a smaller positive price.
+On the ray \(xJ_1/z\) is an integer, proving the assertion.
+
+\begin{proposition}\label{arc}
+If \(N_0\) is attained on this row, there is an integer
+\(0\le p\le\fl{e/t}\) satisfying the following test
+for \emph{both} lines of the table. Put \(\delta=e-pt\)
+and \(P_1=k(D_++\delta)\).
+\[
+\begin{array}{c|ccccc}
+ & \ell&R&C&J'&P\\\hline
+ 1&\lambda&r&c&J_1&P_1\\
+ 2&\kappa&a-r&\beta-c&z-J_1&P_1-\Delta+\delta
+\end{array}
+\]
+In each line put \(h=\fl{R/\ell},\ u=R-h\ell\). We need
+\begin{equation}\label{tail}
+                (a-R)(C-J'p)\le P .
+\end{equation}
+If \(h>0\) and \(D+\delta+u<\ell\), we also need
+\begin{equation}\label{demand}
+ pz \le z\fl{p/h}+(h-1)\beta+s(J'p-C)+P,\qquad
+ s=h+\ce{(a-R-1)/\ell}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+From \eqref{packet} we have \(\mu=pt,\ Z=pz\) for one
+such \(p\). All clean ordinary prefix values are multiples
+of \(z\), and at most \(D+\delta\) residues are special
+or unclean. Lemma~\ref{groups} puts the starts into \(p\)
+groups of \(z\), each spanning at most \(D+\delta\).
+
+Each auxiliary interval starting at \(y\) meets each residue
+modulo \(a\) at least \(d\) times, with an extra occurrence
+on the cyclic arc of \(\lambda\) residues starting at \(y\).
+Equivalently it meets each residue \(d+1\) times less one
+occurrence on the arc of \(\kappa\) residues starting at
+\(y-\kappa\). Every vertical tile meets every residue once.
+By \eqref{prefix} the numbers of horizontal and vertical tiles
+are respectively
+\[
+             Q\alpha+dZ+J_1p,\qquad m\beta+c-dZ-J_1p .
+\]
+Let \(E_i\) count arcs covering \(i\), using the extra
+arcs on line 1 and the omitted arcs on line 2. On line 2
+translate all residues by \(-r\), so the starts there are
+\(y-\kappa-r\) modulo \(a\).
+Define \(f'_i\) as the sum of \(f_x\) over columns of
+residue \(i\) on line 1 and the sum of \(-f_x\) over
+columns of residue \(i+r\) on line 2. Since the columns
+of each original residue occur \(m+\ind{i<r}\) times,
+\begin{equation}\label{raw}
+           f'_i=C-J'p+E_i-\beta\ind{i<R},\qquad
+           \sum_i(f'_i)_+\le P .
+\end{equation}
+The bound follows from \eqref{budget}, using both its
+relations on line 2. Summing over \(i\ge R\) gives
+\eqref{tail}.
+
+Consider the \(h\) windows of possible arc starts
+\[
+              [j\ell,j\ell+u],\quad 0\le j<h .
+\]
+Fix one window. For the starts in \([0,R-\ell]\) outside
+it, the two remaining runs have lengths \(j\ell\) and
+\((h-1-j)\ell\). Partition them into blocks of \(\ell\)
+consecutive starts. Every arc from a block covers the
+block's right endpoint. This selects \(h-1\) points
+below \(R\). For the other starts select \(R,R+\ell,\ldots\)
+up to \(a-1\) and include \(a-1\) if missed. An arc
+starting after \(R-\ell\) and before \(R\) covers \(R\).
+An arc starting at or beyond \(R\) covers at least the
+next selected point, including its start if selected.
+There are \(s\) distinct selected points in all. By
+\eqref{raw}, at most
+\((h-1)\beta+s(J'p-C)+P\) arcs start outside the window.
+
+Different windows are separated in cyclic distance by
+at least \(\ell-u\), including across the cut at zero.
+Thus a group meets at most one window. Some window meets
+at most \(\fl{p/h}\) groups. This proves \eqref{demand}.
+\end{proof}
+
+These tests give a polynomial bit-time exclusion rule.
+Find \(t\) by a residue minimum and \(z\) by inversion.
+An affordable pair off the ray can be detected by two
+integer feasibility tests in the variables \(x,y\), with
+\(1\le x\le\beta,\ 0\le y\le\beta,\ 1\le v=\lambda x-ay\le e\)
+and either \(zv-tx\ge1\) or \(tx-zv\ge1\).
+Intersect the integer range of \(p\) with both linear
+inequalities \eqref{tail}. Reject if empty. For either line
+where the separation condition holds at the least remaining
+\(p\), it holds throughout. We may reject if \eqref{demand}
+fails throughout for that line. The right side minus the
+left is affine plus \(z\fl{p/h}\). Its maximum is attained
+at an endpoint or at the first or last multiple of \(h\)
+in the range. Indeed a nonnegative affine slope makes the
+function nondecreasing. Otherwise it decreases between
+jumps and the values at jumps form an arithmetic progression.
+This procedure can leave undecided cases.
+
+\subsection{Four grids and a failed assignment}
+
+Arrangements with four corner blocks occur in classical pallet
+loading heuristics, for instance in the five-block search of
+Martins and Dell \cite{Martins}. We determine parameters for
+which four such blocks attain a proved optimum. On the negative
+row let \(h=\fl{r/\lambda}\), \(u=r-h\lambda\),
+\(v=\fl{(\beta-2)\lambda/a}\), and suppose
+\(1\le h<Q,\ D\le h\lambda\). The following table gives
+lower left corners and array sizes.
+\begin{equation}\label{wind}
+\begin{array}{c|rr|rr}
+ &x&y&\text{columns}&\text{rows}\\\hline
+ \text{horizontal}&0&0& Q-h &\alpha\\
+ \text{vertical}&(Q-h)b&0&hd&2\\
+ \text{horizontal}&W-hb&2b&h&(\beta-2)d+\alpha+v\\
+ \text{vertical}&0&U&m-hd&\beta
+\end{array}
+\end{equation}
+Indeed
+\[
+ 0<(m-hd)a=W-hb-u\le W-hb\le(Q-h)b,\qquad
+ hda\le hb-D,\qquad U<2b.
+\]
+For the strict lower bound use \(D+u\le r<a\).
+The third grid has height at most \(H-2b\). This proves
+containment and separation. The count is \(Q\alpha+m\beta+hv\).
+In particular when \(c-1=hv\) and \(D+F+e<b\), an exclusion
+by Proposition~\ref{arc} makes these four grids optimal.
+
+\begin{theorem}\label{four}
+Let \(h\ge2,\ z>h,\ h\mid z+1,\ g\ge1\), and put
+\[
+ p=hg+1,\qquad \beta=(pz+1)/h=gz+(z+1)/h .
+\]
+Let \(\lambda\) be even and \(0<pt<\lambda\) with
+\(\gcd(t,\lambda)=1\). For \(d\ge1,\ j\ge0\) put
+\[
+ \begin{gathered}
+ a=z\lambda-t,\quad b=da+\lambda,\quad
+ Q=(a+2h+1)/2+aj,\quad W=Qb-\lambda/2,\\
+ 1\le k\le d,\quad kt<a-h\lambda,\qquad
+ \alpha=d+k,\quad H=\alpha a+\beta b .
+ \end{gathered}
+\]
+Then
+\[
+             \opt(W,H)=Q\alpha+\beta\fl{W/a}+p-1 .
+\]
+Four grids suffice, with no further bound on the width.
+\end{theorem}
+\begin{proof}
+The tile sides are coprime and \(a\) is odd. We have
+\(2\le\beta<a\), as \(\beta\le(g+1)z\) and
+\(g+1<\lambda-t\). The congruence
+\(2Q\equiv2h+1\bmod a\) gives \(r=h\lambda<a\).
+On the negative row \(D=\lambda/2,\ c=p,\ e=pt\)
+since \(\beta h=pz+1\). This row uniquely maximizes
+the count, as
+\[
+          D+e<3\lambda/2<a-\lambda\le F_0 .
+\]
+Also \(e<\min(\lambda,\kappa)\).
+The integer \(v\) in \eqref{wind} equals \(g\), since
+\[
+ 0\le(\beta-2)\lambda-ga
+       =((z+1)/h-2)\lambda+gt<a .
+\]
+Thus \(hv=p-1\) and the grids give the stated count.
+
+Suppose \(N_0\) tiles fit. For \(1\le x\le\beta\)
+write \(x=j'z+i,\ 0\le i<z\). Then \(j'\le g\) and
+\(\nu_x=j't+i\lambda\), since \((g+1)t<\lambda\).
+Hence the affordable pairs are all multiples of \((z,t)\).
+Apply line 1 of Proposition~\ref{arc}, denoting the unknown
+number of groups there by \(p'\). As \(J_1=1\), \eqref{tail}
+becomes
+\[
+        (a-h\lambda)(p-p')\le kt(p-p').
+\]
+We must have \(p'=p\). Now \(P=0,\ u=0,\ D<\lambda\).
+Each singleton window needs at least
+\(pz-(h-1)\beta=\beta-1>gz\) starts. But
+\(\fl{p/h}=g\), contradicting \eqref{demand}.
+\end{proof}
+
+The obstruction concerns positions. A signed assignment
+alone could put \(h\) auxiliary intervals on each of
+\(\beta-1\) paths and \(h-1\) on the remaining path.
+Indeed repeat the list of \(\beta\) paths cyclically and
+split the first \(pz\) entries into \(p\) packets of size
+\(z\). No packet repeats a path. Their price is \(pt\),
+and the signed amounts are zero on the first paths and
+\(-\lambda\) on the last, satisfying \eqref{signed}.
+For example, \(h=3,z=5,g=t=d=k=1,\lambda=6,j=0\)
+gives \(186\) tiles of sides \(29,35\) in \(627\times303\).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.060cm,y=.060cm, line join=round]
+ \def\arr#1#2#3#4#5#6#7{%
+  \begin{scope}[shift={(#1,#2)}]
+   \fill[black!#7] (0,0) rectangle (#3*#5,#4*#6);
+   \foreach \i in {0,...,#5} {\draw[thin] (\i*#3,0)--(\i*#3,#4*#6);}
+   \foreach \i in {0,...,#6} {\draw[thin] (0,\i*#4)--(#3*#5,\i*#4);}
+  \end{scope}}
+ \arr{0}{0}{15}{11}{6}{2}{7}
+ \arr{90}{0}{11}{15}{2}{2}{17}
+ \arr{88}{30}{15}{11}{2}{6}{7}
+ \arr{0}{22}{11}{15}{8}{5}{17}
+ \draw (0,0) rectangle (118,97);
+ \foreach \x/\y/\n in {45/11/12,101/15/4,103/63/12,44/59.5/40}
+  {\node[fill=white,inner sep=2pt] at (\x,\y) {\(\n\)};}
+ \node[below] at (59,-1) {\(118\)};
+ \node[left] at (0,48.5) {\(97\)};
+\end{tikzpicture}
+\caption{Taking \(h=2,z=3,\lambda=4\) and \(g=t=d=k=1,j=0\) gives \(68\)
+tiles of sides \(11,15\). A count of \(69\) would leave
+\(61\) cells and would require four groups where only three
+are available.}
+\label{fig:four}
+\end{figure}
+
+\begin{corollary}\label{level}
+Let \(h\ge2,\ g\ge1,\ h\mid z,\ z>h\), put \(p=hg+1\)
+and \(\beta=pz/h\). Let \(0<pt<\lambda\) with
+\(\gcd(\lambda,t)=1\) and put
+\[
+\begin{gathered}
+ a=z\lambda-t,\quad b=da+\lambda,\quad
+ 1\le k\le d,\quad kt<a-h\lambda,\\
+ Q=h+aj,\quad j\ge0,\quad W=Qb,\quad H=(d+k)a+\beta b .
+\end{gathered}
+\]
+Then \(\opt(W,H)=Q(d+k)+\beta\fl{W/a}+p-1\).
+At most three grids suffice.
+\end{corollary}
+\begin{proof}
+We have \(z\ge2h,\ 2\le\beta<a\), \(r=h\lambda\).
+On the positive row \(D=0,\ c=p,\ e=pt<\min(\lambda,\kappa)\),
+and \(F_0+e<b\). As in Theorem~\ref{four}, writing a
+packet size as \(j'z+i\) gives \(j'\le g\) and price
+\(j't+i\lambda\). The first line of Proposition~\ref{arc}
+forces \(p\) groups by \eqref{tail}. Each of \(h\) singleton
+windows now needs at least \(pz-(h-1)\beta=\beta>gz\)
+starts, contradicting \eqref{demand}.
+
+For a general positive row with \(W=Qb\), set
+\(h=\fl{r/\lambda}\) and \(v=\fl{\beta\lambda/a}\).
+When \(1\le h\le Q\), use the following grids, omitting
+one with zero columns.
+\[
+\begin{array}{c|rr|rr}
+ &x&y&\text{columns}&\text{rows}\\\hline
+ \text{horizontal}&0&0&Q&\alpha\\
+ \text{horizontal}&0&U&h&\beta d+v\\
+ \text{vertical}&hb&U&m-hd&\beta
+\end{array}
+\]
+Indeed \(0\le(m-hd)a\le W-hb\) and
+\((\beta d+v)a\le\beta b\). The total is
+\(Q\alpha+m\beta+hv\). Here
+\(0\le\beta\lambda-ga=(z/h)\lambda+gt<a\),
+so \(v=g\) and \(hv=p-1\), as required.
+\end{proof}
+
+For example \(h=2,z=4,g=5,\lambda=18,t=k=j=1,d=23\)
+gives \(39\,096\) tiles of sides \(71,1651\) in
+\(120\,523\times38\,026\). In both this corollary and
+Theorem~\ref{four}, \(h\), the number of groups and both
+ratios \(W/b,H/b\) can grow exponentially in the bit length.
+For example take \(g=h,\ z=2h\) in the corollary,
+\(z=2h-1\) in the theorem, and in both cases take even \(h\),
+\(\lambda=p+1,\ t=d=k=1,\ j=0\).
+
+\subsection{Order at the first untested price}
+
+Suppose the searches of Section~\ref{search} all fail and
+\(e=3\tau\). If \(N_0\) fits, Theorem~\ref{paths} forces
+\(\mu=e\). Each ordinary sample must contain exactly three identical
+proper packets of price \(\tau\), and no other packets.
+Write \(z\) for their size. In particular \(Z=3z\).
+Set
+\[
+              P=kD_+,\qquad Q'=P-\Delta,\qquad
+              \rho=\min(\lambda,\kappa).
+\]
+The total lengths of backwards and forwards matching
+edges are at most \(P,Q'\), respectively. For the second
+bound, subtract their lengths using \eqref{budget}.
+The start of an auxiliary interval with \(i\) earlier
+auxiliary intervals on its path has the form
+\begin{equation}\label{phase}
+                ib+ja+v,\qquad -P\le v\le Q',
+\end{equation}
+where \(j\) counts earlier vertical tiles on this path.
+No cycle contains an auxiliary interval.
+
+\begin{proposition}\label{three}
+Under these hypotheses \(N_0\) is impossible if
+\[
+                        D+P+Q'<\rho .
+\]
+In particular this holds at \(D=0\).
+\end{proposition}
+\begin{proof}
+Apply Lemma~\ref{groups} with \(L=D\). Two intervals
+successive on a path start at least \(b-P\) apart. Thus
+each of the three groups of \(z\) in physical order uses
+distinct paths. In the middle group \(i\) in \eqref{phase}
+is zero or one. It cannot take both values, since the
+cyclic distance of \(0,b\) modulo \(a\) is \(\rho>L+P+Q'\).
+
+If all values are zero, the first two groups use disjoint
+sets. Combine them into one packet of size \(2z\le\beta\),
+of price \(2\tau\). If all values are one, the first two
+groups use the same paths. Both cases were tested, with
+unchanged \(l_j\), in Section~\ref{search}.
+\end{proof}
+
+For a further test let \(n_j\) count paths using \(j\)
+auxiliary intervals. Require
+\begin{equation}\label{third}
+  n_j\ge0,\quad
+  \sum_{j=0}^3 n_j=\beta,\quad
+  \sum_{j=0}^3 j n_j=3z,\qquad A\le P,
+\end{equation}
+where the multiplicities in \eqref{support} are \(n_j\)
+at \(r_j'=\res{r-jb}a\). If \(n_2+n_3=z\), the multiplicities
+are obtained by the doubled left packet. If \(n_2+n_3<z\)
+and \(n_3=0\), then \(2z\le\beta\), since
+\(n_1+n_2=3z-n_2\). Use sizes \(2z,z\) with overlap
+\(n_2\). Thus neither possibility remains.
+
+For the negative sign with \(2D<a\), the three groups
+again use distinct paths within each group, now with \(L=D\).
+There are no backwards edges, and every cycle would require
+one. The total forwards gap is \(2D\), so a path with \(j\)
+intervals has gap exactly \(r'_j\). If \(n_2+n_3>z\),
+the middle group must contain both a path using just the
+first and middle groups and a path using just the middle
+and last. Otherwise all doubly used paths occur in one
+common group, which has only \(z-n_3\) places left.
+By \eqref{phase} these two paths require
+\(D+r'_2\ge\rho\), since the individual deviations are
+in \([0,r'_2]\). If \(n_2+n_3<z\) and \(n_3>0\),
+the middle group contains both a triply used path and a
+singly used one. This requires
+\(D+\max(r'_1,r'_3)\ge\rho\).
+These are necessary conditions only. With
+\(n_0,n_1\) eliminated, the two remaining cases in
+\eqref{third} are integer linear tests in \(n_2,n_3\).
+Failure of both excludes \(N_0\).
+
+\section{Separated starting residues}\label{separate}
+
+We next give a domain allowing arbitrarily many proper
+packets in the necessary condition. It is enough to search
+whole packets there, in addition to the previous tests.
+
+Choose \(z\) minimizing \(\nu_z/z\) over \(1\le z\le\beta\),
+and take the primitive choice, so that
+\[
+             zb=ag+\gamma,\qquad \gamma=\nu_z,\qquad
+             \gcd(z,g)=1.
+\]
+To find it, minimize the slope from the origin on the
+residue graph, using Lemma~\ref{hull}. Divide a minimizer
+and its quotient by their greatest common divisor, which
+also divides the residue. Write \(T_0=3\tau\).
+
+\begin{theorem}\label{separation}
+In Theorem~\ref{main}, the polynomial bit-time decision also
+holds when \(e\ge T_0\) and
+\begin{equation}\label{far}
+  ze<a,\qquad
+  z\bigl(D+2(e-T_0)+2k(D_++e-T_0)-\Delta\bigr)+T_0<a .
+\end{equation}
+\end{theorem}
+\begin{proof}
+Suppose \(N_0\) fits but the earlier constructions fail.
+Take the matching of Theorem~\ref{paths}. We must have
+\(\mu\ge T_0\). For any packet size \(x\) on any clean
+ordinary sample, \(z\nu_x-x\gamma\) is a nonnegative multiple
+of \(a\) less than \(a\). It is zero. Hence \(z\mid x\)
+by primitivity, and \(\nu_x=x\gamma/z\).
+Thus \(Z\gamma=z\mu\), and all the clean ordinary
+prefix counts \(G\) are multiples of \(z\).
+
+Put \(\delta=e-\mu,\ P=k(D_++\delta),\ Q'=P-\Delta+\delta\).
+Bound the total length of backward edges by \(P\) and forward
+edges by \(Q'\) as before. From \eqref{far} it follows that
+\begin{equation}\label{separated}
+                    z(D+\delta+P+Q')+\mu<a,
+\end{equation}
+since the left side is nonincreasing with \(\mu\).
+For \(|i|\le\mu/\gamma\) and \(z\nmid i\), the distance
+of \(ib\) from the nearest multiple of \(a\) is at least
+\((a-\mu)/z\). In fact for each integer \(v\),
+\[
+              z(ib-va)=a(ig-zv)+i\gamma
+\]
+with \(ig-zv\ne0\).
+
+The number \(l_j\) of auxiliary intervals on any path is
+at most \(\mu/\gamma\), by the assignment on a clean
+ordinary sample. Apply Lemma~\ref{groups} with
+\(L=D+\delta\). Within each group of \(z\) starts, the
+numbers of earlier auxiliary intervals on the respective
+paths agree modulo \(z\), by \eqref{phase} and
+\eqref{separated}. Consequently for each residue modulo
+\(z\) the total number of starts with that many earlier
+intervals modulo \(z\) is a multiple of \(z\).
+
+Comparing the path ends at \(W\) by the same distance
+argument shows that \(l_j=l+zq_j\) with common \(0\le l<z\)
+and \(q_j\ge0\). If \(l>0\), each path contributes one more
+start with residue zero than with residue \(z-1\) in the
+preceding count. Hence \(z\mid\beta\). In that case
+\(\nu_\beta=\beta\gamma/z\), since reduction modulo \(a\)
+could only decrease this value and a strict decrease would
+contradict minimality.
+
+Use just \(l\) whole packets. When \(l=0\) this means the
+empty list. Their price is
+\(\mu'=l\nu_\beta=\mu-\gamma\sum_jq_j\), also for \(l=0\).
+Subtract \(q_j\gamma\) from \(d_j\). This gives the required
+new residues and total, decreases no available positive
+budget and increases no positive requirement. The whole
+packet test must succeed, a contradiction.
+\end{proof}
+
+As an example, let \(s\ge4\), \(a=12s+1\),
+\(\lambda=(a+1)/2,\ \beta=3,\ k=1,\ b=da+\lambda\)
+with \(d\ge6\). Here \(z=2,\ \gamma=\tau=1\).
+For \(D=0\) the condition in \eqref{far} holds for
+\(3\le e\le s\). Each value of \(e\) occurs on arbitrarily
+long strips since \(\gcd(3b,a)=1\).
+The formal budget for packets of size two can grow linearly
+with \(a\). The proof shows why such a list cannot improve
+upon the whole packet test.
+
+\subsection{A further numerical obstruction}
+
+Here is an inexpensive test even when \eqref{far} fails.
+Assume the list searches have failed, \(e\ge T_0\), and
+put \(\theta=\min(\tau,\nu_\beta)\).
+For \(v\in[0,a]\) define
+\[
+  L_v(r')=\min\{(a-v)r',v(a-r')\},\qquad
+  C(v)=ak(D_++e)-(a-v)(\Delta-e).
+\]
+For each of the two functions
+\(\eta(i)=T_0\) and \(\eta(i)=\beta i\gamma/z\)
+a packing with \(N_0\) tiles requires
+\begin{equation}\label{dual}
+ C(v)\ge
+ \min_{0\le i\le\fl{e/\theta}}
+ \bigl(\beta L_v(\res{r-ib}a)+(ak+a-v)\eta(i)\bigr)
+ \quad(0\le v\le a),
+\end{equation}
+with integer \(i\). Indeed multiplying the inequality at
+\(v\) in Lemma~\ref{price} by \(a\) gives
+\[
+ C(v)\ge \sum_j L_v(r_j)+(ak+a-v)\mu .
+\]
+Use \(\mu\ge T_0\) or \(\mu\ge(\gamma/z)\sum_j l_j\)
+and take the smallest summand after distribution. Each
+\(l_j\le\fl{e/\theta}\).
+For fixed \(v\) the function minimized in \eqref{dual}
+is concave in the two coordinates \(i,\res{r-ib}a\).
+It suffices to take the vertices in Lemma~\ref{hull}.
+A violation exists precisely when the strict linear
+inequalities making both terms of every minimum exceed
+\(C(v)\) have a common \(v\in[0,a]\).
+
+\section{Verification and scope}\label{verification}
+
+\begin{proof}[Completion of Theorem~\ref{main}]
+First try \eqref{basic} and the full shifts of
+Section~\ref{construction} on all maximizing rows.
+In the exceptional case use the list searches of
+Section~\ref{search}. Each success gives \(N_0\).
+If \(e<3\tau\), any packing at \(N_0\) gives at most
+two proper packets by Theorem~\ref{paths}, so failure
+excludes \(N_0\). For \(D=0,\ e=3\tau\) apply
+Proposition~\ref{three}. The lower count is always attained.
+For the second condition in \eqref{easy} use
+\[
+ (a-r)c\le\beta r(a-r)/a+D_+\le a\beta/4+D_+ .
+\]
+When \(e\ge3\tau\) this gives \eqref{basic}. The first
+condition in \eqref{easy} follows directly from the two cases
+of the theorem.
+
+For a certificate one can record the normalized dimensions,
+axis order, sign, rounding error, preliminary shift, number
+of whole packets, two proper sizes, overlap, and a flag for
+the doubled left group. The verifier may recompute all of
+them by a fixed choice in the arithmetic tests, including
+the normalized height representation and the width check.
+One can also verify a proposed list by checking its ranges,
+total price, \eqref{support}, count and required width.
+The list length is bounded independently of the numerical
+dimensions, and all these data have \(O(\mathcal L)\) bits.
+All searches above have polynomial bit cost. Recomputing
+the negative tests uses the same arithmetic. No verifier
+has to visit each tile, row, band, frame or interval.
+
+For direct access, for each move label the three horizontal
+parts by prefix, selected rows and suffix. A moving part
+has at most \(2\beta+1\) runs, the prefix just one. A
+vertical band has at most five runs. Reserve also the
+three end grids, returning an empty marker at any unused
+slot. There is no need to count nonempty slots first.
+
+The open and closed sequences have affine group indices and
+prefix sums of positive and negative shifts on each parity,
+apart from the last returns. The band requirements are constant
+on a bounded number of index intervals by \eqref{incidence},
+including the corresponding formula for three packets.
+Break ties in sorting by band index. Selecting the largest
+residues therefore splits a bounded number of intervals.
+An extra amount on the first band or clipping a given total
+debt in order, as in \eqref{slack}, preserves this property.
+Thus one can compute both supply and demand prefixes by
+arithmetic. The portion assigned up to any move or band is
+the length of intersection with a prefix of the corresponding
+interval. These computations give the incoming phases at each
+specified exchange. Modular inversion then gives the first
+permitted cut in its reserved interval. Two such cuts, or
+an end condition, determine a run. Its elevation is the
+sum of heights below it, obtained from the part sizes and
+the number of bands passed. Two further indices locate any
+tile of that grid. All indices and coordinates have polynomial
+bit length.
+\end{proof}
+
+
+\subsection{Using the tests at smaller values of \texorpdfstring{\(d\)}{d}}
+
+The hypothesis \(d\ge\beta-1\) in \eqref{setup} makes a
+full shift available whenever it is needed for the lower
+bound and ensures that one row passes the shift test in
+a tie. The following extension separates the upper and lower
+conclusions. Retain the other conditions in \eqref{setup}.
+
+\begin{corollary}\label{smaller}
+Let \(W\ge b\). Suppose every maximizing row satisfies
+\(e<\min(\lambda,\kappa)\) and fails \eqref{basic}.
+If \(N_0\) tiles fit, at least one maximizing row satisfies
+the necessary tests of Sections~\ref{matching}, \ref{ordering}
+and \ref{separate}. In particular, if \(e<3\tau\) on every
+maximizing row, failure of all their searches gives
+\(\opt(W,H)\le N_0-1\).
+
+At the construction width of Theorem~\ref{main}, a successful
+list still gives its stated count. For any row one can also
+use \(c',e'\) equal to \(c,e\), or to \(c-1,e+a\) to
+target one less tile. Each of the following conditions
+suffices for that count.
+\[
+\begin{array}{cl}
+ e'\le b & (a-r)c'\le k(D_++e'),\\
+ 0\le e'-\lambda<a & (a-r)(c'-d)\le v_0D_+,\\
+ 0\le e'-\kappa<a & (a-r)(c'+d+1)\le v_0D_++b .
+\end{array}
+\]
+\end{corollary}
+\begin{proof}
+The residue calculation that gives \eqref{charges} is unchanged
+for a unique maximizing row. In a tie the same calculation on
+the positive row chooses the positive sign if its representatives
+do not wrap, and the negative sign otherwise. In the latter
+case the ordinary representative for the negative row is
+\(\xi+F_0-b\), with the ordinary and special sets exchanged.
+Write \(e_{\rm alt}\) for the error on the other row. Equality of
+the two wastes gives \(b-D=F+e-e_{\rm alt}>e\), since
+\(F\ge\min(\lambda,\kappa)\). Thus a clean ordinary sample
+exists. The projection only uses \(F_0+e<b\) and the bounds
+on \(\mu\), and the matching uses no further size condition.
+The order and separation tests then apply on the chosen row.
+
+The first sufficient condition uses the empty list with the
+closed sequence at \(e'\). The cap on the number of moves
+works by the same proof as in Lemma~\ref{realize}.
+For the other conditions use the preliminary shift of
+\(-b\) or \(b\), respectively. The first inequality
+in \eqref{slack} follows from the left column, and the
+second is exactly the inequality in the right column.
+\end{proof}
+
+In Lean 4 we have checked Theorem~\ref{wall}, including the
+third grid and the reduction from the original scale.
+We have also verified the case \(h=2,z=3,\lambda=4,g=t=k=1\)
+of Theorem~\ref{four}. It covers all integers \(d\ge1\),
+\(j\ge0\) and arbitrary real placements in the two orientations.
+For \(b=11d+4\), \(W=(8+11j)b-2\), \(H=6b+7\), the exact count is
+\(48d+20+jH\). The cases \(d=1,j=0\) and \(d=10,j=0\)
+give \(68\) and \(500\), respectively.
+The general matching, search and bit complexity arguments
+are written proofs.
+
+Outside the sufficient ranges a failed search for a list need
+not exclude a packing. In particular, several proper packets
+can require information on the order in which paths share
+them. Theorem~\ref{four} shows why a count of incidences
+alone cannot suffice. We have not proved that an arbitrary
+feasible instance of Problem~55 has a short description, or
+that recursive packings of polynomial description length
+always attain the optimum.
+
+\begin{thebibliography}{99}
+
+\bibitem{Band}
+N. Abdul-Hadi, \emph{Band movements and sharp bounds for pallet loading},
+preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/037dffdc26ef48186da4a8540be92e14473427a0/problems/14-pallet-loading/band-moves.tex}{revision \texttt{037dffd}}.
+
+\bibitem{Order}
+N. Abdul-Hadi, \emph{Sample order and exact counts in pallet loading},
+preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/037dffdc26ef48186da4a8540be92e14473427a0/problems/14-pallet-loading/sample-order.tex}{revision \texttt{037dffd}}.
+
+\bibitem{Uniform}
+N. Abdul-Hadi, \emph{Uniform waste bounds and short certificates for pallet loading},
+preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/037dffdc26ef48186da4a8540be92e14473427a0/problems/14-pallet-loading/pallet.tex}{revision \texttt{037dffd}}.
+
+\bibitem{Period}
+N. Abdul-Hadi, \emph{Period reduction by full-column phases},
+research note (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/037dffdc26ef48186da4a8540be92e14473427a0/problems/14-pallet-loading/phase-peeling.md}{revision \texttt{037dffd}}.
+
+\bibitem{Barnes}
+F.~W. Barnes, \emph{Packing the maximum number of \(m\times n\) tiles in
+a large \(p\times q\) rectangle}, Discrete Math. \textbf{26} (1979),
+93--100. \href{https://doi.org/10.1016/0012-365X(79)90115-8}{doi:10.1016/0012-365X(79)90115-8}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 24 December 2026.
+
+\bibitem{Lenstra}
+H.~W. Lenstra, Jr., \emph{Integer programming with a fixed number of
+variables}, Math. Oper. Res. \textbf{8} (1983), 538--548.
+\href{https://doi.org/10.1287/moor.8.4.538}{doi:10.1287/moor.8.4.538}.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the pallet
+loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{Martins}
+G.~H.~A. Martins and R.~F. Dell, \emph{Solving the pallet loading problem},
+European J. Oper. Res. \textbf{184} (2008), 429--440.
+\href{https://doi.org/10.1016/j.ejor.2006.11.012}{doi:10.1016/j.ejor.2006.11.012}.
+
+\end{thebibliography}
+\end{document}
