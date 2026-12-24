@@ -8,6 +8,8 @@ The classification of the first two layers leaves [411 representatives](prefixes
 
 [First encounters and central restrictions](encounters/paper.pdf) · [LaTeX source](encounters/paper.tex) · [Source bundle](encounters/encounters-arxiv.zip) · [Replay guide](encounters/) · [Download the small replay archive](encounters-replay.zip)
 
+[Independent inputs in the first four layers](routing/paper.pdf) · [LaTeX source](routing/paper.tex) · [Source bundle](routing/routing-arxiv.zip) · [Replay guide](routing/) · [Small replay archive](routing-replay.zip)
+
 ## Reproduce the bounds
 
 From this directory run the following commands with Python 3.10 or later.
@@ -44,6 +46,20 @@ After the first two layers of a hypothetical nine-layer sorter on 17 wires, nine
 At width 18 and depth ten, eight layers are available after the first two. A [ten-layer example](encounters/exterior18.txt) passes the basic test and every single exterior change. It fails on 44 words at the cut with two exterior changes and on 7,363 binary inputs overall. Thus passing every single change is insufficient.
 
 The [two-layer image calculation](encounters/fibres.cpp) fixes the nine middle bits and describes the possible simultaneous exterior changes as independent choices on paths. Across all 2,410 alternating colourings of the 411 listed openings, simulation gives 14,898,576 distinct words when counted separately by colouring. Of these, 11,529,606 are fixed by both opening layers. In 2,004 colourings restricting the search to the latter words would omit tests.
+
+## When eight inputs can remain independent
+
+Choose any ten inputs and set each to zero or one. A free variable compared with zero leaves on the larger wire, and one compared with one leaves on the smaller wire. If the other eight inputs can pass through four layers this way without any two of them meeting, the minimum sorting depth in this class is **eleven**. The [proof](routing/paper.pdf) covers all matchings, including idle wires. The [attaining example](routing/example.txt) uses 84 comparisons and has a perfect first matching. Its comparison graph is connected by layer four.
+
+One practical test for a proposed prefix uses binary inputs alone. Start with any word. Raise each of its zeroes separately and record which output position after layer four changes. Finding eight distinct positions rules out a six-layer continuation. A prefix passing this test may still fail to extend.
+
+The [small archive](routing-replay.zip) contains all three proof forests, their generator, a separate scalar reader and two calculations of the possible contacts. From the unzipped folder or here run
+
+~~~sh
+python3 -B routing/replay.py
+~~~
+
+The reader checks 761 active six-layer circuits on eight unrestricted inputs and 3,744 active extensions on ten positions. The last forest closes all 12,192 cases remaining for this restriction. The [witness check](routing/witness.py) tests all 262,144 inputs and the map of all 256 free assignments. In a checkout the separate scalar check is `python3 -B check.py 18 11 routing/example.txt`.
 
 ## What two projections tell us
 
