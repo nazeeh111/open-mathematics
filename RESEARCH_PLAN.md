@@ -10,7 +10,7 @@ The listed result folders are defaults for new work. Existing folders containing
 
 ## Mathematics — nazeeh111/open-mathematics
 
-The index covers 41 numbered questions and six unnumbered questions. [20 · Research engine](#m20) is a separate methods project. The [eight prior investigations](#prior-work) retain their original statements and research records.
+The index covers 41 numbered questions and seven unnumbered questions. [20 · Research engine](#m20) is a separate methods project. The [eight prior investigations](#prior-work) retain their original statements and research records.
 
 | ID | Research target | Default result folder |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ The index covers 41 numbered questions and six unnumbered questions. [20 · Rese
 | [41](#m41) | Length-333 Legendre pairs | — |
 | [42](#m42) | Ten Layers — optimal sorting depth on 18 inputs | — |
 
-Other unnumbered targets · [Antiferromagnetic biclique maximization for cubic graphs](#cubic-biclique) · [Irving–Leather power-of-two conjecture](#irving-leather-power-of-two) · [APN family and CCZ-equivalence to permutations](#apn-ccz) · [Ádám’s conjecture for tournaments](#adams-tournaments) · [Off-diagonal books sharing a triangle](#off-diagonal-books).
+Other unnumbered targets · [Antiferromagnetic biclique maximization for cubic graphs](#cubic-biclique) · [Irving–Leather power-of-two conjecture](#irving-leather-power-of-two) · [APN family and CCZ-equivalence to permutations](#apn-ccz) · [Ádám’s conjecture for tournaments](#adams-tournaments) · [Off-diagonal books sharing a triangle](#off-diagonal-books) · [TOPP 68 · Rolling-die cycles](#topp-68).
 
 ## Prior work
 
@@ -936,6 +936,14 @@ The paper leaves IDs 0, 1, 2, 3, 4, 5, 7, 9 and 10 undecided. A [separate report
 **Question.** Let $B_m^{(3)}$ consist of $m$ copies of $K_4$ with a common triangle and distinct page vertices. For $c=(\sqrt[3]{3}-1)^3$, does $R_n=r(B_{\lfloor cn\rfloor}^{(3)},B_n^{(3)})$ satisfy $R_n/n\to3$ or is the limit superior larger?
 
 **Verified prior resolution, 20 December 2026.** [Lulu Dai, Chunchao Fan and Qizhong Lin, Theorem 1.1](https://arxiv.org/pdf/2612.18277#page=3) gives the upper bound for the ceiling at the crossover. Page deletion and three blue cliques of order $n+2$ give $3n+7\le R_n\le 3n+o(n)$ for large $n$. The [verification record](problems/off-diagonal-books/) checks both classical constructions and the proof for arbitrary colourings. Lean checks the application with the authors’ upper bound as a hypothesis. The [shared-edge case](https://arxiv.org/abs/2610.38515) has a different spine.
+
+<a id="topp-68"></a>
+
+### TOPP 68 · Rollable Hamiltonian cycles on a fully labelled rectangle
+
+**Question.** Can a standard die visit every cell once, show its label on top and roll back to the first cell in the initial orientation? The start is free. [Buchin et al., §§2.1 and 4.2](https://erikdemaine.org/papers/DiceRolling_CCCG2007/paper.pdf#page=17) specify full-state closure.
+
+**Verified prior resolution, 24 December 2026.** NP-complete. The [cycle preprint signed “Nobody” in riderdecade’s repository](https://github.com/riderdecade/topp-68-rolling-die-hamiltonian-cycle/blob/b7da17d48b0ad2518e8e4d4979394a84dd47e213/paper/paper.pdf) restores the background at the top of [Luka Uljaj’s path boards](https://github.com/luljaj/rolling-die-np/tree/e66bec0db4b21567cfb6b5411a1b718ccc0cec54). The [TOPP status](https://topp.openproblem.net/p68) dated 11 December predates the cycle proof. The [verification record](problems/topp-68-rolling-die/) gives both directions, the [Lean statement check](problems/topp-68-rolling-die/Acceptance.lean) and a [six-cell separation](problems/topp-68-rolling-die/Closure.lean) from the weaker top-only rule.
 
 <a id="irving-leather-power-of-two"></a>
 
