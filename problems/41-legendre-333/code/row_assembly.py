@@ -16,6 +16,7 @@ if not __debug__:
 
 E = Path(__file__).resolve().parents[1]/'evidence'
 DATA = E/'row-templates.txt'
+SHIFTED = E/'row-shifted.json'
 FIXED = E/'row-centered.json'
 CENTERS = (53, 0, 1, 0, 34543, 35078)
 DIRECTIONS = (4750, 142, 105, 8, 1298199, 1298199)
@@ -87,6 +88,7 @@ def profiles_check():
 
 def verify_fixed():
     prof = profiles_check()
+    assert digest(FIXED.read_bytes())=='2eec506b48e818778db9608abccb4b775733bef79b542b99695f54f4a0f6c4d8'
     data = json.loads(FIXED.read_bytes())['counts']
     assert [(x[0],x[1]) for x in data] == list(product(range(6),range(12)))
     for i in range(6):
@@ -96,7 +98,7 @@ def verify_fixed():
             assert all(type(x) is int and x>=0 for x in (n,b,c,d,s))
             assert b<=c and 2*b<=d<=2*c and not s
             assert sum(k for j,k in fail) == c
-            assert all(1<=j<=166 and k>0 for j,k in fail)
+            assert all(1<=j<=7 and k>0 for j,k in fail)
             assert [j for j,k in fail] == sorted(set(j for j,k in fail))
     assert sum(r[4] for r in data)==125331072
     print("Constant centers. Checked six profiles, the row alphabets and 72 recorded intervals.")
@@ -166,16 +168,109 @@ def fixed_search(cache,prof):
                 assert [list(map(int,v.split(':'))) for v in z[3:]]==rest[-1]
     print("Constant centers. The two methods agree on the counts and neither found a solution.")
 
+
+def shifted_record():
+    t = json.loads(SHIFTED.read_bytes())
+    assert digest(SHIFTED.read_bytes())=='a9c11f6ff3ca0e00a9b79f5cb14b5e989d3743e7f75de8164105682a596e858e'
+    n = sum(CENTERS)
+    assert len(t) == (n+127)//128
+    h = sum(CENTERS[:4])
+    for i,r in enumerate(t):
+        a,b = 128*i,min(n,128*(i+1))
+        assert r[:2]==[a,b] and len(r)==12 and all(type(k) is int and k>=0 for k in r)
+        assert r[2]==4096*(b-a)+12288*(min(h,b)-min(h,a))
+        assert r[2]==sum(r[3:9]) and r[9]==sum(c*37**j for j,c in enumerate(r[4:9]))
+        assert r[11]>=r[10] and r[10]<=r[9]
+    assert list(map(sum,zip(*(row[2:] for row in t)))) == [
+        286052352,1103153,1077,284941919,6203,0,0,10551343987,73006,84850]
+    return t
+
+
+def verify():
+    prof=verify_fixed()
+    shifted_record()
+    print("Nonconstant centers. Verified coverage and statistics of the 545 recorded intervals.")
+    return prof
+
+
+def shifted_trial(cache,reps,blocks,name):
+    exe=cache.compile(name)
+    stamp=digest(exe.read_bytes()+DATA.read_bytes()+row37.COLLECTION.read_bytes())
+    folder=cache.folder/(name+'-'+stamp[:20])
+    folder.mkdir(exist_ok=True)
+    path=folder/'trials.jsonl'
+    done={}
+    full=shifted_record()
+    def expected(row):
+        return 'work '+' '.join(map(str,row))
+    def packet(row):
+        a,b=row[:2]
+        return (f'{a} {b}\n').encode()+b'\n'.join(reps[a:b])+b'\n'
+    if path.exists():
+        for raw in path.read_bytes().splitlines():
+            a,tag,value=json.loads(raw)
+            assert type(a) is int and 0<=a<len(reps) and a%128==0 and a not in done
+            row=full[a//128]
+            assert row[0]==a and expected(row)==value
+            assert tag==digest(stamp.encode()+packet(row)+value.encode())
+            done[a]=row
+    missing=[row for row in blocks if row[0] not in done]
+    if missing:
+        with (folder/'times').open('ab') as err, subprocess.Popen(
+                [exe,DATA,row37.COLLECTION],stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,stderr=err) as p:
+            for row in missing:
+                a=row[0]
+                data=packet(row)
+                p.stdin.write(data)
+                p.stdin.flush()
+                val=p.stdout.readline().decode().strip()
+                if val=='solution':
+                    text=[p.stdout.readline().decode().strip() for _ in (0,1)]
+                    assert all(len(w)==333 and set(w)=={'+','-'} for w in text)
+                    pair=[[1 if s=='+' else -1 for s in w] for w in text]
+                    f=folder/f'pair-{a}.json'
+                    f.write_text(json.dumps(pair)+'\n')
+                    verdict=check_pair.check(pair)
+                    f.with_suffix('.lags').write_text(json.dumps(verdict)+'\n')
+                    assert verdict['accepted']
+                    raise SystemExit(f'Verified pair saved in {f}')
+                assert val==expected(row), (a,val,row)
+                msg=[a,digest(stamp.encode()+data+val.encode()),val]
+                with path.open('a') as records:
+                    records.write(json.dumps(msg)+'\n')
+                done[a]=row
+                if len(done)%32==0:
+                    print(name,len(done),'of',len(blocks),flush=True)
+            p.stdin.close()
+            assert not p.stdout.read() and p.wait()==0
+    assert all(done[row[0]]==row for row in blocks)
+    print(name,'checked',len(blocks),'records')
+
+
+def replay(cache, sample=False):
+    prof=verify()
+    reps=run_centers(cache,prof)
+    blocks=shifted_record()
+    if sample:
+        blocks=[blocks[j] for j in (0,1,64,256,374,540)]
+    else:
+        fixed_search(cache,prof)
+    for name in ('row_shifted','check_row_shifted'):
+        shifted_trial(cache,reps,blocks,name)
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--cache',type=Path,help='check center generation and rerun both constant-center searches')
+    p.add_argument('--cache',type=Path,help='recompute the finite searches here')
+    p.add_argument('--sample',action='store_true',help='check centers and six translated intervals')
     args=p.parse_args()
-    prof=verify_fixed()
-    if args.cache is not None:
+    if args.cache is None:
+        assert not args.sample
+        verify()
+    else:
         from replay import Replay
-        cache=Replay(args.cache)
-        run_centers(cache, prof)
-        fixed_search(cache, prof)
+        replay(Replay(args.cache),args.sample)
 
 
 if __name__ == '__main__':

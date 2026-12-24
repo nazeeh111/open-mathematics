@@ -90,6 +90,7 @@ mixed and skew tests automatically request the catalogue.
 | `--inversion`, `--inverted` | A reflected sign word paired with a symmetric partner, and a reflection and three-cycle on the same word |
 | `--powers` | Order nine on the projected correlations |
 | `--row37` | Both enumerations of pairs of complementary 37-sign rows |
+| `--row-assembly` | Both searches of full sign arrays from repeated complementary rows |
 | `--columns`, `--traces` | Column alignment calculations and low-trace tests at 167 |
 | `--disagreement-actions` | Replay both sign searches for reflected disagreement sets with specified extra multipliers |
 | `--binary-lines` | Both full sign searches at binary rank one over the field of size $2^{36}$ |
@@ -396,21 +397,40 @@ eighteen bits and uses a separate integer lower bound. Their different
 outward allowances keep slightly different numbers of single rows.
 Both final lists must match the same archived file byte for byte.
 
+The same script checks the ten relevant examples from
+[Table 5, version four](https://arxiv.org/pdf/0707.2173v4#page=23).
+It tests all 684 moves of a single element for the discrepant entry,
+then counts every difference after replacing 34 by 33 in its second
+block. The catalogues are generated without using those examples.
+
 ## Lifting repeated 37-sign rows
 
 `python3 -B code/row_assembly.py` verifies the six
 [profiles and template lists](evidence/row-templates.txt) against
-the three row catalogues, then checks the 72 intervals in
-[row-centered.json](evidence/row-centered.json). Its `--cache PATH`
-option recomputes the profiles, center records, the fixed-center
-search and the check on weight-18 templates lacking order-three
-symmetry. The centered join counts labeled choices. Distinct
-labels can give identical signs.
+the three row catalogues. It checks the structure, coverage and
+totals of the 72 intervals in [row-centered.json](evidence/row-centered.json)
+and 545 in [row-shifted.json](evidence/row-shifted.json). A recorded
+interval alone cannot certify failure at a lag.
 
-The two programs for nonconstant centers are separate, with
-verification and the corresponding counts still in preparation.
-The row assumption allows arbitrary locations for the templates,
-including two mates in one word.
+For a full replay use `python3 -B code/row_assembly.py --cache PATH`.
+This recomputes the profiles, the separate check of templates
+lacking order-three symmetry, and both searches at constant centers.
+The second constant-center program reports the first failed lag
+for each of 125,331,072 labeled choices, grouped by interval and lag.
+All failures occur by lag seven. Labels need not give distinct signs.
+
+For the varying centers, the programs independently produce the
+same 69,675 center records up to scaling. They then test
+286,052,352 assignments of orientations. Both check the 84,850
+surviving sign arrays, one by sign products and the other by support
+intersections. The driver compares each interval to the archived
+counts, with separate restart records per executable and input.
+Add `--sample` to regenerate both center lists and test six intervals,
+omitting the full constant-center search. Use the same cache to resume.
+
+The [coverage proof](paper/row-assembly.tex) allows arbitrary locations
+for the templates, including two mates in one word. It requires one
+template pair per type and one center per template within a word.
 
 ## Recovering the signs of the 37 columns
 

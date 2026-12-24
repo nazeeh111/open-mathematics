@@ -97,6 +97,51 @@ def read():
     return out
 
 
+def table_five(groups):
+    # Negative supports in Table 5, pp. 22-23 of arXiv:0707.2173v4.
+    # Use a bit at j for element j and index each catalogue from one.
+    blocks = (
+        ((0x130a9c5bf, 0x59531db7),
+         (0x2702659bf, 0x50b5d452f),
+         (0x991e52df, 0x28351a777),
+         (0x211e9ab2f, 0x1644d0ef7)),
+        ((0x20985a99f, 0x100b46517),
+         (0xc24e629f, 0x44150adb),
+         (0x10a96591f, 0x405318bb),
+         (0x1239514b7, 0x860b937)),
+        ((0x4411961f, 0x432212d5),
+         (0x2225839d, 0x14148967)),
+    )
+    positions = ((37,679,104,680), (295,47,34,511), (8,42))
+    def center(x):
+        v = -sum(points(x))*pow(x.bit_count(),-1,37)
+        return sum(1<<((i+v)%37) for i in points(x))
+    a, b = (set(points(x)) for x in blocks[0][1])
+    initial = [a, b]
+    assert 34 in b and 33 not in b
+    def counts(pair):
+        return Counter((i-j)%37 for u in pair for i in u for j in u if i!=j)
+    good = Counter({i:17 for i in range(1,37)})
+    assert counts(initial)[1]==16
+    moves = []
+    for r,u in enumerate(initial):
+        for i in sorted(u):
+            for j in sorted(set(range(37))-u):
+                trial = initial.copy()
+                trial[r] = (u-{i}) | {j}
+                if counts(trial)==good:
+                    moves.append((r,i,j))
+    assert moves==[(1,34,33)]
+    x, y = groups[0][678]
+    assert a=={(5*i+32)%37 for i in points(x)}
+    assert (b-{34})|{33}=={(5*i+34)%37 for i in points(y)}
+    for t, pairs in enumerate(blocks):
+        for j, (p,q) in enumerate(pairs):
+            if (t,j)==(0,1):
+                q ^= 3<<33
+            assert canonical(t,(center(p),center(q)))==groups[t][positions[t][j]-1]
+
+
 def verify():
     check_cosines()
     log = json.loads(LOG.read_bytes())
@@ -113,7 +158,9 @@ def verify():
         c = [sum(row[3+3*j+t] for row in log['blocks']) for t in range(3)]
         assert tuple(c[:2]) == count(k) and c[2] <= log['control'][j][3]
         counts.append(c[0])
-    for t, group in enumerate(read()):
+    groups = read()
+    table_five(groups)
+    for t, group in enumerate(groups):
         u, v, target = PARAMETERS[t]
         jumps = Counter()
         short = []

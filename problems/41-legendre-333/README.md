@@ -67,6 +67,27 @@ error problems. It leaves open which nonzero errors arise from signs.
 [Source bundle](modular/arxiv.tar.gz) · [Verification](modular/anc/README.md) ·
 [Lean proof of the integer test](lean/LagProbes.lean)
 
+## Lifting pairs of complementary rows
+
+The two sign words can be written as eighteen rows of length 37.
+The [row catalogues](paper/row-catalogue.tex) contain all **680, 537 and 209**
+classes of complementary row pairs with respective positive sums
+$(1,1)$, $(5,11)$ and $(11,13)$. The [checks](code/row37.py) include
+the examples in [Table 5 of Đoković's extended preprint](https://arxiv.org/pdf/0707.2173v4#page=23)
+and identify a one-entry correction to its second $(37;18,18;17)$ example.
+
+The [sign search](paper/row-assembly.tex) rules out a construction
+using one repeated template pair per type of absolute sums.
+Mates can occur in any positions, even in the same word. Negations
+and reversals are independent. Copies of each template must have a
+common center within each word. The two words may use different
+centers. Tests on the **actual 666 signs** reject 125,331,072 labeled
+assignments with constant centers and 84,850 with varying centers
+after the preliminary equations. The counts include repeated arrays.
+The argument allows both individual multiplier groups to be trivial.
+It leaves open constructions with different templates or unrestricted
+centers, and pairs without this row structure.
+
 ## What the results restrict
 
 A unit $u$ is a multiplier of $a$ if $i\mapsto ui+c$ preserves $a$ for
@@ -300,7 +321,9 @@ already force the required border properties. A review of the graph
 searches supplied a second spectral bound from the full correlations.
 The modular review independently reconstructed the threshold examples
 and counts. The column-product review contributed controls
-with two and three ambiguous columns.
+with two and three ambiguous columns. The review of complementary
+rows independently expanded the catalogues and checked the moment
+identities, role counts and seven first-failure totals.
 The [references and acknowledgments](paper/references.tex) distinguish
 prior mathematical results and searches, including the contributors to
 the original multiplier exclusions.

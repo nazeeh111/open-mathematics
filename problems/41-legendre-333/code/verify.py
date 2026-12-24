@@ -337,6 +337,8 @@ def verify():
     eight_templates.verify()
     import eight_pair
     eight_pair.verify()
+    import row_assembly
+    row_assembly.verify()
     import row37
     row37.verify()
     import column_products
