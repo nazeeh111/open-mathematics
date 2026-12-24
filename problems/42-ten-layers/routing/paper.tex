@@ -19,18 +19,19 @@ of a sorting network}
 \keywords{sorting network, depth, restriction, comparator, computer-assisted proof}
 \begin{document}
 \begin{abstract}
-Fix ten inputs of an eighteen-wire comparator network to binary
-constants. Suppose the other eight pass through its first four layers
-without any two of them being compared. We prove that the minimum
-depth of a sorting network with this property is eleven, even if
-the first layer is perfect and the comparison graph is connected by
-layer four. In particular, at every binary input of an eighteen-wire sorter in ten layers,
-raising individual zeroes can change at most seven distinct coordinates
-after four layers. We obtain the lower bound by following changes to
-the fixed inputs and solving three finite problems on at most thirteen
-wires. The proof uses a conditional change at the second output of a
-comparison when both its inputs change. We give replayable certificates and an
-eleven-layer construction. The unrestricted depth on eighteen wires
+In an eighteen-wire comparator network, fix some inputs to binary
+constants and follow the free inputs until two of them meet.
+We prove two sharp restrictions on the first layers of a sorting
+network. If eight free inputs can pass through four layers, the
+minimum depth is eleven. With a perfect first matching, the same
+bound holds if nine can pass through three layers. We give separate
+eleven-layer examples showing that neither condition implies the other.
+The first lower bound uses a comparison whose two outputs change
+together. The second uses simultaneous changes at several positions
+and tests which losses of bits can reach the sorted output in seven
+layers. We supply replayable certificates, a characterization by
+single-bit changes, and a test by clauses of length two for routing
+half the inputs. The unrestricted minimum depth on eighteen wires
 remains between ten and eleven.
 \end{abstract}
 \maketitle
@@ -75,7 +76,19 @@ This is still the minimum if the first layer must be perfect and
 the union of the first four matchings must be connected.
 \end{theorem}
 
-The hypothesis can be checked by running the prefix on ordinary
+\begin{theorem}\label{thm:three}
+Among sorting networks on eighteen wires with a perfect first
+matching for which the three-layer prefix $P$ satisfies $r(P)=9$,
+the minimum depth is eleven.
+\end{theorem}
+
+With a perfect first matching at most one input of each pair
+can be free. Thus $r(P)\le 9$ for every nonempty prefix
+under this assumption. The two theorems have different hypotheses
+even on networks with a perfect first layer. We give examples
+separating them in Section~\ref{sec:upper}.
+
+Either hypothesis can be checked by running the prefix on ordinary
 binary inputs. We identify words with sets of ones and write
 $P(x)$ for the set at the cut. For $i\notin x$ the set
 $P(x\cup\{i\})\setminus P(x)$ is a singleton, since every comparator
@@ -106,16 +119,63 @@ The argument with all free variables initially one proves the
 second equality.
 \end{proof}
 
-Thus a ten-layer sorter would have $|U_P(x)|,|L_P(x)|\le 7$
+For the four-layer prefix of a ten-layer sorter on eighteen wires, this gives $|U_P(x)|,|L_P(x)|\le 7$
 for every $x$. The changes in either union start at one common
 input. Neighbouring words in the image of $P$ could instead have
 come from unrelated input words.
+
+\subsection{A formula for routing half the inputs}
+The second hypothesis admits an especially short test. For
+background on satisfiability of clauses of length two see
+Aspvall, Plass and Tarjan~\cite{apt}.
+
+\begin{proposition}\label{prop:sat}
+Let $P$ be a nonempty prefix on $2m$ wires with a perfect first
+matching. One can express $r(P)=m$ by satisfiability of a formula
+with $m$ Boolean variables and clauses of length at most two.
+The construction takes polynomial time.
+\end{proposition}
+\begin{proof}
+In each initial pair choose which output is live, using the two
+literals of one variable. Either choice is realized by fixing the
+other input to the appropriate constant. Mark the smaller output
+with type zero and the larger with type one. A wire will carry a
+type and a set of literals. The wire is live if a literal in its
+set is true and otherwise carries its type. Initially the sets
+are singletons.
+
+At each subsequent gate, for every literal $u$ from the first
+input set and $v$ from the second, impose
+$\neg u\vee\neg v$. If the types differ, send the entire record
+of type zero to the smaller output and the record of type one to
+the larger. For equal types give both outputs that type. Put the
+union of the sets at the larger output for type zero, and at
+the smaller for type one. Leave the other set empty.
+
+On any assignment obeying the clauses so far, the new clauses
+are satisfied precisely when the two wires are not both live.
+In each allowed case the update is exactly the propagation of
+a variable against a constant or the comparison of two constants.
+This proves the interpretation by induction and gives both
+directions of the assertion. No set ever contains more than $2m$
+literals, so even listing every clause at every comparison takes
+polynomial time.
+\end{proof}
+
+The program \texttt{third/formula.py} computes the transitive
+closure of the implication relation, testing for a variable whose
+two literals imply one another. As a check, it compares the truth
+of each assignment with direct propagation and the final decision
+with exhaustive search. With the adjacent first matching it tests
+every choice of the next two rows on four and six wires. This gives
+$5\,876$ schedules and $46\,608$ assignments. Additional tests use
+even widths from eight through eighteen.
 
 \subsection{Plan of proof}
 Earlier work on depth restricts the first or last few layers
 \cite{bcz,ccems}. Bounds for particular specified prefixes
 of width eighteen are also known \cite{fixed,filters}.
-Here we leave all four matchings unspecified. Section~\ref{sec:prefix}
+In Theorem~\ref{thm:main} all four matchings are unspecified. Section~\ref{sec:prefix}
 reduces the problem to tests on a six-layer suffix. The key
 example is eight free bits together with a ninth bit which
 dominates two of them. Six layers cannot sort this family,
@@ -124,7 +184,12 @@ After using this obstruction, we must still handle comparisons
 where two fixed inputs can each change the same output.
 We prove the finite assertions in Sections~\ref{sec:suffix}
 and~\ref{sec:finite}, using a variation of the central restriction
-of \cite{encounters}. Section~\ref{sec:upper} gives the upper bound.
+of \cite{encounters}. Section~\ref{sec:third} gives a different
+application of the method to Theorem~\ref{thm:three}. There are
+now seven layers after the cut. We must account for several
+fixed inputs reaching one position and for losses of several
+bits in the same test. Section~\ref{sec:upper} gives both upper
+bounds.
 
 Only binary inputs are needed \cite{knuth}. For every threshold $a$
 the map $z\mapsto [z>a]$ commutes with minimum and maximum.
@@ -351,9 +416,12 @@ bound of Theorem~\ref{thm:main}, subject to the finite assertions.
 \section{Tests on a restricted centre}\label{sec:suffix}
 
 We need a necessary condition for adding exterior positions to
-a given circuit. It will be applied twice. The first centre is the
+a given circuit. In this proof the first centre is the
 eight-wire cube. The second centre includes two exterior positions,
-so the set of words on it is a proper subset of a ten-wire cube.
+so the set of words on it is a proper subset of a ten-wire cube. We also give the formulation
+for a nine-wire centre with seven layers remaining, as used in
+Section~\ref{sec:third}. Write $d$ for the number of remaining
+layers.
 
 \subsection{A deletion test}
 Let $X\subseteq\cube^m$ be the test set for the current centre.
@@ -366,11 +434,11 @@ In testing extensions, those other gates might affect trajectories
 outside $X$ and must be allowed back in.
 
 Consider a new position on the right, which changes from one to
-zero. Its label refers to the original eight inputs even when
-$m=10$. The pulse is permitted on a subset $Y\subseteq X$ defined
+zero. Its label refers to the original eight inputs for $m=8,10$
+and to the nine inputs for $m=9$. The pulse is permitted on a subset $Y\subseteq X$ defined
 by \eqref{eq:permit}. Thus $0^m\in Y$. The exterior positions
 apart from this one start at their ordinary values. Before row
-$t+1$ of the suffix, $0\le t<6$, call $(t,i)$ a \emph{slot} if
+$t+1$ of the suffix, $0\le t<d$, call $(t,i)$ a \emph{slot} if
 wire $i$ of the centre is unused by $Q$ in that row.
 
 \begin{lemma}\label{lem:contact}
@@ -485,7 +553,7 @@ distinct leaves. The mass of the leaf for $p$ is at least
 $2^{a(p,t)-t}$. Summing proves \eqref{eq:charge}.
 \end{proof}
 
-It suffices here to enforce \eqref{eq:charge} at individual slots.
+For the six-layer calculation it suffices to enforce \eqref{eq:charge} at individual slots.
 We discard the labels temporarily, retaining the sign and the list of
 slots. We allow arbitrary multiplicities up to the desired number of
 routes and restore all possible labels afterwards. This can admit
@@ -494,22 +562,27 @@ extra candidates but cannot remove the routes of an actual sorter.
 \section{Finite coverage and certificates}\label{sec:finite}
 
 We describe the finite proof of Lemma~\ref{lem:six}. The programs
-and data for all three enumerations are in the
-\href{https://github.com/nazeeh111/open-mathematics/tree/cf21c7c03d6a07fd37a07b66bd345578dea8dde4/problems/42-ten-layers/routing}{archive at revision \texttt{cf21c7c0}}.
+and data for the three forests and the seven-layer calculation
+of Section~\ref{sec:third} are in the
+\href{https://github.com/nazeeh111/open-mathematics/tree/43752475287829ced55704cfede5627ae5b0506d/problems/42-ten-layers/routing}{archive at revision \texttt{43752475}}.
 Run \texttt{python3 -B replay.py} in its \texttt{routing} directory.
-The computation uses the Python standard library and a C++17 compiler.
+The computation uses the standard library of Python 3.10 or later and a
+C++17 compiler.
 
 \subsection{Initial matchings}
 The eight centre inputs are unrestricted on their pure test.
 After removing inactive gates there are $k$ gates in the first
 layer for some $0\le k\le 4$. Permute the inputs and untangle
 as in Lemma~\ref{lem:order} to obtain the pairs
-$(1,2),(3,4),\dots,(2k-1,2k)$. Activity of a comparison depends
-on the labeling, so the relabeling requires some care. In this
+$(1,2),(3,4),\dots,(2k-1,2k)$. The relabeling must take the active part
+of the circuit into account. In this
 first step map each original first pair in increasing order.
-A later gate on the pure test might become inactive after relabeling.
-Erase all such gates from the pure description, keeping them
-optional for other tests.
+After untangling, take the active gates on the pure test and
+keep all other gates optional for later tests. In fact any gate
+active before the relabeling has both strict input orders on the
+pure cube, one by activity and the other on a sorted input.
+This property survives a permutation of the input words and
+interchanges of gate endpoints.
 
 The second active row cannot repeat a first pair. Conversely, a
 comparison of positions in different first pairs, or one involving
@@ -725,7 +798,317 @@ small positive instances and compares the routing criterion with
 both single-bit tests of Proposition~\ref{prop:derivative} on all
 $10^3$ three-layer schedules and all $3^4$ assignments on four wires.
 
-\section{An attaining network}\label{sec:upper}
+\section{Nine inputs through three layers}\label{sec:third}
+
+We now prove the lower bound of Theorem~\ref{thm:three}.
+Assume the first layer is perfect, exactly nine inputs are
+free, and they pass independently through the first three rows.
+We will derive a contradiction from the existence of a sorting
+suffix of seven layers. As before a shorter sorter can be padded
+at the end.
+
+\subsection{Grouping the changes}
+Follow the nine fixed inputs as in Section~\ref{sec:prefix},
+now with a centre $C$ of nine wires. Every first pair consists
+of one free and one fixed input. Name each path by the index
+$i\in C$ of its first partner at the cut. Its label $A_i$
+contains $i$. When two paths of the same sign meet, their
+single changes reach the same output and they agree thereafter.
+Opposite signs remain distinct. Group the nine origins according
+to their terminal positions in the prefix. Only these occupied
+positions are needed as exterior inputs to the suffix.
+
+For every $i$, an individual pulse with label $A_i$ must be
+accommodated on the corresponding position. We also need a
+simultaneous test. For any group $G$ put
+\[
+                         B_G=\bigcup_{i\in G}A_i .
+\]
+Call the group eligible on $x$ when \eqref{eq:permit} holds with
+this label and its sign.
+
+\begin{lemma}\label{lem:simul}
+Fix one sign. On any centre input, any subset of eligible
+groups of that sign can carry simultaneous pulses, with all other
+exterior positions ordinary.
+\end{lemma}
+\begin{proof}
+Switch one representative from each selected group. Their paths
+cannot have shared a comparison, since their signs agree and they
+end at different positions. Every live neighbour of each switched
+path has the required value. The simultaneous propagation argument
+of Section~\ref{sec:prefix} applies.
+\end{proof}
+
+This claim does not require independence of opposite signs.
+The union of the one-sign families contains the entire chain
+of nondecreasing words in the order left, centre, right. For a
+word on that chain with a pulse, the entire centre has the value
+required by that pulse. Thus Lemma~\ref{lem:order} gives one
+ascending suffix for all these tests, including the individual
+ones, with unused positions removed. In particular all the tests
+use the same active centre $Q$.
+
+\begin{lemma}\label{lem:tags}
+The labels can be chosen, enlarging some if necessary, to satisfy
+the following conditions.
+\begin{enumerate}
+\item The nonempty groups partition $C$. Their sizes are at most
+four. Each label contains its origin $i$ and has size at most three.
+\item A singleton group has two further entries besides $i$,
+with repetitions permitted. Its label is the set of the three
+entries. Count both further entries, including repetitions, as
+charges to positions of $C$.
+\item In a group of size $k\ge2$ each label has size at most two
+and at least $2k-4$ labels have size one. Charge each position in
+$\bigcup_{i\in G}(A_i\setminus\{i\})$ once for this group.
+\item The total charge to each position of $C$ is at most two.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Only rows two and three remain after the first pairing.
+A group can at most double at each step. Every member of a
+nonsingleton group misses at least one live contact to coalesce.
+Three paths ending together include a pair coalescing in the
+second row and then joining the third in the third row.
+Four require two such pairs. Each path participating in
+both coalescences has only its first contact.
+
+In each of rows two and three record the live contacts of
+occupied positions. A contact is counted just once even when it
+serves several paths already together. Each live wire occurs at
+most once in this row. For a singleton missing a contact in this
+row, assign a live wire unused by the recorded contacts, choosing
+different wires for the missing entries. This is possible since
+there are at most nine occupied positions, and each missing
+singleton occupies a different one. We need no physical gate for
+a new entry. It merely narrows the tests. Each charge of part~3
+is accounted for by at least one recorded contact. Different
+groups cannot use the same contact. This proves the last assertion.
+\end{proof}
+
+\subsection{Required exterior contacts}
+On the full cube of nine centre inputs compute all effective
+routes of Section~\ref{sec:suffix}, for both signs and all labels
+of sizes one to three. For each group take one such route per
+origin, with its chosen label. The empty test for a right pulse
+has centre $0^9$ and that for a left pulse has centre $1^9$.
+On this test all the origins in a group start at the \emph{same}
+exterior position. Their effective lists are sublists of the
+contacts of one physical path. Hence any marks in one row agree.
+Use the union of their marks as the list for the group, retaining
+its sign. We count lists from distinct groups separately even
+when they agree.
+
+\begin{lemma}\label{lem:times}
+These signed lists satisfy \eqref{eq:charge} on all slots.
+For each sign $s$ they also satisfy
+\[
+               \sum_{p\text{ of sign }s} 2^{|p|}\le 2^7,
+\]
+where $|p|$ counts marks. Lists of opposite signs have no
+common slot. For any two groups of the same sign there is a
+row of the suffix unmarked by both, with no common marked
+slot before it and no two different marks in the same row
+after it.
+\end{lemma}
+\begin{proof}
+All marks in the union require actual contacts, so the argument
+of Lemma~\ref{lem:charge} still applies. On the empty test the
+single right pulse must finish at the first position to the right
+of $C$, by sortedness. The analogous left pulse ends immediately
+to its left. Tracing back from each common destination through
+seven layers gives the displayed bound by the same mass splitting.
+A contact with a centre wire has a unique exterior endpoint and
+thus a unique sign. Two empty-test paths of like sign must coalesce
+in a comparison of exterior positions. In this row both are
+unmarked. They are distinct beforehand and identical afterwards,
+as claimed.
+\end{proof}
+
+\subsection{Testing several simultaneous losses}
+For one sign $s$, call a bit of value $s$ a token and represent
+a centre word by its set $Y\subseteq C$ of tokens. A pulse of
+this sign carries $1-s$. Thus a group of sign $s$ is eligible
+exactly when $Y\cap B_G=\varnothing$. If at least $j$ groups
+are eligible, for $1\le j\le |Y|$, select exactly $j$ of them.
+When the complete output is sorted, the centre retains
+$|Y|-j$ tokens, on the right for $s=1$ and on the left for $s=0$.
+
+Reserve all marked slots, for both signs and regardless of the
+selected groups. At each row of the following calculation use the
+active comparisons of $Q$. Among its unused centre positions,
+allow any matching of additional pairs $i<h$ satisfying both
+conditions below.
+\begin{enumerate}
+\item Neither endpoint is reserved in that row.
+\item The bit columns immediately before this row on the pure
+test satisfy $V_i\subseteq V_h$.
+\end{enumerate}
+Apply all these comparisons to the current bits. On positions left
+free, except those reserved for sign $1-s$, allow arbitrary token
+deletions. Compute the union of the resulting sets of words over
+every matching and deletion choice. Iterate for seven steps from
+the single word $Y$.
+
+\begin{lemma}\label{lem:loss}
+If the indicated terminal word with $|Y|-j$ tokens is absent
+from this union, fewer than $j$ groups of sign $s$ can be
+eligible on $Y$.
+\end{lemma}
+\begin{proof}
+Otherwise the test with exactly $j$ pulses exists by
+Lemma~\ref{lem:simul}. Every mark is a physical centre contact
+in the common suffix. Any additional internal comparison is
+inactive on the pure cube and so must satisfy the two conditions.
+With only right pulses, left positions retain their ordinary
+zeroes throughout. A contact with a right position can only
+delete a one from the centre or leave it unchanged. It cannot
+affect a position reserved for the left side. For left pulses
+the reflected complementary statement holds. Thus each actual
+transition occurs among the permitted ones. The union even
+allows different choices of gates at different words. It must
+contain the required sorted terminal word.
+\end{proof}
+
+\subsection{Exhaustive calculation}
+Here are details of the finite verification. It uses neither
+a bound on the number of gates nor a list of known sorters.
+
+\begin{lemma}\label{lem:empty}
+For no active seven-layer centre on nine wires can one choose
+groups, labels and marked lists satisfying
+Lemmas~\ref{lem:tags}, \ref{lem:times} and \ref{lem:loss}
+and the individual effective route requirements.
+\end{lemma}
+\begin{proof}[Proof by finite enumeration]
+First reproduce the enumeration in \cite{encounters}. As in
+Section~\ref{sec:finite}, a permutation of the centre at the
+cut acts also on the indices in every label. The restrictions
+on labels, including which origin is named by which first
+partner, are invariant under this simultaneous relabeling.
+Use the same two-row normalization on nine wires. There are
+$2\,620$ matchings to consider for the second row before
+removing repetitions and taking orbits. The results, by the
+number $p$ of comparisons in the first row, are
+\[
+\begin{array}{l|rrrrr|r}
+p&0&1&2&3&4&\text{total}\\ \hline
+\text{two-row openings}&5&15&55&112&113&300\\
+\text{active circuits}&0&0&0&68&7\,768&7\,836 .
+\end{array}
+\]
+For each opening take its full binary image. On the remaining
+five rows the program \texttt{audit.cpp} simulates one word of
+the image on the required gates. If an optional inversion is
+available it takes one at the earliest possible time and branches
+on including or forbidding it. The earlier trajectory on this
+word cannot change. Hence the included gate is active in every
+completion. With no available inversion the word is settled by
+Lemma~\ref{lem:tree}. Check it and proceed to another word,
+discarding any failure. At the end the required gates are exactly
+the active part. Separately \texttt{encounters.cpp} uses the
+first encounter recursion, projecting the intermediate vertices
+through the two initial matchings. The replay requires identical
+sets of resulting circuits at each opening.
+
+For each resulting circuit the checker in \texttt{third/profiles.py}
+computes the single changes by forward propagation as in
+Section~\ref{sec:finite}. Enumerate every effective list for each
+sign and allowed label by marking or skipping each row. If some
+remaining test word has no future acceptable slot, the recursion
+can stop on this branch. There are $1\,058\,500$ signed lists
+with labels in total, counted separately by circuit.
+
+For an unmerged path try each origin in its label, then each
+unordered pair of entries from the label, with repetition,
+requiring their union with the origin to be the label. For a
+merged group try each set of $k=2,3,4$ origins and each choice of
+$2k-4$ among these to have one-element labels. For each of the
+others allow either size one or size two. All labels contain the
+corresponding origin. Form the union of marks as above for every
+consistent choice. Store with the signed union the possible triples
+\[
+          (G,H,J),
+\]
+where $G$ is the origin set and $H,J$ are the positions charged
+at least once and twice, respectively, by Lemma~\ref{lem:tags}.
+Then $B_G=G\cup H$ for this choice. The triples contain everything
+needed for eligibility and charges. There are $104\,764$ distinct
+signed lists before counting triples, again summed by circuit.
+
+Enumerate multisets of these lists in nondecreasing order.
+On extension check the slot and terminal bounds, try every
+possible coalescence time for each pair of the same sign, and
+test opposite signs for disjointness of slots. Carry the set of
+all possible unions of disjoint origin sets, initially containing
+only the empty set. To extend a union, take any available
+$G$ disjoint from it and adjoin $G$. Report the multiset when
+the full set occurs. Continue the recursion on any proper unions,
+even for a multiset already reported. Each step adds a nonempty
+set, so the recursion has depth at most nine. This gives the
+following counts across the $128$ circuits with a reported multiset.
+\[
+\begin{array}{l|rrrr|r}
+\text{number of groups}&6&7&8&9&\text{total}\\ \hline
+\text{multisets}&56&1\,402&978&1\,330&3\,766
+\end{array}
+\]
+
+The file \texttt{third/losses.xz} provides one record per multiset.
+The checker compares all multiset keys with its own enumeration
+and rejects duplicates. Each record contains zero or more triples
+$(s,Y,j)$ coded by
+\[
+          1024j+512s+\sum_{i\in Y}2^{i-1}.
+\]
+Here the indices start at one. The checker uses all $15\,246$
+triples. For each, \texttt{third/checkloss.py} starts from $Y$
+alone and verifies the absence of the required word by the
+forward computation in Lemma~\ref{lem:loss}. To generate
+the optional internal matchings, leave the first unused wire
+free or pair it with each legal remaining partner in turn.
+For each matching the permitted losses are generated one free
+wire at a time, retaining both alternatives at each step.
+
+Finally, for each list in the multiset assign a triple $(G,H,J)$
+from its stored choices. Require the origin sets to be disjoint
+and to cover $C$. Reject more than two charges at any position.
+For each verified obstruction count assigned lists of sign $s$
+with $(G\cup H)\cap Y=\varnothing$. Reject as soon as that count
+reaches $j$. Equal lists can use their triples in nondecreasing
+order since all the tests are invariant under permuting these
+copies. A branch can also stop if some remaining origin is absent
+from the remaining options, or the number of unused origins is
+less than the number of remaining lists or greater than the sum
+of their maximum possible group sizes. For all $3\,766$ multisets
+the number of complete assignments passing these checks is zero.
+\end{proof}
+
+For clarity, the slot and terminal calculation uses separate
+twelve-bit counters. Scale the capacities to $128$, start each
+field at $2048-129$ and add the scaled charges. Each summand is
+at most $128$, since a mark has at most one earlier mark per
+earlier layer. The bit of value $2048$ detects excess and no
+carry reaches another field. For the eligibility tests use
+five-bit fields starting at $16-j$. At most nine unit increments
+are made and the bit of value $16$ detects a contradiction.
+When sets of possible unions are represented by bits indexed by
+subsets, extension by a disjoint mask is a shift by its integer
+value, after removing the intersecting subsets. Disjoint masks
+add without carries.
+
+The generator \texttt{third/produce.cpp} instead works backward
+from allowable terminal weights, with reflection and complementation
+for the left side. Its reproduced records must agree byte for
+byte after decompression. The forward check of the records and
+coverage is sufficient without assuming the generator is correct.
+The contradiction in Lemma~\ref{lem:empty} proves the lower bound
+of Theorem~\ref{thm:three}.
+
+\section{Attaining networks}\label{sec:upper}
+
+\subsection{Eight through four}
 
 The following circuit comes from the two-block construction
 \texttt{merge18.txt} in \cite{filters}. Interchange the input
@@ -773,16 +1156,72 @@ in blocks of $4096$ tests, and compares each recovered
 output with the sorted word of the same weight. This completes
 the proof of Theorem~\ref{thm:main} by the zero-one principle.
 
+\newpage
+\subsection{Nine through three}
+A separate construction found by search gives the upper bound
+for Theorem~\ref{thm:three}. Here the first three layers all join
+positions in $\{4,\ldots,12\}$ to positions outside that set.
+\begingroup
+\small
+\[
+\setlength{\arraycolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{array}{r|l}
+1&(1,4)(2,5)(3,6)(7,13)(8,14)(9,15)(10,16)(11,17)(12,18)\\
+2&(1,6)(2,11)(3,4)(5,14)(7,16)(8,18)(9,17)(10,15)(12,13)\\
+3&(1,5)(2,10)(3,8)(4,18)(6,14)(7,15)(9,13)(11,16)(12,17)\\
+4&(1,2)(3,15)(4,9)(5,12)(6,7)(8,11)(10,18)(13,14)(16,17)\\
+5&(2,3)(4,8)(5,6)(7,12)(9,11)(10,13)(15,16)(17,18)\\
+6&(1,4)(2,5)(3,10)(6,8)(7,15)(9,13)(11,16)(12,17)(14,18)\\
+7&(1,2)(3,6)(4,5)(7,8)(9,10)(11,12)(13,15)(16,17)\\
+8&(3,4)(5,6)(7,9)(8,10)(11,13)(12,15)(14,16)\\
+9&(2,3)(4,7)(6,9)(8,11)(10,13)(12,14)(15,17)\\
+10&(3,4)(5,7)(6,8)(9,11)(10,12)(13,14)(15,16)(17,18)\\
+11&(4,5)(6,7)(8,9)(10,11)(12,13)(14,15)(16,17)
+\end{array}
+\]
+\endgroup
+Set positions $1,2,3$ to zero and $13,\ldots,18$ to one.
+Each of the nine free inputs passes unchanged through all three
+rows, since any comparison taking place there has the smaller
+position fixed at zero or the larger position fixed at one.
+The program \texttt{third/attain.py} checks this on all $512$
+assignments. It invokes the scalar checker \texttt{check.py}
+to verify the matchings and all $90$ comparisons on all $262144$
+binary words. This proves the upper bound.
+
+For the first example none of the $2^9$ choices of live first
+outputs survives through three layers. For the second example
+exactly one does. To test the four-layer condition in the second
+example it suffices to leave one first pair entirely fixed,
+with outputs $00,01$ or $11$, and choose one live output for
+each remaining pair. These are all possibilities, since a
+routing of more than eight variables would give one of eight
+by freezing variables. Direct propagation through layers two
+to four gives no routing among the $9\cdot3\cdot 2^8=6\,912$
+choices. The replay checks both separation claims.
+
 \section{Scope}
 
-The result gives a test on a proposed prefix alone. For each
-binary input, form the set of positions reached by increasing
-individual zeroes, or by decreasing individual ones. A set of
-size at least eight after four layers precludes any six-layer
-completion. No bound on the number of positions reached by
-combining changes from \emph{different} initial words has been
-used. Prefixes with $r(P)\le 7$ remain to be considered for
-the unrestricted problem \eqref{eq:bounds}.
+For a proposed prefix, finding eight distinct positions reached
+by raising individual zeroes of one word after four layers
+precludes any six-layer completion. No assertion here concerns
+the union of changes from unrelated words. For a perfect first
+matching, finding nine such positions after three layers already
+precludes any seven-layer completion.
+
+A first matching can always be made perfect on eighteen wires
+by pairing the idle inputs. These new comparisons can equally
+well be made before the old network, so the result still sorts.
+Consequently the unrestricted question \eqref{eq:bounds} reduces
+to the existence of a sorter with a perfect first matching and
+\[
+                     r(P_3)\le 8,\qquad r(P_4)\le 7,
+\]
+where $P_t$ denotes its first $t$ layers and the required total
+depth is ten. These conditions apply to the completed prefix.
+We do not infer that completing a matching preserves its routing
+number. The remaining prefixes have not been classified.
 
 \section*{Acknowledgments}
 The construction tables of Bert Dobbelaere and the earlier
@@ -811,6 +1250,13 @@ S.~W. Al-Haj Baddar and K.~E. Batcher,
 \emph{An 11-step sorting network for 18 elements},
 Parallel Process. Lett. \textbf{19} (2009), 97--103.
 \href{https://doi.org/10.1142/S0129626409000092}{doi:10.1142/S0129626409000092}.
+
+\bibitem{apt}
+B.~Aspvall, M.~F. Plass and R.~E. Tarjan,
+\emph{A linear-time algorithm for testing the truth of certain
+quantified Boolean formulas},
+Inform. Process. Lett. \textbf{8} (1979), 121--123.
+\href{https://doi.org/10.1016/0020-0190(79)90002-4}{doi:10.1016/0020-0190(79)90002-4}.
 
 \bibitem{bcz}
 D.~Bundala, M.~Codish, L.~Cruz-Filipe, P.~Schneider-Kamp and

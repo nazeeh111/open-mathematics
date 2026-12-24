@@ -47,19 +47,25 @@ At width 18 and depth ten, eight layers are available after the first two. A [te
 
 The [two-layer image calculation](encounters/fibres.cpp) fixes the nine middle bits and describes the possible simultaneous exterior changes as independent choices on paths. Across all 2,410 alternating colourings of the 411 listed openings, simulation gives 14,898,576 distinct words when counted separately by colouring. Of these, 11,529,606 are fixed by both opening layers. In 2,004 colourings restricting the search to the latter words would omit tests.
 
-## When eight inputs can remain independent
+## Independent inputs through three or four layers
 
 Choose any ten inputs and set each to zero or one. A free variable compared with zero leaves on the larger wire, and one compared with one leaves on the smaller wire. If the other eight inputs can pass through four layers this way without any two of them meeting, the minimum sorting depth in this class is **eleven**. The [proof](routing/paper.pdf) covers all matchings, including idle wires. The [attaining example](routing/example.txt) uses 84 comparisons and has a perfect first matching. Its comparison graph is connected by layer four.
 
 One practical test for a proposed prefix uses binary inputs alone. Start with any word. Raise each of its zeroes separately and record which output position after layer four changes. Finding eight distinct positions rules out a six-layer continuation. A prefix passing this test may still fail to extend.
 
-The [small archive](routing-replay.zip) contains all three proof forests, their generator, a separate scalar reader and two calculations of the possible contacts. From the unzipped folder or here run
+There is a second restriction when the first matching is perfect. If nine inputs pass independently through three layers, the minimum depth is also **eleven**. The [new construction](routing/third/nine.txt) uses 90 comparisons. With the first three inputs fixed low and the last six high, inputs 4 through 12 pass unchanged. This network cannot route eight through four layers. The 84-comparison network cannot route nine through three. The two tests therefore rule out different cases.
+
+The [three-layer test](routing/third/formula.py) uses one Boolean variable per first pair. Comparing the idle inputs of any incomplete first matching before the network makes the first layer perfect without increasing the depth. Apply both restrictions to the resulting schedule.
+
+The [small archive](routing-replay.zip) contains both calculations, the certificates, the independent checks and both witnesses. From the extracted folder or here run
 
 ~~~sh
 python3 -B routing/replay.py
 ~~~
 
-The reader checks 761 active six-layer circuits on eight unrestricted inputs and 3,744 active extensions on ten positions. The last forest closes all 12,192 cases remaining for this restriction. The [witness check](routing/witness.py) tests all 262,144 inputs and the map of all 256 free assignments. In a checkout the separate scalar check is `python3 -B check.py 18 11 routing/example.txt`.
+The four-layer replay checks 761 active six-layer circuits on eight unrestricted inputs and 3,744 active extensions on ten positions. The last forest closes all 12,192 cases remaining for this restriction. The [witness check](routing/witness.py) tests all 262,144 inputs and the map of all 256 free assignments. In a checkout the separate scalar check is `python3 -B check.py 18 11 routing/example.txt`.
+
+The [three-layer replay](routing/third/) enumerates 7,836 active circuits on nine wires in seven layers, using two methods. Only 128 circuits retain any of the 3,766 multisets of possible contacts. The checker verifies 15,246 obstructions by propagating all permitted changes forward and accounts for every assignment of the nine initial partners. The [new witness check](routing/third/attain.py) tests all 262,144 inputs, all 512 free assignments and the separation claims.
 
 ## What two projections tell us
 
