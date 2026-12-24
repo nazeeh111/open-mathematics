@@ -1,0 +1,1211 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage[expansion=false]{microtype}
+\hypersetup{
+ pdftitle={Learning monotone decision trees near the extremal-point bound},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Proper learning under the uniform distribution},
+ pdfkeywords={Membership queries, decision tree rank, minimal certificates, monotone Boolean functions}}
+\setlength{\textwidth}{34pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\pp}{\mathbb P}
+\newcommand{\ee}{\mathbb E}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\cl}[1]{\lceil #1\rceil}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\Primes}{\mathcal P}
+\newcommand{\J}{\mathcal J}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\title[Learning near the extremal-point bound]{Learning monotone decision trees\\near the extremal-point bound}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 06E30}
+\keywords{Monotone Boolean function, decision tree, membership query, extremal point}
+\begin{document}
+\begin{abstract}
+Let $L$ be the minimum number of leaves in a decision tree for an
+increasing Boolean function, and let $H$ count its minimal ones and
+maximal zeros together. Always $L\ge H$. Given only an upper bound
+$s$ on $L$ and membership queries, we construct an ordinary decision
+tree of uniform error at most $\eps$ in deterministic time
+$2^{O(\log^2(2+L-H))}\poly(n,s,1/\eps)$. The output size is
+polynomial independently of $L-H$. When $L=H$ we use at most $s$
+leaves. A minimal certificate at a node determines the entire set
+of favorable tests at a particular descendant leaf. We use this
+observation to limit the number of restrictions that have to be
+searched, and handle exceptional leaves by a rank search on partial
+labels. A second algorithm learns exactly in time
+$16^\nu\poly(n,s)$, where $\nu$ is the maximum packing of disjoint
+sets of at most four variables on which a restriction is nonconstant
+and has no one-bit certificate. We also combine this algorithm with
+the recovery of hidden disjoint subformulas.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A membership query can check a proposed certificate of an increasing
+Boolean function by evaluating it at one corner. Finding certificates
+for individual inputs is also easy. What makes proper learning harder
+is that all the tests on a common path must be paid for, even tests
+that end up unnecessary for certifying the final label.
+
+We study the monotone-target question of Blanc, Lange, Qiao and
+Tan~\cite[Section~4]{problem}. An ordinary tree tests one coordinate
+at each internal node, branches on the answer and assigns a bit to
+each leaf. Its size counts all leaves, including separate copies of
+any identical continuations. An unknown $f\colon\bits^n\to\bits$ is
+increasing in the coordinatewise order. Given $n$, $s\ge1$ and
+$0<\eps<1$, with the promise that $f$ has a tree with at most $s$
+leaves, we may query $f$ on any input. We seek an explicit ordinary
+tree disagreeing with $f$ on at most an $\eps$ fraction of the cube.
+The hypothesis need not be increasing. The question asks for
+polynomial total time in $n,s,1/\eps$ and success probability at
+least $2/3$. All our learners are deterministic. The general
+polynomial-time question remains open.
+
+Write $L=L(f)$ for the minimum exact tree size. A \emph{prime} of
+label $b$ is an inclusion-minimal set of coordinates such that
+fixing them all to $b$ forces $b$. Write $\Primes_b(f)$ for this
+family and
+\[
+                 H=H(f)=|\Primes_0(f)|+|\Primes_1(f)|.
+\]
+Each prime corresponds to an extremal point, a minimal one or a
+maximal zero, by putting the other bits at $1-b$. Each leaf contains
+at most one extremal point. Indeed a leaf is closed under meet and
+join, so it cannot contain two distinct minimal ones or two distinct
+maximal zeros. Thus $H\le L$. Every restriction still has an exact
+tree of size at most $s$, and hence at most $s$ primes.
+
+\begin{theorem}\label{th:excess}
+There is a membership learner in the stated model taking time
+\[
+                2^{O(\log^2(2+L-H))}\poly(n,s,1/\eps).
+\]
+It requires neither $L$ nor $H$. Its output size is polynomial
+in $s,1/\eps$ for all targets, and is at most $s$ when $L=H$.
+\end{theorem}
+
+In particular this gives polynomial total time for
+$L-H\le 2^{O(\sqrt{\log(2+ns/\eps)})}$. All logarithms are base two.
+We take the accuracy to be rational and allow the time to read
+and perform polynomial-bit arithmetic on the supplied parameters.
+One may round the accuracy down to a power of two within a factor
+of two. For $n=0$ return the single queried label.
+
+A second result uses only restrictions to small sets. Call a
+restriction an \emph{obstruction} if it has at most four free
+coordinates, is nonconstant and has no certificate on just one
+coordinate. The number $\nu(f)$ is the maximum number of obstructions
+with pairwise disjoint free sets. Their assignments outside these
+sets can be incompatible.
+
+\begin{theorem}\label{th:four}
+There is an exact membership learner with time
+$16^{\nu(f)}\poly(n,s)$ and at most $16^{\nu(f)}H(f)$ leaves.
+It needs neither $\nu(f)$ nor $s$.
+\end{theorem}
+
+For example, suppose there are $k$ hidden bits such that fixing
+them in any way leaves a decision list of literals or a constant.
+Every obstruction must meet this set, so $\nu(f)\le k$.
+Theorem~\ref{th:four} applies more generally. Even a function with
+no obstruction can fail to have a one-bit certificate.
+
+\subsection{Approach and context}
+Call a tree \emph{fresh} if no path repeats a test. We may always
+take exact comparison trees to be fresh. Suppressing tests whose
+answers are already known does not change the remaining paths'
+sets of tested positions. At a leaf of label $b$ record the
+coordinates whose answers were $b$. This set is a certificate
+by monotonicity. It is a prime precisely when there is an extremal
+point at the leaf. Thus exactly $L-H$ leaves of any optimal fresh
+tree lack this property.
+
+We use both labels to test an upper prefix. Two short witnesses
+make it possible to index the prefix by subsets of primes. When a
+witness is missing, there may still be a good tree below this
+prefix. We adapt the rank recursion of Ehrenfeucht and
+Haussler~\cite{eh} to partial labels. A failure of that recursion
+itself leads to a witness test. This gives a way of continuing
+without seeing the exceptional leaves or listing the primes.
+Section~\ref{sec:profiles} gives the more general condition used
+by the argument.
+
+Blanc et al.~\cite{blqt} use influential variables and dynamic
+programming to return at most $s$ leaves in almost polynomial time
+for inverse polylogarithmic accuracy. Their increasing-target result uses
+uniform examples. For fixed accuracy, O'Donnell and
+Servedio~\cite{os} give a polynomial-time Fourier learner. Wang~\cite[Appendix~V.2]{wang}
+shows a limitation on describing restrictions along paths by bounded
+unions of global minimal certificates, even for monotone targets
+at constant error. Our result assumes a property of a comparison
+tree when it uses such unions. The comparison-tree hypothesis
+cannot be dropped from the proof.
+
+The one-label equality has a history. Takenaga, Nakajima and
+Yajima~\cite{tny} call a positive Boolean function tree-shellable
+if some decision tree has just one positive leaf per positive
+prime. Takenaga and Katougi~\cite{tk} study restrictions on the
+DNF, including a recognition algorithm at constant term width.
+Equality $L=H$ asks for both one-label equalities in the same tree.
+We do not assume that a tree witnessing one of them also witnesses
+the other. Our input is a membership oracle, and the task here is
+approximate learning, with an excess parameter.
+
+A different approach uses the comparison order on variables.
+For totally ordered variables a tree meeting the extremal-point
+bound is known, and a bounded number of chains gives further
+learners~\cite{compare}. We work with certificates on actual paths
+and use comparisons locally to find obstructions. The
+characterizations of linear read-once functions by Lozin et
+al.~\cite[Theorems~6--8]{lozin} include the extremal-point
+minimum in terms of the number of relevant variables, and forbidden
+restrictions within the read-once and threshold classes. Our
+obstructions need not detect every failure of the decision-list
+property. Section~\ref{sec:separate} shows how to combine them with
+the disjoint gate method of~\cite{gates}.
+
+\section{Lifting a certificate}\label{sec:profiles}
+
+For a label $b$ write a word as the set of its positions equal to
+$b$, called its favorable positions. In these coordinates the
+indicator of label $b$ is increasing. At a prefix $\alpha$ let
+$A_b$ be its favorable pins for label $b$, and let $g$ denote the
+restriction of $f$ to the free coordinates. We write $g_b(Y)$ for
+the indicator that $g$ takes label $b$ on the word with favorable
+set $Y$ among those coordinates. A set $Y$ forces the label exactly
+when $g_b(Y)=1$.
+
+\begin{lemma}\label{le:lift}
+Suppose $\alpha$ is the actual path to a node of a fresh exact
+comparison tree. For every $R\in\Primes_b(g)$, there is a leaf
+below this node with label $b$ and full set of favorable tests
+exactly $A_b\cup R$. Distinct such $R$ give distinct leaves.
+\end{lemma}
+\begin{proof}
+Complete the prefix by the word with favorable set $R$ on the free
+coordinates. The reached path can have no other favorable tests.
+It must test every coordinate in $R$, since changing any one of
+them to its adverse value changes the label. The sets of tests
+distinguish the leaves.
+\end{proof}
+
+For any fresh tree, different leaves of the same label have different
+sets of favorable tests, by their first divergence. The favorable
+set at a $b$-leaf is a certificate because its extremal completion,
+with every other bit adverse, follows that very path. An extremal
+point at the leaf must have exactly that support.
+
+The path qualification in Lemma~\ref{le:lift} matters. A tree for
+$x_1\lor(x_2\land x_3)$ testing in the indicated order uses exactly
+$H=4$ leaves. Pinning $x_2=1$ alone leaves the prime $\{1\}$ for
+label one, but $\{1,2\}$ is not a global prime. This pinning
+does not correspond to a node of that tree.
+
+Let $\J_0,\J_1$ be two families of sets of coordinates, each of size
+at most $M$. Only membership tests in the families are needed.
+We call a $b$-leaf exceptional if its full favorable test set is
+outside $\J_b$.
+\begin{theorem}\label{th:general}
+Suppose there exists a fresh exact comparison tree of size at most
+$S$ with at most $a$ exceptional leaves of each label. A deterministic
+membership learner, given $S,a$ and the two family tests, returns a
+tree with at most $S2^h$ leaves and error at most $\eps$, where
+\[
+ r=\begin{cases}0&a=0,\\1+\cl{\log a}&a>0,\end{cases}
+ \qquad h=3(r+\cl{\log(8/\eps)}).
+\]
+At $a=0$ the output has at most $S$ leaves. The running time is
+\[
+       2^{O(\log^2(2+a))}\poly(n,s,S,M,1/\eps)
+\]
+in addition to the cost of at most this many family tests. The
+tests are only made on sets of size
+$O(\log(2+sS(1+a)/\eps))$. Even if the structural hypothesis
+fails, any tree returned under the size-$s$ promise has the stated
+error and output bounds. The algorithm may also report failure
+in this case.
+\end{theorem}
+
+\begin{proof}[Deduction of Theorem~\ref{th:excess}]
+Take $\J_b=\Primes_b(f)$, $M=S=s$. Test membership by asking at
+the favorable set and its one-position deletions. Use trial budgets
+$0,1,2,4,\ldots$, capping the final trial at $s$, stopping at the
+first returned tree. By the favorable-set characterization, an
+optimal tree has only $L-H$ exceptional leaves in total. Thus the
+last budget used is at most $2(L-H)$, or zero if $L=H$. Summing
+the costs gives the claimed bound.
+\end{proof}
+
+Another choice for $\J_b$ consists of unions of between one and $q$
+members of $\Primes_b(f)$. For fixed $q\ge1$ this gives $M\le s^q$,
+allowing repetitions. For a proposed set $V$ enumerate its subsets
+and test them for being primes. Starting with the empty set, form
+all possible unions in at most $q$ rounds, adjoining one of the
+primes each time. Check for $V$ after a positive number of steps.
+The work is $2^{O(|V|)}\poly(n,q)$. If the comparator size is unknown
+but its global exception bound is available, $S=2M+2a$ suffices,
+since favorable sets within either label are distinct.
+
+\section{The search below an upper prefix}\label{sec:low}
+
+\subsection{Two elementary estimates}
+Tree rank is zero at a leaf. At a test it is the larger child
+rank, increased by one if the ranks are equal. The rank of a
+function is the minimum rank of its exact trees. Restricting
+coordinates does not increase rank, by pruning. A tree of rank
+$k$ has at least $2^k$ leaves by induction. In a tree with all
+constant subtrees pruned to leaves, rank $k\ge1$ requires at least
+$2^{k-1}$ leaves of \emph{each} label. Indeed rank one requires
+both labels. At higher rank, descend to a first node with two
+children of rank $k-1$ and apply induction to them.
+
+A fresh tree of rank at most $r$ reaches depth $h$ on at most a
+\begin{equation}\label{eq:tail}
+                2^r(3/4)^h
+\end{equation}
+fraction of the cube. At each node predict an answer leading to
+a child of higher rank, breaking ties arbitrarily. Each mistake
+decreases the remaining rank. Pad early stops with independent
+fair error bits to $h$ steps. Under uniform inputs the padded
+mistake count $Z$ has law $\operatorname{Bin}(h,1/2)$ by freshness.
+Reaching depth $h$ implies $Z\le r$, so use
+$2^r\ee 2^{-Z}=2^r(3/4)^h$. With our choice of $h$ this is at most
+$\eps/8$, since $2(3/4)^3<1$.
+
+We use a deterministic multiset of inputs with bias at most
+$\delta$ on every nonempty parity, from Alon, Goldreich, H{\aa}stad
+and Peralta~\cite[Construction~3]{aghp}. For clarity take $Q$ to be
+the least power of two at least $n/\delta$ and use the $Q^2$ words
+\[
+             (x\cdot y^j)_{0\le j<n},
+             \qquad x,y\in\mathbb F_Q,
+\]
+with $y^0=1$ and the binary dot product in a fixed vector space
+basis. A parity corresponds to a nonzero polynomial in $y$ of
+degree less than $n$, with fewer than $n$ roots. For every other
+$y$ the parity sign averages to zero over $x$. The field can be
+constructed in time polynomial in $Q$ by searching for an irreducible
+binary polynomial of degree $\log Q$ and testing by trial division.
+A subcube indicator is a product of literal indicators and has
+sum of absolute Fourier coefficients one. Hence every subcube has
+empirical mass within $\delta$ of its uniform mass. This remains
+true after projection onto any free coordinates and conversion
+to favorable bits. We overwrite pins, without conditioning the
+sample on agreement with the pins. One may also use the whole
+free cube if it is smaller.
+
+\subsection{What is left below a prefix}
+Fix an upper prefix $\alpha$ and a label $b$. For the moment assume
+that the prefix occurs in the promised comparator. Write $A=A_b$.
+Consider the comparator subtree with every $b$-leaf having
+favorable support outside $\J_b$ relabeled one and all other leaves
+relabeled zero. Regard the resulting function $B$ in favorable
+coordinates. At most $a$ of its leaves are one, so its rank is
+at most $r$ after pruning. It satisfies
+\begin{align}
+      B(Y)&=0 &&\text{if }g_b(Y)=0,\label{eq:negative}\\
+      B(Y)&=1 &&\text{if }g_b(Y)=1
+       \text{ and no } U\subseteq Y \text{ has } A\cup U\in\J_b.
+       \label{eq:positive}
+\end{align}
+In the second line the reached leaf has favorable support $A\cup U$
+for some $U\subseteq Y$. The condition forces it to be exceptional.
+The learner sees neither $B$ nor the comparison tree.
+Lemma~\ref{le:lift} gives the additional bound
+\begin{equation}\label{eq:failures}
+       |\{R\in\Primes_b(g): A\cup R\notin\J_b\}|\le a.
+\end{equation}
+
+Set
+\[
+\begin{split}
+ d&=\min\{n,\cl{\log(8S/\eps)}\},\qquad D=\cl{\log(64s/\eps)},\\
+ W&=d+D+h,\qquad \delta=\eps/(128s2^h).
+\end{split}
+\]
+We will process only prefixes of length less than $d$. A
+\emph{witness} for label $b$ is any set $V\in\J_b$ of size at most
+$W$ containing $A_b$. There is no need to show it arises from a leaf.
+At the prefix we seek one of the following outcomes for this label.
+\begin{enumerate}
+\item Find a witness.
+\item Produce a terminal tree of at most $2^h$ leaves, with conditional
+error at most $\eps/4$ on the free cube.
+\item Report failure of this trial at the prefix.
+\end{enumerate}
+The last outcome will be impossible under
+\eqref{eq:negative}--\eqref{eq:failures} and the rank bound.
+The accuracy assertion in the second outcome must hold at
+\emph{every} prefix, including those outside the comparator.
+
+\subsection{Short terms}
+Scan the multiset above on the free coordinates. On every point
+with label $b$, minimize its favorable positions to a prime by
+trying to delete each in turn and keeping the deletion if the label
+does not change. A failed deletion remains impossible by monotonicity.
+Ignore terms longer than $D$. If $A\cup R\in\J_b$ for a short
+prime $R$ obtained this way, return that witness. Otherwise add
+$R$ to a list of distinct terms. More than $a$ such terms permit
+failure by~\eqref{eq:failures}.
+
+If the scan finishes, let $K$ be the disjunction of its terms,
+each term requiring its entire set favorable. Thus $K\le g_b$.
+An empty list gives the zero function. On the multiset, the
+fraction of points on which $g_b=1$ and $K=0$ is at most
+\begin{equation}\label{eq:missed}
+                    s(2^{-D}+\delta).
+\end{equation}
+Indeed each such point contains a prime of length greater than $D$,
+whose cone is a subcube, and there are at most $s$ primes. The
+support $V_0$ of the list has size $v\le aD$. We will only test its
+coordinates in a terminal tree.
+
+\subsection{Rank search with partial labels}
+Run the following recursion with rank budget $r$ and depth budget
+$h$. At each state we have fixed some variables of $V_0$, with
+favorable answers on $Y$. Work in favorable coordinates and return
+the indicator of label $b$. Determine constancy of $K$ by checking
+the surviving terms. If it is constant return that bit. If the
+remaining depth is zero return zero.
+
+At a nonconstant state of rank budget zero, query $g_b(Y)$,
+putting all untested free bits at their adverse value. If the
+answer is one, return a one-leaf. Monotonicity certifies the entire
+state. Otherwise choose a term $P$ of $K$ compatible with the state.
+We have $g_b(Y\cup P)=1$. Test $A\cup U$ in $\J_b$ for all
+$U\subseteq Y\cup P$. A success gives a witness for the upper
+prefix, since $|Y|\le h$ and $|P|\le D$. Interrupt the entire
+recursion upon finding one. If there is no witness from these tests,
+declare this rank-zero call infeasible.
+
+At positive rank budget $k$, try every unused coordinate of $V_0$
+and each of its answers as the first side to solve at budget $k-1$.
+All recursive calls decrease the remaining depth by one.
+As soon as one such call produces a tree, commit to this test.
+Solve the opposite side at budget $k$. If that call is infeasible,
+declare the present call infeasible. Otherwise join the two trees.
+If no first side succeeds, also declare infeasibility. These are the
+low-rank choices of~\cite{eh}, now with a witness test at rank zero.
+
+\begin{lemma}\label{le:rank}
+At any call declared infeasible with budget $k$, every function
+satisfying~\eqref{eq:negative} and~\eqref{eq:positive} has rank
+greater than $k$ after setting all coordinates outside $V_0$
+adverse and imposing the current state. A returned tree has rank
+at most $k$. Away from the depth cutoff its function $F$ satisfies
+$K\le F\le g_b$ on the current state, even when untested positions
+outside $V_0$ are arbitrary.
+\end{lemma}
+\begin{proof}
+In a failed rank-zero call, $Y$ and $Y\cup P$ respect the current
+state and are both adverse outside $V_0$. Equations~\eqref{eq:negative}
+and~\eqref{eq:positive} give opposite answers there. This is a
+certificate of nonconstancy for every possible comparison
+function, even though that function need not be increasing.
+
+For the induction step, if the opposite side of a committed test
+fails, its rank lower bound applies to the parent by restriction.
+If all first sides fail, a rank-$k$ or cheaper tree is impossible.
+A nonconstant such tree has a first test with at least one
+continuation of rank at most $k-1$. For a constant function either
+side of any available test has rank zero, and some test is available
+since $K$ is nonconstant. This proves the infeasibility assertion.
+The rank recurrence proves the upper bound on any returned tree.
+For a constant returned before the cutoff we either use the constant
+value of $K$ or have verified $g_b(Y)=1$ on the least favorable
+completion. Both give the stated inequalities throughout that
+state. Induction proves them for the returned tree.
+\end{proof}
+
+Consequently an infeasible top call permits the third outcome.
+For a tree returned by the recursion, translate its tests and
+labels back to the original bits. On the multiset the error is
+at most~\eqref{eq:missed} plus
+\[
+                         2^r(3/4)^h+2^h\delta,
+\]
+since the cutoff event is the disjoint union of at most $2^h$
+subcubes and we have~\eqref{eq:tail}. The disagreement with the
+true restriction is itself a disjoint union of at most $s2^h$
+subcubes, intersecting the two leaf partitions. Thus its uniform
+mass is at most
+\[
+  s(2^{-D}+\delta)+2^r(3/4)^h+2^h\delta+s2^h\delta
+        \ \le\ 21\eps/128<\eps/4 .
+\]
+This proves soundness without any structural assumption at the
+trial prefix. When $a=0$, a successful scan to the end has
+$K=0$, so a terminal is a single leaf.
+
+\subsection{An implementation avoiding unnecessary scans}
+The short terms can be collected as needed. Start with an empty
+$K$ and run the rank search. On a returned tree, at each leaf
+predicting the opposite of $b$ strictly above the cutoff, query
+the most favorable completion. If it has label $b$, minimize it
+on the free cube at $\alpha$. A short prime obtained here is new,
+since no old term can hold at this point by Lemma~\ref{le:rank}.
+Either it gives a witness or it can be added, restarting the rank
+search. If no such leaf yields a disagreement, only the depth
+cutoff can contribute error. If all free coordinates have been
+read at the cutoff, constancy of $K$ was checked first, so the
+same check may be made on that single assignment.
+
+If any discrepancy gives only a long prime, use the multiset scan
+at $\alpha$ to check for short primes missed by $K$. Skip points
+already covered by $K$. On finding a short prime, use the same
+update or return a witness. In the absence of such an update,
+\eqref{eq:missed} holds and the same error proof applies. There
+are at most $a$ additions before a further failure of a lift
+exceeds the budget.
+
+\section{The upper tree and its size}
+
+\begin{proof}[Proof of Theorem~\ref{th:general}]
+At a full assignment query its exact label. At depth $d<n$ stop
+with a fixed label. At any smaller depth first test constancy by
+querying the two extreme completions. Return a single leaf if
+they agree. Otherwise try the two labels as in Section~\ref{sec:low}.
+If a terminal tree is produced, it can be taken immediately. If
+either label fails and neither supplies a terminal, reject this
+prefix. If both give witnesses, retain the prefix as an internal
+state.
+
+Memoize by the two disjoint sets of pins. A terminal tree costs
+one upper leaf regardless of its eventual expansion. At an internal
+state try each unused test and minimize the sum of the two child
+costs. Reject costs above $S$ and give rejected states infinite
+cost. At a true comparator prefix before a cutoff, either we
+terminate early or we keep the state by Lemma~\ref{le:rank} and
+\eqref{eq:failures}. In the latter case the comparator is still
+nonconstant there, so we can try its next test. Induction on that
+tree gives a feasible upper cost at most $S$ at the root.
+
+For an arbitrary successful trial, write out both successors of
+every chosen test, expanding every occurrence of each terminal tree.
+The output has at most $S2^h$ leaves. The upper cutoff if $d<n$
+costs at most $S2^{-d}\le\eps/8$ in error since every such upper
+leaf has mass $2^{-d}$. The remaining terminal errors are conditional
+on disjoint subcubes whose masses sum to at most one. They add at
+most $\eps/4$. This includes arbitrarily rare prefixes.
+
+Every retained internal state is a pair of subsets of two witnesses.
+There are at most $M^2 4^W$ such pairs. Every other state is either
+the root or an immediate child of one of these under a test. Hence
+at most $1+2nM^2 4^W$ states are visited, whether or not a comparison
+tree as promised exists.
+
+The multiset and all elementary operations except the family tests
+take polynomial time in $n,s,S,1/\eps,2^h$ per scan. At rank $k$
+one chain of committed continuations has length at most $v$.
+At each step it makes at most $2v$ trials at rank $k-1$. Thus the
+number of calls is at most $(4(v+1)^2)^{r+1}$, allowing for the
+rank-zero calls. Each may require $2^{h+D}$ subset tests. These
+estimates apply also to discarded trials. Since $v\le aD$,
+\[
+ (r+1)\log(2+v)=O\big(\log^2(2+a)+D\big)
+\]
+by $2xy\le x^2+y^2$ and $\log^2(2+D)=O(D)$ for $D\ge1$.
+Together with the bound on $W$ this proves the theorem.
+\end{proof}
+
+The argument also gives a local variant. At each comparator prefix
+and for each label it suffices to have~\eqref{eq:failures} and
+\emph{some} function satisfying~\eqref{eq:negative} and
+\eqref{eq:positive} of rank at most $r$. The functions need not
+come from a common relabeling. One can then use the given $r$ in
+$h$ and retain the explicit bound $(4(aD+1)^2)^{r+1}$ for the
+rank search. The count in~\eqref{eq:failures} can always be
+bounded by $s$ if a separate rank promise is available.
+
+The dependence on the excess is a genuine qualification.
+For the OR of $k$ disjoint pairs of conjoined variables and $m$
+further singleton variables, with $k\ge1$,
+\[
+                 H=m+k+2^k,\qquad L=m+2^{k+1}-1.
+\]
+The primes give the first count. Adjoining an OR singleton adds
+exactly one leaf to the optimum, by testing it first for the upper
+bound and pruning it to zero in an optimal tree for the lower bound.
+Some test of that bit must occur. With no singletons, the first test
+in a pair leaves $k-1$ pairs on either side and one new singleton
+on the high side. Starting from one leaf for no terms proves the
+second count. With $m=2^k$ the excess can therefore be linear in
+the tree size even when the dimension is of the same order.
+
+\section{Finding obstructions on at most four variables}\label{sec:four}
+
+A variable with a one-bit certificate is called canalizing. In
+this section we work on restrictions of $f$. If $g$ is any such
+restriction, every $R\in\Primes_b(g)$ is the trace of a prime of
+$f$. Indeed minimize $A_b\cup R$ in $f$. No position of $R$ can
+be removed, since otherwise $R$ would fail minimality in $g$.
+This proves $H(g)\le H(f)$, even when a full lift as in
+Lemma~\ref{le:lift} is impossible.
+
+We will prove the following alternative.
+\begin{proposition}\label{prop:attempt}
+In time polynomial in $n,H(f)$, membership queries suffice either
+to find an obstruction or to produce an exact fresh tree with
+exactly $H(f)$ leaves. The algorithm need not know $H(f)$.
+\end{proposition}
+
+\subsection{Pair tests}
+Suppose $g$ is nonconstant with no canalizing variable. Form
+two graphs $P,N$ on its free variables. Edges of $P$ are pairs
+forcing one when set to one. Edges of $N$ are pairs forcing zero
+when set to zero. These are primes. We can find both graphs by
+testing corners in polynomial time. Every positive edge meets
+every negative edge.
+
+If $P$ contains disjoint edges or a triangle, keep just their
+vertices free and set all other variables to zero. There is no
+positive singleton, since it would also have been a singleton
+for $g$. A negative singleton would have to meet all the
+displayed edges. The restriction is nonconstant and gives an
+obstruction. Apply the dual argument for $N$. In the absence of
+such witnesses any family of two or more edges in one graph
+is a star. Indeed all edges meet, and an edge missing the common
+vertex of two of them would make a triangle.
+
+\begin{lemma}\label{le:sparse}
+If $g$ as above has at most one positive edge, an obstruction can
+be found in polynomial time. The same holds with the signs exchanged.
+\end{lemma}
+\begin{proof}
+Duality complements all free inputs and the output. Use induction
+on dimension, returning the current restriction immediately on
+at most four variables. Perform the direct graph tests above.
+If some variable $i$ is in no edge of $N$, set $i=0$. No negative
+singleton can appear since it would have formed an edge with $i$.
+There is no positive singleton and there is still at most one
+positive edge. Constancy would give an original constant or a
+one-bit certificate. Continue in this smaller restriction.
+
+Otherwise $N$ is a spanning star with center $y$. At $y=0$ the
+function is the AND of all other variables. Any zero there defeats
+it and $y=0$ alone cannot suffice. Every positive edge contains
+$y$, by intersection with the spanning star. At $y=1$ we get a
+nonconstant $G$ with no negative singleton or negative pair. Such
+a certificate in $G$ would be a certificate in $g$ avoiding $y$.
+If $G$ has no positive singleton, apply the induction hypothesis
+with signs exchanged.
+
+There is at most one positive singleton $z$ of $G$, since each
+one gives a positive edge with $y$. Write $G=z\lor F$. Here
+$F$ is nonconstant. If it were zero, $z=0$ would force zero in
+both cofactors at $y$, and if it were one, $G$ would be constant.
+It has no positive singleton by uniqueness of $z$. If it has
+no negative prime of size at most two, apply induction to $F$
+with signs exchanged.
+
+In the remaining case adjoin $z$ to such a negative prime of $F$.
+This gives a negative prime $S$ of $G$ of size two or three.
+Keep $y$ and $S$ free and set the other variables to one. The
+two cofactors at $y$ are now the AND and the OR of $S$, respectively.
+The second assertion follows since all zeros on $S$ defeat $G$
+and removing any one of those zeros suffices for acceptance.
+This is an obstruction. Every recursive step made just one descent
+and the tests outside it cost polynomial time.
+\end{proof}
+
+\subsection{A failed comparison}
+Say that $y$ dominates $z$ if exchanging $(y,z)=(0,1)$ for
+$(1,0)$ never decreases the function. A canalizing variable
+dominates every other variable. We need a search procedure only
+when a concrete counterexample to dominance is available.
+
+\begin{lemma}\label{le:exchange}
+Suppose a nonconstant $g$ has no canalizing variable and $N$
+is a star of at least two edges with center $y$. If a given
+assignment of the other variables witnesses that $y$ fails to
+dominate $z$, one can find an obstruction in polynomial time.
+\end{lemma}
+\begin{proof}
+Stop if there are at most four variables. In the witness the
+value at $(0,1)$ is one and that at $(1,0)$ is zero. Some
+other bit $i$ must be zero, since otherwise $z=0$ alone forces
+zero. This $i$ is not on the star, as $y=i=0$ would have forced
+zero at $(0,1)$. Set $i=0$. The witness persists, no singleton
+certificate arises, and both star edges remain. If $N$ is no
+longer a star, the direct tests find an obstruction. Otherwise
+the center is unchanged and we iterate.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:attempt}]
+Grow an exact trial tree depth first. Stop at constants, determined
+by the two corners. If a canalizing variable exists, test it.
+At any other node, use the pair tests and Lemma~\ref{le:sparse}
+to find an obstruction or obtain a negative star of at least two
+edges. In the latter case test its center. Use fresh variables
+throughout and stop the construction upon finding an obstruction.
+
+At each completed leaf check minimality of its favorable set
+as a certificate for the target at the root of this trial. If it
+is nonminimal, let $y$ be a favorable test that can be deleted
+from the certificate. The last test $z$ is favorable and necessary.
+Indeed just before it the restriction is nonconstant, and the
+answer $b$ forces the leaf label $b$. The other answer allows
+$1-b$ when the untested bits are set adversely.
+
+Return to the node of $y$, keeping the preceding pins. Put the
+subsequent tested bits at their path values and put all untested
+bits adverse to $b$. With $y=1-b,z=b$ we get $b$ by the deletion,
+whereas with $y=b,z=1-b$ we get $1-b$ by the last-test argument.
+For either label this refutes dominance of $y$ over $z$ at the
+node of $y$. Thus $y$ was a star center and Lemma~\ref{le:exchange}
+produces an obstruction there.
+
+Until such a failure, each completed leaf contains an extremal
+point, different for every leaf. There are at most $H(f)$ of these.
+A depth-first traversal has depth at most $n$ and visits at most
+$O((n+1)(H(f)+1))$ nodes before completion or interruption, including
+the last unfinished path. Every local search is polynomial. If
+the trial finishes, it is exact and its leaf count equals $H(f)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:four}]
+At the current target run Proposition~\ref{prop:attempt}.
+If it gives a tree, keep it. Otherwise discard the trial and all
+its temporary pins. At the root of this target read all the free
+variables of the obstruction. Recurse separately in every one
+of the at most sixteen actual branches. On each path the sets of
+variables so read are disjoint. Each obstruction is also a
+restriction of the original function by reinstating the preceding
+actual pins. Thus there are at most $\nu(f)$ restarts per path.
+There are at most $\sum_{j=0}^{\nu(f)}16^j$ calls, and at most
+$16^{\nu(f)}$ final regions. Each receives a tree on that restriction
+with at most $H(f)$ leaves by the trace bound. This counts every
+occurrence and proves both assertions.
+\end{proof}
+
+For example, with $m\ge4$ the function
+\begin{equation}\label{eq:ramp}
+      \bigwedge_{i=1}^m x_i \quad\lor\quad
+      \left(y\land\bigvee_{i=1}^m x_i\right)
+\end{equation}
+has no canalizing bit. Fixing $y$ leaves an AND or an OR.
+Among restrictions fixing some data bit, having both a fixed
+one and a fixed zero leaves just $y$ when $y$ is free. A fixed
+zero alone makes $y=0$ sufficient for zero, and a fixed one alone
+makes $y=1$ sufficient for one. Thus there is no obstruction. This
+is the family $g_{m+1}$ in~\cite[proof of Theorem~8]{lozin}, where it occurs
+in the study of minimal threshold functions outside the linear
+read-once class.
+
+\section{Substitution after recovery of disjoint formulas}\label{sec:separate}
+
+The obstruction count can be large solely because many disjoint
+subformulas each have an obstruction. We show how to exclude
+these from the count. We give the ingredients from~\cite{gates}
+explicitly to identify the assumptions used in this extension.
+
+A read-once formula uses positive variables on disjoint supports
+at every gate. Its gates are increasing and may have arbitrary
+arity. Slots are in the same class if interchanging them always
+preserves the gate. These transpositions generate every permutation
+within a class. Write $c(f)$ for the least possible maximum number
+of classes per gate, with bound one allowed for constants and
+literals. A set $U$ is an \emph{admissible module} at budget
+$\ell\ge1$ if
+\[
+                  f(x)=G\big(F(x_U),x_{\bar U}\big)
+\]
+with $F,G$ increasing and $c(F)\le\ell$. The whole support is
+allowed. Under restriction the surviving trace of such a module
+is admissible whenever nonempty, by restricting both factors
+and simplifying the inner formula.
+
+Call an obstruction separated at $\ell$ if no two of its free
+coordinates are together in an admissible module of the target.
+Write $\nu_\ell(f)$ for the maximum packing number of these
+obstructions. The modules in the definition refer to $f$,
+prior to the temporary pins used to exhibit the obstruction.
+
+\begin{theorem}\label{th:separate}
+For given $\ell$ there is a deterministic membership learner with time
+\[
+              2^{O(\ell)}16^{\nu_\ell(f)}\poly(n,s,1/\eps).
+\]
+Its output depth is at most $4\nu_\ell(f)+d_*$, where
+\[
+              d_*=\min\{n,3(17\cl{\log s}+\cl{\log(1/\eps)})\}.
+\]
+Without $\ell$, the time is $2^{O(1+\lambda)}\poly(n,s,1/\eps)$ and
+the depth is at most $4\lambda+d_*$, with
+$\lambda=\min_{\ell\ge1}(\ell-1+\nu_\ell(f))$.
+\end{theorem}
+
+\subsection{The last gate}
+First consider a known composition
+$F=G(H_1,\ldots,H_m)$ where the children are nonconstant, increasing,
+on disjoint supports and given by formulas with at most $\ell$
+classes per gate. $F$ has an exact tree of at most $s$ leaves.
+Suppose the logical gate $G$ has a given fresh exact tree $T$ with
+one leaf per prime. We may prune constant subtrees and assume every
+test is relevant at its node. In fact a redundant node would
+contradict the prime lower bound by removing one of its children.
+The gate $G$ is a restriction of $F$, since an increasing
+nonconstant child can be made into a literal by fixing all but
+one of its bits. Thus $T$ has at most $s$ leaves.
+
+\begin{lemma}\label{le:substitution}
+Under these assumptions one can write a fresh ordinary tree
+of depth at most $d_*$ and uniform error at most $\eps$ for $F$
+in time $2^{O(\ell)}\poly(n,s,1/\eps)$, given explicit prime lists
+for the child gates of polynomial total size.
+\end{lemma}
+\begin{proof}
+On every logical path of $T$, its slots tested with answer one
+are contained in some positive prime of $G$, and those with
+answer zero are contained in a negative prime. For the leaf
+label use the leaf itself. For the other label take a descendant
+leaf of that label in the sibling subtree of the last test. Such
+a leaf exists by nonconstancy at that test and carries all the
+preceding answers. For a constant gate the lemma is immediate.
+
+Use the prediction interpretation of rank. A prediction at each
+test giving at most $u$ mistakes on any path implies rank at most
+$u$, by applying the rank recurrence from the leaves up. The
+opposite direction was used in~\eqref{eq:tail}. We bound the
+mistakes when the logical tree evaluates one requested child
+at a time.
+
+Let $R_i$ be the minimum tree rank of $H_i$. By the weighted
+projection lemma~\cite[Lemma~3.1]{gates}, for charges $w_i=R_i-1$
+there is an exact tree of $G$ of weighted rank at most $\log s$.
+The weighted recurrence adds $w_i$ to the usual combination of
+the two child costs at a query to $i$. The sum of charges on
+any path is bounded by the weighted rank. At the extremal input
+of a prime, every tree must query all the positions of that prime.
+Hence
+\[
+                      \sum_{i\in P}(R_i-1)\le\log s
+                   \quad\text{for every prime }P\text{ of }G.
+\]
+This uses a comparison tree which may differ from $T$.
+
+For $R_i\ge2$ use the compiler of~\cite[Theorem~3.4 and
+Section~4]{gates} with the common raw horizon $d_*$. Its local
+bound on rank is at most $7(R_i-1)$. Its aborts require at least
+$d_*$ actual probes in that computation. This statement is the
+finite-horizon rank bound of that compiler, which holds with any
+horizon. Orient each such standalone tree by rank before attaching
+any continuations. The two logical primes covering the path
+therefore pay for at most $14\log s$ mistakes in these children.
+
+For $R_i=1$ the child is an increasing decision list. Indeed
+at every nonconstant rank-one node one answer suffices to settle
+the output, and monotonicity makes that answer equal to the label.
+Such a list can be recognized by trying the two corners for each
+possible canalizing bit and continuing on its other answer.
+Consider first lists with at least two tests. Predict continuation
+until the last bit. If one label has a unique prime in this child,
+predict that label at the last bit. Uniqueness of a positive prime
+makes the child a conjunction, and uniqueness of a negative prime
+makes it a disjunction. On at least two essential variables both
+cannot happen. If neither is unique use either prediction. There
+is at most one mistake in a list, and any mistake requires at
+least two child primes of the returned label.
+
+For a logical prime $P$ of label $b$, choosing one $b$-prime
+in each slot of $P$ and taking their union produces distinct
+$b$-primes of $F$. Every bit is necessary by minimality first
+in its child and then at the logical gate. Thus
+\[
+                        \prod_{i\in P}|\Primes_b(H_i)|\le s .
+\]
+The two covering primes pay for at most $2\log s$ mistakes
+in the nonliteral lists. For literal slots retain the predictions
+from an optimal orientation of $T$ itself. This contributes at
+most $\log s$ more, by the size bound for $T$.
+
+Write out both continuations at every raw test down to $d_*$,
+stopping globally on reaching the horizon. Every pending logical
+path extends to a full one, including the currently interrupted
+child with a possible completion. An interrupted higher-rank
+child was charged in full. A partial list that already made a
+mistake can be completed with the label paying for it, since
+a mistake there ends the list. Thus the same $17\log s$ bound
+applies to prefixes. At $d_*=n$ the known full input can be
+labeled exactly. Otherwise~\eqref{eq:tail} gives error at most
+$\eps$. The planning time for the children is
+$2^{O(\ell+d_*)}\poly(n,s)$ by~\cite[Section~4]{gates}.
+At most $2^{d_*}$ leaves are actually written, with copies made
+afresh at all requests and polynomial work between tests.
+\end{proof}
+
+\subsection{Recovery and restarts}
+\begin{proof}[Proof of Theorem~\ref{th:separate}]
+At the current target run the membership construction
+of~\cite[Section~2]{gates} with fixed class budget $\ell$.
+We recall its guarantees and how to handle a failed build.
+
+The construction keeps a list of labeled extremal inputs of the
+target. In a build, current variables are represented by disjoint
+read-once formulas of class budget $\ell$ on the original variables.
+Initially they are literals. The live oracle is a restriction of
+the current target, with the live variables identified by surviving
+original indices. The transformed list is consistent with this
+oracle. One may delete a coordinate by pinning it to zero if that
+preserves the current list. Otherwise one tries to group live
+coordinates and replace the group by a gate, using a neighboring
+pair of representatives for its two values. The gate is learned
+on an active section and checked on the list. With inactive
+sections, where the label is independent of the group, either
+representative works. Even an incorrect grouping off the list
+preserves the restriction and consistency properties. A build
+uses at most $n$ reductions, each taking $2^{O(\ell)}\poly(n,s)$
+time. The local prime lists have size at most $s$, since each
+learned gate comes from a restriction.
+
+If every seed pair fails, consider the remaining live oracle $g$.
+It has at least two variables and every one is essential, since
+no further deletion was possible. No pair can be in an admissible
+module of $g$, as in the proof of~\cite[Theorem~5.6]{gates}.
+Indeed take a reduced inner formula of such a module. Every
+variable in it must be essential. At a bottom gate, its inputs
+are themselves a module of $g$. A seed of two of them could only
+be extended within this module, by the section comparison
+of~\cite[Lemma~2.2]{gates}. Nonconstant sections on the proposed
+subset are restrictions of the gate, with at most $\ell$ classes.
+Consequently such a seed would succeed, at latest on the entire
+bottom gate. This conclusion uses only the module in question,
+with no condition on the rest of $g$.
+
+At this failure run Proposition~\ref{prop:attempt} on $g$.
+If we obtain an obstruction, each pair of its free variables is
+separated even in the current target, by the trace property for
+modules. This also holds in the original $f$. Discard the whole
+trial, including all temporary pins, and restart on the genuine
+restriction below every assignment to these at most four original
+bits, as in Theorem~\ref{th:four}.
+
+Otherwise we have an exact tree $T$ of $g$ with one leaf per
+prime. Its favorable sets give the complete two lists of primes
+of $g$. Use $g$ as the last gate on the recorded live formulas.
+This is an exact representation on the list of examples. It still
+requires verification on the whole target, just as when an
+ordinary build has succeeded.
+
+For both types of proposals, form the complete prime lists of the
+composed candidate capped at $s+1$ per label. For each logical
+prime take all unions of one corresponding prime from each
+selected child, capping all intermediate lists too. This rule is
+exact by disjointness and nonconstancy of the children. In one
+direction use the product argument of Lemma~\ref{le:substitution}.
+In the other, at a minimal favorable input the children giving
+the favorable answer must be exactly a minimal set of such
+children forcing the gate, with no superfluous child bits.
+Each selected child has a prime of the required label, so early
+capping loses no needed count. The same rule works internally
+for the recorded formulas.
+
+Check each listed candidate prime at its extreme point and all
+one-position deletions in the current target. At most $s$ distinct
+primes can pass, so if all pass, both lists were complete.
+They certify equality by monotonicity, since every input is covered
+by a prime of its candidate label. Any failed test exhibits a
+disagreement, possibly at a one-bit neighbor. Minimize its
+favorable positions in the current target. The candidate remains
+wrong by monotonicity, so the resulting extreme point is new.
+Add it to the example list and start another build. At most $s$
+additions are possible in this call.
+
+At verification success use Lemma~\ref{le:substitution} or just
+the ordinary class compiler for an ordinary successful build.
+On every path there are at most $\nu_\ell(f)$ restarts, by
+disjointness and separation in $f$. The terminal regions are
+disjoint, and the conditional uniform error in each is at most
+$\eps$. There are at most $16^{\nu_\ell(f)}2^{d_*}$ output leaves,
+including all copies. The geometric sum of the numbers of calls
+gives the stated time. For the automatic version, try totals
+$t=0,1,\ldots$ and $1\le\ell\le t+1$, failing a trial if any path
+would need more than $t+1-\ell$ restarts. Some trial succeeds by
+$t=\lambda$. The bounds follow by summing the trial costs.
+\end{proof}
+
+\section{Examples and finite tests}\label{sec:examples}
+
+\subsection{Separating the bounds}
+We give two examples using the middle layer of an address cube.
+Take $2k$ address variables, $k\ge3$, and write
+$M=\binom{2k}{k}$. At address weights less than $k$ return zero,
+and at weights greater than $k$ return one. At the $M$ addresses
+of weight $k$ return increasing functions of auxiliary data bits,
+called the selected functions. Any such choices give an
+increasing target, since distinct middle addresses are incomparable.
+
+\begin{example}\label{ex:overlap}
+Take $M$ data bits on a cycle, numbered modulo $M$. Assign the
+$M$ addresses bijectively to the majorities of three consecutive
+bits, one per starting position. This target satisfies $L=H$.
+To see this, read address bits until one label has occurred $k+1$
+times or all bits have been read. In the former case the $k+1$
+pins of that label are minimal, by completing to a middle address
+after any deletion and setting data adversely. In the latter case
+at weight $k$, read the selected triple to a majority. The $k$
+address pins and two majority pins of the leaf label form a prime.
+Deleting any one address pin permits a completion of weight off
+the middle layer in the adverse direction, and both majority bits
+are needed at the selected address. This holds for either label.
+Thus every leaf has an extremal point. We may use the upper bound
+$s=4^k+5M$.
+\end{example}
+
+\begin{example}\label{ex:path}
+Put $M/2+1$ data bits on a path. For each edge use two addresses,
+selecting respectively the AND and the OR of the endpoints.
+Take $s=4^k+2M$. Since fixing the entire address leaves a decision
+list or a constant, $\nu\le 2k$ and Theorem~\ref{th:four} applies
+in polynomial time.
+\end{example}
+
+We detail why these are outside some earlier parameter guarantees.
+Both functions have no proper module of size at least two,
+even without a class budget. For a module, fixing variables outside
+it can give at most one distinct nonconstant function on the
+module, since the outer increasing function of its Boolean value
+is then the identity. We exhibit two for each proposed proper
+group of size at least two.
+
+First take at least two data bits and no address bits. The sets
+of selected positions meeting this group have at least two
+different nonempty traces on it. Indeed any two distinct vertices
+are distinguished by membership in some selected set, and every
+vertex belongs to a selected set. Each nonempty trace is the
+essential support of some nonconstant section. For the path,
+fix a missing partner neutrally. For a majority with one selected
+position in the group, fix the other two to opposite values.
+With two positions in the group, either setting of the third
+keeps both essential.
+
+A group containing all address bits but omitting a data bit has
+two nonconstant sections by varying that data bit at a setting
+where it matters. Both sections are nonconstant because of the
+two off-middle labels. For a proper group of $p\ge2$ address
+bits alone, fix exterior address bits so that reaching the middle
+requires between one and $p-1$ ones in the group. This is possible
+since $0<k<2k$. All-zero and all-one exterior data give distinct
+nonconstant thresholds.
+
+It remains to take some but not all address bits and at least one
+data bit. Choose a middle address selecting a function that
+depends on this data bit. Fix the exterior data to retain this
+dependence at the specified interior address. Some interior and
+exterior address bits differ, as there are both values on the
+address. Swap them to get a new middle address. With this new
+exterior the original interior address gives a constant off-middle
+answer. The swapped interior address can give the opposite answer
+by choosing all data accordingly. Fix the new exterior data this
+way. The resulting section is active and differs from the first
+one at the original interior address.
+
+Write $m$ for the number of data bits. Every pair of data bits is
+distinguished by a selected set, so no such transposition preserves
+the target. The lack of proper modules implies that a reduced
+formula has just one gate, and $c(f)\ge m$. For every $\ell<m$
+the two examples each have $\fl{m/2}$ disjoint adjacent pairs
+realizing both AND and OR in restrictions and sharing no admissible
+module. For the cycle fix the third bit of the selected majority.
+Thus the matching bound in~\cite[Theorem~5.6]{gates} is large on
+both examples. In Example~\ref{ex:overlap} the disjoint consecutive
+triples also give $\nu_\ell\ge\fl{m/3}$. Consequently the packing
+bound even after the module exclusions need not be small when
+$L=H$. On the cycle, any two data positions are incomparable in
+the comparison order, by choosing triples containing just one
+of them in each direction.
+
+For the approximate swap bound of~\cite[Theorem~8.1]{gates},
+each swap of data bits has disagreement probability at least
+$4^{-k}/4$. Select a set containing just one of the bits, make it
+pivotal there and require the swapped values to differ. For a swap
+of an address bit with a data bit, choose an address at which
+the former is zero and the selected set avoids the data bit.
+There are $M/2$ possible addresses before excluding those incident
+to the data bit, at most four of which are lost. Require a one
+on this data bit and a zero selected value. This gives probability
+at least $4^{-k}/8$. Thus a forest of total discrepancy at most
+$\eps/(64n)$ has only $O(4^k/n)$ edges touching data, leaving
+$\Omega(m)$ components since $M\ge4^k/(2k+1)$. These comparisons
+concern sufficient bounds, without excluding other methods on
+the same examples.
+
+\subsection{Three traps for local decisions}
+For an essential coordinate $i$, let $g_0,g_1$ be the two
+cofactors. Set
+\[
+       e_i=H(g_0)+H(g_1)-H(f),\qquad
+       l_i=L(g_0)+L(g_1).
+\]
+The first quantity is nonnegative. Each global extremal point
+is still extremal on its own side of the split. The second is the
+optimal size with $i$ as root. We give the full data for small
+counterexamples. Number coordinates from zero and encode a
+positive prime $P$ by $\sum_{i\in P}2^i$. A list specifies the
+disjunction of the indicated conjunctions.
+
+\begin{enumerate}
+\item On six bits take $(28,42,50,52,57)$. Here $H=L=12$,
+\[
+          (e_i)=(9,3,3,0,0,0),\qquad (l_i)=(21,15,15,13,12,12).
+\]
+A zero increment need not preserve the optimum.
+\item On six bits take $(27,28,39,43,45,46,50,53)$. Here
+$H=18$ and $L=20$, with
+\[
+          (e_i)=(5,3,3,2,1,2),\qquad (l_i)=(25,21,21,21,21,20).
+\]
+The unique minimizer of the increment is suboptimal.
+\item On seven bits take
+\[
+        (7,11,19,37,38,41,44,52,56,70,73,76,84,88,96).
+\]
+The root prices are $(31,33,31,31,33,30,28)$. Coordinate five
+strictly dominates six, the unique optimal root. Indeed the
+cofactor for $(x_5,x_6)=(1,0)$ adds just the positive term $5$
+to the one for $(0,1)$ on the remaining positions, and the
+support of this term witnesses strictness.
+\end{enumerate}
+
+For reproducibility, compute $H$ by testing the neighbors of
+each input differing in one favorable position. Compute $L$ by
+returning one on a constant table and otherwise minimizing the
+sum of the two recursive sizes over essential tests. This is
+an induction on dimension with at most $3^7$ restrictions per
+example. The census in Table~\ref{tab:census} forms each next
+layer by concatenating every pair of tables $u\le v$ from the
+preceding layer, starting with the two constants. The two halves
+are unique and give exactly the increasing tables. The column
+\emph{Tie} counts targets with $H=L$ where some zero increment
+forces more than $L$ leaves. The column \emph{Loss} counts targets
+where all minimizers of the increment force more than $L$ leaves.
+The last column counts nonconstant targets whose every optimal
+root is strictly dominated. Only essential tests are eligible.
+These are finite computations. They disprove exact selection
+rules, without excluding polynomial blowup.
+
+\begin{table}[ht]
+\caption{A census of increasing truth tables.}\label{tab:census}
+\centering
+\begin{tabular}{rrrrrr}
+\hline
+Bits & Tables & $H=L$ & Tie & Loss & All dominated\\
+\hline
+1 & 3 & 3 & 0 & 0 & 0\\
+2 & 6 & 6 & 0 & 0 & 0\\
+3 & 20 & 20 & 0 & 0 & 0\\
+4 & 168 & 162 & 0 & 0 & 0\\
+5 & 7581 & 6267 & 0 & 0 & 0\\
+6 & 7828354 & 4209882 & 100530 & 30000 & 0\\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Scope}
+Theorem~\ref{th:excess} uses a bound on the number of exceptional
+leaves to make a rank search affordable. The proof gives no
+polynomial bound for that search at general rank $\Theta(\log s)$.
+The example with overlapping majorities shows that the obstruction
+parameter may also be large, even inside the first theorem's
+polynomial range. Conversely, the OR of $k$ disjoint conjoined
+pairs and $2^k$ singleton variables from Section~4 has
+$\nu=\fl{k/2}$. After any restriction, a surviving singleton
+would be canalizing. To have no canalizing bit at least two
+complete pairs must remain, which on four free positions means
+exactly two. Any two pairs work by setting all other variables
+to zero. Thus logarithmic packing is possible with linear excess.
+A bound on the number of membership queries alone
+would not control the search or the number of ordinary leaves.
+We have no unconditional solution or conditional hardness theorem
+for the unrestricted monotone-target question.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the problem, model and verification
+goals. An AI assistant developed the results, prepared the manuscript
+and wrote the accompanying programs and formal proofs. Separate
+AI reviews checked the arguments, suggested the rank-zero repair
+in Lemma~\ref{le:rank} and identified qualifications on comparator
+prefixes and cutoffs. These were internal checks.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{gates}
+N.~Abdul-Hadi. Proper learning of monotone decision trees via
+read-once formulas. Preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/04a532f0e39eddea3f692f95f9e1422062f3d32d/problems/23-decision-tree-learning/gate-rank/monotone.pdf}{Commit \texttt{04a532f0}}.
+
+\bibitem{compare}
+N.~Abdul-Hadi.
+Learning decision trees from pivotal edges and variable comparisons.
+Preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/ab79d32185db40d1cf4f404cfc908c8dae4b7a94/problems/23-decision-tree-learning/comparisons/orders.pdf}{Commit \texttt{ab79d321}}.
+
+\bibitem{aghp}
+N.~Alon, O.~Goldreich, J.~H{\aa}stad and R.~Peralta.
+Simple constructions of almost $k$-wise independent random variables.
+\emph{Random Structures Algorithms} \textbf{3} (1992), 289--304.
+\doi{10.1002/rsa.3240030308}.
+
+\bibitem{blqt}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Properly learning decision trees in almost polynomial time.
+\emph{FOCS 2021}, 920--929.
+\ax{2109.00637}.
+
+\bibitem{problem}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Open problem: Properly learning decision trees in polynomial time?
+\emph{COLT 2022}, \href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{PMLR \textbf{178}}, 5619--5623.
+
+\bibitem{eh}
+A.~Ehrenfeucht and D.~Haussler.
+Learning decision trees from random examples.
+\emph{Inform. and Comput.} \textbf{82} (1989), 231--246.
+\doi{10.1016/0890-5401(89)90001-1}.
+
+\bibitem{lozin}
+V.~Lozin, I.~Razgon, V.~Zamaraev, E.~Zamaraeva and N.~Yu.~Zolotykh.
+Linear read-once and related Boolean functions.
+Preprint, 2018. \ax{1805.10159}.
+
+\bibitem{os}
+R.~O'Donnell and R.~A. Servedio.
+Learning monotone decision trees in polynomial time.
+\emph{SIAM J. Comput.} \textbf{37} (2007), 827--844.
+\doi{10.1137/060669309}.
+
+\bibitem{tk}
+Y.~Takenaga and N.~Katougi.
+Tree-shellability of restricted DNFs.
+\emph{IEICE Trans. Inf. Syst.} \textbf{E91-D} (2008), 996--1002.
+\doi{10.1093/ietisy/e91-d.4.996}.
+
+\bibitem{tny}
+Y.~Takenaga, K.~Nakajima and S.~Yajima.
+Tree-shellability of Boolean functions.
+\emph{Theoret. Comput. Sci.} \textbf{262} (2001), 633--647.
+\doi{10.1016/S0304-3975(00)00369-8}.
+
+\bibitem{wang}
+M.~Wang.
+\emph{The cost of returning a decision tree under the uniform distribution}.
+\href{https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf}{Preprint, revision of 15 December 2026}.
+
+\end{thebibliography}
+\end{document}

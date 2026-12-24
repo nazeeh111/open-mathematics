@@ -1,0 +1,168 @@
+import Monotone
+
+/-! Independent uses of the proof interfaces. The last conclusions count
+full-cube assignments, including all errors inside truncated leaves. -/
+
+open CubeTree CubeTree.Tree Finset
+open scoped Classical
+namespace Acceptance
+variable {I J : Type}
+
+section
+open CubeTree.Sections
+
+theorem universal [Fintype I] (s : Tables I J) (x y : Cube I)
+    (ordered : Increasing s) (one : Active (s x)) (two : Active (s y))
+    (different : s x ≠ s y) : ∃ i, ∀ U, Block s U → i ∈ U :=
+  closure ordered one two different
+
+theorem contract_or_extend [Fintype I] (s : Tables I J) (x y : Cube I)
+    (a rep : Bool → J) (inc : Increasing s) (lo : ∀ b, s x (a b) = b)
+    (hi : Active (s y) → ∀ b, s y (a b) = b)
+    (edge : ∀ b, s x (rep b) = b) (z : J) :
+    (Active (s y) → s x z = s y z ∧ s y (rep (s y z)) = s y z) ∨
+    ∃ v, (v = z ∨ v = rep (s y z)) ∧ s x v ≠ s y v ∧
+      ∃ i, forced (columns s (rows a v)) i ∧ forced s i :=
+  refine_or_keep inc x y a rep lo hi edge z
+end
+
+theorem prime_count (t : Tree I) (f : (I → Bool) → Bool)
+    (T : Finset (I → Bool)) (exactTree : ∀ x, t.eval x = f x)
+    (minimal : ∀ x ∈ T, Extreme f x) : T.card ≤ t.leaves :=
+  Tree.count t exactTree T minimal
+
+theorem failed_lifts (t : Tree I) (f : (I → Bool) → Bool)
+    (P : Finset I) (p : I → Bool) (T B : Finset (I → Bool))
+    (exactTree : ∀ x, t.eval x = f x)
+    (probes : ∀ x, OnFace P p x → ∀ i ∈ P, t.reads x i)
+    (initial : ∀ x ∈ T, Extreme f x)
+    (localBad : ∀ x ∈ B, AtFace f P p x ∧ ¬ Extreme f x) :
+    T.card + B.card ≤ t.leaves :=
+  Tree.excess exactTree probes T B initial localBad
+
+theorem lifted_support (t : Tree I) (f : (I → Bool) → Bool)
+    (P : Finset I) (p x : I → Bool) (exactTree : ∀ y, t.eval y = f y)
+    (probes : ∀ y, OnFace P p y → ∀ i ∈ P, t.reads y i)
+    (minimal : AtFace f P p x) :
+    ∀ i, (t.reads x i ∧ x i = f x) ↔
+      (i ∈ P ∧ p i = f x) ∨ (i ∉ P ∧ x i = f x) :=
+  Tree.signature exactTree probes minimal
+
+theorem terminal_search [Fintype I] [DecidableEq I]
+    (ref : Tree I) (P : (I → Bool) → Prop) (xs : List I) (R : RankSearch.Rel I)
+    (stop : RankSearch.Stop I) (d k : ℕ)
+    (locked : RankSearch.fixed (RankSearch.state P []) xs)
+    (sep : ∀ q, stop q 0 = none → Product.Live (RankSearch.state P q) (fun x => ref.eval x))
+    (cert : ∀ q j b, stop q j = some b → ∀ x, RankSearch.agrees q x → R x b)
+    (size : 2*ref.positives ≤ 2^k)
+    (f : (I → Bool) → Bool) (E : Finset (I → Bool))
+    (outside : ∀ x b, R x b → x ∉ E → b = f x) :
+    ∃ u, RankSearch.solve stop d k xs [] = some u ∧ u.fresh ∧ u.leaves ≤ 2^d ∧
+      u.rank ≤ k ∧ 4^d * (u.bad f).card ≤
+        4^d * E.card + 3^d * 2^k * Fintype.card (I → Bool) :=
+  RankSearch.terminal ref locked sep cert size f E outside
+
+theorem covering [Fintype I] [DecidableEq I] (m : I → ℕ) (M s : ℕ)
+    (pM : M > 0) (ps : s > 0) (positive : ∀ i, 0 < m i) (bound : ∀ i, m i ≤ M)
+    (P N : Set (I → ℕ)) (apart : ∀ p ∈ P, ∀ q ∈ N, ¬ p ≤ q)
+    (budgetP : ∀ p ∈ P, ∏ i ∈ Grid.interior m p, m i ≤ s)
+    (budgetN : ∀ q ∈ N, ∏ i ∈ Grid.interior m q, m i ≤ s)
+    (gap : ∃ x, Grid.Hole m P N x) :
+    ∃ x, Grid.Hole m P N x ∧ ∏ i ∈ Grid.interior m x, m i ≤ M*s^2 :=
+  Grid.missing gap apart M s pM ps positive bound budgetP budgetN
+
+theorem mark [DecidableEq I] (K E : Finset I) (f : Finset I → Bool) (i j : I)
+    (gate : Swaps.CountGate f E) (change : Swaps.Witness f K i j)
+    (inv : K.card ≤ 2 * (K ∩ E).card) :
+    (insert i (insert j K)).card ≤ 2 * E.card :=
+  Swaps.bound (Swaps.mark gate change inv)
+
+theorem projection (g : I → (J → Bool) → Bool) (w : I → ℕ)
+    (f : (I → Bool) → Bool) (t : Tree (I × J))
+    (lower : ∀ i, ∀ a : Tree J, (∀ x, a.eval x = g i x) → w i + 1 ≤ a.rank)
+    (real : ∀ x : I → J → Bool, t.eval (fun p => x p.1 p.2) = f (fun i => g i (x i))) :
+    ∃ a : Tree I, a.weighted w ≤ t.rank ∧ ∀ y, a.eval y = f y :=
+  Product.composition (g:=g) t (fun i a ok => lower i a (fun x => ok x trivial)) real
+
+theorem valve_bound (f : (I → Bool) → Bool) (v : Bool) (T : Tree (Sum I Bool))
+    (live : ∃ x, f x = v)
+    (ok : ∀ x y, T.eval (Sum.elim x y) = valve v (f x) y) :
+    ∃ a : Tree I, (∀ x, a.eval x = f x) ∧ a.reward v + 1 ≤ T.reward v := by
+  obtain ⟨x,hx⟩ := live
+  obtain ⟨a,ev,c⟩ := valve_cost (f:=f) (v:=v) (P:=fun _ => True) T
+    ⟨x,trivial,hx⟩ (fun z y _ => ok z y)
+  exact ⟨a,fun z => ev z trivial,c⟩
+
+theorem assembler (t : Tree I) (r j a : ℕ) (hr : r ≥ 2) (debt : j ≤ 2)
+    (legal : Assembly r j a t) (limit : a ≤ r) : t.rank ≤ 7*r :=
+  tree_bound hr debt legal limit
+
+theorem truncation [Fintype I] [DecidableEq I] (t : Tree I) (d : ℕ)
+    (f : (I → Bool) → Bool) (fresh : t.fresh)
+    (ok : ∀ x, t.long x d = false → t.eval x = f x) :
+    (t.cap d).leaves ≤ 2^d ∧
+    4^d * ((t.cap d).bad f).card ≤ 3^d * 2^t.rank * Fintype.card (I → Bool) :=
+  Tree.compile t d fresh f ok
+
+section
+variable [DecidableEq I] [Fintype I]
+
+theorem final_loop (s : ℕ) (f : (I → Bool) → Bool) (t : Tree I)
+    (inc : Up f) (agrees : ∀ x, t.eval x = f x) (bound : t.leaves ≤ s)
+    (order : List I) (all : ∀ i, i ∈ order) (build : Builder I)
+    (sound : SoundBuilder f s build) :
+    learn order f build s [] = f :=
+  exact_loop inc agrees bound all sound
+
+theorem result (f : (I → Bool) → Bool) (t ref : Tree I) (s l e r c k : ℕ)
+    (order : List I) (build : Builder I) (inc : Up f) (real : ∀ x, ref.eval x = f x)
+    (size : ref.leaves ≤ s) (bits : s ≤ 2^l) (all : ∀ i, i ∈ order)
+    (sound : SoundBuilder f s build) (base : r ≤ ref.rank) (hr : 2 ≤ r)
+    (hc : c ≤ 2) (legal : Assembly r c k t) (lim : k ≤ r)
+    (fresh : t.fresh)
+    (ok : ∀ x, t.long x (3*(7*l+e)) = false → t.eval x = learn order f build s [] x) :
+    (t.cap (3*(7*l+e))).leaves ≤ 2^(3*(7*l+e)) ∧
+    2^e * ((t.cap (3*(7*l+e))).bad f).card ≤ Fintype.card (I → Bool) :=
+  learner inc real size bits all sound base hr hc legal lim fresh ok
+end
+
+section
+open CubeTree.Activation
+variable [DecidableEq I]
+
+theorem address (z : Finset I) (markAt : I → Bool → Bool)
+    (v w : Finset I) (a q : ℕ) (inc : w ⊆ v)
+    (lo : 89*q ≤ w.card) (hi : v.card ≤ 91*q)
+    (bound : 1005*q ≤ a + (hits z markAt v).card) :
+    1003*q ≤ a + (hits z markAt w).card :=
+  transfer z markAt v w a q inc lo hi bound
+
+theorem count_cost (x z out fx fz bad : Finset I) (cost : I → ℕ)
+    (ref : I → Bool) (v : Bool) (n q : ℕ) (small : bad.card ≤ q)
+    (gx : Prefix q bad fx x ref v) (gz : Prefix q bad fz z ref v)
+    (hx : 1003*q ≤ fx.card) (hz : 88*q ≤ fz.card) (ho : 75*q ≤ out.card)
+    (xz : Disjoint x z) (xo : Disjoint x out) (zo : Disjoint z out)
+    (paid : ∀ i ∈ x ∪ z ∪ out, i ∉ bad → n ≤ cost i) :
+    2240 * q * n ≤ ∑ i ∈ x ∪ z ∪ out, cost i :=
+  Activation.bill x z out fx fz cost n small gx gz hx hz ho xz xo zo paid
+
+open CubeTree.Interleave
+
+theorem adaptation (legal : I → J → J → J → Prop) (test : I → J → Prop)
+    (m : I → ℕ) (V : I → J → ℕ)
+    (pay : ∀ i s, test i s → m i ≤ V i s)
+    (super : ∀ i s a b, legal i s a b → V i a + V i b ≤ 2 * V i s)
+    (S : Finset I) (t : Protocol I J) (x : I → J) (d : ℕ) (ok : Allowed legal t x) :
+    wins test S t d x * (∏ i ∈ S, m i) ≤ 2^d * total V S x :=
+  Interleave.product legal test m V pay super S t x d ok
+end
+
+end Acceptance
+
+#print axioms CubeTree.Grid.missing
+#print axioms CubeTree.Product.composition
+#print axioms CubeTree.learner
+#print axioms CubeTree.Interleave.product
+
+#print axioms CubeTree.Tree.excess
+#print axioms CubeTree.RankSearch.terminal

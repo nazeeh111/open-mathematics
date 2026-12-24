@@ -1,4 +1,4 @@
-"""Build either manuscript twice from its one-file arXiv bundle, then publish locally.
+"""Build one manuscript twice from its one-file arXiv bundle, then publish locally.
 
 Use Python 3.10+ and pdfLaTeX with amsart, amssymb, hyperref and microtype.
 The checked edition used TeX Live 2026. This script never contacts arXiv.
@@ -19,6 +19,7 @@ from tempfile import TemporaryDirectory
 BASE = Path(__file__).resolve().parent
 TITLES = {
     "monotone": "properlearningofmonotonedecisiontreesviareadonceformulas",
+    "profiles": "learningmonotonedecisiontreesneartheextremalpointbound",
     "greedy": "influencesandshortcertificatesinmonotonedecisiontreelearning",
 }
 EPOCH = "1797811200"  # 2026-12-21 UTC
@@ -66,7 +67,7 @@ def compile_bundle(name, bundle, tex, keep=None):
                 raise RuntimeError(result.stdout[-4000:].decode(errors="replace"))
         log = (work / (name + ".log")).read_text(errors="replace")
         faults = [line for line in log.splitlines()
-                  if re.search(r"Warning:|Overfull|Underfull|Missing character|undefined references",
+                  if re.search(r"Warning:|pdfTeX warning|Overfull|Underfull|Missing character|undefined references",
                                line, re.IGNORECASE)]
         if faults:
             raise RuntimeError("\n".join(faults))

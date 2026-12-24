@@ -1,0 +1,35 @@
+# Lean 4 results
+
+This standalone Lean 4.19.0 project fixes mathlib at [c44e0c8e](https://github.com/leanprover-community/mathlib4/tree/c44e0c8ee63ca166450922a373c7409c5d26b00b) in its [manifest](lake-manifest.json). With the pinned toolchain and Python 3.10 or later, run in this directory
+
+```sh
+lake exe cache get
+lake build Monotone
+lake env python3 -B check.py
+```
+
+The first step is optional with a matching populated dependency cache. The recorded local check used cached dependencies. [Acceptance.lean](Acceptance.lean) imports [Monotone.lean](Monotone.lean), requests particular dependent types and prints representative axiom lists. [check.py](check.py) runs this consumer with warnings treated as errors. It also alters one conclusion in each consumer in memory and requires the corresponding type errors. This checks sensitivity to the requested statement. It does not establish that every stronger numerical constant is false.
+
+[Replay.lean](Replay.lean) reads the built project modules from the import root. It loads the external imports with zero trust level and replays the safe project declarations in dependency order. It rejects duplicates, preloaded project modules, missing expected names, new project axioms and unapproved transitive axioms. Runtime helpers marked unsafe or partial are excluded. A control removes `Quot.sound` from the allowlist and requires an axiom rejection.
+
+**Recorded check.** 142 named public statements among 634 safe declarations from 24 modules, including the root. There were 322 excluded unsafe or partial compiler declarations. All 17 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
+
+## Scope of the formal results
+
+| Part | What the proofs establish |
+| --- | --- |
+| [Rank](Monotone/Rank.lean) and [uniform inputs](Monotone/Uniform.lean) | Ordinary binary trees, leaf counts, rank recurrence, substitution, adaptive path volumes and truncation. `Tree.compile` bounds all erroneous assignments when short paths are correct. |
+| [Extreme inputs](Monotone/Extremes.lean) and [lifts](Monotone/Lifts.lean) | Leaf addresses, injection of extreme points and favorable supports at restricted extremes. `Tree.excess` bounds the sum of the global extreme count and the number of nonglobal extremes on a face whose pins the tree actually probes. Both labels are counted together. |
+| [Exceptional leaves](Monotone/Exceptional.lean), [rank search](Monotone/RankSearch.lean) and [terminals](Monotone/Terminals.lean) | A tree with few positive leaves admits a rank-bounded equivalent after pruning. `RankSearch.solve` searches an ordered variable list, commits to a successful lower-rank side and can fail. `infeasible` and `sound` prove its two directions. `RankSearch.terminal` combines them with the uniform bound. |
+| [Section comparison](Monotone/Closure.lean), [reachability](Monotone/Reach.lean) and [contraction](Monotone/Contract.lean) | Forced coordinates from unequal active sections, sink selection, row tests, agreement or a refinement step. |
+| [Count grid](Monotone/Grid.lean) and [product bound](Monotone/ProductGrid.lean) | An uncovered vector of bounded interior product from the two pattern budgets. The integer argument uses tensor powers. [Swap](Monotone/Swap.lean) covers the exceptional-slot variant. |
+| [Shrinking](Monotone/Shrink.lean), [verification](Monotone/Verify.lean) and [learning loop](Monotone/Learn.lean) | Minimization to an extremal disagreement, verification by capped lists, progress and exact termination for a supplied consistent builder. |
+| [Weighted rank](Monotone/Weighted.lean), [projection](Monotone/Simulation.lean) and [terminal costs](Monotone/Color.lean) | Restriction, simulation of interleaved probes on disjoint blocks, the weighted lower bound and a one-sided rank increase. |
+| [Assembly](Monotone/Assembly.lean) and [final bounds](Monotone/Guarantee.lean) | Rank bookkeeping for the permitted cases, the factor seven, and conversion of dyadic horizons to an ordinary size and error bound. |
+| [Activation](Monotone/Activation.lean) and [interleaving](Monotone/Interleave.lean) | Finite counting inequalities for the greedy lower bound and a product estimate for an adaptive protocol with given local potential inequalities. |
+
+## Explicit assumptions at the interfaces
+
+* `CubeTree.learner` assumes the builder contract `SoundBuilder` and an `Assembly` derivation with the given rank parameters. It also needs freshness and correctness before the horizon. It connects the exact query loop and rank comparison to the size and error calculation. The construction of these data from a hidden formula is in the [gate paper](../monotone.pdf).
+* `RankSearch.terminal` takes a stopping test, a partial-label relation, a comparison tree and a promise set on which omitted coordinates are fixed. A rank-zero rejection must exhibit both comparison labels, and each early return must satisfy the permitted relation. The bound counts violations outside a supplied exceptional set. The [extremal-point paper](../profiles.pdf) supplies the witness tests, sparse term discovery, sample transfer, upper prefix search and complexity argument. Lean uses a fixed-label cutoff, allowing all points reaching it to count as errors.
+* The four-variable obstruction algorithm, the combined trial controller, the complete Python implementations, the greedy induction and the asymptotic time estimates are not fully formalized. These files give partial Lean coverage. They do not state a solution to the unrestricted problem.
