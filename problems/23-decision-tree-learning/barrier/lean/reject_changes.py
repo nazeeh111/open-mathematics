@@ -329,15 +329,15 @@ if __name__ == "__main__":
     reject("CrownAcceptance.lean", "2 * bank J ≤ bank f",
            "3 * bank J ≤ bank f", TYPE_ERROR)
     reject("CrownAcceptance.lean", "paid f (chooseCost m n)",
-           "paid f (chooseCost m n+1)", TYPE_ERROR)
+           "¬ paid f (chooseCost m n)", TYPE_ERROR)
     reject("CrownAcceptance.lean", "paid f (n+m) :=",
            "paid f (n+m+1) :=", TYPE_ERROR)
     reject("CrownAcceptance.lean", "(opposite J b) f :=",
            "(opposite J (!b)) f :=", TYPE_ERROR)
     reject("CrownAcceptance.lean", "paid f (spent l+t) :=",
-           "paid f (spent l+t+1) :=", TYPE_ERROR)
+           "¬ paid f (spent l+t) :=", TYPE_ERROR)
     reject("CrownAcceptance.lean", "paid f (spent l+t+1) :=",
-           "paid f (spent l+t+2) :=", TYPE_ERROR)
+           "¬ paid f (spent l+t+1) :=", TYPE_ERROR)
     reject("CrownAcceptance.lean", "(Fan.trim d t).leaves ≤ 2^d",
            "(Fan.trim d t).leaves < 2^d", TYPE_ERROR)
     reject("CrownAcceptance.lean", "Fan.loss (Fan.trim d t) u ≤",
