@@ -1,11 +1,16 @@
-# Eight free inputs after four layers
+# Independent inputs through three and four layers
 
 On eighteen ordered wires, consider networks in which one can fix ten
 inputs to binary constants so that the other eight never meet one another
 during the first four layers. **The minimum depth in this class is eleven.**
 The first matching may be incomplete. The result is also sharp with a
 perfect first layer and a connected graph of comparisons after layer four.
-The unrestricted minimum is still either ten or eleven.
+
+With a perfect first layer, a second class also has minimum depth eleven.
+Here nine variables can survive the first three layers without meeting.
+An independent [construction and replay](third/) cover this condition.
+The two examples separate the two classes. The unrestricted minimum
+is still either ten or eleven.
 
 ## Replay
 
@@ -18,14 +23,17 @@ python3 -B routing/replay.py
 ```
 
 From inside this directory, `python3 -B replay.py` is equivalent.
-The replay compiles in a temporary directory. No SAT solver, network
+The full replay includes both calculations. Use `python3 -B replay.py --four`
+for just the four-layer test or `python3 -B third/replay.py` for just
+the three-layer test.
+The replay compiles in a temporary directory. No external SAT solver, network
 connection, catalogue of sorters or bound on the number of gates is used.
-Run `python3 -B witness.py` for the upper bound alone. The one-based
+Run `python3 -B witness.py` and `python3 -B third/attain.py` for the two upper bounds. The one-based
 [example](example.txt) also works with the parent directory's independent
 scalar checker, using `python3 -B check.py 18 11 routing/example.txt`
-in a checkout.
+in a checkout or the extracted archive.
 
-## What to check
+## The four-layer certificate
 
 * [tests.py](tests.py) compares ternary propagation with single-input
   changes in both directions on 81,000 small cases. It also checks
@@ -57,7 +65,7 @@ in a checkout.
 | [pair](proofs/pair.xz) | 5,576 | 83,474 | 35,500 | 3,744 |
 | [ordered](proofs/ordered.xz) | 12,192 | 1,564,280 | 722,072 | 0 |
 
-## Certificate format
+## Four-layer certificate format
 
 Decompress each XZ file once. There is no header. The trees are concatenated
 in the order constructed in [replay.py](replay.py). Each node is a two-byte

@@ -1,9 +1,10 @@
-"""Reconstruct all cases and check the exclusion trees for the four-layer restriction."""
+"""Replay the two independent-input restrictions on eighteen wires."""
 from collections import Counter
 from pathlib import Path
 import lzma
 import os
 import subprocess
+import sys
 import tempfile
 
 import contacts
@@ -91,4 +92,7 @@ def main():
 
 
 if __name__ == "__main__":
+    require(sys.argv[1:] in ([], ["--four"]), "usage: replay.py [--four]")
     main()
+    if not sys.argv[1:]:
+        subprocess.run([sys.executable, "-B", ROOT/"third/replay.py"], check=True)
