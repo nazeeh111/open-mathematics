@@ -396,6 +396,22 @@ eighteen bits and uses a separate integer lower bound. Their different
 outward allowances keep slightly different numbers of single rows.
 Both final lists must match the same archived file byte for byte.
 
+## Lifting repeated 37-sign rows
+
+`python3 -B code/row_assembly.py` verifies the six
+[profiles and template lists](evidence/row-templates.txt) against
+the three row catalogues, then checks the 72 intervals in
+[row-centered.json](evidence/row-centered.json). Its `--cache PATH`
+option recomputes the profiles, center records, the fixed-center
+search and the check on weight-18 templates lacking order-three
+symmetry. The centered join counts labeled choices. Distinct
+labels can give identical signs.
+
+The two programs for nonconstant centers are separate, with
+verification and the corresponding counts still in preparation.
+The row assumption allows arbitrary locations for the templates,
+including two mates in one word.
+
 ## Recovering the signs of the 37 columns
 
 Run `python3 -B code/column_products.py`. It verifies the local arithmetic
