@@ -26,6 +26,7 @@ import Prophet58.ChannelComplete
 import Prophet58.ReachComplete
 import Prophet58.GateComplete
 import Prophet58.TiltComplete
+import Prophet58.PolarCalibrated
 import Prophet58.MomentComplete
 import Prophet58.AffineComplete
 import Prophet58.HeatComplete
@@ -96,6 +97,9 @@ Formal components of the adjacent comparison.
   'Gate.poisson_bound' applies to the calibrated comparison trees.
 * 'Tilt.original' and 'Tilt.seeded' apply a continuous splitting profile to
   the original value. 'Tilt.false_test' refutes a second moment criterion.
+* 'Polar.root_test' applies a charged affine comparison to the original
+  infima. 'Polar.failure' tests a bound on an auxiliary control problem.
+  'Polar.actual160' proves failure of the cutoff test at the true separator.
 * 'IID.moment_loss' and 'IID.moment_seeded' give a strict loss
   bound when both budgets are at least four. 'IID.dual_every_law'
   proves the shared correction with the same tree for all laws.

@@ -180,6 +180,57 @@ Prophet58.Tilt.seeded {Ω : Type} [MeasurableSpace Ω] (ν : MeasureTheory.Measu
 Prophet58.Tilt.Profile.line_free (k m : ℕ) : (Tilt.Profile.line m).debit k = 0
 Prophet58.Tilt.positive_debit : 5227154733 / 21500743712000 ≤ Tilt.trial.debit 1
 Prophet58.Tilt.false_test : ¬Tilt.trial.sufficient 1
+Prophet58.Polar.comparison {cap y : ℝ} (m j b : ℕ) (hc : 0 ≤ cap) (pc : cap ≤ 1) (hy : 0 ≤ y) (hu : y ≤ ↑m + 2) :
+  sSup {z | Gate.Pay m cap j b y z} = sSup (Polar.values m cap j b y)
+Prophet58.Polar.Charge.dual {cap y : ℝ} (G : Polar.Charge cap) (m j b : ℕ) (hc : 0 ≤ cap) (pc : cap ≤ 1) (hy : 0 ≤ y)
+  (hu : y ≤ ↑m + 2) : G.optimum m j b y = sSup (G.lines m j b y)
+Prophet58.Polar.Charge.attained {cap y : ℝ} (G : Polar.Charge cap) (m j b : ℕ) (hc : 0 ≤ cap) (pc : cap ≤ 1)
+  (hg : ContinuousOn G.price (Set.Icc 0 cap)) (hy : 0 ≤ y) (hu : y ≤ ↑m + 2) :
+  ∃ x C, G.Bid m j b x C ∧ G.optimum m j b y = x * y - C ∧ G.Net m j b y (x * y - C)
+Prophet58.Polar.attained {cap y : ℝ} (m j b : ℕ) (hc : 0 ≤ cap) (pc : cap ≤ 1) (hy : 0 ≤ y) (hu : y ≤ ↑m + 2) :
+  ∃ x C, Polar.Line m cap j b x C ∧ sSup {z | Gate.Pay m cap j b y z} = x * y - C ∧ Gate.Pay m cap j b y (x * y - C)
+Prophet58.Polar.original (k m : ℕ) :
+  let r := IID.ratioInf (k + 1) (k + m + 3);
+  ∃ C,
+    ∀ (G : Polar.Charge C.p),
+      (∀ (L : Law),
+          (↑m + 2) * r * ∫ (w : IID.Word (k + m + 2)), sSup (IID.topKSums w (k + 1)) ∂IID.draws L (k + m + 2) +
+              mean L * Polar.gain C G r ≤
+            (↑m + 2) * sSup (IID.rewards L (k + m + 2) (k + 1))) ∧
+        let z := Polar.gain C G r;
+        r + min (z / ((↑m + 2) * (↑k + ↑m + 2))) (z / (↑m + 2)) ≤ IID.ratioInf (k + 1) (k + m + 2)
+Prophet58.Polar.seeded {Ω : Type} [MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
+  [MeasureTheory.IsProbabilityMeasure ν] (k m : ℕ) :
+  let r := IID.seededValue ν (k + 1) (k + m + 3);
+  ∃ C,
+    ∀ (G : Polar.Charge C.p),
+      (∀ (L : Law),
+          (↑m + 2) * r * ∫ (w : IID.Word (k + m + 2)), sSup (IID.topKSums w (k + 1)) ∂IID.draws L (k + m + 2) +
+              mean L * Polar.gain C G r ≤
+            (↑m + 2) * sSup (IID.seededRewards ν L (k + m + 2) (k + 1))) ∧
+        let z := Polar.gain C G r;
+        r + min (z / ((↑m + 2) * (↑k + ↑m + 2))) (z / (↑m + 2)) ≤ IID.seededValue ν (k + 1) (k + m + 2)
+Prophet58.Polar.root_test (k m : ℕ) :
+  let r := IID.ratioInf (k + 1) (k + m + 3);
+  ∃ C,
+    ∀ (G : Polar.Charge C.p) (z : ℝ),
+      (∀ (x A : ℝ), G.Bid m (k + 1) (m + 2) x A → x * (↑m + 2) - A + sumFee G.price C.t + z ≤ (↑k + 1) * (1 - r)) →
+        r + min (z / ((↑m + 2) * (↑k + ↑m + 2))) (z / (↑m + 2)) ≤ IID.ratioInf (k + 1) (k + m + 2)
+Prophet58.Polar.counter32 : 14367 / 100000 * √(1 / 20 * 32) < sSup (Gate.attainable 6 30 (1 / 20))
+Prophet58.Polar.counter34 : 143724 / 1000000 * √(1 / 20 * 34) < sSup (Gate.attainable 6 32 (1 / 20))
+Prophet58.Polar.failure :
+  √(7 / (108 * π)) * √(1 / 20 * 32) < sSup (Gate.attainable 6 30 (1 / 20)) ∧
+    √(7 / (108 * π)) * √(1 / 20 * 34) < sSup (Gate.attainable 6 32 (1 / 20))
+Prophet58.Polar.lower160 : 419 / 500 < val 2 160
+Prophet58.Polar.separator160 (C : Calibration 1 156) : 1 / 20 < C.p
+Prophet58.Polar.price160 {p : ℝ} (hp : 1 / 20 ≤ p) (hu : p ≤ 1) :
+  351573635887 / 1000000000000 ≤ sSup (Gate.attainable 2 156 p)
+Prophet58.Polar.actual160 :
+  Nonempty (Calibration 1 156) ∧
+    419 / 500 < IID.ratioInf 2 160 ∧
+      (∀ (C : Calibration 1 156),
+          1 / 20 < C.p ∧ 2 * (1 - IID.ratioInf 2 160) + 27 / 1000 < sSup (Gate.attainable 2 156 C.p)) ∧
+        1 / (200 * 160 ^ 2) ≤ IID.ratioInf 2 159 - IID.ratioInf 2 160
 Prophet58.IID.moment_loss {k N : ℕ} (hk : 4 ≤ k) (hn : k + 4 ≤ N) :
   Moment.estimate (↑k) (↑N - ↑k) < ↑k * (1 - IID.ratioInf k N)
 Prophet58.IID.moment_seeded {k N : ℕ} {Ω : Type} [MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
@@ -343,12 +394,12 @@ Prophet58.Ledger.tables (k M : ℕ) (hk : 1 ≤ k) (hm : 2 ≤ M) : Ledger.Bound
 Prophet58.limit_corollary {k : ℕ} (hk : 0 < k) (step : ∀ (n : ℕ), k ≤ n → requested k n ≤ val k n - val k (n + 1)) :
   (StrictAnti fun i => val k (k + i)) ∧
     Filter.Tendsto (val k) Filter.atTop (nhds (beta k)) ∧ ∀ (n : ℕ), k ≤ n → beta k + tailGain k n ≤ val k n
-Kernel traversal of 1354 declarations gives [propext, Quot.sound, Classical.choice]
-Verified joint dependencies for 1354 declarations
+Kernel traversal of 1424 declarations gives [propext, Quot.sound, Classical.choice]
+Verified joint dependencies for 1424 declarations
 
-The kernel traversal above checks all 1354 declarations together.
-Individual #print axioms results below include 1315 from the preceding library
-and 39 from the new standalone application, with identical imported sources.
+The kernel traversal above checks all 1424 declarations together.
+Individual #print axioms results below include 1354 from the preceding library
+and 70 from the new standalone application, with identical imported sources.
 'Prophet58.Beta.benchmark' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Prophet58.Beta.split_benchmark' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Prophet58.Beta.slice_split' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1703,5 +1754,75 @@ and 39 from the new standalone application, with identical imported sources.
 'Prophet58.Tilt.Profile.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Prophet58.Tilt.original' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Prophet58.Tilt.seeded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.contact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.tangent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.combine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.opposite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.pass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.more' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.incoming_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Below.zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Below.last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Below.inherit_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Below.inherit_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Grid.denominator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Grid.scale_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Grid.tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Grid.strict32' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Grid.strict34' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Grid.certificate32' does not depend on any axioms
+'Prophet58.Polar.Grid.certificate34' does not depend on any axioms
+'Prophet58.Polar.Below.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Line.minorant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.represented' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Grid.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Grid.dominating' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.counter32' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.counter34' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.tree_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Charge.Net.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Charge.Net.expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Charge.Net.shifted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Charge.Net.le_optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Charge.tree_net' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Charge.tree_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Charge.Minor.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Charge.Bid.minorant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Charge.Net.represented' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Charge.Bid.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Charge.optimum_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Charge.dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Charge.interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Charge.convex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.gain_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.original' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.seeded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.gaussian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.root_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Charge.Param.closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Charge.Param.compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Charge.pairs_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Charge.compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Charge.attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.free_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.Grid.certificate158' does not depend on any axioms
+'Prophet58.Polar.lower160' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.tail158' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.separator160' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.raise_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.skip_to' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.price160' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.separate160' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Polar.actual160' depends on axioms: [propext, Classical.choice, Quot.sound]
 
-Validated 1354 axiom reports
+Validated 1424 axiom reports

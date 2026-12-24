@@ -258,6 +258,21 @@ example (t : ℕ) (ht : 2 ≤ t) :
 #check Tilt.positive_debit
 #check Tilt.false_test
 
+#check Polar.comparison
+#check Polar.Charge.dual
+#check Polar.Charge.attained
+#check Polar.attained
+#check Polar.original
+#check Polar.seeded
+#check Polar.root_test
+#check Polar.counter32
+#check Polar.counter34
+#check Polar.failure
+#check Polar.lower160
+#check Polar.separator160
+#check Polar.price160
+#check Polar.actual160
+
 #check IID.moment_loss
 #check IID.moment_seeded
 #check IID.dual_every_law
@@ -1688,3 +1703,74 @@ example (t : ℕ) (ht : 2 ≤ t) :
 #print axioms Prophet58.Tilt.Profile.uniform
 #print axioms Prophet58.Tilt.original
 #print axioms Prophet58.Tilt.seeded
+
+#print axioms Prophet58.Polar.power
+#print axioms Prophet58.Polar.contact
+#print axioms Prophet58.Polar.tangent
+#print axioms Prophet58.Polar.combine
+#print axioms Prophet58.Polar.slope
+#print axioms Prophet58.Polar.tight
+#print axioms Prophet58.Polar.opposite
+#print axioms Prophet58.Polar.pass
+#print axioms Prophet58.Polar.nonneg
+#print axioms Prophet58.Polar.more
+#print axioms Prophet58.Polar.incoming_mass
+#print axioms Prophet58.Polar.shift
+#print axioms Prophet58.Polar.Below.zero
+#print axioms Prophet58.Polar.Below.last
+#print axioms Prophet58.Polar.Below.inherit_left
+#print axioms Prophet58.Polar.Below.inherit_right
+#print axioms Prophet58.Polar.Grid.denominator
+#print axioms Prophet58.Polar.Grid.scale_pos
+#print axioms Prophet58.Polar.Grid.tests
+#print axioms Prophet58.Polar.Grid.strict32
+#print axioms Prophet58.Polar.Grid.strict34
+#print axioms Prophet58.Polar.Grid.certificate32
+#print axioms Prophet58.Polar.Grid.certificate34
+#print axioms Prophet58.Polar.Below.step
+#print axioms Prophet58.Polar.Line.minorant
+#print axioms Prophet58.Polar.represented
+#print axioms Prophet58.Polar.comparison
+#print axioms Prophet58.Polar.initial
+#print axioms Prophet58.Polar.Grid.sound
+#print axioms Prophet58.Polar.Grid.dominating
+#print axioms Prophet58.Polar.counter32
+#print axioms Prophet58.Polar.counter34
+#print axioms Prophet58.Polar.tree
+#print axioms Prophet58.Polar.tree_bound
+#print axioms Prophet58.Polar.Charge.Net.upper
+#print axioms Prophet58.Polar.Charge.Net.expand
+#print axioms Prophet58.Polar.Charge.Net.shifted
+#print axioms Prophet58.Polar.Charge.Net.le_optimum
+#print axioms Prophet58.Polar.Charge.tree_net
+#print axioms Prophet58.Polar.Charge.tree_le
+#print axioms Prophet58.Polar.Charge.Minor.step
+#print axioms Prophet58.Polar.Charge.Bid.minorant
+#print axioms Prophet58.Polar.Charge.Net.represented
+#print axioms Prophet58.Polar.Charge.Bid.bound
+#print axioms Prophet58.Polar.Charge.optimum_le
+#print axioms Prophet58.Polar.Charge.dual
+#print axioms Prophet58.Polar.Charge.interval
+#print axioms Prophet58.Polar.Charge.convex
+#print axioms Prophet58.Polar.gain_le
+#print axioms Prophet58.Polar.original
+#print axioms Prophet58.Polar.seeded
+#print axioms Prophet58.Polar.gaussian
+#print axioms Prophet58.Polar.failure
+#print axioms Prophet58.Polar.root_test
+#print axioms Prophet58.Polar.Charge.Param.closed
+#print axioms Prophet58.Polar.Charge.Param.compact
+#print axioms Prophet58.Polar.Charge.pairs_succ
+#print axioms Prophet58.Polar.Charge.compact
+#print axioms Prophet58.Polar.Charge.attained
+#print axioms Prophet58.Polar.free_iff
+#print axioms Prophet58.Polar.attained
+#print axioms Prophet58.Polar.Grid.certificate158
+#print axioms Prophet58.Polar.lower160
+#print axioms Prophet58.Polar.tail158
+#print axioms Prophet58.Polar.separator160
+#print axioms Prophet58.Polar.raise_cutoff
+#print axioms Prophet58.Polar.skip_to
+#print axioms Prophet58.Polar.price160
+#print axioms Prophet58.Polar.separate160
+#print axioms Prophet58.Polar.actual160

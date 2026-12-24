@@ -191,3 +191,11 @@ For diverging budgets, the cutoff calculation has a transition in $(\log M)/k$. 
 The [new comparison](independent-multipliers/) takes the two infima separately and varies how a visit is split between the two real decisions. A second-moment bound on the multiplier is insufficient for simultaneous coverage of every layer, even with two choices. The [exact test](independent-multipliers/anc/Check.lean) concerns a failed comparison of layers, consistent with strict decrease of the [two-choice infima](two-choice-kernel/).
 
 The [asymptotic optimization](independent-multipliers/split.pdf) concerns the deletion inequality. It identifies the best independent multiplier with a charge for missing coverage and determines the possible limiting laws under exact coverage. A Brownian shift argument gives the monotonicity of the covariance used in the calibrated objective. The [verification record](independent-multipliers/review.md) separates these arguments from the Lean theorem about arbitrary continuous splitting profiles.
+
+## Finite cutoff bounds and the Poisson maximum, 20 December 2026
+
+The [affine representation](cutoff-envelope/) applies to the charged comparison, retaining both integer budgets and the common conditional probability at each history. Its [application to the original model](monotonicity/lean/Prophet58/PolarOriginal.lean) keeps the sign of the surplus when dividing by the prophet benchmark. The sharp uniform asymptotic bound for arbitrary cutoffs uses a one-dimensional family of compound Poisson laws. The maximizing regime lies outside the calibrated limit.
+
+At two selections and 160 draws even the actual calibrated cutoff allows the relaxed cost to exceed the loss by more than $27/1000$. The separate infima still decrease by at least $1/(200\cdot160^2)$.
+
+At six selections and 34 rejections, the uncharged value divided by the square root of the expected number of successes in 34 trials at probability $1/20$ exceeds $0.143724$. This rules out using the asymptotic coefficient at every finite budget. At $M=20$ and cutoff $3/100$ the count polynomial has a nonreal zero at the initial state. The [integer evidence and scope](cutoff-envelope/review.md) distinguish that question from the decrease of the original infima.

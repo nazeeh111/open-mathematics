@@ -117,6 +117,18 @@ Import `Prophet58.QuartComplete`. The [direct statements](../../four-choice-kern
 * [RebateSpace](Prophet58/RebateSpace.lean) and [RebateTime](Prophet58/RebateTime.lean) control interpolation. [RebateMove](Prophet58/RebateMove.lean) handles transitions, [RebateCost](Prophet58/RebateCost.lean) bounds the terminal cost and [RebatePool](Prophet58/RebatePool.lean) charges the forced visits.
 * [RebateFinish](Prophet58/RebateFinish.lean) gives the long-horizon comparison. [QuartData](Prophet58/QuartData.lean) and [RebateData](Prophet58/RebateData.lean) check the finite and interpolation data in the kernel.
 
+## An affine recursion with both budgets
+
+[PolarComplete](Prophet58/PolarComplete.lean) gives a sufficient comparison at the root of the calibrated tree. [PolarOriginal](Prophet58/PolarOriginal.lean) applies it to the original infima for deterministic and independently randomized policies. A single choice of the tree works for all charges and every shorter law.
+
+* [PolarDual](Prophet58/PolarDual.lean) identifies the supremum of the affine values with the uncharged optimum. [PolarTree](Prophet58/PolarTree.lean) realizes the cost on a marked tree.
+* [PolarCharge](Prophet58/PolarCharge.lean), [PolarBid](Prophet58/PolarBid.lean) and [PolarValue](Prophet58/PolarValue.lean) handle prices, both directions of the representation and the shape of the charged optimum. [PolarCompact](Prophet58/PolarCompact.lean) and [PolarAttain](Prophet58/PolarAttain.lean) give compactness and simultaneous attainment by an affine function and a policy.
+* [PolarFinite](Prophet58/PolarFinite.lean) uses [3,899 integer steps](Prophet58/PolarTable.lean) to verify two examples at cutoff $1/20$. [PolarGaussian](Prophet58/PolarGaussian.lean) compares them with $\sqrt{7/(108\pi)}$.
+
+* [PolarCalibrated](Prophet58/PolarCalibrated.lean) combines [560 more steps](Prophet58/Polar158.lean), an exact [separator test](Prophet58/PolarSeparator.lean) and the original two-choice certificates at 159 and 160 draws. Keeping the budgets and the cutoff without the rest of the calibration gives too large a cost bound.
+
+The [standalone application](../../cutoff-envelope/anc/Check.lean) has [76 dependency reports](../../cutoff-envelope/verified/lean.txt). See the [paper](../../cutoff-envelope/lines.pdf) and [verification record](../../cutoff-envelope/review.md) for the asymptotic results.
+
 ## Continuous splitting profiles
 
 [TiltComplete](Prophet58/TiltComplete.lean) fixes a labeled plan before any profile or shorter law is given. Both statements start with the true longer infimum, including the version with independent randomization. The [direct application](../../independent-multipliers/anc/Check.lean) has [42 dependency reports](../../independent-multipliers/verified/lean.txt).

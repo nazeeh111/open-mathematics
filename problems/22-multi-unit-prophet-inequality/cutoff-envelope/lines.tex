@@ -1,0 +1,790 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Nazeeh Abdul-Hadi},
+  pdftitle={A sharp uniform cutoff bound for shortening i.i.d. prophet policies}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\Be}{\operatorname{Beta}}
+\newcommand{\Poi}{\operatorname{Pois}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\inter}{\mathrm{int}}
+\newcommand{\pr}{\mathsf P}
+\newcommand{\op}{o_{\pr}}
+\newcommand{\Op}{O_{\pr}}
+\newcommand{\capcost}{U_{k,M}}
+\newcommand{\unlim}{U_{\infty,M}}
+\newcommand{\law}{\stackrel{\rm law}{=}}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\replay}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/700e75c95f55dceabae7d66276859879253358c1/problems/22-multi-unit-prophet-inequality/#1}{#2}}
+\title[A uniform cutoff bound for prophet policies]{A sharp uniform cutoff bound for\\ shortening i.i.d.\ prophet policies}
+\author{Nazeeh Abdul-Hadi}
+\date{December 20, 2026}
+\subjclass[2020]{60G40, 60E15, 60F05, 68V15}
+\keywords{Prophet inequality, deletion of an observation, compound Poisson law, convex order, optimal control}
+
+\begin{document}
+\begin{abstract}
+In a comparison of optimal i.i.d.\ prophet ratios at adjacent horizons, a posterior probability keeps track of a pending deletion. We determine the best asymptotic upper bound on the resulting cost in terms of the rejection budget $M$ and an upper bound $p$ on the probability of an interior selection. After division by $\sqrt{Mp}$, the supremum over selection budgets differs by $o(1)$ from a function of $Mp$ given by a centered compound Poisson sum. The error is uniform in $p$. This function has a unique maximum, between $0.1437165$ and $0.1437168$, strictly above its Gaussian limit. Attaining the maximum requires an unbounded selection budget. At finite budgets the same bound fails with six selections and $34$ rejections. For two selections in $160$ draws, the exact cutoff alone gives an upper estimate too large to prove the comparison. We show that a generating polynomial for the cost can have a nonreal zero. We give an exact recursion on affine functions, a Lean~4 proof of the recursion and finite inequalities, and rational certificates for the Poisson optimization.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Let $v_{k,n}$ be the infimum, over known laws of nonnegative i.i.d.\ rewards of finite positive mean, of the optimal online reward with at most $k$ selections divided by the expected sum of the $k$ largest of $n$ draws. An irrevocable decision may use the observed prefix and independent randomization. Ma's horizon question~\cite{ordos} asks whether $v_{k,n+1}\le v_{k,n}$ for all $n\ge k\ge1$. Each ratio uses expected rewards, and the infima are taken separately. We study a cost estimate used in the strict comparison of~\cite{moment,all}.
+
+Put $N=n+1=k+M$. An online rule calibrated at $r=v_{k,N}$ can be used to select from $n$ draws of any eligible shorter law by deleting one observation from a virtual history at the longer horizon. The conditional probability of a pending deletion is updated at each visit. This gives the inequality
+\begin{equation}\label{comparison}
+ M V_{k,n}\ge Mr P_{k,n}+\mu\{k(1-r)-Z\},
+\end{equation}
+where $\mu$ is the shorter mean, $V_{k,n}$ and $P_{k,n}$ are its optimal online and prophet expectations, and $Z$ is a cost on the longer tree. The same $Z$ is used for every shorter law. A strict bound $Z<k(1-r)$ therefore gives strict decrease, using $P_{k,n}\le n\mu$. We take $M\ge2$, as $M=1$ gives $v_{k,n}=1$ directly.
+
+\subsection{The cutoff problem}
+
+We use the process of~\cite{gate}. A state consists of $j$ selections and $b$ rejections left and a number $0\le y\le M$. The incoming probability of needing a deletion is $y/M$. The payoff at $j=0$ is zero, and at $b=0$ with $j>0$ it is $y$. At an interior visit choose $\alpha\in[0,p]$, where $0<p<1$ is a fixed cutoff. Put $\eta=1-\alpha$ and
+\begin{equation}\label{feedback}
+ f(w)=(M-1)(w/M)^{M/(M-1)},\qquad
+ g(w)=1+f(w)-w .
+\end{equation}
+If $y<\eta$, stop for zero payoff. We call this clipping. Otherwise solve
+\begin{equation}\label{state}
+ y=\alpha w+\eta(1+f(w))=w+\eta g(w).
+\end{equation}
+The right side increases strictly from $\eta$ to $M$ on $[0,M]$. The next state is $(j-1,b,w)$ with probability $\alpha$ and $(j,b-1,f(w))$ with probability $\eta$. These outcomes are called selection and rejection. The control can use the preceding outcomes. Allowing additional private randomness leaves the supremum unchanged by conditioning on the seed.
+
+Write $V_{j,b}^{p}(y)$ for the supremum of the expected payoff, with $M$ understood, and put
+\[
+ \capcost(p)=V_{k,M}^{p}(M),\qquad
+ \unlim(p)=\sup_{k\ge1}\capcost(p).
+\]
+For the calibrated tree of~\eqref{comparison}, the separator $p$ is specified by
+\begin{equation}\label{cut}
+ Mr\,\PP\{\Bin(N,p)<k\}=k(1-r),\qquad Z\le\capcost(p)
+\end{equation}
+by~\cite[Proposition~2.1]{gate}. At each interior history the deletion rule uses a single incoming $y$, including histories where a dual contribution is shared by the two continuations. The cutoff problem keeps both integer budgets but permits any probabilities bounded by $p$. Here we study it at \emph{all} $p$, including those different from~\eqref{cut}.
+
+\subsection{Results}
+
+Define
+\[
+ \psi(t)=1-t+t\log t\quad(0<t\le1),\qquad \psi(0)=1 .
+\]
+Let $J=\psi(U)$ for $U$ uniform on $[0,1]$. Then $\E J=1/4$ and $\E J^2=7/54$. Let $L_\lambda\sim\Poi(\lambda)$ be independent of the i.i.d.\ copies $J_i$ of $J$. Set
+\begin{equation}\label{F}
+ F(\lambda)=\frac{1}{\sqrt\lambda}
+     \E\left(\frac{\lambda}4-\sum_{i=1}^{L_\lambda}J_i\right)_+
+      \quad(0<\lambda<\infty),\qquad
+ c=\sqrt{\frac7{108\pi}} .
+\end{equation}
+
+\begin{theorem}\label{uniform}
+With $F(0)=0$ and $F(\infty)=c$, the function $F$ is continuous on $[0,\infty]$. We have
+\begin{equation}\label{profile}
+ \lim_{M\to\infty}\ \sup_{0<p<1}
+ \left|\frac{\unlim(p)}{\sqrt{Mp}}-F(Mp)\right|=0 .
+\end{equation}
+The function has a unique maximizer $\lambda_*$, with
+\begin{equation}\label{numeric}
+ \frac{1965}{1024}<\lambda_*<\frac{1999}{1024},\qquad
+ 0.1437165<\Theta:=F(\lambda_*)<0.1437168 .
+\end{equation}
+In particular $\Theta>c$. For any sequence $M\to\infty$, $k\ge1$, $0<p<1$,
+\begin{equation}\label{attain}
+ \frac{\capcost(p)}{\sqrt{Mp}}\longrightarrow\Theta
+ \quad\Longleftrightarrow\quad
+ k\longrightarrow\infty\ \text{ and }\ Mp\longrightarrow\lambda_* .
+\end{equation}
+\end{theorem}
+
+The Gaussian constant $c$ is about $0.143636$. Even with six selections, the normalized cost can exceed it in the limit. There is also a finite failure of the stronger candidate bound with coefficient $\Theta$.
+
+\begin{theorem}\label{six}
+For $p_M=19/(10M)$,
+\[
+ \liminf_{M\to\infty}
+   \frac{U_{6,M}(p_M)}{\sqrt{Mp_M}}>0.14367 .
+\]
+At fixed cutoff $p=1/20$ we have
+\begin{equation}\label{examples}
+ \frac{U_{6,32}(p)}{\sqrt{32p}}>0.14367,\qquad
+ \frac{U_{6,34}(p)}{\sqrt{34p}}>0.143724>\Theta .
+\end{equation}
+\end{theorem}
+
+The two strict bounds on the left sides in~\eqref{examples} use integer witnesses for an affine representation of the finite value. We establish this representation in Section~\ref{affine}, including a version with a charge on the decision probability. The associated count can fail log-concavity at an internal state. Its generating polynomial can also have a nonreal zero at the initial state. Sections~\ref{mart} and~\ref{pois} give the probability arguments. The uniqueness and numerical results in~\eqref{numeric} use the estimates and finite tests of Sections~\ref{fourier}--\ref{peak}. Section~\ref{scope} specifies which conclusions are verified in Lean.
+
+\subsection{Prior work and the role of the bound}
+
+Jiang, Ma and Zhang~\cite{jmz} obtain an exact finite program for multi-unit prophet inequalities. Kertz~\cite{kertz} uses conjugate duality for a complete comparison of bounded i.i.d.\ stopping and maximum expectations in the single-selection setting. The threshold dual in~\cite{dual} gives the calibrated policy underlying~\eqref{comparison}. A different use of affine payoffs occurs in partially observed Markov control, where Smallwood and Sondik~\cite{ss} obtain piecewise linear convex value functions for a finite model. In the present problem the transition depends nonlinearly on the posterior, the actions are continuous, and the family of affine functions can be infinite.
+
+The earlier cost comparisons retain different information about the longer policy. The estimate of~\cite{coins} drops the selection bound and permits all decision probabilities below one. It has leading constant $c$ on the scale $\sqrt M$. The analysis in~\cite{gate} keeps the two budgets and studies the cutoff in~\eqref{cut} and quadratic restrictions on decisions. The multiplier comparison in~\cite{split} changes the feedback law itself. Here we retain~\eqref{feedback}. The new scale is the expected number $Mp$ of successes in $M$ independent trials at the upper probability. In particular the transition at bounded $Mp$ concerns arbitrary cutoffs.
+
+In~\eqref{cut} the product $Mp$ diverges when both budgets grow, since eventually $p\ge k/N$ by~\cite[Section~2]{split}. It also diverges at fixed $k$ as $M\to\infty$, since $r$ stays bounded away from zero~\cite{gate} and a bounded $Mp$ would keep the probability of zero successes bounded away from zero. Thus the maximizing regime of Theorem~\ref{uniform} is distinct from the calibrated regime. The examples test possible uniform bounds in the relaxation. They leave the strict comparison of the original infima in~\cite{moment,all} unchanged.
+
+\section{An exact recursion on affine functions}\label{affine}
+
+Here we allow a charge $\eta B(\alpha)$ at each interior decision, where $B$ is continuous and nonnegative on $[0,p]$, with $B(0)=0$. Permit stopping for zero at interior states. At clipping the payment cannot improve the value. For zero charge, voluntary stopping is unnecessary. Write $V_{j,b}(y)$ for the supremum of expected payoff less charges in this section. In a calibrated application, the expected sum of charges can be estimated separately, as in~\cite[Section~5]{all}.
+
+\subsection{The recursion}
+A pair $(s,C)$ denotes the line $y\mapsto sy-C$. Include $(0,0)$ in each set $\LL_{j,b}$ and no other pair for $j=0$. For $j>0$, put $\LL_{j,0}=\{(0,0),(1,0)\}$. For $j,b>0$ use the following rules.
+\begin{enumerate}
+\item Include $\LL_{j-1,b}$ and include $(s,C+s)$ for each $(s,C)\in\LL_{j,b-1}$.
+\item Take $(u,A)\in\LL_{j-1,b}$, $(v,D)\in\LL_{j,b-1}$ and choose
+\begin{equation}\label{slope}
+ \begin{gathered}
+ 0\le\alpha\le p,\quad \eta=1-\alpha,\quad 0\le t\le1,\quad u\le s\le v,\\
+ \alpha(s-u)=\eta t(v-s).
+ \end{gathered}
+\end{equation}
+Include $(s,C)$ with
+\begin{equation}\label{constant}
+ C=\alpha A+\eta D+\eta\{s+(v-s)t^M+B(\alpha)\}.
+\end{equation}
+\end{enumerate}
+Take precisely the union specified by these rules and the zero pair. Every slope belongs to $[0,1]$, and every intercept in this sign convention is nonnegative. All the sets are compact by induction, since~\eqref{slope} is a closed condition with parameters in compact intervals.
+
+\begin{theorem}\label{dual}
+For each $M,p,B$ as above,
+\[
+ V_{j,b}(y)=\max_{(s,C)\in\LL_{j,b}} (sy-C),
+       \qquad 0\le y\le M .
+\]
+In particular $V_{j,b}$ is convex, nondecreasing and $1$-Lipschitz. The weakened relations $\le$ in~\eqref{slope} and $\ge$ in~\eqref{constant} suffice for a lower bound.
+\end{theorem}
+\begin{proof}
+The key identity is
+\begin{equation}\label{young}
+ f(w)=\max_{0\le t\le1}\{tw-t^M\}.
+\end{equation}
+Differentiation gives the maximizer $(w/M)^{1/(M-1)}$, including the endpoint cases. We prove the lower bound by induction. A rule with an additional selection available can follow the old rule, stopping without a further charge when the old selection budget is depleted. Inherited right lines follow by choosing $\alpha=0$ and using the state $y-1$ for $y\ge1$, while $s(y-1)-C\le0$ for $y<1$.
+
+For a pair from the second rule, stop for zero at $y<\eta$, since $C\ge\eta s$. Otherwise take the $w$ in~\eqref{state}. Before the charge, the two child lines give
+\begin{align*}
+ &\alpha(uw-A)+\eta(vf(w)-D)-sy\\
+ &\qquad=-\alpha A-\eta D-\eta s+\eta(v-s)f(w)-\alpha(s-u)w\\
+ &\qquad\ge-\alpha A-\eta D-\eta s-\eta(v-s)t^M .
+\end{align*}
+This also proves the assertion about rounding. Subtract the charge to get the lower bound.
+
+Conversely fix a policy and a state. We show inductively that a line at this state dominates the policy's expected net payoff. The boundary and clipping cases follow from the initial pairs. For a transition, take dominating child lines. If $u\le v$, use the maximizing $t$ in~\eqref{young} and solve~\eqref{slope}. A solution always exists since the difference of the two sides changes sign from $u$ to $v$. All inequalities in the calculation of the parent line then hold with equality for the two line values. If $u>v$, the difference between the mixture of child lines and
+\[
+ \alpha(uy-A)+\eta\{v(y-1)-D\}
+\]
+is $\alpha\eta g(w)(v-u)\le0$. Indeed, $g$ decreases from one to zero by~\eqref{feedback}. The charge only decreases the payoff further, so one inherited line dominates. Taking the supremum over policies proves the theorem.
+\end{proof}
+
+One can also store the ordinate $H=bs-C$ of each line at the current rejection budget. Inherited ordinates are unchanged. In the second rule, with $H_l=bu-A$ and $H_r=(b-1)v-D$, one has
+\begin{equation}\label{ordinate}
+ H=\alpha H_l+\eta H_r+\eta(v-s)\{1-t^M-b(1-t)\}-\eta B(\alpha).
+\end{equation}
+This follows by substituting~\eqref{slope} into~\eqref{constant}. The desired value at $b=y=M$ is just the largest ordinate at the root. Formula~\eqref{ordinate} eliminates the real state from the recursion. It also gives an upper test by bounding the permissible ordinates as functions of the slope at each pair of budgets.
+
+\begin{corollary}\label{signed}
+Use the same calibrated tree and cutoff as in~\eqref{comparison}--\eqref{cut}. Let $Q_B$ be the expected sum of charges $(1-\alpha)B(\alpha)$ over the interior visits of that tree. For a real number $z$ suppose that
+\begin{equation}\label{upper}
+  Ms-C+Q_B+z\le k(1-r)\qquad ((s,C)\in\LL_{k,M}) .
+\end{equation}
+Then
+\[
+ v_{k,n}\ \ge\ r+\min\left\{\frac{z}{Mn},\frac zM\right\}.
+\]
+One tree suffices simultaneously for every charge and every shorter law.
+\end{corollary}
+
+\begin{proof}
+Follow the calibrated tree until a boundary or clipping. At clipping the remaining contribution to $Z$ is zero, so stopping there can only save charges. The continuation is admissible in the charged problem. Hence
+\[
+ Z-Q_B\le V_{k,M}(M)=\max_{(s,C)\in\LL_{k,M}}(Ms-C).
+\]
+By~\eqref{upper}, the surplus $k(1-r)-Z$ in~\eqref{comparison} is at least $z$. Divide by $MP_{k,n}$ and use $\mu\le P_{k,n}\le n\mu$, with the appropriate endpoint for each sign of $z$. The bound holds before taking the shorter infimum.
+\end{proof}
+
+\subsection{Finite witnesses for Theorem~\ref{six}}\label{finite}
+
+Use $B=0$ and $\alpha=p=1/20$ for every combination. With $T=10^6$, $S=10^{12}$, store the slopes and intercepts in units of $1/S$ and $t$ in units of $1/T$. Using integer variables in~\eqref{slope} and~\eqref{constant}, the rounded tests are
+\begin{align}
+ T(s-u)&\le19t(v-s),\notag\\
+ (20C-A-19(D+s))T^M&\ge19(v-s)t^M .\label{integer}
+\end{align}
+Require $0\le t\le T$ and $u\le s\le v$. The two witnesses start with row zero, the zero line at any state, and row one, the identity at depletion of the rejection budget with a selection left. Each subsequent row specifies $j,b$, the two earlier indices, and $t,s,C$. The left index calls for budgets $j-1,b$ and the right for $j,b-1$. All arithmetic in~\eqref{integer} is integral.
+
+\begin{table}[tbp]
+\centering
+\caption{Final lines at $(j,b)=(6,M-1)$. The row count excludes the two initial lines.}
+\label{cert}
+\begin{tabular}{rrrrr}
+\toprule
+ $M$&Rows&$s$&$C$&$(M-1)s-C$\\
+\midrule
+ 32&1656&596982352556&18324715236603&181737692633\\
+ 34&2243&590613256901&19302844093332&187393384401\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We found lines by proposing a tangent parameter at equally spaced incoming masses and retaining favorable child lines from nearby masses. Only the rows leading to the final lines are needed. The two files \texttt{lines.txt} and \texttt{lines34.txt} are checked as described in Section~\ref{scope}. Table~\ref{cert} gives the integer values at their last rows. Inherit the right line once at the root, which has the effect of using $y=M-1$ in the last row. Dividing the last column by $S$ and squaring proves the two rational lower bounds in~\eqref{examples}.
+
+\subsection{A count at a fixed cutoff}\label{count}
+
+In the unrestricted comparison of~\cite{coins}, expected positive parts of a count describe the value when the number of selections is unbounded. There the approximating polynomials have only real zeros, which makes a comparison with sums of independent Bernoulli variables possible. We show that at a fixed upper cutoff a count still represents the value, and that the real-zero property can fail even at the initial state.
+
+Fix $0<p<1$, write $\eta=1-p$, and put
+\[
+ h_p(w)=w+(1-p)g(w).
+\]
+Start at $y$ and count rejections, initially ignoring \emph{both} integer budgets. While $y\ge\eta$, use action $p$, so that $w=h_p^{-1}(y)$. At the first $y<\eta$, add an independent Bernoulli variable of parameter $y$ conditional on the state, and stop. Write $X_y$ for the total count starting at $y$. Once the state is below $M$ all subsequent decrements are bounded away from zero. Indeed, at a state $u\le y<M$ a selection decreases it by at least $\eta g(y)>0$, and a rejection by at least $\eta$. From $M$ the first rejection brings the state to $M-1$ almost surely. Thus each $X_y$ has finite support.
+
+\begin{proposition}\label{counting}
+For integers $b\ge0$, $j\ge1$ and $0\le y\le M$,
+\begin{equation}\label{truncate}
+ 0\le \E(X_y-b)_+-V^p_{j,b}(y)
+ \le M\PP\{\Bin(j+b-1,p)\ge j\}.
+\end{equation}
+In particular $\sup_{j\ge1}V^p_{j,b}(y)=\E(X_y-b)_+$. For $M=21$ and every $0<p\le1/1000$, a state $y$ reachable from $M$ using action $p$ has
+\begin{equation}\label{notlog}
+ \PP(X_y=1)^2<\PP(X_y=0)\PP(X_y=2).
+\end{equation}
+Its probability generating polynomial has a nonreal zero.
+\end{proposition}
+\begin{proof}
+The transition equation gives $\E X_y=y$, first by backward induction below $M$ and then by the first rejection at $M$. Put $W_b(y)=\E(X_y-b)_+$. Thus $W_0(y)=y$. For $b\ge1$ the function is zero below $\eta$, and
+\[
+ W_b(h_p(w))=pW_b(w)+\eta W_{b-1}(f(w)).
+\]
+These functions are convex, as in the single free knot case of~\cite[Section~5]{all}. To see this directly, at fixed $b$ start with the zero function $V$ in place of $W_b$ on the right. The map to the new left side is a contraction of factor $p$. At $\eta<y=h_p(w)<M$ its right derivative is
+\[
+ \frac{pV'_+(w)+\eta f'(w)(W_{b-1})'_+(f(w))}{p+\eta f'(w)}.
+\]
+Inductively $0\le V'_+(w)\le(W_{b-1})'_+(f(w))\le1$. Both derivatives are nondecreasing, as is the weight of the larger one. The new derivative is at most $(W_{b-1})'_+(f(y))$ since $w\le y$. The same bounds hold at the join with zero at $\eta$ by a right limit. They persist under uniform convergence by bounding increments by the integral of the upper derivative bound. This proves convexity by induction on $b$.
+
+For $0\le\alpha\le p$ the point $h_p(w)$ lies a fraction $\eta/(1-\alpha)$ of the way from $w$ to $h_\alpha(w)$. Convexity and the equality for action $p$ give
+\[
+ W_b(h_\alpha(w))\ge\alpha W_b(w)+(1-\alpha)W_{b-1}(f(w)).
+\]
+This proves the lower inequality in~\eqref{truncate} by induction on $j+b$. For the upper inequality, use action $p$ until clipping or a boundary. The continuation value $W_b$ agrees with the payoff except possibly at exhaustion of the selections, where the difference is at most $M$. To exhaust the selections before $b$ rejections requires at least $j$ successes in the first $j+b-1$ independent trials. Extending the trials after stopping gives~\eqref{truncate}.
+
+Now set $M=21$ and $q=1/1000$. The transition function is nonincreasing in its subscript. We use the following rational comparisons.
+\begin{align*}
+ h_0(2.83)&<3.44,& h_0(3.44)&<4,& h_0(1)&<1.83,\\
+ h_q(2.88)&>3.47,& h_q(3.47)&>4.017,\\
+ h_q(0.75)&>1.6,& h_q(1.6)&>2.33,& h_q(2.33)&>2.88.
+\end{align*}
+To compare $h_\alpha(x)$ with $v$, put $t=((v-\alpha x)/(1-\alpha)-1)/20$. In all eight tests $t>0$, so it suffices to compare $(x/21)^{21}$ with $t^{20}$ in the same direction.
+
+After seventeen consecutive rejections the state belongs to $[4,4.017]$, since a rejection decreases the state by $1-pg(w)\in[1-p,1]$. Two consecutive selections then give $2.83<y<2.88$ by the first two rows of comparisons. The history has positive probability and leaves four rejections available.
+
+Write $a_i=\PP(X_y=i)$ at this state. Three further selections bring the state below $0.75$ by the last row, so $a_0\ge p^3/4$. Indeed, the first two selections leave states above two and one respectively, since $h_p(2)\le h_p(1)+1<2.83$ and $h_p(1)<1.83$. Two rejections bring the state below $0.88+2p$, so
+\[
+ a_2\ge (1-p)^2(0.12-2p)>0.11 .
+\]
+After a rejection and a selection the state exceeds one, by $h_p(1)<1.83$. The same holds in the opposite order since the first selection leaves a state above two. Thus to have $X_y=1$ there must be at least two selections in the first three decisions. Indeed two initial rejections already contribute two, and after one outcome of each kind a third rejection would also contribute the second. It follows that $a_1\le3p^2$. As $9p<0.11/4$, this proves~\eqref{notlog}. A polynomial with nonnegative coefficients, positive constant term and only real zeros would be $a_0\prod_i(1+u_i z)$ with $u_i\ge0$, giving $a_1^2\ge2a_0a_2$.
+
+\end{proof}
+
+\subsection{A nonreal zero at the initial state}
+
+The failure in~\eqref{notlog} concerns an internal state. We next examine the polynomial at the initial state using a different example.
+
+\begin{proposition}\label{pgf}
+At $M=20$, $p=3/100$, the probability generating polynomial of $X_M$ has a nonreal zero.
+\end{proposition}
+\begin{proof}
+The first rejection at $M$ gives the factorization
+\[
+ \E z^{X_M}=zP(z),\qquad P(z)=\E z^{X_{19}} .
+\]
+For every initial state $y\le19$, each rejection costs at least $97/100$ units of state. There are at most nineteen rejections and one final Bernoulli draw, so the degree of $P$ is at most twenty.
+
+Write $a_i=\PP(X_{19}=i)$ and use an integer $d$ to center the indices. For $0\le i\le20$ put $u_i=(-350)^{20-i}a_i$ and set
+\[
+ A=\sum_i u_i,\qquad B=\sum_i(i-d)u_i,\qquad
+ C=\sum_i(i-d)(i-d-1)u_i .
+\]
+At $z=-1/350$,
+\begin{equation}\label{laguerre}
+ B^2+d A^2-AC=z^{-38}\big(P'(z)^2-P(z)P''(z)\big).
+\end{equation}
+This follows by expanding the derivatives. If all zeros were real, the right side would be nonnegative. Indeed, off the zeros, divide the expression in parentheses by $P(z)^2$ to get the sum of the inverse squared distances to the zeros, counted with multiplicity. Use continuity at a zero.
+
+Table~\ref{roottest} gives integer enclosures by two calculations. In the first row we may use $-5300\le A\le-1200$, $|B|\le4100$ and $C\le-85000$. Thus the left side of~\eqref{laguerre} is at most
+\[
+ \max_{x\in\{-5300,-1200\}}\big(4100^2+15x^2+85000x\big)
+ =-12340000.
+\]
+The maximum at the endpoints suffices by convexity. The second row gives a negative upper bound by checking the corners of the three intervals, again by convexity in each variable.
+\begin{table}[tbp]
+\centering
+\caption{Enclosures for the initial count after the first rejection.}\label{roottest}
+\begin{tabular}{rrrr}
+\toprule
+$d$ & $A$ & $B$ & $C$\\
+\midrule
+15 & $[-5202,-1225]$ & $[-4014,-428]$ & $[-87950,-85505]$\\
+16 & $[-4444,-1991]$ & $[167,1812]$ & $[-89939,-87393]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Here are the details of the enclosures. The counts are stochastically nondecreasing in $y$. Couple two runs with the same independent uniforms, using a rejection for a uniform at most $\eta$. Both transition maps are increasing. If the smaller state $y$ is below $\eta$ while the larger one is active, use the same uniform for the terminal Bernoulli event of probability $y$. On this event the larger run has a rejection, and its subsequent count is nonnegative. If both stop, couple their Bernoulli variables in order. This proves the assertion.
+
+On the grid $y=i/R$ in $[0,19]$ the first calculation uses $F_j(y)=\PP(X_y\le j)$, the second $F_j(y)=\E(j-X_y)_+$. Both are nonincreasing in $y$. Whenever $y>\eta$ they satisfy
+\begin{equation}\label{countdp}
+ F_j(y)=\frac{3F_j(w)+97F_{j-1}(f(w))}{100}.
+\end{equation}
+At $y\le\eta$ use the exact Bernoulli law, valid also at equality. For the probabilities use $F_{-1}=0$, $F_{20}=1$. For the shortfalls use $F_0=0$, $F_j(y)=j-y$ at $j=20,21$.
+
+Compute the other entries by increasing $i$. For a lower bound in~\eqref{countdp} use upper grid arguments in both children and round the result down to a multiple of $1/S$. Reverse the choices for an upper bound. Both programs check that all indices are strictly earlier and in the stored range. At $y=19$ take first differences of the probabilities or second differences of the shortfalls to obtain $a_i$. In the second calculation the differences are taken on the coefficients of the linear combinations before interval evaluation. In either case round the final bounds outwards to integers.
+
+The first calculation, \texttt{roots.py}, uses $R=10^4$, $S=10^{75}$. To find the grid interval containing $w$ or $f(w)$ compare $y$ with the respective increasing functions
+\[
+ h_p(x),\qquad 20p(x/19)^{19/20}+\eta(1+x)
+\]
+at successive grid arguments $x$. After moving the affine term to the other side, check its sign before taking the nineteenth or twentieth power.
+
+The second calculation, \texttt{shortfall.py}, uses $R=2^{14}$, $S=2^{256}$. Write $w=20t^{19}$ and $f(w)=19t^{20}$. Enclose $t$ between consecutive multiples of $2^{-32}$ by checking
+\[
+ 100y=97+60t^{19}+1843t^{20}
+\]
+against the endpoint values using integers. Round both child arguments outwards on the $1/R$ grid. These two computations give the bounds in Table~\ref{roottest} and complete the proof.
+\end{proof}
+
+\subsection{A failure at the calibrated cutoff}
+
+The examples in~\eqref{examples} allow arbitrary cutoffs. We next impose the exact cutoff of the longer problem. An example at $k=2$, $M=2^{512}$ is given in~\cite[Theorem~1.1]{gate}. The affine recursion gives a much smaller witness.
+
+\begin{proposition}\label{actual}
+Let $k=2$, $N=160$, $M=158$, $r=v_{2,160}$ and let $p$ satisfy~\eqref{cut}. Then $p>1/20$ and
+\[
+ U_{2,158}(p)>2(1-r)+\frac{27}{1000},
+ \qquad v_{2,159}-r\ge\frac{1}{200\cdot160^2}.
+\]
+In particular~\eqref{upper} fails for $B=0$ and every $z\ge0$.
+\end{proposition}
+\begin{proof}
+The reciprocal estimates in~\cite[Section~3]{pair} give
+\[
+ \frac1r\le \frac{11921210716539060}{10^{16}}
+              +\frac1{100\cdot160^2}<\frac{500}{419}.
+\]
+The same estimates at consecutive horizons give the stated lower bound on the difference. Since $r>419/500>5/6$, we have
+\[
+ 158r\,\PP\{\Bin(160,1/20)<2\}
+ >158\cdot\frac56\left(\frac{19}{20}\right)^{159}
+          \frac{179}{20}>\frac13>2(1-r).
+\]
+The binomial tail decreases in the probability of success. This proves the cutoff assertion.
+
+Start at $y=158$ and use action zero for $126$ visits. Each rejection reduces the state by one. From $y=b=32$ on, use $\alpha=1/20$ until a boundary or clipping. The file \texttt{lines158.txt} gives $560$ applications of~\eqref{integer} with this action. The last line has $j=2$, $b=32$ and integer entries
+\[
+ s=495193451617,\qquad C=15494616815857 .
+\]
+Thus the expected payoff is at least
+\[
+ \frac{32s-C}{10^{12}}=\frac{351573635887}{10^{12}}
+ >\frac{351}{1000}>2(1-r)+\frac{27}{1000}.
+\]
+Apply Theorem~\ref{dual} with zero charge.
+\end{proof}
+
+For a direct check of this policy, \texttt{walk.py} uses neither the affine recursion nor the proposed lines. With $y$ bounded on a mesh of width $10^{-12}$ it brackets the solution of
+\[
+ 20y=158t^{157}+19(1+157t^{158})
+\]
+on a mesh of width $2^{-40}$. At each endpoint of the incoming interval take the corresponding outer bracket endpoint for $t$. Round $158t^{157}$ and $157t^{158}$ outwards on the first mesh to continue both bounds. The test checks that the lower inputs stay above the clipping threshold at every interior visit. Monotonicity of both child arguments gives an enclosure of the payoff between $0.3515736$ and $0.3515737$.
+
+The failure is in the enlargement of the class of policies. The policy just used need only respect the cutoff and the two budgets. It need not have the pooled label measure of a calibrated tree.
+
+\section{The stopped martingale and large intensities}\label{mart}
+
+The remainder of the paper uses zero charge. We first give bounds with no dependence on the selection budget. Let $\tau$ count transitions before the first boundary or clipping, excluding the clipping decision. All increments are put equal to zero after stopping. Denote the selection indicator by $S_i$ and its conditional mean by $\alpha_i$. Write $b_i,w_i$ for the rejection budget preceding transition $i$ and the selection child mass. Put
+\begin{equation}\label{T}
+ T_l=\sum_{i\le l\wedge\tau}g(w_i)(\alpha_i-S_i),\qquad
+ A=\sum_{i\le\tau}\alpha_i(1-\alpha_i).
+\end{equation}
+By~\eqref{state}, $T_l$ is the stopped value of $y-b$, starting at zero. At clipping $y<1\le b$. The payoff is at most $(T_\tau)_+$, with equality except possibly on exhaustion of selections. Put $\lambda=Mp$.
+
+\begin{lemma}\label{mass}
+For all budgets and controls,
+\[
+ \E A\le\lambda,\qquad
+ \E\sum_{i\le\tau} S_i\le\frac{\lambda}{1-p},\qquad
+ \E\max_l |T_l|^2\le4\lambda .
+\]
+As $M\to\infty$,
+\[
+ \max_{i\le\tau}|g(w_i)-\psi(b_i/M)|=\op(1)
+\]
+for any sequence of budgets, cutoffs and controls.
+\end{lemma}
+\begin{proof}
+The decisions precede the outcomes, and
+$\E A=\E\sum_{i\le\tau}\alpha_i(1-S_i)\le pM$. Divide the summands of $A$ by $1-\alpha_i\ge1-p$ and take expectations for the second inequality. The third follows by the martingale maximal inequality and $0\le g\le1$.
+
+For $0<v\le1$, Taylor expansion of $e^{\log v/(M-1)}$ with nonpositive argument gives
+\[
+ 0\le g(Mv)-\psi(v)\le \frac{v(\log v)^2}{2(M-1)} ,
+\]
+and both functions equal one at zero. The numerator is bounded. Since $|y_i-w_i|\le1$ at each transition and the incoming state has $y_i-b_i=T_{i-1}$, the maximum of $|w_i-b_i|/M$ tends to zero in probability. Use uniform continuity of $\psi$.
+\end{proof}
+
+\begin{proposition}\label{normal}
+As $M\to\infty$ the ratio $\unlim(p)/\sqrt{\lambda}$ tends to zero if $\lambda\to0$, and tends to $c$ if $\lambda\to\infty$.
+\end{proposition}
+\begin{proof}
+For the first claim, $(T_\tau)_+\le\sum_{i\le\tau}\alpha_i$ and Lemma~\ref{mass} gives the normalized bound $\sqrt\lambda/(1-p)$.
+
+Suppose $\lambda\to\infty$. By Lemma~\ref{mass} the predictable variance of $T_\tau$ is
+\begin{align}
+ \sum_{i\le\tau}\alpha_i(1-\alpha_i)g(w_i)^2
+ &=\sum_{i\le\tau:S_i=0}\alpha_i\psi(b_i/M)^2+\op(\lambda)\notag\\
+ &\le p\sum_{b=1}^M\psi(b/M)^2+\op(\lambda) .\label{variance}
+\end{align}
+Indeed, the change of profile costs $\op(1)A$ and $A=\Op(\lambda)$. Replacing $1-\alpha_i$ by $1-S_i$ then gives a martingale error of second moment at most $\E A$. The indices $b_i$ on rejections are distinct. After division by $\lambda$, the excess over $7/54$ thus tends to zero in probability. The normalized differences are bounded by $1/\sqrt\lambda$, and the expected normalized variance is bounded.
+
+The martingale comparison of~\cite[Lemma~4.1]{gate} gives the upper bound $c$ for the limsup of the normalized expected positive part. To recall the argument, for any $\epsilon>0$ stop before the normalized variance would exceed $7/54+\epsilon$. The expected positive part changes by $o(1)$ by Cauchy--Schwarz, the second moment bound and the vanishing probability of stopping early. Complete the predictable variance with small independent fair signs multiplied by a common factor determined at stopping. Conditional Jensen can only increase the expected positive part. The martingale central limit theorem and uniform integrability now give the bound with $7/54+\epsilon$ in place of $7/54$, and then let $\epsilon\downarrow0$. Since the estimate holds for every sequence of finite budgets and policies, it applies to the suprema by approximation.
+
+For the lower bound take $\alpha_i=p$ until stopping, and $k$ so large that $\lambda/(k(1-p))\to0$. By Lemma~\ref{mass}, exhaustion of the selections has vanishing probability. At clipping there are at most $1+\max_l |T_l|=\Op(\sqrt\lambda)$ rejections left. Thus all but $\op(M)$ indices appear in the rejection sum in~\eqref{variance}. The normalized variance converges in probability to $7/54$. The martingale central limit theorem gives the matching limit for the positive part, and by uniform integrability the possible loss on exhaustion tends to zero after normalization.
+\end{proof}
+
+\section{The regime of bounded intensity}\label{pois}
+
+Suppose $M\to\infty$ and $Mp\to\lambda_0\in(0,\infty)$. In this section $\lambda=Mp$ still denotes the finite intensity. Define
+\[
+ h_i=\psi(1-i/M),\quad 1\le i\le M,\qquad
+ Y=\sum_{i=1}^M h_i(\alpha_i-S_i),
+\]
+where again $\alpha_i=S_i=0$ beyond the stopping time. In particular $Y$ does not use decisions after the first $M$ positions.
+
+\begin{lemma}\label{trim}
+We have $\E |T_\tau-Y|\to0$. If $V$ denotes the realized payoff, then
+\[
+ \E V\le \E\left[Y_+\one_{\{\sum_{i=1}^M S_i<k\}}\right]+o(1).
+\]
+\end{lemma}
+\begin{proof}
+The expected absolute sum of the martingale differences after index $M$ is at most $2p\E(\tau-M)_+\le2p\lambda/(1-p)$, since the excess number of trials cannot exceed the number of selections. Before stopping and up to $M$, the maximum difference between $b_i/M$ and $1-i/M$ is at most $(1+\sum_{i\le\tau}S_i)/M$. By Lemma~\ref{mass}, the maximum difference between $g(w_i)$ and $h_i$ over these indices tends to zero in probability. It is bounded by one, and the sum of the conditional variances of the indicators over these indices is at most $Mp$. Orthogonality proves the replacement in mean square. On reaching $k$ selections by index $M$ the payoff is zero, and otherwise it is bounded by $(T_\tau)_+$.
+\end{proof}
+
+\subsection{Poisson completion}
+
+We fix any private seed before the construction, as permitted in Section~1. Each $\alpha_i$ is therefore a function of the preceding outcomes. Put $L=-M\log(1-p)$, so $L\to\lambda_0$. At each position $i\le M$ generate an independent Poisson count $K_i$ of mean $L/M$ and give each point an independent uniform mark. Use the fraction $\ell_i/(L/M)$ of the mark interval, starting at zero, where $\ell_i=-\log(1-\alpha_i)$. Set $S_i=1$ if this part contains a point. This realizes the decision law, including zero after stopping. The control sees just the decision outcomes. Define
+\[
+ A_M=\sum_{i=1}^M h_i(L/M-K_i),\qquad
+ \mathcal G=\sigma(S_1,\ldots,S_M).
+\]
+
+\begin{lemma}\label{completion}
+There is an event $H\in\mathcal G$ contained in $\{\sum_{i=1}^M S_i<k\}$ with
+\[
+ \E V\le\E[A_M\one_H]+o(1),\qquad
+ \E(A_M)_+\longrightarrow\sqrt{\lambda_0}F(\lambda_0).
+\]
+\end{lemma}
+\begin{proof}
+For each fixed visible history, the fractions used at all positions are fixed. Its defining event is the intersection of the prescribed empty or nonempty events in the used mark intervals. Thus, given the history, the unused counts are independent Poisson variables of means $L/M-\ell_i$. The used counts have conditional expectations $S_i\ell_i/\alpha_i$, with the quotient interpreted as one for $\alpha_i=0$. It follows that
+\[
+ \E[A_M\mid\mathcal G]
+ =\sum_{i=1}^M h_i\frac{\ell_i}{\alpha_i}(\alpha_i-S_i).
+\]
+Its difference from $Y$ has expected absolute value at most $2\sum_i\E(\ell_i-\alpha_i)=O(Mp^2)=o(1)$. In Lemma~\ref{trim} replace $Y$ by this conditional expectation and intersect the selection event with its positivity event to obtain $H$.
+
+The sum of the $K_i$ has law $\Poi(L)$. Given the sum, its points lie at independent uniform indices in $\{1,\ldots,M\}$. Since $h_i$ samples a continuous function and $M^{-1}\sum_i h_i\to1/4$, the sum defining $A_M$ converges in law to the centered variable in~\eqref{F} at $\lambda_0$. Its positive part is bounded by $L$.
+\end{proof}
+
+\begin{proposition}\label{bounded}
+If $k\to\infty$ then $\capcost(p)/\sqrt\lambda\to F(\lambda_0)$. If $k$ stays bounded, its limsup is strictly smaller. For fixed $k\ge1$ we have
+\begin{equation}\label{truncated}
+ \liminf\frac{\capcost(p)}{\sqrt\lambda}\ge
+ \frac1{\sqrt{\lambda_0}}\E\left[
+ \left(\frac{\lambda_0}4-\sum_{i=1}^{L_{\lambda_0}}J_i\right)_+
+         \one_{\{L_{\lambda_0}<k\}}\right].
+\end{equation}
+\end{proposition}
+\begin{proof}
+Lemma~\ref{completion} gives the upper bound for all $k$. For the lower bounds use $\alpha_i=p$ and generate a full row of $M$ independent Bernoulli indicators $S_i'$ of probability $p$, continuing even after stopping. Let $Y'=\sum_{i=1}^M h_i(p-S_i')$ and $B_M=\sum_{i=1}^M S_i'$. The pair $(Y',B_M)$ converges jointly to the centered variable of~\eqref{F} and its Poisson count. Indeed the preceding Poisson representation uses all marks, and the probability of two or more points at any one position is $O(Mp^2)$. The difference of the deterministic centering terms tends to zero.
+
+On $B_M<k$ the policy cannot exhaust its selections by time $M$. The probability of any selection thereafter before stopping is at most $p\E(\tau-M)_+=o(1)$. If stopping occurs before $M$ on $B_M<k$, it is by clipping, and then $M-\tau$ is at most the number of rejections left, at most $1+\max_l |T_l|$. The conditional expected absolute contribution from the remaining independent trials after an early clip is bounded by $2p(M-\tau)$. The expected error on this event is therefore $o(1)$ by Lemma~\ref{mass}, even if the restriction on $B_M$ is dropped after requiring an early clip. Together with Lemma~\ref{trim} and $0\le(Y')_+\le\lambda$, this shows
+\[
+ \E V\ge \E[(Y')_+\one_{\{B_M<k\}}]-o(1).
+\]
+This proves~\eqref{truncated} for fixed $k$, using the half-integer threshold $k-1/2$ on the count, and the matching lower bound for $k\to\infty$ by tightness of the counts.
+
+For strictness, suppose $k\le k_0$ and the upper bound could be approached along a subsequence. Take policies approaching it and the corresponding events $H$ in Lemma~\ref{completion}. We would have
+\begin{equation}\label{gap}
+ \E[(A_M)_+\one_{H^c}]+\E[(-A_M)_+\one_H]\longrightarrow0 .
+\end{equation}
+Fix an interval $I\subset(0,1)$ of positive length such that for $i/M\in I$,
+\[
+ 0<q\le h_i\le \lambda_0/(8k_0)
+\]
+for some $q>0$. This is possible near time zero. The event $E_M$ that there are exactly $k_0$ Poisson points, all in $I$, has probability tending to some $q_0>0$. On it $A_M\ge\lambda_0/16$ eventually. Thus $\PP(E_M\cap H)\ge q_0/2$ eventually by~\eqref{gap}.
+
+Except on an event of probability $O(Mp^2)$ with some repeated position, $E_M\cap H$ requires an unused point in $I$. If
+\[
+ R=\sum_{i/M\in I}(L/M-\ell_i),
+\]
+conditioning on $\mathcal G$ gives $\E[R\one_H]\ge q_0/2-o(1)$. Since $R\le L$, the event $H\cap\{R\ge q_0/4\}$ has probability bounded away from zero. On it, conditionally on the visible history, the unused count in $I$ is Poisson with mean at least $q_0/4$. Each such point subtracts at least $q$ from $A_M$, whose deterministic term is bounded by $L$. Hence the conditional probability of $A_M\le-1$ is uniformly positive there. This contradicts the second term of~\eqref{gap}.
+\end{proof}
+
+\begin{proof}[Proof of~\eqref{profile} and reduction of~\eqref{attain}]
+Continuity of $F$ at positive finite intensities follows by conditioning on the count. At zero use $F(\lambda)\le\sqrt\lambda/4$. At infinity the centered compound Poisson sum divided by $\sqrt\lambda$ converges to a centered normal of variance $\E J^2$. This follows by Taylor expansion of the characteristic function, and bounded second moments imply convergence of the expected positive part. Thus $F(\infty)=c$. Apply Propositions~\ref{normal} and~\ref{bounded} along subsequences on which $Mp$ has a limit in $[0,\infty]$. For the upper bound on $\unlim$ one may choose finite selection budgets and policies approaching the supremum to within $o(\sqrt{Mp})$. For the lower bound at a finite positive limit one may take $k=M$. This proves~\eqref{profile}. Once~\eqref{numeric} and uniqueness are established, continuity and~\eqref{profile} force $Mp\to\lambda_*$ for any sequence approaching $\Theta$. The bounded-budget strictness in Proposition~\ref{bounded} forces $k\to\infty$. The converse follows from the same proposition.
+\end{proof}
+
+\section{An upper estimate at large Poisson intensity}\label{fourier}
+
+To prove the numerical part of Theorem~\ref{uniform}, we first remove the unbounded range from consideration. We give the calculation in detail since a central limit estimate without a rate would leave a possible maximum at large intensity.
+
+\begin{lemma}\label{large}
+For every $\lambda\ge50$ we have $F(\lambda)<0.143666$.
+\end{lemma}
+\begin{proof}
+Let $m_j=\E J^j$ and write
+\[
+ a=m_2/2=7/108,\qquad b=m_4/24,\qquad
+ d=m_3/6,\qquad e=m_6/720.
+\]
+Define $A(t)=\E(1-\cos(tJ))$, $B(t)=\E(tJ-\sin(tJ))$. The characteristic function of the centered variable in~\eqref{F} is $\exp(-\lambda A(t)+\mathrm i\lambda B(t))$. Subtracting the normal comparison gives
+\begin{equation}\label{fourierid}
+ F(\lambda)-c=\frac1{\pi\sqrt\lambda}\int_0^\infty
+ \frac{e^{-\lambda at^2}-e^{-\lambda A(t)}\cos(\lambda B(t))}{t^2}\dd t .
+\end{equation}
+For general representations of positive parts see~\cite{pinelis}. Here both variables are centered, so it suffices to use half the absolute moment. The identity $\int_0^\infty(1-\cos(tx))\dd t/t^2=\pi|x|/2$ follows by writing $t^{-2}=\int_0^\infty u e^{-ut}\dd u$ and using Tonelli's theorem.
+
+For $0\le t\le2$ put $D=at^2-A(t)$. Taylor bounds give
+\[
+ 0\le D\le bt^4,\qquad D\ge bt^4-et^6,\qquad 0\le B(t)\le dt^3 .
+\]
+Use $1-e^{\lambda D}\le-\lambda D$ and
+$e^{\lambda D}\le1+\lambda D+(\lambda D)^2e^{\lambda D}/2$. The numerator in~\eqref{fourierid} is at most
+\begin{equation}\label{expansion}
+\begin{split}
+ &e^{-\lambda at^2}
+   \left[-\lambda bt^4+\lambda et^6+
+       \tfrac12\lambda^2d^2t^6(1+\lambda bt^4)\right]\\
+ &\hspace{25mm}+\tfrac14\lambda^4b^2d^2t^{14}e^{-\lambda(a-4b)t^2}.
+\end{split}
+\end{equation}
+We can integrate this upper estimate to infinity provided we restore the negative term beyond two. For even $j\ge0$ write
+\[
+ I_j(s)=\frac1\pi\int_0^\infty t^j e^{-st^2}\dd t,\qquad
+ I_0(s)=\frac1{2\sqrt{\pi s}},\qquad I_{j+2}(s)=\frac{j+1}{2s}I_j(s).
+\]
+After division by $\pi\sqrt\lambda\,t^2$ and integration, the three coefficients of $\lambda^{-1},\lambda^{-2},\lambda^{-3}$ in~\eqref{expansion} satisfy
+\begin{align*}
+ -bI_2(a)+d^2I_4(a)/2&<-0.0022,\\
+ eI_4(a)+bd^2 I_8(a)/2&<0.115,\\
+ b^2d^2 I_{12}(a-4b)/4&<2.4 .
+\end{align*}
+These rational comparisons after squaring use $3.1415<\pi<3.1416$ and
+\[
+ m_n=\sum_{j=0}^n\binom nj(-1)^j
+              \sum_{i=0}^j\binom ji\frac{i!}{(1+j)^{i+1}},
+\]
+by integrating the expansion of $\psi^n$. The indicated sum of three powers is below $0.000022$ for $\lambda\ge50$, by bounding
+$-0.0022+0.115/\lambda+2.4/\lambda^2$ at fifty and dividing the resulting positive upper bound by fifty.
+
+We have $A(t)>0.18$ for $t\ge2$. On $[2,4]$ use $at^2-bt^4$, concave in $t^2$, and check the endpoints. For $t\ge4$ note that $J$ has density $1/(-\log u)$ at $x=\psi(u)$ for $0<u<1$. This density exceeds $1/3$ for $0<x<0.8$, since $\psi(1/20)>0.8$ and $\log20<3$. Thus $A(t)\ge(0.8-1/t)/3$. On the tail of~\eqref{fourierid}, allowing for the negative term to be restored, it remains to bound the integral with numerator
+\[
+ e^{-\lambda A(t)}+(1+\lambda bt^4)e^{-\lambda at^2}.
+\]
+Its upper bound using $A(t)>0.18$ is decreasing in both $\lambda$ and $t$ for $\lambda\ge50$ and $t\ge2$, and at the corner is less than $0.00014$. The resulting integral including its prefactor is less than $0.000004$. Adding the estimates to $c<0.14364$ proves the lemma.
+\end{proof}
+
+\section{Rational bounds on a compact interval}\label{grid}
+
+We give the finite tests that isolate the maximizing intensity and establish strict concavity near it. All numerical comparisons that enter the proof use integers or rational numbers. The files cited below are in the ancillary directory of the source package.
+
+\subsection{Upper and lower expectations}
+
+Write $S_i=J_1+\cdots+J_i$, now using the subscript for a sum of jumps, and $S_0=0$. Let
+\[
+ H_i(x)=\E(x-S_i)_+,\qquad
+ E(\lambda)=e^\lambda\sqrt\lambda,\qquad
+ E(\lambda)F(\lambda)=\sum_{i=0}^\infty\frac{\lambda^i}{i!}H_i(\lambda/4).
+\]
+Use the following upper approximation with mesh $1/K$. For $0<y<1$ and $u$ the unique solution of $\psi(u)=y$, the call expectation is
+\begin{align}
+ D(y)&=\E(J-y)_+=\int_0^u(\psi(v)-y)\dd v
+         =u(1-y)/2-u^2/4 .\label{call}
+\end{align}
+At $y=j/K$ bound $D(y)$ above by using in this quadratic a rational $t$ with $\psi(t)\le y$ and $t\le1-y$. This works since $u\le t$ and the quadratic is increasing on $[0,1-y]$. Round the result upwards to a multiple of $1/P$, $P=2^{64}$, keeping the endpoint values $1/4$ and zero. Interpolate affinely and check that successive slopes increase weakly from at least $-1$ to at most zero. The increments of slope, including at the endpoints with exterior slopes $-1,0$, are the masses of a grid law. Its mean is $1/4$. Its call function dominates $D$ by convexity of $D$. Consequently each $H_i$ is bounded above by the corresponding expectation for independent jumps with this grid law. Indeed equality of means gives the put comparison at every strike, so one may replace the jumps in succession after conditioning on the others. This is a use of the convex order of sums, for which see also~\cite{kaas}.
+
+The program \texttt{intensity.py} uses bisection only to propose $t$. It checks the inequalities with integers. For $1\le x\le2$ use $z=(x-1)/(x+1)$ and
+\[
+ 0\le\log x-2\sum_{j=0}^{31}\frac{z^{2j+1}}{2j+1}
+       \le\frac{2 z^{65}}{65(1-z^2)} .
+\]
+Scaling by powers of two suffices for all the logarithms. Each lower summand is rounded down in units of $2^{-112}$ and the upper sum allows for each rounding.
+
+Convolve the grid probabilities, rounding each coefficient upwards in units of $1/P$ after each convolution. Values at indices greater than the largest strike index may be discarded since the jumps are nonnegative. The program multiplies polynomials by putting their coefficients in consecutive digits of radix $2^{144}$. At each product one factor has coefficient sum $P$. The product of $P$ with the largest coefficient of the other factor is checked to be strictly smaller than the radix. Thus no carry occurs. For upper masses $c_j/P$ at $j/K$ in row $i$, the resulting upper bound for $H_i(x)$ is
+\[
+ \frac1P\sum_{j\le Kx} c_j(x-j/K).
+\]
+
+For lower bounds divide the uniform argument into $K$ equal intervals, replacing $\psi$ on each by its conditional mean rounded up in units of $1/P$. Compute it using the primitive
+\[
+ u+u^2\left(\tfrac12\log u-\tfrac34\right),
+\]
+with value zero at zero. Conditional Jensen and monotonicity in the jump size give a lower bound. To sum over the resulting $K^i$ words, assign each rounded mean a bucket index by rounding $K$ times the mean to a nearest integer. At each sum of indices store the number of words and the total of the rounded jump sums over them. If $C,A$ are the two polynomials of counts and totals and $c,a$ those for a single letter, the update is $(Cc,Ac+Ca)$. In the same integer units each new coefficient is at most $(i+1)PK^{i+1}$ on extending words of length $i$. Use a radix strictly above this bound. Include words with index sum at most $Kx$ and sum the signed difference of $x$ and the rounded jump sum, then divide by $K^i$. Using any set of words in this way gives a lower bound for the positive part. The index rounding affects only this set.
+
+\subsection{Verification at and between knots}
+
+At $\lambda=z/d$ with integer $z,d$ use weights $\lambda^i/i!$ through index $I$, multiplying by $I!d^I$ for integer arithmetic. The omitted weight is bounded by the first omitted weight divided by $1-\lambda/(I+2)$, positive in all the tests. The numerator of $F$ before division by $E(\lambda)$ uses upper bounds for $H_i(\lambda/4)$, and at most $\lambda/4$ times the omitted weight. Use the partial sum of the weights as a lower bound for $e^\lambda$. For lower bounds instead use the lower expectations, omit the positive tail and increase the denominator by allowing for the omitted weight. To prove~\eqref{truncated} numerically keep only terms $i<k$ in the numerator. The final square-root comparisons use integer squares.
+
+Here is the interpolation test. The function $EF$ is convex on $[0,\infty)$, since every term is a product of nonnegative, nondecreasing convex functions. Also $E''/E=1+1/\lambda-1/(4\lambda^2)\le2$. On each interval $[l,r]$ of length $1/d$ with $l\ge5/16$ and $d\ge64$, we have $E(r)/E(l)\le21/20$ by integrating the logarithmic derivative, bounded by $13/5$. Linear interpolation of $E$ therefore exceeds $E$ by at most $21E/(80d^2)$, by the second derivative bound. It follows that an upper bound for $F$ at both endpoints is valid throughout the interval after multiplying it by
+\begin{equation}\label{factor}
+ 1+\frac{21}{80d^2}.
+\end{equation}
+
+\begin{lemma}\label{outside}
+Outside $(1.8,2.1)$ we have $F(\lambda)<0.143715$. At $\lambda=1.9$, restricting the expectation in~\eqref{F} to $L_\lambda<6$ gives a value exceeding $0.14367$ after normalization.
+\end{lemma}
+\begin{proof}
+Use $F(\lambda)\le\sqrt\lambda/4$ for $\lambda\le5/16$ and Lemma~\ref{large} for $\lambda\ge50$. Apply the finite tests above with the parameters in Table~\ref{coarse}. For the exterior estimate, keep both endpoints of every mesh interval meeting the exterior of $(1.8,2.1)$. The program \texttt{intensity.py} tests these endpoints, as well as the full grids. For the truncated lower test it uses $K=512$, with the exponential upper bound through degree $25$ followed by its geometric tail. The lower result is greater than $0.1436773$. This also proves the first assertion of Theorem~\ref{six} by Proposition~\ref{bounded}.
+\end{proof}
+
+\begin{table}[tbp]
+\centering
+\caption{Upper tests for $F$. The last column is an upper bound on the full interval after interpolation. On the exterior of $(1.8,2.1)$ both tests give a bound below $0.143715$.}
+\label{coarse}
+\begin{tabular}{rrrrr}
+\toprule
+Interval & $K$ & $d$ & $I$ & Bound\\
+\midrule
+$[5/16,4]$ &512&256&32& $0.143717563$\\
+$[4,50]$   &64&64&132& $0.143621286$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Uniqueness of the Poisson maximum}\label{peak}
+
+\subsection{A density comparison}
+
+For $i\ge1$, let $f_i$ be the density of $S_i$ on $(0,1)$. Then
+\begin{equation}\label{density}
+ x^{1-i/2}f_i(x)\ \text{is nonincreasing},\qquad
+ f_i(x)\le i/(2x),\quad 0<x<1 .
+\end{equation}
+Indeed, write $x=\psi(e^{-s})=\int_0^s v e^{-v}\dd v$. Then $f_1(x)=1/s$, so
+\[
+ x f_1(x)^2=\int_0^1 v e^{-sv}\dd v
+\]
+is nonincreasing. In the convolution integral for $f_i(x)$, scale the positive summands by $x$. The resulting integral for $x^{1-i/2}f_i(x)$ is over the unit simplex $\sum_{j=1}^i u_j=1$ with respect to the first $i-1$ coordinates. Its integrand is the product of $(xu_j)^{1/2} f_1(xu_j)$ divided by $\prod_j u_j^{1/2}$. This proves monotonicity and continuity by the integrable upper bound $2^{-i/2}\prod_j u_j^{-1/2}$. Integrating the resulting lower estimate $f_i(t)\ge (t/x)^{i/2-1}f_i(x)$ from zero to $x$ proves the second inequality.
+
+\begin{lemma}\label{concavity}
+The function $F$ is strictly concave on $[1.8,2.1]$.
+\end{lemma}
+\begin{proof}
+We give the rational derivative test in \texttt{maximum.py}. Put $r_i=i-1/2$ and $x=\lambda/4$. Use $H_0(x)=x$ and $f_0(x)=0$ at positive $x$. Twice differentiating gives
+\begin{align}
+ E(\lambda) F''(\lambda)
+  &=\sum_{i\ge0}\frac{\lambda^i}{i!}
+   \left(C_i H_i(x)+B_i H_i'(x)+\frac{f_i(x)}{16}\right),\label{deriv}\\
+ C_i&=1-\frac{2r_i}{\lambda}
+             +\frac{r_i(r_i-1)}{\lambda^2},\qquad
+ B_i=\frac12\left(\frac{r_i}{\lambda}-1\right).\notag
+\end{align}
+Termwise differentiation is justified by~\eqref{density}, $0\le H_i(x)\le x$ and $0\le H_i'(x)\le1$. In fact on $1\le\lambda\le2.11$ the absolute value of the tail after $i=20$ is bounded by
+\[
+ \sum_{i\ge21}10i^2\frac{2.11^i}{i!}<10^{-7}
+\]
+by the ratio of successive terms.
+
+Take $d=K=1024$ and each interval $[z/d,(z+1)/d]$ for $1843\le z<2151$. Write $a=z/(4d)$ and $b=(z+1)/(4d)$. For each $i\le20$, bound $H_i(x)$ between the lower estimate at $a$ and the upper estimate at $b$ from Section~\ref{grid}. Bound its derivative by the left secant at $a$ and the right secant at $b$, with step $4/(4d)$, intersecting with $[0,1]$. For $i\ge1$ put $h=40/(4d)$. We use
+\begin{equation}\label{densitytest}
+ f_i(x)\le
+ \left(\frac{b}{a-2h}\right)^{\lfloor(i-1)/2\rfloor}
+ \frac{H_i(a)-2H_i(a-h)+H_i(a-2h)}{h^2}.
+\end{equation}
+Indeed the second quotient is a triangular average of the density on $[a-2h,a]$. Equation~\eqref{density} bounds the density at $x$ by its value anywhere in that interval times the displayed power, since the exponent used is at least $\max(0,i/2-1)$.
+
+Use the larger endpoint value for each nonconstant summand of $C_i$ and $B_i$. Both $H_i,H_i'$ are nonnegative. For each product take the larger of the two products of the upper coefficient with the endpoint bounds on the other factor. Do the same for the product by $\lambda^i/i!$, using both endpoints for this positive factor. Round the resulting upper bounds upwards to multiples of $10^{-12}$ and include the tail. The greatest sum is $-9490461667\cdot10^{-12}$, on the interval starting at $2147/1024$. This proves the lemma.
+\end{proof}
+
+\begin{proof}[Completion of Theorems~\ref{uniform} and~\ref{six}]
+The same tables with $i\le20$ give the following enclosures. Both columns use units of $10^{-12}$.
+\begin{center}
+\begin{tabular}{rrr}
+\toprule
+$1024\lambda$&Lower bound for $F$&Upper bound for $F$\\
+\midrule
+1965 &143716071141&143716215901\\
+1981 &143716545063&143716697838\\
+1999 &143716144935&143716312709\\
+\bottomrule
+\end{tabular}
+\end{center}
+By Lemmas~\ref{outside} and~\ref{concavity}, the global maximizer is unique and lies strictly between the two outer points. Testing every integer from $1965$ to $1999$ and using~\eqref{factor} gives the upper bound $0.143716751005$ on this interval. The middle point gives the asserted lower bound. This proves~\eqref{numeric}, and with it~\eqref{attain} and the comparison with $\Theta$ in~\eqref{examples}.
+\end{proof}
+
+\section{Verification and limitations}\label{scope}
+
+The source package includes all the numerical inputs. The program \texttt{count.py} verifies the eight inequalities in Proposition~\ref{counting} and separately encloses the count probabilities at $p=1/1000$. It inverts $h_p$ by integer bisection with mesh $10^{-12}$, rounds the rejection state $(y-pw)/(1-p)-1$ outwards and branches until the final Bernoulli draw. The resulting bounds include
+\[
+ 10^{12}a_0\ge483,\quad 10^{12}a_1\le2313981,\quad
+ 10^{12}a_2\ge155153201191 .
+\]
+ The file \texttt{check.py} verifies the three line systems with integer arithmetic and tests rejection of seven changed records in each. The file \texttt{fourier.py} checks the rational bounds of Lemma~\ref{large} using positive Taylor sums for exponentials in the denominators. The bounds on $\pi$ follow, for example, by taking six terms of each alternating arctangent series in $\pi/4=4\arctan(1/5)-\arctan(1/239)$ and bounding the two remainders by their first terms.
+
+\subsection{A separate numerical verification}
+
+The program \texttt{alternate.py} recomputes the two six-choice affine lines by rational arithmetic. It tests the numerical bounds on the compact intensity interval with different approximations and direct coefficient multiplication. We specify the differences so that the two computations can be compared.
+
+For the call expectations in~\eqref{call} we use
+\[
+ G(t)=\int_0^t\psi(u)\dd u,\qquad D(y)=\max_{0\le t\le1}(G(t)-yt).
+\]
+The value at any proposed $t$ is a lower bound. Adding $|\psi(t)-y|$ to that value gives an upper bound by concavity in $t$. For a lower call polygon take a proposed line in $y$ at each interval midpoint, using the exact endpoint tangent on the first and last intervals. At each grid point take the smaller of the available adjacent lower line values and round down. Take the lower convex hull of these values. The polygon is below $D$ because it lies below the chosen line at both endpoints of every interval. Check the endpoints and slopes as for the upper polygon. The resulting grid law is smaller in convex order. Rounding its masses down and the comparator masses up in the nonnegative convolution preserves the required inequalities. All logarithms here are bounded by summing the series of $-\log(1-x)$ through degree $81$ after reduction to $0\le x\le1/2$, and bounding the tail geometrically.
+
+The exterior tests use $(K,d,I)=(384,192,31)$ and $(80,80,128)$ on the two successive intervals of Table~\ref{coarse}. The interior calculation uses $(1536,1024,19)$, with intervals of length $2/d$, secant step $3/(4d)$, second difference step $34/(4d)$ and exponent $\lfloor i/2\rfloor$ in~\eqref{densitytest}. It uses $(1-r_i/\lambda)^2-r_i/\lambda^2$ to bound $C_i$. With these changes the check still gives a strictly negative upper bound in~\eqref{deriv}, and the middle lower bound and the interpolated upper bound imply~\eqref{numeric}.
+
+\subsection{Formal statements}
+
+The Lean~4 project proves the equality of suprema in Theorem~\ref{dual}, including the zero action, and proves convexity, monotonicity and the Lipschitz bound. For continuous prices the compactness argument retains the closed slope equation even when $\alpha=t=0$. It gives attainment by a line and a policy at the same state. The charged version uses a nonnegative price vanishing at zero, with the rejection probability already included. It omits clipped actions dominated by voluntary stopping and allows stopping also at the terminal boundary, where the prescribed payoff is nonnegative. The uncharged version is checked separately with the original boundary and clipping rules. The application of Corollary~\ref{signed} includes the product law, the expected sum of the top $k$ rewards and both infima, with and without an independent random seed.
+
+The program \texttt{generate.py} translates the three files of integer lines into applications of a single inference rule. The kernel checks the natural number inequalities in every record. A separate theorem gives the implication of this rule for real affine minorants, the two bounds by rational multiples of $\sqrt{Mp}$ in~\eqref{examples} and the comparison with $c$. For Proposition~\ref{actual}, Lean verifies the bounds on the two original infima, the position of the common separator and the failure of the uncharged comparison at that separator. The separate trajectory calculation is outside the formal proof.
+
+The counting arguments in Propositions~\ref{counting} and~\ref{pgf}, the asymptotic analysis and the numerical proof of the Poisson maximum are outside Lean. The limit in~\eqref{profile} gives no finite-budget rate. In particular it would be invalid to replace its vanishing error by zero in an upper bound for all budgets, by the second example of Theorem~\ref{six}.
+
+\begin{thebibliography}{99}
+\bibitem{gate}
+N. Abdul-Hadi, \emph{Cutoff constraints and the cost of shortening an i.i.d.\ prophet policy}, \replay{cutoff-constraints/gate.pdf}{preprint}, 2026.
+\bibitem{dual}
+N. Abdul-Hadi, \emph{An exact threshold dual for multi-unit i.i.d.\ prophet inequalities}, \replay{threshold-duality/duality.pdf}{preprint}, 2026.
+\bibitem{moment}
+N. Abdul-Hadi, \emph{A fourth-degree bound for stopped binomial sums and a sharper i.i.d.\ prophet inequality}, \replay{stopped-moment/moment.pdf}{preprint}, 2026.
+\bibitem{pair}
+N. Abdul-Hadi, \emph{A formal proof of strict horizon monotonicity for two i.i.d.\ prophet selections}, \replay{two-choice-kernel/two.pdf}{preprint}, 2026.
+\bibitem{split}
+N. Abdul-Hadi, \emph{Optimal independent multipliers for shortening i.i.d.\ prophet policies}, \replay{independent-multipliers/split.pdf}{preprint}, 2026.
+\bibitem{all}
+N. Abdul-Hadi, \emph{Strict horizon monotonicity for the multi-unit i.i.d.\ prophet inequality}, \replay{monotonicity/monotonicity.pdf}{preprint}, 2026.
+\bibitem{coins}
+N. Abdul-Hadi, \emph{The cost of deleting one observation in multi-unit i.i.d.\ prophet inequalities}, \replay{deletion-polynomials/coins.pdf}{preprint}, 2026.
+\bibitem{jmz}
+J. Jiang, W. Ma and J. Zhang, \emph{Tightness without counterexamples: A new approach and new results for prophet inequalities}, Math. Oper. Res. \textbf{51} (2026), no.~2, 956--987. \href{https://doi.org/10.1287/moor.2023.0221}{doi:10.1287/moor.2023.0221}.
+\bibitem{kaas}
+R. Kaas, J. Dhaene and M.~J. Goovaerts, \emph{Upper and lower bounds for sums of random variables}, Insurance Math. Econom. \textbf{27} (2000), 151--168. \href{https://doi.org/10.1016/S0167-6687(00)00060-3}{doi:10.1016/S0167-6687(00)00060-3}.
+\bibitem{kertz}
+R.~P. Kertz, \emph{Stop rule and supremum expectations of i.i.d.\ random variables: A complete comparison by conjugate duality}, J. Multivariate Anal. \textbf{19} (1986), no.~1, 88--112. \href{https://doi.org/10.1016/0047-259X(86)90095-3}{doi:10.1016/0047-259X(86)90095-3}.
+\bibitem{ordos}
+ORd\H{o}s Problems, \emph{Monotonicity in $T$ of the tight $k$-unit IID prophet ratio}, \href{https://ordos-problems.github.io/problems/kunit-prophet-iid-monotonicity-in-T.html}{Problem~58}, contributed by W. Ma.
+\bibitem{pinelis}
+I. Pinelis, \emph{Positive-part moments via the characteristic functions, and more general expressions}, \href{https://arxiv.org/abs/1603.07365}{arXiv:1603.07365}, 2016.
+\bibitem{ss}
+R.~D. Smallwood and E.~J. Sondik, \emph{The optimal control of partially observable Markov processes over a finite horizon}, Oper. Res. \textbf{21} (1973), no.~5, 1071--1088. \href{https://doi.org/10.1287/opre.21.5.1071}{doi:10.1287/opre.21.5.1071}.
+\end{thebibliography}
+\end{document}

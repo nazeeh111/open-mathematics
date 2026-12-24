@@ -78,6 +78,12 @@ python3 -I -B ../../cutoff-constraints/anc/check.py
 python3 -I -B ../../cutoff-constraints/anc/alternate.py
 python3 -I -B ../../independent-multipliers/anc/check.py
 python3 -I -B ../../independent-multipliers/anc/alternate.py
+python3 -I -B ../../cutoff-envelope/anc/generate.py | cmp - Prophet58/PolarTable.lean
+python3 -I -B ../../cutoff-envelope/anc/generate.py calibrated | cmp - Prophet58/Polar158.lean
+for n in check walk count roots shortfall fourier intensity maximum alternate
+do
+    python3 -I -B "../../cutoff-envelope/anc/$n.py"
+done
 lake build
 lake env lean --version
 python3 -I -B - <<'PY'
