@@ -445,7 +445,198 @@ static void visit(U d,U e){
         actual(p,p^D);
     }
 }
+// For the exchange test enumerate the order-513 subgroup by powers.
+// Form the full affine system from the incident edges at each positive site.
+namespace exchange37 {
+constexpr int N=333,H=166;
+using Mask=uint64_t;
+using Bits=array<uint64_t,3>;
+using Matrix=array<Bits,167>;
+struct Stats{
+    uint64_t rows,no,inverse,parity,fail,accept;
+    int dimension;
+    uint64_t signs,balanced,hits;
+};
+static Stats totals;
+static void require(bool flag){if(!flag)abort();}
+static int absindex[N];
+static void toggle(Bits& b,int i){b[i/64]^=Mask(1)<<(i%64);}
+static bool at(const Bits& b,int i){return (b[i/64]>>(i%64))&1;}
+struct System{
+    Matrix pivots{};
+    bool add(Bits v){
+        for(int a=0;a<3;a++)while(v[a]){
+            int j=64*a+__builtin_ctzll(v[a]);
+            if(j>166)return false;
+            Bits& p=pivots[j];
+            if(!p[a]){p=v;return true;}
+            for(int i=a;i<3;i++)v[i]^=p[i];
+        }
+        return true;
+    }
+    Bits solve(unsigned k)const{
+        Bits v{};toggle(v,167);
+        for(int i=H;i>=0;--i){
+            auto& z=pivots[i];
+            if(z[i/64]){
+                if(__builtin_parityll((z[0]&v[0])^(z[1]&v[1])^(z[2]&v[2])))toggle(v,i);
+            }else{if(k&1)toggle(v,i);k>>=1;}
+        }
+        require(k==0);
+        return v;
+    }
+};
+static void test(const Bits& v,const int color[],const int sign[]){
+    totals.signs++;
+    bitset<N>A,B;
+    for(int i=0;i<N;i++){
+        bool m=at(v,absindex[i])^(sign[i]<0);
+        A[i]=m;B[i]=m^(color[i]&1);
+    }
+    if(A.count()!=166||B.count()!=166)return;
+    totals.balanced++;
+    for(int s=N-1;s>0;--s){
+        auto f=[&](const bitset<N>& z){return ((z<<s|z>>(N-s))&z).count();};
+        require((f(A)+f(B))%4==1);
+        if(f(A)+f(B)!=165)return;
+    }
+    totals.hits++;
+    cout<<"solution\n";
+    for(auto w:{A,B}){
+        for(int j=0;j<N;j++)cout<<(w[j]?'-':'+');
+        cout<<endl;
+    }
+    exit(9);
+}
+static void one(Mask a,Mask b,Mask c){
+    totals.rows++;
+    int color[N]{},sign[N]{};
+    vector<int> cells[4];
+    for(int j=0;j<N;j++){
+        Mask d=(j%9==0?a:j%3==0?b:c);
+        int k=color[j]=int(((d>>(j%37))&1)+2*((d>>((6*j)%37))&1));
+        sign[j]=(j<=H||k==0||k==3)?1:-1;
+        cells[k].push_back(j);
+    }
+    if(cells[3].size()%4){totals.parity++;return;}
+    System s;
+    int minus=int(cells[0].size()/2%2);
+    for(int m:{0,1,2,3})if(!cells[m].empty()){
+        Bits v{};
+        toggle(v,cells[m][0]);if(m==0&&minus)toggle(v,167);
+        require(s.add(v));
+    }
+    for(int m:{0,3}){
+        Bits v{};
+        for(int j:cells[m])if(j&&j<=H)toggle(v,j);
+        if(cells[m].size()/4%2)toggle(v,167);
+        if(!s.add(v)){totals.parity++;return;}
+    }
+    Matrix equation{};
+    int values[167]={};
+    for(int i=1;i<=H;i++){
+        for(int j:cells[color[i]])if(j!=i){
+            int h=absindex[abs(j-i)];
+            values[h]+=sign[j];
+            if(j!=N-i)toggle(equation[h],i);
+            if(j==0){toggle(equation[h],0);++values[h];}
+        }
+    }
+    for(int i=H;i>=1;i--){
+        require((1+values[i])%4==0);
+        if(((1+values[i])/4)%2!=0)toggle(equation[i],167);
+        if(!s.add(equation[i])){++totals.fail;return;}
+    }
+    totals.accept++;
+    int f=0;
+    for(int i=0;i<=H;i++)if(!at(s.pivots[i],i))f++;
+    totals.dimension=max(totals.dimension,f);
+    require(f<28);
+    for(unsigned j=0;j<(1u<<f);j++)test(s.solve(j),color,sign);
+}
+
+static constexpr Mask all37=(Mask(1)<<37)-1;
+static Mask multiply37(Mask x,Mask y){
+    Mask ans=0;
+    for(int i=0;i<37;i++)if(x>>i&1){
+        for(int j=0;j<37;j++)if(y>>j&1)ans^=Mask(1)<<((i+j)%37);
+    }
+    return ans;
+}
+static Mask label37(Mask x){
+    Mask a=0;
+    for(int i=0,j=1;i<18;i++,j=j*2%37){
+        require((x>>j&1)==(x>>(37-j)&1));
+        if(x>>j&1)a|=Mask(1)<<i;
+    }
+    require(!(x&1));
+    return a;
+}
+struct Element{
+    Mask f,index,orbit[18];
+    explicit Element(Mask x):f(x),index(label37(x)){
+        for(int i=0;i<18;i++){
+            orbit[i]=label37(x);
+            if(i==9)require(multiply37(x,f)==(all37^1));
+            x=multiply37(x,x);
+        }
+        require(x==f);
+    }
+};
+static void run(){
+    for(int i=0;i<N;i++)absindex[i]=min(i,N-i);
+    Mask x=all37^1;
+    for(int j=0;j<511;j++)x=multiply37(x,124554051630ULL);
+    require(x==54551933772ULL);
+    vector<Element> elems,sources;
+    set<Mask> seen;
+    Mask p=all37^1;
+    for(int i=0;i<513;i++){
+        require(seen.insert(p).second);
+        elems.emplace_back(p);
+        p=multiply37(p,x);
+    }
+    require(p==(all37^1));
+    sort(elems.begin(),elems.end(),[](const auto& a,const auto& b){return a.index<b.index;});
+    for(auto& t:elems)if(t.index==*min_element(t.orbit,t.orbit+18))sources.push_back(t);
+    require(sources.size()==31);
+    cout<<"catalogue 4 56 "<<elems.size()*elems.size()<<" "<<elems.size()<<" 15903"<<endl;
+    int lo,hi;
+    while(cin>>lo>>hi){
+        require(0<=lo&&lo<hi&&hi<=15903);
+        totals=Stats{};
+        Mask h=0,g=0;
+        auto tm=clock();
+        for(int t=hi-1;t>=lo;t--){
+            auto& a=sources[t/513];
+            auto& b=elems[t%513];
+            for(auto& c:elems){
+                Mask q=(a.index<<36)|(b.index<<18)|c.index;
+                bool yes=true;
+                for(int i=1;i<18;i++){
+                    if(((a.orbit[i]<<36)|(b.orbit[i]<<18)|c.orbit[i])<=q){yes=false;break;}
+                }
+                if(!yes)continue;
+                h+=q;g+=q*q;
+                one(a.f,a.f^b.f^all37,a.f^c.f^all37);
+            }
+        }
+        auto& z=totals;
+        require(z.rows==z.parity+z.fail+z.accept);
+        cout<<"interval 4 "<<lo<<" "<<hi<<" "<<z.rows<<" "<<z.rows-z.parity<<" "<<z.accept
+            <<" 0 0 0 0 0 "<<h<<" "<<g<<" 0 0 "<<z.accept<<" "<<z.dimension<<" "
+            <<z.signs<<" "<<z.balanced<<" "<<z.hits<<endl;
+        cerr<<"time "<<lo<<" "<<hi<<" "<<double(clock()-tm)/CLOCKS_PER_SEC<<endl;
+    }
+    require(cin.eof());
+}
+}
+
 int main(int argc,char**argv){
+    if(argc==2&&atoi(argv[1])==4){
+        exchange37::run();
+        return 0;
+    }
     need(argc==2&&atoi(argv[1])>=0&&atoi(argv[1])<4);
     setup(atoi(argv[1]));initialize();prepare();
     Catalog cat;cat.init();

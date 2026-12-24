@@ -74,6 +74,7 @@ struct Summary {
  U patterns=0,gcd=0,counts=0,bad=0,linear=0,assignments=0,balanced=0,solutions=0;
  int free_max=0;
 } ans;
+static bool use37=false;
 static int color[N],theta[N],rep[N];
 static void exact(const Row& v){
     ++ans.assignments;
@@ -158,7 +159,7 @@ static void full(const Poly& D,const Poly& E,U u){
         if(!color[s])flip(v,0);
         // The edge crossing its own reflection has no sign variable.
         flip(v,(s%2)?(N-s)/2:s/2);
-        if(ans.linear%10007==0)compare(s,v,z);
+        if((use37?ans.patterns:ans.linear)%10007==0)compare(s,v,z);
         if(!r.impose(v,((z+1)/4)&1)){++ans.bad;return;}
     }
     ++ans.linear;
@@ -518,7 +519,106 @@ static void batch(int a,int b){
     cout<<" "<<lohash<<" "<<hihash<<" "<<ans.counts<<" "<<ans.bad<<" "<<ans.linear<<" "<<ans.free_max<<" "<<ans.assignments<<" "<<ans.balanced<<" "<<ans.solutions<<endl;
     cerr<<"time "<<a<<" "<<b<<" "<<double(clock()-t)/CLOCKS_PER_SEC<<endl;
 }
+// The three binary coordinates over 37 correspond to orders 1, 9 and 3 on the first axis.
+// A bit at i marks both signs of 2^i modulo 37. Rotation by 9 exchanges the masks.
+static constexpr U ones37=(U(1)<<37)-1;
+static int code37[N];
+static vector<U> names37,first37;
+static Poly sets37[3][513][2],base37;
+static U rotate18(U x,int i){return ((x<<i)|(x>>(18-i)))&262143;}
+static U cyclic(U x,int i){return ((x<<i)|(x>>(37-i)))&ones37;}
+static U box37(U x){
+    U y=0;
+    for(int i=0,j=1;i<18;i++,j=j*2%37)if(x>>i&1)y|=(U(1)<<j)|(U(1)<<(37-j));
+    return y;
+}
+static U dot37(U x,U y){
+    U z=0;
+    for(;x;x&=x-1)z^=cyclic(y,__builtin_ctzll(x));
+    return z;
+}
+static void catalogue37(){
+    for(int r=0;r<N;r++){
+        rep[r]=min(r,N-r);
+        if(r%9)flip(base37,r);
+        if(r%37)for(int i=0,j=1;i<18;i++,j=j*2%37)
+            if(r%37==j||r%37==37-j)code37[r]=i;
+    }
+    int short37=0;
+    for(U x=0;x<(1<<18);x++){
+        U a=box37(x),b=box37(rotate18(x,9));
+        if(dot37(a,b)!=(ones37^1))continue;
+        int id=int(names37.size());need(id<513);
+        names37.push_back(x);
+        bool least=true;for(int i=1;i<18;i++)if(rotate18(x,i)<x)least=false;
+        if(least)first37.push_back(id);
+        if(rotate18(x,6)==x)short37++;
+        for(int r=1;r<N;r++)if(r%37)for(int t:{0,1}){
+            if(!(rotate18(x,t*9)>>code37[r]&1))continue;
+            flip(sets37[0][id][t],r);
+            if(r%3==0&&r%9)flip(sets37[1][id][t],r);
+            if(r%3)flip(sets37[2][id][t],r);
+        }
+    }
+    need(names37.size()==513&&first37.size()==31&&short37==9);
+    cout<<"catalogue 4 56 "<<names37.size()*names37.size()<<" "<<names37.size()<<" "<<first37.size()*names37.size()<<endl;
+}
+static void run37(int lo,int hi){
+    need(0<=lo&&lo<hi&&hi<=15903);
+    U hash=0,sqhash=0;
+    ans=Summary{};
+    auto tm=clock();
+    for(int t=lo;t<hi;t++){
+        int i=int(first37[t/513]),j=t%513;
+        U x=names37[i],y=names37[j];
+        vector<int> keep;
+        bool ok=true;
+        for(int u=1;u<18;u++)if(rotate18(x,u)==x){
+            U q=rotate18(y,u);
+            if(q<y){ok=false;break;}
+            if(q==y)keep.push_back(u);
+        }
+        if(!ok)continue;
+        for(int k=0;k<513;k++){
+            U z=names37[k];
+            bool best=true;
+            for(int u:keep)if(rotate18(z,u)<=z){best=false;break;}
+            if(!best)continue;
+            U key=(x<<36)|(y<<18)|z;
+            hash+=key;sqhash+=key*key;
+            Poly masks[2];
+            for(int a:{0,1}){
+                masks[a]=base37;
+                add(masks[a],sets37[0][i][a]);
+                add(masks[a],sets37[1][j][a]);
+                add(masks[a],sets37[2][k][a]);
+            }
+            if(!(ans.patterns%65536)){
+                Poly h{};
+                for(int r=0;r<N;r++){
+                    need(get(masks[0],r)==get(masks[1],31*r%N));
+                    if(get(masks[1],r))rot(h,masks[0],r);
+                }
+                flip(h,0);need(h==all);
+            }
+            ans.patterns++;
+            full(masks[0],masks[1],key);
+        }
+    }
+    need(ans.counts+ans.bad+ans.linear==ans.patterns);
+    cout<<"interval 4 "<<lo<<" "<<hi<<" "<<ans.patterns<<" "<<ans.patterns-ans.counts<<" "
+        <<ans.linear<<" 0 0 0 0 0 "<<hash<<" "<<sqhash<<" 0 0 "<<ans.linear<<" "<<ans.free_max<<" "
+        <<ans.assignments<<" "<<ans.balanced<<" "<<ans.solutions<<endl;
+    cerr<<"time "<<lo<<" "<<hi<<" "<<double(clock()-tm)/CLOCKS_PER_SEC<<endl;
+}
 int main(int argc,char**argv){
+    if(argc==2&&atoi(argv[1])==4){
+        use37=true;
+        catalogue37();int a,b;
+        while(cin>>a>>b)run37(a,b);
+        need(cin.eof());
+        return 0;
+    }
     need(argc==2&&atoi(argv[1])>=0&&atoi(argv[1])<4);
     make(atoi(argv[1]));init();prepare();if(g!=3)splitting();
     int a,b;

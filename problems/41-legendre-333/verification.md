@@ -727,13 +727,23 @@ The words themselves may both have trivial multiplier groups.
 | 1 | 260 and 121 | 12 | 28,917,076 |
 | 2 | 260 and 232 | 12 | 28,917,076 |
 | 3 | 10 and 112 | 18 | 44,029,440 |
+| 4 | All units at nine, signs at 37, with the exchange below | 12 | 7,500,276 |
+
+Row 4 also requires multiplication by 31 modulo 37, with the
+identity at nine, to exchange the disagreement mask and its
+inverse. The first program tests all symmetric even binary words
+of length 37 for the required inverse. The second enumerates a
+cyclic group of order 513 by powers. They keep only triples with
+full period 18. Shorter periods force a group already excluded
+in the earlier [calculation](paper/disagreement-actions.tex).
+Both methods then solve for the signs on all positions.
 
 The class counts are predictions by orbit counting under common
 decimation and exchange with the inverse binary mask. They are counts
 within each row and the underlying families may overlap. They do not
-assert exclusion of any of the four groups.
+by themselves assert exclusion of any group.
 
-The first program projects onto the primitive components over the binary
+For groups 0 through 3, the first program projects onto the primitive components over the binary
 field, solves for inverses by elimination and uses a system of linear
 equations for the signs. The second program uses sums on residue classes,
 inversion by powers, edge counts and a decomposition into characters

@@ -29,6 +29,8 @@ def generate(*gens):
 
 
 def group(g):
+    if g==4:
+        return generate(112,260,-1)
     return generate(10,112,-1) if g==3 else generate(10+111*g,260,-1)
 
 
@@ -76,8 +78,20 @@ def orbits(H,orders):
 
 @lru_cache(None)
 def inventory(g):
-    assert g in range(4)
+    assert g in range(5)
     H = group(g)
+    if g==4:
+        assert len(H)==12 and all(j%37 in (1,36) for j in H)
+        assert dimension(H,ORDERS)==56
+        assert [pow(2,j,37) for j in (9,18)]==[31,36]
+        n=2**9+1
+        fixed=[gcd(n,2**j-1) for j in range(18)]
+        assert fixed[0]==n and set(fixed[1:])=={1,3,9}
+        assert all(fixed[6]%v==0 for v in fixed[1:])
+        necklaces,rem=divmod(sum(fixed),18)
+        full,rem2=divmod(n**3-fixed[6]**3,18)
+        assert not (rem or rem2)
+        return [g,56,n*n,n,necklaces*n,full]
     upper = (333,37) if g==3 else (333,)
     lower = [d for d in ORDERS if d not in upper]
     assert dimension(H,upper)==18
@@ -86,7 +100,7 @@ def inventory(g):
 
 
 def intervals(g):
-    end,step = inventory(g)[4], (8 if g==3 else 4)
+    end,step = inventory(g)[4], (4,4,4,8,16)[g]
     return [(a,min(a+step,end)) for a in range(0,end,step)]
 
 
@@ -97,7 +111,7 @@ def common(g,row):
     assert row[0]>=row[1]>=row[2] and row[9]<2**64 and row[8]<2**64
     assert row[13]<28 and row[2]<=row[14]<=row[2]*(2**row[13])
     assert row[14]>=row[15]>=row[16]==0
-    if g==3:
+    if g>=3:
         assert not any(row[3:8])
     return row[:3]+row[8:10]+row[13:16]
 
@@ -174,7 +188,7 @@ def trial(cache,g,todo,name):
 
 def run(cache,g,example=False):
     todo = intervals(g)
-    if example:todo = [k for k in todo if k[0] in (0,1000)]
+    if example:todo = [k for k in todo if k[0] in (0,1008 if g==4 else 1000)]
     x,y=[trial(cache,g,todo,name)for name in PROGRAMS]
     for key in todo:
         assert x[key]==y[key], (g,key,x[key],y[key])
@@ -185,11 +199,11 @@ def run(cache,g,example=False):
 if __name__=='__main__':
     from replay import Replay
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--group',type=int,choices=range(4),action='append')
+    parser.add_argument('--group',type=int,choices=range(5),action='append')
     parser.add_argument('--sample',action='store_true',help='take two intervals per selected group')
     parser.add_argument('--cache',type=Path,required=True)
     options = parser.parse_args()
-    chosen = options.group or list(range(4))
+    chosen = options.group or list(range(5))
     assert len(chosen)==len(set(chosen))
     state = Replay(options.cache)
     for g in chosen:
