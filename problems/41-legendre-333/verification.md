@@ -717,6 +717,47 @@ compares sorted lists of both complete words and the first failed
 lag. The two specified ordered pairs of projections and the graph
 actions are restrictions of the calculation.
 
+## Searching all residual character-margin sign inputs
+
+The [input generator](code/paley_inputs.py) reconstructs the remaining
+projection lists. It cross-checks the nine-entry words for multiplication
+by 10 using both the central signs and the normalized catalogue. It also
+computes the list sizes by two products. For the graph actions it removes
+the two projection choices already tested for both actions in
+[twisted-lifts.json](evidence/twisted-lifts.json) and
+[graph-signs.json](evidence/graph-signs.json). Only exchange and
+translations by multiples of three on the coordinate modulo nine
+are needed for that comparison.
+
+```sh
+python3 -B code/paley_inputs.py
+python3 -B code/paley_search.py /tmp/lp333-character ten 290
+python3 -B code/paley_search.py /tmp/lp333-character graphs 607
+```
+
+Each search command takes a cache directory, a mode and optionally
+one or more zero-based indices. Omitting the indices runs that whole
+mode. There are 3,843 first lists in `ten` and 3,758 rectangles in
+`graphs`. The latter mode uses the generator 121 for the first half
+of the rectangles and 232 for the second half. These searches are
+substantial. The two sample indices only exercise the programs.
+
+The [driver](code/paley_search.py) runs two separate implementations
+and checks their records before committing a checkpoint. On restart
+it compares the inputs, executable digests and saved data digest, and
+checks the signs again. First-word lists for `ten` pass to their
+respective partner solvers in memory. The two streams must have
+the same digest. For `graphs` each rectangle records the dimensions,
+visit and retention counts, two diagnostic checksums, and the sorted
+list of all modular matches. The entries of a match are the two
+base-three codes for the exceptional depths, followed by the first
+failed lag and correlation. A lag of $-1$ with a value of zero records
+a failed integer margin at nine. The checker rebuilds the sign words
+and recovers the first word's position in its rectangle.
+
+These commands define a search under prescribed margins and common
+actions. The input counts do not assert that a search has completed.
+
 ## Recovering signs from a reflected disagreement set
 
 Use [mask_lifts.py](code/mask_lifts.py) to check the [interval
