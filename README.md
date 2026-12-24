@@ -19,6 +19,7 @@ Public repository for open research in mathematics.
 - [39 · Birch–Swinnerton-Dyer rank conjecture](RESEARCH_PLAN.md#m39)
 - [41 · Length-333 Legendre pairs](RESEARCH_PLAN.md#m41)
 - [42 · Ten Layers — optimal sorting depth on 18 inputs](RESEARCH_PLAN.md#m42)
+- [Balan–Wang stability at the minimum measurement count](RESEARCH_PLAN.md#balan-wang) · [Partial results](problems/balan-wang/)
 
 ## Results
 
@@ -278,6 +279,8 @@ The [cycle removal theorem](problems/37-even-cycle-decompositions/removal/) give
 [40 · Shannon capacity of the seven-cycle](problems/40-shannon-capacity-c7/) is **paused with a strict lower bound**. The [matching paper](https://github.com/nazeeh111/open-mathematics/blob/80a9bf59750a694337c95bc579e6775626cd42fc/problems/40-shannon-capacity-c7/matching/main.pdf) proves $\Theta(C_7)>3.258852129545237$. A choice among four phases coordinates two blocks of a recursive code. The construction builds on Mira’s marked codes and Rethna Pulikkoonattu’s product refinement. The [source bundle](https://github.com/nazeeh111/open-mathematics/blob/80a9bf59750a694337c95bc579e6775626cd42fc/problems/40-shannon-capacity-c7/matching/arxiv.tar.gz) includes the integer data and separate checks. The [status and proof coverage](https://github.com/nazeeh111/open-mathematics/blob/80a9bf59750a694337c95bc579e6775626cd42fc/problems/40-shannon-capacity-c7/PAUSED.md) distinguish the written result from the earlier unconditional Lean bound. Lovász’s all-powers upper bound remains in force. The exact value is open.
 
 The [earlier 700-coordinate code](problems/40-shannon-capacity-c7/paper/main.pdf) has rate greater than $3.258840828519472217045278549235$. Over every field, the [fourth-power minrank](problems/40-shannon-capacity-c7/rigidity/main.pdf) lies between 175 and 189. Its exact value and Lean formalization remain open.
+
+[Real phase retrieval at the minimum measurement count](problems/balan-wang/) · **Open.** The [universal bound](problems/balan-wang/paper.pdf) is $O(m^{-2})$. [Elliptic designs](problems/balan-wang/elliptic.pdf) force any universal exponential base to exceed 0.4784266948571. The [seven-measurement optimum](problems/balan-wang/seven.pdf) is unique up to equivalence in dimension four. A [sharp recovery theorem](problems/balan-wang/recovery.pdf) gives the small-noise minimax error. The separate fixed-surplus conjecture fails at three extra rows. [Lean proofs](problems/balan-wang/lean/) · [Designs, software and certificates](problems/balan-wang/reproduce.md) · [Scope and sources](problems/balan-wang/status.md)
 
 ## Prior work
 

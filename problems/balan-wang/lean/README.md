@@ -1,0 +1,40 @@
+# Lean proofs for critical real frames
+
+Use Lean 4.19.0 and the pinned Mathlib revision `c44e0c8ee63ca166450922a373c7409c5d26b00b`. In this directory run
+
+```sh
+lake exe cache get
+lake build
+lake env lean InverseSquare.lean
+lake env lean Minimax.lean
+```
+
+The cache command is optional if dependencies are already built. The default target contains all 29 local modules. The entry points print their axioms. The reported build uses only `propext`, `Classical.choice` and `Quot.sound`. No custom axioms or admissions are needed.
+
+## Statements
+
+For $n+1=2m$, vectors are functions on finite ordinals with real values. Write $s(x)=\sum_j x_j^2$. A row array is a function from row indices to vectors. In `CriticalFrames.Geometry`, the predicate `Bound A a` means
+
+$$
+   a\,s(x)\le\sum_{i\in S}\langle A_i,x\rangle^2
+   \quad\text{for every }|S|=m\text{ and every }x.
+$$
+
+It expresses a **squared** lower bound. For $a\ge0$ this is equivalent in ordinary singular value notation to $a\le\omega(A)^2$. The development works directly with the inequalities and does not require a spectral library.
+
+| Entry point | What it checks |
+| --- | --- |
+| [CriticalFrames.amplitude_iff](Amplitudes.lean) | The same admissible constants for the square blocks and for the amplitude map with squared distance $\min(s(x-z),s(x+z))$. Real linear functionals, no rank assumption. |
+| [CriticalFrames.Geometry.inverse_square](InverseSquare.lean) | For every $m\ge2$, unit-bounded rows and any such $a$, one has $a m^4\le160000^2$. The same file gives the direct amplitude version. |
+| [CriticalFrames.Geometry.Extension.one_point](OnePoint.lean) | A one-point Euclidean Lipschitz extension with arbitrary index type, proved from a finite variance argument and compactness. |
+| [CriticalFrames.Geometry.Recovery.sharp](SharpRecovery.lean) | A single choice of decoder for every datum under a squared lower inequality into finite-dimensional Euclidean space. The sufficient condition is $3s(e)<a s(x)$. The same file specializes to amplitudes. |
+| [CriticalFrames.Geometry.Recovery.sharp_odd](Majority.lean) | The sufficient condition $5s(e)<2a s(x)$ in odd signal dimension, using [the gain on an extra row](ExtraRow.lean). |
+| [CriticalFrames.Geometry.Recovery.necessary and minimax](Minimax.lean) | A guarantee at squared noise radius $e>0$, squared signal floor $r$ and squared error $b>0$ forces the block bound $e/b$. Conversely, if a lower certificate $a>0$ satisfies $3e<ar$, or $5e<2ar$ in odd dimension, this block bound is sufficient. |
+
+In the last row, $e,r,b$ already stand for squared quantities. Taking $a=\omega^2$ gives minimax error $\varepsilon/\omega$ at ordinary noise radius $\varepsilon=\sqrt e$. The bound on signal norm is one-sided. The proof does not assume that a decoder is linear or continuous.
+
+## Proof structure and limits
+
+The universal proof uses two affine charts for lines in a plane. Projection updates and a recurrence for squared row volumes replace the use of trigonometry and eigenvalues in the article. A maximal inequality bounds the sum of coordinatewise worst slopes. Incidences transfer it to square row sets. The final estimate has the same order as the article with a larger constant. No part of that estimate implies a universal exponential upper bound.
+
+The recovery proof is an existence and optimality theorem. It does not execute or verify the rational solver, prove the sharpness example for the endpoint, establish the least-squares amplification formula, or certify the experiments. The positive and elliptic families, optimality in dimensions three and four, fixed-surplus counterexample and other topics outside the statements above are separate written or computational arguments.

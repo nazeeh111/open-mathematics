@@ -1,0 +1,86 @@
+# Stability of real phase retrieval at the minimum measurement count
+
+**The unrestricted exponential conjecture remains open in this investigation.** For a real matrix with $n=2m-1$ rows, $m\ge2$ columns and maximum Euclidean row length one, put
+
+$$
+\omega(A)=\min_{|B|=m}\sigma_{\min}(A_B),\qquad
+\Omega_m=\max_A\omega(A).
+$$
+
+Full spark means every $m$-row block is invertible. The maximum exists by compactness. A singular block gives score zero and normalizing short nonzero rows to unit length can only increase the score. Balan and Wang ask whether $\limsup_m\Omega_m^{1/m}<1$.
+
+The [universal estimate](paper.pdf) and [two-circle construction](elliptic.pdf) give
+
+$$
+ \Omega_m=O(m^{-2}), \qquad
+ \liminf_{m\to\infty}\Omega_m^{1/m}\ \ge\ \beta_{\rm grid}>0.4784266948571 .
+$$
+
+The lower examples exist in every dimension and can be chosen exactly tight. They decay exponentially. A disproof would need a subexponential family along an unbounded sequence of dimensions. The [status and research record](status.md) gives the remaining determinant inequality, the source checks and the distinction from probabilistic results.
+
+## Papers and software
+
+| Preprint | Result | Files |
+| --- | --- | --- |
+| [An inverse-square bound for real phase retrieval at the injectivity threshold](paper.pdf) | Every deterministic design obeys the polynomial upper bound. A planar strip construction disproves the separate fixed-surplus conjecture at three extra rows. | [LaTeX](paper.tex) · [Source archive](paper-arxiv.tar.gz) |
+| [Real phase retrieval on the two circles of an elliptic curve](elliptic.pdf) | Optimized limiting base for two equally spaced grids with variable populations. Explicit rational parameters reach the certified interval even under exact tightness. | [LaTeX](elliptic.tex) · [Archive](elliptic-arxiv.tar.gz) · [Programs](elliptic/) |
+| [Worst Fourier row sets and optimal stability on the positive Grassmannian](positive.pdf) | Sharp asymptotics with leading constants on the positive sign class. Exact unrestricted solution for two extra rows, including $m=3,n=5$. | [LaTeX](positive.tex) · [Archive](positive-arxiv.tar.gz) |
+| [Small singular values on the nonnegative Grassmannian and stability under changes of rank](spectrum.pdf) | Sharp exponent after perturbations of sublinear rank. An obstruction to all the degree-$m$ two-circle evaluations considered there, allowing arbitrary positions. | [LaTeX](spectrum.tex) · [Archive](spectrum-arxiv.tar.gz) |
+| [Exponential concentration in nonnegative subspaces](concentration.pdf) | A positive fraction of a nonnegative plane concentrates on an arbitrarily small fixed fraction of the coordinates. Even a nonnegative subspace of dimension proportional to $m$ suffices for exponential instability. | [LaTeX](concentration.tex) · [Archive](concentration-arxiv.tar.gz) |
+| [The optimal seven real measurements for phase retrieval in dimension four](seven.pdf) | An isolated algebraic optimizer, unique up to signed row permutations and orthogonal changes of variables. Proof data cover all 11 sign classes. | [LaTeX](seven.tex) · [Archive](seven-arxiv.tar.gz) · [Checker](four/) |
+| [Certified frame design and small-noise risk in real phase retrieval](designs.pdf) | Exactly tight designs beat every cyclic column space at $m=4,5,6,8,10$. The risk expansion distinguishes average reconstruction error from the worst-case guarantee. | [LaTeX](designs.tex) · [Archive](designs-arxiv.tar.gz) · [Programs](design/) |
+| [Sharp error bounds for recovery up to sign with unknown noise](recovery.pdf) | A noise-independent decoder attains the small-noise minimax error. An exact spectral formula gives the worst amplification of clipped global least squares. | [LaTeX](recovery.tex) · [Archive](recovery-arxiv.tar.gz) · [Decoder](decoder/) |
+
+These are unrefereed results. The [verification record](verification.md) gives the scope of the proofs and checks, including contributions. The [reproduction guide](reproduce.md) covers the optimizers, integer and interval checkers, simulations, Lean build and extracted-source PDF builds. [Lean 4](lean/) checks the unrestricted inverse-square order, the equality of the amplitude and block bounds and the uniform recovery and minimax inequalities.
+
+## Deterministic bounds
+
+For $n\ge m+1$ put $N=n-m+2$ and $\tau(A)=\min_{|B|=m}\sigma_{\min}(A_B)$. The first paper proves
+
+$$
+ \tau(A)^2\le
+ \frac{2\pi^2\big(1+(1+\pi\sqrt{2})^2\big)\operatorname{tr}(A^\top A)}
+ {N(N-2)^2 m(m-1)} .
+$$
+
+A weighted maximal inequality bounds the sum of squared inverse coordinates even when their worst extensions are different. Row volumes cancel the lengths lost in projection. The Lean proof uses two real coordinate charts and obtains the same order with a larger constant.
+
+The two-circle construction gives $0.4784266948571<\beta_{\rm grid}<0.4784266948574$. Set the aspect ratio to $0.83455949927514$. Put $m+\lfloor0.10949385m\rfloor$ of the $2m$ nodes on the first circle and the rest on the second, then delete the last node of the second. The [construction and verifier](elliptic/) specify the phase and balancing. This fixed choice attains a limiting base in the same interval. For equal populations the optimized score has order $m^{-1/4}\beta_*^m$ with $\beta_*=0.47817027873658\ldots$.
+
+| Dimension | Measurements | Unrestricted optimum |
+| ---: | ---: | --- |
+| 2 | 3 | $1/\sqrt{2}$ |
+| 3 | 5 | $0.35857017363628716 < \Omega_3 < 0.35857017363628717$ |
+| 4 | 7 | $0.18452481556396 < \Omega_4 < 0.18452481556397$ |
+
+Among three unoriented lines in the plane two have angle at most $\pi/3$, and equally spaced lines attain the optimum. The three-dimensional value follows from the two-surplus theorem. For dimension four the [winning certificate](four/certificates/class-06.json) specifies a root of a quadratic system, with a proof that it beats the other ten classes.
+
+## Scope of the comparisons
+
+* **Positive minors.** If an ordering and row signs make all ordered maximal minors positive, the optimal critical score is asymptotic to $2^{5/4} n^{3/4}e^{-2Gn/\pi}$ for Catalan's constant $G$. Gaussian weights on consecutive Fourier modes achieve this. Under the additional constraint that $A^\top A$ is scalar, equal weights are optimal for all sufficiently large sizes at fixed density, with critical score asymptotic to $4\sqrt n\,e^{-2Gn/\pi}$.
+* **Partial positivity.** The concentration theorem also obstructs a bounded rank increase under multiplication by a diagonal matrix with distinct real or unit-circle entries. It applies to real evaluations on curves admitting a bounded-degree real function. None of these hypotheses is imposed in the original question.
+* **Cyclic column spaces.** These allow arbitrary bases in a shift-invariant subspace, row signs and permutations. In dimension ten the [integer directions](certificates/frames/m10.json) have score above $0.0018921256$ and the [tight design](certificates/tight/m10.json) exceeds $0.0015782196$. The [entire cyclic class](certificates/cyclic/cyclic-10.json) has optimum at most $0.0003209$. No global optimum in dimension ten follows.
+* **Paley–Seidel.** The one-deletion frame at $p=37$, $m=19$, has score in $(0.000004473894,0.000004473895]$. The calculation checks 353,303 orbits covering 35,345,263,800 half sets, half of which omit the deleted row. See [certificate inputs](certificates/paley/).
+* **Fixed surplus.** For $n=2^s=m+3$, a self-contained construction gives $\tau\ge c n^{-1/2-\log_2(15/4)}$. The proof transfers planar strip widths to orthogonal complements. This disproves **Conjecture 5.2** at $k=3$ even with fixed polylogarithmic slack. When $m>4$ these counts fall below the real phase retrieval threshold. The exponential question is **Conjecture 5.1**.
+
+## What the score means for recovery
+
+Use $d(x,y)=\min(\|x-y\|_2,\|x+y\|_2)$. At the critical count, $x\mapsto |Ax|$ has optimal lower Lipschitz constant $\omega(A)$ and upper constant $\|A\|_2$. For full spark the inverse on the image has Lipschitz constant $1/\omega(A)$. The condition number is $\|A\|_2/\omega(A)$.
+
+For additive amplitude error $e$, the [common center decoder](decoder/) guarantees $d(\widehat x,x)\le \|e\|/w$ whenever $0<w\le\omega(A)$ and $\|e\|<c_m w\|x\|$, with $c_m=1/\sqrt3$ in even dimension and $\sqrt{2/5}$ in odd dimension. With $\|x\|\ge R$ and $\|e\|\le\varepsilon<c_m\omega R$, the optimal worst error over all decoders is exactly $\varepsilon/\omega$. There is no upper limit on signal norm in this statement.
+
+For global least squares after clipping negative amplitudes to zero, put $G=A^\top A$ and $G_B=A_B^\top A_B$. The exact worst error per unit noise is
+
+$$
+ K=\sqrt{\max_{|B|=m}\lambda_{\max}(4G_B^{-1}-3G^{-1})}.
+$$
+
+Even at arbitrarily small relative noise the worst-case ratio $\omega K$ lies in $[\sqrt{4-3/m},2)$. The [exact amplification checker](decoder/#worst-amplification-of-clipped-least-squares) gives $1057.01165926\le K<1057.01165927$ for the rank-ten integer directions. Squared intensities use a different model.
+
+Even with five measurements in dimension three, the best designs for the two objectives differ. Writing $\phi=(1+\sqrt5)/2$, the largest squared lower constant is $5/(13+16\phi)$, while the smallest squared least-squares amplification is $(43+64\phi)/5$. [Theorem 4.2](recovery.pdf) gives the two inequivalent unit-row arrays and proves uniqueness for each objective.
+
+For fixed full-spark $A$, uniform unit signals and clipped measurements $(|Ax|+t g)_+$ with independent standard Gaussian $g$, the quadratic coefficient in the mean squared error of global least squares is $\operatorname{tr}((A^\top A)^{-1})$. Both the quadratic and cubic coefficients are minimized exactly by unit norm tight frames. The higher-order terms and noise range matter at fixed noise.
+
+In [32,768 paired synthetic trials](data/paired.csv) per dimension at $t=0.05/\sqrt m$, the dimension-seven balanced design reduced RMS error from 0.05308 for the conventional harmonic frame to 0.03901. Counts above 0.2 fell from 83 to 2. The medians were 0.03587 and 0.03586. The ranking can reverse for other designs and noise levels in the [replicated comparison](data/summary.csv). Physical sensors, photon statistics, calibration error and large-scale decoding speed were not tested.
+
+The starting question is [Balan and Wang, Section 5](https://www.cscamm.umd.edu/publications/ACHA2015paper_CS-16-05.pdf#page=16), also [Randomstrasse101, Conjecture 20](https://randomstrasse101.math.ethz.ch/posts/StablePhaseRetrieval/). See the [source check](status.md) for the Gaussian theorem, subsequent universality results and public trackers.

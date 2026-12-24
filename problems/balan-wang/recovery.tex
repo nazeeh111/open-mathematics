@@ -1,0 +1,846 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,booktabs,microtype}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Sharp error bounds for recovery up to sign with unknown noise},pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ran}{\operatorname{range}}
+\newcommand{\smin}{\sigma_{\min}}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\signs}{\{\pm1\}^n}
+\newcommand{\F}{\mathcal F}
+\newcommand{\D}{\mathcal D}
+\newcommand{\eps}{\varepsilon}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title[Sharp error bounds for recovery up to sign]{Sharp error bounds for recovery up to sign\\ with unknown noise}
+\author{Nazeeh Abdul-Hadi}
+\date{December 2026}
+\subjclass[2020]{Primary 42C15, 94A12. Secondary 46C05, 90C25}
+\keywords{Phase retrieval, deterministic noise, optimal recovery, Lipschitz extension, real frames}
+\begin{document}
+\begin{abstract}
+Suppose that a map from a real Euclidean space modulo sign into a Hilbert
+space has lower Lipschitz constant $w>0$. We construct a decoder, independent
+of the noise level, with error at most $\norm{e}/w$ when the disturbance
+satisfies $\norm{e}<w\norm{x}/\sqrt3$. Three real measurements in dimension
+two show that the relative threshold is sharp, including the strict
+inequality. At the minimum measurement count for real phase retrieval
+we give a finite decoder by orienting sign patterns by majority and solving
+a convex problem with a common quadratic part. In odd dimension the
+sufficient relative threshold improves to $\sqrt{2/5}$. For $\eps<c_m\omega R$, where $c_m$ is the relative threshold and
+$\omega$ the optimal lower Lipschitz constant, the minimax error over
+$\norm x\ge R$, $\norm e\le\eps$ is $\eps/\omega$. We also determine
+the exact worst-case amplification of amplitude least squares after
+clipping negative data to zero. Its ratio to the optimal small-noise guarantee tends to two uniformly
+over critical frames.
+For five measurements in dimension three we determine both optimal
+designs and show that they differ.
+The accompanying rational implementation verifies its own error bounds
+by checking a finite list of quadratic inequalities.
+\end{abstract}
+\maketitle
+
+\section{Recovery from noisy data}
+
+Identify $x\in\R^m$ with $-x$ and use the distance
+\[
+ d(x,z)=\min\{\norm{x-z},\norm{x+z}\}.
+\]
+All norms come from real inner products. Suppose that $f$ is even,
+takes values in a Hilbert space $H$, and satisfies
+\begin{equation}\label{eq:lower}
+ w\,d(x,z)\le \norm{f(x)-f(z)}\quad(x,z\in\R^m),\qquad w>0 .
+\end{equation}
+The measurement is $y=f(x)+e$. If a closest point of the image exists,
+a nearest-image decoder gives the bound $2\norm e/w$ by the triangle
+inequality. In real phase retrieval Balan and Zou \cite{BZ} construct
+globally Lipschitz left inverses, controlling differences between decoder
+outputs at arbitrary data. We ask for the sharp comparison with a true
+signal under a bound on the relative disturbance. We impose no continuity
+requirement on the decoder.
+
+\begin{theorem}\label{thm:abstract}
+There is a single decoder $\D:H\to\R^m/\{\pm1\}$ such that
+\begin{equation}\label{eq:guarantee}
+ d(\D(y),x)\le \frac{\norm{y-f(x)}}{w}
+ \quad\text{whenever}\quad
+ \norm{y-f(x)}<\frac{w}{\sqrt3}\norm x .
+\end{equation}
+One can require $\D(f(x))=[x]$ for every $x$. The strict relative
+threshold is best possible uniformly over such maps, even for
+$f(x)=|Ax|$ with three unit rows and two columns.
+\end{theorem}
+
+\begin{proof}
+Fix $y$ and consider all signal classes satisfying the strict condition.
+Two of them cannot be orthogonal. Otherwise the sum of their squared
+norms, multiplied by $w^2$, would be bounded by the squared distance
+between the measurements, which is strictly smaller by the triangle
+inequality and $(a+b)^2\le2(a^2+b^2)$.
+Choose a base signal among these classes, and orient all representatives
+to have positive inner product with it.
+
+All pairwise inner products are now positive. Otherwise, reversing the
+base signal gives three vectors $x_1,x_2,x_3$ with all three pairwise
+inner products negative. Writing $v_i=f(x_i)$ yields
+\begin{align*}
+ w^2\sum_i\norm{x_i}^2
+ &\le w^2\left(\sum_i\norm{x_i}^2+\norm{\sum_i x_i}^2\right)
+ = w^2\sum_{i<j}\norm{x_i+x_j}^2\\
+ &\le\sum_{i<j}\norm{v_i-v_j}^2
+ =3\sum_i\norm{v_i-y}^2-\norm{\sum_i(v_i-y)}^2
+ < w^2\sum_i\norm{x_i}^2 ,
+\end{align*}
+a contradiction. Thus on this part of the image the oriented inverse
+has Euclidean Lipschitz constant at most $1/w$. Apply the one-point
+case of Kirszbraun's theorem \cite{K} at $y$. The possible values are
+exactly the intersection of closed balls centered at the oriented
+representatives with radii $\norm{y-f(x)}/w$. Its point of least norm
+gives a well-defined class, since the orientation was unique up to a
+common reversal. Use zero for an empty candidate list. Clean nonzero
+signals impose a ball of radius zero. No candidate qualifies at $f(0)$.
+
+For sharpness take the three unit rows at angles $0,\pi/3,2\pi/3$,
+also used as the three unit inputs. The optimal $w$ is $1/\sqrt2$
+by Proposition~\ref{prop:stability} below or by the two-row Gram matrices.
+Each output is a permutation of $(1,1/2,1/2)$. At $y=(2/3,2/3,2/3)$
+each noise norm is $1/\sqrt6=w/\sqrt3$. For any unit direction there
+is an input making an unoriented angle at least $\pi/3$ with it, as is
+seen by placing the direction within $\pi/6$ of the first line by
+symmetry. The distance from this input to the entire line is at least
+$\sqrt3/2$. The bound required at equality would be $1/\sqrt3$.
+\end{proof}
+
+\section{Critical real frames}
+
+Let $m\ge2$, $n=2m-1$ and let $A$ be a real $n\times m$ matrix.
+For $B$ a set of rows write $A_B$ for the restriction and put
+\[
+ \omega=\min_{|B|=m}\smin(A_B).
+\]
+Assume full spark, equivalently $\omega>0$. Row normalization is arbitrary.
+If $\max_i\norm{A_{i,:}}=1$ this is precisely the normalization in the
+critical exponential instability question of Balan and Wang
+\cite[Conjecture 5.1]{BW}.
+
+\begin{proposition}\label{prop:stability}
+For $f(x)=|Ax|$ the best constant in \eqref{eq:lower} is $\omega$.
+For every $R\ge0$ and $\eps>0$, every decoder has worst error at least
+$\eps/\omega$ over $\norm x\ge R$ and $\norm e\le\eps$.
+\end{proposition}
+\begin{proof}
+For completeness, the critical-count identity \cite{BW,Ha} follows from
+\[
+ \norm{|Ax|-|Az|}^2=\min_{S}
+   \{\norm{A_S(x-z)}^2+\norm{A_{S^c}(x+z)}^2\}.
+\]
+One of the two sets contains at least $m$ rows. For the converse, choose
+a minimizing $B$ and a right singular vector $u$ of $A_B$ for $\omega$,
+of norm $2\eps/\omega$. Take $v\in\ker A_{B^c}$ of norm at least
+$\norm u+2R$. Then $x=(v+u)/2$, $z=(v-u)/2$ have norms at least $R$,
+$d(x,z)=\norm u$ and the output distance is exactly $2\eps$. At the
+midpoint any decoder incurs error at least $\eps/\omega$ for one input.
+\end{proof}
+
+\begin{theorem}\label{thm:finite}
+Put
+\[
+ c_m=\begin{cases}1/\sqrt3& m\text{ even},\\
+                   \sqrt{2/5}&m\text{ odd}.\end{cases}
+\]
+For any certified $0<w\le\omega$ there is a finite decoder depending
+only on $A,w$ and the data with
+\begin{equation}\label{eq:strong}
+ d(\D(|Ax|+e),x)\le\norm e/w
+ \quad\text{if}\quad \norm e<c_m w\norm x .
+\end{equation}
+Consequently, if $\eps<c_m\omega R$ and $\eps>0$,
+\begin{equation}\label{eq:minimax}
+ \inf_{\D}\sup_{\norm x\ge R,\ \norm e\le\eps}
+ d(\D(|Ax|+e),x)=\eps/\omega .
+\end{equation}
+Here signals need only be bounded away from zero. The lower bound uses
+that the signal norm has no upper limit.
+\end{theorem}
+
+\subsection{A gain from one additional row}
+We use the following instance of the inverse Gram formula for volume
+sampling \cite[Theorem 6]{DW}. If $S$ has $s\ge m$ rows, then
+\begin{equation}\label{eq:vol}
+ A_S\T A_S\succeq(s-m+1)\omega^2 I .
+\end{equation}
+Indeed for $G_S=A_S\T A_S$ and $B\subseteq S$ of size $m$,
+\[
+ \sum_B\det G_B\, G_B^{-1}=(s-m+1)\det G_S\, G_S^{-1}.
+\]
+To check the identity on any unit vector choose that vector as last
+coordinate and use Cauchy--Binet for the complementary principal minor.
+Each $(m-1)$-set occurs $s-m+1$ times. Since
+$\sum_B\det G_B=\det G_S$ and $G_B^{-1}\preceq\omega^{-2}I$,
+\eqref{eq:vol} follows.
+
+\subsection{Orienting candidate sign lists}
+For $\sigma\in\signs$ put $D_\sigma=\diag(\sigma)$ and
+$L_\sigma=D_\sigma A$. First clip negative data entries to zero, which
+cannot increase the error, and denote the result by $y$.
+Keep a sign list, modulo common reversal, if
+\begin{equation}\label{eq:keep}
+ \norm{L_\sigma x-y}<c_m w\norm x\quad\text{for some }x .
+\end{equation}
+This finite test uses just $G=A\T A$, $t_\sigma=L_\sigma\T y$ and $a=w^2$.
+By \eqref{eq:vol}, $G\succeq m\omega^2 I$. Completing the square
+in \eqref{eq:keep} gives the test
+\begin{equation}\label{eq:test}
+ t_\sigma\T (G-c_m^2a I)^{-1}t_\sigma>\norm y^2 .
+\end{equation}
+We do not constrain the signs of the coordinates of $Ax$ in this test.
+
+\begin{lemma}\label{lem:majority}
+The retained sign classes can be oriented so that every two lists agree
+in at least $m$ places.
+\end{lemma}
+\begin{proof}
+Orient the lists to agree with the first in a majority of places.
+If the assertion fails, reversing the first gives three retained lists
+$\sigma_i$ which disagree in a majority for every pair. Choose witnesses
+$x_i$ in \eqref{eq:keep} in these orientations and put
+$v_i=L_{\sigma_i}x_i$. For any pair disagreeing at $m+e_{ij}$ places,
+\eqref{eq:vol} gives
+\[
+ \norm{v_i-v_j}^2\ge(1+e_{ij})a\norm{x_i+x_j}^2 .
+\]
+If $m$ is even, dropping the excesses gives the contradiction in the
+proof of Theorem~\ref{thm:abstract}. If $m$ is odd, three disagreement
+counts cannot all equal $m$ since their sum is even. Say $e_{12}\ge1$.
+Use weights $(p_1,p_2,p_3)=(3,3,4)/10$. The identity
+\begin{align*}
+ &\sum_{i<j}p_i p_j\norm{x_i+x_j}^2+p_1p_2\norm{x_1+x_2}^2
+       -\tfrac25\sum_i p_i\norm{x_i}^2\\
+ &\hspace{4em}=\tfrac1{50}\norm{3x_1+3x_2+2x_3}^2
+\end{align*}
+shows that
+\[
+ \tfrac25 a\sum_i p_i\norm{x_i}^2\le
+ \sum_{i<j} p_i p_j \norm{v_i-v_j}^2
+ \le\sum_i p_i \norm{v_i-y}^2
+ < \tfrac25 a\sum_i p_i\norm{x_i}^2 .
+\]
+This is again impossible.
+\end{proof}
+
+\subsection{One common quadratic part}
+Use the oriented lists in Lemma~\ref{lem:majority}. Their linear maps
+satisfy
+\begin{equation}\label{eq:all}
+ \norm{L_\sigma x-L_\tau z}^2\ge a\norm{x-z}^2
+ \quad\text{for all }x,z
+\end{equation}
+by keeping only the agreeing coordinates. In particular the inverse
+on the union of their ranges, with these orientations, is well defined
+and $1/w$-Lipschitz. We give the finite calculation producing a simultaneous
+extension at $y$. If there are no lists return zero. Otherwise put
+\begin{align}
+ M_\sigma(z)
+ &=\max_{x\in\R^m}\{a\norm{z-x}^2-\norm{L_\sigma x-y}^2\}\notag\\
+ &=a\norm z^2-\norm y^2+(t_\sigma-az)\T(G-aI)^{-1}(t_\sigma-az).
+ \label{eq:certificate}
+\end{align}
+The maximizer is $x_\sigma(z)=(G-aI)^{-1}(t_\sigma-az)$.
+Return the minimizer of $M(z)=\max_\sigma M_\sigma(z)$ modulo sign.
+The common positive quadratic part has matrix
+$Q=aI+a^2(G-aI)^{-1}$, so the minimizer exists and is unique.
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite}]
+At the minimizer $z$, zero belongs to the convex hull of the gradients
+$2a(z-x_\sigma(z))$ of the active quadratics, since a strictly separating
+direction would decrease the maximum. Write
+$z=\sum p_\sigma x_\sigma(z)$ with probabilities supported there, and
+abbreviate $x_\sigma=x_\sigma(z)$, $v_\sigma=L_\sigma x_\sigma$. Thus
+\begin{align*}
+ M(z)&=a\sum_\sigma p_\sigma\norm{z-x_\sigma}^2
+                  -\sum_\sigma p_\sigma\norm{v_\sigma-y}^2\\
+ &\le \tfrac12 \sum_{\sigma,\tau}p_\sigma p_\tau
+ \big(a\norm{x_\sigma-x_\tau}^2-\norm{v_\sigma-v_\tau}^2\big)\le0 .
+\end{align*}
+Here the first inequality is the variance identity and the second
+uses \eqref{eq:all}. Hence each retained list gives the bound
+$w\norm{z-x}\le\norm{L_\sigma x-y}$ on its entire linear space.
+For any true input satisfying \eqref{eq:strong}, the signs of $Ax$
+(with any convention at zero) pass \eqref{eq:keep}. Apply the result
+to $x$ or $-x$ according to the chosen orientation, and undo clipping
+using the error inequality. This proves \eqref{eq:strong}. Apply it
+with $w=\omega$ and use Proposition~\ref{prop:stability} for equality
+in \eqref{eq:minimax}.
+\end{proof}
+
+The proof gives a certificate for a proposed output even if it is
+obtained by a different method. Testing $M_\sigma(z)\le0$ for every
+retained orientation suffices. For a particular data vector one may
+also try a larger relative threshold $c$ in \eqref{eq:keep}, with
+$G-c^2a I$ positive definite. The same conclusion holds at this
+threshold whenever the majority test succeeds. Failure of the test is
+inconclusive about optimal recovery. It detects a limitation of the
+orientation rule.
+
+\subsection{Finite solution and exact arithmetic}
+Write $c_\sigma=G^{-1}t_\sigma$, $h_\sigma=M_\sigma(0)$, so
+\[
+ M_\sigma(z)=z\T Qz-2z\T Qc_\sigma+h_\sigma .
+\]
+At the minimum the convex hull of the active $c_\sigma$ contains
+$z$. Conversely, a convex combination of active centers equaling $z$
+certifies optimality by the gradient condition. One can discard affine
+dependencies from any such combination by varying the coefficients
+until one vanishes. There remain at most $m+1$ affinely independent
+centers. For each proposed support solve for a convex combination
+$z$ on which the corresponding quadratics are equal. Subtracting
+one quadratic from the others gives linear equations. In coordinates
+of the center differences the matrix is twice their Gram matrix for
+$Q$, invertible by affine independence. Check the coefficients and
+all remaining inequalities. This gives a finite algorithm.
+
+An alternative starts from one active list. When the current value
+is exceeded by another list, minimize over just the current support
+and that list by the preceding rule, keeping a new independent support.
+The value strictly increases, since the old support had a unique
+minimizer and that point violates the new inequality at the old value.
+There are only finitely many support values. Upon termination all lists
+satisfy the bound.
+
+Integer rows $X_i$ can represent $A_i=X_i/\sqrt{q_i}$ with
+$q_i=X_iX_i\T$. Supply the clipped datum as $y_i=b_i/\sqrt{q_i}$
+with rational $b_i$. With $W=\diag(1/q_i)$ the three inputs
+$G=X\T W X$, $t_\sigma=X\T W D_\sigma b$ and $\norm y^2=b\T W b$
+are rational. Thus for rational $0<a\le\omega^2$ the entire rule can be
+executed over the rationals, allowing $w=\sqrt a$. The premise on $a$
+can itself be tested by checking every $m$-row Gram matrix after
+subtracting $aI$, using positive semidefiniteness. The programs also
+allow strict certificates based on positive definiteness.
+
+
+\section{The exact worst error of amplitude least squares}\label{sec:ls}
+
+For this section a least-squares decoder clips negative data entries to
+zero and returns any global minimizer of $\norm{|Az|-y}$ for the clipped
+datum $y$. This coincides with ordinary amplitude least squares for
+nonnegative data. We distinguish its deterministic amplification from
+statistical estimation guarantees, for example those in \cite{HX}.
+
+\begin{theorem}\label{thm:ls}
+For every such decoder and every $\delta>0$,
+\begin{align}
+ \sup_{x,\ 0<\norm e<\delta\norm x}
+ \frac{d(\D(|Ax|+e),x)}{\norm e}
+ &=\sup_{x,\ e\ne0}\frac{d(\D(|Ax|+e),x)}{\norm e}
+ =K,\label{eq:LSexact}\\
+ K^2&=\max_{|B|=m}\lambda_{\max}
+ \left(4G_B^{-1}-3G^{-1}\right),\qquad G_B=A_B\T A_B .
+ \label{eq:K}
+\end{align}
+Here $A$ is any full-spark real frame with $2m-1$ rows, and $G=A\T A$.
+In particular
+\begin{equation}\label{eq:sandwich}
+ \frac{4-3/m}{\omega^2}\le K^2\le
+ \frac4{\omega^2}-\frac3{\norm A^2}.
+\end{equation}
+If $G=\lambda I$, then $K^2=4/\omega^2-3/\lambda$.
+\end{theorem}
+
+Thus the usual constant $2/\omega$ can always be improved strictly,
+but $\omega K$ tends to two uniformly over designs as $m\to\infty$.
+At small relative noise the decoder of Theorem~\ref{thm:finite} with
+$w=\omega$ attains a factor of one instead.
+
+\subsection{Upper bound}
+Let $P=AG^{-1}A\T$. Give the clipped datum the signs of $Ax$,
+choosing signs arbitrarily at zeros, and call the resulting vector $b$.
+Then $\norm{b-Ax}\le\norm e$. The least-squares problem is equivalent
+to minimizing $\norm{Az-Db}$ jointly over $z$ and diagonal sign
+matrices $D$, by taking the closer sign in each coordinate.
+In particular, up to reversing the answer, the chosen estimate is
+\[
+ \widehat x=G^{-1}A\T Db,\qquad
+ \norm{(I-P)Db}\le\norm{(I-P)b}.
+\]
+We may assume that $B$, the set of positive signs of $D$, has at least
+$m$ indices. Put $C=B^c$, $H=I-A_C G^{-1}A_C\T$,
+and $g=G^{-1}A\T b$. The matrix $H$ is positive definite, since no
+nonzero vector in the range of $A$ is supported on $C$. Averaging the
+two squared projection residuals cancels the cross term between $B,C$.
+Dropping the nonnegative term on $B$ gives
+\begin{align*}
+ \norm e^2&\ge(x-g)\T G(x-g)+\norm{(I-P)b}^2
+ \ge(x-g)\T G(x-g)+b_C\T H b_C,\\
+ x-\widehat x&=(x-g)+2G^{-1}A_C\T b_C .
+\end{align*}
+The squared norm of the latter expression as a map from this quadratic
+norm is the largest eigenvalue of
+\[
+ G^{-1}+4G^{-1}A_C\T H^{-1} A_C G^{-1}
+ =4G_B^{-1}-3G^{-1}.
+\]
+The identity follows by multiplying by $G_B=G-A_C\T A_C$.
+The same formula holds with the second term zero for empty $C$.
+Shrinking $B$ to $m$ elements can only increase the right side
+in semidefinite order. This proves the upper bound.
+
+\subsection{An exchange inequality}
+Fix a maximizing $m$-set $B$ in \eqref{eq:K} and a corresponding
+unit top eigenvector $u$. Write $C=B^c$ and
+\[
+ v=G_B^{-1}u,\quad z=G^{-1}u,\quad c=A_Bv=A_B^{-\mathsf T}u,
+ \quad Z=A_C A_B^{-1},\quad r=Zc=A_C v .
+\]
+In particular $4v-3z=K^2 u$. Number the columns of $Z$ according to
+the rows of $B$. All its entries are nonzero by full spark.
+
+\begin{lemma}\label{lem:exchange}
+Every entry of $c$ and $r$ is nonzero. For each $i\in C$, with $Z_i$
+the corresponding row of $Z$, the vector $Z_i/r_i$ has the coordinate
+signs of $c$ and
+\begin{equation}\label{eq:row}
+ \frac{1+\norm{Z_i}^2}{r_i^2}\le\frac{2}{\norm c^2}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+By testing the same $u$ in every basis, the coefficient vector $c$
+has maximum Euclidean length among all representations of $u$ in a
+row basis. Exchange $j\in B$ with $i\in C$. In the new basis the
+coefficient of $i$ is $h=c_j/Z_{ij}$, and the remaining coefficients
+are those of $c-hZ_i\T$ with the new zero at $j$ omitted. Hence
+\begin{equation}\label{eq:pivot}
+ 2h r_i\ge h^2(1+\norm{Z_i}^2).
+\end{equation}
+Using any nonzero $c_j$ shows $r_i\ne0$. If $c_j=0$, each exchange of
+$j$ gives equality in the length comparison, hence also equality in
+the Rayleigh bound in \eqref{eq:K} at $u$. The new set $B'$ then has
+$4G_{B'}^{-1}u-3z=K^2u$, so $G_{B'}^{-1}u=v$. Its coefficient at the
+new row must be both zero and $A_i v=r_i$, impossible.
+The sign assertion now follows from \eqref{eq:pivot}.
+Multiply \eqref{eq:pivot} by $Z_{ij}^2$ and sum over $j$ to obtain
+\eqref{eq:row}.
+\end{proof}
+
+\begin{lemma}\label{lem:mixed}
+If $D_C$ contains signs of both kinds on $C$, then
+\[
+ \min_s\{\norm s^2+\norm{Zs-D_C r}^2\}>\norm c^2 .
+\]
+\end{lemma}
+\begin{proof}
+Use two indices $i,j$ with signs $+,-$, respectively, and set
+$f=Zs-D_Cr$. Then
+\[
+ 2=(Z_i/r_i-Z_j/r_j)s-f_i/r_i+f_j/r_j.
+\]
+The squared norm of this linear functional on $(s,f)$ is
+\[
+ \frac{1+\norm{Z_i}^2}{r_i^2}+\frac{1+\norm{Z_j}^2}{r_j^2}
+ -2\langle Z_i/r_i,Z_j/r_j\rangle<\frac4{\norm c^2}
+\]
+by Lemma~\ref{lem:exchange}. Cauchy--Schwarz proves the assertion.
+\end{proof}
+
+\subsection{Attainment}
+Let $h$ be a large multiple of a fixed unit vector spanning
+$\ker A_C$. Every entry of $A_Bh$ is nonzero. Consider the datum
+$y$ with
+\[
+ y_B=|A_Bh|,\qquad y_C=2|r|.
+\]
+In the signed formulation of least squares, up to global reversal
+the signs on $B$ must yield $A_B h$ once $\norm h$ is sufficiently
+large. Indeed any other choice gives a leading vector outside the
+range of $A$, since a vector there supported on $B$ must be a multiple
+of $Ah$. Its residual tends to infinity and there are only finitely
+many choices. Keeping $A_B h$ and taking $2r$ on $C$ gives residual
+at most $2\norm c$ by testing $h+2v$.
+
+With signs fixed on $B$, a fit of the form $h+2A_B^{-1}s$ to signed
+data $2D_Cr$ on $C$ has squared residual
+$4(\norm s^2+\norm{Zs-D_Cr}^2)$. Lemma~\ref{lem:mixed} excludes every
+mixed choice. Consequently, up to sign the only answers are
+\[
+ h\pm 2G^{-1} A_C\T r=h\pm2(v-z) .
+\]
+Both give the same residual by symmetry. If the rule selects the
+minus sign, take the true signal $x=h+(2v-z)$. For the plus sign
+use $x=h-(2v-z)$. For large $\norm h$ the recovery distance is
+$\norm{4v-3z}=K^2$. The reverse triangle inequality gives
+\[
+ \norm{y-|Ax|}^2
+ \le \norm{A_B(2v-z)}^2+\norm{A_C z}^2
+ =4u\T v-3u\T z=K^2 .
+\]
+The upper bound already proved implies equality. The ratio of noise
+to signal norm tends to zero, proving \eqref{eq:LSexact} for any rule
+at ties. Finally \eqref{eq:sandwich} follows from \eqref{eq:vol} at
+$s=n$ and the definition of $\omega$. The scalar Gram formula is
+immediate from \eqref{eq:K}.
+
+\begin{remark}
+The proof gives a pruning rule for searching for a worst block.
+Every maximizer in \eqref{eq:K} has, after row and column sign changes,
+a strictly positive matrix $A_C A_B^{-1}$. The same holds for every
+block attaining $\omega$, by using the maximizing matrix $G_B^{-1}$
+alone in Lemma~\ref{lem:exchange}. This assertion concerns the signs
+of entries in one basis. It imposes no positivity hypothesis on
+the ordered maximal minors of $A$.
+\end{remark}
+
+\section{Choosing the design for a given decoder}\label{sec:metric}
+
+For fixed measurement subspace there is a direct correspondence
+between optimizing the sharp small-noise constant and optimizing
+clipped least squares under a sum constraint. This correspondence
+also gives a solution under the usual individual row constraints in
+dimension three.
+
+\subsection{A change of metric}
+Let $V$ be any full-spark $m$-plane in $\R^n$, meaning that every
+$m$-coordinate restriction is invertible on it. Use $n=2m-1$.
+Write $Q$ for an orthonormal basis matrix of $V$. Every frame with
+that range has the form $QH^{1/2}$ up to a right orthogonal factor,
+where $H$ is positive definite. Its squared Frobenius norm is
+$\operatorname{tr}H$. Write $p_i=(QQ\T)_{ii}$.
+
+\begin{theorem}\label{thm:trace}
+Under the total power bound $\operatorname{tr}H\le n$, let $\Omega(V)$
+be the largest $\omega$ and let $K(V)$ be the smallest $K$ in
+\eqref{eq:K} for frames of range $V$. Then
+\[
+ K(V)^2=\frac4{\Omega(V)^2}-\frac{3m}n .
+\]
+All optimizers use the whole power. Their metrics are in bijection by
+\begin{equation}\label{eq:metrics}
+ K(V)^2 H_{\rm LS}=4\,\Omega(V)^{-2}H_{\rm opt}-3I .
+\end{equation}
+If $V$ is invariant under a transitive group of signed permutations
+of the rows, the two optimum values are unchanged under the individual
+row bounds $R\le1$, where $R$ is the largest row norm.
+\end{theorem}
+
+\begin{proof}
+For every $m$-set $B$ put $T_B=(Q_B\T Q_B)^{-1}\succeq I$.
+The inequality $\omega\ge u>0$ is equivalent to $H\succeq u^2 T_B$
+for all $B$. By \eqref{eq:K}, $K\le v$ for $v>0$ is equivalent to
+$v^2H\succeq4 T_B-3I$ for all $B$. Write $L$ for the minimum trace
+of a symmetric matrix dominating all $T_B$. This positive minimum
+exists by compactness on bounded trace sublevels. The minimum trace
+of a matrix dominating all $4T_B-3I$ is $4L-3m$, by the affine
+bijection $Z\mapsto4Z-3I$ on the two feasible sets. Both sets
+consist of positive definite matrices. Scaling to trace $n$ gives
+$\Omega(V)^2=n/L$, $K(V)^2=(4L-3m)/n$ and the asserted correspondence.
+
+For the transitive case the group acts on $Q$ by orthogonal column
+transformations. Conjugation by these transformations permutes the
+constraints. Averaging a minimizing metric over the group therefore
+keeps it optimal. Its row Gram matrix $QHQ\T$ has constant diagonal
+of mean one, proving feasibility for the individual bounds.
+\end{proof}
+
+Thus the same identity holds between the extremal values over all
+subspaces under the total power bound, and over all cyclic subspaces
+under the individual bounds. In general \eqref{eq:metrics} subtracts
+$3p_i$ after taking the $i$th row quadratic form, so individual bounds
+need not be preserved by the change of metric. For example, consider
+the range $\{(s,t,s/2+t):s,t\in\R\}$ and the unit rows $a,b,a/2+b$
+where $\langle a,b\rangle=-1/4$. They give $\omega^2=1/8$, optimal
+under the row bounds on this range, since the difference of the last
+two rows divided by $\sqrt2$ has squared norm $\norm a^2/8$.
+The projection diagonal is $(8,5,5)/9$. Using $1/8$ in the total
+power transformation would give $(32H-3I)/30$, with squared row
+lengths $44/45,91/90,91/90$.
+
+\subsection{The two designs for five real measurements}
+
+Put $\phi=(1+\sqrt5)/2$. For $a,b>0$ with $a+2b=1$ write $F(a,b)$
+for the five unit rows
+\[
+ \left(\sqrt a,\sqrt{2b}\cos(2\pi j/5),\sqrt{2b}\sin(2\pi j/5)\right),
+ \qquad j=0,\ldots,4.
+\]
+
+\begin{theorem}\label{thm:five}
+Among all full-spark real $5\times3$ frames with maximum row length
+at most one, the optima are
+\[
+ \max\omega^2=\frac{5}{13+16\phi},\qquad
+ \min K^2=\frac{43+64\phi}{5}.
+\]
+The unique attaining designs, up to row permutations, row signs and
+orthogonal changes of coordinates, are respectively
+\[
+ F\left(\frac{5+6\phi}{13+16\phi},\frac{4+5\phi}{13+16\phi}\right),
+ \qquad
+ F\left(\frac{17+24\phi}{43+64\phi},\frac{13+20\phi}{43+64\phi}\right).
+\]
+The result also holds with the row bound replaced by $\norm A_F^2\le5$.
+\end{theorem}
+
+\begin{proof}
+We give the total power argument, including the comparison for the
+first optimum. Set $L=13+16\phi$ and $\lambda=5/L$.
+Use row signs and order so all ordered $3$-row determinants are
+positive. Indeed an orthonormal basis of the two-dimensional
+orthogonal complement of the column space has pairwise nonparallel
+rows by complementary minors. Choose signs and order giving increasing
+angles in $[0,\pi)$. The $3$-row determinants then have signs
+alternating by the parity of the sum of the row indices, up to one
+common factor, by complementary minors of the completed orthogonal
+matrix. Multiplying alternate rows by $-1$ and changing column
+orientation if necessary gives the desired form. Passing from an
+orthonormal basis to the original columns changes all maximal minors
+by a common factor.
+
+Let $p_{ij}$ be the absolute determinant after deleting rows $i,j$.
+Use cyclic indices and write $x_i=p_{i,i+2}$, $y_i=p_{i,i+1}$.
+The two-dimensional determinant relation for four successive sites gives
+\[
+ x_i x_{i+1}=y_i y_{i+2}+x_{i+3} y_{i+1}.
+\]
+Indeed the $p_{ij}$ are proportional to the ordered planar minors
+before alternating the signs. If $x,y$ denote the respective geometric
+means, the cyclic comparison by H\"older
+(cf.\ \cite{Er}) gives $x^2\ge y^2+xy$, hence $x/y\ge\phi$.
+
+Let $T$ denote cyclic row shift and $I=\{1,2,3\}$. Define the column
+vectors
+\[
+ d=\tfrac15(\phi^2,2-\phi,-1,2-\phi,\phi^2)\T,\qquad
+ v=\tfrac15(4+2\phi,-3-4\phi,4+2\phi)\T .
+\]
+The five shifts of $d$ satisfy
+$\sum_h T^{-h}d d\T T^h=P$, the orthogonal projection onto the column
+space of $F(a,b)$. Indeed $5d_j=1+2\cos(2\pi(j+1/2)/5)$.
+For $Y=T^h A$ put $c_h=Y_I^{-\mathsf T}Y\T d$.
+For either exterior row the coefficients expressing it in the three
+rows $I$ have signs $(+,-,+)$ by positivity. On averaging over the
+five shifts, their magnitudes for row zero are at least
+$(\phi,\phi,1)$ coordinatewise, and for row four at least
+$(1,\phi,\phi)$. To see this, the coefficients in magnitude are
+$p_{j,4}/p_{0,4}$ and $p_{0,j}/p_{0,4}$, respectively, in shifted
+indices. The geometric means are $x/y$ or one, and the arithmetic
+means are at least these. Thus in the sign directions $(+,-,+)$,
+the mean of $c_h$ dominates $v$ coordinatewise. We obtain
+\[
+ \lambda^{-1}=\norm v^2\le\tfrac15\sum_h\norm{c_h}^2
+ \le\frac{\operatorname{tr}(A\T P A)}{5\omega^2}
+ \le\omega^{-2}.
+\]
+
+For the first displayed design, the two off-diagonal row Gram entries
+at cyclic distances one and two are $u=(6+10\phi)/L$ and
+$z=-3\phi/L$. Up to row order the three-row Gramians have diagonal
+one, successive entries $u,u$ and corner entry $z$, or the same
+pattern with $u,z$ interchanged. Subtracting $\lambda I$ gives
+positive semidefiniteness in both cases. Indeed $1-\lambda$ exceeds
+both $u$ and $z$, and
+\[
+ (1-\lambda+z)(1-\lambda)=2u^2,\qquad
+ (1-\lambda+u)(1-\lambda)>2z^2
+\]
+by $\phi^2=\phi+1$. Use the subspaces symmetric and antisymmetric
+under interchanging the endpoints. This proves attainment.
+
+At equality $\ran A=\ran P$, every $c_h=v$ by strict convexity,
+and $Y_I Y_I\T v=\lambda v$ by equality in the least singular value
+test. Thus $(Y Y\T d)_I=\lambda v$. This determines $Y Y\T d$ since
+it belongs to $\ran P$ and that space is full spark. The shifts of
+$d$ span $\ran P$, and $AA\T$ vanishes on its orthogonal complement.
+Hence the Gram matrix is unique in this order. The first displayed
+design has positive ordered minors by the orientation of points on
+a circle, so it gives the prescribed Gram matrix.
+
+Theorem~\ref{thm:trace} gives the second optimum under total power,
+including uniqueness of the subspace and metric up to the indicated
+equivalences. In the real Fourier coordinates the first metric has
+entries $5a,5b,5b$. Substitution in \eqref{eq:metrics} gives exactly
+the second displayed design, which also has unit rows. Finally the
+two designs are inequivalent since their column Gram spectra differ.
+\end{proof}
+
+The example separates optimizing the minimax constant at small
+relative noise from optimizing the worst noise amplification of a
+particular decoder. Both statements allow the signal norm to be
+arbitrarily large.
+
+\section{Examples and checks}
+
+\begin{example}\label{ex:two}
+The factor two for nearest-image decoding cannot in general be replaced
+by one even for arbitrarily small relative noise. Take the unit directions
+of $(1,0),(1,2),(1,-2)$, so $\omega^2=2/5$. For $L\ge10$ take
+$x_\pm=(\pm1,L)$ and give the decoder the midpoint
+$y=(1,2L/\sqrt5,2L/\sqrt5)$ of their amplitude vectors. Both errors have
+norm $\omega$. The only estimate satisfying the sharp bound for both
+signals is $(0,L)$ modulo sign. Indeed the two balls of radius one
+about the displayed representatives touch there, and opposite lifts
+are more than two apart.
+
+For nonnegative data, least squares minimizes
+$\norm{Ax-D_\sigma y}^2$ over signals and signs. The last two signs
+must be opposite at an optimum. If equal, the first coordinate alone
+and the sum of the last two give cost at least
+$\min_s\{(s-1)^2+(2/5)(s-2L)^2\}>1$, allowing a global sign and
+using the more favorable relative sign. For opposite signs the fitted
+second coordinate is $L$ up to sign, and the first coordinate is
+$\pm5/7$, by minimizing $(s-1)^2+(2/5)s^2$. The residual squared is
+$2/7$. Either fit incurs error $12/7$ at one of the two inputs.
+\end{example}
+
+The companion programs use a reflected Gray ordering to test all sign
+lists up to reversal. The scalar in \eqref{eq:test} is a quadratic
+in signs. After clearing denominators its variable part is
+$F(\sigma)=\sum_{i<j}u_{ij}\sigma_i\sigma_j$ with integer coefficients.
+Keep $H_i=\sum_{j>i}u_{ij}\sigma_j$. Start with all signs positive
+and fix the last one. In the step with positive index $l$ flip bit
+$k$, the exponent of two in $l$, numbering bits from zero. The lower
+bits just before this flip are positive except for bit $k-1$ when
+$k>0$, by the binary reflected Gray formula. Thus the change in $F$
+is
+\[
+ -2\sigma_k\left(H_k+\sum_{i<k}u_{ik}
+                      -2\mathbf 1_{k>0}u_{k-1,k}\right)
+\]
+with the last term omitted at $k=0$. Only the $H_i$ with $i<k$ need
+updating. This takes $O(2^{n-1})$ integer operations after preprocessing
+for enumeration alone, since $\sum_l k<2^{n-1}$. The same traversal
+can compute the ordinary least-squares solution by using $G^{-1}$
+in place of $(G-c_m^2aI)^{-1}$. Verification uses a different enumeration
+and checks the claimed quadratic inequalities. The algorithm is
+intended for small instances.
+
+Table~\ref{tab:pairs} gives exact comparisons at deliberately ambiguous
+observations. Use the integer directions in the supplied records. For
+each array choose an $m$-set $B$, a rational vector $u$ and a rational
+$v\in\ker A_{B^c}$ with $\norm v\ge\norm u$ and
+$|(Av)_i|>|(Au)_i|$ on $B$. At $m>2$ a numerical right singular vector
+for a poorly conditioned block was rounded to eight decimal places to
+obtain $u$, and cofactors give $v$. Use inputs $v\pm u$ and the common
+midpoint datum with entries $|(Av)_i|$ on $B$ and $|(Au)_i|$ elsewhere.
+The noise norm for each input is $\norm{A_B u}$, so every decoder incurs
+error at least $\norm u$ on at least one of the two. In each row $w$ is a
+certified lower bound on $\omega$. Both inputs satisfy the strict
+hypothesis of \eqref{eq:strong}.
+
+\begin{table}[ht]
+\caption{Midpoint comparisons. The last two columns are the larger of
+the two values of $w\,d(\widehat x,x)/\norm e$, truncated down to six
+decimal places. The least-squares column uses one globally minimizing
+fit, as specified by the certificate.}\label{tab:pairs}
+\centering
+\begin{tabular}{rrrrcc}
+\toprule
+$m$ & blocks & sign classes & retained & common center & least squares\\
+\midrule
+2&3&4&2&1.000000&1.714285\\
+4&35&64&8&.999999&1.979311\\
+7&1716&4096&2&.999999&1.998425\\
+9&24310&65536&2&.999999&1.999885\\
+10&92378&262144&2&.999999&1.999998\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The five records in \texttt{certificates/recovery} include the frames,
+data, input pairs, estimates and supporting weights. The program
+\texttt{decoder/compare.py} uses \texttt{decoder/verify.py} to check the
+frame bound, sign tests, optimality conditions for the center,
+global least-squares solution and the comparison. Row Gram matrices
+are tested by integer elimination after diagonal congruence. A zero
+last pivot is permitted. A vanishing earlier pivot in a positive
+semidefinite prefix would force a nonzero combination of its rows
+orthogonal to every remaining row, by extending the prefix by any
+one row. The remaining rows span and the prefix is independent, so
+such equality cannot occur at a valid positive bound.
+The reported truncations use integer square roots. The table concerns chosen worst directions. Average performance
+requires a separate model for signal and noise.
+
+\subsection{Checking the least-squares constant}
+For $s>0$ the block in \eqref{eq:K} contributes a value strictly
+less than $s^2$ exactly when
+\begin{equation}\label{eq:amptest}
+ X_B(s^2 I+3G^{-1})X_B\T-4\diag(q_i:i\in B)\succ0
+\end{equation}
+in the integer convention of Section 2. This follows by congruence
+with $A_B$, then clearing the row denominators. If $G$ is positive
+definite but $A_B$ is singular, \eqref{eq:amptest} necessarily fails.
+A strict upper test on every block thus proves full spark as well.
+
+The program \texttt{decoder/amplify.py} bisects on a single witness
+and tests the upper endpoint on every block. A violation gives a
+new witness and strictly increases the lower endpoint on the chosen
+rational grid. The algorithm stops when the upper test passes, or
+rejects a singular restriction. For efficiency the code applies a
+positive diagonal congruence, floors the entries in integer units and
+subtracts the order of the matrix on the diagonal. The entry errors
+before subtraction have operator norm at most the order, so this
+gives a lower approximation in semidefinite order. The same operation
+after a positive Schur pivot preserves a sufficient test by the
+Schur complement criterion. If inconclusive the original block is
+tested exactly by fraction-free elimination.
+
+For example the supplied $19\times10$ integer directions in
+\texttt{certificates/amplification/m10.json} give
+\[
+ 1057.01165926\le K<1057.01165927 .
+\]
+The checker \texttt{decoder/check\_amplify.py} tests the lower witness
+directly in \eqref{eq:K}. It checks the upper endpoint either directly
+or by \eqref{eq:amptest} with integer Schur elimination and exact
+retries. This enclosure applies to the specified design alone.
+
+The bounds describe additive amplitude noise with error measured in
+Euclidean norm. They give no probability of the required event under
+a sensor model. Nor does \eqref{eq:minimax} assert the same risk for
+signals constrained to the unit sphere, or a global Lipschitz bound on
+the decoder between arbitrary noisy observations. At $n=2m-1$ the
+conditioning of the recovery guarantee is determined exactly by
+$\omega$. The possible exponential decay of its supremum over all
+unit-row designs remains a separate open question.
+
+\begin{thebibliography}{99}
+\bibitem{BW}
+R. Balan and Y. Wang, \emph{Invertibility and robustness of phaseless
+reconstruction}, Appl. Comput. Harmon. Anal. \textbf{38} (2015), 469--488,
+\href{https://doi.org/10.1016/j.acha.2014.07.003}{doi:10.1016/j.acha.2014.07.003}.
+\bibitem{BZ}
+R. Balan and D. Zou, \emph{On Lipschitz analysis and Lipschitz synthesis
+for the phase retrieval problem}, Linear Algebra Appl. \textbf{496} (2016),
+152--181, \href{https://doi.org/10.1016/j.laa.2015.12.029}{doi:10.1016/j.laa.2015.12.029}.
+\bibitem{DW}
+M. Derezi\'nski and M. K. Warmuth, \emph{Reverse iterative volume
+sampling for linear regression}, J. Mach. Learn. Res. \textbf{19}
+(2018), no.~23, 1--39,
+\href{https://jmlr.org/papers/v19/17-781.html}{article 17-781}.
+\bibitem{Er}
+L. Eriksson, \emph{The universal positive-Grassmannian Plucker conditioning
+theorem, trilogarithmic scaling, the Balan--Wang stability bound on
+$\mathrm{Gr}_{>0}(M,2M-1)$, and the super-exponential real-vs-positive chasm},
+preprint, 2026,
+\href{https://airr.science/papers/ARR-2026-6XZABKR3RX9MJBEQ/}{ARR-2026-6XZABKR3RX9MJBEQ}.
+\bibitem{Ha}
+C. E. H\"aggblom, \emph{Gaussian critical-threshold instability in real
+phase retrieval}, 2026, \href{https://arxiv.org/abs/2609.28198}{arXiv:2609.28198}.
+\bibitem{HX}
+M. Huang and Z. Xu, \emph{The estimation performance of nonlinear least
+squares for phase retrieval}, IEEE Trans. Inform. Theory \textbf{66}
+(2020), \href{https://doi.org/10.1109/TIT.2020.2983562}{doi:10.1109/TIT.2020.2983562}.
+\bibitem{K}
+M. Kirszbraun, \emph{\"Uber die zusammenziehende und Lipschitzsche
+Transformationen}, Fund. Math. \textbf{22} (1934), 77--108,
+\href{https://doi.org/10.4064/fm-22-1-77-108}{doi:10.4064/fm-22-1-77-108}.
+\end{thebibliography}
+\end{document}

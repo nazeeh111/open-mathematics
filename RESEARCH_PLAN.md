@@ -10,7 +10,7 @@ The listed result folders are defaults for new work. Existing folders containing
 
 ## Mathematics — nazeeh111/open-mathematics
 
-The index covers 41 numbered questions and seven unnumbered questions. [20 · Research engine](#m20) is a separate methods project. The [eight prior investigations](#prior-work) retain their original statements and research records.
+The index covers 41 numbered questions and eight unnumbered questions. [20 · Research engine](#m20) is a separate methods project. The [eight prior investigations](#prior-work) retain their original statements and research records.
 
 | ID | Research target | Default result folder |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ The index covers 41 numbered questions and seven unnumbered questions. [20 · Re
 | [41](#m41) | Length-333 Legendre pairs | — |
 | [42](#m42) | Ten Layers — optimal sorting depth on 18 inputs | — |
 
-Other unnumbered targets · [Antiferromagnetic biclique maximization for cubic graphs](#cubic-biclique) · [Irving–Leather power-of-two conjecture](#irving-leather-power-of-two) · [APN family and CCZ-equivalence to permutations](#apn-ccz) · [Ádám’s conjecture for tournaments](#adams-tournaments) · [Off-diagonal books sharing a triangle](#off-diagonal-books) · [TOPP 68 · Rolling-die cycles](#topp-68).
+Other unnumbered targets · [Balan–Wang stability for real phase retrieval](#balan-wang) · [Antiferromagnetic biclique maximization for cubic graphs](#cubic-biclique) · [Irving–Leather power-of-two conjecture](#irving-leather-power-of-two) · [APN family and CCZ-equivalence to permutations](#apn-ccz) · [Ádám’s conjecture for tournaments](#adams-tournaments) · [Off-diagonal books sharing a triangle](#off-diagonal-books) · [TOPP 68 · Rolling-die cycles](#topp-68).
 
 ## Prior work
 
@@ -920,6 +920,18 @@ The paper leaves IDs 0, 1, 2, 3, 4, 5, 7, 9 and 10 undecided. A [separate report
 **Bounds checked 11 December 2026.** [Ehlers and Müller, Theorem 1 and §5](https://arxiv.org/abs/1501.06946) establish $D(17)=10$. Fixing wire 18 to a maximum keeps it there, so its comparisons can be erased to give a 17-wire sorter of no greater depth. Hence $D(18)\ge10$. [Dobbelaere’s 78-comparator network](https://bertdobbelaere.github.io/sorting_networks.html#N18L78D11) achieves 11 layers. [Leaps in Bounds](https://leapsinbounds.org/constants/sorting-network-depth-18/) records the checked upper construction and the lower bound of 10. The remaining question is whether one parallel step can be saved, with no limit of 78 on the size.
 
 **Resolution.** A ten-layer witness must list all pairs, satisfy the layer rules and sort all $2^{18}=262{,}144$ binary inputs. The zero-one principle applies because thresholding commutes with every comparator and can expose any inverted output pair. To establish 11, an impossibility proof must exhaust every legal ten-layer network, justify each symmetry reduction and supply checkable exclusions, including certificates for any computational cases. Idle layers allow padding shorter networks.
+
+<a id="balan-wang"></a>
+
+## Balan–Wang stability for real phase retrieval
+
+For $m\ge2$ consider every full-spark real $(2m-1)\times m$ matrix with largest Euclidean row norm one. Let $\omega(A)$ be the least singular value minimized over all square row blocks. Does $\omega(A)\le C\beta^m$ hold with absolute $C>0$ and $0<\beta<1$?
+
+**Resolution criterion.** A universal proof must cover all deterministic measurement designs. A counterexample requires an unbounded sequence with $\log(1/\omega(A))=o(m)$. The Gaussian rate and bounds on specified sign classes do not decide the supremum.
+
+**Partial results, 24 December 2026.** The [study](problems/balan-wang/) proves an inverse-square upper bound, a necessary exponential base above 0.4784266948571 and an obstruction when a nonnegative subspace has dimension proportional to $m$. The optimum is determined in dimensions two through four. The [recovery analysis](problems/balan-wang/recovery.pdf) gives sharp small-noise guarantees and the worst amplification of clipped amplitude least squares. The separate fixed-surplus Conjecture 5.2 is disproved at three extra rows. [Verification](problems/balan-wang/verification.md) · [Unresolved step](problems/balan-wang/status.md)
+
+See [Balan and Wang, Conjecture 5.1](https://www.cscamm.umd.edu/publications/ACHA2015paper_CS-16-05.pdf#page=16) and [Randomstrasse101, Problem 20](https://randomstrasse101.math.ethz.ch/posts/StablePhaseRetrieval/).
 
 <a id="cubic-biclique"></a>
 

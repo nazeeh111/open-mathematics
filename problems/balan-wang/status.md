@@ -1,0 +1,53 @@
+# Research record and unresolved question
+
+Checked 24 December 2026. The new manuscripts are unrefereed. The full deterministic question remains open in this investigation.
+
+## Matching the statement
+
+For $m\ge2$ the conjecture concerns every real $(2m-1)\times m$ matrix $A$ of full spark. Write $R(A)=\max_i\|A_{i,:}\|_2$ and $\omega(A)=\min_{|B|=m}\sigma_{\min}(A_B)$. The requested estimate is $\omega(A)\le C R(A)\beta^m$ with absolute $C>0$ and $0<\beta<1$. Equivalently $\limsup\Omega_m^{1/m}<1$ for the best score at $R(A)=1$. Finitely many dimensions affect only the constant.
+
+* [Balan and Wang, published paper, Section 5](https://www.cscamm.umd.edu/publications/ACHA2015paper_CS-16-05.pdf#page=16) states this as Conjecture 5.1. Their general parameter minimizes over sets with a deficient complement. At critical full spark these are exactly the sets with at least $m$ rows, and adjoining rows increases the column Gram matrix in positive semidefinite order.
+* [Randomstrasse101](https://arxiv.org/abs/2603.29571) and the [ETH statement](https://randomstrasse101.math.ethz.ch/posts/StablePhaseRetrieval/) separate the universal question (20) from the Gaussian question (21). The deterministic quantifier is crucial.
+* [Google DeepMind Formal Conjectures issue 10116](https://github.com/google-deepmind/formal-conjectures/issues/10116) was open with zero comments. [Draft PR 10117](https://github.com/google-deepmind/formal-conjectures/pull/10117) at revision [4951d0d](https://github.com/lyw-ops/formal-conjectures/tree/4951d0d54ae6b7079bf02159e9e14642c70e56ef) proposed a variational Lean statement with an admitted main assertion. The [present Lean proofs](lean/) are independent and have a narrower target than Conjecture 5.1.
+* [TheoremDB P12881](https://www.theoremdb.org/statements/randomstrasse-20-exponential-instability-real-phase-retrieval/) and [Clopen OP-00037](https://clopen.solutions/OP-00037/) listed the problem as open. The [OpenTorus example](https://github.com/maximilianbehr/OpenTorus/tree/main/examples/balan-wang-stability) was also considered.
+* The repository search before these additions inspected 28 remote branch tips, including [main at cff15f3](https://github.com/nazeeh111/open-mathematics/tree/cff15f3f505dbed6491a223702c8d55bf7165325). The name and keyword pass over 7,485 distinct source and text blobs included alternate phrasing for robustness, erasures, square blocks and full spark. The hits concerned other problems. This check covered the named tips and text formats, without a claim of coverage of binary attachments, private or deleted history.
+
+No proof meeting the unrestricted statement was located in these checks. A search cannot exclude unpublished work or other formulations missed by indexing.
+
+## Which random results apply
+
+[Shmalo](https://arxiv.org/abs/2607.06249) gives the real Gaussian exponential rate. [Häggblom](https://arxiv.org/abs/2609.28198) sharpens the scale for an unscaled standard Gaussian matrix $G$ to $1/(\sqrt m\binom{2m-1}{m})$ within any diverging subexponential factors in probability. Since $R(G)/\sqrt m\to1$ in probability, the common normalization $G/R(G)$ has scale $1/(m\binom{2m-1}{m})$ with the same interpretation. Its $m$th root converges in probability to $1/4$.
+
+[Yang, Wen and Shmalo](https://arxiv.org/abs/2608.07410) study bounded-density subgaussian entries. [Wen, Häggblom and Yang](https://arxiv.org/abs/2611.06736) prove logarithmic laws for independent identically distributed centered variance-one subgaussian entries of bounded density, including extensions to additional rows. These statements have probabilistic hypotheses. Excluding determinant-zero sets proves generic injectivity in each fixed dimension but says nothing quantitative about the supremum. The explicit [elliptic arrays](elliptic.pdf) already rule out a universal exponential base of $1/4$.
+
+## Deterministic work and the remaining inequality
+
+For an $m$-set $B$ put $p_B=|\det A_B|$ and define the largest single exchange ratio
+
+$$
+ \kappa(A)=\max_{|J|=m-1,\ i,j\notin J,\ i\ne j}
+ \frac{p_{J\cup\{i\}}}{p_{J\cup\{j\}}}.
+$$
+
+These are absolute entries in coordinate transformations between row bases. Compare the height formulation in [Roth, Zhu, Yuan, Siegel and Jiang](https://arxiv.org/abs/2602.20366). A common change of column basis leaves $\kappa$ unchanged. Cramer's rule gives $\kappa(A)\le R(A)/\omega(A)$. If $Q=A(A^\top A)^{-1/2}$, then $R(Q)\le1$ and for every $B$,
+
+$$
+ \|Q_B^{-1}\|^2 = 1+\|Q_{B^c}Q_B^{-1}\|^2
+ \le 1+m(m-1)\kappa(A)^2.
+$$
+
+Rescale $Q$ to maximum row length one. Thus the full claim is **equivalent** to the existence of a constant $c>0$ with $\log\kappa(A)\ge cm$ for every such array and all sufficiently large $m$. Conversely a family with $\log\kappa=o(m)$ along any unbounded subsequence would disprove it. The [balancing estimate](designs.pdf) shows the same yes-or-no question can be restricted to unit norm tight frames. Its potential loss in the exponential base prevents inferring an optimal rate from the reduction.
+
+### Where the arguments stop
+
+1. **Geometry.** The [angular proof](paper.pdf) averages over all contractions by $m-2$ rows. For scalar column Gram matrix $\lambda I$, the ratio of the sums of squared volumes at ranks $m-2$ and $m-1$ equals $(m-1)/(2\lambda)$. The aggregate angular estimate then yields an inverse-square upper bound at criticality. Obtaining an exponential gain requires information beyond that volume ratio and the total length of each angular cycle.
+2. **Determinants.** A small maximal minor controls a product of singular values. It can be exponentially small with every singular value bounded away from zero. A path between two bases may require $m$ exchanges, losing a factor of $m$ in the logarithm. The [seven-row comparison](seven.pdf) treats each sign pattern by a system of local inequalities. No dimension-independent inference from those systems to a linear logarithmic exchange gap is known here.
+3. **Signs and spectrum.** The [positive comparison](positive.pdf) and [spectral transport](spectrum.pdf) use noncancellation of minors. The [concentration theorem](concentration.pdf) only needs a nonnegative subspace of proportional dimension, even after certain projections. Its Gaussian separation shows why finding such a subspace in every design cannot work. A subexponential family would have to avoid this structure after all contractions with both remaining rank and surplus proportional to $m$.
+4. **Constructions.** The [elliptic comparison](elliptic.pdf) optimizes the two-grid class with weights and shifts. The family-wide obstruction in [the spectral paper](spectrum.pdf) allows arbitrary nodes on these two circles. A real curve with a map of bounded degree to the projective line also has a large nonnegative subspace in its complete evaluation space. Moving to more general curves still requires control of all neighboring minors simultaneously, including any additional factors depending on the entire interpolation set.
+5. **Computation.** The cyclic certificates give two-sided bounds within that class. A free or tight example beating the entire class is a lower bound for $\Omega_m$. The experiments and the finite enumeration through rank four supply no limit theorem about the sequence of unrestricted optima.
+
+### Further sources and distinctions
+
+The two [harmonic and Paley–Seidel](https://airr.science/papers/ARR-2026-3FB6PCY6CV8NZ8EV/) and [positive Grassmannian](https://airr.science/papers/ARR-2026-6XZABKR3RX9MJBEQ/) manuscripts of L. Eriksson were checked for their hypotheses. The papers here use the cyclic comparison, give proofs of the needed estimates and distinguish a sign restriction from arbitrary real measurement design. See also [Shah and Urschel](https://arxiv.org/abs/2604.15135) on Fourier rates and [Karp](https://arxiv.org/abs/1503.05622) on sign variation.
+
+[Liu and Wang](https://doi.org/10.1142/S1793557116500753) studied the fixed-surplus question and related three extra rows to planar separation. [Liu](https://doi.org/10.7153/oam-2024-18-17) gives exact results at other counts. Combining the planar transfer with [Bhowmick and Gottwald](https://arxiv.org/abs/2612.09811) gives a stronger asymptotic lower bound at surplus three than the self-contained example. The negative conclusion concerns **Conjecture 5.2**. At $m>4$ and $n=m+3$ there are too few rows for injectivity in real phase retrieval.

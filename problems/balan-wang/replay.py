@@ -1,0 +1,141 @@
+"""Replay certificates from a clean problem checkout. Use --help for suites."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tomllib
+
+ROOT=Path(__file__).resolve().parent
+CERT=ROOT/'certificates'
+
+
+def check(condition,message):
+    if not condition:
+        raise ValueError(message)
+
+
+def files(pattern):
+    paths=sorted(CERT.glob(pattern))
+    check(bool(paths),pattern)
+    return [str(p.relative_to(ROOT)) for p in paths]
+
+
+def run(*args,cwd=ROOT):
+    print('+',*args,flush=True)
+    subprocess.run(args,cwd=cwd,check=True)
+
+
+def py(*args):
+    run(sys.executable,'-B','-O',*args)
+
+
+def tests():
+    for group in ('design','decoder'):
+        py('-m','unittest','discover','-s',group)
+
+
+def comparisons():
+    """Additional cross-record checks. Run after validating the individual inputs."""
+    def read(key):
+        return json.loads((CERT/key).read_text())
+    for m in (4,5,6,8,10):
+        c=read(f'cyclic/cyclic-{m}.json')
+        check(c['m']==m,'cyclic dimension')
+        name=f'm{m}-refined' if m in (5,8) else f'm{m}'
+        for group in ('frames','tight'):
+            x=read(f'{group}/{name}.json')
+            check(len(x['rows'])==2*m-1 and x['lo']*c['den']>c['hi']*x['den'],
+                  f'comparison failed in {group}/{m}')
+            print('verified comparison',m,group,x['lo'],'/',x['den'],'>',c['hi'],'/',c['den'])
+
+
+def quick():
+    py('design/two_extra.py','5','--digits','17')
+    a='certificates/frames/m4.json'
+    py('design/certify.py',a)
+    py('design/independent.py',a)
+    py('design/check_balance.py','certificates/tight/m4.json')
+    py('design/check_cyclic.py','certificates/cyclic/cyclic-4.json')
+    py('design/check_paley.py','certificates/paley/p5.json')
+    py('decoder/compare.py','certificates/recovery/pair-4.json')
+    py('decoder/check_amplify.py','--direct','certificates/amplification/m4.json')
+    py('elliptic/finite.py','certificates/elliptic/grid-4.json')
+    py('elliptic/check_tight.py','certificates/elliptic/tight-3.json')
+
+
+def rates():
+    py('elliptic/rate.py')
+    py('elliptic/split.py')
+
+
+def full(fast):
+    py('four/verify.py')
+    rates()
+    py('elliptic/finite.py',*files('elliptic/grid-*.json'))
+    py('elliptic/check_tight.py',*files('elliptic/tight-*.json'))
+    if fast:
+        py('design/accelerate.py',*files('frames/*.json'),*files('tight/*.json'))
+    else:
+        py('design/certify.py',*files('frames/*.json'))
+        py('design/check_balance.py',*files('tight/*.json'))
+    py('design/check_cyclic.py',*files('cyclic/*.json'))
+    comparisons()
+    py('design/check_paley.py',*files('paley/p*.json'))
+    py('decoder/compare.py',*files('recovery/pair-*.json'))
+
+
+def amplification():
+    for name in files('amplification/*.json'):
+        path=ROOT/name
+        record=json.loads(path.read_text())
+        original=json.loads((CERT/'frames'/path.name).read_text())
+        check(record['rows']==original['rows'],'directions do not match')
+    py('decoder/check_amplify.py',*files('amplification/*.json'))
+
+
+def lean():
+    base=ROOT/'lean'
+    rec=json.loads((base/'replay.json').read_text())
+    manifest=json.loads((base/'lake-manifest.json').read_text())
+    check({p['name']:p['rev'] for p in manifest['packages']}==rec['packages'],'manifest')
+    check(set(rec['sha256'])=={p.name for p in base.glob('*.lean')} |
+          {'lean-toolchain','lakefile.toml','lake-manifest.json'},'input set')
+    for name,h in rec['sha256'].items():
+        check(hashlib.sha256((base/name).read_bytes()).hexdigest()==h,f'digest {name}')
+    targets=tomllib.loads((base/'lakefile.toml').read_text())['lean_lib'][0]['roots']
+    check(targets==rec['targets'] and set(targets)=={p.stem for p in base.glob('*.lean')},'targets')
+    print(len(targets),'modules, build inputs and manifest match the reference')
+    run('lake','build',cwd=base)
+    reports=rec['reports']
+    for source in sorted(set(reports.values())):
+        p=subprocess.run(['lake','env','lean',source],cwd=base,stdout=subprocess.PIPE,
+                         stderr=subprocess.STDOUT,text=True)
+        print(p.stdout,end='',flush=True)
+        p.check_returncode()
+        check('sorryAx' not in p.stdout,'admission')
+        for name in (k for k,v in reports.items() if v==source):
+            pattern=re.escape("'"+name+"' depends on axioms: ["+', '.join(rec['axioms'])+']')
+            check(re.search(pattern,p.stdout),'axiom report '+name)
+    print(len(reports),'theorem reports match')
+
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('suite',nargs='?',default='quick',
+                   choices=['quick','tests','rates','full','paley','independent','amplification','lean'])
+    p.add_argument('--fast',action='store_true',help='full only, C++17 integer Schur acceleration')
+    a=p.parse_args()
+    if a.fast and a.suite!='full':
+        p.error('--fast applies only to full')
+    if a.suite=='full':
+        full(a.fast)
+    elif a.suite=='paley':
+        py('design/replay_paley.py','29','37','--keep','128')
+    elif a.suite=='independent':
+        py('design/independent.py',*files('frames/*.json'),*files('elliptic/grid-*.json'))
+    else:
+        {'quick':quick,'rates':rates,'tests':tests,'amplification':amplification,'lean':lean}[a.suite]()
+    print('Passed',a.suite,flush=True)

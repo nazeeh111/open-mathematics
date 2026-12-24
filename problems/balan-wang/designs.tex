@@ -1,0 +1,910 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,booktabs,microtype}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Certified frame design and small-noise risk in real phase retrieval},pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\smin}{\sigma_{\min}}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title[Certified frame design and small-noise risk]{Certified frame design and small-noise risk\\ in real phase retrieval}
+\author{Nazeeh Abdul-Hadi}
+\date{December 2026}
+\subjclass[2020]{Primary 42C15, 94A12. Secondary 15A18, 62F12, 65G20}
+\keywords{Phase retrieval, least singular value, cyclic frames, tight frames, noise, certificates}
+\begin{document}
+\begin{abstract}
+At the minimum real phase retrieval count we optimize the smallest
+singular value over all square row restrictions under a unit bound on
+the row norms. In dimensions $4,5,6,8,10$ we certify frames that improve
+on every frame with cyclically invariant column space, even when the
+new frames are required to be tight with unit rows. We give certificates
+for this comparison, for exact balancing near a rational matrix and
+for large finite examples from Paley conference matrices. For least
+squares with clipped additive Gaussian amplitude noise and uniformly
+distributed unit signals, we derive a small-noise expansion by localizing
+the possible sign errors. The quadratic and cubic coefficients are each
+minimized precisely by unit norm tight frames. Experiments with a global
+sign search separate typical errors from rare large errors. The finite
+designs give no resolution of the universal exponential conjecture.
+\end{abstract}
+\maketitle
+
+\section{The design problem}\label{sec:intro}
+Let $m\ge2$, $n=2m-1$, and let $A\in\R^{n\times m}$ have rows $a_i\T$ of
+norm at most one. For a row set $B$ write $A_B$ for the corresponding
+restriction. We study
+\[
+ \omega(A)=\min_{|B|=m}\smin(A_B).
+\]
+Full spark means $\omega(A)>0$. Increasing any row length along its
+direction can only increase each column Gram matrix in semidefinite order.
+Thus unit rows are sufficient when maximizing $\omega$. We call
+$A$ tight if $A\T A$ is scalar. For unit rows the scalar is $n/m$.
+The score also describes worst-case erasures in linear sensing. Related
+objectives involving condition numbers of the surviving subframes are
+studied in \cite{FJMP}.
+
+Let $d(x,y)=\min(\norm{x-y},\norm{x+y})$ with Euclidean norms.
+The exact lower Lipschitz constant of $x\mapsto|Ax|$ for this metric
+is $\omega(A)$ \cite{BW,Ha}. Indeed the squared output distance is
+\[
+ \min_B\left\{\norm{A_B(x-y)}^2+\norm{A_{B^c}(x+y)}^2\right\}
+\]
+by the real scalar identity for differences of magnitudes.
+At least one of $B,B^c$ has $m$ or more elements. Conversely take
+$x-y$ a unit least singular vector for a minimizing square block and
+$x+y$ a unit vector in the kernel of its complement. Then $d(x,y)=1$
+and the bound is attained. The upper Lipschitz constant is $\norm A$,
+the operator norm, as is seen by taking $y=0$.
+For $\omega(A)>0$, a global least-squares fit $\widehat x$ to $|Ax|+e$ satisfies
+\begin{equation}\label{eq:ls}
+ d(\widehat x,x)\le 2\norm e/\omega(A)
+\end{equation}
+by the triangle inequality. At the midpoint of the two extremal outputs
+every decoder makes error at least $1/2$ for one of the two signals,
+with noise of norm $\omega(A)/2$.
+
+Call a column space cyclic if invariant under a cyclic shift of the $n$
+coordinates. In all comparisons we allow an arbitrary signed permutation
+of the measurements before testing this property. No constraint on
+the choice of basis within the column space is imposed.
+Write $C_m$ for the supremum of $\omega$ in this class.
+
+\begin{theorem}\label{thm:design}
+For each $m=4,5,6,8,10$ there exists a real full-spark frame with unit rows
+and $A\T A=(n/m)I$ such that $\omega(A)>C_m$. The bounds of
+Table~\ref{tab:design} hold. For $m=10$ the factor is greater than $4.91$
+for the tight example and greater than $5.89$ without the tightness
+constraint.
+\end{theorem}
+
+\begin{table}[ht]
+\caption{Certified intervals, all under the same row bound. The last two
+columns give strict lower bounds for particular designs. A dash means
+no additional design is used in that column.}\label{tab:design}
+\centering
+\begin{tabular}{rcccc}
+\toprule
+$m$ & $C_m$ lower & $C_m$ upper & tight example & other example\\
+\midrule
+2&.7071066&.7071069&--&--\\
+3&.3585700&.3585703&--&--\\
+4&.1527022&.1527025&.161042030&.184524815\\
+5&.0592977&.0592980&.084695046&.093185928\\
+6&.0218795&.0218798&.055050123&.061306427\\
+7&.0540809&.0540812&.053289832&.054081001\\
+8&.0029099&.0029102&.013618366&.014365228\\
+9&.0135042&.0135045&--&.013504328\\
+10&.0003206&.0003209&.001578219&.001892125\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Sections~\ref{sec:construction}--\ref{sec:balance} give the construction
+and the finite certificate checks proving the theorem. The restricted
+optimum need not decrease with dimension. We use this fact by projecting
+designs down from favorable dimensions. Section~\ref{sec:paley} gives
+a separate exact calculation on conference frames, extending the
+examples in \cite{Er}. Sections~\ref{sec:risk}--\ref{sec:experiments}
+address a different question. How do the changes in the deterministic
+worst-case score affect reconstruction when both signal and noise are
+sampled at random?
+
+For independent standard Gaussian entries the $m$th root of the score
+converges to $1/4$ in probability \cite{Sh,Ha}, unchanged by rescaling
+by the maximum row norm, which is of order $\sqrt m$ in probability.
+There are wider entry laws with the same exponential rate \cite{WHY}.
+The examples here are finite-dimensional. They establish neither a
+universal exponential upper bound as in \cite[Conjecture 5.1]{BW} nor
+a family with subexponential loss along unbounded dimensions.
+
+\section{Construction and checking a frame}\label{sec:construction}
+
+\subsection{Projection and local search}
+Let $A$ have unit rows and be full spark. Pick a row $i$ and let the
+columns of $Q$ be an orthonormal basis of $a_i^\perp$. Delete $i$ and
+one further row $j$, replace the remaining rows by $a_k\T Q$, and
+normalize each to length one. If $m>2$ this gives a critical frame in
+dimension $m-1$ with score at least $\omega(A)$. In fact for any $m-1$
+retained indices $B$ and any $z$,
+\[
+ \norm{A_B Qz}=\norm{A_{B\cup\{i\}}Qz}\ge\omega(A)\norm z .
+\]
+The projected row norms are positive and at most one. For fixed $i$
+we compute the scores for all possible $j$ from just one list of
+singular values. In a transitive parent one choice of $i$ suffices.
+
+We then work with the pointwise minimum of the functions
+$f_B(A)=\smin(A_B)$. A smooth approximation is
+$-t\log\sum_B \exp(-f_B/t)$, whose error is at most $t\log\binom nm$.
+At a simple positive least singular value the derivative on the block
+is $uv\T$ for paired left and right singular vectors. The gradient of
+the approximation weights these derivatives by the normalized
+exponentials, followed by the chain rule for row normalization.
+We use a limited-memory quasi-Newton method with decreasing temperatures
+and a final sequential quadratic programming step maximizing $s$ subject
+to $f_B(A)\ge s$ on a growing set of blocks. In these smaller searches trial scores
+are recomputed over the full list before accepting a new best. For tight
+designs we impose unit row norms and the column Gram equalities, dropping
+one redundant diagonal equation, then balance the result as below.
+No claim of global optimality rests on a local solver or on the
+differentiability of a repeated singular value.
+
+The rank six and eight starting points come from ranks seven and nine
+in the cyclic search. The rank five example follows a further projection
+from the refined rank six frame. A row-normalized orthonormal-column
+Gaussian start also gives the rank four score in Table~\ref{tab:design}.
+The integer arrays supplied for ranks seven and nine round cyclic
+directions. Rounding need not preserve their symmetry.
+
+\subsection{Larger searches}
+For rank ten we start from integer directions approximating a frame on
+two equally spaced circles of an elliptic curve. The initial array
+is included, so no analytic estimate or reproduction of the starting
+construction is needed. We balance it and work first under the tightness
+constraint. A separate run releases this constraint after 55 tight
+iterations.
+
+At the current matrix $A$ we retain a list of nearly minimizing blocks.
+Write $s_j$ for their scores and $g_j$ for their gradients projected
+onto the tangent space to the normalization constraints. We solve
+approximately, with step parameter $\gamma>0$,
+\[
+ \max_D\left\{\min_j(s_j+\langle g_j,D\rangle)
+                      -\frac{\norm D_{\rm F}^2}{2\gamma}\right\}.
+\]
+The inner product is Frobenius. Replacing the minimum by the minimum
+over convex combinations gives the dual objective
+$\sum_j \alpha_j s_j+(\gamma/2)\norm{\sum_j\alpha_jg_j}_{\rm F}^2$
+on the probability simplex. Indeed at its minimum the positive weights
+are supported on the smallest partial derivatives, which equal the
+smallest linearized scores at $D=\gamma\sum_j\alpha_jg_j$. These
+weights and this $D$ therefore attain both bounds.
+We use an active set with slight diagonal regularization, normalize
+$A+D$, add newly violated blocks and recompute the step if necessary.
+To screen many blocks against a level $z$, we test principal submatrices
+of $AA\T-z^2 I$ by shared elimination, using singular value decompositions
+only on the returned candidates. Numerical screening can miss a block.
+The acceptance test for the reported bounds uses only integer data.
+
+\subsection{Integer directions}
+For a list of nonzero integer rows $x_i\T$ let $a_i=x_i/\norm{x_i}$.
+For a proposed lower bound $u/v$ on the score, positive with $v>0$,
+form
+\[
+ L=v^2XX\T-u^2\diag(\norm{x_i}^2).
+\]
+The lower bound is strict exactly when every $m$-row principal submatrix
+of $L$ is positive definite. This is a diagonal congruence. For an upper
+bound it suffices to exhibit one principal block failing positive
+definiteness at the upper endpoint.
+
+A depth-first traversal of increasing index sets shares all initial
+principal minors. For a current pivot $p$ the next array is
+$(pL_{ij}-L_{ik}L_{kj})/p_0$ on later indices, where $k$ is the pivot
+index and $p_0$ is the preceding pivot, initially one. The bordered
+minor identity makes this division exact. Each division and each
+positive pivot is checked, as is the number of leaves. A second
+implementation clears denominators in
+\[
+ v^2\sum_{i\in B} x_i x_i\T/\norm{x_i}^2-u^2 I_m
+\]
+and uses positive row rescalings to test leading determinant signs
+independently for each block. Both calculations give the last column
+of Table~\ref{tab:design}, with non-strict upper endpoints obtained
+by adding $10^{-9}$ to the displayed entries.
+
+\subsection{A one-sided integer acceleration}
+Let $L$ be any integer symmetric matrix for which we must check
+positivity of all principal blocks of order $m$. Require positive
+diagonals. Set $w_i=1+\lfloor\sqrt{L_{ii}}\rfloor$ and
+$D=\diag(1/w_i)$. Start with
+\[
+ H=\lfloor 2^{60}DLD\rfloor-n I
+\]
+where the floor is entrywise. This is a lower bound in semidefinite
+order on the scaled congruence, since a symmetric matrix of entrywise
+errors at most one has norm at most its order. For a positive pivot
+compute the Schur complement on later indices, floor entrywise and
+subtract the remaining order from the diagonal. For a leaf of order
+two test the leading entry and determinant. A positive test on the
+rounded child gives positivity on that restriction of the exact
+Schur complement, hence on the parent with its pivot restored. This
+proves the recursion by induction. Every undecided prefix sends all
+its completions to an exact rational test on the original matrix,
+or terminates the check without a certificate.
+
+Preprocessing, the witness test and any exact retries use arbitrary-precision
+integers or rationals. In the packed C++ recursion, stored entries have
+magnitude at most $2^{60}$. For the initial
+scaling an off-diagonal violating this bound already contradicts
+positive definiteness of the corresponding two-row restriction.
+If a reduction would violate the bound the prefix is undecided.
+For entries $a,b$ in the pivot column and positive pivot $p$,
+the update subtracts $\lceil ab/p\rceil$ and the diagonal allowance
+where appropriate. All products have magnitude at most $2^{120}$,
+so all intermediate operations, including determinant comparisons,
+fit in signed 128-bit arithmetic for the implementation limit $n\le40$.
+We count passing and retried leaves and require their total to be
+$\binom nm$. The upper witness is always tested over the rationals.
+
+\section{Primal and dual bounds for every cyclic column space}\label{sec:cyclic}
+
+Let $U$ be a shift-invariant column space of dimension $m$, and $G=AA\T$
+with range $U$. The squared score is the minimum over $m$-sets $B$ of
+$\lambda_{\min}(G_{B,B})$, a concave function of $G$. Averaging over the
+cyclic conjugates of $G$ therefore preserves or improves it. The average
+still has range $U$, since every conjugate is positive definite on $U$
+and vanishes on $U^\perp$. Its diagonal is constant and at most one, so
+a common rescaling makes the diagonal one. Every resulting Gram matrix
+can be factored over the reals with $m$ columns. Since the eigenvectors
+of cyclic shift are the discrete Fourier modes, with distinct eigenvalues,
+the candidates now have precisely the form
+\begin{equation}\label{eq:cyclic}
+ G_{ij}=\sum_{k\in F} w_k\cos(2\pi k(i-j)/n),
+ \qquad w_k>0,\qquad \sum_{k\in F}w_k=1 .
+\end{equation}
+The support $F$ contains $\lfloor m/2\rfloor$ distinct positive indices
+in $\{1,\ldots,(n-1)/2\}$ and also zero if $m$ is odd. Each positive
+frequency represents a sine-cosine pair. Multiplication by a unit
+modulo $n$, followed by replacing $k$ by the smaller of $\pm k$ modulo
+$n$, just permutes the row indices. This gives the finite support list
+used in the upper certificate.
+
+For a fixed support, a unit vector $y$ supported on at most $m$ indices
+gives a linear upper bound $y\T Gy$ on the squared score, by extending
+its support to an $m$-set. Hence for any list of such tests and probabilities
+$\alpha_j$,
+\begin{equation}\label{eq:dual}
+ \omega^2\le
+ \max_{k\in F}\sum_j\alpha_j
+ \sum_{a,b} y_{j,a}y_{j,b}\cos(2\pi k(a-b)/n).
+\end{equation}
+We alternate between the current weights and an eigenvector for a worst
+principal block, solving a linear program for the existing inequalities.
+The dual multipliers propose $\alpha_j$. Only the resulting inequality
+is used for verification. The supplied records give integer test vectors
+to be normalized and integer masses to be divided by their sum.
+For the lower bound one support and one set of rational weights suffice.
+
+For completeness, the trigonometric checks are also finite integer tests.
+For $n=2r+1$ the polynomial $1+2\sum_{j=1}^r T_j(t)$ in Chebyshev
+polynomials has the $r$ distinct roots $\cos(2\pi j/n)$, $1\le j\le r$,
+by the geometric sum. We verify $r$ disjoint, decreasing rational
+intervals of width $1/(10^{25}+1)$ by sign changes. This determines
+their labels. In \eqref{eq:dual} the sign of each scalar coefficient
+dictates which endpoint to use. For a lower test construct a symmetric
+Gram approximation using lower endpoints. Each entry errs by at most
+the interval width, so subtracting $m$ times this width from the
+diagonal suffices before testing the desired strict lower bound.
+Translation and reflection preserve principal spectra. The checker
+covers all $\binom{n-1}{m-1}$ sets containing zero by these actions.
+At $m=10$ there are 14 support classes to bound from above and 2494
+principal orbits to check for the lower example.
+
+\section{Certifying an exactly tight frame}\label{sec:balance}
+
+We use the logarithmic determinant formulation of radial isotropic
+position, reviewed in \cite{AKS}. Here the aim is to certify a small
+neighborhood in which exact balancing is possible and transfer the
+verified stability to that neighborhood.
+
+Let $X$ be an integer matrix of full column rank. Put
+\begin{align*}
+ E(z)&=\diag(e^{z_i/2}),& M(z)&=X\T E(z)^2X,\\
+ Y(z)&=\sqrt{n/m}\,E(z)X M(z)^{-1/2},&
+ F(z)&=\log\det M(z)-(m/n)\sum_i z_i .
+\end{align*}
+Set $P(z)=(m/n)Y(z)Y(z)\T$. The gradient is
+$(P_{ii}(z)-m/n)_i$ and the Hessian has entries
+$\delta_{ij}P_{ii}(z)-P_{ij}(z)^2$, by differentiation.
+Thus a stationary point gives exactly unit rows and tight columns.
+
+\begin{proposition}\label{prop:balance}
+Let $H=\one^\perp$ and $0<r<1/(2m)$. Suppose the Hessian at zero
+is bounded below by $\gamma I$ on $H$, with $\gamma>0$, and
+\[
+ \norm{\nabla F(0)} < r(1-2mr)\gamma .
+\]
+Then there is a unique zero of the gradient in $H$ and it has norm
+less than $r$. At this zero $z$,
+\[
+ (1-2r)\omega(Y(0))^2\le\omega(Y(z))^2
+          \le \omega(Y(0))^2/(1-2r).
+\]
+\end{proposition}
+\begin{proof}
+Cauchy--Binet gives a probability law on $m$-sets proportional to
+$\det(X_B)^2\exp(\sum_{i\in B}z_i)$. The Hessian is the covariance
+of the indicator vector of the set. On the ball of radius $r$ each
+probability is at least $e^{-2mr}$ times the corresponding probability
+at zero. Taking the minimum over constants of the mean squared deviation
+shows the same comparison for every variance. In particular the outward
+radial derivative on the boundary in $H$ is positive by integration from
+zero, since $e^{-2mr}\ge1-2mr$. A minimum on the closed ball is interior,
+and the gradient belongs to $H$. The variance argument at any finite
+radius gives strict convexity on $H$, proving uniqueness.
+Finally $e^{-r}M(0)\preceq M(z)\preceq e^r M(0)$. For each principal
+block of $P(z)$, inverse order and the two diagonal factors $E(z)$
+bound its least eigenvalue below by $e^{-2r}$ times and above by
+$e^{2r}$ times the one at zero. Taking the minimum proves the claim.
+\end{proof}
+
+For the tight examples we use $r=10^{-9}$ and $\gamma=1/128$
+for $m\le8$, with $\gamma=1/256$ for $m=10$.
+The checker forms $P(0)$ over the rationals and tests positive
+definiteness of
+\[
+ \nabla^2 F(0)-\gamma I+\one\one\T/n .
+\]
+The squared gradient test is rational. The two bounds for $Y(0)$ are
+checked on the rational Gram matrix $(n/m)P(0)$ with the adjustments
+from Proposition~\ref{prop:balance}. The tight examples in
+Table~\ref{tab:design} have upper bounds given by the displayed lower
+bounds plus $3\cdot10^{-9}$. The tested arrays, support lists, multipliers
+and primal weights are given in the accompanying certificates. Together
+with \eqref{eq:dual} these inequalities prove Theorem~\ref{thm:design}.
+
+\subsection{What a tight-frame reduction costs}
+The preceding parametrization also gives a reduction for the unrestricted
+conjecture. For a full-spark $A$ define
+\[
+ \kappa(A)=\max_{|J|=m-1,\ i,j\notin J,\ i\ne j}
+ \frac{|\det A_{J+i}|}{|\det A_{J+j}|}.
+\]
+Here $J+i=J\cup\{i\}$. These quotients are the absolute values of
+coefficients of one row in a basis of other rows. In particular
+$\kappa(A)\le1/\omega(A)$ under the row bound.
+
+\begin{proposition}\label{prop:tight-reduction}
+Every such $A$ has an exactly tight unit-row representative $Y$ obtained
+by positive row scalings and a common invertible column transformation
+such that
+\begin{equation}\label{eq:cost}
+ \omega(Y)\ge\frac{\sqrt{n/m}}{\sqrt{1+m(n-m)\kappa(A)^4}} .
+\end{equation}
+Consequently the existence of a universal exponential upper bound is
+equivalent to its existence just for unit norm tight frames.
+\end{proposition}
+\begin{proof}
+Use $X=A$ in $F$. On the unit sphere of $H$, the sum of the $m$ largest
+coordinates has a strictly positive minimum. Indeed the mean of the top
+$m$ is strictly larger than the overall mean for a nonconstant list.
+Full spark and Cauchy--Binet thus imply $F(z)\to\infty$ along $H$ as
+$\norm z\to\infty$. Minimize there and put $d_i=e^{z_i/2}$.
+The probability law in the proof above has equal one-point marginals.
+Canceling the sets containing both $i$ and $j$ gives
+\[
+ d_i^2\sum_{J} \det(A_{J+i})^2\prod_{l\in J}d_l^2
+ =
+ d_j^2\sum_{J} \det(A_{J+j})^2\prod_{l\in J}d_l^2 ,
+\]
+summing over $(m-1)$-sets avoiding $i,j$. Thus $d_i/d_j\le\kappa(A)$.
+The balanced $Y=Y(z)$ has $\kappa(Y)\le\kappa(A)^2$. For any basis $B$,
+\[
+ (n/m)\norm{Y_B^{-1}}^2=1+\norm{Y_{B^c}Y_B^{-1}}^2
+ \le1+m(n-m)\kappa(Y)^2 ,
+\]
+since each entry of the rectangular matrix is a signed determinant
+ratio. This proves \eqref{eq:cost}. If the upper bound $C\beta^m$
+holds for all such $Y$, then $\omega(A)^2\le
+\sqrt{1+m(n-m)}\, C\beta^m$ using $\omega(A)\le1$. Taking square roots
+and increasing the exponential base slightly absorbs the polynomial.
+The converse is immediate.
+\end{proof}
+The reduction concerns existence of some exponential base. It need
+not preserve the best base.
+
+\section{Projective orbits of conference frames}\label{sec:paley}
+
+Let $p\equiv1\bmod4$ be prime, $n=p$ and $m=(p+1)/2$. On
+$\F_p\cup\{\infty\}$ take the symmetric matrix $C$ with diagonal zero,
+$C_{\infty j}=C_{j\infty}=1$ for finite $j$ and
+$C_{ij}=\chi(i-j)$ for finite indices, with $\chi$ the quadratic character
+and $\chi(0)=0$. Then $C^2=pI$. Indeed $\sum_t\chi(t)=0$, and for distinct
+finite $i,j$ the sum of $\chi((t-i)(t-j))$ over $t$ equals $-1$ by
+the fractional linear substitution $(t-i)/(t-j)$. The real Gram matrix
+$I+C/\sqrt p$ has rank $m$ by the trace and has diagonal one.
+Delete index $\infty$ to get the Paley--Seidel example $A$ of
+\cite{Er}.
+
+\begin{lemma}\label{lem:paley}
+Writing $C_S=C_{S,S}$ for a principal half block,
+\[
+ \omega(A)^2=1-\frac1{\sqrt p}\max_{|S|=m}\norm{C_S}.
+\]
+The maximum can be taken over orbits under projective linear maps
+and complementation.
+\end{lemma}
+\begin{proof}
+For complementary half sets the two principal $C$-blocks have opposite
+spectra. Indeed write the full Gram matrix as $BB\T$, with $B\T B=2I$.
+The two square row blocks have column Gramians summing to $2I$, with
+the same individual spectra as their row Gramians.
+Use homogeneous representatives $(i,1)$ and $(1,0)$ for the projective
+points. The entries of $C$ are the characters of their pairwise
+determinants, since $\chi(-1)=1$. An invertible two by two matrix induces
+a permutation conjugating $C$ up to simultaneous row and column signs
+and the character of its determinant. This preserves the operator
+norms of the corresponding blocks. The determinant-one subgroup acts
+transitively on points, since a nonzero vector extends to a basis of
+determinant one. Thus any half set can be moved off $\infty$ by moving
+a point of its complement to $\infty$, preserving the signed spectrum.
+The least eigenvalue of the row Gram on the worst retained half set
+gives the formula.
+\end{proof}
+
+The following are finite arithmetic bounds. The first three rows
+provide checks against the examples in \cite{Er}.
+\begin{table}[ht]
+\caption{One-deletion Paley--Seidel frames. The bounds are strict on the
+left and non-strict on the right. Half sets include both complements.}
+\label{tab:paley}
+\centering
+\begin{tabular}{rrr r cc}
+\toprule
+$p$&$m$&half sets&orbits&lower&upper\\
+\midrule
+5&3&20&1&.3249196962&.3249196963\\
+13&7&3432&5&.0540693245&.0540693246\\
+17&9&48620&16&.0135043287&.0135043288\\
+29&15&155117520&3525&.000068443769&.000068443770\\
+37&19&35345263800&353303&.000004473894&.000004473895\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{A finite check of completeness}
+Encode a set by a bit mask, with $\infty$ at bit $p$.
+Each orbit has a unique least mask among images containing
+$\infty,0,1$. To test a representative, run over ordered triples of
+distinct points of either half and apply the unique projective map
+taking the triple to $(\infty,0,1)$, using that half as the input.
+This enumerates all group elements taking the given set to a flagged
+image. The least-mask test proves distinctness of the listed orbits
+when the representatives themselves are distinct. The number $h$ of
+images equal to the representative, counted with multiplicity, is the
+stabilizer order. Summing $2p(p^2-1)/h$ over the list must give
+$\binom{p+1}{m}$. This check is independent of the search for the masks. When the
+representative has no finite bit above 28, a map with a finite image
+above 28 cannot attain a smaller or equal flagged mask. Testing for
+preimages of these high indices first saves work without changing the
+minimum or the stabilizer count.
+
+\subsection{A finite check of the eigenvalues}
+For a rational lower endpoint $t$ it suffices to show that every
+$\norm{C_S}$ is strictly below a rational rounding down of
+$\sqrt p(1-t^2)$. For an upper endpoint use rounding up and
+one failure of strict comparison. The rounded arguments have denominator
+$10^{36}$, computed by integer square root. Given a threshold $r$, check
+that both polynomials
+$\det((r+x)I\pm C_S)$ have all coefficients strictly positive.
+This criterion is equivalent to $r>\norm{C_S}$, since all roots
+are real and positive coefficients exclude any nonnegative root.
+Characteristic polynomials are computed by the trace recurrence
+$B_0=I$, $c_j=-\tr(C_S B_{j-1})/j$, $B_j=C_SB_{j-1}+c_jI$,
+$1\le j\le m$. This follows by matching coefficients in the adjugate
+identity and taking the trace of the adjugate to obtain the derivative
+of the characteristic polynomial.
+
+There is also an efficient exact preliminary lower test. With
+$Y=C_{S,S^c}$ one has $YY\T=pI-C_S^2$. Thus if $Y$ is invertible,
+\[
+ 1-\norm{C_S}/\sqrt p
+ =\frac{\smin(Y)^2}{\sqrt p(\sqrt p+\norm{C_S})}
+ \ge \frac{1}{2p\norm{Y^{-1}}_{\mathrm F}^2}.
+\]
+Form an integer numerator $N$ for the inverse with denominator $b\ne0$
+and verify $YN=bI$. Rank the bounds $b^2/(2p\sum_{ij}N_{ij}^2)$ by
+integer arithmetic. It suffices to recompute characteristic polynomials
+for the 32 lowest bounds when the next bound exceeds the proposed
+squared lower endpoint. A singular cross block would itself imply score
+zero. The upper witness masks are $537050815$ for $p=29$ and
+$137459788159$ for $p=37$.
+The calculation covers all orbits and uses integer arithmetic for
+the spectral tests. In the accelerated implementation each stored
+elimination entry has magnitude below $2^{45}$. Products and their
+differences have magnitude below $2^{91}$. Even the sum of 361
+squares multiplied by $2p$ is below $2^{105}$, so signed 128-bit
+integers suffice. Comparing rational bounds by continued fractions
+avoids products of two such numerators or denominators.
+\section{Small-noise risk of amplitude least squares}\label{sec:risk}
+
+Let $A$ be fixed and full spark, $x$ uniform on the unit sphere in
+$\R^m$, and $g$ an independent standard Gaussian vector in $\R^n$.
+For $t>0$ observe
+\[
+ y=(|Ax|+t g)_+ ,
+ \qquad
+ R_A(t)=\E\,d(x,\widehat x)^2 ,
+\]
+where the positive part is componentwise and $\widehat x$ minimizes
+$\norm{|Az|-y}$ over all $z\in\R^m$. The decoder uses no sphere
+constraint. At a tie we choose the first sign list in a fixed ordering.
+For bounds on the amplitude least-squares estimator
+with Gaussian measurement matrices see \cite{HX}. The expansion below
+is for each fixed frame. Its error constants are
+not uniform over designs approaching a singular block.
+
+Write $S=A\T A$, $B=A^\dagger=S^{-1}A\T$,
+$P=AB$, $b_i=Be_i$, $h_i=P_{ii}$ and $r_i=\norm{a_i}$. We have
+$0<h_i<1$ because the rows are nonzero and the other rows span.
+Put
+\begin{align}
+ c_m&=\frac{\Gamma(m/2)}{\sqrt\pi\,\Gamma((m-1)/2)},\notag\\
+ L(h)&=\frac{2}{3\sqrt{2\pi}}\left[
+ -1+3\sqrt{\frac{h}{1-h}}+
+ 2\left(\frac{h}{1-h}\right)^{3/2}+\frac{2}{(1-h)^{3/2}}\right].
+ \label{eq:L}
+\end{align}
+
+\begin{theorem}\label{thm:risk}
+As $t\downarrow0$,
+\begin{equation}\label{eq:risk}
+ R_A(t)=t^2\tr(S^{-1})+
+ 2c_m t^3\sum_i\frac{\norm{b_i}^2}{r_i} L(h_i)+O_A(t^4).
+\end{equation}
+Each of the two displayed coefficients is minimized, among full-spark
+frames with row norms at most one, precisely by unit norm tight frames.
+More generally there is an asymptotic expansion to every finite order.
+At order $t^4$ only interactions between pairs of rows enter, and for
+unit norm tight frames the coefficient depends just on $m$ and the
+list of absolute pairwise inner products with multiplicities.
+\end{theorem}
+
+\subsection{Localizing sign errors}
+For nonnegative data $y$,
+\[
+ \min_z\norm{|Az|-y}^2=\min_{\epsilon\in\{\pm1\}^n}
+                 \norm{(I-P)\diag(\epsilon)y}^2.
+\]
+This follows by taking the pointwise minimum over signs, then performing
+linear least squares. The vector $B\diag(\epsilon)y$ for a minimizing
+sign list is an amplitude minimizer. Hence its signs on nonzero fitted
+and observed coordinates agree with the chosen signs.
+
+By symmetry of the noise, use independent standard Gaussian coordinates
+$g_i$ in the \emph{signed} convention, so that a sign-correct observation
+before clipping is $(Ax)_i+t g_i$. Given $x$, this just multiplies
+the original noise by the known true signs in the analysis.
+For $J\subseteq\{1,\ldots,n\}$, $|J|\le m-1$, and $u\in\R^J$,
+form a list $q$ as follows:
+\begin{itemize}
+\item Off $J$ use $q_i=g_i$.
+\item On $J$ use $q_i=z_i-u_i$, where $z_i$ is either sign times
+$(|u_i|+\sgn(u_i)g_i)_+$. Use a positive sign convention at $u_i=0$.
+\end{itemize}
+Choose these signs to minimize $\norm{(I-P)q}$ and write
+$D_J(u,g)=\norm{Bq}^2$. In particular $D_\varnothing=\norm{Bg}^2$.
+For fixed $u$, sign ties producing different lists have probability
+zero. Indeed on a fixed clipping pattern, changing a nonzero coordinate
+changes the coefficient of an off-$J$ Gaussian in the difference of
+the two squared residuals, conditional on $g_J$. The columns of
+$P_{J^c,J}=A_{J^c} S^{-1} A_J\T$ are independent by full spark.
+
+The true signs give residual at most $\norm g$. For any optimal list,
+$\norm{A_{J^c} Bq}\le2\norm g$ since $q_{J^c}=g_{J^c}$. Hence
+$\norm{Bq}\le2\norm g/\omega(A)$. Its possible $q_i$ satisfy
+$|q_i|\le(1+2/\omega(A))\norm g$ by comparing $q$ to $Pq$.
+Consequently, with $K=2+2/\omega(A)$, any $i\in J$ with
+$|u_i|>K\norm g$ must have $q_i=g_i$. Dropping this $i$ leaves
+the restricted solution unchanged almost surely.
+
+Define the inclusion-exclusion differences
+\[
+ D_J^\circ(u,g)=\sum_{U\subseteq J}(-1)^{|J|-|U|}D_U(u_U,g),
+ \qquad k_J(u)=\E_g D_J^\circ(u,g).
+\]
+The difference vanishes unless all $|u_i|\le K\norm g$ on $J$. In
+particular $|k_J(u)|\le C_A\exp(-c_A\norm u^2)$ for nonempty $J$,
+using the bound by a constant times $\norm g^2$ and a Gaussian tail.
+
+Conditioning on $x$ and taking the finite union over all fixed $J$
+excludes the above ties even for a data-dependent choice of $J$.
+For the full estimator suppose $t\norm g<\omega(A)/(K\sqrt m)$. The set $J$ of indices with $|(Ax)_i|\le Kt\norm g$ has
+at most $m-1$ members, since $\norm{A_U x}\ge\omega(A)$ on every
+$m$-set. By \eqref{eq:ls} and contraction of the positive part, orient
+the estimate within $2t\norm g/\omega(A)$ of $x$. All signs off $J$
+then agree with the true signs and there is no clipping there. Taking
+$u=A_Jx/t$ in the restricted problem gives exactly the squared error
+$t^2D_J(u,g)$. Indeed the signed fit has data $Ax+tq$, and the restricted
+minimum equals the unrestricted one since an optimal choice has the
+prescribed exterior signs. By inclusion-exclusion this equals the sum
+of $t^2D_U^\circ(A_U x/t,g)$ over \emph{all} $|U|\le m-1$, because terms
+with a large coordinate vanish. The exceptional event of larger
+$t\norm g$ contributes $O_A(\exp(-c_A/t^2))$ to this identity in
+expectation, using the same quadratic bounds for each error.
+
+\subsection{The expansion}
+For $1\le j=|J|\le m-1$ put $G_J=A_J A_J\T$ and
+$Q_J(u)=u\T G_J^{-1}u$. The first $j$ coordinates of a uniform unit
+vector have density
+\[
+ \frac{\Gamma(m/2)}{\pi^{j/2}\Gamma((m-j)/2)}
+ (1-\norm v^2)^{(m-j-2)/2}\quad(\norm v<1).
+\]
+This follows by normalizing a standard Gaussian, since the squared
+length of the first $j$ coordinates then has the beta law with parameters
+$j/2,(m-j)/2$ and direction uniform. The rows of $G_J^{-1/2}A_J$ are
+orthonormal. Changing variables, the contribution of the term for $J$ is
+\begin{equation}\label{eq:strata}
+ \frac{t^{j+2}\Gamma(m/2)}
+ {\pi^{j/2}\Gamma((m-j)/2)\sqrt{\det G_J}}
+ \int_{t^2 Q_J(u)<1} k_J(u)
+       (1-t^2 Q_J(u))^{(m-j-2)/2}\dd u .
+\end{equation}
+The empty set contributes $t^2\tr(S^{-1})$.
+On $t^2Q_J(u)\le1/2$ expand the power in its Taylor series to the
+desired finite order. The Gaussian tail bound controls all polynomial
+remainders and allows extension of coefficient integrals to all of
+$\R^J$. The remaining part of \eqref{eq:strata} is exponentially small
+even for exponent $-1/2$, since the rescaled density has finite integral.
+This proves the assertion on higher orders.
+
+Only $j=2$ contributes at order four. For a tight unit-row frame put
+$h=m/n$, so $B=h A\T$ and $P=hAA\T$. Writing $q=g+\delta$,
+the change to the squared residual from the choice $\delta=0$ is
+\[
+ 2\delta_J\T (g-Pg)_J+\delta_J\T(I-P_{J,J})\delta_J .
+\]
+The change to squared error is
+$h(2\delta_J\T(Pg)_J+\delta_J\T P_{J,J}\delta_J)$.
+The joint law of $g_J,(Pg)_J$ is determined by $P_{J,J}=hG_J$, by
+Gaussianity and $P^2=P$. This also applies to every sublist in the
+difference. Simultaneous reflection of one row, its Gaussian coordinate
+and its $u$ coordinate preserves the integrated value. For two rows
+the result depends only on the absolute inner product. If $m=2$ the
+pair sum is empty.
+
+\subsection{The one-row integral}
+Fix $i$ and write $h=h_i$, $b=b_i$, $u\ge0$, $g=g_i$ in this paragraph.
+Let $w=\sum_{j\ne i}b_j g_j$ and $\xi=a_i\T w$.
+Then $\xi$ is independent of $g$ with variance $h(1-h)$.
+Moreover $\Cov(b\T w,\xi)=\norm b^2(1-h)$, by $BP=B$.
+Minimizing the residual over the one sign amounts to taking
+\[
+ z=\sgn((1-h)u+\xi)(u+g)_+ .
+\]
+Indeed the exterior signed data predict $(1-h)u+\xi$ at that
+coordinate in the cross term of the projection objective. The
+squared error difference is
+$\norm{w+b(z-u)}^2-\norm{w+bg}^2$.
+Use $\E(b\T w\mid \xi)=\norm b^2\xi/h$ and put $c=\sqrt{(1-h)/h}$.
+Writing $\varphi,\Phi$ for the standard normal density and distribution
+function and $\overline\Phi=1-\Phi$, we obtain
+\begin{align}
+ \frac{k_{\{i\}}(u)}{\norm b^2}
+ &= (u^2-1)\overline\Phi(u)-u\varphi(u)\notag\\
+ &\quad+4\big(u\Phi(u)+\varphi(u)\big)
+               \big(u\overline\Phi(cu)+c\varphi(cu)\big).
+ \label{eq:one}
+\end{align}
+The first line is $\E[(u^2-g^2)\one_{\{g<-u\}}]$ from clipping.
+When the sign flips with $u+g>0$, the conditional expected increment
+relative to no flip is $4\norm b^2(u+g)(u-\xi/h)$, giving the second
+line by independence.
+
+Here are details of the integration. All integrals in the next display
+are on $(0,\infty)$. Set $a=\varphi(0)$,
+$J_0=\int\varphi(u)\varphi(cu)\dd u=a/(2\sqrt{1+c^2})$ and
+$J_2=\int u^2\varphi(u)\varphi(cu)\dd u=J_0/(1+c^2)$.
+Integration by parts gives
+\begin{align*}
+ \int u\varphi(u)\overline\Phi(cu)\dd u&=a/2-cJ_0,\\
+ \int u\Phi(u)\varphi(cu)\dd u&=(a/2+J_0)/c^2,\\
+ \int u^2\Phi(u)\overline\Phi(cu)\dd u
+ &=\tfrac13\left(\frac{a+2J_0}{c^3}+\frac{J_2}c
+             -a+c(J_2+2J_0)\right).
+\end{align*}
+For the last identity integrate $u^2$ first, then use
+$\varphi'(u)=-u\varphi(u)$ on the resulting cubic moments.
+The first line of \eqref{eq:one} integrates to $-4a/3$.
+Substitution yields $L(h)$ for the integral of the full right side.
+The function $k_{\{i\}}$ is even by sign symmetry, so \eqref{eq:strata}
+gives precisely \eqref{eq:risk}.
+
+\subsection{Minimizing the coefficients}
+Cauchy--Schwarz on the eigenvalues gives $\tr S^{-1}\ge m^2/n$ with
+equality exactly for unit norm tight frames, since $\tr S\le n$.
+Also $a_i\T b_i=h_i$, so
+$\norm{b_i}^2/r_i\ge h_i^2/r_i^3\ge h_i^2$.
+The function $h^2 L(h)$ is strictly convex on $(0,1)$. Indeed the
+constant part of the bracket in \eqref{eq:L} after expansion at zero
+is one, and the expansions of the other terms have positive coefficients,
+giving a sum of positive multiples of powers with exponents at least
+two after multiplication by $h^2$. Since $\sum h_i=m$, Jensen gives
+\[
+ \sum_i\frac{\norm{b_i}^2}{r_i}L(h_i)
+ \ge n(m/n)^2 L(m/n).
+\]
+Equality forces unit rows and $b_i=(m/n)a_i$ for every $i$, equivalent
+to tightness with unit rows because the rows span. Such full-spark
+frames exist, for example consecutive centered Fourier modes with
+equal weights, written as real sine and cosine pairs. This finishes
+the proof of Theorem~\ref{thm:risk}.
+
+\section{Numerical experiments}\label{sec:experiments}
+
+We report three comparisons. All designs used for reconstruction were
+selected by frame objectives, before the paired noise run. Singular
+values used for baselines and decoded errors here are floating-point
+calculations. The interval claims in Tables~\ref{tab:design}
+and~\ref{tab:paley} use separate integer checks.
+
+\subsection{Baselines}
+Table~\ref{tab:baselines} compares unit-row designs. The Vandermonde
+baseline uses monomials $1,x,\ldots,x^{m-1}$ on uniformly spaced points
+of $[-1,1]$ and normalizes the rows. The harmonic baseline uses
+$m$ consecutive Fourier modes centered at zero, with half-integer
+frequencies when $m$ is even. Conjugate pairs are written in a real
+basis and each row has norm one. For the spherical baseline, normalize
+each Gaussian row individually and report the median over seeds
+$0,\ldots,31$. The new designs in Table~\ref{tab:design} beat both
+these medians and the best scores of the 32 spherical draws for every
+reported dimension with a separate example.
+
+\begin{table}[ht]
+\caption{Numerical values of $\omega$ for reference designs. The last
+column uses the equal-weight Fourier support consisting of zero and
+the nonzero quadratic residues modulo $n$ for the indicated primes.}
+\label{tab:baselines}
+\centering
+\begin{tabular}{rcccc}
+\toprule
+$m$&Vandermonde&harmonic&spherical median&residues\\
+\midrule
+3&.1211&.3568&.04626&.3568\\
+4&.02211&.1481&.009410&--\\
+5&.003667&.05528&.001280&--\\
+6&.0005733&.01960&.0006040&--\\
+7&.00008620&.006759&.00007427&.05329\\
+8&.00001260&.002290&.00001610&--\\
+9&.000001803&.0007665&.000007241&.01315\\
+10&.0000002540&.0002543&.000001099&--\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Matched reconstruction}
+For unit signals set $t=\sigma/\sqrt m$ in Section~\ref{sec:risk}.
+The per-coordinate noise scale is $\sigma$ times the root mean square
+of the clean amplitude at a unit row, before clipping. We enumerate
+the $2^{n-1}$ sign lists modulo a common sign and maximize
+$\norm{P\diag(\epsilon)y}^2$. This uses the exact finite minimization
+formula, with numerical matrix operations. As checks, small batches
+are compared to direct residual minimization, noiseless reconstruction
+is tested and the bound \eqref{eq:ls} is checked on each trial.
+
+For the first experiment use 32 independent blocks of 256 signals.
+Within each block use the same signals and noise for every method.
+The Gaussian matrix $G$ is resampled independently in each block. Its
+variants are $G/\max_i\norm{G_{i,:}}$, rowwise normalization of $G$,
+and rowwise normalization of the thin orthonormal factor of $G$.
+The last operation need not preserve tightness. For example at $m=6$,
+the pooled root mean square errors at $\sigma=.05$ are respectively
+$.11276$, $.06393$ and $.05262$. The harmonic and rank six designs
+give $.04668$ and $.04042$. At $\sigma=.01$ the latter two give
+$.007470$ and $.007535$, so the ordering can reverse. The common
+Gaussian scaling uses less total measurement energy than unit rows.
+The spherical baseline controls for this difference.
+
+The second experiment uses 64 new independent blocks of 512 signals
+at $\sigma=.05$, matched across the three fixed designs within each
+dimension. The generator uses the seed tuple $(487301,m,j)$ for
+$0\le j<64$. We call the last column of Table~\ref{tab:design}
+the free design and the preceding column the balanced design.
+
+\begin{table}[ht]
+\caption{Synthetic reconstruction, 32768 signals per dimension. Each
+triple lists harmonic, free and balanced designs in that order.
+Large errors mean $d(x,\widehat x)>.2$.}\label{tab:noise}
+\centering
+\begin{tabular}{rccc}
+\toprule
+$m$&RMS error&median error&large errors\\
+\midrule
+4&.04160, .04140, .04077&.03514, .03551, .03529&27, 17, 15\\
+5&.04374, .04102, .04050&.03568, .03612, .03570&40, 9, 19\\
+6&.04732, .04190, .03945&.03568, .03584, .03563&48, 11, 8\\
+7&.05308, .03977, .03901&.03587, .03637, .03586&83, 1, 2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In dimension seven the main change is in the tail. The empirical
+$99.9$th percentile is $.670$ for the harmonic frame and $.115$
+for the balanced frame. For the latter minus the former, the paired
+mean squared error difference is $-.001296$ with estimated standard
+error $.000220$. The standard error is the sample standard deviation
+of the 64 paired block differences divided by eight. In dimension
+four the difference is only $-.0000680$ with standard error $.0000341$.
+The rare events have large sampling variability. Neither the tables
+nor the small-noise expansion imply a uniform risk ordering at positive
+noise. In particular, the median need not improve when $\omega$ increases.
+These tests concern clipped amplitude measurements in a simulated
+Gaussian model. They give no hardware, intensity-noise or runtime
+guarantee for physical sensing systems.
+
+\subsection{Reproduction}
+The companion files include integer directions, cyclic upper and lower
+certificates, integer matrices specifying exact balanced frames and
+projective orbit data. The search, the certificate checks and the
+experiments are separate programs. The tables with certified intervals can be checked without the numerical optimization paths.
+The exhaustive checks and the reference decoder have combinatorial
+costs. The experiments are intended for small dimensions.
+
+\begin{thebibliography}{99}
+\bibitem{AKS}
+S. Artstein-Avidan, H. Kaplan and M. Sharir,
+\emph{On radial isotropic position: theory and algorithms},
+\href{https://arxiv.org/abs/2005.04918}{arXiv:2005.04918}.
+\bibitem{BW}
+R. Balan and Y. Wang, \emph{Invertibility and robustness of phaseless
+reconstruction}, Appl. Comput. Harmon. Anal. \textbf{38} (2015), 469--488,
+\href{https://doi.org/10.1016/j.acha.2014.07.003}{doi:10.1016/j.acha.2014.07.003}.
+\bibitem{Er}
+L. Eriksson, \emph{Exact entropic stability exponents, Catalan--Clausen
+circular rearrangement, Paley--Seidel equiangular frame separation, and
+Grassmannian Plucker--Ptolemy obstructions for real phase retrieval},
+preprint, 2026,
+\href{https://airr.science/papers/ARR-2026-3FB6PCY6CV8NZ8EV/}{ARR-2026-3FB6PCY6CV8NZ8EV}.
+\bibitem{FJMP}
+M. Fickus, J. Jasper, D. G. Mixon and J. Peterson,
+\emph{Group-theoretic constructions of erasure-robust frames},
+\href{https://arxiv.org/abs/1210.0139}{arXiv:1210.0139}.
+\bibitem{Ha}
+C. E. H\"aggblom, \emph{Gaussian critical-threshold instability in real
+phase retrieval}, 2026, \href{https://arxiv.org/abs/2609.28198}{arXiv:2609.28198}.
+\bibitem{HX}
+M. Huang and Z. Xu, \emph{The estimation performance of nonlinear least
+squares for phase retrieval}, IEEE Trans. Inform. Theory \textbf{66}
+(2020), \href{https://doi.org/10.1109/TIT.2020.2983562}{doi:10.1109/TIT.2020.2983562}.
+\bibitem{Sh}
+Y. Shmalo, \emph{Extreme least singular values of Gaussian row submatrices
+and a phase retrieval stability problem}, Bull. Aust. Math. Soc. (2026),
+\href{https://doi.org/10.1017/S0004972726101713}{doi:10.1017/S0004972726101713}.
+\bibitem{WHY}
+S. Wen, C. E. H\"aggblom and X. Yang, \emph{Universality of smallest singular
+values of random row submatrices and phase retrieval problems}, 2026,
+\href{https://arxiv.org/abs/2611.06736}{arXiv:2611.06736}.
+\end{thebibliography}
+\end{document}

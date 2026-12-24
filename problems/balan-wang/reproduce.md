@@ -1,0 +1,79 @@
+# Reproduction guide
+
+Run commands from the directory containing this file. Use a checkout with the complete certificate tree. Only the searches and simulations require NumPy and SciPy. The integer and interval verifiers use Python 3.11 or later and the standard library, with an optional C++17 accelerator. The compressed Paley replay at 37 uses C++17. There is no external optimization service or model to call.
+
+## Start with a small replay
+
+```sh
+python3 -B -O replay.py quick
+python3 -B -O replay.py rates
+python3 -B -O four/verify.py
+```
+
+The first command tests examples from each family, including the two implementations on all 35 bases in dimension four. The second checks the two limiting rates with outward rounding and rational inequalities over the full parameter ranges. The third verifies the global seven-measurement optimum by regenerating the normalized signs and checking each polynomial root and comparison. Expect the unique winning orbit to be class 6.
+
+## Certificate suites
+
+| Command after `python3 -B -O` | What is recomputed |
+| --- | --- |
+| `replay.py full` | All 11 sign classes, both asymptotic certificates, analytic examples, all direction and balanced examples, all cyclic brackets, comparisons, the small Paley records through 29 and all five decoder pairs. |
+| `replay.py full --fast` | Same claims, with one-sided integer Schur elimination and rational retries in place of the fraction-free recursion for the direction and balanced examples. |
+| `replay.py independent` | All direction records, including those underlying the equal elliptic grids, using a separate column-side integer calculation. This can take hours. |
+| `replay.py amplification` | Checks all seven worst-case least-squares intervals and their input directions with C++17 acceleration. The single-record `--direct` alternative in [the decoder guide](decoder/) needs only the standard library. |
+| `replay.py paley` | Compiles the two integer checkers, verifies the orbit data and replays the screen and final characteristic polynomial tests at 29 and 37 with 128 candidates for refinement. |
+| `replay.py tests` | Design and decoder regression suites. Numerical and compiler tests are skipped if the corresponding dependencies are absent. |
+| `replay.py lean` | Checks the [Lean input hashes](lean/replay.json), builds the pinned package and compares the printed axiom lists with the record. See [Lean instructions](lean/) for initial cache setup. |
+
+Separate invocations permit targeted checks. For example, the largest analytic tight record has 352,716 square blocks. The independent decoder check in dimension ten visits 262,144 sign classes after testing 92,378 square blocks.
+
+```sh
+python3 -B -O elliptic/check_tight.py certificates/elliptic/tight-11.json
+python3 -B -O design/accelerate.py --sanitize certificates/frames/m10.json certificates/tight/m10.json
+python3 -B -O design/check_cyclic.py certificates/cyclic/cyclic-10.json
+python3 -B -O decoder/compare.py certificates/recovery/pair-10.json
+```
+
+The C++ programs use signed 128-bit integers. The sanitizer flag requires a supporting compiler. Use a fresh working directory for initial scans. Treat saved state as private local working data. An independent validation starts from the supplied certificates and checkers, without trusting a cache from a search.
+
+## Search and numerical experiments
+
+The reference numerical environment was Python 3.12.16 with [pinned packages](requirements.txt). In a shell supporting POSIX environment variables one can use
+
+```sh
+python3.12 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install -r requirements.txt
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+python3 -B -O replay.py tests
+python3 -B design/search.py 4 --kind tight --dir .runs/start
+python3 -B design/export.py .runs/start/m4-tight-0.json .runs/candidate.json
+python3 -B -O design/independent.py .runs/candidate.json
+```
+
+Continue with the detailed guides.
+
+* [Design](design/) covers the changing active set, optimization after contracting a row, exact tightening, support and weight optimization, Paley orbits, reference baselines and synthetic amplitude experiments. The defaults in `bench.py`, `multistart.py`, `experiment.py`, `ensemble.py`, `summary.py` and `paired.py` specify the CSV protocols. Results and seeds are stored separately from proofs. Numerical trajectories can vary between platforms.
+* [Seven measurements](four/) separates numerical discovery from the proof of global optimality. The displayed approximate rows alone do not identify the optimizer.
+* [Elliptic grids](elliptic/) documents generation, equal and unequal counts, rigorous tails, exact balancing and analytic versus rounded frames. Exponentially ill-conditioned numerical outputs can lose rank at finite precision.
+* [Recovery](decoder/) gives the rational observation format, a worked example, the center and least-squares solvers, and the independent verifier for their outputs.
+
+For the fixed-surplus construction, the strip-width check uses integer coordinates. The orthogonal complement and the Fourier generators print approximate matrices as CSV.
+
+```sh
+python3 -B design/strip.py 5 --check
+python3 -B design/strip.py 4 --complement
+python3 -B design/spectral.py 13 7 gaussian
+python3 -B design/spectral.py 5 3 two
+python3 -B -O design/two_extra.py 5 --digits 17
+```
+
+## Manuscripts
+
+Each article has a standalone LaTeX file with an inline bibliography, PDF and source archive. The archive has one top-level TeX file. Run article-specific computational commands from `anc/` when that directory is present. The aggregate suites above run from the repository folder.
+
+```sh
+python3 -B build.py
+python3 -B build.py --keep .runs/rebuilt paper seven recovery
+```
+
+The first command compares all archive members against the checked-out sources, then compiles the extracted versions three times in temporary folders with shell escape disabled. It rejects missing or extra members, TeX errors, warnings and box defects. Use a fresh directory with `--keep` to inspect the output of any selection. The builder uses pdfLaTeX and the packages listed at the top of [build.py](build.py). For a byte comparison in the same TeX environment use `--match`. Different font and TeX versions can change the bytes. The explicit `--write` option replaces the named PDFs and source archives. The usual check leaves the tracked files unchanged.
