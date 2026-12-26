@@ -96,12 +96,25 @@ the two words. Take the differences of the first and second bits
 from the third in each triple, with bits equal to one on the
 negative signs. This gives 37 columns of height 12. In every
 alignment the differences from any fixed column have rank **at
-least three over the rationals and over each prime field of
-characteristic at least five**. No multiplier is assumed. The
-result leaves open higher-dimensional alphabets and gives no
-corresponding modular bound at two or three.
+least four over the rationals**, and **at least three over every
+prime field of characteristic at least five**. No multiplier is
+assumed. The statements give no corresponding modular bound at
+two or three.
 
-The [proof](span/paper.tex) reduces the planar case to a triangle
+The [rational bound](rank/paper.pdf) uses a projective coincidence
+test at 167. Two enumerations of the three-column frames agree on
+the remaining 9,551 records. They lead to tests of reflections,
+support sets, binary masks and integral signs. All 1,493 mask
+triples at the last binary step fail to lift modulo four. For the
+additional case with linear rank four and affine dimension three,
+two enumerations of 353,193,844 ordered assignments leave eight
+frames after the count equations. The final contradictions use
+the lag equations.
+
+[Projective orbits article](rank/paper.pdf) · [TeX](rank/paper.tex) ·
+[Source bundle](rank/arxiv.tar.gz) · [Reproduction](rank/anc/README.md)
+
+The [earlier proof for the bound of three](span/paper.tex) reduces the planar case to a triangle
 with multiplicities 9, 10 and 18. One nonzero shift between the
 first two labels supplies the contradiction. The [Lean
 proof](lean/Span.lean) derives the distance identity and rules
@@ -384,7 +397,7 @@ the shorter alignment test using 1,331 rotations and integer
 autocorrelation inequalities. Another review reconstructed all 2,048 counts
 for the last disagreement action using a finite field of size 512 and
 supplied the independent sign test on two intervals. These checks
-are internal to the project. The five companion articles were developed
+are internal to the project. The companion articles were developed
 in the same investigation. The short-vector review contributed the
 length-21 examples showing why both additional conditions are needed
 and the independent check at lengths 9, 13 and 21. The review of the individual binary
@@ -411,6 +424,9 @@ balanced lifts that averaging alone misses. The independent
 The cross-correlation reviewer independently reproduced both
 counts in the norm calculation, derived the quadratic lift at
 427,423 and suggested the example that tests the cutoff at 97.
+The linear rank review independently reconstructed the support and
+frame counts in the named cases. It also led to a rejection test
+for two simultaneously empty binary transcripts.
 The [references and acknowledgments](paper/references.tex) distinguish
 prior mathematical results and searches, including the contributors to
 the original multiplier exclusions.

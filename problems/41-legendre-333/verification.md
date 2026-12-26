@@ -934,3 +934,38 @@ by direct cyclic products, extends tables one coordinate at a time,
 recovers the central column by subtraction and checks integer lags
 without the first program's finite-field character test. No sign lift
 to 333 is inferred from these controls.
+
+## One sign word from circle and line colorings
+
+The [first-word generator](code/circle_trace.py) allows a separate
+coloring of a line or a circle in the two trace coordinates for each
+residue modulo three. The three positions outside the nontrivial
+Frobenius orbits have free signs. A case already covered by the
+all-line search is omitted. Only the first word has this restriction.
+The two independent searches cover 335,919,404,424 further first
+words in normalized cases. They agree on the 29,118 candidates.
+
+The [arithmetic certificate](evidence/circle-cases.json) stores the
+candidate masks, normalized scalar partners, factorizations,
+obstructions and primality certificates. The [verification
+program](code/circle_lifts.py) checks these data and constructs the
+remaining 3,876 tests. Its first command checks the input digests
+and sizes. The second checks the arithmetic. The third regenerates
+the first-word lists and runs both partner programs as well.
+
+```sh
+python3 -B code/circle_trace.py
+python3 -B code/circle_lifts.py
+python3 -B code/circle_lifts.py --replay /path/to/new/local/cache
+```
+
+Use the same cache to resume. In the complete test, 6,469 first
+words fail a sign or valuation test at conductor 111 and 20,468 have
+no allowed margin at 37. For the other 2,181 the ideal tests force
+an order-three action on the partner at 111. Of these tests, 1,120
+use the ideal exponents alone. The additional tests in
+[circle_ideals.py](code/circle_ideals.py) account for 997, 61 and
+3 more. The two length-111 enumerations agree through the 4,237,439
+assignments satisfying the row sums. None gives a partner. These
+counts concern the indicated family of actual first words. They
+do not cover all possible choices of the first word.
