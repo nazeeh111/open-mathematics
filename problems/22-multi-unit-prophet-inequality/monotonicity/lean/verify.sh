@@ -88,6 +88,10 @@ python3 -I -B make_margins.py check
 python3 -I -B verify_margins.py --sources
 python3 -I -B ../../cutoff-transitions/anc/encode.py Prophet58
 python3 -I -B ../../cutoff-transitions/audit/negative.py | cmp - ../../cutoff-transitions/verified/negative.txt
+python3 -I -B ../../rescaling/anc/encode.py Prophet58
+python3 -I -B ../../rescaling/anc/check.py --library . | cmp - ../../rescaling/verified/check.txt
+python3 -I -B ../../rescaling/anc/alternate.py | cmp - ../../rescaling/verified/alternate.txt
+python3 -I -B ../../rescaling/anc/controls.py | cmp - ../../rescaling/verified/controls.txt
 lake build
 lake env lean --version
 python3 -I -B - <<'PY'

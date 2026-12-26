@@ -30,6 +30,7 @@ import Prophet58.PolarCalibrated
 import Prophet58.MarginComplete
 import Prophet58.BoundaryComplete
 import Prophet58.BoundaryUnique
+import Prophet58.DilationLimit
 import Prophet58.MomentComplete
 import Prophet58.AffineComplete
 import Prophet58.HeatComplete
@@ -110,6 +111,9 @@ Formal components of the adjacent comparison.
   seventeen rejections. 'Affine.Grid.classify' identifies all exceptions
   to the uncharged test in the stated range. 'Geom.comparison' is a
   signed comparison at the unique binomial separator.
+* 'IID.rescaled' proves a strict decrease from 58616 draws, and earlier
+  in specified capacity bands. 'IID.rescaled_reduction' gives the exact
+  finite set left by this argument. 'IID.rescaled_limit' bounds the tail.
 * 'IID.moment_loss' and 'IID.moment_seeded' give a strict loss
   bound when both budgets are at least four. 'IID.dual_every_law'
   proves the shared correction with the same tree for all laws.

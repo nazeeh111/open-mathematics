@@ -1,0 +1,548 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Nazeeh Abdul-Hadi},
+ pdftitle={Rescaling a deletion bound for multi-unit i.i.d. prophet inequalities}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Be}{\operatorname{Beta}}
+\newcommand{\remq}{\mathcal R}
+\newcommand{\inter}{\mathrm{int}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\replay}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/f4e6a2d725f3a650b4c489ef9197ed0b0304601c/problems/22-multi-unit-prophet-inequality/#1}{#2}}
+\title[Rescaling a deletion bound]{Rescaling a deletion bound for multi-unit i.i.d.\ prophet inequalities}
+\author{Nazeeh Abdul-Hadi}
+\date{December 21, 2026}
+\subjclass[2020]{60G40, 60E15, 68V15}
+\keywords{Prophet inequality, multiple stopping, finite horizon, convexity, formal verification}
+
+\begin{document}
+\begin{abstract}
+We study how a potential for deleting one observation from an online selection policy changes when the rejection budget decreases. A sharp inequality for $1-x+x\log x$ permits simultaneous changes of time and space. The resulting estimate uses the same potential and changes the coefficient of a power of the selection odds by an explicit factor. Applied to 26 previously verified splines, it gives a proof in Lean~4 that the optimal worst-case i.i.d.\ prophet ratio decreases strictly between consecutive horizons whenever the longer horizon is at least $58\,616$, uniformly in the number of selections. We give an explicit lower bound on the difference. The rescaling removes $228\,572\,088$ pairs from a previous finite reduction of the formal verification problem. The proof is independent of the two general cost computations used in the all-horizon mathematical argument.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+Consider $n$ independent observations with common law $F$ on $[0,\infty)$ and mean in $(0,\infty)$. A decision maker knows $F$ and may select at most $k$ observations, deciding on each one before the next is seen. Write $V_{k,n}(F)$ for the supremum of expected reward over such online policies and $P_{k,n}(F)$ for the expected sum of the $k$ largest observations. Let
+\[
+ v_{k,n}=\inf_F \frac{V_{k,n}(F)}{P_{k,n}(F)},\qquad 1\le k\le n .
+\]
+The policy may use independent randomness. The order of the two optimizations matters. The horizon question of Ma, ORd\H{o}s~58~\cite{ordos}, asks for $v_{k,n+1}\le v_{k,n}$, allowing a different law in each infimum.
+
+Put $N=n+1$ and write
+\[
+ M=N-k,\qquad D=\sqrt{\frac{kM}{N}},\qquad
+ G_{k,N}=\frac{Mn}{D}(v_{k,n}-v_{k,N}).
+\]
+A policy using all $k$ selections has $M$ rejections at horizon $N$.
+The mathematical proofs in~\cite{reach,all} give positive lower bounds for $G_{k,N}$ at all budgets. They use two large computations for the cost of shortening a policy. The purpose of the present paper is to reduce the part of the comparison for which those computations are needed in a formal verification. The new argument reuses an analytic estimate at a smaller rejection budget than the one for which it was designed.
+
+\begin{theorem}\label{main}
+For $1\le k\le n$ we have
+\begin{equation}\label{claim}
+ v_{k,n}-v_{k,n+1}>
+ \frac{1}{10\,000n}\sqrt{\frac{k}{(n+1)(n+1-k)}}
+\end{equation}
+in each of the following ranges.
+\begin{enumerate}
+\item $N\ge58\,616$ or $M\ge56\,000$,
+\item $k\le4$,
+\item $5\le k\le2616$ and $M\ge B(k)$, where $B$ is given in Table~\ref{bands}.
+\end{enumerate}
+\end{theorem}
+
+The estimate is $G_{k,N}>1/10\,000$. The coefficient $1/400$ proved in~\cite{reach} is larger. Theorem~\ref{main} uses no part of the two general cost computations of that paper. Lean~4 verifies the rescaling argument for the splines used here, the finite checks, the comparison of the two original infima and the following reduction.
+
+\begin{theorem}\label{finite}
+Let $\mathcal A$ consist of the integer pairs $(M,k)$ satisfying
+\begin{equation}\label{set}
+\begin{gathered}
+ 13\le M<125\,000,\quad 5\le k<44M,\quad kM<2500(k+M),\\
+ k<8M\quad\text{or}\quad(M<57\ \text{and}\ k<8M+640).
+\end{gathered}
+\end{equation}
+Delete all pairs for which $k\le2616$ and $M\ge B(k)$. The remaining set $\mathcal A'$ has $145\,319\,847$ members. Its largest values of $k,M,k+M$ are $22\,495$, $55\,999$ and $58\,615$, respectively. Strict decrease holds outside $\mathcal A'$. In particular, the universal weak comparison is equivalent to
+\[
+ v_{k,k+M}\le v_{k,k+M-1}\qquad ((M,k)\in\mathcal A').
+\]
+\end{theorem}
+
+The set $\mathcal A'$ refers to this reduction alone. Other estimates may settle individual points or entire subsets of it.
+
+\subsection{Prior work}
+The classical single-choice problem was studied by Hill and Kertz~\cite{hk}. Jiang, Ma and Zhang~\cite{jmz} characterize the multiple-choice ratio by simultaneous coverage of reward levels. Fang~\cite{fang} proves that the limiting ratio is the worst one for two choices. Strict comparison with the limit is consistent with local increases. A proof of strict adjacent comparison for two choices is given in~\cite{pair}.
+
+The threshold dual~\cite{dual} and the deletion argument~\cite{all} reduce the adjacent comparison to a bound on the cost of a pending deletion. We use the stopped loss estimate of~\cite{moment}, the polynomial bound of~\cite{coins} and the fourth-moment bound of~\cite{heat}. The use of a single spline on an unbounded interval of rejection budgets~\cite{long} gives $G_{k,N}>1/500$ for $N\ge130\,000$. Its proof uses 30 splines, of which the first 26 will suffice here. The set in~\eqref{set} and its cardinality are from~\cite[Section~9]{reach}.
+
+The main new step is Theorem~\ref{change}. A smaller rejection budget increases the allowed spatial displacement at a given time in the deletion process. We decrease the time argument of the potential to compensate. The remaining error is controlled by a sharp contraction of the spatial variable. The change increases a power charge, but the exponent is fixed on each band of capacities and the new coefficient is explicit. We give the scalar criteria for using a previously checked potential in Section~\ref{arithmetic}. All terminating decimals denote exact rationals.
+
+\section{Shortening a calibrated policy}\label{shorten}
+
+We recall the input to the comparison. Write $r=v_{k,N}$, $C=k(1-r)$ and take $M\ge2$. A decision history is interior when both budgets are positive. On exhausting the rejections the remaining observations must be selected, and on exhausting the selections the process ends.
+
+\begin{proposition}[Calibration and deletion, {\cite{dual,all,long}}]\label{base}
+There is a binary decision tree at the longer infimum, with a probability law on $[0,1]$ attached to every interior and forced visit. The expected sum of these laws over the visits on a path is $Nr\,\Be(k,M)$. At each interior visit the mean of its law is the probability $\alpha$ of selection. All interior laws are supported on a common $[0,p]$ with $p<1$, and $0<\alpha<1$.
+
+Start at $y=M$. Put $\eta=1-\alpha$. If $y\ge\eta$, solve
+\begin{equation}\label{move}
+ y=\alpha w+\eta(1+z),\quad
+ z=(M-1)(w/M)^{M/(M-1)},\quad 0\le w\le M.
+\end{equation}
+The next state is $w$ on selection and $z$ on rejection. If $y<\eta$, set both states to zero. Write $Z$ for the expected state at the beginning of the forced suffix, with zero contribution on exhausting the selections. Then for every eligible law $F$ of mean $\mu_F$,
+\begin{equation}\label{dual}
+ M V_{k,n}(F)\ge MrP_{k,n}(F)+\mu_F(C-Z).
+\end{equation}
+\end{proposition}
+
+The state $y/M$ is the conditional probability of a pending deletion. In particular, the two continuations in~\eqref{move} must split the same incoming state. The right side of the equation for $y$ increases strictly from $\eta$ to $M$ as $w$ increases from $0$ to $M$. The event $y<\eta$ is called clipping. Zero persists, so the calculation of $Z$ may stop just before clipping.
+
+\begin{lemma}\label{suffices}
+For any $\delta>0$, the strict inequality $C-Z>\delta D$ implies $G_{k,N}>\delta$.
+\end{lemma}
+\begin{proof}
+Use $0<P_{k,n}(F)\le n\mu_F$ in~\eqref{dual}. The resulting lower bound $r+(C-Z)/(Mn)$ is uniform over $F$, since the calibrated tree was fixed at the longer infimum. Taking the shorter infimum preserves this lower bound.
+\end{proof}
+
+A sum over interior visits will be denoted by $\sum_{\inter}$. The following moment estimate prices the selection odds at a time scale $H$ which may be nonintegral. It is a rescaling of the power bound of~\cite[Section~2]{long}.
+
+\begin{lemma}\label{price}
+Let $\ell\le k$, $2\le d\le B\le M$, with $\ell,d,B$ positive integers. For $H>0$ put
+\[
+ \lambda=\frac{H\alpha}{k\eta},\qquad
+ P_d(\ell,B)=\prod_{i=0}^{d-1}\frac{B(\ell+i)}{\ell(B-i)} .
+\]
+Then
+\begin{equation}\label{priced}
+ \E\sum_{\inter}\frac{\eta}{H}\lambda^d
+ \le r(H/M)^{d-1}P_d(\ell,B).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The perspective $x^d/(1-x)^{d-1}$ is convex on $[0,1)$. Apply conditional Jensen at each interior visit. For pooling we may replace the test function by
+\[
+ x\left(\frac{x}{\max(1-p,1-x)}\right)^{d-1}.
+\]
+It agrees on the interior supports, is nonnegative on the forced visits and is bounded above by the perspective almost everywhere under the beta law. The resulting upper bound in~\eqref{priced}, before changing the budgets, is
+\[
+ \frac{Nr H^{d-1}}{k^d}
+ \frac{\mathrm B(k+d,M-d+1)}{\mathrm B(k,M)}
+ =r(H/M)^{d-1}P_d(k,M),
+\]
+where $\mathrm B$ is the beta function. The integral is finite also at $d=M$. Each factor of $P_d(k,M)$ is nonincreasing in both budgets.
+\end{proof}
+
+\section{Rescaling the potential}
+
+\subsection{An inequality for the displacement}
+Use the function
+\[
+ \psi(x)=1-x+x\log x,\qquad 0\le x\le1,
+\]
+with $0\log 0=0$. The factor in the following inequality will determine the new spatial scale.
+
+\begin{lemma}\label{psi}
+For $0\le u,x\le1$,
+\begin{equation}\label{contract}
+ \psi\bigl(u+(1-u)x\bigr)\ge\psi(u)\psi(x).
+\end{equation}
+For fixed $u$, the largest coefficient of $\psi(x)$ valid on the entire interval is $\psi(u)$.
+\end{lemma}
+\begin{proof}
+For $0\le z\le1$,
+\[
+ \psi(1-z)=\sum_{j=2}^{\infty}\frac{z^j}{j(j-1)} .
+\]
+This follows from the series for the logarithm on $[0,1)$ and the telescoping sum at one. Let $J$ have probabilities $1/(j(j-1))$ for $j\ge2$. The functions $j\mapsto(1-u)^j$ and $j\mapsto(1-x)^j$ are nonincreasing. Their covariance is nonnegative, as seen by multiplying their differences at two independent copies of $J$ and taking expectations. This gives~\eqref{contract}. Equality at $x=0$ gives optimality.
+\end{proof}
+
+There is a useful calculus proof, used in the formalization. Take $0<u<1$ and subtract the right side of~\eqref{contract} from the left, calling the difference $f(x)$. Then $f(0)=f(1)=f'(1)=0$. Were $f$ negative somewhere, the mean value theorem would give $0<y<z<1$ with $f'(y)<0<f'(z)$. Two more applications give $0<a<b<1$ with $f''(a)>0>f''(b)$. This is impossible, since
+\[
+ x(u+(1-u)x)f''(x)=(1-u)^2 x-\psi(u)(u+(1-u)x)
+\]
+is affine with nonpositive intercept.
+
+\begin{lemma}\label{physical}
+At a transition~\eqref{move}, set $g=1+z-w$ and $X=z/(M-1)$. Then $0\le g\le\psi(X)\le1$.
+\end{lemma}
+\begin{proof}
+Write $X=v^M$, so that $w=Mv^{M-1}$ with $0\le v\le1$. The expression $1+(M-1)v^M-Mv^{M-1}$ decreases from one to zero. For $v>0$,
+\[
+ g=1-X-MX(v^{-1}-1)\le1-X+X\log X,
+\]
+using $\log(v^{-1})\le v^{-1}-1$. Equality holds at $v=0$ by continuity.
+\end{proof}
+
+\subsection{A bound with a variable time scale}
+Put $h=1/\sqrt k$. For a differentiable convex function $U$ write
+\[
+ \remq(U;x,z)=U(x-z)+zU'(x)-U(x).
+\]
+Let $a>0$, $\eps_0\ge0$. A jump $g'\in[0,1]$ is admissible at $(t,x)$ if either $x\le-a$ or there is $Y\in[0,1]$ with
+\begin{equation}\label{admit}
+ Y\ge t-\eps_0,\qquad g'\le\psi(Y).
+\end{equation}
+
+\begin{definition}\label{data}
+A potential for $(h,a,\eps_0,d,\mu)$, where $d\ge2$ is an integer and $\mu>0$, consists of a function $W$ on $[0,1]\times\R$, a function $V$ on the same domain, and a function $L$ on $[0,1]$. We impose the following conditions.
+\begin{enumerate}
+\item $W(t,\cdot)$ is convex and differentiable, $W(t,x)\ge x_+$, $V(t,x)\ge0$, and $L$ is nonnegative and nondecreasing.
+\item For $0\le s\le t\le1$ and every $x$,
+\begin{equation}\label{rise}
+ W(t,x)-W(s,x)\ge(t-s)\bigl(V(t,x)-L(t)+L(s)\bigr).
+\end{equation}
+\item For every $(t,x)$, admissible $g'$ and $\lambda\ge0$,
+\begin{equation}\label{priceeq}
+ \lambda h^{-2}\remq(W(t,\cdot);x,hg')\le V(t,x)+\mu\lambda^d .
+\end{equation}
+\end{enumerate}
+\end{definition}
+
+For the splines in~\cite{long}, $V$ is the time derivative with a specified one-sided value at each knot. The function $L$ compensates for increases of this derivative. For instance, if $W(\cdot,x)$ is continuous and piecewise smooth and $V(\cdot,x)-L$ is nonincreasing, integration gives~\eqref{rise}.
+
+\begin{lemma}\label{monotone}
+For $H>0$, put $A_H(t,x)=W(t,x)+L(t)/H$. Then $A_H$ is nondecreasing in $t$ for every $x$. If $1/H\le t\le1$, then
+\[
+ A_H(t,x)-A_H(t-1/H,x)\ge V(t,x)/H.
+\]
+\end{lemma}
+\begin{proof}
+For $0\le t-s\le1/H$, the increase is at least
+\[
+ (t-s)V(t,x)+(1/H-t+s)(L(t)-L(s))\ge0.
+\]
+This proves both claims, by subdividing an arbitrary interval for the first.
+\end{proof}
+
+\begin{theorem}\label{change}
+Let $1\le\ell\le k\le u$ and $2\le d\le B\le M$ be integers. Suppose a potential as in Definition~\ref{data} is given. Choose $\eps\in[0,1)$, $\rho>0$ and $s\ge0$ such that
+\begin{equation}\label{tests}
+ \rho\le\psi(\eps),\qquad \rho s\ge a\sqrt u,\qquad
+ \frac{1+s}{B}\le\eps+\eps_0 .
+\end{equation}
+Then
+\begin{equation}\label{newbound}
+ \rho h Z\le W(1,0)+\frac{L(1)}{B}
+       +r\mu(1-\eps)^{1-d}P_d(\ell,B).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Use $H=M/(1-\eps)$ and assign the potential $A_H$ to the coordinates
+\[
+ \left(\frac bH,\rho h(y-b)\right)
+\]
+when $b$ rejections remain. At an interior transition without clipping, put
+\[
+ t=b/H,\qquad x=\rho h(1+z-b),\qquad g'=\rho g .
+\]
+By~\eqref{move}, the incoming point, selection point and rejection point are, respectively,
+\begin{equation}\label{points}
+ (t,x-\alpha hg'),\qquad(t,x-hg'),\qquad(t-1/H,x).
+\end{equation}
+
+First we check admissibility. Lemma~\ref{physical} gives $0\le g'\le1$. Suppose $x>-a$. Then $z>b-1-s$ by the second inequality of~\eqref{tests}. Hence $X=z/(M-1)$ satisfies
+\[
+ X\ge z/M\ge b/M-(1+s)/M.
+\]
+Take $Y=\eps+(1-\eps)X$. We have
+\[
+ Y\ge t+\eps-(1-\eps)(1+s)/M\ge t-\eps_0
+\]
+and $g'\le\psi(\eps)\psi(X)\le\psi(Y)$ by Lemmas~\ref{psi} and~\ref{physical}. This supplies~\eqref{admit}.
+
+Next use the supporting line at $x$ for the incoming ordinate in~\eqref{points}. By Lemma~\ref{monotone} the expected increase conditional on the history is at most
+\[
+ \alpha\remq(W(t,\cdot);x,hg')-\frac{\eta}{H}V(t,x)
+ \le\frac{\eta}{H}\mu\lambda^d ,
+\]
+where $\lambda=H\alpha/(k\eta)$. Indeed $\alpha=\eta\lambda/(Hh^2)$, so the last inequality is~\eqref{priceeq}.
+
+At the forced boundary $A_H(0,\rho h y)\ge\rho h y$. At all other stopping points, including a visit just before clipping, the required contribution is zero. Summing the nonnegative charges up to the stopping point costs at most the sum over all interior visits. Lemma~\ref{price} bounds the latter in expectation. Finally, the initial time is $1-\eps$, so Lemma~\ref{monotone} gives
+\[
+ A_H(1-\eps,0)\le A_H(1,0)\le W(1,0)+L(1)/B .
+\]
+Combining these inequalities proves~\eqref{newbound}.
+\end{proof}
+
+\begin{remark}
+The factor $\psi(\eps)$ is optimal for the pointwise inequality~\eqref{contract}. The cost estimate~\eqref{newbound} may admit further improvements. A bound that takes account of the visited states can use more information than~\eqref{tests}.
+\end{remark}
+
+\section{Scalar certificates}\label{arithmetic}
+We give the tests and their rounding conventions. The integer inputs are in \texttt{anc/tables.txt} and \texttt{anc/bands.txt}. The former records parameters from~\cite{long}. The latter gives the new choice of scales.
+
+\subsection{The inherited potentials}
+Write each row of \texttt{tables.txt} as
+\[
+ i,\ \ell_0,\ u_0,\ R,\ J,\ c_0,\ j,\ m,\ A,\ L_* .
+\]
+Set $S=10^6$ and $P=10^{14}$. The table index $i$ runs from zero through 25. The parameter $R$ counts spatial cells per unit. For every $\ell_0\le k\le u_0$ the row represents a potential with
+\begin{equation}\label{parameters}
+ \begin{gathered}
+ a=\frac{J+1/2}{R},\quad
+ \eps_0=\frac{1+2c_0}{125\,000},\quad
+ d=j+1,\qquad \mu=\frac mP,\\
+ W(1,0)\le\frac AS,\quad L(1)\le\frac{L_*}S .
+ \end{gathered}
+\end{equation}
+
+We specify how to read this input from~\cite[Sections~3--5]{long}. The spatial coordinates there are in units of $\sqrt k$. The cell containing zero has center index $J$, and the leftmost cell has center index zero. The profile is constant on the left of $-(J+1/2)/R$. In particular \eqref{priceeq} is automatic there, since $g'\ge0$ and the two spatial arguments are both in the constant part. Thus the cutoff $x>-2$ used to justify the displacements in that paper can be restricted here to $x>-a$. In the other direction, when $x>-a$ we have $x>-2$, so its local inequality applies for all $g'$ satisfying~\eqref{admit}.
+
+The spline checks give $W(t,x)\ge x_+$, $V\ge0$ and~\eqref{rise}. In the integer representation the spatial argument is $Rx+J+1/2$. The values, time derivatives, lifts and power charge in the local inequality are all scaled by the same positive factor. The condition on the raw argument is that it be positive. This is exactly the condition $x>-a$ used above. Thus the table theorem supplies Definition~\ref{data} with~\eqref{parameters}, separately from the old estimates limiting the budgets where that potential was applied.
+
+\subsection{The new bounds}
+For a row of \texttt{bands.txt} write the fields in order as
+\[
+ i,\ \ell,\ u,\ B,\ c,\ s,\ E,\ w,\ R_*,\ d_*,\ e_*,\ s_*,\ i_*,\ C_*,\ r_*,\ F_* .
+\]
+Use $\eps=E/S$ and $\rho=R_*/S$. We check that
+\[
+ \ell_0\le\ell\le u\le u_0,\quad u\le c^2,\quad
+ 2000\le B\le56\,000,\quad 2\le d\le B.
+\]
+All fields are nonnegative integers, with $0<E<S$ and $R_*>0$. Require
+\begin{align}
+ S\cdot10^w&\le27^w E,& R_*+(1+w)E&\le S,\label{logarithm}\\
+ (2J+1)cS&\le2RsR_*,&
+ (s+1)S&\le B(E+8(1+2c_0)).\label{shift}
+\end{align}
+Since $\exp(1)>27/10$, \eqref{logarithm} gives $\log\eps\ge-w$ and $\rho\le\psi(\eps)$. Now~\eqref{shift} gives the other two conditions of~\eqref{tests}.
+
+For $k,M\ge4$ the stopped loss estimate of~\cite[Theorem~1.1]{moment} is
+\begin{equation}\label{loss}
+ \begin{split}
+ C&>D\,c_1(D/M,D/k),\\
+ c_1(x,y)&=0.15265+0.1175y-0.015y^2-0.10xy-0.103x^2.
+ \end{split}
+\end{equation}
+The function $c_1$ is positive, nonincreasing in $x$ and nondecreasing in $y$ on $[0,1]\times[0,1/2]$. Indeed the partial derivative in $y$ is at least $0.0025$ and the minimum value is $0.04965$. We check by integer multiplication and squaring that
+\begin{align*}
+ \frac{c}{B}\le\frac{d_*}{S}&\le1,&
+ \frac{e_*}{S}&\le\sqrt{\frac B{u(B+u)}},\\
+ \frac{s_*}{S}&\le\sqrt{\frac B{B+u}},&
+ \frac{i_*}{S}&\le \frac1{\sqrt{u}} .
+\end{align*}
+Consequently for $\ell\le k\le u$ and $M\ge B$,
+\[
+ \frac DM\le\frac{d_*}{S},\qquad
+ \frac{e_*}S\le\frac Dk\le\frac12,\qquad
+ \frac{s_*}{S}\le hD\le1,\qquad \frac{i_*}S\le h .
+\]
+These follow directly from $D^2=kM/(k+M)$.
+
+\begin{proposition}\label{scalar}
+In addition to the preceding checks, require
+\begin{align}
+ \frac{C_*}{S}
+ &\le\frac{s_*}{S}c_1(d_*/S,e_*/S),&
+ \frac{r_*}{S}&\ge 1-\frac{C_*i_*}{S^2},\label{rowloss}\\
+ \frac{F_*}{S}&\ge\frac mP(1-E/S)^{-j}P_{j+1}(\ell,B),\label{rowfee}
+\end{align}
+and
+\begin{equation}\label{row}
+ \frac{C_*}{S}-\frac1\rho
+   \left(\frac AS+\frac{L_*}{SB}+\frac{r_*F_*}{S^2}\right)
+ \ge \frac1{10\,000}.
+\end{equation}
+Then~\eqref{claim} holds for every $\ell\le k\le u$ and $M\ge B$.
+\end{proposition}
+\begin{proof}
+By~\eqref{loss} and~\eqref{rowloss} we have $hC>C_*/S$ and $r=1-h(hC)\le r_*/S$. Use~\eqref{rowfee} in Theorem~\ref{change} to bound $hZ$ by the term subtracted from $C_*/S$ in~\eqref{row}. This proves $h(C-Z)>1/10\,000$. Since $hD\le1$, Lemma~\ref{suffices} gives the result.
+\end{proof}
+
+\begin{proposition}\label{rows}
+The 79 rows give~\eqref{claim} on the bands of Table~\ref{bands}.
+\end{proposition}
+\begin{proof}
+Check consecutive endpoints from $5$ through $2616$. For each row, look up table $i$ and check the preceding conditions. The price comparison~\eqref{rowfee} uses the integer test
+\[
+ mS^{j+1}\prod_{v=0}^j B(\ell+v)
+ \le P F_*(S-E)^j\prod_{v=0}^j \ell(B-v).
+\]
+The two products are positive since $j<B$ and $\ell\ge5$. The other inequalities are polynomial after the denominators are cleared. The integer arithmetic is given in \texttt{anc/check.py} and the rational check in \texttt{anc/alternate.py}.
+
+The minimum left side of~\eqref{row} occurs in row 67, for $1083\le k\le1179$. In that row
+\[
+ \begin{gathered}
+ (B,c,s,E,w,R_*)=(35\,000,35,48,784,8,992944),\\
+ (A,L_*,C_*,r_*,F_*)=(150785,1413166,153437,995532,1436).
+ \end{gathered}
+\]
+The left side is $43\,482\,427/434\,413\,000\,000>1/10\,000$.
+\end{proof}
+
+\begin{table}[tp]
+\centering
+\caption{Sufficient rejection budgets for the rescaled comparison. Each range of capacities includes its endpoints.}
+\label{bands}
+\small
+\begin{tabular}{rr@{\quad}rr@{\quad}rr}
+\toprule
+$k$ & $B(k)$ & $k$ & $B(k)$ & $k$ & $B(k)$\\
+\midrule
+$5$ & 5900 & $41$--$43$ & 5100 & $380$--$415$ & 17900 \\
+$6$ & 5100 & $44$--$45$ & 4900 & $416$--$451$ & 18600 \\
+$7$ & 4700 & $46$--$50$ & 5900 & $452$--$485$ & 19400 \\
+$8$ & 4600 & $51$--$55$ & 5700 & $486$--$537$ & 21300 \\
+$9$ & 4600 & $56$--$60$ & 5700 & $538$--$589$ & 21900 \\
+$10$ & 5100 & $61$--$63$ & 5600 & $590$--$641$ & 22900 \\
+$11$ & 4700 & $64$--$70$ & 6400 & $642$--$690$ & 24200 \\
+$12$ & 5200 & $71$--$77$ & 6100 & $691$--$764$ & 26900 \\
+$13$ & 5200 & $78$--$84$ & 6400 & $765$--$838$ & 27700 \\
+$14$ & 4800 & $85$--$88$ & 6200 & $839$--$912$ & 29600 \\
+$15$ & 4600 & $89$--$97$ & 6800 & $913$--$985$ & 32000 \\
+$16$ & 4600 & $98$--$106$ & 7200 & $986$--$1082$ & 33400 \\
+$17$ & 4900 & $107$--$115$ & 7300 & $1083$--$1179$ & 35000 \\
+$18$ & 5000 & $116$--$123$ & 7600 & $1180$--$1276$ & 37000 \\
+$19$ & 4700 & $124$--$136$ & 8300 & $1277$--$1370$ & 39000 \\
+$20$ & 4600 & $137$--$149$ & 8800 & $1371$--$1483$ & 41500 \\
+$21$ & 4500 & $150$--$162$ & 8900 & $1484$--$1596$ & 43100 \\
+$22$ & 4500 & $163$--$172$ & 9200 & $1597$--$1709$ & 45500 \\
+$23$--$24$ & 5000 & $173$--$189$ & 10300 & $1710$--$1820$ & 47500 \\
+$25$--$26$ & 5400 & $190$--$206$ & 10500 & $1821$--$1953$ & 48600 \\
+$27$ & 4900 & $207$--$223$ & 10600 & $1954$--$2086$ & 50500 \\
+$28$--$29$ & 5200 & $224$--$240$ & 11400 & $2087$--$2219$ & 53100 \\
+$30$--$31$ & 5000 & $241$--$266$ & 13500 & $2220$--$2350$ & 55200 \\
+$32$--$33$ & 4900 & $267$--$292$ & 13800 & $2351$--$2485$ & 54000 \\
+$34$ & 4600 & $293$--$318$ & 14100 & $2486$--$2616$ & 56000 \\
+$35$--$37$ & 5400 & $319$--$343$ & 14800 &  &  \\
+$38$--$40$ & 5100 & $344$--$379$ & 17200 &  &  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}\label{support}
+In row 67 take $k=1179$, $M=35\,000$, $b=67$ and $w=z=0$. Then $\eps=0.000784$, $\eps_0=0.000616$ and $a=61.5/46$. Squaring gives
+\[
+ -2<x=-66\rho/\sqrt{1179}<-a .
+\]
+Imposing~\eqref{admit} for $x>-2$ would require $Y\ge t-\eps_0>0.00129$. By $\exp(6)<3^6<1/0.00129$ and monotonicity,
+\[
+ \psi(Y)\le\psi(0.00129)<1-7(0.00129)<\rho=\rho g.
+\]
+The remainder vanishes for $x\le-a$. This local test at $y=\eta$ makes no assumption about reachability.
+\end{remark}
+
+\section{Consequences for the original infima}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+For $k\le4$ or $k\ge44M$, Proposition~4.4 of~\cite{reach} gives $G_{k,N}>1/400$. This result uses the separate small-capacity and large-capacity estimates. For $5\le k\le2616$ use Proposition~\ref{rows}. In particular, if $N\ge58\,616$ then $M\ge56\,000\ge B(k)$ in this range.
+
+It remains to consider $k\ge2617$ with $N\ge58\,616$, since $M\ge56\,000$ also gives this horizon condition. First suppose $M\ge2617$. Then
+\[
+ kM-2500N=(k-2617)(M-2617)+117N-2617^2>0.
+\]
+Hence $D>50$, so the estimate of~\cite[Theorem~1.1]{heat} gives
+\[
+ G_{k,N}>0.0069-0.32/D>1/10\,000 .
+\]
+For $M\le2616$ we have $k\ge56\,000$. The case $M<20$ is included in $k\ge44M$. For $20\le M\le2616$, the polynomial bound of~\cite[Theorem~8.1]{coins} gives $Z\le0.399\sqrt{7M/54}$. By~\eqref{loss},
+\begin{align*}
+ \frac{C-Z}D
+ &>0.15265-\frac{0.103}M-0.399\sqrt{\frac7{54}}\sqrt{1+M/k}\\
+ &\ge0.15265-\frac{0.103}{20}
+     -0.143657\left(1+\frac{2616}{112\,000}\right)
+ >\frac1{10\,000}.
+\end{align*}
+Here the terms involving $D/k$ in $c_1$ have nonnegative sum, and $(D/M)^2\le1/M$. We also used $\sqrt{1+x}\le1+x/2$ for $x\ge0$. Lemma~\ref{suffices} finishes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{finite}]
+The reduction of~\cite[Section~9]{reach} gives strict decrease outside $\mathcal A$, its cardinality $373\,891\,935$ and the bound $k\le22\,495$ on it. On the newly deleted pairs use Proposition~\ref{rows}. It remains to count them and determine the endpoints.
+
+For $5\le k\le2616$ and $M\ge B(k)$ we have $M\ge2000$ and $k<8M$. Define
+\[
+ U(k)=\begin{cases}
+ 124\,999,&k\le2500,\\
+ \min\!\left(124\,999,\left\lfloor
+       \dfrac{2500k-1}{k-2500}\right\rfloor\right),&k>2500 .
+ \end{cases}
+\]
+Thus $M\le U(k)$ if and only if $M<125\,000$ and $kM<2500(k+M)$. We delete exactly
+\begin{equation}\label{count}
+ \sum_{k=5}^{2616}\bigl(1+U(k)-B(k)\bigr)_+
+ =228\,572\,088 \quad\text{pairs}.
+\end{equation}
+The programs evaluate~\eqref{count} by capacity and by rejection budget.
+
+For $k\le2616$ in $\mathcal A'$ we have $M<56\,000$. For $k\ge2617$ in $\mathcal A'$ the inequality $k+M\ge58\,616$ would imply $M\ge2617$, since $k\le22\,495$. The displayed product identity in the preceding proof gives a contradiction. Consequently $k+M\le58\,615$ and $M\le55\,999$ throughout $\mathcal A'$. The pairs $(M,k)=(2812,22495)$ and $(55999,2616)$ belong to $\mathcal A'$ and give all three maxima. The equivalence follows by restricting the universal assertion in one direction and using the strict comparison on the complement in the other.
+\end{proof}
+
+\subsection{Distance above the limiting value}
+The new range can be combined with the larger coefficient in the earlier estimate. Put
+\[
+ x_j=\sqrt{1-\frac{k}{j+1}},\qquad
+ b_j=\frac{\sqrt k}{100j(1+x_j)} .
+\]
+
+\begin{corollary}\label{tail}
+Suppose $(k,n)$ is in one of the ranges of Theorem~\ref{main} and set $m=\max(n,129\,999)$. Then $v_{k,j}$ decreases strictly for $j\ge n$, tends to a limit $\beta_k$ and satisfies
+\[
+ v_{k,n}>\beta_k+\frac{b_n+19b_m}{50}.
+\]
+\end{corollary}
+\begin{proof}
+The conditions in Theorem~\ref{main} persist at larger horizons. The decreasing tail is bounded below by zero. As in~\cite{long},
+\[
+ b_j-b_{j+1}\le
+ \frac1{200j}\sqrt{\frac{k}{(j+1)(j+1-k)}} .
+\]
+Indeed, for $x=x_j$ and $y=x_{j+1}$ one has
+\[
+ 2jx(y-x)\le j(y^2-x^2)=\frac{j(1-x^2)}{j+2}
+ \le(1-x)(1+y).
+\]
+Substitution gives the bound. Summing~\eqref{claim} up to $m$ yields $v_{k,n}\ge v_{k,m}+(b_n-b_m)/50$. For $j\ge m$ use the coefficient $1/500$ of~\cite{long}, which gives $v_{k,m}>\beta_k+2b_m/5$ by the same inequality. The strictness follows from the first step and monotonicity of the corrected sequence.
+\end{proof}
+
+\section{Verification and limitations}
+
+The ancillary archive includes the table sources as part of the Lean project. The scalar check uses the parameters of each of the 26 tables. For the new application we set the six fields containing the earlier loss, rate, moment allowance and auxiliary square-root estimates to zero. This makes the old validation test fail. We check the shape, time, endpoint and price conditions separately and combine the 970 individual interval proofs from~\cite{long}. Thus the proof of the new band estimate can use the spline without the earlier root comparison. The prior results on the complement of $\mathcal A$ and the stronger tail coefficient in Corollary~\ref{tail} retain their original proofs.
+
+The first arithmetic program checks the inequalities with integers. The second uses rational arithmetic and obtains the moment factor from the identity
+\[
+ P_d(\ell,B)=
+ \left(\frac{B}{\ell}\right)^d
+ \binom{\ell+d-1}{d}\bigg/\binom{B}{d}.
+\]
+It reconstructs~\eqref{set} one rejection budget at a time and subtracts the capacity intervals on which a new test applies. Both programs check the count of removed pairs. At the row with the smallest margin, reducing the reported price by one unit violates~\eqref{rowfee} and increasing it by one unit violates~\eqref{row}. The control script also tests modifications of the scale and coverage conditions.
+
+The kernel checks the integer data and the deletion of pairs, exchanging the two coordinates to count by capacity. The application uses the original product measures, measurable decisions on prefixes and the two separate infima. It includes the comparison with an independent random seed.
+
+After extraction, \texttt{sh anc/verify.sh} runs the scalar checks, compares the generated Lean inputs and builds the project with its pinned external dependencies. Formal verification on the entire remaining set is open. The proofs in~\cite{reach,all} use their respective cost computations.
+
+\begin{thebibliography}{99}
+\bibitem{coins}
+N. Abdul-Hadi, \emph{The cost of deleting one observation in multi-unit i.i.d.\ prophet inequalities}, \replay{deletion-polynomials/coins.pdf}{preprint}, 2026.
+\bibitem{dual}
+N. Abdul-Hadi, \emph{An exact threshold dual for multi-unit i.i.d.\ prophet inequalities}, \replay{threshold-duality/duality.pdf}{preprint}, 2026.
+\bibitem{pair}
+N. Abdul-Hadi, \emph{A formal proof of strict horizon monotonicity for two i.i.d.\ prophet selections}, \replay{two-choice-kernel/two.pdf}{preprint}, 2026.
+\bibitem{moment}
+N. Abdul-Hadi, \emph{A fourth-degree bound for stopped binomial sums and a sharper i.i.d.\ prophet inequality}, \replay{stopped-moment/moment.pdf}{preprint}, 2026.
+\bibitem{heat}
+N. Abdul-Hadi, \emph{A fourth-moment estimate for adjacent horizons in the i.i.d.\ prophet problem}, \replay{gaussian-comparison/heat.pdf}{preprint}, 2026.
+\bibitem{reach}
+N. Abdul-Hadi, \emph{A stronger lower bound on adjacent differences of i.i.d.\ prophet ratios}, \replay{uniform-lower-bound/reach.pdf}{preprint}, 2026.
+\bibitem{all}
+N. Abdul-Hadi, \emph{Strict horizon monotonicity for the multi-unit i.i.d.\ prophet inequality}, \replay{monotonicity/monotonicity.pdf}{preprint}, 2026.
+\bibitem{long}
+N. Abdul-Hadi, \emph{A uniform comparison of long horizons in the multi-unit i.i.d.\ prophet inequality}, \replay{long-horizons/time.pdf}{preprint}, 2026.
+\bibitem{fang}
+Y. Fang, \emph{The infinite horizon is worst for the two-choice i.i.d.\ prophet inequality}, \href{https://hexagonmath.org/pdf/2612.00548v1}{hexagon:2612.00548v1}, 2026.
+\bibitem{hk}
+T. P. Hill and R. P. Kertz, \emph{Comparisons of stop rule and supremum expectations of i.i.d.\ random variables}, \href{https://www.jstor.org/stable/2243434}{Ann. Probab.} \textbf{10} (1982), no.~2, 336--345.
+\bibitem{jmz}
+J. Jiang, W. Ma and J. Zhang, \emph{Tightness without counterexamples: A new approach and new results for prophet inequalities}, Math. Oper. Res. \textbf{51} (2026), no.~2, 956--987. \href{https://doi.org/10.1287/moor.2023.0221}{doi:10.1287/moor.2023.0221}.
+\bibitem{ordos}
+ORd\H{o}s Problems, \emph{Monotonicity in $T$ of the tight $k$-unit IID prophet ratio}, \href{https://ordos-problems.github.io/problems/kunit-prophet-iid-monotonicity-in-T.html}{Problem~58}, contributed by W. Ma.
+\end{thebibliography}
+\end{document}

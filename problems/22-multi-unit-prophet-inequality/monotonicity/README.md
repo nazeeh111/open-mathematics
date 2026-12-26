@@ -10,6 +10,8 @@ $$
 
 This gives an affirmative answer to [ORdős Problem 58](https://github.com/ordos-problems/ordos-problems.github.io/blob/main/api/problems/kunit-prophet-iid-monotonicity-in-T.json). In particular, the infimum over all horizons equals the limit $\beta_k$, and $v_{k,T}\ge\beta_k+\sqrt{k}/(1000T)$.
 
+[Rescaling the deletion bound](../rescaling/) transfers a spline to shorter rejection budgets by changing its time and space scales. The [Lean application](../rescaling/anc/Check.lean) proves a normalized gap above $1/10{,}000$ for every capacity when the longer horizon is at least 58,616. It also gives a smaller finite reduction of the universal comparison and a lower bound on the distance to the limiting ratio.
+
 The [cutoff paper](../cutoff-transitions/) proves sharp thresholds for the two-choice test. In the model with an estimated cutoff and no selection limit, four exceptional pairs occur for $k\ge4$ and $4\le M\le17$. A single charge on interior actions gives the comparison at $(5,17)$. The [application](../cutoff-transitions/anc/Check.lean) verifies the bound for the original infima for every $M\le17$.
 
 The [formal supplement to the uniform lower bound](lean/MARGINS.md) counts the finite set left by the previous analytic estimates and proves strict decrease on its complement. Lean verifies coverage by the recorded rectangles and regions. The validity of the cost bounds throughout those regions uses external calculations.

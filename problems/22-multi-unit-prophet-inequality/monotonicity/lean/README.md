@@ -117,6 +117,12 @@ Import `Prophet58.QuartComplete`. The [direct statements](../../four-choice-kern
 * [RebateSpace](Prophet58/RebateSpace.lean) and [RebateTime](Prophet58/RebateTime.lean) control interpolation. [RebateMove](Prophet58/RebateMove.lean) handles transitions, [RebateCost](Prophet58/RebateCost.lean) bounds the terminal cost and [RebatePool](Prophet58/RebatePool.lean) charges the forced visits.
 * [RebateFinish](Prophet58/RebateFinish.lean) gives the long-horizon comparison. [QuartData](Prophet58/QuartData.lean) and [RebateData](Prophet58/RebateData.lean) check the finite and interpolation data in the kernel.
 
+## Rescaling the long-horizon splines
+
+[DilationMove](Prophet58/DilationMove.lean) proves the contraction inequality. [DilationClock](Prophet58/DilationClock.lean) and [DilationRise](Prophet58/DilationRise.lean) control the time change. [DilationSource](Prophet58/DilationSource.lean) and [DilationBook](Prophet58/DilationBook.lean) reuse the individual spline intervals with the earlier price fields cleared. [DilationMargin](Prophet58/DilationMargin.lean) proves the new estimate.
+
+[DilationComplete](Prophet58/DilationComplete.lean) combines these results with the outer estimates. [DilationLimit](Prophet58/DilationLimit.lean) proves the bound above the limiting ratio. The [direct application](../../rescaling/anc/Check.lean) includes both infima, independent randomization, a finite reduction and a test of the new comparison after clearing the earlier prices. See the [198 reports](../../rescaling/verified/lean.txt) and the [verification record](../../rescaling/review.md).
+
 ## Cutoff tests and geometric approximation
 
 [BoundaryPair](Prophet58/BoundaryPair.lean) verifies failures of a sufficient test at 34 and 39 draws, together with the positive adjacent gaps for two selections. [BoundaryComplete](Prophet58/BoundaryComplete.lean) classifies the free test at the estimated cutoff for $k\ge4$ and $4\le M\le17$. It also proves the quantitative bound on the original infima for $1\le M\le17$ and all capacities. The [single charge](Prophet58/MarginOfferSound.lean) handles the exceptional pair with five selections.

@@ -213,3 +213,9 @@ For two choices a [cutoff test](cutoff-transitions/) with the actual separator g
 The [Lean application](cutoff-transitions/anc/Check.lean) checks the obstructions at both transition points. With an estimated separator and no selection limit in the control problem it classifies every capacity from four upwards through 17 rejections. The four failures are $(4,15)$, $(4,16)$, $(4,17)$ and $(5,17)$. The comparison of the actual infima with the coefficient $1/400$ is verified in this range for every capacity.
 
 The [verification record](cutoff-transitions/review.md) also covers the finite geometric comparison and its application to the two original infima. The uniform compound Poisson error and transition asymptotics are mathematical arguments outside the kernel.
+
+## Rescaling the long-horizon proof, 21 December 2026
+
+The [rescaling paper](rescaling/) proves strict decrease uniformly in capacity whenever the longer horizon reaches 58,616. The proof reuses the 26 splines in the [long-horizon argument](long-horizons/). The new prices and scales also give bounds at smaller horizons, depending on capacity. The sharp factor in the rescaling follows from a functional inequality for $1-x+x\log x$.
+
+The [direct application in Lean](rescaling/anc/Check.lean) verifies these comparisons and a finite reduction with 145,319,847 pairs. This count precedes any further removals based on other results such as the [17-rejection proof](cutoff-transitions/). The stronger [all-horizon coefficient](uniform-lower-bound/) still uses two general cost estimates checked by separate arithmetic programs.
