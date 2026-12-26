@@ -72,6 +72,10 @@ def projections():
         check(result.is_file(),'missing geometric record')
         py('crowding/profile_frames.py',str(start),'--save',str(result))
         py('crowding/verify_profile.py',str(result))
+        distances=base/'deletions'/(stem+'.json')
+        check(distances.is_file(),'missing distance record')
+        py('crowding/distances.py',str(start),'--save',str(distances))
+        py('crowding/verify_distances.py',str(distances))
 
 
 def channel():
@@ -82,6 +86,7 @@ def channel():
 
 def quick():
     py('crowding/verify_profile.py','crowding/examples/m4.json')
+    py('crowding/verify_distances.py','crowding/deletions/m4.json')
     py('exchange/weights.py','7','4')
     py('radius/check_channel.py','radius/refined/m5.json')
     py('design/two_extra.py','5','--digits','17')
