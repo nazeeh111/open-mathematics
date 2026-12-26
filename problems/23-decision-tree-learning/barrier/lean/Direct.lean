@@ -63,3 +63,9 @@ import Direct.TollPeaks
 import Direct.TollPrivate
 import Direct.TollArity
 import Direct.TollMultiple
+import Direct.EdgeGateTotal
+import Direct.EdgeGateSpend
+import Direct.EdgeGateOutput
+import Direct.EdgeGateSize
+import Direct.EdgeGateFork
+import Direct.EdgeGateMatching

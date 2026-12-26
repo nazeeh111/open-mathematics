@@ -22,6 +22,14 @@
 
 The papers below give another SAT reduction and more restricted target classes.
 
+## Arbitrarily nested graph gates
+
+[Paper](graph-gates/nested.pdf) · [LaTeX](graph-gates/nested.tex) · [arXiv source](graph-gates/nested.tar.gz) · [Run an example](graph-gates/) · [Learner](graph-gates/code/discovery.py) · [Lean 4](barrier/lean/EdgeGateAcceptance.lean) · [Checks and credit](graph-gates/verification.md)
+
+**Theorem 1.2 removes the height condition below for width two.** A graph gate accepts when two selected vertices share an edge. Both this gate and its dual can occur at arbitrary arity and nesting. The learner also handles disjoint substitution, dominant tests with overlapping branches and arbitrary increasing gates of arity at most $d$. It needs only $n,s,\epsilon$ and membership queries. It writes one ordinary tree with uniform error at most $\epsilon$ in deterministic $2^{O(d)}\operatorname{poly}(n,s,1/\epsilon)$ time. The weakly proper convention allows more than $s$ output leaves.
+
+The [weighted graph comparison](graph-gates/nested.pdf#page=3) permits the learner to move some tests earlier. [Theorem 4.4](graph-gates/nested.pdf#page=11) bounds the total cost of the different remaining problems by comparison with an arbitrary hidden tree. A [height-three example](graph-gates/code/examples.json) required 5,301 queries and gave an exact 3,078-leaf tree. [Two inexact runs](graph-gates/code/cutoff.json) check the actual uniform errors. [Proposition 8.1](graph-gates/nested.pdf#page=19) shows why the extra representation promise still matters. The general monotone milestone remains open.
+
 ## Hidden DNF and CNF gates
 
 [Paper](weighted-gates/branching.pdf) · [LaTeX](weighted-gates/branching.tex) · [arXiv source](weighted-gates/branching.tar.gz) · [Learner](weighted-gates/code/marked.py) · [Run an example](weighted-gates/) · [Lean 4](barrier/lean/TollAcceptance.lean) · [Verification and contributions](weighted-gates/verification.md)
