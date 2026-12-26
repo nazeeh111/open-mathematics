@@ -209,3 +209,4 @@ def binary(execute, C, inputs):
         counts.update(out)
         print("binary", key, size, out, flush=True)
     print("binary totals", counts)
+    assert counts == {-1: 1493}

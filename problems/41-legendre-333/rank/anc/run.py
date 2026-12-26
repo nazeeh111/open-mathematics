@@ -69,6 +69,20 @@ def compute(cache, name, output, stdin=b"", args=()):
     return run(cache, output, [str(exe), *map(str, args)], [exe], stdin)
 
 
+def order_nine(cache):
+    first = compute(cache, "nine", "nine.txt").read_text().splitlines()
+    second = compute(cache, "check_nine", "check_nine.txt").read_text().splitlines()
+    assert first[0] == "centers 24 2"
+    assert len(first) == 3 and len(second) == 2
+    for i, j in zip(first[1:], second, strict=True):
+        label, a, b, m, n, tag, hits = i.split()
+        u, v, r, s, other = j.split()
+        assert (label, tag) == ("pair", "matches")
+        assert int(a) == int(u, 7) and int(b) == int(v, 7)
+        assert m == n == r == s == "4165000" and hits == other == "0"
+    print("Order-nine character and lag tests agree.")
+
+
 def front(cache):
     from planes import partition
     from moments import catalogue
@@ -83,7 +97,7 @@ def front(cache):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cache", type=Path)
-    for stage in ("symmetric", "reflected", "rational", "binary", "all"):
+    for stage in ("symmetric", "reflected", "rational", "binary", "affine", "all"):
         parser.add_argument("--" + stage, action="store_true")
     args = parser.parse_args()
     cache = args.cache.resolve()
@@ -92,6 +106,7 @@ def main():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         import residues, terminal
 
+        order_nine(cache)
         C = front(cache)
         a, lines = residues.validate(C)
 
@@ -108,6 +123,10 @@ def main():
             terminal.rational(execute, C, a)
         if args.all or args.binary:
             terminal.binary(execute, C, lines)
+        if args.all or args.affine:
+            import affine
+
+            affine.verify(execute, (cache / "totals.txt").read_bytes())
         if args.all:
             print("All rank-three terminal calculations passed.")
 

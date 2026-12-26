@@ -32,8 +32,11 @@ to resume. Use a new empty directory for independent verification.
 
 ## Terminal calculations
 
+The two order-nine tests use `nine.cpp` and `check_nine.cpp` in the default run.
+They independently recover two centers and zero matches on both.
+
 Append any of the following flags to the replay command. `--all`
-runs all four groups. Each binary is rebuilt from the supplied source.
+runs all five groups. Each binary is rebuilt from the supplied source.
 The C++ programs use the population count and bit scan builtins of
 GCC and Clang. The longer computations write one receipt and one text
 result per interval. A fresh verification regenerates the interval data.
@@ -46,6 +49,7 @@ control. A digest does not certify a computation by itself.
 | `--reflected` | `reflected`, `check_reflected` | Cases 11, 14 and 15 after the linear involution test. |
 | `--rational` | `rational`, `check_rational`, `five`, `check_five` | Cases 80 through 83. |
 | `--binary` | `binary`, `check_binary` | The 31 input rows covering cases 17, 21, 28, 31, 73, 75 and 76. |
+| `--affine` | `affine`, `check_affine`, `affine.py` | Four independent columns of affine dimension three. |
 
 `residues.py` derives the congruence restrictions from the independent
 coordinates of the full lag matrices. It verifies the input rows in
@@ -63,5 +67,22 @@ row reduction. They compare solution dimensions for each mask and
 require every exact lift to fail. A surviving harmonic word would need
 further testing on the original signs.
 
-This is a research checkpoint. The full comparison of the 31 binary
-rows is in progress. No higher rank bound is claimed here.
+Both binary calculations give the same 1,493 triples after affine
+normalization. Every one fails the linear sign test. This conclusion
+applies only in the linear rank-three argument.
+
+## Affine dimension
+
+The four-column enumeration runs in 13 pieces for the first program
+and four for the second. Both count 353,193,844 assignments with ordered
+ties, 238,295 after the first rank condition and 13,388 independent
+frames after the cubic test and the independence check. Their intermediate
+tests need not run in the same order.
+
+The first program solves the integral multiplicity equations by row
+operations. The Python check deduces the four frame counts by substitution
+and independently recovers the eight surviving frames. It checks their
+distance tables and the products for the last two frames. The mathematical
+exclusions from those identities are in the paper. This proves a necessary
+condition in every alignment of the two sign words. It leaves the search
+in affine dimensions at least four open.
