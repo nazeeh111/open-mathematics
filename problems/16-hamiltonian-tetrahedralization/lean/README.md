@@ -1,5 +1,19 @@
 # Cone duals and the moment-curve subfamily
 
+## Two exceptional adjacencies
+
+[Preprint](../two-exceptions.pdf) · [Computational checks](../exceptions/)
+
+[PairBalance.lean](PairBalance.lean) proves the signed coefficient calculation in Section 3. A free circuit is supplied with two lists of integer spoke weights and a flag recording whether it surrounds the digon. The function `orbit` combines orientations with the indicated signs and winding changes. Theorem `orbit_leading` computes the leading term for any weight obeying the midpoint identity. Theorems `common_sign` and `nonzero` give sign agreement and nonvanishing for a finite list of products with the pin data, circulation inequalities and arrow counts specified in the paper. The module also proves the disk identities, the numerical density bound, the sign change under reversal, the affine cancellation and the three-edge cut counts.
+
+Run from this directory with Lean 4.19.0 and the standard library.
+
+```sh
+lean PairBalance.lean
+```
+
+The direct check and a separate import gave the same axiom reports for 15 declarations, using only `propext`, `Quot.sound` and in two cases `Classical.choice`. The module does not formalize the construction of a plane map's factor data, the topological winding argument, the bijections between orientations and matchings, the geometric insertion or the catalog. Those inputs and deductions are justified in writing or by the separate computations at the links above.
+
 ## Two triangles forming a cut
 
 [Preprint](../fan-trees.pdf) · [Examples and checks](../fans/)
