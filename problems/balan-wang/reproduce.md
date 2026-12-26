@@ -57,6 +57,7 @@ Continue with the detailed guides.
 * [Seven measurements](four/) separates numerical discovery from the proof of global optimality. The displayed approximate rows alone do not identify the optimizer.
 * [Other design objectives](criteria/) explains how to realize the column-isometric, trace-constrained and least-squares optimizers and regenerate their certificates.
 * [Elliptic grids](elliptic/) documents generation, equal and unequal counts, rigorous tails, exact balancing and analytic versus rounded frames. Exponentially ill-conditioned numerical outputs can lose rank at finite precision.
+* [Sensing errors](calibration/) gives the exact per-array verification and the paired simulations with known and nominal rows. Run `python3 -B -O calibration/verify.py --sanitize` for the 486 direction records. These use their own replay, separate from `replay.py full`.
 * [Recovery](decoder/) gives the rational observation format, a worked example, the center and least-squares solvers, and the independent verifier for their outputs.
 
 For the fixed-surplus construction, the strip-width check uses integer coordinates. The orthogonal complement and the Fourier generators print approximate matrices as CSV.

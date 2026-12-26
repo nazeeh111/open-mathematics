@@ -24,6 +24,8 @@ AUXILIARY={
     'spectrum': [],
     'concentration': [],
     'near': [],
+    'incidence': [],
+    'smoothing': [],
     'criteria': ['criteria/*.py','criteria/README.md','criteria/*.json',
                  'criteria/certificates/*.json','four/*.py','four/certificates/*.json',
                  'requirements.txt','design/certify.py','design/independent.py',
