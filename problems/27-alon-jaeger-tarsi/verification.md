@@ -1,5 +1,30 @@
 # Verification and status, 26 December 2026
 
+[Joining annihilator tests and nowhere-zero vectors over the five-element field](joining.pdf) by Nazeeh Abdul-Hadi · [LaTeX](joining.tex) · [Source and checks](joining-arxiv.zip) · [Lean row argument](joining/Rows.lean) · [Lean bounds](joining/Counts.lean)
+
+## One extra form through rank 22
+
+For any invertible matrix over F₅ of order at most 22, its nowhere-zero witnesses span the whole input space. This is the [second formulation](polar/Witness.lean) of the homogeneous extra-form property. More generally, a list of nonzero forms of rank at most 22 is avoidable if each subspace of dimension r contains at most 2r+1 labels. At length 27 and rank 12 or length 36 and rank 17 the [new theorem](joining.pdf) requires at most 2r labels in every proper subspace. The ordinary [affine matrix result](columns.pdf) reaches dimension 26.
+
+### Reproduction and independent audit
+
+The [source archive](joining-arxiv.zip) includes the [driver](joining/replay.py) and [replay instructions](joining/). The PDF was built by three passes of pdfLaTeX with shell escape disabled from the extracted archive and inspected in rendered form. Separate bounded Codex reviews used pinned inputs and independent implementations. They are internal checks. The finite computations establish the enumerated assertions once the coverage arguments in the manuscript are applied.
+
+* Rank 12 uses a [search on 144,358 plane configurations](joining/planes.cpp). An independent checker extended support orbits, fixed three shift coordinates and omitted the determinant shortcut. Both searches found zero survivors. A separate basis-exchange calculation multiplied by the full list in the original ring and reproduced the [four multiplication rows](joining/products.cpp). The degree-five argument retains the common direction between two six-spaces. Only the degree-four result is used after projecting away that direction. Review corrected the singleton-pivot argument. A paid deletion on a repeated point could otherwise pay for more than one label.
+* Rank 17 uses restrictions of cohomology classes to seven points. Direct multiplication in the truncated polynomial ring agreed with [the three-check calculation](joining/choices.cpp) on 30,928 visits. It is necessary to search for a successful triple. In 48 of the 1,232 visits of type 2223333 there was just one successful choice.
+* Rank 22 uses [7,597 numerical profiles](joining/profiles.py), [37,320 height tests](joining/heights.cpp) and [1,248 checks on six positions](joining/fibres.py). The initial seven direction patterns omitted one projective class of type 2211. The two classes have singleton slope ratios 2 up to inversion, or 4. The revised calculation checks both. A second calculation used all 336 multiplicity assignments and 15,625 linear forms. Review also identified a six-direction obstruction that can arise when merging a triple and a pair. The proof handles it by changing the merger once the slack bound forces a two-dimensional intersection.
+* The [matrix tests](joining/examples.py) check every invertible matrix of order two and all 24 nonzero extra forms at five, the ternary negative control, and eight witness bases per order at 12, 15, 17 and 22. These are regression tests.
+
+### Formal scope
+
+Lean 4.19.0 verified 16 declarations in [Counts.lean](joining/Counts.lean) and [Rows.lean](joining/Rows.lean), with dependencies contained in the standard Lean axioms. These establish arithmetic implications for the projection and rank bounds and the length-nine contradiction from the row and coefficient conditions. The derivation of the conditions, the exhaustive tables, the general geometry and the full assertion at five remain outside Lean.
+
+### Status and contributions
+
+The December 26 checks of [graded injectivity](https://hexagonmath.org/2612.04439), public threads and repositories discussed in the order-26 record below revealed no prior resolution at five or earlier proof of these bounds. No priority or external peer review is claimed.
+
+Nazeeh Abdul-Hadi initiated and directed the project, specified the dimension-15 and rank-11/12 starting point and requested the independent audits and formal verification. OpenAI Codex developed the mathematics, manuscript, code and formal checks.
+
 [Combining columns and nowhere-zero vectors in dimension twenty-six](columns.pdf) by Nazeeh Abdul-Hadi · [LaTeX](columns.tex) · [Source and checks](columns-arxiv.zip) · [Lean substitution proof](columns/Combine.lean) · [Coefficient identities](columns/Lower.lean) · [Bounds](columns/Bounds.lean)
 
 ## Affine avoidance through order 26
