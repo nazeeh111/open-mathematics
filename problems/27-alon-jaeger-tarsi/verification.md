@@ -1,5 +1,29 @@
 # Verification and status, 26 December 2026
 
+[Combining columns and nowhere-zero vectors in dimension twenty-six](columns.pdf) by Nazeeh Abdul-Hadi · [LaTeX](columns.tex) · [Source and checks](columns-arxiv.zip) · [Lean substitution proof](columns/Combine.lean) · [Coefficient identities](columns/Lower.lean) · [Bounds](columns/Bounds.lean)
+
+## Affine avoidance through order 26
+
+For all invertible matrices over F₅ of order at most 26, each input and each output position can avoid a prescribed field element. Setting all forbidden elements to zero gives the original assertion. The [paper](columns.pdf) uses the [fixed-order equivalence](pivots/Transfer.lean), [order 25](cubic.pdf) and the [extra-form theorem through rank 21](polar.pdf).
+
+### Reproduction and independent audit
+
+The [archive](columns-arxiv.zip) contains the paper source and [ancillary files](columns/). Three passes of pdfLaTeX with shell escape disabled produced the 29-page PDF from the extracted package. Seven bounded internal reviews used separate Codex sessions with pinned inputs. They covered different parts of the proof. There is no assertion of external peer review.
+
+* The [driver](columns/replay.py) regenerated 22,552 candidate profiles and checked every row of six numerical tables. It rejected 99 altered or truncated outputs. The [matrix tests](columns/matrix.py) covered all 480 invertible matrices of order two with 25 translated offsets each, detected the ternary obstruction and tested 32 matrices of order 26 with both homogeneous and affine exclusions. These tests check the interpretation of the result.
+* The seven-check tests include 505 plane classes and 4,382 three-space classes. Independent multinomial calculations gave the same ranks. The [height search](columns/heights.cpp) covered 63,360 configurations. Review clarified that substitution is injective on polynomials with coefficients in the original field. At ten checks the proof now handles the case of zero relations separately, since two triples can give surplus two before homogenization.
+* The [eleven-unit test](columns/eleven.cpp) checks rank on the original positions. In the row retaining all eleven, the 1,037 spaces passing the polynomial tests all violate the required subset rank. Independent enumeration of the projective supports and a separate implementation of the polynomial and line conditions confirmed the exclusions. At twelve units the individual quadratic ranks depend on the choice of coordinates. The supplied representatives give 1,456 then 1,037 visits after the rank and point tests. A different choice exposed a discrepancy in draft intermediate counts. The [simultaneous test](columns/lines.cpp) rejects all cases at twelve and thirteen units.
+
+### Formal scope
+
+Lean 4.19.0 checked 15 declarations in three files. [Combine.lean](columns/Combine.lean) proves the retraction and injectivity of the indeterminate substitution, its effect on the equations and preservation of forbidden-ideal membership. [Lower.lean](columns/Lower.lean) proves two coefficient identities and [Bounds.lean](columns/Bounds.lean) checks numerical implications. The reported dependencies are contained in the standard three axioms. The projective size calculation has no axiom dependencies. The complete argument over F₅, in particular the geometric reductions and exhaustive calculations here, remains outside Lean.
+
+### Status and contributions
+
+The December 26 literature and repository checks included [Jafari](https://hexagonmath.org/2612.04439), [Wu and Peng](https://doi.org/10.5281/zenodo.25404076), [the public errata discussion](https://github.com/BoundlessResearch/OpenProblems/issues/1151), [the group-ring question](https://github.com/the-omega-institute/trureturing/issues/14273), [MathOverflow](https://mathoverflow.net/questions/311958/a-nowhere-zero-point-in-a-linear-mapping-conjecture), [the aiXiv tracker](https://aixiv.online/problems/alon-jaeger-tarsi-conjecture) and [the formal statement](https://github.com/google-deepmind/formal-conjectures/commit/25a24031ff6bea625311c85585e4a2b77025a098). No verified unrestricted result at five or prior proof through dimension 26 was found. Search cannot certify priority.
+
+Nazeeh Abdul-Hadi initiated and directed the project, specified the dimension-15 starting point and the one-extra-form reduction to ranks 11 and 12, and requested independent audit and formal verification. OpenAI Codex developed the arguments, manuscript, programs and formal proofs.
+
 [Polar forms and one extra linear form in the Alon–Jaeger–Tarsi problem](polar.pdf) by Nazeeh Abdul-Hadi · [LaTeX](polar.tex) · [Source and checks](polar-arxiv.zip) · [Lean branching proof](polar/Branch.lean) · [Lean spanning criterion](polar/Witness.lean) · [Lean bounds](polar/Numbers.lean)
 
 ## One extra form through rank 21

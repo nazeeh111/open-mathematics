@@ -1,6 +1,10 @@
 # 27 · Alon–Jaeger–Tarsi nowhere-zero vectors
 
-**Partial resolution, 26 December 2026.** In every dimension over every finite field of order at least four **other than five**, each invertible matrix sends some nowhere-zero vector to a nowhere-zero vector. Over the five-element field the result here reaches **dimension 25**, including arbitrary forbidden values at every input and output coordinate. With one additional nonzero linear form, homogeneous avoidance holds through rank 21. The first unresolved matrix case here is dimension 26 over F₅. [Lean 4 theorem outside F₅](formal/Sharp/Field.lean) · [Replay record](formal/replay.txt) · [Verification and credits](verification.md)
+**Partial resolution, 26 December 2026.** In every dimension over every finite field of order at least four **other than five**, each invertible matrix sends some nowhere-zero vector to a nowhere-zero vector. Over the five-element field the result here reaches **dimension 26**, including arbitrary forbidden values at every input and output coordinate. With one additional nonzero linear form, homogeneous avoidance holds through rank 21. The first unresolved matrix case here is dimension 27 over F₅. [Lean 4 theorem outside F₅](formal/Sharp/Field.lean) · [Replay record](formal/replay.txt) · [Verification and credits](verification.md)
+
+[Combining columns and nowhere-zero vectors in dimension twenty-six](columns.pdf) · [LaTeX](columns.tex) · [Source and checks](columns-arxiv.zip) · [Lean substitution proof](columns/Combine.lean) · [Coefficient identities](columns/Lower.lean) · [Bounds](columns/Bounds.lean)
+
+**Order 26 over F₅.** For every invertible matrix of order at most 26 and any one forbidden value at each input and output coordinate, some vector avoids them all. The proof combines selected columns with indeterminate coefficients and treats the eleven-, twelve- and thirteen-unit systems by testing shifts of the original code. The [replay guide](columns/) distinguishes the computations, the written arguments and the Lean results.
 
 [Polar forms and one extra linear form in the Alon–Jaeger–Tarsi problem](polar.pdf) · [LaTeX](polar.tex) · [Source and checks](polar-arxiv.zip) · [Lean branching proof](polar/Branch.lean) · [Lean spanning criterion](polar/Witness.lean) · [Lean bounds](polar/Numbers.lean)
 
@@ -54,7 +58,7 @@ For every irredundant cover of a finite abelian group G by m ≥ 2 cosets, the i
 
 ### The remaining field
 
-At five the new ratio 5/2 exceeds √5. Proposition 2.2 of the [seven-element paper](seven.pdf) proves that this ratio is optimal under its narrow-sector condition. The [order-25 proof](cubic.pdf) uses simultaneous restrictions on the shifts of short codes. No counterexample has been found here.
+At five the new ratio 5/2 exceeds √5. Proposition 2.2 of the [seven-element paper](seven.pdf) proves that this ratio is optimal under its narrow-sector condition. The [order-26 proof](columns.pdf) uses simultaneous restrictions on the shifts of short codes. No counterexample has been found here.
 
 ### Earlier matrix constructions
 
