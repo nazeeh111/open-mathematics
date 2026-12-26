@@ -1,0 +1,1596 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Pallet loading on multiples of the long side},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\res}[2]{\langle #1\rangle_{#2}}
+\newcommand{\opt}{\operatorname{Opt}}
+\newcommand{\ind}[1]{[\,#1\,]}
+\setlength{\emergencystretch}{1.6em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\newcommand{\hor}{\mathsf H}
+\newcommand{\ver}{\mathsf V}
+\title[Multiples of the long side]{Pallet loading on multiples of the long side}
+\newcommand{\el}{\mathsf{E}}
+\newcommand{\laa}{\mathsf{L}}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 90C10}
+\keywords{Pallet loading, packing congruent rectangles, discrete geometry, succinct certificates}
+\date{}
+\begin{document}
+
+\begin{abstract}
+Consider packing identical rectangles with parallel axes and
+independent quarter turns, with the two wall lengths, the two tile
+lengths and the requested count given in binary. After normalization
+let the tile lengths be \(a\) and \(b=da+1\). On walls divisible
+by \(b\) and at least \(ab\), the area bound misses the optimum by
+at most one tile. When the area bound leaves \(b\) cells
+empty, a test using both period counts is exact
+on a family with both counts unbounded. In the same vacancy
+regime, suppose one wall is below \(2ab\).
+As we add periods \(ab\) to the other wall, the first period count
+giving equality is determined to within one, or we prove equality
+impossible at every length. The bounds coincide on several families.
+For example, the area bound of 801 fails for tiles of sides 8 and 17
+on a board of sides 221 and 493. At the next period the bound
+of 1022 is attained. The proofs use a signed count of starts and
+constructions with direct access to any tile in polynomial bit time.
+\end{abstract}
+\maketitle
+
+\section{The height question}
+
+Can an \(A\) by \(B\) rectangle hold \(n\) copies of a \(v\)
+by \(w\) rectangle with axes parallel to its own, independent
+quarter turns, arbitrary real translations and disjoint interiors?
+All five inputs are positive integers given in binary. Problem 55 of
+the Open Problems Project asks for the complexity of this decision
+\cite{TOPP}. Even membership in NP is at issue \cite{Marenco}
+since \(n\) can be exponential in the input length.
+
+Divide all lengths by the greatest common divisor of the tile lengths
+and round the walls down. This preserves feasibility. Indeed the
+scaled tile sides are integers, so rounding down all lower left
+coordinates preserves every separation and containment inequality.
+The reverse implication follows by scaling up. Henceforth use these
+normalized units and write the tile sides as \(a<b\). Take \(d,Q,R,k,l,s,t,m,e\) to be integers.
+Our hypotheses are
+\begin{equation}\label{main}
+ a\ge2,\qquad b=da+1,\quad d\ge1,\qquad
+ W=Qb,\quad H=Rb,\qquad Q,R\ge a .
+\end{equation}
+Write
+\begin{align*}
+ Q&=ka+s,\quad R=l a+t,\qquad 0\le s,t<a,\\
+ st&=ma+e,\quad 0\le e<a,\qquad N=\fl{QRb/a}.
+\end{align*}
+A period is \(ab\). The area bound is \(N\), leaving area \(eb\).
+A period added to the height can be filled with \(Qb\) tiles.
+The width has the corresponding property.
+
+\begin{theorem}\label{basic}
+Under \eqref{main} the optimum is \(N-1\) or \(N\).
+It is \(N\) if either
+\[
+ e\ge\min(m,a-s,a-t)
+ \qquad\text{or}\qquad
+ \max(k,l)\ge m\ \text{ and }\ de\ge m .
+\]
+\end{theorem}
+
+Let
+\[
+ \tau=kl-\min(k,l)+1,\qquad m'=m+a-s-t .
+\]
+Thus \(\tau=\max\{(k-1)l+1,(l-1)k+1\}\), and
+\((a-s)(a-t)=m'a+e\).
+
+\begin{theorem}\label{folded}
+Under \eqref{main} the area bound is attained if
+\(d e\ge m\) and \(\tau\ge m\).
+For \(e=1\), attainment implies at least one of the two conditions
+\begin{equation}\label{plusminus}
+ \bigl(d\ge m,\ \tau\ge m\bigr)
+ \quad\text{or}\quad
+ \bigl(d\ge m',\ kl+1\ge m'\bigr).
+\end{equation}
+Consequently if \(e=1\) and the second alternative fails,
+the first is an exact test.
+\end{theorem}
+
+\begin{example}\label{square}
+For \(h\ge2\) and \(\varepsilon=0,1\), set
+\[
+ k=l=h,\qquad m=d=h(h-1)+1+\varepsilon,\quad
+ a=4(m+1),\quad s=t=2m+1 .
+\]
+Here \(e=1,\ m'=m+2\). The exact optimum is
+\(N-\varepsilon\). For \(h=2\) the two squares have
+side lengths 1911 and 3969, tile dimensions \(16\times49\)
+and \(20\times81\), and optima 4658 and 9723 respectively.
+Both period counts grow without bound, and taking \(h\)
+to be a power of two makes them exponential in the total
+input bit length.
+\end{example}
+
+For the next theorem keep the width between one and two periods.
+The following quantities refer to \(k=1\), \(e=1\), \(m\ge2\)
+and \(s,t\le a-2\), the case left by the first test.
+Set \(u=a-t\). Define \(L_+\) to be \(m\) if \(d\ge m\)
+and infinity otherwise. Define \(L_-\) to be \(u\) if \(d\ge u-1\)
+and infinity otherwise.
+
+\begin{theorem}\label{threshold}
+Suppose \eqref{main} holds with \(k=1\), \(e=1\),
+\(m\ge2\), and \(s,t\le a-2\). Let \(L\) be the first
+positive \(l\) at which the area bound is attained, taking \(L=\infty\)
+if there is none. With \(\infty+1=\infty\),
+\[
+ \min(L_+,L_-)\ \le L\ \le \min(L_+,L_-+1).
+\]
+If \(L_-<L_+\), one can replace \(L_-+1\) on the right
+by \(L_-\) under the arithmetic test in
+Section~\ref{construction}. For \(u=2\) this always works.
+For \(u=3\) we have an exact answer in all cases.
+When \(L_-=3<L_+\), it is
+\[
+ L=3+\ind{s=m+2\text{ and }d=2}.
+\]
+\end{theorem}
+
+Thus for given \(a,d,s,t\) in Theorem~\ref{threshold} at most one
+value of \(l\) can be in doubt. When it is, at most one request
+\(n\) remains in doubt. The tests take polynomial bit time. For
+every guaranteed positive answer, a certificate of linear bit length
+can be verified in polynomial bit time, and a specified tile can be
+returned in polynomial bit time. This includes all positive answers
+when our bounds agree.
+
+\begin{example}\label{start}
+Take \(a=8\), \(s=t=5\), so \(m=u=3\). With \(d=2\) the two
+tests of Theorem~\ref{basic} do not decide attainment at any
+height. Theorem~\ref{threshold} gives \(L=4\). At \(l=3\)
+the board is \(221\times493\) and the optimum is 800.
+At \(l=4\) the board is \(221\times629\) and the optimum is 1022.
+Changing to \(d=3\) gives \(L=3\), including the optimum
+1178 on \(325\times725\).
+\end{example}
+
+\subsection*{Relation to prior work}
+The classical modular bounds and large-rectangle results of
+Barnes concern the same two orientations \cite{Barnes}.
+The problem here is to tell whether a particular area bound is
+attained at a specified height. A useful early reduction compares
+the lists of lengths fitting on a line \cite{Minimum}. Related
+block constructions appear in \cite{Martins}. We use the one-period
+answer of \cite{Change}, where the additional allowance on each
+line increases once. In our longer direction it can increase
+arbitrarily many times. The general width reduction of \cite{Period}
+gives a threshold for removing whole periods. Our thresholds here
+can concern the first few periods, far below that bound.
+
+\section{A count and a staircase}\label{startproof}
+
+Use integer positions and half-open rectangles. Tiles of type
+\(\hor\) have width \(b\) and height \(a\), and tiles of type
+\(\ver\) have width \(a\) and height \(b\).
+It suffices for the first assertion of Theorem~\ref{basic}
+to use the subboard \(Q=a+s,\ R=a+t\). The extra strips
+can be tiled exactly, and removing their areas subtracts an
+integer from the area bound. The one-change result
+\cite[Theorem 1.1(2)]{Change} applies with both thresholds \(a\).
+Indeed with \(i\) long sides omitted on a line one can fit
+\(di+\ind{i\ge a}\) short sides, since \(i<2a\).
+The optimum on this subboard is
+\[
+ d(a+s)(a+t)+a+s+t+m-\ind{e<\min(m,a-s,a-t)}.
+\]
+This gives the first test and the interval. If \(s=0\) or \(t=0\)
+the board can also be tiled in one orientation.
+
+For the second test take \(k\ge m\) by symmetry and assume
+\(m>0\). Reduce \(k\) to \(m\), reserving the excess width for
+vertical tiles. In the reduced board put
+\[
+ D_i=\min(i d s,m b),\qquad 0\le i\le t .
+\]
+Thus \(D_0=0,\ D_t=mb\), since \(dst=m(b-1)+de\ge mb\).
+Use the following grids for \(i=0,\ldots,t\), omitting empty ones.
+Grid sizes give the numbers of columns and rows.
+\[
+\begin{array}{c|rr|rr}
+\text{type}&x&y&\text{columns}&\text{rows}\\\hline
+\ver &0&i b-1&D_i&1\\
+\hor &D_i a&i b&s&d\\
+\ver &D_i a+s b&i b&mb-D_i&1
+\end{array}
+\]
+The triples have width \((ma+s)b\). At height \((i+1)b-1\)
+the right vertical grid of one triple and the left vertical grid
+of the next are separated by
+\[
+ sb-(D_{i+1}-D_i)a\ \ge\ sb-dsa=s.
+\]
+There is no other overlap in the height projections of successive
+triples. The unused area up to height \((t+1)b-1\) is therefore
+\[
+ tsb-mba=eb.
+\]
+Above this height use horizontal tiles. The remaining height is
+\((l b-d)a\), a nonnegative multiple of \(a\).
+This proves Theorem~\ref{basic}.
+
+\subsection{Returning to an earlier column}\label{reuse}
+We prove the first assertion of Theorem~\ref{folded}.
+By symmetry assume \(m\le (k-1)l+1\). Only \(2\le k<m\)
+remains. Use the same \(D_i\) as before, but work in width
+\(Qb\), keeping only \(kb\) vertical tiles per triple.
+For each step \(i=0,\ldots,t\) put
+\[
+ j_i=\max\left(0,\ce{\frac{D_i-kb}{(k-1)b}}\right),
+ \quad p_i=\min\bigl(j_i(k-1),m-k\bigr),
+ \quad x_i=D_i-p_i b.
+\]
+Use the previous triple with \(D_i\) replaced by \(x_i\),
+\(mb\) replaced by \(kb\) in the right count, and the height
+\(ib\) replaced by \((i+j_i a)b\) throughout. Thus
+\(0\le x_i\le kb\), \(x_0=0,\ x_t=kb\), and \(j_t\le l-1\).
+Since \(D_{i+1}-D_i\le ds<b\), the number \(j_i\) increases
+by at most one. Without an increase, separation and the
+vacancy count at the join are as before.
+
+When \(j_{i+1}=j_i+1\), write \(r=p_{i+1}-p_i\). We have
+\(1\le r\le k-1\) and \(x_i>(k-1)b\), since the next
+\(D\) crosses the capacity \(kb+p_i b\). At height
+\[
+ F=(i+j_i a+1)b-1
+\]
+the left and middle grids end, the right grid ending one
+unit later. Put \(G=F+ab,\ X=(x_i-rb)a\). Use the following
+five grids.
+\[
+\begin{array}{c|cc|cc}
+\text{type}& x & y &\text{columns}&\text{rows}\\\hline
+\ver&0&F&x_i-rb&a\\
+\hor&X&F&s&b\\
+\hor&X+sb&F&ra&b-d\\
+\ver&X+sb&F+(b-d)a&rb&1\\
+\ver&x_i a+sb&F+1&kb-x_i&a
+\end{array}
+\]
+Indeed the third and fourth grids occupy width \(rab\)
+and combined height \(ab+1\). Thus the first two grids
+end at \(G\) and the part to their right ends at \(G+1\).
+All columns are filled continuously from the indicated
+ends of the preceding triple. At height \(G\) the next
+left grid begins. The clearance there is
+\[
+ X+sb-x_{i+1}a=sb-(D_{i+1}-D_i)a .
+\]
+The rest of the next triple begins at \(G+1\).
+This proves disjointness and leaves exactly the original
+\(eb\) vacancies after summing the clearances. At the top
+there are \(Q\) columns of \((l-j_t)b-d\) horizontal tiles
+each. This number of rows is nonnegative.
+
+\section{One exceptional residue}\label{gaps}
+
+For the upper bounds assume \eqref{main}, \(e=1\),
+\(m\ge2,\ s,t\le a-2\), and assume \(N\) tiles fit.
+In particular \(s,t\ge3\). A vacancy is an uncovered unit cell.
+Write \(X,Y\) for the counts of \(\hor,\ver\), respectively.
+A sample of columns or rows consists of all those of one residue
+modulo \(b\). Indices start at zero.
+
+\begin{lemma}\label{reslemma}
+After exchanging axes and tile types if necessary, all \(b\)
+vacancies are on one row sample \(\rho\), one in each column sample.
+\end{lemma}
+\begin{proof}
+Take a column sample \(i\) and row sample \(j\). Let \(Y_i\)
+count vertical tiles meeting the column sample and \(X_j\)
+horizontal tiles meeting the row sample. At the \(QR\)
+intersections the number of vacancies is
+\[
+ QR-Y_i-X_j ,
+\]
+because a short side hits at most once and a long side hits
+exactly once. These nonnegative entries sum to \(b\).
+Subtracting the two maxima from \(QR\) gives a minimum of zero.
+Hence in the lists of deficits from the two maxima, just one
+entry is one, all others being zero. This proves the description
+after a possible exchange.
+\end{proof}
+
+By reflecting in a horizontal line if necessary take \(0<\rho<b\).
+Let \(y_i=\rho+ib\), \(0\le i<R\), be the exceptional rows, also
+called markers. Put \(g_i\) equal to their vacancy counts and
+\(T_i=\sum_{j=0}^i g_j\), with \(T_{-1}=0\).
+Write \(\phi_i=y_i\bmod a\). We use \(\langle x\rangle_c\) for
+the least nonnegative residue modulo \(c\).
+
+\begin{lemma}\label{stocks}
+The total \(Y\) is divisible by \(b\). The numbers of vertical
+starts at \(y_i\) and \(y_i+1\) are congruent respectively to
+\(B_i\) and \(-B_i\) modulo \(b\), where
+\[
+ B_i=\res{dT_i}{b}.
+\]
+Every other height has a multiple of \(b\) vertical starts.
+If \(0<T_i<b\), the two batches together have at least \(b\)
+starts. All their tiles meet every row from \(y_i+1\)
+through \(y_i+b-1\).
+\end{lemma}
+\begin{proof}
+At a row of vacancy count \(g\) the number of vertical tiles
+is congruent to \(dg\) modulo \(b\), by the width equation and
+\(ad=b-1\). In particular the sum of these numbers over an
+ordinary row sample is divisible by \(b\), and it counts every
+vertical tile exactly once. Subtracting consecutive row counts
+gives starts minus starts \(b\) rows earlier. Summing these
+differences at spacing \(b\), with zeros below the board,
+gives the claimed congruences. Since \(\gcd(d,b)=1\), a
+strictly intermediate total gives \(B_i\ne0\). The height
+intervals then give the last assertion.
+\end{proof}
+
+In a physical column mark one event for each vertical tile,
+at its start, and one for each vacancy. The phases of the
+events, meaning their heights modulo \(a\), are
+\(0,1,2,\ldots\) read cyclically. Indeed horizontal tiles have
+height \(a\) and the other two lengths are \(1\bmod a\).
+The number of events is \(t+a r_x\), \(0\le r_x\le l\), since the
+height is \(Rb\) and there is at most one vacancy in this column.
+Let \(G_j\) be the total number of vacancies of phase \(j\).
+Summing the event counts over the columns and then at one phase
+gives
+\begin{equation}\label{event}
+ \sum_x r_x=rb,\qquad
+ r=\frac{Y}{b}-\frac{Qt-1}{a},\qquad
+ G_j\equiv r+s\ind{j<t}\pmod a.
+\end{equation}
+For the last relation, each start of a vertical tile accounts
+for \(a\) columns. Also
+\begin{equation}\label{totals}
+ X=b(Ql-r)+d .
+\end{equation}
+Write \(v=\res ra\). Taking least nonnegative representatives
+in \eqref{event} and using \(\sum_j G_j=b\) gives
+\begin{equation}\label{small}
+ d\ge m+v-t\ind{s+v\ge a}.
+\end{equation}
+In particular at least two markers have vacancies. One of the
+two phase ranges has nonzero residue and each has at least two
+members.
+
+\section{Counting horizontal ends}\label{ending}
+
+We still assume all the hypotheses of Section~\ref{gaps}, in
+the order giving the exceptional row sample. The main case
+for this section is \(l=1\). The argument also gives a
+necessary condition at greater heights.
+
+\begin{lemma}\label{chains}
+If \(l+t\le a-1\), then
+\[
+ kl\ \ge\ m+v+\fl{r/a}-(l+t)\ind{v+s\ge a}.
+\]
+\end{lemma}
+\begin{proof}
+Let \(F(y)\) count horizontal tiles starting at height \(y\)
+and \(U(y)\) count those crossing row \(y\). Use zeros outside
+the board. We have
+\[
+ F(y)-F(y-a)=U(y)-U(y-1).
+\]
+Within the board \(U(y)\) is \(s\) minus the vacancy count of
+the row, modulo \(a\). Put
+\(J_i=\sum_{0\le j\le i,\ j\equiv i\bmod a}g_j\) for \(i<R\),
+with the empty sum zero. Summing the preceding difference in
+steps of \(a\) through \(y_i-a\) gives
+\begin{equation}\label{ends}
+ F(y_i-a)\equiv s\ind{\phi_i=0}+J_{i-1}-J_{i-a}\pmod a .
+\end{equation}
+Indeed the last possible vacancy row of the same phase is
+\(y_{i-a}\), and for the preceding phase it is \(y_{i-1}\).
+When \(y_i<a\), we have \(i=0,\ 0<y_i<a\), so both sides vanish.
+
+Sum \eqref{ends} along each of the \(a-1\) chains of indices
+\(0\le i<R\) modulo \(a-1\). The \(J\)'s telescope. If \(I\)
+is the last index of a chain, the surviving term is \(J_{I-1}\)
+with \(R-a\le I-1\le R-2\). Thus it is the full \(G_{\phi_{I-1}}\).
+By \eqref{event} the chain total is congruent to
+\[
+ r+s C,\qquad
+ C=\#\{i\text{ on the chain}:\phi_i=0\}+\ind{\phi_{I-1}<t}.
+\]
+In fact \(C\) is zero or one. Phases decrease by one on each
+chain and there are at most \(l\) steps since
+\(R-1=l(a-1)+l+t-1\). After a zero, a further \(j\) steps give
+\(\phi_{I-1}=a-1-j\ge t\). Across all chains the sum of the
+\(C\)'s is \(l+t\). The first term counts \(l\) complete cycles
+and one more zero if \(\phi_{R-1}<t\), while the terminal
+phases omit exactly \(\phi_{R-1}\). Consequently
+\[
+ \sum_{i=0}^{R-1} F(y_i-a)\ \ge\
+ (a-1)v+(l+t)s-a(l+t)\ind{v+s\ge a}.
+\]
+
+For the upper bound let \(P_j\) count horizontal starts at
+heights of residue \(j\bmod b\). Sum the row widths over the
+sample of residue \(j\). Each vertical tile hits this sample
+once, so
+\[
+ \sum_{h=0}^{a-1}P_{j-h}=QR-aY/b-\ind{j=\rho}.
+\]
+Thus \(P_j-P_{j-a}=-\ind{j=\rho}+\ind{j=\rho+1\bmod b}\),
+with indices read cyclically. Since addition of \(a\) makes
+one cycle, these numbers \(P_j\) differ by at most one.
+Their sum is \(X\) in \eqref{totals}. Hence the sum of
+the \(F(y_i-a)\), which is at most \(P_{\rho-a}\), is
+at most \(Ql-r+1\). Combining and using \(st=ma+1\)
+proves the lemma.
+\end{proof}
+
+\begin{proposition}\label{firstbound}
+If \(l=1\), then \(k\ge m\) and \(d\ge m\).
+\end{proposition}
+\begin{proof}
+It suffices to show \(v+s<a\) by Lemma~\ref{chains} and
+\eqref{small}. Suppose \(v+s\ge a\), so \(v\ge2\). Every
+phase from \(t\) through \(a-1\) occurs at vacancies by
+\eqref{event}. Call these the upper phases.
+
+A column containing a vertical start of upper phase has \(a+t\)
+events, by the column description and \(l=1\). With no vacancy
+it consists entirely of vertical tiles. With one vacancy it
+contains exactly \(d\) horizontal tiles, by its height. If
+\(\phi_i\) is an upper phase, consider a vertical start at
+\(y_i\). Each of its columns must have a vacancy later.
+Indeed without a vacancy its start would be zero modulo \(b\).
+If the vacancy came earlier, the distance from it to this
+start would give \(1+ja\equiv0\bmod b\) for the number \(j\le d\)
+of intervening horizontal tiles. Hence \(j=d\), leaving no
+horizontal tile below the vacancy. This contradicts \(\rho>0\).
+
+Now put \(Z_i=(aB_i+T_i)/b\), an integer by Lemma~\ref{stocks}.
+At an upper phase we have
+\[
+ aB_i\le b-T_i,\qquad
+ T_i>0\ \Longrightarrow\ Z_i=1,\quad T_i\equiv1\pmod a
+ \ \text{ when }T_i>0 .
+\]
+For the inequality we used distinct columns of the simultaneous
+starts. If \(\rho=b-1\), then \(\phi_0=0\) and each upper phase
+has just one marker. Two consecutive upper phases with positive
+vacancy counts now contradict \(G_j\equiv v\pmod a\).
+
+Suppose instead \(0<\rho<b-1\). At an upper phase \(\phi_i\)
+with \(i>0\), starts at \(y_{i-1}+1\) have this same phase.
+By the reflected argument each of their columns has a vacancy
+earlier. To see this directly, if the vacancy were later
+the intervening horizontal tiles would again number \(d\),
+leaving none above it and forcing \(\rho=b-1\). If
+\(0<T_{i-1}<b\), we get
+\[
+ a(b-B_{i-1})\le T_{i-1},
+ \qquad Z_{i-1}=a,
+ \qquad T_{i-1}\equiv0\pmod a .
+\]
+Here \(Z_{i-1}\le a\) follows from \(B_{i-1}<b\) and
+\(T_{i-1}<b\) by integrality. Thus every nonzero \(g_i\) in
+an upper phase is one modulo \(a\), including the case
+\(T_{i-1}=0\). Each upper phase must occur at least twice
+with positive vacancy count since \(v\ge2\). There are at
+most two occurrences of each phase. Take consecutive upper
+phases \(t,t+1\). The first occurrence of \(t\) and the
+immediately following \(t+1\) both have vacancies. The
+intermediate total would have to be both one and zero
+modulo \(a\), a contradiction.
+\end{proof}
+
+\section{Charging the gaps between row samples}\label{both}
+
+This section proves necessity in Theorem~\ref{folded}. Return to
+the hypotheses of Section~\ref{gaps}. We no longer require
+either period count to be one. We will count horizontal ends
+on a consecutive interval of markers. By reflecting if needed
+we may take \(0\le\rho<b-1\) here. When \(\rho=0\) we use
+\eqref{ends} only for \(i>0\), where its proof is unchanged.
+
+\begin{lemma}\label{window}
+Suppose \(l+t\le a-1\). There is an interval \([p,q]\)
+of marker indices containing all indices with \(g_i\not\equiv0
+\bmod a\). With \(D=q-p+1,\ J=\ce{D/(a-1)}\) it satisfies
+\(J\le l\). Moreover
+\begin{enumerate}
+\item All \(J-1\) internal cuts after successive blocks of
+\(a-1\) indices have \(0<T_i<b\), where a cut after \(i\)
+lies between \(i\) and \(i+1\).
+\item The sum of \(F(y_i-a)\) on the interval is at least
+\[
+ \begin{cases}
+ (t+J-1)s &\text{if }v+s<a,\\
+ (a-1-t-J)(a-s) &\text{if }v+s\ge a.
+ \end{cases}
+\]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Let \(c,q\) be the first and last indices with
+\(g_i\not\equiv0\bmod a\). They are distinct by \eqref{event}.
+We first bound \(D_0=q-c+1\). Put \(h=\res{\rho}{a}\).
+
+If \(h>0\), the first vacancy on the whole board has at
+least as many preceding vertical tiles in its column as its
+phase. If it is at marker \(i\), this gives \(i\ge\phi_i\),
+hence \(i\ge a-h\). Reflecting vertically gives at least
+\(h\) unused marker indices after the last vacancy since
+the reflected initial phase is \(a-h\). Thus \(D_0\le R-a\).
+
+If \(h=0\), we have \(c\ge a-1\). Otherwise \(0<T_c<b\)
+and every vertical start at \(y_c+1\) has phase \(c+1\).
+With no preceding vacancy in its column it would have at
+least \(c+1\) preceding vertical tiles, impossible since
+\(\rho+1<b\). Thus \(a(b-B_c)\le T_c\) by counting distinct
+columns. As in Proposition~\ref{firstbound}, this forces
+\(Z_c=a\), so \(T_c\equiv0\bmod a\), a contradiction.
+Hence \(D_0\le R-a+1\).
+In either case
+\[
+ J=\ce{\frac{D_0}{a-1}}\le l .
+\]
+
+We may need a few extra indices on the left. Put
+\(z=\phi_q\), \(I=\ind{z<t}\), and extend the interval
+to length
+\[
+ D=\max\bigl(D_0,(J-2+I)a+z+1\bigr),\qquad p=q-D+1 .
+\]
+The second length is at most \((J-1)a+t\le J(a-1)\).
+If we extend, the new left endpoint has phase zero and we
+add at most \(J+t-2<a-1\) indices, since
+\(D_0\ge(J-1)(a-1)+1\). This stays on the board. For
+\(h>0\) the first nonnegative index of phase zero is
+\(a-h\le c\), while for \(h=0\) we have \(c\ge a-1\),
+so \(p>0\) in that case. Also \(J=\ce{D/(a-1)}\), and
+all the indicated internal cuts occur after indices
+\(i\) with \(c\le i<q\). This proves the first assertion.
+
+Apply \eqref{ends} on this interval, again summing by
+chains of step \(a-1\). The initial terms of \(J_i\)
+are zero modulo \(a\) before \(p\). For a chain ending
+at index \(i\) the terminal \(J_{i-1}\) is congruent
+to \(G_{\phi_{i-1}}\) since \(i-1+a>q\).
+Here the terminal indices \(i\) range from \(q-a+2\)
+through \(q\), using \(\phi_i=\res{\rho+i}{a}\)
+also for negative indices. If a chain is empty, its putative
+terminal \(J_{i-1}\) is both zero modulo \(a\) and congruent
+to the indicated phase total. Thus the same congruence
+holds for all \(a-1\) chain sums, including empty ones.
+
+Each is congruent to \(v+s C\), with \(C\) counting zeros
+plus the final phase indicator as in Lemma~\ref{chains}.
+Since \(D\le J(a-1)\) and \(J\le l\), again \(C\) is zero
+or one. The sum of the \(C\)'s is the number of phase-zero
+indices in the interval plus \(t-I\). There are at most
+\(J\) phase-zero indices and at least \(J-1+I\), the
+latter by counting back from phase \(z\) at \(q\) and
+using the choice of \(D\). If \(v+s<a\), take just the \(s\)
+contributions. Otherwise at least \(a-1-t-J\) chains have
+\(C=0\) and each contributes at least \(v\ge a-s\).
+\end{proof}
+
+\begin{lemma}\label{charge}
+On the interval in Lemma~\ref{window},
+\[
+ \sum_{i=p}^q F(y_i-a) \ \le\ JQ-(J-1)a+1 .
+\]
+\end{lemma}
+\begin{proof}
+Use the \(J\) blocks there, the last possibly shorter.
+Each horizontal end at a marker contributes its \(b\)
+columns in its block. At an internal cut after \(i\)
+also count the columns of \(B_i\) vertical tiles starting
+at \(y_i\) in the block on the right, and those of
+\(b-B_i\) vertical tiles starting at \(y_i+1\) in the block
+on the left. These tiles exist by Lemma~\ref{stocks}.
+The cut therefore contributes \(ab\) columns in total.
+
+In any one block a physical column can be counted at most
+once in the absence of an intervening vacancy. In fact, let
+the block be \(j,\ldots,k_0\), of length at most \(a-1\).
+The possible observations on the column, in order, are a
+vertical start at \(y_{j-1}\), horizontal ends at markers
+in the block, and a vertical start at \(y_{k_0}+1\), omitting
+the first or last when there is no such cut. Without a
+vacancy between two observations, the distance is a sum
+of \(a\)'s and \(b\)'s. Between two horizontal ends, or
+from the first vertical start to a horizontal end, this
+sum has a positive number of \(a\)'s. It is a multiple
+of \(b\), so it is at least \(ab\), too large.
+
+For the last vertical start the distance from a horizontal
+end would be one modulo \(b\), requiring at least \(b-d\)
+copies of \(a\), since \((b-d)a=(a-1)b+1\).
+The available distance is at most \((a-2)b+1\).
+From the first vertical start one would also need a copy
+of \(b\), again impossible. Thus any repetition needs a
+vacancy at a marker of this block. Count a vacancy at the
+height of a horizontal end as following that end. The
+successive repetitions require distinct vacancies. Summing
+over all blocks gives at most \(JQb+b\) observations,
+including \((J-1)ab\) from the cuts. Division by \(b\)
+proves the claim.
+\end{proof}
+
+Combining the lemmas, if \(v+s<a\) we obtain
+\[
+ ma+1+(J-1)s\le a\bigl((k-1)J+1\bigr)+Js+1 .
+\]
+Thus \(m\le(k-1)l+1\), and \(d\ge m\) by \eqref{small}.
+If \(v+s\ge a\), then
+\[
+ m'a+1-(J+1)(a-s)\le a\bigl((k-1)J+1\bigr)+Js+1 ,
+\]
+so \(m'\le kl+1\), and \(d\ge m'\) by \eqref{small}.
+This proves the desired alternative when \(l+t\le a-1\).
+
+If \(l+t\ge a\), we already have \(m'<a-t\le l\).
+Thus \(d\ge m'\) is enough for the second alternative.
+Otherwise \eqref{small} forces \(m\le d<m'\), so
+\(m\le l\le\tau\). Both alternatives in \eqref{plusminus}
+are symmetric. The trivial cases omitted in Section~\ref{gaps}
+satisfy the first alternative when \(m\le1\), and the second
+when \(s=a-1\) or \(t=a-1\), since then both are \(a-1\)
+and \(m'=0\). This completes the proof of Theorem~\ref{folded}.
+
+\section{Signed transfers of phases}\label{transfers}
+
+Assume now \(k=1\) in the order of Section~\ref{gaps}.
+Thus \(W=(a+s)b<2ab\). Call the first and last markers with
+vacancies \(y_c,y_f\). We have \(c<f\).
+
+\begin{lemma}\label{batches}
+For \(c\le i<f\) there are exactly \(B_i\) vertical starts
+at \(y_i\) and \(b-B_i\) at \(y_i+1\). In each of the rows
+strictly between \(y_i\) and \(y_{i+1}\) these tiles account
+for all vertical tiles. All remaining starts occur in batches
+of exactly \(b\), before \(y_c\) or at or after \(y_f\).
+Writing \(P,S\) for the numbers of these batches before and
+after, we have
+\[
+ P+f-c+S=Y/b\le R .
+\]
+\end{lemma}
+\begin{proof}
+In a full row the vertical count is divisible by \(b\).
+By the width it is at most \(b\). Apply Lemma~\ref{stocks}
+to the full rows between the indicated markers. There can
+be no other starts strictly in these gaps, or extra batches
+at their lower ends. All vertical starts still unaccounted
+for have multiplicity divisible by \(b\), again at most \(b\)
+by width. Finally any ordinary row sample counts every vertical
+tile once.
+\end{proof}
+
+For each physical column keep a label, the number of events
+already read, modulo \(a\). Read in increasing height, treating
+vacancies at \(y_f\) before any batch there. Ties concern
+distinct columns. Every event advances the label by one and
+its phase is the label it advances. Call the batches of \(b\)
+in the prefix and suffix pure. Each such batch advances a
+width \(ab\) from a single phase to the next.
+
+Just before the vacancies begin there are \(sb\) columns of
+label zero and \(ab\) of label \(\res Pa\), with the two counts
+added if the labels coincide. This follows by induction. At
+each pure batch only one phase can supply width \(ab\).
+Similarly just after the last vacancies, before the suffix,
+there are \(sb\) columns of label \(t\) and \(ab\) of label
+\(\res{t-S}a\). Read the pure suffix backwards to see this.
+
+\begin{lemma}\label{motion}
+There is a process with \(s\) units initially at phase zero
+and finally at phase \(t\). At each marker \(i=c,\ldots,f\)
+move a signed integer \(\delta_i\) from \(\phi_i\) to
+\(\phi_i+1\), using phases modulo \(a\). A negative value means
+a transfer in the reverse direction. The numbers at all phases
+stay nonnegative, and the moves obey
+\begin{gather*}
+ \delta_i=Z_i-Z_{i-1},\qquad g_i\equiv\delta_i\pmod a,\\
+ Z_{c-1}\in\{0,a\},\quad Z_f\in\{1,a+1\},\quad
+ 1\le Z_i\le a\quad(c\le i<f).
+\end{gather*}
+At entry, \(\res Pa\) is \(\phi_c\) for \(Z_{c-1}=a\) and
+\(\phi_c+1\) for \(Z_{c-1}=0\). At exit, \(\res{t-S}a\)
+is \(\phi_f+1\) for \(Z_f=1\) and \(\phi_f\) for \(Z_f=a+1\).
+\end{lemma}
+\begin{proof}
+For the internal indices \(c\le i<f\) put
+\(Z_i=(aB_i+T_i)/b\) as in the previous proof.
+At marker \(i\) set \(h=\phi_i\). Read the vacancies and the
+two groups of starts at \(y_i,y_i+1\), omitting both groups at
+\(i=f\). At the first marker the columns of the two groups
+have width \(ab\) and before reading have labels \(h\) or
+\(h+1\). This remains true even if a vacancy precedes a start
+in the same column. As \(s<a\), the entrance label
+\(\res Pa\) must be one of these two. Similarly after the
+last vacancies the columns of the preceding pair of groups
+have labels \(\phi_f,\phi_f+1\), so the exit label is one
+of those. This specifies the endpoints in the statement.
+
+Immediately before marker \(i\), set aside widths
+\(aB_{i-1}\) at phase \(h\) and \(a(b-B_{i-1})\) at \(h+1\),
+the columns of the preceding pair of groups. For \(i=c\)
+instead set aside \(ab\) at the entrance label, writing
+\(B_{c-1}=b\) or \(0\) accordingly.
+Immediately after the starts for \(i<f\), set aside the
+columns just started, of widths \(aB_i,a(b-B_i)\)
+at labels \(h+1,h+2\). These are the reservations used
+at the next marker. What remains always has width \(sb\).
+Measure the remainders in units of \(b\). At phase \(h\)
+the change in the remaining width is
+\[
+ aB_{i-1}-aB_i-g_i=-b(Z_i-Z_{i-1}).
+\]
+The opposite change occurs at \(h+1\), including when some
+columns with a vacancy supply a start one row later. There
+is no change at any other phase. At \(i=f\) reserve \(ab\)
+at the exit label after advancing only the vacancies. The
+change at \(h\) is now
+\(
+ aB_{f-1}-g_f-ab\ind{Z_f=a+1}
+ =-b(Z_f-Z_{f-1})
+\)
+because \(T_f=b\). This proves integrality and nonnegativity
+of the unreserved counts, as well as their initial and final
+values. Reducing \(b Z_i=aB_i+T_i\) modulo \(a\), with the
+same endpoint residues, proves the congruence.
+\end{proof}
+
+\begin{proposition}\label{negative}
+Under the standing hypotheses of this section, \(l\ge u=a-t\)
+and \(d\ge u-1\).
+\end{proposition}
+\begin{proof}
+Follow the \(s\) units of Lemma~\ref{motion} individually.
+At each step simply choose the stated number from the source
+phase. Lift each path to the integers starting at zero. The
+total displacement is
+\[
+ D=Z_f-Z_{c-1}\le a+1 < st .
+\]
+Every final position is \(t\) modulo \(a\), so at least one
+path ends at or below \(t-a\). Its first visits to
+\(-1,-2,\ldots,-u\) use negative moves at phases
+\(a-1,a-2,\ldots,t\), in this order. Call their indices
+\(i_1,\ldots,i_u\). Each negative step costs
+\(g_i\ge a+\delta_i\), since \(|\delta_i|\le s<a\).
+At other steps \(g_i\ge\delta_i\). Therefore
+\[
+ da+1=\sum_i g_i\ \ge\ D+au\ \ge\ 1-a+au.
+\]
+
+Successive selected indices are at least \(a-1\) apart.
+At the ends we have
+\[
+ P+i_1-c\ge a-1,\qquad S+f-i_u\ge a-1 .
+\]
+Indeed the left side of the first inequality is congruent
+to \(a-1\) or zero modulo \(a\) by the entrance rule. In
+the zero-residue alternative, equality to zero would force a
+negative first move from \(Z_{c-1}=0\). Similarly the second
+left side is congruent to \(a-1\) or zero. Equality to zero
+would require a negative last move to \(Z_f=a+1\). Thus
+\[
+ l a+t=R\ \ge\ (u+1)(a-1)=u a+t-1,
+\]
+using Lemma~\ref{batches} and \(u=a-t\). This proves the claim.
+\end{proof}
+
+In the order of Theorem~\ref{threshold}, if the exceptional
+sample consists of rows, Proposition~\ref{negative} gives
+\(l\ge L_-\). If it consists of columns, exchange axes
+and apply Proposition~\ref{firstbound} to get \(l\ge L_+\).
+The argument starts with an unrestricted packing in either
+case.
+
+\section{A barrier with three backward moves}\label{barrier}
+
+We now prove the exceptional negative answer in
+Theorem~\ref{threshold}.
+
+\begin{proposition}\label{threeout}
+If \(g\ge2\), let
+\[
+ a=3g+2,\quad b=2a+1,\quad s=2g+1,\quad
+ t=a-3,\quad k=1,\quad l=3 .
+\]
+Then \(N\) tiles do not fit.
+\end{proposition}
+\begin{proof}
+Here \(st=(2g-1)a+1\) and \(m=2g-1\). An exceptional
+column sample is impossible by Proposition~\ref{firstbound}
+after exchanging axes, since \(d=2<m\). We work with an
+exceptional row sample. Put \(M=2g\), so \(s=M+1\).
+
+\subsection*{The timing of the moves}
+In the proof of Proposition~\ref{negative}, equality must
+hold in \(da+1\ge D+au\ge1-a+au\), since \(u=3\).
+Thus \(Z_{c-1}=a,\ Z_f=1\). There are exactly three negative
+steps and at each the vacancy count is \(a+\delta_i\).
+All other steps have \(g_i=\delta_i\). The first and last
+steps are negative. In fact \(g_c,g_f>0\), and the endpoint
+values forbid a positive move at either end. Thus the three
+negative steps are at phases \(a-1,a-2,t\).
+Their index spacings are exactly \(a-1\), and \(P=S=a-1\).
+Indeed the two end inequalities in Proposition~\ref{negative}
+now have left sides congruent to \(a-1\). Any enlargement
+of a spacing or an end term costs at least \(a\), with only
+one unit of slack in \(R\).
+
+The net forward transfers on the edges \(0,\ldots,t-1\)
+of the phase cycle are all one, and those on the last three
+edges are \(-M\). To see this, conservation at phases other
+than \(0,t\) makes each of the two lists constant, the
+difference is \(s\), and the sum is \(1-a\).
+Hence each negative move transfers at least \(M\) units.
+The first cannot transfer all \(s\). That would leave
+no unit able to move before the second negative step,
+since the intervening phases are \(0,\ldots,a-3\).
+The second negative step would then give
+\(Z_i\le a-s-M\le0\). So the first transfers \(M\).
+
+Before the second negative step only the remaining unit
+can move forward. Write \(q\) for its number of advances
+there. We have \(q\le M<t\), since the value of \(Z\)
+cannot exceed \(a\). Thus it does not reach an edge of
+negative net transfer. The second step transfers exactly
+\(M\), and \(a-2M+q\ge1\), so \(q>0\). Between the
+second and third negative steps the available phases are
+\(a-1,0,\ldots,t-1\). The \(M\) units now at \(t+1\)
+cannot advance, so the third negative step transfers \(M\)
+as well. The remaining unit must make exactly \(t-q\)
+further advances.
+
+\subsection*{The physical meaning of a transfer}
+Between successive markers in the active range, all
+\(b\) vertical tiles of the gap persist throughout its
+\(b-1\) rows. Call the tiles starting at the lower marker
+early and those starting one row later late. Each row
+in the gap also meets exactly \(s\) horizontal tiles.
+Every horizontal tile there carries its start phase.
+Indeed on a column outside the vertical tiles the event
+label in Lemma~\ref{motion} is constant throughout the gap
+and equals this phase. Consequently in every row of each
+gap between the first and second negative steps, \(M\)
+horizontal tiles have phase \(a-1\) and one has its
+current phase from \(0\) to \(q\). The \(M\) horizontal
+intervals of phase \(a-1\) occupy a fixed set of columns
+\(A\) throughout these gaps and the intervening markers.
+For the second part of the argument the corresponding
+fixed set \(A'\) has phase \(a-2\), and the single other
+tile has phase from \(q\) to \(t\).
+
+Here are details justifying the fixed sets. Within a gap
+the complement of the vertical intervals is fixed. Each
+component is tiled in every row by intervals of length
+\(b\), uniquely from its left endpoint. A phase remains
+fixed on each such interval because there are no events
+there. At a marker of phase \(h\), a horizontal tile
+whose phase is neither \(h\) nor \(h+1\) crosses the
+marker and the adjacent rows, since its start and end
+are both of its own phase. The intervening marker phases
+listed above exclude the two possible changes of the
+asserted fixed sets. At the middle negative step the one
+horizontal tile of phase \(q\) crosses on a fixed interval
+\(J\), since \(1\le q<t\). To see its phase on both sides,
+one can read its actual start phase in each adjacent gap.
+At the first negative marker the new \(M\) tiles of phase
+\(a-1\) start there. At the second negative marker
+the \(M\) tiles on \(A\) end one row later and the \(M\)
+on \(A'\) begin at that marker. To justify the latter
+start statements, note that a tile seen on the row
+immediately above a marker of its own phase starts at the
+marker, since \(a>1\). The analogous assertion just below
+a marker of phase one less gives the end statements.
+
+\subsection*{The side on which late tiles occur}
+Put \(n_0=2M+1\). The first negative marker has \(a-M\)
+vacancies. Immediately above it the gap has \(n_0\) late
+vertical tiles, since \(B_c=2(a-M)=b-n_0\).
+They all lie in one component of the horizontal complement
+of \(A\). Indeed the vertical tiles in the marker row
+itself are exactly the early tiles. No previous pure batch
+can reach it. Such a batch would have to end just after
+the marker to avoid the next full row, hence start at
+\(y_c-b+1\) of phase \(a-1\). The last pure batch starts at
+phase \(a-2\), as follows by the prefix induction in
+Lemma~\ref{motion}. In a component compare the marker
+row to the next row. The early intervals cancel, so
+\[
+ a\,z=b\,h+v_0 ,
+\]
+where \(z\) counts late tiles there, \(h\) is the decrease
+in the horizontal count and \(v_0\) counts vacancies there.
+All intervals being compared lie inside components since
+\(A\) is present in both rows. Thus \(h\ge0\) since
+\(v_0<b\), and the sum of the \(h\)'s is \(M\).
+For \(h>0\) the component needs at least \(a-h\) vacancies
+by reduction modulo \(a\). Two such components would
+require at least \(2a-M>a-M\). Components with \(h=0\)
+have \(z=0\), proving the assertion.
+
+In any gap the component containing the single extra
+horizontal interval is determined by the component lengths
+modulo \(a\), since \(b\equiv1\bmod a\) and the vertical
+tiles have width \(a\). Thus this interval stays within
+one fixed component up to the second negative marker.
+Across an intervening marker, a component with no
+horizontal tile in either adjacent gap also has none on
+the marker row, since \(a>1\). It has the same late count
+on both sides of the marker. In detail, if \(z,z'\)
+are its late counts and \(p\) is its constant total
+vertical count in a gap, then the marker row contains
+the \(z\) old late tiles and \(p-z'\) new early ones.
+Hence its vacancies number \(a(z'-z)\), which is less
+than \(a\). The global late count decreases by \(d=2\)
+per forward move and never changes at a zero move, by
+Lemma~\ref{stocks} and the transfer equation for \(Z_i\).
+Since \(q>0\), the single interval must be in the
+component containing the original \(n_0\) late tiles.
+
+\subsection*{The second move}
+Immediately below the second negative marker the early
+intervals contain \(A'\), since \(J\), \(A\) and the
+old late intervals all cover the marker row.
+In each connected component of the union of these early
+intervals compare its tiling by vertical widths on the
+lower row with its content on the marker row. On the
+marker row the old late tiles, \(A\) and \(J\) are unchanged,
+and the remaining occupied intervals are the new early
+ones and \(A'\). The same reduction modulo \(a\) shows
+that all \(M\) intervals of \(A'\) lie in one component
+of old early intervals, of length at least
+\[
+ a\ce{Mb/a}=a n_0.
+\]
+In the reverse comparison, all \(M\) intervals of \(A\)
+lie in a single component of new late intervals. Indeed
+on the upper row the intervals of \(A'\), \(J\) and
+the new early intervals are unchanged, and only \(A\),
+the old late tiles and the vacancies remain to be covered.
+Again the total vacancy count \(a-M\) allows just one
+component with a positive number of intervals of \(A\).
+
+It follows that the spans of \(A\) and \(A'\) are disjoint.
+Also \(A\) and \(A'\) must be on the same side of \(J\).
+Count horizontal tiles on either side of the fixed \(J\)
+in the two full rows. The counts are congruent modulo
+\(a\) and at most \(M<a\). The preceding component
+arguments put each whole set on one side. Reflect
+horizontally if necessary so \(J\) lies to their right.
+
+In fact \(A'\) is to the right of \(A\). In the first
+gap, all \(n_0\) late tiles were in the component of
+\(J\), hence to the right of \(A\). The total length
+available for vertical tiles to the left of \(A\)
+was at most \(a(b-n_0)<a n_0\), since \(2n_0>b\)
+for \(g\ge2\). This side cannot contain \(A'\).
+
+At the second marker at least \(n_0\) new late intervals
+must therefore be to the left of \(A'\), by the component
+containing \(A\). The total late count has just risen
+from \(n_0-2q\) by \(n_0\), by the value of \(Z\)
+and \(g_i=a-M\). Thus at most \(n_0-2q\) late tiles
+are available in the component of \(J\) to the right of
+\(A'\). As before, this is the only component that can
+lose late tiles on the way to the third negative step.
+It would have to lose \(2(t-q)\), which would give
+\(2t\le n_0\). But \(2t=6g-2>4g+1=n_0\) for
+\(g\ge2\), a contradiction.
+\end{proof}
+
+\section{Realizing the backward moves}\label{construction}
+
+We give a construction for \(k=1,\ e=1\) when \(u\le m\) and
+\(d\ge u-1\). The case \(u>m\) needs no new construction in
+Theorem~\ref{threshold} since then \(L_+\le L_-\). Throughout,
+\(s,t\le a-2\), \(u=a-t\ge2\). Put
+\[
+ M=m+1,\quad w=s-M,\quad n_0=dM+1,\quad
+ \epsilon=d-u+1 .
+\]
+We have \(0\le w\le u-2\), since \(su=(w+1)a-1\) and
+\(s\le a-2\). The identities
+\begin{equation}\label{identities}
+ uM=(w+1)t+u-1,\qquad
+ u n_0+\epsilon=b+dwt
+\end{equation}
+follow from \(st=ma+1\).
+
+\subsection{Rows between markers}
+We first specify a convenient way of describing a packing. Markers
+are now chosen by us, at heights \(Y_i\) a distance \(b\) apart.
+In a gap consisting of the \(b-1\) rows strictly between successive
+markers, use \(b\) vertical tiles spanning every row of the gap.
+The symbol \(\el\) means such a tile starting at \(Y_i\), and
+\(\laa\) means one starting at \(Y_i+1\).
+The remaining \(sb\) units of width are occupied by horizontal
+tiles. We group their columns into three blocks \(A,C,D\).
+In this section \(A\) denotes the block of \(M\) columns moving
+backwards in phase, and \(C,D\) denote the two other blocks.
+Their widths in columns sum to \(s\). A block of zero columns
+may be omitted. Within each block all horizontal tiles start
+at a common phase, in the sense of their bottom coordinates
+modulo \(a\). The order of symbols gives the order from left
+to right in a gap, with no horizontal space between them.
+Exponents denote repetitions. The symbols \(\el,\laa\) have
+width \(a\), while a horizontal block of \(p\) columns has
+width \(pb\).
+
+\begin{lemma}\label{rows}
+At a marker of phase \(h\), the following replacements and
+their horizontal reflections are valid. Blocks outside the
+replacement are unchanged. Here \(F\) is a horizontal block
+of \(p\) columns.
+\begin{enumerate}
+\item At phase \(h\) a block may exchange places with any run of
+\(\el\)'s. At phase \(h+1\) it may exchange places with any run of
+\(\laa\)'s. Neither exchange has vacancies.
+\item If \(F\) has phase \(h\), the replacement
+\[
+ F\el^c\laa^{dp}\ \longrightarrow\ \el^{c+dp}F
+\]
+advances its phase by one and leaves \(p\) vacancies.
+\item If \(F\) has phase \(h+1\) and \(n'\ge dp+1\), the replacement
+\[
+ \el^{c+n'} F\ \longrightarrow\ F\el^c\laa^{n'}
+\]
+reduces its phase by one and leaves \(n'a-pb\) vacancies.
+\end{enumerate}
+Here \(c\) is any nonnegative integer. A replacement can be
+followed at the same marker by a free rearrangement of tiles
+beginning at \(Y_i+1\). A free rearrangement of intervals ending
+at \(Y_i\) can precede a replacement when they are filled from
+that height.
+\end{lemma}
+\begin{proof}
+The only row to check is the marker row. At height \(Y_i\)
+all incoming \(\el\)'s and blocks of phase \(h\) end, while the
+incoming \(\laa\)'s and blocks of phase \(h+1\) end at
+\(Y_i+1\). The outgoing intervals start at the corresponding
+heights. A horizontal block of another phase continues without
+change. In the second replacement the incoming late run occupies
+the right end of the marker row. The new early run is on the
+left. The clearance is \(pb-dpa=p\). In the third replacement
+the incoming \(F\) occupies the right end, while the outgoing
+\(F\) and the \(c\) early tiles start on the left. The clearance
+is \(n'a-pb\). In a free rearrangement the intervals in question
+have a common end and restart height. These local checks give
+actual tilings of the horizontal columns between consecutive
+changes, since each restart and the next end of that block have
+the same phase and the intervening length is a multiple of
+\(a\). Distinct markers are \(b>a\) apart.
+\end{proof}
+
+\subsection{The arithmetic test}
+Call the right and left sides 0 and 1, and give their horizontal
+blocks sizes \(w_0=\ce{w/2}\), \(w_1=\fl{w/2}\). There are \(u\)
+backward moves, indexed \(0,\ldots,u-1\). Move \(j\) supplies
+\[
+ d_j=n_0+\epsilon\ind{j=0}
+\]
+new late positions on side \(j\bmod2\).
+For \(r=0,1\) and \(0\le j\le u\), let
+\begin{align*}
+ q_r(j)&=\sum_{\substack{0\le i<j\\i\equiv r\bmod 2}}d_i, &
+ p_r(j)&=\min\left(t,\fl{\frac{q_r(j)}{d w_r}}\right),\\
+ b_r(j)&=q_r(j)-d w_r p_r(j),&
+ c_r(j)&=d w_r(t-p_r(j)).
+\end{align*}
+Set \(p_r(j)=0\) if \(w_r=0\). The sum is a count of indices
+times \(n_0\), with one possible addition of \(\epsilon\).
+The test allowing one fewer period is
+\begin{equation}\label{shorttest}
+ c_{1-r}(u-2)=0,\qquad r=(u-2)\bmod 2 .
+\end{equation}
+Write \(\eta=0\) if it holds and \(\eta=1\) otherwise.
+
+\begin{lemma}\label{stockroom}
+For \(0\le j\le u-2\) we have
+\[
+ b_0(j)+b_1(j)+d_j\le b .
+\]
+At \(j=u-2\), with \(r=j\bmod2\), put
+\[
+ v=b-b_0(j)-b_1(j)-d_j,\qquad y=c_r(j),\qquad z=c_{1-r}(j).
+\]
+Then \(v+y+z=n_0\).
+\end{lemma}
+\begin{proof}
+For \(j=0\) we need \(dM+1+\epsilon\le b\), which follows
+from \(a-M\ge2,\ \epsilon\le d\). Consider \(j\ge1\).
+A side with positive \(c_r(j)\) has \(b_r(j)<d w_r\).
+If both have positive \(c_r(j)\), use \(dw\le b-n_0\).
+If both have zero \(c_r(j)\), use
+\[
+ b-b_0(j)-b_1(j)=(u-j)n_0-c_0(j)-c_1(j)
+\]
+from \eqref{identities}. If only side \(r\) has positive
+\(c_r(j)\), let \(h\) be the number of earlier moves on
+the other side. We have
+\[
+ b_0(j)+b_1(j)
+ \le h n_0+\epsilon -d(w-w_r)t+d w_r .
+\]
+It suffices that \(d w_r(t+1)\le (u-1-h)n_0\).
+For \(r=0\) we have \(u-1-h\ge\ce{u/2}\), and for \(r=1\)
+we have \(u-1-h\ge\fl{u/2}\). In either case
+\[
+ (u-1-h)(w+1)\ge u w_r
+\]
+by \(w+1\le u\). Apply \(uM\ge(w+1)(t+1)\).
+The last identity in the lemma follows by summing the amounts
+supplied, including \(d_j\) and the remaining \(n_0\),
+in \eqref{identities}. It also holds at \(u=2\).
+\end{proof}
+
+\begin{proposition}\label{waves}
+Under the assumptions of this section, the area bound is
+attained at \(l=u+\eta\).
+\end{proposition}
+\begin{proof}
+Use markers
+\[
+ Y_i=(a-1+i)b,\qquad 0\le i\le I=(u-1)(a-1)+\eta a .
+\]
+The backward moves are at indices \(j(a-1)\) except that
+the last one is at \(I\). The corresponding phases are
+\(a-1,a-2,\ldots,t\). Before the first marker the order of
+the columns is
+\[
+ C\el^b A D,
+\]
+with \(C,D\) of sizes \(w_1,w_0\) respectively, all horizontal
+phases zero. Fill the vertical part with \(a-1\) rows of \(b\)
+tiles starting at multiples of \(b\). The initial horizontal
+columns run from zero to \(Y_0+1\), a multiple of \(a\).
+
+\subsection*{Alternating moves}
+For each \(j\) with \(0\le j\le u-2\) use local coordinates
+reflected horizontally for odd \(j\). Let \(r=j\bmod 2\).
+In these coordinates call the right block \(D\), of size \(w_r\),
+and the left one \(C\), of size \(w_{1-r}\). Put
+\(p=p_r(j)\), \(h=b_r(j)\), \(h'=b_{1-r}(j)\),
+\(v=b-h-h'-d_j\). The incoming word is
+\[
+ \laa^{h'} C\el^{v+d_j} A D\laa^h .
+\]
+The two forward phases are the \(p_i(j)\) on their respective
+sides (ignore empty blocks). The phase of \(A\) is \(-j\).
+Lemma~\ref{stockroom} gives \(v\ge0\). Unless \(j=u-2\)
+and \(\eta=1\), use part (3) of Lemma~\ref{rows}, obtaining
+\[
+ \laa^{h'} C A\el^v\laa^{d_j}D\laa^h .
+\]
+Count marker offsets from this move. At offset \(j+p\)
+the marker phase is \(p-1\), so shift \(D\) left over the
+\(d_j\) late positions by part (1). If the offset is zero,
+do this when the late tiles start at the first move. Now
+advance \(D\) at offsets \(j+p+1,\ldots,j+p_r(j+1)\),
+each time moving it to the right by part (2). The total
+number of positions needed is
+\[
+ \lambda=d w_r(p_r(j+1)-p)\le h+d_j.
+\]
+At unused markers continue unchanged. All offsets are
+at most \(j+t\le a-2\). Thus before the next backward
+move we have
+\[
+ \laa^{h'} C A\el^{v+\lambda}D\laa^{h+d_j-\lambda}.
+\]
+On reflecting this is the required next word, since
+\(h+d_j-\lambda=b_r(j+1)\). This argument remains valid
+when a forward block is empty, with a zero shift of phase
+and adjacent runs of the same kind combined.
+
+If \(\eta=0\), at the penultimate backward move
+\(j=u-2\) we have \(z=0\) in Lemma~\ref{stockroom}.
+Hence \(y\le n_0\) and the last forward advances on that
+side all fit, giving \(\lambda=y\). All nonempty forward
+blocks have now reached \(t\), and \(v+\lambda=n_0\).
+The last backward move replaces \(A\el^{n_0}\) by
+\(\laa^{n_0} A\). This is the reflection of part (3).
+There are no early positions left.
+
+\subsection*{One extra circuit}
+Suppose \(\eta=1\). At \(j=u-2\), keep the local names above
+and use \(y,z\) as in Lemma~\ref{stockroom}, so \(z>0\).
+Here \(u\ge3\), since \(u=2\) implies \(w=0\).
+Now \(d_j=n_0\). Move \(A\) left over just the last \(n_0\)
+early positions, leaving the first \(v\) undisturbed. This gives
+\[
+ \laa^{h'} C\el^v A\laa^{n_0}D\laa^h .
+\]
+At offset \(j+p\) leave \(z\) late positions between \(A\)
+and \(D\) when shifting \(D\) left. Complete the forward
+moves of \(D\) as above, using \(y\) late positions. They
+fit since \(y+z\le n_0\). At the marker of phase \(t\) at
+offset \(a-1\), the word and its next two changes are
+\begin{align*}
+ &\laa^{h'} C\el^v A\laa^z\el^y D\laa^{h+v}\\
+ {}\longrightarrow{}&
+ \laa^{h'} C\el^v\laa^z A\el^y D\laa^{h+v}\\
+ {}\longrightarrow{}&
+ \laa^{h'} C\el^v\laa^z\el^y A D\laa^{h+v}.
+\end{align*}
+Indeed \(A\) has phase \(t+1\). It shifts across the late
+run at this marker and the early run at the next one.
+
+Measure new offsets from that marker of phase \(t\).
+For \(p'=p_{1-r}(j)\), advance \(C\) from offset \(u+p'\)
+through \(a-1\), one phase at every marker. The first
+advance uses part (2) with \(c=v\), the others with \(c=0\).
+These moves consume exactly \(z\) positions, leaving
+\[
+ \laa^{h'}\el^{v+z} C\el^y A D\laa^{h+v}.
+\]
+At offset \(a\) the phase is again \(t\). Both forward
+blocks are finished. Shift \(C\) to the left across the
+\(v+z\) early positions, using the common end at the marker.
+All \(v+z+y=n_0\) early positions together can now be used
+for the last backward move to the left. To check the
+simultaneous replacement directly, its incoming substring
+\(\el^{v+z} C\el^y A\) becomes \(C A\laa^{n_0}\).
+On the marker row the incoming \(A\) and the outgoing
+\(C A\) leave \(n_0 a-Mb\) vacancies. On both sides of the
+marker the filled widths agree.
+
+\subsection*{Ends and area}
+In either case all horizontal blocks now have phase \(t\).
+From \(Y_I+1\) use \(a-1\) rows of vertical tiles in the
+late positions. The horizontal columns finish at the same
+height
+\[
+ H_0=Y_I+1+(a-1)b=Rb-(b-1).
+\]
+This is of phase \(t\). Put \(d\) full horizontal rows
+on top. The only vacancies occur at markers. The backward
+moves leave \((u n_0+\epsilon)a-uMb\) in all. The forward
+moves leave \(wt\). By \eqref{identities} their sum is
+\(b\). This proves attainment.
+\end{proof}
+
+\begin{example}\label{pulse}
+For the \(221\times629\) pallet in Example~\ref{start},
+\(M=4,\ w_0=1,\ w_1=0,\ n_0=9,\ \epsilon=0\).
+The first supply of nine late positions permits four forward
+moves, each using two. At the penultimate backward move
+\(v=7,\ y=0,\ z=2\). The extra circuit allows this last
+pair of positions to be used on the other side.
+Figure~\ref{fig:wave} shows the resulting packing.
+\end{example}
+
+\begin{figure}[tbp]
+\centering
+\definecolor{tileblue}{RGB}{197,222,229}
+\definecolor{tilegold}{RGB}{245,212,151}
+\begin{tikzpicture}[x=.56pt,y=.56pt]
+\fill[black] (0,0) rectangle (629,221);
+\foreach \X/\Y/\tw/\th/\cols/\rows/\shade in {
+0/0/17/8/7/17/blue,
+0/136/8/17/15/5/gold,
+119/0/8/17/15/4/gold,
+119/68/17/8/7/8/blue,
+120/132/8/17/2/1/gold,
+120/149/17/8/1/9/blue,
+136/132/17/8/6/2/blue,
+137/148/8/17/2/1/gold,
+137/165/17/8/1/7/blue,
+153/148/17/8/19/2/blue,
+154/164/8/17/2/1/gold,
+154/181/17/8/1/5/blue,
+170/164/17/8/18/2/blue,
+171/180/8/17/2/1/gold,
+171/197/17/8/1/3/blue,
+187/180/17/8/17/2/blue,
+188/196/8/17/36/1/gold,
+188/213/17/8/25/1/blue,
+238/72/8/17/15/4/gold,
+238/140/17/8/14/1/blue,
+239/0/17/8/7/9/blue,
+358/0/17/8/15/7/blue,
+358/56/8/17/17/4/gold,
+358/124/17/8/7/2/blue,
+476/141/17/8/1/9/blue,
+477/124/8/17/2/1/gold,
+493/128/8/17/15/5/gold,
+494/56/17/8/7/9/blue,
+613/0/8/17/2/13/gold} {
+  \begin{scope}[shift={(\X,\Y)}]
+  \pgfmathtruncatemacro{\W}{\tw*\cols}
+  \pgfmathtruncatemacro{\Hh}{\th*\rows}
+  \filldraw[fill=tile\shade,draw=black,line width=.17pt]
+    (0,0) rectangle (\W,\Hh);
+  \ifnum\cols>1
+    \pgfmathtruncatemacro{\limX}{\cols-1}
+    \foreach \i in {1,...,\limX}
+      \draw[black,line width=.13pt] ({\tw*\i},0)--({\tw*\i},\Hh);
+  \fi
+  \ifnum\rows>1
+    \pgfmathtruncatemacro{\limY}{\rows-1}
+    \foreach \i in {1,...,\limY}
+      \draw[black,line width=.13pt] (0,{\th*\i})--(\W,{\th*\i});
+  \fi
+  \end{scope}
+}
+\draw[line width=.45pt] (0,0) rectangle (629,221);
+\foreach \x in {0,119,238,357,493,629}
+  \draw[line width=.4pt] (\x,0)--(\x,-8)
+   node[below,inner sep=1pt]{\scriptsize \(\x\)};
+\end{tikzpicture}
+\caption{An optimal packing of 1022 tiles of sides 8 and 17,
+shown with the height axis running to the right. The three
+backward moves occur at 119, 238 and 493. The extra circuit
+runs from 357 to 493. The two final horizontal rows appear
+at the far right.}
+\label{fig:wave}
+\end{figure}
+
+\subsection{Three moves with a different initial row}\label{threemoves}
+It remains to handle the shorter height for \(u=3\) when
+\eqref{shorttest} fails. Here \(su=(w+1)a-1\) implies
+\(w=0\) or 1. The former satisfies the test. In the latter,
+\(a=3g+2,\ s=2g+1,\ m=2g-1\), with \(g\ge2\).
+Proposition~\ref{threeout} covers \(d=2\).
+
+\begin{proposition}\label{threein}
+In the latter case, if \(d\ge3\), then \(l=3\) suffices.
+\end{proposition}
+\begin{proof}
+This time give \(A\) size \(m\) and \(C,D\) one column
+each. Put
+\[
+ n'=dm+1,\qquad p=m+1,\qquad
+ Y_i=(i+1)b-1\quad (0\le i\le3(a-1)).
+\]
+The backward moves are at \(a-1,2(a-1),3(a-1)\).
+The initial order is \(C\laa^{b-pd}A D\laa^{pd}\), with
+all tiles starting at zero. The vertical tiles reach height
+\(Y_0+1=b\). Apply part (2) of Lemma~\ref{rows} to advance
+\(D\) at \(i=0,\ldots,p-1\). This gives
+\[
+ C\laa^{b-pd} A\el^{pd}D .
+\]
+Move \(A\) right by the reflected part (3), using
+\(pd=n'+d-1\). At the same marker \(C\) can shift across
+the late positions, giving
+\[
+ \laa^{b-pd+n'}C\el^{d-1} A D .
+\]
+Advance \(C\) to the left on the next \(t\) markers,
+using \(td\) late positions. With \(z=b-pd+n'-td=2d+2\)
+and \(v=td+d-1-n'\), the second backward move gives
+\[
+ \laa^z C A\el^v\laa^{n'}D .
+\]
+Indeed \(v=dg-2\ge0\). At offset \(p+1\) after that
+move the marker phase is \(p-1\). Shift \(D\) across the
+\(n'\) late positions. From offset \(p+2\) to \(t+1=a-2\)
+advance it a further \(t-p\) times. It uses
+\(d(t-p)=d(g-1)\le n'\). The early run after \(A\) now
+has length
+\[
+ v+d(t-p)=n'+d-3.
+\]
+Use that whole run for the final backward move to the
+right. The nonnegative clearances at the three backward
+moves are \(a-m,\ a-m,\ a-m+(d-3)a\).
+Together with the \(2t\) forward vacancies they sum to
+\(b\). The last horizontal phase is \(t\). The suffix
+has \(a-1\) rows of vertical tiles from \(Y_{3(a-1)}+1\)
+and all columns end at \(Rb\), as required.
+\end{proof}
+
+\section{Decision and verification}\label{access}
+
+The upper and lower bounds now give Theorem~\ref{threshold}.
+If no finite threshold is supplied by the two necessary tests,
+attainment is impossible. The positive staircase attains
+\(L_+\) when finite. For \(L_-<L_+\) we have \(u\le m\),
+and Proposition~\ref{waves} gives \(u+\eta\).
+For \(u=3\) the two propositions concerning three backward
+moves give the stated distinction. Additional full periods
+are tiled by ordinary grids.
+
+\subsection*{Using further periods}
+For \(k,l\) both greater than one the constructions still
+apply to a smaller board with full periods removed, with
+corresponding additions to the count. For example one can
+set \(k=1\), apply the construction in Section~\ref{construction},
+and fill \((k-1)ab\) of remaining width with vertical tiles.
+In the setting of Section~\ref{gaps}, if \(l+t\le a-1\), the
+row direction is impossible unless
+\begin{equation}\label{or}
+ (d\ge m,\ (k-1)l+1\ge m)
+ \qquad\text{or}\qquad
+ (d\ge m',\ kl+1\ge m').
+\end{equation}
+This is the conclusion of Section~\ref{both} before allowing
+an exchange of the axes. Without the size condition retain
+\eqref{small}, which requires \(d\ge\min(m,m')\). If both orders are excluded the optimum is \(N-1\).
+For general \(e\) one can also use the classical lower bound
+\(\min(st,(a-s)(a-t))\) on the unused area by subdividing
+tiles into bars of length \(a\) \cite{Barnes}. Here we used
+\(W\equiv s,\ H\equiv t\bmod a\).
+
+\subsection*{What the verifier reads}
+Use a tag for the construction and a constant number of
+integers recording the reduced dimensions, the order of the
+axes and the period counts. Recompute the reduction, divisions
+and tests from the five original numbers, checking the format
+and the choice of construction and comparing its count with
+the requested \(n\). A fixed tie rule allows comparison to a
+recomputed canonical record. The one-period construction uses
+the corresponding record of \cite{Change}, which also has a
+constant number of integer fields. A request below the
+constructed count uses a prefix in the order given below.
+These checks take polynomial bit time with a record of \(O(B_0)\)
+bits for total input bit length \(B_0\). In particular every
+sum \(q_r(j)\) in Section~\ref{construction} uses at most one
+division by two, multiplication and addition. All parameters,
+products and indices have \(O(B_0)\) bits.
+
+Containment, separation and count were proved for every
+accepted construction, giving soundness. Where the lower
+and upper bounds agree, every feasible request has an accepted
+record by the corresponding construction and restriction to
+a prefix. Completeness here means existence of one such layout.
+A given packing need not have this form. Failure of the
+constructions at an unexcluded count is inconclusive.
+
+\subsection*{Tile access}
+Use the indexed part first, followed by the filled strips
+above and on the right. Ordinary grids use division with
+remainder, and the one-period part uses the access algorithm
+of \cite{Change}. In the staircase of Section~\ref{startproof}
+each triple has \(mb+sd\) tiles.
+For Section~\ref{reuse}, take all the triples first, of
+\(kb+sd\) tiles each. Read the returns afterwards.
+Their number is \(\ce{(m-k)/(k-1)}\).
+For the return numbered \(j\) starting at zero, put
+\(p=j(k-1)\). It follows the triple of index
+\[
+ i=\fl{\frac{(k+p)b}{ds}}
+\]
+because it occurs when \(D_i\) would next exceed
+\((k+p)b\), which is strictly below \(mb\).
+Its five grids together give \(Qb+r\) tiles with
+\(r=\min(k-1,m-k-p)\). This follows by summing the table,
+or by noting that the area is \(Qb\cdot ab+rab\).
+Only the last return can have smaller \(r\), so division
+by \(Qb+k-1\) suffices to find the return containing a
+given index.
+For the two constructions of Section~\ref{construction}
+take first the vertical tiles. Each gap contributes a group
+of \(b\), with the prefix and suffix in groups of the same
+size. Locate a group by division. In the gap word sum the
+widths of all preceding runs to locate the desired vertical
+tile, using \(Y_i\) or \(Y_i+1\) as specified. Each word is
+computed with a constant number of operations. The quotient
+on dividing the marker index by \(a-1\) locates the backward
+move, except that the optional extra circuit is handled
+explicitly. Forward advances within a run are counted by
+clipping the offset to its range of active markers.
+
+Take the horizontal blocks in fixed order. Use \(H_0\)
+as in Proposition~\ref{waves}, and set \(H_0=Rb\) in
+Proposition~\ref{threein}. In each column of a backward
+block there are \((H_0+u)/a\) entries, and in each forward
+column \((H_0-t)/a\). Indeed the successive bottom heights
+increase by \(a\) apart from one extra unit at a forward
+move and one unit less at a backward move. No tile index is
+lost when columns change position, as the block always
+has the same width. Use increasing row index within each
+block, then increasing column within a row.
+
+For a zero-based row index \(h\), let the signed shift be
+the number of forward moves of its block so far, or minus
+the number of backward moves. At marker \(Y_i\), using
+the shift \(D\) just before the marker, the number of
+starts strictly below the marker in one column of the block is
+\[
+ \ce{\frac{Y_i-D}{a}}.
+\]
+This follows from the preceding spacing rule, including
+an end at the marker itself and a backward move where the
+old block ends one unit later. Binary search finds the last
+marker with this count at most \(h\). Use the state after
+that marker, or the initial state if none, for the horizontal
+position and shift \(D'\). The bottom is \(ha+D'\).
+Thus access takes polynomial bit time without expanding
+the words or their repetitions. Finally undo the exchange
+of axes and multiply coordinates by the original common
+divisor.
+
+\section{Scope}
+
+The Lean 4 proofs verify the one-tile interval in
+Theorem~\ref{basic} and the staircase with and without
+returns, including the optima 1178 in Example~\ref{start}
+and 4658 in Example~\ref{square}. The equivalences use
+the original real-coordinate packing predicate, in a
+specified order of the axes, with arithmetic hypotheses
+on the reduced quantities and positive height residue
+for the staircase. The arguments involving exceptional
+rows, the exclusion for three backward moves, the other
+constructions and the bit complexity bounds are written proofs.
+
+Theorem~\ref{threshold} does not require a bound on \(l\)
+or on the number of changes in the line capacities of the
+longer wall. A question remains at \(l=u\) when both direct
+tests fail to give an exact answer. For \(e>1\) there can
+be exceptional samples on both axes. A collection of
+several start counts need not have the order used in
+Lemma~\ref{motion}. These results do not establish NP
+membership for general pallet loading.
+\begin{thebibliography}{99}
+
+\bibitem{Period}
+N. Abdul-Hadi, \emph{Period reduction by full-column phases},
+research note (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/ebcb9f4ed8f2cbead724665cc4eb3908f4d88b87/problems/14-pallet-loading/phase-peeling.md}{revision \texttt{ebcb9f4}}.
+
+\bibitem{Change}
+N. Abdul-Hadi, \emph{Pallet loading with one change in each line capacity},
+preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/ebcb9f4ed8f2cbead724665cc4eb3908f4d88b87/problems/14-pallet-loading/one-change.tex}{revision \texttt{ebcb9f4}}.
+
+\bibitem{Barnes}
+F.~W. Barnes, \emph{Packing the maximum number of \(m\times n\) tiles in
+a large \(p\times q\) rectangle}, Discrete Math. \textbf{26} (1979),
+93--100.
+\href{https://doi.org/10.1016/0012-365X(79)90115-8}{doi:10.1016/0012-365X(79)90115-8}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 26 December 2026.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the pallet
+loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{Minimum}
+G.~H.~A. Martins and R.~F. Dell, \emph{The minimum size instance
+of a Pallet Loading Problem equivalence class},
+European J. Oper. Res. \textbf{179} (2007), 17--26.
+\href{https://doi.org/10.1016/j.ejor.2006.03.009}{doi:10.1016/j.ejor.2006.03.009}.
+
+\bibitem{Martins}
+G.~H.~A. Martins and R.~F. Dell, \emph{Solving the pallet loading problem},
+European J. Oper. Res. \textbf{184} (2008), 429--440.
+\href{https://doi.org/10.1016/j.ejor.2006.11.012}{doi:10.1016/j.ejor.2006.11.012}.
+
+\end{thebibliography}
+\end{document}

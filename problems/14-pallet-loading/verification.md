@@ -1,5 +1,7 @@
 # Reproducing the pallet-loading results
 
+[Multiples of the long side](long-multiples.pdf) · [Source](long-multiples.tex) · [Source archive](long-multiples-arxiv.tar.gz)
+
 [One change in each line capacity](one-change.pdf) · [Source](one-change.tex) · [Source archive](one-change-arxiv.tar.gz)
 
 [Matched intervals](matched-intervals.pdf) · [Source](matched-intervals.tex) · [Source archive](matched-intervals-arxiv.tar.gz)
@@ -63,6 +65,67 @@ python3 profile_gap.py
 - The dispatcher also shortens each wall length to its largest nonnegative filling sum. This optional second reduction uses the longest paths in the two orders of chosen separations, as in [the period proof](phase-peeling.md). `board` gives the dimensions after both steps. The individual verifiers accept solutions of a smaller board inside the original normalized one.
 - A grid records its lower-left corner, tile width and height, column count and row count. A surplus is allowed. Select any $n$ tiles. The comparison with $n$ is arithmetic and the verification does not allocate the selected tiles.
 - Verifiers take the original input together with the specified typed certificate. A compressed prescription is accepted through its parameter checks and the proved construction, with no externally provided loop body. The file `panel_replay.py` and finite test helpers deliberately reconstruct selected layouts for an additional check.
+
+## Multiples of the long side
+
+At width 221 a strip of height 136 holds exactly 221 tiles of size $8\times17$. Extending a board of height 493 by that strip gives a gain of 222. Rearrangement matters even when a whole period is added.
+
+| Pallet | Tile | Area bound | Optimum | Justification in the [paper](long-multiples.pdf) |
+| --- | --- | ---: | ---: | --- |
+| $221\times493$ | $8\times17$ | 801 | 800 | Proposition 7.1 and Theorem 1.1 |
+| $221\times629$ | $8\times17$ | 1,022 | 1,022 | Example 8.4 and Figure 1 |
+| $325\times725$ | $8\times25$ | 1,178 | 1,178 | Theorem 1.1 |
+| $1911\times1911$ | $16\times49$ | 4,658 | 4,658 | Theorem 1.2 |
+| $3969\times3969$ | $20\times81$ | 9,724 | 9,723 | Theorems 1.1 and 1.2 |
+
+### What is decided
+
+In reduced units take $2\le a<b=da+1$ and $W=(ka+s)b,\ H=(la+t)b$ with positive $d,k,l$ and $0\le s,t<a$. Write $st=ma+e$, $0\le e<a$, and $N=\lfloor WH/(ab)\rfloor$. Theorem 1.1 constructs at least $N-1$. Only $N$ needs a further test.
+
+* If $de\ge m$ and $kl-\min(k,l)+1\ge m$, the staircase attains $N$. When $e=1$ and either $d<m+a-s-t$ or $kl+1<m+a-s-t$, this is an equivalence. The proof of necessity counts horizontal ends and vertical starts between successive groups of rows. The last square above uses this exclusion.
+* Take $k=e=1$, $m\ge2$, $s,t\le a-2$. Hold the residues fixed and vary $l$. Put $u=a-t$. Let $P=m$ for $d\ge m$ and $P=\infty$ otherwise. Let $M=u$ for $d\ge u-1$ and $M=\infty$ otherwise. The first $l$ attaining $N$ lies between $\min(P,M)$ and $\min(P,M+1)$ inclusive. An infinite lower bound rules out attainment. The arithmetic test (8) and the separate proof for $u=3$ sharpen this interval. The only possible unresolved request here is $n=N$ at $l=u\ge4$. For example `multiples.bounds(1196, 3266, 15, 46)` gives 5,660 through 5,661.
+* These are sufficient ranges for exact decisions. The [code](multiples.py) also checks both axis orders, the one-period result and the modular bound of Barnes. With several exceptional residues, or in the second alternative of (2) alone, the bounds can still differ.
+
+### Replay without expansion
+
+The [record](multiples.py) stores six integers, a construction tag and an axis choice. The verifier recomputes it from the input, including any one-period subproblem, then tests the requested count. It never enumerates the steps. Geometric validity follows from the proof for each tag. A smaller request takes the corresponding prefix. This is complete for the decided cases above. Tile access is separate and uses normalized units in the original axis order.
+
+```sh
+python3 classify.py 221 493 8 17 800
+python3 classify.py 221 493 8 17 801
+python3 classify.py 221 629 8 17 1022
+python3 classify.py 1911 1911 16 49 4658
+python3 classify.py 3969 3969 20 81 9724
+python3 -m unittest -v test_multiples
+python3 audit_multiples.py
+```
+
+These five answers are YES, NO, YES, YES and NO. The following example checks two counts of 3,076 bits. In the first layout the staircase returns $h-1$ times.
+
+```python
+from multiples import bounds, verify
+from cyclic import verify_grids
+
+h = 2**384 - 1
+for loss in (0, 1):
+    m = h*(h-1)+1+loss
+    a, s = 4*(m+1), 2*m+1
+    b = m*a+1
+    W = (h*a+s)*b
+    args = W, W, a, b
+    high, plan = bounds(*args)
+    n = W*W//(a*b)-loss
+    assert n.bit_length() == 3076
+    assert high == plan.count == n
+    assert verify(*args, n, plan)
+    assert not verify(*args, n+1, plan)
+    for i in (0, n//2, n-1):
+        assert verify_grids(*args, 1, [plan.tile_at(i)])
+```
+
+The [audit](audit_multiples.py) deliberately enumerates 70,812 marker rows, tests 13,771 profiles and replays 45,273 individual tiles on 18 complete layouts. Its [sweep](audit_turns.py) takes the original dimensions, rescales, checks both orientations, tests containment and separates active intervals. The [tests](test_multiples.py) include both square optima, reversed axes with a nontrivial scale, exact boundary hits, a shorter final return, malformed records and large indices.
+
+Seven separate automated readers reviewed assigned parts of the written proofs and code, including the spatial obstruction and tile lookup. One requested explicit integrality hypotheses and another pointed out that the code used a sharper consequence of Section 5 than the later display. Both clarifications are incorporated. The [Lean checks](lean/README.md#multiples-of-the-long-side) prove the interval and the staircase results. The negative answers that use exceptional rows have written proofs.
 
 ## One change in each line capacity
 
@@ -925,15 +988,15 @@ Three independent automated readings checked the movement criterion and geometry
 
 ## Contributions and review
 
-Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. This allocation of work applies to all thirteen papers in this directory. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
+Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. This allocation of work applies to all fourteen papers in this directory. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
 
 ## Rebuild the papers
 
-Each [one-change](one-change-arxiv.tar.gz), [matched-intervals](matched-intervals-arxiv.tar.gz), [sample-order](sample-order-arxiv.tar.gz), [band-movement](band-moves-arxiv.tar.gz), [interval-selection](intervals-arxiv.tar.gz), [sampled-word](wall-words-arxiv.tar.gz), [circle-cover](turns-arxiv.tar.gz), [short-strip](four-heights-arxiv.tar.gz), [long-strip](long-strips-arxiv.tar.gz), [variable-long-side](bar-equality-arxiv.tar.gz), [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
+Each [long-multiples](long-multiples-arxiv.tar.gz), [one-change](one-change-arxiv.tar.gz), [matched-intervals](matched-intervals-arxiv.tar.gz), [sample-order](sample-order-arxiv.tar.gz), [band-movement](band-moves-arxiv.tar.gz), [interval-selection](intervals-arxiv.tar.gz), [sampled-word](wall-words-arxiv.tar.gz), [circle-cover](turns-arxiv.tar.gz), [short-strip](four-heights-arxiv.tar.gz), [long-strip](long-strips-arxiv.tar.gz), [variable-long-side](bar-equality-arxiv.tar.gz), [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
 
 ```sh
 set -e
-for paper in one-change matched-intervals sample-order band-moves intervals wall-words turns four-heights long-strips bar-equality short-three fixed-side pallet
+for paper in long-multiples one-change matched-intervals sample-order band-moves intervals wall-words turns four-heights long-strips bar-equality short-three fixed-side pallet
 do
   out=$(mktemp -d)
   tar -xzf "$paper-arxiv.tar.gz" -C "$out"
@@ -948,4 +1011,4 @@ do
 done
 ```
 
-All thirteen distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.
+All fourteen distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.
