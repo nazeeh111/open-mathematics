@@ -170,6 +170,26 @@ The extra height range in Section 5, the general parallel construction of Sectio
 
 Both files compile with warnings treated as errors. Their axiom reports list only `propext`, `Classical.choice` and `Quot.sound`. The two-band timetable and count formula, the hull and integer programming algorithms, implementation checks and running times are outside these Lean results.
 
+## One change in each line capacity
+
+The following results are in `PalletLoading.OneChange`. The input parameters in (1) and (2) of the [paper](../one-change.pdf) are supplied as arithmetic hypotheses. The packing predicate `RealPacks` allows real coordinates and either orientation for each tile.
+
+* [OneChange](OneChange.lean) proves the line formula, equivalence for two boards with the same parameters, and the two upper bounds. The common change of lengths for the upper bound uses the separating paths from [AxisChange](AxisChange.lean).
+* [MarkedArray](MarkedArray.lean) checks the geometry of the marked array used in Proposition 5.2. Its `balanced_lower` gives the stated count after adding the rows at the top.
+* [CapacityRange](CapacityRange.lean) proves Theorem 1.1(1). The result `interval_original` includes normalization, a sufficient condition and a necessary condition on the original five inputs, and a difference of at most one between the two bounds. The case of a full array when $d=1$ is included.
+* [TwoSplit](TwoSplit.lean) proves both directions of Proposition 6.3. Under $p\ge q\ge6$, $d\ge2$, $t=3$, $s=p+z$ and $2p<3z<3p$, `split_original` gives an equivalence with the count test. The theorems `example369` and `example575` specialize to $519\times250$ with tiles $13\times27$ and $1007\times381$ with tiles $18\times37$.
+
+The remaining exclusions, the general split and last-phase constructions, the certificate access algorithm and the complexity analysis have written proofs. Lean does not certify the Python software. To repeat the axiom checks after the build, run
+
+```sh
+for mod in OneChange MarkedArray CapacityRange TwoSplit
+do
+  lake env lean -j1 -DwarningAsError=true "$mod.lean" || exit 1
+done
+```
+
+The reports list only `propext`, `Classical.choice` and `Quot.sound` or subsets of them.
+
 ## Matched intervals
 
 Two exact results in the [matched intervals paper](../matched-intervals.pdf) reach `RealPacks` in both directions. The arguments start with unrestricted real coordinates in either orientation. Lower bounds use the same rectangle and disjointness predicates as the upper bounds.

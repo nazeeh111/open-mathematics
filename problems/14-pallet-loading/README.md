@@ -1,5 +1,7 @@
 # 14 · Binary pallet loading
 
+**[One change in each line capacity](one-change.pdf) gives an interval of at most two consecutive counts and exact decisions for several families.** On a $425\times425$ square, area permits 602 tiles of size $12\times25$, but only 601 fit. On $1007\times381$, 17 grids fit 575 tiles of size $18\times37$. [Lean](lean/TwoSplit.lean) proves this second optimum for a whole family. The [algorithm](one_change.py) also decides every profile in the paper with remainder one, including cases where both walls, both tile sides and the number of groups grow exponentially in the input length. It can find any specified tile without listing the groups. [Exact ranges and checks](verification.md#one-change-in-each-line-capacity) · [Lean scope](lean/README.md#one-change-in-each-line-capacity)
+
 **[Projected columns and matched intervals](matched-intervals.pdf) gives an exact decision on more binary inputs even when the number of tile groups is exponential.** Four grids fit 68 tiles of size $11\times15$ on a $118\times97$ pallet. A 69th tile would require four separated groups of interval starts where only three exist. [Lean](lean/FourArms.lean) proves the optimum throughout a family containing this example. A separate [one-sample formula](lean/OneSample.lean) gives 328 tiles of size $14\times67$ on $1139\times271$. The [verifier](packet_bounds.py) checks the long-strip schedules without expanding them. [Exact ranges and checks](verification.md#matched-intervals) · [Lean scope](lean/README.md#matched-intervals)
 
 **[Sample order and exact counts](sample-order.pdf) gives a polynomial bit-time decision on two more classes of long pallets.** Six grids fit 423 tiles of size $9\times31$ into a $435\times272$ board. Another tile would leave only 24 empty squares. The order in which the columns use those squares forces a score of at most seven where nine is required. [Lean](lean/OrderedColumns.lean) checks the exact optimum across the family. For variable tile sizes the [verifier](pass_bounds.py) checks a short description without expanding the packing, including a family with $24t-4$ frames. [Verification](verification.md#sample-order) · [Lean scope](lean/README.md#sample-order)
@@ -22,10 +24,11 @@
 
 **For normalized tiles $3\times b$ we now give an explicit algorithm.** It constructs an optimum on every pallet in polynomial bit time. Both walls at least $5b$ guarantee the classical bar bound. A sequence of squares of side $5b-3$ shows the threshold factor is sharp. [Lean proves both statements about the threshold](lean/README.md#short-side-three).
 
-**Unrestricted TOPP 55 remains open.** The [status check](prior-work.md) covers papers, public proof threads and repositories through 24 December 2026. The uniform bounds paper gives a polynomial-time packing interval on every input. When the shorter normalized wall is below four long tile sides, at most two consecutive counts remain. For three of the four possible forms of a filling sum the interval is a single count. The two-band test also resolves the fourth form on sufficiently long strips.
+**Unrestricted TOPP 55 remains open.** The [status check](prior-work.md) covers papers, public proof threads and repositories through 26 December 2026. The uniform bounds paper gives a polynomial-time packing interval on every input. When the shorter normalized wall is below four long tile sides, at most two consecutive counts remain. For three of the four possible forms of a filling sum the interval is a single count. The two-band test also resolves the fourth form on sufficiently long strips.
 
 | Paper | Files |
 | --- | --- |
+| Pallet loading with one change in each line capacity | [PDF](one-change.pdf) · [LaTeX](one-change.tex) · [arXiv source bundle](one-change-arxiv.tar.gz) |
 | Projected columns and matched intervals in pallet loading | [PDF](matched-intervals.pdf) · [LaTeX](matched-intervals.tex) · [arXiv source bundle](matched-intervals-arxiv.tar.gz) |
 | Sample order and exact counts in pallet loading | [PDF](sample-order.pdf) · [LaTeX](sample-order.tex) · [arXiv source bundle](sample-order-arxiv.tar.gz) |
 | Band movements and sharp bounds for pallet loading | [PDF](band-moves.pdf) · [LaTeX](band-moves.tex) · [arXiv source bundle](band-moves-arxiv.tar.gz) |
@@ -47,6 +50,7 @@ Divide the tile sides by their gcd, and floor the two scaled wall lengths. Write
 
 | Domain | Result | Proof or implementation |
 | --- | --- | --- |
+| One increase from zero to one in the extra short-side count on each axis, as in (1) of the paper | Polynomial bit-time bounds at most one apart. Exact decisions include the entire case with remainder one. | [Paper](one-change.tex) · [Verifier](one_change.py) · [Audit](audit_changes.py) |
 | $H=(d+k)a+\beta b$ with $d=\lfloor b/a\rfloor$, $2\le\beta<a$, $1\le k\le d$ | Polynomial bit-time decisions on the long strips specified in Theorems 1.2 and 9.1. Theorem 1.1, Theorem 8.3 and Corollary 8.4 need no extra width threshold. | [Paper](matched-intervals.tex) · [Search](packet_cost.py) · [Verifier](packet_bounds.py) · [Audit](audit_packets.py) |
 | Unique height filling with $2b<\alpha a<3b$, or the one-sample case of Theorem 1.1 | Exact polynomial bit-time optimization under the [size conditions](sample-order.tex). The six-grid family in Theorem 1.2 has its own width range. | [Verifier](pass_bounds.py) · [Paired advances](paired_pass.py) · [Ordered test](ordered_columns.py) · [Audit](audit_order.py) |
 | Two tight slopes or a limited number of returns per pass under the band movement hypotheses | Exact decisions on long pallets and endpoint exclusions at every width. The [paper](band-moves.tex) gives the precise ranges in Theorems 4.2, 5.2 and 5.4. [Verifier](phase_bounds.py) · [Audit](audit_phases.py) |
@@ -295,6 +299,8 @@ python3 profile_gap.py
 The tests compare the thin solver with a cell-mask placement search for pallet dimensions through 7 and tile dimensions through 5, check signed floor sums against direct summation, and exercise the equality counterexample and a thousand-bit count. The frontier solver is separately compared with exhaustive placements through width 7 and height 4, a scaled pinwheel instance, and large binary dimensions. The profile script checks both marginal lists, the color counts and eight explicit placements. The proofs above provide the universal statements.
 
 ## Lean 4 verification scope
+
+[CapacityRange](lean/CapacityRange.lean) proves the one-tile interval for the line capacities in (1) of [the paper](one-change.pdf). [TwoSplit](lean/TwoSplit.lean) proves the exact result for the 17-grid family. See the [formal scope](lean/README.md#one-change-in-each-line-capacity) for the boundary between Lean and the written proofs.
 
 [ZeroColumns](lean/ZeroColumns.lean) proves Theorem 1.1 of the band movements paper, including the packing and the exclusion of one more tile. The general tests for two group sizes and for returns are written proofs.
 

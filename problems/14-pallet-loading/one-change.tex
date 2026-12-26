@@ -1,0 +1,1690 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Pallet loading with one change in each line capacity},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\res}[2]{\langle #1\rangle_{#2}}
+\newcommand{\opt}{\operatorname{Opt}}
+\newcommand{\ind}[1]{[\,#1\,]}
+\setlength{\emergencystretch}{1.6em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\newcommand{\hor}{\mathsf H}
+\newcommand{\ver}{\mathsf V}
+\title[Line capacities in pallet loading]{Pallet loading with one change\\ in each line capacity}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 90C10}
+\keywords{Pallet loading, packing congruent rectangles, discrete geometry, succinct certificates}
+\date{}
+\begin{document}
+\begin{abstract}
+We study packing identical axis-parallel rectangles in a rectangle
+when either orientation is allowed. The five input integers are in binary.
+If the long tile side is \(d\) times the short side plus a remainder,
+replacing a long side along a line frees space for \(d\) or \(d+1\)
+short sides. Suppose the larger increment occurs once on each axis.
+We give a polynomial bit-time interval of at most two consecutive
+integers for the optimum and exact formulas on several subfamilies.
+An exact decision holds whenever the product of the two offsets
+has remainder one on division by the larger threshold.
+The proof uses the order of tile starts in residue classes. One exceptional class can
+split exponentially many groups of starts, and we construct packings
+that realize these splits. The certificates give polynomial bit-time
+access to any tile. They do not settle the unrestricted complexity
+question.
+\end{abstract}
+\maketitle
+
+\section{Results}
+
+Given positive binary integers \(A,B,u,v,n\), can \(n\) rectangles
+of sides \(u,v\) be placed inside an \(A\) by \(B\) rectangle,
+with parallel axes, independent quarter turns, arbitrary translations
+and disjoint interiors? This is Problem~55 of the Open Problems
+Project \cite{TOPP}. Merely listing the tiles can take exponential
+space \cite{Marenco}. We give exact decisions in classes where
+all five integers and their counterparts after normalization can
+be exponentially large in the bit length of the input.
+
+Divide all lengths by \(\gcd(u,v)\), rounding down the wall lengths.
+Write \(a<b\) for the resulting tile sides and \(W,H\) for the walls,
+in an order chosen below. The reduction is justified in
+Section~\ref{change}. Write
+\[
+ b=da+\lambda,\qquad W=Qb+x,\qquad H=Rb+y ,
+\]
+with remainders in the usual ranges. Our hypothesis is
+\begin{equation}\label{domain}
+ 0<\lambda<a,\qquad 0\le x,y<a,\qquad
+ a\le x+Q\lambda<2a,\qquad a\le y+R\lambda<2a .
+\end{equation}
+Define the positive thresholds \(p,q\) and nonnegative offsets \(s,t\) by
+\begin{equation}\label{thresholds}
+ p=\ce{(a-x)/\lambda},\quad q=\ce{(a-y)/\lambda},
+ \qquad Q=p+s,\quad R=q+t .
+\end{equation}
+In particular \(s\lambda,t\lambda<a\).
+With \(Q-i\) long sides on a horizontal line, the greatest number
+of short sides is \(di+\ind{i\ge p}\), for \(0\le i\le Q\).
+There is one change in the additive term. Vertically the threshold
+is \(q\). Our results depend only on the five integers
+\(p,q,s,t,d\). Order the axes so that
+\((p,s)\ge(q,t)\) lexicographically. Put
+\begin{equation}\label{counts}
+ m=\min\{q,\fl{st/p}\},\qquad e=st-pm,\qquad
+ N=dQR+Q+t+m.
+\end{equation}
+
+\newpage
+\begin{theorem}\label{first}
+Under \eqref{domain} the following statements hold.
+\begin{enumerate}
+\item If \(d=1\) and \(st\ge(p+1)(q+1)\), the optimum is \(N+1\).
+In all other cases it is \(N-1\) or \(N\).
+\item If \(s<p\) and \(t<q\), the optimum is
+\[
+ N-\ind{e<\min(m,p-s)} .
+\]
+\item If \(st\ge pq\) and the first case giving \(N+1\) does not
+apply, the optimum is
+\[
+ N-\ind{e<\min(q,\max(p-s,q-t))} .
+\]
+\end{enumerate}
+\end{theorem}
+
+For example, take a square of side \(425\) and tiles of sides
+\(12,25\). Here \(d=2,\ p=q=12,\ s=t=5,\ m=2,\ e=1\).
+Area allows 602 tiles. The second part gives 601.
+
+There is a different obstruction when \(s\) crosses \(p\).
+For \(st<pq\), write
+\begin{equation}\label{quotients}
+ s=Kp+z,\qquad zt=jp+e,\qquad
+ 0\le z<p,\qquad m=Kt+j .
+\end{equation}
+
+\begin{theorem}\label{unit}
+Suppose \eqref{domain} holds, \(st<pq\) and \(e=1\).
+There is a polynomial bit-time decision for every requested count.
+In the case \(K\ge1,\ j\ge2\), the optimum is \(N\) if and
+only if at least one of \eqref{three}, \eqref{other} holds.
+\begin{align}
+ &d\ge j,\quad K+1\ge j,\quad d(q-m)+1\ge K+j-1,\label{three}\\
+ &p=m+2,\quad j=t-1,\quad d\ge K+1-\ind{p=q}.\label{other}
+\end{align}
+If both tests fail in this case the optimum is \(N-1\).
+\end{theorem}
+
+The remaining cases of Theorem~\ref{unit} use the simpler
+tests in Sections~\ref{arrays} and~\ref{decision}.
+
+\begin{example}\label{scalable}
+For any \(j\ge2\) take
+\[
+ t=j+1,\quad p=t^2+1,\quad q=jt+1,\quad
+ s=jp-t,\quad a=s+1,\quad b=da+1,
+\]
+and \(x=a-p,\ y=a-q\). Then \(K=j-1,\ z=p-t,\ m=jt-1\)
+and \(e=1\). The optimum is \(N\) exactly for \(d\ge j\).
+At \(j=2,\ d=2\) one obtains 575 tiles of sides \(18,37\) in
+\(1007\) by \(381\). At \(d=1\) the corresponding count is 304
+tiles of sides \(18,19\) in \(521\) by \(201\).
+\end{example}
+
+The existence proofs are constructive. In each exact class a
+polynomial bit-time verifier accepts a record of \(O(L)\) bits
+precisely on affirmative instances, where \(L\) is the total input
+length. It can also return any specified tile in polynomial bit
+time. No enumeration of the groups or the tiles is needed.
+
+\subsection*{Relation to earlier results}
+Comparing the partitions that fit on a line is classical in pallet
+loading \cite{Minimum}. Grids, diagonal arrangements and blocks
+surrounding a gap have been studied extensively \cite{Martins}.
+The line counts here extend the analysis near the short-side grid
+in \cite[Sections 12 and 19]{Uniform}. For \(d=1\), that work
+already gives the two-count interval and exact decisions including
+the second part of Theorem~\ref{first}. We give the arguments needed
+here also for that case. For varying \(d\), a group can split across
+several starting coordinates. We show how the order of these starts
+leads to the alternatives in Theorem~\ref{unit}.
+The width reduction in \cite{Period} removes complete periods at
+large width. Our proofs use no width lower bound beyond
+\eqref{domain}.
+
+\section{Changing lengths and counting samples}\label{change}
+
+Use \(\hor\) for a tile with its long side horizontal and \(\ver\)
+for a tile with its long side vertical. Denote their total numbers by
+\(X,Y\), respectively. We can use half-open rectangles throughout.
+
+\begin{lemma}\label{paths}
+Suppose every list of horizontal side lengths fitting the width
+still fits after a change of the tile widths and wall width. Suppose
+the analogous condition holds vertically. A packing gives a packing
+with the new lengths and the same orientations. With integral new
+tile lengths one can use integral coordinates. Every set of tiles
+meeting a common horizontal line in the resulting packing has
+widths that fit together in the original packing. The corresponding
+assertion holds for vertical lines.
+\end{lemma}
+\begin{proof}
+For each pair choose a separating direction and record its order
+in the corresponding directed graph. Positive tile lengths make
+each graph acyclic. In each direction take the longest path to
+each tile, summing the new lengths on the path except at its last
+vertex. These two distances are the new coordinates. The path
+hypotheses ensure containment and the inequalities on edges give
+separation. Tiles on a common horizontal line must have had
+horizontal separations chosen for every pair, so their original
+widths fit together. The same argument applies vertically.
+\end{proof}
+
+After scaling by the gcd all path lengths are integers, so rounding
+the walls down is valid. Conversely scale up any packing in the
+rounded board. The same lemma shows that boards with the same
+two lists of line capacities are interchangeable. Under
+\eqref{domain} the line inequalities include
+\begin{equation}\label{simple}
+ V+dU\le dQ+1\quad\text{on a row},\qquad
+ U+dV\le dR+1\quad\text{on a column},
+\end{equation}
+where \(U,V\) count tiles of types \(\hor,\ver\) on that line.
+
+We first change the short and long lengths to \(1,d\) on each
+axis, using walls \(dQ+1,dR+1\). This is valid by the path
+argument and gives by area
+\[
+ n\le dQR+Q+R+\ind{d=1}.
+\]
+For \(d=1\), equality requires \(st\ge(p+1)(q+1)\). Indeed,
+the new board would be full of unit squares. By the original
+line capacities each row can contain at most \(s\) tiles of
+type \(\hor\), and each column at most \(t\) of type \(\ver\).
+Thus \((Q+1)(R+1)\le s(R+1)+t(Q+1)\), as claimed.
+
+For a second change put \(D=dp+1,\ E=dq+1\). Use the dimensions
+\begin{equation}\label{scaled}
+ \begin{array}{c|cc}
+   &\text{width}&\text{height}\\ \hline
+   \hor&D&q\\
+   \ver&p&E\\
+   \text{board}&QD&RE
+ \end{array}
+\end{equation}
+since \(di+\ind{i\ge p}\le\fl{iD/p}\), and similarly for \(q\).
+The inequalities \eqref{simple} remain valid for every physical
+row and column, even when the new walls would permit longer lists.
+We use unit cells and integer coordinates.
+
+Select all columns of a given residue \(i\) modulo \(D\).
+These \(Q\) columns form a sample. Each tile of type \(\hor\)
+meets one of them, each of type \(\ver\) at most one.
+Let \(Y_i\) count the latter hits. Define \(X_j\) by interchanging
+axes and types, using \(R\) rows of residue \(j\) modulo \(E\).
+The vacancy count at the intersections of two samples is
+\begin{equation}\label{table}
+ K_{ij}=QR-Y_i-X_j ,
+\end{equation}
+because a hit in the short direction contributes precisely one
+cell there. Define
+\[
+ \begin{aligned}
+ L&=\max_i Y_i,& M&=\max_j X_j,& c&=QR-L-M,\\
+ \delta&=DL-pY,& \mu&=EM-qX,& k&=X-dM,\quad \ell=Y-dL .
+ \end{aligned}
+\]
+Here \(c\ge0\) by \eqref{table}. Also \(\delta,\mu\ge0\) since
+\(\sum_iY_i=pY,\ \sum_jX_j=qX\). A sample attaining its maximum
+will be called clean.
+
+\begin{lemma}\label{sample}
+There are at most \(dQR+Q+t+\fl{st/p}\) tiles.
+For all remaining assertions of the lemma assume \(n=N\) and
+\(e<q\). Then \(c=0\), and there are nonnegative integers \(r,w\) such that
+\begin{equation}\label{budget}
+ k=Q-r,\qquad \ell=R-w,\qquad
+ r+w=q-m,\qquad (p-q)r+\mu+\delta=e,\qquad rw\le\mu+\delta .
+\end{equation}
+Each clean column sample has \(\mu\) vacant cells and each clean
+row sample has \(\delta\). Their intersections are full.
+\end{lemma}
+\begin{proof}
+Summing \eqref{simple} over a clean column sample gives
+\(X+dL\le Q(dR+1)\), so \(k\le Q+dc\).
+Consequently
+\begin{align*}
+ p(n-dQR)&=QR-Dc+(p-q)k-\mu-\delta\\
+         &\le p(Q+t)+st-Ec-\mu-\delta .
+\end{align*}
+This proves the bound, and at \(n=N,\ e<q\) gives \(c=0\).
+Now \(k\le Q,\ \ell\le R\) by \eqref{simple}. The first four
+relations follow by substitution, and the vacancy counts by
+summing \eqref{table}.
+
+On a column in a clean sample write \(U,V\) for the line counts
+and \(u_0\) for its vacancies. Put \(f=U+dV-dR\). Then
+\begin{equation}\label{high}
+ V=R-qf-u_0,\qquad U=Ef+d u_0 .
+\end{equation}
+Since \(u_0\le\mu<q\), the second identity gives \(f\ge0\),
+and \eqref{simple} gives \(f\le1\).
+Call the column high when \(f=1\) and low otherwise. There are
+\(k\) high columns in this sample, by summing \(f\).
+The same calculation gives \(\ell\) high rows in a clean row
+sample. In particular
+\begin{equation}\label{orientation}
+ X=Ek+d\mu,\qquad Y=D\ell+d\delta .
+\end{equation}
+At intersections with the \(R\) sampled rows, a low column has
+\(R-u_0\) cells of type \(\ver\), leaving only \(u_0\) of type
+\(\hor\). Similarly on a low row. Counting the \(rw\) full
+intersections of low lines proves the last inequality.
+\end{proof}
+
+Together the two upper bounds give the upper half of
+Theorem~\ref{first}(1).
+For comparison, a direct area proof of the first bound changes
+both tile sides to \(p,D\), and the walls to \(QD,RD+p-q\).
+The horizontal test is as before. Vertically
+\(i\ge q\) implies \(i+p-q\ge p\), so the extra short
+side still fits. Cancelling \(D\) from the area inequality
+gives \(pn\le Q(RD+p-q)\).
+
+For later use \eqref{budget} gives
+\begin{equation}\label{quadratic}
+ r(p-m-r)\le e,\qquad 0\le r\le q-m .
+\end{equation}
+
+\subsection{Changing the vertical scale}
+When \(r=0\), there is a useful way to separate the different
+starting coordinates on a column. Assume \(n=N,\ e<q,\ r=0\).
+Starting again from the original packing, take an integer
+\(h>2(R+t+q+1)\) and set \(E'=dh+1\). Keep the widths in
+\eqref{scaled}. Replace the heights of \(\hor,\ver\) by \(h,E'\)
+and use wall height \(H'=RE'+h-q\). For \(0\le i\le R\),
+\[
+ \fl{\frac{iE'+h-q}{h}}=di+\ind{i\ge q}.
+\]
+Thus Lemma~\ref{paths} applies and the line restrictions
+\eqref{simple} are retained.
+
+\begin{lemma}\label{inflate}
+In the changed packing the minimum vacancy counts on column and
+row samples are still \(\mu,\delta\). At most \(\delta\) column
+residues and \(\mu\) row residues exceed these minima, and any two
+minimizing samples have full intersections. Every column of a
+minimizing sample contains exactly \(t\) objects when one counts
+one per tile of type \(\ver\) and one per vacant cell. In increasing
+order the initial heights of these objects have residues
+\(0,1,\ldots,t-1\) modulo \(h\).
+\end{lemma}
+\begin{proof}
+Row samples now have \(R+\ind{j<h-q}\) members. The vacancy
+table is still additive in the two residues, with \(QR\) in
+\eqref{table} replaced by \(Q(R+\ind{j<h-q})\).
+From \eqref{orientation} with \(k=Q\) we have
+\[
+ QH'-hX=(Qt-\mu)E'+\mu,\qquad
+ pY=(Qt-\mu)D-\delta .
+\]
+The count on each column sample is congruent to \(\mu\) modulo
+\(E'\), that on each row sample to \(\delta\) modulo \(D\).
+The total number of vacancies is \(D\mu+E'\delta\).
+Hence the minima occur with the stated exceptions, since
+\(\mu<E'\) and \(\delta<D\). The table contains a zero, as a
+minimizing column sample has fewer than \(E'\) vacancies.
+Additivity gives a zero at each pair of minimizing indices.
+
+For a minimizing column sample the number of \(\ver\) hits is
+\(Qt-\mu\). In each of the \(Q\) columns the number of such hits
+plus vacancies is congruent to \(H'\equiv t\bmod h\), so at least
+\(t\). Summing gives equality everywhere. Up the column each
+object adds one modulo \(h\), while every \(\hor\) adds zero.
+\end{proof}
+
+We continue to call minimizing samples clean, and all other
+residues dirty. Every \(\ver\) meets a clean column because its
+width is \(p>\delta\). Hence every such tile starts at a height
+\(\alpha h+\gamma\) with \(0\le\gamma<t\). We call \(\gamma\)
+its phase and \(\alpha\) its level. If \(\delta=0\), the same is
+true of every vacancy.
+
+\section{Starts between consecutive clean cuts}\label{cuts}
+
+Assume the equalities and line conclusions of
+Lemma~\ref{sample} with \(e<q\). For this section either keep
+\eqref{scaled}, writing \(h=q,\ E'=E\), or use
+Lemma~\ref{inflate} when \(r=0\).
+The reasoning also applies with axes and types exchanged,
+carrying along the established counts and interchanging
+\((r,w)\) and \((\mu,\delta)\). No new optimization of the bound
+is used after exchanging axes.
+
+At an integer cut \(v\) through row \(v\) let \(P(v)\) count
+all \(\ver\) starts at heights at most \(v\). Fix one clean column
+sample, and let \(C(v)\) count those starts meeting that sample.
+For a clean row residue consider the rows in its sample through
+\(v\), where \(v\) has that residue. Denote the number of high
+rows in this prefix by \(G(v)\) and the total number of vacant
+cells in it by \(T(v)\). These definitions also apply after
+the change to \(h\), since the horizontal line calculation
+\eqref{high} with axes exchanged uses only the widths.
+
+\begin{lemma}\label{start}
+At every clean cut, including negative cuts with zero prefixes,
+\begin{equation}\label{prefix}
+ P(v)=D G(v)+d T(v),\qquad C(v)=pG(v)+T(v),
+ \qquad 0\le T(v)\le\delta .
+\end{equation}
+In the increasing sequence of clean cuts, \(G\) increases in
+unit steps from zero to \(\ell\), with repetitions allowed.
+Write \(u_i<v_i\) for the consecutive clean cuts at the
+increase from \(i\) to \(i+1\), \(0\le i<\ell\). Then
+\begin{equation}\label{spacing}
+ v_i-u_i\le\mu+1,\qquad
+ v_{i+1}\ge v_i+E',\qquad u_i+E'\le u_{i+1},
+\end{equation}
+using the last two inequalities when there is a next increase.
+The rows \(u_i+E'\) and \(v_{i+1}\) are then both high.
+\end{lemma}
+\begin{proof}
+A \(\ver\) started by \(v\) meets just one row of this prefix,
+as its height is \(E'\). On each clean row with \(u_0\) vacancies
+and high indicator \(f\) the numbers of \(\ver,\hor\) are
+\(Df+d u_0,\ Q-pf-u_0\). The intersections with the column
+sample are full. Subtracting the \(\hor\) hits from \(Q\)
+therefore gives \(pf+u_0\) hits of \(\ver\). This proves
+\eqref{prefix}.
+
+Since \(d\delta<D\), monotonicity of \(P\) gives that of
+\(G\) on clean cuts. At the last clean cut the entire
+\(\ver\) count is included, since that cut is in the final
+\(E'\) rows. Thus \eqref{orientation} gives \(G=\ell\).
+At most \(\mu\) residues are dirty, so the distance between
+consecutive clean cuts is at most \(\mu+1\le E'\).
+As \(G(v)-G(v-E')\le1\), a rise is by one.
+In particular \(v_i\) is high. Also
+\(G(v_{i+1}-E')\ge i+1\), hence \(v_{i+1}-E'\ge v_i\).
+Now \(u_i+E'\) is a clean cut strictly before \(v_{i+1}\)
+and after or at \(v_i\), so its value is \(i+1\).
+This proves the remaining statements.
+\end{proof}
+
+Call the starts in \((u_i,v_i]\) group \(i\). Other starts
+need not belong to a group. At least \(p-\delta\) starts in
+each group meet the fixed column sample by \eqref{prefix}.
+Since their heights differ by at most \(\mu<E'\), the sampled
+columns they meet are distinct.
+
+\begin{lemma}\label{charge}
+Assume in addition \(e<m\). If \(t<q\), then
+\[
+ q-w-\mu\le (dw+1)t .
+\]
+In the other direction, if \(s<p\), then
+\(p-r-\delta\le(dr+1)s\).
+\end{lemma}
+\begin{proof}
+Work in \eqref{scaled}. Suppose
+\(J=q-w-(dw+1)t>\mu\), so \(t+\mu<q\).
+Both \(p-\delta>r\) and \(q-\mu>w\) hold since
+\(r,w\le q-m\), \(p\ge q\), and \(\delta,\mu\le e<m\).
+This argument applies before either choice of axes.
+Choose a start \(y_i=\alpha_i q+\gamma_i\) in each group
+on a high sampled column. There are \(t\) objects as in
+Lemma~\ref{inflate} on such a column by \eqref{high}, so
+\(0\le\gamma_i<t\). Since \(0\le v_i-y_i\le\mu\), we have
+\(\fl{v_i/q}=\alpha_i\).
+Consequently \(k_i=\alpha_i-di\) is nondecreasing by
+\eqref{spacing}. It lies between 0 and \(dw+1\), the latter
+by \(y_{\ell-1}\le(R-1)E\) and \(R=q+t<2q\).
+
+For \(1\le b_0\le J\) take the first \(i\) with
+\(i-t k_i-\gamma_i\ge b_0\). This index exists because
+\(\ell=t+q-w\), and \(i>0\). A strict increase of \(k_i\)
+could not give a new maximum. Thus \(k_i=k_{i-1}\) and
+\[
+ \gamma_i\le z_0=i-tk_i-b_0\le\gamma_{i-1}.
+\]
+It follows that \(\alpha_i q+z_0\) is strictly between
+\(u_i\) and \(v_i\), by \(v_i\ge v_{i-1}+E\).
+It is dirty. Modulo \(E\) its residue is
+\(q((1+dt)k_i+d b_0)\), since \(dq\equiv-1\).
+The multipliers of \(q\) are strictly increasing, positive
+and at most
+\[
+ (1+dt)(dw+1)+dJ=E .
+\]
+They give \(J\) distinct dirty residues since \(\gcd(q,E)=1\),
+a contradiction. The second assertion is the same with the
+axes exchanged.
+\end{proof}
+
+\begin{lemma}\label{overlap}
+Assume \(r=0,\ \delta<p-s\) and \(t>0\).
+Then \(\mu\ge q-w\).
+\end{lemma}
+\begin{proof}
+Use the enlarged \(h\) and write \(m_0=q-w\), so that
+\(\ell=t+m_0\). Consider consecutive groups \(i,i+1\).
+Each of the high rows \(u_i+E'\) and \(v_{i+1}\) has at least
+\(p\) intersections of type \(\ver\) in the chosen column
+sample. At least \(2p-Q=p-s\) sampled columns are common.
+Remove columns hit by starts in \((v_i,u_{i+1}]\).
+There are at most \(\delta\) such columns by \eqref{prefix},
+as \(G\) has the same value at both ends. A column remains.
+On this column the tile at \(u_i+E'\) starts strictly after
+\(u_i\) and by \(u_{i+1}\), so starts in group \(i\).
+The tile at \(v_{i+1}\) starts strictly after \(v_{i+1}-E'\ge v_i\),
+so starts in group \(i+1\). The two phases increase strictly
+on the column by Lemma~\ref{inflate}.
+
+Write the first start in group \(i\) as \(y_i=\alpha_i h+\gamma_i\).
+Let \(\Gamma_i\) be the phase of the last start there.
+The whole group and \(v_i\) lie on level \(\alpha_i\)
+since \(t+\mu<h\). The column just found gives
+\(\Gamma_{i+1}>\gamma_i\). As before \(k_i=\alpha_i-di\)
+is nondecreasing from a nonnegative initial value, and
+\(k_i\le dw+1\) since the last start is at most
+\((R-1)E'+h-q\) and \(t<h\).
+
+For \(1\le b_0\le m_0\), take the first \(i\) with
+\(i-\gamma_i\ge b_0\). It exists, is positive and satisfies
+\[
+ \gamma_i\le i-b_0\le\gamma_{i-1}<\Gamma_i .
+\]
+Thus \(\alpha_i h+i-b_0\) is dirty and has residue
+\(h(k_i+d b_0)\) modulo \(E'\).
+The multipliers are strictly increasing and lie in
+\([1,dq+1]\), so these \(m_0\) residues are distinct.
+\end{proof}
+
+\begin{proof}[Exclusions in Theorem~\ref{first}]
+In part (2) suppose \(e<\min(m,p-s)\) and \(n=N\).
+Here \(m<s\) since \(t<q\le p\). If
+\(0<r<p-m\), \eqref{quadratic} gives
+\(e\ge p-m-1\ge p-s\), a contradiction.
+The endpoint \(r=p-m>0\) requires \(p=q\) and \(w=0\).
+In that case exchange axes. As \(s\ge t\) before the exchange,
+the new \(p-s\) is no smaller. In either case \(r=0\)
+and Lemma~\ref{overlap} gives \(\mu\ge m>e\).
+
+In part (3) we have \(m=q,\ r=w=0\) if \(e<q\) and \(n=N\).
+If \(e<p-s\), apply Lemma~\ref{overlap}. If \(e<q-t\),
+apply it with axes exchanged. The contradiction is
+\(\mu\ge q\) or \(\delta\ge p\). In both applications the
+positive offset required in the lemma follows from \(st\ge pq\).
+\end{proof}
+
+\section{When there is only one exceptional residue}\label{unitproof}
+
+We prove necessity in Theorem~\ref{unit} for \(K\ge1,\ j\ge2\).
+Suppose \(N\) tiles fit. We have \(t+2\le m\) and
+\(2\le j<t\). We begin in the dimensions of \eqref{scaled}.
+
+\begin{lemma}\label{mixedlow}
+If \(r>0\), then \eqref{other} holds.
+\end{lemma}
+\begin{proof}
+If \(w=0\), Lemma~\ref{overlap} with axes exchanged gives
+\(\delta\ge p-r\ge m\), since \(\mu\le1<q-t\).
+This is impossible. Thus \(rw\le\mu+\delta\le1\) gives
+\(r=w=1\), \(\mu+\delta=1\), and \(p=q=m+2\).
+
+Suppose first that \(\mu=0\). Choose one clean column sample.
+Its single low column has no horizontal tiles. Every row sample
+is clean, so the low row in each one uses its entire vacancy
+allowance of one to account for the vertical hit at the low
+column. Indeed on a low row the number of vertical hits in
+the chosen sample equals its vacancy count. Each high row
+has zero vacancies and \(p\) vertical hits, one at the low
+column. Thus in \eqref{prefix}, counting starts on only the
+\(Q-1\) high columns replaces \(C(v)\) by \((p-1)G(v)\).
+This identity holds at every cut. The high columns have
+\(t<q\) vertical starts each with residues \(0,\ldots,t-1\)
+modulo \(q\), as they have no vacancies. Summing the
+increments at phase zero gives \(p-1\mid Q-1\), or
+\(p-1\mid s\). Since
+\(s=(K+1)p-(p-z)\), and both \(K+1\) and \(p-z\)
+lie in \([1,p-1]\), we get \(p-z=K+1\).
+Using \(p=m+2\) gives
+\[
+ (t-j)p-1=(p-z)t=(K+1)t=p+(t-j)-2,
+\]
+hence \(t-j=1\).
+Lemma~\ref{charge} now gives
+\((K+1)t=q-1\le(d+1)t\), proving \eqref{other}.
+
+If instead \(\delta=0\), apply the same high-line argument
+after exchanging axes. On the \(R-1\) high rows of a clean
+row sample, the number of horizontal starts at each residue
+modulo \(p\) is divisible by \(p-1\). Each such row has
+\(s\) horizontal tiles, with start residues
+\(0,\ldots,s-1\) read modulo \(p\), since it has no vacancies.
+As \(0<z<p\), both \(K(R-1)\) and \((K+1)(R-1)\)
+occur as counts. This requires \(p-1\mid R-1\), contrary
+to \(0<t<p-1\) and \(R=p+t\).
+\end{proof}
+
+For the rest of the section assume \(r=0\), so
+\(\mu+\delta=1\). Use the large \(h\) of
+Lemma~\ref{inflate}, with \(\ell=t+m=(K+1)t+j\).
+
+\begin{lemma}\label{oneexception}
+If \(\mu=0\), then \(p=m+2,\ j=t-1,\ d\ge K+1\).
+\end{lemma}
+\begin{proof}
+Suppose \(\mu=0,\ \delta=1\). All row residues are clean.
+In a fixed clean column sample each of the \(t\) phases occurs
+on exactly \(Q\) starts by Lemma~\ref{inflate}. Write \(l_\gamma\)
+for the number of unit increases of \(G\) at rows of phase
+\(\gamma\). An increase uses at least \(p-1\) sampled starts by
+\eqref{prefix}. As every increase requires a start,
+\[
+ (p-1)l_\gamma\le Q=(K+1)p+z,\qquad
+ \sum_{\gamma=0}^{t-1}l_\gamma=(K+1)t+j .
+\]
+It follows that \(p-z\le K+2\).
+
+In fact the last inequality requires \(t-j=1\).
+To see this write \(v=t-j\). Then
+\((p-z)t=vp-1\), with \(p\ge Kt+j+1\).
+For \(v\ge2\) we have
+\[
+ vp-1-(K+2)t\ge ((v-1)K-2)t+v(j+1)-1>0,
+\]
+where the only negative coefficient of \(t\) occurs at
+\(v=2,\ K=1\), with \(t=j+2\). For \(v=1\) the same bound
+on \(p\) gives \(p-z\ge K+1\), using integrality.
+
+If \(p-z=K+2\), then \(Q=(K+2)(p-1)\), so all but one of the \(t\) phases have
+\(l_\gamma=K+2\). At such a phase every increase must use
+exactly \(p-1\) sampled starts, and all other cuts there use
+zero. By \eqref{prefix}, every nonempty batch of starts at
+such a phase must decrease \(T\) by one. Indeed with
+\(\Delta G=0\), zero sampled starts would give
+\(\Delta T=0\) and hence no starts at all.
+The very first starts have phase 0 and the last have phase
+\(t-1\), since every \(\ver\) meets some clean column and
+on each such column the phases are \(0,\ldots,t-1\).
+Neither of these two batches can decrease \(T\).
+Before the first it is 0, and at the last \(P=Y=D\ell+d\)
+forces \(T=1\). This requires two exceptional phases.
+We conclude \(p-z=K+1\), giving \(p=(K+1)t+1=m+2\).
+
+For the last inequality choose the \(t\) phases in turn.
+The total number of starts of phase \(i\), over all physical
+columns and counting each tile once, is \(dQ+l_i\) since
+\(P(v)=dC(v)+G(v)\) at every cut. Although the dirty columns
+need not follow the phase rule, a column with \(U\) horizontal
+and \(V\) vertical tiles has
+\(L=dR+1-U-dV\ge0\). At residue \(i\) modulo \(h\),
+it has room for at most \(1+L\) starts. Indeed the column
+has \(dR+2\) cells there, and its tiles use one per horizontal
+tile and \(d\) per vertical tile, plus one for each vertical
+start at that residue. The sum of \(L\) over the width
+is \(d\) by \eqref{orientation} and \(r=0,\delta=1\).
+It follows that \(p(dQ+l_i)\le QD+d\). Some \(l_i\)
+is at least \(K+2\), giving \(d\ge p-z=K+1\).
+\end{proof}
+
+It remains to handle \(\mu=1,\ \delta=0\).
+
+There are now \(D\) vacancies in all, one per column sample.
+For each \(0\le i<t\), let \(g_i\) be the number of vacancies
+of phase \(i\) and \(A_i\) the number of \(\ver\) starts in that
+phase. Each physical column supplies one object in each phase.
+Thus
+\begin{equation}\label{perphase}
+ p A_i+g_i=QD,\qquad g_i\equiv z\pmod p,\qquad
+ \sum_i g_i=D .
+\end{equation}
+As \(zt=pj+1\), we have \(z>0\), so
+\(D\ge tz=pj+1\), giving \(d\ge j\). In particular every
+\(g_i\) lies strictly between 0 and \(D\).
+
+\begin{lemma}\label{split}
+The \(\ver\) starts occur on \(\ell\) levels, \(D\) starts on
+each, with differences of at least \(d\) between successive
+levels. For some \(u_0\), the levels
+\[
+ u_0,\ u_0+d,\ \ldots,\ u_0+d(t-2)
+\]
+each have starts at two phases. On level \(u_0+di\) the two
+phases are \(i,i+1\). On every other occupied level the starts
+have a single phase.
+\end{lemma}
+\begin{proof}
+On a full row the number of \(\ver\) tiles is either zero or
+\(D\) by the row form of \eqref{high}.
+The row at \(\alpha h+h-1\) counts starts on exactly the
+levels \(\alpha-d+1,\ldots,\alpha\), interpreting negative
+levels as empty. Indeed all starts have phase less than \(t\),
+and the vertical length is \(dh+1\).
+For \(0\le\alpha\le dR\) this row is in the board and full.
+These tests include every starting level since the last start
+is at most \(H'-E'\). Inducting on \(\alpha\) proves the first
+assertion, using \(Y=D\ell\).
+
+The vacancies lie in a single row residue modulo \(E'\)
+by Lemma~\ref{inflate}. The row \(\alpha h+i\) has residue
+\((\alpha-di)h\). Over all vacancies the values of
+\(\alpha-di\) vary by less than \(E'\), by our choice of \(h\).
+They are therefore equal to one integer \(u_0\).
+The vacancies of phase \(i\) are all on the row at height
+\((u_0+di)h+i\). These \(t\) rows differ successively by \(E'\).
+
+At an arbitrary cut \(v\), let \(T(v)\) again count vacancies
+through that cut on its row sample. Regardless of cleanliness,
+\[
+ P(v)\equiv d T(v)\pmod D
+\]
+by the row length equation, summed through \(v\).
+As \(T\) on the exceptional sample passes through the strictly
+intermediate values \(g_0,\ g_0+g_1,\ldots,\sum_{i=0}^{t-2}g_i\)
+and \(\gcd(d,D)=1\), the only cuts with \(P\) not a multiple
+of \(D\) are precisely these first \(t-1\) vacancy rows.
+All previous levels contributed multiples of \(D\).
+Consequently each of these levels has a split exactly at the
+indicated cut, proving the claim.
+\end{proof}
+
+Call a group at one level pure if its starts have one phase.
+For \(0\le i\le t-2\) write \(b_i\) for the number of early
+starts at the \(i\)th split, those in phase \(i\).
+Set \(b_{-1}=D,\ b_{t-1}=0\).
+The split groups contribute \(D+b_i-b_{i-1}\) starts
+of phase \(i\), also at the endpoints.
+Write
+\[
+ v_i=\frac{zD-g_i}{p},\qquad A_i=(K+1)D+v_i.
+\]
+Here \(0<v_i<D\) and \(\sum_i v_i=jD\).
+The difference \(b_i-b_{i-1}\) is therefore \(v_i\)
+or \(v_i-D\). Call the latter event a decrease. By telescoping
+there are \(j+1\) decreases including \(0,t-1\). In particular
+there are exactly \(K+1\) pure groups in each of the two end
+phases.
+
+\begin{lemma}\label{lanecount}
+Let \(I\) be the number of pure groups of phase 0 before the
+split groups, and \(J\) the number of pure groups of phase
+\(t-1\) after them. Then
+\[
+ I\ge j,\qquad I+J\ge K+1+j .
+\]
+\end{lemma}
+\begin{proof}
+Just before the first split, label each physical column by
+the number of its \(\ver\) starts on earlier levels.
+Let \(F_i\) be the number of columns labelled \(i\).
+No vacancy has yet occurred. At a pure group of phase \(i\),
+exactly \(pD\) columns move from label \(i\) to \(i+1\).
+It follows that each \(F_i\) for \(i>0\) is a multiple of \(pD\)
+and \(\sum_{i>0}F_i=IpD\).
+
+For a decrease at \(i\le t-2\), consider the late starts in
+the split at \(i\). They use \(p(D-b_i)\) distinct columns
+at phase \(i+1\). Besides columns already labelled \(i+1\),
+a column can reach that phase by a previous split only through
+a start of phase \(i\), or through a vacancy of that phase.
+Only the late part of split \(i-1\) could supply such a start
+before this group, and its width is \(p(D-b_{i-1})\).
+The early starts in the current group occupy columns disjoint
+from its late starts. Counting also all \(g_i\) vacancies gives
+\[
+ F_{i+1}\ge p(b_{i-1}-b_i)-g_i=(p-z)D>0 .
+\]
+Thus \(j\) of the labels \(1,\ldots,t-1\) each require at
+least \(pD\) columns, so \(I\ge j+F_t/(pD)\).
+The pure groups of phase \(t-1\) before the splits number
+\(F_t/(pD)\), which gives \(J=K+1-F_t/(pD)\).
+\end{proof}
+
+Finally, two consecutive pure groups whose phases do not
+increase must have starting levels at distance at least \(d+1\).
+Indeed, at distance \(d\) a row would see both groups,
+so exactly \(2D\) vertical tiles, as no third level can reach
+that row. Its vacancy count is a multiple of \(D\) by the row
+length equation. It is positive since a full row has at most
+\(D\) vertical tiles, but each \(g_i<D\). This proves the
+spacing assertion.
+
+Between successive pure groups of phase 0 before the splits
+there is at least one such extra level. The same holds between
+successive pure groups of phase \(t-1\) after them.
+Thus at least \(I+J-2\) levels are needed in addition to
+\(d\ell\). There are only \(dR+1\) levels available for
+the disjoint runs of length \(d\), since the last starting
+level is at most \(d(R-1)+1\). We obtain
+\[
+ K+1\ge I\ge j,\qquad
+ d(q-m)+1=dR+1-d\ell\ge I+J-2\ge K+j-1 ,
+\]
+completing the necessity proof.
+
+\section{Arrays and staggered regions}\label{arrays}
+
+We return to the original normalized dimensions. In a grid the
+two counts always mean columns and rows, respectively. Omit
+empty grids. We use the following variant of a balanced array
+\cite[Section 12]{Uniform}, allowing a distinguished occurrence
+of one orientation to carry a different number of copies.
+
+\begin{lemma}\label{balanced}
+Fix \(0\le\theta\le1\), let \(F(i)=\fl{i\theta}\) and
+write \(B_i=F(i+1)-F(i)\). On a rectangular array of positions
+\((i,j)\), starting with \((0,0)\), use a block of type
+\(\hor\) if \(B_{i+j}=1\), otherwise a block of type \(\ver\).
+A block consists of \(d\) tiles side by side in the short
+direction. One may mark the \(J\)th \(\ver\) in each row, or
+the \(J\)th \(\hor\) in each column, and use a single tile in
+each marked block. Set
+\[
+ v=i-F(i+j)+F(j),\qquad u=F(i+j)-F(i).
+\]
+Let \(M(v)\) indicate that a vertical mark has been specified
+and \(v\ge J\), and \(L(u)\) indicate the corresponding event
+for a horizontal mark. The origins
+\[
+ \big(ib-v\lambda-(d-1)aM(v),\
+      jb-u\lambda-(d-1)aL(u)\big)
+\]
+give disjoint interiors. Each row has width equal to the sum of
+its block widths and each column has height equal to the sum of
+its block heights.
+\end{lemma}
+\begin{proof}
+The integers \(v,u\) count preceding vertical blocks in the
+row and preceding horizontal blocks in the column. Thus
+neighbors on a line fit consecutively. At a fixed column
+index the vertical prefix counts in different rows differ by
+at most one, by the floor formula. Compare the right edge in
+one row to a left edge \(k\ge1\) further indices along in
+another row. The difference in the prefix counts is at most
+\(k+1\). The horizontal clearance is therefore at least
+\[
+ kb-(k+1)\lambda-(d-1)a\ge a-\lambda>0 .
+\]
+The same holds vertically. Only adjacent diagonals remain.
+For \((i,j)\) and \((i+1,j+1)\) to overlap, both prefix counts
+at the shared indices would have to increase strictly, requiring
+\[
+ B_j>B_{i+j+1},\qquad B_{i+j+1}>B_i .
+\]
+For \((i,j)\) and \((i+1,j-1)\) the corresponding inequalities
+are \(B_{i+j}>B_{j-1}\) and \(B_i>B_{i+j}\).
+Both are impossible for binary increments.
+\end{proof}
+
+\begin{proposition}\label{base}
+Under \eqref{domain} there is a packing of
+\(dQR+Q+t+g\) tiles, where
+\[
+ g=\min\{q,\fl{st/(p+1)}\}.
+\]
+In the case \(d=1,\ st\ge(p+1)(q+1)\) there is a packing
+of \((Q+1)(R+1)\) tiles.
+\end{proposition}
+\begin{proof}
+For the first assertion take \(Q+1\) columns and \(t+g\)
+rows, marking occurrence \(p+1\) of \(\ver\) in each row.
+Take \(\theta=s/(Q+1)\). There are exactly \(p+1\)
+vertical blocks per row and at least \(g\) horizontal blocks
+per column, since \((t+g)s\ge g(Q+1)\).
+The array has width at most \(Qb+a-p\lambda\le W\)
+and height at most \(tb+dga\).
+Above it place \(Q\) columns and \(d(q-g)+1\) rows of
+\(\hor\), since \(a-q\lambda\le y\). The count is
+\[
+ (t+g)(dQ+1)+Q(d(q-g)+1)=dQR+Q+t+g .
+\]
+For the second assertion use \(Q+1\) columns, \(R+1\) rows
+and slope \(s/(Q+1)\) with no marks. Every row has \(s\)
+horizontal blocks. Every column has at most \(t\) vertical
+blocks because \(st\ge(p+1)(q+1)\). The line capacities suffice.
+\end{proof}
+
+In the chosen order \(m\le q\le p\). Since \(st=mp+e\),
+we have \(g=m-\ind{e<m}\). This completes the two-count
+interval of Theorem~\ref{first}.
+
+\begin{proposition}\label{frame}
+Take either order of axes. Suppose \(0<s\le p,\ 1\le m\le q\)
+and \(st\ge pm+p-s\). Then \(dQR+Q+t+m\) tiles fit.
+\end{proposition}
+\begin{proof}
+Here and in the construction below \(m\) denotes a desired
+gain parameter, without the order requirement of \eqref{counts}.
+Let
+\[
+ L=\max(sb,(ds+1)a),\qquad U=tb+\max(mb,(dm+1)a).
+\]
+Use the following grids.
+\[
+ \begin{array}{c|c|cc}
+ \text{type}&\text{origin}&\text{columns}&\text{rows}\\ \hline
+ \ver&(0,0)&ds+1&t\\
+ \hor&(0,tb)&s&dm+1\\
+ \ver&(sb,U-mb)&D&m\\
+ \hor&(0,U)&Q&d(q-m)
+ \end{array}
+\]
+At \((L,0)\) use an array of \(p\) columns and \(t+1\) rows
+of slope \(s/p\), marking the \((m+1)\)st \(\hor\) of each
+column. It exists since \((t+1)s\ge p(m+1)\).
+The width is \(pda+s\lambda\), and the height is at most
+\(tb+a-m\lambda\le U-mb\).
+This gives separation on the right. The other separations follow
+from \(L\ge sb,\ U-mb\ge tb\) and the displayed coordinates.
+For containment, \(W-sb\ge\max(pb,Da)\),
+\(L+pda+s\lambda\le W\), and
+\(H\ge U+d(q-m)a\), by \eqref{thresholds} and \(m\le q\).
+Together with the \(p(dt+1)\) array tiles this gives the claim.
+\end{proof}
+
+\begin{proof}[Attainments in Theorem~\ref{first}]
+If \(e\ge m\), Proposition~\ref{base} suffices.
+In part (2), for \(e<m\) and \(e\ge p-s\), apply
+Proposition~\ref{frame}. In part (3) with \(e<q\), at least
+one of \(s\le p,\ t\le q\) holds, since otherwise \(st-pq>q\).
+Use that axis first and apply Proposition~\ref{frame} with
+the gain parameter equal to the other threshold. This is
+valid when \(e\ge\max(p-s,q-t)\).
+\end{proof}
+
+\subsection{Shifting a sequence of regions}
+
+\begin{proposition}\label{stairs}
+Allow either order and take \(1\le m\le q,\ 0\le e=st-pm<p\),
+\(e<m\). Write \(s=Kp+z,\ 0\le z<p\). The count
+\(dQR+Q+t+m\) fits if
+\begin{equation}\label{stairtest}
+ m-e\le (d(q-m)+1)t,\qquad
+ \big(m-e\le Kt\ \text{or}\ e\ge p-z\big).
+\end{equation}
+\end{proposition}
+\begin{proof}
+In the first alternative put \(l=\ce{(m-e)/t}\). Otherwise
+put \(l=K\). We have \(l\le K\) and \(lt\le m\)
+since \(Kt\le m\). Set \(s'=s-lp,\ m'=m-lt\).
+The last region uses Proposition~\ref{base} with \(s',m'\)
+in the first alternative, since \(s't=pm'+e\) and \(e\ge m'\).
+In the other alternative \(m'>e\) and \(s'=z\ge p-e\),
+so use Proposition~\ref{frame}. This describes the entire
+construction if \(l=0\).
+
+For \(l>0\) let \(\Delta=a-p\lambda>0\), since \(p\le s\).
+The first \(l\) regions have base widths \(pb\), the last has
+base width \((p+s')b\). For region \(i<l\) start at \(x_0=ipb\)
+and put \(u_0=i(dt+1)\). Below height \(u_0a\) use \(p\)
+columns of horizontal tiles shifted right by \(\Delta\).
+At \((x_0,u_0a)\) use \(D\) columns by \(t\) rows of
+vertical tiles. Their width is \(pb+\Delta\).
+Above them use \(p\) unshifted columns of horizontal tiles
+with \(dq+1-u_0\) rows. The count exceeds \(p(dR+1)\)
+by \(t\).
+
+In the last region insert \(l(dt+1)\) shifted horizontal rows
+below the indicated construction and remove as many unshifted
+rows at its top. The supply of top rows suffices, since
+\[
+ l(dt+1)\le d(q-m')+\ind{m-e\le Kt}.
+\]
+Indeed in the first alternative \(l\le d(q-m)+1\), and
+in the second \(l< (m-e)/t\le d(q-m)+1\).
+No middle parts with extended widths overlap in height,
+because \(tb<(dt+1)a\). At any height unshifted base intervals
+precede at most one extended interval, followed by shifted
+intervals. The final coordinate is at most \(Qb+\Delta\le W\).
+Adding the counts proves the result.
+\end{proof}
+
+\begin{corollary}\label{capacity}
+Suppose \(p\ge q,\ st<pq,\ s\ge p,\ e<m\).
+Then \(m-e\le(d(q-m)+1)t\) is necessary for \(N\).
+If \(e\ge\min(j,p-z)\), this inequality is also sufficient.
+\end{corollary}
+\begin{proof}
+We have \(t<q\). Lemma~\ref{charge} gives
+\(m+r-\mu\le (d(q-m-r)+1)t\), and \(\mu\le e\).
+For sufficiency use \(m=Kt+j\) in \eqref{stairtest}.
+\end{proof}
+
+\begin{example}\label{ratio}
+For \(a=10,\ b=10d+1,\ W=5b+6,\ H=12b+7\), the parameters
+are \(p=4,\ q=3,\ s=1,\ t=9,\ m=2,\ e=1\).
+Here \(N=60d+16\). At \(d=1\), \(r\le1\) by \eqref{budget}.
+If \(r=0\), Lemma~\ref{charge} would require \(4-\delta\le1\).
+If \(r=1\), then \(\delta=0\) and \(3\le2\) would be required.
+Hence the optimum is 75. When \(d\ge2\), after exchanging axes,
+Proposition~\ref{stairs} with gain parameter 3 and remainder 0
+gives \(N\).
+\end{example}
+
+\section{Constructing the split groups}\label{realize}
+
+The construction for Theorem~\ref{unit} works also with a
+larger remainder.
+
+\begin{proposition}\label{splitbuild}
+Assume \eqref{domain}, \(st<pq,\ K\ge1,\ 0<e<j\) in
+\eqref{quotients}. Suppose
+\begin{equation}\label{waveconditions}
+ de\ge j,\qquad K+1\ge j,\qquad d(q-m)+1\ge K+j-1 .
+\end{equation}
+Then \(N\) tiles fit.
+\end{proposition}
+
+\begin{proof}
+Write \(\Delta=a-p\lambda>0\), using \(p\le s\).
+We have \(Da=pb+\Delta\). As in
+Proposition~\ref{stairs}, start with \(K+1-j\) regions of
+base width \(pb\), each contributing \(p(dR+1)+t\).
+It remains to specify the last region. Put
+\[
+ Q_0=jp+z,\qquad n_0=(K+1-j)(dt+1).
+\]
+Below height \(n_0a\) use \(Q_0\) shifted columns of \(\hor\)
+with \(n_0\) rows. Above them work in local horizontal
+coordinates in \([0,Q_0b+\Delta)\). The earlier regions are
+already unshifted there. We explain how to use the remaining
+\(dR+1-n_0\) levels. A level has nominal height \(a\).
+
+\subsection*{The indices}
+Define
+\[
+ b_{-1}=D,\qquad b_i=\res{dz(i+1)}{D}\quad(0\le i\le t-2),
+\]
+where residues are least nonnegative. Since \(0<e<j\le z\)
+and \(de\ge j\),
+\[
+ dz(t-1)=jD-d(z-e)-j,\qquad 0<d(z-e)+j<D .
+\]
+Thus there are exactly \(j\) decreases \(b_i<b_{i-1}\)
+in this range. Their indices, with an extra endpoint, are
+\[
+ i_0=0,\qquad i_l=\fl{\frac{lD-1}{dz}}
+ \quad (1\le l<j),\qquad i_j=t-1 .
+\]
+For \(0\le l<j\) put
+\[
+ F_l=i_l+1,\qquad G_l=i_{l+1}.
+\]
+Both are strictly increasing lists in \([1,t-1]\).
+In particular \(F_0=1,\ G_{j-1}=t-1\).
+
+\subsection*{How to read a step}
+Start at nominal level \(n_0\). The bottom of a block of phase
+\(i\) at nominal level \(\alpha\) is at
+\(\alpha a+i\lambda\). An ordinary step of \(d\) levels has
+\(D\) vertical tiles and \(Q_0-p\) columns of \(d\) horizontal
+tiles each. A horizontal block ends at its starting phase on
+level \(\alpha+d\), while a vertical tile ends one phase higher.
+All blocks are side by side in the specified order, starting
+at the left end. A free level has \(Q_0\) columns of one
+horizontal tile each and a horizontal gap of width \(\Delta\)
+at a specified position. As \(t\lambda<a\), steps separated
+by at least one intervening level cannot overlap.
+
+\subsection*{The initial steps}
+Think of \(z\) horizontal columns followed by \(j\) intervals
+of \(p\) columns each, indexed \(0,\ldots,j-1\) from left to
+right. Take the intervals in order \(j-1,\ldots,0\).
+For interval \(l\) use \(F_l\) consecutive ordinary steps.
+In that interval replace its \(p\) columns by \(D\) vertical
+tiles in each step, at phases \(0,\ldots,F_l-1\) successively.
+To its left all horizontal columns have phase 0 and to its right
+interval \(k>l\) has phase \(F_k\).
+After finishing \(l>0\), use a free level with its gap immediately
+before interval \(l\). The columns before the gap retain phase
+0, and the others use the phases already reached.
+The gap leaves room for the next interval to extend by
+\(\Delta\). At entry to this free level the completed interval
+has the same right endpoint as its horizontal successor and
+contains that successor's horizontal projection. At exit the
+new vertical interval uses its former base together with the
+gap. These containments and the matching phases give separation.
+
+\subsection*{The middle steps}
+For \(0\le i\le t-2\) use one ordinary step with the following
+five parts in order. Each horizontal column has \(d\) tiles.
+\begin{enumerate}
+\item For each \(l\) with \(G_l\le i\), in increasing order,
+use \(p\) horizontal columns of phase \(G_l\).
+\item Use \(b_i\) vertical tiles of phase \(i\).
+\item Use \(z\) horizontal columns of phase \(i+1\).
+\item Use \(D-b_i\) vertical tiles of phase \(i+1\).
+\item For each \(l\) with \(F_l>i+1\), in increasing order,
+use \(p\) horizontal columns of phase \(F_l\).
+\end{enumerate}
+The two lists account for \(j-1\) intervals in all.
+The formulas allow \(b_i=0\).
+
+\subsection*{The final steps}
+Now put the \(j\) intervals first and the \(z\) columns last.
+In decreasing order of \(l\), use \(t-G_l\) ordinary steps
+in interval \(l\), again with \(D\) vertical tiles in place
+of its \(p\) columns. Their successive phases are
+\(G_l,\ldots,t-1\). To the left interval \(k<l\) has phase
+\(G_k\), and to the right all columns have phase \(t\).
+After \(l>0\) take a free level with the gap before interval
+\(l\), retaining all phases reached. Separation through such
+a level follows by the same containments as for the initial steps.
+
+\subsection*{Checking the joins}
+The phases at the top of each middle step and the bottom of
+the next one are nondecreasing along the width. This is also
+true at entry to and exit from the middle steps. It suffices
+that the old width through each phase be at least the new width
+through that phase. This means that at any horizontal position
+the lower step ends at a phase no greater than the phase where
+the upper step begins.
+
+At entry the two widths agree except through phase 0, where
+the old width exceeds the new by \(zb-b_0a=z\lambda\).
+For entry to middle step \(i\), \(1\le i\le t-2\), they agree
+except through phase \(i\). Indeed the earlier \(G_l<i\)
+and the later \(F_l>i+1\) are unchanged. There is an additional
+interval at phase \(i\) in the new list exactly when
+\(c_i=\ind{b_i<b_{i-1}}=1\), in which case an interval of
+phase \(i+1\) leaves the old list. The difference through \(i\)
+is
+\[
+ (z-pc_i)b+(b_{i-1}-b_i)a
+ =z\lambda+c_i\Delta>0.
+\]
+At exit the only difference is through phase \(t-1\), namely
+\[
+ zb+(b_{t-2}-D)a=z\lambda+(de-j)a>0 .
+\]
+This checks all joins in the original units. Filling the
+unused levels at the top with horizontal tiles of phase \(t\)
+is valid since \((dR+1)a+t\lambda\le H\).
+
+\subsection*{Number of levels and tiles}
+The number of ordinary steps is
+\[
+ S=\sum_{l=0}^{j-1}(F_l+t-G_l)+t-1=jt+j .
+\]
+They and the \(2(j-1)\) intervening free levels fit because
+\[
+ n_0+dS+2(j-1)=d(t+m)+K+j-1\le dR+1 .
+\]
+Each ordinary step contributes \(dQ_0+1\) tiles instead of
+\(dQ_0\). The final region contributes \(Q_0(dR+1)+S\).
+The earlier regions gain \((K+1-j)t\) tiles, giving \(N\)
+as required.
+\end{proof}
+
+This proves sufficiency of \eqref{three} in Theorem~\ref{unit}.
+
+\begin{example}\label{two}
+For \(W=519,\ H=250,\ a=13,\ b=27\), one gets
+\(p=7,\ q=6,\ s=12,\ t=3,\ K=1,\ z=5,\ j=2,\ e=1\).
+Here \(D=15,\ (b_0,b_1)=(10,5)\),
+\((F_0,F_1)=(1,2)\) and \((G_0,G_1)=(1,2)\).
+The two middle steps each split 15 vertical tiles between
+two phases. Proposition~\ref{splitbuild} attains the upper
+bound of 369.
+Figure~\ref{fig:two} shows a shorter realization.
+\end{example}
+
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=.72pt,y=.72pt]
+\definecolor{gridink}{RGB}{35,55,64}
+\definecolor{longh}{RGB}{207,227,231}
+\definecolor{longv}{RGB}{238,202,148}
+\newcommand{\packblock}[7]{%
+ \begin{scope}[shift={(#1,#2)}]
+ \fill[#7] (0,0) rectangle ({#3*#5},{#4*#6});
+ \foreach \x in {0,...,#5} {
+   \draw[gridink,line width=.22pt] ({#3*\x},0) -- ({#3*\x},{#4*#6});}
+ \foreach \y in {0,...,#6} {
+   \draw[gridink,line width=.22pt] (0,{#4*\y}) -- ({#3*#5},{#4*\y});}
+ \draw[gridink,line width=.58pt] (0,0) rectangle ({#3*#5},{#4*#6});
+ \end{scope}}
+\newcommand{\lowerpack}{%
+ \packblock{0}{0}{27}{13}{5}{7}{longh}
+ \packblock{135}{0}{27}{13}{7}{5}{longh}
+ \packblock{324}{0}{13}{27}{15}{2}{longv}
+ \packblock{330}{54}{27}{13}{7}{5}{longh}
+ \packblock{135}{65}{13}{27}{15}{1}{longv}
+ \packblock{0}{91}{13}{27}{10}{1}{longv}
+ \packblock{130}{92}{27}{13}{5}{2}{longh}
+ \packblock{265}{92}{13}{27}{5}{1}{longv}}
+\lowerpack
+\begin{scope}[shift={(519,237)},rotate=180]
+ \lowerpack
+\end{scope}
+\packblock{0}{237}{27}{13}{19}{1}{longh}
+\draw[gridink,line width=.75pt] (0,0) rectangle (519,250);
+\draw[gridink] (0,-6) -- (0,-14) (519,-6) -- (519,-14)
+ (0,-10) -- (519,-10) node[midway,fill=white,inner xsep=5pt] {\small \(519\)};
+\draw[gridink] (-6,0) -- (-14,0) (-6,250) -- (-14,250)
+ (-10,0) -- (-10,250) node[midway,fill=white,rotate=90,inner xsep=5pt] {\small \(250\)};
+\end{tikzpicture}
+\caption{The 369-tile packing of Example~\ref{two} using
+Proposition~\ref{symmetric}. The lower eight grids contain
+175 tiles. A half-turn in the rectangle of height 237
+gives the next 175, and the last row contains 19.
+Thin lines separate tiles, heavy lines separate grids.}
+\label{fig:two}
+\end{figure}
+
+\subsection{A shorter certificate for two splits}
+
+The following symmetric layout will also be useful for formal
+verification. Its two middle steps may distribute vacancies
+differently from the general construction.
+
+\begin{proposition}\label{symmetric}
+Suppose \eqref{domain} holds, \(p\ge q\ge6,\ d\ge2,\ t=3\)
+and \(s=p+z\) with \(2p<3z<3p\).
+The optimum is \(dQR+Q+8\), with a certificate of 17 grids.
+\end{proposition}
+\begin{proof}
+Here \(m=5\). Put \(Y=da,\ P=pb,\ Z=zb,\ T=Da,\ U=dza\),
+\(V=T-U\), \(C=4Y+a+\lambda\) and \(W_0=P+Z+T\).
+Place the following eight boxes, with the indicated tile type.
+\[
+\begin{array}{c|rr|rr}
+ &x&y&\text{width}&\text{height}\\ \hline
+ \hor&0&0&Z&3Y+a\\
+ \hor&Z&0&P&2Y+a\\
+ \ver&P+Z&0&T&2b\\
+ \hor&Z+T&2b&P&2Y+a\\
+ \ver&Z&2Y+a&T&b\\
+ \ver&0&3Y+a&U&b\\
+ \hor&U&3Y+a+\lambda&Z&Y\\
+ \ver&U+Z&3Y+a+\lambda&V&b
+\end{array}
+\]
+All sides are divisible by their tile dimensions. Comparing
+endpoints gives separation using \(P\le T,\ U\le Z\) and
+\(2\lambda\le a\). The boxes fit in width \(W_0\).
+All end at heights at most \(C\) except the fourth and eighth,
+which end at \(C+\lambda\) and start at or to the right of
+\(W_0/2\), since
+\[
+ 2(U+Z)-W_0=(d(3z-2p)-1)a-(p-z)\lambda>0 .
+\]
+Thus we may also place their eight images under a half-turn
+of the rectangle \(W_0\) by \(2C+\lambda\).
+Each half contains \(Q(4d+1)+4\) tiles.
+At the top add \(Q\) columns of \(d(q-5)-1\) horizontal
+tiles. The width is at most \(Qb+a-p\lambda\), the height
+\(Rb+a-q\lambda\), giving the claimed packing and count.
+\end{proof}
+
+
+
+\subsection{A sequence of replacements at the last phase}\label{lastphase}
+
+The second line of Theorem~\ref{unit} has a different construction.
+Set \(P=K+1\). Its two equalities give
+\[
+ p=Pt+1,\qquad z=p-P,\qquad s=P(p-1),\qquad q\in\{p-1,p\}.
+\]
+First suppose \(q=p-1\), so \(d\ge P\) by \eqref{other}.
+Use width \(Qb+\Delta\), where \(\Delta=a-p\lambda>0\),
+and height \(H_0=(dR+1)a+t\lambda\).
+We have \(Da=pb+\Delta\) and \(Ea=qb+\Delta+\lambda\).
+
+On the left, place \(D\) columns of \(t-1\) vertical tiles
+at the origin. Above them, use groups indexed by
+\(0\le i<p\), from right to left. Put
+\[
+ x_i=(p-1-i)b,\qquad y_i=(t-1)b+(1+di)a .
+\]
+Use these three grids for group \(i\), omitting the last one
+for \(i=p-1\).
+\[
+ \begin{array}{c|c|cc}
+ \text{type}&\text{origin}&\text{columns}&\text{rows}\\ \hline
+ \hor&(x_i,(t-1)b)&1&1+di\\
+ \ver&(x_i,y_i)&d&1\\
+ \hor&(x_i-\lambda,y_i+b)&1&d(p-1-i)
+ \end{array}
+\]
+Each group ends at height \(H_0\) since \(R=p-1+t\).
+Its horizontal interval shifts left by \(\lambda\) after
+the shorter run of \(d\) vertical tiles. That run is of width
+\(b-\lambda\). By the time of the shift the next group on
+the left has reached its own shorter run, since
+\(y_{i+1}=y_i+da<y_i+b\). Thus adjacent groups are separated,
+and nonadjacent ones are separated since \(\lambda<b\).
+The left part extends to at most \(pb+\Delta\) and from
+height \(y_0\) on to at most \(pb-\lambda\).
+
+For the right part put
+\[
+ u=dt+2-P,\quad u_l=u+l(dt+1),\qquad
+ X_l=pb-\lambda+(P-1-l)qb\quad(0\le l<P).
+\]
+Below height \(ua\) place \(Pq\) columns of \(u\)
+horizontal tiles at \((pb+\Delta,0)\).
+The inequalities \(d\ge P\) and \(t\lambda<a\) give \(ua\ge y_0\).
+For each \(l\), place \(q\) columns of horizontal tiles from
+\((X_l,ua)\) up to height \(u_l a\), followed by
+\(E\) columns of \(t\) vertical tiles at \((X_l,u_l a)\).
+Finish with \(q\) horizontal columns at
+\((X_l+\Delta+\lambda,u_l a+tb)\) up to \(H_0\).
+The lower and upper row counts are \(l(dt+1)\) and
+\((P-1-l)(dt+1)\), respectively. The vertical grids have
+disjoint height intervals, since \(tb<(dt+1)a\).
+They are taken from right to left. At each height, the
+unshifted intervals on the left and the shifted intervals on
+the right leave room for the single possible extended
+interval. This proves separation and containment.
+
+Each left group has \(D\) tiles. Together with the bottom
+grid they give \(DR\). Each right region, including its
+share below \(ua\), gives \(ER\). The total is
+\((D+PE)R=N\), by \(q=Pt\). All groups on a given side
+have equal counts if that share is included. One can also
+index the common bottom grid separately and subtract \(qu\)
+from each right count.
+
+For \(q=p\) it suffices that \(d\ge K\).
+Cut off a strip of width \(da\) containing \(dR\)
+vertical tiles. The remaining width is \((Q-1)b+x+\lambda\)
+and its horizontal threshold is \(p-1\), with \(s\)
+unchanged. We have \(s=P(p-1)\) and
+\(st=(p-1)(m+1)\). Proposition~\ref{stairs} applies with
+gain \(m+1=p-1\), since \(Pt\le(d+1)t\).
+The loss from the smaller width is exactly offset by the
+strip. This proves sufficiency of \eqref{other}.
+
+\begin{example}\label{pulse}
+Take \(p=9,\ q=8,\ s=16,\ t=4\) and \(a=17,\ b=35\).
+Here \(K=1,\ j=3,\ e=1\).
+The first line \eqref{three} fails twice, but \eqref{other}
+holds. The two left and right parts just described give
+\(19\cdot12+2\cdot17\cdot12=636\) tiles on a board of
+size \(883\) by \(429\).
+\end{example}
+
+
+\section{Decision and verification}\label{decision}
+
+We record a further exclusion test which does not search over the
+possible numbers of low lines.
+
+\begin{proposition}\label{extra}
+Suppose \(m<q,\ e<m\). For \(N\) to fit it is necessary that
+there exist an integer \(r\) with \(0\le r\le q-m\) such that
+\begin{align}
+ r(p-m-r)&\le e,\label{concave}\\
+ \max(0,m+r-(d(q-m-r)+1)t)&\notag\\
+ {}+\max(0,p-r-(dr+1)s)&\le e-(p-q)r.\label{linear}
+\end{align}
+The endpoint \(0\) may be removed if \(e<p-s\).
+The endpoint \(q-m\) may be removed if
+\(e-(p-q)(q-m)<q-t\). If
+\(e=(p-q)(q-m)\) and \(q\nmid t\), one may also remove
+the endpoint \(q-m\). When \(e=0\), \(N\) fits exactly
+when \(p\mid s\) and \(m\le(d(q-m)+1)t\).
+\end{proposition}
+\begin{proof}
+Use \eqref{budget}, \eqref{quadratic} and Lemma~\ref{charge}.
+If \(t\ge q\), the first maximum is zero and if \(s\ge p\)
+the second is zero. For the first endpoint use
+Lemma~\ref{overlap}, since \(\delta\le e,\ \mu<m\).
+For the second, \(w=0\). Apply the same lemma with axes
+exchanged, since \(\mu\le e-(p-q)(q-m)\) and
+\(\delta\le e<m\le p-r\). Both offsets are positive since
+\(m>0\). At the second endpoint, if \(e=(p-q)(q-m)\),
+both vacancy totals vanish. Apply Lemma~\ref{inflate} with
+axes exchanged. At every height the sampled starts are a
+multiple of the new horizontal threshold \(q\), by \eqref{prefix}.
+Summing at phase zero yields \(q\mid R\), or \(q\mid t\).
+
+If \(e=0\), \eqref{concave} requires \(r=0\) or \(p=q\)
+and \(w=0\). In the latter case \(t\le s\) and \(st<pq\)
+give \(t<q\), so this endpoint is excluded.
+With \(r=0\), use Lemma~\ref{inflate}. Every cut is clean
+and \(T=0\). Thus the sampled starts at every height are a
+multiple of \(p\) by \eqref{prefix}. Their sum at phase zero
+is \(Q\), giving \(p\mid s\). The capacity inequality follows
+from \eqref{linear}, and Proposition~\ref{stairs} gives sufficiency.
+\end{proof}
+
+In \eqref{linear} replace the two maxima by the four inequalities
+obtained by choosing either argument of each. After the permitted
+endpoint deletions these linear tests give an integer interval.
+The concave left side of \eqref{concave} is smallest at an
+endpoint, so only two substitutions are needed.
+
+
+\begin{proof}[Remaining cases of Theorem~\ref{unit}]
+Assume \(e=1\). For \(e\ge m\) use
+Proposition~\ref{base}. Otherwise, if \(s\ge p\) and
+\(j\le1\), Corollary~\ref{capacity} decides the count.
+Sections~\ref{unitproof} and~\ref{realize} treated the
+other cases with \(s\ge p\).
+
+It remains to consider \(s<p\) and \(m>1\).
+When \(t<q\) apply Theorem~\ref{first}(2).
+Otherwise \(p>q\) by our order convention.
+If \(e\ge p-s\), use Proposition~\ref{frame}.
+For \(e<p-s\), Proposition~\ref{extra} excludes \(r=0\).
+As \(r(p-m-r)\le1\) and \(r\le q-m<p-m\),
+we must have \(r=1,\ p-m=2,\ q=p-1\) and \(w=0\).
+Hence \(\mu=\delta=0\), and Proposition~\ref{extra}
+requires \(q\mid t\). Write \(t=vq\).
+Then \(st=p(p-2)+1=q^2\), so \(vs=q\).
+Lemma~\ref{charge} requires \(q\le(d+1)s\).
+Conversely this inequality gives the staggered construction
+in the exchanged order, with gain \(q\), quotient \(v\)
+and remainder zero. All of these tests take polynomial bit time.
+\end{proof}
+
+
+\begin{proposition}\label{shortcut}
+Keep the hypotheses of Proposition~\ref{extra}.
+If \(t\ge q\), first exchange axes and types, using the gain
+parameter \(p-q+m\) and swapping \(r,w\) and \(\mu,\delta\).
+Thus \(t<q\) in the order now in use. Put
+\(s=Kp+z,\ 0\le z<p,\ j=m-Kt\) in that order.
+For a packing of \(N\) tiles we must have
+\begin{equation}\label{shortdisjunction}
+ d\mu\ge r+j\qquad\text{or}\qquad d\delta\ge p-z-r .
+\end{equation}
+In particular, in the original order if \(s\ge p\) and \(p>q\),
+then \(de\ge\min(j,p-z)\).
+\end{proposition}
+\begin{proof}
+Use \eqref{scaled}. For every column let
+\(\Delta_i=dR+1-U_i-dV_i\), a nonnegative integer by
+\eqref{simple}. Its vacancy count is \(t+q\Delta_i-V_i\).
+Summing the deficits over the entire width gives
+\[
+ \sum_i\Delta_i=QD(dR+1)-DX-pdY=Dr+d\delta .
+\]
+Now sample columns modulo \(p\), so every \(\ver\) meets a
+sample exactly once. The smaller sample size is \(dQ+K+1\)
+with multiplicity \(p-z\), the other size one larger. We have
+\[
+ Y-(dQ+K+1)t=Er+j-d\mu
+\]
+by \eqref{orientation} and \eqref{budget}, recomputing
+\(e=st-pm\) if the axes were exchanged.
+Suppose \(d\mu<r+j\). Since \(t<q\), the sum of deficits is at
+least \(dr+1\) on each smaller sample and at least \(dr\)
+on every larger one. Thus \(p-z\le r+d\delta\).
+For the final assertion \(r+d\delta\le de\) when \(p>q\)
+by \eqref{budget}, and \(s\ge p\) requires \(t<q\).
+\end{proof}
+
+To use this test one can relax \(\mu,\delta\) to real numbers
+in the necessary conditions. In each branch of
+\eqref{shortdisjunction} take the larger of the existing and
+new lower bounds for the corresponding variable in
+\eqref{linear}, after multiplying both sides by \(d\).
+This again gives a constant number of linear inequalities, so
+\eqref{concave} still needs only the interval endpoints.
+The separate endpoint deletions are retained. When exchanging
+axes the interval for \(r\) is reflected by \(r\mapsto q-m-r\)
+using the original \(q,m\).
+
+\subsection{Removing a strip before the construction}\label{substrip}
+
+A cut may help even when neither axis works directly. Here
+\(m<q,\ e<m\) in the chosen order, so \(s,t>0\).
+For a trial use either this order or the reversed one,
+replacing the gain parameter \(m\) by \(p-q+m\) on reversal
+and recomputing \(e=st-pm\) in the new notation. This trial
+remainder can be negative.
+
+\begin{proposition}\label{cut}
+In the trial order take an integer \(0\le r\le q-m\) and put
+\[
+ P=p-r,\qquad M=m+r,\qquad
+ f=st-PM=e-r(p-m-r).
+\]
+When \(f\ge0\), one may use
+Proposition~\ref{stairs} on the parameters \(P,q,s,t,M,f\),
+or Proposition~\ref{splitbuild} on these parameters with
+\(t\le P\) in place of the order requirement.
+A successful trial attains the original \(N\).
+The existence of a successful trial of either kind is decidable
+in polynomial bit time.
+\end{proposition}
+\begin{proof}
+Write \(m_*,e_*,q_*\) for the values in the original
+order, before either trial. In both orders \(q-m=q_*-m_*\).
+In the original order \(f\le e_*\) since \(p\ge q\).
+Reversing the axes and replacing \(r\) by \(q_*-m_*-r\)
+exchanges the two factors in \(PM\), leaving \(f\) unchanged.
+Consequently in \emph{both} trials
+\[
+ f\le e_*<m_*\le\min(P,M),\qquad M\le q .
+\]
+The upper bound here uses \(e_*\), even when the reversed
+trial starts with negative \(e\).
+
+Cut off a vertical strip of width \(dr a\) for \(dr\)
+columns of \(R\) vertical tiles each. The remaining width is
+\[
+ (Q-r)b+x+r\lambda .
+\]
+Its remainder is less than \(a\), since \(r\le p-1\)
+and \(x+(p-1)\lambda<a\). Its threshold is \(P\), and
+the total correction at zero long sides is unchanged.
+A gain of \(M\) on the remaining board thus suffices.
+The proof of Proposition~\ref{splitbuild} uses the order
+of thresholds only to ensure \(j\le z\) in the residue
+calculation, which follows from \(t\le P\) with the new
+parameters. The split test cannot succeed at \(M=q\),
+since it needs \(K\ge1,\ j\ge2\) and
+\(d(q-M)+1\ge K+j-1\).
+
+For a search without enumeration restrict first to
+\[
+ f\ge0,\qquad M-f\le(d(q-M)+1)t.
+\]
+The second inequality is necessary for either construction.
+Indeed, in the split case \(M=Kt+j\) and \(j\ge2\)
+give \(M-f\le(K+j-1)t\). Both tests compare a monic
+quadratic in \(r\) to zero, leaving a constant number of
+integer intervals. Their endpoints use only integer square
+roots, by completing the square.
+
+If any such interval contains an \(r\) with \(t\mid M\),
+take it. Since \(st=PM+f,\ 0\le f<P\), we have
+\(K=\fl{s/P}=\fl{M/t}\), so \(M-f\le Kt\).
+Otherwise \(K\) is constant on the interval,
+\(z=s-KP\) and \(j=M-Kt\) are affine in \(r\),
+and \(f\) is convex. Thus any success of either
+\(f\ge j\) or \(f\ge P-z\) occurs also at an endpoint.
+This exhausts the staggered tests. On an interval where
+these fail, we have \(f<j\). Impose \(t\le P\),
+\(K\ge1,\ K+1\ge j,\ d(q-M)+1\ge K+j-1\).
+These are linear, and \(df\ge j\) again need only be
+tested at the remaining endpoints. Since \(j>f\ge0\),
+this last test forces \(f>0\).
+\end{proof}
+
+\begin{example}
+With \(a=16,\ b=33,\ W=306,\ H=703\), the parameters are
+\(p=7,\ q=6,\ s=2,\ t=15,\ m=4,\ e=2\).
+Direct use of the staggered test fails in either direction.
+In the transposed trial remove one strip unit, so
+\(P=5,\ M=6,\ f=0\). Now \(K=3\) and the staggered test
+succeeds with equality in the capacity condition.
+The original board holds 406 tiles.
+\end{example}
+
+\subsection*{The certificate}
+The record specifies an axis order and one of the constructions,
+including its integer parameters. A verifier recomputes the
+gcd reduction, all divisions, parameter identities and inequalities
+from the five input numbers. It checks the construction's domain
+and that its computed count is at least \(n\). It rejects malformed
+records. A canonical implementation can fix an order of tests
+and compare the record with its own choice. The record for a
+larger count denotes the first \(n\) tiles in a fixed order.
+The constructions prove soundness for arbitrary inputs on
+which a record is accepted. In every exact class above a feasible
+request passes, since the upper bound and a constructed count
+agree. This is a claim of existence of one such packing for each
+affirmative request. An arbitrary supplied placement need not
+have this form.
+
+For instance, to apply the two-count test first use the full
+case and Proposition~\ref{base}. When a tile remains in question,
+try the frame and the staggered test, allowing either choice
+of axis and adjusting the gain parameter to the target count.
+In the reverse direction this parameter is \(p-q+m\).
+One may also use the split construction,
+Proposition~\ref{cut}, and the exact tests and exclusions above. Failure to find a packing without
+a corresponding exclusion leaves the last count undecided.
+
+\subsection*{Access without expansion}
+Ordinary grids use quotient and remainder. In Lemma~\ref{balanced}
+with a vertical mark, read by rows. Each row has one singleton
+and otherwise \(d\) copies per position. Its marked column is
+\[
+ \fl{\frac{\ce{j(1-\theta)}+J-1}{1-\theta}}-j ,
+\]
+by inverting the vertical prefix \(\ce{k(1-\theta)}\).
+With a horizontal mark use columns and the marked row
+\[
+ \ce{\frac{\fl{i\theta}+J}{\theta}}-i-1 .
+\]
+The denominators are positive whenever the indicated mark
+is used. Unmarked positions all have equal multiplicity.
+Each of the repeated regions in Proposition~\ref{stairs}
+has the same count, with its three grid sizes obtained directly
+from its index.
+
+For Proposition~\ref{splitbuild} one may order tiles by steps,
+with each ordinary step worth \(dQ_0+1\) and each free level
+worth \(Q_0\). The middle steps all have equal counts.
+Their two lists of intervals are located by the formula for
+\(i_l\) or by binary search. A prefix of the initial or final
+intervals requires a sum of \(F_l\)'s or of \(t-G_l\)'s and
+a count of intervening free levels. By the formulas for \(i_l\)
+these are sums of affine floors over integer intervals, so
+binary search on the interval number selects the step. Inside
+a step consecutive horizontal columns have equal counts, and
+each vertical tile is specified by position.
+
+For completeness, the sum
+\(\sum_{i=0}^{n'-1}\fl{(ui+v)/m'}\) for \(m'>0\)
+first reduces \(u,v\) modulo \(m'\), summing their quotient
+terms explicitly. With residues \(u,v\) put
+\(y'=un'+v=m'k+r'\), \(0\le r'<m'\).
+The reduced sum is zero if \(k=0\) or \(u=0\).
+Otherwise it equals
+\(\sum_{i=0}^{k-1}\fl{(m'i+r')/u}\), by counting for each
+\(1\le j\le k\) the indices with \(ui+v\ge m'j\).
+Thus successive moduli follow the Euclidean algorithm.
+All parameters, counts and products have \(O(L)\) bits,
+as do the sum arguments and intermediate values. The record
+has a constant number of integers, and both verification and
+access take polynomial bit time. A coordinate in original units
+is obtained by undoing the axis order and multiplying by the
+gcd. This also proves the certificate assertions in Section~1.
+
+
+One can narrow the binary search for the split construction
+to at most five indices. Read the initial intervals in reverse
+traversal order or the final ones in traversal order, and put
+\(A_0=D/(dz)>1\). The interval of zero-based index \(i\)
+has between \(iA_0\) and \(iA_0+2\) ordinary steps. For the
+initial ones this follows from the ceiling formula for \(F_i\),
+with \(F_0=1\). For the final ones use
+\(0\le t-jA_0=(de-j)/(dz)<1\).
+Charging each intervening free level to the same interval
+as in the original traversal adds at most one ordinary step's
+cost. If \(B_0\) is the zero-based target offset divided by
+the cost of one ordinary step, the index \(i\) satisfies
+\[
+ A_0 i(i-1)/2\le B_0<
+ A_0 i(i+1)/2+3(i+1) .
+\]
+Hence for \(r_0=\fl{\sqrt{2B_0/A_0}}\) we have
+\(r_0-3\le i\le r_0+1\). The same argument applies to
+indexing grids if each horizontal column in a step is one
+grid and each vertical tile is a singleton.
+
+\section{Scope of the result}
+
+The Lean 4 verification includes the line capacity equivalence,
+the common change of lengths for the upper bound, the cap in the
+two possible cases for \(d\), and the marked array giving
+Proposition~\ref{base}'s lower count. Together these prove the
+interval in Theorem~\ref{first}(1) with at most one undecided
+copy count. The formalization also proves the exact result in
+Proposition~\ref{symmetric}, including the 369- and 575-tile
+examples. These statements are connected to the original
+real-coordinate problem. The residue and order arguments
+excluding the last tile, the general split construction, the last-phase replacement
+and the complexity analysis are written proofs.
+
+
+The sample equations charge a total deficit
+across both axes. With more than one exceptional residue
+the starts in two phases may interact through several different
+levels. We have no proof that every optimum can always be
+replaced by the constructions above. Beyond \eqref{domain} a
+line can also have many changes in its additive term. A general
+polynomial bound on the length of a packing certificate for
+Problem~55 remains open.
+
+\begin{thebibliography}{99}
+
+\bibitem{Period}
+N. Abdul-Hadi, \emph{Period reduction by full-column phases},
+research note (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/597baed85614e610f80bcac11d902b985a6a011a/problems/14-pallet-loading/phase-peeling.md}{revision \texttt{597baed}}.
+
+\bibitem{Uniform}
+N. Abdul-Hadi, \emph{Uniform waste bounds and short certificates for pallet loading},
+preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/597baed85614e610f80bcac11d902b985a6a011a/problems/14-pallet-loading/pallet.tex}{revision \texttt{597baed}}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 26 December 2026.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the pallet
+loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{Minimum}
+G.~H.~A. Martins and R.~F. Dell, \emph{The minimum size instance
+of a Pallet Loading Problem equivalence class},
+European J. Oper. Res. \textbf{179} (2007), 17--26.
+\href{https://doi.org/10.1016/j.ejor.2006.03.009}{doi:10.1016/j.ejor.2006.03.009}.
+
+\bibitem{Martins}
+G.~H.~A. Martins and R.~F. Dell, \emph{Solving the pallet loading problem},
+European J. Oper. Res. \textbf{184} (2008), 429--440.
+\href{https://doi.org/10.1016/j.ejor.2006.11.012}{doi:10.1016/j.ejor.2006.11.012}.
+
+\end{thebibliography}
+\end{document}

@@ -1,5 +1,7 @@
 # Reproducing the pallet-loading results
 
+[One change in each line capacity](one-change.pdf) · [Source](one-change.tex) · [Source archive](one-change-arxiv.tar.gz)
+
 [Matched intervals](matched-intervals.pdf) · [Source](matched-intervals.tex) · [Source archive](matched-intervals-arxiv.tar.gz)
 
 [Sample order](sample-order.pdf) · [Source](sample-order.tex) · [Source archive](sample-order-arxiv.tar.gz)
@@ -61,6 +63,71 @@ python3 profile_gap.py
 - The dispatcher also shortens each wall length to its largest nonnegative filling sum. This optional second reduction uses the longest paths in the two orders of chosen separations, as in [the period proof](phase-peeling.md). `board` gives the dimensions after both steps. The individual verifiers accept solutions of a smaller board inside the original normalized one.
 - A grid records its lower-left corner, tile width and height, column count and row count. A surplus is allowed. Select any $n$ tiles. The comparison with $n$ is arithmetic and the verification does not allocate the selected tiles.
 - Verifiers take the original input together with the specified typed certificate. A compressed prescription is accepted through its parameter checks and the proved construction, with no externally provided loop body. The file `panel_replay.py` and finite test helpers deliberately reconstruct selected layouts for an additional check.
+
+## One change in each line capacity
+
+On a square of side 425, area leaves 25 square units after 602 tiles of size $12\times25$. Each line fits up to 17 long sides. Omitting $i$ of these allows $2i$ short sides until $i=12$, when the allowance becomes $2i+1$. [Theorem 1.1](one-change.pdf) rules out 602 and constructs 601. In another example, 575 tiles fit by taking eight grids, their rotated images and three final rows.
+
+| Pallet | Tile | Optimum | Result in the paper |
+| --- | --- | ---: | --- |
+| $425\times425$ | $12\times25$ | 601 | Theorem 1.1(2) |
+| $521\times201$ | $18\times19$ | 304 | Example 1.3, $d=1$ |
+| $1007\times381$ | $18\times37$ | 575 | Example 1.3, $d=2$, and Proposition 6.3 |
+| $519\times250$ | $13\times27$ | 369 | Example 6.2 and Proposition 6.3 |
+| $883\times429$ | $17\times35$ | 636 | Example 6.4 |
+| $306\times703$ | $16\times33$ | 406 | Example 7.4 |
+
+### Range of the decision
+
+In gcd-reduced units take $b=da+\lambda$ with $0<\lambda<a$, $W=Qb+x$, $H=Rb+y$. Require $0\le x,y<a$, $a\le x+Q\lambda<2a$, $a\le y+R\lambda<2a$. Use the paper's local notation $p=\lceil(a-x)/\lambda\rceil$, $q=\lceil(a-y)/\lambda\rceil$, $s=Q-p$, $t=R-q$. Order the axes so that $(p,s)\ge(q,t)$ lexicographically.
+
+Put $m=\min(q,\lfloor st/p\rfloor)$, $e=st-pm$, $N=dQR+Q+t+m$. If $d=1$ and $st\ge(p+1)(q+1)$, the optimum is $N+1$. Otherwise it is in $\{N-1,N\}$. The paper settles the last count when $s<p$ and $t<q$, when $st\ge pq$, and whenever $e=0$ or $e=1$. It also gives further tests for the remaining cases. In particular, for $st<pq$, $e=1$, $s=Kp+z$ with $0\le z<p$, and $j=m-Kt$, the case $K\ge1,\ j\ge2$ admits $N$ exactly when one of the following holds.
+
+* $d\ge j$, $K+1\ge j$ and $d(q-m)+1\ge K+j-1$.
+* $p=m+2$, $j=t-1$ and $d\ge K+1-[p=q]$.
+
+For the 636-tile example the first test fails and the second succeeds. For general $e>1$ two different answers can remain consistent with the bounds. The paper does not prove a complete representation for all pallets.
+
+### Check a record
+
+[The code](one_change.py) returns an upper bound and a packing record, or a pair of `None` values outside its domain. Both [classify](classify.py) and [decide](effective.py) use the bounds. In `verify` the input record must have the exact field types and match the plan recomputed from the four lengths. The requested count must be positive and at most the certified count. Take a prefix when fewer tiles are needed. Each plan has a constant number of binary integers and flags. The verifier never reads a list of all groups or of all tiles. The paper proves the arithmetic tests, disjointness at every join, and the bounds on bit length and time. It only needs one such packing on a positive input in each exact class.
+
+```sh
+python3 classify.py 0b1111101111 0b101111101 0b10010 0b100101 0b1000111111
+python3 classify.py 1007 381 18 37 576
+python3 classify.py 425 425 12 25 602
+python3 classify.py 883 429 17 35 636
+python3 -m unittest -v test_one_change
+python3 audit_changes.py
+```
+
+The first four results are YES, NO, NO and YES. The canonical split construction can differ from the symmetric 17 grids in the figure. To check both kinds of record and exercise direct access, run
+
+```sh
+python3 - <<'PY'
+from cyclic import verify_grids
+from one_change import bounds, split_grids, verify
+from test_one_change import family
+
+args = (1007, 381, 18, 37)
+grids = split_grids(*args)
+assert len(grids) == 17 and verify_grids(*args, 575, grids)
+assert not verify_grids(*args, 576, grids)
+j = 2**1024-1
+for d in (j-1, j):
+    walls, n = family(j, d)
+    upper, plan = bounds(*walls)
+    assert plan.count == n == upper and n.bit_length() == 6144
+    assert verify(*walls, n, plan) and not verify(*walls, n+1, plan)
+    for i in (0, n//2, n-1):
+        assert verify_grids(*walls, 1, [plan.tile_at(i)])
+    print(n.bit_length(), plan.groups.bit_length(), plan.split)
+PY
+```
+
+The [audit](audit_changes.py) compares the arithmetic tests to enumeration of the low columns and of 851,682 possible strip widths in the two orders. It tests 56,421 profiles with $st<pq$ and $e<m$, including deterministic random samples. The largest candidate list in this run had five entries. The bounds agreed in all 5,304 cases with $e=1$. In 366 cases overall they differed by one. An independent sweep in the original units checks 194,842 grids in 515 layouts, plus 120 symmetric layouts. [Regression tests](test_one_change.py) include a cell search on small boards, scaled and exchanged axes, altered records and full comparison of tile access with grid expansion on the listed examples.
+
+[Lean](lean/README.md#one-change-in-each-line-capacity) checks the interval and the 17-grid family against unrestricted real placements. Separate automated readings examined the sample and order arguments, both types of split layouts, the search over strip widths and access by index. These checks led to explicit hypotheses on the sample argument, a distinction between the original and reversed remainders in the strip proof and a regression combining transposition, a strip, a stagger and a split. The finite checks do not certify unrestricted completeness.
 
 ## Matched intervals
 
@@ -858,15 +925,15 @@ Three independent automated readings checked the movement criterion and geometry
 
 ## Contributions and review
 
-Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. This allocation of work applies to all twelve papers in this directory. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
+Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. This allocation of work applies to all thirteen papers in this directory. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
 
 ## Rebuild the papers
 
-Each [matched-intervals](matched-intervals-arxiv.tar.gz), [sample-order](sample-order-arxiv.tar.gz), [band-movement](band-moves-arxiv.tar.gz), [interval-selection](intervals-arxiv.tar.gz), [sampled-word](wall-words-arxiv.tar.gz), [circle-cover](turns-arxiv.tar.gz), [short-strip](four-heights-arxiv.tar.gz), [long-strip](long-strips-arxiv.tar.gz), [variable-long-side](bar-equality-arxiv.tar.gz), [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
+Each [one-change](one-change-arxiv.tar.gz), [matched-intervals](matched-intervals-arxiv.tar.gz), [sample-order](sample-order-arxiv.tar.gz), [band-movement](band-moves-arxiv.tar.gz), [interval-selection](intervals-arxiv.tar.gz), [sampled-word](wall-words-arxiv.tar.gz), [circle-cover](turns-arxiv.tar.gz), [short-strip](four-heights-arxiv.tar.gz), [long-strip](long-strips-arxiv.tar.gz), [variable-long-side](bar-equality-arxiv.tar.gz), [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
 
 ```sh
 set -e
-for paper in matched-intervals sample-order band-moves intervals wall-words turns four-heights long-strips bar-equality short-three fixed-side pallet
+for paper in one-change matched-intervals sample-order band-moves intervals wall-words turns four-heights long-strips bar-equality short-three fixed-side pallet
 do
   out=$(mktemp -d)
   tar -xzf "$paper-arxiv.tar.gz" -C "$out"
@@ -881,4 +948,4 @@ do
 done
 ```
 
-All twelve distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.
+All thirteen distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.

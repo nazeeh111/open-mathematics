@@ -23,6 +23,7 @@ from gap_return import gap_plan, gap_upper, verify_gap
 from groups import drift_exclusion, grouped_threshold
 from large import BUDGET, large_decide, separated_obstruction
 from layers import layers, verify_layers
+from one_change import bounds as change_bounds, verify as verify_change
 from one_tile import last_tile, phase_exclusion, paired_threshold
 from one_vacancy import find_hole, one_vacancy_grids
 from period import fitting_height
@@ -197,6 +198,14 @@ def classify(A, B, a, b, n):
         if not verify_stagger(*original,plan,board):
             raise ArithmeticError("staggered region certificate failed")
         return Answer("YES", "staggered regions", board, plan)
+    upper, plan = change_bounds(*original[:4])
+    if plan is not None:
+        if n > upper:
+            return Answer("NO", "one change in each line capacity", board)
+        if n <= plan.count:
+            if not verify_change(*original, plan):
+                raise ArithmeticError("one-change certificate failed")
+            return Answer("YES", "one change in each line capacity", board, plan)
     band_plan=exchanges(W,H,a,b,n)
     if band_plan is False:
         return Answer("NO", "two column slopes", board)

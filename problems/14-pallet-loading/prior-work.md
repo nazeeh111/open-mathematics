@@ -1,6 +1,6 @@
 # What is known about TOPP 55
 
-Checked on 14–24 December 2026. The question uses **five positive binary integers**, independent quarter turns, arbitrary real translations and pairwise disjoint interiors. An optimum for a particular set of dimensions, a polynomial algorithm in the *numerical* dimensions or a short description for a specified class of layouts leaves the unrestricted certificate question open.
+Checked on 14–26 December 2026. The question uses **five positive binary integers**, independent quarter turns, arbitrary real translations and pairwise disjoint interiors. An optimum for a particular set of dimensions, a polynomial algorithm in the *numerical* dimensions or a short description for a specified class of layouts leaves the unrestricted certificate question open.
 
 ## Status
 
@@ -13,6 +13,12 @@ Checked on 14–24 December 2026. The question uses **five positive binary integ
 - [Atlas Lean proposal 41926](https://github.com/facebookresearch/atlas-lean/pull/41926), checked at [1a029c4](https://github.com/facebookresearch/atlas-lean/commit/1a029c488adfc65fa1cfda473745c960009d7929), separates the encoding and certificate questions. Stating those targets does not prove the existence of the requested verifier.
 
 Searches covered the problem name, the TOPP number and identifier, manufacturer’s pallet loading, congruent rectangle packing, short certificates, high multiplicity, recent complexity claims, bar bounds, strip restrictions, width periodicity, shorter tile side two, special strip heights, repeated diagonal blocks, floor and row bounds, and claims about membership in NP. The checks included paper records and accessible full texts, arXiv, public proof discussions, GitHub repositories, issues and pull requests. No verified prior resolution of this precise question was located. The search cannot establish priority or exclude unpublished work.
+
+## One change in each line capacity
+
+The 26 December 2026 check covered [TOPP 55](https://topp.openproblem.net/p55), its [source](https://github.com/edemaine/topp/blob/main/Problems/P.000055), [Marenco](https://www.sciencedirect.com/science/article/pii/S1572528625000507), arXiv and the public threads above. The Atlas head remained [1a029c4](https://github.com/facebookresearch/atlas-lean/commit/1a029c488adfc65fa1cfda473745c960009d7929). Searches for binary-input certificates and proof claims found no verified resolution of the unrestricted problem.
+
+Line partitions and equivalence classes are classical. See Martins and Dell on [minimum representatives](https://doi.org/10.1016/j.ejor.2006.03.009) and [solution methods and block patterns](https://doi.org/10.1016/j.ejor.2006.11.012). The [uniform bounds paper](pallet.tex), especially Sections 12 and 19, already treats balanced arrays and results near the grid bound for $d=1$. The [width-period theorem](phase-peeling.md) allows removal of full periods above a size threshold. The [present paper](one-change.tex) assumes instead a single increase from zero to one in the extra short-side allowance on each axis. It handles variable $d$, extends the two-count bound, and uses the order of starts to resolve every unit remainder, even when the number of split groups is exponential. We found no earlier proof of these specific extensions in the material checked. This is a limited search, and it does not establish priority.
 
 ## Matched intervals
 
