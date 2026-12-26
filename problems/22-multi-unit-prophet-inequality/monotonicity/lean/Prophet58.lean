@@ -31,6 +31,7 @@ import Prophet58.MarginComplete
 import Prophet58.BoundaryComplete
 import Prophet58.BoundaryUnique
 import Prophet58.DilationLimit
+import Prophet58.SkewFinal
 import Prophet58.MomentComplete
 import Prophet58.AffineComplete
 import Prophet58.HeatComplete
@@ -114,6 +115,9 @@ Formal components of the adjacent comparison.
 * 'IID.rescaled' proves a strict decrease from 58616 draws, and earlier
   in specified capacity bands. 'IID.rescaled_reduction' gives the exact
   finite set left by this argument. 'IID.rescaled_limit' bounds the tail.
+* 'IID.skew_bound' gives a signed Gaussian bound for the adjacent gap.
+  'IID.skew_long' covers every capacity from 24245 draws.
+  'IID.skew_reduction' gives an equivalent finite comparison.
 * 'IID.moment_loss' and 'IID.moment_seeded' give a strict loss
   bound when both budgets are at least four. 'IID.dual_every_law'
   proves the shared correction with the same tree for all laws.

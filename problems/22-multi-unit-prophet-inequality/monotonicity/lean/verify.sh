@@ -92,6 +92,12 @@ python3 -I -B ../../rescaling/anc/encode.py Prophet58
 python3 -I -B ../../rescaling/anc/check.py --library . | cmp - ../../rescaling/verified/check.txt
 python3 -I -B ../../rescaling/anc/alternate.py | cmp - ../../rescaling/verified/alternate.txt
 python3 -I -B ../../rescaling/anc/controls.py | cmp - ../../rescaling/verified/controls.txt
+for s in encode count controls; do
+  python3 -I -B "../../skew-correction/anc/$s.py" Prophet58 | cmp - "../../skew-correction/verified/$s.txt"
+done
+for s in scalars squares cube alternate; do
+  python3 -I -B "../../skew-correction/anc/$s.py" | cmp - "../../skew-correction/verified/$s.txt"
+done
 lake build
 lake env lean --version
 python3 -I -B - <<'PY'

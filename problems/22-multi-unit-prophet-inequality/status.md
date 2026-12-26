@@ -219,3 +219,7 @@ The [verification record](cutoff-transitions/review.md) also covers the finite g
 The [rescaling paper](rescaling/) proves strict decrease uniformly in capacity whenever the longer horizon reaches 58,616. The proof reuses the 26 splines in the [long-horizon argument](long-horizons/). The new prices and scales also give bounds at smaller horizons, depending on capacity. The sharp factor in the rescaling follows from a functional inequality for $1-x+x\log x$.
 
 The [direct application in Lean](rescaling/anc/Check.lean) verifies these comparisons and a finite reduction with 145,319,847 pairs. This count precedes any further removals based on other results such as the [17-rejection proof](cutoff-transitions/). The stronger [all-horizon coefficient](uniform-lower-bound/) still uses two general cost estimates checked by separate arithmetic programs.
+
+## A signed correction and a smaller formal reduction, 24 December 2026
+
+The [signed correction](skew-correction/) cancels the cubic term in the conditional estimate at a fixed comparison probability. It gives a quantitative proof for $D\ge25$, improving the earlier coefficient $1/400$ for $D\ge43$. The [Lean application](skew-correction/anc/Check.lean) combines the new estimate with earlier ones. It proves strict decrease for every capacity at $N\ge24{,}245$ or $M\ge23{,}603$. The finite reduction has 12,743,538 pairs. The [mathematical all-horizon proof](uniform-lower-bound/) still relies on the two cost computations checked by separate arithmetic programs.

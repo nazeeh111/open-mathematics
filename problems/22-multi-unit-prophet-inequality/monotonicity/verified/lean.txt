@@ -326,6 +326,33 @@ Prophet58.Dilation.source22 : Dilation.Spline (Dilation.clearPrices Channel.Data
 Prophet58.Dilation.certified : Dilation.Covered 5 2616 Dilation.budget
 Prophet58.Dilation.scaled {u x : ℝ} (h : u ∈ Set.Icc 0 1) (p : x ∈ Set.Icc 0 1) :
   Dilation.psi u * Dilation.psi x ≤ Dilation.psi (Dilation.advance u x)
+Prophet58.IID.skew_bound {k T : ℕ} (hk : 0 < k) (hn : k ≤ T) (h : Skew.large k T) :
+  (59 / 10000 * √(↑k * (↑T + 1 - ↑k) / (↑T + 1)) - 144 / 1000) / ((↑T + 1 - ↑k) * ↑T) <
+    IID.ratioInf k T - IID.ratioInf k (T + 1)
+Prophet58.IID.skew_seeded {k T : ℕ} {Ω : Type} [MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
+  [MeasureTheory.IsProbabilityMeasure ν] (hk : 0 < k) (hn : k ≤ T) (h : Skew.large k T) :
+  Skew.decrease k T < IID.seededValue ν k T - IID.seededValue ν k (T + 1)
+Prophet58.IID.skew_decreasing {k T : ℕ} (hk : 0 < k) (hn : k ≤ T) (h : Skew.large k T) :
+  IID.ratioInf k (T + 1) < IID.ratioInf k T
+Prophet58.IID.skew_limit {k T : ℕ} (hk : 0 < k) (hn : k ≤ T) (h : Skew.large k T) :
+  let L := ⨅ i, IID.ratioInf k (T + i);
+  (StrictAnti fun i => IID.ratioInf k (T + i)) ∧
+    Filter.Tendsto (IID.ratioInf k) Filter.atTop (nhds L) ∧ L + Skew.correction k T < IID.ratioInf k T
+Prophet58.IID.skew_long {k n : ℕ} (hk : 1 ≤ k) (ht : k ≤ n) (h : 24245 ≤ n + 1 ∨ 23603 ≤ n + 1 - k) :
+  1 / (10000 * ↑n) * √(↑k / ((↑n + 1) * (↑n + 1 - ↑k))) < IID.ratioInf k n - IID.ratioInf k (n + 1)
+Prophet58.IID.skew_long_seeded {k n : ℕ} {Ω : Type} [MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
+  [MeasureTheory.IsProbabilityMeasure ν] (hk : 1 ≤ k) (ht : k ≤ n) (h : 24245 ≤ n + 1 ∨ 23603 ≤ n + 1 - k) :
+  1 / (10000 * ↑n) * √(↑k / ((↑n + 1) * (↑n + 1 - ↑k))) < IID.seededValue ν k n - IID.seededValue ν k (n + 1)
+Prophet58.IID.skew_outside {k n : ℕ} (hk : 1 ≤ k) (ht : k ≤ n) (a : ⟨k, n + 1 - k⟩ ∉ Skew.residual) :
+  IID.ratioInf k (n + 1) < IID.ratioInf k n
+Prophet58.IID.skew_reduction :
+  (∀ (k n : ℕ), 1 ≤ k → k ≤ n → IID.ratioInf k (n + 1) ≤ IID.ratioInf k n) ↔
+    ∀ (k m : ℕ), ⟨k, m⟩ ∈ Skew.residual → IID.ratioInf k (k + m) ≤ IID.ratioInf k (k + m - 1)
+Prophet58.Skew.strong {k n : ℕ} (hk : 1 ≤ k) (ht : k ≤ n) (h : 1849 * (↑n + 1) ≤ ↑k * (↑n + 1 - ↑k)) :
+  1 / (400 * ↑n) * √(↑k / ((↑n + 1) * (↑n + 1 - ↑k))) < IID.ratioInf k n - IID.ratioInf k (n + 1)
+Prophet58.Skew.card_residual : Skew.residual.card = 12743538
+Prophet58.Skew.ends : Skew.remaining 5623 703 ∧ Skew.remaining 642 23602
+Prophet58.Skew.limits {k m : ℕ} (h : Skew.remaining k m) : k ≤ 5623 ∧ m ≤ 23602 ∧ k + m ≤ 24244
 Prophet58.IID.moment_loss {k N : ℕ} (hk : 4 ≤ k) (hn : k + 4 ≤ N) :
   Moment.estimate (↑k) (↑N - ↑k) < ↑k * (1 - IID.ratioInf k N)
 Prophet58.IID.moment_seeded {k N : ℕ} {Ω : Type} [MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
@@ -489,12 +516,12 @@ Prophet58.Ledger.tables (k M : ℕ) (hk : 1 ≤ k) (hm : 2 ≤ M) : Ledger.Bound
 Prophet58.limit_corollary {k : ℕ} (hk : 0 < k) (step : ∀ (n : ℕ), k ≤ n → requested k n ≤ val k n - val k (n + 1)) :
   (StrictAnti fun i => val k (k + i)) ∧
     Filter.Tendsto (val k) Filter.atTop (nhds (beta k)) ∧ ∀ (n : ℕ), k ≤ n → beta k + tailGain k n ≤ val k n
-Kernel traversal of 1956 declarations gives [propext, Quot.sound, Classical.choice]
-Verified joint dependencies for 1956 declarations
+Kernel traversal of 2127 declarations gives [propext, Quot.sound, Classical.choice]
+Verified joint dependencies for 2127 declarations
 
-The kernel traversal above checks all 1956 declarations together.
-Individual #print axioms results below include 1767 from the preceding library
-and 189 from the new standalone application, with identical imported sources.
+The kernel traversal above checks all 2127 declarations together.
+Individual #print axioms results below include 1956 from the preceding library
+and 171 from the new standalone application, with identical imported sources.
 'Prophet58.Beta.benchmark' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Prophet58.Beta.split_benchmark' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Prophet58.Beta.slice_split' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -2451,5 +2478,176 @@ and 189 from the new standalone application, with identical imported sources.
 'Prophet58.IID.rescaled_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Prophet58.IID.before_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Prophet58.IID.rescaled_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.persist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.budgets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.broad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.min_k' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.correct_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.conclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.signed_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.mass_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.riseA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.riseB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.variation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.span' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.field_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.integral_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.integral_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.slack_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.local_slack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.fourth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.h3_d' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.h4_d' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.bend_x' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.d3_x' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.d4_x' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.slope_r' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.d3_r' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.slope_v' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.d3_v' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.potential_x' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.first_x' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.second_x' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.third_x' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.potential_v' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.second_v' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.safe.low' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.safe.pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.safe.scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.safe.ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.safe.limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.safe.size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.safe.weaken' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.covered.safe_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.clock_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.covered.advance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.area_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.taper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.inward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.upper_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.third_p' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.upper_p' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.lower_p' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.third_m' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.upper_m' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.lower_m' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.reflect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.abs_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.abs_h3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.third_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.fourth_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.change_radius' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.temporal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.spatial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.density_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.Cube.weight_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.Cube.expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.Cube.monomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.Cube.expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.Cube.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.rem_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.mixed_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.account_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.one_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.both_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.two_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.bound_s' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.bound_t' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.bound_j' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.bound_mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.leading_p' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.low1_p' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.low3_p' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.leading_m' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.low1_m' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.low3_m' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.endpoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.amplitude_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.leading_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.low_test' does not depend on any axioms
+'Prophet58.Skew.low_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.high_test' does not depend on any axioms
+'Prophet58.Skew.high_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.combined' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.excess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.abs_mult' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.h2_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.h3_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.h4_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.residue_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.bill_normal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.cancellation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.conversion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.report_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.standardized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.rates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.reserve_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.reserve_change' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.reserve_mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.reflected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.at_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.cushion_d' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.cushion_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.obstacle_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.obstacle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.recurrence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.sixth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.mono_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.price_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.price_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.fee_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.tariff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.major' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.pool_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.pool' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.majorize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.fee_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.adjusted_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.local_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.end_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.root_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.enough' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.loss_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.cost_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.result' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.skew_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.skew_seeded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.skew_decreasing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.skew_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.edge_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.ceiling_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.mem_slice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.cap_small' does not depend on any axioms
+'Prophet58.Skew.limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.ends' does not depend on any axioms
+'Prophet58.Skew.natural_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.broad_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.all_slots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.subtotal_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.mem_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.card_slice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.card_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Skew.total_count' does not depend on any axioms
+'Prophet58.Skew.card_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.skew_long' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.skew_long_seeded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.skew_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.skew_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
 
-Validated 1956 axiom reports
+Validated 2127 axiom reports

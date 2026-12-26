@@ -117,6 +117,12 @@ Import `Prophet58.QuartComplete`. The [direct statements](../../four-choice-kern
 * [RebateSpace](Prophet58/RebateSpace.lean) and [RebateTime](Prophet58/RebateTime.lean) control interpolation. [RebateMove](Prophet58/RebateMove.lean) handles transitions, [RebateCost](Prophet58/RebateCost.lean) bounds the terminal cost and [RebatePool](Prophet58/RebatePool.lean) charges the forced visits.
 * [RebateFinish](Prophet58/RebateFinish.lean) gives the long-horizon comparison. [QuartData](Prophet58/QuartData.lean) and [RebateData](Prophet58/RebateData.lean) check the finite and interpolation data in the kernel.
 
+## Signed Gaussian correction
+
+[SkewClocks](Prophet58/SkewClocks.lean) controls the two signs of the cumulative correction on each branch. [SkewStep](Prophet58/SkewStep.lean) gives the Taylor estimate. [SkewWalk](Prophet58/SkewWalk.lean) bounds the cost on a calibrated tree. [SkewComplete](Prophet58/SkewComplete.lean) proves a strict quantitative bound for $kM\ge625N$ and the corresponding estimate above the limit.
+
+[SkewCount](Prophet58/SkewCount.lean) proves that 12,743,538 pairs remain in the stated reduction. [SkewFinal](Prophet58/SkewFinal.lean) proves strict decrease outside this set, the equivalence to the universal weak comparison and the quantitative comparison at all capacities from 24,245 draws. See the [direct application](../../skew-correction/anc/Check.lean), [180 reports](../../skew-correction/verified/lean.txt) and [verification record](../../skew-correction/review.md).
+
 ## Rescaling the long-horizon splines
 
 [DilationMove](Prophet58/DilationMove.lean) proves the contraction inequality. [DilationClock](Prophet58/DilationClock.lean) and [DilationRise](Prophet58/DilationRise.lean) control the time change. [DilationSource](Prophet58/DilationSource.lean) and [DilationBook](Prophet58/DilationBook.lean) reuse the individual spline intervals with the earlier price fields cleared. [DilationMargin](Prophet58/DilationMargin.lean) proves the new estimate.
