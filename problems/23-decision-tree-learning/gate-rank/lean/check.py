@@ -12,6 +12,15 @@ from tempfile import NamedTemporaryFile
 BASE = Path(__file__).resolve().parent
 FLAGS = ['lean', '-j1', '-DwarningAsError=true']
 CHANGES = {
+    'reserve_path': ('c ≤ l :=', 'c < l :='),
+    'merge_reserves': ('≤ Reserve.w A B :=', '< Reserve.w A B :='),
+    'profile_cost': ('≤ Reserve.bill w q s :=', '< Reserve.bill w q s :='),
+    'control_depth': ('Strategy t 5 Six.full', 'Strategy t 4 Six.full'),
+    'low_faces': ('[11,11,11,10,9,9]', '[11,11,11,11,9,9]'),
+    'promised': ('(A ∩ T) y z', '(A ∪ T) y z'),
+    'clique_use': (': edge i (block v) :=', ': edge (block v) i :='),
+    'stopped_cost': ('v ≤ Reset.charge p f', 'v < Reset.charge p f'),
+    'common_words': ('    f = g :=', '    f ≠ g :='),
     'private_transversal': (': H ⊆ B :=', ': B ⊆ H :='),
     'same_zeros': ('t.address x = t.address y', 't.address x ≠ t.address y'),
     'unseen': ('event.card ≤ ∏', 'event.card < ∏'),

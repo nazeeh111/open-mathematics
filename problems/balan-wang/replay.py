@@ -33,7 +33,7 @@ def py(*args):
 
 
 def tests():
-    for group in ('design','decoder','exchange','radius'):
+    for group in ('design','decoder','exchange','radius','crowding'):
         py('-m','unittest','discover','-s',group)
 
 
@@ -64,6 +64,16 @@ def criteria():
     py('decoder/check_amplify.py','--direct',str(right))
 
 
+def projections():
+    base=ROOT/'crowding'
+    for stem in ('m4','m6','m8-refined'):
+        start=CERT/'frames'/(stem+'.json')
+        result=base/'examples'/(stem+'.json')
+        check(result.is_file(),'missing geometric record')
+        py('crowding/profile_frames.py',str(start),'--save',str(result))
+        py('crowding/verify_profile.py',str(result))
+
+
 def channel():
     py('exchange/weights.py','19','10','--digits','16')
     for name in ('criterion','compare','five','midpoint','verify_refined'):
@@ -71,6 +81,7 @@ def channel():
 
 
 def quick():
+    py('crowding/verify_profile.py','crowding/examples/m4.json')
     py('exchange/weights.py','7','4')
     py('radius/check_channel.py','radius/refined/m5.json')
     py('design/two_extra.py','5','--digits','17')
@@ -146,7 +157,7 @@ def lean():
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('suite',nargs='?',default='quick',
-                   choices=['quick','tests','rates','full','paley','independent','amplification','lean','criteria','channel'])
+                   choices=['quick','tests','rates','full','paley','independent','amplification','lean','criteria','channel','projections'])
     p.add_argument('--fast',action='store_true',help='full only, C++17 integer Schur acceleration')
     a=p.parse_args()
     if a.fast and a.suite!='full':
@@ -158,5 +169,5 @@ if __name__=='__main__':
     elif a.suite=='independent':
         py('design/independent.py',*files('frames/*.json'),*files('elliptic/grid-*.json'))
     else:
-        {'quick':quick,'rates':rates,'tests':tests,'amplification':amplification,'lean':lean,'criteria':criteria,'channel':channel}[a.suite]()
+        {'quick':quick,'rates':rates,'tests':tests,'amplification':amplification,'lean':lean,'criteria':criteria,'channel':channel,'projections':projections}[a.suite]()
     print('Passed',a.suite,flush=True)

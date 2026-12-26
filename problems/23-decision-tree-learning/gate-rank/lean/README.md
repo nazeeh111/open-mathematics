@@ -12,7 +12,7 @@ The first step is optional with a matching populated dependency cache. The recor
 
 [Replay.lean](Replay.lean) reads the built project modules from the import root. It loads the external imports with zero trust level and replays the safe project declarations in dependency order. It rejects duplicates, preloaded project modules, missing expected names, new project axioms and unapproved transitive axioms. Runtime helpers marked unsafe or partial are excluded. A control removes `Quot.sound` from the allowlist and requires an axiom rejection.
 
-**Recorded check.** 240 named public statements among 996 safe declarations from 40 modules, including the root. There were 775 excluded unsafe or partial compiler declarations. All 38 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
+**Recorded check.** 271 named public statements among 1,148 safe declarations from 45 modules, including the root. There were 916 excluded unsafe or partial compiler declarations. All 47 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
 
 ## Scope of the formal results
 
@@ -42,6 +42,12 @@ The first step is optional with a matching populated dependency cache. The recor
 * [Leader](Monotone/Leader.lean) proves private edges and minimal transversals for the stated negative traces. It also proves that a tree path is determined by the set of tested zeros. [Selector](Monotone/Selector.lean) checks the collision sum and the finite product bound when a set of blocks is missed by an adaptive path. In that lemma the fiber is selected by the terminal address.
 
 The Lean results do not formalize the complete oracle programs, discovery of all relevant modules, the deletion algorithms, the threshold-degree theorem, or the asymptotic probability and complexity arguments. These remain written proofs.
+
+## Groups and restricted descriptions
+
+* [Reserves](Monotone/Reserves.lean) proves the branch selection, multiplication of the comparison bounds along a trace, and numerical inequalities for merging two groups. [ClassSum](Monotone/ClassSum.lean) proves the inequality for the whole sum from the group comparisons and disjoint nonempty constituent sets. Building the trace and the count partition from partial lists remains a written argument.
+* [SixRows](Monotone/SixRows.lean) checks the four six-bit truth tables in hexadecimal, the lattice identities, support, counts on low faces and depth-five certificates. [Committed](Monotone/Committed.lean) proves equality on active slots, removal of unnecessary commitments and the implication from needing every clique in one block to touching only its neighbors elsewhere.
+* [Frontier](Monotone/Frontier.lean) covers the discrepancy inequality for stopping once on every path of a plan with repeated tests. It also checks the monotone choice from a positively associated two-by-two table and an exact projection under a joint-realization hypothesis. The adversarial induction, stream probabilities, asymptotic estimates and the complete learner use the [paper proof](../symmetries.pdf).
 
 ## Explicit assumptions at the interfaces
 

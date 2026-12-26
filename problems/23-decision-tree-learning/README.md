@@ -8,6 +8,8 @@
 
 **Open for unrestricted increasing targets.** The [Section 4 investigation](gate-rank/) gives a deterministic [membership learner](gate-rank/code/adaptive.py) with explicit ordinary tree output. Every promised target has a polynomial output bound. The general search time here is quasipolynomial.
 
+* [Signed subcubes and hidden choices](three-inputs/) extends the marked-input learner from one to three simultaneously relevant positions. A separate learner handles Boolean combinations of boundedly many increasing DNFs of fixed width. Both write an ordinary tree and use no formula or subcube list as input.
+* [Hidden symmetries and restrictions](gate-rank/symmetries.pdf) gives a deterministic [exact learner](gate-rank/code/count_classes.py) using the possible counts in groups of interchangeable bits. It runs in polynomial time for any increasing function of $N$ disjoint majorities on at least $\eta\log(2N)$ bits each for fixed $\eta>0$. Neither the partition nor the function of the majorities is supplied. The same paper gives a limit on representing the remaining functions by changing the pins, even with access to every clique of the interaction graph.
 * [Learning near the extremal-point bound](gate-rank/profiles.pdf) takes $2^{O(\log^2(2+L-H))}\operatorname{poly}(n,s,1/\epsilon)$ time, where $L$ is minimum exact size and $H$ counts minimal ones and maximal zeros. The learner needs neither value. When $L=H$ the [certificate algorithm](gate-rank/code/rank_lifts.py) uses at most $s$ leaves. The paper also gives an exact algorithm using disjoint restrictions on at most four free bits.
 * [Proper learning via read-once formulas](gate-rank/monotone.pdf) recovers hidden gates with at most $c$ interchangeable slot classes each in $2^{O(c)}\operatorname{poly}(n,s)$ time. A rank comparison and a cutoff control all copies in the output. The paper also treats pair conflicts, uniform examples and approximate global symmetries.
 * [Influences and short certificates](gate-rank/greedy.pdf) gives increasing targets on which the two choices together can force superpolynomially many ordinary leaves at fixed error, even with a sublinear exception budget. It does not give computational hardness for unrestricted learners.
@@ -23,6 +25,14 @@
 [Molei Wang, Theorem 1.1 and Appendix B](https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf) gives a conditional negative answer to Open Problem 1 with adaptive membership queries, uniform error and arbitrary explicit output size within the clock. The [prior-work audit](prior/) explains the SAT consequence and the [separate replay (not by a third party)](https://github.com/nazeeh111/open-mathematics/actions/runs/49798206356/job/153423161626) of Wang’s finite proof. The new search corrects an earlier omission. I found no unconditional algorithm or impossibility theorem. Wang’s fixed-error implication uses a separate approximation hypothesis. Obtaining the exact grid-clique consequence at fixed error remains open here.
 
 The papers below give another SAT reduction and more restricted target classes.
+
+## Signed subcubes and three simultaneous inputs
+
+[Paper](three-inputs/intervals.pdf) · [LaTeX](three-inputs/intervals.tex) · [arXiv source](three-inputs/intervals.tar.gz) · [Two examples](three-inputs/) · [Lean 4](barrier/lean/SliceAcceptance.lean) · [Checks and credit](three-inputs/verification.md)
+
+**Theorem 1.4 handles three simultaneous choices at a hidden width gate.** A path pays one for traversing an unmarked input of such a gate. Any number may be marked provided that each fixing of the rest leaves at most three of them relevant. For fixed width and bounded payment along paths, with the other increasing gates of at most logarithmic arity, the [learner](three-inputs/code/learner.py) takes polynomial total time. It uses only membership access and numerical bounds. Section 8 gives a family of height one where the earlier single-input rule needs unbounded height.
+
+**Theorem 1.2 works with a different size parameter.** If a Boolean combination of a fixed number of increasing DNFs of fixed width has an exact signed subcube expansion with $M$ summands, the [alternation learner](three-inputs/code/alternate.py) takes polynomial time in $n,1+M,1/\epsilon$. One can always use $M=s$ for an $s$-leaf target. Even a much smaller expansion can suffice. The learner needs neither representation.
 
 ## Arbitrarily nested graph gates
 

@@ -25,6 +25,7 @@ AUXILIARY={
     'concentration': [],
     'near': [],
     'incidence': [],
+    'crowding': ['crowding/*.py','crowding/README.md','crowding/examples/*.json'],
     'smoothing': [],
     'exchange': ['exchange/*.py','exchange/README.md'],
     'radius': ['radius/*.py','radius/README.md','radius/refinement.txt','radius/*.json',

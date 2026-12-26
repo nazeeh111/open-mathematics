@@ -69,3 +69,6 @@ import Direct.EdgeGateOutput
 import Direct.EdgeGateSize
 import Direct.EdgeGateFork
 import Direct.EdgeGateMatching
+import Direct.SliceTernary
+import Direct.SliceTotal
+import Direct.SliceLevels

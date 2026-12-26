@@ -68,6 +68,11 @@ RUNS = {
     'incidence_large': 'verify_incidence.py --large',
     'incidence_stress': 'verify_incidence.py --stress',
     'selector': 'verify_selector.py',
+    'classes_count': 'verify_count_classes.py',
+    'classes_five': 'verify_count_classes.py --only 5',
+    'classes_cases': 'verify_count_classes.py --fixtures',
+    'merging': 'verify_merge.py',
+    'cliques': 'verify_cliques.py',
 }
 
 
