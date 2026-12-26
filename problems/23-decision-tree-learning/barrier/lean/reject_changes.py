@@ -398,5 +398,41 @@ if __name__ == "__main__":
            "¬ paid f (u p + billed k", TYPE_ERROR)
     reject("TollAcceptance.lean", "paid f (billed k (t+n+limit",
            "¬ paid f (billed k (t+n+limit", TYPE_ERROR)
+    reject("EdgeGateAcceptance.lean", "C.card ≤ 2^Z.card",
+           "C.card > 2^Z.card", TYPE_ERROR)
+    reject("EdgeGateAcceptance.lean", "R ⊆ p.ones ∧ p.active",
+           "¬ R ⊆ p.ones ∧ p.active", TYPE_ERROR)
+    reject("EdgeGateAcceptance.lean", "2*weight C a (insert i R) ≤",
+           "2*weight C a (insert i R) >", TYPE_ERROR)
+    reject("EdgeGateAcceptance.lean", "2^(r+n+d (activate touch base T)) ≤",
+           "2^(r+n+d (activate touch base T)) >", TYPE_ERROR)
+    reject("EdgeGateAcceptance.lean", "biUnion N).card ≤",
+           "biUnion N).card >", TYPE_ERROR)
+    reject("EdgeGateAcceptance.lean", "k i ≤ ∑ i ∈ P",
+           "k i > ∑ i ∈ P", TYPE_ERROR)
+    reject("EdgeGateAcceptance.lean", "Q.card + A.card ≤",
+           "Q.card + A.card >", TYPE_ERROR)
+    reject("EdgeGateAcceptance.lean", "b i) * 2^r ≤ n :=",
+           "b i) * 2^r > n :=", TYPE_ERROR)
+    reject("EdgeGateAcceptance.lean", "side)*V f ≤ denom",
+           "side)*V f > denom", TYPE_ERROR)
+    reject("EdgeGateAcceptance.lean", "c z*V f ≤ v*V",
+           "c z*V f > v*V", TYPE_ERROR)
+    reject("EdgeGateAcceptance.lean", "b i ≤ L.card^4",
+           "b i > L.card^4", TYPE_ERROR)
+    reject("EdgeGateAcceptance.lean", "2^(e+253) ≤ v^512",
+           "¬ 2^(e+253) ≤ v^512", TYPE_ERROR)
+    reject("EdgeGateAcceptance.lean", "2^(n+260) ≤ capital",
+           "¬ 2^(n+260) ≤ capital", TYPE_ERROR)
+    reject("EdgeGateAcceptance.lean", "∑ p ∈ C, 2^(a p)) ≤ capital",
+           "∑ p ∈ C, 2^(a p)) > capital", TYPE_ERROR)
+    reject("EdgeGateAcceptance.lean", "paidHere f (j+1) :=",
+           "¬ paidHere f (j+1) :=", TYPE_ERROR)
+    reject("EdgeGateAcceptance.lean", "t).leaves ≤ 2^d ∧",
+           "t).leaves > 2^d ∧", TYPE_ERROR)
+    reject("EdgeGateAcceptance.lean", "B.powerset.card ≤ 2*V f",
+           "B.powerset.card > 2*V f", TYPE_ERROR)
+    reject("EdgeGateAcceptance.lean", "k i) ≤ 512*n",
+           "k i) > 512*n", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
