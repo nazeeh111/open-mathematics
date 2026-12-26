@@ -25,6 +25,7 @@ import CrossSigns
 import AxisSigns
 import Span
 import Four
+import Short
 
 /-! A downstream client. Re-instantiate the theorem without the
 abbreviation for the length-111 relaxation. -/
@@ -198,3 +199,10 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.Trip.Four.parity
 #print axioms Legendre.Trip.Four.last_table
 #print axioms Legendre.Trip.Four.first_tables
+#print axioms Legendre.Short.exchange
+#print axioms Legendre.Short.form
+#print axioms Legendre.Short.bound
+#print axioms Legendre.Short.identity
+#print axioms Legendre.Short.parity
+#print axioms Legendre.Short.obstruction
+#print axioms Legendre.Short.half_rule
