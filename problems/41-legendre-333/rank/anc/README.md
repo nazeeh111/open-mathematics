@@ -30,4 +30,38 @@ to resume. Use a new empty directory for independent verification.
   the table against the enumeration, including every unnamed case.
   Naming a case does not by itself exclude any column.
 
-The symmetry and sign tests beyond these reductions are separate computations.
+## Terminal calculations
+
+Append any of the following flags to the replay command. `--all`
+runs all four groups. Each binary is rebuilt from the supplied source.
+The C++ programs use the population count and bit scan builtins of
+GCC and Clang. The longer computations write one receipt and one text
+result per interval. A fresh verification regenerates the interval data.
+The program checks these receipts when resuming. Only reuse a cache you
+control. A digest does not certify a computation by itself.
+
+| Flag | Programs | Coverage |
+| --- | --- | --- |
+| `--symmetric` | `symmetric`, `check_symmetric` | Seven explicit rational Gram templates, with the 37 coordinate reflected. |
+| `--reflected` | `reflected`, `check_reflected` | Cases 11, 14 and 15 after the linear involution test. |
+| `--rational` | `rational`, `check_rational`, `five`, `check_five` | Cases 80 through 83. |
+| `--binary` | `binary`, `check_binary` | The 31 input rows covering cases 17, 21, 28, 31, 73, 75 and 76. |
+
+`residues.py` derives the congruence restrictions from the independent
+coordinates of the full lag matrices. It verifies the input rows in
+`binary.in` and their coverage using the calculated multiplicities.
+It checks cases 18, 19 and 20 directly. Cases 13, 16, 34 and 72 have
+no multiplicities compatible with the involution.
+
+`terminal.py` reconciles the different support normalizations. The
+binary programs use the same two equations. One solves a quadratic
+over the real subfield. The other enumerates the norm-one subgroup
+and uses its traces, after centering the distinguished support by its
+sum of positions. A mask hit is passed to `signs.py` and
+`check_signs.py`. The latter uses local differences and independent
+row reduction. They compare solution dimensions for each mask and
+require every exact lift to fail. A surviving harmonic word would need
+further testing on the original signs.
+
+This is a research checkpoint. The full comparison of the 31 binary
+rows is in progress. No higher rank bound is claimed here.
