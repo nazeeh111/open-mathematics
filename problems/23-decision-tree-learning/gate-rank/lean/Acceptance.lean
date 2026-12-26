@@ -298,6 +298,57 @@ theorem collisions [DecidableEq I] (W : Finset I) (S : Finset J) (B : J → Fins
     ∑ j ∈ S, (B j).card^2 ≤ W.card * (W.card*h + S.card) :=
   Selector.large_fibers W S B sub h limit
 
+theorem reserve_path (l p c : ℕ) (positive : 0 < p)
+    (tr : Reserve.Trace l p p c) : c ≤ l :=
+  Reserve.path_budget positive tr
+
+theorem merge_reserves (a b c d A B : ℕ) (x : a+c ≤ A) (y : b+d ≤ B) :
+    Reserve.w a b * Reserve.w c d ≤ Reserve.w A B :=
+  Reserve.joined x y
+
+theorem profile_cost [Fintype I] [Fintype J] [DecidableEq J] (X : I → Finset J)
+    (used : ∀ i, (X i).Nonempty) (separate : ∀ i k, i ≠ k → Disjoint (X i) (X k))
+    (W Q : I → ℕ) (w q : J → ℕ) (s : ℕ)
+    (res : ∀ i, Reserve.cost w (X i) ≤ W i)
+    (prices : ∀ i, Q i ≤ Reserve.cost q (X i)) :
+    Reserve.bill W Q s ≤ Reserve.bill w q s :=
+  Reserve.coarse_bill X used separate W Q w q s res prices
+
+theorem control_depth (t : ℕ) (h : t ∈ Six.controls) : Six.Strategy t 5 Six.full :=
+  Six.five t h
+
+theorem low_faces : Six.controls.map Six.counts =
+    [[11,11,11,10,9,9],[20,20,18,19,12,14],
+     [11,12,13,13,13,11],[20,21,20,22,16,16]] :=
+  Six.faces
+
+theorem promised [DecidableEq I] (e : Bool → J) (H : (I → Bool) → Bool)
+    (R S : I → J → Bool) (r : Committed.Normal e R) (s : Committed.Normal e S)
+    (agree : Committed.outer H R = Committed.outer H S)
+    (A T : Finset I) (y z : I → Bool) (changed : ∀ i ∈ A, i ∉ T → R i ≠ S i) :
+    Committed.diag e H R (Committed.put A y z) =
+      Committed.diag e H S (Committed.put (A ∩ T) y z) :=
+  Committed.retain_touched r s agree A T y z changed
+
+theorem clique_use {V : Type} (block : V → I) (used : Set V)
+    (masks : J → Set V) (edge : I → I → Prop) (i : I)
+    (union : ∀ v ∈ used, ∃ j, v ∈ masks j)
+    (clique : ∀ j, ∀ u ∈ masks j, ∀ v ∈ masks j, block u ≠ block v → edge (block u) (block v))
+    (needed : ∀ j, ¬ ∀ v ∈ used, block v = i → ∃ k, k ≠ j ∧ v ∈ masks k)
+    (v : V) (hv : v ∈ used) (other : i ≠ block v) : edge i (block v) :=
+  Committed.all_meet block used masks edge i union clique needed v hv other
+
+theorem stopped_cost [DecidableEq I] [Fintype I] {d : ℕ}
+    (p : Reset.Plan I d) (f : Reset.Rule I) (v : ℕ)
+    (cut : Reset.Frontier p f f v) : v ≤ Reset.charge p f :=
+  Reset.true_root cut
+
+theorem common_words [Fintype I] (u v : I → Bool) (f g : J → Bool) (t : ℕ)
+    (cover : ∀ y, ∃ a : Finset I, t ≤ a.card ∧ ∀ x ∈ a, u x = f y ∧ v x = g y)
+    (close : (∑ x, if u x = v x then 0 else 1) < t) :
+    f = g :=
+  Simulation.transfer u v f g t cover close
+
 end Acceptance
 
 #print axioms CubeTree.Grid.missing
@@ -326,3 +377,12 @@ end Acceptance
 #print axioms CubeTree.Tree.zero_leaf
 #print axioms CubeTree.Selector.missed
 #print axioms CubeTree.Selector.large_fibers
+#print axioms CubeTree.Reserve.path_budget
+#print axioms CubeTree.Reserve.joined
+#print axioms CubeTree.Reserve.coarse_bill
+#print axioms CubeTree.Six.five
+#print axioms CubeTree.Six.faces
+#print axioms CubeTree.Committed.retain_touched
+#print axioms CubeTree.Committed.all_meet
+#print axioms CubeTree.Reset.true_root
+#print axioms CubeTree.Simulation.transfer

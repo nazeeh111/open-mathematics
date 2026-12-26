@@ -2,8 +2,9 @@
 
 **Constructive partial results for [Blanc, Lange, Qiao and Tan, §4](https://proceedings.mlr.press/v178/open-problem-blanc22a/open-problem-blanc22a.pdf#page=4).** The [learner](code/adaptive.py) takes the dimension, a leaf bound, an error tolerance and a membership oracle. It returns an explicit ordinary tree. The size and uniform error bounds hold on every promised input. **Polynomial total time is proved in several regimes. The general time bound here is quasipolynomial.**
 
-Two further learners use unfinished lists of minimal certificates. They have their own entry points, with the same basic inputs as the combined learner. Their polynomial-time statements have extra hypotheses.
+The following learners use unfinished lists of minimal certificates. Each has a separate entry point and extra hypotheses for its polynomial running time.
 
+* [Hidden symmetries](code/count_classes.py) gives an exact tree. For example, an unknown increasing rule may combine majorities on disjoint groups of bits. Each group can have its own size. For $N$ groups of at least $\eta\log(2N)$ bits each with fixed $\eta>0$, the time is polynomial in $n,s$. See the [worked example](code/README.md#learning-hidden-counts) for a rule using several thresholds.
 * [Partial lists](code/fractional.py) work in polynomial time when the unknown target is a polynomial threshold function of fixed degree. Neither a formula nor any bound on the coefficients is supplied. The [composition learner](code/partial_gates.py) also works for hidden formulas of fixed height built from such increasing gates on disjoint inputs, even with unbounded arity.
 * [Incidence search](code/incidence.py) can learn exactly if the incidence graph of the minimal positive sets is chordal bipartite. The [paper](incidence.pdf) also considers exceptional variables and terms, and shows why two small lists alone need not yield a small exact tree.
 
@@ -11,6 +12,7 @@ For an increasing Boolean function let $L$ be its minimum number of leaves and l
 
 | Manuscript | Main claims | Files |
 | --- | --- | --- |
+| [Hidden symmetries and restrictions in monotone decision tree learning](symmetries.pdf) | Exact learning using a sum over groups that can be read together within a leaf budget. Accurate polynomial-size trees can still require more than a bounded number of interaction cliques for approximate description of their residuals. | [LaTeX](symmetries.tex) · [Source bundle](symmetries.tar.gz) · [Learner](code/count_classes.py) · [Gate check](code/verify_cliques.py) |
 | [Learning monotone decision trees from partial certificate lists](certificates.pdf) | Deterministic time $s^{O(1+\kappa(f))}\operatorname{poly}(n,1/\epsilon)$ for downward-closed best-case fractional block sensitivity $\kappa$. Also covers hidden compositions of fixed height and fixed gate parameter. Mixing complete-list frequencies and influence can still force superpolynomial output. | [LaTeX](certificates.tex) · [Source bundle](certificates.tar.gz) · [One gate](code/fractional.py) · [Hidden gates](code/partial_gates.py) |
 | [Transversals and the size of monotone decision trees](incidence.pdf) | One negative leaf per minimal transversal for chordal bipartite incidence graphs. An exact tree for the padded transversal oracle in a proposed dualization transfer may require $2^{N+o(N)}$ leaves on $N$-variable formulas, even when both lists have size $2^{o(N)}$. | [LaTeX](incidence.tex) · [Source bundle](incidence.tar.gz) · [Learner](code/incidence.py) · [Transfer check](code/verify_selector.py) |
 | [Learning monotone decision trees near the extremal-point bound](profiles.pdf) | Time $2^{O(\log^2(2+L-H))}\operatorname{poly}(n,s,1/\epsilon)$. An exact algorithm uses disjoint obstructions on at most four free variables. | [LaTeX](profiles.tex) · [Source bundle](profiles.tar.gz) · [Algorithms](code/rank_lifts.py) |
@@ -26,6 +28,8 @@ A path in the output records real decisions. For planning, the [fourth paper](re
 For example, a [ten-bit increasing function](code/verify_interaction.py) has a smallest tree with 22 leaves. Call two coordinates adjacent if fixing the others can make their AND or OR. Requiring that all tests so far form a clique forces at least $1/32$ error. Allowing a clique to describe only the remaining function recovers 22 leaves with zero error. The separation grows under composition at every fixed accuracy below one half.
 
 In the [sampling paper](faces.pdf), a second example shows a limitation of collecting these sets on the full cube. One can choose a distribution on faces first, use membership queries on them, then check the final tree under **uniform** inputs. For an explicit family, a polynomial-size catalogue fixed independently of the target needs order $\log\log s/\log\log\log s$ sets at inverse-polynomial scores. One product law chosen from the answers suffices with one set. This concerns specified ways to build the table. The randomized [trial](code/faces.py) is separate from the deterministic controller below.
+
+The [new obstruction](symmetries.pdf) allows all cliques and arbitrary reassignment of their bits. It applies at a vanishing error tolerance, even with polynomial growth in the leaf budget. In one sequence, the number of groups is much larger than $\log s$. The [exact learner](code/count_classes.py) handles these same examples using the counts in the groups. This separates two ways of describing a subproblem.
 
 ## Run the learner
 

@@ -4,7 +4,7 @@ Use Python 3.10 or later. The learners use only the standard library. Run comman
 
 ## Oracle and output
 
-* Pass nonnegative integer `n`, integer leaf bound `size >= 1`, rational `0 < epsilon < 1` and a function `ask(x)` returning 0 or 1 on an integer input in `range(1 << n)`. Use `fractions.Fraction` for exact rational tolerances. Bit zero is the least significant. The oracle is a promised increasing function except for the general symmetry learner.
+* Pass nonnegative integer `n`, integer leaf bound `size >= 1`, rational `0 < epsilon < 1` and a function `ask(x)` returning 0 or 1 on an integer input in `range(1 << n)`. Use `fractions.Fraction` for exact rational tolerances. Bit zero is the least significant. The oracle is a promised increasing function except for the general symmetry learner. The exact count learner takes no tolerance.
 * Internal [nodes](trees.py) have a singleton mask `bit`. Prediction follows `high` if `x & bit` is nonzero and `low` otherwise. Leaves are integer labels. `trees.predict(tree, x)` evaluates the ordinary tree. `trees.summary(tree)` checks the absence of shared internal nodes and repeated path tests, verifies total mass one and returns leaf count and depth.
 * Planning tables and prime lists may be shared. The output writer creates a new node at every test occurrence. The prediction tree needs no further membership calls. A trial returning `None` did not supply a tree at that budget. Success of a trial does not certify minimal structural parameters.
 
@@ -13,6 +13,7 @@ Use Python 3.10 or later. The learners use only the standard library. Run comman
 | Call | Use |
 | --- | --- |
 | `adaptive.learn(n, size, epsilon, ask)` | Automatic deterministic trials without structural parameters. [Time and size derivation](../README.md#why-the-combined-entry-point-works). |
+| `count_classes.learn(n, s, ask, stats=None)` | Construct an exact tree on incomplete lists of counted thresholds. No partition is supplied. The cost can be exponential with many singleton classes. |
 | `fractional.learn(n, size, epsilon, ask)` | Grow two partial lists, combining extreme queries, frequency splits and error accounting. No threshold representation or degree bound is given. |
 | `partial_gates.learn(n, size, epsilon, ask)` | Discover and plan on partial lists under disjoint substitution. Polynomial time for fixed height and fixed best-case sensitivity bound on all gate restrictions. |
 | `incidence.learn(n, size, epsilon, ask)` | Exact or approximate learning using the bounded incidence pattern and chordal shortcut. For exact output pass `None` for the tolerance. |
@@ -115,6 +116,37 @@ python3 -B replay.py --only incidence incidence_large incidence_stress selector
 ```
 
 To split the five-bit census into independent ranges, run `python3 -B verify_fractional.py --dimension 5 --start 0 --stop 100` and continue with `--start 100` through the exclusive stop 7581. [verify_incidence.py](verify_incidence.py) and [verify_partial_gates.py](verify_partial_gates.py) use the same zero-based indices. Counts add over disjoint ranges and extrema take maxima. The default partial-composition census ends at four bits. The [frequency check](verify_frequency.py) works with exact ratios, rounding outwards to intervals in units of $10^{-8}$ only in the report. The [selector check](verify_selector.py) uses small set systems with the stated collision budgets. It compares two actual trees, the explicit padded rows and a direct simulation. These systems test the proof without imposing the asymptotic SAT parameters.
+
+## Learning hidden counts
+
+Here the three actual groups are interlaced, two different thresholds matter in the same group, and one input bit is irrelevant. Run this from the code directory.
+
+```python
+from count_classes import learn
+from trees import predict, summary
+
+# Three hidden groups of four, plus a bit that does not affect the answer.
+def query(x):
+    u, v, w = ((x & mask).bit_count() for mask in (585, 1170, 2340))
+    return int((u >= 2 and v >= 3) or (u >= 3 and v >= 2) or (u >= 2 and w >= 2))
+
+stats = {}
+tree = learn(13, 4096, query, stats)
+print(summary(tree), stats['largest_table'])
+print(sum(predict(tree, x) != query(x) for x in range(1 << 13)))
+```
+
+The result is `(828, 12) 16` followed by `0`. There are 828 actual leaves at maximum depth 12. The largest planning table stored 16 assignments. All 8,192 inputs were tested. Each candidate is expanded and its leaves checked by adverse completion. A mismatch supplies a new global prime.
+
+```sh
+python3 -B replay.py --only classes_count classes_five classes_cases merging cliques
+python3 -B verify_count_classes.py --only 5 --start 0 --stop 300
+python3 -B verify_merge.py --start 8 --through 12
+```
+
+The count census records and checks every rejected candidate as well as the accepted one. The 14-bit selector in the fixtures has two six-bit data groups and two controls. It rejects 11 logical choices and returns a 105-leaf tree. A 72-leaf comparison can read the controls first and then at most one data threshold.
+
+For the count census, use disjoint half-open index ranges and continue with the first untested index. The five-bit endpoint is 7581. Add totals except for `max_passes` and `max_table`, which take maxima. The cumulative fields `classes`, `max_classes` and `largest_table` in a census sum the corresponding per-run statistics. The [merger test](verify_merge.py) resumes by size with inclusive endpoints. The [gate check](verify_cliques.py) evaluates the compact prefix certificates, computes independent minimax depths, and checks both corners of each physical leaf, all interactions of the eight logical bits and the first selector delay.
 
 ## Scope of experiments
 

@@ -18,6 +18,7 @@ from tempfile import TemporaryDirectory
 
 BASE = Path(__file__).resolve().parent
 TITLES = {
+    "symmetries": "hiddensymmetriesandrestrictionsinmonotonedecisiontreelearning",
     "incidence": "transversalsandthesizeofmonotonedecisiontrees",
     "certificates": "learningmonotonedecisiontreesfrompartialcertificatelists",
     "faces": "choosingrestrictionsforlearningmonotonedecisiontrees",
