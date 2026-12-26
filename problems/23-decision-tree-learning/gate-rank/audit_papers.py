@@ -78,5 +78,5 @@ def audit(name):
 
 
 if __name__ == '__main__':
-    for stem in ('profiles', 'monotone', 'greedy', 'restrictions', 'faces'):
+    for stem in ('profiles', 'monotone', 'greedy', 'restrictions', 'faces', 'certificates', 'incidence'):
         audit(stem)

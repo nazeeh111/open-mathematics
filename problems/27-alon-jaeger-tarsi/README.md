@@ -1,6 +1,18 @@
 # 27 · Alon–Jaeger–Tarsi nowhere-zero vectors
 
-**Partial resolution, 21 December 2026.** In every dimension over every finite field of order at least four **other than five**, each invertible matrix sends some nowhere-zero vector to a nowhere-zero vector. Over the five-element field the result here reaches **dimension 25**, including arbitrary forbidden values at every input and output coordinate. The first unresolved case here is dimension 26 over F₅. [Lean 4 theorem outside F₅](formal/Sharp/Field.lean) · [Replay record](formal/replay.txt) · [Verification and credits](verification.md)
+**Partial resolution, 26 December 2026.** In every dimension over every finite field of order at least four **other than five**, each invertible matrix sends some nowhere-zero vector to a nowhere-zero vector. Over the five-element field the result here reaches **dimension 26**, including arbitrary forbidden values at every input and output coordinate. With one additional nonzero linear form, homogeneous avoidance holds through rank 22. The first unresolved matrix case here is dimension 27 over F₅. [Lean 4 theorem outside F₅](formal/Sharp/Field.lean) · [Replay record](formal/replay.txt) · [Verification and credits](verification.md)
+
+[Joining annihilator tests and nowhere-zero vectors over the five-element field](joining.pdf) · [LaTeX](joining.tex) · [Source and checks](joining-arxiv.zip) · [Lean row argument](joining/Rows.lean) · [Lean bounds](joining/Counts.lean)
+
+**Witnesses span through order 22 over F₅.** One can require any specified additional nonzero linear form to be nonzero. The same argument excludes blocking lists of 27 forms of rank 12 and 36 forms of rank 17 under the proper-subspace bound. See the [proof and computation guide](joining/).
+
+[Combining columns and nowhere-zero vectors in dimension twenty-six](columns.pdf) · [LaTeX](columns.tex) · [Source and checks](columns-arxiv.zip) · [Lean substitution proof](columns/Combine.lean) · [Coefficient identities](columns/Lower.lean) · [Bounds](columns/Bounds.lean)
+
+**Order 26 over F₅.** For every invertible matrix of order at most 26 and any one forbidden value at each input and output coordinate, some vector avoids them all. The proof combines selected columns with indeterminate coefficients and treats the eleven-, twelve- and thirteen-unit systems by testing shifts of the original code. The [replay guide](columns/) distinguishes the computations, the written arguments and the Lean results.
+
+[Polar forms and one extra linear form in the Alon–Jaeger–Tarsi problem](polar.pdf) · [LaTeX](polar.tex) · [Source and checks](polar-arxiv.zip) · [Lean branching proof](polar/Branch.lean) · [Lean spanning criterion](polar/Witness.lean) · [Lean bounds](polar/Numbers.lean)
+
+**Witnesses span through order 21 over F₅.** For each nonzero row `b` we can choose a witness `x` with `bx ≠ 0`. The same proof excludes covers by 25 forms of rank 11 and 34 forms of rank 16 when each proper subspace of dimension `r` contains at most `2r` forms. The [replay guide](polar/) includes a projected example that passes the polynomial tests but forces a relation of weight three in the original list.
 
 [Cubic conditions and nowhere-zero vectors in dimension twenty-five](cubic.pdf) · [LaTeX](cubic.tex) · [Source and checks](cubic-arxiv.zip) · [Lean certificates](cubic/Verify.lean) · [Derivative equations](cubic/Equations.lean) · [Excess bound](cubic/Excess.lean)
 
@@ -50,7 +62,7 @@ For every irredundant cover of a finite abelian group G by m ≥ 2 cosets, the i
 
 ### The remaining field
 
-At five the new ratio 5/2 exceeds √5. Proposition 2.2 of the [seven-element paper](seven.pdf) proves that this ratio is optimal under its narrow-sector condition. The [bounded-dimension proof](incidence.pdf) uses the geometry of two-dimensional supports and simultaneous restrictions on parity equations. No counterexample has been found here.
+At five the new ratio 5/2 exceeds √5. Proposition 2.2 of the [seven-element paper](seven.pdf) proves that this ratio is optimal under its narrow-sector condition. The [order-26 proof](columns.pdf) uses simultaneous restrictions on the shifts of short codes. No counterexample has been found here.
 
 ### Earlier matrix constructions
 
@@ -80,7 +92,7 @@ For arbitrary matrices the paper gives a sufficient condition in terms of finite
 
 Alon and Tarsi proved the assertion over nonprime fields of the stated sizes. Nagy and Pach proved the result for primes above 61 except 79. Their April 2026 note proposes a sufficient group-ring conjecture. The December preprint by [Peng and Wu](https://github.com/zxcipo753/alon-jaeger-tarsi-all-primes-at-least-37/tree/2e069587999e6eb9169818ad57d84a95aedbe86b) proves it for **all primes at least 37**, including 79. The verification record describes the proof check and certificate replay. The [companion preprint by Wu and Peng](https://github.com/zxcipo753/alon-jaeger-tarsi-below-thirty-seven-barriers-and-codes/tree/c0672ffcbff6ce13cbb7d13d96ad0fa08e44a9e6) gives further affine bounds. The papers on matrix weights, coset covers and single-frequency cancellation handle eight of the nine primes left in that work.
 
-The TCSExam authors report a Lean proof in dimension nine over F₅, including a separate rebuild. The [SII MathRSI team](https://github.com/lisresearchgroup/math-rsi/tree/8db0fda3c6357d7e6d132e1a67956b36a8d7ba2d/case-studies/ajt) independently reports the homogeneous and affine problems through thirteen. The dimension-24 paper above extends the range at five. [TCSExam, Appendix F.3](https://moonshotai.github.io/TCSExam/paper/tcsexam.pdf#page=45) [Original paper](https://web.math.princeton.edu/~nalon/PDFS/Publications/A%20nowhere-zero%20point%20in%20linear%20mappings.pdf) · [JEMS theorem](https://ems.press/journals/jems/articles/14298707) · [Group-ring implication](https://arxiv.org/abs/2604.26320) · [Dimension bound](https://www.preprints.org/manuscript/202608.1194) · [Tracked problem and formal statement](https://lefttosolve.com/p/opg-a-nowhere-zero-point-in-a-linear-mapping)
+The TCSExam authors report a Lean proof in dimension nine over F₅, including a separate rebuild. The [SII MathRSI team](https://github.com/lisresearchgroup/math-rsi/tree/8db0fda3c6357d7e6d132e1a67956b36a8d7ba2d/case-studies/ajt) independently reports the homogeneous and affine problems through thirteen. The [order-25 paper](cubic.pdf) extends the range at five. For primes at least seven see also [Wu and Peng](https://doi.org/10.5281/zenodo.25404076) and [Jafari](https://hexagonmath.org/2612.04439). [TCSExam, Appendix F.3](https://moonshotai.github.io/TCSExam/paper/tcsexam.pdf#page=45) [Original paper](https://web.math.princeton.edu/~nalon/PDFS/Publications/A%20nowhere-zero%20point%20in%20linear%20mappings.pdf) · [JEMS theorem](https://ems.press/journals/jems/articles/14298707) · [Group-ring implication](https://arxiv.org/abs/2604.26320) · [Dimension bound](https://www.preprints.org/manuscript/202608.1194) · [Tracked problem and formal statement](https://lefttosolve.com/p/opg-a-nowhere-zero-point-in-a-linear-mapping)
 
 The problem registry marks its nonprime-field reduction R1.H2 as proved. Its source and pinned dependencies were unavailable for an independent Lean rebuild here. The project now has its own [nonprime-field proof in Lean](formal/MatrixWeights/Extension.lean) using the Frobenius argument of Alon and Tarsi. [Registry and reduction](https://lefttosolve.com/p/opg-a-nowhere-zero-point-in-a-linear-mapping)
 

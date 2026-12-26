@@ -12,7 +12,7 @@ The first step is optional with a matching populated dependency cache. The recor
 
 [Replay.lean](Replay.lean) reads the built project modules from the import root. It loads the external imports with zero trust level and replays the safe project declarations in dependency order. It rejects duplicates, preloaded project modules, missing expected names, new project axioms and unapproved transitive axioms. Runtime helpers marked unsafe or partial are excluded. A control removes `Quot.sound` from the allowlist and requires an axiom rejection.
 
-**Recorded check.** 215 named public statements among 883 safe declarations from 34 modules, including the root. There were 743 excluded unsafe or partial compiler declarations. All 30 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
+**Recorded check.** 240 named public statements among 996 safe declarations from 40 modules, including the root. There were 775 excluded unsafe or partial compiler declarations. All 38 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
 
 ## Scope of the formal results
 
@@ -32,6 +32,16 @@ The first step is optional with a matching populated dependency cache. The recor
 | [Ten-bit gate](Monotone/Ten.lean), [conditional moments](Monotone/Moments.lean) and [iteration](Monotone/Iteration.lean) | Monotonicity, triggers, balance and spectral masses of the control average. Adaptive composition given local mean and moment bounds. Numerical contraction, including thirteen iterations and the doubling step. |
 | [Face sampling](Monotone/Faces.lean) and [placement](Monotone/Placement.lean) | Reducing an ordinary tree to a specified face, cardinality and width bounds for a finite weighted average, the injection counting favorable permutations, and a bound for a finite catalogue with a common seed space. |
 | [Transition loss](Monotone/LocalLoss.lean) and [a fresh ignored bit](Monotone/Hidden.lean) | Under the stated majority conditions, every optimal single-test plan has only one-labeled leaves, and the comparison penalty has a lower bound. The cut inequalities and pairing of fresh inputs are checked separately. |
+
+## Partial certificate and incidence arguments
+
+* [Packing](Monotone/Packing.lean) derives a high relative occurrence on one side from a homogeneous fractional packing bound. Nonnegative rational weights, repeated rows and nonempty lists with positive total weight are allowed. The sign-degree inequality attributed to Kothari and coauthors is used in the paper only.
+* [Chains](Monotone/Chains.lean) assigns an input to a cherry under the last test. Favorable coordinates in the preceding path form nested sets at a common cherry. On witnessed extreme points all but at most one favorable position belongs to that set.
+* [Cone](Monotone/Cone.lean) proves a product lower bound for a separating tree on disjoint partial problems. The direction is encoded by true. The child price functional must satisfy the four clauses of `Prices`. The combined induction yields at most twice the tree’s cherry count for the product of these prices. The paper derives the hypotheses from the defining recurrences and proves the stronger directional version.
+* [Bill](Monotone/Bill.lean) checks one-step multiplication of prices, halving over successive groups of charges and the bound allowing the last charge to consume all remaining weight.
+* [Leader](Monotone/Leader.lean) proves private edges and minimal transversals for the stated negative traces. It also proves that a tree path is determined by the set of tested zeros. [Selector](Monotone/Selector.lean) checks the collision sum and the finite product bound when a set of blocks is missed by an adaptive path. In that lemma the fiber is selected by the terminal address.
+
+The Lean results do not formalize the complete oracle programs, discovery of all relevant modules, the deletion algorithms, the threshold-degree theorem, or the asymptotic probability and complexity arguments. These remain written proofs.
 
 ## Explicit assumptions at the interfaces
 

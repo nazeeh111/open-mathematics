@@ -12,6 +12,14 @@ from tempfile import NamedTemporaryFile
 BASE = Path(__file__).resolve().parent
 FLAGS = ['lean', '-j1', '-DwarningAsError=true']
 CHANGES = {
+    'private_transversal': (': H ⊆ B :=', ': B ⊆ H :='),
+    'same_zeros': ('t.address x = t.address y', 't.address x ≠ t.address y'),
+    'unseen': ('event.card ≤ ∏', 'event.card < ∏'),
+    'collisions': ('^2 ≤ W.card', '^2 < W.card'),
+    'list_split': ('∃ b, Packing.Heavy', '∀ b, Packing.Heavy'),
+    'nested_groups': ('→ i = j :=', '→ i ≠ j :='),
+    'product_bill': ('≤ 2*t.cherries', '≤ t.cherries'),
+    'charge_count': ('t ≤ (r+1)*k', 't ≤ r*k'),
     'universal': ('→ i ∈ U', '→ i ∉ U'),
     'contract_or_extend': ('s x v ≠ s y v', 's x v = s y v'),
     'prime_count': ('T.card ≤ t.leaves', 'T.card < t.leaves'),

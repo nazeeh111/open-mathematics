@@ -1,4 +1,79 @@
-# Verification and status, 21 December 2026
+# Verification and status, 26 December 2026
+
+[Joining annihilator tests and nowhere-zero vectors over the five-element field](joining.pdf) by Nazeeh Abdul-Hadi · [LaTeX](joining.tex) · [Source and checks](joining-arxiv.zip) · [Lean row argument](joining/Rows.lean) · [Lean bounds](joining/Counts.lean)
+
+## One extra form through rank 22
+
+For any invertible matrix over F₅ of order at most 22, its nowhere-zero witnesses span the whole input space. This is the [second formulation](polar/Witness.lean) of the homogeneous extra-form property. More generally, a list of nonzero forms of rank at most 22 is avoidable if each subspace of dimension r contains at most 2r+1 labels. At length 27 and rank 12 or length 36 and rank 17 the [new theorem](joining.pdf) requires at most 2r labels in every proper subspace. The ordinary [affine matrix result](columns.pdf) reaches dimension 26.
+
+### Reproduction and independent audit
+
+The [source archive](joining-arxiv.zip) includes the [driver](joining/replay.py) and [replay instructions](joining/). The PDF was built by three passes of pdfLaTeX with shell escape disabled from the extracted archive and inspected in rendered form. Separate bounded Codex reviews used pinned inputs and independent implementations. They are internal checks. The finite computations establish the enumerated assertions once the coverage arguments in the manuscript are applied.
+
+* Rank 12 uses a [search on 144,358 plane configurations](joining/planes.cpp). An independent checker extended support orbits, fixed three shift coordinates and omitted the determinant shortcut. Both searches found zero survivors. A separate basis-exchange calculation multiplied by the full list in the original ring and reproduced the [four multiplication rows](joining/products.cpp). The degree-five argument retains the common direction between two six-spaces. Only the degree-four result is used after projecting away that direction. Review corrected the singleton-pivot argument. A paid deletion on a repeated point could otherwise pay for more than one label.
+* Rank 17 uses restrictions of cohomology classes to seven points. Direct multiplication in the truncated polynomial ring agreed with [the three-check calculation](joining/choices.cpp) on 30,928 visits. It is necessary to search for a successful triple. In 48 of the 1,232 visits of type 2223333 there was just one successful choice.
+* Rank 22 uses [7,597 numerical profiles](joining/profiles.py), [37,320 height tests](joining/heights.cpp) and [1,248 checks on six positions](joining/fibres.py). The initial seven direction patterns omitted one projective class of type 2211. The two classes have singleton slope ratios 2 up to inversion, or 4. The revised calculation checks both. A second calculation used all 336 multiplicity assignments and 15,625 linear forms. Review also identified a six-direction obstruction that can arise when merging a triple and a pair. The proof handles it by changing the merger once the slack bound forces a two-dimensional intersection.
+* The [matrix tests](joining/examples.py) check every invertible matrix of order two and all 24 nonzero extra forms at five, the ternary negative control, and eight witness bases per order at 12, 15, 17 and 22. These are regression tests.
+
+### Formal scope
+
+Lean 4.19.0 verified 16 declarations in [Counts.lean](joining/Counts.lean) and [Rows.lean](joining/Rows.lean), with dependencies contained in the standard Lean axioms. These establish arithmetic implications for the projection and rank bounds and the length-nine contradiction from the row and coefficient conditions. The derivation of the conditions, the exhaustive tables, the general geometry and the full assertion at five remain outside Lean.
+
+### Status and contributions
+
+The December 26 checks of [graded injectivity](https://hexagonmath.org/2612.04439), public threads and repositories discussed in the order-26 record below revealed no prior resolution at five or earlier proof of these bounds. No priority or external peer review is claimed.
+
+Nazeeh Abdul-Hadi initiated and directed the project, specified the dimension-15 and rank-11/12 starting point and requested the independent audits and formal verification. OpenAI Codex developed the mathematics, manuscript, code and formal checks.
+
+[Combining columns and nowhere-zero vectors in dimension twenty-six](columns.pdf) by Nazeeh Abdul-Hadi · [LaTeX](columns.tex) · [Source and checks](columns-arxiv.zip) · [Lean substitution proof](columns/Combine.lean) · [Coefficient identities](columns/Lower.lean) · [Bounds](columns/Bounds.lean)
+
+## Affine avoidance through order 26
+
+For all invertible matrices over F₅ of order at most 26, each input and each output position can avoid a prescribed field element. Setting all forbidden elements to zero gives the original assertion. The [paper](columns.pdf) uses the [fixed-order equivalence](pivots/Transfer.lean), [order 25](cubic.pdf) and the [extra-form theorem through rank 21](polar.pdf).
+
+### Reproduction and independent audit
+
+The [archive](columns-arxiv.zip) contains the paper source and [ancillary files](columns/). Three passes of pdfLaTeX with shell escape disabled produced the 29-page PDF from the extracted package. Seven bounded internal reviews used separate Codex sessions with pinned inputs. They covered different parts of the proof. There is no assertion of external peer review.
+
+* The [driver](columns/replay.py) regenerated 22,552 candidate profiles and checked every row of six numerical tables. It rejected 99 altered or truncated outputs. The [matrix tests](columns/matrix.py) covered all 480 invertible matrices of order two with 25 translated offsets each, detected the ternary obstruction and tested 32 matrices of order 26 with both homogeneous and affine exclusions. These tests check the interpretation of the result.
+* The seven-check tests include 505 plane classes and 4,382 three-space classes. Independent multinomial calculations gave the same ranks. The [height search](columns/heights.cpp) covered 63,360 configurations. Review clarified that substitution is injective on polynomials with coefficients in the original field. At ten checks the proof now handles the case of zero relations separately, since two triples can give surplus two before homogenization.
+* The [eleven-unit test](columns/eleven.cpp) checks rank on the original positions. In the row retaining all eleven, the 1,037 spaces passing the polynomial tests all violate the required subset rank. Independent enumeration of the projective supports and a separate implementation of the polynomial and line conditions confirmed the exclusions. At twelve units the individual quadratic ranks depend on the choice of coordinates. The supplied representatives give 1,456 then 1,037 visits after the rank and point tests. A different choice exposed a discrepancy in draft intermediate counts. The [simultaneous test](columns/lines.cpp) rejects all cases at twelve and thirteen units.
+
+### Formal scope
+
+Lean 4.19.0 checked 15 declarations in three files. [Combine.lean](columns/Combine.lean) proves the retraction and injectivity of the indeterminate substitution, its effect on the equations and preservation of forbidden-ideal membership. [Lower.lean](columns/Lower.lean) proves two coefficient identities and [Bounds.lean](columns/Bounds.lean) checks numerical implications. The reported dependencies are contained in the standard three axioms. The projective size calculation has no axiom dependencies. The complete argument over F₅, in particular the geometric reductions and exhaustive calculations here, remains outside Lean.
+
+### Status and contributions
+
+The December 26 literature and repository checks included [Jafari](https://hexagonmath.org/2612.04439), [Wu and Peng](https://doi.org/10.5281/zenodo.25404076), [the public errata discussion](https://github.com/BoundlessResearch/OpenProblems/issues/1151), [the group-ring question](https://github.com/the-omega-institute/trureturing/issues/14273), [MathOverflow](https://mathoverflow.net/questions/311958/a-nowhere-zero-point-in-a-linear-mapping-conjecture), [the aiXiv tracker](https://aixiv.online/problems/alon-jaeger-tarsi-conjecture) and [the formal statement](https://github.com/google-deepmind/formal-conjectures/commit/25a24031ff6bea625311c85585e4a2b77025a098). No verified unrestricted result at five or prior proof through dimension 26 was found. Search cannot certify priority.
+
+Nazeeh Abdul-Hadi initiated and directed the project, specified the dimension-15 starting point and the one-extra-form reduction to ranks 11 and 12, and requested independent audit and formal verification. OpenAI Codex developed the arguments, manuscript, programs and formal proofs.
+
+[Polar forms and one extra linear form in the Alon–Jaeger–Tarsi problem](polar.pdf) by Nazeeh Abdul-Hadi · [LaTeX](polar.tex) · [Source and checks](polar-arxiv.zip) · [Lean branching proof](polar/Branch.lean) · [Lean spanning criterion](polar/Witness.lean) · [Lean bounds](polar/Numbers.lean)
+
+## One extra form through rank 21
+
+For every invertible matrix `A` over F₅ of order at most 21, the vectors `x` for which `x` and `Ax` are nowhere zero span the whole space. Equivalently, for each prescribed nonzero linear form `b` there exists such an `x` with `bx ≠ 0`. The [paper](polar.pdf) proves the stronger list assertion under the bound of `2r+1` labels in every subspace of dimension `r`. Its other two results apply to 25 labels of rank 11 or 34 of rank 16 with at most `2r` in each **proper** subspace. These strengthen [the previous rank bounds](critical.pdf). Without the extra form, the [affine theorem](cubic.pdf) reaches order 25.
+
+### Reproduction and independent audit
+
+The [archive](polar-arxiv.zip) contains the paper source and [replay instructions](polar/). Three passes of pdfLaTeX with shell escape disabled built the 37-page paper from an extraction. The rendered pages were inspected. Eleven bounded internal reviews used fresh Codex sessions with separate pinned inputs. These were project checks, not outside peer review.
+
+* The [four-variable search](polar/four.cpp) made 26,515,737 prefix visits. The five rows agree with a separate calculation by truncated multiplication. The rank bound is six in every row with a zero product.
+* The [plane enumeration](polar/shapes.h) gives 611, 79,224 and 26,760 representatives at lengths 13, 14 and 15. Independent checks used binary-cubic interpolation and orbit counting. The [polar search](polar/plane.cpp) ended with zero deferred cases at lengths 13 and 14 and in both codimensions at length 15. An independent solver covered all shorter representatives and one word in each of the 134 length-15 support orbits in both codimensions. The full length-15 search used the supplied algorithm.
+* The short lengths exposed a real obstruction to a weaker argument. Review corrected an early cutoff that dropped terms with too many zero evaluations for the leading test but few enough for a later test. Even with correct coefficients, the polynomial conditions alone admit spaces on 2 and 698 shapes at lengths 13 and 14. Polarizing at vectors known to lie in the shift space forces relations in the **original** relation space. Each nonzero such relation must have weight at least five. This additional condition eliminates all 700 cases. The [length-14 example](polar/examples.py) computes a forced row of weight three.
+* Two implementations of the [quadrangle search](polar/groups.cpp) agreed on all 38 rows. Of the 119, 2,261 and 9,434 records in the three cases, no compatible triple survived. Review caught and corrected eight transcribed entries in the Python replay table. The [three-check calculation](polar/three.cpp) has 56,992 direct successes and 80 cases with five triples on a line. A second calculation used determinants and direct polynomial multiplication. The [driver](polar/replay.py) builds all four programs and verifies the tables and deferred counts. In testing it rejected 62 altered or incomplete outputs.
+* [Direct tests](polar/examples.py) covered all 480 invertible matrices of order two at five with all 24 nonzero rows, detected a failure at three and found witness bases on eight fixed-seed matrices at each of orders 11, 15, 16 and 21. These examples check the interpretation of the proof.
+
+### Formal scope
+
+Lean 4.19.0 checked 17 declarations in the three files. [Branch.lean](polar/Branch.lean) proves the product rank bound, the estimate on the radical of a symmetric form and the intersection rule for the search. [Witness.lean](polar/Witness.lean) proves the spanning equivalence for the given matrix. [Numbers.lean](polar/Numbers.lean) verifies numerical implications, including the pencil and four-list checks with no axioms. All other printed dependencies are contained in `propext`, `Classical.choice` and `Quot.sound`. There is no unproved problem-specific axiom. The geometry, independent-face cohomology and exhaustive programs remain outside Lean. The [all-dimensional theorem for fields other than five](formal/Sharp/Field.lean) is separate.
+
+### Status and contributions
+
+The December 26 search included [Jafari's graded injectivity paper](https://hexagonmath.org/2612.04439), [Wu and Peng's independent-face argument](https://github.com/zxcipo753/alon-jaeger-tarsi-f7-independent-face-cohomology/blob/3fdc5c9445b754c335da6ae91cc9be8dd455ae05/main.tex), [TCSExam](https://moonshotai.github.io/TCSExam/tasks/alon-jaeger-tarsi/), [MathOverflow](https://mathoverflow.net/questions/311958/a-nowhere-zero-point-in-a-linear-mapping-conjecture), [the public errata thread](https://github.com/BoundlessResearch/OpenProblems/issues/1151), [the formal statement](https://github.com/google-deepmind/formal-conjectures/commit/25a24031ff6bea625311c85585e4a2b77025a098), public proof discussions, papers and repository histories. It found further work on primes at least seven and no verified unrestricted proof at five or prior proof of the three stated improvements. This search cannot establish priority.
+
+Nazeeh Abdul-Hadi initiated and directed the investigation, specified the dimension-15 starting point and the one-extra-form reduction to ranks 11 and 12, and requested independent audit and formal verification. OpenAI Codex developed the mathematical arguments, code, formal checks and manuscript.
 
 [Cubic conditions and nowhere-zero vectors in dimension twenty-five](cubic.pdf) by Nazeeh Abdul-Hadi · [LaTeX](cubic.tex) · [Source and checks](cubic-arxiv.zip) · [Lean certificates](cubic/Verify.lean) · [Derivative equations](cubic/Equations.lean) · [Excess bound](cubic/Excess.lean)
 

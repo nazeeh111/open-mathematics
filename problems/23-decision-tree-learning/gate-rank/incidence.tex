@@ -1,0 +1,819 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage[expansion=false]{microtype}
+\hypersetup{
+ pdftitle={Transversals and the size of monotone decision trees},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Learning increasing functions by membership queries},
+ pdfkeywords={Monotone Boolean functions, transversals, decision trees, chordal bipartite graphs}}
+\setlength{\textwidth}{34pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\cl}[1]{\lceil #1\rceil}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\title[Transversals and tree size]{Transversals and the size of\\monotone decision trees}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 05C65}
+\keywords{Decision tree learning, monotone dualization, chordal bipartite graphs}
+\begin{document}
+\begin{abstract}
+We study when the two families of minimal certificates of an
+increasing Boolean function control the size of an ordinary
+decision tree. For a hypergraph with chordal bipartite incidence
+graph, we construct a tree for its monotone DNF with exactly one
+negative leaf per minimal transversal. With membership queries and
+an unknown $s$-leaf comparison tree, the construction gives an
+exact polynomial-time learner. The cost remains bounded even
+during verification of an incomplete list with exponentially many
+candidate transversals. We also give algorithms parameterized by
+deletions on both sides of the incidence graph. In the opposite
+direction, we analyze the padded hypergraphs in the reduction of
+Kobayashi, Kurita and Wasa. Outside a class of formulas with small
+unsatisfiable subformulas, the transversal predicate for an
+$N$-variable formula requires $2^{N+o(N)}$ leaves for exact
+computation. This can happen with both certificate lists of size
+$2^{o(N)}$, even though the same predicate is nearly constant
+under uniform inputs.
+\end{abstract}
+\maketitle
+
+\section{Two questions about minimal certificates}
+
+Let $X$ be a set of $n$ variables and identify a Boolean input
+with its set of ones. For a hypergraph $P$ on $X$ write
+\[
+       f_P(A)=\ind\{\exists e\in P,\ e\subseteq A\}.
+\]
+A transversal of $P$ meets every edge, and $\Tr(P)$ denotes the
+family of inclusion-minimal transversals. Removing redundant
+supersets gives a clutter, meaning a family of pairwise
+incomparable sets. For a clutter, the minimal positive inputs of
+$f_P$ are the edges of $P$, and the maximal negative inputs are
+the complements of the members of $\Tr(P)$. In particular the
+\emph{negative} certificates are recorded by their zero positions.
+Every increasing Boolean function has this representation. Write
+$L(f)$ for the minimum number of leaves in a binary tree in which
+each internal node queries a single coordinate and leaves output
+bits. We count every occurrence of every leaf.
+
+The elementary bound
+\begin{equation}\label{eq:lower}
+              |P|+|\Tr(P)|\le L(f_P)
+\end{equation}
+follows by assigning each of these extremal inputs to its leaf.
+Two minimal positives at one leaf would put their intersection
+there. Two maximal negatives would put their union there.
+Opposite signs cannot share a leaf. We ask how far one can reverse
+this bound, and whether the reverse inequality can be used by a
+learner that initially knows neither list.
+
+Our first result gives an exact learner under a condition on the
+incidence graph. This graph has the rows $e\in P$ as one part,
+the columns $i\in X$ as the other, and edges given by membership.
+It is chordal bipartite if it has no induced cycle of length at
+least six. Equivalently, the hypergraph is $\beta$-acyclic
+\cite{ops}. The equivalence is useful here because deleting rows
+or columns preserves chordal bipartiteness.
+
+\begin{theorem}\label{th:exact}
+If the incidence graph of $P$ is chordal bipartite, there is a
+tree for $f_P$ with exactly $|\Tr(P)|$ negative leaves and at most
+$n|\Tr(P)|+1$ leaves in total. An exact learner given only $n$,
+an upper bound $s$ on $L(f_P)$ and membership access to $f_P$
+constructs such a tree in $\poly(n,s)$ time.
+\end{theorem}
+
+For the second part we take $P$ to be the unknown clutter of
+minimal positives. The result also applies if an original
+nonminimal DNF has chordal bipartite incidence graph, by deleting
+rows. Either one of the two signed certificate lists may be used
+for this hypothesis by passing to $1-f(1-x)$.
+
+We extend the result to incidence graphs with a small set of
+exceptional vertices. Charge one for querying a column and
+one for treating a row as an exception. For exact output give
+a row $e$ the larger cost $\cl{\log(1+|e|)}$ instead. Throughout,
+logs are binary unless indicated. Constants are treated directly.
+
+\begin{theorem}\label{th:delete}
+In the membership model of Theorem~\ref{th:exact}, let $k$
+be the minimum deletion cost to leave a chordal bipartite graph.
+With unit costs and $0<\eps<1$, there is a deterministic learner
+writing an ordinary tree of uniform error at most $\eps$, with
+at most
+\[
+                 (ns+1)\,2^{3(k+\cl{\log(1/\eps)})}
+\]
+leaves. With the exact costs, a deterministic learner writes an
+exact tree of at most $(ns+1)2^k$ leaves. The respective time
+bounds are $2^{O(k\log(k+2))}\poly(n,s,1/\eps)$ and
+$2^{O(k\log(k+2))}\poly(n,s)$, using the vertex deletion theorem
+of Ajaykrishnan E~S and Mundhra~\cite{em}.
+
+There is also a self-contained search for a sufficient deletion
+set, with time factor $2^{O(k')}$ in place of
+$2^{O(k\log(k+2))}$, where $k'$ is the minimum cost to remove
+a specified pattern on at most seven vertices
+(Definition~\ref{df:pattern}). The same leaf bounds hold with
+$k'$ in place of $k$. All these guarantees hold without the
+deletion set, the lists or the parameters $k,k'$ being supplied.
+\end{theorem}
+
+This is a partial answer to the monotone case of the proper
+learning question of Blanc, Lange, Qiao and Tan
+\cite[Section~4]{problem}. Their goal allows polynomial growth
+of the output tree and success probability $2/3$ with uniform
+error at most $\eps$ in time polynomial in $n,s,1/\eps$.
+The output may be nonmonotone. We allow the cost of reading the
+parameters and computing with their encodings, using rational
+$\eps$. An algorithm for producing or counting minimal transversals
+does not by itself specify an ordinary tree. For instance
+Bergougnoux, Capelli and Kant\'e~\cite{bck} gave an algorithm
+to count minimal transversals of $\beta$-acyclic hypergraphs.
+Here we choose tests so the negative outputs of the tree
+correspond one-to-one to the transversals.
+
+Our second question concerns a possible application of
+the dualization reduction of Kobayashi, Kurita and Wasa
+\cite{kkw}. They construct a hypergraph and a list of minimal
+transversals, complete exactly on unsatisfiable instances. Their
+lower bound for dualization is conditional on the Exponential
+Time Hypothesis. We analyze the specific proposal to use the
+predicate of hitting their padded edges as a monotone target.
+The tree-size and uniform estimates here are unconditional.
+
+\begin{theorem}\label{th:padding}
+Use the balanced blocks and parameters of~\cite[Section~2]{kkw}
+on an $N$-variable formula with nonempty clauses of size at most
+three. Let $F$ accept sets hitting every padded edge. Then
+\[
+                    L(F)\le 2^{N+O(N^{2/3}(\log N)^{1/3})}.
+\]
+If the smallest unsatisfiable subformula has
+$\omega((N/\log N)^{1/3})$ clauses, counting the size as infinity
+for satisfiable formulas, then $L(F)\ge 2^{N-o(N)}$.
+In particular the two bounds hold on explicit unsatisfiable
+instances where the two minimal certificate lists have combined
+size $2^{O(N^{2/3}(\log N)^{1/3})}$. Yet, under independent fair
+input bits, the constant one predictor has error smaller than
+$2^{-N^c}$ for each fixed $c>0$ and all sufficiently large $N$.
+\end{theorem}
+
+The uniform distribution in this last assertion is on the
+vertices of the padded hypergraph. The proof of the size lower
+bound will use a very different distribution, only to count leaves
+in an \emph{exact} tree.
+
+\section{One negative leaf per transversal}\label{sec:tree}
+
+At each stage keep only the inclusion-minimal remaining rows,
+removing duplicates. With no row return zero. With an empty row
+return one. Otherwise seek a pair $e\in P$, $i\in e$ such that
+\begin{equation}\label{eq:lead}
+                   a\cap e\ne\varnothing\ \Longrightarrow\
+                   i\in a\qquad (a\in P).
+\end{equation}
+Test $i$. On zero discard the rows containing $i$, and on one
+remove $i$ from all rows and minimize again. All other coordinates
+remain available.
+
+\begin{lemma}\label{le:find}
+If the incidence graph is chordal bipartite, such a pair exists
+at each nonterminal call.
+\end{lemma}
+\begin{proof}
+In a nontrivial chordal bipartite graph each part contains a weakly
+simplicial vertex~\cite[Proposition~3]{ops}. On the row side this
+means there is a row $e$ such that the neighborhoods of all its
+incident columns are nested. Use a column $i$ with largest such
+neighborhood. It lies in every row meeting $e$.
+Every cofactor graph is obtained by deleting rows and columns,
+including those removed upon minimization. This preserves the
+hypothesis.
+\end{proof}
+
+\begin{lemma}\label{le:hits}
+Whenever the recursion succeeds, the sets of zero replies at
+its negative leaves are precisely the minimal transversals of
+the starting family, each occurring once.
+\end{lemma}
+\begin{proof}
+The recursion evaluates the DNF exactly by substitution. We
+show by induction that a negative leaf has a hitting set of
+zero replies in which every member $j$ has a private edge, one
+met only at $j$. This implies minimality. The empty family
+has the unique minimal transversal $\varnothing$.
+
+In the one branch, hitting every minimal projected row suffices
+to hit every original row. Lift any private edge to an original
+row, possibly restoring $i$. The zero set does not contain $i$,
+so the edge remains private. In the zero branch, the surviving
+rows avoid $i$, so their private edges persist. By
+\eqref{eq:lead} those rows avoid every position of $e$.
+Every later zero has a private surviving row by induction, hence
+no later zero belongs to $e$. This gives $i$ the private edge $e$.
+
+Two different leaves have different sets of zero replies, by the
+test at their first divergence and freshness. Conversely an input
+with zeros precisely at a minimal transversal must reach a negative
+leaf. Its zero replies form a transversal contained in the given
+one, hence equal to it.
+\end{proof}
+
+For a known list the leaf bound follows at once. Each internal
+node has a negative descendant since the DNF there has no empty
+row, and each leaf has at most $n$ ancestors. The number of
+internal nodes is at most $n|\Tr(P)|$. The number of leaves is
+one more, also for a constant.
+
+\subsection{An unknown list can be much harder than the target}
+For a membership oracle maintain a set $K\subseteq P$ of known true
+rows, initially empty. Propose the above recursion on $K$,
+traversing depth first. A positive leaf of $f_K$ is already
+correct for $f_P$. At a negative leaf make the query with ones
+everywhere except the zero positions of that leaf. If the
+answer is zero, monotonicity verifies the entire leaf. Otherwise
+remove ones one at a time whenever doing so preserves value one.
+One pass gives a minimal positive of $f_P$, since a failed
+deletion cannot become possible later. It was missing from $K$,
+because the starting word already had $f_K=0$. Add the row and
+start a new traversal.
+
+A bound on the size of a \emph{full} tree for $f_K$ would be
+the wrong cost to charge for a failed traversal. We use the
+following observation, stated so that it can also be applied
+within a restriction.
+
+\begin{lemma}\label{le:interrupt}
+Suppose $f_K\le f$ on a cube of at most $n$ free variables and
+$f$ has a tree of at most $s$ leaves there. When the recursion
+using~\eqref{eq:lead} is stopped at its first failed negative
+check, the number of successful negative checks is at most $s$.
+The number of visited nodes is at most $2ns+2n+1$. The same
+bounds hold if the traversal completes.
+\end{lemma}
+\begin{proof}
+A negative test point is a maximal negative of $f_K$, by
+Lemma~\ref{le:hits}. If $f$ is also zero there, every strictly
+larger input has value one for both functions. Thus successful
+test points are distinct maximal negatives of $f$ and their
+number is at most $s$ by~\eqref{eq:lower}.
+Every opened internal node belongs either to a completed subtree
+with a verified negative descendant or to the path to the current
+interruption. There are at most $ns+n$ such nodes, and at most
+two children visited per opened internal node. The root accounts
+for the last unit.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:exact}]
+Each $K$ has an induced subgraph of the promised incidence graph.
+Lemmas~\ref{le:find} and~\ref{le:interrupt} give a polynomial
+cost per traversal. There are at most $|P|\le s$ additions.
+On completion every output leaf is verified. The two clutters
+representing the same increasing function coincide, so $K=P$.
+Now apply Lemma~\ref{le:hits} and the leaf bound.
+For $n=0$ a single query suffices.
+\end{proof}
+
+\subsection{Why stopping early matters}
+Take variables $x_i,y_i$ for $1\le i\le m$. The sublist
+$K=\{\{x_i,y_i\}:1\le i\le m\}$ has $2^m$ minimal transversals.
+Let the actual function accept also when two distinct $x_i$ are
+one. All rows in $K$ remain minimal. Test the $x_i$ until a
+second one or exhaustion. In the latter case accept only if
+there is a sole one and its corresponding $y_i$ is one.
+This uses $1+2m+\binom m2$ leaves. The example concerns the
+verification of a candidate and requires no promise of chordality
+for the larger list.
+
+\section{Paying for rows and columns}\label{sec:delete}
+
+For a current list $K$, suppose deleting the columns $B$ and
+rows $R$ leaves a chordal bipartite incidence graph. A deletion
+of a column here erases that column from the matrix. During
+evaluation we will query its actual value. Deletion of a row
+means handling the corresponding conjunction separately.
+
+\subsection{The tree after a deletion set is chosen}
+First test all of $B$. In each resulting cell try the rows of
+$R$ one at a time. Skip a row if any of its positions was already
+answered zero. Otherwise test its unasked positions until the
+first zero or until the row is satisfied. A satisfied row ends
+the computation with one. After all exceptions have failed we
+use Section~\ref{sec:tree} on the remaining DNF, restricted to
+the actual path. Its incidence matrix is an induced submatrix
+of the surviving one. Check negative leaves using the maximum
+completion of the \emph{whole} path. On failure the shrinking
+step takes place on the original cube. The resulting row is new,
+since the failed point satisfies no member of $K$.
+
+The comparison tree on every reached restriction can be obtained
+by pruning, with at most $s$ leaves. The successful negative
+checks inside one final call of Section~\ref{sec:tree} thus
+number at most $s$, even though these points need only be
+maximal negative in the restricted target. A finished call
+uses at most $ns+1$ leaves. On interruption use
+Lemma~\ref{le:interrupt}.
+
+For exact output the number of terminal histories of the first
+two stages is at most
+\begin{equation}\label{eq:direct}
+                 2^{|B|}\prod_{e\in R}(1+|e|),
+\end{equation}
+since each conjunction gives at most that many outcomes as a
+tree, including the successful one. The exact pricing bounds
+this by $2^k$ if the chosen cost is at most $k$.
+
+For approximate output let $a=|R|$, $z=\cl{\log(1/\eps)}$.
+Limit the second stage to $d=3(a+z)$ fresh queries.
+If more are required, label that leaf zero without verification.
+Within the stage predict one for every new test. Each zero
+disposes of a distinct row. Conditional on any first-stage
+assignment, the fresh responses are independent fair bits
+until stopping. Continuing with independent fair coins to $d$,
+the number of zeros $Z$ satisfies $\mathbb E 2^{-Z}=(3/4)^d$.
+Any unresolved cutoff entails $Z\le a$. Hence the total conditional
+mass of all such cutoffs is at most
+\[
+                         2^a(3/4)^d\le\eps.
+\]
+If all remaining bits have already been read, no such cutoff
+is needed. Averaging over the first stage gives the same bound
+globally. All other leaves are correct in the final pass. The
+error is one-sided and this construction has at most $2^{|B|+d}$
+terminal histories before the final calls. This is at most
+$2^{3(k+z)}$ with unit cost budget $k$. These are counts of actual
+histories, whether or not the remaining functions coincide.
+
+\subsection{A search with a bounded obstruction}
+
+\begin{definition}\label{df:pattern}
+In any submatrix take three rows $P,Q,R$ and columns $i,j,c,d$
+satisfying
+\[
+ \begin{gathered}
+       i\in(P\cap Q)\setminus R,\qquad j\in(P\cap R)\setminus Q,\\
+                   c\in Q\setminus P,\qquad d\in R\setminus P .
+ \end{gathered}
+\]
+The positions $c,d$ may coincide. We call this a pattern.
+The parameter $k'$ is the minimum deletion cost to destroy
+all such patterns in the original incidence matrix.
+\end{definition}
+
+All these conditions concern just the indicated matrix entries,
+so deletion cannot create a pattern. In a pattern-free clutter,
+any two columns in a row $P$ have comparable neighborhoods.
+Otherwise take the two rows witnessing incomparability. They
+automatically have positions outside $P$ by the antichain
+property. Thus a column of largest neighborhood in any row gives
+\eqref{eq:lead}. This reasoning applies after every cofactor
+and minimization, even when the matrix just after the original
+deletions was not a clutter.
+
+Find a pattern by direct inspection. To meet it branch on each
+of its at most seven vertices, subtract its cost and recurse.
+For exact output always use the original row lengths. An
+unaffordable vertex is skipped. On a nonconstant problem every
+cost is at least one. Try increasing budgets, starting at zero.
+Each attempted search with budget $a$ takes at most
+$7^{a+1}\poly(n,s)$ time. The unknown value of $k'$ for the
+full clutter is sufficient at every pass with a sublist, by
+restriction of any optimal deletion set.
+
+The search may also stop successfully on any chordal bipartite
+matrix. This shortcut can improve the result, but failure at a
+budget only certifies insufficiency for the pattern criterion.
+For example on seven positions numbered from zero, take the
+positive rows encoded in binary by
+\[
+                         3,\ 5,\ 10,\ 48,\ 80,\ 96 .
+\]
+Deleting column $4$ (mask $16$) leaves a chordal bipartite graph.
+In contrast, a search that branches on the pattern centered at
+row $3$ with neighbors $5,10$ tries only the rows and columns
+of this pattern. After one such deletion the last three rows
+still give an induced six-cycle. In the other direction, two
+deletions suffice, one for each component.
+
+\subsection{Using chordal bipartite vertex deletion}
+
+We distinguish a consequence of a recent graph algorithm from
+the elementary branching just described. Ajaykrishnan E~S and
+Mundhra~\cite[Theorem~1.1]{em} give a
+$k^{O(k)}|G|^{O(1)}$ algorithm for vertex deletion to chordal
+bipartite graphs. A decision procedure suffices to recover a
+deletion set by trying a vertex and asking if the smaller instance
+is feasible at the reduced budget.
+
+Positive integer costs can be simulated here by making as many
+independent copies of a vertex as its cost, giving them identical
+neighborhoods. Replace each original edge by all edges between
+the two sets of copies. An induced cycle of length at least six
+cannot contain two copies of the same vertex. In such a cycle
+they would have the same two neighbors, exhausting a four-cycle.
+Consequently the graph of remaining copies is chordal bipartite
+if and only if the surviving original vertices induce a chordal
+bipartite graph. Partial deletions of a set of copies can be
+restored. The costs above require only polynomial growth of the
+graph. A columns-only variant can mark rows as unavailable by
+using more copies than the budget.
+
+\begin{proof}[Proof of Theorem~\ref{th:delete}]
+The optimum budget for the full clutter suffices on any current
+list for either criterion. In the chordal version apply the cited
+algorithm with increasing budgets, handling budget zero by direct
+recognition. In the pattern version use the bounded search.
+The number of attempts ending at a new global row is at most
+$s$. For a fixed attempt,~\eqref{eq:direct} or the cutoff bound
+counts all occurrences before the final calls, and the bound on
+interrupted verification controls each such call. Internal nodes
+of the first two stages are bounded by the same orders since
+those stages form a binary tree, including the previously
+completed siblings of any interruption. This proves the time,
+leaf and error bounds. Complementing all inputs and the output
+preserves the comparison size and uniform error, so either
+polarity can be used.
+\end{proof}
+
+\subsection{The parameter can be large in both orientations}
+For the threshold at two among $n\ge3$ bits, the least deletion
+cost is $n-2$ for either criterion and either sign, with either
+pricing rule. It suffices to leave two columns. For necessity,
+first consider all pairs as rows and suppose $v\ge3$ columns
+remain. Every cycle of the remaining ordinary graph on those
+columns would yield an induced cycle in the incidence graph,
+by retaining just its edge rows. Such a cycle would also exhibit
+a pattern using three consecutive edges, with the first and last
+edges meeting the middle one at different ends. Thus at most
+$v-1$ of the pairs remain. We must have deleted at least
+$\binom v2-(v-1)\ge v-2$ rows as well as $n-v$ columns.
+For the dual list the rows are all complements of singletons.
+Any three surviving columns with their three corresponding rows
+form an induced six-cycle and a pattern. At least $n-2$ deletions
+are again necessary. The function itself has an $O(n^2)$-leaf
+tree obtained by reading until the second one or exhaustion.
+
+\section{A size obstruction for padded hypergraphs}\label{sec:padded}
+
+The following analysis is of an oracle one might try to use in
+a reduction to learning. It does not question the reduction to
+dualization in~\cite{kkw}. We recall the features of the
+construction used here.
+
+\subsection{The padded rows}
+Let $N\ge32$ and use a formula with nonempty clauses of width
+at most three, with duplicates removed. Following
+\cite[Sections~2.1--2.3]{kkw}, set
+\[
+ \ell=\cl{\log(N+1)},\quad
+ t=\max\{z\in\mathbb Z_{\ge1}:4z^3\ell\le N\},\quad
+ b=t\ell,\quad k=\cl{N/b}.
+\]
+Here $k$ counts blocks, independently of the deletion parameters
+in Section~\ref{sec:delete}. Split the variables into $k$ balanced
+blocks of sizes $b_i$ differing by at most one. Let $W_i$ consist
+of the $m_i=2^{b_i}$ assignments in block $i$, tagged by the
+block. Set $V=\bigcup_i W_i$, with disjoint union. An input to
+$F$ is a subset of $V$. A \emph{selector} chooses exactly one
+vertex in each block. Call its chosen locations marks.
+
+The original rows $E'_j$, $1\le j\le M$, are the $W_i$ and,
+for each clause, the set of block assignments satisfying at
+least one literal in it. Thus $M=O(N^3)$. For each original row
+there is a label map $h_j$ from $V$ to a finite alphabet $Q$.
+The only feature of the maps used in our leaf bounds is
+\begin{equation}\label{eq:collision}
+       |\{j:h_j(v)=h_j(v')\}|\le t-1
+       \qquad (v\ne v'\ \text{in the same }W_i).
+\end{equation}
+This is Lemma~3 of~\cite{kkw}. For each $j$ and $a\in Q^k$
+the padded hypergraph contains
+\[
+        E_{j,a}= E'_j\ \cup\
+        \bigcup_i\{v\in W_i:h_j(v)\ne a_i\}.
+\]
+The proposed oracle accepts a word if its ones hit every
+$E_{j,a}$. A word fails at some padding of $j$ precisely when it
+misses $E'_j$ and its ones in every block use at most one label
+under $h_j$. This gives a direct simulation in time polynomial
+in the size of the map table and the original rows. It also
+shows that on selectors the answer is exactly satisfaction of
+the formula.
+
+We have $t=\Theta((N/\log N)^{1/3})$, $k=\Theta(t^2)$,
+$b_i=\Theta(b)$, and
+\[
+        tb=\Theta(N^{2/3}(\log N)^{1/3}),\qquad
+        M/\min_i m_i=o(1).
+\]
+
+\subsection{A tree upper bound for all instances}
+
+\begin{lemma}\label{le:upper}
+For these maps and arbitrary original rows, the transversal
+predicate has an ordinary tree of size at most
+\[
+                   (|V|+1)^t\prod_i (1+m_i).
+\]
+\end{lemma}
+\begin{proof}
+Search each block in a fixed order until the first one, or until
+the block is exhausted. These searches together have at most
+$\prod_i(1+m_i)$ histories. Call the discovered ones the
+representatives. Now search the remaining positions until finding
+one extra one. If none exists the input is known exactly. Otherwise
+two different vertices in one block have been selected. For
+every $j$ giving them different labels all the paddings of $j$
+have already been hit. There are at most $t-1$ other indices
+by~\eqref{eq:collision}.
+
+For each remaining $j$ take the padding vector given by the
+representative labels in all nonempty blocks and arbitrary labels
+in empty blocks. Those empty blocks were exhausted. If any
+padding of $j$ is missed then this particular padding is missed.
+Test its edge as a disjunction and continue only if it is hit.
+The extra search and each remaining disjunction have at most
+$|V|+1$ leaf occurrences, so multiplication gives the bound
+including every copy of all later searches.
+\end{proof}
+
+In the stated parameters, $\sum_i\log(1+m_i)=N+o(1)$ and
+$t\log(|V|+1)=O(tb)$. This proves the upper estimate in
+Theorem~\ref{th:padding}.
+
+\subsection{A lower bound with adaptive witnesses}
+Write
+\[
+      r_{ij}=\max_{a\in Q}\frac{|\{v\in W_i:h_j(v)=a\}|}{m_i}.
+\]
+Counting ordered pairs, including equal pairs separately,
+gives
+\begin{equation}\label{eq:fibers}
+        \sum_{j=1}^M r_{ij}^2\le t-1+M/m_i.
+\end{equation}
+Indeed, every ordered pair within a largest fiber for a row
+agrees at that row, and a distinct pair can agree at most $t-1$
+times.
+
+Fix $0<\delta<1$. Call a clause row large if
+$\sum_i r_{ij}>\delta k$. By Cauchy--Schwarz and
+\eqref{eq:fibers} the number of large clause rows is at most
+\begin{equation}\label{eq:B}
+     B=\cl{\frac{t-1+M/\min_i m_i}{\delta^2}} .
+\end{equation}
+Assume all these clauses can be satisfied together. Fix the
+marks of the blocks containing their variables according to
+one such assignment, using at most $3B$ blocks. Complete the
+other marks independently and uniformly in their blocks. This
+is a distribution on selectors.
+
+\begin{lemma}\label{le:tail}
+For any exact tree and integer $u\ge1$, the probability of
+missing at least $u$ marks in the free blocks is at most
+\[
+                       M\left(\frac{\mathrm e\delta k}{u}\right)^u .
+\]
+Here missing a mark means that its bit was never tested on
+the path, and $\mathrm e$ denotes the base of natural logarithms.
+\end{lemma}
+\begin{proof}
+At a positive selector all marks must be seen. Otherwise deleting
+one unseen mark leaves an empty block and at most one vertex in
+every other block, which misses a padding of that block row.
+
+For a negative leaf reached by a selector set all untested bits
+to one. This maximum also gives zero, so it misses a padded edge.
+Designate one such witness $(j,a)$ once for the leaf. The row
+$j$ cannot be a block row or a large clause row since the
+selector itself hits each of these original rows. Every untested
+position in $W_i$ must belong to the $a_i$ fiber of $h_j$.
+
+Fix $j$ and a set $S$ of $u$ free blocks. Condition only on
+the marks outside $S$. On the event that the tree misses all
+marks of $S$, it follows exactly the path it would follow with
+those blocks set entirely to zero. Thus there is just one
+candidate leaf, even though the order of tests is adaptive.
+If its designated witness has index $j$, the padding labels on
+that leaf are fixed. All the chosen vertices in $S$ must be in
+their indicated fibers. Independence gives
+\[
+ \Pr[\text{all marks of $S$ missed and witness index }j]
+                   \le\prod_{i\in S}r_{ij}.
+\]
+The same bound holds after averaging over the other marks.
+In particular, one need not union bound over the padding vectors.
+Sum over $S$, and then over the possible witness indices $j$.
+For each such $j$ the sum over $S$ is at most
+$(\sum_i r_{ij})^u/u!\le(\mathrm e\delta k/u)^u$,
+which proves the claim.
+\end{proof}
+
+\begin{corollary}\label{co:cnf}
+Under the simultaneous satisfiability condition above, set
+$u=\cl{2\mathrm e\delta k+\log(2M)}$. Then
+\[
+                    \log L(F)\ge N-1-b(3B+u).
+\]
+\end{corollary}
+\begin{proof}
+With probability at least half fewer than $u$ free marks are
+missed. A leaf reached on this event specifies the locations
+of all observed free marks by its positive replies. The omitted
+or initially fixed blocks account for at most $b(3B+u)$ formula
+variables. Thus any such leaf has probability at most
+$2^{-N+b(3B+u)}$. Counting these leaves proves the assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:padding}]
+It remains to give the asymptotic consequences of
+Corollary~\ref{co:cnf}, the examples and the uniform estimate.
+Let $c_*$ be the smallest number of clauses in an unsatisfiable
+subformula and put $\eta=\min(k,c_*)$. If $c_*=\omega(t)$,
+use $\delta=(t/\eta)^{1/4}$. For sufficiently large $N$,
+this is less than one and $B=O(\sqrt{t\eta})=o(\eta)$.
+The large clauses are therefore simultaneously satisfiable.
+We have $u=o(k)$ and $bk=N+O(b)$, proving the lower bound.
+
+An explicit quantitative alternative takes
+$\delta=(t/k)^{1/3}$. For large $N$,
+$B\le B_0=\cl{2(tk^2)^{1/3}}$ and $u=O((tk^2)^{1/3})$.
+Unless there is an unsatisfiable subformula of at most $B_0$
+clauses this gives
+\[
+                \log L(F)\ge N-O(Nk^{-1/6}).
+\]
+The exceptional condition itself can be tested in $2^{o(N)}$
+time by enumerating subfamilies of up to $B_0$ clauses and
+checking assignments on at most $3B_0$ variables.
+
+For an explicit unsatisfiable family, take
+$y_0,\ldots,y_k$ and two auxiliary bits $d,e$.
+Force $y_0=1$ and $y_k=0$, and use all implications
+$y_{j-1}\Rightarrow y_j$ for $1\le j\le k$.
+Write each implication as two clauses, adjoining $d$ in one
+and $\neg d$ in the other. Write each endpoint as four clauses
+by adjoining all choices of signs of $d,e$. Include each remaining
+variable $v$ in a clause $y_0\vee d\vee v$.
+For each $j$, set $y_i=1$ precisely for $i<j$ and $d=e=0$.
+This violates only the positive-$d$ clause of the $j$th
+implication. Thus every unsatisfiable subformula contains
+at least $k$ particular clauses.
+
+On unsatisfiable inputs the list in
+\cite[Theorem~1]{kkw} is the whole family of minimal
+transversals. The positive certificates of $F$ are precisely
+these transversals. Its negative certificates, encoded by
+\emph{zero} sets, are the inclusion-minimal padded edges,
+since an input is negative just when its zeros contain such
+an edge. The combined size bound follows from the construction
+in~\cite{kkw}.
+
+Finally, every original block or clause row has at least
+$2^{\min_i b_i-1}$ vertices. For a clause, use the assignments
+making any one literal true. Missing any padded edge requires
+missing its original row. Under the uniform measure on $\bits^V$,
+\[
+                 \Pr[F=0]\le M\,2^{-2^{\min_i b_i-1}} .
+\]
+Since $\min_i b_i/\log N$ tends to infinity, this is smaller
+than $2^{-N^c}$ for every fixed $c>0$ eventually. The same
+conclusions with the labels exchanged hold for the dual function
+by complementing the inputs and output.
+\end{proof}
+
+\section{Verification and limitations}
+
+For the incidence algorithm the reference implementation uses
+the bounded pattern search, with a chordal recognition shortcut.
+We checked the shortcut against direct enumeration of induced
+cycles and checked the pattern test by independent row triples.
+On five bits the $7{,}581$ increasing functions in both orientations
+gave $15{,}162$ trials. Of these $2{,}468$ had chordal bipartite
+incidence graph and $1{,}508$ had no pattern. All exact trees
+were evaluated on the full cube. In the chordal cases we also
+checked every negative leaf against the full list of minimal
+transversals.
+
+For the interrupted traversal of Section~\ref{sec:tree}, with
+$m=100$, the candidate had $2^{100}$ possible minimal negative
+certificates. The traversal visited $109$ nodes, verified three
+negative leaves and found a missing positive pair. The true
+function had a comparison tree with $5{,}151$ leaves.
+Another example on eight positions has minimal positive masks
+$251,253,254$. At $\eps=1/2$, the approximate construction
+returned $20$ leaves and missed words $253$ and $255$.
+An exact trial used $16$ leaves. The same test on $1{,}100$
+bits, obtained by adding common requirements of one to all three
+rows, again produced exactly two false negatives in the
+approximate trial. This count needs only the four positive words
+and the minimum of each positive leaf.
+
+For a finite check on padding, take four blocks with three
+positions each and, besides the block rows, two complementary
+nonempty subsets of the first block. Let the first of these be
+the first singleton. Use injective maps except that the first
+and last positions in each block get the same label on one
+extra row, alternating the row across blocks. These maps obey
+\eqref{eq:collision} with $t=2$. The upper construction used
+$1{,}100$ leaves. We compared the direct row simulation,
+explicit padding and tree on all $4{,}096$ words.
+A second tree set aside the last position of each block, tested
+the others in an order depending on past answers, and stopped
+as soon as the two corners agreed. On the $81$ selectors this
+tree missed zero, one, two, three and four marks with counts
+$53,16,8,3,1$ respectively. We verified the subset estimate
+in Lemma~\ref{le:tail} for each nonempty choice of blocks and
+each original row. These small systems test the counting
+argument independently of the asymptotic parameter choices.
+
+\subsection{Relation to earlier one-sided conditions}
+In the terminology of Takenaga, Nakajima and Yajima~\cite{tny}
+and Takenaga and Katougi~\cite{tk}, the conclusion about negative
+leaves witnesses tree-shellability of the dual function. The
+recognition question there concerns an explicit representation.
+There is also an overlap with the oracle learner of
+\cite[Theorem~1.3 and Section~9]{sub}. Under~\eqref{eq:lead}
+any minimal transversal $N$ avoiding $i$ meets $e$ at some $j$.
+Replacing $j$ by $i$ still hits every row, since every row
+containing $j$ meets $e$. This is the one-sided exchange in that
+work. When $e$ is a singleton the requirement is vacuous.
+Chordality persists on restriction, so the earlier pivotal-pair
+criterion also gives polynomial exact learning for the
+zero-deletion case. The direct argument here controls the number
+of negative leaves and the cost of verification with just a
+partial positive list. It also permits a search for exceptional
+rows and columns in that list.
+
+The incidence parameter is not controlled in general by the
+logarithm of the comparison size. The padded transversal example
+explains why small signed lists alone cannot be used to promise
+a small exact tree in a hardness reduction. The hard selectors
+also carry too little uniform mass for that direct application.
+Neither conclusion decides the unrestricted polynomial-time
+learning question.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{em}
+Ajaykrishnan E~S and A.~Mundhra.
+Chordal bipartite vertex deletion is fixed parameter tractable.
+\ax{2612.36408v1}, 2026.
+
+\bibitem{bck}
+B.~Bergougnoux, F.~Capelli and M.~M.~Kant\'e.
+Counting minimal transversals of $\beta$-acyclic hypergraphs.
+\ax{1808.05017}, 2018.
+
+\bibitem{problem}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Open problem: Properly learning decision trees in polynomial time?
+\emph{COLT 2022}, \href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{PMLR \textbf{178}}, 5619--5623.
+
+\bibitem{kkw}
+Y.~Kobayashi, K.~Kurita and K.~Wasa.
+An ETH-based quasipolynomial lower bound for Dualization.
+\ax{2610.11473v2}, 2026.
+
+\bibitem{ops}
+S.~Ordyniak, D.~Paulusma and S.~Szeider.
+Satisfiability of acyclic and almost acyclic CNF formulas.
+\emph{FSTTCS 2010}, LIPIcs \textbf{8}, 84--95.
+\doi{10.4230/LIPIcs.FSTTCS.2010.84}.
+
+\bibitem{tny}
+Y.~Takenaga, K.~Nakajima and S.~Yajima.
+Tree-shellability of Boolean functions.
+\emph{Theoret. Comput. Sci.} \textbf{262} (2001), 633--647.
+\doi{10.1016/S0304-3975(00)00369-8}.
+
+\bibitem{tk}
+Y.~Takenaga and N.~Katougi.
+Tree-shellability of restricted DNFs.
+\emph{IEICE Trans. Inf. Syst.} \textbf{E91-D} (2008), 996--1002.
+\doi{10.1093/ietisy/e91-d.4.996}.
+
+\bibitem{sub}
+N.~Abdul-Hadi.
+Learning monotone decision trees by disjoint substitution and
+variable comparisons.
+\href{https://github.com/nazeeh111/open-mathematics/blob/84c844b4d4a9349fe576383e7245f2746b80c17b/problems/23-decision-tree-learning/hierarchies/substitution.pdf}{Preprint, 2026}.
+
+\end{thebibliography}
+\end{document}

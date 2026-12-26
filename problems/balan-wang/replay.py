@@ -33,7 +33,7 @@ def py(*args):
 
 
 def tests():
-    for group in ('design','decoder'):
+    for group in ('design','decoder','exchange','radius'):
         py('-m','unittest','discover','-s',group)
 
 
@@ -64,7 +64,15 @@ def criteria():
     py('decoder/check_amplify.py','--direct',str(right))
 
 
+def channel():
+    py('exchange/weights.py','19','10','--digits','16')
+    for name in ('criterion','compare','five','midpoint','verify_refined'):
+        py('radius/'+name+'.py')
+
+
 def quick():
+    py('exchange/weights.py','7','4')
+    py('radius/check_channel.py','radius/refined/m5.json')
     py('design/two_extra.py','5','--digits','17')
     a='certificates/frames/m4.json'
     py('design/certify.py',a)
@@ -138,7 +146,7 @@ def lean():
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('suite',nargs='?',default='quick',
-                   choices=['quick','tests','rates','full','paley','independent','amplification','lean','criteria'])
+                   choices=['quick','tests','rates','full','paley','independent','amplification','lean','criteria','channel'])
     p.add_argument('--fast',action='store_true',help='full only, C++17 integer Schur acceleration')
     a=p.parse_args()
     if a.fast and a.suite!='full':
@@ -150,5 +158,5 @@ if __name__=='__main__':
     elif a.suite=='independent':
         py('design/independent.py',*files('frames/*.json'),*files('elliptic/grid-*.json'))
     else:
-        {'quick':quick,'rates':rates,'tests':tests,'amplification':amplification,'lean':lean,'criteria':criteria}[a.suite]()
+        {'quick':quick,'rates':rates,'tests':tests,'amplification':amplification,'lean':lean,'criteria':criteria,'channel':channel}[a.suite]()
     print('Passed',a.suite,flush=True)
