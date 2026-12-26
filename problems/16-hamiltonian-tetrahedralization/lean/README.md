@@ -1,5 +1,23 @@
 # Cone duals and the moment-curve subfamily
 
+## Polygonal facets and retained sections
+
+[Preprint](../polygonal-stars.pdf) · [Mesh certificates and exact replay](../attachments/)
+
+- [RetainedSection.lean](geometry/RetainedSection.lean) uses the real [HamiltonianMesh](geometry/PolytopeGeometry.lean) and extreme vertex set. Its section data specify three on-plane vertices, no others on the plane, the planar slice contained in the triangle, and vertices in both open halfspaces. The mesh must contain the triangle as a face. The module proves that no cell straddles the section. A Radon partition rules out two different owners on one side. The theorems `endpoints` and `no_cycle` prove that the first and last cells are on different sides and that, for at least three cells, these ends cannot be adjacent. No other section is assumed retained.
+- [AttachmentHeights.lean](geometry/AttachmentHeights.lean) verifies the real-coordinate strict crossing inequality and the comparison of two affine functions at consecutive gaps. It assumes the orientation signs of the indicated convex corners. The selection of gaps and the replacement of the cells remain geometric arguments in the paper.
+- [AttachmentIncidence.lean](AttachmentIncidence.lean) starts from the integer homogeneous rows of Example 5.4 and the two-tip example in Section 8. A `Pattern` records presence of cells and selected faces. Every specified wall must have an owner on the inside. At an interior face of a present cell there must be a cell on the other side, and two different cells cannot lie on the same side of a common face. Exterior faces are selected precisely at contacts, treating absent ones as unselected. On a present cell exactly two faces must be selected. Equivalently each triple of its four faces has one or two selections. A nonempty block spending both incidences at every cell on internal faces and returns inside the block cannot coexist with another required return outside. These conditions follow from any legal circuit. The theorems `star_impossible` and `fourMarks_impossible` exclude the single return and the double return in Example 5.4. The theorem `twoTips_impossible` excludes the six-contact prescription on the equal-height input. The interpretation of a geometric filling as this relaxation is on paper.
+
+From this directory with Lean 4.19.0 and the pinned mathlib, run
+
+```sh
+lean -j 1 -s 40000 AttachmentIncidence.lean
+cd geometry
+lake build AttachmentHeights RetainedSection
+```
+
+The direct and downstream checks of the 15 printed declarations use only standard Lean axioms. The exact loss formula, the simultaneous replacements and the full question are outside this formalization.
+
 ## Four-cycle cuts and the choice of an apex
 
 [Preprint](../four-cycle-cuts.pdf) · [Programs, repair certificates and exact example](../quadrangles/)
