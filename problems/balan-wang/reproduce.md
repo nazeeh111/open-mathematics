@@ -16,7 +16,7 @@ The first command tests examples from each family, including the two implementat
 
 | Command after `python3 -B -O` | What is recomputed |
 | --- | --- |
-| `replay.py projections` | Regenerate the Parseval profiles from three integer direction files and check the score and all projected distances with a second implementation. |
+| `replay.py projections` | Regenerate the Parseval profiles from three integer direction files and check the score, projected angles, row deletions and volume ratios with separate implementations. |
 | `replay.py channel` | Optimal harmonic weights at 19 rows, all eleven seven-row maximum norm certificates and both design comparisons, the dimension-five obstruction, an exact ambiguity and both criteria for each of six refined arrays. The Euclidean lower checks in high dimensions take longest. |
 | `replay.py criteria` | All 23 certificates for seven-row distortion, total energy and least squares. Rechecks both bounds on the rounded row-constrained least-squares example. |
 | `replay.py full` | All 11 sign classes, the criteria suite, both asymptotic certificates, analytic examples, all direction and balanced examples, all cyclic brackets, comparisons, the small Paley records through 29 and all five decoder pairs. |
@@ -45,6 +45,8 @@ Use [the geometric profiler](crowding/) to work with the Parseval normalization 
 ```sh
 python3 -B -O crowding/profile_frames.py certificates/frames/m4.json
 python3 -B -O crowding/verify_profile.py crowding/examples/m4.json
+python3 -B -O crowding/distances.py certificates/frames/m4.json --threshold 3/4
+python3 -B -O crowding/verify_distances.py crowding/deletions/m4.json
 ```
 
 ## Individual measurement errors
