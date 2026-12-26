@@ -1,5 +1,22 @@
 # Cone duals and the moment-curve subfamily
 
+## Crossings in a disk
+
+[Preprint](../disk-crossings.pdf) · [Exact computations](../crossings/)
+
+[DiskCrossing.lean](DiskCrossing.lean) proves that a bounded family of intervals with the flagged joining rule misses an integer (`uncovered`). The arithmetic induction `repeatedBound` turns the one-occurrence estimate into a bound for any number of occurrences given the shortening rule. The embedded walks, existence of the switches and verification of these rules in the cover are proved on paper. The metric argument uses a discrete geodesic space with the tree four-point inequality and a depth function specified by two distant points. The results `depthDrop`, `balls` and `orbitStep` give the intersection and displacement inequalities for the next assigned representative, given the source distance bounds and target translations.
+
+[PortGeometry.lean](PortGeometry.lean) uses integer homogeneous rows. It checks the determinants on the ten points, the supporting triples and corner lists, the degree constraints and the signed face and adjacency tests for the displayed cycle with five retained ports. The interpretation as a geometric filling, the topological arguments about the disk, the spanning construction and the complete census of meshes are outside these two modules.
+
+Run from this directory with Lean 4.19.0 and its standard library.
+
+```sh
+lean -j 1 -s 40000 DiskCrossing.lean
+lean -j 1 -s 40000 PortGeometry.lean
+```
+
+The direct checks and a separate import give identical axiom reports for the thirteen printed declarations. No declaration in these reports uses axioms beyond `propext`, `Classical.choice` and `Quot.sound`.
+
 ## Polygonal facets and retained sections
 
 [Preprint](../polygonal-stars.pdf) · [Mesh certificates and exact replay](../attachments/)
