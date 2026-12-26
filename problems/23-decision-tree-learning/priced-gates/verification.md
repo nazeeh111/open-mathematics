@@ -67,16 +67,18 @@ The primary comparisons are [Dahiya and Mahajan, Theorem 6.5](https://arxiv.org/
 
 The 26 December 2026 refresh used primary papers, arXiv title and subject searches, [OpenTCS](https://opentcs.cc/problems/properly-learning-decision-trees-in-polynomial-time/), public proof and repository searches and the [project audit](../gate-rank/literature.md). The indexed [Choosing restrictions](https://hexagonmath.org/2612.08262v1) listing describes the related search by face scores. Its abstract leaves general increasing targets open. Across the 29 advertised branch heads checked during this work, the later changes on main, the two-choice branch and the Legendre branch left the respective decision-tree subtrees unchanged. The other change was this verification branch. I found no proof settling the monotone question or giving this same class bound. This search cannot certify priority or absence.
 
+A concurrent update added [Searching subsets of gate inputs](../gate-rank/subsets.pdf) at [dd3b3b21](https://github.com/nazeeh111/open-mathematics/commit/dd3b3b21bae087eb5fbec45c854301b423ce98ed). It also completes the provisional children before the parent. It uses cherry counts, equal-sized prime extensions and an option to defer data probes with a small vertex cover. [Proposition 7.2](search.pdf#page=21) shows why each bound can apply when the other is superpolynomial. With the two thresholds on a shared group, singleton inputs make the companion price family large and form a clique. With a single private literal per address, the controls cover every interaction, while this paper's class price is zero for every datum. The proofs compare the guarantees, without a lower bound on either learner. The companion's price, fixture, partial-rule, table, control, weight and nested-example replays were checked separately.
+
 ## Review and publication
 
 Five independent internal AI reviews covered the initial price proof, the basic implementation, the class extension, the grouped program and the full manuscript. They led to the additive lower bound at complete nodes, an example with two thresholds on a shared group, stronger failure tests, an exact large-denominator formatter and clarifications to the count argument and the comparison with dominant tests. The revised article includes the full exterior-move argument.
 
-The unbranded source archive contains `search.tex` alone with its bibliography. Two fresh builds from it using TeX Live 2026 produced identical PDFs with no warnings, underfull or overfull boxes. All 23 pages were inspected visually. The PDF has 20 embedded fonts, 84 resolved internal links and 16 external destinations for its 16 cited references.
+The unbranded source archive contains `search.tex` alone with its bibliography. Two fresh builds from it using TeX Live 2026 produced identical PDFs with no warnings, underfull or overfull boxes. All 24 pages were inspected visually. The PDF has 20 embedded fonts, 90 resolved internal links and 17 external destinations for its 17 cited references.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| [search.tex](search.tex) | `54fe15d7290c78760df5840763e8cb5b47aa3a14f882d338df12c6b717df5c34` |
-| [search.tar.gz](search.tar.gz) | `27a5ae574f29718fce56904c785262a506f70beaae3d25c98f9ad81282792cd1` |
-| [search.pdf](search.pdf) | `ca8ab5fc5be91f900d69763c5af390c8791ce99b5bceb3b2a48e52547faf9055` |
+| [search.tex](search.tex) | `64da51c0a5a01c39a9d9e51523d7bfed66f51ecaa6592a55a9109856c9a8314b` |
+| [search.tar.gz](search.tar.gz) | `4b4186c0e76c1e0d1e43442af6601532f5bf695899e6e0bc4f22e8327b819490` |
+| [search.pdf](search.pdf) | `f525580eaf691552189e784bfcfbd3e7b34d73550e4dd9218947c8c8c736a5c0` |
 
 Nazeeh Abdul-Hadi selected the problem and directed the constructive emphasis, verification standards and publication requirements. Codex developed the proof, code, formalization and text. The reviews were internal. This work has not been externally refereed or submitted to arXiv or a journal.

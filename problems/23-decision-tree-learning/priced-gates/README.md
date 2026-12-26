@@ -16,7 +16,7 @@ Assume any hidden formula of increasing gates on disjoint children. Its raw vari
 
 [Theorem 1.2](search.pdf#page=3) gives total time $\operatorname{poly}(n,s,1/\epsilon,A)$, including all copies of the subtrees. In particular, it suffices that at every gate with $m$ classes, all but $O(\log(2ns))$ classes have price at least $\delta\log_2 m$ for a fixed $\delta>0$. A shortest certificate gives a lower bound on the horizon rank after taking the minimum with $h$.
 
-[Section 7](search.pdf#page=19) gives an example with exponentially many addresses in the number of controls. Some addresses ask different questions of the same large group of bits. Most ask about different functions on disjoint blocks. Counting either all subsets of classes or all affordable subsets of individual slots gives a superpolynomial bound on this example. Combining prices with classes gives a polynomial bound. These comparisons concern the sufficient conditions for the learners.
+[Section 7](search.pdf#page=19) gives an example with exponentially many addresses in the number of controls. Some addresses ask different questions of the same large group of bits. Most ask about different functions on disjoint blocks. Counting either all subsets of classes or all affordable subsets of individual slots gives a superpolynomial bound on this example. Combining prices with classes gives a polynomial bound. [Proposition 7.2](search.pdf#page=21) also compares the [companion learner](../gate-rank/subsets.pdf) using sibling leaf pairs and a cover of interacting inputs. Each guarantee can succeed when the other is too large.
 
 ## Run the learner
 
