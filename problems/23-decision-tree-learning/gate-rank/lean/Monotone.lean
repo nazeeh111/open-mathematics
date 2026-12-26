@@ -12,3 +12,7 @@ import Monotone.Moments
 import Monotone.Iteration
 import Monotone.Ten
 import Monotone.Shadow
+import Monotone.Faces
+import Monotone.Placement
+import Monotone.LocalLoss
+import Monotone.Hidden

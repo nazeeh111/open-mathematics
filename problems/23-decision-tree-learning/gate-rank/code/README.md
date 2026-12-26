@@ -13,6 +13,7 @@ Use Python 3.10 or later. The learners use only the standard library. Run comman
 | Call | Use |
 | --- | --- |
 | `adaptive.learn(n, size, epsilon, ask)` | Automatic deterministic trials without structural parameters. [Time and size derivation](../README.md#why-the-combined-entry-point-works). |
+| `faces.learn(n, size, epsilon, ask)` | Randomized polynomial-time trial. Discover coordinates from short minimal positive terms, then bias the collection toward ones on those coordinates. Defaults to one mask and threshold $1/s^2$. May return `None`. See [the sampling theorem and its limitation](../faces.pdf). |
 | `shadow.learn(n, size, ask, count=k)` | Recover the multilinear polynomial by membership queries and optimize over residuals described by up to `k` subsets of monomials. To bound the recovery phase alone, use `shadow.recover(n, ask, limit=M)`. |
 | `residual.learn(n, size, epsilon, ask, tau, count=k)` | Randomized collection by joint query probabilities, deterministic validation. Use `fourier=True` for the entirely deterministic trial. The output guarantee holds on success. The respective hypotheses for finding a tree are in [Theorem 1.1 and Section 2](../restrictions.pdf). |
 | `rank_lifts.automatic(n, size, epsilon, ask)` | Extremal-point algorithm with an unknown leaf excess. At most `size` leaves when the target attains its extremal-point bound. |
@@ -29,6 +30,7 @@ Use Python 3.10 or later. The learners use only the standard library. Run comman
 ## Reproduction and resumption
 
 ```sh
+python3 -B replay.py --only faces discovery guard block subset
 python3 -B replay.py --only shadow shadow_extra joint joint_cycle interaction forgetting
 python3 -B replay.py --only substitution rank_steps splits dominance
 python3 -B replay.py
@@ -73,6 +75,12 @@ print(stats)
 ```
 
 [interaction.py](interaction.py) also implements a comparison that retains the entire set of actual tests. [verify_forgetting.py](verify_forgetting.py) checks each one-level representative on the whole cube and samples fresh words at two levels. These checks distinguish exact identity, an empirical check on 100 variables and the general inductive proof. The optional `seed` of the randomized learner is for reproducible tests. Its success guarantee assumes independent uniform randomness.
+
+## Sampling restricted inputs
+
+The optional `sampler` argument of [faces.learn](faces.py) accepts a `Product` with dyadic coordinate means or a function of a fresh random generator returning `(fixed_mask, ones_mask)`. Each one must be fixed. The other fixed bits are zero. The learner completes all free coordinates uniformly. Choosing a sampler by earlier oracle calls is allowed. Each later draw must be independent conditional on that preprocessing. The arguments `tau` and `count` select the collection threshold and maximum number of masks, respectively. Only the set selection is biased. The final error check still uses the uniform distribution.
+
+[The tests](verify_faces.py) compare direct face enumeration with the product identity, sample without enumerating all inputs in 18 dimensions, and assemble an ordinary tree. [The larger discovery test](evidence/discovery.jsonl) uses a randomly permuted partition of 388 bits. It tests selection of the product law alone. [The guard test](verify_guard.py) enumerates masks and all tree occurrences for three smaller instances. [The local loss test](verify_block.py) checks the rejection of a constant prediction. [The subset test](verify_subset.py) independently optimizes the six-bit and twelve-bit cases using positive prime lists and polynomial coefficients.
 
 ## Scope of experiments
 

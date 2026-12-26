@@ -1,0 +1,1073 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage[expansion=false]{microtype}
+\hypersetup{
+ pdftitle={Choosing restrictions for learning monotone decision trees},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Learning with membership queries under uniform error},
+ pdfkeywords={Decision trees, monotone functions, restrictions, random sampling}}
+\setlength{\textwidth}{34pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\cl}[1]{\lceil #1\rceil}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\ee}{\mathbb E}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\calD}{\mathcal D}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\title[Choosing restrictions for learning decision trees]{Choosing restrictions for learning\\monotone decision trees}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 06E30}
+\keywords{Decision trees, monotonicity, membership queries}
+\begin{document}
+\begin{abstract}
+One way to learn a decision tree is to list possible descriptions
+of the function remaining at a node, then assemble subtrees from
+the list. We give a search that first chooses a distribution on
+faces of the Boolean cube. Each set of coordinates receives a
+score from the probability of having to read the entire set on a
+random face. The scores sum to at most the leaf count, even when
+the learner uses membership queries to choose the distribution.
+
+We give increasing targets with $s$-leaf trees for which a single
+set of score at least $1/s$ per node suffices after choosing the
+distribution from oracle answers. For a polynomial-size catalogue
+chosen independently of the target, inverse-polynomial scores
+require a union of order $\log\log s/\log\log\log s$ sets.
+Below this scale two local optimization procedures can return only
+a constant, even with exact measurements and substantial lookahead.
+We also determine the tradeoff between the score and the number of
+groups reached by one set. These separations concern the choice
+of search states. Polynomial-time learning of unrestricted increasing
+targets remains open.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Consider the disjunction of many conjunctions on disjoint groups
+of bits. After a zero has ruled out a group, a record of one zero
+suffices to rule it out again. A search for small decision trees
+would benefit from finding such records. Yet a uniform random
+completion is unlikely to reveal that all the records matter
+together. This would require every other bit of many long
+conjunctions to be one.
+
+Increasing the probability of a one helps in this example.
+We add a threshold on a different group of coordinates. When
+too many of these other coordinates are one, the answer is
+already positive. Sampling must now accommodate the two competing
+effects. We show that, even if the learner can use arbitrary
+correlations in the random faces, a polynomial list of sampling
+laws chosen before seeing the target can be inadequate. We also
+give an algorithm that chooses just one product law from oracle
+answers and succeeds on the same examples.
+
+The model is the monotone case of the question of Blanc, Lange,
+Qiao and Tan~\cite[Section~4]{problem}. The learner receives $n$,
+a leaf bound $s\ge1$, a rational $0<\eps<1$ and access to a fixed
+increasing function $f\colon\bits^n\to\bits$ by adaptive membership
+queries. The promise is that $f$ has an ordinary decision tree
+with at most $s$ leaves. The goal is to write such a tree, allowing
+polynomial growth in size and uniform error at most $\eps$, with
+probability at least $2/3$ in $\poly(n,s,1/\eps)$ total time.
+Each internal node tests one coordinate. Every copy of a subtree
+counts. The returned function need not be increasing.
+
+\subsection{Search states}
+For a partial assignment $\rho$, let $f_\rho$ overwrite the
+specified coordinates by their prescribed values before evaluating
+$f$. It is a function on the full cube. Write $\dist$ for the
+probability of disagreement on a uniform input. At a node of a
+tree with path $\pi$, the remaining function $f_\pi$ may equal
+or nearly equal $f_\rho$ even when the two assignments are quite
+different. We call $f_\rho$ a representative.
+
+For a Boolean function $g$ let
+\[
+ q_g(S)=\min_{T:\,T=g}\Pr[S\subseteq Q_T(X)],
+\]
+where $Q_T(X)$ is the set of coordinates tested on a uniform
+input $X$. The minimum is over all exact trees with no size
+constraint. Each set can have a different minimizing tree.
+The search in~\cite{forget} uses sets with large $q_f(S)$.
+
+A face fixes some bits to zero or one and leaves the rest free.
+For a law $D$ on faces define
+\begin{equation}\label{eq:score}
+ B_D(S)=\ee_{\rho\sim D}\big[
+  \ind_{\{S\text{ free in }\rho\}}q_{f_\rho}(S)\big].
+\end{equation}
+The target $f$ is understood. The original score is the case of
+the full cube. Given a threshold $\tau$, call $S$ available if
+$B_D(S)\ge\tau$. With several laws we allow all sets available
+under any of them. The table for parameter $k$ consists of the
+two constants and every $f_\sigma$ whose assigned coordinates
+lie in a union of at most $k$ available sets. We call the sets
+\emph{masks}. Their elements may be assigned either bit. The
+random faces used to find masks do not restrict the values used
+in the table.
+
+\begin{theorem}[Learning with random faces]\label{th:upper}
+Fix a law $D$ after any preliminary oracle queries. Let $k\ge1$,
+$0<\tau\le1$ and $L=\min(n,\cl{\log_2(4s/\eps)})$.
+Suppose some exact tree with fresh tests and at most $s$ leaves,
+truncated at depth $L$, admits table entries $g_v$ at its
+internal nodes, with $g_{\rm root}=f$ when the root is internal,
+such that
+\begin{equation}\label{eq:budget}
+ E=\sum_{v\ {\rm internal}}2^{-\operatorname{depth}(v)}
+                    \dist(f_{\pi_v},g_v)\le\eps/4 .
+\end{equation}
+With independent samples from $D$, a learner returns a tree of
+at most $s$ leaves and uniform error at most $\eps$ with
+probability at least $5/6$. If the hypothesis fails the learner
+may report failure. Any returned tree still meets the size and
+error bounds. After preprocessing the total time is
+\[
+                 (2s/\tau)^{O(k)}\poly(n,s,1/\eps,1+T_D),
+\]
+where $T_D$ bounds the time for one draw, including oracle calls.
+This theorem allows arbitrary Boolean targets.
+\end{theorem}
+
+We use a fixed accuracy in the separation below. Binary logarithms
+are denoted by $\log$, and $\ln$ denotes the natural logarithm.
+For quantities depending on $w$ we take $w$ to infinity.
+Fix $0<\eps<1/2$ and choose
+\[
+ \ln 2<\lambda<\min(1,-\ln\eps),\qquad
+ m=\fl{\lambda 2^w},\qquad H=\cl{m\log(w+1)}.
+\]
+Set $n=mw+H$ and $s=2^{2H}$. On $m$ disjoint groups $X_i$ of
+$w$ data bits each and $H$ other positions $U$, use the target
+\begin{equation}\label{eq:target}
+ F=\ind_{\{\sum_{i\in U}x_i\ge\cl{3H/4}\}}
+       \ \lor\ \bigvee_{i=1}^m \bigwedge_{j\in X_i}x_j .
+\end{equation}
+We call the first condition the guard. A permutation hides all positions.
+The function is increasing. Reading the guard bits, then testing
+the conjunctions in sequence if necessary, uses at most
+$2^H(w+1)^m\le s$ leaves.
+
+\begin{theorem}[Choosing the distribution]\label{th:main}
+The following hold for the targets~\eqref{eq:target}.
+\begin{enumerate}
+\item Using only $n,s,\eps$ and membership queries, a randomized
+polynomial-time trial chooses a product law and learns with
+probability at least $2/3$. On its successful discovery event,
+$k=1$ and $\tau=1/s$ suffice for exact representatives.
+\item Fix $C\ge1$. For any catalogue of at most $s^C$ face laws
+fixed independently of the hidden permutation, with probability
+$1-o(1)$ over the permutation the following holds simultaneously
+for all $\tau\ge s^{-C}$. If $k\le c_{\eps,C} w/\log w$, then
+every tree of error at most $\eps$ reaches, with probability at least
+a positive constant, an internal node where both its own remaining function
+and that of the target have distance at least a positive constant
+from every table entry. The constants may depend on $\eps$ and
+the chosen $\lambda$.
+\item Under the same condition, both optimization procedures of
+Section~\ref{sec:collapse} return only the constant one before
+validation. This holds even with exact population losses and
+blocks of up to $c_{\eps,C}m$ tests in depth at each step.
+The uniform error exceeds $\eps$.
+\item For the single full-cube law, $k=O(w/\log w)$ and
+$\tau=1/s$ suffice for exact representatives of the displayed
+comparison tree. Thus the order of the number of masks needed
+at polynomial thresholds is sharp.
+\end{enumerate}
+\end{theorem}
+
+Here and below a sufficient construction of exact representatives
+refers to all internal nodes of a comparison tree, which may then
+be truncated. We have $w=\Theta(\log\log s)$. The lower bound on
+$k$ does not exclude other ways to generate or use states. In
+particular, if given the hidden partition one could simply use the
+displayed comparison tree. The separation distinguishes
+representation and optimization rules on targets for which
+learning itself is possible.
+\subsection{Prior work and scope}
+The learner of Blanc et al.~\cite{blqt} searches for tests at
+restrictions of a target. For monotone targets their learner
+even works from uniform examples. Wang~\cite[Lemma~I.1]{wang}
+shows that a table of approximations to remaining functions is
+enough, and explains how to remove repeated tests by comparing
+the two constant substitutions in a child. His
+Theorem~V.2 gives a lower bound for tables described by a few
+global minimal certificates. It allows arbitrary replacement
+of the previous query positions and answers. We use a related
+method of cutting at a random path prefix and testing on an
+independent input. The sets permitted in our lower bound are
+defined by a different criterion.
+
+The score $q$ and the transition cost used below are
+from~\cite{forget}. That paper separates actual query histories
+from representatives on the same targets, using a constraint on
+whole paths. Here the obstruction persists for the representatives
+themselves. Our new results concern finding them by sampling
+faces, the loss of efficiency when the sampling laws are fixed
+in advance, and the behavior of two optimization rules under
+this constraint. We use the tribes function of Ben-Or and
+Linial~\cite{tribes} as the data part of~\eqref{eq:target}.
+
+\section{Sampling and assembly}\label{sec:learn}
+
+\subsection{The counting budget}
+For a table $g$ on coordinates $S$, let $j(g,S)$ be the least
+fraction of inputs on which an exact tree has to test all of $S$,
+minimizing over the tree. On the empty set this is one. On a
+nonempty set with constant output it is zero. Otherwise minimize
+over first tests the average of the two smaller values. This costs
+$2^{O(|S|)}$ time by storing values for the $3^{|S|}$ subcubes.
+
+\begin{lemma}\label{le:face}
+The score in~\eqref{eq:score} decreases weakly under adding
+coordinates, and
+\[
+              \sum_S B_D(S)\le s,\qquad
+              B_D(S)\le s2^{-|S|}.
+\]
+Sample a face $\rho$, then complete its free positions by
+independent fair bits to get $z$. Use zero if $S$ is not free.
+Otherwise evaluate the $S$-table of $f$ at the exterior given by
+$z$ and return its $j$-value. This is an unbiased estimator.
+\end{lemma}
+\begin{proof}
+Fix a face. A tree restricted to it can be evaluated by
+shortcutting the fixed tests, so the resulting function has a
+tree $T$ of size at most $s$. Suppress repetitions along paths.
+Denote the set of tests on the path of $X$ by $Q_T(X)$. Then
+\[
+ \sum_S q_{f_\rho}(S)
+ \le \ee_X\sum_{S\subseteq Q_T(X)}1
+ =\ee_X2^{|Q_T(X)|}=|T|\le s.
+\]
+Indeed a leaf at depth $d$ accounts for mass $2^{-d}$. The
+probability of testing a set can only fall when the set is enlarged,
+for every exact tree. This remains true after minimizing, inserting
+the indicator of being free and averaging over faces. Summing over
+all subsets of one set gives the second inequality.
+
+If $S$ is free, fixing a particular exterior in any exact tree and
+shortcutting its tests leaves a tree on $S$. Thus the average of
+the table minima is a lower bound on $q_{f_\rho}(S)$. Reading the
+exterior first, then using a minimizing tree on each resulting
+table, attains it. This proves the estimator formula.
+\end{proof}
+
+\subsection{Collecting a table}
+Use
+\[
+                   N=\cl{8(n+4)/\tau^2}
+\]
+independent pairs $(\rho,z)$, conditional on the preprocessing,
+shared across prospective sets. By Hoeffding's
+inequality~\cite{hoeffding}, the estimates for \emph{all} sets
+are within $\tau/4$ with probability at least
+$1-2^{n+1}e^{-(n+4)}>5/6$. This includes sets chosen adaptively
+after seeing estimates for others. Start with the empty set and
+test every one-bit extension of every accepted set, without
+duplication, through size $\fl{\log(s/\tau)}$. Accept estimates
+at least $3\tau/4$. Abort if more than $2s/\tau$ sets are accepted.
+On the simultaneous event every available set is found, since
+all its subsets are also available. Every accepted set has score
+at least $\tau/2$, so there is no abort on this event.
+
+Close the accepted family under subsets. Include every function
+obtained by overwriting bits on a union of at most $k$ of these
+sets, and the two constants. This takes $(2s/\tau)^{O(k)}$
+operations up to polynomial factors in $n,s,1+T_D$. Indeed
+there are at most $s/\tau$ subsets per acceptance and at most
+$(s/\tau)^k$ assignments per union. The caps apply also when
+the estimates fail. For a catalogue one can combine the
+collections, increasing $N$ to include the logarithm of the
+number of batches in the union bound.
+
+\subsection{A product law}
+For parameters $p_i\in[0,1]$ leave bit $i$ free independently
+with probability $2\min(p_i,1-p_i)$, fixing it otherwise to the
+more likely value of a Bernoulli variable of mean $p_i$. In the
+completed word the bits are independent with means $p_i$. Thus
+\begin{equation}\label{eq:product}
+ B_D(S)=\left(\prod_{i\in S}2\min(p_i,1-p_i)\right)
+         \ee_{z\sim p} j(f_{z\text{ off }S},S).
+\end{equation}
+We used independence of the exterior from the event that $S$
+is free. The deterministic prefactor can replace the random
+indicator in the estimator. Each estimate is still an average
+of numbers in $[0,1]$. The laws in the algorithms below have
+dyadic parameters, so each draw needs only a bounded number of
+random bits.
+
+\subsection{From the table to an ordinary tree}
+We recall the argument of~\cite[Section~3]{forget}, since the
+particular objective will matter in the lower bound. Use the two
+constant entries as well as the restrictions in the table.
+Start at entry $f$. A plan at entry $g$ can stop with label $b$
+at cost $\dist(g,b)$. Alternatively it tests a coordinate $i$
+and uses an arbitrary entry $h_b$ on each outcome $b$, paying
+$\dist(g_{i=b},h_b)$ for the transition to that child. Each
+charge is multiplied by $2^{-d}$ where $d$ is the depth of the
+leaf or the lower endpoint of the edge. These are the weights
+even if the plan repeats a test. All distances are on the original
+uniform cube.
+
+\begin{lemma}\label{le:charge}
+For any comparison tree with fresh tests, error $e$, depth at
+most $L$ and at most $s$ leaves, a choice of internal entries as
+in~\eqref{eq:budget} gives a plan of cost at most $e+2E$ within
+both budgets. A minimum-cost plan using empirical distances
+accurate to $\xi$ can be converted to a fresh ordinary tree of
+error at most $e+2E+(4L+2)\xi$, provided the distances used
+in the conversion also have accuracy $\xi$.
+\end{lemma}
+\begin{proof}
+Use the comparison tests and assign a constant equal to the
+output at each leaf. At a node $v$ the two outgoing discrepancies
+between the sections of $g_v$ and those of $f_{\pi_v}$ average to
+$\dist(g_v,f_{\pi_v})$. By the triangle inequality the transition
+costs at that node are bounded by these discrepancies plus the
+errors at the two child entries, with their respective weights.
+Thus internal errors are charged at most twice and leaf errors
+once. If the root is a leaf, charge the error there directly.
+
+Write $\widehat d$ for the estimated distance. The minimum
+$C_{j,a}(g)$ at remaining depth $j$ and leaf budget $a$ is
+obtained by comparing the two stop costs with the values
+\[
+  \frac12\sum_{b=0}^1\min_h
+        \big(\widehat d(g_{i=b},h)+ C_{j-1,a_b}(h)\big)
+\]
+for all tests and positive allocations $a_0+a_1\le a$ when
+$j\ge1$. The empirical optimum is at most $e+2E+(L+1)\xi$.
+Expand a minimizing plan separately at each occurrence, with
+at most $s$ leaves in total by the allocations. In a child of a
+test of $i$, replace every subsequent probe of $i$ by the same
+constant. Try both constants and use the better measured child
+against $g_{i=b}$, independently on each branch. The better
+true error is at most the error before replacing, by averaging
+over the two constants since $g_{i=b}$ ignores $i$. The measured
+choice costs at most $2\xi$ more. This is Wang's two-choice
+step~\cite[Lemma~I.1]{wang}.
+
+Working from the bottom up, the converted child is fresh before
+this replacement. The replacement preserves freshness and only
+removes occurrences. At remaining depth $j$, true loss against
+the current entry is at most the empirical plan cost plus
+$(3j+1)\xi$. At a stop this follows from the terminal estimate.
+At a split, the triangle inequality pays for the child loss
+and the edge discrepancy. An additional $\xi$ for that edge
+and $2\xi$ for the choice of replacement give the induction.
+This proves the assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:upper}]
+Conditional on successful collection, the required comparison
+has $e\le s2^{-L}\le\eps/4$ when $L<n$. Indeed, at most $s$
+distinct nodes are present at the cutoff. When $L=n$ no
+truncation error is needed. Take $\xi=\eps/(32(L+1))$.
+
+One common multiset with parity bias at most $\xi/s^2$ suffices
+for all the distance estimates, including final validation. Each
+disagreement is a disjoint union of at most $s^2$ subcubes by
+pairing leaves. A subcube indicator is a product of literal
+indicators, with sum of absolute Fourier coefficients one, so
+its estimate has error at most the bias. For completeness, the
+construction of Alon et al.~\cite[Construction~3]{aghp} uses
+the coordinates $\ell(ba^j)$, $0\le j<n$, on ordered pairs
+of elements of a field of size $Q$ a power of two larger than
+$ns^2/\xi$. Here $\ell$ is a nonzero binary linear functional.
+For any nonempty parity, averaging in $b$ gives zero unless $a$
+is a root of a fixed nonzero polynomial of degree at most $n-1$.
+Take the least such $Q\ge2$. The field can be constructed by
+testing monic binary polynomials for factors through half their
+degree in time polynomial in $Q$. For $n=0$ one membership
+suffices.
+
+Output the converted tree only if its estimated error plus $\xi$
+is at most $\eps$. This is always sound. On the collection event
+the acceptance test passes by Lemma~\ref{le:charge}, since
+$e+2E+(4L+4)\xi\le7\eps/8$. There are at most $(L+1)s$ entries
+of the recurrence per table function, and all choices at a
+state take polynomial time in the table size and other displayed
+parameters. The empirical distances have denominator the size
+of the multiset. At depth budget $j$ one further factor $2^j$
+suffices for plan costs. These bounds include bit operations,
+with the usual additional polynomial for reading rational
+parameters. They apply to the expanded tree, including paths of
+small probability.
+\end{proof}
+\section{Choosing a law from oracle answers}\label{sec:positive}
+
+Write $p=2^{-w}$, $T=\cl{3H/4}$ and
+$A=\binom{H-1}{T-1}$. For a data mask $S$ let $d=|S|$ and let
+$u$ count the groups it meets. Write $Z$ for the number of ones in $U$. The guard fails with probability
+tending to one, since the fraction of ones converges in probability
+to $1/2$. Thus with the notation of Theorem~\ref{th:main},
+\begin{equation}\label{eq:beta}
+  \beta=\Pr[F=0]=\Pr[Z<T](1-p)^m\longrightarrow
+      b=e^{-\lambda}\in(\eps,1/2).
+\end{equation}
+
+\begin{lemma}[Exact score]\label{le:exact}
+Leave the guard free and use~\eqref{eq:product} with common
+mean $z\in[1/2,1)$ on the data. Then
+\begin{equation}\label{eq:guard}
+ B_D(U\cup S)=
+ [2(1-z)]^d z^{uw-d}(1-z^w)^{m-u}
+                \frac{2A}{2^{H+d}}.
+\end{equation}
+For the full-cube law and $S$ nonempty on the data alone,
+\begin{equation}\label{eq:bare}
+ q_F(S)=\Pr[Z<T]\,2^{1-wu}(1-p)^{m-u}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+To need all the variables of $U\cup S$, the exterior bits of
+each met group must be one and all untouched groups must fail.
+If the first condition fails, a bit in $S$ is irrelevant.
+If the second fails, the table is constant. The probability
+of the two conditions is $z^{uw-d}(1-z^w)^{m-u}$.
+
+On this event the table is the OR of the guard and $u$
+conjunctions on disjoint nonempty sets. We claim that the least
+number of full-depth leaves on $H+d$ bits is $2A$. The coefficient
+of the product of all guard variables in the multilinear polynomial
+of the guard is
+\[
+ \sum_{j=T}^H(-1)^{H-j}\binom Hj
+       =(-1)^{H-T}\binom{H-1}{T-1},
+\]
+by Pascal's identity. The full coefficient of the table has
+the same absolute value, since the complement is the product
+of the complemented guard and the complements of the conjunctions.
+Each positive leaf omitting a bit contributes zero to the full
+coefficient, and a full-depth leaf contributes $1$ or $-1$.
+The same argument for the complemented table gives at least
+$A$ full-depth leaves of each sign. We have removed repeated
+tests before counting.
+
+Read the guard in a fixed order until determined. For a decision
+on the last guard bit the first $H-1$ must contain $T-1$ ones,
+giving $A$ last-bit decisions. If $d=0$ this proves the claim.
+If $d>0$ continue only on a negative guard, reading the groups
+in sequence until one succeeds or all fail. To read every data
+bit, all groups before the last must first fail at their last bit
+and the last group must pass up to its last bit. Exactly two
+data inputs have this property. Hence the whole tree has $2A$
+full-depth leaves. Each has uniform mass $2^{-H-d}$ in the table.
+Using~\eqref{eq:product} gives~\eqref{eq:guard}.
+
+For~\eqref{eq:bare} the exterior must first give a negative
+guard. On the corresponding data event the minimum number of
+full-depth leaves is two by the same coefficient and order
+arguments. Multiplying by $2^{-(uw-d)}(1-p)^{m-u}$ and the
+conditional mass $2^{1-d}$ gives the result.
+\end{proof}
+
+\subsection{Representing the comparison}
+In the tree described after~\eqref{eq:target}, retain all guard
+answers so far. Once a data group fails, retain just one zero in it.
+Retain the previous ones in the current unfinished group. The
+omitted answers have no effect on the full-cube function.
+Thus every internal representative uses at most $m+w$ data bits.
+The assignments are to the actual coordinates. There is no need
+for replacement by a different set of variables in this upper
+bound.
+
+For the full-cube law, the guard mask alone has score at least
+$1/s$ by~\eqref{eq:guard} with $d=0$ and $z=1/2$, for large $w$.
+Partition the met data groups into batches of at most
+$\fl{H/w}$ groups. Each nonempty data mask of one batch has
+score at least $1/s$ by~\eqref{eq:bare}. This uses at most
+$1+\cl{m/\fl{H/w}}=O(w/\log w)$ masks, proving the last part
+of Theorem~\ref{th:main}.
+
+For one mask let $W=2^{\cl{\log w}}$, $z=1-1/W$. In
+\eqref{eq:guard} we have
+\[
+ 2(1-z)\ge 1/w,\quad z^{uw-d}\ge4^{-m},\quad
+ 1-z^w\ge1-e^{-1/2}>1/4 .
+\]
+Here $(1-1/W)^W\ge1/4$ for $W\ge2$ and $w\le W<2w$.
+Also $A=\binom{H-1}{\fl{H/4}}\ge2^{H/2-O(1)}$, using
+$\binom ar\ge(a/r)^r$. It follows for $d\le m+w$ that
+\[
+ -\log B_D(U\cup S)
+ \le (m+w)\log w + 4m+ H/2 +m+w+O(1)
+ \le (3/2+o(1))H.
+\]
+Consequently $B_D\ge1/s$ at all required masks by heredity.
+
+\subsection{Finding which coordinates to favor}
+The learner is not given $w,m,H$ or the partition. For $n\ge1$
+use $32n\cl{\log(12n)}$ independent uniform examples obtained by
+membership queries. On a positive example delete ones greedily
+as long as the answer stays positive. One pass suffices by
+monotonicity. Keep the union $V$ of the resulting supports of size
+at most $\cl{\log(4n)}$ and their maximum size $r$, initialized
+to zero. It is safe in this application to skip an input if all
+its ones lie in $V$ or if restricting its ones to $V$ already
+gives one. Set $W=2^{\cl{\log(\max(2,r))}}$. Use mean $1-1/W$
+on $V$ and $1/2$ elsewhere.
+
+For large $w$ all guard primes are longer than the cutoff, and
+the data terms have length $w$ below the cutoff. No mixed
+support is minimal since~\eqref{eq:target} is a disjunction.
+For each particular data group the probability that it succeeds
+alone, with the guard false, is
+\[
+                  p(1-p)^{m-1}\Pr[Z<T]>\frac1{8m}
+\]
+for all large $w$, by $mp\to\lambda$ and~\eqref{eq:beta}.
+If this group has not yet been recovered, such an example passes
+both skip tests and can shrink only to the desired group.
+A union bound gives probability at least $11/12$ of finding
+every data group. Then $V$ is the data set and $r=w$.
+Fresh randomness in Theorem~\ref{th:upper} gives overall success
+probability at least $(11/12)(5/6)>2/3$. Using the more generous
+threshold $s^{-2}$ works as well. This proves part~1 of
+Theorem~\ref{th:main}. The trial has a polynomial clock on
+every promised input, with the possibility of failure outside
+its success condition.
+
+\section{Laws fixed in advance}\label{sec:fixed}
+
+We first give a bound for any fixed catalogue. It will also give
+a tradeoff for thresholds much smaller than $1/s$. The event of
+success of this bound is over the uniform permutation hiding the
+positions in~\eqref{eq:target}. It depends on the catalogue.
+In particular, the result does not take a union over catalogues
+chosen after seeing the permutation.
+
+\begin{lemma}[Placement]\label{le:place}
+Let $C\ge1$ be fixed. For any catalogue $\calL$ of at most $s^C$
+laws independent of the permutation, with probability $1-o(1)$
+the following holds simultaneously. For every $D\in\calL$
+and every mask $S$ meeting at least $u$ data groups, with
+$1\le u\le m$, one has
+\begin{equation}\label{eq:placement}
+ B_D(S)\le
+ \frac{2^{(2C+4)H}}{\binom{(w-1)u+h}{h}},
+                  \qquad h=\fl{H/4}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+By heredity keep one coordinate from each of $u$ groups and
+no other bits. Specify these choices in the original groups
+before the permutation. There are at most $(w+1)^m\le2^H$
+such specifications over all $u$.
+
+Fix the face and a completed word of the estimator of
+Lemma~\ref{le:face}. They are independent of the permutation.
+For a positive contribution all $K=(w-1)u$ other bits of the
+chosen groups must be one. Also the guard must be false, so
+at least $h$ guard positions are zero. These conditions are only
+necessary. We have ignored the requirement that the selected
+bits be free, and have ignored the other groups.
+For any specified $h$ guard positions, the probability of this
+zero and one pattern is at most $\binom{K+h}{h}^{-1}$.
+Condition on the image set of the $K+h$ positions. If it contains
+exactly $h$ zeros, only one of the equally likely placements
+of the $h$ designated positions works. Otherwise the probability
+is zero.
+
+There are at most $2^H$ choices of guard positions. After
+averaging also over the face and the completion, the expected
+score of the small mask is at most
+$2^H/\binom{K+h}{h}$. Markov's inequality at the right hand
+side of~\eqref{eq:placement}, summed over the at most $2^H$
+specifications and $2^{2CH}$ laws, leaves failure probability
+at most $2^{-2H}$. Extending to supersets proves the result.
+\end{proof}
+
+\begin{corollary}\label{co:small}
+There exists $B_C$ such that on the event of
+Lemma~\ref{le:place} every mask with score at least
+$s^{-C}/2$ under a catalogue law meets fewer than
+$\cl{B_C H/w}$ groups.
+\end{corollary}
+\begin{proof}
+At $u=\cl{B_C H/w}$ we have $K\ge B_CH/2$ for $w\ge2$.
+The denominator in~\eqref{eq:placement} is at least
+$(1+K/h)^h\ge(1+2B_C)^{H/5}$ for large $H$. Choose $B_C$
+with $\log(1+2B_C)>5(4C+5)$.
+\end{proof}
+
+The corollary allows the extra factor of two in the threshold
+for an empirical collection. It applies to any choice from the
+catalogue, including choices based on preceding answers.
+For a randomized catalogue chosen independently of the hidden
+positions, condition on that catalogue and average the bound.
+In particular some permutation defeats such a random choice with
+probability $1-o(1)$.
+\subsection{The cost of reaching more groups}
+In the following estimates the catalogue used in the lower bound
+is allowed to depend on the parameters, with at most $s^C$ laws.
+The positive result uses no hidden information.
+
+\begin{proposition}\label{prop:range}
+There is a constant $R_C$ such that, simultaneously for
+$R_C H/w\le u\le m$ on the event of Lemma~\ref{le:place},
+any mask meeting at least $u$ groups has
+\[
+               -\log B_D(S)=\Omega(H\log(1+uw/H))
+\]
+for every catalogue law $D$, with $-\log 0=+\infty$.
+Conversely, for each $H/w\le u\le m$ there is a common mean
+on \emph{all} coordinates such that the product law gives
+\[
+               -\log B_D(S)=O(H\log(1+uw/H))
+\]
+for every mask using at most $m+w$ data bits in at most $u$
+groups, with any subset of the guard. Here the learner may be
+given $w,m,H$ for specifying the common mean.
+\end{proposition}
+\begin{proof}
+The lower bound follows from~\eqref{eq:placement} since
+$\binom{K+h}{h}\ge(1+K/h)^h$ and $h\ge H/5$.
+Take $R_C$ large enough to absorb $(2C+4)H$.
+For the upper bound write $r=uw/H$ and choose a dyadic
+$\delta$ with $1/(4r)<\delta\le1/(2r)$. Use $z=1-\delta$
+as the common mean. It suffices to include the whole guard
+in the mask. Formula~\eqref{eq:guard} now acquires the extra
+factor $(2\delta)^H$ for the guard being free.
+For $v\le u$ met groups, $d\le m+w$ data bits and large $w$,
+\[
+ (2\delta)^{H+d}\ge (2r)^{-H-d},\quad
+ z^{vw-d}\ge e^{-2\delta uw}\ge e^{-H},\quad
+ 1-z^w\ge 1-e^{-H/(4u)}\ge 1/2 .
+\]
+The last factor of~\eqref{eq:guard} is at least $2^{-H-d}$.
+Using $m+w=O(H)$ gives the claimed bound.
+\end{proof}
+
+In particular, for one mask reaching a fixed positive fraction
+of the groups the scale of negative log score is $H\log w$ for
+the best laws fixed in advance, compared with $O(H)$ for the
+law found from the oracle. For the original uniform law the
+negative log score is of order $mw$ for such masks. Apply~\eqref{eq:bare} to their
+data parts and~\eqref{eq:guard} to the full set, using heredity. These are score estimates. They impose no obligation
+on an arbitrary algorithm to spend time proportional to the
+reciprocal of the score.
+
+\section{What an accurate tree must remember}\label{sec:cut}
+
+Fix $0<c<1/8$ small enough that $be^{4c\lambda}<1/2$, where $b$
+is from~\eqref{eq:beta}. Put $t=\fl{cm}$. For some $\gamma>0$,
+for all large $w$ and \emph{every} restriction $Q$ meeting at
+most $2t$ data groups, we have
+\begin{equation}\label{eq:minor}
+             \Pr[F_Q=0]\le(1-p)^{m-2t}\le1/2-\gamma .
+\end{equation}
+Indeed the other groups are untouched. This bound costs nothing
+for overwriting even all the guard positions.
+
+\begin{lemma}\label{le:cut}
+For every tree $h'$ of uniform error at most $\eps$ there is
+a set of internal nodes, no one above another, of total
+probability at least $(b-\eps)/4$ on which the following holds.
+For the path $\pi$ to any such node, both $h'_\pi$ and $F_\pi$
+are at distance at least a fixed positive constant from both
+constant functions and from every $F_Q$ with $Q$ meeting at most
+$t/2$ groups. The same nodes work for all such $Q$.
+\end{lemma}
+\begin{proof}
+Stop just before asking a bit of the $(t+1)$-st distinct data
+group, or at a leaf if reached earlier. Let $\pi$ be the
+resulting history. With repeated tests use the actual probability
+of the history, and overwrite all its tested bits in subsequent
+evaluations. Conditional on $\pi$ the untested bits are independent
+and fair. Write $a=b-\eps$, and define
+\[
+ \Delta_\pi=\ee\big[\ind_{\{h'=0\}}(1-2F)\mid\pi\big].
+\]
+This measures improvement on predicting one. By~\eqref{eq:beta},
+$\ee\Delta_\pi=\beta-\dist(h',F)\ge 3a/4$ for large $w$.
+Since $\Delta_\pi\le1$, histories with $\Delta_\pi\ge a/2$
+have total probability at least $a/4$.
+
+At such a history the probabilities of both $h'=0$ and $F=0$
+are at least $\Delta_\pi$ conditionally. Also
+\[
+  \Delta_\pi\le\ee[1-2F\mid\pi]+\Pr[h'=1\mid\pi]
+               \le\Pr[h'=1\mid\pi]
+\]
+by~\eqref{eq:minor}, which gives $\Pr[F=1\mid\pi]>1/2$ as well.
+The two remaining functions thus have both labels of probability
+at least $a/2$. We are at an internal node and exactly $t$ data
+groups have been touched.
+
+Fix $Q$ as in the lemma. Select $r=\cl{t/2}$ of the touched
+groups with no pin of $Q$. In each select one already tested bit.
+On a fresh uniform input the two remaining functions ignore each
+of these selected bits. In $F_Q$ the selected groups are intact.
+Let $A_0$ be the event that the guard and every other group fail
+in $F_Q$. If $\Pr[A_0]<a/4$, the zero mass of $F_Q$ is less than
+$a/4$ and both distances are at least $a/4$.
+
+Otherwise, $A_0$ is independent of all the selected groups.
+Call a selected group ready if all its $w-1$ other bits are one.
+With probability at least
+\[
+                   (a/4)r(2p)(1-2p)^{r-1}
+\]
+the event $A_0$ holds and exactly one selected group is ready.
+On this event $F_Q$ equals its selected bit. The event and the
+choice of that bit do not inspect the bit. The other two functions
+ignore it, so each disagrees with probability one half conditionally.
+The resulting lower bound is bounded away from zero since
+$rp\to c\lambda/2>0$. All bounds are uniform in $Q$.
+\end{proof}
+
+By Corollary~\ref{co:small}, $k$ available masks together meet
+at most $k\cl{B_CH/w}$ data groups. This is at most
+$t/2$ if $k\le c_{\eps,C}w/\log w$ for a sufficiently small
+constant $c_{\eps,C}$. Lemma~\ref{le:cut} proves part~2 of
+Theorem~\ref{th:main}.
+
+\section{Two local optimization procedures}\label{sec:collapse}
+
+Suppose the table contains $F$, the two constants and only entries
+of the form $F_Q$ with at most $t$ data groups touched, apart from
+the constants. From every nonzero entry $g$, after any further
+$t$ tests, the probability of a one is still at least $1/2+\gamma$
+by~\eqref{eq:minor}. We call this the majority condition. We use
+depth and leaf \emph{upper} bounds, so stopping is always allowed.
+
+\subsection{Minimizing prediction error for each entry}
+In the assembly procedure of Wang~\cite[Lemma~I.1]{wang}, each
+entry and budget stores a tree of minimum measured loss against
+that entry among candidates formed in the preceding stages and
+the two constant predictions. One stage can use a test and two
+stored child trees from any entries, trying constant replacements
+for repeated tests. Allow more generally a block of tests of
+depth at most $t$ with a previously stored tree at each exit.
+Constant substitutions in an attached tree must be consistent
+for each repeated coordinate in that copy. This preserves a
+function that is constant on the whole cube.
+
+With true losses the stored tree for every nonzero entry always
+computes one. At the zero entry it computes zero. Indeed this
+holds initially. If all previous trees compute constants,
+every candidate is equivalent to a tree of depth at most $t$.
+Each reachable leaf at a nonzero entry has a strict majority
+of ones, and predicting one everywhere is available.
+The claim follows by induction regardless of ties among trees
+computing the same function. It still holds if each comparison
+loss is estimated within strictly less than $\gamma 2^{-t}$.
+Any candidate computing a different function loses at least
+$2\gamma 2^{-t}$ more, by the mass of one reachable leaf.
+This precision can be obtained simultaneously by independent
+examples and a union bound over trees of depth $t$, since the
+logarithm of their number is $O(2^t\log(n+2))$ and $2^t\le s$.
+
+\subsection{Minimizing transition costs}
+Consider also the plan of Lemma~\ref{le:charge}, allowing a block
+of depth at most $t$ per step. Within each block use fresh tests.
+At each exit $\sigma$ the transition from $g$ to the chosen entry
+$h$ costs $\dist(g_\sigma,h)$, weighted by the exit probability
+in the block. Recursion starts afresh at that entry. Repetition
+between blocks is permitted, as in the single-test plan.
+
+\begin{proposition}\label{prop:floor}
+With the majority condition, the minimum true cost from $F$ is
+$\beta$ for every depth and leaf budget. Every minimizing plan
+has label one at every leaf occurrence.
+\end{proposition}
+\begin{proof}
+Set $V(0)=0$ and $V(g)=\Pr[g=0]$ for every other entry.
+Use the same definition for the exit functions $g_\sigma$.
+For a nonzero parent they are nonzero and their $V$-values
+average to $V(g)$. For any $h\ne0$,
+\[
+              \dist(g_\sigma,h)+V(h)\ge V(g_\sigma).
+\]
+For $h=0$ the left hand side is at least $V(g_\sigma)+2\gamma$.
+Stopping with zero at a nonzero entry also pays at least $2\gamma$
+extra. Costs are nonnegative at the zero entry. Induction gives
+the lower bound $V(F)=\beta$, attained by stopping with one.
+All exits have positive weight within their block. Equality
+therefore precludes both a transition to zero and a terminal zero
+from any nonzero entry.
+\end{proof}
+
+In fact the label conclusion holds for nonnegative estimated
+charges whenever a matching constant incurs zero terminal charge
+and estimates against constants differ from their true values
+by less than $\gamma$. At a nonzero parent an edge to zero could
+be replaced by an edge to one with an immediate stop. The latter
+has strictly smaller edge charge, zero terminal charge and no
+larger leaf requirement. The same strict improvement applies at
+a zero-labeled stop of a nonzero entry. This covers empirical
+Hamming loss in the single-test implementation of
+Section~\ref{sec:learn}, since $\xi\to0$. If identical empirical
+profiles are merged, these comparisons are unchanged. Removing
+repeated tests from an all-one plan cannot change its function.
+
+Thus both procedures produce error $\beta>\eps$, or reject on
+validation. This proves part~3 of Theorem~\ref{th:main}, reducing
+$c_{\eps,C}$ further if needed. For estimated collections the
+statements apply on the simultaneous event keeping all accepted
+scores at least $\tau/2$ before downward closure. Corollary
+\ref{co:small} includes this slack. Neither conclusion applies to
+arbitrary algorithms given the table or to unrestricted choices
+of predictors in Wang's lemma.
+
+\begin{corollary}\label{co:budget}
+For every comparison with fresh tests, error $e$ and internal
+representatives drawn from this table, with root entry $F$,
+\[
+                            \beta\le e+2E.
+\]
+In particular, a truncation of any exact $s$-leaf comparator as in
+Theorem~\ref{th:upper} has $E>3\eps/8$ for large $w$.
+\end{corollary}
+\begin{proof}
+The plan in the first part of Lemma~\ref{le:charge} uses single
+tests. Apply Proposition~\ref{prop:floor} and use $e\le\eps/4$
+for the last assertion.
+\end{proof}
+\subsection{Optimizing the parameters of the search}
+For the catalogues of Lemma~\ref{le:place}, consider the quantity
+\[
+                        k\log(2s/\tau)
+\]
+in the time bound of Theorem~\ref{th:upper}. To avoid the majority
+condition, some union must meet more than $t$ groups. If
+$k\ge\log w$, the displayed quantity is already at least
+$2H\log w$. Otherwise some mask meets $u\ge t/k$ groups.
+Here $uw/H=\Omega(w/(\log w)^2)$, so Proposition~\ref{prop:range}
+gives $\log(1/\tau)=\Omega(H\log w)$. Conversely the common mean
+of that proposition with $u=m$ supplies all the representatives
+of Section~\ref{sec:positive} for $k=1$ with this order of
+negative log score. The choice from the oracle reduces the
+displayed parameter to $O(H)$. This comparison is about the
+sufficient running-time expression. It gives no lower bound on
+the work of a different implementation.
+
+\section{An exact example with no score cutoff}\label{sec:example}
+
+One may try to avoid a probability threshold by taking every
+subset of a monomial of the real multilinear polynomial of an
+increasing function. This family, called the shadow in~\cite{forget},
+is sometimes small. We show that even without a leaf budget,
+using just one member per representative can make exact
+computation impossible. This issue is distinct from missing a
+small but positive score.
+
+We encode a set by the integer having ones on its elements, with
+positions numbered from zero. A term means the conjunction on
+the encoded set. Let $g$ on six bits be the disjunction of the
+terms
+\[
+                       23,25,26,28,37,38,43,44,52,56 .
+\]
+Let $G$ be obtained by replacing bit $i$ with the conjunction of
+bits $i$ and $i+6$.
+
+\begin{proposition}\label{prop:finite}
+There is no exact tree for $G$ in which every internal remaining
+function equals $G_\rho$ for a restriction on a member of the
+shadow. Two members suffice, and the unrestricted minimum is
+$119$ leaves.
+\end{proposition}
+\begin{proof}
+We give the small finite calculation and a reduction to its
+six-variable part. For a function $f$ compute the coefficients
+and their downward closure by
+\[
+ c_A=\sum_{B\subseteq A}(-1)^{|A|-|B|}f(1_B),\qquad
+ \calD_f=\{S:\exists A\supseteq S,\ c_A\ne0\}.
+\]
+For $g$ this gives exactly the masks containing neither $15$
+nor $51$ as a subset. For $G$ a mask belongs if and only if the
+set of pairs it touches belongs to $\calD_g$, by substitution of
+the monomials. In particular the lifts of $61$ and $62$ obtained
+by taking both bits in each indicated pair cover all positions.
+
+For an auxiliary stricter rule require the representative mask
+\emph{together with the next test} to be in the shadow. At a
+nonconstant table $u$ on the original cube define $I(u)$ by the
+following loop. Initialize each set to empty.
+\begin{enumerate}
+\item For each $M\in\calD_f$ and $B\subseteq M$ form the table
+$u(x)=f((x\setminus M)\cup B)$, identifying inputs with sets.
+\item Add to $I(u)$ all $i\notin M$ with $M\cup\{i\}\in\calD_f$.
+For the ordinary one-member rule add all $i\notin M$.
+\end{enumerate}
+Compute $P(u)=1$ for constants and otherwise use
+\[
+ P(u)=\min_{\substack{i\in I(u)\\u_{i=0}\ne u_{i=1}}}
+                   \big(P(u_{i=0})+P(u_{i=1})\big),
+                  \qquad \min\varnothing=\infty .
+\]
+This is a finite recursion by the number of relevant variables.
+Omitting tests on irrelevant variables loses nothing since
+either child computes the same function. For the unrestricted
+calculation set $I(u)$ to all positions at every table.
+The loop and recurrence give
+\[
+\begin{array}{c|r|r|r|r|r|r}
+ f &|\calD_f| &\text{all residuals}&
+   \text{represented}&P_{\rm strict}&P_{\rm one}&P_{\rm all}\\ \hline
+ g &57&186&184&\infty&19&19\\
+ G &2233&10550&5440&\infty&\infty&119
+\end{array}
+\]
+The two middle counts of functions include constants.
+For a second way of reproducing the calculation, use lists of
+terms as keys. Drop every term containing a fixed zero, delete
+fixed ones from the remaining terms, and retain the distinct
+inclusion-minimal results. This canonical form gives the same
+recurrence since the minimal positive supports determine an
+increasing function.
+
+Here is why the strict failure for $g$ already implies the
+ordinary failure for $G$. Suppose we have an ordinary one-member
+tree for $G$ and suppress repeated tests. Simulate it, answering
+the first question in each pair by one and the second by the
+logical input bit. This is a tree for $g$, since unfinished
+pairs can be completed consistently with either logical value.
+If a logical query is irrelevant, keep one of its children and
+treat that query as fixed in the simulation.
+
+Just before a relevant logical query $i$, the physical remaining
+function ignores the first bit of pair $i$ and depends on the
+second. Indeed setting both copies of each pair equal, before
+overwriting the previous answers, gives the logical remaining
+function. Thus every physical representative pins a bit of pair
+$i$, since otherwise it would be symmetric in that pair.
+It cannot pin the second bit. On the diagonal the representative
+pins a logical bit to zero if it fixes either copy to zero,
+and to one if it fixes both to one. A lone one leaves a free bit.
+So the logical representative together with the next test $i$ is
+supported on the pairs touched by the physical mask. This gives
+a strict tree for $g$, a contradiction.
+\end{proof}
+
+\section{Checks and limitations}
+
+On the OR of five disjoint pairs of bits, use the uniform score
+with threshold $1/8$. Formula~\eqref{eq:bare} without the guard
+leaves exactly the 16 sets meeting at most one group. There are
+18 table functions including constants. After one more test a
+nonzero entry still has at least $592$ positive inputs among
+$1024$, because at least three pairs are intact. The exact
+minimum cost at the root is $243/1024$. The minimizing procedure
+returns one before validation and rejects at tolerance $1/8$.
+The unrestricted minimum exact size is $63$ by the same
+two-cofactor recurrence as in Section~\ref{sec:example}.
+
+As a check on the opposite behavior, use the OR of two disjoint
+conjunctions of length three. With mean $3/4$ and a collection
+test accepting at $3/128$, the exact table scores retain 22 masks.
+A minimizing plan of cost $7/256$ in the single-test search
+produces an exact 13-leaf tree after conversion. The cost can
+therefore overestimate actual prediction error. The argument
+in Section~\ref{sec:collapse} needs the label conclusion to
+establish failure of the predictor itself.
+
+The lower bound concerns the specified collections and uses
+of representatives. In fact, on the family~\eqref{eq:target}
+all data records of at most $m+w$ bits can be covered by
+enumerating all subsets of the whole input of this size or less.
+There are $2^{O(m\log w)}$ such subsets. The guard can be handled
+separately by the original score. This gives another polynomial
+search outside the limited construction. What remains open for
+general monotone targets is how to find a polynomial-size table
+with enough useful representatives in polynomial time, or to
+learn without such a table.
+
+\subsection{Choosing a distribution without a time bound}
+The following observation separates the question of finding
+faces from the question of whether they exist.
+
+\begin{proposition}
+For any finite nonempty family $\mathcal A$ of masks of size at
+most $d$ with $q_f(S)>0$ for each $S\in\mathcal A$, there exists
+a law $D$ supported on at most $|\mathcal A|$ faces such that
+\[
+              B_D(S)\ge 2^{-d}/|\mathcal A|
+                 \qquad(S\in\mathcal A).
+\]
+Conversely, if $B_D(S)\ge\tau>0$ for some law $D$, then
+$q_f(S)>0$ and $|S|\le\log(s/\tau)$.
+\end{proposition}
+\begin{proof}
+For each $S$ choose an exterior whose $S$-table has positive
+$j$. Such an exterior exists by Lemma~\ref{le:face} for the
+full cube. Take the face with exactly $S$ free and this fixed
+exterior. Its contribution to the score at $S$ is at least
+$2^{-|S|}$, since a tree testing all bits on some input has at
+least one such input in a table of size $2^{|S|}$. Average the
+chosen faces with equal weights. Conversely, a positive score
+requires some exterior with positive $j$. The uniform exterior
+law assigns this exterior positive mass. The width bound is
+Lemma~\ref{le:face}.
+\end{proof}
+
+Thus for a single comparison tree, a fixed number of masks per
+internal node, and polynomially many nodes, logarithmic width
+and positive $q_f$ would suffice for the existence of a law with
+polynomially bounded reciprocal score. This statement supplies
+neither the masks nor their witnessing exteriors. In particular,
+the placement bound of Section~\ref{sec:fixed} relies essentially
+on the order of the quantifiers.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{forget}
+N.~Abdul-Hadi. Forgetting tests in monotone decision tree learning.
+\href{https://github.com/nazeeh111/open-mathematics/blob/23adc533153865c2ae5d2faf4be4be32f7b9ae70/problems/23-decision-tree-learning/gate-rank/restrictions.pdf}{Preprint, 2026}.
+
+\bibitem{aghp}
+N.~Alon, O.~Goldreich, J.~H{\aa}stad and R.~Peralta.
+Simple constructions of almost $k$-wise independent random variables.
+\emph{Random Structures Algorithms} \textbf{3} (1992), 289--304.
+\doi{10.1002/rsa.3240030308}.
+
+\bibitem{tribes}
+M.~Ben-Or and N.~Linial.
+Collective coin flipping, robust voting schemes and minima of
+Banzhaf values. \emph{FOCS 1985}, 408--416.
+\doi{10.1109/SFCS.1985.15}.
+
+\bibitem{blqt}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Properly learning decision trees in almost polynomial time.
+\emph{FOCS 2021}, 920--929.
+\ax{2109.00637}.
+
+\bibitem{problem}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Open problem: Properly learning decision trees in polynomial time?
+\emph{COLT 2022}, \href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{PMLR \textbf{178}}, 5619--5623.
+
+\bibitem{hoeffding}
+W.~Hoeffding. Probability inequalities for sums of bounded random
+variables. \emph{J. Amer. Statist. Assoc.} \textbf{58} (1963), 13--30.
+\doi{10.1080/01621459.1963.10500830}.
+
+\bibitem{wang}
+M.~Wang.
+\emph{The cost of returning a decision tree under the uniform distribution}.
+\href{https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf}{Preprint, revision of 15 December 2026}.
+
+\end{thebibliography}
+\end{document}

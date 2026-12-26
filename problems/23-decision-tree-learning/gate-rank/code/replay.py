@@ -53,6 +53,11 @@ RUNS = {
     'shadow_extra': 'verify_shadow.py --extra',
     'shadow': 'verify_shadow.py',
     'forgetting': 'verify_forgetting.py',
+    'faces': 'verify_faces.py',
+    'discovery': 'verify_faces.py --guard',
+    'block': 'verify_block.py',
+    'subset': 'verify_subset.py',
+    'guard': 'verify_guard.py',
 }
 
 

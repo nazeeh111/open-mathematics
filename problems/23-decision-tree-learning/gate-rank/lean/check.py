@@ -35,6 +35,12 @@ CHANGES = {
     'translate': ('(V \\ S)', '(S \\ V)'),
     'transfer_budget': ('u (14*t)', 'u (13*t)'),
     'walsh_certificate': ('1 = 500', '1 = 501'),
+    'face_pool': ('pool.card * a ≤', 'pool.card * a <'),
+    'face_width': ('2^S.card *', '3^S.card *'),
+    'edge_minimum': ('Reset.allTrue p', '¬Reset.allTrue p'),
+    'edge_gap': ('+ 2 * Reset.penalty', '+ Reset.penalty'),
+    'catalogue': ('B.card ≤', 'B.card <'),
+    'ignored_probe': ('≤ 2 * ∑', '≤ 1 * ∑'),
     'adaptation': ('≤ 2^d * total', '≤ 1^d * total'),
 }
 

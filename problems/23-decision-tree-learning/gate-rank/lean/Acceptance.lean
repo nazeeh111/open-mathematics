@@ -202,6 +202,48 @@ theorem walsh_certificate :
     Ten.energy 3 = 40 ∧ Ten.energy 4 = 0 ∧ Ten.energy 5 = 4 :=
   Ten.spectrum
 
+section
+variable [Fintype I] [DecidableEq I] [Fintype J]
+
+theorem face_pool (t : CubeTree.Tree I) (f : Reset.Rule I) (ok : ∀ x, t.eval x = f x)
+    (w : J → ℕ) (z : J → Faces.Face I) (pool : Finset (Finset I)) (a : ℕ)
+    (large : ∀ S ∈ pool, a ≤ Faces.batch f w z S) :
+    pool.card * a ≤ (∑ j, w j) * (t.leaves * Fintype.card (I → Bool)) :=
+  Faces.cutoff t f ok w z pool a large
+
+theorem face_width (t : CubeTree.Tree I) (f : Reset.Rule I) (ok : ∀ x, t.eval x = f x)
+    (w : J → ℕ) (z : J → Faces.Face I) (S : Finset I) :
+    2^S.card * Faces.batch f w z S ≤
+        (∑ j, w j) * (t.leaves * Fintype.card (I → Bool)) :=
+  Faces.width t f ok w z S
+
+theorem edge_minimum {d : ℕ} (p : Reset.Plan I d) (f : Reset.Rule I)
+    (ok : Reset.permitted p) (bias : Reset.positive f)
+    (best : Reset.charge p f ≤ Reset.charge (.stop (d:=d) true) f) :
+    Reset.allTrue p := Reset.optimum p f ok bias best
+
+theorem edge_gap {d : ℕ} (p : Reset.Plan I d) (f : Reset.Rule I)
+    (ok : Reset.permitted p) (bias : Reset.positive f) (labels : Reset.named p f) :
+    2^d * Reset.dist f (fun _ => true) ≤ Reset.risk p f + 2 * Reset.penalty p f f :=
+  Reset.comparison_gap p f ok bias labels
+
+variable [DecidableEq J]
+
+theorem catalogue {C Z : Type} [Fintype C] [Fintype Z] (center : C → Z → I → Bool)
+    (e : C → J ↪ I) (B : Finset J) (bad : Finset (Equiv.Perm I)) (t : ℕ)
+    (detected : ∀ p ∈ bad, t ≤
+        ∑ c, ∑ u, if p ∈ Placement.hits (center c u) (e c) B then 1 else 0) :
+    bad.card * t * Nat.choose (Fintype.card J) B.card ≤
+      Fintype.card C * (Fintype.card Z * Fintype.card (Equiv.Perm I)) :=
+  Placement.catalogue center e B bad t detected
+
+omit [Fintype I] [DecidableEq I] in
+theorem ignored_probe (h rest : I → Bool) (armed : I → Finset J) (pool event : Finset I)
+    (inside : event ⊆ pool) (ok : ∀ x ∈ event, rest x = false ∧ ∃ j, armed x = {j}) :
+    event.card * Fintype.card (J → Bool) ≤ 2 * ∑ x ∈ pool, Hidden.misses h rest armed x :=
+  Hidden.fresh_bit h rest armed pool event inside ok
+
+end
 end Acceptance
 
 #print axioms CubeTree.Grid.missing
@@ -218,3 +260,7 @@ end Acceptance
 #print axioms CubeTree.Iteration.double
 #print axioms CubeTree.Ten.spectrum
 #print axioms CubeTree.Shadow.two_orientations
+#print axioms CubeTree.Faces.width
+#print axioms CubeTree.Placement.catalogue
+#print axioms CubeTree.Reset.optimum
+#print axioms CubeTree.Hidden.fresh_bit

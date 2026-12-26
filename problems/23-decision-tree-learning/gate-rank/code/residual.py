@@ -75,6 +75,11 @@ def collect(n, size, tau, ask, *, fourier=False, seed=None, stats=None):
         else:
             rng = SystemRandom() if seed is None else Random(seed)
             words = tuple(rng.getrandbits(n) for _ in range(count))
+    return explore(n, size, tau, lambda m: weight(m, words, ask, fourier), len(words), stats)
+
+
+def explore(n, size, tau, score, batch, stats=None):
+    """Downward search with both width and number of acceptances capped."""
     full = (1 << n)-1
     cap = int(2*size/tau)
     depth = min(n, int(size/tau).bit_length()-1)
@@ -90,7 +95,7 @@ def collect(n, size, tau, ask, *, fourier=False, seed=None, stats=None):
             if m in tested:
                 continue
             tested.add(m)
-            if weight(m, words, ask, fourier) >= 3*tau/4:
+            if score(m) >= 3*tau/4:
                 accepted.add(m)
                 if len(accepted) > cap:
                     return None
@@ -98,7 +103,7 @@ def collect(n, size, tau, ask, *, fourier=False, seed=None, stats=None):
     # Sampling may make a retained set have a submask below the cutoff.
     pool = frozenset(q for m in accepted for q in subsets(m))
     if stats is not None:
-        stats.update(batch=len(words), tests=len(tested), kept=len(accepted),
+        stats.update(batch=batch, tests=len(tested), kept=len(accepted),
                      closure=len(pool), mask_depth=depth)
     return pool
 
@@ -239,6 +244,11 @@ def learn(n, size, epsilon, ask, tau, count=1, *, fourier=False, seed=None, stat
     demand(n >= 0 and size >= 1 and 0 < eps < 1 and count >= 1, 'invalid parameters')
     query = cache(ask)
     pool = collect(n, size, tau, query, fourier=fourier, seed=seed, stats=stats)
+    return finish(n, size, eps, query, pool, count, stats)
+
+
+def finish(n, size, eps, query, pool, count, stats=None):
+    """Assemble on the original cube and require a deterministic error check."""
     if pool is None:
         return None
     masks = unions(pool, count)
