@@ -156,9 +156,9 @@ theorem one_side (s : Section A F L b) {r : Fin n} (hr : F ⊆ t r) (i : Fin n) 
 /-- At most one tetrahedron on a given side can contain the entire
 triangle. A Radon partition of five vertices would otherwise give
 an improper intersection. -/
-theorem owner_unique (s : Section A F L b) {i j : Fin n}
-    (mi : F ⊆ t i) (mj : F ⊆ t j) (li : Below L b (t i)) (lj : Below L b (t j)) :
-    i = j := by
+theorem owner_unique_at (size : F.card = 3) (on : ∀ v ∈ F, L v = b)
+    {i j : Fin n} (mi : F ⊆ t i) (mj : F ⊆ t j)
+    (lt : ∀ x ∈ t i ∪ t j, x ∉ (F : Set Space) → L x < b) : i = j := by
   by_contra ne
   have eq : t i ∩ t j = F := by
     have proper : (t i ∩ t j) ⊂ t i := by
@@ -170,11 +170,11 @@ theorem owner_unique (s : Section A F L b) {i j : Fin n}
     have lt := Finset.card_lt_card proper
     rw [(h.tetra i).1] at lt
     exact (Finset.eq_of_subset_of_card_le (Finset.subset_inter mi mj)
-      (by rw [s.size]; omega)).symm
+      (by rw [size]; omega)).symm
   let T := t i ∪ t j
   have five : T.card = 5 := by
     have := Finset.card_union_add_card_inter (t i) (t j)
-    rw [eq, (h.tetra i).1, (h.tetra j).1, s.size] at this
+    rw [eq, (h.tetra i).1, (h.tetra j).1, size] at this
     unfold T
     omega
   let f : ↥T → Space := fun x => x
@@ -203,7 +203,7 @@ theorem owner_unique (s : Section A F L b) {i j : Fin n}
     obtain ⟨v,hv,nv⟩ := Set.not_subset.mp right
     have only {k : Fin n} (sub : F ⊆ t k) {x y : Space}
         (hx : x ∈ t k) (hy : y ∈ t k) (nx : x ∉ F) (ny : y ∉ F) : x = y := by
-      obtain ⟨_,_,e⟩ := single_tip (h.tetra k).1 s.size sub
+      obtain ⟨_,_,e⟩ := single_tip (h.tetra k).1 size sub
       rw [e] at hx hy
       exact ((Finset.mem_insert.mp hx).resolve_right nx).trans
         ((Finset.mem_insert.mp hy).resolve_right ny).symm
@@ -238,14 +238,19 @@ theorem owner_unique (s : Section A F L b) {i j : Fin n}
       exact ⟨convexHull_mono a hU,convexHull_mono d hV⟩
     · obtain ⟨a,d⟩ := restrictU mj mi (Finset.union_comm _ _) w
       exact ⟨convexHull_mono d hV,convexHull_mono a hU⟩
-  have lt (x : Space) (hx : x ∈ T) (nf : x ∉ (F : Set Space)) : L x < b := by
-    rcases Finset.mem_union.mp hx with a | a
-    · exact lt_of_le_of_ne (li _ a) (fun e => nf (s.off _ ((h.tetra i).2.1 a) e))
-    · exact lt_of_le_of_ne (lj _ a) (fun e => nf (s.off _ ((h.tetra j).2.1 a) e))
-  have a := exposed_restrict (D := U) L b s.on (fun x hx => lt x (us hx)) hU inf
-  have d := exposed_restrict (D := V) L b s.on (fun x hx => lt x (vs hx)) hV inf
+  have a := exposed_restrict (D := U) L b on (fun x hx => lt x (us hx)) hU inf
+  have d := exposed_restrict (D := V) L b on (fun x hx => lt x (vs hx)) hV inf
   exact Set.disjoint_left.mp (separate h i (fun _ hx => mi hx.2)
     (fun _ hx => mi hx.2) (dis.mono Set.inter_subset_left Set.inter_subset_left)) a d
+
+theorem owner_unique (s : Section A F L b) {i j : Fin n}
+    (mi : F ⊆ t i) (mj : F ⊆ t j) (li : Below L b (t i)) (lj : Below L b (t j)) :
+    i = j := by
+  apply owner_unique_at h s.size s.on mi mj
+  intro x hx nf
+  rcases Finset.mem_union.mp hx with a | a
+  · exact lt_of_le_of_ne (li _ a) (fun e => nf (s.off _ ((h.tetra i).2.1 a) e))
+  · exact lt_of_le_of_ne (lj _ a) (fun e => nf (s.off _ ((h.tetra j).2.1 a) e))
 
 theorem crossing_owners (s : Section A F L b) {r : Fin n} (hr : F ⊆ t r)
     {i j : Fin n} (adj : (t i ∩ t j).card = 3)
@@ -338,6 +343,7 @@ theorem no_cycle (v : IsVertexSet A) (s : Section A F L b)
 #print axioms separate
 #print axioms no_straddle
 #print axioms one_side
+#print axioms owner_unique_at
 #print axioms owner_unique
 #print axioms crossing_owners
 #print axioms unique_crossing

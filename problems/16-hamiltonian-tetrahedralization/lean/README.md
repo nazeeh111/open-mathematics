@@ -1,5 +1,24 @@
 # Cone duals and the moment-curve subfamily
 
+## Two triangles forming a cut
+
+[Preprint](../fan-trees.pdf) · [Examples and checks](../fans/)
+
+[HingedSection.lean](geometry/HingedSection.lean) uses the real [HamiltonianMesh](geometry/PolytopeGeometry.lean) predicate. For a vertex at the origin, a `Wing` records a triangle cut from the hull by the intersection of a plane with a closed halfspace. The two triangles use forms $L,R$ in opposite orders. Their planes can meet other parts of the mesh. The assumptions include the full half-plane cuts and a point of each triangle strictly on the appropriate side of the other plane. Noncollinear radial spokes give such a description in the paper.
+
+- `keep_corner` uses barycentric coordinates and the intersection equality for cells. A point in a convex combination with a positive contribution from a corner cannot lie in a face missing that corner.
+- `inside_of_point` shows that a cell meeting the open sector lies in its closure. `across` shows that a change of side must use a triangle of the cut. `same_side` proves that a path using both triangles has its endpoints on the same side.
+- `third_impossible` rules out a third owner of a triangular face. A `Sector` has two designated faces with all remaining faces on supporting planes. At an internal visit `forced` proves that a designated face must be used. The theorem `PolytopeGeometry.HingedSection.endpoints` combines the forced steps and the cut result for two such retained cells.
+
+[RetainedSection.lean](geometry/RetainedSection.lean) now proves `owner_unique_at` directly for two owners strictly on the same side of a plane. The previous full-section lemma follows with its original statement. From this directory, with Lean 4.19.0 and the pinned mathlib, run
+
+```sh
+cd geometry
+lake build RetainedSection HingedSection
+```
+
+Direct compilation and a separate import reported only the standard Lean axioms for all 19 printed declarations of these two files. The formal proofs take the actual plane and mesh data as hypotheses. The projection establishing those data, the collinear case of the two-triangle argument, the local replacement orders, the global loss counts and the rational realizations are written proofs.
+
 ## Crossings in a disk
 
 [Preprint](../disk-crossings.pdf) · [Exact computations](../crossings/)

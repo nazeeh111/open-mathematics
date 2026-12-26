@@ -1,0 +1,1107 @@
+\documentclass{amsart}
+\usepackage{amsmath,amssymb,booktabs,microtype,tikz}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\loss}{\operatorname{loss}}
+\newcommand{\conv}{\operatorname{conv}}
+\raggedbottom
+\title[Joining cycles in tetrahedralizations]{Joining cycles and retaining tetrahedra in
+Hamiltonian tetrahedralizations of convex three-polytopes}
+\author{Nazeeh Abdul-Hadi}
+\date{December 26, 2026}
+\subjclass[2020]{Primary 52B45, 05C45. Secondary 52B10, 05C70}
+\keywords{Convex polytope, tetrahedralization, Hamiltonian path,
+bistellar flip, cycle cover}
+\begin{document}
+\begin{abstract}
+Given a tetrahedralization of a convex three-polytope, how many
+of its cells must be replaced to obtain a Hamiltonian path in the
+dual? We give local operations for joining cycles and determine
+the exact minimum for a class of cones over polygon dissections into
+fans. Each edge of the dissection tree has weight three or four,
+determined by orientation tests. The loss for a Hamiltonian cycle
+is the sum of the weights. For a path it is this sum less the
+largest weight. The lower bounds allow every tetrahedralization on
+the original vertices, including ones that discard all separating
+sections. Every finite tree with at least one edge and every assignment
+of the two weights occur. On chains the exact cost of prescribing
+the end facets can exceed the free path cost by an arbitrarily
+large factor. We give rational examples with quadrilateral facets.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A \emph{mesh} of a convex three-polytope $P$ is a covering of $P$
+by tetrahedra of positive volume using only vertices of $P$. Two
+tetrahedra must intersect in the convex hull of their common
+vertices, possibly empty. We call them cells. In the dual graph
+each cell is a vertex, and sharing a triangular face gives an edge.
+Sharing just an edge of the mesh does not suffice.
+A \emph{traversal} is a Hamiltonian path in this dual. We also
+consider Hamiltonian cycles and traversals whose two end cells
+must own two specified triangular facets.
+
+Fix an initial mesh $\mathcal T$. For a mesh $\mathcal U$ on the
+same polytope write
+\[
+             \loss(\mathcal U)=|\mathcal T\setminus\mathcal U|.
+\]
+We minimize this number subject to each of the three requirements.
+There is no restriction on the number of new cells or on how the
+mesh is obtained. In particular a construction by flips needs a
+lower bound that also applies to meshes found in other ways.
+
+The initial meshes studied here have an especially simple cycle
+cover. Each cycle goes around one edge from a common vertex $p$.
+A triangle $pab$ separating two cycles gives an adjacency in the
+dual. It is tempting to change just the two cells meeting there.
+Their other triangulation has three cells. Two of the new cells
+now carry all four connections to the outside. If these four
+connections have to be used, the third cell cannot be visited.
+We show when one more old cell suffices, and give a second
+construction that uses two more. The two cases can occur
+independently at every edge of a tree.
+
+\subsection*{Main results}
+In Section~\ref{sec:joins} we give a sufficient condition for
+joining components of a spanning collection of cycles and at most
+one path in an arbitrary mesh. In Sections~\ref{sec:tree}
+and~\ref{sec:lower} we apply the operations to a tree of polygonal
+chambers, each triangulated as a fan. Under the separation and
+orientation conditions of Theorem~\ref{thm:tree}, each joint $e$
+has a weight $c_e\in\{3,4\}$. With
+\[
+                  W=\sum_e c_e,\qquad M=\max_e c_e,
+\]
+the minimum loss is $W$ for a cycle and $W-M$ for a traversal.
+The proof for paths uses a cut consisting of two triangles.
+Its effect persists even when neither adjacent joint survives.
+
+For chains, denote by $h_i$ the shorter of the two arc lengths
+between the designated sides in chamber $i$, counting only
+intervening sides. Theorem~\ref{thm:ends} gives the sharp bound
+$\sum_i(h_i+1)$ for traversals with prescribed ends. We realize
+the three optima simultaneously for any sequence $h_i\ge4$
+and any sequence of joint weights. For example, on three
+chambers with weights $3,4$ and both arc lengths $h$ in each
+chamber, the two path costs are $3$ and $3(h+1)$.
+
+\subsection*{Previous work}
+The Open Problems Project~\cite{topp} asks whether every convex
+three-polytope admits a mesh with a traversal. Arkin, Held,
+Mitchell and Skiena~\cite{arkin} studied Hamiltonian triangulations
+in connection with rendering. Chin, Ding and Wang~\cite{chin} and
+Escalona, Fabila-Monroy and Urrutia~\cite{esc} give obstructions
+to obtaining a traversal by pulling. The latter paper also allows
+additional vertices. The unrestricted question on the original
+vertices remains open.
+
+The simple-polytope and two-plane constructions and an example of
+incompatible paths at a triangular section are recorded
+in~\cite{notes}. The case of maximum vertex degree four is
+treated in~\cite{degree}. A cycle cover on its own leaves a connectivity
+problem~\cite{cycles}. Prescribed paths through one edge star
+are studied in~\cite{stars}, and paths in a cone on a disk with
+two adjacent interior sites in~\cite{adjacent}. Here the centers of
+two neighboring fans lie on opposite sides of a chord. We have
+to decide what happens if that chord ceases to be part of the
+mesh. The four-contact problem in~\cite{four} concerns the
+pairings available over all fillings of certain regions. The
+switches below exhibit particular pairings with a bound on
+the loss.
+
+The optimization in~\cite{insertion} changes the vertex set.
+The weighted tree formula of~\cite{polygon} keeps the vertex set
+and uses a common polygonal facet carrying attachments. Its
+initial cells at the polygon and its optimization on the tree
+are different from the cycles of fans considered here.
+The disk result of~\cite{disk} allows prescribed crossings
+without requiring that every triangle be visited. In this paper
+the paths have to cover every cell, and both the cost and the
+choice of connections matter.
+
+\section{Local operations}\label{sec:joins}
+
+We write $u_1\cdots u_s$ for the convex hull of the indicated
+vertices. A contact is a triangular face on the boundary of a
+union of cells. A path inside the union joins two contacts if its
+end cells own them. One cell can own both, in which case the
+path can be a singleton. In describing a visit through a region,
+we count each used contact as one incidence. An internal visit
+uses two incidences at each of its cells, including the contacts.
+
+We use the following elementary flip. Suppose two tetrahedra
+share a triangle and the segment between their opposite vertices
+pierces the relative interior of the triangle at an interior point
+of the segment. The union is a triangular bipyramid. The three
+tetrahedra joining that segment to the three edges of the triangle
+give another mesh of the union. Indeed subdividing the shared
+triangle from the piercing point and coning to both tips
+subdivides each of the three new tetrahedra into two. All exterior
+faces of the bipyramid are unchanged. The replacement therefore
+works inside an arbitrary mesh. The new cells have the same
+intersections on the boundary as the indicated boundary complex,
+and meet exterior cells face to face. More explicitly, an
+intersection with an exterior cell is convex and is a union of
+faces of the new cell in this boundary complex. A convex union
+of faces of a simplex is a face.
+
+\begin{lemma}\label{lem:switch}
+Suppose the cells listed below occur in a mesh, with distinct
+labels for distinct points. Suppose also that each flip specified
+in the chosen case satisfies the strict piercing condition.
+Start with $paxb,paby$ and $pawx$. The visits to be replaced
+are the two-cell path
+\[
+              pwx\ \longrightarrow\ pawx,\ paxb\
+                      \longrightarrow\ pxb
+\]
+and a visit to $paby$. In case \textup{(ii)} the latter visit
+continues through a fourth cell $pbvy$.
+\begin{enumerate}
+\item[\textup{(i)}] If the second visit joins $pby$ to $pay$,
+we may replace the three cells by six, joining $pxb$ to $pby$
+and $pwx$ to $pay$.
+\item[\textup{(ii)}] If the second visit runs from $pay$ through
+$paby,pbvy$ to $pvy$, we may replace the four cells by seven,
+joining $pwx$ to $pvy$ and $pay$ to $pxb$.
+\end{enumerate}
+In each case we use all new cells exactly once and preserve all
+boundary triangles of the region.
+\end{lemma}
+
+\begin{proof}
+Both operations start with the flips
+\[
+\begin{aligned}
+       paxb,\ paby &\longrightarrow paxy,\ pbxy,\ abxy,\\
+       paxy,\ pawx &\longrightarrow pway,\ pwxy,\ waxy.
+\end{aligned}
+\]
+
+In (i) flip $waxy,abxy$ about $wb$. The new cells are
+$awxb,awby,wxby$. Use the singleton $pbxy$ to join $pxb$ to
+$pby$, and the following order from $pwx$ to $pay$,
+\[
+                    pwxy,\ wxby,\ awxb,\ awby,\ pway.
+\]
+
+In (ii) instead flip $pbxy,pbvy$ about $vx$. This gives
+$pvbx,pvxy,vbxy$. The two orders, with contacts as stated, are
+\[
+               pwxy,\ pvxy \qquad\text{and}\qquad
+               pway,\ waxy,\ abxy,\ vbxy,\ pvbx .
+\]
+One checks consecutive cells by their three common letters.
+\end{proof}
+
+For the same three old cells one can use a different exit at
+the first cell. This time the order of the flips also changes.
+
+\begin{lemma}\label{lem:turn}
+Suppose $pawx,paxb$ join $pwa$ to $pxb$ and $paby$ joins
+$pby$ to $pay$. If $wb$ pierces $pax$ and $wy$ pierces
+$pab$, both strictly as above, a replacement by five cells
+joins $pwa$ to $pay$ and $pxb$ to $pby$.
+\end{lemma}
+\begin{proof}
+Perform the two flips
+\[
+\begin{aligned}
+             pawx,\ paxb &\longrightarrow awxb,\ pawb,\ pwxb,\\
+             pawb,\ paby &\longrightarrow awby,\ pway,\ pwby .
+\end{aligned}
+\]
+Use the singleton $pway$ and the order
+\[
+                     pwxb,\ awxb,\ awby,\ pwby .
+\]
+The two ends of this order own $pxb$ and $pby$ respectively.
+\end{proof}
+
+\begin{theorem}\label{thm:join}
+Let a mesh have a spanning collection of disjoint cycles and
+at most one path. Take a set of operations of
+Lemmas~\ref{lem:switch} and~\ref{lem:turn} with pairwise disjoint sets of old cells.
+For each operation the indicated visits are to be subpaths
+of two different components, using the four indicated contacts.
+On the components draw an edge for each operation, joining the
+components of its two visits. If this graph is connected,
+the polytope has a mesh with a traversal. If all components
+are cycles, it has a mesh with a Hamiltonian cycle.
+\end{theorem}
+\begin{proof}
+Choose a spanning tree and perform its operations in any order.
+Each unused tree edge joins distinct current components. Removing
+the two visits from two cycles opens each into an exterior path.
+Each new visit joins an end from one exterior path to an end
+from the other. This makes a single cycle. When one component
+is a path, its two remaining parts are joined through the opened
+cycle, giving a single path with the original ends.
+
+A contact shared with another operation stays a full triangle.
+An operation keeps it active, even if the cell owning it changes.
+Thus all unused operations can still be made. Induction gives
+one component, and a cycle can be opened to give a path.
+\end{proof}
+
+In each operation the four specified contacts are essential.
+For example, when the old two-cell visit uses $pwa$ instead
+of $pwx$, the first lemma's order for (i) no longer works.
+The second lemma requires its own piercing tests.
+
+\section{A tree of fans}\label{sec:tree}
+
+Place a vertex $p$ at the origin and choose coordinates in
+which all other vertices have $z>0$. Project along rays from
+$p$ to the plane $z=1$.
+A nonzero vertex has the form $(q_1,q_2,1)/h$ with $h>0$.
+Call $q=(q_1,q_2)$ its site and $h$ its height. Use the same
+letter for a vertex and its site. The facets missing $p$ form
+the far surface. They project centrally to a convex polygon
+$R$. For each ray the last point of $P$ on it is determined by
+an inequality not tight at $p$. Conversely any point in a facet
+missing $p$ is last on its ray. Thus a triangulation of the far
+facets without new vertices gives a triangulation of $R$, and
+coning back from $p$ gives a mesh.
+
+We make the following assumptions on this initial mesh.
+\begin{enumerate}
+\item The rim of $R$ is strictly convex. Each rim side coned
+from $p$ is a triangular facet.
+\item A nonempty set of nonintersecting interior chords dissects
+$R$ into convex polygons called chambers. Each has a single
+interior site, its center. The triangles in the chamber are
+the fan from its center to all its sides. We call each triangle
+a sector and its cone an old cell. The side of the chamber
+names both.
+\item Between consecutive chord sides in cyclic order around
+any chamber there are at least four rim sides. With just one
+chord side, count all remaining sides. Each chord sector and
+its two immediate neighbors in each incident chamber are
+triangular facets of $P$ on the far surface.
+\end{enumerate}
+The other sectors may subdivide polygonal facets. The
+dissection has a tree $T$ with one node per chamber and one
+edge per chord. This follows by adding the chords one at a time,
+each splitting one polygon in two. Call the two chambers at
+a chord, together with their common interface, a joint.
+
+\subsection{Two signs at a corner}
+Write $[ijk]$ for twice the signed area of a projected triangle.
+Write $D(i,j,k,l)$ for the determinant with rows
+$(1,q_1,q_2,h)$, in the specified order, using $(0,0,0,1)$
+for $p$. Thus $D(i,j,k,p)=[ijk]$. This determinant differs
+from the spatial determinant with rows $(1,X,Y,Z)$ by a
+common sign and positive row factors. For a positively oriented
+true triangular far facet $ijk$ it is positive at every other
+vertex. We use the orientation of the plane for both signs,
+reversing both if the orientation is reversed.
+
+Let the chord be $ab$ and the two centers $x,y$. Choose one
+endpoint, say $a$, and one side, say the chamber with center
+$x$. We call this choice a corner. Let $w$ be the neighbor
+of $a$ in that chamber other than $b$. Use the orientation
+for which $awx,axb,aby$ are positive
+(Figure~\ref{fig:corner}). The two tests are
+\begin{equation}\label{eq:sign}
+                   [wxy]>0,\qquad D(w,x,b,y)>0 .
+\end{equation}
+There are four choices of corner. A corner and the one
+obtained by changing both the endpoint and the chamber are
+\emph{opposite}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.95cm,y=.91cm,line join=round,
+   every node/.style={font=\small}]
+\foreach \i in {0,1}{
+\begin{scope}[xshift=\i*6.5cm]
+\coordinate (a) at (0,1.6);
+\coordinate (w) at (-2.05,1.14);
+\coordinate (x) at (-1.42,0);
+\coordinate (b) at (0,-1.6);
+\coordinate (y) at (1.42,0);
+\coordinate (v) at (2.05,-1.14);
+\draw (a)--(w)--(x)--(b)--(v)--(y)--cycle;
+\ifnum\i=0
+  \draw (a)--(x) (b)--(y);
+  \draw[very thick] (a)--(b);
+\else
+  \draw (w)--(y) (v)--(x);
+  \draw[very thick] (x)--(y);
+\fi
+\foreach \u/\dir in {a/above,b/below,w/above left,v/below right,x/left,y/right}
+  \fill (\u) circle (1.4pt) node[\dir] {$\u$};
+\end{scope}
+}
+\end{tikzpicture}
+\caption{The four old sectors and the link of $p$ after
+operation \textup{(ii)}. The four contacts are over the sides
+$wx,xb,vy,ya$. For operation \textup{(i)} the sector $bvy$
+is outside the replacement.}
+\label{fig:corner}
+\end{figure}
+
+Assign the edge $e$ of $T$ weight $c_e=3$ if some corner passes
+both tests in~\eqref{eq:sign}. Otherwise set $c_e=4$.
+For the upper bounds we impose one additional condition,
+\begin{equation}\label{eq:opposite}
+\begin{gathered}
+\text{at every joint of weight four, two opposite corners}\\
+\text{pass the first test in~\eqref{eq:sign}.}
+\end{gathered}
+\end{equation}
+
+\begin{theorem}\label{thm:tree}
+Under the three assumptions at the start of this section and
+condition~\eqref{eq:opposite}, the exact minimum losses are
+\[
+\begin{array}{ll}
+\text{Hamiltonian cycle} & W=\displaystyle\sum_{e\in E(T)} c_e,\\[3pt]
+\text{Hamiltonian path} & W-M,\quad M=\displaystyle\max_{e\in E(T)}c_e .
+\end{array}
+\]
+Both lower bounds hold without~\eqref{eq:opposite}.
+The optimization is over all meshes of $P$.
+\end{theorem}
+
+\begin{lemma}\label{lem:geo}
+If a corner passes both tests it admits operation \textup{(i)}.
+Opposite corners passing the first test admit
+operation \textup{(ii)}.
+\end{lemma}
+\begin{proof}
+The chambers at $ab$ have convex union, since all their
+corners are on the strictly convex rim. The projected segment
+$xy$ crosses $ab$ in its relative interior. On the ray of
+the crossing, the spatial point of $xy$ is strictly before the
+point of $ab$. Indeed $ab$ is an exposed edge of $P$, so
+the latter point is last on its ray and is not in $xy$.
+This proves strict piercing of $pab$.
+
+The first test says that $awxy$ is strictly convex in
+projection. In fact $[awx]>0$, $[xya]>0$ by the crossing,
+and $[yaw]>0$ since $aw$ is a rim side. The fourth sign is
+the test itself. The projected diagonals $wy,ax$ therefore
+cross. The exposed edge $ax$ gives strict piercing of $pax$
+as above. This also applies at the opposite corner for (ii).
+
+For the remaining flip in (i) use the order $a,w,x,b,y$.
+All five increasing four-row determinants are positive.
+For the four containing $a$ this follows from the supporting
+triangles $awx,axb,aby$, and the fifth is the second test.
+The alternating cofactors give an affine dependence of the
+spatial points after multiplying the coefficients by the
+corresponding positive heights. Its signs alternate and all
+coefficients are nonzero. Separating the odd and even positions
+and normalizing gives an interior point of $wb$ in the
+relative interior of $axy$. This is precisely the last flip.
+\end{proof}
+
+\begin{proof}[Proof of the upper bounds in Theorem~\ref{thm:tree}]
+In each chamber traverse the old cells cyclically, using their
+common radial triangles through $p$ and the center. At a joint
+these cycles visit the sectors in the orders of
+Lemma~\ref{lem:switch}, up to reversal. Lemma~\ref{lem:geo}
+gives the required flips. The old cells used at distinct joints
+are disjoint by the gap assumption. By Theorem~\ref{thm:join}
+performing all the operations gives a cycle. The replaced
+cells are absent from the result, since each replacement
+removes precisely the indicated old cells and different regions
+have disjoint interiors. The cost is $W$.
+
+Omit a joint of largest weight. The same procedure gives
+a cycle on each of the two sides. Each cycle contains the
+old owner of the omitted interface on its side. Open each
+cycle by deleting one link incident to this owner. Joining
+the two owners through $pab$ gives a traversal of cost $W-M$.
+\end{proof}
+
+\section{Lower bounds for arbitrary meshes}\label{sec:lower}
+
+We call a triangle \emph{retained} when it is a face of a cell
+in the new mesh. An old cell is retained when it occurs in the
+new mesh. Fix an arbitrary traversal or Hamiltonian cycle.
+In the path case choose a generic point in the interior of each
+end cell, avoiding the faces of the old mesh. Call these the
+endpoints. They have well-defined locations in old cells and
+chambers. Represent the traversal by a curve passing transversely
+through the relative interiors of its successive shared faces
+and otherwise through cell interiors. This can be done using
+line segments inside each cell.
+
+\begin{lemma}\label{lem:cuts}
+A retained interface $pab$ at a joint separates the two
+endpoints of a traversal and precludes a Hamiltonian cycle.
+
+In one chamber take two retained cells on distinct rim sides.
+Suppose neither is an end cell. Choose a spoke from each sector,
+ending at distinct rim vertices $u,v$. The two triangles $pxu$
+and $pxv$, where $x$ is the center, cannot separate the
+endpoints of the traversal.
+\end{lemma}
+\begin{proof}
+Projection identifies $P\setminus\{p\}$ with
+$R\times(0,1]$ by recording the fraction of the distance
+to the far point on a ray. The far point varies continuously
+by the triangulation of the far surface. An interface is
+the entire section in its plane. Indeed the line through
+$ab$ meets $R$ in just that segment and the edge $ab$ is
+on the far surface. Thus its dual edge is the only passage
+between the two open sides. Both sides are nonempty. This
+proves the first assertion.
+
+The two spokes form a simple arc between $u,v$ through $x$.
+Its inverse image, with $p$ added, is exactly the two radial
+triangles. They are retained because the two cells are.
+Each cell has its base and its face on the rim in the outer
+boundary of $P$. Both radial faces must therefore be used at
+an internal visit. The curve crosses the separating surface
+twice and cannot cross it anywhere else. Hence its endpoints
+are on the same side. This reasoning also applies if the
+spokes are collinear.
+\end{proof}
+
+For an edge $e$ define $\mathcal N_e$ to consist of the two
+old owners of its interface together with the first two cells
+in each direction from each owner in its chamber cycle.
+There are ten cells. These sets are disjoint since each gap
+has length at least four. Let $n_e$ count the endpoints lying
+in the old cells of $\mathcal N_e$, and take $n_e=0$ in the
+cycle case.
+
+\begin{lemma}\label{lem:local}
+If the interface at $e$ is absent then at least $c_e-n_e$
+old cells of $\mathcal N_e$ are absent.
+\end{lemma}
+\begin{proof}
+The two owners are certainly lost. First suppose that all
+four immediate neighbors remain. The union of the two owners
+has four radial triangles against the neighbors and two
+true triangular facets on its remaining boundary. These
+walls force the region to be a union of whole new cells.
+Indeed no cell interior can cross any of the four retained
+triangles. No further vertex is available inside or on this
+region, by extremality of every vertex of $P$.
+
+The region is the bipyramid of the first flip. Its only
+filling without the interface is the three cells about $xy$.
+For instance any four of its five vertices either contain
+$pab$ or contain $xy$ and two of $p,a,b$. In the second
+case all three choices are needed to cover the boundary.
+The two cells $paxy,pbxy$ carry the four contacts to the
+retained neighbors. Each of those neighbors must use its
+contact unless it is an end cell. If $r$ neighbors are ends,
+at most $r$ incidences of $paxy,pbxy$ are available to the
+third cell $abxy$. This cell has no other possible links.
+It needs two incidences, or one if it is itself an end.
+Thus at least two endpoints belong to $\mathcal N_e$.
+
+If an immediate neighbor is also lost, the only case left
+to exclude is weight four with exactly three losses and
+$n_e=0$. Relabel so that $pawx$ is the additional missing
+cell and let $K$ be the union of the three old cells. The
+four contacts are now
+\[
+                        pwx,\quad pxb,\quad pby,\quad pay .
+\]
+Their exterior neighbors are retained cells on rim sides
+within $\mathcal N_e$. They have two boundary faces each,
+so all four contacts must be used. These four triangles,
+$pwa$ and the three true bases wall off $K$ as before.
+Again all available vertices belong to the old cells in $K$.
+
+There are two paths in $K$, each with one contact on either
+side of the original interface. To see this, no end is in
+$K$, and a separate cycle there is impossible. Outside $K$
+no cell can have interior points on opposite sides of the
+interface plane. The entire section is $pab$, whose relative
+interior is interior to $K$. Hence pairing back to the same
+side at each visit cannot connect the traversal or cycle.
+
+Look at the link of $p$ in the filling of $K$. It projects
+to a triangulation of the pentagon $awxby$, possibly
+nonconvex, on those five sites alone. Indeed the lateral
+triangles are fixed and a sufficiently small section at $p$
+meets just the cells incident to $p$. The diagonal $ab$
+is absent. If there is a diagonal at $b$, it must be $bw$.
+Then $wxb$ is a triangle of the link. Its cell $pwxb$ owns
+both $pwx$ and $pxb$, forcing a return to the same side.
+
+Otherwise $xby$ occurs and $pbxy$ owns both $pxb$ and $pby$.
+In the remaining quadrilateral $awxy$ the diagonal $ax$ would
+retain $pawx$. Thus $wxy$ is present and $[wxy]>0$. A cell
+across $xby$ from $pbxy$ must have tip $a$ or $w$.
+With tip $a$ the cell $abxy$ has two outer faces and cannot
+use the face to $pbxy$, which has already used both of its
+contacts. At most one incidence remains, impossible. With
+tip $w$ the opposite-side condition gives
+\[
+                D(x,b,y,w)<0<D(x,b,y,p).
+\]
+This is the second test of~\eqref{eq:sign}, contrary to
+weight four. This proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of the lower bounds in Theorem~\ref{thm:tree}]
+A Hamiltonian cycle leaves no interface by
+Lemma~\ref{lem:cuts}. Summing Lemma~\ref{lem:local} gives $W$.
+
+For a path let $I$ be the path in $T$ between the two chambers
+containing the endpoints, and write $d=|E(I)|$. Every edge
+outside $I$ has lost its interface by Lemma~\ref{lem:cuts}.
+If $d=0$, summation gives at least $W-2\ge W-M$. Suppose
+$d\ge1$. Charge the losses in $\mathcal N_e$ for $e$ outside
+$I$. We next account for the possible discounts $n_e$.
+
+An endpoint counted in a discount lies in an end chamber of
+$I$. The two rim sectors immediately next to the unique
+side of $I$ there are outside all charged neighborhoods,
+since the gaps have length at least four. If both sectors
+were retained, neither could be an end cell. The two spokes
+to the ends of this side would give the cut of
+Lemma~\ref{lem:cuts}, separating this endpoint from the other.
+In fact the selected spokes bound the sector at the side of
+$I$, and the other endpoint is beyond that side. At least
+one of the two uncharged sectors is lost. This compensates
+the discount. The end chambers are distinct and each endpoint
+can be counted at most once.
+
+Finally consider an internal chamber of $I$. Between the two
+sides of $I$ there are two open arcs on its boundary.
+Each contains at least four rim sectors outside all charged
+neighborhoods. An arc with no intervening joint has at least
+four rim sides. Otherwise the gaps next to its two ends each
+supply at least two uncharged rim sides. A retained one on
+each arc would give a cut separating the endpoints, again
+impossible by Lemma~\ref{lem:cuts}. There are at least four
+additional losses here. These counts are disjoint and give
+\[
+ \loss(\mathcal U)\ \ge\
+       W-\sum_{e\in E(I)} c_e +4(d-1)\ \ge\ W-M .
+\]
+In the last inequality keep one weight on $I$ and bound the
+other $d-1$ by four.
+\end{proof}
+
+\section{Prescribing the ends}\label{sec:ends}
+
+Suppose $T$ is a path on $k\ge2$ chambers, numbered in
+order. In the first and last chambers designate one extra rim
+side each. Treat these as additional chord sides for the gap
+condition only. Thus each chamber has two designated sides,
+counting its chords, and both open arcs between them have
+at least four sides each. Let $h_i$ be the minimum of the
+two arc lengths in chamber $i$. Prescribe the facets obtained
+by coning the two extra sides from $p$ as the end facets
+of the traversal.
+
+\begin{theorem}\label{thm:ends}
+Every mesh with such a traversal has loss at least
+$\sum_{i=1}^k(h_i+1)$. Equality holds if in each chamber a
+shortest arc together with one of its adjoining designated
+sides gives a strictly convex union of sectors in projection,
+all with true triangular bases. Neither assertion needs
+condition~\eqref{eq:opposite}.
+\end{theorem}
+
+\begin{proof}
+Choose the endpoints just inside the two prescribed facets,
+near their relative interiors. They may be chosen in the
+old sectors owning those facets, even when the owners have
+changed. Consider any chamber. If a rim sector of each open
+arc is retained, neither can be an end. The two radial
+triangles in Lemma~\ref{lem:cuts} separate the prescribed
+ends, a contradiction. Hence at least one entire open arc
+is lost.
+
+Suppose that nothing else in the chamber is lost. The two
+designated owners remain, as does the whole path around the
+complementary open arc. Its internal cells have two boundary
+faces each, forcing all the links of this path up to and
+including its contacts with the designated owners. Each
+designated owner has its remaining incidence occupied by a
+retained bridge or by a prescribed endpoint. But the lost arc
+has positive volume, contains neither endpoint and is separated
+from the rest of the solid by two radial triangles retained
+at the designated owners. Its other boundaries are on the
+outside of $P$, including when a facet is polygonal. No visit
+can reach this region. This contradiction proves the bound
+in each chamber.
+
+For the construction write $h=h_i$ and take a convex run as
+in the hypothesis. Its polygon, starting at the center, has
+vertices $x,v_0,\ldots,v_{h+1}$ in order, with $v_0v_1$ the
+chosen designated side. Start with a path of old cells
+through both designated owners and all sectors on the
+opposite arc. We will include the missing sectors one at a time,
+preserving both terminal faces.
+
+For $1\le j\le h$ flip the current cell $F_{j-1}=pxv_0v_j$
+and the next cone $pxv_jv_{j+1}$ to
+\[
+       A_j=xv_0v_jv_{j+1},\qquad B_j=pv_0v_jv_{j+1},\qquad
+       F_j=pxv_0v_{j+1}.
+\]
+The projection of $v_0v_{j+1}$ crosses $xv_j$ by strict
+convexity. The latter is an exposed edge, so the spatial
+segment pierces $pxv_j$. Replace the initial visit to
+$F_0$ by $B_1,A_1,F_1$, entering at $pv_0v_1$ and leaving
+at $pxv_0$. In the subsequent steps replace $F_{j-1}$ by
+\[
+ \begin{cases}
+      A_j,B_j,F_j & \text{if its predecessor is }A_{j-1},\\
+      B_j,A_j,F_j & \text{if its predecessor is }B_{j-1}.
+ \end{cases}
+\]
+The incoming face is respectively $xv_0v_j$ or $pv_0v_j$.
+The outgoing face remains $pxv_0$ in both cases.
+Exactly $h+1$ old cells have been lost. Orient the chamber
+paths in chain order and join them at the interfaces.
+\end{proof}
+
+\section{Realizing the weights}\label{sec:rational}
+
+We use a simple observation about heights. A lower supporting
+plane of a lifted subdivision is the graph of an affine
+function $\ell(q)=a q_1+b q_2+c$ with $\ell(q)\le h$ at
+every site. If all heights are positive it gives the spatial
+support $aX+bY+cZ\le1$ of the polytope on the points
+$(q_1,q_2,1)/h$ and $p$. Equality holds at exactly the
+corresponding vertices. Conversely a subdivision of the
+projected polygon covered by such lower faces gives the whole
+far surface. A supporting line at a rim side gives a supporting
+plane through $p$. Thus a strictly convex rim and the indicated
+lower faces verify all the facets. In the constructions each
+rim site is extreme by its rim supports and each center by
+the distinct incident far supports. A common translation of
+all heights ensures positivity without changing any of the
+tests. For $[ijk]>0$ the sign of $D(i,j,k,l)$ is the sign of
+$h_l-\ell(q_l)$ for the plane through $i,j,k$.
+
+\begin{theorem}\label{thm:any}
+Every finite tree with at least one edge, with the cyclic orders
+at its nodes prescribed, occurs in Theorem~\ref{thm:tree} with
+any assignment of weights three and four. One may choose
+arbitrary gap lengths of at least four, rational coordinates
+and triangular facets.
+\end{theorem}
+\begin{proof}
+Root the tree. Use a circle with dense rational points, for
+example the unit circle parametrized by
+\[
+             \left(\frac{1-t^2}{1+t^2},\frac{2t}{1+t^2}\right).
+\]
+Start with the polygon of the root on this circle, with the
+chosen number of sides, and a rational interior center.
+Use level heights on the rim and a lower height at the
+center. This makes the fan strictly convex across all
+interior edges in the lifted subdivision.
+
+For each child insert its new vertices in the unused arc
+of the circle beyond its designated side $ab$. The open arc
+is disjoint from all arcs reserved for other branches.
+Write $x$ for the old center. Use the required number of
+points for the child polygon, reserving the positions
+immediately next to $a$ and $b$ for the moment. At least
+one other new point can already be placed, since a leaf
+has at least four rim sides. Choose a rational center $y$
+just across $ab$, near its midpoint, strictly inside the
+polygon on $a,b$ and the points already placed. Now choose
+the two reserved neighbors sufficiently close to $a,b$.
+In particular at $a$ the new neighbor $w$ is strictly
+on the same side of the line $by$ as $a$. Require also the
+analogous condition at $b$.
+
+Both corners on the new side pass the area test, by closeness
+to $a,b$ and strict crossing of $xy$ with $ab$. At least
+one old corner passes it. In the old polygon the line $xy$
+meets the boundary at an interior point of $ab$ and at
+one point on the other boundary arc. The two subarcs from
+$a$ and $b$ to their respective old neighbors on this arc
+are disjoint. At least one misses the line. Consequently
+there is always an opposite pair passing the area test.
+
+Let $L$ be the affine plane of heights through $a,b,x$,
+viewed as a function on the projection plane. Choose
+\[
+               h_y=L(y)+\lambda,\qquad \lambda>0.
+\]
+Put the new rim heights on the plane through the old values
+at $a,b$ and value $h_y+\gamma$ at $y$, where $\gamma>0$.
+All new fan edges then have a strict convex crease, as does
+$ab$. These conditions suffice for the piecewise affine
+function to be convex with precisely the chosen triangles
+as lower facets. Indeed the slope strictly increases across
+each edge on a generic transverse segment. Taking limits gives
+convexity on all segments. Contact of a triangle's plane with
+a point beyond the triangle would force equality along a
+segment from a generic interior point, contradicting strictness
+at its first crossing.
+
+To arrange weight four fix $\gamma$ and take $\lambda$
+sufficiently small. At $\lambda=0$ the four lifted sites
+$a,b,x,y$ lie on $L$. The two old neighboring heights are
+strictly above $L$ by the old strict creases. The two new
+neighboring heights are also strictly above $L$, since their
+plane agrees along $ab$ and rises above $L$ on the new side.
+In all four tests the neighbor is thus above the graph through
+the two centers and the opposite endpoint, making the second
+sign negative. Strict inequalities persist for small
+positive $\lambda$.
+
+To arrange weight three instead fix $\lambda>0$. At
+$\gamma=0$ the new neighbor $w$ of $a$ lies on the graph
+through $a,b,y$. The old center $x$ is strictly above this
+graph, by the crease across $ab$. The line $by$ puts $x$
+and $a$ on the same side, since $xy$ crosses $ab$. By the
+choice of $w$ this is also its side. The graph through
+$y,b,x$ is therefore strictly higher at $w$ than the graph
+through $a,b,y$. In the orientation of the new corner
+this gives $D(w,y,b,x)>0$. The sign persists for sufficiently
+small positive $\gamma$.
+
+Use rational parameters throughout. Subsequent attachments
+do not change the sites, triangles or heights used in any
+earlier test. The gaps ensure that the neighboring sectors
+at each attachment stay on rim sides. The height observation
+at the start of this section now gives the asserted polytope.
+\end{proof}
+
+\subsection{Chains with specified arc lengths}
+
+The following construction also allows some prescribed
+coplanarities. For each choice of lengths, the rim labels,
+the faces and the old mesh as a complex can be kept the same
+while the costs are changed.
+
+\begin{theorem}\label{thm:chain}
+Let $k\ge2$ and let $h_1,\ldots,h_k$ be integers at least
+four. Prescribe any $k-1$ weights in $\{3,4\}$, and choose any
+subset of the $k$ chambers. There is a rational realization
+satisfying the equality conditions of
+Theorems~\ref{thm:tree} and~\ref{thm:ends}, with both open
+arcs of length $h_i$ in chamber $i$. It has one quadrilateral
+facet in each chosen chamber and all remaining facets triangular.
+\end{theorem}
+
+\begin{proof}
+Put
+\[
+ s_i=1/h_i,\quad s=\min_i s_i,\quad \delta=s/2,\quad
+ \alpha=\delta^2,\quad H=100(k+1)^2.
+\]
+Use the two rim curves and heights
+\[
+       U(t)=(t,H-t^2),\qquad L(t)=(t,t^2-H),\qquad h=1+t^2.
+\]
+Over $[i-1,i]$ use steps of length $s_i$ on both curves,
+including both endpoints. If $i<k$ and the joint at $i$ has
+weight three, move the last interior upper point from
+parameter $i-s_i$ to $i-\delta$, using the same curve and
+height rule. The center $x_i$ has site $(m_i,0)$ and height
+\[
+                   1+m_i^2-\tfrac14+\alpha,\qquad
+                   m_i=i-\tfrac12 .
+\]
+The rim is strictly convex by the two parabolas. The joint
+and end sides are the vertical segments at integral parameters.
+
+\subsubsection*{Supports}
+Subtract one from the heights for these checks. At a vertical
+side $t=j$ the planes to the incident centers are
+\[
+                 2jt-j^2\ \pm\ 2\alpha(t-j),
+\]
+taking the sign toward the corresponding chamber. All other
+rim sites are strictly above, since every nonzero horizontal
+distance from $j$ is at least $\delta>2\alpha$. For any other
+center write $r=m_l-j$. The difference is
+$r^2-1/4+\alpha\mp 2\alpha r$, strictly positive for the
+opposite center at distance $1/2$ and for $|r|\ge3/2$.
+
+Take consecutive upper parameters $a,b$ in chamber $i$.
+Let $\ell$ be the secant of $t^2$ on this interval. The
+plane through the two sites and $x_i$ is
+\begin{equation}\label{eq:planes}
+  \ell(t)+c\bigl(\ell(t)+y-H\bigr),\qquad
+  c=\frac{\ell(m_i)-m_i^2+1/4-\alpha}{H-\ell(m_i)}.
+\end{equation}
+Here $0<c<1$. Indeed
+$(m_i-a)(m_i-b)\le1/4-\delta/2$, since if both factors
+have the same sign their absolute values are at most $1/2$
+and the smaller is at most $1/2-\delta$. We have
+$\ell(m_i)\ge m_i^2-1/4\ge0$ and
+$\ell(t)\le2k^2$ for $0\le t\le k$.
+The excess of an upper site over the plane is
+$(1+c)(t-a)(t-b)$. At a lower site add $2c(H-t^2)$ to
+this expression. A center in any other chamber is strictly
+above the plane because $(m_l-a)(m_l-b)\ge1/4$ and the
+correction to $\ell$ in~\eqref{eq:planes} is negative
+there. For consecutive lower parameters use the same formula
+with $-y$ in place of $y$, interchanging the roles of the
+two rims.
+
+To check the opposite rim, only sites strictly between $a,b$
+in parameter need attention. For a moved upper site in a lower
+interval, the interval is $[i-s_i,i]$ and
+$c\ge(s_i/2-\alpha)/H$. The possible deficit is at most
+$(1+c)s_i^2/4$. For a lower site inside an upper interval,
+the latter must be $[i-2s_i,i-\delta]$ and
+$c\ge(s_i-\alpha)/H$, since
+$(1/2-2s_i)(1/2-\delta)\le1/4-s_i$.
+The deficit is at most $(1+c)s_i^2$. Both deficits are
+strictly smaller than $2c(H-t^2)$ using $H-t^2\ge0.99H$,
+$\alpha\le s_i^2/4$ and $s_i\le1/4$.
+
+\subsubsection*{Polygonal facets}
+In each selected chamber raise the lower height at
+$t=i-1+2s_i$ to the plane through $x_i$ and the lower
+sites at $i-1+s_i,i-1+3s_i$. Use the lower version of
+\eqref{eq:planes} for this larger interval. The numerator
+of $c$ is now $2s_i-3s_i^2-\alpha\ge s_i$, and the rise
+is $(1+c)s_i^2$. The opposite rim is strictly above the
+new plane by the same deficit estimate. The only intermediate
+lower site has just been put on the plane. The three lower
+sites together with the center form a strictly convex
+quadrilateral, since the middle lower site and the center
+are on opposite sides of the chord. All the other supporting
+planes except the two replaced triangles at each changed
+site remain supporting with the same contacts. In particular
+the sectors nearest the vertical sides are unchanged.
+Use the original spoke to triangulate each quadrilateral.
+
+\subsubsection*{Weights and end runs}
+All four corners at each joint pass the area test, since
+the two centers lie on a horizontal line. Subtract the
+tangent to $1+t^2$ at $t=j$ from the heights. The two
+centers at the joint now have height $\alpha$ and the two
+sites of the joint have height zero. At a tested neighbor
+with parameter $t$, the plane through the centers and the
+opposite endpoint has height
+\[
+                \alpha\left(1+\frac{H-t^2}{H-j^2}\right),
+\]
+strictly between $\alpha$ and $3\alpha$. The actual height
+is $(t-j)^2$. When all four distances are at least $s$,
+no second test succeeds. In the other case the moved upper
+neighbor has distance $\delta$ and height $\alpha$, so its
+second test succeeds.
+
+For the prescribed traversal take the upper arc with the
+right designated side in each chamber. The center $x_i$ is
+strictly below the chord $U(i-1)L(i)$, since the chord has
+positive ordinate at $m_i$. The upper arc and the right side
+are the opposite chain of the strictly convex rim above that
+chord. Replacing the chord by the two spokes to $x_i$ gives
+a strictly convex polygon. At the two endpoints this also
+follows from the rim supports and the fact that $x_i$ is
+interior to the chamber. The bases along this run are all
+triangles. This proves the equality assertions.
+\end{proof}
+
+\section{Checks and scope}\label{sec:scope}
+
+Table~\ref{tab:examples} gives orders on the same vertices for
+the different objectives. The examples and their replay
+programs are available in~\cite{data}. The column $f$ counts
+quadrilateral facets. Each pair in the last three columns
+gives the number of cells in the new mesh followed by the
+number of old cells lost. Dashes indicate that no end facets
+were specified.
+
+\begin{table}[htbp]
+\caption{Exact examples.}\label{tab:examples}
+\centering
+\begin{tabular}{lrrrccc}
+\toprule
+Weights & Vertices & $f$ & Old cells & Cycle & Path & Fixed ends \\
+\midrule
+$3$       & 21 & 0 & 20 & $23,3$  & $20,0$ & $28,10$ \\
+$4$       & 21 & 0 & 20 & $23,4$  & $20,0$ & $28,10$ \\
+$4,3,4$   & 47 & 4 & 48 & $57,11$ & $54,7$ & $68,24$ \\
+$3,4$     & 72 & 1 & 72 & $78,7$  & $75,3$ & $105,36$ \\
+$3,4,4$   & 35 & 0 & 36 & $45,11$ & $42,7$ & --- \\
+$4,3,4,3,3$ & 57 & 0 & 60 & $75,17$ & $72,13$ & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The first four examples use Theorem~\ref{thm:chain}, with
+arc lengths $(4,4)$, $(4,4)$, $(4,7,5,4)$ and $(11,11,11)$.
+In particular the first two have identical face incidences and
+different minimum losses for cycles. This difference concerns
+the realization of a fixed complex. The last two examples have
+a vertex of degree three in the dissection tree. They use
+the construction of Theorem~\ref{thm:any} with rational points
+on a parabola instead of a circle. Use the unused intervals
+on the parabola for attachment and leave the closing side of
+the root polygon on the rim.
+
+The generator uses rational heights and records homogeneous
+integer coordinates and complete cell lists. An independent
+replay reads those lists and computes the weights from
+determinants. It checks the support sets, the gap and
+convexity tests, the old fan structure, the retained interfaces,
+the cells and the paths. In particular it checks all cell
+pairs for intersection in their common face and compares
+the exact volume with the volume of the hull. The intersection
+test uses the affine circuits on four and five points,
+including coplanarities, as in~\cite{disk,polygon}.
+
+A further local check for Lemma~\ref{lem:local} enumerates
+subsets of the available tetrahedra. Exclude the old cells
+of the region and cells containing the absent interface.
+Require each boundary face once and every other used triangle
+twice. These necessary conditions leave one incidence list
+on the five vertices and four on the six vertices. With all
+four ports in use, only one list on the six vertices allows a
+pair of spanning paths linking opposite sides, and none does
+on the five vertices. The proof also needs the two strict
+orientation signs for the surviving list. They are derived
+in Lemma~\ref{lem:local}, independently of this check.
+
+\subsection*{Formal verification}
+The Lean~4 files in~\cite{data} use the real-coordinate
+definition of a mesh, including exact coverage and pairwise
+intersection in the common face. The formal result for a
+retained triangular section in~\cite{polygon} gives the
+bridge obstruction. The new result treats the cut by two
+radial triangles of Lemma~\ref{lem:cuts} with noncollinear
+spokes. In coordinates with $p=0$ use linear forms $L,R$
+whose zero planes contain the triangles, with signs chosen
+toward the smaller sector. The two triangles must be exactly
+the cuts of the solid by
+\[
+       \{L=0,\ R\ge0\},\qquad \{R=0,\ L\ge0\}.
+\]
+These are geometric inputs. In the application they follow
+by projection, since the line from the center through a rim
+vertex ends there in the polygon. One may choose noncollinear
+spokes in the cuts used for the lower bounds, or use the
+planar argument of Lemma~\ref{lem:cuts} in the collinear case.
+
+Under the stated half-plane conditions the formal proof
+shows that a cell meeting the open sector is contained in
+its closure, that a change of side requires one of the two
+triangles, and that a path using both has its end cells on
+the same side. It also proves that a cell with two boundary
+faces at an internal position forces use of both remaining
+faces. The counting on the tree, the constructions and their
+realization are written proofs. The computations in
+Table~\ref{tab:examples} use separate exact arithmetic.
+
+\subsection*{Limitations}
+Theorem~\ref{thm:join} requires enough disjoint operations with
+the right four contacts. The cost formulas require the indicated
+initial mesh and spacing, and the cycle construction also needs
+the indicated orientation tests. The prescribed-end lower bound
+permits a much smaller cost when the endpoint condition is
+removed. It supplies no obstruction to the unrestricted path
+in Problem~29.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the problem, set the exact geometric
+and verification requirements and directed the study of the
+endpoint data needed for gluing. OpenAI Codex developed the
+arguments, manuscript, programs and formal proofs. Separate
+Codex readings served as internal reviews.
+
+\begin{thebibliography}{10}
+
+\bibitem{cycles}
+N.~Abdul-Hadi, \emph{Cycle covers in vertex tetrahedralizations of convex
+three-polytopes},
+preprint (2026), \href{https://github.com/nazeeh111/open-mathematics/blob/42787205b925141d6c5b9a2cdc3ec9921b78a7f7/problems/16-hamiltonian-tetrahedralization/cycle-covers.pdf}{Open Mathematics,
+revision \texttt{42787205b925}}.
+
+\bibitem{polygon}
+N.~Abdul-Hadi, \emph{Hamiltonian tetrahedralizations along a polygonal facet},
+preprint (2026), \href{https://github.com/nazeeh111/open-mathematics/blob/42787205b925141d6c5b9a2cdc3ec9921b78a7f7/problems/16-hamiltonian-tetrahedralization/polygonal-stars.pdf}{Open Mathematics,
+revision \texttt{42787205b925}}.
+
+\bibitem{degree}
+N.~Abdul-Hadi, \emph{Noncofacial vertices and Hamiltonian tetrahedralizations
+of convex three-polytopes},
+preprint (2026), \href{https://github.com/nazeeh111/open-mathematics/blob/42787205b925141d6c5b9a2cdc3ec9921b78a7f7/problems/16-hamiltonian-tetrahedralization/noncofacial.pdf}{Open Mathematics,
+revision \texttt{42787205b925}}.
+
+\bibitem{stars}
+N.~Abdul-Hadi, \emph{Prescribed paths through an edge star in a
+tetrahedralization of a convex three-polytope},
+preprint (2026), \href{https://github.com/nazeeh111/open-mathematics/blob/42787205b925141d6c5b9a2cdc3ec9921b78a7f7/problems/16-hamiltonian-tetrahedralization/star-routing.pdf}{Open Mathematics,
+revision \texttt{42787205b925}}.
+
+\bibitem{disk}
+N.~Abdul-Hadi, \emph{Prescribing a crossing in a triangulated disk and routing
+paths through tetrahedralizations},
+preprint (2026), \href{https://github.com/nazeeh111/open-mathematics/blob/42787205b925141d6c5b9a2cdc3ec9921b78a7f7/problems/16-hamiltonian-tetrahedralization/disk-crossings.pdf}{Open Mathematics,
+revision \texttt{42787205b925}}.
+
+\bibitem{four}
+N.~Abdul-Hadi, \emph{Rigidity of four boundary contacts in
+tetrahedralizations of convex three-polytopes},
+preprint (2026), \href{https://github.com/nazeeh111/open-mathematics/blob/42787205b925141d6c5b9a2cdc3ec9921b78a7f7/problems/16-hamiltonian-tetrahedralization/four-passages.pdf}{Open Mathematics,
+revision \texttt{42787205b925}}.
+
+\bibitem{adjacent}
+N.~Abdul-Hadi, \emph{Spanning paths through cones on disks with two interior
+vertices},
+preprint (2026), \href{https://github.com/nazeeh111/open-mathematics/blob/42787205b925141d6c5b9a2cdc3ec9921b78a7f7/problems/16-hamiltonian-tetrahedralization/neighboring-stars.pdf}{Open Mathematics,
+revision \texttt{42787205b925}}.
+
+\bibitem{insertion}
+N.~Abdul-Hadi, \emph{Vertex insertion in Hamiltonian tetrahedralizations of
+convex three-polytopes},
+preprint (2026), \href{https://github.com/nazeeh111/open-mathematics/blob/42787205b925141d6c5b9a2cdc3ec9921b78a7f7/problems/16-hamiltonian-tetrahedralization/fan-insertion.pdf}{Open Mathematics,
+revision \texttt{42787205b925}}.
+
+\bibitem{arkin}
+E.~M. Arkin, M.~Held, J.~S.~B. Mitchell and S.~S. Skiena,
+\href{https://doi.org/10.1007/BF01782475}{\emph{Hamiltonian triangulations
+for fast rendering}}, The Visual Computer \textbf{12} (1996), 429--444.
+
+\bibitem{chin}
+F.~Chin, Q.-H. Ding and C.~A. Wang,
+\href{https://www.aporc.org/LNOR/5/ISORA2005F16.pdf}{\emph{On Hamiltonian
+tetrahedralizations of convex polyhedra}}, Operations Research and Its
+Applications, Lecture Notes in Operations Research \textbf{5} (2005),
+206--216.
+
+\bibitem{esc}
+F.~Escalona, R.~Fabila-Monroy and J.~Urrutia,
+\href{https://doi.org/10.1007/s40590-015-0080-8}{\emph{Hamiltonian
+tetrahedralizations with Steiner points}},
+Bol. Soc. Mat. Mex. \textbf{23} (2017), 537--547.
+
+\bibitem{notes}
+Open Mathematics, \emph{Hamiltonian tetrahedralizations},
+problem~16, notes on
+\href{https://github.com/nazeeh111/open-mathematics/blob/42787205b925141d6c5b9a2cdc3ec9921b78a7f7/problems/16-hamiltonian-tetrahedralization/simple/README.md}{simple polytopes},
+\href{https://github.com/nazeeh111/open-mathematics/blob/42787205b925141d6c5b9a2cdc3ec9921b78a7f7/problems/16-hamiltonian-tetrahedralization/simple/trails.md}{spanning trails},
+\href{https://github.com/nazeeh111/open-mathematics/blob/42787205b925141d6c5b9a2cdc3ec9921b78a7f7/problems/16-hamiltonian-tetrahedralization/two-plane-join.md}{two planes} and
+\href{https://github.com/nazeeh111/open-mathematics/blob/42787205b925141d6c5b9a2cdc3ec9921b78a7f7/problems/16-hamiltonian-tetrahedralization/gluing/seam.md}{the triangular seam},
+revision \texttt{42787205b925} (2026).
+
+\bibitem{data}
+Open Mathematics, \emph{Joining cycles and retaining tetrahedra in
+Hamiltonian tetrahedralizations of convex three-polytopes}, problem~16,
+\href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/16-hamiltonian-tetrahedralization/fans}{examples and replay programs} and
+\href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/16-hamiltonian-tetrahedralization/lean/geometry}{Lean sources} (2026).
+
+\bibitem{topp}
+The Open Problems Project, \emph{Hamiltonian tetrahedralizations},
+\href{https://topp.openproblem.net/p29}{Problem~29},
+\href{https://github.com/edemaine/topp/blob/06fe9cb6d71de317e1941d5569a01b148ed6ace7/Problems/P.000029}{source revision \texttt{06fe9cb6d71d}},
+accessed December 26, 2026.
+
+\end{thebibliography}
+\end{document}
