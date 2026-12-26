@@ -10,6 +10,8 @@ $$
 
 This gives an affirmative answer to [ORdős Problem 58](https://github.com/ordos-problems/ordos-problems.github.io/blob/main/api/problems/kunit-prophet-iid-monotonicity-in-T.json). In particular, the infimum over all horizons equals the limit $\beta_k$, and $v_{k,T}\ge\beta_k+\sqrt{k}/(1000T)$.
 
+The [rejection-rank paper](../rejection-rank/) constructs a distribution on single rejections of a longer decision word. Removing the marked rejection preserves all $k$ selections. The [formal application](../rejection-rank/anc/Check.lean) gives the simultaneous price inequalities for the shorter words and bounds the mean distance of the conditional rank distribution from uniform.
+
 The [signed Gaussian comparison](../skew-correction/) cancels a cubic error at a fixed probability. Its [Lean application](../skew-correction/anc/Check.lean) verifies the bound $Mn(v_{k,n}-v_{k,N})>0.0059D-0.144$ for $D\ge25$, a positive bound for every capacity when $N\ge24{,}245$ or $M\ge23{,}603$, and a finite reduction to 12,743,538 pairs.
 
 [Rescaling the deletion bound](../rescaling/) transfers a spline to shorter rejection budgets by changing its time and space scales. The [Lean application](../rescaling/anc/Check.lean) proves a normalized gap above $1/10{,}000$ for every capacity when the longer horizon is at least 58,616. It also gives a smaller finite reduction of the universal comparison and a lower bound on the distance to the limiting ratio.

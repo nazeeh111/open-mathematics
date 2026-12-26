@@ -117,6 +117,12 @@ Import `Prophet58.QuartComplete`. The [direct statements](../../four-choice-kern
 * [RebateSpace](Prophet58/RebateSpace.lean) and [RebateTime](Prophet58/RebateTime.lean) control interpolation. [RebateMove](Prophet58/RebateMove.lean) handles transitions, [RebateCost](Prophet58/RebateCost.lean) bounds the terminal cost and [RebatePool](Prophet58/RebatePool.lean) charges the forced visits.
 * [RebateFinish](Prophet58/RebateFinish.lean) gives the long-horizon comparison. [QuartData](Prophet58/QuartData.lean) and [RebateData](Prophet58/RebateData.lean) check the finite and interpolation data in the kernel.
 
+## Conditional deletion of a rejection
+
+[RankTrace](Prophet58/RankTrace.lean) defines a word, deletion by reverse rank, the posterior mass vector and the expectation on paths. [RankMass](Prophet58/RankMass.lean) proves normalization. [RankLower](Prophet58/RankLower.lean) proves a common lower bound for every price test. [RankFloor](Prophet58/RankFloor.lean) and [RankRate](Prophet58/RankRate.lean) prove lower and upper bounds for total variation.
+
+[RankComplete](Prophet58/RankComplete.lean) gives the coupled comparison at the original longer infimum with independent private randomization allowed. The [standalone application](../../rejection-rank/anc/Check.lean) states the bounds in terms of normalized probabilities. See the [114 reports](../../rejection-rank/verified/lean.txt) and [scope](../../rejection-rank/review.md).
+
 ## Signed Gaussian correction
 
 [SkewClocks](Prophet58/SkewClocks.lean) controls the two signs of the cumulative correction on each branch. [SkewStep](Prophet58/SkewStep.lean) gives the Taylor estimate. [SkewWalk](Prophet58/SkewWalk.lean) bounds the cost on a calibrated tree. [SkewComplete](Prophet58/SkewComplete.lean) proves a strict quantitative bound for $kM\ge625N$ and the corresponding estimate above the limit.

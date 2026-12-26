@@ -1,6 +1,6 @@
 # Adjacent horizons in the IID multi-unit prophet inequality
 
-**ORdős Problem 58, 20 December 2026.** The [computer-assisted proof](monotonicity/monotonicity.pdf) and [uniform lower bound](uniform-lower-bound/reach.pdf) give strict decrease for every integer $1\le k\le T$. Each horizon has its own infimum over known nonnegative i.i.d. laws of finite positive mean.
+**ORdős Problem 58, 26 December 2026.** The [computer-assisted proof](monotonicity/monotonicity.pdf) and [uniform lower bound](uniform-lower-bound/reach.pdf) give strict decrease for every integer $1\le k\le T$. Each horizon has its own infimum over known nonnegative i.i.d. laws of finite positive mean.
 
 The unrestricted result is an author claim in an unrefereed preprint. Frontier's review concerns the [two-choice theorem](two-choice-kernel/) only. The [Lean proof of that theorem](monotonicity/lean/Prophet58/PairComplete.lean) covers the infimum over laws. Other formal results have their own verification records below. The general proof uses additional integer calculations outside Lean.
 
@@ -52,6 +52,8 @@ A_{k,N}-A_{k,N-1}\sim\frac{\kappa kD}{2MN}.
 $$
 
 The [Lean application](additive-comparison/anc/Check.lean) proves the finite minimum under convex order and relates its zero set to the infimum over all admissible laws. The [exact checks](additive-comparison/verified/check.txt) give a strict local minimum of the scaled difference at four draws with two slots. [LaTeX](additive-comparison/additive.tex) · [Archive](additive-comparison/arxiv.tar.gz) · [Reproduction](additive-comparison/) · [Scope](additive-comparison/review.md)
+
+The [deletion coupling](rejection-rank/rank.pdf) shortens an optimal decision word by one rejection, preserving every selection. For $N=k+M$ and $D^2=kM/N$, the mean total variation from a uniform rejection is at most $2\sqrt{\min(k,M)}/M$. As both budgets grow it is asymptotic to $cD/M$ with $0.29708732<c<0.29708733$. [Exact tests for five selections](rejection-rank/verified/) separate the best word-dependent and word-independent rank laws. [Lean](rejection-rank/anc/Check.lean) · [LaTeX](rejection-rank/rank.tex) · [Source archive](rejection-rank/arxiv.tar.gz) · [Verification](rejection-rank/review.md)
 
 The [signed Gaussian comparison](skew-correction/skew.pdf) gives a [Lean proof](skew-correction/anc/Check.lean) of strict decrease whenever $kM\ge625N$, where $N=n+1$ is the longer horizon and $M=N-k$. The combined proof covers every capacity for $N\ge24{,}245$ or $M\ge23{,}603$. Its exact finite reduction has 12,743,538 pairs. The [partition in Lean](skew-correction/audit/Families.lean) and the [integer audit](skew-correction/review.md#how-the-two-cost-calculations-cover-the-finite-set) match those pairs to the two separate arithmetic replays of the all-horizon proof. [LaTeX](skew-correction/skew.tex) · [Source archive](skew-correction/arxiv.tar.gz) · [Verification](skew-correction/review.md)
 

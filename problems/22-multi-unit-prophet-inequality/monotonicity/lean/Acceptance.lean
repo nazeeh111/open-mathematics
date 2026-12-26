@@ -315,6 +315,12 @@ example (t : ℕ) (ht : 2 ≤ t) :
 #check Skew.ends
 #check Skew.limits
 
+#check Rank.coupling
+#check Rank.seeded
+#check Rank.probabilities
+#check Rank.distance_bounds
+#check Rank.improvement
+
 #check IID.moment_loss
 #check IID.moment_seeded
 #check IID.dual_every_law
@@ -2523,3 +2529,111 @@ example (t : ℕ) (ht : 2 ≤ t) :
 #print axioms Prophet58.IID.skew_long_seeded
 #print axioms Prophet58.IID.skew_outside
 #print axioms Prophet58.IID.skew_reduction
+
+#print axioms Prophet58.Rank.Rule.up_nn
+#print axioms Prophet58.Rank.Rule.down_nn
+#print axioms Prophet58.Rank.Rule.balance
+#print axioms Prophet58.Rank.average
+#print axioms Prophet58.Rank.Rule.shifts
+#print axioms Prophet58.Rank.normal
+#print axioms Prophet58.Rank.step_rule
+#print axioms Prophet58.Rank.mass_mult
+#print axioms Prophet58.Rank.energy_mult
+#print axioms Prophet58.Rank.spike
+#print axioms Prophet58.Rank.mass_put
+#print axioms Prophet58.Rank.energy_put
+#print axioms Prophet58.Rank.segment
+#print axioms Prophet58.Rank.mass_pad
+#print axioms Prophet58.Rank.root
+#print axioms Prophet58.Rank.State.left
+#print axioms Prophet58.Rank.State.right
+#print axioms Prophet58.Rank.State.finish
+#print axioms Prophet58.Rank.State.complete
+#print axioms Prophet58.Rank.Word.length
+#print axioms Prophet58.Rank.Word.unchanged
+#print axioms Prophet58.Rank.Word.deleted
+#print axioms Prophet58.Rank.trues
+#print axioms Prophet58.Rank.falses
+#print axioms Prophet58.Rank.Path.word
+#print axioms Prophet58.Rank.avg_const
+#print axioms Prophet58.Rank.avg_shift
+#print axioms Prophet58.Rank.avg_compare
+#print axioms Prophet58.Rank.next_rule
+#print axioms Prophet58.Rank.finish_state
+#print axioms Prophet58.Rank.normalized
+#print axioms Prophet58.Rank.old
+#print axioms Prophet58.Rank.total
+#print axioms Prophet58.Rank.avg_equal
+#print axioms Prophet58.Rank.avg_sum
+#print axioms Prophet58.Rank.prior_mean
+#print axioms Prophet58.Rank.split_at
+#print axioms Prophet58.Rank.State.prior_eq
+#print axioms Prophet58.Rank.future_mean
+#print axioms Prophet58.Rank.price_layer
+#print axioms Prophet58.Rank.score_full
+#print axioms Prophet58.Rank.score_forced
+#print axioms Prophet58.Rank.erase_zeros
+#print axioms Prophet58.Rank.fee_full
+#print axioms Prophet58.Rank.fee_forced
+#print axioms Prophet58.Rank.cell_take
+#print axioms Prophet58.Rank.erase_out
+#print axioms Prophet58.Rank.cell_pass
+#print axioms Prophet58.Rank.prefix_sum
+#print axioms Prophet58.Rank.suffix_sum
+#print axioms Prophet58.Rank.fee_take
+#print axioms Prophet58.Rank.fee_pass
+#print axioms Prophet58.Rank.avg_inc
+#print axioms Prophet58.Rank.take_score
+#print axioms Prophet58.Rank.old_after
+#print axioms Prophet58.Rank.pass_score
+#print axioms Prophet58.Rank.price_both
+#print axioms Prophet58.Rank.settle
+#print axioms Prophet58.Rank.dominate
+#print axioms Prophet58.Rank.linear_abs
+#print axioms Prophet58.Rank.distance_split
+#print axioms Prophet58.Rank.State.tail
+#print axioms Prophet58.Rank.base
+#print axioms Prophet58.Rank.settle_full
+#print axioms Prophet58.Rank.settle_clip
+#print axioms Prophet58.Rank.disc_pos
+#print axioms Prophet58.Rank.disc_small
+#print axioms Prophet58.Rank.Rule.shift_bound
+#print axioms Prophet58.Rank.Rule.squares
+#print axioms Prophet58.Rank.bank_mono
+#print axioms Prophet58.Rank.bank_base
+#print axioms Prophet58.Rank.Rule.allowance
+#print axioms Prophet58.Rank.end_le
+#print axioms Prophet58.Rank.Rule.spatial
+#print axioms Prophet58.Rank.Rule.budget
+#print axioms Prophet58.Rank.Rule.together
+#print axioms Prophet58.Rank.advance
+#print axioms Prophet58.Rank.positive_energy
+#print axioms Prophet58.Rank.zero_state
+#print axioms Prophet58.Rank.pass_estimate
+#print axioms Prophet58.Rank.estimate
+#print axioms Prophet58.Rank.room
+#print axioms Prophet58.Rank.inflation
+#print axioms Prophet58.Rank.risk_eq
+#print axioms Prophet58.Rank.rough
+#print axioms Prophet58.Rank.start
+#print axioms Prophet58.Rank.explicit
+#print axioms Prophet58.Rank.unit
+#print axioms Prophet58.Rank.uniform
+#print axioms Prophet58.Rank.last
+#print axioms Prophet58.Rank.force
+#print axioms Prophet58.Rank.floor_bound
+#print axioms Prophet58.Rank.avg_div
+#print axioms Prophet58.Rank.probabilities
+#print axioms Prophet58.Rank.variation_eq
+#print axioms Prophet58.Rank.payoff_eq
+#print axioms Prophet58.Rank.price_bound
+#print axioms Prophet58.Rank.long_label
+#print axioms Prophet58.Rank.labelled
+#print axioms Prophet58.Rank.long
+#print axioms Prophet58.Rank.legal
+#print axioms Prophet58.Rank.short
+#print axioms Prophet58.Rank.distance_bounds
+#print axioms Prophet58.Rank.coupled
+#print axioms Prophet58.Rank.coupling
+#print axioms Prophet58.Rank.seeded
+#print axioms Prophet58.Rank.improvement

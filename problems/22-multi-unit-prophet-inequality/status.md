@@ -223,3 +223,11 @@ The [direct application in Lean](rescaling/anc/Check.lean) verifies these compar
 ## A signed correction and a smaller formal reduction, 24 December 2026
 
 The [signed correction](skew-correction/) cancels the cubic term in the conditional estimate at a fixed comparison probability. It gives a quantitative proof for $D\ge25$, improving the earlier coefficient $1/400$ for $D\ge43$. The [Lean application](skew-correction/anc/Check.lean) combines the new estimate with earlier ones. It proves strict decrease for every capacity at $N\ge24{,}245$ or $M\ge23{,}603$. The finite reduction has 12,743,538 pairs. The [mathematical all-horizon proof](uniform-lower-bound/) still relies on the two cost computations checked by separate arithmetic programs.
+
+## Deleting one rejection, 26 December 2026
+
+The [coupling](rejection-rank/) takes a longer optimal Markov flow and deletes one rejection. Every shorter word keeps all the selections. Its guarantee follows by using the projected short edge masses for upper-quantile decisions. The [Lean statements](rejection-rank/anc/Check.lean) verify the finite word comparison at the exact longer infimum and the bounds for total variation. The full strict gain uses the earlier general cost estimates. The [verification record](rejection-rank/review.md) describes the independent exact replays and the scope of the formalization.
+
+In the five-of-twenty-nine example, every optimal flow needs a change of more than $0.00122339$ in total variation from uniform for a rank independent of the word. A conditional rank law can cost less than $0.000041751$ with a suitable realization of the same flow. The Markov minimum lies strictly between these two regimes. Failure of uniform deletion is a failure of that proposed comparison alone.
+
+The [ORdős entry](https://ordos-problems.github.io/problems/kunit-prophet-iid-monotonicity-in-T.html) still listed the problem as open when checked on 26 December. A public [research note by Adrián Vázquez Velasco](https://github.com/aadrianvv/kiwi-math-slopdrop/blob/0935a94b09d2933f408bdc0b854e8acc02c5f527/partials/r389-adjacent-prophet/PROOF.md) proves an eventual adjacent inequality at each fixed capacity from two to ten. An independent evaluation reproduced its nine final integer comparisons. The general theorem in this repository remains an unrefereed author claim.

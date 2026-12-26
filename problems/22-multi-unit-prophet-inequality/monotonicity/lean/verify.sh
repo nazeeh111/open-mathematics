@@ -98,6 +98,9 @@ done
 for s in scalars squares cube alternate; do
   python3 -I -B "../../skew-correction/anc/$s.py" | cmp - "../../skew-correction/verified/$s.txt"
 done
+for s in flow repair moves integral replay words series controls; do
+  python3 -I -B "../../rejection-rank/anc/$s.py" | cmp - "../../rejection-rank/verified/$s.txt"
+done
 lake build
 lake env lean --version
 python3 -I -B - <<'PY'
