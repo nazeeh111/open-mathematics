@@ -907,3 +907,30 @@ In particular, a group of order greater than eight preserving the
 unordered pair of inverse masks must be the full group of units modulo
 nine times the two signs modulo 37. This surviving possibility and
 the cases with no reflection are outside the exclusion.
+
+## Positive controls for order-three lifts to 111
+
+[The control program](code/circle_controls.py) restores the 25 pairs of
+length-111 projections in the graph input. Each ordering of each pair
+specifies a first row, a length-37 margin of a known partner and the
+possible row totals at three. The two solvers must recover that partner.
+These tests concern exact correlations of the projected rows.
+
+From this problem directory run
+
+```sh
+d=$(mktemp -d)
+c++ -std=c++17 -O3 code/circle_partner.cpp -o "$d/first"
+c++ -std=c++17 -O3 code/check_circle_partner.cpp -o "$d/second"
+python3 -B code/circle_controls.py "$d/first" "$d/second"
+```
+
+Both programs recover every specified partner. The full sorted lists
+agree, with 100 ordered completions over 50 tests. The verifier checks
+the alphabet, the order-three action, both margins and all 111
+correlation sums on every returned pair. The [second
+program](code/check_circle_partner.cpp) obtains its ternary coefficients
+by direct cyclic products, extends tables one coordinate at a time,
+recovers the central column by subtraction and checks integer lags
+without the first program's finite-field character test. No sign lift
+to 333 is inferred from these controls.
