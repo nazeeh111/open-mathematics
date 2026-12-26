@@ -21,6 +21,14 @@
 
 The papers below give another SAT reduction and more restricted target classes.
 
+## Hidden DNF and CNF gates
+
+[Paper](weighted-gates/branching.pdf) · [LaTeX](weighted-gates/branching.tex) · [arXiv source](weighted-gates/branching.tar.gz) · [Learner](weighted-gates/code/marked.py) · [Run an example](weighted-gates/) · [Lean 4](barrier/lean/TollAcceptance.lean) · [Verification and contributions](weighted-gates/verification.md)
+
+**Constructive partial result for Section 4.** Theorem 1.3 adds monotone $k$-DNF and $k$-CNF gates of arbitrary arity to disjoint substitutions, dominant tests and increasing gates of arity at most $d$. For fixed $k$ and logarithmic $d$, exact recovery of a hidden expression from membership queries takes polynomial time. To write an ordinary decision tree, mark any inputs at each width gate such that no minimal certificate of either sign contains two marks. A path pays one for each passage through an unmarked input at such a gate. When the maximum payment is bounded, the total time is polynomial in $n,s,1/\epsilon$ and the uniform error is at most $\epsilon$. The learner finds the marks itself.
+
+The [weighted certificate bound](weighted-gates/branching.pdf#page=13) permits interleaved tests in the hidden comparison tree. In a [36-bit hidden example](weighted-gates/code/layered.json) the learner defers four children and returns an exact 67-leaf tree. The last family in Section 9 shows where the height guarantee stops.
+
 ## Disjoint substitution and variable comparisons
 
 [Paper](hierarchies/substitution.pdf) · [LaTeX](hierarchies/substitution.tex) · [arXiv source](hierarchies/substitution.tar.gz) · [Algorithms](hierarchies/) · [Lean](barrier/lean/CrownAcceptance.lean) · [Verification and contributions](hierarchies/verification.md)

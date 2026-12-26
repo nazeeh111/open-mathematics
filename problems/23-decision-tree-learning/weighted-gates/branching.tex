@@ -1,0 +1,1841 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage{microtype}
+\hypersetup{
+ pdftitle={Learning monotone decision trees with hidden DNF and CNF gates},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Learning with membership queries under the uniform distribution},
+ pdfkeywords={Decision trees, monotone Boolean functions, composition, certificates}}
+\setlength{\textwidth}{33pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\vol}{\mathcal B}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\terms}{\mathcal P}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\del}[1]{\setminus\{#1\}}
+\newcommand{\class}{\mathcal A}
+\title[Hidden DNF and CNF gates]{Learning monotone decision trees\\with hidden DNF and CNF gates}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 06E30}
+\keywords{Decision trees, proper learning, membership queries, monotone Boolean functions}
+
+\begin{document}
+
+\begin{abstract}
+We study increasing Boolean functions with an unknown decision tree
+of at most $s$ leaves. A hidden expression may use monotone
+$k$-DNF and $k$-CNF gates of arbitrary arity, arbitrary increasing
+gates of logarithmic arity, disjoint substitutions and tests of
+dominant variables. The two branches of a test may share variables.
+For fixed $k$ we recover an exact expression from membership queries
+in polynomial time. A set of inputs at a width gate may be marked
+if every fixing of the other inputs leaves at most one marked
+input relevant. We count passages through unmarked inputs. For a
+bounded count along every dependency path we obtain a
+deterministic polynomial-time proper learner under the uniform
+distribution. Neither the marks nor the expression are given.
+For a nonconstant monotone $k$-DNF applied to disjoint nonconstant
+increasing functions, we bound a sum of products over its minimal
+negative certificates by $2k$ times the minimum number of two-leaf
+subtrees of the composition. The constant is sharp. This
+bound allows the learner to defer a choice among several
+expensive inputs through arbitrarily many successive gates. The general monotone target problem remains open.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Let $f\colon\bits^n\to\bits$ be increasing in the coordinatewise
+order. We have access to membership queries, each returning $f(x)$
+at a point of our choice. An integer $s\ge1$ bounds the number of
+leaves of some exact decision tree for $f$. We are given $n,s$ and
+a rational $0<\eps<1$. The desired output is a single decision tree
+$T$, with ordinary variable tests and bit labels, satisfying
+\[
+              \Pr_{X\text{ uniform on }\bits^n}[T(X)\ne f(X)]\le\eps .
+\]
+The tree can have more than $s$ leaves and need not itself be
+increasing. This is the monotone target milestone in the problem
+of Blanc, Lange, Qiao and Tan \cite[Section~4]{BLQTopen}, with
+weakly proper output. The results below are deterministic.
+All logarithms are binary. We allow polynomial time for reading
+the parameters and doing arithmetic on their encodings.
+
+A monotone $k$-DNF is a disjunction of conjunctions of at most $k$
+unnegated variables each. Interchanging disjunction and conjunction
+gives a monotone $k$-CNF. These descriptions allow very many
+inputs. Even for $k=2$, take an arbitrary graph and ask whether
+the set of selected vertices contains an edge. None of the inputs
+need be interchangeable. Substituting another such function for a
+vertex can destroy the width bound, and a sequence of substitutions
+can destroy it for both signs.
+
+\subsection{The promise}
+
+Call a variable $i$ \emph{dominant} if replacing $01$ by $10$ on
+the ordered pair $(i,j)$ cannot decrease the value, for every
+$j\ne i$ and every assignment of the remaining variables. Fix
+integers $d,k\ge2$.
+
+\begin{definition}\label{def:syntax}
+An expression in $\class_{d,k}$ is built using the following rules.
+It represents an increasing Boolean function.
+\begin{enumerate}
+\item An increasing gate of arity at most $d$ is allowed. We call it
+a small gate. Constants and literals are included.
+\item A monotone $k$-DNF or $k$-CNF of arbitrary arity is allowed.
+We call an application of this rule a width gate.
+\item Substitute an expression into one input of another expression.
+The inserted variables are disjoint from the remaining outer
+variables.
+\item Test a dominant variable, giving an expression for each of its
+two cofactors. Both branches can use the same remaining variables.
+\end{enumerate}
+We allow renaming and unused variables. We call a gate used directly
+in the first two rules a \emph{bare} gate. Only its relevant inputs
+need be specified. We may use the small gate rule whenever it applies.
+\end{definition}
+
+The dominance condition is on the positions of the expression
+where the rule is applied. Upon substitution a position can stand
+for a whole block of variables. In particular, positive weighted
+thresholds of unbounded arity are available without the width rule.
+One can test an input of greatest weight and continue on the two
+residual thresholds.
+
+\begin{definition}\label{def:height}
+At a width gate a set $T$ of inputs is \emph{admissible} if
+each assignment to the other inputs leaves a function on $T$
+which is constant or a projection. In particular any singleton
+or the empty set is admissible. Mark the positions of any one
+admissible set at each width gate.
+A dependency path through a gate goes to any one of its inputs.
+At a test the path can end at the tested position or continue in
+either cofactor. At a substitution, paths to the replaced input
+are continued by paths through the inserted expression. Paths to
+other outer inputs are unchanged. A passage through a width gate
+costs one if the selected input is unmarked and zero otherwise.
+All other steps are free. The \emph{height} is the maximum total
+cost of an input path, with value zero if there are no paths.
+\end{definition}
+
+It suffices that a representation with the specified bounds exists.
+In counting height we suppress constant and ignored pieces and
+remove identity substitutions, including unary projections. At a test with two live cofactors a variable may
+have paths through both. We maximize over these paths separately.
+
+\begin{theorem}\label{th:main}
+Assume $f$ has a representation in $\class_{d,k}$ of height at
+most $h$. Put
+\[
+     D=4k(22+9\ceil{\log k}),\qquad
+     L=3\bigl(9D^{(k-1)h}\ceil{\log s}+\ceil{\log(2/\eps)}\bigr).
+\]
+\begin{enumerate}
+\item One can recover an exact expression and the minimal
+certificates of both signs in time $2^{O(d)}\poly_k(n,s)$, using
+only membership queries. This bound does not depend on $h$.
+\item One can write a tree of error at most $\eps$ and depth at
+most $L$ in time $2^{O(d+L)}\poly_k(n,s)$, with no additional
+queries. In fact $(k-1)h$ may be replaced by the height attained
+on the recovered expression, which is at most $(k-1)h$.
+\end{enumerate}
+The algorithm can use $d,k$. It needs neither the expression, the
+marked positions, $h$, nor the witnessing tree.
+\end{theorem}
+
+Here and below $\poly_k$ denotes a polynomial for each fixed $k$.
+Thus for fixed $k,h$ and $d=O(\log(2ns/\eps))$ the total running
+time, including the output, is polynomial in $n,s,1/\eps$.
+Even with $h=1$ a path may encounter arbitrarily many width
+gates. Section~\ref{sec:family} gives examples with a polynomial
+leaf bound where restricting the marking to one position per
+gate would require unbounded height.
+
+\subsection{Method}
+
+There are three difficulties. First, intermediate expressions must
+be found using only answers about the original target. We use the
+provisional factorizations of \cite{Substitution}. At the end of a
+recursive attempt we may have guessed a polarity and constructed
+a small DNF for just part of a function. Its dual description can
+be extremely large. We explain how to stop early and still produce
+a new certificate of the original function. Second, a successful
+factorization can differ substantially from the one giving the
+promise. We assign a separate budget to each input and show that a
+newly discovered block can be split off within these budgets. This
+step uses the classical Three Modules Theorem.
+
+Third, a small expression does not by itself give a small output
+tree. Consider a composition
+\[
+                    F=g(J_1,\dots,J_m)
+\]
+on disjoint blocks, where every $J_i$ is increasing and nonconstant,
+and $g$ is a nonconstant monotone $k$-DNF.
+Let $V(F)$ be the minimum number of internal nodes with two leaf
+children in an exact tree. With a directional version $U_0$
+defined in Section~\ref{sec:measure}, we prove the sharp inequality
+\begin{equation}\label{eq:main}
+        \sum_{N\in\terms_0(g)} \prod_{i\in N} U_0(J_i)
+                  \le 2kV(F)
+\end{equation}
+where $\terms_0(g)$ comprises the
+minimal sets of zeros forcing output zero. This inequality compares
+a sum over the logical gate to an arbitrary raw tree. That tree
+may interleave probes of different blocks.
+
+The learner predicts replies to actual tests. It also makes
+integer payments towards evaluating entire blocks. A greedy rule
+decreases the weight of the outstanding certificates. We hold the prices of marked
+blocks in reserve. A block $J$ that remains relevant retains
+a certificate carrying its price. The resulting bound on how
+much can have been spent before the choice of $J$ allows this
+step to be repeated at arbitrarily many levels. Finally, a single
+cutoff on the number of raw tests turns the bound on wrong
+predictions into a uniform error guarantee.
+
+\subsection{Related work}
+
+Blanc et al.\ \cite{BLQT} obtain an almost-polynomial proper learner.
+For monotone targets it works from uniform examples and can return
+an $s$-leaf tree. O'Donnell and Servedio \cite{OS} give a
+polynomial-time learner at fixed accuracy with a different
+hypothesis representation. The conditional result of Wang
+\cite[Theorem~1.1]{Wang} concerns unrestricted targets. Its
+reduction supplies no monotonicity promise.
+
+Our starting point is the learner for disjoint substitution,
+dominant tests and small gates in \cite{Substitution}. We recall
+its interfaces and give the additional proofs for width gates.
+The companion paper \cite{ReadOnce} constructs proper learners for
+read-once formulas using the number of classes of interchangeable
+inputs at a gate. A graph with distinct neighborhoods can require
+linearly many classes. The interaction graph in \cite[Section~4]{Forgetting} joins
+two inputs if a restriction can give their AND or OR. Our
+admissible sets are its independent sets, as also follows from
+the characterization there by prime certificates. The algorithm
+in \cite{Forgetting} searches over restrictions representing
+residual functions. We use independence to defer requests
+within a composition. The older identification problems for
+read-once threshold formulas and generalized bases are treated in
+\cite{BHHK,BHH}. Here the output must be an ordinary tree and its
+cost is compared with an independently promised tree.
+
+We use two classical ideas in the recovery argument. The result
+on overlapping blocks is the increasing case of the Three Modules
+Theorem, discussed by Bioch \cite[Theorem~2]{Bioch} with attribution
+to Ashenhurst and Singer. For incremental generation in hypergraphs
+of bounded dimension see Boros, Gurvich, Elbassioni and
+Khachiyan \cite{BGEK}. We give the link argument and the cap needed
+here. For the distinction between decision tree rank and weighted
+depth under composition see Dahiya and Mahajan \cite{DM}.
+Allen et al.\ \cite{AHKU} study evaluation of monotone DNF under
+expected testing costs. Our cost counts wrong predictions on a
+path, with additional charges for requesting whole functions. We
+will use it to write a tree with an explicit worst-case size bound.
+
+\section{Recovering a hidden expression}\label{sec:recover}
+
+We work on a set $I$ of remaining positions. For $b\in\bits$ and
+$C\subseteq I$ its extremal point has value $b$ on $C$ and $1-b$
+elsewhere. A \emph{term of sign $b$} is a minimal $C$ forcing
+value $b$ when all its positions are set to $b$. Write
+$\terms_b(f)$ for the family of such sets. By monotonicity one
+tests forcing at the extremal point and minimality by trying
+single deletions. Any point of value $b$ yields a term in at most
+$|I|$ further queries by greedy deletion from its set of $b$'s.
+Every relevant variable belongs to a term of each sign, as one
+sees by shrinking both ends of an edge on which it is pivotal.
+
+The two term lists together have size at most $s$, even after
+restricting some coordinates. Indeed pruning an exact tree under
+the restriction preserves the bound on its leaves. Points of opposite labels reach different leaves. If the
+points of two distinct terms of the same sign reached one leaf,
+the point of their intersection would reach it too, contradicting
+minimality.
+
+We use two elementary rules throughout.
+\begin{enumerate}
+\item After a restriction every residual term lifts to a term of
+the same sign before the restriction, with exactly the same free
+positions. Add all fixed positions of the term's sign and shrink.
+No free position can be lost. In particular an upper bound on
+term lengths of a given sign survives restriction.
+\item In a composition on disjoint nonconstant blocks a term of
+sign $b$ consists of a term of that sign of the outer gate, with
+each of its inputs replaced by a term of the same sign of the
+corresponding block. At the extremal point the set of blocks
+giving $b$ must be minimal, since otherwise one could drop the
+pins in a whole block. The within-block choice must also be
+minimal. Conversely, loss of a single pin in such a union changes
+a required block and hence the answer. The support of the union
+specifies the contributing blocks uniquely.
+\end{enumerate}
+In particular a width gate is characterized by the length bound
+$k$ on all terms of one specified sign. We call that sign its
+orientation. The dual $f^\ast(x)=1-f(1-x)$ interchanges the signs.
+
+\subsection{Using a tentative decomposition}
+
+A nonempty block $M$ of the support is a \emph{module} if all
+nonconstant sections obtained by fixing its exterior are identical.
+Its common section $f_M$ exists by relevance. Each exterior
+assignment gives either this section or a constant, so $f$ is the
+substitution of $f_M$ in a quotient $f/M$. The quotient can be
+realized by pinning all of $M$ but one position on a pivotal edge
+of $f_M$. Both factors are thus restrictions up to renaming. A
+\emph{proper} module here has size between two and $|I|-1$ on
+the support $I$.
+
+We recall precisely what is needed from the recovery procedure of
+\cite[Sections~2--4]{Substitution}. A task is an actual restriction
+of the oracle, with a set $K$ of verified terms. A proposed function
+respects $K$ when those terms are minimal in it too. Enumerating
+the terms of such a proposal gives a verifier. If a term fails to
+force its label in the target, its extremal point gives a disagreement.
+If the term has a redundant pin in the target, the point for the
+deletion gives a disagreement. Shrinking either disagreement for the
+target's sign preserves the disagreement, by monotonicity of the
+proposal. We get a true term outside $K$. At most $s$ distinct
+terms can pass. When every term passes, at every point the
+proposal's answer is forced in the target.
+
+Here is the general form of the recursion that we use.
+\begin{lemma}[Recovery with a terminal procedure]\label{le:recover}
+Suppose a restriction-closed class allows disjoint substitution
+and dominant tests. For a live task on its support without proper
+module or dominant variable and of arity greater than $d$, suppose a
+procedure under the promise returns either an exact permissible
+bare gate with its two complete lists or a true term outside $K$.
+Then the procedure can be used at the terminal tasks of
+\cite[Section~4]{Substitution}. The total number of calls to it is
+polynomial in $n,s$. The other work takes
+$2^{O(d)}\poly(n,s)$ time. The output is an exact expression
+together with the lists. Every bare gate of arity exceeding $d$
+in the output was obtained on such a terminal task.
+\end{lemma}
+\begin{proof}
+We give the reduction to the cited procedure, including the points
+where the promise is used. Start with $K=\varnothing$ at the root.
+Constant and all-singleton cases are handled directly by testing a
+constant, disjunction or conjunction respecting $K$. Disjunctions
+and conjunctions are written with dominant tests. If the known
+terms omit positions, provisionally pin those positions to zero.
+Check that the known terms remain minimal. A failure lifts to a new
+term since the projection of a known term is unchanged. After a
+successful recursive call verify the extension ignoring the omitted
+positions. Thereafter all positions in a continuing task occur in $K$.
+
+For clarity, the block search of \cite[Section~3]{Substitution}
+starts with each pair of positions. For a tentative block $M$ it
+uses one known pivotal edge to form genuine restrictions for the
+inner section and the outer representative $i$. For each term $C$
+in $K$ write $A=C\cap M$ and $E=C\setminus M$. With the same sign
+as $C$, project to $A$ inside and $E\cup\{i\}$ outside if
+$A\ne\varnothing$. Otherwise use only $E$ outside. The projection
+and forced-enlargement lemmas there have the following conclusions.
+A failed minimality check enlarges $M$ by a position necessary in
+every module containing it. A passing proper split gives true
+projected terms, and any fresh term in a child lifts freshly.
+Thus failure of every seed rules out any true proper module.
+After two successful children, verify the substituted lists by the
+preceding verifier. A passing split by itself does not certify a
+module.
+
+If no split passes, try every potential dominant $i$ on $K$.
+A term $C$ omitting $i$ must still force its sign when replacing
+any one member by $i$. This condition is necessary for both signs
+and, on the complete lists, sufficient for dominance. A failed
+comparison witnesses a positive term violating it by shrinking the
+higher-valued point. For a passing $i$, send a known term of sign
+$b$ containing $i$ to branch $b$ with $i$ deleted, and any other
+term of that sign to branch $1-b$ unchanged. A new term at
+$i=1-b$ lifts unchanged. At $i=b$, if a new term had a known lift
+omitting $i$, replacing one of its pins by $i$ would contradict
+minimality in the child. A known lift containing $i$ would have
+been sent. Thus a new term lifts freshly. Two successful children
+give complete lists by inserting the fixed pins of matching sign
+and minimizing. An actual failure of dominance then gives a new term.
+
+Only when neither step works is a gate requested. Up to arity $d$
+use the table. Beyond $d$ use the stated procedure. Every oracle on
+the way is a restriction, even if a guess was wrong. Thus the true
+function of this terminal task satisfies the promise, which is the
+only new hypothesis needed in place of the arity bound in
+\cite[Proposition~4.2]{Substitution}.
+
+Each fresh root term triggers a restart. There are at most $s$
+restarts. In one attempt measure the work at a node by
+\[
+                 \mu(K)=\sum_{(b,C)\in K}\max\{0,|C|-1\}.
+\]
+The projection rules imply that the sum of the children's
+measures is at most the parent's measure. Only tasks of positive measure recurse. There are at most
+$ns$ such tasks per level, the depth is at most $n$, and the number
+of children is at most two. The searches and verifications have the
+claimed cost by the cited lemmas and the cap on term checks.
+\end{proof}
+
+\subsection{Capped generation of the other sign}
+
+A transversal of a family of sets meets every member. The negative
+terms of a monotone DNF are exactly the minimal transversals of its
+positive terms. We will need only the beginning of this enumeration
+when the DNF is false as a proposed description.
+
+\begin{lemma}\label{le:links}
+Given a family $\mathcal E$ of sets of size at most $k$ on $I$
+and an integer $c\ge1$, one can output all its minimal transversals
+or $c$ distinct ones, whichever is fewer, in time
+$\poly_k(|I|,|\mathcal E|,c)$.
+\end{lemma}
+\begin{proof}
+We describe a bounded version of incremental generation
+\cite{BGEK}. Complementing a minimal transversal gives a maximal
+independent set, where an independent set contains no whole edge.
+If there is an empty edge there are no solutions, and if there are
+no edges the empty set is the only minimal transversal. Otherwise
+start with a greedily completed maximal independent set. Keep a
+queue and suppress duplicates.
+
+For a reached set $A$ and each $x\notin A$, form the link
+\[
+       \mathcal L=\{E\del{x}:x\in E\in\mathcal E,\
+                                    E\subseteq A\cup\{x\}\}
+\]
+on $A$. For each minimal transversal $B$ of the link, extend
+$(A\setminus B)\cup\{x\}$ greedily to a maximal independent set
+$W$. The starting set is independent, since every possible new edge
+through $x$ has lost a member. Each member of $B$ is necessary
+to hit some link edge, and so cannot return in $W$. In particular
+$A\setminus W=B$.
+
+This search needs just one completion per $B$. For any desired
+maximal independent set $T$ different from $A$, take $x\in T\setminus A$.
+The set $A\setminus T$ hits the link by independence of $T$.
+Choose a minimal transversal contained in it. Every resulting
+completion retains $A\cap T$ and adds $x$. A reached set maximizing
+the intersection with $T$ must therefore equal $T$ upon exhaustion.
+
+Use the same cap $c$ in all recursive calls on links of edge size
+at most $k-1$. If a link supplies $c$ transversals then the
+corresponding $W$'s are distinct by $A\setminus W=B$. The parent
+has reached its cap even if some of these sets were seen earlier.
+At most $c|I|$ calls are needed at each instance, with polynomial
+work per produced answer. Induction on $k$ gives the time bound.
+\end{proof}
+
+\begin{proposition}\label{pr:identify}
+Part~{\rm(1)} of Theorem~\ref{th:main} holds.
+\end{proposition}
+\begin{proof}
+The class is closed under restrictions. For a width gate use the
+lifting rule, and for a substitution restrict its two factors,
+pinning the representative if necessary. Dominance survives pins
+outside the tested position. If it becomes irrelevant the remaining
+function is constant, since a pivotal edge in another variable
+would violate dominance. When it is pinned, pass to the appropriate
+branch. In a reduced expression, a nontrivial substitution produces
+a proper module. A unary live increasing function is a projection.
+Consequently a terminal task of Lemma~\ref{le:recover} beyond arity
+$d$ must reduce to a bare width gate.
+
+Try the two orientations. Describe the positive one. If a known
+positive term is too long, discard this orientation. Otherwise
+enumerate all sets of size at most $k$ and test for positive terms.
+This costs $O_k(n^{k+1})$ queries. Take their disjunction of
+conjunctions. Each known negative term $C$ hits every edge of this
+proposal. For each $i\in C$ require an edge meeting $C$ precisely
+in $i$. If one is missing, $C$ is no longer minimal in the proposal,
+so the positive orientation cannot describe the target. Discard it.
+In the remaining case the proposal respects all of $K$.
+
+Use Lemma~\ref{le:links} with $c=s+1$. Check the generated opposite
+terms and the positive terms using the verifier. If the cap is
+reached, at least one check must fail, providing a fresh term.
+Otherwise the full lists are checked, with either exact success
+or a fresh term. The negative orientation uses the dual target.
+An orientation that really has the specified width cannot be
+discarded. This supplies the required procedure.
+\end{proof}
+
+\section{Passing budgets through a change of expression}\label{sec:blocks}
+
+An arbitrarily chosen proper module need not be displayed in
+the original expression. It can even cut across a displayed
+substitution. We give a test for admissibility,
+recall the crossing rule and then prove
+a version of factorization which tracks a separate budget for
+each input.
+
+\begin{lemma}\label{le:separated}
+A set $T$ of inputs of an increasing gate is admissible exactly
+when every term of either sign meets $T$ in at most one position.
+Admissibility passes to the surviving marked positions upon
+restriction.
+\end{lemma}
+\begin{proof}
+If a term meets $T$ in two or more positions, fix the exterior
+at its extremal point. The intersection remains minimal by the
+single-deletion tests, so the resulting function is neither
+constant nor a projection. Conversely, if every term meets $T$
+in at most one position, then after pinning the other inputs
+all residual terms have size at most one, by lifting. A live
+increasing function with this property is a projection, since a
+positive singleton and a negative singleton must coincide.
+The same lifting argument proves the restriction assertion.
+\end{proof}
+
+\begin{lemma}[Three Modules Theorem, increasing case]\label{le:cross}
+Let $S,M$ be modules of an increasing function on its support.
+Suppose $X=S\cap M$, $Y=S\setminus M$ and $Z=M\setminus S$ are
+all nonempty. Then $U=S\cup M$ is a module. Its function is
+either the conjunction or the disjunction of three functions
+on $X,Y,Z$ respectively, and $f_S,f_M$ use the same connective
+on the corresponding two parts.
+\end{lemma}
+\begin{proof}
+We include the argument for this case of \cite[Theorem~2]{Bioch}.
+Write $m(x,y)=f_S(x,y)$ and $n(x,z)=f_M(x,z)$. Every variable
+of each module is relevant to its function, since it is relevant
+to $f$. Fix an assignment $e$ outside $U$. The section has two forms
+\[
+             P_z(m(x,y))=Q_y(n(x,z)),
+\]
+where the maps, depending also on $e$, are increasing unary maps.
+If no $P_z$ is the identity the expression depends only on $z$.
+No $Q_y$ can then be the identity, since $n$ uses $X$. The
+expression must be constant. Thus for every active exterior
+both families contain the identity.
+
+Take $a$ for which $m(x,a)$ varies with $x$ and $c$ for which
+$n(x,c)$ varies with $x$. Such choices exist independently of $e$.
+For an active exterior, using an identity $P_z$ shows $Q_a$ is
+the identity. Likewise $P_c$ is the identity. Hence
+\[
+ u(x)=m(x,a)=n(x,c),\qquad
+ m(x,y)=Q_y(u(x)),\qquad n(x,z)=P_z(u(x)).
+\]
+Since $u$ takes both values, these equations determine the two
+families independently of the active exterior. The union is a module.
+The maps $P_z$ and $Q_y$ commute for every $z,y$, by the two forms
+of its function. Each family has a constant member by relevance of
+$Y,Z$. All constant members of both families have the same value,
+since opposite constants do not commute. If the value is zero,
+every map is conjunction with its value at one. If it is one,
+every map is disjunction with its value at zero. This gives the
+claimed factorization. The three factors are restrictions, by
+setting the other two at their neutral values.
+\end{proof}
+
+For a bare width gate $g$ of orientation $b$, define
+\[
+       \lambda_i(g,b)=\max\{|C|-1:C\in\terms_b(g),\ i\in C\}
+\]
+on relevant positions $i$. Assign charge zero to each marked
+position and $\lambda_i(g,b)$ to each other position. Small gates
+and tests have zero charge. The \emph{input charge} of a variable
+is the largest sum along any path to it. Thus substitution adds
+the charge of the outer representative to the charge of each
+inserted input. A test takes the maximum on each variable over
+the branches using it, with zero for the tested position. These
+charges are auxiliary quantities in a proof, not data required by
+the learner.
+
+\begin{lemma}\label{le:restrict}
+Given expression bounds on the individual input charges, any
+restriction has an expression obeying the same bounds on its
+remaining relevant inputs.
+\end{lemma}
+\begin{proof}
+At a width gate the lifting rule preserves each bound on
+$\lambda_i$. Keep the surviving marks by Lemma~\ref{le:separated}.
+If the remaining arity
+permits a small gate one may use it instead. At a substitution
+the inserted function may become constant or the outer function
+may stop using it. Suppressing the unused part only removes charges.
+Otherwise apply the additive rule. At a test, restrict the relevant
+cofactors and take maxima, or retain just the chosen branch for a
+fixed test. An irrelevant tested position after restriction gives
+a constant, as in Proposition~\ref{pr:identify}. This proves the
+claim by induction.
+\end{proof}
+
+\begin{lemma}[Factorization with input budgets]\label{le:pass}
+Suppose a nonconstant $f$ has an expression with individual
+charges at most $a_i$. Let $M$ be any module on the support.
+There are expressions for $f/M$ and $f_M$ and an integer $t\ge0$
+such that the representative in $f/M$ has charge at most $t$,
+all other quotient positions keep their bounds, and each input
+$i\in M$ has charge at most $a_i-t$ in $f_M$.
+\end{lemma}
+\begin{proof}
+Use induction on the given expression after removal of constants,
+unused pieces and identity substitutions. For a singleton take
+$t$ equal to its input charge and for the full set take $t=0$.
+Both factors of a small gate have arity at most $d$.
+
+\emph{A width gate.}
+Write $b$ for its orientation, $r$ for the representative of $M$
+and $T$ for the marked set. The factors have the same width
+bound since they are restrictions. For $i\in M$ the substitution
+rule gives the exact identity
+\[
+      \lambda_i(f,b)=\lambda_r(f/M,b)+\lambda_i(f_M,b).
+\]
+Indeed one may choose the two maximizing terms independently.
+For all other inputs the quotient length bound can only decrease.
+Mark the members of $T\cap M$ inside and $T\setminus M$
+outside. Mark the representative if $T\cap M\ne\varnothing$.
+These sets are admissible. An inner term extends to a full term
+by choosing a quotient term of the same sign through $r$.
+Likewise one can extend a quotient term through $r$ by an inner
+term of that sign containing any specified marked position
+inside. Quotient terms avoiding $r$ are already terms of $f$.
+Thus a violation in either factor would violate
+Lemma~\ref{le:separated} for $f$.
+
+When $T\cap M\ne\varnothing$ take $t=0$. Otherwise use
+$t=\lambda_r(f/M,b)$, which can be deducted from every inner
+input. Replacing a permitted factor by a small gate only improves
+the bounds.
+
+\emph{A dominant test $q$ outside $M$.}
+In either branch, if any variable of $M$ is used, every variable
+of $M$ is used with the same common section. Indeed an active
+section of that branch is one of the original active sections.
+Factor $M$ by induction in each using branch. Take the largest
+returned $t$, and use the inside expression from a branch attaining
+that value. Both branches of the quotient can use this
+representative. For each exterior input the bound holds in both
+branches. The test $q$ remains dominant in the quotient, because
+the quotient pins $M$ down to a single pivotal edge. This proves
+the claim in this case.
+
+\emph{A dominant test $q$ inside $M$.}
+We are in the proper nonsingleton case. Write $J=f_M$ and
+$Q_a$ for the cofactor of $f/M$ at representative value $a$.
+Some $Q_a$ is live (nonconstant) by relevance outside $M$.
+For this $a$, the $a$-fiber of $J$ contains no entire edge in
+direction $q$. Otherwise fix the remaining positions of $M$ on
+that edge. A pivotal outside edge of $Q_a$ would witness an
+improvement by an outside variable in a context that ignores $q$,
+contradicting dominance. Hence $q=1-a$ forces $J=1-a$ by
+monotonicity. If both $Q_a$ were live this would give $J=q$,
+contrary to relevance of the rest of $M$.
+It follows that $Q_{1-a}$ is constant $1-a$. Thus $f$ is $J$
+conjoined or disjoined with $Q_a$. Both $J$ and $Q_a$ inherit
+their original bounds by restriction. Use a binary small gate
+in the quotient to combine the representative with $Q_a$, at
+boundary charge $t=0$.
+
+\emph{A displayed substitution.}
+Write $S$ for the inserted block, $J=f_S$ for its function and
+$g=f/S$ for the outer function, with position $r$ of charge $c$
+in the given expression for $g$.
+\begin{enumerate}
+\item If $M\subseteq S$, it is a module of $J$, by fixing an
+active exterior for $S$. Factor in $J$ with bounds $a_i-c$
+and returned price $t'$. Reinsert the quotient into $g$, using
+$t=c+t'$.
+\item If $M\cap S=\varnothing$, it is a module of $g$ since both
+values of $J$ are attainable. Factor in $g$ with bound $c$ on
+$r$, and substitute $J$ back on the outside. Its inputs recover
+their bounds because the charge at $r$ has not increased.
+\item If $S\subseteq M$, the image
+$(M\setminus S)\cup\{r\}$ is a module of $g$. In fact pinning
+$S$ to a pivotal edge of $J$ preserves the common section on $M$
+with $J$ replaced by a literal. Factor in $g$ with bound $c$ at
+$r$, receiving $t$. Substitute $J$ back on the inside. The
+representative there costs at most $c-t$, leaving total charge
+at most $a_i-t$ on each inserted input.
+\item In the crossing case first factor $U=S\cup M$ using the
+preceding containing case, which needed induction only on $g$.
+This gives price $t$ and interior bounds $a_i-t$. By
+Lemma~\ref{le:cross}, $f_U$ is an AND or OR of $f_M$ and a
+function on $U\setminus M$. Both are restrictions of $f_U$,
+so use Lemma~\ref{le:restrict}. Keep the expression for $f_M$
+and in the quotient replace the $U$ position by the same
+connective of the new representative and the other restricted
+function. Its variables recover the charge $t$ that was deducted,
+and the new representative costs at most $t$.
+\end{enumerate}
+All applications use valid disjoint substitutions. This proves the
+induction.
+\end{proof}
+
+\begin{proposition}\label{pr:marks}
+The recovered expression has a computable marking of height
+$r\le(k-1)h$.
+\end{proposition}
+\begin{proof}
+Some original marking has input charges at most $(k-1)h$.
+Carry these bounds down the recovered syntax. At a verified
+module use Lemma~\ref{le:pass} and at a dominant test pass the
+unchanged bounds to its cofactors by Lemma~\ref{le:restrict}.
+A small gate needs no budget. At a recovered width gate there
+is no proper module or dominant variable and its arity exceeds
+$d$. Any inherited expression on these positions must therefore
+reduce to a bare width gate. Neither sign can have a singleton
+term, since such a position would be dominant. Every position
+unmarked in the inherited expression thus has input budget at
+least one. Use the inherited marks and charge one elsewhere.
+The orientation found by the algorithm can differ from the one
+in the witness. This argument still applies because both signs
+lack singletons. Adding back the passed budgets at each
+substitution proves existence of a marking of the required height.
+
+To compute an optimal marking of the recovered syntax, bind an
+integer height to each position, initially zero. For substitution
+evaluate the inserted expression first, then bind its height at
+the designated position in the outer one. At a small gate take
+the maximum of the incoming heights. At a test take the maximum
+of the tested height and the two cofactor heights under the other
+bindings. At a width gate let $u$ be the largest incoming height and let
+$M$ be the set of positions attaining $u$. Return
+\begin{equation}\label{eq:level}
+      \begin{cases}
+         u &\text{if $M$ is admissible},\\
+         u+1 &\text{otherwise}.
+      \end{cases}
+\end{equation}
+To attain $u$ one must mark every member of $M$. Conversely,
+marking $M$ suffices whenever allowed. Any admissible choice
+attains at most $u+1$. For example, scan the slots in order of
+nonincreasing height, inserting each when admissibility is
+preserved. Lemma~\ref{le:separated} tests this on explicit lists.
+The optimal update is nondecreasing in the incoming heights,
+being a minimum of nondecreasing functions. Thus local
+minimization gives the global minimum, including at a binding used by two alternative
+branches. A constant has height zero.
+\end{proof}
+
+\section{Tree costs and weighted certificates}\label{sec:measure}
+
+\subsection{Tree costs}
+
+We use the following measures from \cite[Section~5]{Substitution}.
+A \emph{cherry} is an internal node whose two children are leaves.
+For a Boolean function $F$, let $V(F)$ be the minimum number of
+cherries in an exact decision tree. It vanishes precisely on
+constants, and $2V(F)\le s$ for a function with an $s$-leaf tree.
+For $b\in\bits$ let $U_b(c)$ be one for a constant $c=b$ and zero
+for a constant $c=1-b$. On nonconstant functions put
+\begin{equation}\label{eq:U}
+ U_b(F)=\min\left\{2V(F),\
+          \min_i\big(U_b(F_{i=0})+U_b(F_{i=1})\big)\right\},
+\end{equation}
+where the inner minimum is over relevant variables. For $V$ the
+corresponding recurrence on a live function minimizes
+$\max\{1,V(F_{i=0})+V(F_{i=1})\}$ over $i$.
+
+All three measures are nonincreasing under restrictions. Pruning
+a tree cannot create a cherry without removing a subtree with one.
+For $U_b$, view the first option as a stop in a tree. At a stop,
+restricting further cannot increase $2V$, and a newly constant
+function needs at most one unit. By induction,
+\[
+                   V(F)\le U_b(F)\le 2V(F)
+\]
+for live $F$. Also $U_b(F)=1$ exactly when the $b$-fiber is a
+subcube. In one direction check its pins and count the unique
+successful path. Conversely a cost-one computation at a live
+function must test a bit and have a zero-cost child, necessarily
+constant $1-b$. Apply induction in the remaining child. A live
+increasing function with a subcube zero fiber is a disjunction
+of its relevant variables, and the corresponding assertion for
+a one fiber gives a conjunction.
+
+\subsection{A local bound for arbitrary prices}
+
+Write $F=g(J_1,\ldots,J_m)$ with the $J_i$ nonconstant increasing
+functions on disjoint blocks of raw variables. The gate $g$ is
+increasing. We call its positions \emph{slots}. Irrelevant slots
+may be suppressed. Let $a_N\ge0$ be prices on its negative terms.
+For each positive term $P$ define
+\[
+ b_i(P)=\max\{a_N:N\in\terms_0(g),\ P\cap N=\{i\}\}
+                 \qquad (i\in P).
+\]
+Use maximum zero for the empty set. Put
+\[
+ B_g(a)=\max_{P\in\terms_1(g)}\sum_{i\in P} b_i(P),\qquad
+ M_g(a,J)=\sum_{N\in\terms_0(g)} a_N\prod_{i\in N} U_0(J_i).
+\]
+For the constant-one gate both quantities are zero. We do not
+apply the bound to a constant-zero gate. At a positive term $P$
+every $i\in P$ has a negative term meeting $P$ only at $i$,
+obtained by shrinking the negative point with ones on $P\del{i}$.
+
+\begin{theorem}[Local certificate prices]\label{th:local}
+For every nonzero increasing composition as above and all
+nonnegative prices,
+\begin{equation}\label{eq:local}
+              M_g(a,J)\le B_g(a)\, U_0(F)\le 2 B_g(a)\, V(F).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+A constant-one composition has zero left side. In the live case
+we argue by induction on the number of remaining raw variables.
+Suppress a fixed slot by restricting the gate. Write $B=B_g(a)$.
+
+First suppose $g$ requires slot $i$ to be one, so that
+$g=y_i\wedge g'$ with $g'=g_{i=1}$. The negative terms are the
+singleton $\{i\}$ and the negative terms of $g'$. All positive
+terms contain $i$, and deleting it gives precisely the positive
+terms of $g'$. Thus the price bound for $g'$ is at most
+$B-a_{\{i\}}$. The remaining composition $G$ can be exposed by
+setting $J_i=1$, and $J_i$ can be exposed by setting all other
+slots to one. Applying induction and restriction gives
+\[
+ M_g(a,J)\le a_{\{i\}}U_0(J_i)+(B-a_{\{i\}})U_0(G)
+                 \le B U_0(F).
+\]
+Here and below a residual constant one contributes zero.
+
+Suppose now no slot is required. Fix any relevant raw test in
+block $i$ and denote its two results by $c=0,1$. We describe
+residual lists and prices in each child. If $J_i$ stays live,
+keep the original gate and prices. If it becomes zero, use
+$g_{i=0}$ and transfer $a_N$ from each $N$ containing $i$ to
+$N\del{i}$. If it becomes one, use $g_{i=1}$ and retain $a_N$
+on each $N$ missing $i$. All other residual prices are set to zero
+in these two fixed-slot cases. A gate fixed to zero cannot result,
+since that would make $i$ required. Transferred terms are distinct
+and minimal. For a zero pin, testing the projected term and its
+deletions uses the original zero at $i$. For a one pin, testing
+a term missing $i$ and its deletions uses the original one at $i$.
+
+In each child the positive budget is at most $B$. For the zero
+pin a positive term of $g_{i=0}$ is an original positive term
+omitting $i$. Deleting $i$ from a negative term leaves all its
+intersections with this positive term unchanged. For the one pin,
+lift the residual positive term to an original one by possibly
+adding $i$. None of the retained negative terms use $i$, so
+the same intersection argument applies.
+
+Write $M_c$ for the resulting sums and $J_{i,c}$ for the two
+cofactors of the block. We claim
+\begin{equation}\label{eq:charge}
+                       M_g(a,J)\le M_0+M_1 .
+\end{equation}
+For each $N$ containing $i$ the two contributions together replace
+$U_0(J_i)$ by $U_0(J_{i,0})+U_0(J_{i,1})$. These conventions work
+also with fixed slots, since $U_0(0)=1$ and $U_0(1)=0$.
+The sum suffices by \eqref{eq:U}. A term missing $i$ contributes
+unchanged in at least one child, since at least one cofactor of
+$J_i$ is live or constant one. This proves \eqref{eq:charge}.
+
+It follows from the induction hypothesis that
+$M_g(a,J)\le B(U_0(F_0)+U_0(F_1))$ for every relevant raw test,
+where $F_c$ are the corresponding restrictions of $F$.
+Choosing a minimizing test for $V(F)$ also gives
+\[
+             M_g(a,J)\le 2B\bigl(V(F_0)+V(F_1)\bigr)
+                         \le 2B V(F).
+\]
+We have bounded the sum for every option in \eqref{eq:U}. Taking
+their minimum proves the theorem. No order of evaluation for the
+blocks has been assumed.
+\end{proof}
+
+\begin{corollary}\label{co:weighted}
+For a live composition and any negative term $N$,
+\[
+             \prod_{i\in N}U_0(J_i)\le U_0(F).
+\]
+If every positive term of $g$ has size at most $k$, then
+\begin{equation}\label{eq:sum}
+       M=\sum_{N\in\terms_0(g)}\prod_{i\in N}U_0(J_i)
+                    \le k U_0(F)\le 2k V(F).
+\end{equation}
+The factors $k$ and $2k$ are sharp.
+\end{corollary}
+\begin{proof}
+Put price one on a single negative term and zero elsewhere.
+For any $P$ that term contributes to at most one of the maxima,
+so $B_g(a)\le1$. Giving all terms price one gives $B_g(a)\le k$.
+For sharpness take the AND of $k$ slots, each an AND of two
+distinct raw bits. Each block and the whole composition have
+$V=1$ and $U_0=2$. The sum is $2k$.
+\end{proof}
+
+The general bound can be strictly stronger even after rounding.
+Let $g=y_4\wedge{\rm Maj}_3(y_1,y_2,y_3)$, take $J_3$ to be an
+AND of two bits and use separate literals elsewhere. The negative
+terms are the three pairs in the first three slots and $\{4\}$,
+with products $1,2,2,1$. The largest product and the sum divided
+by the positive width both give two. Price just the three pairs
+at one. The value is five with $B_g(a)=2$, giving $U_0(F)\ge3$.
+
+For a bare gate one has the useful estimate
+\begin{equation}\label{eq:bare}
+                     |\terms_0(g)|\le k V(g)
+\end{equation}
+when $g$ is live with positive width at most $k$. Indeed take an
+exact tree realizing $V(g)$, removing irrelevant tests and repeated
+tests so that every cherry has opposite labels. Assign each zero
+leaf to any cherry below its parent, allowing the parent itself.
+At the one leaf of that cherry all parent coordinates of assigned
+leaves are pivotal. Changing any of them takes the zero exit.
+They are distinct on this path, so a positive certificate of
+size at most $k$ there must contain them all. Thus at most $k$
+zero leaves were assigned to any cherry, and distinct negative
+terms require distinct zero leaves.
+
+\section{Prediction costs}\label{sec:prediction}
+
+Fix a global horizon $L$. An evaluation plan predicts the value of
+each fresh raw bit immediately before querying it. It must return the
+exact value if it stops before $L$ tests. At $L$ it may leave the
+value undetermined. A cost guarantee includes prefixes interrupted
+inside a call. Repeated requests for raw bits are answered from
+memory with no charge. A plan of scale $\sigma$ and integer fee $K$
+makes at most $\sigma K$ mistaken raw predictions on every prefix.
+We use the normalized inequalities of
+\cite[eq.~(6)]{Substitution} throughout the construction, with the following notation.
+\begin{equation}\label{eq:inv}
+\begin{aligned}
+ \vol(F)&=V(F)^7 U_0(F)U_1(F),\\
+ K(F)&=0 &&\text{if $F$ is constant},\\
+ K(F)&=1 &&\text{if $V(F)=1$},\\
+ 2^{K(F)+6}&\le\vol(F) &&\text{if $V(F)\ge2$}.
+\end{aligned}
+\end{equation}
+The scale is always at least one. For live $F$ we have
+$V(F)^9\le\vol(F)\le4V(F)^9$. Neither $V$ nor $U_b$ will be
+computed by the learner.
+
+A live function with $V=1$ has a \emph{chain} tree, meaning that
+at most one child at each test continues to an internal node.
+Recognize it by repeatedly taking a variable with a constant
+cofactor, until a literal is reached or no such variable exists.
+Restriction preserves the chain property, so any such choice works.
+Two extreme evaluations suffice to detect constancy at each step.
+Predict continuation, with either prediction for the final bit.
+There is at most one mistake. To make a particular subcube fiber
+free of mistakes, test its pins predicting agreement until the
+first failure. In this case the entire function is a conjunction
+or disjunction, as observed above.
+
+We record the other results needed from the small-gate analysis.
+They apply at arbitrary height and will be used together with the
+new width-gate rule.
+\begin{lemma}\label{le:prior}
+For a composition with disjoint nonconstant increasing blocks the
+following hold.
+\begin{enumerate}
+\item If $F=J\wedge G$ or $F=J\vee G$ on disjoint blocks then
+$V(F)\ge V(J)V(G)$.
+\item Given a slot $j$ occupied by $J$, its \emph{enabling set} is
+the set of side assignments for which the answer as a function of
+that slot is the identity. If the set is nonempty and is not a
+subcube on the raw side bits, then $2\vol(J)\le\vol(F)$.
+\item Assume the child fees satisfy \eqref{eq:inv}. A small gate
+of arity at most $d$ admits a plan preserving \eqref{eq:inv} at
+the largest child scale, computable in additional time
+$2^{O(d+L)}\poly(n,s)$. The same holds with polynomial additional
+work for a dominant test, with one block $J$ in the tested position
+and two alternative cofactors on the remaining positions. The
+cofactors may overlap each other.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Part (1) is the AND and OR case of
+\cite[Lemma~6.1]{Substitution}. Part (2) is
+\cite[Lemma~7.2]{Substitution}, applied to the raw side bits.
+For (3) we explain the use of \cite[Propositions~6.3 and~7.4]{Substitution}
+with scales. In the dominant rule a literal predicts the branch
+of higher fee, and a chain can give a subcube fiber zero cost.
+A nonchain block costs its fee on either answer. When there is
+only one live continuation and it is a chain, the resulting AND
+or OR can instead use that chain first. The charge for combining
+two nonchains is the sum of their fees on the chosen branch.
+These are precisely the operations of the cited dominant rule.
+
+At a small gate the dynamic program interleaves chain probes and
+whole nonchain requests. A state records known slot values,
+continuing chain lengths and the remaining horizon. At most
+$(L+1)3^d\binom{L+d}{d}$ states are needed. The recurrence minimizes
+over the next probe with prediction or request, taking a maximum
+over the two answers after adding the corresponding costs. It
+counts each wrong raw prediction as one and a nonchain request
+as the full child fee, including at interruption. The cited small
+gate bound is for this recurrence, with the option of checking
+a subcube of pins. In either construction every unit so counted
+pays for at most the maximum child scale in fresh mistakes, also
+when a chain is computed directly. Thus the same normalized
+inequalities apply. The combinatorial bounds used in the cited
+proofs involve only the computed functions and arbitrary exact
+trees for them. They impose no hypothesis on the syntax used to
+obtain a child's certified fee.
+\end{proof}
+
+\section{Paying for width gates}\label{sec:game}
+
+Orient a width gate so that its positive terms have size at most
+$k$. In the other orientation complement all raw inputs to its
+blocks, use the dual blocks and dual gate, and complement the
+answer. This preserves $V$ and $\vol$, interchanges $U_0,U_1$
+and reverses the appropriate guesses. It suffices to give the
+construction in positive orientation.
+
+\subsection{Preparing a list of prices}
+
+For now consider a composition $G=g(J_1,\ldots,J_m)$ in which
+all slots are available. All input plans have certified normalized
+fees $K_i$. Whenever the zero fiber of $J_i$ is a subcube, expand
+this disjunction into raw inputs of $g$. It is recognized by a
+single negative term. A positive term through this slot is
+replaced by the possibilities of choosing a single input of that
+disjunction. Thus the width stays at most $k$. Each resulting
+raw bit is a direct position, with price $A_i=0$ and prediction
+zero. For the remaining positions set
+\[
+                        A_i=\max(1,K_i).
+\]
+These positions have $U_0(J_i)\ge2$, and \eqref{eq:inv} gives,
+also for direct positions,
+\begin{equation}\label{eq:child}
+                        2^{A_i}\le U_0(J_i)^9 .
+\end{equation}
+In fact a chain has fee one, and for a nonchain
+$2^{K_i+6}\le4V(J_i)^9\le4U_0(J_i)^9$.
+
+Use $g$ for the expanded gate and regard each direct bit as a
+literal block. For a live problem define
+\begin{equation}\label{eq:W}
+ W=\sum_{N\in\terms_0(g)}2^{\sum_{i\in N}A_i},
+       \qquad R_k(W)=2k(\ceil{\log W}+1).
+\end{equation}
+Prices and counts are finite integers. The complete lists of the
+expanded gate are available by the substitution rule. This gate
+is a restriction of the composition up to renaming, by pinning
+the unexpanded blocks to pivotal edges.
+
+\begin{lemma}[Ordinary evaluation]\label{le:plain}
+A live composition $G$ as above can be evaluated at cost at most
+$R_k(W)$, in units of the maximum child scale. A constant costs
+zero. For a live composition,
+\begin{equation}\label{eq:plain}
+ W\le (k U_0(G))^9,\qquad
+ R_k(W)\le 2k\bigl(9\log(2k V(G))+2\bigr).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The initial weight bound follows from \eqref{eq:child},
+Corollary~\ref{co:weighted} and
+$\sum x_j^9\le(\sum x_j)^9$ for nonnegative $x_j$.
+Taking logarithms gives the second assertion.
+
+Initially each unused price is $A_i$. Retain the original negative
+terms containing no position already answered one. Give each such
+term weight two to the power of the sum of the unused prices on
+its positions. Tested positions have unused price zero. A live
+cell has a retained term, by shrinking its lower corner. Select an
+untested position of greatest incident weight, summed over all
+retained terms. It receives at least a $1/k$ fraction of the
+current total. Indeed at the upper corner there is a positive
+term of size at most $k$ meeting no tested zero. Each retained
+negative term meets that positive term on an untested position.
+The remaining part of the positive term is nonempty while the
+cell is live.
+
+At a direct position test the raw bit, predicting zero. An answer
+of one deletes all incident weight and costs one unit. At any
+other selected position decrement the unused price by one,
+charging one unit and halving the incident weight. If the unused
+price is still positive, select again. When it reaches zero,
+immediately run that child's plan and record its answer. Delete
+terms ruled out by this answer. The payments for this request
+already cover its entire fee on either outcome, including a
+prefix interrupted in that plan. On a path that ends sooner, any
+unspent credits can simply be ignored.
+
+Every charged step leaves at most $1-1/(2k)$ times the previous
+total weight. Other steps do not increase the weight. Since
+$(1-1/(2k))^{2k}\le1/2$, after $R_k(W)$ charges the weight is
+less than one. Weights remain integral and a charge starts at
+positive weight. This proves the asserted bound, including the
+last charge. The procedure terminates because each step reduces
+an integer price or tests a new position, and it stops as soon as
+the logical value is determined.
+\end{proof}
+
+\begin{remark}[A simpler bound for few successive gates]\label{re:basic}
+One can dispense with marked positions if there is a bound on
+the total number of width gates along a path. Even without the
+sum inequality in \eqref{eq:sum}, the individual product estimate,
+\eqref{eq:bare} and $V(g)\le V(G)$ give
+\[
+                   W\le k V(G)(2V(G))^9.
+\]
+For $v=V(G)\ge2$ this implies
+\[
+      \ceil{R_k(W)/D_0}\le\ceil{\log v},
+                 \qquad D_0=2k(22+\ceil{\log k}).
+\]
+Indeed $\ceil{\log W}+1\le \log k+11+10\log v$.
+Taking this fee and multiplying the largest child scale by $D_0$
+preserves \eqref{eq:inv}, since
+$2^{\ceil{\log v}+6}\le v^9$ for $v\ge2$.
+If every path of some expression meets at most $h_0$ width gates,
+the recovered number is at most $(k-1)h_0$. To see this, charge
+$\lambda_i$ at every position in Section~\ref{sec:blocks}.
+In the width-gate case of Lemma~\ref{le:pass} always pass
+$t=\lambda_r(f/M,b)$. Every inherited irreducible width gate
+then charges at least one on every input. This gives the depth
+bound of Theorem~\ref{th:main} with $D_0,h_0$ in place of $D,h$.
+We next permit many marked positions at a gate.
+\end{remark}
+
+\section{Deferring several inputs}\label{sec:defer}
+
+Consider a width gate of height $r$ with marked set $T$, computing
+the raw function $F$. Each marked slot $j$ holds a block $J_j$
+with fee $K_j$ and scale at most $D^r$. All other blocks, called
+side blocks, have scale at most $D^{r-1}$. There is at least one
+side slot since a gate on at least two relevant inputs cannot
+mark every input. In particular $r\ge1$. Orient positively and
+expand the disjunctions among the side blocks as in
+Section~\ref{sec:game}. Use $g$ for the resulting logical gate.
+The marked set is still admissible.
+
+We treat a chain $F$ directly. Otherwise write $v=V(F)\ge2$ and
+$H_j=V(J_j)$, with $1\le H_j\le v$. In this section we count
+side work in units of $D^{r-1}$. A request at a marked slot will
+be charged at its full scale.
+
+\subsection{The possible cost of selecting a block}
+
+Fix all side slots. Each active residual function on $T$ is a
+projection. Every marked position is the projection for some
+setting of the side slots, since each is relevant. In raw
+coordinates these settings give copies of the individual $J_j$
+on a common free set, the union of the marked blocks. The following
+additivity property will be useful.
+
+\begin{lemma}\label{le:add}
+Let $P$ be a set of raw coordinates and $J_1,\ldots,J_m$ be
+functions on pairwise disjoint subsets of $P$. Suppose for each
+$j$ some assignment outside $P$ restricts $F$ to $J_j$, leaving
+all of $P$ free. Then
+\[
+                         \sum_j V(J_j)\le V(F).
+\]
+\end{lemma}
+\begin{proof}
+Fix one witnessing assignment for each $j$ and use induction on
+an arbitrary exact tree, bounding the sum by its number of
+cherries. A leaf suffices only for constant $J_j$. A first test
+outside $P$ partitions the witnesses between the two children.
+Apply induction to the two subfamilies and add.
+
+A first test in $P$ affects at most one of the disjoint functions,
+say $J_j$, and leaves all exterior witnesses available on both
+branches. If none is affected, even one child suffices. Otherwise
+put $a=\sum_{i\ne j}V(J_i)$ and let $b$ be the sum of the two
+cofactor costs for $J_j$. Each child retains all costs in $a$.
+Their total cherry count is at least $2a+b$ by induction.
+The original sum is at most $a+\max\{1,b\}$, which is at most
+$\max\{1,2a+b\}$ since $a,b$ are nonnegative integers. This
+suffices also for a cherry at the root. Now minimize over trees.
+\end{proof}
+
+For $j\in T$ the enabling set $\mathcal D_j$ consists of those
+raw assignments off its block for which the answer as a function
+of slot $j$ is the identity. Admissibility makes this set
+independent of all other marked blocks. To test whether it is a
+subcube, take every pair of opposite logical terms meeting just
+at $j$. Pin the other members of the positive term to one and
+those of the negative term to zero. These subcubes cover precisely
+the enabling set on the other slots. One inclusion follows by
+forcing, the other by shrinking both endpoints of a pivotal edge.
+Form the smallest subcube containing their union by keeping just
+the common pins. If $\ell,u$ are the least and greatest words
+of this hull, respectively, test
+\begin{equation}\label{eq:hull}
+                  g(1,\ell)=1,\qquad g(0,u)=0
+\end{equation}
+with $j$ displayed first. By monotonicity this is exactly the
+test that the hull is contained in the enabling set.
+
+Also require that every prescribed slot has a raw subcube as its
+designated fiber. These tests are necessary and sufficient. The
+image of a raw subcube under disjoint blocks is a product of
+nonempty sets, hence a logical subcube. Every logical word is
+attainable. Conversely the preimage of a logical subcube is the
+product of the prescribed fibers and the unrestricted blocks.
+Such a product is a subcube precisely when every factor is.
+This is the test of \cite[Section~7]{Substitution}. No pin can
+belong to another marked block.
+
+Define the integer
+\begin{equation}\label{eq:C}
+                    C=\lfloor\log\vol(F)\rfloor-6 .
+\end{equation}
+It is the largest fee permitted by \eqref{eq:inv} at $F$, and is
+used only in the proof. We have $C\ge3$, and $K_j\le C$ for each
+mark, by restriction and the unit bound on a chain.
+
+\begin{lemma}\label{le:only}
+At most one marked slot has fee $C$. If there is such a slot
+its enabling set is a subcube.
+\end{lemma}
+\begin{proof}
+A slot $j$ with $K_j=C$ has $H_j\ge2$. It must have $2H_j>v$,
+since otherwise
+\[
+      \vol(F)\ge v^9\ge 2^9 H_j^9\ge 2\vol(J_j)
+\]
+would pay for $K_j+1$. By Lemma~\ref{le:add} there is at most
+one such slot. If $\mathcal D_j$ is not a subcube,
+Lemma~\ref{le:prior}(2) gives the same impossible fee increase.
+\end{proof}
+
+\subsection{The algorithm at a width gate}
+
+When $T$ is nonempty choose a slot $j$ of largest \emph{computed}
+fee in $T$, breaking ties arbitrarily. If its enabling set is a
+raw subcube, check the pins predicting agreement. On success
+evaluate $J_j$ alone. On the first failed pin charge one side
+mistake. The output there is independent of $J_j$, so use the
+entire restriction with $j$ fixed to zero. Restart on that
+restriction with $j$ removed from $T$, replaying old answers for
+free. This preliminary check is performed at most once.
+If the selected enabling set is not a subcube, or $T$ is empty,
+start the next stage without any preliminary probes. In all
+cases the next stage can only request a marked block with fee
+strictly less than $C$, by Lemma~\ref{le:only}.
+
+Remove any irrelevant slots and use the full lists at the start
+of this stage. Give each remaining marked slot $j$ the price
+\[
+                       c_j=\max\{0,K_j-1\}.
+\]
+Use the side prices $A_i$ of Section~\ref{sec:game} everywhere
+else. In the ordinary weight formula \eqref{eq:W} use all
+negative terms with these prices. A marked price contributes to
+the weight and is never decremented. The slot itself is never
+chosen in a greedy step. Check the following exits before each
+such step, using the restriction by all completed side answers.
+\begin{enumerate}
+\item If no marked slot is relevant, use ordinary evaluation of
+the remaining side function. A constant needs no probes.
+\item If a marked slot is relevant and setting all remaining
+marks to zero forces zero, the current composition is
+$J_j\wedge G$ for a single remaining mark $j$ and a side
+function $G$. Compute $G$ ordinarily. Stop on zero and ask
+$J_j$ only on one.
+\end{enumerate}
+For the second assertion, every surviving minimal positive term
+must use a mark. Set all remaining side slots to one. The function
+on the marks is live, since it is zero on all zeros and one on all
+ones. It is a projection, say to $j$. As every positive term uses
+at most one mark, that mark must be $j$ in every positive term.
+No other marked slot can be relevant. The function $G$ is obtained
+by setting $j=1$. When $G$ is live the AND bound gives
+\begin{equation}\label{eq:exit}
+                H_j V(G)\le V(J_j\wedge G)\le v.
+\end{equation}
+The second inequality holds because completed slot values can
+be realized simultaneously on disjoint raw blocks.
+
+If neither exit applies, take a side position of maximum incident
+weight among the untested side positions. Apply exactly the
+payment, prediction and answer rules of Lemma~\ref{le:plain}.
+All original negative terms avoiding completed ones are retained.
+The decrease argument still works. In fact, some positive term
+avoids both the marked positions and the known zeros, since
+setting the marks to zero does not force zero. Every retained
+negative term must meet it at an untested side position.
+Furthermore, as long as a mark $j$ is relevant, shrink the low
+endpoint of a pivotal edge for it with the completed answers
+included. This gives an original negative term containing $j$
+and avoiding all completed ones. Thus the current weight is
+at least $2^{c_j}$.
+
+At either exit the ordinary evaluation uses the actual residual
+lists. It restarts prices on the untested side positions and
+does not rely on previous partial payments. Those payments have
+already been charged. Completed positions are eliminated.
+
+\subsection{Computing the fee without the tree costs}
+
+Enumerate the greedy stage through $L$ logical instructions.
+An instruction is a direct side probe or a request for a previously
+untested whole side slot. Carry out virtual decrements
+deterministically, branching on the two possible answers only at
+an instruction. A whole request has been paid in full by the time
+it is issued. This covers a prefix interrupted in the request.
+At an exit compute the ordinary bound $R_k(W)$ from the new
+lists, using zero for a constant. There is no need to enumerate
+the ordinary suffix. At an interruption before either exit
+use zero suffix cost.
+
+For a history let $p$ be its number of side charges in the greedy
+stage, $m$ the computed ordinary bound at its exit, and $t=1$
+on the preliminary failure plan and zero otherwise. Record
+\begin{equation}\label{eq:chargefee}
+                      u+\ceil{(t+p+m)/D},
+\end{equation}
+where $u=K_j$ at the second exit and $u=0$ elsewhere. This may
+include a request for $J_j$ even when the available time is too
+short for that request. Take the maximum over histories, the
+successful preliminary fee if applicable, and one.
+
+\begin{proposition}\label{pr:bill}
+The computation takes $2^{O(L)}\poly_k(n,s)$ additional time and
+gives a plan at scale $D^r$ satisfying \eqref{eq:inv}.
+\end{proposition}
+\begin{proof}
+Every direct probe has a distinct raw position. An instruction
+involving a whole nonconstant block needs a fresh probe of that
+block unless old pins in the block are available from the
+preliminary failure. The old pins are in direct bits or pure
+chains which have a subcube fiber. On the failure plan each
+instruction that uses only old answers can be matched to a
+distinct old probe. Thus $L$ instructions suffice, including when
+the first failed pin has already determined a slot. The preliminary
+checks use a single plan on failure, with no dependence on the
+location of that failure except for remembering answers already
+known. No separate logical cutoff is used for the ordinary suffix.
+The initial stage has at most $2^{L+1}-1$ histories.
+
+The term lists after any restriction are computed by discarding
+inconsistent terms, erasing fixed positions and keeping only
+minimal sets within each sign. This follows from the lifting rule.
+These lists have size at most $s$ as checked in
+Section~\ref{sec:tree}. All child fees are logarithmically bounded
+in $s$ by \eqref{eq:inv}. Each run of virtual decrements has
+length at most the sum of the prices. The weights have polynomial
+bit length, and computing votes, relevance, \eqref{eq:hull} and
+the ordinary bounds uses polynomial time per history.
+The physical mistake cost is bounded by $D^r u+D^{r-1}(t+p+m)$,
+so the fee in \eqref{eq:chargefee} suffices. Successful preliminary
+checks have no side mistakes.
+
+We prove that each recorded fee is at most $C$. If the second
+exit occurs, write $H=H_j$ and note
+\[
+                       2^{\max(0,u-1)}\le H^9 .
+\]
+For a chain this is equality, and otherwise use
+$2^{u+6}\le4H^9$. Use $H=1$ when $u=0$. In particular all
+marked prices satisfy \eqref{eq:child}. The initial weight is
+at most $(2kv)^9$, including on the preliminary failure plan,
+by \eqref{eq:sum} applied to the starting restriction. At a
+second exit the final weight in this stage is at least $2^{u-1}$.
+Each charge multiplies it by at most $1-1/(2k)$. Therefore
+\[
+        2^{u-1}\le (2kv)^9 2^{-p/(2k)},\qquad
+        p\le 2k\bigl(9\log(2kv)-u+1\bigr).
+\]
+The same upper bound on $p$ when $u=0$ follows by considering
+the positive weight just before the last charge, even if the
+final weight vanishes. A history without charges satisfies it
+directly. At either exit \eqref{eq:exit} or restriction gives
+\[
+                m\le 2k\bigl(9\log(2kv/H)+2\bigr).
+\]
+This bound also covers a zero suffix.
+
+Put $a=C-u\ge1$. Since $9\log v<C+7$ and
+$u\le9\log H+1$, adding these inequalities gives
+\[
+          t+p+m\le 1+4k\bigl(a+18+9\log k\bigr)\le Da .
+\]
+Indeed $D=4k(22+9\ceil{\log k})$ and $a\ge1$.
+Thus the fee in \eqref{eq:chargefee} fits. The successful
+preliminary option fits by restriction. This proves the result.
+\end{proof}
+
+\section{Writing the output tree}\label{sec:tree}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Part (1) is Proposition~\ref{pr:identify}. For part (2) return the
+constant directly if appropriate. In particular this handles $s=1$.
+Use the height $r$ of Proposition~\ref{pr:marks} and set
+\[
+        B=9D^r\ceil{\log s},\qquad a=\ceil{\log(2/\eps)},
+        \qquad L=3(B+a).
+\]
+Bind each current position to an increasing function of a disjoint
+raw block, initially the one-bit literal. Compile an inserted
+expression first and pass its plan with the new binding. At a test
+compile both branches omitting the tested binding. For each
+occurrence use the height computed with its incoming bindings.
+Give it scale $D$ to that power, or use a smaller scale if the
+construction permits. The maximum at a test or small gate
+justifies Lemma~\ref{le:prior}. At a width gate
+\eqref{eq:level} justifies the two scales in
+Proposition~\ref{pr:bill}. All the plans consequently satisfy
+\eqref{eq:inv}. A chain can always be replaced by its direct
+unit-scale plan. One may recompute heights with such replacements
+by decreasing the incoming scales and again applying \eqref{eq:level}. The update \eqref{eq:level} is nondecreasing, so this does
+not increase the root bound.
+
+We verify the implementation details behind this induction.
+Every live function at a bound occurrence is a restriction of
+the full target. At a test one can fix the tested block to either
+value independently of the remaining blocks. At a substitution
+one can expose the inserted function by a pivotal edge of the
+outer function, realizing all its other required values on
+disjoint blocks. The same argument applies to an input of a
+bare gate. For the term lists, combine known lists by the
+substitution rule. Each contributing choice gives a distinct
+term. Partial expansions are also restrictions, by retaining just
+a pivotal edge in each still formal block. Thus these lists have
+at most $s$ entries. The same holds after fixing any number of
+completed slots. The provisional searches of Section~\ref{sec:recover}
+used a separate cap before this exactness guarantee was available.
+
+Plans may be stored by reference. Compile each occurrence of the
+recovered syntax once with its table of bindings. Along one
+execution a test enters only one of its two continuations. Slots
+at a gate are disjoint, each whole slot is requested at most once,
+and direct probes on a chain follow a single prefix. Upon failing
+a test of the enabling subcube the only earlier probes there
+were pins of pure chains. The failure computation starts once
+and has no internal repetitions of those probes. Previously read
+pins answer requests without testing them again or increasing
+their cost. In particular a repeated logical step of a failure
+computation that uses an old pin may be matched to that distinct
+old raw test. No new logical horizon is imposed on the ordinary
+width-gate suffix. A nonchain block called from such a suffix
+has no old pins in its support. These statements also apply
+inductively to the small-gate rule of Lemma~\ref{le:prior}.
+Thus any unanswered local stop requires at least $L$ distinct raw
+tests in the whole computation. No cutoff can terminate the
+computation early. An interruption during a call is covered by
+the full fee reserved for it or by the direct chain predictions.
+
+The syntax has polynomial size for fixed $k$ apart from the
+allowed $2^{O(d)}$ factor. Following a single answer history
+takes polynomial time in the prepared descriptions. One can
+use a stack of pending calls, answering a return in the invoking
+plan, and a table of known raw bits. Sharing across alternative
+branches does not multiply the work on one history. At a pin
+test, checking the pins visits no nested subplans. Thus the
+preparation takes $2^{O(d+L)}\poly_k(n,s)$ time. Starting from
+the root, expand on both answers to every fresh probe, copying
+the continuation at each occurrence, and label every still
+unresolved leaf at depth $L$ by zero. The result is an ordinary
+tree with at most $2^L$ leaves, within the claimed time. If the
+number of relevant variables is smaller than $L$, that number
+suffices as the planning and writing horizon since all variables
+then determine the answer.
+
+Finally, $2V(f)\le s$ and \eqref{eq:inv} give $K(f)\le9\ceil{\log s}$.
+At scale at most $D^r$ the bound on raw mistakes is therefore
+$B$. Each new bit under the uniform distribution is fair
+conditioned on the entire history, including the prediction.
+For the probability calculation pad executions stopping early
+to length $L$ by independent fair bits. For the total number $W'$
+of mistakes after padding, iterated conditioning gives
+$\EE[2^{-W'}]=(3/4)^L$. An unresolved path at depth $L$ has
+$W'\le B$. Its total probability, summed over the unresolved
+leaves, is bounded by
+\[
+                 2^B(3/4)^L\le 2^{-a}\le\eps/2 ,
+\]
+since $(3/4)^3\le1/2$. Every other leaf is correct. This proves
+the theorem. A smaller certified physical cost obtained from the
+actual root plan may replace $B$ in the writing cutoff.
+\end{proof}
+
+\begin{corollary}\label{co:advice}
+There is a learner with the stated time guarantee on each of the
+promised classes which need not be supplied with $d$ or $k$.
+The returned tree meets the accuracy requirement. Its depth
+bound is the one for the trial that finishes first.
+\end{corollary}
+\begin{proof}
+On $n$ variables it suffices to interleave the trials with
+$2\le d,k\le\max(2,n)$. Any arity or width beyond this range can
+be handled by taking $d=\max(2,n)$. An insufficiency report ends
+only the trial that issued it. A successful recovery always gives
+a verified expression. Every trial computes its own height bound
+before writing a tree. Thus the first completed tree satisfies the
+accuracy guarantee, and the polynomial overhead of interleaving
+is absorbed by the claimed bound. More precisely one can give each
+trial a doubling sequence of time allowances, restarting it on
+each increase. The sum of the allowances through the first
+successful round is polynomial in $n$ times the time of a
+successful trial with the promised parameters.
+\end{proof}
+
+\section{Examples and limits}\label{sec:family}
+
+\subsection{The role of multiple marks}
+
+For $m\ge4$ let $g_m$ be the edge function of a clique
+$v_1,\ldots,v_m$ with a private neighbor $u_i$ attached to each
+$v_i$. An edge function returns one when the vertices set to one
+contain an edge. Thus
+\[
+          g_m=\bigvee_{i<j}(v_i\wedge v_j)
+                     \ \vee\ \bigvee_i(v_i\wedge u_i).
+\]
+Its positive terms are the edges. The negative terms are the
+whole clique and, for each $i$, the set consisting of all clique
+vertices other than $v_i$ together with $u_i$. Indeed at most
+one clique vertex can be absent from a vertex cover, which forces
+these choices for a minimal cover. In particular all the $u_i$
+may be marked simultaneously.
+
+Call a function on its support \emph{prime} here if it has no
+proper module. A layered expression below consists of copies of
+$g_m$, with arbitrary input slots occupied by other such layers
+or distinct literals. We call the copy at the output the root layer.
+Every child function on the tree of layers occupies a disjoint
+block of variables.
+
+\begin{lemma}\label{le:layers}
+The gate $g_m$ is prime and has no dominant variable. In a layered
+expression with at least one layer, no variable is dominant and
+every nonsingleton proper module is the full block of a descendant
+layer. For $k=2$ and $2\le d<2m$, any reduced expression in
+$\class_{d,k}$ must use the same layers, up to naming positions
+and the order of making substitutions.
+\end{lemma}
+\begin{proof}
+The neighborhoods of all vertices are distinct. In any independent
+set of at least two vertices, select one outside neighbor at a
+time, setting the other exterior vertices to zero. The active
+sections are disjunctions. If they all coincided, every vertex
+in the set would occur in that one disjunction by relevance, so
+the vertices would have identical neighborhoods. If a proper
+block contains an edge, the all-zero exterior gives a nonconstant
+section with no singleton positive term. By connectivity there
+is a crossing edge, and selecting just its exterior endpoint
+gives an active section with a positive singleton. These two
+arguments prove primeness. No $v_i$ can replace $v_j$ when just
+$u_j$ is also present, for $i\ne j$. Nor can $u_i$ replace such
+a $v_j$. This proves the dominance assertion.
+
+Collapse each block at the root layer to one pivotal edge of
+its function. For a putative dominant raw bit one can use an
+edge in that very bit, since every bit is relevant. This would
+give a dominant position in $g_m$. Now suppose a module meets
+more than one of the root blocks. Enlarge it to include in full
+every block it meets by successive applications of
+Lemma~\ref{le:cross}. At each step a partly met block crosses
+the current module. The resulting union of blocks projects to
+a module of $g_m$ by pinning the individual blocks to pivotal
+edges. The common section after these pins has the same two
+extreme values as before since the representative bits attain
+both block values. Primeness forces the union to be the whole
+set. If any enlargement was needed, the last crossing expresses
+the function as the last block conjoined or disjoined with a
+function on the other blocks. Collapsing again to pivotal edges
+would make that slot dominant in $g_m$. Thus a proper module
+lies in a single block, where it is again a module, by taking
+an active exterior. Recursion proves the module assertion.
+
+A layered expression with two or more layers cannot be a bare
+width gate for $k=2$. For a leaf at layer depth $b$, a term of
+either sign through it can have size at least $b+1$, by extending
+through a term of the same sign at each layer. Each such extension
+adds at least one position. A small gate cannot contain even one
+layer by arity. A nontrivial substitution must split at a module,
+so it separates a descendant expression and the remaining layered
+expression with that child replaced by a literal. Applying the
+same argument to the two factors proves the final claim.
+\end{proof}
+
+Start at $t=0$ with one literal. At level $t\ge1$, substitute
+distinct copies of the preceding function at all $u_i$ of $g_m$,
+using fresh variables elsewhere. Denote the result by $F_{m,t}$.
+
+\begin{proposition}\label{pr:example}
+For $k=2$, $2\le d<2m$ and $t\ge1$, the minimum height of
+$F_{m,t}$ is one. If at most one position can be marked at each
+width gate, the minimum height is $t$. The function has an
+ordinary tree with $O(nm)$ leaves, where $n$ is its number of
+variables.
+\end{proposition}
+\begin{proof}
+Mark all the $u_i$ at each level. A path only pays on leaving
+the recursion for a clique variable. The height is at least one
+since a whole layer cannot be marked. With a single mark available
+there is always a next unmarked child and thus a path paying at
+every layer. Lemma~\ref{le:layers} makes these statements valid
+for all reduced representations.
+
+Test clique vertices in order until the first one. If there is
+none, return zero. After finding a first one, return one at the
+next one if there is one. With exactly one selected clique vertex
+$v_i$, use only the tree for its private neighbor. This gives
+\[
+       l_0=2,\qquad l_t=1+\binom m2+m l_{t-1}
+\]
+leaves. There are $m^t$ bottom literals and
+$m(1+m+\dots+m^{t-1})$ clique variables, giving the stated size.
+In fact the term count obeys the same recurrence, by substitution.
+\end{proof}
+
+The equality of leaf and term counts means that
+\cite{Profiles} also applies to this particular family. It can
+be broken by a large margin without changing the height bound.
+Write $L_\ast$ for minimum leaf count and $H_\ast$ for the
+number of terms of both signs combined.
+
+\begin{corollary}\label{co:deficit}
+For arbitrarily large $m$, the height-one and single-mark
+separation of Proposition~\ref{pr:example} also holds on functions
+with $L_\ast-H_\ast=\Omega(L_\ast)$ and $L_\ast$ polynomial
+in the number of variables. One may take $t=\lfloor\sqrt m\rfloor$
+so that $d$ can grow logarithmically in the number of variables
+and the leaf bound.
+\end{corollary}
+\begin{proof}
+Replace each of the $N=m^t$ bottom literals by an independent
+copy of
+\[
+                   R_b=\bigvee_{\nu=1}^{b} x_\nu y_\nu,
+                    \qquad b=\ceil{2\log m}.
+\]
+It uses only small gates. Pinning each copy to a literal recovers
+$F_{m,t}$, so the lower bounds on height persist by restriction,
+also under the one-mark rule. The displayed expressions give the
+corresponding upper bounds.
+
+We have $H_\ast(R_b)=b+2^b$ and $L_\ast(R_b)=2^{b+1}-1$.
+Indeed a first test has one cofactor $R_{b-1}$ and the other
+a literal OR $R_{b-1}$. The latter costs at least one extra
+leaf since pinning the literal to zero retains $R_{b-1}$ and
+at least one test of the literal is necessary. Testing the literal
+first attains the bound. This gives the recurrence with initial
+value $L_\ast(R_0)=1$.
+
+In any exact tree for the substituted function, each copy is a
+restriction and therefore needs at least $L_\ast(R_b)-1$ internal
+nodes testing variables of that copy. The sets of counted nodes
+are disjoint. Hence
+\[
+ \begin{aligned}
+       L_\ast &\ge 1+N(2^{b+1}-2),\\
+       H_\ast &=N(b+2^b)+\left(1+\binom m2\right)\frac{N-1}{m-1}.
+ \end{aligned}
+\]
+The same scanning construction gives an upper bound on $L_\ast$
+by replacing $b+2^b$ in the second line with $2^{b+1}-1$.
+Since $m^2\le2^b<2m^2$, the gap is $\Omega(Nm^2)$ and
+$L_\ast=O(Nm^2)$. The number of variables is at least $N$ and
+is $O(N(b+1))$. With the indicated $t$, both logarithms are
+$o(m)$, as required.
+\end{proof}
+
+\subsection{Two other tests of the promise}
+
+The bipartite family in \cite[Proposition~10.2]{Substitution}
+takes two parts of $m$ vertices and includes all cross edges
+except $x_i y_i,x_i y_{i+1}$, with indices modulo $m$.
+Its edge function has a tree of $O(m^2)$ leaves. That proposition
+shows that the small-gate arity and the minimum separating group
+in the two respective algorithms there both have to be $2m$.
+Here it is a single width gate of width two. Its dual is covered
+as well. The absence of interchangeable vertices on each side
+also illustrates the difference between width and symmetry.
+
+Finally, put the recursive copies at $v_1,v_2$ instead of the
+$u_i$ in the layered family, using literals elsewhere. These
+positions occur together in a positive term. They cannot both
+be marked, so the minimum height at $k=2$, $d<2m$ is $t$
+by Lemma~\ref{le:layers}. A leaf bound is
+\[
+                s_0=2,\qquad s_t=\binom m2 s_{t-1}^2 .
+\]
+Indeed evaluate both recursive blocks first. This gives at most
+$s_{t-1}^2$ pairs of child leaves. With answers $00$, scan the
+remaining $m-2$ vertices and their private neighbors as before.
+This costs $1+\binom{m-2}2+2(m-2)=\binom m2$ leaves. With
+answers $01$ or $10$ it suffices to test for a one among the
+remaining $m-2$ clique variables or at the private neighbor
+of the selected vertex, using $m$ leaves. With answers $11$
+the result is constant. For $m\ge4$ the first bound covers all
+these cases. With $m=4^t$ we still
+have $\log s_t=O(2^t\log m)=o(m)$ and likewise $\log n=o(m)$.
+Thus increasing $d$ to logarithmic size need not bound the
+height. This is a limitation of the sufficient parameters.
+It is not a learning lower bound.
+
+\section{Verification and the open question}\label{sec:checks}
+
+The accompanying implementation separates recovery from writing
+the tree. A membership oracle gets a single bit string. The tree
+contains only bits and ordinary probes. The algorithms use integer
+weights, and the checks of uniform error use rational arithmetic.
+No optimizing tree routine is called by the learner.
+
+We evaluated the recovery and writing procedures on all $7{,}780$
+increasing truth tables in dimensions zero through five. An
+independent parser tried all modules by comparing sections,
+all dominant tests and all admissible markings, computing minimal
+vectors of input costs. With $d=k=2$, both procedures accepted
+$5{,}590$ tables and rejected $2{,}190$. With $d=2,k=3$ both
+accepted every table. The computed height matched the optimum
+on all accepted cases. The output trees agreed pointwise with
+each accepted table. The independent test for admissibility
+compared $237{,}692$ nonempty subsets with the corresponding
+truth-table sections.
+
+For a separate cost check, we computed exact tree optima by
+trying every next raw test. We used gates of arities two, three
+and four with all slots relevant, and disjoint one-, two- and
+three-bit blocks, up to seven raw bits. Among $12{,}834$ oriented
+tests of \eqref{eq:sum} there were $638$ equalities at $2kV(F)$.
+We tested Theorem~\ref{th:local} with every nonzero vector of
+prices from $\{0,1,2\}$ on those negative term families, giving
+$553{,}680$ comparisons. On $804$ oriented instances a choice of
+prices gave a strictly larger integer lower bound on $U_0(F)$
+than either the individual product or the rounded average
+$M/k$. Testing every admissible nonempty marked set in the
+three- and four-slot nonchain cases gave $19{,}345$ runs and
+$1{,}232{,}632$ pointwise tests. In these runs the nonchain fees
+were raised to the maximum permitted values. An additional
+$1{,}080$ short-horizon tests checked the interruption bounds.
+
+On the hidden $36$-bit instance $F_{4,2}$, the algorithm used
+$37{,}582$ distinct queries, found an expression of height one,
+and wrote an exact $67$-leaf tree of depth nine. To certify such
+trees, check that no path repeats a bit, that the leaf masses
+sum to one, and that both extreme completions at each leaf have
+the stated value in the monotone target. This certifies all
+$2^{36}$ inputs without enumerating them.
+
+The Lean~4 development proves finite results used in recovery,
+including progress and injectivity for the capped link search,
+the common-section calculation for crossing modules, and the
+choice of tallest positions. It proves the local price bound
+for natural prices with per-term local upper bounds, including
+the directional estimate and the unit-price specialization.
+Rational prices follow by scaling and real prices by continuity.
+It also covers additive copies, the exit comparison, integer
+price histories, the fee calculation at a surviving slot and
+the uniform cutoff for fresh predicted trees. The proofs in this
+paper supply the general syntax and budget induction, the correspondence
+between executions and those finite histories, the runtime argument
+and the example families. There is no claim of a verified extraction
+of the learner or of a formal proof of the entire learning theorem.
+
+Two issues remain. At a gate where two tallest positions occur
+in a common signed term we cannot defer them together by this
+rule. Repeated height increases need a different compilation
+bound to obtain polynomial time without a height promise. Even
+such a compiler would still leave the discovery problem for a
+prime gate with neither a dominant input nor bounded width in
+either orientation. Theorem~\ref{th:main} gives a constructive
+partial result for the monotone target milestone of
+\cite{BLQTopen}.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the problem and directed the shift to
+constructive monotone learning, the verification criteria and the
+preparation of reproducible results. An AI assistant developed
+the proofs, programs, formalizations and manuscript. Separate
+AI reviews examined the proposed arguments. These checks are
+internal and the paper has not been refereed.
+
+\begin{thebibliography}{99}
+
+\bibitem{Substitution}
+N.~Abdul-Hadi, \emph{Learning monotone decision trees by disjoint
+substitution and variable comparisons}, preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/84c844b4d4a9349fe576383e7245f2746b80c17b/problems/23-decision-tree-learning/hierarchies/substitution.pdf}{Manuscript}.
+
+\bibitem{Forgetting}
+N.~Abdul-Hadi, \emph{Forgetting tests in monotone decision tree
+learning}, preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/23adc533153865c2ae5d2faf4be4be32f7b9ae70/problems/23-decision-tree-learning/gate-rank/restrictions.pdf}{Manuscript}.
+
+\bibitem{Profiles}
+N.~Abdul-Hadi, \emph{Learning monotone decision trees near the
+extremal-point bound}, preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/5eba5e0ac08076eff8d1989b8a9f0e7f6db2bc68/problems/23-decision-tree-learning/gate-rank/profiles.pdf}{Manuscript}.
+
+\bibitem{ReadOnce}
+N.~Abdul-Hadi, \emph{Proper learning of monotone decision trees
+via read-once formulas}, preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/04a532f0e39eddea3f692f95f9e1422062f3d32d/problems/23-decision-tree-learning/gate-rank/monotone.pdf}{Manuscript}.
+
+\bibitem{AHKU}
+S.~R.~Allen, L.~Hellerstein, D.~Kletenik and T.~\"Unl\"uyurt,
+\emph{Evaluation of monotone DNF formulas}, Algorithmica
+\textbf{77} (2017), 661--685. \doi{10.1007/s00453-015-0092-9}.
+
+\bibitem{Bioch}
+J.~C.~Bioch, \emph{The complexity of modular decomposition of
+Boolean functions}, Discrete Appl.\ Math.\ \textbf{149} (2005),
+1--13. \doi{10.1016/j.dam.2003.12.010}.
+
+\bibitem{BLQT}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Properly learning decision trees in almost polynomial time},
+2021, \arx{2109.00637}.
+
+\bibitem{BLQTopen}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Open problem: Properly learning decision trees in polynomial time?},
+35th Conference on Learning Theory, Proc.\ Mach.\ Learn.\ Res.\
+\textbf{178} (2022), 5619--5623.
+\href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{PMLR}.
+
+\bibitem{BGEK}
+E.~Boros, V.~Gurvich, K.~Elbassioni and L.~Khachiyan,
+\emph{An efficient incremental algorithm for generating all
+maximal independent sets in hypergraphs of bounded dimension},
+Parallel Process.\ Lett.\ \textbf{10} (2000), 253--266.
+\doi{10.1142/S0129626400000251}.
+
+\bibitem{BHH}
+N.~H.~Bshouty, T.~R.~Hancock and L.~Hellerstein,
+\emph{Learning Boolean read-once formulas over generalized bases},
+J.\ Comput.\ System Sci.\ \textbf{50} (1995), 521--542.
+\doi{10.1006/jcss.1995.1042}.
+
+\bibitem{BHHK}
+N.~H.~Bshouty, T.~R.~Hancock, L.~Hellerstein and M.~Karpinski,
+\emph{An algorithm to learn read-once threshold formulas, and
+transformations between learning models},
+Comput.\ Complexity \textbf{4} (1994), 37--61.
+\doi{10.1007/BF01205054}.
+
+\bibitem{DM}
+Y.~Dahiya and M.~Mahajan,
+\emph{On (simple) decision tree rank},
+full version, 2022, \arx{2209.12877}.
+
+\bibitem{OS}
+R.~O'Donnell and R.~A.~Servedio,
+\emph{Learning monotone decision trees in polynomial time},
+SIAM J.\ Comput.\ \textbf{37} (2007), 827--844.
+\doi{10.1137/060669309}.
+
+\bibitem{Wang}
+M.~Wang, \emph{The cost of returning a decision tree under the
+uniform distribution}, preprint,
+\href{https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf}{version of December 15, 2026}.
+
+\end{thebibliography}
+
+\end{document}

@@ -342,5 +342,61 @@ if __name__ == "__main__":
            "(Fan.trim d t).leaves < 2^d", TYPE_ERROR)
     reject("CrownAcceptance.lean", "Fan.loss (Fan.trim d t) u ≤",
            "Fan.loss (Fan.trim d t) u <", TYPE_ERROR)
+    reject("TollAcceptance.lean", "A ∈ K :=\n  Toll.complete",
+           "A ∉ K :=\n  Toll.complete", TYPE_ERROR)
+    reject("TollAcceptance.lean", "R.card ≤ K.card",
+           "R.card < K.card", TYPE_ERROR)
+    reject("TollAcceptance.lean", "∃ v w, varied w",
+           "∃ v w, ¬ varied w", TYPE_ERROR)
+    reject("TollAcceptance.lean", "Q (!t) = Crown.flat (!t)",
+           "Q (!t) = Crown.flat t", TYPE_ERROR)
+    reject("TollAcceptance.lean", "incurs b c n :=",
+           "¬ incurs b c n :=", TYPE_ERROR)
+    reject("TollAcceptance.lean", "(zeros q).card ≤ k * V q",
+           "(zeros q).card < k * V q", TYPE_ERROR)
+    reject("TollAcceptance.lean", "budget q (costs g) ≤ 2*k*V f",
+           "budget q (costs g) ≤ k*V f", TYPE_ERROR)
+    reject("TollAcceptance.lean", "total q ∅ a ≤ (2*k*V f)^9",
+           "total q ∅ a < (2*k*V f)^9", TYPE_ERROR)
+    reject("TollAcceptance.lean", "V (g p)^9 ≤ (2*k*V f)^9",
+           "V (g p)^9 < (2*k*V f)^9", TYPE_ERROR)
+    reject("TollAcceptance.lean", "∃ i, Focus q k p Y Z a i",
+           "¬ ∃ i, Focus q k p Y Z a i", TYPE_ERROR)
+    reject("TollAcceptance.lean", "falling (2*k) (reserve q p Y a) (reserve q p Y (debit a i))",
+           "¬ falling (2*k) (reserve q p Y a) (reserve q p Y (debit a i))", TYPE_ERROR)
+    reject("TollAcceptance.lean", "n ≤ limit k (reserve q p ∅ a)",
+           "n < limit k (reserve q p ∅ a)", TYPE_ERROR)
+    reject("TollAcceptance.lean", "n ≤ allot k * rounds",
+           "n < allot k * rounds", TYPE_ERROR)
+    reject("TollAcceptance.lean", "paid f (billed k (n+m)) :=",
+           "¬ paid f (billed k (n+m)) :=", TYPE_ERROR)
+    reject("TollAcceptance.lean", "paid f (u + billed k (n+m))",
+           "¬ paid f (u + billed k (n+m))", TYPE_ERROR)
+    reject("TollAcceptance.lean", "v+w ≤ scale k^(n+1)",
+           "v+w < scale k^(n+1)", TYPE_ERROR)
+    reject("TollAcceptance.lean", "(Fan.trim d t).leaves ≤ 2^d",
+           "(Fan.trim d t).leaves < 2^d", TYPE_ERROR)
+    reject("TollAcceptance.lean", "Fan.loss (Fan.trim d t) u ≤",
+           "Fan.loss (Fan.trim d t) u <", TYPE_ERROR)
+    reject("TollAcceptance.lean", "budget q (costs g) ≤ k * U false f",
+           "budget q (costs g) < k * U false f", TYPE_ERROR)
+    reject("TollAcceptance.lean", "* prices N) ≤ m * U false f",
+           "* prices N) < m * U false f", TYPE_ERROR)
+    reject("TollAcceptance.lean", "(costs g) ≤ m * (2*n)",
+           "(costs g) < m * (2*n)", TYPE_ERROR)
+    reject("TollAcceptance.lean", "(Toll.up prices p) (n - prices {p})",
+           "(Toll.up prices p) (n - prices {p} - 1)", TYPE_ERROR)
+    reject("TollAcceptance.lean", "↔ separate q (tallest u n)",
+           "↔ ¬ separate q (tallest u n)", TYPE_ERROR)
+    reject("TollAcceptance.lean", "→ q x = x i :=",
+           "→ q x ≠ x i :=", TYPE_ERROR)
+    reject("TollAcceptance.lean", "(∑ i ∈ A, V (g i)) ≤ n",
+           "(∑ i ∈ A, V (g i)) < n", TYPE_ERROR)
+    reject("TollAcceptance.lean", "∃ w, 2^(a p) ≤ w ∧ Balance",
+           "∃ w, 2^(a p) < w ∧ Balance", TYPE_ERROR)
+    reject("TollAcceptance.lean", "paid f (u p + billed k",
+           "¬ paid f (u p + billed k", TYPE_ERROR)
+    reject("TollAcceptance.lean", "paid f (billed k (t+n+limit",
+           "¬ paid f (billed k (t+n+limit", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
