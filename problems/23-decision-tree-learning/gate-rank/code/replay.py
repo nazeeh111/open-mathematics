@@ -73,6 +73,15 @@ RUNS = {
     'classes_cases': 'verify_count_classes.py --fixtures',
     'merging': 'verify_merge.py',
     'cliques': 'verify_cliques.py',
+    'slots': 'verify_slot_search.py',
+    'slots_five': 'verify_slot_search.py --only 5',
+    'slots_cases': 'verify_slot_search.py --fixtures',
+    'slots_partial': 'verify_slot_search.py --partial',
+    'slots_tables': 'verify_slot_search.py --tables',
+    'controls': 'verify_controls.py',
+    'controls_five': 'verify_controls.py --only 5',
+    'controls_weights': 'verify_controls.py --weights',
+    'controls_examples': 'verify_controls.py --examples',
 }
 
 

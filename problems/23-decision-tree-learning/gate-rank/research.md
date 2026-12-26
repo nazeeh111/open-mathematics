@@ -2,6 +2,16 @@
 
 The [combined learner](code/adaptive.py) always returns an ordinary tree with at most polynomially many leaf occurrences and the required uniform error. The unproved step for the general question is **polynomial total search time without a structural promise**. A model with polynomial query count but exponential computation still misses that requirement. The [lower bound](greedy.pdf) applies to particular output tests. It leaves other strategies available.
 
+## Which gate inputs to try together
+
+The [subset algorithm](subsets.pdf) has two ways to restrict the search on a quotient of the known lists. A count of same-size prime extensions lower bounds the number of cherries in a slot. Rank sets by the product of these prices, separately for each size. Alternatively, cover all pairs occurring in the same row and refine the cover into decision lists. The second search permits any subset of those lists and one further input.
+
+On the [balanced selector](subsets.pdf#page=16) every price is one. For each address a set of $\Theta(\log n)$ positions is pivotal on a single input. Whatever the names of the bits, some such set contains the highest bit, forcing budget $n^{\Omega(\log n)}$ in numeric order. The control search handles every naming in polynomial time.
+
+The two bounds can both be exponential. In [Section 8.1](subsets.pdf#page=23) the positive primes are the cross edges of a complete bipartite graph with one perfect matching removed. All prices are one and a cover must include at least half the positions. An explicit comparison tree has only quadratically many leaves, and the [graph learner](../graph-gates/) can handle that class. This separates parameters. It gives no hardness evidence for the full question.
+
+One remaining difficulty arises when a control assignment can leave **two** data inputs relevant. A pair of projections on different inputs is incomparable. In the proof of Lemma 7.3 this forces constant labels at both extreme control settings and makes simulated data answers safe. The alternatives $y_1\land y_2$ and $y_1\land y_3$ can both be suppressed by the same reply $y_1=0$. An extension needs to bound the number and costs of data requests through such changes of the active pair, including paths that abandon one of the two inputs.
+
 ## What can be learned from counts
 
 The [exact algorithm](code/count_classes.py) uses groups of interchangeable bits. With $m$ bits and possible thresholds $T$ in a group, put $a=\min T-1$ and $b=m-\max T$. Before any count category is excluded, the first $a+b$ answers can occur in $\binom{a+b}a$ orders with $a$ ones and $b$ zeros. [Theorem 1.1](symmetries.pdf) uses this factor to limit which sets of groups need to be searched. It remains valid when the observed lists make several true groups look like a single one.

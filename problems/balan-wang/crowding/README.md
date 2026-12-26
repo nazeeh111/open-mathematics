@@ -1,9 +1,10 @@
-# Three-dimensional projections of Parseval arrays
+# Projections, row deletions and volumes of Parseval arrays
 
 Use Python 3.11 or later in the study directory, or in `anc/` of the extracted source archive. These programs need only the standard library.
 
 ```sh
 python3 -B -O crowding/verify_profile.py crowding/examples/*.json
+python3 -B -O crowding/verify_distances.py crowding/deletions/*.json
 python3 -B -O -m unittest discover -s crowding
 ```
 
@@ -55,3 +56,30 @@ The verifier imports no generator code. It constructs $U^\top U$ and checks the 
 All nonrational sums use integer square roots at higher precision than the output with errors rounded outwards. The verifier checks the actual enclosures and counts, independently of the generator's shortcut count.
 
 The output denominator is $d$. At a successful score test $\omega>1/d$. Every sine used is at least $\omega$, since multiplying by the projected length of one of the unit-bounded rows gives its distance to the span of the other rows in that projection and this distance is at least $\omega$. Thus the energy is at most $(m+2)(m+1)d/m^2$. The generator uses square-root scale $L=10^6 d(d+m+2)$. Each reciprocal volume and reciprocal sine is at least one, so its integer lower and upper approximations differ by a factor at most $1+1/L$. Products and normalization lose at most $(1+1/L)^3$. This keeps the unrounded uncertainty below one output unit. The verifier uses an integer multiple of this scale, so its enclosures nest inside the original ones.
+
+## Distances before and after deleting a row
+
+The distance experiment uses the same column whitening as the angle computation. Here $X=\sqrt m A$, and $K$ has $m-h$ rows. Use a positive rational threshold $a$, with default one.
+
+```sh
+python3 -B -O crowding/distances.py crowding/examples/m4.json --threshold 3/4 --save distances.json
+python3 -B -O crowding/verify_distances.py distances.json
+```
+
+For each nonempty $K$ of size below $m$, $r_{K,j}$ is the distance of row $j$ from the span of the other rows in $K$. Its square equals $m p_K/p_{K-j}$. Each level reports the histogram of the number of rows with $r_{K,j}\ge a$, both as literal counts and as probabilities under the reciprocal volume law. For sets with two or more indices we also count ordered triples $(K,i,j)$ with distinct $i,j$ in $K$ such that $r_{K,j}\le a/2$ and $r_{K-i,j}\ge a$. The probability samples $K$ by reciprocal volume and then samples a uniform ordered pair. In the [dimension-eight example](deletions/m8-refined.json) there are 4,100 such triples at level one. Their combined probability is between 0.0578314 and 0.0578315.
+
+Write $W_h$ for the average of $p_K^{-1/2}$ on level $h$, including $W_m=1$. The reported ratios are
+$$
+  R_{h,m}=\frac{m W_{h+2}}{h W_h}=\frac{S_{h+2}}{h S_h}\qquad (1\le h\le m-2).
+$$
+The $S_h$ in the [paper](../crowding.pdf) use volumes for $X$. The extra $m$ in the first expression accounts for that scaling. Every probability and ratio is enclosed by two integers divided by `den`. A finite comparison of these ratios cannot certify or refute the asymptotic hypothesis in the paper.
+
+| Input after whitening | Nonempty short sets | Ordered deletion tests | $R_{1,m}$ | $R_{2,m}$ |
+| --- | ---: | ---: | ---: | ---: |
+| [4](deletions/m4.json) | 63 | 252 | 1.69735 | 1.05088 |
+| [6](deletions/m6.json) | 1,023 | 14,300 | 1.72514 | 1.17010 |
+| [8](deletions/m8-refined.json) | 16,383 | 499,800 | 1.68360 | 1.23645 |
+
+The generator uses the same maximal determinants and downward recursion as the angular profiler. The [separate verifier](verify_distances.py) starts with the column Gram inverse from the score checker, traverses subsets in increasing index order and obtains every principal minor by integer Schur complements. It checks full spark, compares the distance thresholds by cross multiplication, and recomputes the event probabilities and ratios. The direction arrays in these reports are the inputs. Use the score record for an independent comparison of those inputs with the optimized designs.
+
+To bound the numerical error let $d$ denote the output denominator. Each $p_K^{-1/2}\ge1$ is rounded down at scale $10^5(m+1)d$, with the next integer as an upper bound. Thus each weighted ratio is enclosed by bounds differing by a factor at most $(1+1/(10^5(m+1)d))^2$ when its numerator is positive. The probabilities are at most one and the ratios are at most $m$ because adding rows cannot increase the volume when every row has length at most one. The verifier uses an integer multiple of the scale, and insists on enclosures of width at most two output units.

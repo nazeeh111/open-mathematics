@@ -12,7 +12,7 @@ The first step is optional with a matching populated dependency cache. The recor
 
 [Replay.lean](Replay.lean) reads the built project modules from the import root. It loads the external imports with zero trust level and replays the safe project declarations in dependency order. It rejects duplicates, preloaded project modules, missing expected names, new project axioms and unapproved transitive axioms. Runtime helpers marked unsafe or partial are excluded. A control removes `Quot.sound` from the allowlist and requires an axiom rejection.
 
-**Recorded check.** 271 named public statements among 1,148 safe declarations from 45 modules, including the root. There were 916 excluded unsafe or partial compiler declarations. All 47 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
+**Recorded check.** 313 named public statements among 1,279 safe declarations from 50 modules, including the root. There were 966 excluded unsafe or partial compiler declarations. All 55 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
 
 ## Scope of the formal results
 
@@ -48,6 +48,14 @@ The Lean results do not formalize the complete oracle programs, discovery of all
 * [Reserves](Monotone/Reserves.lean) proves the branch selection, multiplication of the comparison bounds along a trace, and numerical inequalities for merging two groups. [ClassSum](Monotone/ClassSum.lean) proves the inequality for the whole sum from the group comparisons and disjoint nonempty constituent sets. Building the trace and the count partition from partial lists remains a written argument.
 * [SixRows](Monotone/SixRows.lean) checks the four six-bit truth tables in hexadecimal, the lattice identities, support, counts on low faces and depth-five certificates. [Committed](Monotone/Committed.lean) proves equality on active slots, removal of unnecessary commitments and the implication from needing every clique in one block to touching only its neighbors elsewhere.
 * [Frontier](Monotone/Frontier.lean) covers the discrepancy inequality for stopping once on every path of a plan with repeated tests. It also checks the monotone choice from a positively associated two-by-two table and an exact projection under a joint-realization hypothesis. The adversarial induction, stream probabilities, asymptotic estimates and the complete learner use the [paper proof](../symmetries.pdf).
+
+## Searches on gate inputs
+
+* [Slot](Monotone/Slot.lean) defines the minimum cherry count of a satisfiable partial problem by optimization over ordinary trees. `Slot.separator` turns a separating tree on disjoint blocks into a logical tree with bounded product of costs. Every block has both labels and has a separating tree. The raw tree needs to be correct on every preimage of a prescribed logical input. The proof does not assume agreement on unprescribed inputs.
+* [Ranked](Monotone/Ranked.lean) checks the bound on the number of sets of the same size with no greater product, given an injection into the hidden slots respecting costs and prices. [Shortlist](Monotone/Shortlist.lean) gives one separator whose visited sets, including every subset of every path, survive a sufficiently large budget. Its separate coverage lemma excludes unseen relevant coordinates when valid traces cover all completions.
+* [Defer](Monotone/Defer.lean) records a simulated prefix, the possible control words and the number of control mistakes. Given the projection condition at the two extreme control words, two distinct data projections cannot remain possible at a simulated leaf. The prefix bound charges a data input that must be requested on some compatible continuation. [Phases](Monotone/Phases.lean) checks the fee inequalities given the path products and directional comparison.
+
+The identification of the required modules, the equal-size price estimate, the construction of a minimum chain partition, the complete scheduling argument and the time analysis use the [written proof](../subsets.pdf).
 
 ## Explicit assumptions at the interfaces
 

@@ -1,5 +1,30 @@
 # Verification and status, 26 December 2026
 
+[Dividing products and nowhere-zero vectors in dimension twenty-seven](division.pdf) by Nazeeh Abdul-Hadi · [LaTeX](division.tex) · [Source and checks](division-arxiv.zip) · [Lean bounds](division/Bounds.lean) · [Coordinate cancellation](division/Coordinate.lean) · [Affine lines](division/Fibres.lean)
+
+## Affine avoidance through order 27
+
+For an invertible matrix A over F₅ of order at most 27 and arbitrary a and b, some x has all coordinates of x−a and Ax−b nonzero. The original assertion takes a = b = 0. The proof uses the [order-26 theorem](columns.pdf), [one extra form through rank 22](joining.pdf) and the [fixed-order affine equivalence](pivots/Transfer.lean). The first unresolved matrix order here is 28 over F₅.
+
+### Reproduction and independent audit
+
+The [source archive](division-arxiv.zip) contains the paper and 18 ancillary files. The 43-page PDF was built with three passes of pdfLaTeX from the extracted archive with shell escape disabled. Every rendered page was inspected. The [driver](division/replay.py) checks all 69 expected rows from ten computations. The first run checked the rows and then lacked permission to remove an empty temporary directory. A clean replay of the installed files reproduced all 69 rows and exited successfully. The comparison rejected 383 altered or truncated outputs. Thirteen bounded Codex reviews used frozen inputs. They are internal checks and do not establish priority or constitute external peer review.
+
+* The [projection search](division/profiles.py) retains 47,038 integer profiles. An independent enumeration reproduced every cell. The final review also tested the fixed-order affine transformation on all 300,000 combinations of a matrix and both offsets in order two. The [matrix tests](division/matrix.py) cover all 480 invertible order-two matrices with 25 translated targets each and 32 order-27 matrices in the original and affine formulations. They detect a ternary obstruction and altered exclusions.
+* At five checks, an independent calculation with direct polynomial multiplication confirmed the 59,634 [pairing tests](division/triples.cpp) and all 180 cubic exclusions. A second enumeration using arbitrary bases reproduced the 4,383 classes in the [ten-column computation](division/doubles.cpp), including one without a frame.
+* At eleven checks two triples can both be discarded at fifteen units. The fourth support bound forces any fourteen original units to span the eleven checks. An independent implementation of the [shift calculation](division/polarize.cpp) resolved every visit, including five fourteen-unit lists that passed the lower-degree tests. A separate count using all 372,000 projectivities confirmed the orbit counts.
+* At eight checks, independent arithmetic reproduced all 148 [multiplication](division/multiply.cpp) and [extension](division/extend.cpp) ranks. The [division tests](division/relations.cpp) explicitly include both projective classes of the 2211 pencil. The [six-double calculation](division/sixline.cpp) has six exceptional zero products. In each, every five of the six double columns have rank three, forcing a pencil of weight at most ten where twelve is required. The fourteen-position exchange assertion has a geometric proof and an [enumeration of 105,387 classes](division/exchange.cpp).
+
+### Formal scope
+
+Lean 4.19.0 checked 17 declarations in [Bounds](division/Bounds.lean), [Coordinate](division/Coordinate.lean) and [Fibres](division/Fibres.lean) using only the standard distribution. They cover numerical consequences of the projection and rank bounds, multiplication and cancellation in the truncated coefficient representation, and an affine triangle argument. The geometric reductions, applications of those lemmas and exhaustive searches remain outside Lean. The [theorem for all eligible fields other than five](formal/Sharp/Field.lean) has its own [replay record](formal/replay.txt).
+
+### Status and contributions
+
+The December 26 search included the [public errata thread](https://github.com/BoundlessResearch/OpenProblems/issues/1151), [Jafari](https://hexagonmath.org/2612.04439), [Wu and Peng](https://doi.org/10.5281/zenodo.25404076), [Gebendorfer’s research programme](https://jonasgebendorfer.org/research) and the other papers, threads and repositories discussed below. No verified unrestricted resolution at five or earlier proof through order 27 was found.
+
+Nazeeh Abdul-Hadi initiated and directed the project, specified the dimension-15 and rank-11/12 starting point, and requested independent and formal checks. OpenAI Codex developed the mathematical arguments, manuscript, programs and formal checks. The separate reviews also contributed the geometric exchange argument.
+
 [Joining annihilator tests and nowhere-zero vectors over the five-element field](joining.pdf) by Nazeeh Abdul-Hadi · [LaTeX](joining.tex) · [Source and checks](joining-arxiv.zip) · [Lean row argument](joining/Rows.lean) · [Lean bounds](joining/Counts.lean)
 
 ## One extra form through rank 22
