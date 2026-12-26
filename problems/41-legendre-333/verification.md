@@ -93,6 +93,7 @@ mixed and skew tests automatically request the catalogue.
 | `--row-assembly` | Both searches of full sign arrays from repeated complementary rows |
 | `--columns`, `--traces` | Column alignment calculations and low-trace tests at 167 |
 | `--disagreement-actions` | Replay both sign searches for reflected disagreement sets with specified extra multipliers |
+| `--exchange-lifts` | Recompute the two searches in the order-twelve interchange case |
 | `--mask-lifts` | Recompute the eight searches for signs on larger reflected disagreement groups |
 | `--binary-lines` | Both full sign searches at binary rank one over the field of size $2^{36}$ |
 | `--masks`, `--core` | Binary run tests and multipliers on the erased words |
@@ -109,6 +110,7 @@ mixed and skew tests automatically request the catalogue.
 | `--lag-reflections` | Rebuild both lists and joins for additional lag reflections under a common order-three action, including the earlier tests on which the cover depends |
 | `--orthogonal`, `--extra` | The reflection on the coordinate modulo nine paired with order three, with `--extra` including the first calculation |
 | `--skew`, `--choices` | Skew words and the supplementary small-pattern tests |
+| `--circle-lifts` | Recompute the full first-word search with line and circle colorings, then both partner tests |
 | `--circle`, `--trace-colors` | Boolean functions of four circle characters and independent trace functions on the three classes |
 | `--rotation` | Rotating template pairs |
 | `--profiles` | Quadratic congruences at fixed projections in each graph profile |
@@ -906,7 +908,8 @@ has trivial affine multiplier group.
 In particular, a group of order greater than eight preserving the
 unordered pair of inverse masks must be the full group of units modulo
 nine times the two signs modulo 37. This surviving possibility and
-the cases with no reflection are outside the exclusion.
+the cases with no reflection are outside that eight-case exclusion.
+The later interchange test below treats one of these possibilities.
 
 ## Positive controls for order-three lifts to 111
 
@@ -969,3 +972,47 @@ use the ideal exponents alone. The additional tests in
 assignments satisfying the row sums. None gives a partner. These
 counts concern the indicated family of actual first words. They
 do not cover all possible choices of the first word.
+
+## Reflection exchanging the two inverse masks
+
+The [interchange argument](paper/exchange.tex) tests the case
+where multiplication by 112 fixes the disagreement mask and 260
+takes it to its inverse. Both signs can have trivial multiplier
+group. The scripts need C++17 with 64-bit integers and compiler
+builtins as in the other mask tests. The first program has a portable fallback for bit reversal. Run from this problem directory.
+
+```sh
+python3 -B code/exchange_lifts.py
+python3 -B code/exchange_lifts.py --cache /path/to/local/cache --sample
+python3 -B code/exchange_lifts.py --cache /path/to/local/cache
+```
+
+The first command reconstructs the two streams of interval results,
+checks their hashes and sizes, and verifies the totals. The sample
+runs extra direct tests in both programs on intervals 0, 1, 37 and
+7211. The last command runs all 7,287 intervals in both programs.
+It resumes separately for each compiled program. An integer solution
+would be saved and checked independently. Integrity checks on the
+tables alone do not certify the search.
+
+The two programs agreed on 1,908,888,800 classes. Of 584,839,644
+assignments after the preliminary tests, 26,676,255 had both
+sums one, and 3,263,031 also passed lag 111. None passed all lags.
+The [table](evidence/exchange-lifts.json) and [supplement](evidence/exchange-runs.json)
+give every interval, the two orders of execution and the four source
+lines changed for compiler warnings. These preserve the original source
+hashes. The case in which all twelve units fix the two masks individually
+remains open.
+
+A [balanced test input](evidence/exchange-example.json) at indices
+$(1,24771)$ passes lag 111 and lags 1 through 6, then gives 14 at
+lag 7. This pair fails **232** lags. The [independent check](code/exchange_check.py)
+reconstructs the mask from these indices, calculates its inverse
+and symmetry group by direct tests and computes all 333 lag sums.
+The first command below verifies the control. The second is expected
+to exit with status one because it tests for a genuine pair.
+
+```sh
+python3 -B code/exchange_check.py
+python3 -B code/check_pair.py evidence/exchange-example.json
+```

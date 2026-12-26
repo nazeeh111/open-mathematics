@@ -1,0 +1,257 @@
+\subsection{Circle and line colorings of the trace plane}
+\label{sec:circle-trace}
+
+Write $(U_j,V_j)=(\operatorname{tr}(u_j),\operatorname{tr}(v_j))$
+as in \eqref{eq:tracecolor}. We now allow a different choice of
+center in each of the three residue classes.
+
+\begin{theorem}\label{th:circle-trace}
+No sign word in \eqref{eq:lp} has, for $111\nmid j$, the form
+\begin{equation}\label{eq:circle-trace}
+ f_t\big(a_t U_j+b_t V_j+c_t(U_j^2+V_j^2)\big),
+       \qquad t=j\bmod3,
+\end{equation}
+where $a_t,b_t,c_t\in\F_{11}$ and the three functions from
+$\F_{11}$ to $\{\pm1\}$ are arbitrary. The three omitted signs
+are free. The same exclusion holds for any translate or unit
+decimation of such a sign word, with an unrestricted partner.
+\end{theorem}
+\begin{proof}
+The trace points are fixed on the $121$-orbits. For $c_t\ne0$
+absorb the scale into $f_t$ and set $c_t=1$. By completing
+squares we obtain the squared distances from any of $121$ centers,
+up to an additive constant which can again be absorbed.
+Rotation by $5+3i$ preserves $U^2+V^2$ as $5^2+3^2=1\bmod11$.
+So does conjugation. The reductions of
+Theorem~\ref{th:tracecolor} thus apply unchanged, giving the same
+$28$ profiles and the least of the three rotations in class one.
+In particular reversal exchanges the two moving totals, and a
+common unit decimation undoes any initial decimation of the given
+word. These changes require no multiplier for the partner.
+
+On each of the three sets of $36,37,37$ moving orbits take the
+union of the lists from the $12$ line directions and $121$ centers,
+marking a pattern if it can be obtained from a line. Constants are
+included. Keep each pattern only once. Omit a triple if all three
+patterns are marked, since that entire case was proved above.
+The sum of the products of the three sizes, less the corresponding
+products of marked sizes, is $335\,919\,404\,424$. The program
+\texttt{circle\_trace.py} supplies two inputs. One lists patterns
+obtained from \eqref{eq:circle-trace}. The other builds all $333$
+points by polynomial multiplication, adds the three conjugates
+to obtain each trace, and supplies these points and the $147$
+possible first words at nine. The second search forms the
+partitions by distances and sums the signs directly.
+
+\smallskip\noindent\emph{Testing full first words.}
+Write $\zeta=\exp(2\pi i/333)$. Use the frequencies
+\[
+ d+111s,\quad 0\le s<3,\qquad
+ d=\begin{cases}
+ 9\cdot2^k&0\le k<6,\\
+ 37+9\cdot2^k&0\le k<12.
+ \end{cases}
+\]
+Their orbits under $\ang{-1,121}$ partition the $324$ frequencies
+not divisible by $37$, as can also be checked by marking residues.
+Multiply the evaluation at each such frequency by $\zeta^{111s}$,
+which makes the contribution of class two independent of $s$.
+Use the two real parts of Theorem~\ref{th:circle}, denoted by
+$u,v$ in units of $10^{-6}$, and its same rigorous cutoff
+$R=25\,846\,400$. Thus we require
+\[
+      \nu(u,v)\le R,\qquad
+      \nu(u,v)^2=4(u^2+uv+v^2)/3 .
+\]
+Integer coordinates are obtained by summing the cosine entries on
+the negative signs and multiplying by $-2$.
+
+For fixed first and second patterns both programs store subsets of
+possible third patterns as bit vectors. In
+\texttt{circle\_trace.cpp} use the six linear functions
+$\pm u,\pm v,\pm(u+v)$, each bounded above by $\nu(u,v)$.
+For any one of them subtract its largest contribution over the
+three $s$ on the first two patterns from $R$. Keep the third
+contributions up to the bin containing this upper bound, using
+floor division by $500\,000$ for the bins.
+In \texttt{check\_circle\_trace.cpp} round the first two patterns'
+combined coordinates to the nearest multiples of $D=1\,900\,000$.
+The rounding error has $\nu$ at most $D$, so the third contribution
+at that grid point need only give a combined $\nu$ at most $R+D$.
+For a given third contribution the necessary grid indices differ
+from those of its rounded negative by at most
+$2+\lfloor R/D\rfloor$ in either coordinate. Both programs
+intersect the indicated sets and test the original integer
+inequality on the remaining choices. All quadratic expressions
+fit in signed $64$ bits, since each component has magnitude at
+most $332\cdot10^6$ before rounding. The two lists agree on
+$29\,118$ full first words, recorded in \texttt{circle-cases.json}.
+
+\smallskip\noindent\emph{Scalar partners.}
+Use the norms $N_{37},N_{111}$ of Theorem~\ref{th:circle}.
+A negative norm is impossible. At $111$ the norm is taken in
+the degree-twelve field fixed by $H=\ang{-1,10}$. Here is an
+integer formula used to check it. Take representatives $a,b$ of
+the unit cosets modulo $H$ and put
+\[
+  R(i)=(3\unit_{3\mid i}-1)(37\unit_{37\mid i}-1),\qquad
+  G(t)_{a,b}=\sum_{g\in H}\sum_i t_i R(a-bg+i).
+\]
+For the $H$-invariant coefficients $t$ of $T$ at this conductor
+we have $N_{111}=\det G(t)/\det G(\delta_0)$. Indeed $R$ is the
+trace of a power of a primitive root. These are the trace matrices
+on the orbit sums, with and without the factor $T$. The
+denominator is checked to be nonzero. This is also a basis check.
+The scalar factors at $37$ lie in the range of
+Section~\ref{sec:quartic}. At $111$ we use recursive Lucas
+certificates. For a proposed prime $p>10^5$, verify the
+factorization of $p-1$ recursively and check a witness $a$ with
+\[
+ a^{p-1}=1\bmod p,\qquad
+ \gcd(a^{(p-1)/l}-1,p)=1\quad\text{for each prime }l\mid p-1 .
+\]
+Thus $a$ has order $p-1$ modulo every prime divisor of $p$,
+which forces $p$ to be prime. For inputs at most $10^5$ use trial division through the
+square root.
+
+Eight words have negative $N_{111}$ and $6\,461$ more fail the
+conjugation valuation test of Theorem~\ref{th:circle} at that
+conductor. For each remaining word take $x=a\prj{37}$.
+There are $20\,346$ distinct $C_x$ to test. Calculate the
+upper bound on the number of centered odd partners $y$ of sum one
+as in Section~\ref{sec:three-partner}, including the partners
+fixed by $H_3$. To be explicit, a factor of even order modulo
+$37$ gives zero possibilities if any valuation of the target is
+odd, and otherwise one. For order three or nine a target prime
+of valuation $e$ gives $e+1$ choices. For order one count
+the triples in \eqref{eq:three-characters}, including triples
+with all entries equal. The coefficient at residue zero is
+computed by successive convolution on $\cyc{37}$. Counting just
+constant triples gives a separate bound on invariant ideals and
+subtracting their count gives the bound on the other ideals.
+The uniqueness proof there applies without a size restriction on
+the odd letters. For every target the certificate attains the
+bounds by distinct centered words, checked by their correlations.
+Indeed a centered word is fixed precisely when its ideal is fixed.
+After restoring $|y_j|\le9$ there are $20\,468$ more first words
+without an eligible partner.
+
+\smallskip\noindent\emph{The remaining $2\,181$ first words.}
+Let $\beta$ be the mixed evaluation of the partner's negative
+indicator at $wz$ of order $111$, with $w,z$ of orders three
+and $37$. Write $\sigma$ for the power $10$. The fixed field of
+$H$ now need not be the degree-six field used in
+Section~\ref{sec:mixed}. We give the valuation rules at degree
+twelve. A prime above $3$ or $37$ is fixed by $\sigma$, by the
+inertia on the ramified component and the powers of three on the
+other component at $3$. For an unramified factor $p$ of the norm,
+if the powers of $p$ modulo $111$ contain $10$ the prime is fixed.
+If they contain $-1$, the valuation of $\beta$ is determined by
+that of $T$, again giving invariance.
+
+For every other factor encountered, the residue modulo $111$ is
+$1,38$ or $73$, and $d=\ord_{111}p$ is $1,2$ or $2$ respectively.
+Fix roots $w_0,z_0$ of orders three and $37$ in the residue field.
+For $0\le l<12/d$ use
+\[
+        (w_0,z_0^{2^l}),\quad
+        (w_0,z_0^{2^{l+12}}),\quad
+        (w_0,z_0^{2^{l+24}})
+\]
+and their complex conjugates. They give a full orbit of primes
+for each $l$. Indeed the second components run under multiplication
+of the exponent by $10$ or $26$. In degree two Frobenius inverts
+just one of the two components, identifying the choices of $l$
+differing by six up to these actions. In degree one the twelve
+choices are distinct already before this identification.
+
+For $p^e\Vert N_{111}$ lift to precision $p^{e/d}$ and let $m_l$
+be the valuation of $T$ at the first pair in each line, truncated
+at that precision. Check $\sum_l d m_l=e$. These calculations
+in \texttt{circle\_ideals.py} use ordinary lifting of roots in the
+base field. For a missing cube root use $w^2+w+1=0$. For a
+missing $37$th root use its trace $r=z+z^{-1}$ and
+$z^2-rz+1=0$. To lift a trace, lift its two roots together with product one
+and raise each to $p^{e/d-1}$. This fixes the trace modulo $p$
+and kills principal units at this precision. Use the recurrence
+$L_i(r)$ of Section~\ref{sec:mixed} to do this on the trace.
+In either quadratic extension the valuation is the minimum on
+the two coordinates.
+
+Choose the three exponents $b_i$ of $\beta$ between zero and
+$m_l$ independently, taking $m_l-b_i$ at their conjugates.
+Invariance is equivalent to the constancy of every triple.
+Apply the characters of Section~\ref{sec:fourchars}.
+For each character sum the contributions
+\[
+       d x\sum_{i=0}^2 (2b_i-m_l) u^{l+12i}
+\]
+over all $(p,l)$. The required sum is zero. For the two
+$37$-symbols use $(x,u)=(c,2^{31}),(c',2^{17})$ with the
+notation there. The second is used only when $3\nmid N_{111}$
+and every eligible $y$ is invariant. Indeed modulo the primes
+above three we set $w=1$. The margin evaluation, up to translation,
+then determines the reduction of $\beta$, so $\sigma\beta/\beta$
+reduces to a power of $z$. To use the local argument there,
+first translate to the invariant margin, which leaves the
+ideal unchanged. For the $19$-symbols use
+$(x,u)=(b_s/\ord_{19}p,s)$ with $s=15,17$. This includes the
+residue-degree factors proved there. As before take $x=0$ for
+a $37$-symbol if $p=73\bmod111$, or for a $19$-symbol if
+$p=38\bmod111$.
+
+There are $1\,120$ cases with no exponent choices that can break
+invariance. In the others all nonconstant choices disappear, in
+$997,61,3$ cases respectively at the first, second and third
+character. Thus $(\beta)$ is fixed by $\sigma$ in every case.
+The root-of-unity argument of Theorem~\ref{th:circle} applies.
+At $z=1$ the four possible squared magnitudes on the partner,
+divided by four for the indicator normalization, are
+$16,43,124,151$, all prime to $37$. Consequently after translation
+the three row differences of $B=b\prj{111}$ are invariant.
+For each centered eligible $y$ test all $c\bmod37$ for
+$y_{10j+c}=y_j\bmod3$ at every $j$. The result is $\{0\}$
+if $y$ is invariant and the empty set otherwise. Thus only the
+invariant margins remain, and their center agrees with the
+center of the differences. This proves that $B$ is invariant.
+
+\smallskip\noindent\emph{Integer completions.}
+Use either order of the two totals divisible by three, putting
+the other first. The energy at three determines the unordered
+triple by Table~\ref{tab:triple}. Reversing $B$ preserves all
+its correlations and both orders are available. Keep the lesser
+of a margin and its reversal, keeping equality once. There are
+$3\,876$ tests. As in Theorem~\ref{th:tracecolor} the central
+column has form $(1,c,d)$ with $c,d=\pm3$. For $A=a\prj{111}$
+the required number of noncentral entries of magnitude three,
+counted on representatives, is
+\[
+                  n=(662-\norm A^2-127)/24.
+\]
+This follows by assigning squared magnitude one to the $108$
+noncentral entries first and adding $19$ for the central column.
+Use the two ternary systems of Section~\ref{sec:skew} with
+$v(0)=q(0)=0$. They have ranks $(6,7)$ for $3\,872$ inputs and
+$(6,6)$ for four. Enumerate every consistent fiber. The two
+entries $1,-1$ have distinct residues and both signs of three
+give residue zero, so the residues already determine the count.
+Try all integer lifts with the prescribed column sums.
+The totals from the two independent computations are
+\[
+\begin{array}{lr}
+ \text{Ternary assignments}&686\,648\,016\\
+ \text{With allowed columns}&161\,807\,542\\
+ \text{With the required count}&13\,746\,851\\
+ \text{Integer lifts with the required totals}&4\,237\,439\\
+ \text{With the required correlations}&0 .
+\end{array}
+\]
+In the four exceptional systems the numbers of first-stage
+solutions admitting a second-stage lift are $261,261,234,252$.
+The other $3\,872$ have full second rank. This checks
+the first total as $3872\cdot729\cdot243+1008\cdot729$.
+One program tests the order-$111$ evaluation before checking
+integer correlations. The other forms both systems from literal
+cyclic correlations, recovers the central column from the totals
+and tests the integer equations directly. This finishes the proof.
+\end{proof}

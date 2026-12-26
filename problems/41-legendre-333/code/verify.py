@@ -335,6 +335,9 @@ def verify():
     mask_lifts.verify()
     import mask_receipts
     mask_receipts.verify()
+    import exchange_lifts, exchange_check
+    exchange_lifts.verify()
+    exchange_check.verify()
     import mask_control
     mask_control.verify()
     import residue_five
@@ -381,6 +384,8 @@ def verify():
     split_characters.verify()
     import linear_trace
     linear_trace.verify()
+    import circle_lifts
+    circle_lifts.verify()
     demand(proper.ordinary(inventory)==(292999458020289012418441392,
                                       292999444972785694895082480))
     coupled=census.verify(census.read(census.GRAPH),fam=census.GRAPH)
