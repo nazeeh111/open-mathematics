@@ -451,6 +451,31 @@ columns give the same encoded data apart from the first moment.
 The decoder checks the sums and energy conditions it uses. Test
 every resulting sign array separately with `check_pair.py`.
 
+## Affine dimension at length 333
+
+The [article](span/paper.pdf) uses all sign pairs satisfying the
+lag equations. Its [finite checks](span/anc/README.md) take no
+data files. The [C++ grid calculation](span/anc/grid.cpp) enumerates
+all trit grid projections, uses squared distances to group slots,
+then restores every slot for direct cyclic products. The two
+norm equations and rank test leave 72 choices over the rationals,
+686 at five and eight at seven. The two mixed sums leave just
+six relabelings of a rational triangle. The [Python
+calculation](span/anc/check.py) uses a dual norm bound and plane
+normals over the rationals, and matches Eisenstein products after
+restoring unit and conjugate choices. It obtains the same triangle.
+The article details the different counting conventions.
+Both checks end with `OK`.
+
+[Span.lean](lean/Span.lean) proves the distance sum 334 at every
+nonzero shift of the columns and the final contradiction for
+the triangle. Its slots use half-differences of signs, hence the
+negatives of the bit differences. The last slot uses row -1
+in place of 2, a cyclic rotation of one triple, which multiplies
+the slot by a unit. Neither change affects the norm of a difference.
+The exclusion of linear rank two and the two enumerations of
+planar sets are outside Lean.
+
 ## Formal coverage and typesetting
 
 The [Lean guide](lean/README.md) identifies the modules and qualifications.

@@ -89,6 +89,28 @@ the weaker Fourier assumption to the article.
 [Sign triples article](triples/paper.pdf) · [TeX](triples/paper.tex) ·
 [Source bundle](triples/arxiv.tar.gz) · [Verification](triples/anc/README.md)
 
+## Affine dimension of the sign columns
+
+At each residue modulo 37, form the six triples of step 111 from
+the two words. Take the differences of the first and second bits
+from the third in each triple, with bits equal to one on the
+negative signs. This gives 37 columns of height 12. In every
+alignment the differences from any fixed column have rank **at
+least three over the rationals and over each prime field of
+characteristic at least five**. No multiplier is assumed. The
+result leaves open higher-dimensional alphabets and gives no
+corresponding modular bound at two or three.
+
+The [proof](span/paper.tex) reduces the planar case to a triangle
+with multiplicities 9, 10 and 18. One nonzero shift between the
+first two labels supplies the contradiction. The [Lean
+proof](lean/Span.lean) derives the distance identity and rules
+out this last triangle. The linear rank argument and the finite
+enumerations remain outside Lean.
+
+[Affine dimension article](span/paper.pdf) · [TeX](span/paper.tex) ·
+[Source bundle](span/arxiv.tar.gz) · [Two checks](span/anc/README.md)
+
 ## Recognizing both sign words from one cross-correlation
 
 Let $K_s=\sum_i a_{i+s}b_i$. Among normalized length-333 Legendre

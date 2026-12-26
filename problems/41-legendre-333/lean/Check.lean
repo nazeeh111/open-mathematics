@@ -23,6 +23,7 @@ import ColumnProducts
 import TripVariation
 import CrossSigns
 import AxisSigns
+import Span
 
 /-! A downstream client. Re-instantiate the theorem without the
 abbreviation for the length-111 relaxation. -/
@@ -183,3 +184,9 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.Axis.boundary
 #print axioms Legendre.Axis.row_relation
 #print axioms Legendre.Axis.axes_both
+#print axioms Legendre.Trip.Span.one_dist
+#print axioms Legendre.Trip.Span.row_sum
+#print axioms Legendre.Trip.Span.distances
+#print axioms Legendre.Trip.Span.degree
+#print axioms Legendre.Trip.Span.crossing_arithmetic
+#print axioms Legendre.Trip.Span.stop
