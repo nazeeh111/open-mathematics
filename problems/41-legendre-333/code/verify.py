@@ -384,6 +384,8 @@ def verify():
     split_characters.verify()
     import linear_trace
     linear_trace.verify()
+    import circle_quadratics
+    circle_quadratics.verify()
     import circle_lifts
     circle_lifts.verify()
     demand(proper.ordinary(inventory)==(292999458020289012418441392,

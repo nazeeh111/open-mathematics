@@ -201,7 +201,7 @@ def main():
     p.add_argument('--cache',type=Path,default=ROOT/'.replay'/'exact')
     p.add_argument('--workers',type=int,default=1,
                    help='concurrent ranges in the different-action test')
-    selections=('proof','catalog','descent','closest','paley','lifts','masks','binary-lines','disagreement-actions','mask-lifts','exchange-lifts','core','phases','inversion','inversion-more','powers','even-powers','cross-powers','quad111','quad333','diagonal','four-orbits','quartic-power','six-lifts','graph-lifts','mixed-ten','rank-three','rank-even','columns','row37','row-assembly','ternary','five','eight-templates','column-phases','distinct','orthogonal','extra','lag-reflections','one-sign','one-affine','one-moving','one-divisors','one-primitive','choices','skew','traces','circle','conics','split-characters','trace-colors','circle-lifts','rotation','inverted','profiles','quartic','three-partner','correlations','erased-three','transfer','all')
+    selections=('proof','catalog','descent','closest','paley','lifts','masks','binary-lines','disagreement-actions','mask-lifts','exchange-lifts','core','phases','inversion','inversion-more','powers','even-powers','cross-powers','quad111','quad333','diagonal','four-orbits','quartic-power','six-lifts','graph-lifts','mixed-ten','rank-three','rank-even','columns','row37','row-assembly','ternary','five','eight-templates','column-phases','distinct','orthogonal','extra','lag-reflections','one-sign','one-affine','one-moving','one-divisors','one-primitive','choices','skew','traces','circle','conics','circle-quadratics','split-characters','trace-colors','circle-lifts','rotation','inverted','profiles','quartic','three-partner','correlations','erased-three','transfer','all')
     for name in selections:
         p.add_argument('--'+name,action='store_true')
     args=p.parse_args()
@@ -264,6 +264,9 @@ def main():
         import circle,check_circle
         check_circle.verify()
         circle.replay(state)
+    if args.circle_quadratics or args.all:
+        import circle_quadratics
+        circle_quadratics.replay(state)
     if args.conics or args.all:
         import conics
         conics.verify(state)

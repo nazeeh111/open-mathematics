@@ -1016,3 +1016,38 @@ to exit with status one because it tests for a genuine pair.
 python3 -B code/exchange_check.py
 python3 -B code/check_pair.py evidence/exchange-example.json
 ```
+
+## Coefficient classes for binary quartics
+
+The original conic exclusion uses 81 intervals, allowing every
+constant term even under a nontrivial stabilizer. The
+[refined count](paper/conics.tex) takes constant terms modulo
+that stabilizer. The two counts have different multiplicities.
+The additional programs check the exact coefficient classes and
+drop the intermediate restriction at nine. Both allow arbitrary
+signs at the roots, and neither imposes a form on the second word.
+
+```sh
+python3 -B code/circle_quadratics.py
+python3 -B code/circle_quadratics.py --cache /path/to/local/cache --sample
+python3 -B code/circle_quadratics.py --cache /path/to/local/cache
+```
+
+The first command recomputes the five root counts by marked
+subsets and fixed points, and checks that the two lists of intervals
+cover the coefficient representatives. The second runs the seven
+short intervals with additional direct tests. The third runs the
+full searches and compares each result to the
+[record](evidence/circle-quadratics.json). The cache is separate
+for the two executables, the cosine table and the sample flag.
+A failed interval must pass in full before it enters the cache.
+Checking the histograms alone leaves the spectral rejections to
+the full replay.
+
+After the two endpoints each record gives the number of coefficient
+orbits, its partition by zero counts from zero to four, the number of
+sum-one or sum-minus-one fillings, the number with admissible
+three-class totals, and the number passing the spectral test. The
+295 intervals for the first program and 292 for the second need only
+agree in aggregate. The orderings, field generators and choices of
+which coefficient to normalize differ.
