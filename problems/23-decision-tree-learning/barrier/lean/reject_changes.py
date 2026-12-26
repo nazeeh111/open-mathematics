@@ -458,5 +458,37 @@ if __name__ == "__main__":
            "bill s > 2*D", TYPE_ERROR)
     reject("SliceAcceptance.lean", "bill s) ≤ D*",
            "bill s) < D*", TYPE_ERROR)
+    reject("BudgetAcceptance.lean", "t.fresh ∧ t.only",
+           "t.fresh ∨ t.only", TYPE_ERROR)
+    reject("BudgetAcceptance.lean", "-1) ≤ r.rank ∧",
+           "-1) > r.rank ∧", TYPE_ERROR)
+    reject("BudgetAcceptance.lean", "∃ t : Direct.Budget.Tree I, t.fresh ∧ t.depth w",
+           "¬ ∃ t : Direct.Budget.Tree I, t.fresh ∧ t.depth w", TYPE_ERROR)
+    reject("BudgetAcceptance.lean", "volume ≤ 2^b",
+           "volume > 2^b", TYPE_ERROR)
+    reject("BudgetAcceptance.lean", "t.depth w ≤ b-1",
+           "t.depth w < b-1", TYPE_ERROR)
+    reject("BudgetAcceptance.lean", "+ T.card ≤ t.weight",
+           "+ T.card > t.weight", TYPE_ERROR)
+    reject("BudgetAcceptance.lean", "D ⊆ S ∧ g = v",
+           "D ⊆ S ∧ g ≠ v", TYPE_ERROR)
+    reject("BudgetAcceptance.lean", "D ⊆ S ∧ g = v",
+           "D ⊆ S ∨ g = v", TYPE_ERROR)
+    reject("BudgetAcceptance.lean", "p (e i) ≤ 7*w i",
+           "p (e i) > 7*w i", TYPE_ERROR)
+    reject("BudgetAcceptance.lean", "(sets S w b).card ≤ (sets T p",
+           "(sets S w b).card < (sets T p", TYPE_ERROR)
+    reject("BudgetAcceptance.lean", "* 2^T.card ≤",
+           "* 2^T.card >", TYPE_ERROR)
+    reject("BudgetAcceptance.lean", "w j = 0",
+           "w j ≠ 0", TYPE_ERROR)
+    reject("BudgetAcceptance.lean", "i ∈ T, w i) ≤",
+           "i ∈ T, w i) >", TYPE_ERROR)
+    reject("BudgetAcceptance.lean", "K+3*p ≤ 7*W",
+           "K+3*p > 7*W", TYPE_ERROR)
+    reject("BudgetAcceptance.lean", "1 + K + t ≤",
+           "1 + K + t >", TYPE_ERROR)
+    reject("BudgetAcceptance.lean", "*count ≤ (d+1)",
+           "*count > (d+1)", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
