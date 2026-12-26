@@ -170,6 +170,23 @@ The extra height range in Section 5, the general parallel construction of Sectio
 
 Both files compile with warnings treated as errors. Their axiom reports list only `propext`, `Classical.choice` and `Quot.sound`. The two-band timetable and count formula, the hull and integer programming algorithms, implementation checks and running times are outside these Lean results.
 
+## Multiples of the long side
+
+Use the ordered lengths and the period counts of (1) in [the paper](../long-multiples.pdf). Each `original` theorem below starts from the real packing predicate with individual quarter turns, a positive common divisor of the tile lengths and hypotheses identifying the four reduced dimensions. The proofs allow the two pallet lengths to have remainders on division by that divisor.
+
+* [LongMultiples](LongMultiples.lean) proves the one-tile interval of Theorem 1.1. Here the two period counts are written as $k+1,l+1$. The proof combines the earlier lower bound with strips and proves the area bound by counting cells.
+* [StepRun](StepRun.lean) proves equality for $k\ge m$, $de\ge m$, $t>0$ in this order of the axes. The theorem `example1178` gives the exact decision on the $725\times325$ pallet with tiles $8\times25$.
+* [Returns](Returns.lean) proves the sufficient direction of Theorem 1.2 for $m\le(k-1)l+1$, $de\ge m$, $t>0$ in this order. The proof maintains a horizontal cut with a one-unit height difference. The lemma `move` inserts five grids and `finish` inducts on the remaining ordinary steps, keeping track of the budget for returns. Theorem `example4658` is the equivalence for all requested counts on the first square of Example 1.3.
+
+For the other order the user of the theorem can exchange the two walls. The general necessity argument, the backward constructions, the spatial obstruction in Proposition 7.1, the certificate verifier and the bit bounds are outside these formalizations. The axiom reports contain only `propext`, `Classical.choice` and `Quot.sound`. To repeat the checks after building, run
+
+```sh
+for mod in LongMultiples StepRun Returns
+do
+  lake env lean -j1 -DwarningAsError=true "$mod.lean" || exit 1
+done
+```
+
 ## One change in each line capacity
 
 The following results are in `PalletLoading.OneChange`. The input parameters in (1) and (2) of the [paper](../one-change.pdf) are supplied as arithmetic hypotheses. The packing predicate `RealPacks` allows real coordinates and either orientation for each tile.
