@@ -12,7 +12,7 @@ For $m\ge2$ the conjecture concerns every real $(2m-1)\times m$ matrix $A$ of fu
 * [TheoremDB P12881](https://www.theoremdb.org/statements/randomstrasse-20-exponential-instability-real-phase-retrieval/) and [Clopen OP-00037](https://clopen.solutions/OP-00037/) listed the problem as open. The [OpenTorus example](https://github.com/maximilianbehr/OpenTorus/tree/main/examples/balan-wang-stability) was also considered.
 * The repository search before these additions inspected 28 remote branch tips, including [main at cff15f3](https://github.com/nazeeh111/open-mathematics/tree/cff15f3f505dbed6491a223702c8d55bf7165325). The name and keyword pass over 7,485 distinct source and text blobs included alternate phrasing for robustness, erasures, square blocks and full spark. The hits concerned other problems. This check covered the named tips and text formats, without a claim of coverage of binary attachments, private or deleted history.
 
-On 26 December the refreshed scan covered 28 branch tips, including [main at 0f876e7](https://github.com/nazeeh111/open-mathematics/tree/0f876e7fc2b1fa7bb0ea0db90cccff6224428050). The 7707 distinct text blobs included our earlier results. Outside these results and their index entries, matches concerned other questions, including a use of phase retrieval in the Legendre pair problem. The Formal Conjectures issue was still open with zero comments. TheoremDB and Clopen continued to display the deterministic question as open.
+On 26 December the refreshed scan covered 29 branch tips, including [main at 159bb8d](https://github.com/nazeeh111/open-mathematics/tree/159bb8dae18f17c9c05de202ad121b59a0425605). The 7,909 distinct text blobs included our earlier results. Outside these results and their index entries, matches concerned other questions, including a use of phase retrieval in the Legendre pair problem. The Formal Conjectures issue was still open with zero comments. TheoremDB and Clopen continued to display the deterministic question as open.
 
 No proof meeting the unrestricted statement was located in these checks. A search cannot exclude unpublished work or other formulations missed by indexing.
 
@@ -51,6 +51,12 @@ $$
 $$
 
 Indeed $I-(1-t)QQ^\top$ is positive semidefinite on every $(m-1)$-coordinate restriction exactly when $(1-t)(1-\omega(Q)^2)\le1$ for $t<0$. Thus the requested exponential bound is equivalent to exponential decay of the **absolute value** of this parameter. The [comparison paper](criteria.pdf) gives $O(m^{-4})$ for the absolute value and determines $t_{7,3,4}=t_{7,4,3}$ to be between $-0.019324812259$ and $-0.019324812258$. The GTZ problem treated by Acevedo and coauthors seeks a good restriction for every subspace. It has a different order of quantifiers.
+
+### What single row changes determine
+
+For any norm on the data invariant under sign changes and permutations, a block locally maximizing the inverse norm must have the sign property in the [exchange theorem](exchange.pdf). Its exterior coefficient matrix has a sign pattern of rank one. For the maximum norm this gives one candidate corner up to sign, and the maximum of the vector relaxation over blocks is exact. For ordered positive maximal minors this leaves only intervals. For an unrestricted design there can still be many candidate blocks. The sign rule supplies no exponential lower bound on any coefficient magnitude.
+
+At the critical count the optimal lower Lipschitz constant in the data maximum norm satisfies $\omega/\sqrt m\le\tau_\infty\le\omega$. The universal $\tau_\infty=O(m^{-5/2})$ recovers the inverse-square bound for $\omega$. The additional bound $\sigma_j(A_B)\ge c j^2\omega(A)$, in increasing order, gives $|\det A_B|\ge c^m (m!)^2\omega(A)^m$. Even a minor of magnitude $\exp(-Cm)$ gives only a polynomial conclusion by this inequality. Neither a fixed-dimensional optimizer nor the [change of noise threshold](radius.pdf) supplies the missing asymptotic step.
 
 ### Where the arguments stop
 

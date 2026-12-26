@@ -7,9 +7,10 @@ lake exe cache get
 lake build
 lake env lean InverseSquare.lean
 lake env lean Minimax.lean
+lake env lean Exchanges.lean
 ```
 
-The cache command is optional if dependencies are already built. The default target contains all 29 local modules. The entry points print their axioms. The reported build uses only `propext`, `Classical.choice` and `Quot.sound`. No custom axioms or admissions are needed.
+The cache command is optional if dependencies are already built. The default target contains all 30 local modules. The entry points print their axioms. The reported build uses only `propext`, `Classical.choice` and `Quot.sound`. No custom axioms or admissions are needed.
 
 ## Statements
 
@@ -26,6 +27,7 @@ It expresses a **squared** lower bound. For $a\ge0$ this is equivalent in ordina
 | --- | --- |
 | [CriticalFrames.amplitude_iff](Amplitudes.lean) | The same admissible constants for the square blocks and for the amplitude map with squared distance $\min(s(x-z),s(x+z))$. Real linear functionals, no rank assumption. |
 | [CriticalFrames.Geometry.inverse_square](InverseSquare.lean) | For every $m\ge2$, unit-bounded rows and any such $a$, one has $a m^4\le160000^2$. The same file gives the direct amplitude version. |
+| [Stable.exchange_sign, euclidean_sign and cube_corner](Exchanges.lean) | For any row count, the sign factorization at an extremal block follows from inequalities for single row exchanges. These hold at a Euclidean worst block. For the cube, every datum on the block is saturated and the signs agree with the exterior coefficients up to reversal. |
 | [CriticalFrames.Geometry.Extension.one_point](OnePoint.lean) | A one-point Euclidean Lipschitz extension with arbitrary index type, proved from a finite variance argument and compactness. |
 | [CriticalFrames.Geometry.Recovery.sharp](SharpRecovery.lean) | A single choice of decoder for every datum under a squared lower inequality into finite-dimensional Euclidean space. The sufficient condition is $3s(e)<a s(x)$. The same file specializes to amplitudes. |
 | [CriticalFrames.Geometry.Recovery.sharp_odd](Majority.lean) | The sufficient condition $5s(e)<2a s(x)$ in odd signal dimension, using [the gain on an extra row](ExtraRow.lean). |

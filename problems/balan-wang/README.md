@@ -28,6 +28,8 @@ The lower examples exist in every dimension and can be chosen exactly tight. The
 | [Small singular values on the nonnegative Grassmannian and stability under changes of rank](spectrum.pdf) | Sharp exponent after perturbations of sublinear rank. An obstruction to all the degree-$m$ two-circle evaluations considered there, allowing arbitrary positions. | [LaTeX](spectrum.tex) · [Archive](spectrum-arxiv.tar.gz) |
 | [Exponential concentration in nonnegative subspaces](concentration.pdf) | A positive fraction of a nonnegative plane concentrates on an arbitrarily small fixed fraction of the coordinates. Even a nonnegative subspace of dimension proportional to $m$ suffices for exponential instability. | [LaTeX](concentration.tex) · [Archive](concentration-arxiv.tar.gz) |
 | [The optimal seven real measurements for phase retrieval in dimension four](seven.pdf) | An isolated algebraic optimizer, unique up to signed row permutations and orthogonal changes of variables. Proof data cover all 11 sign classes. | [LaTeX](seven.tex) · [Archive](seven-arxiv.tar.gz) · [Checker](four/) |
+| [Row exchanges, worst Fourier blocks and optimal positive measurement arrays](exchange.pdf) | The sign test for any symmetric data norm, a universal $O(m^{-5/2})$ bound for the maximum norm and restrictions on every block spectrum. Exact worst Fourier sets at every size. | [LaTeX](exchange.tex) · [Archive](exchange-arxiv.tar.gz) · [Weights](exchange/) |
+| [Recovery and optimal design with bounded errors in each real phase retrieval measurement](radius.pdf) | Sharp small-noise error and a threshold change in dimension five. A unique optimal seven-row array for the maximum norm. | [LaTeX](radius.tex) · [Archive](radius-arxiv.tar.gz) · [Certificates and decoder](radius/) |
 | [Gaussian perturbations of deterministic measurement arrays at the phase retrieval threshold](smoothing.pdf) | Exponential rate and counts under vanishing measurement perturbations. Every bounded deterministic center is allowed. | [LaTeX](smoothing.tex) · [Archive](smoothing-arxiv.tar.gz) · [Calibration experiment](calibration/) |
 | [Affine interpolation in thin slabs and a test for real measurement arrays](incidence.pdf) | A conditional $o(m^{-2})$ bound from projections to five dimensions. Quantitative hypotheses give a power gain. | [LaTeX](incidence.tex) · [Archive](incidence-arxiv.tar.gz) |
 | [Erasing rows near the square threshold](near.pdf) | Deterministic upper bounds one and two measurements above criticality. Exact optimum for six real measurements in dimension three. Fluctuation bounds under volume sampling. | [LaTeX](near.tex) · [Archive](near-arxiv.tar.gz) |
@@ -35,7 +37,7 @@ The lower examples exist in every dimension and can be chosen exactly tight. The
 | [Certified frame design and small-noise risk in real phase retrieval](designs.pdf) | Exactly tight designs beat every cyclic column space at $m=4,5,6,8,10$. The risk expansion distinguishes average reconstruction error from the worst-case guarantee. | [LaTeX](designs.tex) · [Archive](designs-arxiv.tar.gz) · [Programs](design/) |
 | [Sharp error bounds for recovery up to sign with unknown noise](recovery.pdf) | A noise-independent decoder attains the small-noise minimax error. An exact spectral formula gives the worst amplification of clipped global least squares. | [LaTeX](recovery.tex) · [Archive](recovery-arxiv.tar.gz) · [Decoder](decoder/) |
 
-These are unrefereed results. The [verification record](verification.md) gives the scope of the proofs and checks, including contributions. The [reproduction guide](reproduce.md) covers the optimizers, integer and interval checkers, simulations, Lean build and extracted-source PDF builds. [Lean 4](lean/) checks the unrestricted inverse-square order, the equality of the amplitude and block bounds and the uniform recovery and minimax inequalities.
+These are unrefereed results. The [verification record](verification.md) gives the scope of the proofs and checks, including contributions. The [reproduction guide](reproduce.md) covers the optimizers, integer and interval checkers, simulations, Lean build and extracted-source PDF builds. [Lean 4](lean/) checks the unrestricted inverse-square order, the equality of the amplitude and block bounds the Euclidean and cube exchange sign rules and the uniform Euclidean recovery and minimax inequalities.
 
 ## Deterministic bounds
 
@@ -49,6 +51,8 @@ $$
 
 A weighted maximal inequality bounds the sum of squared inverse coordinates even when their worst extensions are different. Row volumes cancel the lengths lost in projection. The Lean proof uses two real coordinate charts and obtains the same order with a larger constant.
 
+The [exchange theorem](exchange.pdf) adds a restriction on the whole spectrum. Number the singular values of each block in increasing order. Every critical full-spark array satisfies $\sigma_j(A_B)\ge c j^2\omega(A)$ for every $j$ and $B$, with an absolute $c>0$. In particular a sequence with $\omega(A)\ge c_0/m^2$ would need every absolute maximal minor to be at least $\exp(-C_{c_0}m)$. This does not prove exponential instability.
+
 The two-circle construction gives $0.4784266948571<\beta_{\rm grid}<0.4784266948574$. Set the aspect ratio to $0.83455949927514$. Put $m+\lfloor0.10949385m\rfloor$ of the $2m$ nodes on the first circle and the rest on the second, then delete the last node of the second. The [construction and verifier](elliptic/) specify the phase and balancing. This fixed choice attains a limiting base in the same interval. For equal populations the optimized score has order $m^{-1/4}\beta_*^m$ with $\beta_*=0.47817027873658\ldots$.
 
 | Dimension | Measurements | Unrestricted optimum |
@@ -61,10 +65,11 @@ Among three unoriented lines in the plane two have angle at most $\pi/3$, and eq
 
 ## How the objective changes the design
 
-For seven measurements in dimension four, [integer certificates](criteria/) determine the following additional optima. Each number in the last column is a lower endpoint with an interval of width $10^{-12}$.
+For seven measurements in dimension four, the [energy and amplification certificates](criteria/) and [individual error certificates](radius/) determine the following additional optima. Each number in the last column is a lower endpoint with an interval of width $10^{-12}$.
 
 | Objective | Constraint | Endpoint |
 | --- | --- | ---: |
+| Maximize $\tau_\infty$ | Each row of length at most one | 0.094862714353 |
 | Maximize $\omega$ | Orthonormal columns | 0.137689665150 |
 | Minimize $\|A\|_2/\omega$ | Full spark | 7.262709215724 |
 | Maximize $\omega$ | Total squared row lengths at most seven | 0.184961288304 |
@@ -74,6 +79,16 @@ For seven measurements in dimension four, [integer certificates](criteria/) dete
 For the last objective, the [rounded integer directions](criteria/row-k-direction.json) have [certified amplification](criteria/row-k-gain.json) below 10.759949797415. The exact maximizer of $\omega$ under the same row bound has $K>10.769$. This is a strict but small gain for worst-case least squares. It comes with a smaller lower Lipschitz constant.
 
 At $n=2m$ and $n=2m+1$, [near-square erasure bounds](near.pdf) give deterministic upper bounds of orders $m^{-3/2}\log m$ and $m^{-7/6}\log m$ on the real lower Lipschitz constant. At $m=3,n=6$, the maximum under either the row bound or the total squared length bound six is $\sqrt{1-1/\sqrt5}$, attained just by the icosahedral axes up to equivalence. Above the critical count the lower constant uses both sides of a partition, so it may differ from the worst square block.
+
+## What a bound on each measurement guarantees
+
+For $n=2m-1$ let $\tau_\infty=\min_{|B|=m,\ \|u\|_2=1}\|A_Bu\|_\infty$. This is the exact lower Lipschitz constant for amplitudes in the maximum norm. It also equals the smallest maximum Euclidean row change that destroys injectivity. For unit rows constrained to stay unit, the smallest maximum rotation angle is $\arcsin\tau_\infty$.
+
+The exchange bound gives $\tau_\infty\le C m^{-5/2}$ for every design under the row budget. The inequalities $\omega/\sqrt m\le\tau_\infty\le\omega$ make the universal exponential question equivalent for the two criteria. A worst block for either criterion has a simple test. The coordinates of every exterior row in the block basis must have the same sign pattern up to overall reversal. For the maximum norm only one corner per surviving block is needed.
+
+One [noise-independent decoder](radius.pdf) guarantees error at most $\|e\|_\infty/\tau_\infty$ when $\|e\|_\infty<c\|x\|_2$. One may take $c=\tau_\infty/2$ in dimensions two through four and $c=\tau_\infty^2/(1+2\tau_\infty)$ for larger dimensions. Dimension-five examples rule out a uniformly larger order than $\tau_\infty^2$ for that error multiplier. A [rational implementation and separate checker](radius/) cover dimensions two through four with an explicit rounding allowance.
+
+At seven rows the best design for $\omega$ has $\tau_\infty$ about 0.092478. Optimizing $\tau_\infty$ raises this to about 0.094863. In dimension ten [refining the directions](radius/refined/m10.json) improves $\tau_\infty$ from 0.000663855 to 0.000734393 while $\omega$ falls from 0.001892126 to 0.001724891. Both scores are certified. The latter design has no global optimality guarantee.
 
 ## What changes under small perturbations of the sensors
 
@@ -89,7 +104,7 @@ This includes $\tau_m=1/m$ and permits renormalizing each row. The center is fix
 
 ## Scope of the comparisons
 
-* **Positive minors.** If an ordering and row signs make all ordered maximal minors positive, the optimal critical score is asymptotic to $2^{5/4} n^{3/4}e^{-2Gn/\pi}$ for Catalan's constant $G$. Gaussian weights on consecutive Fourier modes achieve this. Under the additional constraint that $A^\top A$ is scalar, equal weights are optimal for all sufficiently large sizes at fixed density, with critical score asymptotic to $4\sqrt n\,e^{-2Gn/\pi}$.
+* **Positive minors.** If an ordering and row signs make all ordered maximal minors positive, the optimal critical score is asymptotic to $2^{5/4} n^{3/4}e^{-2Gn/\pi}$ for Catalan's constant $G$. Gaussian weights on consecutive Fourier modes achieve this. Under the additional constraint that $A^\top A$ is scalar, equal weights are [optimal for every size](exchange.pdf), with critical score asymptotic to $4\sqrt n\,e^{-2Gn/\pi}$.
 * **Partial positivity.** The concentration theorem also obstructs a bounded rank increase under multiplication by a diagonal matrix with distinct real or unit-circle entries. It applies to real evaluations on curves admitting a bounded-degree real function. None of these hypotheses is imposed in the original question.
 * **Cyclic column spaces.** These allow arbitrary bases in a shift-invariant subspace, row signs and permutations. In dimension ten the [integer directions](certificates/frames/m10.json) have score above $0.0018921256$ and the [tight design](certificates/tight/m10.json) exceeds $0.0015782196$. The [entire cyclic class](certificates/cyclic/cyclic-10.json) has optimum at most $0.0003209$. No global optimum in dimension ten follows.
 * **Paley–Seidel.** The one-deletion frame at $p=37$, $m=19$, has score in $(0.000004473894,0.000004473895]$. The calculation checks 353,303 orbits covering 35,345,263,800 half sets, half of which omit the deleted row. See [certificate inputs](certificates/paley/).

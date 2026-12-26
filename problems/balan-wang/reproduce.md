@@ -16,13 +16,14 @@ The first command tests examples from each family, including the two implementat
 
 | Command after `python3 -B -O` | What is recomputed |
 | --- | --- |
+| `replay.py channel` | Optimal harmonic weights at 19 rows, all eleven seven-row maximum norm certificates and both design comparisons, the dimension-five obstruction, an exact ambiguity and both criteria for each of six refined arrays. The Euclidean lower checks in high dimensions take longest. |
 | `replay.py criteria` | All 23 certificates for seven-row distortion, total energy and least squares. Rechecks both bounds on the rounded row-constrained least-squares example. |
 | `replay.py full` | All 11 sign classes, the criteria suite, both asymptotic certificates, analytic examples, all direction and balanced examples, all cyclic brackets, comparisons, the small Paley records through 29 and all five decoder pairs. |
 | `replay.py full --fast` | Same claims, with one-sided integer Schur elimination and rational retries in place of the fraction-free recursion for the direction and balanced examples. |
 | `replay.py independent` | All direction records, including those underlying the equal elliptic grids, using a separate column-side integer calculation. This can take hours. |
 | `replay.py amplification` | Checks all seven worst-case least-squares intervals and their input directions with C++17 acceleration. The single-record `--direct` alternative in [the decoder guide](decoder/) needs only the standard library. |
 | `replay.py paley` | Compiles the two integer checkers, verifies the orbit data and replays the screen and final characteristic polynomial tests at 29 and 37 with 128 candidates for refinement. |
-| `replay.py tests` | Design and decoder regression suites. Numerical and compiler tests are skipped if the corresponding dependencies are absent. |
+| `replay.py tests` | Design, decoder, harmonic weight and per-channel regression suites. Numerical and compiler tests are skipped if the corresponding dependencies are absent. |
 | `replay.py lean` | Checks the [Lean input hashes](lean/replay.json), builds the pinned package and compares the printed axiom lists with the record. See [Lean instructions](lean/) for initial cache setup. |
 
 Separate invocations permit targeted checks. For example, the largest analytic tight record has 352,716 square blocks. The independent decoder check in dimension ten visits 262,144 sign classes after testing 92,378 square blocks.
@@ -35,6 +36,17 @@ python3 -B -O decoder/compare.py certificates/recovery/pair-10.json
 ```
 
 The C++ programs use signed 128-bit integers. The sanitizer flag requires a supporting compiler. Use a fresh working directory for initial scans. Treat saved state as private local working data. An independent validation starts from the supplied certificates and checkers, without trusting a cache from a search.
+
+## Individual measurement errors
+
+The [harmonic weight programs](exchange/) require no numerical dependencies. For [per-channel design and decoding](radius/) use the commands below to check the reduced and complete lists of 7-row candidates, the dimension-five family, and the dimension-five and six refinements. The separate checker uses weakened and strengthened rational arrays and makes no assumption about the sign restriction.
+
+```sh
+python3 -B -O radius/compare.py
+python3 -B -O radius/five.py
+python3 -B -O radius/verify_refined.py 5 6
+python3 -B -O radius/midpoint.py
+```
 
 ## Search and numerical experiments
 
