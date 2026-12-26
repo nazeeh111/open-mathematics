@@ -205,3 +205,11 @@ At six selections and 34 rejections, the uncharged value divided by the square r
 The [Lean supplement](monotonicity/lean/MARGINS.md) proves that the weak assertion is equivalent to checking it on 373,891,935 specified pairs. It also proves strict decrease on the complement. The formulation is in terms of separate infima over the online to prophet ratio.
 
 At the remaining pairs the new [local alternatives](monotonicity/lean/Prophet58/MarginComplete.lean) describe what a failure would imply about the two cost computations. The kernel checks the coverage and allowance inequalities using both outputs for 21,118 rectangles and 58 regions. Mathematical justification of the actual cost bounds uses the [arithmetic replays](uniform-lower-bound/review.md).
+
+## Cutoff thresholds and the geometric comparison, 21 December 2026
+
+For two choices a [cutoff test](cutoff-transitions/) with the actual separator gives the strict comparison through 38 draws and fails at every larger horizon. It proves the prescribed margin through 33 draws. The test keeps the two integer budgets and drops restrictions on the conditional labels. The [two-choice theorem](two-choice-kernel/) proves strict decrease at every step.
+
+The [Lean application](cutoff-transitions/anc/Check.lean) checks the obstructions at both transition points. With an estimated separator and no selection limit in the control problem it classifies every capacity from four upwards through 17 rejections. The four failures are $(4,15)$, $(4,16)$, $(4,17)$ and $(5,17)$. The comparison of the actual infima with the coefficient $1/400$ is verified in this range for every capacity.
+
+The [verification record](cutoff-transitions/review.md) also covers the finite geometric comparison and its application to the two original infima. The uniform compound Poisson error and transition asymptotics are mathematical arguments outside the kernel.

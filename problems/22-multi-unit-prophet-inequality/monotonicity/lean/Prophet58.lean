@@ -28,6 +28,8 @@ import Prophet58.GateComplete
 import Prophet58.TiltComplete
 import Prophet58.PolarCalibrated
 import Prophet58.MarginComplete
+import Prophet58.BoundaryComplete
+import Prophet58.BoundaryUnique
 import Prophet58.MomentComplete
 import Prophet58.AffineComplete
 import Prophet58.HeatComplete
@@ -104,6 +106,10 @@ Formal components of the adjacent comparison.
 * 'IID.restrict_weak' reduces the weak comparison to 373891935 pairs.
   'IID.polynomial_reduction' and 'IID.strict_or_rejected' specify the cost
   and local certificate consequences of a failure at either threshold.
+* 'IID.through_seventeen' gives the quantitative bound for at most
+  seventeen rejections. 'Affine.Grid.classify' identifies all exceptions
+  to the uncharged test in the stated range. 'Geom.comparison' is a
+  signed comparison at the unique binomial separator.
 * 'IID.moment_loss' and 'IID.moment_seeded' give a strict loss
   bound when both budgets are at least four. 'IID.dual_every_law'
   proves the shared correction with the same tree for all laws.

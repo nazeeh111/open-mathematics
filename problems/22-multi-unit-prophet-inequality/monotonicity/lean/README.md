@@ -117,6 +117,12 @@ Import `Prophet58.QuartComplete`. The [direct statements](../../four-choice-kern
 * [RebateSpace](Prophet58/RebateSpace.lean) and [RebateTime](Prophet58/RebateTime.lean) control interpolation. [RebateMove](Prophet58/RebateMove.lean) handles transitions, [RebateCost](Prophet58/RebateCost.lean) bounds the terminal cost and [RebatePool](Prophet58/RebatePool.lean) charges the forced visits.
 * [RebateFinish](Prophet58/RebateFinish.lean) gives the long-horizon comparison. [QuartData](Prophet58/QuartData.lean) and [RebateData](Prophet58/RebateData.lean) check the finite and interpolation data in the kernel.
 
+## Cutoff tests and geometric approximation
+
+[BoundaryPair](Prophet58/BoundaryPair.lean) verifies failures of a sufficient test at 34 and 39 draws, together with the positive adjacent gaps for two selections. [BoundaryComplete](Prophet58/BoundaryComplete.lean) classifies the free test at the estimated cutoff for $k\ge4$ and $4\le M\le17$. It also proves the quantitative bound on the original infima for $1\le M\le17$ and all capacities. The [single charge](Prophet58/MarginOfferSound.lean) handles the exceptional pair with five selections.
+
+[BoundaryGeomBinomial](Prophet58/BoundaryGeomBinomial.lean) gives the finite comparison with the exact binomial term for exhaustion. [BoundaryUnique](Prophet58/BoundaryUnique.lean) verifies the comparison at the unique calibrated cutoff. See the [219 reports](../../cutoff-transitions/verified/lean.txt) and the [scope of the proofs](../../cutoff-transitions/review.md).
+
 ## A finite set and local tests for the uniform lower bound
 
 [MarginWindow](Prophet58/MarginWindow.lean) proves a finite equivalence and the strict comparison on the complement. [MarginComplete](Prophet58/MarginComplete.lean) gives explicit alternatives at each pair, with [138 dependency reports](../verified/margins.txt). The [verification guide](MARGINS.md) gives the exact conditions, coverage and replay commands. The local cost estimates use external arithmetic.

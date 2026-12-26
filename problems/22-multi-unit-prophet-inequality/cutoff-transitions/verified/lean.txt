@@ -1,0 +1,280 @@
+Lean (version 4.19.0, arm64-apple-darwin23.6.0, commit 6caaee842e94, Release)
+Prophet58.Pivotal.direct_margin :
+  Nonempty (Prophet58.Calibration 1 30) ∧
+    84511 / 100000 < Prophet58.IID.ratioInf 2 34 ∧
+      (∀ (C : Prophet58.Calibration 1 30),
+          17597 / 100000 < C.p ∧
+            2 * (1 - Prophet58.IID.ratioInf 2 34) - √(64 / 34) / 400 < sSup (Prophet58.Gate.attainable 2 30 C.p)) ∧
+        1 / (400 * 33) * √(2 / (34 * 32)) < Prophet58.IID.ratioInf 2 33 - Prophet58.IID.ratioInf 2 34
+Prophet58.Pivotal.direct_loss :
+  Nonempty (Prophet58.Calibration 1 35) ∧
+    84409 / 100000 < Prophet58.IID.ratioInf 2 39 ∧
+      (∀ (C : Prophet58.Calibration 1 35),
+          15845 / 100000 < C.p ∧
+            2 * (1 - Prophet58.IID.ratioInf 2 39) + 3 / 10000 < sSup (Prophet58.Gate.attainable 2 35 C.p)) ∧
+        1 / (400 * 38) * √(2 / (39 * 37)) < Prophet58.IID.ratioInf 2 38 - Prophet58.IID.ratioInf 2 39
+Prophet58.Pivotal.direct_classification {k M : ℕ} (hk : 4 ≤ k) (hm : 4 ≤ M) (ht : M ≤ 17) :
+  (∀ (p : ℝ),
+      Prophet58.Affine.Grid.Eligible k M p →
+        ∀ (j : ℕ), sSup (Prophet58.Gate.attainable j (M - 2) p) ≤ Prophet58.Affine.allowed ↑k ↑M) ↔
+    ¬(k = 4 ∧ 15 ≤ M ∨ k = 5 ∧ M = 17)
+Prophet58.Pivotal.direct_range {k n : ℕ} (hk : 1 ≤ k) (hn : k ≤ n) (hu : n + 1 - k ≤ 17) :
+  1 / (400 * ↑n) * √(↑k / ((↑n + 1) * (↑n + 1 - ↑k))) < Prophet58.IID.ratioInf k n - Prophet58.IID.ratioInf k (n + 1)
+Prophet58.Pivotal.direct_private {Ω : Type} [MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
+  [MeasureTheory.IsProbabilityMeasure ν] {k n : ℕ} (hk : 1 ≤ k) (hn : k ≤ n) (hu : n + 1 - k ≤ 17) :
+  1 / (400 * ↑n) * √(↑k / ((↑n + 1) * (↑n + 1 - ↑k))) <
+    Prophet58.IID.seededValue ν k n - Prophet58.IID.seededValue ν k (n + 1)
+Prophet58.Pivotal.direct_finite (j m : ℕ) {q : ℝ} (hq : 0 ≤ q) (hu : q < 1) :
+  Prophet58.Geom.root m q - Prophet58.Geom.radius m q - (↑m + 2) * Prophet58.Geom.short q (j + m + 1) (m + 2) ≤
+      sSup (Prophet58.Gate.attainable j m q) ∧
+    sSup (Prophet58.Gate.attainable j m q) ≤ Prophet58.Geom.root m q + Prophet58.Geom.radius m q
+Prophet58.Pivotal.direct_unlimited (m : ℕ) {q : ℝ} (hq : 0 ≤ q) (hu : q < 1) :
+  |Prophet58.Geom.unlimited m q - Prophet58.Geom.root m q| ≤ Prophet58.Geom.radius m q
+Prophet58.Pivotal.direct_calibrated (k m : ℕ) :
+  let r := Prophet58.IID.ratioInf (k + 1) (k + m + 3);
+  (∃! p, Prophet58.Geom.separator k m r p) ∧
+    ∀ (p : ℝ),
+      Prophet58.Geom.separator k m r p →
+        (∀ (L : Prophet58.Law),
+            (↑m + 2) * r *
+                  ∫ (w : Prophet58.IID.Word (k + m + 2)),
+                    sSup (Prophet58.IID.topKSums w (k + 1)) ∂Prophet58.IID.draws L (k + m + 2) +
+                Prophet58.mean L * Prophet58.Geom.gain k m p r ≤
+              (↑m + 2) * sSup (Prophet58.IID.rewards L (k + m + 2) (k + 1))) ∧
+          let z := Prophet58.Geom.gain k m p r;
+          r + min (z / ((↑m + 2) * (↑k + ↑m + 2))) (z / (↑m + 2)) ≤ Prophet58.IID.ratioInf (k + 1) (k + m + 2)
+Prophet58.Pivotal.direct_seeded {Ω : Type} [MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
+  [MeasureTheory.IsProbabilityMeasure ν] (k m : ℕ) :
+  let r := Prophet58.IID.seededValue ν (k + 1) (k + m + 3);
+  (∃! p, Prophet58.Geom.separator k m r p) ∧
+    ∀ (p : ℝ),
+      Prophet58.Geom.separator k m r p →
+        (∀ (L : Prophet58.Law),
+            (↑m + 2) * r *
+                  ∫ (w : Prophet58.IID.Word (k + m + 2)),
+                    sSup (Prophet58.IID.topKSums w (k + 1)) ∂Prophet58.IID.draws L (k + m + 2) +
+                Prophet58.mean L * Prophet58.Geom.gain k m p r ≤
+              (↑m + 2) * sSup (Prophet58.IID.seededRewards ν L (k + m + 2) (k + 1))) ∧
+          let z := Prophet58.Geom.gain k m p r;
+          r + min (z / ((↑m + 2) * (↑k + ↑m + 2))) (z / (↑m + 2)) ≤ Prophet58.IID.seededValue ν (k + 1) (k + m + 2)
+'Prophet58.Pivotal.direct_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Pivotal.direct_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Pivotal.direct_classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Pivotal.direct_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Pivotal.direct_private' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Pivotal.direct_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Pivotal.direct_unlimited' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Pivotal.direct_calibrated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Pivotal.direct_seeded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Offer.debit_bars' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Offer.paid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Offer.read_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Offer.permit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Offer.equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Offer.pricing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Offer.last_sample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Offer.cost_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Offer.majorant_pays' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Offer.price_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Offer.charge_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Offer.paid_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Offer.scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Affine.Program.pay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Affine.Grid.Data.pay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Affine.Grid.interval' does not depend on any axioms
+'Prophet58.Affine.Grid.append_block' does not depend on any axioms
+'Prophet58.Affine.Grid.weight_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Affine.Grid.floor_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Affine.Grid.estimate_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Affine.Grid.free_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Affine.Grid.block_suffices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Affine.Grid.span_suffices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Affine.Grid.eligible_actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Affine.Grid.comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Affine.Grid.table00_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table01_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table02_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table03_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table04_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table05_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table06_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table07_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table08_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table09_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table10_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table11_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table12_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table13_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table14_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table15_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table16_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table17_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table18_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table19_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table20_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table21_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table22_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table23_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table24_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table25_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table26_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table27_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table28_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table29_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table30_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table31_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table32_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table33_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table34_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table35_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table36_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table37_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table38_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table39_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table40_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table41_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table42_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table43_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table44_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table45_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table46_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table47_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table48_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table49_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table50_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table51_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table52_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table53_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table54_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table55_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table56_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table57_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table58_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table59_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table60_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table61_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table62_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table63_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table64_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table65_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table66_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table67_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table68_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table69_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table70_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table71_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table72_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table73_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table74_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table75_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table76_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table77_block' does not depend on any axioms
+'Prophet58.Affine.Grid.table78_block' does not depend on any axioms
+'Prophet58.Affine.Grid.band13' does not depend on any axioms
+'Prophet58.Affine.Grid.band14' does not depend on any axioms
+'Prophet58.Affine.Grid.band15' does not depend on any axioms
+'Prophet58.Affine.Grid.band16' does not depend on any axioms
+'Prophet58.Affine.Grid.band17' does not depend on any axioms
+'Prophet58.Margin.Offer.debit17' does not depend on any axioms
+'Prophet58.Boundary.Spos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Boundary.Tpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Boundary.Dpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Boundary.ppos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Boundary.pmax' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Boundary.pmono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Boundary.tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Boundary.expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Boundary.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Boundary.pay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Boundary.tree4_15' does not depend on any axioms
+'Prophet58.Boundary.tree4_16' does not depend on any axioms
+'Prophet58.Boundary.tree4_17' does not depend on any axioms
+'Prophet58.Boundary.tree5_17' does not depend on any axioms
+'Prophet58.Boundary.rejects4_15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Boundary.rejects4_16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Boundary.rejects4_17' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Boundary.rejects5_17' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Boundary.four_obstructions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Boundary.rate34' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Boundary.mass34' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Boundary.cap34' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Boundary.rate39' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Boundary.mass39' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Boundary.cap39' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Boundary.tree2_32' does not depend on any axioms
+'Prophet58.Boundary.tree2_37' does not depend on any axioms
+'Prophet58.Boundary.first_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Boundary.first_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Affine.Grid.works' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Affine.Grid.classify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.through_seventeen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.through_seventeen_seeded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.chord_next' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.right_chord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.chord_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.at_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.put_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.put_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.put_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.mul_put' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.recursion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.mass_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.mass_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.mean_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.geometric_put' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.one_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.idle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.priced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.call_inc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.sum_average' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.average_inc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.conditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.stop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.restart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.ceiling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.innovation_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.model_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.model_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.model_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.secant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.local_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.area_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.change' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.area_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.area_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.slope_angle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.squares_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.squares_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.subtotal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.squares_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.afford' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.controlled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.fund_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.upper_t' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.overrun_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.overrun_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.overrun_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.bid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.lower_t' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.risk_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.overrun_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.gain_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.original' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.seeded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.beta_binomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.tail_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.separator_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Geom.comparison_seeded' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Validated 219 axiom reports
