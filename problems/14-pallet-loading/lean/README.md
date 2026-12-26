@@ -170,6 +170,31 @@ The extra height range in Section 5, the general parallel construction of Sectio
 
 Both files compile with warnings treated as errors. Their axiom reports list only `propext`, `Classical.choice` and `Quot.sound`. The two-band timetable and count formula, the hull and integer programming algorithms, implementation checks and running times are outside these Lean results.
 
+## Successive crossings
+
+[Section 10](../successive-crossings.pdf) gives a second construction for six families. Put $d=d_0+z$, $b=da+1$ with $z$ a natural number. On a pallet $Qb\times Rb$ the theorem in each row says that the original real placement exists exactly for counts up to $T$. The tile dimensions are $a,b$ in either order.
+
+| Theorem | $a$ | $d_0$ | $Q$ | $R$ | $T$ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `FiveMoves.count34` | 34 | 5 | 61 | 199 | $61052+12139z$ |
+| `FiveMoves.count39` | 39 | 5 | 70 | 229 | $80561+16030z$ |
+| `SevenMoves.count20` | 20 | 6 | 37 | 153 | $34249+5661z$ |
+| `SevenMoves.count27` | 27 | 6 | 50 | 209 | $63087+10450z$ |
+| `SevenMoves.count34` | 34 | 6 | 63 | 265 | $100661+16695z$ |
+| `SevenMoves.count41` | 41 | 6 | 76 | 321 | $146971+24396z$ |
+
+[AffineLayout](AffineLayout.lean) proves that checking constant and linear coefficients suffices for containment and pairwise separation at every $z$. Its `exact_count` theorem substitutes [grids and staircases](Blocks.lean), sums their counts and proves the upper bound using $QRb=aT+1$. The theorem `original` applies the same check with a common divisor and possibly nonzero wall remainders.
+
+[FiveMoves](FiveMoves.lean) uses 32 grids and five groups of staircases per record. [SevenMoves](SevenMoves.lean) uses 48 grids and six groups. The closed record checks reduce in the kernel. The axiom reports for these theorems list only `propext`, `Classical.choice` and `Quot.sound`. The two constructions can arrange the tiles inside the boxes differently from the schedules in Sections 7 and 8. The formalization covers both bounds in the six families. The crossing inequalities and running times have written proofs.
+
+After `lake build`, run
+
+```sh
+lake env lean -j1 -DwarningAsError=true AffineLayout.lean
+lake env lean -j1 -DwarningAsError=true FiveMoves.lean
+lake env lean -j1 -DwarningAsError=true SevenMoves.lean
+```
+
 ## Horizontal ranks
 
 [Proposition 7.1](../horizontal-ranks.pdf) treats $g\ge2,\ d\ge3$, with $a=4g+3,\ b=da+1,\ s=3g+2,\ t=4g-1$. The board is $(a+s)b$ by $(4a+t)b$. In the code $p=g-2$ and $z=d-3$.

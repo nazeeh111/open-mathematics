@@ -9,7 +9,7 @@ from random import Random
 
 from audit_turns import check
 from cyclic import verify_grids
-from multiples import _Three, _Wave, bounds, verify
+from multiples import _Seven, _Three, _Wave, bounds, verify
 
 
 def spans(w, i):
@@ -31,7 +31,7 @@ def spans(w, i):
             horizontal[name] = (x, end, shift)
         x = end
     assert x == (w.a+w.s)*w.b
-    assert len(horizontal) == 3
+    assert len(horizontal) == len(w.widths)
     return vertical, horizontal
 
 
@@ -53,7 +53,8 @@ def marker(w, i):
                 assert x0 == z0
             intervals.append((z0, z1) if phase == 0 else (x0, x1))
         elif shift < before:
-            assert name == 2 and (y-shift) % a == 0
+            assert (name == 2 or (isinstance(w, _Seven) and name == 0))
+            assert (y-shift) % a == 0
             intervals.extend(((x0, x1), (z0, z1)))
         else:
             assert name != 2 and (y-before) % a == 0
@@ -74,6 +75,43 @@ def sweep(w, totals):
     v, h = spans(w, w.last)
     assert not v["E"]
     assert all((w.height-s) % w.a == 0 for x, z, s in h.values() if x != z)
+
+
+def possible_at_boundary(a, d, s, t):
+    """Check each split of the weight, with separate tests for the two entrances."""
+    m, u = s*t//a, a-t
+    w, M = s-m-1, m+1
+    if (a, s, t, d) in ((34, 27, 29, 4), (47, 39, 41, 5)):
+        return False
+    large, small = u//2, (u-1)//2
+    if d == u-1:
+        beta = 2*M-a+1
+        if not any((a-2*large)*i >= large*beta and
+                   (a-2*small)*(w-i) >= small*beta for i in range(w+1)):
+            return False
+    if (u < 5 or d >= m or d not in (u-1, u) or 2*M < a
+            or (d == u and (3*M <= 2*a or 2*m < a))):
+        return True
+
+    def enough(k, moves, weight, peaks, first):
+        size = moves+first
+        # In the shifted case each side can receive an entrance
+        # contribution from the ranks on the opposite side.
+        cost = size*(k+weight+1)-a*weight
+        if k == m:
+            cost -= w+1-weight - (1-first)
+        return cost <= peaks*(a-k-weight)
+
+    for i in range(w+1):
+        for f, weight in ((large, i), (small, w-i)):
+            p = f//2+1 if d == u-1 else min(f, (f-1)//2+3)
+            if not enough(M, f, weight, p, 0):
+                break
+        else:
+            return True
+    return d == u and any(enough(m, large, i, (large+1)//2, 0) and
+                          enough(m, small, w+1-i, (small+1)//2, 1)
+                          for i in range(w+2))
 
 
 def profile(a, s, t, d, k, l, totals, full):
@@ -99,19 +137,12 @@ def profile(a, s, t, d, k, l, totals, full):
         u = a-t
         first = l >= m and d >= m
         second = l >= u and d >= u-1 and not (l == u == 3 and s == m+2 and d == 2)
-        if l == u and d == u-1 and m >= u and u >= 4:
-            # Try all integer allocations of the rank weights.
-            beta = 2*(m+1)-a+1
-            right, left = u//2, (u-1)//2
-            w = s-m-1
-            second = any((a-2*right)*i >= right*beta and
-                         (a-2*left)*(w-i) >= left*beta for i in range(w+1))
-            if (a, s, t) == (34, 27, 29):
-                second = False
+        if l == u and m >= u and u >= 4:
+            second = second and possible_at_boundary(a, d, s, t)
         assert upper == N-int(not (first or second))
         if upper > plan.count:
             assert u == l and u >= 5 and d >= u-1 and not first
-            assert not (u == 5 and d == 4)
+            assert (u, d) not in ((5, 4), (5, 5), (6, 5), (7, 6))
             totals["open at boundary"] += 1
         totals["threshold tests"] += 1
     totals["profiles"] += 1

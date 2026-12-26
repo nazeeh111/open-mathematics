@@ -1,7 +1,7 @@
 """Phase transfers when both walls are multiples of the long tile side.
 
-See long-multiples.tex and horizontal-ranks.tex. Tile coordinates are
-in normalized units, with the original pallet axes. Tile indices start at zero.
+See long-multiples.tex, horizontal-ranks.tex and successive-crossings.tex.
+Tile coordinates are in normalized units, with the original pallet axes. Tile indices start at zero.
 """
 from dataclasses import dataclass
 
@@ -225,8 +225,11 @@ class _Wave:
         used = (phase[r]-old)*d*widths[r]
         return answer([_late(rl), C, A, _early(v+used), R, _late(rr+step-used)])
 
+    def terminal(self, packet):
+        return -self.u if packet == 2 else self.t
+
     def read(self, i):
-        b, a, u, t = self.b, self.a, self.u, self.t
+        b, a = self.b, self.a
         vertical = (self.before+self.last+a-1)*b
         if i < vertical:
             layer, k = divmod(i, b)
@@ -244,7 +247,7 @@ class _Wave:
             raise ArithmeticError("missing vertical column")
         i -= vertical
         for packet, width in enumerate(self.widths):
-            rows = (self.height+(u if packet == 2 else -t))//a
+            rows = (self.height-self.terminal(packet))//a
             if i >= width*rows:
                 i -= width*rows
                 continue
@@ -391,6 +394,195 @@ class _Carry(_Wave):
         return [C, A, _late(self.z), _early(self.b-self.z), R], 1, (self.q, 0)
 
 
+@dataclass(frozen=True)
+class _Five(_Three):
+    """A shifted entrance. At short side 39 the right rank advances by 73."""
+
+    @property
+    def M(self):
+        return self.s-(3 if self.a == 39 else 4)
+
+    @property
+    def widths(self):
+        return (1 if self.a == 39 else 2), 2, self.M
+
+    @property
+    def last(self):
+        return 5*(self.a-1)
+
+    def terminal(self, packet):
+        if self.a == 39 and packet == 0:
+            return self.a+self.t
+        return super().terminal(packet)
+
+    def state(self, i):
+        A, R, C = (2, self.M), (0, self.widths[0]), (1, 2)
+        d, n = self.d, self.n
+        E, L = _early, _late
+        j, k = divmod(i, self.a-1)
+        if self.a == 39:
+            if i < 0:
+                return [L(2*d+1), C, A, R, L(37*d)], 0, (0, 0)
+            if j == 0:
+                p = min(37, k+1)
+                return [L(1), C, A, E(d*(2+p)), R, L(d*(37-p))], 0, (p, 1)
+            if j == 1:
+                if k == 0:
+                    return [L(1), C, L(n), E(1), A, E(11*d-2), R], 1, (37, 1)
+                q = min(15, k)
+                x = 2*d*(q-1)
+                return [L(n+1-x), C, E(1+x), A, E(11*d-2), R], 1, (37, q)
+            if j == 2:
+                # The right rank advances when A moves back. It then
+                # advances left 17 times and crosses the early tail.
+                p = min(55, 38+k)
+                x = d*(p-38)
+                tail = E(12*d-2+x)
+                pair = [R, tail] if k <= 17 else [tail, R]
+                return [L(2), C, A, L(27*d+1-x), *pair], 2, (p, 15)
+            if j == 3:
+                if k < 17:
+                    return [L(2), C, L(38*d+2), E(d-3), A, R], 3, (55, 15)
+                q = min(34, k-2)
+                x = 2*d*(q-15)
+                return [L(38*d+4-x), C, E(d-3+x), A, R], 3, (55, q)
+            if j == 4:
+                if k < 19:
+                    return [L(4), C, A, E(11*d-4), L(n), R], 4, (55, 34)
+                p = min(73, 55+k-19)
+                x = d*(p-55)
+                return [L(4), C, A, E(11*d-4+x), R, L(n-x)], 4, (p, 34)
+            return [L(4), C, L(29*d-4), A, R, L(10*d+1)], 5, (73, 34)
+
+        if i < 0:
+            return [L(12*d+1), C, A, R, L(22*d)], 0, (0, 0)
+        if j == 0:
+            p = min(11, k+1)
+            return [L(10*d+1), C, A, E(2*d*(1+p)), R, L(2*d*(11-p))], 0, (p, 1)
+        if j == 1:
+            if k == 0:
+                return [L(10*d+1), C, L(n), E(d-1), A, R], 1, (11, 1)
+            q = min(17, k)
+            x = 2*d*(q-1)
+            return [L(33*d+2-x), C, E(d-1+x), A, R], 1, (11, q)
+        if j == 2:
+            if k < 12:
+                return [L(d+2), C, A, E(10*d-2), L(n), R], 2, (11, 17)
+            p = min(22, k-1)
+            x = 2*d*(p-11)
+            return [L(d+2), C, A, E(10*d-2+x), R, L(n-x)], 2, (p, 17)
+        if j == 3:
+            if k < 19:
+                return [L(d+2), C, L(n), E(9*d-3), A, R, L(d+1)], 3, (22, 17)
+            q = min(29, k-2)
+            x = 2*d*(q-17)
+            return [L(24*d+3-x), C, E(9*d-3+x), A, R, L(d+1)], 3, (22, q)
+        if j == 4:
+            if k < 25:
+                return [L(3), C, A, E(10*d-4), L(n), R, L(d+1)], 4, (22, 29)
+            p = min(29, k-3)
+            x = 2*d*(p-22)
+            return [L(3), C, A, E(10*d-4+x), R, L(24*d+2-x)], 4, (p, 29)
+        return [L(3), C, L(24*d-4), A, R, L(10*d+2)], 5, (29, 29)
+
+
+@dataclass(frozen=True)
+class _Seven(_Wave):
+    """Seven backward moves, with left columns that rejoin after one advance."""
+
+    @property
+    def widths(self):
+        # In order R, C1, A, C2. A is still the backward packet.
+        return 2, 1, self.M, 2
+
+    @property
+    def extra(self):
+        return False
+
+    def state(self, i):
+        g = (self.a-6)//7
+        n, b, d, t = self.n, self.b, self.d, self.t
+        A, R = (2, self.M), (0, 2)
+        C1, C2 = (1, 1), (3, 2)
+        first = n+self.gap
+        x, mid = 4*g*d, (4*g+2)*d
+        z = first-x
+        l1, l2, l3 = ((6-g)*d-j for j in (4, 3, 1))
+        v, r, h = 2*g*d+4, n-mid, 2*d+2
+        j, off = divmod(i, self.a-1)
+        E, L = _early, _late
+
+        def word(parts, right, left):
+            # left counts advances of individual columns, not of the group.
+            p, ahead = divmod(left, 3)
+            return parts, max(0, j+1), (right, p+ahead, 0, p)
+
+        if i < 0:
+            return word([C1, C2, E(first), A, R, E(b-first)], 0, 0)
+        if j == 0:
+            if off <= 2*g:
+                used = 2*d*off
+                return word([C1, C2, A, L(z), E(used), R, L(x-used),
+                             E(b-first)], off, 0)
+            return word([C1, C2, A, L(z), E(b-z), R], 2*g, 0)
+        if j == 2:
+            if off < j+2*g:
+                return word([L(l1), C1, C2, A, E(v), L(n), R], 2*g, 9*g-5)
+            p = min(4*g+1, off-j)
+            used = 2*d*(p-2*g)
+            return word([L(l1), C1, C2, A, E(v+used), R, L(n-used)], p, 9*g-5)
+        if j == 4:
+            p = max(4*g+1, off-j)
+            used = 2*d*(p-4*g-1)
+            part = [R, E(h+used)] if used else [E(h), R]
+            return word([L(l2), C1, C2, A, L(n-used), *part, L(r)], p, 15*g-5)
+        if j == 6:
+            return word([L(l3), C1, C2, A, R, L(n+2*d+r)], t, 3*t)
+
+        # The left columns advance after moves 1, 3 and 5. If C1 is
+        # one phase ahead, only C2 crosses the new late positions first.
+        initial, goal, saved, supply, reserve, tail, right = {
+            1: (0, 9*g-5, 0, n+z, b-z-n, [A, R], 2*g),
+            3: (9*g-5, 15*g-5, l1, n, 1, [A, E(h), R, L(r)], 4*g+1),
+            5: (15*g-5, 3*t, l2, n+2*d+1, 1, [A, R, L(r)], t+1)
+        }[j]
+        p, ahead = divmod(initial, 3)
+        if off < j+p:
+            return word([L(saved), C1, C2, L(supply), E(reserve), *tail],
+                        right, initial)
+        if off == j+p:
+            parts = [C1, L(supply), C2] if ahead else [L(supply), C1, C2]
+            return word([L(saved), *parts, E(reserve), *tail], right, initial)
+        end = min(goal, 3*(off-j))
+        used = (end-initial)*d
+        return word([L(saved+supply-used), C1, C2, E(reserve+used), *tail],
+                    right, end)
+
+
+def _pair_excludes(a, d, s, t, m):
+    """Successive crossing bounds at l=u with unit remainder."""
+    u, M, w = a-t, m+1, s-m-1
+    if u < 5 or d >= m or d not in (u-1, u) or 2*M < a:
+        return False
+    if d == u and (3*M <= 2*a or 2*m < a):
+        return False
+    if (u, d, a, s) == (6, 5, 47, 39):
+        return True  # The six-move equality argument uses the phase order.
+
+    def ordinary(f):
+        p = f//2+1 if d == u-1 else min(f, (f-1)//2+3)
+        return _ceiling((f+p)*M-p*a+f, a-f-p)
+
+    def shifted(f, c):
+        p = (f+1)//2
+        return _ceiling((f+p+c)*m-p*a+f-w, a-f-p-c-1)
+
+    F, G = u//2, (u-1)//2
+    if ordinary(F)+ordinary(G) <= w:
+        return False
+    return d == u-1 or shifted(F, 0)+shifted(G, 1) > w+1
+
+
 def _rank_excludes(a, s, t, m):
     """Assume unit remainder, one period across, l=u<=m and d=u-1."""
     u, M = a-t, m+1
@@ -424,6 +616,10 @@ class Plan:
         if self.mode in ("backward", "three"):
             P = _Wave if self.mode == "backward" else _Three
             step = P(a, d, s, t)
+            return step, (a+s)*b, step.height
+        if self.mode in ("five", "seven"):
+            schedule = _Five if self.mode == "five" else _Seven
+            step = schedule(a, d, s, t)
             return step, (a+s)*b, step.height
         if self.mode == "carry":
             q = _first_run(a, d, s, t)
@@ -472,8 +668,11 @@ def _possible(k, l, s, t, a, d, m):
         u = a-t
         if l < u or d < u-1:
             return False
-        if l == u and m >= u and d == u-1 and _rank_excludes(a, s, t, m):
-            return False
+        if l == u and m >= u:
+            if d == u-1 and _rank_excludes(a, s, t, m):
+                return False
+            if _pair_excludes(a, d, s, t, m):
+                return False
     # Necessary conditions on horizontal ends and the columns counted at cuts.
     if l+t <= a-1:
         return ((d >= m and (k-1)*l+1 >= m)
@@ -507,6 +706,10 @@ def bounds(A, B, u, v):
                     return top, Plan(a, d, S, T, K, L, "three", flip)
                 if L >= back+_Wave(a, d, S, T).extra:
                     return top, Plan(a, d, S, T, K, L, "backward", flip)
+                if back == 5 and d >= 5 and S == m+4 and a in (34, 39):
+                    return top, Plan(a, d, S, T, K, L, "five", flip)
+                if back == 7 and S == m+6 and 20 <= a <= 41 and a % 7 == 6:
+                    return top, Plan(a, d, S, T, K, L, "seven", flip)
                 if _first_run(a, d, S, T) is not None:
                     return top, Plan(a, d, S, T, K, L, "carry", flip)
         if not any(_possible(K, L, S, T, a, d, m) for K, L, S, T, _ in orders):

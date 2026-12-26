@@ -1,5 +1,7 @@
 # 14 · Binary pallet loading
 
+**[Successive crossings](successive-crossings.pdf) settles the 61,052-tile request.** With $34\times171$ tiles on $10431\times34029$, a change at row 170 makes room for twenty vertical tiles to start on the same side of a central group. Counting several crossings together also rules out the last tile in other families with exponentially many crossings. [Lean](lean/AffineLayout.lean) verifies six families by comparing the constant and linear terms in the positions and sizes of blocks. [Replay](verification.md#successive-crossings) · [Formal scope](lean/README.md#successive-crossings)
+
 **[Horizontal ranks](horizontal-ranks.pdf) settles another set of last-tile decisions.** On $8357\times27263$, area allows 48,913 tiles of size $34\times137$. The order of vertical intervals rules out the last tile. The [verifier](multiples.py) also handles an exact family with exponentially many changes of position. For a separate family, [Lean](lean/FourMoves.lean) proves the exact count by fitting 21 grids and three staircases, including 5,661 tiles of size $15\times46$ on $1196\times3266$. [Replay and limits](verification.md#horizontal-ranks) · [Formal scope](lean/README.md#horizontal-ranks)
 
 **[Multiples of the long side](long-multiples.pdf) gives exact optima on a family where both period counts can be exponential.** For $8\times17$ tiles, increasing the pallet from $221\times493$ to $221\times629$ adds room for 222 tiles, although the added strip holds only 221. The [verifier](multiples.py) checks a linear-bit record by arithmetic. [Lean](lean/Returns.lean) verifies a staircase that can return to earlier columns, including the optimum of 4,658 tiles of size $16\times49$ on a square of side 1,911. [Decision ranges and replay](verification.md#multiples-of-the-long-side) · [Formal scope](lean/README.md#multiples-of-the-long-side)
@@ -32,6 +34,7 @@
 
 | Paper | Files |
 | --- | --- |
+| Successive crossings in pallet loading | [PDF](successive-crossings.pdf) · [LaTeX](successive-crossings.tex) · [arXiv source bundle](successive-crossings-arxiv.tar.gz) |
 | Horizontal ranks in pallet loading | [PDF](horizontal-ranks.pdf) · [LaTeX](horizontal-ranks.tex) · [arXiv source bundle](horizontal-ranks-arxiv.tar.gz) |
 | Pallet loading on multiples of the long side | [PDF](long-multiples.pdf) · [LaTeX](long-multiples.tex) · [arXiv source bundle](long-multiples-arxiv.tar.gz) |
 | Pallet loading with one change in each line capacity | [PDF](one-change.pdf) · [LaTeX](one-change.tex) · [arXiv source bundle](one-change-arxiv.tar.gz) |
@@ -56,6 +59,7 @@ Divide the tile sides by their gcd, and floor the two scaled wall lengths. Write
 
 | Domain | Result | Proof or implementation |
 | --- | --- | --- |
+| Critical height in (1)–(3) of Successive crossings | Exact for $(u,d)=(5,5),(6,5),(7,6)$ and further thresholds for unbounded odd $u$. | [Paper](successive-crossings.tex) · [Verifier](multiples.py) · [Audit](audit_crossings.py) |
 | One width period, unit remainder and $l=u$ as in (1)–(3) | Exact for $u=4$ and for $u=5,\ d=4$, with further results for unbounded $u$. | [Paper](horizontal-ranks.tex) · [Verifier](multiples.py) · [Audit](audit_ranks.py) |
 | $b=da+1$, both walls multiples of $b$ and at least $ab$ | The area bound or one less. Theorems 1.2 and 1.4 decide specified cases even with unbounded period counts. | [Paper](long-multiples.tex) · [Verifier](multiples.py) · [Audit](audit_multiples.py) |
 | One increase from zero to one in the extra short-side count on each axis, as in (1) of the paper | Polynomial bit-time bounds at most one apart. Exact decisions include the entire case with remainder one. | [Paper](one-change.tex) · [Verifier](one_change.py) · [Audit](audit_changes.py) |
@@ -307,6 +311,8 @@ python3 profile_gap.py
 The tests compare the thin solver with a cell-mask placement search for pallet dimensions through 7 and tile dimensions through 5, check signed floor sums against direct summation, and exercise the equality counterexample and a thousand-bit count. The frontier solver is separately compared with exhaustive placements through width 7 and height 4, a scaled pinwheel instance, and large binary dimensions. The profile script checks both marginal lists, the color counts and eight explicit placements. The proofs above provide the universal statements.
 
 ## Lean 4 verification scope
+
+[AffineLayout](lean/AffineLayout.lean) verifies records of grids and staircases for all values of a parameter. [FiveMoves](lean/FiveMoves.lean) and [SevenMoves](lean/SevenMoves.lean) use these records to prove exact decisions in six families. [Formal scope](lean/README.md#successive-crossings)
 
 [Blocks](lean/Blocks.lean) combines packings by substitution. [FourMoves](lean/FourMoves.lean) proves the exact decision of Proposition 7.1 in [Horizontal ranks](horizontal-ranks.pdf) for every requested count. [Formal scope](lean/README.md#horizontal-ranks)
 

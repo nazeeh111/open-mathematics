@@ -23,7 +23,7 @@ The index covers 41 numbered questions and eight unnumbered questions. [20 · Re
 | [09](#m09) | Complexity of 3×n map folding | [Resolved · NP-complete](problems/09-map-folding/) |
 | [10](#m10) | A new binary aperiodic Golay length | [Paused · classified through 169 · finite descent](problems/10-golay-pairs/) |
 | [12](#m12) | LOCC discrimination of three maximally entangled states | [Resolved · at most three classical messages](problems/12-locc-triples/) |
-| [14](#m14) | NP membership of pallet loading | [Partial · horizontal ranks, periods and strip bounds](problems/14-pallet-loading/) |
+| [14](#m14) | NP membership of pallet loading | [Partial · successive crossings, periods and strip bounds](problems/14-pallet-loading/) |
 | [15](#m15) | Two generators preserving group exponent | [Negative · exponent 240, pair maximum 120](problems/15-two-generator-exponent/) |
 | [16](#m16) | Hamiltonian tetrahedralizations | `problems/16-hamiltonian-tetrahedralization` |
 | [18](#m18) | Qubit minimum-output-entropy additivity | `problems/18-qubit-entropy-additivity` |
@@ -332,6 +332,8 @@ The [single reflected change theorem](problems/10-golay-pairs/swaps/swaps.pdf) p
 **Question.** Is the following pallet-loading decision problem in NP? Given positive binary-encoded integers $A,B,a,b,n$, can $n$ identical axis-aligned $a\times b$ rectangles fit in an $A\times B$ rectangle without interior overlap, allowing each rectangle a 90-degree rotation?
 
 **Resolution.** Exhibit certificates and a verifier whose lengths and running time are polynomial in the total input bit length, or establish a contrary classification under explicit complexity assumptions. Because $n$ is encoded in binary, listing all placements can be exponentially long. NP-hardness alone does not answer membership in NP.
+
+**26 December 2026.** [Successive crossings in pallet loading](problems/14-pallet-loading/successive-crossings.pdf) uses a common cut across a cycle of rows. At the critical height in (1)–(3), Theorem 1.1 decides $(u,d)=(5,5),(6,5),(7,6)$ in addition to $(5,4)$. For $u=2h+1$ Corollary 1.3 gives linear sufficient bounds on $g$ for the first successful height to be $u+1$. [Lean](problems/14-pallet-loading/lean/README.md#successive-crossings) checks a second proof of six infinite families. Several successive moves with multiple negative boundaries still obstruct a general argument. [Reproduction](problems/14-pallet-loading/verification.md#successive-crossings)
 
 **26 December 2026.** [Horizontal ranks in pallet loading](problems/14-pallet-loading/horizontal-ranks.pdf) treats the remaining height $l=u=a-t$ for one width period, one exceptional sample and unit remainder. Theorem 1.2 settles $u=4$ and $u=5,\ d=4$ under (1)–(3). Corollary 6.2 gives an exact threshold with unbounded odd $u$. At each crossing the proof follows the positions of the horizontal tiles in order and bounds the advances needed to either side. The [verifier](problems/14-pallet-loading/multiples.py) checks a short record by arithmetic. [Lean](problems/14-pallet-loading/lean/FourMoves.lean) proves the separate four-move construction in Proposition 7.1. When a row has enough vacancies to remove a whole run of intervals, the correspondence used in the necessity argument can fail. The unrestricted certificate question remains open. [Checks and limits](problems/14-pallet-loading/verification.md#horizontal-ranks)
 

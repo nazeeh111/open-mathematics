@@ -6,7 +6,7 @@ tiles are intentional here. None is part of the certificate verifier.
 from collections import Counter
 from math import gcd
 
-from audit_multiples import marker
+from audit_multiples import marker, possible_at_boundary
 from audit_turns import check
 from multiples import _Carry, _Wave, _first_run, _rank_excludes, bounds, verify
 
@@ -71,10 +71,12 @@ def profile(a, d, s, t, stats):
                         for i in range(w+1)])
         rank = not possible or (a, s, t) == (34, 27, 29)
         assert rank == _rank_excludes(a, s, t, m)
-        assert upper == n-int(rank)
+        assert upper <= n-int(rank)
         stats["integer splits tested"] += w+1
         if rank:
             stats["excluded"] += 1
+    if d in (u-1, u):
+        assert upper == n-int(not possible_at_boundary(a, d, s, t))
     if u == 4 or u == 5 and d == 4:
         assert p.count == upper == n-int(u == 5 and w == 3 and a >= 34)
     if _Wave(a, d, s, t).extra and p.mode == "carry":
