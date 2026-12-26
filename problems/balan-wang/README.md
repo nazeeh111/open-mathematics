@@ -28,6 +28,8 @@ The lower examples exist in every dimension and can be chosen exactly tight. The
 | [Small singular values on the nonnegative Grassmannian and stability under changes of rank](spectrum.pdf) | Sharp exponent after perturbations of sublinear rank. An obstruction to all the degree-$m$ two-circle evaluations considered there, allowing arbitrary positions. | [LaTeX](spectrum.tex) · [Archive](spectrum-arxiv.tar.gz) |
 | [Exponential concentration in nonnegative subspaces](concentration.pdf) | A positive fraction of a nonnegative plane concentrates on an arbitrarily small fixed fraction of the coordinates. Even a nonnegative subspace of dimension proportional to $m$ suffices for exponential instability. | [LaTeX](concentration.tex) · [Archive](concentration-arxiv.tar.gz) |
 | [The optimal seven real measurements for phase retrieval in dimension four](seven.pdf) | An isolated algebraic optimizer, unique up to signed row permutations and orthogonal changes of variables. Proof data cover all 11 sign classes. | [LaTeX](seven.tex) · [Archive](seven-arxiv.tar.gz) · [Checker](four/) |
+| [Gaussian perturbations of deterministic measurement arrays at the phase retrieval threshold](smoothing.pdf) | Exponential rate and counts under vanishing measurement perturbations. Every bounded deterministic center is allowed. | [LaTeX](smoothing.tex) · [Archive](smoothing-arxiv.tar.gz) · [Calibration experiment](calibration/) |
+| [Affine interpolation in thin slabs and a test for real measurement arrays](incidence.pdf) | A conditional $o(m^{-2})$ bound from projections to five dimensions. Quantitative hypotheses give a power gain. | [LaTeX](incidence.tex) · [Archive](incidence-arxiv.tar.gz) |
 | [Erasing rows near the square threshold](near.pdf) | Deterministic upper bounds one and two measurements above criticality. Exact optimum for six real measurements in dimension three. Fluctuation bounds under volume sampling. | [LaTeX](near.tex) · [Archive](near-arxiv.tar.gz) |
 | [Optimal distortion and least-squares stability for seven real measurements](criteria.pdf) | Sharp optima for three further criteria. One gives the best condition number and a boundary point of the locally positive semidefinite problem. | [LaTeX](criteria.tex) · [Archive](criteria-arxiv.tar.gz) · [Certificates](criteria/) |
 | [Certified frame design and small-noise risk in real phase retrieval](designs.pdf) | Exactly tight designs beat every cyclic column space at $m=4,5,6,8,10$. The risk expansion distinguishes average reconstruction error from the worst-case guarantee. | [LaTeX](designs.tex) · [Archive](designs-arxiv.tar.gz) · [Programs](design/) |
@@ -73,6 +75,18 @@ For the last objective, the [rounded integer directions](criteria/row-k-directio
 
 At $n=2m$ and $n=2m+1$, [near-square erasure bounds](near.pdf) give deterministic upper bounds of orders $m^{-3/2}\log m$ and $m^{-7/6}\log m$ on the real lower Lipschitz constant. At $m=3,n=6$, the maximum under either the row bound or the total squared length bound six is $\sqrt{1-1/\sqrt5}$, attained just by the icosahedral axes up to equivalence. Above the critical count the lower constant uses both sides of a partition, so it may differ from the worst square block.
 
+## What changes under small perturbations of the sensors
+
+Take any deterministic sequence $A_m$ with bounded row lengths. Let $G_m$ have independent standard Gaussian entries and put $M_m=A_m+\tau_m G_m/\sqrt m$. For $0<\tau_m\le1$ and $m\sqrt{\log m}\,\tau_m\to\infty$, the [perturbation theorem](smoothing.pdf) gives, at $n=2m-1$, almost surely
+
+$$
+\omega(M_m)^{1/m}\longrightarrow\tfrac14,\qquad
+\frac1m\log\#\{B:|B|=m,\ \sigma_{\min}((M_m)_B)\le e^{-am}\}
+  \longrightarrow \log 4-a\quad(0<a<\log 4).
+$$
+
+This includes $\tau_m=1/m$ and permits renormalizing each row. The center is fixed before the random draw. The theorem leaves $\tau_m=0$ open. The [thin slab argument](incidence.pdf) takes a different route without random perturbations. It needs a five-dimensional projection whose normalized sites and coefficients meet explicit distribution and reciprocal-volume hypotheses.
+
 ## Scope of the comparisons
 
 * **Positive minors.** If an ordering and row signs make all ordered maximal minors positive, the optimal critical score is asymptotic to $2^{5/4} n^{3/4}e^{-2Gn/\pi}$ for Catalan's constant $G$. Gaussian weights on consecutive Fourier modes achieve this. Under the additional constraint that $A^\top A$ is scalar, equal weights are optimal for all sufficiently large sizes at fixed density, with critical score asymptotic to $4\sqrt n\,e^{-2Gn/\pi}$.
@@ -100,5 +114,7 @@ Even with five measurements in dimension three, the best designs for the two obj
 For fixed full-spark $A$, uniform unit signals and clipped measurements $(|Ax|+t g)_+$ with independent standard Gaussian $g$, the quadratic coefficient in the mean squared error of global least squares is $\operatorname{tr}((A^\top A)^{-1})$. Both the quadratic and cubic coefficients are minimized exactly by unit norm tight frames. The higher-order terms and noise range matter at fixed noise.
 
 In [32,768 paired synthetic trials](data/paired.csv) per dimension at $t=0.05/\sqrt m$, the dimension-seven balanced design reduced RMS error from 0.05308 for the conventional harmonic frame to 0.03901. Counts above 0.2 fell from 83 to 2. The medians were 0.03587 and 0.03586. The ranking can reverse for other designs and noise levels in the [replicated comparison](data/summary.csv). Physical sensors, photon statistics, calibration error and large-scale decoding speed were not tested.
+
+In a separate [calibration experiment](calibration/) the dimension-seven design had worst-block score $0.054081$ before perturbations. The median over 32 rounded perturbed arrays at $\tau=1/7$ was $0.000251293$. For the same 8192 signals and noisy data, RMS reconstruction error was 0.04018 when least squares used the realized sensor rows and 0.16564 when it used the nominal ones. The simulated errors and the exact brackets for the realized arrays are separate outputs.
 
 The starting question is [Balan and Wang, Section 5](https://www.cscamm.umd.edu/publications/ACHA2015paper_CS-16-05.pdf#page=16), also [Randomstrasse101, Conjecture 20](https://randomstrasse101.math.ethz.ch/posts/StablePhaseRetrieval/). See the [source check](status.md) for the Gaussian theorem, subsequent universality results and public trackers.
