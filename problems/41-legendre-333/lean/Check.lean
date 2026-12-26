@@ -24,6 +24,7 @@ import TripVariation
 import CrossSigns
 import AxisSigns
 import Span
+import Four
 
 /-! A downstream client. Re-instantiate the theorem without the
 abbreviation for the length-111 relaxation. -/
@@ -190,3 +191,10 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.Trip.Span.degree
 #print axioms Legendre.Trip.Span.crossing_arithmetic
 #print axioms Legendre.Trip.Span.stop
+#print axioms Legendre.Trip.Four.mass
+#print axioms Legendre.Trip.Four.reverse
+#print axioms Legendre.Trip.Four.support_sym
+#print axioms Legendre.Trip.Four.four_dvd
+#print axioms Legendre.Trip.Four.parity
+#print axioms Legendre.Trip.Four.last_table
+#print axioms Legendre.Trip.Four.first_tables
