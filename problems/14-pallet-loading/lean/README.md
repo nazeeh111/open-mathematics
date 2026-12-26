@@ -170,6 +170,21 @@ The extra height range in Section 5, the general parallel construction of Sectio
 
 Both files compile with warnings treated as errors. Their axiom reports list only `propext`, `Classical.choice` and `Quot.sound`. The two-band timetable and count formula, the hull and integer programming algorithms, implementation checks and running times are outside these Lean results.
 
+## Horizontal ranks
+
+[Proposition 7.1](../horizontal-ranks.pdf) treats $g\ge2,\ d\ge3$, with $a=4g+3,\ b=da+1,\ s=3g+2,\ t=4g-1$. The board is $(a+s)b$ by $(4a+t)b$. In the code $p=g-2$ and $z=d-3$.
+
+* [StepRun](StepRun.lean) proves `capped` with an arbitrary limit on the number of vertical positions passed. The original `core` follows by setting the limit to a multiple of $b$.
+* [Blocks](Blocks.lean) proves that substituting certified packings into disjoint rectangles is sound. The lemma `by_index` checks separation in an ordered list of cuts, then maps the cuts to distances. The lemma `criterion` uses the area bound and the packing to decide every requested count on a tight board.
+* [FourMoves](FourMoves.lean) supplies the 21 grids and three staircases. The finite check on 24 index rectangles uses `decide`. The dimensions, coordinates and counts are polynomial identities in two unbounded parameters. The theorem `original` gives the equivalence for `RealPacks` after division by a positive common factor, including possible wall remainders. The theorem `example5661` decides every count on the $1196\times3266$ pallet for $15\times46$ tiles.
+
+The rank exclusion, the order obstruction at 48,913, the general schedule and the bit complexity have written proofs. The Lean result covers the separate table construction and both bounds for its family. Its axiom reports use only `propext`, `Classical.choice` and `Quot.sound`. After `lake build`, check the two new modules with
+
+```sh
+lake env lean -j1 -DwarningAsError=true Blocks.lean
+lake env lean -j1 -DwarningAsError=true FourMoves.lean
+```
+
 ## Multiples of the long side
 
 Use the ordered lengths and the period counts of (1) in [the paper](../long-multiples.pdf). Each `original` theorem below starts from the real packing predicate with individual quarter turns, a positive common divisor of the tile lengths and hypotheses identifying the four reduced dimensions. The proofs allow the two pallet lengths to have remainders on division by that divisor.

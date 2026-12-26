@@ -1,7 +1,7 @@
 """Phase transfers when both walls are multiples of the long tile side.
 
-See long-multiples.tex. Coordinates returned by tile_at are in normalized
-units, with the original pallet axes. Tile indices start at zero.
+See long-multiples.tex and horizontal-ranks.tex. Tile coordinates are
+in normalized units, with the original pallet axes. Tile indices start at zero.
 """
 from dataclasses import dataclass
 
@@ -185,7 +185,7 @@ class _Wave:
         def answer(word, back=j+1):
             return (word if r == 0 else word[::-1]), back, tuple(phase)
 
-        step = n+(self.gap if j == 0 else 0)
+        step = self.quota(j+1, r)-self.quota(j, r)
         v = b-rl-rr-step
         if i >= self.last:
             phase = [t, t]
@@ -321,6 +321,87 @@ class _Three(_Wave):
         return [_late(z), C, _late(v+d*(y-p)), A, R, _late(rem)], 3, (t, t)
 
 
+def _ceiling(x, y):
+    return -(-x//y)
+
+
+def _first_run(a, d, s, t):
+    """Smallest admissible q in the two-supply construction, if one exists."""
+    u = a-t
+    if u < 4:
+        return None
+    M = s*t//a+1
+    w = s-M
+    f = w//2
+    c, e = d*f, d*(w-f)
+    b, n = d*a+1, d*M+1
+    first = n+d-u+1
+    # x = c*q is the amount used before the second backward move.
+    lo = max(0, first+n-b, c*t-(u//2-1)*n)
+    hi = min(c*t, first, first+((u-1)//2)*n-e*t)
+    # Only the final check of each parity can be restrictive.
+    for j in (u-3, u-2):
+        if j < 2:
+            continue
+        A, B = ((j-1)//2)*n, first+(j//2)*n
+        target = A+B+n-b
+        for cost, need in ((c, target-e*t), (e, target-c*t)):
+            if need > 0 and cost == 0:
+                return None
+        if target > e*t:
+            lo = max(lo, c*_ceiling(target-e*t, c)-A)
+        if target > c*t:
+            hi = min(hi, B-e*_ceiling(target-c*t, e))
+    q = _ceiling(lo, c) if c else 0
+    return q if lo <= c*q <= hi else None
+
+
+@dataclass(frozen=True)
+class _Carry(_Wave):
+    """Reserve late positions for the opposite side at the second move."""
+    q: int
+
+    @property
+    def widths(self):
+        w = self.s-self.M
+        return (w//2, (w+1)//2, self.M)
+
+    @property
+    def z(self):
+        return self.n+self.gap-self.q*self.d*self.widths[0]
+
+    def quota(self, j, side):
+        if j <= side:
+            return 0
+        return super().quota(j, side)+(self.z if side else -self.z)
+
+    def state(self, i):
+        if i >= self.a-1:
+            return super().state(i)
+        f, g, m = self.widths
+        C, A, R = (1, g), (2, m), (0, f)
+        supply = self.n+self.gap
+        tail = self.b-supply
+        if i < 0:
+            return [C, _early(supply), A, R, _early(tail)], 0, (0, 0)
+        if i <= self.q:
+            used = i*self.d*f
+            return [C, A, _late(self.z), _early(used), R,
+                    _late(supply-self.z-used), _early(tail)], 1, (i, 0)
+        return [C, A, _late(self.z), _early(self.b-self.z), R], 1, (self.q, 0)
+
+
+def _rank_excludes(a, s, t, m):
+    """Assume unit remainder, one period across, l=u<=m and d=u-1."""
+    u, M = a-t, m+1
+    f, g = u//2, (u-1)//2
+    beta = 2*M-a+1
+    if beta > 0 and s-M < _ceiling(f*beta, a-2*f)+_ceiling(g*beta, a-2*g):
+        return True
+    # Equality at the 34 by 137 tile size needs the separate order argument.
+    return (a, s, t) == (34, 27, 29)
+
+
 @dataclass(frozen=True)
 class Plan:
     """Four core lengths, two period counts, a choice of construction and axes."""
@@ -343,6 +424,12 @@ class Plan:
         if self.mode in ("backward", "three"):
             P = _Wave if self.mode == "backward" else _Three
             step = P(a, d, s, t)
+            return step, (a+s)*b, step.height
+        if self.mode == "carry":
+            q = _first_run(a, d, s, t)
+            if q is None:
+                raise ValueError("inadmissible first run")
+            step = _Carry(a, d, s, t, q)
             return step, (a+s)*b, step.height
         if self.mode == "period":
             return one_change((a+s)*b, (a+t)*b, a, b)[1], (a+s)*b, (a+t)*b
@@ -385,10 +472,9 @@ def _possible(k, l, s, t, a, d, m):
         u = a-t
         if l < u or d < u-1:
             return False
-        if u == 3 and l == 3 and d == 2 and s == m+2:
+        if l == u and m >= u and d == u-1 and _rank_excludes(a, s, t, m):
             return False
-    # Formula from horizontal ends. On each of the two intervals for v
-    # the weakest test takes the smallest v with floor(r/a) = 0.
+    # Necessary conditions on horizontal ends and the columns counted at cuts.
     if l+t <= a-1:
         return ((d >= m and (k-1)*l+1 >= m)
                 or (d >= m+a-s-t and k*l+1 >= m+a-s-t))
@@ -421,6 +507,8 @@ def bounds(A, B, u, v):
                     return top, Plan(a, d, S, T, K, L, "three", flip)
                 if L >= back+_Wave(a, d, S, T).extra:
                     return top, Plan(a, d, S, T, K, L, "backward", flip)
+                if _first_run(a, d, S, T) is not None:
+                    return top, Plan(a, d, S, T, K, L, "carry", flip)
         if not any(_possible(K, L, S, T, a, d, m) for K, L, S, T, _ in orders):
             top -= 1
     elif e*b < min(s*t, (a-s)*(a-t)) or k == l == 1:
