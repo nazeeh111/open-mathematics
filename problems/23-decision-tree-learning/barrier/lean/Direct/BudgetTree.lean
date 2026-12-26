@@ -31,6 +31,12 @@ def Tree.read : Tree I → (I → Bool) → Bool
   | .leaf b, _ => b
   | .ask i l r, x => if x i then r.read x else l.read x
 
+/-- Emit the equations of the evaluation function here, so that
+consumers in independent modules share their kernel declarations. -/
+theorem Tree.read_ask (i : I) (l r : Tree I) (x : I → Bool) :
+    (Tree.ask i l r).read x = if x i then r.read x else l.read x := by
+  rw [Tree.read]
+
 def Tree.rank : Tree I → ℕ
   | .leaf _ => 0
   | .ask _ l r => combine l.rank r.rank

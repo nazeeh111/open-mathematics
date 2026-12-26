@@ -111,7 +111,17 @@ def plan_comparison():
         seen.append(dict(limit=budget, fee=q[0] if q is not None else None, **current))
     demand(seen[1]["fee"] == seen[2]["fee"] and
            seen[1]["plan_states"] < seen[2]["plan_states"], "expected pruning")
-    return seen
+    # Keep a witnessed but incomplete pair on the same logical slots.
+    # The sole missing input has all control bits low and all data high.
+    controls = sum(p.area & -p.area for p in parts if not p.charge)
+    demand(controls in logical[0], "missing all-control row")
+    partial = tuple(z for z in logical[0] if z != controls), logical[1]
+    current = Counter()
+    sep = separator(partial, parts, limit, current)
+    demand(sep is not None and current["separator_cuts"], "no cuts at an open gate")
+    point = gap(sep, partial, parts, current)
+    demand(point == sum(p.area for p in parts if p.charge) and not f(point), "lost gap")
+    return seen, dict(limit=limit, word=point, label=f(point), **current)
 
 
 def run():
@@ -122,7 +132,8 @@ def run():
         demand(log["plan_cuts"] and log["separator_cuts"], "inactive price budget")
         tests.append(result)
     tests.append(audit(*address(4, 3, 2), False))
-    return dict(oracles=tests, injected_limits=plan_comparison())
+    limits, partial = plan_comparison()
+    return dict(oracles=tests, injected_limits=limits, incomplete=partial)
 
 
 if __name__ == "__main__":

@@ -66,11 +66,17 @@ def terminal(rows, low, high):
     return None
 
 
-def separator(rows, parts, limit, stats):
+def prices(parts, groups):
+    own = {p.area & -p.area: p.charge for p in parts}
+    classes = tuple(sorted(own)) if groups is None else groups
+    return tuple((c, min(own[i] for i in bits(c))) for c in classes)
+
+
+def separator(rows, parts, limit, stats, groups=None, pins=(0, 0)):
     """Find a fresh logical tree respecting the budget on every path."""
     slots = {p.area & -p.area: p for p in parts}
-    universe = sum(slots)
     demand(len(slots) == len(parts), "colliding slots")
+    costs = prices(parts, groups)
     stats["separator_calls"] += 1
 
     def solve(state):
@@ -78,8 +84,13 @@ def separator(rows, parts, limit, stats):
         value = terminal(rows, low, high)
         if value is not None:
             return value
-        for i in bits(universe ^ (low | high)):
-            remain = reserve - slots[i].charge
+        for group, price in costs:
+            available = group & ~(low | high)
+            if not available:
+                continue
+            # Fix the first unqueried member, exploiting the observed symmetry.
+            i = available & -available
+            remain = reserve - price
             if remain < 0:
                 stats["separator_cuts"] += 1
                 continue
@@ -91,14 +102,18 @@ def separator(rows, parts, limit, stats):
                 return Node(i, zero, one)
         return None
 
-    root, count = memo((0, 0, limit), solve)
+    root, count = memo((*pins, limit), solve)
     stats["separator_states"] += count
     return root
 
 
-def gap(root, rows, parts, stats):
+def realize(parts, point):
+    return union(p.area for p in parts if (p.area & -p.area) & point)
+
+
+def gap(root, rows, parts, stats, pins=(0, 0)):
     """Inspect one adverse corner per logical leaf. Return a raw gap word."""
-    todo = [(root, 0, 0)]
+    todo = [(root, *pins)]
     slots = sum(p.area & -p.area for p in parts)
     while todo:
         t, low, high = todo.pop()
@@ -111,5 +126,5 @@ def gap(root, rows, parts, stats):
             point = high if t else slots ^ low
             demand(not any(p & ~point == 0 for p in rows[1]) and
                    not any(q & point == 0 for q in rows[0]), "corner not a gap")
-            return union(p.area for p in parts if (p.area & -p.area) & point)
+            return realize(parts, point)
     return None

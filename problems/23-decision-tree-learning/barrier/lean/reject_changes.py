@@ -490,5 +490,13 @@ if __name__ == "__main__":
            "1 + K + t >", TYPE_ERROR)
     reject("BudgetAcceptance.lean", "*count ≤ (d+1)",
            "*count > (d+1)", TYPE_ERROR)
+    reject("BudgetAcceptance.lean", "SymmetricRows (· ∈ D) u v",
+           "¬ SymmetricRows (· ∈ D) u v", TYPE_ERROR)
+    reject("BudgetAcceptance.lean", "Function.Injective (fun u => real (e (pick u))) :=",
+           "¬ Function.Injective (fun u => real (e (pick u))) :=", TYPE_ERROR)
+    reject("BudgetAcceptance.lean", "(sets A w b).card ≤",
+           "(sets A w b).card >", TYPE_ERROR)
+    reject("BudgetAcceptance.lean", "(sets B p (7*b)).card",
+           "(sets B p b).card", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))

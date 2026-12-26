@@ -80,3 +80,4 @@ import Direct.BudgetProduct
 import Direct.BudgetClock
 import Direct.BudgetDemand
 import Direct.BudgetComplete
+import Direct.BudgetClasses

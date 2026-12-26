@@ -6,10 +6,12 @@ rank, partition or gate information among the inputs. No speed promise
 is made for a large gate with many inexpensive, unrelated children.
 """
 from collections import Counter
+from decimal import Decimal
 from fractions import Fraction
 from functools import cache
 
-from budget import Node, bits, demand, gap, separator
+from budget import Node, demand
+from orbits import resolve
 from prices import ABORT, as_list, gate
 from sandwich import Missing, add, close, closures, hierarchy, inside, lists, quotient
 from trees import ceil_log, summary, unfold
@@ -40,20 +42,19 @@ def build(rows, active, ask, log_size, horizon, stats, inspect=None):
         parts = tuple(done[m] for m in blocks)
         local = inside(rows, area)
         logical = quotient(local, blocks)
+        groups = None
         if complete:
             stats["complete"] += 1
         else:
             stats["prime"] += 1
             stats["max_arity"] = max(len(parts), stats["max_arity"])
-            trial = separator(logical, parts, limit, stats)
-            demand(trial is not None, "no separating tree at the path budget")
-            missing = gap(trial, logical, parts, stats)
+            groups, missing = resolve(logical, parts, limit, stats)
             if missing is not None:
                 point = lift(rows, area, missing)
                 stats["gaps"] += 1
                 stats["internal_gaps"] += int(area != active)
                 raise Missing(ask(point), point)
-        plan = gate(area, local, logical, parts, complete, limit, horizon, stats)
+        plan = gate(area, local, logical, parts, complete, limit, horizon, stats, groups)
         demand(1 <= plan.floor <= log_size and 1 <= plan.fee <= 7*log_size,
                "computed charge or fee exceeds leaf bound")
         done[area] = plan
@@ -127,6 +128,13 @@ def expand(plan, depth):
     return tree, Fraction(lost, 1 << depth)
 
 
+def ratio(x):
+    """Format an exact probability even with many thousands of digits."""
+    if x.denominator == 1:
+        return str(Decimal(x.numerator))
+    return f"{Decimal(x.numerator)}/{Decimal(x.denominator)}"
+
+
 def learn(n, size, eps, oracle, *, shorten=False):
     eps = Fraction(eps)
     demand(n >= 0 and size >= 1 and 0 < eps < 1, "invalid input")
@@ -147,4 +155,4 @@ def learn(n, size, eps, oracle, *, shorten=False):
                 lo = mid
     count, depth = summary(tree)
     return tree, dict(stats, horizon=horizon, cutoff=limit, leaves=count,
-                      depth=depth, unfinished=str(loss))
+                      depth=depth, unfinished=ratio(loss))

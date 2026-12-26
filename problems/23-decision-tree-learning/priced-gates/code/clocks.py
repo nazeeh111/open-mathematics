@@ -4,7 +4,7 @@ from fractions import Fraction
 import json
 
 from budget import Plan, demand
-from learner import expand, learn
+from learner import expand, learn, ratio
 from prices import as_list, optimize
 from trees import leaves, predict, summary
 
@@ -56,13 +56,14 @@ def small_order():
     return dict(tests)
 
 
-def long_order():
+def long_order(grouped=False):
     area, rows, blocks, f = direct(121, 125)
     # This checks the local machinery on known slots with a deliberately
     # short horizon, without passing them to the membership-only learner.
     stats = Counter()
     d = 14
-    fee, node = optimize(rows, blocks, 0, d, stats)
+    groups = (sum(p.area & -p.area for p in blocks),) if grouped else None
+    fee, node = optimize(rows, blocks, 0, d, stats, groups)
     raw = Plan(area, node, (), fee, 2)
     tree, mass = expand(raw, d)
     count, depth = summary(tree)
@@ -90,6 +91,18 @@ def seen_again():
     return log
 
 
+def tiny_mass():
+    from decimal import Decimal
+    # One open leaf on an AND chain of length 14287 at depth 14286.
+    z = Fraction(1, 1 << 14286)
+    a, b = ratio(z).split("/")
+    demand(a == "1" and len(b) == 4301 and Decimal(b) == z.denominator,
+           "mass denominator was rounded or truncated")
+    return len(b)
+
+
 if __name__ == "__main__":
-    print(json.dumps(dict(limits=long_order(), order=small_order(), hidden=seen_again()),
+    print(json.dumps(dict(limits=long_order(), grouped=long_order(True),
+                          order=small_order(), hidden=seen_again(),
+                          denominator_digits=tiny_mass()),
                      sort_keys=True, indent=2))

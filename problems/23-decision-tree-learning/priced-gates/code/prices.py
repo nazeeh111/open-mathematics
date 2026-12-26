@@ -1,5 +1,5 @@
 """Find interleaved programs and numerical lower bounds on child rank."""
-from budget import Node, Plan, bits, demand, join, memo, terminal
+from budget import Node, Plan, bits, demand, join, memo, prices, terminal
 
 # Internal stop used only at the local action horizon. The final expansion
 # will already have used all allowed raw probes if it ever sees this.
@@ -47,19 +47,51 @@ def price(rows, parts, fee, complete):
     return val
 
 
-def optimize(rows, parts, limit, horizon, stats):
-    """Optimize the rank certificate at an exact gate.
+def split_runs(chain, grouped):
+    """Use the sign of the penultimate test also for the final literal."""
+    if not grouped:
+        return tuple((b, (i,)) for i, b in chain)
+    out = []
+    for j, (i, b) in enumerate(chain):
+        if j == len(chain)-1 and out:
+            b = out[-1][0]
+        if not out or b != out[-1][0]:
+            out.append((b, []))
+        out[-1][1].append(i)
+    return tuple((b, tuple(r)) for b, r in out)
 
-    Each heavy request uses child.charge of the path budget but its full
-    child.fee for the rank certificate. A light probe uses no path budget.
-    Zero and one are independent continuations. A heavy child is invoked
-    only once on a path and a light chain has at most one live suffix.
+
+def optimize(rows, parts, limit, horizon, stats, groups=None):
+    """Minimize the certificate subject to charge and step limits.
+
+    With groups, use at most four choices per class. Without groups,
+    test one light bit at a time as a baseline and at binary brackets.
+    Every heavy request pays the class minimum for the path budget,
+    but its own full fee for the rank certificate.
     """
     stats["planning_calls"] += 1
     slots = {p.area & -p.area: p for p in parts}
     keys = tuple(sorted(slots))
     demand(len(keys) == len(parts), "program domain")
     place = {i: k for k, i in enumerate(keys)}
+    costs = prices(parts, groups)
+    runs = {i: split_runs(slots[i].chain, groups is not None) for i in keys}
+
+    def choices(resolved, progress):
+        for group, price in costs:
+            best = {}
+            for i in bits(group & ~resolved):
+                if not runs[i]:
+                    kind, score = 0, slots[i].fee
+                elif len(slots[i].chain) == 1:
+                    kind, score = 1, 0
+                else:
+                    t = progress[place[i]]
+                    kind, score = 2 + runs[i][t][0], t-len(runs[i])
+                if kind not in best or score < best[kind][0]:
+                    best[kind] = score, i
+            for kind, (_, i) in best.items():
+                yield i, price if kind == 0 else 0
 
     def solve(state):
         low, high, progress, left, reserve = state
@@ -70,22 +102,19 @@ def optimize(rows, parts, limit, horizon, stats):
             stats["cap_stops"] += 1
             return 0, ABORT
         best = None
-        for i in keys:
-            if i & (low | high):
-                continue
+        for i, price in choices(low | high, progress):
             child = slots[i]
-            remain = reserve - child.charge
+            remain = reserve - price
             if remain < 0:
                 stats["plan_cuts"] += 1
                 continue
             if child.chain:
                 index = place[i]
                 t = progress[index]
-                test, stop = child.chain[t]
-                final = t + 1 == len(child.chain)
-                hit = int(stop)
+                hit, run = runs[i][t]
+                final = t + 1 == len(runs[i])
             else:
-                test, final, hit = child.program, True, 0
+                final, hit = True, 0
             succ = []
             for b in (0, 1):
                 l, h, q = low, high, progress
@@ -95,8 +124,7 @@ def optimize(rows, parts, limit, horizon, stats):
                     else:
                         l |= i
                 else:
-                    # All earlier raw answers were misses, so no extra
-                    # path information is needed to represent the suffix.
+                    # Earlier runs have all missed. The suffix still has both outputs.
                     q = progress[:index] + (t+1,) + progress[index+1:]
                 ans = yield l, h, q, left-1, remain
                 if ans is None:
@@ -105,9 +133,18 @@ def optimize(rows, parts, limit, horizon, stats):
             if len(succ) < 2:
                 continue
             (a, x), (b, y) = succ
-            bound = join(a, b) if child.chain else child.fee + max(a, b)
+            if not child.chain:
+                bound = child.fee + max(a, b)
+                program = Node(child.program, x, y)
+            elif groups is None or len(child.chain) == 1:
+                bound, program = join(a, b), Node(run[0], x, y)
+            else:
+                bound = max(succ[hit][0]+1, succ[1-hit][0])
+                program = succ[1-hit][1]
+                for bit in reversed(run):
+                    program = Node(bit, program, y) if hit else Node(bit, x, program)
             if best is None or bound < best[0]:
-                best = bound, Node(test, x, y)
+                best = bound, program
                 if bound <= 1:
                     break
         return best
@@ -117,13 +154,13 @@ def optimize(rows, parts, limit, horizon, stats):
     return choice
 
 
-def gate(area, rows, logical, parts, complete, limit, horizon, stats):
+def gate(area, rows, logical, parts, complete, limit, horizon, stats, groups=None):
     order = list_order(rows, area)
     if order:
         stats["lists"] += 1
         return as_list(area, order)
     if not complete:
-        choice = optimize(logical, parts, limit, horizon, stats)
+        choice = optimize(logical, parts, limit, horizon, stats, groups)
         demand(choice is not None, "no legal program")
         fee, program = choice
     else:

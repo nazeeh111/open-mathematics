@@ -107,7 +107,8 @@ def trial(n, t, counts):
         demand((set(rows[0]), set(rows[1])) == (neg, pos), "incomplete lists")
     counts["larger"] += int(size > lower)
     for key in ("queries", "corner_checks", "gaps", "internal_gaps", "rounds",
-                "separator_states", "plan_states"):
+                "separator_states", "plan_states", "orbit_gaps", "grid_gaps",
+                "symmetric_nodes", "merged_slots", "slices"):
         counts[key] += log[key]
     for i in range(depth+1):
         short, unresolved = expand(plan, i)

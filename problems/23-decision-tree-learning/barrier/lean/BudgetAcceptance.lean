@@ -6,6 +6,7 @@ import Direct.BudgetProduct
 import Direct.BudgetClock
 import Direct.BudgetDemand
 import Direct.BudgetComplete
+import Direct.BudgetClasses
 
 /-! Independent statements consuming the prices and the projection. -/
 
@@ -72,6 +73,38 @@ theorem clock {d l A H : ℕ} (one : 1 ≤ H) (take : 2^l * H ≤ A) (count : �
     (d+1)*H*2^b*3^l*count ≤ (d+1)*2^(b+d)*A^2*A :=
   finite_bound one take count small
 
+theorem group_trace {F : Set J → Prop} {D : Set (Set I)} {u v : I}
+    {e : I → J} (inj : Function.Injective e) (outside : Set J)
+    (rows : ∀ r ∈ D, MinRow (F ∘ pinRows e outside) r)
+    (test : Screen (F ∘ pinRows e outside) D)
+    (h : SymmetricRows F (e u) (e v)) :
+    SymmetricRows (· ∈ D) u v :=
+  pivot_row inj outside rows test h
+
+variable {U V : Type} {seen : I → U} {real : J → V} {pick : U → I}
+
+theorem inject {G : Bool → Set J → Prop} {K : Bool → Set (Set I)}
+    {z : Bool → Set J} {e : I → J} (inj : Function.Injective e)
+    (rows : ∀ d, ∀ r ∈ K d, MinRow (G d ∘ pinRows e (z d)) r)
+    (check : Filled K)
+    (opposite : ∀ d s, G d (pinRows e (z d) s) → ∀ t ∈ K (!d), ¬ Disjoint t s)
+    (same : ∀ i j, real i = real j → ∀ d, SymmetricRows (G d) i j)
+    (test : ∀ i j, (∀ d, SymmetricRows (· ∈ K d) i j) → seen i = seen j)
+    (here : ∀ u, seen (pick u) = u) :
+    Function.Injective (fun u => real (e (pick u))) :=
+  class_injection inj rows check opposite same test here
+
+omit [DecidableEq I] [DecidableEq J] in
+theorem subset_count {e : I → J} (A : Finset U) (B : Finset V)
+    (w : U → ℕ) (p : V → ℕ) (price : J → ℕ) (charge : I → ℕ)
+    (inj : Function.Injective (fun u => real (e (pick u))))
+    (range_ok : ∀ u ∈ A, real (e (pick u)) ∈ B)
+    (least : ∀ j, p (real j) ≤ price j)
+    (under : ∀ i, price (e i) ≤ 7 * charge i)
+    (proxy : ∀ u, w u = charge (pick u)) :
+    (sets A w b).card ≤ (sets B p (7*b)).card :=
+  budget_classes A B b w p price charge inj range_ok least under proxy
+
 end CheckBudget
 
 #print axioms CheckBudget.partial_rank
@@ -79,3 +112,5 @@ end CheckBudget
 #print axioms CheckBudget.combined
 #print axioms CheckBudget.no_missing
 #print axioms CheckBudget.accounting
+#print axioms CheckBudget.inject
+#print axioms CheckBudget.subset_count
