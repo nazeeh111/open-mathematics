@@ -760,6 +760,16 @@ failed lag and correlation. A lag of $-1$ with a value of zero records
 a failed integer margin at nine. The checker rebuilds the sign words
 and recovers the first word's position in its rectangle.
 
+The [second lag checker](code/character_lags.py) forms the polynomial
+of each **positive** support and its reversal. Multiplication modulo
+$2^{16\cdot333}-1$ wraps the coefficients, in radix $2^{16}$, at
+length 333. No coefficient can exceed $334$, so the digits read
+the combined positive differences exactly. Four times each digit
+minus $670$ is the corresponding combined sign correlation.
+The checker processes every lag even for a failed integer margin.
+Run `python3 -B code/character_lags.py` to compare it with direct sign
+products on the eight stored pairs.
+
 These commands define a search under prescribed margins and common
 actions. The input counts do not assert that a search has completed.
 
